@@ -150,20 +150,28 @@
   const stopped = () => document.hidden || document.body.hasAttribute('data-launching') || !!still?.matches;
   let raf = 0, last = 0;
   const busy = () => heat > 0.01 || embers.length || rings.length || trail.length > 1 || (at.inside && performance.now() - at.moved < 1200);
+  // At most 60 frames a second, whatever the screen or the frame limit (VSync off lifts it). At rest the canvas is
+  // taken off the page: its blend over the whole window costs a pass on every frame the page draws, empty or not.
   function tick(now) {
     raf = 0;
-    if (stopped()) { ctx.clearRect(0, 0, W, H); embers.length = 0; rings.length = 0; trail.length = 0; return; }
+    if (stopped()) { ctx.clearRect(0, 0, W, H); embers.length = 0; rings.length = 0; trail.length = 0; canvas.hidden = true; return; }
     const dt = Math.min(0.05, (now - last) / 1000);
-    last = now;
-    draw(now / 1000, dt);
+    if (dt >= 1 / 61) {
+      last = now;
+      draw(now / 1000, dt);
+    }
     if (busy()) raf = requestAnimationFrame(tick);
-    else ctx.clearRect(0, 0, W, H);
+    else { ctx.clearRect(0, 0, W, H); canvas.hidden = true; }
   }
   function wake() {
-    if (!raf && !stopped()) { last = performance.now(); raf = requestAnimationFrame(tick); }
+    if (!raf && !stopped()) { canvas.hidden = false; last = performance.now(); raf = requestAnimationFrame(tick); }
   }
 
+  // a move to a screen of another scale brings no resize: the scale is watched itself
+  const watchScale = () => window.matchMedia?.(`(resolution: ${window.devicePixelRatio || 1}dppx)`)?.addEventListener('change', () => { size(); watchScale(); }, { once: true });
   size();
+  canvas.hidden = true;
   window.addEventListener('resize', size);
+  watchScale();
   document.addEventListener('visibilitychange', wake);
 })();

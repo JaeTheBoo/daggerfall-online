@@ -186,21 +186,19 @@ body[data-tone="busy"] #status::before { color: var(--brass); animation: beat 1.
 body[data-tone="info"] #status::before { color: #f2c46b; }
 body[data-tone="warn"] #status::before { color: #e0875a; }
 body[data-tone="off"] #status::before { color: #7d7460; }
-@keyframes beat { 50% { opacity: 0.35; } }
+@keyframes beat { 50% { color: #7a5424; } }
 #detail { margin: 4px 0 0 25px; font-size: 14px; line-height: 1.4; color: #a89f88; }
 #detail:empty { display: none; }
 .progress { display: flex; align-items: center; gap: 12px; margin: 8px 0 0 25px; }
 .progress .track { flex: 1; height: 14px; padding: 2px; border: 2px solid #7d7460; background: rgba(10,12,17,0.72); }
 .progress .track i {
-  position: relative; display: block; height: 100%; width: 0; overflow: hidden; background: var(--brass);
-  box-shadow: inset 0 2px 0 rgba(255,236,170,0.6), inset -2px 0 0 #ffd98a; transition: width 0.25s linear;
-}
-.progress .track i::after {
-  content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 48px;
+  display: block; height: 100%; width: 0; background-color: var(--brass);
   background-image: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.18), rgba(255,255,255,0));
-  animation: sweep 1.8s linear infinite;
+  background-size: 48px 100%; background-repeat: no-repeat; background-position: -48px 0;
+  box-shadow: inset 0 2px 0 rgba(255,236,170,0.6), inset -2px 0 0 #ffd98a; transition: width 0.25s linear;
+  animation: sweep 1.8s steps(24) infinite;
 }
-@keyframes sweep { from { transform: translateX(-48px); } to { transform: translateX(560px); } }
+@keyframes sweep { to { background-position: 560px 0; } }
 .progress .label { flex: none; font-size: 13px; color: #a89f88; letter-spacing: 0.08em; }
 .rate { flex: none; font-size: 13px; letter-spacing: 0.08em; color: #f2c46b; }
 .rate:empty { display: none; }
@@ -241,7 +239,7 @@ body[data-tone="off"] #status::before { color: #7d7460; }
   border: 2px solid #0a0c11;
   box-shadow: inset 0 2px 0 rgba(255,236,170,0.6), inset 0 -3px 0 rgba(0,0,0,0.3), 0 0 0 2px #c08a3e, 6px 6px 0 2px rgba(0,0,0,0.7), 0 0 0 0 rgba(242,196,107,0.35);
   transition: transform 120ms, filter 120ms;
-  animation: glow 2.6s ease-in-out infinite;
+  animation: glow 2.6s steps(13) infinite;
 }
 .play::after {
   content: ''; position: absolute; top: -10px; bottom: -10px; left: -60%; width: 40%; transform: skewX(-20deg); pointer-events: none;
@@ -371,6 +369,12 @@ body[data-over="settings"] .drawer { transform: none; visibility: visible; trans
   .found { margin-top: 14px; }
   .actions { margin-top: 14px; }
 }
+
+/* ENDLESS ANIMATIONS: with VSync off the app lifts Chromium's frame limit for its windows, the launcher's too
+   (app/lib/frameRate.cjs), so an endless animation runs as fast as the machine allows. Each one here moves in steps,
+   on a property the page paints (never opacity or transform, which the compositor runs at every frame whatever the
+   steps), and all of them stop while the game starts behind the launcher. */
+body[data-launching] *, body[data-launching] *::before, body[data-launching] *::after { animation-play-state: paused !important; }
 
 @media (prefers-reduced-motion: reduce) {
   body[data-busy] .gem { animation: none; }

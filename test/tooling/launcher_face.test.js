@@ -395,3 +395,35 @@ test('LAUNCHER-FACE: the page wears the gauntlet over every element, the press f
   assert.match(js, /const stopped = \(\) => document\.hidden \|\| document\.body\.hasAttribute\('data-launching'\) \|\| !!still\?\.matches;/, 'no red while hidden, starting the game, or for less motion');
   assert.match(js, /if \(busy\(\)\) raf = requestAnimationFrame\(tick\);/, 'and no frame at all while the pointer rests');
 });
+
+// ---- what it costs ------------------------------------------------------------------------------------------------
+
+test('LAUNCHER-FACE: every endless animation moves in steps on a property the page paints, and all of them stop while the game starts - VSync off lifts the frame limit', () => {
+  const css = rd('app/launcher/launcher.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  const endless = [...css.matchAll(/animation:\s*([\w-]+)\s+[^;]*\binfinite\b[^;]*;/g)];
+  assert.deepEqual(endless.map((m) => m[1]).sort(), ['beat', 'gleam', 'glow', 'sweep'], 'the four that run while the launcher waits');
+  for (const [decl, name] of endless) {
+    assert.match(decl, /steps\(\d+\)/, `${name}: in steps - a few paints a second, not one a frame`);
+    const body = new RegExp(`@keyframes ${name} \\{((?:[^{}]*\\{[^{}]*\\})*[^{}]*)\\}`).exec(css)?.[1];
+    assert.ok(body, `@keyframes ${name}`);
+    assert.doesNotMatch(body, /\b(opacity|transform)\s*:/, `${name}: never opacity or transform, which the compositor runs at every frame whatever the steps`);
+  }
+  assert.match(css, /^body\[data-launching\] \*, body\[data-launching\] \*::before, body\[data-launching\] \*::after \{ animation-play-state: paused !important; \}$/m,
+    'nothing moves while the game starts behind the launcher');
+});
+
+test('LAUNCHER-FACE: the trail draws at most 60 frames a second and leaves the page at rest; both canvases follow a change of screen scale; the night survives a window of nothing', () => {
+  const ptr = rd('app/launcher/pointer.js');
+  assert.match(ptr, /if \(dt >= 1 \/ 61\) \{\s*last = now;\s*draw\(now \/ 1000, dt\);\s*\}/, 'a frame cap, whatever the screen or VSync');
+  assert.match(ptr, /else \{ ctx\.clearRect\(0, 0, W, H\); canvas\.hidden = true; \}/, 'at rest its full-window blend is off the page');
+  assert.match(ptr, /function wake\(\) \{\s*if \(!raf && !stopped\(\)\) \{ canvas\.hidden = false;/);
+  assert.match(ptr, /^ {2}canvas\.hidden = true;$/m, 'and it starts off the page');
+  const scene = rd('app/launcher/scene.js');
+  for (const [f, src, then] of [['pointer.js', ptr, 'size'], ['scene.js', scene, 'redraw']]) {
+    assert.match(src, new RegExp(`matchMedia\\?\\.\\(\`\\(resolution: \\$\\{window\\.devicePixelRatio \\|\\| 1\\}dppx\\)\`\\)\\?\\.addEventListener\\('change', \\(\\) => \\{ ${then}\\(\\); watchScale\\(\\); \\}, \\{ once: true \\}\\)`), `${f}: a move to a screen of another scale rebuilds it`);
+    assert.match(src, /^ {2}watchScale\(\);$/m, `${f}: and the watch is set`);
+  }
+  assert.match(scene, /w = Math\.max\(1, w\);\s*h = Math\.max\(1, h\);/, 'a layer is never less than a pixel');
+  assert.match(scene, /W = Math\.max\(1, Math\.ceil\(/);
+  assert.ok(scene.indexOf("window.addEventListener('resize', redraw);") < scene.search(/^ {2}redraw\(\);$/m), 'the listeners before the first draw: a draw that fails is not left deaf');
+});

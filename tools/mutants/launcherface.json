@@ -416,7 +416,7 @@
   {
     "name": "LAUNCHER-FACE-47-the-red-draws-at-rest",
     "file": "app/launcher/pointer.js",
-    "old": "    if (busy()) raf = requestAnimationFrame(tick);\n    else ctx.clearRect(0, 0, W, H);\n",
+    "old": "    if (busy()) raf = requestAnimationFrame(tick);\n    else { ctx.clearRect(0, 0, W, H); canvas.hidden = true; }\n",
     "new": "    raf = requestAnimationFrame(tick);\n",
     "tests": [
       "test/tooling/launcher_face.test.js"
@@ -580,6 +580,96 @@
     "file": "app/launcher/launcher.js",
     "old": "    if (p.transferred >= p.total) return '';\n",
     "new": "",
+    "tests": [
+      "test/tooling/launcher_face.test.js"
+    ]
+  },
+  {
+    "name": "LAUNCHER-FACE-66-the-glow-repaints-every-frame",
+    "file": "app/launcher/launcher.css",
+    "old": "  animation: glow 2.6s steps(13) infinite;",
+    "new": "  animation: glow 2.6s ease-in-out infinite;",
+    "tests": [
+      "test/tooling/launcher_face.test.js"
+    ]
+  },
+  {
+    "name": "LAUNCHER-FACE-67-the-pulse-on-the-compositor",
+    "file": "app/launcher/launcher.css",
+    "old": "@keyframes beat { 50% { color: #7a5424; } }",
+    "new": "@keyframes beat { 50% { opacity: 0.35; } }",
+    "tests": [
+      "test/tooling/launcher_face.test.js"
+    ]
+  },
+  {
+    "name": "LAUNCHER-FACE-68-the-progress-light-on-the-compositor",
+    "file": "app/launcher/launcher.css",
+    "old": "@keyframes sweep { to { background-position: 560px 0; } }",
+    "new": "@keyframes sweep { to { transform: translateX(560px); } }",
+    "tests": [
+      "test/tooling/launcher_face.test.js"
+    ]
+  },
+  {
+    "name": "LAUNCHER-FACE-69-it-moves-while-the-game-starts",
+    "file": "app/launcher/launcher.css",
+    "old": "body[data-launching] *, body[data-launching] *::before, body[data-launching] *::after { animation-play-state: paused !important; }\n",
+    "new": "",
+    "tests": [
+      "test/tooling/launcher_face.test.js"
+    ]
+  },
+  {
+    "name": "LAUNCHER-FACE-70-the-blend-stays-on-the-page-at-rest",
+    "file": "app/launcher/pointer.js",
+    "old": "    else { ctx.clearRect(0, 0, W, H); canvas.hidden = true; }\n",
+    "new": "    else ctx.clearRect(0, 0, W, H);\n",
+    "tests": [
+      "test/tooling/launcher_face.test.js"
+    ]
+  },
+  {
+    "name": "LAUNCHER-FACE-71-the-trail-uncapped",
+    "file": "app/launcher/pointer.js",
+    "old": "    if (dt >= 1 / 61) {\n",
+    "new": "    if (dt >= 0) {\n",
+    "tests": [
+      "test/tooling/launcher_face.test.js"
+    ]
+  },
+  {
+    "name": "LAUNCHER-FACE-72-a-layer-of-no-pixels",
+    "file": "app/launcher/scene.js",
+    "old": "    w = Math.max(1, w);\n",
+    "new": "",
+    "tests": [
+      "test/tooling/launcher_face.test.js"
+    ]
+  },
+  {
+    "name": "LAUNCHER-FACE-73-the-scene-draws-before-it-listens",
+    "file": "app/launcher/scene.js",
+    "old": "  // the listeners first: a first draw that fails must not leave the scene deaf to the next resize\n",
+    "new": "  redraw();\n",
+    "tests": [
+      "test/tooling/launcher_face.test.js"
+    ]
+  },
+  {
+    "name": "LAUNCHER-FACE-74-a-new-screen-scale-unseen",
+    "file": "app/launcher/scene.js",
+    "old": "  watchScale();\n",
+    "new": "",
+    "tests": [
+      "test/tooling/launcher_face.test.js"
+    ]
+  },
+  {
+    "name": "LAUNCHER-FACE-75-the-trail-starts-on-the-page",
+    "file": "app/launcher/pointer.js",
+    "old": "  canvas.hidden = true;\n  window.addEventListener('resize', size);\n",
+    "new": "  window.addEventListener('resize', size);\n",
     "tests": [
       "test/tooling/launcher_face.test.js"
     ]

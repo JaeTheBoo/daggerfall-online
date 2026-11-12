@@ -45,6 +45,9 @@
 
   /** An offscreen layer drawn pixel by pixel. */
   function layer(w, h) {
+    // a window shrunk to nothing still draws: a layer is never less than a pixel
+    w = Math.max(1, w);
+    h = Math.max(1, h);
     const c = document.createElement('canvas');
     c.width = w;
     c.height = h;
@@ -96,8 +99,8 @@
   function build() {
     const dpr = window.devicePixelRatio || 1;
     S = Math.max(2, Math.round(3 * dpr));
-    W = Math.ceil((window.innerWidth * dpr) / S);
-    H = Math.ceil((window.innerHeight * dpr) / S);
+    W = Math.max(1, Math.ceil((window.innerWidth * dpr) / S));
+    H = Math.max(1, Math.ceil((window.innerHeight * dpr) / S));
     canvas.width = W;
     canvas.height = H;
     canvas.style.width = `${(W * S) / dpr}px`;
@@ -156,7 +159,7 @@
 
     // Clouds: long thin strips, lit on their tops, that drift across the moons
     const clouds = [0.09, 0.2, 0.26, 0.34].map((fy, k) => {
-      const len = Math.round(W * (0.16 + rand() * 0.14)), th = 3 + Math.round(rand() * 3);
+      const len = Math.max(4, Math.round(W * (0.16 + rand() * 0.14))), th = 3 + Math.round(rand() * 3);
       const c = layer(len, th + 2);
       const n = noise1(rand);
       for (let x = 0; x < len; x++) {
@@ -407,9 +410,12 @@
   const wake = () => { if (!raf && !stopped()) { last = performance.now(); raf = requestAnimationFrame(tick); } };
   const redraw = () => { build(); frame(clock, 1); wake(); };
 
-  redraw();
+  // the listeners first: a first draw that fails must not leave the scene deaf to the next resize
   document.addEventListener('visibilitychange', wake);
   still?.addEventListener?.('change', redraw);
   window.addEventListener('resize', redraw);
+  const watchScale = () => window.matchMedia?.(`(resolution: ${window.devicePixelRatio || 1}dppx)`)?.addEventListener('change', () => { redraw(); watchScale(); }, { once: true });
+  watchScale();
   new MutationObserver(wake).observe(document.body, { attributes: true, attributeFilter: ['data-launching'] });
+  redraw();
 })();

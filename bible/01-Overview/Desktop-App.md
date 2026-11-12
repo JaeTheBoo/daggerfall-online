@@ -167,7 +167,11 @@ GitHub's notes included, reaches the page as text.
 - **A private server on.** Its window has its own Play beside Stop, since the dock's is under it, and Escape closes
   it outright: "Online or offline" would load the game on the server. The dock says a server is on, and opens the
   window again.
-- **No backdrop blur** anywhere on the page, so it draws the same on Vulkan.
+- **What it costs.** No backdrop blur anywhere on the page, so it draws the same on Vulkan. With VSync off the app
+  lifts Chromium's frame limit for the launcher too (`app/lib/frameRate.cjs`), so every endless animation moves in
+  `steps()` on a property the page paints, never opacity or transform, which the compositor runs every frame. All of
+  them pause while the game starts. The trail draws at most 60 frames a second and leaves the page at rest, and the
+  night draws 30.
 - **`--play`** goes straight into the game (`runDirect`), for game managers and Steam shortcuts. With no game files, or
   a saved folder that is not whole, the launcher opens instead.
 - **A controller** drives it: `app/launcher/pad.js` runs the game's own `src/ui/menu/menuPad.js` over the page.
