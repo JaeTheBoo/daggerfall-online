@@ -56716,6 +56716,19 @@
       ]
      }
     },
+    "cuirass_orcish": {
+     "fallen": {
+      "cell": [
+       311,
+       46
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       34
+      ]
+     }
+    },
     "cuirass_steel": {
      "braceready": {
       "cell": [
@@ -65703,6 +65716,39 @@
        116
       ]
      },
+     "breathe": {
+      "cell": [
+       97,
+       119
+      ],
+      "frames": 4,
+      "root": [
+       48,
+       115
+      ]
+     },
+     "death": {
+      "cell": [
+       319,
+       121
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       109
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       47
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       35
+      ]
+     },
      "guard": {
       "cell": [
        67,
@@ -65758,6 +65804,50 @@
        116
       ]
      },
+     "horsegallop": {
+      "cell": [
+       203,
+       169
+      ],
+      "frames": 8,
+      "root": [
+       101,
+       163
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       197,
+       168
+      ],
+      "frames": 1,
+      "root": [
+       98,
+       162
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       197,
+       170
+      ],
+      "frames": 8,
+      "root": [
+       98,
+       162
+      ]
+     },
+     "idle": {
+      "cell": [
+       139,
+       118
+      ],
+      "frames": 1,
+      "root": [
+       69,
+       115
+      ]
+     },
      "march": {
       "cell": [
        69,
@@ -65767,6 +65857,17 @@
       "root": [
        34,
        116
+      ]
+     },
+     "parry": {
+      "cell": [
+       99,
+       114
+      ],
+      "frames": 3,
+      "root": [
+       49,
+       110
       ]
      },
      "pistolready": {
@@ -65813,6 +65914,50 @@
        116
       ]
      },
+     "play_flute": {
+      "cell": [
+       83,
+       120
+      ],
+      "frames": 4,
+      "root": [
+       41,
+       118
+      ]
+     },
+     "play_lute": {
+      "cell": [
+       81,
+       119
+      ],
+      "frames": 4,
+      "root": [
+       40,
+       117
+      ]
+     },
+     "play_recorder": {
+      "cell": [
+       55,
+       120
+      ],
+      "frames": 4,
+      "root": [
+       27,
+       118
+      ]
+     },
+     "play_tambourine": {
+      "cell": [
+       87,
+       120
+      ],
+      "frames": 4,
+      "root": [
+       43,
+       118
+      ]
+     },
      "slash": {
       "cell": [
        77,
@@ -65821,6 +65966,28 @@
       "frames": 6,
       "root": [
        38,
+       115
+      ]
+     },
+     "swing2h": {
+      "cell": [
+       77,
+       119
+      ],
+      "frames": 6,
+      "root": [
+       38,
+       115
+      ]
+     },
+     "thrust": {
+      "cell": [
+       89,
+       119
+      ],
+      "frames": 6,
+      "root": [
+       44,
        115
       ]
      },
@@ -65855,6 +66022,17 @@
       "root": [
        37,
        115
+      ]
+     },
+     "walk": {
+      "cell": [
+       141,
+       120
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       117
       ]
      }
     },
@@ -80264,35 +80442,50 @@
      "warcry"
     ],
     "cuirass_orcish": [
+     "walk",
      "attack_axe",
      "attack_sword",
-     "block",
-     "bow",
-     "braceready",
-     "braceshot",
-     "bracewalk",
-     "breathe",
-     "death",
-     "fallen",
-     "guard",
-     "gunready",
-     "gunreload",
-     "gunshot",
-     "gunwalk",
      "hurt",
      "idle",
-     "march",
+     "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
+     "death",
+     "fallen",
      "parry",
-     "pistolready",
-     "pistolreload",
-     "pistolshot",
-     "pistolwalk",
+     "warcry",
+     "breathe",
+     "thrust",
+     "chop",
+     "swing2h",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine",
+     "guard",
+     "march",
      "slash",
+     "block",
      "twinguard",
      "twinmarch",
      "twinslash",
-     "walk",
-     "warcry"
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "braceready",
+     "bracewalk",
+     "braceshot"
     ],
     "cuirass_silver": [
      "attack_axe",
@@ -83709,35 +83902,50 @@
      "warcry"
     ],
     "greaves_orcish": [
+     "walk",
      "attack_axe",
      "attack_sword",
-     "block",
-     "bow",
-     "braceready",
-     "braceshot",
-     "bracewalk",
-     "breathe",
-     "death",
-     "fallen",
-     "guard",
-     "gunready",
-     "gunreload",
-     "gunshot",
-     "gunwalk",
      "hurt",
      "idle",
-     "march",
+     "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
+     "death",
+     "fallen",
      "parry",
-     "pistolready",
-     "pistolreload",
-     "pistolshot",
-     "pistolwalk",
+     "warcry",
+     "breathe",
+     "thrust",
+     "chop",
+     "swing2h",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine",
+     "guard",
+     "march",
      "slash",
+     "block",
      "twinguard",
      "twinmarch",
      "twinslash",
-     "walk",
-     "warcry"
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "braceready",
+     "bracewalk",
+     "braceshot"
     ],
     "greaves_silver": [
      "attack_axe",
@@ -84348,35 +84556,50 @@
      "warcry"
     ],
     "helm_orcish": [
+     "walk",
      "attack_axe",
      "attack_sword",
-     "block",
-     "bow",
-     "braceready",
-     "braceshot",
-     "bracewalk",
-     "breathe",
-     "death",
-     "fallen",
-     "guard",
-     "gunready",
-     "gunreload",
-     "gunshot",
-     "gunwalk",
      "hurt",
      "idle",
-     "march",
+     "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
+     "death",
+     "fallen",
      "parry",
-     "pistolready",
-     "pistolreload",
-     "pistolshot",
-     "pistolwalk",
+     "warcry",
+     "breathe",
+     "thrust",
+     "chop",
+     "swing2h",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine",
+     "guard",
+     "march",
      "slash",
+     "block",
      "twinguard",
      "twinmarch",
      "twinslash",
-     "walk",
-     "warcry"
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "braceready",
+     "bracewalk",
+     "braceshot"
     ],
     "helm_silver": [
      "attack_axe",
@@ -93538,10 +93761,12 @@
   "381": {
    "body": "male",
    "dyes": {
+    "plain_robes_hooded": 6,
     "plain_robes_hooded_drape": 6,
     "shoes": 5
    },
    "gear": [
+    "plain_robes_hooded",
     "plain_robes_hooded_drape",
     "shoes"
    ],
@@ -93837,9 +94062,15 @@
   "382": {
    "body": "male",
    "dyes": {
-    "shoes": 3
+    "casual_pants": 6,
+    "shoes": 3,
+    "short_tunic": 8,
+    "short_tunic_drape": 8
    },
    "gear": [
+    "short_tunic",
+    "short_tunic_drape",
+    "casual_pants",
     "shoes"
    ],
    "own": [
@@ -94134,9 +94365,15 @@
   "383": {
    "body": "male",
    "dyes": {
-    "boots": 3
+    "belt": 2,
+    "boots": 3,
+    "breeches": 5,
+    "shirt_long_round": 2
    },
    "gear": [
+    "shirt_long_round",
+    "belt",
+    "breeches",
     "boots"
    ],
    "own": [
@@ -94430,7 +94667,20 @@
   },
   "384": {
    "body": "male",
-   "gear": [],
+   "dyes": {
+    "belt": 6,
+    "casual_pants": 0,
+    "shirt_short_v": 6,
+    "tall_boots": 3,
+    "vest": 6
+   },
+   "gear": [
+    "shirt_short_v",
+    "vest",
+    "belt",
+    "casual_pants",
+    "tall_boots"
+   ],
    "own": [
     {
      "anim": "death",
@@ -94723,9 +94973,15 @@
   "385": {
    "body": "male",
    "dyes": {
-    "shoes": 3
+    "breeches": 1,
+    "shoes": 3,
+    "short_tunic": 0,
+    "short_tunic_drape": 0
    },
    "gear": [
+    "short_tunic",
+    "short_tunic_drape",
+    "breeches",
     "shoes"
    ],
    "own": [
@@ -95020,9 +95276,15 @@
   "386": {
    "body": "male",
    "dyes": {
-    "boots": 3
+    "belt": 2,
+    "boots": 3,
+    "casual_pants": 3,
+    "shirt_short_round": 2
    },
    "gear": [
+    "shirt_short_round",
+    "belt",
+    "casual_pants",
     "boots"
    ],
    "own": [
@@ -95316,7 +95578,18 @@
   },
   "387": {
    "body": "male",
-   "gear": [],
+   "dyes": {
+    "belt": 1,
+    "breeches": 3,
+    "shirt_long_round": 1,
+    "tall_boots": 3
+   },
+   "gear": [
+    "shirt_long_round",
+    "belt",
+    "breeches",
+    "tall_boots"
+   ],
    "own": [
     {
      "anim": "death",
@@ -95609,9 +95882,15 @@
   "388": {
    "body": "male",
    "dyes": {
-    "boots": 3
+    "boots": 3,
+    "casual_pants": 1,
+    "short_tunic": 9,
+    "short_tunic_drape": 9
    },
    "gear": [
+    "short_tunic",
+    "short_tunic_drape",
+    "casual_pants",
     "boots"
    ],
    "own": [
@@ -95905,7 +96184,18 @@
   },
   "389": {
    "body": "male",
-   "gear": [],
+   "dyes": {
+    "breeches": 3,
+    "shirt_long_deep": 0,
+    "tall_boots": 3,
+    "vest": 0
+   },
+   "gear": [
+    "shirt_long_deep",
+    "vest",
+    "breeches",
+    "tall_boots"
+   ],
    "own": [
     {
      "anim": "death",
@@ -96199,9 +96489,11 @@
    "body": "male",
    "dyes": {
     "boots": 3,
+    "plain_robes_hooded": 1,
     "plain_robes_hooded_drape": 1
    },
    "gear": [
+    "plain_robes_hooded",
     "plain_robes_hooded_drape",
     "boots"
    ],
@@ -96496,7 +96788,18 @@
   },
   "391": {
    "body": "male",
-   "gear": [],
+   "dyes": {
+    "belt": 4,
+    "breeches": 3,
+    "shirt_long_v": 4,
+    "tall_boots": 3
+   },
+   "gear": [
+    "shirt_long_v",
+    "belt",
+    "breeches",
+    "tall_boots"
+   ],
    "own": [
     {
      "anim": "death",
@@ -97397,9 +97700,15 @@
   "394": {
    "body": "male",
    "dyes": {
-    "shoes": 3
+    "casual_pants": 9,
+    "shirt_short_deep": 6,
+    "shoes": 3,
+    "vest": 6
    },
    "gear": [
+    "shirt_short_deep",
+    "vest",
+    "casual_pants",
     "shoes"
    ],
    "own": [
@@ -98906,14 +99215,25 @@
   "399": {
    "body": "male",
    "dyes": {
+    "boots_steel": 16,
+    "breeches": 3,
+    "cuirass_steel": 16,
     "dwynnen_surcoat": 2,
     "dwynnen_surcoat_plated": 2,
-    "greaves_steel": 16
+    "gauntlets_steel": 16,
+    "greaves_steel": 16,
+    "helm_steel": 16
    },
    "gear": [
+    "face_steel",
+    "helm_steel",
+    "cuirass_steel",
     "greaves_steel",
+    "boots_steel",
+    "gauntlets_steel",
     "dwynnen_surcoat",
-    "dwynnen_surcoat_plated"
+    "dwynnen_surcoat_plated",
+    "breeches"
    ],
    "own": [
     {
@@ -101853,12 +102173,20 @@
   "476": {
    "body": "male",
    "dyes": {
+    "breeches": 3,
+    "casual_cloak_short_plated": 2,
     "cuirass_chain": 16,
-    "reversible_tunic": 2
+    "reversible_tunic": 2,
+    "reversible_tunic_plated": 2,
+    "tall_boots": 3
    },
    "gear": [
     "cuirass_chain",
-    "reversible_tunic"
+    "casual_cloak_short_plated",
+    "reversible_tunic",
+    "reversible_tunic_plated",
+    "breeches",
+    "tall_boots"
    ],
    "own": [
     {
@@ -102947,10 +103275,12 @@
    "body": "male",
    "dyes": {
     "priest_robes": 4,
+    "priest_robes_drape": 4,
     "shoes": 1
    },
    "gear": [
     "priest_robes",
+    "priest_robes_drape",
     "shoes"
    ],
    "own": [
@@ -104031,7 +104361,22 @@
   },
   "480": {
    "body": "male",
-   "gear": [],
+   "dyes": {
+    "casual_cloak_plated": 3,
+    "casual_pants": 5,
+    "cuirass_leather": 16,
+    "short_tunic": 9,
+    "short_tunic_plated": 9,
+    "tall_boots": 3
+   },
+   "gear": [
+    "cuirass_leather",
+    "casual_cloak_plated",
+    "short_tunic",
+    "short_tunic_plated",
+    "casual_pants",
+    "tall_boots"
+   ],
    "own": [
     {
      "anim": "death",
@@ -105110,7 +105455,22 @@
   },
   "482": {
    "body": "male",
-   "gear": [],
+   "dyes": {
+    "breeches": 3,
+    "casual_cloak_hooded_plated": 9,
+    "cuirass_leather": 16,
+    "short_tunic": 5,
+    "short_tunic_plated": 5,
+    "tall_boots": 3
+   },
+   "gear": [
+    "cuirass_leather",
+    "casual_cloak_hooded_plated",
+    "short_tunic",
+    "short_tunic_plated",
+    "breeches",
+    "tall_boots"
+   ],
    "own": [
     {
      "anim": "death",
@@ -106192,9 +106552,17 @@
   "484": {
    "body": "male",
    "dyes": {
-    "boots": 3
+    "belt": 3,
+    "boots": 3,
+    "casual_cloak_hooded_drape": 3,
+    "casual_pants": 3,
+    "shirt_long_round": 3
    },
    "gear": [
+    "casual_cloak_hooded_drape",
+    "shirt_long_round",
+    "belt",
+    "casual_pants",
     "boots"
    ],
    "own": [
@@ -107310,10 +107678,12 @@
   "486": {
    "body": "male",
    "dyes": {
+    "plain_robes_hooded": 0,
     "plain_robes_hooded_drape": 0,
     "shoes": 3
    },
    "gear": [
+    "plain_robes_hooded",
     "plain_robes_hooded_drape",
     "shoes",
     "spark"
@@ -108401,11 +108771,20 @@
   "488": {
    "body": "male",
    "dyes": {
+    "belt": 2,
     "boots": 3,
-    "cuirass_chain": 16
+    "breeches": 3,
+    "cuirass_chain": 16,
+    "helm_chain": 16,
+    "shirt_short_v": 2
    },
    "gear": [
+    "face_chain",
+    "helm_chain",
     "cuirass_chain",
+    "shirt_short_v",
+    "belt",
+    "breeches",
     "boots"
    ],
    "own": [
@@ -109555,12 +109934,16 @@
    "body": "male",
    "dyes": {
     "boots": 3,
+    "breeches": 1,
+    "cuirass_steel": 16,
     "dwynnen_surcoat": 7,
     "dwynnen_surcoat_plated": 7
    },
    "gear": [
+    "cuirass_steel",
     "dwynnen_surcoat",
     "dwynnen_surcoat_plated",
+    "breeches",
     "boots"
    ],
    "own": [
