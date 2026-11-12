@@ -496,9 +496,13 @@ The dressing keeps the look it showed before, so a pair turning between its hand
 
 Every look wears its weapon put away (`forgeLayers.js` `lookAs`, `worn: 'sheath'`): the idle, the walk and the hurt on
 the class records' own canvases, so nothing moves when the weapon is drawn; the cast with the hands free; the death and
-the fall. A shield is slung on the back. The tables map to them (`eotbDressed.js` `personRecord`): Idle and Move, and
-a spell readied, wear the weapon; the cast is the spell; Death is the death once dead, else a flinch for a quarter of
-a second, the hurt (a block behind a shield). A gun's reload plays over its ready and its walk while it runs: mine at
+the fall. A shield is slung on the back.
+
+The tables map to them (`eotbDressed.js` `personRecord`): Idle and Move, and
+a spell readied, wear the weapon while it is put away (a low ready stance plays them drawn too); the cast is the
+spell; Death is the death once dead, run at its own pace to the body lying (`FORGE_DEATH_FPS`), else a flinch for a
+quarter of a second, the hurt (a block behind a shield). My own sprite flinches as another player's does, in a class
+skin too: a blow is the health falling (`eotbDressState.js`). A gun's reload plays over its ready and its walk while it runs: mine at
 the rig's share, a peer's from its shot's end at the gun's own law (`peerRiders.js` `walkerReload`).
 
 In the saddle a person has a look of its own (`mounted`): the three mounted moves, the weapon worn, the horse dyed in
