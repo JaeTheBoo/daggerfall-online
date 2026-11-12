@@ -167,7 +167,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -302,9 +301,15 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "c7d3834230ce": [
+   "greaves_orcish"
   ]
  },
  "attack_staff": {
+  "13b184045a97": [
+   "greaves_orcish"
+  ],
   "80bfad7f447c": [
    "belt",
    "boots",
@@ -358,7 +363,6 @@
    "greaves_iron",
    "greaves_leather",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "helm_adamantium",
@@ -546,7 +550,6 @@
    "greaves_iron",
    "greaves_leather",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "helm",
@@ -688,10 +691,17 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "fbd776ce262a": [
+   "greaves_orcish"
   ]
  },
  "beg": {},
- "block": {},
+ "block": {
+  "7947dca87ddc": [
+   "greaves_orcish"
+  ]
+ },
  "bow": {
   "00d2e0715147": [
    "anticlere_surcoat",
@@ -841,7 +851,6 @@
    "greaves_iron",
    "greaves_leather",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "helm",
@@ -951,11 +960,26 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "5ed550f99b77": [
+   "greaves_orcish"
   ]
  },
- "braceready": {},
- "braceshot": {},
- "bracewalk": {},
+ "braceready": {
+  "b1c27a2d9295": [
+   "greaves_orcish"
+  ]
+ },
+ "braceshot": {
+  "fb59adf6d609": [
+   "greaves_orcish"
+  ]
+ },
+ "bracewalk": {
+  "c7d0c0d445d3": [
+   "greaves_orcish"
+  ]
+ },
  "breathe": {
   "172b41d935ae": [
    "arm_plate",
@@ -1060,7 +1084,6 @@
    "greaves_iron",
    "greaves_leather",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "helm",
@@ -1164,12 +1187,23 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "b3e62325d2dc": [
+   "greaves_orcish"
   ]
  },
- "breathe_bow": {},
+ "breathe_bow": {
+  "0bc7e0b99b6d": [
+   "greaves_orcish"
+  ]
+ },
  "carry": {},
  "charm": {},
- "chop": {},
+ "chop": {
+  "58ff42c82443": [
+   "greaves_orcish"
+  ]
+ },
  "crouch": {},
  "dance": {},
  "death": {
@@ -1276,7 +1310,6 @@
    "greaves_iron",
    "greaves_leather",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "helm",
@@ -1381,10 +1414,16 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "c62497600e33": [
+   "greaves_orcish"
   ]
  },
  "drink": {},
  "fallen": {
+  "a805fe4435e4": [
+   "greaves_orcish"
+  ],
   "af537f48b954": [
    "arm_plate",
    "axe",
@@ -1488,7 +1527,6 @@
    "greaves_iron",
    "greaves_leather",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "helm",
@@ -1596,13 +1634,36 @@
   ]
  },
  "gesture": {},
- "guard": {},
- "gunready": {},
- "gunreload": {},
- "gunshot": {},
- "gunwalk": {},
+ "guard": {
+  "0b254215e0f8": [
+   "greaves_orcish"
+  ]
+ },
+ "gunready": {
+  "515a39e48d95": [
+   "greaves_orcish"
+  ]
+ },
+ "gunreload": {
+  "6c15aa280ea9": [
+   "greaves_orcish"
+  ]
+ },
+ "gunshot": {
+  "220a6c226574": [
+   "greaves_orcish"
+  ]
+ },
+ "gunwalk": {
+  "52383aa33faf": [
+   "greaves_orcish"
+  ]
+ },
  "hold": {},
  "horsegallop": {
+  "634ab4339d1b": [
+   "greaves_orcish"
+  ],
   "8d74a17d83a6": [
    "arm_plate",
    "boots_leather",
@@ -1625,6 +1686,9 @@
   ]
  },
  "horseidle": {
+  "069e2e2be066": [
+   "greaves_orcish"
+  ],
   "a3475e98b41a": [
    "arm_plate",
    "boots_leather",
@@ -1647,6 +1711,9 @@
   ]
  },
  "horsewalk": {
+  "09c2fffc0d1f": [
+   "greaves_orcish"
+  ],
   "3e67bd46bd24": [
    "arm_plate",
    "boots_leather",
@@ -1821,7 +1888,6 @@
    "greaves_iron",
    "greaves_leather",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "helm",
@@ -1961,10 +2027,20 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "4236235a86b7": [
+   "greaves_orcish"
   ]
  },
- "hurt_bow": {},
+ "hurt_bow": {
+  "a29acd541ab9": [
+   "greaves_orcish"
+  ]
+ },
  "hurt_staff": {
+  "0f46bda90810": [
+   "greaves_orcish"
+  ],
   "882ee8ff2c1a": [
    "belt",
    "boots",
@@ -2018,7 +2094,6 @@
    "greaves_iron",
    "greaves_leather",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "helm_adamantium",
@@ -2252,7 +2327,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -2464,10 +2538,20 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "e81f46247c88": [
+   "greaves_orcish"
   ]
  },
- "idle_bow": {},
+ "idle_bow": {
+  "4459a1a4b1b9": [
+   "greaves_orcish"
+  ]
+ },
  "idle_staff": {
+  "06312ab90066": [
+   "greaves_orcish"
+  ],
   "87710088aea4": [
    "belt",
    "boots",
@@ -2521,7 +2605,6 @@
    "greaves_iron",
    "greaves_leather",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "helm_adamantium",
@@ -2581,7 +2664,11 @@
  "kneel": {},
  "lean_cane": {},
  "lie": {},
- "march": {},
+ "march": {
+  "304b3cc1907f": [
+   "greaves_orcish"
+  ]
+ },
  "parry": {
   "78c4ee81a739": [
    "arm_plate",
@@ -2686,7 +2773,6 @@
    "greaves_iron",
    "greaves_leather",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "helm",
@@ -2791,14 +2877,40 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "ced8e4b3d297": [
+   "greaves_orcish"
   ]
  },
- "parry_bow": {},
- "pistolready": {},
- "pistolreload": {},
- "pistolshot": {},
- "pistolwalk": {},
+ "parry_bow": {
+  "e4f9708fad49": [
+   "greaves_orcish"
+  ]
+ },
+ "pistolready": {
+  "3ffe8a7e428d": [
+   "greaves_orcish"
+  ]
+ },
+ "pistolreload": {
+  "a15e4f0a9d69": [
+   "greaves_orcish"
+  ]
+ },
+ "pistolshot": {
+  "5ae8225e6a41": [
+   "greaves_orcish"
+  ]
+ },
+ "pistolwalk": {
+  "4b26ea8f6309": [
+   "greaves_orcish"
+  ]
+ },
  "play_flute": {
+  "2ff3d22635b2": [
+   "greaves_orcish"
+  ],
   "cb49c9e34ccb": [
    "arm_plate",
    "boots_leather",
@@ -2821,6 +2933,9 @@
   ]
  },
  "play_lute": {
+  "94256228bb88": [
+   "greaves_orcish"
+  ],
   "e431adfedf94": [
    "arm_plate",
    "boots_leather",
@@ -2843,6 +2958,9 @@
   ]
  },
  "play_recorder": {
+  "40ec395fa8d6": [
+   "greaves_orcish"
+  ],
   "9990fd5dc68e": [
    "arm_plate",
    "boots_leather",
@@ -2865,6 +2983,9 @@
   ]
  },
  "play_tambourine": {
+  "7f628b59edc2": [
+   "greaves_orcish"
+  ],
   "bf78f0e2da8a": [
    "arm_plate",
    "boots_leather",
@@ -2890,7 +3011,11 @@
  "serve": {},
  "sit": {},
  "sit_ground": {},
- "slash": {},
+ "slash": {
+  "4486ad844a02": [
+   "greaves_orcish"
+  ]
+ },
  "smith": {},
  "spell": {
   "95e34dbf9b99": [
@@ -2977,7 +3102,6 @@
    "greaves_iron",
    "greaves_leather",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "helm_adamantium",
@@ -3063,15 +3187,41 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel"
+  ],
+  "b4ae8d3437d1": [
+   "greaves_orcish"
   ]
  },
  "sweep": {},
- "swing2h": {},
- "thrust": {},
- "twinguard": {},
- "twinmarch": {},
- "twinslash": {},
+ "swing2h": {
+  "bbb38ff4e5d2": [
+   "greaves_orcish"
+  ]
+ },
+ "thrust": {
+  "06dbe8639c4b": [
+   "greaves_orcish"
+  ]
+ },
+ "twinguard": {
+  "fb9f60730852": [
+   "greaves_orcish"
+  ]
+ },
+ "twinmarch": {
+  "cc2846b302b9": [
+   "greaves_orcish"
+  ]
+ },
+ "twinslash": {
+  "a3475be45f7d": [
+   "greaves_orcish"
+  ]
+ },
  "walk": {
+  "29ec813c08fc": [
+   "greaves_orcish"
+  ],
   "e0e9023c8350": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3249,7 +3399,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -3463,7 +3612,11 @@
    "wrap_plated"
   ]
  },
- "walk_bow": {},
+ "walk_bow": {
+  "13ae601db6e3": [
+   "greaves_orcish"
+  ]
+ },
  "walk_staff": {
   "5f2428a1ad48": [
    "belt",
@@ -3518,7 +3671,6 @@
    "greaves_iron",
    "greaves_leather",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "helm_adamantium",
@@ -3572,9 +3724,15 @@
    "tall_boots",
    "vest",
    "waist_sash"
+  ],
+  "63302d6fd213": [
+   "greaves_orcish"
   ]
  },
  "warcry": {
+  "39c1917ff8dc": [
+   "greaves_orcish"
+  ],
   "7393582e72d7": [
    "arm_plate",
    "axe",
@@ -3678,7 +3836,6 @@
    "greaves_iron",
    "greaves_leather",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "helm",
@@ -3785,5 +3942,9 @@
    "warhammer_steel"
   ]
  },
- "warcry_bow": {}
+ "warcry_bow": {
+  "44733f87586c": [
+   "greaves_orcish"
+  ]
+ }
 }
