@@ -10574,20 +10574,64 @@
        103
       ]
      },
+     "fallen": {
+      "cell": [
+       219,
+       90
+      ],
+      "frames": 1,
+      "root": [
+       109,
+       34
+      ]
+     },
      "gunready": {
       "cell": [
-       63,
+       65,
        113
       ],
       "frames": 1,
       "root": [
-       31,
+       30,
        111
+      ]
+     },
+     "gunreload": {
+      "cell": [
+       68,
+       112
+      ],
+      "frames": 4,
+      "root": [
+       33,
+       110
+      ]
+     },
+     "idle": {
+      "cell": [
+       64,
+       112
+      ],
+      "frames": 1,
+      "root": [
+       31,
+       109
+      ]
+     },
+     "idle_bow": {
+      "cell": [
+       68,
+       112
+      ],
+      "frames": 1,
+      "root": [
+       32,
+       109
       ]
      },
      "march": {
       "cell": [
-       73,
+       75,
        115
       ],
       "frames": 4,
@@ -10598,46 +10642,57 @@
      },
      "pistolready": {
       "cell": [
-       66,
+       67,
        113
       ],
       "frames": 1,
       "root": [
-       33,
+       34,
        111
       ]
      },
      "pistolreload": {
       "cell": [
-       67,
+       70,
        113
       ],
       "frames": 4,
       "root": [
-       33,
+       36,
        111
       ]
      },
-     "pistolwalk": {
+     "play_flute": {
       "cell": [
-       73,
-       115
+       72,
+       114
       ],
       "frames": 4,
       "root": [
        36,
-       110
+       112
       ]
      },
      "play_recorder": {
       "cell": [
        64,
-       120
+       114
       ],
       "frames": 4,
       "root": [
        31,
-       118
+       112
+      ]
+     },
+     "play_tambourine": {
+      "cell": [
+       67,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       33,
+       112
       ]
      },
      "twinguard": {
@@ -34563,6 +34618,9 @@
      "braceready",
      "bracewalk",
      "braceshot",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
      "breathe_bow"
     ],
     "casual_cloak_plated_skirted": [
@@ -36404,6 +36462,9 @@
      "braceready",
      "bracewalk",
      "braceshot",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
      "breathe_bow"
     ],
     "eodoric_plated": [
@@ -40088,6 +40149,9 @@
      "braceready",
      "bracewalk",
      "braceshot",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
      "breathe_bow"
     ],
     "kimono": [
@@ -40577,6 +40641,9 @@
      "braceready",
      "bracewalk",
      "braceshot",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
      "breathe_bow"
     ],
     "long_skirt": [

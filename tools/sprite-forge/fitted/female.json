@@ -1585,7 +1585,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -1629,7 +1628,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -1713,7 +1711,6 @@
    "helm_silver",
    "helm_steel",
    "hood",
-   "khajiit_suit",
    "kimono",
    "kimono_drape",
    "kimono_plated",
@@ -1724,7 +1721,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -1847,14 +1843,55 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
+  ],
+  "8e46dc550768": [
+   "casual_cloak_plated",
+   "eodoric_drape",
+   "khajiit_suit",
+   "loincloth_plated"
   ]
  },
  "gesture": {},
- "guard": {},
- "gunready": {},
- "gunreload": {},
- "gunshot": {},
- "gunwalk": {},
+ "guard": {
+  "3392db89e4ae": [
+   "casual_cloak_plated",
+   "eodoric_drape",
+   "khajiit_suit",
+   "loincloth_plated"
+  ]
+ },
+ "gunready": {
+  "0338ce357503": [
+   "casual_cloak_plated",
+   "eodoric_drape",
+   "khajiit_suit",
+   "loincloth_plated"
+  ]
+ },
+ "gunreload": {
+  "d7d804a18aaa": [
+   "casual_cloak_plated",
+   "eodoric_drape",
+   "khajiit_suit",
+   "loincloth_plated"
+  ]
+ },
+ "gunshot": {
+  "b4bc1bf069fc": [
+   "casual_cloak_plated",
+   "eodoric_drape",
+   "khajiit_suit",
+   "loincloth_plated"
+  ]
+ },
+ "gunwalk": {
+  "7730b84702aa": [
+   "casual_cloak_plated",
+   "eodoric_drape",
+   "khajiit_suit",
+   "loincloth_plated"
+  ]
+ },
  "hold": {},
  "horsegallop": {
   "68bb97202623": [
@@ -1874,9 +1911,15 @@
    "pauldrons",
    "thigh_plates",
    "top"
+  ],
+  "afbe42c81fcf": [
+   "khajiit_suit"
   ]
  },
  "horseidle": {
+  "1666cee2b5a8": [
+   "khajiit_suit"
+  ],
   "ebe3a94bc8e6": [
    "back_plate",
    "bodice",
@@ -1897,6 +1940,9 @@
   ]
  },
  "horsewalk": {
+  "a1f4af4ebaba": [
+   "khajiit_suit"
+  ],
   "fa1046899321": [
    "back_plate",
    "bodice",
@@ -1917,6 +1963,12 @@
   ]
  },
  "hurt": {
+  "d1e1cf894109": [
+   "casual_cloak_plated",
+   "eodoric_drape",
+   "khajiit_suit",
+   "loincloth_plated"
+  ],
   "d8e89b242b66": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1958,7 +2010,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -2002,7 +2053,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -2085,7 +2135,6 @@
    "helm_silver",
    "helm_steel",
    "hood",
-   "khajiit_suit",
    "kimono",
    "kimono_drape",
    "kimono_plated",
@@ -2096,7 +2145,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -2210,7 +2258,14 @@
    "wrap_plated"
   ]
  },
- "hurt_bow": {},
+ "hurt_bow": {
+  "3a79c1999eec": [
+   "casual_cloak_plated",
+   "eodoric_drape",
+   "khajiit_suit",
+   "loincloth_plated"
+  ]
+ },
  "hurt_staff": {
   "1e5c1e4d7d81": [
    "belt",
@@ -2321,9 +2376,21 @@
    "top",
    "vest",
    "waist_sash"
+  ],
+  "c4515ae81747": [
+   "casual_cloak_plated",
+   "eodoric_drape",
+   "khajiit_suit",
+   "loincloth_plated"
   ]
  },
  "idle": {
+  "81c782c62fea": [
+   "casual_cloak_plated",
+   "eodoric_drape",
+   "khajiit_suit",
+   "loincloth_plated"
+  ],
   "be8dcc603073": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2370,7 +2437,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -2419,7 +2485,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -2523,7 +2588,6 @@
    "helm_steel",
    "helm_thieves",
    "hood",
-   "khajiit_suit",
    "kimono",
    "kimono_drape",
    "kimono_plated",
@@ -2534,7 +2598,6 @@
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -2714,7 +2777,14 @@
    "wrap_plated"
   ]
  },
- "idle_bow": {},
+ "idle_bow": {
+  "1cfb45cffc0f": [
+   "casual_cloak_plated",
+   "eodoric_drape",
+   "khajiit_suit",
+   "loincloth_plated"
+  ]
+ },
  "idle_staff": {
   "215cb23fb714": [
    "belt",
@@ -2825,14 +2895,33 @@
    "top",
    "vest",
    "waist_sash"
+  ],
+  "977d439dfd97": [
+   "casual_cloak_plated",
+   "eodoric_drape",
+   "khajiit_suit",
+   "loincloth_plated"
   ]
  },
  "juggle": {},
  "kneel": {},
  "lean_cane": {},
  "lie": {},
- "march": {},
+ "march": {
+  "e1e8732c8dda": [
+   "casual_cloak_plated",
+   "eodoric_drape",
+   "khajiit_suit",
+   "loincloth_plated"
+  ]
+ },
  "parry": {
+  "84ed23ecbf74": [
+   "casual_cloak_plated",
+   "eodoric_drape",
+   "khajiit_suit",
+   "loincloth_plated"
+  ],
   "a70bdd0b2a1f": [
    "axe",
    "axe_adamantium",
@@ -3045,11 +3134,46 @@
    "warhammer_steel"
   ]
  },
- "parry_bow": {},
- "pistolready": {},
- "pistolreload": {},
- "pistolshot": {},
- "pistolwalk": {},
+ "parry_bow": {
+  "3d48d4252cc3": [
+   "casual_cloak_plated",
+   "eodoric_drape",
+   "khajiit_suit",
+   "loincloth_plated"
+  ]
+ },
+ "pistolready": {
+  "25f04bfdfc2a": [
+   "casual_cloak_plated",
+   "eodoric_drape",
+   "khajiit_suit",
+   "loincloth_plated"
+  ]
+ },
+ "pistolreload": {
+  "24ab416eab75": [
+   "casual_cloak_plated",
+   "eodoric_drape",
+   "khajiit_suit",
+   "loincloth_plated"
+  ]
+ },
+ "pistolshot": {
+  "ac824d62dc13": [
+   "casual_cloak_plated",
+   "eodoric_drape",
+   "khajiit_suit",
+   "loincloth_plated"
+  ]
+ },
+ "pistolwalk": {
+  "0414b8b61787": [
+   "casual_cloak_plated",
+   "eodoric_drape",
+   "khajiit_suit",
+   "loincloth_plated"
+  ]
+ },
  "play_flute": {
   "002d6c06dd94": [
    "back_plate",
@@ -3068,6 +3192,12 @@
    "pauldrons",
    "thigh_plates",
    "top"
+  ],
+  "d00923ffaee3": [
+   "casual_cloak_plated",
+   "eodoric_drape",
+   "khajiit_suit",
+   "loincloth_plated"
   ]
  },
  "play_lute": {
@@ -3088,6 +3218,12 @@
    "pauldrons",
    "thigh_plates",
    "top"
+  ],
+  "4d8a17a2fee4": [
+   "casual_cloak_plated",
+   "eodoric_drape",
+   "khajiit_suit",
+   "loincloth_plated"
   ]
  },
  "play_recorder": {
@@ -3108,9 +3244,21 @@
    "recorder",
    "thigh_plates",
    "top"
+  ],
+  "7885888bff6a": [
+   "casual_cloak_plated",
+   "eodoric_drape",
+   "khajiit_suit",
+   "loincloth_plated"
   ]
  },
  "play_tambourine": {
+  "0a409ea0181d": [
+   "casual_cloak_plated",
+   "eodoric_drape",
+   "khajiit_suit",
+   "loincloth_plated"
+  ],
   "4c7dce4f6365": [
    "back_plate",
    "bodice",
@@ -3134,9 +3282,22 @@
  "serve": {},
  "sit": {},
  "sit_ground": {},
- "slash": {},
+ "slash": {
+  "ce6e7024c6a1": [
+   "casual_cloak_plated",
+   "eodoric_drape",
+   "khajiit_suit",
+   "loincloth_plated"
+  ]
+ },
  "smith": {},
  "spell": {
+  "59b9623459b2": [
+   "casual_cloak_plated",
+   "eodoric_drape",
+   "khajiit_suit",
+   "loincloth_plated"
+  ],
   "e5230eaa19ea": [
    "axe",
    "axe_adamantium",
@@ -3312,8 +3473,22 @@
   ]
  },
  "sweep": {},
- "swing2h": {},
- "thrust": {},
+ "swing2h": {
+  "0e42dcc351e5": [
+   "casual_cloak_plated",
+   "eodoric_drape",
+   "khajiit_suit",
+   "loincloth_plated"
+  ]
+ },
+ "thrust": {
+  "d5649d68bbcd": [
+   "casual_cloak_plated",
+   "eodoric_drape",
+   "khajiit_suit",
+   "loincloth_plated"
+  ]
+ },
  "twinguard": {},
  "twinmarch": {},
  "twinslash": {},
