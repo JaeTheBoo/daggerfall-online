@@ -4169,7 +4169,8 @@
    "slung_shield_tower_ebony",
    "under_chain",
    "under_daedric",
-   "under_fighters"
+   "under_fighters",
+   "under_silver"
   ]
  },
  "crouch": {},
@@ -4199,6 +4200,7 @@
    "under_chain",
    "under_daedric",
    "under_fighters",
+   "under_silver",
    "warhammer_ebony"
   ]
  },
@@ -4228,6 +4230,7 @@
    "under_chain",
    "under_daedric",
    "under_fighters",
+   "under_silver",
    "warhammer_ebony"
   ]
  },
@@ -7184,7 +7187,8 @@
    "slung_shield_tower_ebony",
    "under_chain",
    "under_daedric",
-   "under_fighters"
+   "under_fighters",
+   "under_silver"
   ]
  },
  "hold": {
@@ -11061,6 +11065,7 @@
    "under_chain",
    "under_daedric",
    "under_fighters",
+   "under_silver",
    "warhammer_ebony"
   ]
  },
@@ -11160,7 +11165,8 @@
    "slung_shield_tower_ebony",
    "under_chain",
    "under_daedric",
-   "under_fighters"
+   "under_fighters",
+   "under_silver"
   ]
  },
  "march": {
@@ -15089,7 +15095,8 @@
    "slung_shield_tower_ebony",
    "under_chain",
    "under_daedric",
-   "under_fighters"
+   "under_fighters",
+   "under_silver"
   ]
  },
  "sit": {},
@@ -18070,7 +18077,8 @@
    "slung_shield_tower_ebony",
    "under_chain",
    "under_daedric",
-   "under_fighters"
+   "under_fighters",
+   "under_silver"
   ]
  },
  "walk": {
@@ -18554,7 +18562,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -18596,6 +18603,7 @@
    "under_chain",
    "under_daedric",
    "under_fighters",
+   "under_silver",
    "warhammer_ebony"
   ]
  },
@@ -18962,7 +18970,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -18990,7 +18997,8 @@
    "slung_shield_tower_ebony",
    "under_chain",
    "under_daedric",
-   "under_fighters"
+   "under_fighters",
+   "under_silver"
   ]
  },
  "walk_staff": {
