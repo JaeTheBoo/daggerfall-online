@@ -8,14 +8,30 @@
  "hold": {},
  "horseidle": {},
  "idle": {},
- "juggle": {},
+ "juggle": {
+  "e883e6dab0ce": [
+   "prop_balls"
+  ]
+ },
  "kneel": {},
- "lean_cane": {},
+ "lean_cane": {
+  "ad16db56202e": [
+   "prop_cane"
+  ]
+ },
  "play_flute": {},
  "play_lute": {},
  "play_recorder": {},
  "play_tambourine": {},
  "pray": {},
- "smith": {},
- "sweep": {}
+ "smith": {
+  "35447f30898a": [
+   "prop_anvil"
+  ]
+ },
+ "sweep": {
+  "17d83a0e5163": [
+   "prop_broom"
+  ]
+ }
 }
