@@ -13,6 +13,8 @@ import { dungeonFirePlan, colliderFireProbe, fireLayoutInputs, layoutHearths, in
 import { dungeonTier } from '../../src/systems/dungeon/dungeonTier.js';
 import { classicBillboardSize } from '../../src/world/rmbFlats.js';
 import { FOE_LEVEL_MAX } from '../../src/net/wire.js';
+import { enemyEntityType } from '../../src/characters/enemy/enemyBasics.js';
+import { floorLanding } from '../../src/player/enterExit.js';
 import { GS_LOOT_NUMBER_MAX } from '../../src/net/gsWire.js';
 
 /** How far an ask's feet may stand from where the server believes the asker's body: a resting body stands still. */
@@ -22,6 +24,13 @@ export const ASK_FEET_SLACK_M = 2;
  * player has one standing, and a second lets one who ran from it rest again. With more, one player fills the room.
  */
 export const ASKER_STANDING_MAX = 2;
+/** The most of one account's asked foes standing in a room at once: a quest's wave, a pack round its bounty. */
+export const ASKED_STANDING_MAX = 8;
+/** The most foes one account asks a room to stand in ASKED_WINDOW_MS. */
+export const ASKED_PER_WINDOW = 12;
+export const ASKED_WINDOW_MS = 10_000;
+/** How far outside the room's walls an asked foe's feet may be named, in metres. */
+export const ASKED_BOUNDS_SLACK_M = 10;
 /** The one band and sight test a rest's encounter in a dungeon is placed by (IntermittentEnemySpawn's dungeon arm). */
 export const REST_ARM = SPAWNER_ARMS.dungeonRest;
 /**
@@ -49,6 +58,8 @@ export class RestEncounters {
     this.askedAt = new Map();
     /** Each account's asks taken whose foe is still being built. @type {Map<unknown, number>} */
     this.building = new Map();
+    /** When each account asked the room to stand a foe of its own, the newest ASKED_PER_WINDOW. @type {Map<unknown, number[]>} */
+    this.standsAt = new Map();
     /** The dungeon's own campfires, laid out on the first ask. */
     this.fires = null;
     /** Whether the cap has forgotten a body, which a client may still hold. */
@@ -153,6 +164,61 @@ export class RestEncounters {
       if (left > 0) this.building.set(who, left);
       else this.building.delete(who);
     });
+    return { stood };
+  }
+
+  /** Why an ask to stand a named foe is refused, or null: the checks a room's host makes of a guest's own stand. */
+  _standRefusal(body, ask, who, nowMs) {
+    if (!this.room.laidOut) return 'the room has no foes yet';
+    if (this.seq >= GS_LOOT_NUMBER_MAX) return 'the room has numbered its most encounters';
+    if (!body) return 'no body';
+    const basics = ENEMY_BASICS[ask.t];
+    const kind = basics?.maleTexture ? enemyEntityType(ask.t) : null;
+    if (kind !== 'monster' && kind !== 'class') return 'no such foe';
+    const box = this.room.level.collider.bounds?.();
+    const out = (k) => ask.p[k] < box.min[k] - ASKED_BOUNDS_SLACK_M || ask.p[k] > box.max[k] + ASKED_BOUNDS_SLACK_M;
+    if (!box || out(0) || out(1) || out(2)) return 'outside the walls';
+    if ((basics.behaviour ?? 'General') !== 'Flying' && !floorLanding(this.room.level.collider, [ask.p[0], ask.p[1] + 0.2, ask.p[2]])) return 'no floor there';
+    if (this.held() >= SHARED_FOES_MAX) return 'the room is full';
+    if (this.held(who) >= ASKED_STANDING_MAX) return 'the asker has its most standing';
+    const lately = (this.standsAt.get(who) ?? []).filter((at) => nowMs - at < ASKED_WINDOW_MS);
+    if (lately.length >= ASKED_PER_WINDOW) return 'too many asks';
+    this.standsAt.set(who, [...lately, nowMs]);
+    return null;
+  }
+
+  /**
+   * A seat's ask to stand a foe it names where it names (gsWire.js readGsStand): a quest's foe, a loose one of the
+   * page's own. The server builds it by the roster's own build at the room's level, so its health, its kit and its
+   * brain are the server's, and it hunts, swings, takes blows and leaves a body as a rest's encounter does. Answers
+   * `{ refused }` with the reason, or `{ stood }`, a promise of the foe or of null where none stands.
+   * @param {any} seat @param {{ n: number, t: number, p: number[], y: number|null, gender: string, passive: boolean }} ask @param {number} nowMs
+   */
+  stand(seat, ask, nowMs) {
+    const who = seat.account ?? seat;
+    const body = seat.shadow?.anchored && seat.shadow.motor?.pos ? [...seat.shadow.motor.pos] : null;
+    const refused = this._standRefusal(body, ask, who, nowMs);
+    if (refused) {
+      this.refused++;
+      return { refused };
+    }
+    this.building.set(who, (this.building.get(who) ?? 0) + 1);
+    const record = { mobileType: ask.t, gender: ask.gender, x: ask.p[0], y: ask.p[1], z: ask.p[2], spawnDistanceType: 0, ...(ask.passive ? { reaction: 'passive' } : {}) };
+    const stood = this.room
+      ._build(record, this.room.playerLevel)
+      .then((foe) => {
+        if (!foe || this.seq >= GS_LOOT_NUMBER_MAX) return null;
+        if (ask.y != null) foe.ai.yaw = ask.y;
+        Object.assign(foe, { enc: true, asked: true, asker: who, i: ++this.seq });
+        this.byId.set(foe.i, foe);
+        this.stood++;
+        return foe;
+      })
+      .finally(() => {
+        const left = (this.building.get(who) ?? 1) - 1;
+        if (left > 0) this.building.set(who, left);
+        else this.building.delete(who);
+      });
     return { stood };
   }
 

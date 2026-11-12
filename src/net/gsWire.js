@@ -185,6 +185,27 @@ export function readGsHit(/** @type {any} */ frame) {
   return { i: frame.i, kind, dmg: Math.min(GS_HIT_DMG_MAX, frame.dmg ?? 0), ...(frame.xs === 1 ? { xs: /** @type {true} */ (true) } : {}), ...number };
 }
 
+/** The highest number an ask to stand a foe carries, and the highest species it names. */
+export const GS_STAND_NUMBER_MAX = 0xffff;
+export const GS_STAND_SPECIES_MAX = 0xffff;
+/**
+ * A page's ask that the server stand a foe of its own in a room the server runs (`stand`): the ask's number `n`,
+ * which the answer carries, the species `m`, the feet `p` in the room's frame, a facing `y`, a gender `g` (1 female,
+ * 0 male) and `pc` 1 for one that stands passive. The page says what stands and where, as a quest or a script of
+ * its own decides it; what the foe is worth, and every blow on it and by it, is the server's. Null for any other
+ * shape.
+ */
+export function readGsStand(/** @type {any} */ frame) {
+  if (!frame || !count(frame.n) || frame.n < 1 || frame.n > GS_STAND_NUMBER_MAX) return null;
+  if (!count(frame.m) || frame.m > GS_STAND_SPECIES_MAX) return null;
+  if (!Array.isArray(frame.p) || frame.p.length !== 3 || !frame.p.every((c) => finite(c) && Math.abs(c) < COORD_MAX)) return null;
+  if (frame.y != null && !finite(frame.y)) return null;
+  if (frame.g != null && frame.g !== 0 && frame.g !== 1) return null;
+  if (frame.pc != null && frame.pc !== 1) return null;
+  const gender = frame.g === 1 ? 'female' : frame.g === 0 ? 'male' : 'unspecified';
+  return { n: frame.n, t: frame.m, p: [frame.p[0], frame.p[1], frame.p[2]], y: frame.y ?? null, gender, passive: frame.pc === 1 };
+}
+
 /** A swing's number on a `hit` and on its verdict: none, or 1 to 65535. */
 const swingNumber = (/** @type {unknown} */ q) => q == null || (count(q) && /** @type {number} */ (q) >= 1 && /** @type {number} */ (q) <= 0xffff);
 

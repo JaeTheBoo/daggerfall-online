@@ -3,7 +3,7 @@
 // a seat behaves alike in both. A seat reaches its socket only through `conn`: `send(frame)` takes
 // any frame, `close(code, why)` ends it, and `open()` says whether the socket still stands.
 import { SIM_TICK_HZ } from '../../src/sim/index.js';
-import { readInputBatch, readStats, readGsHit, readGsAlly, readGsRest, readGsShot, readGsCast, readGsGift, readGsReflect, readGsClaim, readGsVit, readGsPick, readGsFilesDiffer, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../../src/net/gsWire.js';
+import { readInputBatch, readStats, readGsHit, readGsAlly, readGsRest, readGsStand, readGsShot, readGsCast, readGsGift, readGsReflect, readGsClaim, readGsVit, readGsPick, readGsFilesDiffer, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../../src/net/gsWire.js';
 import { whoIdOf } from '../../src/net/wire.js';
 import { MovementShadow } from './shadow.js';
 import { SeatTrail } from './seatLag.js';
@@ -250,6 +250,12 @@ function readFrame(rooms, seat, text) {
     if (!ask) return seat.close(CLOSE_BAD_FRAME, 'bad rest');
     if (!seat.shadow) return undefined;
     return foesFor(rooms, seat, 'rest')?.ask(seat, ask);
+  }
+  if (m.t === 'stand') {
+    const ask = readGsStand(m);
+    if (!ask) return seat.close(CLOSE_BAD_FRAME, 'bad stand');
+    if (!seat.shadow) return undefined;
+    return foesFor(rooms, seat, 'stand')?.askStand(seat, ask);
   }
   if (m.t === 'sneak') {
     if (!seat.shadow) return undefined;

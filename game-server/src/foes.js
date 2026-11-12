@@ -598,6 +598,32 @@ export class RoomFoes {
     return answer;
   }
 
+  /**
+   * A seat's ask that the room stand a foe of the page's own (restEncounters.js stand). The seat is answered
+   * `stood` with its ask's number: the foe's number among the room's encounters, or `no` 1 where none stands.
+   */
+  askStand(seat, ask, nowMs = this.nowMs) {
+    const answer = this.rest.stand(seat, ask, nowMs);
+    const told = (i) => seat.send?.({ t: 'stood', n: ask.n, ...(i ? { i } : { no: 1 }) });
+    if (answer.refused) {
+      const s = this._seat(seat, nowMs);
+      s.asksRefused++;
+      if (nowMs - s.askToldAt >= REST_ASK_GAP_MS) {
+        s.askToldAt = nowMs;
+        this.log(`stand: ${seat.name ?? '?'} in ${this.key} asked for a ${ask.t}: refused, ${answer.refused}`);
+      }
+      told(0);
+    }
+    answer.stood?.then(
+      (f) => told(f ? f.i : 0),
+      (err) => {
+        this.log(`stand: ${this.key} did not stand a ${ask.t}: ${err?.message ?? err}`);
+        told(0);
+      },
+    );
+    return answer;
+  }
+
   /** A seat's blows, shots and casts on this room's foes, its loot claims refused and its count, for its leave line. */
   summary(seat) {
     const s = this.seats.get(seat);
