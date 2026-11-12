@@ -3237,8 +3237,24 @@
    "mage_loincloth_plated"
   ]
  },
- "pistolshot": {},
- "pistolwalk": {},
+ "pistolshot": {
+  "ac824d62dc13": [
+   "day_gown_drape",
+   "fancy_armbands",
+   "formal_cloak_hooded_plated_skirted",
+   "mage_loincloth",
+   "mage_loincloth_plated"
+  ]
+ },
+ "pistolwalk": {
+  "0414b8b61787": [
+   "day_gown_drape",
+   "fancy_armbands",
+   "formal_cloak_hooded_plated_skirted",
+   "mage_loincloth",
+   "mage_loincloth_plated"
+  ]
+ },
  "play_flute": {
   "002d6c06dd94": [
    "back_plate",
@@ -3257,6 +3273,13 @@
    "pauldrons",
    "thigh_plates",
    "top"
+  ],
+  "d00923ffaee3": [
+   "day_gown_drape",
+   "fancy_armbands",
+   "formal_cloak_hooded_plated_skirted",
+   "mage_loincloth",
+   "mage_loincloth_plated"
   ]
  },
  "play_lute": {
@@ -3277,6 +3300,13 @@
    "pauldrons",
    "thigh_plates",
    "top"
+  ],
+  "4d8a17a2fee4": [
+   "day_gown_drape",
+   "fancy_armbands",
+   "formal_cloak_hooded_plated_skirted",
+   "mage_loincloth",
+   "mage_loincloth_plated"
   ]
  },
  "play_recorder": {
@@ -3297,9 +3327,23 @@
    "recorder",
    "thigh_plates",
    "top"
+  ],
+  "7885888bff6a": [
+   "day_gown_drape",
+   "fancy_armbands",
+   "formal_cloak_hooded_plated_skirted",
+   "mage_loincloth",
+   "mage_loincloth_plated"
   ]
  },
  "play_tambourine": {
+  "0a409ea0181d": [
+   "day_gown_drape",
+   "fancy_armbands",
+   "formal_cloak_hooded_plated_skirted",
+   "mage_loincloth",
+   "mage_loincloth_plated"
+  ],
   "4c7dce4f6365": [
    "back_plate",
    "bodice",
@@ -3319,7 +3363,11 @@
    "top"
   ]
  },
- "pray": {},
+ "pray": {
+  "b736f6dae3b8": [
+   "day_gown_drape"
+  ]
+ },
  "serve": {},
  "sit": {},
  "sit_ground": {},

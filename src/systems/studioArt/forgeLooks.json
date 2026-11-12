@@ -13147,24 +13147,24 @@
      },
      "pistolwalk": {
       "cell": [
-       92,
+       94,
        115
       ],
       "frames": 4,
       "root": [
-       45,
+       47,
        110
       ]
      },
      "play_recorder": {
       "cell": [
        61,
-       120
+       114
       ],
       "frames": 4,
       "root": [
        30,
-       118
+       112
       ]
      },
      "pray": {
@@ -16192,13 +16192,24 @@
      },
      "pistolwalk": {
       "cell": [
-       71,
+       73,
        119
       ],
       "frames": 4,
       "root": [
-       35,
+       36,
        114
+      ]
+     },
+     "play_flute": {
+      "cell": [
+       74,
+       119
+      ],
+      "frames": 4,
+      "root": [
+       37,
+       117
       ]
      },
      "play_lute": {
@@ -16214,13 +16225,24 @@
      },
      "play_recorder": {
       "cell": [
-       71,
-       120
+       72,
+       119
       ],
       "frames": 4,
       "root": [
-       36,
+       37,
+       117
+      ]
+     },
+     "play_tambourine": {
+      "cell": [
+       72,
        118
+      ],
+      "frames": 4,
+      "root": [
+       37,
+       116
       ]
      },
      "slash": {
@@ -23361,6 +23383,17 @@
       "root": [
        45,
        105
+      ]
+     },
+     "pistolwalk": {
+      "cell": [
+       77,
+       115
+      ],
+      "frames": 4,
+      "root": [
+       39,
+       110
       ]
      }
     },
@@ -41380,6 +41413,10 @@
      "parry",
      "breathe",
      "chop",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine",
      "guard",
      "march",
      "block",
@@ -41391,6 +41428,8 @@
      "gunshot",
      "gunreload",
      "pistolready",
+     "pistolwalk",
+     "pistolshot",
      "pistolreload",
      "braceready",
      "bracewalk",
@@ -41414,6 +41453,10 @@
      "parry",
      "breathe",
      "chop",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine",
      "guard",
      "march",
      "block",
@@ -41422,6 +41465,8 @@
      "gunshot",
      "gunreload",
      "pistolready",
+     "pistolwalk",
+     "pistolshot",
      "pistolreload",
      "braceready",
      "bracewalk",
