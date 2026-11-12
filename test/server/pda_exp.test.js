@@ -234,7 +234,7 @@ test('EXPEDITIONS: the clock - the encounter told once and chosen; the return co
   assert.equal(scene.type, 4);
   const choices = customIds(scene).filter((c) => c.startsWith(`pda:exp:choose:${a.id}:`));
   assert.ok(choices.length >= 2);
-  assert.match(screenText(await r.press(p, choices[1])), /points when it is back/);
+  assert.match(screenText(await r.press(p, choices[1])), /Seals when it is back/);
   await r.press(p, choices[0]);
   assert.equal(r.raw.prepare('SELECT enc_choice FROM exp_errands WHERE id = ?').get(a.id).enc_choice, 1, 'the first choice stands');
   const row = r.raw.prepare('SELECT * FROM exp_errands WHERE id = ?').get(a.id);
@@ -279,13 +279,13 @@ test('EXPEDITIONS: a player who wants no Expeditions messages hears none, and th
 test('EXPEDITIONS: the shop - nothing bought without the points; bought once, paid once; a frame and a title used; none of it is the game\'s', async () => {
   const { r, p } = await rig();
   const shop = assertScreenOk(await r.press(p, 'pda:exp:shop'), 'shop');
-  assert.match(screenText(shop), /Points:\*\* 0/);
-  assert.match(screenText(await r.choose(p, 'pda:exp:buy', ['theme:crimson'])), /not have enough points/);
+  assert.match(screenText(shop), /Seals:\*\* 0/);
+  assert.match(screenText(await r.choose(p, 'pda:exp:buy', ['theme:crimson'])), /not have enough Seals/);
   r.raw.prepare("INSERT INTO exp_points (player_id, amount, why, ref, at) VALUES (?, 100, 'test', 'seed', 1)").run(p.id);
   assert.match(screenText(await r.choose(p, 'pda:exp:buy', ['theme:crimson'])), /Bought: Crimson frame/);
   assert.equal(await pointsOf(r.env.DB, p.id), 40);
   assert.match(screenText(await r.choose(p, 'pda:exp:buy', ['theme:crimson'])), /have that already/);
-  assert.match(screenText(await r.choose(p, 'pda:exp:buy', ['title:pathfinder'])), /not have enough points/);
+  assert.match(screenText(await r.choose(p, 'pda:exp:buy', ['title:pathfinder'])), /not have enough Seals/);
   assert.equal(await pointsOf(r.env.DB, p.id), 40, 'a refusal spends nothing');
   await r.choose(p, 'pda:exp:use', ['theme:crimson']);
   assert.equal(r.raw.prepare('SELECT pda_theme FROM discord_links WHERE player_id = ?').get(p.id).pda_theme, THEMES.find((t) => t.key === 'theme:crimson').accent);

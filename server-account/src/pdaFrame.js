@@ -34,6 +34,7 @@ export const SCREENS = Object.freeze([
   { key: 'events', label: 'World events', hint: 'Omens, voyages and battles to come', open: true },
   { key: 'map', label: 'Map of Tamriel', hint: 'The provinces, and the events on them', open: true },
   { key: 'exp', label: 'Expeditions', hint: 'Send your sworn revenants abroad' },
+  { key: 'cabinet', label: 'Courier’s Cabinet', hint: 'Cosmetics for the game, bought with Seals' },
   { key: 'polls', label: 'Polls', hint: 'Have your say on what comes next', open: true },
   { key: 'feedback', label: 'Feedback', hint: 'Ideas, bugs and your reports' },
   { key: 'settings', label: 'Settings', hint: 'The courier, your card, your character' },
@@ -158,10 +159,11 @@ export function refusalScreen(/** @type {any} */ who, /** @type {string} */ word
 export const refusalNote = (/** @type {string} */ words) =>
   reply([container([text(words)], ACCENT.WARN)]);
 
-/** The Courier: the pinned card every player opens the journal from. Its words change with TERMINAL_VERSION.
- *  @param {any} [env] @param {string} [origin] the service's own address, for its heading */
-export const TERMINAL_VERSION = 2;
-export function terminalCard(env = null, origin = '') {
+/** The Courier: the pinned card every player opens the journal from. Its words change with TERMINAL_VERSION. Where the
+ *  journal's Activity is on, its first press opens the book inside Discord; the pages in Discord stay a press away.
+ *  @param {any} [env] @param {string} [origin] the service's own address, for its heading @param {boolean} [activity] */
+export const TERMINAL_VERSION = 3;
+export function terminalCard(env = null, origin = '', activity = false) {
   const heading = headingPicture(env, origin, 'The Courier', 'DFO Online · letters, tidings and your journal');
   return [
     container(
@@ -169,12 +171,19 @@ export function terminalCard(env = null, origin = '') {
         heading ?? text('## ❦ The Courier'),
         text(
           [
-            'Your DFO Online journal, kept here in Discord. Read and write letters, run your guild, trade from your Stores, send revenants abroad, and have your say.',
+            activity
+              ? 'Your DFO Online journal, kept here in Discord: turn its pages, unfold the map, sail the Eltheric Ocean in your own ship, and spend Seals in the Courier’s Cabinet.'
+              : 'Your DFO Online journal, kept here in Discord. Read and write letters, run your guild, trade from your Stores, send revenants abroad, and have your say.',
             '-# Only you see your journal. Link your account once to begin.',
           ].join('\n'),
         ),
         divider(),
-        section(['**Your journal**', '-# Every page in one place.'], button('Open your journal', 'open:home', { style: STYLE.PRIMARY })),
+        ...(activity
+          ? [
+              section(['**Open the journal**', '-# The book itself, inside Discord: every page, the map and the sea.'], button('Open the journal', 'open:activity', { style: STYLE.PRIMARY })),
+              section(['**Its pages here**', '-# The same pages, in this channel’s messages.'], button('Pages', 'open:home')),
+            ]
+          : [section(['**Your journal**', '-# Every page in one place.'], button('Open your journal', 'open:home', { style: STYLE.PRIMARY }))]),
         section(['**World events**', '-# Omens, voyages and battles to come.'], button('Tidings', 'open:events')),
         section(['**The map**', '-# Tamriel, and what stirs on it.'], button('Map', 'open:map')),
         section(['**Polls**', '-# Have your say.'], button('Polls', 'open:polls')),

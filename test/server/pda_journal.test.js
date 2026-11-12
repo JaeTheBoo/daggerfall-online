@@ -7,7 +7,7 @@ import { pdaRig, fakeDiscord, snowflake, screenText, assertScreenOk } from '../p
 import { decode } from '../pngDecode.mjs';
 import { artUrl, artWords, ART_PATH, HEADER_W, HEADER_H, SEAL_PX, _resetArtForTests } from '../../server-account/src/journalArt.js';
 import { loreName } from '../../server-account/src/pdaUi.js';
-import { ensureTerminal, _resetTerminalForTests, TERMINAL_CHANNEL_NAME } from '../../server-account/src/pdaTerminal.js';
+import { ensureTerminal, checkActivity, _resetTerminalForTests, TERMINAL_CHANNEL_NAME } from '../../server-account/src/pdaTerminal.js';
 import { _resetSelfForTests } from '../../server-account/src/pdaRouter.js';
 
 test('Journal art: a heading and a seal at their signed addresses; an altered word or a forged signature is refused', async () => {
@@ -67,4 +67,32 @@ test('Journal words: Summerset in the lore\'s spelling wherever the journal name
   assert.equal(loreName('SUMURSET'), 'SUMMERSET');
   assert.equal(loreName('Alinor, Sumurset'), 'Alinor, Summerset');
   assert.equal(loreName(null), '');
+});
+
+test('Journal Activity: the hour finds Discord\'s launcher entry and the Courier is drawn again with the press that opens the book; that press answers LAUNCH_ACTIVITY', async () => {
+  _resetTerminalForTests();
+  const r = await pdaRig();
+  const globals = [];
+  const d = fakeDiscord({
+    'GET /channels/900000000000000001': { id: '900000000000000001', guild_id: '800000000000000001' },
+    'GET /guilds/800000000000000001/channels': [],
+    'GET /users/@me': { id: '700000000000000009' },
+    'GET /applications/@me': { id: '700000000000000001' },
+    'GET /applications/700000000000000001/commands': globals,
+    'POST /guilds/800000000000000001/channels': { id: '600000000000000001', name: TERMINAL_CHANNEL_NAME },
+    'POST /channels/600000000000000001/messages': { id: '500000000000000001' },
+    'PUT /channels/600000000000000001/pins/500000000000000001': { status: 204 },
+    'PATCH /channels/600000000000000001/messages/500000000000000001': { id: '500000000000000001' },
+  });
+  assert.equal(await checkActivity(r.ctx(), r.env, d.fetchFn), 1, 'off, kept');
+  assert.equal(await checkActivity(r.ctx(), r.env, d.fetchFn), 0, 'unchanged: nothing more');
+  await ensureTerminal(r.ctx(), r.env, d.fetchFn);
+  assert.ok(!JSON.stringify(d.called('POST', '/channels/600000000000000001/messages')[0].payload).includes('open:activity'), 'Activities off: the pages in Discord');
+  globals.push({ id: '1', type: 4, name: 'journal', handler: 2 });
+  assert.equal(await checkActivity(r.ctx(), r.env, d.fetchFn), 1, 'on, kept, and the card to be drawn again');
+  assert.equal(await ensureTerminal(r.ctx(), r.env, d.fetchFn), 1);
+  const card = JSON.stringify(d.called('PATCH', '/channels/600000000000000001/messages/500000000000000001').at(-1).payload);
+  assert.ok(card.includes('open:activity') && card.includes('open:home'), 'the book first, its pages a press away');
+  const launch = await r.press({ id: snowflake(), username: 'x' }, 'open:activity', { message: { flags: 1 << 15 } });
+  assert.deepEqual(launch, { type: 12 });
 });

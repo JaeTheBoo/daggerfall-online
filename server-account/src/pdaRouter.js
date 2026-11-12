@@ -26,6 +26,7 @@ import { eventsPda } from './pdaEvents.js';
 import { mapPda } from './pdaMap.js';
 import { friendsPda, PROFILE_COMMAND_NAME } from './pdaFriends.js';
 import { expPda } from './pdaExpeditions.js';
+import { cabinetPda } from './pdaCabinet.js';
 
 /**
  * A screen module: `screen` draws it, `acts` answer its buttons and menus, `forms` its submitted forms, `glance` gives
@@ -39,7 +40,7 @@ let tables = null;
 function tablesOf() {
   if (tables) return tables;
   /** @type {PdaModule[]} */
-  const list = [homePda, mailPda, friendsPda, guildPda, marketPda, eventsPda, mapPda, expPda, pollsPda, feedbackPda, settingsPda, staffPda];
+  const list = [homePda, mailPda, friendsPda, guildPda, marketPda, eventsPda, mapPda, expPda, cabinetPda, pollsPda, feedbackPda, settingsPda, staffPda];
   const byHead = new Map(list.flatMap((m) => (m.heads ?? []).map((h) => /** @type {[string, PdaModule]} */ ([h, m]))));
   tables = { list, byKey: new Map(list.map((m) => [m.key, m])), byHead, heads: new Set(['pda', 'open', 'pdam', ...byHead.keys()]) };
   return tables;
@@ -231,6 +232,8 @@ async function answerInteraction(ctx, env, body, io, { type, cid, head, command 
     if (type === 5) return await onForm(who, parts, formValues(body?.data));
     const values = Array.isArray(body?.data?.values) ? body.data.values.map(String) : [];
     if (head === 'open') {
+      // the Courier's press into the journal's Activity: Discord opens it in the channel the press was made in
+      if (parts[1] === 'activity') return { type: ANSWER.LAUNCH_ACTIVITY };
       if (parts[1] === 'link') return reply(who.player ? await screenFor(who, 'settings', []) : linkScreen('', who));
       return answerOf(await screenFor(who, parts[1], parts.slice(2)), true);
     }

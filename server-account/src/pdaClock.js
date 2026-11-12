@@ -4,7 +4,7 @@
 // the outbox's. A module's failure is logged and the next runs, so one broken part never stops the rest.
 import { seaMinute } from './seaJournal.js';
 import { pdaModules } from './pdaRouter.js';
-import { ensureTerminal } from './pdaTerminal.js';
+import { ensureTerminal, checkActivity } from './pdaTerminal.js';
 import { sendNotices, sweepNotices, NOTICES_A_MINUTE } from './pdaNotices.js';
 import { mailNotices } from './pdaMail.js';
 
@@ -49,6 +49,7 @@ export async function pdaMinute(ctx, env) {
 /** The hour. @param {ClockCtx} ctx @param {any} env */
 export async function pdaHour(ctx, env) {
   let n = await step('notices', () => sweepNotices(ctx));
+  n += await step('activity', () => checkActivity(ctx, env, fetchOf(ctx)));
   for (const m of pdaModules()) {
     const hour = /** @type {any} */ (m).hour;
     if (typeof hour === 'function') n += await step(`${m.key} sweep`, () => hour(ctx, env));

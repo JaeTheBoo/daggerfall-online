@@ -24,7 +24,7 @@ export const STYLE = Object.freeze({ PRIMARY: 1, SECONDARY: 2, SUCCESS: 3, DANGE
 export const EPHEMERAL = 1 << 6;
 export const V2 = 1 << 15;
 /** Interaction answers. */
-export const ANSWER = Object.freeze({ PONG: 1, MESSAGE: 4, DEFER_MESSAGE: 5, DEFER_UPDATE: 6, UPDATE: 7, MODAL: 9 });
+export const ANSWER = Object.freeze({ PONG: 1, MESSAGE: 4, DEFER_MESSAGE: 5, DEFER_UPDATE: 6, UPDATE: 7, MODAL: 9, LAUNCH_ACTIVITY: 12 });
 
 /** Discord's bounds, held by the builders so a long name never makes Discord refuse a whole screen. */
 export const LIMITS = Object.freeze({

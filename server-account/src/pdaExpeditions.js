@@ -78,7 +78,7 @@ const EXP_WORDS = Object.freeze({
   'not-abroad': 'It is already back.',
   'no-ware': 'That is not for sale.',
   owned: 'You have that already.',
-  points: 'You do not have enough points.',
+  points: 'You do not have enough Seals.',
   'not-owned': 'Buy that first.',
 });
 const say = (/** @type {string} */ e) => refusalText(e, EXP_WORDS);
@@ -321,7 +321,7 @@ async function confirmScreen(who, id, place, venture) {
         [
           `**${md(got.c.name, 40)}** goes to **${placeName(place)}** (${ventureName(venture)}).`,
           `Back ${when(backAt, 'R')}, if it sets out now. ${remoteOddsWord(remoteErrandOdds(got.c.record, place))}.`,
-          contract ? `It serves a contract: ${contract.words} (+${contract.reward} points)` : '-# It serves none of today’s contracts.',
+          contract ? `It serves a contract: ${contract.words} (+${contract.reward} Seals)` : '-# It serves none of today’s contracts.',
           '-# It sets out when your game next runs this character. The haul comes home to the game.',
         ].join('\n'),
       ),
@@ -432,7 +432,7 @@ async function encounterScreen(who, rowId, said = '') {
     return frame(
       who,
       'exp',
-      [...(said ? [text(said)] : []), text(`${scene}\n${md(r.name, 40)} ${o.words}.${r.enc_choice != null ? ` (+${o.points} points when it is back)` : ''}`)],
+      [...(said ? [text(said)] : []), text(`${scene}\n${md(r.name, 40)} ${o.words}.${r.enc_choice != null ? ` (+${o.points} Seals when it is back)` : ''}`)],
       { title: 'On the road', actions: [button('Back', 'pda:exp')] },
     );
   }
@@ -459,12 +459,12 @@ async function contractsScreen(who) {
   const lines = list.map((c) => {
     const r = rows.find((x) => Number(x.contract) === c.n);
     const mark = !r ? '○ Open' : r.state === 'back' ? '● Done' : '◐ Under way';
-    return `**${c.words}** +${c.reward} points\n-# ${mark}`;
+    return `**${c.words}** +${c.reward} Seals\n-# ${mark}`;
   });
   return frame(
     who,
     'exp',
-    [text(`**Today’s contracts.** New ones ${when((day + 1) * 86400, 'R')}.\n${lines.join('\n')}`), text('-# An errand that meets a contract earns its points when it comes back.')],
+    [text(`**Today’s contracts.** New ones ${when((day + 1) * 86400, 'R')}.\n${lines.join('\n')}`), text('-# An errand that meets a contract earns its Seals when it comes back.')],
     { title: 'Contracts', actions: [button('Send', 'pda:exp:send', { style: STYLE.PRIMARY }), button('Back', 'pda:exp')] },
   );
 }
@@ -487,13 +487,13 @@ async function shopScreen(who, said = '') {
     [
       ...(said ? [text(said), divider()] : []),
       text(
-        `**Points:** ${points}\n-# Earned on errands, contracts and the road. They buy looks for your journal and titles for your profile card.`,
+        `**Seals:** ${points}\n-# Earned on errands, contracts, the road and at sea. They buy looks for your journal here, and cosmetics for the game in the Courier’s Cabinet.`,
       ),
       ...(forSale.length
         ? [
             select(
               'pda:exp:buy',
-              forSale.map((w) => ({ label: w.label, value: w.key, description: `${w.cost} points${w.cost > points ? ' · not enough yet' : ''}` })),
+              forSale.map((w) => ({ label: w.label, value: w.key, description: `${w.cost} Seals${w.cost > points ? ' · not enough yet' : ''}` })),
               { placeholder: 'Buy…' },
             ),
           ]
@@ -748,7 +748,7 @@ export async function expMinute(ctx) {
           db.prepare('INSERT OR IGNORE INTO exp_points (player_id, amount, why, ref, at) VALUES (?1, ?2, ?3, ?4, ?5)').bind(r.player_id, x.amount, x.why, x.ref, nowS),
         ),
         ...(l
-          ? [noticeStatement(db, l.discord_id, 'exp', `back:${r.id}`, { title: `${line(r.name, 40)} is back`, lines: [report, ...(points ? [`-# +${points} points`] : [])], open: 'exp', label: 'Open your journal' }, nowS)]
+          ? [noticeStatement(db, l.discord_id, 'exp', `back:${r.id}`, { title: `${line(r.name, 40)} is back`, lines: [report, ...(points ? [`-# +${points} Seals`] : [])], open: 'exp', label: 'Open your journal' }, nowS)]
           : []),
       ]);
       n++;
@@ -912,7 +912,7 @@ export const expPda = {
     const bits = [
       away.length ? `${away.length} away, next back ${when(Math.min(...away.map((r) => r.due_at)), 'R')}` : '',
       waiting ? `${waiting} waiting to set out` : '',
-      points ? `${points} points` : '',
+      points ? `${points} Seals` : '',
     ].filter(Boolean);
     return `⚑ **Expeditions:** ${bits.length ? bits.join(' · ') : 'nobody away'}`;
   },

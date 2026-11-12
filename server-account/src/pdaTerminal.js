@@ -122,6 +122,27 @@ export function feedbackChannelOf(env) {
   return SNOWFLAKE_RE.test(mod) ? mod : null;
 }
 
+/**
+ * Whether the journal's Activity is on: Discord has made its launcher entry (a global command of type 4), which happens
+ * when a person turns Activities on in the Developer Portal. Read an hour at a time and kept in discord_state, so the
+ * Courier's main press launches the Activity only where Discord will. Answers whether it changed.
+ * @param {{ db: any, nowS: number }} ctx @param {any} env @param {any} fetchFn
+ */
+export async function checkActivity(ctx, env, fetchFn) {
+  if (!botOn(env)) return 0;
+  const app = await discordApi(env, fetchFn, 'GET', '/applications/@me');
+  const id = app.ok ? String(app.json?.id ?? '') : '';
+  if (!SNOWFLAKE_RE.test(id)) return 0;
+  const list = await discordApi(env, fetchFn, 'GET', `/applications/${id}/commands`);
+  if (!list.ok) return 0;
+  const on = (Array.isArray(list.json) ? list.json : []).some((c) => c?.type === 4) ? '1' : '0';
+  if ((await stateOf(ctx.db, 'activity')) === on) return 0;
+  await keepState(ctx.db, 'activity', on, ctx.nowS);
+  drawnVersion = 0;
+  failedAt = 0;
+  return 1;
+}
+
 let drawnVersion = 0;
 let failedAt = 0;
 /** Tests stand fresh isolates. */
@@ -138,16 +159,18 @@ export const _resetTerminalForTests = () => {
 export async function ensureTerminal(ctx, env, fetchFn) {
   if (!botOn(env) || drawnVersion === TERMINAL_VERSION) return 0;
   if (failedAt && ctx.nowS - failedAt < TERMINAL_RETRY_S) return 0;
-  const [msg, ver, self] = [await stateOf(ctx.db, 'terminal_msg'), await stateOf(ctx.db, 'terminal_ver'), await stateOf(ctx.db, 'self')];
+  const [msg, ver, self, act] = [await stateOf(ctx.db, 'terminal_msg'), await stateOf(ctx.db, 'terminal_ver'), await stateOf(ctx.db, 'self'), await stateOf(ctx.db, 'activity')];
   const origin = self && /^https:\/\//.test(self) ? self : '';
-  // the card drawn without its picture is drawn again once an interaction has told the service its own address
-  const want = `${TERMINAL_VERSION}${origin ? '' : '-plain'}`;
+  const activity = act === '1';
+  // the card drawn without its picture is drawn again once an interaction has told the service its own address, and
+  // again when the Activity comes on or goes off
+  const want = `${TERMINAL_VERSION}${origin ? '' : '-plain'}${activity ? '-act' : ''}`;
   const channel = await terminalChannelOf(ctx, env, fetchFn);
   if (!channel) {
     failedAt = ctx.nowS;
     return 0;
   }
-  const card = body(terminalCard(env, origin));
+  const card = body(terminalCard(env, origin, activity));
   const [msgChannel, msgId] = String(msg ?? '').split('/');
   if (msgId && msgChannel === channel && String(ver) === want) {
     if (origin) drawnVersion = TERMINAL_VERSION;

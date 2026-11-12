@@ -169,7 +169,27 @@ export async function discordSetup({
     overwrites: [],
   });
   const pdaMissing = PDA_SERVER_NEEDS.filter(([, bit]) => (base & bit) !== bit).map(([name]) => name);
-  return { app: app.id, guild: chan.guild_id, pointed, commands: commands.map((c) => c.name), missing, pdaMissing };
+  const activity = await activityEntry(call, app.id);
+  return { app: app.id, guild: chan.guild_id, pointed, commands: commands.map((c) => c.name), missing, pdaMissing, activity };
+}
+
+/** The journal's Activity's entry in the App Launcher: its name and words. */
+export const ENTRY_NAME = 'journal';
+export const ENTRY_DESCRIPTION = 'Open your DFO Online journal and the Eltheric Ocean.';
+/**
+ * THE ACTIVITY'S LAUNCHER ENTRY. Discord makes it (a global command of type 4, PRIMARY_ENTRY_POINT, launched by Discord
+ * itself) when a person turns Activities on in the Developer Portal, which no API can do. The deploy finds it among the
+ * global commands and gives it the journal's name; it never makes one, and never touches another global command.
+ * Answers `{ on, renamed, id }`, or `{ on: false }` when Activities are off or the list could not be read.
+ */
+export async function activityEntry(call, appId) {
+  const list = await call('reading the global commands', `/applications/${appId}/commands`);
+  if (list.error) return { on: false, unread: true };
+  const entry = (Array.isArray(list.json) ? list.json : []).find((c) => c?.type === 4);
+  if (!entry) return { on: false };
+  if (entry.name === ENTRY_NAME && entry.description === ENTRY_DESCRIPTION) return { on: true, renamed: false, id: entry.id };
+  const r = await call('naming the Activity\'s launcher entry', `/applications/${appId}/commands/${entry.id}`, 'PATCH', { name: ENTRY_NAME, description: ENTRY_DESCRIPTION });
+  return { on: true, renamed: !r.error, id: entry.id, ...(r.error ? { why: r.error } : {}) };
 }
 
 /** What the deploy says of a setup: its lines, and what stops it (`error` - the deploy goes red on it): the cards'
@@ -181,6 +201,9 @@ export function setupReport(done, url) {
     done.pdaMissing?.length
       ? `- the PDA: the bot lacks ${done.pdaMissing.join(', ')} across the server - the Terminal is not made or pinned until it has them (or DISCORD_TERMINAL_CHANNEL names a channel it can post in)`
       : '- the PDA: the bot can make, post and pin its Terminal',
+    done.activity?.on
+      ? `- the journal's Activity: on, launched as \`/${ENTRY_NAME}\` and from the App Launcher${done.activity.renamed ? ' (named now)' : ''}${done.activity.why ? ` - ${done.activity.why}` : ''}`
+      : `- the journal's Activity: off. A person turns it on once in the Developer Portal (no API can): Activities, Settings, Enable Activities, with Web, iOS and Android ticked; then Activities, URL Mappings, \`/\` to \`${String(url).replace(/^https:\/\//, '').replace(/\/v1\/discord\/interactions$/, '')}\`. The next deploy names its launcher entry.`,
   ];
   if (!done.missing.length)
     return {
