@@ -18,10 +18,11 @@ export const LEAP_MPS = 60;
 export const LEAP_GAP_MS = 120_000;
 /** A declared jump longer than this, in metres, is told to the home: a ladder, a door or a bed moves a body less. */
 export const LEAP_LOCAL_M = 150;
-/** How long a journey kept, a portal opened and a death said each explain a landing, in milliseconds. */
+/** How long a journey kept, a portal opened and a death said each explain a landing, in milliseconds. A death's is
+ *  long: the dead may lie a while before they wake, and it explains a landing near by alone. */
 export const LEAP_JOURNEY_MS = 600_000;
 export const LEAP_PORTAL_MS = 150_000;
-export const LEAP_FALL_MS = 300_000;
+export const LEAP_FALL_MS = 900_000;
 /** How far from where it died a character may wake, in pixels: the nearest temple, town or door. */
 export const LEAP_HAVEN_PX = 64;
 /** The portal stone's template (systems/gate/gateSpoils.js PORTAL_STONE_TEMPLATE). */
