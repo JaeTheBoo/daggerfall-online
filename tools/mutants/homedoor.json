@@ -274,8 +274,8 @@
   {
     "name": "HOMEDOOR-stack-door-unhanded",
     "file": "infra/beta/vault-stack.sh",
-    "old": "env HOME_DOOR=\"$HOME_DOOR\" bash",
-    "new": "env bash",
+    "old": "env HOME_DOOR=\"$HOME_DOOR\" BETA_DEVELOPERS",
+    "new": "env BETA_DEVELOPERS",
     "tests": [
       "test/tooling/betastack_env.test.js"
     ]
@@ -292,8 +292,8 @@
   {
     "name": "HOMEDOOR-config-measures-unsaid",
     "file": "infra/beta/betaConfigs.mjs",
-    "old": "betaAccountToml(toml, { door = 'refuse' } = {})",
-    "new": "betaAccountToml(toml, { door = 'measure' } = {})",
+    "old": "betaAccountToml(toml, { door = 'refuse', developers = [] } = {})",
+    "new": "betaAccountToml(toml, { door = 'measure', developers = [] } = {})",
     "tests": [
       "test/tooling/betastack_env.test.js"
     ]

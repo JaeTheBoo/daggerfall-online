@@ -57,19 +57,41 @@ export const BETA_DISCORD = Object.freeze({
 /** Where Discord sends a player back: the beta account service's own door. */
 export const BETA_DISCORD_REDIRECT = 'https://beta-accounts.daggerfalljs.dev/v1/auth/discord/callback';
 
+/** The most developers the beta names for itself. */
+export const BETA_DEVELOPERS_MAX = 4;
+/**
+ * The beta's own developers, from the stack's BETA_DEVELOPERS: handles as the beta's accounts hold them, in lower
+ * case, comma-separated, or `none`. No live name is staff on the beta, so it names its own, on the owner's word.
+ * Throws for a word that is no such list, so a mistyped one starts nothing.
+ * @param {unknown} word @returns {string[]}
+ */
+export function betaDevelopersOf(word) {
+  const said = String(word ?? '').trim();
+  if (!said || said === 'none') return [];
+  const names = said.split(',');
+  const ok = names.length <= BETA_DEVELOPERS_MAX && new Set(names).size === names.length && names.every((n) => /^[a-z][a-z0-9_.-]{2,23}$/.test(n));
+  if (!ok) throw new Error(`BETA_DEVELOPERS is up to ${BETA_DEVELOPERS_MAX} handles in lower case, comma-separated, or none`);
+  return names;
+}
+
 /**
  * The beta account service's config from the live one's text: the beta's addresses, every staff, Discord and Patreon
  * list blank, the beta's audience for the game server's grants (src/net/gsGrantLaw.js), so a batch signed for the
  * beta opens nowhere else, and the homes' door (HOME_DOOR, src/net/realm/vaultWire.js HOME_DOOR_MODES).
- * With a Discord application named, Discord is the beta's only way in (betaDiscordVars).
- * @param {string} toml @param {{ door?: string }} [opts]
+ * With a Discord application named, Discord is the beta's only way in (betaDiscordVars). `developers` are the beta's
+ * own (betaDevelopersOf): the one staff list the beta holds, and none of its names is the live service's word.
+ * @param {string} toml @param {{ door?: string, developers?: string[] }} [opts]
  */
-export function betaAccountToml(toml, { door = 'refuse' } = {}) {
+export function betaAccountToml(toml, { door = 'refuse', developers = [] } = {}) {
   if (!HOME_DOOR_MODES.includes(door)) throw new Error(`HOME_DOOR is ${HOME_DOOR_MODES.join(' or ')}, not ${door}`);
   let a = toBeta(toml);
   a = blank(a, /^([A-Z_0-9]*(?:HANDLES|OWNER_KEYS)) = ".*"$/gm);
   a = blank(a, /^(DISCORD_(?:MOD_CHANNEL|PUBLIC_KEY|MODERATORS|INVITE_URL)) = ".*"$/gm);
   a = blank(a, /^(PATREON_(?:CLIENT_ID|TIERS|CAMPAIGN_ID)) = ".*"$/gm);
+  if (developers.length) {
+    if (!/^DEVELOPER_HANDLES = ""$/m.test(a)) throw new Error('the account config has no DEVELOPER_HANDLES line to name the beta\'s developers on');
+    a = a.replace(/^DEVELOPER_HANDLES = ""$/m, `DEVELOPER_HANDLES = "${developers.join(',')}"`);
+  }
   return a.replace(/^\[vars\]$/m, ['[vars]', 'GS_GRANT_AUDIENCE = "beta"', `HOME_DOOR = "${door}"`, ...betaDiscordVars()].join('\n'));
 }
 
@@ -118,7 +140,8 @@ if (isMain(import.meta.url) && process.argv.includes('--tide')) {
   process.stdout.write(lines.map((l) => `${l}\n`).join(''));
 } else if (isMain(import.meta.url)) {
   const door = process.env.HOME_DOOR || 'refuse';
-  const a = betaAccountToml(readFileSync('server-account/wrangler.toml', 'utf8'), { door });
+  const developers = betaDevelopersOf(process.env.BETA_DEVELOPERS);
+  const a = betaAccountToml(readFileSync('server-account/wrangler.toml', 'utf8'), { door, developers });
   writeFileSync('server-account/wrangler.beta.toml', a);
   console.log(`-- the homes' door: ${door}`);
   console.log(`-- sign-in: ${BETA_DISCORD.clientId ? `Discord only, ${BETA_DISCORD.roles.length} roles get in` : 'as before, no Discord application named'}`);
@@ -139,5 +162,6 @@ if (isMain(import.meta.url) && process.argv.includes('--tide')) {
     left += live(r);
   }
   console.log(`-- live addresses left in beta configs: ${left}`);
-  console.log(`-- staff handles left: ${staff?.length ?? 0}`);
+  // the beta's own developers are one of those lines; any other is a live name left in
+  console.log(`-- staff handles left: ${(staff?.length ?? 0) - (developers.length ? 1 : 0)}; the beta's own developers: ${developers.length}`);
 }

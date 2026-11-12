@@ -11,6 +11,16 @@ LINK_SELF=${LINK_SELF:-10.66.0.2}
 RELAY_AT=${RELAY_AT:-10.66.0.1:8400}
 # The homes' door: refuse refuses what goes around a character's home, measure logs it (src/net/realm/vaultWire.js).
 HOME_DOOR=${HOME_DOOR:-refuse}
+# The beta's own developers: handles the beta's accounts hold, in lower case, named on the owner's word alone
+# (betaConfigs.mjs betaDevelopersOf). No live name is staff here. A named list is kept for later runs; none clears it.
+BETA_DEVELOPERS=${BETA_DEVELOPERS:-}
+DEVELOPERS_KEPT=$BETA/state/beta-developers
+if [ -n "$BETA_DEVELOPERS" ]; then
+  mkdir -p "$BETA/state"
+  printf '%s\n' "$BETA_DEVELOPERS" > "$DEVELOPERS_KEPT"
+elif [ -f "$DEVELOPERS_KEPT" ]; then
+  BETA_DEVELOPERS=$(head -n 1 "$DEVELOPERS_KEPT")
+fi
 # How the service runs. node: plain Node over one database file in $BETA/data (infra/accounts/node), taken over from
 # the old runtime's state the first time. workerd: Cloudflare's runtime over that state, which is left as it was at
 # the take-over, so it is only the way back.
@@ -29,7 +39,7 @@ echo "== the app and its config"
 chown -R dfo:dfo "$APP" "$BETA"
 chmod 700 "$BETA/secrets"
 chmod 600 "$BETA/secrets/"*
-sudo -u dfo -H env HOME_DOOR="$HOME_DOOR" bash -euo pipefail <<'AS_DFO'
+sudo -u dfo -H env HOME_DOOR="$HOME_DOOR" BETA_DEVELOPERS="$BETA_DEVELOPERS" bash -euo pipefail <<'AS_DFO'
 cd /srv/dfo/app
 mkdir -p /srv/dfo/beta/state /srv/dfo/beta/run
 # server/'s install holds the wrangler, miniflare and workerd the service runs on; the root's has nothing it needs.

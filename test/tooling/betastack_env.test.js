@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { betaAccountToml, betaRelayToml, servedRoomsWrong, tideEnv, BETA_GS, TIDE_VARS } from '../../infra/beta/betaConfigs.mjs';
+import { betaAccountToml, betaRelayToml, betaDevelopersOf, BETA_DEVELOPERS_MAX, servedRoomsWrong, tideEnv, BETA_GS, TIDE_VARS } from '../../infra/beta/betaConfigs.mjs';
 
 const NAME = '[A-Za-z_][A-Za-z0-9_]*';
 const script = readFileSync(new URL('../../infra/beta/beta-stack.sh', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
@@ -66,8 +66,8 @@ test("beta stack: the judge's key is minted into the relay's file where it has n
 test("the VPS stack: its config step is handed the homes' door, refuse unless the caller says measure, and the config writes it", () => {
   const vs = readFileSync(new URL('../../infra/beta/vault-stack.sh', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
   assert.ok(vs.split('\n').includes('HOME_DOOR=${HOME_DOOR:-refuse}'), 'refuse unless said');
-  const at = vs.indexOf("sudo -u dfo -H env HOME_DOOR=\"$HOME_DOOR\" bash -euo pipefail <<'AS_DFO'");
-  assert.ok(at > 0, 'the step is handed HOME_DOOR');
+  const at = vs.indexOf("sudo -u dfo -H env HOME_DOOR=\"$HOME_DOOR\" BETA_DEVELOPERS=\"$BETA_DEVELOPERS\" bash -euo pipefail <<'AS_DFO'");
+  assert.ok(at > 0, 'the step is handed HOME_DOOR and the beta\'s own developers');
   const step = vs.slice(at);
   assert.ok(step.slice(0, step.indexOf('\nAS_DFO\n')).includes('node infra/beta/betaConfigs.mjs'), 'and writes the config with it');
   const toml = '[vars]\nX = "1"\n';
@@ -113,4 +113,29 @@ test("beta stack: the judge's Tide reads the Season and the seats as the account
   assert.ok(write > lines.findIndex((l) => l.includes("> \"$BETA/secrets/gs.env\"")), 'after the file is made');
   const unit = script.slice(script.indexOf('cat > /etc/systemd/system/dfo-beta-gs.service <<EOF'));
   assert.ok(unit.slice(0, unit.indexOf('\nEOF\n')).split('\n').includes('EnvironmentFile=$BETA/secrets/gs.env'), 'which the game server starts with');
+});
+
+test("the beta's own developers: no live name is staff on the beta, and the beta names its own in one list, by the stack's word", () => {
+  const live = '[vars]\nDEVELOPER_HANDLES = "Alpha,Bravo"\nOWNER_HANDLES = "Alpha"\nMODERATOR_HANDLES = "Charlie"\n';
+  // said nothing: every staff list is blank, as it was
+  const blank = betaAccountToml(live);
+  for (const line of ['DEVELOPER_HANDLES = ""', 'OWNER_HANDLES = ""', 'MODERATOR_HANDLES = ""']) assert.ok(blank.split('\n').includes(line), line);
+  // named: the developers' list alone holds the beta's names, and no live name comes back with them
+  const named = betaAccountToml(live, { developers: ['delta', 'echo_2'] });
+  assert.ok(named.split('\n').includes('DEVELOPER_HANDLES = "delta,echo_2"'));
+  assert.ok(named.split('\n').includes('OWNER_HANDLES = ""') && named.split('\n').includes('MODERATOR_HANDLES = ""'));
+  assert.equal(/Alpha|Bravo|Charlie/.test(named), false, 'no live name is left');
+  assert.throws(() => betaAccountToml('[vars]\nX = "1"\n', { developers: ['delta'] }), /no DEVELOPER_HANDLES line/);
+  // the stack's word: lower-case handles, comma-separated, a few at most, or none
+  assert.deepEqual(betaDevelopersOf('delta'), ['delta']);
+  assert.deepEqual(betaDevelopersOf('delta,echo_2,fox-trot,g.h'), ['delta', 'echo_2', 'fox-trot', 'g.h']);
+  for (const none of [undefined, '', '  ', 'none']) assert.deepEqual(betaDevelopersOf(none), [], String(none));
+  for (const bad of ['Delta', 'de', 'delta,delta', 'delta, echo', '1delta', 'delta;rm', 'a"b', `${'a,'.repeat(BETA_DEVELOPERS_MAX)}abc`.replace(/a,/g, (m, i) => `ab${i},`), 'x'.repeat(30)])
+    assert.throws(() => betaDevelopersOf(bad), /BETA_DEVELOPERS is up to/, bad);
+  // the VPS stack keeps a named list for its later runs, and hands it to the config step
+  const vs = readFileSync(new URL('../../infra/beta/vault-stack.sh', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  assert.ok(vs.split('\n').includes('BETA_DEVELOPERS=${BETA_DEVELOPERS:-}'));
+  for (const line of ['if [ -n "$BETA_DEVELOPERS" ]; then', 'elif [ -f "$DEVELOPERS_KEPT" ]; then', '  BETA_DEVELOPERS=$(head -n 1 "$DEVELOPERS_KEPT")'])
+    assert.ok(vs.includes(line), line);
+  assert.ok(vs.includes('"$BETA_DEVELOPERS" > "$DEVELOPERS_KEPT"'), 'a named list is written down');
 });
