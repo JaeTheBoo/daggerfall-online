@@ -16,8 +16,7 @@ a cloak's: a cape hangs over it at the waist. A sword or a dagger is
 two layers: sheathed (`sheath_<kind>`) and its sheath empty while drawn (`scabbard_<kind>`), the sheath lying in both
 where it lies in either. A bow is worn with the quiver, a layer of its own, which stays while the bow is drawn.
 
-A shield is slung flat on the back while the weapon is sheathed (`slung_shield_<kind>_<metal>`), laid over whatever
-else is worn there. Each hand's weapon is worn at the other hip, so the two never share one: the right hand's at the left hip, the left
+A shield is slung flat on the back while the weapon is sheathed (`slung_shield_<kind>_<metal>`). Each hand's weapon is worn at the other hip, so the two never share one: the right hand's at the left hip, the left
 hand's (`<layer>_l`) at the right, where the left-hip hold is mirrored. So a pair of a blade and a Pistolet wears
 its holster and its sheath apart. A Pistolet's holster hangs at the front of its hip, the grip up and the butt forward
 to the drawing hand.
@@ -67,7 +66,6 @@ HOLDS = {
     # a shield slung flat on the back between the shoulder blades, its face out and its top leant back with the spine
     'shield': ('chest', (0.0, 0.14, 1.24), (0.0, 0.12, 0.99), (-1.0, 0.0, 0.0), (0.0, 1.0, 0.0)),
 }
-BACK = ('back', 'back_up', 'staff', 'bow', 'sling')   # the holds a slung shield lies over
 CLEAR = 0.01    # how far past the last crossing a worn weapon is pushed
 UNDER = 0.2     # past the body's outline, how far behind a skirt or a cloak a worn weapon may lie and still be drawn
                 # over it (forgeLayers.js `under`): a skirt's flare, a cloak's edge over the quiver's arrows
@@ -242,13 +240,13 @@ def build(M, A, want=()):
     quiver = lay('quiver', _quiver(M, A))
     kinds.append(pieces + [('quiver', [(quiver, NOCKED)], {'quiver': quiver}, True)])
     kinds += _guns(lay, A)
-    for kind in shields3p.KINDS:   # each shield slung on the back, over whatever else is worn there
+    for kind in shields3p.KINDS:   # each shield slung on the back, laid clear of the body as every piece is
         for metal in shields3p.METALS:
             name = f'slung_shield_{kind}_{(metal or "plain").lower()}'
             if want and name not in want:
                 continue
             obs = lay('shield', shields3p.build(kind, metal, M, armour.palette(metal or 'Iron', M)))
-            kinds.append([('shield', [(obs, SHEATHED)], {name: obs}, 'back')])
+            kinds.append([('shield', [(obs, SHEATHED)], {name: obs}, False)])
     if want:
         kinds = [[pc for pc in pieces if set(pc[2]) & set(want)] for pieces in kinds]
     return [pieces for pieces in kinds if pieces]
@@ -452,19 +450,15 @@ def clear(pieces, env, worn=()):
 
 def hang_all(holder, kinds, env):
     """Each worn weapon's pieces laid clear of `env` (an `Envelope`) in every frame they are laid in, a piece laid over
-    those of its kind (the quiver over the bows) clear of them too, a slung shield over every piece on the back, and
-    hung on their joints in `holder`'s parts: {layer: [object]}."""
+    those of its kind (the quiver over the bows) clear of them too, and hung on their joints in `holder`'s parts:
+    {layer: [object]}."""
     laid = {}
     alone = [pc for pieces in kinds for pc in pieces if not pc[3]]
     laid.update(zip(map(id, alone), clear([(pc[0], pc[1]) for pc in alone], env)))
     for pieces in kinds:   # those laid over the rest of their kind, once the rest lie where they will
-        over = [pc for pc in pieces if pc[3] is True]
+        over = [pc for pc in pieces if pc[3]]
         worn = [laid[id(pc)][1] for pc in pieces if not pc[3]]
         laid.update(zip(map(id, over), clear([(pc[0], pc[1]) for pc in over], env, worn)))
-    slung = [pc for pieces in kinds for pc in pieces if pc[3] == 'back']
-    if slung:
-        worn = [laid[id(pc)][1] for pc in alone if pc[0] in BACK]
-        laid.update(zip(map(id, slung), clear([(pc[0], pc[1]) for pc in slung], env, worn)))
     layers = {}
     for pieces in kinds:
         for pc in pieces:

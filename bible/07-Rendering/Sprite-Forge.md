@@ -998,7 +998,8 @@ would cross, it leans out at its foot, as a sheath against a hip plate does, and
 It is drawn, rigid where it was laid, in more frames (`anims_of`): sheathed while the body is struck, casts, falls,
 lies and rides; an empty sheath in every move the blade is in the hand. A sheath lies where it lay with the sword in
 it, and the quiver over every bow. A shield is slung flat on the back while the weapon is put away
-(`slung_shield_<kind>_<metal>`, the `shield` hold), laid over whatever else is worn there. A worn weapon that passes
+(`slung_shield_<kind>_<metal>`, the `shield` hold), clear of the body and the armour as every piece is, so it lies the
+same in every run. A worn weapon that passes
 its animation's cell, as a staff's head does, has a cell of its own.
 
 The frames are taken one at a time (`clear`). Each frame's body and every armour set are posed once for all the pieces
