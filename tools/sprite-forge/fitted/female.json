@@ -1815,13 +1815,17 @@
   ],
   "afbe42c81fcf": [
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated"
+   "casual_cloak_short_plated",
+   "loincloth_drape",
+   "loincloth_plated"
   ]
  },
  "horseidle": {
   "1666cee2b5a8": [
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated"
+   "casual_cloak_short_plated",
+   "loincloth_drape",
+   "loincloth_plated"
   ],
   "ebe3a94bc8e6": [
    "back_plate",
@@ -1845,7 +1849,9 @@
  "horsewalk": {
   "a1f4af4ebaba": [
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated"
+   "casual_cloak_short_plated",
+   "loincloth_drape",
+   "loincloth_plated"
   ],
   "fa1046899321": [
    "back_plate",
