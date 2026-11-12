@@ -8,6 +8,14 @@
 
 /** The most granted pieces' ids the lane holds; the oldest goes first. */
 export const GS_LOOT_UIDS_KEPT = 256;
+/** What a player reads when the server refused a take for where the player stands, by the server's reason. Any
+ *  other reason reads as the room's own refusal does. */
+export const GS_REFUSED_TEXT = new Map([
+  ['far', 'You are too far away...'],
+  ['wall', 'You cannot reach that from here.'],
+  ['placed', 'Wait a moment, then take it again.'],
+  ['dead', 'You cannot take that now.'],
+]);
 /** The least time between two asks for one container's bonus, and the most asks one generation of it gets. The
  *  server answers no open it refused (out of reach, or a body it does not trust yet), so a later open asks again. */
 export const GS_BONUS_ASK_MS = 2000;
@@ -15,10 +23,12 @@ export const GS_BONUS_ASKS_MAX = 8;
 
 /**
  * @typedef {{ key: string, send: (frame: object) => boolean, served: boolean, uids: Map<string, string>, fresh: Set<string>,
+ *   whys: Map<string, string>, refusedText: (id: string) => string | null,
  *   bonus: Map<string, { g: number, pieces: any[], h: string | null }>, asked: Map<string, { g: number, at: number, n: number }>,
  *   askDue: (canon: string, g: number, nowMs?: number) => boolean, askWent: (canon: string, g: number, nowMs?: number) => void }} GsLootLaneBare
  * `served` the server rolls this player a bonus (a seat with no realm character gets none); `asked` the generation
  * each container's bonus was last asked at, when, and how often then; `uids` the id of each granted claim's piece;
+ * `whys` why the server refused a claim, and `refusedText` that reason as the player reads it, or null;
  * `fresh` the containers to compose again, since what they show changed off the room's words.
  */
 let lane = /** @type {GsLootLane | null} */ (null);
@@ -28,7 +38,8 @@ let lane = /** @type {GsLootLane | null} */ (null);
 
 /** The server judges the loot of dungeon `key`; `send` puts a frame on its socket and answers whether it went. */
 export function serveGsLoot(/** @type {string} */ key, /** @type {(frame: object) => boolean} */ send, served = true) {
-  const at = /** @type {GsLootLane} */ ({ key, send, served, bonus: new Map(), asked: new Map(), uids: new Map(), fresh: new Set(), bases: new Map() });
+  const at = /** @type {GsLootLane} */ ({ key, send, served, bonus: new Map(), asked: new Map(), uids: new Map(), whys: new Map(), fresh: new Set(), bases: new Map() });
+  at.refusedText = (id) => GS_REFUSED_TEXT.get(at.whys.get(id) ?? '') ?? null;
   // gsBonusAskDue and gsBonusAsked on this lane: the room's loot asks through it, so its host takes no new import.
   at.askDue = (canon, g, nowMs = Date.now()) => gsBonusAskDue(at, canon, g, nowMs);
   at.askWent = (canon, g, nowMs = Date.now()) => gsBonusAsked(at, canon, g, nowMs);
@@ -49,6 +60,12 @@ export function heldGsBase(/** @type {GsLootLane} */ at, /** @type {string} */ c
 export function heldGsUid(/** @type {GsLootLane} */ at, /** @type {string} */ id, /** @type {string} */ uid) {
   at.uids.set(id, uid);
   while (at.uids.size > GS_LOOT_UIDS_KEPT) at.uids.delete(/** @type {string} */ (at.uids.keys().next().value));
+}
+
+/** Why the server refused a claim, held until its verdict lands. */
+export function heldGsWhy(/** @type {GsLootLane} */ at, /** @type {string} */ id, /** @type {string} */ why) {
+  at.whys.set(id, why);
+  while (at.whys.size > GS_LOOT_UIDS_KEPT) at.whys.delete(/** @type {string} */ (at.whys.keys().next().value));
 }
 
 /** Whether container `canon`'s bonus at generation `g` may be asked now: not yet at `g`, or fewer than

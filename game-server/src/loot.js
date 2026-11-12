@@ -34,6 +34,7 @@ import { grantUid } from '../../src/systems/loot/grantUid.js';
 import { lifeAddsOf } from '../../src/systems/loot/lifeAdds.js';
 import { CORPSE_ACTIVATION_DISTANCE, TREASURE_ACTIVATION_DISTANCE } from '../../src/player/activate.js';
 import { floorLanding } from '../../src/player/enterExit.js';
+import { EYE_HEIGHT } from '../../src/player/motor.js';
 import { dungeonRespawnDue } from '../../src/systems/dungeon/dungeonRespawn.js';
 import { GS_LOOT_BASES_A_FRAME, GS_LOOT_WORDS_MAX } from '../../src/net/gsWire.js';
 import { LOOT_LIST_MAX } from '../../src/systems/loot/loot.js';
@@ -52,6 +53,14 @@ export const LOOT_UP_M = 3;
 const LOOT_SIGHT_M = 0.5;
 /** The height over a claimer's feet that its line of sight starts from: its chest, as a foe's blow reads it. */
 const LOOT_EYE_M = 1;
+/** How far over its chest a claimer's eyes are, and the other marks of a container: one this far under its sight
+ *  point and one this far to each side. A page takes what its eyes see any part of, so a container over a kerb
+ *  or past a post is seen by one of these lines. */
+const LOOT_EYES_OVER_M = EYE_HEIGHT - LOOT_EYE_M;
+const LOOT_LOW_UNDER_M = 0.35;
+const LOOT_SIDE_M = 0.3;
+/** How far over a random pile's marker the ray that finds its floor starts, as the page's does. */
+const LOOT_MARKER_UP_M = 0.2;
 /** A wall this close to the end of the line stands behind the container, not between. */
 const LOOT_SIGHT_SLACK_M = 0.05;
 /** Claim frames a seat may send a second, and the most it may bank: a Take all over a few containers fits. */
@@ -65,6 +74,8 @@ export const LOOT_LEDGER_KEPT = ROOM_ANSWERS_KEPT * 4;
 export const LOOT_LEDGER_SEATS = 32;
 /** Why a claim was refused, as the leave line counts them. */
 export const LOOT_REFUSALS = Object.freeze(['unborn', 'rate', 'stale', 'skew', 'dead', 'placed', 'far', 'wall', 'put', 'bonus', 'unread']);
+/** The refusals that turn on where the claimer stands: the log says where the server holds it and the container. */
+const LOOT_PLACE_REFUSALS = Object.freeze(['placed', 'far', 'wall']);
 /** A word, a flush or a sweep's roll that throws is logged at most once this often, with the count since the last line. */
 export const LOOT_FAULT_LOG_MS = 10_000;
 
@@ -81,7 +92,7 @@ const store = (box, pieces, ids = pieces.map((_, i) => `s:${i}`)) => {
   for (const [i, id] of ids.entries()) box.stock.set(id, pieceCount(pieces[i]));
 };
 /** One `loot` frame. */
-const lootFrame = (l, b, u, s = []) => ({ t: 'loot', l, ...(b.length ? { b } : {}), ...(u.length ? { u } : {}), ...(s.length ? { s } : {}) });
+const lootFrame = (l, b, u, s = [], n = []) => ({ t: 'loot', l, ...(b.length ? { b } : {}), ...(u.length ? { u } : {}), ...(s.length ? { s } : {}), ...(n.length ? { n } : {}) });
 /** Appends `item` to a seat's list in `map`. */
 const tell = (map, seat, item) => {
   const list = map.get(seat);
@@ -134,6 +145,8 @@ export class RoomLoot {
     /** Per seat: the verdicts on its own claims, by container; the ids of the pieces granted it; the bonus lists it is owed. */
     this.told = new Map();
     this.uids = new Map();
+    /** Per seat, why each of its claims was refused since the last flush: `[claim, why]`, which its page says. */
+    this.whys = new Map();
     this.bonusRows = new Map();
     /** Seats welcomed since the last flush, which are owed every container's word. */
     this.owed = new Set();
@@ -186,7 +199,14 @@ export class RoomLoot {
     await lootReady();
     const { location, dungeon } = this.foes.level;
     this.place = lootPlace({ location, superTier: location.superTier === true });
-    lootPileMarkers(dungeon.blocks).forEach((pile, i) => this._mint(`loot:${i}`, { pile, pos: pile.pos }, 1));
+    lootPileMarkers(dungeon.blocks).forEach((pile, i) => this._mint(`loot:${i}`, { pile, pos: this._pileFeet(pile) }, 1));
+  }
+
+  /** Where a pile stands, as every page stands it: a random pile on the floor under its marker, which hangs over
+   *  it, and a fixed pile at its marker. Reach and sight are measured to here. */
+  _pileFeet(pile) {
+    if (pile.isFixed) return pile.pos;
+    return floorLanding(this.foes.level.collider, [pile.pos[0], pile.pos[1] + LOOT_MARKER_UP_M, pile.pos[2]]) ?? pile.pos;
   }
 
   /**
@@ -302,8 +322,21 @@ export class RoomLoot {
     return this._sight(eye, [at[0], at[1] + LOOT_SIGHT_M, at[2]]) ? null : 'wall';
   }
 
-  /** Whether no wall stands on the line from `from` to `to`, the line aimed from its own start. */
+  /** Whether the claimer sees the container: no wall on a line from its chest or its eyes to one of the
+   *  container's marks, which are its sight point, a point under it and one to each side across the line. A wall
+   *  between the two stands on every line. */
   _sight(from, to) {
+    if (this._clear(from, to)) return true;
+    const eyes = [from[0], from[1] + LOOT_EYES_OVER_M, from[2]];
+    const flat = Math.hypot(to[0] - from[0], to[2] - from[2]) || 1;
+    const sx = (-(to[2] - from[2]) / flat) * LOOT_SIDE_M;
+    const sz = ((to[0] - from[0]) / flat) * LOOT_SIDE_M;
+    const marks = [to, [to[0], to[1] - LOOT_LOW_UNDER_M, to[2]], [to[0] + sx, to[1], to[2] + sz], [to[0] - sx, to[1], to[2] - sz]];
+    return marks.some((mark) => this._clear(eyes, mark)) || marks.slice(1).some((mark) => this._clear(from, mark));
+  }
+
+  /** Whether no wall stands on the line from `from` to `to`, the line aimed from its own start. */
+  _clear(from, to) {
     const d = [to[0] - from[0], to[1] - from[1], to[2] - from[2]];
     const len = Math.hypot(d[0], d[1], d[2]);
     if (len < 1e-6) return true;
@@ -467,13 +500,25 @@ export class RoomLoot {
     this.onGrant({ uid, account: seat.account, ci, room, canon: box.canon, g: box.terms.g, p: place, bonus, item, gold, worth, at: box.takenAt });
   }
 
+  /** A refusal, counted. A refused claim's seat is told why, and the log says where the server holds the body and
+   *  the container when the refusal turns on where they stand. */
   _refuse(why, seat, canon, id) {
     this.refused[why]++;
+    if (id) tell(this.whys, seat, [id, why]);
     let mine = this.seatRefused.get(seat);
     if (!mine) this.seatRefused.set(seat, (mine = new Map()));
     mine.set(why, (mine.get(why) ?? 0) + 1);
-    if (why !== 'rate') this.log(`loot: ${seat.name ?? '?'} in ${this.foes.key} refused ${id ?? 'a claim'} on ${canon}: ${why}`);
+    if (why !== 'rate') this.log(`loot: ${seat.name ?? '?'} in ${this.foes.key} refused ${id ?? 'a claim'} on ${canon}: ${why}${this._where(why, seat, canon)}`);
     return null;
+  }
+
+  /** Where the server holds a claimer's body and a container, for the log line of a refusal that turns on them. */
+  _where(why, seat, canon) {
+    const it = this.boxes.get(canon)?.holder.pos;
+    const body = seat.shadow?.motor?.pos;
+    if (!it || !body || !LOOT_PLACE_REFUSALS.includes(why)) return '';
+    const said = (/** @type {ArrayLike<number>} */ p) => `${p[0].toFixed(2)} ${p[1].toFixed(2)} ${p[2].toFixed(2)}`;
+    return ` (body at ${said(body)}, it at ${said(it)})`;
   }
 
   /** The seat's own bonus goes to it alone, once a seat: its places at the counts left, and the signature it was rolled with. */
@@ -533,6 +578,7 @@ export class RoomLoot {
       this.told.clear();
       this.bonusRows.clear();
       this.uids.clear();
+      this.whys.clear();
       this.waiting.clear();
       this._fault('its flush', e);
       return 0;
@@ -542,7 +588,7 @@ export class RoomLoot {
   /** @param {Map<string, any>} players */
   _flush(players) {
     if (this.waiting.size) this._serveWaiting();
-    const idle = !this.pending.size && !this.owed.size && !this.told.size && !this.bonusRows.size && !this.uids.size;
+    const idle = !this.pending.size && !this.owed.size && !this.told.size && !this.bonusRows.size && !this.uids.size && !this.whys.size;
     if (idle && !this.intro.size) return 0;
     const words = new Map();
     for (const canon of this.pending) {
@@ -560,12 +606,13 @@ export class RoomLoot {
       if (!seat.shadow) continue;
       const list = this._wordsFor(seat, this.owed.delete(seat) ? (whole ??= this._whole()) : words);
       const told = this._introduce(seat, list, budget);
-      sent += this._send(seat, told.words, this.bonusRows.get(seat) ?? [], this.uids.get(seat) ?? [], told.bases);
+      sent += this._send(seat, told.words, this.bonusRows.get(seat) ?? [], this.uids.get(seat) ?? [], told.bases, this.whys.get(seat) ?? []);
     }
     for (const seat of this.intro.keys()) if (players.get(seat.account) !== seat) this.intro.delete(seat);
     this.told.clear();
     this.bonusRows.clear();
     this.uids.clear();
+    this.whys.clear();
     return sent;
   }
 
@@ -594,9 +641,9 @@ export class RoomLoot {
     return list;
   }
 
-  /** A seat's frames, GS_LOOT_WORDS_MAX of each part a frame. Its pieces' ids and its bonus ride ahead of the words when
-   *  they do not fit the first frame, so no verdict lands before its piece's id. */
-  _send(seat, list, rows, uids, bases = []) {
+  /** A seat's frames, GS_LOOT_WORDS_MAX of each part a frame. Its pieces' ids, its bonus and why its claims were
+   *  refused ride ahead of the words when they do not fit the first frame, so no verdict lands before them. */
+  _send(seat, list, rows, uids, bases = [], whys = []) {
     const most = GS_LOOT_WORDS_MAX;
     const frames = [];
     // A container's list goes ahead of its word or beside it, so no word lands on a client that has yet to hear what
@@ -604,13 +651,15 @@ export class RoomLoot {
     const ahead = bases.length ? Math.floor((bases.length - 1) / GS_LOOT_BASES_A_FRAME) * GS_LOOT_BASES_A_FRAME : 0;
     for (let at = 0; at < ahead; at += GS_LOOT_BASES_A_FRAME) frames.push(lootFrame([], [], [], bases.slice(at, at + GS_LOOT_BASES_A_FRAME)));
     const beside = bases.slice(ahead);
-    let lead = { rows, uids };
-    if (rows.length > most || uids.length > most) {
-      for (let at = 0; at < Math.max(rows.length, uids.length); at += most) frames.push(lootFrame([], rows.slice(at, at + most), uids.slice(at, at + most)));
-      lead = { rows: [], uids: [] };
+    let lead = { rows, uids, whys };
+    if (rows.length > most || uids.length > most || whys.length > most) {
+      for (let at = 0; at < Math.max(rows.length, uids.length, whys.length); at += most) {
+        frames.push(lootFrame([], rows.slice(at, at + most), uids.slice(at, at + most), [], whys.slice(at, at + most)));
+      }
+      lead = { rows: [], uids: [], whys: [] };
     }
-    for (let at = 0; at < list.length || (at === 0 && (lead.rows.length || lead.uids.length || beside.length)); at += most) {
-      frames.push(lootFrame(list.slice(at, at + most), at ? [] : lead.rows, at ? [] : lead.uids, at ? [] : beside));
+    for (let at = 0; at < list.length || (at === 0 && (lead.rows.length || lead.uids.length || lead.whys.length || beside.length)); at += most) {
+      frames.push(lootFrame(list.slice(at, at + most), at ? [] : lead.rows, at ? [] : lead.uids, at ? [] : beside, at ? [] : lead.whys));
     }
     for (const frame of frames) seat.send(frame);
     return frames.length;

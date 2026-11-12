@@ -186,6 +186,110 @@ test('loot: a take within reach on the terms the server said is granted by the r
   assert.equal(foes.loot.flush(foes.loot.players), 0, 'nothing waiting: nothing sent');
 });
 
+test('loot: a refused take tells its seat why and the log where the server holds the two; a container seen from the eyes, low or by a side is reached', { skip }, async () => {
+  const logged = [];
+  const { foes } = await roomFoes(CEMETERY, { log: (line) => logged.push(line) });
+  const seat = seatAt([0, 0, 0]);
+  foes.loot.players = new Map([[seat.account, seat]]);
+  const canon = bodyWithLoot(foes, seat);
+  const box = foes.loot.boxes.get(canon);
+  const { p, n } = pieceOf(foes, canon);
+  const lies = box.holder.pos;
+  // a metre off along x, so the container's sides lie along z
+  const at = [lies[0] - 1, lies[1], lies[2]];
+  seat.shadow.motor.pos = [...at];
+  const said = (v) => `${v[0].toFixed(2)} ${v[1].toFixed(2)} ${v[2].toFixed(2)}`;
+  // the lines: the chest and the eyes, to the sight point, a point under it and one to each side
+  const clear = foes.loot._clear;
+  const tried = [];
+  const round = (v) => Math.round(v * 100) / 100;
+  let open = () => false;
+  foes.loot._clear = (from, to) => (tried.push([round(from[1] - at[1]), round(to[1] - lies[1]), round(to[2] - lies[2])]), open(from, to));
+  const walled = take(seat, p, n);
+  assert.deepEqual(foes.loot.claim(seat, claimOf(foes, canon, { q: [walled] })), [[walled.id, 0]], 'a wall on every line');
+  assert.deepEqual(tried, [[1, 0.5, 0], [1.7, 0.5, 0], [1.7, 0.15, 0], [1.7, 0.5, 0.3], [1.7, 0.5, -0.3], [1, 0.15, 0], [1, 0.5, 0.3], [1, 0.5, -0.3]],
+    'the chest to the sight point, then the eyes and the chest to each mark');
+  open = (from, to) => from[1] - at[1] > 1.5 && to[1] - lies[1] > 0.3 && to[2] === lies[2];
+  assert.equal(foes.loot.refusal(seat, box), null, 'seen from the eyes alone');
+  open = (from, to) => to[1] - lies[1] < 0.3;
+  assert.equal(foes.loot.refusal(seat, box), null, 'seen low, over a kerb');
+  open = (from, to) => to[2] - lies[2] > 0.2;
+  assert.equal(foes.loot.refusal(seat, box), null, 'one side of it seen past a post');
+  open = (from, to) => to[2] - lies[2] < -0.2;
+  assert.equal(foes.loot.refusal(seat, box), null, 'and the other');
+  open = () => false;
+  assert.equal(foes.loot.refusal(seat, box), 'wall', 'and a wall between the two stands on every line');
+  foes.loot._clear = clear;
+  // out of reach, and a refusal that does not turn on where the seat stands
+  seat.shadow.motor.pos = [lies[0] + CORPSE_ACTIVATION_DISTANCE + LOOT_REACH_SLACK_M + 1, lies[1], lies[2]];
+  const far = take(seat, p, n);
+  foes.loot.claim(seat, claimOf(foes, canon, { q: [far] }));
+  const farAt = [...seat.shadow.motor.pos];
+  seat.shadow.motor.pos = at;
+  const stale = take(seat, p, n);
+  foes.loot.claim(seat, claimOf(foes, canon, { q: [stale], terms: { ...box.terms, g: box.terms.g - 1 } }));
+  const lineOf = (id) => logged.find((line) => line.includes(`refused ${id} on ${canon}`));
+  assert.ok(lineOf(walled.id).endsWith(`: wall (body at ${said(at)}, it at ${said(lies)})`), lineOf(walled.id));
+  assert.ok(lineOf(far.id).endsWith(`: far (body at ${said(farAt)}, it at ${said(lies)})`), lineOf(far.id));
+  assert.ok(lineOf(stale.id).endsWith(': stale'), 'no place on a refusal that does not turn on one');
+  // the seat's next frame says why, each claim by its own id, and to no one else
+  const other = seatAt([0, 0, 0], { account: 'acct0002', rid: 'seat0002', ci: 'char0002' });
+  foes.loot.players.set(other.account, other);
+  seat.sent.length = 0;
+  foes.loot.flush(foes.loot.players);
+  assert.deepEqual(seat.sent.flatMap((f) => readGsLoot(f).n), [[walled.id, 'wall'], [far.id, 'far'], [stale.id, 'stale']]);
+  assert.deepEqual(other.sent.flatMap((f) => readGsLoot(f).n), [], 'another seat hears none of it');
+  seat.sent.length = 0;
+  foes.loot.flush(foes.loot.players);
+  assert.deepEqual(seat.sent.flatMap((f) => readGsLoot(f).n), [], 'said once');
+  // more than a frame holds: the rest ride frames of their own, ahead of the words
+  const many = Array.from({ length: GS_LOOT_WORDS_MAX + 3 }, (_, i) => [`seat0001:st:${900 + i}`, 'far']);
+  seat.sent.length = 0;
+  foes.loot._send(seat, [], [], [], [], many);
+  assert.deepEqual(seat.sent.map((f) => f.n.length), [GS_LOOT_WORDS_MAX, 3]);
+  assert.deepEqual(seat.sent.flatMap((f) => readGsLoot(f).n), many);
+});
+
+test('loot: a random pile stands on the floor under its marker, as a page stands it, and a player on the floor whose eyes see it takes from it', { skip }, async () => {
+  const { foes } = await roomFoes(PARITY);
+  const collider = foes.level.collider;
+  const seat = seatAt([0, 0, 0]);
+  const stands = (feet, box) => ((seat.shadow.motor.pos = feet), foes.loot.refusal(seat, box));
+  let random = 0;
+  let mended = 0;
+  for (const [canon, box] of foes.loot.boxes) {
+    const pile = box.holder.pile;
+    if (!pile) continue;
+    if (pile.isFixed) {
+      assert.deepEqual(box.holder.pos, pile.pos, `${canon}: a fixed pile stands at its marker`);
+      continue;
+    }
+    random++;
+    const feet = floorLanding(collider, [pile.pos[0], pile.pos[1] + 0.2, pile.pos[2]]);
+    assert.deepEqual(box.holder.pos, feet, `${canon}: on the floor under its marker`);
+    assert.ok(feet[1] < pile.pos[1] - 0.3, `${canon}: the marker hangs over it (guard)`);
+    // every standing spot within reach, half a metre apart
+    for (let dz = -3; dz <= 3; dz += 0.5) {
+      for (let dx = -3; dx <= 3; dx += 0.5) {
+        const on = Math.hypot(dx, dz) <= 3 ? floorLanding(collider, [feet[0] + dx, feet[1] + 1.8, feet[2] + dz]) : null;
+        if (!on || Math.abs(on[1] - feet[1]) > 2) continue;
+        // what the eyes see of it, and the one line the server once drew: the chest to half a metre over the marker
+        const eyes = [on[0], on[1] + 1.7, on[2]];
+        const flat = Math.hypot(dx, dz) || 1;
+        const side = [(dz / flat) * 0.3, 0, (-dx / flat) * 0.3];
+        const marks = [[0, 0.5, 0], [0, 0.15, 0], [side[0], 0.5, side[2]], [-side[0], 0.5, -side[2]]];
+        const seen = marks.some((m) => foes.loot._clear(eyes, [feet[0] + m[0], feet[1] + m[1], feet[2] + m[2]]));
+        const once = foes.loot._clear([on[0], on[1] + 1, on[2]], [pile.pos[0], pile.pos[1] + 0.5, pile.pos[2]]);
+        if (!seen) continue;
+        assert.equal(stands(on, box), null, `${canon}: from ${dx}, ${dz} the eyes see it, so it is reached`);
+        if (!once) mended++;
+      }
+    }
+  }
+  assert.ok(random >= 3, 'the dungeon\'s random piles (guard)');
+  assert.ok(mended >= 5, `spots where the one line to the marker met stone and the eyes saw the pile (guard: the defect), ${mended}`);
+});
+
 test('loot: each seat\'s bonus is its own - rolled at its character, Renown and level, sent to it alone, and judged against its own bonus; a place its record spent is spent', { skip }, async () => {
   const { foes } = await roomFoes(PARITY);
   const a = seatAt([0, 0, 0], { account: 'acct000a', rid: 'seat000a', ci: 'char000a', level: 30, renown: 45 });

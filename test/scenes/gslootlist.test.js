@@ -8,10 +8,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRoomLoot } from '../../src/scenes/roomLootHost.js';
 import { createGsLootHost } from '../../src/scenes/gsLootHost.js';
-import { serveGsLoot, stopGsLoot, heldGsBase, gsLootLane } from '../../src/net/gsLootLane.js';
-import { readGsLoot, GS_FOE_OWNER, GS_LOOT_BASES_A_FRAME } from '../../src/net/gsWire.js';
+import { serveGsLoot, stopGsLoot, heldGsBase, heldGsWhy, gsLootLane, GS_REFUSED_TEXT, GS_LOOT_UIDS_KEPT } from '../../src/net/gsLootLane.js';
+import { readGsLoot, GS_FOE_OWNER, GS_LOOT_BASES_A_FRAME, GS_LOOT_WORDS_MAX } from '../../src/net/gsWire.js';
 import { LOOT_LIST_MAX } from '../../src/systems/loot/loot.js';
-import { baseSignature, roomState, roomWord, roomContainerName, seededRolls } from '../../src/systems/roomLoot.js';
+import { baseSignature, roomState, roomWord, roomContainerName, seededRolls, ROOM_TAKEN_TEXT } from '../../src/systems/roomLoot.js';
+import { midScreenText } from '../../src/ui/midScreenText.js';
 import { rollRoomBonus } from '../../src/scenes/hostCombat.js';
 
 const ROOM = 'dungeon:4242';
@@ -103,6 +104,55 @@ test('gs loot list: where the server judges, the bonus a page shows is the one t
     assert.equal(alone.m.landRoomWord('loot:0', word, 'a0a0-0001'), 1);
     assert.deepEqual(alone.host.lootPiles[0].items.map((it) => it.stackCount ?? 1).slice(0, 2), [41, 1]);
   } finally {
+    stopGsLoot();
+  }
+});
+
+test('gs loot refusal: a take the server refused for where the player stands is said as that, never as another player\'s take; the wire leaves a bad reason out', () => {
+  const host = createGsLootHost({ applyDungeonActions: () => true }, { send: () => true, log: () => {} });
+  try {
+    /** A page whose Torc take went up, and the claim's id. */
+    const taking = () => {
+      const p = page();
+      heldGsBase(p.lane, 'loot:0', G, baseSignature(SERVERS), SERVERS);
+      p.m.landRoomWord('loot:0', serversWord(), GS_FOE_OWNER);
+      const pile = p.host.lootPiles[0].items;
+      pile.splice(pile.findIndex((it) => it.name === 'Torc'), 1);
+      p.m.roomSettle('loot:0');
+      p.m.roomSayNow('loot:0');
+      return { p, id: p.sent.find((f) => f.t === 'claim' && f.w.q?.length).w.q[0].id };
+    };
+    /** What the player reads once the server's verdict of nothing lands, with `why` said ahead of it or not at all. */
+    const read = (why) => {
+      const { p, id } = taking();
+      if (why) heldGsWhy(p.lane, id, why);
+      midScreenText.text = '';
+      p.m.landRoomWord('loot:0', { ...serversWord(), y: [[id, 0]] }, GS_FOE_OWNER);
+      return midScreenText.text;
+    };
+    assert.equal(read('wall'), GS_REFUSED_TEXT.get('wall'));
+    assert.equal(read('far'), GS_REFUSED_TEXT.get('far'));
+    assert.equal(read('placed'), GS_REFUSED_TEXT.get('placed'));
+    assert.equal(read('dead'), GS_REFUSED_TEXT.get('dead'));
+    assert.equal(read(null), ROOM_TAKEN_TEXT, 'no reason said: the room\'s own refusal');
+    assert.equal(read('stale'), ROOM_TAKEN_TEXT, 'a reason that is not about where the player stands');
+    assert.equal(read('constructor'), ROOM_TAKEN_TEXT, 'a word that is no reason of the server\'s');
+    assert.equal(new Set(GS_REFUSED_TEXT.values()).has(ROOM_TAKEN_TEXT), false, 'no reason reads as a take (guard)');
+    // the wire: the reasons by claim, a bad one left out, too many refused; the page's host keeps each on the lane
+    const id = 'b0b0-0002:stb:1';
+    assert.deepEqual(readGsLoot({ t: 'loot', l: [] }).n, [], 'none is none');
+    const bad = [[id], [id, 'WALL'], [id, 'x'], [id, 'far', 1], ['', 'far'], [id, 7], null, 'x'];
+    for (const pair of bad) assert.deepEqual(readGsLoot({ t: 'loot', l: [], n: [pair, [id, 'far']] }).n, [[id, 'far']], JSON.stringify(pair));
+    assert.equal(readGsLoot({ t: 'loot', l: [], n: 'x' }), null);
+    assert.equal(readGsLoot({ t: 'loot', l: [], n: Array.from({ length: GS_LOOT_WORDS_MAX + 1 }, () => [id, 'far']) }), null, 'past a frame\'s share');
+    host.welcome(ROOM, true);
+    assert.equal(host.apply({ t: 'loot', l: [], n: [[id, 'wall']] }), true);
+    assert.equal(gsLootLane(ROOM).refusedText(id), GS_REFUSED_TEXT.get('wall'));
+    for (let i = 0; i < GS_LOOT_UIDS_KEPT; i++) heldGsWhy(gsLootLane(ROOM), `b0b0-0002:stb:${100 + i}`, 'far');
+    assert.equal(gsLootLane(ROOM).whys.size, GS_LOOT_UIDS_KEPT, 'bounded');
+    assert.equal(gsLootLane(ROOM).refusedText(id), null, 'the oldest goes first');
+  } finally {
+    host.stop();
     stopGsLoot();
   }
 });

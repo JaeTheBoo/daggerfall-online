@@ -531,7 +531,9 @@ const lootKeyOk = (/** @type {unknown} */ k) => GS_LOOT_KEY.test(String(k));
 /** A bonus's signature (roomLoot.js baseSignature), and a granted piece's id (grantUid.js). */
 const GS_SIGNATURE = /^[0-9a-z]{1,16}$/;
 const GS_UID = /^[0-9a-f]{16}$/;
-/** The most words, the most bonus lists and the most pieces' ids one `loot` frame carries. */
+/** Why the server refused a claim, as its `loot` frame says it: one of the server's own short words. */
+const GS_LOOT_WHY = /^[a-z]{2,12}$/;
+/** The most words, the most bonus lists, the most pieces' ids and the most refusals one `loot` frame carries. */
 export const GS_LOOT_WORDS_MAX = 64;
 /** The most containers' own lists one `loot` frame carries: a list is its pieces whole, so a frame holds fewer. */
 export const GS_LOOT_BASES_A_FRAME = 16;
@@ -564,16 +566,19 @@ export function readGsClaim(/** @type {any} */ frame) {
  * The server's `loot` frame as the client takes it: `l` the room's words about the containers it judges, each landed
  * as the room host's word is; `b` this player's own bonus lists (`[canon, g, pieces, h]`, `pieces` at the counts left
  * and `h` the signature the bonus was rolled with); `u` the ids of the pieces granted this player (`[claim, uid]`);
- * `s` the containers' own lists as the server rolled them (`[canon, g, pieces, h]`), which this client shows.
+ * `s` the containers' own lists as the server rolled them (`[canon, g, pieces, h]`), which this client shows;
+ * `n` why the server refused this player's claims (`[claim, why]`), which this client says.
  * A malformed word, list or id is left out and the rest stand. Null for a frame whose parts are not lists, or are too long.
- * @returns {{ l: any[], b: GsLootRow[], u: [string, string][], s: (GsLootRow & { h: string })[] } | null}
+ * @returns {{ l: any[], b: GsLootRow[], u: [string, string][], s: (GsLootRow & { h: string })[], n: [string, string][] } | null}
  */
 export function readGsLoot(/** @type {any} */ frame) {
   if (!frame || !Array.isArray(frame.l) || frame.l.length > GS_LOOT_WORDS_MAX) return null;
   const rows = frame.b ?? [];
   const uids = frame.u ?? [];
   const lists = frame.s ?? [];
+  const whys = frame.n ?? [];
   if (!Array.isArray(rows) || rows.length > GS_LOOT_WORDS_MAX || !Array.isArray(uids) || uids.length > GS_LOOT_WORDS_MAX) return null;
+  if (!Array.isArray(whys) || whys.length > GS_LOOT_WORDS_MAX) return null;
   if (!Array.isArray(lists) || lists.length > GS_LOOT_BASES_A_FRAME) return null;
   const words = frame.l.filter((/** @type {any} */ rec) => rec && typeof rec === 'object' && lootKeyOk(rec.k));
   const bonus = [];
@@ -587,7 +592,9 @@ export function readGsLoot(/** @type {any} */ frame) {
     const read = row?.length === 4 ? bonusRowOf(row) : null;
     if (read?.h) bases.push({ ...read, h: read.h });
   }
-  return { l: words, b: bonus, u: ids.map((/** @type {any} */ pair) => /** @type {[string, string]} */ ([pair[0], pair[1]])), s: bases };
+  const said = whys.filter((/** @type {any} */ pair) => Array.isArray(pair) && pair.length === 2 && validRoomId(pair[0]) && typeof pair[1] === 'string' && GS_LOOT_WHY.test(pair[1]));
+  const pairs = (/** @type {any[]} */ list) => list.map((pair) => /** @type {[string, string]} */ ([pair[0], pair[1]]));
+  return { l: words, b: bonus, u: pairs(ids), s: bases, n: pairs(said) };
 }
 
 /** One bonus list of a `loot` frame, or one container's own list, or null for a malformed one.

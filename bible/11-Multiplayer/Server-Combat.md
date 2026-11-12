@@ -963,8 +963,18 @@ order it came, by the room's own rule (`judgeRoomClaim`), and makes four checks 
   checked batch has moved it since (`unsettled`). Else the claim is refused as `placed`.
 - The seat is within the container's activation distance plus `LOOT_REACH_SLACK_M`, and within `LOOT_UP_M`
   above or below it.
-- The seat has a clear line to the container: a ray from its chest, `LOOT_EYE_M` over its feet, to `LOOT_SIGHT_M`
-  over the container's feet meets no wall.
+- The seat sees the container (`_sight`): a ray from its chest, `LOOT_EYE_M` over its feet, to `LOOT_SIGHT_M`
+  over the container's feet meets no wall. Else a ray from its chest or its eyes to one of the container's
+  marks meets none: the sight point, a point `LOOT_LOW_UNDER_M` under it, and one `LOOT_SIDE_M` to each side.
+
+A page takes what its eyes see any part of, so a kerb or a post on one line refuses nothing. A wall between
+the two stands on every line. A random pile stands on the floor under its marker, as each page stands it
+(`_pileFeet`), and a fixed pile at its marker. Reach and sight are measured to there, never to the marker.
+
+**A refusal says why.** The server tells the seat why it refused each claim: the `n` of a `loot` frame,
+`[claim, why]`, sent ahead of the verdict or with it. The page says the reason where it is about where the
+player stands (`GS_REFUSED_TEXT`: `far`, `wall`, `placed`, `dead`), and the room's own refusal for any other.
+The log line of a `placed`, `far` or `wall` refusal says where the server holds the body and the container.
 
 **The jump bank.** The shadow (`game-server/src/shadow.js`) takes an anchor longer than `JUMP_M` as a jump: a
 load, a teleport, a respawn. It judges a jump by the bank alone, `JUMP_BANK` jumps and one more each

@@ -664,7 +664,10 @@ export function createRoomLoot(host) {
     // a realm character's coin the game server granted comes as its home's numbered change, never twice
     const told = isGoldPieces(m.item) && gsJudges(canon) && actThroughHome();
     if (g > 0 && !told) roomGive(m.item, Math.min(g, m.give), putterOf(m.claim.sp));
+    // a take the game server refused for where this player stands is said as that, never as another's take
+    const refused = g > 0 || !gsJudges(canon) ? null : (gsLoot()?.refusedText(id) ?? null);
     if (g > 0) { _roomWon.add(key); if (_roomWon.size > ROOM_CLAIMS_MAX * 4) _roomWon.delete(_roomWon.values().next().value); }
+    else if (refused && !_roomWon.has(key)) setMidScreenText(refused);
     else if (!_roomWon.has(key)) setMidScreenText(ROOM_TAKEN_TEXT);
   }
   /** A piece the game server granted: a bonus place taken whole is spent (a stack's count left stays in the list),
