@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { GS_REACHES, gsReachOf, gsReaches } from '../../src/net/gsReach.js';
 import { loadGameFiles, dungeonLevel, createLevelSource } from '../../game-server/src/levels.js';
 import { RoomFoes } from '../../game-server/src/foes.js';
-import { gsRunsLayout, gsDungeonRoom, gsInstanceRoom } from '../../server/src/gsDungeons.js';
+import { gsRunsLayout, gsDungeonRoom, gsInstanceRoom, gsWholeRoom } from '../../server/src/gsDungeons.js';
 import { instanceRoomOf } from '../../src/net/instanceRoom.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
@@ -42,6 +42,12 @@ test('reach: an instance of a dungeon is built whole under its own key, only whe
   // an instance stands beside a whole public room alone, and a dungeon the files do not hold has none
   assert.equal(dungeonLevel(files, `dungeon:m${MEDIUM_ID}.m.i${OWNER}.${EPOCH}`, undefined, { reach: 'all' }), null);
   assert.equal(dungeonLevel(files, inst('dungeon:m1'), undefined, { reach: 'all' }), null);
+  // the whole public room of a dungeon drawn medium is a quest's dungeon where no instance can be had: the same build
+  const wholeKey = `dungeon:m${MEDIUM_ID}`;
+  assert.equal(dungeonLevel(files, wholeKey), null, 'the Bay alone builds the size the world draws');
+  const whole = dungeonLevel(files, wholeKey, undefined, { reach: 'dungeons' });
+  assert.deepEqual([whole.roomKey, whole.dungeon.blocks.length], [wholeKey, level.dungeon.blocks.length]);
+  assert.equal(dungeonLevel(files, `dungeon:m${MEDIUM_ID}.s`, undefined, { reach: 'all' }), null, 'a size the world does not draw is no room');
   // the source reads the reach it was made with
   assert.equal(createLevelSource(ARENA2)(key), null);
   assert.equal(createLevelSource(ARENA2, undefined, { reach: 'dungeons' })(key).roomKey, key);
@@ -67,6 +73,11 @@ test('reach: the relay leaves an instance\'s layout foes to the server only wher
   assert.equal(gsRunsLayout({ ...on, GS_REACH: 'dungeons' }, key), true);
   assert.equal(gsRunsLayout({ ...on, GS_REACH: 'all' }, key), true);
   assert.equal(gsRunsLayout({ GS_REACH: 'all' }, key), false, 'no game server, no reach');
+  // the whole room of a dungeon drawn smaller goes with the instance
+  const wholeKey = `dungeon:m${MEDIUM_ID}`;
+  assert.deepEqual([gsDungeonRoom(wholeKey), gsWholeRoom(wholeKey), gsWholeRoom(`${wholeKey}.m`), gsWholeRoom(key)], [false, true, false, false]);
+  assert.deepEqual([gsRunsLayout(on, wholeKey), gsRunsLayout({ ...on, GS_REACH: 'dungeons' }, wholeKey)], [false, true]);
+  for (const base of ['dungeon:m211207', 'dungeon:m1548576', 'dungeon:m700000']) assert.equal(gsWholeRoom(base), false, base);
   // a public room is the server's at any reach, as it was
   assert.equal(gsRunsLayout(on, `dungeon:m${MEDIUM_ID}.m`), true);
   // the port's own dungeons are no MAPS.BSA dungeon, in an instance as in public

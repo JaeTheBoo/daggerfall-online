@@ -108,6 +108,7 @@ export const boxLockOf = (p, bi, mapId) => (p.action ? 0 : searchLockValue(searc
  * blocks, the water surface at a point, its location as the client builds it, its locked chests and crates (`boxes`) and the game's files
  * (`bytes` and their folder `arena2`, for its foes, foes.js). Null when the key names no dungeon this server can build as the client does.
  * An instance's room is its place's public room, the dungeon whole (net/instanceRoom.js): built where `reach` holds `dungeons`.
+ * So is the whole public room of a dungeon the world draws smaller: a quest's dungeon where no instance can be had.
  */
 export function dungeonLevel(files, roomKey, getModel = modelReader(files.arch), { reach = 'bay' } = {}) {
   const match = DUNGEON_KEY.exec(roomKey);
@@ -116,8 +117,11 @@ export function dungeonLevel(files, roomKey, getModel = modelReader(files.arch),
   if (instance && !gsReaches(reach, 'dungeons')) return null;
   const location = bayLocationOf(files.maps, Number(match[1]));
   if (!location?.hasDungeon) return null;
-  const built = dungeonLocationFor(location, { online: true, whole: !!instance });
-  if (roomKeyFor({ mode: 'dungeon', mapId: location.mapTableData.mapId, size: dungeonRoomSize(built) }) !== (instance?.base ?? roomKey)) return null;
+  const keyOf = (sized) => roomKeyFor({ mode: 'dungeon', mapId: location.mapTableData.mapId, size: dungeonRoomSize(sized) });
+  const want = instance?.base ?? roomKey;
+  let built = dungeonLocationFor(location, { online: true, whole: !!instance });
+  if (!instance && keyOf(built) !== want && gsReaches(reach, 'dungeons')) built = dungeonLocationFor(location, { online: true, whole: true });
+  if (keyOf(built) !== want) return null;
   const dungeon = layoutDungeon(built, files.blocks, getModel);
   const collider = new Collider(() => -Infinity);
   const actions = new ActionSystem(collider);
