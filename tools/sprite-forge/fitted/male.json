@@ -4081,6 +4081,10 @@
    "boots_laced",
    "casual_cloak_short_skirted",
    "cuirass",
+   "face_iron",
+   "face_steel",
+   "gauntlets_ebony",
+   "gauntlets_mithril",
    "hair_tied",
    "plain_robes_hooded_drape",
    "scabbard_dagger_adamantium_l",
@@ -4088,7 +4092,8 @@
    "sheath_crossbow_dwarven_kite",
    "sheath_dagger_ebony_l",
    "shirt_long_round",
-   "slung_shield_kite_plain"
+   "slung_shield_kite_plain",
+   "under_brotherhood"
   ]
  },
  "crouch": {},
@@ -4098,6 +4103,10 @@
    "boots_laced",
    "casual_cloak_short_skirted",
    "cuirass",
+   "face_iron",
+   "face_steel",
+   "gauntlets_ebony",
+   "gauntlets_mithril",
    "hair_tied",
    "plain_robes_hooded_drape",
    "scabbard_dagger_adamantium_l",
@@ -4107,6 +4116,7 @@
    "shirt_long_round",
    "slung_shield_kite_plain",
    "staff_dwarven",
+   "under_brotherhood",
    "warhammer_dwarven"
   ]
  },
@@ -4116,6 +4126,10 @@
    "boots_laced",
    "casual_cloak_short_skirted",
    "cuirass",
+   "face_iron",
+   "face_steel",
+   "gauntlets_ebony",
+   "gauntlets_mithril",
    "hair_tied",
    "plain_robes_hooded_drape",
    "scabbard_dagger_adamantium_l",
@@ -4125,6 +4139,7 @@
    "shirt_long_round",
    "slung_shield_kite_plain",
    "staff_dwarven",
+   "under_brotherhood",
    "warhammer_dwarven"
   ]
  },
@@ -7017,6 +7032,10 @@
    "boots_laced",
    "casual_cloak_short_skirted",
    "cuirass",
+   "face_iron",
+   "face_steel",
+   "gauntlets_ebony",
+   "gauntlets_mithril",
    "hair_tied",
    "plain_robes_hooded_drape",
    "scabbard_dagger_adamantium_l",
@@ -7024,7 +7043,8 @@
    "sheath_crossbow_dwarven_kite",
    "sheath_dagger_ebony_l",
    "shirt_long_round",
-   "slung_shield_kite_plain"
+   "slung_shield_kite_plain",
+   "under_brotherhood"
   ]
  },
  "hold": {
@@ -10825,6 +10845,10 @@
    "boots_laced",
    "casual_cloak_short_skirted",
    "cuirass",
+   "face_iron",
+   "face_steel",
+   "gauntlets_ebony",
+   "gauntlets_mithril",
    "hair_tied",
    "plain_robes_hooded_drape",
    "scabbard_dagger_adamantium_l",
@@ -10834,6 +10858,7 @@
    "shirt_long_round",
    "slung_shield_kite_plain",
    "staff_dwarven",
+   "under_brotherhood",
    "warhammer_dwarven"
   ]
  },
@@ -10912,6 +10937,10 @@
    "boots_laced",
    "casual_cloak_short_skirted",
    "cuirass",
+   "face_iron",
+   "face_steel",
+   "gauntlets_ebony",
+   "gauntlets_mithril",
    "hair_tied",
    "plain_robes_hooded_drape",
    "scabbard_dagger_adamantium_l",
@@ -10919,7 +10948,8 @@
    "sheath_crossbow_dwarven_kite",
    "sheath_dagger_ebony_l",
    "shirt_long_round",
-   "slung_shield_kite_plain"
+   "slung_shield_kite_plain",
+   "under_brotherhood"
   ]
  },
  "march": {
@@ -14762,6 +14792,10 @@
    "boots_laced",
    "casual_cloak_short_skirted",
    "cuirass",
+   "face_iron",
+   "face_steel",
+   "gauntlets_ebony",
+   "gauntlets_mithril",
    "hair_tied",
    "plain_robes_hooded_drape",
    "scabbard_dagger_adamantium_l",
@@ -14769,7 +14803,8 @@
    "sheath_crossbow_dwarven_kite",
    "sheath_dagger_ebony_l",
    "shirt_long_round",
-   "slung_shield_kite_plain"
+   "slung_shield_kite_plain",
+   "under_brotherhood"
   ]
  },
  "sit": {},
@@ -17687,6 +17722,10 @@
    "boots_laced",
    "casual_cloak_short_skirted",
    "cuirass",
+   "face_iron",
+   "face_steel",
+   "gauntlets_ebony",
+   "gauntlets_mithril",
    "hair_tied",
    "plain_robes_hooded_drape",
    "scabbard_dagger_adamantium_l",
@@ -17694,7 +17733,8 @@
    "sheath_crossbow_dwarven_kite",
    "sheath_dagger_ebony_l",
    "shirt_long_round",
-   "slung_shield_kite_plain"
+   "slung_shield_kite_plain",
+   "under_brotherhood"
   ]
  },
  "walk": {
@@ -17809,7 +17849,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -17817,7 +17856,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
@@ -17850,14 +17888,12 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -18170,7 +18206,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -18206,6 +18241,10 @@
    "boots_laced",
    "casual_cloak_short_skirted",
    "cuirass",
+   "face_iron",
+   "face_steel",
+   "gauntlets_ebony",
+   "gauntlets_mithril",
    "hair_tied",
    "plain_robes_hooded_drape",
    "scabbard_dagger_adamantium_l",
@@ -18214,6 +18253,7 @@
    "sheath_dagger_ebony_l",
    "shirt_long_round",
    "slung_shield_kite_plain",
+   "under_brotherhood",
    "warhammer_dwarven"
   ]
  },
@@ -18334,7 +18374,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -18342,7 +18381,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -18365,14 +18403,12 @@
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
-   "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -18571,7 +18607,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -18598,11 +18633,16 @@
    "bow_long_silver",
    "casual_cloak_short_skirted",
    "cuirass",
+   "face_iron",
+   "face_steel",
+   "gauntlets_ebony",
+   "gauntlets_mithril",
    "hair_tied",
    "plain_robes_hooded_drape",
    "sheath_dagger_ebony_l",
    "shirt_long_round",
-   "slung_shield_kite_plain"
+   "slung_shield_kite_plain",
+   "under_brotherhood"
   ]
  },
  "walk_staff": {
