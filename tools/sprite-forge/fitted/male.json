@@ -13,7 +13,6 @@
    "axe_ebony",
    "axe_elven",
    "axe_iron",
-   "axe_mithril",
    "axe_orcish",
    "axe_silver",
    "axe_steel",
@@ -60,7 +59,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -298,21 +296,26 @@
    "wrap_plated"
   ],
   "c7d3834230ce": [
+   "axe_mithril",
+   "collar",
    "khajiit_suit",
    "loincloth_drape",
    "long_skirt_slit_drape",
    "plain_robes",
    "priest_robes_drape",
+   "scabbard_dagger_mithril_l",
    "tall_boots"
   ]
  },
  "attack_staff": {
   "13b184045a97": [
+   "collar",
    "khajiit_suit",
    "loincloth_drape",
    "long_skirt_slit_drape",
    "plain_robes",
    "priest_robes_drape",
+   "staff_dwarven",
    "tall_boots"
   ],
   "80bfad7f447c": [
@@ -411,7 +414,6 @@
    "staff",
    "staff_adamantium",
    "staff_daedric",
-   "staff_dwarven",
    "staff_ebony",
    "staff_elven",
    "staff_iron",
@@ -468,7 +470,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -486,7 +487,6 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
-   "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
@@ -693,11 +693,14 @@
    "wrap_plated"
   ],
   "fbd776ce262a": [
+   "collar",
+   "dagger_ebony",
    "khajiit_suit",
    "loincloth_drape",
    "long_skirt_slit_drape",
    "plain_robes",
    "priest_robes_drape",
+   "scabbard_dagger_mithril_l",
    "tall_boots"
   ]
  },
@@ -710,11 +713,14 @@
  },
  "block": {
   "7947dca87ddc": [
+   "collar",
+   "dagger_ebony",
    "khajiit_suit",
    "loincloth_drape",
    "long_skirt_slit_drape",
    "plain_robes",
    "priest_robes_drape",
+   "shield_tower_dwarven",
    "tall_boots"
   ]
  },
@@ -754,7 +760,6 @@
    "bow_short_adamantium",
    "bow_short_daedric",
    "bow_short_dwarven",
-   "bow_short_ebony",
    "bow_short_elven",
    "bow_short_iron",
    "bow_short_mithril",
@@ -784,7 +789,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "crossbow_dwarven",
    "crossbow_elven",
    "crossbow_iron",
@@ -973,6 +977,8 @@
    "wrap_plated"
   ],
   "5ed550f99b77": [
+   "bow_short_ebony",
+   "collar",
    "khajiit_suit",
    "loincloth_drape",
    "long_skirt_slit_drape",
@@ -983,31 +989,37 @@
  },
  "braceready": {
   "b1c27a2d9295": [
+   "collar",
    "khajiit_suit",
    "loincloth_drape",
    "long_skirt_slit_drape",
    "plain_robes",
    "priest_robes_drape",
+   "scabbard_dagger_mithril_l",
    "tall_boots"
   ]
  },
  "braceshot": {
   "fb59adf6d609": [
+   "collar",
    "khajiit_suit",
    "loincloth_drape",
    "long_skirt_slit_drape",
    "plain_robes",
    "priest_robes_drape",
+   "scabbard_dagger_mithril_l",
    "tall_boots"
   ]
  },
  "bracewalk": {
   "c7d0c0d445d3": [
+   "collar",
    "khajiit_suit",
    "loincloth_drape",
    "long_skirt_slit_drape",
    "plain_robes",
    "priest_robes_drape",
+   "scabbard_dagger_mithril_l",
    "tall_boots"
   ]
  },
@@ -1021,7 +1033,6 @@
    "axe_ebony",
    "axe_elven",
    "axe_iron",
-   "axe_mithril",
    "axe_orcish",
    "axe_silver",
    "axe_steel",
@@ -1045,7 +1056,6 @@
    "casual_pants",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -1063,7 +1073,6 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
-   "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
@@ -1174,7 +1183,6 @@
    "staff",
    "staff_adamantium",
    "staff_daedric",
-   "staff_dwarven",
    "staff_ebony",
    "staff_elven",
    "staff_iron",
@@ -1220,16 +1228,23 @@
    "warhammer_steel"
   ],
   "b3e62325d2dc": [
+   "axe_mithril",
+   "collar",
+   "dagger_ebony",
    "khajiit_suit",
    "loincloth_drape",
    "long_skirt_slit_drape",
    "plain_robes",
    "priest_robes_drape",
+   "scabbard_dagger_mithril_l",
+   "staff_dwarven",
    "tall_boots"
   ]
  },
  "breathe_bow": {
   "0bc7e0b99b6d": [
+   "bow_short_ebony",
+   "collar",
    "khajiit_suit",
    "loincloth_drape",
    "long_skirt_slit_drape",
@@ -1254,11 +1269,16 @@
  },
  "chop": {
   "58ff42c82443": [
+   "axe_mithril",
+   "collar",
+   "dagger_ebony",
    "khajiit_suit",
    "loincloth_drape",
    "long_skirt_slit_drape",
    "plain_robes",
    "priest_robes_drape",
+   "scabbard_dagger_mithril_l",
+   "staff_dwarven",
    "tall_boots"
   ]
  },
@@ -1280,7 +1300,6 @@
    "axe_ebony",
    "axe_elven",
    "axe_iron",
-   "axe_mithril",
    "axe_orcish",
    "axe_silver",
    "axe_steel",
@@ -1304,7 +1323,6 @@
    "casual_pants",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -1322,7 +1340,6 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
-   "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
@@ -1434,7 +1451,6 @@
    "staff",
    "staff_adamantium",
    "staff_daedric",
-   "staff_dwarven",
    "staff_ebony",
    "staff_elven",
    "staff_iron",
@@ -1480,11 +1496,20 @@
    "warhammer_steel"
   ],
   "c62497600e33": [
+   "axe_mithril",
+   "bow_short_ebony",
+   "collar",
+   "dagger_ebony",
    "khajiit_suit",
    "loincloth_drape",
    "long_skirt_slit_drape",
    "plain_robes",
    "priest_robes_drape",
+   "scabbard_dagger_mithril_l",
+   "sheath_bow_long_daedric",
+   "sheath_dagger_steel",
+   "shield_tower_dwarven",
+   "staff_dwarven",
    "tall_boots"
   ]
  },
@@ -1497,11 +1522,20 @@
  },
  "fallen": {
   "a805fe4435e4": [
+   "axe_mithril",
+   "bow_short_ebony",
+   "collar",
+   "dagger_ebony",
    "khajiit_suit",
    "loincloth_drape",
    "long_skirt_slit_drape",
    "plain_robes",
    "priest_robes_drape",
+   "scabbard_dagger_mithril_l",
+   "sheath_bow_long_daedric",
+   "sheath_dagger_steel",
+   "shield_tower_dwarven",
+   "staff_dwarven",
    "tall_boots"
   ],
   "af537f48b954": [
@@ -1513,7 +1547,6 @@
    "axe_ebony",
    "axe_elven",
    "axe_iron",
-   "axe_mithril",
    "axe_orcish",
    "axe_silver",
    "axe_steel",
@@ -1537,7 +1570,6 @@
    "casual_pants",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -1555,7 +1587,6 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
-   "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
@@ -1667,7 +1698,6 @@
    "staff",
    "staff_adamantium",
    "staff_daedric",
-   "staff_dwarven",
    "staff_ebony",
    "staff_elven",
    "staff_iron",
@@ -1722,16 +1752,20 @@
  },
  "guard": {
   "0b254215e0f8": [
+   "collar",
+   "dagger_ebony",
    "khajiit_suit",
    "loincloth_drape",
    "long_skirt_slit_drape",
    "plain_robes",
    "priest_robes_drape",
+   "shield_tower_dwarven",
    "tall_boots"
   ]
  },
  "gunready": {
   "515a39e48d95": [
+   "collar",
    "khajiit_suit",
    "loincloth_drape",
    "long_skirt_slit_drape",
@@ -1742,6 +1776,7 @@
  },
  "gunreload": {
   "6c15aa280ea9": [
+   "collar",
    "khajiit_suit",
    "loincloth_drape",
    "long_skirt_slit_drape",
@@ -1752,6 +1787,7 @@
  },
  "gunshot": {
   "220a6c226574": [
+   "collar",
    "khajiit_suit",
    "loincloth_drape",
    "long_skirt_slit_drape",
@@ -1762,6 +1798,7 @@
  },
  "gunwalk": {
   "52383aa33faf": [
+   "collar",
    "khajiit_suit",
    "loincloth_drape",
    "long_skirt_slit_drape",
@@ -1779,8 +1816,11 @@
  },
  "horsegallop": {
   "634ab4339d1b": [
+   "collar",
    "khajiit_suit",
    "plain_robes",
+   "sheath_bow_long_daedric",
+   "sheath_dagger_steel",
    "tall_boots"
   ],
   "8d74a17d83a6": [
@@ -1789,7 +1829,6 @@
    "bracers",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "face",
@@ -1806,8 +1845,11 @@
  },
  "horseidle": {
   "069e2e2be066": [
+   "collar",
    "khajiit_suit",
    "plain_robes",
+   "sheath_bow_long_daedric",
+   "sheath_dagger_steel",
    "tall_boots"
   ],
   "a3475e98b41a": [
@@ -1816,7 +1858,6 @@
    "bracers",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "face",
@@ -1833,8 +1874,11 @@
  },
  "horsewalk": {
   "09c2fffc0d1f": [
+   "collar",
    "khajiit_suit",
    "plain_robes",
+   "sheath_bow_long_daedric",
+   "sheath_dagger_steel",
    "tall_boots"
   ],
   "3e67bd46bd24": [
@@ -1843,7 +1887,6 @@
    "bracers",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "face",
@@ -1872,7 +1915,6 @@
    "axe_ebony",
    "axe_elven",
    "axe_iron",
-   "axe_mithril",
    "axe_orcish",
    "axe_silver",
    "axe_steel",
@@ -1914,7 +1956,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -1932,7 +1973,6 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
-   "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
@@ -2147,16 +2187,24 @@
    "wrap_plated"
   ],
   "4236235a86b7": [
+   "axe_mithril",
+   "collar",
+   "dagger_ebony",
    "khajiit_suit",
    "loincloth_drape",
    "long_skirt_slit_drape",
    "plain_robes",
    "priest_robes_drape",
+   "scabbard_dagger_mithril_l",
+   "sheath_bow_long_daedric",
+   "sheath_dagger_steel",
    "tall_boots"
   ]
  },
  "hurt_bow": {
   "a29acd541ab9": [
+   "bow_short_ebony",
+   "collar",
    "khajiit_suit",
    "loincloth_drape",
    "long_skirt_slit_drape",
@@ -2167,11 +2215,13 @@
  },
  "hurt_staff": {
   "0f46bda90810": [
+   "collar",
    "khajiit_suit",
    "loincloth_drape",
    "long_skirt_slit_drape",
    "plain_robes",
    "priest_robes_drape",
+   "staff_dwarven",
    "tall_boots"
   ],
   "882ee8ff2c1a": [
@@ -2270,7 +2320,6 @@
    "staff",
    "staff_adamantium",
    "staff_daedric",
-   "staff_dwarven",
    "staff_ebony",
    "staff_elven",
    "staff_iron",
@@ -2296,7 +2345,6 @@
    "axe_ebony",
    "axe_elven",
    "axe_iron",
-   "axe_mithril",
    "axe_orcish",
    "axe_silver",
    "axe_steel",
@@ -2343,7 +2391,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -2366,7 +2413,6 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
-   "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
@@ -2558,7 +2604,6 @@
    "scabbard_sword",
    "sheath_axe",
    "sheath_bow_long_adamantium",
-   "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
@@ -2586,7 +2631,6 @@
    "sheath_dagger_mithril",
    "sheath_dagger_orcish",
    "sheath_dagger_silver",
-   "sheath_dagger_steel",
    "sheath_greatsword",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
@@ -2668,16 +2712,24 @@
    "wrap_plated"
   ],
   "e81f46247c88": [
+   "axe_mithril",
+   "collar",
+   "dagger_ebony",
    "khajiit_suit",
    "loincloth_drape",
    "long_skirt_slit_drape",
    "plain_robes",
    "priest_robes_drape",
+   "scabbard_dagger_mithril_l",
+   "sheath_bow_long_daedric",
+   "sheath_dagger_steel",
    "tall_boots"
   ]
  },
  "idle_bow": {
   "4459a1a4b1b9": [
+   "bow_short_ebony",
+   "collar",
    "khajiit_suit",
    "loincloth_drape",
    "long_skirt_slit_drape",
@@ -2688,11 +2740,13 @@
  },
  "idle_staff": {
   "06312ab90066": [
+   "collar",
    "khajiit_suit",
    "loincloth_drape",
    "long_skirt_slit_drape",
    "plain_robes",
    "priest_robes_drape",
+   "staff_dwarven",
    "tall_boots"
   ],
   "87710088aea4": [
@@ -2791,7 +2845,6 @@
    "staff",
    "staff_adamantium",
    "staff_daedric",
-   "staff_dwarven",
    "staff_ebony",
    "staff_elven",
    "staff_iron",
@@ -2827,11 +2880,14 @@
  "lie": {},
  "march": {
   "304b3cc1907f": [
+   "collar",
+   "dagger_ebony",
    "khajiit_suit",
    "loincloth_drape",
    "long_skirt_slit_drape",
    "plain_robes",
    "priest_robes_drape",
+   "shield_tower_dwarven",
    "tall_boots"
   ]
  },
@@ -2845,7 +2901,6 @@
    "axe_ebony",
    "axe_elven",
    "axe_iron",
-   "axe_mithril",
    "axe_orcish",
    "axe_silver",
    "axe_steel",
@@ -2869,7 +2924,6 @@
    "casual_pants",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -2887,7 +2941,6 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
-   "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
@@ -2999,7 +3052,6 @@
    "staff",
    "staff_adamantium",
    "staff_daedric",
-   "staff_dwarven",
    "staff_ebony",
    "staff_elven",
    "staff_iron",
@@ -3045,16 +3097,23 @@
    "warhammer_steel"
   ],
   "ced8e4b3d297": [
+   "axe_mithril",
+   "collar",
+   "dagger_ebony",
    "khajiit_suit",
    "loincloth_drape",
    "long_skirt_slit_drape",
    "plain_robes",
    "priest_robes_drape",
+   "scabbard_dagger_mithril_l",
+   "staff_dwarven",
    "tall_boots"
   ]
  },
  "parry_bow": {
   "e4f9708fad49": [
+   "bow_short_ebony",
+   "collar",
    "khajiit_suit",
    "loincloth_drape",
    "long_skirt_slit_drape",
@@ -3065,46 +3124,55 @@
  },
  "pistolready": {
   "3ffe8a7e428d": [
+   "collar",
    "khajiit_suit",
    "loincloth_drape",
    "long_skirt_slit_drape",
    "plain_robes",
    "priest_robes_drape",
+   "scabbard_dagger_mithril_l",
    "tall_boots"
   ]
  },
  "pistolreload": {
   "a15e4f0a9d69": [
+   "collar",
    "khajiit_suit",
    "loincloth_drape",
    "long_skirt_slit_drape",
    "plain_robes",
    "priest_robes_drape",
+   "scabbard_dagger_mithril_l",
    "tall_boots"
   ]
  },
  "pistolshot": {
   "5ae8225e6a41": [
+   "collar",
    "khajiit_suit",
    "loincloth_drape",
    "long_skirt_slit_drape",
    "plain_robes",
    "priest_robes_drape",
+   "scabbard_dagger_mithril_l",
    "tall_boots"
   ]
  },
  "pistolwalk": {
   "4b26ea8f6309": [
+   "collar",
    "khajiit_suit",
    "loincloth_drape",
    "long_skirt_slit_drape",
    "plain_robes",
    "priest_robes_drape",
+   "scabbard_dagger_mithril_l",
    "tall_boots"
   ]
  },
  "play_flute": {
   "2ff3d22635b2": [
+   "collar",
    "khajiit_suit",
    "loincloth_drape",
    "long_skirt_slit_drape",
@@ -3118,7 +3186,6 @@
    "bracers",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "face",
@@ -3135,6 +3202,7 @@
  },
  "play_lute": {
   "94256228bb88": [
+   "collar",
    "khajiit_suit",
    "loincloth_drape",
    "long_skirt_slit_drape",
@@ -3148,7 +3216,6 @@
    "bracers",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "face",
@@ -3165,6 +3232,7 @@
  },
  "play_recorder": {
   "40ec395fa8d6": [
+   "collar",
    "khajiit_suit",
    "loincloth_drape",
    "long_skirt_slit_drape",
@@ -3178,7 +3246,6 @@
    "bracers",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "face",
@@ -3195,6 +3262,7 @@
  },
  "play_tambourine": {
   "7f628b59edc2": [
+   "collar",
    "khajiit_suit",
    "loincloth_drape",
    "long_skirt_slit_drape",
@@ -3208,7 +3276,6 @@
    "bracers",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "face",
@@ -3235,11 +3302,14 @@
  "sit_ground": {},
  "slash": {
   "4486ad844a02": [
+   "collar",
+   "dagger_ebony",
    "khajiit_suit",
    "loincloth_drape",
    "long_skirt_slit_drape",
    "plain_robes",
    "priest_robes_drape",
+   "shield_tower_dwarven",
    "tall_boots"
   ]
  },
@@ -3259,7 +3329,6 @@
    "axe_ebony",
    "axe_elven",
    "axe_iron",
-   "axe_mithril",
    "axe_orcish",
    "axe_silver",
    "axe_steel",
@@ -3295,7 +3364,6 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
-   "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
@@ -3389,7 +3457,6 @@
    "staff",
    "staff_adamantium",
    "staff_daedric",
-   "staff_dwarven",
    "staff_ebony",
    "staff_elven",
    "staff_iron",
@@ -3422,11 +3489,18 @@
    "warhammer_steel"
   ],
   "b4ae8d3437d1": [
+   "axe_mithril",
+   "collar",
+   "dagger_ebony",
    "khajiit_suit",
    "loincloth_drape",
    "long_skirt_slit_drape",
    "plain_robes",
    "priest_robes_drape",
+   "scabbard_dagger_mithril_l",
+   "sheath_bow_long_daedric",
+   "sheath_dagger_steel",
+   "staff_dwarven",
    "tall_boots"
   ]
  },
@@ -3439,61 +3513,86 @@
  },
  "swing2h": {
   "bbb38ff4e5d2": [
+   "axe_mithril",
+   "collar",
+   "dagger_ebony",
    "khajiit_suit",
    "loincloth_drape",
    "long_skirt_slit_drape",
    "plain_robes",
    "priest_robes_drape",
+   "scabbard_dagger_mithril_l",
+   "staff_dwarven",
    "tall_boots"
   ]
  },
  "thrust": {
   "06dbe8639c4b": [
+   "axe_mithril",
+   "collar",
+   "dagger_ebony",
    "khajiit_suit",
    "loincloth_drape",
    "long_skirt_slit_drape",
    "plain_robes",
    "priest_robes_drape",
+   "scabbard_dagger_mithril_l",
+   "staff_dwarven",
    "tall_boots"
   ]
  },
  "twinguard": {
   "fb9f60730852": [
+   "collar",
+   "dagger_ebony",
    "khajiit_suit",
    "loincloth_drape",
    "long_skirt_slit_drape",
    "plain_robes",
    "priest_robes_drape",
+   "scabbard_dagger_mithril_l",
    "tall_boots"
   ]
  },
  "twinmarch": {
   "cc2846b302b9": [
+   "collar",
+   "dagger_ebony",
    "khajiit_suit",
    "loincloth_drape",
    "long_skirt_slit_drape",
    "plain_robes",
    "priest_robes_drape",
+   "scabbard_dagger_mithril_l",
    "tall_boots"
   ]
  },
  "twinslash": {
   "a3475be45f7d": [
+   "collar",
+   "dagger_ebony",
    "khajiit_suit",
    "loincloth_drape",
    "long_skirt_slit_drape",
    "plain_robes",
    "priest_robes_drape",
+   "scabbard_dagger_mithril_l",
    "tall_boots"
   ]
  },
  "walk": {
   "29ec813c08fc": [
+   "axe_mithril",
+   "collar",
+   "dagger_ebony",
    "khajiit_suit",
    "loincloth_drape",
    "long_skirt_slit_drape",
    "plain_robes",
    "priest_robes_drape",
+   "scabbard_dagger_mithril_l",
+   "sheath_bow_long_daedric",
+   "sheath_dagger_steel",
    "tall_boots"
   ],
   "e0e9023c8350": [
@@ -3509,7 +3608,6 @@
    "axe_ebony",
    "axe_elven",
    "axe_iron",
-   "axe_mithril",
    "axe_orcish",
    "axe_silver",
    "axe_steel",
@@ -3556,7 +3654,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -3579,7 +3676,6 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
-   "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
@@ -3771,7 +3867,6 @@
    "scabbard_sword",
    "sheath_axe",
    "sheath_bow_long_adamantium",
-   "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
@@ -3799,7 +3894,6 @@
    "sheath_dagger_mithril",
    "sheath_dagger_orcish",
    "sheath_dagger_silver",
-   "sheath_dagger_steel",
    "sheath_greatsword",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
@@ -3883,6 +3977,8 @@
  },
  "walk_bow": {
   "13ae601db6e3": [
+   "bow_short_ebony",
+   "collar",
    "khajiit_suit",
    "loincloth_drape",
    "long_skirt_slit_drape",
@@ -3988,7 +4084,6 @@
    "staff",
    "staff_adamantium",
    "staff_daedric",
-   "staff_dwarven",
    "staff_ebony",
    "staff_elven",
    "staff_iron",
@@ -4000,21 +4095,28 @@
    "waist_sash"
   ],
   "63302d6fd213": [
+   "collar",
    "khajiit_suit",
    "loincloth_drape",
    "long_skirt_slit_drape",
    "plain_robes",
    "priest_robes_drape",
+   "staff_dwarven",
    "tall_boots"
   ]
  },
  "warcry": {
   "39c1917ff8dc": [
+   "axe_mithril",
+   "collar",
+   "dagger_ebony",
    "khajiit_suit",
    "loincloth_drape",
    "long_skirt_slit_drape",
    "plain_robes",
    "priest_robes_drape",
+   "scabbard_dagger_mithril_l",
+   "staff_dwarven",
    "tall_boots"
   ],
   "7393582e72d7": [
@@ -4026,7 +4128,6 @@
    "axe_ebony",
    "axe_elven",
    "axe_iron",
-   "axe_mithril",
    "axe_orcish",
    "axe_silver",
    "axe_steel",
@@ -4050,7 +4151,6 @@
    "casual_pants",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -4068,7 +4168,6 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
-   "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
@@ -4180,7 +4279,6 @@
    "staff",
    "staff_adamantium",
    "staff_daedric",
-   "staff_dwarven",
    "staff_ebony",
    "staff_elven",
    "staff_iron",
@@ -4228,6 +4326,8 @@
  },
  "warcry_bow": {
   "44733f87586c": [
+   "bow_short_ebony",
+   "collar",
    "khajiit_suit",
    "loincloth_drape",
    "long_skirt_slit_drape",
