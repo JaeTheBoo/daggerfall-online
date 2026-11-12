@@ -1,12 +1,10 @@
-// DA8: THE LAUNCHER'S DRAW. It holds no state of its own: the shell sends
-// the whole view (app/lib/launcherState.cjs viewOf) on every change, and
-// this paints it. Every word reaches the page as TEXT - the patch notes
-// included, which come from GitHub - through textContent and fresh
-// elements, never markup.
+// THE LAUNCHER'S DRAW. It holds no state of its own: the shell sends the whole view (app/lib/launcherState.cjs viewOf)
+// on every change, and this paints it. Every word reaches the page as TEXT - the patch notes included, which come from
+// GitHub - through textContent and fresh elements, never markup.
 //
-// DA10: the front door's regions - the patch notes (or the first run's
-// card), the options, the status bar and PLAY. A button says WHICH action
-// it is (data-act, or its view entry); the shell decides what that does.
+// The regions: the headline and the patch notes (or the first run's card), the dock with the update and PLAY, and over
+// them Settings, PLAY's question and the Private server. A button says WHICH action it is (data-act, or its view
+// entry); the shell decides what that does.
 'use strict';
 
 (() => {
@@ -29,6 +27,9 @@
    *  whose text is replaced, even with the same words (AUDIT INSTALL L5-17). */
   const setText = (node, text) => { if (node.textContent !== text) node.textContent = text; };
 
+  /** A line of notes as plain words: links and `code` as their text, no ** marks. */
+  const plain = (text) => String(text).replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/`([^`]*)`/g, '$1').replace(/\*\*/g, '');
+
   /** "a **b** c" as text nodes and <strong>, `code` and links as their text. */
   function inline(target, text) {
     const plain = String(text).replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/`([^`]*)`/g, '$1');
@@ -38,6 +39,26 @@
   }
 
   const BADGE = { new: 'New', update: 'Update' };
+  const HERO_KIND = { new: 'New since you last played', update: 'In the next update' };
+
+  /** The headline: the newest release's first heading and its first point or paragraph. The patch notes beside it
+   *  hold the whole of it. */
+  function drawHero(note) {
+    if (!note) return;
+    let title = '', text = '';
+    for (const raw of String(note?.text ?? '').split('\n')) {
+      const line = raw.trim();
+      const heading = /^#{1,6}\s+(.*)$/.exec(line);
+      if (heading) { if (!title) title = heading[1].replace(/^Patch Notes:\s*/i, ''); continue; }
+      if (line && !text) text = line.replace(/^[-*]\s+/, '');
+      if (title && text) break;
+    }
+    const name = note.update ? `Update ${note.update}` : `v${note.version}`;
+    $('hero-kind').textContent = Object.hasOwn(HERO_KIND, note.badge) ? HERO_KIND[note.badge] : 'Latest update';
+    $('hero-when').textContent = note.date ? `${name} - ${note.date}` : name;
+    $('hero-title').textContent = plain(title) || name;
+    $('hero-text').textContent = plain(text);
+  }
 
   /** A release's patch notes - the markdown subset a pull request's
    *  "Patch notes" section is written in (scripts/desktopRelease.mjs):
@@ -45,6 +66,7 @@
    *  else is a paragraph of its text. */
   function notesBlock(note) {
     const box = el('article', 'release');
+    if (Object.hasOwn(BADGE, note.badge)) box.dataset.badge = note.badge;
     const head = el('div', 'head');
     head.append(el('span', 'ver', note.update ? `Update ${note.update}` : `v${note.version}`));   // REL8: the player's update number, where the release names one
     if (note.date) head.append(el('span', 'date', note.date));
@@ -104,12 +126,44 @@
     return p;
   };
 
+  /** The download's speed and time left, from the bytes the last few seconds of views carried. */
+  const speed = { total: 0, seen: [] };
+  function rateLine(p) {
+    if (!p || !(p.total > 0) || !(p.transferred >= 0)) { speed.seen = []; return ''; }
+    const now = Date.now();
+    if (p.total !== speed.total || p.transferred < (speed.seen.at(-1)?.[1] ?? 0)) { speed.total = p.total; speed.seen = []; }
+    speed.seen.push([now, p.transferred]);
+    while (speed.seen.length > 2 && now - speed.seen[0][0] > 6000) speed.seen.shift();
+    const [t0, b0] = speed.seen[0];
+    if (now - t0 < 1500 || p.transferred <= b0) return '';
+    const rate = ((p.transferred - b0) * 1000) / (now - t0);
+    const left = (p.total - p.transferred) / rate;
+    const perSecond = rate >= 1e6 ? `${(rate / 1e6).toFixed(1)} MB/s` : `${Math.max(1, Math.round(rate / 1e3))} KB/s`;
+    return `${perSecond} - ${left < 60 ? `${Math.max(1, Math.ceil(left))} s left` : `${Math.ceil(left / 60)} min left`}`;
+  }
+
   let screen = null;   // PLAY's question ('choose') or the Private server screen ('private') over the news: the page's own
   let privateOn = false;   // hosting or joined: PLAY loads the game there, with no question
+  let drawer = false;   // Settings, open over the page
   let lastView = null;
+  /** What is over the front door: Settings, PLAY's question or the Private server. The page under it is inert, so the
+   *  keys and the pad cannot reach behind it, and the stylesheet shades it. */
+  function layer() {
+    const over = drawer ? 'settings' : screen;
+    document.body.toggleAttribute('data-over', !!over);
+    if (over) document.body.dataset.over = over;
+    $('front').toggleAttribute('inert', !!over);
+    $('settings').toggleAttribute('inert', !drawer);
+    $('settings-open').setAttribute('aria-expanded', String(drawer));
+  }
   function render(v) {
     lastView = v;
+    // the first run's card is the player's to answer: nothing stays over it
+    if (v.panel !== 'news') screen = null;
+    if (v.panel === 'setup' && drawer) settings(false);
     document.body.toggleAttribute('data-busy', !!v.busy);
+    document.body.toggleAttribute('data-launching', !!v.launching);
+    document.body.dataset.tone = v.tone ?? 'ok';
     document.body.dataset.panel = v.panel;
     setText($('version'), v.version);
     setText($('status'), v.status);
@@ -124,6 +178,7 @@
       track.setAttribute('aria-valuetext', v.progress.label);
       setText(progress.querySelector('.label'), v.progress.label);
     }
+    setText($('rate'), rateLine(v.progress));
     if (changed('status-actions', v.statusActions)) {
       $('status-actions').replaceChildren(...v.statusActions.map((a) => button(a, 'plaque')));
     }
@@ -132,7 +187,8 @@
     play.disabled = !v.play.enabled;
     play.textContent = v.play.label;
 
-    $('news').hidden = v.panel !== 'news' || !!screen;
+    $('news').hidden = v.panel !== 'news';
+    $('hero').hidden = v.panel !== 'news' || !v.news.items.length;
     $('choose').hidden = v.panel !== 'news' || screen !== 'choose';
     $('private').hidden = v.panel !== 'news' || screen !== 'private';
     $('play-main').disabled = !v.play.enabled;
@@ -154,6 +210,7 @@
     }
     if (changed('news', v.news)) {
       document.querySelector('#news .feed').replaceChildren(...v.news.items.map(notesBlock));
+      drawHero(v.news.items[0]);
       const note = document.querySelector('#news .note');
       note.textContent = v.news.note;
       note.hidden = !v.news.note;
@@ -187,6 +244,8 @@
       $('private-address').disabled = !pv.enabled;
     }
 
+    layer();
+
     // Enter takes the screen's own answer - the first run's card's, or PLAY once it can be pressed -
     // and only that: "Play without updating" under a download is the way out, not the way on
     const focusKey = v.panel === 'setup' ? `setup:${JSON.stringify(v.setup)}` : `play:${v.play.enabled}`;
@@ -213,11 +272,32 @@
   const show = (next) => {
     screen = next;
     if (lastView) render(lastView);
-    const into = next ? $(next).querySelector('button:not([hidden]):not(:disabled)') : $('play');
+    const into = next ? [...$(next).querySelectorAll('button')].find((b) => !b.hidden && !b.disabled) : $('play');
     into?.focus({ preventScroll: true });
   };
+  function settings(open) {
+    drawer = open;
+    layer();
+    (open ? $('settings').querySelector('.plaque') : $('settings-open')).focus({ preventScroll: true });
+  }
+  /** Escape, the pad's B and a click on the shade each close what is on top, one step at a time. */
+  const back = () => {
+    if (drawer) settings(false);
+    else if (screen) show(screen === 'private' ? 'choose' : null);
+    else return false;
+    return true;
+  };
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && back()) e.preventDefault(); });
+  $('scrim').addEventListener('click', back);
+  $('settings-open').addEventListener('click', () => settings(true));
+  $('settings-close').addEventListener('click', () => settings(false));
+  $('hero-read').addEventListener('click', () => {
+    const feed = document.querySelector('#news .feed');
+    feed.scrollTop = 0;
+    feed.focus({ preventScroll: true });
+  });
   $('private-open').addEventListener('click', () => show('private'));
-  for (const back of document.querySelectorAll('.private .back')) back.addEventListener('click', () => show(screen === 'private' ? 'choose' : null));
+  for (const b of document.querySelectorAll('.dialog .back')) b.addEventListener('click', () => show(screen === 'private' ? 'choose' : null));
   $('update-check').addEventListener('change', (e) => bridge.act('set-update-check', e.target.checked));
   $('backend-vulkan').addEventListener('change', (e) => bridge.act('set-backend', e.target.checked ? 'vulkan' : 'default'));
   bridge.onView(render);

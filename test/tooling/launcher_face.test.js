@@ -1,0 +1,280 @@
+// The launcher's face: a window that fits the screen, a night drawn in the brand's pixels, the newest release told
+// large, the patch notes beside it, a dock with the update and PLAY, and Settings, PLAY's question and the Private
+// server over the page. These are its laws; the shell's and the state's own are in da8, da10 and audit_install2.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { bootLauncher } from '../launcherDom.mjs';
+
+const require = createRequire(import.meta.url);
+const L = require('../../app/lib/launcherState.cjs');
+const { launcherSize, LAUNCHER_SIZE, LAUNCHER_MIN, FRAME } = require('../../app/lib/launcherWindow.cjs');
+const { POINTER_FILES, pointerFiles } = require('../../app/lib/launcherPointer.cjs');
+const rd = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
+const run = (s, ...events) => events.reduce((st, e) => L.reduce(st, e), s);
+const fresh = (over = {}) => L.initialState({ current: '0.1.4700', transport: 'game', checkEnabled: true, arena2Dir: '/games/DF/DAGGER/ARENA2', ...over });
+
+const NOTES = [
+  { version: '0.1.4712', update: '0.0.212', date: '2026-11-11T12:00:00Z', text: '# Patch Notes: Market stacks\n\n## Market\n- The **Goods** tab shows items in stacks.\n- Search finds an item.' },
+  { version: '0.1.4700', update: '0.0.211', date: '2026-11-09T12:00:00Z', text: '# Patch Notes: House trader stock\n\n- Each trader shows its stock.' },
+];
+const view = (s) => L.viewOf(s);
+const ready = (over) => run(fresh(over), { type: 'check-none' }, { type: 'news', items: NOTES });
+
+// ---- the window ----------------------------------------------------------------------------------------------------
+
+test('LAUNCHER-FACE: the window takes its full size where the screen has room, the screen\'s room where it has not, and never less than the page holds together at', () => {
+  assert.deepEqual(LAUNCHER_SIZE, { width: 1120, height: 680 });
+  assert.deepEqual(launcherSize({ width: 1920, height: 1040 }), LAUNCHER_SIZE, 'a 1080p screen');
+  assert.deepEqual(launcherSize({ width: 1280, height: 672 }), { width: 1120, height: 672 - FRAME.height }, 'a 1080p laptop at 150%: Play stays above the taskbar');
+  assert.deepEqual(launcherSize({ width: 1024, height: 600 }), { width: 1024 - FRAME.width, height: LAUNCHER_MIN.height }, 'a small screen: the floor');
+  assert.deepEqual(launcherSize({ width: 800, height: 500 }), LAUNCHER_MIN);
+  for (const bad of [null, undefined, {}, { width: 'x', height: -4 }]) assert.deepEqual(launcherSize(bad), LAUNCHER_SIZE, `${JSON.stringify(bad)}: no answer is the full size`);
+  const main = rd('app/main.cjs');
+  const win = main.slice(main.indexOf('function openLauncherWindow()'), main.indexOf('function renderLauncher()'));
+  assert.match(win, /const size = launcherSize\(screen\.getDisplayNearestPoint\(screen\.getCursorScreenPoint\(\)\)\.workAreaSize\);/, 'the display the player is looking at');
+  assert.match(win, /width: size\.width,\s*height: size\.height,\s*useContentSize: true,\s*resizable: false,/);
+});
+
+// ---- the view ------------------------------------------------------------------------------------------------------
+
+test('LAUNCHER-FACE: the view carries the status mark\'s tone, whether the game is starting, and the download\'s bytes', () => {
+  assert.equal(view(fresh()).tone, 'busy', 'checking');
+  assert.equal(view(ready()).tone, 'ok', 'up to date');
+  assert.equal(view(run(fresh(), { type: 'check-failed' })).tone, 'warn');
+  assert.equal(view(fresh({ checkEnabled: false })).tone, 'off', 'checks turned off');
+  assert.equal(view(run(fresh({ transport: 'notice' }), { type: 'check-available', version: '0.1.4712', download: 'x' })).tone, 'info', 'a version to get by hand');
+  assert.equal(view(ready()).launching, false);
+  assert.equal(view(run(ready(), { type: 'play' })).launching, true);
+  const dl = view(run(fresh(), { type: 'game-available', version: '0.1.4712', total: 48e6 }, { type: 'progress', percent: 25, transferred: 12e6, total: 48e6 }));
+  assert.deepEqual(dl.progress, { percent: 25, label: '12.0 of 48.0 MB', transferred: 12e6, total: 48e6 });
+  const unsized = view(run(fresh({ transport: 'updater' }), { type: 'check-available', version: '0.1.4712' }));
+  assert.deepEqual(unsized.progress, { percent: 0, label: 'Starting the download' }, 'no size yet: no bytes to reckon a speed from');
+});
+
+// ---- the page ------------------------------------------------------------------------------------------------------
+
+test('LAUNCHER-FACE: the headline is the newest release - its title, its first point, and what it is to this player', () => {
+  const p = bootLauncher();
+  p.show(view(ready({ lastPlayed: '0.1.4690' })));
+  assert.equal(p.$('hero').hidden, false);
+  assert.equal(p.$('hero-title').textContent, 'Market stacks', 'the first heading, without "Patch Notes:"');
+  assert.equal(p.$('hero-text').textContent, 'The Goods tab shows items in stacks.', 'the first point, as plain words');
+  assert.equal(p.$('hero-kind').textContent, 'In the next update', 'newer than this copy');
+  assert.equal(p.$('hero-when').textContent, 'Update 0.0.212 - 11 Nov 2026');
+  const q = bootLauncher();
+  q.show(view(ready({ current: '0.1.4712', lastPlayed: '0.1.4690' })));
+  assert.equal(q.$('hero-kind').textContent, 'New since you last played');
+  const r = bootLauncher();
+  r.show(view(ready({ current: '0.1.4712', lastPlayed: '0.1.4712' })));
+  assert.equal(r.$('hero-kind').textContent, 'Latest update');
+  assert.equal(r.doc.querySelector('#news .feed .release').getAttribute('data-badge'), null, 'an unmarked release has no mark');
+  assert.equal(q.doc.querySelector('#news .feed .release').getAttribute('data-badge'), 'new', 'a marked one carries its mark for the stylesheet');
+  // no notes, or the first run's card: no headline
+  const s = bootLauncher();
+  s.show(view(fresh({ news: [] })));
+  assert.equal(s.$('hero').hidden, true);
+  const t = bootLauncher();
+  t.show(view(run(fresh({ arena2Dir: null, news: NOTES }), { type: 'found', found: [] }, { type: 'detect-done' })));
+  assert.deepEqual([t.$('setup').hidden, t.$('hero').hidden, t.$('news').hidden], [false, true, true]);
+});
+
+test('LAUNCHER-FACE: Settings opens over the page and makes it inert; Escape, the close button and the shade close it, and the focus comes home', () => {
+  const p = bootLauncher();
+  p.show(view(ready()));
+  const front = p.$('front');
+  assert.equal(p.$('settings').hasAttribute('inert'), true, 'shut, the drawer is out of reach');
+  p.$('settings-open').click();
+  assert.deepEqual([front.hasAttribute('inert'), p.$('settings').hasAttribute('inert')], [true, false]);
+  assert.equal(p.doc.body.getAttribute('data-over'), 'settings');
+  assert.equal(p.$('settings-open').getAttribute('aria-expanded'), 'true');
+  assert.equal(p.doc.activeElement.getAttribute('data-act'), 'choose-folder', 'the focus goes into the drawer');
+  p.doc.body.dispatchEvent({ type: 'keydown', key: 'Escape', preventDefault() {} });
+  assert.deepEqual([front.hasAttribute('inert'), p.$('settings').hasAttribute('inert'), p.doc.body.hasAttribute('data-over')], [false, true, false]);
+  assert.equal(p.doc.activeElement.id, 'settings-open', 'and back to the button that opened it');
+  p.$('settings-open').click();
+  p.$('settings-close').click();
+  assert.equal(front.hasAttribute('inert'), false);
+  p.$('settings-open').click();
+  p.$('scrim').click();
+  assert.equal(front.hasAttribute('inert'), false);
+  // a switch in the drawer still works, and a view while it is open leaves the player's focus there
+  p.$('settings-open').click();
+  p.$('update-check').focus();
+  p.show(view(run(ready(), { type: 'check-on-launch', on: false })));
+  assert.equal(p.doc.activeElement.id, 'update-check');
+  // the first run's card is the player's to answer: a card that comes up closes the drawer
+  p.show(view(run(fresh({ arena2Dir: null }), { type: 'found', found: [] }, { type: 'detect-done' })));
+  assert.deepEqual([front.hasAttribute('inert'), p.$('settings').hasAttribute('inert')], [false, true]);
+});
+
+test('LAUNCHER-FACE: PLAY asks where to play in a window over the page; Escape steps back one window at a time', () => {
+  const p = bootLauncher();
+  p.show(view(ready({ current: '0.1.4712' })));
+  p.$('play').click();
+  assert.equal(p.$('choose').hidden, false);
+  assert.equal(p.$('news').hidden, false, 'the notes stay under the shade');
+  assert.equal(p.$('front').hasAttribute('inert'), true);
+  assert.equal(p.doc.activeElement.id, 'play-main', 'Enter plays online or offline');
+  assert.deepEqual(p.sent, [], 'the question sends nothing');
+  p.$('private-open').click();
+  assert.deepEqual([p.$('choose').hidden, p.$('private').hidden], [true, false]);
+  p.doc.body.dispatchEvent({ type: 'keydown', key: 'Escape', preventDefault() {} });
+  assert.deepEqual([p.$('choose').hidden, p.$('private').hidden], [false, true], 'back to the question');
+  p.doc.body.dispatchEvent({ type: 'keydown', key: 'Escape', preventDefault() {} });
+  assert.deepEqual([p.$('choose').hidden, p.$('front').hasAttribute('inert')], [true, false], 'and back to the page');
+  assert.equal(p.doc.activeElement.id, 'play');
+  // back from the Private server while Play is held (a download began): the focus skips the held answer
+  p.$('play').click();
+  p.$('private-open').click();
+  p.show(view(fresh({ current: '0.1.4712', news: NOTES })));
+  p.doc.body.dispatchEvent({ type: 'keydown', key: 'Escape', preventDefault() {} });
+  assert.equal(p.$('play-main').disabled, true);
+  assert.equal(p.doc.activeElement.id, 'private-open', 'never a button that cannot be pressed');
+  p.show(view(ready({ current: '0.1.4712' })));
+  p.doc.body.dispatchEvent({ type: 'keydown', key: 'Escape', preventDefault() {} });
+  // the answer plays
+  p.$('play').click();
+  p.$('play-main').click();
+  assert.deepEqual(p.sent, [['play']]);
+  // a window left open when the first run's card comes up does not leave the page inert under the card
+  const q = bootLauncher();
+  q.show(view(ready({ current: '0.1.4712' })));
+  q.$('play').click();
+  q.show(view(run(fresh({ arena2Dir: null }), { type: 'found', found: [] }, { type: 'detect-done' })));
+  assert.deepEqual([q.$('choose').hidden, q.$('front').hasAttribute('inert')], [true, false]);
+});
+
+test('LAUNCHER-FACE: the dock says the download\'s speed and time left from the bytes as they come, once there are seconds enough to tell', () => {
+  let clock = 1_000_000;
+  const p = bootLauncher({ now: () => clock });
+  const at = (bytes, total = 48e6) => view(run(fresh(), { type: 'game-available', version: '0.1.4712', total }, { type: 'progress', percent: (100 * bytes) / total, transferred: bytes, total }));
+  p.show(at(0));
+  assert.equal(p.$('rate').textContent, '', 'nothing to tell yet');
+  clock += 1000;
+  p.show(at(2e6));
+  assert.equal(p.$('rate').textContent, '', 'one second is too little');
+  clock += 1000;
+  p.show(at(4e6));
+  assert.equal(p.$('rate').textContent, '2.0 MB/s - 22 s left', '4 MB in 2 s, 44 MB to go');
+  clock += 8000;
+  p.show(at(4.4e6));
+  assert.equal(p.$('rate').textContent, '50 KB/s - 15 min left', 'a slow stretch: the last six seconds or so count, not the fast start');
+  clock += 2000;
+  p.show(at(5e6, 100e6));
+  assert.equal(p.$('rate').textContent, '', 'a new download starts the count again, even one further along than the last');
+  clock += 1000;
+  p.show(at(1e5, 10e6));
+  assert.equal(p.$('rate').textContent, '', 'and one with fewer bytes than the last');
+  clock += 2000;
+  p.show(at(3e5, 10e6));
+  assert.equal(p.$('rate').textContent, '100 KB/s - 2 min left', '97 s, in minutes past one');
+  p.show(view(fresh()));
+  assert.equal(p.$('rate').textContent, '', 'and goes with the progress');
+});
+
+test('LAUNCHER-FACE: the body says the tone, and whether the game is starting - the scene stops drawing then', () => {
+  const p = bootLauncher();
+  p.show(view(run(fresh(), { type: 'check-failed' })));
+  assert.equal(p.doc.body.getAttribute('data-tone'), 'warn');
+  assert.equal(p.doc.body.hasAttribute('data-launching'), false);
+  p.show(view(run(ready(), { type: 'play' })));
+  assert.equal(p.doc.body.hasAttribute('data-launching'), true);
+  assert.match(rd('app/launcher/scene.js'), /const stopped = \(\) => document\.hidden \|\| document\.body\.hasAttribute\('data-launching'\) \|\| !!still\?\.matches;/,
+    'hidden, starting the game, or asked for less motion');
+});
+
+// ---- the scene, the icons and the stylesheet -----------------------------------------------------------------------
+
+test('LAUNCHER-FACE: the scene and the icons are drawn by code from the brand\'s own colours, and ask for nothing outside the page', () => {
+  const skin = rd('src/ui/enhanced/enhancedStyle.js');
+  const colours = (text) => new Set([...text.matchAll(/#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b|rgba?\([^)]*\)/g)].map((m) => m[0].toLowerCase().replace(/\s+/g, '')));
+  const known = colours(skin);
+  for (const f of ['app/launcher/scene.js', 'app/launcher/icons.js', 'app/launcher/pointer.js']) {
+    const src = rd(f);
+    assert.deepEqual([...colours(src)].filter((c) => !known.has(c)), [], `${f}: every colour is one the Enhanced skin uses`);
+    assert.doesNotMatch(src, /fetch\(|XMLHttpRequest|WebSocket|import\(|new Image|\.src\s*=|innerHTML|insertAdjacentHTML/, `${f}: no request and no markup`);
+  }
+  const html = rd('app/launcher/index.html');
+  assert.match(html, /<canvas id="scene" class="scene" aria-hidden="true"><\/canvas>/, 'the night is decoration: a reader skips it');
+  assert.deepEqual([...html.matchAll(/<script[^>]*src="([^"]+)"/g)].map((m) => m[1]), ['icons.js', 'scene.js', 'pointer.js', 'launcher.js', 'pad.js'], 'each its own file - the page runs no inline code');
+  // every icon the page asks for is drawn, 16 by 16, in ink and air only
+  const icons = rd('app/launcher/icons.js');
+  const drawn = new Map([...icons.matchAll(/^ {4}(\w+): \[\n((?: {6}'[^']*',\n)+) {4}\],/gm)].map((m) => [m[1], [...m[2].matchAll(/'([^']*)'/g)].map((r) => r[1])]));
+  for (const [name, rows] of drawn) {
+    assert.equal(rows.length, 16, `${name}: 16 rows`);
+    for (const row of rows) assert.match(row, /^[.#]{16}$/, `${name}: 16 columns of . and #`);
+  }
+  for (const [, name] of html.matchAll(/data-icon="(\w+)"/g)) assert.ok(drawn.has(name), `the page asks for "${name}"`);
+});
+
+test('LAUNCHER-FACE: the stylesheet - every small word at AA on the night, the scene in whole pixels, and nothing moves for a player who asked for less', () => {
+  const css = rd('app/launcher/launcher.css');
+  const lum = (hex) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const ratio = (a, b) => { const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };
+  const colourOf = (sel) => {
+    const m = new RegExp(`(?:^|\\n)${sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\{([^}]*)\\}`).exec(css);
+    assert.ok(m, `${sel} is a rule`);
+    return /(?:^|;)\s*color: (#[0-9a-f]{6});/.exec(m[1])?.[1];
+  };
+  for (const sel of ['.hero-text', '.eyebrow', '.eyebrow .when', '.release .ver', '.release p', '.mode-line', '.rate', '.found .from', '#private-note']) {
+    const c = ratio(colourOf(sel), '#0a0c11');
+    assert.ok(c >= 4.5, `${sel}: ${c.toFixed(2)}:1 on the night`);
+  }
+  assert.match(css, /\.scene \{[^}]*image-rendering: pixelated;/, 'the scene\'s pixels stay square');
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[^@]*\*, \*::before, \*::after \{ animation: none !important; transition: none !important; \}/);
+  // the page under a window is out of reach, and the closed drawer too (launcher.js sets inert; the pad loop skips it)
+  assert.match(rd('app/launcher/index.html'), /<aside id="settings" class="drawer" role="dialog" aria-modal="true" aria-labelledby="settings-title" inert>/);
+  assert.match(rd('src/ui/menu/menuPad.js'), /if \(el\.disabled \|\| el\.closest\('\[inert\]'\)\) continue;/, 'the pad loop never lands behind a window');
+});
+
+// ---- the pointer ---------------------------------------------------------------------------------------------------
+
+test('LAUNCHER-FACE: the pointer is the game\'s own gauntlet - one art file, which the game wears and the shell serves the launcher as PNGs', async () => {
+  const art = rd('src/ui/plus/gauntletArt.js');
+  const files = pointerFiles(art);
+  assert.deepEqual([...files.keys()], Object.keys(POINTER_FILES), 'every frame the stylesheet asks for');
+  const size = (png) => [png.readUInt32BE(16), png.readUInt32BE(20)];
+  assert.deepEqual(size(files.get('gauntlet-point.png')), [31, 32]);
+  assert.deepEqual(size(files.get('gauntlet-point@2x.png')), [62, 64]);
+  assert.deepEqual(size(files.get('gauntlet-press.png')), [31, 32]);
+  assert.deepEqual(size(files.get('gauntlet-press@2x.png')), [62, 64]);
+  // the very frames the game's gauntlet wears
+  const { GAUNTLET_POINT, GAUNTLET_PRESS } = await import('../../src/ui/plus/plusCursor.js');
+  const bytes = (uri) => Buffer.from(uri.replace(/^data:image\/png;base64,/, ''), 'base64');
+  assert.ok(files.get('gauntlet-point.png').equals(bytes(GAUNTLET_POINT)));
+  assert.ok(files.get('gauntlet-press.png').equals(bytes(GAUNTLET_PRESS)));
+  assert.match(rd('src/ui/plus/plusCursor.js'), /^import \{ GAUNTLET_POINT_1X as N1, GAUNTLET_POINT_2X as N2, GAUNTLET_PRESS_1X as P1, GAUNTLET_PRESS_2X as P2 \} from '\.\/gauntletArt\.js';$/m);
+  assert.doesNotMatch(art, /^import /m, 'data only: the shell reads it as text');
+  // a frame that is not there whole, or not a PNG, is not served: the stylesheet's `auto` is the OS arrow
+  assert.equal(pointerFiles('').size, 0);
+  assert.equal(pointerFiles(null).size, 0);
+  assert.equal(pointerFiles(`export const GAUNTLET_POINT_1X =\n  'data:image/png;base64,${Buffer.from('not a png').toString('base64')}';`).size, 0);
+  // the shell: the four names alone, before the traversal law, from the game's file (packed beside the page)
+  const main = rd('app/main.cjs');
+  const serve = main.slice(main.indexOf('async function serveLauncherFile'), main.indexOf('function handleDagger'));
+  assert.match(serve, /^async function serveLauncherFile\(parts\) \{\n {2}if \(parts\.length === 1 && Object\.hasOwn\(POINTER_FILES, parts\[0\]\)\) \{/);
+  assert.match(serve, /return png \? new Response\(png, \{ headers: \{ 'Content-Type': 'image\/png' \} \}\) : new Response\('not found', \{ status: 404 \}\);/);
+  assert.match(main, /const LAUNCHER_POINTER_ART = app\.isPackaged \? path\.join\(LAUNCHER_DIR, 'gauntletArt\.js'\) : path\.join\(__dirname, '\.\.', 'src', 'ui', 'plus', 'gauntletArt\.js'\);/);
+  assert.match(rd('scripts/desktopRelease.mjs'), /\{ from: 'src\/ui\/plus\/gauntletArt\.js', to: 'app\/launcher\/gauntletArt\.js' \}/, 'staged beside the page');
+  assert.match(rd('.gitignore'), /^app\/launcher\/gauntletArt\.js$/m, 'and the staged copy never committed');
+});
+
+test('LAUNCHER-FACE: the page wears the gauntlet over every element, the press frame while a button is held, and the OS arrow if the art fails', () => {
+  const css = rd('app/launcher/launcher.css');
+  assert.match(css, /^html, html \*, html \*::before, html \*::after \{ cursor: url\(gauntlet-point\.png\) 0 0, auto !important; cursor: image-set\(url\(gauntlet-point\.png\) 1x, url\(gauntlet-point@2x\.png\) 2x\) 0 0, auto !important; \}$/m);
+  assert.match(css, /^html\.press, html\.press \*, html\.press \*::before, html\.press \*::after \{ cursor: url\(gauntlet-press\.png\) 0 0, auto !important; cursor: image-set\(url\(gauntlet-press\.png\) 1x, url\(gauntlet-press@2x\.png\) 2x\) 0 0, auto !important; \}$/m);
+  assert.match(css, /^html \.address \{ cursor: text !important; \}$/m, 'the address field keeps its caret');
+  assert.match(css, /^\.trail \{[^}]*pointer-events: none;/m, 'the red never takes a click');
+  assert.match(rd('app/launcher/index.html'), /<canvas id="trail" class="trail" aria-hidden="true"><\/canvas>/);
+  const js = rd('app/launcher/pointer.js');
+  assert.match(js, /window\.addEventListener\('pointerdown', \(e\) => \{ if \(e\.pointerType !== 'touch'\) press\(true\); \}/, 'a finger on a touch screen wears no gauntlet');
+  assert.match(js, /for \(const type of \['pointerup', 'pointercancel'\]\) window\.addEventListener\(type, \(\) => press\(false\)/);
+  assert.match(js, /window\.addEventListener\('blur', \(\) => press\(false\)\);/, 'a press is never left on when the window loses the mouse');
+  assert.match(js, /const stopped = \(\) => document\.hidden \|\| document\.body\.hasAttribute\('data-launching'\) \|\| !!still\?\.matches;/, 'no red while hidden, starting the game, or for less motion');
+  assert.match(js, /if \(busy\(\)\) raf = requestAnimationFrame\(tick\);/, 'and no frame at all while the pointer rests');
+});
