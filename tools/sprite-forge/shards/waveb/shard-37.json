@@ -1,0 +1,603 @@
+{
+ "runs": [
+  {
+   "body": "female",
+   "set": "wardrobe",
+   "material": null,
+   "layers": [
+    "day_gown_plated",
+    "dwynnen_surcoat",
+    "formal_cloak_drape"
+   ],
+   "anims": [
+    "attack_axe",
+    "attack_staff",
+    "attack_sword",
+    "block",
+    "bow",
+    "braceready",
+    "braceshot",
+    "bracewalk",
+    "breathe",
+    "breathe_bow",
+    "chop",
+    "climb",
+    "crouch_idle",
+    "crouch_walk",
+    "death",
+    "fallen",
+    "guard",
+    "gunready",
+    "gunreload",
+    "gunshot",
+    "gunwalk",
+    "hang",
+    "horsegallop",
+    "horseidle",
+    "horsewalk",
+    "hurt",
+    "hurt_bow",
+    "hurt_staff",
+    "idle",
+    "idle_bow",
+    "idle_staff",
+    "jump",
+    "mantle",
+    "march",
+    "parry",
+    "parry_bow",
+    "pistolready",
+    "pistolreload",
+    "pistolshot",
+    "pistolwalk",
+    "play_flute",
+    "play_lute",
+    "play_recorder",
+    "play_tambourine",
+    "shimmy",
+    "slash",
+    "spell",
+    "swing2h",
+    "thrust",
+    "twinguard",
+    "twinmarch",
+    "twinslash",
+    "vault",
+    "walk",
+    "walk_bow",
+    "walk_staff",
+    "warcry",
+    "warcry_bow"
+   ],
+   "cost": 4527.0
+  },
+  {
+   "body": "male",
+   "set": "wardrobe",
+   "material": null,
+   "layers": [
+    "reversible_tunic",
+    "strapless_dress_plated"
+   ],
+   "anims": [
+    "attack_axe",
+    "attack_staff",
+    "attack_sword",
+    "block",
+    "bow",
+    "braceready",
+    "braceshot",
+    "bracewalk",
+    "breathe",
+    "breathe_bow",
+    "chop",
+    "climb",
+    "crouch_idle",
+    "crouch_walk",
+    "death",
+    "fallen",
+    "guard",
+    "gunready",
+    "gunreload",
+    "gunshot",
+    "gunwalk",
+    "hang",
+    "horsegallop",
+    "horseidle",
+    "horsewalk",
+    "hurt",
+    "hurt_bow",
+    "hurt_staff",
+    "idle",
+    "idle_bow",
+    "idle_staff",
+    "jump",
+    "mantle",
+    "march",
+    "parry",
+    "parry_bow",
+    "pistolready",
+    "pistolreload",
+    "pistolshot",
+    "pistolwalk",
+    "play_flute",
+    "play_lute",
+    "play_recorder",
+    "play_tambourine",
+    "shimmy",
+    "slash",
+    "spell",
+    "swing2h",
+    "thrust",
+    "twinguard",
+    "twinmarch",
+    "twinslash",
+    "vault",
+    "walk",
+    "walk_bow",
+    "walk_staff",
+    "warcry",
+    "warcry_bow"
+   ],
+   "cost": 4287.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Fighters",
+   "layers": [
+    "pauldrons_fighters"
+   ],
+   "anims": [
+    "attack_axe",
+    "attack_staff",
+    "attack_sword",
+    "block",
+    "bow",
+    "braceready",
+    "braceshot",
+    "bracewalk",
+    "breathe",
+    "breathe_bow",
+    "chop",
+    "climb",
+    "crouch_idle",
+    "crouch_walk",
+    "death",
+    "fallen",
+    "guard",
+    "gunready",
+    "gunreload",
+    "gunshot",
+    "gunwalk",
+    "hang",
+    "horsegallop",
+    "horseidle",
+    "horsewalk",
+    "hurt",
+    "hurt_bow",
+    "hurt_staff",
+    "idle",
+    "idle_bow",
+    "idle_staff",
+    "jump",
+    "mantle",
+    "march",
+    "parry",
+    "parry_bow",
+    "pistolready",
+    "pistolreload",
+    "pistolshot",
+    "pistolwalk",
+    "play_flute",
+    "play_lute",
+    "play_recorder",
+    "play_tambourine",
+    "shimmy",
+    "slash",
+    "spell",
+    "swing2h",
+    "thrust",
+    "twinguard",
+    "twinmarch",
+    "twinslash",
+    "vault",
+    "walk",
+    "walk_bow",
+    "walk_staff",
+    "warcry",
+    "warcry_bow"
+   ],
+   "cost": 479.25
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Steel",
+   "layers": [
+    "helm_steel"
+   ],
+   "anims": [
+    "attack_axe",
+    "attack_staff",
+    "attack_sword",
+    "block",
+    "bow",
+    "braceready",
+    "braceshot",
+    "bracewalk",
+    "breathe",
+    "breathe_bow",
+    "chop",
+    "climb",
+    "crouch_idle",
+    "crouch_walk",
+    "death",
+    "fallen",
+    "guard",
+    "gunready",
+    "gunreload",
+    "gunshot",
+    "gunwalk",
+    "hang",
+    "horsegallop",
+    "horseidle",
+    "horsewalk",
+    "hurt",
+    "hurt_bow",
+    "hurt_staff",
+    "idle",
+    "idle_bow",
+    "idle_staff",
+    "jump",
+    "mantle",
+    "march",
+    "parry",
+    "parry_bow",
+    "pistolready",
+    "pistolreload",
+    "pistolshot",
+    "pistolwalk",
+    "play_flute",
+    "play_lute",
+    "play_recorder",
+    "play_tambourine",
+    "shimmy",
+    "slash",
+    "spell",
+    "swing2h",
+    "thrust",
+    "twinguard",
+    "twinmarch",
+    "twinslash",
+    "vault",
+    "walk",
+    "walk_bow",
+    "walk_staff",
+    "warcry",
+    "warcry_bow"
+   ],
+   "cost": 479.25
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Ebony",
+   "layers": [
+    "boots_ebony"
+   ],
+   "anims": [
+    "attack_axe",
+    "attack_staff",
+    "attack_sword",
+    "block",
+    "bow",
+    "braceready",
+    "braceshot",
+    "bracewalk",
+    "breathe",
+    "breathe_bow",
+    "chop",
+    "climb",
+    "crouch_idle",
+    "crouch_walk",
+    "death",
+    "fallen",
+    "guard",
+    "gunready",
+    "gunreload",
+    "gunshot",
+    "gunwalk",
+    "hang",
+    "horsegallop",
+    "horseidle",
+    "horsewalk",
+    "hurt",
+    "hurt_bow",
+    "hurt_staff",
+    "idle",
+    "idle_bow",
+    "idle_staff",
+    "jump",
+    "mantle",
+    "march",
+    "parry",
+    "parry_bow",
+    "pistolready",
+    "pistolreload",
+    "pistolshot",
+    "pistolwalk",
+    "play_flute",
+    "play_lute",
+    "play_recorder",
+    "play_tambourine",
+    "shimmy",
+    "slash",
+    "spell",
+    "swing2h",
+    "thrust",
+    "twinguard",
+    "twinmarch",
+    "twinslash",
+    "vault",
+    "walk",
+    "walk_bow",
+    "walk_staff",
+    "warcry",
+    "warcry_bow"
+   ],
+   "cost": 479.25
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Orcish",
+   "layers": [
+    "boots_orcish"
+   ],
+   "anims": [
+    "attack_axe",
+    "attack_staff",
+    "attack_sword",
+    "block",
+    "bow",
+    "braceready",
+    "braceshot",
+    "bracewalk",
+    "breathe",
+    "breathe_bow",
+    "chop",
+    "climb",
+    "crouch_idle",
+    "crouch_walk",
+    "death",
+    "fallen",
+    "guard",
+    "gunready",
+    "gunreload",
+    "gunshot",
+    "gunwalk",
+    "hang",
+    "horsegallop",
+    "horseidle",
+    "horsewalk",
+    "hurt",
+    "hurt_bow",
+    "hurt_staff",
+    "idle",
+    "idle_bow",
+    "idle_staff",
+    "jump",
+    "mantle",
+    "march",
+    "parry",
+    "parry_bow",
+    "pistolready",
+    "pistolreload",
+    "pistolshot",
+    "pistolwalk",
+    "play_flute",
+    "play_lute",
+    "play_recorder",
+    "play_tambourine",
+    "shimmy",
+    "slash",
+    "spell",
+    "swing2h",
+    "thrust",
+    "twinguard",
+    "twinmarch",
+    "twinslash",
+    "vault",
+    "walk",
+    "walk_bow",
+    "walk_staff",
+    "warcry",
+    "warcry_bow"
+   ],
+   "cost": 479.25
+  },
+  {
+   "body": "male",
+   "set": "hair",
+   "material": null,
+   "layers": [
+    "hair_tied"
+   ],
+   "anims": [
+    "braceshot",
+    "pistolshot"
+   ],
+   "cost": 240.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Adamantium",
+   "layers": [
+    "face_adamantium"
+   ],
+   "anims": [
+    "braceshot",
+    "pistolshot",
+    "walk_staff"
+   ],
+   "cost": 36.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Brotherhood",
+   "layers": [
+    "face_brotherhood"
+   ],
+   "anims": [
+    "braceshot",
+    "pistolshot",
+    "walk_staff"
+   ],
+   "cost": 36.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Daedric",
+   "layers": [
+    "helm_daedric"
+   ],
+   "anims": [
+    "braceshot",
+    "pistolshot",
+    "walk_staff"
+   ],
+   "cost": 36.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Dwarven",
+   "layers": [
+    "face_dwarven"
+   ],
+   "anims": [
+    "braceshot",
+    "pistolshot",
+    "walk_staff"
+   ],
+   "cost": 36.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Ebony",
+   "layers": [
+    "face_ebony"
+   ],
+   "anims": [
+    "braceshot",
+    "pistolshot",
+    "walk_staff"
+   ],
+   "cost": 36.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Elven",
+   "layers": [
+    "face_elven"
+   ],
+   "anims": [
+    "braceshot",
+    "pistolshot",
+    "walk_staff"
+   ],
+   "cost": 36.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Iron",
+   "layers": [
+    "face_iron"
+   ],
+   "anims": [
+    "braceshot",
+    "pistolshot",
+    "walk_staff"
+   ],
+   "cost": 36.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Daedric",
+   "layers": [
+    "under_daedric"
+   ],
+   "anims": [
+    "braceshot",
+    "pistolshot",
+    "walk_staff"
+   ],
+   "cost": 36.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Thieves",
+   "layers": [
+    "cuirass_thieves"
+   ],
+   "anims": [
+    "braceshot",
+    "pistolshot",
+    "walk_staff"
+   ],
+   "cost": 36.0
+  },
+  {
+   "body": "female",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "pistolet_gilded_l",
+    "sheath_pistolet_l",
+    "slung_shield_buckler_dwarven",
+    "slung_shield_round_steel"
+   ],
+   "anims": [
+    "braceshot",
+    "pistolshot"
+   ],
+   "cost": 67.5
+  },
+  {
+   "body": "male",
+   "set": "beast",
+   "material": null,
+   "layers": [
+    "face_khajiit"
+   ],
+   "anims": [
+    "braceshot",
+    "pistolshot"
+   ],
+   "cost": 27.0
+  },
+  {
+   "body": "male",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "coif_neck",
+    "slung_shield_tower_elven"
+   ],
+   "anims": [
+    "braceshot",
+    "pistolshot"
+   ],
+   "cost": 40.5
+  }
+ ]
+}
