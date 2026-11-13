@@ -2218,8 +2218,12 @@
  "braceshot": {
   "ef9403cf45c8": [
    "boots",
+   "boots_leather",
+   "cuirass_mithril",
+   "greaves_daedric",
    "loincloth_long_drape",
    "priestess_robes",
+   "scabbard_dagger_ebony_l",
    "short_tunic_plated"
   ],
   "fb59adf6d609": [
@@ -2240,7 +2244,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -2285,7 +2288,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -2361,7 +2363,6 @@
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
-   "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
@@ -2472,7 +2473,6 @@
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
-   "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
@@ -15655,9 +15655,14 @@
  "pistolshot": {
   "5992f291949f": [
    "boots",
+   "boots_leather",
+   "cuirass_mithril",
+   "greaves_daedric",
    "loincloth_long_drape",
    "priestess_robes",
-   "short_tunic_plated"
+   "scabbard_dagger_ebony_l",
+   "short_tunic_plated",
+   "slung_shield_kite_silver"
   ],
   "5ae8225e6a41": [
    "anticlere_surcoat",
@@ -15677,7 +15682,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -15722,7 +15726,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -15798,7 +15801,6 @@
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
-   "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
@@ -15907,7 +15909,6 @@
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
-   "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
@@ -15969,7 +15970,6 @@
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
-   "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",

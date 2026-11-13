@@ -2353,7 +2353,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -2523,7 +2522,6 @@
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
-   "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
@@ -2584,9 +2582,11 @@
    "day_gown",
    "dwynnen_surcoat_plated",
    "eodoric_drape",
+   "face_thieves",
    "formal_eodoric",
    "greaves_mithril",
-   "plain_robes_drape"
+   "plain_robes_drape",
+   "sheath_dagger_mithril_l"
   ]
  },
  "bracewalk": {
@@ -15926,9 +15926,12 @@
    "day_gown",
    "dwynnen_surcoat_plated",
    "eodoric_drape",
+   "face_thieves",
    "formal_eodoric",
    "greaves_mithril",
-   "plain_robes_drape"
+   "plain_robes_drape",
+   "sheath_dagger_mithril_l",
+   "slung_shield_tower_mithril"
   ],
   "ac824d62dc13": [
    "anticlere_surcoat",
@@ -16027,7 +16030,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -16201,7 +16203,6 @@
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
-   "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
@@ -16261,7 +16262,6 @@
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
-   "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
