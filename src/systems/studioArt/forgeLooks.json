@@ -3070,12 +3070,12 @@
      },
      "climb": {
       "cell": [
-       69,
+       65,
        138
       ],
       "frames": 4,
       "root": [
-       38,
+       34,
        136
       ]
      },
@@ -3121,28 +3121,6 @@
       "root": [
        40,
        156
-      ]
-     },
-     "run": {
-      "cell": [
-       99,
-       105
-      ],
-      "frames": 4,
-      "root": [
-       45,
-       99
-      ]
-     },
-     "vault": {
-      "cell": [
-       106,
-       108
-      ],
-      "frames": 4,
-      "root": [
-       52,
-       102
       ]
      }
     },
@@ -24415,28 +24393,6 @@
      }
     },
     "dwynnen_surcoat_drape": {
-     "crouch_idle": {
-      "cell": [
-       89,
-       72
-      ],
-      "frames": 1,
-      "root": [
-       47,
-       66
-      ]
-     },
-     "crouch_walk": {
-      "cell": [
-       89,
-       75
-      ],
-      "frames": 4,
-      "root": [
-       46,
-       69
-      ]
-     },
      "horsegallop": {
       "cell": [
        71,
@@ -24457,17 +24413,6 @@
       "root": [
        38,
        156
-      ]
-     },
-     "run": {
-      "cell": [
-       92,
-       105
-      ],
-      "frames": 4,
-      "root": [
-       45,
-       99
       ]
      }
     },
@@ -24496,12 +24441,12 @@
      },
      "climb": {
       "cell": [
-       70,
+       65,
        138
       ],
       "frames": 4,
       "root": [
-       39,
+       34,
        136
       ]
      },
@@ -24547,28 +24492,6 @@
       "root": [
        41,
        156
-      ]
-     },
-     "run": {
-      "cell": [
-       101,
-       105
-      ],
-      "frames": 4,
-      "root": [
-       45,
-       99
-      ]
-     },
-     "vault": {
-      "cell": [
-       106,
-       108
-      ],
-      "frames": 4,
-      "root": [
-       52,
-       102
       ]
      }
     },
@@ -36243,17 +36166,6 @@
      }
     },
     "formal_tunic_plated": {
-     "climb": {
-      "cell": [
-       68,
-       138
-      ],
-      "frames": 4,
-      "root": [
-       37,
-       136
-      ]
-     },
      "horsegallop": {
       "cell": [
        71,
@@ -55647,12 +55559,12 @@
     "loincloth_plated": {
      "climb": {
       "cell": [
-       68,
+       62,
        138
       ],
       "frames": 4,
       "root": [
-       37,
+       31,
        136
       ]
      }
@@ -64493,17 +64405,6 @@
      }
     },
     "reversible_tunic_plated": {
-     "climb": {
-      "cell": [
-       68,
-       138
-      ],
-      "frames": 4,
-      "root": [
-       37,
-       136
-      ]
-     },
      "horsegallop": {
       "cell": [
        71,
@@ -73746,6 +73647,17 @@
        34,
        108
       ]
+     },
+     "run": {
+      "cell": [
+       94,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       48,
+       99
+      ]
      }
     },
     "shield_buckler_daedric": {
@@ -73770,6 +73682,17 @@
        35,
        108
       ]
+     },
+     "run": {
+      "cell": [
+       95,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       49,
+       99
+      ]
      }
     },
     "shield_buckler_dwarven": {
@@ -73783,6 +73706,17 @@
        35,
        108
       ]
+     },
+     "run": {
+      "cell": [
+       94,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       48,
+       99
+      ]
      }
     },
     "shield_buckler_ebony": {
@@ -73795,6 +73729,17 @@
       "root": [
        36,
        108
+      ]
+     },
+     "run": {
+      "cell": [
+       95,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       49,
+       99
       ]
      }
     },
@@ -73820,6 +73765,17 @@
        34,
        108
       ]
+     },
+     "run": {
+      "cell": [
+       94,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       48,
+       99
+      ]
      }
     },
     "shield_buckler_iron": {
@@ -73843,6 +73799,17 @@
       "root": [
        34,
        108
+      ]
+     },
+     "run": {
+      "cell": [
+       94,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       48,
+       99
       ]
      }
     },
@@ -73868,6 +73835,17 @@
        34,
        108
       ]
+     },
+     "run": {
+      "cell": [
+       94,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       48,
+       99
+      ]
      }
     },
     "shield_buckler_orcish": {
@@ -73891,6 +73869,17 @@
       "root": [
        34,
        108
+      ]
+     },
+     "run": {
+      "cell": [
+       94,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       48,
+       99
       ]
      }
     },
@@ -73916,6 +73905,17 @@
        34,
        108
       ]
+     },
+     "run": {
+      "cell": [
+       94,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       48,
+       99
+      ]
      }
     },
     "shield_buckler_silver": {
@@ -73940,6 +73940,17 @@
        34,
        108
       ]
+     },
+     "run": {
+      "cell": [
+       94,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       48,
+       99
+      ]
      }
     },
     "shield_buckler_steel": {
@@ -73963,6 +73974,17 @@
       "root": [
        34,
        108
+      ]
+     },
+     "run": {
+      "cell": [
+       94,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       48,
+       99
       ]
      }
     },
@@ -73999,6 +74021,17 @@
        37,
        108
       ]
+     },
+     "run": {
+      "cell": [
+       97,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       51,
+       99
+      ]
      }
     },
     "shield_kite_daedric": {
@@ -74033,6 +74066,17 @@
       "root": [
        38,
        108
+      ]
+     },
+     "run": {
+      "cell": [
+       99,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       52,
+       99
       ]
      },
      "slash": {
@@ -74079,6 +74123,17 @@
       "root": [
        37,
        108
+      ]
+     },
+     "run": {
+      "cell": [
+       98,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       51,
+       99
       ]
      }
     },
@@ -74138,6 +74193,17 @@
        110
       ]
      },
+     "run": {
+      "cell": [
+       101,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       53,
+       99
+      ]
+     },
      "slash": {
       "cell": [
        77,
@@ -74183,6 +74249,17 @@
        37,
        108
       ]
+     },
+     "run": {
+      "cell": [
+       97,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       51,
+       99
+      ]
      }
     },
     "shield_kite_iron": {
@@ -74217,6 +74294,17 @@
       "root": [
        37,
        108
+      ]
+     },
+     "run": {
+      "cell": [
+       97,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       51,
+       99
       ]
      }
     },
@@ -74253,6 +74341,17 @@
        37,
        108
       ]
+     },
+     "run": {
+      "cell": [
+       97,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       51,
+       99
+      ]
      }
     },
     "shield_kite_orcish": {
@@ -74287,6 +74386,17 @@
       "root": [
        37,
        108
+      ]
+     },
+     "run": {
+      "cell": [
+       97,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       51,
+       99
       ]
      }
     },
@@ -74323,6 +74433,17 @@
        37,
        108
       ]
+     },
+     "run": {
+      "cell": [
+       97,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       51,
+       99
+      ]
      }
     },
     "shield_kite_silver": {
@@ -74357,6 +74478,17 @@
       "root": [
        37,
        108
+      ]
+     },
+     "run": {
+      "cell": [
+       97,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       51,
+       99
       ]
      }
     },
@@ -74393,6 +74525,17 @@
        37,
        108
       ]
+     },
+     "run": {
+      "cell": [
+       97,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       51,
+       99
+      ]
      }
     },
     "shield_round_adamantium": {
@@ -74427,6 +74570,17 @@
       "root": [
        38,
        108
+      ]
+     },
+     "run": {
+      "cell": [
+       102,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       54,
+       99
       ]
      },
      "slash": {
@@ -74486,6 +74640,17 @@
        110
       ]
      },
+     "run": {
+      "cell": [
+       105,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       56,
+       99
+      ]
+     },
      "slash": {
       "cell": [
        77,
@@ -74530,6 +74695,17 @@
       "root": [
        39,
        108
+      ]
+     },
+     "run": {
+      "cell": [
+       104,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       55,
+       99
       ]
      },
      "slash": {
@@ -74589,6 +74765,17 @@
        110
       ]
      },
+     "run": {
+      "cell": [
+       108,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       57,
+       99
+      ]
+     },
      "slash": {
       "cell": [
        78,
@@ -74633,6 +74820,17 @@
       "root": [
        38,
        108
+      ]
+     },
+     "run": {
+      "cell": [
+       102,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       54,
+       99
       ]
      },
      "slash": {
@@ -74681,6 +74879,17 @@
        108
       ]
      },
+     "run": {
+      "cell": [
+       102,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       54,
+       99
+      ]
+     },
      "slash": {
       "cell": [
        76,
@@ -74725,6 +74934,17 @@
       "root": [
        38,
        108
+      ]
+     },
+     "run": {
+      "cell": [
+       102,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       54,
+       99
       ]
      },
      "slash": {
@@ -74773,6 +74993,17 @@
        108
       ]
      },
+     "run": {
+      "cell": [
+       102,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       54,
+       99
+      ]
+     },
      "slash": {
       "cell": [
        76,
@@ -74817,6 +75048,17 @@
       "root": [
        38,
        108
+      ]
+     },
+     "run": {
+      "cell": [
+       102,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       54,
+       99
       ]
      },
      "slash": {
@@ -74865,6 +75107,17 @@
        108
       ]
      },
+     "run": {
+      "cell": [
+       102,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       54,
+       99
+      ]
+     },
      "slash": {
       "cell": [
        76,
@@ -74909,6 +75162,17 @@
       "root": [
        38,
        108
+      ]
+     },
+     "run": {
+      "cell": [
+       102,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       54,
+       99
       ]
      },
      "slash": {
@@ -74966,6 +75230,17 @@
       "root": [
        39,
        108
+      ]
+     },
+     "run": {
+      "cell": [
+       107,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       59,
+       99
       ]
      },
      "slash": {
@@ -75036,6 +75311,17 @@
        110
       ]
      },
+     "run": {
+      "cell": [
+       109,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       59,
+       99
+      ]
+     },
      "slash": {
       "cell": [
        78,
@@ -75102,6 +75388,17 @@
       "root": [
        35,
        110
+      ]
+     },
+     "run": {
+      "cell": [
+       108,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       59,
+       99
       ]
      },
      "slash": {
@@ -75172,6 +75469,17 @@
        110
       ]
      },
+     "run": {
+      "cell": [
+       109,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       59,
+       99
+      ]
+     },
      "slash": {
       "cell": [
        78,
@@ -75227,6 +75535,17 @@
       "root": [
        39,
        108
+      ]
+     },
+     "run": {
+      "cell": [
+       107,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       59,
+       99
       ]
      },
      "slash": {
@@ -75286,6 +75605,17 @@
        108
       ]
      },
+     "run": {
+      "cell": [
+       107,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       59,
+       99
+      ]
+     },
      "slash": {
       "cell": [
        77,
@@ -75341,6 +75671,17 @@
       "root": [
        39,
        108
+      ]
+     },
+     "run": {
+      "cell": [
+       107,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       59,
+       99
       ]
      },
      "slash": {
@@ -75400,6 +75741,17 @@
        108
       ]
      },
+     "run": {
+      "cell": [
+       107,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       59,
+       99
+      ]
+     },
      "slash": {
       "cell": [
        77,
@@ -75455,6 +75807,17 @@
       "root": [
        39,
        108
+      ]
+     },
+     "run": {
+      "cell": [
+       107,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       59,
+       99
       ]
      },
      "slash": {
@@ -75514,6 +75877,17 @@
        108
       ]
      },
+     "run": {
+      "cell": [
+       107,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       59,
+       99
+      ]
+     },
      "slash": {
       "cell": [
        77,
@@ -75569,6 +75943,17 @@
       "root": [
        39,
        108
+      ]
+     },
+     "run": {
+      "cell": [
+       107,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       59,
+       99
       ]
      },
      "slash": {
@@ -76336,17 +76721,6 @@
        110
       ]
      },
-     "climb": {
-      "cell": [
-       69,
-       138
-      ],
-      "frames": 4,
-      "root": [
-       38,
-       136
-      ]
-     },
      "horsegallop": {
       "cell": [
        72,
@@ -76379,31 +76753,9 @@
        39,
        156
       ]
-     },
-     "run": {
-      "cell": [
-       93,
-       105
-      ],
-      "frames": 4,
-      "root": [
-       45,
-       99
-      ]
      }
     },
     "short_tunic_plated": {
-     "climb": {
-      "cell": [
-       68,
-       138
-      ],
-      "frames": 4,
-      "root": [
-       37,
-       136
-      ]
-     },
      "horsegallop": {
       "cell": [
        71,
@@ -83331,12 +83683,12 @@
      },
      "crouch_walk": {
       "cell": [
-       126,
+       125,
        75
       ],
       "frames": 4,
       "root": [
-       83,
+       82,
        69
       ]
      },
@@ -83397,12 +83749,12 @@
      },
      "jump": {
       "cell": [
-       206,
+       209,
        139
       ],
       "frames": 3,
       "root": [
-       102,
+       104,
        136
       ]
      },
@@ -83430,13 +83782,13 @@
      },
      "run": {
       "cell": [
-       123,
-       118
+       121,
+       121
       ],
       "frames": 4,
       "root": [
-       77,
-       112
+       75,
+       115
       ]
      },
      "slash": {
@@ -83518,12 +83870,12 @@
      },
      "walk": {
       "cell": [
-       121,
+       111,
        114
       ],
       "frames": 4,
       "root": [
-       75,
+       72,
        111
       ]
      },
@@ -83571,6 +83923,28 @@
       "root": [
        74,
        154
+      ]
+     },
+     "crouch_idle": {
+      "cell": [
+       106,
+       72
+      ],
+      "frames": 1,
+      "root": [
+       64,
+       66
+      ]
+     },
+     "crouch_walk": {
+      "cell": [
+       111,
+       75
+      ],
+      "frames": 4,
+      "root": [
+       68,
+       69
       ]
      },
      "death": {
@@ -83628,6 +84002,17 @@
        109
       ]
      },
+     "jump": {
+      "cell": [
+       178,
+       125
+      ],
+      "frames": 3,
+      "root": [
+       89,
+       122
+      ]
+     },
      "march": {
       "cell": [
        87,
@@ -83648,6 +84033,17 @@
       "root": [
        47,
        105
+      ]
+     },
+     "run": {
+      "cell": [
+       107,
+       108
+      ],
+      "frames": 4,
+      "root": [
+       61,
+       102
       ]
      },
      "slash": {
@@ -83729,12 +84125,12 @@
      },
      "walk": {
       "cell": [
-       101,
+       96,
        114
       ],
       "frames": 4,
       "root": [
-       59,
+       57,
        111
       ]
      },
@@ -87393,17 +87789,6 @@
       "root": [
        30,
        110
-      ]
-     },
-     "climb": {
-      "cell": [
-       67,
-       138
-      ],
-      "frames": 4,
-      "root": [
-       36,
-       136
       ]
      },
      "horsegallop": {
@@ -107688,7 +108073,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_buckler_daedric": [
      "guard",
@@ -107696,7 +108082,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_buckler_dwarven": [
      "guard",
@@ -107704,7 +108091,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_buckler_ebony": [
      "guard",
@@ -107712,7 +108100,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_buckler_elven": [
      "guard",
@@ -107720,7 +108109,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_buckler_iron": [
      "guard",
@@ -107728,7 +108118,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_buckler_mithril": [
      "guard",
@@ -107736,7 +108127,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_buckler_orcish": [
      "guard",
@@ -107744,7 +108136,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_buckler_plain": [
      "guard",
@@ -107752,7 +108145,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_buckler_silver": [
      "guard",
@@ -107760,7 +108154,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_buckler_steel": [
      "guard",
@@ -107768,7 +108163,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_kite_adamantium": [
      "guard",
@@ -107776,7 +108172,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_kite_daedric": [
      "guard",
@@ -107784,7 +108181,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_kite_dwarven": [
      "guard",
@@ -107792,7 +108190,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_kite_ebony": [
      "guard",
@@ -107800,7 +108199,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_kite_elven": [
      "guard",
@@ -107808,7 +108208,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_kite_iron": [
      "guard",
@@ -107816,7 +108217,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_kite_mithril": [
      "guard",
@@ -107824,7 +108226,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_kite_orcish": [
      "guard",
@@ -107832,7 +108235,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_kite_plain": [
      "guard",
@@ -107840,7 +108244,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_kite_silver": [
      "guard",
@@ -107848,7 +108253,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_kite_steel": [
      "guard",
@@ -107856,7 +108262,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_round_adamantium": [
      "guard",
@@ -107864,7 +108271,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_round_daedric": [
      "guard",
@@ -107872,7 +108280,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_round_dwarven": [
      "guard",
@@ -107880,7 +108289,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_round_ebony": [
      "guard",
@@ -107888,7 +108298,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_round_elven": [
      "guard",
@@ -107896,7 +108307,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_round_iron": [
      "guard",
@@ -107904,7 +108316,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_round_mithril": [
      "guard",
@@ -107912,7 +108325,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_round_orcish": [
      "guard",
@@ -107920,7 +108334,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_round_plain": [
      "guard",
@@ -107928,7 +108343,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_round_silver": [
      "guard",
@@ -107936,7 +108352,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_round_steel": [
      "guard",
@@ -107944,7 +108361,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_tower_adamantium": [
      "guard",
@@ -107952,7 +108370,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_tower_daedric": [
      "guard",
@@ -107960,7 +108379,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_tower_dwarven": [
      "guard",
@@ -107968,7 +108388,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_tower_ebony": [
      "guard",
@@ -107976,7 +108397,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_tower_elven": [
      "guard",
@@ -107984,7 +108406,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_tower_iron": [
      "guard",
@@ -107992,7 +108415,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_tower_mithril": [
      "guard",
@@ -108000,7 +108424,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_tower_orcish": [
      "guard",
@@ -108008,7 +108433,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_tower_plain": [
      "guard",
@@ -108016,7 +108442,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_tower_silver": [
      "guard",
@@ -108024,7 +108451,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_tower_steel": [
      "guard",
@@ -108032,7 +108460,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shirt_long_deep": [
      "walk",
@@ -111053,7 +111482,11 @@
      "block",
      "twinguard",
      "twinmarch",
-     "twinslash"
+     "twinslash",
+     "run",
+     "crouch_idle",
+     "crouch_walk",
+     "jump"
     ],
     "sword_silver": [
      "walk",
@@ -116367,12 +116800,12 @@
      },
      "climb": {
       "cell": [
-       70,
+       63,
        140
       ],
       "frames": 4,
       "root": [
-       39,
+       32,
        138
       ]
      },
@@ -116407,17 +116840,6 @@
       "root": [
        40,
        156
-      ]
-     },
-     "run": {
-      "cell": [
-       100,
-       103
-      ],
-      "frames": 4,
-      "root": [
-       46,
-       97
       ]
      }
     },
@@ -137005,28 +137427,6 @@
      }
     },
     "dwynnen_surcoat_drape": {
-     "crouch_idle": {
-      "cell": [
-       89,
-       69
-      ],
-      "frames": 1,
-      "root": [
-       45,
-       63
-      ]
-     },
-     "crouch_walk": {
-      "cell": [
-       88,
-       73
-      ],
-      "frames": 4,
-      "root": [
-       44,
-       67
-      ]
-     },
      "horsegallop": {
       "cell": [
        72,
@@ -137086,12 +137486,12 @@
      },
      "climb": {
       "cell": [
-       70,
+       66,
        140
       ],
       "frames": 4,
       "root": [
-       39,
+       35,
        138
       ]
      },
@@ -137126,17 +137526,6 @@
       "root": [
        40,
        156
-      ]
-     },
-     "run": {
-      "cell": [
-       102,
-       103
-      ],
-      "frames": 4,
-      "root": [
-       46,
-       97
       ]
      }
     },
@@ -147073,17 +147462,6 @@
       "root": [
        28,
        108
-      ]
-     },
-     "climb": {
-      "cell": [
-       68,
-       140
-      ],
-      "frames": 4,
-      "root": [
-       37,
-       138
       ]
      },
      "horsegallop": {
@@ -163704,12 +164082,12 @@
     "loincloth_plated": {
      "climb": {
       "cell": [
-       68,
+       62,
        140
       ],
       "frames": 4,
       "root": [
-       37,
+       31,
        138
       ]
      }
@@ -172555,17 +172933,6 @@
       "root": [
        28,
        108
-      ]
-     },
-     "climb": {
-      "cell": [
-       68,
-       140
-      ],
-      "frames": 4,
-      "root": [
-       37,
-       138
       ]
      },
      "horsegallop": {
@@ -182048,6 +182415,17 @@
        35,
        108
       ]
+     },
+     "run": {
+      "cell": [
+       95,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       48,
+       97
+      ]
      }
     },
     "shield_buckler_daedric": {
@@ -182060,6 +182438,17 @@
       "root": [
        35,
        108
+      ]
+     },
+     "run": {
+      "cell": [
+       96,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       49,
+       97
       ]
      }
     },
@@ -182074,6 +182463,17 @@
        35,
        108
       ]
+     },
+     "run": {
+      "cell": [
+       95,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       48,
+       97
+      ]
      }
     },
     "shield_buckler_ebony": {
@@ -182086,6 +182486,17 @@
       "root": [
        36,
        108
+      ]
+     },
+     "run": {
+      "cell": [
+       96,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       49,
+       97
       ]
      }
     },
@@ -182100,6 +182511,17 @@
        35,
        108
       ]
+     },
+     "run": {
+      "cell": [
+       95,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       48,
+       97
+      ]
      }
     },
     "shield_buckler_iron": {
@@ -182112,6 +182534,17 @@
       "root": [
        35,
        108
+      ]
+     },
+     "run": {
+      "cell": [
+       95,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       48,
+       97
       ]
      }
     },
@@ -182126,6 +182559,17 @@
        35,
        108
       ]
+     },
+     "run": {
+      "cell": [
+       95,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       48,
+       97
+      ]
      }
     },
     "shield_buckler_orcish": {
@@ -182138,6 +182582,17 @@
       "root": [
        35,
        108
+      ]
+     },
+     "run": {
+      "cell": [
+       95,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       48,
+       97
       ]
      }
     },
@@ -182152,6 +182607,17 @@
        35,
        108
       ]
+     },
+     "run": {
+      "cell": [
+       95,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       48,
+       97
+      ]
      }
     },
     "shield_buckler_silver": {
@@ -182165,6 +182631,17 @@
        35,
        108
       ]
+     },
+     "run": {
+      "cell": [
+       95,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       48,
+       97
+      ]
      }
     },
     "shield_buckler_steel": {
@@ -182177,6 +182654,17 @@
       "root": [
        35,
        108
+      ]
+     },
+     "run": {
+      "cell": [
+       95,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       48,
+       97
       ]
      }
     },
@@ -182202,6 +182690,17 @@
        38,
        108
       ]
+     },
+     "run": {
+      "cell": [
+       98,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       51,
+       97
+      ]
      }
     },
     "shield_kite_daedric": {
@@ -182226,6 +182725,17 @@
        38,
        108
       ]
+     },
+     "run": {
+      "cell": [
+       100,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       52,
+       97
+      ]
      }
     },
     "shield_kite_dwarven": {
@@ -182249,6 +182759,17 @@
       "root": [
        38,
        108
+      ]
+     },
+     "run": {
+      "cell": [
+       98,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       51,
+       97
       ]
      }
     },
@@ -182286,6 +182807,17 @@
        109
       ]
      },
+     "run": {
+      "cell": [
+       103,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       54,
+       97
+      ]
+     },
      "slash": {
       "cell": [
        78,
@@ -182320,6 +182852,17 @@
        38,
        108
       ]
+     },
+     "run": {
+      "cell": [
+       98,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       51,
+       97
+      ]
      }
     },
     "shield_kite_iron": {
@@ -182343,6 +182886,17 @@
       "root": [
        38,
        108
+      ]
+     },
+     "run": {
+      "cell": [
+       98,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       51,
+       97
       ]
      }
     },
@@ -182368,6 +182922,17 @@
        38,
        108
       ]
+     },
+     "run": {
+      "cell": [
+       98,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       51,
+       97
+      ]
      }
     },
     "shield_kite_orcish": {
@@ -182391,6 +182956,17 @@
       "root": [
        38,
        108
+      ]
+     },
+     "run": {
+      "cell": [
+       98,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       51,
+       97
       ]
      }
     },
@@ -182416,6 +182992,17 @@
        38,
        108
       ]
+     },
+     "run": {
+      "cell": [
+       98,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       51,
+       97
+      ]
      }
     },
     "shield_kite_silver": {
@@ -182439,6 +183026,17 @@
       "root": [
        38,
        108
+      ]
+     },
+     "run": {
+      "cell": [
+       98,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       51,
+       97
       ]
      }
     },
@@ -182464,6 +183062,17 @@
        38,
        108
       ]
+     },
+     "run": {
+      "cell": [
+       98,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       51,
+       97
+      ]
      }
     },
     "shield_round_adamantium": {
@@ -182487,6 +183096,17 @@
       "root": [
        38,
        108
+      ]
+     },
+     "run": {
+      "cell": [
+       104,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       55,
+       97
       ]
      }
     },
@@ -182522,6 +183142,17 @@
       "root": [
        35,
        109
+      ]
+     },
+     "run": {
+      "cell": [
+       106,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       56,
+       97
       ]
      },
      "slash": {
@@ -182570,6 +183201,17 @@
        109
       ]
      },
+     "run": {
+      "cell": [
+       104,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       55,
+       97
+      ]
+     },
      "slash": {
       "cell": [
        78,
@@ -182616,6 +183258,17 @@
        109
       ]
      },
+     "run": {
+      "cell": [
+       109,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       57,
+       97
+      ]
+     },
      "slash": {
       "cell": [
        79,
@@ -182650,6 +183303,17 @@
        38,
        108
       ]
+     },
+     "run": {
+      "cell": [
+       104,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       55,
+       97
+      ]
      }
     },
     "shield_round_iron": {
@@ -182673,6 +183337,17 @@
       "root": [
        38,
        108
+      ]
+     },
+     "run": {
+      "cell": [
+       104,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       55,
+       97
       ]
      }
     },
@@ -182698,6 +183373,17 @@
        38,
        108
       ]
+     },
+     "run": {
+      "cell": [
+       104,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       55,
+       97
+      ]
      }
     },
     "shield_round_orcish": {
@@ -182721,6 +183407,17 @@
       "root": [
        38,
        108
+      ]
+     },
+     "run": {
+      "cell": [
+       104,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       55,
+       97
       ]
      }
     },
@@ -182746,6 +183443,17 @@
        38,
        108
       ]
+     },
+     "run": {
+      "cell": [
+       104,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       55,
+       97
+      ]
      }
     },
     "shield_round_silver": {
@@ -182770,6 +183478,17 @@
        38,
        108
       ]
+     },
+     "run": {
+      "cell": [
+       104,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       55,
+       97
+      ]
      }
     },
     "shield_round_steel": {
@@ -182793,6 +183512,17 @@
       "root": [
        38,
        108
+      ]
+     },
+     "run": {
+      "cell": [
+       104,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       55,
+       97
       ]
      }
     },
@@ -182850,6 +183580,17 @@
       "root": [
        35,
        109
+      ]
+     },
+     "run": {
+      "cell": [
+       109,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       60,
+       97
       ]
      },
      "slash": {
@@ -182920,6 +183661,17 @@
        109
       ]
      },
+     "run": {
+      "cell": [
+       110,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       60,
+       97
+      ]
+     },
      "slash": {
       "cell": [
        79,
@@ -182986,6 +183738,17 @@
       "root": [
        35,
        109
+      ]
+     },
+     "run": {
+      "cell": [
+       109,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       60,
+       97
       ]
      },
      "slash": {
@@ -183056,6 +183819,17 @@
        109
       ]
      },
+     "run": {
+      "cell": [
+       110,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       60,
+       97
+      ]
+     },
      "slash": {
       "cell": [
        79,
@@ -183122,6 +183896,17 @@
       "root": [
        35,
        109
+      ]
+     },
+     "run": {
+      "cell": [
+       108,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       59,
+       97
       ]
      },
      "slash": {
@@ -183192,6 +183977,17 @@
        109
       ]
      },
+     "run": {
+      "cell": [
+       109,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       60,
+       97
+      ]
+     },
      "slash": {
       "cell": [
        78,
@@ -183258,6 +184054,17 @@
       "root": [
        35,
        109
+      ]
+     },
+     "run": {
+      "cell": [
+       109,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       60,
+       97
       ]
      },
      "slash": {
@@ -183328,6 +184135,17 @@
        109
       ]
      },
+     "run": {
+      "cell": [
+       109,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       60,
+       97
+      ]
+     },
      "slash": {
       "cell": [
        78,
@@ -183394,6 +184212,17 @@
       "root": [
        35,
        109
+      ]
+     },
+     "run": {
+      "cell": [
+       109,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       60,
+       97
       ]
      },
      "slash": {
@@ -183464,6 +184293,17 @@
        109
       ]
      },
+     "run": {
+      "cell": [
+       109,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       60,
+       97
+      ]
+     },
      "slash": {
       "cell": [
        78,
@@ -183530,6 +184370,17 @@
       "root": [
        35,
        109
+      ]
+     },
+     "run": {
+      "cell": [
+       109,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       60,
+       97
       ]
      },
      "slash": {
@@ -184299,12 +185150,12 @@
      },
      "climb": {
       "cell": [
-       69,
+       62,
        140
       ],
       "frames": 4,
       "root": [
-       38,
+       31,
        138
       ]
      },
@@ -184340,17 +185191,6 @@
        38,
        156
       ]
-     },
-     "run": {
-      "cell": [
-       94,
-       103
-      ],
-      "frames": 4,
-      "root": [
-       46,
-       97
-      ]
      }
     },
     "short_tunic_plated": {
@@ -184363,17 +185203,6 @@
       "root": [
        28,
        108
-      ]
-     },
-     "climb": {
-      "cell": [
-       68,
-       140
-      ],
-      "frames": 4,
-      "root": [
-       37,
-       138
       ]
      },
      "horsegallop": {
@@ -191983,23 +192812,23 @@
      },
      "crouch_idle": {
       "cell": [
-       124,
+       123,
        69
       ],
       "frames": 1,
       "root": [
-       80,
+       79,
        63
       ]
      },
      "crouch_walk": {
       "cell": [
-       127,
+       126,
        73
       ],
       "frames": 4,
       "root": [
-       83,
+       82,
        67
       ]
      },
@@ -192060,13 +192889,13 @@
      },
      "jump": {
       "cell": [
-       206,
-       140
+       209,
+       139
       ],
       "frames": 3,
       "root": [
-       103,
-       137
+       105,
+       136
       ]
      },
      "march": {
@@ -192093,13 +192922,13 @@
      },
      "run": {
       "cell": [
-       124,
-       119
+       122,
+       122
       ],
       "frames": 4,
       "root": [
-       77,
-       113
+       75,
+       116
       ]
      },
      "slash": {
@@ -192181,12 +193010,12 @@
      },
      "walk": {
       "cell": [
-       120,
+       110,
        115
       ],
       "frames": 4,
       "root": [
-       74,
+       71,
        111
       ]
      },
@@ -192234,6 +193063,28 @@
       "root": [
        73,
        155
+      ]
+     },
+     "crouch_idle": {
+      "cell": [
+       108,
+       69
+      ],
+      "frames": 1,
+      "root": [
+       64,
+       63
+      ]
+     },
+     "crouch_walk": {
+      "cell": [
+       112,
+       73
+      ],
+      "frames": 4,
+      "root": [
+       68,
+       67
       ]
      },
      "death": {
@@ -192291,6 +193142,17 @@
        108
       ]
      },
+     "jump": {
+      "cell": [
+       178,
+       126
+      ],
+      "frames": 3,
+      "root": [
+       89,
+       123
+      ]
+     },
      "march": {
       "cell": [
        87,
@@ -192311,6 +193173,17 @@
       "root": [
        48,
        104
+      ]
+     },
+     "run": {
+      "cell": [
+       108,
+       108
+      ],
+      "frames": 4,
+      "root": [
+       61,
+       102
       ]
      },
      "slash": {
@@ -192392,12 +193265,12 @@
      },
      "walk": {
       "cell": [
-       101,
+       96,
        115
       ],
       "frames": 4,
       "root": [
-       59,
+       57,
        111
       ]
      },
@@ -196016,12 +196889,12 @@
      },
      "climb": {
       "cell": [
-       68,
+       62,
        140
       ],
       "frames": 4,
       "root": [
-       37,
+       31,
        138
       ]
      },
@@ -215924,7 +216797,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_buckler_daedric": [
      "guard",
@@ -215932,7 +216806,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_buckler_dwarven": [
      "guard",
@@ -215940,7 +216815,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_buckler_ebony": [
      "guard",
@@ -215948,7 +216824,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_buckler_elven": [
      "guard",
@@ -215956,7 +216833,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_buckler_iron": [
      "guard",
@@ -215964,7 +216842,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_buckler_mithril": [
      "guard",
@@ -215972,7 +216851,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_buckler_orcish": [
      "guard",
@@ -215980,7 +216860,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_buckler_plain": [
      "guard",
@@ -215988,7 +216869,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_buckler_silver": [
      "guard",
@@ -215996,7 +216878,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_buckler_steel": [
      "guard",
@@ -216004,7 +216887,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_kite_adamantium": [
      "guard",
@@ -216012,7 +216896,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_kite_daedric": [
      "guard",
@@ -216020,7 +216905,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_kite_dwarven": [
      "guard",
@@ -216028,7 +216914,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_kite_ebony": [
      "guard",
@@ -216036,7 +216923,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_kite_elven": [
      "guard",
@@ -216044,7 +216932,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_kite_iron": [
      "guard",
@@ -216052,7 +216941,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_kite_mithril": [
      "guard",
@@ -216060,7 +216950,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_kite_orcish": [
      "guard",
@@ -216068,7 +216959,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_kite_plain": [
      "guard",
@@ -216076,7 +216968,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_kite_silver": [
      "guard",
@@ -216084,7 +216977,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_kite_steel": [
      "guard",
@@ -216092,7 +216986,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_round_adamantium": [
      "guard",
@@ -216100,7 +216995,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_round_daedric": [
      "guard",
@@ -216108,7 +217004,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_round_dwarven": [
      "guard",
@@ -216116,7 +217013,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_round_ebony": [
      "guard",
@@ -216124,7 +217022,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_round_elven": [
      "guard",
@@ -216132,7 +217031,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_round_iron": [
      "guard",
@@ -216140,7 +217040,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_round_mithril": [
      "guard",
@@ -216148,7 +217049,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_round_orcish": [
      "guard",
@@ -216156,7 +217058,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_round_plain": [
      "guard",
@@ -216164,7 +217067,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_round_silver": [
      "guard",
@@ -216172,7 +217076,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_round_steel": [
      "guard",
@@ -216180,7 +217085,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_tower_adamantium": [
      "guard",
@@ -216188,7 +217094,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_tower_daedric": [
      "guard",
@@ -216196,7 +217103,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_tower_dwarven": [
      "guard",
@@ -216204,7 +217112,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_tower_ebony": [
      "guard",
@@ -216212,7 +217121,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_tower_elven": [
      "guard",
@@ -216220,7 +217130,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_tower_iron": [
      "guard",
@@ -216228,7 +217139,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_tower_mithril": [
      "guard",
@@ -216236,7 +217148,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_tower_orcish": [
      "guard",
@@ -216244,7 +217157,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_tower_plain": [
      "guard",
@@ -216252,7 +217166,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_tower_silver": [
      "guard",
@@ -216260,7 +217175,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shield_tower_steel": [
      "guard",
@@ -216268,7 +217184,8 @@
      "slash",
      "block",
      "death",
-     "fallen"
+     "fallen",
+     "run"
     ],
     "shirt_long_deep": [
      "walk",
@@ -219328,7 +220245,11 @@
      "block",
      "twinguard",
      "twinmarch",
-     "twinslash"
+     "twinslash",
+     "run",
+     "crouch_idle",
+     "crouch_walk",
+     "jump"
     ],
     "sword_silver": [
      "walk",
@@ -222258,24 +223179,24 @@
   ],
   "399": [
    [
-    15,
-    11
-   ],
-   [
-    20,
+    12,
     9
    ],
    [
-    16,
-    12
+    20,
+    10
    ],
    [
     15,
-    12
+    13
    ],
    [
-    16,
-    12
+    15,
+    15
+   ],
+   [
+    12,
+    18
    ],
    [
     5,
@@ -222496,24 +223417,24 @@
   ],
   "475": [
    [
-    23,
+    19,
     13
    ],
    [
-    35,
-    14
+    34,
+    16
    ],
    [
     28,
-    14
+    17
    ],
    [
-    27,
-    14
+    26,
+    17
    ],
    [
-    25,
-    12
+    22,
+    17
    ],
    [
     19,
@@ -222540,7 +223461,7 @@
     5
    ],
    [
-    11,
+    13,
     4
    ],
    [
@@ -222618,24 +223539,24 @@
   ],
   "476": [
    [
-    16,
-    11
+    13,
+    9
    ],
    [
     21,
-    11
-   ],
-   [
-    18,
-    14
-   ],
-   [
-    18,
-    13
+    12
    ],
    [
     17,
-    12
+    15
+   ],
+   [
+    18,
+    16
+   ],
+   [
+    13,
+    18
    ],
    [
     16,
@@ -222720,24 +223641,24 @@
   ],
   "477": [
    [
-    23,
+    19,
     13
    ],
    [
-    35,
-    14
+    34,
+    16
    ],
    [
     28,
-    14
+    17
    ],
    [
-    27,
-    14
+    26,
+    17
    ],
    [
-    25,
-    12
+    22,
+    17
    ],
    [
     19,
@@ -222764,7 +223685,7 @@
     5
    ],
    [
-    11,
+    13,
     4
    ],
    [
@@ -222822,24 +223743,24 @@
   ],
   "478": [
    [
-    16,
-    11
+    13,
+    9
    ],
    [
     21,
-    11
-   ],
-   [
-    18,
-    14
-   ],
-   [
-    18,
-    13
+    12
    ],
    [
     17,
-    12
+    15
+   ],
+   [
+    18,
+    16
+   ],
+   [
+    13,
+    18
    ],
    [
     16,
@@ -222924,24 +223845,24 @@
   ],
   "479": [
    [
-    23,
+    19,
     13
    ],
    [
-    35,
-    14
+    34,
+    16
    ],
    [
     28,
-    14
+    17
    ],
    [
-    27,
-    14
+    26,
+    17
    ],
    [
-    25,
-    12
+    22,
+    17
    ],
    [
     19,
@@ -222968,7 +223889,7 @@
     5
    ],
    [
-    11,
+    13,
     4
    ],
    [
@@ -223026,24 +223947,24 @@
   ],
   "480": [
    [
-    16,
-    11
+    13,
+    9
    ],
    [
     21,
-    11
-   ],
-   [
-    18,
-    14
-   ],
-   [
-    18,
-    13
+    12
    ],
    [
     17,
-    12
+    15
+   ],
+   [
+    18,
+    16
+   ],
+   [
+    13,
+    18
    ],
    [
     16,
@@ -223128,24 +224049,24 @@
   ],
   "481": [
    [
-    23,
+    19,
     13
    ],
    [
-    35,
-    14
+    34,
+    16
    ],
    [
     28,
-    14
+    17
    ],
    [
-    27,
-    14
+    26,
+    17
    ],
    [
-    25,
-    12
+    22,
+    17
    ],
    [
     19,
@@ -223172,7 +224093,7 @@
     5
    ],
    [
-    11,
+    13,
     4
    ],
    [
@@ -223230,24 +224151,24 @@
   ],
   "482": [
    [
-    16,
-    11
+    13,
+    9
    ],
    [
     21,
-    11
-   ],
-   [
-    18,
-    14
-   ],
-   [
-    18,
-    13
+    12
    ],
    [
     17,
-    12
+    15
+   ],
+   [
+    18,
+    16
+   ],
+   [
+    13,
+    18
    ],
    [
     16,
@@ -223332,24 +224253,24 @@
   ],
   "483": [
    [
-    23,
+    19,
     13
    ],
    [
-    35,
-    14
+    34,
+    16
    ],
    [
     28,
-    14
+    17
    ],
    [
-    27,
-    14
+    26,
+    17
    ],
    [
-    25,
-    12
+    22,
+    17
    ],
    [
     19,
@@ -223376,7 +224297,7 @@
     5
    ],
    [
-    11,
+    13,
     4
    ],
    [
@@ -223434,24 +224355,24 @@
   ],
   "484": [
    [
-    16,
-    11
+    13,
+    9
    ],
    [
     21,
-    11
-   ],
-   [
-    18,
-    14
-   ],
-   [
-    18,
-    13
+    12
    ],
    [
     17,
-    12
+    15
+   ],
+   [
+    18,
+    16
+   ],
+   [
+    13,
+    18
    ],
    [
     16,
@@ -223638,15 +224559,15 @@
   ],
   "486": [
    [
-    9,
+    7,
     7
    ],
    [
-    19,
+    18,
     11
    ],
    [
-    17,
+    16,
     24
    ],
    [
@@ -223654,7 +224575,7 @@
     24
    ],
    [
-    10,
+    9,
     15
    ],
    [
@@ -223686,7 +224607,7 @@
     8
    ],
    [
-    12,
+    13,
     0
    ],
    [
@@ -223698,11 +224619,11 @@
     0
    ],
    [
-    19,
+    20,
     5
    ],
    [
-    12,
+    11,
     7
    ],
    [
@@ -223740,24 +224661,24 @@
   ],
   "487": [
    [
-    23,
+    19,
     13
    ],
    [
-    35,
-    14
+    34,
+    16
    ],
    [
     28,
-    14
+    17
    ],
    [
-    25,
-    14
+    24,
+    17
    ],
    [
-    26,
-    12
+    23,
+    17
    ],
    [
     18,
@@ -223784,7 +224705,7 @@
     9
    ],
    [
-    9,
+    11,
     9
    ],
    [
@@ -223842,24 +224763,24 @@
   ],
   "488": [
    [
-    17,
-    11
+    14,
+    9
    ],
    [
     20,
-    11
-   ],
-   [
-    18,
-    14
-   ],
-   [
-    18,
-    13
-   ],
-   [
-    18,
     12
+   ],
+   [
+    17,
+    15
+   ],
+   [
+    18,
+    16
+   ],
+   [
+    14,
+    18
    ],
    [
     12,
@@ -223944,24 +224865,24 @@
   ],
   "489": [
    [
-    23,
+    19,
     13
    ],
    [
-    35,
-    14
+    34,
+    16
    ],
    [
     28,
-    14
+    17
    ],
    [
-    27,
-    14
+    26,
+    17
    ],
    [
-    25,
-    12
+    22,
+    17
    ],
    [
     19,
@@ -223988,7 +224909,7 @@
     5
    ],
    [
-    11,
+    13,
     4
    ],
    [
@@ -224066,24 +224987,24 @@
   ],
   "490": [
    [
-    16,
-    11
+    13,
+    9
    ],
    [
     21,
-    11
-   ],
-   [
-    18,
-    14
-   ],
-   [
-    18,
-    13
+    12
    ],
    [
     17,
-    12
+    15
+   ],
+   [
+    18,
+    16
+   ],
+   [
+    13,
+    18
    ],
    [
     16,
@@ -242907,6 +243828,38 @@
     1,
     null
    ],
+   "2": [
+    1,
+    null
+   ],
+   "3": [
+    1,
+    null
+   ],
+   "4": [
+    1,
+    null
+   ],
+   "5": [
+    1,
+    "gesture"
+   ],
+   "6": [
+    1,
+    "gesture"
+   ],
+   "7": [
+    1,
+    null
+   ],
+   "8": [
+    1,
+    "hold"
+   ],
+   "9": [
+    1,
+    null
+   ],
    "10": [
     1,
     null
@@ -242944,10 +243897,6 @@
     null
    ],
    "19": [
-    1,
-    null
-   ],
-   "2": [
     1,
     null
    ],
@@ -242991,10 +243940,6 @@
     1,
     "beg"
    ],
-   "3": [
-    1,
-    null
-   ],
    "30": [
     1,
     "beg"
@@ -243034,10 +243979,6 @@
    "39": [
     1,
     "sweep"
-   ],
-   "4": [
-    1,
-    null
    ],
    "40": [
     1,
@@ -243079,10 +244020,6 @@
     4,
     "juggle"
    ],
-   "5": [
-    1,
-    "gesture"
-   ],
    "50": [
     4,
     "play_flute"
@@ -243122,22 +244059,6 @@
    "59": [
     5,
     "smith"
-   ],
-   "6": [
-    1,
-    "gesture"
-   ],
-   "7": [
-    1,
-    null
-   ],
-   "8": [
-    1,
-    "hold"
-   ],
-   "9": [
-    1,
-    null
    ]
   },
   "183": {
@@ -243146,6 +244067,38 @@
     null
    ],
    "1": [
+    1,
+    null
+   ],
+   "2": [
+    1,
+    null
+   ],
+   "3": [
+    1,
+    null
+   ],
+   "4": [
+    1,
+    null
+   ],
+   "5": [
+    1,
+    null
+   ],
+   "6": [
+    1,
+    null
+   ],
+   "7": [
+    1,
+    null
+   ],
+   "8": [
+    1,
+    null
+   ],
+   "9": [
     1,
     null
    ],
@@ -243189,10 +244142,6 @@
     1,
     null
    ],
-   "2": [
-    1,
-    null
-   ],
    "20": [
     1,
     null
@@ -243200,10 +244149,24 @@
    "21": [
     1,
     null
+   ]
+  },
+  "184": {
+   "0": [
+    1,
+    null
+   ],
+   "1": [
+    1,
+    null
+   ],
+   "2": [
+    1,
+    null
    ],
    "3": [
     1,
-    null
+    "play_flute"
    ],
    "4": [
     1,
@@ -243226,16 +244189,6 @@
     null
    ],
    "9": [
-    1,
-    null
-   ]
-  },
-  "184": {
-   "0": [
-    1,
-    null
-   ],
-   "1": [
     1,
     null
    ],
@@ -243276,10 +244229,6 @@
     null
    ],
    "19": [
-    1,
-    null
-   ],
-   "2": [
     1,
     null
    ],
@@ -243323,10 +244272,6 @@
     1,
     null
    ],
-   "3": [
-    1,
-    "play_flute"
-   ],
    "30": [
     1,
     null
@@ -243346,30 +244291,6 @@
    "34": [
     4,
     "ride"
-   ],
-   "4": [
-    1,
-    null
-   ],
-   "5": [
-    1,
-    null
-   ],
-   "6": [
-    1,
-    null
-   ],
-   "7": [
-    1,
-    null
-   ],
-   "8": [
-    1,
-    null
-   ],
-   "9": [
-    1,
-    null
    ]
   },
   "334": {
@@ -243381,55 +244302,7 @@
     1,
     null
    ],
-   "10": [
-    1,
-    null
-   ],
-   "11": [
-    5,
-    null
-   ],
-   "12": [
-    3,
-    null
-   ],
-   "13": [
-    1,
-    null
-   ],
-   "14": [
-    5,
-    null
-   ],
-   "15": [
-    1,
-    null
-   ],
-   "16": [
-    1,
-    null
-   ],
-   "17": [
-    1,
-    null
-   ],
-   "18": [
-    1,
-    null
-   ],
-   "19": [
-    1,
-    null
-   ],
    "2": [
-    1,
-    null
-   ],
-   "20": [
-    1,
-    null
-   ],
-   "21": [
     1,
     null
    ],
@@ -243460,6 +244333,54 @@
    "9": [
     1,
     null
+   ],
+   "10": [
+    1,
+    null
+   ],
+   "11": [
+    5,
+    null
+   ],
+   "12": [
+    3,
+    null
+   ],
+   "13": [
+    1,
+    null
+   ],
+   "14": [
+    5,
+    null
+   ],
+   "15": [
+    1,
+    null
+   ],
+   "16": [
+    1,
+    null
+   ],
+   "17": [
+    1,
+    null
+   ],
+   "18": [
+    1,
+    null
+   ],
+   "19": [
+    1,
+    null
+   ],
+   "20": [
+    1,
+    null
+   ],
+   "21": [
+    1,
+    null
    ]
   },
   "346": {
@@ -243468,6 +244389,38 @@
     null
    ],
    "1": [
+    1,
+    null
+   ],
+   "2": [
+    1,
+    null
+   ],
+   "3": [
+    1,
+    null
+   ],
+   "4": [
+    1,
+    null
+   ],
+   "5": [
+    1,
+    null
+   ],
+   "6": [
+    1,
+    null
+   ],
+   "7": [
+    1,
+    null
+   ],
+   "8": [
+    1,
+    null
+   ],
+   "9": [
     1,
     null
    ],
@@ -243508,10 +244461,6 @@
     null
    ],
    "19": [
-    1,
-    null
-   ],
-   "2": [
     1,
     null
    ],
@@ -243526,34 +244475,6 @@
    "22": [
     1,
     null
-   ],
-   "3": [
-    1,
-    null
-   ],
-   "4": [
-    1,
-    null
-   ],
-   "5": [
-    1,
-    null
-   ],
-   "6": [
-    1,
-    null
-   ],
-   "7": [
-    1,
-    null
-   ],
-   "8": [
-    1,
-    null
-   ],
-   "9": [
-    1,
-    null
    ]
   },
   "357": {
@@ -243562,30 +244483,6 @@
     null
    ],
    "1": [
-    1,
-    null
-   ],
-   "10": [
-    1,
-    null
-   ],
-   "11": [
-    1,
-    null
-   ],
-   "12": [
-    1,
-    null
-   ],
-   "13": [
-    1,
-    null
-   ],
-   "14": [
-    1,
-    null
-   ],
-   "15": [
     1,
     null
    ],
@@ -243619,6 +244516,30 @@
    ],
    "9": [
     4,
+    null
+   ],
+   "10": [
+    1,
+    null
+   ],
+   "11": [
+    1,
+    null
+   ],
+   "12": [
+    1,
+    null
+   ],
+   "13": [
+    1,
+    null
+   ],
+   "14": [
+    1,
+    null
+   ],
+   "15": [
+    1,
     null
    ]
   }
