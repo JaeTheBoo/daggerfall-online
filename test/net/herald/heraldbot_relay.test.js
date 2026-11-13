@@ -107,6 +107,10 @@ test('HERALD-BOT relay: each family\'s pin - a gate\'s site or its theatre, the 
   assert.deepEqual(abyssHeraldPin(4), { lane: 4 });
   const withCity = KT_STATION_CITIES.findIndex(Boolean);
   assert.deepEqual(ketchHeraldPin(withCity), { lane: withCity, station: KT_STATION_CITIES[withCity] });
+  const past = KT_STATION_CITIES.findIndex((c, i) => i > 0 && Boolean(c));
+  assert.ok(past > 0);
+  assert.deepEqual(ketchHeraldPin(past), { lane: past, station: KT_STATION_CITIES[past] }, 'a station past the Bay');
+  assert.deepEqual(abyssHeraldPin(past), { lane: past });
   const without = KT_STATION_CITIES.findIndex((c) => !c);
   if (without >= 0) assert.deepEqual(ketchHeraldPin(without), { lane: without });
 });
