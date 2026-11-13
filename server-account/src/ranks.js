@@ -135,7 +135,7 @@ export async function findTiers(ctx, env, live) {
     return ctx.db.prepare(FOUND[track]).bind(line[0], line[1], line[2], RANK_FOUND_MAX, ctx.nowS, live ? 0 : 1);
   });
   const out = await ctx.db.batch([...found, ctx.db.prepare(TIERS_ON_ROW).bind(ctx.nowS)]);
-  return out.slice(0, found.length).reduce((n, /** @type {any} */ r) => n + Number(r?.meta?.changes ?? 0), 0);
+  return out.slice(0, found.length).reduce((sum, /** @type {any} */ result) => sum + Number(result?.meta?.changes ?? 0), 0);
 }
 
 /**

@@ -546,7 +546,10 @@ export const HOUR_JOBS = Object.freeze([
   // STAFF_LINES_KEEP_S (90 days)
   ['staff-chat', (ctx) => rounds(() => sweepStaffChat(ctx.db, ctx.nowS, SWEEP_ROWS), SWEEP_ROWS, ctx.budget)],
   // the ranks last, so the share they give roles and keep the board from is what every quieter job left them
-  ['ranks', (ctx, env) => rankHour(ctx, env, /** @type {any} */ (ctx).fetchFn ?? ((u, i) => globalThis.fetch(u, i)))],
+  [
+    'ranks',
+    (ctx, env) => rankHour(ctx, env, /** @type {any} */ (ctx).fetchFn ?? ((url, init) => globalThis.fetch(url, init))),
+  ],
 ]);
 
 /** The jobs a schedule runs - none for a schedule this service does not keep (said, so a trigger renamed in
