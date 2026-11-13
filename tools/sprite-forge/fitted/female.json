@@ -2258,7 +2258,6 @@
  "braceshot": {
   "8739dd70b26c": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
    "back_plate",
@@ -2284,7 +2283,6 @@
    "boots_steel",
    "boots_thieves",
    "bracers",
-   "brassiere",
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
@@ -2358,14 +2356,12 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
-   "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
@@ -2586,7 +2582,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e87747f68c34": []
+  "e87747f68c34": [
+   "anticlere_surcoat_drape",
+   "brassiere",
+   "fancy_armbands",
+   "formal_cloak_plated"
+  ]
  },
  "bracewalk": {
   "b8582e595b97": [
