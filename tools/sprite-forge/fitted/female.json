@@ -2282,7 +2282,6 @@
    "boots_silver",
    "boots_steel",
    "boots_thieves",
-   "bracers",
    "brassiere",
    "breeches",
    "casual_cloak_drape",
@@ -2316,7 +2315,6 @@
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
-   "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
@@ -2490,7 +2488,6 @@
    "pistolet_gilded",
    "pistolet_gilded_l",
    "pistolet_l",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -2584,9 +2581,12 @@
   ],
   "e87747f68c34": [
    "boots_adamantium",
+   "bracers",
+   "cuirass_mages",
    "greaves_iron",
    "greaves_thieves",
-   "hair_tails_plated_cloaked"
+   "hair_tails_plated_cloaked",
+   "plain_robes"
   ]
  },
  "bracewalk": {
@@ -15923,9 +15923,13 @@
  "pistolshot": {
   "6fc7b2d3b303": [
    "boots_adamantium",
+   "bracers",
+   "cuirass_mages",
    "greaves_iron",
    "greaves_thieves",
-   "hair_tails_plated_cloaked"
+   "hair_tails_plated_cloaked",
+   "plain_robes",
+   "slung_shield_round_daedric"
   ],
   "ac824d62dc13": [
    "anticlere_surcoat",
@@ -15953,7 +15957,6 @@
    "boots_silver",
    "boots_steel",
    "boots_thieves",
-   "bracers",
    "brassiere",
    "breeches",
    "casual_cloak_drape",
@@ -15987,7 +15990,6 @@
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
-   "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
@@ -16159,7 +16161,6 @@
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -16245,7 +16246,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",

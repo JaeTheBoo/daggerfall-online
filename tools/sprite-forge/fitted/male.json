@@ -2217,9 +2217,13 @@
  },
  "braceshot": {
   "ef9403cf45c8": [
+   "cuirass_elven",
+   "cuirass_steel",
+   "face_hooded",
    "gauntlets_fighters",
    "kimono_plated",
    "open_tunic",
+   "war_belt",
    "wrap_drape"
   ],
   "fb59adf6d609": [
@@ -2280,7 +2284,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -2289,7 +2292,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
@@ -2313,7 +2315,6 @@
    "face_ebony",
    "face_elven",
    "face_fighters",
-   "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
@@ -2539,7 +2540,6 @@
    "under_thieves",
    "vest",
    "waist_sash",
-   "war_belt",
    "wrap_plated"
   ]
  },
@@ -15654,9 +15654,15 @@
  },
  "pistolshot": {
   "5992f291949f": [
+   "cuirass_elven",
+   "cuirass_steel",
+   "face_hooded",
    "gauntlets_fighters",
    "kimono_plated",
    "open_tunic",
+   "sheath_crossbow_steel",
+   "slung_shield_buckler_adamantium",
+   "war_belt",
    "wrap_drape"
   ],
   "5ae8225e6a41": [
@@ -15717,7 +15723,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -15726,7 +15731,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
@@ -15750,7 +15754,6 @@
    "face_ebony",
    "face_elven",
    "face_fighters",
-   "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
@@ -15922,7 +15925,6 @@
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
-   "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
@@ -15950,7 +15952,6 @@
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
-   "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
@@ -16024,7 +16025,6 @@
    "under_thieves",
    "vest",
    "waist_sash",
-   "war_belt",
    "wrap_plated"
   ]
  },
