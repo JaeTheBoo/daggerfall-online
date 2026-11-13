@@ -9,6 +9,7 @@ import { personDressLook, personMove, leadSlots, forgeShieldOf, pairedBlades, RI
 import { dressedLook, dressedWhole, dressedKey } from '../../../src/systems/studioArt/forgeDressed.js';
 import { lookAs, layerPath, forgeLookAnims } from '../../../src/systems/studioArt/forgeLayers.js';
 import { offAnims } from '../../../src/systems/studioArt/forgeGuns.js';
+import { isBodyMove } from '../../../src/systems/studioArt/forgeBodyMoves.js';
 import { EQUIP_SLOTS } from '../../../src/systems/equip.js';
 import { createDressing, composeDressed } from '../../../src/systems/studioArt/forgePeople.js';
 
@@ -58,8 +59,11 @@ test('FPL3: every person wears the weapon on the class canvases in the idle, the
     }
   }
   for (const anim of ['spell', 'death', 'fallen']) assert.ok(personMove(look, anim, 0, true) >= 0, `${anim} worn`);
-  // the class's own moves come first, so a foe's records keep their place (forgeMoves.js FORGE_MOVES)
-  assert.deepEqual(look.own.slice(0, LOOKS.looks[WARRIOR].own.length), LOOKS.looks[WARRIOR].own);
+  // the class's own moves come first, so a foe's records keep their place (forgeMoves.js FORGE_MOVES); the class's run,
+  // last, never rides in: a person gains its own by the body moves' gate (forgeBodyMoves.js)
+  const classOwn = LOOKS.looks[WARRIOR].own.filter((/** @type {any} */ rec) => !isBodyMove(rec.anim));
+  assert.ok(LOOKS.looks[WARRIOR].own.some((/** @type {any} */ rec) => rec.anim === 'run'), 'the class runs');
+  assert.deepEqual(look.own.slice(0, classOwn.length), classOwn);
   const worn = lookAs(look, { worn: 'sheath' });
   assert.equal(worn.weapon, null, 'nothing in the fist');
   assert.ok(worn.gear.some((/** @type {string} */ l) => l.startsWith('sheath_')), 'the blade sheathed');

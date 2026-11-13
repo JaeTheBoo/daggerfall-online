@@ -90,7 +90,10 @@ test('FL1: every look stacks layers its body draws in each animation it plays, a
       assert.deepEqual(rec.keys, other ? want.keys : undefined, `${num} ${r}: keys ${other ? 'picked' : 'none'}`);
       assert.ok((rec.keys ?? []).every((k) => k < body.anims[rec.anim].frames), `${num} ${r}: its keys among the animation's`);
     });
-    assert.deepEqual(look.own.map((o) => [o.anim, o.view, o.frames]), OWN.flatMap(([a, n]) => [0, 1, 2, 3, 4].map((v) => [a, v, n])), `${num}: the forge's own`);
+    // the forge's own, then the run where all the look wears is drawn in it (layers.py class_looks): last, so the rest keep their records
+    const runs = look.own.some((o) => o.anim === 'run');
+    assert.deepEqual(look.own.map((o) => [o.anim, o.view, o.frames]), [...OWN.flatMap(([a, n]) => [0, 1, 2, 3, 4].map((v) => [a, v, n])),
+      ...(runs ? [0, 1, 2, 3, 4].map((v) => ['run', v, body.anims.run.frames]) : [])], `${num}: the forge's own`);
     for (const anim of new Set([...look.records, ...look.own].map((r) => r.anim))) {
       assert.ok(body.anims[anim], `${num}: ${anim} drawn`);
       const layers = layersOf(look, anim);
