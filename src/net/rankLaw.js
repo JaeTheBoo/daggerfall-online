@@ -35,7 +35,7 @@ export const RANK_TRACK_KEYS = Object.freeze(['market', 'activity']);
 export function rankThresholds(track, raw) {
   const nums = String(raw ?? '')
     .split(',')
-    .map((s) => Number(s.trim()));
+    .map((part) => Number(part.trim()));
   const ok =
     nums.length === RANK_TIERS.length &&
     nums.every((n, i) => Number.isSafeInteger(n) && n > 0 && (i === 0 || n > nums[i - 1]));
@@ -43,7 +43,7 @@ export function rankThresholds(track, raw) {
 }
 
 /** The tier `points` has reached: 0 none, 1 to 3 the tiers. @param {number} points @param {readonly number[]} thresholds */
-export const tierOf = (points, thresholds) => thresholds.filter((t) => points >= t).length;
+export const tierOf = (points, thresholds) => thresholds.filter((line) => points >= line).length;
 
 /** A tier's title on a track, or '' for none. @param {RankTrack} track @param {number} tier */
 export const rankTitle = (track, tier) => (tier >= 1 && tier <= 3 ? RANK_TRACKS[track].titles[tier - 1] : '');

@@ -41,12 +41,12 @@ const FIRST_SOLD = `SELECT MIN(t) AS t FROM (SELECT MIN(at) AS t FROM market_sal
 
 /** The channel the board and the tier-ups go to, or null. @param {any} env */
 export const marketChannel = (env) => {
-  const c = String(env?.DISCORD_MARKET_CHANNEL ?? '').trim();
-  return SNOWFLAKE_RE.test(c) ? c : null;
+  const channel = String(env?.DISCORD_MARKET_CHANNEL ?? '').trim();
+  return SNOWFLAKE_RE.test(channel) ? channel : null;
 };
 /** Each track's thresholds in its points: activity's hours as seconds played, the market's silver. @param {any} env */
 export const rankThresholdsOf = (env) => ({
-  activity: rankThresholds('activity', env?.RANK_ACTIVITY_HOURS).map((h) => h * 3600),
+  activity: rankThresholds('activity', env?.RANK_ACTIVITY_HOURS).map((hours) => hours * 3600),
   market: rankThresholds('market', env?.RANK_MARKET_SILVER),
 });
 const num = (/** @type {number} */ n) => Math.floor(n).toLocaleString('en-US');
@@ -63,8 +63,8 @@ export async function countSales(ctx) {
   const until = ctx.nowS - RANK_SETTLE_S;
   let from = (await ctx.db.prepare("SELECT value FROM rank_state WHERE key = 'count'").first())?.value;
   if (from === undefined || from === null) {
-    const t = (await ctx.db.prepare(FIRST_SOLD).first())?.t;
-    from = t === null || t === undefined ? until : Math.min(Number(t) - 1, until); // no sales yet: count from now
+    const first = (await ctx.db.prepare(FIRST_SOLD).first())?.t;
+    from = first === null || first === undefined ? until : Math.min(Number(first) - 1, until); // no sales yet: count from now
     await ctx.db.prepare("INSERT OR IGNORE INTO rank_state (key, value) VALUES ('count', ?1)").bind(from).run();
   }
   from = Number(from);
@@ -104,21 +104,21 @@ const PAST_NEXT = Object.freeze({
  * @param {{ db: any, nowS: number }} ctx @param {any} env @param {boolean} live
  */
 export async function findTiers(ctx, env, live) {
-  const th = rankThresholdsOf(env);
+  const thresholds = rankThresholdsOf(env);
   let n = 0;
   for (const track of RANK_TRACK_KEYS) {
-    const t = th[track];
-    const rows = (await ctx.db.prepare(PAST_NEXT[track]).bind(t[0], t[1], t[2], RANK_FOUND_MAX).all()).results ?? [];
+    const line = thresholds[track];
+    const rows = (await ctx.db.prepare(PAST_NEXT[track]).bind(line[0], line[1], line[2], RANK_FOUND_MAX).all()).results ?? [];
     if (!rows.length) continue;
     await ctx.db.batch(
-      rows.map((/** @type {any} */ r) =>
+      rows.map((/** @type {any} */ row) =>
         ctx.db
           .prepare(
             `INSERT INTO rank_tiers (player_id, track, tier, at, told) VALUES (?1, ?2, ?3, ?4, ?5)
              ON CONFLICT (player_id, track) DO UPDATE SET tier = excluded.tier, at = excluded.at, told = excluded.told
              WHERE excluded.tier > rank_tiers.tier`,
           )
-          .bind(r.id, track, tierOf(Number(r.pts), t), ctx.nowS, live ? 0 : 1),
+          .bind(row.id, track, tierOf(Number(row.pts), line), ctx.nowS, live ? 0 : 1),
       ),
     );
     n += rows.length;
@@ -144,13 +144,13 @@ export async function tellTiers(ctx, env, fetchFn) {
         .all()
     ).results ?? [];
   if (!rows.length) return 0;
-  const th = rankThresholdsOf(env);
-  const shown = rows.filter((/** @type {any} */ r) => !isBanned(r, ctx.nowS));
+  const thresholds = rankThresholdsOf(env);
+  const shown = rows.filter((/** @type {any} */ row) => !isBanned(row, ctx.nowS));
   if (shown.length) {
-    const lines = shown.map((/** @type {any} */ r) => {
-      const track = /** @type {import('../../src/net/rankLaw.js').RankTrack} */ (r.rank_track);
-      const need = th[track][r.rank_tier - 1];
-      return `**${md(displayName(r), 40)}** reached **${rankTitle(track, r.rank_tier)}** (${pointsWords(track, need)}).`;
+    const lines = shown.map((/** @type {any} */ row) => {
+      const track = /** @type {import('../../src/net/rankLaw.js').RankTrack} */ (row.rank_track);
+      const need = thresholds[track][row.rank_tier - 1];
+      return `**${md(displayName(row), 40)}** reached **${rankTitle(track, row.rank_tier)}** (${pointsWords(track, need)}).`;
     });
     const sent = await discordApi(
       env,
@@ -162,8 +162,8 @@ export async function tellTiers(ctx, env, fetchFn) {
     if (!sent.ok && sent.down) return 0; // told next hour
   }
   await ctx.db.batch(
-    rows.map((/** @type {any} */ r) =>
-      ctx.db.prepare('UPDATE rank_tiers SET told = 1 WHERE player_id = ?1 AND track = ?2').bind(r.rank_pid, r.rank_track),
+    rows.map((/** @type {any} */ row) =>
+      ctx.db.prepare('UPDATE rank_tiers SET told = 1 WHERE player_id = ?1 AND track = ?2').bind(row.rank_pid, row.rank_track),
     ),
   );
   return shown.length;
@@ -196,7 +196,7 @@ export async function rankRoleIds(ctx, env, fetchFn) {
         roles = Array.isArray(list.json) ? list.json : [];
       }
       const name = rankTitle(track, tier);
-      let id = String(roles.find((r) => r?.name === name)?.id ?? '');
+      let id = String(roles.find((role) => role?.name === name)?.id ?? '');
       if (!SNOWFLAKE_RE.test(id)) {
         const made = await discordApi(env, fetchFn, 'POST', `/guilds/${guild}/roles`, {
           name,
@@ -225,10 +225,10 @@ export async function giveRoles(ctx, env, fetchFn) {
     (
       await ctx.db
         .prepare(
-          `SELECT l.discord_id AS d, t.track AS track, t.tier AS tier, r.tier AS had FROM rank_tiers t
+          `SELECT l.discord_id AS d, t.track AS track, t.tier AS tier, row.tier AS had FROM rank_tiers t
            JOIN discord_links l ON l.player_id = t.player_id
-           LEFT JOIN rank_roles r ON r.discord_id = l.discord_id AND r.track = t.track
-           WHERE r.tier IS NULL OR r.tier <> t.tier LIMIT ?1`,
+           LEFT JOIN rank_roles row ON row.discord_id = l.discord_id AND row.track = t.track
+           WHERE row.tier IS NULL OR row.tier <> t.tier LIMIT ?1`,
         )
         .bind(RANK_ROLES_MAX)
         .all()
@@ -237,22 +237,22 @@ export async function giveRoles(ctx, env, fetchFn) {
   const roles = await rankRoleIds(ctx, env, fetchFn);
   if (!roles) return 0;
   let n = 0;
-  for (const r of /** @type {any[]} */ (rows)) {
-    const member = `/guilds/${roles.guild}/members/${r.d}/roles`;
-    const put = await discordApi(env, fetchFn, 'PUT', `${member}/${roles.ids.get(roleKey(r.track, r.tier))}`);
+  for (const row of /** @type {any[]} */ (rows)) {
+    const member = `/guilds/${roles.guild}/members/${row.d}/roles`;
+    const put = await discordApi(env, fetchFn, 'PUT', `${member}/${roles.ids.get(roleKey(row.track, row.tier))}`);
     if (!put.ok && put.code === UNKNOWN_ROLE) {
-      await ctx.db.prepare('DELETE FROM discord_state WHERE key = ?1').bind(roleKey(r.track, r.tier)).run(); // made again next hour
+      await ctx.db.prepare('DELETE FROM discord_state WHERE key = ?1').bind(roleKey(row.track, row.tier)).run(); // made again next hour
       break;
     }
     if (!put.ok && put.code !== UNKNOWN_MEMBER) break; // Discord away, or the bot lacks Manage Roles: next hour
-    if (put.ok && r.had && r.had !== r.tier)
-      await discordApi(env, fetchFn, 'DELETE', `${member}/${roles.ids.get(roleKey(r.track, r.had))}`);
+    if (put.ok && row.had && row.had !== row.tier)
+      await discordApi(env, fetchFn, 'DELETE', `${member}/${roles.ids.get(roleKey(row.track, row.had))}`);
     await ctx.db
       .prepare(
         `INSERT INTO rank_roles (discord_id, track, tier, at) VALUES (?1, ?2, ?3, ?4)
          ON CONFLICT (discord_id, track) DO UPDATE SET tier = excluded.tier, at = excluded.at`,
       )
-      .bind(r.d, r.track, r.tier, ctx.nowS)
+      .bind(row.d, row.track, row.tier, ctx.nowS)
       .run();
     n++;
   }
@@ -284,7 +284,7 @@ export async function boardLists(ctx) {
         .bind(take)
         .all()
     ).results ?? [];
-  const keep = (/** @type {any[]} */ rows) => rows.filter((r) => !isBanned(r, ctx.nowS)).slice(0, RANK_BOARD_TOP);
+  const keep = (/** @type {any[]} */ rows) => rows.filter((row) => !isBanned(row, ctx.nowS)).slice(0, RANK_BOARD_TOP);
   return { market: keep(market), activity: keep(activity) };
 }
 
@@ -292,8 +292,8 @@ export async function boardLists(ctx) {
 export function boardCard(lists) {
   const list = (/** @type {import('../../src/net/rankLaw.js').RankTrack} */ track, /** @type {any[]} */ rows) => {
     const lines = rows.map(
-      (r, i) =>
-        `${i + 1}. **${md(displayName(r), 40)}** · ${pointsWords(track, Number(r.rank_points))}${r.rank_tier ? ` · ${rankTitle(track, r.rank_tier)}` : ''}`,
+      (row, i) =>
+        `${i + 1}. **${md(displayName(row), 40)}** · ${pointsWords(track, Number(row.rank_points))}${row.rank_tier ? ` · ${rankTitle(track, row.rank_tier)}` : ''}`,
     );
     return text(`**${RANK_TRACKS[track].name}** · ${RANK_TRACKS[track].unit}\n${lines.length ? lines.join('\n') : '-# No one yet.'}`);
   };
@@ -324,12 +324,12 @@ export async function keepBoard(ctx, env, fetchFn) {
   const [at, msg] = String(kept ?? '').split('/');
   if (msg && at === channel) {
     if (keptHash === hash) return 0;
-    const r = await discordApi(env, fetchFn, 'PATCH', `/channels/${channel}/messages/${msg}`, card);
-    if (r.ok) {
+    const edited = await discordApi(env, fetchFn, 'PATCH', `/channels/${channel}/messages/${msg}`, card);
+    if (edited.ok) {
       await keepState(ctx.db, 'rank_board_hash', hash, ctx.nowS);
       return 1;
     }
-    if (r.status !== 404) return 0;
+    if (edited.status !== 404) return 0;
   }
   const posted = await discordApi(env, fetchFn, 'POST', `/channels/${channel}/messages`, card);
   const id = posted.ok ? String(posted.json?.id ?? '') : '';
