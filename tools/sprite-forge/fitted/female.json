@@ -2382,7 +2382,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -2390,8 +2389,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -2422,7 +2419,6 @@
    "hair_short_plated_cloaked",
    "hair_tails",
    "hair_tails_cloaked",
-   "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -2586,7 +2582,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e87747f68c34": []
+  "e87747f68c34": [
+   "gauntlets_iron",
+   "gauntlets_thieves",
+   "greaves_adamantium",
+   "hair_tails_plated"
+  ]
  },
  "bracewalk": {
   "b8582e595b97": [
@@ -15920,7 +15921,12 @@
   ]
  },
  "pistolshot": {
-  "6fc7b2d3b303": [],
+  "6fc7b2d3b303": [
+   "gauntlets_iron",
+   "gauntlets_thieves",
+   "greaves_adamantium",
+   "hair_tails_plated"
+  ],
   "ac824d62dc13": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16047,7 +16053,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -16055,8 +16060,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -16087,7 +16090,6 @@
    "hair_short_plated_cloaked",
    "hair_tails",
    "hair_tails_cloaked",
-   "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
