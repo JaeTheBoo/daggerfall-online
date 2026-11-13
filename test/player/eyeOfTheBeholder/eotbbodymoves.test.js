@@ -115,7 +115,7 @@ test('EBM5: the motion bag carries the hang, the move and its clock, the speed u
 const views = (anim, frames, worn = false) => Array.from({ length: 5 }, (_, view) => ({ anim, view, frames, ...(worn ? { worn: 'sheath' } : {}) }));
 const OWN = [...views('death', 6), ...views('death', 6, true), ...views('hurt', 1, true), ...views('idle', 1, true), ...views('walk', 4, true),
   ...views('spell', 4, true), ...views('horseidle', 1, true), ...views('gunreload', 4),
-  ...['crouch_idle', 'crouch_walk', 'jump'].flatMap((anim) => [...views(anim, anim === 'jump' ? 3 : anim === 'crouch_idle' ? 1 : 4), ...views(anim, anim === 'jump' ? 3 : anim === 'crouch_idle' ? 1 : 4, true)]),
+  ...['run', 'crouch_idle', 'crouch_walk', 'jump'].flatMap((anim) => [...views(anim, anim === 'jump' ? 3 : anim === 'crouch_idle' ? 1 : 4), ...views(anim, anim === 'jump' ? 3 : anim === 'crouch_idle' ? 1 : 4, true)]),
   ...['hang', 'shimmy', 'climb', 'mantle', 'vault'].flatMap((anim) => views(anim, anim === 'hang' ? 1 : 4, true))];
 const LOOK = { person: true, own: OWN };
 const GUNNER = { person: true, own: OWN, gun: 'rifle' };
@@ -311,4 +311,32 @@ test('EBM13: a dressed walker shows the move, hanging from the lip as my own spr
   } finally {
     _resetDressed();
   }
+});
+
+test('EBM14: running and moving, the run, over the walk as the walk plays it; a crouch keeps its own walk, the air its jump and the wall its climb; standing still, none', () => {
+  assert.deepEqual(spriteMoveOf({ grounded: true, running: true, moving: true }), { anim: 'run' });
+  assert.equal(spriteMoveOf({ grounded: true, running: true, moving: false }), null, 'the run held standing still: the idle');
+  assert.deepEqual(spriteMoveOf({ running: true, moving: true, crouching: true }), { anim: 'crouch_walk' }, 'a crouch keeps its pace');
+  assert.equal(spriteMoveOf({ running: true, moving: true, grounded: false, velY: 3 })?.anim, 'jump');
+  assert.equal(spriteMoveOf({ running: true, moving: true, climbing: true })?.anim, 'climb');
+  for (const out of [{ swimming: true }, { levitating: true }]) assert.equal(spriteMoveOf({ running: true, moving: true, ...out }), null);
+  assert.equal(motionBagOf({ isRunning: true }).running, true, 'the motion bag carries it');
+  assert.deepEqual(spriteMoveOf({ ...motionBagOf({ isRunning: true, grounded: true }), moving: true }), { anim: 'run' });
+  for (const table of ['Move', 'MoveMelee', 'MoveRanged']) {
+    assert.equal(shows(LOOK, table, { sheathed: true, move: 'run' }), 'run:worn', `${table} put away`);
+    assert.equal(shows(LOOK, table, { sheathed: false, move: 'run' }), 'run', `${table} drawn`);
+  }
+  assert.equal(personRecord(LOOK, 'Move', 2, { sheathed: true, move: 'run' }).at, null, 'its frames the walk\'s, at the run\'s pace');
+  assert.equal(shows(LOOK, 'AttackMelee', { sheathed: false, move: 'run' }), null, 'a swing keeps its class picture');
+  assert.equal(shows(LOOK, 'AttackSpell', { move: 'run' }), 'spell:worn', 'a cast its spell');
+});
+
+test('EBM15: another player runs by their pose - `mv` 2 the run, 1 the walk, a crouch its own walk', () => {
+  const held = {};
+  const at = (pose) => peerSpriteMove(held, pose, [0, 0, 0], 0);
+  assert.deepEqual(at({ mv: 2 }), { anim: 'run' });
+  assert.equal(at({ mv: 1 }), null, 'walking: the walk');
+  assert.equal(at({ mv: 2, ca: 1 })?.anim, 'crouch_walk');
+  assert.equal(at({ mv: 2, ca: 3 })?.anim, 'jump');
+  assert.equal(at({ mv: 2, st: 1 }), null, 'a sitter never runs');
 });

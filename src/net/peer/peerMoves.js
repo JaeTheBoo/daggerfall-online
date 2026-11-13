@@ -1,8 +1,8 @@
 // @ts-check
 // ANOTHER PLAYER'S BODY MOVE, for their dressed sprite (player/eyeOfTheBeholder/eotbMoves.js spriteMoveOf, the law my
-// own sprite takes). The pose says the crouch and the air (`ca`, as their own sprite chose it) and the climb (`cl`,
-// `ck`); a move's clock is rebuilt as the peers' bodies rebuild it (peerClimb.js PeerClimbTrack), and a shimmy or a
-// climb is the feet moving along the wall since the frame before, as the peers' climb sounds read it.
+// own sprite takes). The pose says the run (`mv` 2), the crouch and the air (`ca`, as their own sprite chose it) and
+// the climb (`cl`, `ck`); a move's clock is rebuilt as the peers' bodies rebuild it (peerClimb.js PeerClimbTrack), and
+// a shimmy or a climb is the feet moving along the wall since the frame before, as the peers' climb sounds read it.
 import { spriteMoveOf } from '../../player/eyeOfTheBeholder/eotbMoves.js';
 import { PeerClimbTrack, PEER_CLIMB, peerMoving } from './peerClimb.js';
 import { CLIMB_MOVE_KINDS } from '../wire.js';
@@ -28,6 +28,7 @@ export function peerSpriteMove(held, pose, feet, nowMs) {
   const step = Math.hypot(dx, dy, dz);
   return spriteMoveOf({
     grounded: crouchAir < 2, crouching: crouchAir === 1, air: crouchAir >= 2 ? crouchAir - 2 : null, moving: peerMoving(pose),
+    running: (pose?.mv | 0) === 2,
     climbing: onWall, hanging: climbState === PEER_CLIMB.HANG, wallMoving: step > WALL_STILL_M && step < WALL_SNAP_M,
     climbKind: climbState === PEER_CLIMB.MOVE ? CLIMB_MOVE_KINDS[(pose.ck | 0) - 1] ?? null : null, climbAt, clock: nowMs / 1000,
   });

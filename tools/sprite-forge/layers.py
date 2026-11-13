@@ -1313,11 +1313,12 @@ def main():
 
 
 def class_looks(body, drawn):
-    """Each class archive's look on `body`: its outfit, its weapon, and its records, each playing its animation (a
-    record shorter or longer than its animation, the guard's attack or a woman mage's spell, plays the frames its keys
-    name; one with none plays the animation's, its last again where the record runs past it). A layer of its outfit
-    not yet drawn in every move the look plays (`drawn`, the body's layers by animation) is left off until it is, so
-    the game never falls back to Daggerfall's own sprite for want of a strip."""
+    """Each class archive's look on `body`: its outfit, its weapon, its records, each playing its animation (a record
+    shorter or longer than its animation, the guard's attack or a woman mage's spell, plays the frames its keys name;
+    one with none plays the animation's, its last again where the record runs past it), and its own moves, the run
+    among them once it is drawn whole. A layer of its outfit not yet drawn in every move the look plays (`drawn`, the
+    body's layers by animation) is left off until it is, so the game never falls back to Daggerfall's own sprite for
+    want of a strip."""
     out = {}
     for archive, (b, gear, weapon, dyes, race) in LOOKS_OF.items():
         if b != body:
@@ -1331,10 +1332,14 @@ def class_looks(body, drawn):
         anims = {r['anim'] for r in records} | set(poses.OWN)
         worn = [g for g in gear if anims <= set(drawn.get(g, ()))]
         dyes = {k: v for k, v in dyes.items() if k in worn}
+        own = [{'anim': a, 'view': v, 'frames': n} for a, n in poses.OWN.items() for v in range(5)]
+        # a pursuing foe runs (foeOwnMoves.js): the run last, so every other record keeps its place, and only where
+        # the body, all it wears and its weapon are drawn in it
+        if all('run' in drawn.get(layer, ()) for layer in ('body', *worn, *([weapon] if weapon else []))):
+            own += [{'anim': 'run', 'view': v, 'frames': agility.MOVES['run']} for v in range(5)]
         out[str(archive)] = {
             'body': b, 'gear': worn + (['spark'] if weapon == 'staff' else []), 'weapon': weapon,
-            **({'race': race} if race else {}), **({'dyes': dyes} if dyes else {}), 'records': records,
-            'own': [{'anim': a, 'view': v, 'frames': n} for a, n in poses.OWN.items() for v in range(5)]}
+            **({'race': race} if race else {}), **({'dyes': dyes} if dyes else {}), 'records': records, 'own': own}
     return out
 
 

@@ -1,10 +1,10 @@
 // @ts-check
 // A forged foe's own moves in play (systems/studioArt/forgeMoves.js): it breathes while it stands, gives a war cry the
-// first time it moves on its target (standing still while it cries), parries a blow of the player's that misses it,
-// and swings every second blow with the forge's own attack for its weapon. Daggerfall Unity's foes have none of these;
-// this is the port's own. A move stands in for the frames the class records would draw, only where the studio draws
-// it and its pictures are loaded. An attack's timing stays the class swing's, so its blow lands as before; a hurt or
-// a cast cuts a move. The fall is the corpse's (scenes/corpseMarker.js).
+// first time it moves on its target (standing still while it cries), runs while it pursues, parries a blow of the
+// player's that misses it, and swings every second blow with the forge's own attack for its weapon. Daggerfall Unity's
+// foes have none of these; this is the port's own. A move stands in for the frames the class records would draw, only
+// where the studio draws it and its pictures are loaded. An attack's timing stays the class swing's, so its blow lands
+// as before; a hurt or a cast cuts a move. The fall is the corpse's (scenes/corpseMarker.js).
 import { FORGE_MOVES, forgeMovesArchive, forgeMoveView, hasForgeMove } from '../../systems/studioArt/forgeMoves.js';
 import { registerAttackResolutionListener } from '../../combat/formulas.js';
 import { vendorTextureStandIn } from '../../systems/textureReplacement.js';
@@ -16,7 +16,12 @@ export const OWN_MOVES = Object.freeze({
   parry: Object.freeze({ frames: 3, fps: 8 }),
   warcry: Object.freeze({ frames: 4, fps: 5 }),
   breathe: Object.freeze({ frames: 4, fps: 3 }),
+  run: Object.freeze({ frames: 4, fps: 8 }),   // the walk's frame time halved, as a running player's (speedMod)
 });
+
+/** Whether a drawn foe pursues its target: moving with its give-up timer running (enemyMotor.js), the law the
+ *  Morrowind bodies run by (characters/foeBodies.js). @param {any} foe */
+export const foePursues = (foe) => !!foe?.ai?.moving && foe.ai.giveUpTimer > 0;
 /** Each attack's frames (tools/sprite-forge/attacks.py ATTACKS), laid over the class swing's own timing. */
 export const OWN_ATTACKS = Object.freeze({ thrust: 6, chop: 6, swing2h: 6 });
 
@@ -61,9 +66,9 @@ export function playOwnMove(mobile, move, now = nowMs()) {
 }
 
 /**
- * The frame a forged foe draws this update: its own move where one plays, its breathing while it stands, else the
- * class records' (`out`, MobileUnit.update's), unchanged. Lays the batch's archive on the own archive while a move
- * plays and back after; a move's frame carries its own pictures' sizes (`tex`).
+ * The frame a forged foe draws this update: its own move where one plays, its breathing while it stands, its run while
+ * it pursues, else the class records' (`out`, MobileUnit.update's), unchanged. Lays the batch's archive on the own
+ * archive while a move plays and back after; a move's frame carries its own pictures' sizes (`tex`).
  * @param {any} foe a drawn foe ({ mobile, batch, entity }) @param {any} out @param {ReadonlyArray<any>} worn the studio's
  * pictures (studioArt.js studioPaints) @param {number} [now] ms @param {(archive: number) => any} [texOf] an own
  * archive's pictures once measured, else null
@@ -111,14 +116,15 @@ export function ownMoveFrame(foe, out, worn, now = nowMs(), texOf = ownTexture) 
     frame = Math.floor(((now - playing.at) / 1000) * OWN_MOVES[/** @type {'parry'} */ (move)].fps);
   } else {
     mobile.ownMove = null;
-    if (state !== 'idle') return out;
-    move = 'breathe';
-    frame = Math.floor((now / 1000) * OWN_MOVES.breathe.fps);
+    const runs = state === 'move' && foePursues(foe) && hasForgeMove(base, 'run', worn) && holds(tex, 'run');
+    if (state !== 'idle' && !runs) return out;
+    move = runs ? 'run' : 'breathe';
+    frame = Math.floor((now / 1000) * OWN_MOVES[move].fps);
   }
   const n = OWN_MOVES[/** @type {'parry'} */ (move)].frames;
   const { record, flip } = forgeMoveView(/** @type {string} */ (move), mobile.orientation ?? 0);
   batch.archive = foe._ownArchive = own;
-  return { record, frame: move === 'breathe' ? frame % n : Math.min(frame, n - 1), flip, tex };
+  return { record, frame: move === 'breathe' || move === 'run' ? frame % n : Math.min(frame, n - 1), flip, tex };
 }
 
 /** A missed blow of the player's at a drawn foe standing or moving: it parries. */

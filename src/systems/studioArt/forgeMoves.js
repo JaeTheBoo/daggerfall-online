@@ -7,9 +7,10 @@
 /** The base of the forge's own archives: class archive `a`'s own are this plus `a`. */
 export const FORGE_MOVES_ARCHIVE = 39000;
 /** Each animation's first record (its front view) in its archive, in poses.py's `OWN` order; five records each. The
- *  three attacks are the forge's own (tools/sprite-forge/attacks.py). */
+ *  three attacks are the forge's own (tools/sprite-forge/attacks.py); the run, the body's own (agility.py), last, where
+ *  every layer the look wears is drawn in it (layers.py class_looks). */
 export const FORGE_MOVES = Object.freeze({ death: 0, fallen: 5, parry: 10, warcry: 15, breathe: 20, thrust: 25, chop: 30,
-  swing2h: 35 });
+  swing2h: 35, run: 40 });
 /** The death's speed, frames a second: six frames, from the blow to the body still on the ground. */
 export const FORGE_DEATH_FPS = 6;
 /** The record scale the forge's own pictures stand by (TextureFile.getScale's shape): every class archive's records

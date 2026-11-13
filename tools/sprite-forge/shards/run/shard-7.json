@@ -1,0 +1,509 @@
+{
+ "runs": [
+  {
+   "body": "female",
+   "set": "hair",
+   "material": null,
+   "layers": [
+    "hair_short_plated_cloaked"
+   ],
+   "anims": [
+    "run"
+   ],
+   "cost": 80.0
+  },
+  {
+   "body": "female",
+   "set": "wardrobe",
+   "material": null,
+   "layers": [
+    "casual_cloak_hooded_plated_skirted",
+    "casual_dress_plated",
+    "formal_cloak_hooded_plated",
+    "khajiit_suit",
+    "kimono_plated",
+    "long_skirt_slit_plated",
+    "plain_robes_hooded",
+    "plain_robes_plated",
+    "priestess_robes",
+    "reversible_tunic_plated",
+    "shirt_long_deep",
+    "shoes",
+    "straps_disc"
+   ],
+   "anims": [
+    "run"
+   ],
+   "cost": 614.0
+  },
+  {
+   "body": "male",
+   "set": "hair",
+   "material": null,
+   "layers": [
+    "hair_shoulder_plated"
+   ],
+   "anims": [
+    "run"
+   ],
+   "cost": 80.0
+  },
+  {
+   "body": "male",
+   "set": "wardrobe",
+   "material": null,
+   "layers": [
+    "anticlere_surcoat_plated",
+    "casual_cloak_short_plated",
+    "eodoric_plated",
+    "formal_cloak_hooded_plated_skirted",
+    "khajiit_suit",
+    "plain_robes_hooded",
+    "plain_robes_hooded_plated",
+    "priestess_robes",
+    "shirt_long_deep",
+    "shoes",
+    "strapless_dress_plated",
+    "straps_disc",
+    "wrap_plated"
+   ],
+   "anims": [
+    "run"
+   ],
+   "cost": 614.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Adamantium",
+   "layers": [
+    "gauntlets_adamantium"
+   ],
+   "anims": [
+    "run"
+   ],
+   "cost": 9.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Brotherhood",
+   "layers": [
+    "cuirass_brotherhood",
+    "face_brotherhood"
+   ],
+   "anims": [
+    "run"
+   ],
+   "cost": 18.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Chain",
+   "layers": [
+    "under_chain"
+   ],
+   "anims": [
+    "run"
+   ],
+   "cost": 9.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Daedric",
+   "layers": [
+    "greaves_daedric"
+   ],
+   "anims": [
+    "run"
+   ],
+   "cost": 9.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Dwarven",
+   "layers": [
+    "pauldrons_dwarven"
+   ],
+   "anims": [
+    "run"
+   ],
+   "cost": 9.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Ebony",
+   "layers": [
+    "helm_ebony",
+    "under_ebony"
+   ],
+   "anims": [
+    "run"
+   ],
+   "cost": 18.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Elven",
+   "layers": [
+    "greaves_elven"
+   ],
+   "anims": [
+    "run"
+   ],
+   "cost": 9.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Fighters",
+   "layers": [
+    "under_fighters"
+   ],
+   "anims": [
+    "run"
+   ],
+   "cost": 9.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Knights",
+   "layers": [
+    "helm_knights"
+   ],
+   "anims": [
+    "run"
+   ],
+   "cost": 9.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Leather",
+   "layers": [
+    "pauldrons_leather"
+   ],
+   "anims": [
+    "run"
+   ],
+   "cost": 9.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Mages",
+   "layers": [
+    "greaves_mages"
+   ],
+   "anims": [
+    "run"
+   ],
+   "cost": 9.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Mithril",
+   "layers": [
+    "under_mithril"
+   ],
+   "anims": [
+    "run"
+   ],
+   "cost": 9.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Silver",
+   "layers": [
+    "helm_silver"
+   ],
+   "anims": [
+    "run"
+   ],
+   "cost": 9.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Steel",
+   "layers": [
+    "pauldrons_steel"
+   ],
+   "anims": [
+    "run"
+   ],
+   "cost": 9.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Thieves",
+   "layers": [
+    "greaves_thieves"
+   ],
+   "anims": [
+    "run"
+   ],
+   "cost": 9.0
+  },
+  {
+   "body": "female",
+   "set": "beast",
+   "material": null,
+   "layers": [
+    "face_argonian"
+   ],
+   "anims": [
+    "run"
+   ],
+   "cost": 9.0
+  },
+  {
+   "body": "female",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "axe_silver",
+    "dagger_silver",
+    "flail_ebony",
+    "mace_dwarven",
+    "sheath_bow_long_mithril",
+    "sheath_bow_short_mithril",
+    "sheath_crossbow_mithril_tower",
+    "sheath_crossbow_silver_kite",
+    "sheath_dagger_daedric",
+    "sheath_dagger_dwarven",
+    "sheath_dagger_elven_l",
+    "sheath_dagger_orcish_l",
+    "sheath_greatsword",
+    "sheath_pistolet_gilded_l",
+    "sheath_staff_mithril",
+    "slung_shield_buckler_adamantium",
+    "slung_shield_kite_silver",
+    "slung_shield_round_daedric",
+    "slung_shield_round_plain",
+    "slung_shield_tower_mithril",
+    "staff_silver",
+    "sword_silver",
+    "thigh_plates",
+    "warhammer_iron"
+   ],
+   "anims": [
+    "run"
+   ],
+   "cost": 216.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Adamantium",
+   "layers": [
+    "gauntlets_adamantium"
+   ],
+   "anims": [
+    "run"
+   ],
+   "cost": 9.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Brotherhood",
+   "layers": [
+    "boots_brotherhood"
+   ],
+   "anims": [
+    "run"
+   ],
+   "cost": 9.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Daedric",
+   "layers": [
+    "helm_daedric"
+   ],
+   "anims": [
+    "run"
+   ],
+   "cost": 9.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Dwarven",
+   "layers": [
+    "pauldrons_dwarven"
+   ],
+   "anims": [
+    "run"
+   ],
+   "cost": 9.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Ebony",
+   "layers": [
+    "greaves_ebony"
+   ],
+   "anims": [
+    "run"
+   ],
+   "cost": 9.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Elven",
+   "layers": [
+    "under_elven"
+   ],
+   "anims": [
+    "run"
+   ],
+   "cost": 9.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Iron",
+   "layers": [
+    "helm_iron"
+   ],
+   "anims": [
+    "run"
+   ],
+   "cost": 9.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Knights",
+   "layers": [
+    "pauldrons_knights"
+   ],
+   "anims": [
+    "run"
+   ],
+   "cost": 9.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Leather",
+   "layers": [
+    "greaves_leather"
+   ],
+   "anims": [
+    "run"
+   ],
+   "cost": 9.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Mages",
+   "layers": [
+    "under_mages"
+   ],
+   "anims": [
+    "run"
+   ],
+   "cost": 9.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Orcish",
+   "layers": [
+    "helm_orcish"
+   ],
+   "anims": [
+    "run"
+   ],
+   "cost": 9.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Silver",
+   "layers": [
+    "pauldrons_silver"
+   ],
+   "anims": [
+    "run"
+   ],
+   "cost": 9.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Steel",
+   "layers": [
+    "greaves_steel"
+   ],
+   "anims": [
+    "run"
+   ],
+   "cost": 9.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Thieves",
+   "layers": [
+    "under_thieves"
+   ],
+   "anims": [
+    "run"
+   ],
+   "cost": 9.0
+  },
+  {
+   "body": "male",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "axe_dwarven",
+    "coif",
+    "dagger_dwarven",
+    "face",
+    "flail_steel",
+    "mace_orcish",
+    "sheath_bow_long_ebony",
+    "sheath_bow_short_ebony",
+    "sheath_crossbow_dwarven_kite",
+    "sheath_crossbow_steel",
+    "sheath_crossbow_steel_round",
+    "sheath_dagger_daedric_l",
+    "sheath_dagger_dwarven_l",
+    "sheath_dagger_mithril",
+    "sheath_dagger_steel",
+    "sheath_staff_ebony",
+    "sheath_sword_l",
+    "sheath_thunderlock_gilded",
+    "slung_shield_buckler_orcish",
+    "slung_shield_kite_dwarven",
+    "slung_shield_round_steel",
+    "slung_shield_tower_ebony",
+    "staff_dwarven",
+    "sword_dwarven",
+    "warhammer_dwarven"
+   ],
+   "anims": [
+    "run"
+   ],
+   "cost": 225.0
+  }
+ ]
+}

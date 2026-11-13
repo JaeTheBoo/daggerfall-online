@@ -1,12 +1,12 @@
-// The body's own moves (tools/sprite-forge/agility.py): the crouch, still and walking, the jump, and the climbing - the
-// hang, the shimmy, the climb, the mantle and the vault - drawn on both grown bodies.
+// The body's own moves (tools/sprite-forge/agility.py): the run, the crouch, still and walking, the jump, and the
+// climbing - the hang, the shimmy, the climb, the mantle and the vault - drawn on both grown bodies.
 //
 //   - each move drawn on both bodies with its frames, the bare body in all of them
-//   - the climbing's hands are on the wall: no weapon, staff or instrument held in it; the crouch and the jump hold
-//     every weapon a walk holds
+//   - the climbing's hands are on the wall: no weapon, staff or instrument held in it; the run, the crouch and the
+//     jump hold every weapon a walk holds
 //   - what is worn rides every move: each garment, armour piece and hair a walk draws, the sheaths, the quiver and a
 //     slung shield; an empty sheath where the blade is in the fist
-//   - no class look's own moves name them: they are the player's
+//   - no class look's own moves name them but the run, last, which a pursuing foe plays: the rest are the player's
 // FORGE_LOOKS reads a trial render's index (layers.py --out <dir>) in place of the game's.
 import '../../modsOff.js';
 import { test } from 'node:test';
@@ -70,10 +70,13 @@ test('AG3: what is worn rides every move, and an empty sheath rides the crouch a
   }
 });
 
-test('AG4: no class look\'s own moves name the body\'s own moves', () => {
-  const ours = new Set(MOVES.map(([m]) => m));
+test('AG4: no class look\'s own moves name the body\'s own moves but the run, last, which a pursuing foe plays', () => {
+  const ours = new Set(MOVES.map(([m]) => m).filter((m) => m !== 'run'));
   for (const [archive, look] of Object.entries(LOOKS.looks ?? {})) {
     for (const rec of look.own ?? []) assert.ok(!ours.has(rec.anim), `${archive}: ${rec.anim} is the player's`);
-    for (const rec of look.records ?? []) assert.ok(!ours.has(rec.anim), `${archive}: ${rec.anim} is the player's`);
+    for (const rec of look.records ?? []) assert.ok(rec.anim !== 'run' && !ours.has(rec.anim), `${archive}: ${rec.anim} is the player's`);
+    const runs = (look.own ?? []).map((rec) => rec.anim === 'run');
+    if (runs.includes(true)) assert.deepEqual(runs.slice(-5), [true, true, true, true, true], `${archive}: the run last, five views`);
+    assert.equal(runs.filter(Boolean).length % 5, 0, archive);
   }
 });

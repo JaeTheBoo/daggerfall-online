@@ -24,8 +24,9 @@ export const GUN_MOVE_FRAMES = Object.freeze({ gunready: 1, gunwalk: 4, gunshot:
 /** The views a forge move is drawn from, front to back. */
 const VIEWS = 5;
 
-/** The reload's first record (its front view) in a gun look's own archive: after every one of the forge's own moves. */
-export const GUN_RELOAD_RECORD = Math.max(...Object.values(FORGE_MOVES)) + VIEWS;
+/** The reload's first record (its front view) in a gun look's own archive: after the forge's own moves a person's look
+ *  carries from its class, the run never among them (forgeDressed.js). */
+export const GUN_RELOAD_RECORD = FORGE_MOVES.swing2h + VIEWS;
 
 /**
  * The layer a gun is held as: its kind in its finish (`_gilded` for a Gilded piece), `_l` in the left fist. The left

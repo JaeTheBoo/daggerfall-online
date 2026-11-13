@@ -1,8 +1,10 @@
-"""The body's own moves, which Daggerfall draws none of: the crouch, still and walking, the jump, and the climbing - the
-hang from a ledge, the shimmy along it, the climb up a face, the mantle over a lip and the vault over a low wall.
+"""The body's own moves, which Daggerfall draws none of: the run, the crouch, still and walking, the jump, and the
+climbing - the hang from a ledge, the shimmy along it, the climb up a face, the mantle over a lip and the vault over a
+low wall.
 
-The crouch and the jump are captured (mocap.py --bake, specs/moves.json) and drawn with the weapon in the fist as well
-as put away. The climbing's hands are on the wall, so it is drawn only with the weapon put away (`BARE`). The mantle
+The run, the crouch and the jump are captured (mocap.py --bake, specs/moves.json) and drawn with the weapon in the fist
+as well as put away. The run is Quaternius's sprint, four frames of its stride: a foot down, the other knee through,
+the other foot down, the first knee through. The climbing's hands are on the wall, so it is drawn only with the weapon put away (`BARE`). The mantle
 and the vault play Quaternius's climb onto a box (`climbup`); the hang, the shimmy, the climb and the mantle's pull up
 are keyed here, the hands laid on the lip or a hold by the arm's IK (`rig.solve_arm`).
 
@@ -16,8 +18,8 @@ from poses import captured, held, root_matrix, grounded
 from rig import Pose, solve_arm
 
 # each move's frames a view
-MOVES = {'crouch_idle': 1, 'crouch_walk': 4, 'jump': 3, 'hang': 1, 'shimmy': 4, 'climb': 4, 'mantle': 4, 'vault': 4}
-HELD = ('crouch_idle', 'crouch_walk', 'jump')            # drawn with the weapon in the fist and put away
+MOVES = {'run': 4, 'crouch_idle': 1, 'crouch_walk': 4, 'jump': 3, 'hang': 1, 'shimmy': 4, 'climb': 4, 'mantle': 4, 'vault': 4}
+HELD = ('run', 'crouch_idle', 'crouch_walk', 'jump')     # drawn with the weapon in the fist and put away
 BARE = ('hang', 'shimmy', 'climb', 'mantle', 'vault')    # the hands on the wall: the weapon only put away
 # the captured climb onto a box, its frames as baked: plant, deep, tucked, knee up, rising, stepping, stepped off
 MANTLE_KEYS, VAULT_KEYS = (1, 3, 5), (0, 2, 4, 6)
@@ -130,6 +132,13 @@ def vault(frame, view, yaw):
     return captured('climbup', VAULT_KEYS[frame], yaw), {'fist': {'L': False, 'R': False}}
 
 
+def run(frame, view, yaw):
+    """The sprint's stride, the weapon raised in the pumping fist: the blade up and a little ahead, its edge to the
+    front, ready to strike."""
+    p = captured('run', frame, yaw)
+    return p, {'axe': held(p, (-0.0999, -0.5496, 0.8294), blades=(0.0657, -0.8354, -0.5456))}
+
+
 def crouch_idle(frame, view, yaw):
     p = captured('crouch_idle', frame, yaw)
     return p, {'axe': held(p, (-0.10, -0.85, -0.50), blades=(0.0, -0.5, 0.86))}
@@ -149,7 +158,7 @@ def jump(frame, view, yaw):
     return p, {'axe': held(p, tuple(haft))}
 
 
-ANIMS = {'crouch_idle': crouch_idle, 'crouch_walk': crouch_walk, 'jump': jump, 'hang': hang, 'shimmy': shimmy,
+ANIMS = {'run': run, 'crouch_idle': crouch_idle, 'crouch_walk': crouch_walk, 'jump': jump, 'hang': hang, 'shimmy': shimmy,
          'climb': climb, 'mantle': mantle, 'vault': vault}
 poses.ANIMS.update(ANIMS)
 poses.FISTS.update({**dict.fromkeys(HELD, 'R'), **dict.fromkeys(BARE, 'LR'), 'mantle': '', 'vault': ''})

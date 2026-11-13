@@ -1,11 +1,11 @@
 // A forged foe's own moves in play: it breathes standing, cries once when it first moves on its target (held still
-// while it cries), parries a missed blow of the player's, and draws its class records wherever the studio draws none
-// of its own moves or an attack, a hurt or a cast plays.
+// while it cries), runs while it pursues, parries a missed blow of the player's, and draws its class records wherever
+// the studio draws none of its own moves or an attack, a hurt or a cast plays.
 import '../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ownMoveFrame, playOwnMove, OWN_MOVES } from '../../src/characters/enemy/foeOwnMoves.js';
+import { ownMoveFrame, playOwnMove, OWN_MOVES, foePursues } from '../../src/characters/enemy/foeOwnMoves.js';
 import { MobileUnit } from '../../src/characters/mobile/mobileUnit.js';
 import { MOBILE_TYPES as M } from '../../src/characters/mobile/mobileTypes.js';
 import { ENEMY_BASICS } from '../../src/characters/enemy/enemyBasics.js';
@@ -118,4 +118,32 @@ test('OWN5: every second swing is the forge\'s own attack for the weapon held, l
   f.mobile = bare.mobile;
   swing();
   assert.ok(swing().every((o) => o.record !== FORGE_MOVES.thrust), 'an axe never thrusts');
+});
+
+test('OWN6: a foe pursuing its target runs where the studio draws the run, round its four frames at the run\'s pace; walking up, or with no run drawn, its class records', () => {
+  const RUN_TEX = { ...TEX, recordCount: FORGE_MOVES.run + 5 };
+  const runTex = (a) => (a === OWN ? RUN_TEX : null);
+  const f = foe();
+  f.mobile.ownEngaged = true;   // its war cry given
+  f.mobile.state = 'move';
+  f.ai = { moving: true, giveUpTimer: 5 };
+  const out = ownMoveFrame(f, CLASS_OUT, WORN, 1000, runTex);
+  assert.equal(out.record, FORGE_MOVES.run);
+  assert.equal(f.batch.archive, OWN, 'on the own archive');
+  const step = 1000 / OWN_MOVES.run.fps;
+  assert.deepEqual([0, 1, 2, 3, 4].map((i) => ownMoveFrame(f, CLASS_OUT, WORN, 1000 + i * step + 1, runTex).frame), [0, 1, 2, 3, 0], 'round its frames');
+  assert.deepEqual(ownMoveFrame(f, CLASS_OUT, WORN, 1000, texOf), CLASS_OUT, 'its pictures hold no run: the walk');
+  assert.deepEqual(ownMoveFrame(f, CLASS_OUT, WORN.filter((e) => e.record !== FORGE_MOVES.run), 1000, runTex), CLASS_OUT, 'the run undrawn: the walk');
+  f.ai.giveUpTimer = 0;
+  assert.deepEqual(ownMoveFrame(f, CLASS_OUT, WORN, 1000, runTex), CLASS_OUT, 'given up: it walks');
+  f.ai = { moving: true, giveUpTimer: 5 };
+  f.mobile.state = 'attack';
+  assert.notEqual(ownMoveFrame(f, CLASS_OUT, WORN, 1000, runTex)?.record, FORGE_MOVES.run, 'a swing never runs');
+  const fresh = foe();
+  fresh.mobile.state = 'move';
+  fresh.ai = { moving: true, giveUpTimer: 5 };
+  assert.equal(ownMoveFrame(fresh, CLASS_OUT, WORN, 1000, runTex).record, FORGE_MOVES.warcry, 'its first move on its target the war cry, then the run');
+  assert.equal(foePursues({ ai: { moving: false, giveUpTimer: 5 } }), false, 'standing');
+  assert.equal(foePursues({}), false);
+  assert.deepEqual(Object.entries(FORGE_MOVES).at(-1), ['run', 40], 'the run last in the own archive');
 });

@@ -54,9 +54,9 @@ const IDLE_MOVE = new Set(['Idle', 'Move', 'IdleMelee', 'MoveMelee', 'IdleRanged
  * A person's own move a table plays (forgePersonLook.js) from `view`: `{ record, frames, at, anim }` in the look's own
  * archive, `at` a share of it (null: the table's frame, spread). `state`: the death (`dead`, `deadFor`; alive the Death
  * table is a flinch), a reload's share, the body's `move` at `moveAt` (eotbMoves.js). The death first, the saddle, then
- * the climb over any table (the hands are on the wall), then the crouch and the jump over the idle and the walk, held
- * or worn as the weapon is. A move the look does not draw leaves the table to the rest. Null where the class records
- * play it. @param {any} look @param {string} table @param {number} view @param {DressState} state
+ * the climb over any table (the hands are on the wall), then the run, the crouch and the jump over the idle and the
+ * walk, held or worn as the weapon is. A move the look does not draw leaves the table to the rest. Null where the
+ * class records play it. @param {any} look @param {string} table @param {number} view @param {DressState} state
  */
 export function personRecord(look, table, view, state = {}) {
   if (!look?.person) return null;

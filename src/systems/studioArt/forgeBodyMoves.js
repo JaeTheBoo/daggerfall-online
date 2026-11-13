@@ -1,17 +1,17 @@
 // @ts-check
-// THE BODY'S MOVES IN A PERSON'S DRESS: crouched still and walking, the jump, and the climb - hanging from a lip,
-// shimmying along it, climbing a face, a mantle and a vault (tools/sprite-forge). Each is five views on a cell of its
-// own. The crouch and the jump are drawn with the weapon held and with it put away; the climb with it put away alone,
-// as the hands are on the wall. A look plays a move, held or worn, only where every layer it stacks there is drawn and
-// both its strips are listed. A move half drawn is left out, so the look keeps its whole archive and shows the picture
-// it shows without the move. DFU draws no player in the world, so these are the game's own.
+// THE BODY'S MOVES IN A PERSON'S DRESS: the run, crouched still and walking, the jump, and the climb - hanging from a
+// lip, shimmying along it, climbing a face, a mantle and a vault (tools/sprite-forge). Each is five views on a cell of
+// its own. The run, the crouch and the jump are drawn with the weapon held and with it put away; the climb with it put
+// away alone, as the hands are on the wall. A look plays a move, held or worn, only where every layer it stacks there
+// is drawn and both its strips are listed. A move half drawn is left out, so the look keeps its whole archive and shows
+// the picture it shows without the move. DFU draws no player in the world, so these are the game's own.
 import LOOKS from './forgeLooks.json' with { type: 'json' };
 import { layerPath, lookAs, beastOf, heldLayerOf } from './forgeLayers.js';
 
 /** The views a move is drawn from, front to back. */
 const VIEWS = 5;
 /** Drawn with the weapon held and with it put away; played over the idle and the walk alone. */
-const HELD_AND_WORN = Object.freeze(['crouch_idle', 'crouch_walk', 'jump']);
+const HELD_AND_WORN = Object.freeze(['run', 'crouch_idle', 'crouch_walk', 'jump']);
 /** Drawn with the weapon put away alone; played over any table, as the hands are on the wall. */
 const WORN_ONLY = Object.freeze(['hang', 'shimmy', 'climb', 'mantle', 'vault']);
 /** Every body move, in the order a look's own records list them. */
@@ -19,7 +19,7 @@ export const BODY_MOVES = Object.freeze([...HELD_AND_WORN, ...WORN_ONLY]);
 
 /** Whether `anim` is one of the body's moves. @param {any} anim */
 export const isBodyMove = (anim) => BODY_MOVES.includes(anim);
-/** Whether body move `anim` is drawn with the weapon held too: the crouch and the jump. @param {any} anim */
+/** Whether body move `anim` is drawn with the weapon held too: the run, the crouch and the jump. @param {any} anim */
 export const bodyMoveHeld = (anim) => HELD_AND_WORN.includes(anim);
 
 /**

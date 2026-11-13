@@ -10,8 +10,8 @@ import { motionBagOf } from '../motor.js';
 
 /** What the body's moves read: the motion bag's fields (motor.js motionBagOf), or a peer's as their pose says them.
  *  @typedef {{ swimming?: boolean, levitating?: boolean, grounded?: boolean, crouching?: boolean, moving?: boolean,
- *    velY?: number, air?: number | null, climbing?: boolean, hanging?: boolean, climbKind?: string | null,
- *    climbAt?: number | null, wallMoving?: boolean, clock?: number }} BodyState */
+ *    running?: boolean, velY?: number, air?: number | null, climbing?: boolean, hanging?: boolean,
+ *    climbKind?: string | null, climbAt?: number | null, wallMoving?: boolean, clock?: number }} BodyState */
 
 /** Metres a second either side of nought that a body in the air shows the jump's top: a third of the jump's takeoff
  *  speed (motor.js JUMP_SPEED), so the rise, the top and the fall each hold a third of a standing jump. */
@@ -56,8 +56,8 @@ function climbMoveOf(kind, progress, clock) {
  * frames), or null for none. Swimming or levitating, none. A climb in flight shows its kind (climbMoveOf); a hang the
  * hang, or the shimmy's loop while the body moves along the lip; a face, or the classic climb, the climb's loop while
  * it moves, else its first frame. In the air off the wall the jump by `velY`, or by `air` (the frame a peer's pose
- * names). Crouched, the crouch: walking while it moves, else still. @param {BodyState} state
- * @returns {{ anim: string, at?: number } | null}
+ * names). Crouched, the crouch: walking while it moves, else still. Running and moving, the run. @param {BodyState}
+ * state @returns {{ anim: string, at?: number } | null}
  */
 export function spriteMoveOf(state = {}) {
   if (state.swimming || state.levitating) return null;
@@ -69,6 +69,7 @@ export function spriteMoveOf(state = {}) {
     return { anim: 'jump', at: (frame + 0.5) / JUMP_FRAMES };
   }
   if (state.crouching) return { anim: state.moving ? 'crouch_walk' : 'crouch_idle' };
+  if (state.running && state.moving) return { anim: 'run' };
   return null;
 }
 

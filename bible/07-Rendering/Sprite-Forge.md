@@ -531,11 +531,11 @@ rider is the dragon's own art, and a saddle look left from a horse is never draw
 
 ### The body's moves
 
-A person's look plays eight moves of its own, drawn as Drawing the body's moves (below) says, five views each on a cell
-of its own (`forgeBodyMoves.js`): crouched still (`crouch_idle`, 1 frame) and walking (`crouch_walk`, 4); the jump
-(`jump`, 3: rising, at the top, falling); the hang (`hang`, 1), the shimmy along a lip (`shimmy`, 4), the climb up a
-face (`climb`, 4), the mantle and the vault (4 each). The crouch and the jump are drawn with the weapon held and with it
-put away; the climb with it put away alone, as the hands are on the wall.
+A person's look plays nine moves of its own, drawn as Drawing the body's moves (below) says, five views each on a cell
+of its own (`forgeBodyMoves.js`): the run (`run`, 4 frames); crouched still (`crouch_idle`, 1) and walking
+(`crouch_walk`, 4); the jump (`jump`, 3: rising, at the top, falling); the hang (`hang`, 1), the shimmy along a lip
+(`shimmy`, 4), the climb up a face (`climb`, 4), the mantle and the vault (4 each). The run, the crouch and the jump
+are drawn with the weapon held and with it put away; the climb with it put away alone, as the hands are on the wall.
 
 A look plays a move, held or worn, only where every layer it stacks there is drawn in the index and both its strips
 are listed (`bodyMovePlays`): its body (a beast race's own), its hair, every piece worn (a sheath, a scabbard, a slung
@@ -550,18 +550,21 @@ Which move shows is one law for my sprite and the others' (`eotbMoves.js` `sprit
 move's clock: a mantle and a vault their own, a lower the mantle played backward, a catch the hang, a corner one round
 of the shimmy, a leap the jump in thirds, a wall run the climb. Hanging, the hang, or the shimmy while the last step
 moved the body along the lip; on a face or the classic climb, the climb, its first frame while the body is still.
-The shimmy and the climb loop once a second (`MOVE_LOOP_S`). In the air off the wall, the jump: rising over 1.5 m/s
-up, falling past 1.5 m/s down, else at the top (`JUMP_TOP_SPEED`). Crouched, the crouch, walking while it moves.
+The shimmy and the climb loop once a second (`MOVE_LOOP_S`).
 
-`personRecord` lays them over the tables in order: the death; the saddle; the climb over any table; then the crouch
-and the jump over the idle and the walk in each stance `chooseTable` answers, held while the weapon is out, worn
+In the air off the wall, the jump: rising over 1.5 m/s up, falling past 1.5 m/s down, else at the top
+(`JUMP_TOP_SPEED`). Crouched, the crouch, walking while it moves. Running and moving, the run; a crouch keeps its own
+walk. The run plays on the walk's frame clock, which a run halves (`eotbBillboard.js` `speedMod`).
+
+`personRecord` lays them over the tables in order: the death; the saddle; the climb over any table; then the run, the
+crouch and the jump over the idle and the walk in each stance `chooseTable` answers, held while the weapon is out, worn
 while it is put away or a spell is readied. An attack, a cast, a reload and a flinch keep their own pictures, and a
 move the look does not draw leaves the table as it was. A crouch drawn crouched stands on the feet, never sunk by half
 the capsule (`eotbBody.js` `place`). A hang and a shimmy hang with the hands at the lip, 1.8 m over the feet, and a
 climb with them at the reach the climbing body's hands rest at (`bodyMoveLift`); every other move stands on the feet.
 
-Another player's walker reads the same law off their pose (`peerMoves.js` `peerSpriteMove`): the crouch and the air as
-their own sprite chose them (`ca`), the climb off `cl` and `ck`, a move's clock rebuilt as the bodies rebuild it
+Another player's walker reads the same law off their pose (`peerMoves.js` `peerSpriteMove`): the run (`mv` 2), the
+crouch and the air as their own sprite chose them (`ca`), the climb off `cl` and `ck`, a move's clock rebuilt as the bodies rebuild it
 (`PeerClimbTrack`), and a shimmy or a climb when the feet moved along the wall since the frame before. It stands where
 mine does (`peerRiders.js` `figureLayer`). The class-sprite peers draw none of them.
 
@@ -1268,7 +1271,8 @@ lowest point: a knee, a hip, a shoulder blade. The weapon let go lies flat on th
 
 The animations are an archive of their own beside the class archive: TEXTURE.39000 plus its number (39482 for 482),
 registered in `src/world/eliteGates/pseudoArchives.js`. No classic record moves. Its records run death, fallen,
-parry, war cry and breathing, five views each (`src/systems/studioArt/forgeMoves.js` `FORGE_MOVES`). Each is composed
+parry, war cry, breathing and the three attacks, five views each (`src/systems/studioArt/forgeMoves.js` `FORGE_MOVES`),
+then the run once the look's body, all it wears and its weapon are drawn in it (`layers.py` `class_looks`). Each is composed
 from the look's layers on its animation's cell. The cell holds every layer's frames, with the body's spot on its
 middle column and its lowest pixel on its last row. The pictures stand by the class records' scale (-70), as the
 forge draws them at those records' pixels a metre.
@@ -1281,8 +1285,8 @@ corpse prefab keep the classic picture. The class archive's load warms its own (
 the first body falls at once. Daggerfall has no death animation: its foes become a corpse picture where they stood.
 This is the owner's departure.
 
-In play, a forged foe breathes while it stands, gives a war cry the first time it moves on its target, parries a
-blow of the player's that misses it, and swings every second blow with the forge's attack for its weapon: a blade
+In play, a forged foe breathes while it stands, gives a war cry the first time it moves on its target, runs while it
+pursues (moving, its give-up timer running: `foePursues`), parries a blow of the player's that misses it, and swings every second blow with the forge's attack for its weapon: a blade
 thrusts, a haft chops, a long haft swings two-handed (`src/characters/enemy/foeOwnMoves.js`). The attack is laid over
 the class swing's own timing, so the blow lands as before. The war cry holds it still while it
 plays, through the same one-shot gate as the Seducer's transforms (`MobileUnit` `ownHolding`). A move stands in for
@@ -1301,9 +1305,11 @@ while they play (`06-Systems/Performances.md`).
 
 ### Drawing the body's moves
 
-The player crouches, jumps and climbs, and the forge draws each on both bodies (`tools/sprite-forge/agility.py`
+The player runs, crouches, jumps and climbs, and the forge draws each on both bodies (`tools/sprite-forge/agility.py`
 `MOVES`), five views each. Daggerfall draws none of them. How a look plays them is under The body's moves (above).
 
+- **Run** (4 frames, `Sprint_Loop`): a foot down, the other knee through, the other foot down, the first knee
+  through; leaning in, the arms pumping, the weapon carried low and ahead as in the crouch.
 - **Crouch** (1 frame, `Crouch_Idle_Loop`) and **crouch walk** (4, `Crouch_Fwd_Loop`): low on bent knees, the arms
   forward; the weapon carried low and ahead.
 - **Jump** (3, `Jump_Start`): rising with the knees drawn up, at the top, coming down with a leg reaching for the
@@ -1317,10 +1323,10 @@ The player crouches, jumps and climbs, and the forge draws each on both bodies (
 The mantle and the vault play Quaternius's climb onto a box (`ClimbUp_1m`, Universal Animation Library 2). The hang,
 the shimmy, the climb and the mantle's pull are keyed in `agility.py`, each fist laid on the lip or a hold by the
 arm's IK. A hanging or climbing body keeps its first frame's height, so it does not bob as the lowest foot changes.
-The crouch and the jump are drawn with the weapon in the fist and put away. The climbing's hands are on the wall, so
-it is drawn only with the weapon put away (`BARE`): a held weapon or staff is never drawn in it, and the sheath, the
-quiver and a slung shield ride the body through all eight (`sheaths.py` `STRUCK`). These moves are the player's, so
-no class look's own moves name them.
+The run, the crouch and the jump are drawn with the weapon in the fist and put away. The climbing's hands are on the
+wall, so it is drawn only with the weapon put away (`BARE`): a held weapon or staff is never drawn in it, and the
+sheath, the quiver and a slung shield ride the body through all nine (`sheaths.py` `STRUCK`). These moves are the
+player's; a class look's own moves name the run alone, which a pursuing foe plays.
 
 ### One-handed fighting
 

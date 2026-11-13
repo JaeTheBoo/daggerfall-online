@@ -1,4 +1,4 @@
-// The body's moves in a person's dress (forgeBodyMoves.js): the crouch and the jump drawn held and worn, the climb worn
+// The body's moves in a person's dress (forgeBodyMoves.js): the run, the crouch and the jump drawn held and worn, the climb worn
 // alone, each played by a look only where every layer it stacks there is drawn and listed, held and worn apart. A look
 // with a move half drawn keeps its whole archive and plays the rest. The indexes here are the tests' own: no game data.
 import '../../modsOff.js';
@@ -12,9 +12,9 @@ import { personDressLook, personMove } from '../../../src/systems/studioArt/forg
 import { personArchive } from '../../../src/systems/studioArt/forgePeople.js';
 import { EQUIP_SLOTS } from '../../../src/systems/equip.js';
 
-const HELD = ['crouch_idle', 'crouch_walk', 'jump'];
+const HELD = ['run', 'crouch_idle', 'crouch_walk', 'jump'];
 const CLIMB = ['hang', 'shimmy', 'climb', 'mantle', 'vault'];
-const FRAMES = { crouch_idle: 1, crouch_walk: 4, jump: 3, hang: 1, shimmy: 4, climb: 4, mantle: 4, vault: 4 };
+const FRAMES = { run: 4, crouch_idle: 1, crouch_walk: 4, jump: 3, hang: 1, shimmy: 4, climb: 4, mantle: 4, vault: 4 };
 const cell = (frames) => ({ frames, cell: [2, 1], root: [0, 0] });
 const IDLE = { anim: 'idle', view: 0, frames: 1, canvas: [2, 1], place: [0, 0] };
 
@@ -35,7 +35,7 @@ const PERSON = Object.freeze({ base: 482, body: 'male', person: true, gear: ['sh
 const listedOf = (looks, drop = []) => new Set(forgeLayerPaths(looks).filter((path) => !drop.includes(path)));
 const plays = (entries) => [...new Set(entries.map((rec) => `${rec.anim}${rec.worn ? ':worn' : ''}`))].sort();
 
-test('BM1: the body\'s eight moves; the crouch and the jump are drawn held too, the climb worn alone', () => {
+test('BM1: the body\'s nine moves; the run, the crouch and the jump are drawn held too, the climb worn alone', () => {
   assert.deepEqual([...BODY_MOVES], [...HELD, ...CLIMB]);
   assert.deepEqual(BODY_MOVES.filter(bodyMoveHeld), HELD);
   assert.ok(BODY_MOVES.every(isBodyMove));
