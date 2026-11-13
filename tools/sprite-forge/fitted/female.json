@@ -2506,7 +2506,6 @@
    "sandals",
    "sash",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven_l",
@@ -2586,6 +2585,7 @@
    "long_skirt",
    "mage_loincloth_drape",
    "plain_robes_hooded_plated",
+   "scabbard_dagger_daedric_l",
    "waist_sash"
   ]
  },
@@ -15928,6 +15928,10 @@
    "long_skirt",
    "mage_loincloth_drape",
    "plain_robes_hooded_plated",
+   "scabbard_dagger_daedric_l",
+   "sheath_crossbow_dwarven",
+   "slung_shield_buckler_daedric",
+   "slung_shield_buckler_steel",
    "waist_sash"
   ],
   "ac824d62dc13": [
@@ -16178,7 +16182,6 @@
    "sandals",
    "sash",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven_l",
@@ -16190,7 +16193,6 @@
    "scabbard_pistolet",
    "scabbard_pistolet_l",
    "scabbard_sword_l",
-   "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
@@ -16224,7 +16226,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
@@ -16233,7 +16234,6 @@
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
-   "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
