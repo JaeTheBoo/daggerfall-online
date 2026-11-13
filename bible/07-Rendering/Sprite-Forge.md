@@ -193,8 +193,9 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
   axe's is (`STAFF_ATTACK`), measured where Daggerfall's mage shows the knob and the foot.
 - **The spell.** The mage holds the staff out in the right fist, its foot planted wide. The open left hand winds up
   high and behind with the spark in it, flings it out, thrusts the burst forward and points (`SPELL`). The spark is
-  Daggerfall's mage's: a pale heart in a yellow star with dark-gold lightning threads, its three tones and its reach
-  at each of three sizes measured off TEXTURE.486 records 20-24 (`gear.py` `SPARKS`), lit by itself. A gun's flash
+  Daggerfall's mage's: a pale heart in a yellow star whose tapering arms bend like tendrils, spread round in the
+  picture's plane and edged darker, with dark-gold lightning threads leading off their tips. Its tones and its reach
+  at each of three sizes are measured off TEXTURE.486 records 20-24 (`gear.py` `SPARKS`, `SPARK_SHAPE`), lit by itself. A gun's flash
   keeps its own (`FLASH_SPARKS`). A weapon held one-handed stands upright in the right fist where the staff would, so
   any caster can use the spell.
 - **Asymmetry.** A figure whose sides move as mirrors reads as a robot, so the keys differ side to side by a few

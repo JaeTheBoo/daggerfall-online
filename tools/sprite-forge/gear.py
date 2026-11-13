@@ -600,16 +600,20 @@ def build_staff(M, metal=None):
 
 
 # the spell's spark in the casting hand, as Daggerfall's mage throws it (TEXTURE.486 records 20-24, at the forge's 62
-# px a metre): a pale heart in a solid yellow star of thick tapering arms, a few jagged dark-gold threads of lightning
-# leading off them. Each size: the star's radius, its arms, the threads' count and reach. A gun's flash keeps its own
-# make (`FLASH_SPARKS`, `FLASH_SHAPE`)
-SPARKS = {1: (0.05, 6, 1, 0.10), 2: (0.085, 7, 3, 0.36), 3: (0.15, 8, 6, 0.55)}
+# px a metre): a pale heart in a solid yellow star, its thick tapering arms spread round in the picture's plane, each
+# edged in darker gold, a few jagged dark-gold threads of lightning leading off their tips. Each size: the star's
+# radius, its arms, the threads' count and reach. A gun's flash keeps its own make (`FLASH_SPARKS`, `FLASH_SHAPE`)
+SPARKS = {1: (0.07, 6, 1, 0.06), 2: (0.105, 7, 3, 0.36), 3: (0.17, 8, 6, 0.55)}
 FLASH_SPARKS = {1: (0.07, 6, 2, 0.14), 2: (0.11, 8, 5, 0.4), 3: (0.17, 9, 8, 0.6)}
 SPARK_CORE, SPARK_STAR, SPARK_THREAD = (255, 246, 103), (215, 205, 0), (125, 104, 5)   # sRGB, Daggerfall's three
+SPARK_RIM = (160, 140, 0)   # the star's darker edge
 # the make, a share of the star's radius: the heart's radius, an arm's width at its foot and its length, where a
-# thread leaves the heart, a thread's radius (metres), and whether a thread forks
-SPARK_SHAPE = {'ball': 0.85, 'arm_w': 0.6, 'arm': (1.0, 1.7), 'thread_from': 1.4, 'thread_r': 0.013, 'fork': False}
-FLASH_SHAPE = {'ball': 0.7, 'arm_w': 0.34, 'arm': (0.75, 1.2), 'thread_from': 0.5, 'thread_r': 0.011, 'fork': True}
+# thread leaves the heart, a thread's radius (metres), whether a thread forks, whether the arms spread round in the
+# picture's plane (each thread then off an arm's tip) and the darker edge's colour, or none
+SPARK_SHAPE = {'ball': 0.8, 'arm_w': 0.34, 'arm': (1.5, 2.5), 'thread_from': 1.4, 'thread_r': 0.013, 'fork': False,
+               'planar': True, 'rim': SPARK_RIM}
+FLASH_SHAPE = {'ball': 0.7, 'arm_w': 0.34, 'arm': (0.75, 1.2), 'thread_from': 0.5, 'thread_r': 0.011, 'fork': True,
+               'planar': False, 'rim': None}
 
 
 def _glow(name, rgb, strength):
@@ -630,25 +634,52 @@ def build_sparks(core=SPARK_CORE, thread=SPARK_THREAD, name='spark', sizes=SPARK
     import bows
     core, thread = _glow(name, core, 1.0), _glow(f'{name}.thread', thread, glow)
     star = None if star is None else _glow(f'{name}.star', star, 1.0)
+    rim = None if shape['rim'] is None else _glow(f'{name}.rim', shape['rim'], 1.0)
     arms = 0 if star is None else 2
     out = []
     for size, (r, points, threads, reach) in sizes.items():
         rng = np.random.default_rng(40 + size)
         pieces = [(*bows.ball(np.zeros(3), r * shape['ball'], n=14), 0)]
+        behind = np.array([0.0, r * 0.25, 0.0])   # the edge lies just past the star from the eye (its frame's +Y)
+        tips = []
         for i in range(points):
-            d = rng.normal(size=3)
-            d[1] *= 0.5   # flattened toward the eye, so every view sees its points
+            if shape['planar']:   # round in the picture's plane, each a little off even, as Daggerfall's star is
+                a = 2.0 * np.pi * (i + rng.uniform(-0.25, 0.25)) / points
+                d = np.array([np.cos(a), rng.uniform(-0.15, 0.15), np.sin(a)])
+            else:
+                d = rng.normal(size=3)
+                d[1] *= 0.5   # flattened toward the eye, so every view sees its points
             d /= np.linalg.norm(d)
             across = np.cross(d, (0.0, 0.0, 1.0) if abs(d[2]) < 0.9 else (1.0, 0.0, 0.0))
             across /= np.linalg.norm(across)
             tall = r * rng.uniform(*shape['arm'])
-            pieces.append((*bows.pyramid(d * r * 0.4, across, np.cross(d, across), d, r * shape['arm_w'],
-                                         r * shape['arm_w'], tall, 0.0), arms))
+            w = r * shape['arm_w']
+            if not shape['planar']:
+                pieces.append((*bows.pyramid(d * r * 0.4, across, np.cross(d, across), d, w, w, tall, 0.0), arms))
+                tips.append(d * (r * 0.4 + tall))
+                continue
+            # a tendril, as Daggerfall's star's arms are: tapering from the heart, bent a little to one side
+            side = np.cross(d, (0.0, 1.0, 0.0))
+            side /= np.linalg.norm(side)
+            t = np.linspace(0.0, 1.0, 7)
+            bend = rng.uniform(-0.6, 0.6) * tall
+            path = d[None] * (r * 0.4 + t[:, None] * tall) + side[None] * (bend * np.sin(np.pi * 0.8 * t))[:, None]
+            rad = w * (1.0 - t) ** 0.9 + 0.004
+            u, v = bows._frames(path)
+            pieces.append((*bows.tube(path, u, v, rad, rad, n=6), arms))
+            if rim is not None:   # the arm again, wider, just behind it: its darker edge
+                pieces.append((*bows.tube(path + behind, u, v, rad * 1.6 + 0.005, rad * 1.6 + 0.005, n=6), 3))
+            tips.append(path[-1])
         for i in range(threads):
-            d = rng.normal(size=3)
-            d[1] *= 0.4
-            d /= np.linalg.norm(d)
-            pts = [d * r * shape['thread_from']]
+            if shape['planar']:   # off an arm's tip, outward
+                start = tips[(i * 3) % len(tips)] * 0.9
+                d = start / np.linalg.norm(start)
+                pts = [start]
+            else:
+                d = rng.normal(size=3)
+                d[1] *= 0.4
+                d /= np.linalg.norm(d)
+                pts = [d * r * shape['thread_from']]
             n = 7
             for k in range(n):
                 step = reach / n * rng.uniform(0.7, 1.3)
@@ -678,6 +709,8 @@ def build_sparks(core=SPARK_CORE, thread=SPARK_THREAD, name='spark', sizes=SPARK
         me.materials.append(thread)
         if star is not None:
             me.materials.append(star)
+        if rim is not None:
+            me.materials.append(rim)
         me.polygons.foreach_set('material_index', np.concatenate(ms).tolist())
         me.update()
         rest_attr(me)
