@@ -946,7 +946,7 @@ export function pictureType(bytes) {
   const b = ArrayBuffer.isView(bytes)
     ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
     : new Uint8Array(bytes);
-  const at = (i, sig) => b.length >= i + sig.length && sig.every((v, k) => b[i + k] === v);
+  const at = (i, sig) => b.length >= i + sig.length && sig.every((byte, k) => b[i + k] === byte);
   if (at(0, [0x52, 0x49, 0x46, 0x46]) && at(8, [0x57, 0x45, 0x42, 0x50])) return 'image/webp';
   if (at(0, [0xff, 0xd8, 0xff])) return 'image/jpeg';
   return 'image/png';

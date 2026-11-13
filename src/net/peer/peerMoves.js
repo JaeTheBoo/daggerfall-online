@@ -17,18 +17,18 @@ const WALL_SNAP_M = 1;
  * @param {any} held @param {any} pose @param {number[]} feet @param {number} nowMs
  */
 export function peerSpriteMove(held, pose, feet, nowMs) {
-  const cl = pose?.cl | 0, ca = pose?.ca | 0;
+  const climbState = pose?.cl | 0, crouchAir = pose?.ca | 0;
   const track = (held.moveTrack ??= new PeerClimbTrack());
   const climbAt = track.input(pose, feet, 0, nowMs)?.move?.t ?? null;
-  const onWall = cl === PEER_CLIMB.HANG || cl === PEER_CLIMB.FACE;
+  const onWall = climbState === PEER_CLIMB.HANG || climbState === PEER_CLIMB.FACE;
   const was = held.wallAt;
   held.wallAt = onWall && feet ? [feet[0], feet[1], feet[2]] : null;
   const dx = was && held.wallAt ? held.wallAt[0] - was[0] : 0, dz = was && held.wallAt ? held.wallAt[2] - was[2] : 0;
-  const dy = was && held.wallAt && cl === PEER_CLIMB.FACE ? held.wallAt[1] - was[1] : 0;   // along a lip, across alone
+  const dy = was && held.wallAt && climbState === PEER_CLIMB.FACE ? held.wallAt[1] - was[1] : 0;   // along a lip, across alone
   const step = Math.hypot(dx, dy, dz);
   return spriteMoveOf({
-    grounded: ca < 2, crouching: ca === 1, air: ca >= 2 ? ca - 2 : null, moving: peerMoving(pose),
-    climbing: onWall, hanging: cl === PEER_CLIMB.HANG, wallMoving: step > WALL_STILL_M && step < WALL_SNAP_M,
-    climbKind: cl === PEER_CLIMB.MOVE ? CLIMB_MOVE_KINDS[(pose.ck | 0) - 1] ?? null : null, climbAt, clock: nowMs / 1000,
+    grounded: crouchAir < 2, crouching: crouchAir === 1, air: crouchAir >= 2 ? crouchAir - 2 : null, moving: peerMoving(pose),
+    climbing: onWall, hanging: climbState === PEER_CLIMB.HANG, wallMoving: step > WALL_STILL_M && step < WALL_SNAP_M,
+    climbKind: climbState === PEER_CLIMB.MOVE ? CLIMB_MOVE_KINDS[(pose.ck | 0) - 1] ?? null : null, climbAt, clock: nowMs / 1000,
   });
 }

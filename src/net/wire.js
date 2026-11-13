@@ -2052,7 +2052,7 @@ export const poseHandsOf = (usingRightHand, strikeHand) => ({ ...(usingRightHand
 /** A pose the room will relay, or null. */
 export function validPose(p) {
   if (!p || typeof p !== 'object') return null;
-  const { x, y, z, yaw, pitch, mv, wd, an, as, am, sr, cn, cr, ce, ar, fk, rd, rv, rc, hs, lh, ah, wb, dd, hl, lt, lc, hk, hp, hb, hq, hu, uq, xk, xp, xh, cv, cl, cw, ck, cy, cd, ca, st, ga, gb, gm, ts, pl, ab, fy, gh: ghost, ik: kindCode, in: freeNotes, ps: songCode, pp: partCode, pt: songStart, pq: songQuality } = p;
+  const { x, y, z, yaw, pitch, mv, wd, an, as, am, sr, cn, cr, ce, ar, fk, rd, rv, rc, hs, lh, ah, wb, dd, hl, lt, lc, hk, hp, hb, hq, hu, uq, xk, xp, xh, cv, cl, cw, ck, cy, cd, ca: crouchAir, st, ga, gb, gm, ts, pl, ab, fy, gh: ghost, ik: kindCode, in: freeNotes, ps: songCode, pp: partCode, pt: songStart, pq: songQuality } = p;
   if (![x, y, z, yaw, pitch].every(finite)) return null;
   if (Math.abs(x) > POSE_BOUND || Math.abs(z) > POSE_BOUND || Math.abs(y) > POSE_Y_BOUND) return null;
   // ONCRASH1 (2026-09-15, Mac: "reports of player browser crashing when
@@ -2150,7 +2150,7 @@ export function validPose(p) {
     // `ca` the body crouched (1) or in the air off the wall: rising (2), at the top (3), falling (4)
     // (player/eyeOfTheBeholder/eotbMoves.js crouchAirPoseOf), so the others' dressed sprites crouch and jump. A code
     // none of those is none, never clamped into one; omitted at 0, so a pose on its feet keeps its bytes.
-    ...(Number.isInteger(ca) && ca >= 1 && ca <= POSE_CROUCH_AIR_MAX ? { ca } : {}),
+    ...(Number.isInteger(crouchAir) && crouchAir >= 1 && crouchAir <= POSE_CROUCH_AIR_MAX ? { ca: crouchAir } : {}),
     ...seatOf(st),   // CARDS2b: seated at a card table, and the table's top - omitted standing
     ...riddenOf(pl),   // EG-H1: RIDDEN POSES - a pose on an Elite Breach's moving piece, its index and its offset from the piece's top
     ...aboardOf(ab),   // DECK-POSE: a pose aboard a boat - whose, which of theirs, and the feet in her own frame

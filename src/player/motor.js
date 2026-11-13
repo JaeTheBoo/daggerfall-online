@@ -168,9 +168,9 @@ const WALL_STILL_M = 1e-4;
 /** How far the last fixed step moved a body holding the wall or on the classic climb (m), else 0: its feet now less
  *  where the step began. */
 function wallStepOf(/** @type {any} */ player) {
-  const p = player.pos, q = player._prevPos;
-  if (!(player.onWall || player.climb?.isClimbing) || !p || !q) return 0;
-  return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+  const now = player.pos, before = player._prevPos;
+  if (!(player.onWall || player.climb?.isClimbing) || !now || !before) return 0;
+  return Math.hypot(now[0] - before[0], now[1] - before[1], now[2] - before[2]);
 }
 /** WW2 (Mac: "the bob movement plays even when idle"): THE ONE MOTION BAG every host hands the weapon rig and the
  *  dungeon's foe pass. It was written out longhand at five sites, and the world-hosted dungeon lane's copy stopped

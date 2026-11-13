@@ -29,24 +29,24 @@ export const jumpFrameOf = (velY) => (velY > JUMP_TOP_SPEED ? 0 : velY < -JUMP_T
 
 /** A share through a loop of MOVE_LOOP_S at `clock` seconds. @param {number | undefined} clock */
 const loopAt = (clock) => (Number.isFinite(clock) ? ((/** @type {number} */ (clock) / MOVE_LOOP_S) % 1 + 1) % 1 : 0);
-const clamp01 = (/** @type {any} */ t) => (Number.isFinite(t) ? Math.min(1, Math.max(0, t)) : 0);
+const clamp01 = (/** @type {any} */ value) => (Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0);
 
 /**
- * The move a climb in flight shows, by its kind (parkour.js): a mantle and a vault on their clock `t`; a lower is the
+ * The move a climb in flight shows, by its kind (parkour.js): a mantle and a vault on their clock `progress`; a lower is the
  * mantle played backward, down over the edge to the hang; a catch is the hang it lands in; a corner is one round of
  * the shimmy; a leap is the jump in thirds; a wall run is the climb's loop, a reach one round of it. Null for a kind
  * that has no picture.
- * @param {string} kind @param {number} t @param {number | undefined} clock
+ * @param {string} kind @param {number} progress @param {number | undefined} clock
  */
-function climbMoveOf(kind, t, clock) {
+function climbMoveOf(kind, progress, clock) {
   switch (kind) {
-    case 'mantle': case 'vault': return { anim: kind, at: t };
-    case 'lower': return { anim: 'mantle', at: 1 - t };
+    case 'mantle': case 'vault': return { anim: kind, at: progress };
+    case 'lower': return { anim: 'mantle', at: 1 - progress };
     case 'catch': return { anim: 'hang', at: 0 };
-    case 'corner': return { anim: 'shimmy', at: t };
-    case 'leap': return { anim: 'jump', at: t };
+    case 'corner': return { anim: 'shimmy', at: progress };
+    case 'leap': return { anim: 'jump', at: progress };
     case 'wallrun': return { anim: 'climb', at: loopAt(clock) };
-    case 'reach': return { anim: 'climb', at: t };
+    case 'reach': return { anim: 'climb', at: progress };
     default: return null;
   }
 }
@@ -56,19 +56,19 @@ function climbMoveOf(kind, t, clock) {
  * frames), or null for none. Swimming or levitating, none. A climb in flight shows its kind (climbMoveOf); a hang the
  * hang, or the shimmy's loop while the body moves along the lip; a face, or the classic climb, the climb's loop while
  * it moves, else its first frame. In the air off the wall the jump by `velY`, or by `air` (the frame a peer's pose
- * names). Crouched, the crouch: walking while it moves, else still. @param {BodyState} s
+ * names). Crouched, the crouch: walking while it moves, else still. @param {BodyState} state
  * @returns {{ anim: string, at?: number } | null}
  */
-export function spriteMoveOf(s = {}) {
-  if (s.swimming || s.levitating) return null;
-  if (s.climbKind) return climbMoveOf(s.climbKind, clamp01(s.climbAt), s.clock);
-  if (s.hanging) return { anim: s.wallMoving ? 'shimmy' : 'hang', at: s.wallMoving ? loopAt(s.clock) : 0 };
-  if (s.climbing) return { anim: 'climb', at: s.wallMoving ? loopAt(s.clock) : 0 };
-  if (jumpAnimState({ grounded: s.grounded !== false }).jump === 'inair') {
-    const frame = Number.isInteger(s.air) && /** @type {number} */ (s.air) >= 0 && /** @type {number} */ (s.air) < JUMP_FRAMES ? /** @type {number} */ (s.air) : jumpFrameOf(s.velY ?? 0);
+export function spriteMoveOf(state = {}) {
+  if (state.swimming || state.levitating) return null;
+  if (state.climbKind) return climbMoveOf(state.climbKind, clamp01(state.climbAt), state.clock);
+  if (state.hanging) return { anim: state.wallMoving ? 'shimmy' : 'hang', at: state.wallMoving ? loopAt(state.clock) : 0 };
+  if (state.climbing) return { anim: 'climb', at: state.wallMoving ? loopAt(state.clock) : 0 };
+  if (jumpAnimState({ grounded: state.grounded !== false }).jump === 'inair') {
+    const frame = Number.isInteger(state.air) && /** @type {number} */ (state.air) >= 0 && /** @type {number} */ (state.air) < JUMP_FRAMES ? /** @type {number} */ (state.air) : jumpFrameOf(state.velY ?? 0);
     return { anim: 'jump', at: (frame + 0.5) / JUMP_FRAMES };
   }
-  if (s.crouching) return { anim: s.moving ? 'crouch_walk' : 'crouch_idle' };
+  if (state.crouching) return { anim: state.moving ? 'crouch_walk' : 'crouch_idle' };
   return null;
 }
 
