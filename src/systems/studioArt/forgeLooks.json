@@ -73746,6 +73746,17 @@
        34,
        108
       ]
+     },
+     "run": {
+      "cell": [
+       94,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       48,
+       99
+      ]
      }
     },
     "shield_buckler_daedric": {
@@ -73770,6 +73781,17 @@
        35,
        108
       ]
+     },
+     "run": {
+      "cell": [
+       95,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       49,
+       99
+      ]
      }
     },
     "shield_buckler_dwarven": {
@@ -73783,6 +73805,17 @@
        35,
        108
       ]
+     },
+     "run": {
+      "cell": [
+       94,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       48,
+       99
+      ]
      }
     },
     "shield_buckler_ebony": {
@@ -73795,6 +73828,17 @@
       "root": [
        36,
        108
+      ]
+     },
+     "run": {
+      "cell": [
+       95,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       49,
+       99
       ]
      }
     },
@@ -73820,6 +73864,17 @@
        34,
        108
       ]
+     },
+     "run": {
+      "cell": [
+       94,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       48,
+       99
+      ]
      }
     },
     "shield_buckler_iron": {
@@ -73843,6 +73898,17 @@
       "root": [
        34,
        108
+      ]
+     },
+     "run": {
+      "cell": [
+       94,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       48,
+       99
       ]
      }
     },
@@ -73868,6 +73934,17 @@
        34,
        108
       ]
+     },
+     "run": {
+      "cell": [
+       94,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       48,
+       99
+      ]
      }
     },
     "shield_buckler_orcish": {
@@ -73891,6 +73968,17 @@
       "root": [
        34,
        108
+      ]
+     },
+     "run": {
+      "cell": [
+       94,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       48,
+       99
       ]
      }
     },
@@ -73916,6 +74004,17 @@
        34,
        108
       ]
+     },
+     "run": {
+      "cell": [
+       94,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       48,
+       99
+      ]
      }
     },
     "shield_buckler_silver": {
@@ -73940,6 +74039,17 @@
        34,
        108
       ]
+     },
+     "run": {
+      "cell": [
+       94,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       48,
+       99
+      ]
      }
     },
     "shield_buckler_steel": {
@@ -73963,6 +74073,17 @@
       "root": [
        34,
        108
+      ]
+     },
+     "run": {
+      "cell": [
+       94,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       48,
+       99
       ]
      }
     },
@@ -83331,12 +83452,12 @@
      },
      "crouch_walk": {
       "cell": [
-       126,
+       125,
        75
       ],
       "frames": 4,
       "root": [
-       83,
+       82,
        69
       ]
      },
@@ -83397,12 +83518,12 @@
      },
      "jump": {
       "cell": [
-       206,
+       209,
        139
       ],
       "frames": 3,
       "root": [
-       102,
+       104,
        136
       ]
      },
@@ -83430,13 +83551,13 @@
      },
      "run": {
       "cell": [
-       123,
-       118
+       121,
+       121
       ],
       "frames": 4,
       "root": [
-       77,
-       112
+       75,
+       115
       ]
      },
      "slash": {
@@ -83518,12 +83639,12 @@
      },
      "walk": {
       "cell": [
-       121,
+       111,
        114
       ],
       "frames": 4,
       "root": [
-       75,
+       72,
        111
       ]
      },
@@ -104558,6 +104679,9 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -104569,15 +104693,7 @@
      "braceready",
      "bracewalk",
      "braceshot",
-     "horseidle",
-     "horsewalk",
-     "horsegallop",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
-     "parry_bow",
-     "warcry_bow",
-     "breathe_bow",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -104586,7 +104702,12 @@
      "climb",
      "mantle",
      "vault",
-     "run"
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "reversible_tunic_plated": [
      "walk",
@@ -107683,92 +107804,103 @@
      "run"
     ],
     "shield_buckler_adamantium": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen"
+     "run"
     ],
     "shield_buckler_daedric": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen"
+     "run"
     ],
     "shield_buckler_dwarven": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen"
+     "run"
     ],
     "shield_buckler_ebony": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen"
+     "run"
     ],
     "shield_buckler_elven": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen"
+     "run"
     ],
     "shield_buckler_iron": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen"
+     "run"
     ],
     "shield_buckler_mithril": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen"
+     "run"
     ],
     "shield_buckler_orcish": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen"
+     "run"
     ],
     "shield_buckler_plain": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen"
+     "run"
     ],
     "shield_buckler_silver": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen"
+     "run"
     ],
     "shield_buckler_steel": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen"
+     "run"
     ],
     "shield_kite_adamantium": [
      "guard",
@@ -111028,10 +111160,10 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "run",
      "crouch_idle",
      "crouch_walk",
-     "jump",
-     "run"
+     "jump"
     ],
     "sword_orcish_short": [
      "walk",
@@ -112988,6 +113120,9 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -112999,15 +113134,7 @@
      "braceready",
      "bracewalk",
      "braceshot",
-     "horseidle",
-     "horsewalk",
-     "horsegallop",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
-     "parry_bow",
-     "warcry_bow",
-     "breathe_bow",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -113016,7 +113143,12 @@
      "climb",
      "mantle",
      "vault",
-     "run"
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "wrap_plated": [
      "walk",
@@ -182048,6 +182180,17 @@
        35,
        108
       ]
+     },
+     "run": {
+      "cell": [
+       95,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       48,
+       97
+      ]
      }
     },
     "shield_buckler_daedric": {
@@ -182060,6 +182203,17 @@
       "root": [
        35,
        108
+      ]
+     },
+     "run": {
+      "cell": [
+       96,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       49,
+       97
       ]
      }
     },
@@ -182074,6 +182228,17 @@
        35,
        108
       ]
+     },
+     "run": {
+      "cell": [
+       95,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       48,
+       97
+      ]
      }
     },
     "shield_buckler_ebony": {
@@ -182086,6 +182251,17 @@
       "root": [
        36,
        108
+      ]
+     },
+     "run": {
+      "cell": [
+       96,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       49,
+       97
       ]
      }
     },
@@ -182100,6 +182276,17 @@
        35,
        108
       ]
+     },
+     "run": {
+      "cell": [
+       95,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       48,
+       97
+      ]
      }
     },
     "shield_buckler_iron": {
@@ -182112,6 +182299,17 @@
       "root": [
        35,
        108
+      ]
+     },
+     "run": {
+      "cell": [
+       95,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       48,
+       97
       ]
      }
     },
@@ -182126,6 +182324,17 @@
        35,
        108
       ]
+     },
+     "run": {
+      "cell": [
+       95,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       48,
+       97
+      ]
      }
     },
     "shield_buckler_orcish": {
@@ -182138,6 +182347,17 @@
       "root": [
        35,
        108
+      ]
+     },
+     "run": {
+      "cell": [
+       95,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       48,
+       97
       ]
      }
     },
@@ -182152,6 +182372,17 @@
        35,
        108
       ]
+     },
+     "run": {
+      "cell": [
+       95,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       48,
+       97
+      ]
      }
     },
     "shield_buckler_silver": {
@@ -182165,6 +182396,17 @@
        35,
        108
       ]
+     },
+     "run": {
+      "cell": [
+       95,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       48,
+       97
+      ]
      }
     },
     "shield_buckler_steel": {
@@ -182177,6 +182419,17 @@
       "root": [
        35,
        108
+      ]
+     },
+     "run": {
+      "cell": [
+       95,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       48,
+       97
       ]
      }
     },
@@ -204699,6 +204952,9 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "kneel",
      "beg",
      "lean_cane",
@@ -204723,15 +204979,7 @@
      "braceready",
      "bracewalk",
      "braceshot",
-     "horseidle",
-     "horsewalk",
-     "horsegallop",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
-     "parry_bow",
-     "warcry_bow",
-     "breathe_bow",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -204740,7 +204988,12 @@
      "climb",
      "mantle",
      "vault",
-     "run"
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "formal_tunic_plated": [
      "walk",
@@ -215919,92 +216172,103 @@
      "run"
     ],
     "shield_buckler_adamantium": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen"
+     "run"
     ],
     "shield_buckler_daedric": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen"
+     "run"
     ],
     "shield_buckler_dwarven": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen"
+     "run"
     ],
     "shield_buckler_ebony": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen"
+     "run"
     ],
     "shield_buckler_elven": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen"
+     "run"
     ],
     "shield_buckler_iron": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen"
+     "run"
     ],
     "shield_buckler_mithril": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen"
+     "run"
     ],
     "shield_buckler_orcish": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen"
+     "run"
     ],
     "shield_buckler_plain": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen"
+     "run"
     ],
     "shield_buckler_silver": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen"
+     "run"
     ],
     "shield_buckler_steel": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen"
+     "run"
     ],
     "shield_kite_adamantium": [
      "guard",
@@ -216915,6 +217179,9 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -216926,15 +217193,7 @@
      "braceready",
      "bracewalk",
      "braceshot",
-     "horseidle",
-     "horsewalk",
-     "horsegallop",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
-     "parry_bow",
-     "warcry_bow",
-     "breathe_bow",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -216943,7 +217202,12 @@
      "climb",
      "mantle",
      "vault",
-     "run"
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "short_skirt_plated": [
      "walk",
