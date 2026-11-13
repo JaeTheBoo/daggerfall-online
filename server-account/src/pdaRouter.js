@@ -8,7 +8,7 @@ import { reply, update, modal, formValues, ANSWER, EPHEMERAL, V2, container, tex
 import { editOriginal } from './pdaDiscordApi.js';
 import { keepState } from './pdaTerminal.js';
 import { frame, linkScreen, refusalText, refusalNote, refusalScreen, screenOf, SCREEN_KEYS } from './pdaFrame.js';
-import { linkOf, redeemLinkCode } from './pdaLink.js';
+import { linkOf, linkDeclared, redeemLinkCode } from './pdaLink.js';
 import { overAccountRate, displayName } from './accounts.js';
 import { isBanned, bannedUntil } from './sanctions.js';
 import { isFrozen } from './staffFreeze.js';
@@ -94,12 +94,12 @@ async function characterOf(ctx, link, player) {
 
 /**
  * Who is pressing: the Discord user, and, when linked, their account and character. Banned and frozen accounts are
- * linked but `barred`.
+ * linked but `barred`. A moderator DISCORD_MODERATORS pairs with an account is linked here, with no code (linkDeclared).
  * @param {any} ctx @param {any} env @param {any} body @param {any} io
  */
 export async function whoOf(ctx, env, body, io) {
   const user = body?.member?.user ?? body?.user ?? null;
-  const found = user ? await linkOf(ctx.db, user.id) : null;
+  const found = user ? ((await linkOf(ctx.db, user.id)) ?? (await linkDeclared(ctx, env, user))) : null;
   /** @type {any} */
   const who = {
     ctx,

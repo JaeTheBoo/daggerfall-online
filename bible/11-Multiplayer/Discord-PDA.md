@@ -51,6 +51,11 @@ as `ABCD-EFGH`. In Discord, **Enter code** on the link screen takes it. A code l
 works once, and is kept only as its hash. A Discord user has `LINK_TRY_MAX` tries in ten minutes. The game proves the
 account and Discord proves the user, so no Discord login page or second secret is needed.
 
+A moderator whom `DISCORD_MODERATORS` pairs with an account needs no code (`pdaLink.js` `linkDeclared`). Their first
+press links them, if the account is registered, holds `canModerate`, is not banned or frozen, and neither side holds a
+link. A link made by a code is never moved. The account is told in its mailbox, as for a code. The pairing is the
+owners' word, so an unlink is made again on the next press; taking the pair out of the list ends it.
+
 One Discord user holds one account and an account one Discord user: a new link moves an old one. Every link and every
 move is told to the account in its mailbox, so a stolen code cannot link unseen. Either side unlinks:
 `POST /v1/discord/unlink`, or Settings. A guest cannot link. A banned or frozen account sees only that it is barred,
@@ -67,7 +72,7 @@ What moves a save is shown read-only with "Finish that in the game": claiming th
 founding, treasury and vault pieces, rename, handover and disband, market pieces, pack items, gold and auctions.
 
 Staff are the account's own staff rights (`server-account/src/titles.js` `canModerate`, `isDeveloper`). A Discord user
-listed in `DISCORD_MODERATORS` still acts on the case cards; the Staff desk needs a link.
+listed in `DISCORD_MODERATORS` acts on the case cards even unlinked, and is linked on their first press in the PDA.
 
 ## The screens
 

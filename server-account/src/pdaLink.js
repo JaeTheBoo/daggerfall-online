@@ -7,6 +7,9 @@
 // is told in its game mailbox each time, so a link made by someone who stole a code cannot go unseen.
 import { accountKind, displayName, overRate } from './accounts.js';
 import { isBanned } from './sanctions.js';
+import { canModerate } from './titles.js';
+import { isFrozen } from './staffFreeze.js';
+import { discordModerators } from './discord.js';
 import { POST_SENDER } from '../../src/net/postLaw.js';
 
 /** How long a code may wait to be typed. */
@@ -97,12 +100,13 @@ export async function discordLinkView({ db }, player) {
 /** The Discord user's name as an interaction carries it: the unique username, never a nickname. @param {any} user */
 export const discordNameOf = (user) => String(user?.username ?? '').slice(0, 40);
 
-/** The in-game letter that tells an account its link changed. */
-function linkLetter(/** @type {any} */ db, /** @type {string} */ playerId, /** @type {string} */ batch, subject, words, nowS) {
+/** The in-game letter that tells an account its link changed. `afterInsert`: sent only when the statement before it in
+ *  the batch changed a row, so a link that lost a race to another press is not told twice. */
+function linkLetter(/** @type {any} */ db, /** @type {string} */ playerId, /** @type {string} */ batch, subject, words, nowS, afterInsert = false) {
   return db
     .prepare(
       `INSERT OR IGNORE INTO server_post (id, to_id, batch, sender, subject, body, item, sent_at, ware)
-       VALUES (lower(hex(randomblob(12))), ?1, ?2, ?3, ?4, ?5, NULL, ?6, NULL)`,
+       SELECT lower(hex(randomblob(12))), ?1, ?2, ?3, ?4, ?5, NULL, ?6, NULL${afterInsert ? ' WHERE changes() = 1' : ''}`,
     )
     .bind(playerId, batch.slice(0, 48), POST_SENDER, subject, words, nowS);
 }
@@ -180,6 +184,41 @@ export async function linkOf(db, discordId) {
   if (!link) return null;
   const player = await db.prepare('SELECT * FROM players WHERE id = ?1').bind(link.player_id).first();
   return player ? { link, player } : null;
+}
+
+/**
+ * A moderator DISCORD_MODERATORS pairs with an account is linked to it on their first press, with no code from the game:
+ * the pairing is the owners' word that this Discord user holds that account, the word /mod already acts as. Only a
+ * registered moderator's account, not banned or frozen, and only where neither side holds a link, so a link made by a
+ * code is never moved. The account is told, as for a code. Answers what `linkOf` answers, or null.
+ * @param {{ db: any, nowS: number }} ctx @param {any} env @param {any} user Discord's user object
+ */
+export async function linkDeclared(ctx, env, user) {
+  const discordId = String(user?.id ?? '');
+  const handle = discordModerators(env).get(discordId);
+  if (!handle) return null;
+  const player = await ctx.db.prepare('SELECT * FROM players WHERE handle_lc = ?1').bind(handle).first();
+  if (!player || accountKind(player) !== 'linked' || !canModerate(player, env)) return null;
+  if (isBanned(player, ctx.nowS) || isFrozen(player, ctx.nowS) || (await discordOfPlayer(ctx.db, player.id))) return null;
+  const name = discordNameOf(user);
+  await ctx.db.batch([
+    ctx.db
+      .prepare(
+        `INSERT OR IGNORE INTO discord_links (discord_id, player_id, discord_name, linked_at, dm, mail_seen, post_seen, sale_seen, invite_seen)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?4, ?4, ?4, ?4)`,
+      )
+      .bind(discordId, player.id, name, ctx.nowS, LINK_DM_DEFAULT),
+    linkLetter(
+      ctx.db,
+      player.id,
+      `discord-link-${discordId}-${ctx.nowS}`,
+      'Linked to Discord',
+      `Your account is now linked to the Discord user ${name || discordId}, as the staff list pairs them. If this was not you, tell the developers.`,
+      ctx.nowS,
+      true,
+    ),
+  ]);
+  return linkOf(ctx.db, discordId);
 }
 
 /** The Discord user linked to an account, or null. @param {any} db @param {string} playerId */
