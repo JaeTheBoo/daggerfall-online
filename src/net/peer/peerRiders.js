@@ -619,8 +619,10 @@ export function createPeerWalkers({ renderer = null, urlFor = eotbSpriteUrl, dec
           } else r.frame = r.shot.frames[r.shot.i];
         }
       }
-      // [IL] LoopIdleBillboard's frame time: a run halves the frame (IL_41d4-IL_422a)
-      const ft = frameTime(false) * (pose.mv === 2 ? 0.5 : 1);
+      // [IL] LoopIdleBillboard's frame time (IL_41d4-IL_422a), as my own sprite's (eotbBody.js speedMod): a run halves
+      // it; a crouch doubles it, and a crouch not running sneaks (motor.js isSneaking), doubling it again
+      const crouched = (pose.ca | 0) === 1, running = pose.mv === 2;
+      const ft = frameTime(false) * speedMod({ running, crouching: crouched, sneaking: crouched && !running });
       if (!r.shot) {
         const table = standing(pose);
         if (table !== r.table) { r.table = table; r.frame = 0; r.clock = 0; }

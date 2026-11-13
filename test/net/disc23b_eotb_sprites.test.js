@@ -22,7 +22,7 @@ import { composeLook } from '../../src/net/remotePlayers.js';
 import { validLook, FOOT_SKINS } from '../../src/net/wire.js';
 import { EOTB_FOOT_SET_COUNT } from '../../src/player/classSkins.js';
 import { createPeerWalkers, createPeerRiders, createEotbArt, WALK_ONE_SHOTS } from '../../src/net/peer/peerRiders.js';
-import { ARCHIVE_FOOT, frameCount } from '../../src/player/eyeOfTheBeholder/eotbBillboard.js';
+import { ARCHIVE_FOOT, frameCount, frameTime } from '../../src/player/eyeOfTheBeholder/eotbBillboard.js';
 import { eotbHas } from '../../tools/lib/eotbPictures.mjs';
 
 const V = 'eye-of-the-beholder';
@@ -180,6 +180,27 @@ test('DISC23-B: a peer on foot stands as the set they chose - their own archive,
   assert.equal(w.walkers.get('p1').table, 'IdleMelee');
   w.sync([{ ...peer, shown: pose({ sr: 1, mv: 1 }) }], toScene, { eye: [4, 1, 20], dt: 0.01 });
   assert.equal(w.walkers.get('p1').table, 'MoveSpell');
+});
+
+test('DISC23-B3: a peer walks at my own sprite\'s pace - a run halves the frame, a crouch takes it four times, a crouched run once', async () => {
+  const { art } = rig();
+  const w = createPeerWalkers({ art, layeredAll: () => false });
+  const ft = frameTime(false);
+  const steps = async (shown, dt) => {
+    const peer = { id: 'p1', look: { eo: 7 }, shown: pose({ mv: 1 }) };
+    w.sync([peer], toScene, { eye: [4, 1, 20], dt: 0.01 });
+    await settle();
+    w.sync([{ ...peer, shown: pose({ sr: 1, mv: 1 }) }], toScene, { eye: [4, 1, 20], dt: 0.001 });   // another table: the clock from nought
+    w.sync([{ ...peer, shown: pose(shown) }], toScene, { eye: [4, 1, 20], dt: 0 });
+    const was = w.walkers.get('p1').frame;
+    w.sync([{ ...peer, shown: pose(shown) }], toScene, { eye: [4, 1, 20], dt });
+    return (w.walkers.get('p1').frame - was + 4) % 4;
+  };
+  assert.equal(await steps({ mv: 1 }, ft * 1.01), 1, 'a walk: a frame each frame time');
+  assert.equal(await steps({ mv: 2 }, ft * 1.01), 2, 'a run: two');
+  assert.equal(await steps({ mv: 1, ca: 1 }, ft * 3.9), 0, 'crouched: none before four frame times');
+  assert.equal(await steps({ mv: 1, ca: 1 }, ft * 4.01), 1, 'crouched: one at four');
+  assert.equal(await steps({ mv: 2, ca: 1 }, ft * 1.01), 1, 'a crouched run: one, as mine');
 });
 
 test('DISC23-B: a swing, a loosed shaft and a cast each play their clip ONCE - and first sight is no swing', async () => {

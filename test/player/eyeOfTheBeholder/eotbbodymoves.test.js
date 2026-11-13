@@ -106,7 +106,7 @@ test('EBM5: the motion bag carries the hang, the move and its clock, the speed u
   const dress = createDressState(() => now);
   assert.deepEqual(dress.state(last).move, { anim: 'vault', at: 0.4 });
   assert.deepEqual(dress.state(bodyState({ motion: { crouching: true, standing: true } })).move, { anim: 'crouch_idle' });
-  assert.deepEqual(dress.state(bodyState({ motion: { crouching: true, forward: 1, standing: false } })).move, { anim: 'crouch_walk' });
+  assert.deepEqual(dress.state(bodyState({ motion: { crouching: true, forward: 1, standing: false } })).move, { anim: 'crouch_walk', at: 0.5625 }, 'its own clock: a second a frame');
   assert.deepEqual(dress.state(bodyState({ motion: { climbing: true, hanging: true, wallMoving: true, grounded: false } })).move, { anim: 'shimmy', at: 0.25 }, 'on the dress\'s clock');
   assert.equal(dress.state(bodyState({ motion: { grounded: true } })).move, null);
 });
@@ -276,7 +276,7 @@ test('EBM12: another player\'s move is the same law off their pose - the crouch 
   const at = (pose, feet = [0, 0, 0], ms = 0) => peerSpriteMove(held, pose, feet, ms);
   assert.equal(at({}), null);
   assert.deepEqual(at({ ca: 1 }), { anim: 'crouch_idle' });
-  assert.deepEqual(at({ ca: 1, mv: 1 }), { anim: 'crouch_walk' });
+  assert.deepEqual(at({ ca: 1, mv: 1 }), { anim: 'crouch_walk', at: 0 });
   assert.deepEqual([2, 3, 4].map((ca) => frameOf(at({ ca, mv: 1 }))), [0, 1, 2], 'its frame as its own sprite chose it');
   assert.deepEqual(at({ cl: 1 }, [0, 0, 0]), { anim: 'hang', at: 0 });
   assert.equal(at({ cl: 1 }, [0, 0, 0]).anim, 'hang', 'the same feet: still');
@@ -334,9 +334,24 @@ test('EBM14: running and moving, the run, over the walk as the walk plays it; a 
 test('EBM15: another player runs by their pose - `mv` 2 the run, 1 the walk, a crouch its own walk', () => {
   const held = {};
   const at = (pose) => peerSpriteMove(held, pose, [0, 0, 0], 0);
-  assert.deepEqual(at({ mv: 2 }), { anim: 'run' });
+  assert.deepEqual(at({ mv: 2 }), { anim: 'run', at: 0 });
   assert.equal(at({ mv: 1 }), null, 'walking: the walk');
   assert.equal(at({ mv: 2, ca: 1 })?.anim, 'crouch_walk');
   assert.equal(at({ mv: 2, ca: 3 })?.anim, 'jump');
   assert.equal(at({ mv: 2, st: 1 }), null, 'a sitter never runs');
+});
+
+test('EBM16: a stride keeps its own clock at the walk\'s pace, so a weapon drawn (two-frame tables) shows all four frames', () => {
+  const frame = (s, clock) => Math.floor(spriteMoveOf({ moving: true, ...s, clock }).at * 4);
+  assert.deepEqual([0, 0.13, 0.26, 0.38, 0.51].map((c) => frame({ running: true }, c)), [0, 1, 2, 3, 0], 'the run: an eighth of a second a frame');
+  assert.deepEqual([0, 1.01, 2.01, 3.01].map((c) => frame({ crouching: true }, c)), [0, 1, 2, 3], 'crouched: a second a frame');
+  assert.deepEqual([0, 0.26, 0.51, 0.76].map((c) => frame({ crouching: true, running: true }, c)), [0, 1, 2, 3], 'a crouched run: a quarter');
+  for (const table of ['MoveMelee', 'Move']) {
+    const shown = [0, 0.13, 0.26, 0.38].map((c) => {
+      const state = { move: 'run', moveAt: spriteMoveOf({ running: true, moving: true, clock: c }).at };
+      const got = personRecord(LOOK, table, 2, state);
+      return Math.min(got.frames - 1, Math.floor(got.at * got.frames));
+    });
+    assert.deepEqual(shown, [0, 1, 2, 3], `${table}: every frame of the run`);
+  }
 });
