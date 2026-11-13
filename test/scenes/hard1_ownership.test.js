@@ -167,6 +167,7 @@ const CONTEXTS = [
       _restDeps: 'a bag of thunks handed to the rest window; it owns nothing',
       win: 'a window, owned by the window stack that pushed it, not by the context',
       searchRoom: 'GRAVE-PARTY (FIELD BUGS 2026-10-16b): createSearchRoom holds a Map of strangers\' searched-object words (SEARCH_FOREIGN_MAX at most) - no batch, mesh, loop or listener; it goes with the context',
+      _dled: 'createDungeonLed (scenes/gsDungeonLed.js) holds the door of the foes the game server holds, the player\'s feet and a pool handle that the door\'s registry drops a second after it stops stepping (systems/ledDoor.js ledPools) - no batch, mesh, loop or listener; it goes with the context',
     },
   },
   {
