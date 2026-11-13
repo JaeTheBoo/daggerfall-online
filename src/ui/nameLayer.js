@@ -47,7 +47,16 @@ import { skullSrc, skullGlow } from './pvpSkull.js'; // PVP-SKULL
 import { nameConeTarget, nameConeStep } from './nameCone.js'; // PVP-CONE
 import { PIXELIFY_FIVE_FACE, PIXEL_STACK } from './pixelifyFive.js'; // the enhanced face, with FIX-D's five ahead of it
 import { NAME_GAP_PX, namePixelSize, nameViewportScale } from '../net/remotePlayers.js';
-import { titleBadge, glyphBadges, glyphSvgNode, cssRgba, titlePaint, TITLE_PAINT_KEYS, rankNamePaint, NAME_SHIMMER_CLASS } from './playerBadge.js'; // ACC3: the same table the classic pass reads - one law, two faces   // the anchor's gap, and the size law's own two doors (AUDIT NAME1 F3)
+import {
+  titleBadge,
+  glyphBadges,
+  glyphSvgNode,
+  cssRgba,
+  titlePaint,
+  TITLE_PAINT_KEYS,
+  rankNamePaint,
+  NAME_SHIMMER_CLASS,
+} from './playerBadge.js'; // ACC3: the same table the classic pass reads - one law, two faces   // the anchor's gap, and the size law's own two doors (AUDIT NAME1 F3)
 import { setTitleFlame } from './titleFlame.js'; // SHOP: a flame title's plate
 import { graphemesOf } from '../systems/graphemes.js'; // EMOTE1's characters, which JOURNAL1's notebook break reads too
 import { renownText } from '../net/renown.js'; // RENOWN1: Renown, left of the name
