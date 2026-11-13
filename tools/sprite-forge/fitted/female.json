@@ -2331,7 +2331,6 @@
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
-   "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
@@ -2375,7 +2374,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -2435,7 +2433,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -2500,7 +2497,6 @@
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -2586,7 +2582,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e87747f68c34": []
+  "e87747f68c34": [
+   "eodoric_plated",
+   "gauntlets_brotherhood",
+   "helm_knights",
+   "priest_robes"
+  ]
  },
  "bracewalk": {
   "b8582e595b97": [
@@ -15920,7 +15921,12 @@
   ]
  },
  "pistolshot": {
-  "6fc7b2d3b303": [],
+  "6fc7b2d3b303": [
+   "eodoric_plated",
+   "gauntlets_brotherhood",
+   "helm_knights",
+   "priest_robes"
+  ],
   "ac824d62dc13": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15996,7 +16002,6 @@
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
-   "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
@@ -16040,7 +16045,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -16100,7 +16104,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -16163,7 +16166,6 @@
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
