@@ -137,6 +137,59 @@ test('spells: a page spends as the cast begins and reports that before it tells 
   assert.equal(foes.spells.cast(poor, castOf(poor, shock, f, 1), 1200)?.refused, 'no magicka');
 });
 
+test('both ends: the page\'s own engine spends as the hands begin and tells the release later; a cast made with less than twice its cost goes off, and the page ends at the server\'s count', { skip }, async () => {
+  const { foes } = await room([[0, 0, 1.5]]);
+  foes.vitals.enforce = true;
+  // the hands' animation holds the release, as it does on a page: the spell leaves them when the test says
+  let release = null;
+  const rig = clientRig({ live: () => true, startCastAnim: (_sp, done) => ((release = done), true) });
+  try {
+    const seat = caster([0, 0, 0], [rig.touch]);
+    const cost = calculateCastCost(rig.touch, seat.sheet, { online: true }).sp;
+    const own = calculateCastCost(rig.touch, rig.player, { online: true }).sp;
+    const held = Math.max(cost, own) + 3;
+    assert.ok(held < 2 * Math.min(cost, own), 'a pool under twice the cost (guard)');
+    Object.assign(rig.player, { magicka: held, maxMagicka: held });
+    let clock = 0;
+    // the page's real reports, read as the server reads them
+    const vitals = createGsVitalsHost(rig.modes, { live: () => true, send: (fr) => (foes.vitals.report(seat, readGsVit(fr), clock), true), entity: rig.player, now: () => clock, timers: { setTimeout: () => 1, clearTimeout() {} }, castSeen: () => rig.host.seen });
+    foes.vitals.join(seat, { vt: true, signed: 1 }, clock);
+    vitals.welcome(true);
+    vitals.pump(clock);
+    foes.vitals.ledger(seat, clock).m.credit = 0;
+    const count = () => Math.floor(foes.vitals.ledger(seat, clock).m.v);
+    assert.equal(count(), held);
+    // the cast begins: the page takes its cost at once, and the hands are still moving
+    rig.magic.readySpell(rig.touch);
+    assert.equal(rig.magic.castInput([0, 1.7, 0], unit([0, -0.8, 1.5])), true);
+    const paid = held - rig.player.magicka;
+    assert.ok(paid > 0 && typeof release === 'function' && rig.sent.length === 0, 'spent, and nothing told yet');
+    // its next report says what is left, a moment before the release
+    clock += 300;
+    vitals.pump(clock);
+    assert.equal(count(), held - paid, 'the server has heard the page\'s spend');
+    // the release: the cast goes up, and the server takes it
+    clock += 100;
+    release();
+    const cast = readGsCast(rig.sent.at(-1));
+    assert.ok(cast, 'the cast went up at the release');
+    const out = foes.spells.cast(seat, cast, clock);
+    assert.equal(out?.refused, undefined, `not refused: ${JSON.stringify(out)}`);
+    const word = seat.sent.find((fr) => fr.t === 'spell');
+    assert.deepEqual([readGsSpell(word).c, readGsSpell(word).no], [cost, false]);
+    assert.equal(rig.host.verdict(word), true);
+    assert.equal(rig.player.magicka, held - cost, 'the page pays the server\'s cost, once');
+    clock += 300;
+    vitals.pump(clock);
+    assert.equal(count(), held - cost, 'and the two agree');
+    assert.doesNotMatch(foes.summary(seat), /magicka/, 'with nothing counted past the count');
+    vitals.stop();
+  } finally {
+    rig.host.stop();
+    setServedCasts(null);
+  }
+});
+
 test('spells: a fall long before a cast is no payment of it, and what a page paid for a cast the server refused goes back on the count', { skip }, async () => {
   const { foes, used: [f], book } = await room([[1.5, 0, 0]]);
   foes.vitals.enforce = true;
