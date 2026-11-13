@@ -9,9 +9,9 @@
 // record with no dye, which no metal's file answers.
 //
 // Driven through the real data pipeline, the real list drawer with the icons object EXACTLY as the scenes build it,
-// and the real renderer's colour gate. OWN-WORK4: the flail is our own picture, drawn whole at runtime
-// (systems/roleplayRealismItems/rriArt.js) - built where it was fetched and decoded, by the same lazy door.
-import { test } from 'node:test';
+// and the real renderer's colour gate. The flail is the sprite forge's render (systems/roleplayRealismItems/rriArt.js),
+// fetched and decoded by the same lazy door, the browser's decode answered in node.
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -26,9 +26,12 @@ import { makeIconDrawer } from '../../../src/ui/item/itemScroller.js';
 import { createDataPipeline } from '../../../src/scenes/dataPipeline.js';
 import { color32Bytes } from '../../../src/render/renderer.js';
 import { loadIcon } from '../../../src/ui/textureCanvas.js';
+import { fromTree, browserDecode } from '../../fixtures/forgeRenders.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
-installRoleplayRealismItems({ art: { picture: async () => { throw new Error('the flail reads no classic record'); }, build: async () => { throw new Error('nor a derived spec'); } } });
+installRoleplayRealismItems({ fetchBytes: fromTree });
+const restoreDecode = browserDecode();
+after(restoreDecode);
 const built = (dye) => decodedTexture(514, 0, 0, 'Albedo', dye) != null;
 const settle = () => new Promise((r) => setTimeout(r, 50));
 const flail = () => createWeapon(514, WEAPON_MATERIALS.Steel);

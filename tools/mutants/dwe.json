@@ -731,24 +731,6 @@
     ]
   },
   {
-    "name": "DW-E3-icon-rounding",
-    "file": "src/world/passiveFish.js",
-    "old": "  const w = Math.max(1, roundToInt(f32(src.height * f32(aspect))));",
-    "new": "  const w = Math.max(1, Math.floor(f32(src.height * f32(aspect))));",
-    "tests": [
-      "test/systems/item/dwe_fish.test.js"
-    ]
-  },
-  {
-    "name": "DW-E3-icon-sample",
-    "file": "src/world/passiveFish.js",
-    "old": "    const sx = Math.min(src.width - 1, Math.floor(((x + 0.5) / w) * src.width)); // the Blit's point sample at the pixel's centre",
-    "new": "    const sx = Math.min(src.width - 1, Math.floor((x / w) * src.width)); // the Blit's point sample at the pixel's centre",
-    "tests": [
-      "test/systems/item/dwe_fish.test.js"
-    ]
-  },
-  {
     "name": "DW-E3-six-a-frame",
     "file": "src/world/passiveFish.js",
     "old": "export const MAX_PENDING_FISH_SPAWNS_PER_FRAME = 5;",
@@ -992,15 +974,6 @@
     ]
   },
   {
-    "name": "DW-E3-icon-aspect",
-    "file": "src/systems/deepWater/deepWatersFishItems.js",
-    "old": "      build: async () => restoreIconAspect(await picture(s.textureName), s.billboardAspect),",
-    "new": "      build: async () => await picture(s.textureName),",
-    "tests": [
-      "test/systems/item/dwe_fish.test.js"
-    ]
-  },
-  {
     "name": "DW-E3-normalize-loses-stack",
     "file": "src/systems/deepWater/deepWatersFishItems.js",
     "old": "    Object.assign(it, fresh, { stackCount, currentCondition, maxCondition });",
@@ -1014,6 +987,42 @@
     "file": "src/systems/deepWater/deepWatersFishItems.js",
     "old": "    if (!it || it.group === FISH_GROUP || !isFishTemplateIndex(it.templateIndex)) continue;",
     "new": "    if (!it || it.group !== FISH_GROUP || !isFishTemplateIndex(it.templateIndex)) continue;",
+    "tests": [
+      "test/systems/item/dwe_fish.test.js"
+    ]
+  },
+  {
+    "name": "DW-E3-icons-one-render",
+    "file": "src/systems/deepWater/deepWatersFishItems.js",
+    "old": "        path: fishRenderPath(species),",
+    "new": "        path: fishRenderPath(PASSIVE_FISH_SPECIES[0]),",
+    "tests": [
+      "test/systems/item/dwe_fish.test.js"
+    ]
+  },
+  {
+    "name": "DW-E3-icons-unsnapped",
+    "file": "src/systems/deepWater/deepWatersFishItems.js",
+    "old": "        path: fishRenderPath(species),\n        fetchBytes,\n",
+    "new": "        path: fishRenderPath(species),\n        fetchBytes,\n        look: false,\n",
+    "tests": [
+      "test/systems/item/dwe_fish.test.js"
+    ]
+  },
+  {
+    "name": "DW-E3-render-named-by-texture",
+    "file": "src/systems/deepWater/deepWatersFishItems.js",
+    "old": "export const fishRenderPath = (species) => `forge/fish/${fishIconArchive(species.templateIndex)}_0-0.png`;",
+    "new": "export const fishRenderPath = (species) => `forge/fish/${species.textureName}.png`;",
+    "tests": [
+      "test/systems/item/dwe_fish.test.js"
+    ]
+  },
+  {
+    "name": "DW-E3-billboard-another-species",
+    "file": "src/systems/deepWater/deepWatersFishItems.js",
+    "old": "  const archive = fishIconArchive(species.templateIndex);",
+    "new": "  const archive = fishIconArchive(PASSIVE_FISH_SPECIES[0].templateIndex);",
     "tests": [
       "test/systems/item/dwe_fish.test.js"
     ]

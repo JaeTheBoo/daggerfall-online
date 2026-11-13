@@ -1,8 +1,8 @@
-// THE RETIRED FOLDERS' PICTURES ARE OUR OWN. Those still painted are each a recipe for our painter
-// (src/art/ownPainter.js), drawn at the size, record and frame count the game read; Foraging's and Climates &
-// Calories' are the forge's renders (test/systems/foraging/forage1_law.test.js, survival/nobethesda3_rotfish.test.js). These pins hold the painter's
-// primitives, every recipe's size and print (sha256 of `WxH:` and its RGBA, 16 hex digits: a change to a recipe is a
-// change here), the frame counts, and that no picture is read from a file.
+// THE RETIRED FOLDERS' PICTURES ARE OUR OWN. The travel strip and the week button are recipes for our painter
+// (src/art/ownPainter.js), drawn at the size the game read; the torches, Foraging's, Climates & Calories' and the fish
+// are the sprite forge's renders. These pins hold the painter's primitives, every recipe's size and print (sha256 of
+// `WxH:` and its RGBA, 16 hex digits: a change to a recipe is a change here), the torches' renders at the release's
+// sizes and frame counts, and that no recipe reads a file.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
@@ -11,12 +11,12 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 
 import { createPainter, RAMP, ellipse, rect, stroke, poly, ditherAt, rampShade, textWidth, PAINTED_LETTERS } from '../../src/art/ownPainter.js';
-import { TORCH_ART, TORCH_OVER, FLAME_FRAMES, dousedCandle } from '../../src/systems/handheldTorchesArt.js';
-import { FISH_ART } from '../../src/systems/deepWater/fishArt.js';
+import { TORCH_ART, TORCH_FOLDER, TORCH_OVER, dousedCandle } from '../../src/systems/handheldTorchesArt.js';
 import { TRAVEL_ART } from '../../src/ui/travel/travelArt.js';
 import { rrWeekButtonPicture } from '../../src/systems/roleplayRealism/rrKeeperArt.js';   // The keepers are our rule over the player's people (rr2_realism.test.js)
 import { ANIMATION_TIME, torchPicture } from '../../src/systems/handheldTorches.js';
 import { createClassicPictures } from '../../src/formats/classicPictures.js';
+import { forgeRender, assertForgeRender } from '../fixtures/forgeRenders.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -65,26 +65,11 @@ test('OWN-WORK4 painter: the rim is drawn toward the dark, `space` places shapes
 
 // Every recipe's [width, height, print]. The sizes are the retired release's; the prints are ours.
 const PICTURES = Object.freeze({
-  'torch 112359_0-0': [90, 205, 'bd8efca6644ab2f8'], 'torch 112359_0-1': [90, 205, 'b3907e3df34d6367'],
-  'torch 112359_0-2': [90, 205, 'c6f3532a16528f29'], 'torch 112359_0-3': [90, 205, '791110df3799f3a6'],
-  'torch 112359_1-0': [110, 138, 'f317f7ce846a4e5b'], 'torch 112359_1-1': [110, 138, '0b5fab86266aca63'],
-  'torch 112359_1-2': [110, 138, '04c178dac2b51be8'], 'torch 112359_1-3': [110, 138, 'b63e5de3265e3f33'],
-  'torch 112358_0-0': [31, 34, '8065436dcac2e516'], 'torch 112358_0-1': [31, 34, '64053dc8ba1498f4'],
-  'torch 112358_0-2': [31, 34, '83921b0b66bf9ae8'], 'torch 112358_0-3': [31, 34, 'f6cbf8b54e33dd04'],
-  'torch 112358_0-0_Emission': [31, 34, '8065436dcac2e516'], 'torch 112358_0-1_Emission': [31, 34, '64053dc8ba1498f4'],
-  'torch 112358_0-2_Emission': [31, 34, '83921b0b66bf9ae8'], 'torch 112358_0-3_Emission': [31, 34, 'f6cbf8b54e33dd04'],
-  'torch 112358_10-0': [31, 34, 'a55210146c57ffb3'],
-  'fish longnose_butterflyfish': [64, 64, '0e60d9621d17872f'], 'fish largemouth_bass': [64, 32, '2d3dc3f34b787a92'],
-  'fish canary_rockfish': [32, 16, 'f9ea07b3ec036518'], 'fish crucian_carp': [32, 32, '3c95b259d5330e3f'],
-  'fish mackerel': [32, 16, '3684dc5cd8e56e93'], 'fish white_zebra_angelfish': [32, 64, 'b5f2dcb66c379f04'],
-  'fish finulon': [32, 32, '3e43b3457caf97f0'],
   'travel TOcontrolUI': [320, 27, '2630f9223dcadec3'], 'travel TOportsOff': [45, 11, '165efd4f22a9c01b'],
   'travel TOportsOn': [45, 11, '38cb9d7a2e82d409'],
   'button 21': [32, 16, 'd377582744dda0b4'],
 });
 const recipes = () => [
-  ...Object.entries(TORCH_ART).map(([k, f]) => [`torch ${k}`, f]),
-  ...Object.entries(FISH_ART).map(([k, f]) => [`fish ${k}`, f]),
   ...Object.entries(TRAVEL_ART).map(([k, f]) => [`travel ${k}`, f]),
   ['button 21', rrWeekButtonPicture],
 ];
@@ -92,10 +77,7 @@ const recipes = () => [
 test('OWN-WORK4: every picture is a recipe of ours, at the release\'s size, its print pinned, the same twice, opaque or clear and nothing between', () => {
   const all = recipes();
   assert.deepEqual(all.map(([k]) => k).sort(), Object.keys(PICTURES).sort(), 'one recipe a picture, and every picture pinned');
-  // the 52 carried, less the eleven spoiled faces our rot draws over a fresh one; and three that were specs with the
-  // authors' pixels as edits: Roleplay & Realism's finer tavern keeper and its week button (the other sixteen relabelled
-  // buttons nothing asks for), the mouldy bread (our rot) and the doused candles (our rule) - the coordinator, OWN-WORK4
-  assert.equal(all.length, 28, 'OWN-WORK4 AUDIT: less the six keepers, built from the player\'s own people now, and Foraging\'s seven and Climates & Calories\' two, the forge\'s renders');
+  assert.equal(all.length, 4, 'OWN-WORK4 AUDIT: the travel strip\'s three and Roleplay & Realism\'s week button; the rest are the forge\'s renders or built from the player\'s own files');
   for (const [k, paint] of all) {
     const p = paint();
     const [w, h, print] = PICTURES[k];
@@ -109,14 +91,23 @@ test('OWN-WORK4: every picture is a recipe of ours, at the release\'s size, its 
   }
 });
 
-test('OWN-WORK4: the torches keep the release\'s frames - four of the torch, four of the lantern, four on the floor and their twins, one doused', () => {
+test('OWN-WORK4: the torches keep the release\'s frames - four of the torch, four of the lantern, four on the floor and their twins, one doused - each the forge\'s render at the release\'s size', () => {
   const frames = (prefix) => Object.keys(TORCH_ART).filter((n) => n.startsWith(prefix) && !n.endsWith('_Emission')).length;
   assert.deepEqual([frames('112359_0-'), frames('112359_1-'), frames('112358_0-'), frames('112358_10-')], [4, 4, 4, 1]);
-  assert.equal(FLAME_FRAMES.length, 4, 'the flame\'s loop is four frames long');
   assert.equal(ANIMATION_TIME, 0.0625, 'played at the release\'s rate');
-  const frame = (n) => printOf(TORCH_ART[n]());
-  assert.equal(new Set([0, 1, 2, 3].map((f) => frame(`112359_0-${f}`))).size, 4, 'each frame its own flame');
-  for (let f = 0; f < 4; f++) assert.equal(frame(`112358_0-${f}_Emission`), frame(`112358_0-${f}`), 'a lit frame\'s twin is the frame');
+  const SIZE = { '112359_0': [90, 205], '112359_1': [110, 138], '112358_0': [31, 34], '112358_10': [31, 34] };
+  const pics = {};
+  for (const [name, path] of Object.entries(TORCH_ART)) {
+    assert.ok(path.startsWith(`${TORCH_FOLDER}/`), `${name}: under the forge's torches`);
+    const pic = forgeRender(path);
+    assert.deepEqual([pic.width, pic.height], SIZE[name.replace(/-.*/, '')], `${name}: the release's size`);
+    assertForgeRender(pic, name, 100);
+    pics[name] = printOf(pic);
+  }
+  for (const record of ['112359_0', '112359_1', '112358_0'])
+    assert.equal(new Set([0, 1, 2, 3].map((f) => pics[`${record}-${f}`])).size, 4, `${record}: each frame its own flame`);
+  for (let f = 0; f < 4; f++) assert.equal(TORCH_ART[`112358_0-${f}_Emission`], TORCH_ART[`112358_0-${f}`], 'a lit frame\'s twin is the frame');
+  assert.notEqual(pics['112358_10-0'], pics['112358_0-0'], 'the doused torch is its own');
 });
 
 test('OWN-WORK4: a candle doused by our rule - the flame above the wax goes clear, a charred wick and a wisp stand in its place, the wax and the holder kept', async () => {
@@ -152,10 +143,10 @@ test('OWN-WORK4 (ARENA2): the two doused candles over the lit - each its size (t
   }
 });
 
-test('OWN-WORK4: no picture is read from a file, and the six folders are gone', () => {
-  const ART = ['src/art/ownPainter.js', 'src/systems/handheldTorchesArt.js', 'src/systems/deepWater/fishArt.js',
-    'src/ui/travel/travelArt.js', 'src/systems/roleplayRealism/rrKeeperArt.js'];
+test('OWN-WORK4: no recipe is read from a file, and the six folders are gone', () => {
+  const ART = ['src/art/ownPainter.js', 'src/ui/travel/travelArt.js', 'src/systems/roleplayRealism/rrKeeperArt.js'];
   for (const f of ART) assert.doesNotMatch(read(f), /fetch\(|readFile|import\.meta\.glob|\.png['`]|^import .* from '(?!\.\.?\/(?:\.\.\/)*art\/ownPainter\.js)/m, `${f}: paints, reads nothing`);
+  assert.doesNotMatch(read('src/systems/handheldTorchesArt.js'), /fetch\(|readFile|import\.meta\.glob/, 'the torches\' door names its renders\' paths and fetches nothing');
   for (const d of ['vendor/climates-calories', 'vendor/foraging', 'vendor/travel-options', 'vendor/iliac-puddle-no-more', 'vendor/roleplay-realism', 'vendor/handheld-torches', 'public/art/roleplay-realism']) {
     assert.equal(existsSync(join(root, d)), false, `${d} is retired`);
   }

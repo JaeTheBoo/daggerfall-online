@@ -1,0 +1,58 @@
+[
+  {
+    "name": "RRI-ART-the-prefix-dropped",
+    "file": "src/systems/roleplayRealismItems/rriArt.js",
+    "old": "export const rriArtPath = (name) => `${RRI_ART_FOLDER}/rri-${name}.png`;",
+    "new": "export const rriArtPath = (name) => `${RRI_ART_FOLDER}/${name}.png`;",
+    "tests": ["test/systems/ownwork4_rriart.test.js"]
+  },
+  {
+    "name": "RRI-ART-a-name-the-index-lacks-listed",
+    "file": "src/systems/roleplayRealismItems/rriArt.js",
+    "old": "  return match && Object.hasOwn(RRI_SPRITES, match[1]) ?",
+    "new": "  return match ?",
+    "tests": ["test/systems/ownwork4_rriart.test.js"]
+  },
+  {
+    "name": "RRI-ART-the-fetch-seam-unread",
+    "file": "src/systems/roleplayRealismItems/rriInstall.js",
+    "old": "path: rriArtPath(e.name), fetchBytes,",
+    "new": "path: rriArtPath(e.name),",
+    "tests": ["test/systems/rri1_items.test.js", "test/systems/rr_nobethesda2.test.js"]
+  },
+  {
+    "name": "RRI-ART-ungated",
+    "file": "src/systems/roleplayRealismItems/rriInstall.js",
+    "old": "dye: e.dye, map: e.map, fileName: e.name, lazy: true, gate: rriEnabled,",
+    "new": "dye: e.dye, map: e.map, fileName: e.name, lazy: true,",
+    "tests": ["test/systems/rri1_items.test.js"]
+  },
+  {
+    "name": "RRI-ART-eager",
+    "file": "src/systems/roleplayRealismItems/rriInstall.js",
+    "old": "dye: e.dye, map: e.map, fileName: e.name, lazy: true, gate: rriEnabled,",
+    "new": "dye: e.dye, map: e.map, fileName: e.name, gate: rriEnabled,",
+    "tests": ["test/systems/rri1_items.test.js"]
+  },
+  {
+    "name": "RRI-ART-the-mask-snapped",
+    "file": "src/systems/roleplayRealismItems/rriInstall.js",
+    "old": "    look: e.map !== 'Mask',",
+    "new": "    look: true,",
+    "tests": ["test/systems/ownwork4_rriart.test.js"]
+  },
+  {
+    "name": "RRI-ART-the-doll-place-lost",
+    "file": "src/systems/roleplayRealismItems/rriInstall.js",
+    "old": "    offset: e.rect ? { x: e.rect.x, y: e.rect.y, paperdoll: true } : null,",
+    "new": "    offset: null,",
+    "tests": ["test/systems/rri1_items.test.js"]
+  },
+  {
+    "name": "RRI-ART-the-listing-skips-them",
+    "file": "scripts/studioArtIndex.mjs",
+    "old": "      forgeOwnFile(path) ??\n      rriArtFile(path);",
+    "new": "      forgeOwnFile(path);",
+    "tests": ["test/systems/ownwork4_rriart.test.js"]
+  }
+]

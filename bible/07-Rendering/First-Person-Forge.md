@@ -937,6 +937,11 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   the cage's), and kept off the canvas's top and right edges, so no frame's flame is cut flat. Its tongues die out
   above its crest. Its colours are the mod's flame's, brightness for brightness (the grade's
   `flame`). A warm light where it burns lights the hand (`glow_point`).
+- **The lantern.** `tools/sprite-forge/fplantern.py` forges Handheld Torches' lantern hand (TEXTURE.112359 record 1,
+  110 x 138) in the torch's own arm, view, light and grade, so the two hands are one hand. The lantern is the hip
+  lantern's make (`lanternpics.py`) on an iron bail with a wooden grip; the fist closes on the grip and the lantern
+  hangs plumb from it. The candle's flame leans and reaches its own way each frame, and the panes and hand brighten
+  or dim with it. The hand holds still.
 - **The shields.** `specs/SHIELD.json` forges Shield Widget's four kinds (TEXTURE.112360 to 112363), their five frames
   each, raised to lowered (`tools/sprite-forge/fpshield.py`). The back of the hand and the forearm lie against the
   shield; the curled fingers face the eye. An arm shield's inside is a plane behind the arm: a strap over the forearm
@@ -1176,9 +1181,10 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   The running hands draw them (`twoHands.js` `drawRun`): a hand shows the frame for its place in the stride, at the
   canvas's own place; the left is the right mirrored, half a stride behind, and a left-handed player's hands cross. The
   fists' jab frame, moved by the pump, stands in until they are in.
-- **The held layers.** The torch's and the shields' frames go to `public/art/studio/forge/held/` as
-  `<archive>_<record>-<frame>_<layer>.png` (`forgeHeldFile`, `forgeHeldPicture`): the held thing's own (`_Torch`, a
-  tier's `_Shield`) and the hands, bare or in a set (`_Hands`, `_HandsDaedric`). Each is the mod's own canvas.
+- **The held layers.** The torch's, the lantern's and the shields' frames go to `public/art/studio/forge/held/` as
+  `<archive>_<record>-<frame>_<layer>.png` (`forgeHeldFile`, `forgeHeldPicture`): the held thing's own (`_Torch`,
+  `_Lantern`, a tier's `_Shield`) and the hands, bare or in a set (`_Hands`, `_HandsDaedric`). Each is the record's own
+  canvas. The flat twins under `forge/torches/` lay each frame over the bare glove (`fplantern.py --flat`).
   `src/combat/heldForge.js` snaps both to the palette, dyes them and lays the hands over the held thing: a shield's
   metal by its material, the hands by the gauntlets. Handheld Torches' and Shield Widget's doors ask it first, the
   mod's picture behind it.
@@ -1440,6 +1446,8 @@ python -I tools/sprite-forge/fpheldfit.py --spec tools/sprite-forge/specs/TORCH.
 python -I tools/sprite-forge/fpheldfit.py --spec tools/sprite-forge/specs/TORCH.json --grade
 python -I tools/sprite-forge/fpheldforge.py --spec tools/sprite-forge/specs/TORCH.json \
   --out public/art/studio/forge/held --objects
+python -I tools/sprite-forge/fplantern.py --out public/art/studio/forge/held --objects
+python -I tools/sprite-forge/fplantern.py --flat public/art/studio/forge/torches --held public/art/studio/forge/held
 python -I tools/sprite-forge/fpheldfit.py --spec tools/sprite-forge/specs/SHIELD.json --records 2 --frames 0 \
   --turns 0 90 180 270
 python -I tools/sprite-forge/fpheldfit.py --spec tools/sprite-forge/specs/SHIELD.json --records 2 --frames 0 \

@@ -31,6 +31,6 @@ test('NO-BETHESDA2: every registrant that builds through classicArt says so', ()
   const rd = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
   // A survival picture that is Daggerfall's own (a tent's) is rebuilt through classicArt, and says so; ours are renders
   assert.match(rd('src/systems/survival/itemIcons.js'), /return \{ \.\.\.at, fileName: f, standIn, selfBuilt: true, build: \(\) => rebuiltPicture\(spec, art\) \};/);
-  assert.match(rd('src/systems/roleplayRealismItems/rriInstall.js'), /build: \(\) => rriOwnPicture\(e\.name, art \?\? classicArt\(\)\), selfBuilt: true/, 'OWN-WORK4: every picture ours');
+  assert.doesNotMatch(rd('src/systems/roleplayRealismItems/rriInstall.js'), /build:|selfBuilt|classicArt/, 'Roleplay & Realism: Items\' pictures are the forge\'s renders: none is built');
   assert.match(rd('src/systems/roleplayRealism/rrVariants.js'), /selfBuilt: true,\n\s*build: RR_DERIVED\[fileName\] \? \(\) => built\(fileName\) : \(\) => rrKeeperPicture\(record, art \?\? classicArt\(\)\),/, 'OWN-WORK4: and our keepers, over the player\'s own people (OWN-WORK4 AUDIT)');
 });

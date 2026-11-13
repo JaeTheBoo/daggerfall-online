@@ -1,6 +1,6 @@
 // WD3 (2026-10-01, Mac: "For anything missing I need you to curate, like textures") - THE PIECES THE TWO TOWN MODS
-// BORROW, STOOD IN BY THE PORT (src/world/townStandIns.js, detStandIns.js, townPictures.js, standInSprites.js,
-// flatFields.js). Beautiful Villages and Beautiful Cities place pieces of five
+// BORROW, STOOD IN BY THE PORT (src/world/townStandIns.js, detStandIns.js, townPictures.js, flatFields.js, and the
+// sprite forge's renders of the drawn flats). Beautiful Villages and Beautiful Cities place pieces of five
 // peer mods the port does not carry and eighteen beds whose prefabs point at nothing; DFU without the peers draws
 // nothing there. Every stand-in is the port's own - a classic model under another blanket, a mesh built in code, a
 // picture drawn in code or rebuilt from the player's own records - made for the places the author put it.
@@ -11,7 +11,8 @@
 // hangings and rugs, the RMB Resource Pack's rocks, hills, stalls, platform, foundation, domes and docks (every mesh
 // sound - each face facing its normal, every index landing, Daggerfall's textures or the port's drawn cloth - and each
 // the size it was measured; its city-wall piece, cut out of the player's 445, in test/world/fb1003c_citywall.test.js); the
-// drawn cloth (48 pictures, opaque) and sprites (a clear ground, binary alpha); the crop
+// drawn cloth (48 pictures, opaque) and the drawn flats' renders (a clear ground, binary alpha, standing on their
+// canvas's bottom row, each its forge row's canvas); the crop
 // fields (the climate's plant, a grid of 484, the same every visit, sown only where a block's nature is known); the
 // table clutter, the temple gardens and the pack's items (classic records); the install (once, every piece behind its
 // switch); the pipeline's hole (a record no picture is for draws
@@ -33,9 +34,9 @@ import {
   installTownStandIns, installPortStandIns, _resetTownStandIns,
 } from '../../src/world/townStandIns.js';
 import { RMBRP_HILL_SHAPES, SHAPE_BEARINGS, SHAPE_RINGS } from '../../src/world/rmbrpHillShapes.js';   // FIELD BUGS 2026-10-05 HILL-SHAPES
-import { DET_TOWN_MODELS, DET_FLAT_STAND_INS, DET_FLAT_DRAWINGS, DET_TOWN_FLATS, DET_OLD_ARCHIVES, detStandInsOn, _resetDetStandIns } from '../../src/world/detStandIns.js';
+import { DET_TOWN_MODELS, DET_FLAT_STAND_INS, DET_FLAT_DRAWINGS, DET_DRAWN_RENDERS, DET_TOWN_FLATS, DET_OLD_ARCHIVES, detStandInsOn, _resetDetStandIns } from '../../src/world/detStandIns.js';
 import { TOWN_PICTURE_ARCHIVE, TOWN_PICTURES, PICTURE, townPictureEntries } from '../../src/world/townPictures.js';
-import { STAND_IN_SPRITES } from '../../src/world/standInSprites.js';
+import { forgeRender, assertForgeRender } from '../fixtures/forgeRenders.mjs';
 import { customModelFor, customAliasFor, aliasSubMeshes, classicModelIdOf, hasCustomModel, _resetCustomModels } from '../../src/world/customModels.js';
 import { flatFieldFor, cropRecordsFor, sowField, CROP_ARCHIVE, _resetFlatFields } from '../../src/world/flatFields.js';
 import { collectBlockFlats } from '../../src/world/rmbFlats.js';
@@ -278,19 +279,38 @@ test('WD3 stand-ins, the drawn cloth: forty-eight pictures of archive 38202 - fi
   assert.equal((await entries[3].build()).width, 32);
 });
 
-test('WD3 stand-ins, the drawn sprites: every one a clear ground and a drawn subject, binary alpha, small as Daggerfall\'s own; every name the DET tables point at is drawn', () => {
-  const names = Object.keys(STAND_IN_SPRITES);
-  assert.equal(names.length, 40);
-  for (const n of names) {
-    const pic = STAND_IN_SPRITES[n]();
-    let clear = 0, solid = 0;
-    for (let i = 3; i < pic.data.length; i += 4) { if (pic.data[i] === 0) clear++; else if (pic.data[i] === 255) solid++; else assert.fail(`${n}: a partial alpha`); }
-    assert.ok(clear > 0 && solid > 0, `${n}: a subject on a clear ground`);
-    assert.ok(pic.width <= 34 && pic.height <= 34, `${n}: ${pic.width}x${pic.height}`);
-    const corner = (x, y) => pic.data[(y * pic.width + x) * 4 + 3];
-    assert.ok([corner(0, 0), corner(pic.width - 1, 0)].includes(0), `${n}: a clear top corner`);
+/** Each drawing's canvas [w, h]: its size in texels, which with its record scale is its size in the world. */
+const DRAWN_CANVAS = Object.freeze({
+  monkey: [14, 16], brownRooster: [14, 14], brownChickenPecking: [14, 14], brownChicken: [14, 14],
+  brownChickenLooking: [14, 14], sheep: [30, 22], sheepFront: [20, 22], sheepResting: [28, 14],
+  whiteChickenLooking: [14, 14], whiteChicken: [14, 14], whiteChickenPecking: [14, 14], whiteRooster: [14, 14],
+  blackRat: [14, 6], brownRat: [14, 6], blackRatSitting: [10, 11], dove: [10, 8], dovePecking: [10, 8], doveWing: [10, 8],
+  cherries: [8, 8], pear: [8, 12], plum: [8, 8], peach: [9, 9], olives: [12, 7], cheeseWheel: [16, 10],
+  cheeseWheelCut: [16, 10], cheeseSlice: [10, 7], cheeseSliceHoles: [10, 7], softCheese: [11, 7], roastPlatter: [24, 11],
+  porridge: [12, 8], grapes: [9, 12], whiteGrapes: [9, 12], cabbage: [12, 11], easel: [22, 34], firewood: [20, 11],
+  wheatBundle: [11, 20], grainPile: [16, 7], brokenBottles: [18, 6], blockToy: [11, 8], rollingPin: [16, 4],
+});
+
+test('WD3 stand-ins, the drawn flats: every name the DET tables point at has its own forge render in the tree - binary alpha, a clear ground, at its canvas, its subject on the bottom row - named for the first record that draws it, and the forge row that renders it sets it in that canvas on its foot (mutants: a render named for another record)', () => {
+  const names = [...new Set(Object.values(DET_FLAT_DRAWINGS).flatMap((recs) => Object.values(recs).map(([n]) => n)))];
+  assert.deepEqual(Object.keys(DET_DRAWN_RENDERS).sort(), names.sort(), 'one render a drawing');
+  assert.deepEqual(Object.keys(DRAWN_CANVAS).sort(), names.sort());
+  assert.equal(new Set(Object.values(DET_DRAWN_RENDERS)).size, names.length, 'no two drawings share a render');
+  const rows = JSON.parse(readFileSync(join(ROOT, 'tools/sprite-forge/specs/pictures/standins.json'), 'utf8')).pictures;
+  for (const [name, path] of Object.entries(DET_DRAWN_RENDERS)) {
+    const [, archive, record] = /^forge\/standins\/(\d+)_(\d+)-0\.png$/.exec(path) ?? [];
+    const first = Object.entries(DET_FLAT_DRAWINGS[archive] ?? {}).find(([, [n]]) => n === name);
+    assert.equal(first?.[0], record, `${name}: named for the first record that draws it`);
+    const pic = forgeRender(path);
+    assertForgeRender(pic, name);
+    assert.deepEqual([pic.width, pic.height], DRAWN_CANVAS[name], `${name}: its canvas`);
+    const row = rows[path.replace(/^forge\//, '').replace(/\.png$/, '')];
+    assert.ok(row, `${name}: a forge row renders it`);
+    assert.deepEqual([row.canvas, row.anchor], [DRAWN_CANVAS[name], 'foot'], `${name}: set in its canvas on its foot`);
+    const alpha = (x, y) => pic.data[(y * pic.width + x) * 4 + 3];
+    assert.ok(Array.from({ length: pic.width }, (_, x) => alpha(x, pic.height - 1)).some((a) => a === 255), `${name}: stands on the bottom row`);
+    assert.ok([alpha(0, 0), alpha(pic.width - 1, 0)].includes(0), `${name}: a clear top corner`);
   }
-  for (const recs of Object.values(DET_FLAT_DRAWINGS)) for (const [name] of Object.values(recs)) assert.ok(STAND_IN_SPRITES[name], name);
 });
 
 // ---- the crop fields ----------------------------------------------------------------------------------------------------

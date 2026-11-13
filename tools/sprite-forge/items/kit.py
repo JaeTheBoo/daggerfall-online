@@ -25,6 +25,7 @@ CONTRAST = 1.2       # the light spread about its middle grey
 MARGIN = 2           # clear texels round the item in the work render
 AO_REACH = 0.06      # how far a crease or a contact darkens, a share of the item's longest side on screen
 SEAM_GAP = 0.05      # a texel beside one nearer the eye by this share of the longest side lies under it: a seam
+STEEPEST = 12.0      # the most texels of depth a level top steps a row, for an eye near level: cot(4.8 degrees)
 SEAM_TONE = 0.35     # a seam's light, a share of its own: the line where one part lies over another
 # the light, toward which each shines in the eye's own frame (right, up, into the picture), its strength; and the
 # ambient. The lights ride the eye, so an item lying under it and a tool held square to it are lit alike: the key from
@@ -394,18 +395,20 @@ class Item:
         dims = np.asarray([look[1] for look in looks])[which]
         glow = np.asarray([look[2] for look in looks])[which]
         # a seam: a texel lies under a part before it where it is farther from the eye than its neighbour's surface,
-        # carried on one texel by that surface's own slope, by more than SEAM_GAP. A level top seen from above steps a
-        # texel nearer at each row down; that is its slope, never a seam. Where the neighbour's surface gives no slope
-        # (it is one texel wide), the jump must pass two texels' depth as well
+        # carried on one texel by that surface's own slope, by more than SEAM_GAP. A level top seen from above steps
+        # cot(elevation) texels nearer at each row down; that is its slope, never a seam, so a slope that steep is
+        # still a slope, however low the eye. Where the neighbour's surface gives no slope (it is one texel wide), the
+        # jump must pass two such steps as well
         gap = SEAM_GAP * self.span
+        step = 2 * self.per * min(max(1.0, 1.0 / math.tan(math.radians(max(ELEVATION, 0.1)))), STEEPEST)
         far = np.pad(np.where(drawn, depth, np.inf), 2, constant_values=np.inf)
         under = np.zeros_like(drawn)
         for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
             beside = far[2 + dy:2 + dy + h, 2 + dx:2 + dx + w]
             beyond = far[2 + 2 * dy:2 + 2 * dy + h, 2 + 2 * dx:2 + 2 * dx + w]
-            sloped = np.isfinite(beyond) & (np.abs(beside - beyond) < max(gap, 2 * self.per))
+            sloped = np.isfinite(beyond) & (np.abs(beside - beyond) < max(gap, step))
             carried = np.where(sloped, 2 * beside - beyond, beside)
-            need = np.where(sloped, gap, np.maximum(gap, 2 * self.per))
+            need = np.where(sloped, gap, np.maximum(gap, step))
             under |= np.isfinite(beside) & (depth - carried > need)
         seam = drawn & under & (glow <= 0)
         tone = glow + (1 - glow) * tone * dims * np.where(seam, SEAM_TONE, 1.0)

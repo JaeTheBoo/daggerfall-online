@@ -73,7 +73,7 @@ import {
 } from './eotbHolster.js';   // The sheathed weapon on the sprite's back, one home - this body's and the peers'
 import { equipTableOf } from '../../systems/equip.js';   // The weapon in the hand
 import { myWeaponGlow, createSpriteGlow, setSpriteGlow, heldGlowPx, heldGlowRecord, evictHeld, OFF_SUFFIX, PICTURE_RETRY_MS } from './eotbGlow.js';   // BACK-HOLSTER GLOW: its glow, on its back and in the hand
-import { createQuiverArt, loadQuiverArrow, quiverRidesWith, BACK_QUIVER } from './eotbQuiver.js';   // QUIVER: a bow's quiver on the back
+import { createQuiverArt, loadQuiverArt, quiverRidesWith, BACK_QUIVER } from './eotbQuiver.js';   // QUIVER: a bow's quiver on the back
 import { createBackShieldArt, backShieldSeen, BACK_SHIELD } from './eotbBackShield.js';   // A sheathed layered body's shield on its back
 import { ammoCountFor } from '../../systems/inventory.js';   // QUIVER: arrows in it, with no rig to say
 import { ghostSelfVeil } from '../../systems/toybox/toyboxGhost.js';   // the toybox's ghost: my own body drawn see-through
@@ -243,7 +243,7 @@ function playerPerson(last, choice) {
 /** My own sprite's dressing: a look is composed whole by the texture door before it is drawn, and held while it is. */
 const ownDressing = (holder) => createDressing({ compose: composeDressed, hold: (archives) => holdDressed(holder, archives), keep: 2 });   // a pair turns between two looks
 
-export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, decode = decodeSprite, loadLantern = loadLanternArt, loadHolster = loadBackPicture, loadQuiver = loadQuiverArrow, loadBackShield = loadShieldPicture, holsterItem = null, glowOn = undefined, clock = () => Date.now(), dressing = null } = {}) {
+export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, decode = decodeSprite, loadLantern = loadLanternArt, loadHolster = loadBackPicture, loadQuiver = loadQuiverArt, loadBackShield = loadShieldPicture, holsterItem = null, glowOn = undefined, clock = () => Date.now(), dressing = null } = {}) {
   let renderer = null;
   /** the per-frame state thunk of the rig that owns the body (see attach) */
   let attachedState = null;

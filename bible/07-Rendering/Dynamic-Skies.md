@@ -15,8 +15,10 @@ keeps Daggerfall's painted sky.
 - **The instance** (`src/systems/dynamicSkies/dynamicSkiesRuntime.js` `DynamicSkies`), built in place of the dome by
   `src/scenes/shared.js` `createSkyController`. A new weather is walked to over `SKY_EASE_MINUTES` (3 game minutes);
   a jump past `SKY_JUMP_MINUTES`, a load or a clock gone back takes the new row whole.
-- **The pictures** (`src/systems/dynamicSkies/dynamicSkiesAssets.js`): the sky's noise (`paintSkyNoise`) and the pixel
-  snow's flake (`paintSnowflake`), painted at runtime.
+- **The pictures** (`src/systems/dynamicSkies/dynamicSkiesAssets.js`): the sky's noise (`paintSkyNoise`), painted at
+  runtime, and the pixel snow's flake, the sprite forge's render (`tools/sprite-forge/items/particles.py`): a stellar
+  crystal, its six arms ridged and branched. The snow's pass loads the flake as an image from its address
+  (`dynamicSkiesTextureUrl`), so it goes up as rendered, not snapped to the player's palette.
 - **The pass** (`src/render/dynamicSkiesRenderer.js` `DynamicSkiesRenderer`). Our own GLSL, written from the effect:
   the gradient down to the ground, the sun, the moons, the stars, the two cloud layers, the host's fog, then
   `SKY_LEVELS` (48) levels a channel through the world-fixed ordered dither (`?bands=raw` shows the raw levels). Its
@@ -37,7 +39,7 @@ keeps Daggerfall's painted sky.
 | stars | two layers hashed from cube-face cells and a faint band, turning once a day about the dome's pole (`STAR_LOOK`) |
 | fog | the clear row linear to 4,800; every other row exp2, half the light at d50 (overcast 1,100, rain 700, snow 450, fog 120, sandstorm 90, ash 400), so each hides the ground by the far views' nearest edge; the slider thickens by 1 + (x - 1) / 3 (`FOG_LOOK`) |
 | light | 0.92 sin(pi t)^0.6 over the day: longer sunrises and sunsets than the rig's (`LIGHT_RULE`) |
-| pixel snow | our six-armed flake; `MaxParticles` (thousands) caps the flakes drawn (`pixelSnowSettings`) |
+| pixel snow | the forge's six-armed crystal; `MaxParticles` (thousands) caps the flakes drawn (`pixelSnowSettings`) |
 | storm flash | a clap is seen at 0.65; one to four strokes, each a 12 ms rise and a 70 ms fall, 50 to 120 ms apart, each fainter; a cold light 40 to 160 m off and 60 to 120 m up; the dome takes 0.35 of it and the clouds more |
 | noise | each octave's lattice turned by a whole-number matrix and shifted, so no crease lines up (`OCTAVE_TURNS`) |
 
@@ -70,7 +72,8 @@ logged and never applied.
 
 - `src/systems/dynamicSkies/dynamicSkies.js` - the rule: hours, weather, seasons, moons, stars, clouds, fog, light,
   the storm's flash
-- `src/systems/dynamicSkies/dynamicSkiesRuntime.js`, `dynamicSkiesAssets.js` - the instance and the painted pictures
+- `src/systems/dynamicSkies/dynamicSkiesRuntime.js`, `dynamicSkiesAssets.js` - the instance, the painted noise and the
+  flake's address; `tools/sprite-forge/items/particles.py` - the flake's model
 - `src/render/dynamicSkiesRenderer.js` - `DynamicSkiesRenderer`, the pass
 - `src/render/dynamicSkiesBridge.js` - the clouds' state and the sky's moons
 - `test/systems/dynamicSkies.test.js` - the rule's tables as literals, the pass's uniforms, the band dither

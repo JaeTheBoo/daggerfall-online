@@ -1,0 +1,56 @@
+[
+  {
+    "name": "FORGE-PARTICLES-windfall-look-dropped",
+    "file": "src/systems/windfall/windfallPictures.js",
+    "old": "  return dfLook(await decode(await fetchBytes(path)), 0, 0);",
+    "new": "  return decode(await fetchBytes(path));",
+    "tests": [
+      "test/systems/ownwork4_windfall.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-PARTICLES-windfall-path",
+    "file": "src/systems/windfall/windfallPictures.js",
+    "old": "  Object.hasOwn(WINDFALL_PICTURES, name) ? WINDFALL_PICTURES[name] : null;",
+    "new": "  Object.hasOwn(WINDFALL_PICTURES, name) ? WINDFALL_PICTURES.snowflake : null;",
+    "tests": [
+      "test/systems/ownwork4_windfall.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-PARTICLES-splash-look-dropped",
+    "file": "src/systems/comeSailAway/csaPictures.js",
+    "old": "  return dfLook(await decode(await fetchBytes(SPLASH_PATH)), 0, 0);",
+    "new": "  return decode(await fetchBytes(SPLASH_PATH));",
+    "tests": [
+      "test/systems/comeSailAway/csa_own_assets.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-PARTICLES-splash-path",
+    "file": "src/systems/comeSailAway/csaPictures.js",
+    "old": "export const SPLASH_PATH = 'forge/particles/112395_0-0.png';",
+    "new": "export const SPLASH_PATH = 'forge/particles/splash.png';",
+    "tests": [
+      "test/systems/comeSailAway/csa_own_assets.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-PARTICLES-pixel-snow-path",
+    "file": "src/systems/studioArt/forgeOwnPictures.js",
+    "old": "export const PIXEL_SNOW_PATH = 'forge/particles/PixelSnow.png';",
+    "new": "export const PIXEL_SNOW_PATH = 'forge/particles/PixelSnow-0.png';",
+    "tests": [
+      "test/systems/dynamicSkies.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-PARTICLES-pixel-snow-root-ignored",
+    "file": "src/systems/dynamicSkies/dynamicSkiesAssets.js",
+    "old": "  return name === 'PixelSnow' ? forgeRenderUrl(PIXEL_SNOW_PATH, root) : null;",
+    "new": "  return name === 'PixelSnow' ? forgeRenderUrl(PIXEL_SNOW_PATH) : null;",
+    "tests": [
+      "test/systems/dynamicSkies.test.js"
+    ]
+  }
+]

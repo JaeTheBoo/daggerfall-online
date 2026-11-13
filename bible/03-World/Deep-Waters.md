@@ -32,11 +32,15 @@ Holes (`Ocean-Holes.md`).
   no place in it. A fish weighs Raw Fish's kilo at the Grey Mackerel's height, by the cube of its own, and costs its
   meat at Raw Fish's price plus 60 over its spawn weight. A catch saved under an old name takes its new one
   (`normalizeFishItems`).
-- **The fish's pictures** are ours (`src/systems/deepWater/fishArt.js`, by `src/art/ownPainter.js`), each under the
-  texture name its species reads and at the power-of-two size the sea samples. A fish is drawn in the shape it shows,
-  so `restoreIconAspect` gives its icon that shape. The sea's billboards take them through
-  `createFishPictures({ picture })`, painted in the page's idle slices (`src/systems/idleWork.js`); a species spawns
-  once its picture is up. The icons come through `installDeepWatersFishIcons`.
+- **The fish's pictures** are the sprite forge's renders (`tools/sprite-forge/items/fish.py`, rows in
+  `tools/sprite-forge/specs/pictures/fish.json`), one a species at `public/art/studio/forge/fish/<template>_0-0.png`:
+  each seen side-on, facing left, with its own fins, tail, markings, mouth and eye. A render is drawn in its
+  billboard's shape, round(height x aspect) wide, so it serves twice as it is. `installDeepWatersFishIcons` puts each
+  on the texture door as its item's icon, a stand-in of the template's archive, record 0 (`forgeStandIn`). The sea
+  takes the same picture off the door (`fishPicture`) through `createFishPictures({ picture })`, rows turned bottom-up
+  and edge-cleaned; a species spawns once its picture is up. No ramp is dark enough for the edge-cleaner to take.
+  Departure: the mod rounds its pictures to powers of two and gives the icon its shape back (RestoreIconAspect); a
+  render drawn at that shape needs neither.
 - **Foes** (`src/world/underwater/underwaterEnemies.js`, `src/scenes/deepWater/deepWatersEncounters.js`). Eleven types
   by depth band, from Slaughterfish in the shallows to the Lich past 0.85 of the depth, a rare boss in the deep, and
   treasure guards.

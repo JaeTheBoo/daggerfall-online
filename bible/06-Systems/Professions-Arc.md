@@ -152,8 +152,9 @@ chips fly from each strike. The Sickle reaps the patch's plants nearest the look
 are drawn back (`src/scenes/plantCut.js`) and throwing its leaves; an act ended before its last plant stands them
 again. The Basket's finds lie on the patch's ground (`src/scenes/gatherMarks.js`), and its free hand reaches for each,
 closes on it and lays it in; a find stepped on is crushed and lost. An Apothecary's Friend never bruises a patch. The
-knife's line lies along the body's top. The debris is the gathering's own art, drawn from numbers
-(`src/systems/gatherDebrisArt.js`).
+knife's line lies along the body's top. The debris is the gathering's own art: the sprite forge's renders of models of
+its own (`tools/sprite-forge/items/gather.py`), each in a canvas of its size's aspect, worn through
+`src/systems/gatherDebrisArt.js`.
 
 ## Rules
 
@@ -205,13 +206,14 @@ line that strains.
 - `src/scenes/gatherContact.js`, `src/scenes/gatherMarks.js` - where the look meets the work, the marks in the world
 - `src/scenes/treeShake.js`, `src/scenes/treeFall.js`, `src/scenes/plantCut.js` - the struck tree's shudder, its fall
   and breaking, the Sickle's cut plants; `src/systems/gatherDebrisArt.js` - the cut, chips, logs, branches, leaves,
-  dust, the Basket's finds and the Sickle's leaves
+  dust, the Basket's finds and the Sickle's leaves; `tools/sprite-forge/items/gather.py` - their models
 - `src/scenes/treeHost.js`, `src/scenes/mineHost.js`, `src/scenes/herbHost.js`, `src/scenes/huntHost.js`,
   `src/scenes/fishHost.js` - each profession's kind in the gathering host
 - `test/combat/toolforge.test.js`, `test/scenes/gathercontact.test.js` - the tools on their work, the look on the work
 - `test/systems/prof1_client.test.js`, `test/net/prof2_client.test.js`, `test/systems/prof4_client.test.js`,
   `test/systems/prof7_client.test.js`, `test/world/terrain/prof8_client.test.js` - each kind's act and host
 - `test/systems/gatherfeel.test.js`, `test/systems/profreticle.test.js` - the acts' sounds and marks
+- `test/systems/gather_debris_art.test.js` - the debris's renders and their door
 - `server-account/src/witnessTiles.js`, `src/net/witnessTileLaw.js`, `src/ui/witnessMapMark.js` - the witnessed ground's
   tiles, their law and the held map's wash
 - `server-account/src/professions.js`, `server-account/src/market.js`, `server-account/src/marks.js` - the service

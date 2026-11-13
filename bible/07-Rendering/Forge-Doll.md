@@ -91,6 +91,13 @@ hair never shows past the hood. A cloak's variants start past its inside's recor
 at its second, third and sixth variant, the man's robe at its first and the woman's at its second, as their hair
 masks show.
 
+**Roleplay & Realism: Items** (`tools/sprite-forge/rripics.py`). The mod's 280 pictures are drawn by this same
+pipeline at the names, sizes and places its index keeps (`06-Systems/Roleplay-Realism-Items.md`). The Hatchet and the
+Short Flail are the battleaxe and flail makes cut down, placed on the doll's fist as the battleaxe is. The light set is
+worn by the fitted bodies, warped onto the doll's outline and graded onto Daggerfall's shading of the matching piece:
+the jacket the cuirass's, the cap the helm's. Each cap's mask is the hair it covers. They go to
+`public/art/studio/forge/rri/` as `rri-<name>.png`, and the mod's own door wears them, not the studio.
+
 ## Rules
 
 - A picture is rendered from the forge's models. Only where Daggerfall's hand, body and head stand, and how its records
@@ -116,6 +123,7 @@ python -I tools/sprite-forge/dollweapons.py --ref /tmp/doll-ref.json --out publi
 python -I tools/sprite-forge/dollarmour.py --ref /tmp/doll-ref.json --fit
 python -I tools/sprite-forge/dollarmour.py --ref /tmp/doll-ref.json --out public/art/studio/forge/doll
 python -I tools/sprite-forge/dollclothes.py --ref /tmp/doll-ref.json --out public/art/studio/forge/doll
+python -I tools/sprite-forge/rripics.py --ref /tmp/doll-ref.json --out public/art/studio/forge/rri
 ```
 
 `dollclothes.py --bodies male:2 --templates 165,166` renders those again; all eight bodies take about half an hour.
@@ -127,6 +135,7 @@ python -I tools/sprite-forge/dollclothes.py --ref /tmp/doll-ref.json --out publi
 - `tools/sprite-forge/dollarmour.py`, `dollarmourrender.py` - the bodies' fit and the armour's render;
   `specs/doll-bodies.json`
 - `tools/sprite-forge/dollclothes.py` - the clothes' render, from the wardrobe's garments
+- `tools/sprite-forge/rripics.py` - Roleplay & Realism: Items' pictures; `test/systems/ownwork4_rriart.test.js`
 - `public/art/studio/forge/doll/` - the pictures
 - `src/systems/studioArt/forgeDollAsk.js` - the set's name a leather or chain piece is asked by; the clothing dyes a
   clothing picture answers

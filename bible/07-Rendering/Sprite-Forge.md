@@ -1499,10 +1499,22 @@ horse in a mounted animation (`layersOf`; `mountedAnims` lists a body's). The fi
 hand. The body, its head's shells, each class's gear, the wardrobe, the armour sets, what hangs (hung over the horse,
 above), the weapons worn and a slung shield are drawn mounted. A weapon or a shield in hand and an instrument are not (`weapon_anims`).
 
+**The cart's horse** (`tools/sprite-forge/carthorse.py`) is the Courser in its tack without reins, unridden: Horse
+Cart and Cargo's 45 pictures, five views standing and eight walk frames a view (`06-Systems/Horse-Cart-And-Cargo.md`).
+It is drawn at the billboard's own scale, 40 pixels a metre, so it stands as big as the 3D horse. The middle of its
+length stands on each picture's middle column, and the lowest hoof of a view's frames two rows over the foot. Its
+coat takes the riders' horse's grade; its mane and tail take the riding bay's black (`specs/RIDE-grade.json`), so a
+mount look finds its points. Seen whole, the saddle's leather is matte. Each picture carries its tack's mask in a
+`taCk` chunk, and the coat dye spares it (`src/systems/horse/horseArt.js` `horseDyeOptions`).
+
 ## The item forge
 
-The item forge renders pictures of things: each new item's (`06-Systems/Item-Art.md`), and those that once were painted
-in code (Climates & Calories', Foraging's, the Lockpick, Starfall Glass, the Weir Key and the Witches' Festival's).
+The item forge renders pictures of things: each new item's (`06-Systems/Item-Art.md`), Climates & Calories' food and
+gear, Foraging's tools, the Lockpick, Starfall Glass, the Weir Key, the Witches' Festival's, the fish, the towns'
+stand-in flats, the gathering debris, Aurum's coffer, Windfall's leaves and snowflakes, the dropped torch and the
+quiver. The cart's horse, the torch and lantern hands and Roleplay & Realism: Items' pieces are the forge's too, by
+their own scripts (`carthorse.py`, `fplantern.py`, `07-Rendering/Forge-Doll.md`).
+
 A model is a few dozen lines of meshes (`tools/sprite-forge/items/shapes.py`) and materials, each material a colour
 ramp (`specs/item-ramps.json`). It is built in metres, z up, with the eye before it. The eye is orthographic and looks
 down `ELEVATION` (38 degrees) on an item, or at a row's own angle: level for a billboard, square for a tool in a list.
@@ -1510,16 +1522,18 @@ down `ELEVATION` (38 degrees) on an item, or at a row's own angle: level for a b
 Each picture is rendered twice, four samples a texel's side (`tools/sprite-forge/items/kit.py`). The lit pass shows
 every surface white, so it gives the light. The flat pass gives each texel's material and its distance from the eye.
 A texel takes the material most of its samples show, and that material's ramp at their light. A crease darkens by how
-little of the world it sees. Where a part lies before another beyond what the near surface's own slope would give,
-the texel behind darkens, so the parts read apart (`SEAM_GAP`). The edge away from the light is sunk where the shape
-runs three texels deep. A stroke one or two texels across stays lit. Then the light is spread (`CONTRAST`) and the
-picture cut to what it draws. The lights ride the eye, so a thing is lit from the eye's upper left at any angle.
+little of the world it sees.
+
+Where a part lies before another beyond what the near surface's own slope would give, the texel behind darkens, so the
+parts read apart (`SEAM_GAP`). A level top steps cot(elevation) texels nearer each row, so under a low eye a slope that
+steep is still a slope, never a seam (`STEEPEST` caps it). The edge away from the light is sunk where the shape runs
+three texels deep. A stroke one or two texels across stays lit. Then the light is spread (`CONTRAST`) and the picture
+cut to what it draws. The lights ride the eye, so a thing is lit from the eye's upper left at any angle.
 
 A material may carry other ramps, each where its node mask passes a half and laid in order (stripes over a belly, spots,
-rings, labels), a relief, a glow,
-crisp facets (`steps`) or a light of its own (`dim`). A spoiled food is its fresh model at a stage of `SPOIL`. The
-stage draws its colours toward a sick green-grey and grows mould over its surface. Renders are deterministic: a model
-draws its randomness from the row's seed.
+rings, labels), a relief, a glow, crisp facets (`steps`) or a light of its own (`dim`). A spoiled food is its fresh model at a stage of `SPOIL`. The
+stage draws its colours toward a sick green-grey and grows mould over its surface. A model draws its randomness from the
+row's seed, so a render repeats; Cycles' sampling may move a few texels between machines.
 
 `python -I tools/sprite-forge/itempics.py --out public/art/studio/forge/items` renders the items, their rows and sizes
 from `specs/items.json` (`node tools/sprite-forge/itemSpecs.mjs` writes it from the item table). `--set pictures --out
@@ -1544,6 +1558,7 @@ python -I tools/sprite-forge/forge.py --spec tools/sprite-forge/specs/488.json -
 python -I tools/sprite-forge/forge.py --spec tools/sprite-forge/specs/488.json --out /tmp/forge-488
 python -I tools/sprite-forge/layers.py --body male --out public/art/studio/forge/layers
 python -I tools/sprite-forge/layers.py --body female --out public/art/studio/forge/layers
+python -I tools/sprite-forge/carthorse.py --out public/art/studio/forge/horse
 ```
 
 `python -I tools/sprite-forge/forgepoints.py --body male` writes that body's points for every animation the index

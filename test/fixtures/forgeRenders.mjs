@@ -49,3 +49,12 @@ export async function assertForgeStandIn(entry, { archive, record, frame = 0, pa
   assert.deepEqual([...bytes.subarray(0, 64)], [...forgeRender(path).bytes.subarray(0, 64)], `${path}: its own render`);
   if (asked) assert.ok(asked.includes(path), `${path}: fetched by its path`);
 }
+
+/** The browser's decode (createImageBitmap and OffscreenCanvas) answered in node, for a test that drives a door with
+ *  no decode of its own, as the game does. Answers the restore. */
+export function browserDecode() {
+  const had = { createImageBitmap: globalThis.createImageBitmap, OffscreenCanvas: globalThis.OffscreenCanvas };
+  globalThis.createImageBitmap = async (blob) => readPng(new Uint8Array(await blob.arrayBuffer()));
+  globalThis.OffscreenCanvas = class { constructor() { this.img = null; } getContext() { return { drawImage: (img) => { this.img = img; }, getImageData: () => this.img }; } };
+  return () => Object.assign(globalThis, had);
+}

@@ -37,10 +37,11 @@ const MODE_OF = Object.freeze({
   storm: DEBUG_MODE.storm,
 });
 
-// The three pictures are our own, painted on the first outdoor frame (systems/windfall/windfallPictures.js).
+// The three pictures are the sprite forge's renders, fetched on the first outdoor frame
+// (systems/windfall/windfallPictures.js).
 async function defaultPicture(name) {
-  const { paintWindfallPicture } = await import('../systems/windfall/windfallPictures.js');
-  return paintWindfallPicture(name);
+  const { loadWindfallPicture } = await import('../systems/windfall/windfallPictures.js');
+  return loadWindfallPicture(name);
 }
 
 /**

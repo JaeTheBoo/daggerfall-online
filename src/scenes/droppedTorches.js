@@ -10,8 +10,8 @@
 // HandheldTorchesEnemyLight (0x4370-0x4555) and
 // HandheldTorchesEnemyParticleEmitter (0x4588-0x4667).
 //
-// WHAT A DROPPED LIGHT IS: a billboard of TEXTURE.112358 (the mod's
-// own art; the candles are TEXTURE.210's, rebuilt from the player's files, NO-BETHESDA2) - record 0 a torch, 1 a candle, 2 a holy candle,
+// WHAT A DROPPED LIGHT IS: a billboard of TEXTURE.112358 (the torch the
+// sprite forge's renders; the candles TEXTURE.210's, rebuilt from the player's files) - record 0 a torch, 1 a candle, 2 a holy candle,
 // +10 doused when it lands under a dungeon's water - a point light for
 // the lit ones (the player torch's colour; the range shrinking with the
 // time left) and, for a torch, a burning loop; a TIME in seconds (the
@@ -118,7 +118,7 @@ export function createDroppedTorches({
   const frames = new Map();   // record -> { count, size: {w,h} } once its textures are up
   const framesLoading = new Map();
 
-  /** The archive's records, uploaded from the set's pictures (OWN-WORK4: ours, and the candles rebuilt): frames until one is missing; the lit records' emission masks white (`_Emission` twins). */
+  /** The archive's records, uploaded from the set's pictures (the forge's renders, and the candles rebuilt): frames until one is missing; the lit records' emission masks white (`_Emission` twins, each its frame). */
   function ensureRecord(record) {
     if (frames.has(record)) return frames.get(record);
     if (!framesLoading.has(record)) {
@@ -523,6 +523,6 @@ export function createDroppedTorches({
  *  in the shape `uploadTexture` reads - `{ width, height, colors }`. */
 async function defaultLoadTexture(record, frame) {
   if (!vendoredTexture(`${DROPPED_ARCHIVE}_${record}-${frame}.png`)) return null;   // the probe's miss, known (FIELD 2026-09-27: handheldTorches.js)
-  const pic = await torchPicture(`${DROPPED_ARCHIVE}_${record}-${frame}`);   // A candle's is rebuilt from the player's TEXTURE.210; OWN-WORK4: a torch's is ours
+  const pic = await torchPicture(`${DROPPED_ARCHIVE}_${record}-${frame}`);   // A candle's is rebuilt from the player's TEXTURE.210; a torch's is the forge's render
   return pic && toColor32(pic);
 }

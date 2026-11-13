@@ -16,5 +16,6 @@ def model(fn):
 
 def load_all():
     """Import every module of models, so each registers."""
-    from . import food, foraging, gems, goods, hides, materials, papers, survival, trinkets  # noqa: F401
+    from . import (coffer, fish, food, foraging, gather, gems, goods, hides, materials, papers, quiver,  # noqa: F401
+                   particles, standins, survival, torches, trinkets)
     return MODELS

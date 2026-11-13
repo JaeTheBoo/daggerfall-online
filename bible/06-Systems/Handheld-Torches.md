@@ -4,7 +4,7 @@ A port of the DFU mod **Handheld Torches** 1.4.1 by RedRoryOTheGlen: a lit torch
 occupies a hand, so drawing a weapon with no free hand puts it out. The player sees a first-person hand holding the lit
 torch or lantern, can light, douse, drop and throw lights with keys, and can set foes alight with a thrown torch. A lit
 lantern hangs at the waist by default. The law is the mod's IL, read method by method (the DLL carries no source);
-the pictures are our own, and the release's record is in `01-Overview/Own-Work.md`.
+the pictures are the sprite forge's renders, and the release's record is in `01-Overview/Own-Work.md`.
 
 ## How it works
 
@@ -33,21 +33,27 @@ sheathe, moving between them; a candle has no sprite. Ambidexterity puts it in t
 torch's light with it. Bob follows Weapon Widget's law; Inertia and Step are off as the mod ships them. With
 `Presentation.Tint` on, the hand takes the room's light as the weapon does; off, its own colours.
 
-**The pictures** (`src/systems/handheldTorchesArt.js`) are recipes for our painter: the hand with a torch (90 x 205)
-and with a lantern (110 x 138), the torch on the floor (31 x 34) and doused, four frames each, played at the mod's
-`ANIMATION_TIME`. A lit floor frame's `_Emission` twin is the frame. The doused candle and holy candle are our rule
-over the player's lit candle (`dousedCandle`). The twenty lit candle frames are Daggerfall's TEXTURE.210 records 3
-and 4, built from specs (`src/systems/handheldTorchesDerived.json`). Nothing is fetched.
+**The pictures** (`src/systems/handheldTorchesArt.js` `TORCH_ART`) are the sprite forge's renders under
+`forge/torches/`, at the mod's records and sizes: the hand with a torch (90 x 205) and with a lantern (110 x 138), four
+frames each, and the torch on the floor (31 x 34), four frames lit and one doused. The floor torch is an item model
+(`tools/sprite-forge/items/torches.py`): a pine haft, a pitch-soaked rag head and a flame that leans and reaches in its
+own way each frame. The hands are the held layers laid flat over the bare glove (`fplantern.py --flat`). The door
+fetches a render, snaps it to the player's palette with no grain (`forgeTorchPicture`) and plays the frames at the mod's
+`ANIMATION_TIME`. A lit floor frame's `_Emission` twin is the frame.
+
+The doused candle and holy candle are our rule over the player's lit candle (`dousedCandle`). The twenty lit candle
+frames are Daggerfall's TEXTURE.210 records 3 and 4, built from specs (`src/systems/handheldTorchesDerived.json`).
 
 **The throw's arc** (`Throwing.ShowTrajectory`). While a throw winds up, the flight's own arc (`throwArcPoints`,
 without the throw's random spread) is drawn as dots through the last frame's camera, the landing marked larger
 (`src/systems/torchArc.js`), in either lane and view.
 
-**The forge's torch hand.** The torch's four frames are the first-person forge's (`07-Rendering/First-Person-Forge.md`):
-the forge's left arm closed on a torch, in the gauntlets worn, dyed as the fists' are (`src/combat/heldForge.js`
-`torchSprites`). The component asks its sprite door (`loadSprite`) and a look (`spriteKey`): new gauntlets load the
-frames again, each look its own texture. Where the forge has no frame, the mod's stands. The lantern keeps the mod's
-frames: by default it hangs at the waist, and no hand holds it.
+**The forge's held hand.** The torch's and the lantern's frames are the first-person forge's layers
+(`07-Rendering/First-Person-Forge.md`): the forge's left arm closed on a torch (`fptorch.py`) or on a lantern's grip
+(`fplantern.py`), in the gauntlets worn, dyed as the fists' are (`src/combat/heldForge.js` `torchSprites`,
+`HELD_RECORDS`). The lantern is the hip lantern's make, an iron cage with amber panes and a candle whose flame moves
+each frame. The component asks its sprite door (`loadSprite`) and a look (`spriteKey`): new gauntlets load the frames
+again, each look its own texture. Where the forge has no layer, or one not the record's size, the flat render stands.
 
 **Dropped lights, the thrown torch, burning foes** (`src/scenes/droppedTorches.js` `createDroppedTorches`). Each host
 owns one pool: billboards of TEXTURE.112358 with a point light whose range falls with the time left, a burning loop for
@@ -107,8 +113,12 @@ The mod reads DFU's `PlayerEntity.LightSource`, `WeaponManager.Sheathed` and `Us
 ## Code and tests
 
 - `src/systems/handheldTorches.js` - the component: hand law, keys, sprite, settings; `src/combat/heldForge.js` - the
-  forge's torch hand; `test/combat/held_forge.test.js` - its layers, its door and the reload on new gauntlets
-- `src/systems/handheldTorchesArt.js` - our pictures; `src/systems/torchArc.js` - the arc
+  forge's torch and lantern hand; `test/combat/held_forge.test.js` - their layers, their door and the reload on new
+  gauntlets
+- `src/systems/handheldTorchesArt.js` - the renders' paths and the doused candles' rule; `src/systems/torchArc.js` - the
+  arc
+- `tools/sprite-forge/fptorch.py`, `tools/sprite-forge/fplantern.py`, `tools/sprite-forge/items/torches.py`,
+  `tools/sprite-forge/specs/pictures/torches.json` - the renders
 - `src/scenes/droppedTorches.js` - dropped and thrown lights, burning foes
 - `src/systems/playerTorch.js`, `src/systems/lanternSwing.js` - the light's offset, the lantern at the waist and its
   swing

@@ -36,7 +36,11 @@ Every frame, outdoors and in, as `WindMod.Update` runs wherever the player is:
   set by their peak, a passage by its RMS. At the mod's volumes they sit by Daggerfall's own wind: a gust at 0.44 of the
   0.5 default reads -22 to -29 on `src/audio/synth/dsp.js` `loudnessOf`, -23 at the middle, DAGGER.SND's wind -24 to
   -29.
-- **Pictures:** the leaf sheets and the snow's flake are painted (`src/systems/windfall/windfallPictures.js`).
+- **Pictures:** the sprite forge's renders (`tools/sprite-forge/items/particles.py`), fetched on the first outdoor
+  frame and snapped to the player's palette (`src/systems/windfall/windfallPictures.js`). A sheet holds 64 leaves, eight
+  a side: oak, maple, birch, elm, linden and willow. Each is cupped about a paler midrib, on its stalk, and tumbled its
+  own way; some show their paler undersides. The fall sheet lays the same leaves at the same tumbles in reds, golds and
+  russet, a few blotched darker. The flake is a six-armed crystal, each arm ridged and branched.
 - **Particles:** gust leaves blow from upwind, ambient leaves drift down, and in winter under a winter set snow comes
   off the boughs. Each is the mod's emitter, drawn on the CPU as one instanced cutout draw (at most 800, 300 and 1800).
 
@@ -92,7 +96,8 @@ Departures:
 
 - `src/systems/windfall.js` - planner, weights, state machine (`createWindfall`, `windfallSettings`, `windfallOn`)
 - `src/systems/windfallEffects.js` - sound scheduling, particle flows, the clips' load
-- `src/systems/windfall/` - our clips and pictures
+- `src/systems/windfall/` - our clips, and the pictures' loader
+- `tools/sprite-forge/items/particles.py` - the leaves' and the flake's models
 - `src/render/windfallSway.js` - the vertex wind chunk, a batch's share, the anchor
 - `src/render/windfallParticles.js` - the three particle systems
 - `src/scenes/windfallHost.js` - `createWindfallHost`, built by `src/scenes/world.js` and `src/scenes/exterior.js`; ticked
