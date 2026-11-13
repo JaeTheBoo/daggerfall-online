@@ -107,6 +107,14 @@ const PAST_NEXT = Object.freeze({
     LIMIT ?4`,
 });
 
+/** The account row's own word of its tiers (rankLaw.js rankTiersOf), written beside rank_tiers: the titles and glyphs a
+ *  tier grants are read off the row the token's mint already reads. */
+const TIERS_ON_ROW = `UPDATE players SET rank_tiers = (
+  SELECT group_concat(word, ' ') FROM (
+    SELECT substr(track, 1, 1) || tier AS word FROM rank_tiers WHERE player_id = ?1 ORDER BY track
+  )
+) WHERE id = ?1`;
+
 /**
  * Tiers reached, kept: each account past its next tier holds the highest it has reached, never less. Found while the
  * count is catching up, it is kept as told, so it is not announced. Answers how many changed.
@@ -120,7 +128,7 @@ export async function findTiers(ctx, env, live) {
     const rows = (await ctx.db.prepare(PAST_NEXT[track]).bind(line[0], line[1], line[2], RANK_FOUND_MAX).all()).results ?? [];
     if (!rows.length) continue;
     await ctx.db.batch(
-      rows.map((/** @type {any} */ row) =>
+      rows.flatMap((/** @type {any} */ row) => [
         ctx.db
           .prepare(
             `INSERT INTO rank_tiers (player_id, track, tier, at, told) VALUES (?1, ?2, ?3, ?4, ?5)
@@ -128,7 +136,8 @@ export async function findTiers(ctx, env, live) {
              WHERE excluded.tier > rank_tiers.tier`,
           )
           .bind(row.id, track, rankTierOf(Number(row.pts), line), ctx.nowS, live ? 0 : 1),
-      ),
+        ctx.db.prepare(TIERS_ON_ROW).bind(row.id),
+      ]),
     );
     n += rows.length;
   }

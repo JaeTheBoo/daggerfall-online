@@ -7,16 +7,21 @@ export const RANK_TIERS = Object.freeze(['Bronze', 'Silver', 'Gold']);
 /** Each tier's colour, 0xRRGGBB: its Discord role's, and its name's in the game. */
 export const RANK_TIER_COLOURS = Object.freeze([0xcd7f32, 0xc0c7cf, 0xe6c35a]);
 
-/** The two tracks: their thresholds' defaults and how a board says them. A tier's words are each face's own: the game's
- *  through its text core (ui/playerBadge.js), Discord's beside the bot (server-account/src/ranks.js RANK_TITLES). */
+/** The two tracks: each tier's title and glyph word in the game's vocabulary (net/identityToken.js TITLES, GLYPHS), the
+ *  thresholds' defaults and how a board says them. A tier's words are each face's own: the game's through its text core
+ *  (ui/playerBadge.js), Discord's beside the bot (server-account/src/ranks.js RANK_TITLES). */
 export const RANK_TRACKS = Object.freeze({
   activity: Object.freeze({
     name: 'Activity',
+    keys: Object.freeze(['wayfarer', 'pathfinder', 'livinglegend']),
+    glyphs: Object.freeze(['compassbronze', 'compasssilver', 'compassgold']),
     defaults: Object.freeze([25, 100, 300]),
     unit: 'hours played',
   }),
   market: Object.freeze({
     name: 'Market',
+    keys: Object.freeze(['peddler', 'trader', 'marketmagnate']),
+    glyphs: Object.freeze(['coinbronze', 'coinsilver', 'coingold']),
     defaults: Object.freeze([10_000, 100_000, 1_000_000]),
     unit: 'silver sold',
   }),
@@ -42,3 +47,41 @@ export function rankThresholds(track, raw) {
 
 /** The tier `points` has reached: 0 none, 1 to 3 the tiers. @param {number} points @param {readonly number[]} thresholds */
 export const rankTierOf = (points, thresholds) => thresholds.filter((line) => points >= line).length;
+
+/** Every rank title and glyph word, the vocabulary's. */
+export const RANK_TITLE_KEYS = Object.freeze(RANK_TRACK_KEYS.flatMap((track) => RANK_TRACKS[track].keys));
+export const RANK_GLYPH_KEYS = Object.freeze(RANK_TRACK_KEYS.flatMap((track) => RANK_TRACKS[track].glyphs));
+
+/**
+ * The tiers an account holds, read off its row's `rank_tiers` word: each track's first letter and its tier ('a2 m1').
+ * A track missing, or a word that is not one, reads as no tier.
+ * @param {unknown} word @returns {Record<RankTrack, number>}
+ */
+export function rankTiersOf(word) {
+  const out = { activity: 0, market: 0 };
+  for (const part of String(word ?? '').split(' ')) {
+    const track = RANK_TRACK_KEYS.find((key) => key[0] === part[0]);
+    const tier = Number(part.slice(1));
+    if (track && part.length === 2 && tier >= 1 && tier <= RANK_TIERS.length) out[track] = tier;
+  }
+  return out;
+}
+/** The rank titles an account holds: every tier's on a track up to the one reached, so a Gold player may still wear
+ *  Bronze's. @param {unknown} word */
+export const rankTitlesHeld = (word) => {
+  const tiers = rankTiersOf(word);
+  return RANK_TRACK_KEYS.flatMap((track) => RANK_TRACKS[track].keys.slice(0, tiers[track]));
+};
+/** The rank glyphs true of an account: each track's highest tier's alone. @param {unknown} word */
+export const rankGlyphsHeld = (word) => {
+  const tiers = rankTiersOf(word);
+  return RANK_TRACK_KEYS.filter((track) => tiers[track] > 0).map((track) => RANK_TRACKS[track].glyphs[tiers[track] - 1]);
+};
+/** A worn title's rank tier, 1 to 3, or 0 for a title that is not a rank's: what paints the wearer's name. */
+export const rankTierOfTitle = (/** @type {unknown} */ key) => {
+  for (const track of RANK_TRACK_KEYS) {
+    const at = RANK_TRACKS[track].keys.indexOf(/** @type {string} */ (key));
+    if (at >= 0) return at + 1;
+  }
+  return 0;
+};

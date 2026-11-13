@@ -13,6 +13,7 @@
 // holds it to the service's own table, so the two cannot drift apart unnoticed.
 //
 // Pure but for the text core: no DOM. Not a DFU member - Daggerfall Unity has no accounts. Ledger A (COLLECTIONS-II).
+import { RANK_TRACKS, RANK_TRACK_KEYS } from '../../net/rankLaw.js'; // the ranks' titles and glyphs, and how each is earned
 import { t, intlLocale } from '../../systems/textManager.js';
 import { marksText } from '../../net/marksLaw.js'; // GUILD-SHOP: a price in silver
 import { guildWareOf } from '../../net/guild/guildShopLaw.js'; // GUILD-SHOP: a guild shop ware's price
@@ -71,6 +72,7 @@ export const WARDROBE_SOURCES = Object.freeze([
   wordPair('guild', () => t('coll.src.guild', 'The Guild Shop')), // GUILD-SHOP: bought for silver on the Guild window's Shop page
   wordPair('shop', () => t('coll.src.shop', 'The Shop')), // SHOP: the pause face's shop, its pre-alpha wares
   wordPair('discord', () => t('coll.src.discord', 'The Courier’s Cabinet')), // bought with Seals, earned by play in Discord
+  wordPair('ranks', () => t('coll.src.ranks', 'The Ranks')), // earned by hours played and silver sold (net/rankLaw.js)
   wordPair('patrons', () => t('coll.src.patrons', 'Patrons')),
   wordPair('staff', () => t('coll.src.staff', 'The Game’s Staff')),
   wordPair('bestowed', () => t('coll.src.bestowed', 'Bestowed by Name')),
@@ -266,6 +268,34 @@ const cabinet = (/** @type {string} */ id) => () =>
     'Buy it for {seals, number} Seals in the Courier’s Cabinet in Discord. Earn Seals by playing the games there.',
     { seals: sealWareOf(id)?.seals ?? 0 },
   );
+/** THE RANKS: a tier's words of how - its track's default threshold (net/rankLaw.js; the service's config may set
+ *  others), and that a tier is kept. */
+const rankHow = (/** @type {'activity'|'market'} */ track, /** @type {number} */ tier) => () =>
+  track === 'activity'
+    ? t('coll.how.rankActivity', 'Play {hours, number} hours on your account. A rank is kept for good.', {
+        hours: RANK_TRACKS.activity.defaults[tier - 1],
+      })
+    : t(
+        'coll.how.rankMarket',
+        'Sell {silver, number} silver of goods to other players at the market. A rank is kept for good.',
+        {
+          silver: RANK_TRACKS.market.defaults[tier - 1],
+        },
+      );
+/** A rank's glyph: the highest tier reached on its track shows. */
+const rankGlyphHow = (/** @type {'activity'|'market'} */ track, /** @type {number} */ tier) => () =>
+  `${rankHow(track, tier)()} ${t('coll.how.rankGlyph', 'Your highest rank on each track shows beside your name.')}`;
+/** The ranks' entries of a kind, each tier's on each track. */
+const rankEntries = (/** @type {'keys'|'glyphs'} */ kind) =>
+  Object.fromEntries(
+    RANK_TRACK_KEYS.flatMap((track) =>
+      RANK_TRACKS[track][kind].map((key, i) => [
+        key,
+        E('ranks', 'open', (kind === 'keys' ? rankHow : rankGlyphHow)(track, i + 1)),
+      ]),
+    ),
+  );
+
 /** A Tidebound piece's words of how - alone at its price, or with the four others in the Tidebound Set. */
 const cabinetPiece = (/** @type {string} */ key) => () =>
   t(
@@ -586,6 +616,7 @@ export const WARDROBE = Object.freeze({
     heartwaker: E('pass', 'pass', passReward('title:heartwaker'), S1),
     numidiumecho: E('pass', 'pass', passReward('title:numidiumecho'), S1),
     veilcourier: E('discord', 'cabinet', cabinet('dc-title-veilcourier')),
+    ...rankEntries('keys'),
   }),
   aura: Object.freeze({
     dagonfire: E('broker', 'open', broker('aura:dagonfire'), {
@@ -771,6 +802,7 @@ export const WARDROBE = Object.freeze({
     tonalfork: E('pass', 'pass', passReward('glyph:tonalfork'), S1),
     cog: E('pass', 'pass', passReward('glyph:cog'), S1),
     waxseal: E('discord', 'cabinet', cabinet('dc-glyph-waxseal')),
+    ...rankEntries('glyphs'),
   }),
   // ARMORY (bible/04-Characters/Aura-Armory.md section 4): the Dagonfire line the Sigil Broker sells, the Eternal line the shop
   armory: Object.freeze(

@@ -99,6 +99,12 @@ export const GLYPH_LABEL = localizedTable({   // L10N4: each word a getter, read
   tonalfork: () => t('account.glyph.tonalfork', 'Tonal Fork'),   // STOREFRONT: the Battle Pass's two
   cog: () => t('account.glyph.cog', 'Dwemer Cog'),
   waxseal: () => t('account.glyph.waxseal', 'Courier’s Seal'),   // the Courier's Cabinet's, bought with Seals in Discord
+  compassbronze: () => t('account.glyph.compassbronze', 'Bronze Compass'),   // the ranks': activity's three tiers, then the market's
+  compasssilver: () => t('account.glyph.compasssilver', 'Silver Compass'),
+  compassgold: () => t('account.glyph.compassgold', 'Gold Compass'),
+  coinbronze: () => t('account.glyph.coinbronze', 'Bronze Coin'),
+  coinsilver: () => t('account.glyph.coinsilver', 'Silver Coin'),
+  coingold: () => t('account.glyph.coingold', 'Gold Coin'),
 });
 
 /** ACC4: THE TWO FACTS MAC ASKED FOR, as words. Pure, so node pins

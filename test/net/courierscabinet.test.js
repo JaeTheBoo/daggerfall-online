@@ -60,7 +60,9 @@ test("COURIER'S CABINET the vocabularies: every ware's codes are its kind's word
   assert.deepEqual(keysOf('glyph'), ['waxseal']);
   assert.deepEqual(keysOf('icon'), ['courier', 'tidecompass']);
   assert.deepEqual(keysOf('armory'), [...TIDEBOUND_PIECES]);
-  assert.deepEqual([TITLES.at(-1), AURAS.slice(-2), GLYPHS.at(-1), ICONS.slice(-2)], ['veilcourier', ['eltherictide', 'veilwake'], 'waxseal', ['courier', 'tidecompass']]);
+  // the cabinet's words were last when they came; the ranks' joined after them
+  const beforeRanks = (/** @type {readonly string[]} */ list, /** @type {string} */ first) => list.slice(0, list.indexOf(first)).at(-1);
+  assert.deepEqual([beforeRanks(TITLES, 'wayfarer'), AURAS.slice(-2), beforeRanks(GLYPHS, 'compassbronze'), ICONS.slice(-2)], ['veilcourier', ['eltherictide', 'veilwake'], 'waxseal', ['courier', 'tidecompass']]);
   for (const k of [...keysOf('title'), ...keysOf('aura'), ...keysOf('icon')]) assert.match(k, /^[a-z]{1,12}$/, `${k}: a token's word`);
 });
 
