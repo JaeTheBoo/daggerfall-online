@@ -2513,7 +2513,6 @@
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
-   "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel_l",
@@ -2584,6 +2583,7 @@
    "casual_dress",
    "formal_eodoric_drape",
    "plain_robes_hooded_drape",
+   "scabbard_dagger_mithril_l",
    "shoes",
    "short_tunic_plated",
    "under_dwarven"
@@ -15926,8 +15926,10 @@
    "casual_dress",
    "formal_eodoric_drape",
    "plain_robes_hooded_drape",
+   "scabbard_dagger_mithril_l",
    "shoes",
    "short_tunic_plated",
+   "slung_shield_tower_adamantium",
    "under_dwarven"
   ],
   "ac824d62dc13": [
@@ -16185,7 +16187,6 @@
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
-   "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel_l",
@@ -16256,7 +16257,6 @@
    "slung_shield_round_plain",
    "slung_shield_round_silver",
    "slung_shield_round_steel",
-   "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
