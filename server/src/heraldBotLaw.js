@@ -24,29 +24,29 @@ export const HERALD_LANE_MAX = 63;
 
 const SNOWFLAKE_RE = /^\d{15,21}$/;
 const ID_HEX_RE = /^[0-9a-f]{32}$/;
-const isObj = (/** @type {unknown} */ o) => !!o && typeof o === 'object' && !Array.isArray(o);
+const isObj = (/** @type {unknown} */ value) => !!value && typeof value === 'object' && !Array.isArray(value);
 
-/** A pin the map can place, or false. @param {unknown} p */
-export function heraldPinOk(p) {
-  if (p === null) return true;
-  if (!isObj(p)) return false;
-  const q = /** @type {any} */ (p);
-  if (!Number.isSafeInteger(q.lane) || q.lane < 0 || q.lane > HERALD_LANE_MAX) return false;
-  const placed = Number.isFinite(q.px) && Number.isFinite(q.py);
-  const station = typeof q.station === 'string' && q.station.length > 0 && q.station.length <= 40;
-  if (q.station !== undefined && !station) return false;
+/** A pin the map can place, or false. @param {unknown} pin */
+export function heraldPinOk(pin) {
+  if (pin === null) return true;
+  if (!isObj(pin)) return false;
+  const at = /** @type {any} */ (pin);
+  if (!Number.isSafeInteger(at.lane) || at.lane < 0 || at.lane > HERALD_LANE_MAX) return false;
+  const placed = Number.isFinite(at.px) && Number.isFinite(at.py);
+  const station = typeof at.station === 'string' && at.station.length > 0 && at.station.length <= 40;
+  if (at.station !== undefined && !station) return false;
   return placed || station;
 }
 
-/** Whether a post is one this law takes. @param {any} p */
-export function heraldPostValid(p) {
-  if (!isObj(p) || p.v !== HERALD_POST_V || !ID_HEX_RE.test(String(p.id))) return false;
-  if (!Number.isSafeInteger(p.at) || p.at <= 0) return false;
-  if (!Object.hasOwn(HERALD_FAMILIES, p.family) || !SNOWFLAKE_RE.test(String(p.channel))) return false;
-  const card = p.card;
+/** Whether a post is one this law takes. @param {any} post */
+export function heraldPostValid(post) {
+  if (!isObj(post) || post.v !== HERALD_POST_V || !ID_HEX_RE.test(String(post.id))) return false;
+  if (!Number.isSafeInteger(post.at) || post.at <= 0) return false;
+  if (!Object.hasOwn(HERALD_FAMILIES, post.family) || !SNOWFLAKE_RE.test(String(post.channel))) return false;
+  const card = post.card;
   if (!isObj(card) || !Array.isArray(card.embeds) || card.embeds.length !== 1 || !isObj(card.embeds[0])) return false;
   if (card.content !== undefined && typeof card.content !== 'string') return false;
-  return heraldPinOk(p.pin ?? null);
+  return heraldPinOk(post.pin ?? null);
 }
 
 /** A card's id: its family and body hashed, so the same card sent again is the same post. */

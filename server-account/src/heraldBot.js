@@ -34,8 +34,8 @@ export function heraldPins(post) {
   if (!post.pin) return null;
   const { lane, px, py, station } = post.pin;
   const e = /** @type {any} */ ({ family: post.family, lane, px, py, station, live: true });
-  const p = pinPlace(e);
-  return p ? [{ n: 1, e, x: p.x, y: p.y, exact: p.exact, live: true }] : null;
+  const place = pinPlace(e);
+  return place ? [{ n: 1, e, x: place.x, y: place.y, exact: place.exact, live: true }] : null;
 }
 
 /** Whom the post may ping: the one role its content names, or no one, whatever the card's own allowed_mentions say. */
@@ -50,7 +50,7 @@ export function heraldMentions(/** @type {{ content?: string }} */ card) {
  * @param {{ db: any, nowS: number, subtle: SubtleCrypto }} ctx @param {any} env @param {Uint8Array} bytes @param {unknown} sig
  * @param {{ fetchFn?: (url: string, init: any) => Promise<Response> }} [io]
  */
-export async function takeHeraldPost(ctx, env, bytes, sig, io = {}) {
+export async function takeHeraldPost(ctx, env, bytes, sig, options = {}) {
   const opened = await openHeraldPost(bytes, sig, await gatePublicKey(env, ctx.subtle), {
     subtle: ctx.subtle,
     nowMs: ctx.nowS * 1000,
@@ -60,7 +60,7 @@ export async function takeHeraldPost(ctx, env, bytes, sig, io = {}) {
   if (!botOn(env)) return { error: 'herald-no-bot' };
   if (await ctx.db.prepare('SELECT 1 AS y FROM herald_posts WHERE id = ?1').bind(post.id).first())
     return { ok: true, posted: false };
-  const fetchFn = io.fetchFn ?? ((u, i) => globalThis.fetch(u, i));
+  const fetchFn = options.fetchFn ?? ((url, init) => globalThis.fetch(url, init));
   const pins = heraldPins(post);
   /** @type {Uint8Array|null} */
   let png = null;
@@ -76,16 +76,16 @@ export async function takeHeraldPost(ctx, env, bytes, sig, io = {}) {
     allowed_mentions: heraldMentions(post.card),
   };
   const path = `/channels/${post.channel}/messages`;
-  const r = png
+  const sent = png
     ? await discordUpload(env, fetchFn, path, { ...message, attachments: [{ id: 0, filename: HERALD_MAP_NAME }] }, [
         { name: HERALD_MAP_NAME, type: 'image/png', bytes: png },
       ])
     : await discordApi(env, fetchFn, 'POST', path, message);
-  if (!r.ok) return { error: r.down ? 'herald-down' : 'herald-refused' };
+  if (!sent.ok) return { error: sent.down ? 'herald-down' : 'herald-refused' };
   await ctx.db.batch([
     ctx.db
       .prepare('INSERT OR IGNORE INTO herald_posts (id, at, channel, message) VALUES (?1, ?2, ?3, ?4)')
-      .bind(post.id, ctx.nowS, post.channel, String(r.json?.id ?? '')),
+      .bind(post.id, ctx.nowS, post.channel, String(sent.json?.id ?? '')),
     ctx.db
       .prepare('DELETE FROM herald_posts WHERE id IN (SELECT id FROM herald_posts WHERE at < ?1 LIMIT ?2)')
       .bind(ctx.nowS - HERALD_KEEP_S, HERALD_SWEEP_ROWS),

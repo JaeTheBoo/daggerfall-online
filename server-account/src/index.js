@@ -1033,8 +1033,8 @@ const service = {
         if (request.method !== 'POST') return no('method', 405, origin);
         const bytes = await readCapped(request, HERALD_POST_MAX_BYTES);
         if (!bytes) return no('too-large', 413, origin);
-        const r = await takeHeraldPost(ctx, env, new Uint8Array(bytes), request.headers.get(HERALD_POST_SIG_HEADER));
-        return 'error' in r ? no(r.error, HERALD_STATUS[/** @type {keyof typeof HERALD_STATUS} */ (r.error)] ?? 400, origin) : json(r, 202, origin);
+        const taken = await takeHeraldPost(ctx, env, new Uint8Array(bytes), request.headers.get(HERALD_POST_SIG_HEADER));
+        return 'error' in taken ? no(taken.error, HERALD_STATUS[/** @type {keyof typeof HERALD_STATUS} */ (taken.error)] ?? 400, origin) : json(taken, 202, origin);
       }
       // STAFF-PANEL5-HIDDEN (staffHidden.js): A HIDDEN STAFF SUBJECT ENTERED A PRIVATE HOME - the relay's note, proven by its
       // signature over the exact bytes (the grants' measure's kind of door), written to the staff audit log

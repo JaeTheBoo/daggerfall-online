@@ -34,7 +34,7 @@ export async function discordApi(env, fetchFn, method, path, payload) {
 export async function discordUpload(env, fetchFn, path, payload, files) {
   const form = new globalThis.FormData();
   form.append('payload_json', JSON.stringify(payload));
-  files.forEach((f, i) => form.append(`files[${i}]`, new globalThis.Blob([f.bytes], { type: f.type }), f.name));
+  files.forEach((file, i) => form.append(`files[${i}]`, new globalThis.Blob([file.bytes], { type: file.type }), file.name));
   return send(env, fetchFn, 'POST', path, { form });
 }
 
