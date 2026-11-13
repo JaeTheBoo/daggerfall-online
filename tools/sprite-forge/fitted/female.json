@@ -2345,13 +2345,11 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -2431,7 +2429,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_horned",
    "helm_iron",
    "helm_leather",
    "helm_mages",
@@ -2584,7 +2581,10 @@
   ],
   "e87747f68c34": [
    "eodoric_plated",
+   "face_hooded_argonian",
+   "face_mages",
    "gauntlets_brotherhood",
+   "helm_horned",
    "helm_knights",
    "priest_robes"
   ]
@@ -15923,9 +15923,13 @@
  "pistolshot": {
   "6fc7b2d3b303": [
    "eodoric_plated",
+   "face_hooded_argonian",
+   "face_mages",
    "gauntlets_brotherhood",
+   "helm_horned",
    "helm_knights",
-   "priest_robes"
+   "priest_robes",
+   "slung_shield_kite_iron"
   ],
   "ac824d62dc13": [
    "anticlere_surcoat",
@@ -16016,13 +16020,11 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -16102,7 +16104,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_horned",
    "helm_iron",
    "helm_leather",
    "helm_mages",
@@ -16238,7 +16239,6 @@
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
-   "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
