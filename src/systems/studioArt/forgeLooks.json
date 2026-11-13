@@ -4292,6 +4292,17 @@
        131
       ]
      },
+     "run": {
+      "cell": [
+       117,
+       108
+      ],
+      "frames": 4,
+      "root": [
+       71,
+       102
+      ]
+     },
      "spell": {
       "cell": [
        109,
@@ -5666,6 +5677,17 @@
       "root": [
        22,
        112
+      ]
+     },
+     "run": {
+      "cell": [
+       110,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       45,
+       99
       ]
      },
      "shimmy": {
@@ -16056,6 +16078,17 @@
        116
       ]
      },
+     "run": {
+      "cell": [
+       91,
+       111
+      ],
+      "frames": 4,
+      "root": [
+       45,
+       105
+      ]
+     },
      "shimmy": {
       "cell": [
        74,
@@ -22869,6 +22902,17 @@
        110
       ]
      },
+     "run": {
+      "cell": [
+       94,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       48,
+       99
+      ]
+     },
      "slash": {
       "cell": [
        89,
@@ -23927,6 +23971,17 @@
       "root": [
        35,
        112
+      ]
+     },
+     "run": {
+      "cell": [
+       112,
+       108
+      ],
+      "frames": 4,
+      "root": [
+       57,
+       99
       ]
      },
      "slash": {
@@ -30177,6 +30232,17 @@
       "root": [
        83,
        128
+      ]
+     },
+     "run": {
+      "cell": [
+       115,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       69,
+       99
       ]
      },
      "spell": {
@@ -42524,6 +42590,17 @@
        113
       ]
      },
+     "run": {
+      "cell": [
+       91,
+       106
+      ],
+      "frames": 4,
+      "root": [
+       45,
+       100
+      ]
+     },
      "swing2h": {
       "cell": [
        75,
@@ -44171,6 +44248,17 @@
       "root": [
        32,
        113
+      ]
+     },
+     "run": {
+      "cell": [
+       91,
+       106
+      ],
+      "frames": 4,
+      "root": [
+       45,
+       100
       ]
      },
      "swing2h": {
@@ -46933,6 +47021,17 @@
       "root": [
        32,
        121
+      ]
+     },
+     "run": {
+      "cell": [
+       91,
+       113
+      ],
+      "frames": 4,
+      "root": [
+       45,
+       107
       ]
      },
      "slash": {
@@ -50810,6 +50909,17 @@
        113
       ]
      },
+     "run": {
+      "cell": [
+       91,
+       106
+      ],
+      "frames": 4,
+      "root": [
+       45,
+       100
+      ]
+     },
      "swing2h": {
       "cell": [
        75,
@@ -53493,6 +53603,17 @@
        115
       ]
      },
+     "run": {
+      "cell": [
+       91,
+       108
+      ],
+      "frames": 4,
+      "root": [
+       45,
+       102
+      ]
+     },
      "slash": {
       "cell": [
        75,
@@ -54762,6 +54883,17 @@
        39,
        156
       ]
+     },
+     "run": {
+      "cell": [
+       96,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       45,
+       99
+      ]
      }
     },
     "loincloth_plated": {
@@ -54954,6 +55086,17 @@
       "root": [
        34,
        110
+      ]
+     },
+     "run": {
+      "cell": [
+       101,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       45,
+       99
       ]
      },
      "slash": {
@@ -56732,6 +56875,17 @@
        110
       ]
      },
+     "run": {
+      "cell": [
+       104,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       58,
+       99
+      ]
+     },
      "slash": {
       "cell": [
        104,
@@ -58196,6 +58350,17 @@
       "root": [
        40,
        110
+      ]
+     },
+     "run": {
+      "cell": [
+       98,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       52,
+       99
       ]
      },
      "slash": {
@@ -59847,6 +60012,17 @@
       "root": [
        32,
        113
+      ]
+     },
+     "run": {
+      "cell": [
+       91,
+       110
+      ],
+      "frames": 4,
+      "root": [
+       45,
+       104
       ]
      },
      "slash": {
@@ -65404,6 +65580,17 @@
        130
       ]
      },
+     "run": {
+      "cell": [
+       96,
+       119
+      ],
+      "frames": 4,
+      "root": [
+       50,
+       113
+      ]
+     },
      "spell": {
       "cell": [
        109,
@@ -67019,6 +67206,17 @@
        121
       ]
      },
+     "run": {
+      "cell": [
+       91,
+       111
+      ],
+      "frames": 4,
+      "root": [
+       45,
+       105
+      ]
+     },
      "vault": {
       "cell": [
        108,
@@ -67890,6 +68088,17 @@
        26,
        136
       ]
+     },
+     "run": {
+      "cell": [
+       91,
+       107
+      ],
+      "frames": 4,
+      "root": [
+       45,
+       101
+      ]
      }
     },
     "sheath_crossbow_dwarven_kite": {
@@ -68467,6 +68676,17 @@
        31,
        109
       ]
+     },
+     "run": {
+      "cell": [
+       91,
+       109
+      ],
+      "frames": 4,
+      "root": [
+       45,
+       103
+      ]
      }
     },
     "sheath_crossbow_iron": {
@@ -68637,6 +68857,17 @@
       "root": [
        26,
        136
+      ]
+     },
+     "run": {
+      "cell": [
+       91,
+       106
+      ],
+      "frames": 4,
+      "root": [
+       45,
+       100
       ]
      }
     },
@@ -70614,6 +70845,17 @@
        124
       ]
      },
+     "run": {
+      "cell": [
+       123,
+       117
+      ],
+      "frames": 4,
+      "root": [
+       53,
+       111
+      ]
+     },
      "shimmy": {
       "cell": [
        104,
@@ -71669,6 +71911,17 @@
       "root": [
        50,
        115
+      ]
+     },
+     "run": {
+      "cell": [
+       100,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       45,
+       99
       ]
      },
      "shimmy": {
@@ -77630,6 +77883,17 @@
        105
       ]
      },
+     "run": {
+      "cell": [
+       117,
+       121
+      ],
+      "frames": 4,
+      "root": [
+       71,
+       115
+      ]
+     },
      "spell": {
       "cell": [
        150,
@@ -81101,6 +81365,17 @@
        105
       ]
      },
+     "run": {
+      "cell": [
+       114,
+       119
+      ],
+      "frames": 4,
+      "root": [
+       68,
+       113
+      ]
+     },
      "slash": {
       "cell": [
        134,
@@ -83556,6 +83831,17 @@
        105
       ]
      },
+     "run": {
+      "cell": [
+       116,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       110
+      ]
+     },
      "spell": {
       "cell": [
        109,
@@ -85675,7 +85961,8 @@
      "swing2h",
      "crouch_idle",
      "crouch_walk",
-     "jump"
+     "jump",
+     "run"
     ],
     "axe_mithril": [
      "walk",
@@ -86094,7 +86381,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "body_argonian_helmed": [
      "walk",
@@ -86482,7 +86770,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "boots_chain": [
      "walk",
@@ -88053,7 +88342,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "casual_cloak_hooded_plated_skirted": [
      "walk",
@@ -88669,7 +88959,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "casual_dress_drape": [
      "walk",
@@ -89043,7 +89334,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "crossbow_dwarven": [
      "bow",
@@ -89229,7 +89521,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "cuirass_brotherhood": [
      "walk",
@@ -90443,7 +90736,8 @@
      "twinslash",
      "crouch_idle",
      "crouch_walk",
-     "jump"
+     "jump",
+     "run"
     ],
     "day_gown": [
      "walk",
@@ -90649,7 +90943,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "dwynnen_surcoat": [
      "walk",
@@ -90890,7 +91185,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "eodoric_drape": [
      "walk",
@@ -91337,7 +91633,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "face_argonian": [
      "walk",
@@ -92764,7 +93061,8 @@
      "swing2h",
      "crouch_idle",
      "crouch_walk",
-     "jump"
+     "jump",
+     "run"
     ],
     "flail_iron": [
      "walk",
@@ -93342,7 +93640,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "formal_cloak_skirted": [
      "walk",
@@ -93802,7 +94101,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "gauntlets_adamantium": [
      "walk",
@@ -95004,7 +95304,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "greaves_daedric": [
      "walk",
@@ -95184,7 +95485,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "greaves_elven": [
      "walk",
@@ -95304,7 +95606,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "greaves_iron": [
      "walk",
@@ -95605,7 +95908,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "greaves_orcish": [
      "walk",
@@ -96587,7 +96891,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "hair_short_plated_cloaked": [
      "walk",
@@ -96914,7 +97219,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "helm": [
      "walk",
@@ -97274,7 +97580,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "helm_ebony": [
      "walk",
@@ -97695,7 +98002,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "helm_mages": [
      "walk",
@@ -97996,7 +98304,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "helm_thieves": [
      "walk",
@@ -98481,7 +98790,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "loincloth": [
      "walk",
@@ -98662,7 +98972,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "loincloth_long_drape": [
      "walk",
@@ -98782,7 +99093,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "loincloth_plated": [
      "walk",
@@ -98915,7 +99227,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "long_skirt_drape": [
      "walk",
@@ -99048,7 +99361,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "long_skirt_slit": [
      "walk",
@@ -99382,7 +99696,8 @@
      "twinslash",
      "crouch_idle",
      "crouch_walk",
-     "jump"
+     "jump",
+     "run"
     ],
     "mace_mithril": [
      "walk",
@@ -99784,7 +100099,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "mage_robes": [
      "attack_axe",
@@ -100327,7 +100643,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "pauldrons_dwarven": [
      "walk",
@@ -100507,7 +100824,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "pauldrons_fighters": [
      "walk",
@@ -100808,7 +101126,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "pauldrons_mithril": [
      "walk",
@@ -101109,7 +101428,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "peasant_blouse": [
      "walk",
@@ -103072,7 +103392,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "scabbard_sword": [
      "walk",
@@ -103247,7 +103568,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "sheath_bow_long_iron": [
      "walk",
@@ -103439,7 +103761,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "sheath_bow_short_iron": [
      "walk",
@@ -103585,7 +103908,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "sheath_crossbow_dwarven_kite": [
      "walk",
@@ -103751,7 +104075,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "sheath_crossbow_iron": [
      "walk",
@@ -103820,7 +104145,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "sheath_crossbow_iron_round": [
      "walk",
@@ -104419,7 +104745,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "sheath_dagger_elven": [
      "walk",
@@ -104438,7 +104765,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "sheath_dagger_elven_l": [
      "walk",
@@ -104620,7 +104948,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "sheath_dagger_orcish_l": [
      "walk",
@@ -104721,7 +105050,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "sheath_dagger_steel": [
      "walk",
@@ -105017,7 +105347,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "sheath_staff_iron": [
      "walk",
@@ -105132,7 +105463,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "sheath_sword_l": [
      "walk",
@@ -105949,7 +106281,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "shirt_short_round": [
      "walk",
@@ -106542,7 +106875,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "slung_shield_buckler_ebony": [
      "attack_axe",
@@ -106938,7 +107272,8 @@
      "vault",
      "walk_bow",
      "idle_bow",
-     "hurt_bow"
+     "hurt_bow",
+     "run"
     ],
     "slung_shield_kite_mithril": [
      "walk",
@@ -107191,7 +107526,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "slung_shield_round_elven": [
      "walk",
@@ -107529,7 +107865,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "slung_shield_tower_iron": [
      "walk",
@@ -107830,7 +108167,8 @@
      "swing2h",
      "crouch_idle",
      "crouch_walk",
-     "jump"
+     "jump",
+     "run"
     ],
     "staff_mithril": [
      "walk_staff",
@@ -108439,7 +108777,8 @@
      "twinslash",
      "crouch_idle",
      "crouch_walk",
-     "jump"
+     "jump",
+     "run"
     ],
     "sword_l": [
      "twinguard",
@@ -109326,7 +109665,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "under_ebony": [
      "walk",
@@ -109566,7 +109906,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "under_knights": [
      "walk",
@@ -109867,7 +110208,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "under_silver": [
      "walk",
@@ -110199,7 +110541,8 @@
      "swing2h",
      "crouch_idle",
      "crouch_walk",
-     "jump"
+     "jump",
+     "run"
     ],
     "warhammer_daedric": [
      "walk",
@@ -115450,6 +115793,17 @@
       "root": [
        93,
        131
+      ]
+     },
+     "run": {
+      "cell": [
+       119,
+       112
+      ],
+      "frames": 4,
+      "root": [
+       72,
+       106
       ]
      },
      "spell": {
@@ -127102,6 +127456,17 @@
        116
       ]
      },
+     "run": {
+      "cell": [
+       93,
+       109
+      ],
+      "frames": 4,
+      "root": [
+       46,
+       103
+      ]
+     },
      "slash": {
       "cell": [
        77,
@@ -129661,6 +130026,17 @@
       "root": [
        30,
        112
+      ]
+     },
+     "run": {
+      "cell": [
+       112,
+       106
+      ],
+      "frames": 4,
+      "root": [
+       56,
+       97
       ]
      },
      "slash": {
@@ -132742,6 +133118,17 @@
        109
       ]
      },
+     "run": {
+      "cell": [
+       95,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       48,
+       97
+      ]
+     },
      "slash": {
       "cell": [
        89,
@@ -135653,6 +136040,17 @@
        112
       ]
      },
+     "run": {
+      "cell": [
+       93,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       46,
+       97
+      ]
+     },
      "shimmy": {
       "cell": [
        75,
@@ -138384,6 +138782,17 @@
        128
       ]
      },
+     "run": {
+      "cell": [
+       117,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       97
+      ]
+     },
      "spell": {
       "cell": [
        111,
@@ -140767,6 +141176,17 @@
       "root": [
        33,
        116
+      ]
+     },
+     "run": {
+      "cell": [
+       93,
+       109
+      ],
+      "frames": 4,
+      "root": [
+       46,
+       103
       ]
      },
      "slash": {
@@ -147233,6 +147653,17 @@
        112
       ]
      },
+     "run": {
+      "cell": [
+       93,
+       104
+      ],
+      "frames": 4,
+      "root": [
+       46,
+       98
+      ]
+     },
      "smith": {
       "cell": [
        65,
@@ -153247,6 +153678,17 @@
        121
       ]
      },
+     "run": {
+      "cell": [
+       93,
+       111
+      ],
+      "frames": 4,
+      "root": [
+       46,
+       105
+      ]
+     },
      "slash": {
       "cell": [
        77,
@@ -155996,6 +156438,17 @@
        121
       ]
      },
+     "run": {
+      "cell": [
+       93,
+       115
+      ],
+      "frames": 4,
+      "root": [
+       46,
+       109
+      ]
+     },
      "slash": {
       "cell": [
        77,
@@ -158646,6 +159099,17 @@
        117
       ]
      },
+     "run": {
+      "cell": [
+       93,
+       108
+      ],
+      "frames": 4,
+      "root": [
+       46,
+       102
+      ]
+     },
      "slash": {
       "cell": [
        77,
@@ -160208,6 +160672,17 @@
        33,
        110
       ]
+     },
+     "run": {
+      "cell": [
+       95,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       46,
+       97
+      ]
      }
     },
     "loin_panels": {
@@ -160762,6 +161237,17 @@
       "root": [
        34,
        109
+      ]
+     },
+     "run": {
+      "cell": [
+       113,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       56,
+       97
       ]
      },
      "slash": {
@@ -161450,6 +161936,17 @@
       "root": [
        48,
        109
+      ]
+     },
+     "run": {
+      "cell": [
+       106,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       59,
+       97
       ]
      },
      "slash": {
@@ -167717,6 +168214,17 @@
        110
       ]
      },
+     "run": {
+      "cell": [
+       101,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       46,
+       97
+      ]
+     },
      "slash": {
       "cell": [
        78,
@@ -171274,6 +171782,17 @@
        129
       ]
      },
+     "run": {
+      "cell": [
+       96,
+       118
+      ],
+      "frames": 4,
+      "root": [
+       49,
+       112
+      ]
+     },
      "spell": {
       "cell": [
        111,
@@ -172810,6 +173329,17 @@
       "root": [
        53,
        119
+      ]
+     },
+     "run": {
+      "cell": [
+       93,
+       111
+      ],
+      "frames": 4,
+      "root": [
+       46,
+       105
       ]
      },
      "vault": {
@@ -174662,6 +175192,17 @@
        112
       ]
      },
+     "run": {
+      "cell": [
+       93,
+       108
+      ],
+      "frames": 4,
+      "root": [
+       46,
+       102
+      ]
+     },
      "vault": {
       "cell": [
        109,
@@ -174842,6 +175383,17 @@
       "root": [
        27,
        138
+      ]
+     },
+     "run": {
+      "cell": [
+       93,
+       106
+      ],
+      "frames": 4,
+      "root": [
+       46,
+       100
       ]
      },
      "vault": {
@@ -175397,6 +175949,17 @@
       "root": [
        57,
        114
+      ]
+     },
+     "run": {
+      "cell": [
+       93,
+       106
+      ],
+      "frames": 4,
+      "root": [
+       46,
+       100
       ]
      },
      "shimmy": {
@@ -176610,6 +177173,17 @@
       "root": [
        61,
        127
+      ]
+     },
+     "run": {
+      "cell": [
+       125,
+       119
+      ],
+      "frames": 4,
+      "root": [
+       54,
+       113
       ]
      },
      "shimmy": {
@@ -182126,6 +182700,17 @@
        34
       ]
      },
+     "run": {
+      "cell": [
+       93,
+       106
+      ],
+      "frames": 4,
+      "root": [
+       46,
+       100
+      ]
+     },
      "vault": {
       "cell": [
        109,
@@ -184156,6 +184741,17 @@
       "root": [
        110,
        104
+      ]
+     },
+     "run": {
+      "cell": [
+       120,
+       124
+      ],
+      "frames": 4,
+      "root": [
+       73,
+       118
       ]
      },
      "spell": {
@@ -187849,6 +188445,17 @@
        104
       ]
      },
+     "run": {
+      "cell": [
+       116,
+       120
+      ],
+      "frames": 4,
+      "root": [
+       69,
+       114
+      ]
+     },
      "slash": {
       "cell": [
        134,
@@ -190372,6 +190979,17 @@
        132
       ]
      },
+     "run": {
+      "cell": [
+       117,
+       117
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       111
+      ]
+     },
      "spell": {
       "cell": [
        111,
@@ -191718,7 +192336,8 @@
      "swing2h",
      "crouch_idle",
      "crouch_walk",
-     "jump"
+     "jump",
+     "run"
     ],
     "axe_steel": [
      "walk",
@@ -193607,7 +194226,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "brassiere": [
      "walk",
@@ -193994,7 +194614,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "casual_cloak_hooded_skirted": [
      "walk",
@@ -194535,7 +195156,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "casual_dress_drape": [
      "walk",
@@ -194655,7 +195277,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "casual_pants": [
      "walk",
@@ -195276,7 +195899,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "cuirass_brotherhood": [
      "walk",
@@ -196467,7 +197091,8 @@
      "twinslash",
      "crouch_idle",
      "crouch_walk",
-     "jump"
+     "jump",
+     "run"
     ],
     "dagger_steel": [
      "walk",
@@ -196939,7 +197564,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "eodoric_drape": [
      "walk",
@@ -197421,7 +198047,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "face_brotherhood": [
      "walk",
@@ -198774,7 +199401,8 @@
      "swing2h",
      "crouch_idle",
      "crouch_walk",
-     "jump"
+     "jump",
+     "run"
     ],
     "flail_elven": [
      "walk",
@@ -199140,7 +199768,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "formal_cloak_hooded_plated_skirted": [
      "walk",
@@ -199949,7 +200578,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "gauntlets_chain": [
      "walk",
@@ -201273,7 +201903,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "greaves_fighters": [
      "walk",
@@ -201574,7 +202205,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "greaves_mithril": [
      "walk",
@@ -201875,7 +202507,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "hair_crop": [
      "walk",
@@ -201948,7 +202581,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "hair_shoulder": [
      "walk",
@@ -202903,7 +203537,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "helm_ebony": [
      "walk",
@@ -203204,7 +203839,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "helm_leather": [
      "walk",
@@ -203505,7 +204141,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "helm_steel": [
      "walk",
@@ -203931,7 +204568,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "loin_panels": [
      "walk",
@@ -204172,7 +204810,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "loincloth_long_drape": [
      "walk",
@@ -204414,7 +205053,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "long_skirt_drape": [
      "walk",
@@ -204715,7 +205355,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "lute": [
      "play_lute"
@@ -204794,7 +205435,8 @@
      "twinslash",
      "crouch_idle",
      "crouch_walk",
-     "jump"
+     "jump",
+     "run"
     ],
     "mace_ebony": [
      "walk",
@@ -205994,7 +206636,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "pauldrons_elven": [
      "walk",
@@ -206295,7 +206938,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "pauldrons_mages": [
      "walk",
@@ -206596,7 +207240,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "pauldrons_thieves": [
      "walk",
@@ -207177,7 +207822,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "priest_robes": [
      "walk",
@@ -207802,7 +208448,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "sandals": [
      "walk",
@@ -208814,7 +209461,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "sheath_bow_long_orcish": [
      "walk",
@@ -209006,7 +209654,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "sheath_bow_short_orcish": [
      "walk",
@@ -209492,7 +210141,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "sheath_crossbow_silver": [
      "walk",
@@ -209561,7 +210211,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "sheath_crossbow_silver_round": [
      "walk",
@@ -209787,7 +210438,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "sheath_dagger_daedric_l": [
      "walk",
@@ -209847,7 +210499,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "sheath_dagger_dwarven_l": [
      "walk",
@@ -210009,7 +210662,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "sheath_dagger_iron": [
      "walk",
@@ -210190,7 +210844,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "sheath_dagger_silver": [
      "walk",
@@ -210330,7 +210985,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "sheath_pistolet": [
      "walk",
@@ -210411,7 +211067,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "sheath_pistolet_l": [
      "walk",
@@ -210585,7 +211242,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "sheath_staff_orcish": [
      "walk",
@@ -211493,7 +212151,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "shirt_short_round": [
      "walk",
@@ -212056,7 +212715,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "slung_shield_buckler_daedric": [
      "walk",
@@ -212621,7 +213281,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "slung_shield_kite_steel": [
      "attack_axe",
@@ -212706,7 +213367,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "slung_shield_round_dwarven": [
      "walk",
@@ -212903,7 +213565,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "slung_shield_round_silver": [
      "walk",
@@ -213155,7 +213818,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "slung_shield_tower_orcish": [
      "walk",
@@ -213455,7 +214119,8 @@
      "swing2h",
      "crouch_idle",
      "crouch_walk",
-     "jump"
+     "jump",
+     "run"
     ],
     "staff_steel": [
      "walk_staff",
@@ -214091,7 +214756,8 @@
      "twinslash",
      "crouch_idle",
      "crouch_walk",
-     "jump"
+     "jump",
+     "run"
     ],
     "sword_steel": [
      "walk",
@@ -214644,7 +215310,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "under_daedric": [
      "walk",
@@ -214945,7 +215612,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "under_iron": [
      "walk",
@@ -215246,7 +215914,8 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "run"
     ],
     "under_orcish": [
      "walk",
@@ -215790,7 +216459,8 @@
      "swing2h",
      "crouch_idle",
      "crouch_walk",
-     "jump"
+     "jump",
+     "run"
     ],
     "warhammer_mithril": [
      "walk",
