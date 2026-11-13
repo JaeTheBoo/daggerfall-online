@@ -2377,7 +2377,6 @@
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
-   "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
@@ -2482,7 +2481,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
@@ -2584,7 +2582,9 @@
   ],
   "e87747f68c34": [
    "formal_cloak_hooded_plated",
+   "gauntlets_dwarven",
    "loincloth_drape",
+   "pauldrons_mithril",
    "peasant_blouse",
    "sash"
   ]
@@ -15923,7 +15923,9 @@
  "pistolshot": {
   "6fc7b2d3b303": [
    "formal_cloak_hooded_plated",
+   "gauntlets_dwarven",
    "loincloth_drape",
+   "pauldrons_mithril",
    "peasant_blouse",
    "sash"
   ],
@@ -16048,7 +16050,6 @@
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
-   "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
@@ -16153,7 +16154,6 @@
    "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
-   "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
