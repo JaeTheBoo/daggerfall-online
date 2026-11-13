@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import LOOKS from '../../../src/systems/studioArt/forgeLooks.json' with { type: 'json' };
 import { personDressLook, personMove, leadSlots, forgeShieldOf, pairedBlades, RIDE_MOVES, TORCH_LAYER } from '../../../src/systems/studioArt/forgePersonLook.js';
-import { CAST_MOVE, ORB_LAYER } from '../../../src/systems/studioArt/forgeLayers.js';
+import { CAST_MOVE, SPARK_LAYER } from '../../../src/systems/studioArt/forgeLayers.js';
 import { dressedLook, dressedWhole, dressedKey } from '../../../src/systems/studioArt/forgeDressed.js';
 import { lookAs, layerPath, forgeLookAnims, layersOf } from '../../../src/systems/studioArt/forgeLayers.js';
 import { offAnims } from '../../../src/systems/studioArt/forgeGuns.js';
@@ -239,13 +239,13 @@ test('FPL15: a player casts their own cast where the body draws it, the light in
   for (const body of ['male', 'female']) {
     looks.bodies[body].anims[CAST_MOVE] = { frames: 4 };
     for (const [layer, anims] of Object.entries(looks.bodies[body].layers)) if (anims.includes('spell') && !/^(sword|axe|staff|dagger|mace|flail|warhammer|spark)(_|$)/.test(layer)) anims.push(CAST_MOVE);
-    looks.bodies[body].layers[ORB_LAYER] = [CAST_MOVE];
+    looks.bodies[body].layers[SPARK_LAYER] = ['spell', CAST_MOVE];
   }
   const look = personDressLook(WARRIOR, sword, { looks });
   const at = personMove(look, 'spell', 2, true);
   assert.ok(at >= 0, 'the spell table finds it');
   assert.equal(look.own[at].anim, CAST_MOVE, 'the player\'s own cast');
-  assert.ok(layersOf(lookAs(look, look.own[at]), CAST_MOVE, looks).includes(ORB_LAYER), 'the light in the hand');
+  assert.ok(layersOf(lookAs(look, look.own[at]), CAST_MOVE, looks).includes(SPARK_LAYER), 'the light in the hand');
   assert.ok(!layersOf(lookAs(look, look.own[at]), CAST_MOVE, looks).some((l) => /^sword/.test(l)), 'the weapon put away');
   assert.ok(!look.own.some((rec) => rec.anim === 'spell'), 'never the class\'s spell besides');
   const listed = new Set([...everyStrip(), ...['male'].flatMap((b) => Object.entries(looks.bodies[b].layers).filter(([, a]) => a.includes(CAST_MOVE)).flatMap(([l]) => [layerPath(b, l, CAST_MOVE), layerPath(b, l, CAST_MOVE, true)]))]);

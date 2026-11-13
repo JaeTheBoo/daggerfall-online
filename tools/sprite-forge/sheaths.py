@@ -335,7 +335,7 @@ STEP = 0.005    # how finely the push out is found, metres
 # The frames above are those a worn weapon is laid clear in. It is drawn, rigid where it was laid, in more: the
 # weapon sheathed while the body is struck, casts, falls, lies, rides, crouches, jumps and climbs; its sheath empty in
 # every move the blade is in the hand, a foe's own moves too, the shield's, the twin blades', the crouch and the jump
-STRUCK = ('hurt', 'spell', 'death', 'fallen', *riding.RIDE, *agility.MOVES)
+STRUCK = ('hurt', 'spell', 'cast', 'death', 'fallen', *riding.RIDE, *agility.MOVES)
 OWN_MOVES = ('parry', 'warcry', 'breathe', 'thrust', 'chop', 'swing2h')
 # a crossbow's moves as a player plays them: the shot and the crossbow at rest
 SHOT = ('bow', 'idle_bow', 'walk_bow', 'hurt_bow')
@@ -351,12 +351,12 @@ TORCH_SHEATHS = ('sheath_sword', 'sheath_greatsword', 'sheath_dagger_')   # the 
 def anims_of(layer):
     """The animations a worn weapon's layer is drawn in."""
     if layer.endswith('_l'):
-        return list(dict.fromkeys(LEFT + ('spell', 'death', 'fallen', *OWN_MOVES, *agility.MOVES)
+        return list(dict.fromkeys(LEFT + ('spell', 'cast', 'death', 'fallen', *OWN_MOVES, *agility.MOVES)
                                   + ((*riding.RIDE, *SHOT) if layer.startswith('sheath_') else ())))
     if layer == 'scabbard_pistolet':
         return list(EMPTY_HOLSTER + ('death', 'fallen'))
     if layer == 'quiver':
-        return list(dict.fromkeys(NOCKED + ('spell', *riding.RIDE, *agility.MOVES)))
+        return list(dict.fromkeys(NOCKED + ('spell', 'cast', *riding.RIDE, *agility.MOVES)))
     if layer.startswith('sheath_crossbow_'):   # put away, or beside the other hand's weapon out; over a shield: away
         return list(dict.fromkeys(SHEATHED + STRUCK + (() if layer.rsplit('_', 1)[1] in shields3p.KINDS else BESIDE)))
     if layer.startswith('slung_shield_'):   # and while an axe, a Pistolet or a crossbow is out (not a blade: a guard)

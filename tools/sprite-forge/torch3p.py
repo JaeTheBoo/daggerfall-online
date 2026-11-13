@@ -4,7 +4,7 @@ carried torch's length, and a flame of its own over the coals, lit by itself.
 Its own frame is the first-person torch's: the grip's middle on the handle's axis at the origin, +Z up the handle
 toward the head. It is held upright in the left fist, leant a little ahead, laid where the pose closes that fist
 and never solving the arm again, so the body drawn without it closes the same hand (`TorchBearer`). In the cast the
-left hand throws the spell, so the torch is in the right fist; a weapon is put away whenever a spell is cast.
+left hand throws the spell (casting.py), so the torch is in the right fist; a weapon is put away for it.
 
 The flame is three teardrops round the cage's axis, each inside the last, deep orange to white-hot at its root, with
 a few tongues licking up off it; Daggerfall's own fires are such a flat-lit shape at a sprite's size."""
@@ -35,9 +35,9 @@ WOOD = ((0.06, 0.04, 0.025), (0.16, 0.1, 0.055))   # the handle's oiled wood, da
 # (onehand.py: a torch is held up where a shield is), the bow at rest's with the weapon put away (poses.py `AT_REST`:
 # the left fist carried ahead, the right arm free), the flinch, the cast and the body's moves with the hands free.
 # Never on the wall (agility.py `BARE`), in the saddle or let fall: a dead fighter's torch goes out
-ANIMS = ('guard', 'march', 'slash', 'hurt', 'idle_bow', 'walk_bow', 'hurt_bow', 'spell', 'run', 'crouch_idle',
+ANIMS = ('guard', 'march', 'slash', 'hurt', 'idle_bow', 'walk_bow', 'hurt_bow', 'cast', 'run', 'crouch_idle',
          'crouch_walk', 'jump')
-RIGHT = ('spell',)   # the fist it is held in there: the right
+RIGHT = ('cast',)   # the fist it is held in there: the right
 
 
 def _teardrop(height, wide, at, z0, n=20, rings=14, x=0.0, y=0.0):

@@ -193,8 +193,10 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
   axe's is (`STAFF_ATTACK`), measured where Daggerfall's mage shows the knob and the foot.
 - **The spell.** The mage holds the staff out in the right fist, its foot planted wide. The open left hand winds up
   high and behind with the spark in it, flings it out, thrusts the burst forward and points (`SPELL`). The spark is
-  a star of light with lightning threads, at three sizes (`gear.py` `SPARKS`), lit by itself. A weapon held
-  one-handed stands upright in the right fist where the staff would, so any caster can use the spell.
+  Daggerfall's mage's: a pale heart in a yellow star with dark-gold lightning threads, its three tones and its reach
+  at each of three sizes measured off TEXTURE.486 records 20-24 (`gear.py` `SPARKS`), lit by itself. A gun's flash
+  keeps its own (`FLASH_SPARKS`). A weapon held one-handed stands upright in the right fist where the staff would, so
+  any caster can use the spell.
 - **Asymmetry.** A figure whose sides move as mirrors reads as a robot, so the keys differ side to side by a few
   degrees (`walk`, `idle`). The right step is a little shorter than the left, its foot turned out a little more, and
   the free arm swings back less than forward. The idle drops a hip over the standing leg. The axe's shoulder sits a
@@ -530,7 +532,7 @@ a crossbow.
 
 The tables map to them (`eotbDressed.js` `personRecord`): Idle and Move, and
 a spell readied, wear the weapon while it is put away (a low ready stance plays them drawn too); the cast is the
-spell; Death is the death once dead, run at its own pace to the body lying (`FORGE_DEATH_FPS`), else a flinch for a
+player's own (`cast`, below) where the body draws it, else the class's spell; Death is the death once dead, run at its own pace to the body lying (`FORGE_DEATH_FPS`), else a flinch for a
 quarter of a second, the hurt (a block behind a shield). My own sprite flinches as another player's does, in a class
 skin too: a blow is the health falling (`eotbDressState.js`). A gun's reload plays over its ready and its walk while it runs: mine at
 the rig's share, a peer's from its shot's end at the gun's own law (`peerRiders.js` `walkerReload`). The body's moves
@@ -1404,6 +1406,17 @@ spine, ebony's vee. Its metal is its armour set's, so the layer is graded as tha
 
 A run renders these animations only when `--anims` names them. A dressed player plays them (`forgePersonLook.js`).
 
+### The player's cast
+
+A player casts with the weapon put away, so the forge draws a cast of its own for them (`tools/sprite-forge/casting.py`
+`cast`, four frames, both grown bodies). The left hand gathers the spell before the belly, palm up; draws it back
+beside the shoulder; thrusts it out at the foe on a lunge onto the front foot; and follows through, the hand sinking.
+The chest winds back and turns into the throw. The right fist balances it and holds a torch where one is carried. The
+spark is the mage's, at the mage's three sizes in the same beats: small, swelling, burst ahead of the palm, gone.
+
+It is drawn in every layer but a weapon in hand, and never a class look's own: a foe casts as Daggerfall's mage does.
+Its keys are its own, in body space and the same in every view, with no fit to a reference.
+
 ### The torch
 
 A torch lit in a person's empty left hand is a layer of its own, `torch_l` (`tools/sprite-forge/torch3p.py`). It is the
@@ -1416,7 +1429,7 @@ It stands upright in the fist, leant a little ahead, laid where the pose closes 
 (`TorchBearer`, `poses.py` `in_fist`). It is drawn in the guard, the march and the slash, held up where a shield is,
 and in the bow at rest's idle, walk and flinch, the left fist carried ahead, the right arm free. It is drawn in the
 flinch too, and in the run, the crouch and the jump. In the cast it is in the right fist, as the left throws the
-spell. It is never drawn on the wall, in the saddle or in a fall; on the wall it never keeps a look off the climb
+spell (`cast`). It is never drawn on the wall, in the saddle or in a fall; on the wall it never keeps a look off the climb
 (`bodyMovePlays`). The left fist closes in the flinch for it.
 
 ### The guns

@@ -599,10 +599,17 @@ def build_staff(M, metal=None):
     return [ob]
 
 
-# the spell's spark in the casting hand, as Daggerfall's mage throws it: a star of light, and past the first frame its
-# lightning, jagged threads reaching out. Each size: the star's radius, its points, the threads' count and reach
-SPARKS = {1: (0.07, 6, 2, 0.14), 2: (0.11, 8, 5, 0.4), 3: (0.17, 9, 8, 0.6)}
-SPARK_CORE, SPARK_THREAD = (255, 236, 64), (196, 164, 28)   # sRGB: the star's yellow, the threads' dimmer gold
+# the spell's spark in the casting hand, as Daggerfall's mage throws it (TEXTURE.486 records 20-24, at the forge's 62
+# px a metre): a pale heart in a solid yellow star of thick tapering arms, a few jagged dark-gold threads of lightning
+# leading off them. Each size: the star's radius, its arms, the threads' count and reach. A gun's flash keeps its own
+# make (`FLASH_SPARKS`, `FLASH_SHAPE`)
+SPARKS = {1: (0.05, 6, 1, 0.10), 2: (0.085, 7, 3, 0.36), 3: (0.15, 8, 6, 0.55)}
+FLASH_SPARKS = {1: (0.07, 6, 2, 0.14), 2: (0.11, 8, 5, 0.4), 3: (0.17, 9, 8, 0.6)}
+SPARK_CORE, SPARK_STAR, SPARK_THREAD = (255, 246, 103), (215, 205, 0), (125, 104, 5)   # sRGB, Daggerfall's three
+# the make, a share of the star's radius: the heart's radius, an arm's width at its foot and its length, where a
+# thread leaves the heart, a thread's radius (metres), and whether a thread forks
+SPARK_SHAPE = {'ball': 0.85, 'arm_w': 0.6, 'arm': (1.0, 1.7), 'thread_from': 1.4, 'thread_r': 0.013, 'fork': False}
+FLASH_SHAPE = {'ball': 0.7, 'arm_w': 0.34, 'arm': (0.75, 1.2), 'thread_from': 0.5, 'thread_r': 0.011, 'fork': True}
 
 
 def _glow(name, rgb, strength):
@@ -613,31 +620,35 @@ def _glow(name, rgb, strength):
     return m
 
 
-def build_sparks(core=SPARK_CORE, thread=SPARK_THREAD, name='spark'):
-    """The spark at each size (`SPARKS`), each one object about its own centre: a star of spikes out of a ball,
-    every spike its own length, and threads of lightning that wander out from it, forking once. Lit by itself, in
-    `core` and `thread` (a gun's flash is the same star in its orb's blue, guns3p.py)."""
+def build_sparks(core=SPARK_CORE, thread=SPARK_THREAD, name='spark', sizes=SPARKS, star=SPARK_STAR, glow=1.0,
+                 shape=SPARK_SHAPE):
+    """The spark at each size (`sizes`), each one object about its own centre: a star of arms out of a heart, every
+    arm its own length, and threads of lightning that wander out from it. Lit by itself: its heart in `core`, its
+    arms in `star` (or the heart's, with none), its threads in `thread` at `glow`, made as `shape` says (a gun's
+    flash is the same star in its orb's blue, guns3p.py)."""
     import bpy
     import bows
-    core, thread = _glow(name, core, 1.0), _glow(f'{name}.thread', thread, 0.8)
+    core, thread = _glow(name, core, 1.0), _glow(f'{name}.thread', thread, glow)
+    star = None if star is None else _glow(f'{name}.star', star, 1.0)
+    arms = 0 if star is None else 2
     out = []
-    for size, (r, points, threads, reach) in SPARKS.items():
+    for size, (r, points, threads, reach) in sizes.items():
         rng = np.random.default_rng(40 + size)
-        pieces = [(*bows.ball(np.zeros(3), r * 0.7, n=14), 0)]
+        pieces = [(*bows.ball(np.zeros(3), r * shape['ball'], n=14), 0)]
         for i in range(points):
             d = rng.normal(size=3)
             d[1] *= 0.5   # flattened toward the eye, so every view sees its points
             d /= np.linalg.norm(d)
             across = np.cross(d, (0.0, 0.0, 1.0) if abs(d[2]) < 0.9 else (1.0, 0.0, 0.0))
             across /= np.linalg.norm(across)
-            tall = r * rng.uniform(0.75, 1.2)
-            pieces.append((*bows.pyramid(d * r * 0.4, across, np.cross(d, across), d, r * 0.34, r * 0.34, tall,
-                                         0.0), 0))
+            tall = r * rng.uniform(*shape['arm'])
+            pieces.append((*bows.pyramid(d * r * 0.4, across, np.cross(d, across), d, r * shape['arm_w'],
+                                         r * shape['arm_w'], tall, 0.0), arms))
         for i in range(threads):
             d = rng.normal(size=3)
             d[1] *= 0.4
             d /= np.linalg.norm(d)
-            pts = [d * r * 0.5]
+            pts = [d * r * shape['thread_from']]
             n = 7
             for k in range(n):
                 step = reach / n * rng.uniform(0.7, 1.3)
@@ -647,9 +658,9 @@ def build_sparks(core=SPARK_CORE, thread=SPARK_THREAD, name='spark'):
                 pts.append(pts[-1] + d * step)
             path = np.array(pts)
             u, w = bows._frames(path)
-            rad = np.full(len(path), 0.011)
+            rad = np.full(len(path), shape['thread_r'])
             pieces.append((*bows.tube(path, u, w, rad, rad, n=4), 1))
-            if len(path) > 4:   # a fork off its middle
+            if shape['fork'] and len(path) > 4:   # a fork off its middle
                 f = path[3] + np.cumsum(rng.normal(size=(3, 3)) * reach / n * 0.8, axis=0)
                 fp = np.vstack([path[3], f])
                 u, w = bows._frames(fp)
@@ -665,6 +676,8 @@ def build_sparks(core=SPARK_CORE, thread=SPARK_THREAD, name='spark'):
         me.from_pydata(np.concatenate(vs).tolist(), [], np.concatenate(fs).tolist())
         me.materials.append(core)
         me.materials.append(thread)
+        if star is not None:
+            me.materials.append(star)
         me.polygons.foreach_set('material_index', np.concatenate(ms).tolist())
         me.update()
         rest_attr(me)

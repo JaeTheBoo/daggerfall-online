@@ -889,7 +889,8 @@ FLASH_CORE, FLASH_THREAD = (214, 236, 255), (96, 160, 255)
 def build_flashes():
     """The flash at each of the spark's sizes, hidden until a shot shows one (`gunner`)."""
     import gear
-    return gear.build_sparks(FLASH_CORE, FLASH_THREAD, name='gunflash')
+    return gear.build_sparks(FLASH_CORE, FLASH_THREAD, name='gunflash', sizes=gear.FLASH_SPARKS, star=None, glow=0.8,
+                             shape=gear.FLASH_SHAPE)
 
 
 def class_hold(pose, m):

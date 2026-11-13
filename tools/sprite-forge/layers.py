@@ -48,6 +48,7 @@ import daggers3p  # noqa: E402
 import gunplay  # noqa: E402
 import guns3p  # noqa: E402
 import torch3p  # noqa: E402
+import casting  # noqa: E402
 import playing  # noqa: E402
 import riding  # noqa: E402
 import onehand  # noqa: E402
@@ -151,7 +152,7 @@ def class_records(archive):
 STAFF_ANIMS = {'walk_staff': 4, 'attack_staff': 6, 'hurt_staff': 1, 'idle_staff': 1, 'spell': 4}
 ANIMS = {'walk': 4, 'attack_axe': 6, 'attack_sword': 6, 'hurt': 1, 'idle': 1, 'bow': 4, **STAFF_ANIMS, **poses.OWN,
          **playing.PLAY, **onehand.ONEHAND, **riding.RIDE, **people.PEOPLE, **gunplay.GUNPLAY,
-         **agility.MOVES}
+         **agility.MOVES, **casting.CAST}
 # the bow at rest in the left fist (poses.py `AT_REST`): each animation a carried weapon shows in, the right hand empty
 BOW_REST = {anim: ANIMS[base] for anim, base in poses.AT_REST.items()}
 ANIMS.update(BOW_REST)
@@ -232,8 +233,8 @@ def weapon_anims(weapon):
         return ['bow', *BOW_REST, 'death', 'fallen']
     if weapon == 'bow':
         return ['bow']
-    if weapon == 'spark':
-        return ['spell']
+    if weapon == 'spark':   # and in the player's own cast (casting.py)
+        return ['spell', *casting.CAST]
     if weapon == 'staff' or weapon in STAFF_LAYERS:
         return [*STAFF_ANIMS, *poses.OWN, *agility.HELD]
     held = held_as(weapon)
@@ -242,7 +243,8 @@ def weapon_anims(weapon):
             and (a not in onehand.ONEHAND or held == 'sword')   # one-handed, the sword alone
             and a not in gunplay.GUNPLAY   # a gun's moves hold the gun alone
             and a not in riding.RIDE and a not in BOW_REST   # a rider's fists are on the reins; at rest, the bow's
-            and a not in agility.BARE]   # a climber's hands are on the wall
+            and a not in agility.BARE   # a climber's hands are on the wall
+            and a not in casting.CAST]   # a player casts with the weapon put away
 
 
 def anim_of(rec_anim, weapon):

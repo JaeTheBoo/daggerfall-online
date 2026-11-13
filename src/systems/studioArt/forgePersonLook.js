@@ -12,7 +12,7 @@ import { MATERIAL_NAMES } from '../item/itemInfo.js';
 import { isShieldTemplate, plateMetal } from '../armorMaterials.js';
 import { wornLook, metalDye, SHEATH_OF_TEMPLATE } from './forgeWardrobe.js';
 import { dressedLook, heldWeaponLayer } from './forgeDressed.js';
-import { lookCell, lookAs, AT_REST, TORCH_LAYER, CAST_MOVE, ORB_LAYER } from './forgeLayers.js';
+import { lookCell, lookAs, AT_REST, TORCH_LAYER, CAST_MOVE, SPARK_LAYER } from './forgeLayers.js';
 import { gunGrow } from './forgeGuns.js';
 import { forgeBowLayerOf } from './forgeBows.js';
 import { forgeCrossbowLayerOf } from './forgeCrossbows.js';
@@ -180,7 +180,7 @@ export function personDressLook(base, slots, { race = null, face = null, paired 
   });
   // the cast: the player's own where the body draws it, its light in the hand, answering for the spell; else the class's
   const cast = looks.bodies?.[look.body]?.anims?.[CAST_MOVE] ? CAST_MOVE : 'spell';
-  if (cast === CAST_MOVE && drawn[ORB_LAYER]) out.sheath.gear = [...out.sheath.gear, ORB_LAYER];
+  if (cast === CAST_MOVE && drawn[SPARK_LAYER] && !out.sheath.gear.includes(SPARK_LAYER)) out.sheath.gear = [...out.sheath.gear, SPARK_LAYER];
   extra.push(...viewsOf(cast, framesOf(look, cast, looks), { worn: 'sheath', ...(cast === CAST_MOVE ? { as: 'spell' } : {}) }));
   for (const anim of ['death', 'fallen']) extra.push(...viewsOf(anim, framesOf(look, anim, looks), { worn: 'sheath' }));
   if (out.shield) extra.push(...viewsOf('block', framesOf(look, 'block', looks)));
