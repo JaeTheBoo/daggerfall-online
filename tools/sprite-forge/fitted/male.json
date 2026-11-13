@@ -2217,10 +2217,14 @@
  },
  "braceshot": {
   "ef9403cf45c8": [
+   "boots_brotherhood",
    "brassiere",
    "casual_cloak_short_plated",
    "dwynnen_surcoat_drape",
-   "fancy_armbands"
+   "fancy_armbands",
+   "pauldrons_knights",
+   "sheath_dagger_dwarven_l",
+   "under_leather"
   ],
   "fb59adf6d609": [
    "anticlere_surcoat",
@@ -2231,7 +2235,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -2438,7 +2441,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -2483,7 +2485,6 @@
    "scabbard_sword_l",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
-   "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
@@ -2529,7 +2530,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -15654,10 +15654,15 @@
  },
  "pistolshot": {
   "5992f291949f": [
+   "boots_brotherhood",
    "brassiere",
    "casual_cloak_short_plated",
    "dwynnen_surcoat_drape",
-   "fancy_armbands"
+   "fancy_armbands",
+   "pauldrons_knights",
+   "sheath_dagger_dwarven_l",
+   "slung_shield_round_adamantium",
+   "under_leather"
   ],
   "5ae8225e6a41": [
    "anticlere_surcoat",
@@ -15668,7 +15673,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -15875,7 +15879,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -15924,7 +15927,6 @@
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
-   "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
@@ -15971,7 +15973,6 @@
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
-   "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
@@ -16014,7 +16015,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",

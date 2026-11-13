@@ -2276,7 +2276,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -2392,7 +2391,6 @@
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
-   "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
@@ -2414,7 +2412,6 @@
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
-   "hair_short",
    "hair_short_cloaked",
    "hair_short_plated",
    "hair_short_plated_cloaked",
@@ -2514,7 +2511,6 @@
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven_l",
-   "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver_l",
@@ -2574,7 +2570,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -2583,10 +2578,15 @@
    "wrap_plated"
   ],
   "e87747f68c34": [
+   "boots_leather",
    "casual_cloak_hooded_plated_skirted",
    "challenger_straps",
+   "greaves_daedric",
+   "hair_short",
+   "scabbard_dagger_iron_l",
    "shirt_long_deep",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "under_silver"
   ]
  },
  "bracewalk": {
@@ -15922,10 +15922,16 @@
  },
  "pistolshot": {
   "6fc7b2d3b303": [
+   "boots_leather",
    "casual_cloak_hooded_plated_skirted",
    "challenger_straps",
+   "greaves_daedric",
+   "hair_short",
+   "scabbard_dagger_iron_l",
    "shirt_long_deep",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "slung_shield_kite_daedric",
+   "under_silver"
   ],
   "ac824d62dc13": [
    "anticlere_surcoat",
@@ -15947,7 +15953,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -16063,7 +16068,6 @@
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
-   "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
@@ -16085,7 +16089,6 @@
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
-   "hair_short",
    "hair_short_cloaked",
    "hair_short_plated",
    "hair_short_plated_cloaked",
@@ -16183,7 +16186,6 @@
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven_l",
-   "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver_l",
@@ -16234,7 +16236,6 @@
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
-   "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
@@ -16293,7 +16294,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
