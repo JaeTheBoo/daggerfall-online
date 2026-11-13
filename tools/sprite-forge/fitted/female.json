@@ -2265,7 +2265,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
@@ -2399,7 +2398,6 @@
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
-   "greaves_iron",
    "greaves_knights",
    "greaves_leather",
    "greaves_mages",
@@ -2407,7 +2405,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
    "hair_braid_plated",
@@ -2423,7 +2420,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -2586,7 +2582,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e87747f68c34": []
+  "e87747f68c34": [
+   "boots_adamantium",
+   "greaves_iron",
+   "greaves_thieves",
+   "hair_tails_plated_cloaked"
+  ]
  },
  "bracewalk": {
   "b8582e595b97": [
@@ -15920,7 +15921,12 @@
   ]
  },
  "pistolshot": {
-  "6fc7b2d3b303": [],
+  "6fc7b2d3b303": [
+   "boots_adamantium",
+   "greaves_iron",
+   "greaves_thieves",
+   "hair_tails_plated_cloaked"
+  ],
   "ac824d62dc13": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15930,7 +15936,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
@@ -16064,7 +16069,6 @@
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
-   "greaves_iron",
    "greaves_knights",
    "greaves_leather",
    "greaves_mages",
@@ -16072,7 +16076,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
    "hair_braid_plated",
@@ -16088,7 +16091,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
