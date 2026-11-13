@@ -151,8 +151,65 @@ jobs:
     with:
       ref: ${{ github.sha }}
 
+  # The forge's layer strips ship as lossless WebP in the installers too, about 62% of the PNGs' bytes
+  # (scripts/forgeWebp.mjs): as PNG they are past 2 GB, GitHub's limit for a release asset. Encoded once here, starting
+  # from the deploy's cache, and kept for every leg under one key; the build refuses a cache that does not match.
+  webp:
+    runs-on: ubuntu-latest
+    outputs:
+      key: ${{ steps.key.outputs.key }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install the WebP encoder
+        run: python3 -m pip install pillow==12.3.0
+
+      - name: Name the strips' WebP cache
+        id: key
+        env:
+          ENCODER: ${{ hashFiles('tools/studioWebp.py') }}
+        run: echo "key=forge-webp-release-$ENCODER-$(git rev-parse -q --verify HEAD:public/art/studio/forge/layers || echo none)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore the strips' WebP cache
+        id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: forge-webp-release
+          key: ${{ steps.key.outputs.key }}
+          restore-keys: forge-webp-release-
+          enableCrossOsArchive: true
+
+      - name: Restore the deploy's WebP cache
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/forge-webp-main
+          key: forge-webp-main-${{ hashFiles('tools/studioWebp.py') }}-none
+          restore-keys: forge-webp-main-
+
+      - name: Encode the strips as WebP
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p forge-webp-release
+          [ -d "$RUNNER_TEMP/forge-webp-main" ] && cp -rn "$RUNNER_TEMP/forge-webp-main/." forge-webp-release/ || true
+          python3 -I tools/studioWebp.py --cache forge-webp-release
+
+      - name: Keep the strips' WebP cache for every leg
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: forge-webp-release
+          key: ${{ steps.key.outputs.key }}
+          enableCrossOsArchive: true
+
   build:
-    needs: [version, gate]
+    needs: [version, gate, webp]
     strategy:
       fail-fast: false
       matrix:
@@ -170,6 +227,8 @@ jobs:
       # passed) never ran, and no copy had an update to take. 4GB on every
       # leg: what the 16GB legs already had, inside the Mac runner's 7GB.
       NODE_OPTIONS: --max-old-space-size=4096
+      # the strips as WebP, from the webp job's cache restored below
+      FORGE_WEBP_CACHE: ${{ github.workspace }}/forge-webp-release
     steps:
       - uses: actions/checkout@v4
         with:
@@ -181,6 +240,14 @@ jobs:
 
       - name: Install site dependencies
         run: npm ci
+
+      - name: Restore the strips' WebP cache
+        uses: actions/cache/restore@v4
+        with:
+          path: forge-webp-release
+          key: ${{ needs.webp.outputs.key }}
+          enableCrossOsArchive: true
+          fail-on-cache-miss: true
 
       - name: Build the site
         env:

@@ -268,9 +268,19 @@ jobs:
         run: npm ci && npm run build
         working-directory: next
 
-      # The preview carries the release's forge art, about 830 MB built, beside the live site, and Pages publishes the
-      # two together. Once the release is live the site carries that art itself and the preview is it over again, past
-      # 1.8 GB together: it is left out then, with a warning. Both sizes are logged either way.
+      # The site itself must stay inside the 1.8 GB the deploy budgets for: its forge art is about 1.4 GB built as WebP,
+      # so a site past it fails here, not at Pages.
+      - name: Check the site's own size
+        run: |
+          site=$(du -sb site | cut -f1)
+          echo "the site is $((site / 1000000)) MB"
+          if [ "$site" -gt 1800000000 ]; then
+            echo "::error::the site is $((site / 1000000)) MB, past the 1.8 GB budget"
+            exit 1
+          fi
+
+      # The preview carries the release's forge art, about 1.4 GB built as WebP, beside the live site, and Pages
+      # publishes the two together. Past 1.8 GB together it is left out, with a warning. Both sizes are logged.
       - name: Mount the next release under production site
         if: steps.nextbuild.outcome == 'success'
         run: |

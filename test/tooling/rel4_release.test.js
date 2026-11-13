@@ -159,7 +159,7 @@ test('REL4: the workflow - one number, legs that only build, one publish gated o
   const version = job('version'), build = job('build'), publish = job('publish');
   assert.equal((wf.match(/- name: Resolve release version/g) ?? []).length, 1, 'the number is resolved once');
   assert.match(version, /- name: Resolve release version/);
-  assert.match(build, /needs: \[version, gate\]/, 'no leg packages before the suite passed');
+  assert.match(build, /needs: \[version, gate(, webp)?\]/, 'no leg packages before the suite passed');
   assert.doesNotMatch(build, /action-gh-release|gh release|releases\//, 'a leg publishes NOTHING');
   assert.match(build, /uses: actions\/upload-artifact@v4[\s\S]*name: desktop-\$\{\{ matrix\.os \}\}/, 'it hands its files on');
   assert.match(publish, /needs: \[version, build\]/, 'publish waits for the WHOLE matrix');

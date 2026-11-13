@@ -32,7 +32,7 @@ test('AUDIT 68 X2-release-red-suite-ships: the suite is a JOB every packaging le
   assert.match(gate, /\n {4}uses: \.\/\.github\/workflows\/verify\.yml\n {4}with:\n {6}ref: \$\{\{ github\.sha \}\}\n/, 'the gate job runs the whole house check');
   assert.doesNotMatch(gate, /build: false/, 'the build is a part of it, as it was of `npm run check`');
   // REL4: and for the one number, which the `version` job resolves once
-  assert.match(build, /^ {4}needs: \[version, gate\]$/m, 'every OS leg waits for the suite before it packages anything');
+  assert.match(build, /^ {4}needs: \[version, gate(, webp)?\]$/m, 'every OS leg waits for the suite before it packages anything');
   assert.match(job('publish'), /^ {4}needs: \[version, build\]$/m, 'and nothing is attached before every leg has passed');
   assert.doesNotMatch(build, /npm run check/, 'the check is not a step one leg carries and two legs skip');
   assert.doesNotMatch(build, /if: matrix\.os/, 'every leg builds the site the same way');
