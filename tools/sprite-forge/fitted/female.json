@@ -2433,7 +2433,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -2448,7 +2447,6 @@
    "loin_panels",
    "loincloth",
    "loincloth_drape",
-   "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
@@ -2554,7 +2552,6 @@
    "straps_cross",
    "straps_disc",
    "tall_boots",
-   "thigh_plates",
    "tights",
    "toga",
    "toga_drape",
@@ -2586,7 +2583,10 @@
    "gauntlets_iron",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "hair_tails_plated"
+   "hair_tails_plated",
+   "helm_mages",
+   "loincloth_long",
+   "thigh_plates"
   ]
  },
  "bracewalk": {
@@ -15925,7 +15925,11 @@
    "gauntlets_iron",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "hair_tails_plated"
+   "hair_tails_plated",
+   "helm_mages",
+   "loincloth_long",
+   "slung_shield_round_orcish",
+   "thigh_plates"
   ],
   "ac824d62dc13": [
    "anticlere_surcoat",
@@ -16104,7 +16108,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -16119,7 +16122,6 @@
    "loin_panels",
    "loincloth",
    "loincloth_drape",
-   "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
@@ -16251,7 +16253,6 @@
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
-   "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
    "slung_shield_round_steel",
@@ -16273,7 +16274,6 @@
    "straps_cross",
    "straps_disc",
    "tall_boots",
-   "thigh_plates",
    "tights",
    "toga",
    "toga_drape",

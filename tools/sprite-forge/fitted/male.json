@@ -2218,6 +2218,7 @@
  "braceshot": {
   "ef9403cf45c8": [
    "hair_tied_plated_cloaked",
+   "helm_elven",
    "helm_steel",
    "hood",
    "long_skirt_slit_drape",
@@ -2395,7 +2396,6 @@
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_iron",
    "helm_knights",
@@ -15655,6 +15655,7 @@
  "pistolshot": {
   "5992f291949f": [
    "hair_tied_plated_cloaked",
+   "helm_elven",
    "helm_steel",
    "hood",
    "long_skirt_slit_drape",
@@ -15834,7 +15835,6 @@
    "helm_dark",
    "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_iron",
    "helm_knights",
