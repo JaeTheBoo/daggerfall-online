@@ -2216,7 +2216,11 @@
   ]
  },
  "braceshot": {
-  "ef9403cf45c8": [],
+  "ef9403cf45c8": [
+   "boots_silver",
+   "cuirass_fighters",
+   "hair_tied_plated"
+  ],
   "fb59adf6d609": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2240,7 +2244,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -2276,7 +2279,6 @@
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
-   "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
@@ -2378,7 +2380,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -15652,7 +15653,11 @@
   ]
  },
  "pistolshot": {
-  "5992f291949f": [],
+  "5992f291949f": [
+   "boots_silver",
+   "cuirass_fighters",
+   "hair_tied_plated"
+  ],
   "5ae8225e6a41": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15676,7 +15681,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -15712,7 +15716,6 @@
    "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
-   "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
@@ -15814,7 +15817,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
