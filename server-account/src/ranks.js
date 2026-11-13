@@ -15,7 +15,7 @@ import { isBanned } from './sanctions.js';
 export const RANK_WINDOW_S = 7 * 86400;
 /** Sales younger than this wait for the next hour, so a sale written in the hour's own second is never missed. */
 export const RANK_SETTLE_S = 120;
-/** The count is live once every table is counted to within this of now, s. */
+/** The count is live while it stands within this of now, s: tiers found then are told. */
 export const RANK_LIVE_S = 3 * 3600;
 /** Tier-ups found in an hour, each track. */
 export const RANK_FOUND_MAX = 200;
@@ -31,24 +31,13 @@ const SNOWFLAKE_RE = /^\d{5,25}$/;
 const UNKNOWN_MEMBER = 10007;
 const UNKNOWN_ROLE = 10011;
 
-/** Silver sold to other players: each table's first row, and its sales in a window of time by seller. */
-export const RANK_SALES = Object.freeze([
-  Object.freeze({
-    key: 'sales',
-    first: "SELECT MIN(at) AS t FROM market_sales WHERE currency = 'marks'",
-    sum: "SELECT seller AS p, SUM(total) AS s FROM market_sales WHERE at > ?1 AND at <= ?2 AND currency = 'marks' GROUP BY seller",
-  }),
-  Object.freeze({
-    key: 'fills',
-    first: 'SELECT MIN(at) AS t FROM market_fills',
-    sum: 'SELECT filler AS p, SUM(units * price) AS s FROM market_fills WHERE at > ?1 AND at <= ?2 GROUP BY filler',
-  }),
-  Object.freeze({
-    key: 'auctions',
-    first: "SELECT MIN(closed_at) AS t FROM market_auctions WHERE state = 'sold'",
-    sum: "SELECT seller AS p, SUM(high) AS s FROM market_auctions WHERE state = 'sold' AND high IS NOT NULL AND closed_at > ?1 AND closed_at <= ?2 GROUP BY seller",
-  }),
-]);
+/** Silver sold to other players in a window of time, a row a sale: silver sales, buy orders filled, auctions sold. */
+const SOLD = `SELECT seller AS p, total AS s FROM market_sales WHERE at > ?1 AND at <= ?2 AND currency = 'marks'
+  UNION ALL SELECT filler, units * price FROM market_fills WHERE at > ?1 AND at <= ?2
+  UNION ALL SELECT seller, high FROM market_auctions WHERE state = 'sold' AND high IS NOT NULL AND closed_at > ?1 AND closed_at <= ?2`;
+/** The first of those sales, where counting starts. */
+const FIRST_SOLD = `SELECT MIN(t) AS t FROM (SELECT MIN(at) AS t FROM market_sales WHERE currency = 'marks'
+  UNION ALL SELECT MIN(at) FROM market_fills UNION ALL SELECT MIN(closed_at) FROM market_auctions WHERE state = 'sold')`;
 
 /** The channel the board and the tier-ups go to, or null. @param {any} env */
 export const marketChannel = (env) => {
@@ -65,43 +54,33 @@ const num = (/** @type {number} */ n) => Math.floor(n).toLocaleString('en-US');
 export const pointsWords = (track, points) =>
   track === 'activity' ? `${num(points / 3600)} hours played` : `${num(points)} silver sold`;
 
-const markOf = async (/** @type {any} */ db, /** @type {string} */ key) => {
-  const v = (await db.prepare('SELECT value FROM rank_state WHERE key = ?1').bind(key).first())?.value;
-  return v === undefined || v === null ? null : Number(v);
-};
-
 /**
- * Silver sold, counted: each table's next window into rank_tally, its mark moved in the same transaction and only
- * from where this hour read it, so a window is never counted twice. Answers whether every table is counted to within
- * RANK_LIVE_S of now. @param {{ db: any, nowS: number }} ctx
+ * Silver sold, counted: the next window of sales into rank_tally, the mark moved in the same transaction and only from
+ * where this hour read it, so a window is never counted twice. Answers whether the count is within RANK_LIVE_S of now:
+ * live, so tiers found are told. @param {{ db: any, nowS: number }} ctx
  */
 export async function countSales(ctx) {
   const until = ctx.nowS - RANK_SETTLE_S;
-  let live = true;
-  for (const src of RANK_SALES) {
-    const key = `count:${src.key}`;
-    let from = await markOf(ctx.db, key);
-    if (from === null) {
-      const t = (await ctx.db.prepare(src.first).first())?.t;
-      const first = t === null || t === undefined ? until : Math.min(Number(t) - 1, until); // no sales yet: count from now
-      await ctx.db.prepare('INSERT OR IGNORE INTO rank_state (key, value) VALUES (?1, ?2)').bind(key, first).run();
-      from = /** @type {number} */ (await markOf(ctx.db, key));
-    }
-    const to = Math.min(until, from + RANK_WINDOW_S);
-    if (to > from)
-      await ctx.db.batch([
-        ctx.db.prepare('UPDATE rank_state SET value = ?2 WHERE key = ?1 AND value = ?3').bind(key, to, from),
-        ctx.db
-          .prepare(
-            `INSERT INTO rank_tally (player_id, track, points) SELECT p, 'market', s FROM (${src.sum})
-             WHERE changes() = 1 AND s > 0 AND p IN (SELECT id FROM players)
-             ON CONFLICT (player_id, track) DO UPDATE SET points = points + excluded.points`,
-          )
-          .bind(from, to),
-      ]);
-    if (to < until - RANK_LIVE_S) live = false;
+  let from = (await ctx.db.prepare("SELECT value FROM rank_state WHERE key = 'count'").first())?.value;
+  if (from === undefined || from === null) {
+    const t = (await ctx.db.prepare(FIRST_SOLD).first())?.t;
+    from = t === null || t === undefined ? until : Math.min(Number(t) - 1, until); // no sales yet: count from now
+    await ctx.db.prepare("INSERT OR IGNORE INTO rank_state (key, value) VALUES ('count', ?1)").bind(from).run();
   }
-  return live;
+  from = Number(from);
+  const to = Math.min(until, from + RANK_WINDOW_S);
+  if (to > from)
+    await ctx.db.batch([
+      ctx.db.prepare("UPDATE rank_state SET value = ?1 WHERE key = 'count' AND value = ?2").bind(to, from),
+      ctx.db
+        .prepare(
+          `INSERT INTO rank_tally (player_id, track, points) SELECT p, 'market', SUM(s) FROM (${SOLD})
+           WHERE changes() = 1 AND p IN (SELECT id FROM players) GROUP BY p HAVING SUM(s) > 0
+           ON CONFLICT (player_id, track) DO UPDATE SET points = points + excluded.points`,
+        )
+        .bind(from, to),
+    ]);
+  return to >= until - RANK_LIVE_S;
 }
 
 /** Accounts past their next tier on a track: registered ones, their points and the tier they hold. */
@@ -367,11 +346,7 @@ export async function keepBoard(ctx, env, fetchFn) {
  */
 export async function rankHour(ctx, env, fetchFn) {
   const more = () => typeof ctx.budget !== 'function' || ctx.budget();
-  const caughtUp = await countSales(ctx);
-  if (caughtUp && (await markOf(ctx.db, 'live')) === null)
-    await ctx.db.prepare("INSERT OR IGNORE INTO rank_state (key, value) VALUES ('live', ?1)").bind(ctx.nowS).run();
-  const live = (await markOf(ctx.db, 'live')) !== null;
-  let n = await findTiers(ctx, env, live);
+  let n = await findTiers(ctx, env, await countSales(ctx));
   if (more()) n += await tellTiers(ctx, env, fetchFn);
   if (more()) n += await giveRoles(ctx, env, fetchFn);
   if (more()) n += await keepBoard(ctx, env, fetchFn);

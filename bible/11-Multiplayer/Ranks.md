@@ -25,13 +25,13 @@ hours played before the ranks began count.
 
 **The market** is silver sold to other players: fixed-price sales in silver (`market_sales.total`), buy orders
 filled (`market_fills`, units times price) and auctions sold (`market_auctions.high`). Sales in gold and sales to the
-traders' patrons do not count. Each table is counted by its time column, a window at a time, into `rank_tally`
-(`server-account/src/ranks.js` countSales). A table's mark moves in the same transaction as its count, and only from
-where that hour read it, so two clock firings at once count a window once. Sales from the last two minutes wait for
-the next hour.
+traders' patrons do not count. The sales are counted by their time, a window at a time, into `rank_tally`
+(`server-account/src/ranks.js` countSales). The mark (`rank_state` 'count') moves in the same transaction as the
+count, and only from where that hour read it, so two clock firings at once count a window once. Sales from the last
+two minutes wait for the next hour.
 
-**Catching up.** The first hours count the past sales a week at a time. Until every table is counted to within three
-hours of now, tiers found are kept quietly and not told; then the ranks are live (`rank_state` 'live').
+**Catching up.** The first hours count the past sales a week at a time. While the count stands more than three hours
+behind, tiers found are kept quietly and not told, so the first hours do not flood the channel.
 
 ## In Discord
 

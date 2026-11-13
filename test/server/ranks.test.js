@@ -228,7 +228,7 @@ test('RANKS: the PDA\'s hour runs them - sales counted, tiers found and told, ro
   const d = fakeDiscord({ [`GET /guilds/${GUILD}/roles`]: [] });
   await rankHour({ ...r.ctx(), fetchFn: d.fetchFn }, r.env, d.fetchFn);
   assert.equal(r.tier(p.id, 'market').tier, 1);
-  assert.equal(r.raw.prepare("SELECT COUNT(*) AS n FROM rank_state WHERE key = 'live'").get().n, 1, 'live: nothing old to catch up');
+  assert.equal(r.tier(p.id, 'market').told, 1, 'live - nothing old to catch up - so told');
   assert.match(JSON.stringify(d.called('POST', `/channels/${MARKET}/messages`).map((c) => c.payload)), /Orla\*\* reached \*\*Peddler/);
   assert.equal(r.raw.prepare('SELECT COUNT(*) AS n FROM rank_roles').get().n, 1);
   // and the PDA's own hour carries the step

@@ -4,7 +4,7 @@
 --              window of sales at a time. Activity reads players.played_s and keeps no tally.
 -- rank_tiers   the highest tier an account has reached on a track, kept for good, and whether it was told in the
 --              market channel (1 when it was, or when it was found while the ranks were catching up).
--- rank_state   the ranks' own marks: how far each sales table is counted, and 'live' once counting has caught up.
+-- rank_state   the ranks' own marks: 'count', how far the sales are counted.
 -- rank_roles   the tier role the bot gave a Discord user on a track, so it gives each one once.
 
 CREATE TABLE IF NOT EXISTS rank_tally (
