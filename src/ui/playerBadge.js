@@ -643,12 +643,12 @@ export const TITLE_RGBA = Object.freeze({
   coldharbour: COLD_MAGENTA, // BLOOD-OF-COLDHARBOUR: the crimson and the violet blended - the colour a face that cannot draw a gradient uses
   worldturtle: SHELL_JADE, // the shell's green - the colour a face that cannot draw a gradient uses
   veilcourier: TIDE_LIGHT, // the sea-glass lit - its letters over the plate, and the colour a face with no plate uses
-  wayfarer: RANK_BRONZE,
-  pathfinder: RANK_SILVER,
-  livinglegend: RANK_GOLD,
-  peddler: RANK_MARKET_BRONZE,
-  trader: RANK_MARKET_SILVER,
-  marketmagnate: RANK_MARKET_GOLD, // the ranks', in their tier's colour
+  wayfarer: Object.freeze([0.8, 0.494, 0.035, 1]), // #cc7e09
+  pathfinder: Object.freeze([0.812, 0.718, 0.824, 1]), // #cfb7d2
+  livinglegend: Object.freeze([1, 0.929, 0.212, 1]), // #ffed36
+  peddler: Object.freeze([0.694, 0.388, 0.094, 1]), // #b16318
+  trader: Object.freeze([0.682, 0.776, 0.706, 1]), // #aec6b4
+  marketmagnate: Object.freeze([0.988, 0.576, 0.671, 1]), // #fc93ab - the ranks' one colours, where no gradient is drawn: each tier's metal, 40 from every title's
 });
 
 /** SHADOW-FANG: A TITLE DRAWN AS A GRADIENT - its stops, RGBA 0..1, left

@@ -61,7 +61,7 @@ const TAU = Math.PI * 2;
 // ── THE TITLES ────────────────────────────────────────────────────────
 
 test('STOREFRONT the titles: each its English words (the shop\'s own where it sells it), a colour 40 or more from every other title\'s, a gradient edged in black for the classic face; the five plates and no more, each its painter, its letters edged in its own ink and lit in its own glow (mutants: a colour shared; a plate\'s style no painter has; the Genesis ink on another plate)', () => {
-  assert.deepEqual(TITLES.slice(-10, -4) /* PIN MOVED (BLOOD-OF-COLDHARBOUR): Blood of Coldharbour joined the list last */, NEW_TITLES);
+  assert.deepEqual(TITLES.slice(-16, -10) /* PIN MOVED (BLOOD-OF-COLDHARBOUR): Blood of Coldharbour joined the list last */, NEW_TITLES);
   assert.deepEqual(NEW_TITLES.map((k) => TITLE_TEXT[k]), ['Dawnbringer', 'Voidwalker', 'Eternal Champion', 'Tremor-Born', 'Heart-Waker', 'Echo of Numidium']);
   for (const k of ['dawnbringer', 'voidwalker', 'eternalchampion']) assert.equal(SHOP_WARE_NAME[`title:${k}`], TITLE_TEXT[k], `${k}: the receipt's word is the badge's`);
   for (const k of NEW_TITLES) {
@@ -139,7 +139,7 @@ test('STOREFRONT the plates: each sheet whole, its gutter clear, the same on eve
 // ── THE GLYPHS ────────────────────────────────────────────────────────
 
 test('STOREFRONT the glyphs: each a path in its 16-unit box, a classic mark of its own inside the font, its label on the card, a colour, filled or stroked as drawn, its details inside the box and drawn over it (mutants: a mark another glyph has; a detail lost; the sigil filled)', () => {
-  assert.deepEqual(GLYPHS.slice(-8, -3) /* PIN MOVED (BLOOD-OF-COLDHARBOUR): the Coldharbour rose joined the list last */, NEW_GLYPHS);
+  assert.deepEqual(GLYPHS.slice(-14, -9) /* PIN MOVED (BLOOD-OF-COLDHARBOUR): the Coldharbour rose joined the list last */, NEW_GLYPHS);
   assert.deepEqual(NEW_GLYPHS.map((g) => GLYPH_LABEL[g]), ['Oblivion Sigil', 'Gate Sigil', 'Brass Crown', 'Tonal Fork', 'Dwemer Cog']);
   for (const g of ['oblivion', 'gatesigil']) assert.equal(SHOP_WARE_NAME[`glyph:${g}`], GLYPH_LABEL[g], `${g}: the receipt's word is the card's`);   // PIN MOVED (PASS-PANELS): the Brass Crown a folio's now, no receipt names it
   const marks = Object.values(GLYPH_MARK);
