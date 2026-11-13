@@ -254,6 +254,7 @@ on:
       - "src/net/aurumCacheLaw.js"
       - "src/net/giftLaw.js"
       - "src/net/discordShopLaw.js"
+      - "src/net/rankLaw.js"
       - "src/net/cacheProof.js"
       - "src/net/lostLaw.js"
       - "src/systems/superDungeon/sdSpoils.js"
@@ -1682,6 +1683,7 @@ jobs:
           channel=$(grep -oP '^DISCORD_MOD_CHANNEL\s*=\s*"\K[^"]*' "$toml" || true)
           key=$(grep -oP '^DISCORD_PUBLIC_KEY\s*=\s*"\K[^"]*' "$toml" || true)
           terminal=$(grep -oP '^DISCORD_TERMINAL_CHANNEL\s*=\s*"\K[^"]*' "$toml" || true)
+          market=$(grep -oP '^DISCORD_MARKET_CHANNEL\s*=\s*"\K[^"]*' "$toml" || true)
           if [ -z "${DISCORD_BOT_TOKEN}" ] || [ -z "$channel" ] || [ -z "$key" ]; then
             echo "the bot's token, DISCORD_MOD_CHANNEL or DISCORD_PUBLIC_KEY is not set - Discord is left as it is"
             exit 0
@@ -1689,7 +1691,7 @@ jobs:
           # DISCORD-CODE: what was done is said either way; what stopped it (Discord's refusal, or the permissions the bot
           # lacks in the moderators' channel) goes to the summary too - the tool's stderr, which never holds the token
           err="$RUNNER_TEMP/discord-setup.err"
-          if out=$(DISCORD_MOD_CHANNEL="$channel" DISCORD_PUBLIC_KEY="$key" DISCORD_TERMINAL_CHANNEL="$terminal" DISCORD_INTERACTIONS_URL="${{ steps.deploy.outputs.base }}/v1/discord/interactions" node tools/discordModCommands.mjs --setup 2> "$err"); then
+          if out=$(DISCORD_MOD_CHANNEL="$channel" DISCORD_PUBLIC_KEY="$key" DISCORD_TERMINAL_CHANNEL="$terminal" DISCORD_MARKET_CHANNEL="$market" DISCORD_INTERACTIONS_URL="${{ steps.deploy.outputs.base }}/v1/discord/interactions" node tools/discordModCommands.mjs --setup 2> "$err"); then
             echo "$out"
             { echo ""; echo "### Discord"; echo ""; echo "$out"; } >> "$GITHUB_STEP_SUMMARY"
           else
