@@ -1029,8 +1029,8 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
     // keys by the name the atlas is asked by: the mod's per-template art
     // is what the mod is for, and its author's tables are honoured over
     // DFU's cache slot.
-    const gilded = isGunType(type) && item?.rarity === 'gilded';   // The Hourlock's frames in gold leaf (thunderlockArt.js gildFrame)
     const short = isShortSword(item, MATERIAL_NAMES[item?.material ?? -1]) ? ':short' : '';   // its own make, never the long sword's frames
+    const gilded = isGunType(type) && item?.rarity === 'gilded';   // The Hourlock's frames in gold leaf (thunderlockArt.js gildFrame)
     const key = `${type}:${item?.material ?? 0}:${thunderlock ? (gilded ? 'gilded' : '') : atlasFileName(item, WEAPON_FILE[type] ?? '', undefined, plain ? false : undefined)}${short}`;
     const worn = fistArmourOf(entity?.equip?.slots);   // the gauntlets and boots worn: the fists and kicks show them, a bow's hands its gauntlets
     const fist = type === WEAPON_TYPES.Melee ? worn : null;
