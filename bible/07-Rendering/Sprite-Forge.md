@@ -171,13 +171,14 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
   longest thin shape above the knees. The archer stands side-on to the shot in every view (`BOW_TURN`). Drawn, the
   bow arm is straight (`BOW_KEYS`).
 
-- **The carry.** The layers' walk and idle hold the weapon as Daggerfall's carriers do: forward and level at the
-  hip, its head or point ahead, its edge down, an axe's crescent under the haft (`poses.py` `CARRY`, `WALK_CARRY`,
-  `IDLE_CARRY`). It is alike in every view, where a fitted view turned its weapon its own way and the blade ran
-  through the hips. The fist sits out and ahead of the fitted one, so a long hilt behind it clears the hip. The idle
-  keeps its fitted stance and the arm is solved again to the fist; the fit's weapon and elbow are left
-  (`WEAPON_FIT`). The class archives' own fits and renders (`forge.py`, `fit.py`) keep the fitted carry
-  (`IDLE_AXE`).
+- **The carry.** The layers' walk and idle hold the weapon as Daggerfall's carriers do: at the hip, its head or
+  point ahead, dropped about 30° and turned a little out, its edge down (`poses.py` `CARRY`, `WALK_CARRY`,
+  `IDLE_CARRY`). Daggerfall draws it ahead from the side and below the fist, down and out, from behind (482, 484,
+  488); level, a dagger would hide end-on behind the fist from behind. It is alike in every view, where a fitted view
+  turned its weapon its own way and the blade ran through the hips. The fist sits out and ahead of the fitted one, so
+  a long hilt behind it clears the hip. The idle keeps its fitted stance and the arm is solved again to the fist; the
+  fit's weapon and elbow are left (`WEAPON_FIT`). The class archives' own fits and renders (`forge.py`, `fit.py`)
+  keep the fitted carry (`IDLE_AXE`).
 - **The walk.** The walk takes no view's fit: one keyed walk is turned to every view (`pose_for`). A view's own fit
   would twist the body its own way frame to frame, so the walk would wobble from behind and the side and change as a
   walker is circled.
