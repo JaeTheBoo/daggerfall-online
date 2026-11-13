@@ -2268,7 +2268,6 @@
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
-   "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
@@ -2480,7 +2479,6 @@
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
-   "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
@@ -2583,9 +2581,11 @@
    "wrap_plated"
   ],
   "e87747f68c34": [
+   "boots_daedric",
    "casual_cloak_short_plated",
    "champion_straps",
    "formal_tunic_drape",
+   "pauldrons_mages",
    "shirt_long_round"
   ]
  },
@@ -15922,9 +15922,11 @@
  },
  "pistolshot": {
   "6fc7b2d3b303": [
+   "boots_daedric",
    "casual_cloak_short_plated",
    "champion_straps",
    "formal_tunic_drape",
+   "pauldrons_mages",
    "shirt_long_round"
   ],
   "ac824d62dc13": [
@@ -15939,7 +15941,6 @@
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
-   "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
@@ -16151,7 +16152,6 @@
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
-   "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
