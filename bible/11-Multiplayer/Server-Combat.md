@@ -755,6 +755,12 @@ page sets what it spent right by the difference, and takes back the whole of a r
 (`gsMagicHost.js` `verdict`). Under `enforce` a cast the count and its unclaimed credit cannot pay is refused
 as `no magicka`, and lands nothing.
 
+**The page pays first.** The page takes a cast's magicka as the cast begins and tells the server of the release
+some frames later, so its report in between already shows the cost paid. A fall the reports showed in the
+`CAST_PREPAID_MS` before a cast is that cast's payment (`seatVitals.js` `_prepaid`): the cast is judged against
+the count with it, and the cost comes off once. What the page paid for a cast the server refuses goes back on
+the count, as the page takes it back (`castRead`).
+
 **A cast in a building.** In a building the server counts the player's body and runs no foe of its own, so the
 page lands its own spells there. A cast on the caster alone still goes up (`gsMagicHost.js` `counted`): the
 server credits its heal and takes its cost. A cast at a target stays the page's.

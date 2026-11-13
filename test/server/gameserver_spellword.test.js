@@ -14,6 +14,7 @@ import { setPlayerAttackHook } from '../../src/combat/formulas.js';
 import { setServedCasts } from '../../src/systems/servedCasts.js';
 import { midScreenText } from '../../src/ui/midScreenText.js';
 import { skip, room, caster, castOf, clientRig, unit } from './spellRoom.mjs';
+import { CAST_PREPAID_MS } from '../../game-server/src/seatVitals.js';
 
 /** A report of the seat's vitals, as readGsVit hands it on. */
 const vit = (n, m, mm, cv = undefined) => readGsVit({ t: 'vit', n, w: 0, h: 50, hm: 50, m, mm, f: 100, fm: 100, ...(cv === undefined ? {} : { cv }) });
@@ -94,6 +95,76 @@ test('spells: where the server holds the count, a cast it cannot pay for is refu
     foes.vitals.report(rich, vit(1, cost - 1, 300), 0);
     assert.deepEqual(foes.spells.cast(rich, castOf(rich, shock, f, 1), 2000), { landed: 1 }, 'paid from the count and its credit');
   }
+});
+
+test('spells: a page spends as the cast begins and reports that before it tells the release; the cast is judged against what it held before, and its cost is taken once', { skip }, async () => {
+  const { foes, used: [f], book } = await room([[1.5, 0, 0]]);
+  foes.vitals.enforce = true;
+  const shock = book.get(8);
+  const cost = calculateCastCost(shock, caster([0, 0, 0], [shock], 'seat0009').sheet, { online: true }).sp;
+  // a pool that holds one cast and a little: less than twice the cost, with no credit left to hide behind
+  const seat = caster([0, 0, 0], [shock]);
+  const held = cost + 3;
+  const count = (at) => Math.floor(foes.vitals.ledger(seat, at).m.v);
+  foes.vitals.join(seat, { vt: true, signed: 1 }, 0);
+  foes.vitals.report(seat, vit(1, held, held, 0), 0);
+  foes.vitals.ledger(seat, 0).m.credit = 0;
+  // the cast begins: the page takes the cost off at once, and its next report says so, a moment before the release
+  foes.vitals.report(seat, vit(2, held - cost, held, 0), 1000);
+  assert.equal(count(1000), 3);
+  const out = foes.spells.cast(seat, castOf(seat, shock, f, 1), 1200);
+  assert.equal(out?.refused, undefined, 'the page could pay it, so the server does not refuse it');
+  assert.deepEqual(words(seat), [{ n: 1, c: cost, m: 3, no: false }], 'the cost once: the count is what the page holds');
+  // the page's next report names the cast and agrees: nothing rose, nothing is counted past the count
+  foes.vitals.report(seat, vit(3, held - cost, held, 1), 1500);
+  assert.equal(count(1500), 3);
+  assert.doesNotMatch(foes.summary(seat), /magicka/);
+  // the other order, the release told first: the same end
+  const quick = caster([0, 0, 0], [shock], 'seat0002');
+  foes.vitals.join(quick, { vt: true, signed: 1 }, 0);
+  foes.vitals.report(quick, vit(1, held, held, 0), 0);
+  foes.vitals.ledger(quick, 0).m.credit = 0;
+  assert.equal(foes.spells.cast(quick, castOf(quick, shock, f, 1), 1200)?.refused, undefined);
+  foes.vitals.report(quick, vit(2, held - cost, held, 0), 1250);
+  foes.vitals.report(quick, vit(3, held - cost, held, 1), 1500);
+  assert.equal(Math.floor(foes.vitals.ledger(quick, 1500).m.v), 3);
+  assert.doesNotMatch(foes.summary(quick), /magicka/);
+  // a cast the page cannot pay is still refused: nothing was spent before it
+  const poor = caster([0, 0, 0], [shock], 'seat0003');
+  foes.vitals.join(poor, { vt: true, signed: 1 }, 0);
+  foes.vitals.report(poor, vit(1, 2, held, 0), 0);
+  foes.vitals.ledger(poor, 0).m.credit = 0;
+  assert.equal(foes.spells.cast(poor, castOf(poor, shock, f, 1), 1200)?.refused, 'no magicka');
+});
+
+test('spells: a fall long before a cast is no payment of it, and what a page paid for a cast the server refused goes back on the count', { skip }, async () => {
+  const { foes, used: [f], book } = await room([[1.5, 0, 0]]);
+  foes.vitals.enforce = true;
+  const shock = book.get(8);
+  const seat = caster([0, 0, 0], [shock]);
+  const cost = calculateCastCost(shock, seat.sheet, { online: true }).sp;
+  const count = (at) => Math.floor(foes.vitals.ledger(seat, at).m.v);
+  foes.vitals.join(seat, { vt: true, signed: 1 }, 0);
+  foes.vitals.report(seat, vit(1, cost + 3, cost + 3, 0), 0);
+  foes.vitals.ledger(seat, 0).m.credit = 0;
+  // magicka drained by something else, long before: the cast that follows is judged against what is left
+  foes.vitals.report(seat, vit(2, 3, cost + 3, 0), 1000);
+  assert.equal(foes.spells.cast(seat, castOf(seat, shock, f, 1), 1000 + CAST_PREPAID_MS + 1)?.refused, 'no magicka');
+  assert.equal(count(1000 + CAST_PREPAID_MS + 1), 3, 'and an old fall is given back to nobody');
+  // a page that paid for a cast the server refuses for its rate takes the cost back, and so does the count
+  const fast = caster([0, 0, 0], [shock], 'seat0002');
+  foes.vitals.join(fast, { vt: true, signed: 1 }, 0);
+  foes.vitals.report(fast, vit(1, 300, 300, 0), 0);
+  foes.spells.seats.get(fast) ?? foes.spells.cast(fast, castOf(fast, shock, f, 1), 500);
+  const bank = foes.spells.seats.get(fast).bank;
+  bank.n = 0;
+  bank.at = 5000;
+  const before = Math.floor(foes.vitals.ledger(fast, 5000).m.v);
+  foes.vitals.report(fast, vit(2, before - cost, 300, 1), 5000);
+  assert.equal(foes.spells.cast(fast, castOf(fast, shock, f, 2), 5100)?.refused, 'too soon');
+  assert.equal(Math.floor(foes.vitals.ledger(fast, 5100).m.v), before, 'the count stands where it stood before the page paid');
+  foes.vitals.report(fast, vit(3, before, 300, 2), 5300);
+  assert.doesNotMatch(foes.summary(fast), /magicka/, 'so the page taking its cost back is no rise');
 });
 
 test('spells: a report from before the page applied its last cast\'s word settles no magicka, and the one after settles it', { skip }, async () => {

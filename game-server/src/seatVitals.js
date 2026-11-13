@@ -60,7 +60,14 @@ const TOP = () => 1 - 1e-9;
 const vitalsKeyOf = (seat) => (seat.account == null ? seat : `${seat.account}\n${seat.ci ?? ''}`);
 
 /** A pool of magicka or fatigue, counted and never acted on. */
-const pool = () => ({ v: 0, max: 0, heard: false, credit: 0, creditAt: -Infinity, at: 0, past: 0, pastN: 0, short: 0, castN: /** @type {number | null} */ (null) });
+const pool = () => ({ v: 0, max: 0, heard: false, credit: 0, creditAt: -Infinity, at: 0, past: 0, pastN: 0, short: 0, castN: /** @type {number | null} */ (null), pre: 0, preAt: -Infinity });
+/**
+ * How long a fall of the magicka a page reports stands as the payment of the cast that follows it, in milliseconds.
+ * A page spends a cast's magicka as the cast begins and tells the server of the release some frames later, so the
+ * report in between already shows the cost paid. Without this the server took the cost a second time, and judged
+ * the cast against what was left after the first.
+ */
+export const CAST_PREPAID_MS = 2_000;
 
 /** The potions a sheet carries, every stack counted. */
 function potionsOf(sheet) {
@@ -571,7 +578,12 @@ export class RoomVitals {
     const P = this.ledger(seat, nowMs)[which];
     if (!P.heard) return true;
     this._poolAccrue(P, which, nowMs);
-    return n <= P.v + P.credit;
+    return n <= P.v + P.credit + this._prepaid(P, nowMs);
+  }
+
+  /** What the page's reports showed spent in the moments before now: the payment of the cast it is about to tell. */
+  _prepaid(P, nowMs) {
+    return nowMs - P.preAt <= CAST_PREPAID_MS ? P.pre : 0;
   }
 
   /**
@@ -581,6 +593,9 @@ export class RoomVitals {
   castRead(seat, n, nowMs = this.room.nowMs) {
     const P = this.ledger(seat, nowMs).m;
     P.castN = n;
+    // what the page paid for a cast the server refused is the count's again: the page takes it back too
+    if (P.heard) P.v = Math.min(P.max, P.v + this._prepaid(P, nowMs));
+    P.pre = 0;
     return P.heard ? Math.floor(P.v) : null;
   }
 
@@ -591,6 +606,13 @@ export class RoomVitals {
     const P = L[which];
     if (!P.heard) return;
     this._poolAccrue(P, which, nowMs);
+    if (which === 'm') {
+      // what its page's report already showed spent is this cast's own payment, never a second one
+      const pre = this._prepaid(P, nowMs);
+      P.pre = 0;
+      if (pre >= n) return void (P.v = Math.min(P.max, P.v + pre - n));
+      n -= pre;
+    }
     if (n > P.v + P.credit && P.short++ === 0) {
       this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} spent ${n} ${which === 'm' ? 'magicka' : 'fatigue'} with ${Math.floor(P.v)} left on the count`);
     }
@@ -634,6 +656,10 @@ export class RoomVitals {
         const past = v - P.v - paid;
         if (past > 0 && P.pastN++ === 0) this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} rose ${Math.round(past)} ${name} past what the server can account for`);
         if (past > 0) P.past += past;
+      } else if (which === 'm' && v < P.v) {
+        // a fall: the payment of a cast the page has begun, until the cast is told or the moment passes
+        P.pre = this._prepaid(P, nowMs) + (P.v - v);
+        P.preAt = nowMs;
       }
       P.v = v;
     }
