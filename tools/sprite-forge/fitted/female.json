@@ -2347,11 +2347,9 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -2446,9 +2444,7 @@
    "kimono",
    "kimono_drape",
    "kimono_plated",
-   "leggings",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -2583,8 +2579,12 @@
    "wrap_plated"
   ],
   "e87747f68c34": [
+   "face_hooded_khajiit",
+   "face_leather",
    "gauntlets_adamantium",
    "hair_braid_plated_cloaked",
+   "leggings",
+   "loincloth",
    "pauldrons_iron",
    "pauldrons_thieves"
   ]
@@ -15922,10 +15922,15 @@
  },
  "pistolshot": {
   "6fc7b2d3b303": [
+   "face_hooded_khajiit",
+   "face_leather",
    "gauntlets_adamantium",
    "hair_braid_plated_cloaked",
+   "leggings",
+   "loincloth",
    "pauldrons_iron",
-   "pauldrons_thieves"
+   "pauldrons_thieves",
+   "slung_shield_round_ebony"
   ],
   "ac824d62dc13": [
    "anticlere_surcoat",
@@ -16018,11 +16023,9 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -16117,9 +16120,7 @@
    "kimono",
    "kimono_drape",
    "kimono_plated",
-   "leggings",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -16247,7 +16248,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
