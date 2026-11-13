@@ -2520,7 +2520,6 @@
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
-   "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
@@ -2586,7 +2585,8 @@
    "greaves_ebony",
    "greaves_orcish",
    "long_skirt_slit_drape",
-   "mage_robes"
+   "mage_robes",
+   "sheath_dagger_ebony_l"
   ]
  },
  "bracewalk": {
@@ -15928,7 +15928,9 @@
    "greaves_ebony",
    "greaves_orcish",
    "long_skirt_slit_drape",
-   "mage_robes"
+   "mage_robes",
+   "sheath_dagger_ebony_l",
+   "slung_shield_tower_daedric"
   ],
   "ac824d62dc13": [
    "anticlere_surcoat",
@@ -16198,7 +16200,6 @@
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
-   "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
@@ -16256,7 +16257,6 @@
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
-   "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
