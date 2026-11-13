@@ -19,9 +19,16 @@ let cellsServed = true;
 export const setCellsServed = (on) => {
   cellsServed = on !== false;
 };
-/** Whether the game server holds foes in room `key`, as far as this page was told: a building's room, and a cell
- *  of the open world unless the server said it runs none. */
-export const serverHoldsFoesIn = (key) => typeof key === 'string' && (key.startsWith('interior:') || (cellsServed && isCellRoom(key)));
+/** Whether the game server runs the foes of the dungeon the player is in: its welcome's word, since it runs only
+ *  some dungeons (scenes/gsLedHost.js). */
+let dungeonServed = false;
+export const setDungeonServed = (on) => {
+  dungeonServed = on === true;
+};
+/** Whether the game server holds foes in room `key`, as far as this page was told: a building's room, a cell of
+ *  the open world unless the server said it runs none, and a dungeon whose welcome said it runs its foes. */
+export const serverHoldsFoesIn = (key) =>
+  typeof key === 'string' && (key.startsWith('interior:') || (cellsServed && isCellRoom(key)) || (dungeonServed && key.startsWith('dungeon:')));
 /** The room the player's body stands in, as the game server's socket is told it, or null with no game server. */
 let stoodRoom = null;
 export const setStoodRoom = (room) => {
@@ -43,6 +50,11 @@ export function setLedHost(live) {
   host = live ?? null;
   if (!host) stepped.clear();
 }
+
+/** The door of the held foes where one is open, for a caller that is no pool (scenes/gsBlowHost.js), or null. */
+export const ledDoor = () => host?.doorOf(null) ?? null;
+/** Whether the game server holds `f`: a foe of a pool's own, or its puppet of another player's. */
+export const ledHeld = (f) => ledDoor()?.held(f) === true;
 
 /**
  * A pool's step. With a host live the pool is noted as stepping now and answered the door of the held foes, where one

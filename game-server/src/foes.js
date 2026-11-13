@@ -220,6 +220,13 @@ export class RoomFoes {
    * One layout record as the client's dungeon build stands it, or null for one it stands no foe for. `worn` is the
    * record with the room's marks (loot.js wornBy), which the foe wears by the client's own rule; null for none.
    */
+  /** What scales a led foe, as its page's build scales it: the wilds' terms in a cell, the dungeon's and its
+   *  asker's in a dungeon, and nothing on a town's ground or in a building. */
+  _ledScaling(entity, basics, street) {
+    if (street.wilds) return wildsScalingOf(entity, basics, street.wilds);
+    return street.dungeon ? buildScaling(entity, basics, (this.buildTerms ??= roomChallenge(this.level?.location)), street.dungeon) : null;
+  }
+
   async _build(e, playerLevel, worn = null, asTold = false) {
     const basics = ENEMY_BASICS[e.mobileType];
     const kind = basics ? enemyEntityType(e.mobileType) : null;
@@ -243,7 +250,7 @@ export class RoomFoes {
       applyProgressionScaling(entity, buildScaling(entity, basics, (this.buildTerms ??= roomChallenge(this.level?.location)), who));
     }
     // A foe of the street stood on its page's ask wears the marks that page named, by the street's own rule.
-    if (e.street) wearStreetMarks(entity, { ...e.street, scaling: e.street.wilds ? wildsScalingOf(entity, basics, e.street.wilds) : null });
+    if (e.street) wearStreetMarks(entity, { ...e.street, scaling: this._ledScaling(entity, basics, e.street) });
     // Its kit, as the client's build puts it on (spawnEnemyLoot): a class foe's weapon, armour and poison are its
     // blow and its guard. Its body's list is rolled apart (loot.js), and a piece past its kit reached it alive.
     entity.items = [];
@@ -633,10 +640,11 @@ export class RoomFoes {
     return this.rest.ledGone(seat.account ?? seat, gone?.i ?? null);
   }
 
-  /** The seat left the room: its led foes go into its character's carries (ledCarry.js) and out of the room. With
-   *  another seat still here (`alone` false) its bodies stay where they lie, for that seat to take from. */
+  /** The seat left the room: its led foes go out of the room, and from a room with no walls into its character's
+   *  carries (ledCarry.js). With another seat still here (`alone` false) its bodies stay where they lie, for that
+   *  seat to take from. */
   ledLeft(seat, alone) {
-    parkLed(this, seat, alone, this.loot.clock());
+    if (this.led) parkLed(this, seat, alone, this.loot.clock());
     return this.rest.ledGone(seat.account ?? seat, null, !alone);
   }
 

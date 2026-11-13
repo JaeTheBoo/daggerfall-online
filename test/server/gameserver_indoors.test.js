@@ -86,6 +86,7 @@ test('indoors: a foe its page leads stands in a building with no brain of the se
   const foe = await foes.askStand(seat, led(41, near), 1000).stood;
   assert.ok(foe.led && foe.asked && foe.i === 1 && foe.askN === 41);
   assert.deepEqual([...foe.ai.feet], near, 'on the feet its page named, the page\'s own floor');
+  assert.equal(foe.entity.progression ?? null, null, 'a building scales no foe, as its page’s build scales none there');
   // outside the building, or far from its asker, it stands nowhere
   assert.equal(foes.askStand(seat, led(42, [spot[0] + 5000, spot[1], spot[2]]), 1000).refused, 'outside the walls');
   // the room steps: the server runs no brain for it, so it stands where its page put it and swings at nobody

@@ -8,7 +8,7 @@ import { GS_LED_MAX, GS_HIT_DMG_MAX, readGsBlow, readGsHarm } from '../net/gsWir
 import { keepServedSwing, sendServedSwing, landServedBlow } from './gsBlowHost.js';
 import { servedRoll } from './gsFoesHost.js';
 import { ENEMY_BASICS } from '../characters/enemy/enemyBasics.js';
-import { setLedHost, ledPools, LED_NUMBERS, ledNumberOf, ledWatchNumberOf } from '../systems/ledDoor.js';
+import { setLedHost, setDungeonServed, ledPools, LED_NUMBERS, ledNumberOf, ledWatchNumberOf } from '../systems/ledDoor.js';
 import { isCellRoom } from '../net/wire.js';
 import { createGsBodies } from './gsBodyHost.js';
 import { bossTraitMask } from '../systems/bossTraits.js';
@@ -36,23 +36,28 @@ export function ledKind(f) {
   // a team that is not its kind's own is an ally's, or a side a spawner set
   if (e.team != null && e.team !== (ENEMY_BASICS[f.mobileType]?.team ?? 'PlayerEnemy')) return false;
   if (e.revenant || e.zoneGiant != null || e.wildGiant || e.raidLeader || e.bout || e.staffBoss || e.villainHunter) return false;
+  // a dungeon's stand at a level its page named (a lair's band, a diver): the server builds at its asker's level
+  if (f.src?.level != null) return false;
   return e.eliteFoe === true || !(Array.isArray(e.bossTraits) && e.bossTraits.length > 0);
 }
 /** A foe's marks as one word, to tell when they change after its ask. */
 const markKey = (f) => JSON.stringify(ledMarks(f));
 /** Whether the server may be asked to hold this foe now: one of this page's own that stands, of a kind it holds. */
-export const ledEligible = (f) => !!f && !f.puppet && !f.dead && ledKind(f);
+export const ledEligible = (f) => !!f && !isPuppet(f) && !f.dead && ledKind(f);
+/** Whether another page stands this foe: a pool's puppet, or a dungeon's puppet of a party member's own foe. */
+const isPuppet = (f) => !!f.puppet || f._ownFrom != null;
 /** The marks an ask names for a foe (net/gsWire.js readGsStand): an elite and its traits, or a champion's trait,
  *  and whether it is a quest's. */
 export function ledMarks(f) {
   const e = f.entity;
   const cp = e.eliteFoe || e.champion == null ? -1 : championIndex(e.champion);
-  return { ...(e.eliteFoe ? { z: 1, bt: bossTraitMask(e.bossTraits) } : cp >= 0 ? { cp } : {}), ...(f.isQuestFoe || f._questMarker ? { q: 1 } : {}) };
+  return { ...(e.eliteFoe ? { z: 1, bt: bossTraitMask(e.bossTraits) } : cp >= 0 ? { cp } : {}), ...(f.isQuestFoe || f._questMarker || f.questBehaviour != null ? { q: 1 } : {}) };
 }
 
-/** The mode a room's pools step in: a building's room is the interior's, a cell of the open world the exterior's.
- *  Null for a room no pool's foes are held in. */
-const modeOfRoom = (room) => (typeof room !== 'string' ? null : room.startsWith('interior:') ? 'interior' : isCellRoom(room) ? 'exterior' : null);
+/** The mode a room's pools step in: a building's room is the interior's, a cell of the open world the exterior's,
+ *  a dungeon's the dungeon's. Null for a room no pool's foes are held in. */
+const modeOfRoom = (room) =>
+  typeof room !== 'string' ? null : room.startsWith('interior:') ? 'interior' : isCellRoom(room) ? 'exterior' : room.startsWith('dungeon:') ? 'dungeon' : null;
 
 /**
  * `modes` is the world's mode machine. `send` puts a frame on the game server's socket and answers whether it went.
@@ -76,6 +81,8 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
   let reportedAt = -Infinity;
   /** Which welcome this is: a body the room had nothing for is asked for again only in another. */
   let welcomes = 0;
+  /** The room's numbers that are held foes', as its stream first named them (`ld`): a later record names none. */
+  const ledIds = new Set();
 
   /** Whether the server holds foes in the room the player's pools are stepping in. */
   const here = () => live && roomMode != null && modes?.mode === roomMode;
@@ -87,8 +94,10 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
   };
   const hold = (f, i, pool, own) => {
     if (f._gs != null && f._gs !== i) held.delete(f._gs);
-    // `_encId` is how a verdict names a foe among a room's encounters (gsBlowHost.js): a held foe is one.
-    f._gs = f._encId = i;
+    // `_encId` is how a verdict names a foe among a room's encounters (gsBlowHost.js): a held foe is one. A dungeon
+    // names its own shared encounters by it, so its pool's foes carry the server's number alone (`encId` false).
+    f._gs = i;
+    if (pool?.encId !== false) f._encId = i;
     f._gsPool = pool;
     f._gsOwn = own;
     held.set(i, f);
@@ -96,7 +105,8 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
   const letGo = (f) => {
     if (f._gs != null && held.get(f._gs) === f) held.delete(f._gs);
     if (f._gsAsk != null && asked.get(f._gsAsk) === f) asked.delete(f._gsAsk);
-    f._gs = f._gsAsk = f._encId = f._gsPool = null;
+    if (f._gsPool?.encId !== false) f._encId = null;
+    f._gs = f._gsAsk = f._gsPool = null;
     f._gsOwn = f._gsDead = false;
   };
 
@@ -132,6 +142,9 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
       const dmg = Math.max(0, Math.min(GS_HIT_DMG_MAX, Math.round(Number(damage) || 0)));
       return door.held(f) && dmg > 0 && send({ t: 'hit', i: f._gs, xs: 1, kind: kind === 'arrow' ? 'arrow' : 'spell', dmg });
     },
+    /** My swing reached a held foe in a dungeon, which keeps the swing itself (gsBlowHost.js servedSwings): the
+     *  blow goes up for the server to roll. */
+    sent: (f) => door.held(f) && sendServedSwing({ t: 'hit', i: f._gs, xs: 1, kind: 'melee', dmg: 0 }, send),
     /** My own held foe died by the server's word: its body's list is the server's (gsBodyHost.js). */
     fell: (f) => door.held(f) && f._gsOwn === true && bodies.fell(f),
     /** The doors of a body the server's list is on or waited for, my own foe's or my puppet's, or null. */
@@ -160,7 +173,7 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
    *  once the body was told, and again after a refusal's wait. */
   const askAll = (pool) => {
     for (const f of pool.list()) {
-      if (f.puppet || f._gs != null) continue;
+      if (isPuppet(f) || f._gs != null) continue;
       if (!f.dead) door.stand(f, pool);
       else if (f._gsCarry && f._gsCarryNo !== welcomes) carry(f, pool);
     }
@@ -189,6 +202,7 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
     for (const f of [...held.values(), ...asked.values()]) letGo(f);
     held.clear();
     asked.clear();
+    ledIds.clear();
     waits = new WeakMap();
   };
 
@@ -201,6 +215,7 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
       welcomes++;
       roomMode = modeOfRoom(room);
       live = on === true && roomMode != null;
+      setDungeonServed(live && roomMode === 'dungeon');
       setLedHost(live ? { doorOf: () => (here() ? door : null) } : null);
       if (live) log('[gs] the server holds this room\'s plain foes');
     },
@@ -236,6 +251,7 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
       if (!here() || !Array.isArray(data?.x)) return false;
       const me = selfId();
       for (const r of data.x) {
+        if (r?.ld === 1) ledIds.add(r.i);
         if (r?.ld === 1 && Number.isInteger(r.an) && typeof r.ao === 'string' && r.ao) {
           const mine = r.ao === me;
           let f = mine ? (asked.get(r.an) ?? null) : null;
@@ -257,6 +273,16 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
         if (f?.dead && r.d !== 1) bodies.lives(f);
       }
       return true;
+    },
+    /**
+     * A `foes` frame without its held foes' records, for the dungeon (scenes/gsFoesHost.js): the dungeon stands a
+     * puppet for every encounter the server names, and a held foe already stands here as its page's own or as a
+     * party member's.
+     */
+    rest(data) {
+      if (!here() || !ledIds.size || !Array.isArray(data?.x)) return data;
+      const x = data.x.filter((r) => !ledIds.has(r?.i));
+      return x.length === data.x.length ? data : { ...data, x };
     },
     /** One `blow` frame: the server's verdict on my swing at a held foe, played as its hit or its miss, and its
      *  damage landed on my own foe. */
@@ -319,6 +345,7 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
       roomMode = null;
       forget();
       setLedHost(null);
+      setDungeonServed(false);
     },
     get live() {
       return live;

@@ -2,6 +2,7 @@
 // (EnemyAttack.cs:134-148): ApplyDamageToPlayer's Dodging tally, the roll, the hit sound, the flash and the cry, or
 // the miss sound from the shooter, and the arrow added to the player's pack. The dungeon's flight calls it when a
 // shaft strikes the player, and so does a game server's `harm` frame for a shaft it flew and rolled itself.
+import { ledHeld } from '../systems/ledDoor.js';
 import { playerEntity, surfacePlayer } from '../characters/playerEntity.js';
 import { tallySkill, SKILLS } from '../systems/skills.js';
 import { inflictPoison } from '../systems/poisons.js';
@@ -21,6 +22,10 @@ import { servedRoll } from './gsFoesHost.js';
  * this client alone runs, a quest's or a loose one, rolls here.
  */
 export const gsRollsFoe = (foe, foesFrom, isRoomFoe) => !!foe && foe._ownFrom == null && foesFrom === GS_FOE_OWNER && !!isRoomFoe?.(foe);
+/** Whether the game server lands this player's shaft on `foe`: a foe it rolls, or one of the dungeon's own that it
+ *  holds (scenes/gsDungeonLed.js), this page's or a party member's. The server flies every shaft loosed in a dungeon
+ *  it runs, so the page's own arrow lands nothing on such a foe. */
+export const gsLandsShaft = (foe, foesFrom, isRoomFoe) => gsRollsFoe(foe, foesFrom, isRoomFoe) || ledHeld(foe);
 
 /**
  * Whether a drawn `shaft`, one another machine flies and rolls, stops where it is now: on the player's body or on a

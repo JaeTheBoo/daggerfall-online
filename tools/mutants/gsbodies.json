@@ -444,7 +444,7 @@
  {
   "name": "GSBODY-the-server-wears-no-street-mark",
   "file": "game-server/src/foes.js",
-  "old": "    if (e.street) wearStreetMarks(entity, { ...e.street, scaling: e.street.wilds ? wildsScalingOf(entity, basics, e.street.wilds) : null });\n",
+  "old": "    if (e.street) wearStreetMarks(entity, { ...e.street, scaling: this._ledScaling(entity, basics, e.street) });\n",
   "new": "",
   "tests": [
    "test/server/gameserver_cellpage.test.js"
@@ -453,8 +453,8 @@
  {
   "name": "GSBODY-the-ask-s-marks-are-dropped",
   "file": "game-server/src/restEncounters.js",
-  "old": "record.street = { eliteFoe: ask.elite === true, traits: ask.traits ?? 0, champion: ask.champion ?? null, wilds };",
-  "new": "record.street = { eliteFoe: false, traits: 0, champion: null, wilds };",
+  "old": "record.street = { eliteFoe: ask.elite === true, traits: ask.traits ?? 0, champion: ask.champion ?? null, wilds, dungeon };",
+  "new": "record.street = { eliteFoe: false, traits: 0, champion: null, wilds, dungeon };",
   "tests": [
    "test/server/gameserver_cellpage.test.js"
   ]

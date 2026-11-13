@@ -3,7 +3,7 @@
 // and a join: the foe at the player's heels keeps the health it had, and the body behind keeps its list.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadGameFiles, dungeonLevel } from '../../game-server/src/levels.js';
+import { loadGameFiles, dungeonLevel, fieldLevel } from '../../game-server/src/levels.js';
 import { RoomFoes } from '../../game-server/src/foes.js';
 import { parkLed, takeCarried, putCarried, LED_CARRY_MAX, LED_CARRY_MS } from '../../game-server/src/ledCarry.js';
 import { openSeatEvents } from '../../game-server/src/seatEvents.js';
@@ -11,6 +11,9 @@ import { openSeatEvents } from '../../game-server/src/seatEvents.js';
 const ARENA2 = process.env.ARENA2_PATH;
 const files = ARENA2 ? loadGameFiles(ARENA2) : null;
 const CEMETERY = 'dungeon:m131233';
+const CELL = 'world:12,27';
+/** Where a cell's seats and foes stand in these tests: a cell has no walls, so any spot of it is ground. */
+const HERE = [10000, -3, 21800];
 const RAT = 0;
 const BAT = 3;
 const WALL = 1_700_000_000_000;
@@ -80,8 +83,8 @@ const seatAt = (pos, store, account = 'acct-1') => {
   if (store) openSeatEvents(seat, () => {}, store);
   return seat;
 };
-async function roomAt(wall = WALL) {
-  const foes = new RoomFoes({ level: dungeonLevel(files, CEMETERY), log: () => {} });
+async function roomAt(wall = WALL, level = fieldLevel(files, CELL)) {
+  const foes = new RoomFoes({ level, log: () => {} });
   await foes.stand(5);
   foes.loot.clock = () => wall;
   return foes;
@@ -96,7 +99,7 @@ const kill = (foes, seat, f) => {
 
 test('led carry: a wounded foe stands in the next room at the health it had, and only for an ask that names the same foe', { skip: !files }, async () => {
   const first = await roomAt();
-  const spot = [...first.foes[0].ai.feet];
+  const spot = [...HERE];
   const store = new Map();
   const seat = seatAt(spot, store);
   const carry = seat.events.carry;
@@ -130,7 +133,7 @@ test('led carry: a wounded foe stands in the next room at the health it had, and
 
 test('led carry: a carried foe the room cannot place yet stays carried for the next ask, and one carried too long ago stands whole', { skip: !files }, async () => {
   const first = await roomAt();
-  const spot = [...first.foes[0].ai.feet];
+  const spot = [...HERE];
   const store = new Map();
   const seat = seatAt(spot, store);
   const carry = seat.events.carry;
@@ -139,7 +142,7 @@ test('led carry: a carried foe the room cannot place yet stays carried for the n
   first.ledLeft(seat, true);
   const next = await roomAt();
   const there = seatAt(spot, store);
-  assert.equal(next.askStand(there, ask(4, [spot[0] + 5000, spot[1], spot[2]]), 1000).refused, 'outside the walls');
+  assert.equal(next.askStand(there, ask(4, [spot[0] + 5000, spot[1], spot[2]]), 1000).refused, 'too far from the asker');
   assert.deepEqual(carry.foes.map((e) => [e.n, e.health]), [[4, 3]], 'still carried');
   assert.equal((await next.askStand(there, ask(4, spot), 1000).stood).entity.health, 3);
   // kept too long: the ask stands a new foe
@@ -161,7 +164,7 @@ test('led carry: a carried foe the room cannot place yet stays carried for the n
 
 test('led carry: a body goes with its box from a room left empty, and lies again in the next for an ask that names it a body', { skip: !files }, async () => {
   const first = await roomAt();
-  const spot = [...first.foes[0].ai.feet];
+  const spot = [...HERE];
   const store = new Map();
   const seat = seatAt(spot, store);
   const carry = seat.events.carry;
@@ -192,7 +195,7 @@ test('led carry: a body goes with its box from a room left empty, and lies again
 
 test('led carry: with another seat in the room a body stays where it lies, and it is its asker’s again when that account asks for it there', { skip: !files }, async () => {
   const room = await roomAt();
-  const spot = [...room.foes[0].ai.feet];
+  const spot = [...HERE];
   const store = new Map();
   const seat = seatAt(spot, store);
   const carry = seat.events.carry;

@@ -13,6 +13,7 @@ import { markConcealedHit } from '../systems/combatVisuals.js';
 import { bloodHit } from '../combat/blood/bloodDecals.js';
 import { reportPlayerAttack } from '../combat/formulas.js';
 import { GS_FOE_OWNER } from '../net/gsWire.js';
+import { ledDoor, ledHeld } from '../systems/ledDoor.js';
 import { bloodCentre } from './hitEffects.js';
 import { playerWeaponHitEntity } from '../systems/worldTick.js';
 import { zeroDamageHitSound, playFoeVoice, enemyPainVoice } from './hostCombat.js';
@@ -36,7 +37,10 @@ let stage = { hitEffects: null, ecvT: null, at: 0 };
 
 /** A foe's name on the wire, as the dungeon's blow names it: a rest's encounter by the room's number, else its place. */
 const wireKey = (i, xs) => `${xs ? 'x' : 'l'}${i}`;
-const keyOf = (foe, foes) => (foe._encId != null ? wireKey(foe._encId, true) : wireKey(foe._surI ?? foes.indexOf(foe), false));
+/** The room's number for a foe among its encounters: a rest's encounter's, or a held foe's (scenes/gsLedHost.js),
+ *  which a dungeon's own foe carries as `_gs` alone. */
+const heldAs = (foe) => foe?._encId ?? foe?._gs ?? null;
+const keyOf = (foe, foes) => (heldAs(foe) != null ? wireKey(heldAs(foe), true) : wireKey(foe._surI ?? foes.indexOf(foe), false));
 
 function forget(now) {
   while (swings.length && now - swings[0].at >= SERVED_SWING_KEPT_MS) swings.shift();
@@ -52,11 +56,14 @@ export function* servedSwings(weapon, args, foesFrom, isRoomFoe, foes, forward, 
   reached.clear();
   forget(now);
   stage = { hitEffects, ecvT, at: now };
-  const served = (foe) => foesFrom === GS_FOE_OWNER && foe?._ownFrom == null && !!isRoomFoe(foe);
+  // a foe of the dungeon's own that the server holds is rolled there too, mine or my puppet of a party member's
+  const served = (foe) => ledHeld(foe) || (foesFrom === GS_FOE_OWNER && foe?._ownFrom == null && !!isRoomFoe(foe));
   for (const hit of weapon.resolveHit(...args, { served })) {
     if (hit.served) {
       reached.add(hit.foe);
       swings.push({ key: keyOf(hit.foe, foes), q: null, foe: hit.foe, weapon, blade: weapon.strikingWeapon ?? null, swing: weapon.machine?.state, forward, hitEffects, hurt, ecvT, at: now });
+      // the dungeon sends a room foe's blow through its own door; a held foe's goes up by the held foes' door
+      if (ledHeld(hit.foe)) ledDoor()?.sent(hit.foe);
     }
     yield hit;
   }
@@ -119,7 +126,7 @@ export function servedShaftHit(m, foe, { playerEntity = null, hitEffects = null,
 function landServedShot(blow, foes, now, run) {
   const shot = shots.get(blow.sh);
   const laid = blow.i < run ? foes[blow.i] : null;
-  const foe = blow.xs ? foes.find((f) => f?._encId === blow.i) : (foes.find((f) => f?._surI === blow.i) ?? laid);
+  const foe = blow.xs ? foes.find((f) => heldAs(f) === blow.i) : (foes.find((f) => f?._surI === blow.i) ?? laid);
   if (!shot || !foe?.ai || !foe.entity) return false;
   reportPlayerAttack({ hit: blow.d > 0, damage: blow.d, target: foe.entity, weapon: shot.weapon });
   if (!(blow.d > 0)) return true;
@@ -137,7 +144,7 @@ function landServedShot(blow, foes, now, run) {
  */
 function landServedSpell(blow, foes, run) {
   const laid = blow.i < run ? foes[blow.i] : null;
-  const foe = blow.xs ? foes.find((f) => f?._encId === blow.i) : (foes.find((f) => f?._surI === blow.i) ?? laid);
+  const foe = blow.xs ? foes.find((f) => heldAs(f) === blow.i) : (foes.find((f) => f?._surI === blow.i) ?? laid);
   if (!foe?.ai || !foe.entity) return false;
   if (!(blow.d > 0)) return true;
   reportPlayerAttack({ hit: true, damage: Math.round(blow.d), target: foe.entity });

@@ -5,6 +5,7 @@
 // the dungeon's encounter table and the spot its own search round the asker's body, so a client says only that its
 // rest was broken, never what broke it or where.
 import { wildsTermsOf } from './wilds.js';
+import { seatScaleOf } from './seatChallenge.js';
 import { takeCarried, putCarried } from './ledCarry.js';
 import { ENEMY_BASICS } from '../../src/characters/enemy/enemyBasics.js';
 import { chooseRandomEnemy, SPAWNER_ARMS } from '../../src/systems/encounters.js';
@@ -236,7 +237,8 @@ export class RestEncounters {
   stand(seat, ask, nowMs) {
     // What its character carries from the room it left (ledCarry.js): that foe, with the health it has, or that
     // body with its list, stands again here in place of a new one. The ask's own word of what it is counts for nothing.
-    const carried = takeCarried(seat, ask.n, this.room.loot.clock());
+    // Only a room with no walls is left on foot with a foe at the heels: a dungeon's and a building's foes go with it.
+    const carried = this.room.led ? takeCarried(seat, ask.n, this.room.loot.clock()) : null;
     if (carried && carried.dead === (ask.carry === true) && sameFoe(carried, ask)) return this._standCarried(seat, ask, carried, nowMs);
     // a body its page has not asked for as one stays carried; a foe its page calls a body fell there alone, and
     // one its page asks for as another kind of foe is a number used again: both are carried no more
@@ -307,8 +309,12 @@ export class RestEncounters {
     // What a foe of the street wears (dungeon/foeMarks.js): the marks its page stood it with, an elite and its traits
     // or a champion's trait, and in a cell the wilderness's scaling by the server's own terms (wilds.js).
     const wilds = led ? wildsTermsOf(this.room.level, seat, ask, this.room.loot.clock()) : null;
+    // In a dungeon a led foe is one its page stood loose: its page's build scales it by the place and by its
+    // player (foes.js _build), so the server's copy takes its asker's terms.
+    const place = this.room.level?.location;
+    const dungeon = led && !this.room.led && !place?.building && Number.isInteger(place?.mapTableData?.dungeonType) ? seatScaleOf(seat) : null;
     if (!led) record.encounter = true;
-    if (ask.elite || ask.champion != null || wilds) record.street = { eliteFoe: ask.elite === true, traits: ask.traits ?? 0, champion: ask.champion ?? null, wilds };
+    if (ask.elite || ask.champion != null || wilds || dungeon) record.street = { eliteFoe: ask.elite === true, traits: ask.traits ?? 0, champion: ask.champion ?? null, wilds, dungeon };
     const built = await this.room._build(record, level, null, led);
     const foe = built && this.seq < GS_LOOT_NUMBER_MAX ? built : null;
     if (!foe) return null;

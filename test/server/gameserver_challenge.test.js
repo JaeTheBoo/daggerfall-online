@@ -146,3 +146,42 @@ test('build: a room is scaled for the seat it first stands for, and a seat that 
   seatLeave(rooms, second, 2000, () => {});
   seatLeave(rooms, first, 2000, () => {});
 });
+
+test('build: a foe its page stands loose in a served dungeon and leads is scaled for its asker, as that page’s build scales it, whoever the room first stood for; and it is carried out of no dungeon', { skip, timeout: 120_000 }, async () => {
+  const { page, seat } = pair(140, 25);
+  seat.renown = 40;
+  const foes = new RoomFoes({ level: dungeonLevel(files, PARITY), rolls: seeded() });
+  // the room stood for nobody's terms: a layout foe of it answers no standing
+  await foes.stand(1);
+  assert.equal(foes.scaleFor, null);
+  const spot = [...foes.foes[0].ai.feet];
+  Object.assign(seat, { rid: 'rid-ann', name: 'ann', shadow: { anchored: true, motor: { pos: [...spot] } }, send: () => {} });
+  const type = foes.level.location.mapTableData.dungeonType;
+  const hero = heroThreat(25, 40);
+  const ask = (n, more = {}) => ({ n, t: ORC, p: [...spot], y: null, gender: 'unspecified', passive: false, led: true, ...more });
+  const stood = async (a) => {
+    foes.rolls = seeded(3);
+    return foes.askStand(seat, a, 1000).stood;
+  };
+  const led = await stood(ask(1));
+  assert.ok(led?.led && led.entity.level >= 1);
+  // the same kind on the same dice with no scaling: a led foe's build as a building has it
+  foes.rolls = seeded(3);
+  const plain = (await foes._build({ mobileType: ORC, gender: 'unspecified', x: spot[0], y: spot[1], z: spot[2], spawnDistanceType: 0 }, 25, null, true)).entity;
+  assert.equal(plain.progression ?? null, null);
+  const fShare = foeShare(ENEMY_BASICS[ORC].level, false);
+  const own = progressionScaling(combatStanding(page), dungeonShare(type), fShare, placeVeteran(dungeonRarityTier(type)), hero);
+  assert.deepEqual(scaledOf(led.entity), scaledBy(plain, own));
+  assert.ok(led.entity.maxHealth > plain.maxHealth, `tougher than the plain build: ${led.entity.maxHealth} health for ${plain.maxHealth}`);
+  assert.deepEqual(led.rec.street.dungeon, { standing: combatStanding(page), hero }, 'by its asker’s own terms');
+  // a foe the server runs itself for an ask, with no page to lead it, is a rest's encounter's kin: the place alone
+  const full = (await stood(ask(2, { led: false }))).entity;
+  assert.deepEqual(scaledOf(full), scaledBy(plain, progressionScaling(null, 0, fShare, placeVeteran(dungeonRarityTier(type)), null)));
+  // a dungeon is one room: its led foes go with it and ride no carries, and an ask in it finds none a cell left
+  led.entity.health = 1;
+  assert.equal(foes.ledLeft(seat, true), 1);
+  assert.equal(seat.events.carry.foes ?? null, null);
+  seat.events.carry.foes = [{ n: 9, rec: { mobileType: ORC }, level: 25, health: 1, maxHealth: 50, dead: false, feet: [...spot], yaw: 0, quest: false, box: null, at: foes.loot.clock() }];
+  const fresh = await stood(ask(9));
+  assert.deepEqual([fresh.entity.health === fresh.entity.maxHealth, seat.events.carry.foes.length], [true, 1]);
+});

@@ -229,7 +229,7 @@
  {
   "name": "GSCARRY-the-leave-parks-nothing",
   "file": "game-server/src/foes.js",
-  "old": "    parkLed(this, seat, alone, this.loot.clock());\n",
+  "old": "    if (this.led) parkLed(this, seat, alone, this.loot.clock());\n",
   "new": "",
   "tests": [
    "test/server/gameserver_ledcarry.test.js"

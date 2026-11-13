@@ -1,0 +1,483 @@
+[
+ {
+  "name": "GSDLED-the-pool-holds-no-puppet",
+  "file": "src/scenes/gsDungeonLed.js",
+  "old": "f && (f._loose != null || f._ownFrom != null)",
+  "new": "f && f._loose != null",
+  "tests": [
+   "test/scenes/gsdungeonled.test.js"
+  ]
+ },
+ {
+  "name": "GSDLED-a-held-stand-is-named-a-rooms-encounter",
+  "file": "src/scenes/gsDungeonLed.js",
+  "old": "    encId: false,\n",
+  "new": "",
+  "tests": [
+   "test/scenes/gsdungeonled.test.js"
+  ]
+ },
+ {
+  "name": "GSDLED-the-ask-is-numbered-off-the-lane",
+  "file": "src/scenes/gsDungeonLed.js",
+  "old": "    numberOf: (f) => dungeonLedNumber(numberOf(f)),\n",
+  "new": "    numberOf: (f) => numberOf(f),\n",
+  "tests": [
+   "test/scenes/gsdungeonled.test.js"
+  ]
+ },
+ {
+  "name": "GSDLED-the-servers-blow-is-weighed-again",
+  "file": "src/scenes/gsDungeonLed.js",
+  "old": "{ ...how, bypassShield: true }",
+  "new": "how",
+  "tests": [
+   "test/scenes/gsdungeonled.test.js"
+  ]
+ },
+ {
+  "name": "GSDLED-the-servers-blow-is-told-back",
+  "file": "src/scenes/gsDungeonLed.js",
+  "old": "      landing = f;\n",
+  "new": "",
+  "tests": [
+   "test/scenes/gsdungeonled.test.js"
+  ]
+ },
+ {
+  "name": "GSDLED-a-held-blow-lands-as-the-foes-own",
+  "file": "src/scenes/gsDungeonLed.js",
+  "old": "{ vsPlayer: true, served: harm }",
+  "new": "{ served: harm }",
+  "tests": [
+   "test/scenes/gsdungeonled.test.js"
+  ]
+ },
+ {
+  "name": "GSDLED-the-blow-lands-where-the-foe-stands",
+  "file": "src/scenes/gsDungeonLed.js",
+  "old": "      if (playerFeet) feet = playerFeet;\n",
+  "new": "",
+  "tests": [
+   "test/scenes/gsdungeonled.test.js"
+  ]
+ },
+ {
+  "name": "GSDLED-a-puppets-health-is-the-servers",
+  "file": "src/scenes/gsDungeonLed.js",
+  "old": "      if (f._ownFrom != null || f.dead || !f.entity) return;\n",
+  "new": "      if (f.dead || !f.entity) return;\n",
+  "tests": [
+   "test/scenes/gsdungeonled.test.js"
+  ]
+ },
+ {
+  "name": "GSDLED-the-servers-health-raises-a-foe",
+  "file": "src/scenes/gsDungeonLed.js",
+  "old": "(!f._gsHealth || r.h < f.entity.health)",
+  "new": "true",
+  "tests": [
+   "test/scenes/gsdungeonled.test.js"
+  ]
+ },
+ {
+  "name": "GSDLED-the-servers-sheet-is-not-taken",
+  "file": "src/scenes/gsDungeonLed.js",
+  "old": "      if (Number.isFinite(r.k) && r.k >= 1) f.entity.maxHealth = r.k;\n",
+  "new": "",
+  "tests": [
+   "test/scenes/gsdungeonled.test.js"
+  ]
+ },
+ {
+  "name": "GSDLED-the-servers-death-is-not-landed",
+  "file": "src/scenes/gsDungeonLed.js",
+  "old": "      if (r.d === 1) pool.land(f, Math.max(1, f.entity.health), { fromPlayer: false, bypassShield: true });\n",
+  "new": "",
+  "tests": [
+   "test/scenes/gsdungeonled.test.js"
+  ]
+ },
+ {
+  "name": "GSDLED-a-puppet-is-found-by-its-lane-number",
+  "file": "src/scenes/gsDungeonLed.js",
+  "old": "dungeonLedNumber(f._ownI) === n",
+  "new": "f._ownI === n",
+  "tests": [
+   "test/scenes/gsdungeonled.test.js"
+  ]
+ },
+ {
+  "name": "GSDLED-a-foes-own-spell-is-flown",
+  "file": "src/scenes/gsDungeonLed.js",
+  "old": "!!fromPlayer && (kind === 'arrow' || kind === 'spell') && mine(f)",
+  "new": "(kind === 'arrow' || kind === 'spell') && mine(f)",
+  "tests": [
+   "test/scenes/gsdungeonled.test.js"
+  ]
+ },
+ {
+  "name": "GSDLED-an-unheld-foes-shaft-is-flown",
+  "file": "src/scenes/gsDungeonLed.js",
+  "old": "!!fromPlayer && (kind === 'arrow' || kind === 'spell') && mine(f)",
+  "new": "!!fromPlayer && (kind === 'arrow' || kind === 'spell')",
+  "tests": [
+   "test/scenes/gsdungeonled.test.js"
+  ]
+ },
+ {
+  "name": "GSDLED-a-shaft-is-not-flown",
+  "file": "src/scenes/gsDungeonLed.js",
+  "old": "!!fromPlayer && (kind === 'arrow' || kind === 'spell') && mine(f)",
+  "new": "!!fromPlayer && kind === 'spell' && mine(f)",
+  "tests": [
+   "test/scenes/gsdungeonled.test.js"
+  ]
+ },
+ {
+  "name": "GSDLED-a-puppet-is-mine",
+  "file": "src/scenes/gsDungeonLed.js",
+  "old": "landing !== f && f?._ownFrom == null && door?.held(f) === true",
+  "new": "landing !== f && door?.held(f) === true",
+  "tests": [
+   "test/scenes/gsdungeonled.test.js"
+  ]
+ },
+ {
+  "name": "GSDLED-a-layouts-body-is-read",
+  "file": "src/scenes/gsDungeonLed.js",
+  "old": "      if (!looseStand(f)) return;\n",
+  "new": "",
+  "tests": [
+   "test/scenes/gsdungeonled.test.js"
+  ]
+ },
+ {
+  "name": "GSDLED-a-kind-not-held-loses-its-roll",
+  "file": "src/scenes/gsDungeonLed.js",
+  "old": "if (door?.fell(f) !== true && ledKind(f)) unservedBody(f.entity);",
+  "new": "if (door?.fell(f) !== true) unservedBody(f.entity);",
+  "tests": [
+   "test/scenes/gsdungeonled.test.js"
+  ]
+ },
+ {
+  "name": "GSDLED-a-held-body-is-not-the-servers",
+  "file": "src/scenes/gsDungeonLed.js",
+  "old": "if (door?.fell(f) !== true && ledKind(f)) unservedBody(f.entity);",
+  "new": "if (ledKind(f)) unservedBody(f.entity);",
+  "tests": [
+   "test/scenes/gsdungeonled.test.js"
+  ]
+ },
+ {
+  "name": "GSDLED-a-party-members-foe-is-a-loose-stand",
+  "file": "src/scenes/gsDungeonLed.js",
+  "old": "!!f && f._loose != null && f._ownFrom == null;",
+  "new": "!!f && f._loose != null;",
+  "tests": [
+   "test/scenes/gsdungeonled.test.js"
+  ]
+ },
+ {
+  "name": "GSDLED-the-window-loses-its-own-hooks",
+  "file": "src/scenes/gsDungeonLed.js",
+  "old": "body?.window((h) => void (own = h))(hooks ?? {});",
+  "new": "body?.window((h) => void (own = h))({});",
+  "tests": [
+   "test/scenes/gsdungeonled.test.js"
+  ]
+ },
+ {
+  "name": "GSDLED-a-dungeon-is-no-room-of-held-foes",
+  "file": "src/scenes/gsLedHost.js",
+  "old": " : room.startsWith('dungeon:') ? 'dungeon' : null;",
+  "new": " : null;",
+  "tests": [
+   "test/scenes/gsdungeonled.test.js"
+  ]
+ },
+ {
+  "name": "GSDLED-a-dungeons-puppet-is-asked-for",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "const isPuppet = (f) => !!f.puppet || f._ownFrom != null;",
+  "new": "const isPuppet = (f) => !!f.puppet;",
+  "tests": [
+   "test/scenes/gsdungeonled.test.js"
+  ]
+ },
+ {
+  "name": "GSDLED-a-levelled-stand-is-held",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "  if (f.src?.level != null) return false;\n",
+  "new": "",
+  "tests": [
+   "test/scenes/gsdungeonled.test.js"
+  ]
+ },
+ {
+  "name": "GSDLED-a-dungeons-quest-foe-is-plain",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "f.isQuestFoe || f._questMarker || f.questBehaviour != null ? { q: 1 }",
+  "new": "f.isQuestFoe || f._questMarker ? { q: 1 }",
+  "tests": [
+   "test/scenes/gsdungeonled.test.js"
+  ]
+ },
+ {
+  "name": "GSDLED-every-held-foe-is-a-rooms-encounter",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "    if (pool?.encId !== false) f._encId = i;\n",
+  "new": "    f._encId = i;\n",
+  "tests": [
+   "test/scenes/gsdungeonled.test.js"
+  ]
+ },
+ {
+  "name": "GSDLED-a-reached-swing-is-not-sent",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "sent: (f) => door.held(f) && sendServedSwing({ t: 'hit', i: f._gs, xs: 1, kind: 'melee', dmg: 0 }, send),",
+  "new": "sent: (f) => door.held(f),",
+  "tests": [
+   "test/scenes/gsdungeonled.test.js"
+  ]
+ },
+ {
+  "name": "GSDLED-the-held-foes-records-are-not-noted",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "        if (r?.ld === 1) ledIds.add(r.i);\n",
+  "new": "",
+  "tests": [
+   "test/scenes/gsdungeonled.test.js"
+  ]
+ },
+ {
+  "name": "GSDLED-a-new-room-keeps-the-old-numbers",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "    ledIds.clear();\n",
+  "new": "",
+  "tests": [
+   "test/scenes/gsdungeonled.test.js"
+  ]
+ },
+ {
+  "name": "GSDLED-the-dungeon-hears-of-every-held-foe",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "      const x = data.x.filter((r) => !ledIds.has(r?.i));\n",
+  "new": "      const x = data.x;\n",
+  "tests": [
+   "test/scenes/gsdungeonled.test.js"
+  ]
+ },
+ {
+  "name": "GSDLED-any-welcome-says-the-dungeon-is-served",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "      setDungeonServed(live && roomMode === 'dungeon');\n",
+  "new": "      setDungeonServed(live);\n",
+  "tests": [
+   "test/scenes/gsdungeonled.test.js"
+  ]
+ },
+ {
+  "name": "GSDLED-no-welcome-says-the-dungeon-is-served",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "      setDungeonServed(live && roomMode === 'dungeon');\n",
+  "new": "",
+  "tests": [
+   "test/scenes/gsdungeonled.test.js"
+  ]
+ },
+ {
+  "name": "GSDLED-a-closed-socket-leaves-the-dungeon-served",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "      setLedHost(null);\n      setDungeonServed(false);\n",
+  "new": "      setLedHost(null);\n",
+  "tests": [
+   "test/scenes/gsdungeonled.test.js"
+  ]
+ },
+ {
+  "name": "GSDLED-a-served-dungeon-is-not-the-servers",
+  "file": "src/systems/ledDoor.js",
+  "old": " || (dungeonServed && key.startsWith('dungeon:')));",
+  "new": ");",
+  "tests": [
+   "test/scenes/gsdungeonled.test.js"
+  ]
+ },
+ {
+  "name": "GSDLED-a-held-stand-is-rolled-here",
+  "file": "src/scenes/gsBlowHost.js",
+  "old": "  const served = (foe) => ledHeld(foe) || (foesFrom === GS_FOE_OWNER",
+  "new": "  const served = (foe) => (foesFrom === GS_FOE_OWNER",
+  "tests": [
+   "test/scenes/gsdungeonled.test.js"
+  ]
+ },
+ {
+  "name": "GSDLED-a-held-stands-swing-is-kept-and-not-sent",
+  "file": "src/scenes/gsBlowHost.js",
+  "old": "      if (ledHeld(hit.foe)) ledDoor()?.sent(hit.foe);\n",
+  "new": "",
+  "tests": [
+   "test/scenes/gsdungeonled.test.js"
+  ]
+ },
+ {
+  "name": "GSDLED-a-held-stand-has-no-number-for-its-verdict",
+  "file": "src/scenes/gsBlowHost.js",
+  "old": "const heldAs = (foe) => foe?._encId ?? foe?._gs ?? null;",
+  "new": "const heldAs = (foe) => foe?._encId ?? null;",
+  "tests": [
+   "test/scenes/gsdungeonled.test.js"
+  ]
+ },
+ {
+  "name": "GSDLED-a-shaft-lands-here-on-a-held-stand",
+  "file": "src/scenes/foeShaft.js",
+  "old": "gsRollsFoe(foe, foesFrom, isRoomFoe) || ledHeld(foe);",
+  "new": "gsRollsFoe(foe, foesFrom, isRoomFoe);",
+  "tests": [
+   "test/scenes/gsdungeonled.test.js"
+  ]
+ },
+ {
+  "name": "GSDLED-the-dungeon-stands-a-puppet-of-a-held-foe",
+  "file": "src/scenes/gsShadowHost.js",
+  "old": "          foes.apply(led.rest(frame.data));\n",
+  "new": "          foes.apply(frame.data);\n",
+  "tests": [
+   "test/scenes/gsdungeonled.test.js"
+  ]
+ },
+ {
+  "name": "GSDLED-the-led-host-never-reads-a-dungeons-frame",
+  "file": "src/scenes/gsShadowHost.js",
+  "old": "          led.foes(frame.data);\n          foes.apply(led.rest(frame.data));\n",
+  "new": "          foes.apply(led.rest(frame.data));\n",
+  "tests": [
+   "test/scenes/gsdungeonled.test.js"
+  ]
+ },
+ {
+  "name": "GSDLED-the-dungeon-takes-a-held-foes-verdict",
+  "file": "src/scenes/gsShadowHost.js",
+  "old": "led.blow(frame) || foes.blow(frame);",
+  "new": "foes.blow(frame) || led.blow(frame);",
+  "tests": [
+   "test/scenes/gsdungeonled.test.js"
+  ]
+ },
+ {
+  "name": "GSDLED-the-dungeons-pool-never-steps",
+  "file": "src/scenes/dungeonContext.js",
+  "old": "    _dled.step(lastPlayerFeet);",
+  "new": "    ;",
+  "tests": [
+   "test/scenes/gsdungeonled.test.js"
+  ]
+ },
+ {
+  "name": "GSDLED-a-shaft-on-a-held-stand-lands-here",
+  "file": "src/scenes/dungeonContext.js",
+  "old": "(gsLandsShaft(f, _foesFrom, isRoomFoe) ? servedShaftHit",
+  "new": "(gsRollsFoe(f, _foesFrom, isRoomFoe) ? servedShaftHit",
+  "tests": [
+   "test/scenes/gsdungeonled.test.js"
+  ]
+ },
+ {
+  "name": "GSDLED-a-flown-spell-takes-health-here",
+  "file": "src/scenes/dungeonContext.js",
+  "old": "    damage = _dled?.flown(foe, fromPlayer, kind) ? 0 : damage;",
+  "new": "    ;",
+  "tests": [
+   "test/scenes/gsdungeonled.test.js",
+   "test/net/partyloot_wire.test.js"
+  ]
+ },
+ {
+  "name": "GSDLED-damage-on-a-held-stand-is-not-told",
+  "file": "src/scenes/dungeonContext.js",
+  "old": "    _dled?.told(foe, healthDamage, kind);",
+  "new": "    ;",
+  "tests": [
+   "test/scenes/gsdungeonled.test.js",
+   "test/net/partyloot_wire.test.js"
+  ]
+ },
+ {
+  "name": "GSDLED-a-held-stands-blow-is-rolled-here",
+  "file": "src/scenes/dungeonContext.js",
+  "old": "    if (!served && _dled?.swing(f)) return;",
+  "new": "    ;",
+  "tests": [
+   "test/scenes/gsdungeonled.test.js"
+  ]
+ },
+ {
+  "name": "GSDLED-a-held-stands-death-is-not-told",
+  "file": "src/scenes/dungeonContext.js",
+  "old": "      _dled?.fell(foe);",
+  "new": "      ;",
+  "tests": [
+   "test/scenes/gsdungeonled.test.js",
+   "test/net/partyloot_wire.test.js"
+  ]
+ },
+ {
+  "name": "GSDLED-a-held-bodys-window-has-no-hooks",
+  "file": "src/scenes/dungeonContext.js",
+  "old": "        lootHooks = _dled?.windowOf(f, lootHooks) ?? lootHooks;",
+  "new": "        ;",
+  "tests": [
+   "test/scenes/gsdungeonled.test.js",
+   "test/net/partyloot_wire.test.js"
+  ]
+ },
+ {
+  "name": "GSDLED-a-dungeons-led-foe-is-plain",
+  "file": "game-server/src/restEncounters.js",
+  "old": " ? seatScaleOf(seat) : null;\n",
+  "new": " ? null : null;\n",
+  "tests": [
+   "test/server/gameserver_challenge.test.js"
+  ]
+ },
+ {
+  "name": "GSDLED-a-dungeons-terms-are-dropped-with-no-marks",
+  "file": "game-server/src/restEncounters.js",
+  "old": "if (ask.elite || ask.champion != null || wilds || dungeon) record.street",
+  "new": "if (ask.elite || ask.champion != null || wilds) record.street",
+  "tests": [
+   "test/server/gameserver_challenge.test.js"
+  ]
+ },
+ {
+  "name": "GSDLED-a-dungeons-terms-scale-nothing",
+  "file": "game-server/src/foes.js",
+  "old": "    return street.dungeon ? buildScaling(entity, basics, (this.buildTerms ??= roomChallenge(this.level?.location)), street.dungeon) : null;\n",
+  "new": "    return null;\n",
+  "tests": [
+   "test/server/gameserver_challenge.test.js"
+  ]
+ },
+ {
+  "name": "GSDLED-a-dungeons-ask-takes-a-carried-foe",
+  "file": "game-server/src/restEncounters.js",
+  "old": "    const carried = this.room.led ? takeCarried(seat, ask.n, this.room.loot.clock()) : null;\n",
+  "new": "    const carried = takeCarried(seat, ask.n, this.room.loot.clock());\n",
+  "tests": [
+   "test/server/gameserver_challenge.test.js"
+  ]
+ },
+ {
+  "name": "GSDLED-a-dungeons-led-foes-are-carried-out",
+  "file": "game-server/src/foes.js",
+  "old": "    if (this.led) parkLed(this, seat, alone, this.loot.clock());\n",
+  "new": "    parkLed(this, seat, alone, this.loot.clock());\n",
+  "tests": [
+   "test/server/gameserver_challenge.test.js"
+  ]
+ }
+]

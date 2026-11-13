@@ -260,13 +260,17 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
           led.welcome(frame.foes === true, room);
           // a new room's count knows nothing of a /god said before it
           if (staffPowers().god) send(staffFrame({ k: 'god', on: true }));
-        } else if (frame.t === 'foes') foes.apply(frame.data) || led.foes(frame.data);
+        } else if (frame.t === 'foes') {
+          // a dungeon's own foes the server holds are the led host's; the rest of its stream is the dungeon's
+          led.foes(frame.data);
+          foes.apply(led.rest(frame.data));
+        }
         else if (frame.t === 'stood') led.stood(frame);
         else if (frame.t === 'loot') {
           loot.apply(frame);
           led.loot(readGsLoot(frame));
         }
-        else if (frame.t === 'blow') foes.blow(frame) || led.blow(frame);
+        else if (frame.t === 'blow') led.blow(frame) || foes.blow(frame);
         else if (frame.t === 'files') void files.check(frame);
         else if (frame.t === 'harm') vitals.saw(frame, () => foes.harm(frame, magic.landing) || led.harm(frame));
         else if (frame.t === 'vit') vitals.apply(frame);

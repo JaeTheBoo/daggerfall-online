@@ -221,6 +221,7 @@ function dungeon(id, { authority, level, luck, renown, seed, foraging, partners,
     feudWeakBlow: () => false, blowClassOf: () => null, lastPlayerFeet: [0, 0, 0], foeDeps: null, audio: {},
     renownFoeStruck: () => {}, renownFoeDied: () => {}, reportPlayerKill: () => {}, killFxOf: () => null, takeWholeBlow: () => false, bossStrikeAt, bossTakeAt, bossClockS, strikeTraits, traitWire, traitWireKey, readTraitWire, traitsAuthority, traitsFrame, markFoeStruck: () => {}, markConcealedHit: () => {},
     handleAttackFromPlayer: () => {}, damageShieldPool: (e, n) => n, noteFighter: () => {}, PARTY_ME: 'me', partyFoeLoses: (f, n) => n,
+    _dled: null,
     peerSoulTrapOf: () => null, attemptSoulTrap: () => ({ allowDeath: true }), isAzurasStarEquipped: () => false, fillEmptyTrap: () => false,
     hudText: { add: () => {} }, SOUL_TRAP_TEXT: {}, setEnemyAlert: () => {}, sayEnemyDied: () => null, playRareDrop: () => {}, addCorpseFood: () => {},
     // the joiner's stream doors around the records (test/net/seatheal.test.js's, test/net/restsync.test.js's): no surplus, one species
@@ -592,4 +593,31 @@ test('gs loot lane: a container\'s bonus is asked again after an open the server
   } finally {
     stopGsLoot();
   }
+});
+
+// ---- the loose stands the game server holds (scenes/gsDungeonLed.js): the dungeon's own doors ask their door ----
+test('gs dungeon led: the dungeon’s damage door asks the held stands’ door - a player’s spell it calls flown takes no health here, any other damage is told once the shield took its share, a death is told once its body is made, and the window over the body carries the door’s hooks', async () => {
+  const { H } = await party(4);
+  const calls = [];
+  const f = H.foes[0];
+  // the door as the module gives it: this one calls a spell the server's to land, and records what it is asked
+  H.state._dled = {
+    flown: (foe, fromPlayer, kind) => (calls.push(['flown', H.foes.indexOf(foe), fromPlayer, kind]), kind === 'spell'),
+    told: (foe, taken, kind) => void calls.push(['told', H.foes.indexOf(foe), taken, kind]),
+    fell: (foe) => void calls.push(['fell', H.foes.indexOf(foe), foe.dead, foe.corpse]),
+    windowOf: (foe, own) => (calls.push(['window', H.foes.indexOf(foe)]), { ...own, held: true }),
+  };
+  H.state.damageShieldPool = (e, n) => Math.max(0, n - 3);
+  f.entity.health = f.entity.maxHealth = 100;
+  H.as(() => H.h.damageFoe(f, 20, null, null, { kind: 'spell' }));
+  assert.equal(f.entity.health, 100, 'the spell the server flies takes no health on this page');
+  H.as(() => H.h.damageFoe(f, 20, null, null, { fromPlayer: false }));
+  assert.equal(f.entity.health, 83, 'any other damage lands, less the shield’s share');
+  assert.deepEqual(calls, [['flown', 0, true, 'spell'], ['told', 0, 0, 'spell'], ['flown', 0, false, 'melee'], ['told', 0, 17, 'melee']]);
+  // its death: the door hears of it once the body is made, and the window over the body asks the door for its hooks
+  calls.length = 0;
+  const i = lootedKill(H);
+  assert.deepEqual(calls.filter((c) => c[0] === 'fell').at(-1), ['fell', i, true, true]);
+  assert.ok(H.as(() => H.h.api.takeLoot(`corpse:${i}`)) > 0);
+  assert.deepEqual(calls.filter((c) => c[0] === 'window'), [['window', i]]);
 });

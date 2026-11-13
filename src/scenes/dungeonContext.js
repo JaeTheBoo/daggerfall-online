@@ -151,8 +151,9 @@ import { GS_FOE_OWNER } from '../net/gsWire.js';
 import { calmPuppet, handBackCalm } from './gsCalm.js';
 import { servedRoll } from './gsFoesHost.js';
 import { castOneShot } from './gsMagicHost.js';
-import { foeShaftOnPlayer, gsRollsFoe, drawnShaftStops } from './foeShaft.js';
+import { foeShaftOnPlayer, gsRollsFoe, gsLandsShaft, drawnShaftStops } from './foeShaft.js';
 import { servedSwings, servedSwingHeld, servedShaftHit } from './gsBlowHost.js';
+import { createDungeonLed } from './gsDungeonLed.js';
 import { tellPlayerShot } from './gsShots.js';
 import { seededRolls, isRoomWord, roomEmptied } from '../systems/roomLoot.js';   // PARTY-LOOT: a room's container is one base list for everyone, and a bonus of each player's own; the host grants a take of it
 import { TELL } from '../ai/tells.js';   // TELL1: the breaking blow's shove
@@ -4857,7 +4858,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
               // equipment-break line, the hit sound before the pain
               // voice, the recoverable Arrow - is that function's own
               // body now, verbatim.
-              (gsRollsFoe(f, _foesFrom, isRoomFoe) ? servedShaftHit : playerArrowHitFoe)(m, f, {   // a foe the game server rolls: its shaft's hit plays at the verdict (gsBlowHost.js)
+              (gsLandsShaft(f, _foesFrom, isRoomFoe) ? servedShaftHit : playerArrowHitFoe)(m, f, {   // a foe the game server rolls: its shaft's hit plays at the verdict (gsBlowHost.js)
                 playerEntity, playerWeapon, playerFeet,
                 dealDamage: (t, d) => damageFoe(t, d, lastPlayerFeet, m.dir, { kind: 'arrow', weapon: m.weapon ?? null }),   // AUDIT FEUD 2: the bow (a metal weakness rides to the host)   // WORLD2: the kind rides the hit; C15: arrows knock along their flight; MT-iv: the player arm keys on the feet, so an arrow kill reverts a struck ally too
                 audio,
@@ -5349,6 +5350,9 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
   // through its owner, hunting every player there, handed at a door out or a death to the player nearest it, and gone
   // with an owner that left without a word (only a shared quest's orphan is adopted, the cell's law).
   let _ownSeq = 0, _ownFrameSeq = 0, _ownGen = 0;
+  // The loose stands the game server holds (scenes/gsDungeonLed.js): numbered on this lane, so a party member's page
+  // finds its puppet of one by the same number.
+  const _dled = createDungeonLed(foes, (f) => (f._ownSeq ??= ++_ownSeq), damageFoe, resolveFoeMelee);
   /** GRANT4: the grants' host (scenes/grantHost.js) while a session is open, else null - the own lane's stands' grants.
    *  Called `grants?.()`: the own lane's source pins mount its doors alone, without it. */
   function grants() { return opts.grants?.() ?? null; }
@@ -6821,7 +6825,9 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     // HandleAttackFromSource runs after it unconditionally (:630), so
     // a fully absorbed blow still knocks back and still turns the foe.
     damage = bossTakeAt(foe.entity, damage, _whole || bypassShield, bossClockS(), (l) => hudText.add(l), () => foeTitle(foe.entity, enemyDisplayName(foe.mobileType)) ?? '', { blow: fromPlayer || striker != null || kind !== 'melee', mine: fromPlayer });   // AUDIT WORLD-EVENTS L2-5 / L2-10   // BOSS-TRAITS: its curb, its ward, its wrath - where its health is
+    damage = _dled?.flown(foe, fromPlayer, kind) ? 0 : damage;   // a shaft or a spell on a foe the game server holds: the server flew it, and its verdict lands it
     const healthDamage = bypassShield ? damage : damageShieldPool(foe.entity, damage);
+    _dled?.told(foe, healthDamage, kind);   // any other damage this page resolved on such a foe: the health the server holds follows
     // AUDIT PSCALE1 (Mac: "Whoever fights it"): every player's blow names a fighter - mine, and a joiner's through
     // applyHit - here where the host hears them all
     if (fromPlayer) noteFighter(foe, peer ? peerId : PARTY_ME, performance.now());
@@ -6901,6 +6907,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       playRareDrop(audio, foe.ai.feet, foe.entity.items);   // LR3: the chime for a Rare or better on the body
       if (!_roomBody) stampWonWeapons(foe.entity.items, _sharedFoe(foe) ? fightN(foe) : 1);   // SIGIL1: the body's Magic+ weapons won online may carry a sigil; a bigger fight, better odds
       if (!_roomBody) raiseEnemyDeath(foe.entity, { luck: liveStat(playerEntity, 'luck'), by: foe._killedBy ?? null }); else egFindKill(foe.entity, foe._killedBy ?? null).catch(() => {});   // EG-E3: the striker the foes stream names (a joiner's kill is the joiner's find) - a room's body raises its death in the room's base, which the find never answers, so its kill asks here (PARTY-LOOT; systems/eliteGates/egFind.js); UL1: OnEnemyDeath (EnemyDeath.cs:139) - the kill, not the load's rewind. AUDIT VC6: the player's luck, which SURV2's food rolls against - this host keeps no loot stream of its own, so the roll stays Math.random as its spawn loot's is
+      _dled?.fell(foe);   // a loose stand the game server holds: its body's list is the server's, and never this page's roll
       return;
     }
     // C15 knockback (WeaponManager.WeaponDamage): WEAPON hits carry
@@ -7005,6 +7012,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     if (!vsPlayer && f.ai.target?.isPeer) { foeAttackVoice(f); return; }
     // The game server rolls the blows of the foes it streams: its `harm` frame lands each one here, as `served`.
     if (vsPlayer && !served && f._ownFrom == null && _foesFrom === GS_FOE_OWNER) return;
+    if (!served && _dled?.swing(f)) return;   // a foe of the dungeon's own that the server holds: its blow at me is asked of the server, and lands as `served`
     // E4b: weapon vs weaponless per the DFU rule (EnemyAttack also
     // drops the weapon if the target is metal-immune to it - the
     // player has no minMetalToHit, so that gate is inert)
@@ -7412,6 +7420,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     });
     const _mobileBatches = [];   // C11: the frame's live sprite-mobile quads
     if (playerFeet) { lastPlayerFeet = [...playerFeet]; lastPlayerHeight = playerHeight; }
+    _dled.step(lastPlayerFeet);   // this dungeon's own foes are stepping: the door of those the game server holds
     if (sdEnd) sdEndFrame(playerFeet);   // SD4b: a Super dungeon's Rift and Return - stood, the Return's boss asked, the step
     if (_blockWaterOverride && playerFeet && blockAtXZ(playerFeet[0], playerFeet[2]) !== _blockWaterOverride.block) _blockWaterOverride = null;   // OH-D: a new block reads its own level   // ROAD-H H2: the enemy AoC blast reads the player's live capsule through castEnemySpell
     // ENHANCED AI 3b: ONE BAKE PER DUNGEON, off the frame, once the
@@ -10598,6 +10607,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
         // refuses to cycle a body's icon.
         const ct = corpseTextureOf(f);   // AUDIT DEX A1: the body's own picture, a female's where her row names one
         if (ct) lootHooks = { textureArchive: ct.archive, textureRecord: ct.record };
+        lootHooks = _dled?.windowOf(f, lootHooks) ?? lootHooks;   // the server's list is on this body: its window's takes are claimed of the server
       } else if (kind === 'srch') {
         source = searchables[i]?.items ?? null;   // SEARCH1: a searched object's find - the room's list
       } else if (kind.startsWith('droppedLoot')) {

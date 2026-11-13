@@ -76,13 +76,13 @@ of the feet across the ground and `ALLY_UP_M` in height, along its trail, with n
 companion banks `ALLY_SWING_BANK` swings, refilled at its species' quickest attack (`allySwingS`). A refused blow
 lands nothing. The log says so once each `ALLY_TOLD_MS`, and the seat's leave line counts each reason.
 
-**A quest's foes.** The server runs no quest foe, and it does not hold one back. The quest's owner spawns and steps
-its quest foes on its own client, on its own lane (`Multiplayer.md`), as in a room a client hosts. Every other
-player stands them as puppets, and its blows on them go to the owner through the relay. A quest foe's blow on its
-owner rolls on the owner's client, and so does the owner's blow, shaft or spell on it. The kill, the injury and the
-body's loot are the owner's. A quest foe and the server's foes each hunt a player on their own. A quest's things
-stand only in a room built whole (`questMountsHere`). For a dungeon drawn smaller, that is a room a client hosts
-(The relay in a server dungeon).
+**A quest's foes.** The server runs no quest foe's brain. The quest's owner spawns and steps its quest foes on its
+own client, on its own lane (`Multiplayer.md`), and its party stands them as puppets. The server holds each one
+(Held foes, A dungeon's loose stands): its health, every blow on it, its blow at a player and its body's list.
+The kill and the injury still credit the owner's quest, which drives its own foe. Until the server answers the
+ask, and for a kind it does not hold, the foe is its owner's as in a room a client hosts. A quest foe and the
+server's foes each hunt a player on their own. A quest's things stand only in a room built whole
+(`questMountsHere`). For a dungeon drawn smaller, that is a room a client hosts (The relay in a server dungeon).
 
 **The cost.** Measured on the dedicated box with one body in the room: the cemetery (`dungeon:m131233`, 16 foes)
 costs about 0.05 ms a tick at p50 and 0.22 ms at p99. The castle (`dungeon:m9570447`, 103 foes) costs about
@@ -1204,6 +1204,7 @@ held foes stand (`led`, each `LED_REPORT_MS`). A swing that reaches one goes up 
 **Which foes.** `ledKind`: an encounter's own foe, a quest's foe or a watchman, plain or standing as an elite or a
 champion. A revenant, a giant of the zone, a raid's leader, a bout's fighter, a staff boss, a villain's hunter, a
 town's defender, an ally and a companion are each the page's own, as they always were: no ask names their terms.
+So is a dungeon's stand at a level its page named (`src.level`), since the server builds at its asker's level.
 
 **The marks.** An ask names what its foe stands as (`ledMarks`, `gsWire.js` `readGsStand`): `z` an elite with `bt`
 the mask of the traits its page drew, or `cp` a champion's trait, and `q` a quest's foe. The server wears them by
@@ -1243,7 +1244,23 @@ twice as long each time, to `LED_ASK_AGAIN_MOST_MS`.
 
 **The pools.** A pool says it is stepping and is answered the door to the held foes (`src/systems/ledDoor.js`
 `ledDoorOf`). `exteriorFoes.js` and `cityGuards.js` use it, in a building and outdoors alike, so no scene hands a
-pool its door.
+pool its door. A dungeon's own pool is `src/scenes/gsDungeonLed.js`.
+
+**A dungeon's loose stands.** In a dungeon the server runs, the layout's foes and a rest's encounters are the
+server's own. A foe the page stands loose past them is held as a street's foe is: a quest's, a searched crate's
+ambush and its elite, a bounty's pack, a vault's guards, a body that rises, a hostile summon. It is asked for by
+its number on the dungeon's own lane, so a party member's page finds its puppet of it. The server scales it by
+the place and by its asker (`foes.js` `_ledScaling`), as that page's build does. The welcome says whether the
+server runs this dungeon's foes (`setDungeonServed`): a dungeon it does not run is the page's. No foe is
+carried out of a dungeon or a building: only a cell's are.
+
+**A blow in a dungeon.** A swing that reaches a held stand rolls nothing (`gsBlowHost.js` `servedSwings`) and
+goes up by the door (`sent`). Its verdict lands whole on the page's own foe: no trait, shield or party weight of
+the page's takes a share again. A dungeon sends every shaft and cast up, and the server flies them at its held
+foes too. So the page's own shaft lands nothing on one (`foeShaft.js` `gsLandsShaft`), and its spell takes no
+health (`flown`) while its lasting effects stay the page's. Any other damage the page resolved is told (`told`).
+A held stand's blow at the player is asked of the server. The dungeon's own stream names no held foe (`rest`),
+or it would stand a second puppet of each.
 
 **A cell.** The page's shadow host joins a cell where the world host gave it the world's frame
 (`gsShadowHost.js`, `toWorld`). The room's frame is the world's own metres: the map's units over
@@ -1314,8 +1331,8 @@ it runs none. A character the page keeps itself is untouched.
 from hitting it. A shaft or a spell on a held foe is the page's number, capped and counted (`ledDeclared`). The
 server builds the foe from the kind and the marks the page names, with no proof of the spawn behind them, and
 without the open zone's scaling or the zone's watch's. The scale of a foe's blow is the struck page's to apply. A foe of a kind the server does
-not hold carries its page's own roll, read and claimed through the relay. So does every foe a page stands loose
-in a dungeon: a quest's, a searched crate's ambush, a lair's revenant.
+not hold carries its page's own roll, read and claimed through the relay. In a shared dungeon a stranger's shaft
+or spell can meet a held quest foe that stranger's page does not show.
 
 ## The wire
 
@@ -1510,7 +1527,7 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 | A companion's reach and pace | The companion's own motor and attack frames | **Departure.** The feet are the client's word, held to the leash round the believed body. The reach, the clear line and a swing bank at the species' quickest attack are the server's, inside the seat's `HIT_HZ_MAX`. A client host holds only the relay's rate. |
 | Which companions | The companion's own entity | **Departure.** Only a species the record holds as a companion, at most `COMPANION_SLOTS` at once. A seat with no record lands none. |
 | A corpse spell | None in DFU: DFO's Enemy Expansion bodies rise or burn by their prefab | **Departure.** Dropped: the server runs no corpse prefab, so a body of its foes never rises. |
-| A quest's foes | `Questing/Actions/CreateFoe.cs` and `PlaceFoe.cs`: the player's own game spawns them | Kept as a room a client hosts: the quest's owner spawns and steps them on its own lane, beside the server's foes. **Departure.** The server neither runs them nor sees them. |
+| A quest's foes | `Questing/Actions/CreateFoe.cs` and `PlaceFoe.cs`: the player's own game spawns them | The quest's owner spawns and steps them on its own lane, beside the server's foes. **Departure.** The server runs no brain of theirs, and holds their health, their blows and their bodies (Held foes). |
 | A respawn | None. A dead foe stays dead while its level stands, and a save keeps it dead. | **Departure**, the one a client host makes online: a dead layout foe stands again after the dungeon's respawn time, through `sweepRespawns`. The server rebuilds it at the room's level, where a client host rebuilds it at its own. |
 | When a foe's blow lands | `EnemyAttack.cs` `MeleeDamage`, at the sprite's damage frame | Kept on the server's own `MobileUnit`. **Departure.** The server's sprite rolls its own attack frames, and the client lands the blow when the `harm` frame comes, not at its puppet's damage frame. |
 | A foe's reach | `EnemyAttack.MeleeDamage`: in sight, within 0.25, or within `MeleeDistance` and the hit yaw | Kept, through `foeMeleeReaches`. **Departure.** It is measured to the body the server believes, not to the client's own. |
@@ -1759,9 +1776,14 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - `test/scenes/gscompanions.test.js` - a companion's blow up the server's socket with its number, species and feet;
   one from a companion no longer stood; a blow on an owned foe, and a room with no server, through the relay; the
   doors' reads; the dungeon's numbering at a first blow.
-- `test/scenes/gsquestfoes.test.js` - a quest's foes beside the server's: the owner's lane carries them, a private
-  quest's tagged `pv`, a party member stands them and strikes through the owner, and the quest's doors and credit
-  read no authority. A quest foe's Stealth check goes up as a `sneak`, once a game minute.
+- `test/scenes/gsquestfoes.test.js` - a quest's foes beside the server's, where the server holds none: the owner's
+  lane carries them, a private quest's tagged `pv`, a party member stands them and strikes through the owner, and
+  the quest's doors and credit read no authority. A quest foe's Stealth check goes up as a `sneak`, once a game
+  minute.
+- `test/scenes/gsdungeonled.test.js` - a dungeon's loose stands the server holds (`gsDungeonLed.js`): which are
+  asked for and by what number, the server's health, a swing, a shaft, a spell and any other damage on one, its
+  blow at the player, its body, and the dungeon's wiring by source. `test/net/partyloot_wire.test.js` runs the
+  dungeon's own damage and loot doors over the module's door.
 - `test/scenes/gsfoecast_client.test.js` - a server foe's streamed cast drawn and landing nothing here, at this
   player or at a peer, against a client host's cast at this player.
 - `test/server/gameserver_strikes.test.js` - the item cast's wire and `usedPart`; a weapon's strike spell on a
@@ -1921,8 +1943,8 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - **Detection.** A server foe finds the seat it hunts when it sees it or stands within 25 m, through walls, with no
   Stealth roll (`enemyMotor.js` `_senses` with no senses). The page's foe rolls its player's Stealth once a game
   minute. The server rolls it only for the uses it counts, so a sneaking seat is found sooner on the server.
-- **A quest foe's Stealth is the page's word.** The server stands no quest foe, so a `sneak` names none. A page may
-  send one each game minute with no foe near and count what a sneak past one server foe counts.
+- **A quest foe's Stealth is the page's word.** The server runs no quest foe's brain, so a `sneak` names none. A
+  page may send one each game minute with no foe near and count what a sneak past one server foe counts.
 - **What the server cannot see of a seat's uses.** An illusion that hides the seat blinds a foe by DFU's rule
   (`blockedByIllusionEffect`), and a blinded foe checks no Stealth. The server sees no illusion, so it counts Stealth
   on. The parkour moves and the climb ride free batches. A seat's hand is its own word: a page can say sheathed with a
@@ -2004,9 +2026,10 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   spell, so there a trait resists it and the kill is the player's.
 - **A gift since the save.** A spell lycanthropy or vampirism gives does what a `!` spell does, and the maker cannot
   make it. So the server refuses it until the record's book holds it.
-- **A foe the server does not run.** A shot flies only against the server's foes. It passes through a foe a player
-  owns, the shooter's own quest foe among them, where the client's shaft stops. So it can land on a foe behind it
-  too.
+- **A foe the server does not hold.** A shot flies only against the foes the server knows. It passes through a foe
+  a player owns that the server does not hold (an ally, a revenant, a stand not yet answered), where the client's
+  shaft stops. So it can land on a foe behind it too. A held foe stands on the server where its page last
+  reported it, five times a second, so a shaft at one that moves fast can miss there and hit on the page.
 - **A dodge's lag.** The hold covers a round trip up to 175 ms. Past that, a seat must leave the mark sooner by
   the rest. A charge's run is judged on the body the server believes as it runs, a round trip behind the seat's
   screen. The trail draws a line between batches 50 ms apart, so a turn inside a batch is judged on that line. The
@@ -2053,11 +2076,11 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - **A game server without the relay's key.** One started without `GS_PASS_KEY` takes a hello's relay id on the
   client's word, so a hello can name another player's id there, and a token can open more than one seat. The beta
   sets the key.
-- **Quest foes.** The server runs no quest foe: its owner's client spawns, steps and rolls it. To run one, the
-  server must spawn it from the quest's word, send its kill and injury to the owner's quest, and keep it through
-  the owner's save.
-- **A quest foe's body.** Its loot is rolled and judged by its owner's client, not by the server, as in a room a
-  client hosts, so the server's grant feed never sees a take from it.
+- **Quest foes.** The server runs no quest foe's brain: its owner's client spawns and steps it, and says when it
+  swings. To run one, the server must spawn it from the quest's word, send its kill and injury to the owner's
+  quest, and keep it through the owner's save.
+- **A spell's effects on a held stand.** The server lands a cast's damage on its copy. The lasting effects a page
+  shows on its own foe (a paralysis, a slow) are that page's roll, since the page steps the foe.
 - **A refused rest.** The asker's rest breaks once the socket takes its ask, as it does for the relay. If the
   server refuses the ask or finds no spot, the rest broke for nothing, and the server says nothing back.
 - **The server's walls.** The server reads a dungeon's models without the client's seam patches (`patchSeams`).
