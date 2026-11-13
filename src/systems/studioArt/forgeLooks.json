@@ -16201,12 +16201,12 @@
      },
      "braceready": {
       "cell": [
-       62,
+       65,
        117
       ],
       "frames": 1,
       "root": [
-       30,
+       33,
        115
       ]
      },
@@ -16223,29 +16223,29 @@
      },
      "bracewalk": {
       "cell": [
-       73,
+       75,
        119
       ],
       "frames": 4,
       "root": [
-       34,
+       36,
        114
       ]
      },
      "breathe": {
       "cell": [
-       75,
+       74,
        118
       ],
       "frames": 4,
       "root": [
-       38,
+       35,
        114
       ]
      },
      "breathe_bow": {
       "cell": [
-       70,
+       72,
        118
       ],
       "frames": 4,
@@ -16256,12 +16256,12 @@
      },
      "climb": {
       "cell": [
-       66,
+       69,
        138
       ],
       "frames": 4,
       "root": [
-       33,
+       34,
        136
       ]
      },
@@ -16290,7 +16290,7 @@
      "death": {
       "cell": [
        219,
-       155
+       160
       ],
       "frames": 6,
       "root": [
@@ -16301,7 +16301,7 @@
      "fallen": {
       "cell": [
        219,
-       85
+       87
       ],
       "frames": 1,
       "root": [
@@ -16327,18 +16327,18 @@
       ],
       "frames": 1,
       "root": [
-       30,
+       33,
        115
       ]
      },
      "gunreload": {
       "cell": [
-       68,
+       70,
        119
       ],
       "frames": 4,
       "root": [
-       33,
+       34,
        117
       ]
      },
@@ -16355,51 +16355,51 @@
      },
      "gunwalk": {
       "cell": [
-       69,
+       74,
        119
       ],
       "frames": 4,
       "root": [
-       34,
+       35,
        114
       ]
      },
      "hang": {
       "cell": [
-       62,
+       65,
        138
       ],
       "frames": 1,
       "root": [
-       31,
+       32,
        136
       ]
      },
      "horsegallop": {
       "cell": [
-       69,
+       83,
        117
       ],
       "frames": 8,
       "root": [
-       34,
+       41,
        160
       ]
      },
      "horseidle": {
       "cell": [
-       71,
+       69,
        108
       ],
       "frames": 1,
       "root": [
-       36,
+       34,
        159
       ]
      },
      "horsewalk": {
       "cell": [
-       69,
+       70,
        110
       ],
       "frames": 8,
@@ -16421,23 +16421,23 @@
      },
      "idle": {
       "cell": [
-       64,
+       68,
        118
       ],
       "frames": 1,
       "root": [
-       31,
+       33,
        115
       ]
      },
      "idle_bow": {
       "cell": [
-       67,
+       68,
        118
       ],
       "frames": 1,
       "root": [
-       32,
+       33,
        115
       ]
      },
@@ -16476,12 +16476,12 @@
      },
      "march": {
       "cell": [
-       75,
+       69,
        119
       ],
       "frames": 4,
       "root": [
-       38,
+       34,
        114
       ]
      },
@@ -16509,7 +16509,7 @@
      },
      "pistolready": {
       "cell": [
-       67,
+       68,
        117
       ],
       "frames": 1,
@@ -16525,7 +16525,7 @@
       ],
       "frames": 4,
       "root": [
-       36,
+       34,
        117
       ]
      },
@@ -16575,12 +16575,12 @@
      },
      "play_recorder": {
       "cell": [
-       66,
+       69,
        119
       ],
       "frames": 4,
       "root": [
-       32,
+       35,
        117
       ]
      },
@@ -16591,8 +16591,19 @@
       ],
       "frames": 4,
       "root": [
-       32,
+       33,
        116
+      ]
+     },
+     "shimmy": {
+      "cell": [
+       74,
+       141
+      ],
+      "frames": 4,
+      "root": [
+       36,
+       139
       ]
      },
      "slash": {
@@ -85575,6 +85586,9 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -85586,15 +85600,6 @@
      "braceready",
      "bracewalk",
      "braceshot",
-     "horseidle",
-     "horsewalk",
-     "horsegallop",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
-     "parry_bow",
-     "warcry_bow",
-     "breathe_bow",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -85602,7 +85607,13 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "casual_cloak_hooded_plated_skirted": [
      "walk",
@@ -88283,6 +88294,9 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -88294,15 +88308,6 @@
      "braceready",
      "bracewalk",
      "braceshot",
-     "horseidle",
-     "horsewalk",
-     "horsegallop",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
-     "parry_bow",
-     "warcry_bow",
-     "breathe_bow",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -88310,7 +88315,13 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "dwynnen_surcoat_plated": [
      "walk",
@@ -103271,40 +103282,34 @@
      "parry",
      "warcry",
      "breathe",
-     "block",
-     "braceready",
-     "braceshot",
-     "bracewalk",
+     "thrust",
      "chop",
-     "guard",
-     "gunready",
-     "gunreload",
-     "gunshot",
-     "gunwalk",
-     "horsegallop",
-     "horseidle",
-     "horsewalk",
-     "march",
-     "pistolready",
-     "pistolreload",
-     "pistolshot",
-     "pistolwalk",
-     "play_flute",
+     "swing2h",
      "play_lute",
+     "play_flute",
      "play_recorder",
      "play_tambourine",
+     "guard",
+     "march",
      "slash",
-     "swing2h",
-     "thrust",
+     "block",
      "twinguard",
      "twinmarch",
      "twinslash",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
-     "parry_bow",
-     "warcry_bow",
-     "breathe_bow",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "braceready",
+     "bracewalk",
+     "braceshot",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -103312,7 +103317,13 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "shirt_short_deep": [
      "walk",
@@ -105658,12 +105669,6 @@
      "braceready",
      "bracewalk",
      "braceshot",
-     "idle_bow",
-     "hurt_bow",
-     "parry_bow",
-     "breathe_bow",
-     "walk_bow",
-     "warcry_bow",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -105671,7 +105676,13 @@
      "shimmy",
      "climb",
      "mantle",
-     "vault"
+     "vault",
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "straps_disc": [
      "walk",
@@ -232042,38 +232053,6 @@
     1,
     null
    ],
-   "2": [
-    1,
-    null
-   ],
-   "3": [
-    1,
-    null
-   ],
-   "4": [
-    1,
-    null
-   ],
-   "5": [
-    1,
-    "gesture"
-   ],
-   "6": [
-    1,
-    "gesture"
-   ],
-   "7": [
-    1,
-    null
-   ],
-   "8": [
-    1,
-    "hold"
-   ],
-   "9": [
-    1,
-    null
-   ],
    "10": [
     1,
     null
@@ -232111,6 +232090,10 @@
     null
    ],
    "19": [
+    1,
+    null
+   ],
+   "2": [
     1,
     null
    ],
@@ -232154,6 +232137,10 @@
     1,
     "beg"
    ],
+   "3": [
+    1,
+    null
+   ],
    "30": [
     1,
     "beg"
@@ -232193,6 +232180,10 @@
    "39": [
     1,
     "sweep"
+   ],
+   "4": [
+    1,
+    null
    ],
    "40": [
     1,
@@ -232234,6 +232225,10 @@
     4,
     "juggle"
    ],
+   "5": [
+    1,
+    "gesture"
+   ],
    "50": [
     4,
     "play_flute"
@@ -232273,6 +232268,22 @@
    "59": [
     5,
     "smith"
+   ],
+   "6": [
+    1,
+    "gesture"
+   ],
+   "7": [
+    1,
+    null
+   ],
+   "8": [
+    1,
+    "hold"
+   ],
+   "9": [
+    1,
+    null
    ]
   },
   "183": {
@@ -232281,38 +232292,6 @@
     null
    ],
    "1": [
-    1,
-    null
-   ],
-   "2": [
-    1,
-    null
-   ],
-   "3": [
-    1,
-    null
-   ],
-   "4": [
-    1,
-    null
-   ],
-   "5": [
-    1,
-    null
-   ],
-   "6": [
-    1,
-    null
-   ],
-   "7": [
-    1,
-    null
-   ],
-   "8": [
-    1,
-    null
-   ],
-   "9": [
     1,
     null
    ],
@@ -232356,6 +232335,10 @@
     1,
     null
    ],
+   "2": [
+    1,
+    null
+   ],
    "20": [
     1,
     null
@@ -232363,24 +232346,10 @@
    "21": [
     1,
     null
-   ]
-  },
-  "184": {
-   "0": [
-    1,
-    null
-   ],
-   "1": [
-    1,
-    null
-   ],
-   "2": [
-    1,
-    null
    ],
    "3": [
     1,
-    "play_flute"
+    null
    ],
    "4": [
     1,
@@ -232403,6 +232372,16 @@
     null
    ],
    "9": [
+    1,
+    null
+   ]
+  },
+  "184": {
+   "0": [
+    1,
+    null
+   ],
+   "1": [
     1,
     null
    ],
@@ -232443,6 +232422,10 @@
     null
    ],
    "19": [
+    1,
+    null
+   ],
+   "2": [
     1,
     null
    ],
@@ -232486,6 +232469,10 @@
     1,
     null
    ],
+   "3": [
+    1,
+    "play_flute"
+   ],
    "30": [
     1,
     null
@@ -232505,24 +232492,6 @@
    "34": [
     4,
     "ride"
-   ]
-  },
-  "334": {
-   "0": [
-    1,
-    null
-   ],
-   "1": [
-    1,
-    null
-   ],
-   "2": [
-    1,
-    null
-   ],
-   "3": [
-    1,
-    null
    ],
    "4": [
     1,
@@ -232545,6 +232514,16 @@
     null
    ],
    "9": [
+    1,
+    null
+   ]
+  },
+  "334": {
+   "0": [
+    1,
+    null
+   ],
+   "1": [
     1,
     null
    ],
@@ -232588,11 +232567,43 @@
     1,
     null
    ],
+   "2": [
+    1,
+    null
+   ],
    "20": [
     1,
     null
    ],
    "21": [
+    1,
+    null
+   ],
+   "3": [
+    1,
+    null
+   ],
+   "4": [
+    1,
+    null
+   ],
+   "5": [
+    1,
+    null
+   ],
+   "6": [
+    1,
+    null
+   ],
+   "7": [
+    1,
+    null
+   ],
+   "8": [
+    1,
+    null
+   ],
+   "9": [
     1,
     null
    ]
@@ -232606,38 +232617,6 @@
     1,
     null
    ],
-   "2": [
-    1,
-    null
-   ],
-   "3": [
-    1,
-    null
-   ],
-   "4": [
-    1,
-    null
-   ],
-   "5": [
-    1,
-    null
-   ],
-   "6": [
-    1,
-    null
-   ],
-   "7": [
-    1,
-    null
-   ],
-   "8": [
-    1,
-    null
-   ],
-   "9": [
-    1,
-    null
-   ],
    "10": [
     1,
     null
@@ -232675,6 +232654,10 @@
     null
    ],
    "19": [
+    1,
+    null
+   ],
+   "2": [
     1,
     null
    ],
@@ -232689,6 +232672,34 @@
    "22": [
     1,
     null
+   ],
+   "3": [
+    1,
+    null
+   ],
+   "4": [
+    1,
+    null
+   ],
+   "5": [
+    1,
+    null
+   ],
+   "6": [
+    1,
+    null
+   ],
+   "7": [
+    1,
+    null
+   ],
+   "8": [
+    1,
+    null
+   ],
+   "9": [
+    1,
+    null
    ]
   },
   "357": {
@@ -232697,6 +232708,30 @@
     null
    ],
    "1": [
+    1,
+    null
+   ],
+   "10": [
+    1,
+    null
+   ],
+   "11": [
+    1,
+    null
+   ],
+   "12": [
+    1,
+    null
+   ],
+   "13": [
+    1,
+    null
+   ],
+   "14": [
+    1,
+    null
+   ],
+   "15": [
     1,
     null
    ],
@@ -232730,30 +232765,6 @@
    ],
    "9": [
     4,
-    null
-   ],
-   "10": [
-    1,
-    null
-   ],
-   "11": [
-    1,
-    null
-   ],
-   "12": [
-    1,
-    null
-   ],
-   "13": [
-    1,
-    null
-   ],
-   "14": [
-    1,
-    null
-   ],
-   "15": [
-    1,
     null
    ]
   }
