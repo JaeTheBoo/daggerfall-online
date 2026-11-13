@@ -2353,7 +2353,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -2399,7 +2398,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -2423,7 +2421,6 @@
    "hair_tails_cloaked",
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
-   "helm",
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
@@ -2534,7 +2531,6 @@
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -2584,8 +2580,12 @@
    "wrap_plated"
   ],
   "e87747f68c34": [
+   "face_mithril",
    "gauntlets_chain",
+   "greaves_knights",
+   "helm",
    "long_skirt_slit_plated",
+   "sheath_sword_l",
    "shirt_short_v"
   ]
  },
@@ -15922,9 +15922,14 @@
  },
  "pistolshot": {
   "6fc7b2d3b303": [
+   "face_mithril",
    "gauntlets_chain",
+   "greaves_knights",
+   "helm",
    "long_skirt_slit_plated",
-   "shirt_short_v"
+   "sheath_sword_l",
+   "shirt_short_v",
+   "slung_shield_kite_dwarven"
   ],
   "ac824d62dc13": [
    "anticlere_surcoat",
@@ -16023,7 +16028,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -16069,7 +16073,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -16093,7 +16096,6 @@
    "hair_tails_cloaked",
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
-   "helm",
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
@@ -16208,7 +16210,6 @@
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -16235,7 +16236,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
