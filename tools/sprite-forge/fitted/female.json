@@ -2291,7 +2291,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -2543,7 +2542,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -2554,7 +2552,6 @@
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
-   "straps",
    "straps_cross",
    "straps_disc",
    "tall_boots",
@@ -2586,7 +2583,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e87747f68c34": []
+  "e87747f68c34": [
+   "casual_cloak_plated",
+   "shirt_short_round",
+   "straps"
+  ]
  },
  "bracewalk": {
   "b8582e595b97": [
