@@ -2375,7 +2375,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -2399,7 +2398,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -2585,6 +2583,8 @@
   "e87747f68c34": [
    "casual_cloak_hooded_plated",
    "dwynnen_surcoat_drape",
+   "gauntlets_daedric",
+   "greaves_leather",
    "shirt_long_v",
    "straps_cross"
   ]
@@ -15924,6 +15924,8 @@
   "6fc7b2d3b303": [
    "casual_cloak_hooded_plated",
    "dwynnen_surcoat_drape",
+   "gauntlets_daedric",
+   "greaves_leather",
    "shirt_long_v",
    "straps_cross"
   ],
@@ -16046,7 +16048,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -16070,7 +16071,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",

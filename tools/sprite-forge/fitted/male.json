@@ -2219,7 +2219,9 @@
   "ef9403cf45c8": [
    "armbands",
    "casual_cloak_hooded_plated_skirted",
+   "cuirass_knights",
    "formal_cloak_hooded_skirted",
+   "greaves_brotherhood",
    "shirt_long_long_hem"
   ],
   "fb59adf6d609": [
@@ -2281,7 +2283,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -2357,7 +2358,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
@@ -15656,7 +15656,9 @@
   "5992f291949f": [
    "armbands",
    "casual_cloak_hooded_plated_skirted",
+   "cuirass_knights",
    "formal_cloak_hooded_skirted",
+   "greaves_brotherhood",
    "shirt_long_long_hem"
   ],
   "5ae8225e6a41": [
@@ -15718,7 +15720,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -15794,7 +15795,6 @@
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
-   "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
