@@ -15652,7 +15652,12 @@
   ]
  },
  "pistolshot": {
-  "5992f291949f": [],
+  "5992f291949f": [
+   "casual_cloak_short_plated_skirted",
+   "formal_brassiere",
+   "kimono",
+   "short_tunic_drape"
+  ],
   "5ae8225e6a41": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15691,7 +15696,6 @@
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
-   "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
@@ -15758,7 +15762,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -15837,7 +15840,6 @@
    "helm_thieves",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
@@ -15945,7 +15947,6 @@
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
-   "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
