@@ -15,7 +15,7 @@ import {
   RANK_SETTLE_S,
   RANK_WINDOW_S,
 } from '../../server-account/src/ranks.js';
-import { rankThresholds, tierOf, RANK_TRACKS } from '../../src/net/rankLaw.js';
+import { rankThresholds, rankTierOf, RANK_TRACKS } from '../../src/net/rankLaw.js';
 import { pdaHour } from '../../server-account/src/pdaClock.js';
 
 const MARKET = '555555555555555501';
@@ -58,7 +58,7 @@ test('RANKS: the thresholds are three rising whole numbers from the config, else
   assert.deepEqual(rankThresholds('activity', '10,20,30'), [10, 20, 30]);
   for (const bad of ['', '10,20', '30,20,10', '10,10,20', '1,2,x', '0,1,2', '1.5,2,3'])
     assert.deepEqual(rankThresholds('market', bad), RANK_TRACKS.market.defaults, bad);
-  assert.deepEqual([0, 24, 25, 99, 100, 300, 9999].map((h) => tierOf(h, [25, 100, 300])), [0, 0, 1, 1, 2, 3, 3]);
+  assert.deepEqual([0, 24, 25, 99, 100, 300, 9999].map((h) => rankTierOf(h, [25, 100, 300])), [0, 0, 1, 1, 2, 3, 3]);
   assert.equal(rankTitle('market', 3), 'Market Magnate');
   assert.equal(rankTitle('activity', 0), '');
   assert.deepEqual(rankThresholdsOf({ RANK_ACTIVITY_HOURS: '1,2,3' }).activity, [3600, 7200, 10800], 'hours read as seconds played');

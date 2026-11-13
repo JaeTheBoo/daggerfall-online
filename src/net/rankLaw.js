@@ -41,4 +41,4 @@ export function rankThresholds(track, raw) {
 }
 
 /** The tier `points` has reached: 0 none, 1 to 3 the tiers. @param {number} points @param {readonly number[]} thresholds */
-export const tierOf = (points, thresholds) => thresholds.filter((line) => points >= line).length;
+export const rankTierOf = (points, thresholds) => thresholds.filter((line) => points >= line).length;

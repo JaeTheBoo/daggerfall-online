@@ -3,7 +3,7 @@
 // of sales at a time into rank_tally; activity is players.played_s. A tier reached is kept for good: it is told in the
 // market channel, the tier's Discord role is given to a linked player, and the board pinned there is redrawn. Tiers
 // found while the count is still catching up on old sales are kept quietly, so the first hours do not flood the channel.
-import { RANK_TRACKS, RANK_TRACK_KEYS, RANK_TIER_COLOURS, rankThresholds, tierOf } from '../../src/net/rankLaw.js';
+import { RANK_TRACKS, RANK_TRACK_KEYS, RANK_TIER_COLOURS, rankThresholds, rankTierOf } from '../../src/net/rankLaw.js';
 import { discordApi, botOn } from './pdaDiscordApi.js';
 import { stateOf, keepState, serverOf } from './pdaTerminal.js';
 import { body, container, text, divider, md, ACCENT } from './pdaUi.js';
@@ -127,7 +127,7 @@ export async function findTiers(ctx, env, live) {
              ON CONFLICT (player_id, track) DO UPDATE SET tier = excluded.tier, at = excluded.at, told = excluded.told
              WHERE excluded.tier > rank_tiers.tier`,
           )
-          .bind(row.id, track, tierOf(Number(row.pts), line), ctx.nowS, live ? 0 : 1),
+          .bind(row.id, track, rankTierOf(Number(row.pts), line), ctx.nowS, live ? 0 : 1),
       ),
     );
     n += rows.length;
