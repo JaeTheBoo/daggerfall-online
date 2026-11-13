@@ -492,8 +492,6 @@ export function createBodyLoot(h) {
 
   /** Whether this reader may be offered the body at all: the owner's record says it holds something and the view is not UNBORN. */
   function isTarget(f) {
-    const sv = served(f);
-    if (sv) return sv.count() > 0;
     if (!((f._pup?.o | 0) > 0)) return false;
     const rb = readerOf(f);
     const s = rb ? stateOf(rb) : 'legacy';
@@ -502,6 +500,9 @@ export function createBodyLoot(h) {
     ensureView(rb);
     return rb.view.length > 0;
   }
+  /** The pool's door to that: a body whose list is the game server's is a target while it holds something for this
+   *  player, whatever its owner's stream says of it; any other by its owner's word, above. */
+  const offered = (f) => (served(f) ? served(f).count() > 0 : isTarget(f));
   /** The plaque's word: an older owner's body, and a body this build cannot read, name themselves alone. */
   function named(f, word) {
     if (served(f)) return word;
@@ -520,7 +521,7 @@ export function createBodyLoot(h) {
   }
   /** LOOT-STACK: a BORN peer's body as a tab - its name and how much it holds for this reader. */
   function pileBody(f) {
-    if (!f || f.corpseDisabled || !isTarget(f)) return null;
+    if (!f || f.corpseDisabled || !offered(f)) return null;
     const sv = served(f);
     if (sv) return { name: corpseEntityName(f.mobileType) ?? 'Body', count: sv.count() };
     const rb = readerOf(f);
@@ -714,5 +715,5 @@ export function createBodyLoot(h) {
     open = null;
   }
 
-  return { applyHit, hear, update, takePuppet, windowFor, afterTake, isTarget, named, contents, pileBody, placesLeft, keyFor, frameDigests, forgetPuppet, clearAll, prune, destroy };
+  return { applyHit, hear, update, takePuppet, windowFor, afterTake, isTarget: offered, named, contents, pileBody, placesLeft, keyFor, frameDigests, forgetPuppet, clearAll, prune, destroy };
 }

@@ -20,8 +20,8 @@
  {
   "name": "GSBODY-a-served-puppet-is-no-target",
   "file": "src/scenes/bodyLootHost.js",
-  "old": "    if (sv) return sv.count() > 0;\n",
-  "new": "",
+  "old": "  const offered = (f) => (served(f) ? served(f).count() > 0 : isTarget(f));\n",
+  "new": "  const offered = (f) => isTarget(f);\n",
   "tests": [
    "test/server/gameserver_cellpage.test.js"
   ]
