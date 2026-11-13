@@ -12,7 +12,7 @@ import { TITLE_TEXT, TITLE_RGBA, TITLE_GRADIENT, GLYPH_RGBA, GLYPH_PATH, GLYPH_M
 import { GLYPH_LABEL } from '../../src/ui/enhanced/enhancedAccount.js';
 import { wardrobeEntry, sourceName } from '../../src/ui/collections/wardrobeCatalogue.js';
 import { pdaRig } from '../pdaRig.mjs';
-import { countSales, findTiers } from '../../server-account/src/ranks.js';
+import { countSales, findTiers, RANK_TITLES } from '../../server-account/src/ranks.js';
 
 const { subtle } = webcrypto;
 
@@ -47,10 +47,10 @@ test('RANKS IN THE GAME: the row\'s tiers grant every title up to the tier reach
 test('RANKS IN THE GAME: every rank title and glyph is drawn - its words, its tier\'s colour (Silver and Gold a gradient), a glyph\'s path in its box, a classic mark of its own, its label and its collection entry', () => {
   for (const track of /** @type {const} */ (['activity', 'market']))
     RANK_TRACKS[track].keys.forEach((key, i) => {
-      assert.equal(TITLE_TEXT[key], RANK_TRACKS[track].titles[i]);
+      assert.equal(TITLE_TEXT[key], RANK_TITLES[track][i]);
       assert.ok(Array.isArray(TITLE_RGBA[key]), key);
       assert.equal(Boolean(TITLE_GRADIENT[key]), i > 0, `${key}: Silver and Gold a gradient`);
-      assert.equal(titleBadge({ title: key })?.text, RANK_TRACKS[track].titles[i]);
+      assert.equal(titleBadge({ title: key })?.text, RANK_TITLES[track][i]);
       assert.equal(rankTierOfTitle(key), i + 1);
       const entry = wardrobeEntry('title', key);
       assert.equal(entry?.src, 'ranks');
