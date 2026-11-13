@@ -2329,10 +2329,8 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
-   "eodoric",
    "eodoric_drape",
    "eodoric_plated",
-   "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
    "face",
@@ -2363,7 +2361,6 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
-   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -2446,14 +2443,12 @@
    "hood",
    "khajiit_suit",
    "kimono",
-   "kimono_drape",
    "kimono_plated",
    "leggings",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
-   "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
@@ -2586,7 +2581,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e87747f68c34": []
+  "e87747f68c34": [
+   "eodoric",
+   "evening_gown",
+   "formal_cloak_hooded_plated_skirted",
+   "kimono_drape",
+   "loincloth_long_drape"
+  ]
  },
  "bracewalk": {
   "b8582e595b97": [
@@ -15920,7 +15921,13 @@
   ]
  },
  "pistolshot": {
-  "6fc7b2d3b303": [],
+  "6fc7b2d3b303": [
+   "eodoric",
+   "evening_gown",
+   "formal_cloak_hooded_plated_skirted",
+   "kimono_drape",
+   "loincloth_long_drape"
+  ],
   "ac824d62dc13": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15994,10 +16001,8 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
-   "eodoric",
    "eodoric_drape",
    "eodoric_plated",
-   "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
    "face",
@@ -16028,7 +16033,6 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
-   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -16111,14 +16115,12 @@
    "hood",
    "khajiit_suit",
    "kimono",
-   "kimono_drape",
    "kimono_plated",
    "leggings",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
-   "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
