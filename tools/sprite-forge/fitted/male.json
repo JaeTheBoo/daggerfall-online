@@ -15653,7 +15653,12 @@
   ]
  },
  "pistolshot": {
-  "5992f291949f": [],
+  "5992f291949f": [
+   "formal_cloak_plated",
+   "formal_tunic_drape",
+   "peasant_blouse",
+   "sash"
+  ],
   "5ae8225e6a41": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15765,14 +15770,12 @@
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
-   "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
-   "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
@@ -15882,7 +15885,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
    "plain_robes",
@@ -15901,7 +15903,6 @@
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
-   "sash",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
