@@ -57,6 +57,10 @@ mod.
 - It carries the forge's layers too, named by body, layer and animation (`forge/layers/male/helm_walk.png` and its
   depth, `helm_walk_z.png`). The studio composes the class archives' records from them, a look a class archive
   (`src/systems/studioArt/forgeLayers.js`, `07-Rendering/Sprite-Forge.md`).
+- The item forge's renders (`07-Rendering/Sprite-Forge.md`, The item forge): the new items' under `forge/items/`, named
+  by template index (`studioArt.js` `forgeItemFile`), and every other picture of a thing under `forge/<family>/`, named
+  for the record it stands for. Each family's door registers its stand-in, which fetches the render
+  (`forgeRender.js` `forgeStandIn`); the studio wears a named one over it as it wears any picture.
 - The forge's doll pictures (`forge/doll/`) are the weapons' and armour's doll records in every metal, named as the
   texture door asks by the metal's dye, a leather or chain piece's by its set's name (`_Leather`, `_Chain`), which only
   this folder may carry. An armour picture's grey is dyed as it decodes, as the classic band is

@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 
 import {
-  FT, FORAGING_TEMPLATES, TOOL_TEMPLATES, FORAGING_GROUP, FORAGING_QUEST_LIST, FORAGING_TEXTURE_ARCHIVES,
+  FT, FORAGING_TEMPLATES, TOOL_TEMPLATES, FORAGING_GROUP, FORAGING_QUEST_LIST, FORAGING_TEXTURE_ARCHIVES, foragingPicturePath,
   FORAGING_REFUSALS, CHECK_ORDER, foragingRefusal, isForagingDaylight, netHasWater,
   WOOD_BUNDLE_TABLES, woodAxeBundles, woodAxeMessage, MINING_QUESTS, pickAxeQuest, sickleQuest,
   FISH_TABLES, fishingCount, fishingMessage, GRAVE_QUESTS, GRAVE_CN_QUESTS, spadeQuest,
@@ -20,7 +20,7 @@ import { ON_EXTERIOR_WATER } from '../../../src/player/exteriorSurface.js';
 import { TEMPLATE as CC } from '../../../src/systems/survival/food.js';
 import { stringBreach } from '../../../tools/plainText.mjs';
 import { FORAGING_QUESTS, ownQuest, asBuilt, AS_BUILT } from './foragingAsBuilt.mjs';
-import { FORAGING_ART } from '../../../src/systems/foraging/foragingArt.js';   // Our own seven pictures
+import { forgeRender, assertForgeRender } from '../../fixtures/forgeRenders.mjs';   // Our own seven pictures, the forge's renders
 
 /** A draw that answers `i` of an `n`-long list: Random.Range(0, n) == i. */
 const at = (i, n) => () => (i + 0.5) / n;
@@ -49,7 +49,11 @@ test('FORAGE1: the twelve templates (OWN-WORK3: our own rows), group 9, and noth
   assert.equal(FORAGING_GROUP, 'UselessItems2');
   assert.deepEqual(TOOL_TEMPLATES, [1600, 1601, 1602, 1603, 1606, 1607], "the console command's DCE7 order");
   assert.deepEqual(FORAGING_TEXTURE_ARCHIVES, [11600, 11601, 11602, 11603, 11604, 11605, 11606]);
-  assert.deepEqual(Object.keys(FORAGING_ART).map(Number), [...FORAGING_TEXTURE_ARCHIVES], 'OWN-WORK4: each picture is a recipe of ours');
+  for (const archive of FORAGING_TEXTURE_ARCHIVES) {
+    const pic = forgeRender(foragingPicturePath(archive));
+    assertForgeRender(pic, `${archive}`, 200);
+    assert.deepEqual([pic.width, pic.height], archive === 11603 ? [128, 128] : [64, 64], `${archive}: its canvas, the Fishing-Net's the larger`);
+  }
   assert.equal(FORAGING_QUEST_LIST, 'ForagingQuests', 'RegisterQuestList("ForagingQuests"), IL_02e5');
 });
 

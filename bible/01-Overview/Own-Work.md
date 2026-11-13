@@ -27,11 +27,14 @@ source and terms, and every key retired below to no folder.
 
 ## How our work is made
 
-- **Pictures** are recipes for our painter (`src/art/ownPainter.js`): shapes, dithered light and a dark rim, each
-  recipe beside its feature. Or they are our rule over the player's classic record: a dyed class sprite, a horse with
-  its rider taken off, a texture pack's upscale.
-- **The forge's pictures** stand in place of ours where it draws one (`07-Rendering/Sprite-Forge.md`): a held weapon's
-  first-person frames and its icons (Diverse Weapons), and the shields (Shield Widget). We paint none behind them.
+- **Pictures of things** are the sprite forge's: rendered in Blender from models of our own (`07-Rendering/
+  Sprite-Forge.md`). The item forge renders the new items, Climates & Calories' food and its spoiled faces, Foraging's
+  tools, and the small own pictures (the Lockpick, Starfall Glass, the Weir Key, the festival's), each fetched as a
+  stand-in of its record. The forge also draws a held weapon's first-person frames and icons (Diverse Weapons) and the
+  shields (Shield Widget). We paint none behind them.
+- **Pictures not yet the forge's** are recipes for our painter (`src/art/ownPainter.js`): shapes, dithered light and a
+  dark rim, each recipe beside its feature. Or they are our rule over the player's classic record: a dyed class
+  sprite, a horse with its rider taken off, a texture pack's upscale.
 - **A classic picture** the game shows unchanged is built from a spec: the record, its palette and its offset, never a
   pixel and never an edit (`tools/classicDerive.mjs` writes them, `src/formats/classicPictures.js` builds them through
   `src/systems/classicArt.js`). A player without ARENA2 stored sees one as a failed load. Each folder holds a picture as

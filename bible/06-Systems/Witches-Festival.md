@@ -69,8 +69,9 @@ unanswered let-go again by the same id until a count heard since settles it, and
 
 **The towns dressed** (`src/world/witchesDecor.js` `WITCH_KITS`). Five kits by climate and people: Breton (turnip
 lanterns, straw effigies), Redguard (standing candles, bowls of fire), Highland (pole torches, bonfires, horned skulls),
-Fen (ward-staves) and Haunted (skull candles, bones). Daggerfall's own light and bone flats stand beside three painted
-for the festival (`src/world/festivalArt.js`). Each piece stands on the town's dry ground with a clear line to its door,
+Fen (ward-staves) and Haunted (skull candles, bones). Daggerfall's own light and bone flats stand beside three of the
+festival's own, the item forge's renders (`src/world/festivalArt.js`, `tools/sprite-forge/items/trinkets.py`), each in
+its canvas with its foot on the bottom row, so it stands as tall as the flat it is. Each piece stands on the town's dry ground with a clear line to its door,
 the same on every machine.
 
 **The Starfall and The Thirteenth of Frostfall.** Stars fall only on the festival's days (`11-Multiplayer/Starfall.md`);

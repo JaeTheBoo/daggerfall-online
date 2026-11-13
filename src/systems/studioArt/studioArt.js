@@ -41,9 +41,10 @@ import { DOLL_SETS, dollDyeEntries, holdDollSets, isClothingArchive, isForgeDoll
 import { FIRST_FEMALE_ARCHIVE, FIRST_MALE_ARCHIVE } from '../armorMaterials.js';
 import { forgeMonstersWorn, isMonsterArchive } from './forgeMonsters.js';
 import { getPref } from '../uiPrefs.js';
+import { STUDIO_DIR } from './forgeRender.js';
+import { ITEM_ART_FOLDER, hasItemArt } from '../itemArt/itemArtTable.js';
 
-/** Where the studio is served, under the site's root (`public/art/studio/` in the tree). */
-export const STUDIO_DIR = 'art/studio';
+export { STUDIO_DIR } from './forgeRender.js';
 /** The folder's listing, written by the dev server and the build (scripts/studioArtIndex.mjs) - never a file in the
  *  tree: `{ studio: 1, files: ["<artist>/<name>.png", ...], layers? }`, the forge's strips in `layers`
  *  (forgeLayers.js forgeLayerListing). */
@@ -133,6 +134,15 @@ const FORGE_LANTERN = 'forge/lantern/lantern.png';
 /** The hip lantern's sheet, read off its path under the studio, or null. */
 export function forgeLanternFile(path) {
   return String(path ?? '') === FORGE_LANTERN ? { path: FORGE_LANTERN, key: 'lantern' } : null;
+}
+
+const FORGE_ITEM = new RegExp(`^${ITEM_ART_FOLDER}/(\\d+)\\.png$`);
+/** A new item's picture (tools/sprite-forge/itempics.py), named by its template index under the item folder
+ *  (systems/itemArt/itemArtTable.js ITEM_ART_FOLDER): `forge/items/1900.png`. The item door wears it
+ *  (itemArtInstall.js); a row the table does not have is no picture the game wears. */
+export function forgeItemFile(path) {
+  const match = FORGE_ITEM.exec(String(path ?? ''));
+  return match && hasItemArt(Number(match[1])) ? { path, index: Number(match[1]), key: `item:${match[1]}` } : null;
 }
 
 /** What the left hand holds in first person (tools/sprite-forge/fpheldforge.py): a layer of a mod's sprite archive,

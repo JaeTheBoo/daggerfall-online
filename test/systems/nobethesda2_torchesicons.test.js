@@ -3,6 +3,7 @@
 // systems/rebuiltPicture.js from the player's TEXTURE file in the spec's palette. In CI: every picture is a spec or
 // ours, never both and never neither, and none is fetched. With ARENA2_PATH: every spec builds the pixels the mod's PNG
 // gave, as the browser decoded it.
+import { fromTree, decodeInNode } from '../fixtures/forgeRenders.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
@@ -116,22 +117,23 @@ test('NO-BETHESDA2: a torch picture a spec names takes the build path; ours is p
   }
 });
 
-test('NO-BETHESDA2: a Climates & Calories picture a spec names reaches the texture door built, never fetched - its own palette, not the door\'s context', async () => {
+test('NO-BETHESDA2: a Climates & Calories picture a spec names reaches the texture door built, never fetched - its own palette, not the door\'s context; the food\'s own faces are the forge\'s renders, fetched, never built', async () => {
   const was = textureDeriveContext();
   clearVendorTextures();
   setTextureDeriveContext({ classicRgba: async () => assert.fail('the door\'s context is ART_PAL alone - the spec\'s palette is the build\'s') });
   try {
     const asked = [];
     const art = { build: async (spec) => { asked.push(spec.from.join('_')); return { width: 1, height: 2, data: new Uint8Array([40, 41, 42, 255, 9, 9, 9, 0]) }; } };
-    assert.equal(installSurvivalIcons({ art }), 18);
-    const decode = async () => assert.fail('OWN-WORK4: no survival picture is a file');
-    await preloadTextureArchive(534, { decode });
-    assert.deepEqual(asked, ['211_31_0', '211_31_0'], 'the mouldy and the rotten bread: our rot over the player\'s bread');
-    await preloadTextureArchive(536, { decode });
+    const fetched = [];
+    assert.equal(installSurvivalIcons({ art, fetchBytes: (path) => (fetched.push(path), fromTree(path)) }), 18);
+    await preloadTextureArchive(534, { decode: decodeInNode });
+    assert.deepEqual(asked, [], 'the mouldy and the rotten bread: nothing of the player\'s built');
+    assert.deepEqual(fetched.sort(), ['forge/survival/534_0-0.png', 'forge/survival/534_1-0.png'], 'the forge\'s renders, fetched');
+    const decode = async () => assert.fail('a tent\'s picture is no file');
     await preloadTextureArchive(50, { decode });
     assert.deepEqual([...decodedTextureTopDown(50, 7).rgba], [40, 41, 42, 255, 0, 0, 0, 0], 'a rebuilt picture, top-down, its clear pixel 0,0,0,0 (OWN-AUDIT: the tent\'s, the fish being ours)');
     await preloadTextureArchive(67, { decode });
-    assert.deepEqual(asked.slice(4), ['50_7_0', '67_10_0'], 'the tent\'s canvas and pole, built');
+    assert.deepEqual(asked, ['50_7_0', '67_10_0'], 'the tent\'s canvas and pole, built');
     assert.equal(isVendorArchive(50), false, 'TEXTURE.050 is still the player\'s file');
   } finally {
     setTextureDeriveContext(was);

@@ -84,14 +84,6 @@ const HOMONYMS = new Map([
   ['reachOf', "a hull's mooring reach in metres (systems/naval/shipLife.js) vs a town fabric's open/shut reach flood (world/urban/townFabric.js)"],
   // The forge's item art kit draws in texel shapes; our painter, the settlements and World 2.0 kept the same short words
   // for their own things. None is a DFU member, and each is read in its own folder.
-  ['stroke', "our painter's lit rod through points (art/ownPainter.js) vs the item art kit's texel line between two ends (systems/itemArt/itemArtKit.js)"],
-  ['along', "a ramp's colour at a shade (systems/itemArt/itemArtKit.js) vs a settlement's grid stops along a line (world/settlement/settlementLayout.js)"],
-  ['union', "the item art kit's shape held by any of its parts (systems/itemArt/itemArtKit.js) vs World 2.0's rectangle holding two (world/gen2/stageGraph.js)"],
-  ['intersect', "the item art kit's shape held by all of its parts (systems/itemArt/itemArtKit.js) vs World 2.0's overlap of two rectangles (world/gen2/stageGraph.js)"],
-  ['bench', "the item art's stone bench picture (systems/itemArt/itemArtMaterials.js) vs our boats' mesh bench in their archive (world/ships/ownBoats/ownBoatParts.js)"],
-  ['ellipse', "our painter's ellipse lit as a dome (art/ownPainter.js) vs the item art kit's flat ellipse shape (systems/itemArt/itemArtKit.js)"],
-  ['rect', "our painter's rectangle as a polygon (art/ownPainter.js) vs the item art kit's rectangle with round corners (systems/itemArt/itemArtKit.js)"],
-  ['canvas', "an empty sound clip of a length (audio/synth/dsp.js) vs the item art kit's empty picture of a size (systems/itemArt/itemArtKit.js)"],
 ]);
 
 test('audit24 wave24: no symbol is DECLARED in two modules without a reason', async () => {

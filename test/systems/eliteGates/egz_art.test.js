@@ -20,8 +20,8 @@ import { egHazardParts } from '../../../src/net/eliteGates/egFragLaw.js';
 import { createEgFight } from '../../../src/scenes/eliteGates/egFight.js';
 import { EG_FIGHT_EMPTY } from '../../../src/net/eliteGates/egLink.js';
 import { GENERAL_FPS } from '../../../src/render/flatAnimation.js';
-import { egKeyArt, egKeyTexel, WEIR_KEY_ART, EG_KEY_ART_SIZE, EG_KEY_OUTLINE, registerWeirKeyArt } from '../../../src/world/eliteGates/egKeyArt.js';
-import { EG_BAND_RAMPS } from '../../../src/world/eliteGates/egBandArt.js';
+import { WEIR_KEY_ART, EG_KEY_ART_SIDE, WEIR_KEY_PICTURE, registerWeirKeyArt, _resetWeirKeyArt } from '../../../src/world/eliteGates/egKeyArt.js';
+import { forgeRender, fromTree, decodeInNode, assertForgeRender } from '../../fixtures/forgeRenders.mjs';
 import { EG_ARCH_ARCHIVES, EG_ARCH_BLOCK, pseudoArchiveOwner } from '../../../src/world/eliteGates/pseudoArchives.js';
 import { WEIR_KEY_ROW, weirKeys } from '../../../src/systems/eliteGates/weirKey.js';
 import { inventoryItemImage } from '../../../src/systems/item/itemTemplates.js';
@@ -188,36 +188,20 @@ test('EG-ZH THE FIRE FALLS IN THE FIGHT (scenes/eliteGates/egFight.js): TEXTURE.
   assert.equal(made2.length, 0);
 });
 
-test('EG-ZH THE WEIR KEY\'S OWN PICTURE (world/eliteGates/egKeyArt.js): the same pixels every call, 32 x 22 inside an item\'s cell; a bow ringing a blue stone, a shaft, a collar and a two-step bit; every opaque texel the Galleries\' gold leaf, its Battlemage blue, the stone\'s glint or the outline, the rest clear; outlined all round; lit from the top-left (mutants: a part dropped; the outline gone; the ground left opaque; the light from below)', () => {
-  const a = egKeyArt(), b = egKeyArt();
-  assert.deepEqual([...a.colors], [...b.colors], 'the same pixels every call');
-  assert.deepEqual([a.width, a.height], [EG_KEY_ART_SIZE.w, EG_KEY_ART_SIZE.h]);
-  assert.deepEqual({ ...EG_KEY_ART_SIZE }, { w: 32, h: 22 });
+test('EG-ZH THE WEIR KEY\'S OWN PICTURE (world/eliteGates/egKeyArt.js): the forge\'s render of a gilded key, wide as a key lies and inside an item\'s cell; its gold lit on its top, a blue stone in its bow (mutants: another picture)', () => {
+  const a = forgeRender(WEIR_KEY_PICTURE);
+  assertForgeRender(a, 'the Weir Key', 120);
+  assert.equal(Math.max(a.width, a.height), EG_KEY_ART_SIDE);
+  assert.ok(a.width > a.height, 'wide as a key lies');
   assert.ok(a.width <= CELL_W - 4 && a.height <= SLOT_H - 4, 'inside an item list\'s cell, never enlarged');
-  const px = (x, y) => [...a.colors.slice((y * a.width + x) * 4, (y * a.width + x) * 4 + 4)];
-  const key = (c) => c.slice(0, 3).join(',');
-  const gold = new Set(EG_BAND_RAMPS[0].metal.map((c) => c.join(','))), blue = new Set([...EG_BAND_RAMPS[0].accent.map((c) => c.join(',')), '168,196,240']);
-  let golds = 0, stones = 0, outlines = 0;
-  for (let y = 0; y < a.height; y++) {
-    for (let x = 0; x < a.width; x++) {
-      const c = px(x, y), k = egKeyTexel(x, y);
-      if (k === 'gold') { assert.ok(gold.has(key(c)) && c[3] === 255, `gold at ${x},${y}`); golds++; }
-      else if (k === 'stone') { assert.ok(blue.has(key(c)) && c[3] === 255, `stone at ${x},${y}`); stones++; }
-      else if (c[3] === 255) { assert.equal(key(c), EG_KEY_OUTLINE.join(','), `outline at ${x},${y}`); outlines++; }
-      else assert.deepEqual(c, [0, 0, 0, 0], `clear at ${x},${y}`);
-    }
+  let gold = 0, blue = 0;
+  for (let o = 0; o < a.data.length; o += 4) {
+    if (!a.data[o + 3]) continue;
+    const [r, g, bl] = [a.data[o], a.data[o + 1], a.data[o + 2]];
+    if (r > bl + 30 && g > bl) gold++;
+    if (bl > r + 30) blue++;
   }
-  assert.ok(golds > 120 && stones > 25 && outlines > 60, `${golds} gold, ${stones} stone, ${outlines} outline`);
-  assert.equal(egKeyTexel(7, 10), 'stone', 'the bow\'s heart'); assert.equal(egKeyTexel(1, 10), 'gold', 'its ring');
-  assert.equal(egKeyTexel(20, 10), 'gold', 'the shaft'); assert.equal(egKeyTexel(15, 7), 'gold', 'the collar');
-  assert.equal(egKeyTexel(23, 15), 'gold', 'the bit\'s first step'); assert.equal(egKeyTexel(28, 18), 'gold', 'and its second');
-  assert.equal(egKeyTexel(20, 15), null, 'between them clear');
-  for (let y = 0; y < a.height; y++) for (let x = 0; x < a.width; x++) {
-    if (!egKeyTexel(x, y)) continue;
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx >= 0 && ny >= 0 && nx < a.width && ny < a.height && !egKeyTexel(nx, ny)) assert.equal(px(nx, ny)[3], 255, `outlined at ${nx},${ny}`); }
-  }
-  const luma = (c) => c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11;
-  assert.ok(luma(px(20, 9)) > luma(px(20, 11)), 'the shaft\'s top lit, its underside a step down');
+  assert.ok(gold > 100 && blue > 4, `gold leaf and its stone (${gold} gold, ${blue} blue)`);
 });
 
 test('EG-ZH THE KEY\'S PICTURE, KEPT AND DRAWN: under the Spire\'s held block\'s second number (the page\'s "the arch, the key and the beacon" - 38281, 38282, 38283), registered as the block\'s; the key\'s row and every Weir Key\'s list icon name it, not TEXTURE.211 record 50; on the texture door as its archive\'s stand-in - one record, its picture decoded the key\'s, rows bottom-up as every upload (mutants: the row left on the Talisman; the stand-in unregistered; the block moved)', async () => {
@@ -225,21 +209,24 @@ test('EG-ZH THE KEY\'S PICTURE, KEPT AND DRAWN: under the Spire\'s held block\'s
   assert.equal(EG_ARCH_BLOCK.key, EG_ARCH_ARCHIVES.from + 1);
   assert.deepEqual({ ...WEIR_KEY_ART }, { archive: 38282, record: 0 });
   assert.equal(pseudoArchiveOwner(38282).name, 'EG_ARCH_ARCHIVES', 'inside the registered block');
-  assert.match(pseudoArchiveOwner(38282).what, /the Weir Key \(38282, painted - world\/eliteGates\/egKeyArt\.js\)/);
+  assert.match(pseudoArchiveOwner(38282).what, /the Weir Key \(38282, the forge's render - world\/eliteGates\/egKeyArt\.js\)/);
   assert.deepEqual([WEIR_KEY_ROW.worldTextureArchive, WEIR_KEY_ROW.worldTextureRecord], [38282, 0]);
   const img = inventoryItemImage(weirKeys(3));
   assert.deepEqual([img.archive, img.record], [38282, 0], 'a list draws the key\'s own');
   assert.ok(isVendorArchive(38282), 'the archive is its stand-in');
   assert.equal(vendorRecordCount(38282), 1);
   assert.equal(registerWeirKeyArt(() => 99), 0, 'registered once');
+  _resetWeirKeyArt();
+  assert.equal(registerWeirKeyArt(addVendorTextures, fromTree), 1, 'again, its render served from the tree');
   setTextureDeriveContext({});
-  const got = await preloadTextureRecord(38282, 0);
+  const got = await preloadTextureRecord(38282, 0, 0, 'Albedo', null, { decode: decodeInNode });
   assert.ok(got, 'decoded');
-  const art = egKeyArt(), row = art.width * 4;
-  assert.deepEqual([got.width, got.height], [32, 22]);
-  assert.deepEqual([...got.colors.slice(0, row)], [...art.colors.slice((art.height - 1) * row)], 'its bottom row first (color32 order)');
-  assert.deepEqual(decodedTexture(38282, 0, 0, 'Albedo', 7) && decodedTexture(38282, 0, 0, 'Albedo', 7).width, 32, 'a dye asks the same picture (the port\'s own art takes none)');
-  assert.deepEqual(vendorTextureStandIn(38282).getSize(0), { width: 32, height: 22 }, 'the shell measures it, as the icon doors ask');
+  const art = forgeRender(WEIR_KEY_PICTURE), row = art.width * 4;
+  assert.deepEqual([got.width, got.height], [art.width, art.height]);
+  const drawnRow = (colors, y) => [...colors.slice(y * row, (y + 1) * row)].filter((_, i) => i % 4 === 3).map((alpha) => alpha > 0);
+  assert.deepEqual(drawnRow(got.colors, 0), drawnRow(art.data, art.height - 1), 'its bottom row first (color32 order)');
+  assert.deepEqual(decodedTexture(38282, 0, 0, 'Albedo', 7) && decodedTexture(38282, 0, 0, 'Albedo', 7).width, art.width, 'a dye asks the same picture (the port\'s own art takes none)');
+  assert.deepEqual(vendorTextureStandIn(38282).getSize(0), { width: art.width, height: art.height }, 'the shell measures it, as the icon doors ask');
   setTextureDeriveContext(null);
   assert.ok(!/worldTextureArchive: 211/.test(rd('src/systems/eliteGates/weirKey.js')), 'the Talisman\'s picture gone');
 });

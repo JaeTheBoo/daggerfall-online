@@ -1499,6 +1499,33 @@ horse in a mounted animation (`layersOf`; `mountedAnims` lists a body's). The fi
 hand. The body, its head's shells, each class's gear, the wardrobe, the armour sets, what hangs (hung over the horse,
 above), the weapons worn and a slung shield are drawn mounted. A weapon or a shield in hand and an instrument are not (`weapon_anims`).
 
+## The item forge
+
+The item forge renders pictures of things: each new item's (`06-Systems/Item-Art.md`), and those that once were painted
+in code (Climates & Calories', Foraging's, the Lockpick, Starfall Glass, the Weir Key and the Witches' Festival's).
+A model is a few dozen lines of meshes (`tools/sprite-forge/items/shapes.py`) and materials, each material a colour
+ramp (`specs/item-ramps.json`). It is built in metres, z up, with the eye before it. The eye is orthographic and looks
+down `ELEVATION` (38 degrees) on an item, or at a row's own angle: level for a billboard, square for a tool in a list.
+
+Each picture is rendered twice, four samples a texel's side (`tools/sprite-forge/items/kit.py`). The lit pass shows
+every surface white, so it gives the light. The flat pass gives each texel's material and its distance from the eye.
+A texel takes the material most of its samples show, and that material's ramp at their light. A crease darkens by how
+little of the world it sees. Where a part lies before another beyond what the near surface's own slope would give,
+the texel behind darkens, so the parts read apart (`SEAM_GAP`). The edge away from the light is sunk where the shape
+runs three texels deep. A stroke one or two texels across stays lit. Then the light is spread (`CONTRAST`) and the
+picture cut to what it draws. The lights ride the eye, so a thing is lit from the eye's upper left at any angle.
+
+A material may carry a second ramp where a node mask passes a half (stripes, spots, rings, labels), a relief, a glow,
+crisp facets (`steps`) or a light of its own (`dim`). A spoiled food is its fresh model at a stage of `SPOIL`. The
+stage draws its colours toward a sick green-grey and grows mould over its surface. Renders are deterministic: a model
+draws its randomness from the row's seed.
+
+`python -I tools/sprite-forge/itempics.py --out public/art/studio/forge/items` renders the items, their rows and sizes
+from `specs/items.json` (`node tools/sprite-forge/itemSpecs.mjs` writes it from the item table). `--set pictures --out
+public/art/studio/forge` renders the others, their rows in `specs/pictures/<family>.json`. A picture there is named for
+the record it stands for, and may set its eye, a `canvas` and its `anchor`. `--only`, `--sheet`, `--ref`, `--cols` and
+`--scale` draw rows side by side with references, to look at.
+
 ## Running it
 
 Blender runs as a Python module: `pip install bpy==5.2.3` (Python 3.13). Then:
@@ -1684,6 +1711,12 @@ record sizes). A forge picture whose canvas grew is drawn bigger than its record
 and place and nothing it holds is cut. Every size the game reads for play stays DFU's.
 
 ## Code and tests
+
+- `tools/sprite-forge/itempics.py` - the item forge's run; `tools/sprite-forge/items/` - its stage and grade
+  (`kit.py`), meshes (`shapes.py`), the models' register (`models.py`) and the models, one module a kind of thing;
+  `tools/sprite-forge/itemSpecs.mjs` and `specs/items.json`, `specs/item-ramps.json`, `specs/pictures/` - its rows
+- `src/systems/studioArt/forgeRender.js` - a door's stand-in that wears a forge render (`forgeStandIn`)
+- `test/fixtures/forgeRenders.mjs` - a render as a door's test reads it
 
 - `tools/sprite-forge/` - the forge: `forge.py`, `fit.py`, `colour.py`, `shape.py`, `model.py`, `gear.py`,
   `metals.py`, `blades.py`, `axes.py`, `staffs.py`, `anatomy.py`, `body.py`, `rig.py`, `poses.py`, `mocap.py`,

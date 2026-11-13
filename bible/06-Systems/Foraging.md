@@ -25,9 +25,11 @@ or a quest names (`subclass 1604`), so they are kept. The rest is ours:
 | shelved | the tools and the Wood Bundle (rarity 10); never the five foods (100) | fresh food is found, not sold; a fetch quest's bundles can be bought |
 | words | every refusal, yield, food and console line, the quests' messages and names, the list's notes | the game's voice (`10-UI/Voice.md`) |
 
-**The pictures** are ours: the Wood-Axe, Pick-Axe, Sickle, Fishing-Net, Wood Bundle, Egg and Spade are recipes in
-`src/systems/foraging/foragingArt.js` for our painter, at the archives 11600-11606, record 0, and the same sizes (64 x
-64, the net 128 x 128). `installForaging` registers each as a built stand-in, painted the first time it is asked.
+**The pictures** are ours: the Wood-Axe, Pick-Axe, Sickle, Fishing-Net, Wood Bundle, Egg and Spade are the item forge's
+renders of models of their own (`tools/sprite-forge/items/foraging.py`), at the archives 11600-11606, record 0, each in a
+64 x 64 canvas (the net's 128 x 128). A tool stands in the picture's plane, its handle at the lower left, as a weapon in a
+list does. `installForaging` registers each as a stand-in that fetches its render the first time it is asked
+(`foragingPicturePath`).
 
 **The items** (group 9, UselessItems2; none stack): Wood-Axe 1600, Pick-Axe 1601, Sickle 1602, Fishing-Net 1603, Wood
 Bundle 1604, Fish 1605, Spade 1606, Basket 1607, Apple 1608, Orange 1609, Mushroom 1610, Egg 1611. A tool lasts 50
@@ -84,8 +86,8 @@ professions' gesture online.
 ## Code and tests
 
 - `src/systems/foraging/foragingLaw.js` - the tools' rules, yields and words
-- `src/systems/foraging/foragingItems.js`, `src/systems/foraging/foragingArt.js`, `src/systems/foraging/quests/` - our
-  rows, pictures and quests
+- `src/systems/foraging/foragingItems.js`, `src/systems/foraging/quests/` - our rows and quests; the pictures are
+  `tools/sprite-forge/items/foraging.py`'s renders under `public/art/studio/forge/foraging/`
 - `src/systems/foraging/foragingCore.js` - attribute bands and pure rolls
 - `src/systems/foraging/foragingInstall.js` - Use, shelves, loot hooks, the online gesture
 - `src/scenes/foragingWait.js`, `src/ui/waitWindow.js` - the online wait
