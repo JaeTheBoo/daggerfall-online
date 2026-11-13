@@ -2261,7 +2261,6 @@
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -2317,7 +2316,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -2442,7 +2440,6 @@
    "helm_silver",
    "helm_steel",
    "helm_thieves",
-   "hood",
    "khajiit_suit",
    "kimono",
    "kimono_drape",
@@ -2583,7 +2580,10 @@
    "wrap_plated"
   ],
   "e87747f68c34": [
+   "back_plate",
    "boots_brotherhood",
+   "cuirass_mithril",
+   "hood",
    "pauldrons_knights",
    "short_skirt_plated",
    "vest"
@@ -15922,9 +15922,13 @@
  },
  "pistolshot": {
   "6fc7b2d3b303": [
+   "back_plate",
    "boots_brotherhood",
+   "cuirass_mithril",
+   "hood",
    "pauldrons_knights",
    "short_skirt_plated",
+   "slung_shield_kite_silver",
    "vest"
   ],
   "ac824d62dc13": [
@@ -15932,7 +15936,6 @@
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
-   "back_plate",
    "belt",
    "bodice",
    "boots",
@@ -15988,7 +15991,6 @@
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
-   "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
@@ -16113,7 +16115,6 @@
    "helm_silver",
    "helm_steel",
    "helm_thieves",
-   "hood",
    "khajiit_suit",
    "kimono",
    "kimono_drape",
@@ -16243,7 +16244,6 @@
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
-   "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
