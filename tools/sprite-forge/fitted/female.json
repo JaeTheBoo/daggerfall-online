@@ -2257,13 +2257,11 @@
  },
  "braceshot": {
   "8739dd70b26c": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
    "back_plate",
    "belt",
-   "bodice",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -2315,7 +2313,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -2583,7 +2580,10 @@
    "wrap_plated"
   ],
   "e87747f68c34": [
+   "anticlere_surcoat",
+   "bodice",
    "cuirass_adamantium",
+   "cuirass_leather",
    "greaves_steel",
    "hair_short_plated_cloaked",
    "helm_iron"
@@ -15922,19 +15922,21 @@
  },
  "pistolshot": {
   "6fc7b2d3b303": [
+   "anticlere_surcoat",
+   "bodice",
    "cuirass_adamantium",
+   "cuirass_leather",
    "greaves_steel",
    "hair_short_plated_cloaked",
-   "helm_iron"
+   "helm_iron",
+   "slung_shield_round_mithril"
   ],
   "ac824d62dc13": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
    "back_plate",
    "belt",
-   "bodice",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -15986,7 +15988,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -16250,7 +16251,6 @@
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
-   "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
