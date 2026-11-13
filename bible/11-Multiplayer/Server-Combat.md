@@ -1244,16 +1244,19 @@ body's box. The foe's own page tells the server when the body is gone. A dead pu
 record says it died, which may come after its owner's stream does. A body first heard of as a body is held as one
 (`puppetOf` with `dead`).
 
-**A body with no list.** A foe can fall on the page alone while the server's copy stands, and then the server has
-no body for it. A record that says the foe stands, read `BODY_LIVES_AFTER_MS` or more after the fall, gives the
-body the page's own list again. So does `BODY_LIST_WAIT_MS` with no list. Such a body is the page's from there and
-is asked for no more. When the socket closes, no claim in flight is answered: nothing comes to the pack without
-its verdict, each piece in flight shows on its body again, and what lies on a body is the page's.
+**A body with no list.** The page never rolls a list in the server's place. What the page rolled for a held foe
+is gone as the foe falls, and its body waits, shut, for the server's list however long that takes. A foe can fall
+on the page alone while the server's copy stands, and then the server has no body for it: a record that says the
+foe stands, read `BODY_LIVES_AFTER_MS` or more after the fall, lets the body go. A body let go holds nothing and
+is asked for no more. When the socket closes or the page leaves the room, the server forgets the seat's held foes
+and their bodies. No claim in flight is answered, nothing comes to the pack without its verdict, and every body
+the page held holds nothing.
 
 **What a held foe does not close.** The page decides when its foe swings, so a changed page can keep its own foe
-from hitting it. A shaft or a spell on a held foe is the page's number, capped and counted (`ledDeclared`). A body
-with no list carries the page's own roll, read and claimed through the relay. The server builds the foe from the
-kind the page names, with no proof of the spawn behind it.
+from hitting it. A shaft or a spell on a held foe is the page's number, capped and counted (`ledDeclared`). A foe
+the server does not hold (`ledEligible`) is still its page's own: its body carries that page's roll, read and
+claimed through the relay. The server builds the foe from the kind the page names, with no proof of the spawn
+behind it.
 
 ## The wire
 

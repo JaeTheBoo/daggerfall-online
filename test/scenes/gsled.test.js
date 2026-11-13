@@ -10,7 +10,6 @@ import { createCityGuards } from '../../src/scenes/cityGuards.js';
 import { PLAYER_TARGET } from '../../src/characters/enemy/enemyTargets.js';
 import { createGsLedHost, ledEligible, ledNumberOf, ledWatchNumberOf, LED_NUMBERS, LED_REPORT_MS, LED_ASK_AGAIN_MS } from '../../src/scenes/gsLedHost.js';
 import { _resetServedSwings } from '../../src/scenes/gsBlowHost.js';
-import { BODY_LIST_WAIT_MS } from '../../src/scenes/gsBodyHost.js';
 import { ledDoorOf } from '../../src/systems/ledDoor.js';
 import { audio } from '../../src/systems/audio.js';
 import { setPlayerAttackHook } from '../../src/combat/formulas.js';
@@ -395,9 +394,9 @@ test('gs led: a puppet that lies dead here waits for the server’s word of its 
   serve(7);
   step();
   assert.deepEqual([live.entity.items.map((it) => it.name), host.door.body(live)?.count()], [['Dagger'], 1]);
-  // a body the server never lists is the page's again after the wait, and is held no more
-  clock.now += BODY_LIST_WAIT_MS;
+  // a body the server has not listed waits shut and held, however long: it is never the page's to fill
+  clock.now += 3_600_000;
   step();
-  assert.deepEqual([unlisted._gs ?? null, unlisted._gsBody, unlisted.corpseDisabled, host.door.held(body)], [null, false, false, true]);
+  assert.deepEqual([unlisted._gs, unlisted._gsBody, unlisted.corpseDisabled, unlisted.entity.items.length, host.door.held(body)], [9, 'enc:9', true, 0, true]);
   assert.equal(sent.some((f) => f.t === 'gone'), false, 'a puppet’s foe is its owner’s to take down');
 });

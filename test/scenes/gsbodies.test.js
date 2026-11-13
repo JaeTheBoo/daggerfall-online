@@ -4,7 +4,7 @@
 import '../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createGsBodies, BODY_LIST_WAIT_MS, BODY_LIVES_AFTER_MS } from '../../src/scenes/gsBodyHost.js';
+import { createGsBodies, BODY_LIVES_AFTER_MS } from '../../src/scenes/gsBodyHost.js';
 import { goldStack } from '../../src/systems/inventory.js';
 import { baseSignature, isPersonalLoot, ROOM_TAKEN_TEXT } from '../../src/systems/roomLoot.js';
 import { CLAIM_RESEND_MS } from '../../src/systems/loot/claimLedger.js';
@@ -53,19 +53,19 @@ function rig() {
   return { clock, sent, said, lane, entity, foe, io, bodies, word, serve, move, take, verdict };
 }
 
-test('a body waits shut and empty for the server’s list, and one that never comes shows the page’s own again and is asked for no more', () => {
+test('a body waits shut and empty for the server’s list however long it takes, and never shows what the page rolled for it', () => {
   const p = rig();
   assert.equal(p.bodies.fell(p.foe), true);
   assert.deepEqual([p.foe.entity.items.length, p.foe.corpseDisabled, p.foe._gsBody, p.bodies.holds(p.foe), p.bodies.of(p.foe).count()], [0, true, 'enc:3', true, 0]);
-  p.clock.now += BODY_LIST_WAIT_MS - 1;
+  p.clock.now += 3_600_000;
   p.bodies.pump();
-  assert.equal(p.bodies.holds(p.foe), true, 'still waited for');
-  p.clock.now += 1;
-  p.bodies.pump();
-  assert.deepEqual([names(p.foe.entity.items), p.foe.corpseDisabled, p.foe._gsBody, p.bodies.holds(p.foe), p.bodies.of(p.foe)], [['Shortsword'], false, false, false, null]);
+  assert.deepEqual([p.foe.entity.items.length, p.foe.corpseDisabled, p.bodies.holds(p.foe)], [0, true, true], 'an hour on it waits still, shut and empty');
   p.serve([DAGGER]);
-  assert.equal(p.bodies.fell(p.foe), false, 'the body is the page’s from here');
-  assert.deepEqual(names(p.foe.entity.items), ['Shortsword']);
+  assert.deepEqual([names(p.foe.entity.items), p.foe.corpseDisabled], [['Dagger'], false], 'and a list that comes late is shown');
+  // a body let go holds nothing, and is asked for no more
+  p.bodies.forget(p.foe);
+  assert.deepEqual([p.foe.entity.items.length, p.foe._gsBody, p.bodies.of(p.foe), p.bodies.fell(p.foe)], [0, false, null, false]);
+  assert.equal(p.foe.entity.items.some((it) => it.name === 'Shortsword'), false);
 });
 
 test('a list that came before the foe fell here shows at once: the room’s places not yet taken, at the counts left, and never the page’s own', () => {
@@ -204,21 +204,21 @@ test('nothing is written under an open window: the room’s word waits, and the 
   assert.deepEqual([p.sent.map((f) => f.w.q[0].p), p.entity.items.length, names(p.foe.entity.items)], [[0], 0, []]);
 });
 
-test('the socket closing gives nothing without a verdict: each piece in flight shows on its body again, and no body is the server’s', () => {
+test('the socket closing gives nothing without a verdict, and no list is the server’s any more: every body holds nothing', () => {
   const p = rig();
   p.serve([DAGGER, SWORD]);
   p.bodies.fell(p.foe);
   const id = p.take(p.foe.entity.items[0]).q[0].id;
   assert.deepEqual([names(p.foe.entity.items), p.entity.items.length], [['Shortsword'], 0]);
   p.bodies.stop();
-  assert.deepEqual([names(p.foe.entity.items), p.entity.items.length, p.bodies.pending], [['Dagger', 'Shortsword'], 0, 0]);
+  assert.deepEqual([names(p.foe.entity.items), p.entity.items.length, p.bodies.pending], [[], 0, 0]);
   assert.deepEqual([p.foe._gsBody, p.bodies.holds(p.foe), p.bodies.of(p.foe)], [false, false, null]);
   // a verdict that comes after lands nothing
   p.verdict(id, 1, { x: [0] });
-  assert.deepEqual([names(p.foe.entity.items), p.entity.items.length], [['Dagger', 'Shortsword'], 0]);
+  assert.deepEqual([names(p.foe.entity.items), p.entity.items.length], [[], 0]);
 });
 
-test('a record that says the foe stands lets the body go only after the grace, and never one whose list is shown', () => {
+test('a record that says the foe stands lets the body go only after the grace, to hold nothing, and never one whose list is shown', () => {
   const p = rig();
   p.bodies.fell(p.foe);
   p.clock.now += BODY_LIVES_AFTER_MS - 1;
@@ -226,7 +226,7 @@ test('a record that says the foe stands lets the body go only after the grace, a
   assert.equal(p.bodies.holds(p.foe), true, 'a record sent before the blow is still on its way');
   p.clock.now += 1;
   p.bodies.lives(p.foe);
-  assert.deepEqual([p.bodies.holds(p.foe), names(p.foe.entity.items), p.foe.corpseDisabled], [false, ['Shortsword'], false]);
+  assert.deepEqual([p.bodies.holds(p.foe), names(p.foe.entity.items), p.foe.corpseDisabled], [false, [], false], 'the server has no body for it, and the page gives it none');
   const q = rig();
   q.serve([DAGGER]);
   q.bodies.fell(q.foe);

@@ -3,15 +3,14 @@
 // this player's own bonus beside it. The page shows that list on the body, for the foe's own page and for every page
 // that stands a puppet of it, and follows the room's word as others take from it. Each piece a player takes off it is
 // claimed of the server, which grants it under an id its home knows. A claimed piece is out of the pack until the
-// verdict, as a dungeon's is (systems/loot/claimLedger.js). A body whose list never comes keeps the page's own.
+// verdict, as a dungeon's is (systems/loot/claimLedger.js). The page never rolls a list in the server's place: a
+// body with no list of the server's holds nothing.
 import { isGoldPieces, addItem, addGoldPieces } from '../systems/inventory.js';
 import { roomClaimId, composeRoomView, listMovesSince, markPersonal, pieceCount } from '../systems/roomLoot.js';
 import { createClaimLedger } from '../systems/loot/claimLedger.js';
 import { mintSharedStamp } from '../net/wire.js';
 import { actThroughHome } from '../systems/realmActs.js';
 
-/** How long a body waits for the server's list before it shows the page's own, in milliseconds. */
-export const BODY_LIST_WAIT_MS = 5_000;
 /** How long after a foe fell here a record that says it stands is believed: one sent before the server heard of
  *  the blow that felled it says so too, and is still on its way. */
 export const BODY_LIVES_AFTER_MS = 750;
@@ -168,11 +167,11 @@ export function createGsBodies({ send, lane, entity, selfId = () => null, say = 
     body.dirty = true;
   }
 
-  /** A body let go. One still waiting shows the page's own list again, and what the server laid on one stays the
-   *  page's. It is asked for no more: `_gsBody` false says the body is the page's from here. */
+  /** A body let go: the server's list is no longer its to show, and no list of the page's takes its place. It
+   *  holds nothing from here and is asked for no more, which `_gsBody` false says. */
   function release(body) {
     const f = body.f;
-    if (!body.filled && f.entity) f.entity.items = body.was;
+    if (f.entity) f.entity.items = [];
     if (body.shut) f.corpseDisabled = false;
     if (f._gsBody === body.canon) f._gsBody = false;
     bodies.delete(body.canon);
@@ -199,16 +198,16 @@ export function createGsBodies({ send, lane, entity, selfId = () => null, say = 
 
   return {
     /**
-     * A held foe lies dead here by the server's word, this page's own or its puppet of another's. Its body shows
-     * nothing of the page's list and takes the server's as soon as it is here. Until then it is shut. Answers
-     * whether the body is the server's.
+     * A held foe lies dead here, this page's own or its puppet of another's. What the page rolled for its body is
+     * gone for good, and the body takes the server's list as soon as it is here. Until then it is shut, however
+     * long that is. Answers whether the body is the server's.
      */
     fell(f) {
       if (f?._gs == null || !f.entity || f._gsBody === false || !lane()) return false;
       const canon = `enc:${f._gs}`;
       if (bodies.has(canon)) return bodies.get(canon).f === f;
       if (f.corpseDisabled) return false;
-      const body = { f, canon, was: f.entity.items ?? [], at: now(), word: null, base: null, bonus: null, list: [], seen: new Map(), filled: false, shut: true, open: false, dirty: false, door: null };
+      const body = { f, canon, at: now(), word: null, base: null, bonus: null, list: [], seen: new Map(), filled: false, shut: true, open: false, dirty: false, door: null };
       body.door = doorOf(body);
       f.entity.items = body.list;
       f.corpseDisabled = true;
@@ -243,8 +242,8 @@ export function createGsBodies({ send, lane, entity, selfId = () => null, say = 
         read(body);
       }
     },
-    /** The server's record says `f` stands: the death was this page's alone, so the body waits for no list of
-     *  the server's and shows the page's own. */
+    /** The server's record says `f` stands: the death was this page's alone, so the server has no body for it,
+     *  and the body holds nothing. */
     lives(f, nowMs = now()) {
       const body = f?._gsBody ? bodies.get(f._gsBody) : null;
       if (body?.f === f && !body.filled && nowMs - body.at >= BODY_LIVES_AFTER_MS) release(body);
@@ -252,18 +251,14 @@ export function createGsBodies({ send, lane, entity, selfId = () => null, say = 
     /** Whether the server's list is on `f`'s body, or still waited for: its page keeps the foe held while so. */
     holds: (f) => !!f?._gsBody && bodies.get(f._gsBody)?.f === f,
     /**
-     * Each report. A body that waited too long for its list shows the page's own. A claim with no verdict in time
-     * shows on its body again, and is said again under the same id, which the server answers from its ledger. Each
-     * body is read for the player's takes.
+     * Each report. A claim with no verdict in time shows on its body again, and is said again under the same id,
+     * which the server answers from its ledger. Each body is read for the player's takes.
      */
     pump(nowMs = now()) {
       const { lapsed, resay } = ledger.due(nowMs);
       for (const c of lapsed) c.meta.body.dirty = true;
       for (const c of resay) send(c.meta.frame);
-      for (const body of [...bodies.values()]) {
-        if (body.filled) read(body);
-        else if (nowMs - body.at >= BODY_LIST_WAIT_MS) release(body);
-      }
+      for (const body of [...bodies.values()]) read(body);
     },
     /** `f` left its pool: its body is tracked no more. */
     forget(f) {
@@ -271,17 +266,14 @@ export function createGsBodies({ send, lane, entity, selfId = () => null, say = 
       if (body?.f === f) release(body);
     },
     /**
-     * The socket closed or left the room. The server forgets a seat's held foes as it goes, so no claim in flight
-     * is answered here: nothing comes to the pack without its verdict, and each piece in flight shows on its body
-     * again. No body is the server's from here.
+     * The socket closed or left the room. The server forgets a seat's held foes and their bodies as it goes, so
+     * no claim in flight is answered and no list is the server's any more: nothing comes to the pack without its
+     * verdict, and every body holds nothing from here.
      */
     stop() {
       for (const body of bodies.values()) if (body.filled && !body.open) settle(body);
       ledger.clear();
-      for (const body of [...bodies.values()]) {
-        compose(body);
-        release(body);
-      }
+      for (const body of [...bodies.values()]) release(body);
       words.clear();
     },
     /** How many claims wait for their verdict. */

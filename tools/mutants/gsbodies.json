@@ -165,8 +165,8 @@
  {
   "name": "GSBODY-the-closing-socket-gives-what-was-in-flight",
   "file": "src/scenes/gsBodyHost.js",
-  "old": "      ledger.clear();\n      for (const body of [...bodies.values()]) {\n        compose(body);",
-  "new": "      ledger.keep(() => true, now());\n      ledger.clear();\n      for (const body of [...bodies.values()]) {\n        compose(body);",
+  "old": "      ledger.clear();\n      for (const body of [...bodies.values()]) release(body);\n",
+  "new": "      ledger.keep(() => true, now());\n      ledger.clear();\n      for (const body of [...bodies.values()]) release(body);\n",
   "tests": [
    "test/scenes/gsbodies.test.js"
   ]
@@ -244,15 +244,6 @@
   ]
  },
  {
-  "name": "GSBODY-a-waiting-body-waits-for-ever",
-  "file": "src/scenes/gsBodyHost.js",
-  "old": "        else if (nowMs - body.at >= BODY_LIST_WAIT_MS) release(body);\n",
-  "new": "",
-  "tests": [
-   "test/scenes/gsbodies.test.js"
-  ]
- },
- {
   "name": "GSBODY-a-standing-foes-body-waits",
   "file": "src/scenes/gsBodyHost.js",
   "old": "      if (body?.f === f && !body.filled && nowMs - body.at >= BODY_LIVES_AFTER_MS) release(body);\n",
@@ -277,6 +268,24 @@
   "new": "",
   "tests": [
    "test/server/gameserver_cellpage.test.js"
+  ]
+ },
+ {
+  "name": "GSBODY-a-let-go-body-keeps-its-list",
+  "file": "src/scenes/gsBodyHost.js",
+  "old": "    if (f.entity) f.entity.items = [];\n",
+  "new": "",
+  "tests": [
+   "test/scenes/gsbodies.test.js"
+  ]
+ },
+ {
+  "name": "GSBODY-a-fallen-foe-keeps-the-pages-roll",
+  "file": "src/scenes/gsBodyHost.js",
+  "old": "      f.entity.items = body.list;\n      f.corpseDisabled = true;\n",
+  "new": "      f.corpseDisabled = true;\n",
+  "tests": [
+   "test/scenes/gsbodies.test.js"
   ]
  }
 ]

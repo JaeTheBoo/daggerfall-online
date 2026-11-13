@@ -326,7 +326,7 @@ test('cell, both ends: a wounded foe followed across a cell’s edge is asked fo
   // the server's copy stands, so the body is no roll of the server's: its next record says so, and the page lets it go
   for (let k = 0; k < 40 && J.rooms.get(NEXT).foes.rest.size; k++) J.frame(250);
   assert.equal(J.rooms.get(NEXT).foes.rest.size, 0, 'the page’s word took the server’s copy down');
-  assert.deepEqual([rat._gsBody, rat.corpseDisabled === true], [false, false], 'and the body keeps the page’s own roll, open');
+  assert.deepEqual([rat._gsBody, rat.entity.items.length, rat.corpseDisabled === true], [false, 0, false], 'and the body holds nothing: the server has none for it, and the page rolls none in its place');
   assert.equal(J.lines.some((l) => /threw/.test(l)), false, J.lines.join('\n'));
 });
 
