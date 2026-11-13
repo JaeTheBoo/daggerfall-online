@@ -2,6 +2,7 @@
 // market channel, their Discord roles given, and the board pinned there kept.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { pdaRig, fakeDiscord, snowflake } from '../pdaRig.mjs';
 import {
   countSales,
@@ -24,7 +25,8 @@ let rids = 0;
 const rid = () => `r${++rids}`;
 
 async function stand(extra = {}) {
-  const r = await pdaRig({ DISCORD_MARKET_CHANNEL: MARKET, ...extra });
+  // the market's small amounts the cases below are written in; the live ones are the config's (ranks_game.test.js)
+  const r = await pdaRig({ DISCORD_MARKET_CHANNEL: MARKET, RANK_MARKET_SILVER: '10000,100000,1000000', ...extra });
   r.raw.prepare("INSERT INTO discord_state (key, value, at) VALUES ('guild', ?, 0)").run(GUILD);
   const now = r.nowS();
   const sale = (seller, total, { at = now - 600, currency = 'marks', buyer = null, region = 0 } = {}) =>
@@ -186,6 +188,45 @@ test('RANKS: a linked player is given the tier role - found by name or made - an
   await giveRoles(r.ctx(), r.env, d2.fetchFn);
   assert.equal(r.raw.prepare('SELECT COUNT(*) AS n FROM rank_roles WHERE discord_id = ?').get(away.discordId).n, 1);
   assert.equal(r.raw.prepare('SELECT COUNT(*) AS n FROM rank_roles WHERE discord_id = ?').get(shut.discordId).n, 0);
+});
+
+test('RANKS: the market measured again (0223) - its tiers cleared once, the silver and the activity track kept; the next hour finds each tier on the new amounts and the bot takes back a role whose tier is gone, once; an unlinked user keeps theirs', async () => {
+  const r = await stand();
+  const keeps = await r.linked('Oren'); // 3,000,000 sold: Trader on the new amounts
+  const drops = await r.linked('Pim'); // 150,000 sold: no tier on the new amounts
+  const gone = await r.linked('Quill'); // unlinked after the old roles were given
+  r.sale(keeps.id, 3_000_000);
+  r.sale(drops.id, 150_000);
+  r.sale(gone.id, 150_000);
+  r.played(drops.id, 30);
+  await countSales(r.ctx());
+  await findTiers(r.ctx(), r.env, true);
+  const d = fakeDiscord();
+  await giveRoles(r.ctx(), r.env, d.fetchFn);
+  assert.deepEqual([keeps, drops, gone].map((p) => r.tier(p.id, 'market').tier), [3, 2, 2], 'the old amounts');
+  const roleOf = (key) => r.raw.prepare('SELECT value FROM discord_state WHERE key = ?').get(key).value;
+  r.raw.prepare('DELETE FROM discord_links WHERE discord_id = ?').run(gone.discordId);
+
+  r.raw.exec(readFileSync(new URL('../../server-account/migrations/0223_market_tiers_recheck.sql', import.meta.url), 'utf8'));
+  assert.equal(r.raw.prepare("SELECT COUNT(*) AS n FROM rank_tiers WHERE track = 'market'").get().n, 0);
+  assert.equal(r.tier(drops.id, 'activity').tier, 1, 'the activity track kept');
+  assert.equal(r.raw.prepare('SELECT rank_tiers FROM players WHERE id = ?').get(drops.id).rank_tiers, 'a1', "the row's word drops its 'm'");
+  assert.equal(r.raw.prepare('SELECT rank_tiers FROM players WHERE id = ?').get(keeps.id).rank_tiers, '');
+  assert.equal(r.tally(drops.id), 150_000, 'the silver counted kept');
+
+  const env = { ...r.env, RANK_MARKET_SILVER: '250000,2500000,25000000' };
+  await findTiers(r.ctx(), env, true);
+  assert.equal(r.tier(keeps.id, 'market').tier, 2, 'found again on the new amounts');
+  assert.equal(r.tier(drops.id, 'market'), undefined);
+  const d2 = fakeDiscord();
+  assert.equal(await giveRoles(r.ctx(), env, d2.fetchFn), 2);
+  assert.equal(d2.called('PUT', `/guilds/${GUILD}/members/${keeps.discordId}/roles/${roleOf('rank_role:market:2')}`).length, 1);
+  assert.equal(d2.called('DELETE', `/guilds/${GUILD}/members/${keeps.discordId}/roles/${roleOf('rank_role:market:3')}`).length, 1);
+  assert.equal(d2.called('DELETE', `/guilds/${GUILD}/members/${drops.discordId}/roles/${roleOf('rank_role:market:2')}`).length, 1, 'a role whose tier is gone, taken back');
+  assert.equal(d2.called('DELETE', `/guilds/${GUILD}/members/${drops.discordId}/roles/${roleOf('rank_role:activity:1')}`).length, 0);
+  assert.equal(d2.calls.filter((c) => c.path.includes(gone.discordId)).length, 0, 'an unlinked user keeps theirs');
+  assert.equal(r.raw.prepare("SELECT COUNT(*) AS n FROM rank_roles WHERE discord_id = ? AND track = 'market'").get(drops.discordId).n, 0);
+  assert.equal(await giveRoles(r.ctx(), env, d2.fetchFn), 0, 'once');
 });
 
 test('RANKS: the board is posted and pinned once in the market channel, edited only when its lists change, and names no guest or banned player', async () => {

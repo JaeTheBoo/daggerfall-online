@@ -233,8 +233,9 @@ export async function rankRoleIds(ctx, env, fetchFn) {
 }
 
 /**
- * Each linked player's highest tier role on each track, given once: the lower one the bot gave before is taken back.
- * A player not in the server is kept as given, so the bot does not ask every hour. Answers how many were given.
+ * Each linked player's highest tier role on each track, given once: the lower one the bot gave before is taken back,
+ * and so is one on a track where the account holds no tier now. A player not in the server is kept as given, so the
+ * bot does not ask every hour. Answers how many were given or taken back.
  * @param {{ db: any, nowS: number }} ctx @param {any} env @param {any} fetchFn
  */
 export async function giveRoles(ctx, env, fetchFn) {
@@ -246,7 +247,12 @@ export async function giveRoles(ctx, env, fetchFn) {
           `SELECT l.discord_id AS d, t.track AS track, t.tier AS tier, row.tier AS had FROM rank_tiers t
            JOIN discord_links l ON l.player_id = t.player_id
            LEFT JOIN rank_roles row ON row.discord_id = l.discord_id AND row.track = t.track
-           WHERE row.tier IS NULL OR row.tier <> t.tier LIMIT ?1`,
+           WHERE row.tier IS NULL OR row.tier <> t.tier
+           UNION ALL
+           SELECT row.discord_id, row.track, 0, row.tier FROM rank_roles row
+           JOIN discord_links l ON l.discord_id = row.discord_id
+           LEFT JOIN rank_tiers t ON t.player_id = l.player_id AND t.track = row.track
+           WHERE t.tier IS NULL LIMIT ?1`,
         )
         .bind(RANK_ROLES_MAX)
         .all()
@@ -257,6 +263,14 @@ export async function giveRoles(ctx, env, fetchFn) {
   let n = 0;
   for (const row of /** @type {any[]} */ (rows)) {
     const member = `/guilds/${roles.guild}/members/${row.d}/roles`;
+    if (row.tier === 0) {
+      // the account holds no tier on the track now: the role the bot gave is taken back
+      const off = await discordApi(env, fetchFn, 'DELETE', `${member}/${roles.ids.get(roleKey(row.track, row.had))}`);
+      if (!off.ok && off.code !== UNKNOWN_MEMBER && off.code !== UNKNOWN_ROLE) break;
+      await ctx.db.prepare('DELETE FROM rank_roles WHERE discord_id = ?1 AND track = ?2').bind(row.d, row.track).run();
+      n++;
+      continue;
+    }
     const put = await discordApi(env, fetchFn, 'PUT', `${member}/${roles.ids.get(roleKey(row.track, row.tier))}`);
     if (!put.ok && put.code === UNKNOWN_ROLE) {
       await ctx.db.prepare('DELETE FROM discord_state WHERE key = ?1').bind(roleKey(row.track, row.tier)).run(); // made again next hour

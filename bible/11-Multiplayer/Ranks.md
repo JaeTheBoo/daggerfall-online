@@ -13,7 +13,7 @@ role's name (`server-account/src/ranks.js` RANK_TITLES; the game words its title
 | Track | Bronze | Silver | Gold | Thresholds (default) |
 | --- | --- | --- | --- | --- |
 | Activity | Wayfarer | Pathfinder | Living Legend | 25, 100, 300 hours played |
-| Market | Peddler | Trader | Market Magnate | 10,000, 100,000, 1,000,000 silver sold |
+| Market | Peddler | Trader | Market Magnate | 250,000, 2,500,000, 25,000,000 silver sold |
 
 The thresholds are config (`RANK_ACTIVITY_HOURS`, `RANK_MARKET_SILVER` in `server-account/wrangler.toml`): three whole
 numbers, each above the last, else the defaults. Raising them later keeps every tier already reached. Only registered
@@ -41,7 +41,7 @@ Each hour (`pdaClock.js` pdaHour, `ranks.js` rankHour):
 - **Told.** New tiers are posted in the market channel (`DISCORD_MARKET_CHANNEL`), a few to a post: "**Ann**
   reached **Pathfinder** (100 hours played)." No one is pinged. A banned player is not named.
 - **Roles.** A linked player is given the tier role on each track (`rank_roles`), and the lower one the bot gave
-  is taken back. The bot finds each role by name or makes it (no permissions, never mentionable, the tier's colour).
+  is taken back, as is one on a track where the account holds no tier now. The bot finds each role by name or makes it (no permissions, never mentionable, the tier's colour).
   A player not in the server is kept as given, so the bot does not ask again; one who unlinks keeps the roles.
 - **The board.** One card pinned in the market channel: each track's top ten registered players, banned ones left
   out, with their tier. It is edited only when its lists change.
@@ -84,3 +84,5 @@ Daggerfall Unity has no online service, no market between players and no Discord
 - `tools/discordModCommands.mjs` rankNeeds - the deploy's report
 - `test/server/ranks.test.js`, `test/server/discord_setup.test.js`, `test/net/ranks_game.test.js`, `test/ui/rankname.test.js`
 - `server-account/migrations/0222_rank_tiers_row.sql` - the tiers on the account row
+- `server-account/migrations/0223_market_tiers_recheck.sql` - the market's tiers cleared once, to be found again on
+  its present amounts

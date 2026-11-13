@@ -5,6 +5,8 @@ import '../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { webcrypto } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { MARKET_PRICE_MAX } from '../../src/net/marketLaw.js';
 import { TITLES, GLYPHS, mintToken, verifyToken } from '../../src/net/identityToken.js';
 import { RANK_TRACKS, RANK_TITLE_KEYS, RANK_GLYPH_KEYS, rankTiersOf, rankTitlesHeld, rankGlyphsHeld, rankTierOfTitle } from '../../src/net/rankLaw.js';
 import { titlesHeld, glyphsOf } from '../../server-account/src/titles.js';
@@ -94,6 +96,17 @@ test('RANKS IN THE GAME: a worn rank title paints its wearer\'s name - Bronze it
     assert.ok(Object.values(p.paint).every((v) => v === '') && !p.shimmer, String(none));
   }
   assert.equal(NAME_SHIMMER_CLASS, 'dfname-shimmer');
+});
+
+test('RANKS IN THE GAME: the live thresholds are the law\'s defaults, so the Collections words say what the service grants; the market\'s Gold is beyond any one sale', () => {
+  const toml = readFileSync(new URL('../../server-account/wrangler.toml', import.meta.url), 'utf8');
+  const live = (name) => /** @type {RegExpExecArray} */ (new RegExp(`^${name} = "([^"]+)"`, 'm').exec(toml))[1];
+  assert.equal(live('RANK_ACTIVITY_HOURS'), RANK_TRACKS.activity.defaults.join(','));
+  assert.equal(live('RANK_MARKET_SILVER'), RANK_TRACKS.market.defaults.join(','));
+  assert.deepEqual([...RANK_TRACKS.market.defaults], [250_000, 2_500_000, 25_000_000]);
+  assert.ok(RANK_TRACKS.market.defaults[2] > MARKET_PRICE_MAX, 'no single sale reaches Gold');
+  assert.match(wardrobeEntry('title', 'marketmagnate').how(), /25,000,000/);
+  assert.match(wardrobeEntry('title', 'peddler').how(), /250,000/);
 });
 
 test('RANKS IN THE GAME: a tier found is written on the account row, so the token\'s mint reads it there', async () => {
