@@ -842,23 +842,35 @@ class Keys:
             if ly.drapes:
                 self.cloth(ly)
 
-    def pose(self, anim, frame, view, weapon, held=None):
+    def pose(self, anim, frame, view, weapon, held=None, fist=True):
         """A frame's pose and gear, the gear as the layer's fighter lays it where it lays its own (`held`: a gun's
-        hold, guns3p.py `key_gear`)."""
+        hold, guns3p.py `key_gear`); its fists only for a layer that reads them (`reads_fist`), so a fist closed in a
+        move moves no other layer's key."""
         # by whose hold, not whether there is one: a shield's and a gun's both hold nothing named, so a run drawing both
         # would key the second by the first's
         key = (anim, frame, view, weapon, getattr(held, '__qualname__', None) if held else None)
         if key not in self.poses:
             p, gear = pose(anim, frame, view, self.per, weapon)
-            self.poses[key] = rendercache.digest(p.world(), held(p, gear) if held else gear)
-        return self.poses[key]
+            g = held(p, gear) if held else gear
+            self.poses[key] = (rendercache.digest(p.world(), g),
+                               rendercache.digest(p.world(), {k: v for k, v in g.items() if k != 'fist'}))
+        return self.poses[key][0 if fist else 1]
 
     def strip(self, ly, anim):
-        held = getattr(ly.fighter, 'key_gear', None)
+        held, fist = getattr(ly.fighter, 'key_gear', None), reads_fist(ly)
         ground = ('grounded',) if sheaths.hip_hold(ly.name) and anim in sheaths.FELL else ()   # sheaths.py `grounded`
-        return rendercache.digest(self.layer(ly), anim, [[self.pose(anim, f, v, ly.weapon, held)
+        return rendercache.digest(self.layer(ly), anim, [[self.pose(anim, f, v, ly.weapon, held, fist)
                                                           for f in range(ANIMS[anim])] for v in range(5)], *ground,
                                   *ride_tag(ly, anim))
+
+
+def reads_fist(ly):
+    """Whether a layer's pixels follow the fists (poses.py `FISTS`): its own hands drawn, a glove's or a gauntlet's
+    covers moved with them (`Dressed`), or a drape hung clear of the arms, the hand as it shows (drape.py
+    `arm_points`). Each layer is drawn alone, so no other sees a hand."""
+    covers = {c.name for _, c in getattr(ly.fighter, 'covers', ())}
+    return bool(ly.drapes or getattr(getattr(ly, 'cloud', None), 'hands', None)
+                or any(ob.name in covers for ob in ly.obs))
 
 
 def ride_tag(ly, anim):

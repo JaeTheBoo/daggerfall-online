@@ -9,6 +9,8 @@ equal cost, each shard run by as many processes as its machine has room for, and
                                                                                    S seconds' work a process
     python3 fanout.py merge --branches b1,b2,...                                    each shard branch's strips, keys
                                                                                    and index laid over this checkout
+    python3 fanout.py rekey [--bodies ...] [--sets ...] [--materials ...]          every strip keyed as this code draws
+                                                                                   it, none drawn (a key's make moved)
 
 A strip whose key is unchanged is never drawn (rendercache.py), so a plan holds only what changed. Each body's bare
 body is drawn first, alone (`FIRST`): it sets each animation's cell, which every other layer is laid in, so the
@@ -63,15 +65,34 @@ def armour_sets():
     return [*ast.literal_eval(named['MATERIALS']), *ast.literal_eval(named['GUILDS'])]
 
 
+CHILDREN = ('boy', 'girl')
+NOT_CHILDREN = ('armour', 'hair')   # sets a child draws nothing of: a run of one builds its scene for no strip
+
+
+def sets_of(body, sets):
+    """The sets of `sets` (a comma list) a run for `body` weighs: a child's without the armour and the hair."""
+    return [k for k in sets.split(',') if body not in CHILDREN or k not in NOT_CHILDREN]
+
+
 def plan(args):
     strips = []
     for body in args.bodies.split(','):
-        for kind in args.sets.split(','):
+        for kind in sets_of(body, args.sets):
             # armour one set a run, as `run` draws it: a set's key is its own run's, whatever else that run builds
             for m in (args.materials.split(',') if args.materials else armour_sets()) if kind == 'armour' else [None]:
                 strips += _plan_one(args, body, kind, m)
     json.dump({'strips': strips}, open(args.out, 'w'), indent=1)
     print(f'{len(strips)} strips stale, {sum(s["cost"] for s in strips) / 3600:.1f} h on one machine -> {args.out}')
+
+
+def rekey(args):
+    """Every strip each run of `plan` would weigh, keyed as this code would draw it, none drawn (layers.py `--rekey`):
+    after a change to how keys are made that moves no picture. One armour set a run, as `plan` and `run` take it."""
+    for body in args.bodies.split(','):
+        for kind in sets_of(body, args.sets):
+            for m in (args.materials.split(',') if args.materials else armour_sets()) if kind == 'armour' else [None]:
+                subprocess.run(layers_py(body, kind, plan_anims(body, args.anims), args.studio, None, m,
+                                         extra=['--rekey']), check=True)
 
 
 def plan_anims(body, given=''):
@@ -80,7 +101,7 @@ def plan_anims(body, given=''):
     own poses, which its run picks."""
     if given:
         return given.split(',')
-    if body in ('boy', 'girl'):
+    if body in CHILDREN:
         return None
     return sorted(json.load(open(LOOKS))['bodies'].get(body, {}).get('anims', {})) or None
 
@@ -306,6 +327,12 @@ def main():
     p.add_argument('--materials', default='', help='the armour sets alone (a part of the work)')
     p.add_argument('--layers', default='', help='these layers alone (a part of the work)')
     p.add_argument('--tmp', default=os.environ.get('TMPDIR', '/tmp'))
+    p = sub.add_parser('rekey')
+    p.add_argument('--bodies', default='male,female')
+    p.add_argument('--anims', default='')
+    p.add_argument('--studio', default=STUDIO)
+    p.add_argument('--sets', default=','.join(SETS))
+    p.add_argument('--materials', default='', help='the armour sets alone (a part of the work)')
     p = sub.add_parser('shard')
     p.add_argument('--plan', required=True)
     p.add_argument('--shards', type=int, required=True)
@@ -319,7 +346,7 @@ def main():
     p = sub.add_parser('merge')
     p.add_argument('--branches', required=True)
     args = ap.parse_args()
-    {'plan': plan, 'shard': shard, 'run': run, 'merge': merge}[args.cmd](args)
+    {'plan': plan, 'shard': shard, 'run': run, 'merge': merge, 'rekey': rekey}[args.cmd](args)
 
 
 if __name__ == '__main__':
