@@ -2334,7 +2334,6 @@
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
-   "face",
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
@@ -2435,7 +2434,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -2468,7 +2466,6 @@
    "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -2584,9 +2581,12 @@
   ],
   "e87747f68c34": [
    "cuirass_knights",
+   "face",
    "formal_eodoric_plated",
    "greaves_brotherhood",
-   "open_tunic"
+   "helm_mithril",
+   "open_tunic",
+   "pauldrons"
   ]
  },
  "bracewalk": {
@@ -15923,9 +15923,13 @@
  "pistolshot": {
   "6fc7b2d3b303": [
    "cuirass_knights",
+   "face",
    "formal_eodoric_plated",
    "greaves_brotherhood",
-   "open_tunic"
+   "helm_mithril",
+   "open_tunic",
+   "pauldrons",
+   "slung_shield_kite_steel"
   ],
   "ac824d62dc13": [
    "anticlere_surcoat",
@@ -16005,7 +16009,6 @@
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
-   "face",
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
@@ -16106,7 +16109,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -16139,7 +16141,6 @@
    "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -16243,7 +16244,6 @@
    "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
-   "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
