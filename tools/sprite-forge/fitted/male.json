@@ -2218,9 +2218,11 @@
  "braceshot": {
   "ef9403cf45c8": [
    "casual_dress",
+   "face_mages",
    "formal_cloak_hooded_plated_skirted",
    "gauntlets_leather",
    "pauldrons_daedric",
+   "scabbard_dagger_adamantium_l",
    "shoes",
    "toga_drape"
   ],
@@ -2321,7 +2323,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -2470,7 +2471,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
@@ -15655,10 +15655,13 @@
  "pistolshot": {
   "5992f291949f": [
    "casual_dress",
+   "face_mages",
    "formal_cloak_hooded_plated_skirted",
    "gauntlets_leather",
    "pauldrons_daedric",
+   "scabbard_dagger_adamantium_l",
    "shoes",
+   "slung_shield_kite_iron",
    "toga_drape"
   ],
   "5ae8225e6a41": [
@@ -15758,7 +15761,6 @@
    "face_khajiit",
    "face_knights",
    "face_leather",
-   "face_mages",
    "face_mithril",
    "face_orcish",
    "face_silver",
@@ -15905,7 +15907,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
@@ -15966,7 +15967,6 @@
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
-   "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
    "slung_shield_kite_plain",

@@ -2322,7 +2322,6 @@
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
-   "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
@@ -2419,7 +2418,6 @@
    "hair_short_plated",
    "hair_short_plated_cloaked",
    "hair_tails",
-   "hair_tails_cloaked",
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
@@ -2520,7 +2518,6 @@
    "scabbard_sword_l",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
-   "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
@@ -2581,12 +2578,15 @@
    "wrap_plated"
   ],
   "e87747f68c34": [
+   "cuirass_thieves",
    "formal_cloak_hooded_plated",
    "gauntlets_dwarven",
+   "hair_tails_cloaked",
    "loincloth_drape",
    "pauldrons_mithril",
    "peasant_blouse",
-   "sash"
+   "sash",
+   "sheath_dagger_dwarven_l"
   ]
  },
  "bracewalk": {
@@ -15922,12 +15922,16 @@
  },
  "pistolshot": {
   "6fc7b2d3b303": [
+   "cuirass_thieves",
    "formal_cloak_hooded_plated",
    "gauntlets_dwarven",
+   "hair_tails_cloaked",
    "loincloth_drape",
    "pauldrons_mithril",
    "peasant_blouse",
-   "sash"
+   "sash",
+   "sheath_dagger_dwarven_l",
+   "slung_shield_tower_elven"
   ],
   "ac824d62dc13": [
    "anticlere_surcoat",
@@ -15995,7 +15999,6 @@
    "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
-   "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
@@ -16092,7 +16095,6 @@
    "hair_short_plated",
    "hair_short_plated_cloaked",
    "hair_tails",
-   "hair_tails_cloaked",
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
@@ -16197,7 +16199,6 @@
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
-   "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
@@ -16259,7 +16260,6 @@
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
-   "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
