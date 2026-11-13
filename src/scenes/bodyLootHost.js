@@ -152,6 +152,8 @@ export function createBodyLoot(h) {
     for (const { obj, info, k } of takes) {
       const g = judgeRoomClaim(st.rs, st.base.length, st.full, { id: `own:${st.bg}:${++ownN}`, p: info.p, n: k });
       if (g < k) { liftPiece(playerEntity, obj, k - g); if (!g) tell(ROOM_TAKEN_TEXT); }
+      // a body whose list is the game server's: what the room granted here is claimed of the server (gsBodyHost.js)
+      if (g > 0) h.took?.(st.f, obj, g);
     }
     for (const { obj, info, by } of grows) {   // laid onto a stack of the room's: the body's stack is what the room minted, what was laid is a place of its own
       const laid = { ...obj, stackCount: by };
@@ -644,6 +646,15 @@ export function createBodyLoot(h) {
     if (st && open !== st) ownTick(st);
   }
 
+  /** Pieces laid on a body of mine after its list was first read (a held foe's bonus the game server sent late, a take it
+   *  refused): new places of the room's, shown once no window stands on it. With no room they go straight on the list. */
+  function lay(f, pieces) {
+    const st = f && !f.puppet && online() ? ownState(f) : null;
+    if (!st) return void (f.entity.items ??= []).push(...pieces);
+    restoreHeld(st, pieces);
+    if (open !== st) ownTick(st);
+  }
+
   /** The record's `o`: the places not gone (the owner's own pieces are not on offer), the state minted if it has none. */
   function placesLeft(f) {
     if (f?.corpseDisabled) return 0;   // DEX5b: a body no one may search (a mod's corpse prefab took its loot) offers no place - and no copy opens
@@ -692,5 +703,5 @@ export function createBodyLoot(h) {
     open = null;
   }
 
-  return { applyHit, hear, update, takePuppet, windowFor, afterTake, isTarget, named, contents, pileBody, placesLeft, keyFor, frameDigests, forgetPuppet, clearAll, prune, destroy };
+  return { applyHit, hear, update, takePuppet, windowFor, afterTake, lay, isTarget, named, contents, pileBody, placesLeft, keyFor, frameDigests, forgetPuppet, clearAll, prune, destroy };
 }

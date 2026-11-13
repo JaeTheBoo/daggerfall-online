@@ -1117,6 +1117,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
       // TrackLooseObject runs INSIDE CreateEnemyCorpseMarker, so the
       // pixel is read at the death, not when the texture lands.
       mintCorpse(f);   // WORLD6b: one home for the body, a puppet's too
+      _led?.fell?.(f);   // a foe the game server holds: its body's list is the server's roll, never this page's (scenes/gsBodyHost.js)
       return;
     }
     // C15 knockback, WeaponManager.cs:578-581. AUDIT 24 (wave 38): this
@@ -2521,6 +2522,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
     blow: (f, harm) => ledBlow(f, harm),
     sync: (f, r) => ledSync(f, r),
     puppetOf: (owner, n) => foes.find((f) => f.puppet === owner && !f.dead && ledNumberOf(f) === n) ?? null,
+    lay: (f, pieces) => body.lay(f, pieces),
   };
   /** The health the server holds for my own held foe: taken whole as the foe is first held, never raised after,
    *  and a death the server called. A puppet's health is its owner's stream's. */
@@ -2695,6 +2697,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
     ownerOf, ownerRecord: (from) => _owners.get(from) ?? null, ownerKey: (from) => _owners.get(from)?.k ?? _net?.room?.() ?? null,
     puppetOf: (from, i) => _pupIndex.get(pupKey(from, i)) ?? null, ownBody: (i) => foes.find((x) => !x.puppet && !_questLike(x) && x.seq === i) ?? null,
     peerCandidate, foesSeq: () => _foesSeq, takeRange: CORPSE_TAKE_RANGE, leapSlack: PUPPET_LEAP_SLACK,
+    took: (f, obj, n) => _led?.took?.(f, obj, n),   // a take off a body whose list is the game server's is claimed of it
   });
   /** AUDIT CC-E1: the other clients' bodies a foe of mine may fight - my companion, their foes; a hostile foe of mine,
    *  their companions. Every other puppet stays out of my hunt, as it was (the place's own candidates decide). */

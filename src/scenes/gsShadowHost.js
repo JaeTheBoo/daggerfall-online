@@ -6,7 +6,7 @@
 // their blows at this player, and this client's blows on them go back (gsFoesHost.js), as do its casts, while their
 // spells at this player, and what its own Transfer gave back, come down (gsMagicHost.js). It counts this player's
 // health too (gsVitalsHost.js). A changed relay id or pass goes up as `id` (gsPassAsk.js), so foes name this player.
-import { encodeFrame, placeOfCollider, placeFileName, readFix, pickFrameOf, IN_FRAMES_MAX, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../net/gsWire.js';
+import { encodeFrame, placeOfCollider, placeFileName, readFix, readGsLoot, pickFrameOf, IN_FRAMES_MAX, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../net/gsWire.js';
 import { onLockOpened } from '../systems/lockpick/lockpickHeard.js';
 import { isWorldRoom, isCellRoom, whoIdOf } from '../net/wire.js';
 import { STEP_UNITS_PER_M } from '../net/realm/stepLaw.js';
@@ -155,7 +155,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
   // the foes of the page's own pool that the server holds (gsLedHost.js): a building's, where the welcome says foes
   /** When this room's seat was first told where the body stands: a foe is asked for a few server ticks after it. */
   let bodyAt = null;
-  const led = createGsLedHost(modes, { send, selfId: () => session()?.id ?? null, frameOf: frameNow, now, log, bodyTold: () => bodyAt != null && now() - bodyAt >= LED_BODY_MS });
+  const led = createGsLedHost(modes, { send, selfId: () => session()?.id ?? null, frameOf: frameNow, now, log, bodyTold: () => bodyAt != null && now() - bodyAt >= LED_BODY_MS, lootLane: () => loot.lane, entity });
   log(`[gs] on: dungeons and buildings shadow on ${playUrl}`);
   // A staff member's /heal and /god go up as they are used: the server that counts this health takes no heal back
   // and holds its count under /god. It hears them only from a seat whose token names it staff.
@@ -258,7 +258,10 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
           if (staffPowers().god) send(staffFrame({ k: 'god', on: true }));
         } else if (frame.t === 'foes') foes.apply(frame.data) || led.foes(frame.data);
         else if (frame.t === 'stood') led.stood(frame);
-        else if (frame.t === 'loot') loot.apply(frame);
+        else if (frame.t === 'loot') {
+          loot.apply(frame);
+          led.loot(readGsLoot(frame));
+        }
         else if (frame.t === 'blow') foes.blow(frame) || led.blow(frame);
         else if (frame.t === 'files') void files.check(frame);
         else if (frame.t === 'harm') vitals.saw(frame, () => foes.harm(frame, magic.landing) || led.harm(frame));

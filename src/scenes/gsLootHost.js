@@ -45,5 +45,9 @@ export function createGsLootHost(modes, { send, log = console.info }) {
     get live() {
       return !!lane;
     },
+    /** The lane itself, for the bodies of the foes the server holds (gsBodyHost.js), or null. */
+    get lane() {
+      return lane;
+    },
   };
 }

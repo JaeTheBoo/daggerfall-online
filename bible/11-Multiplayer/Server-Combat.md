@@ -1220,10 +1220,27 @@ pool its door.
 counted as in a building, and a cast on the caster alone goes up. A server whose reach stops short closes the
 knock (`CLOSE_ROOM_SHUT`), and the page knocks at no cell again until it reloads.
 
+**A held foe's body.** The server mints a body for each held foe whose death it called (`loot.js` `fell`). In a
+room with no floor the body lies where the page led the foe. The page lays the server's
+list on its own foe's body in place of its own roll (`src/scenes/gsBodyHost.js`): the room's pieces not yet
+taken, what reached the foe alive, and this player's bonus. Until the list comes the body is shut. Each take off
+it is a claim to the server, kept in the claimer's ledger (`src/systems/loot/claimLedger.js`). The piece leaves
+the pack until the verdict. A grant gives it back under the server's id. A refusal lays it on the body again and
+says the server's reason.
+
+**While the body lies.** The page keeps the foe held while its body lies in its pool, so the server keeps the
+body's box. The page tells the server when the body is gone.
+
+**A body with no list.** A foe can fall on the page alone while the server's copy stands, and then the server has
+no body for it. A record that says the foe stands, read `BODY_LIVES_AFTER_MS` or more after the fall, gives the
+body the page's own roll again. So does `BODY_LIST_WAIT_MS` with no list. When the socket closes, each piece in
+flight goes with its claimer, and what still lies on a body is the page's.
+
 **What a held foe does not close.** The page decides when its foe swings, so a changed page can keep its own foe
-from hitting it. A shaft or a spell on a held foe is the page's number, capped and counted (`ledDeclared`). The
-body's loot is the page's roll. The server builds the foe from the kind the page names, with no proof of the
-spawn behind it.
+from hitting it. A shaft or a spell on a held foe is the page's number, capped and counted (`ledDeclared`). A
+watchman's body is the page's roll. A party member's take off another player's body is judged by that player's
+page, not by the server. The server builds the foe from the kind the page names, with no proof of the spawn
+behind it.
 
 ## The wire
 

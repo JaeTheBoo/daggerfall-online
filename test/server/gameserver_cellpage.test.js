@@ -21,6 +21,9 @@ import { _resetServedSwings } from '../../src/scenes/gsBlowHost.js';
 import { setStaffPowers, staffHealed, setStaffListener } from '../../src/characters/playerEntity.js';
 import { readGsStaff } from '../../src/net/gsWire.js';
 import { audio } from '../../src/systems/audio.js';
+import { goldStack } from '../../src/systems/inventory.js';
+import { roomContainerName, baseSignature } from '../../src/systems/roomLoot.js';
+import { lootWindow } from '../net/bodyLootHarness.mjs';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
@@ -258,7 +261,10 @@ test('cell, both ends: a foe the page stands in the open world is held by the se
   J.frame(150);
   assert.equal(rat.dead, true, 'the page\'s foe died by the server\'s word');
   J.frame(250);
-  assert.equal(room.foes.rest.size, 0, 'and the server forgot it');
+  assert.equal(room.foes.rest.size, 1, 'the server keeps it while its body lies: the list on it is the server’s');
+  pool.foes.splice(pool.foes.indexOf(rat), 1);
+  J.frame(250);
+  assert.equal(room.foes.rest.size, 0, 'and forgets it once the body is gone from its pool');
   seatLeave(J.rooms, J.server.seat, J.clock.now, () => {});
   assert.equal(J.lines.some((l) => /closed:|threw/.test(l)), false, J.lines.join('\n'));
 });
@@ -314,9 +320,10 @@ test('cell, both ends: a wounded foe followed across a cell’s edge is asked fo
     swing();
   }
   assert.equal(rat.dead, true);
-  J.frame(250);
-  J.frame(250);
+  // the server's copy stands, so the body is no roll of the server's: its next record says so, and the page lets it go
+  for (let k = 0; k < 40 && J.rooms.get(NEXT).foes.rest.size; k++) J.frame(250);
   assert.equal(J.rooms.get(NEXT).foes.rest.size, 0, 'the page’s word took the server’s copy down');
+  assert.deepEqual([rat._gsBody ?? null, rat.corpseDisabled === true], [null, false], 'and the body keeps the page’s own roll, open');
   assert.equal(J.lines.some((l) => /threw/.test(l)), false, J.lines.join('\n'));
 });
 
@@ -442,4 +449,124 @@ test('staff, both ends: a staff member’s /heal is not taken back and /god hold
     if (staff) assert.equal(L.god, false, 'said off, it is off');
     seatLeave(J.rooms, J.server.seat, J.clock.now, () => {});
   }
+});
+
+/** The pool as a page in a relay room has it: a body's own state reads its takes only there (scenes/bodyLootHost.js). */
+const relayNet = () => ({ selfId: () => ME, room: () => CELL, onPeerHit: () => true, toWire: (feet) => [feet[0], feet[1], feet[2]], toScene: (p) => [p[0], p[1], p[2]] });
+const DAGGER = { group: 'Weapons', templateIndex: 113, name: 'Dagger', material: 0, value: 10 };
+const PAGE_ROLL = { group: 'Weapons', templateIndex: 116, name: 'Shortsword', material: 0, value: 30 };
+
+/**
+ * A held rat brought down by the server's word in a cell. The page rolled a shortsword for its body; the server's
+ * roll for it is given, a dagger and 25 gold, and every frame that carries that roll is the real one.
+ */
+async function fallen(t) {
+  const J = joined(t);
+  await J.knock();
+  J.frame();
+  const room = J.rooms.get(CELL);
+  await room.foes.ready;
+  const pool = createExteriorFoes(poolRig({ playerEntity: J.pe, onPlayerHurt: () => {} }));
+  pool.setNet(relayNet());
+  const senses = { candidates: () => [], playerEntity: J.pe, playerHeight: 1.8, playerCrouching: false, playerInvisible: false, movingLessThanHalfSpeed: true };
+  const me = [...J.motor.pos];
+  pool.update(0.001, me, [me[0], me[1] + 1.6, me[2]], senses);
+  J.frame();
+  const rat = await pool.spawnFoe(0, [me[0] + 0.8, me[1], me[2]], { feetGiven: true });
+  rat.ai.isHostile = true;
+  await held(J, pool, rat, me, senses);
+  assert.ok(rat._gs != null, `the server holds it\n${J.lines.join('\n')}\n${J.said.join('\n')}`);
+  J.frame(50);
+  J.frame(100);
+  rat.entity.items = [{ ...PAGE_ROLL }];
+  const theirs = room.foes.rest.get(rat._gs);
+  const canon = `enc:${rat._gs}`;
+  theirs.entity.health = 0.001;
+  for (let k = 0; k < 40 && !theirs.dead; k++) {
+    J.frame(1500);
+    pool.resolvePlayerHit(weaponOver([rat]), [me[0], me[1] + 1.6, me[2]], [1, 0, 0], me, () => true, () => {});
+  }
+  assert.equal(theirs.dead, true);
+  const box = room.foes.loot.boxes.get(canon);
+  assert.ok(box, `the room minted the body\n${J.lines.join('\n')}`);
+  const items = [{ ...DAGGER }, goldStack(25)];
+  box.base = { name: roomContainerName(room.foes.key, canon, box.terms.g), terms: { ...box.terms }, items, full: [null, 25], rejects: [], lootCap: null, champion: null, h: baseSignature(items) };
+  J.frame(150);
+  J.frame(150);
+  assert.equal(rat.dead, true, 'the page’s foe died by the server’s word');
+  const w = lootWindow({ entity: J.pe });
+  /** The player presses the body, takes the piece `choose` names through the window, and shuts it. */
+  const take = (choose) => {
+    pool.takeLoot(pool.corpseKeyOf(rat), () => {}, (hooks) => w.open(hooks));
+    const got = w.take(choose);
+    w.close();
+    return got;
+  };
+  const claims = () => J.server.sock.sent.filter((f) => f.t === 'claim');
+  const loot = () => J.server.heard.filter((f) => f.t === 'loot');
+  return { J, room, pool, rat, canon, me, take, claims, loot };
+}
+
+test('cell, both ends: a held foe’s body carries the server’s list and none of the page’s roll, and each take off it is the server’s grant under the server’s id', { skip }, async (t) => {
+  const { J, room, pool, rat, canon, take, claims, loot } = await fallen(t);
+  assert.deepEqual(rat.entity.items.map((it) => it.name), ['Dagger', 'Gold Pieces'], `the server’s list lies on it\n${J.lines.join('\n')}`);
+  assert.equal(rat.corpseDisabled, false, 'and it may be searched');
+  assert.equal(room.foes.rest.size, 1, 'the server keeps the foe while its body lies');
+  // the dagger: out of the pack until the verdict, then in it under the id the server granted it by
+  assert.ok(take((it) => it.name === 'Dagger'), 'the window gave it up');
+  const claim = claims().at(-1);
+  assert.deepEqual([claim?.w.k, claim?.w.q?.[0]?.p, claim?.w.q?.[0]?.n], [canon, 0, 1], JSON.stringify(claim));
+  assert.equal(J.pe.items.some((it) => it.name === 'Dagger'), false, 'lifted until the server answers');
+  J.frame(100);
+  J.frame(100);
+  const mine = J.pe.items.find((it) => it.name === 'Dagger');
+  const told = loot().flatMap((f) => f.u ?? []).find(([id]) => id === claim.w.q[0].id);
+  assert.ok(mine && told && mine.uid === told[1] && /^[0-9a-f]{16}$/.test(mine.uid), `${JSON.stringify(mine)} ${JSON.stringify(told)}\n${J.lines.join('\n')}`);
+  assert.equal(rat.entity.items.some((it) => it.name === 'Dagger'), false, 'and no longer on the body');
+  // the gold: the purse holds what the server granted
+  const purse = J.pe.goldPieces ?? 0;
+  assert.ok(take((it) => it.name === 'Gold Pieces'));
+  assert.equal(J.pe.goldPieces ?? 0, purse, 'the coin is lifted until the verdict too');
+  J.frame(100);
+  J.frame(100);
+  assert.equal(J.pe.goldPieces ?? 0, purse + 25);
+  assert.equal([...J.pe.items, ...rat.entity.items].some((it) => it.name === 'Shortsword'), false, 'the page’s own roll went nowhere');
+  // the server's box says the same
+  const box = room.foes.loot.boxes.get(canon);
+  assert.deepEqual([...box.state.taken].sort(), [0, 1]);
+  // the body leaves its pool: the page says so, and the server forgets the foe and its box
+  pool.foes.splice(pool.foes.indexOf(rat), 1);
+  J.frame(250);
+  J.frame(250);
+  assert.equal(room.foes.rest.size, 0, 'and the server forgot it');
+  seatLeave(J.rooms, J.server.seat, J.clock.now, () => {});
+  assert.equal(J.lines.some((l) => /closed:|threw/.test(l)), false, J.lines.join('\n'));
+});
+
+test('cell, both ends: a take from where the server holds the player too far is refused, lies on the body again, and is granted once the player stands at it', { skip }, async (t) => {
+  const { J, rat, me, take, claims, loot } = await fallen(t);
+  // the player steps well away: the page's own reach is its window's to check, the server's is the server's
+  J.motor.spawn(me[0] + 30, me[1], me[2]);
+  J.frame();
+  J.frame();
+  assert.ok(take((it) => it.name === 'Dagger'));
+  const far = claims().at(-1).w.q[0].id;
+  J.frame(100);
+  J.frame(100);
+  assert.deepEqual(loot().flatMap((f) => f.n ?? []).find(([id]) => id === far), [far, 'far'], J.lines.join('\n'));
+  assert.equal(J.pe.items.some((it) => it.name === 'Dagger'), false, 'nothing reached the pack');
+  assert.deepEqual(rat.entity.items.map((it) => it.name).sort(), ['Dagger', 'Gold Pieces'], 'and it lies on the body again');
+  // back at the body, the same piece is claimed at the same place and granted
+  J.motor.spawn(me[0], me[1], me[2]);
+  J.frame();
+  J.frame();
+  for (let i = 0; i < 4; i++) J.frame(300);
+  assert.ok(take((it) => it.name === 'Dagger'));
+  const again = claims().at(-1).w.q[0];
+  assert.deepEqual([again.p, again.id !== far], [0, true]);
+  J.frame(100);
+  J.frame(100);
+  assert.ok(J.pe.items.find((it) => it.name === 'Dagger')?.uid, J.lines.join('\n'));
+  assert.equal(rat.entity.items.some((it) => it.name === 'Dagger'), false);
+  seatLeave(J.rooms, J.server.seat, J.clock.now, () => {});
 });

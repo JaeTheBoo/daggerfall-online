@@ -219,6 +219,8 @@ export class RoomLoot {
     const canon = foe.enc ? `enc:${foe.i}` : `corpse:${foe.i}`;
     const [x, y, z] = foe.ai.feet;
     this._mint(canon, { foe, pos: floorLanding(this.foes.level.collider, [x, y + 0.1, z]) }, fightCount(foeFighters(foe, nowMs)));
+    // a room with no floor (a cell of the open world) lays the body where its page led the foe
+    this.boxes.get(canon).holder.pos ??= [x, y, z];
     this.boxes.get(canon).alive = foe;
   }
 

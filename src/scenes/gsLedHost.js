@@ -10,6 +10,8 @@ import { servedRoll } from './gsFoesHost.js';
 import { ENEMY_BASICS } from '../characters/enemy/enemyBasics.js';
 import { setLedHost, ledPools, LED_NUMBERS, ledNumberOf, ledWatchNumberOf } from '../systems/ledDoor.js';
 import { isCellRoom } from '../net/wire.js';
+import { createGsBodies } from './gsBodyHost.js';
+import { setMidScreenText } from '../ui/midScreenText.js';
 
 export { LED_NUMBERS, ledNumberOf, ledWatchNumberOf };
 
@@ -40,15 +42,17 @@ export function ledEligible(f) {
 const modeOfRoom = (room) => (typeof room !== 'string' ? null : room.startsWith('interior:') ? 'interior' : isCellRoom(room) ? 'exterior' : null);
 
 /**
- * `modes` is the world's mode machine, read for the mode the player is in. `send` puts a frame on the game server's
- * socket and answers whether it went. `selfId` is this player's relay id, by which the server's stream names an
- * asker. `frameOf` answers the room's frame (gsShadowHost.js roomFrame): `at`, its place on the page, or `to`, a
- * point of the page told in it. A pool is its handle (systems/ledDoor.js): `list()`, `numberOf(f)`, `land(f, d)`,
- * `blow(f, harm)`, `sync(f, record)`, `puppetOf(owner, n)`.
- * @param {any} modes @param {{ send: (frame: object) => boolean, selfId?: () => string|null, frameOf?: () => { at?: number[], to?: (p: number[]) => number[] }|null, now?: () => number, log?: (line: string) => void, bodyTold?: () => boolean }} io
+ * `modes` is the world's mode machine. `send` puts a frame on the game server's socket and answers whether it went.
+ * `selfId` is this player's relay id, which the server's stream names an asker by. `frameOf` answers the room's
+ * frame (gsShadowHost.js roomFrame): `at`, its place on the page, or `to`, a point of the page told in it. A pool
+ * is its handle (systems/ledDoor.js): `list()`, `numberOf(f)`, `land(f, d)`, `blow(f, harm)`, `sync(f, record)`,
+ * `puppetOf(owner, n)`, `lay(f, pieces)`. `lootLane` and `entity` give a held foe's body the server's list.
+ * @param {any} modes @param {{ send: (frame: object) => boolean, selfId?: () => string|null, frameOf?: () => { at?: number[], to?: (p: number[]) => number[] }|null, now?: () => number, log?: (line: string) => void, bodyTold?: () => boolean, lootLane?: () => any, entity?: any }} io
  */
-export function createGsLedHost(modes, { send, selfId = () => null, frameOf = () => null, now = () => performance.now(), log = console.info, bodyTold = () => true }) {
+export function createGsLedHost(modes, { send, selfId = () => null, frameOf = () => null, now = () => performance.now(), log = console.info, bodyTold = () => true, lootLane = () => null, entity = null }) {
   let live = false;
+  /** The bodies of my held foes that died by the server's word: its list on each, and my takes claimed of it. */
+  const bodies = createGsBodies({ send, lane: () => (live && entity ? lootLane() : null), entity, selfId, say: setMidScreenText, now });
   /** Each foe the server refused to hold: how often, and when it is asked for again. @type {WeakMap<object, { tries: number, at: number }>} */
   let waits = new WeakMap();
   let roomMode = null;
@@ -111,6 +115,10 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
       const dmg = Math.max(0, Math.min(GS_HIT_DMG_MAX, Math.round(Number(damage) || 0)));
       return door.held(f) && dmg > 0 && send({ t: 'hit', i: f._gs, xs: 1, kind: kind === 'arrow' ? 'arrow' : 'spell', dmg });
     },
+    /** My own held foe died by the server's word: its body's list is the server's (gsBodyHost.js). */
+    fell: (f) => door.held(f) && f._gsOwn === true && bodies.fell(f),
+    /** The player took `n` of `obj` off a body: where the piece is one the server laid, it is claimed. */
+    took: (f, obj, n) => bodies.took(f, obj, n),
     /** A held foe's blow at my player came due: the server is asked to roll it. Answers whether it was asked. */
     swing: (f) => door.held(f) && send({ t: 'swing', i: f._gs }),
     /**
@@ -137,6 +145,7 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
     for (const f of pool.list()) if (!f.puppet && !f.dead && f._gs == null) door.stand(f, pool);
   };
   const forget = () => {
+    bodies.stop();
     for (const f of [...held.values(), ...asked.values()]) letGo(f);
     held.clear();
     asked.clear();
@@ -194,6 +203,8 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
         }
         const f = held.get(r?.i);
         if (f) f._gsPool?.sync(f, r);
+        // a foe that fell on this page alone, where the server's copy stands: its body is no roll of the server's
+        if (f?.dead && r.d !== 1) bodies.lives(f);
       }
       return true;
     },
@@ -206,6 +217,10 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
       const played = landServedBlow(blow, f._gsPool.list());
       if (blow.d > 0 && f._gsOwn && !f.dead) f._gsPool.land(f, blow.d);
       return played || blow.d > 0;
+    },
+    /** One `loot` frame as the wire read it: the words and verdicts of my held foes' bodies. */
+    loot(read) {
+      if (here()) bodies.loot(read);
     },
     /** One `harm` frame: a held foe's melee blow at my player, rolled by the server, landed once. */
     harm(frame) {
@@ -225,14 +240,17 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
       if (nowMs - reportedAt < LED_REPORT_MS) return 0;
       reportedAt = nowMs;
       for (const pool of pools()) askAll(pool);
+      bodies.pump(nowMs);
       const rows = [];
       for (const [i, f] of [...held]) {
-        const gone = f.dead || !f._gsPool?.list().includes(f);
+        // a body that carries the server's list stays the server's while it lies in its pool: its box goes with it
+        const gone = !f._gsPool?.list().includes(f) || (f.dead && !bodies.holds(f));
         if (gone) {
           // my own foe fell or was taken down here: the server forgets it; a puppet's is its owner's to say
           if (f._gsOwn) send({ t: 'gone', i });
+          bodies.forget(f);
           letGo(f);
-        } else if (f._gsOwn) rows.push([i, ...inRoom(f.ai.feet), f.ai.yaw ?? 0]);
+        } else if (f._gsOwn && !f.dead) rows.push([i, ...inRoom(f.ai.feet), f.ai.yaw ?? 0]);
       }
       for (let k = 0; k < rows.length; k += GS_LED_MAX) send({ t: 'led', f: rows.slice(k, k + GS_LED_MAX) });
       return rows.length;
