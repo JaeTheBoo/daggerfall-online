@@ -12,7 +12,7 @@ import { MATERIAL_NAMES } from '../item/itemInfo.js';
 import { isShieldTemplate, plateMetal } from '../armorMaterials.js';
 import { wornLook, metalDye, SHEATH_OF_TEMPLATE } from './forgeWardrobe.js';
 import { dressedLook, heldWeaponLayer } from './forgeDressed.js';
-import { lookCell, lookAs, AT_REST, TORCH_LAYER } from './forgeLayers.js';
+import { lookCell, lookAs, AT_REST, TORCH_LAYER, CAST_MOVE, ORB_LAYER } from './forgeLayers.js';
 import { gunGrow } from './forgeGuns.js';
 import { forgeBowLayerOf } from './forgeBows.js';
 import { forgeCrossbowLayerOf } from './forgeCrossbows.js';
@@ -24,7 +24,7 @@ const VIEWS = 5;
 /** Each move's keyed frames where the index has none (tools/sprite-forge/layers.py ANIMS). */
 const FRAMES = Object.freeze({ idle: 1, walk: 4, hurt: 1, spell: 4, death: 6, fallen: 1, block: 1, thrust: 6, guard: 1,
   march: 4, slash: 6, twinguard: 1, twinmarch: 4, twinslash: 6, horseidle: 1, horsewalk: 8, horsegallop: 8, idle_bow: 1,
-  walk_bow: 4, hurt_bow: 1 });
+  walk_bow: 4, hurt_bow: 1, cast: 4 });
 /** A class record's moves as the weapon worn plays them: a staff's and a bow's at rest are the body's own. */
 const WORN_MOVE = Object.freeze({ walk: 'walk', idle: 'idle', hurt: 'hurt', walk_staff: 'walk', idle_staff: 'idle',
   hurt_staff: 'hurt', walk_bow: 'walk', idle_bow: 'idle', hurt_bow: 'hurt' });
@@ -178,7 +178,11 @@ export function personDressLook(base, slots, { race = null, face = null, paired 
     extra.push({ anim, ...(anim !== as ? { as } : {}), view: rec.view, frames: rec.frames,
       ...(played.keys ? { keys: played.keys } : {}), ...(played.grow ? { grow: played.grow } : {}), record: i, worn: 'sheath' });
   });
-  for (const anim of ['spell', 'death', 'fallen']) extra.push(...viewsOf(anim, framesOf(look, anim, looks), { worn: 'sheath' }));
+  // the cast: the player's own where the body draws it, its light in the hand, answering for the spell; else the class's
+  const cast = looks.bodies?.[look.body]?.anims?.[CAST_MOVE] ? CAST_MOVE : 'spell';
+  if (cast === CAST_MOVE && drawn[ORB_LAYER]) out.sheath.gear = [...out.sheath.gear, ORB_LAYER];
+  extra.push(...viewsOf(cast, framesOf(look, cast, looks), { worn: 'sheath', ...(cast === CAST_MOVE ? { as: 'spell' } : {}) }));
+  for (const anim of ['death', 'fallen']) extra.push(...viewsOf(anim, framesOf(look, anim, looks), { worn: 'sheath' }));
   if (out.shield) extra.push(...viewsOf('block', framesOf(look, 'block', looks)));
   out.own = [...out.own, ...extra, ...bodyMoveEntries(out, listed, looks)];   // the body's moves last: the others keep their records
   return out;

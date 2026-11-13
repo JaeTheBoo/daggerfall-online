@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import LOOKS from '../../../src/systems/studioArt/forgeLooks.json' with { type: 'json' };
 import { personDressLook, personMove, leadSlots, forgeShieldOf, pairedBlades, RIDE_MOVES, TORCH_LAYER } from '../../../src/systems/studioArt/forgePersonLook.js';
+import { CAST_MOVE, ORB_LAYER } from '../../../src/systems/studioArt/forgeLayers.js';
 import { dressedLook, dressedWhole, dressedKey } from '../../../src/systems/studioArt/forgeDressed.js';
 import { lookAs, layerPath, forgeLookAnims, layersOf } from '../../../src/systems/studioArt/forgeLayers.js';
 import { offAnims } from '../../../src/systems/studioArt/forgeGuns.js';
@@ -195,7 +196,7 @@ test('FPL13: a crossbow put away is slung on the back, either hand\'s, over a sh
 test('FPL14: a torch lit in an empty left hand is held up where a shield is with the weapon drawn, carried ahead at rest with it put away, and left off the wall', () => {
   const looks = structuredClone(LOOKS);
   // the moves the forge draws it in (tools/sprite-forge/torch3p.py ANIMS)
-  const TORCH_ANIMS = ['guard', 'march', 'slash', 'hurt', 'idle_bow', 'walk_bow', 'hurt_bow', 'spell', 'run', 'crouch_idle', 'crouch_walk', 'jump'];
+  const TORCH_ANIMS = ['guard', 'march', 'slash', 'hurt', 'idle_bow', 'walk_bow', 'hurt_bow', 'cast', 'run', 'crouch_idle', 'crouch_walk', 'jump'];
   for (const body of ['male', 'female']) looks.bodies[body].layers[TORCH_LAYER] = TORCH_ANIMS.filter((a) => looks.bodies[body].anims[a]);
   const sword = slotsOf({ [EQUIP_SLOTS.RightHand]: longsword });
   const listed = new Set([...everyStrip(), ...['male'].flatMap((b) => TORCH_ANIMS.flatMap((a) => [layerPath(b, TORCH_LAYER, a), layerPath(b, TORCH_LAYER, a, true)]))]);
@@ -227,4 +228,26 @@ test('FPL14: a torch lit in an empty left hand is held up where a shield is with
   }
   assert.ok(!personDressLook(WARRIOR, sword, { torch: true }).gear.includes(TORCH_LAYER), 'not drawn yet: none');
   assert.ok(!personDressLook(WARRIOR, sword, { torch: true, mounted: true, looks }).gear.includes(TORCH_LAYER), 'in the saddle: the reins');
+});
+
+test('FPL15: a player casts their own cast where the body draws it, the light in the hand, answering for the spell; else the class\'s spell', () => {
+  const sword = slotsOf({ [EQUIP_SLOTS.RightHand]: longsword });
+  const before = personDressLook(WARRIOR, sword);
+  const spell = personMove(before, 'spell', 0, true);
+  assert.ok(spell >= 0 && before.own[spell].anim === (LOOKS.bodies.male.anims[CAST_MOVE] ? CAST_MOVE : 'spell'), 'the studio as drawn');
+  const looks = structuredClone(LOOKS);
+  for (const body of ['male', 'female']) {
+    looks.bodies[body].anims[CAST_MOVE] = { frames: 4 };
+    for (const [layer, anims] of Object.entries(looks.bodies[body].layers)) if (anims.includes('spell') && !/^(sword|axe|staff|dagger|mace|flail|warhammer|spark)(_|$)/.test(layer)) anims.push(CAST_MOVE);
+    looks.bodies[body].layers[ORB_LAYER] = [CAST_MOVE];
+  }
+  const look = personDressLook(WARRIOR, sword, { looks });
+  const at = personMove(look, 'spell', 2, true);
+  assert.ok(at >= 0, 'the spell table finds it');
+  assert.equal(look.own[at].anim, CAST_MOVE, 'the player\'s own cast');
+  assert.ok(layersOf(lookAs(look, look.own[at]), CAST_MOVE, looks).includes(ORB_LAYER), 'the light in the hand');
+  assert.ok(!layersOf(lookAs(look, look.own[at]), CAST_MOVE, looks).some((l) => /^sword/.test(l)), 'the weapon put away');
+  assert.ok(!look.own.some((rec) => rec.anim === 'spell'), 'never the class\'s spell besides');
+  const listed = new Set([...everyStrip(), ...['male'].flatMap((b) => Object.entries(looks.bodies[b].layers).filter(([, a]) => a.includes(CAST_MOVE)).flatMap(([l]) => [layerPath(b, l, CAST_MOVE), layerPath(b, l, CAST_MOVE, true)]))]);
+  assert.ok(dressedWhole(look, listed, looks), 'whole once drawn');
 });
