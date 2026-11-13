@@ -2359,14 +2359,12 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -2445,7 +2443,6 @@
    "helm_thieves",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "leggings",
@@ -2561,7 +2558,6 @@
    "thigh_plates",
    "tights",
    "toga",
-   "toga_drape",
    "toga_plated",
    "top",
    "under_adamantium",
@@ -2586,7 +2582,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e87747f68c34": []
+  "e87747f68c34": [
+   "formal_brassiere",
+   "formal_cloak_plated_skirted",
+   "kimono",
+   "toga_drape"
+  ]
  },
  "bracewalk": {
   "b8582e595b97": [
