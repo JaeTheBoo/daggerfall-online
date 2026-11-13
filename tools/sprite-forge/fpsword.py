@@ -28,6 +28,9 @@ JOINTS = (
     ('swing', 5.0, (-35.0, 35.0), 20.0, 0.0),
 )
 REST = {j[0]: j[4] for j in JOINTS}
+# the poses set by hand, which the fit leaves as they are (fpfit.py): the idle raised and leaning out, its edge forward
+# and a little of its flat in sight, the fingers closed round the grip in sight (the owner's)
+SET = ('0:0',)
 SHAPE = {
     'grip_r': 0.0165,   # the grip the fist closes on: the metals' run 0.015 to 0.021 across under their wraps
 }
@@ -53,13 +56,42 @@ WEIGHTS = {'sil': 0.3, 5: 1.0, 6: 0.35, 1: 0.02, 'light': 0.15}
 
 
 _OWN = {}
+SHORT = 'Short'   # a make's name past its metal's for its short sword of the owner's (`OrcishShort`)
+# each role of a sword of the owner's (gear.py `OWNER_ROLES`) by its material in the part: the blade the forged blade's
+# grey for the dye, its fittings and grip the hilt's slots, any other role one of its own
+OWNER_SLOT = {'blade': 'sword_blade', 'fit': 'sword_fit', 'grip': 'sword_grip'}
+# a sword of the owner's turned half round its grip in the fist, so a pose that turns its edge (the frame's +X) away
+# from the eye shows the fingers closed round the grip (the idle, `SET`)
+OWNER_TURN = np.array([-1.0, -1.0, 1.0])
+
+
+def owner(metal):
+    """The sword of the owner's a make draws (`Orcish`, its short sword `OrcishShort`): (its metal, short), or None
+    where the forge makes the sword (metals.py, blades.py)."""
+    import bpy  # noqa: F401  (gear.py reads mathutils, which Blender brings)
+    import gear
+    short = metal.endswith(SHORT) and metal != SHORT
+    base = metal[:-len(SHORT)] if short else metal
+    return (base, short) if gear.owner_sword(base, short) else None
+
+
+def _owner_slots():
+    """Each role's material name in the part, for a make the owner modelled."""
+    import gear
+    return [OWNER_SLOT.get(r, f'sword:{r}') for r in gear.OWNER_ROLES]
 
 
 def own_mats(metal):
-    """The materials `metal`'s hilt makes of its own (silver's braid, ebony's trim), by their names in the part."""
+    """The materials `metal`'s hilt makes of its own (silver's braid, ebony's trim; the owner's cord), by their names
+    in the part."""
     if metal not in _OWN:
-        names = sorted(set(_hilt(metal)[2]))
-        _OWN[metal] = tuple(f'sword:{n}' for n in names if n not in _metals().HILT_ROLES)
+        if owner(metal):
+            import gear
+            used = set(gear.owner_arrays(*owner(metal))[2].tolist())
+            _OWN[metal] = tuple(n for k, n in enumerate(_owner_slots()) if k in used and n.startswith('sword:'))
+        else:
+            names = sorted(set(_hilt(metal)[2]))
+            _OWN[metal] = tuple(f'sword:{n}' for n in names if n not in _metals().HILT_ROLES)
     return _OWN[metal]
 
 
@@ -96,6 +128,8 @@ def guard_under(metal, S):
     """The lowest of the hilt over the fist, metres up the grip: of every piece standing proud of the wrap (the guard,
     a collar, a ruff), what stands straight over the top of the fist (its index's knuckles and the thumb's root). A
     quillon hanging down past the knuckles or the back of the hand is beside the fist, not over it."""
+    if owner(metal):   # its guard's underside on its own origin (gear.py `owner_arrays`)
+        return 0.0
     key = (metal, fpdagger._arm_key(S), S['grip_r'])
     if key not in _UNDER:
         from scipy.spatial import cKDTree
@@ -156,6 +190,11 @@ def sword(S, metal=None):
     """The whole sword in the part's space: (vertices, triangles, material index a triangle in `mats`)."""
     metal = metal or DESIGN['metal']
     names = mats(metal)
+    if owner(metal):   # the owner's model whole, each role in its slot
+        import gear
+        v, t, role = gear.owner_arrays(*owner(metal))
+        slot = np.array([names.index(n) if n in names else names.index('sword_fit') for n in _owner_slots()])
+        return v * OWNER_TURN - np.array([0.0, 0.0, drop(S, metal)]), t, slot[role]
     hv, ht, hn, _ = _hilt(metal)
     bv, bt, bn = _blade(S, metal)
     index = {**{n: names.index(m) for n, m in HILT_OF.items()},
@@ -206,21 +245,27 @@ def palette(metal=None):
     import fpmodel
     metals = _metals()
     metal = metal or DESIGN['metal']
+    look = owner(metal)[0] if owner(metal) else metal
     out = {
         'sword_blade': fpmodel._diffuse(materials.speckle('sword_blade', (0.57, 0.57, 0.57), (0.6, 0.6, 0.6),
                                                           scale=900.0, at=0.45, rough=0.9, metal=0.0)),
         'sword_groove': fpmetals._groove(),
-        'sword_inlay': materials.plain('sword_inlay', metals._linear(metals.LOOK[metal].get('inlay', (200, 200, 200))),
+        'sword_inlay': materials.plain('sword_inlay', metals._linear(metals.LOOK[look].get('inlay', (200, 200, 200))),
                                        metal=0.3, rough=0.3, spec=0.6),
     }
-    if 'glow' in blades.materials(metal):   # a vein's glow, set against each render's exposure (fpmetals.py `_glow`)
+    if owner(metal):   # the owner's: each role of the hilt in the metal's own material (gear.py `owner_materials`)
+        import gear
+        made = gear.owner_materials(look)
+        out.update({n: first_person(made[r]) for r, n in zip(gear.OWNER_ROLES, _owner_slots()) if r != 'blade'})
+    elif 'glow' in blades.materials(metal):   # a vein's glow, set against each render's exposure (fpmetals.py `_glow`)
         out['sword_glow'] = fpmetals._glow()
-    worn = {k: first_person(m) for k, m in metals.hilt_materials(metal).items()}
+    worn = {} if owner(metal) else {k: first_person(m) for k, m in metals.hilt_materials(metal).items()}
     for role, name in HILT_OF.items():
         if role in worn and name not in out:
             out[name] = worn[role]
     for name in own_mats(metal):
-        out[name] = worn[name[len('sword:'):]]
+        if name not in out:
+            out[name] = worn[name[len('sword:'):]]
     seen = set()
     for name in [*SWORD_MATS, *own_mats(metal)]:   # each slot its own material, so each is hidden on its own
         if name not in out:   # a slot this metal's sword leaves bare

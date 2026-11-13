@@ -13,6 +13,7 @@ import { forgeBowLayerOf, forgeBowDye } from './forgeBows.js';
 import { forgeCrossbowLayerOf, forgeCrossbowDye } from './forgeCrossbows.js';
 import { forgeStaffLayerOf, forgeStaffDye } from './forgeStaffs.js';
 import { forgeHairOf, hairCovered, hairHung, hairCloaked } from './forgeHair.js';
+import { shortSwordLayer } from './forgeShortSwords.js';
 import { composeFrame, composeRecord, composeGroup, layerPath, lookCell, heldLayerOf, forgeLookAnims, buildKeptHeld, laidOnGround, beastOf, lookAs, ownOnRecord, LAYER_DIR, AT_REST, HORSE_LAYER } from './forgeLayers.js';
 import { DRESSED_ARCHIVE, DRESSED_KEPT, FORGE_MOVES_SCALE, isDressedArchive } from './forgeMoves.js';
 import { forgeGunLayerOf, forgeGunHoldOf, gunLook, offAnims } from './forgeGuns.js';
@@ -32,7 +33,8 @@ const wornWeapon = (/** @type {string} */ layer) => /^(sheath_|scabbard_|slung_s
 /**
  * The layer a weapon is held as: its metal's own (`sword_iron`, `axe_steel`, `dagger_mithril`, `mace_iron`) where the
  * body has it, else the class layer of its kind (`sword`, `axe`; a mace as the sword, a flail or a hammer as the axe).
- * A gun is held as its own (forgeGuns.js) where the body has it, and never as a class weapon.
+ * A short blade is held as its metal's short sword where it has one (forgeShortSwords.js). A gun is held as its own
+ * (forgeGuns.js) where the body has it, and never as a class weapon.
  * @param {any} item @param {Record<string, string[]>} drawn the body's layers
  */
 export function heldWeaponLayer(item, drawn) {
@@ -42,6 +44,8 @@ export function heldWeaponLayer(item, drawn) {
   const metal = (MATERIAL_NAMES[item?.material ?? -1] ?? '').toLowerCase();
   const blunt = BLUNTS[/** @type {keyof typeof BLUNTS} */ (item?.templateIndex)];
   if (blunt) return metal && drawn[`${blunt[0]}_${metal}`] ? `${blunt[0]}_${metal}` : blunt[1] === 'attack_axe' ? 'axe' : 'sword';
+  const short = kind === 'sword' ? shortSwordLayer(item, metal) : null;
+  if (short && drawn[short]) return short;
   const own = !metal ? null : kind === 'axe' ? `axe_${metal}` : kind === 'dagger' ? `dagger_${metal}` : BLADES.has(kind) ? `sword_${metal}` : null;
   if (own && drawn[own]) return own;
   return kind === 'axe' ? 'axe' : BLADES.has(kind) ? 'sword' : null;

@@ -457,7 +457,7 @@ WEAPONS['sword'] = {'parts': {'sword': fpsword.part}, 'mats': fparm.mats() + fps
                     'joints': {'sword': fpsword.JOINTS}, 'root_seen': True, 'seed': fpsword.seed,
                     'arm': fpsword.arm_shape, 'arm_from': fpsword.ARM_FROM, 'graded_as': fpsword.GRADED_AS,
                     'fit_classes': fpsword.FIT_CLASSES, 'elbow': fpsword.elbow, 'weights': fpsword.WEIGHTS,
-                    'penalty': fpsword.penalty}
+                    'penalty': fpsword.penalty, 'set': fpsword.SET}
 
 # the warhammer (WEAPON07): its haft, collar and head, no hand in sight (fpwarhammer.py)
 WEAPONS['warhammer'] = {'parts': {'hammer': fpwarhammer.part}, 'mats': fpwarhammer.MATS, 'shape': fpwarhammer.SHAPE,

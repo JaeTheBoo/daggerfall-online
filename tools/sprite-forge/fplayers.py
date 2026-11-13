@@ -37,6 +37,15 @@ METALS = ('Steel',) + fpdaggers.METALS
 DEPTH = 10000.0   # depth's units a metre: tenths of a millimetre, sixteen bits reaching past six metres
 
 
+def makes_of(weapon):
+    """The makes a weapon's layers are drawn in: every metal's, and a sword's short swords of the owner's too
+    (`OrcishShort`, fpsword.py `owner`)."""
+    import gear
+    import fpsword
+    shorts = tuple(f'{m}{fpsword.SHORT}' for m in fpdaggers.METALS if gear.owner_sword(m, True))
+    return METALS + (shorts if weapon == 'sword' else ())
+
+
 def own_of(weapon):
     """The held weapon's own materials, past the arm's: all the part draws that is not the hand."""
     if weapon == 'dagger':
@@ -206,7 +215,7 @@ def main():
     ap.add_argument('--out', required=True)
     ap.add_argument('--weapon', default='dagger', choices=sorted(SPEC))
     ap.add_argument('--sets', default='bare,' + ','.join(SETS + armour.GUILDS), help='`bare` the hand every picture wears')
-    ap.add_argument('--metals', default=','.join(METALS))
+    ap.add_argument('--metals', default='', help='the makes drawn (`makes_of`, by default)')
     ap.add_argument('--records', default='')
     ap.add_argument('--samples', type=int, default=256)
     ap.add_argument('--wear-only', action='store_true', help="the weapon layers' wear maps alone, no hand (fpwear.py)")
@@ -237,7 +246,7 @@ def main():
             undress(saved, weapon)
             undesign(weapon, held)
         print(f'hand {s}: {n} frames into {args.out}', flush=True)
-    for metal in [m for m in args.metals.split(',') if m]:
+    for metal in [m for m in args.metals.split(',') if m] or makes_of(weapon):
         saved = design(weapon, metal)
         try:
             spec = fpforge.load(spec_path)

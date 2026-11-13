@@ -92,7 +92,8 @@ import { diverseWeaponsArtAttached } from '../diverseWeapons/diverseWeaponsAsset
 import { createShieldWidget } from '../shieldWidget.js';
 import { shieldWidgetTextures } from '../shieldWidgetAssets.js';
 import { setAttackOnPlayerHook } from '../formulas.js';   // PCAAO's onAttackDamageCalculated, for the Recoil module
-import { conditionPercentage } from '../../systems/item/itemInfo.js';   // The condition tier
+import { conditionPercentage, MATERIAL_NAMES } from '../../systems/item/itemInfo.js';   // The condition tier; a metal's name
+import { isShortSword } from '../../systems/studioArt/forgeShortSwords.js';   // a short blade's own make of the sword's art
 import { isShieldTemplate } from '../../systems/armorMaterials.js';   // GetShieldProtectedBodyParts' own test
 import { rriNativeMaterialValue } from '../../systems/roleplayRealismItems/rriItems.js';
 import { riddenHorseLook } from '../../systems/horse/horseCoats.js';   // The sprite body's mount wears the ridden horse's look   // AUDIT 68 S09-v-shield-material-ignored: the port's one NativeMaterialValue
@@ -1029,7 +1030,8 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
     // is what the mod is for, and its author's tables are honoured over
     // DFU's cache slot.
     const gilded = isGunType(type) && item?.rarity === 'gilded';   // The Hourlock's frames in gold leaf (thunderlockArt.js gildFrame)
-    const key = `${type}:${item?.material ?? 0}:${thunderlock ? (gilded ? 'gilded' : '') : atlasFileName(item, WEAPON_FILE[type] ?? '', undefined, plain ? false : undefined)}`;
+    const short = isShortSword(item, MATERIAL_NAMES[item?.material ?? -1]) ? ':short' : '';   // its own make, never the long sword's frames
+    const key = `${type}:${item?.material ?? 0}:${thunderlock ? (gilded ? 'gilded' : '') : atlasFileName(item, WEAPON_FILE[type] ?? '', undefined, plain ? false : undefined)}${short}`;
     const worn = fistArmourOf(entity?.equip?.slots);   // the gauntlets and boots worn: the fists and kicks show them, a bow's hands its gauntlets
     const fist = type === WEAPON_TYPES.Melee ? worn : null;
     const gauntlets = fist ? null : fistRecordLook(worn, 0);   // the gauntlets a weapon's hand wears and their dye, as a punch's (combat/handLayers.js)

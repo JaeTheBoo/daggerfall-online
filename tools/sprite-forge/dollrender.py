@@ -62,13 +62,13 @@ def _bow(metal, shape):
     return obs, np.stack([cord[:, 0], np.zeros(len(cord)), cord[:, 1]], axis=1)
 
 
-def build(kind, metal, M, chain=None):
+def build(kind, metal, M, chain=None, short=False):
     """`metal`'s `kind` as Blender objects in the weapon's own frame, and a bow's string (else None); a flail's chain
-    at `chain` (blunts3p.py `make`)."""
+    at `chain` (blunts3p.py `make`); a sword its short one (`short`) where the metal has one (gear.py `build_sword`)."""
     import daggers3p
     import gear
     if kind == 'sword':
-        return gear.build_sword(M, metal), None
+        return gear.build_sword(M, metal, short=short), None
     if kind == 'dagger':
         return daggers3p.build(metal), None
     if kind in ('mace', 'flail', 'warhammer'):
@@ -207,7 +207,8 @@ def render_one(fit, kind, metal, samples, flip=None, margin=0):
     M = materials.palette()
     flip = fit.get('flip', False) if flip is None else flip
     chain = hanging(fit, flip) if kind == 'flail' else None
-    obs, cord = build(kind, metal, M, chain)
+    import dollweapons
+    obs, cord = build(kind, metal, M, chain, short=fit.get('template') in dollweapons.SHORT_BLADES)
     s, pixel = place(obs, fit, flip, reach=flail_reach(metal) if kind == 'flail' else None)
     w, h = fit['size']
     _stage(w, h, s, samples, margin)

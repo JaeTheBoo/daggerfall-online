@@ -43,6 +43,7 @@ import { forgeBitmaps, LEFT_HAND, oneCanvas, rowPlace } from './forgeFrames.js';
 import { forgeLayerFrames, BARE_HAND_DYE } from './handLayers.js';
 import { forgeSwayFrames } from './forgeSway.js'; // a flail's idle swung, for the walk
 import { weaponWearer, wearMark } from './weaponWear.js'; // the forge frames worn as the weapon's condition falls
+import { swordMake } from '../systems/studioArt/forgeShortSwords.js'; // a short blade's own make of the sword's layers
 
 // WeaponTypes (DaggerfallUnityEnums), the animation-set ids.
 export const WEAPON_TYPES = Object.freeze({
@@ -493,10 +494,11 @@ export async function loadFpsWeaponArt(
   // a weapon the forge draws in two layers (combat/handLayers.js): the hand in the worn gauntlets' set (`hand`; null
   // bare), dyed as the fists' gauntlets are (`handDye`) or as the bare fists, under the weapon in its metal's make and dye
   // and the left hand's twins of those layers, lit for it (fplayers.py --left), where the forge made them
+  const make = swordMake(item, metal); // a short blade of a metal with a short sword draws its own make (`OrcishShort`)
   const layers = (/** @type {boolean} */ left) =>
     forgeLayerFrames(fileName, cif, palette, {
       hand,
-      metal,
+      metal: make,
       handDye: hand ? handDye : BARE_HAND_DYE,
       weaponDye: dye,
       toColor32: frameToColor32,
@@ -505,7 +507,7 @@ export async function loadFpsWeaponArt(
       ...(wearer
         ? {
             wear: (bmp, record, frame) =>
-              wearer.worn(bmp, record, frame, left ? `${metal ?? ''}${LEFT_HAND}` : metal, { layer: true }),
+              wearer.worn(bmp, record, frame, left ? `${make ?? ''}${LEFT_HAND}` : make, { layer: true }),
           }
         : {}),
     });

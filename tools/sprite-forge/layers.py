@@ -36,9 +36,9 @@ import forge  # noqa: E402
 import materials  # noqa: E402
 import model  # noqa: E402
 import bows  # noqa: E402
-from gear import (BENT, BOW_KINDS, BOW_METAL_GRADE, CROSSBOW_METALS, build_bow, build_crossbow,  # noqa: E402
-                  build_metal_bow, build_axe, build_sparks, build_staff, build_sword, crossbow_at,  # noqa: E402
-                  crossbow_fallen, crossbow_frame, bow_fallen, build_weapon)
+from gear import (BENT, BOW_KINDS, BOW_METAL_GRADE, CROSSBOW_METALS, build_bow,  # noqa: E402
+                  build_crossbow, build_metal_bow, build_axe, build_sparks, build_staff, build_sword,  # noqa: E402
+                  crossbow_at, crossbow_fallen, crossbow_frame, bow_fallen, build_weapon, owner_sword)
 import poses  # noqa: E402
 import beastfolk  # noqa: E402
 import hair  # noqa: E402
@@ -167,10 +167,13 @@ CROSSBOW_LAYERS = tuple(f'crossbow_{metal}' for metal in CROSSBOW_METALS)
 # each metal's long sword and battleaxe (gear.py `build_sword`, `build_axe`), a layer of its own held as the class sword
 # or axe is, in the metal's own colours: the one a look carries is the one in hand
 SWORD_LAYERS = tuple(f'sword_{metal.lower()}' for metal in bows.METALS)
+# each metal's short sword of the owner's (gear.py `OWNER_SWORD`), the one a Shortsword or a Wakazashi is held as
+SHORT_METALS = tuple(metal for metal in bows.METALS if owner_sword(metal, True))
+SHORT_LAYERS = tuple(f'sword_{metal.lower()}_short' for metal in SHORT_METALS)
 AXE_LAYERS = tuple(f'axe_{metal.lower()}' for metal in bows.METALS)
 # every layer held where a class weapon is, by that weapon: each metal's sword and axe, its dagger (daggers3p.py),
 # and its mace, flail and warhammer (blunts3p.py)
-HELD = {**dict.fromkeys(SWORD_LAYERS, 'sword'), **dict.fromkeys(AXE_LAYERS, 'axe'),
+HELD = {**dict.fromkeys(SWORD_LAYERS + SHORT_LAYERS, 'sword'), **dict.fromkeys(AXE_LAYERS, 'axe'),
         **dict.fromkeys(daggers3p.LAYERS, 'sword'), **blunts3p.HELD}
 # the bard's instruments (playing.py), each drawn in its own playing alone
 INSTRUMENT_LAYERS = tuple(playing.KIND_OF.values())
@@ -671,9 +674,11 @@ def build_layers(body, classify, want=None):
     out += [Layer(f'crossbow_{metal}', holder, obs, classify) for metal, obs in made.items()]
     for kind, build in (('sword', build_sword), ('axe', build_axe)):   # a body holding every metal's, each a layer
         holder = Bare(body, kind)
-        made = {metal: build(holder.M, metal) for metal in bows.METALS}
+        made = {f'{kind}_{metal.lower()}': build(holder.M, metal) for metal in bows.METALS}
+        if kind == 'sword':   # and each short sword of the owner's
+            made |= {f'sword_{m.lower()}_short': build_sword(holder.M, m, short=True) for m in SHORT_METALS}
         holder.arm_held([ob for obs in made.values() for ob in obs])
-        out += [Layer(f'{kind}_{metal.lower()}', holder, obs, classify) for metal, obs in made.items()]
+        out += [Layer(name, holder, obs, classify) for name, obs in made.items()]
     # a body holding every metal's dagger, mace, flail and warhammer, each a layer in its own colours
     holder = Bare(body, 'sword')
     made = {f'dagger_{metal.lower()}': daggers3p.build(metal) for metal in daggers3p.METALS} | blunts3p.build_all()

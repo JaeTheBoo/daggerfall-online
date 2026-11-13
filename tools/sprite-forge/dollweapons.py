@@ -39,6 +39,7 @@ TEMPLATES = {
     125: ('flail', 8, False), 126: ('warhammer', 25, False), 127: ('battleaxe', 0, True),
     128: ('battleaxe', 24, False), 129: ('shortbow', 16, False), 130: ('longbow', 11, False),
 }
+SHORT_BLADES = (116, 117)   # the Shortsword and the Wakazashi: a metal's short sword, where it has one (gear.py)
 BAND = 2.0          # texels either side of the axis a weapon's haft or grip is read in
 HAND_HALF = 3.0     # the fist's half width across the weapon, where the fingers cut it
 
