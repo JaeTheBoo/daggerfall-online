@@ -45,8 +45,9 @@ test('gs wire: an ask may name its foe’s marks: an elite and the mask of its t
   assert.deepEqual(readGsStand({ ...base, cp: 3, q: 1 }), { ...plain, champion: 3, quest: true });
   assert.deepEqual(readGsStand({ ...base, q: 1 }), { ...plain, quest: true });
   assert.deepEqual(readGsStand({ ...base, wl: 1 }), { ...plain, wild: true }, 'built by its page as a foe of the wilds');
+  assert.deepEqual(readGsStand({ ...base, cy: 1 }), { ...plain, carry: true }, 'an ask for a body its character carries');
   // a mark is one word, in its own shape: an elite or a champion and never both, traits on an elite alone
-  for (const bad of [{ z: 0 }, { z: 2 }, { q: 0 }, { q: 2 }, { wl: 0 }, { wl: 2 }, { cp: -1 }, { cp: 1.5 }, { cp: 0x10000 }, { bt: 3 }, { z: 1, cp: 1 }, { z: 1, bt: -1 }, { z: 1, bt: 0x10000 }])
+  for (const bad of [{ z: 0 }, { z: 2 }, { q: 0 }, { q: 2 }, { wl: 0 }, { wl: 2 }, { cy: 0 }, { cy: 2 }, { cp: -1 }, { cp: 1.5 }, { cp: 0x10000 }, { bt: 3 }, { z: 1, cp: 1 }, { z: 1, bt: -1 }, { z: 1, bt: 0x10000 }])
     assert.equal(readGsStand({ ...base, ...bad }), null, JSON.stringify(bad));
 });
 

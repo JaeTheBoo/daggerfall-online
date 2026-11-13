@@ -204,7 +204,7 @@ test('nothing is written under an open window: the room’s word waits, and the 
   assert.deepEqual([p.sent.map((f) => f.w.q[0].p), p.entity.items.length, names(p.foe.entity.items)], [[0], 0, []]);
 });
 
-test('the socket closing gives nothing without a verdict, and no list is the server’s any more: every body holds nothing', () => {
+test('the socket closing gives nothing without a verdict and sets every body aside: shut and empty, until the next room’s list is laid on it', () => {
   const p = rig();
   p.serve([DAGGER, SWORD]);
   p.bodies.fell(p.foe);
@@ -212,10 +212,16 @@ test('the socket closing gives nothing without a verdict, and no list is the ser
   assert.deepEqual([names(p.foe.entity.items), p.entity.items.length], [['Shortsword'], 0]);
   p.bodies.stop();
   assert.deepEqual([names(p.foe.entity.items), p.entity.items.length, p.bodies.pending], [[], 0, 0]);
-  assert.deepEqual([p.foe._gsBody, p.bodies.holds(p.foe), p.bodies.of(p.foe)], [false, false, null]);
+  assert.deepEqual([p.foe._gsBody, p.bodies.holds(p.foe), p.bodies.of(p.foe), p.foe._gsCarry, p.foe.corpseDisabled], [null, false, null, true, true]);
   // a verdict that comes after lands nothing
   p.verdict(id, 1, { x: [0] });
   assert.deepEqual([names(p.foe.entity.items), p.entity.items.length], [[], 0]);
+  // the next room holds the foe under another number, and says what its body still holds
+  p.foe._gs = 9;
+  p.lane.bases.set('enc:9', p.lane.bases.get('enc:3'));
+  p.bodies.loot({ l: [{ ...p.word({ x: [0] }), k: 'enc:9' }] });
+  assert.equal(p.bodies.fell(p.foe), true);
+  assert.deepEqual([names(p.foe.entity.items), p.foe.corpseDisabled, p.foe._gsCarry, p.foe._gsBody], [['Shortsword'], false, false, 'enc:9']);
 });
 
 test('a record that says the foe stands lets the body go only after the grace, to hold nothing, and never one whose list is shown', () => {
@@ -272,4 +278,5 @@ test('a quest’s own pieces stay on the body: kept as the foe falls, shown besi
   assert.deepEqual(names(p.foe.entity.items), ['Seal']);
   p.bodies.stop();
   assert.deepEqual(names(p.foe.entity.items), ['Seal'], 'a body let go keeps what its quest put on it');
+  assert.deepEqual([p.foe.corpseDisabled, p.foe._gsShut, p.foe._gsCarry], [false, false, true], 'and, set aside, stays open for it');
 });

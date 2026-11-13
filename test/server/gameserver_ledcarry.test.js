@@ -1,0 +1,216 @@
+// A seat's led foes and their bodies carried to the next room its character stands in (game-server/src/ledCarry.js,
+// restEncounters.js stand). A cell of the open world is a room of its own, so a walk over a cell's edge is a leave
+// and a join: the foe at the player's heels keeps the health it had, and the body behind keeps its list.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { loadGameFiles, dungeonLevel } from '../../game-server/src/levels.js';
+import { RoomFoes } from '../../game-server/src/foes.js';
+import { parkLed, takeCarried, putCarried, LED_CARRY_MAX, LED_CARRY_MS } from '../../game-server/src/ledCarry.js';
+import { openSeatEvents } from '../../game-server/src/seatEvents.js';
+
+const ARENA2 = process.env.ARENA2_PATH;
+const files = ARENA2 ? loadGameFiles(ARENA2) : null;
+const CEMETERY = 'dungeon:m131233';
+const RAT = 0;
+const BAT = 3;
+const WALL = 1_700_000_000_000;
+
+// ---- the carries themselves, on a room of plain data ----
+const carrier = (account = 'acct-1') => ({ account, events: { carry: { foes: null } } });
+const ledFoe = (n, more = {}) => ({ led: true, asker: 'acct-1', askN: n, i: n + 100, rec: { mobileType: RAT }, builtLevel: 5, dead: false, entity: { health: 7, maxHealth: 20 }, ai: { feet: [1, 2, 3], yaw: 0.5 }, ...more });
+const plainRoom = (list, boxes = {}) => ({ rest: { byId: new Map(list.map((f) => [f.i, f])) }, loot: { carryOut: (canon) => boxes[canon] ?? null } });
+
+test('led carry: a leaving seat carries the foes it asked for that stand, and its bodies only from a room it leaves empty', () => {
+  const body = ledFoe(2, { dead: true });
+  const list = [ledFoe(1), body, ledFoe(3, { dead: true }), ledFoe(4, { asker: 'acct-2' }), ledFoe(5, { led: false }), ledFoe(6, { rec: null })];
+  const room = plainRoom(list, { [`enc:${body.i}`]: { terms: {}, pos: [1, 2, 3] } });
+  const seat = carrier();
+  // another seat stays: the bodies lie on for it
+  assert.equal(parkLed(room, seat, false, WALL), 1);
+  assert.deepEqual(seat.events.carry.foes, [{ n: 1, rec: { mobileType: RAT }, level: 5, health: 7, maxHealth: 20, dead: false, feet: [1, 2, 3], yaw: 0.5, quest: false, box: null, at: WALL }]);
+  // the room is left empty: a body goes with its box, and one with no box left has nothing to carry
+  seat.events.carry.foes = null;
+  assert.equal(parkLed(room, seat, true, WALL), 2);
+  assert.deepEqual(seat.events.carry.foes.map((e) => [e.n, e.dead, e.box?.pos ?? null]), [[1, false, null], [2, true, [1, 2, 3]]]);
+  // a seat with no carries, a visitor's, carries nothing
+  assert.equal(parkLed(room, { account: 'acct-1' }, true, WALL), 0);
+  assert.equal(parkLed(room, { account: 'acct-1', events: {} }, true, WALL), 0);
+  assert.equal(parkLed(null, seat, true, WALL), 0);
+});
+
+test('led carry: what the character carried before and never asked for is kept while it is young, the newest first, and no more than the most', () => {
+  const seat = carrier();
+  const old = { n: 50, at: WALL - LED_CARRY_MS, dead: false };
+  const young = { n: 51, at: WALL - LED_CARRY_MS + 1, dead: false };
+  const again = { n: 1, at: WALL - 5, dead: false, health: 99 };
+  seat.events.carry.foes = [old, young, again];
+  parkLed(plainRoom([ledFoe(1), ledFoe(2)]), seat, true, WALL);
+  assert.deepEqual(seat.events.carry.foes.map((e) => [e.n, e.health ?? null]), [[1, 7], [2, 7], [51, null]], 'the room’s own first, the same number once, the old one dropped');
+  // the most a character carries
+  const many = Array.from({ length: LED_CARRY_MAX + 3 }, (_, k) => ledFoe(k + 1));
+  assert.equal(parkLed(plainRoom(many), seat, true, WALL), LED_CARRY_MAX);
+  assert.deepEqual([seat.events.carry.foes[0].n, seat.events.carry.foes.at(-1).n], [1, LED_CARRY_MAX]);
+});
+
+test('led carry: a carried foe is taken out by its ask’s number once, one kept too long is none, and one put back is found first', () => {
+  const seat = carrier();
+  seat.events.carry.foes = [{ n: 1, at: WALL }, { n: 2, at: WALL - LED_CARRY_MS }, { n: 3, at: WALL }];
+  assert.equal(takeCarried(seat, 9, WALL), null);
+  assert.equal(takeCarried(seat, 2, WALL), null, 'kept too long');
+  assert.deepEqual(seat.events.carry.foes.map((e) => e.n), [1, 3], 'and gone all the same');
+  const one = takeCarried(seat, 1, WALL + LED_CARRY_MS - 1);
+  assert.equal(one.n, 1);
+  assert.equal(takeCarried(seat, 1, WALL), null, 'once');
+  putCarried(seat, one);
+  assert.deepEqual(seat.events.carry.foes.map((e) => e.n), [1, 3]);
+  seat.events.carry.foes = Array.from({ length: LED_CARRY_MAX }, (_, k) => ({ n: 100 + k, at: WALL }));
+  putCarried(seat, one);
+  assert.deepEqual([seat.events.carry.foes.length, seat.events.carry.foes[0].n], [LED_CARRY_MAX, 1]);
+  // a seat with no carries
+  assert.equal(takeCarried({}, 1, WALL), null);
+  putCarried({}, one);
+});
+
+// ---- two rooms of the server's, and a seat that leaves one for the other ----
+/** A seat whose body the server believes stands at `pos`, and what it was sent. With `store`, a room table's
+ *  carries, it plays a realm character: each seat of the account goes on with the one set of carries. */
+const seatAt = (pos, store, account = 'acct-1') => {
+  const sent = [];
+  const seat = { rid: `rid-${account}-${Math.random()}`, account, ci: 'r0123456789abcdef0123', name: account, sheet: null, level: 5, shadow: { anchored: true, motor: { pos: [...pos] } }, send: (f) => sent.push(f), sent };
+  if (store) openSeatEvents(seat, () => {}, store);
+  return seat;
+};
+async function roomAt(wall = WALL) {
+  const foes = new RoomFoes({ level: dungeonLevel(files, CEMETERY), log: () => {} });
+  await foes.stand(5);
+  foes.loot.clock = () => wall;
+  return foes;
+}
+const ask = (n, p, more = {}) => ({ n, t: RAT, p: [...p], y: null, gender: 'unspecified', passive: false, led: true, ...more });
+/** The seat's blows on foe `i` of `foes` until the server calls its death. */
+const kill = (foes, seat, f) => {
+  f.entity.health = 0.001;
+  for (let t = 4000; !f.dead && t < 60_000; t += 1000) foes.hit(seat, { i: f.i, kind: 'melee', dmg: 0, xs: true }, t);
+  assert.equal(f.dead, true);
+};
+
+test('led carry: a wounded foe stands in the next room at the health it had, and only for an ask that names the same foe', { skip: !files }, async () => {
+  const first = await roomAt();
+  const spot = [...first.foes[0].ai.feet];
+  const store = new Map();
+  const seat = seatAt(spot, store);
+  const carry = seat.events.carry;
+  const rat = await first.askStand(seat, ask(4, spot), 1000).stood;
+  const elite = await first.askStand(seat, ask(5, spot, { elite: true, traits: 1 }), 1000).stood;
+  const whole = rat.entity.maxHealth;
+  rat.entity.health = 3;
+  elite.entity.health = 2;
+  assert.equal(first.ledLeft(seat, true), 2);
+  assert.deepEqual([first.rest.size, carry.foes.map((e) => [e.n, e.health, e.dead])], [0, [[4, 3, false], [5, 2, false]]]);
+  // the next room: the same ask finds the foe it carried
+  const next = await roomAt();
+  const there = seatAt(spot, store);
+  const again = await next.askStand(there, ask(4, spot, { y: 1.25 }), 1000).stood;
+  assert.deepEqual([again.entity.health, again.entity.maxHealth, again.led, again.askN, again.ai.yaw, again.i], [3, whole, true, 4, 1.25, 1]);
+  assert.deepEqual(there.sent, [{ t: 'stood', n: 4, i: 1 }]);
+  assert.deepEqual(carry.foes.map((e) => e.n), [5], 'and it is carried no more');
+  // a number its page uses again for a plain foe is another foe: it stands whole, and the elite is carried no more
+  const plain = await next.askStand(there, ask(5, spot), 1000).stood;
+  assert.deepEqual([plain.entity.health === plain.entity.maxHealth, plain.entity.eliteFoe === true, carry.foes.length], [true, false, 0]);
+  // and so is another species under the number
+  next.ledLeft(there, true);
+  assert.deepEqual(carry.foes.map((e) => [e.n, e.health]), [[4, 3], [5, plain.entity.health]]);
+  const third = await roomAt();
+  const bat = await third.askStand(seatAt(spot, store), ask(4, spot, { t: BAT }), 1000).stood;
+  assert.deepEqual([bat.t, bat.entity.health === bat.entity.maxHealth, carry.foes.map((e) => e.n)], [BAT, true, [5]]);
+  // a foe that stood when its room was left is no body: an ask for it as one finds nothing, and it is carried no more
+  assert.equal(third.askStand(seatAt(spot, store), ask(5, spot, { carry: true }), 1000).refused, 'nothing carried');
+  assert.equal(carry.foes.length, 0);
+});
+
+test('led carry: a carried foe the room cannot place yet stays carried for the next ask, and one carried too long ago stands whole', { skip: !files }, async () => {
+  const first = await roomAt();
+  const spot = [...first.foes[0].ai.feet];
+  const store = new Map();
+  const seat = seatAt(spot, store);
+  const carry = seat.events.carry;
+  const rat = await first.askStand(seat, ask(4, spot), 1000).stood;
+  rat.entity.health = 3;
+  first.ledLeft(seat, true);
+  const next = await roomAt();
+  const there = seatAt(spot, store);
+  assert.equal(next.askStand(there, ask(4, [spot[0] + 5000, spot[1], spot[2]]), 1000).refused, 'outside the walls');
+  assert.deepEqual(carry.foes.map((e) => [e.n, e.health]), [[4, 3]], 'still carried');
+  assert.equal((await next.askStand(there, ask(4, spot), 1000).stood).entity.health, 3);
+  // kept too long: the ask stands a new foe
+  const again = next.rest.get(1);
+  again.entity.health = 2;
+  next.ledLeft(there, true);
+  const late = await roomAt(WALL + LED_CARRY_MS);
+  const fresh = await late.askStand(seatAt(spot, store), ask(4, spot), 1000).stood;
+  assert.deepEqual([fresh.entity.health === fresh.entity.maxHealth, carry.foes.length], [true, 0]);
+  // a visitor's seat has no carries: its foes go with the room, as they did
+  const visitor = seatAt(spot, null, 'acct-2');
+  const theirs = await late.askStand(visitor, ask(7, spot), 1000).stood;
+  theirs.entity.health = 1;
+  assert.equal(late.ledLeft(visitor, true), 1);
+  const back = await roomAt();
+  const built = await back.askStand(seatAt(spot, null, 'acct-2'), ask(7, spot), 1000).stood;
+  assert.equal(built.entity.health, built.entity.maxHealth);
+});
+
+test('led carry: a body goes with its box from a room left empty, and lies again in the next for an ask that names it a body', { skip: !files }, async () => {
+  const first = await roomAt();
+  const spot = [...first.foes[0].ai.feet];
+  const store = new Map();
+  const seat = seatAt(spot, store);
+  const carry = seat.events.carry;
+  const rat = await first.askStand(seat, ask(4, spot, { quest: true }), 1000).stood;
+  kill(first, seat, rat);
+  const box = first.loot.boxes.get('enc:1');
+  const list = first.loot.carryOut('enc:1').base;
+  box.state.taken.add(0);
+  first.ledLeft(seat, true);
+  assert.deepEqual([first.rest.size, carry.foes.length, carry.foes[0].dead, carry.foes[0].box.taken], [0, 1, true, [0]]);
+  assert.deepEqual(structuredClone(carry.foes), carry.foes, 'plain data, for any thread');
+  // the next room: an ask that calls it a foe stands a new one, and the body stays carried
+  const next = await roomAt();
+  const there = seatAt([spot[0] + 30, spot[1], spot[2]], store);
+  const fresh = await next.askStand(there, ask(4, spot), 1000).stood;
+  assert.deepEqual([fresh.dead === true, fresh.i, carry.foes.length], [false, 1, 1]);
+  // an ask that calls it a body lays it where it lay, wherever its asker stands, with what was taken still taken
+  const body = await next.askStand(there, ask(4, [spot[0] + 5000, spot[1], spot[2]], { carry: true }), 1000).stood;
+  const laid = next.loot.boxes.get(`enc:${body.i}`);
+  assert.deepEqual([body.dead, body.entity.health, body.i, body.ai.feet.map(Math.round), carry.foes.length], [true, 0, 2, rat.ai.feet.map(Math.round), 0]);
+  assert.deepEqual([[...laid.state.taken], laid.base.h, laid.base.items.length], [[0], list.h, list.items.length], 'the same list, less what was taken');
+  assert.deepEqual([laid.only, body.quest], ['acct-1', true], 'and a quest’s foe’s body is still its asker’s alone');
+  // another species under the number is no body of the server's
+  next.ledLeft(there, true);
+  const third = await roomAt();
+  assert.equal(third.askStand(seatAt(spot, store), ask(4, spot, { t: BAT, carry: true }), 1000).refused, 'nothing carried');
+});
+
+test('led carry: with another seat in the room a body stays where it lies, and it is its asker’s again when that account asks for it there', { skip: !files }, async () => {
+  const room = await roomAt();
+  const spot = [...room.foes[0].ai.feet];
+  const store = new Map();
+  const seat = seatAt(spot, store);
+  const carry = seat.events.carry;
+  const rat = await room.askStand(seat, ask(4, spot), 1000).stood;
+  const live = await room.askStand(seat, ask(5, spot), 1000).stood;
+  kill(room, seat, rat);
+  room.frame(1500, true);
+  // I leave, and another seat stays: the foe that stands goes with me, the body lies on
+  assert.equal(room.ledLeft(seat, false), 1);
+  assert.deepEqual([[...room.rest.byId.keys()], room.loot.boxes.has('enc:1'), carry.foes.map((e) => e.n)], [[rat.i], true, [live.askN]]);
+  // another account's ask for it finds nothing, and so does mine under another species
+  assert.equal(room.askStand(seatAt(spot, store, 'acct-2'), ask(4, spot, { carry: true }), 2000).refused, 'nothing carried');
+  assert.equal(room.askStand(seatAt(spot, store), ask(4, spot, { t: BAT, carry: true }), 2000).refused, 'nothing carried');
+  // I come back on a new seat: the body is told to it as its own
+  const back = seatAt(spot, store);
+  const found = await room.askStand(back, ask(4, spot, { carry: true }), 2000).stood;
+  assert.equal(found, rat);
+  assert.deepEqual([rat.askSeat === back, back.sent], [true, [{ t: 'stood', n: 4, i: rat.i }]]);
+  const told = room.frame(3000, false).x.find((r) => r.i === rat.i);
+  assert.deepEqual([told.an, told.ao, told.ld, told.d], [4, back.rid, 1, 1], 'named again on the room’s stream');
+});

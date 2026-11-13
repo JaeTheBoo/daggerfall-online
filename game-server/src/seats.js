@@ -322,7 +322,7 @@ export function seatLeave(rooms, seat, nowMs, log) {
   seat.left = true;
   const foes = rooms.get(seat.roomKey)?.foes;
   // a led foe is its page's to move: with its seat gone it is nobody's
-  foes?.ledGone(seat);
+  foes?.ledLeft(seat, (rooms.get(seat.roomKey)?.players.size ?? 0) <= 1);
   rooms.leave(seat.roomKey, seat, nowMs);
   sendUses(seat, nowMs, true);
   seatLeft(seat);

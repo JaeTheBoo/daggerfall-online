@@ -23,6 +23,8 @@ import { bossTraitMask } from '../../src/systems/bossTraits.js';
 import { rollContainerBase } from '../../src/scenes/roomBaseRoll.js';
 import { asOnlinePage } from '../../game-server/src/lootRolls.js';
 import { onLocationGround } from '../../game-server/src/wilds.js';
+import { LED_CARRY_MS } from '../../game-server/src/ledCarry.js';
+import { carryIn, carryOut } from '../../game-server/src/seatEvents.js';
 import { longitudeLatitudeToMapPixel } from '../../src/formats/mapsFile.js';
 import { locationWorldRect } from '../../src/world/streamingWorld.js';
 import { skyClassicMinutes, wallMsForSkyMinutes } from '../../src/net/skyLaw.js';
@@ -131,14 +133,15 @@ async function held(J, pool, foe, me, senses, ms = 100) {
  * A page and a server joined by one socket. `reach` is the server's (src/net/gsReach.js): a room it does not hold is
  * closed as the real server closes it. Answers the two ends and the clock they share.
  */
-function joined(t, { reach = 'all', room = CELL, placeOf = (key) => fieldLevel(files, key), modes = { mode: 'exterior' }, collider = floor(), start = [0, 0, 0], world = toWorld, glyphs = undefined } = {}) {
+function joined(t, { reach = 'all', room = CELL, placeOf = (key) => fieldLevel(files, key), modes = { mode: 'exterior' }, collider = floor(), start = [0, 0, 0], world = toWorld, glyphs = undefined, realm = false } = {}) {
   const was = { play3d: audio.play3d, playOneShot: audio.playOneShot };
   audio.play3d = () => {};
   audio.playOneShot = () => {};
   t.after(() => Object.assign(audio, was));
   _resetServedSwings();
   const lines = [];
-  const rooms = new RoomTable({ placeOf, log: (l) => lines.push(l) });
+  // `realm`: the seat plays a realm character, whose carries the table keeps from room to room (seatEvents.js)
+  const rooms = new RoomTable({ placeOf, log: (l) => lines.push(l), ...(realm ? { onEvent: () => {} } : {}) });
   const clock = { now: 1000 };
   const server = { seat: null, heard: [], sockets: 0 };
   class Bridge {
@@ -156,7 +159,7 @@ function joined(t, { reach = 'all', room = CELL, placeOf = (key) => fieldLevel(f
       // the hello, as gameServer.js takes it: a room past the server's reach is closed, any other is seated
       if (!roomAccepted(f.room, reach)) return void queueMicrotask(() => this.onclose?.({ code: CLOSE_ROOM_SHUT, reason: 'room not served here' }));
       const conn = { send: (out) => (server.heard.push(out), this.onmessage?.({ data: JSON.stringify(out) })), close: (code, why) => this.onclose?.({ code, reason: why }), open: () => true };
-      server.seat = this.seat = seatPlayer({ rooms, conn, roomKey: f.room, who: { s: 'acct', n: 'Tester', ...(glyphs ? { g: glyphs } : {}) }, hello: f, log: (l) => lines.push(l), clock: () => clock.now, foes: true, vitals: 'enforce' });
+      server.seat = this.seat = seatPlayer({ rooms, conn, roomKey: f.room, who: { s: 'acct', n: 'Tester', ...(realm ? { rc: 1, ci: 'r0123456789abcdef0123' } : {}), ...(glyphs ? { g: glyphs } : {}) }, hello: f, log: (l) => lines.push(l), clock: () => clock.now, foes: true, vitals: 'enforce' });
     }
     /** The page lets the socket go: its seat leaves the room, as a closed socket's does. */
     close() {
@@ -841,8 +844,8 @@ test('cell, both ends: a watchman the player fells carries the server’s list f
 const BEAST = 7;
 /** A page in a cell with its pool of foes stepping, ready to stand one. `world` lays the page's scene on the
  *  world somewhere else, and `rig` is the pool's own terms (the hour, whether the player is on a location's ground). */
-async function cellPool(t, { world = undefined, rig = {} } = {}) {
-  const J = joined(t, world ? { world } : {});
+async function cellPool(t, { world = undefined, rig = {}, realm = false } = {}) {
+  const J = joined(t, { ...(world ? { world } : {}), realm });
   await J.knock();
   J.frame();
   const room = J.rooms.get(CELL);
@@ -876,21 +879,30 @@ async function cellPool(t, { world = undefined, rig = {} } = {}) {
     const ask = J.server.sock.sent.filter((s) => s.t === 'stand').find((s) => s.n === ledNumberOf(f));
     return { f, theirs: room.foes.rest.get(f._gs), ask };
   };
-  /** My blows until the server calls `f`'s death, then the frames that bring its body's list. */
-  const fell = (f) => {
-    const theirs = room.foes.rest.get(f._gs);
+  /** My blows until the server calls `f`'s death in the room the page stands in, then the frames that bring its
+   *  body's list. `roll`: the server's roll for it is given, a dagger and 25 gold. */
+  const fell = (f, { roll = false } = {}) => {
+    const here = J.rooms.get(J.session.room);
+    const theirs = here.foes.rest.get(f._gs);
     theirs.entity.health = 0.001;
     for (let k = 0; k < 60 && !theirs.dead; k++) {
       J.frame(1500);
       pool.resolvePlayerHit(weaponOver([f]), [me[0], me[1] + 1.6, me[2]], [1, 0, 0], me, () => true, () => {});
     }
     assert.equal(theirs.dead, true, J.lines.join('\n'));
-    const box = room.foes.loot.boxes.get(`enc:${f._gs}`);
+    const box = roll ? rollOf(here, `enc:${f._gs}`) : here.foes.loot.boxes.get(`enc:${f._gs}`);
     J.frame(150);
     J.frame(150);
     return box;
   };
-  return { J, room, pool, me, stand, fell };
+  /** The page's frames until the server holds `f`, as after a room change. */
+  const hold = (f) => held(J, pool, f, me, senses);
+  /** One frame of the page with its pool stepping. */
+  const step = (ms = 100) => {
+    pool.update(0.001, me, [me[0], me[1] + 1.6, me[2]], senses);
+    J.frame(ms);
+  };
+  return { J, room, pool, me, stand, fell, hold, step };
 }
 
 test('cell, both ends: an elite and a champion the page stands are held as what they are: the server wears the page’s marks, and rolls each body’s list by them', { skip }, async (t) => {
@@ -1111,4 +1123,139 @@ test('cell, both ends: on a town’s ground no foe is scaled, whatever an ask sa
     assert.equal((beast.theirs.entity.progression?.place ?? 0) > 0, wilds);
     seatLeave(J.rooms, J.server.seat, J.clock.now, () => {});
   }
+});
+
+// ---- over a cell's edge (game-server/src/ledCarry.js): a realm character's foes and bodies go with it ----
+const namesOf = (list) => list.map((it) => it.name);
+/** The page's window on a body of `pool`: the piece `choose` names taken out of it, and the window shut. */
+const takerOf = (J, pool, f) => {
+  const w = lootWindow({ entity: J.pe });
+  return (choose) => {
+    pool.takeLoot(pool.corpseKeyOf(f), () => {}, (hooks) => w.open(hooks));
+    const got = w.take(choose);
+    w.close();
+    return got;
+  };
+};
+
+test('cell, both ends: a realm character’s wounded foe goes with it over a cell’s edge: the next room stands it at the health it had, and its fall there leaves the server’s list', { skip }, async (t) => {
+  const { J, me, stand, fell, hold } = await cellPool(t, { realm: true });
+  const { f: beast, theirs } = await stand(BEAST, [me[0] + 0.8, me[1], me[2]]);
+  theirs.entity.health = Math.max(2, Math.floor(theirs.entity.maxHealth / 3));
+  J.frame(150);
+  J.frame(150);
+  const wounded = beast.entity.health;
+  const whole = theirs.entity.maxHealth;
+  assert.ok(wounded < whole && wounded === theirs.entity.health);
+  // over the edge: a new room on the server, a new seat, and the foe at its heels
+  J.session.room = NEXT;
+  await J.knock();
+  await J.rooms.get(NEXT).foes.ready;
+  assert.deepEqual([beast._gs ?? null, J.rooms.get(CELL)?.foes.rest.size ?? 0], [null, 0], 'the old room let it go');
+  // it rides the character's carries as plain data, the wilds' terms it was built by with it, for any thread to take
+  const carry = [...J.rooms.carries.values()][0];
+  assert.deepEqual([carry.foes.length, carry.foes[0].dead, carry.foes[0].health, typeof carry.foes[0].rec.street?.wilds], [1, false, wounded, 'object']);
+  assert.deepEqual(carryIn(structuredClone(carryOut(carry))).foes, carry.foes, 'through another thread and back');
+  await hold(beast);
+  const again = J.rooms.get(NEXT).foes.rest.get(beast._gs);
+  assert.ok(again, `asked for again in the next cell\n${J.lines.join('\n')}`);
+  assert.deepEqual([again.entity.health, again.entity.maxHealth], [wounded, whole], 'the next room stands it as it was, not whole');
+  J.frame(50);
+  J.frame(150);
+  assert.equal(beast.entity.health, wounded);
+  // it falls there by the server's word, and its body is the server's list
+  fell(beast, { roll: true });
+  assert.deepEqual([beast.dead, namesOf(beast.entity.items).slice(0, 2)], [true, ['Dagger', 'Gold Pieces']], J.lines.join('\n'));
+  assert.equal(J.lines.some((l) => /closed:|threw/.test(l)), false, J.lines.join('\n'));
+  seatLeave(J.rooms, J.server.seat, J.clock.now, () => {});
+});
+
+test('cell, both ends: a body a realm character leaves behind goes with it over the edge: the next room lays its list on it again, what was taken stays taken, and a take there is the server’s grant', { skip }, async (t) => {
+  const { J, pool, me, stand, fell, step } = await cellPool(t, { realm: true });
+  const { f: rat } = await stand(0, [me[0] + 0.8, me[1], me[2]]);
+  fell(rat, { roll: true });
+  assert.deepEqual(namesOf(rat.entity.items).slice(0, 2), ['Dagger', 'Gold Pieces']);
+  const take = takerOf(J, pool, rat);
+  const purse = J.pe.goldPieces ?? 0;
+  assert.ok(take((it) => it.name === 'Gold Pieces'));
+  J.frame(100);
+  J.frame(100);
+  assert.equal(J.pe.goldPieces ?? 0, purse + 25);
+  // over the edge: the body is set aside, and the character carries it as plain data any thread can take
+  J.session.room = NEXT;
+  await J.knock();
+  await J.rooms.get(NEXT).foes.ready;
+  assert.deepEqual([rat._gs ?? null, rat._gsCarry, rat.corpseDisabled, rat.entity.items.length], [null, true, true, 0], 'shut and empty until the next room has it');
+  const carry = [...J.rooms.carries.values()][0];
+  assert.deepEqual([carry.foes.length, carry.foes[0].dead], [1, true]);
+  assert.deepEqual(carryIn(structuredClone(carryOut(carry))).foes, carry.foes, 'through another thread and back');
+  // the next room lays the list on it again, less what was taken
+  for (let k = 0; k < 200 && !(rat._gs != null && rat.entity.items.length); k++) {
+    step();
+    await settle(10);
+  }
+  const next = J.rooms.get(NEXT);
+  const box = next.foes.loot.boxes.get(`enc:${rat._gs}`);
+  assert.ok(box && next.foes.rest.get(rat._gs)?.dead, `the body lies in the next room\n${J.lines.join('\n')}`);
+  assert.deepEqual([namesOf(rat.entity.items)[0], namesOf(rat.entity.items).includes('Gold Pieces'), rat.corpseDisabled, [...box.state.taken]], ['Dagger', false, false, [1]]);
+  assert.equal(carry.foes.length, 0, 'and the character carries it no more');
+  assert.ok(take((it) => it.name === 'Dagger'));
+  J.frame(100);
+  J.frame(100);
+  assert.ok(J.pe.items.find((it) => it.name === 'Dagger')?.uid, `the take there is the server’s grant\n${J.lines.join('\n')}`);
+  assert.equal(J.lines.some((l) => /closed:|threw/.test(l)), false, J.lines.join('\n'));
+  seatLeave(J.rooms, J.server.seat, J.clock.now, () => {});
+});
+
+test('cell, both ends: with another player still in the cell a body stays where it lies for that player, and its asker finds it again on coming back', { skip }, async (t) => {
+  const { J, room, me, stand, fell, step } = await cellPool(t, { realm: true });
+  const O = await otherSeat(J);
+  const { f: rat } = await stand(0, [me[0] + 0.8, me[1], me[2]]);
+  O.follow();
+  fell(rat, { roll: true });
+  O.follow();
+  const canon = `enc:${rat._gs}`;
+  // I step over the edge, and the other player stays
+  J.session.room = NEXT;
+  await J.knock();
+  await J.rooms.get(NEXT).foes.ready;
+  assert.deepEqual([room.foes.rest.size, room.foes.loot.boxes.has(canon)], [1, true], 'the body lies on in the room I left');
+  for (let k = 0; k < 14; k++) {
+    step();
+    await settle(10);
+  }
+  assert.deepEqual([rat._gs ?? null, rat._gsCarry, rat.entity.items.length, rat.corpseDisabled], [null, true, 0, true], 'the next room has no body for it');
+  assert.equal(J.server.sock.sent.filter((f) => f.t === 'stand' && f.cy === 1).length, 1, 'and is asked for it once');
+  // the other player takes the gold where the body lies
+  const box = room.foes.loot.boxes.get(canon);
+  O.say({ t: 'claim', w: { k: canon, g: box.terms.g, lv: box.terms.lv, tm: box.terms.tm, h: box.base.h, q: [{ id: roomClaimId(OTHER, mintSharedStamp(), 1), p: 1, n: 25, tm: box.terms.tm }] } });
+  assert.deepEqual([...box.state.taken], [1], J.lines.join('\n'));
+  // I come back: the body is mine to search again, and holds what is left
+  J.session.room = CELL;
+  await J.knock();
+  for (let k = 0; k < 200 && !(rat._gs != null && rat.entity.items.length); k++) {
+    step();
+    await settle(10);
+  }
+  assert.deepEqual([namesOf(rat.entity.items)[0], namesOf(rat.entity.items).includes('Gold Pieces'), rat.corpseDisabled], ['Dagger', false, false], J.lines.join('\n'));
+  seatLeave(J.rooms, O.seat, J.clock.now, () => {});
+  seatLeave(J.rooms, J.server.seat, J.clock.now, () => {});
+});
+
+test('cell, both ends: a body carried too long ago is no body of the server’s: it stays shut and empty, and no roll of the page’s takes its place', { skip }, async (t) => {
+  const { J, me, stand, fell, step } = await cellPool(t, { realm: true });
+  const { f: rat } = await stand(0, [me[0] + 0.8, me[1], me[2]]);
+  rat.entity.items.push({ ...PAGE_ROLL });
+  fell(rat, { roll: true });
+  J.session.room = NEXT;
+  await J.knock();
+  const next = J.rooms.get(NEXT);
+  await next.foes.ready;
+  next.foes.loot.clock = () => Date.now() + LED_CARRY_MS;
+  for (let k = 0; k < 14; k++) {
+    step();
+    await settle(10);
+  }
+  assert.deepEqual([rat._gs ?? null, rat.entity.items.length, rat.corpseDisabled, next.foes.rest.size], [null, 0, true, 0]);
+  seatLeave(J.rooms, J.server.seat, J.clock.now, () => {});
 });

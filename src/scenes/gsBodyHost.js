@@ -180,6 +180,23 @@ export function createGsBodies({ send, lane, entity, selfId = () => null, say = 
     bodies.delete(body.canon);
   }
 
+  /**
+   * A body set aside as its room is left. The server carries a seat's bodies to the room it stands in next
+   * (game-server/src/ledCarry.js), so the body is not let go for good: it keeps its quest's pieces, shows nothing
+   * of the server's, is shut where it holds nothing, and is marked to be asked for again (`_gsCarry`). A room that
+   * has no body for it leaves it so: it may lie in a room the player comes back to.
+   */
+  function park(body) {
+    const f = body.f;
+    const kept = (f.entity?.items ?? []).filter(isQuestPiece);
+    if (f.entity) f.entity.items = kept;
+    f._gsBody = null;
+    f._gsCarry = true;
+    f._gsShut = !kept.length;
+    f.corpseDisabled = f._gsShut;
+    bodies.delete(body.canon);
+  }
+
   /** What a pool's doors ask of a body the server's list is on (scenes/bodyLootHost.js, scenes/cityGuards.js). */
   const doorOf = (body) => ({
     /** The window over the body tells when it opens and closes: its takes are read as it closes. */
@@ -209,7 +226,9 @@ export function createGsBodies({ send, lane, entity, selfId = () => null, say = 
       if (f?._gs == null || !f.entity || f._gsBody === false || !lane()) return false;
       const canon = `enc:${f._gs}`;
       if (bodies.has(canon)) return bodies.get(canon).f === f;
-      if (f.corpseDisabled) return false;
+      // a body no one may search is left alone; one this keeper shut as it set it aside is its own to open
+      if (f.corpseDisabled && !f._gsShut) return false;
+      f._gsCarry = f._gsShut = false;
       const list = (f.entity.items ?? []).filter(isQuestPiece);
       // a body that holds its quest's pieces is open for them at once; any other is shut until the list comes
       const body = { f, canon, at: now(), word: null, base: null, bonus: null, list, seen: new Map(), filled: false, shut: !list.length, open: false, dirty: false, door: null };
@@ -271,14 +290,14 @@ export function createGsBodies({ send, lane, entity, selfId = () => null, say = 
       if (body?.f === f) release(body);
     },
     /**
-     * The socket closed or left the room. The server forgets a seat's held foes and their bodies as it goes, so
-     * no claim in flight is answered and no list is the server's any more: nothing comes to the pack without its
-     * verdict, and every body holds nothing from here.
+     * The socket closed or left the room. No claim in flight is answered there, so nothing comes to the pack
+     * without its verdict, and no list is that room's any more: every body is set aside (`park`) for the room the
+     * player stands in next, where the server may lay its list on it again.
      */
     stop() {
       for (const body of bodies.values()) if (body.filled && !body.open) settle(body);
       ledger.clear();
-      for (const body of [...bodies.values()]) release(body);
+      for (const body of [...bodies.values()]) park(body);
       words.clear();
     },
     /** How many claims wait for their verdict. */

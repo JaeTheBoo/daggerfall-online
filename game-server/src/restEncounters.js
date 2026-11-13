@@ -5,6 +5,7 @@
 // the dungeon's encounter table and the spot its own search round the asker's body, so a client says only that its
 // rest was broken, never what broke it or where.
 import { wildsTermsOf } from './wilds.js';
+import { takeCarried, putCarried } from './ledCarry.js';
 import { ENEMY_BASICS } from '../../src/characters/enemy/enemyBasics.js';
 import { chooseRandomEnemy, SPAWNER_ARMS } from '../../src/systems/encounters.js';
 import { encounterTable } from '../../src/characters/encounterTableDoor.js';
@@ -41,6 +42,14 @@ export const REST_ARM = SPAWNER_ARMS.dungeonRest;
  * try costs about a microsecond.
  */
 export const REST_SEARCH_TRIES = 256;
+
+/** Whether ask `ask` names the foe `carried` is: its species, and for a foe that stands the marks it wears. A page
+ *  numbers its foes afresh when it loads, so a number alone may name another foe than the one carried under it. */
+const sameFoe = (/** @type {any} */ carried, /** @type {any} */ ask) => {
+  const { mobileType, street } = carried.rec ?? {};
+  if (mobileType !== ask.t) return false;
+  return carried.dead || ((street?.eliteFoe === true) === (ask.elite === true) && (street?.champion ?? null) === (ask.champion ?? null));
+};
 
 /**
  * The rest encounters of one room's foes (foes.js RoomFoes), by the room's number for each: from 1, in the order they
@@ -225,11 +234,68 @@ export class RestEncounters {
    * @param {any} seat @param {{ n: number, t: number, p: number[], y: number|null, gender: string, passive: boolean }} ask @param {number} nowMs
    */
   stand(seat, ask, nowMs) {
+    // What its character carries from the room it left (ledCarry.js): that foe, with the health it has, or that
+    // body with its list, stands again here in place of a new one. The ask's own word of what it is counts for nothing.
+    const carried = takeCarried(seat, ask.n, this.room.loot.clock());
+    if (carried && carried.dead === (ask.carry === true) && sameFoe(carried, ask)) return this._standCarried(seat, ask, carried, nowMs);
+    // a body its page has not asked for as one stays carried; a foe its page calls a body fell there alone, and
+    // one its page asks for as another kind of foe is a number used again: both are carried no more
+    if (carried?.dead && !ask.carry) putCarried(seat, carried);
+    if (ask.carry) return this._standKept(seat, ask);
     return this._taken(
       seat,
       (body, who) => this._standRefusal(body, ask, who, nowMs),
       (who) => this._standNamed(who, ask, seat),
     );
+  }
+
+  /** A carried foe stood again: a body where it lay, with no ask of the room; a standing foe where its page leads
+   *  it, by the room's own checks. One the room cannot place yet goes back into the carries for the next ask. */
+  _standCarried(seat, ask, carried, nowMs) {
+    const answer = this._taken(
+      seat,
+      (body, who) => (carried.dead ? null : this._standRefusal(body, ask, who, nowMs)),
+      (who) => this._standAgain(who, ask, seat, carried),
+    );
+    if (answer.refused) putCarried(seat, carried);
+    return answer;
+  }
+
+  /** An ask for a body its seat left lying here while another seat stood in the room: the body is its asker's again. */
+  _standKept(seat, ask) {
+    const mine = seat.account ?? seat;
+    for (const f of this.byId.values()) {
+      if (!f.led || !f.dead || f.asker !== mine || f.askN !== ask.n || f.rec?.mobileType !== ask.t) continue;
+      f.askSeat = seat;
+      f.askSent = false;
+      return { stood: Promise.resolve(f) };
+    }
+    this.refused++;
+    return { refused: 'nothing carried' };
+  }
+
+  /** The carried foe built from what it was first built from, with the health it had, and a body with its box. */
+  async _standAgain(who, ask, seat, carried) {
+    const at = carried.dead ? carried.feet : ask.p;
+    const built = await this.room._build({ ...carried.rec, x: at[0], y: at[1], z: at[2] }, carried.level, null, true);
+    const foe = built && this.seq < GS_LOOT_NUMBER_MAX ? built : null;
+    if (!foe) return null;
+    foe.ai.yaw = carried.dead ? carried.yaw : (ask.y ?? carried.yaw);
+    const e = foe.entity;
+    e.maxHealth = carried.maxHealth;
+    e.health = carried.dead ? 0 : Math.min(carried.health, carried.maxHealth);
+    Object.assign(foe, { enc: true, asked: true, asker: who, askSeat: seat, askN: ask.n, led: true, i: ++this.seq, rec: carried.rec, builtLevel: carried.level });
+    if (e.eliteFoe === true || e.champion != null) foe.marks = { elite: e.eliteFoe === true, champion: e.champion != null ? (carried.rec.street?.champion ?? null) : null };
+    if (carried.quest) foe.quest = true;
+    if (carried.dead) {
+      foe.dead = true;
+      foe.ai.moving = false;
+      foe.killedMs = this.room.nowMs ?? 0;
+      if (carried.box) this.room.loot.carryIn(`enc:${foe.i}`, foe, carried.box);
+    }
+    this.byId.set(foe.i, foe);
+    this.stood++;
+    return foe;
   }
 
   /** The named foe built where it was asked and numbered among the room's encounters, or null where none stands. */
@@ -248,6 +314,8 @@ export class RestEncounters {
     if (!foe) return null;
     if (ask.y != null) foe.ai.yaw = ask.y;
     Object.assign(foe, { enc: true, asked: true, asker: who, askSeat: seat, askN: ask.n, led, i: ++this.seq });
+    // what it was built from, kept for the room its asker stands in next (ledCarry.js)
+    if (led) Object.assign(foe, { rec: record, builtLevel: level });
     // What it wears is what its body's list is rolled by (loot.js), and a quest's foe's body is its asker's alone.
     const { eliteFoe, champion } = foe.entity;
     if (eliteFoe === true || champion != null) foe.marks = { elite: eliteFoe === true, champion: champion != null ? ask.champion : null };
@@ -258,11 +326,12 @@ export class RestEncounters {
   }
 
   /** The led foes an account asked for are taken down: its page took one down (`only`), or its seat left the room.
-   *  A led foe is its page's to move, so with no page it is nobody's. Answers how many went. */
-  ledGone(who, only = null) {
+   *  A led foe is its page's to move, so with no page it is nobody's. With `bodiesStay` its bodies lie on, for the
+   *  seats still here. Answers how many went. */
+  ledGone(who, only = null, bodiesStay = false) {
     let gone = 0;
     for (const [i, f] of this.byId) {
-      if (!f.led || f.asker !== who || (only != null && i !== only)) continue;
+      if (!f.led || f.asker !== who || (only != null && i !== only) || (bodiesStay && f.dead)) continue;
       this.byId.delete(i);
       gone++;
     }

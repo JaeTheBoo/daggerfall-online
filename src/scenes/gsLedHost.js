@@ -74,6 +74,8 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
   const asked = new Map();
   const held = new Map();
   let reportedAt = -Infinity;
+  /** Which welcome this is: a body the room had nothing for is asked for again only in another. */
+  let welcomes = 0;
 
   /** Whether the server holds foes in the room the player's pools are stepping in. */
   const here = () => live && roomMode != null && modes?.mode === roomMode;
@@ -157,7 +159,30 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
   /** Every plain foe a pool stands that the server does not hold yet is asked for: as the pool first steps here,
    *  once the body was told, and again after a refusal's wait. */
   const askAll = (pool) => {
-    for (const f of pool.list()) if (!f.puppet && !f.dead && f._gs == null) door.stand(f, pool);
+    for (const f of pool.list()) {
+      if (f.puppet || f._gs != null) continue;
+      if (!f.dead) door.stand(f, pool);
+      else if (f._gsCarry && f._gsCarryNo !== welcomes) carry(f, pool);
+    }
+  };
+  /**
+   * A body of mine the server's list was on in the room I left. The server carries it with my character
+   * (game-server/src/ledCarry.js), so it is asked for here once, by the number its foe was asked with (`cy`): an
+   * ask that stands nothing new. The ask is noted before it is sent, so an answer that comes at once finds it.
+   * Answers whether it was asked.
+   */
+  const carry = (f, pool) => {
+    const at = here() && pool && f._gsAsk == null && bodyTold() ? inRoom(f.corpseMarker?.pos ?? f.ai.feet) : null;
+    const n = at ? pool.numberOf(f) : null;
+    if (n == null || asked.has(n)) return false;
+    f._gsAsk = n;
+    f._gsPool = pool;
+    asked.set(n, f);
+    if (send({ t: 'stand', n, m: f.mobileType, p: at, ld: 1, cy: 1 })) return true;
+    // the frame never left: the body is asked for again at the next report
+    asked.delete(n);
+    f._gsAsk = null;
+    return false;
   };
   const forget = () => {
     bodies.stop();
@@ -173,6 +198,7 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
      *  the server, so every foe is the page's own until it is asked for again. */
     welcome(on, room = null) {
       forget();
+      welcomes++;
       roomMode = modeOfRoom(room);
       live = on === true && roomMode != null;
       setLedHost(live ? { doorOf: () => (here() ? door : null) } : null);
@@ -184,12 +210,19 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
       if (!f) return false;
       if (Number.isInteger(frame.i) && frame.i > 0) {
         hold(f, frame.i, f._gsPool, true);
+        // a body the server carried here lies dead by the server's word: its list is laid on it again
+        if (f.dead) f._gsDead = true;
         waits.delete(f);
         return true;
       }
-      // refused: the foe stays the page's own, and is asked for again after a wait that doubles
       asked.delete(frame.n);
       f._gsAsk = null;
+      // this room has no body for it: it stays set aside, and is asked for again in the next room
+      if (f.dead) {
+        f._gsCarryNo = welcomes;
+        return true;
+      }
+      // refused: the foe stays the page's own, and is asked for again after a wait that doubles
       const tries = (waits.get(f)?.tries ?? 0) + 1;
       waits.set(f, { tries, at: now() + Math.min(LED_ASK_AGAIN_MOST_MS, LED_ASK_AGAIN_MS * 2 ** (tries - 1)) });
       return true;

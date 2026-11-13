@@ -1,0 +1,66 @@
+// A seat's led foes and their bodies, carried to the next room the character stands in. A cell of the open world is
+// a room of its own, so a player who walks over a cell's edge leaves one room and joins the next. Its foes went with
+// the room: the one at its heels was built again whole, and the body behind it lost its list. Here they ride the
+// character's carries (seatEvents.js), which the room table keeps between seats and the pool hands from thread to
+// thread: each as plain data, stood again when its page asks for it by the number it asked with.
+
+/** The most foes and bodies a character carries; the newest are kept. */
+export const LED_CARRY_MAX = 24;
+/** How long a carried foe or body is kept for its page to ask for, on the wall clock. */
+export const LED_CARRY_MS = 10 * 60_000;
+
+/** One led foe as plain data: what it was built from, the health it has, and its body's box when it lies dead. */
+function carriedOf(/** @type {any} */ room, /** @type {any} */ f, /** @type {number} */ wallMs) {
+  return {
+    n: f.askN,
+    rec: f.rec,
+    level: f.builtLevel,
+    health: f.entity.health,
+    maxHealth: f.entity.maxHealth,
+    dead: f.dead === true,
+    feet: [f.ai.feet[0], f.ai.feet[1], f.ai.feet[2]],
+    yaw: f.ai.yaw ?? 0,
+    quest: f.quest === true,
+    box: f.dead ? room.loot.carryOut(`enc:${f.i}`) : null,
+    at: wallMs,
+  };
+}
+
+/**
+ * The seat is leaving `room` (the room's foes): the led foes it asked for go into its character's carries. A foe
+ * that stands always goes. A body goes when `alone`, with no other seat in the room to take from it; else it stays
+ * where it lies, and its asker finds it there again. What the character still carried from the room before, and
+ * never asked for here, is kept while it is young enough. Answers how many it carries now.
+ * @param {any} room the room's foes @param {any} seat @param {boolean} alone @param {number} wallMs
+ */
+export function parkLed(room, seat, alone, wallMs) {
+  const carry = seat?.events?.carry;
+  if (!carry || !room?.rest) return 0;
+  const who = seat.account ?? seat;
+  const out = [];
+  for (const f of room.rest.byId.values()) {
+    if (!f.led || f.asker !== who || !f.rec || (f.dead && !alone)) continue;
+    // a body with no box left (taken down, or shed) has nothing to carry
+    const entry = carriedOf(room, f, wallMs);
+    if (!entry.dead || entry.box) out.push(entry);
+  }
+  const named = new Set(out.map((e) => e.n));
+  for (const e of carry.foes ?? []) if (!named.has(e.n) && wallMs - e.at < LED_CARRY_MS) out.push(e);
+  carry.foes = out.slice(0, LED_CARRY_MAX);
+  return carry.foes.length;
+}
+
+/** The foe or body the seat's character carries under ask number `n`, taken out of its carries, or null. */
+export function takeCarried(/** @type {any} */ seat, /** @type {number} */ n, /** @type {number} */ wallMs) {
+  const carry = seat?.events?.carry;
+  const at = carry?.foes ? carry.foes.findIndex((/** @type {any} */ e) => e.n === n) : -1;
+  if (at < 0) return null;
+  const [entry] = carry.foes.splice(at, 1);
+  return wallMs - entry.at < LED_CARRY_MS ? entry : null;
+}
+
+/** A carried foe put back, for an ask the room could not honour yet: the next ask for it finds it. */
+export function putCarried(/** @type {any} */ seat, /** @type {any} */ entry) {
+  const carry = seat?.events?.carry;
+  if (carry) carry.foes = [entry, ...(carry.foes ?? [])].slice(0, LED_CARRY_MAX);
+}

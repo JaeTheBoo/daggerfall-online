@@ -241,6 +241,45 @@ export class RoomLoot {
     box.alive = null;
   }
 
+  /**
+   * A body's box as plain data, to lie again in the next room its seat stands in (ledCarry.js): its terms, its list
+   * as rolled, what is taken of it, what reached the foe alive, each character's bonus and whose it is. The list
+   * is rolled here where no seat was told it yet, so the body holds the same list wherever it lies. Null for none.
+   */
+  carryOut(canon) {
+    const box = this.boxes.get(canon);
+    if (!box) return null;
+    const copy = (/** @type {any} */ v) => globalThis.structuredClone(v);
+    let base = null;
+    try {
+      this._settle(box);
+      const b = this._base(box);
+      base = { name: b.name, terms: { ...b.terms }, items: copy(b.items), full: [...b.full], rejects: copy(b.rejects ?? []), lootCap: b.lootCap ?? null, champion: b.champion ?? null, h: b.h };
+    } catch (e) {
+      this._fault(`the carry of ${canon}`, e);
+    }
+    const { taken, counts, stored, ids } = box.state;
+    const bonus = [...box.bonus].map(([who, own]) => [who, { pieces: copy(own.pieces), h: own.h, spent: [...own.spent], left: [...own.left] }]);
+    return { terms: { ...box.terms }, pos: [...box.holder.pos], base, taken: [...taken], counts: [...counts], stored: copy(stored), ids: [...ids], stock: ids.map((id) => box.stock.get(id) ?? 1), takenAt: box.takenAt, bonus, only: box.only, bare: box.bare };
+  }
+
+  /** A carried body's box lies again here, as `canon`, on its foe stood dead again (`foe`). */
+  carryIn(canon, foe, d) {
+    const box = newBox(canon, { foe, pos: [...d.pos] }, { ...d.terms });
+    for (const place of d.taken ?? []) box.state.taken.add(place);
+    for (const [place, n] of d.counts ?? []) box.state.counts.set(place, n);
+    store(box, (d.stored ?? []).map((/** @type {any} */ it) => ({ ...it })), [...(d.ids ?? [])]);
+    (d.ids ?? []).forEach((/** @type {string} */ id, /** @type {number} */ i) => box.stock.set(id, d.stock?.[i] ?? box.stock.get(id)));
+    box.takenAt = d.takenAt ?? null;
+    if (d.base) box.base = d.base;
+    for (const [who, own] of d.bonus ?? []) box.bonus.set(who, { pieces: own.pieces, h: own.h, spent: new Set(own.spent), left: new Map(own.left), sentTo: new WeakSet() });
+    box.only = d.only ?? null;
+    box.bare = d.bare === true;
+    this.boxes.set(canon, box);
+    this.pending.add(canon);
+    return box;
+  }
+
   /** A body stood again: its container goes with it. */
   rose(canon) {
     this.boxes.delete(canon);

@@ -56,6 +56,7 @@ import { spellFlight } from './spellFlight.js';
 import { wearDungeonMarks, wearStreetMarks } from '../../src/systems/dungeon/foeMarks.js';
 import { wildsScalingOf } from './wilds.js';
 import { buildScaling, roomChallenge, seatScaleOf } from './seatChallenge.js';
+import { parkLed } from './ledCarry.js';
 import { bossStrikeAt, bossTakeAt, bossClockS, bossTraitsTick } from '../../src/systems/bossTraits.js';
 import { traitWire, traitWireKey } from '../../src/scenes/foeTraitsHost.js';
 import { rollAtSeat } from './seatRolls.js';
@@ -630,6 +631,13 @@ export class RoomFoes {
   /** A seat's page took down a led foe it asked for, or the seat left the room: its led foes go with it. */
   ledGone(seat, gone = null) {
     return this.rest.ledGone(seat.account ?? seat, gone?.i ?? null);
+  }
+
+  /** The seat left the room: its led foes go into its character's carries (ledCarry.js) and out of the room. With
+   *  another seat still here (`alone` false) its bodies stay where they lie, for that seat to take from. */
+  ledLeft(seat, alone) {
+    parkLed(this, seat, alone, this.loot.clock());
+    return this.rest.ledGone(seat.account ?? seat, null, !alone);
   }
 
   /** An ask's answer, its refusal counted on its seat and logged under its lane's name. */

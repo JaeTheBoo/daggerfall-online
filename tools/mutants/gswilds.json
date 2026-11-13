@@ -119,8 +119,8 @@
  {
   "name": "GSWILDS-the-wire-takes-any-word-of-the-wilds",
   "file": "src/net/gsWire.js",
-  "old": "  if ([frame.z, frame.q, frame.wl].some((v) => v != null && v !== 1)) return null;\n",
-  "new": "  if ([frame.z, frame.q].some((v) => v != null && v !== 1)) return null;\n",
+  "old": "  if ([frame.z, frame.q, frame.wl, frame.cy].some((v) => v != null && v !== 1)) return null;\n",
+  "new": "  if ([frame.z, frame.q, frame.cy].some((v) => v != null && v !== 1)) return null;\n",
   "tests": [
    "test/server/gameserver_asked.test.js"
   ]
@@ -128,8 +128,8 @@
  {
   "name": "GSWILDS-the-wire-drops-the-word-of-the-wilds",
   "file": "src/net/gsWire.js",
-  "old": ", ...(frame.wl === 1 ? { wild: true } : {}) };",
-  "new": " };",
+  "old": ", ...(frame.wl === 1 ? { wild: true } : {}), ...(frame.cy",
+  "new": ", ...(frame.cy",
   "tests": [
    "test/server/gameserver_asked.test.js",
    "test/server/gameserver_cellpage.test.js"

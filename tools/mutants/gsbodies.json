@@ -156,8 +156,8 @@
  {
   "name": "GSBODY-the-closing-socket-gives-what-was-in-flight",
   "file": "src/scenes/gsBodyHost.js",
-  "old": "      ledger.clear();\n      for (const body of [...bodies.values()]) release(body);\n",
-  "new": "      ledger.keep(() => true, now());\n      ledger.clear();\n      for (const body of [...bodies.values()]) release(body);\n",
+  "old": "      ledger.clear();\n      for (const body of [...bodies.values()]) park(body);\n",
+  "new": "      ledger.keep(() => true, now());\n      ledger.clear();\n      for (const body of [...bodies.values()]) park(body);\n",
   "tests": [
    "test/scenes/gsbodies.test.js"
   ]

@@ -440,3 +440,52 @@ test('gs led: a held foe promoted after its ask is let go, and asked for again w
   step();
   assert.deepEqual([stands().length, stands().at(-1).q, stands().at(-1).n], [3, 1, ledNumberOf(quests)]);
 });
+
+test('gs led: a body of mine set aside as its room was left is asked for once in each room, by its foe’s number: an ask that never left is made again, a room with no body for it leaves it shut, and the room that has it lays its list', (t) => {
+  const sent = [];
+  const lane = { key: ROOM, bases: new Map(), bonus: new Map(), uids: new Map(), whys: new Map(), refusedText: () => null };
+  const clock = { now: 0 };
+  // the socket, which may be down, and the server's answer to an ask, which may come before the send returns
+  let up = true;
+  let answer = null;
+  const send = (f) => {
+    if (!up) return false;
+    sent.push(f);
+    if (f.t === 'stand' && answer) host.stood({ t: 'stood', n: f.n, ...answer });
+    return true;
+  };
+  const host = createGsLedHost({ mode: 'interior' }, { send, selfId: () => ME, frameOf: () => ({ at: AT }), now: () => clock.now, log: () => {}, lootLane: () => lane, entity: playerEntity() });
+  t.after(() => host.stop());
+  // as the body keeper leaves a body whose room was left (scenes/gsBodyHost.js park)
+  const mine = { seq: 4, mobileType: 0, dead: true, corpse: true, entity: { items: [] }, ai: { feet: [0, 0, 0] }, _gsCarry: true, _gsShut: true, corpseDisabled: true };
+  const pool = { list: () => [mine], numberOf: ledNumberOf, land() {}, blow() {}, sync() {} };
+  const step = () => {
+    ledDoorOf(pool);
+    clock.now += LED_REPORT_MS;
+    return host.pump(clock.now);
+  };
+  const asks = () => sent.filter((f) => f.t === 'stand');
+  host.welcome(true, ROOM);
+  // the frame does not leave: nothing is held as asked, and the next report asks again
+  up = false;
+  step();
+  assert.deepEqual([asks().length, mine._gsAsk ?? null], [0, null]);
+  up = true;
+  // this room has no body for it, and says so at once: it stays shut, and is asked for no more here
+  answer = { no: 1 };
+  step();
+  step();
+  step();
+  const { p, ...ask } = asks()[0];
+  assert.deepEqual([asks().length, ask, p.length], [1, { t: 'stand', n: ledNumberOf(mine), m: 0, ld: 1, cy: 1 }, 3]);
+  assert.deepEqual([mine._gs ?? null, mine._gsAsk ?? null, mine._gsCarry, mine.corpseDisabled, mine.entity.items.length], [null, null, true, true, 0]);
+  // the next room is where the server laid it: it is held as a body, and takes the server's list
+  host.welcome(true, ROOM);
+  answer = { i: 3 };
+  step();
+  assert.deepEqual([asks().length, mine._gs, host.door.held(mine)], [2, 3, true]);
+  lane.bases.set('enc:3', { g: 1, h: '0a0a0a0a', items: [{ group: 'Weapons', templateIndex: 113, name: 'Dagger', material: 0, value: 10 }], full: [null] });
+  host.loot({ l: [{ k: 'enc:3', g: 1, lv: 1, tm: 5, s: [], si: [] }] });
+  step();
+  assert.deepEqual([mine.entity.items.map((it) => it.name), mine.corpseDisabled, mine._gsCarry, asks().length], [['Dagger'], false, false, 2]);
+});
