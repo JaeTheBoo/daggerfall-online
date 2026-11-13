@@ -1,0 +1,91 @@
+{
+ "runs": [
+  {
+   "body": "female",
+   "set": "wardrobe",
+   "material": null,
+   "layers": [
+    "anticlere_surcoat_plated",
+    "dwynnen_surcoat_plated"
+   ],
+   "anims": [
+    "climb",
+    "crouch_idle",
+    "crouch_walk",
+    "jump",
+    "mantle",
+    "run",
+    "vault"
+   ],
+   "cost": 960.0
+  },
+  {
+   "body": "male",
+   "set": "wardrobe",
+   "material": null,
+   "layers": [
+    "reversible_tunic_plated",
+    "wrap_plated"
+   ],
+   "anims": [
+    "climb",
+    "crouch_idle",
+    "crouch_walk",
+    "jump",
+    "mantle",
+    "run",
+    "vault"
+   ],
+   "cost": 960.0
+  },
+  {
+   "body": "male",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "shield_tower_adamantium",
+    "shield_tower_daedric",
+    "shield_tower_dwarven",
+    "shield_tower_ebony",
+    "shield_tower_elven",
+    "shield_tower_iron",
+    "shield_tower_mithril",
+    "shield_tower_orcish",
+    "shield_tower_plain",
+    "shield_tower_silver",
+    "shield_tower_steel",
+    "sword_orcish_short"
+   ],
+   "anims": [
+    "crouch_idle",
+    "crouch_walk",
+    "jump",
+    "run",
+    "walk"
+   ],
+   "cost": 135.0
+  },
+  {
+   "body": "female",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "shield_tower_adamantium",
+    "shield_tower_daedric",
+    "shield_tower_dwarven",
+    "shield_tower_ebony",
+    "shield_tower_elven",
+    "shield_tower_iron",
+    "shield_tower_mithril",
+    "shield_tower_orcish",
+    "shield_tower_plain",
+    "shield_tower_silver",
+    "shield_tower_steel"
+   ],
+   "anims": [
+    "run"
+   ],
+   "cost": 99.0
+  }
+ ]
+}

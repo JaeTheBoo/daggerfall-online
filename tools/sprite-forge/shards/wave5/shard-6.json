@@ -1,0 +1,91 @@
+{
+ "runs": [
+  {
+   "body": "female",
+   "set": "wardrobe",
+   "material": null,
+   "layers": [
+    "anticlere_surcoat_drape",
+    "dwynnen_surcoat_drape"
+   ],
+   "anims": [
+    "climb",
+    "crouch_idle",
+    "crouch_walk",
+    "jump",
+    "mantle",
+    "run",
+    "vault"
+   ],
+   "cost": 960.0
+  },
+  {
+   "body": "male",
+   "set": "wardrobe",
+   "material": null,
+   "layers": [
+    "reversible_tunic_drape",
+    "wrap_drape"
+   ],
+   "anims": [
+    "climb",
+    "crouch_idle",
+    "crouch_walk",
+    "jump",
+    "mantle",
+    "run",
+    "vault"
+   ],
+   "cost": 960.0
+  },
+  {
+   "body": "male",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "shield_kite_adamantium",
+    "shield_kite_daedric",
+    "shield_kite_dwarven",
+    "shield_kite_ebony",
+    "shield_kite_elven",
+    "shield_kite_iron",
+    "shield_kite_mithril",
+    "shield_kite_orcish",
+    "shield_kite_plain",
+    "shield_kite_silver",
+    "shield_kite_steel",
+    "sword_orcish"
+   ],
+   "anims": [
+    "crouch_idle",
+    "crouch_walk",
+    "jump",
+    "run",
+    "walk"
+   ],
+   "cost": 135.0
+  },
+  {
+   "body": "female",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "shield_kite_adamantium",
+    "shield_kite_daedric",
+    "shield_kite_dwarven",
+    "shield_kite_ebony",
+    "shield_kite_elven",
+    "shield_kite_iron",
+    "shield_kite_mithril",
+    "shield_kite_orcish",
+    "shield_kite_plain",
+    "shield_kite_silver",
+    "shield_kite_steel"
+   ],
+   "anims": [
+    "run"
+   ],
+   "cost": 99.0
+  }
+ ]
+}
