@@ -89,7 +89,7 @@ each skinned to the hide under it:
 The Spectral Steed's bones are laid by place (`BONES`, `boneAt`): the spine, the ribs below the saddle, the hips, the
 skull and the legs' outsides. On a sprite its legs fade out toward the hooves in an ordered dither (`dissolve`,
 `dissolves`), so it floats on its mist. The Dawnfire Charger's hide burns into its second ramp below `lowUp`. The
-automaton's plates are seamed and riveted by place (`PLATE`).
+automaton's plates are seamed and riveted by place (`AUTOMATON_PLATES`).
 
 The 3D horse shows a look's pieces on that look alone and lights its glow in the character pass (`uEmit`): the body
 picture's alpha holds it, 255 none. The crest's flames and wisps behind the poll stream back at the rider's eye, so

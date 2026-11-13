@@ -28,7 +28,7 @@ let _art = null;
 /** The side view, built from the player's own files once; a build that fails answers none and is forgotten. */
 const ownArt = () => (_art ??= ownHorsePicture(MOUNT_PREVIEW_FILE).catch(() => { _art = null; return null; }));
 /** The forge's horse in a look (horsePortrait.js), read when first asked; none before the studio is up. */
-const forgedArt = (/** @type {number} */ code) => import('../systems/horse/horsePortrait.js').then((m) => m.forgeHorsePicture(code)).catch(() => null);
+const forgedArt = (/** @type {number} */ code) => import('../systems/horse/horsePortrait.js').then((portrait) => portrait.forgeHorsePicture(code)).catch(() => null);
 
 /**
  * A preview: `node` its canvas, `set(key)` the look (null: the horse as drawn), `dispose()` its clock stopped.
@@ -50,10 +50,10 @@ export function mountPreview(doc, { coat = 0, reduced = () => prefersReducedMoti
   /** @type {{ x: number, y: number, vx: number, vy: number, age: number, life: number, c: string, s: number }[]} */
   const parts = [];
   function dye(/** @type {{ width: number, height: number, data: Uint8Array<ArrayBuffer> | Uint8ClampedArray<ArrayBuffer> }} */ art, own = false) {
-    const d = own ? { colors: art.data } : recolorHorse({ width: art.width, height: art.height, colors: new Uint8Array(art.data.buffer, art.data.byteOffset, art.data.byteLength) }, withMountLook(coat, key), { bottomFirst: false, view: VIEW_SIDE });
+    const dyed = own ? { colors: art.data } : recolorHorse({ width: art.width, height: art.height, colors: new Uint8Array(art.data.buffer, art.data.byteOffset, art.data.byteLength) }, withMountLook(coat, key), { bottomFirst: false, view: VIEW_SIDE });
     const p = doc.createElement('canvas'); p.width = art.width; p.height = art.height;
     const pg = /** @type {CanvasRenderingContext2D} */ (p.getContext('2d'));
-    pg.putImageData(new ImageData(new Uint8ClampedArray(d.colors.buffer, d.colors.byteOffset, art.width * art.height * 4), art.width, art.height), 0, 0);
+    pg.putImageData(new ImageData(new Uint8ClampedArray(dyed.colors.buffer, dyed.colors.byteOffset, art.width * art.height * 4), art.width, art.height), 0, 0);
     pic = p;
     canvas.width = art.width * MOUNT_PREVIEW_SCALE; canvas.height = art.height * MOUNT_PREVIEW_SCALE;
   }

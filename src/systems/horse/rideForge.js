@@ -280,11 +280,11 @@ export function dyeRideMane(
   /** @type {{ data: Uint8Array }} */ map,
   /** @type {any} */ hair,
 ) {
-  const t = typeof hair === 'number' ? /** @type {any} */ (MOUNT_MATERIALS)[HORSE_MOUNTS[hair]] : hair;
+  const material = typeof hair === 'number' ? /** @type {any} */ (MOUNT_MATERIALS)[HORSE_MOUNTS[hair]] : hair;
   const mask = rideManeMask(pic, map),
     out = new Uint8Array(pic.data);
-  if (!t?.hair) return { width: pic.width, height: pic.height, data: out };
-  for (let i = 0; i < mask.length; i++) if (mask[i]) dyeHairPixel(out, i * 4, pic.data, i * 4, t);
+  if (!material?.hair) return { width: pic.width, height: pic.height, data: out };
+  for (let i = 0; i < mask.length; i++) if (mask[i]) dyeHairPixel(out, i * 4, pic.data, i * 4, material);
   return { width: pic.width, height: pic.height, data: out };
 }
 /** The coat's texels in look `look`, laid as the 3D horse lays them (horseTexelDye.js lookTexels): `{ bay, dyed,
@@ -365,10 +365,10 @@ export async function loadRideForgeArt(
     if (dye) own = dyeRideMane(own, maps[i].pic, dye); // the coat's own mane, or the mount look's
     const over = pieces[i];
     if (over?.width === own.width && over?.height === own.height) {
-      for (let o = 0; o < over.data.length; o += 4) {
-        if (!over.data[o + 3]) continue;
-        own.data.set(over.data.subarray(o, o + 3), o);
-        own.data[o + 3] = 255;
+      for (let offset = 0; offset < over.data.length; offset += 4) {
+        if (!over.data[offset + 3]) continue;
+        own.data.set(over.data.subarray(offset, offset + 3), offset);
+        own.data[offset + 3] = 255;
       }
     }
     let c32 = frameToColor32(snapForgeFrame(own, palette), palette, null);

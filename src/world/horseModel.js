@@ -53,24 +53,34 @@ export const withBarding = (bake, barding) =>
   isBarding(barding) ? { ...bake, meshes: [...bake.meshes, ...barding.meshes.map(bardingMesh)] } : bake;
 /** A look's mesh as the bake's: its whole numbers back to their steps (`quant`), its normals worked out from its
  *  triangles (barding.py writes none, to stay small). */
-export function bardingMesh(/** @type {any} */ m) {
-  if (!m.quant) return m;
-  const q = m.quant,
-    scaled = (/** @type {number[]} */ a, /** @type {number} */ k) => a.map((v) => v * k);
-  const positions = scaled(m.positions, q.positions),
+export function bardingMesh(/** @type {any} */ mesh) {
+  if (!mesh.quant) return mesh;
+  const steps = mesh.quant,
+    scaled = (/** @type {number[]} */ a, /** @type {number} */ k) => a.map((value) => value * k);
+  const positions = scaled(mesh.positions, steps.positions),
     normals = new Array(positions.length).fill(0);
-  for (let t = 0; t < m.indices.length; t += 3) {
-    const [a, b, c] = [m.indices[t] * 3, m.indices[t + 1] * 3, m.indices[t + 2] * 3];
-    const u = [0, 1, 2].map((k) => positions[b + k] - positions[a + k]),
-      v = [0, 1, 2].map((k) => positions[c + k] - positions[a + k]);
-    const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
-    for (const o of [a, b, c]) for (let k = 0; k < 3; k++) normals[o + k] += n[k];
+  for (let face = 0; face < mesh.indices.length; face += 3) {
+    const [first, second, third] = [mesh.indices[face] * 3, mesh.indices[face + 1] * 3, mesh.indices[face + 2] * 3];
+    const edgeA = [0, 1, 2].map((k) => positions[second + k] - positions[first + k]),
+      edgeB = [0, 1, 2].map((k) => positions[third + k] - positions[first + k]);
+    const n = [
+      edgeA[1] * edgeB[2] - edgeA[2] * edgeB[1],
+      edgeA[2] * edgeB[0] - edgeA[0] * edgeB[2],
+      edgeA[0] * edgeB[1] - edgeA[1] * edgeB[0],
+    ];
+    for (const vertex of [first, second, third]) for (let k = 0; k < 3; k++) normals[vertex + k] += n[k];
   }
-  for (let o = 0; o < normals.length; o += 3) {
-    const l = Math.hypot(normals[o], normals[o + 1], normals[o + 2]) || 1;
-    for (let k = 0; k < 3; k++) normals[o + k] /= l;
+  for (let vertex = 0; vertex < normals.length; vertex += 3) {
+    const length = Math.hypot(normals[vertex], normals[vertex + 1], normals[vertex + 2]) || 1;
+    for (let k = 0; k < 3; k++) normals[vertex + k] /= length;
   }
-  return { ...m, positions, normals, uvs: scaled(m.uvs, q.uvs), weights: scaled(m.weights, q.weights) };
+  return {
+    ...mesh,
+    positions,
+    normals,
+    uvs: scaled(mesh.uvs, steps.uvs),
+    weights: scaled(mesh.weights, steps.weights),
+  };
 }
 /** The mount look a range of the stream is the own piece of (`look_<name>`, or `look_<name>_near` for the pieces a
  *  first-person view leaves out: they stream back at the rider's eye), or null. */

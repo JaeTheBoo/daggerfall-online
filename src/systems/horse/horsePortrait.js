@@ -29,12 +29,12 @@ export async function forgeHorsePicture(code, strips = studioForgeStrips(), look
 
 /** A picture cut to its opaque box, or null where it draws nothing. */
 function cropped(/** @type {{ width: number, height: number, data: Uint8Array }} */ pic) {
-  const { width: w, height: h, data } = pic;
+  const { width: w, height, data } = pic;
   let x0 = w,
-    y0 = h,
+    y0 = height,
     x1 = -1,
     y1 = -1;
-  for (let y = 0; y < h; y++)
+  for (let y = 0; y < height; y++)
     for (let x = 0; x < w; x++)
       if (data[(y * w + x) * 4 + 3]) {
         if (x < x0) x0 = x;
@@ -43,9 +43,10 @@ function cropped(/** @type {{ width: number, height: number, data: Uint8Array }}
         if (y > y1) y1 = y;
       }
   if (x1 < 0) return null;
-  const cw = x1 - x0 + 1,
-    ch = y1 - y0 + 1,
-    out = new Uint8Array(cw * ch * 4);
-  for (let y = 0; y < ch; y++) out.set(data.subarray(((y + y0) * w + x0) * 4, ((y + y0) * w + x1 + 1) * 4), y * cw * 4);
-  return { width: cw, height: ch, data: out };
+  const cropWidth = x1 - x0 + 1,
+    cropHeight = y1 - y0 + 1,
+    out = new Uint8Array(cropWidth * cropHeight * 4);
+  for (let y = 0; y < cropHeight; y++)
+    out.set(data.subarray(((y + y0) * w + x0) * 4, ((y + y0) * w + x1 + 1) * 4), y * cropWidth * 4);
+  return { width: cropWidth, height: cropHeight, data: out };
 }

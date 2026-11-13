@@ -62,9 +62,13 @@ export const COAT_MANES = Object.freeze({
 export const CHESTNUT_FLAXEN = 0.35;
 /** The mane look `look` (a code or a look) wears: its key in MANE_RAMPS. */
 export function maneOf(look) {
-  const l = typeof look === 'number' ? horseLookOfCode(look) : look;
-  const coat = HORSE_COATS[l.coat] ?? 'bay';
-  if (coat === 'chestnut' && l.seed && (Math.imul(l.seed | 0, 2654435761) >>> 0) / 4294967296 < CHESTNUT_FLAXEN)
+  const horseLook = typeof look === 'number' ? horseLookOfCode(look) : look;
+  const coat = HORSE_COATS[horseLook.coat] ?? 'bay';
+  if (
+    coat === 'chestnut' &&
+    horseLook.seed &&
+    (Math.imul(horseLook.seed | 0, 2654435761) >>> 0) / 4294967296 < CHESTNUT_FLAXEN
+  )
     return 'flaxen';
   return COAT_MANES[/** @type {keyof typeof COAT_MANES} */ (coat)] ?? 'black';
 }
@@ -173,7 +177,7 @@ export const MOUNT_MATERIALS = Object.freeze({
   }),
 });
 /** The automaton's plates on its hide: a seam every so many metres along and up, and a rivet where two cross. */
-export const PLATE = Object.freeze({ along: 0.26, up: 0.21, seam: 0.012, rivet: 0.018 });
+export const AUTOMATON_PLATES = Object.freeze({ along: 0.26, up: 0.21, seam: 0.012, rivet: 0.018 });
 /** The ghost's bones, glowing through its hide (bind metres): the spine's half width, the ribs' span along, up and
  *  their spacing and share lit, each hip's ring, the skull's nasal bone and eye sockets, the legs below a share of the
  *  hide's height on their outsides. */
@@ -189,69 +193,74 @@ export function boneAt(/** @type {any} */ map, /** @type {number} */ i) {
   const x = map.pos[i * 3],
     y = map.pos[i * 3 + 1],
     z = map.pos[i * 3 + 2];
-  const nx = map.nrm[i * 3],
-    ny = map.nrm[i * 3 + 1],
-    nz = map.nrm[i * 3 + 2];
-  const B = BONES;
-  if (y > B.skull.from) {
-    if (Math.abs(x) < B.skull.nose && (nz > 0.2 || ny > 0.4)) return 1;
-    const e = Math.hypot(Math.abs(x) - B.skull.eye[0], y - B.skull.eye[1], z - B.skull.eye[2]);
-    return e > B.skull.socket[0] && e < B.skull.socket[1] ? 1 : 0;
+  const normalX = map.nrm[i * 3],
+    normalY = map.nrm[i * 3 + 1],
+    normalZ = map.nrm[i * 3 + 2];
+  const bones = BONES;
+  if (y > bones.skull.from) {
+    if (Math.abs(x) < bones.skull.nose && (normalZ > 0.2 || normalY > 0.4)) return 1;
+    const e = Math.hypot(Math.abs(x) - bones.skull.eye[0], y - bones.skull.eye[1], z - bones.skull.eye[2]);
+    return e > bones.skull.socket[0] && e < bones.skull.socket[1] ? 1 : 0;
   }
-  if (Math.abs(x) < B.spine && nz > 0.35) return 1;
-  const r = B.ribs;
-  if (y > r.along[0] && y < r.along[1] && z > r.up[0] && z < r.up[1] && Math.abs(nx) > 0.45) {
-    const f = ((y - r.along[0] + (r.up[1] - z) * r.lean) / r.every) % 1;
-    if (f < r.lit) return 1;
+  if (Math.abs(x) < bones.spine && normalZ > 0.35) return 1;
+  const ribs = bones.ribs;
+  if (y > ribs.along[0] && y < ribs.along[1] && z > ribs.up[0] && z < ribs.up[1] && Math.abs(normalX) > 0.45) {
+    const ribPhase = ((y - ribs.along[0] + (ribs.up[1] - z) * ribs.lean) / ribs.every) % 1;
+    if (ribPhase < ribs.lit) return 1;
   }
-  const d = Math.hypot(y - B.hip.at[1], z - B.hip.at[2]);
-  if (Math.abs(nx) > 0.4 && Math.abs(Math.abs(x) - B.hip.at[0]) < 0.12 && Math.abs(d - B.hip.radius) < B.hip.width)
+  const hipReach = Math.hypot(y - bones.hip.at[1], z - bones.hip.at[2]);
+  if (
+    Math.abs(normalX) > 0.4 &&
+    Math.abs(Math.abs(x) - bones.hip.at[0]) < 0.12 &&
+    Math.abs(hipReach - bones.hip.radius) < bones.hip.width
+  )
     return 1;
-  return map.up[i] < B.legs && Math.abs(nx) > 0.93 ? 0.8 : 0;
+  return map.up[i] < bones.legs && Math.abs(normalX) > 0.93 ? 0.8 : 0;
 }
 /** The 4x4 ordered dither's thresholds: a ghost's legs fade out as drawn, never as noise. */
 const BAYER4 = Object.freeze([0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((k) => (k + 0.5) / 16));
-/** Whether a forged hide pixel at (`x`, `y`) on its frame fades out in look `t` (lookTexels): a ghost's legs, more of
+/** Whether a forged hide pixel at (`x`, `y`) on its frame fades out in `look` (lookTexels): a ghost's legs, more of
  *  them toward its hooves, by its texel's height. */
 export function dissolves(
-  /** @type {any} */ t,
+  /** @type {any} */ look,
   /** @type {number} */ kind,
-  /** @type {number} */ tx,
-  /** @type {number} */ ty,
+  /** @type {number} */ texelX,
+  /** @type {number} */ texelY,
   /** @type {number} */ x,
   /** @type {number} */ y,
 ) {
-  if (!t?.dissolve || kind !== HORSE_KIND.hide) return false;
-  const [d0, d1] = t.dissolve,
-    up = t.up[ty * t.width + tx];
-  return BAYER4[(y & 3) * 4 + (x & 3)] < clamp01((d1 - up) / (d1 - d0));
+  if (!look?.dissolve || kind !== HORSE_KIND.hide) return false;
+  const [fadeFrom, fadeTo] = look.dissolve,
+    up = look.up[texelY * look.width + texelX];
+  return BAYER4[(y & 3) * 4 + (x & 3)] < clamp01((fadeTo - up) / (fadeTo - fadeFrom));
 }
 /** How bright a glow is laid over the lit colour: a glow of 1 adds this share of the material's own colour. */
 export const GLOW_GAIN = 0.9;
 
-const clamp01 = (/** @type {number} */ v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+const clamp01 = (/** @type {number} */ value) => (value < 0 ? 0 : value > 1 ? 1 : value);
 /** A colour's light, as the dye weighs it (0..255). */
-const lightOf = (/** @type {ArrayLike<number>} */ c, /** @type {number} */ at) => (c[at] + c[at + 1] + c[at + 2]) / 3;
-const satOf = (/** @type {ArrayLike<number>} */ c, /** @type {number} */ at) => {
-  const hi = Math.max(c[at], c[at + 1], c[at + 2]);
-  return hi ? (hi - Math.min(c[at], c[at + 1], c[at + 2])) / hi : 0;
+const lightOf = (/** @type {ArrayLike<number>} */ color, /** @type {number} */ at) =>
+  (color[at] + color[at + 1] + color[at + 2]) / 3;
+const satOf = (/** @type {ArrayLike<number>} */ color, /** @type {number} */ at) => {
+  const hi = Math.max(color[at], color[at + 1], color[at + 2]);
+  return hi ? (hi - Math.min(color[at], color[at + 1], color[at + 2])) / hi : 0;
 };
-/** `ramp` at `t` (0..1) into `out` at `o`. */
+/** `ramp` at `position` (0..1) into `out` at `offset`. */
 function rampInto(
   /** @type {Uint8Array|number[]} */ out,
-  /** @type {number} */ o,
+  /** @type {number} */ offset,
   /** @type {readonly (readonly number[])[]} */ ramp,
-  /** @type {number} */ t,
+  /** @type {number} */ position,
 ) {
   const n = ramp.length - 1,
-    x = clamp01(t) * n,
+    x = clamp01(position) * n,
     i = Math.min(n - 1, Math.floor(x)),
-    f = x - i,
+    fraction = x - i,
     a = ramp[i],
     b = ramp[i + 1];
-  out[o] = Math.round(a[0] + (b[0] - a[0]) * f);
-  out[o + 1] = Math.round(a[1] + (b[1] - a[1]) * f);
-  out[o + 2] = Math.round(a[2] + (b[2] - a[2]) * f);
+  out[offset] = Math.round(a[0] + (b[0] - a[0]) * fraction);
+  out[offset + 1] = Math.round(a[1] + (b[1] - a[1]) * fraction);
+  out[offset + 2] = Math.round(a[2] + (b[2] - a[2]) * fraction);
 }
 
 const _low = new Uint8Array(3);
@@ -278,63 +287,67 @@ export function isEyeTexel(/** @type {any} */ map, /** @type {Uint8Array} */ bay
  * @param {Uint8Array} bay @param {any} map @param {string} look
  */
 export function mountBodyTexels(bay, map, look) {
-  const m = /** @type {any} */ (MOUNT_MATERIALS)[look];
+  const material = /** @type {any} */ (MOUNT_MATERIALS)[look];
   const n = map.width * map.height;
   const dyed = new Uint8Array(bay),
     glow = new Uint8Array(n);
-  if (!m) return { dyed, glow };
+  if (!material) return { dyed, glow };
   let lo = 255,
     hi = 0;
   for (let i = 0; i < n; i++) {
     if (!map.hide[i]) continue;
-    const l = lightOf(bay, i * 4);
-    if (l < lo) lo = l;
-    if (l > hi) hi = l;
+    const light = lightOf(bay, i * 4);
+    if (light < lo) lo = light;
+    if (light > hi) hi = light;
   }
   const span = Math.max(8, hi - lo);
   for (let i = 0; i < n; i++) {
     if (!map.placed[i]) continue;
-    const o = i * 4;
+    const offset = i * 4;
     if (isEyeTexel(map, bay, i)) {
-      dyed.set(m.eyes, o);
-      glow[i] = Math.round(255 * m.eyesGlow);
+      dyed.set(material.eyes, offset);
+      glow[i] = Math.round(255 * material.eyesGlow);
       continue;
     }
     if (!map.hide[i]) {
-      dyed.set(m.hooves, o);
-      glow[i] = Math.round(255 * m.hoovesGlow);
+      dyed.set(material.hooves, offset);
+      glow[i] = Math.round(255 * material.hoovesGlow);
       continue;
     }
-    const t = 0.15 + 0.85 * ((lightOf(bay, o) - lo) / span);
+    const shade = 0.15 + 0.85 * ((lightOf(bay, offset) - lo) / span);
     const up = map.up[i];
-    rampInto(dyed, o, m.hide, t);
-    let g = m.glow;
-    if (m.low) {
+    rampInto(dyed, offset, material.hide, shade);
+    let glowLevel = material.glow;
+    if (material.low) {
       // burning into its second ramp below lowUp, glowing as it does
-      const k = 1 - clamp01((up - m.lowUp[0]) / (m.lowUp[1] - m.lowUp[0]));
-      rampInto(_low, 0, m.low, t);
-      for (let c = 0; c < 3; c++) dyed[o + c] = Math.round(dyed[o + c] + (_low[c] - dyed[o + c]) * k);
-      g += k * m.lowGlow;
+      const k = 1 - clamp01((up - material.lowUp[0]) / (material.lowUp[1] - material.lowUp[0]));
+      rampInto(_low, 0, material.low, shade);
+      for (let channel = 0; channel < 3; channel++)
+        dyed[offset + channel] = Math.round(dyed[offset + channel] + (_low[channel] - dyed[offset + channel]) * k);
+      glowLevel += k * material.lowGlow;
     }
-    if (m.legs && up < m.legs) g += (1 - up / m.legs) * 0.35;
-    if (m.top && map.nrm[i * 3 + 2] > 0.6 && map.pos[i * 3 + 2] > 1.4) g += m.top;
-    if (m.marks === 'bones') {
+    if (material.legs && up < material.legs) glowLevel += (1 - up / material.legs) * 0.35;
+    if (material.top && map.nrm[i * 3 + 2] > 0.6 && map.pos[i * 3 + 2] > 1.4) glowLevel += material.top;
+    if (material.marks === 'bones') {
       const b = boneAt(map, i);
       if (b) {
-        for (let c = 0; c < 3; c++) dyed[o + c] = Math.round(dyed[o + c] + (m.bones[c] - dyed[o + c]) * b);
-        g = Math.max(g, b);
+        for (let channel = 0; channel < 3; channel++)
+          dyed[offset + channel] = Math.round(
+            dyed[offset + channel] + (material.bones[channel] - dyed[offset + channel]) * b,
+          );
+        glowLevel = Math.max(glowLevel, b);
       }
-    } else if (m.marks === 'plates') {
+    } else if (material.marks === 'plates') {
       const y = map.pos[i * 3 + 1],
         z = map.pos[i * 3 + 2];
-      const a = Math.abs(((y / PLATE.along) % 1) + 1) % 1,
-        b = Math.abs(((z / PLATE.up) % 1) + 1) % 1;
-      const da = Math.min(a, 1 - a) * PLATE.along,
-        db = Math.min(b, 1 - b) * PLATE.up;
-      if (Math.hypot(da, db) < PLATE.rivet) rampInto(dyed, o, m.hide, 0.97);
-      else if (da < PLATE.seam || db < PLATE.seam) dyed.set(m.seams, o);
+      const a = Math.abs(((y / AUTOMATON_PLATES.along) % 1) + 1) % 1,
+        b = Math.abs(((z / AUTOMATON_PLATES.up) % 1) + 1) % 1;
+      const seamAlong = Math.min(a, 1 - a) * AUTOMATON_PLATES.along,
+        seamUp = Math.min(b, 1 - b) * AUTOMATON_PLATES.up;
+      if (Math.hypot(seamAlong, seamUp) < AUTOMATON_PLATES.rivet) rampInto(dyed, offset, material.hide, 0.97);
+      else if (seamAlong < AUTOMATON_PLATES.seam || seamUp < AUTOMATON_PLATES.seam) dyed.set(material.seams, offset);
     }
-    glow[i] = Math.round(255 * clamp01(g));
+    glow[i] = Math.round(255 * clamp01(glowLevel));
   }
   return { dyed, glow };
 }
@@ -345,8 +358,8 @@ export function mountBodyTexels(bay, map, look) {
  * @param {any} look a code or a look @param {{ bay: Uint8Array, width: number, height: number, map: any }} coat
  */
 export function lookTexels(look, coat) {
-  const l = typeof look === 'number' ? horseLookOfCode(look) : look;
-  const key = HORSE_MOUNTS[l.mount ?? 0];
+  const horseLook = typeof look === 'number' ? horseLookOfCode(look) : look;
+  const key = HORSE_MOUNTS[horseLook.mount ?? 0];
   const material = key && key !== 'none' ? /** @type {any} */ (MOUNT_MATERIALS)[key] : null;
   if (material) {
     const { dyed, glow } = mountBodyTexels(coat.bay, coat.map, key);
@@ -365,7 +378,7 @@ export function lookTexels(look, coat) {
     };
   }
   const dyed = new Uint8Array(coat.bay);
-  const plain = { ...l, mount: 0 };
+  const plain = { ...horseLook, mount: 0 };
   if (horseLookCode(plain)) dyeHorseTexelRows(coat.bay, dyed, coat.width, plain, coat.map, 0, coat.height);
   if (HORSE_PATTERNS[plain.pattern] === 'roan') softenRoan(dyed, coat);
   return {
@@ -384,9 +397,9 @@ export function lookTexels(look, coat) {
  *  hide texel takes ROAN_SOFT of its eight neighbours' mean, so the flecks are a sheen of white through the coat. */
 export const ROAN_SOFT = 0.6;
 function softenRoan(/** @type {Uint8Array} */ dyed, /** @type {any} */ coat) {
-  const { width: w, height: h, map } = coat,
+  const { width: w, height, map } = coat,
     src = new Uint8Array(dyed);
-  for (let y = 1; y < h - 1; y++)
+  for (let y = 1; y < height - 1; y++)
     for (let x = 1; x < w - 1; x++) {
       const i = y * w + x;
       if (!map.hide[i]) continue;
@@ -416,18 +429,23 @@ const TINT_MAX = 1.25;
 const TINT_HUE = 12;
 /** How far apart two texels' hues are, in degrees (0..180). */
 function hueApart(/** @type {ArrayLike<number>} */ a, /** @type {ArrayLike<number>} */ b, /** @type {number} */ at) {
-  const hue = (/** @type {ArrayLike<number>} */ c) => {
-    const r = c[at],
-      g = c[at + 1],
-      bl = c[at + 2],
-      hi = Math.max(r, g, bl),
-      d = hi - Math.min(r, g, bl);
-    if (!d) return 0;
-    const h = hi === r ? ((g - bl) / d) % 6 : hi === g ? (bl - r) / d + 2 : (r - g) / d + 4;
-    return (h * 60 + 360) % 360;
+  const hue = (/** @type {ArrayLike<number>} */ color) => {
+    const red = color[at],
+      green = color[at + 1],
+      blue = color[at + 2],
+      hi = Math.max(red, green, blue),
+      chroma = hi - Math.min(red, green, blue);
+    if (!chroma) return 0;
+    const sector =
+      hi === red
+        ? ((green - blue) / chroma) % 6
+        : hi === green
+          ? (blue - red) / chroma + 2
+          : (red - green) / chroma + 4;
+    return (sector * 60 + 360) % 360;
   };
-  const d = Math.abs(hue(a) - hue(b)) % 360;
-  return d > 180 ? 360 - d : d;
+  const apart = Math.abs(hue(a) - hue(b)) % 360;
+  return apart > 180 ? 360 - apart : apart;
 }
 /** Below this saturation a dyed pixel is laid exactly grey, so the palette gives it a grey and never a tinted white. */
 const GREY_UNDER = 0.06;
@@ -436,49 +454,52 @@ const knee = (/** @type {number} */ value) =>
   value <= DYE_KNEE ? value : DYE_KNEE + (255 - DYE_KNEE) * (1 - Math.exp(-(value - DYE_KNEE) / (255 - DYE_KNEE)));
 
 /**
- * One forged hide pixel (`src` at `s`) dyed into `out` at `o` by the texel it shows (`texel`, a byte offset into the
- * look's RGBA texels): its texel's colour in the look, lit as the forge lit the bay texel there (the pixel's light over
+ * One forged hide pixel (`src` at `sourceAt`) dyed into `out` at `offset` by the texel it shows (`texel`, a byte
+ * offset into the look's RGBA texels): its texel's colour in the look, lit as the forge lit the bay texel there (the pixel's light over
  * the bay's), the grade's tint carried as far as the dyed texel is coloured like a coat, and its glow added unlit.
- * @param {Uint8Array} out @param {number} o @param {ArrayLike<number>} src @param {number} s @param {any} t lookTexels
+ * @param {Uint8Array} out @param {number} offset @param {ArrayLike<number>} src @param {number} sourceAt
+ * @param {any} look lookTexels
  * @param {number} texel
  */
-export function dyeHidePixel(out, o, src, s, t, texel) {
-  const { bay, dyed, glow } = t;
+export function dyeHidePixel(out, offset, src, sourceAt, look, texel) {
+  const { bay, dyed, glow } = look;
   if (!glow && dyed[texel] === bay[texel] && dyed[texel + 1] === bay[texel + 1] && dyed[texel + 2] === bay[texel + 2]) {
-    out[o] = src[s];
-    out[o + 1] = src[s + 1];
-    out[o + 2] = src[s + 2];
+    out[offset] = src[sourceAt];
+    out[offset + 1] = src[sourceAt + 1];
+    out[offset + 2] = src[sourceAt + 2];
     return;
   }
-  const lit = Math.min(RELIGHT_MAX, lightOf(src, s) / Math.max(8, lightOf(bay, texel)));
+  const lit = Math.min(RELIGHT_MAX, lightOf(src, sourceAt) / Math.max(8, lightOf(bay, texel)));
   const tinted =
     Math.min(1, satOf(dyed, texel) / Math.max(0.05, satOf(bay, texel))) *
-    (t.tint ?? 1) *
+    (look.tint ?? 1) *
     Math.max(0, 1 - hueApart(dyed, bay, texel) / TINT_HUE);
-  const g = glow ? (glow[texel >> 2] / 255) * GLOW_GAIN : 0;
+  const glowAdd = glow ? (glow[texel >> 2] / 255) * GLOW_GAIN : 0;
   for (let k = 0; k < 3; k++) {
     const tint = Math.min(
       TINT_MAX,
-      Math.max(1 / TINT_MAX, src[s + k] / Math.max(8, bay[texel + k]) / Math.max(lit, 1e-3)),
+      Math.max(1 / TINT_MAX, src[sourceAt + k] / Math.max(8, bay[texel + k]) / Math.max(lit, 1e-3)),
     );
-    out[o + k] = Math.round(Math.min(255, knee(dyed[texel + k] * (lit * tint ** tinted + g))));
+    out[offset + k] = Math.round(Math.min(255, knee(dyed[texel + k] * (lit * tint ** tinted + glowAdd))));
   }
-  if (satOf(out, o) < GREY_UNDER) out[o] = out[o + 1] = out[o + 2] = Math.round(lightOf(out, o));
+  if (satOf(out, offset) < GREY_UNDER)
+    out[offset] = out[offset + 1] = out[offset + 2] = Math.round(lightOf(out, offset));
 }
 
-/** One forged mane or tail pixel dyed into `out` at `o`: its light laid on the look's ramp, its glow added. */
+/** One forged mane or tail pixel dyed into `out` at `offset`: its light laid on the look's ramp, its glow added. */
 export function dyeHairPixel(
   /** @type {Uint8Array} */ out,
-  /** @type {number} */ o,
+  /** @type {number} */ offset,
   /** @type {ArrayLike<number>} */ src,
-  /** @type {number} */ s,
-  /** @type {any} */ t,
+  /** @type {number} */ sourceAt,
+  /** @type {any} */ look,
 ) {
-  const shade = clamp01(Math.max(src[s], src[s + 1], src[s + 2]) / 255 / HAIR_TOP);
-  rampInto(out, o, t.hair, shade);
-  if (t.hairGlow) {
-    const k = 1 + t.hairGlow * GLOW_GAIN;
-    for (let c = 0; c < 3; c++) out[o + c] = Math.min(255, Math.round(out[o + c] * k + 40 * t.hairGlow));
+  const shade = clamp01(Math.max(src[sourceAt], src[sourceAt + 1], src[sourceAt + 2]) / 255 / HAIR_TOP);
+  rampInto(out, offset, look.hair, shade);
+  if (look.hairGlow) {
+    const k = 1 + look.hairGlow * GLOW_GAIN;
+    for (let channel = 0; channel < 3; channel++)
+      out[offset + channel] = Math.min(255, Math.round(out[offset + channel] * k + 40 * look.hairGlow));
   }
 }
 
@@ -486,42 +507,42 @@ export function dyeHairPixel(
 export const BLANKET_LIGHT = 52;
 export function dyeClothPixel(
   /** @type {Uint8Array} */ out,
-  /** @type {number} */ o,
+  /** @type {number} */ offset,
   /** @type {ArrayLike<number>} */ src,
-  /** @type {number} */ s,
-  /** @type {any} */ t,
+  /** @type {number} */ sourceAt,
+  /** @type {any} */ look,
 ) {
-  if (!t.blanket) {
-    out[o] = src[s];
-    out[o + 1] = src[s + 1];
-    out[o + 2] = src[s + 2];
+  if (!look.blanket) {
+    out[offset] = src[sourceAt];
+    out[offset + 1] = src[sourceAt + 1];
+    out[offset + 2] = src[sourceAt + 2];
     return;
   }
-  const lit = Math.min(RELIGHT_MAX, lightOf(src, s) / BLANKET_LIGHT);
-  for (let k = 0; k < 3; k++) out[o + k] = Math.round(Math.min(255, knee(t.blanket[k] * lit)));
+  const lit = Math.min(RELIGHT_MAX, lightOf(src, sourceAt) / BLANKET_LIGHT);
+  for (let k = 0; k < 3; k++) out[offset + k] = Math.round(Math.min(255, knee(look.blanket[k] * lit)));
 }
 
 /**
- * One forged horse pixel of kind `kind` (HORSE_KIND) dyed in the look (`t`, lookTexels): the hide by its texel
- * (`tx`, `ty`), the mane by its ramp, the blanket in the look's cloth, the leather and the metal as drawn.
+ * One forged horse pixel of kind `kind` (HORSE_KIND) dyed in the look (`look`, lookTexels): the hide by its texel
+ * (`texelX`, `texelY`), the mane by its ramp, the blanket in the look's cloth, the leather and the metal as drawn.
  */
 export function dyeHorsePixel(
   /** @type {Uint8Array} */ out,
-  /** @type {number} */ o,
+  /** @type {number} */ offset,
   /** @type {ArrayLike<number>} */ src,
-  /** @type {number} */ s,
-  /** @type {any} */ t,
+  /** @type {number} */ sourceAt,
+  /** @type {any} */ look,
   /** @type {number} */ kind,
-  /** @type {number} */ tx,
-  /** @type {number} */ ty,
+  /** @type {number} */ texelX,
+  /** @type {number} */ texelY,
 ) {
-  if (kind === HORSE_KIND.hide) dyeHidePixel(out, o, src, s, t, (ty * t.width + tx) * 4);
-  else if (kind === HORSE_KIND.hair) dyeHairPixel(out, o, src, s, t);
-  else if (kind === HORSE_KIND.cloth) dyeClothPixel(out, o, src, s, t);
+  if (kind === HORSE_KIND.hide) dyeHidePixel(out, offset, src, sourceAt, look, (texelY * look.width + texelX) * 4);
+  else if (kind === HORSE_KIND.hair) dyeHairPixel(out, offset, src, sourceAt, look);
+  else if (kind === HORSE_KIND.cloth) dyeClothPixel(out, offset, src, sourceAt, look);
   else {
-    out[o] = src[s];
-    out[o + 1] = src[s + 1];
-    out[o + 2] = src[s + 2];
+    out[offset] = src[sourceAt];
+    out[offset + 1] = src[sourceAt + 1];
+    out[offset + 2] = src[sourceAt + 2];
   }
 }
 
@@ -567,20 +588,20 @@ const LOOKS_KEPT = 16;
 const _looks = new Map();
 /** Look `code`'s texels (lookTexels) over the 3D horse's coat, laid once and kept; null where the coat will not load. */
 export function lookTexelsOf(/** @type {number} */ code) {
-  const c = Number.isInteger(code) && code > 0 ? code : 0;
-  let got = _looks.get(c);
+  const lookCode = Number.isInteger(code) && code > 0 ? code : 0;
+  let got = _looks.get(lookCode);
   if (got) {
-    _looks.delete(c);
-    _looks.set(c, got);
+    _looks.delete(lookCode);
+    _looks.set(lookCode, got);
     return got;
   }
   got = horseCoatTexels()
-    .then((coat) => lookTexels(c, coat))
+    .then((coat) => lookTexels(lookCode, coat))
     .catch(() => {
-      _looks.delete(c); // asked again later: the coat may load then
+      _looks.delete(lookCode); // asked again later: the coat may load then
       return null;
     });
-  _looks.set(c, got);
+  _looks.set(lookCode, got);
   while (_looks.size > LOOKS_KEPT) _looks.delete(/** @type {number} */ (_looks.keys().next().value));
   return got;
 }

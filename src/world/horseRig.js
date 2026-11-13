@@ -191,14 +191,14 @@ export function createHorseRig({
   }
 
   /** The mane a look wears: its mount look's (`mount:<key>`), else its coat's mane colour (horseTexelDye.js maneOf). */
-  const hairKeyOf = (/** @type {any} */ l) => {
-    const mount = HORSE_MOUNTS[l.mount ?? 0];
-    return mount && mount !== 'none' ? `mount:${mount}` : maneOf(l);
+  const hairKeyOf = (/** @type {any} */ horseLook) => {
+    const mount = HORSE_MOUNTS[horseLook.mount ?? 0];
+    return mount && mount !== 'none' ? `mount:${mount}` : maneOf(horseLook);
   };
   /** The mane and tail's texture a look wears - asked for when it is not up, the art's meanwhile; the art's own for
    *  a black mane, which it is. */
-  function hairTexOf(/** @type {any} */ l) {
-    const key = hairKeyOf(l);
+  function hairTexOf(/** @type {any} */ horseLook) {
+    const key = hairKeyOf(horseLook);
     if (key === 'black') return hairTex;
     const have = hairs.get(key);
     if (have) return have;
@@ -211,18 +211,18 @@ export function createHorseRig({
     if (!hairJob && hairAsked.size) {
       const key = /** @type {string} */ (hairAsked.values().next().value);
       hairAsked.delete(key);
-      const m = key.startsWith('mount:') ? /** @type {any} */ (MOUNT_MATERIALS)[key.slice(6)] : null;
+      const material = key.startsWith('mount:') ? /** @type {any} */ (MOUNT_MATERIALS)[key.slice(6)] : null;
       hairJob = {
         key,
-        ramp: { hair: m ? m.hair : /** @type {any} */ (MANE_RAMPS)[key], hairGlow: 0 },
+        ramp: { hair: material ? material.hair : /** @type {any} */ (MANE_RAMPS)[key], hairGlow: 0 },
         out: new Uint8Array(hairImg.data),
         row: 0,
       };
     }
     if (!hairJob) return;
     const r1 = Math.min(hairImg.height, hairJob.row + HAIR_ROWS);
-    for (let o = hairJob.row * hairImg.width * 4, end = r1 * hairImg.width * 4; o < end; o += 4)
-      if (hairImg.data[o + 3]) dyeHairPixel(hairJob.out, o, hairImg.data, o, hairJob.ramp);
+    for (let offset = hairJob.row * hairImg.width * 4, end = r1 * hairImg.width * 4; offset < end; offset += 4)
+      if (hairImg.data[offset + 3]) dyeHairPixel(hairJob.out, offset, hairImg.data, offset, hairJob.ramp);
     hairJob.row = r1;
     if (r1 >= hairImg.height) {
       hairs.set(hairJob.key, renderer.createCharacterTexture(rgbaMips(hairImg.width, hairImg.height, hairJob.out)));
@@ -346,20 +346,20 @@ export function createHorseRig({
     else h.stale = true;
     h.look = horseLookCode(horseLookOfCode(look | 0));
     h.mesh.ranges[0].tex = lookTex(h.look);
-    const l = horseLookOfCode(h.look);
-    const mount = HORSE_MOUNTS[l.mount ?? 0];
+    const horseLook = horseLookOfCode(h.look);
+    const mount = HORSE_MOUNTS[horseLook.mount ?? 0];
     const material = mount && mount !== 'none' ? /** @type {any} */ (MOUNT_MATERIALS)[mount] : null;
     // a mount look's picture glows by its alpha - only once its own is up (the bay's stands in meanwhile, all 255)
     h.mesh.ranges[0].emit = material ? 1 : 0;
-    const hair = hairTexOf(l);
+    const hair = hairTexOf(horseLook);
     for (let i = 0; i < h.mesh.ranges.length; i++) {
-      const r = stream.ranges[i];
-      if (r.texture === 'hair') {
+      const range = stream.ranges[i];
+      if (range.texture === 'hair') {
         h.mesh.ranges[i].tex = hair;
         h.mesh.ranges[i].emitFlat = material && hair !== hairTex ? material.hairGlow : 0;
       }
-      if (r.part === 'reins') h.mesh.ranges[i].hidden = !ridden; // the reins run up to a rider's fists
-      const own = lookOfPart(r.part);
+      if (range.part === 'reins') h.mesh.ranges[i].hidden = !ridden; // the reins run up to a rider's fists
+      const own = lookOfPart(range.part);
       if (own) h.mesh.ranges[i].hidden = own !== mount; // a look's own pieces on that look alone
     }
     return place(h, feet, yaw);
@@ -469,10 +469,10 @@ export function createHorseRig({
     const pw = Math.max(2, Math.round(wantW * s)),
       ph = Math.max(2, Math.round(wantH * s));
     // a look's flames or wisps that stream back at the eye are left out from the saddle, as the forged ride leaves them
-    const near = h.mesh.ranges.filter((r) => nearRider(r.part) && !r.hidden);
-    for (const r of near) r.hidden = true;
+    const near = h.mesh.ranges.filter((range) => nearRider(range.part) && !range.hidden);
+    for (const range of near) range.hidden = true;
     const tex = renderer.renderCharacterSprite(h.mesh, h.model, proj, view, pw, ph);
-    for (const r of near) r.hidden = false;
+    for (const range of near) range.hidden = false;
     renderer.drawScreenOverlayQuad(tex, pw / edge, ph / edge);
     return true;
   }

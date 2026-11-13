@@ -92,7 +92,7 @@
   {
     "name": "AUDIT-STOREFRONT-the-3d-hair-the-arts-on-every-look",
     "file": "src/world/horseRig.js",
-    "old": "    const hair = hairTexOf(l);",
+    "old": "    const hair = hairTexOf(horseLook);",
     "new": "    const hair = hairTex;",
     "tests": [
       "test/systems/horse/mountlook.test.js"
