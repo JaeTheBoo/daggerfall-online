@@ -30,8 +30,8 @@
   {
     "name": "NB2-a-derived-cc-picture-is-taken-for-ours",
     "file": "src/systems/survival/itemIcons.js",
-    "old": "  return { ...at, build: ownIconSpec(f) ? () => ownIconPicture(f, art) : () => rebuiltPicture(spec, art) };",
-    "new": "  return { ...at, build: () => ownIconPicture(f, art) };",
+    "old": "  if (own) return forgeStandIn({ ...at, path: own.path, fetchBytes });",
+    "new": "  if (own || f) return forgeStandIn({ ...at, path: `forge/survival/${f}.png`, fetchBytes });",
     "tests": [
       "test/systems/nobethesda2_torchesicons.test.js"
     ]

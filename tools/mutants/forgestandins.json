@@ -1,0 +1,38 @@
+[
+  {
+    "name": "FORGE-STANDINS-another-drawing",
+    "file": "src/world/detStandIns.js",
+    "old": "  const path = DET_DRAWN_RENDERS[name];",
+    "new": "  const path = DET_DRAWN_RENDERS.dove;",
+    "tests": [
+      "test/world/standinDoor.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-STANDINS-look-dropped",
+    "file": "src/world/detStandIns.js",
+    "old": "  return forgeStandIn({ archive, record, path, fetchBytes, gate, scale: { width: scale, height: scale } });",
+    "new": "  return { ...forgeStandIn({ archive, record, path, fetchBytes, gate, scale: { width: scale, height: scale } }), look: false };",
+    "tests": [
+      "test/world/standinDoor.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-STANDINS-scale-lost",
+    "file": "src/world/detStandIns.js",
+    "old": "  return forgeStandIn({ archive, record, path, fetchBytes, gate, scale: { width: scale, height: scale } });",
+    "new": "  return forgeStandIn({ archive, record, path, fetchBytes, gate });",
+    "tests": [
+      "test/world/standinDoor.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-STANDINS-named-for-the-last-record",
+    "file": "src/world/detStandIns.js",
+    "old": "    for (const [record, [name]] of Object.entries(records)) paths[name] ??= `forge/standins/${archive}_${record}-0.png`;",
+    "new": "    for (const [record, [name]] of Object.entries(records)) paths[name] = `forge/standins/${archive}_${record}-0.png`;",
+    "tests": [
+      "test/world/wd3_standins.test.js"
+    ]
+  }
+]

@@ -8,7 +8,7 @@
 // answer to the C#.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,7 +18,8 @@ import {
   leatherMaterialArmorValue, chainmailMaterialArmorValue, customItemClass, rriCustomItemsForGroup, rriVariantFields, rriSpriteEntries, rriEnabled, rriModule,
 } from '../../src/systems/roleplayRealismItems/rriItems.js';
 import { installRoleplayRealismItems, _resetRoleplayRealismItems } from '../../src/systems/roleplayRealismItems/rriInstall.js';
-import { rriArtRecipe } from '../../src/systems/roleplayRealismItems/rriArt.js';
+import { rriArtPath } from '../../src/systems/roleplayRealismItems/rriArt.js';
+import { fromTree, decodeInNode, studioFile as renderFile } from '../fixtures/forgeRenders.mjs';
 import { templateByIndex, templateOverrideCount, registerTemplateOverrides, inventoryItemImage, setItemFields, ITEM_TEMPLATES, customItemsForGroup } from '../../src/systems/item/itemTemplates.js';
 import { paperdollItemImage } from '../../src/ui/paperDoll.js';
 import { ARMOR_MATERIAL, armorArchive, itemArmorValue, registerCustomArmorValue } from '../../src/systems/armorMaterials.js';
@@ -45,13 +46,14 @@ const rd = (p) => readFileSync(join(root, p), 'utf8');
 const tracked = (dir) => execFileSync('git', ['ls-files', dir], { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean);
 const M = ARMOR_MATERIAL;
 /** A classic reader for the pins - every record one small picture, every ask written down. */
-const fakeArt = (loads) => ({ picture: async (archive, record) => { loads.push(`${archive}_${record}`); return { width: 2, height: 2, data: new Uint8Array([1, 1, 1, 255, 2, 2, 2, 255, 3, 3, 3, 255, 4, 4, 4, 255]) }; } });
+/** The renders served from the tree, each path asked noted in `loads`. */
+const servedRenders = (loads) => async (path) => { loads.push(path); return fromTree(path); };
 
 function fresh({ enabledAtBoot = true } = {}) {
   _resetModSettings(); clearVendorTextures(); _resetRoleplayRealismItems(); registerTemplateOverrides([]); registerCustomArmorValue(null);
   for (const c of Object.values(RRI_CLASSES)) registerSwingSound(c.index, null);
   const loads = [];
-  const n = installRoleplayRealismItems({ art: fakeArt(loads), enabledAtBoot });
+  const n = installRoleplayRealismItems({ fetchBytes: servedRenders(loads), enabledAtBoot });
   return { n, loads };
 }
 function done() { _resetModSettings(); clearVendorTextures(); _resetRoleplayRealismItems(); registerTemplateOverrides([]); registerCustomArmorValue(null); for (const c of Object.values(RRI_CLASSES)) registerSwingSound(c.index, null); }
@@ -263,7 +265,7 @@ test('RRI1 InventoryTextureRecord: the chain set by material on the body\'s arch
   } finally { done(); }
 });
 
-test('RRI1 the art: 280 pictures by DFU\'s names with their <rect>s, registered as lazy, gated stand-in entries by dye (the helmet\'s masks under TextureMap.Mask); the stand-in answers a record\'s size and doll offset across dyes; OWN-WORK4: each one ours, built - no file, no derived spec', async () => {
+test('RRI1 the art: 280 pictures by DFU\'s names with their <rect>s, registered as lazy, gated stand-in entries by dye (the helmet\'s masks under TextureMap.Mask); the stand-in answers a record\'s size and doll offset across dyes; each the forge\'s render, fetched by its path - no release file, no derived spec', async () => {
   const entries = rriSpriteEntries();
   assert.equal(entries.length, 280);
   assert.equal(Object.keys(RRI_SPRITES).length, 280);
@@ -288,10 +290,10 @@ test('RRI1 the art: 280 pictures by DFU\'s names with their <rect>s, registered 
     assert.equal(hasTextureReplacement(520, 10, 0, 'Mask', DYE_COLORS.Iron), false);
     assert.equal(await preloadTextureArchive(520), 0, 'lazy: the archive preload builds none (AUDIT-DW F1)');
     assert.equal(loads.length, 0);
-    assert.ok(await preloadTextureRecord(520, 10, 0, 'Albedo', DYE_COLORS.Iron));
-    assert.deepEqual(loads, ['247_4'], 'OWN-WORK4: ours, over the classic record of the slot (rriArt.js RRI_ART_BASE)');
-    assert.ok(await preloadTextureRecord(522, 13, 0, 'Mask', DYE_COLORS.Dwarven));
-    assert.deepEqual(loads, ['247_4', '251_27'], 'a Dwarven helmet\'s mask is ours too, over the helm whose hair it clears');
+    assert.ok(await preloadTextureRecord(520, 10, 0, 'Albedo', DYE_COLORS.Iron, { decode: decodeInNode }));
+    assert.deepEqual(loads, [rriArtPath('520_10-0_Iron')], 'the forge\'s render, fetched when first asked for');
+    assert.ok(await preloadTextureRecord(522, 13, 0, 'Mask', DYE_COLORS.Dwarven, { decode: decodeInNode }));
+    assert.deepEqual(loads, [rriArtPath('520_10-0_Iron'), rriArtPath('522_13-0_Dwarven_Mask')], 'a Dwarven helmet\'s mask is its own render too');
     const stand = vendorTextureStandIn(520);
     assert.equal(stand.recordCount, 18);
     assert.deepEqual(stand.getSize(10), { width: 44, height: 76 }, 'the size off a DYED entry when the bare one is not decoded - the picture\'s own');
@@ -302,8 +304,8 @@ test('RRI1 the art: 280 pictures by DFU\'s names with their <rect>s, registered 
     assert.equal(hasTextureReplacement(520, 10, 0, 'Albedo', DYE_COLORS.Iron), false, 'gated on the mod');
     assert.equal(decodedTexture(520, 10, 0, 'Albedo', DYE_COLORS.Iron), null);
   } finally { done(); }
-  // Every picture is ours - never a file, never a spec over the authors' pixels
-  assert.deepEqual(Object.keys(RRI_SPRITES).filter((n) => !rriArtRecipe(n)), [], 'index names with no recipe of ours');
+  // Every picture is the forge's render - never a release file, never a spec over the authors' pixels
+  assert.deepEqual(Object.keys(RRI_SPRITES).filter((n) => !existsSync(renderFile(rriArtPath(n)))), [], 'index names with no render');
   assert.deepEqual(tracked('public/art/roleplay-realism-items'), [], 'no picture of the release is carried');
   assert.deepEqual(tracked('src/systems/roleplayRealismItems').filter((f) => f.endsWith('.json')), [], 'no derived spec either');
 });
@@ -336,7 +338,7 @@ test('RRI1 wiring: the install at the scene boot, the Features row and its curat
   assert.match(rd('src/scenes/shared.js'), /installWarmAshesShips\(\);[^\n]*\n\s+installRoleplayRealismItems\(\);/);
   const row = FEATURES.find((f) => f.id === 'mod-roleplay-realism-items');
   assert.ok(row); assert.equal(row.control.vendor, RRI_VENDOR); assert.equal(row.group, 'loot');
-  // The directory is retired - the pictures are ours (rriArt.js)
+  // The directory is retired - the pictures are the forge's renders (rriArt.js)
   assert.deepEqual(tracked('vendor/roleplay-realism-items'), []);
   assert.match(rd('LICENSE'), /Roleplay & Realism: Items 1\.3\n\nMIT License\n\nCopyright \(C\) 2020 Hazelnut\nCopyright \(C\) 2020 \(Authors: Hazelnut & Ralzar\)/, 'our JS restates the release\'s MIT scripts: the notice travels in LICENSE');
   // the dispatch, one line at each law site

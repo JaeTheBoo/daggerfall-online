@@ -3,6 +3,7 @@
 // systems/rebuiltPicture.js from the player's TEXTURE file in the spec's palette. In CI: every picture is a spec or
 // ours, never both and never neither, and none is fetched. With ARENA2_PATH: every spec builds the pixels the mod's PNG
 // gave, as the browser decoded it.
+import { fromTree, decodeInNode } from '../fixtures/forgeRenders.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
@@ -35,7 +36,7 @@ test('NO-BETHESDA2: every picture Handheld Torches drew is a spec or ours - neve
   const kinds = (n) => [Object.hasOwn(TORCH_ART, n), Object.hasOwn(TORCH_OVER, n), derivedTorchSpec(n) != null].filter(Boolean).length;
   for (const n of names) assert.equal(kinds(n), 1, `${n}: a spec, ours or ours over the player's record - exactly one`);
   assert.deepEqual(Object.keys(specs).filter((n) => !names.includes(n)), [], 'a spec for a picture the mod never shipped');
-  assert.equal(Object.keys(TORCH_ART).length, 17, 'ours (OWN-WORK4): the hand\'s eight, the dropped torch\'s four and their emission twins, the doused torch');
+  assert.equal(Object.keys(TORCH_ART).length, 17, 'the forge\'s: the hand\'s eight, the dropped torch\'s four and their emission twins, the doused torch');
   assert.equal(existsSync(join(root, 'vendor/handheld-torches')), false, 'no file of the release\'s is carried');
   assert.equal(Object.keys(specs).length, 20, 'Daggerfall\'s own: the candle\'s and the holy candle\'s lit flats and their twins');
   assert.deepEqual(Object.keys(TORCH_OVER), ['112358_11-0', '112358_12-0'], 'OWN-WORK4: the doused two carried the author\'s pixels - ours now, our rule over the lit candle');
@@ -93,15 +94,19 @@ test('NO-BETHESDA2: a rebuilt picture comes from the player\'s record in its own
   await assert.rejects(rebuiltPicture({ from: [211, 0, 0], pal: 'PAL.PAL' }, art), /missing/, 'no such file: the build refuses');
 });
 
-test('NO-BETHESDA2: a torch picture a spec names takes the build path; ours is painted; nothing is fetched; the probe admits both', async () => {
+test('NO-BETHESDA2: a torch picture a spec names takes the build path; ours is the forge\'s render, fetched by its path; the probe admits both', async () => {
   const asked = [];
   const art = { build: async (spec) => { asked.push(spec); return { width: 2, height: 1, data: new Uint8Array([9, 9, 9, 0, 1, 2, 3, 255]) }; } };
   const pic = await torchPicture('112358_1-0', { art });
   assert.deepEqual(asked, [derivedTorchSpec('112358_1-0')], 'built from its own spec');
   assert.deepEqual([...pic.data], [0, 0, 0, 0, 1, 2, 3, 255]);
-  const own = await torchPicture('112358_0-0', { art: { build: async () => assert.fail('our own picture was built from classic art') } });
-  assert.deepEqual([own.width, own.height], [31, 34], 'OWN-WORK4: the dropped torch, painted at the release\'s size');
-  assert.equal(await torchPicture('112358_0-9'), null, 'none past the last frame');
+  const fetched = [];
+  const forge = { fetchBytes: async (path) => { fetched.push(path); return fromTree(path); }, decode: decodeInNode };
+  const own = await torchPicture('112358_0-0', { art: { build: async () => assert.fail('our own picture was built from classic art') }, forge });
+  assert.deepEqual([own.width, own.height], [31, 34], 'the dropped torch, the forge\'s render at the release\'s size');
+  assert.deepEqual(fetched, ['forge/torches/112358_0-0.png'], 'fetched by its own path');
+  assert.equal(await torchPicture('112358_0-9', { forge }), null, 'none past the last frame');
+  assert.deepEqual(fetched, ['forge/torches/112358_0-0.png'], 'a frame past the last is never fetched');
   await assert.rejects(torchPicture('112358_2-4', { art: { build: async () => { throw new Error('TEXTURE.210: missing'); } } }), /missing/,
     'no TEXTURE.210: refused, which the loaders read as the frame missing');
   // a candle's frame is admitted by its spec, a torch's by our recipe, a frame past the last by neither
@@ -116,22 +121,23 @@ test('NO-BETHESDA2: a torch picture a spec names takes the build path; ours is p
   }
 });
 
-test('NO-BETHESDA2: a Climates & Calories picture a spec names reaches the texture door built, never fetched - its own palette, not the door\'s context', async () => {
+test('NO-BETHESDA2: a Climates & Calories picture a spec names reaches the texture door built, never fetched - its own palette, not the door\'s context; the food\'s own faces are the forge\'s renders, fetched, never built', async () => {
   const was = textureDeriveContext();
   clearVendorTextures();
   setTextureDeriveContext({ classicRgba: async () => assert.fail('the door\'s context is ART_PAL alone - the spec\'s palette is the build\'s') });
   try {
     const asked = [];
     const art = { build: async (spec) => { asked.push(spec.from.join('_')); return { width: 1, height: 2, data: new Uint8Array([40, 41, 42, 255, 9, 9, 9, 0]) }; } };
-    assert.equal(installSurvivalIcons({ art }), 18);
-    const decode = async () => assert.fail('OWN-WORK4: no survival picture is a file');
-    await preloadTextureArchive(534, { decode });
-    assert.deepEqual(asked, ['211_31_0', '211_31_0'], 'the mouldy and the rotten bread: our rot over the player\'s bread');
-    await preloadTextureArchive(536, { decode });
+    const fetched = [];
+    assert.equal(installSurvivalIcons({ art, fetchBytes: (path) => (fetched.push(path), fromTree(path)) }), 18);
+    await preloadTextureArchive(534, { decode: decodeInNode });
+    assert.deepEqual(asked, [], 'the mouldy and the rotten bread: nothing of the player\'s built');
+    assert.deepEqual(fetched.sort(), ['forge/survival/534_0-0.png', 'forge/survival/534_1-0.png'], 'the forge\'s renders, fetched');
+    const decode = async () => assert.fail('a tent\'s picture is no file');
     await preloadTextureArchive(50, { decode });
     assert.deepEqual([...decodedTextureTopDown(50, 7).rgba], [40, 41, 42, 255, 0, 0, 0, 0], 'a rebuilt picture, top-down, its clear pixel 0,0,0,0 (OWN-AUDIT: the tent\'s, the fish being ours)');
     await preloadTextureArchive(67, { decode });
-    assert.deepEqual(asked.slice(4), ['50_7_0', '67_10_0'], 'the tent\'s canvas and pole, built');
+    assert.deepEqual(asked, ['50_7_0', '67_10_0'], 'the tent\'s canvas and pole, built');
     assert.equal(isVendorArchive(50), false, 'TEXTURE.050 is still the player\'s file');
   } finally {
     setTextureDeriveContext(was);

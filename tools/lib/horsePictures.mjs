@@ -1,16 +1,19 @@
-// THE CART'S HORSE, FOR THE TOOLS AND THE PINS. The 45 pictures are ours, built from the
-// player's ARENA2 (src/systems/horse/horseArt.js). A tool or a pin reads one by its name here.
+// THE CART'S HORSE, FOR THE TOOLS AND THE PINS: the 45 renders in the tree (public/art/studio/forge/horse,
+// tools/sprite-forge/carthorse.py) read as the game reads them (src/systems/horse/horseArt.js). A tool or a pin reads one
+// by its name here. With no palette laid on (world/dfLook.js), a picture keeps the render's own colours.
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { createClassicPictures } from '../../src/formats/classicPictures.js';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { ownHorsePicture } from '../../src/systems/horse/horseArt.js';
+import { readPng } from '../pngIO.mjs';
 
-/** A reader of the horse's pictures as top-down RGBA `{ width, height, data }`, built from `arena2`'s TEXTURE.495. With
- *  no ARENA2 it rejects, saying so. */
-export function horsePictures({ arena2 = process.env.ARENA2_PATH } = {}) {
-  const art = createClassicPictures(async (name) => {
-    if (!arena2) throw new Error(`${name}: ARENA2_PATH is not set (sh tools/fetch-data.sh)`);
-    return readFileSync(join(arena2, name));
-  });
-  return { picture: (/** @type {string} */ file) => ownHorsePicture(file, { art }) };
+/** The studio in the tree. */
+export const STUDIO_TREE = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'public', 'art', 'studio');
+
+/** A studio path's bytes, from the tree. @param {string} path */
+export const treeBytes = async (path) => new Uint8Array(readFileSync(join(STUDIO_TREE, path)));
+
+/** A reader of the horse's pictures as top-down RGBA `{ width, height, data, spare }`, `spare` 1 where the tack lies. */
+export function horsePictures() {
+  return { picture: (/** @type {string} */ file) => ownHorsePicture(file, { fetchBytes: treeBytes, decode: readPng }) };
 }

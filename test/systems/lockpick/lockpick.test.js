@@ -18,7 +18,8 @@ import {
   LOCKPICK_ROW, ENDLESS_LOCKPICK_STACK, LOCKPICK_KIT, LOCKPICK_GIFT, ROGUE_LOCKPICKS, isLockpick, lockpicks, lockpickCount,
   spendLockpick, careerPicksLocks, giveStartingLockpicks, giveLockpickGift, rogueLockpicks, ensureEndlessLockpicks, LOCKPICK_TEXT,
 } from '../../../src/systems/lockpick/lockpickItem.js';
-import { LOCKPICK_ART, LOCKPICK_ARCHIVE, LOCKPICK_ART_SIZE, lockpickArt, lockpickTexel } from '../../../src/systems/lockpick/lockpickArt.js';
+import { LOCKPICK_ART, LOCKPICK_ARCHIVE, LOCKPICK_ART_SIDE, LOCKPICK_PICTURE, registerLockpickArt, _resetLockpickArt } from '../../../src/systems/lockpick/lockpickArt.js';
+import { forgeRender, fromTree, assertForgeRender, assertForgeStandIn } from '../../fixtures/forgeRenders.mjs';
 import { LOCK_SFX, LOCK_SFX_FILES, LOCK_CUES, LOCK_CLASSIC_CUES, createLockEar } from '../../../src/systems/lockpick/lockpickSounds.js';
 import { createLockpickHost, OPEN_HOLD_MS, LOCKPICK_HOST_WORDS } from '../../../src/scenes/lockpickHost.js';
 import { LOCK_W, LOCK_GEOM, chamberX, chamberAt, keyLength, LOCK_WORDS } from '../../../src/ui/lockpickWindow.js';
@@ -195,7 +196,7 @@ test('LOCKPICK act: the Auto attempt opens on DFU\'s roll or snaps the pick; mov
 // THE LOCKPICK
 // ---------------------------------------------------------------------------------------------------------------------
 
-test('LOCKPICK item: its row registered and known headless, a stack of steel and leather on its own picture', () => {
+test('LOCKPICK item: its row registered and known headless, a stack on its own picture - the forge\'s render of a pick and a wrench, on the texture door once (mutants: another picture; registered twice)', async () => {
   assert.equal(LOCKPICK_TEMPLATE, 584);
   assert.deepEqual({ ...LOCKPICK_LAW_ROW }, { index: 584, baseWeight: 0.05, hitPoints: 100, basePrice: 12, rarity: 20, stackable: true });
   const t = templateByIndex(LOCKPICK_TEMPLATE);
@@ -210,16 +211,14 @@ test('LOCKPICK item: its row registered and known headless, a stack of steel and
   assert.deepEqual(itemUseHandler(LOCKPICK_TEMPLATE)?.(it), { kind: 'text', text: LOCKPICK_TEXT.use() });
   assert.equal(LOCKPICK_TEXT.card().length, 2);
   assert.ok(PSEUDO_ARCHIVES.some((r) => r.from === LOCKPICK_ARCHIVE && r.name === 'LOCKPICK_ARCHIVE'), 'its archive registered');
-  const img = lockpickArt();
-  assert.equal(img.width, LOCKPICK_ART_SIZE.w); assert.equal(img.height, LOCKPICK_ART_SIZE.h);
-  let steel = 0, leather = 0, opaque = 0;
-  for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++) {
-    const k = lockpickTexel(x, y); if (k === 'steel') steel++; if (k === 'leather') leather++;
-    if (img.colors[(y * img.width + x) * 4 + 3]) opaque++;
-  }
-  assert.ok(steel > 30 && leather > 10, `a pick and a wrench, a grip (${steel} steel, ${leather} leather)`);
-  assert.ok(opaque > steel + leather, 'an outline round them'); assert.equal(img.colors[3], 0, 'its ground clear');
-  assert.deepEqual(lockpickArt().colors, img.colors, 'the same pixels every call');
+  const img = forgeRender(LOCKPICK_PICTURE);
+  assertForgeRender(img, 'the lockpick');
+  assert.equal(Math.max(img.width, img.height), LOCKPICK_ART_SIDE, 'its longest side, inside an item cell');
+  _resetLockpickArt();
+  const got = [], asked = [];
+  assert.equal(registerLockpickArt((es) => (got.push(...es), es.length), (path) => (asked.push(path), fromTree(path))), 1);
+  assert.equal(registerLockpickArt(() => 1), 0, 'once');
+  await assertForgeStandIn(got[0], { ...LOCKPICK_ART, path: LOCKPICK_PICTURE }, asked);
   assert.equal(LOCKPICK_ART.archive, 38321);
 });
 

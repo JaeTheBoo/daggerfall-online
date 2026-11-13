@@ -8,7 +8,7 @@
 // the lit light (or drops it, by OnStow) and lights it again when a
 // hand frees; three keys - ignite/douse, drop, throw (held to wind up);
 // a first-person sprite of the hand holding the lit torch or lantern
-// (our own pictures since OWN-WORK4, handheldTorchesArt.js), placed by
+// (the sprite forge's renders, handheldTorchesArt.js), placed by
 // SetGuard / SetAttack / SetSheathe and moved by Weapon Widget's Bob,
 // Inertia and Step laws (the author's other mod, WW1 - the same
 // arithmetic, restated here where the IL restates it); and a burning
@@ -57,7 +57,10 @@ import { beltLanternOf } from './beltLantern.js'; // A press lights the lantern 
 import { toScreenOrder } from '../formats/color32Order.js'; // A SCREEN sprite keeps its rows - see the note there   // TEX1: the SHAPE the upload path reads - `{ colors }`, never a decoded PNG's `{ data }`
 import { rebuiltPicture } from './rebuiltPicture.js'; // A picture that is Daggerfall's own, built from the player's files
 import DERIVED_TEXTURES from './handheldTorchesDerived.json' with { type: 'json' }; // NO-BETHESDA2's specs, moved beside their reader
-import { ownTorchPicture, TORCH_ART, TORCH_OVER, dousedCandle } from './handheldTorchesArt.js'; // Our own pictures
+import { TORCH_ART, TORCH_OVER, dousedCandle } from './handheldTorchesArt.js'; // The forge's renders and the doused candles' rule
+import { fetchForgeRender } from './studioArt/forgeRender.js'; // A render's bytes, by its path under the studio
+import { decodePng } from './textureReplacement.js';
+import { dfLook } from '../world/dfLook.js'; // A render wears the player's palette, as every forge render does
 import { setLightSource, addLightSourceListener } from './lightSource.js'; // The light in hand's one door
 import { drawArc } from './torchArc.js'; // The throw's arc, drawn
 import { noteFirstUse } from './tutorials.js'; // The first touch of a system pops its tutorial page
@@ -221,13 +224,22 @@ export const inTorchSet = (file) => {
 };
 /** Whether the set carries `file`. */
 export const vendoredTexture = (file) => inTorchSet(file);
+/** The forge's render `name` (handheldTorchesArt.js TORCH_ART), top-down RGBA: fetched by its path, decoded and
+ *  snapped to the player's palette with no grain. Null where the forge has none; a fetch that fails throws, which the
+ *  loaders read as the frame missing. `fetchBytes` and `decode` are a test's seams. */
+export async function forgeTorchPicture(name, { fetchBytes = fetchForgeRender, decode = decodePng } = {}) {
+  if (!Object.hasOwn(TORCH_ART, name)) return null;
+  const pic = await decode(await fetchBytes(TORCH_ART[name]));
+  return pic && dfLook(pic, 0, 0);
+}
 /** The picture `name`, top-down RGBA: rebuilt from the player's files where the specs name it (`art`, a test's
- *  reader), a doused candle our rule over the player's lit one, else our own. Null where none. */
-export async function torchPicture(name, { art = undefined } = {}) {
+ *  reader), a doused candle our rule over the player's lit one, else the forge's render (`forge`, its seams). Null
+ *  where none. */
+export async function torchPicture(name, { art = undefined, forge = undefined } = {}) {
   const spec = derivedTorchSpec(name);
   if (spec) return rebuiltPicture(spec, art);
   if (Object.hasOwn(TORCH_OVER, name)) return dousedCandle(await rebuiltPicture(TORCH_OVER[name], art));
-  return ownTorchPicture(name);
+  return forgeTorchPicture(name, forge);
 }
 
 /** THE LIVE COMPONENT - the one whose Update ran last, and the
@@ -1223,7 +1235,8 @@ export function createHandheldTorches({
   };
 }
 
-/** The default sprite loader: our picture, in the port's color32 order. */
+/** The default sprite loader: the forge's flat picture of the hand (the bare glove), in the port's color32 order.
+ *  combat/heldForge.js lays the forge's layers in the gauntlets worn over it where the studio lists them. */
 export async function defaultLoadSprite(record, frame) {
   if (!vendoredTexture(`${SPRITE_ARCHIVE}_${record}-${frame}.png`)) return null; // the probe's miss, known
   const pic = await torchPicture(`${SPRITE_ARCHIVE}_${record}-${frame}`);

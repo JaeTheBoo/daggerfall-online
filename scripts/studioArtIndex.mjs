@@ -26,11 +26,14 @@ import {
   forgeHeldFile,
   forgeWearFile,
   forgeLanternFile,
+  forgeItemFile,
   STUDIO_DIR,
   STUDIO_INDEX,
   STUDIO_LABEL,
 } from '../src/systems/studioArt/studioArt.js';
 import { forgeLayerFile, forgeLayerListing } from '../src/systems/studioArt/forgeLayers.js';
+import { forgeOwnFile } from '../src/systems/studioArt/forgeOwnPictures.js';
+import { rriArtFile } from '../src/systems/roleplayRealismItems/rriArt.js';
 
 /** The studio in the tree. */
 export const STUDIO_TREE = `public/${STUDIO_DIR}`;
@@ -165,7 +168,9 @@ export function studioListing(root = process.cwd()) {
     }
     // the forge's first-person frames, their layers and their wear maps are named by their weapon file, its body layers
     // by their body, layer and animation, its held bows by their weapon code, what the left hand holds by the mod
-    // archive and its layer, the hip lantern by its one sheet
+    // archive and its layer, the hip lantern by its one sheet, a new item's picture by its template index, a picture
+    // of the forge's own that no record names by its listed path (forgeOwnPictures.js), and Roleplay & Realism: Items'
+    // by the name its index keeps (rriArt.js)
     const e =
       studioFile(path) ??
       forgeCifFile(path) ??
@@ -174,7 +179,10 @@ export function studioListing(root = process.cwd()) {
       forgeBowFile(path) ??
       forgeHeldFile(path) ??
       forgeWearFile(path) ??
-      forgeLanternFile(path);
+      forgeLanternFile(path) ??
+      forgeItemFile(path) ??
+      forgeOwnFile(path) ??
+      rriArtFile(path);
     if (!e) {
       problems.push(
         `${path}: the name says nothing the game wears - name it <archive>_<record>-<frame>.png (a dye after it as the game asks it: _Iron, never _iron or _Silver), a label after "${STUDIO_LABEL}" if you like (38181_1-0${STUDIO_LABEL}cart-side.png)`,

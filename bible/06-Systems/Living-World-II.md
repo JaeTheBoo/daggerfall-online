@@ -16,7 +16,7 @@ market and plays a tavern's evening on its own instrument, and sells its songs' 
 
 **The wagon train** (`wagons.js` `teamOf`). A merchant's caravan draws one wagon, two from a great house's town (36
 blocks or more); a noble's procession draws a baggage wagon; a pedlar or carter leads a pack horse. The wagon is model
-41214 read from the player's own ARCH3D, the horse Horse Cart and Cargo's, ours (`src/systems/horse/horseArt.js`). A
+41214 read from the player's own ARCH3D, the horse the cart's, the sprite forge's (`src/systems/horse/horseArt.js`). A
 caravan draws its wagon whatever the Horse Cart and Cargo switch says.
 
 **The caravan's door** (`caravanDoor.js`, `src/scenes/caravanHost.js`). A party's leader who keeps a counter asks the

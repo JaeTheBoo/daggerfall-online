@@ -1,5 +1,5 @@
 // The Roleplay & Realism pictures that are Daggerfall's own records are built from the player's ARENA2 by their specs,
-// never carried. CI has no ARENA2, so the wiring is pinned with a fake reader. With ARENA2_PATH every spec is built
+// never carried; Roleplay & Realism: Items' are the sprite forge's renders. CI has no ARENA2, so the wiring is pinned with a fake reader. With ARENA2_PATH every spec is built
 // and held to the pictures the mods shipped, by a digest of their RGBA taken before the files left the tree.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -11,6 +11,8 @@ import { createClassicPictures } from '../../src/formats/classicPictures.js';
 import { setTextureDeriveContext, textureDeriveContext, clearVendorTextures, preloadTextureRecord, decodedTextureTopDown } from '../../src/systems/textureReplacement.js';
 import { installRoleplayRealismItems, _resetRoleplayRealismItems } from '../../src/systems/roleplayRealismItems/rriInstall.js';
 import { RRI_SPRITES } from '../../src/systems/roleplayRealismItems/rriIndex.js';
+import { rriArtPath } from '../../src/systems/roleplayRealismItems/rriArt.js';
+import { fromTree, decodeInNode } from '../fixtures/forgeRenders.mjs';
 import { DYE_COLORS } from '../../src/characters/dyes.js';
 import { installRoleplayRealismArt, _resetRoleplayRealismArt, RR_DERIVED, RR_BUTTON_RECORDS } from '../../src/systems/roleplayRealism/rrVariants.js';
 import { rrWeekButtonPicture } from '../../src/systems/roleplayRealism/rrKeeperArt.js';   // Our week button
@@ -36,25 +38,21 @@ async function withDeriveContext(fn) {
   try { await fn(); } finally { setTextureDeriveContext(prior); }
 }
 
-test('NO-BETHESDA2 RRI, OWN-WORK4: all 280 pictures are ours, built over their classic records - the helmet\'s masks and the Dwarven helmets too; no derived spec is built and nothing is fetched', async () => {
+test('NO-BETHESDA2 RRI: all 280 pictures are the forge\'s renders, fetched by their paths - the helmet\'s masks and the Dwarven helmets too; no classic record is read and no derived spec is built', async () => {
   _resetModSettings(); clearVendorTextures(); _resetRoleplayRealismItems();
-  const fetched = [], pictured = [];
-  const { asked, pic, art } = fakeArt();
-  const ownArt = { ...art, picture: async (archive, record) => { pictured.push(`${archive}_${record}`); return pic; } };
-  const realFetch = globalThis.fetch;
-  globalThis.fetch = async (url) => { fetched.push(String(url)); throw new Error('no fetch in this pin'); };
+  const fetched = [];
+  const { asked } = fakeArt();
   try {
     await withDeriveContext(async () => {
-      assert.equal(installRoleplayRealismItems({ art: ownArt }), 280);
-      assert.ok(await preloadTextureRecord(522, 10, 0, 'Mask', null), 'the helmet mask answers');
-      assert.ok(await preloadTextureRecord(522, 10, 0, 'Albedo', null));
-      assert.ok(await preloadTextureRecord(522, 10, 0, 'Albedo', DYE_COLORS.Dwarven));
-      assert.deepEqual(pictured, ['245_27', '245_27', '245_27'], 'the mask, the cap and the Dwarven cap: ours, over the classic helm');
+      assert.equal(installRoleplayRealismItems({ fetchBytes: async (path) => { fetched.push(path); return fromTree(path); } }), 280);
+      assert.ok(await preloadTextureRecord(522, 10, 0, 'Mask', null, { decode: decodeInNode }), 'the helmet mask answers');
+      assert.ok(await preloadTextureRecord(522, 10, 0, 'Albedo', null, { decode: decodeInNode }));
+      assert.ok(await preloadTextureRecord(522, 10, 0, 'Albedo', DYE_COLORS.Dwarven, { decode: decodeInNode }));
+      assert.deepEqual(fetched, ['522_10-0_Mask', '522_10-0', '522_10-0_Dwarven'].map(rriArtPath), 'the mask, the cap and the Dwarven cap: each its own render');
       assert.equal(decodedTextureTopDown(522, 10, 0, 'Albedo', DYE_COLORS.Dwarven).width, RRI_SPRITES['522_10-0_Dwarven'][0], 'at the picture\'s own size');
       assert.deepEqual(asked, [], 'no derived spec is built');
-      assert.deepEqual(fetched, [], 'no file is asked');
     });
-  } finally { globalThis.fetch = realFetch; clearVendorTextures(); _resetRoleplayRealismItems(); _resetModSettings(); }
+  } finally { clearVendorTextures(); _resetRoleplayRealismItems(); _resetModSettings(); }
 });
 
 test('NO-BETHESDA2 RR: 197_4-0 is built through the classic reader; OWN-WORK4: the week button is painted and (AUDIT) our six keepers are put together from the player\'s own people, nothing is fetched', async () => {

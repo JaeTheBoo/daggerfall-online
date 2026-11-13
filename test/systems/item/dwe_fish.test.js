@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import {
   PASSIVE_FISH_SPECIES, passiveFishSpecies, FISH_TEMPLATE_INDICES, FISH_ITEM_GROUP, depthWeight01, effectiveWeight, pickSpecies, pickSpeciesByWeight,
   PassiveFishSchool, PassiveFish, vector3Slerp, reflect3, pickFishY, resolveFishPosition, pickSchoolmatePosition, schoolRadius,
-  scaledAttemptsPerPixel, restoreIconAspect, isFishTemplateIndex, speciesOfTemplate, fishBillboardSize,
+  scaledAttemptsPerPixel, isFishTemplateIndex, speciesOfTemplate, fishBillboardSize,
 } from '../../../src/world/passiveFish.js';
 import { WATER_BIOME } from '../../../src/world/underwater/underwaterDecorations.js';
 import { createFishSpawner, createEncounterPulse, nearestEdgeDistanceSq } from '../../../src/scenes/deepWater/deepWatersEncounters.js';
@@ -212,14 +212,6 @@ test('DW-E3: TryPickFishY keeps to the species\' band of WaterDepth and the colu
   assert.ok(resolveFishPosition(sea({ deep: 8 }), 50, 0, PASSIVE_FISH_SPECIES[0], 200), '8 m does');
 });
 
-test('DW-E3: RestoreIconAspect point-samples the picture to round(height x aspect) wide, its height kept, and hands back the same picture when the width agrees (mutants: the rounding, the sample)', () => {
-  const src = { width: 4, height: 2, data: new Uint8Array(4 * 2 * 4).map((_, i) => (i % 4 === 3 ? 255 : Math.floor(i / 4) % 4)) };
-  assert.equal(restoreIconAspect(src, 2), src, 'already 4 wide');
-  const out = restoreIconAspect(src, 3);
-  assert.equal(out.width, 6); assert.equal(out.height, 2);
-  assert.deepEqual([...out.data].filter((_, i) => i % 4 === 0).slice(0, 6), [0, 1, 1, 2, 3, 3], 'each pixel the texel under its centre: floor((x + 0.5) / 6 x 4)');
-});
-
 test('DW-E3: the spawner - attempts per pixel from the frequency, two a tick; a school queued whole and five stood a frame; the live cap; a departed group dropped; clearAll (mutants: the per-frame five, the cap, the release)', () => {
   const made = [];
   const settings = { frequency: 3, maxLive: 1080, waterDepth: 200 };
@@ -307,11 +299,12 @@ test('DW-E3: the pulse - a dozen destroys and the queued spawns every frame; the
 });
 
 // ── the fish as items, their pictures, and the host ─────────────────
-import { readFileSync, existsSync } from 'node:fs';
-import { FISH_ART, fishPicture } from '../../../src/systems/deepWater/fishArt.js';   // Our own pictures
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { templateByIndex } from '../../../src/systems/item/itemTemplates.js';
-import { preloadTextureRecord, decodedTextureTopDown, setTextureDeriveContext, isVendorArchive } from '../../../src/systems/textureReplacement.js';
-import { DEEP_WATERS_FISH_TEMPLATES, createFishItem, normalizeFishItems, installDeepWatersFishIcons, fishIconArchive, FISH_GROUP } from '../../../src/systems/deepWater/deepWatersFishItems.js';
+import { preloadTextureRecord, decodedTextureTopDown, isVendorArchive, textureEntry } from '../../../src/systems/textureReplacement.js';
+import { DEEP_WATERS_FISH_TEMPLATES, createFishItem, normalizeFishItems, installDeepWatersFishIcons, _resetFishIconsForTests, fishIconArchive, fishPicture, fishRenderPath, FISH_GROUP } from '../../../src/systems/deepWater/deepWatersFishItems.js';
+import { clearEdgeBlackPixels } from '../../../src/world/underwater/underwaterDecorations.js';
+import { studioFile, forgeRender, fromTree, decodeInNode, assertForgeRender, assertForgeStandIn } from '../../fixtures/forgeRenders.mjs';
 import { createDeepWatersFish, createFishPictures, fishBoxDepth, FISH_CUTOFF } from '../../../src/scenes/deepWater/deepWatersFish.js';
 import { rayUprightCapsule } from '../../../src/world/passiveFish.js';
 import { SURVIVAL_TEMPLATES } from '../../../src/systems/survival/items.js';   // The price rule reads Raw Fish's
@@ -363,33 +356,71 @@ test('DW-E3 / OWN-WORK3: the fish items are our own rows - the names one a fish,
   assert.deepEqual([kept.name, kept.value], ['Pale Grouper', 999], 'OWN-WORK3: renamed by its index, its worth its own');
 });
 
-test('OWN-WORK4: the seven pictures are our own - a recipe for each species, at the power-of-two size the sea samples; the release\'s folder is gone', async () => {
-  assert.deepEqual(Object.keys(FISH_ART).sort(), PASSIVE_FISH_SPECIES.map((sp) => sp.textureName).sort(), 'one recipe a species');
-  const SIZES = { longnose_butterflyfish: [64, 64], largemouth_bass: [64, 32], canary_rockfish: [32, 16], crucian_carp: [32, 32], mackerel: [32, 16], white_zebra_angelfish: [32, 64], finulon: [32, 32] };
+/** Each species' picture's height: the power of two the release's picture had, which the sea's billboard is drawn at. */
+const FISH_HEIGHTS = Object.freeze({ longnose_butterflyfish: 64, largemouth_bass: 32, canary_rockfish: 16, crucian_carp: 32, mackerel: 16, white_zebra_angelfish: 64, finulon: 32 });
+
+test('DW-E3: the seven pictures are the forge\'s renders - one a species under forge/fish, named by its item\'s archive and record 0 so the studio\'s listing takes it, drawn or clear, in its billboard\'s shape (round(height x aspect) wide, the shape RestoreIconAspect gives the icon); each its own; nothing near-black at its edge for the sea\'s edge-cleaner to take; the release\'s folder gone', () => {
+  const listed = readdirSync(studioFile('forge/fish')).sort();
+  assert.deepEqual(listed, PASSIVE_FISH_SPECIES.map((sp) => `${sp.templateIndex}_0-0.png`).sort(), 'one render a species, and nothing else');
+  const prints = new Set();
   for (const sp of PASSIVE_FISH_SPECIES) {
-    const p = fishPicture(sp.textureName);
-    assert.deepEqual([p.width, p.height], SIZES[sp.textureName], `${sp.textureName}: the size the release's picture had`);
-    assert.ok(p.data.some((v, i) => i % 4 === 3 && v === 255) && p.data.some((v, i) => i % 4 === 3 && v === 0), `${sp.textureName}: a fish on clear`);
+    const path = fishRenderPath(sp);
+    const named = textureEntry(path);
+    assert.deepEqual([named?.archive, named?.record, named?.frame], [fishIconArchive(sp.templateIndex), 0, 0], `${path}: its item's archive, record 0`);
+    const img = forgeRender(path);
+    assertForgeRender(img, sp.textureName, 120);
+    const h = FISH_HEIGHTS[sp.textureName];
+    assert.deepEqual([img.width, img.height], [Math.round(f32(h * f32(sp.billboardAspect))), h], `${sp.textureName}: its billboard's shape`);
+    const copy = { width: img.width, height: img.height, data: new Uint8Array(img.data) };
+    assert.equal(clearEdgeBlackPixels(copy), false, `${sp.textureName}: the edge-cleaner finds nothing to take`);
+    prints.add(Buffer.from(img.data).toString('base64'));
   }
-  assert.equal(fishPicture('no_such_fish'), null);
+  assert.equal(prints.size, PASSIVE_FISH_SPECIES.length, 'each species its own picture');
   assert.equal(existsSync(new URL('../../../vendor/iliac-puddle-no-more', import.meta.url)), false, 'no file of the release\'s is carried');
 });
 
-test('DW-E3: the icons - each fish\'s archive a stand-in of one record, built from its picture with the aspect restored (LoadFishIconTexture\'s fallback, RestoreIconAspect) (mutants: the aspect, the archive)', async () => {
-  const pic = { width: 4, height: 2, data: new Uint8Array(4 * 2 * 4).fill(255) };
-  const asked = [];
-  const n = installDeepWatersFishIcons({ picture: (name) => { asked.push(name); return pic; } });
-  assert.equal(n, 7);
+test('DW-E3: the icons - each fish\'s archive a stand-in of one record that fetches its own render, snapped as decoded and never grained, worn in the shape it is drawn (LoadFishIconTexture\'s fallback) (mutants: the archive, one render for all)', async () => {
+  _resetFishIconsForTests();
+  const entries = [], asked = [];
+  assert.equal(installDeepWatersFishIcons({ add: (es) => (entries.push(...es), es.length), fetchBytes: (path) => (asked.push(path), fromTree(path)) }), 7);
+  assert.equal(installDeepWatersFishIcons({ add: () => 99 }), 0, 'once');
+  for (const sp of PASSIVE_FISH_SPECIES) {
+    const archive = fishIconArchive(sp.templateIndex);
+    await assertForgeStandIn(entries.find((e) => e.archive === archive), { archive, record: 0, path: fishRenderPath(sp) }, asked);
+  }
+  _resetFishIconsForTests();
+  assert.equal(installDeepWatersFishIcons({ fetchBytes: fromTree }), 7, 'on the texture door');
   assert.ok(isVendorArchive(9001) && isVendorArchive(9007), 'an archive that is only the icon');
   assert.ok(!isVendorArchive(216), 'TEXTURE.216 untouched');
-  setTextureDeriveContext({});
-  try {
-    await preloadTextureRecord(9005, 0);
-    const icon = decodedTextureTopDown(9005, 0);
-    assert.equal(icon.width, Math.round(2 * f32(2.2666667)), 'the mackerel\'s shape: round(2 x 2.2666667) = 5 wide');
-    assert.equal(icon.height, 2);
-    assert.ok(asked.includes('mackerel'));
-  } finally { setTextureDeriveContext(null); }
+  await preloadTextureRecord(9005, 0, 0, 'Albedo', null, { decode: decodeInNode });
+  const icon = decodedTextureTopDown(9005, 0);
+  assert.deepEqual([icon.width, icon.height], [36, 16], 'the mackerel\'s shape: round(16 x 2.2666667) = 36 wide, as drawn');
+});
+
+test('DW-E3: the fish the sea draws is its item\'s icon off the texture door - the species\' render, top-down, texel for texel (node has no palette to snap it to); none for no fish; LoadFishTexture lays each once, bottom-up, the edge-cleaner taking nothing (mutants: another species\' picture)', async () => {
+  _resetFishIconsForTests();
+  installDeepWatersFishIcons({ fetchBytes: fromTree });
+  for (const sp of PASSIVE_FISH_SPECIES) {
+    const pic = await fishPicture(sp.textureName, { decode: decodeInNode });
+    const img = forgeRender(fishRenderPath(sp));
+    assert.deepEqual([pic.width, pic.height], [img.width, img.height], `${sp.textureName}: its render's size`);
+    assert.ok(Buffer.from(pic.data).equals(Buffer.from(img.data)), `${sp.textureName}: its render, row for row`);
+  }
+  assert.equal(await fishPicture('no_such_fish'), null);
+  const made = new Map(), cleaned = [];
+  const pics = createFishPictures({
+    picture: (name) => fishPicture(name, { decode: decodeInNode }),
+    clean: (frame) => { const took = clearEdgeBlackPixels(frame); cleaned.push(took); return took; },
+    createTexture: (frames) => { made.set(frames[0].width * 100 + frames[0].height, frames[0]); return { tex: made.size, frames: 1 }; },
+  });
+  pics.start();
+  for (let i = 0; i < 50 && pics.spawnable().length < 7; i++) await new Promise((res) => setTimeout(res, 1));
+  assert.equal(pics.spawnable().length, 7, 'every species spawnable once its picture is up');
+  assert.deepEqual(cleaned, Array(7).fill(false), 'nothing for the edge-cleaner to take');
+  const img = forgeRender(fishRenderPath(PASSIVE_FISH_SPECIES[0]));
+  const laid = made.get(img.width * 100 + img.height);
+  const row = img.width * 4;
+  assert.ok(Buffer.from(laid.data.subarray(0, row)).equals(Buffer.from(img.data.subarray((img.height - 1) * row))), 'the bottom row first');
 });
 
 test('DW-E3: the host - a spawned fish is a loot container of its species\' item, sized height x Range(min, max) by the aspect; its box turned to the camera, the loot container\'s reach, no surface of its own; the pump moves the fish and destroys an emptied one; the draw groups by species at the fish\'s cut-out; a recentre moves the fish and their schools (mutants: the box, the reach, the cutoff, the shift)', () => {
@@ -443,7 +474,7 @@ test('DW-E3: the fish pictures load once each, edge-cleaned, bottom-up; a specie
   try {
     pics.start(); pics.start();
     assert.equal(made.length, 0, 'none painted in the frame that starts them');
-    await new Promise((res) => setTimeout(res, 5));   // the idle queue's turn (systems/idleWork.js: node runs a job whole on the next task)
+    await new Promise((res) => setTimeout(res, 5));   // the pictures' turn
     for (let i = 0; i < 10; i++) await null;
   } finally { console.warn = warn; }
   assert.equal(made.length, 6, 'six pictures, once');

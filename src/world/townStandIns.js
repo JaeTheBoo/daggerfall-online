@@ -20,7 +20,7 @@
 //   - DET's pieces: world/detStandIns.js;
 //   - the RMB Resource Pack's items (archive 1210 - bottles, bread and ham on shelves and tables): Daggerfall's own
 //     pictures of the same things (TOWN_ITEMS, below);
-//   - the cloth and the drawn sprites: world/townPictures.js, world/standInSprites.js.
+//   - the cloth and the drawn flats: world/townPictures.js, world/detStandIns.js DET_DRAWN_RENDERS.
 //
 // The two town mods are retired and no town places these now. They stand at every boot
 // (scenes/modWorldData.js), so the pieces a player set in a room or a yard from the decor catalogue still stand.

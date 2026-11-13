@@ -1,11 +1,15 @@
-// DYNAMIC SKIES - OUR OWN PICTURES. Nothing is loaded: the sky's one texture and the pixel snow's flake
-// are painted here, at runtime, by our own code - tileable value noise and a drawn six-armed crystal. The tables the
-// instance takes are dynamicSkies.js's own.
+// DYNAMIC SKIES - OUR OWN PICTURES. The sky's one texture is painted here, at runtime, by our own code - tileable value
+// noise. The pixel snow's flake is the sprite forge's render (tools/sprite-forge/items/particles.py), a six-armed
+// crystal its pass loads by its address. The tables the instance takes are dynamicSkies.js's own.
 
 import { WEATHER_LOOK, FOG_LOOK, DYNAMIC_LIGHT_CURVE } from './dynamicSkies.js';
+import { forgeRenderUrl } from '../studioArt/forgeRender.js';
+import { PIXEL_SNOW_PATH } from '../studioArt/forgeOwnPictures.js';
 
-/** The painted textures, by the name the pass and the snow ask for. */
+/** The sky's two pictures, by the name the pass and the snow ask for: the noise painted, the flake rendered. */
 export const DYNAMIC_SKIES_TEXTURES = Object.freeze(['PixelSnow', 'SkyNoise']);
+/** The flake's render, its path under the studio. */
+export { PIXEL_SNOW_PATH };
 
 /** Our tables, in the shape DynamicSkies' constructor takes. */
 export function dynamicSkiesAssets() {
@@ -123,76 +127,17 @@ export function paintSkyNoise(size = 256) {
   return { width: size, height: size, data };
 }
 
-/** Paint the pixel snow's flake: a six-armed crystal, 64 square, white with a pale blue rim, every other texel clear
- *  (premultiplied: a clear texel is black, for the snow's premultiplied blend). Two side branches an arm. */
-export function paintSnowflake(size = 64) {
-  const data = new Uint8Array(size * size * 4);
-  const ink = new Uint8Array(size * size);
-  const centre = (size - 1) / 2,
-    arm = size * 0.42;
-  const plot = (x, y) => {
-    const i = Math.round(x),
-      j = Math.round(y);
-    if (i >= 0 && j >= 0 && i < size && j < size) ink[j * size + i] = 1;
-  };
-  const line = (x0, y0, x1, y1) => {
-    const steps = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2);
-    for (let step = 0; step <= steps; step++) plot(x0 + ((x1 - x0) * step) / steps, y0 + ((y1 - y0) * step) / steps);
-  };
-  for (let armIndex = 0; armIndex < 6; armIndex++) {
-    const ang = (armIndex * Math.PI) / 3,
-      dx = Math.cos(ang),
-      dy = Math.sin(ang);
-    line(centre, centre, centre + dx * arm, centre + dy * arm);
-    for (const [at, len] of [
-      [0.45, 0.3],
-      [0.72, 0.2],
-    ]) {
-      const branchX = centre + dx * arm * at,
-        branchY = centre + dy * arm * at;
-      for (const turn of [Math.PI / 3, -Math.PI / 3]) {
-        const turnX = Math.cos(ang + turn),
-          turnY = Math.sin(ang + turn);
-        line(branchX, branchY, branchX + turnX * arm * len, branchY + turnY * arm * len);
-      }
-    }
-  }
-  for (let j = 0; j < size; j++) {
-    for (let i = 0; i < size; i++) {
-      const at = (j * size + i) * 4;
-      const near = (stepX, stepY) =>
-        ink[Math.min(size - 1, Math.max(0, j + stepY)) * size + Math.min(size - 1, Math.max(0, i + stepX))];
-      if (ink[j * size + i]) data.set([255, 255, 255, 255], at);
-      else if (near(1, 0) || near(-1, 0) || near(0, 1) || near(0, -1)) data.set([188, 212, 255, 255], at);
-    }
-  }
-  return { width: size, height: size, data };
-}
+let noise = null; // the sky's noise, painted at its first ask and kept
 
-const painted = new Map();
-const paint = (name) => {
-  if (!painted.has(name))
-    painted.set(name, name === 'SkyNoise' ? paintSkyNoise() : name === 'PixelSnow' ? paintSnowflake() : null);
-  return painted.get(name);
-};
-
-/** A painted texture as a data URL (the snow's pass loads an Image); null in node, which has no canvas. */
-export function dynamicSkiesTextureUrl(name) {
-  const pic = paint(name);
-  if (!pic || typeof document === 'undefined') return null;
-  const canvas = document.createElement('canvas');
-  canvas.width = pic.width;
-  canvas.height = pic.height;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return null;
-  ctx.putImageData(new ImageData(new Uint8ClampedArray(pic.data), pic.width, pic.height), 0, 0);
-  return canvas.toDataURL('image/png');
+/** The pixel snow's flake as an address the snow's pass loads an Image from (`root` a test's site); null for any other
+ *  name - the noise is handed over painted. */
+export function dynamicSkiesTextureUrl(name, root = undefined) {
+  return name === 'PixelSnow' ? forgeRenderUrl(PIXEL_SNOW_PATH, root) : null;
 }
 
 /** One painted texture for the pass ({ width, height, data }), painted on the next task so the boot's frame is not
  *  held for it (the slot shows the noise's middle meanwhile); rejects a name we do not paint, and the caller warns. */
 export function loadDynamicSkiesTexture(name) {
-  if (name !== 'SkyNoise' && name !== 'PixelSnow')
-    return Promise.reject(new Error(`Dynamic Skies: no texture named ${name}`));
-  return new Promise((resolve) => setTimeout(() => resolve(paint(name)), 0));
+  if (name !== 'SkyNoise') return Promise.reject(new Error(`Dynamic Skies: no texture named ${name}`));
+  return new Promise((resolve) => setTimeout(() => resolve((noise ??= paintSkyNoise())), 0));
 }

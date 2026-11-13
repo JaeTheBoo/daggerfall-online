@@ -21,6 +21,12 @@ Daggerfall 1.4.2 and Beautiful Cities of Daggerfall 0.5.0 (OWN-WORK, the owner; 
   on the model door behind no switch (`installTownDress`).
 - **The stand-ins** (`src/world/townStandIns.js`, `src/world/detStandIns.js`) stand at every boot for the decor
   catalogue: our own pieces for five peer mods the game does not carry, never a copy of a peer's file.
+- **The drawn flats.** A flat Daggerfall draws nothing like (a hen, a sheep, a rock dove, a cheese, an easel:
+  `DET_FLAT_DRAWINGS`) wears the sprite forge's render of our own model (`tools/sprite-forge/items/standins.py`,
+  under `public/art/studio/forge/standins/`). Each drawing has one render, named for the first record that draws it
+  (`DET_DRAWN_RENDERS`), fetched when its archive is first asked for. Its canvas is its size, and its subject stands
+  on the bottom row, so the drawing's record scale sizes it as a sprite: a texel is 2.5 cm at scale 0. Things on a
+  table are seen from a little above; the animals and the easel stand before a near-level eye.
 - **Homes made in a pack's layout** (`src/systems/layoutPins.js`). A save's building-keyed records (a bought house and
   its decor, a rented room, a quest site, a Recall anchor, an indoor save) carry the layout they were made in
   (`layoutStampOf`). A record stamped with a retired pack's layout never stands (`recordStands`), and it is never held
@@ -56,4 +62,6 @@ a home made in a layout no pack stands.
 - `src/world/townStandIns.js`, `src/world/detStandIns.js` - the stand-ins
 - `test/systems/wd3_layoutPins.test.js` - stamps, pins, cached scenes and discoveries
 - `test/net/wd3_online.test.js` - the service's layouts
-- `test/world/wd3_standins.test.js` - every stand-in
+- `test/world/wd3_standins.test.js` - every stand-in; `test/world/standinDoor.test.js` - the drawn flats on the door
+- `tools/sprite-forge/items/standins.py`, `tools/sprite-forge/specs/pictures/standins.json` - the drawn flats' models
+  and rows

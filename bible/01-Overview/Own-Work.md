@@ -27,11 +27,17 @@ source and terms, and every key retired below to no folder.
 
 ## How our work is made
 
-- **Pictures** are recipes for our painter (`src/art/ownPainter.js`): shapes, dithered light and a dark rim, each
-  recipe beside its feature. Or they are our rule over the player's classic record: a dyed class sprite, a horse with
-  its rider taken off, a texture pack's upscale.
-- **The forge's pictures** stand in place of ours where it draws one (`07-Rendering/Sprite-Forge.md`): a held weapon's
-  first-person frames and its icons (Diverse Weapons), and the shields (Shield Widget). We paint none behind them.
+- **Pictures of things** are the sprite forge's: rendered in Blender from models of our own (`07-Rendering/
+  Sprite-Forge.md`). The item forge renders the new items, Climates & Calories' food and its spoiled faces, Foraging's
+  tools, the fish, the towns' stand-in flats, the gathering debris, Aurum's coffer, Windfall's leaves and the torches,
+  and the small own pictures (the Lockpick, Starfall Glass, the Weir Key, the festival's), each fetched as a stand-in
+  of its record. The forge also draws the first-person frames and icons of held weapons, the shields, the torch and
+  lantern hands, the cart's horse, the quiver and Roleplay & Realism: Items' armour and weapons. We paint none behind
+  them.
+- **Screen pictures** (the travel strip and its buttons, the week button) are recipes for our painter
+  (`src/art/ownPainter.js`): shapes, dithered light and a dark rim, each recipe beside its feature. Other pictures are
+  our rule over the player's classic record: a dyed class sprite, a death's fall, a doused candle, a texture pack's
+  upscale.
 - **A classic picture** the game shows unchanged is built from a spec: the record, its palette and its offset, never a
   pixel and never an edit (`tools/classicDerive.mjs` writes them, `src/formats/classicPictures.js` builds them through
   `src/systems/classicArt.js`). A player without ARENA2 stored sees one as a failed load. Each folder holds a picture as
@@ -126,7 +132,7 @@ An open record stays open here.
 | `travel-options` | Travel Options 1.11 | Hazelnut | code MIT ("Copyright (C) 2020 Hazelnut"; `PlayerAutoPilot.cs` "Copyright (C) 2019 Jedidia"); the textures carried no licence text - **RECORD OPEN** | 3 interface textures, the listing, README | `ui/travel/travelArt.js`, `ui/travel/travelControlUI.js`, `ui/travel/travelMapWindow.js` | `cc44705af` |
 | `roleplay-realism` | Roleplay & Realism 1.8 | Hazelnut | scripts MIT ("Copyright (C) 2020 Hazelnut", "Copyright (C) 2021 Hazelnut"); the pictures carried no licence line - **RECORD OPEN** | 5 keeper sprites, `derived-art.json` (19 specs), the listing, README | `systems/roleplayRealism/rrKeepers.js` (each keeper composed from the player's own townspeople), `systems/roleplayRealism/rrKeeperArt.js`, `systems/roleplayRealism/rrVariants.js`, `systems/roleplayRealism/rrDerivedArt.json` | `cc44705af` |
 | `roleplay-realism-items` | Roleplay & Realism: Items 1.3 | Hazelnut and Ralzar | code MIT (every script's header); the sprites carried no licence text - granted (Mac handed the zip over 2026-09-23) - **RECORD OPEN** | 230 sprites, `derived-art.json` (50 specs), the listing of 280 names, README, its tool rriExtract.mjs | `systems/roleplayRealismItems/rriArt.js`, `systems/roleplayRealismItems/rriInstall.js`, `systems/roleplayRealismItems/rriIndex.js` | `cc44705af` |
-| `iliac-puddle-no-more` | Iliac Puddle No More 1.2.2 | jet082 | "**Permission: granted (Mac handed the archive over 2026-09-25) - the archive carries no licence text and no readme.**" - **RECORD OPEN** | 7 fish pictures, the listing, README | `systems/deepWater/fishArt.js`, `systems/deepWater/deepWatersFishItems.js`, `scenes/deepWater/deepWatersFish.js` | `cc44705af` |
+| `iliac-puddle-no-more` | Iliac Puddle No More 1.2.2 | jet082 | "**Permission: granted (Mac handed the archive over 2026-09-25) - the archive carries no licence text and no readme.**" - **RECORD OPEN** | 7 fish pictures, the listing, README | `tools/sprite-forge/items/fish.py`, `systems/deepWater/deepWatersFishItems.js`, `scenes/deepWater/deepWatersFish.js` | `cc44705af` |
 | `handheld-torches` | Handheld Torches 1.4.1 | RedRoryOTheGlen | granted (Mac: "Next mod to integrate 1:1 is this.") - **RECORD OPEN** | manifest, settings (52 keys), 17 textures, `derived.json` (22 specs), README | `systems/handheldTorchesArt.js`, `systems/handheldTorches.js`, `scenes/droppedTorches.js`, `systems/handheldTorchesDerived.json` | `cc44705af` |
 | `windfall` | Windfall 1.0.0 | demifiend000 | granted (Mac, 2026-10-08: "We have permission to use and implement everything into the codebase") - **RECORD OPEN**; the bundle states no licence | manifest, settings (56 keys), `Windfall.dll` and its IL, 2 shaders, 3 pictures, 27 clips, README | `systems/windfall/windfallClips.js`, `systems/windfall/windfallPictures.js`, `render/windfallSway.js`, `systems/windfallEffects.js`, `scenes/windfallHost.js` | `cc44705af` |
 | `better-ambience` | Better Ambience 0.1.4 | Joshua Steinhauer (joshcamas) | MIT ("Copyright (c) 2020 Josh Steinhauer"; the full notice is in `LICENSE`) | manifest, settings (20 keys), 16 C# sources, the LICENSE, 29 WAV clips, README | `systems/betterAmbience.js`, `systems/reverbPresets.js`, `audio/synth/` | `cc44705af` |

@@ -443,5 +443,23 @@
     "tests": [
       "test/systems/lockpick/lockpick.test.js"
     ]
+  },
+  {
+    "name": "LOCKPICK-art-another-picture",
+    "file": "src/systems/lockpick/lockpickArt.js",
+    "old": "export const LOCKPICK_PICTURE = 'forge/lockpick/38321_0-0.png';",
+    "new": "export const LOCKPICK_PICTURE = 'forge/starglass/38302_0-0.png';",
+    "tests": [
+      "test/systems/lockpick/lockpick.test.js"
+    ]
+  },
+  {
+    "name": "LOCKPICK-art-twice",
+    "file": "src/systems/lockpick/lockpickArt.js",
+    "old": "  if (_registered || typeof addVendorTextures !== 'function') return 0;",
+    "new": "  if (typeof addVendorTextures !== 'function') return 0;",
+    "tests": [
+      "test/systems/lockpick/lockpick.test.js"
+    ]
   }
 ]

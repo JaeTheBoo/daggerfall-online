@@ -14,7 +14,10 @@ our own, under the mod's names, places, rates and lengths (OWN-WORK, the owner);
 - **Our boats** (`src/world/ships/ownBoats/`), built at the load under the mod's names and places: helms, triggers,
   oarlocks, lanterns, crew, Modifiers, colliders, controllers and event times, painted in our archive 38176
   (`OWN_BOAT_ARCHIVE`). The galley's top deck and the carrack's poop and forecastle are climbed by ladders.
-- **Our pictures** (`src/systems/comeSailAway/csaPictures.js`): the wind arrow, the splash and the breakers. The 32
+- **Our pictures** (`src/systems/comeSailAway/csaPictures.js`): the wind arrow and the breakers, painted, and the
+  splash, the sprite forge's render (`tools/sprite-forge/items/particles.py`). The splash is a crown of spray seen from
+  above, its rim torn into jets that throw drops, a ring of foam at its foot. It is 52 x 41, built that much wider
+  than round, so the wake's square quad draws it round. It is fetched at boot and snapped to the player's palette. The 32
   breaker frames alternate two paints, eight a second; both lay the same fronts and only the crests' teeth trade
   places, so the foam churns as the frames turn (`wavePaint`). The breakers lie over our own foam. A paint is one
   front laid five times (`WAVE_FRONTS`), and a loop scrolls it one front's spacing and walks the foam one tile
@@ -87,7 +90,8 @@ online, water foes kept off the deck, a jump leaving the helm, and the position 
 - `src/systems/comeSailAway/` - runtime, hulls, models, items, map, waves, wire
 - `src/scenes/comeSailAway/` - pool, peers, aboard, deck fittings, livery, plaque, figurehead
 - `src/world/ships/` - the galleon, carrack and large boat models and art; `src/world/ships/ownBoats/` - our boats
-- `src/systems/comeSailAway/csaPictures.js`, `src/systems/comeSailAway/csaSynth/` - our pictures and clips
+- `src/systems/comeSailAway/csaPictures.js`, `src/systems/comeSailAway/csaSynth/` - our pictures and clips;
+  `tools/sprite-forge/items/particles.py` - the splash's model
 - `test/systems/comeSailAway/csa_boats.test.js`, `csa_placing.test.js`, `csa_sailing.test.js`, `csa_wind.test.js`,
   `csa_animator.test.js`, `csa_waves.test.js`, `csa_effects.test.js`, `csa_time_audio.test.js`, `csa_map.test.js`,
   `csa_close.test.js`, `csa_online.test.js`, `csa_pool.test.js` - the mod, part by part

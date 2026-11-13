@@ -51,13 +51,13 @@ rations a half, a skillet two); a food costs two gold an hour of its worth, four
 (`foodPrice`). The tent costs a fifth of a Campfire's night for each of its fifty uses; the skin the classic Decanter's
 7. A food's condition is its keeping; rarity is 1, since nothing rolls these.
 
-**The pictures** (`src/systems/survival/itemIcons.js` `OWN_ICONS`). The icons are ours, at the mod's keys and sizes.
-Raw meat and the waterskin are painted by our painter (`src/systems/survival/survivalArt.js`). A spoiled face is our
-rot (`src/systems/survival/rotPicture.js`; `MOULDY` for the first stage) over the fresh food: the player's own apple,
-orange, bread, fish or meat, or our raw meat. The mould is soft, irregular patches (`mouldField`): seeded noise,
-thicker toward the rim and in the hollows of the food's own shading, grey-green to white, lit as the food is lit, and
-never brighter than the food's highlight. The tent's canvas and pole are the classic records, built from specs
-(`src/systems/survival/derivedIcons.json`).
+**The pictures** (`src/systems/survival/itemIcons.js` `OWN_ICONS`). The icons are ours, at the mod's keys: each the
+item forge's render (`tools/sprite-forge/items/survival.py`, `06-Systems/Item-Art.md`), fetched as a stand-in of its
+record. Raw meat and the waterskin are models of their own. A spoiled face is the fresh food's own model rendered at its
+stage (`tools/sprite-forge/items/kit.py` `SPOIL`): record 0 mouldy, record 1 rotten. The stage draws the food's colours
+toward a sick green-grey and darkens them, and grows mould over the model's surface in soft patches, pale on a mouldy
+face and dark on a rotten one. So a spoiled apple is the same apple as the fresh one in the pack. The tent's canvas and
+pole are the classic records, built from specs (`src/systems/survival/derivedIcons.json`).
 
 **Camps** (`src/systems/survival/camp.js`, pool `src/scenes/camps.js`). A tent and fire are placed objects with a menu
 under the activation ray at `CAMP_REACH`: rest here, cook raw food (faster with a skillet), stoke, pack up. Water

@@ -20,7 +20,8 @@ import {
   StormFlash, FLASH_LOOK, strokeLevel, pixelSnowSettings,
 } from '../../src/systems/dynamicSkies/dynamicSkies.js';
 import { DynamicSkies } from '../../src/systems/dynamicSkies/dynamicSkiesRuntime.js';
-import { DYNAMIC_SKIES_TEXTURES, SKY_NOISE_CHANNELS, dynamicSkiesAssets, paintSkyNoise, paintSnowflake, loadDynamicSkiesTexture, dynamicSkiesTextureUrl } from '../../src/systems/dynamicSkies/dynamicSkiesAssets.js';
+import { DYNAMIC_SKIES_TEXTURES, SKY_NOISE_CHANNELS, PIXEL_SNOW_PATH, dynamicSkiesAssets, paintSkyNoise, loadDynamicSkiesTexture, dynamicSkiesTextureUrl } from '../../src/systems/dynamicSkies/dynamicSkiesAssets.js';
+import { readPng } from '../../tools/pngIO.mjs';
 import { FS, UNIFORM_NAMES, DynamicSkiesRenderer } from '../../src/render/dynamicSkiesRenderer.js';
 import { dynamicMoonState } from '../../src/render/dynamicSkiesBridge.js';
 import { moonSkyDirection, MOONS, STAR_POLE } from '../../src/render/enhancedSky.js';
@@ -50,7 +51,7 @@ test('OWN-WORK4: vendor/dynamic-skies is gone, nothing reads it, and the sky\'s 
     assert.doesNotMatch(s, /vendor\/dynamic-skies/, `${f} names no vendored path`);
     assert.doesNotMatch(s, /import\.meta\.glob/, `${f} globs nothing`);
   }
-  assert.deepEqual([...DYNAMIC_SKIES_TEXTURES], ['PixelSnow', 'SkyNoise'], 'two pictures, both painted');
+  assert.deepEqual([...DYNAMIC_SKIES_TEXTURES], ['PixelSnow', 'SkyNoise'], 'two pictures: the flake rendered, the noise painted');
   assert.deepEqual(Object.keys(TEXTURE_IMPORTS), ['SkyNoise']);
   assert.deepEqual([...TEXTURE_SLOTS], ['uSkyNoise'], 'the pass samples our noise alone');
   assert.deepEqual([...SLOT_DEFAULT_TEXEL.uSkyNoise], [128, 128, 128, 128], 'the noise\'s middle until it is painted');
@@ -219,7 +220,7 @@ test('OWN-WORK4 the world under the sky: its light curve is the rule\'s, and its
 });
 
 // ── THE PICTURES ──────────────────────────────────────────────────
-test('OWN-WORK4 the painted noise: three channels, each tiling and equalized (a cut at 1 - c covers c), the same bytes every time; the flake six-armed and premultiplied', async () => {
+test('OWN-WORK4 the painted noise: three channels, each tiling and equalized (a cut at 1 - c covers c), the same bytes every time; the flake the forge\'s render, six-armed and premultiplied, its pass given its own file\'s address (mutant: the path)', async () => {
   assert.deepEqual(SKY_NOISE_CHANNELS.map((c) => ({ ...c })), [
     { seed: 11, cells: 4, octaves: 5, billow: false },
     { seed: 23, cells: 8, octaves: 5, billow: false },
@@ -255,11 +256,18 @@ test('OWN-WORK4 the painted noise: three channels, each tiling and equalized (a 
     assert.ok(Math.min(...rows) > median(rows) / 3 && Math.min(...cols) > median(cols) / 3, `channel ${k}: no crease`);
   }
   for (let i = 3; i < a.data.length; i += 4) assert.equal(a.data[i], 255);
-  const flake = paintSnowflake();
+  const url = dynamicSkiesTextureUrl('PixelSnow', 'https://example.test/game/');
+  assert.equal(url, `https://example.test/game/art/studio/${PIXEL_SNOW_PATH}`, 'the flake\'s address on the site');
+  assert.equal(PIXEL_SNOW_PATH, 'forge/particles/PixelSnow.png');
+  const flake = readPng(readFileSync(join(root, 'public/art/studio', PIXEL_SNOW_PATH)));
+  assert.deepEqual([flake.width, flake.height], [64, 64]);
   let ink = 0;
   for (let i = 0; i < flake.data.length; i += 4) {
     if (flake.data[i + 3] === 0) assert.deepEqual([...flake.data.subarray(i, i + 3)], [0, 0, 0], 'a clear texel is black, for the premultiplied blend');
-    else ink++;
+    else {
+      assert.equal(flake.data[i + 3], 255, 'whole or clear');
+      ink++;
+    }
   }
   assert.ok(ink > 400 && ink < 1600, `a flake, not a blot (${ink} texels)`);
   // six arms: the flake is close to itself turned a sixth of a turn
@@ -275,11 +283,12 @@ test('OWN-WORK4 the painted noise: three channels, each tiling and equalized (a 
     }
   }
   assert.ok(same / inked > 0.95, `six-fold (${(same / inked).toFixed(3)})`);
-  // the pass's door: a painted texture, a name we do not paint refused; the snow's URL needs a canvas
+  // the pass's door: the painted noise, a name we do not paint refused (the flake goes by its address)
   const tex = await loadDynamicSkiesTexture('SkyNoise');
   assert.equal(tex.width, 256);
   await assert.rejects(loadDynamicSkiesTexture('CdMSunny'), /no texture named CdMSunny/);
-  assert.equal(dynamicSkiesTextureUrl('PixelSnow'), null, 'node has no canvas');
+  await assert.rejects(loadDynamicSkiesTexture('PixelSnow'), /no texture named PixelSnow/);
+  assert.equal(dynamicSkiesTextureUrl('SkyNoise'), null, 'the noise is handed over painted, never by an address');
   assert.deepEqual(dynamicSkiesAssets(), { weathers: WEATHER_LOOK, fog: FOG_LOOK, lightCurve: DYNAMIC_LIGHT_CURVE });
 });
 
@@ -545,7 +554,7 @@ test('OWN-WORK4 AUDIT the flash in the sky: the dome and its clouds take it, the
 test('DS1 pixel snow: the sliders\' numbers - sizes over 100,000 (fractions of the view), the count in thousands', () => {
   assert.deepEqual(pixelSnowSettings({}), { minParticleSize: 0.001, maxParticleSize: 0.003, maxParticles: 20000 });
   assert.deepEqual(pixelSnowSettings({ MinParticleSize: 800, MaxParticleSize: 100, MaxParticles: 15 }), { minParticleSize: 0.008, maxParticleSize: 0.001, maxParticles: 15000 });
-  assert.match(read('src/scenes/shared.js'), /pixelSnow: dynamic\?\.pixelSnow \? \{ \.\.\.dynamic\.pixelSnow, textureUrl: dynamicSkiesTextureUrl\('PixelSnow'\) \} : null,/, 'the flake we paint, as a URL');
+  assert.match(read('src/scenes/shared.js'), /pixelSnow: dynamic\?\.pixelSnow \? \{ \.\.\.dynamic\.pixelSnow, textureUrl: dynamicSkiesTextureUrl\('PixelSnow'\) \} : null,/, 'the forge\'s flake, by its address');
 });
 
 test('OWN-WORK4 the pixel snow draws at most MaxParticles flakes: 20 the lab\'s own 20,000, 15 a quarter fewer (mutant: the slider unread)', () => {

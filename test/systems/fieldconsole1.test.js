@@ -34,9 +34,9 @@ test('FIELD-CONSOLE1: the region read townTalk makes at load is a hoisted declar
 });
 
 test('FIELD-CONSOLE1: a torch frame the set does not carry is a miss, never a fetch', async () => {
-  // The set is our recipes (handheldTorchesArt.js) and the rebuilt candles - nothing is fetched at all
+  // The set is the forge's renders (handheldTorchesArt.js) and the rebuilt candles: a frame it does not carry is never asked for
   const ht = read('src/systems/handheldTorches.js');
-  assert.doesNotMatch(ht, /import\.meta\.glob|fetch\(/, 'no file to glob, nothing to fetch');
+  assert.doesNotMatch(ht, /import\.meta\.glob|fetch\(/, 'no file to glob, no fetch but the forge\'s door');
   assert.match(ht, /async function defaultLoadSprite\(record, frame\) \{\n\s*if \(!vendoredTexture\(`\$\{SPRITE_ARCHIVE\}_\$\{record\}-\$\{frame\}\.png`\)\) return null;/);
   const dt = read('src/scenes/droppedTorches.js');
   assert.match(dt, /async function defaultLoadTexture\(record, frame\) \{\n\s*if \(!vendoredTexture\(`\$\{DROPPED_ARCHIVE\}_\$\{record\}-\$\{frame\}\.png`\)\) return null;/);

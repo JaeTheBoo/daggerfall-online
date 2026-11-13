@@ -6,32 +6,33 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { recolorHorse, recolorHorseTexels, pictureHide, horseLookCode, texelPlanes, latticeNearest } from '../../../src/systems/horse/horseCoats.js';
-import { toColor32 } from '../../../src/formats/color32Order.js';
+import { horseColor32, horseDyeOptions } from '../../../src/systems/horse/horseArt.js';
 import { horsePictures } from '../../../tools/lib/horsePictures.mjs';
 
-// The cart's horse is ours (systems/horse/horseArt.js), built from the player's ARENA2 - so the
-// pins that dye it need ARENA2_PATH, and the digest is our pictures' under today's dye.
-const NO_ARENA2 = !process.env.ARENA2_PATH && 'ARENA2_PATH not set';
+// The cart's horse is the forge's renders in the tree (systems/horse/horseArt.js); the digest is theirs under
+// today's dye.
 const HORSE = horsePictures();
-/** One of the cart's horse's pictures, as the pool keeps it (world rows, bottom first). */
-const picture = async (file) => toColor32(await HORSE.picture(file));
+/** One of the cart's horse's pictures, as the pool keeps it (world rows, bottom first, its tack turned with them). */
+const picture = async (file) => horseColor32(await HORSE.picture(file));
 const look = (coat, pattern, legs, seed) => horseLookCode({ coat, pattern, legs, seed });
 const bytes = (img) => Buffer.from(img.colors.buffer, img.colors.byteOffset, img.colors.byteLength);
 const FILES = ['horse1.png', 'horse3.png', 'Walk.2-5.png', 'Walk.4-1.png'];
-/** Each picture in every pattern, three ways: the pool's, the riders' (top row first), the riding sprite's (no tack,
- *  no legs) - in that order, so one picture is asked with and without its tack in turn. */
+/** Each picture in every pattern, three ways: the classic sprites' (tack told by colour), the riders' (top row first),
+ *  the riding sprite's (no tack, no legs) - in that order, so one picture is asked with and without its tack in turn;
+ *  then the pool's own (its tack spared by its mask). */
 const WAYS = [[2, 1, undefined], [5, 2, { bottomFirst: false }], [3, 0, { tack: false, legs: false }]];
 
-test('PERF-HIDE: every sprite dyed byte for byte as COATS1 dyed it - each pattern, each way, the hide kept between them', { skip: NO_ARENA2 }, async () => {
+test('PERF-HIDE: every sprite dyed byte for byte as COATS1 dyed it - each pattern, each way, the hide kept between them', async () => {
   const h = createHash('sha256');
   for (const f of FILES) {
     const p = await picture(f);
-    for (let pattern = 0; pattern < 5; pattern++) for (const [coat, legs, opts] of WAYS) h.update(bytes(recolorHorse(p, look(coat, pattern, legs, 41 + pattern), opts)));
+    for (let pattern = 0; pattern < 5; pattern++) {
+      for (const [coat, legs, opts] of WAYS) h.update(bytes(recolorHorse(p, look(coat, pattern, legs, 41 + pattern), opts)));
+      h.update(bytes(recolorHorse(p, look(1, pattern, 1, 41 + pattern), horseDyeOptions(p, 2))));
+    }
   }
-  // The digest of our 60 pictures under the dye (the retired mod's pictures read 097b3ce7 before PERF-HIDE and after;
-  // ours with the saddle leather no coat takes; OWN-AUDIT: the front views without their rider,
-  // horse/horseFrontRider.js - the standing pictures take frame 0's mask)
-  assert.equal(h.digest('hex'), '3f11286e278a1a135b2e8caaff7cbd6f5cea8652b50297cd54e7b10ac024f88b');
+  // The digest of the 80 pictures under the dye: a change to the dye, or to the renders, is a change here
+  assert.equal(h.digest('hex'), 'ef65f4559abe6334e7b3dec417758f1e5fb0fb8205ee1f5c7e7a03a7b38a86ca');
 });
 
 test('PERF-HIDE: the 3D horse dyed byte for byte as COATS3D dyed it - the same helpers, answering into scratch', () => {
@@ -48,7 +49,7 @@ test('PERF-HIDE: the 3D horse dyed byte for byte as COATS3D dyed it - the same h
   assert.equal(h.digest('hex'), 'accc3208cb1304ab887567c157e3983318280dbcfc6dda105c536b2fd2b7b931');
 });
 
-test('PERF-HIDE: a picture\'s hide is found once and kept - one a tack, never another picture\'s', { skip: NO_ARENA2 }, async () => {
+test('PERF-HIDE: a picture\'s hide is found once and kept - one a tack, never another picture\'s', async () => {
   const p = await picture('horse3.png');
   const a = pictureHide(p);
   assert.ok(a.at.length > 1000, `the hide is the horse's body: ${a.at.length} pixels`);
@@ -57,7 +58,7 @@ test('PERF-HIDE: a picture\'s hide is found once and kept - one a tack, never an
   assert.equal(pictureHide(p), a, 'a dye finds no new one');
   const bare = pictureHide(p, { tack: false });
   assert.notEqual(bare, a, 'without its tack: its own');
-  assert.ok(bare.at.length > a.at.length, 'the hooves\' rims are hide where no tack is spared');
+  assert.ok(bare.at.length > a.at.length, 'with no tack told by colour, more of it is hide');
   assert.equal(pictureHide(p, { tack: false }), bare);
   // the same pixels in a new array are another picture to the keep - found again, the same hide
   const copy = { ...p, colors: p.colors.slice() };
@@ -70,7 +71,7 @@ test('PERF-HIDE: a picture\'s hide is found once and kept - one a tack, never an
   assert.notDeepEqual([...pictureHide(w).at], [...a.at]);
 });
 
-test('PERF-HIDE: a dye is the same cold or warm - whatever picture, pattern or seed came between', { skip: NO_ARENA2 }, async () => {
+test('PERF-HIDE: a dye is the same cold or warm - whatever picture, pattern or seed came between', async () => {
   const pics = Object.fromEntries(await Promise.all(['horse1.png', 'Walk.1-2.png', 'Walk.3-4.png'].map(async (f) => [f, await picture(f)])));
   const cold = (file, l, opts) => bytes(recolorHorse({ ...pics[file], colors: pics[file].colors.slice() }, l, opts));   // a fresh picture: nothing kept
   const p = pics['horse1.png'], q = pics['Walk.1-2.png'];

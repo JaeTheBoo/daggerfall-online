@@ -10,6 +10,7 @@ import { VIEW_FRONT, VIEW_SIDE, VIEW_BACK, GHOST_LEGS } from '../../../src/syste
 import { horseTexelMap } from '../../../src/world/horseModel.js';
 import { MOUNT_PREVIEW_FILE } from '../../../src/ui/mountPreview.js';
 import { horsePictures } from '../../../tools/lib/horsePictures.mjs';
+import { horseDyeOptions } from '../../../src/systems/horse/horseArt.js';
 
 const bytes = (p) => readFileSync(new URL(`../../../${p}`, import.meta.url));
 const hsv = (r, g, b) => { const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; let h = 0; if (d) { h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; if (h < 0) h += 360; } return [h, mx ? d / mx : 0, mx / 255]; };
@@ -57,13 +58,13 @@ test('AUDIT-STOREFRONT the mane seen from the saddle: every strand of it the loo
 });
 
 test('AUDIT-STOREFRONT the views: the automaton\'s heart at its chest from the side and the front quarter; none from behind, and none from the front, where its head stands before it; seen from the front or behind its plates never seamed as a flank\'s (mutants: the heart from behind; the view ignored for its face)', { skip: !process.env.ARENA2_PATH && 'ARENA2_PATH not set' }, async () => {
-  const raw = await horsePictures().picture(MOUNT_PREVIEW_FILE);   // The shop's side view, ours, built from ARENA2
-  const img = { width: raw.width, height: raw.height, colors: new Uint8Array(raw.data) }, W = img.width;
-  const heart = (view) => { const c = recolorHorse(img, withMountLook(0, 'automaton'), { bottomFirst: false, view }).colors; let n = 0; for (let i = 0; i < W * img.height; i++) { const [h, s, v] = hsv(c[i * 4], c[i * 4 + 1], c[i * 4 + 2]); if (c[i * 4 + 3] && h > 190 && h < 215 && s > 0.5 && v > 0.5) n++; } return n; };
+  const raw = await horsePictures().picture(MOUNT_PREVIEW_FILE);   // The shop's side view, the forge's render, its tack spared as the shop spares it
+  const img = { width: raw.width, height: raw.height, colors: new Uint8Array(raw.data) }, W = img.width, as = (view) => horseDyeOptions(raw, view, false);
+  const heart = (view) => { const c = recolorHorse(img, withMountLook(0, 'automaton'), as(view)).colors; let n = 0; for (let i = 0; i < W * img.height; i++) { const [h, s, v] = hsv(c[i * 4], c[i * 4 + 1], c[i * 4 + 2]); if (c[i * 4 + 3] && h > 190 && h < 215 && s > 0.5 && v > 0.5) n++; } return n; };
   assert.ok(heart(undefined) > 6 && heart(VIEW_SIDE) > 6 && heart(1) > 6, 'seen from the side');
   for (const v of [VIEW_FRONT, 3, VIEW_BACK]) assert.equal(heart(v), 0, `none from view ${v}`);
   const seamCols = (view) => {
-    const c = recolorHorse(img, withMountLook(0, 'automaton'), { bottomFirst: false, view }).colors, plain = recolorHorse(img, withMountLook(0, 'automaton'), { bottomFirst: false, view: VIEW_FRONT }).colors;
+    const c = recolorHorse(img, withMountLook(0, 'automaton'), as(view)).colors, plain = recolorHorse(img, withMountLook(0, 'automaton'), as(VIEW_FRONT)).colors;
     let n = 0; for (let i = 0; i < W * img.height; i++) if (c[i * 4] !== plain[i * 4]) n++; return n;
   };
   assert.equal(seamCols(VIEW_BACK), 0, 'from behind as from the front: no flank\'s seams');

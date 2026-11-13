@@ -42,9 +42,10 @@ import { FIRST_FEMALE_ARCHIVE, FIRST_MALE_ARCHIVE } from '../armorMaterials.js';
 import { forgeMonstersWorn, isMonsterArchive } from './forgeMonsters.js';
 import { SHORT_SWORD_METALS, SHORT_MAKE } from './forgeShortSwords.js';
 import { getPref } from '../uiPrefs.js';
+import { STUDIO_DIR } from './forgeRender.js';
+import { ITEM_ART_FOLDER, hasItemArt } from '../itemArt/itemArtTable.js';
 
-/** Where the studio is served, under the site's root (`public/art/studio/` in the tree). */
-export const STUDIO_DIR = 'art/studio';
+export { STUDIO_DIR } from './forgeRender.js';
 /** The folder's listing, written by the dev server and the build (scripts/studioArtIndex.mjs) - never a file in the
  *  tree: `{ studio: 1, files: ["<artist>/<name>.png", ...], layers? }`, the forge's strips in `layers`
  *  (forgeLayers.js forgeLayerListing). */
@@ -138,11 +139,21 @@ export function forgeLanternFile(path) {
   return String(path ?? '') === FORGE_LANTERN ? { path: FORGE_LANTERN, key: 'lantern' } : null;
 }
 
-/** What the left hand holds in first person (tools/sprite-forge/fpheldforge.py): a layer of a mod's sprite archive,
- *  the held thing's own (`_Torch`, a shield's `_Shield`, a metal's make of it `_ShieldDaedric`) or the hands over it,
- *  bare or in a set (`_Hands`, `_HandsDaedric`; combat/heldForge.js). The archives are Handheld Torches' (112359) and
- *  Shield Widget's (112360-3), and the guns' own (`THUNDERLOCK`, `PISTOLET`: `_Gun`, `_GunGilded`; gun/gunForge.js). */
-const FORGE_HELD = new RegExp('^forge/held/(1123(?:59|6[0-3])|THUNDERLOCK|PISTOLET)_(\\d+)-(\\d+)_(Torch|Gun(?:Gilded)?|Shield(?:Iron|Steel|Silver|Elven|Dwarven|'
+const FORGE_ITEM = new RegExp(`^${ITEM_ART_FOLDER}/(\\d+)\\.png$`);
+/** A new item's picture (tools/sprite-forge/itempics.py), named by its template index under the item folder
+ *  (systems/itemArt/itemArtTable.js ITEM_ART_FOLDER): `forge/items/1900.png`. The item door wears it
+ *  (itemArtInstall.js); a row the table does not have is no picture the game wears. */
+export function forgeItemFile(path) {
+  const match = FORGE_ITEM.exec(String(path ?? ''));
+  return match && hasItemArt(Number(match[1])) ? { path, index: Number(match[1]), key: `item:${match[1]}` } : null;
+}
+
+/** What the left hand holds in first person (tools/sprite-forge/fpheldforge.py, fplantern.py): a layer of a mod's sprite
+ *  archive, the held thing's own (`_Torch`, `_Lantern`, a shield's `_Shield`, a metal's make of it `_ShieldDaedric`) or
+ *  the hands over it, bare or in a set (`_Hands`, `_HandsDaedric`; combat/heldForge.js). The archives are Handheld
+ *  Torches' (112359) and Shield Widget's (112360-3), and the guns' own (`THUNDERLOCK`, `PISTOLET`: `_Gun`, `_GunGilded`;
+ *  gun/gunForge.js). */
+const FORGE_HELD = new RegExp('^forge/held/(1123(?:59|6[0-3])|THUNDERLOCK|PISTOLET)_(\\d+)-(\\d+)_(Torch|Lantern|Gun(?:Gilded)?|Shield(?:Iron|Steel|Silver|Elven|Dwarven|'
   + `Mithril|Adamantium|Ebony|Orcish|Daedric)?|Hands(?:Leather|Chain|Iron|Steel|Silver|Elven|Dwarven|Mithril|Adamantium|`
   + `Ebony|Orcish|Daedric${GUILD_SETS.map((set) => `|${set}`).join('')})?)\\.png$`);   // and the guilds' own hands
 /** A held layer of the forge's, read off its path under the studio (`forge/held/112359_0-2_Torch.png`), or null. */

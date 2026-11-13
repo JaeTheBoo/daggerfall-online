@@ -1,5 +1,6 @@
 // COME SAIL AWAY'S ASSETS, OURS: the twelve prefabs, their meshes, materials and animation built by
-// world/ships/ownBoats/ (no file of them in the tree), the pictures systems/comeSailAway/csaPictures.js paints, the
+// world/ships/ownBoats/ (no file of them in the tree), the pictures systems/comeSailAway/csaPictures.js paints and the
+// splash the sprite forge renders, the
 // two loops csaSynth/csaClips.js makes and the oar's recorded stroke. Each is the same to the byte every time it is made; each hull walks as Come
 // Sail Away's runtime reads it - its lanterns, sails by their names and order, triggers, effects - and nothing of Come
 // Sail Away 2.1's author is left in the tree.
@@ -11,7 +12,9 @@ import { buildOwnBoatFiles, ownBoatFiles, TRIGGER_PREFAB_IDS } from '../../../sr
 import { OWN_BOAT_ARCHIVE, OWN_TEX, ownBoatArt } from '../../../src/world/ships/ownBoats/ownBoatArt.js';
 import { comeSailAwayModels, decodeMeshGeometry } from '../../../src/systems/comeSailAway/comeSailAwayModels.js';
 import { spawnBoat, Boat, AUDIO_CLIPS, TRIGGER_MODEL } from '../../../src/systems/comeSailAway/comeSailAwayBoat.js';
-import { windWidgetFrame, splashPicture, WIND_WIDGET_SIZE } from '../../../src/systems/comeSailAway/csaPictures.js';
+import { windWidgetFrame, splashPicture, SPLASH_PATH, WIND_WIDGET_SIZE } from '../../../src/systems/comeSailAway/csaPictures.js';
+import { setDfLookPalette } from '../../../src/world/dfLook.js';
+import { readPng } from '../../../tools/pngIO.mjs';
 import { windWidgetFrameCount } from '../../../src/systems/comeSailAway/comeSailAway.js';
 import { csaClip, csaClipInTurns, CSA_CLIP_FORMAT, CSA_CLIP_LEVEL, CSA_LAYERS, CSA_LAYER_FORMAT, CSA_LAYER_SHARE_DB, csaLayersOf, CSA_OARS, registerCsaClips } from '../../../src/systems/comeSailAway/csaSynth/csaClips.js';
 import { recordedClipOf } from '../../../src/audio/recordedClips.js';
@@ -98,7 +101,7 @@ test('OWN-WORK4: the rowing clips carry the three oar events at Come Sail Away\'
   assert.equal(files.animation.clips['own/galley/Rudder Rowing Forward'].stop, 2);
 });
 
-test('OWN-WORK4: the pictures - the wind widget\'s arrow a frame a step, frame 0 pointing ahead and a quarter turn pointing right; the splash 52 x 41 - painted the same every time', () => {
+test('OWN-WORK4: the pictures - the wind widget\'s arrow a frame a step, frame 0 pointing ahead and a quarter turn pointing right, painted the same every time; the splash the forge\'s render, 52 x 41, its own file, whole or clear, snapped to the player\'s palette as it loads (mutants: the path, the look dropped)', async () => {
   const n = windWidgetFrameCount();
   assert.equal(n, 24);
   const mass = (img) => {
@@ -117,11 +120,34 @@ test('OWN-WORK4: the pictures - the wind widget\'s arrow a frame a step, frame 0
   assert.ok(m0.up > m0.down && Math.abs(m0.left - m0.right) < m0.up * 0.05, 'frame 0: its head up, the arrow upright');
   assert.ok(m6.right > m6.left && Math.abs(m6.up - m6.down) < m6.right * 0.05, 'frame 6: its head to the right');
   assert.deepEqual(windWidgetFrame(13).data, windWidgetFrame(13).data);
-  const s = splashPicture();
+  const asked = [];
+  const io = {
+    fetchBytes: async (path) => { asked.push(path); return new Uint8Array(readFileSync(new URL(`../../../public/art/studio/${path}`, import.meta.url))); },
+    decode: (bytes) => { const { width, height, data } = readPng(bytes); return { width, height, data: new Uint8Array(data) }; },
+  };
+  const s = await splashPicture(io);
+  assert.deepEqual(asked, ['forge/particles/112395_0-0.png'], 'its own render fetched');
+  assert.equal(SPLASH_PATH, asked[0]);
   assert.deepEqual([s.width, s.height], [52, 41]);
   let solid = 0;
-  for (let i = 3; i < s.data.length; i += 4) if (s.data[i] >= 128) solid++;
-  assert.ok(solid > 200 && solid < 52 * 41 * 0.8, `cut at a half, ragged (${solid})`);
+  for (let i = 3; i < s.data.length; i += 4) {
+    assert.ok(s.data[i] === 0 || s.data[i] === 255, 'whole or clear: the wake cuts it at a half');
+    if (s.data[i]) solid++;
+  }
+  assert.ok(solid > 200 && solid < 52 * 41 * 0.8, `a crown and its drops, not a blot (${solid})`);
+  const rgb = [[255, 0, 255]];
+  for (let k = 0; k < 255; k++) rgb.push([(k * 37) % 256, (k * 91) % 256, (k * 53) % 256]);
+  setDfLookPalette({ getRed: (i) => rgb[i][0], getGreen: (i) => rgb[i][1], getBlue: (i) => rgb[i][2] });
+  try {
+    const colours = new Set(rgb.slice(1).map((c) => c.join()));
+    const looked = await splashPicture(io);
+    for (let i = 0; i < looked.data.length; i += 4) {
+      assert.equal(looked.data[i + 3], s.data[i + 3], 'its cut kept');
+      if (looked.data[i + 3]) assert.ok(colours.has([...looked.data.subarray(i, i + 3)].join()), 'a palette colour');
+    }
+  } finally {
+    setDfLookPalette(null);
+  }
 });
 
 test('OWN-WORK4: the five clips Start loads - each at its rate; each loop three layers that come round together only after hours, at the mod\'s own loops\' -24 dBFS; the oar one soft, real stroke on the sweep, its catch and lift silent (mutants: a level moved, a layer\'s length sharing a factor, a layer dropped)', async () => {

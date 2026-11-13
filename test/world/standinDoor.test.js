@@ -2,7 +2,8 @@
 // build entry through the texture registry, the stand-in's scale and archive); the pipeline's three seams (a mod archive
 // nobody supplies, a stand-in's record 3 that IsExteriorWindow reads as a window, a registered model asked before
 // ARCH3D) and the dungeon's (a model nobody supplies is GetModelData's false, never a thrown scene); the model registry;
-// and the DET stand-ins the town mods place (ten meshes that face their normals, the sprites, the install).
+// and the DET stand-ins the town mods place (ten meshes that face their normals, the drawn flats - each the sprite
+// forge's render of its drawing, at its drawing's record scale - and the install).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -12,9 +13,9 @@ import { fileURLToPath } from 'node:url';
 import { buildDerivedPicture, composeDerivedPicture, classicRecordRgba, deriveSpec } from '../../src/formats/derivedTexture.js';
 import { addVendorTextures, clearVendorTextures, setTextureDeriveContext, preloadTextureArchive, decodedTexture, vendorTextureStandIn, textureReplacementBytes, isVendorArchive, setTextureReplacements, clearTextureReplacements } from '../../src/systems/textureReplacement.js';
 import { registerCustomModel, unregisterCustomModel, customModelFor, hasCustomModel, emptyModel, _resetCustomModels } from '../../src/world/customModels.js';
-import { MeshBuilder, DET_MODELS, DET_SEGMENT_UNITS, DET_FLAT_STAND_INS, DET_FLAT_DRAWINGS, DET_TOWN_FLATS, DET_OLD_ARCHIVES, installDetStandIns, _resetDetStandIns } from '../../src/world/detStandIns.js';
+import { MeshBuilder, DET_MODELS, DET_SEGMENT_UNITS, DET_FLAT_STAND_INS, DET_FLAT_DRAWINGS, DET_DRAWN_RENDERS, DET_TOWN_FLATS, DET_OLD_ARCHIVES, detDrawnEntry, installDetStandIns, _resetDetStandIns } from '../../src/world/detStandIns.js';
 import { TOWN_PICTURE_ARCHIVE, TOWN_PICTURES } from '../../src/world/townPictures.js';
-import { STAND_IN_SPRITES } from '../../src/world/standInSprites.js';
+import { forgeRender, fromTree, decodeInNode, assertForgeStandIn } from '../fixtures/forgeRenders.mjs';
 import { billboardSize } from '../../src/world/rmbFlats.js';
 import { createDataPipeline, LAST_CLASSIC_TEXTURE_ARCHIVE } from '../../src/scenes/dataPipeline.js';
 import { color32Bytes } from '../../src/render/renderer.js';
@@ -254,19 +255,40 @@ test('STAND-INS the stand-in flats: DET records as the player\'s own sprites or 
   for (const [name, [a, r]] of recs) assert.ok(a <= LAST_CLASSIC_TEXTURE_ARCHIVE && Number.isInteger(r), name);
   // a record is what DET's catalogue names it - a rat, cheese and cabbage, porridge, broken bottles, a rolling pin;
   // drawn, as Daggerfall has none of them
-  for (const [a, r] of [[10010, 38], [10021, 5], [10021, 9], [10021, 12], [10021, 16], [10025, 0], [10027, 3]]) assert.ok(STAND_IN_SPRITES[DET_FLAT_DRAWINGS[a][r][0]], `${a}_${r} drawn`);
+  for (const [a, r] of [[10010, 38], [10021, 5], [10021, 9], [10021, 12], [10021, 16], [10025, 0], [10027, 3]]) assert.ok(DET_DRAWN_RENDERS[DET_FLAT_DRAWINGS[a][r][0]], `${a}_${r} drawn`);
   assert.equal(DET_FLAT_DRAWINGS[10010][38][0], 'brownRat', 'a rat (DET: Brown Rat)');
   assert.deepEqual(DET_FLAT_STAND_INS[10025][3], [205, 17], 'a large sack (DET: Large Sack)');
   assert.deepEqual(DET_FLAT_STAND_INS[10027][0], [208, 0], 'a tiny globe (DET: Tiny Globe)');
 });
 
-test('STAND-INS installDetStandIns: the models, the flats and the cloth behind every switch it is handed (WD3: OR\'d); a flat is built from its classic record and sized by it, or drawn', async () => {
+test('STAND-INS the drawn flats: every drawn record, and its old archive\'s number, a forge stand-in of its own drawing\'s render - snapped as decoded, never grained, fetched by its own path - at its drawing\'s record scale, behind the switch it is handed (mutants: another drawing\'s render; the look dropped; the scale lost)', async () => {
+  const gate = () => true;
+  const asked = [];
+  const fetchBytes = (path) => (asked.push(path), fromTree(path));
+  let count = 0;
+  for (const [archive, records] of Object.entries(DET_FLAT_DRAWINGS)) {
+    for (const [record, spec] of Object.entries(records)) {
+      const entry = detDrawnEntry(Number(archive), Number(record), spec, { gate, fetchBytes });
+      const path = DET_DRAWN_RENDERS[spec[0]];
+      await assertForgeStandIn(entry, { archive: Number(archive), record: Number(record), path }, asked);
+      assert.deepEqual(entry.scale, { width: spec[1], height: spec[1] }, `${archive}_${record}: its drawing's record scale`);
+      assert.equal(entry.gate, gate, `${archive}_${record}: behind its switch`);
+      count++;
+    }
+  }
+  assert.equal(count, 47, 'every drawn record');
+  assert.equal(new Set(asked).size, Object.keys(DET_DRAWN_RENDERS).length, 'forty pictures, one a drawing');
+});
+
+test('STAND-INS installDetStandIns: the models, the flats and the cloth behind every switch it is handed (WD3: OR\'d); a flat is built from its classic record and sized by it, or is its drawing\'s render at its record scale', async () => {
   resetAll();
   let on = true;
   const recs = (t) => Object.values(t).reduce((n, rs) => n + Object.keys(rs).length, 0);
   const tables = [DET_FLAT_STAND_INS, DET_FLAT_DRAWINGS, DET_TOWN_FLATS];
   const old = Object.values(DET_OLD_ARCHIVES).reduce((n, a) => n + tables.reduce((m, t) => m + Object.keys(t[a] ?? {}).length, 0), 0);
-  assert.equal(installDetStandIns(() => on), tables.map(recs).reduce((a, b) => a + b) + old + TOWN_PICTURES.length);
+  const asked = [];
+  const fetchBytes = (path) => (asked.push(path), fromTree(path));
+  assert.equal(installDetStandIns(() => on, { fetchBytes }), tables.map(recs).reduce((a, b) => a + b) + old + TOWN_PICTURES.length);
   assert.equal(installDetStandIns(() => on), 0, 'once');
   for (const id of Object.keys(DET_MODELS)) assert.equal(hasCustomModel(id), true, id);
   on = false;
@@ -278,14 +300,17 @@ test('STAND-INS installDetStandIns: the models, the flats and the cloth behind e
     classicRgba: async (a, r) => (a === 208 && r === 0 ? globe : synthetic(3, 3)),
     classicScale: async (a, r) => (a === 208 && r === 0 ? { width: 12, height: 12 } : { width: 0, height: 0 }),
   });
-  await preloadTextureArchive(10027);
-  await preloadTextureArchive(10010);
-  await preloadTextureArchive(10009);
+  await preloadTextureArchive(10027, { decode: decodeInNode });
+  await preloadTextureArchive(10010, { decode: decodeInNode });
+  await preloadTextureArchive(10009, { decode: decodeInNode });
   const d = decodedTexture(10027, 0);
   assert.deepEqual([d.width, d.height, d.recordScale], [29, 24, { width: 12, height: 12 }]);
   assert.deepEqual(vendorTextureStandIn(10027).getScale(0), { width: 12, height: 12 }, 'as big as the globe Daggerfall draws');
-  const rat = decodedTexture(10010, 38), drawn = STAND_IN_SPRITES.brownRat();
-  assert.deepEqual([rat.width, rat.height, rat.recordScale], [drawn.width, drawn.height, { width: 0, height: 0 }], 'the rat drawn, at a pixel a classic unit');
+  const rat = decodedTexture(10010, 38), drawn = forgeRender(DET_DRAWN_RENDERS.brownRat);
+  assert.deepEqual([rat.width, rat.height, rat.recordScale], [drawn.width, drawn.height, { width: 0, height: 0 }], 'the rat\'s render, at a pixel a classic unit');
+  const sheep = decodedTexture(10010, 15);
+  assert.deepEqual([sheep.width, sheep.height, sheep.recordScale], [30, 22, { width: 128, height: 128 }], 'a sheep half as big again');
+  assert.ok(asked.includes(DET_DRAWN_RENDERS.brownRat) && asked.includes(DET_DRAWN_RENDERS.monkey), 'each fetched by its path');
   on = false;
   assert.equal(decodedTexture(10027, 0), null);
   assert.equal(decodedTexture(10010, 38), null);

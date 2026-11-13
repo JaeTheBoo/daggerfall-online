@@ -88,7 +88,7 @@ import { thrownRecord } from '../systems/wagon/wagonWarden.js';   // A kept team
 import { WAGON_HOVER_TEXT } from '../player/eyeOfTheBeholder/eotbWagon.js';   // the hover word for a wagon - the noun of Eye Of The Beholder's Info line, so both carts read alike
 import { hccWireRecord, validHccRecord, hccRecordKey, easeToward, HCC_WIRE_KIND } from '../systems/horse/horseCartWire.js';
 import { eventGroundAt } from '../systems/eventGround.js';   // No other player's parked wagon drawn on an event's gate's ground
-import { ownHorsePicture } from '../systems/horse/horseArt.js';   // The horse's pictures, ours
+import { ownHorsePicture, horseColor32, horseDyeOptions } from '../systems/horse/horseArt.js';   // The horse's pictures, the forge's, its tack spared from the dye
 import { toColor32 } from '../formats/color32Order.js';
 import { wagonGeometry, buildBakedWagonParts, rendererModelOf, pitchedPoint, teamSidesOf, TEAM, rigGrowOf, driverSeatFor, SHELL_CLEAR_M } from '../world/wagonModels.js';   // Mac's wagons; WAGONS3: the team, the rig's grow, the bench; BENCH-CAM: the pivot's clearance
 import { seatRigInput, seatTopByte } from '../player/seatPose.js';   // The driver's hands, and a seated peer's `st`
@@ -349,7 +349,7 @@ export function createHorseCartPool({
   const _held = new Map();
   let wardenWord = null;   // setWardenWord's - (anchor) => the park word's watch fields ({ ly, tw?, rd? }) or null
 
-  const horsePx = async (file) => toColor32(await horsePicture(file));   // Built, not fetched
+  const horsePx = async (file) => horseColor32(await horsePicture(file));
 
   // ── the wagon's meshes (DeployedWagonVisual.Initialize's CreateDaggerfallMeshGameObject(41214) + TryBuild)
   function ensureParts() {
@@ -493,7 +493,7 @@ export function createHorseCartPool({
       const views = [..._stillPx];
       for (; up.views < views.length && _dyeBudget > 0; up.views++, _dyeBudget--) {
         const [v, px] = views[up.views];
-        renderer.uploadTexture(HORSE_ARCHIVE, horseStillRecord(v, c), recolorHorse(px, c, { view: v }));   // Its view, for a look's chest
+        renderer.uploadTexture(HORSE_ARCHIVE, horseStillRecord(v, c), recolorHorse(px, c, horseDyeOptions(px, v)));   // Its view, for a look's chest
       }
     }
     const still = up.views >= _stillPx.size;
@@ -502,7 +502,7 @@ export function createHorseCartPool({
       for (; up.walks < frames.length && _dyeBudget > 0; up.walks++, _dyeBudget--) {
         const [k, px] = frames[up.walks];
         const [v, f] = k.split('#').map(Number);
-        renderer.uploadTexture(HORSE_ARCHIVE, horseWalkRecord(v, f, c), recolorHorse(px, c, { view: v }));
+        renderer.uploadTexture(HORSE_ARCHIVE, horseWalkRecord(v, f, c), recolorHorse(px, c, horseDyeOptions(px, v)));
       }
     }
     return still && (up.walks >= _walkPx.size || !_walkReady);

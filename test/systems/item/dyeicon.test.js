@@ -26,6 +26,8 @@ import { addVendorTextures, clearVendorTextures, preloadTextureRecord } from '..
 import { decorMountDye, decorMountDyeTarget, decorMountItem, decorMountOf, decorDescriptorOf, decorItemName } from '../../../src/systems/decor/decorItems.js';
 import { loadMountArt, createDecorRoom } from '../../../src/scenes/decor/decorRoom.js';
 import { installRoleplayRealismItems } from '../../../src/systems/roleplayRealismItems/rriInstall.js';
+import { rriArtPath } from '../../../src/systems/roleplayRealismItems/rriArt.js';
+import { fromTree, browserDecode } from '../../fixtures/forgeRenders.mjs';
 import { color32Bytes } from '../../../src/render/renderer.js';
 import { loadIcon, requestIcon } from '../../../src/ui/textureCanvas.js';
 import { decorPieceOf, DECOR_ARTIFACT_UNKNOWN } from '../../../src/net/decorLaw.js';
@@ -184,7 +186,8 @@ test('DYE-ICON: every icon door asks with the swatch - the GL lists, the enhance
 
 test('MOUNT-LAZY: a mount of a picture only the mod has (Roleplay Realism Items\' Light Flail) hangs on a fresh load - its record built by the dye before the upload, at the picture\'s size - where it hung as nothing (mutants: the preload dropped, the dye dropped from the preload)', async () => {
   const asked = [];
-  installRoleplayRealismItems({ art: { picture: async (...at) => { asked.push(at); return null; }, build: async (spec) => { asked.push(spec); return null; } } });
+  installRoleplayRealismItems({ fetchBytes: async (path) => { asked.push(path); return fromTree(path); } });
+  const restoreDecode = browserDecode();   // the mount's door decodes as the browser does
   try {
     const textures = new Map();
     const renderer = {
@@ -197,10 +200,10 @@ test('MOUNT-LAZY: a mount of a picture only the mod has (Roleplay Realism Items\
     const img = inventoryItemImage(flail);
     const art = await loadMountArt({ getTexture: pipe.getTexture, uploadRecord: pipe.uploadRecord, renderer }, img.archive, img.record, img.dye, img.dyeTarget);
     assert.ok(art, 'it hangs, built by the mount itself - no list drew it first (the bug: nothing did)');
-    assert.deepEqual([art.tex.k, art.tex.w, art.tex.h], ['514_0#ui_Steel', 48, 76], 'OWN-WORK4: our Short Flail, under its metal\'s variant');
+    assert.deepEqual([art.tex.k, art.tex.w, art.tex.h], ['514_0#ui_Steel', 48, 76], 'the forge\'s Short Flail, under its metal\'s variant');
     assert.ok(art.w > 0 && art.h > 0 && Math.abs(art.h / art.w - 76 / 48) < 1e-9, 'sized as the picture is, not the stand-in\'s one pixel');
-    assert.deepEqual(asked, [], 'our flail is drawn whole: no classic record read, no file fetched');
-  } finally { clearVendorTextures(); }
+    assert.deepEqual(asked, [rriArtPath('514_0-0_Steel')], 'its metal\'s render, fetched by its path, and nothing else');
+  } finally { restoreDecode(); clearVendorTextures(); }
 });
 
 test('MOUNT-LAZY: the door awaits the record\'s decode by the dye before it uploads (source)', () => {

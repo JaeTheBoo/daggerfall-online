@@ -831,34 +831,6 @@ export function pickSchoolmatePosition(f, center, radius, existing) {
   return null;
 }
 
-// ── PassiveFishResources ───────────────────────────────────────────
-/**
- * RestoreIconAspect: the picture Blit (point-sampled) to a width of
- * round(height x the species' aspect), its height kept - Unity's import
- * rounded the author's pictures to powers of two, and the icon takes the
- * drawn fish's shape back. The same picture when the width already
- * agrees. Rows in the picture's own order.
- * @param {{width: number, height: number, data: Uint8Array | Uint8ClampedArray}} src
- * @param {number} aspect
- */
-export function restoreIconAspect(src, aspect) {
-  const w = Math.max(1, roundToInt(f32(src.height * f32(aspect))));
-  if (w === src.width) return src;
-  const data = new Uint8Array(w * src.height * 4);
-  for (let x = 0; x < w; x++) {
-    const sx = Math.min(src.width - 1, Math.floor(((x + 0.5) / w) * src.width)); // the Blit's point sample at the pixel's centre
-    for (let y = 0; y < src.height; y++) {
-      const i = (y * w + x) * 4,
-        j = (y * src.width + sx) * 4;
-      data[i] = src.data[j];
-      data[i + 1] = src.data[j + 1];
-      data[i + 2] = src.data[j + 2];
-      data[i + 3] = src.data[j + 3];
-    }
-  }
-  return { width: w, height: src.height, data };
-}
-
 /**
  * A ray against an upright capsule (a CharacterController: its feet at
  * `feet`, its caps `radius`, its height `height`) - the nearest hit within
