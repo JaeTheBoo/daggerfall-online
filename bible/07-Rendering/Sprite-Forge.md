@@ -1089,10 +1089,6 @@ On the torso an armour piece is drawn 7 cm nearer over a layer of lower order (`
 4 cm off the body, and the cuirass's own belt lies over it. On a limb, where a forearm can pass behind an upper
 arm, the order alone weighs.
 
-The weapon in hand, in either fist, is drawn over an arm up to 15 cm in front of it (`forgeLayers.js` `GRIP`).
-From behind, the fingers round its grip lie nearer than the weapon and would hide it. A forearm well in front of
-the blade, the body, and a weapon worn rather than held are drawn as they lie.
-
 A garment's cloth is drawn in a dye's grey, and every other colour of it never quite grey (`layers.py` `dyeable`).
 A look's `dyes` lays a dyeable layer's grey on that dye's clothing ramp: the palette's run for the dye, by
 brightness (`forgeLayers.js` `dyeRamp`). The layers the index names `metal` (each armour piece and padding) are laid

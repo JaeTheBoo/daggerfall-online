@@ -213,11 +213,6 @@ const underOf = (layer, looks = LOOKS) => Math.round((looks.under?.[layer] ?? 0)
  *  feet, a weapon, what hangs free, the horse under a rider, hair. Every other number is one of the body's own parts. */
 export const PART = Object.freeze({ none: 0, torso: 1, armL: 2, armR: 3, head: 6, footL: 7, footR: 8, weapon: 9, drape: 10, horse: 11, hair: 12 });
 const NO_HANG = new Set([PART.armL, PART.armR, PART.footL, PART.footR, PART.weapon]);
-/** Metres a hand or arm may stand before the weapon in hand and still be drawn behind it: the fingers round its
- *  grip. From behind, the fist is nearer than what it holds and would hide it; a forearm crossing well in front of
- *  the blade still does. */
-const GRIP = 0.15;
-const ARMS = new Set([PART.armL, PART.armR]);
 
 /**
  * Whether two layers' orders weigh where their texels meet, by the parts of the body they show there: on one part (a
@@ -269,7 +264,6 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
   const over = (at, texelDepth) => outside || onBody(at, texelDepth);   // a drape there lies over the body
   const bestPart = new Uint8Array(width * height);
   const held = new Uint8Array(width * height), hand = heldLayerOf(look, anim, looks);   // the weapon in hand's
-  const grip = Math.round(GRIP * (looks.depth?.scale ?? 10000));
   const dyeable = new Set(looks.dye ?? []), metal = new Set(looks.metal ?? []);
   for (const layer of layersOf(look, anim, looks)) {
     const inHand = layer === hand || layer === look.off ? 1 : 0;   // the left fist's gun of a brace glows as the right's
@@ -298,8 +292,6 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
         if (best[at] !== 0x7fffffff) {
           const meet = ordersMeet(part, bestPart[at]);
           let mine = meet ? bias : 0, theirs = meet ? bestBias[at] : 0;
-          if (inHand && ARMS.has(bestPart[at])) mine += grip;   // the weapon in hand over the hand round it
-          else if (held[at] && ARMS.has(part)) theirs += grip;
           if (part === PART.torso && bestPart[at] === PART.torso) {   // armour over the clothes under it
             if (cover && bestBias[at] < bias) mine = cover;
             else if (bestCover[at] && bias < bestBias[at]) theirs = bestCover[at];

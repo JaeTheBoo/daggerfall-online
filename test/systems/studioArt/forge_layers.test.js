@@ -289,38 +289,6 @@ test('FL13: a worn weapon and a drape, the outer by order over the other: a weap
   assert.deepEqual(await top(plain, ['sheath', 'cloak'], 0, { ...looks, under: {} }), sheath, 'no reach: the sheath 12 cm out stays out');
 });
 
-test('FL14: the weapon in hand is drawn over the hand round its grip, either fist, whichever is laid first; never over a hand well in front of it, nor is a weapon worn on the body', async () => {
-  const at = (part) => (d) => [d >> 8, d & 255, part, 255];
-  const looks = { ...LAYERED, bodies: { male: { anims: LAYERED.bodies.male.anims,
-    layers: { body: ['idle'], dagger_iron: ['idle'], dagger_iron_l: ['idle'], sheath: ['idle'] } } } };
-  const strips = (layers) => {
-    const S = {};
-    for (const [name, d, rgb, part] of layers) {
-      S[layerPath('male', name, 'idle')] = tinyStrip(1, () => [...rgb, 255]);
-      S[layerPath('male', name, 'idle', true)] = tinyStrip(1, () => at(part)(d));
-    }
-    return async (p) => S[p] ?? null;
-  };
-  const top = async (S, look) => [...(await composeFrame({ body: 'male', gear: [], ...look }, 'idle', 0, 0, [3, 3], [1, 2], S, looks)).data.subarray(0, 4)];
-  const steel = [200, 200, 210, 255], skin = [10, 10, 10, 255];
-  // seen from behind, the fist 3 cm nearer than the blade it holds
-  const fist = (part, d) => strips([['body', 30000, skin.slice(0, 3), part], [d, 30300, steel.slice(0, 3), PART.weapon]]);
-  assert.deepEqual(await top(fist(PART.armR, 'dagger_iron'), { weapon: 'dagger_iron' }), steel, 'the right fist round its dagger');
-  assert.deepEqual(await top(fist(PART.armL, 'dagger_iron_l'), { weapon: 'none', off: 'dagger_iron_l' }), steel, 'the left fist round its own');
-  const late = strips([['dagger_iron', 30300, steel.slice(0, 3), PART.weapon], ['body', 30000, skin.slice(0, 3), PART.armR]]);
-  const first = { ...looks, bodies: { male: { ...looks.bodies.male, layers: { dagger_iron: ['idle'], body: ['idle'] } } } };
-  const pic = await composeFrame({ body: 'male', gear: [], weapon: 'dagger_iron' }, 'idle', 0, 0, [3, 3], [1, 2], late, first);
-  assert.deepEqual([...pic.data.subarray(0, 4)], steel, 'the hand laid after the weapon stays behind it');
-  // a forearm 20 cm before the blade, and the torso 3 cm before it: each in front as it lies
-  const arm = strips([['body', 30000, skin.slice(0, 3), PART.armR], ['dagger_iron', 32000, steel.slice(0, 3), PART.weapon]]);
-  assert.deepEqual(await top(arm, { weapon: 'dagger_iron' }), skin, 'a forearm well in front of the blade hides it');
-  const torso = strips([['body', 30000, skin.slice(0, 3), PART.torso], ['dagger_iron', 30300, steel.slice(0, 3), PART.weapon]]);
-  assert.deepEqual(await top(torso, { weapon: 'dagger_iron' }), skin, 'the body before the blade hides it');
-  // a weapon worn, not in hand, 3 cm behind the arm: the arm in front
-  const worn = strips([['body', 30000, skin.slice(0, 3), PART.armR], ['sheath', 30300, steel.slice(0, 3), PART.weapon]]);
-  assert.deepEqual(await top(worn, { weapon: 'none', gear: ['sheath'] }), skin, 'a worn weapon stays behind the arm before it');
-});
-
 test('FL9: a dyeable layer\'s grey is laid on its dye\'s clothing ramp by its brightness, a look\'s shade steps darker (lighter, negative); its other colours, and a layer not dyeable, keep theirs', async () => {
   // a palette of the test's own: every index its own colour, the clothing bands' runs each a ramp of one hue
   const pal = { getRed: (i) => (i * 37) & 255, getGreen: (i) => (i * 11) & 255, getBlue: (i) => i };
