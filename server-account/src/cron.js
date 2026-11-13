@@ -106,6 +106,7 @@ import { STAFF_EVENT_KEEP_S } from './staffEvents.js'; // STAFF-EVENT: a staff e
 import { STAFF_FEED_KEEP_S } from './staffNet.js'; // STAFF-PANEL5-FEEDS: the relay's net feed's day
 import { REACT_KEEP_S } from './staffReactions.js'; // STAFF-PANEL5-FEEDS: the bot check's 14 days
 import { pdaMinute, pdaHour, _resetPdaClockForTests } from './pdaClock.js'; // the Discord PDA: its notices, polls, expeditions and Terminal
+import { rankHour } from './ranks.js'; // the ranks: sales counted, tiers found and told, roles given, the board kept
 
 /** The two schedules - wrangler.toml's [triggers] crons name exactly these (test/server/scale4b.test.js holds the two to
  *  each other). The hour's minute is off the hour, where every other Worker's cron lands. */
@@ -544,6 +545,8 @@ export const HOUR_JOBS = Object.freeze([
   // STAFF-PANEL5-FREEZE (staffFreeze.js): a freeze's thread whose freeze ran out closed, and the staff chat's lines past
   // STAFF_LINES_KEEP_S (90 days)
   ['staff-chat', (ctx) => rounds(() => sweepStaffChat(ctx.db, ctx.nowS, SWEEP_ROWS), SWEEP_ROWS, ctx.budget)],
+  // the ranks last, so the share they give roles and keep the board from is what every quieter job left them
+  ['ranks', (ctx, env) => rankHour(ctx, env, /** @type {any} */ (ctx).fetchFn ?? ((u, i) => globalThis.fetch(u, i)))],
 ]);
 
 /** The jobs a schedule runs - none for a schedule this service does not keep (said, so a trigger renamed in

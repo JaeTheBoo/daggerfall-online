@@ -36,13 +36,18 @@ behind, tiers found are kept quietly and not told, so the first hours do not flo
 
 ## In Discord
 
-Each hour (`pdaClock.js` pdaHour, `ranks.js` rankHour):
+Each hour, as the clock's last hourly job (`cron.js` HOUR_JOBS 'ranks', `ranks.js` rankHour), so the roles and the
+board are kept from the share every quieter job left. Tiers are found in one statement a track however many are due
+(`findTiers`), so a backlog never spends that share:
 
 - **Told.** New tiers are posted in the market channel (`DISCORD_MARKET_CHANNEL`), a few to a post: "**Ann**
   reached **Pathfinder** (100 hours played)." No one is pinged. A banned player is not named.
 - **Roles.** A linked player is given the tier role on each track (`rank_roles`), and the lower one the bot gave
-  is taken back, as is one on a track where the account holds no tier now. The bot finds each role by name or makes it (no permissions, never mentionable, the tier's colour).
-  A player not in the server is kept as given, so the bot does not ask again; one who unlinks keeps the roles.
+  is taken back, as is one on a track where the account holds no tier now. Up to 25 members an hour
+  (`RANK_ROLES_MAX`); a refusal from Discord, such as a rate limit, waits for the next hour. The bot finds each role
+  by name or makes it (no permissions, never mentionable, the tier's colour). A player not in the server is kept as
+  given, so the bot does not ask again; one who unlinks keeps the roles. Only a linked player is given a role: the
+  game's account card links Discord with a one-time code (`Discord-PDA.md`, The link).
 - **The board.** One card pinned in the market channel: each track's top ten registered players, banned ones left
   out, with their tier. It is edited only when its lists change.
 

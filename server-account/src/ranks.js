@@ -3,7 +3,7 @@
 // of sales at a time into rank_tally; activity is players.played_s. A tier reached is kept for good: it is told in the
 // market channel, the tier's Discord role is given to a linked player, and the board pinned there is redrawn. Tiers
 // found while the count is still catching up on old sales are kept quietly, so the first hours do not flood the channel.
-import { RANK_TRACKS, RANK_TRACK_KEYS, RANK_TIER_COLOURS, rankThresholds, rankTierOf } from '../../src/net/rankLaw.js';
+import { RANK_TRACKS, RANK_TRACK_KEYS, RANK_TIER_COLOURS, rankThresholds } from '../../src/net/rankLaw.js';
 import { discordApi, botOn } from './pdaDiscordApi.js';
 import { stateOf, keepState, serverOf } from './pdaTerminal.js';
 import { body, container, text, divider, md, ACCENT } from './pdaUi.js';
@@ -26,12 +26,12 @@ export const RANK_WINDOW_S = 7 * 86400;
 export const RANK_SETTLE_S = 120;
 /** The count is live while it stands within this of now, s: tiers found then are told. */
 export const RANK_LIVE_S = 3 * 3600;
-/** Tier-ups found in an hour, each track. */
-export const RANK_FOUND_MAX = 200;
+/** Tier-ups found in an hour, each track: one statement however many. */
+export const RANK_FOUND_MAX = 2000;
 /** Tier-ups told in one post. */
 export const RANK_TOLD_MAX = 10;
-/** Members given a role in an hour: each is one or two calls to Discord. */
-export const RANK_ROLES_MAX = 10;
+/** Members given a role in an hour: each is one or two calls to Discord, and a refusal (a rate limit) waits an hour. */
+export const RANK_ROLES_MAX = 25;
 /** Names each list on the board shows. */
 export const RANK_BOARD_TOP = 10;
 
@@ -92,28 +92,36 @@ export async function countSales(ctx) {
   return to >= until - RANK_LIVE_S;
 }
 
-/** Accounts past their next tier on a track: registered ones, their points and the tier they hold. */
-const PAST_NEXT = Object.freeze({
-  activity: `SELECT p.id AS id, p.played_s AS pts FROM players p
-    LEFT JOIN rank_tiers t ON t.player_id = p.id AND t.track = 'activity'
+/** Each track's tier-ups as one statement: every registered account past its next tier, up to RANK_FOUND_MAX, raised to
+ *  the highest tier its points reach and never lowered. One statement however many there are, so a backlog never
+ *  spends the hour the roles and the board are given in. ?1-?3 the thresholds, ?5 the hour, ?6 told. */
+const FOUND = Object.freeze({
+  activity: `INSERT INTO rank_tiers (player_id, track, tier, at, told)
+    SELECT p.id, 'activity', CASE WHEN p.played_s >= ?3 THEN 3 WHEN p.played_s >= ?2 THEN 2 ELSE 1 END, ?5, ?6
+    FROM players p LEFT JOIN rank_tiers t ON t.player_id = p.id AND t.track = 'activity'
     WHERE p.handle IS NOT NULL AND p.played_s >= ?1 AND COALESCE(t.tier, 0) < 3
       AND p.played_s >= CASE COALESCE(t.tier, 0) WHEN 0 THEN ?1 WHEN 1 THEN ?2 ELSE ?3 END
-    LIMIT ?4`,
-  market: `SELECT r.player_id AS id, r.points AS pts FROM rank_tally r
-    JOIN players p ON p.id = r.player_id
+    LIMIT ?4
+    ON CONFLICT (player_id, track) DO UPDATE SET tier = excluded.tier, at = excluded.at, told = excluded.told
+    WHERE excluded.tier > rank_tiers.tier`,
+  market: `INSERT INTO rank_tiers (player_id, track, tier, at, told)
+    SELECT r.player_id, 'market', CASE WHEN r.points >= ?3 THEN 3 WHEN r.points >= ?2 THEN 2 ELSE 1 END, ?5, ?6
+    FROM rank_tally r JOIN players p ON p.id = r.player_id
     LEFT JOIN rank_tiers t ON t.player_id = r.player_id AND t.track = 'market'
     WHERE r.track = 'market' AND p.handle IS NOT NULL AND r.points >= ?1 AND COALESCE(t.tier, 0) < 3
       AND r.points >= CASE COALESCE(t.tier, 0) WHEN 0 THEN ?1 WHEN 1 THEN ?2 ELSE ?3 END
-    LIMIT ?4`,
+    LIMIT ?4
+    ON CONFLICT (player_id, track) DO UPDATE SET tier = excluded.tier, at = excluded.at, told = excluded.told
+    WHERE excluded.tier > rank_tiers.tier`,
 });
 
-/** The account row's own word of its tiers (rankLaw.js rankTiersOf), written beside rank_tiers: the titles and glyphs a
- *  tier grants are read off the row the token's mint already reads. */
+/** The account row's own word of its tiers (rankLaw.js rankTiersOf), written beside rank_tiers for every account whose
+ *  tiers changed this hour: the titles and glyphs a tier grants are read off the row the token's mint already reads. */
 const TIERS_ON_ROW = `UPDATE players SET rank_tiers = (
   SELECT group_concat(word, ' ') FROM (
-    SELECT substr(track, 1, 1) || tier AS word FROM rank_tiers WHERE player_id = ?1 ORDER BY track
+    SELECT substr(track, 1, 1) || tier AS word FROM rank_tiers WHERE player_id = players.id ORDER BY track
   )
-) WHERE id = ?1`;
+) WHERE id IN (SELECT player_id FROM rank_tiers WHERE at = ?1)`;
 
 /**
  * Tiers reached, kept: each account past its next tier holds the highest it has reached, never less. Found while the
@@ -122,26 +130,12 @@ const TIERS_ON_ROW = `UPDATE players SET rank_tiers = (
  */
 export async function findTiers(ctx, env, live) {
   const thresholds = rankThresholdsOf(env);
-  let n = 0;
-  for (const track of RANK_TRACK_KEYS) {
+  const found = RANK_TRACK_KEYS.map((track) => {
     const line = thresholds[track];
-    const rows = (await ctx.db.prepare(PAST_NEXT[track]).bind(line[0], line[1], line[2], RANK_FOUND_MAX).all()).results ?? [];
-    if (!rows.length) continue;
-    await ctx.db.batch(
-      rows.flatMap((/** @type {any} */ row) => [
-        ctx.db
-          .prepare(
-            `INSERT INTO rank_tiers (player_id, track, tier, at, told) VALUES (?1, ?2, ?3, ?4, ?5)
-             ON CONFLICT (player_id, track) DO UPDATE SET tier = excluded.tier, at = excluded.at, told = excluded.told
-             WHERE excluded.tier > rank_tiers.tier`,
-          )
-          .bind(row.id, track, rankTierOf(Number(row.pts), line), ctx.nowS, live ? 0 : 1),
-        ctx.db.prepare(TIERS_ON_ROW).bind(row.id),
-      ]),
-    );
-    n += rows.length;
-  }
-  return n;
+    return ctx.db.prepare(FOUND[track]).bind(line[0], line[1], line[2], RANK_FOUND_MAX, ctx.nowS, live ? 0 : 1);
+  });
+  const out = await ctx.db.batch([...found, ctx.db.prepare(TIERS_ON_ROW).bind(ctx.nowS)]);
+  return out.slice(0, found.length).reduce((n, /** @type {any} */ r) => n + Number(r?.meta?.changes ?? 0), 0);
 }
 
 /**

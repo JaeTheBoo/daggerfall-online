@@ -15,9 +15,11 @@ import {
   rankTitle,
   RANK_SETTLE_S,
   RANK_WINDOW_S,
+  RANK_ROLES_MAX,
 } from '../../server-account/src/ranks.js';
 import { rankThresholds, rankTierOf, RANK_TRACKS } from '../../src/net/rankLaw.js';
 import { pdaHour } from '../../server-account/src/pdaClock.js';
+import { runCron, CRON_HOUR, HOUR_JOBS } from '../../server-account/src/cron.js';
 
 const MARKET = '555555555555555501';
 const GUILD = '555555555555555502';
@@ -264,7 +266,7 @@ test('RANKS: the board is posted and pinned once in the market channel, edited o
   assert.equal(d2.calls.length, 0);
 });
 
-test('RANKS: the PDA\'s hour runs them - sales counted, tiers found and told, roles given and the board kept', async () => {
+test('RANKS: the hour\'s last job runs them - sales counted, tiers found and told, roles given and the board kept; the PDA\'s own hour does not', async () => {
   const r = await stand();
   const p = await r.linked('Orla');
   r.sale(p.id, 12_000);
@@ -274,11 +276,36 @@ test('RANKS: the PDA\'s hour runs them - sales counted, tiers found and told, ro
   assert.equal(r.tier(p.id, 'market').told, 1, 'live - nothing old to catch up - so told');
   assert.match(JSON.stringify(d.called('POST', `/channels/${MARKET}/messages`).map((c) => c.payload)), /Orla\*\* reached \*\*Peddler/);
   assert.equal(r.raw.prepare('SELECT COUNT(*) AS n FROM rank_roles').get().n, 1);
-  // and the PDA's own hour carries the step
-  const d2 = fakeDiscord({ [`GET /guilds/${GUILD}/roles`]: [] });
+  assert.equal(HOUR_JOBS.at(-1)?.[0], 'ranks', 'last, so it has what every quieter job left');
   const r2 = await stand();
   const q = await r2.registered('Pell');
   r2.sale(q.id, 20_000);
-  await pdaHour({ ...r2.ctx(), fetchFn: d2.fetchFn }, r2.env);
-  assert.equal(r2.tier(q.id, 'market').tier, 1);
+  await pdaHour({ ...r2.ctx(), fetchFn: fakeDiscord().fetchFn }, r2.env);
+  assert.equal(r2.tier(q.id, 'market'), undefined);
+});
+
+test('RANKS: a backlog never starves the roles and the board - sixty players past a tier at launch are found in three statements, and the first hour\'s firing gives RANK_ROLES_MAX roles and pins the board (mutants: a statement a player, the ranks in the PDA\'s share)', async () => {
+  const r = await stand();
+  const players = [];
+  for (let i = 0; i < 60; i++) players.push(await r.linked(`Rank${i}`));
+  for (const p of players) r.played(p.id, 30);
+  const ctx = r.ctx();
+  let asked = 0;
+  const counted = { ...ctx, db: { prepare: (/** @type {string} */ sql) => (asked++, ctx.db.prepare(sql)), batch: (/** @type {any[]} */ b) => ctx.db.batch(b) } };
+  assert.equal(await findTiers(counted, r.env, false), 60);
+  assert.equal(asked, 3, 'one statement a track and the rows\' words, however many');
+  r.raw.prepare('DELETE FROM rank_tiers').run();
+  r.raw.prepare("UPDATE players SET rank_tiers = ''").run();
+  const d = fakeDiscord({ [`GET /guilds/${GUILD}/roles`]: [] });
+  const real = globalThis.fetch;
+  globalThis.fetch = d.fetchFn;
+  try {
+    const out = await runCron(r.env, { cron: CRON_HOUR, nowS: r.nowS() });
+    assert.ok(out.find((o) => o.name === 'ranks')?.ok);
+  } finally {
+    globalThis.fetch = real;
+  }
+  assert.equal(r.raw.prepare("SELECT COUNT(*) AS n FROM rank_tiers WHERE track = 'activity'").get().n, 60);
+  assert.equal(d.calls.filter((c) => c.method === 'PUT' && c.path.includes('/roles/')).length, RANK_ROLES_MAX, 'the first hour');
+  assert.equal(d.called('PUT', `/channels/${MARKET}/pins/`).length, 1, 'the board pinned the first hour');
 });
