@@ -35,11 +35,11 @@ export function personBase(gender, right, looks = LOOKS) {
 
 /**
  * A person's dressed archive (forgePersonLook.js): `slots` (an equip table's) worn on their base, in their body and race
- * (a name or an id), the hand in use (`lead`, 'L' or 'R') drawn as the right, two weapons held as a pair (`paired`); in
- * the saddle (`mounted`) on a horse in coat `coat`. Answers `{ archive, base, mobileType, gender }`, or null with the
- * forge's art off, its strips not installed, the look not whole, or every archive taken.
+ * (a name or an id), the hand in use (`lead`, 'L' or 'R') drawn as the right, two weapons held as a pair (`paired`), a
+ * torch lit (`torch`); in the saddle (`mounted`) on a horse in coat `coat`. Answers `{ archive, base, mobileType,
+ * gender }`, or null with the forge's art off, its strips not installed, the look not whole, or every archive taken.
  * @param {{ gender?: string | null, race?: string | number | null, face?: number | null, slots?: any, lead?: string,
- *   paired?: boolean, mounted?: boolean, coat?: number }} person
+ *   paired?: boolean, mounted?: boolean, coat?: number, torch?: boolean }} person
  */
 export function personArchive(person, { on = forgeArtOn, strips = studioForgeStrips(), register = addVendorTextures, looks = LOOKS } = {}) {
   if (!person || !on()) return null;

@@ -14,8 +14,9 @@ const PEOPLE = new WeakMap();
 
 /**
  * A look's person - its body (the Layered Gearing Skin's choice, `lg`, else its own), race, face and kit as an equip
- * table's slots, and `how` it holds them (`lead` the hand in use, `paired`, `mounted` on a horse in `coat`) - with its
- * kit's key, or null for no look. @param {any} look @param {{ lead?: string, paired?: boolean, mounted?: boolean, coat?: number }} [how]
+ * table's slots, and `how` it holds them (`lead` the hand in use, `paired`, `mounted` on a horse in `coat`, a `torch`
+ * lit) - with its kit's key, or null for no look.
+ * @param {any} look @param {{ lead?: string, paired?: boolean, mounted?: boolean, coat?: number, torch?: boolean }} [how]
  */
 export function peerPerson(look, how = {}) {
   if (!look || typeof look !== 'object') return null;

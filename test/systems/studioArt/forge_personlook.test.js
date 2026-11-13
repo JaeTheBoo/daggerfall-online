@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import LOOKS from '../../../src/systems/studioArt/forgeLooks.json' with { type: 'json' };
 import { personDressLook, personMove, leadSlots, forgeShieldOf, pairedBlades, RIDE_MOVES, TORCH_LAYER } from '../../../src/systems/studioArt/forgePersonLook.js';
 import { dressedLook, dressedWhole, dressedKey } from '../../../src/systems/studioArt/forgeDressed.js';
-import { lookAs, layerPath, forgeLookAnims } from '../../../src/systems/studioArt/forgeLayers.js';
+import { lookAs, layerPath, forgeLookAnims, layersOf } from '../../../src/systems/studioArt/forgeLayers.js';
 import { offAnims } from '../../../src/systems/studioArt/forgeGuns.js';
 import { isBodyMove } from '../../../src/systems/studioArt/forgeBodyMoves.js';
 import { EQUIP_SLOTS } from '../../../src/systems/equip.js';
@@ -192,21 +192,37 @@ test('FPL13: a crossbow put away is slung on the back, either hand\'s, over a sh
   assert.equal(blade.gear.includes('slung_shield_kite_iron'), !blade.shield, 'a blade holds it on the arm, never slung as well');
 });
 
-test('FPL13: a torch lit in the left hand is held in every move, drawn or put away, where that hand is free and the right holds one hand\'s weapon or none', () => {
+test('FPL14: a torch lit in an empty left hand is held up where a shield is with the weapon drawn, carried ahead at rest with it put away, and left off the wall', () => {
   const looks = structuredClone(LOOKS);
-  for (const body of ['male', 'female']) looks.bodies[body].layers[TORCH_LAYER] = Object.keys(looks.bodies[body].anims);
+  // the moves the forge draws it in (tools/sprite-forge/torch3p.py ANIMS)
+  const TORCH_ANIMS = ['guard', 'march', 'slash', 'hurt', 'idle_bow', 'walk_bow', 'hurt_bow', 'spell', 'run', 'crouch_idle', 'crouch_walk', 'jump'];
+  for (const body of ['male', 'female']) looks.bodies[body].layers[TORCH_LAYER] = TORCH_ANIMS.filter((a) => looks.bodies[body].anims[a]);
   const sword = slotsOf({ [EQUIP_SLOTS.RightHand]: longsword });
-  const lit = personDressLook(WARRIOR, sword, { torch: true, looks });
+  const listed = new Set([...everyStrip(), ...['male'].flatMap((b) => TORCH_ANIMS.flatMap((a) => [layerPath(b, TORCH_LAYER, a), layerPath(b, TORCH_LAYER, a, true)]))]);
+  const lit = personDressLook(WARRIOR, sword, { torch: true, looks, listed });
+  assert.equal(lit.torch, TORCH_LAYER);
   assert.ok(lit.gear.includes(TORCH_LAYER), 'held, the weapon drawn');
   assert.ok(lit.sheath.gear.includes(TORCH_LAYER), 'and put away');
-  assert.ok(!lit.records.some((/** @type {any} */ rec) => rec.anim === 'attack_axe'), 'one hand swings: never the two-handed swing');
-  assert.notEqual(dressedKey(lit), dressedKey(personDressLook(WARRIOR, sword, { looks })), 'a look of its own');
-  const listed = new Set([...everyStrip(), ...['male'].flatMap((b) => Object.keys(looks.bodies[b].anims)
-    .flatMap((a) => [layerPath(b, TORCH_LAYER, a), layerPath(b, TORCH_LAYER, a, true)]))]);
+  const anims = new Set(lit.records.map((/** @type {any} */ rec) => rec.anim));
+  for (const a of ['guard', 'march', 'slash']) assert.ok(anims.has(a), `drawn: the shield's ${a}`);
+  for (const a of ['idle', 'walk', 'attack_axe', 'attack_sword']) assert.ok(!anims.has(a), `never the class ${a}`);
+  for (const [as, anim] of [['idle', 'idle_bow'], ['walk', 'walk_bow'], ['hurt', 'hurt_bow']]) {
+    const at = personMove(lit, as, 0, true);
+    assert.ok(at >= 0 && lit.own[at].anim === anim, `put away, the ${as} is the bow at rest's: the fist carried ahead`);
+  }
+  for (const move of ['run', 'jump', 'climb']) assert.ok(personMove(lit, move, 0, true) >= 0, `the ${move}: on the wall it is not drawn, so it never keeps the climb`);
+  assert.ok(personMove(lit, 'run', 0, false) >= 0, 'the run held');
   assert.ok(dressedWhole(lit, listed, looks), 'whole once drawn');
-  assert.equal(personDressLook(WARRIOR, slotsOf({}), { torch: true, looks }).torch, TORCH_LAYER, 'a bare fist holds it too');
+  for (const rec of [...lit.records, ...lit.own].filter((/** @type {any} */ r) => TORCH_ANIMS.includes(r.anim))) {
+    assert.ok(layersOf(lookAs(lit, rec), rec.anim, looks).includes(TORCH_LAYER), `${rec.anim}${rec.worn ? ' worn' : ''}: in the fist`);
+  }
+  assert.notEqual(dressedKey(lit), dressedKey(personDressLook(WARRIOR, sword, { looks, listed })), 'a look of its own');
+  const bare = personDressLook(WARRIOR, slotsOf({}), { torch: true, looks });
+  assert.equal(bare.torch, TORCH_LAYER, 'a bare fist holds it too');
+  assert.ok(bare.records.some((/** @type {any} */ rec) => rec.anim === 'slash') && !bare.records.some((/** @type {any} */ rec) => rec.anim === 'thrust'), 'and cuts, never jabs');
   for (const [why, slots, how] of [['a shield', { [EQUIP_SLOTS.RightHand]: longsword, [EQUIP_SLOTS.LeftHand]: kite }, {}],
-    ['a pair', { [EQUIP_SLOTS.RightHand]: longsword, [EQUIP_SLOTS.LeftHand]: dagger }, { paired: true }]]) {
+    ['a pair', { [EQUIP_SLOTS.RightHand]: longsword, [EQUIP_SLOTS.LeftHand]: dagger }, { paired: true }],
+    ['a second weapon', { [EQUIP_SLOTS.RightHand]: longsword, [EQUIP_SLOTS.LeftHand]: dagger }, {}]]) {
     assert.ok(!personDressLook(WARRIOR, slotsOf(slots), { torch: true, looks, ...how }).gear.includes(TORCH_LAYER), `${why}: the left hand is taken`);
   }
   assert.ok(!personDressLook(WARRIOR, sword, { torch: true }).gear.includes(TORCH_LAYER), 'not drawn yet: none');

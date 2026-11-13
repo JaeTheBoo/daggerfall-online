@@ -6,7 +6,7 @@
 // is drawn and both its strips are listed. A move half drawn is left out, so the look keeps its whole archive and shows
 // the picture it shows without the move. DFU draws no player in the world, so these are the game's own.
 import LOOKS from './forgeLooks.json' with { type: 'json' };
-import { layerPath, lookAs, beastOf, heldLayerOf } from './forgeLayers.js';
+import { layerPath, lookAs, beastOf, heldLayerOf, TORCH_LAYER } from './forgeLayers.js';
 
 /** The views a move is drawn from, front to back. */
 const VIEWS = 5;
@@ -27,7 +27,7 @@ export const bodyMoveHeld = (anim) => HELD_AND_WORN.includes(anim);
  * stacks there must be drawn in the move and both its strips listed: its body (a beast race's own too), its hair, each
  * piece worn (a weapon worn on the body as well), the weapon in hand and the left fist's. A bow has no twin at rest in
  * these moves, so a look holding one plays them worn alone. A beast's face the index never draws is none, as
- * forgeDressed.js dressedWhole reads it.
+ * forgeDressed.js dressedWhole reads it. On the wall a torch is not drawn, so it never keeps a look off the climb.
  * @param {any} look @param {string} anim @param {boolean} worn @param {Set<string> | null | undefined} listed
  */
 export function bodyMovePlays(look, anim, worn, listed, looks = LOOKS) {
@@ -39,7 +39,8 @@ export function bodyMovePlays(look, anim, worn, listed, looks = LOOKS) {
   const stacked = lookAs(look, worn ? { worn: 'sheath' } : {});
   const beast = beastOf(stacked, anim, looks);
   const race = stacked.race && drawn[`body_${stacked.race}`] ? `body_${stacked.race}` : null;
-  const gear = (stacked.gear ?? []).filter((/** @type {string} */ layer) => !beast || beast.face(layer) === layer || drawn[beast.face(layer)])
+  const gear = (stacked.gear ?? []).filter((/** @type {string} */ layer) => !(layer === TORCH_LAYER && WORN_ONLY.includes(anim)))
+    .filter((/** @type {string} */ layer) => !beast || beast.face(layer) === layer || drawn[beast.face(layer)])
     .map((/** @type {string} */ layer) => (beast ? beast.face(layer) : layer));
   const held = worn ? [] : [stacked.staff ?? heldLayerOf(stacked, anim, looks), stacked.off];
   return [race, beast?.body ?? 'body', stacked.hair?.layer, ...gear, ...held]

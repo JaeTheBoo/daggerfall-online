@@ -92,7 +92,7 @@ test('FL1: every look stacks layers its body draws in each animation it plays, a
     });
     // the forge's own, then the run where all the look wears is drawn in it (layers.py class_looks): last, so the rest keep their records
     const runs = look.own.some((o) => o.anim === 'run');
-    const drawnRun = ['body', ...look.gear, ...(look.weapon ? [look.weapon] : [])].every((layer) => body.layers[layer]?.includes('run'));
+    const drawnRun = ['body', ...look.gear.filter((g) => g !== 'spark'), ...(look.weapon ? [look.weapon] : [])].every((layer) => body.layers[layer]?.includes('run'));
     assert.equal(runs, drawnRun, `${num}: it runs exactly where all it wears is drawn in the run`);
     assert.deepEqual(look.own.map((o) => [o.anim, o.view, o.frames]), [...OWN.flatMap(([a, n]) => [0, 1, 2, 3, 4].map((v) => [a, v, n])),
       ...(runs ? [0, 1, 2, 3, 4].map((v) => ['run', v, body.anims.run.frames]) : [])], `${num}: the forge's own`);

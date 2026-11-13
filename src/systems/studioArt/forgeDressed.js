@@ -14,7 +14,7 @@ import { forgeCrossbowLayerOf, forgeCrossbowDye } from './forgeCrossbows.js';
 import { forgeStaffLayerOf, forgeStaffDye } from './forgeStaffs.js';
 import { forgeHairOf, hairCovered, hairHung, hairCloaked } from './forgeHair.js';
 import { shortSwordLayer } from './forgeShortSwords.js';
-import { composeFrame, composeRecord, composeGroup, layerPath, lookCell, heldLayerOf, forgeLookAnims, buildKeptHeld, laidOnGround, beastOf, lookAs, ownOnRecord, LAYER_DIR, AT_REST, HORSE_LAYER } from './forgeLayers.js';
+import { composeFrame, composeRecord, composeGroup, layerPath, lookCell, heldLayerOf, forgeLookAnims, buildKeptHeld, laidOnGround, beastOf, lookAs, ownOnRecord, LAYER_DIR, AT_REST, HORSE_LAYER, TORCH_LAYER } from './forgeLayers.js';
 import { DRESSED_ARCHIVE, DRESSED_KEPT, FORGE_MOVES, FORGE_MOVES_SCALE, isDressedArchive } from './forgeMoves.js';
 import { forgeGunLayerOf, forgeGunHoldOf, gunLook, offAnims } from './forgeGuns.js';
 import { addForgeArchive } from './forgePoints.js';
@@ -28,8 +28,9 @@ const BLADES = new Set(['dagger', 'sword', 'greatsword']);
 const BLUNTS = Object.freeze({ 124: ['mace', 'attack_sword'], 125: ['flail', 'attack_axe'], 126: ['warhammer', 'attack_axe'] });
 /** The swing each held layer plays, by its kind: the class layer's own where a kind has none here. */
 const swingOf = (/** @type {string} */ layer) => (/^(axe|flail|warhammer)(_|$)/.test(layer) ? 'attack_axe' : 'attack_sword');
-/** A layer drawn by design in a few frames only: a worn weapon (sheaths.py `anims_of`), a shield in hand (onehand.py). */
-const wornWeapon = (/** @type {string} */ layer) => /^(sheath_|scabbard_|slung_shield_|shield_)/.test(layer) || layer === 'quiver';
+/** A layer drawn by design in a few frames only: a worn weapon (sheaths.py `anims_of`), a shield in hand (onehand.py),
+ *  a torch lit (torch3p.py `ANIMS`: out in a fall, off the wall). */
+const wornWeapon = (/** @type {string} */ layer) => /^(sheath_|scabbard_|slung_shield_|shield_)/.test(layer) || layer === 'quiver' || layer === TORCH_LAYER;
 
 /**
  * The layer a weapon is held as: its metal's own (`sword_iron`, `axe_steel`, `dagger_mithril`, `mace_iron`) where the

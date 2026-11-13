@@ -75,6 +75,8 @@ export function forgeLayersListed(layers, looks = LOOKS) {
 
 /** The horse a rider sits (the forge's riding.py): a layer of its own, drawn in the mounted animations alone. */
 export const HORSE_LAYER = 'horse';
+/** The torch lit in a person's fist (tools/sprite-forge/torch3p.py): a layer worn as gear, never on the wall. */
+export const TORCH_LAYER = 'torch_l';
 
 /** A face painted in a helm's shade (`face_<set>`) or a raised hood's (`face_hooded`): the head is covered. */
 const SHADED_FACE = /^face_/;

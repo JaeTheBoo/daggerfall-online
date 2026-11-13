@@ -2,7 +2,8 @@
 // A PLAYER IN THE FORGE'S DRESS (forgePeople.js): a class foe's dressed look (forgeDressed.js) grown with what a person
 // does that a foe does not. The weapon in use is the right fist's. A bare hand holds nothing and jabs. A one-handed
 // blade with a shield plays the shield's guard, march and slash, and blocks when struck; beside any other weapon the
-// shield is slung on the back. Two blades held as a pair play the twin moves. Every look adds the weapon worn: a
+// shield is slung on the back. Two blades held as a pair play the twin moves. A torch lit in an empty left hand is held
+// up where a shield is, and carried ahead with the weapon put away. Every look adds the weapon worn: a
 // sheathed idle, walk and hurt on the class records' canvases, a sheathed cast, death and fall. A mounted look rides,
 // the weapon worn and the horse in its coat. DFU draws no player in the world, so this is the game's own.
 import LOOKS from './forgeLooks.json' with { type: 'json' };
@@ -11,7 +12,7 @@ import { MATERIAL_NAMES } from '../item/itemInfo.js';
 import { isShieldTemplate, plateMetal } from '../armorMaterials.js';
 import { wornLook, metalDye, SHEATH_OF_TEMPLATE } from './forgeWardrobe.js';
 import { dressedLook, heldWeaponLayer } from './forgeDressed.js';
-import { lookCell, lookAs } from './forgeLayers.js';
+import { lookCell, lookAs, AT_REST, TORCH_LAYER } from './forgeLayers.js';
 import { gunGrow } from './forgeGuns.js';
 import { forgeBowLayerOf } from './forgeBows.js';
 import { forgeCrossbowLayerOf } from './forgeCrossbows.js';
@@ -22,13 +23,16 @@ import { bodyMoveEntries } from './forgeBodyMoves.js';
 const VIEWS = 5;
 /** Each move's keyed frames where the index has none (tools/sprite-forge/layers.py ANIMS). */
 const FRAMES = Object.freeze({ idle: 1, walk: 4, hurt: 1, spell: 4, death: 6, fallen: 1, block: 1, thrust: 6, guard: 1,
-  march: 4, slash: 6, twinguard: 1, twinmarch: 4, twinslash: 6, horseidle: 1, horsewalk: 8, horsegallop: 8 });
+  march: 4, slash: 6, twinguard: 1, twinmarch: 4, twinslash: 6, horseidle: 1, horsewalk: 8, horsegallop: 8, idle_bow: 1,
+  walk_bow: 4, hurt_bow: 1 });
 /** A class record's moves as the weapon worn plays them: a staff's and a bow's at rest are the body's own. */
 const WORN_MOVE = Object.freeze({ walk: 'walk', idle: 'idle', hurt: 'hurt', walk_staff: 'walk', idle_staff: 'idle',
   hurt_staff: 'hurt', walk_bow: 'walk', idle_bow: 'idle', hurt_bow: 'hurt' });
 /** The shield's moves for a class record's, and the twin blades'. */
 const SHIELD_MOVES = Object.freeze({ walk: 'march', idle: 'guard', attack_sword: 'slash' });
 const TWIN_MOVES = Object.freeze({ walk: 'twinmarch', idle: 'twinguard', attack_sword: 'twinslash' });
+/** A torch's: held up where a shield is, its cut one-handed whatever the class swings. */
+const TORCH_MOVES = Object.freeze({ ...SHIELD_MOVES, attack_axe: 'slash' });
 /** The mounted moves, by the table each plays under. */
 export const RIDE_MOVES = Object.freeze({ IdleHorse: 'horseidle', MoveHorse: 'horsewalk', GallopHorse: 'horsegallop' });
 /** Each shield template's kind, as the forge names its layers (tools/sprite-forge/shields3p.py KINDS). */
@@ -36,8 +40,7 @@ const SHIELD_KIND = Object.freeze({ 109: 'buckler', 110: 'round', 111: 'kite', 1
 
 /** A layer held as the sword is, in one fist: the shield's and the twin moves hold only these. */
 const ONE_HANDED = /^(sword|dagger|mace)(_|$)/;
-/** The torch lit in the left fist, drawn in every move a person plays on foot (tools/sprite-forge/torch3p.py). */
-export const TORCH_LAYER = 'torch_l';
+export { TORCH_LAYER };
 
 /**
  * A shield's layers: in hand (`shield_<kind>_<metal>`) and slung on the back (`slung_shield_...`), a plate metal's own
@@ -96,10 +99,10 @@ function playedAs(/** @type {any} */ look, /** @type {any} */ rec, /** @type {nu
 /**
  * A person's dressed look on class archive `base`: forgeDressed.js dressedLook of `slots` (the hand in use the right,
  * `leadSlots`), grown with the person's own moves. `paired`: two weapons held as a pair. `mounted`: the look in the
- * saddle alone, the weapon worn, the horse in coat `coat` (systems/horse/horseCoats.js, its code). On foot, the body's
- * moves drawn whole in the studio's `listed` strips (forgeBodyMoves.js). Null with no class look. @param {number} base
- * @param {any} slots @param {{ race?: string | null, face?: number | null, paired?: boolean, mounted?: boolean,
- *   coat?: number, looks?: any, listed?: Set<string> | null }} [o]
+ * saddle alone, the weapon worn, the horse in coat `coat` (systems/horse/horseCoats.js). `torch`: a torch lit in hand.
+ * On foot, the body's moves drawn whole in the studio's `listed` strips (forgeBodyMoves.js). Null with no class look.
+ * @param {number} base @param {any} slots @param {{ race?: string | null, face?: number | null, paired?: boolean,
+ *   mounted?: boolean, coat?: number, torch?: boolean, looks?: any, listed?: Set<string> | null }} [o]
  */
 export function personDressLook(base, slots, { race = null, face = null, paired = false, mounted = false, coat = 0, torch = false, looks = LOOKS, listed = null } = {}) {
   const look = dressedLook(base, slots, { race, face, looks });
@@ -129,11 +132,13 @@ export function personDressLook(base, slots, { race = null, face = null, paired 
   const bare = !look.gun && !look.bow && !look.staff && !heldWeaponLayer(right, drawn) && !forgeBowLayerOf(right) &&
     !forgeCrossbowLayerOf(right) && !forgeStaffLayerOf(right);
   const shielded = !!shield && !!drawn[shield.held];
-  if (bare) {   // nothing in the fist: no class weapon, and a jab for the swing (with a shield, its cut)
-    out.weapon = null;
-    out.records = out.records.map((/** @type {any} */ rec, /** @type {number} */ i) => (/^attack_/.test(rec.anim) ? playedAs(out, rec, i, shielded ? 'slash' : 'thrust', looks) : rec));
-  }
   const oneHanded = !look.gun && !look.bow && !look.staff && (bare || ONE_HANDED.test(out.weapon ?? ''));
+  // a torch lit in the hand (Handheld Torches) where the left hand holds nothing and the right one hand's weapon or none
+  const lit = torch && !left && oneHanded && !!drawn[TORCH_LAYER];
+  if (bare) {   // nothing in the fist: no class weapon, and a jab for the swing (with a shield or a torch, its cut)
+    out.weapon = null;
+    out.records = out.records.map((/** @type {any} */ rec, /** @type {number} */ i) => (/^attack_/.test(rec.anim) ? playedAs(out, rec, i, shielded || lit ? 'slash' : 'thrust', looks) : rec));
+  }
   const twin = paired && !bare && oneHanded && ONE_HANDED.test(heldWeaponLayer(left, drawn) ?? '');
   /** @type {Record<string, string> | null} */
   let moves = null;
@@ -151,28 +156,27 @@ export function personDressLook(base, slots, { race = null, face = null, paired 
   } else if (shield && drawn[shield.slung]) {   // a shield beside an axe, a Pistolet or a crossbow: slung on the back
     out.gear = [...out.gear, shield.slung];
     out.dyes = { ...out.dyes, ...(shield.dye != null ? { [shield.slung]: shield.dye } : {}) };
+  } else if (lit) {   // held up where a shield is, the weapon drawn or put away
+    out.gear = [...out.gear, TORCH_LAYER];
+    out.sheath.gear = [...out.sheath.gear, TORCH_LAYER];
+    out.torch = TORCH_LAYER;
+    moves = TORCH_MOVES;
   }
   if (moves) {
     const by = /** @type {Record<string, string>} */ (moves);
     out.records = out.records.map((/** @type {any} */ rec, /** @type {number} */ i) => (by[rec.anim] ? playedAs(out, rec, i, by[rec.anim], looks) : rec));
   }
-  // a torch lit in the left hand (Handheld Torches) is held in every move, the weapon drawn or put away, where that
-  // hand holds nothing else and the right one hand's weapon or none; a class's two-handed swing is swung one-handed
-  if (torch && drawn[TORCH_LAYER] && !shield && !twin && oneHanded) {
-    out.gear = [...out.gear, TORCH_LAYER];
-    out.sheath.gear = [...out.sheath.gear, TORCH_LAYER];
-    out.torch = TORCH_LAYER;
-    out.records = out.records.map((/** @type {any} */ rec) => (rec.anim === 'attack_axe' ? { ...rec, anim: 'attack_sword' } : rec));
-  }
   const worn = lookAs(out, { worn: 'sheath' });
   /** @type {any[]} */
   const extra = [];
   classRecs.forEach((/** @type {any} */ rec, /** @type {number} */ i) => {   // the weapon worn on the class canvases
-    const anim = WORN_MOVE[/** @type {keyof typeof WORN_MOVE} */ (rec.anim)];
-    if (!anim) return;
+    const as = WORN_MOVE[/** @type {keyof typeof WORN_MOVE} */ (rec.anim)];
+    if (!as) return;
+    // a torch is carried ahead in the fist the bow at rest holds out, the right arm free: played as the move it stands for
+    const anim = out.torch ? AT_REST[/** @type {keyof typeof AT_REST} */ (as)] ?? as : as;
     const played = playedAs(worn, rec, i, anim, looks);
-    extra.push({ anim, view: rec.view, frames: rec.frames, ...(played.keys ? { keys: played.keys } : {}),
-      ...(played.grow ? { grow: played.grow } : {}), record: i, worn: 'sheath' });
+    extra.push({ anim, ...(anim !== as ? { as } : {}), view: rec.view, frames: rec.frames,
+      ...(played.keys ? { keys: played.keys } : {}), ...(played.grow ? { grow: played.grow } : {}), record: i, worn: 'sheath' });
   });
   for (const anim of ['spell', 'death', 'fallen']) extra.push(...viewsOf(anim, framesOf(look, anim, looks), { worn: 'sheath' }));
   if (out.shield) extra.push(...viewsOf('block', framesOf(look, 'block', looks)));
@@ -180,7 +184,8 @@ export function personDressLook(base, slots, { race = null, face = null, paired 
   return out;
 }
 
-/** The record of a person's own move (`anim`, seen from `view`, worn or not) in its look's own archive, or -1. */
+/** The record of a person's own move (`anim`, seen from `view`, worn or not) in its look's own archive, or -1: a record
+ *  played as another move (`as`: a torch carried at rest for the idle) answers for that move. */
 export function personMove(/** @type {any} */ look, /** @type {string} */ anim, /** @type {number} */ view, worn = false) {
-  return look?.own?.findIndex((/** @type {any} */ rec) => rec.anim === anim && rec.view === view && !!rec.worn === worn) ?? -1;
+  return look?.own?.findIndex((/** @type {any} */ rec) => (rec.as ?? rec.anim) === anim && rec.view === view && !!rec.worn === worn) ?? -1;
 }
