@@ -2293,7 +2293,6 @@
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
-   "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
@@ -2459,7 +2458,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
@@ -2502,7 +2500,6 @@
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
-   "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
@@ -2586,7 +2583,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e87747f68c34": []
+  "e87747f68c34": [
+   "casual_cloak_short_drape",
+   "long_skirt_slit",
+   "priest_robes_plated"
+  ]
  },
  "bracewalk": {
   "b8582e595b97": [
@@ -15920,7 +15921,11 @@
   ]
  },
  "pistolshot": {
-  "6fc7b2d3b303": [],
+  "6fc7b2d3b303": [
+   "casual_cloak_short_drape",
+   "long_skirt_slit",
+   "priest_robes_plated"
+  ],
   "ac824d62dc13": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15958,7 +15963,6 @@
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
-   "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
@@ -16124,7 +16128,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
@@ -16165,7 +16168,6 @@
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
-   "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
