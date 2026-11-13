@@ -2216,7 +2216,13 @@
   ]
  },
  "braceshot": {
-  "ef9403cf45c8": [],
+  "ef9403cf45c8": [
+   "boots_elven",
+   "formal_eodoric_drape",
+   "gauntlets_silver",
+   "hair_shoulder_plated",
+   "loincloth_long"
+  ],
   "fb59adf6d609": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2231,7 +2237,6 @@
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
-   "boots_elven",
    "boots_fighters",
    "boots_iron",
    "boots_knights",
@@ -2332,7 +2337,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -2351,7 +2355,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -2374,7 +2377,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -2407,7 +2409,6 @@
    "loin_panels",
    "loincloth",
    "loincloth_drape",
-   "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
@@ -15652,7 +15653,13 @@
   ]
  },
  "pistolshot": {
-  "5992f291949f": [],
+  "5992f291949f": [
+   "boots_elven",
+   "formal_eodoric_drape",
+   "gauntlets_silver",
+   "hair_shoulder_plated",
+   "loincloth_long"
+  ],
   "5ae8225e6a41": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15667,7 +15674,6 @@
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
-   "boots_elven",
    "boots_fighters",
    "boots_iron",
    "boots_knights",
@@ -15768,7 +15774,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -15787,7 +15792,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -15810,7 +15814,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -15843,7 +15846,6 @@
    "loin_panels",
    "loincloth",
    "loincloth_drape",
-   "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
