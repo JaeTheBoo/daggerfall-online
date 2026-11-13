@@ -2216,7 +2216,11 @@
   ]
  },
  "braceshot": {
-  "ef9403cf45c8": [],
+  "ef9403cf45c8": [
+   "greaves_silver",
+   "hair_shoulder_plated_cloaked",
+   "helm_fighters"
+  ],
   "fb59adf6d609": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2368,14 +2372,12 @@
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
-   "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -2389,7 +2391,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_iron",
    "helm_knights",
    "helm_leather",
@@ -15652,7 +15653,11 @@
   ]
  },
  "pistolshot": {
-  "5992f291949f": [],
+  "5992f291949f": [
+   "greaves_silver",
+   "hair_shoulder_plated_cloaked",
+   "helm_fighters"
+  ],
   "5ae8225e6a41": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15804,14 +15809,12 @@
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
-   "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -15825,7 +15828,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_iron",
    "helm_knights",
    "helm_leather",
