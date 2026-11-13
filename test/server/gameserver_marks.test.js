@@ -19,6 +19,7 @@ import { servedRoll } from '../../src/scenes/gsFoesHost.js';
 import { keepRoom } from '../../game-server/src/roomKeep.js';
 import { RoomTable } from '../../game-server/src/rooms.js';
 import { stockSheet } from '../../game-server/src/character.js';
+import { buildScaling, roomChallenge } from '../../game-server/src/seatChallenge.js';
 import { skip, PARITY, seeded, seatAt, roomFoes, kill, take, claimOf, until } from './gsLootSeats.mjs';
 
 /** A dungeon whose level-1 roster stands an elite (18) and champions its kinds refuse; at level 20 the pick differs. */
@@ -101,14 +102,21 @@ for (const [serverLevel, clientLevel] of [
     const changed = adoptGsMarks(ctx, foes.frame(1000, true), () => {});
     await Promise.all(pending);
     assert.ok(changed.length > 0, "the client's own picks differ from the room's (guard)");
-    const marked = (e) => ({ eliteFoe: !!e.eliteFoe, champion: e.champion ?? null, traits: e.bossTraits ?? [], healthMult: e.healthMult ?? 1, damageScale: e.damageScale ?? 1 });
+    // What a foe wears of its marks alone. The server's build also scales it for its room's place and player
+    // (seatChallenge.js buildScaling), which is no mark and no copy's: that is taken out of the server's foe (`t`).
+    const terms = roomChallenge(foes.level.location);
+    const less = (v, by) => Math.round((v / by) * 1e9) / 1e9;
+    const marked = (e, t = null) => {
+      const s = t == null ? null : buildScaling(e, ENEMY_BASICS[t], terms, foes.scaleFor);
+      return { eliteFoe: !!e.eliteFoe, champion: e.champion ?? null, traits: e.bossTraits ?? [], healthMult: less(e.healthMult ?? 1, s?.heroHealth ?? 1), damageScale: less(e.damageScale ?? 1, s?.damageMult ?? 1) };
+    };
     let compared = 0;
     let elites = 0;
     for (const f of foes.foes) {
       const c = ctx.foes[f.i];
       // A class foe stands at its builder's level, so a champion the room's level takes may be one a lower copy refuses.
       if (!c || c.mobileType !== f.t || (isClassEnemyId(f.t) && serverLevel > clientLevel)) continue;
-      assert.deepEqual(marked(c.entity), marked(f.entity), `foe ${f.i}`);
+      assert.deepEqual(marked(c.entity), marked(f.entity, f.t), `foe ${f.i}`);
       compared++;
       if (f.entity.eliteFoe) elites++;
     }

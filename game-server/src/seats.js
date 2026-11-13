@@ -104,7 +104,7 @@ export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, lo
       // A Spell Reflection the record saved runs its rounds from the welcome on.
       sheetOpened(seat.sheet, clock());
       standLootSeat(seat, { who, read, asked: !!seatOf });
-      room.foes.stand(seat.level).catch((e) => log(`foes: ${roomKey} did not stand: ${e?.message ?? e}`));
+      room.foes.stand(seat.level, seat).catch((e) => log(`foes: ${roomKey} did not stand: ${e?.message ?? e}`));
       room.foes.owed = true;
       room.foes.vitals?.join(seat, { vt: hello.vt === 1, signed: sheetLevel(who) }, clock());
       // A seat out of the fight counts no uses: dead under enforce, or seated without a count (seatVitals.js out).

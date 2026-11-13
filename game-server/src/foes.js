@@ -8,7 +8,7 @@
 import { SIM_TICK_MS } from '../../src/sim/index.js';
 import { collectDungeonEnemies, dungeonPlace, layoutFoeYawDeg } from '../../src/characters/dungeonEnemies.js';
 import { ENEMY_BASICS, enemyEntityType, isClassEnemyId } from '../../src/characters/enemy/enemyBasics.js';
-import { makeEnemyEntity, loadEnemyCareer } from '../../src/characters/enemy/enemyEntity.js';
+import { makeEnemyEntity, loadEnemyCareer, applyProgressionScaling } from '../../src/characters/enemy/enemyEntity.js';
 import { EnemyAI, foeFrameDt } from '../../src/characters/enemy/enemyMotor.js';
 import { EnemyAttack } from '../../src/characters/enemy/enemyAttack.js';
 import { enemyControllerHeight, idleSpriteHeight, flyerStandFeet } from '../../src/characters/enemy/enemyAnchor.js';
@@ -55,6 +55,7 @@ import { RoomShots } from './shots.js';
 import { spellFlight } from './spellFlight.js';
 import { wearDungeonMarks, wearStreetMarks } from '../../src/systems/dungeon/foeMarks.js';
 import { wildsScalingOf } from './wilds.js';
+import { buildScaling, roomChallenge, seatScaleOf } from './seatChallenge.js';
 import { bossStrikeAt, bossTakeAt, bossClockS, bossTraitsTick } from '../../src/systems/bossTraits.js';
 import { traitWire, traitWireKey } from '../../src/scenes/foeTraitsHost.js';
 import { rollAtSeat } from './seatRolls.js';
@@ -165,7 +166,9 @@ export class RoomFoes {
 
   /** Stands the layout's foes at a player's level, once; later calls get the same promise. A room built again
    *  stands at the level it stood at, so its roster and its bodies are the ones it kept. */
-  stand(playerLevel) {
+  stand(playerLevel, seat = null) {
+    // The room's layout is scaled for the seat it first stands for, as a page's build scales it for its player.
+    if (!this.ready) this.scaleFor = seat ? seatScaleOf(seat) : null;
     this.ready ??= this._stand(Math.max(1, Math.min(FOE_LEVEL_MAX, Math.trunc(this.kept?.level ?? playerLevel) || 1)));
     return this.ready;
   }
@@ -232,6 +235,12 @@ export class RoomFoes {
     const entity = makeEnemyEntity(e.mobileType, basics, career, playerLevel, this.rolls);
     // Its marks, before its kit, as the client's build puts them on: its health, its traits and its speed.
     if (worn) wearDungeonMarks(entity, worn);
+    // A dungeon's foe takes the place's scaling, and a layout's foe its room's player's too, as its page's build
+    // gives them (seatChallenge.js buildScaling). A record that names its level takes none, nor does a led foe here.
+    if (!asTold && e.level == null) {
+      const who = e.encounter || !this.scaleFor ? null : e.allied ? { ...this.scaleFor, hero: null } : this.scaleFor;
+      applyProgressionScaling(entity, buildScaling(entity, basics, (this.buildTerms ??= roomChallenge(this.level?.location)), who));
+    }
     // A foe of the street stood on its page's ask wears the marks that page named, by the street's own rule.
     if (e.street) wearStreetMarks(entity, { ...e.street, scaling: e.street.wilds ? wildsScalingOf(entity, basics, e.street.wilds) : null });
     // Its kit, as the client's build puts it on (spawnEnemyLoot): a class foe's weapon, armour and poison are its

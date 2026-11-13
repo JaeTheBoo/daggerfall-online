@@ -241,6 +241,7 @@ export class RestEncounters {
     // What a foe of the street wears (dungeon/foeMarks.js): the marks its page stood it with, an elite and its traits
     // or a champion's trait, and in a cell the wilderness's scaling by the server's own terms (wilds.js).
     const wilds = led ? wildsTermsOf(this.room.level, seat, ask, this.room.loot.clock()) : null;
+    if (!led) record.encounter = true;
     if (ask.elite || ask.champion != null || wilds) record.street = { eliteFoe: ask.elite === true, traits: ask.traits ?? 0, champion: ask.champion ?? null, wilds };
     const built = await this.room._build(record, level, null, led);
     const foe = built && this.seq < GS_LOOT_NUMBER_MAX ? built : null;
@@ -300,7 +301,7 @@ export class RestEncounters {
     const spot = t == null ? null : this._spot(body, yaw);
     if (!spot) return null;
     const fly = (ENEMY_BASICS[t].behaviour ?? 'General') === 'Flying';
-    const record = { mobileType: t, gender: 'unspecified', x: spot.x, y: fly ? spot.y + 1.5 : spot.y, z: spot.z, spawnDistanceType: 0 };
+    const record = { mobileType: t, gender: 'unspecified', x: spot.x, y: fly ? spot.y + 1.5 : spot.y, z: spot.z, spawnDistanceType: 0, encounter: true };
     const foe = await this.room._build(record, this.room.playerLevel);
     // Asks built at once may pass the bound together: a number past it has no loot key a client takes.
     if (!foe || this.seq >= GS_LOOT_NUMBER_MAX) return null;

@@ -9,10 +9,8 @@ import { mapPixelOfWire } from '../../src/net/wire.js';
 import { STEP_UNITS_PER_M } from '../../src/net/realm/stepLaw.js';
 import { skyClassicMinutes } from '../../src/net/skyLaw.js';
 import { isNight } from '../../src/world/worldClock.js';
-import { progressionScaling, combatStanding, wildernessShare, foeShare, placeVeteran, wildernessThreat } from '../../src/systems/skillSoftcap.js';
-import { heroThreat } from '../../src/systems/heroThreat.js';
-import { effectiveLevel } from '../../src/systems/mentorMode.js';
-import { standingOf } from './seatChallenge.js';
+import { progressionScaling, wildernessShare, foeShare, placeVeteran, wildernessThreat } from '../../src/systems/skillSoftcap.js';
+import { seatScaleOf } from './seatChallenge.js';
 
 /** Each map pixel of the Bay that holds a location, to its region and its row there, read once a set of maps. */
 const indexes = new WeakMap();
@@ -48,14 +46,6 @@ export function onLocationGround(maps, body) {
   return location?.exterior?.exteriorData ? isInLocationRect(x, z, locationWorldRect(location, px, py)) : false;
 }
 
-/** The hero's threat a seat's foes answer (systems/heroThreat.js heroThreatOf): its level and its Renown, or null
- *  where neither pays. A mentor's Renown pays nothing. */
-function heroOf(/** @type {any} */ seat) {
-  const tally = seat.events?.tally ?? null;
-  const threat = heroThreat(tally ? effectiveLevel(tally) : (seat.level ?? 1), tally?._mentor ? null : (seat.renown ?? null));
-  return threat.damage > 1 || threat.health > 1 ? threat : null;
-}
-
 /**
  * The terms a foe asked for in a cell is scaled by, or null for one that is not: the asker's standing, the hour and
  * the hero's threat. The ground is the server's own reading of where the asker's body stands. Past the Bay it has
@@ -68,8 +58,7 @@ export function wildsTermsOf(level, seat, ask, wallMs) {
   const ground = onLocationGround(level.maps, body);
   const wild = ground == null ? ask.wild === true : !ground;
   if (!wild) return null;
-  const standing = seat.events ? standingOf(seat.events) : seat.sheet ? combatStanding(seat.sheet) : null;
-  return { standing, night: isNight(skyClassicMinutes(wallMs)), hero: heroOf(seat) };
+  return { ...seatScaleOf(seat), night: isNight(skyClassicMinutes(wallMs)) };
 }
 
 /**

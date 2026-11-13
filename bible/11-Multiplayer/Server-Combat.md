@@ -1219,7 +1219,14 @@ the wall clock (`src/net/skyLaw.js`). The ground is the server's own reading: th
 footprint of the location in its map pixel, from the game's maps (`onLocationGround`). On a location's ground no
 foe is scaled. Past the Bay the server holds no map, and takes the ask's word (`wl`).
 
-**Whose scale a blow takes.** A held foe's health and skill are the server's, scaled as above. The scale of its
+**A dungeon's foes.** The server's build scales a dungeon's foe as its page's build does (`foes.js` `_build`,
+`seatChallenge.js` `buildScaling`): by the place's veteran and, for a layout's foe, by the standing and the hero's
+threat of the seat the room first stood for (`seatScaleOf`, kept as `scaleFor`). A seat that joins after changes
+nothing. A rest's encounter, which every page stands as a puppet, takes the place's alone. A record that names its
+level takes none, and an ally answers no hero. A room built again from its keep is scaled for the seat that stands
+it then.
+
+**Whose scale a blow takes.** A foe's health and skill are the server's, scaled as above. The scale of its
 blows is not: the server rolls a foe's blow at a seat with the foe's scale held out (`seatRolls.js` `rollAtSeat`),
 and the struck page multiplies the roll by its own copy's scale (`gsFoesHost.js` `servedRoll`). So each player is
 struck by its own level and Renown, in a cell as in a dungeon.

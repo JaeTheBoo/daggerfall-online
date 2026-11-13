@@ -48,7 +48,7 @@ const SEAT_LINES = [
   ],
   [
     'lootRefused',
-    /^loot: (.+) in (\S+) refused (a claim|\S+) on (\S+): (\w+)$/,
+    /^loot: (.+) in (\S+) refused (a claim|\S+) on (\S+): (\w+)(?: \(body at [^)]*\))?$/,
     (m) => ({ id: m[3], canon: m[4], why: m[5] }),
   ],
   ['shotRefused', /^shots: (.+) in (\S+) loosed a shot refused for (.*)$/, (m) => ({ why: m[3] })],

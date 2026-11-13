@@ -5,6 +5,7 @@ import { progressionScaling, combatStanding, dungeonShare, foeShare, placeVetera
 import { dungeonRarityTier } from '../../src/systems/loot/lootRarity.js';
 import { dungeonTier } from '../../src/systems/dungeon/dungeonTier.js';
 import { effectiveLevel } from '../../src/systems/mentorMode.js';
+import { heroThreat } from '../../src/systems/heroThreat.js';
 import { superFoeLevel } from '../../src/world/superDungeon/sdDungeon.js';
 import { ENEMY_BASICS } from '../../src/characters/enemy/enemyBasics.js';
 
@@ -50,6 +51,30 @@ export function copyChallengeLevel(e, f, terms) {
   const puppet = f.enc === true;
   const scaling = progressionScaling(puppet ? null : standingOf(e), puppet ? 0 : terms.share, foeShare(ENEMY_BASICS[f.t]?.level ?? entity.level, entity.isClass), terms.place);
   return level + (scaling?.challengeLevels ?? 0);
+}
+
+/**
+ * What a seat's own build scales a foe by: its standing, and the hero's threat of its level and its Renown, null
+ * where neither pays (systems/heroThreat.js heroThreatOf). A mentor's Renown pays nothing.
+ * @param {any} seat @returns {{ standing: any, hero: any }}
+ */
+export function seatScaleOf(seat) {
+  const tally = seat?.events?.tally ?? null;
+  const threat = heroThreat(tally ? effectiveLevel(tally) : (seat?.level ?? 1), tally?._mentor ? null : (seat?.renown ?? null));
+  // a seat whose record is still being read has no tally yet: its sheet, where it has one, stands in
+  const standing = tally ? standingOf(seat.events) : seat?.sheet ? combatStanding(seat.sheet) : null;
+  return { standing, hero: threat.damage > 1 || threat.health > 1 ? threat : null };
+}
+
+/**
+ * The scaling a dungeon's foe is built with, as its page's build works it out (dungeonContext.js
+ * applyProgressionScalingTo). `who` is seatScaleOf's for the seat the room's foes stand for: its standing by the
+ * dungeon's share, and its hero's threat. With no `who` the place alone scales the foe, as it does a rest's
+ * encounter, which every page stands as a puppet. Null where nothing scales it.
+ * @param {any} entity @param {any} basics the kind's row @param {any} terms roomChallenge's @param {any} who
+ */
+export function buildScaling(entity, basics, terms, who) {
+  return progressionScaling(who?.standing ?? null, who ? terms.share : 0, foeShare(basics?.level ?? entity.level, entity.isClass === true), terms.place, who?.hero ?? null);
 }
 
 /** The room's terms, read once a room. */

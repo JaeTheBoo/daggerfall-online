@@ -47,17 +47,8 @@
  {
   "name": "GSWILDS-it-is-always-day",
   "file": "game-server/src/wilds.js",
-  "old": "night: isNight(skyClassicMinutes(wallMs)),",
-  "new": "night: false,",
-  "tests": [
-   "test/server/gameserver_cellpage.test.js"
-  ]
- },
- {
-  "name": "GSWILDS-no-hero-is-answered",
-  "file": "game-server/src/wilds.js",
-  "old": "hero: heroOf(seat) };",
-  "new": "hero: null };",
+  "old": "night: isNight(skyClassicMinutes(wallMs)) };",
+  "new": "night: false };",
   "tests": [
    "test/server/gameserver_cellpage.test.js"
   ]
@@ -142,6 +133,124 @@
   "tests": [
    "test/server/gameserver_asked.test.js",
    "test/server/gameserver_cellpage.test.js"
+  ]
+ },
+ {
+  "name": "GSSCALE-a-record-that-names-its-level-is-scaled",
+  "file": "game-server/src/foes.js",
+  "old": "    if (!asTold && e.level == null) {\n",
+  "new": "    if (!asTold) {\n",
+  "tests": [
+   "test/server/gameserver_challenge.test.js"
+  ]
+ },
+ {
+  "name": "GSSCALE-a-led-foe-is-scaled-as-a-dungeons",
+  "file": "game-server/src/foes.js",
+  "old": "    if (!asTold && e.level == null) {\n",
+  "new": "    if (e.level == null) {\n",
+  "tests": [
+   "test/server/gameserver_challenge.test.js"
+  ]
+ },
+ {
+  "name": "GSSCALE-a-rests-encounter-is-the-seats",
+  "file": "game-server/src/foes.js",
+  "old": "const who = e.encounter || !this.scaleFor ? null : e.allied",
+  "new": "const who = !this.scaleFor ? null : e.allied",
+  "tests": [
+   "test/server/gameserver_challenge.test.js"
+  ]
+ },
+ {
+  "name": "GSSCALE-an-ally-answers-the-hero",
+  "file": "game-server/src/foes.js",
+  "old": "e.allied ? { ...this.scaleFor, hero: null } : this.scaleFor;",
+  "new": "this.scaleFor;",
+  "tests": [
+   "test/server/gameserver_challenge.test.js"
+  ]
+ },
+ {
+  "name": "GSSCALE-the-room-stands-for-no-seat",
+  "file": "game-server/src/foes.js",
+  "old": "    if (!this.ready) this.scaleFor = seat ? seatScaleOf(seat) : null;\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_challenge.test.js"
+  ]
+ },
+ {
+  "name": "GSSCALE-the-last-seat-in-is-the-rooms",
+  "file": "game-server/src/foes.js",
+  "old": "    if (!this.ready) this.scaleFor = seat ? seatScaleOf(seat) : null;\n",
+  "new": "    this.scaleFor = seat ? seatScaleOf(seat) : null;\n",
+  "tests": [
+   "test/server/gameserver_challenge.test.js"
+  ]
+ },
+ {
+  "name": "GSSCALE-the-welcome-names-no-seat",
+  "file": "game-server/src/seats.js",
+  "old": "room.foes.stand(seat.level, seat).catch(",
+  "new": "room.foes.stand(seat.level).catch(",
+  "tests": [
+   "test/server/gameserver_challenge.test.js"
+  ]
+ },
+ {
+  "name": "GSSCALE-no-hero-is-answered",
+  "file": "game-server/src/seatChallenge.js",
+  "old": "hero: threat.damage > 1 || threat.health > 1 ? threat : null };",
+  "new": "hero: null };",
+  "tests": [
+   "test/server/gameserver_challenge.test.js",
+   "test/server/gameserver_cellpage.test.js"
+  ]
+ },
+ {
+  "name": "GSSCALE-renown-pays-nothing",
+  "file": "game-server/src/seatChallenge.js",
+  "old": "tally?._mentor ? null : (seat?.renown ?? null)",
+  "new": "null",
+  "tests": [
+   "test/server/gameserver_challenge.test.js"
+  ]
+ },
+ {
+  "name": "GSSCALE-the-build-reads-no-hero",
+  "file": "game-server/src/seatChallenge.js",
+  "old": "terms.place, who?.hero ?? null);",
+  "new": "terms.place, null);",
+  "tests": [
+   "test/server/gameserver_challenge.test.js"
+  ]
+ },
+ {
+  "name": "GSSCALE-the-build-reads-no-standing",
+  "file": "game-server/src/seatChallenge.js",
+  "old": "progressionScaling(who?.standing ?? null, who ? terms.share : 0,",
+  "new": "progressionScaling(null, who ? terms.share : 0,",
+  "tests": [
+   "test/server/gameserver_challenge.test.js"
+  ]
+ },
+ {
+  "name": "GSSCALE-the-dungeon-has-no-share",
+  "file": "game-server/src/seatChallenge.js",
+  "old": "who ? terms.share : 0,",
+  "new": "0,",
+  "tests": [
+   "test/server/gameserver_challenge.test.js"
+  ]
+ },
+ {
+  "name": "GSSCALE-the-place-is-no-place",
+  "file": "game-server/src/seatChallenge.js",
+  "old": "terms.place, who?.hero ?? null);",
+  "new": "0, who?.hero ?? null);",
+  "tests": [
+   "test/server/gameserver_challenge.test.js"
   ]
  }
 ]
