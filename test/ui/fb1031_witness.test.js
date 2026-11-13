@@ -175,7 +175,7 @@ test('FB1031 W3 the read\'s door: 1..64 tiles of the world\'s grid, a registered
   assert.equal(D1_BOOKMARK_READS.get('/v1/prof/ground'), 'POST');
   assert.equal(busyRead('/v1/prof/ground', 'POST'), true);
   assert.equal(ACCOUNT_VERSION, 'acct250');
-  assert.match(src('server-account/wrangler.toml'), /^ACCOUNT_VERSION = "acct249"$/m);
+  assert.match(src('server-account/wrangler.toml'), /^ACCOUNT_VERSION = "acct250"$/m);
   assert.doesNotMatch(src('server-account/src/professions.js'), /profGround|GROUND_PIXELS_MAX|x, y, climate: f\.climate/, 'the writ board\'s kept ground is as it was before WITNESS-MAP');
 });
 
