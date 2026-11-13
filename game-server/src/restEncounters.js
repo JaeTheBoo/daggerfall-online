@@ -4,6 +4,7 @@
 // the checks the room's host makes (src/systems/dungeon/roomEncounters.js). The species is the server's own roll on
 // the dungeon's encounter table and the spot its own search round the asker's body, so a client says only that its
 // rest was broken, never what broke it or where.
+import { wildsTermsOf } from './wilds.js';
 import { ENEMY_BASICS } from '../../src/characters/enemy/enemyBasics.js';
 import { chooseRandomEnemy, SPAWNER_ARMS } from '../../src/systems/encounters.js';
 import { encounterTable } from '../../src/characters/encounterTableDoor.js';
@@ -234,11 +235,13 @@ export class RestEncounters {
   /** The named foe built where it was asked and numbered among the room's encounters, or null where none stands. */
   async _standNamed(who, ask, seat) {
     const record = { mobileType: ask.t, gender: ask.gender, x: ask.p[0], y: ask.p[1], z: ask.p[2], spawnDistanceType: 0, ...(ask.passive ? { reaction: 'passive' } : {}) };
-    // The marks its page stood it with: an elite and its traits, or a champion's trait (dungeon/foeMarks.js).
-    if (ask.elite || ask.champion != null) record.street = { eliteFoe: ask.elite === true, traits: ask.traits ?? 0, champion: ask.champion ?? null };
     // A led foe is built at its asker's level, as that page's own spawner draws it; a walled room's at the room's.
     const led = this.room.led === true || ask.led === true;
     const level = led ? Math.max(1, Math.min(FOE_LEVEL_MAX, Math.trunc(seat.level) || this.room.playerLevel)) : this.room.playerLevel;
+    // What a foe of the street wears (dungeon/foeMarks.js): the marks its page stood it with, an elite and its traits
+    // or a champion's trait, and in a cell the wilderness's scaling by the server's own terms (wilds.js).
+    const wilds = led ? wildsTermsOf(this.room.level, seat, ask, this.room.loot.clock()) : null;
+    if (ask.elite || ask.champion != null || wilds) record.street = { eliteFoe: ask.elite === true, traits: ask.traits ?? 0, champion: ask.champion ?? null, wilds };
     const built = await this.room._build(record, level, null, led);
     const foe = built && this.seq < GS_LOOT_NUMBER_MAX ? built : null;
     if (!foe) return null;

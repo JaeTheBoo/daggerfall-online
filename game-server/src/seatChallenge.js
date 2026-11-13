@@ -26,7 +26,7 @@ export function roomChallenge(/** @type {any} */ location) {
  * The standing a seat's page scales its copies by (skillSoftcap.js combatStanding), worked out again only when the
  * sheet or the mentor overlay is another, so a blow reads it for nothing.
  */
-function standingOf(/** @type {any} */ e) {
+export function standingOf(/** @type {any} */ e) {
   const t = e.tally;
   const s = e.standing;
   if (s && s.sheet === t.seat?.sheet && s.mentor === t._mentor) return s.value;

@@ -2526,6 +2526,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
     blow: (f, harm) => ledBlow(f, harm),
     sync: (f, r) => ledSync(f, r),
     puppetOf: (owner, n, dead = false) => foes.find((f) => f.puppet === owner && !!f.dead === dead && ledNumberOf(f) === n) ?? null,
+    wild: (f) => !!f.entity?.progression,   // built as a foe of the wilds: this pool scaled it (spawnFoe's progression)
   };
   /** The health the server holds for my own held foe: taken whole as the foe is first held, never raised after,
    *  and a death the server called. A puppet's health is its owner's stream's. */

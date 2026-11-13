@@ -1211,6 +1211,19 @@ the street's own rule (`src/systems/dungeon/foeMarks.js` `wearStreetMarks`), so 
 champion's health, blows and traits. It rolls the body's list by them (`loot.js` `_base`), as it does a dungeon's
 marked foe. A quest's foe's body is its asker's alone (`only`). The marks are the page's word.
 
+**A foe of the wilds.** The street's build makes a foe of the wilderness tougher by the hour, the place, its kind
+and its player's standing (`exteriorFoes.js` `spawnFoe`). The server works the same scaling out for a foe it holds
+in a cell (`game-server/src/wilds.js`), and wears it between an elite's mark and a champion's, as that build does.
+The standing is the asker's record's, the hero's threat its level and Renown, and the hour the sky's clock read off
+the wall clock (`src/net/skyLaw.js`). The ground is the server's own reading: the asker's body against the
+footprint of the location in its map pixel, from the game's maps (`onLocationGround`). On a location's ground no
+foe is scaled. Past the Bay the server holds no map, and takes the ask's word (`wl`).
+
+**Whose scale a blow takes.** A held foe's health and skill are the server's, scaled as above. The scale of its
+blows is not: the server rolls a foe's blow at a seat with the foe's scale held out (`seatRolls.js` `rollAtSeat`),
+and the struck page multiplies the roll by its own copy's scale (`gsFoesHost.js` `servedRoll`). So each player is
+struck by its own level and Renown, in a cell as in a dungeon.
+
 **A foe promoted after its ask.** A raid crowns its leader, a bout tags its fighter and a quest may take a foe once
 it stands, after the ask has gone. Each report compares a held foe's kind and marks with its ask's. One that
 changed is let go (`gone`), and asked for again where its kind is still one the server holds.
@@ -1278,7 +1291,7 @@ it runs none. A character the page keeps itself is untouched.
 **What a held foe does not close.** The page decides when its foe swings, so a changed page can keep its own foe
 from hitting it. A shaft or a spell on a held foe is the page's number, capped and counted (`ledDeclared`). The
 server builds the foe from the kind and the marks the page names, with no proof of the spawn behind them, and
-without the scaling the page gives the wilds, the open zone or the zone's watch. A foe of a kind the server does
+without the open zone's scaling or the zone's watch's. The scale of a foe's blow is the struck page's to apply. A foe of a kind the server does
 not hold carries its page's own roll, read and claimed through the relay. So does every foe a page stands loose
 in a dungeon: a quest's, a searched crate's ambush, a lair's revenant.
 

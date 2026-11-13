@@ -33,12 +33,12 @@ const DUNGEON_KEY = /^dungeon:m(\d+)/;
 /**
  * A cell of open country or a town's streets: a room the server has no walls for. Its level is open ground with no
  * layout, so every foe in it is one a page asked for, and each is led by that page (ledFoes.js). Its frame is the
- * world's own, in metres.
+ * world's own, in metres. `maps` is the game's maps, which say where a location's ground is (wilds.js).
  */
 export function fieldLevel(files, roomKey) {
   const header = { locationId: 0, unknown2: 0 };
   const location = { field: true, regionIndex: 0, mapTableData: {}, dungeon: { recordElement: { header } } };
-  return { field: true, foesKey: roomKey, roomKey, collider: new Collider(), actions: null, waterSurfaceYAt: null, dungeon: { blocks: [] }, location, bytes: files.bytes, arena2: files.arena2 ?? null };
+  return { field: true, foesKey: roomKey, roomKey, collider: new Collider(), actions: null, waterSurfaceYAt: null, dungeon: { blocks: [] }, location, bytes: files.bytes, arena2: files.arena2 ?? null, maps: files.maps ?? null };
 }
 
 const marksOf = new Map();

@@ -59,7 +59,7 @@ const modeOfRoom = (room) => (typeof room !== 'string' ? null : room.startsWith(
  * `selfId` is this player's relay id, which the server's stream names an asker by. `frameOf` answers the room's
  * frame (gsShadowHost.js roomFrame): `at`, its place on the page, or `to`, a point of the page told in it. A pool
  * is its handle (systems/ledDoor.js): `list()`, `numberOf(f)`, `land(f, d)`, `blow(f, harm)`, `sync(f, record)`,
- * `puppetOf(owner, n, dead)`. `lootLane` and `entity` give a held foe's body the server's list.
+ * `puppetOf(owner, n, dead)`, `wild(f)`. `lootLane` and `entity` give a held foe's body the server's list.
  * @param {any} modes @param {{ send: (frame: object) => boolean, selfId?: () => string|null, frameOf?: () => { at?: number[], to?: (p: number[]) => number[] }|null, now?: () => number, log?: (line: string) => void, bodyTold?: () => boolean, lootLane?: () => any, entity?: any }} io
  */
 export function createGsLedHost(modes, { send, selfId = () => null, frameOf = () => null, now = () => performance.now(), log = console.info, bodyTold = () => true, lootLane = () => null, entity = null }) {
@@ -109,7 +109,7 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
       if (!p) return false;
       const n = pool.numberOf(f);
       if (asked.has(n)) return false;
-      const frame = { t: 'stand', n, m: f.mobileType, p, y: f.ai.yaw ?? 0, g: f.gender === 'female' ? 1 : 0, ...(f.ai.isHostile === false ? { pc: 1 } : {}), ld: 1, ...ledMarks(f) };
+      const frame = { t: 'stand', n, m: f.mobileType, p, y: f.ai.yaw ?? 0, g: f.gender === 'female' ? 1 : 0, ...(f.ai.isHostile === false ? { pc: 1 } : {}), ld: 1, ...ledMarks(f), ...(pool.wild?.(f) ? { wl: 1 } : {}) };
       if (!send(frame)) return false;
       f._gsMarks = markKey(f);
       f._gsAsk = n;

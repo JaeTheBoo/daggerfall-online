@@ -207,13 +207,14 @@ export function readGsStand(/** @type {any} */ frame) {
   if (frame.pc != null && frame.pc !== 1) return null;
   if (frame.ld != null && frame.ld !== 1) return null;
   // The marks the page stood it with: `z` 1 an elite and `bt` the mask of its traits, or `cp` a champion's trait;
-  // `q` 1 a quest's foe, whose body is its asker's alone. A foe is an elite or a champion, never both.
-  if ((frame.z != null && frame.z !== 1) || (frame.q != null && frame.q !== 1)) return null;
+  // `q` 1 a quest's foe, whose body is its asker's alone. A foe is an elite or a champion, never both. `wl` 1: its
+  // page built it as a foe of the wilds, which the server reads only where it holds no map of the ground.
+  if ([frame.z, frame.q, frame.wl].some((v) => v != null && v !== 1)) return null;
   if ([frame.cp, frame.bt].some((v) => v != null && !(count(v) && v <= GS_STAND_MARK_MAX))) return null;
   if (frame.z === 1 ? frame.cp != null : frame.bt != null) return null;
   const marks = frame.z === 1 ? { elite: true, traits: frame.bt ?? 0 } : frame.cp != null ? { champion: frame.cp } : {};
   const gender = frame.g === 1 ? 'female' : frame.g === 0 ? 'male' : 'unspecified';
-  return { n: frame.n, t: frame.m, p: [frame.p[0], frame.p[1], frame.p[2]], y: frame.y ?? null, gender, passive: frame.pc === 1, led: frame.ld === 1, ...marks, ...(frame.q === 1 ? { quest: true } : {}) };
+  return { n: frame.n, t: frame.m, p: [frame.p[0], frame.p[1], frame.p[2]], y: frame.y ?? null, gender, passive: frame.pc === 1, led: frame.ld === 1, ...marks, ...(frame.q === 1 ? { quest: true } : {}), ...(frame.wl === 1 ? { wild: true } : {}) };
 }
 
 /** Whether `n` numbers one of a room's encounters. */

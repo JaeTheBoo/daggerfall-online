@@ -381,8 +381,8 @@
  {
   "name": "GSBODY-an-ask-names-no-mark",
   "file": "src/scenes/gsLedHost.js",
-  "old": ", ld: 1, ...ledMarks(f) };",
-  "new": ", ld: 1 };",
+  "old": ", ld: 1, ...ledMarks(f), ...(pool.wild?.(f) ? { wl: 1 } : {}) };",
+  "new": ", ld: 1, ...(pool.wild?.(f) ? { wl: 1 } : {}) };",
   "tests": [
    "test/server/gameserver_cellpage.test.js"
   ]
@@ -444,7 +444,7 @@
  {
   "name": "GSBODY-the-server-wears-no-street-mark",
   "file": "game-server/src/foes.js",
-  "old": "    if (e.street) wearStreetMarks(entity, e.street);\n",
+  "old": "    if (e.street) wearStreetMarks(entity, { ...e.street, scaling: e.street.wilds ? wildsScalingOf(entity, basics, e.street.wilds) : null });\n",
   "new": "",
   "tests": [
    "test/server/gameserver_cellpage.test.js"
@@ -453,8 +453,8 @@
  {
   "name": "GSBODY-the-ask-s-marks-are-dropped",
   "file": "game-server/src/restEncounters.js",
-  "old": "    if (ask.elite || ask.champion != null) record.street = { eliteFoe: ask.elite === true, traits: ask.traits ?? 0, champion: ask.champion ?? null };\n",
-  "new": "",
+  "old": "record.street = { eliteFoe: ask.elite === true, traits: ask.traits ?? 0, champion: ask.champion ?? null, wilds };",
+  "new": "record.street = { eliteFoe: false, traits: 0, champion: null, wilds };",
   "tests": [
    "test/server/gameserver_cellpage.test.js"
   ]
@@ -462,7 +462,7 @@
  {
   "name": "GSBODY-an-elites-traits-are-not-worn",
   "file": "src/systems/dungeon/foeMarks.js",
-  "old": "    giveBossTraits(entity, bossTraitsOfMask(e.traits ?? 0, bossTraitsMost(false)));\n",
+  "old": "  if (elite) giveBossTraits(entity, bossTraitsOfMask(e.traits ?? 0, bossTraitsMost(false)));\n",
   "new": "",
   "tests": [
    "test/server/gameserver_cellpage.test.js"
@@ -471,8 +471,8 @@
  {
   "name": "GSBODY-a-street-champion-is-not-worn",
   "file": "src/systems/dungeon/foeMarks.js",
-  "old": "    return;\n  }\n  applyChampion(entity, e?.champion);\n}\n",
-  "new": "    return;\n  }\n}\n",
+  "old": "  if (!elite) applyChampion(entity, e?.champion);\n",
+  "new": "",
   "tests": [
    "test/server/gameserver_cellpage.test.js"
   ]

@@ -4,6 +4,7 @@
 import { promoteEliteFoe } from '../eliteFoes.js';
 import { eliteTraits, giveBossTraits, bossTraitsOfMask, bossTraitsMost } from '../bossTraits.js';
 import { applyChampion } from '../champions.js';
+import { applyProgressionScaling } from '../../characters/enemy/enemyEntity.js';
 import { scaleSuperFoe } from '../../world/superDungeon/sdDungeon.js';
 import { ELITE_HEALTH_SCALE, ELITE_DAMAGE_SCALE } from '../../world/spawnedDungeons.js';
 
@@ -47,13 +48,14 @@ export function wearDungeonMarks(entity, e) {
  * Puts the marks of a foe of the street or a building on the foe the game server just built for its page's ask, as
  * that page's own build wears them (scenes/exteriorFoes.js spawnFoe). `e.eliteFoe` an elite, with the traits its
  * page drew (`e.traits`, their mask); else `e.champion` a champion's trait index. The page named the mark, so the
- * elite's level floor is not asked again: a kind that can never stand as one is still refused.
- * @param {any} entity @param {{ eliteFoe?: boolean, traits?: number, champion?: number|null }} e
+ * elite's level floor is not asked again: a kind that can never stand as one is still refused. `e.scaling` is the
+ * wilderness's (skillSoftcap.js progressionScaling), null on a location's ground.
+ * @param {any} entity @param {{ eliteFoe?: boolean, traits?: number, champion?: number|null, scaling?: any }} e
  */
 export function wearStreetMarks(entity, e) {
-  if (e?.eliteFoe && entity && promoteEliteFoe(entity, { checkLevel: false })) {
-    giveBossTraits(entity, bossTraitsOfMask(e.traits ?? 0, bossTraitsMost(false)));
-    return;
-  }
-  applyChampion(entity, e?.champion);
+  const elite = !!e?.eliteFoe && !!entity && promoteEliteFoe(entity, { checkLevel: false });
+  if (elite) giveBossTraits(entity, bossTraitsOfMask(e.traits ?? 0, bossTraitsMost(false)));
+  // the wilds' scaling stands between an elite's mark and a champion's, as the street's build has it
+  applyProgressionScaling(entity, e?.scaling ?? null);
+  if (!elite) applyChampion(entity, e?.champion);
 }

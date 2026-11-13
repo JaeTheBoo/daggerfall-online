@@ -22,6 +22,11 @@ import { setActHome } from '../../src/systems/realmActs.js';
 import { bossTraitMask } from '../../src/systems/bossTraits.js';
 import { rollContainerBase } from '../../src/scenes/roomBaseRoll.js';
 import { asOnlinePage } from '../../game-server/src/lootRolls.js';
+import { onLocationGround } from '../../game-server/src/wilds.js';
+import { longitudeLatitudeToMapPixel } from '../../src/formats/mapsFile.js';
+import { locationWorldRect } from '../../src/world/streamingWorld.js';
+import { skyClassicMinutes, wallMsForSkyMinutes } from '../../src/net/skyLaw.js';
+import { heroThreat } from '../../src/systems/heroThreat.js';
 import { FOES_STALE_MS, mintSharedStamp } from '../../src/net/wire.js';
 import { createGsShadowHost, worldMetres, CLOSE_ROOM_SHUT } from '../../src/scenes/gsShadowHost.js';
 import { _resetServedSwings } from '../../src/scenes/gsBlowHost.js';
@@ -834,23 +839,36 @@ test('cell, both ends: a watchman the player fells carries the server’s list f
 
 /** A monster whose level lets it stand as an elite or a champion (a rat's does not). */
 const BEAST = 7;
-/** A page in a cell with its pool of foes stepping, ready to stand one. */
-async function cellPool(t) {
-  const J = joined(t);
+/** A page in a cell with its pool of foes stepping, ready to stand one. `world` lays the page's scene on the
+ *  world somewhere else, and `rig` is the pool's own terms (the hour, whether the player is on a location's ground). */
+async function cellPool(t, { world = undefined, rig = {} } = {}) {
+  const J = joined(t, world ? { world } : {});
   await J.knock();
   J.frame();
   const room = J.rooms.get(CELL);
   await room.foes.ready;
-  const pool = createExteriorFoes(poolRig({ playerEntity: J.pe, onPlayerHurt: () => {} }));
+  const pool = createExteriorFoes(poolRig({ playerEntity: J.pe, onPlayerHurt: () => {}, ...rig }));
   pool.setNet(relayNet());
   const senses = { candidates: () => [], playerEntity: J.pe, playerHeight: 1.8, playerCrouching: false, playerInvisible: false, movingLessThanHalfSpeed: true };
   const me = [...J.motor.pos];
   pool.update(0.001, me, [me[0], me[1] + 1.6, me[2]], senses);
   J.frame();
-  /** The foe stood at `at` with `how`, held by the server; answers it, the server's copy and its ask. */
-  const stand = async (type, at, how = {}) => {
-    const f = await pool.spawnFoe(type, at, { feetGiven: true, ...how });
-    f.ai.isHostile = true;
+  /** The foe stood at `at` with `how`, held by the server; answers it, the server's copy and its ask. `roll` is
+   *  the page's own dice while it stands: an elite draws its trait off them, and a ward or thorns would stand
+   *  between the test's blows and its fall. */
+  const stand = async (type, at, { roll = null, ...how } = {}) => {
+    const dice = Math.random;
+    if (roll != null) Math.random = () => roll;
+    let f = null;
+    try {
+      // plain unless `how` says otherwise: in the wilds the page rolls an elite or a champion of its own now and then
+      f = await pool.spawnFoe(type, at, { feetGiven: true, eliteFoe: false, champion: null, ...how });
+    } finally {
+      Math.random = dice;
+    }
+    // it stands calm: a blow of its own would move the player's health under the test, and a hard one would put
+    // the player out of the fight
+    f.ai.isHostile = false;
     await held(J, pool, f, me, senses);
     assert.ok(f._gs != null, `the server holds it\n${J.lines.join('\n')}\n${J.said.join('\n')}`);
     J.frame(50);
@@ -878,11 +896,11 @@ async function cellPool(t) {
 test('cell, both ends: an elite and a champion the page stands are held as what they are: the server wears the page’s marks, and rolls each body’s list by them', { skip }, async (t) => {
   const { J, room, me, stand, fell } = await cellPool(t);
   const plain = await stand(BEAST, [me[0] + 0.8, me[1], me[2]]);
-  const elite = await stand(BEAST, [me[0], me[1], me[2] + 0.8], { eliteFoe: true });
+  const elite = await stand(BEAST, [me[0], me[1], me[2] + 0.8], { eliteFoe: true, roll: 0.2 });
   const champ = await stand(BEAST, [me[0] - 0.8, me[1], me[2]], { champion: 1 });
   // the asks: a plain foe names no mark, an elite its traits, a champion its trait
   assert.deepEqual([plain.ask.z, plain.ask.cp, plain.ask.bt], [undefined, undefined, undefined]);
-  assert.equal(elite.f.entity.eliteFoe, true);
+  assert.deepEqual([elite.f.entity.eliteFoe, elite.f.entity.bossTraits], [true, ['frostproof']]);
   assert.deepEqual([elite.ask.z, elite.ask.bt, elite.ask.cp], [1, bossTraitMask(elite.f.entity.bossTraits), undefined]);
   assert.equal(champ.f.entity.champion, 'stalwart', 'the page stood a Stalwart');
   assert.deepEqual([champ.ask.cp, champ.ask.z], [1, undefined]);
@@ -983,4 +1001,114 @@ test('cell, both ends: a foe that falls before the server holds it leaves no rol
   // the kills moved the player's vitals: the clock runs on so the report they owe goes, and no timer waits on it
   for (let i = 0; i < 4; i++) J.frame(1000);
   seatLeave(J.rooms, J.server.seat, J.clock.now, () => {});
+});
+
+/** A small town of the Bay from the game's own maps: its pixel, its footprint in world units, and the middle of it. */
+function smallTown() {
+  const { maps } = files;
+  // BAY-OWN: MAPS.BSA's own regions and rows, read for a town of the Bay to stand a test on
+  for (let region = 0; region < maps.regionCount; region++) {
+    const table = maps.getRegion(region)?.mapTable ?? [];
+    for (let i = 0; i < table.length; i++) {
+      const location = maps.getLocation(region, i);
+      const ext = location?.exterior?.exteriorData;
+      if (ext?.width !== 1 || ext.height !== 1 || String(ext.blockNames?.[0] ?? '').startsWith('CUST')) continue;
+      const at = longitudeLatitudeToMapPixel(table[i].longitude, table[i].latitude);
+      const rect = locationWorldRect(location, at.x, at.y);
+      return { at, rect, mid: [(rect.minX + rect.maxX) / 2, 0, (rect.minZ + rect.maxZ) / 2] };
+    }
+  }
+  return null;
+}
+/** A page's scene laid on the world at `origin` (world units): a point of the scene in the world's units. */
+const laidAt = (origin) => (p) => [origin[0] + p[0] * 40, p[1], origin[2] + p[2] * 40];
+/** The wall clock at which the sky reads minute `m` of today. */
+const skyAt = (m) => wallMsForSkyMinutes(Math.floor(skyClassicMinutes(Date.now()) / 1440) * 1440 + m);
+const MIDNIGHT = 30;
+const NOON = 12 * 60;
+
+test('wilds: the server reads the ground from its own maps: a town’s footprint is no wilderness, the land past it is, and past the Bay it has no word', { skip }, () => {
+  const { maps } = files;
+  const town = smallTown();
+  assert.ok(town, 'the maps hold a town of one block');
+  const metres = (w) => [w[0] / 40, 0, w[2] / 40];
+  assert.equal(onLocationGround(maps, metres(town.mid)), true);
+  // a city block past its edge is still its ground, and the far corner of its own map pixel is not
+  assert.equal(onLocationGround(maps, metres([town.rect.maxX + 4000, 0, town.mid[2]])), true);
+  assert.equal(onLocationGround(maps, metres([town.rect.maxX + 4200, 0, town.mid[2]])), false);
+  assert.equal(onLocationGround(maps, metres([town.at.x * 32768 + 200, 0, (499 - town.at.y) * 32768 + 200])), false);
+  // past the Bay the server holds no map of the ground, and says so
+  assert.equal(onLocationGround(maps, metres([1200.5 * 32768, 0, town.mid[2]])), null);
+  assert.equal(onLocationGround(maps, metres([-3.5 * 32768, 0, town.mid[2]])), null);
+  assert.equal(onLocationGround(null, metres(town.mid)), null);
+});
+
+test('cell, both ends: a foe of the wilds is as tough on the server as its page builds it, by the hour and by the hero’s threat', { skip }, async (t) => {
+  const hour = { m: MIDNIGHT };
+  const { J, room, me, stand } = await cellPool(t, { rig: { inLocation: () => false, currentMinute: () => hour.m } });
+  room.foes.loot.clock = () => skyAt(hour.m);
+  assert.equal(onLocationGround(files.maps, [...J.server.seat.shadow.motor.pos]), false, 'this cell’s ground is the wilds’');
+  // by night: the page built it scaled, and the server's copy is scaled by the same terms
+  const night = await stand(BEAST, [me[0] + 0.8, me[1], me[2]]);
+  assert.ok(night.f.entity.progression?.place > 0, 'the page scaled it');
+  assert.deepEqual(night.theirs.entity.progression, night.f.entity.progression);
+  assert.equal(night.theirs.entity.damageScale, night.f.entity.damageScale);
+  assert.equal(night.theirs.entity.challengeLevel, night.f.entity.challengeLevel);
+  assert.equal(night.f.entity.maxHealth, night.theirs.entity.maxHealth, 'one health, the server’s');
+  // by day the wilds are a gentler place, on both
+  hour.m = NOON;
+  const day = await stand(BEAST, [me[0], me[1], me[2] + 0.8]);
+  assert.deepEqual(day.theirs.entity.progression, day.f.entity.progression);
+  assert.ok(day.theirs.entity.progression.place < night.theirs.entity.progression.place && day.theirs.entity.damageScale < night.theirs.entity.damageScale);
+  // a rat is a rat: nothing scales it, so its page names no wilderness and the server builds it plain
+  const rat = await stand(0, [me[0] - 0.8, me[1], me[2]]);
+  assert.deepEqual([rat.f.entity.progression ?? null, rat.theirs.entity.progression ?? null, rat.ask.wl], [null, null, undefined]);
+  // the hero's threat is the seat's own level and Renown, as the server holds them
+  Object.assign(J.server.seat, { level: 25, renown: 40 });
+  const hero = await stand(BEAST, [me[0], me[1], me[2] - 0.8]);
+  const threat = heroThreat(25, 40);
+  assert.ok(threat.health > 1 && threat.damage > 1);
+  assert.deepEqual(hero.theirs.entity.progression.hero, { damage: threat.damage, health: threat.health });
+  assert.equal(J.lines.some((l) => /closed:|threw/.test(l)), false, J.lines.join('\n'));
+  seatLeave(J.rooms, J.server.seat, J.clock.now, () => {});
+});
+
+test('cell, both ends: on a town’s ground no foe is scaled, whatever an ask says, and past the Bay the server takes its page’s word for the ground', { skip }, async (t) => {
+  const town = smallTown();
+  // a town of the Bay: the page stands on its ground, and so does the server's reading of the body
+  {
+    const { J, room, me, stand } = await cellPool(t, { world: laidAt(town.mid), rig: { currentMinute: () => MIDNIGHT } });
+    room.foes.loot.clock = () => skyAt(MIDNIGHT);
+    assert.equal(onLocationGround(files.maps, [...J.server.seat.shadow.motor.pos]), true);
+    const beast = await stand(BEAST, [me[0] + 0.8, me[1], me[2]]);
+    assert.deepEqual([beast.f.entity.progression ?? null, beast.theirs.entity.progression ?? null, beast.ask.wl], [null, null, undefined]);
+    // an ask that calls the town the wilds is not believed: the ground is the server's own to read
+    const O = await otherSeat(J);
+    O.follow();
+    J.frame();
+    O.say({ t: 'stand', n: 77, m: BEAST, p: worldMetres(laidAt(town.mid)([me[0], me[1], me[2] + 0.8])), y: 0, g: 0, ld: 1, wl: 1 });
+    let stood = null;
+    for (let k = 0; k < 400 && !stood; k++) {
+      J.frame();
+      O.follow();
+      await settle(25);
+      stood = O.heard.find((f) => f.t === 'stood') ?? null;
+    }
+    assert.ok(stood?.i > 0, J.lines.join('\n'));
+    assert.equal(room.foes.rest.get(stood.i).entity.progression ?? null, null);
+    seatLeave(J.rooms, O.seat, J.clock.now, () => {});
+    seatLeave(J.rooms, J.server.seat, J.clock.now, () => {});
+  }
+  // past the Bay the server holds no map: a foe its page built for the wilds is scaled, and one it built on a
+  // location's ground is not
+  for (const wilds of [true, false]) {
+    const { J, room, me, stand } = await cellPool(t, { world: laidAt([1200.5 * 32768, 0, town.mid[2]]), rig: { inLocation: () => !wilds, currentMinute: () => MIDNIGHT } });
+    room.foes.loot.clock = () => skyAt(MIDNIGHT);
+    assert.equal(onLocationGround(files.maps, [...J.server.seat.shadow.motor.pos]), null);
+    const beast = await stand(BEAST, [me[0] + 0.8, me[1], me[2]]);
+    assert.equal(beast.ask.wl, wilds ? 1 : undefined);
+    assert.deepEqual(beast.theirs.entity.progression ?? null, beast.f.entity.progression ?? null);
+    assert.equal((beast.theirs.entity.progression?.place ?? 0) > 0, wilds);
+    seatLeave(J.rooms, J.server.seat, J.clock.now, () => {});
+  }
 });
