@@ -133,3 +133,6 @@ src/systems/studioArt/forgeLooks.json.tmp
 
 # a render run's lock on its strip keys (tools/sprite-forge/rendercache.py)
 tools/sprite-forge/keys/*.lock
+
+# a fanout shard's finished groups, beside its shard file (tools/sprite-forge/fanout.py run)
+tools/sprite-forge/shards/**/*.done

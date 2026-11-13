@@ -777,7 +777,8 @@ class Keys:
     def __init__(self, per, names):
         sc = bpy.context.scene
         self.per, self.made, self.poses, self.envelopes, self.hangs = per, {}, {}, {}, {}
-        self.run = rendercache.digest(('forge', rendercache.VERSION['draw']), names, RAW, stage.LIGHT, stage.PX_PER_M,
+        # the material list names a texel's material by its place, never what it draws: no layer's key holds it
+        self.run = rendercache.digest(('forge', rendercache.VERSION['draw']), RAW, stage.LIGHT, stage.PX_PER_M,
                                       stage.ELEVATION, stage.WORK_W, stage.WORK_H, stage.ROOT_PX, sc.cycles.samples,
                                       sc.view_settings.view_transform, shape.SHAPE)
 
@@ -800,7 +801,12 @@ class Keys:
         by_name = lambda o: (rendercache.plain(o.name), o.name)   # noqa: E731
         own = sorted((ob for ob in ly.obs if not any(ob is d.ob for d in ly.drapes)), key=by_name)
         under = F.skins[0].ob if getattr(F, 'skins', None) else None
+        # a drape hung over a skin of its own fighter's (a garment's `_under` envelope, from the game's tables)
+        named = {n for d in ly.drapes for n in getattr(d, 'over', ())}
+        overs = sorted((sk.ob for sk in getattr(F, 'skins', [])[1:] if sk.ob.name in named and sk.ob not in own),
+                       key=by_name)
         return [[rendercache.object_digest(ob, F, BENT, shaded) for ob in own],
+                [rendercache.object_digest(ob, F, BENT, shaded) for ob in overs],
                 [rendercache.drape_digest(d) for d in ly.drapes],
                 [rendercache.object_digest(ob, F, BENT, shaded) for ob in sorted(ly.casters, key=by_name)],
                 rendercache.object_digest(under, F, BENT, shaded) if under is not None and under not in own else None,
@@ -809,8 +815,13 @@ class Keys:
 
     def layer(self, ly):
         if ly.name not in self.made:
-            grades = {**forge.GRADE, **armour.SET_GRADE.get({k.lower(): k for k in armour.SETS}.get(
-                ly.name.rsplit('_', 1)[-1]), {})}
+            # the grades of the materials it is drawn in alone: a grade refitted for another moves no other key
+            # (forge.py grade_frame reads `name`, `name@view` or the name before its first dot)
+            mats = {rendercache.plain(m.name) for ob in [*ly.obs, *(d.ob for d in ly.drapes)]
+                    for m in getattr(ob.data, 'materials', ()) if m}
+            used = mats | {m.split('.')[0] for m in mats}
+            grades = {k: v for k, v in {**forge.GRADE, **armour.SET_GRADE.get({k.lower(): k for k in armour.SETS}.get(
+                ly.name.rsplit('_', 1)[-1]), {})}.items() if k.split('@')[0] in used}
             self.made[ly.name] = rendercache.digest(
                 self.run, ly.name, self._worn(ly, True), grades, ly.dye, ly.weapon, bool(getattr(ly, 'extras', None)),
                 ('cloth', rendercache.VERSION['cloth']) if ly.drapes else None)
@@ -908,7 +919,8 @@ def render(layer, anim, frame, view, per, tmp, names):
     for ob in layer.obs:
         ob.hide_render = False
     if isinstance(layer.fighter, Dressed):   # a frame poses the layer's own skins and the body under them alone
-        layer.fighter.active = ({ob.name for ob in layer.obs} | {'body'}
+        # its body by its own name: a run of several armour sets builds a body a set, `body.001` past the first
+        layer.fighter.active = ({ob.name for ob in layer.obs} | {layer.fighter.skins[0].ob.name}
                                 | {n for d in layer.drapes for n in getattr(d, 'needs', ())})
     hung = CLOTH.row(layer, anim, view, per) if layer.drapes else None   # its cloth kept from a run before
     if hung is not None and frame == 0:
@@ -1162,8 +1174,7 @@ def main():
     args.body = BODIES[body_name].get('base', body_name)
     if args.index:
         index = json.load(open(LOOKS)) if os.path.exists(LOOKS) else {}
-        index.setdefault('looks', {}).update(class_looks(body_name, index['bodies'][body_name]['layers']))
-        write_index(index, body_name)
+        write_index(index, body_name, [])   # nothing laid over: the looks made under the lock from the index as it is
         print(f'{body_name}: the class looks -> {LOOKS}')
         return
     spec, per = load_body(args.body)
@@ -1231,6 +1242,9 @@ def main():
     CLOTH.keys = keys
     studio = os.path.abspath(args.out) == os.path.join(ROOT, 'public', 'art', 'studio', 'forge', 'layers')
     keys_at = os.environ.get('FORGE_KEYS') or (os.path.join(HERE, 'keys') if studio else args.out)
+    global FITTED
+    if not studio and not os.environ.get('FORGE_FITTED'):   # a trial's fitted lists beside its keys, never the studio's
+        FITTED = os.path.join(args.out, 'fitted')
     manifest = rendercache.Manifest(keys_at, body_name)
     plan, drew = [], []
     fitted = {}   # the layers drawn this run, by animation (`fitted_mark`)
@@ -1301,8 +1315,9 @@ def main():
             stage.write_png(os.path.join(out, f'{name}_{anim}_z.png'), zimg)
             drew.append((name, anim))
             laid = own.get(name, (cell, root))
-            manifest.put(f'{name}_{anim}', keys.strip(next(ly for ly in mine if ly.name == name), anim),
-                         [list(laid[0]), list(laid[1])])
+            if views == set(range(5)):   # drawn in some views alone, it keeps its old key: a plan draws it whole later
+                manifest.put(f'{name}_{anim}', keys.strip(next(ly for ly in mine if ly.name == name), anim),
+                             [list(laid[0]), list(laid[1])])
             drawn.setdefault(name, [])
             if anim not in drawn[name]:
                 drawn[name].append(anim)
@@ -1322,6 +1337,10 @@ def main():
         fitted[anim] = (fitted_mark(out, anim), [n for n in works if not n.startswith('body')], list(works))
         print(f'{body_name} {anim}: {len(works)} layers drawn, {len(kept)} kept, cell {cell}, root {root}', flush=True)
         manifest.write()
+        if not RAW['all']:   # listed and fitted with its keys, so a run stopped past here leaves nothing half kept
+            index['depth'] = {'base': DEPTH_BASE, 'scale': DEPTH_SCALE}
+            write_index(index, body_name, [d for d in drew if d[1] == anim])
+            write_fitted({anim: fitted[anim]}, body_name)
     if args.rekey:
         manifest.write()
         print(f'{body_name}: {len(getattr(manifest, "mine", ()))} strips keyed again -> {manifest.path}')
@@ -1444,14 +1463,16 @@ def write_fitted(fitted, body):
 def write_index(index, body, drew=None):
     """The index written with this run's laid over the index as it stands now, under a lock, so a run at the same time
     (the other body's, or another shard's of this body) keeps its own. `drew`, the (layer, animation) strips this run
-    drew: only those, and the animations' cells it set, are laid over the body's; with none, the run's whole body is.
-    Its archives' looks, the order and dye with them."""
+    drew: only those, and the animations' cells it set, are laid over the body's; with none, every strip the run lists.
+    The body's class looks are made under the lock from the strips the index then lists; the order and dye with them."""
     import fcntl
     with open(LOOKS + '.lock', 'w') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         now = json.load(open(LOOKS)) if os.path.exists(LOOKS) else {}
         mine = index['bodies'][body]
-        if drew is None or body not in now.get('bodies', {}):
+        if drew is None:   # a whole run: every strip it lists, laid over as a named run's are, so another's are kept
+            drew = [(name, anim) for name, anims in mine.get('layers', {}).items() for anim in anims]
+        if body not in now.get('bodies', {}):
             now.setdefault('bodies', {})[body] = mine
         else:
             cur = now['bodies'][body]
@@ -1473,10 +1494,8 @@ def write_index(index, body, drew=None):
             if not cur.get('cells'):
                 cur.pop('cells', None)
         now['depth'] = index['depth']
-        looks = now.setdefault('looks', {})
-        for num, look in index.get('looks', {}).items():
-            if look['body'] == body:
-                looks[num] = look
+        # its class looks made from the strips as the index lists them now, never from this run's first reading of it
+        now.setdefault('looks', {}).update(class_looks(body, now['bodies'][body].get('layers', {})))
         for key in ('order', 'cover', 'under'):
             if index.get(key):
                 now.setdefault(key, {}).update(index[key])

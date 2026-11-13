@@ -151,9 +151,17 @@ def run(args):
     done_at = args.shard + '.done'
     done = set(open(done_at).read().split()) if os.path.exists(done_at) else set()
     lock = threading.Lock()
+    # a group is done for the code that drew it: the code moved (keys/version.json recorded again), it is run again
+    code = open(os.path.join(KEYS, 'version.json')).read() if os.path.exists(os.path.join(KEYS, 'version.json')) else ''
+    if not sh.get('first'):   # the bare body drawn first in every animation a layer is fitted to (`shard-first`)
+        index = json.load(open(LOOKS)) if os.path.exists(LOOKS) else {}
+        undrawn = sorted({(r['body'], a) for r in sh['runs'] for a in r['anims']
+                          if a not in index.get('bodies', {}).get(r['body'], {}).get('layers', {}).get(FIRST, [])})
+        if undrawn:
+            sys.exit(f'the bare body is not drawn in {undrawn[:6]}: run and commit shard-first.json before this shard')
 
     def one(r):
-        gid = hashlib.sha1(json.dumps([r['body'], r['set'], r.get('material'), r['layers'], r['anims']]).encode())
+        gid = hashlib.sha1(json.dumps([r['body'], r['set'], r.get('material'), r['layers'], r['anims'], code]).encode())
         gid = gid.hexdigest()[:16]
         if gid in done:
             return 0
@@ -235,6 +243,15 @@ def _merge_fitted(ours, theirs, began=None):
 
 
 def merge(args):
+    import fcntl
+    with open(LOOKS + '.lock', 'w') as lock:   # layers.py's lock: no run writes the index, keys or fitted meanwhile
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        _merge(args)
+    print('merged: run layers.py --index for each body, node tools/forgeCanvas.mjs and '
+          'node tools/sprite-forge/peopleLooks.mjs, then the forge tests')
+
+
+def _merge(args):
     rel = os.path.relpath(LOOKS, ROOT)
     index = json.load(open(LOOKS))
     strip_keys = lambda f: f.startswith('keys-') and f.endswith('.json')   # noqa: E731  (not version.json)
@@ -275,7 +292,6 @@ def merge(args):
         with open(os.path.join(KEYS, f), 'w') as out:
             out.write('{\n' + ',\n'.join(f' {json.dumps(n)}: {json.dumps(k[n], separators=(",", ":"))}'
                                          for n in sorted(k)) + '\n}\n')
-    print('merged: run node tools/forgeCanvas.mjs, then the forge tests')
 
 
 def main():

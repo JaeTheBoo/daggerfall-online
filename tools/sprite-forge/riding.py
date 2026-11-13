@@ -63,12 +63,24 @@ def mount():
     return COURSER[0]
 
 
+_BAKE_ID = []
+
+
+def bake_id():
+    """The game's horse bake (horse.py BAKE) by its bytes, read once."""
+    if not _BAKE_ID:
+        import hashlib
+        _BAKE_ID.append(hashlib.sha1(open(horse.BAKE, 'rb').read()).hexdigest())
+    return _BAKE_ID[0]
+
+
 class Stride:
     """The horse's frame under a rider, carried in a frame's gear: `place` lays it on the horse's meshes when the
     fighter is placed (forge.py `Fighter.place`)."""
 
     def __init__(self, gait, time, yaw):
         self.gait, self.time, self.yaw = gait, time, yaw
+        self.bake = bake_id()   # the game's bake it is read from: one baked again moves every mounted strip's key
 
     def place(self):
         mount().pose(self.gait, self.time, self.yaw)   # made here if no layer drew it yet: a rider's cloth lies on it

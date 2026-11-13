@@ -38,3 +38,22 @@ print(json.dumps(fo.armour_sets()))`;
   for (const set of ['Leather', 'Chain', 'Iron', 'Daedric', 'Thieves', 'Brotherhood', 'Mages', 'Fighters', 'Knights']) assert.ok(sets.includes(set), set);
   assert.equal(new Set(sets).size, sets.length, 'each once');
 });
+
+test('FF3: a shard is drawn only where the bare body is drawn in its animations (shard-first), and a group done is done for the code that drew it', { skip: !python && 'no python3' }, () => {
+  const code = `import importlib.util, json, sys, tempfile, os, argparse
+spec = importlib.util.spec_from_file_location('fanout', 'fanout.py'); fo = importlib.util.module_from_spec(spec); spec.loader.exec_module(fo)
+d = tempfile.mkdtemp(); shard = os.path.join(d, 'shard-0.json')
+json.dump({'runs': [{'body': 'male', 'set': 'classic', 'layers': ['sword'], 'anims': ['no_such_move'], 'cost': 1}]}, open(shard, 'w'))
+try:
+    fo.run(argparse.Namespace(shard=shard, jobs=1, out=d, until=0, group=fo.GROUP))
+    print('ran')
+except SystemExit as e:
+    print(str(e))
+src = open('fanout.py').read()
+print('code-keyed' if "r['anims'], code]" in src else 'unkeyed')`;
+  const run = spawnSync('python3', ['-I', '-c', code], { cwd: FORGE, encoding: 'utf8' });
+  assert.equal(run.status, 0, run.stderr);
+  const [said, keyed] = run.stdout.trim().split('\n');
+  assert.match(said, /the bare body is not drawn in \[\('male', 'no_such_move'\)\]: run and commit shard-first\.json/, 'refused, not drawn on no body');
+  assert.equal(keyed, 'code-keyed');
+});

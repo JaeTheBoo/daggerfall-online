@@ -127,6 +127,8 @@ def material_digest(m):
             feed(h, [n.bl_idname, plain(n.name), _props(n)])
             if n.bl_idname == 'ShaderNodeValToRGB':
                 feed(h, [n.color_ramp.interpolation, [(e.position, tuple(e.color)) for e in n.color_ramp.elements]])
+            if n.bl_idname == 'ShaderNodeTexImage':   # a picture drawn on it (the horse's coat): its own bytes
+                feed(h, image_digest(n.image))
             for i in n.inputs:
                 if not i.is_linked and hasattr(i, 'default_value'):
                     feed(h, [i.identifier, i.default_value])
@@ -135,6 +137,26 @@ def material_digest(m):
                      link.to_socket.identifier])
         _MATS[m.name] = h.hexdigest()
     return _MATS[m.name]
+
+
+_IMAGES = {}
+
+
+def image_digest(image):
+    """A texture's picture by its bytes, read once a file: one repainted moves every key it draws in."""
+    if image is None:
+        return 'none'
+    import bpy
+    path = bpy.path.abspath(image.filepath) if image.filepath else ''
+    key = path or image.name
+    if key not in _IMAGES:
+        if path and os.path.exists(path):
+            _IMAGES[key] = hashlib.sha1(open(path, 'rb').read()).hexdigest()
+        else:   # packed or made in the run: its pixels
+            px = np.empty(len(image.pixels), np.float32)
+            image.pixels.foreach_get(px)
+            _IMAGES[key] = hashlib.sha1(px.tobytes()).hexdigest()
+    return _IMAGES[key]
 
 
 def faces_digest(me):
@@ -175,6 +197,10 @@ def mesh_digest(me, co=None, shaded=True):
             arr = np.empty(len(a.data) * width, np.float32)
             a.data.foreach_get(key, arr)
             feed(h, [a.name, arr])
+    for uv in sorted(me.uv_layers, key=lambda u: u.name):   # where a picture lies on it
+        arr = np.empty(len(uv.data) * 2, np.float32)
+        uv.data.foreach_get('uv', arr)
+        feed(h, [uv.name, arr])
     if shaded:
         feed(h, [material_digest(m) for m in me.materials])
     return h.hexdigest()
