@@ -2271,7 +2271,6 @@
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
-   "boots_elven",
    "boots_fighters",
    "boots_iron",
    "boots_knights",
@@ -2290,7 +2289,6 @@
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
-   "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
@@ -2388,7 +2386,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -2456,7 +2453,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -2465,7 +2461,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -2498,7 +2493,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -2582,11 +2576,18 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "wrap_drape",
    "wrap_plated"
   ],
-  "e87747f68c34": []
+  "e87747f68c34": [
+   "boots_elven",
+   "casual_cloak_hooded_skirted",
+   "gauntlets_silver",
+   "long_skirt",
+   "mage_loincloth_drape",
+   "plain_robes_hooded_plated",
+   "waist_sash"
+  ]
  },
  "bracewalk": {
   "b8582e595b97": [
@@ -15920,7 +15921,15 @@
   ]
  },
  "pistolshot": {
-  "6fc7b2d3b303": [],
+  "6fc7b2d3b303": [
+   "boots_elven",
+   "casual_cloak_hooded_skirted",
+   "gauntlets_silver",
+   "long_skirt",
+   "mage_loincloth_drape",
+   "plain_robes_hooded_plated",
+   "waist_sash"
+  ],
   "ac824d62dc13": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15936,7 +15945,6 @@
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
-   "boots_elven",
    "boots_fighters",
    "boots_iron",
    "boots_knights",
@@ -15955,7 +15963,6 @@
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
-   "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
@@ -16053,7 +16060,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -16121,7 +16127,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -16130,7 +16135,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -16161,7 +16165,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -16295,7 +16298,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "wrap_drape",
    "wrap_plated"
   ]

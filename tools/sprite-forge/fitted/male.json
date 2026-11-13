@@ -2216,7 +2216,11 @@
   ]
  },
  "braceshot": {
-  "ef9403cf45c8": [],
+  "ef9403cf45c8": [
+   "dwynnen_surcoat",
+   "mage_robes_drape",
+   "priest_robes_plated"
+  ],
   "fb59adf6d609": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2289,7 +2293,6 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
-   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -2423,7 +2426,6 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
    "mail",
@@ -2458,7 +2460,6 @@
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
-   "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
@@ -15652,7 +15653,11 @@
   ]
  },
  "pistolshot": {
-  "5992f291949f": [],
+  "5992f291949f": [
+   "dwynnen_surcoat",
+   "mage_robes_drape",
+   "priest_robes_plated"
+  ],
   "5ae8225e6a41": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15725,7 +15730,6 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
-   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -15859,7 +15863,6 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
    "mail",
@@ -15892,7 +15895,6 @@
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
-   "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
