@@ -2217,9 +2217,14 @@
  },
  "braceshot": {
   "ef9403cf45c8": [
+   "boots_mithril",
+   "face_silver",
    "khajiit_suit",
    "plain_robes_hooded_plated",
-   "priestess_robes_drape"
+   "priestess_robes_drape",
+   "sheath_pistolet_gilded_l",
+   "under_chain",
+   "under_dwarven"
   ],
   "fb59adf6d609": [
    "anticlere_surcoat",
@@ -2242,7 +2247,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -2322,7 +2326,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -2491,7 +2494,6 @@
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
-   "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
@@ -2521,9 +2523,7 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -15654,9 +15654,15 @@
  },
  "pistolshot": {
   "5992f291949f": [
+   "boots_mithril",
+   "face_silver",
    "khajiit_suit",
    "plain_robes_hooded_plated",
-   "priestess_robes_drape"
+   "priestess_robes_drape",
+   "sheath_pistolet_gilded_l",
+   "slung_shield_tower_plain",
+   "under_chain",
+   "under_dwarven"
   ],
   "5ae8225e6a41": [
    "anticlere_surcoat",
@@ -15679,7 +15685,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -15759,7 +15764,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -15932,7 +15936,6 @@
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
-   "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
@@ -15990,7 +15993,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
@@ -16006,9 +16008,7 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
