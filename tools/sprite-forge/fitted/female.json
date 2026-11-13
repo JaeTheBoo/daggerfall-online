@@ -2506,7 +2506,6 @@
    "sash",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric_l",
-   "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
@@ -2573,7 +2572,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -2586,7 +2584,9 @@
    "gauntlets_mithril",
    "greaves_dwarven",
    "kimono_drape",
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "scabbard_dagger_dwarven_l",
+   "under_thieves"
   ]
  },
  "bracewalk": {
@@ -15928,7 +15928,10 @@
    "gauntlets_mithril",
    "greaves_dwarven",
    "kimono_drape",
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "scabbard_dagger_dwarven_l",
+   "slung_shield_tower_dwarven",
+   "under_thieves"
   ],
   "ac824d62dc13": [
    "anticlere_surcoat",
@@ -16178,7 +16181,6 @@
    "sash",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric_l",
-   "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
@@ -16257,7 +16259,6 @@
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
-   "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
@@ -16295,7 +16296,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
