@@ -30,6 +30,7 @@
 import { isMain } from './lib/isMain.mjs';
 import { DISCORD_USER_AGENT, MOD_CHANNEL_NEEDS } from '../server-account/src/discord.js';
 import { DISCORD_COMMANDS, MOD_COMMAND, commandLabel } from '../server-account/src/discordCommands.js';
+import { TERMINAL_CHANNEL_NAME } from '../server-account/src/pdaTerminal.js';
 
 export { DISCORD_COMMANDS, MOD_COMMAND };
 
@@ -89,6 +90,7 @@ export async function discordSetup({
   channel,
   publicKey,
   url,
+  terminal = '',
   commands = DISCORD_COMMANDS,
   fetchFn = (u, i) => globalThis.fetch(u, i),
   wait = (ms) => new Promise((r) => setTimeout(r, ms)),
@@ -170,6 +172,15 @@ export async function discordSetup({
   });
   const pdaMissing = PDA_SERVER_NEEDS.filter(([, bit]) => (base & bit) !== bit).map(([name]) => name);
   const activity = await activityEntry(call, app.id);
+  const courier = activity.on
+    ? await courierActivities(call, {
+        guildId: chan.guild_id,
+        roles: roles ?? [],
+        botRoles: member?.roles ?? [],
+        botId: app.bot.id,
+        terminal,
+      })
+    : null;
   return {
     app: app.id,
     guild: chan.guild_id,
@@ -178,7 +189,68 @@ export async function discordSetup({
     missing,
     pdaMissing,
     activity,
+    ...(courier ? { courier } : {}),
   };
+}
+
+/** Use Activities: what Discord asks of a member to open an Activity in a channel. */
+export const USE_ACTIVITIES = 1n << 39n;
+const MANAGE_ROLES = 1n << 28n;
+
+/**
+ * THE COURIER'S DOOR TO THE ACTIVITY. Its "Open the journal" press opens the Activity in the Courier's own channel, and
+ * Discord refuses a member without Use Activities there. The service makes that channel read-only (pdaTerminal.js), so
+ * when @everyone lacks Use Activities there, its overwrite is given that one bit, every other bit kept. Granting it
+ * needs Manage Roles and Use Activities of the bot; a bot without them is said, never red.
+ * Answers `{ channel, open, granted }`, or `{ channel: null }` with no Courier found, or `{ open: false, why }`.
+ */
+export async function courierActivities(call, { guildId, roles, botRoles, botId, terminal = '' }) {
+  let chan;
+  if (SNOWFLAKE_RE.test(terminal)) {
+    const r = await call("reading the Courier's channel", `/channels/${terminal}`);
+    if (r.error) return { channel: terminal, open: false, why: r.error };
+    chan = r.json;
+  } else {
+    const list = await call("reading the server's channels", `/guilds/${guildId}/channels`);
+    if (list.error) return { channel: null, open: false, why: list.error };
+    chan = (Array.isArray(list.json) ? list.json : []).find((c) => c?.type === 0 && c?.name === TERMINAL_CHANNEL_NAME);
+    if (!chan) return { channel: null };
+  }
+  const overwrites = chan?.permission_overwrites ?? [];
+  const everyone = channelPermissions({ guildId, roles, memberRoles: [], userId: '', overwrites });
+  if ((everyone & USE_ACTIVITIES) === USE_ACTIVITIES) return { channel: chan.id, open: true, granted: false };
+  // Discord asks Manage Roles in the channel, and the bit granted in the server: the channel's own deny does not count
+  const botAt = (/** @type {any[]} */ over) =>
+    channelPermissions({ guildId, roles, memberRoles: botRoles, userId: botId, overwrites: over });
+  const lacks = [
+    ...((botAt(overwrites) & MANAGE_ROLES) === MANAGE_ROLES ? [] : ['Manage Roles']),
+    ...((botAt([]) & USE_ACTIVITIES) === USE_ACTIVITIES ? [] : ['Use Activities']),
+  ];
+  if (lacks.length) return { channel: chan.id, open: false, lacks };
+  const was = overwrites.find((o) => o.id === guildId && o.type === 0);
+  const r = await call(
+    "giving @everyone Use Activities in the Courier's channel",
+    `/channels/${chan.id}/permissions/${guildId}`,
+    'PUT',
+    {
+      type: 0,
+      allow: String(BigInt(was?.allow ?? 0) | USE_ACTIVITIES),
+      deny: String(BigInt(was?.deny ?? 0) & ~USE_ACTIVITIES),
+    },
+  );
+  return r.error ? { channel: chan.id, open: false, why: r.error } : { channel: chan.id, open: true, granted: true };
+}
+
+/** The deploy's line on the Courier's door to the Activity. @param {any} c */
+function courierLine(c) {
+  if (!c.channel && !c.why)
+    return `- the Courier: no #${TERMINAL_CHANNEL_NAME} channel yet - the service makes it, and the next deploy checks it`;
+  if (c.open)
+    return `- the Courier: everyone may open the journal in its channel${c.granted ? ' (Use Activities given to @everyone there now)' : ''}`;
+  const fix = c.lacks
+    ? `the bot lacks ${c.lacks.join(', ')} to give it - give its role ${c.lacks.length === 1 ? 'that permission' : 'those permissions'}`
+    : `Discord refused: ${c.why}`;
+  return `- the Courier: members without Use Activities cannot open the journal from its card - ${fix}; or tick Use Activities for @everyone in the channel's Permissions`;
 }
 
 /** The journal's Activity's entry in the App Launcher: its name and words. */
@@ -220,6 +292,7 @@ export function setupReport(done, url) {
         )
           .replace(/^https:\/\//, '')
           .replace(/\/v1\/discord\/interactions$/, '')}\`. The next deploy names its launcher entry.`,
+    ...(done.courier ? [courierLine(done.courier)] : []),
   ];
   if (!done.missing.length)
     return {
@@ -243,9 +316,10 @@ async function main() {
       DISCORD_MOD_CHANNEL: channel,
       DISCORD_PUBLIC_KEY: publicKey,
       DISCORD_INTERACTIONS_URL: url,
+      DISCORD_TERMINAL_CHANNEL: terminal = '',
     } = process.env;
     try {
-      const report = setupReport(await discordSetup({ token, channel, publicKey, url }), url);
+      const report = setupReport(await discordSetup({ token, channel, publicKey, url, terminal }), url);
       console.log(report.lines.join('\n'));
       if (report.error) {
         console.error(report.error);
