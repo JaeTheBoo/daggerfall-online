@@ -22,7 +22,7 @@ export const RANK_TRACKS = Object.freeze({
     name: 'Market',
     keys: Object.freeze(['peddler', 'trader', 'marketmagnate']),
     glyphs: Object.freeze(['coinbronze', 'coinsilver', 'coingold']),
-    defaults: Object.freeze([10_000, 100_000, 1_000_000]),
+    defaults: Object.freeze([250_000, 2_500_000, 25_000_000]),
     unit: 'silver sold',
   }),
 });

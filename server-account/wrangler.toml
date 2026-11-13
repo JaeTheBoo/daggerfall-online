@@ -261,7 +261,7 @@ DISCORD_FEEDBACK_CHANNEL = ""
 # threshold that is not three rising whole numbers reads as the defaults. A tier reached is kept if these rise.
 DISCORD_MARKET_CHANNEL = "1552395129485000816"
 RANK_ACTIVITY_HOURS = "25,100,300"
-RANK_MARKET_SILVER = "10000,100000,1000000"
+RANK_MARKET_SILVER = "250000,2500000,25000000"
 # FOUNDER5 (2026-10-07, Mac: "Can we grant every account before sept 25th
 # the founder title"): THE FOUNDERS BY NAME. Founder is held by every
 # registered account that first played by the end of 24 September on any
