@@ -255,6 +255,19 @@ def _folds(th, count, phase, depth, seed=0.0):
 # how far below what it lies on a skirt may hang free of it, as from a knee in a stride: under a leg thrown up into
 # the air the cloth is spent there, and runs from that foot to the next as Daggerfall's robes do, never a curtain
 HANG = 0.04
+# the moves a short skirt rides up in (layers.py sets them: the body's own that spread the legs, agility.py): spreading
+# wider round than a walking stride spreads it, metres round for each metre down from its top (`RIDE_SPREAD`), its hem
+# rises to the last station it still fits round, never above `RIDE_KEEP` of its length. A skirt whose hem hangs at the
+# knee or below (`RIDE_ABOVE`, clothes.py KNEE_Z) and every move else hang as they always have.
+RIDE_UP = frozenset()
+RIDE_SPREAD = 2.1
+RIDE_KEEP = 0.35
+RIDE_ABOVE = 0.55
+
+
+def rides_up(d):
+    """Whether drape `d` rides up in the moves that spread the legs: a skirt whose hem stands above the knee."""
+    return isinstance(d, Skirt) and d.hem > RIDE_ABOVE
 
 
 class Skirt(Drape):
@@ -338,6 +351,7 @@ class Skirt(Drape):
         R = np.maximum(blur(R, 3, 1, across), clear)
         CAP = self._arms(fighter, F, top, T, D, C, th, clear)
         R = np.minimum(R, CAP)
+        ride = self._ride_up(R, D) if getattr(self, 'anim', None) in RIDE_UP and rides_up(self) else None
         # its folds: soft, broad and uneven, deepening toward the hem, never sharp enough to star it
         FR = np.array([np.minimum(r * (1 + self.fold_depth * 0.85 * t ** 1.2 * ripple(
             th + 0.25 * np.sin(th * 3 + t * 2), self.fold_n, self.top * 11 + self.hem * 5) * (0.3 + 0.7 * F.stand)), cap)
@@ -347,6 +361,8 @@ class Skirt(Drape):
         lies = R <= clear + self.flare * T[:, None] ** 1.4 + 0.01
         last = rows - 1 - np.argmax(lies[::-1], axis=0)
         reach = np.full(cols, D[-1]) if self.panels else blur(np.minimum(D[-1], D[last] + HANG), 3, 0, across)
+        if ride is not None:
+            reach = np.minimum(reach, ride)
         DD = T[:, None] * reach[None, :]   # each station's drop, by column
         FR = np.array([np.interp(DD[:, k], D, FR[:, k]) for k in range(cols)]).T
         CC = np.stack([np.interp(DD, D, C[:, j]) for j in range(2)], axis=-1)
@@ -358,6 +374,18 @@ class Skirt(Drape):
             outv[i] = np.outer(np.cos(th), F.x) + np.outer(np.sin(th), F.y)
         self.set(grid, outv)
 
+
+    def _ride_up(self, R, D):
+        """How far down the skirt still fits round the legs at each station (its outline no longer round than the top's
+        and `RIDE_SPREAD` a metre down), or None where it fits all the way: a stride wider than a walk's rides it up
+        rather than stretching it between the legs."""
+        dth = (self.th[-1] - self.th[0]) / max(1, len(self.th) - 1) if self.panels else TAU / len(self.th)
+        step = (lambda r: np.diff(r)) if self.panels else (lambda r: np.diff(np.append(r, r[0])))
+        round_ = np.array([np.sum(np.hypot(r[:len(step(r))] * dth, step(r))) for r in R])
+        over = np.nonzero(round_ > round_[0] + RIDE_SPREAD * D)[0]
+        if not len(over):
+            return None
+        return D[max(over[0] - 1, int(round(RIDE_KEEP * (len(D) - 1))))]
 
     def _ride(self, W, fighter):
         """Astride, the skirt lies as cloth lies over a saddle: each column from its band taut over the thighs and

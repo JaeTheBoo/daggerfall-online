@@ -51,6 +51,8 @@ import riding  # noqa: E402
 import onehand  # noqa: E402
 import attacks  # noqa: E402,F401  (its attacks join poses.OWN)
 import agility  # noqa: E402
+# a short skirt rides up in the body's own moves that spread the legs, never stretched between them (the hang's plumb)
+drape.RIDE_UP = frozenset(m for m in agility.MOVES if m not in ('hang', 'shimmy'))
 import people  # noqa: E402
 import props3p  # noqa: E402
 import shields3p  # noqa: E402
@@ -215,8 +217,8 @@ def weapon_anims(weapon):
         return [f'play_{weapon}', *(a for a, k in people.PLAYS.items() if k == weapon)]
     if weapon in PROP_LAYERS:
         return [a for a, ps in people.PROPS_OF.items() if weapon[len('prop_'):] in ps]
-    if weapon in SHIELD_LAYERS:   # and let fall with the body, riding the left fist (`ShieldBearer`)
-        return [*onehand.SHIELDED, 'death', 'fallen']
+    if weapon in SHIELD_LAYERS:   # and let fall with the body and swung in the run, riding the left fist (`ShieldBearer`)
+        return [*onehand.SHIELDED, 'death', 'fallen', 'run']
     if weapon in GUN_LAYERS or weapon in guns3p.OFF:
         return gunplay.anims_of(weapon)
     if weapon == 'sword_l':
@@ -826,7 +828,16 @@ class Keys:
         held = getattr(ly.fighter, 'key_gear', None)
         ground = ('grounded',) if sheaths.hip_hold(ly.name) and anim in sheaths.FELL else ()   # sheaths.py `grounded`
         return rendercache.digest(self.layer(ly), anim, [[self.pose(anim, f, v, ly.weapon, held)
-                                                          for f in range(ANIMS[anim])] for v in range(5)], *ground)
+                                                          for f in range(ANIMS[anim])] for v in range(5)], *ground,
+                                  *ride_tag(ly, anim))
+
+
+def ride_tag(ly, anim):
+    """What a short skirt riding up adds to its strip's and its cloth's keys: in the moves it rides up in, its law
+    (drape.py `RIDE_SPREAD`, `RIDE_KEEP`, `RIDE_ABOVE`); nothing elsewhere, so every other strip keeps its key."""
+    if anim not in drape.RIDE_UP or not any(drape.rides_up(d) for d in (ly.drapes or ())):
+        return ()
+    return (('ride', drape.RIDE_SPREAD, drape.RIDE_KEEP, drape.RIDE_ABOVE),)
 
 
 class ClothRows:
@@ -838,7 +849,8 @@ class ClothRows:
 
     def _key(self, layer, anim, view):
         return rendercache.digest(self.keys.cloth(layer), anim, view,
-                                  [self.keys.pose(anim, f, view, layer.weapon) for f in range(ANIMS[anim])])
+                                  [self.keys.pose(anim, f, view, layer.weapon) for f in range(ANIMS[anim])],
+                                  *ride_tag(layer, anim))
 
     def row(self, layer, anim, view, per):
         if self.keys is None or rendercache.OFF:
@@ -900,7 +912,7 @@ def render(layer, anim, frame, view, per, tmp, names):
             for d in layer.drapes:
                 d.rigid = ('armour_',)
         for d in layer.drapes:
-            d.frame = frame
+            d.frame, d.anim = frame, anim
             d.update(layer.fighter.W, over)
         drape.ride_clear(layer.drapes, over)   # astride, never in the horse
         CLOTH.record(layer, anim, view, frame)
