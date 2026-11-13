@@ -2267,7 +2267,6 @@
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
-   "boots_chain",
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
@@ -2318,7 +2317,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -2481,7 +2479,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -2532,7 +2529,6 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
-   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -2584,7 +2580,11 @@
    "wrap_plated"
   ],
   "e87747f68c34": [
+   "boots_chain",
    "casual_cloak_plated",
+   "cuirass_orcish",
+   "pauldrons_leather",
+   "sheath_dagger_steel_l",
    "shirt_short_round",
    "straps"
   ]
@@ -15922,8 +15922,13 @@
  },
  "pistolshot": {
   "6fc7b2d3b303": [
+   "boots_chain",
    "casual_cloak_plated",
+   "cuirass_orcish",
+   "pauldrons_leather",
+   "sheath_dagger_steel_l",
    "shirt_short_round",
+   "slung_shield_kite_adamantium",
    "straps"
   ],
   "ac824d62dc13": [
@@ -15937,7 +15942,6 @@
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
-   "boots_chain",
    "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
@@ -15988,7 +15992,6 @@
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
-   "cuirass_orcish",
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
@@ -16151,7 +16154,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -16206,7 +16208,6 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
-   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -16234,7 +16235,6 @@
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
-   "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
