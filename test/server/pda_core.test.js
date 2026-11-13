@@ -7,6 +7,7 @@ import { button, modal, formValues, countComponents, select, LIMITS, customId } 
 import {
   mintLinkCode,
   redeemLinkCode,
+  linkDeclared,
   normalCode,
   LINK_TRY_MAX,
   LINK_CODE_TTL_S,
@@ -368,6 +369,49 @@ test('PDA link: a linked moderator acts on the case cards and /mod without a DIS
   assert.match((await look()).data.content, /Only the game's moderators/, 'a frozen moderator acts in nothing');
   r.raw.prepare('UPDATE players SET frozen_until = NULL, banned_until = ? WHERE id = ?').run(r.nowS() + 3600, m.id);
   assert.match((await look()).data.content, /Only the game's moderators/);
+});
+
+test('PDA link: a moderator DISCORD_MODERATORS pairs with an account is linked on the first press, with no code - never a player, a barred account or one already linked', async () => {
+  const [quill, rook, sedge, tarn] = ['quill', 'rook', 'sedge', 'tarn'].map((username) => ({ id: snowflake(), username }));
+  const pairs = `${quill.id}:Quill,${rook.id}:Rook,${sedge.id}:Sedge,${tarn.id}:Tarn`;
+  const r = await pdaRig({ MODERATOR_HANDLES: 'Quill,Sedge,Tarn', DISCORD_MODERATORS: pairs });
+  const q = await r.registered('Quill');
+  const letters = (id) => r.raw.prepare("SELECT COUNT(*) AS n FROM server_post WHERE to_id = ? AND subject = 'Linked to Discord'").get(id).n;
+  const home = assertScreenOk(await r.press(quill, 'open:home', { message: { flags: 1 << 15 } }), 'linked home');
+  assert.match(screenText(home), /Quill/);
+  assert.doesNotMatch(screenText(home), /Link your DFO Online account/);
+  assert.equal(r.raw.prepare('SELECT discord_id FROM discord_links WHERE player_id = ?').get(q.id).discord_id, quill.id);
+  assert.equal(r.raw.prepare('SELECT dm FROM discord_links WHERE player_id = ?').get(q.id).dm, LINK_DM_DEFAULT);
+  assert.equal(letters(q.id), 1, 'the account is told');
+  await r.press(quill, 'pda:home');
+  assert.equal(letters(q.id), 1, 'told once');
+  // the pairing stands, so an unlink is made again on the next press: taking the pair out of the list is what ends it
+  await r.press(quill, 'pda:settings:unlinkyes');
+  assert.doesNotMatch(screenText(await r.press(quill, 'pda:home')), /Link your DFO Online account/);
+  // a paired account that is no moderator's, or is banned, or frozen, is not linked
+  await r.registered('Rook');
+  assert.match(screenText(await r.press(rook, 'pda:home')), /Link your DFO Online account/, 'not a moderator');
+  const s = await r.registered('Sedge');
+  r.raw.prepare('UPDATE players SET banned_until = ? WHERE id = ?').run(r.nowS() + 3600, s.id);
+  assert.match(screenText(await r.press(sedge, 'pda:home')), /Link your DFO Online account/, 'banned');
+  r.raw.prepare('UPDATE players SET banned_until = NULL, frozen_until = ? WHERE id = ?').run(r.nowS() + 3600, s.id);
+  assert.match(screenText(await r.press(sedge, 'pda:home')), /Link your DFO Online account/, 'frozen');
+  assert.equal(r.raw.prepare('SELECT COUNT(*) AS n FROM discord_links WHERE player_id = ?').get(s.id).n, 0);
+  // an account a code linked to another Discord user keeps that link
+  const t = await r.linked('Tarn');
+  assert.match(screenText(await r.press(tarn, 'pda:home')), /Link your DFO Online account/, 'a code-made link is never moved');
+  assert.equal(r.raw.prepare('SELECT discord_id FROM discord_links WHERE player_id = ?').get(t.id).discord_id, t.discordId);
+});
+
+test('PDA link: two first presses at once from a paired moderator make one link and one letter', async () => {
+  const user = { id: snowflake(), username: 'umber' };
+  const r = await pdaRig({ MODERATOR_HANDLES: 'Umber', DISCORD_MODERATORS: `${user.id}:Umber` });
+  const u = await r.registered('Umber');
+  const t = r.nowS();
+  const both = await Promise.all([linkDeclared({ ...r.ctx(), nowS: t }, r.env, user), linkDeclared({ ...r.ctx(), nowS: t + 1 }, r.env, user)]);
+  assert.ok(both.every((f) => f?.player?.id === u.id), 'each press finds the account');
+  assert.equal(r.raw.prepare('SELECT COUNT(*) AS n FROM discord_links WHERE player_id = ?').get(u.id).n, 1);
+  assert.equal(r.raw.prepare("SELECT COUNT(*) AS n FROM server_post WHERE to_id = ? AND subject = 'Linked to Discord'").get(u.id).n, 1);
 });
 
 test('PDA notices: a scan whose page is full stops before its last second, so nothing past the page is passed over; a full page of one second is taken whole', async () => {
