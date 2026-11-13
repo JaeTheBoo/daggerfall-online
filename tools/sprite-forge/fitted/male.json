@@ -21979,6 +21979,9 @@
   ]
  },
  "walk": {
+  "29ec813c08fc": [
+   "sword_orcish_short"
+  ],
   "d773c7222f5d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22455,7 +22458,6 @@
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
-   "sword_orcish_short",
    "sword_silver",
    "sword_steel",
    "tall_boots",
