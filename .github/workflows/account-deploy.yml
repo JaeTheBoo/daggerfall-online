@@ -503,6 +503,7 @@ on:
       - "src/poi/poiMesh.js"
       - "src/poi/poiImage.js"
       - "server/src/staffFeedLaw.js"
+      - "server/src/heraldBotLaw.js"
       - "src/ui/touch/touchDevice.js"
       - "src/systems/toybox/toyboxLaw.js"
       - "src/systems/toybox/toyboxItem.js"

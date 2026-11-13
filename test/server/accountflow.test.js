@@ -26,6 +26,7 @@ import { HANDLE_RE } from '../../src/net/handleShape.js';
 import { PASSWORD_MIN, PASSWORD_MAX } from '../../server-account/src/password.js';
 import { STAFF_STATUS } from '../../server-account/src/staff.js';
 import { STAFF_CHAT_STATUS } from '../../server-account/src/staffFreeze.js';   // STAFF-PANEL5-FREEZE: the Staff tab's refusals, a player's
+import { HERALD_STATUS } from '../../server-account/src/heraldBot.js';
 
 const src = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 
@@ -122,8 +123,13 @@ test('ACC1e: every refusal word the SERVICE can emit has a sentence here - walke
   // So do the journal's Activity's door and its sea: their words are the book's (server-account/journal/words.js), held
   // to it by test/server/journal_activity.test.js.
   const pda = (f) => /^pda[A-Z]\w*\.js$/.test(f) || f === 'journalDoor.js' || f === 'seaJournal.js' || f === 'seaJournalLaw.js';
+  // The herald's door answers the relay alone, never a player: its words are HERALD_STATUS's, held to it below.
+  const relayOnly = (f) => f === 'heraldBot.js';
   const files = readdirSync(new URL('../../server-account/src', import.meta.url))
-    .filter((f) => f.endsWith('.js') && !panel(f) && !pda(f)).sort();
+    .filter((f) => f.endsWith('.js') && !panel(f) && !pda(f) && !relayOnly(f)).sort();
+  const heraldSays = [...src('server-account/src/heraldBot.js').matchAll(/'(herald-[a-z-]+)'/g)].map((m) => m[1]);
+  assert.ok(heraldSays.includes('herald-no-bot') && heraldSays.includes('herald-down'), 'the herald walk found nothing - it has stopped seeing its subject');
+  assert.deepEqual(heraldSays.filter((w) => !(w in HERALD_STATUS)), [], 'the herald door can answer a word it has no status for');
   const staffSays = readdirSync(new URL('../../server-account/src', import.meta.url)).filter(panel)
     .flatMap((f) => [...src(`server-account/src/${f}`).matchAll(/error:\s*'([a-z-]+)'/g)].map((m) => m[1]));
   assert.ok(staffSays.length >= 5, 'the staff walk found nothing - it has stopped seeing its subject');
