@@ -71,6 +71,8 @@ import { getPref } from '../systems/uiPrefs.js';   // INDOOR-WATCH: the Enhanced
 import { spaceFoes, DOORWAY_DEPTH } from '../characters/foeSpacing.js';   // FOE-SPACING: the watch keeps apart   // TACT3c: past the threshold
 import { runTargetMachine, isPlayerTarget, PLAYER_TARGET, resetAllyTeamOnPlayerAttack, wireRecipient, bumpAtkCount, staticTeamOf } from '../characters/enemy/enemyTargets.js';   // AUDIT WATCH1: the wire's spellings, one home   // MT-ii   // ROAD-G G1: MakeEnemyHostileToAttacker's entity-side half, for the watch too
 import { ledDoorOf, ledWatchNumberOf } from '../systems/ledDoor.js';
+import { ledKind } from './gsLedHost.js';
+import { unservedBody } from '../systems/loot/serverBodies.js';
 import { applyDamageToNonPlayer, spawnEnemyLoot, windupDoor, tellCues, landBlowEffect, playFoeVoice } from './hostCombat.js';   // MT-ii: EnemyAttack.ApplyDamageToNonPlayer; TELL1: the poise door
 import { TELL } from '../ai/tells.js';   // TELL1: the breaking blow's shove
 import { stampWonWeapons } from '../systems/loot/lootRarity.js';   // SIGIL1: a body's weapons won online
@@ -1016,7 +1018,9 @@ export function createCityGuards({ renderer, collider, fetchBytes, getTexture, u
       rollCorpseKit(g.entity, { rolls: rand, luck: liveStat(playerEntity, 'luck') });   // KIT-ROLL: a watchman's kit on the plain ladder, before the sigils and the chime read the body (a peer's kill, or a DEFENDER's death by a monster or a fall, left it bare above - AUDIT 625 L7)
       stampWonWeapons(g.entity.items, 1, { rolls: rand });   // SIGIL1: a body's Magic+ weapons won online may carry a sigil (the watch is never a party's fight)
       raiseEnemyDeath(g.entity, { rolls: rand, luck: liveStat(playerEntity, 'luck') });
-      _led?.fell?.(g);   // a watchman the game server holds: his body's list is the server's roll, never this page's (scenes/gsBodyHost.js)
+      // a watchman the game server holds: his body's list is the server's roll (scenes/gsBodyHost.js); one it should
+      // have held and did not leaves no roll of this page's either (systems/loot/serverBodies.js)
+      if (!_led?.fell?.(g) && ledKind(g)) unservedBody(g.entity);
       // G4 (HandleAttackFromSource, verbatim): killing the city watch
       // IS Murder, and CG2 landed the second half -
       // DaggerfallEntityBehaviour.cs:267's

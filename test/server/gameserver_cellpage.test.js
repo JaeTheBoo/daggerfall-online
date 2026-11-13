@@ -17,7 +17,11 @@ import { colliderOfPlace } from '../../game-server/src/places.js';
 import { PlayerMotor } from '../../src/player/motor.js';
 import { createExteriorFoes } from '../../src/scenes/exteriorFoes.js';
 import { createCityGuards } from '../../src/scenes/cityGuards.js';
-import { ledNumberOf } from '../../src/systems/ledDoor.js';
+import { ledNumberOf, setCellsServed, setStoodRoom } from '../../src/systems/ledDoor.js';
+import { setActHome } from '../../src/systems/realmActs.js';
+import { bossTraitMask } from '../../src/systems/bossTraits.js';
+import { rollContainerBase } from '../../src/scenes/roomBaseRoll.js';
+import { asOnlinePage } from '../../game-server/src/lootRolls.js';
 import { FOES_STALE_MS, mintSharedStamp } from '../../src/net/wire.js';
 import { createGsShadowHost, worldMetres, CLOSE_ROOM_SHUT } from '../../src/scenes/gsShadowHost.js';
 import { _resetServedSwings } from '../../src/scenes/gsBlowHost.js';
@@ -71,7 +75,7 @@ function craftMonsterBsa(records) {
   }
   return out;
 }
-const bsa = craftMonsterBsa([['ENEMY000.CFG', craftCfg()]]);
+const bsa = craftMonsterBsa([['ENEMY000.CFG', craftCfg()], ['ENEMY007.CFG', craftCfg()]]);
 const stubTex = { getSize: () => ({ width: 64, height: 100 }), getScale: () => ({ width: 0, height: 0 }), recordCount: 8, getFrameCount: () => 1 };
 const playerEntity = () => ({
   level: 1, reflexes: 2, health: 500, maxHealth: 500, magicka: 50, maxMagicka: 50, fatigue: 100, maxFatigue: 100, skills: new Array(40).fill(20), skillUses: new Array(40).fill(0), items: [], activeEffects: [],
@@ -162,6 +166,13 @@ function joined(t, { reach = 'all', room = CELL, placeOf = (key) => fieldLevel(f
   const session = { room, id: ME, mintToken: async () => 'tok' };
   const said = [];
   const host = createGsShadowHost(motor, () => session, modes, { url: 'ws://gs:8790', WebSocketImpl: Bridge, now: () => clock.now, log: (l) => said.push(l), entity: pe }, world);
+  // The page leaves its room when the test ends, pass or fail: a report its health owes would else wait on a
+  // clock that has stopped, and its timer would hold the process open.
+  t.after(() => {
+    session.room = null;
+    clock.now += 60_000;
+    motor.update(1 / 60, IDLE, 0);
+  });
   /** One frame of the page, `ms` later. The room steps after it when its own tick is due: twenty a second, so a
    *  page running short frames sends several before the server reads any. */
   let steppedAt = -Infinity;
@@ -818,5 +829,158 @@ test('cell, both ends: a watchman the player fells carries the server’s list f
   assert.equal(room.foes.loot._bonus(box2, { ci: 'someone', level: 1 }), null, 'and a body that carries nothing rolls no one a bonus');
   assert.equal(J.lines.some((l) => /closed:|threw/.test(l)), false, J.lines.join('\n'));
   seatLeave(J.rooms, O.seat, J.clock.now, () => {});
+  seatLeave(J.rooms, J.server.seat, J.clock.now, () => {});
+});
+
+/** A monster whose level lets it stand as an elite or a champion (a rat's does not). */
+const BEAST = 7;
+/** A page in a cell with its pool of foes stepping, ready to stand one. */
+async function cellPool(t) {
+  const J = joined(t);
+  await J.knock();
+  J.frame();
+  const room = J.rooms.get(CELL);
+  await room.foes.ready;
+  const pool = createExteriorFoes(poolRig({ playerEntity: J.pe, onPlayerHurt: () => {} }));
+  pool.setNet(relayNet());
+  const senses = { candidates: () => [], playerEntity: J.pe, playerHeight: 1.8, playerCrouching: false, playerInvisible: false, movingLessThanHalfSpeed: true };
+  const me = [...J.motor.pos];
+  pool.update(0.001, me, [me[0], me[1] + 1.6, me[2]], senses);
+  J.frame();
+  /** The foe stood at `at` with `how`, held by the server; answers it, the server's copy and its ask. */
+  const stand = async (type, at, how = {}) => {
+    const f = await pool.spawnFoe(type, at, { feetGiven: true, ...how });
+    f.ai.isHostile = true;
+    await held(J, pool, f, me, senses);
+    assert.ok(f._gs != null, `the server holds it\n${J.lines.join('\n')}\n${J.said.join('\n')}`);
+    J.frame(50);
+    J.frame(100);
+    const ask = J.server.sock.sent.filter((s) => s.t === 'stand').find((s) => s.n === ledNumberOf(f));
+    return { f, theirs: room.foes.rest.get(f._gs), ask };
+  };
+  /** My blows until the server calls `f`'s death, then the frames that bring its body's list. */
+  const fell = (f) => {
+    const theirs = room.foes.rest.get(f._gs);
+    theirs.entity.health = 0.001;
+    for (let k = 0; k < 60 && !theirs.dead; k++) {
+      J.frame(1500);
+      pool.resolvePlayerHit(weaponOver([f]), [me[0], me[1] + 1.6, me[2]], [1, 0, 0], me, () => true, () => {});
+    }
+    assert.equal(theirs.dead, true, J.lines.join('\n'));
+    const box = room.foes.loot.boxes.get(`enc:${f._gs}`);
+    J.frame(150);
+    J.frame(150);
+    return box;
+  };
+  return { J, room, pool, me, stand, fell };
+}
+
+test('cell, both ends: an elite and a champion the page stands are held as what they are: the server wears the page’s marks, and rolls each body’s list by them', { skip }, async (t) => {
+  const { J, room, me, stand, fell } = await cellPool(t);
+  const plain = await stand(BEAST, [me[0] + 0.8, me[1], me[2]]);
+  const elite = await stand(BEAST, [me[0], me[1], me[2] + 0.8], { eliteFoe: true });
+  const champ = await stand(BEAST, [me[0] - 0.8, me[1], me[2]], { champion: 1 });
+  // the asks: a plain foe names no mark, an elite its traits, a champion its trait
+  assert.deepEqual([plain.ask.z, plain.ask.cp, plain.ask.bt], [undefined, undefined, undefined]);
+  assert.equal(elite.f.entity.eliteFoe, true);
+  assert.deepEqual([elite.ask.z, elite.ask.bt, elite.ask.cp], [1, bossTraitMask(elite.f.entity.bossTraits), undefined]);
+  assert.equal(champ.f.entity.champion, 'stalwart', 'the page stood a Stalwart');
+  assert.deepEqual([champ.ask.cp, champ.ask.z], [1, undefined]);
+  // the server's copies wear them: an elite's five times and its traits, a Stalwart's three times
+  assert.deepEqual([plain.theirs.entity.eliteFoe ?? false, plain.theirs.entity.champion ?? null, plain.theirs.marks ?? null], [false, null, null]);
+  assert.deepEqual([elite.theirs.entity.eliteFoe, elite.theirs.entity.healthMult, elite.theirs.entity.bossTraits, elite.theirs.marks], [true, 5, elite.f.entity.bossTraits, { elite: true, champion: null }]);
+  assert.deepEqual([champ.theirs.entity.champion, champ.theirs.entity.healthMult, champ.theirs.marks], ['stalwart', 3, { elite: false, champion: 1 }]);
+  // one health, the server's
+  assert.deepEqual([elite.f.entity.maxHealth, champ.f.entity.maxHealth], [elite.theirs.entity.maxHealth, champ.theirs.entity.maxHealth]);
+  // the elite's body: the server's roll for an elite, never a plain foe's and never the page's
+  elite.f.entity.items.push({ ...PAGE_ROLL });
+  const box = fell(elite.f);
+  const asPlain = asOnlinePage(() => rollContainerBase(room.foes.loot.place, { foe: { entity: elite.theirs.entity, mobileType: BEAST, src: undefined, eliteFoe: false } }, box.base.name, box.terms));
+  assert.ok(box.base.items.length > asPlain.items.length && box.base.h !== asPlain.h, `an elite’s list holds more than a plain foe’s: ${box.base.items.length} and ${asPlain.items.length}`);
+  assert.deepEqual(elite.f.entity.items.map((it) => it.name), box.base.items.map((it) => it.name), `the server’s list lies on it\n${J.lines.join('\n')}`);
+  assert.equal(J.lines.some((l) => /closed:|threw/.test(l)), false, J.lines.join('\n'));
+  seatLeave(J.rooms, J.server.seat, J.clock.now, () => {});
+});
+
+test('cell, both ends: a quest’s foe is held, its body is its asker’s alone, and its quest’s own pieces lie on it beside the server’s list and are taken with no claim', { skip }, async (t) => {
+  const { J, room, pool, me, stand, fell } = await cellPool(t);
+  const O = await otherSeat(J);
+  const { f: rat, theirs, ask } = await stand(0, [me[0] + 0.8, me[1], me[2]], { questMarker: true });
+  assert.deepEqual([rat._questMarker, ask.q, theirs.quest], [true, 1, true]);
+  // the quest gives its foe a letter to carry, as its machine does while the foe stands
+  // (marked by the quest's key alone: the window's own rule for a quest's item asks the quest machine, which no test has)
+  const letter = { ...DAGGER, name: 'Letter', questKey: 'q|1|_letter_' };
+  rat.entity.items.push({ ...PAGE_ROLL }, letter);
+  const canon = `enc:${rat._gs}`;
+  theirs.entity.health = 0.001;
+  for (let k = 0; k < 60 && !theirs.dead; k++) {
+    J.frame(1500);
+    pool.resolvePlayerHit(weaponOver([rat]), [me[0], me[1] + 1.6, me[2]], [1, 0, 0], me, () => true, () => {});
+  }
+  assert.equal(theirs.dead, true, J.lines.join('\n'));
+  // the page's own death chain may name a piece anew, so the quest's piece is told by its key
+  const label = (it) => (it.questKey ? 'the letter' : it.name);
+  assert.deepEqual([rat.entity.items.map(label), rat.corpseDisabled === true], [['the letter'], false], 'the quest’s piece stays as the foe falls, and the body is open for it');
+  const box = rollOf(room, canon);
+  assert.equal(box.only, 'acct');
+  J.frame(150);
+  J.frame(150);
+  assert.deepEqual(rat.entity.items.map(label), ['Dagger', 'Gold Pieces', 'the letter']);
+  assert.equal(JSON.stringify(O.heard.filter((s) => s.t === 'loot')).includes(canon), false, 'no other seat hears of its body');
+  // the letter is the quest's to give: taken with no claim, and the dagger by one
+  const w = lootWindow({ entity: J.pe });
+  const take = (choose) => {
+    pool.takeLoot(pool.corpseKeyOf(rat), () => {}, (hooks) => w.open(hooks));
+    const got = w.take(choose);
+    w.close();
+    return got;
+  };
+  const claims = () => J.server.sock.sent.filter((s) => s.t === 'claim').length;
+  assert.ok(take((it) => !!it.questKey));
+  assert.deepEqual([claims(), J.pe.items.map(label)], [0, ['the letter']]);
+  assert.ok(take((it) => it.name === 'Dagger'));
+  assert.equal(claims(), 1);
+  J.frame(100);
+  J.frame(100);
+  assert.deepEqual([J.pe.items.map(label).sort(), rat.entity.items.map(label)], [['Dagger', 'the letter'], ['Gold Pieces']]);
+  seatLeave(J.rooms, O.seat, J.clock.now, () => {});
+  seatLeave(J.rooms, J.server.seat, J.clock.now, () => {});
+});
+
+test('cell, both ends: a foe that falls before the server holds it leaves no roll of the page’s while a realm character plays, and its quest’s piece stays', { skip }, async (t) => {
+  t.after(() => {
+    setActHome(null);
+    setCellsServed(true);
+    setStoodRoom(null);
+  });
+  const { J, pool, me } = await cellPool(t);
+  const letter = { ...DAGGER, name: 'Letter', questItem: true, questKey: 'q|1|_letter_' };
+  /** A rat stood and felled by the page at once: its ask is on its way, and the server holds nothing of it yet.
+   *  Answers what its body holds: the quest's letter, and how many pieces of the page's own roll. */
+  const felled = async () => {
+    const rat = await pool.spawnFoe(0, [me[0] + 0.8, me[1], me[2]], { feetGiven: true });
+    assert.equal(rat._gs ?? null, null);
+    rat.entity.items = [{ ...PAGE_ROLL }, { ...letter }];
+    pool.damageFoe(rat, 9999, me, null, {});
+    assert.equal(rat.dead, true);
+    return [rat.entity.items.some((it) => !!it.questKey), rat.entity.items.some((it) => !it.questKey)];
+  };
+  // a character the page keeps itself has no server to wait on: its body is the page's, as ever
+  assert.deepEqual(await felled(), [true, true]);
+  // a realm character: the roll is gone, the quest's piece stays
+  setActHome({ act: async () => ({}) }, J.pe);
+  assert.deepEqual(await felled(), [true, false]);
+  // where the server says it runs no fights, the open world's bodies are the page's
+  setCellsServed(false);
+  assert.deepEqual(await felled(), [true, true]);
+  setCellsServed(true);
+  // and a raid's leader, a kind the server does not hold yet, keeps its page's list
+  const rat = await pool.spawnFoe(0, [me[0] + 0.8, me[1], me[2]], { feetGiven: true });
+  rat.entity.raidLeader = { name: 'a leader' };
+  rat.entity.items = [{ ...PAGE_ROLL }];
+  pool.damageFoe(rat, 9999, me, null, {});
+  assert.ok(rat.entity.items.length > 0, 'its page’s list stands');
+  // the kills moved the player's vitals: the clock runs on so the report they owe goes, and no timer waits on it
+  for (let i = 0; i < 4; i++) J.frame(1000);
   seatLeave(J.rooms, J.server.seat, J.clock.now, () => {});
 });

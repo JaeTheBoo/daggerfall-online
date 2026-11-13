@@ -10,6 +10,7 @@ import { roomClaimId, composeRoomView, listMovesSince, markPersonal, pieceCount 
 import { createClaimLedger } from '../systems/loot/claimLedger.js';
 import { mintSharedStamp } from '../net/wire.js';
 import { actThroughHome } from '../systems/realmActs.js';
+import { isQuestPiece } from '../systems/loot/serverBodies.js';
 
 /** How long after a foe fell here a record that says it stands is believed: one sent before the server heard of
  *  the blow that felled it says so too, and is still on its way. */
@@ -65,8 +66,10 @@ export function createGsBodies({ send, lane, entity, selfId = () => null, say = 
       list.push(piece);
       seen.set(piece, { bp, n: pieceCount(piece) });
     });
+    // what the body's quest put on it is no part of the server's list, and stays
+    const quests = body.list.filter(isQuestPiece);
     body.list.length = 0;
-    body.list.push(...list);
+    body.list.push(...list, ...quests);
     body.seen = seen;
     body.dirty = false;
     const f = body.f;
@@ -108,7 +111,7 @@ export function createGsBodies({ send, lane, entity, selfId = () => null, say = 
    * that did not go is said again under the same id.
    */
   function settle(body) {
-    const { takes, grows, puts } = listMovesSince(body.seen, body.list);
+    const { takes, grows, puts } = listMovesSince(body.seen, body.list, isQuestPiece);
     for (const g of grows) {
       g.obj.stackCount -= g.by;
       g.info.n -= g.by;
@@ -171,7 +174,7 @@ export function createGsBodies({ send, lane, entity, selfId = () => null, say = 
    *  holds nothing from here and is asked for no more, which `_gsBody` false says. */
   function release(body) {
     const f = body.f;
-    if (f.entity) f.entity.items = [];
+    if (f.entity) f.entity.items = (f.entity.items ?? []).filter(isQuestPiece);
     if (body.shut) f.corpseDisabled = false;
     if (f._gsBody === body.canon) f._gsBody = false;
     bodies.delete(body.canon);
@@ -207,10 +210,12 @@ export function createGsBodies({ send, lane, entity, selfId = () => null, say = 
       const canon = `enc:${f._gs}`;
       if (bodies.has(canon)) return bodies.get(canon).f === f;
       if (f.corpseDisabled) return false;
-      const body = { f, canon, at: now(), word: null, base: null, bonus: null, list: [], seen: new Map(), filled: false, shut: true, open: false, dirty: false, door: null };
+      const list = (f.entity.items ?? []).filter(isQuestPiece);
+      // a body that holds its quest's pieces is open for them at once; any other is shut until the list comes
+      const body = { f, canon, at: now(), word: null, base: null, bonus: null, list, seen: new Map(), filled: false, shut: !list.length, open: false, dirty: false, door: null };
       body.door = doorOf(body);
       f.entity.items = body.list;
-      f.corpseDisabled = true;
+      if (body.shut) f.corpseDisabled = true;
       f._gsBody = canon;
       bodies.set(canon, body);
       fill(body);

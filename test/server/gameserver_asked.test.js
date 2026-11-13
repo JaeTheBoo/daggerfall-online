@@ -37,6 +37,18 @@ test('gs wire: an ask to stand a foe names a number, a species and feet, and any
     assert.equal(readGsStand(bad), null, JSON.stringify(bad));
 });
 
+test('gs wire: an ask may name its foe’s marks: an elite and the mask of its traits, or a champion’s trait, and whether it is a quest’s', () => {
+  const base = { t: 'stand', n: 1, m: 0, p: [1, 2, 3], ld: 1 };
+  const plain = { n: 1, t: 0, p: [1, 2, 3], y: null, gender: 'unspecified', passive: false, led: true };
+  assert.deepEqual(readGsStand({ ...base, z: 1, bt: 5 }), { ...plain, elite: true, traits: 5 });
+  assert.deepEqual(readGsStand({ ...base, z: 1 }), { ...plain, elite: true, traits: 0 }, 'an elite with no trait named');
+  assert.deepEqual(readGsStand({ ...base, cp: 3, q: 1 }), { ...plain, champion: 3, quest: true });
+  assert.deepEqual(readGsStand({ ...base, q: 1 }), { ...plain, quest: true });
+  // a mark is one word, in its own shape: an elite or a champion and never both, traits on an elite alone
+  for (const bad of [{ z: 0 }, { z: 2 }, { q: 0 }, { q: 2 }, { cp: -1 }, { cp: 1.5 }, { cp: 0x10000 }, { bt: 3 }, { z: 1, cp: 1 }, { z: 1, bt: -1 }, { z: 1, bt: 0x10000 }])
+    assert.equal(readGsStand({ ...base, ...bad }), null, JSON.stringify(bad));
+});
+
 test('asked foes: the server stands the foe a page asks for, and it is the room\'s: streamed, struck and left as a body by the server', { skip: !files }, async () => {
   const foes = await room();
   const spot = [...foes.foes[0].ai.feet];

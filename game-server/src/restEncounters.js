@@ -234,6 +234,8 @@ export class RestEncounters {
   /** The named foe built where it was asked and numbered among the room's encounters, or null where none stands. */
   async _standNamed(who, ask, seat) {
     const record = { mobileType: ask.t, gender: ask.gender, x: ask.p[0], y: ask.p[1], z: ask.p[2], spawnDistanceType: 0, ...(ask.passive ? { reaction: 'passive' } : {}) };
+    // The marks its page stood it with: an elite and its traits, or a champion's trait (dungeon/foeMarks.js).
+    if (ask.elite || ask.champion != null) record.street = { eliteFoe: ask.elite === true, traits: ask.traits ?? 0, champion: ask.champion ?? null };
     // A led foe is built at its asker's level, as that page's own spawner draws it; a walled room's at the room's.
     const led = this.room.led === true || ask.led === true;
     const level = led ? Math.max(1, Math.min(FOE_LEVEL_MAX, Math.trunc(seat.level) || this.room.playerLevel)) : this.room.playerLevel;
@@ -242,6 +244,10 @@ export class RestEncounters {
     if (!foe) return null;
     if (ask.y != null) foe.ai.yaw = ask.y;
     Object.assign(foe, { enc: true, asked: true, asker: who, askSeat: seat, askN: ask.n, led, i: ++this.seq });
+    // What it wears is what its body's list is rolled by (loot.js), and a quest's foe's body is its asker's alone.
+    const { eliteFoe, champion } = foe.entity;
+    if (eliteFoe === true || champion != null) foe.marks = { elite: eliteFoe === true, champion: champion != null ? ask.champion : null };
+    if (ask.quest) foe.quest = true;
     this.byId.set(foe.i, foe);
     this.stood++;
     return foe;

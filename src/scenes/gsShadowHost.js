@@ -21,6 +21,7 @@ import { createGsMagicHost } from './gsMagicHost.js';
 import { createGsLootHost } from './gsLootHost.js';
 import { createGsVitalsHost } from './gsVitalsHost.js';
 import { createGsLedHost } from './gsLedHost.js';
+import { setCellsServed, setStoodRoom } from '../systems/ledDoor.js';
 import { createGsPassAsk } from './gsPassAsk.js';
 import { startCombatFeel } from './combatFeelHost.js';
 import { gsSheetOf } from '../net/gsSheet.js';
@@ -109,6 +110,8 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
   if (!url) return null;
   /** Whether this server takes the open world's cells: one refusal says no, for the page's life. */
   let cells = typeof toWorld === 'function';
+  // a new host has heard nothing of the server's reach yet: the open world's fights are taken to be the server's
+  setCellsServed(true);
   const frameNow = () => roomFrame(modes, toWorld);
   const playUrl = url.endsWith('/play') ? url : `${url.replace(/\/$/, '')}/play`;
   let ws = null;
@@ -207,6 +210,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
     vitals.stop();
     led.stop();
     wsRoom = room;
+    setStoodRoom(room);
     if (!room) return;
     if (isCellRoom(room) && !cells) return;
     if (!isWorldRoom(room) && !isCellRoom(room)) return log(`[gs] ${room} is not a dungeon, a building or a cell: nothing to shadow`);
@@ -288,6 +292,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
           // the server's reach stops at the doors: the open world's fights stay the page's, and it knocks no more
           log('[gs] the server does not run the open world here');
           cells = false;
+          setCellsServed(false);
           ws = null;
           open = false;
           return;

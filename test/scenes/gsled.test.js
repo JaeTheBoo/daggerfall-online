@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { createExteriorFoes } from '../../src/scenes/exteriorFoes.js';
 import { createCityGuards } from '../../src/scenes/cityGuards.js';
 import { PLAYER_TARGET } from '../../src/characters/enemy/enemyTargets.js';
-import { createGsLedHost, ledEligible, ledNumberOf, ledWatchNumberOf, LED_NUMBERS, LED_REPORT_MS, LED_ASK_AGAIN_MS } from '../../src/scenes/gsLedHost.js';
+import { createGsLedHost, ledEligible, ledKind, ledMarks, ledNumberOf, ledWatchNumberOf, LED_NUMBERS, LED_REPORT_MS, LED_ASK_AGAIN_MS } from '../../src/scenes/gsLedHost.js';
 import { _resetServedSwings } from '../../src/scenes/gsBlowHost.js';
 import { ledDoorOf } from '../../src/systems/ledDoor.js';
 import { audio } from '../../src/systems/audio.js';
@@ -113,12 +113,20 @@ function served(pool, t, pe = playerEntity()) {
   return { sent, modes, host, numbers, step, clock, last: (kind) => sent.filter((f) => f.t === kind).at(-1) };
 }
 
-test('gs led: only a plain foe of the page\'s own is the server\'s to hold yet', () => {
+test('gs led: a foe of the page’s own is the server’s to hold where its kind is one the ask can name: plain, a quest’s, an elite or a champion', () => {
   const plain = () => ({ seq: 4, entity: {}, ai: {}, puppet: null, dead: false, companion: null });
   assert.equal(ledEligible(plain()), true);
-  for (const mark of [{ puppet: 'bob-0002' }, { dead: true }, { companion: 2 }, { isQuestFoe: true }, { _questMarker: true }])
-    assert.equal(ledEligible({ ...plain(), ...mark }), false, JSON.stringify(mark));
-  for (const mark of [{ team: 'PlayerAlly' }, { eliteFoe: true }, { champion: 'swift' }, { revenant: { id: 1 } }, { zoneGiant: 0 }, { wildGiant: true }, { raidLeader: true }, { bout: {} }, { staffBoss: true }, { bossTraits: ['ward'] }])
+  // not this page's to ask for, or not standing: its kind may still be one the server holds
+  for (const mark of [{ puppet: 'bob-0002' }, { dead: true }]) assert.deepEqual([ledEligible({ ...plain(), ...mark }), ledKind({ ...plain(), ...mark })], [false, true], JSON.stringify(mark));
+  for (const mark of [{ companion: 2 }, { defender: true }]) assert.deepEqual([ledEligible({ ...plain(), ...mark }), ledKind({ ...plain(), ...mark })], [false, false], JSON.stringify(mark));
+  // a quest's foe, an elite with the trait it drew, a champion: held, and named in the ask
+  assert.deepEqual([ledEligible({ ...plain(), isQuestFoe: true }), ledMarks({ ...plain(), isQuestFoe: true })], [true, { q: 1 }]);
+  assert.deepEqual([ledEligible({ ...plain(), _questMarker: true }), ledMarks({ ...plain(), _questMarker: true })], [true, { q: 1 }]);
+  assert.deepEqual([ledEligible({ ...plain(), entity: { eliteFoe: true, bossTraits: ['warded', 'frostproof'] } }), ledMarks({ ...plain(), entity: { eliteFoe: true, bossTraits: ['warded', 'frostproof'] } })], [true, { z: 1, bt: 5 }]);
+  assert.deepEqual([ledEligible({ ...plain(), entity: { champion: 'stalwart' } }), ledMarks({ ...plain(), entity: { champion: 'stalwart' } })], [true, { cp: 1 }]);
+  assert.deepEqual(ledMarks(plain()), {});
+  // a kind whose terms no ask names yet stays the page's own
+  for (const mark of [{ team: 'PlayerAlly' }, { revenant: { id: 1 } }, { zoneGiant: 0 }, { wildGiant: true }, { raidLeader: true }, { eliteFoe: true, raidLeader: {} }, { bout: {} }, { staffBoss: true }, { eliteFoe: true, staffBoss: {} }, { villainHunter: true }, { bossTraits: ['warded'] }])
     assert.equal(ledEligible({ ...plain(), entity: mark }), false, JSON.stringify(mark));
   assert.equal(ledEligible({ ...plain(), entity: { bossTraits: [] } }), true);
   assert.equal(ledEligible(null), false);
@@ -399,4 +407,36 @@ test('gs led: a puppet that lies dead here waits for the server’s word of its 
   step();
   assert.deepEqual([unlisted._gs, unlisted._gsBody, unlisted.corpseDisabled, unlisted.entity.items.length, host.door.held(body)], [9, 'enc:9', true, 0, true]);
   assert.equal(sent.some((f) => f.t === 'gone'), false, 'a puppet’s foe is its owner’s to take down');
+});
+
+test('gs led: a held foe promoted after its ask is let go, and asked for again where its new kind is one the server holds', async (t) => {
+  const pe = playerEntity();
+  const pool = createExteriorFoes(poolRig({ playerEntity: pe }));
+  const S = served(pool, t, pe);
+  const me = [110, 0, 210];
+  S.host.welcome(true, ROOM);
+  S.step(0, me);
+  const stands = () => S.sent.filter((f) => f.t === 'stand');
+  const step = () => S.step((S.clock.now += LED_REPORT_MS), me);
+  /** A rat the server holds under number `i`. */
+  const heldRat = async (at, i) => {
+    const rat = await pool.spawnFoe(0, at, { feetGiven: true });
+    S.host.stood({ t: 'stood', n: stands().at(-1).n, i });
+    assert.equal(S.host.door.held(rat), true);
+    return rat;
+  };
+  // a raid crowns one once it stands: no ask names a leader, so the server's plain copy goes and the foe is the page's
+  const leader = await heldRat([111, 0, 210], 4);
+  leader.entity.raidLeader = { name: 'the leader' };
+  step();
+  assert.deepEqual([S.last('gone'), S.host.door.held(leader), leader._gs ?? null], [{ t: 'gone', i: 4 }, false, null]);
+  step();
+  assert.equal(stands().length, 1, 'and it is not asked for again');
+  // a quest takes another as its own after it stood: let go, then asked for again by its mark
+  const quests = await heldRat([112, 0, 210], 5);
+  quests._questMarker = true;
+  step();
+  assert.deepEqual([S.last('gone'), S.host.door.held(quests)], [{ t: 'gone', i: 5 }, false]);
+  step();
+  assert.deepEqual([stands().length, stands().at(-1).q, stands().at(-1).n], [3, 1, ledNumberOf(quests)]);
 });

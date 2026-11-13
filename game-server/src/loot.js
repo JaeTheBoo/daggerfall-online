@@ -230,6 +230,8 @@ export class RoomLoot {
     // A watchman's body is his asker's alone, as his page's is, and carries his kit only for an asker who felled
     // him: a body another hand felled, or none, carries nothing.
     if (isWatchman(foe)) Object.assign(this.boxes.get(canon), { only: foe.asker, bare: (foe.killedBy?.account ?? foe.killedBy ?? null) !== foe.asker });
+    // A quest's foe is its quest's: its body is its asker's alone, as its page keeps it.
+    if (foe.quest === true) this.boxes.get(canon).only = foe.asker;
   }
 
   /** A body's stored pieces: what reached its foe alive (lifeAdds.js), the rule a client host's birth says them by. */
@@ -266,7 +268,7 @@ export class RoomLoot {
     const foe = box.holder.foe;
     let holder = { pile: box.holder.pile };
     if (foe) {
-      const mark = foe.enc ? null : this.markOf(foe);
+      const mark = foe.enc ? (foe.marks ?? null) : this.markOf(foe);
       const src = mark ? { ...foe.src, champion: mark.champion ?? undefined, eliteFoe: mark.elite } : foe.src;
       holder = { foe: { entity: foe.entity, mobileType: foe.t, src, eliteFoe: !!mark?.elite } };
     }

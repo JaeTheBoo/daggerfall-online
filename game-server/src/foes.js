@@ -53,7 +53,7 @@ import { take } from './bucket.js';
 import { entityIsParalyzed } from '../../src/systems/effects.js';
 import { RoomShots } from './shots.js';
 import { spellFlight } from './spellFlight.js';
-import { wearDungeonMarks } from '../../src/systems/dungeon/foeMarks.js';
+import { wearDungeonMarks, wearStreetMarks } from '../../src/systems/dungeon/foeMarks.js';
 import { bossStrikeAt, bossTakeAt, bossClockS, bossTraitsTick } from '../../src/systems/bossTraits.js';
 import { traitWire, traitWireKey } from '../../src/scenes/foeTraitsHost.js';
 import { rollAtSeat } from './seatRolls.js';
@@ -231,6 +231,8 @@ export class RoomFoes {
     const entity = makeEnemyEntity(e.mobileType, basics, career, playerLevel, this.rolls);
     // Its marks, before its kit, as the client's build puts them on: its health, its traits and its speed.
     if (worn) wearDungeonMarks(entity, worn);
+    // A foe of the street stood on its page's ask wears the marks that page named, by the street's own rule.
+    if (e.street) wearStreetMarks(entity, e.street);
     // Its kit, as the client's build puts it on (spawnEnemyLoot): a class foe's weapon, armour and poison are its
     // blow and its guard. Its body's list is rolled apart (loot.js), and a piece past its kit reached it alive.
     entity.items = [];

@@ -55,6 +55,8 @@ import { TELL } from '../ai/tells.js';   // TELL1: the breaking blow's shove
 import { validLootList } from '../systems/loot/loot.js';   // WORLD4's projection: a foe's pile handed to its heir
 import { foeHandoverFrames } from '../world/foeHandover.js';
 import { peerHanded } from '../systems/peerWord.js';   // SS3: a bound piece never rides a peer's word; HACKED-GOLD: nor a letter of credit (systems/peerWord.js)
+import { ledKind } from './gsLedHost.js';
+import { unservedBody } from '../systems/loot/serverBodies.js';
 import { createBodyLoot } from './bodyLootHost.js';   // OUTDOOR-LOOT: a foe's body is one list, taken by claims its owner judges (the block this pool wires)
 import { TAKE_WINDOW_MS } from '../net/bodyLoot.js';
 import { calculateAttackDamage, meleeHitConnects, MELEE_HIT_YAW_DEG, chooseEnemyWeapon, dropWeaponIfTargetImmune, enemyWeightClassicUnits, weaponKnockbackSpeed, weaponKnockbackApplies, enemyLanguageSkill, calculateEnemyPacification } from '../combat/formulas.js';   // AUDIT 24 (wave 42): pacification
@@ -1117,7 +1119,9 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
       // TrackLooseObject runs INSIDE CreateEnemyCorpseMarker, so the
       // pixel is read at the death, not when the texture lands.
       mintCorpse(f);   // WORLD6b: one home for the body, a puppet's too
-      _led?.fell?.(f);   // a foe the game server holds: its body's list is the server's roll, never this page's (scenes/gsBodyHost.js)
+      // a foe the game server holds: its body's list is the server's roll (scenes/gsBodyHost.js); one it should have
+      // held and did not leaves no roll of this page's either (systems/loot/serverBodies.js)
+      if (!_led?.fell?.(f) && ledKind(f)) unservedBody(f.entity);
       return;
     }
     // C15 knockback, WeaponManager.cs:578-581. AUDIT 24 (wave 38): this

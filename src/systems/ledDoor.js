@@ -2,6 +2,7 @@
 // server holds (scenes/gsLedHost.js). A pool says it is stepping and is answered the door to those foes, or none. So
 // no scene hands a pool its door, and the host finds the pools that are stepping where the player is: a building's
 // pools step only in the building, the open world's only outside.
+import { isCellRoom } from '../net/wire.js';
 
 /** A pool's own asks are numbered in a half of the ask's range (net/gsWire.js GS_STAND_NUMBER_MAX), so two pools of
  *  one room never share a number. */
@@ -11,6 +12,23 @@ export const LED_NUMBERS = 32767;
 export const ledNumberOf = (f) => (f.seq % LED_NUMBERS) + 1;
 /** A watchman's ask number: his own number in the watch's pool, in the upper half. */
 export const ledWatchNumberOf = (g) => LED_NUMBERS + 1 + (g.id % LED_NUMBERS);
+
+/** Whether the game server runs the open world's fights: false once it has said its reach stops at the doors. */
+let cellsServed = true;
+/** The game server's word on the open world: it runs its fights, or it does not (scenes/gsShadowHost.js). */
+export const setCellsServed = (on) => {
+  cellsServed = on !== false;
+};
+/** Whether the game server holds foes in room `key`, as far as this page was told: a building's room, and a cell
+ *  of the open world unless the server said it runs none. */
+export const serverHoldsFoesIn = (key) => typeof key === 'string' && (key.startsWith('interior:') || (cellsServed && isCellRoom(key)));
+/** The room the player's body stands in, as the game server's socket is told it, or null with no game server. */
+let stoodRoom = null;
+export const setStoodRoom = (room) => {
+  stoodRoom = typeof room === 'string' ? room : null;
+};
+/** Whether the game server holds foes in the room the player stands in. */
+export const serverHoldsFoesHere = () => serverHoldsFoesIn(stoodRoom);
 
 /** The host of the held foes while one is live, or null. */
 let host = null;

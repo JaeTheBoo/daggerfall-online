@@ -2,7 +2,7 @@
 // A dungeon foe's marks, worn on its entity. The client's dungeon build and the game server's room build both call
 // this one rule, so a marked foe has the same health, traits and speed on every machine that builds it. Pure.
 import { promoteEliteFoe } from '../eliteFoes.js';
-import { eliteTraits } from '../bossTraits.js';
+import { eliteTraits, giveBossTraits, bossTraitsOfMask, bossTraitsMost } from '../bossTraits.js';
 import { applyChampion } from '../champions.js';
 import { scaleSuperFoe } from '../../world/superDungeon/sdDungeon.js';
 import { ELITE_HEALTH_SCALE, ELITE_DAMAGE_SCALE } from '../../world/spawnedDungeons.js';
@@ -41,4 +41,19 @@ export function wearDungeonMarks(entity, e) {
   entity.elite = true;
   // An Elite dungeon's champion: its scale on the dungeon's.
   applyChampion(entity, e.champion);
+}
+
+/**
+ * Puts the marks of a foe of the street or a building on the foe the game server just built for its page's ask, as
+ * that page's own build wears them (scenes/exteriorFoes.js spawnFoe). `e.eliteFoe` an elite, with the traits its
+ * page drew (`e.traits`, their mask); else `e.champion` a champion's trait index. The page named the mark, so the
+ * elite's level floor is not asked again: a kind that can never stand as one is still refused.
+ * @param {any} entity @param {{ eliteFoe?: boolean, traits?: number, champion?: number|null }} e
+ */
+export function wearStreetMarks(entity, e) {
+  if (e?.eliteFoe && entity && promoteEliteFoe(entity, { checkLevel: false })) {
+    giveBossTraits(entity, bossTraitsOfMask(e.traits ?? 0, bossTraitsMost(false)));
+    return;
+  }
+  applyChampion(entity, e?.champion);
 }

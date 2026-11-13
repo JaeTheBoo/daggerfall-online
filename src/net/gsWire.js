@@ -188,6 +188,9 @@ export function readGsHit(/** @type {any} */ frame) {
 /** The highest number an ask to stand a foe carries, and the highest species it names. */
 export const GS_STAND_NUMBER_MAX = 0xffff;
 export const GS_STAND_SPECIES_MAX = 0xffff;
+/** The highest champion's trait and the highest mask of an elite's traits an ask names. The server's own rules
+ *  (systems/champions.js, systems/bossTraits.js) drop a trait they do not know. */
+export const GS_STAND_MARK_MAX = 0xffff;
 /**
  * A page's ask that the server stand a foe of its own in a room the server runs (`stand`): the ask's number `n`,
  * which the answer carries, the species `m`, the feet `p` in the room's frame, a facing `y`, a gender `g` (1 female,
@@ -203,8 +206,14 @@ export function readGsStand(/** @type {any} */ frame) {
   if (frame.g != null && frame.g !== 0 && frame.g !== 1) return null;
   if (frame.pc != null && frame.pc !== 1) return null;
   if (frame.ld != null && frame.ld !== 1) return null;
+  // The marks the page stood it with: `z` 1 an elite and `bt` the mask of its traits, or `cp` a champion's trait;
+  // `q` 1 a quest's foe, whose body is its asker's alone. A foe is an elite or a champion, never both.
+  if ((frame.z != null && frame.z !== 1) || (frame.q != null && frame.q !== 1)) return null;
+  if ([frame.cp, frame.bt].some((v) => v != null && !(count(v) && v <= GS_STAND_MARK_MAX))) return null;
+  if (frame.z === 1 ? frame.cp != null : frame.bt != null) return null;
+  const marks = frame.z === 1 ? { elite: true, traits: frame.bt ?? 0 } : frame.cp != null ? { champion: frame.cp } : {};
   const gender = frame.g === 1 ? 'female' : frame.g === 0 ? 'male' : 'unspecified';
-  return { n: frame.n, t: frame.m, p: [frame.p[0], frame.p[1], frame.p[2]], y: frame.y ?? null, gender, passive: frame.pc === 1, led: frame.ld === 1 };
+  return { n: frame.n, t: frame.m, p: [frame.p[0], frame.p[1], frame.p[2]], y: frame.y ?? null, gender, passive: frame.pc === 1, led: frame.ld === 1, ...marks, ...(frame.q === 1 ? { quest: true } : {}) };
 }
 
 /** Whether `n` numbers one of a room's encounters. */

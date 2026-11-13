@@ -11,6 +11,8 @@ import { ENEMY_BASICS } from '../characters/enemy/enemyBasics.js';
 import { setLedHost, ledPools, LED_NUMBERS, ledNumberOf, ledWatchNumberOf } from '../systems/ledDoor.js';
 import { isCellRoom } from '../net/wire.js';
 import { createGsBodies } from './gsBodyHost.js';
+import { bossTraitMask } from '../systems/bossTraits.js';
+import { championIndex } from '../systems/champions.js';
 import { setMidScreenText } from '../ui/midScreenText.js';
 
 export { LED_NUMBERS, ledNumberOf, ledWatchNumberOf };
@@ -23,18 +25,29 @@ export const LED_ASK_AGAIN_MS = 2_000;
 export const LED_ASK_AGAIN_MOST_MS = 30_000;
 
 /**
- * Whether a foe is plain enough for the server to hold yet: an encounter's own or a watchman, with no quest, no
- * master, no feud and no mark that changes its sheet. The server builds a held foe from its kind alone, so one that
- * an elite's, a champion's, a revenant's or a boss's terms have changed stays the page's own until the server is told
- * those terms.
+ * Whether a foe is of a kind the server holds: an encounter's own, a quest's foe or a watchman, plain or standing
+ * as an elite or a champion. The server builds a held foe from its kind and the marks its ask names (`ledMarks`), so
+ * one whose sheet a master, a feud, a raid, a bout or a zone has changed stays the page's own until the server is
+ * told those terms. Boss traits are an elite's own: on any other foe they are a mark the ask cannot name.
  */
-export function ledEligible(f) {
+export function ledKind(f) {
   const e = f?.entity;
-  if (!f || !e || f.puppet || f.dead || f.companion != null || f.isQuestFoe || f._questMarker || f.defender) return false;
+  if (!f || !e || f.companion != null || f.defender) return false;
   // a team that is not its kind's own is an ally's, or a side a spawner set
   if (e.team != null && e.team !== (ENEMY_BASICS[f.mobileType]?.team ?? 'PlayerEnemy')) return false;
-  if (e.eliteFoe || e.champion != null || e.revenant || e.zoneGiant != null || e.wildGiant || e.raidLeader || e.bout || e.staffBoss || e.villainHunter) return false;
-  return !(Array.isArray(e.bossTraits) && e.bossTraits.length > 0);
+  if (e.revenant || e.zoneGiant != null || e.wildGiant || e.raidLeader || e.bout || e.staffBoss || e.villainHunter) return false;
+  return e.eliteFoe === true || !(Array.isArray(e.bossTraits) && e.bossTraits.length > 0);
+}
+/** A foe's marks as one word, to tell when they change after its ask. */
+const markKey = (f) => JSON.stringify(ledMarks(f));
+/** Whether the server may be asked to hold this foe now: one of this page's own that stands, of a kind it holds. */
+export const ledEligible = (f) => !!f && !f.puppet && !f.dead && ledKind(f);
+/** The marks an ask names for a foe (net/gsWire.js readGsStand): an elite and its traits, or a champion's trait,
+ *  and whether it is a quest's. */
+export function ledMarks(f) {
+  const e = f.entity;
+  const cp = e.eliteFoe || e.champion == null ? -1 : championIndex(e.champion);
+  return { ...(e.eliteFoe ? { z: 1, bt: bossTraitMask(e.bossTraits) } : cp >= 0 ? { cp } : {}), ...(f.isQuestFoe || f._questMarker ? { q: 1 } : {}) };
 }
 
 /** The mode a room's pools step in: a building's room is the interior's, a cell of the open world the exterior's.
@@ -96,8 +109,9 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
       if (!p) return false;
       const n = pool.numberOf(f);
       if (asked.has(n)) return false;
-      const frame = { t: 'stand', n, m: f.mobileType, p, y: f.ai.yaw ?? 0, g: f.gender === 'female' ? 1 : 0, ...(f.ai.isHostile === false ? { pc: 1 } : {}), ld: 1 };
+      const frame = { t: 'stand', n, m: f.mobileType, p, y: f.ai.yaw ?? 0, g: f.gender === 'female' ? 1 : 0, ...(f.ai.isHostile === false ? { pc: 1 } : {}), ld: 1, ...ledMarks(f) };
       if (!send(frame)) return false;
+      f._gsMarks = markKey(f);
       f._gsAsk = n;
       f._gsPool = pool;
       asked.set(n, f);
@@ -255,6 +269,11 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
           // my own foe fell or was taken down here: the server forgets it; a puppet's is its owner's to say
           if (f._gsOwn) send({ t: 'gone', i });
           bodies.forget(f);
+          letGo(f);
+        } else if (f._gsOwn && !f.dead && (!ledKind(f) || markKey(f) !== f._gsMarks)) {
+          // promoted after its ask (a raid's leader, a bout's fighter, a named beast): the server's copy is not
+          // this foe any more. It is let go, and asked for again where its kind is one the server holds.
+          send({ t: 'gone', i });
           letGo(f);
         } else if (f._gsOwn && !f.dead) rows.push([i, ...inRoom(f.ai.feet), f.ai.yaw ?? 0]);
       }

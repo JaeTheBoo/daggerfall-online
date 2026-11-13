@@ -1194,18 +1194,30 @@ foe's first meeting with a seat, and a mentor's checks allocate its overlay.
 `roomAccepted`), with no walls (`levels.js` `fieldLevel`).
 
 **A held foe.** In a building and in a cell the page stands and steps its own foes, and the server holds each
-plain one (`game-server/src/ledFoes.js`, `src/scenes/gsLedHost.js`). The page asks (`stand` with `ld`). The server
-builds the foe from its kind at the asker's level, and holds its sheet and its health. The page says where its
+one of a kind it holds (`game-server/src/ledFoes.js`, `src/scenes/gsLedHost.js`). The page asks (`stand` with `ld`).
+The server builds the foe from its kind and the marks the ask names, at the asker's level, and holds its sheet and
+its health. The page says where its
 held foes stand (`led`, each `LED_REPORT_MS`). A swing that reaches one goes up unrolled (`hit`), and the server's
 `blow` is what lands. When a held foe's blow at the player comes due the page asks (`swing`), and the server's
 `harm` is what lands. The server calls the death.
 
-**Which foes.** `ledEligible`: an encounter's own foe or a watchman, with no quest, no master and no mark that
-changes its sheet. Any other foe is the page's own, as it always was.
+**Which foes.** `ledKind`: an encounter's own foe, a quest's foe or a watchman, plain or standing as an elite or a
+champion. A revenant, a giant of the zone, a raid's leader, a bout's fighter, a staff boss, a villain's hunter, a
+town's defender, an ally and a companion are each the page's own, as they always were: no ask names their terms.
+
+**The marks.** An ask names what its foe stands as (`ledMarks`, `gsWire.js` `readGsStand`): `z` an elite with `bt`
+the mask of the traits its page drew, or `cp` a champion's trait, and `q` a quest's foe. The server wears them by
+the street's own rule (`src/systems/dungeon/foeMarks.js` `wearStreetMarks`), so its copy has an elite's or a
+champion's health, blows and traits. It rolls the body's list by them (`loot.js` `_base`), as it does a dungeon's
+marked foe. A quest's foe's body is its asker's alone (`only`). The marks are the page's word.
+
+**A foe promoted after its ask.** A raid crowns its leader, a bout tags its fighter and a quest may take a foe once
+it stands, after the ask has gone. Each report compares a held foe's kind and marks with its ask's. One that
+changed is let go (`gone`), and asked for again where its kind is still one the server holds.
 
 **When a foe is asked for.** The server places a foe by its asker's body. So the page asks for none until
 `LED_BODY_MS` after it first told this room where the body stands (`gsShadowHost.js`). With each report it asks
-for every plain foe it stands that the server does not hold yet. A refusal is no last word: the server refuses
+for every foe of a held kind it stands that the server does not hold yet. A refusal is no last word: the server refuses
 what it cannot place yet, and more asks than its rate. The foe is asked for again after `LED_ASK_AGAIN_MS`,
 twice as long each time, to `LED_ASK_AGAIN_MOST_MS`.
 
@@ -1247,16 +1259,28 @@ record says it died, which may come after its owner's stream does. A body first 
 **A body with no list.** The page never rolls a list in the server's place. What the page rolled for a held foe
 is gone as the foe falls, and its body waits, shut, for the server's list however long that takes. A foe can fall
 on the page alone while the server's copy stands, and then the server has no body for it: a record that says the
-foe stands, read `BODY_LIVES_AFTER_MS` or more after the fall, lets the body go. A body let go holds nothing and
-is asked for no more. When the socket closes or the page leaves the room, the server forgets the seat's held foes
-and their bodies. No claim in flight is answered, nothing comes to the pack without its verdict, and every body
-the page held holds nothing.
+foe stands, read `BODY_LIVES_AFTER_MS` or more after the fall, lets the body go. A body let go holds nothing of
+the server's and is asked for no more. When the socket closes or the page leaves the room, the server forgets the
+seat's held foes and their bodies. No claim in flight is answered, nothing comes to the pack without its verdict,
+and every body the page held is let go.
+
+**A quest's pieces.** What a quest gives its foe to carry is the quest's own (`src/systems/loot/serverBodies.js`
+`isQuestPiece`), and the character's home proves it by the quest's key. Those pieces stay on the body as the foe
+falls, beside the server's list, and through every rewrite of it. Taking one asks nothing of the game server. A
+body that holds one is open at once, and a body let go keeps them.
+
+**A foe that should have been held.** A foe of a held kind can fall with no server to hold it: before its ask was
+answered, or while the game server cannot be reached. While a realm character plays in a room the server holds
+foes in, its body keeps its quest's pieces and nothing else (`unservedBody`). The room is the one the shadow host
+told the server it stands in (`ledDoor.js` `serverHoldsFoesHere`): a building, or a cell unless the server said
+it runs none. A character the page keeps itself is untouched.
 
 **What a held foe does not close.** The page decides when its foe swings, so a changed page can keep its own foe
-from hitting it. A shaft or a spell on a held foe is the page's number, capped and counted (`ledDeclared`). A foe
-the server does not hold (`ledEligible`) is still its page's own: its body carries that page's roll, read and
-claimed through the relay. The server builds the foe from the kind the page names, with no proof of the spawn
-behind it.
+from hitting it. A shaft or a spell on a held foe is the page's number, capped and counted (`ledDeclared`). The
+server builds the foe from the kind and the marks the page names, with no proof of the spawn behind them, and
+without the scaling the page gives the wilds, the open zone or the zone's watch. A foe of a kind the server does
+not hold carries its page's own roll, read and claimed through the relay. So does every foe a page stands loose
+in a dungeon: a quest's, a searched crate's ambush, a lair's revenant.
 
 ## The wire
 

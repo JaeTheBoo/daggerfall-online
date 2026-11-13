@@ -82,15 +82,6 @@
   ]
  },
  {
-  "name": "GSBODY-a-watchmans-body-keeps-the-page-kit",
-  "file": "src/scenes/cityGuards.js",
-  "old": "      _led?.fell?.(g);   // a watchman the game server holds: his body's list is the server's roll, never this page's (scenes/gsBodyHost.js)\n",
-  "new": "",
-  "tests": [
-   "test/server/gameserver_cellpage.test.js"
-  ]
- },
- {
   "name": "GSBODY-a-watchmans-take-is-unread",
   "file": "src/scenes/cityGuards.js",
   "old": "openWindow: served.window(openWindow) });\n      served.after();\n",
@@ -253,15 +244,6 @@
   ]
  },
  {
-  "name": "GSBODY-a-foes-body-keeps-the-page-roll-a-moment",
-  "file": "src/scenes/exteriorFoes.js",
-  "old": "      _led?.fell?.(f);   // a foe the game server holds: its body's list is the server's roll, never this page's (scenes/gsBodyHost.js)\n",
-  "new": "",
-  "tests": [
-   "test/server/gameserver_cellpage.test.js"
-  ]
- },
- {
   "name": "GSBODY-a-bare-body-rolls-a-bonus",
   "file": "game-server/src/loot.js",
   "old": "    if (box.bare) return null;\n",
@@ -271,10 +253,55 @@
   ]
  },
  {
+  "name": "GSBODY-a-watchmans-body-keeps-the-page-kit",
+  "file": "src/scenes/cityGuards.js",
+  "old": "      if (!_led?.fell?.(g) && ledKind(g)) unservedBody(g.entity);\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_cellpage.test.js"
+  ]
+ },
+ {
+  "name": "GSBODY-a-foes-body-keeps-the-page-roll-a-moment",
+  "file": "src/scenes/exteriorFoes.js",
+  "old": "      if (!_led?.fell?.(f) && ledKind(f)) unservedBody(f.entity);\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_cellpage.test.js"
+  ]
+ },
+ {
+  "name": "GSBODY-an-unheld-foe-keeps-the-page-roll",
+  "file": "src/scenes/exteriorFoes.js",
+  "old": "      if (!_led?.fell?.(f) && ledKind(f)) unservedBody(f.entity);\n",
+  "new": "      _led?.fell?.(f);\n",
+  "tests": [
+   "test/server/gameserver_cellpage.test.js"
+  ]
+ },
+ {
+  "name": "GSBODY-a-kind-not-held-loses-its-list",
+  "file": "src/scenes/exteriorFoes.js",
+  "old": "if (!_led?.fell?.(f) && ledKind(f)) unservedBody(f.entity);",
+  "new": "if (!_led?.fell?.(f)) unservedBody(f.entity);",
+  "tests": [
+   "test/server/gameserver_cellpage.test.js"
+  ]
+ },
+ {
   "name": "GSBODY-a-let-go-body-keeps-its-list",
   "file": "src/scenes/gsBodyHost.js",
-  "old": "    if (f.entity) f.entity.items = [];\n",
+  "old": "    if (f.entity) f.entity.items = (f.entity.items ?? []).filter(isQuestPiece);\n",
   "new": "",
+  "tests": [
+   "test/scenes/gsbodies.test.js"
+  ]
+ },
+ {
+  "name": "GSBODY-a-let-go-body-loses-its-quests-piece",
+  "file": "src/scenes/gsBodyHost.js",
+  "old": "    if (f.entity) f.entity.items = (f.entity.items ?? []).filter(isQuestPiece);\n",
+  "new": "    if (f.entity) f.entity.items = [];\n",
   "tests": [
    "test/scenes/gsbodies.test.js"
   ]
@@ -282,10 +309,190 @@
  {
   "name": "GSBODY-a-fallen-foe-keeps-the-pages-roll",
   "file": "src/scenes/gsBodyHost.js",
-  "old": "      f.entity.items = body.list;\n      f.corpseDisabled = true;\n",
-  "new": "      f.corpseDisabled = true;\n",
+  "old": "      const list = (f.entity.items ?? []).filter(isQuestPiece);\n",
+  "new": "      const list = [...(f.entity.items ?? [])];\n",
   "tests": [
    "test/scenes/gsbodies.test.js"
+  ]
+ },
+ {
+  "name": "GSBODY-a-fallen-foe-loses-its-quests-piece",
+  "file": "src/scenes/gsBodyHost.js",
+  "old": "      const list = (f.entity.items ?? []).filter(isQuestPiece);\n",
+  "new": "      const list = [];\n",
+  "tests": [
+   "test/scenes/gsbodies.test.js"
+  ]
+ },
+ {
+  "name": "GSBODY-the-word-wipes-a-quests-piece",
+  "file": "src/scenes/gsBodyHost.js",
+  "old": "    body.list.push(...list, ...quests);\n",
+  "new": "    body.list.push(...list);\n",
+  "tests": [
+   "test/scenes/gsbodies.test.js"
+  ]
+ },
+ {
+  "name": "GSBODY-a-quests-piece-is-handed-back",
+  "file": "src/scenes/gsBodyHost.js",
+  "old": "listMovesSince(body.seen, body.list, isQuestPiece);",
+  "new": "listMovesSince(body.seen, body.list);",
+  "tests": [
+   "test/scenes/gsbodies.test.js"
+  ]
+ },
+ {
+  "name": "GSBODY-a-realm-character-is-not-asked",
+  "file": "src/systems/loot/serverBodies.js",
+  "old": "  if (!entity || !actThroughHome() || !serverHoldsFoesHere()) return false;\n",
+  "new": "  if (!entity || !serverHoldsFoesHere()) return false;\n",
+  "tests": [
+   "test/server/gameserver_cellpage.test.js"
+  ]
+ },
+ {
+  "name": "GSBODY-a-room-the-server-does-not-run-is-stripped",
+  "file": "src/systems/loot/serverBodies.js",
+  "old": "  if (!entity || !actThroughHome() || !serverHoldsFoesHere()) return false;\n",
+  "new": "  if (!entity || !actThroughHome()) return false;\n",
+  "tests": [
+   "test/server/gameserver_cellpage.test.js"
+  ]
+ },
+ {
+  "name": "GSBODY-the-open-world-is-held-though-the-server-said-no",
+  "file": "src/systems/ledDoor.js",
+  "old": "(cellsServed && isCellRoom(key))",
+  "new": "isCellRoom(key)",
+  "tests": [
+   "test/server/gameserver_cellpage.test.js"
+  ]
+ },
+ {
+  "name": "GSBODY-the-stood-room-is-not-told",
+  "file": "src/scenes/gsShadowHost.js",
+  "old": "    setStoodRoom(room);\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_cellpage.test.js"
+  ]
+ },
+ {
+  "name": "GSBODY-an-ask-names-no-mark",
+  "file": "src/scenes/gsLedHost.js",
+  "old": ", ld: 1, ...ledMarks(f) };",
+  "new": ", ld: 1 };",
+  "tests": [
+   "test/server/gameserver_cellpage.test.js"
+  ]
+ },
+ {
+  "name": "GSBODY-an-elite-is-not-held",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "  return e.eliteFoe === true || !(Array.isArray(e.bossTraits) && e.bossTraits.length > 0);\n",
+  "new": "  return !(Array.isArray(e.bossTraits) && e.bossTraits.length > 0);\n",
+  "tests": [
+   "test/scenes/gsled.test.js"
+  ]
+ },
+ {
+  "name": "GSBODY-a-raids-leader-is-held-as-an-elite",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "  if (e.revenant || e.zoneGiant != null || e.wildGiant || e.raidLeader || e.bout || e.staffBoss || e.villainHunter) return false;\n",
+  "new": "  if (e.revenant || e.zoneGiant != null || e.wildGiant || e.bout || e.staffBoss || e.villainHunter) return false;\n",
+  "tests": [
+   "test/scenes/gsled.test.js"
+  ]
+ },
+ {
+  "name": "GSBODY-a-foe-promoted-after-its-ask-stays-held",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "(!ledKind(f) || markKey(f) !== f._gsMarks)) {",
+  "new": "(false)) {",
+  "tests": [
+   "test/scenes/gsled.test.js"
+  ]
+ },
+ {
+  "name": "GSBODY-a-foe-whose-mark-changed-stays-held",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "(!ledKind(f) || markKey(f) !== f._gsMarks)) {",
+  "new": "(!ledKind(f))) {",
+  "tests": [
+   "test/scenes/gsled.test.js"
+  ]
+ },
+ {
+  "name": "GSBODY-the-wire-takes-an-elite-champion",
+  "file": "src/net/gsWire.js",
+  "old": "  if (frame.z === 1 ? frame.cp != null : frame.bt != null) return null;\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_asked.test.js"
+  ]
+ },
+ {
+  "name": "GSBODY-the-wire-takes-any-mark",
+  "file": "src/net/gsWire.js",
+  "old": "  if ([frame.cp, frame.bt].some((v) => v != null && !(count(v) && v <= GS_STAND_MARK_MAX))) return null;\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_asked.test.js"
+  ]
+ },
+ {
+  "name": "GSBODY-the-server-wears-no-street-mark",
+  "file": "game-server/src/foes.js",
+  "old": "    if (e.street) wearStreetMarks(entity, e.street);\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_cellpage.test.js"
+  ]
+ },
+ {
+  "name": "GSBODY-the-ask-s-marks-are-dropped",
+  "file": "game-server/src/restEncounters.js",
+  "old": "    if (ask.elite || ask.champion != null) record.street = { eliteFoe: ask.elite === true, traits: ask.traits ?? 0, champion: ask.champion ?? null };\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_cellpage.test.js"
+  ]
+ },
+ {
+  "name": "GSBODY-an-elites-traits-are-not-worn",
+  "file": "src/systems/dungeon/foeMarks.js",
+  "old": "    giveBossTraits(entity, bossTraitsOfMask(e.traits ?? 0, bossTraitsMost(false)));\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_cellpage.test.js"
+  ]
+ },
+ {
+  "name": "GSBODY-a-street-champion-is-not-worn",
+  "file": "src/systems/dungeon/foeMarks.js",
+  "old": "    return;\n  }\n  applyChampion(entity, e?.champion);\n}\n",
+  "new": "    return;\n  }\n}\n",
+  "tests": [
+   "test/server/gameserver_cellpage.test.js"
+  ]
+ },
+ {
+  "name": "GSBODY-a-marked-body-is-rolled-plain",
+  "file": "game-server/src/loot.js",
+  "old": "      const mark = foe.enc ? (foe.marks ?? null) : this.markOf(foe);\n",
+  "new": "      const mark = foe.enc ? null : this.markOf(foe);\n",
+  "tests": [
+   "test/server/gameserver_cellpage.test.js"
+  ]
+ },
+ {
+  "name": "GSBODY-a-quests-foes-body-is-every-seats",
+  "file": "game-server/src/loot.js",
+  "old": "    if (foe.quest === true) this.boxes.get(canon).only = foe.asker;\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_cellpage.test.js"
   ]
  }
 ]

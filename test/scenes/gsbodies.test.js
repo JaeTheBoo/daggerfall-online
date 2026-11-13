@@ -249,3 +249,27 @@ test('a body no one may search, a foe the server does not hold and a page with n
   assert.equal(none.fell(foe), false);
   assert.equal(foe.entity.items.length, 1);
 });
+
+test('a quest’s own pieces stay on the body: kept as the foe falls, shown beside the server’s list, taken with no claim, and still there when the body is let go', () => {
+  const p = rig();
+  const letter = { name: 'Letter', questKey: 'q|1|_letter_' };
+  p.foe.entity.items.push(letter);
+  p.bodies.fell(p.foe);
+  assert.deepEqual([names(p.foe.entity.items), p.foe.corpseDisabled], [['Letter'], false], 'the page’s roll is gone, and the body is open for the quest’s piece');
+  p.serve([DAGGER]);
+  assert.deepEqual(names(p.foe.entity.items), ['Dagger', 'Letter']);
+  // the quest gives its foe another piece while its body lies: it stays there, and is no piece the player laid
+  const seal = { name: 'Seal', questItem: true };
+  p.foe.entity.items.push(seal);
+  p.bodies.of(p.foe).after();
+  assert.deepEqual([names(p.foe.entity.items), p.entity.items.length], [['Dagger', 'Letter', 'Seal'], 0]);
+  // taking one is the quest's own business: straight to the pack, with nothing asked of the server
+  p.move(letter);
+  p.bodies.of(p.foe).after();
+  assert.deepEqual([p.sent.length, names(p.entity.items), p.bodies.pending], [0, ['Letter'], 0]);
+  // the room's word moves the server's pieces and leaves the quest's
+  p.bodies.loot({ l: [p.word({ x: [0] })] });
+  assert.deepEqual(names(p.foe.entity.items), ['Seal']);
+  p.bodies.stop();
+  assert.deepEqual(names(p.foe.entity.items), ['Seal'], 'a body let go keeps what its quest put on it');
+});
