@@ -99,7 +99,7 @@ import { rriNativeMaterialValue } from '../../systems/roleplayRealismItems/rriIt
 import { riddenHorseLook } from '../../systems/horse/horseCoats.js';   // The sprite body's mount wears the ridden horse's look   // AUDIT 68 S09-v-shield-material-ignored: the port's one NativeMaterialValue
 import { ownMountLook } from '../../systems/horse/mountLook.js';   // STOREFRONT: my mount look on my body's horse
 import { createHandheldTorches, isHeldLight } from '../../systems/handheldTorches.js';   // Handheld Torches' component, one per rig beside the widget; TORCH-VIS: and its own light test
-import { defaultLoadSprite as modTorchSprite } from '../../systems/handheldTorches.js';   // the mod's own torch hand, behind the forge's
+import { defaultLoadSprite as modTorchSprite } from '../../systems/handheldTorches.js';   // the forge's flat hands, behind its layers
 import { torchSprites, shieldSprites } from '../heldForge.js';   // the forge's torch and shields in the left hand, in the gauntlets worn
 import { weaponWearTier, wearMark, createWearHold } from '../weaponWear.js';   // the wear a weapon's condition shows in hand
 import { lanternAtWaist } from '../../systems/playerTorch.js';   // A lantern hung at the waist is in no hand - the ladder, the Morrowind body and the sprite ask the one question

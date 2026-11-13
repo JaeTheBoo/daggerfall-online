@@ -1,6 +1,7 @@
-// OUR OWN PIXEL PAINTER. Each picture a retired mod's folder carried is drawn here
-// from a recipe of ours - filled shapes, a ramp of light laid by ordered dither, a one-pixel dark rim - in a small
+// OUR OWN PIXEL PAINTER, for the screen's own pictures (the travel strip, the week button) and the rules laid over a
+// player's classic record: filled shapes, a ramp of light laid by ordered dither, a one-pixel dark rim, in a small
 // palette made to sit beside Daggerfall's own. Pure and deterministic: no file is read, one recipe gives one picture.
+// A picture of a thing is the sprite forge's render, never this.
 
 /** '#rrggbb' to [r, g, b]. */
 export const hex = (hexCode) => [parseInt(hexCode.slice(1, 3), 16), parseInt(hexCode.slice(3, 5), 16), parseInt(hexCode.slice(5, 7), 16)];
@@ -130,9 +131,8 @@ export const minus = (a, b) => ({ box: a.box, has: (x, y) => a.has(x, y) && !b.h
 export const and = (a, b) => ({ box: a.box, has: (x, y) => a.has(x, y) && b.has(x, y), tone: a.tone });
 
 /** A picture `width` x `height`, top-down RGBA, clear. Shapes are placed in `space` units (the picture's own pixels by
- *  default): a picture Unity's import stretched is drawn in the shape it shows and sampled at its own size. With a
- *  `queue`, each fill, set, outline and text is pushed there to be run later (paintSteps) instead of now. */
-export function createPainter(width, height, { space = [width, height], queue = null } = {}) {
+ *  default): a picture Unity's import stretched is drawn in the shape it shows and sampled at its own size. */
+export function createPainter(width, height, { space = [width, height] } = {}) {
   const data = new Uint8Array(width * height * 4);
   const scaleX = space[0] / width, scaleY = space[1] / height;
   const at = (x, y) => (y * width + x) * 4;
@@ -140,10 +140,10 @@ export function createPainter(width, height, { space = [width, height], queue = 
   /** Paint `shape` with `paint` - a ramp (dark to light), one colour, or ({ x, y, px, py, t }) => colour. Options:
    *  `bias` and `gain` move and stretch the light, `seed` and `rough` grain it, `over` paints only where already
    *  painted, `under` only where clear, `clip` only inside another shape, `flat` lays no dither. */
-  function fill(shape, paint, { bias = 0, gain = 1, seed = 0, rough = 0, over = false, under = false, clip = null, flat = false } = {}, rowFrom = 0, rowTo = height - 1) {
+  function fill(shape, paint, { bias = 0, gain = 1, seed = 0, rough = 0, over = false, under = false, clip = null, flat = false } = {}) {
     const [x0, y0, x1, y1] = shape.box;
-    const px0 = Math.max(0, Math.floor(x0 / scaleX)), py0 = Math.max(rowFrom, Math.floor(y0 / scaleY));
-    const px1 = Math.min(width - 1, Math.ceil(x1 / scaleX)), py1 = Math.min(rowTo, height - 1, Math.ceil(y1 / scaleY));
+    const px0 = Math.max(0, Math.floor(x0 / scaleX)), py0 = Math.max(0, Math.floor(y0 / scaleY));
+    const px1 = Math.min(width - 1, Math.ceil(x1 / scaleX)), py1 = Math.min(height - 1, Math.ceil(y1 / scaleY));
     for (let py = py0; py <= py1; py++) {
       for (let px = px0; px <= px1; px++) {
         const x = (px + 0.5) * scaleX, y = (py + 0.5) * scaleY;
@@ -198,33 +198,7 @@ export function createPainter(width, height, { space = [width, height], queue = 
     if (shadow) draw(px + 1, py + 1, shadow);
     draw(px, py, colour);
   }
-  const later = (/** @type {(...args: any[]) => void} */ call) =>
-    queue ? (/** @type {any[]} */ ...args) => void queue.push(() => call(...args)) : call;
-  /** A fill queued a band of QUEUE_ROWS rows a call: each pixel reads only itself, so the bands paint what one fill does. */
-  const fillLater = (shape, paint, options) => {
-    const top = Math.max(0, Math.floor(shape.box[1] / scaleY)), bottom = Math.min(height - 1, Math.ceil(shape.box[3] / scaleY));
-    for (let from = top; from <= bottom; from += QUEUE_ROWS) queue.push(() => fill(shape, paint, options, from, from + QUEUE_ROWS - 1));
-  };
-  return {
-    width, height, data, fill: queue ? fillLater : fill, set: later(set), get, outline: later(outline), text: later(text),
-    picture: () => ({ width, height, data }),
-  };
-}
-
-/** The rows a queued fill paints a call (createPainter's `queue`). */
-export const QUEUE_ROWS = 8;
-
-/** A recipe's picture painted a call at a time: `recipe(queue)` builds its painter over `queue` and answers its
- *  picture, whose pixels each step of this generator lays, one queued call a step (systems/idleWork.js runs them). */
-export function* paintSteps(/** @type {(queue: Array<() => void>) => any} */ recipe) {
-  /** @type {Array<() => void>} */
-  const queue = [];
-  const picture = recipe(queue);
-  for (let i = 0; i < queue.length; i++) {
-    queue[i]();
-    yield;
-  }
-  return picture;
+  return { width, height, data, fill, set, get, outline, text, picture: () => ({ width, height, data }) };
 }
 
 /** How many pixels `str` takes in our letters (the gap after the last one not counted). */

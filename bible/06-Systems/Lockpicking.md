@@ -10,7 +10,8 @@ window opens on both skins, offline and online.
 ### The Lockpick
 
 Template `LOCKPICK_TEMPLATE` (584, `src/systems/lockpick/lockpickRow.js`; `lockpickItem.js`): a light, cheap, stackable
-miscellany item with its own picture painted in code (`lockpickArt.js`). Without one in the pack a lock says "You need
+miscellany item with its own picture, the item forge's render of a pick and a tension wrench (`lockpickArt.js`,
+`tools/sprite-forge/items/trinkets.py`). Without one in the pack a lock says "You need
 a lockpick to pick this lock." and nothing is rolled or spent. Where it comes from:
 
 - every General Store and Pawn Shop keeps a stack of `ENDLESS_LOCKPICK_STACK` (`src/systems/shopStock.js`), stood after

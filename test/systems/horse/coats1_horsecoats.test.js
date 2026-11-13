@@ -23,7 +23,8 @@ import { createHorseCartPool, horseStillRecord, horseWalkRecord, HORSE_ARCHIVE, 
 import { HORSE_SPRITE_WIDTH, HORSE_SPRITE_HEIGHT, HORSE_VIEWS, HORSE_WALK_FRAMES } from '../../../src/systems/horse/horseCartLaw.js';
 import { createEotbArt, RIDER_LOOKS_KEPT, RIDER_LOOK_IDLE_MS } from '../../../src/net/peer/peerRiders.js';
 import { stableProviderFor } from '../../../src/ui/holdingsPages.js';
-import { horsePictures } from '../../../tools/lib/horsePictures.mjs';   // Our horse, built from ARENA2
+import { horsePictures } from '../../../tools/lib/horsePictures.mjs';   // The cart's horse, the forge's renders in the tree
+import { horseDyeOptions } from '../../../src/systems/horse/horseArt.js';
 
 const horseItem = (extra = {}) => ({ templateIndex: TRANSPORT_HORSE, group: 'Transportation', name: 'Horse', ...extra });
 const cartItem = (extra = {}) => ({ templateIndex: TRANSPORT_SMALL_CART, group: 'Transportation', name: 'Small cart', ...extra });
@@ -232,31 +233,29 @@ test('COATS1 the legs: socks and stockings climb from the hooves - the picture\'
   assert.equal(rowWhite(head, 0), 0, 'the riding sprite\'s lower edge is its neck');
 });
 
-test('COATS1 the dye, on our own horse (OWN-WORK4: horseArt.js): the flank goes grey, the saddle stays, the mane stays black', { skip: !process.env.ARENA2_PATH && 'ARENA2_PATH not set' }, async () => {
+test('COATS1 the dye, on the cart\'s horse (horseArt.js), as the pool dyes it: the flank goes grey, the tack it spares stays, the mane stays', async () => {
   const raw = await horsePictures().picture('horse3.png');
   const img = { width: raw.width, height: raw.height, colors: raw.data };
-  const grey = recolorHorse(img, code(3), { bottomFirst: false });
-  let hide = 0, greyed = 0, tack = 0, tackKept = 0, dark = 0, darkKept = 0, leather = 0, leatherKept = 0;
+  const grey = recolorHorse(img, code(3), horseDyeOptions(raw, 2, false));
+  let hide = 0, greyed = 0, tack = 0, tackKept = 0, other = 0, otherKept = 0;
   const a = raw.data, b = bytes(grey);
   for (let i = 0; i < raw.width * raw.height; i++) {
     const o = i * 4;
     if (!a[o + 3]) continue;
     const [r, g, bl] = [a[o], a[o + 1], a[o + 2]];
-    const max = Math.max(r, g, bl), min = Math.min(r, g, bl), s = max ? (max - min) / max : 0;
     const same = b[o] === r && b[o + 1] === g && b[o + 2] === bl;
-    if (isCoatPixel(r, g, bl, false) && !isCoatPixel(r, g, bl, true)) { leather++; if (same) leatherKept++; }   // The tack rule's own pixels, warm hide but for it
-    if (isCoatPixel(r, g, bl)) { hide++; if (Math.max(b[o], b[o + 1], b[o + 2]) - Math.min(b[o], b[o + 1], b[o + 2]) <= 12) greyed++; }
-    else if (s >= 0.2) { tack++; if (same) tackKept++; }
-    else { dark++; if (same) darkKept++; }
+    if (raw.spare[i]) { tack++; if (same) tackKept++; }   // The saddle, its red blanket, the bags and the bridle: warm as a hide, spared by the picture's own mask
+    else if (isCoatPixel(r, g, bl, false)) { hide++; if (Math.max(b[o], b[o + 1], b[o + 2]) - Math.min(b[o], b[o + 1], b[o + 2]) <= 12) greyed++; }
+    else { other++; if (same) otherKept++; }
   }
-  assert.ok(hide > 1800 && hide < 2050, `the hide is most of the horse, and no more of it (${hide})`);
-  assert.ok(greyed / hide > 0.97, `nearly all of it greyed (${greyed}/${hide} - the rest are lit specks too small to be the horse)`);
-  assert.ok(tack > 300 && tackKept === tack, `every coloured pixel the hide is not (our saddle cloth) kept (${tackKept}/${tack})`);
-  assert.equal(darkKept, dark, 'the mane, the tail, the hooves and our leather kept');
-  // The two above hold by construction (both sets are the gate's own complement) - these do not: the
-  // pixels the tack rule spares (on our horse the hooves' rims; a dye that dropped the rule would grey them), and the mane's count
-  assert.ok(leather >= 40 && leatherKept === leather, `the hooves' rims the tack rule spares, every pixel of it kept (${leatherKept}/${leather})`);
-  assert.ok(dark >= 1000, `the mane, tail, hooves and seat are a thousand pixels (${dark}) - none taken into the hide`);
+  assert.ok(hide > 1800 && hide < 2300, `the hide is most of the horse, and no more of it (${hide})`);
+  assert.ok(greyed / hide > 0.95, `nearly all of it greyed (${greyed}/${hide} - the rest are lit specks too small to be the horse)`);
+  assert.ok(tack > 400 && tackKept === tack, `every pixel of the tack kept (${tackKept}/${tack})`);
+  assert.ok(other >= 250 && otherKept === other, `the mane, the tail and the hooves kept (${otherKept}/${other})`);
+  const told = recolorHorse(img, code(3), { bottomFirst: false, view: 2 });
+  let taken = 0;
+  for (let i = 0; i < raw.width * raw.height; i++) if (raw.spare[i] && bytes(told)[i * 4] !== a[i * 4]) taken++;
+  assert.ok(taken > 100, `told by colour alone, the dye takes the forge's tack for hide (${taken}) - so the pool spares it by its mask`);
 });
 
 test('COATS1 the dye: the shape in is the shape out - a Uint32Array stays one, a Uint8ClampedArray stays one', () => {

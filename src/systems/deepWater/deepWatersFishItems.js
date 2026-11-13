@@ -16,9 +16,9 @@
 // gives each fish template a picture of its own - an archive that is only
 // that picture (the template's index, record 0, the port's precedent for
 // a mod's item art) - and every item picture the mod's cache would have
-// answered answers the same. The icon is the drawn fish's picture with
-// its shape given back (RestoreIconAspect: Unity's import rounded each to
-// powers of two). OWN-WORK4: the pictures are our own (fishArt.js).
+// answered answers the same. Each picture is the forge's render of its
+// species (tools/sprite-forge/items/fish.py), drawn in its billboard's
+// shape, so one file is the icon and the fish the sea draws (fishPicture).
 // ═══════════════════════════════════════════════════════════════════
 
 import { FISH_GROUP, fishIconArchive, DEEP_WATERS_FISH_TEMPLATES, FISH_NAMES } from './deepWatersFishRows.js'; // The rows' leaf - the item law reads them headless
@@ -29,14 +29,9 @@ import {
   registerCustomItemGroup,
 } from '../item/itemTemplates.js'; // DeepWaters.Init's RegisterCustomItem group, on the shelves' one table (FORAGE1's one home)
 import { modSetting, modLatchedOn } from '../modSettings.js';
-import { addVendorTextures } from '../textureReplacement.js';
-import { fishPicture } from './fishArt.js'; // Our own seven pictures
-import {
-  PASSIVE_FISH_SPECIES,
-  isFishTemplateIndex,
-  speciesOfTemplate,
-  restoreIconAspect,
-} from '../../world/passiveFish.js';
+import { addVendorTextures, preloadTextureRecord, decodedTextureTopDown } from '../textureReplacement.js';
+import { forgeStandIn, fetchForgeRender } from '../studioArt/forgeRender.js';
+import { PASSIVE_FISH_SPECIES, isFishTemplateIndex, speciesOfTemplate } from '../../world/passiveFish.js';
 
 export { FISH_GROUP, fishIconArchive, DEEP_WATERS_FISH_TEMPLATES };
 registerCustomTemplates(DEEP_WATERS_FISH_TEMPLATES);
@@ -53,28 +48,51 @@ for (const t of DEEP_WATERS_FISH_TEMPLATES)
     () => modLatchedOn('iliac-puddle-no-more') ?? modSetting('iliac-puddle-no-more', 'Enabled') === true,
   );
 
+/** A species' render under the studio, named by its item's archive and record 0
+ *  (tools/sprite-forge/specs/pictures/fish.json). */
+export const fishRenderPath = (species) => `forge/fish/${fishIconArchive(species.templateIndex)}_0-0.png`;
+
 let _iconsInstalled = false;
 /**
- * The icons on the texture door: each fish's archive, record 0, built
- * from its picture (LoadFishIconTexture falls back to the species' own
- * picture when no 216_NN-0 file is in the bundle - none is) with its
- * aspect restored. Once; a test passes its own `picture(name)`.
+ * The pictures on the texture door, once: each fish's archive, record 0, a
+ * stand-in that fetches the species' render when first asked for
+ * (LoadFishIconTexture's fallback: no 216_NN-0 file is in any bundle).
+ * Answers how many (0 the second time); a test watches `add` and serves
+ * the bytes (`fetchBytes`).
+ * @param {{ fetchBytes?: (path: string) => Promise<Uint8Array>, add?: (entries: any[]) => number }} [io]
  */
-export function installDeepWatersFishIcons({ picture = fishPicture } = {}) {
+export function installDeepWatersFishIcons({ fetchBytes = fetchForgeRender, add = addVendorTextures } = {}) {
   if (_iconsInstalled) return 0;
   _iconsInstalled = true;
-  return addVendorTextures(
-    PASSIVE_FISH_SPECIES.map((s) => ({
-      archive: fishIconArchive(s.templateIndex),
-      record: 0,
-      frame: 0,
-      standIn: true,
-      fileName: `${s.textureName}.png`,
-      selfBuilt: true,
-      build: async () => restoreIconAspect(await picture(s.textureName), s.billboardAspect),
-    })),
+  return add(
+    PASSIVE_FISH_SPECIES.map((species) =>
+      forgeStandIn({
+        archive: fishIconArchive(species.templateIndex),
+        record: 0,
+        path: fishRenderPath(species),
+        fetchBytes,
+      }),
+    ),
   );
 }
+
+/**
+ * LoadFishTexture's picture of the species named `name`: its item's icon off
+ * the texture door, snapped to the player's palette as every render is -
+ * top-down RGBA, or null where it is none of the seven or will not load.
+ * @param {string} name
+ * @param {{ decode?: (bytes: Uint8Array) => Promise<any> }} [io] - node's decoder, for a test
+ */
+export async function fishPicture(name, { decode } = {}) {
+  const species = PASSIVE_FISH_SPECIES.find((each) => each.textureName === name);
+  if (!species) return null;
+  installDeepWatersFishIcons();
+  const archive = fishIconArchive(species.templateIndex);
+  await preloadTextureRecord(archive, 0, 0, 'Albedo', null, decode ? { decode } : undefined);
+  const pic = decodedTextureTopDown(archive, 0);
+  return pic ? { width: pic.width, height: pic.height, data: pic.rgba } : null;
+}
+
 /** Tests: install again. */
 export function _resetFishIconsForTests() {
   _iconsInstalled = false;

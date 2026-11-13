@@ -43,14 +43,17 @@ read by `src/systems/loot/loot.js`).
 
 ### The art
 
-All 280 pictures are ours (`src/systems/roleplayRealismItems/rriArt.js`), built at runtime at the names, sizes and
-rects `src/systems/roleplayRealismItems/rriIndex.js` keeps. The armour is our variation of Daggerfall's matching
-paper-doll record, read from the player's ARENA2 (`RRI_ART_BASE`): the jacket over the cuirass, the trousers over the
-greaves, the cap over the helm, the record's shape and light kept and our leather, fur trim, riveted scales and ten
-metals laid on. The Hatchet is the Battle Axe at 88% about the hand. The Short Flail is drawn whole by our painter, so
-it needs no ARENA2. A helmet's mask is the classic helm's own hair area, so it hides the hair under it on the
-paperdoll; a Dwarven helmet is our cap in our Dwarven metal. They are registered as lazy stand-in replacements, gated
-on the mod's switch and chosen by dye.
+All 280 pictures are the sprite forge's renders (`tools/sprite-forge/rripics.py`), at the names, sizes and rects
+`src/systems/roleplayRealismItems/rriIndex.js` keeps, under `public/art/studio/forge/rri/` as `rri-<name>.png`
+(`src/systems/roleplayRealismItems/rriArt.js`). The prefix keeps the studio from wearing one as a texture of its own;
+the mod's door wears them, lazy, gated on the mod's switch and chosen by dye (`rriInstall.js`).
+
+The Hatchet and the Short Flail are the forge's axe and flail makes cut down, in each metal's own look, held on the
+doll's fist as the forge's battleaxe is. The light set is worn by the forge body fitted to each doll body: the jacket,
+trousers, cap, half-boots, gloves and armguards in leather, fur-lined leather and leather plated in each metal, graded
+onto Daggerfall's shading of the matching piece. Nothing of Daggerfall's pictures is kept: the fit reads their
+outlines, the grade their shading. A cap's mask is the doll's hair it covers, marked by its alpha, so the doll clears
+that hair; it is worn as decoded, never snapped to the palette.
 
 ### The modules
 
@@ -84,9 +87,10 @@ anvil's two recipes are the game's own, since neither the mod nor DFU forges a w
 
 ## Code and tests
 
-- `src/systems/roleplayRealismItems/` - items, realism laws, kits, install, sprite index, our pictures
+- `src/systems/roleplayRealismItems/` - items, realism laws, kits, install, sprite index, the renders' names
+- `tools/sprite-forge/rripics.py` - the renders (`--ref` the doll reference `dollReference.mjs` writes from ARENA2)
 - `src/combat/rriEnemyEquipment.js` - enemy kits
 - `test/systems/rri1_items.test.js` - the fourteen items and their virtuals
 - `test/systems/rri2_realism.test.js` - the modules, our rows and words
-- `test/systems/ownwork4_rriart.test.js`, `test/systems/rr_nobethesda2.test.js` - our pictures
+- `test/systems/ownwork4_rriart.test.js` - the renders; `test/systems/rr_nobethesda2.test.js` - the keepers' pictures
 - `test/net/smithrri.test.js` - the two weapons at the anvil

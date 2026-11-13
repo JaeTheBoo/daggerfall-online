@@ -18,91 +18,10 @@
     ]
   },
   {
-    "name": "QUIVER-no-arrows-ever",
-    "file": "src/player/eyeOfTheBeholder/eotbQuiver.js",
-    "old": "const T = QUIVER_TUBE, arrows = full && arrow?.width",
-    "new": "const T = QUIVER_TUBE, arrows = false && arrow?.width",
-    "tests": [
-      "test/player/eyeOfTheBeholder/backquiver.test.js"
-    ]
-  },
-  {
-    "name": "QUIVER-the-arrows-sunk-in-the-tube",
-    "file": "src/player/eyeOfTheBeholder/eotbQuiver.js",
-    "old": "const top = T.h + T.rise + ARROW_LIFTS[i]",
-    "new": "const top = T.h + ARROW_LIFTS[i]",
-    "tests": [
-      "test/player/eyeOfTheBeholder/backquiver.test.js"
-    ]
-  },
-  {
-    "name": "QUIVER-the-rim-lost",
-    "file": "src/player/eyeOfTheBeholder/eotbQuiver.js",
-    "old": "const c = y >= T.h - 2 ? L.rim : ",
-    "new": "const c = false ? L.rim : ",
-    "tests": [
-      "test/player/eyeOfTheBeholder/backquiver.test.js"
-    ]
-  },
-  {
-    "name": "QUIVER-flat-shading",
-    "file": "src/player/eyeOfTheBeholder/eotbQuiver.js",
-    "old": "Math.round(c[0] * SHADE[x])",
-    "new": "Math.round(c[0] * 1)",
-    "tests": [
-      "test/player/eyeOfTheBeholder/backquiver.test.js"
-    ]
-  },
-  {
-    "name": "QUIVER-the-mirror-the-same",
-    "file": "src/player/eyeOfTheBeholder/eotbQuiver.js",
-    "old": "[[out, x], [mirror, W - 1 - x]]",
-    "new": "[[out, x], [mirror, x]]",
-    "tests": [
-      "test/player/eyeOfTheBeholder/backquiver.test.js"
-    ]
-  },
-  {
-    "name": "QUIVER-the-empty-asks-the-arrow",
-    "file": "src/player/eyeOfTheBeholder/eotbQuiver.js",
-    "old": "if (full && !made[1]) {",
-    "new": "if (!made[1]) {",
-    "tests": [
-      "test/player/eyeOfTheBeholder/backquiver.test.js"
-    ]
-  },
-  {
     "name": "QUIVER-uploaded-every-time",
     "file": "src/player/eyeOfTheBeholder/eotbQuiver.js",
     "old": "} else if (renderer.textures?.has && !renderer.textures.has(`${a.archive}_0`)) upload(renderer, a);",
     "new": "} else upload(renderer, a);",
-    "tests": [
-      "test/player/eyeOfTheBeholder/backquiver.test.js"
-    ]
-  },
-  {
-    "name": "QUIVER-a-failure-never-asked-again",
-    "file": "src/player/eyeOfTheBeholder/eotbQuiver.js",
-    "old": "if (!arrow || (arrow.failedAt != null && clock() - arrow.failedAt >= HOLSTER_RETRY_MS)) ask();",
-    "new": "if (!arrow) ask();",
-    "tests": [
-      "test/player/eyeOfTheBeholder/backquiver.test.js"
-    ]
-  },
-  {
-    "name": "QUIVER-asked-again-at-once",
-    "file": "src/player/eyeOfTheBeholder/eotbQuiver.js",
-    "old": "clock() - arrow.failedAt >= HOLSTER_RETRY_MS)) ask();",
-    "new": "clock() - arrow.failedAt >= 0)) ask();",
-    "tests": [
-      "test/player/eyeOfTheBeholder/backquiver.test.js"
-    ]
-  },
-  {
-    "name": "QUIVER-no-tube-meanwhile",
-    "file": "src/player/eyeOfTheBeholder/eotbQuiver.js",
-    "old": "        if (arrow instanceof Promise || arrow.failedAt != null) full = false;   // the empty tube meanwhile\n",
-    "new": "\n",
     "tests": [
       "test/player/eyeOfTheBeholder/backquiver.test.js"
     ]
@@ -283,6 +202,60 @@
     "file": "src/combat/weapon/weaponRig.js",
     "old": "    hasAmmo: hasAmmoFor(entity?.items, playerWeapon.handItem(playerWeapon.leadHand)),   // QUIVER",
     "new": "    // QUIVER",
+    "tests": [
+      "test/player/eyeOfTheBeholder/backquiver.test.js"
+    ]
+  },
+  {
+    "name": "QUIVER-the-mirror-the-same",
+    "file": "src/player/eyeOfTheBeholder/eotbQuiver.js",
+    "old": "      mirror.set(Array.from({ length: 4 }, (_, i) => picture.data[from + i]), (y * W + (W - 1 - x)) * 4);",
+    "new": "      mirror.set(Array.from({ length: 4 }, (_, i) => picture.data[from + i]), (y * W + x) * 4);",
+    "tests": [
+      "test/player/eyeOfTheBeholder/backquiver.test.js"
+    ]
+  },
+  {
+    "name": "QUIVER-the-rows-not-turned",
+    "file": "src/player/eyeOfTheBeholder/eotbQuiver.js",
+    "old": "      const from = ((H - 1 - y) * W + x) * 4;",
+    "new": "      const from = (y * W + x) * 4;",
+    "tests": [
+      "test/player/eyeOfTheBeholder/backquiver.test.js"
+    ]
+  },
+  {
+    "name": "QUIVER-the-empty-for-both",
+    "file": "src/player/eyeOfTheBeholder/eotbQuiver.js",
+    "old": "        const pic = full ? art.arrows : art.empty;",
+    "new": "        const pic = art.empty;",
+    "tests": [
+      "test/player/eyeOfTheBeholder/backquiver.test.js"
+    ]
+  },
+  {
+    "name": "QUIVER-a-failure-never-asked-again",
+    "file": "src/player/eyeOfTheBeholder/eotbQuiver.js",
+    "old": "      if (!art || (art.failedAt != null && clock() - art.failedAt >= HOLSTER_RETRY_MS)) ask();",
+    "new": "      if (!art) ask();",
+    "tests": [
+      "test/player/eyeOfTheBeholder/backquiver.test.js"
+    ]
+  },
+  {
+    "name": "QUIVER-asked-again-at-once",
+    "file": "src/player/eyeOfTheBeholder/eotbQuiver.js",
+    "old": "clock() - art.failedAt >= HOLSTER_RETRY_MS)) ask();",
+    "new": "clock() - art.failedAt >= 0)) ask();",
+    "tests": [
+      "test/player/eyeOfTheBeholder/backquiver.test.js"
+    ]
+  },
+  {
+    "name": "QUIVER-asked-every-frame",
+    "file": "src/player/eyeOfTheBeholder/eotbQuiver.js",
+    "old": "      if (art instanceof Promise || art.failedAt != null) return null;   // nothing painted to stand in meanwhile",
+    "new": "      if (art instanceof Promise || art.failedAt != null) { ask(); return null; }",
     "tests": [
       "test/player/eyeOfTheBeholder/backquiver.test.js"
     ]

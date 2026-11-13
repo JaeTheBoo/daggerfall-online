@@ -38,7 +38,7 @@ import { LAST_CLASSIC_TEXTURE_ARCHIVE } from '../../../src/formats/textureFile.j
 import { registerCarrackArt, _resetCarrackArt } from '../../../src/world/ships/carrackArt.js';
 import { registerLargeBoatArt, _resetLargeBoatArt } from '../../../src/world/ships/largeBoatArt.js';
 import { townPictureEntries, TOWN_PICTURES } from '../../../src/world/townPictures.js';
-import { installSurvivalIcons, ownIconPicture } from '../../../src/systems/survival/itemIcons.js';
+import { installSurvivalIcons } from '../../../src/systems/survival/itemIcons.js';
 import { installThunderlockIcons, PAPERDOLL_OFFSET } from '../../../src/systems/thunderlock.js';
 import { yardArt, YARD_ARCHIVE } from '../../../src/world/merchantYards/merchantYardArt.js';
 import { PORT_PAINTERS, PORT_ARCHIVE } from '../../../src/world/portArt.js';
@@ -481,19 +481,19 @@ test('AUDIT STUDIO1 S12 (lane E K4-K8): the registry\'s merges through the real 
     // Climates & Calories' tent - one record of the real TEXTURE.050 - under the studio's (the game's order: the
     // mod's icons register as its module loads, the studio at the boot)
     reset();
-    // No survival picture is a file - each is built, here through a made-up classic reader
+    // The tents are built through a classic reader (made up here), the mod's own icons are the forge's renders (served here)
     const flatArt = { build: async () => ({ width: 2, height: 2, data: Uint8Array.from({ length: 16 }, (_, i) => [1, 2, 3, 255][i % 4]) }) };
-    assert.ok(installSurvivalIcons({ art: flatArt }) > 0);
+    const renders = async () => picture(2, 2, [1, 2, 3]);
+    assert.ok(installSurvivalIcons({ art: flatArt, fetchBytes: renders }) > 0);
     await installStudioArt({ fetch: responses({ 'a/50_7-0.png': picture(2, 2, [5, 5, 5]) }).fetch, decode });
     assert.equal(isVendorArchive(50), false, 'TEXTURE.050 is a real file: no stand-in branch for it');
     await preloadTextureArchive(50, { decode });
     assert.deepEqual(red(decodedTexture(50, 7)), [5, 5, 5]);
     // The studio over a mod's picture already decoded (its fileName its key - Climates & Calories' icons)
     reset();
-    assert.ok(installSurvivalIcons({ art: flatArt }) > 0);
+    assert.ok(installSurvivalIcons({ art: flatArt, fetchBytes: renders }) > 0);
     await preloadTextureArchive(536, { decode });
-    const ours = await ownIconPicture('536_0-0', flatArt), bottomLeft = (ours.height - 1) * ours.width * 4;
-    assert.deepEqual(red(decodedTexture(536, 0)), [...ours.data.subarray(bottomLeft, bottomLeft + 3)], 'the mouldy cooked fish: our mould, built');
+    assert.deepEqual(red(decodedTexture(536, 0)), [1, 2, 3], 'the mouldy cooked fish: the forge\'s render, fetched');
     await installStudioArt({ fetch: responses({ 'a/536_0-0.png': picture(2, 2, [9, 8, 7]) }).fetch, decode });
     await studioLanded();
     assert.deepEqual(red(decodedTexture(536, 0)), [9, 8, 7]);

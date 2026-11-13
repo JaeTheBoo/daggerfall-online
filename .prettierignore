@@ -2604,7 +2604,6 @@
 !/src/world/solitudeRelief.js
 !/src/world/spawnGroundPlace.js
 !/src/world/standFlats.js
-!/src/world/standInSprites.js
 !/src/world/standingHorses.js
 !/src/world/starfall/
 /src/world/starfall/*

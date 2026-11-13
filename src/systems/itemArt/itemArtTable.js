@@ -1,8 +1,8 @@
 // @ts-check
-// Every new item's own picture: the template index, the painter that draws it and the words that make it its own.
-// A new item (a custom template, systems/item/itemTemplates.js registerCustomTemplates) that would draw a borrowed
-// Daggerfall record draws its row here instead, painted in code (itemArtPaint.js). Nothing ships and nothing is read
-// from the player's data, so the pictures are the same everywhere.
+// Every new item's own picture: the template index, the model the item forge builds it from and the words that make it
+// its own. A new item (a custom template, systems/item/itemTemplates.js registerCustomTemplates) that would draw a
+// borrowed Daggerfall record draws its row here instead: the forge's render of its model (tools/sprite-forge/itempics.py,
+// under ITEM_ART_FOLDER), worn by itemArtInstall.js. Nothing is read from the player's data.
 //
 // Data only, no imports: the account worker reads templates through itemTemplates.js, which reads this table.
 
@@ -13,6 +13,10 @@ export const ITEM_ART_SPAN = 20;
 /** Where template `index`'s picture stands: one archive a 512 indices, the rest its record, so a record stays in
  *  TEXTURE's 0..511 as a placed piece's flat needs (net/decorLaw.js DECOR_RECORD_MAX). */
 export const itemArtAddress = (index) => ({ archive: ITEM_ART_ARCHIVE + (index >> 9), record: index & 511 });
+/** Where the forge's renders stand under the studio (public/art/studio/). */
+export const ITEM_ART_FOLDER = 'forge/items';
+/** Template `index`'s render, its path under the studio. */
+export const itemArtPicture = (index) => `${ITEM_ART_FOLDER}/${index}.png`;
 
 /** @type {ReadonlyArray<[string, Record<string, string>]>} */
 const GEM_STONES = Object.freeze([
@@ -29,11 +33,11 @@ const GEM_GRADES = Object.freeze(['chipped', 'flawed', 'flawless', 'perfect']);
 /** The gems, 1900-1931: each grade's eight stones in turn (systems/gems.js GEM_GRADE_ROWS). */
 const GEMS = Object.fromEntries(
   GEM_GRADES.flatMap((grade, gradeIndex) =>
-    GEM_STONES.map(([painter, words], stoneIndex) => [1900 + gradeIndex * 8 + stoneIndex, [painter, { ...words, grade }]]),
+    GEM_STONES.map(([model, words], stoneIndex) => [1900 + gradeIndex * 8 + stoneIndex, [model, { ...words, grade }]]),
   ),
 );
 
-/** Template index -> [painter, its words]. A painter's seed is the index unless its words name one. */
+/** Template index -> [model, its words]. A model's seed is the index unless its words name one. */
 export const ITEM_ART = Object.freeze({
   // the road's supplies and food
   530: ['campPack', {}],

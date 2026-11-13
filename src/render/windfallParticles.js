@@ -330,8 +330,8 @@ export class WindfallParticles {
 }
 
 // ---- the pictures ----------------------------------------------------------------------------------------------------
-/** The mod's three pictures by key, under WindMod's own asset names - our own since OWN-WORK4, painted by
- *  systems/windfall/windfallPictures.js, which scenes/windfallHost.js loads on the first outdoor frame. */
+/** The mod's three pictures by key, under WindMod's own asset names: the sprite forge's renders
+ *  (systems/windfall/windfallPictures.js), which scenes/windfallHost.js loads on the first outdoor frame. */
 export const WINDFALL_PICTURES = Object.freeze({
   springSummer: 'spring_summer_leaves',
   fall: 'fall_leaves',

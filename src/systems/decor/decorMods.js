@@ -37,7 +37,7 @@
 // NAMED as the port names them: a bed by its colour, a hanging by its
 // picture (world/townPictures.js - the one table its builder reads,
 // world/detStandIns.js DET_PICTURES, world/townStandIns.js ROSYS_PICTURES),
-// a drawn sprite by its drawing (world/standInSprites.js), a flat that
+// a drawn flat by its drawing (world/detStandIns.js), a flat that
 // stands in as one of Daggerfall's own by that one's kind - else by the
 // piece; numbered after every place read before them (systems/
 // decorCatalogue.js DECOR_FROM), so no name of Daggerfall's ever moves.

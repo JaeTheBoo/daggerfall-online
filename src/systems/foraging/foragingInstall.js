@@ -26,6 +26,7 @@ import {
   FT,
   TOOL_TEMPLATES,
   FORAGING_TEXTURE_ARCHIVES,
+  foragingPicturePath,
   foragingRefusal,
   checksRefusal,
   woodAxeBundles,
@@ -56,7 +57,7 @@ import {
   templateByIndex,
 } from '../item/itemTemplates.js';
 import { addVendorTextures } from '../textureReplacement.js';
-import { foragingPicture } from './foragingArt.js'; // Our own pictures
+import { forgeStandIn, fetchForgeRender } from '../studioArt/forgeRender.js';
 import { registerQuestList } from '../quest/questLists.js';
 import { registerCommand, gateConsoleCommand } from '../consoleCommands.js';
 import { modSetting } from '../modSettings.js';
@@ -412,6 +413,12 @@ export function onForagingEnemyDeath(entity, opts = {}) {
 // ---- the install -------------------------------------------------------
 
 let _installed = false;
+/** How a render's bytes are fetched: the site's, unless a test serves them from the tree (`_setForagingRenderFetch`). */
+let _fetchRender = fetchForgeRender;
+/** Test seam: the renders' fetch. @param {(path: string) => Promise<Uint8Array>} fetchBytes */
+export function _setForagingRenderFetch(fetchBytes) {
+  _fetchRender = fetchBytes ?? fetchForgeRender;
+}
 /** Once, at the scene boot (ensureAudio, before any quest bridge is built). */
 export function installForaging() {
   if (_installed) return 0;
@@ -438,18 +445,11 @@ export function installForaging() {
   registerContainerLootHandler(FORAGING_VENDOR, onForagingContainerLoot);
   registerTabledLootHandler(FORAGING_VENDOR, onForagingPileLoot);
   registerEnemyDeathHandler(FORAGING_VENDOR, onForagingEnemyDeath);
-  // Our own seven pictures, painted when first asked (foragingArt.js; standIn: these archives are only them)
+  // Our own seven pictures, the forge's renders, each fetched when first asked (standIn: these archives are only them)
   return addVendorTextures(
-    FORAGING_TEXTURE_ARCHIVES.map((archive) => ({
-      archive,
-      record: 0,
-      frame: 0,
-      standIn: true,
-      lazy: true,
-      selfBuilt: true,
-      fileName: `${archive}_0-0`,
-      build: async () => foragingPicture(archive),
-    })),
+    FORAGING_TEXTURE_ARCHIVES.map((archive) =>
+      forgeStandIn({ archive, record: 0, path: foragingPicturePath(archive), lazy: true, fetchBytes: _fetchRender }),
+    ),
   );
 }
 /** Tests: install again - and the three subscribers the install registered come out with it, so a later test in the

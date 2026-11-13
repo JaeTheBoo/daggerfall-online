@@ -13,12 +13,11 @@ our own; the release's record is in `01-Overview/Own-Work.md`.
 (`[IL_xxxx]`), and `test/systems/horse/hcc_scope.test.js` holds every authored method against the module that carries
 it, or says why it has no twin (Unity plumbing, Harmony patches for mods the game does not have, DFU's message bus).
 
-**The horse** (`src/systems/horse/horseArt.js`) is Daggerfall's horse under its rider (TEXTURE.495, the walk's five
-views and eight frames), the rider taken off and the flank under his leg filled from the hide beside it, our own saddle
-painted on in colours no coat dyes. The names, sizes, views, frames and timing are the mod's. From the front the rider
-is ours as data (`src/systems/horse/horseFrontRider.js`, a mask a walk frame over TEXTURE.495 record 0), laid over the
-baked mask by `withFrontRider`: every row above the forehead, every pixel above the hooves in the rider's ramps, and
-all but the hide over his legs, so no pixel of the rider is left above the hooves in any front frame.
+**The horse** (`src/systems/horse/horseArt.js`) is the sprite forge's Courser, the 3D lane's horse, in its saddle and
+unridden (`tools/sprite-forge/carthorse.py`, `07-Rendering/Sprite-Forge.md`). The names, sizes, views, frames and
+timing are the mod's: `horse1..5.png` standing and `Walk.<view>-<frame>.png` walking, under the studio's
+`forge/horse/`. Each is fetched the first time it is asked for and snapped to the player's palette with no grain. A
+picture carries where its tack lies, so a coat dye moves the hide alone (`horseDyeOptions`).
 
 **The runtime** (`src/systems/horse/horseCart.js`, `TrailingWagonRuntime`) runs five wagon modes and five horse modes:
 
@@ -88,7 +87,7 @@ wagon arm and `StreamingWorld`. Departures, each this game's own:
 - `src/systems/wagon/wagon41214.js` - the classic wagon's pieces and cargo
 - `src/scenes/horseCartPool.js` - drawing, targets, colliders, peers' teams
 - `src/systems/horse/horseCartWire.js`, `src/net/peer/peerRiders.js` - online records and riders
-- `src/systems/horse/horseArt.js`, `src/systems/horse/horseFrontRider.js` - our horse and its front-view rider
+- `src/systems/horse/horseArt.js` - the horse's pictures, the forge's renders
 - `test/systems/horse/hcc_scope.test.js` - the method ledger against the IL
-- `test/systems/horse/ownwork4_horseart.test.js` - our horse; mutants `tools/mutants/ownwork4_horse.json`
+- `test/systems/horse/ownwork4_horseart.test.js` - the horse's pictures; mutants `tools/mutants/ownwork4_horse.json`
 - `test/net/hcc_park.test.js`, `test/systems/horse/hcc_stale_park.test.js`, `test/scenes/audit_hcc_branch.test.js`

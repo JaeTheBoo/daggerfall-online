@@ -1,0 +1,29 @@
+[
+  {
+    "name": "GATHER-ART-the-look-dropped",
+    "file": "src/systems/gatherDebrisArt.js",
+    "old": "(record) => forgeStandIn({ archive: GATHER_ART_ARCHIVE, record, path: gatherArtPath(record), cutout: true, fetchBytes })),",
+    "new": "(record) => ({ ...forgeStandIn({ archive: GATHER_ART_ARCHIVE, record, path: gatherArtPath(record), cutout: true, fetchBytes }), look: false })),",
+    "tests": [
+      "test/systems/gather_debris_art.test.js"
+    ]
+  },
+  {
+    "name": "GATHER-ART-the-cut-out-dropped",
+    "file": "src/systems/gatherDebrisArt.js",
+    "old": "path: gatherArtPath(record), cutout: true, fetchBytes",
+    "new": "path: gatherArtPath(record), cutout: false, fetchBytes",
+    "tests": [
+      "test/systems/gather_debris_art.test.js"
+    ]
+  },
+  {
+    "name": "GATHER-ART-another-records-render",
+    "file": "src/systems/gatherDebrisArt.js",
+    "old": "export const gatherArtPath = (record) => `forge/gather/${GATHER_ART_ARCHIVE}_${record}-0.png`;",
+    "new": "export const gatherArtPath = (record) => `forge/gather/${GATHER_ART_ARCHIVE}_${(record + 1) % 10}-0.png`;",
+    "tests": [
+      "test/systems/gather_debris_art.test.js"
+    ]
+  }
+]

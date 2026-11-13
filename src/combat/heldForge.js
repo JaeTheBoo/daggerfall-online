@@ -1,10 +1,11 @@
 // @ts-check
-// What the left hand holds in first person, in the forge's own art (tools/sprite-forge/fptorch.py, fpshield.py): the
-// torch Handheld Torches draws (TEXTURE.112359 record 0) and the shields Shield Widget draws (TEXTURE.112360-3). A frame
-// is two layers, as the bow's are (combat/bowLook.js): the torch and its flame (`_Torch`) or a shield in its wear
-// (`_Shield`, dyed by its metal), and over it the hands in the gauntlets worn (`_Hands`, `_HandsDaedric`), dyed as
-// the fists' are. Each layer is snapped to palette indices (forgeFrames.js), so the dye takes it as a classic frame.
-// A layer the forge has not made, or one not the mod's own size, leaves the mod's picture standing.
+// What the left hand holds in first person, in the forge's own art (tools/sprite-forge/fptorch.py, fplantern.py,
+// fpshield.py): the torch and the lantern Handheld Torches draws (TEXTURE.112359 records 0 and 1) and the shields Shield
+// Widget draws (TEXTURE.112360-3). A frame is two layers, as the bow's are (combat/bowLook.js): the torch and its flame
+// (`_Torch`), the lantern and its candle (`_Lantern`) or a shield in its wear (`_Shield`, dyed by its metal), and over it
+// the hands in the gauntlets worn (`_Hands`, `_HandsDaedric`), dyed as the fists' are. Each layer is snapped to palette
+// indices (forgeFrames.js), so the dye takes it as a classic frame. A layer the forge has not made, or one not the
+// record's own size, leaves the door's own picture standing (the forge's flat render, systems/handheldTorchesArt.js).
 
 import { snapForgeFrame } from './forgeFrames.js';
 import { frameToColor32, layFrame } from './fpsWeapon.js';
@@ -18,13 +19,21 @@ import { SHIELD_ARCHIVE_SIZES } from './shieldWidgetAssets.js';
 import { SPRITE_ARCHIVE } from '../systems/handheldTorches.js';
 import { HANDS_LAYER } from './bowLook.js';
 
-/** The torch's record in Handheld Torches' sprite archive (systems/handheldTorches.js SPRITE_ARCHIVE). */
+/** The torch's and the lantern's records in Handheld Torches' sprite archive (systems/handheldTorches.js SPRITE_ARCHIVE). */
 export const TORCH_RECORD = 0;
+export const LANTERN_RECORD = 1;
 /** The held thing's own layers, and the hands' (alone the leather glove; a set's name after it, that set's). */
 export const TORCH_LAYER = 'Torch';
+export const LANTERN_LAYER = 'Lantern';
 export { HANDS_LAYER };
-/** The mod's torch frame's size: a forged frame of any other size is not worn. */
+/** Each record's frame size: a forged frame of any other size is not worn. */
 export const TORCH_SIZE = Object.freeze({ width: 90, height: 205 });
+export const LANTERN_SIZE = Object.freeze({ width: 110, height: 138 });
+/** The records the forge draws, each its own layer and size. */
+export const HELD_RECORDS = Object.freeze({
+  [TORCH_RECORD]: Object.freeze({ layer: TORCH_LAYER, size: TORCH_SIZE }),
+  [LANTERN_RECORD]: Object.freeze({ layer: LANTERN_LAYER, size: LANTERN_SIZE }),
+});
 
 /**
  * The hands' layer and its dye in the gauntlets of `armour` (fistArmour.js fistArmourOf): a punch's look, the leather
@@ -56,10 +65,10 @@ export function layHeld(own, hands, palette, size, dyes = {}) {
 }
 
 /**
- * Handheld Torches' sprite door with the forge's torch in it (systems/handheldTorches.js `loadSprite`, `spriteKey`):
- * the torch record's frames are the forge's in the gauntlets `slots()` wears, else `fallback`'s (the mod's own); the
- * lantern's are always the mod's (a lit lantern hangs at the waist). A frame carries its `key` (the hands' look), so a
- * change of gauntlets uploads its own texture.
+ * Handheld Torches' sprite door with the forge's torch and lantern in it (systems/handheldTorches.js `loadSprite`,
+ * `spriteKey`): each record's frames are the forge's layers in the gauntlets `slots()` wears, else `fallback`'s (the
+ * door's own, the forge's flat render in the bare glove). A frame carries its `key` (the hands' look), so a change of
+ * gauntlets uploads its own texture.
  * @param {{ palette: any, slots: () => any, fallback: (record: number, frame: number) => Promise<any>,
  *   ask?: (archive: number, record: number, frame: number, layer: string) => Promise<any> }} deps
  */
@@ -69,13 +78,14 @@ export function torchSprites({ palette, slots, fallback, ask = forgeHeldPicture 
     spriteKey: () => heldHandsKey(hands()),
     /** @param {number} record @param {number} frame */
     async loadSprite(record, frame) {
-      if (record !== TORCH_RECORD) return fallback(record, frame);
+      const held = Object.hasOwn(HELD_RECORDS, record) ? HELD_RECORDS[record] : null;
+      if (!held) return fallback(record, frame);
       const look = hands();
       const [own, over] = await Promise.all([
-        Promise.resolve(ask(SPRITE_ARCHIVE, record, frame, TORCH_LAYER)).catch(() => null),
+        Promise.resolve(ask(SPRITE_ARCHIVE, record, frame, held.layer)).catch(() => null),
         Promise.resolve(ask(SPRITE_ARCHIVE, record, 0, look.layer)).catch(() => null),   // the hand holds still
       ]);
-      const laid = layHeld(own, over, palette, TORCH_SIZE, { hands: look.dye });
+      const laid = layHeld(own, over, palette, held.size, { hands: look.dye });
       return laid ? { ...laid, key: `forge:${heldHandsKey(look)}` } : fallback(record, frame);
     },
   };

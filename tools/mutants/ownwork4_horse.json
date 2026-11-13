@@ -18,51 +18,6 @@
     ]
   },
   {
-    "name": "OW4H-rider-colours-unread",
-    "file": "src/systems/horse/horseArt.js",
-    "old": "  return (sat >= 0.22 && hue >= 55 && hue <= 320 && value > 0.12) || (sat < 0.12 && value > 0.45);",
-    "new": "  return false;",
-    "tests": [
-      "test/systems/horse/ownwork4_horseart.test.js"
-    ]
-  },
-  {
-    "name": "OW4H-rider-kept",
-    "file": "src/systems/horse/horseArt.js",
-    "old": "  for (let i = 0; i < wide * tall; i++) if (keep[i]) pixels.set(src.subarray(i * 4, i * 4 + 4), i * 4);",
-    "new": "  for (let i = 0; i < wide * tall; i++) if (src[i * 4 + 3]) pixels.set(src.subarray(i * 4, i * 4 + 4), i * 4);",
-    "tests": [
-      "test/systems/horse/ownwork4_horseart.test.js"
-    ]
-  },
-  {
-    "name": "OW4H-flank-unfilled",
-    "file": "src/systems/horse/horseArt.js",
-    "old": "  reach = 14,",
-    "new": "  reach = 1,",
-    "tests": [
-      "test/systems/horse/ownwork4_horseart.test.js"
-    ]
-  },
-  {
-    "name": "OW4H-hilt-kept",
-    "file": "src/systems/horse/horseArt.js",
-    "old": "  if (!saddle.under) clearAboveSeat(keep, cover, saddle.seat, dx, wide, tall);",
-    "new": "  if (saddle.under) clearAboveSeat(keep, cover, saddle.seat, dx, wide, tall);",
-    "tests": [
-      "test/systems/horse/ownwork4_horseart.test.js"
-    ]
-  },
-  {
-    "name": "OW4H-any-mask-is-his",
-    "file": "src/systems/horse/horseArt.js",
-    "old": "    return unpacked.width === record.width && unpacked.height === record.height ? unpacked.mask : null;",
-    "new": "    return unpacked.mask;",
-    "tests": [
-      "test/systems/horse/ownwork4_horseart.test.js"
-    ]
-  },
-  {
     "name": "OW4H-walk-and-still-heights-swapped",
     "file": "src/systems/horse/horseArt.js",
     "old": "  const height = named.still ? HORSE_ART_STILL_HEIGHT : HORSE_ART_WALK_HEIGHT;",
@@ -72,10 +27,66 @@
     ]
   },
   {
-    "name": "OW4H-leather-a-hide",
+    "name": "OW4H-the-render-off-its-folder",
     "file": "src/systems/horse/horseArt.js",
-    "old": "  ['#171513', '#282521', '#3b3732', '#524d46', '#6b655c'].map((colour) => Object.freeze(hex(colour))),",
-    "new": "  ['#17140f', '#28231d', '#3b352d', '#524a40', '#6b6256'].map((colour) => Object.freeze(hex(colour))),",
+    "old": "export const horseArtPath = (/** @type {string} */ file) => `${HORSE_ART_FOLDER}/${file}`;",
+    "new": "export const horseArtPath = (/** @type {string} */ file) => file;",
+    "tests": [
+      "test/systems/horse/ownwork4_horseart.test.js"
+    ]
+  },
+  {
+    "name": "OW4H-the-render-grained",
+    "file": "src/systems/horse/horseArt.js",
+    "old": "  const worn = dfLook({ width: pic.width, height, data }, 0, 0);",
+    "new": "  const worn = dfLook({ width: pic.width, height, data }, 0);",
+    "tests": [
+      "test/systems/horse/ownwork4_horseart.test.js"
+    ]
+  },
+  {
+    "name": "OW4H-the-tack-runs-swapped",
+    "file": "src/systems/horse/horseArt.js",
+    "old": "        if (tack) mask.fill(1, pixel, Math.min(count, pixel + run));",
+    "new": "        if (!tack) mask.fill(1, pixel, Math.min(count, pixel + run));",
+    "tests": [
+      "test/systems/horse/ownwork4_horseart.test.js"
+    ]
+  },
+  {
+    "name": "OW4H-the-tack-dyed",
+    "file": "src/systems/horse/horseArt.js",
+    "old": ") => ({ bottomFirst, view, tack: false, spare: pic.spare ?? null });",
+    "new": ") => ({ bottomFirst, view, tack: false, spare: null });",
+    "tests": [
+      "test/systems/horse/ownwork4_horseart.test.js",
+      "test/systems/horse/coats1_horsecoats.test.js"
+    ]
+  },
+  {
+    "name": "OW4H-the-tack-told-by-colour",
+    "file": "src/systems/horse/horseArt.js",
+    "old": ") => ({ bottomFirst, view, tack: false, spare: pic.spare ?? null });",
+    "new": ") => ({ bottomFirst, view, tack: true, spare: pic.spare ?? null });",
+    "tests": [
+      "test/systems/horse/ownwork4_horseart.test.js",
+      "test/systems/horse/coats1_horsecoats.test.js"
+    ]
+  },
+  {
+    "name": "OW4H-the-tack-left-top-first",
+    "file": "src/systems/horse/horseArt.js",
+    "old": "    for (let y = 0; y < height; y++) rows.set(spare.subarray(y * width, (y + 1) * width), (height - 1 - y) * width);",
+    "new": "    rows.set(spare);",
+    "tests": [
+      "test/systems/horse/ownwork4_horseart.test.js"
+    ]
+  },
+  {
+    "name": "OW4H-any-size-taken",
+    "file": "src/systems/horse/horseArt.js",
+    "old": "  if (pic?.width !== HORSE_ART_WIDTH || pic.height !== height)",
+    "new": "  if (pic?.width !== HORSE_ART_WIDTH)",
     "tests": [
       "test/systems/horse/ownwork4_horseart.test.js"
     ]
@@ -96,33 +107,6 @@
     "new": "  Object.freeze({ turn: false, run: 0.95, deep: 0.58 }),",
     "tests": [
       "test/player/eyeOfTheBeholder/nobethesda2_eotb.test.js"
-    ]
-  },
-  {
-    "name": "OWNAUDIT-front-rider-unread",
-    "file": "src/systems/horse/horseArt.js",
-    "old": "  return composeHorse(\n    record,\n    named.view === 0 ? withFrontRider(mask, record, named.frame) : mask,\n    named.view,\n    height,\n    bob,\n  );",
-    "new": "  return composeHorse(record, mask, named.view, height, bob);",
-    "tests": [
-      "test/systems/horse/ownwork4_horseart.test.js"
-    ]
-  },
-  {
-    "name": "OWNAUDIT-front-size-unchecked",
-    "file": "src/systems/horse/horseArt.js",
-    "old": "  if (!packed || record.width !== wide || record.height !== tall) return mask;",
-    "new": "  if (!packed) return mask;",
-    "tests": [
-      "test/systems/horse/ownwork4_horseart.test.js"
-    ]
-  },
-  {
-    "name": "OWNAUDIT-front-one-frame",
-    "file": "src/systems/horse/horseArt.js",
-    "old": "    packed = FRONT_RIDER_MASKS[frame];",
-    "new": "    packed = FRONT_RIDER_MASKS[0];",
-    "tests": [
-      "test/systems/horse/ownwork4_horseart.test.js"
     ]
   }
 ]

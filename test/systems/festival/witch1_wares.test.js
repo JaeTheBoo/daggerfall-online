@@ -25,7 +25,8 @@ import { cardRules, cardFlavor } from '../../../src/systems/iliac/iliacCardWords
 import { AURA_LOOK, AURA_FS, witchfireRatesWhole } from '../../../src/render/auraRing.js';
 import { profileIconNode, ICON_ART, ICON_TEXT } from '../../../src/ui/profileIcons.js';
 import { ICONS } from '../../../src/net/identityToken.js';
-import { FESTIVAL_PAINTERS, FESTIVAL_ART, OFFERING_ART, registerFestivalArt, _resetFestivalArt } from '../../../src/world/festivalArt.js';
+import { FESTIVAL_PICTURES, FESTIVAL_ART, OFFERING_ART, registerFestivalArt, _resetFestivalArt } from '../../../src/world/festivalArt.js';
+import { forgeRender, fromTree, assertForgeRender, assertForgeStandIn } from '../../fixtures/forgeRenders.mjs';
 import { wyrdRows, wyrdPress, mountWyrdWindow, WYRD_WATCH_MS, WYRD_CSS } from '../../../src/ui/wyrdWindow.js';
 import { withDom } from '../../invdrag.mjs';
 import { mock } from 'node:test';
@@ -152,25 +153,31 @@ test('WITCH1 THE PROFILE ICONS: each drawn in code - a round field, its rim and 
   assert.equal(profileIconNode({}, 'twinmoons'), null);
 });
 
-test('WITCH1 THE FESTIVAL\'S PICTURES: five painted, each its own size, every texel of its own colours or clear; the offering at a door the supplied PNG (OFFERING-ART); registered once on the texture door', async () => {
-  const sizes = Object.fromEntries(Object.entries(FESTIVAL_PAINTERS).map(([r, paint]) => { const img = paint(); return [r, `${img.width}x${img.height}`]; }));
-  assert.deepEqual(sizes, {
-    [FESTIVAL_ART.cake]: '24x18', [FESTIVAL_ART.offeringIcon]: '28x24',
-    [FESTIVAL_ART.turnip]: '24x26', [FESTIVAL_ART.effigy]: '32x64', [FESTIVAL_ART.wardStaff]: '24x56',
-  });
-  for (const paint of Object.values(FESTIVAL_PAINTERS)) {
-    const img = paint();
-    let solid = 0;
-    for (let i = 0; i < img.width * img.height; i++) if (img.colors[i * 4 + 3] === 255) solid++; else assert.equal(img.colors[i * 4 + 3], 0, 'clear or solid');
-    assert.ok(solid > img.width * img.height * 0.2, 'a picture, not a speck');
+test('WITCH1 THE FESTIVAL\'S PICTURES: five the forge\'s renders - the two item pictures at their own size, the three the towns stand in their canvases, their foot on its bottom row; the offering at a door the supplied PNG (OFFERING-ART); registered once on the texture door (mutants: another render; registered twice)', async () => {
+  const sizes = Object.fromEntries(Object.entries(FESTIVAL_PICTURES).map(([r, path]) => {
+    const img = forgeRender(path);
+    assertForgeRender(img, path, img.width * img.height * 0.1);
+    return [r, `${img.width}x${img.height}`];
+  }));
+  for (const [record, canvas] of [[FESTIVAL_ART.turnip, '24x26'], [FESTIVAL_ART.effigy, '32x64'], [FESTIVAL_ART.wardStaff, '24x56']]) {
+    assert.equal(sizes[record], canvas, `${record}: a billboard keeps its canvas, so it stands as tall`);
+    const { width, height, data } = forgeRender(FESTIVAL_PICTURES[record]);
+    assert.ok(Array.from({ length: width }, (_, x) => data[((height - 1) * width + x) * 4 + 3]).some(Boolean), `${record}: its foot on the bottom row`);
+  }
+  for (const record of [FESTIVAL_ART.cake, FESTIVAL_ART.offeringIcon]) {
+    const [w, h] = sizes[record].split('x').map(Number);
+    assert.ok(w <= 28 && h <= 28, `${record}: inside an item cell`);
   }
   _resetFestivalArt();
-  const asked = [], fetched = [];
+  const asked = [], fetched = [], rendered = [];
   const png = readFileSync(new URL('../../../public/art/hearth-offering.png', import.meta.url));
   const decode = async (bytes) => { assert.deepEqual([...bytes.slice(1, 4)].map((c) => String.fromCharCode(c)).join(''), 'PNG'); return { width: OFFERING_ART.width, height: OFFERING_ART.height, data: new Uint8Array(43 * 101 * 4) }; };
-  const n = registerFestivalArt((entries) => { asked.push(...entries); return entries.length; }, decode, async (url) => { fetched.push(url); return new Uint8Array(png); });
+  const n = registerFestivalArt((entries) => { asked.push(...entries); return entries.length; }, decode, async (url) => { fetched.push(url); return new Uint8Array(png); },
+    (path) => (rendered.push(path), fromTree(path)));
   assert.equal(n, 6);
   assert.equal(registerFestivalArt(() => 99), 0, 'once');
+  for (const [record, path] of Object.entries(FESTIVAL_PICTURES))
+    await assertForgeStandIn(asked.find((e) => e.record === Number(record)), { archive: 38291, record: Number(record), path }, rendered);
   const pic = await asked.find((e) => e.record === FESTIVAL_ART.offering).build();
   assert.deepEqual([pic.width, pic.height], [43, 101]);
   assert.match(fetched[0], /\/art\/hearth-offering\.png$/);

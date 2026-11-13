@@ -1,41 +1,5 @@
 [
   {
-    "name": "ITEM-ART-stepped-not-smooth",
-    "file": "src/systems/itemArt/itemArtKit.js",
-    "old": "            else colour = seam[i] ? [...ramps[id][0]] : along(ramps[id], tone[i]);",
-    "new": "            else colour = seam[i] ? [...ramps[id][0]] : [...ramps[id][Math.round(clamp01(tone[i]) * (ramps[id].length - 1))]];",
-    "tests": [
-      "test/systems/itemArt/itemart.test.js"
-    ]
-  },
-  {
-    "name": "ITEM-ART-the-black-ring-back",
-    "file": "src/systems/itemArt/itemArtKit.js",
-    "old": "    picture({ outline = null } = {}) {",
-    "new": "    picture({ outline = [22, 18, 20] } = {}) {",
-    "tests": [
-      "test/systems/itemArt/itemart.test.js"
-    ]
-  },
-  {
-    "name": "ITEM-ART-the-edge-left-lit",
-    "file": "src/systems/itemArt/itemArtKit.js",
-    "old": "            if (away && !outline && !glint[i]) colour",
-    "new": "            if (false) colour",
-    "tests": [
-      "test/systems/itemArt/itemart.test.js"
-    ]
-  },
-  {
-    "name": "ITEM-ART-no-contrast",
-    "file": "src/systems/itemArt/itemArtKit.js",
-    "old": "export const CONTRAST = 1.2;",
-    "new": "export const CONTRAST = 1;",
-    "tests": [
-      "test/systems/itemArt/itemart.test.js"
-    ]
-  },
-  {
     "name": "ITEM-ART-not-snapped",
     "file": "src/systems/itemArt/itemArtInstall.js",
     "old": "        look: true,",
@@ -45,10 +9,28 @@
     ]
   },
   {
-    "name": "ITEM-ART-not-grained",
+    "name": "ITEM-ART-another-rows-render",
     "file": "src/systems/itemArt/itemArtInstall.js",
-    "old": "        grain: DF_GRAIN,",
-    "new": "        grain: 0,",
+    "old": "        load: () => fetchBytes(index),",
+    "new": "        load: () => fetchBytes(index + 1),",
+    "tests": [
+      "test/systems/itemArt/itemart.test.js"
+    ]
+  },
+  {
+    "name": "ITEM-ART-registered-twice",
+    "file": "src/systems/itemArt/itemArtInstall.js",
+    "old": "  if (_registered || typeof add !== 'function') return 0;",
+    "new": "  if (typeof add !== 'function') return 0;",
+    "tests": [
+      "test/systems/itemArt/itemart.test.js"
+    ]
+  },
+  {
+    "name": "ITEM-ART-a-loaded-picture-unsnapped",
+    "file": "src/systems/textureReplacement.js",
+    "old": "  return withRecordScale(toColor32(looked(entry, picture)), entry);",
+    "new": "  return withRecordScale(toColor32(picture), entry);",
     "tests": [
       "test/systems/itemArt/itemart.test.js"
     ]
@@ -60,6 +42,25 @@
     "new": "    return picture ? withRecordScale(toColor32(picture), picture) : null;",
     "tests": [
       "test/systems/itemArt/itemart.test.js"
+    ]
+  },
+  {
+    "name": "ITEM-ART-a-stray-render-worn",
+    "file": "src/systems/studioArt/studioArt.js",
+    "old": "  return match && hasItemArt(Number(match[1])) ? { path, index: Number(match[1]), key: `item:${match[1]}` } : null;",
+    "new": "  return match ? { path, index: Number(match[1]), key: `item:${match[1]}` } : null;",
+    "tests": [
+      "test/systems/itemArt/itemart.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-RENDER-a-stand-in-unsnapped",
+    "file": "src/systems/studioArt/forgeRender.js",
+    "old": "  return { archive, record, frame, standIn: true, look: true, fileName: `forge:${path}`, load: () => fetchBytes(path), ...rest };",
+    "new": "  return { archive, record, frame, standIn: true, look: false, fileName: `forge:${path}`, load: () => fetchBytes(path), ...rest };",
+    "tests": [
+      "test/systems/lockpick/lockpick.test.js",
+      "test/systems/festival/witch1_wares.test.js"
     ]
   }
 ]

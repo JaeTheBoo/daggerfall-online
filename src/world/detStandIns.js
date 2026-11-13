@@ -9,17 +9,17 @@
 //
 // The models are built here, in metres in Unity's frame (dfMeshToModel's shape), and textured with CLASSIC textures
 // (0_77, 67_x, 116_4 and the rest), so they come out of the player's ARENA2 like every other model. The flats are the
-// player's own records (formats/derivedTexture.js), sized as the record sizes itself, or the port's own drawings
-// (world/standInSprites.js). Each id has ONE stand-in; it answers while any switch it is handed is on
-// (`installDetStandIns` OR's them). The models are `DET_MODELS` and `DET_TOWN_MODELS`; the cloth they wear is
-// world/townPictures.js.
+// player's own records (formats/derivedTexture.js), sized as the record sizes itself, or the sprite forge's renders of
+// the port's own models (tools/sprite-forge/items/standins.py). Each id has ONE stand-in; it answers while any switch
+// it is handed is on (`installDetStandIns` OR's them). The models are `DET_MODELS` and `DET_TOWN_MODELS`; the cloth
+// they wear is world/townPictures.js.
 
 import { registerCustomModel } from './customModels.js';
 import { chestModel, SEA_CHEST_BOX, SEA_CHEST_LOOK } from './chestModel.js';   // CHEST3D: the sea chest is the chest
 import { addVendorTextures } from '../systems/textureReplacement.js';
 import { buildDerivedPicture } from '../formats/derivedTexture.js';
 import { TOWN_PICTURE_ARCHIVE, PICTURE, townPictureEntries } from './townPictures.js';   // WD3: the cloth the tapestries wear
-import { STAND_IN_SPRITES } from './standInSprites.js';   // WD3: the flats Daggerfall draws nothing like
+import { forgeStandIn, fetchForgeRender } from '../systems/studioArt/forgeRender.js';
 import { facePicture } from './portWinter.js';
 
 // ---- the classic textures the stand-ins wear -----------------------------
@@ -342,8 +342,8 @@ export const DET_FLAT_STAND_INS = Object.freeze({
     10: [205, 0], 11: [200, 1], 12: [205, 30], 13: [218, 4], 14: [204, 7],
   }),
 });
-/** WD3: the DET records whose thing Daggerfall draws nothing like - the port's own sprite (world/standInSprites.js),
- *  by name, and the record scale it stands at (DFU grows a sprite by `1 + scale / 256`; a pixel is 2.5 cm at 0). */
+/** The DET records whose thing Daggerfall draws nothing like - the port's own picture, by name, and the record scale
+ *  it stands at (DFU grows a sprite by `1 + scale / 256`; a pixel is 2.5 cm at 0). */
 export const DET_FLAT_DRAWINGS = Object.freeze({
   10009: Object.freeze({ 14: ['monkey', 0] }),
   10010: Object.freeze({
@@ -365,6 +365,16 @@ export const DET_FLAT_DRAWINGS = Object.freeze({
   10025: Object.freeze({ 0: ['brokenBottles', -64] }),
   10027: Object.freeze({ 1: ['blockToy', -96], 3: ['rollingPin', -96] }),
 });
+/** Each drawing's picture: the sprite forge's render of the port's own model (tools/sprite-forge/items/standins.py),
+ *  under the studio, named for the first record that draws it; every record of that drawing wears the one file. A
+ *  render's canvas is its size, its subject standing on the bottom row, so the record scale sizes it as a sprite. */
+export const DET_DRAWN_RENDERS = Object.freeze(drawnRenders());
+function drawnRenders() {
+  const paths = {};
+  for (const [archive, records] of Object.entries(DET_FLAT_DRAWINGS))
+    for (const [record, [name]] of Object.entries(records)) paths[name] ??= `forge/standins/${archive}_${record}-0.png`;
+  return paths;
+}
 /** WD3: more DET records whose thing Daggerfall has a sprite of: [archive, record, size] - the
  *  player's own sprite at `size` times the size it stands at itself (a calf is the grazing cow at three fifths). */
 export const DET_TOWN_FLATS = Object.freeze({
@@ -397,13 +407,21 @@ export function classicFlatEntry({ archive, record, from, size = 1, gate, fileNa
   };
 }
 
+/** A drawn record's stand-in: its drawing's render, sized by the record scale its drawing stands at, fetched when the
+ *  record is first asked for. */
+export function detDrawnEntry(archive, record, [name, scale], { gate, fetchBytes = fetchForgeRender } = {}) {
+  const path = DET_DRAWN_RENDERS[name];
+  return forgeStandIn({ archive, record, path, fetchBytes, gate, scale: { width: scale, height: scale } });
+}
+
 let _installed = false;
 const _gates = new Set();
 /** WD3: on while any switch the pieces were handed is on - the town mods' load. */
 export const detStandInsOn = () => { for (const g of _gates) if (g() === true) return true; return false; };
 /** The models on the model door and the flats and pictures on the texture door, once, all behind `detStandInsOn`;
- *  every call adds the switch it is handed to the ones that turn them on. */
-export function installDetStandIns(isOn) {
+ *  every call adds the switch it is handed to the ones that turn them on. `fetchBytes` fetches a drawing's render (a
+ *  test serves them from the tree). */
+export function installDetStandIns(isOn, { fetchBytes = fetchForgeRender } = {}) {
   if (typeof isOn === 'function') _gates.add(isOn);
   if (_installed) return 0;
   _installed = true;
@@ -411,13 +429,9 @@ export function installDetStandIns(isOn) {
   for (const [id, build] of Object.entries({ ...DET_MODELS, ...DET_TOWN_MODELS })) registerCustomModel(Number(id), build, gate);
   const entries = [];
   const classic = (archive, record, from, size = 1) => classicFlatEntry({ archive, record, from, size, gate, fileName: `det-stand-in-${archive}_${record}` });
-  const drawn = (archive, record, [name, scale]) => ({
-    archive, record, fileName: `det-stand-in-${archive}_${record}`, standIn: true, gate,
-    build: async () => ({ ...STAND_IN_SPRITES[name](), scale: { width: scale, height: scale } }),
-  });
   const each = (table, make) => { for (const [a, recs] of Object.entries(table)) for (const [r, v] of Object.entries(recs)) make(Number(a), Number(r), v); };
   each(DET_FLAT_STAND_INS, (a, r, from) => entries.push(classic(a, r, from)));
-  each(DET_FLAT_DRAWINGS, (a, r, spec) => entries.push(drawn(a, r, spec)));
+  each(DET_FLAT_DRAWINGS, (a, r, spec) => entries.push(detDrawnEntry(a, r, spec, { gate, fetchBytes })));
   each(DET_TOWN_FLATS, (a, r, [fa, fr, size]) => entries.push(classic(a, r, [fa, fr], size)));
   for (const [oldArchive, archive] of Object.entries(DET_OLD_ARCHIVES)) {
     for (const e of entries.filter((x) => x.archive === archive)) entries.push({ ...e, archive: Number(oldArchive), fileName: `det-stand-in-${oldArchive}_${e.record}` });

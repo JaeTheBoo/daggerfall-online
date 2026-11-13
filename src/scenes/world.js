@@ -695,7 +695,7 @@ import { createSailingCabinLink } from '../net/sailingCabinLink.js';
 import { capsuleFits } from '../player/parkour.js';
 import { TRIGGER_MODEL as CSA_TRIGGER_MODEL, HULL_NAMES as CSA_HULL_NAMES, AUDIO_CLIPS as CSA_AUDIO_CLIPS, colliderBoundsInChildren as csaColliderBoundsInChildren, animatorOf as csaAnimatorOf, meshLocalBounds as csaMeshLocalBounds } from '../systems/comeSailAway/comeSailAwayBoat.js';   // CSA-B: the probe's lanterns; CSA-D: the plaque's word for a boat; CSA-G: the loops' objects and the five clips; CSA-J: Eye of the Beholder's Collider.bounds
 import { createComeSailAwayRuntime, cargoModWords, comeSailAwayCarrier, WATER_WALKING_SILENT, COME_SAIL_AWAY_VENDOR, CONSOLE as CSA_CONSOLE, NO_WATER_LEVEL, NICE_BOAT_TEXT as CSA_NICE_BOAT_TEXT, activationModelOf as csaActivationModelOf, customModelOf as csaCustomModelOf, ACTIVATION_DISTANCE as CSA_ACTIVATION_DISTANCE, windWidgetFrameCount as csaWindWidgetFrameCount, BOAT_ACTIONS as CSA_BOAT_ACTIONS, hullFromMessage as csaHullFromMessage, tileMapIndexAtPosition as csaTileMapIndexAtPosition, tileMapIndexAtXZ as csaTileMapIndexAtXZ } from '../systems/comeSailAway/comeSailAway.js';   // NAV-H: the tile a sea ship floats on
-import { windWidgetFrame as csaWindWidgetFrame, waveFrames as csaOwnWaveFrames, splashPicture as csaSplashPicture } from '../systems/comeSailAway/csaPictures.js';   // The wind widget's arrow, the breakers and the splash, painted
+import { windWidgetFrame as csaWindWidgetFrame, waveFrames as csaOwnWaveFrames, splashPicture as csaSplashPicture } from '../systems/comeSailAway/csaPictures.js';   // The wind widget's arrow and the breakers, painted; the splash, the forge's render
 import { registerCsaClips } from '../systems/comeSailAway/csaSynth/csaClips.js';   // The boats' five clips, made
 import { waveDitherOf as csaWaveDitherOf } from '../systems/comeSailAway/comeSailAwayWaves.js';   // CSA-F
 import { ComeSailAwayRenderer, softParticleTexture as csaSoftParticleTexture } from '../render/comeSailAwayRender.js';   // CSA-F: the waves' and the particles' passes
@@ -1199,8 +1199,7 @@ import { performanceFrame, songsHoldMusic, performancePose } from './performance
 import { mustSpawnOnFloor, alignFloorEnemyY, spawnRevealDistance, enemyRoster } from '../world/underwater/underwaterEnemies.js';   // DW-E4: where the mod sets a foe's transform; DW-E5: SpawnRevealDistance
 import { puddleWetAt, PUDDLE_RECORDS } from '../world/puddleMask.js';   // WATER-PUDDLE: the puddle is the art's
 import { rayUprightCapsule } from '../world/passiveFish.js';   // DW-E3: a fish's probe meets the player's capsule
-import { installDeepWatersFishIcons, createFishItem, normalizeFishItems, fishIconArchive } from '../systems/deepWater/deepWatersFishItems.js';   // DW-E3: the fish as items
-import { fishPicture } from '../systems/deepWater/fishArt.js';   // The fish's own pictures, ours
+import { installDeepWatersFishIcons, createFishItem, normalizeFishItems, fishIconArchive, fishPicture } from '../systems/deepWater/deepWatersFishItems.js';   // DW-E3: the fish as items, and their pictures
 import { clearEdgeBlackPixels } from '../world/underwater/underwaterDecorations.js';   // DW-E3: a fish's picture, edge-cleaned   // DW-E2: the seafloor's decorations   // DW-D: DeepWaterRuntime's load grace
 import { carvedFloorLocalY } from './deepWater/deepWatersHost.js';   // DW-D: the shore probes see no terrain over a carved cell
 import { etherPlaceRects } from '../world/etherWatersBake.js';   // ETHER-DEEP: the Eltheric Ocean's places' rects, for its own bake
@@ -4600,8 +4599,8 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     if (_ohParts.length) ohRender.drawMiasma(_ohParts);
     renderer.markForeignPass();
   }
-  // DW-E3: THE FISH - the pulse that stands and clears them, their laws, their loot; their pictures our own
-  // (OWN-WORK4, systems/deepWater/fishArt.js), their items' icons on the texture door
+  // DW-E3: THE FISH - the pulse that stands and clears them, their laws, their loot; their pictures the forge's renders
+  // their items' icons wear on the texture door (systems/deepWater/deepWatersFishItems.js)
   const dwFishPictures = deepWaters ? createFishPictures({
     picture: fishPicture, clean: clearEdgeBlackPixels, createTexture: (frames) => dwRender.createDecorationTexture(frames),
   }) : null;
@@ -8226,14 +8225,14 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   function csaWaveFrames() {   // Our breakers, painted (systems/comeSailAway/csaPictures.js)
     _csaWaveLoad ??= Promise.resolve().then(() => csaRender.setWaveFrames(csaOwnWaveFrames())).catch((e) => console.warn('[come-sail-away] the waves\' pictures did not paint', e));
   }
-  /** CSA-F: the particles' pictures - the mod's splash (112395_0-0, point-sampled) and the port's own soft dot for Unity's
-   *  Default-Particle - loaded at boot, as the bundle's materials are there at Start (CSA-J). */
+  /** CSA-F: the particles' pictures - the port's own soft dot for Unity's Default-Particle and the mod's splash
+   *  (112395_0-0, point-sampled; the forge's render, fetched) - loaded at boot, as the bundle's materials are there at Start (CSA-J). */
   let _csaParticleLoad = null;
   function csaParticleTextures() {
-    _csaParticleLoad ??= Promise.resolve().then(() => {   // Our splash, painted
-      csaRender.setParticleTexture('112395_0-0', csaSplashPicture());
+    _csaParticleLoad ??= Promise.resolve().then(async () => {   // the soft dot first: a splash that will not load leaves it standing
       csaRender.setParticleTexture('Default-Particle', csaSoftParticleTexture(), { linear: true });
-    }).catch((e) => console.warn('[come-sail-away] the particles\' pictures did not paint', e));
+      csaRender.setParticleTexture('112395_0-0', await csaSplashPicture());
+    }).catch((e) => console.warn('[come-sail-away] the particles\' pictures did not load', e));
   }
   /** CSA-F: every boat's living particles, by the material their renderer wears. */
   function csaParticleLists() {

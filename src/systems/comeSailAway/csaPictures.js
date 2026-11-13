@@ -1,10 +1,13 @@
 // @ts-check
-// COME SAIL AWAY'S PICTURES, OURS, painted from numbers on fixed seeds at their first ask: the wind widget's arrow
-// (frame i turned i steps clockwise from ahead, comeSailAway.js windWidgetFrameOf's), the wake's splash
-// (WakeMaterial's), and the coasts' breakers - two paints of surf, the foam their key lays and the 32 frames' recipes
-// render/comeSailAwayRender.js composes. Come Sail Away 2.1 laid its breakers over Daggerfall's snow; ours lay our own
-// foam. Each picture is `{ width, height, data }`, RGBA top-down. Not a DFU member. Ledger A.
+// COME SAIL AWAY'S PICTURES, OURS: the wind widget's arrow (frame i turned i steps clockwise from ahead,
+// comeSailAway.js windWidgetFrameOf's) and the coasts' breakers - two paints of surf, the foam their key lays and the 32
+// frames' recipes render/comeSailAwayRender.js composes - painted from numbers on fixed seeds at their first ask; and
+// the wake's splash (WakeMaterial's), the sprite forge's render. Come Sail Away 2.1 laid its breakers over Daggerfall's
+// snow; ours lay our own foam. Each picture is `{ width, height, data }`, RGBA top-down. Not a DFU member. Ledger A.
 import { mulberry32 } from '../../combat/blood/bloodArt.js';
+import { fetchForgeRender } from '../studioArt/forgeRender.js';
+import { decodePng } from '../textureReplacement.js';
+import { dfLook } from '../../world/dfLook.js';
 import { WAVE_FRAME_COUNT } from './comeSailAwayWaves.js';
 import { windWidgetFrameCount } from './comeSailAway.js';
 
@@ -16,7 +19,6 @@ const put = (img, x, y, red, green, blue, alpha) => {
   img.data[i + 2] = blue;
   img.data[i + 3] = alpha;
 };
-const clamp = (value, lo, hi) => Math.max(lo, Math.min(hi, value));
 
 /** The wind widget's size (square) and its arrow's colours: a pale shaft and head, a darker rim. */
 export const WIND_WIDGET_SIZE = 128;
@@ -61,29 +63,19 @@ export function windWidgetFrame(i) {
   return img;
 }
 
-/** The wake's splash: a ring of foam, ragged at its edge and thin at its middle - 52 x 41, cut at half its alpha. */
-export function splashPicture() {
-  const width = 52,
-    height = 41,
-    img = picture(width, height);
-  const die = mulberry32(0x5b1a5);
-  const lobes = Array.from({ length: 9 }, () => [die() * Math.PI * 2, 0.06 + die() * 0.1]);
-  for (let y = 0; y < height; y++)
-    for (let x = 0; x < width; x++) {
-      const dx = (x + 0.5 - width / 2) / (width / 2),
-        dy = (y + 0.5 - height / 2) / (height / 2);
-      const ang = Math.atan2(dy, dx),
-        distance = Math.hypot(dx, dy);
-      const edge =
-        0.92 - lobes.reduce((sum, [phase, amp]) => sum + amp * Math.max(0, Math.cos(ang * 3 - phase)), 0) * 0.5;
-      if (distance > edge) continue;
-      const ring = 1 - Math.abs(distance - edge * 0.62) / (edge * 0.5);
-      const fleck = die();
-      const a = clamp(ring * 1.4 + fleck * 0.35 - 0.1, 0, 1);
-      const shade = 200 + Math.round(fleck * 55);
-      put(img, x, y, shade - 12, shade, 255 - Math.round((1 - ring) * 30), Math.round(a * 255));
-    }
-  return img;
+/** The wake's splash, the sprite forge's render (tools/sprite-forge/items/particles.py): a crown of spray and its
+ *  droplets seen from above, 52 x 41 - built that much wider than round, so the wake's square quad draws it round -
+ *  every pixel whole or clear (the wake cuts it at half its alpha). Its path under the studio. */
+export const SPLASH_PATH = 'forge/particles/112395_0-0.png';
+
+/**
+ * The splash, fetched and decoded at its first ask and snapped to the player's palette with no grain, as every forge
+ * render is. The fetch and the decode are handed in so a test can serve the render from the tree.
+ * @param {{ fetchBytes?: (path: string) => Promise<Uint8Array>,
+ *   decode?: (bytes: Uint8Array) => Promise<{ width: number, height: number, data: Uint8Array }> | { width: number, height: number, data: Uint8Array } }} [io]
+ */
+export async function splashPicture({ fetchBytes = fetchForgeRender, decode = decodePng } = {}) {
+  return dfLook(await decode(await fetchBytes(SPLASH_PATH)), 0, 0);
 }
 
 /** A breaker frame's size, square, and the paints' key: the texel the foam is laid in. */

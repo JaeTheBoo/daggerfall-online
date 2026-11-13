@@ -34,8 +34,8 @@ import { isBound } from '../../../src/systems/item/itemBound.js';
 import { lawTemplate } from '../../../src/systems/item/itemLaw.js';
 import { STARGLASS_TEMPLATE, STARGLASS_LAW_ROW } from '../../../src/systems/starfall/starglassRow.js';
 import { starglass, isStarglass, STARGLASS_ROW } from '../../../src/systems/starfall/starglass.js';
-import { starglassArt, starglassTexel, registerStarglassArt, _resetStarglassArt, STARGLASS_ARCHIVE, STARGLASS_ART, STARGLASS_ART_SIZE, STARGLASS_OUTLINE } from '../../../src/world/starfall/starglassArt.js';
-import { STAR_RAMPS } from '../../../src/world/starfall/starArt.js';
+import { registerStarglassArt, _resetStarglassArt, STARGLASS_ARCHIVE, STARGLASS_ART, STARGLASS_ART_SIDE, STARGLASS_PICTURE } from '../../../src/world/starfall/starglassArt.js';
+import { forgeRender, fromTree, assertForgeRender, assertForgeStandIn } from '../../fixtures/forgeRenders.mjs';
 import { PSEUDO_ARCHIVES, pseudoArchiveCollisions } from '../../../src/world/eliteGates/pseudoArchives.js';
 import { rollStarSpoils, starSpoilsList, starSpoilsDay, STAR_SPOILS_GOLD_PER_LEVEL, STARGLASS_MAX, STAR_SPOILS_KEYS, STAR_SPOILS_TEXT } from '../../../src/systems/starfall/starSpoils.js';
 import { RAID_SPOILS_KEYS } from '../../../src/systems/raidSpoils.js';
@@ -276,32 +276,19 @@ test('STAR7 STARGLASS: template 576, its row a leaf the law reads headless - lig
   assert.equal(starglass(0).stackCount, 1, 'at least one');
 });
 
-test('STAR7 STARGLASS\'S PICTURE: its own pseudo-archive, painted in code - an upright sliver in the stone\'s glass with a violet vein, outlined, its ground clear; the same pixels every call; on the texture door once (mutants: the archive, the ground, the palette, the once)', async () => {
+test('STAR7 STARGLASS\'S PICTURE: its own pseudo-archive, the forge\'s render of a shard of the star\'s glass, inside an item cell; on the texture door once, a stand-in that fetches its render (mutants: the archive, another picture, the once)', async () => {
   assert.equal(STARGLASS_ARCHIVE, 38302);
   const row = PSEUDO_ARCHIVES.find((r) => r.from === STARGLASS_ARCHIVE);
   assert.deepEqual([row?.owner, row?.name], ['world/starfall/starglassArt.js', 'STARGLASS_ARCHIVE']);
   assert.deepEqual(pseudoArchiveCollisions(), []);
-  const img = starglassArt();
-  assert.deepEqual([img.width, img.height], [STARGLASS_ART_SIZE.w, STARGLASS_ART_SIZE.h]);
-  const pal = new Set([...STAR_RAMPS.glass, ...STAR_RAMPS.vein, STARGLASS_OUTLINE].map((c) => c.join()));
-  let glass = 0, vein = 0, clear = 0;
-  for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++) {
-    const i = (y * img.width + x) * 4, rgb = [img.colors[i], img.colors[i + 1], img.colors[i + 2]].join(), k = starglassTexel(x, y);
-    if (k === 'glass') glass++;
-    if (k === 'vein') vein++;
-    if (k) assert.ok(pal.has(rgb), `${x},${y} in its palette`);
-    else if (rgb !== '0,0,0') assert.equal(rgb, STARGLASS_OUTLINE.join(), `${x},${y} outline or clear`);
-    else clear++;
-  }
-  assert.ok(glass > 100 && vein > 8 && clear > 100, `${glass} glass, ${vein} vein, ${clear} clear`);
-  assert.deepEqual(starglassArt().colors, img.colors, 'the same pixels');
+  const img = forgeRender(STARGLASS_PICTURE);
+  assertForgeRender(img, 'starglass');
+  assert.equal(Math.max(img.width, img.height), STARGLASS_ART_SIDE, 'its longest side, inside an item cell');
   _resetStarglassArt();
-  const got = [];
-  assert.equal(registerStarglassArt((es) => { got.push(...es); return es.length; }), 1);
+  const got = [], asked = [];
+  assert.equal(registerStarglassArt((es) => (got.push(...es), es.length), (path) => (asked.push(path), fromTree(path))), 1);
   assert.equal(registerStarglassArt(() => 1), 0, 'once');
-  assert.deepEqual([got[0].archive, got[0].record, got[0].standIn], [STARGLASS_ART.archive, STARGLASS_ART.record, true]);
-  const built = await got[0].build();
-  assert.deepEqual([built.width, built.height], [img.width, img.height]);
+  await assertForgeStandIn(got[0], { ...STARGLASS_ART, path: STARGLASS_PICTURE }, asked);
 });
 
 test('STAR7 THE SPOILS: off the receipt\'s seed - gold 60 a level a fifth either way, one to three Starglass, one piece Magic or better and known, a Starspun piece last a quarter of the time; the Heart-Star doubles the gold and the Starglass and always carries one; the list hands the pieces, the Starglass, then the gold; their own keys (mutants: the gold, the glass, the doubling, the order, a key shared)', () => {
