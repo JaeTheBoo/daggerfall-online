@@ -2437,7 +2437,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -2447,7 +2446,6 @@
    "kimono_drape",
    "kimono_plated",
    "leggings",
-   "loin_panels",
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
@@ -2521,7 +2519,6 @@
    "scabbard_dagger_steel_l",
    "scabbard_pistolet",
    "scabbard_pistolet_l",
-   "scabbard_sword_l",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
@@ -2585,6 +2582,9 @@
   "e87747f68c34": [
    "boots_knights",
    "greaves_chain",
+   "helm_orcish",
+   "loin_panels",
+   "scabbard_sword_l",
    "shirt_short_deep",
    "wrap_plated"
   ]
@@ -15924,7 +15924,11 @@
   "6fc7b2d3b303": [
    "boots_knights",
    "greaves_chain",
+   "helm_orcish",
+   "loin_panels",
+   "scabbard_sword_l",
    "shirt_short_deep",
+   "slung_shield_kite_mithril",
    "wrap_plated"
   ],
   "ac824d62dc13": [
@@ -16108,7 +16112,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -16118,7 +16121,6 @@
    "kimono_drape",
    "kimono_plated",
    "leggings",
-   "loin_panels",
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
@@ -16190,7 +16192,6 @@
    "scabbard_dagger_steel_l",
    "scabbard_pistolet",
    "scabbard_pistolet_l",
-   "scabbard_sword_l",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
@@ -16240,7 +16241,6 @@
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
-   "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
