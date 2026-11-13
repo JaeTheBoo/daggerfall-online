@@ -2404,7 +2404,6 @@
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
-   "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
    "hair_braid",
@@ -2431,7 +2430,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -2518,7 +2516,6 @@
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel_l",
-   "scabbard_pistolet",
    "scabbard_pistolet_l",
    "scabbard_sword_l",
    "sheath_dagger_adamantium_l",
@@ -2585,8 +2582,11 @@
   ],
   "e87747f68c34": [
    "casual_cloak_short_drape",
+   "greaves_silver",
+   "helm_fighters",
    "long_skirt_slit",
-   "priest_robes_plated"
+   "priest_robes_plated",
+   "scabbard_pistolet"
   ]
  },
  "bracewalk": {
@@ -15923,8 +15923,14 @@
  "pistolshot": {
   "6fc7b2d3b303": [
    "casual_cloak_short_drape",
+   "greaves_silver",
+   "helm_fighters",
    "long_skirt_slit",
-   "priest_robes_plated"
+   "priest_robes_plated",
+   "scabbard_pistolet",
+   "sheath_crossbow_mithril",
+   "slung_shield_buckler_silver",
+   "slung_shield_round_plain"
   ],
   "ac824d62dc13": [
    "anticlere_surcoat",
@@ -16074,7 +16080,6 @@
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
-   "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
    "hair_braid",
@@ -16101,7 +16106,6 @@
    "helm_dwarven",
    "helm_ebony",
    "helm_elven",
-   "helm_fighters",
    "helm_horned",
    "helm_iron",
    "helm_knights",
@@ -16186,13 +16190,11 @@
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel_l",
-   "scabbard_pistolet",
    "scabbard_pistolet_l",
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
-   "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
@@ -16231,7 +16233,6 @@
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
-   "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
@@ -16252,7 +16253,6 @@
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
-   "slung_shield_round_plain",
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
