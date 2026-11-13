@@ -2,7 +2,8 @@
 
 Two tracks a player climbs for good: **activity**, the hours an account has played, and the **market**, the silver it
 has sold to other players. Each has three tiers. A tier reached is never taken back. The bot tells it in the market
-channel, gives a linked player its Discord role, and keeps a board of the leaders pinned there.
+channel, gives a linked player its Discord role, and keeps a board of the leaders pinned there. In the game each tier
+grants a title, a glyph and, while its title is worn, a name painted in the tier.
 
 ## The tracks and tiers
 
@@ -49,6 +50,23 @@ The bot needs Manage Roles across the server, its own role above the tier roles,
 and Pin Messages in the market channel. The deploy's summary says what it lacks (`tools/discordModCommands.mjs`
 rankNeeds), never red.
 
+## In the game
+
+Each tier grants its title and glyph in the token's vocabulary (`src/net/identityToken.js` TITLES, GLYPHS; the keys
+are `rankLaw.js`'s). An account holds every title up to the tier it reached on a track, so a Gold player may still
+wear Bronze's, and shows each track's highest glyph alone: a compass for activity, a holed coin for the market, in the
+tier's colour (`server-account/src/titles.js`). The tiers are written on the account row too (`players.rank_tiers`,
+'a2 m1'), so the token's mint reads them from the row it already reads; `findTiers` keeps it with `rank_tiers`.
+
+**The name.** A worn rank title paints its wearer's name over their head (`src/ui/playerBadge.js` rankNamePaint,
+`src/ui/nameLayer.js`): Bronze in its colour, Silver as a gradient across the letters, Gold the same with its light
+moving across them (`dfname-shimmer`), held still for a player who asks for less motion. The party's green outranks
+it. Wearing another title, or none, clears it. The titles themselves are drawn in their tier's colour, Silver's and
+Gold's as gradients; the market's are a shade warmer, so no two titles share a colour.
+
+Each title and glyph has its Collections entry under The Ranks (`src/ui/collections/wardrobeCatalogue.js`), its words
+in every complete language, and its glyph label on the account card.
+
 ## Rules
 
 - A tier is kept for good, whatever the thresholds become (the owner).
@@ -64,4 +82,5 @@ Daggerfall Unity has no online service, no market between players and no Discord
 - `src/net/rankLaw.js` - the tracks, tiers, titles and thresholds
 - `server-account/src/ranks.js` - counting, tiers, roles, the board; `server-account/migrations/0221_ranks.sql`
 - `tools/discordModCommands.mjs` rankNeeds - the deploy's report
-- `test/server/ranks.test.js`, `test/server/discord_setup.test.js`
+- `test/server/ranks.test.js`, `test/server/discord_setup.test.js`, `test/net/ranks_game.test.js`, `test/ui/rankname.test.js`
+- `server-account/migrations/0222_rank_tiers_row.sql` - the tiers on the account row

@@ -26,7 +26,8 @@ to `GATE_SPOT_SPREAD_M` off its centre. The relay never knows the site.
 
 **The omen.** A ring of `OMEN_RING_PIXELS` on both maps, a compass marker inside it, and lines on the event board
 (`src/systems/gate/gateOmen.js`). The fall is the one line that needs the relay: the court tells the hub, which fans it.
-The Discord herald posts the omen and the fall (`src/net/gate/gateHerald.js`).
+The Discord herald posts the omen and the fall (`src/net/gate/gateHerald.js`), through the main bot with the
+Courier's map of where it stands (`Discord-PDA.md`, The herald's cards).
 
 **The gate.** Mac's own Blender model, baked into the tree (`src/world/gate/gateModel.js`), with a fiery membrane and a
 tall red beacon. A gate on a pixel not yet built stands its beacon alone. Its plaque and a banner within 60 m count to

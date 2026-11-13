@@ -1,7 +1,7 @@
 // @ts-check
 // The law of a herald card the relay hands the account service to post as the bot, with the Courier's map. Pure.
 // A post: {v:"herald1", id, at, family, channel, card, pin}. `id` is the card's hash (heraldPostId), so a resent card is
-// posted once; `channel` the channel's or thread's id; `card` heraldCard's webhook body; `pin` {lane, px, py, station?}
+// posted once; `channel` the channel's or thread's id; `card` heraldCard's webhook body; `pin` {lane, px?, py?, station?}
 // where the map marks the event, or null for no map. Signed with the relay's receipt key (GATE_SIGNING_KEY) over
 // "herald1\n" and the body, the staff feeds' way, so no other feed's bytes pass as a post; the service (heraldBot.js)
 // proves it with GATE_PUBLIC_KEY.
@@ -26,16 +26,15 @@ const SNOWFLAKE_RE = /^\d{15,21}$/;
 const ID_HEX_RE = /^[0-9a-f]{32}$/;
 const isObj = (/** @type {unknown} */ value) => !!value && typeof value === 'object' && !Array.isArray(value);
 
-/** A pin the map can place, or false. @param {unknown} pin */
+/** A pin the map can place: a pixel, a Ketch station's city, or its theatre alone. @param {unknown} pin */
 export function heraldPinOk(pin) {
   if (pin === null) return true;
   if (!isObj(pin)) return false;
   const at = /** @type {any} */ (pin);
   if (!Number.isSafeInteger(at.lane) || at.lane < 0 || at.lane > HERALD_LANE_MAX) return false;
-  const placed = Number.isFinite(at.px) && Number.isFinite(at.py);
+  if ((at.px !== undefined || at.py !== undefined) && !(Number.isFinite(at.px) && Number.isFinite(at.py))) return false;
   const station = typeof at.station === 'string' && at.station.length > 0 && at.station.length <= 40;
-  if (at.station !== undefined && !station) return false;
-  return placed || station;
+  return at.station === undefined || station; // a theatre alone is ringed at its province
 }
 
 /** Whether a post is one this law takes. @param {any} post */

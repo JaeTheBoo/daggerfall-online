@@ -6,7 +6,7 @@ import { pdaWorldRig } from '../pdaWorldRig.mjs';
 import { pdaRig, screenText, customIds, assertScreenOk, snowflake } from '../pdaRig.mjs';
 import { eventsPda, worldEvents, eventLists, REMINDERS, REMIND_LEAD_S, laneName, _resetPdaEventsForTests } from '../../server-account/src/pdaEvents.js';
 import { GATE_LANES_OPEN, SD_KEY, SD_LANE_SPAN, gateLaneKey } from '../../src/net/wire.js';
-import { gateAt } from '../../src/net/gate/gateLaw.js';
+import { gateAt, gatePhase, GATE_COLLAPSE_MS } from '../../src/net/gate/gateLaw.js';
 import { KT_THEATRES } from '../../src/net/ketch/ketchLaw.js';
 
 const noDb = { prepare: () => ({ bind: () => ({ first: async () => ({ n: 0, until: null }) }) }) };
@@ -32,6 +32,9 @@ test('PDA events: the relay\'s live facts place a gate past the Bay and the serp
   const r = await pdaWorldRig();
   try {
     await r.quiet(async () => {
+      // Once lane 3's gate seals for the night the list is about the next, whose place is not yet told: past that.
+      const sealed = gateAt(r.now(), 3);
+      if (['closed', 'collapsing', 'gone'].includes(gatePhase(sealed, r.now()))) r.tick(sealed.wrathAt + GATE_COLLAPSE_MS + 1000 - r.now());
       const now = r.now();
       const sky = gateAt(now, 3).day;
       r.hub.store.set(gateLaneKey('gatesite', 3), { d: sky, c: [[1700, -600, 'Whiterun', ['x', 'y']]] });

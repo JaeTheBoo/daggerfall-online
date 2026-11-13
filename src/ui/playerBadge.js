@@ -55,6 +55,7 @@ import { seatTitleText } from '../net/townSeatLaw.js'; // SEAT1c: a seat title i
 import { setTitleFlame, TITLE_PLATE } from './titleFlame.js'; // SHOP: a flame title's plate, on the faces paintTitle paints
 import { t } from '../systems/textManager.js'; // STOREFRONT: the new titles' and auras' words, in the player's language
 import { ETHER_WORD } from '../world/ethericSea.js'; // the sea's name, from its one home
+import { rankTierOfTitle } from '../net/rankLaw.js'; // a worn rank title's tier, which paints its wearer's name
 
 /** SEAT1c: THE PLACE A SEAT TITLE NAMES - the client's own seat by key (`{ name, region }`), or null. The host sets it
  *  once its seats are derived (scenes/world.js); until then, and offline, a seat title reads its plain word. */
@@ -202,6 +203,25 @@ export const TITLE_TEXT = Object.freeze({
   get veilcourier() {
     return t('account.title.veilcourier', 'Courier of the Veil');
   }, // the Courier's Cabinet's, bought with Seals in Discord
+  get wayfarer() {
+    return t('account.title.wayfarer', 'Wayfarer');
+  },
+  get pathfinder() {
+    return t('account.title.pathfinder', 'Pathfinder');
+  },
+  get livinglegend() {
+    return t('account.title.livinglegend', 'Living Legend');
+  },
+  get peddler() {
+    return t('account.title.peddler', 'Peddler');
+  },
+  get trader() {
+    return t('account.title.trader', 'Trader');
+  },
+  get marketmagnate() {
+    return t('account.title.marketmagnate', 'Market Magnate');
+  },
+  // the ranks' titles, a tier each (net/rankLaw.js)
 });
 
 /** WB9g (2026-09-30, Mac: "an animated burning ground aura that circles the ground where your character stands"): AN
@@ -414,6 +434,20 @@ export const SHELL_OCEAN = Object.freeze([0.184, 0.498, 0.878, 1]); // #2f7fe0
  *  lit (46 from the nearest title's); the Tidebound pieces' TEAL into PEARL (render/armoryPass.js TIDE_RGB). The Veil's
  *  PALE blue-violet and its WHITE mist; the wax of the Courier's Seal, its DEEP shade and its warm GLOW. */
 export const TIDE_DEEP = Object.freeze([0.122, 0.435, 0.471, 1]); // #1f6f78
+/** The ranks' three tiers (net/rankLaw.js): each tier's deep, its own and its light, for its title, glyph and name. */
+export const RANK_BRONZE = Object.freeze([0.835, 0.541, 0.271, 1]); // #d58a45
+export const RANK_BRONZE_DEEP = Object.freeze([0.541, 0.31, 0.118, 1]); // #8a4f1e
+export const RANK_BRONZE_LIGHT = Object.freeze([0.949, 0.718, 0.475, 1]); // #f2b779
+export const RANK_SILVER = Object.freeze([0.776, 0.808, 0.847, 1]); // #c6ced8
+export const RANK_SILVER_DEEP = Object.freeze([0.486, 0.529, 0.58, 1]); // #7c8794
+export const RANK_SILVER_LIGHT = Object.freeze([0.961, 0.973, 0.988, 1]); // #f5f8fc
+export const RANK_GOLD = Object.freeze([1, 0.89, 0.553, 1]); // #ffe38d
+export const RANK_GOLD_DEEP = Object.freeze([0.718, 0.471, 0.071, 1]); // #b77812
+export const RANK_GOLD_LIGHT = Object.freeze([1, 0.976, 0.863, 1]); // #fff9dc
+/** The market's titles in each tier a shade warmer, so no two titles share a colour. */
+export const RANK_MARKET_BRONZE = Object.freeze([0.788, 0.482, 0.235, 1]); // #c97b3c
+export const RANK_MARKET_SILVER = Object.freeze([0.835, 0.82, 0.792, 1]); // #d5d1ca
+export const RANK_MARKET_GOLD = Object.freeze([1, 0.847, 0.42, 1]); // #ffd86b
 export const TIDE_GLASS = Object.freeze([0.435, 0.827, 0.78, 1]); // #6fd3c7
 export const TIDE_FOAM = Object.freeze([0.91, 1, 0.973, 1]); // #e8fff8
 export const TIDE_LIGHT = Object.freeze([0.376, 0.941, 0.847, 1]); // #60f0d8
@@ -609,6 +643,12 @@ export const TITLE_RGBA = Object.freeze({
   coldharbour: COLD_MAGENTA, // BLOOD-OF-COLDHARBOUR: the crimson and the violet blended - the colour a face that cannot draw a gradient uses
   worldturtle: SHELL_JADE, // the shell's green - the colour a face that cannot draw a gradient uses
   veilcourier: TIDE_LIGHT, // the sea-glass lit - its letters over the plate, and the colour a face with no plate uses
+  wayfarer: Object.freeze([0.8, 0.494, 0.035, 1]), // #cc7e09
+  pathfinder: Object.freeze([0.812, 0.718, 0.824, 1]), // #cfb7d2
+  livinglegend: Object.freeze([1, 0.929, 0.212, 1]), // #ffed36
+  peddler: Object.freeze([0.694, 0.388, 0.094, 1]), // #b16318
+  trader: Object.freeze([0.682, 0.776, 0.706, 1]), // #aec6b4
+  marketmagnate: Object.freeze([0.988, 0.576, 0.671, 1]), // #fc93ab - the ranks' one colours, where no gradient is drawn: each tier's metal, 40 from every title's
 });
 
 /** SHADOW-FANG: A TITLE DRAWN AS A GRADIENT - its stops, RGBA 0..1, left
@@ -638,6 +678,10 @@ export const TITLE_GRADIENT = Object.freeze({
   coldharbour: Object.freeze([COLD_CRIMSON, COLD_MAGENTA, COLD_LAVENDER]), // BLOOD-OF-COLDHARBOUR: "Blood" in the crimson, "Coldharbour" into the violet
   worldturtle: Object.freeze([SHELL_JADE, SHELL_VIOLET, SHELL_LILAC]), // "World" in the shell's green, "Turtle" into the plates' violet
   veilcourier: Object.freeze([TIDE_GLASS, TIDE_LIGHT, VEIL_PALE]), // "Courier" in the sea-glass, "of the Veil" into its pale light
+  pathfinder: Object.freeze([RANK_SILVER_DEEP, RANK_SILVER, RANK_SILVER_LIGHT]),
+  livinglegend: Object.freeze([RANK_GOLD_DEEP, RANK_GOLD, RANK_GOLD_LIGHT]),
+  trader: Object.freeze([RANK_SILVER_DEEP, RANK_MARKET_SILVER, RANK_SILVER_LIGHT]),
+  marketmagnate: Object.freeze([RANK_GOLD_DEEP, RANK_MARKET_GOLD, RANK_GOLD_LIGHT]), // Silver and Gold, from the tier's deep into its light
 });
 
 /** PENITENT: THE EDGE A GRADIENT TITLE WEARS, where it is not the title's
@@ -824,6 +868,12 @@ export const GLYPH_RGBA = Object.freeze({
   coldharbour: COLD_LAVENDER, // BLOOD-OF-COLDHARBOUR: the ring and its thorns in the lavender - the petals, the heart and the drop are its details
   worldturtle: SHELL_JADE, // the turtle in the shell's green - the plates and the world are its details
   waxseal: WAX_RED, // the seal's wax - its ring, its sheen and the quill pressed in it are its details
+  compassbronze: RANK_BRONZE,
+  compasssilver: RANK_SILVER,
+  compassgold: RANK_GOLD,
+  coinbronze: RANK_BRONZE,
+  coinsilver: RANK_SILVER,
+  coingold: RANK_GOLD, // the ranks', in their tier's colour
 });
 
 /** SHADOW-FANG: A GLYPH FILLED WITH A GRADIENT - its title's two stops,
@@ -981,6 +1031,33 @@ export const GLYPH_DETAIL = Object.freeze({
     }),
     Object.freeze({ path: 'M6.47 9.4L10.15 5.87L10.23 5.95L6.7 9.63Z', rgba: WAX_DEEP }),
   ]),
+  compassbronze: Object.freeze([Object.freeze({ path: 'M8 5.3L10.7 8L8 10.7L5.3 8Z', rgba: RANK_BRONZE_LIGHT })]),
+  compasssilver: Object.freeze([Object.freeze({ path: 'M8 5.3L10.7 8L8 10.7L5.3 8Z', rgba: RANK_SILVER_LIGHT })]),
+  compassgold: Object.freeze([
+    Object.freeze({ path: 'M8 5.3L10.7 8L8 10.7L5.3 8Z', rgba: RANK_GOLD_LIGHT }),
+    Object.freeze({ path: 'M3.4 3.4L6.6 5.9L5.9 6.6Z', rgba: RANK_GOLD_DEEP }),
+    Object.freeze({ path: 'M12.6 3.4L10.1 6.6L9.4 5.9Z', rgba: RANK_GOLD_DEEP }),
+    Object.freeze({ path: 'M12.6 12.6L9.4 10.1L10.1 9.4Z', rgba: RANK_GOLD_DEEP }),
+    Object.freeze({ path: 'M3.4 12.6L5.9 9.4L6.6 10.1Z', rgba: RANK_GOLD_DEEP }),
+  ]),
+  coinbronze: Object.freeze([
+    Object.freeze({
+      path: 'M8 2.4L9.45 2.59L10.8 3.15L11.96 4.04L12.85 5.2L13.41 6.55L13.6 8L13.41 9.45L12.85 10.8L11.96 11.96L10.8 12.85L9.45 13.41L8 13.6L6.55 13.41L5.2 12.85L4.04 11.96L3.15 10.8L2.59 9.45L2.4 8L2.59 6.55L3.15 5.2L4.04 4.04L5.2 3.15L6.55 2.59ZM6.73 3.27L5.55 3.76L4.54 4.54L3.76 5.55L3.27 6.73L3.1 8L3.27 9.27L3.76 10.45L4.54 11.46L5.55 12.24L6.73 12.73L8 12.9L9.27 12.73L10.45 12.24L11.46 11.46L12.24 10.45L12.73 9.27L12.9 8L12.73 6.73L12.24 5.55L11.46 4.54L10.45 3.76L9.27 3.27L8 3.1Z',
+      rgba: RANK_BRONZE_DEEP,
+    }),
+  ]),
+  coinsilver: Object.freeze([
+    Object.freeze({
+      path: 'M8 2.4L9.45 2.59L10.8 3.15L11.96 4.04L12.85 5.2L13.41 6.55L13.6 8L13.41 9.45L12.85 10.8L11.96 11.96L10.8 12.85L9.45 13.41L8 13.6L6.55 13.41L5.2 12.85L4.04 11.96L3.15 10.8L2.59 9.45L2.4 8L2.59 6.55L3.15 5.2L4.04 4.04L5.2 3.15L6.55 2.59ZM6.73 3.27L5.55 3.76L4.54 4.54L3.76 5.55L3.27 6.73L3.1 8L3.27 9.27L3.76 10.45L4.54 11.46L5.55 12.24L6.73 12.73L8 12.9L9.27 12.73L10.45 12.24L11.46 11.46L12.24 10.45L12.73 9.27L12.9 8L12.73 6.73L12.24 5.55L11.46 4.54L10.45 3.76L9.27 3.27L8 3.1Z',
+      rgba: RANK_SILVER_DEEP,
+    }),
+  ]),
+  coingold: Object.freeze([
+    Object.freeze({
+      path: 'M8 2.4L9.45 2.59L10.8 3.15L11.96 4.04L12.85 5.2L13.41 6.55L13.6 8L13.41 9.45L12.85 10.8L11.96 11.96L10.8 12.85L9.45 13.41L8 13.6L6.55 13.41L5.2 12.85L4.04 11.96L3.15 10.8L2.59 9.45L2.4 8L2.59 6.55L3.15 5.2L4.04 4.04L5.2 3.15L6.55 2.59ZM6.73 3.27L5.55 3.76L4.54 4.54L3.76 5.55L3.27 6.73L3.1 8L3.27 9.27L3.76 10.45L4.54 11.46L5.55 12.24L6.73 12.73L8 12.9L9.27 12.73L10.45 12.24L11.46 11.46L12.24 10.45L12.73 9.27L12.9 8L12.73 6.73L12.24 5.55L11.46 4.54L10.45 3.76L9.27 3.27L8 3.1Z',
+      rgba: RANK_GOLD_DEEP,
+    }),
+  ]), // a compass's lit heart (Gold's rays between its points), a coin's rim
 });
 /** WIKIMAID: A GLYPH'S DETAILS AS A LIST - one shape (the wolf's eye, the penitent's sword, the aegis's tendrils) or
  *  several in their order (the WikiMaid's ears, lace and face), so every face that draws a glyph walks one shape the same
@@ -1047,6 +1124,12 @@ export const GLYPH_MARK = Object.freeze({
   coldharbour: 'R', // BLOOD-OF-COLDHARBOUR: the rose
   worldturtle: 'T', // the turtle
   waxseal: 'o', // a round seal
+  compassbronze: 'w',
+  compasssilver: 'p',
+  compassgold: 'l',
+  coinbronze: 'c',
+  coinsilver: 'r',
+  coingold: 'g', // the ranks', one letter each
 });
 
 /** The printable range the classic font covers. ACC1d-MARK's own bound,
@@ -1176,6 +1259,15 @@ export const GLYPH_PATH = Object.freeze({
   // and the quill are its details.
   waxseal:
     'M15.11 8.1L14.91 8.83L14.54 9.49L14.29 10.14L14.07 10.8L13.94 11.53L13.65 12.2L13.01 12.61L12.3 12.88L11.72 13.22L11.18 13.6L10.68 14.13L10.09 14.54L9.38 14.57L8.67 14.45L8 14.47L7.32 14.55L6.59 14.75L5.83 14.79L5.19 14.41L4.66 13.88L4.1 13.46L3.52 13.07L2.85 12.74L2.27 12.26L2.06 11.53L2.02 10.76L1.89 10.08L1.71 9.44L1.39 8.79L1.21 8.1L1.44 7.41L1.8 6.78L2.02 6.16L2.17 5.5L2.2 4.75L2.4 4.03L2.94 3.55L3.59 3.2L4.13 2.78L4.66 2.32L5.17 1.75L5.8 1.32L6.56 1.32L7.31 1.5L8 1.57L8.68 1.6L9.4 1.5L10.12 1.57L10.7 2.03L11.18 2.6L11.69 3.03L12.24 3.39L12.92 3.67L13.52 4.09L13.8 4.75L13.92 5.46L14.16 6.1L14.45 6.73L14.86 7.38Z',
+  compassbronze: 'M8 1.2L9.7 6.3L14.8 8L9.7 9.7L8 14.8L6.3 9.7L1.2 8L6.3 6.3Z',
+  compasssilver: 'M8 1.2L9.7 6.3L14.8 8L9.7 9.7L8 14.8L6.3 9.7L1.2 8L6.3 6.3Z',
+  compassgold: 'M8 1.2L9.7 6.3L14.8 8L9.7 9.7L8 14.8L6.3 9.7L1.2 8L6.3 6.3Z',
+  coinbronze:
+    'M8 1.4L9.71 1.62L11.3 2.28L12.67 3.33L13.72 4.7L14.38 6.29L14.6 8L14.38 9.71L13.72 11.3L12.67 12.67L11.3 13.72L9.71 14.38L8 14.6L6.29 14.38L4.7 13.72L3.33 12.67L2.28 11.3L1.62 9.71L1.4 8L1.62 6.29L2.28 4.7L3.33 3.33L4.7 2.28L6.29 1.62ZM6.4 6.4L6.4 9.6L9.6 9.6L9.6 6.4Z',
+  coinsilver:
+    'M8 1.4L9.71 1.62L11.3 2.28L12.67 3.33L13.72 4.7L14.38 6.29L14.6 8L14.38 9.71L13.72 11.3L12.67 12.67L11.3 13.72L9.71 14.38L8 14.6L6.29 14.38L4.7 13.72L3.33 12.67L2.28 11.3L1.62 9.71L1.4 8L1.62 6.29L2.28 4.7L3.33 3.33L4.7 2.28L6.29 1.62ZM6.4 6.4L6.4 9.6L9.6 9.6L9.6 6.4Z',
+  coingold:
+    'M8 1.4L9.71 1.62L11.3 2.28L12.67 3.33L13.72 4.7L14.38 6.29L14.6 8L14.38 9.71L13.72 11.3L12.67 12.67L11.3 13.72L9.71 14.38L8 14.6L6.29 14.38L4.7 13.72L3.33 12.67L2.28 11.3L1.62 9.71L1.4 8L1.62 6.29L2.28 4.7L3.33 3.33L4.7 2.28L6.29 1.62ZM6.4 6.4L6.4 9.6L9.6 9.6L9.6 6.4Z', // a four-pointed compass star for activity, a holed coin for the market
 });
 
 /** Is this glyph DRAWN as an outline rather than filled? The sprout is
@@ -1218,6 +1310,12 @@ export const GLYPH_STROKE = Object.freeze({
   coldharbour: false,
   worldturtle: false,
   waxseal: false,
+  compassbronze: false,
+  compasssilver: false,
+  compassgold: false,
+  coinbronze: false,
+  coinsilver: false,
+  coingold: false,
 }); // NIRNROOT-SAGE: the sprig filled; WIKIMAID: the rabbit filled; SEAT1c: the seats' four filled; ARENA4: the laurel's branches stroked; AEGIS: the pillars and the ring stroked; PRIMARCH: the cross filled; CRYSTAL-FIST: the slashes filled; WIKIMAID: the rabbit filled; SEAT1c: the seats' four filled; ARENA4: the laurel's branches stroked; AEGIS: the pillars and the ring stroked; PRIMARCH: the cross filled; CRYSTAL-FIST: the slashes filled
 
 /**
@@ -1329,6 +1427,40 @@ export function titlePaint(badge) {
     out.filter = `drop-shadow(1px 0 0 ${edge}) drop-shadow(0 1px 0 ${edge}) drop-shadow(0 1px 0 #000)`;
   }
   return out;
+}
+/** The class that moves a Gold rank name's light across it (ui/nameLayer.js's sheet holds it still for less motion). */
+export const NAME_SHIMMER_CLASS = 'dfname-shimmer';
+/** Each rank tier's name: Bronze one colour, Silver and Gold a gradient across the letters - Gold's ending as it
+ *  begins, so its light loops without a seam. */
+const RANK_NAME_STOPS = Object.freeze([
+  null,
+  Object.freeze([RANK_BRONZE]),
+  Object.freeze([RANK_SILVER_DEEP, RANK_SILVER_LIGHT, RANK_SILVER, RANK_SILVER_DEEP]),
+  Object.freeze([RANK_GOLD_DEEP, RANK_GOLD, RANK_GOLD_LIGHT, RANK_GOLD, RANK_GOLD_DEEP]),
+]);
+/**
+ * A NAME PAINTED BY ITS RANK: a worn rank title (net/rankLaw.js rankTierOfTitle) paints its wearer's name in its tier,
+ * with TITLE_PAINT_KEYS as a title is painted; any other title paints nothing. `shimmer` is Gold's moving light.
+ * @param {unknown} titleKey @returns {{ paint: Record<string, string>, shimmer: boolean }}
+ */
+export function rankNamePaint(titleKey) {
+  const paint = Object.fromEntries(TITLE_PAINT_KEYS.map((k) => [k, '']));
+  const tier = rankTierOfTitle(titleKey);
+  const stops = RANK_NAME_STOPS[tier];
+  if (!stops) return { paint, shimmer: false };
+  if (stops.length === 1) {
+    paint.color = cssRgba(stops[0]) ?? '';
+    return { paint, shimmer: false };
+  }
+  // a gradient clipped to the letters is edged by drop-shadows: a text-shadow would paint over it
+  const edge = cssRgba(stops[0]) ?? '#000';
+  paint.backgroundImage = cssGradient(stops);
+  paint.webkitBackgroundClip = 'text';
+  paint.backgroundClip = 'text';
+  paint.webkitTextFillColor = 'transparent';
+  paint.textShadow = 'none';
+  paint.filter = `drop-shadow(1px 0 0 ${edge}) drop-shadow(0 1px 0 #000) drop-shadow(0 0 2px #000)`;
+  return { paint, shimmer: tier === 3 };
 }
 /** `titlePaint` written onto an element's style - the chat line's and the
  *  profile card's title, each built fresh. (The name over a head keeps

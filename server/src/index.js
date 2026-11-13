@@ -434,6 +434,7 @@ import { egPoseClock, egPoseShared, egTrailPush, EG_TRAIL_MS, EG_TS_LAG_MAX_MS }
 import { signEgCall } from '../../src/net/eliteGates/egCallSig.js';   // EG-F: the hub's signature on the call's arch fields
 import { egGate, EG_INTERNAL_OPEN, EG_KEY, egCallKey, validEgOpenTell, EG_BRAIN_MIN } from './relay.js';
 import { egHubGate, EG_HUB_KINDS } from './relay.js';   // AUDIT EG IV (lane3 #5): the hub's own breach words on a bucket of their own
+import { heraldToBot, gateHeraldPin, serpentHeraldPin, abyssHeraldPin, ketchHeraldPin } from './heraldRelay.js'; // the herald's cards through the bot, each with its event's pin
 
 // AUDIT WORLD34 D4: the relay names itself in /health. SLAM13 (AUDIT SLAM A5): the name lives in net/wire.js, so the
 // welcome can carry it; /health reads it through the import above. LOCALDEV1: it is NOT re-exported from this module -
@@ -8524,9 +8525,10 @@ export class Room {
    *  4xx, and every post of that family - of all four, through the gate's thread - was let go unposted, the omen's ping
    *  with it. Refused there, the card is posted to the channel itself, once, and the refusal said with Discord's reason;
    *  it is let go only if the channel refuses it too (a forum channel takes no post without its thread). */
-  async _heraldSend(body, family) {
+  async _heraldSend(body, family, pin = null) {
     const h = this._heraldOf();
     if (!h) return false;
+    if (await heraldToBot(this, h, body, family, pin)) return true;   // posted as the bot, `pin` where its event stands on the Courier's map (heraldRelay.js); else the webhook
     const thread = h.threads?.[family] ?? null;
     const post = (url) => fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(HERALD_TIMEOUT_MS) });
     const forGood = (status) => status >= 400 && status < 500 && status !== 429;
@@ -8643,19 +8645,19 @@ export class Room {
         const site = agreedGateSite(siteRec, st.riteOwe.d);
         const c = riteCirclesBy(await this._riteOf(lane), st.riteOwe.d, site)[0] ?? null;   // AUDIT WB12d (R1): the circle the gate's site agrees with
         if (!c) retry = now + HERALD_RETRY_MS;   // none yet: owed while its circle stands
-        else if (await this._heraldSend(ritePost({ day: st.riteOwe.d, place: site?.pl ?? null, by: riteNames(c), n: Object.keys(c.h).length }), 'gate')) { st.rite = st.riteOwe.d; st.riteOwe = null; }
+        else if (await this._heraldSend(ritePost({ day: st.riteOwe.d, place: site?.pl ?? null, by: riteNames(c), n: Object.keys(c.h).length }), 'gate', gateHeraldPin(lane, site))) { st.rite = st.riteOwe.d; st.riteOwe = null; }
         else retry = now + HERALD_RETRY_MS;
       }
       if (st.owe && (st.owe.d <= st.fell || !heraldFellLive(st.owe.d, now))) st.owe = null;
       if (st.owe) {
         const site = agreedGateSite(siteRec, st.owe.d);
-        if (await this._heraldSend(fellPost({ day: st.owe.d, place: site?.pl ?? null, top: st.owe.top, n: st.owe.n, w: st.owe.w, cs: st.owe.cs }), 'gate')) { st.fell = st.owe.d; st.owe = null; }
+        if (await this._heraldSend(fellPost({ day: st.owe.d, place: site?.pl ?? null, top: st.owe.top, n: st.owe.n, w: st.owe.w, cs: st.owe.cs }), 'gate', gateHeraldPin(lane, site))) { st.fell = st.owe.d; st.owe = null; }
         else retry = now + HERALD_RETRY_MS;
       }
       const due = heraldOmenDue(now, st.omen, lane);
       const dueSite = due ? agreedGateSite(siteRec, due.day) : null;
       if (due && due.at <= now && (!lane || dueSite)) {
-        if (await this._heraldSend(omenPost({ day: due.day, place: dueSite?.pl ?? null, role: h.role }), 'gate')) st.omen = due.day;
+        if (await this._heraldSend(omenPost({ day: due.day, place: dueSite?.pl ?? null, role: h.role }), 'gate', gateHeraldPin(lane, dueSite))) st.omen = due.day;
         else retry = now + HERALD_RETRY_MS;
       }
       // WRITTEN OVER WHAT STORAGE HOLDS NOW, not over this beat's read: a kill owed while Discord answered is kept
@@ -8729,11 +8731,11 @@ export class Room {
       const rec = await this._serpentSiteOf();
       const kill = serpentHeraldKill(await this._serpentFellsOf(), rec, st.fell, now);
       if (kill?.wait) retry = now + HERALD_RETRY_MS;
-      else if (kill) { if (await this._heraldSend(serpentFellPost(kill), 'serpent')) st.fell = kill.day; else retry = now + HERALD_RETRY_MS; }
+      else if (kill) { if (await this._heraldSend(serpentFellPost(kill), 'serpent', serpentHeraldPin(rec, kill.day))) st.fell = kill.day; else retry = now + HERALD_RETRY_MS; }
       const due = serpentHeraldOmenDue(now, st.omen);
       if (due && due.at <= now) {
         const site = agreedSerpentSite(rec, due.day);
-        if (await this._heraldSend(serpentOmenPost({ day: due.day, place: site?.place ?? null, role: h.serpentRole }), 'serpent')) st.omen = due.day;
+        if (await this._heraldSend(serpentOmenPost({ day: due.day, place: site?.place ?? null, role: h.serpentRole }), 'serpent', serpentHeraldPin(rec, due.day))) st.omen = due.day;
         else retry = now + HERALD_RETRY_MS;
       }
       if (JSON.stringify(st) !== was) await this.state.storage.put('sherald', st);   // the alarm alone writes it (its beats never overlap)
@@ -8775,7 +8777,7 @@ export class Room {
           const due = sdHeraldDue(rec, st, now);
           st = due.st;
           if (!due.kind) break;
-          if (!(await this._heraldSend(sdHeraldPost(due.kind, rec, h.sdRole, sdRiseNotBefore(rec, now, await this._sdRecs())), 'abyss'))) { retry = now + HERALD_RETRY_MS; break; }   // AUDIT FRONTS A1: the next's turn and a free place
+          if (!(await this._heraldSend(sdHeraldPost(due.kind, rec, h.sdRole, sdRiseNotBefore(rec, now, await this._sdRecs())), 'abyss', abyssHeraldPin(lane)))) { retry = now + HERALD_RETRY_MS; break; }   // AUDIT FRONTS A1: the next's turn and a free place
           st[due.kind === 'fell' || due.kind === 'fade' ? 'end' : due.kind] = rec.s;
         }
         if (JSON.stringify(st) !== was) await this.state.storage.put(sdLaneKey('sdherald', lane), st);   // the alarm alone writes it (its beats never overlap)
@@ -8818,7 +8820,7 @@ export class Room {
       for (let step = 0; step < 3; step++) {
         const due = ketchHeraldDue(now, st, theatre);
         if (!due || due.at > now) break;
-        if (!(await this._heraldSend(ketchHeraldPost(due.n, due.k, h.ktRole), 'ketch'))) { retry = now + HERALD_RETRY_MS; break; }
+        if (!(await this._heraldSend(ketchHeraldPost(due.n, due.k, h.ktRole), 'ketch', ketchHeraldPin(theatre)))) { retry = now + HERALD_RETRY_MS; break; }
         st = { n: due.n, k: due.i };
       }
       if (JSON.stringify(st) !== was) await this.state.storage.put(ketchHeraldKey(theatre), st);   // the alarm alone writes it (its beats never overlap)

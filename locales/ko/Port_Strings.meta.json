@@ -609,9 +609,39 @@
   "tr": "142e9a3f2d8b",
   "by": "claude-in-session"
  },
+ "account.glyph.coinbronze": {
+  "en": "387c0dcdb3bb",
+  "tr": "a819ea5ddbfb",
+  "by": "claude-in-session"
+ },
+ "account.glyph.coingold": {
+  "en": "a369aac345b2",
+  "tr": "161d5375bcf3",
+  "by": "claude-in-session"
+ },
+ "account.glyph.coinsilver": {
+  "en": "712151969793",
+  "tr": "338fce0a12e8",
+  "by": "claude-in-session"
+ },
  "account.glyph.coldharbour": {
   "en": "0f47bb3d8d26",
   "tr": "0f47bb3d8d26",
+  "by": "claude-in-session"
+ },
+ "account.glyph.compassbronze": {
+  "en": "9e018014c852",
+  "tr": "d329997c39c6",
+  "by": "claude-in-session"
+ },
+ "account.glyph.compassgold": {
+  "en": "6793d8aae721",
+  "tr": "d6569d4b9a00",
+  "by": "claude-in-session"
+ },
+ "account.glyph.compasssilver": {
+  "en": "7cdb503d1db6",
+  "tr": "75b2b02aecfa",
   "by": "claude-in-session"
  },
  "account.glyph.crownBM": {
@@ -4499,6 +4529,16 @@
   "tr": "0a2bd013038b",
   "by": "claude-in-session"
  },
+ "account.title.livinglegend": {
+  "en": "22affa20997f",
+  "tr": "4dd205a2a2b8",
+  "by": "claude-in-session"
+ },
+ "account.title.marketmagnate": {
+  "en": "09185922ef68",
+  "tr": "06a613b69482",
+  "by": "claude-in-session"
+ },
  "account.title.moderator": {
   "en": "ad3b15c3a7bc",
   "tr": "460808b8fcdb",
@@ -4507,6 +4547,21 @@
  "account.title.numidiumecho": {
   "en": "fca2e27e7936",
   "tr": "fca2e27e7936",
+  "by": "claude-in-session"
+ },
+ "account.title.pathfinder": {
+  "en": "6ea1166d4f7f",
+  "tr": "f7acaca65411",
+  "by": "claude-in-session"
+ },
+ "account.title.peddler": {
+  "en": "6f04bdef6cf8",
+  "tr": "30fc325d74c3",
+  "by": "claude-in-session"
+ },
+ "account.title.trader": {
+  "en": "de5e04489960",
+  "tr": "7d7eb7546415",
   "by": "claude-in-session"
  },
  "account.title.tremorborn": {
@@ -4522,6 +4577,11 @@
  "account.title.voidwalker": {
   "en": "64fbf1490760",
   "tr": "64fbf1490760",
+  "by": "claude-in-session"
+ },
+ "account.title.wayfarer": {
+  "en": "05bf0f2a8374",
+  "tr": "46daafa018d1",
   "by": "claude-in-session"
  },
  "account.title.worldturtle": {
@@ -9749,6 +9809,21 @@
   "tr": "8f46702416aa",
   "by": "claude-in-session"
  },
+ "coll.how.rankActivity": {
+  "en": "cae52d4e10bb",
+  "tr": "458f971e210f",
+  "by": "claude-in-session"
+ },
+ "coll.how.rankGlyph": {
+  "en": "5b403e6d50f6",
+  "tr": "4b557e38b92b",
+  "by": "claude-in-session"
+ },
+ "coll.how.rankMarket": {
+  "en": "c15dbea965ca",
+  "tr": "786c15115c12",
+  "by": "claude-in-session"
+ },
  "coll.how.redoubt": {
   "en": "f72c89dd8bf4",
   "tr": "4e47c2c5ba8c",
@@ -10177,6 +10252,11 @@
  "coll.src.ranked": {
   "en": "d8e0013d70f6",
   "tr": "f486622aa4ca",
+  "by": "claude-in-session"
+ },
+ "coll.src.ranks": {
+  "en": "41ce8716a489",
+  "tr": "89dbf5136754",
   "by": "claude-in-session"
  },
  "coll.src.seats": {

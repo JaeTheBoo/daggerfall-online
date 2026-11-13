@@ -133,7 +133,7 @@ test('HERALD-BOT: only the relay\'s key opens a post, and only a young one of th
   assert.deepEqual(await openHeraldPost(tampered, sealed.sig, pub, { subtle, nowMs: Date.now() }), { error: 'herald-signature' });
   assert.deepEqual(await openHeraldPost(sealed.body, sealed.sig, pub, { subtle, nowMs: Date.now() + HERALD_POST_AGE_MAX_MS + 1 }), { error: 'herald-stale' });
   assert.deepEqual(await openHeraldPost(sealed.body, sealed.sig, null, { subtle, nowMs: Date.now() }), { error: 'herald-closed' });
-  for (const bad of [{ family: 'nobody' }, { channel: 'general' }, { id: 'xyz' }, { pin: { lane: 99, px: 1, py: 1 } }, { pin: { lane: 0 } }, { card: { embeds: [] } }])
+  for (const bad of [{ family: 'nobody' }, { channel: 'general' }, { id: 'xyz' }, { pin: { lane: 99, px: 1, py: 1 } }, { pin: { lane: 0, px: 1 } }, { pin: { lane: 0, station: '' } }, { card: { embeds: [] } }])
     assert.equal(heraldPostValid({ ...post, ...bad }), false, JSON.stringify(bad));
   assert.equal(await sealHeraldPost({ ...post, family: 'nobody' }, s.gatePriv, { subtle }), null, 'the relay never seals one the law refuses');
   // through the Worker's door
