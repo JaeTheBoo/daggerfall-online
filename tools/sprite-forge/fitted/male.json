@@ -2216,7 +2216,12 @@
   ]
  },
  "braceshot": {
-  "ef9403cf45c8": [],
+  "ef9403cf45c8": [
+   "eodoric",
+   "evening_gown",
+   "formal_cloak_plated_skirted",
+   "reversible_tunic_drape"
+  ],
   "fb59adf6d609": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2292,10 +2297,8 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
-   "eodoric",
    "eodoric_drape",
    "eodoric_plated",
-   "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
    "face",
@@ -2329,7 +2332,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -2463,7 +2465,6 @@
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
