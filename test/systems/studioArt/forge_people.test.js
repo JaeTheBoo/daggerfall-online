@@ -109,7 +109,8 @@ test('FPE4: forgeLooks.json `people` and the worn list are what the rules make (
   const { peopleLooks, withPeople, wornJson } = await import('../../../tools/sprite-forge/peopleLooks.mjs');
   const raw = readFileSync(new URL('../../../src/systems/studioArt/forgeLooks.json', import.meta.url), 'utf8');
   const { people, worn } = peopleLooks(JSON.parse(raw));
-  assert.equal(withPeople(raw, people), raw, 'run node tools/sprite-forge/peopleLooks.mjs');
+  // the content, not the text: Python's index writers sort the records' keys as strings, JSON.stringify as numbers
+  assert.deepEqual(JSON.parse(withPeople(raw, people)), JSON.parse(raw), 'run node tools/sprite-forge/peopleLooks.mjs');
   const wornAt = new URL('../../../tools/sprite-forge/specs/people-worn.json', import.meta.url);
   assert.equal(wornJson(worn), readFileSync(wornAt, 'utf8'), 'run node tools/sprite-forge/peopleLooks.mjs');
   for (const [body, w] of Object.entries(worn)) assert.deepEqual(w.layers.body, w.anims, `${body}: the body in every pose`);
