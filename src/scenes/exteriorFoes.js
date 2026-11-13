@@ -2521,8 +2521,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
     land: (f, d) => ledLand(f, d),
     blow: (f, harm) => ledBlow(f, harm),
     sync: (f, r) => ledSync(f, r),
-    puppetOf: (owner, n) => foes.find((f) => f.puppet === owner && !f.dead && ledNumberOf(f) === n) ?? null,
-    lay: (f, pieces) => body.lay(f, pieces),
+    puppetOf: (owner, n, dead = false) => foes.find((f) => f.puppet === owner && !!f.dead === dead && ledNumberOf(f) === n) ?? null,
   };
   /** The health the server holds for my own held foe: taken whole as the foe is first held, never raised after,
    *  and a death the server called. A puppet's health is its owner's stream's. */
@@ -2697,7 +2696,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
     ownerOf, ownerRecord: (from) => _owners.get(from) ?? null, ownerKey: (from) => _owners.get(from)?.k ?? _net?.room?.() ?? null,
     puppetOf: (from, i) => _pupIndex.get(pupKey(from, i)) ?? null, ownBody: (i) => foes.find((x) => !x.puppet && !_questLike(x) && x.seq === i) ?? null,
     peerCandidate, foesSeq: () => _foesSeq, takeRange: CORPSE_TAKE_RANGE, leapSlack: PUPPET_LEAP_SLACK,
-    took: (f, obj, n) => _led?.took?.(f, obj, n),   // a take off a body whose list is the game server's is claimed of it
+    served: (f) => _led?.body?.(f) ?? null,   // a body whose list is the game server's: its takes are claimed of it, never of its owner's page
   });
   /** AUDIT CC-E1: the other clients' bodies a foe of mine may fight - my companion, their foes; a hostile foe of mine,
    *  their companions. Every other puppet stays out of my hunt, as it was (the place's own candidates decide). */

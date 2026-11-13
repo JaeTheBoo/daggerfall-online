@@ -10,6 +10,8 @@ import { createCityGuards } from '../../src/scenes/cityGuards.js';
 import { PLAYER_TARGET } from '../../src/characters/enemy/enemyTargets.js';
 import { createGsLedHost, ledEligible, ledNumberOf, ledWatchNumberOf, LED_NUMBERS, LED_REPORT_MS, LED_ASK_AGAIN_MS } from '../../src/scenes/gsLedHost.js';
 import { _resetServedSwings } from '../../src/scenes/gsBlowHost.js';
+import { BODY_LIST_WAIT_MS } from '../../src/scenes/gsBodyHost.js';
+import { ledDoorOf } from '../../src/systems/ledDoor.js';
 import { audio } from '../../src/systems/audio.js';
 import { setPlayerAttackHook } from '../../src/combat/formulas.js';
 import { SKILLS } from '../../src/systems/skills.js';
@@ -351,4 +353,51 @@ test('gs led: a watchman is held as an encounter\'s foe is: asked in the watch\'
   assert.deepEqual([g.entity.health, S.last('hit')], [31, { t: 'hit', i: 4, xs: 1, kind: 'spell', dmg: 4 }]);
   S.host.foes({ x: [{ i: 4, h: 0, d: 1 }] });
   assert.equal(g.dead, true);
+});
+
+// ---- a puppet's body (scenes/gsBodyHost.js): another player's foe, dead here, takes the server's list as mine does ----
+test('gs led: a puppet that lies dead here waits for the server’s word of its death, one first heard of as a body is held as one, and each takes the server’s list', (t) => {
+  const sent = [];
+  const lane = { key: ROOM, bases: new Map(), bonus: new Map(), uids: new Map(), whys: new Map(), refusedText: () => null };
+  const clock = { now: 0 };
+  const host = createGsLedHost({ mode: 'interior' }, { send: (f) => sent.push(f) > 0, selfId: () => ME, frameOf: () => ({ at: AT }), now: () => clock.now, log: () => {}, lootLane: () => lane, entity: playerEntity() });
+  t.after(() => host.stop());
+  const OWNER = 'bob-0002';
+  const puppet = (seq, dead) => ({ seq, puppet: OWNER, dead, corpse: dead, entity: { items: [] }, ai: { feet: [0, 0, 0] } });
+  const live = puppet(4, false);
+  const body = puppet(5, true);
+  const unlisted = puppet(6, true);
+  const all = [live, body, unlisted];
+  const pool = { list: () => all, numberOf: ledNumberOf, land() {}, blow() {}, sync() {}, puppetOf: (owner, n, dead) => all.find((f) => f.puppet === owner && f.dead === dead && ledNumberOf(f) === n) ?? null };
+  const step = () => {
+    ledDoorOf(pool);
+    clock.now += LED_REPORT_MS;
+    return host.pump(clock.now);
+  };
+  const serve = (i) => {
+    lane.bases.set(`enc:${i}`, { g: 1, h: '0a0a0a0a', items: [{ group: 'Weapons', templateIndex: 113, name: 'Dagger', material: 0, value: 10 }], full: [null] });
+    host.loot({ l: [{ k: `enc:${i}`, g: 1, lv: 1, tm: 5, s: [], si: [] }] });
+  };
+  host.welcome(true, ROOM);
+  step();
+  // a full frame names all three by their asker and number: the standing one, and the two bodies as bodies
+  const named = (f, i, d) => ({ i, ld: 1, an: ledNumberOf(f), ao: OWNER, d });
+  host.foes({ x: [named(live, 7, 0), named(body, 8, 1), named(unlisted, 9, 1)] });
+  assert.deepEqual(all.map((f) => [f._gs, f._gsOwn]), [[7, false], [8, false], [9, false]]);
+  serve(8);
+  step();
+  assert.deepEqual([body.entity.items.map((it) => it.name), host.door.body(body)?.count(), body.corpseDisabled], [['Dagger'], 1, false], 'the body first heard of as a body carries the server’s list');
+  // the owner's stream says the standing one fell before the server's does: it stays held, and waits
+  live.dead = live.corpse = true;
+  step();
+  assert.deepEqual([host.door.held(live), host.door.body(live), live._gs], [true, null, 7]);
+  host.foes({ x: [{ i: 7, d: 1 }] });
+  serve(7);
+  step();
+  assert.deepEqual([live.entity.items.map((it) => it.name), host.door.body(live)?.count()], [['Dagger'], 1]);
+  // a body the server never lists is the page's again after the wait, and is held no more
+  clock.now += BODY_LIST_WAIT_MS;
+  step();
+  assert.deepEqual([unlisted._gs ?? null, unlisted._gsBody, unlisted.corpseDisabled, host.door.held(body)], [null, false, false, true]);
+  assert.equal(sent.some((f) => f.t === 'gone'), false, 'a puppet’s foe is its owner’s to take down');
 });

@@ -1016,6 +1016,7 @@ export function createCityGuards({ renderer, collider, fetchBytes, getTexture, u
       rollCorpseKit(g.entity, { rolls: rand, luck: liveStat(playerEntity, 'luck') });   // KIT-ROLL: a watchman's kit on the plain ladder, before the sigils and the chime read the body (a peer's kill, or a DEFENDER's death by a monster or a fall, left it bare above - AUDIT 625 L7)
       stampWonWeapons(g.entity.items, 1, { rolls: rand });   // SIGIL1: a body's Magic+ weapons won online may carry a sigil (the watch is never a party's fight)
       raiseEnemyDeath(g.entity, { rolls: rand, luck: liveStat(playerEntity, 'luck') });
+      _led?.fell?.(g);   // a watchman the game server holds: his body's list is the server's roll, never this page's (scenes/gsBodyHost.js)
       // G4 (HandleAttackFromSource, verbatim): killing the city watch
       // IS Murder, and CG2 landed the second half -
       // DaggerfallEntityBehaviour.cs:267's
@@ -1775,6 +1776,13 @@ export function createCityGuards({ renderer, collider, fetchBytes, getTexture, u
   // not a bulk transfer - `openWindow` is the host's own inventory door.
   function takeLoot(key, say2 = () => {}, openWindow = null) {
     const id = Number(key.split(':')[1]);
+    const body = guards.find((x) => x.id === id);
+    const served = _led?.body?.(body) ?? null;
+    if (served) {   // a body whose list is the game server's: each take off it is claimed of the server (scenes/gsBodyHost.js)
+      const r = openCorpseLoot(body, { playerEntity, say: say2, openWindow: served.window(openWindow) });
+      served.after();
+      return r;
+    }
     return openCorpseLoot(guards.find((g) => g.id === id), { playerEntity, say: say2, openWindow });
   }
 
@@ -1935,13 +1943,14 @@ export function createCityGuards({ renderer, collider, fetchBytes, getTexture, u
     } else whiff();
     if (audio?.play3d) playFoeVoice(audio, g, enemyAttackVoice(g), () => 1);
   }
-  /** The health the server holds for a watchman it holds: taken whole once, never raised after, and a death it called. */
-  function ledSync(g, r) {
+  /** The health the server holds for a watchman it holds: taken whole once, never raised after, and a death it
+   *  called. `byOther`: the blow that felled him was another player's, so his body carries nothing here. */
+  function ledSync(g, r, byOther = false) {
     if (g.dead || !g.entity) return;
     if (Number.isFinite(r.k) && r.k >= 1) g.entity.maxHealth = r.k;
     if (Number.isFinite(r.h) && (!g._gsHealth || r.h < g.entity.health)) g.entity.health = Math.min(r.h, g.entity.maxHealth);
     g._gsHealth = true;
-    if (r.d === 1) ledLand(g, Math.max(1, g.entity.health), { fromPlayer: false, bypassShield: true });
+    if (r.d === 1) ledLand(g, Math.max(1, g.entity.health), { fromPlayer: false, bypassShield: true, peer: byOther === true });
   }
   /** This pool's handle for the host of the held foes (systems/ledDoor.js, scenes/gsLedHost.js). */
   const _ledPool = { list: () => guards, numberOf: ledWatchNumberOf, land: ledLand, blow: ledBlow, sync: ledSync };

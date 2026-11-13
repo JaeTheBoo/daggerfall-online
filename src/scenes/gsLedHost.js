@@ -46,12 +46,13 @@ const modeOfRoom = (room) => (typeof room !== 'string' ? null : room.startsWith(
  * `selfId` is this player's relay id, which the server's stream names an asker by. `frameOf` answers the room's
  * frame (gsShadowHost.js roomFrame): `at`, its place on the page, or `to`, a point of the page told in it. A pool
  * is its handle (systems/ledDoor.js): `list()`, `numberOf(f)`, `land(f, d)`, `blow(f, harm)`, `sync(f, record)`,
- * `puppetOf(owner, n)`, `lay(f, pieces)`. `lootLane` and `entity` give a held foe's body the server's list.
+ * `puppetOf(owner, n, dead)`. `lootLane` and `entity` give a held foe's body the server's list.
  * @param {any} modes @param {{ send: (frame: object) => boolean, selfId?: () => string|null, frameOf?: () => { at?: number[], to?: (p: number[]) => number[] }|null, now?: () => number, log?: (line: string) => void, bodyTold?: () => boolean, lootLane?: () => any, entity?: any }} io
  */
 export function createGsLedHost(modes, { send, selfId = () => null, frameOf = () => null, now = () => performance.now(), log = console.info, bodyTold = () => true, lootLane = () => null, entity = null }) {
   let live = false;
-  /** The bodies of my held foes that died by the server's word: its list on each, and my takes claimed of it. */
+  /** The bodies of the held foes that died by the server's word, mine and my puppets of others': its list on
+   *  each, and my takes claimed of it. */
   const bodies = createGsBodies({ send, lane: () => (live && entity ? lootLane() : null), entity, selfId, say: setMidScreenText, now });
   /** Each foe the server refused to hold: how often, and when it is asked for again. @type {WeakMap<object, { tries: number, at: number }>} */
   let waits = new WeakMap();
@@ -81,7 +82,7 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
     if (f._gs != null && held.get(f._gs) === f) held.delete(f._gs);
     if (f._gsAsk != null && asked.get(f._gsAsk) === f) asked.delete(f._gsAsk);
     f._gs = f._gsAsk = f._encId = f._gsPool = null;
-    f._gsOwn = false;
+    f._gsOwn = f._gsDead = false;
   };
 
   /** What a pool calls (scenes/exteriorFoes.js, scenes/cityGuards.js). */
@@ -117,8 +118,8 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
     },
     /** My own held foe died by the server's word: its body's list is the server's (gsBodyHost.js). */
     fell: (f) => door.held(f) && f._gsOwn === true && bodies.fell(f),
-    /** The player took `n` of `obj` off a body: where the piece is one the server laid, it is claimed. */
-    took: (f, obj, n) => bodies.took(f, obj, n),
+    /** The doors of a body the server's list is on or waited for, my own foe's or my puppet's, or null. */
+    body: (f) => bodies.of(f),
     /** A held foe's blow at my player came due: the server is asked to roll it. Answers whether it was asked. */
     swing: (f) => door.held(f) && send({ t: 'swing', i: f._gs }),
     /**
@@ -194,7 +195,7 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
           let pool = f?._gsPool ?? null;
           if (!mine) {
             for (const p of pools()) {
-              f = p.puppetOf?.(r.ao, r.an) ?? null;
+              f = p.puppetOf?.(r.ao, r.an, r.d === 1) ?? null;
               pool = f ? p : null;
               if (f) break;
             }
@@ -202,7 +203,9 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
           if (f && pool && f._gs !== r.i) hold(f, r.i, pool, mine);
         }
         const f = held.get(r?.i);
-        if (f) f._gsPool?.sync(f, r);
+        // a death the server called names the seat whose blow it was: another player's, where it is not mine
+        if (f) f._gsPool?.sync(f, r, r.d === 1 && typeof r.v === 'string' && r.v !== '' && r.v !== me);
+        if (f && r.d === 1) f._gsDead = true;
         // a foe that fell on this page alone, where the server's copy stands: its body is no roll of the server's
         if (f?.dead && r.d !== 1) bodies.lives(f);
       }
@@ -243,8 +246,11 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
       bodies.pump(nowMs);
       const rows = [];
       for (const [i, f] of [...held]) {
-        // a body that carries the server's list stays the server's while it lies in its pool: its box goes with it
-        const gone = !f._gsPool?.list().includes(f) || (f.dead && !bodies.holds(f));
+        // a puppet that lies dead by the server's word: its body takes the server's list, as my own foe's did
+        if (f.dead && f.corpse && f._gsDead && f._gsBody == null) bodies.fell(f);
+        // a body that carries the server's list stays the server's while it lies in its pool: its box goes with
+        // it. A dead puppet waits for the server's word of its death, which may come after its owner's.
+        const gone = !f._gsPool?.list().includes(f) || (f.dead && !bodies.holds(f) && (f._gsOwn || f._gsBody === false));
         if (gone) {
           // my own foe fell or was taken down here: the server forgets it; a puppet's is its owner's to say
           if (f._gsOwn) send({ t: 'gone', i });

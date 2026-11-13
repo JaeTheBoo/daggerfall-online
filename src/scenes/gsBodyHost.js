@@ -1,17 +1,16 @@
-// The page's half of a held foe's body (game-server/src/loot.js). A foe of this page's own pools that the game server
-// holds dies by the server's word, and what its body carries is the server's roll: the room's one list for it, this
-// player's own bonus beside it, and what reached the foe alive. The page lays that list on the body in place of its
-// own roll, and each piece the player takes off it is claimed of the server, which grants it under an id its home
-// knows. A claimed piece is out of the pack until the verdict, as a dungeon's is (systems/loot/claimLedger.js): given
-// on the grant, back on the body when refused. A body whose list never comes keeps the page's own roll.
-import { isGoldPieces } from '../systems/inventory.js';
-import { roomClaimId } from '../systems/roomLoot.js';
+// The page's half of a held foe's body (game-server/src/loot.js). A foe the game server holds dies by the server's
+// word, and what its body carries is the server's roll: the room's one list for it, what reached the foe alive, and
+// this player's own bonus beside it. The page shows that list on the body, for the foe's own page and for every page
+// that stands a puppet of it, and follows the room's word as others take from it. Each piece a player takes off it is
+// claimed of the server, which grants it under an id its home knows. A claimed piece is out of the pack until the
+// verdict, as a dungeon's is (systems/loot/claimLedger.js). A body whose list never comes keeps the page's own.
+import { isGoldPieces, addItem, addGoldPieces } from '../systems/inventory.js';
+import { roomClaimId, composeRoomView, listMovesSince, markPersonal, pieceCount } from '../systems/roomLoot.js';
 import { createClaimLedger } from '../systems/loot/claimLedger.js';
-import { shareableRecord } from '../net/bodyLoot.js';
 import { mintSharedStamp } from '../net/wire.js';
 import { actThroughHome } from '../systems/realmActs.js';
 
-/** How long a body waits for the server's list before it shows the page's own roll, in milliseconds. */
+/** How long a body waits for the server's list before it shows the page's own, in milliseconds. */
 export const BODY_LIST_WAIT_MS = 5_000;
 /** How long after a foe fell here a record that says it stands is believed: one sent before the server heard of
  *  the blow that felled it says so too, and is still on its way. */
@@ -25,12 +24,11 @@ const isBodyKey = (/** @type {unknown} */ k) => typeof k === 'string' && /^enc:\
 /**
  * `send` puts a frame on the game server's socket and answers whether it went. `lane` answers the server's loot lane
  * for this room (net/gsLootLane.js), which holds each container's list, this player's bonus, the ids of granted
- * pieces and why claims were refused. `entity` is the player, `selfId` its relay id, `say` its line of text. A foe's
- * pool lays pieces on its body after the first (`f._gsPool.lay`), so none lands under an open window.
+ * pieces and why claims were refused. `entity` is the player, `selfId` its relay id, `say` its line of text.
  * @param {{ send: (frame: object) => boolean, lane: () => any, entity: any, selfId?: () => string|null, say?: (line: string) => void, now?: () => number }} io
  */
 export function createGsBodies({ send, lane, entity, selfId = () => null, say = () => {}, now = () => performance.now() }) {
-  /** Each body the server's list is laid on, or waits for, by its container's name. @type {Map<string, any>} */
+  /** Each body the server's list is shown on, or waits for, by its container's name. @type {Map<string, any>} */
   const bodies = new Map();
   /** The room's last word of each body, for one whose foe has not fallen here yet. @type {Map<string, any>} */
   const words = new Map();
@@ -39,158 +37,251 @@ export function createGsBodies({ send, lane, entity, selfId = () => null, say = 
   // the claimer's ledger: a take is lifted out of the hands, given on the grant, said again until it is answered
   const ledger = createClaimLedger({ entity, say, newId: () => roomClaimId(selfId() ?? 'self', stamp, ++claimN) });
 
-  /** More pieces on a body after its list was first laid, each remembered by the server's place for it. */
-  function layMore(body, laid) {
-    if (!laid.length || bodies.get(body.canon) !== body) return;
-    for (const [piece, place] of laid) body.byObj.set(piece, place);
-    const pieces = laid.map(([piece]) => piece);
-    if (typeof body.f._gsPool?.lay === 'function') body.f._gsPool.lay(body.f, pieces);
-    else (body.f.entity.items ??= []).push(...pieces);
-    if (body.shut) body.f.corpseDisabled = false;
+  /** This player's own bonus for the body, kept once it is here: its pieces, and the count left of each place. */
+  function ownBonus(body) {
+    const row = body.bonus ? null : lane()?.bonus.get(body.canon);
+    if (row?.g !== body.word.g) return body.bonus;
+    const pieces = row.pieces.map((/** @type {any} */ piece) => markPersonal({ ...piece }));
+    body.bonus = { h: row.h, pieces, left: new Map(pieces.map((/** @type {any} */ piece, /** @type {number} */ bp) => [bp, pieceCount(piece)])) };
+    return body.bonus;
   }
 
-  /** This player's own bonus for the body, as the pieces to lay: each with its place in the bonus. A piece that
-   *  never rides a room's word is left out, as it could never be claimed. */
-  function bonusOf(body) {
-    const bonus = lane()?.bonus.get(body.canon);
-    if (body.bonus || !body.terms || bonus?.g !== body.terms.g) return [];
-    body.bonus = true;
-    return bonus.pieces.map((piece, bp) => [{ ...piece }, { bp, ...(bonus.h ? { bh: bonus.h } : {}) }]).filter(([piece]) => shareableRecord(piece));
+  /**
+   * The body's list as the server's word has it now: the room's places not gone, at the counts left, what reached
+   * the foe alive, then this player's bonus, each less this player's claims in flight. Written in place, so every
+   * holder of the list reads it, and never under an open window: a take composed away would be lost.
+   */
+  function compose(body) {
+    if (!body.filled || body.open) return;
+    const w = body.word;
+    const pending = ledger.pending(body.canon);
+    const stored = Array.isArray(w.s) ? w.s : [];
+    const state = { taken: new Set(Array.isArray(w.x) ? w.x : []), counts: new Map(Array.isArray(w.c) ? w.c : []), stored, ids: stored.map((_, i) => w.si?.[i] ?? `s:${i}`) };
+    const { list, seen } = composeRoomView(body.base.items, body.base.full, state, [], pending);
+    const own = ownBonus(body);
+    own?.pieces.forEach((/** @type {any} */ piece, /** @type {number} */ bp) => {
+      const left = (own.left.get(bp) ?? 0) - (pending.stored.get(`b${bp}`) ?? 0);
+      if (left <= 0) return;
+      if (Number.isInteger(piece.stackCount)) piece.stackCount = left;
+      list.push(piece);
+      seen.set(piece, { bp, n: pieceCount(piece) });
+    });
+    body.list.length = 0;
+    body.list.push(...list);
+    body.seen = seen;
+    body.dirty = false;
+    const f = body.f;
+    if (f.entity.items !== body.list) f.entity.items = body.list;
+    // a body pressed while it was empty was shut; a piece the server laid back on it opens it again
+    if (list.length && f.corpseDisabled && !f.corpseDestroyed) f.corpseDisabled = false;
   }
 
-  /** The server's list laid on the body, once its word and its list are both here. Answers whether it was laid. */
+  /** The server's list shown on the body, once its word and its list are both here. Answers whether it was. */
   function fill(body) {
     const word = words.get(body.canon);
     const base = lane()?.bases.get(body.canon);
     if (body.filled || !word || !base || base.g !== word.g) return false;
-    const gone = new Set(Array.isArray(word.x) ? word.x : []);
-    const counts = new Map(Array.isArray(word.c) ? word.c : []);
-    const laid = [];
-    base.items.forEach((piece, p) => {
-      if (!gone.has(p)) laid.push([counts.has(p) ? { ...piece, stackCount: counts.get(p) } : piece, { p }]);
-    });
-    (Array.isArray(word.s) ? word.s : []).forEach((piece, i) => laid.push([{ ...piece }, { sp: word.si?.[i] ?? `s:${i}` }]));
-    body.terms = { g: word.g, lv: word.lv, n: word.n ?? 1, tm: word.tm };
-    body.h = base.h;
-    const list = [...laid.filter(([piece]) => shareableRecord(piece)), ...bonusOf(body)];
-    for (const [piece, place] of list) body.byObj.set(piece, place);
-    body.f.entity.items = list.map(([piece]) => piece);
-    if (body.shut) body.f.corpseDisabled = false;
+    body.word = word;
+    body.base = base;
     body.filled = true;
+    if (body.shut) body.f.corpseDisabled = false;
+    body.shut = false;
+    compose(body);
     return true;
+  }
+
+  /** A piece the player laid on the body is no piece of the server's: it goes back to the pack it came from. */
+  function handBack(piece) {
+    if (isGoldPieces(piece)) addGoldPieces(entity, pieceCount(piece), 'told');
+    else addItem((entity.items ??= []), piece);
   }
 
   /** The claim's frame: the container's terms as the server minted them, and the one claim. */
   function frameOf(body, id, place, n) {
-    const { g, lv, n: fighters, tm } = body.terms;
-    const claim = { id, n, tm, ...('bp' in place ? { bp: place.bp, ...(place.bh ? { bh: place.bh } : {}) } : 'sp' in place ? { sp: place.sp } : { p: place.p }) };
-    return { t: 'claim', w: { k: body.canon, g, lv, ...(fighters > 1 ? { n: fighters } : {}), tm, h: body.h, ...('bp' in place ? { bq: [claim] } : { q: [claim] }) } };
+    const { g, lv, n: fighters = 1, tm } = body.word;
+    const claim = { id, n, tm, ...('bp' in place ? { bp: place.bp, ...(body.bonus?.h ? { bh: body.bonus.h } : {}) } : place) };
+    return { t: 'claim', w: { k: body.canon, g, lv, ...(fighters > 1 ? { n: fighters } : {}), tm, h: body.base.h, ...('bp' in place ? { bq: [claim] } : { q: [claim] }) } };
   }
 
-  /** A claim's verdict: what was granted goes to the player's hands under the server's id, and what was not goes
-   *  back on the body, with the server's reason said. */
-  function settle(id, g) {
+  /**
+   * What the player did to the body's list since it was last written, read by which pieces it holds. A piece gone,
+   * or fallen in count, is a take, claimed of the server: it leaves the player's hands until the verdict. A frame
+   * that did not go is said again under the same id.
+   */
+  function settle(body) {
+    const { takes, grows, puts } = listMovesSince(body.seen, body.list);
+    for (const g of grows) {
+      g.obj.stackCount -= g.by;
+      g.info.n -= g.by;
+      handBack({ ...g.obj, stackCount: g.by });
+    }
+    for (const obj of puts) {
+      body.list.splice(body.list.indexOf(obj), 1);
+      handBack(obj);
+    }
+    for (const { obj, info, k } of takes) {
+      const place = info.bp !== undefined ? { bp: info.bp } : info.p !== undefined ? { p: info.p } : { sp: info.sp };
+      const c = ledger.take(body.canon, 'bp' in place ? { sp: `b${place.bp}` } : place, obj, k, { body, place }, now());
+      c.meta.frame = frameOf(body, c.id, place, k);
+      send(c.meta.frame);
+    }
+    if (takes.length) body.dirty = true;
+  }
+
+  /** The body read and written again: the player's takes first, then the list, and neither under an open window. */
+  function read(body) {
+    if (!body.filled || body.open || bodies.get(body.canon) !== body) return;
+    settle(body);
+    if (body.dirty) compose(body);
+  }
+
+  /**
+   * A claim's verdict. What was granted goes to the player's hands under the server's id, and a bonus place it came
+   * from is spent by that much. A take refused for where the player stands is said as that. What was not granted
+   * shows on the body again while the room's word still has it.
+   */
+  function verdict(id, g) {
     const c = ledger.get(id);
     if (!c || c.done) return;
     const at = lane();
     const { body, place } = c.meta;
-    const lifted = c.give;
     const granted = Math.max(0, Math.min(c.n, Math.trunc(Number(g)) || 0));
     const gold = isGoldPieces(c.item);
+    const own = 'bp' in place ? body.bonus : null;
     if (granted > 0) {
       const uid = at?.uids.get(id) ?? null;
       if (uid) at.uids.delete(id);
-      if (uid && !gold && c.item && typeof c.item === 'object' && Object.isExtensible(c.item)) c.item.uid = uid;
+      // a stack's own record stays on the body for the count left, so the id goes on what is given, never on it
+      if (uid && !gold && c.item && typeof c.item === 'object') {
+        if (Number.isInteger(c.item.stackCount)) c.item = { ...c.item, uid };
+        else if (Object.isExtensible(c.item)) c.item.uid = uid;
+      }
       // a realm character's granted coin comes as its home's own change, never twice
       if (gold && actThroughHome()) c.give = 0;
-    }
-    // a take the server refused for where this player stands is said as that, never as another's take
+      const left = (own?.left.get(place.bp) ?? 0) - granted;
+      if (own && left > 0) own.left.set(place.bp, left);
+      else own?.left.delete(place.bp);
+    } else if (at?.whys.get(id) === 'bonus') own?.left.delete(place.bp);
     const why = granted > 0 ? null : (at?.refusedText?.(id) ?? null);
     if (why) say(why);
     ledger.resolve(id, granted, { withdrawn: !!why });
-    const back = lifted - granted;
-    if (back <= 0) return;
-    layMore(body, [[Number.isInteger(c.item?.stackCount) ? { ...c.item, stackCount: back } : { ...c.item }, place]]);
+    body.dirty = true;
   }
 
-  /** A body let go: one still waiting shows the page's own roll again. */
+  /** A body let go. One still waiting shows the page's own list again, and what the server laid on one stays the
+   *  page's. It is asked for no more: `_gsBody` false says the body is the page's from here. */
   function release(body) {
-    if (!body.filled && body.f.entity) body.f.entity.items = body.own;
-    if (body.shut && !body.filled) body.f.corpseDisabled = false;
-    if (body.f._gsBody === body.canon) body.f._gsBody = null;
+    const f = body.f;
+    if (!body.filled && f.entity) f.entity.items = body.was;
+    if (body.shut) f.corpseDisabled = false;
+    if (f._gsBody === body.canon) f._gsBody = false;
     bodies.delete(body.canon);
   }
 
+  /** What a pool's doors ask of a body the server's list is on (scenes/bodyLootHost.js, scenes/cityGuards.js). */
+  const doorOf = (body) => ({
+    /** The window over the body tells when it opens and closes: its takes are read as it closes. */
+    window: (openWindow) => {
+      if (typeof openWindow !== 'function') return openWindow;
+      const opened = () => void (body.open = true);
+      const closed = () => {
+        body.open = false;
+        body.dirty = true;
+        read(body);
+      };
+      return (hooks) => openWindow({ ...hooks, opened, closed });
+    },
+    /** A take made with no window (the quick door's row, a lone quiver): read at once. */
+    after: () => read(body),
+    /** How many pieces the body holds for this player now. */
+    count: () => (body.filled ? body.list.length : 0),
+  });
+
   return {
-    /** A held foe of this page's own died by the server's word: its body carries nothing of the page's roll, and
-     *  takes the server's list as soon as it is here. Until then it is shut. Answers whether the body is the server's. */
+    /**
+     * A held foe lies dead here by the server's word, this page's own or its puppet of another's. Its body shows
+     * nothing of the page's list and takes the server's as soon as it is here. Until then it is shut. Answers
+     * whether the body is the server's.
+     */
     fell(f) {
-      if (f?._gs == null || !f.entity || f.corpseDisabled || !lane()) return false;
+      if (f?._gs == null || !f.entity || f._gsBody === false || !lane()) return false;
       const canon = `enc:${f._gs}`;
-      if (bodies.has(canon)) return true;
-      const body = { f, canon, own: f.entity.items ?? [], at: now(), terms: null, h: null, filled: false, bonus: false, shut: true, byObj: new WeakMap() };
-      f.entity.items = [];
+      if (bodies.has(canon)) return bodies.get(canon).f === f;
+      if (f.corpseDisabled) return false;
+      const body = { f, canon, was: f.entity.items ?? [], at: now(), word: null, base: null, bonus: null, list: [], seen: new Map(), filled: false, shut: true, open: false, dirty: false, door: null };
+      body.door = doorOf(body);
+      f.entity.items = body.list;
       f.corpseDisabled = true;
       f._gsBody = canon;
       bodies.set(canon, body);
       fill(body);
       return true;
     },
-    /**
-     * The player took `n` of `obj` off a body (scenes/bodyLootHost.js settleOwn). Where the piece is one the server
-     * laid, the take is claimed of it: the piece leaves the player's hands until the verdict. Answers whether it was.
-     */
-    took(f, obj, n) {
+    /** The doors of `f`'s body while the server's list is on it or waited for, or null: the body is the page's. */
+    of(f) {
       const body = f?._gsBody ? bodies.get(f._gsBody) : null;
-      const place = body?.filled && obj ? (body.byObj.get(obj) ?? null) : null;
-      if (!place || !(n > 0)) return false;
-      const c = ledger.take(body.canon, 'bp' in place ? { sp: `b${place.bp}` } : place, obj, n, { body, place }, now());
-      c.meta.frame = frameOf(body, c.id, place, n);
-      if (send(c.meta.frame)) return true;
-      // a frame that never left is no claim: the piece stays in the hands it was taken to
-      ledger.keep((x) => x === c);
-      return false;
+      return body?.f === f ? body.door : null;
     },
     /** One `loot` frame as the wire read it (gsWire.js readGsLoot): the words of bodies are kept, each verdict on a
-     *  claim of this page's is settled, and a body whose list or bonus is now here is laid out. */
-    loot(read) {
-      for (const w of read?.l ?? []) {
+     *  claim of this page's is settled, and each body the frame moved is read and written again. */
+    loot(read0) {
+      for (const w of read0?.l ?? []) {
         if (!isBodyKey(w?.k)) continue;
         words.delete(w.k);
         words.set(w.k, w);
         while (words.size > BODY_WORDS_KEPT) words.delete(words.keys().next().value);
-        for (const y of Array.isArray(w.y) ? w.y : []) if (Array.isArray(y)) settle(y[0], y[1]);
+        const body = bodies.get(w.k);
+        if (body?.filled && w.g === body.word.g) {
+          body.word = w;
+          body.dirty = true;
+        }
+        for (const y of Array.isArray(w.y) ? w.y : []) if (Array.isArray(y)) verdict(y[0], y[1]);
       }
       for (const body of bodies.values()) {
         if (!body.filled) fill(body);
-        else layMore(body, bonusOf(body));
+        else if (!body.bonus && lane()?.bonus.get(body.canon)?.g === body.word.g) body.dirty = true;
+        read(body);
       }
     },
     /** The server's record says `f` stands: the death was this page's alone, so the body waits for no list of
-     *  the server's and shows the page's own roll. */
+     *  the server's and shows the page's own. */
     lives(f, nowMs = now()) {
       const body = f?._gsBody ? bodies.get(f._gsBody) : null;
       if (body?.f === f && !body.filled && nowMs - body.at >= BODY_LIVES_AFTER_MS) release(body);
     },
-    /** Whether the server's list is laid on `f`'s body, or still waited for: its page keeps the foe held while so. */
+    /** Whether the server's list is on `f`'s body, or still waited for: its page keeps the foe held while so. */
     holds: (f) => !!f?._gsBody && bodies.get(f._gsBody)?.f === f,
-    /** Each report: a body that waited too long for its list shows the page's own roll, and a claim with no
-     *  verdict yet is said again under the same id, which the server answers from its ledger. */
+    /**
+     * Each report. A body that waited too long for its list shows the page's own. A claim with no verdict in time
+     * shows on its body again, and is said again under the same id, which the server answers from its ledger. Each
+     * body is read for the player's takes.
+     */
     pump(nowMs = now()) {
-      for (const body of [...bodies.values()]) if (!body.filled && nowMs - body.at >= BODY_LIST_WAIT_MS) release(body);
-      for (const c of ledger.due(nowMs).resay) if (bodies.get(c.container) === c.meta.body) send(c.meta.frame);
+      const { lapsed, resay } = ledger.due(nowMs);
+      for (const c of lapsed) c.meta.body.dirty = true;
+      for (const c of resay) send(c.meta.frame);
+      for (const body of [...bodies.values()]) {
+        if (body.filled) read(body);
+        else if (nowMs - body.at >= BODY_LIST_WAIT_MS) release(body);
+      }
     },
     /** `f` left its pool: its body is tracked no more. */
     forget(f) {
       const body = f?._gsBody ? bodies.get(f._gsBody) : null;
       if (body?.f === f) release(body);
     },
-    /** The socket closed or left the room. The server forgets a seat's held foes as it goes, so no claim in flight
-     *  can be answered: each piece goes with its claimer, and no body is the server's. */
+    /**
+     * The socket closed or left the room. The server forgets a seat's held foes as it goes, so no claim in flight
+     * is answered here: nothing comes to the pack without its verdict, and each piece in flight shows on its body
+     * again. No body is the server's from here.
+     */
     stop() {
-      ledger.keep(() => true, now());
+      for (const body of bodies.values()) if (body.filled && !body.open) settle(body);
       ledger.clear();
-      for (const body of [...bodies.values()]) release(body);
+      for (const body of [...bodies.values()]) {
+        compose(body);
+        release(body);
+      }
       words.clear();
     },
     /** How many claims wait for their verdict. */

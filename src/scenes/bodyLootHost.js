@@ -102,6 +102,9 @@ export function createBodyLoot(h) {
   const bodyPos = (f) => f.corpseMarker?.pos ?? f.ai?.feet ?? null;
   const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
   const hit = (frame, fate) => net()?.onPeerHit?.(frame, fate);
+  /** The doors of a body whose list is the game server's (scenes/gsBodyHost.js), or null. Such a body is no room of
+   *  this block's: its owner says nothing of it to a peer and judges no claim on it, and a reader claims of the server. */
+  const served = (f) => (f ? (h.served?.(f) ?? null) : null);
   const keyOf = (owner, seq) => `${owner}:${seq}`;
 
   // ═══ THE OWNER'S STATE ═══════════════════════════════════════════════════════════════════════════════════════════════
@@ -152,8 +155,6 @@ export function createBodyLoot(h) {
     for (const { obj, info, k } of takes) {
       const g = judgeRoomClaim(st.rs, st.base.length, st.full, { id: `own:${st.bg}:${++ownN}`, p: info.p, n: k });
       if (g < k) { liftPiece(playerEntity, obj, k - g); if (!g) tell(ROOM_TAKEN_TEXT); }
-      // a body whose list is the game server's: what the room granted here is claimed of the server (gsBodyHost.js)
-      if (g > 0) h.took?.(st.f, obj, g);
     }
     for (const { obj, info, by } of grows) {   // laid onto a stack of the room's: the body's stack is what the room minted, what was laid is a place of its own
       const laid = { ...obj, stackCount: by };
@@ -198,6 +199,7 @@ export function createBodyLoot(h) {
   function ownerPeek(from, data) {
     const f = Number.isInteger(data.i) ? h.ownBody(data.i) : null;
     if (!f || !f.corpse || !f.entity) return false;
+    if (served(f)) return true;
     const places = validPeek(data.bp);
     const asker = peerCandidate(from), at = bodyPos(f);
     if (!places || !asker || !at || dist(asker.feet, at) > BODY_PEEK_REACH + 2 * h.leapSlack) return true;   // A1/C7: a peer I do not see, or far, hears nothing
@@ -230,6 +232,7 @@ export function createBodyLoot(h) {
     const claims = validClaims(data.bq, from);
     if (!claims || !Number.isInteger(data.i)) return false;
     const f = h.ownBody(data.i);
+    if (served(f)) return true;
     const body = f && f.corpse && f.entity ? f : null;
     const now = _now();
     const rejudged = claims.some((c) => verdicts.get(c.id, now)?.to === from);
@@ -277,7 +280,7 @@ export function createBodyLoot(h) {
     // A1/C7: and a body I do not have, or a live foe, answers NOTHING (an answer for a number invented on the spot
     // was a frame out of me for free)
     const f = h.ownBody(data.i | 0);
-    if (!f || !f.corpse) return true;
+    if (!f || !f.corpse || served(f)) return true;
     // A1/C7: the taker's REACH is the owner's law - the asker must be a peer the hunt sees, standing within the
     // corpse's activation distance (plus the pose's slack) of the body; a peer across the cell, or one I cannot see,
     // takes nothing and hears nothing (its own reach test refused a far body before it ever asked)
@@ -489,6 +492,8 @@ export function createBodyLoot(h) {
 
   /** Whether this reader may be offered the body at all: the owner's record says it holds something and the view is not UNBORN. */
   function isTarget(f) {
+    const sv = served(f);
+    if (sv) return sv.count() > 0;
     if (!((f._pup?.o | 0) > 0)) return false;
     const rb = readerOf(f);
     const s = rb ? stateOf(rb) : 'legacy';
@@ -499,12 +504,14 @@ export function createBodyLoot(h) {
   }
   /** The plaque's word: an older owner's body, and a body this build cannot read, name themselves alone. */
   function named(f, word) {
+    if (served(f)) return word;
     const rb = readerOf(f);
     const s = rb ? stateOf(rb) : 'legacy';
     return s === 'legacy' || s === 'unreadable' ? { ...word, unlisted: true } : word;
   }
   /** What a BORN body holds for this reader (the contents door), else null: the name alone is all that is known. */
   function contents(f) {
+    if (served(f)) return corpseContents(f);
     const rb = readerOf(f);
     if (!rb || stateOf(rb) !== 'born') return null;
     ensureView(rb);
@@ -514,6 +521,8 @@ export function createBodyLoot(h) {
   /** LOOT-STACK: a BORN peer's body as a tab - its name and how much it holds for this reader. */
   function pileBody(f) {
     if (!f || f.corpseDisabled || !isTarget(f)) return null;
+    const sv = served(f);
+    if (sv) return { name: corpseEntityName(f.mobileType) ?? 'Body', count: sv.count() };
     const rb = readerOf(f);
     if (!rb || stateOf(rb) !== 'born') return null;
     return { name: corpseEntityName(f.mobileType) ?? 'Body', count: rb.view.length };
@@ -521,6 +530,12 @@ export function createBodyLoot(h) {
 
   /** The press on a PEER'S body. LEGACY: the owner is asked for the pile (the old law). UNREADABLE: said, nothing opens. UNBORN: not pressable. BORN: the window over the view. */
   function takePuppet(f, say2, openWindow) {
+    const sv = served(f);
+    if (sv) {
+      const r = openCorpseLoot(f, { playerEntity, say: say2, openWindow: sv.window(openWindow) });
+      sv.after();
+      return r;
+    }
     const rb = readerOf(f);
     const s = rb ? stateOf(rb) : 'legacy';
     if (s === 'unreadable') { say2(LOOT_NEWER_TAKE_TEXT); return 0; }
@@ -597,7 +612,7 @@ export function createBodyLoot(h) {
     }
     for (const rb of [...readers.values()]) {
       const f = h.puppetOf(rb.owner, rb.seq);
-      if (!f || !f.corpse) continue;
+      if (!f || !f.corpse || served(f)) continue;
       const s = stateOf(rb);
       if (s !== 'born') settleReader(rb);   // AUDIT OUTDOOR-LOOT B2: what a window took from a body that turned unborn or unreadable under it
       if (s === 'unborn') {
@@ -635,6 +650,8 @@ export function createBodyLoot(h) {
   /** The press on a body of this pool. A peer's: above. Mine, online: its state minted, the window told to compose nothing under it, the
    *  quick door's take judged at once. Offline: the owner's local list, as ever. */
   function windowFor(f, openWindow) {
+    const sv = served(f);
+    if (sv) return sv.window(openWindow);
     if (!f || f.puppet || !f.corpse || !online()) return openWindow;
     const st = ownState(f);
     if (!st) return openWindow;
@@ -642,22 +659,16 @@ export function createBodyLoot(h) {
     return ownWindow(st, openWindow);
   }
   function afterTake(f) {
+    const sv = served(f);
+    if (sv) return void sv.after();
     const st = f && !f.puppet && online() ? owned.get(f) : null;
     if (st && open !== st) ownTick(st);
-  }
-
-  /** Pieces laid on a body of mine after its list was first read (a held foe's bonus the game server sent late, a take it
-   *  refused): new places of the room's, shown once no window stands on it. With no room they go straight on the list. */
-  function lay(f, pieces) {
-    const st = f && !f.puppet && online() ? ownState(f) : null;
-    if (!st) return void (f.entity.items ??= []).push(...pieces);
-    restoreHeld(st, pieces);
-    if (open !== st) ownTick(st);
   }
 
   /** The record's `o`: the places not gone (the owner's own pieces are not on offer), the state minted if it has none. */
   function placesLeft(f) {
     if (f?.corpseDisabled) return 0;   // DEX5b: a body no one may search (a mod's corpse prefab took its loot) offers no place - and no copy opens
+    if (served(f)) return 0;   // nor a body whose list is the game server's: this page offers a peer nothing of it
     const st = online() ? ownState(f) : null;
     if (!st) return Math.min(255, peerHanded(f.entity?.items ?? []).length);
     ownTick(st);
@@ -703,5 +714,5 @@ export function createBodyLoot(h) {
     open = null;
   }
 
-  return { applyHit, hear, update, takePuppet, windowFor, afterTake, lay, isTarget, named, contents, pileBody, placesLeft, keyFor, frameDigests, forgetPuppet, clearAll, prune, destroy };
+  return { applyHit, hear, update, takePuppet, windowFor, afterTake, isTarget, named, contents, pileBody, placesLeft, keyFor, frameDigests, forgetPuppet, clearAll, prune, destroy };
 }

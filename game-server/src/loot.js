@@ -44,6 +44,7 @@ import { stockSheet } from './character.js';
 import { isRealRound } from './shots.js';
 import { castsOnUse } from './itemSpells.js';
 import { CHEST_M, bodySees, marksAcross } from './sight.js';
+import { LED_NUMBERS } from '../../src/systems/ledDoor.js';
 
 /** How far past the activation distance a claim may stand: the shadow trails the client by an input batch or two. */
 export const LOOT_REACH_SLACK_M = 1.5;
@@ -80,10 +81,14 @@ export const LOOT_FAULT_LOG_MS = 10_000;
 
 /** The fighters a body's sigils are rolled for, as the room's terms carry them. */
 const fightCount = (count) => Math.max(1, Math.min(8, Math.trunc(count) || 1));
+/** Whether a led foe is a watchman: his page asked for him in the watch's own numbers (systems/ledDoor.js). */
+const isWatchman = (foe) => foe.led === true && foe.askN > LED_NUMBERS;
+/** Whether a container is a seat's to hear of and take from: every seat's, or its one account's (`only`). */
+const boxIsFor = (box, seat) => box.only == null || box.only === (seat.account ?? seat);
 /** Whose a ledger's answers are: the seat's account and its realm character. A claim's id names nobody here. */
 const ledgerWho = (seat) => `${seat.account}|${seat.ci ?? ''}`;
 /** A container with nothing rolled and nothing taken. `stock` is each stored piece's count at the body's birth. */
-const newBox = (canon, holder, terms) => ({ canon, holder, terms, state: roomState(terms), base: null, bonus: new Map(), kept: null, takenAt: null, ledger: new Map(), alive: null, stock: new Map() });
+const newBox = (canon, holder, terms) => ({ canon, holder, terms, state: roomState(terms), base: null, bonus: new Map(), kept: null, takenAt: null, ledger: new Map(), alive: null, stock: new Map(), only: null, bare: false });
 /** Stored pieces into a container's state, each named by its place among them, as a host's birth names them. */
 const store = (box, pieces, ids = pieces.map((_, i) => `s:${i}`)) => {
   box.state.stored = pieces;
@@ -222,6 +227,9 @@ export class RoomLoot {
     // a room with no floor (a cell of the open world) lays the body where its page led the foe
     this.boxes.get(canon).holder.pos ??= [x, y, z];
     this.boxes.get(canon).alive = foe;
+    // A watchman's body is his asker's alone, as his page's is, and carries his kit only for an asker who felled
+    // him: a body another hand felled, or none, carries nothing.
+    if (isWatchman(foe)) Object.assign(this.boxes.get(canon), { only: foe.asker, bare: (foe.killedBy?.account ?? foe.killedBy ?? null) !== foe.asker });
   }
 
   /** A body's stored pieces: what reached its foe alive (lifeAdds.js), the rule a client host's birth says them by. */
@@ -264,6 +272,8 @@ export class RoomLoot {
     }
     box.base = asOnlinePage(() => rollContainerBase(/** @type {any} */ (this.place), holder, name, box.terms));
     this.rolled++;
+    // a bare body's list is rolled as any other's, and every place of it is gone
+    if (box.bare) box.base.items.forEach((_, p) => box.state.taken.add(p));
     return box.base;
   }
 
@@ -275,6 +285,7 @@ export class RoomLoot {
   _bonus(box, seat) {
     const who = seat.ci;
     if (!who) return null;
+    if (box.bare) return null;
     const base = this._base(box);
     const key = `${base.name}|${who}`;
     let own = box.bonus.get(who);
@@ -374,7 +385,7 @@ export class RoomLoot {
   claim(seat, read) {
     if (!this._admit(seat)) return this._refuse('rate', seat, read.k, null) ?? [];
     const box = this.boxes.get(read.k);
-    if (!box) return this._refuse('unborn', seat, read.k, null) ?? [];
+    if (!box || !boxIsFor(box, seat)) return this._refuse('unborn', seat, read.k, null) ?? [];
     this._settle(box);
     const claims = [...read.q, ...read.a, ...read.bq];
     if (!claims.length) return this._open(box, seat) ?? [];
@@ -629,7 +640,7 @@ export class RoomLoot {
     const told = new Map();
     for (const [canon, verdict] of this.told.get(seat) ?? []) told.set(canon, [...(told.get(canon) ?? []), verdict]);
     const list = [];
-    for (const [canon, w] of words) if (!told.has(canon)) list.push(w);
+    for (const [canon, w] of words) if (!told.has(canon) && boxIsFor(this.boxes.get(canon) ?? {}, seat)) list.push(w);
     for (const [canon, verdicts] of told) {
       const box = this.boxes.get(canon);
       const w = box ? (words.get(canon) ?? this._said(box)) : null;

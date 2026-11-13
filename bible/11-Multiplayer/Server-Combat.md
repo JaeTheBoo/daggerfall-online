@@ -1221,26 +1221,39 @@ counted as in a building, and a cast on the caster alone goes up. A server whose
 knock (`CLOSE_ROOM_SHUT`), and the page knocks at no cell again until it reloads.
 
 **A held foe's body.** The server mints a body for each held foe whose death it called (`loot.js` `fell`). In a
-room with no floor the body lies where the page led the foe. The page lays the server's
-list on its own foe's body in place of its own roll (`src/scenes/gsBodyHost.js`): the room's pieces not yet
-taken, what reached the foe alive, and this player's bonus. Until the list comes the body is shut. Each take off
-it is a claim to the server, kept in the claimer's ledger (`src/systems/loot/claimLedger.js`). The piece leaves
-the pack until the verdict. A grant gives it back under the server's id. A refusal lays it on the body again and
-says the server's reason.
+room with no floor the body lies where the page led the foe. Every page that stands the foe shows the server's
+list on its body in place of its own (`src/scenes/gsBodyHost.js`): the foe's own page, and each page that holds a
+puppet of it. The list is the room's pieces not yet taken, what reached the foe alive, and this player's bonus. It
+follows the room's word as others take from it. Until the list comes the body is shut. Nothing is written under an
+open window.
+
+**A take off it.** Each take is a claim to the server, kept in the claimer's ledger
+(`src/systems/loot/claimLedger.js`). The piece leaves the pack until the verdict. A grant gives it back under the
+server's id. A refusal for where the player stands says the server's reason, and the piece shows on the body again
+while the room's word still has it. A piece the player lays on the body goes back to the pack. The relay carries
+nothing of such a body: its owner's page offers no pile of it (`bodyLootHost.js` `placesLeft`) and answers no
+take, peek or claim a peer sends.
+
+**A watchman's body.** A watchman is his asker's to answer for. His body's box is his asker's account's alone
+(`only`): no other seat hears its word or its list, and another seat's claim finds no body. It carries his kit
+only for an asker who felled him. One another hand felled is bare: every place of its list is gone, and it rolls
+no bonus. His page shuts his body as he falls (`cityGuards.js`), so the kit that page rolled is never on it.
 
 **While the body lies.** The page keeps the foe held while its body lies in its pool, so the server keeps the
-body's box. The page tells the server when the body is gone.
+body's box. The foe's own page tells the server when the body is gone. A dead puppet stays held until the server's
+record says it died, which may come after its owner's stream does. A body first heard of as a body is held as one
+(`puppetOf` with `dead`).
 
 **A body with no list.** A foe can fall on the page alone while the server's copy stands, and then the server has
 no body for it. A record that says the foe stands, read `BODY_LIVES_AFTER_MS` or more after the fall, gives the
-body the page's own roll again. So does `BODY_LIST_WAIT_MS` with no list. When the socket closes, each piece in
-flight goes with its claimer, and what still lies on a body is the page's.
+body the page's own list again. So does `BODY_LIST_WAIT_MS` with no list. Such a body is the page's from there and
+is asked for no more. When the socket closes, no claim in flight is answered: nothing comes to the pack without
+its verdict, each piece in flight shows on its body again, and what lies on a body is the page's.
 
 **What a held foe does not close.** The page decides when its foe swings, so a changed page can keep its own foe
-from hitting it. A shaft or a spell on a held foe is the page's number, capped and counted (`ledDeclared`). A
-watchman's body is the page's roll. A party member's take off another player's body is judged by that player's
-page, not by the server. The server builds the foe from the kind the page names, with no proof of the spawn
-behind it.
+from hitting it. A shaft or a spell on a held foe is the page's number, capped and counted (`ledDeclared`). A body
+with no list carries the page's own roll, read and claimed through the relay. The server builds the foe from the
+kind the page names, with no proof of the spawn behind it.
 
 ## The wire
 
