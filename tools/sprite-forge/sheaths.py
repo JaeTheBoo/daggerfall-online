@@ -27,7 +27,7 @@ Points and ways are in body space, as poses.py's: the ground under the body, +X 
 import math
 
 import numpy as np
-from mathutils import Matrix, Vector
+from mathutils import Matrix, Quaternion, Vector
 
 import armour
 import bows
@@ -110,14 +110,18 @@ def _laid(obs, m):
     return obs
 
 
+FLAT = (1.5, 0.65)   # a scabbard across its blade's flat (its frame's X) and through it, a share of its girth
+
+
 def _scabbard(name, length, girth, A, top):
-    """A sheath from the guard down `length`: leather, a metal mouth and a metal chape at its tip, its tip rounded."""
+    """A sheath from the guard down `length`: leather, a metal mouth and a metal chape at its tip, its tip rounded,
+    flat as the blade in it (`FLAT`), so at a sprite's size it reads as a scabbard and never a rod."""
     pts = [(0.0, 0.0, top + length * t) for t in np.linspace(0.0, 1.0, 12)]
     body = tube_path(name, pts, lambda t: girth * (1.0 - 0.35 * t ** 4), A['strap'], n=8)
     mouth = tube_path(f'{name}.mouth', [(0.0, 0.0, top - 0.004), (0.0, 0.0, top + 0.03)], girth * 1.18, A['trim'], n=8)
     chape = tube_path(f'{name}.chape', [(0.0, 0.0, top + length * 0.86), (0.0, 0.0, top + length * 0.99)],
                       girth * 0.98, A['trim'], n=8)
-    return [body, mouth, chape]
+    return _laid([body, mouth, chape], Matrix.Diagonal((*FLAT, 1.0, 1.0)))
 
 
 def _sword(kind, M, A):
@@ -339,6 +343,9 @@ SHOT = ('bow', 'idle_bow', 'walk_bow', 'hurt_bow')
 # an axe's, a Pistolet's and a crossbow's moves
 BESIDE = ('attack_sword', 'attack_axe', 'thrust', *gunplay.PISTOL, *SHOT)
 EMPTY = DRAWN + ('hurt', 'spell', 'death', 'fallen', *OWN_MOVES, *onehand.SHIELDED, *onehand.TWIN, *agility.HELD)
+# the bow at rest's idle, walk and flinch: a torch is carried so, the right hand's blade put away (torch3p.py)
+CARRIED = ('idle_bow', 'walk_bow', 'hurt_bow')
+TORCH_SHEATHS = ('sheath_sword', 'sheath_greatsword', 'sheath_dagger_')   # the blades a torch is held beside
 
 
 def anims_of(layer):
@@ -354,6 +361,8 @@ def anims_of(layer):
         return list(dict.fromkeys(SHEATHED + STRUCK + (() if layer.rsplit('_', 1)[1] in shields3p.KINDS else BESIDE)))
     if layer.startswith('slung_shield_'):   # and while an axe, a Pistolet or a crossbow is out (not a blade: a guard)
         return list(dict.fromkeys(SHEATHED + STRUCK + ('attack_axe', *gunplay.PISTOL, *SHOT)))
+    if layer.startswith(TORCH_SHEATHS):   # and beside a torch carried at rest
+        return list(dict.fromkeys(SHEATHED + STRUCK + CARRIED))
     return list(dict.fromkeys(SHEATHED + STRUCK if layer.startswith(('sheath_', 'slung_')) else EMPTY))
 
 
@@ -361,6 +370,10 @@ def anims_of(layer):
 # fall it is laid along its thigh instead, clear of the floor (a piece on the back lies under the body)
 FELL = ('death', 'fallen')
 FLOOR = 0.01
+# in the body's moves a hip's piece swings on its belt as the hips lean (the run's, the crouch's): it hangs at the
+# angle it hangs at standing, turned about its grip, a share of the lean taken (the belt holds it a little)
+HUNG = tuple(agility.MOVES)
+HANG_SHARE = 0.8
 
 
 def hip_hold(layer):
@@ -372,18 +385,50 @@ def hip_hold(layer):
     return None
 
 
+def laid(layer, anim, obs, W):
+    """`layer`'s objects, as posed for a frame of `anim` (joints `W`), laid where they lie past their joint: on the
+    floor in a fall (`grounded`), plumb in the body's moves (`hung`). Gives the turn laid after the joint, or None."""
+    return grounded(layer, anim, obs, W) if anim in FELL else hung(layer, anim, obs, W) if anim in HUNG else None
+
+
+def hung(layer, anim, obs, W):
+    """`layer`'s objects turned about their hip hold's grip, as the body's move leans the hips, back toward the way
+    they run with the hips upright and facing where they face (`HANG_SHARE` of the turn). A hip's alone. Gives the
+    turn, or None."""
+    hold = hip_hold(layer)
+    if hold is None or anim not in HUNG or not obs:
+        return None
+    joint, at, way = HOLDS[hold][:3]
+    P = W[joint].to_3x3()
+    ahead = P @ Vector((0.0, -1.0, 0.0))
+    ahead.z = 0.0
+    if ahead.length < 1e-6:
+        return None
+    up = Vector((0.0, 0.0, 1.0))
+    y = -ahead.normalized()   # body space's +Y is behind
+    upright = Matrix((y.cross(up), y, up)).transposed()   # the hips' turn with no lean: their heading alone
+    now = (obs[0].matrix_world.to_3x3() @ Vector(way)).normalized()
+    want = (upright @ (P.inverted() @ now)).normalized()
+    turn = Quaternion().slerp(now.rotation_difference(want), HANG_SHARE).to_matrix().to_4x4()
+    grip = obs[0].matrix_world @ (Vector(at) - rest(joint))
+    m = Matrix.Translation(grip) @ turn @ Matrix.Translation(-grip)
+    for ob in obs:
+        ob.matrix_world = m @ ob.matrix_world
+    return m
+
+
 def grounded(layer, anim, obs, W):
     """`layer`'s objects, as posed for a frame of `anim` (joints `W`), laid on the floor where they would run under it:
     turned about the grip of their hip hold onto the thigh of that side, hip to knee, then raised until none lies
-    under the floor. The death's and the fall's alone, and only a hip's."""
+    under the floor. The death's and the fall's alone, and only a hip's. Gives the turn, or None."""
     hold = hip_hold(layer)
     if hold is None or anim not in FELL or not obs:
-        return
+        return None
     joint, at, way = HOLDS[hold][:3]
     grip = obs[0].matrix_world @ (Vector(at) - rest(joint))
     pts = [ob.matrix_world @ v.co for ob in obs for v in ob.data.vertices]
     if min(p.z for p in pts) >= FLOOR:
-        return
+        return None
     side = 'L' if at[0] > 0 else 'R'   # body +X is its left
     thigh = (W[f'shin_{side}'].translation - W[f'thigh_{side}'].translation).normalized()
     now = (obs[0].matrix_world.to_3x3() @ Vector(way)).normalized()
@@ -400,6 +445,7 @@ def grounded(layer, anim, obs, W):
         m = lift
     for ob in obs:
         ob.matrix_world = m @ ob.matrix_world
+    return m
 
 
 def _tris(me):

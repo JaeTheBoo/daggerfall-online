@@ -132,33 +132,62 @@ def vault(frame, view, yaw):
     return captured('climbup', VAULT_KEYS[frame], yaw), {'fist': {'L': False, 'R': False}}
 
 
+# the right fist's weapon in each held move: its line and its edge's way (body space). The run's raised, the blade up
+# and a little ahead, its edge to the front; the crouch's low and ahead
+HAFTS = {'run': ((-0.0999, -0.5496, 0.8294), (0.0657, -0.8354, -0.5456)),
+         'crouch_idle': ((-0.10, -0.85, -0.50), (0.0, -0.5, 0.86)),
+         'crouch_walk': ((-0.10, -0.85, -0.50), (0.0, -0.5, 0.86))}
+JUMP_BLADES = (-0.7, 0.1, 0.7)   # poses.py `held`'s own
+
+
 def run(frame, view, yaw):
     """The sprint's stride, the weapon raised in the pumping fist: the blade up and a little ahead, its edge to the
     front, ready to strike."""
     p = captured('run', frame, yaw)
-    return p, {'axe': held(p, (-0.0999, -0.5496, 0.8294), blades=(0.0657, -0.8354, -0.5456))}
+    haft, blades = HAFTS['run']
+    return p, {'axe': held(p, haft, blades=blades)}
 
 
 def crouch_idle(frame, view, yaw):
     p = captured('crouch_idle', frame, yaw)
-    return p, {'axe': held(p, (-0.10, -0.85, -0.50), blades=(0.0, -0.5, 0.86))}
+    haft, blades = HAFTS['crouch_idle']
+    return p, {'axe': held(p, haft, blades=blades)}
 
 
 def crouch_walk(frame, view, yaw):
     p = captured('crouch_walk', frame, yaw)
-    return p, {'axe': held(p, (-0.10, -0.85, -0.50), blades=(0.0, -0.5, 0.86))}
+    haft, blades = HAFTS['crouch_walk']
+    return p, {'axe': held(p, haft, blades=blades)}
+
+
+def _forearm_up(p, side):
+    """The jump's weapon line from `side`'s fist: up along the forearm, the arm out for the balance (body space)."""
+    W = p.world()
+    fore = (W[f'hand_{side}'].translation - W[f'farm_{side}'].translation).normalized()
+    return tuple(root_matrix(p).inverted().to_3x3() @ (fore + Vector((0.0, 0.0, 0.6))))
 
 
 def jump(frame, view, yaw):
     """Up, at the top, coming down: the arms out for the balance, the weapon up along the forearm."""
     p = captured('jump', frame, yaw)
-    W = p.world()
-    fore = (W['hand_R'].translation - W['farm_R'].translation).normalized()
-    haft = root_matrix(p).inverted().to_3x3() @ (fore + Vector((0.0, 0.0, 0.6)))
-    return p, {'axe': held(p, tuple(haft))}
+    return p, {'axe': held(p, _forearm_up(p, 'R'), blades=JUMP_BLADES)}
+
+
+def _mirrored(v):
+    return (-v[0], v[1], v[2])
+
+
+def left_hold(p, anim):
+    """A second sword in the left fist in held move `anim` (`HELD`), held as the right holds its own, across the body's
+    middle: laid in the fist as the move closes it (poses.py `in_fist`), so the arm is the one the body is drawn with."""
+    if anim == 'jump':
+        return poses.in_fist(p, _forearm_up(p, 'L'), 'L', _mirrored(JUMP_BLADES))
+    haft, blades = HAFTS[anim]
+    return poses.in_fist(p, _mirrored(haft), 'L', _mirrored(blades))
 
 
 ANIMS = {'run': run, 'crouch_idle': crouch_idle, 'crouch_walk': crouch_walk, 'jump': jump, 'hang': hang, 'shimmy': shimmy,
          'climb': climb, 'mantle': mantle, 'vault': vault}
 poses.ANIMS.update(ANIMS)
-poses.FISTS.update({**dict.fromkeys(HELD, 'R'), **dict.fromkeys(BARE, 'LR'), 'mantle': '', 'vault': ''})
+# both fists closed in the held moves, which a pair's second blade and a torch are held in (layers.py `PairBearer`)
+poses.FISTS.update({**dict.fromkeys(HELD, 'LR'), **dict.fromkeys(BARE, 'LR'), 'mantle': '', 'vault': ''})

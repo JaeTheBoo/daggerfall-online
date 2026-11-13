@@ -24,7 +24,7 @@ UP = (0.0, -0.22, 1.0)   # its line in body space: upright, leant a little ahead
 ACROSS = (1.0, 0.0, 0.0)   # the way its first strap faces, body space
 
 # the flame's teardrops: (its height, its widest radius, how far up it is widest, a share of its height), outer first
-FLAME = ((0.20, 0.044, 0.30), (0.14, 0.031, 0.28), (0.075, 0.017, 0.30))
+FLAME = ((0.27, 0.058, 0.30), (0.19, 0.041, 0.28), (0.10, 0.022, 0.30))
 FLAME_RGB = ((255, 120, 24), (255, 186, 58), (255, 244, 196))   # deep orange, yellow, white-hot
 FLAME_GLOW = (1.4, 1.8, 2.4)
 TONGUES = 4   # the tongues licking up off the outer flame, each its own height and lean

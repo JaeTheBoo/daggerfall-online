@@ -47,6 +47,7 @@ import blunts3p  # noqa: E402
 import daggers3p  # noqa: E402
 import gunplay  # noqa: E402
 import guns3p  # noqa: E402
+import torch3p  # noqa: E402
 import playing  # noqa: E402
 import riding  # noqa: E402
 import onehand  # noqa: E402
@@ -186,7 +187,7 @@ INSTRUMENT_LAYERS = tuple(playing.KIND_OF.values())
 # and a second sword in the left fist, drawn in the twin animations alone
 SHIELD_METALS = shields3p.METALS
 SHIELD_LAYERS = tuple(f'shield_{kind}_{(m or "plain").lower()}' for kind in shields3p.KINDS for m in SHIELD_METALS)
-OFFHAND_LAYERS = (*SHIELD_LAYERS, 'sword_l', *guns3p.OFF)
+OFFHAND_LAYERS = (*SHIELD_LAYERS, 'sword_l', *guns3p.OFF, torch3p.LAYER)
 # the guns (guns3p.py) in the right fist, each drawn in its own moves (gunplay.py) and the hurt, the spell and the own
 GUN_LAYERS = guns3p.HELD
 # the weapons worn on the body (sheaths.py): sheathed, and the empty sheath or the quiver worn while one is drawn
@@ -209,7 +210,8 @@ def weapon_anims(weapon):
     and the forge's own, an axe or a sword (and what is held as either, `HELD`) in all the rest but the other's attack.
     The spell is cast with the left hand, so whatever the right holds is drawn in it, the staff or a weapon held
     one-handed, upright where the staff would stand; the spark is a layer of its own for any look. An instrument is
-    drawn in its own playing, and no weapon is. A weapon worn on the body is drawn in the frames it is cleared in."""
+    drawn in its own playing, and no weapon is. A weapon worn on the body is drawn in the frames it is cleared in. A
+    pair's second blade is drawn in its own moves and the body's held ones; a torch in its own (torch3p.py)."""
     if weapon in riding.LAYERS:   # the horse, under the rider alone
         return list(riding.RIDE)
     if weapon in SHEATH_LAYERS:   # a weapon worn on the body, in the frames it is cleared in
@@ -222,8 +224,10 @@ def weapon_anims(weapon):
         return [*onehand.SHIELDED, 'death', 'fallen', 'run']
     if weapon in GUN_LAYERS or weapon in guns3p.OFF:
         return gunplay.anims_of(weapon)
-    if weapon == 'sword_l':
-        return list(onehand.TWIN)
+    if weapon == 'sword_l':   # and in the body's moves, held as the right is (`PairBearer`)
+        return [*onehand.TWIN, *agility.HELD]
+    if weapon == torch3p.LAYER:
+        return list(torch3p.ANIMS)
     if weapon in BOW_LAYERS or weapon in CROSSBOW_LAYERS:   # in hand at rest too, and let fall as any weapon is
         return ['bow', *BOW_REST, 'death', 'fallen']
     if weapon == 'bow':
@@ -406,6 +410,23 @@ class ShieldBearer(Bare):
         want, have = want.normalized(), have.normalized()
         angle = math.atan2(have.cross(want).dot(face), have.dot(want))
         return Matrix.Translation(hand) @ Matrix.Rotation(angle, 4, face) @ Matrix.Translation(-hand) @ m
+
+    def place(self, pose, gear):
+        gear.update(self.key_gear(pose, gear))
+        super().place(pose, gear)
+
+
+class PairBearer(Bare):
+    """A body holding a second sword in its left fist. In the body's held moves (agility.py `HELD`), whose gear lays
+    nothing in that fist, the blade is held there as the right one is, mirrored across the body (agility.py
+    `left_hold`)."""
+
+    def key_gear(self, pose, gear):
+        """The gear as `place` lays it: the strip's key (`Keys.pose`) holds the blade where the fist holds it."""
+        anim = getattr(pose, 'anim', None)
+        if gear.get('off') is not None or anim not in agility.HELD:
+            return gear
+        return {**gear, 'off': agility.left_hold(pose, anim)}
 
     def place(self, pose, gear):
         gear.update(self.key_gear(pose, gear))
@@ -721,10 +742,11 @@ def build_layers(body, classify, want=None):
             obs = shields3p.build(kind, m, holder.M, A)
             holder.off += obs
             out.append(Layer(f'shield_{kind}_{(m or "plain").lower()}', holder, obs, classify, dye='metal'))
-    holder = Bare(body, 'sword')   # a second sword in the left fist
+    holder = PairBearer(body, 'sword')   # a second sword in the left fist
     holder.off = build_weapon(holder.M, 'sword')
     out.append(Layer('sword_l', holder, holder.off, classify))
     out += guns3p.held_layers(body, classify, Bare, Layer)   # the guns, each with its shot's flash
+    out += torch3p.held_layers(body, classify, Bare, Layer)   # the torch, lit
     # the horse under the rider (riding.py), the Morrowind lane's Courser whole: posed by the frame, held by no hand
     out.append(Layer('horse', naked['axe'], riding.mount().objects, classify))
     holder = Bare(body, 'axe')   # a body holding every prop of the placed people's poses, each a layer of its own
@@ -750,13 +772,25 @@ def build_layers(body, classify, want=None):
     return out
 
 
+CUT = ('idle', 0, 0)   # the pose a cloak is cut on (drape.Cloak `cut_from`): standing, its first key, from the front
+
+
 def swing(layer, anim, view, per):
     """A layer's drapes that swing (drape.Cloak): each carried through `anim`'s keys in this view, from the body as
-    posed at each key, before any frame of it is drawn."""
+    posed at each key, before any frame of it is drawn. Each is cut first on the body standing (`CUT`), so a cloak is
+    one cloak whichever move a run draws it in first."""
     swung = [d for d in layer.drapes if hasattr(d, 'carry')]
     if not swung or all(getattr(d, 'carried', None) == (anim, view) for d in swung):
         return
     over = layer.over or layer.fighter
+    uncut = [d for d in swung if d.cloth is None and getattr(d, 'cut_from', None) is None]
+    if uncut:
+        p, gear = pose(CUT[0], CUT[1], CUT[2], per, layer.weapon)
+        layer.fighter.place(p, gear)
+        if layer.over is not None:
+            over.place(p, gear)
+        for d in uncut:
+            d.cut_from = (d.snapshot(layer.fighter.W, over)['pin'], layer.fighter.W)
     shots, Ws = {id(d): [] for d in swung}, []
     for k in range(ANIMS[anim]):
         p, gear = pose(anim, k, view, per, layer.weapon)
@@ -824,14 +858,14 @@ class Keys:
                 ly.name.rsplit('_', 1)[-1]), {})}.items() if k.split('@')[0] in used}
             self.made[ly.name] = rendercache.digest(
                 self.run, ly.name, self._worn(ly, True), grades, ly.dye, ly.weapon, bool(getattr(ly, 'extras', None)),
-                ('cloth', rendercache.VERSION['cloth']) if ly.drapes else None)
+                ('cloth', rendercache.VERSION['cloth']) if ly.drapes else None, *drape_tags(ly))
         return self.made[ly.name]
 
     def cloth(self, ly):
         """A layer's drapes as they hang, whatever their colour: their make and what they hang on and over."""
         if ly.name not in self.hangs:
             code = [rendercache.VERSION['cloth'], rendercache.VERSION['draw']]
-            self.hangs[ly.name] = rendercache.digest('cloth', code, self._worn(ly, False))
+            self.hangs[ly.name] = rendercache.digest('cloth', code, self._worn(ly, False), *drape_tags(ly))
         return self.hangs[ly.name]
 
     def made_all(self, layers):
@@ -858,10 +892,30 @@ class Keys:
 
     def strip(self, ly, anim):
         held, fist = getattr(ly.fighter, 'key_gear', None), reads_fist(ly)
-        ground = ('grounded',) if sheaths.hip_hold(ly.name) and anim in sheaths.FELL else ()   # sheaths.py `grounded`
         return rendercache.digest(self.layer(ly), anim, [[self.pose(anim, f, v, ly.weapon, held, fist)
-                                                          for f in range(ANIMS[anim])] for v in range(5)], *ground,
-                                  *ride_tag(ly, anim))
+                                                          for f in range(ANIMS[anim])] for v in range(5)],
+                                  *laid_tag(ly, anim), *ride_tag(ly, anim))
+
+
+def laid_tag(ly, anim):
+    """What a hip's worn weapon laid past its joint adds to its strip's key (sheaths.py `laid`): on the floor in a fall,
+    its depth laid with it; plumb in the body's moves. Nothing elsewhere."""
+    if not sheaths.hip_hold(ly.name):
+        return ()
+    if anim in sheaths.FELL:
+        return ('grounded', 'depth')
+    return (('hung', sheaths.HANG_SHARE),) if anim in sheaths.HUNG else ()
+
+
+def drape_tags(ly):
+    """What a layer's drapes add to its keys: a cloak's cut on the body standing (`CUT`), and a drape hung over an
+    envelope named by its copy (drape.py `named`). Nothing for the rest, so their keys stand."""
+    tags = []
+    if any(hasattr(d, 'carry') for d in ly.drapes or ()):
+        tags.append(('cut', CUT))
+    if any('.' in n for d in ly.drapes or () for n in (getattr(d, 'over', None) or ())):
+        tags.append(('over', 'named'))
+    return tags
 
 
 def reads_fist(ly):
@@ -940,8 +994,10 @@ def render(layer, anim, frame, view, per, tmp, names):
     if hung is None:
         swing(layer, anim, view, per)   # a cloak carried through the whole animation in this view first
     layer.fighter.place(p, gear)   # its hands' fists, its weapon shown or not, the bow's string made
-    if layer.name in SHEATH_LAYERS:   # a hip's sheath laid on the floor under a fallen body, never through it
-        sheaths.grounded(layer.name, anim, [ob for ob in layer.obs], p.world())
+    moved = None
+    if layer.name in SHEATH_LAYERS:   # a hip's on the floor under a fallen body, plumb in the body's moves; its depth too
+        m = sheaths.laid(layer.name, anim, [ob for ob in layer.obs], p.world())
+        moved = {ob.name: np.array(m) for ob in layer.obs} if m is not None else None
     if layer.drapes and hung is not None:   # hung as it hung before
         for d, verts in zip(layer.drapes, hung[frame]):
             d.verts = verts
@@ -966,7 +1022,7 @@ def render(layer, anim, frame, view, per, tmp, names):
     work = stage.render_rgba(tmp)
     for ob in layer.casters:
         ob.hide_render, ob.visible_camera = True, True
-    v, t, c, pc = layer.cloud.mesh(p, gear, pieces=True)
+    v, t, c, pc = layer.cloud.mesh(p, gear, pieces=True, moved=moved)
     if layer.free:   # what the cloud does not hold, as it stands
         dg = bpy.context.evaluated_depsgraph_get()
         vs, ts, cs, ps = [v], [t], [c], [pc]
@@ -1203,7 +1259,7 @@ def main():
     # the wardrobe's cloth, the armour's metal and a bow's, which the game dyes; a helmed face's paint, in its own colours;
     # the brotherhood's crimson leather, graded on its own
     names = sorted({*probe.M, *props3p.materials_(), 'garb', 'accent', 'metal', 'armourmail', 'bowmetal', 'paint',
-                    'spark', 'staffwood',
+                    'spark', 'staffwood', torch3p.MATERIAL,
                     'staffknob', 'crimson', *playing.materials(), *beastfolk.materials_(), *hair.materials_(),
                     *riding.horse.MATERIAL_OF.values()})
     for ob in bpy.data.objects:

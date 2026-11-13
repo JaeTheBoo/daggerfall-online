@@ -156,9 +156,11 @@ class Cloud:
         self.scale = S['scale']
         self.S = S
 
-    def mesh(self, pose, gear, W=None, pieces=False):
+    def mesh(self, pose, gear, W=None, pieces=False, moved=None):
         """Every posed vertex, triangle (indices into them) and triangle class; with `pieces`, each triangle's part of
-        the body too (PIECE_OF: anatomy's pieces from 1, a weapon's WEAPON_PIECE)."""
+        the body too (PIECE_OF: anatomy's pieces from 1, a weapon's WEAPON_PIECE). `moved`: a rigid part's turn past
+        its joint, by its name (a 4x4 laid after the joint's), as the render laid it."""
+        moved = moved or {}
         W = W or {j: np.array(m) for j, m in pose.world().items()}
         verts, tris, cls, part = [], [], [], []
         base = 0
@@ -188,7 +190,8 @@ class Cloud:
                 add(bent(pc[0], W, pc[5]), pc[2], pc[3], PIECE_OF.get(j, 0))
                 continue
             swing = poses.cloth(pc[0], W, poses.hinge(pc[4])) if poses.swings(pc[0]) is not None else None
-            put(pc, W[j] if swing is None else W[j] @ swing, PIECE_OF.get(j, 0))
+            M = W[j] if swing is None else W[j] @ swing
+            put(pc, moved[pc[0]] @ M if pc[0] in moved else M, PIECE_OF.get(j, 0))
         fists = gear.get('fist', {})
         for s, kinds in self.hands.items():
             put(kinds['fist' if fists.get(s) else 'open'], W[f'hand_{s}'], PIECE_OF[f'hand_{s}'])

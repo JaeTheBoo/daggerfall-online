@@ -667,13 +667,29 @@ def held(pose, haft, side='R', blades=(-0.7, 0.1, 0.7)):
         foot = at_w - haft_w * (STAFF_POLE - STAFF_TOP)
         rise = max(0.0, (0.02 - foot.z) / max(haft_w.z, 0.2))
         return frame_matrix(at_w + haft_w * rise, haft_w, R.to_3x3() @ Vector(blades))
+    h = _off_floor(fist, h)
+    at_w, haft_w, _ = grip(pose, side, R.inverted() @ fist, R.inverted().to_3x3() @ h, R.inverted().to_3x3() @ pole)
+    return frame_matrix(at_w, haft_w, R.to_3x3() @ Vector(blades))
+
+
+def _off_floor(fist, h):
+    """Way `h` (world) from `fist` raised, its heading kept, until a weapon's far end along it clears the floor."""
     reach = SWORD_TIP if WEAPON[0] == 'sword' else 0.92
     if fist.z + h.z * reach < 0.03 and fist.z < reach:
         z = (0.03 - fist.z) / reach
         flat = Vector((h.x, h.y, 0.0)).normalized() * math.sqrt(max(0.0, 1 - z * z))
         h = Vector((flat.x, flat.y, z))
-    at_w, haft_w, _ = grip(pose, side, R.inverted() @ fist, R.inverted().to_3x3() @ h, R.inverted().to_3x3() @ pole)
-    return frame_matrix(at_w, haft_w, R.to_3x3() @ Vector(blades))
+    return h
+
+
+def in_fist(pose, haft, side='L', blades=(0.7, 0.1, 0.7)):
+    """What `side`'s fist holds where the pose closes it, its line along `haft` and its flat along `blades` (body
+    space), its far end off the floor: laid at the fist's middle, the arm never solved again, so every layer drawn
+    with the pose sees the same hand. The frame `held` gives, for a fist that is not moved."""
+    H = pose.world()[f'hand_{side}']
+    R = root_matrix(pose)
+    fist = H.translation + H.to_3x3() @ Vector((0, 0, -FIST))
+    return frame_matrix(fist, _off_floor(fist, (R.to_3x3() @ Vector(haft)).normalized()), R.to_3x3() @ Vector(blades))
 
 
 def dropped(pose, at, along, lift=0.03):
@@ -740,8 +756,9 @@ ANIMS = {'idle': idle, 'walk': walk, 'attack': attack, 'hurt': hurt, 'bow': bow,
          'warcry_bow': _captured_bow('warcry'), 'breathe_bow': _captured_bow('breathe')}
 
 
-# which fists close round a grip: the axe's right hand (both hands in the attack), the bow's and the string's
-FISTS = {'idle': 'R', 'walk': 'R', 'hurt': 'R', 'attack': 'LR', 'bow': 'LR', 'spell': 'R', 'parry': 'R', 'warcry': 'R',
+# which fists close round a grip: the axe's right hand (both hands in the attack), the bow's and the string's; the
+# left in the flinch, which a torch is held through (torch3p.py)
+FISTS = {'idle': 'R', 'walk': 'R', 'hurt': 'LR', 'attack': 'LR', 'bow': 'LR', 'spell': 'R', 'parry': 'R', 'warcry': 'R',
          'breathe': 'R', **dict.fromkeys(AT_REST, 'L')}
 
 

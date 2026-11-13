@@ -188,6 +188,12 @@ ARM, LEG = (1, 2), (3, 4)   # anatomy.PIECES' arms and legs
 FEET_Z = 0.22   # at rest, the top of a shoe: only a skirt's stations below it hang clear of the feet
 
 
+def named(sk, names):
+    """Whether skin `sk` is one of `names`: by its name whole (an envelope's copy, `<garment>_under.001`) or by its
+    name before Blender's copy number (`body` for a second fighter's `body.002`)."""
+    return names is None or sk.ob.name in names or sk.ob.name.split('.')[0] in names
+
+
 def arm_points(fighter, side, names=None, rigid=()):
     """The posed points of one arm alone (the vertices of its skins, those named or every one, that are mostly that
     arm's), and of the rigid parts named `rigid` that the forearm and the hand carry (a gauntlet)."""
@@ -203,7 +209,7 @@ def arm_points(fighter, side, names=None, rigid=()):
             M = np.array(ob.matrix_world)
             pts.append(coords(ob.data) @ M[:3, :3].T + M[:3, 3])
     for sk in fighter.skins:
-        if names is not None and sk.ob.name.split('.')[0] not in names:
+        if not named(sk, names):
             continue
         co = coords(sk.me)
         if sk.alpha is not None and len(sk.alpha) == len(co):
@@ -219,7 +225,7 @@ def posed_points(fighter, names=None, rigid=(), feet=True, below=None, legs=True
     from body import coords
     pts = []
     for sk in fighter.skins:
-        if names is not None and sk.ob.name.split('.')[0] not in names:
+        if not named(sk, names):
             continue
         co = coords(sk.me)
         if sk.alpha is not None and len(sk.alpha) == len(co):
@@ -488,7 +494,7 @@ def surfaces(fighter, names=None, rigid=(), top=1.52):
         U.append(under[t[ft, 0]])
 
     for sk in fighter.skins:
-        if names is not None and sk.ob.name.split('.')[0] not in names:
+        if not named(sk, names):
             continue
         add(sk.me, coords(sk.me), keep=sk.rest[:, 2] < top, outer=getattr(sk, 'outer', None))
     for ob, joint in fighter.parts:
@@ -880,8 +886,9 @@ class Cloak(Drape):
         key; the cloth below it hangs and swings."""
         import cloth
         pace, loop, travel = PACE.get(anim, PACE_ELSE)
-        if self.cloth is None:
-            self.cloth = cloth.Cloth(self._cut(shots[0]['pin'], Ws[0]), bend=0.5, crush=0.3, drag=(1.6, 0.25))
+        if self.cloth is None:   # cut on the body standing (`cut_from`, layers.py `swing`), never on the first move
+            pin, W = getattr(self, 'cut_from', None) or (shots[0]['pin'], Ws[0])
+            self.cloth = cloth.Cloth(self._cut(pin, W), bend=0.5, crush=0.3, drag=(1.6, 0.25))
         # the surfaces thinned to a cloth's step, the same points at every key
         P0 = shots[0]['P']
         _, keep = np.unique(np.floor(P0 / 0.01).astype(np.int64), axis=0, return_index=True)

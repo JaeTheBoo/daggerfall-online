@@ -514,6 +514,11 @@ last, between blows too (`ah`, the rig's `pairLast`), the right before its first
 (`lh`). A bare fist holds nothing and jabs (`thrust`). A one-handed blade with a shield plays the guard, the march and
 the slash, and blocks when struck. Two blades held as a pair play the twin moves, the left sheath empty.
 
+A torch lit in an empty left hand (`torch`, `06-Systems/Handheld-Torches.md`) is held beside one hand's weapon or a
+bare fist. With the weapon drawn it is held up where a shield is: the guard, the march and the slash, a bare fist
+cutting too. With the weapon put away, the idle, the walk and the hurt are the bow at rest's, the fist carried ahead.
+Each such record answers for the move it stands for (`as`, `personMove`).
+
 The dressing keeps the look it showed before, so a pair turning between its hands never composes again. A class
 sprite that turns to another look on the same class's records keeps its unit, so a swing begun under one look ends
 under the other (`remotePlayers.js` `_syncMobilePeer`).
@@ -638,7 +643,8 @@ garment's design is the forge's own.
   a chain from the collar, so it covers them; its foot lies on the shoulder blades, so it hangs between the arms
   (`Cloak._yoke`). Below the yoke the cloth falls under gravity. Its lengths hold hard against stretching and soft
   against crushing, so it folds. It lies only on surfaces open to the air (`cloth.outside`), never on skin folded into
-  a bent joint.
+  a bent joint. It is cut once, on the body standing (`layers.py` `CUT`: the idle's first key), whichever move a run
+  carries it through first, so a cloak is the same cloth in every strip.
 - **A cloak in motion.** Before a frame is drawn it is carried through the animation's keys in that view (`layers.py`
   `swing`), in the chest's own frame, since a sprite's fitted poses turn the torso far more than a walk does. Half its
   gravity is the chest's own down, so it stays along a body leant far over. It comes to rest at each key, so a frame
@@ -662,7 +668,9 @@ garment's design is the forge's own.
 - **Each band** lies outside the one under it: tights, then trousers, boots, shirts, tunics and vests, then belts.
   Each garment is three layers: its shells (`<garment>`), its drapes over the body (`<garment>_drape`), and its drapes
   over armour (`<garment>_plated`), which hang clear of every armour set at once, the guilds' and their pauldrons
-  included (`layers.py` `envelope`). A cloak has two more:
+  included (`layers.py` `envelope`), and of what the game lets be worn under the garment (`hang_over`). A drape names
+  that by its copy on the envelope (`<garment>_under.001`) or by its name before the copy number (`drape.py` `named`).
+  A cloak has two more:
   `<cloak>_skirted`, hung clear of a skirt that falls to the ankles, and `<cloak>_plated_skirted`, clear of such a
   skirt over armour.
 
@@ -1113,8 +1121,10 @@ mouth a little up and the arrows out past the right hip, where the right hand dr
 Each metal's bow, staff and dagger is worn as its held one is made: `sheath_bow_<type>_<metal>` and
 `sheath_staff_<metal>`, dyed as the held ones, and `sheath_dagger_<metal>`, its blade's sheath fitted to it. A sword
 or a dagger is two layers: sheathed (`sheath_<kind>`), and its sheath empty
-while it is drawn (`scabbard_<kind>`). A bow is worn with the quiver, a layer of its own that stays while the bow is
-drawn. A drawn axe or staff leaves nothing. Maces, flails, war hammers and crossbows have no worn layer yet.
+while it is drawn (`scabbard_<kind>`). A sword's scabbard is flat as its blade (`FLAT`): half again as wide across the
+flat as its girth, two thirds as deep, so at a sprite's size it reads as a scabbard. A bow is worn with the quiver, a
+layer of its own that stays while the bow is drawn. A drawn axe or staff leaves nothing. Maces, flails, war hammers
+and crossbows have no worn layer yet.
 
 Each hand's weapon is worn at the other hip, so a pair never shares one. The left hand's sword and each metal's dagger
 hang at the right hip, the left hip's hold mirrored (`hip_r`): `sheath_sword_l`, `scabbard_sword_l`,
@@ -1149,7 +1159,13 @@ of its own.
 
 A hip's sheath or holster runs down and back, so under a body on its back it would run into the ground. In the death
 and the fall, where it would, it is turned about its grip onto its thigh, then raised clear of the floor (`grounded`).
-A piece on the back lies under the body there.
+A piece on the back lies under the body there. In the body's moves a hip's piece swings on its belt as the hips lean:
+it is turned about its grip back toward the way it runs with the hips upright, most of the lean taken (`hung`,
+`HANG_SHARE`), so it never sticks out behind in the run. Either way its depth is laid with it (`laid`, `fit.py`
+`Cloud.mesh` `moved`), so it is never drawn over the body.
+
+The sword's, the great sword's and each dagger's sheath are drawn in the bow at rest's idle, walk and flinch too
+(`CARRIED`), where a torch is carried with the blade put away (The torch, below).
 
 A shield is slung flat on the back while the weapon is put away (`slung_shield_<kind>_<metal>`, the `shield` hold),
 clear of the body and the armour as every piece is, so it lies the same in every run. Beside a weapon it is never held
@@ -1345,6 +1361,9 @@ wall, so it is drawn only with the weapon put away (`BARE`): a held weapon or st
 sheath, the quiver and a slung shield ride the body through all nine (`sheaths.py` `STRUCK`). These moves are the
 player's; a class look's own moves name the run alone, which a pursuing foe plays.
 
+Both fists are closed in the run, the crouch and the jump, so a pair's second blade and a torch are held in the left
+(`poses.py` `FISTS`).
+
 ### One-handed fighting
 
 The forge fights one-handed on both bodies (`tools/sprite-forge/onehand.py` `ONEHAND`): a sword in the right fist and
@@ -1372,14 +1391,33 @@ The shield is its own layer, one for each kind and metal (`layers.py` `SHIELD_LA
 in the shield's animations, the run, the death and the fall. Outside its own animations it rides the left fist as the
 guard holds it, going down with the body in the fall. In the run it swings with the arm, turned in its own plane
 about the fist until its top points up (`ShieldBearer` `UPRIGHT`). Once the hand is down by the ground (nearer it than a forearm's length), it is turned about the fist
-until its face looks up, so a fallen arm lays it flat (`ShieldBearer`). The left sword is `sword_l`, drawn in the twin
-animations.
+until its face looks up, so a fallen arm lays it flat (`ShieldBearer`).
+
+The left sword is `sword_l`, drawn in the twin animations and in the run, the crouch and the jump. There it is held as
+the right blade is, mirrored across the body's middle (`agility.py` `left_hold`). It is laid in the fist the move
+closes, the arm never solved again, so the body drawn without it closes the same hand (`PairBearer`, `poses.py`
+`in_fist`).
 
 A shield's outline is the first-person shield's at a body's scale, face out (`shields3p.py`): boards or its metal's plate, a slim rim, a boss,
 and its metal's own front. Silver's is a cross broadening to the rim and a ring, steel's two loops, dwarven's dome and
 spine, ebony's vee. Its metal is its armour set's, so the layer is graded as that set's plate is.
 
 A run renders these animations only when `--anims` names them. A dressed player plays them (`forgePersonLook.js`).
+
+### The torch
+
+A torch lit in a person's empty left hand is a layer of its own, `torch_l` (`tools/sprite-forge/torch3p.py`). It is the
+first-person torch's make at a carried torch's length: a wooden handle, an iron socket, four straps in a cage and a
+bed of coals (`fptorch.py` `torch_mesh`). Its flame is three teardrops round the cage's axis, deep orange to white-hot
+at the root, with a few tongues licking up off it. The flame is lit by itself, and the grade leaves every part of it
+(`torch.<role>`) as rendered.
+
+It stands upright in the fist, leant a little ahead, laid where the pose closes that fist, the arm never solved again
+(`TorchBearer`, `poses.py` `in_fist`). It is drawn in the guard, the march and the slash, held up where a shield is,
+and in the bow at rest's idle, walk and flinch, the left fist carried ahead, the right arm free. It is drawn in the
+flinch too, and in the run, the crouch and the jump. In the cast it is in the right fist, as the left throws the
+spell. It is never drawn on the wall, in the saddle or in a fall; on the wall it never keeps a look off the climb
+(`bodyMovePlays`). The left fist closes in the flinch for it.
 
 ### The guns
 

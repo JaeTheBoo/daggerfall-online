@@ -7,6 +7,8 @@
 //   - what is worn rides every move: each garment, armour piece and hair a walk draws, the sheaths, the quiver and a
 //     slung shield; an empty sheath where the blade is in the fist
 //   - no class look's own moves name them but the run, last, which a pursuing foe plays: the rest are the player's
+//   - both fists close in the held moves: a pair's second blade and a torch are held in the left; a torch is drawn in
+//     its own moves alone (torch3p.py), never on the wall, and the blades' sheaths beside it at rest
 // FORGE_LOOKS reads a trial render's index (layers.py --out <dir>) in place of the game's.
 import '../../modsOff.js';
 import { test } from 'node:test';
@@ -18,6 +20,7 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const LOOKS = JSON.parse(readFileSync(process.env.FORGE_LOOKS || join(root, 'src/systems/studioArt/forgeLooks.json'), 'utf8'));
 const AGILITY = readFileSync(join(root, 'tools/sprite-forge/agility.py'), 'utf8');
+const TORCH = readFileSync(join(root, 'tools/sprite-forge/torch3p.py'), 'utf8');
 const BODIES = ['male', 'female'];
 /** agility.py's MOVES, in order: [move, frames]. */
 const MOVES = [...AGILITY.match(/^MOVES = \{([^}]*)\}/m)[1].matchAll(/'(\w+)': (\d+)/g)].map((m) => [m[1], Number(m[2])]);
@@ -25,7 +28,7 @@ const tuple = (name) => [...AGILITY.match(new RegExp(`^${name} = \\(([^)]*)\\)`,
 const HELD = tuple('HELD');
 const BARE = tuple('BARE');
 /** What a hand holds: a weapon, a staff, a bow, an instrument, a shield on the arm, the spell's spark. */
-const IN_HAND = /^(axe|sword|bow|staff|spark|lute|flute|recorder|tambourine)$|^(sword|axe|bow|staff|crossbow|dagger|mace|flail|warhammer|shield|thunderlock|pistolet)_/;
+const IN_HAND = /^(axe|sword|bow|staff|spark|lute|flute|recorder|tambourine)$|^(sword|axe|bow|staff|crossbow|dagger|mace|flail|warhammer|shield|thunderlock|pistolet|torch)_/;
 /** Worn on the body, put away: drawn through every move. */
 const PUT_AWAY = /^(sheath_|slung_shield_)|^quiver$/;
 /** An empty sheath, while its blade is in the fist. */
@@ -78,5 +81,20 @@ test('AG4: no class look\'s own moves name the body\'s own moves but the run, la
     const runs = (look.own ?? []).map((rec) => rec.anim === 'run');
     if (runs.includes(true)) assert.deepEqual(runs.slice(-5), [true, true, true, true, true], `${archive}: the run last, five views`);
     assert.equal(runs.filter(Boolean).length % 5, 0, archive);
+  }
+});
+
+test('AG5: both fists close in the held moves, where a pair\'s second blade and a torch are held; a torch in its own moves alone, its blade\'s sheath beside it at rest', () => {
+  assert.match(AGILITY, /^poses\.FISTS\.update\(\{\*\*dict\.fromkeys\(HELD, 'LR'\)/m, 'both fists in the held moves');
+  const torch = [...TORCH.match(/^ANIMS = \(([^)]*)\)/m)[1].matchAll(/'(\w+)'/g)].map((m) => m[1]);
+  for (const move of HELD) assert.ok(torch.includes(move), `a torch in ${move}`);
+  for (const move of BARE) assert.ok(!torch.includes(move), `never on the wall: ${move}`);
+  for (const body of BODIES) {
+    const drawn = LOOKS.bodies[body].layers;
+    for (const move of HELD) assert.ok(drawn.sword_l?.includes(move), `${body}: the second blade in ${move}`);
+    assert.deepEqual([...(drawn.torch_l ?? [])].sort(), torch.filter((a) => LOOKS.bodies[body].anims[a]).sort(), `${body}: the torch in its moves`);
+    for (const layer of ['sheath_sword', 'sheath_greatsword', 'sheath_dagger_iron']) {
+      for (const move of ['idle_bow', 'walk_bow', 'hurt_bow']) assert.ok(drawn[layer]?.includes(move), `${body} ${layer}: beside a torch at rest, ${move}`);
+    }
   }
 });
