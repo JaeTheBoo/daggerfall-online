@@ -42,9 +42,9 @@ pack's payment goes back; it then buys nothing until it rises. What it bought st
   boxes, the same spot for every client (`src/scenes/aurumCacheHost.js` `aurumCacheFoot`). The HUD says one is hidden;
   the activate key opens it and says what it paid ("+7 Aurum"). An emptied coffer stands open for that account until
   Monday 00:00 UTC, then fills again. The device keeps only this week's, on the shared clock while one stands.
-- *The coffer's picture.* Where the host hands no mesh door, the coffer stands as a billboard: the sprite forge's
-  render of its model (`tools/sprite-forge/items/coffer.py`), dark oak planks bound in gold, studded, the Aurum coin's
-  sun on its lock plate. Open, its lid stands back on its hinge and its gilded lining glows a little. Both pictures
+- *The coffer's picture.* Where the host hands no mesh door, the coffer stands as a billboard: the sprite forge's render
+  of its model (`tools/sprite-forge/items/coffer.py`), dark oak planks bound in gold, studded, the Aurum coin's sun on
+  its lock plate. Open, its lid stands back on its hinge and a heap of glowing coins rises over its rim. Both pictures
   draw one chest on the same rows, so it opens in place.
 - *Patreon.* A cent of a patron's lifetime support (`campaign_lifetime_support_cents`, from the link and the member
   webhook) is an Aurum. The line pays only what the total adds past every line that Patreon user was ever paid, on any

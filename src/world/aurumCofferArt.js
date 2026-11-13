@@ -1,6 +1,6 @@
 // @ts-check
 // THE AURUM COFFER'S PICTURES: a chest of dark oak planks bound in gold, the Aurum coin's sun struck on its lock plate,
-// shut and full, or open with its gilded lining aglow. Each is the sprite forge's render of the coffer's model
+// shut and full, or open and heaped with glowing gold. Each is the sprite forge's render of the coffer's model
 // (tools/sprite-forge/items/coffer.py), a stand-in of AURUM_COFFER_ARCHIVE (world/eliteGates/pseudoArchives.js), so a
 // billboard asks getTexture as it asks any of Daggerfall's. A billboard stands as big as its picture, so each render
 // keeps its canvas: the body lies on the same rows of both, and the open one only adds the lid standing behind it.

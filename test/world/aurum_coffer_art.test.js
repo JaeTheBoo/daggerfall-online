@@ -45,14 +45,14 @@ test('AURUM-CACHES one chest: the open coffer\'s body stands on the same rows as
     for (let k = 3; k <= BODY_ROWS - 2; k++) for (let x = 13; x <= 19; x++) { const p = at(img, x, img.height - k); if (lum(p) > lum(best)) best = p; }
     assert.ok(lum(best) > 200 && best[2] > 120, `${name}: the sun's white heart (${best})`);
   }
-  // the hollow: just over the open body, a run of bright gold (its lining aglow) where the shut lid is oak and its band
+  // the hollow: just over the open body, a run of bright gold (its coins aglow) where the shut lid is oak and its band
   const glowing = (/** @type {any} */ img) => {
     let n = 0;
     for (let k = BODY_ROWS + 1; k <= BODY_ROWS + 4; k++)
       for (let x = 4; x < 29; x++) { const p = at(img, x, img.height - k); if (lum(p) > 165 && p[0] > p[2] * 1.6) n++; }
     return n;
   };
-  assert.ok(glowing(open) > 20, `the open hollow's gilded lining glows (${glowing(open)})`);
+  assert.ok(glowing(open) > 20, `the open hollow's heaped gold glows (${glowing(open)})`);
   assert.ok(glowing(shut) < 8, `the shut lid there is no glow (${glowing(shut)})`);
 });
 

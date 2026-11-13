@@ -9,7 +9,7 @@
 export const QUIVER_PICTURES = Object.freeze({ arrows: 'forge/own/quiver-arrows.png', empty: 'forge/own/quiver-empty.png' });
 /** Windfall's three particle pictures by the names its mod read: the two sheets of leaves and the snowflake
  *  (systems/windfall/windfallPictures.js). */
-export const WINDFALL_PICTURES = Object.freeze({
+export const WINDFALL_RENDERS = Object.freeze({
   spring_summer_leaves: 'forge/particles/spring_summer_leaves.png',
   fall_leaves: 'forge/particles/fall_leaves.png',
   snowflake: 'forge/particles/snowflake.png',
@@ -27,7 +27,7 @@ export const HORSE_ART_FILES = Object.freeze([
 /** Every own picture's path under the studio. */
 export const FORGE_OWN_PICTURES = Object.freeze([
   ...Object.values(QUIVER_PICTURES),
-  ...Object.values(WINDFALL_PICTURES),
+  ...Object.values(WINDFALL_RENDERS),
   PIXEL_SNOW_PATH,
   ...HORSE_ART_FILES.map((file) => `${HORSE_ART_FOLDER}/${file}`),
 ]);

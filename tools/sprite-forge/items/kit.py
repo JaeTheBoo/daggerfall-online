@@ -403,13 +403,14 @@ class Item:
         step = 2 * self.per * min(max(1.0, 1.0 / math.tan(math.radians(max(ELEVATION, 0.1)))), STEEPEST)
         far = np.pad(np.where(drawn, depth, np.inf), 2, constant_values=np.inf)
         under = np.zeros_like(drawn)
-        for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
-            beside = far[2 + dy:2 + dy + h, 2 + dx:2 + dx + w]
-            beyond = far[2 + 2 * dy:2 + 2 * dy + h, 2 + 2 * dx:2 + 2 * dx + w]
-            sloped = np.isfinite(beyond) & (np.abs(beside - beyond) < max(gap, step))
-            carried = np.where(sloped, 2 * beside - beyond, beside)
-            need = np.where(sloped, gap, np.maximum(gap, step))
-            under |= np.isfinite(beside) & (depth - carried > need)
+        with np.errstate(invalid='ignore'):   # a clear texel beside a clear one: inf less inf, never a seam
+            for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+                beside = far[2 + dy:2 + dy + h, 2 + dx:2 + dx + w]
+                beyond = far[2 + 2 * dy:2 + 2 * dy + h, 2 + 2 * dx:2 + 2 * dx + w]
+                sloped = np.isfinite(beyond) & (np.abs(beside - beyond) < max(gap, step))
+                carried = np.where(sloped, 2 * beside - beyond, beside)
+                need = np.where(sloped, gap, np.maximum(gap, step))
+                under |= np.isfinite(beside) & (depth - carried > need)
         seam = drawn & under & (glow <= 0)
         tone = glow + (1 - glow) * tone * dims * np.where(seam, SEAM_TONE, 1.0)
         steps = np.asarray([look[3] for look in looks])[which]
