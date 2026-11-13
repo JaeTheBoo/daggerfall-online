@@ -2216,7 +2216,12 @@
   ]
  },
  "braceshot": {
-  "ef9403cf45c8": [],
+  "ef9403cf45c8": [
+   "mage_gloves",
+   "plain_robes_hooded_drape",
+   "reversible_tunic_plated",
+   "sandals"
+  ],
   "fb59adf6d609": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2418,7 +2423,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -2453,7 +2457,6 @@
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
-   "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
@@ -2464,8 +2467,6 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
-   "sandals",
    "sash",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric_l",
@@ -15652,7 +15653,12 @@
   ]
  },
  "pistolshot": {
-  "5992f291949f": [],
+  "5992f291949f": [
+   "mage_gloves",
+   "plain_robes_hooded_drape",
+   "reversible_tunic_plated",
+   "sandals"
+  ],
   "5ae8225e6a41": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15854,7 +15860,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -15887,7 +15892,6 @@
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
-   "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
@@ -15898,8 +15902,6 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
-   "sandals",
    "sash",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric_l",
