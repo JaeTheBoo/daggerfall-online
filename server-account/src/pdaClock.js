@@ -7,6 +7,7 @@ import { pdaModules } from './pdaRouter.js';
 import { ensureTerminal, checkActivity } from './pdaTerminal.js';
 import { sendNotices, sweepNotices, NOTICES_A_MINUTE } from './pdaNotices.js';
 import { mailNotices } from './pdaMail.js';
+import { rankHour } from './ranks.js';
 
 /** @typedef {{ db: any, nowS: number, rand: (b: Uint8Array) => void, budget?: () => boolean, subtle?: SubtleCrypto }} ClockCtx */
 
@@ -64,6 +65,7 @@ export async function pdaMinute(ctx, env) {
 export async function pdaHour(ctx, env) {
   let n = await step('notices', () => sweepNotices(ctx));
   n += await step('activity', () => checkActivity(ctx, env, fetchOf(ctx)));
+  n += await step('ranks', () => rankHour(ctx, env, fetchOf(ctx)));
   for (const m of pdaModules()) {
     const hour = /** @type {any} */ (m).hour;
     if (typeof hour === 'function') n += await step(`${m.key} sweep`, () => hour(ctx, env));

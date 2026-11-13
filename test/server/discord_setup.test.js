@@ -274,3 +274,30 @@ test('JOURNAL-ACTIVITY: the Courier\'s channel - @everyone without Use Activitie
   assert.equal((await discordSetup(args(off))).courier, undefined);
   assert.ok(!off.calls.some((c) => c.url.includes('/channels') && c.url.includes(GUILD)), 'the Activity off: no channel read or changed');
 });
+
+test('RANKS: the deploy says what the ranks need - the board\'s permissions in the market channel, Manage Roles across the server, and no tier role above the bot\'s - never red', async () => {
+  const MARKET = '666666666666666610';
+  const PIN = 1n << 51n, MANAGE_ROLES = 1n << 28n;
+  const market = (overwrites = []) => ({ id: MARKET, type: 0, name: 'market', guild_id: GUILD, permission_overwrites: overwrites });
+  const able = [{ id: GUILD, permissions: '0', position: 0 }, { id: BOT_ROLE, permissions: String(VIEW | SEND | EMBED | PIN | MANAGE_ROLES), position: 5 }];
+  const d = fakeDiscord({ roles: [...able, { id: '666666666666666611', name: 'Trader', permissions: '0', position: 2 }], guildChannels: [market()] });
+  const done = await discordSetup(args(d, { market: MARKET }));
+  assert.deepEqual(done.ranks, { channelMissing: [], rolesMissing: [], above: [] });
+  const report = setupReport(done, DOOR);
+  assert.equal(report.error, null);
+  assert.match(report.lines.join('\n'), /the ranks: the bot can keep the board in the market channel and give the tier roles/);
+  // a channel that shuts the bot out, no Manage Roles, a tier role made by hand above the bot's
+  const weak = fakeDiscord({
+    roles: [{ id: GUILD, permissions: String(VIEW), position: 0 }, { id: BOT_ROLE, permissions: String(VIEW | SEND | EMBED), position: 3 }, { id: '666666666666666612', name: 'Market Magnate', permissions: '0', position: 4 }],
+    guildChannels: [market([{ id: BOT_ROLE, type: 0, allow: '0', deny: String(SEND) }])],
+  });
+  const weakDone = await discordSetup(args(weak, { market: MARKET }));
+  assert.deepEqual(weakDone.ranks, { channelMissing: ['Send Messages', 'Pin Messages'], rolesMissing: ['Manage Roles'], above: ['Market Magnate'] });
+  const weakReport = setupReport(weakDone, DOOR);
+  assert.equal(weakReport.error, null, 'the cards still post, so the deploy is not red');
+  assert.match(weakReport.lines.join('\n'), /the ranks: the bot lacks Send Messages, Pin Messages in the market channel, so the board is not kept; the bot lacks Manage Roles across the server, so no tier role is given; Market Magnate stands above the bot's role - move the bot's role above it/);
+  // no market channel: nothing read, nothing said
+  const none = fakeDiscord();
+  assert.equal((await discordSetup(args(none))).ranks, undefined);
+  assert.ok(!none.calls.some((c) => c.url.endsWith(`/channels/${MARKET}`)));
+});

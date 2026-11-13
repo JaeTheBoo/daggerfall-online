@@ -31,6 +31,7 @@ import { isMain } from './lib/isMain.mjs';
 import { DISCORD_USER_AGENT, MOD_CHANNEL_NEEDS } from '../server-account/src/discord.js';
 import { DISCORD_COMMANDS, MOD_COMMAND, commandLabel } from '../server-account/src/discordCommands.js';
 import { TERMINAL_CHANNEL_NAME } from '../server-account/src/pdaTerminal.js';
+import { RANK_TRACKS, RANK_TRACK_KEYS } from '../src/net/rankLaw.js';
 
 export { DISCORD_COMMANDS, MOD_COMMAND };
 
@@ -91,6 +92,7 @@ export async function discordSetup({
   publicKey,
   url,
   terminal = '',
+  market = '',
   commands = DISCORD_COMMANDS,
   fetchFn = (u, i) => globalThis.fetch(u, i),
   wait = (ms) => new Promise((r) => setTimeout(r, ms)),
@@ -190,7 +192,63 @@ export async function discordSetup({
     pdaMissing,
     activity,
     ...(courier ? { courier } : {}),
+    ...(SNOWFLAKE_RE.test(market)
+      ? {
+          ranks: await rankNeeds(call, {
+            guildId: chan.guild_id,
+            roles: roles ?? [],
+            botRoles: member?.roles ?? [],
+            botId: app.bot.id,
+            market,
+          }),
+        }
+      : {}),
   };
+}
+
+/** What the rank board needs in the market channel, as Discord's permission bits. */
+export const RANK_CHANNEL_NEEDS = Object.freeze([
+  ['View Channel', 1n << 10n],
+  ['Send Messages', 1n << 11n],
+  ['Pin Messages', 1n << 51n],
+]);
+
+/**
+ * THE RANKS' NEEDS (server-account/src/ranks.js): the board's permissions in the market channel, Manage Roles across
+ * the server for the tier roles, and every tier role already in the server standing below the bot's own highest role,
+ * since Discord lets a bot give only roles beneath it. Answers what is missing; never red.
+ */
+export async function rankNeeds(call, { guildId, roles, botRoles, botId, market }) {
+  const read = await call('reading the market channel', `/channels/${market}`);
+  if (read.error) return { unread: read.error };
+  const overwrites = read.json?.permission_overwrites ?? [];
+  const inChannel = channelPermissions({ guildId, roles, memberRoles: botRoles, userId: botId, overwrites });
+  const inServer = channelPermissions({ guildId, roles, memberRoles: botRoles, userId: botId, overwrites: [] });
+  const channelMissing = RANK_CHANNEL_NEEDS.filter(([, bit]) => (inChannel & bit) !== bit).map(([name]) => name);
+  const rolesMissing = (inServer & MANAGE_ROLES) === MANAGE_ROLES ? [] : ['Manage Roles'];
+  const top = Math.max(0, ...roles.filter((r) => botRoles.includes(r.id)).map((r) => Number(r.position) || 0));
+  const titles = new Set(RANK_TRACK_KEYS.flatMap((t) => RANK_TRACKS[t].titles));
+  const above = roles.filter((r) => titles.has(r.name) && (Number(r.position) || 0) >= top).map((r) => r.name);
+  return { channelMissing, rolesMissing, above };
+}
+
+/** The deploy's line on the ranks. @param {any} r */
+function ranksLine(r) {
+  if (r.unread) return `- the ranks: the market channel could not be read - ${r.unread}`;
+  const gaps = [
+    ...(r.channelMissing.length
+      ? [`the bot lacks ${r.channelMissing.join(', ')} in the market channel, so the board is not kept`]
+      : []),
+    ...(r.rolesMissing.length ? ['the bot lacks Manage Roles across the server, so no tier role is given'] : []),
+    ...(r.above.length
+      ? [
+          `${r.above.join(', ')} ${r.above.length === 1 ? 'stands' : 'stand'} above the bot's role - move the bot's role above ${r.above.length === 1 ? 'it' : 'them'}`,
+        ]
+      : []),
+  ];
+  return gaps.length
+    ? `- the ranks: ${gaps.join('; ')}`
+    : '- the ranks: the bot can keep the board in the market channel and give the tier roles';
 }
 
 /** Use Activities: what Discord asks of a member to open an Activity in a channel. */
@@ -293,6 +351,7 @@ export function setupReport(done, url) {
           .replace(/^https:\/\//, '')
           .replace(/\/v1\/discord\/interactions$/, '')}\`. The next deploy names its launcher entry.`,
     ...(done.courier ? [courierLine(done.courier)] : []),
+    ...(done.ranks ? [ranksLine(done.ranks)] : []),
   ];
   if (!done.missing.length)
     return {
@@ -317,9 +376,10 @@ async function main() {
       DISCORD_PUBLIC_KEY: publicKey,
       DISCORD_INTERACTIONS_URL: url,
       DISCORD_TERMINAL_CHANNEL: terminal = '',
+      DISCORD_MARKET_CHANNEL: market = '',
     } = process.env;
     try {
-      const report = setupReport(await discordSetup({ token, channel, publicKey, url, terminal }), url);
+      const report = setupReport(await discordSetup({ token, channel, publicKey, url, terminal, market }), url);
       console.log(report.lines.join('\n'));
       if (report.error) {
         console.error(report.error);
