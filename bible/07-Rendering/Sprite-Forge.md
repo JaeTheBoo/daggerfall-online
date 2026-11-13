@@ -622,11 +622,11 @@ garment's design is the forge's own.
   the other foot, as Daggerfall's robes do, never a curtain to the ground. What it clears is widened a row down, so
   over a leg thrown out it never swells past it.
 - **A short skirt in the body's moves.** A skirt whose hem stops above the knee (`drape.py` `rides_up`, `RIDE_ABOVE`)
-  rides up in the moves that spread the legs (`RIDE_UP`: every body move but the hang and the shimmy). Down it, each
-  row's outline may be at most 2.1 m longer a metre below its top's (`RIDE_SPREAD`), a walking stride's spread. Its
-  hem rises to the last row that fits, never above a third of its length (`RIDE_KEEP`), so no web of cloth spans the
-  legs. A skirt to the knee or below hangs as it always has. Where it rides up, its strip's and its cloth's keys carry
-  the law (`layers.py` `ride_tag`); every other strip keeps its key.
+  rides up in the moves that spread the legs (`RIDE_UP`: every body move but the hang and the shimmy). There it is
+  drawn at 35% of its length (`RIDE_KEEP`), the same in every frame. Laid round both legs it would stretch between
+  them, and cut by each frame's stride it would jump from frame to frame. A skirt to the knee or below hangs as it
+  always has. Where it rides up, its strip's and its cloth's keys carry the law (`layers.py` `ride_tag`); every other
+  strip keeps its key.
 - **Panels.** A loincloth's or a tabard's panels are cut apart (`Skirt` `panels`): the cloth between them is left
   out, so the legs show at both sides. A panel hangs over what lies behind it alone (`drape.py` `sector_reach`), so a
   leg thrown to the side passes it by, and it hangs its full length between the legs.
@@ -1326,7 +1326,7 @@ The player runs, crouches, jumps and climbs, and the forge draws each on both bo
 - **Run** (4 frames, `Sprint_Loop`): a foot down, the other knee through, the other foot down, the first knee
   through; leaning in, the arms pumping. The weapon is raised in the pumping fist, its blade up and a little ahead,
   its edge to the front, ready to strike (`agility.py` `run`). A shield held rides the left fist and swings with that
-  arm (`ShieldBearer`).
+  arm, turned in its own plane until its top points up, as the pumping fist is turned over (`ShieldBearer` `UPRIGHT`).
 - **Crouch** (1 frame, `Crouch_Idle_Loop`) and **crouch walk** (4, `Crouch_Fwd_Loop`): low on bent knees, the arms
   forward; the weapon carried low and ahead.
 - **Jump** (3, `Jump_Start`): rising with the knees drawn up, at the top, coming down with a leg reaching for the
@@ -1370,7 +1370,8 @@ floats off the hand. What the left hand holds is a second held slot beside the w
 
 The shield is its own layer, one for each kind and metal (`layers.py` `SHIELD_LAYERS`: `shield_round_silver`), drawn
 in the shield's animations, the run, the death and the fall. Outside its own animations it rides the left fist as the
-guard holds it, swinging with the arm in the run and going down with the body in the fall. Once the hand is down by the ground (nearer it than a forearm's length), it is turned about the fist
+guard holds it, going down with the body in the fall. In the run it swings with the arm, turned in its own plane
+about the fist until its top points up (`ShieldBearer` `UPRIGHT`). Once the hand is down by the ground (nearer it than a forearm's length), it is turned about the fist
 until its face looks up, so a fallen arm lays it flat (`ShieldBearer`). The left sword is `sword_l`, drawn in the twin
 animations.
 

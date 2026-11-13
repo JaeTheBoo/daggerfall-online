@@ -15,6 +15,7 @@ each class archive's look go to src/systems/studioArt/forgeLooks.json."""
 import argparse
 import hashlib
 import json
+import math
 import os
 import sys
 import tempfile
@@ -313,7 +314,9 @@ def pose(anim, key, view, per, weapon=None):
     base = poses.AT_REST.get(name, name)
     order = keys.get((base, view))
     fitted = order is None or (key < len(order) and order[key] == key)
-    return poses.pose_for(name, key, view, forge.VIEW_YAW[view], adj=None if fitted else {})
+    p, gear = poses.pose_for(name, key, view, forge.VIEW_YAW[view], adj=None if fitted else {})
+    p.anim = anim   # the move it is a frame of, for a holder that lays its gear by it (`ShieldBearer`); never keyed
+    return p, gear
 
 
 class Bare(forge.Fighter):
@@ -359,10 +362,12 @@ class Bare(forge.Fighter):
 
 
 class ShieldBearer(Bare):
-    """A body holding a shield. In a frame whose gear lays nothing in the left fist (the fall), the shield rides the
-    fist as the guard holds it, so a fighter goes down with it on the arm, and it lies face up by the hand once the
-    hand is down by the ground (nearer it than a forearm's length)."""
+    """A body holding a shield. In a frame whose gear lays nothing in the left fist (the fall, the run), the shield
+    rides the fist as the guard holds it, so a fighter goes down with it on the arm, and it lies face up by the hand
+    once the hand is down by the ground (nearer it than a forearm's length). In the run (`UPRIGHT`) the fist pumps
+    turned over, so the shield is turned in its own plane about the fist until its top points up."""
     _grip = None
+    UPRIGHT = ('run',)
 
     @classmethod
     def grip(cls):
@@ -380,7 +385,7 @@ class ShieldBearer(Bare):
         m = W['hand_L'] @ self.grip()
         hand = W['hand_L'].translation
         if hand.z > (hand - W['farm_L'].translation).length:   # the arm off the ground (going down, flung up): on it
-            return {**gear, 'off': m}
+            return {**gear, 'off': self._upright(m, hand) if getattr(pose, 'anim', None) in self.UPRIGHT else m}
         # its face looks along the forearm (a centre grip): turned about the fist until the face looks up, as a dead
         # wrist lets it fall, so a fallen arm lays it flat and never on its edge
         face, up = -(m.to_3x3() @ Vector((0.0, 1.0, 0.0))), Vector((0.0, 0.0, 1.0))
@@ -388,6 +393,19 @@ class ShieldBearer(Bare):
         if axis.length > 1e-6:
             m = Matrix.Translation(hand) @ Matrix.Rotation(face.angle(up), 4, axis.normalized()) @ Matrix.Translation(-hand) @ m
         return {**gear, 'off': m}
+
+    @staticmethod
+    def _upright(m, hand):
+        """Shield frame `m` turned about its face's axis through the fist until its top (+Z) points as near up as it
+        can, its face kept where it looks."""
+        face, top = (m.to_3x3() @ Vector((0.0, 1.0, 0.0))).normalized(), m.to_3x3() @ Vector((0.0, 0.0, 1.0))
+        up = Vector((0.0, 0.0, 1.0))
+        want, have = up - face * up.dot(face), top - face * top.dot(face)
+        if want.length < 1e-3 or have.length < 1e-3:   # lying flat: no top to turn up
+            return m
+        want, have = want.normalized(), have.normalized()
+        angle = math.atan2(have.cross(want).dot(face), have.dot(want))
+        return Matrix.Translation(hand) @ Matrix.Rotation(angle, 4, face) @ Matrix.Translation(-hand) @ m
 
     def place(self, pose, gear):
         gear.update(self.key_gear(pose, gear))
@@ -834,10 +852,10 @@ class Keys:
 
 def ride_tag(ly, anim):
     """What a short skirt riding up adds to its strip's and its cloth's keys: in the moves it rides up in, its law
-    (drape.py `RIDE_SPREAD`, `RIDE_KEEP`, `RIDE_ABOVE`); nothing elsewhere, so every other strip keeps its key."""
+    (drape.py `RIDE_KEEP`, `RIDE_ABOVE`, the length kept); nothing elsewhere, so every other strip keeps its key."""
     if anim not in drape.RIDE_UP or not any(drape.rides_up(d) for d in (ly.drapes or ())):
         return ()
-    return (('ride', drape.RIDE_SPREAD, drape.RIDE_KEEP, drape.RIDE_ABOVE),)
+    return (('ride', 'kept', drape.RIDE_KEEP, drape.RIDE_ABOVE),)
 
 
 class ClothRows:
