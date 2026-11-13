@@ -27,13 +27,13 @@ async function stand(extra = {}) {
   const r = await pdaRig({ DISCORD_MARKET_CHANNEL: MARKET, ...extra });
   r.raw.prepare("INSERT INTO discord_state (key, value, at) VALUES ('guild', ?, 0)").run(GUILD);
   const now = r.nowS();
-  const sale = (seller, total, { at = now - 600, currency = 'marks', buyer = null } = {}) =>
+  const sale = (seller, total, { at = now - 600, currency = 'marks', buyer = null, region = 0 } = {}) =>
     r.raw
       .prepare(
         `INSERT INTO market_sales (buyer, rid, char_id, listing, seller, kind, units, price, total, tax, from_region, to_region, arrives_at, at, day, n, currency)
-         VALUES (?, ?, 'c', 'l', ?, 'material', 1, ?, ?, 0, 0, 0, ?, ?, 0, 'n', ?)`,
+         VALUES (?, ?, 'c', 'l', ?, 'material', 1, ?, ?, 0, ?, ?, ?, ?, 0, 'n', ?)`,
       )
-      .run(buyer ?? seller, rid(), seller, total, total, at, at, currency);
+      .run(buyer ?? seller, rid(), seller, total, total, region, region, at, at, currency);
   const fill = (filler, units, price, at = now - 600) =>
     r.raw
       .prepare(
@@ -64,11 +64,12 @@ test('RANKS: the thresholds are three rising whole numbers from the config, else
   assert.deepEqual(rankThresholdsOf({ RANK_ACTIVITY_HOURS: '1,2,3' }).activity, [3600, 7200, 10800], 'hours read as seconds played');
 });
 
-test('RANKS: silver sold to other players is counted once - listings, filled orders and sold auctions; never gold, an open auction or a sale still settling', async () => {
+test('RANKS: silver sold to other players is counted once - listings, filled orders and sold auctions, in the Bay or past it; never gold, an open auction or a sale still settling', async () => {
   const r = await stand();
   const a = await r.registered('Ansel');
   const b = await r.registered('Bryn');
-  r.sale(a.id, 3000, { buyer: b.id });
+  r.sale(a.id, 2000, { buyer: b.id });
+  r.sale(a.id, 1000, { buyer: b.id, region: 65 }); // a market past the Bay (Morrowind)
   r.sale(a.id, 50_000, { buyer: b.id, currency: 'gold' });
   r.fill(a.id, 2, 1000);
   r.auction(a.id, 5000);
