@@ -142,10 +142,17 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   Its index sits just under the guard (`guard_under`, `GAP`), under whatever of the hilt stands proud of the wrap
   straight over it, so a quillon may hang beside the knuckles. The forearm turns at the wrist (`lean`, `swing`). The
   blade is flat and double-edged, each face its own strip, so each takes the lamp's light as Daggerfall's faces do.
-- **The sword's frames.** Its poses are fitted to Diverse Weapons' longsword (`dwReference.mjs`, RealAKP's paintings,
-  read from a folder of the mod's PNGs the tree does not carry): its Weapon Widget idle, the whole sword raised in the fist, and its strikes, the guard
-  in sight in the side ones. The right strikes are fitted, never flipped, so the hand stays a right hand. Departure,
-  named (the owner): Daggerfall's frames cut the blade off below the guard, its idle 60 x 86.
+- **The owner's swords in the fist.** A metal the owner modelled draws the owner's sword whole (`gear.py`
+  `owner_arrays`; the orcish ones, `Sprite-Forge.md`), its guard's underside just over the fist. It is turned half round
+  its grip (`fpsword.py` `OWNER_TURN`), so its barbed edge lies on the side the fingers close toward. Its blade is the
+  forged blade's grey for the dye; its fittings, grip and cord keep their own colours. A metal's short sword is a make
+  of its own (`OrcishShort`, `owner`), the one a Shortsword or a Wakazashi draws in the hand.
+- **The sword's frames.** Its strikes are fitted to Diverse Weapons' longsword (`dwReference.mjs`, RealAKP's paintings,
+  read from a folder of the mod's PNGs the tree does not carry), the guard in sight in the side ones. The right strikes
+  are fitted, never flipped, so the hand stays a right hand. The idle is set by hand (`fpsword.py` `SET`), and the fit
+  leaves it as it is: the sword raised and leaning out, its edge forward and a little of its flat in sight, the fingers
+  closed round the grip in sight. Departures, named (the owner): Daggerfall's frames cut the blade off below the
+  guard, its idle 60 x 86; the mod's idle shows the back of the hand and the sword's flat.
 - **The sword's canvases.** Each record is fitted on the mod's canvas, where the mod's Weapon Widget preset draws it: at
   its own size on the screen's foot, a strike down's and a strike up's inner edge on the screen's middle (`placed`).
   Where the mod's painting runs into its canvas's edge, the sword goes on past it, as a classic frame's does. Its
@@ -1086,12 +1093,13 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   nearest tilt, and turns it in the view plane by the sideways swing. The studio lists it as
   `public/art/studio/forge/lantern/lantern.png` (`forgeLanternFile`, `forgeLanternPicture`).
 - **The dagger's and the sword's layers.** They go to `forge/WEAPON02/layers/` and `forge/WEAPON04/layers/` as
-  `<FILE>_<record>-<frame>_hand[_<Set>].png` and `..._weapon[_<Metal>].png`, each with its depth (`_z`: tenths of a
-  millimetre, its high byte red and low green). The studio lists them (`forgeCifLayerFile`, `forgeLayerPicture`). The
-  loader asks the hand in the worn gauntlets' set and the weapon in its metal, each the shared one where it has none
+  `<FILE>_<record>-<frame>_hand[_<Set>].png` and `..._weapon[_<Make>].png`, each with its depth (`_z`: tenths of a
+  millimetre, its high byte red and low green). A make is a metal, or a metal's short sword (`_OrcishShort`). The studio
+  lists them (`forgeCifLayerFile`, `forgeLayerPicture`). The loader asks the hand in the worn gauntlets' set and the
+  weapon in its make (`forgeShortSwords.js` `swordMake`), each the shared one where it has none
   (`src/combat/handLayers.js`). Each is snapped and dyed apart: a set's hand as the fists' gauntlets are, the bare
   hand as the bare fists, the weapon by its metal. The nearer is drawn at each texel. A frame without both whole
-  layers is the whole frame. The atlas is cached by the gauntlets' set too.
+  layers is the whole frame. The atlas is cached by the gauntlets' set and a short sword's make too.
 - **The left hand's layers.** A layer's left twin is named with `Left` after its look (`_hand_IronLeft`, the shared
   `_hand_Left`, `_weapon_DaedricLeft`), rendered under the mirrored light (`fplayers.py --left`). The loader asks the
   twin of exactly the layer it lays (`forgeLayerPicture` `left`), never the right one in its place, and mirrors the
@@ -1360,10 +1368,12 @@ python -I tools/sprite-forge/fpgrow.py --spec tools/sprite-forge/specs/WEAPON08.
 lights move, and the lights again after the poses.
 
 The sword's reference is Diverse Weapons' longsword, read from a folder of the mod's pictures with no ARENA2. Its poses are
-fitted, each frame's blade graded onto the mod's, then its frames, their left hand's, its layers and their left twins
-rendered; the wear maps are `fpwear.py`'s:
+fitted (its idle is set by hand and left out), each frame's blade graded onto the mod's, then its frames, their left
+hand's, its layers and their left twins rendered; the wear maps are `fpwear.py`'s. The layers' run draws every metal's
+make and each short sword's (`fplayers.py` `makes_of`). The owner's swords are cut into the forge's model file first:
 
 ```
+python -I tools/sprite-forge/ownermodels.py --long /path/to/OrcishLongSword.blend --short /path/to/orcish_shortsword.blend
 node tools/sprite-forge/dwReference.mjs tools/sprite-forge/specs/WEAPON04.json /tmp/ref-SWORD.json /path/to/dw-pngs
 python -I tools/sprite-forge/fpfit.py --spec tools/sprite-forge/specs/WEAPON04.json --ref /tmp/ref-SWORD.json \
   --iters 150
@@ -1492,7 +1502,8 @@ python -I tools/sprite-forge/fpmetals.py --weapon battleaxe --out public/art/stu
   on the screen, swings and metals. Daggerfall's metals differ in colour alone; the sword's and the bow's differ in
   shape too (the owner), and each keeps its dye.
 - The sword's are Diverse Weapons' longsword's instead, its hilt and the back of its fist in sight (the owner): its
-  canvases, its places under the mod's Weapon Widget preset and its swings, every right strike its own.
+  canvases, its places under the mod's Weapon Widget preset and its swings, every right strike its own. Its idle is
+  the owner's own pose.
 - The palette is the player's own, laid on as each picture is decoded (DF-Art).
 
 ## Daggerfall Unity
@@ -1700,12 +1711,13 @@ the screen with the look's turn from the wagon's heading, where DFU's riding pic
   frames. Each is held as Daggerfall's is, at its poses.
 - The dagger, the sword and the bow are drawn in layers, their hands apart; the other forged weapons are whole
   frames.
-- The sword's outlines overlap Diverse Weapons' longsword's by 0.885 a frame, 0.81 to 0.97. The lowest are the side
-  strikes' middle frames (0.81 to 0.83) and the idle (0.82): the mod's brass guard is broader than steel's, and its
-  gauntlet bulkier than the glove every first-person hand wears.
-- Every sword type swings the one sword, its metal's: the mod draws a katana curved and a claymore long.
-- Each metal is held at the steel sword's poses. The idle's blade reaches about 28 pixels past the mod's point, the
-  world's longsword long for its hand beside the mod's.
+- The sword's strikes overlap Diverse Weapons' longsword's by 0.885 a frame, 0.81 to 0.97. The lowest are the side
+  strikes' middle frames (0.81 to 0.83): the mod's brass guard is broader than steel's, and its gauntlet bulkier than
+  the glove every first-person hand wears. The idle is the owner's pose, not the mod's.
+- Every sword type swings its metal's one sword, but a Shortsword or a Wakazashi swings its metal's short sword where
+  the owner modelled one: the mod draws a katana curved and a claymore long.
+- Each metal is held at the steel sword's poses.
+- In the leftward strikes an orcish sword's barbed edge trails its spine; the poses are fitted for a double edge.
 - The sword's point falls dark, lit from the eye as the long blade was; the mod's blade stays light to its point.
 - The fists' outlines overlap Daggerfall's by 0.923 a frame, the idle's by 0.91. Each frame's brightness is off by 18
   of 255 a texel where both draw, 15 for the idle. The lowest are the kicks' strike left and strike up (0.87 at a

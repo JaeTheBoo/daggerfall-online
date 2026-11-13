@@ -40,6 +40,7 @@ import { servedStudioPath } from './forgeWebp.js';
 import { DOLL_SETS, dollDyeEntries, holdDollSets, isClothingArchive, isForgeDollPath } from './forgeDollAsk.js';
 import { FIRST_FEMALE_ARCHIVE, FIRST_MALE_ARCHIVE } from '../armorMaterials.js';
 import { forgeMonstersWorn, isMonsterArchive } from './forgeMonsters.js';
+import { SHORT_SWORD_METALS, SHORT_MAKE } from './forgeShortSwords.js';
 import { getPref } from '../uiPrefs.js';
 
 /** Where the studio is served, under the site's root (`public/art/studio/` in the tree). */
@@ -112,12 +113,14 @@ const LEFT_HAND = 'Left';
 /** The metals a first-person frame may be its own for, spelled as the game asks (`_Daedric`, never `_daedric`), the
  *  armour sets past them the fists' frames may be (combat/fistArmour.js), the bow types, the bow's layers: each
  *  type in each metal (`_LongIron`) and the hands over it, bare or in a set (`_Hands`, `_HandsDaedric`;
- *  combat/bowLook.js), and the left hand's of any of them (`_Left`, `_DaedricLeft`). */
+ *  combat/bowLook.js), a metal's short sword's make (`_OrcishShort`, forgeShortSwords.js), and the left hand's of any
+ *  of them (`_Left`, `_DaedricLeft`). */
 const METALS = ['Iron', 'Steel', 'Silver', 'Elven', 'Dwarven', 'Mithril', 'Adamantium', 'Ebony', 'Orcish', 'Daedric'];
-const FORGE_METALS = [...METALS, 'Leather', 'Chain', 'Short', ...GUILD_SETS,
+const SHORT_MAKES = [...SHORT_SWORD_METALS].map((metal) => `${metal}${SHORT_MAKE}`);
+const FORGE_METALS = [...METALS, ...SHORT_MAKES, 'Leather', 'Chain', 'Short', ...GUILD_SETS,
   ...['Long', 'Short'].flatMap((type) => METALS.map((metal) => `${type}${metal}`)),
   ...['', 'Leather', 'Chain', ...METALS, ...GUILD_SETS].map((set) => `Hands${set}`),
-  ...['', 'Leather', 'Chain', ...METALS, ...GUILD_SETS].map((set) => `${set}Left`)];   // the left hand's (fpleft.py)
+  ...['', 'Leather', 'Chain', ...METALS, ...SHORT_MAKES, ...GUILD_SETS].map((set) => `${set}Left`)];   // the left hand's (fpleft.py)
 /** A bow's held picture for the layered bodies (tools/sprite-forge/bowpics.py), named by its weapon code (`lb9`: the
  *  daedric long bow; player/eyeOfTheBeholder/layeredWeapon.js). */
 const FORGE_BOW = /^forge\/bows\/((?:lb|sb)\d)\.png$/;

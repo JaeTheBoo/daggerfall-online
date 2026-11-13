@@ -93,7 +93,7 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
 - **A sword a metal.** Each of the ten metals has its own sword: its blade (`blades.py`, shared with the first-person
   forge) and its hilt (`tools/sprite-forge/metals.py` `HILTS`), in its own colours (`LOOK`). `build_sword` builds the
   one a metal names, and the archers carry steel's. Daggerfall tells its metals apart by colour alone; here each has a
-  shape of its own, drawn from its makers in the series (the owner).
+  shape of its own, drawn from its makers in the series (the owner). Orcish's is the owner's own model (below).
 - **An axe a metal.** Each metal has its own battleaxe too: the first-person forge's axe (`axes.py` `LOOK`, `MAKES`).
   It is built from the shape it was fitted to there (`specs/WEAPON08-shape.json`), so one axe of each metal is seen
   from either view. `build_axe` builds the one a metal names in its sword's colours. Its head is its sword's blade
@@ -125,6 +125,14 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
   in its own colours, so no dye touches it (`gear.py` `build_crossbow`). It is 0.70 m long. Shooting, the left fist
   holds it near the stock's end, aimed along the left forearm, so it rises and falls with the arm (`crossbow_at`).
   At rest the fist holds it by its stock (`crossbow_frame`); let fall, it lies flat (`crossbow_fallen`).
+- **The orcish swords.** The orcish long sword and short sword are the owner's own models (`models/orcish_swords.blend`,
+  `gear.py` `OWNER_SWORD`). `tools/sprite-forge/ownermodels.py` cuts them from the owner's files: each stands on its
+  grip, its guard's underside on the origin and its barbed edge toward +X. The long one reaches 1.045 m from the fist,
+  as steel's does. The short one reaches 0.71 of that, as the doll's shortsword records reach of its longsword's. Each
+  face takes a role by the owner's paint: the blade, the fittings, the grip or the red wrap. The forge dresses each
+  role in an orcish material of its own (`OWNER_LOOK`): the blade and fittings in the orcish blade's olive, the grip in
+  the forged hilt's thongs, the wrap an oxblood cord. The owner's texture is not drawn. A Shortsword or a Wakazashi
+  draws the short sword; every other orcish blade draws the long one (`build_sword` `short`).
 - **The mages' gear.** Each mage wears Daggerfall's own pieces, the wardrobe's garments no template wears
   (`clothes.py` `mage_*`). The man's hooded robe is teal (Aquamarine), its sleeves loose to the elbow
   (`mage_robes`). His forearms are bare to green gloves (`mage_gloves`). A dark brown belt hangs leather pouches at
@@ -145,8 +153,7 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
   chequer (`_ladder`), over a banded leather grip. Adamantium's is an S-guard: a crowned block, one arm swept up and
   one down. Three pale drops are inlaid down its ridge (`blades.py` `motifs`, on the whole sword only). Ebony's has
   no cross bar: a curl round an eye and a swept wing, a black grip in pale chevrons (`_chevrons`), a beaked cap.
-  Orcish's scimitar is bent hard on the whole sword (`blades.py` `bend`). A crescent claw hooks down outside the
-  bend over a hide ruff, above a cross-thonged grip and a broad flared cap.
+  Orcish draws the owner's model, whose grip wears the thongs of the orcish hilt `metals.py` `_orcish` makes.
 - **The daedric hilt.** A black block at the root, a horn curving up from its back and a long spurred hook curving
   down from its front. A long grey grip runs down to a crescent blade for a pommel.
 - **The parts.** A hilt is built of `metals.py`'s parts, so any weapon of a metal can share them. `sweep` runs a
@@ -383,7 +390,9 @@ with each crossbow, in an archive of its own: 57344, plus 512 a crossbow, plus t
 Each metal's sword and battleaxe is a layer of its own on both bodies (`sword_iron` .. `sword_daedric`, `axe_iron` ..
 `axe_daedric`, `layers.py` `SWORD_LAYERS`, `AXE_LAYERS`). Each is drawn in every animation its class weapon is drawn
 in, held and sized as the class weapon is. Each keeps its metal's own colours, so no dye touches it. A
-dressed look holds them (below).
+dressed look holds them (below). A metal with a short sword of the owner's has a layer for it too (`sword_orcish_short`,
+`layers.py` `SHORT_LAYERS`), drawn wherever its long sword is. A dressed look holds it for a Shortsword or a Wakazashi
+(`src/systems/studioArt/forgeShortSwords.js`).
 
 Each metal's dagger (`dagger_iron` .. `dagger_daedric`, `tools/sprite-forge/daggers3p.py`) is a layer held where the
 class sword is, in every animation the sword is drawn in, on both bodies. It is the first-person forge's own make of
@@ -1710,6 +1719,10 @@ and place and nothing it holds is cut. Every size the game reads for play stays 
   its colour; `forgeHairColours.json`, written by `tools/sprite-forge/haircolours.mjs`;
   `test/systems/studioArt/forge_hair.test.js` - the faces' table, the colours, the choice, the cover, the stack, the
   colour composed, the look's key and gate, a foe's face, and the strips drawn in every animation
+- `tools/sprite-forge/ownermodels.py` - the owner's swords cut into `models/orcish_swords.blend`;
+  `src/systems/studioArt/forgeShortSwords.js` - the blades and metals a short sword stands for;
+  `test/systems/studioArt/forge_shortswords.test.js` - the short blades' layer and make, the forge's and the game's
+  tables agreeing, and the short sword's pictures in the hand, on the doll and on both bodies
 - `tools/sprite-forge/sheaths.py` - the weapons worn on the body; `forge_layers.test.js` FL13 - a worn weapon and a
   drape; `forge_wardrobe.test.js` FW8 - the right hand's weapon worn, each layer drawn on both bodies
 - `tools/sprite-forge/horse.py` - the Courser, posed from the game's bake, and its strands; `tools/sprite-forge/tack.py` -

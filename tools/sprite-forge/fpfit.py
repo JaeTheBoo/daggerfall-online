@@ -712,6 +712,8 @@ def main():
     only = {int(r) for r in args.records.split(',') if r != ''}
     if only:
         frames = {k: v for k, v in frames.items() if k[0] in only}
+    own = fpmodel.WEAPONS[spec['weapon']].get('set', ())   # a pose set by hand is never fitted again
+    frames = {k: v for k, v in frames.items() if f'{k[0]}:{k[1]}' not in own}
     wpn = Weapon(spec['weapon'])
     if args.report:
         vals = []

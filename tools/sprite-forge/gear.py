@@ -136,12 +136,85 @@ def sword_tip(metal='Steel'):
 SWORD_TIP = sword_tip()   # the steel sword's reach
 
 
-def build_sword(M, metal='Steel'):
+# The owner's own swords (models/orcish_swords.blend, cut from the owner's files by ownermodels.py): a metal's long
+# sword and its short sword, the one a Shortsword or a Wakazashi draws. Each is in build_sword's frame but its guard's
+# underside on the origin, its faces in a slot a role (`owner.<role>`) the metal's own materials dress
+OWNER_SWORDS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'models', 'orcish_swords.blend')
+OWNER_SWORD = {'Orcish': {False: 'sword_orcish_long', True: 'sword_orcish_short'}}
+OWNER_ROLES = ('blade', 'fit', 'grip', 'wrap')
+OWNER_FIST = 0.012   # the guard's underside over the fist's middle, where the forged hilts' collars and ruffs stand
+# each role's material by its name among the metal's hilt's (metals.py `hilt_materials`), or a colour (sRGB) for a
+# cord of its own: the orcish blade and its fittings in the blade's olive, as the forged hilt's are, its grip and
+# knuckle bow in that hilt's thongs, and the owner's red bands and guard ring an oxblood cord
+OWNER_LOOK = {'Orcish': {'blade': 'blade', 'fit': 'blade', 'grip': 'haft.Orcish.thong', 'wrap': (100, 34, 26)}}
+_OWNED = {}
+
+
+def owner_sword(metal, short=False):
+    """The name of `metal`'s own model of the owner's (`OWNER_SWORD`), a long sword or a short one, or None."""
+    return OWNER_SWORD.get(metal, {}).get(short)
+
+
+def owner_materials(metal):
+    """Each role's material on `metal`'s sword of the owner's (`OWNER_LOOK`), made in Blender's current scene."""
+    import materials
+    worn = metals.hilt_materials(metal)
+    return {role: worn[m] if isinstance(m, str) else
+            materials.plain(f'haft.{metal}.cord', metals._linear(m), rough=0.75, spec=0.25)
+            for role, m in OWNER_LOOK[metal].items()}
+
+
+def owner_arrays(metal, short=False):
+    """`metal`'s sword of the owner's as arrays, its guard's underside on the origin: (vertices, triangles, each
+    triangle's role in OWNER_ROLES). Each sharp edge is split, so the part shades as the model does when drawn smooth
+    (the first person's parts are). Read once a process."""
+    key = (metal, short)
+    if key not in _OWNED:
+        import bpy
+        import bmesh
+        with bpy.data.libraries.load(OWNER_SWORDS, link=False) as (src, dst):
+            dst.meshes = [owner_sword(metal, short)]
+        me = dst.meshes[0]
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        bmesh.ops.split_edges(bm, edges=[e for e in bm.edges if not e.smooth])
+        bmesh.ops.triangulate(bm, faces=bm.faces[:])
+        roles = [OWNER_ROLES.index(m.name.split('.')[1]) for m in me.materials]
+        v = np.array([tuple(p.co) for p in bm.verts])
+        t = np.array([[p.index for p in f.verts] for f in bm.faces], dtype=np.int64)
+        r = np.array([roles[f.material_index] for f in bm.faces], dtype=np.int64)
+        bm.free()
+        bpy.data.meshes.remove(me)
+        _OWNED[key] = (v, t, r)
+    return _OWNED[key]
+
+
+def build_owner_sword(metal, short=False):
+    """`metal`'s sword of the owner's (`owner_sword`) as one object in build_sword's frame: the fist's grip on the
+    origin, the guard's underside OWNER_FIST over it, each role in the metal's own material (`owner_materials`)."""
+    import bpy
+    with bpy.data.libraries.load(OWNER_SWORDS, link=False) as (src, dst):
+        dst.objects = [owner_sword(metal, short)]
+    ob = dst.objects[0]
+    me = ob.data
+    me.transform(Matrix.Translation((0.0, 0.0, OWNER_FIST)))
+    look = owner_materials(metal)
+    for i, m in enumerate(me.materials):
+        me.materials[i] = look[m.name.split('.')[1]]
+    rest_attr(me)
+    bpy.context.scene.collection.objects.link(ob)
+    return [ob]
+
+
+def build_sword(M, metal='Steel', short=False):
     """The long sword of `metal` in its own frame: the right fist's grip at the origin under the guard, the blade up
     +Z and flat in the XZ plane, the hilt long enough below for the left fist. Its hilt is the metal's own
     (metals.py); steel's blade wears the palette's `steel`, every other metal's its own metal and, for daedric, its
-    glow."""
+    glow. A metal the owner modelled draws the owner's (`build_owner_sword`), `short` its short sword where it has
+    one."""
     import bpy
+    if owner_sword(metal):
+        return build_owner_sword(metal, short and owner_sword(metal, True) is not None)
     P = metals.palette(metal)
     obs = metals.hilt(metal, P)
     top = metals.TOPS[metal]

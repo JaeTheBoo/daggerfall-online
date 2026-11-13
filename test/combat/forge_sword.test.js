@@ -2,7 +2,8 @@
 // in sight, fitted to Diverse Weapons' longsword (tools/sprite-forge/dwReference.mjs) and drawn on its own canvases.
 //
 //   - the spec: each record's canvas Diverse Weapons' longsword's, at the place its Weapon Widget preset draws it
-//   - the poses: each turns the back of the hand to the eye, never the palm, as the eye sees its own hand on a sword
+//   - the poses: each strike turns the back of the hand to the eye, never the palm, as the eye sees its own hand on a
+//     sword; the idle, set by hand, shows the fingers closed round the grip
 //   - the frames: each frame every metal shares, its left hand's and its wear map, on its record's canvas at its place
 //   - the layers: the hand bare and in every set, the sword in every metal, each with its depth and its left twin, on
 //     the record's canvas at its place; the hilt and the hand in sight in the idle; each metal's sword its own, its
@@ -75,7 +76,7 @@ function palmAndRoot(p, length, S = shape) {
   return { palm: cross(d, w), root: B };
 }
 
-test('SW2: every pose turns the back of the hand to the eye, the palm away, as the eye sees its own hand on a sword', () => {
+test('SW2: every strike turns the back of the hand to the eye, the palm away; the idle shows the fingers round the grip', () => {
   assert.ok(FACE > 0 && FACE < 1, `fpsword.py FACE ${FACE}`);
   const want = spec.records.flatMap((rec, r) => Array.from({ length: rec.frames }, (_, f) => `${r}:${f}`));
   assert.deepEqual(Object.keys(fit).sort(), want.sort(), 'one pose a frame');
@@ -85,6 +86,10 @@ test('SW2: every pose turns the back of the hand to the eye, the palm away, as t
     for (const length of [1.0, 1.2]) {
       const { palm, root: at } = palmAndRoot(p, length);
       const facing = palm.reduce((n, v, i) => n + v * at[i], 0) / Math.hypot(...at);
+      if (key === '0:0') {   // the idle is set by hand: raised, its edge forward, the fingers closed round the grip in sight
+        assert.ok(facing <= -FACE, `${key}: the palm turned ${facing.toFixed(2)} toward the eye (at least ${FACE})`);
+        continue;
+      }
       assert.ok(facing >= FACE - 0.05, `${key}: the palm turned ${facing.toFixed(2)} away from the eye (at least ${FACE})`);
     }
   }

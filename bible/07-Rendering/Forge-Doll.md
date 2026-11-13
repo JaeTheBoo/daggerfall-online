@@ -25,7 +25,8 @@ own, and a forge piece stands past most of them. The pack shows the whole piece 
 woman's). A one-handed weapon has a record for each hand, a two-handed one a single record. Each record is fitted from
 the player's own picture (`dollReference.mjs`): the weapon's line, its grip where that line passes the doll's fist (the
 doll's hands never move), and its far end. The forge's model of the kind (`SHEATH_OF_TEMPLATE`'s: every sword type
-draws its metal's sword) is turned, scaled and placed to match, and drawn in its metal's own colours on the forge's own
+draws its metal's sword, the Shortsword and the Wakazashi its short one where it has one, `dollweapons.py`
+`SHORT_BLADES`) is turned, scaled and placed to match, and drawn in its metal's own colours on the forge's own
 stage and lights, as its held weapons are. Its face is the one whose outline overlaps the record's more (`--face`). The
 left hand's fingers are cut across its grip.
 
