@@ -6,7 +6,7 @@
 // fetched from the studio the first time the particles ask, and snapped to the player's palette with no grain, as every
 // forge render is.
 import { fetchForgeRender } from '../studioArt/forgeRender.js';
-import { WINDFALL_PICTURES } from '../studioArt/forgeOwnPictures.js';
+import { WINDFALL_RENDERS } from '../studioArt/forgeOwnPictures.js';
 import { decodePng } from '../textureReplacement.js';
 import { dfLook } from '../../world/dfLook.js';
 
@@ -17,7 +17,7 @@ export const WINDFALL_SHEET = Object.freeze({ tiles: 8, tile: 8 });
 
 /** A picture's render, its path under the studio, by its name; null for a name the mod has none of. */
 export const windfallPicturePath = (name) =>
-  Object.hasOwn(WINDFALL_PICTURES, name) ? WINDFALL_PICTURES[name] : null;
+  Object.hasOwn(WINDFALL_RENDERS, name) ? WINDFALL_RENDERS[name] : null;
 
 /**
  * A picture by its name: { width, height, data } (top row first, RGBA), or null for a name the mod has none of. The
