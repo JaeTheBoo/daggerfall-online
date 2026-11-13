@@ -50,7 +50,7 @@ export function personArchive(person, { on = forgeArtOn, strips = studioForgeStr
   if (base == null) return null;
   const raceId = typeof person.race === 'string' ? RACES[/** @type {keyof typeof RACES} */ (person.race)] : person.race;
   const look = personDressLook(base, slots, { race: forgeRaceOf(raceId), face: person.face ?? null, paired: !!person.paired,
-    mounted: !!person.mounted, coat: person.coat ?? 0, looks, listed: strips?.listed ?? null });
+    mounted: !!person.mounted, coat: person.coat ?? 0, torch: !!person.torch, looks, listed: strips?.listed ?? null });
   const archive = look ? dressedArchive(look, { strips, register, looks }) : null;
   return archive == null ? null : { archive, base, mobileType: personClassOf(right), gender: person.gender === 'female' ? 'female' : 'male' };
 }
@@ -63,7 +63,7 @@ export const composeDressed = (got, preload = preloadTextureArchive) =>
 /** What a person's look is drawn from: their body, race, face and each piece worn, as one string. @param {any} person */
 export function personKey(person) {
   if (!person) return '';
-  let out = `${person.gender}|${person.race}|${person.face ?? ''}|${person.lead ?? ''}${person.paired ? '2' : ''}|${person.mounted ? `m${person.coat ?? 0}` : ''}`;
+  let out = `${person.gender}|${person.race}|${person.face ?? ''}|${person.lead ?? ''}${person.paired ? '2' : ''}|${person.mounted ? `m${person.coat ?? 0}` : ''}${person.torch ? '|t' : ''}`;
   const slots = person.slots ?? [];
   for (let slot = 0; slot < slots.length; slot++) {
     const item = slots[slot];

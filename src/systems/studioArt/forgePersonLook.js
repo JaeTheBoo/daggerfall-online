@@ -36,6 +36,8 @@ const SHIELD_KIND = Object.freeze({ 109: 'buckler', 110: 'round', 111: 'kite', 1
 
 /** A layer held as the sword is, in one fist: the shield's and the twin moves hold only these. */
 const ONE_HANDED = /^(sword|dagger|mace)(_|$)/;
+/** The torch lit in the left fist, drawn in every move a person plays on foot (tools/sprite-forge/torch3p.py). */
+export const TORCH_LAYER = 'torch_l';
 
 /**
  * A shield's layers: in hand (`shield_<kind>_<metal>`) and slung on the back (`slung_shield_...`), a plate metal's own
@@ -99,7 +101,7 @@ function playedAs(/** @type {any} */ look, /** @type {any} */ rec, /** @type {nu
  * @param {any} slots @param {{ race?: string | null, face?: number | null, paired?: boolean, mounted?: boolean,
  *   coat?: number, looks?: any, listed?: Set<string> | null }} [o]
  */
-export function personDressLook(base, slots, { race = null, face = null, paired = false, mounted = false, coat = 0, looks = LOOKS, listed = null } = {}) {
+export function personDressLook(base, slots, { race = null, face = null, paired = false, mounted = false, coat = 0, torch = false, looks = LOOKS, listed = null } = {}) {
   const look = dressedLook(base, slots, { race, face, looks });
   if (!look) return null;
   const drawn = looks.bodies?.[look.body]?.layers ?? {};
@@ -153,6 +155,14 @@ export function personDressLook(base, slots, { race = null, face = null, paired 
   if (moves) {
     const by = /** @type {Record<string, string>} */ (moves);
     out.records = out.records.map((/** @type {any} */ rec, /** @type {number} */ i) => (by[rec.anim] ? playedAs(out, rec, i, by[rec.anim], looks) : rec));
+  }
+  // a torch lit in the left hand (Handheld Torches) is held in every move, the weapon drawn or put away, where that
+  // hand holds nothing else and the right one hand's weapon or none; a class's two-handed swing is swung one-handed
+  if (torch && drawn[TORCH_LAYER] && !shield && !twin && oneHanded) {
+    out.gear = [...out.gear, TORCH_LAYER];
+    out.sheath.gear = [...out.sheath.gear, TORCH_LAYER];
+    out.torch = TORCH_LAYER;
+    out.records = out.records.map((/** @type {any} */ rec) => (rec.anim === 'attack_axe' ? { ...rec, anim: 'attack_sword' } : rec));
   }
   const worn = lookAs(out, { worn: 'sheath' });
   /** @type {any[]} */

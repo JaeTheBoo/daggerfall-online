@@ -288,6 +288,13 @@ export const peerLightRangeMax = () =>
   (_peerRangeMax ||= Math.max(1, ...[247, 248, 253].map((templateIndex) => torchRange({ templateIndex }))));
 
 /** My pose's `lt` - undefined while no light of mine burns (the wire's omission law). */
+/** Whether `entity` holds a lit light in its hand (a torch, a candle), not a lantern hung at the waist: the third-person
+ *  sprite draws a torch in its left fist (forgePersonLook.js). @param {any} entity */
+export const torchInHand = (entity) => torchPoseByte(entity) !== undefined && !lanternAtWaist(entity?.lightSource);
+
+/** The same of another player, off their pose: a lit light (`lt`) not at the waist (`hl`). @param {any} pose */
+export const peerTorchInHand = (pose) => (pose?.lt | 0) > 1 && !pose?.hl;
+
 export function torchPoseByte(entity) {
   const st = entity?._torch,
     src = entity?.lightSource;

@@ -94,6 +94,7 @@ import { weaponGlowOn, glowFromWord, fistGlow } from '../../systems/weaponGlow.j
 import { fieldOfView } from '../../ui/viewSettings.js'; // HORSE-VIEW (AUDIT): the frame's own lens, the cadence's base (lensOf)
 import { appearanceSig } from '../appearanceLaw.js'; // AUDIT HORIZONTAL E1: a held weapon's look is part of what the hand holds
 import { peerMountLook } from '../../systems/horse/mountLook.js'; // STOREFRONT: a rider's 3D horse in its mount look
+import { peerTorchInHand } from '../../systems/playerTorch.js';
 
 /** The most peers in a Morrowind body at once; the rest keep the paperdoll. */
 export const BODIES_MAX = 8;
@@ -320,7 +321,8 @@ export function peerHandsOf(look, shown) {
  *  (`ah`), else the hand in use. One answer for the walker, the class sprite and the body they leave. */
 export function peerDressHow(look, shown) {
   const hands = peerHandsOf(look, shown);
-  return { lead: dressLead(hands.dual, hands.lead, shown?.ah ? 'L' : null), paired: hands.dual };
+  return { lead: dressLead(hands.dual, hands.lead, shown?.ah ? 'L' : null), paired: hands.dual,
+    ...(peerTorchInHand(shown) ? { torch: true } : {}) };
 }
 
 /** WEREWOLF1: is this peer Morrowind's werewolf right now - the pose's `wb` 1 (LycanthropyTypes Werewolf)? The

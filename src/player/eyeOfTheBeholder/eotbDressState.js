@@ -6,6 +6,7 @@
 import { layeredGenderOf } from './layeredArmor.js';
 import { dressLead } from '../../systems/studioArt/forgePersonLook.js';
 import { spriteMoveOf } from './eotbMoves.js';
+import { torchInHand } from '../../systems/playerTorch.js';
 
 /** How long a blow shows the flinch, seconds: as long as another player's (scenes/world.js PEER_FLINCH_S). */
 export const FLINCH_S = 0.25;
@@ -25,7 +26,7 @@ export function playerDressPerson(entity, slots, last, choice) {
   const lead = riding ? 'R' : dressLead(paired, last?.leadHand, last?.pairStrike ?? last?.pairLast ?? null);
   return { gender: layeredGenderOf(choice, entity.gender) ?? entity.gender, race: entity.race, face: entity.faceIndex,
     slots, lead, paired,
-    ...(riding ? { mounted: true, coat: last.horseLook ?? 0 } : {}) };
+    ...(riding ? { mounted: true, coat: last.horseLook ?? 0 } : torchInHand(entity) ? { torch: true } : {}) };
 }
 
 /** A composed look the sprite may draw this frame: none of mine in a beast's form, and no saddle look on a dragon (a

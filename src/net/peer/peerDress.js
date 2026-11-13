@@ -21,12 +21,13 @@ export function peerPerson(look, how = {}) {
   if (!look || typeof look !== 'object') return null;
   let ways = PEOPLE.get(look);
   if (!ways) PEOPLE.set(look, (ways = new Map()));
-  const way = `${how.lead ?? 'R'}${how.paired ? 2 : 1}${how.mounted ? `m${how.coat ?? 0}` : ''}`;
+  const way = `${how.lead ?? 'R'}${how.paired ? 2 : 1}${how.mounted ? `m${how.coat ?? 0}` : ''}${how.torch ? 't' : ''}`;
   let person = ways.get(way);
   if (!person) {
     const entity = peerStubEntity(look);
     person = { gender: layeredGenderOf(look.lg) ?? entity.gender, race: entity.race, face: entity.faceIndex, slots: entity.equip.slots,
-      lead: how.lead ?? 'R', paired: !!how.paired, ...(how.mounted ? { mounted: true, coat: how.coat ?? 0 } : {}) };
+      lead: how.lead ?? 'R', paired: !!how.paired, ...(how.mounted ? { mounted: true, coat: how.coat ?? 0 } : {}),
+      ...(how.torch ? { torch: true } : {}) };
     person.kit = personKey(person);
     ways.set(way, person);
   }

@@ -375,3 +375,20 @@ test('PEOPLE9: my dress wears its weapon while it is put away, draws it out with
     _resetModSettings();
   }
 });
+
+test('PEOPLE8: a torch lit in the hand rides into the person - mine off my light, another\'s off their pose - and into the look\'s key', async () => {
+  const { peerDressHow } = await import('../../../src/net/peer/peerBodies.js');
+  const { peerPerson: peerOf } = await import('../../../src/net/peer/peerDress.js');
+  const { playerDressPerson } = await import('../../../src/player/eyeOfTheBeholder/eotbDressState.js');
+  assert.equal(peerDressHow({}, { lt: 9 }).torch, true, 'a lit light in the hand');
+  assert.equal(peerDressHow({}, { lt: 9, hl: 1 }).torch, undefined, 'a lantern at the waist: none');
+  assert.equal(peerDressHow({}, {}).torch, undefined, 'nothing lit');
+  const look = { gender: 'male', race: 'Breton', faceIndex: 1, items: [] };
+  const lit = peerOf(look, { torch: true }), dark = peerOf(look, {});
+  assert.equal(lit.torch, true);
+  assert.notEqual(lit.kit, dark.kit, 'another dressing');
+  const entity = { gender: 'male', race: 'Breton', faceIndex: 1, _torch: { range: 4 }, lightSource: { templateIndex: 247, currentCondition: 100 } };
+  assert.equal(playerDressPerson(entity, [], {}, 0).torch, true, 'mine, a torch lit');
+  assert.equal(playerDressPerson(entity, [], { riding: true }, 0).torch, undefined, 'in the saddle: none');
+  assert.equal(playerDressPerson({ ...entity, _torch: null }, [], {}, 0).torch, undefined, 'unlit: none');
+});
