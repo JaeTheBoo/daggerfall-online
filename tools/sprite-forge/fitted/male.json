@@ -2254,6 +2254,7 @@
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
+   "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
@@ -2320,6 +2321,7 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
+   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -2398,6 +2400,7 @@
    "helm_thieves",
    "hood",
    "khajiit_suit",
+   "kimono",
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
@@ -2501,6 +2504,7 @@
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
+   "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
    "strapless_dress_drape",
@@ -2535,12 +2539,6 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
-  ],
-  "fb59adf6d609": [
-   "casual_cloak_short_plated_skirted",
-   "formal_brassiere",
-   "kimono",
-   "short_tunic_drape"
   ]
  },
  "bracewalk": {
