@@ -24415,28 +24415,6 @@
      }
     },
     "dwynnen_surcoat_drape": {
-     "crouch_idle": {
-      "cell": [
-       89,
-       72
-      ],
-      "frames": 1,
-      "root": [
-       47,
-       66
-      ]
-     },
-     "crouch_walk": {
-      "cell": [
-       89,
-       75
-      ],
-      "frames": 4,
-      "root": [
-       46,
-       69
-      ]
-     },
      "horsegallop": {
       "cell": [
        71,
@@ -24457,17 +24435,6 @@
       "root": [
        38,
        156
-      ]
-     },
-     "run": {
-      "cell": [
-       92,
-       105
-      ],
-      "frames": 4,
-      "root": [
-       45,
-       99
       ]
      }
     },
@@ -73999,6 +73966,17 @@
        37,
        108
       ]
+     },
+     "run": {
+      "cell": [
+       97,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       51,
+       99
+      ]
      }
     },
     "shield_kite_daedric": {
@@ -74033,6 +74011,17 @@
       "root": [
        38,
        108
+      ]
+     },
+     "run": {
+      "cell": [
+       99,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       52,
+       99
       ]
      },
      "slash": {
@@ -74079,6 +74068,17 @@
       "root": [
        37,
        108
+      ]
+     },
+     "run": {
+      "cell": [
+       98,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       51,
+       99
       ]
      }
     },
@@ -74138,6 +74138,17 @@
        110
       ]
      },
+     "run": {
+      "cell": [
+       101,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       53,
+       99
+      ]
+     },
      "slash": {
       "cell": [
        77,
@@ -74183,6 +74194,17 @@
        37,
        108
       ]
+     },
+     "run": {
+      "cell": [
+       97,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       51,
+       99
+      ]
      }
     },
     "shield_kite_iron": {
@@ -74217,6 +74239,17 @@
       "root": [
        37,
        108
+      ]
+     },
+     "run": {
+      "cell": [
+       97,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       51,
+       99
       ]
      }
     },
@@ -74253,6 +74286,17 @@
        37,
        108
       ]
+     },
+     "run": {
+      "cell": [
+       97,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       51,
+       99
+      ]
      }
     },
     "shield_kite_orcish": {
@@ -74287,6 +74331,17 @@
       "root": [
        37,
        108
+      ]
+     },
+     "run": {
+      "cell": [
+       97,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       51,
+       99
       ]
      }
     },
@@ -74323,6 +74378,17 @@
        37,
        108
       ]
+     },
+     "run": {
+      "cell": [
+       97,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       51,
+       99
+      ]
      }
     },
     "shield_kite_silver": {
@@ -74358,6 +74424,17 @@
        37,
        108
       ]
+     },
+     "run": {
+      "cell": [
+       97,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       51,
+       99
+      ]
      }
     },
     "shield_kite_steel": {
@@ -74392,6 +74469,17 @@
       "root": [
        37,
        108
+      ]
+     },
+     "run": {
+      "cell": [
+       97,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       51,
+       99
       ]
      }
     },
@@ -87534,6 +87622,9 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -87545,15 +87636,7 @@
      "braceready",
      "bracewalk",
      "braceshot",
-     "horseidle",
-     "horsewalk",
-     "horsegallop",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
-     "parry_bow",
-     "warcry_bow",
-     "breathe_bow",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -87562,7 +87645,12 @@
      "climb",
      "mantle",
      "vault",
-     "run"
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "anticlere_surcoat_plated": [
      "walk",
@@ -92954,6 +93042,9 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -92965,15 +93056,7 @@
      "braceready",
      "bracewalk",
      "braceshot",
-     "horseidle",
-     "horsewalk",
-     "horsegallop",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
-     "parry_bow",
-     "warcry_bow",
-     "breathe_bow",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -92982,7 +93065,12 @@
      "climb",
      "mantle",
      "vault",
-     "run"
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "dwynnen_surcoat_plated": [
      "walk",
@@ -107771,92 +107859,103 @@
      "fallen"
     ],
     "shield_kite_adamantium": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen"
+     "run"
     ],
     "shield_kite_daedric": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen"
+     "run"
     ],
     "shield_kite_dwarven": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen"
+     "run"
     ],
     "shield_kite_ebony": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen"
+     "run"
     ],
     "shield_kite_elven": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen"
+     "run"
     ],
     "shield_kite_iron": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen"
+     "run"
     ],
     "shield_kite_mithril": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen"
+     "run"
     ],
     "shield_kite_orcish": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen"
+     "run"
     ],
     "shield_kite_plain": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen"
+     "run"
     ],
     "shield_kite_silver": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen"
+     "run"
     ],
     "shield_kite_steel": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen"
+     "run"
     ],
     "shield_round_adamantium": [
      "guard",
@@ -182202,6 +182301,17 @@
        38,
        108
       ]
+     },
+     "run": {
+      "cell": [
+       98,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       51,
+       97
+      ]
      }
     },
     "shield_kite_daedric": {
@@ -182226,6 +182336,17 @@
        38,
        108
       ]
+     },
+     "run": {
+      "cell": [
+       100,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       52,
+       97
+      ]
      }
     },
     "shield_kite_dwarven": {
@@ -182249,6 +182370,17 @@
       "root": [
        38,
        108
+      ]
+     },
+     "run": {
+      "cell": [
+       98,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       51,
+       97
       ]
      }
     },
@@ -182286,6 +182418,17 @@
        109
       ]
      },
+     "run": {
+      "cell": [
+       103,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       54,
+       97
+      ]
+     },
      "slash": {
       "cell": [
        78,
@@ -182320,6 +182463,17 @@
        38,
        108
       ]
+     },
+     "run": {
+      "cell": [
+       98,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       51,
+       97
+      ]
      }
     },
     "shield_kite_iron": {
@@ -182343,6 +182497,17 @@
       "root": [
        38,
        108
+      ]
+     },
+     "run": {
+      "cell": [
+       98,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       51,
+       97
       ]
      }
     },
@@ -182368,6 +182533,17 @@
        38,
        108
       ]
+     },
+     "run": {
+      "cell": [
+       98,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       51,
+       97
+      ]
      }
     },
     "shield_kite_orcish": {
@@ -182391,6 +182567,17 @@
       "root": [
        38,
        108
+      ]
+     },
+     "run": {
+      "cell": [
+       98,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       51,
+       97
       ]
      }
     },
@@ -182416,6 +182603,17 @@
        38,
        108
       ]
+     },
+     "run": {
+      "cell": [
+       98,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       51,
+       97
+      ]
      }
     },
     "shield_kite_silver": {
@@ -182440,6 +182638,17 @@
        38,
        108
       ]
+     },
+     "run": {
+      "cell": [
+       98,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       51,
+       97
+      ]
      }
     },
     "shield_kite_steel": {
@@ -182463,6 +182672,17 @@
       "root": [
        38,
        108
+      ]
+     },
+     "run": {
+      "cell": [
+       98,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       51,
+       97
       ]
      }
     },
@@ -191983,23 +192203,23 @@
      },
      "crouch_idle": {
       "cell": [
-       124,
+       123,
        69
       ],
       "frames": 1,
       "root": [
-       80,
+       79,
        63
       ]
      },
      "crouch_walk": {
       "cell": [
-       127,
+       126,
        73
       ],
       "frames": 4,
       "root": [
-       83,
+       82,
        67
       ]
      },
@@ -192060,13 +192280,13 @@
      },
      "jump": {
       "cell": [
-       206,
-       140
+       209,
+       139
       ],
       "frames": 3,
       "root": [
-       103,
-       137
+       105,
+       136
       ]
      },
      "march": {
@@ -192093,13 +192313,13 @@
      },
      "run": {
       "cell": [
-       124,
-       119
+       122,
+       122
       ],
       "frames": 4,
       "root": [
-       77,
-       113
+       75,
+       116
       ]
      },
      "slash": {
@@ -192181,12 +192401,12 @@
      },
      "walk": {
       "cell": [
-       120,
+       110,
        115
       ],
       "frames": 4,
       "root": [
-       74,
+       71,
        111
       ]
      },
@@ -212794,6 +213014,9 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -212805,15 +213028,7 @@
      "braceready",
      "bracewalk",
      "braceshot",
-     "horseidle",
-     "horsewalk",
-     "horsegallop",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
-     "parry_bow",
-     "warcry_bow",
-     "breathe_bow",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -212822,7 +213037,12 @@
      "climb",
      "mantle",
      "vault",
-     "run"
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "reversible_tunic_plated": [
      "walk",
@@ -216007,92 +216227,103 @@
      "fallen"
     ],
     "shield_kite_adamantium": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen"
+     "run"
     ],
     "shield_kite_daedric": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen"
+     "run"
     ],
     "shield_kite_dwarven": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen"
+     "run"
     ],
     "shield_kite_ebony": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen"
+     "run"
     ],
     "shield_kite_elven": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen"
+     "run"
     ],
     "shield_kite_iron": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen"
+     "run"
     ],
     "shield_kite_mithril": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen"
+     "run"
     ],
     "shield_kite_orcish": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen"
+     "run"
     ],
     "shield_kite_plain": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen"
+     "run"
     ],
     "shield_kite_silver": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen"
+     "run"
     ],
     "shield_kite_steel": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen"
+     "run"
     ],
     "shield_round_adamantium": [
      "guard",
@@ -219303,10 +219534,10 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "run",
      "crouch_idle",
      "crouch_walk",
-     "jump",
-     "run"
+     "jump"
     ],
     "sword_orcish_short": [
      "walk",
@@ -221189,6 +221420,9 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -221200,15 +221434,7 @@
      "braceready",
      "bracewalk",
      "braceshot",
-     "horseidle",
-     "horsewalk",
-     "horsegallop",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
-     "parry_bow",
-     "warcry_bow",
-     "breathe_bow",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -221217,7 +221443,12 @@
      "climb",
      "mantle",
      "vault",
-     "run"
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "wrap_plated": [
      "walk",
