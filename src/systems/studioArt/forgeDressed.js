@@ -15,11 +15,11 @@ import { forgeStaffLayerOf, forgeStaffDye } from './forgeStaffs.js';
 import { forgeHairOf, hairCovered, hairHung, hairCloaked } from './forgeHair.js';
 import { shortSwordLayer } from './forgeShortSwords.js';
 import { composeFrame, composeRecord, composeGroup, layerPath, lookCell, heldLayerOf, forgeLookAnims, buildKeptHeld, laidOnGround, beastOf, lookAs, ownOnRecord, LAYER_DIR, AT_REST, HORSE_LAYER } from './forgeLayers.js';
-import { DRESSED_ARCHIVE, DRESSED_KEPT, FORGE_MOVES_SCALE, isDressedArchive } from './forgeMoves.js';
+import { DRESSED_ARCHIVE, DRESSED_KEPT, FORGE_MOVES, FORGE_MOVES_SCALE, isDressedArchive } from './forgeMoves.js';
 import { forgeGunLayerOf, forgeGunHoldOf, gunLook, offAnims } from './forgeGuns.js';
 import { addForgeArchive } from './forgePoints.js';
 import { releaseVendorArchive } from '../textureReplacement.js';
-import { isBodyMove } from './forgeBodyMoves.js';
+import { isBodyMove, bodyMovePlays } from './forgeBodyMoves.js';
 
 /** The kinds held as a blade: drawn as the sword is, swung as the sword swings. */
 const BLADES = new Set(['dagger', 'sword', 'greatsword']);
@@ -107,6 +107,22 @@ export function dressedLook(base, slots, { race = null, face = null, looks = LOO
   const swing = swingOf(held);
   out.records = look.records.map((/** @type {any} */ rec) => (/^attack_(axe|sword)$/.test(rec.anim) && rec.anim !== swing ? { ...rec, anim: swing } : rec));
   return out;
+}
+
+/** The views a foe's run is drawn from, front to back. */
+const RUN_VIEWS = 5;
+/**
+ * A foe's dressed look (dressedLook) with the run it plays while pursuing (foeOwnMoves.js), its weapon held: last of its
+ * own records, where FORGE_MOVES numbers it, and only where every layer it stacks is drawn in the run and both strips
+ * are listed (forgeBodyMoves.js bodyMovePlays). A look whose own records are more than the class moves (a gun's reload
+ * follows them), or whose run is half drawn, keeps none, so the run never undresses a foe. @param {any} look
+ * @param {Set<string> | null | undefined} listed
+ */
+export function foeRunLook(look, listed, looks = LOOKS) {
+  if (!look || look.own.length !== FORGE_MOVES.run || heldLayerOf(look, 'run', looks) == null ||
+    !bodyMovePlays(look, 'run', false, listed, looks)) return look;
+  const frames = looks.bodies[look.body].anims.run.frames;
+  return { ...look, own: [...look.own, ...Array.from({ length: RUN_VIEWS }, (_, view) => ({ anim: 'run', view, frames }))] };
 }
 
 /**

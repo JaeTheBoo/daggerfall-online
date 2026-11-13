@@ -52,8 +52,11 @@ function ownTexture(archive) {
   return standIn.recordCount > FORGE_MOVES.breathe && standIn.getSize(FORGE_MOVES.breathe).width > 1 ? standIn : null;
 }
 
-/** Whether an own archive's pictures hold `move` (an attack past the first own moves). @param {any} tex @param {string} move */
-const holds = (tex, move) => tex.recordCount > FORGE_MOVES[/** @type {'death'} */ (move)] + 4;
+/** Whether an own archive's pictures hold `move` (an attack past the first own moves), and a dressed look's run is a
+ *  run: a gun's reload follows its class moves where a class look's run stands. @param {any} tex @param {string} move
+ *  @param {number} base */
+const holds = (tex, move, base) => tex.recordCount > FORGE_MOVES[/** @type {'death'} */ (move)] + 4 &&
+  (move !== 'run' || (dressedLookOf(base)?.own?.[FORGE_MOVES.run]?.anim ?? 'run') === 'run');
 
 /** Starts `move` once on `mobile` at `now` (ms); a war cry holds the foe still while it plays (MobileUnit ownHoldUntil).
  *  @param {any} mobile @param {'parry' | 'warcry'} move */
@@ -91,7 +94,7 @@ export function ownMoveFrame(foe, out, worn, now = nowMs(), texOf = ownTexture) 
     if (swingBegins) {
       mobile.ownSwings = (mobile.ownSwings ?? 0) + 1;
       const attack = attackOfWeapon(weaponOf(base));
-      mobile.ownSwing = mobile.ownSwings % 2 === 0 && attack && hasForgeMove(base, attack, worn) && holds(tex, attack) ? attack : null;
+      mobile.ownSwing = mobile.ownSwings % 2 === 0 && attack && hasForgeMove(base, attack, worn) && holds(tex, attack, base) ? attack : null;
     }
     const attack = mobile.ownSwing;
     if (!attack) return out;
@@ -116,7 +119,7 @@ export function ownMoveFrame(foe, out, worn, now = nowMs(), texOf = ownTexture) 
     frame = Math.floor(((now - playing.at) / 1000) * OWN_MOVES[/** @type {'parry'} */ (move)].fps);
   } else {
     mobile.ownMove = null;
-    const runs = state === 'move' && foePursues(foe) && hasForgeMove(base, 'run', worn) && holds(tex, 'run');
+    const runs = state === 'move' && foePursues(foe) && hasForgeMove(base, 'run', worn) && holds(tex, 'run', base);
     if (state !== 'idle' && !runs) return out;
     move = runs ? 'run' : 'breathe';
     frame = Math.floor((now / 1000) * OWN_MOVES[move].fps);

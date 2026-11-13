@@ -10,6 +10,9 @@ import { MobileUnit } from '../../src/characters/mobile/mobileUnit.js';
 import { MOBILE_TYPES as M } from '../../src/characters/mobile/mobileTypes.js';
 import { ENEMY_BASICS } from '../../src/characters/enemy/enemyBasics.js';
 import { FORGE_MOVES, FORGE_MOVES_ARCHIVE } from '../../src/systems/studioArt/forgeMoves.js';
+import { dressedArchive, foeRunLook, _resetDressed } from '../../src/systems/studioArt/forgeDressed.js';
+import { forgeLayerPaths } from '../../src/systems/studioArt/forgeLayers.js';
+import { BODY_MOVES } from '../../src/systems/studioArt/forgeBodyMoves.js';
 import { registerAttackResolutionListener } from '../../src/combat/formulas.js';
 
 const CLASS = 488, OWN = FORGE_MOVES_ARCHIVE + CLASS;
@@ -146,4 +149,29 @@ test('OWN6: a foe pursuing its target runs where the studio draws the run, round
   assert.equal(foePursues({ ai: { moving: false, giveUpTimer: 5 } }), false, 'standing');
   assert.equal(foePursues({}), false);
   assert.deepEqual(Object.entries(FORGE_MOVES).at(-1), ['run', 40], 'the run last in the own archive');
+});
+
+test('OWN7: a dressed foe pursuing runs where its look draws the run after its class moves; where a gun\'s reload stands there, it walks', () => {
+  _resetDressed();
+  const all = ['idle', ...BODY_MOVES];
+  const cell = (frames) => ({ frames, cell: [2, 1], root: [0, 0] });
+  const looks = { bodies: { male: { anims: { idle: cell(1), ...Object.fromEntries(BODY_MOVES.map((anim) => [anim, cell(4)])) },
+    layers: { body: all, shirt: all, sword: all } } }, looks: { 482: { body: 'male', gear: ['shirt'], weapon: 'sword', records: [{ anim: 'idle', view: 0, frames: 1 }], own: [] } } };
+  const listed = new Set(forgeLayerPaths(looks));
+  const look = { base: 482, body: 'male', gear: ['shirt'], dyes: {}, weapon: 'sword', records: looks.looks[482].records,
+    own: Array.from({ length: 40 }, () => ({ anim: 'idle', view: 0, frames: 1 })) };
+  const strips = { listed, strip: async () => null };
+  const runs = dressedArchive(foeRunLook(look, listed, looks), { strips, register: () => {}, looks });
+  const reload = dressedArchive({ ...look, own: [...look.own, ...[0, 1, 2, 3, 4].map((view) => ({ anim: 'jump', view, frames: 4 }))] }, { strips, register: () => {}, looks });
+  assert.ok(runs != null && reload != null && runs !== reload, 'two dressed looks');
+  const RUN_TEX = { ...TEX, recordCount: FORGE_MOVES.run + 5 };
+  const pursuing = (archive) => {
+    const f = { ...foe(), batch: { archive } };
+    Object.assign(f.mobile, { ownEngaged: true, state: 'move' });
+    f.ai = { moving: true, giveUpTimer: 5 };
+    return ownMoveFrame(f, CLASS_OUT, [], 1000, (a) => (a === archive + 1 ? RUN_TEX : null));
+  };
+  assert.equal(pursuing(runs).record, FORGE_MOVES.run, 'its run');
+  assert.deepEqual(pursuing(reload), CLASS_OUT, 'another move at the run\'s record: the walk');
+  _resetDressed();
 });

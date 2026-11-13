@@ -494,7 +494,8 @@ export async function loadFpsWeaponArt(
   // a weapon the forge draws in two layers (combat/handLayers.js): the hand in the worn gauntlets' set (`hand`; null
   // bare), dyed as the fists' gauntlets are (`handDye`) or as the bare fists, under the weapon in its metal's make and dye
   // and the left hand's twins of those layers, lit for it (fplayers.py --left), where the forge made them
-  const make = swordMake(item, metal); // a short blade of a metal with a short sword draws its own make (`OrcishShort`)
+  // a short blade of a metal with a short sword draws its own make (`OrcishShort`), keyed apart from the long one
+  const make = swordMake(item, metal);
   const layers = (/** @type {boolean} */ left) =>
     forgeLayerFrames(fileName, cif, palette, {
       hand,
@@ -571,7 +572,7 @@ export async function loadFpsWeaponArt(
       const key = custom
         ? `fpw:${name}`
         : laid
-          ? `fpw:layers:${fileName}:${material}:${hand ?? ''}:${r}:${f}${wearMark(laid.worn)}`
+          ? `fpw:layers:${fileName}:${material}${make === metal ? '' : `:${make}`}:${hand ?? ''}:${r}:${f}${wearMark(laid.worn)}`
           : `fpw:${own ? 'forge:' : ''}${fileName}:${material}:${set}${r}:${f}${wearMark(own?.worn)}`;
       frames.push(renderer.uploadTexture('img', key, c32));
       const left = !custom && own && !over ? sameCanvas(own, lefts[r][f] ?? sharedLefts[r][f]) : null;

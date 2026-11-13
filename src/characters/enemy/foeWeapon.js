@@ -11,7 +11,7 @@ import { forgeBowArchive, forgeBowLayerOf } from '../../systems/studioArt/forgeB
 import { forgeStaffArchive, forgeStaffLayerOf } from '../../systems/studioArt/forgeStaffs.js';
 import { forgeCrossbowArchive, forgeCrossbowLayerOf } from '../../systems/studioArt/forgeCrossbows.js';
 import { studioComposes, studioForgeStrips } from '../../systems/studioArt/studioArt.js';
-import { dressedLook, dressedArchive, forgetDressed, setFoeHolds, wornByPeople } from '../../systems/studioArt/forgeDressed.js';
+import { dressedLook, dressedArchive, foeRunLook, forgetDressed, setFoeHolds, wornByPeople } from '../../systems/studioArt/forgeDressed.js';
 import { forgeMovesArchive, isDressedArchive } from '../../systems/studioArt/forgeMoves.js';
 import { forgeRaceOf } from '../../systems/studioArt/forgeRaces.js';
 import { addVendorTextures, releaseVendorArchive } from '../../systems/textureReplacement.js';
@@ -42,8 +42,9 @@ export function dressedFoeArchive(base, entity, worn) {
     const dress = foeSpriteDress(entity, body, worn, { kit });
     if (!dress) return null;
     const raceId = RACES[/** @type {keyof typeof RACES} */ (dress.race)];
-    const look = dressedLook(base, dress.slots, { race: forgeRaceOf(raceId), face: dress.faceIndex });
-    const at = look ? dressedArchive(look, { strips: studioForgeStrips(), register: addVendorTextures }) : null;
+    const strips = studioForgeStrips();
+    const look = foeRunLook(dressedLook(base, dress.slots, { race: forgeRaceOf(raceId), face: dress.faceIndex }), strips?.listed);
+    const at = look ? dressedArchive(look, { strips, register: addVendorTextures }) : null;
     if (at != null) return at;
   }
   return null;

@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import LOOKS from '../../../src/systems/studioArt/forgeLooks.json' with { type: 'json' };
 import { BODY_MOVES, isBodyMove, bodyMoveHeld, bodyMovePlays, bodyMoveEntries } from '../../../src/systems/studioArt/forgeBodyMoves.js';
 import { forgeLayerPaths, forgeLayerFile, layerPath } from '../../../src/systems/studioArt/forgeLayers.js';
-import { dressedWhole, dressedKey, dressedLook, _resetDressed } from '../../../src/systems/studioArt/forgeDressed.js';
+import { dressedWhole, dressedKey, dressedLook, foeRunLook, _resetDressed } from '../../../src/systems/studioArt/forgeDressed.js';
 import { personDressLook, personMove } from '../../../src/systems/studioArt/forgePersonLook.js';
 import { personArchive } from '../../../src/systems/studioArt/forgePeople.js';
 import { EQUIP_SLOTS } from '../../../src/systems/equip.js';
@@ -180,4 +180,21 @@ test('BM9: a person\'s archive asks the studio\'s listing for the moves, and a n
   } finally {
     _resetDressed();
   }
+});
+
+test('BM10: a dressed foe runs while pursuing where every layer it stacks is drawn in the run: five records after its class moves, its weapon held', () => {
+  const looks = tiny();
+  const FOE = Object.freeze({ base: 482, body: 'male', gear: ['shirt'], dyes: {}, weapon: 'sword', records: [IDLE],
+    own: Array.from({ length: 40 }, () => ({ anim: 'idle', view: 0, frames: 1 })) });
+  const ran = foeRunLook(FOE, listedOf(looks), looks);
+  assert.deepEqual(ran.own.slice(40), [0, 1, 2, 3, 4].map((view) => ({ anim: 'run', view, frames: FRAMES.run })), 'the run, last, every view');
+  assert.ok(dressedWhole(ran, listedOf(looks), looks), 'the look whole with it');
+  assert.notEqual(dressedKey(ran), dressedKey(FOE), 'a new look');
+  assert.equal(foeRunLook(FOE, listedOf(tiny({ sword: ['run'] })), tiny({ sword: ['run'] })), FOE, 'its weapon not drawn in the run: none');
+  assert.equal(foeRunLook(FOE, listedOf(looks, [layerPath('male', 'shirt', 'run', true)]), looks), FOE, 'a strip unlisted: none');
+  const reload = { ...FOE, own: [...FOE.own, ...[0, 1, 2, 3, 4].map((view) => ({ anim: 'jump', view, frames: 3 }))] };
+  assert.equal(foeRunLook(reload, listedOf(looks), looks), reload, 'more own records than the class moves (a gun\'s reload): none');
+  assert.equal(foeRunLook({ ...FOE, bow: 'bow' }, listedOf(looks), looks).own.length, 40, 'a bow has no twin at rest: none');
+  assert.equal(foeRunLook({ ...FOE, weapon: null }, listedOf(looks), looks).own.length, 40, 'nothing in its fist: none');
+  assert.equal(foeRunLook(null, listedOf(looks), looks), null);
 });

@@ -152,3 +152,27 @@ test('FS7: the first person asks a short blade\'s weapon layers by its make, eit
   assert.deepEqual(await asked(sword(WEAPONS.Longsword, ORCISH)), ['Orcish', 'Orcish:left']);
   assert.deepEqual(await asked(sword(WEAPONS.Shortsword, IRON)), ['Iron', 'Iron:left']);
 });
+
+const ARENA2 = process.env.ARENA2_PATH;
+test('FS8 (ARENA2): a short sword\'s laid frames are keyed apart from its metal\'s long sword\'s, so neither shows the other\'s', { skip: !ARENA2 && 'ARENA2_PATH is not set' }, async () => {
+  const { readForgePng } = await import('../../forgePng.mjs');
+  const { DFPalette } = await import('../../../src/formats/dfPalette.js');
+  const pal = new DFPalette();
+  pal.load(new Uint8Array(readFileSync(join(ARENA2, 'ART_PAL.COL'))));
+  const folder = join(root, 'public/art/studio/forge/WEAPON04/layers');
+  const name = (r, f, layer, look, left, z) => `WEAPON04.CIF_${r}-${f}_${layer}${look ? `_${look}` : ''}${left ? (look ? 'Left' : '_Left') : ''}${z ? '_z' : ''}.png`;
+  const forgeLayer = async (file, r, f, layer, look, { left = false } = {}) => {
+    const at = [look, null].find((l) => existsSync(join(folder, name(r, f, layer, l, left))));
+    return at === undefined ? null : { colour: readForgePng(readFileSync(join(folder, name(r, f, layer, at, left)))), depth: readForgePng(readFileSync(join(folder, name(r, f, layer, at, left, true)))) };
+  };
+  const uploads = new Map();
+  const renderer = { uploadTexture: (kind, key, c32) => { if (!uploads.has(key)) uploads.set(key, c32); return key; } };
+  const art = (t) => loadFpsWeaponArt(async (n) => new Uint8Array(readFileSync(join(ARENA2, n))), pal, renderer, WEAPON_TYPES.LongBlade, ORCISH, sword(t, ORCISH),
+    { customImage: async () => null, forgeImage: async () => null, hand: null, forgeLayer, forgeFirst: false });
+  const long = (await art(WEAPONS.Longsword)).records[1].frames[2];
+  const short = (await art(WEAPONS.Shortsword)).records[1].frames[2];
+  assert.equal(long, `fpw:layers:WEAPON04.CIF:${ORCISH}::1:2`, 'the long sword keyed as every metal is');
+  assert.equal(short, `fpw:layers:WEAPON04.CIF:${ORCISH}:OrcishShort::1:2`);
+  assert.notDeepEqual(uploads.get(short).colors, uploads.get(long).colors, 'each its own picture');
+  assert.equal((await art(WEAPONS.Wakazashi)).records[1].frames[2], short, 'a Wakazashi the short sword');
+});
