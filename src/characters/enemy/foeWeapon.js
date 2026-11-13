@@ -12,7 +12,7 @@ import { forgeStaffArchive, forgeStaffLayerOf } from '../../systems/studioArt/fo
 import { forgeCrossbowArchive, forgeCrossbowLayerOf } from '../../systems/studioArt/forgeCrossbows.js';
 import { studioComposes, studioForgeStrips } from '../../systems/studioArt/studioArt.js';
 import { dressedLook, dressedArchive, foeRunLook, forgetDressed, setFoeHolds, wornByPeople } from '../../systems/studioArt/forgeDressed.js';
-import { forgeMovesArchive, isDressedArchive } from '../../systems/studioArt/forgeMoves.js';
+import { forgeMovesArchive, isDressedArchive, dressedLookArchive, FORGE_MOVES_ARCHIVE } from '../../systems/studioArt/forgeMoves.js';
 import { forgeRaceOf } from '../../systems/studioArt/forgeRaces.js';
 import { addVendorTextures, releaseVendorArchive } from '../../systems/textureReplacement.js';
 import { createWeapon } from '../../combat/enemyEquipment.js';
@@ -133,6 +133,11 @@ export function wieldForgedWeapon(batch, entity, getTexture, composes = studioCo
   return dressBatch(batch, entity, getTexture, composes, dress);
 }
 
+/** The look a billboard's `archive` draws: a class archive's or a dressed look's, its own moves' archive with it.
+ *  @param {number} archive */
+const lookArchive = (archive) => dressedLookArchive(archive) ??
+  (archive > FORGE_MOVES_ARCHIVE && archive <= FORGE_MOVES_ARCHIVE + 511 ? archive - FORGE_MOVES_ARCHIVE : archive);
+
 /** The archive a billboard draws for `entity` (wieldForgedWeapon), moved to once loaded: at once where its stand
  *  loaded it. */
 function dressBatch(/** @type {any} */ batch, /** @type {any} */ entity, /** @type {any} */ getTexture, /** @type {any} */ composes, /** @type {any} */ dress) {
@@ -147,11 +152,12 @@ function dressBatch(/** @type {any} */ batch, /** @type {any} */ entity, /** @ty
   if (target === batch.archive) return batch;
   const moves = dressed != null ? forgeMovesArchive(dressed) : null;
   if (dressed != null && LOADED.get(entity) === dressed && READY.has(entity)) batch.archive = target;
-  const was = batch.archive;
+  const was = lookArchive(batch.archive);
   Promise.resolve()
     .then(() => getTexture(target))
     .then((texture) => {
-      if (!texture || batch.archive !== was || DRESSING.get(batch) !== target) return;
+      // a breath, a run or a war cry moves the batch onto its own moves' archive and back meanwhile: the same look
+      if (!texture || lookArchive(batch.archive) !== was || DRESSING.get(batch) !== target) return;
       batch.archive = target;
       if (moves != null) Promise.resolve(getTexture(moves)).catch(() => {});
     })

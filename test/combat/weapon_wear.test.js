@@ -200,8 +200,8 @@ test('WEAR the left hand\'s frame wears its right-hand twin\'s map in its own gr
   const right = await wearer.worn(frameOf(6, 5, BAND + 5), 1, 2, 'Iron');
   const left = await wearer.worn(frameOf(6, 5, BAND + 5), 1, 2, 'IronLeft');
   const shared = await wearer.worn(frameOf(6, 5, BAND + 5), 1, 2, 'Left');
-  assert.deepEqual(asked, [['WEAPON04.CIF', 1, 2, 'Iron', false], ['WEAPON04.CIF', 1, 2, 'Iron', true], ['WEAPON04.CIF', 1, 2, null, true]],
-    'the twin\'s map, by the twin\'s own name: a left frame is never asked a map of its own');
+  assert.deepEqual(asked, [['WEAPON04.CIF', 1, 2, 'Iron', false], ['WEAPON04.CIF', 1, 2, 'Iron', false], ['WEAPON04.CIF', 1, 2, null, false]],
+    'the twin\'s map, by the twin\'s own name and asked as the twin asks: a left frame is never asked a map of its own');
   assert.deepEqual(changed(frameOf(6, 5, BAND + 5), right), ['1,2']);
   assert.deepEqual(changed(frameOf(6, 5, BAND + 5), left), ['1,2'], 'the same texel, unmirrored: the left frame lies in the right\'s grid');
   assert.deepEqual(changed(frameOf(6, 5, BAND + 5), shared), ['1,2']);

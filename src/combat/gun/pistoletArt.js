@@ -218,7 +218,8 @@ export async function loadPistoletArt(
   const scale = PISTOLET_FEEL.scale; // design pixels per art pixel - NATIVE, times the owner's size
   const type = magic ? WEAPON_TYPES.Pistolet_Magic : WEAPON_TYPES.Pistolet;
   const look = gilded ? ':gilded' : magic ? ':magic' : '';
-  const textures = cropped.map((rgba, i) => renderer.uploadTexture('img', `pistolet${look}:${i}`, toScreenOrder(rgba)));
+  const keyed = `${look}${hand ? `:hand${hand}` : ''}`;   // the gauntlets' hand is drawn into the forged strip
+  const textures = cropped.map((rgba, i) => renderer.uploadTexture('img', `pistolet${keyed}:${i}`, toScreenOrder(rgba)));
   const anchorW = anchor.w * scale,
     anchorH = anchor.h * scale;
   return {
@@ -236,7 +237,7 @@ export async function loadPistoletArt(
     sprint: await loadGunSprint(renderer, 'pistolet', {
       gilded,
       tint: magic ? shimmer : null,
-      key: look,
+      key: keyed,
       hand,
       handDye,
       palette,

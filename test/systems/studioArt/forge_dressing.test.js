@@ -310,6 +310,11 @@ test('PEOPLE7: a peer\'s person is their look\'s body, race, face and kit as equ
   const person = peerPerson(look);
   assert.deepEqual([person.gender, person.race, person.face, person.slots[EQUIP_SLOTS.RightHand].templateIndex], ['female', 'Khajiit', 4, 115]);
   assert.notEqual(personKey({ ...person, face: 5 }), personKey(person), 'another face, another look: its hair');
+  const gun = (rarity) => ({ ...person, slots: Object.assign([], person.slots, { [EQUIP_SLOTS.RightHand]: { templateIndex: 289, material: 4, ...(rarity ? { rarity } : {}) } }) });
+  assert.notEqual(personKey(gun('gilded')), personKey(gun()), 'a Gilded gun is drawn apart: another look');
+  const plate = (set) => ({ ...person, slots: Object.assign([], person.slots, { [EQUIP_SLOTS.ChestArmor]: { templateIndex: 102, material: 0x0200, ...(set ? { set } : {}) } }) });
+  assert.notEqual(personKey(plate('Knights')), personKey(plate()), 'a guild\'s set is drawn apart: another look');
+  assert.equal(personKey(gun()), personKey({ ...gun() }), 'a plain item keeps its key');
   assert.equal(peerPerson(look), person, 'once a look');
   assert.equal(person.kit, personKey(person));
   assert.equal(peerPerson(null), null);

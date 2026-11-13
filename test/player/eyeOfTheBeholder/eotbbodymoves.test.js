@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import LOOKS from '../../../src/systems/studioArt/forgeLooks.json' with { type: 'json' };
 import { spriteMoveOf, jumpFrameOf, crouchAirPoseOf, bodyMoveLift, JUMP_TOP_SPEED, MOVE_LOOP_S } from '../../../src/player/eyeOfTheBeholder/eotbMoves.js';
-import { personRecord, dressedSprite } from '../../../src/player/eyeOfTheBeholder/eotbDressed.js';
+import { personRecord, dressedSprite, dressedSpriteLook } from '../../../src/player/eyeOfTheBeholder/eotbDressed.js';
 import { createDressState } from '../../../src/player/eyeOfTheBeholder/eotbDressState.js';
 import { bodyState, createEotbBody } from '../../../src/player/eyeOfTheBeholder/eotbBody.js';
 import { spriteFor } from '../../../src/player/eyeOfTheBeholder/eotbSprite.js';
@@ -354,4 +354,10 @@ test('EBM16: a stride keeps its own clock at the walk\'s pace, so a weapon drawn
     });
     assert.deepEqual(shown, [0, 1, 2, 3], `${table}: every frame of the run`);
   }
+});
+
+test('EBM17: a dressed look\'s pictures go together, its own moves\' with its class records\', so a peer\'s art store keeps or lets go the whole look', () => {
+  assert.equal(dressedSpriteLook('FD:70000:3:1'), 'FD:70000');
+  assert.equal(dressedSpriteLook('FD:70001:40:2'), 'FD:70000', 'the run, from the own archive beside it');
+  assert.equal(dressedSpriteLook('FD:70003:0:0'), 'FD:70002');
 });

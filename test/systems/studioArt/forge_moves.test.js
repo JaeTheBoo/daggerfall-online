@@ -74,7 +74,9 @@ test('FM3: a forged foe drawn alive a moment ago falls from the view it was seen
   const now = 10_000;
   const fresh = corpseFlatOf(foe(16, 2, now), now, worn);
   assert.deepEqual(fresh, { archive: 39482, record: FORGE_MOVES.death + 2, oneShot: true, fps: FORGE_DEATH_FPS });
-  assert.equal(corpseFlatOf(foe(16, 6, now), now, worn).record, FORGE_MOVES.death + 2, 'a mirrored side: the nearest view');
+  const mirrored = corpseFlatOf(foe(16, 6, now), now, worn);
+  assert.equal(mirrored.record, FORGE_MOVES.death + 2, 'a mirrored side: the nearest view');
+  assert.equal(mirrored.flip, true, 'drawn mirrored, as it stood');
   const late = corpseFlatOf(foe(FRESH_FALL_MS + 1, 1, now), now, worn);
   assert.deepEqual([late.archive, late.record], [39482, FORGE_MOVES.fallen + 1], 'a save\'s body lies fallen');
   const never = { ...foe(0, 0, now), mobile: { ...foe(0).mobile, drivenAt: undefined } };
@@ -106,6 +108,9 @@ test('FM4: a corpse of the forge\'s plays its fall once and holds its last frame
   const loop = [classic.anim.frame];
   for (let i = 0; i < 6; i++) loop.push(classic.anim.tick(1 / 5));
   assert.deepEqual(loop, [0, 1, 2, 3, 4, 0, 1], 'a classic corpse of five frames loops');
+  const mirrored = await mint({ archive: 39482, record: 2, oneShot: true, fps: FORGE_DEATH_FPS, flip: true });
+  assert.ok(mirrored.size.w < 0 && fall.size.w > 0, 'a mirrored fall\'s billboard turned over, its width kept');
+  assert.equal(-mirrored.size.w, fall.size.w);
 });
 
 test('FM5: the studio gives the forge\'s own pictures the class records\' scale, and the texture door answers it', async () => {

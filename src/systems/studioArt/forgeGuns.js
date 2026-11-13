@@ -4,7 +4,6 @@
 // in the right, a brace's with a Pistolet in each. Its records grow to hold them, and its own moves gain the reload.
 // A leaf of forgeDressed.js, which builds the look.
 import { THUNDERLOCK_TEMPLATE, PISTOLET_TEMPLATE } from '../../characters/thunderlockIds.js';
-import { FORGE_MOVES } from './forgeMoves.js';
 
 /** Each gun template's kind, as the forge names its layers. */
 export const GUN_KIND_OF_TEMPLATE = Object.freeze({ [THUNDERLOCK_TEMPLATE]: 'thunderlock', [PISTOLET_TEMPLATE]: 'pistolet' });
@@ -24,9 +23,6 @@ export const GUN_MOVE_FRAMES = Object.freeze({ gunready: 1, gunwalk: 4, gunshot:
 /** The views a forge move is drawn from, front to back. */
 const VIEWS = 5;
 
-/** The reload's first record (its front view) in a gun look's own archive: after the forge's own moves a person's look
- *  carries from its class, the run never among them (forgeDressed.js). */
-export const GUN_RELOAD_RECORD = FORGE_MOVES.swing2h + VIEWS;
 
 /**
  * The layer a gun is held as: its kind in its finish (`_gilded` for a Gilded piece), `_l` in the left fist. The left

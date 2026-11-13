@@ -11,15 +11,19 @@ import { heldKept } from '../../systems/studioArt/forgeHeld.js';
 import { dressedLookOf } from '../../systems/studioArt/forgeDressed.js';
 import { personMove, RIDE_MOVES } from '../../systems/studioArt/forgePersonLook.js';
 import { GUN_MOVES } from '../../systems/studioArt/forgeGuns.js';
-import { FORGE_DEATH_FPS } from '../../systems/studioArt/forgeMoves.js';
+import { FORGE_DEATH_FPS, dressedLookArchive } from '../../systems/studioArt/forgeMoves.js';
 import { isBodyMove, bodyMoveHeld } from '../../systems/studioArt/forgeBodyMoves.js';
 
 /** A dressed picture's key starts so: `FD:<archive>:<record>:<frame>`. */
 const PREFIX = 'FD:';
 /** Whether a sprite key is a dressed picture's. @param {any} key */
 export const isDressedSpriteKey = (key) => typeof key === 'string' && key.startsWith(PREFIX);
-/** A dressed picture's look, whose pictures go together: `FD:<archive>`. @param {string} key */
-export const dressedSpriteLook = (key) => key.split(':').slice(0, 2).join(':');
+/** A dressed picture's look, whose pictures go together: `FD:<archive>`, its class records' archive for its own moves'
+ *  pictures too (the archive beside it), so a peer's art store keeps or lets go the whole look. @param {string} key */
+export const dressedSpriteLook = (key) => {
+  const archive = Number(key.split(':')[1]);
+  return `${PREFIX}${dressedLookArchive(archive) ?? archive}`;
+};
 /** The dressed archive a sprite key draws from, or null for any other key. @param {any} key */
 export const dressedSpriteArchive = (key) => (isDressedSpriteKey(key) ? Number(key.split(':')[1]) : null);
 

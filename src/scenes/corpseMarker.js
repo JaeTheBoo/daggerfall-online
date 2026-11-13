@@ -104,8 +104,8 @@ export function corpseFlatOf(foe, now = globalThis.performance?.now?.() ?? Date.
   const fresh = now - (foe?.mobile?.drivenAt ?? -Infinity) <= FRESH_FALL_MS;
   const move = fresh ? 'death' : 'fallen';
   if (!hasForgeMove(archive, move, worn)) return corpseTextureOf(foe);
-  const { record } = forgeMoveView(move, foe?.mobile?.orientation ?? 0);
-  return { archive: forgeMovesArchive(archive), record, oneShot: true, fps: FORGE_DEATH_FPS };
+  const { record, flip } = forgeMoveView(move, foe?.mobile?.orientation ?? 0);
+  return { archive: forgeMovesArchive(archive), record, oneShot: true, fps: FORGE_DEATH_FPS, ...(flip ? { flip: true } : {}) };
 }
 
 /**
@@ -151,7 +151,9 @@ export async function mintCorpseMarker({
   const pos = collider ? floorLanding(collider, [feet[0], feet[1] + 0.1, feet[2]]) : [feet[0], feet[1], feet[2]];
   uploadRecordFrame(archive, record, 0);
   const size0 = billboardSize(t, record) ?? fallbackSize;
-  const size = sizeScale !== 1 && size0 ? { ...size0, w: size0.w * sizeScale, h: size0.h * sizeScale } : size0; // ELITE FOES
+  const grown = sizeScale !== 1 && size0 ? { ...size0, w: size0.w * sizeScale, h: size0.h * sizeScale } : size0; // ELITE FOES
+  // a side drawn mirrored (MobileUnit's orientations 5-7) falls mirrored, as it stood: a billboard's width turned over
+  const size = corpseTexture.flip && grown ? { ...grown, w: -grown.w } : grown;
   if (centre != null && size) pos[1] += centre - size.h / 2; // DEX5: the shader bottom-anchors, so the base is half a height under the centre
   const batch = renderer.createBillboardBatch(archive, record, size, [[pos[0], pos[1], pos[2]]]);
   // FA1 slice 3: a BARE record plus a frame FIELD - the draw builds

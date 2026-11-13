@@ -209,9 +209,10 @@ export async function loadThunderlockArt(renderer, { fetch: fetchStrip = null, d
   const { frames, anchor, union, muzzle } = set, k = THUNDERLOCK_ART.scale;
   const type = magic ? WEAPON_TYPES.Thunderlock_Magic : WEAPON_TYPES.Thunderlock;
   const look = gilded ? ':gilded' : magic ? ':magic' : '';
+  const keyed = `${look}${hand ? `:hand${hand}` : ''}`;   // the gauntlets' hand is drawn into the forged strip
   // FIELD-GUN3 (Mac, from play: "The sprite is upside down"): HT3's law - drawFpsWeapon ends in drawScreenQuad, whose
   // rect's top takes v0 with no flip at upload, so a decoded PNG keeps its rows (toScreenOrder, never toColor32's flip)
-  const textures = frames.map((rgba, i) => renderer.uploadTexture('img', `thunderlock${look}:${i}`, toScreenOrder(rgba)));
+  const textures = frames.map((rgba, i) => renderer.uploadTexture('img', `thunderlock${keyed}:${i}`, toScreenOrder(rgba)));
   const anchorW = anchor.w * k, anchorH = anchor.h * k;
   return {
     weaponType: type,
@@ -228,7 +229,7 @@ export async function loadThunderlockArt(renderer, { fetch: fetchStrip = null, d
     // FIELD-GUN17: where the barrel ends, as fractions of the UNION box
     muzzle,
     pose: { widthPct: THUNDERLOCK_ART.widthPct, raise: THUNDERLOCK_ART.raise, offset: THUNDERLOCK_ART.offset },
-    sprint: await loadGunSprint(renderer, 'thunderlock', { gilded, tint: magic ? thunderlockShimmer : null, key: look, hand, handDye,
+    sprint: await loadGunSprint(renderer, 'thunderlock', { gilded, tint: magic ? thunderlockShimmer : null, key: keyed, hand, handDye,
       palette, ask, fetch: fetchStrip, decode }),
   };
 }

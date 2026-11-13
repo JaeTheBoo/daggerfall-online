@@ -97,7 +97,7 @@ export const POSE_PLAYS = Object.freeze({ play_lute: 'lute', play_flute: 'flute'
 /** The forge's animation a pose plays: on horseback the mounted idle. */
 export const POSE_ANIM = Object.freeze({ ride: 'horseidle' });
 /** Each animation's frames (layers.py ANIMS) that a placed person may take. */
-export const POSE_FRAMES = Object.freeze({ idle: 1, idle_staff: 1, horseidle: 4, play_lute: 4, play_flute: 4,
+export const POSE_FRAMES = Object.freeze({ idle: 1, idle_staff: 1, horseidle: 1, play_lute: 4, play_flute: 4,
   play_recorder: 4, play_tambourine: 4, crouch: 1, sit: 1, sit_ground: 1, kneel: 1, beg: 1, lie: 1, lean_cane: 1, serve: 1,
   carry: 1, pray: 1, gesture: 1, hold: 1, drink: 1, dance: 6, juggle: 6, smith: 4, sweep: 4, charm: 4 });
 /** The poses a role in armour or with a weapon is drawn in: standing, whatever its picture. */
@@ -204,7 +204,8 @@ export function standingLook(kind, rec, looks = LOOKS) {
   const hair = standingHairOf(body, kind.race, kind.seed, worn);
   return { body, race: kind.race, gear: [...gear, ...props], dyes, weapon: held, records: [], own: [], anim, frames,
     ...(hair && drawn[hair.layer]?.includes(anim) ? { hair } : {}),
-    keys: standingKeysOf(frames, POSE_FRAMES[/** @type {keyof typeof POSE_FRAMES} */ (anim)] ?? 1) };
+    // the pose's frames as its body's strip draws them, a key past them reading the next picture's rows
+    keys: standingKeysOf(frames, looks.bodies?.[body]?.anims?.[anim]?.frames ?? POSE_FRAMES[/** @type {keyof typeof POSE_FRAMES} */ (anim)] ?? 1) };
 }
 
 /** Whether the studio holds every strip a look stacks in its pose, a beast's own body among them.

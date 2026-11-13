@@ -86,9 +86,16 @@ test('FS5: every first-person frame of the sword has the short make\'s layers an
     }
   }
   const doll = join(root, 'public', 'art', 'studio', 'forge', 'doll');
+  const fits = JSON.parse(readFileSync(join(FORGE, 'specs', 'doll-weapons.json'), 'utf8'));
   for (const archive of [233, 234]) {
-    for (const record of [19, 20, 26, 27]) assert.ok(existsSync(join(doll, `${archive}_${record}-0_Orcish.png`)), `${archive}_${record}`);
+    for (const record of [19, 20, 26, 27]) {
+      assert.ok(existsSync(join(doll, `${archive}_${record}-0_Orcish.png`)), `${archive}_${record}`);
+      // the picture is the short sword only where the record is a short blade's and the renderer builds those short
+      assert.ok(SHORT_BLADES.has(fits[archive][record].template), `${archive}_${record}: a short blade's record`);
+    }
   }
+  assert.match(pythonSource('dollrender.py'), /short=fit\.get\('template'\) in dollweapons\.SHORT_BLADES/, 'the doll builds a short blade short');
+  assert.match(pythonSource('dollweapons.py'), /^SHORT_BLADES = \(116, 117\)/m);
 });
 
 test('FS6: both bodies draw each short sword in every animation they draw its metal\'s long sword in, its strips in the studio', () => {

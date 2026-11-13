@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import LOOKS from '../../../src/systems/studioArt/forgeLooks.json' with { type: 'json' };
-import { setStandingFactions, standingKind, standingLook, standingArchive, standingDoor, standingHairOf, _resetStanding }
+import { setStandingFactions, standingKind, standingLook, standingArchive, standingDoor, standingHairOf, _resetStanding, POSE_FRAMES }
   from '../../../src/systems/studioArt/forgeStanding.js';
 import { FORGE_PEOPLE_ARCHIVE, isForgePeopleArchive, setForgePeopleDoor } from '../../../src/systems/studioArt/forgePeopleIds.js';
 import { layerPath, layersOf } from '../../../src/systems/studioArt/forgeLayers.js';
@@ -145,4 +145,16 @@ test('FPE6: a placed person\'s look wears the hair only where the studio draws i
     const empty = { ...LOOKS, bodies: { ...LOOKS.bodies, [look.body]: { ...LOOKS.bodies[look.body], layers: Object.fromEntries(Object.entries(drawn).filter(([l]) => !l.startsWith('hair_'))) } } };
     assert.equal(standingLook(kind, rec, empty).hair, undefined, 'no hair before its strips are drawn');
   }
+});
+
+test('FPE7: each pose\'s frames are its strip\'s, so a record spread over them never reads past it: the mounted idle is one', () => {
+  for (const [anim, frames] of Object.entries(POSE_FRAMES)) {
+    for (const body of ['male', 'female']) {
+      const drawn = LOOKS.bodies[body].anims[anim]?.frames;
+      if (drawn != null) assert.equal(frames, drawn, `${body} ${anim}: ${frames} against its strip's ${drawn}`);
+    }
+  }
+  const rider = standingLook({ role: 'commoner', female: false, race: 'breton', seed: 1 }, [4, 'ride']);
+  assert.equal(rider.anim, 'horseidle');
+  assert.deepEqual(rider.keys, [0, 0, 0, 0], 'four frames of the record, each the one picture');
 });

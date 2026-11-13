@@ -183,7 +183,14 @@ test('PL7: a worn frame keeps its place; a left layer is worn by its twin layer\
   const asked = [];
   const wearer = weaponWearer('WEAPON04.CIF', palette, { tier: 2, ask: async (...a) => { asked.push(a.slice(3)); return null; } });
   await wearer.worn(frame, 1, 2, 'IronLeft', { layer: true });
-  assert.deepEqual(asked, [['Iron', { layer: true, exact: true }]], 'its right twin\'s layer map, exactly');
+  await wearer.worn(frame, 1, 2, 'Iron', { layer: true });
+  assert.deepEqual(asked, [['Iron', { layer: true }], ['Iron', { layer: true }]], 'its right twin\'s layer map, asked as the twin asks');
+  // steel has no layer of its own: the shared layer's map, the right hand's and the left's alike
+  const shared = async (file, record, frame, set, how) => (how?.exact ? null : map);
+  const steel = weaponWearer('WEAPON04.CIF', palette, { tier: 3, ask: shared });
+  const right = await steel.worn(frame, 1, 2, 'Steel', { layer: true }), left = await steel.worn(frame, 1, 2, 'SteelLeft', { layer: true });
+  assert.notDeepEqual(right.data, frame.data, 'the right hand worn');
+  assert.deepEqual(left.data, right.data, 'the left hand worn as the right');
 });
 
 test('PL8: the studio reads a frame\'s PNG place, and serves a layer\'s left twin as exactly its own layer\'s', async () => {

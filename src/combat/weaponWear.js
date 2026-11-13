@@ -207,9 +207,9 @@ export function weaponWearer(file, palette, { tier = 0, metal = null, ask = forg
     if (!bitmap) return bitmap;
     const left = typeof set === 'string' && set.endsWith(LEFT_HAND);
     const twin = left ? set.slice(0, -LEFT_HAND.length) || null : set;
-    const asked = new Promise((resolve) =>
-      resolve(ask(file, record, frame, twin, left ? { ...how, exact: true } : how)),
-    ); // a left layer's, its twin layer's map
+    // a left layer's, its twin layer's map, asked as the twin asks: a make with no layer of its own (steel) falls back
+    // to the shared one's, on both hands
+    const asked = new Promise((resolve) => resolve(ask(file, record, frame, twin, how)));
     const map = await asked.catch(() => null);
     return wearFrame(bitmap, map, { tier, metal, palette });
   };

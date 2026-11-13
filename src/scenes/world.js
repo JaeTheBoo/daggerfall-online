@@ -26720,7 +26720,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     // the bit is what the rider's own sprite shows: EOTB's chooseTable over the same motion bag (a speed past
     // GALLOP_SPEED), and the others draw the table this player sees
     const riding = (modes?.mode ?? 'exterior') === 'exterior' && isRiding(player.transportMode);
-    const mv = !moved ? 0 : riding ? (chooseTable({ riding: true, stopped: false, moveSpeed: tableMoveSpeed(player.moveForward, player.moveStrafe, player.moveSpeed) }) === 'GallopHorse' ? 2 : 1) : (player.isRunning ? 2 : 1);
+    const mv = !moved ? 0 : riding ? (chooseTable({ riding: true, stopped: false, moveSpeed: tableMoveSpeed(player.moveForward, player.moveStrafe, player.moveSpeed) }) === 'GallopHorse' ? 2 : 1) : (player.isRunning && !player.swimming && !player.levitating ? 2 : 1);   // the run shown as mine is (eotbMoves.js): never swimming or aloft, where the motor keeps the last run flag
     // MAC7 #1 (Mac: "no weapons"): the drawn flag and the swing ride the pose - the peers' bodies draw and swing off them;
     // MAC7 #2: the bow's hold (wd 2 while the machine sits in StrikeUp - BowDrawback's draw), the arrow, the spell stance, the cast
     // AUDIT WORLD C1: the MODE's rig - world.js's own is never stepped indoors or underground, so a peer in a

@@ -9,6 +9,10 @@ import { isChain, isLeather, plateMetal } from '../systems/armorMaterials.js';
 import { armorDyeColor } from '../systems/item/itemDye.js';
 import { MATERIAL_NAMES } from '../systems/item/itemInfo.js';
 import { GAUNTLETS_TEMPLATE } from './technique/techniqueRoster.js';
+import { GUILD_SETS } from '../systems/guildSets.js';
+
+/** Each guild's set by its name in any case, as the forge names its frames. */
+const GUILD_OF = new Map(GUILD_SETS.map((set) => [set.toLowerCase(), set]));
 
 /** WEAPON10.CIF's kicks (StrikeDown, StrikeLeft, StrikeUp); every other record is a punch. */
 export const KICK_RECORDS = Object.freeze([1, 3, 6]);
@@ -17,13 +21,15 @@ export { GAUNTLETS_TEMPLATE };
 export const BOOTS_TEMPLATE = 108;
 
 /**
- * A worn piece's set as the forge names its frames: its plate metal's name, `Leather` or `Chain`; null for no piece, a
- * piece of another template, or a material past the forge's sets.
+ * A worn piece's set as the forge names its frames: a guild's own (`set`), its plate metal's name, `Leather` or
+ * `Chain`; null for no piece, a piece of another template, or a material past the forge's sets.
  * @param {any} item @param {number} template
  * @returns {string | null}
  */
 export function armourSetOf(item, template) {
   if (!item || item.templateIndex !== template) return null;
+  const guild = item.set != null ? GUILD_OF.get(String(item.set).toLowerCase()) : null;
+  if (guild) return guild;   // a guild's own set, as third person draws it (forgeWardrobe.js armourSet)
   const material = item.material ?? 0;
   if (isLeather(material)) return 'Leather';
   if (isChain(material)) return 'Chain';
@@ -45,9 +51,10 @@ export function fistArmourOf(slots) {
 /** What an atlas of the fists is cached by: the sets they wear. @param {ReturnType<typeof fistArmourOf>} armour */
 export const fistArmourKey = (armour) => `${armour.hand ?? ''}/${armour.foot ?? ''}`;
 
-/** The sets drawn in their own colours: leather and chain have no metal to dye, and the band is steel's already (the
- *  first-person weapon leaves steel undyed for the same reason). Their dye, Unchanged, would read as silver's. */
-const UNDYED = new Set(['Leather', 'Chain', 'Steel']);
+/** The sets drawn in their own colours: a guild's is its own, leather and chain have no metal to dye, and the band is
+ *  steel's already (the first-person weapon leaves steel undyed for the same reason). Their dye, Unchanged, would read
+ *  as silver's. */
+const UNDYED = new Set(['Leather', 'Chain', 'Steel', ...GUILD_SETS]);
 
 /**
  * The set a record of the fists wears and the dye its metal takes (null: none), or null to keep the atlas's own.

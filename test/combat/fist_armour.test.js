@@ -128,6 +128,19 @@ test('FA2: the worn gauntlets\' and boots\' sets, by template and material, read
   assert.deepEqual(fistArmourOf(undefined), { hand: null, foot: null, handMaterial: null, footMaterial: null });
 });
 
+test('FA7: a guild\'s gauntlets and boots wear the guild\'s own set in first person, undyed, as third person draws them', () => {
+  for (const guild of GUILD_SETS) {
+    assert.equal(armourSetOf({ ...piece(GAUNTLETS_TEMPLATE, ARMOR_MATERIAL.Steel), set: guild }, GAUNTLETS_TEMPLATE), guild);
+    assert.equal(armourSetOf({ ...piece(BOOTS_TEMPLATE, ARMOR_MATERIAL.Iron), set: guild.toLowerCase() }, BOOTS_TEMPLATE), guild, 'its name in any case');
+  }
+  assert.equal(armourSetOf({ ...piece(GAUNTLETS_TEMPLATE, ARMOR_MATERIAL.Elven), set: 'nobody' }, GAUNTLETS_TEMPLATE), 'Elven', 'no guild: its metal');
+  const slots = [];
+  slots[EQUIP_SLOTS.Gloves] = { ...piece(GAUNTLETS_TEMPLATE, ARMOR_MATERIAL.Steel), set: 'Knights' };
+  assert.deepEqual(fistRecordLook(fistArmourOf(slots), 0), { set: 'Knights', dye: null }, 'its own colours');
+  const drawn = readdirSync(join(root, 'public', 'art', 'studio', 'forge', 'WEAPON04', 'layers'));
+  for (const guild of GUILD_SETS) assert.ok(drawn.some((f) => f.endsWith(`_hand_${guild}.png`)), `${guild}: its hands drawn`);
+});
+
 test('FA3: a kick shows the boots\' set and dye, a punch the gauntlets\'; nothing worn, the frames as they were', () => {
   const slots = [];
   slots[EQUIP_SLOTS.Gloves] = piece(GAUNTLETS_TEMPLATE, ARMOR_MATERIAL.Daedric);

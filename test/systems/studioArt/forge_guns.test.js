@@ -15,10 +15,9 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { THUNDERLOCK_TEMPLATE, PISTOLET_TEMPLATE } from '../../../src/characters/thunderlockIds.js';
 import { EQUIP_SLOTS } from '../../../src/systems/equip.js';
-import { GUN_MOVES, GUN_MOVE_FRAMES, GUN_RELOAD_RECORD, forgeGunLayerOf, forgeGunHoldOf, gunMoveOf, gunGrow, offAnims } from '../../../src/systems/studioArt/forgeGuns.js';
+import { GUN_MOVES, GUN_MOVE_FRAMES, forgeGunLayerOf, forgeGunHoldOf, gunMoveOf, gunGrow, offAnims } from '../../../src/systems/studioArt/forgeGuns.js';
 import { dressedLook, dressedWhole, dressedKey, heldWeaponLayer } from '../../../src/systems/studioArt/forgeDressed.js';
 import { layersOf, layerPath, recordCanvas, composeFrame } from '../../../src/systems/studioArt/forgeLayers.js';
-import { FORGE_MOVES } from '../../../src/systems/studioArt/forgeMoves.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const forge = (/** @type {string} */ file) => readFileSync(join(root, 'tools/sprite-forge', file), 'utf8');
@@ -66,8 +65,6 @@ test('GN3: every move, layer and frame count the game names is one the forge mak
   const sheaths = forge('sheaths.py');
   for (const name of ["f'sheath_pistolet{_finish(f)}{h}'", "'scabbard_pistolet', 'scabbard_pistolet_l'", "f'sheath_thunderlock{_finish(f)}'",
     "f'{s}_sword_l'", "f'{s}_dagger_{m.lower()}_l'"]) assert.ok(sheaths.includes(name), name);
-  assert.equal(GUN_RELOAD_RECORD, Math.max(...Object.entries(FORGE_MOVES).filter(([move]) => move !== 'run').map(([, at]) => at)) + 5,
-    'after every one of the forge\'s own moves a person carries from its class, five views each');
 });
 
 /** An index of the test's own: one body, the class records and the guns' moves, each a cell of its own. */
@@ -104,7 +101,7 @@ test('GN4: a dressed look holding the Thunderlock plays its moves in the class r
   assert.deepEqual(look.records[2].keys, [0, 1, 3, 4, 5], 'the guard\'s five-frame attack keeps its keys');
   assert.equal(look.records[3], TINY.looks[488].records[3], 'the hurt as it was');
   assert.deepEqual(look.own.slice(1).map((rec) => [rec.anim, rec.view, rec.frames]), [0, 1, 2, 3, 4].map((view) => ['gunreload', view, 4]));
-  assert.equal(look.own.length, 1 + 5, `its reload at record ${GUN_RELOAD_RECORD} of an own archive that holds the forge's five`);
+  assert.equal(look.own.length, 1 + 5, 'its reload after the own moves it carries: a person finds it by its name (personMove)');
   assert.deepEqual(look.gear, [], 'the gun in the hands: nothing slung');
   const plain = dressedLook(488, rightOf(gun(THUNDERLOCK_TEMPLATE)), { looks: TINY });
   assert.equal(plain.weapon, 'thunderlock');

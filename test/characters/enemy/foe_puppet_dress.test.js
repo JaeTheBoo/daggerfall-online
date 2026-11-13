@@ -85,3 +85,18 @@ test('PD2: a copy is dressed when its owner\'s kit comes, again when the kit or 
   assert.equal(dressed.length, 3);
   assert.deepEqual(copy.entity.items, [], 'still no loot');
 });
+
+test('PD9: a copy\'s kit lands while the copy breathes or runs: its own moves\' archive is its look, and the dress is kept', async () => {
+  const entity = { items: [] };
+  puppetEntity(entity);
+  const batch = { archive: 488 };
+  const getTexture = (archive) => new Promise((done) => setTimeout(() => done({ archive }), 5));
+  const dressing = { composes: () => true, dress: () => DRESSED_ARCHIVE };
+  wieldForgedWeapon(batch, entity, getTexture, dressing.composes, dressing.dress);
+  const foe = { batch, entity, _mwWornWire: [], _mwWornWireKey: 'kit' };
+  batch.archive = 39488;   // mid-breath: the class archive's own moves
+  puppetGear(foe, {}, getTexture, dressing);
+  batch.archive = 488;   // it swings: the class archive again
+  await new Promise((done) => setTimeout(done, 30));
+  assert.equal(batch.archive, DRESSED_ARCHIVE, 'dressed in its owner\'s kit');
+});

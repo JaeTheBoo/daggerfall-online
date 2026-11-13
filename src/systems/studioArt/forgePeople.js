@@ -67,7 +67,8 @@ export function personKey(person) {
   const slots = person.slots ?? [];
   for (let slot = 0; slot < slots.length; slot++) {
     const item = slots[slot];
-    if (item) out += `|${slot}:${item.templateIndex}:${item.material ?? ''}:${item.dye ?? ''}:${item.variant ?? ''}`;
+    // a Gilded finish and a guild's set are drawn as layers of their own (forgeGuns.js, forgeWardrobe.js armourSet)
+    if (item) out += `|${slot}:${item.templateIndex}:${item.material ?? ''}:${item.dye ?? ''}:${item.variant ?? ''}${item.rarity === 'gilded' ? ':g' : ''}${item.set != null ? `:s${item.set}` : ''}`;
   }
   return out;
 }
