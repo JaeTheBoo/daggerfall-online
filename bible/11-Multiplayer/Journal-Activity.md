@@ -104,6 +104,12 @@ Activity's launcher entry. The deploy names it `/journal` (`tools/discordModComm
 summary says which steps are still the Portal's. Each hour the service reads whether the entry is there
 (`pdaTerminal.js` `checkActivity`). Once it is, the Courier's first press opens the book (LAUNCH_ACTIVITY).
 
+That press opens the Activity in the Courier's own channel, and Discord refuses a member without Use Activities
+there. The service makes that channel read-only, so each deploy gives @everyone's overwrite there Use Activities when
+it lacks it, every other bit kept (`tools/discordModCommands.mjs` `courierActivities`). The bot's role needs Manage
+Roles and Use Activities to give it. Without them, the deploy's summary says so; a person can also tick Use
+Activities for @everyone in the channel's Permissions.
+
 ## Rules
 
 - No typed commands; every act is the book's own (the owner).

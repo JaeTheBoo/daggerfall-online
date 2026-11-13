@@ -24,7 +24,7 @@ const VIEW = 1n << 10n, SEND = 1n << 11n, EMBED = 1n << 14n, ADMIN = 1n << 3n;
 const CARDS = String(VIEW | SEND | EMBED);
 
 /** A Discord that answers each path as told, and keeps every call. */
-const fakeDiscord = ({ app = { id: APP, bot: { id: BOT }, verify_key: KEY, interactions_endpoint_url: null }, channel = { id: CHANNEL, guild_id: GUILD, permission_overwrites: [] }, roles = [{ id: GUILD, permissions: '0' }, { id: BOT_ROLE, permissions: CARDS }], member = { roles: [BOT_ROLE] }, patch = [200], put = 200, chanStatus = 200, globals = [] } = {}) => {
+const fakeDiscord = ({ app = { id: APP, bot: { id: BOT }, verify_key: KEY, interactions_endpoint_url: null }, channel = { id: CHANNEL, guild_id: GUILD, permission_overwrites: [] }, roles = [{ id: GUILD, permissions: '0' }, { id: BOT_ROLE, permissions: CARDS }], member = { roles: [BOT_ROLE] }, patch = [200], put = 200, chanStatus = 200, globals = [], guildChannels = [], permPut = 204 } = {}) => {
   const calls = [];
   const patches = [...patch];
   const answer = (status, json) => ({ ok: status >= 200 && status < 300, status, text: async () => (json === undefined ? '' : JSON.stringify(json)) });
@@ -41,6 +41,10 @@ const fakeDiscord = ({ app = { id: APP, bot: { id: BOT }, verify_key: KEY, inter
     if (path === `/applications/${APP}/commands` && init.method === 'GET') return answer(200, globals);
     if (path.startsWith(`/applications/${APP}/commands/`) && init.method === 'PATCH') return answer(200, { ...globals.find((g) => path.endsWith(g.id)), ...JSON.parse(init.body) });
     if (path === `/guilds/${GUILD}/roles`) return answer(200, roles);
+    if (path === `/guilds/${GUILD}/channels` && init.method === 'GET') return answer(200, guildChannels);
+    const listed = guildChannels.find((c) => path === `/channels/${c.id}`);
+    if (listed && init.method === 'GET') return answer(200, listed);
+    if (/^\/channels\/\d+\/permissions\/\d+$/.test(path) && init.method === 'PUT') return answer(permPut, permPut === 204 ? undefined : { message: 'Missing Permissions', code: 50013 });
     if (path === `/guilds/${GUILD}/members/${BOT}`) return answer(200, { user: { id: BOT }, ...member });
     return answer(404, { message: 'Unknown' });
   };
@@ -223,4 +227,50 @@ test('JOURNAL-ACTIVITY: Activities on - the launcher entry Discord made is found
   assert.match(setupReport(done, DOOR).lines.join('\n'), /the journal's Activity: on, launched as `\/journal`/);
   const again = fakeDiscord({ globals: [{ id: '999999999999999992', type: 4, name: ENTRY_NAME, description: ENTRY_DESCRIPTION, handler: 2 }] });
   assert.equal((await discordSetup(args(again))).activity.renamed, false, 'named already: left alone');
+});
+
+test('JOURNAL-ACTIVITY: the Courier\'s channel - @everyone without Use Activities there is given it on its overwrite, every other bit kept; one that has it is left alone; a bot that cannot give it is said, never red', async () => {
+  const { USE_ACTIVITIES } = await import('../../tools/discordModCommands.mjs');
+  const { TERMINAL_CHANNEL_NAME } = await import('../../server-account/src/pdaTerminal.js');
+  const HISTORY = 1n << 16n, REACT = 1n << 6n, MANAGE_ROLES = 1n << 28n;
+  const COURIER = '666666666666666601';
+  const on = [{ id: '999999999999999992', type: 4, name: 'journal', description: 'x', handler: 2 }];
+  const readOnly = (deny = SEND | REACT) => ({ id: COURIER, type: 0, name: TERMINAL_CHANNEL_NAME, guild_id: GUILD, permission_overwrites: [{ id: GUILD, type: 0, allow: String(VIEW | HISTORY), deny: String(deny) }] });
+  const able = [{ id: GUILD, permissions: '0' }, { id: BOT_ROLE, permissions: String(VIEW | SEND | EMBED | MANAGE_ROLES | USE_ACTIVITIES) }];
+  const grants = (d) => d.calls.filter((c) => c.method === 'PUT' && c.url.includes('/permissions/'));
+  // the service's read-only channel, the server's @everyone without Use Activities: given, and nothing else changed
+  const d = fakeDiscord({ globals: on, roles: able, guildChannels: [{ id: '666666666666666600', type: 2, name: TERMINAL_CHANNEL_NAME }, readOnly(SEND | REACT | USE_ACTIVITIES)] });
+  const done = await discordSetup(args(d));
+  assert.deepEqual(done.courier, { channel: COURIER, open: true, granted: true });
+  assert.equal(grants(d).length, 1);
+  assert.match(grants(d)[0].url, new RegExp(`/channels/${COURIER}/permissions/${GUILD}$`), "@everyone's overwrite, on the text channel of that name");
+  assert.deepEqual(JSON.parse(grants(d)[0].body), { type: 0, allow: String(VIEW | HISTORY | USE_ACTIVITIES), deny: String(SEND | REACT) }, 'read-only still: only the one bit moves');
+  const report = setupReport(done, DOOR);
+  assert.equal(report.error, null);
+  assert.match(report.lines.join('\n'), /the Courier: everyone may open the journal in its channel \(Use Activities given to @everyone there now\)/);
+  // the server's @everyone already holds it: nothing asked
+  const held = fakeDiscord({ globals: on, roles: [{ id: GUILD, permissions: String(USE_ACTIVITIES) }, able[1]], guildChannels: [readOnly()] });
+  assert.deepEqual((await discordSetup(args(held))).courier, { channel: COURIER, open: true, granted: false });
+  assert.equal(grants(held).length, 0);
+  // a bot that cannot give it: named, nothing asked, never red
+  const weak = fakeDiscord({ globals: on, guildChannels: [readOnly()] });
+  const weakDone = await discordSetup(args(weak));
+  assert.deepEqual(weakDone.courier, { channel: COURIER, open: false, lacks: ['Manage Roles', 'Use Activities'] });
+  assert.equal(grants(weak).length, 0);
+  const weakReport = setupReport(weakDone, DOOR);
+  assert.equal(weakReport.error, null, 'the cards still post, so the deploy is not red');
+  assert.match(weakReport.lines.join('\n'), /cannot open the journal from its card - the bot lacks Manage Roles, Use Activities to give it - give its role those permissions; or tick Use Activities for @everyone/);
+  // Discord's refusal is said in its words
+  const refused = fakeDiscord({ globals: on, roles: able, guildChannels: [readOnly()], permPut: 403 });
+  assert.match((await discordSetup(args(refused))).courier.why, /giving @everyone Use Activities in the Courier's channel: Discord said 403/);
+  // DISCORD_TERMINAL_CHANNEL names the channel; with no Courier yet, that is said; with the Activity off, nothing is asked
+  const named = fakeDiscord({ globals: on, roles: able, guildChannels: [{ ...readOnly(), id: '666666666666666602', name: 'elsewhere' }] });
+  assert.equal((await discordSetup(args(named, { terminal: '666666666666666602' }))).courier.granted, true);
+  assert.ok(!named.calls.some((c) => c.url.endsWith(`/guilds/${GUILD}/channels`)), 'read by its id, not looked for by name');
+  const none = await discordSetup(args(fakeDiscord({ globals: on, roles: able })));
+  assert.deepEqual(none.courier, { channel: null });
+  assert.match(setupReport(none, DOOR).lines.join('\n'), /no #dfo-courier channel yet/);
+  const off = fakeDiscord({ roles: able, guildChannels: [readOnly()] });
+  assert.equal((await discordSetup(args(off))).courier, undefined);
+  assert.ok(!off.calls.some((c) => c.url.includes('/channels') && c.url.includes(GUILD)), 'the Activity off: no channel read or changed');
 });
