@@ -72,6 +72,14 @@ jobs:
       account_version: ${{ steps.account.outputs.version }}
       account_base: ${{ steps.account.outputs.base }}
     steps:
+      # Three checkouts, four builds and the 1.5 GB tar Pages uploads outgrow a hosted runner's free disk, and a runner
+      # out of disk dies mid-upload without an error. The toolchains this job never uses go first; the room is logged.
+      - name: Make room on the runner
+        run: |
+          df -h / | tail -1
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/share/boost || true
+          df -h / | tail -1
+
       - name: Checkout production
         uses: actions/checkout@v4
         with:
@@ -210,6 +218,10 @@ jobs:
           cp -a next/dist/. site/preview/next/
 
       - uses: actions/configure-pages@v5
+      - name: The room left for the upload
+        run: |
+          df -h / | tail -1
+          du -sh site
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
