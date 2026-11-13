@@ -1,0 +1,43 @@
+{
+ "runs": [
+  {
+   "body": "male",
+   "set": "wardrobe",
+   "material": null,
+   "layers": [
+    "eodoric_drape",
+    "loincloth_drape",
+    "short_tunic_drape"
+   ],
+   "anims": [
+    "climb",
+    "crouch_idle",
+    "crouch_walk",
+    "jump",
+    "mantle",
+    "run",
+    "vault"
+   ],
+   "cost": 1440.0
+  },
+  {
+   "body": "female",
+   "set": "wardrobe",
+   "material": null,
+   "layers": [
+    "anticlere_surcoat_drape",
+    "dwynnen_surcoat_drape"
+   ],
+   "anims": [
+    "climb",
+    "crouch_idle",
+    "crouch_walk",
+    "jump",
+    "mantle",
+    "run",
+    "vault"
+   ],
+   "cost": 960.0
+  }
+ ]
+}

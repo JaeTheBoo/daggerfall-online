@@ -1,0 +1,43 @@
+{
+ "runs": [
+  {
+   "body": "male",
+   "set": "wardrobe",
+   "material": null,
+   "layers": [
+    "formal_tunic_plated",
+    "short_skirt_plated"
+   ],
+   "anims": [
+    "climb",
+    "crouch_idle",
+    "crouch_walk",
+    "jump",
+    "mantle",
+    "run",
+    "vault"
+   ],
+   "cost": 960.0
+  },
+  {
+   "body": "female",
+   "set": "wardrobe",
+   "material": null,
+   "layers": [
+    "eodoric_plated",
+    "loincloth_plated",
+    "short_tunic_plated"
+   ],
+   "anims": [
+    "climb",
+    "crouch_idle",
+    "crouch_walk",
+    "jump",
+    "mantle",
+    "run",
+    "vault"
+   ],
+   "cost": 1440.0
+  }
+ ]
+}

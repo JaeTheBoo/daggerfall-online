@@ -1,0 +1,86 @@
+{
+ "runs": [
+  {
+   "body": "male",
+   "set": "wardrobe",
+   "material": null,
+   "layers": [
+    "reversible_tunic_plated",
+    "wrap_plated"
+   ],
+   "anims": [
+    "climb",
+    "crouch_idle",
+    "crouch_walk",
+    "jump",
+    "mantle",
+    "run",
+    "vault"
+   ],
+   "cost": 960.0
+  },
+  {
+   "body": "female",
+   "set": "wardrobe",
+   "material": null,
+   "layers": [
+    "formal_tunic_plated",
+    "short_skirt_plated"
+   ],
+   "anims": [
+    "climb",
+    "crouch_idle",
+    "crouch_walk",
+    "jump",
+    "mantle",
+    "run",
+    "vault"
+   ],
+   "cost": 960.0
+  },
+  {
+   "body": "male",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "shield_round_adamantium",
+    "shield_round_daedric",
+    "shield_round_dwarven",
+    "shield_round_ebony",
+    "shield_round_elven",
+    "shield_round_iron",
+    "shield_round_mithril",
+    "shield_round_orcish",
+    "shield_round_plain",
+    "shield_round_silver",
+    "shield_round_steel"
+   ],
+   "anims": [
+    "run"
+   ],
+   "cost": 99.0
+  },
+  {
+   "body": "female",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "shield_round_adamantium",
+    "shield_round_daedric",
+    "shield_round_dwarven",
+    "shield_round_ebony",
+    "shield_round_elven",
+    "shield_round_iron",
+    "shield_round_mithril",
+    "shield_round_orcish",
+    "shield_round_plain",
+    "shield_round_silver",
+    "shield_round_steel"
+   ],
+   "anims": [
+    "run"
+   ],
+   "cost": 99.0
+  }
+ ]
+}
