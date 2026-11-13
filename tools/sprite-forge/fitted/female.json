@@ -2509,7 +2509,6 @@
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
-   "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
@@ -2585,6 +2584,7 @@
    "casual_dress_drape",
    "mage_gloves",
    "sandals",
+   "scabbard_dagger_ebony_l",
    "toga_plated",
    "wrap_drape"
   ]
@@ -15927,6 +15927,8 @@
    "casual_dress_drape",
    "mage_gloves",
    "sandals",
+   "scabbard_dagger_ebony_l",
+   "sheath_crossbow_iron",
    "toga_plated",
    "wrap_drape"
   ],
@@ -16181,7 +16183,6 @@
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
-   "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
@@ -16193,7 +16194,6 @@
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
-   "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
    "sheath_crossbow_steel",
