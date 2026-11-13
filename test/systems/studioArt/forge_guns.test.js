@@ -58,7 +58,7 @@ test('GN3: every move, layer and frame count the game names is one the forge mak
   const play = forge('gunplay.py');
   for (const [move, frames] of Object.entries(GUN_MOVE_FRAMES)) assert.match(play, new RegExp(`'${move}': ${frames}\\b`), move);
   for (const hold of Object.values(GUN_MOVES)) for (const move of Object.values(hold)) if (move) assert.ok(move in GUN_MOVE_FRAMES, move);
-  assert.match(forge('layers.py'), /\*\*gunplay\.GUNPLAY\}/, 'the layers play them');
+  assert.match(forge('layers.py'), /^ANIMS = \{[^}]*\*\*gunplay\.GUNPLAY\b/m, 'the layers play them');
   const guns = forge('guns3p.py');
   assert.match(guns, /^FINISH = \{\n\s+'plain': \{/m);
   assert.match(guns, /\n\s+'gilded': \{/);

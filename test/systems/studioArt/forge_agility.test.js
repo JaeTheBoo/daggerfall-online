@@ -30,8 +30,9 @@ const IN_HAND = /^(axe|sword|bow|staff|spark|lute|flute|recorder|tambourine)$|^(
 const PUT_AWAY = /^(sheath_|slung_shield_)|^quiver$/;
 /** An empty sheath, while its blade is in the fist. */
 const EMPTY = /^scabbard_(?!pistolet)/;
-/** Never part of a person's walk on foot: the horse, a placed person's prop. */
-const NOT_WORN = /^(horse|prop_)/;
+/** Never part of a person's walk on foot: the horse, a placed person's prop; nor in a body's move, the right hip's empty
+ *  Pistolet holster, worn only while the Pistolet is in hand, which no body move draws (sheaths.py `anims_of`). */
+const NOT_WORN = /^(horse|prop_)|^scabbard_pistolet$/;
 
 test('AG1: each move is drawn on both grown bodies with its frames, the bare body in every one', () => {
   assert.deepEqual(MOVES.map(([m]) => m).sort(), [...HELD, ...BARE].sort(), 'every move is held or bare');

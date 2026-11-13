@@ -165,7 +165,9 @@ export function ownOnRecord(look, rec, looks = LOOKS) {
 /** The box every layer a look stacks in `anim` fills, about the body's root: its canvas, and the root's place on it. */
 export function lookCell(look, anim, looks = LOOKS) {
   let left = 0, top = 0, right = 0, low = 0;
-  for (const layer of ['body', ...layersOf(look, anim, looks)]) {
+  const stacked = layersOf(look, anim, looks);
+  // a beast's own body stands in for the bare one, whose cell may reach past it
+  for (const layer of stacked.length ? stacked : ['body']) {
     const { cell, root } = layerCellOf(looks, look.body, layer, anim);
     left = Math.max(left, root[0]);
     top = Math.max(top, root[1]);

@@ -122,8 +122,18 @@ test('BM7: the key moves with the moves a look plays; a class look\'s own list n
 });
 
 /** The game's own index, every layer drawn in the idle drawn in each body move too: the forge's render landed. */
-function landed(drop = {}) {
+/** The studio's index with the body's moves taken out, as it stood before they were drawn. */
+function unlanded() {
   const looks = structuredClone(LOOKS);
+  for (const body of ['male', 'female']) {
+    const own = looks.bodies[body];
+    for (const anim of BODY_MOVES) delete own.anims[anim];
+    for (const [layer, anims] of Object.entries(own.layers)) own.layers[layer] = anims.filter((anim) => !isBodyMove(anim));
+  }
+  return looks;
+}
+function landed(drop = {}) {
+  const looks = unlanded();
   for (const body of ['male', 'female']) {
     const own = looks.bodies[body];
     for (const anim of BODY_MOVES) own.anims[anim] = { ...own.anims.idle, frames: FRAMES[anim] };
@@ -137,9 +147,10 @@ const sword = { templateIndex: 120, material: 0 };
 const kit = Object.assign([], { [EQUIP_SLOTS.RightHand]: sword });
 
 test('BM8: before the render lands no look changes; after, a person\'s look gains each move drawn whole, by the studio\'s listing', () => {
-  const before = personDressLook(488, kit, { listed: new Set(forgeLayerPaths(LOOKS)) });
+  const bare = unlanded();
+  const before = personDressLook(488, kit, { looks: bare, listed: new Set(forgeLayerPaths(bare)) });
   assert.equal(before.own.some((rec) => isBodyMove(rec.anim)), false, 'the index draws none of them yet');
-  assert.equal(dressedKey(before), dressedKey(personDressLook(488, kit)), 'the same look, the same key');
+  assert.equal(dressedKey(before), dressedKey(personDressLook(488, kit, { looks: bare })), 'the same look, the same key');
   const looks = landed();
   const after = personDressLook(488, kit, { looks, listed: new Set(forgeLayerPaths(looks)) });
   for (const anim of BODY_MOVES) {
