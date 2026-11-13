@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadGameFiles, dungeonLevel, fieldLevel } from '../../game-server/src/levels.js';
 import { RoomFoes } from '../../game-server/src/foes.js';
+import { ASKED_PER_WINDOW, ASKED_STANDING_MAX } from '../../game-server/src/restEncounters.js';
 import { parkLed, takeCarried, putCarried, LED_CARRY_MAX, LED_CARRY_MS } from '../../game-server/src/ledCarry.js';
 import { openSeatEvents } from '../../game-server/src/seatEvents.js';
 
@@ -216,4 +217,35 @@ test('led carry: with another seat in the room a body stays where it lies, and i
   assert.deepEqual([rat.askSeat === back, back.sent], [true, [{ t: 'stood', n: 4, i: rat.i }]]);
   const told = room.frame(3000, false).x.find((r) => r.i === rat.i);
   assert.deepEqual([told.an, told.ao, told.ld, told.d], [4, back.rid, 1, 1], 'named again on the room’s stream');
+});
+
+test('led carry: a fight at a cell’s edge crosses it again and again: the foes at the player’s heels stand each time, and count as no new asks of the room', { skip: !files }, async () => {
+  const here = await roomAt();
+  const there = await roomAt();
+  const spot = [...HERE];
+  const store = new Map();
+  const pack = 5;
+  assert.ok(pack <= ASKED_STANDING_MAX && pack * 3 > ASKED_PER_WINDOW, 'a pack whose crossings would spend the room’s asks');
+  let seat = seatAt(spot, store);
+  for (let n = 1; n <= pack; n++) assert.ok(await here.askStand(seat, ask(n, spot), 1000).stood);
+  // six crossings inside one of the room's windows, the pack carried each time
+  let room = here;
+  for (let k = 0; k < 6; k++) {
+    room.ledLeft(seat, true);
+    room = room === here ? there : here;
+    seat = seatAt(spot, store);
+    for (let n = 1; n <= pack; n++) {
+      const answer = room.askStand(seat, ask(n, spot), 1000 + k);
+      assert.equal(answer.refused ?? null, null, `crossing ${k + 1}, foe ${n}`);
+      assert.ok(await answer.stood);
+    }
+  }
+  assert.equal(room.rest.size, pack);
+  // a new foe is still a new ask: the room's own count of them stands
+  const fresh = (n) => room.askStand(seat, ask(n, spot), 1010).refused ?? null;
+  for (const f of room.rest.values()) Object.assign(f, { dead: true, told: true, killedMs: 1005 });
+  const taken = [];
+  for (let n = 100; n < 100 + ASKED_PER_WINDOW + 2; n++) taken.push(fresh(n));
+  for (const f of room.rest.values()) Object.assign(f, { dead: true, told: true, killedMs: 1005 });
+  assert.ok(taken.includes('too many asks') || taken.includes('the asker has its most standing'), taken.join(', '));
 });

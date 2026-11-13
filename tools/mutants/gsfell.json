@@ -1,0 +1,92 @@
+[
+ {
+  "name": "GSFELL-a-death-is-not-said",
+  "file": "game-server/src/seatVitals.js",
+  "old": "    this.room.log(`vitals: ${name} in ${this.room.key} ${fellWord(L, told ? (L.was ?? L.hp) : L.hp, nowMs, why)}`);\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_rise.test.js"
+  ]
+ },
+ {
+  "name": "GSFELL-the-count-is-read-after-the-pages-word",
+  "file": "game-server/src/seatVitals.js",
+  "old": "fellWord(L, told ? (L.was ?? L.hp) : L.hp, nowMs, why)",
+  "new": "fellWord(L, L.hp, nowMs, why)",
+  "tests": [
+   "test/server/gameserver_rise.test.js"
+  ]
+ },
+ {
+  "name": "GSFELL-the-count-before-is-not-kept",
+  "file": "game-server/src/seatVitals.js",
+  "old": "    L.was = L.hp;\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_rise.test.js"
+  ]
+ },
+ {
+  "name": "GSFELL-the-blow-names-no-foe",
+  "file": "game-server/src/seatVitals.js",
+  "old": "    blow.kind = foeWord(f);\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_rise.test.js"
+  ]
+ },
+ {
+  "name": "GSFELL-every-blow-is-in-the-look",
+  "file": "game-server/src/seatVitals.js",
+  "old": "L.blows.filter((/** @type {any} */ b) => nowMs - b.at <= VIT_FELL_LOOK_MS);",
+  "new": "L.blows.filter(() => true);",
+  "tests": [
+   "test/server/gameserver_rise.test.js"
+  ]
+ },
+ {
+  "name": "GSFELL-an-elite-is-not-named",
+  "file": "game-server/src/seatVitals.js",
+  "old": "e.eliteFoe === true ? 'elite' : null, ",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_rise.test.js"
+  ]
+ },
+ {
+  "name": "GSFELL-a-champion-is-not-named",
+  "file": "game-server/src/seatVitals.js",
+  "old": "e.champion != null ? 'champion' : null, ",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_rise.test.js"
+  ]
+ },
+ {
+  "name": "GSFELL-a-held-foe-is-not-named",
+  "file": "game-server/src/seatVitals.js",
+  "old": "f.led === true ? 'held' : null",
+  "new": "null",
+  "tests": [
+   "test/server/gameserver_rise.test.js"
+  ]
+ },
+ {
+  "name": "GSFELL-the-last-blow-is-the-first",
+  "file": "game-server/src/seatVitals.js",
+  "old": "  const last = blows.at(-1);\n",
+  "new": "  const last = blows[0];\n",
+  "tests": [
+   "test/server/gameserver_rise.test.js"
+  ]
+ },
+ {
+  "name": "GSFELL-the-log-reader-knows-no-such-line",
+  "file": "tools/lib/gsJournal.mjs",
+  "old": "  ['fell', /^vitals: (.+) in (\\S+) fell \\((.*?)\\): the count at (-?\\d+) of (\\d+); (.*)$/, (m) => ({ why: m[3], count: +m[4], max: +m[5], blows: m[6] })],\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_rise.test.js"
+  ]
+ }
+]

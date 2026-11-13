@@ -68,6 +68,7 @@ const SEAT_LINES = [
   ['rejoinedDead', /^vitals: (.+) in (\S+) joined again after its death, at (\d+) health$/, (m) => ({ health: +m[3] })],
   ['wouldDie', /^vitals: (.+) in (\S+) would have died \((.*)\)$/, (m) => ({ why: m[3] })],
   ['died', /^vitals: (.+) in (\S+) died on the server's count \((.*)\)$/, (m) => ({ why: m[3] })],
+  ['fell', /^vitals: (.+) in (\S+) fell \((.*?)\): the count at (-?\d+) of (\d+); (.*)$/, (m) => ({ why: m[3], count: +m[4], max: +m[5], blows: m[6] })],
   [
     'doorPast',
     /^vitals: (.+) in (\S+) claimed its door kept (\d+) health( and a death save)? past what its record reaches$/,

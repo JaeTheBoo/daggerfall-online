@@ -507,6 +507,12 @@ allows, or that kept health the credit pays, lives. Else the server calls the de
 The client dies by its own death (`forcePlayerDeath`), and leaves the room as any death online does. A client that
 reports 0 died on its own path and is told nothing. Only the counts at 0 are stepped each tick.
 
+**A death's line.** Each death is logged (`seatVitals.js` `fellWord`), the client's own word of one too: why it
+is a death, what the server's count held as it came, and the blows the server rolled at the seat in the
+`VIT_FELL_LOOK_MS` before. The last blow is named by its foe's kind and marks (`foeWord`) and what it took. A
+death with no such blow, or one that came while the count still held health, was the client's own: a foe the
+server does not hold, the client's scale of a blow, a fall. `tools/lib/gsJournal.mjs` reads the line as `fell`.
+
 **Out of the fight.** Under `enforce` a dead seat is refused its blows, its companions' blows, its shots, its casts
 (an item's among them), its gifts, its reflections, its rest asks and its takes. No foe hunts it, and it gets no
 `gain`. Each refusal is counted for the leave line.
@@ -1240,7 +1246,8 @@ changed is let go (`gone`), and asked for again where its kind is still one the 
 `LED_BODY_MS` after it first told this room where the body stands (`gsShadowHost.js`). With each report it asks
 for every foe of a held kind it stands that the server does not hold yet. A refusal is no last word: the server refuses
 what it cannot place yet, and more asks than its rate. The foe is asked for again after `LED_ASK_AGAIN_MS`,
-twice as long each time, to `LED_ASK_AGAIN_MOST_MS`.
+twice as long each time, to `LED_ASK_AGAIN_MOST_MS`. A foe its character carried in from the last cell is no
+new ask of the room's rate (`restEncounters.js` `_standRefusal`): a fight at a cell's edge crosses it often.
 
 **The pools.** A pool says it is stepping and is answered the door to the held foes (`src/systems/ledDoor.js`
 `ledDoorOf`). `exteriorFoes.js` and `cityGuards.js` use it, in a building and outdoors alike, so no scene hands a

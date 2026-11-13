@@ -8,6 +8,7 @@
 // measure the server counts and logs. Magicka and fatigue are counted the same way and only logged.
 import { VITAL_WHOLE, PVP_VITALS, DECLARE, healthCapAt, potionHealAt } from '../../src/net/wild/pvpVitals.js';
 import { foeDamageScaled } from '../../src/combat/formulas.js';
+import { enemyDisplayName } from '../../src/characters/enemy/enemyBasics.js';
 import { GS_DOOR_STEP } from '../../src/net/gsWire.js';
 import { healthRecoveryRate, fatigueRecoveryRate } from '../../src/systems/rest/rest.js';
 import { REST_WAIT_PER_HOUR } from '../../src/systems/rest/restSession.js';
@@ -36,6 +37,31 @@ export const VIT_LOG_KEPT = 64;
 export const VIT_ACK_MS = 3000;
 /** The least time after a death before the dead count's client may rise where it fell: the page's own death takes as long. */
 export const VIT_RISE_MS = 3000;
+/** How far back a death's line looks for the blows that came before it, in milliseconds. */
+export const VIT_FELL_LOOK_MS = 10_000;
+
+/** A foe as a log line names it: its kind, and the marks it wears. */
+export function foeWord(/** @type {any} */ f) {
+  if (!f) return 'no foe';
+  const e = f.entity ?? {};
+  const marks = [e.eliteFoe === true ? 'elite' : null, e.champion != null ? 'champion' : null, f.led === true ? 'held' : null].filter(Boolean);
+  return `${enemyDisplayName(f.t) ?? `foe ${f.t}`}${marks.length ? ` (${marks.join(', ')})` : ''}`;
+}
+
+/**
+ * What a death's line says after the seat's name: why it is a death, what the server's count held as it came, and
+ * the blows the server rolled at the seat in the VIT_FELL_LOOK_MS before, with the last one's foe and what it took.
+ * A death with no such blow was the page's own: a foe the server does not hold, a fall, a poison.
+ * @param {any} L the seat's count @param {number} count what it held before the death @param {number} nowMs @param {string} why
+ */
+export function fellWord(L, count, nowMs, why) {
+  const blows = L.blows.filter((/** @type {any} */ b) => nowMs - b.at <= VIT_FELL_LOOK_MS);
+  const head = `fell (${why}): the count at ${Math.round(count)} of ${Math.round(L.max)}`;
+  if (!blows.length) return `${head}; no blow on it in ${VIT_FELL_LOOK_MS / 1000} s`;
+  const took = blows.reduce((/** @type {number} */ n, /** @type {any} */ b) => n + b.d, 0);
+  const last = blows.at(-1);
+  return `${head}; ${blows.length} ${blows.length === 1 ? 'blow' : 'blows'} in ${VIT_FELL_LOOK_MS / 1000} s took ${Math.round(took)}; the last a ${last.kind} for ${Math.round(last.d)}`;
+}
 /** The least cut a client is sent: smaller ones gather until they reach it, so the health bar does not flicker. */
 export const VIT_CUT_MIN = 2;
 /** Reports a seat may send a second, and the most it may bank. The client sends one every GS_VIT_REPORT_MS at most. */
@@ -276,6 +302,7 @@ export class RoomVitals {
     const d = L.hp >= L.max && raw >= L.hp ? Math.max(0, L.hp - 1) : raw;
     const ev = Math.floor(Math.random() * 0x100000000);
     const blow = { w: 0, d, raw, foe: `${f?.enc ? 'e' : 'f'}${f?.i}`, at: nowMs, hp: L.hp, max: L.max, ev, claimed: false };
+    blow.kind = foeWord(f);
     L.hp -= d;
     L.harmedAt = nowMs;
     blow.w = this._word(L, -d);
@@ -328,6 +355,8 @@ export class RoomVitals {
       if (L.vt && L.would++ === 0) this.room.log(`vitals: ${name} in ${this.room.key} would have died (${why})`);
       return;
     }
+    // Each death is said, the page's own word of one too: what the count held, and the blows that came before.
+    this.room.log(`vitals: ${name} in ${this.room.key} ${fellWord(L, told ? (L.was ?? L.hp) : L.hp, nowMs, why)}`);
     L.dead = true;
     L.hp = 0;
     L.deaths++;
@@ -397,6 +426,8 @@ export class RoomVitals {
       held = L.hp + paid;
       if (rise > paid) this._past(L, seat, rise - paid);
     }
+    // what the count held before this report's word, for the line a death is said by (fellWord)
+    L.was = L.hp;
     L.hp = this.enforce ? held : want;
     return this._settle(L, vit, w, held, nowMs);
   }

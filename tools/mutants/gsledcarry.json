@@ -128,8 +128,8 @@
  {
   "name": "GSCARRY-a-body-is-laid-by-the-rooms-checks",
   "file": "game-server/src/restEncounters.js",
-  "old": "      (body, who) => (carried.dead ? null : this._standRefusal(body, ask, who, nowMs)),\n",
-  "new": "      (body, who) => this._standRefusal(body, ask, who, nowMs),\n",
+  "old": "      (body, who) => (carried.dead ? null : this._standRefusal(body, ask, who, nowMs, true)),\n",
+  "new": "      (body, who) => this._standRefusal(body, ask, who, nowMs, true),\n",
   "tests": [
    "test/server/gameserver_ledcarry.test.js"
   ]
@@ -449,6 +449,24 @@
   "new": "    return false;\n",
   "tests": [
    "test/scenes/gsled.test.js"
+  ]
+ },
+ {
+  "name": "GSCARRY-a-carried-foe-is-a-new-ask",
+  "file": "game-server/src/restEncounters.js",
+  "old": "    if (carried) return null;\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_ledcarry.test.js"
+  ]
+ },
+ {
+  "name": "GSCARRY-the-carried-foes-ask-is-told-as-new",
+  "file": "game-server/src/restEncounters.js",
+  "old": "this._standRefusal(body, ask, who, nowMs, true)),\n",
+  "new": "this._standRefusal(body, ask, who, nowMs)),\n",
+  "tests": [
+   "test/server/gameserver_ledcarry.test.js"
   ]
  }
 ]

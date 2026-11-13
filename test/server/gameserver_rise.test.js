@@ -4,7 +4,8 @@
 // good: no foe hunted it, and its blows and takes were refused.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { RoomVitals, VIT_RISE_MS } from '../../game-server/src/seatVitals.js';
+import { RoomVitals, VIT_RISE_MS, VIT_ACK_MS, VIT_FELL_LOOK_MS, foeWord, fellWord } from '../../game-server/src/seatVitals.js';
+import { readGsLine } from '../../tools/lib/gsJournal.mjs';
 import { stockSheet } from '../../game-server/src/character.js';
 import { readGsVit, GS_VIT_REPORT_MS, GS_RISE_SAY_MS } from '../../src/net/gsWire.js';
 import { respawnHealth } from '../../src/systems/deathRespawn.js';
@@ -96,4 +97,65 @@ test('rise, the page: a player whose health comes back from nought says it rose 
   entity.health = 50;
   host.pump(21_000);
   assert.equal(sent.at(-1).rz, undefined, 'a seat that joined again says nothing: its join is its rise');
+});
+
+// ---- every death is said: what the count held, and the blows the server rolled at the seat before it ----
+const RAT = 0;
+const foeOf = (over = {}) => ({ t: RAT, i: 4, enc: true, entity: { damageScale: 1 }, ...over });
+
+test('fell: a foe is named in the log by its kind and the marks it wears', () => {
+  assert.equal(foeWord(foeOf()), 'Rat');
+  assert.equal(foeWord(foeOf({ led: true, entity: { eliteFoe: true } })), 'Rat (elite, held)');
+  assert.equal(foeWord(foeOf({ entity: { champion: 2 } })), 'Rat (champion)');
+  assert.equal(foeWord(foeOf({ t: 60000 })), 'foe 60000');
+  assert.equal(foeWord(null), 'no foe');
+});
+
+test('fell: a death the page says itself is logged with what the server’s count held and the blows it rolled before, and one with no blow says so', () => {
+  const { vitals, lines } = roomOf();
+  const seat = seatOf();
+  vitals.join(seat, { vt: true, signed: 5 }, 0);
+  vitals.report(seat, vit(1, 0, 100), 0);
+  // an old blow, out of the look; then two inside it, the last an elite's at three times the roll
+  vitals.harm(seat, foeOf(), 5, 1000);
+  vitals.harm(seat, foeOf(), 10, 1000 + VIT_FELL_LOOK_MS);
+  vitals.harm(seat, foeOf({ led: true, entity: { eliteFoe: true, damageScale: 3 } }), 4, 2000 + VIT_FELL_LOOK_MS);
+  assert.equal(seat.vitals.hp, 100 - 5 - 10 - 12);
+  // the page says it fell: the count held 73, so the page lost health the server never took
+  vitals.report(seat, vit(2, seat.vitals.word, 0), 3000 + VIT_FELL_LOOK_MS);
+  const line = lines.find((l) => l.includes(' fell ('));
+  assert.equal(line, 'vitals: acct-a in dungeon:test fell (its own): the count at 73 of 100; 2 blows in 10 s took 22; the last a Rat (elite, held) for 12');
+  assert.equal(lines.filter((l) => l.includes(' fell (')).length, 1, 'said once');
+  // the log's reader takes the line
+  assert.deepEqual(readGsLine(line), { kind: 'fell', name: 'acct-a', room: 'dungeon:test', why: 'its own', count: 73, max: 100, blows: '2 blows in 10 s took 22; the last a Rat (elite, held) for 12' });
+  // no blow of the server's before it: the death was the page's own
+  const quiet = roomOf();
+  const other = seatOf();
+  quiet.vitals.join(other, { vt: true, signed: 5 }, 0);
+  quiet.vitals.report(other, vit(1, 0, 60), 0);
+  quiet.vitals.report(other, vit(2, 0, 0), 1000);
+  assert.deepEqual(quiet.lines.filter((l) => l.includes(' fell (')), ['vitals: acct-a in dungeon:test fell (its own): the count at 60 of 100; no blow on it in 10 s']);
+});
+
+test('fell: a death the server calls is said the same way before its own line, and a death it only measures is not', () => {
+  const { vitals, lines } = roomOf();
+  const seat = seatOf();
+  vitals.join(seat, { vt: true, signed: 5 }, 0);
+  vitals.report(seat, vit(1, 0, 40), 0);
+  vitals.harm(seat, foeOf(), 55, 500);
+  assert.ok(seat.vitals.hp <= 0);
+  vitals.step(500 + VIT_ACK_MS - 1);
+  assert.equal(lines.some((l) => l.includes(' fell (')), false, 'not before its client has had its time to answer');
+  vitals.step(500 + VIT_ACK_MS);
+  const said = lines.filter((l) => l.includes(' fell (') || l.includes('died on the server'));
+  assert.deepEqual(said, ['vitals: acct-a in dungeon:test fell (no word): the count at -15 of 100; 1 blow in 10 s took 55; the last a Rat for 55', "vitals: acct-a in dungeon:test died on the server's count (no word)"]);
+  assert.equal(fellWord({ blows: [{ at: 0, d: 7, kind: 'Rat' }, { at: 4000, d: 2.6, kind: 'Bat' }], max: 50 }, 3.4, 5000, 'its own'), 'fell (its own): the count at 3 of 50; 2 blows in 10 s took 10; the last a Bat for 3');
+  // where the server only measures, a count at nothing is a death that would have been
+  const measured = roomOf('log');
+  const b = seatOf();
+  measured.vitals.join(b, { vt: true, signed: 5 }, 0);
+  measured.vitals.report(b, vit(1, 0, 40), 0);
+  measured.vitals.harm(b, foeOf(), 55, 500);
+  measured.vitals.step(500 + VIT_ACK_MS);
+  assert.equal(measured.lines.some((l) => l.includes(' fell (')), false);
 });

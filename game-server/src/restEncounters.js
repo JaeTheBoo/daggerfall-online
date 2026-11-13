@@ -209,7 +209,7 @@ export class RestEncounters {
   }
 
   /** Why an ask to stand a named foe is refused, or null: the checks a room's host makes of a guest's own stand. */
-  _standRefusal(body, ask, who, nowMs) {
+  _standRefusal(body, ask, who, nowMs, carried = false) {
     const closed = this._closed(body);
     if (closed) return closed;
     const basics = ENEMY_BASICS[ask.t];
@@ -221,6 +221,9 @@ export class RestEncounters {
     if (placed) return placed;
     const most = this.held() >= SHARED_FOES_MAX ? 'the room is full' : this.held(who) >= ASKED_STANDING_MAX ? 'the asker has its most standing' : null;
     if (most) return most;
+    // A foe its character carried in was counted where it was first asked for. A player who fights at a cell's
+    // edge crosses it again and again, and each crossing asks for every foe at its heels.
+    if (carried) return null;
     const lately = (this.standsAt.get(who) ?? []).filter((at) => nowMs - at < ASKED_WINDOW_MS);
     if (lately.length >= ASKED_PER_WINDOW) return 'too many asks';
     this.standsAt.set(who, [...lately, nowMs]);
@@ -256,7 +259,7 @@ export class RestEncounters {
   _standCarried(seat, ask, carried, nowMs) {
     const answer = this._taken(
       seat,
-      (body, who) => (carried.dead ? null : this._standRefusal(body, ask, who, nowMs)),
+      (body, who) => (carried.dead ? null : this._standRefusal(body, ask, who, nowMs, true)),
       (who) => this._standAgain(who, ask, seat, carried),
     );
     if (answer.refused) putCarried(seat, carried);
