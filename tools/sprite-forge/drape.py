@@ -115,6 +115,7 @@ class Drape:
     """A drape's grid, its object and its materials. `rows` stations from its top to its hem, `cols` directions round
     it, `span` the directions it covers (radians round from the body's right through its back; a full turn closes it),
     `make(W, fighter)` its outer surface this frame (rows, cols, 3) and the way out at each point."""
+    reads_hands = False   # whether it hangs clear of the hands as they show, a fist or open (`arm_points`)
 
     def __init__(self, name, mats, rows, cols, closed, thick=0.003, slots=(0, 5), border=(0, 0, 0), size=REST_SIZE, gaps=()):
         """`border` (top rows, foot rows, edge columns) drawn in the hem's cloth (slot 1): a cloak's turned edges.
@@ -274,6 +275,7 @@ class Skirt(Drape):
     laid round the hull of the legs and the hips (and whatever `over` names) at each station, eased by `ease` at its top
     and flaring by `flare` toward its hem, folded `folds` times round. `span` (radians each side of the front, or None
     all round) leaves it open: a tabard's panels, a split skirt."""
+    reads_hands = True
 
     def __init__(self, name, mats, top, hem, ease=0.012, flare=0.12, folds=12, fold_depth=0.18, rows=18, cols=72,
                  over=None, rigid=('armour_',), panels=None, thick=0.003, cinch=None, fall=0.95, size=REST_SIZE):
@@ -1077,6 +1079,7 @@ class Bell(Drape):
     """A sleeve belling from the elbow (a robe's, a kimono's): rings round the forearm from `start` (a height at rest
     on the upper arm) for `length` down it, widening toward the cuff and sagging down the world under their weight,
     their folds deepening; the forearm and the hand always inside."""
+    reads_hands = True
 
     def __init__(self, name, mats, side, start=1.24, length=0.32, ease=0.018, flare=0.07, rows=12, cols=36):
         self.side, self.start, self.length, self.ease, self.flare = side, start, length, ease, flare

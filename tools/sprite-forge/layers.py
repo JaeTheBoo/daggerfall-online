@@ -866,11 +866,11 @@ class Keys:
 
 def reads_fist(ly):
     """Whether a layer's pixels follow the fists (poses.py `FISTS`): its own hands drawn, a glove's or a gauntlet's
-    covers moved with them (`Dressed`), or a drape hung clear of the arms, the hand as it shows (drape.py
-    `arm_points`). Each layer is drawn alone, so no other sees a hand."""
+    covers moved with them (`Dressed`), or a drape hung clear of the hands as they show (drape.py `reads_hands`: a
+    skirt, a bell sleeve). Each layer is drawn alone, so no other sees a hand."""
     covers = {c.name for _, c in getattr(ly.fighter, 'covers', ())}
-    return bool(ly.drapes or getattr(getattr(ly, 'cloud', None), 'hands', None)
-                or any(ob.name in covers for ob in ly.obs))
+    return bool(any(getattr(d, 'reads_hands', False) for d in ly.drapes or ())
+                or getattr(getattr(ly, 'cloud', None), 'hands', None) or any(ob.name in covers for ob in ly.obs))
 
 
 def ride_tag(ly, anim):
