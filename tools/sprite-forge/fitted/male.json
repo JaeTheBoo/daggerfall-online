@@ -2216,7 +2216,9 @@
   ]
  },
  "braceshot": {
-  "ef9403cf45c8": [],
+  "ef9403cf45c8": [
+   "greaves_elven"
+  ],
   "fb59adf6d609": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2360,7 +2362,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -15652,7 +15653,9 @@
   ]
  },
  "pistolshot": {
-  "5992f291949f": [],
+  "5992f291949f": [
+   "greaves_elven"
+  ],
   "5ae8225e6a41": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15796,7 +15799,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
