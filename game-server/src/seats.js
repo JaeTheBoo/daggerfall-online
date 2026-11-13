@@ -3,7 +3,8 @@
 // a seat behaves alike in both. A seat reaches its socket only through `conn`: `send(frame)` takes
 // any frame, `close(code, why)` ends it, and `open()` says whether the socket still stands.
 import { SIM_TICK_HZ } from '../../src/sim/index.js';
-import { readInputBatch, readStats, readGsHit, readGsAlly, readGsRest, readGsStand, readGsLed, readGsSwing, readGsGone, readGsShot, readGsCast, readGsGift, readGsReflect, readGsClaim, readGsVit, readGsPick, readGsFilesDiffer, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../../src/net/gsWire.js';
+import { isStaff } from '../../src/net/staffCommands.js';
+import { readInputBatch, readStats, readGsHit, readGsAlly, readGsRest, readGsStand, readGsLed, readGsSwing, readGsGone, readGsShot, readGsCast, readGsGift, readGsReflect, readGsClaim, readGsVit, readGsStaff, readGsPick, readGsFilesDiffer, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../../src/net/gsWire.js';
 import { whoIdOf } from '../../src/net/wire.js';
 import { MovementShadow } from './shadow.js';
 import { FieldBody } from './fieldBody.js';
@@ -57,7 +58,7 @@ export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, lo
         return conn.send(frame);
       }
     : conn.send;
-  const seat = { account: who.s, name: who.n, send, close: conn.close, shadow: null, roomKey, left: false, rid: whoIdOf(hello), sheet: null, arms: who.wa ?? null, ci: who.rc === 1 ? (who.ci ?? null) : null, signedLevel: sheetLevel(who), log, feel: own, passOf: passOpen ? (pass) => passOpen(pass, who, roomKey) : null, idAsked: 0, nonce: mintSeatNonce() };
+  const seat = { account: who.s, name: who.n, staff: isStaff(who.g), send, close: conn.close, shadow: null, roomKey, left: false, rid: whoIdOf(hello), sheet: null, arms: who.wa ?? null, ci: who.rc === 1 ? (who.ci ?? null) : null, signedLevel: sheetLevel(who), log, feel: own, passOf: passOpen ? (pass) => passOpen(pass, who, roomKey) : null, idAsked: 0, nonce: mintSeatNonce() };
   // What the seat's character does that the server sees goes to its home, when the table sends events.
   openSeatEvents(seat, rooms.onEvent, rooms.carries);
   const room = rooms.join(roomKey, seat);
@@ -288,6 +289,12 @@ function readFrame(rooms, seat, text) {
     if (!claim) return seat.close(CLOSE_BAD_FRAME, 'bad claim');
     if (!seat.shadow) return undefined;
     return rooms.get(seat.roomKey)?.foes?.loot.claim(seat, claim);
+  }
+  if (m.t === 'staff') {
+    const word = readGsStaff(m);
+    if (!word) return seat.close(CLOSE_BAD_FRAME, 'bad staff');
+    if (!seat.shadow) return undefined;
+    return rooms.get(seat.roomKey)?.foes?.vitals?.staffWord(seat, word);
   }
   if (m.t === 'vit') {
     const vit = readGsVit(m);

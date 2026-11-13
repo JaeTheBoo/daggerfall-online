@@ -541,6 +541,13 @@ the pace holds goes out from a timer, and each frame the socket brings sends one
 loop sleeps, still answers inside `VIT_ACK_MS`. A gift goes up through `servedCasts()`: `ally` for the crosshair's,
 `gift` for a release's.
 
+**Staff.** A staff member's `/heal` and `/god` are the page's own (`characters/playerEntity.js`), and each is said
+to the server as it is used, in a `staff` frame (`gsShadowHost.js`, `gsWire.js` `readGsStaff`). `heal` fills the
+count and pays its next rise whole. Under `god` no blow comes off the count, as the page withholds every blow,
+until it is said off; the page says it again at each welcome. The server hears them only from a seat whose
+token names it staff (`g`, `staffCommands.js` `isStaff`): any other seat's word changes nothing and is logged
+once (`seatVitals.js` `staffWord`).
+
 **The cost.** Measured on the box in the castle with 8 seats, spells, shots and loot all on (The cost of a full
 room). Each seat sends a report every fifth tick, which claims a guard on each blow it saw. A tick costs about what it
 cost without the count: 2.3 ms at p50 and 3.8 ms at p95 with every foe alive under `enforce`, against 2.3 ms and 3.7 ms

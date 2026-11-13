@@ -92,6 +92,33 @@ export class RoomVitals {
     return seat.unserved === true || (this.enforce && seat.vitals?.dead === true);
   }
 
+  /**
+   * A staff member's word (gsWire.js readGsStaff). `heal`: its page filled its health, magicka and fatigue, so the
+   * count is full and its next rise is paid whole. `god`: no blow comes off the count until it is said off, as its
+   * page withholds every blow. Only a seat whose token names it staff is heard: any other is logged once.
+   */
+  staffWord(seat, word, nowMs = this.room.nowMs) {
+    const L = this.ledger(seat, nowMs);
+    if (!seat.staff) {
+      if (L.staffNo++ === 0) this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} said a staff word (${word.k}) with no staff glyph on its token`);
+      return false;
+    }
+    if (word.k === 'god') {
+      L.god = word.on;
+      return true;
+    }
+    if (L.dead) return false;
+    L.max = this._max(L, seat);
+    L.hp = L.max;
+    L.owed = 0;
+    L.credit = L.max * PVP_VITALS.creditMax;
+    L.creditAt = nowMs;
+    if (L.lethal) this.pending.delete(L);
+    L.lethal = 0;
+    for (const P of [L.m, L.f]) if (P.heard) [P.v, P.credit] = [P.max, P.max];
+    return true;
+  }
+
   /** Whether the room refuses the seat's `kind` of frame now. A refusal is counted for its leave line. */
   refuses(seat, kind) {
     if (!this.out(seat)) return false;
@@ -157,7 +184,7 @@ export class RoomVitals {
         key, seat, signed: seat.level ?? 1, vt: true, hp: 0, max: 0, cap: 0, joinCap: 0, dead: false, heard: false, word: 0, joinW: 0, log: [], owed: 0,
         credit: 0, creditAt: -Infinity, at: nowMs, regenTo: 0, regenPerS: 0, lethal: 0, lethalAt: 0, n: 0, bank: { n: VIT_REPORT_BANK, at: nowMs },
         restAt: nowMs, harmedAt: -Infinity, potions: null, drunk: 0, potionAt: -Infinity, m: pool(), f: pool(), blows: [], g: guardState(), book: null, bookOf: null,
-        past: 0, pastN: 0, pastMost: 0, cut: 0, cuts: 0, deaths: 0, would: 0, rose: 0, stale: 0, maxPast: false, refused: {}, refusedN: 0, heardMs: nowMs,
+        past: 0, pastN: 0, pastMost: 0, cut: 0, cuts: 0, deaths: 0, would: 0, rose: 0, stale: 0, maxPast: false, refused: {}, refusedN: 0, staffNo: 0, god: false, heardMs: nowMs,
         claimsPast: 0, claimsPastN: 0, savesDenied: 0,
       };
       L.max = L.cap = L.joinCap = L.hp = this._max(L, seat);
@@ -242,7 +269,8 @@ export class RoomVitals {
   harm(seat, f, dmg, nowMs = this.room.nowMs, frame = null) {
     if (!(dmg > 0) || seat.unserved) return 0;
     const L = this.ledger(seat, nowMs);
-    if (L.dead) return 0;
+    // a staff member under /god: its page withholds the blow, so the count keeps it off too
+    if (L.dead || L.god) return 0;
     this._accrue(L, nowMs);
     const raw = foeDamageScaled(f?.entity, dmg);
     const d = L.hp >= L.max && raw >= L.hp ? Math.max(0, L.hp - 1) : raw;

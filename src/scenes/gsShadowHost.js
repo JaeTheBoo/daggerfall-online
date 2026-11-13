@@ -24,7 +24,7 @@ import { createGsLedHost } from './gsLedHost.js';
 import { createGsPassAsk } from './gsPassAsk.js';
 import { startCombatFeel } from './combatFeelHost.js';
 import { gsSheetOf } from '../net/gsSheet.js';
-import { playerEntity } from '../characters/playerEntity.js';
+import { playerEntity, setStaffListener, staffPowers } from '../characters/playerEntity.js';
 import { askCheckpoint } from '../systems/online/onlineCheckpointClock.js';
 import { setPracticeFree, setPracticeRoom } from '../systems/practiceDoor.js';
 
@@ -157,6 +157,10 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
   let bodyAt = null;
   const led = createGsLedHost(modes, { send, selfId: () => session()?.id ?? null, frameOf: frameNow, now, log, bodyTold: () => bodyAt != null && now() - bodyAt >= LED_BODY_MS });
   log(`[gs] on: dungeons and buildings shadow on ${playUrl}`);
+  // A staff member's /heal and /god go up as they are used: the server that counts this health takes no heal back
+  // and holds its count under /god. It hears them only from a seat whose token names it staff.
+  const staffFrame = (word) => ({ t: 'staff', k: word.k, ...(word.k === 'god' ? { on: word.on ? 1 : 0 } : {}) });
+  setStaffListener((word) => send(staffFrame(word)));
   // A lock opened names the picks that snapped on it, which the server counts with the lock (game-server/src/acts.js).
   onLockOpened(({ key, snaps }) => {
     const frame = pickFrameOf(key, snaps);
@@ -250,6 +254,8 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
           magic.welcome();
           bodyAt = null;
           led.welcome(frame.foes === true, room);
+          // a new room's count knows nothing of a /god said before it
+          if (staffPowers().god) send(staffFrame({ k: 'god', on: true }));
         } else if (frame.t === 'foes') foes.apply(frame.data) || led.foes(frame.data);
         else if (frame.t === 'stood') led.stood(frame);
         else if (frame.t === 'loot') loot.apply(frame);

@@ -228,6 +228,17 @@ export function readGsLed(/** @type {any} */ frame) {
   return out;
 }
 
+/**
+ * A staff member's word to the server that counts its health: `heal` (its /heal ran) or `god`, on or off. Null for
+ * any other shape. The server takes it only from a seat whose token names it staff.
+ * @returns {{ k: 'heal' } | { k: 'god', on: boolean } | null}
+ */
+export function readGsStaff(/** @type {any} */ frame) {
+  if (frame?.k === 'heal') return { k: 'heal' };
+  if (frame?.k === 'god' && (frame.on === 0 || frame.on === 1)) return { k: 'god', on: frame.on === 1 };
+  return null;
+}
+
 /** A page's word that it took down led foe `i`, which it had asked for (`gone`), or null for any other shape. */
 export function readGsGone(/** @type {any} */ frame) {
   return frame && encounterNumber(frame.i) ? { i: frame.i } : null;

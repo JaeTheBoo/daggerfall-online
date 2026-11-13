@@ -18,6 +18,8 @@ import { PlayerMotor } from '../../src/player/motor.js';
 import { createExteriorFoes } from '../../src/scenes/exteriorFoes.js';
 import { createGsShadowHost, worldMetres, CLOSE_ROOM_SHUT } from '../../src/scenes/gsShadowHost.js';
 import { _resetServedSwings } from '../../src/scenes/gsBlowHost.js';
+import { setStaffPowers, staffHealed, setStaffListener } from '../../src/characters/playerEntity.js';
+import { readGsStaff } from '../../src/net/gsWire.js';
 import { audio } from '../../src/systems/audio.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
@@ -114,7 +116,7 @@ async function held(J, pool, foe, me, senses, ms = 100) {
  * A page and a server joined by one socket. `reach` is the server's (src/net/gsReach.js): a room it does not hold is
  * closed as the real server closes it. Answers the two ends and the clock they share.
  */
-function joined(t, { reach = 'all', room = CELL, placeOf = (key) => fieldLevel(files, key), modes = { mode: 'exterior' }, collider = floor(), start = [0, 0, 0], world = toWorld } = {}) {
+function joined(t, { reach = 'all', room = CELL, placeOf = (key) => fieldLevel(files, key), modes = { mode: 'exterior' }, collider = floor(), start = [0, 0, 0], world = toWorld, glyphs = undefined } = {}) {
   const was = { play3d: audio.play3d, playOneShot: audio.playOneShot };
   audio.play3d = () => {};
   audio.playOneShot = () => {};
@@ -139,7 +141,7 @@ function joined(t, { reach = 'all', room = CELL, placeOf = (key) => fieldLevel(f
       // the hello, as gameServer.js takes it: a room past the server's reach is closed, any other is seated
       if (!roomAccepted(f.room, reach)) return void queueMicrotask(() => this.onclose?.({ code: CLOSE_ROOM_SHUT, reason: 'room not served here' }));
       const conn = { send: (out) => (server.heard.push(out), this.onmessage?.({ data: JSON.stringify(out) })), close: (code, why) => this.onclose?.({ code, reason: why }), open: () => true };
-      server.seat = this.seat = seatPlayer({ rooms, conn, roomKey: f.room, who: { s: 'acct', n: 'Tester' }, hello: f, log: (l) => lines.push(l), clock: () => clock.now, foes: true, vitals: 'enforce' });
+      server.seat = this.seat = seatPlayer({ rooms, conn, roomKey: f.room, who: { s: 'acct', n: 'Tester', ...(glyphs ? { g: glyphs } : {}) }, hello: f, log: (l) => lines.push(l), clock: () => clock.now, foes: true, vitals: 'enforce' });
     }
     /** The page lets the socket go: its seat leaves the room, as a closed socket's does. */
     close() {
@@ -396,4 +398,48 @@ test('building, both ends: the foes standing in a building as the player walks i
   pool.resolvePlayerHit(weaponOver([rat]), [me[0], me[1] + 1.6, me[2]], [1, 0, 0], me, () => true, () => {});
   const verdict = J.server.heard.filter((f) => f.t === 'blow').at(-1);
   assert.ok(verdict && verdict.xs === 1 && verdict.i === rat._gs && verdict.d < 9999, JSON.stringify(verdict));
+});
+
+test('staff, both ends: a staff member’s /heal is not taken back and /god holds the count, where any other page’s same words are ignored and its heal is cut', { skip }, async (t) => {
+  t.after(() => {
+    setStaffPowers({ god: false });
+    setStaffListener(null);
+  });
+  assert.deepEqual([readGsStaff({ t: 'staff', k: 'heal' }), readGsStaff({ t: 'staff', k: 'god', on: 1 }), readGsStaff({ t: 'staff', k: 'god', on: 0 })], [{ k: 'heal' }, { k: 'god', on: true }, { k: 'god', on: false }]);
+  for (const bad of [null, {}, { k: 'god' }, { k: 'god', on: true }, { k: 'fly', on: 1 }, { k: 'tp' }]) assert.equal(readGsStaff(bad), null, JSON.stringify(bad));
+  for (const staff of [true, false]) {
+    const J = joined(t, staff ? { glyphs: ['dev'] } : {});
+    await J.knock();
+    for (let i = 0; i < 4; i++) J.frame(300);
+    const full = J.pe.health;
+    const cuts = () => J.server.heard.filter((f) => f.t === 'vit' && f.c > 0).length;
+    // hurt by something the server does not roll, then /heal as the world host runs it: the health set, then the word
+    // more than the count's own bank of unseen regen could pay for
+    J.pe.health = Math.max(1, full - 70);
+    for (let i = 0; i < 3; i++) J.frame(300);
+    const before = cuts();
+    J.pe.health = full;
+    staffHealed();
+    for (let i = 0; i < 4; i++) J.frame(300);
+    assert.equal(J.server.sock.sent.some((f) => f.t === 'staff' && f.k === 'heal'), true, 'the word went up');
+    if (staff) assert.deepEqual([J.pe.health, cuts() - before], [full, 0], 'the heal stands');
+    else {
+      assert.ok(J.pe.health < full && cuts() > before, `a page with no staff glyph has its heal cut (${J.pe.health} of ${full})`);
+      assert.ok(J.lines.some((l) => /said a staff word \(heal\) with no staff glyph/.test(l)), J.lines.join(' | '));
+    }
+    // /god: the count keeps every blow off, as the page withholds it
+    setStaffPowers({ god: true });
+    J.frame(300);
+    assert.deepEqual(J.server.sock.sent.filter((f) => f.t === 'staff' && f.k === 'god').map((f) => f.on), [1]);
+    const room = J.rooms.get(CELL);
+    await room.foes.ready;
+    const L = J.server.seat.vitals;
+    const hp = L.hp;
+    const w = room.foes.vitals.harm(J.server.seat, { i: 1, enc: true, entity: { level: 1 } }, 9, J.clock.now);
+    assert.deepEqual([w, L.hp === hp, !!L.god], staff ? [0, true, true] : [w, false, false], staff ? 'nothing comes off a staff count under /god' : 'any other count takes the blow');
+    setStaffPowers({ god: false });
+    J.frame(300);
+    if (staff) assert.equal(L.god, false, 'said off, it is off');
+    seatLeave(J.rooms, J.server.seat, J.clock.now, () => {});
+  }
 });
