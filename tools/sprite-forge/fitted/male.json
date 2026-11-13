@@ -2216,7 +2216,12 @@
   ]
  },
  "braceshot": {
-  "ef9403cf45c8": [],
+  "ef9403cf45c8": [
+   "breeches",
+   "evening_gown_drape",
+   "mage_top",
+   "toga_plated"
+  ],
   "fb59adf6d609": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2245,7 +2250,6 @@
    "boots_thieves",
    "bracers",
    "brassiere",
-   "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
@@ -2296,7 +2300,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -2425,7 +2428,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
@@ -2517,7 +2519,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -15652,7 +15653,12 @@
   ]
  },
  "pistolshot": {
-  "5992f291949f": [],
+  "5992f291949f": [
+   "breeches",
+   "evening_gown_drape",
+   "mage_top",
+   "toga_plated"
+  ],
   "5ae8225e6a41": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15681,7 +15687,6 @@
    "boots_thieves",
    "bracers",
    "brassiere",
-   "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
@@ -15732,7 +15737,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -15861,7 +15865,6 @@
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
@@ -16001,7 +16004,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
