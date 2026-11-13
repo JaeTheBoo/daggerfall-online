@@ -2432,7 +2432,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -2486,7 +2485,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "pistolet_gilded_l",
    "pistolet_l",
    "plain_robes",
@@ -2585,7 +2583,9 @@
    "gauntlets_steel",
    "hair_short_plated",
    "helm_adamantium",
+   "helm_leather",
    "mage_loincloth_plated",
+   "pistolet_gilded",
    "reversible_tunic"
   ]
  },
@@ -15926,8 +15926,11 @@
    "gauntlets_steel",
    "hair_short_plated",
    "helm_adamantium",
+   "helm_leather",
    "mage_loincloth_plated",
-   "reversible_tunic"
+   "pistolet_gilded",
+   "reversible_tunic",
+   "slung_shield_round_dwarven"
   ],
   "ac824d62dc13": [
    "anticlere_surcoat",
@@ -16105,7 +16108,6 @@
    "helm_horned",
    "helm_iron",
    "helm_knights",
-   "helm_leather",
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
@@ -16159,7 +16161,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -16246,7 +16247,6 @@
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
-   "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
