@@ -515,7 +515,8 @@ A person's look grows a class foe's with what a player does (`src/systems/studio
 hand, for my sprite and for the others' (`dressLead`), from what the wire sends: a pair follows the hand that struck
 last, between blows too (`ah`, the rig's `pairLast`), the right before its first blow; else the hand H leads with
 (`lh`). A bare fist holds nothing and jabs (`thrust`). A one-handed blade with a shield plays the guard, the march and
-the slash, and blocks when struck. Two blades held as a pair play the twin moves, the left sheath empty.
+the slash, and blocks when struck. Two blades held as a pair play the twin moves, the left sheath empty, the left fist
+holding its own weapon where the studio draws it (`<layer>_l`), else the class sword.
 
 A torch lit in an empty left hand (`torch`, `06-Systems/Handheld-Torches.md`) is held beside one hand's weapon or a
 bare fist. With the weapon drawn it is held up where a shield is: the guard, the march and the slash, a bare fist
@@ -1396,8 +1397,10 @@ guard holds it, going down with the body in the fall. In the run it swings with 
 about the fist until its top points up (`ShieldBearer` `UPRIGHT`). Once the hand is down by the ground (nearer it than a forearm's length), it is turned about the fist
 until its face looks up, so a fallen arm lays it flat (`ShieldBearer`).
 
-The left sword is `sword_l`, drawn in the twin animations and in the run, the crouch and the jump. There it is held as
-the right blade is, mirrored across the body's middle (`agility.py` `left_hold`). It is laid in the fist the move
+A pair's left weapon is its own: each metal's sword, short sword, dagger and mace has a left-hand layer
+(`<layer>_l`, `layers.py` `LEFT_HELD`), made and sized as the right hand's, and the class sword (`sword_l`) stands for
+any other. Each is drawn in the twin animations and in the run, the crouch and the jump. There it is held as the right
+blade is, mirrored across the body's middle (`agility.py` `left_hold`). It is laid in the fist the move
 closes, the arm never solved again, so the body drawn without it closes the same hand (`PairBearer`, `poses.py`
 `in_fist`).
 

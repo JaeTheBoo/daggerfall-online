@@ -251,3 +251,16 @@ test('FPL15: a player casts their own cast where the body draws it, the light in
   const listed = new Set([...everyStrip(), ...['male'].flatMap((b) => Object.entries(looks.bodies[b].layers).filter(([, a]) => a.includes(CAST_MOVE)).flatMap(([l]) => [layerPath(b, l, CAST_MOVE), layerPath(b, l, CAST_MOVE, true)]))]);
   assert.ok(dressedWhole(look, listed, looks), 'whole once drawn');
 });
+
+test('FPL16: a pair\'s left fist draws its own weapon where its layer is drawn, else the class sword', () => {
+  const pair = (/** @type {any} */ left, /** @type {any} */ looks) => personDressLook(WARRIOR, slotsOf({ [EQUIP_SLOTS.RightHand]: longsword, [EQUIP_SLOTS.LeftHand]: left }), { paired: true, ...(looks ? { looks } : {}) });
+  const mace = { templateIndex: 124, material: 0 };
+  const looks = structuredClone(LOOKS);
+  for (const body of ['male', 'female']) for (const layer of ['dagger_iron_l', 'mace_iron_l']) looks.bodies[body].layers[layer] = ['twinguard', 'twinmarch', 'twinslash'];
+  assert.equal(pair(dagger, looks).off, 'dagger_iron_l', 'an iron dagger is an iron dagger');
+  assert.equal(pair(mace, looks).off, 'mace_iron_l', 'a mace a mace');
+  delete looks.bodies.male.layers.mace_iron_l;
+  assert.equal(pair(mace, looks).off, 'sword_l', 'not drawn: the class sword');
+  const off = pair(dagger, looks);
+  assert.ok(off.records.some((/** @type {any} */ rec) => rec.anim === 'twinguard'), 'the twin moves');
+});

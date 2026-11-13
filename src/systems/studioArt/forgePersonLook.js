@@ -147,11 +147,12 @@ export function personDressLook(base, slots, { race = null, face = null, paired 
     out.dyes = { ...out.dyes, ...(shield.dye != null ? { [shield.held]: shield.dye } : {}) };
     out.shield = shield.held;
     moves = SHIELD_MOVES;
-  } else if (twin) {   // a blade in each fist, the left's sheath empty
+  } else if (twin) {   // a blade in each fist, the left's sheath empty: the left its own weapon where it is drawn
     const both = wornLook(slots, drawn, true, true);
     out.gear = both.gear;
     out.dyes = { ...both.dyes };
-    out.off = 'sword_l';
+    const own = `${heldWeaponLayer(left, drawn)}_l`;
+    out.off = drawn[own] ? own : 'sword_l';
     moves = TWIN_MOVES;
   } else if (shield && drawn[shield.slung]) {   // a shield beside an axe, a Pistolet or a crossbow: slung on the back
     out.gear = [...out.gear, shield.slung];

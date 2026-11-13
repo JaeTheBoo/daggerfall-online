@@ -185,10 +185,11 @@ HELD = {**dict.fromkeys(SWORD_LAYERS + SHORT_LAYERS, 'sword'), **dict.fromkeys(A
 # the bard's instruments (playing.py), each drawn in its own playing alone
 INSTRUMENT_LAYERS = tuple(playing.KIND_OF.values())
 # each kind of shield in each metal on the left arm (shields3p.py), drawn in the shield's animations alone (onehand.py),
-# and a second sword in the left fist, drawn in the twin animations alone
+# and a pair's left weapon: the class sword, and each one-hander's own as the right holds it (`<layer>_l`)
 SHIELD_METALS = shields3p.METALS
 SHIELD_LAYERS = tuple(f'shield_{kind}_{(m or "plain").lower()}' for kind in shields3p.KINDS for m in SHIELD_METALS)
-OFFHAND_LAYERS = (*SHIELD_LAYERS, 'sword_l', *guns3p.OFF, torch3p.LAYER)
+LEFT_HELD = ('sword_l', *(f'{n}_l' for n in HELD if n.startswith(('sword_', 'dagger_', 'mace_'))))
+OFFHAND_LAYERS = (*SHIELD_LAYERS, *LEFT_HELD, *guns3p.OFF, torch3p.LAYER)
 # the guns (guns3p.py) in the right fist, each drawn in its own moves (gunplay.py) and the hurt, the spell and the own
 GUN_LAYERS = guns3p.HELD
 # the weapons worn on the body (sheaths.py): sheathed, and the empty sheath or the quiver worn while one is drawn
@@ -225,7 +226,7 @@ def weapon_anims(weapon):
         return [*onehand.SHIELDED, 'death', 'fallen', 'run']
     if weapon in GUN_LAYERS or weapon in guns3p.OFF:
         return gunplay.anims_of(weapon)
-    if weapon == 'sword_l':   # and in the body's moves, held as the right is (`PairBearer`)
+    if weapon in LEFT_HELD:   # a pair's left weapon: and in the body's moves, held as the right is (`PairBearer`)
         return [*onehand.TWIN, *agility.HELD]
     if weapon == torch3p.LAYER:
         return list(torch3p.ANIMS)
@@ -744,9 +745,22 @@ def build_layers(body, classify, want=None):
             obs = shields3p.build(kind, m, holder.M, A)
             holder.off += obs
             out.append(Layer(f'shield_{kind}_{(m or "plain").lower()}', holder, obs, classify, dye='metal'))
-    holder = PairBearer(body, 'sword')   # a second sword in the left fist
-    holder.off = build_weapon(holder.M, 'sword')
-    out.append(Layer('sword_l', holder, holder.off, classify))
+    holder = PairBearer(body, 'sword')   # a pair's left weapon: the class sword and each one-hander's own (`LEFT_HELD`)
+    own = {f'sword_{m.lower()}_l': build_sword(holder.M, m) for m in bows.METALS}
+    own |= {f'sword_{m.lower()}_short_l': build_sword(holder.M, m, short=True) for m in SHORT_METALS}
+    own |= {f'dagger_{m.lower()}_l': daggers3p.build(m) for m in daggers3p.METALS}
+    for name, obs in blunts3p.build_all().items():   # the maces; a flail or a hammer is never one of a pair
+        if f'{name}_l' in LEFT_HELD:
+            own[f'{name}_l'] = obs
+        else:
+            for ob in obs:
+                bpy.data.objects.remove(ob, do_unlink=True)
+    for ob in [ob for obs in own.values() for ob in obs]:   # each sized as the right hand's is (`Bare.arm_held`)
+        ob.data.vertices.foreach_set('co', shape.transform(ob.name, coords(ob.data)).ravel())
+        ob.data.update()
+    made = {'sword_l': build_weapon(holder.M, 'sword'), **own}
+    holder.off = [ob for obs in made.values() for ob in obs]
+    out += [Layer(name, holder, obs, classify) for name, obs in made.items()]
     out += guns3p.held_layers(body, classify, Bare, Layer)   # the guns, each with its shot's flash
     out += torch3p.held_layers(body, classify, Bare, Layer)   # the torch, lit
     # the horse under the rider (riding.py), the Morrowind lane's Courser whole: posed by the frame, held by no hand
