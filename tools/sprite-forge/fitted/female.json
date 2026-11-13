@@ -2504,7 +2504,6 @@
    "reversible_tunic_drape",
    "sandals",
    "sash",
-   "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
@@ -2586,7 +2585,8 @@
    "gauntlets_orcish",
    "long_skirt_drape",
    "priestess_robes",
-   "reversible_tunic_plated"
+   "reversible_tunic_plated",
+   "scabbard_dagger_adamantium_l"
   ]
  },
  "bracewalk": {
@@ -15928,7 +15928,9 @@
    "gauntlets_orcish",
    "long_skirt_drape",
    "priestess_robes",
-   "reversible_tunic_plated"
+   "reversible_tunic_plated",
+   "scabbard_dagger_adamantium_l",
+   "slung_shield_tower_orcish"
   ],
   "ac824d62dc13": [
    "anticlere_surcoat",
@@ -16176,7 +16178,6 @@
    "reversible_tunic_drape",
    "sandals",
    "sash",
-   "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
@@ -16262,7 +16263,6 @@
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
-   "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
