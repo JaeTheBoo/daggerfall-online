@@ -80,7 +80,7 @@ class Mat:
     """A material: its ramp's name; how rough its surface is and how much of a mirror (`metal`: past about a third a
     surface mirrors the dark round it and reads black, so a metal is a bright, smooth surface with `spec`, not a
     mirror); `glow` the share of its light it gives off itself (an ember, a crystal: its tone never falls below it, and
-    its edge is never sunk); `pattern` (other ramp, mask[, dim]) where a second ramp shows - `mask(nodes, links, coord)`
+    its edge is never sunk); `pattern` (other ramp, mask[, dim]), or a list of them laid in order, where another ramp shows - `mask(nodes, links, coord)`
     gives a node socket over the object's own coordinates (metres) whose value over a half is the other ramp (a tiger's
     stripes, a trout's spots), its light times `dim` (a log's rings: its own wood a step darker); `bump` (strength,
     scale) a fine relief that breaks its light (bark, a loaf's crust, weave), `scale` its noise's cycles a metre;
@@ -91,8 +91,11 @@ class Mat:
     def __init__(self, ramp, rough=0.6, metal=0.0, glow=0.0, pattern=None, bump=None, spec=0.3, steps=0, dim=1.0):
         if ramp not in RAMPS:
             raise KeyError(f'item kit: no ramp "{ramp}"')
-        if pattern and pattern[0] not in RAMPS:
-            raise KeyError(f'item kit: no ramp "{pattern[0]}"')
+        # one pattern, or several laid in order, a later one over an earlier (a pelt's belly, then its stripes)
+        self.patterns = [] if not pattern else [pattern] if isinstance(pattern[0], str) else list(pattern)
+        for one in self.patterns:
+            if one[0] not in RAMPS:
+                raise KeyError(f'item kit: no ramp "{one[0]}"')
         self.ramp, self.rough, self.metal, self.glow, self.pattern, self.bump, self.spec, self.steps, self.dim = (
             ramp, rough, metal, glow, pattern, bump, spec, steps, dim)
 
@@ -213,9 +216,9 @@ class Item:
             nt.links.new(bump.outputs['Normal'], b.inputs['Normal'])
         return m
 
-    def _flat(self, mat, mark, other):
-        """The flat pass's material: its mark as an emitted red, and `other`'s where its pattern shows; its distance
-        from the eye, metres, as the green, for the seams."""
+    def _flat(self, mat, mark, others):
+        """The flat pass's material: its mark as an emitted red, and each pattern's mark (`others`, in its patterns'
+        order) where that pattern shows; its distance from the eye, metres, as the green, for the seams."""
         m = bpy.data.materials.new(f'flat-{mat.ramp}')
         m.use_nodes = True
         nt = m.node_tree
@@ -230,22 +233,19 @@ class Item:
             light = _node(nt, 'ShaderNodeEmission', Strength=1.0)
             nt.links.new(colour.outputs['Color'], light.inputs['Color'])
             return light
-        a = emitted(mark)
-        if mat.pattern:
-            coord = nt.nodes.new('ShaderNodeTexCoord')
-            fac = mat.pattern[1](nt.nodes, nt.links, coord.outputs['Object'])
+        surface = emitted(mark).outputs['Emission']
+        coord = nt.nodes.new('ShaderNodeTexCoord')
+        for pattern, other in zip(mat.patterns, others):
+            fac = pattern[1](nt.nodes, nt.links, coord.outputs['Object'])
             step = _node(nt, 'ShaderNodeMath')
             step.operation = 'GREATER_THAN'
             step.inputs[1].default_value = 0.5
             nt.links.new(fac, step.inputs[0])
-            b = emitted(other)
             mix = nt.nodes.new('ShaderNodeMixShader')
             nt.links.new(step.outputs['Value'], mix.inputs['Fac'])
-            nt.links.new(a.outputs['Emission'], mix.inputs[1])
-            nt.links.new(b.outputs['Emission'], mix.inputs[2])
+            nt.links.new(surface, mix.inputs[1])
+            nt.links.new(emitted(other).outputs['Emission'], mix.inputs[2])
             surface = mix.outputs['Shader']
-        else:
-            surface = a.outputs['Emission']
         if self.spoil:
             # the mould: where a noise over the surface, seeded by the row, passes its stage's cover
             law = SPOIL[self.spoil]
@@ -323,11 +323,11 @@ class Item:
         for m in self.mats:
             if (m.ramp, m.dim, m.glow, m.steps) not in looks:
                 looks.append((m.ramp, m.dim, m.glow, m.steps))
+        pattern_look = lambda m, one: (one[0], one[2] if len(one) > 2 else 1.0, m.glow, m.steps)
         for m in self.mats:
-            if m.pattern:
-                look = (m.pattern[0], m.pattern[2] if len(m.pattern) > 2 else 1.0, m.glow, m.steps)
-                if look not in looks:
-                    looks.append(look)
+            for one in m.patterns:
+                if pattern_look(m, one) not in looks:
+                    looks.append(pattern_look(m, one))
         if self.spoil:
             looks.append((f'mould~{self.spoil}', 1.0, 0.0, 0))
         marks = [(i + 1) / (len(looks) + 1) for i in range(len(looks))]
@@ -337,10 +337,8 @@ class Item:
         lit = {id(m): self._lit(m) for m in self.mats}
         flat = {}
         for m in self.mats:
-            other = None
-            if m.pattern:
-                other = mark_of[(m.pattern[0], m.pattern[2] if len(m.pattern) > 2 else 1.0, m.glow, m.steps)]
-            flat[id(m)] = self._flat(m, mark_of[(m.ramp, m.dim, m.glow, m.steps)], other)
+            others = [mark_of[pattern_look(m, one)] for one in m.patterns]
+            flat[id(m)] = self._flat(m, mark_of[(m.ramp, m.dim, m.glow, m.steps)], others)
         tmp = tempfile.mkdtemp(prefix='itemforge-')
         sc = self.sc
         # the light

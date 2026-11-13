@@ -1515,7 +1515,8 @@ the texel behind darkens, so the parts read apart (`SEAM_GAP`). The edge away fr
 runs three texels deep. A stroke one or two texels across stays lit. Then the light is spread (`CONTRAST`) and the
 picture cut to what it draws. The lights ride the eye, so a thing is lit from the eye's upper left at any angle.
 
-A material may carry a second ramp where a node mask passes a half (stripes, spots, rings, labels), a relief, a glow,
+A material may carry other ramps, each where its node mask passes a half and laid in order (stripes over a belly, spots,
+rings, labels), a relief, a glow,
 crisp facets (`steps`) or a light of its own (`dim`). A spoiled food is its fresh model at a stage of `SPOIL`. The
 stage draws its colours toward a sick green-grey and grows mould over its surface. Renders are deterministic: a model
 draws its randomness from the row's seed.
