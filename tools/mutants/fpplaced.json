@@ -119,8 +119,8 @@
   {
     "name": "FORGE-PLACED-a-left-layer-worn-by-a-whole-map",
     "file": "src/combat/weaponWear.js",
-    "old": "left ? { ...how, exact: true } : how",
-    "new": "left ? { exact: true } : how",
+    "old": "resolve(ask(file, record, frame, twin, how))",
+    "new": "resolve(ask(file, record, frame, twin, left ? {} : how))",
     "tests": [
       "test/combat/forge_placed.test.js"
     ]

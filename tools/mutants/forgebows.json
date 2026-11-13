@@ -62,8 +62,8 @@
   {
     "name": "FORGEBOWS-switch-before-load",
     "file": "src/characters/enemy/foeWeapon.js",
-    "old": "  const was = batch.archive;\n",
-    "new": "  const was = batch.archive;\n  batch.archive = target;\n",
+    "old": "  const was = lookArchive(batch.archive);\n",
+    "new": "  const was = lookArchive(batch.archive);\n  batch.archive = target;\n",
     "tests": [
       "test/systems/studioArt/forge_bows.test.js"
     ],
@@ -82,7 +82,7 @@
   {
     "name": "FORGEBOWS-respawn-overwritten",
     "file": "src/characters/enemy/foeWeapon.js",
-    "old": "      if (!texture || batch.archive !== was || DRESSING.get(batch) !== target) return;",
+    "old": "      if (!texture || lookArchive(batch.archive) !== was || DRESSING.get(batch) !== target) return;",
     "new": "      if (!texture || DRESSING.get(batch) !== target) return;",
     "tests": [
       "test/systems/studioArt/forge_bows.test.js"
