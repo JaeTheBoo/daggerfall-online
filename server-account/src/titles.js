@@ -520,7 +520,7 @@ export function titlesHeld(player, env) {
     for (const t of shopKeys(player, 'title')) if (!held.includes(t)) held.push(t); // SHOP: Genesis, bought (shop.js)
     for (const t of passKeys(player, 'title')) if (!held.includes(t)) held.push(t); // STOREFRONT: the Battle Pass's, bought
     for (const t of cabinetKeys(player, 'title')) if (!held.includes(t)) held.push(t); // the Courier's Cabinet's, for Seals
-    for (const t of rankTitlesHeld(player?.rank_tiers)) if (!held.includes(t)) held.push(t); // the ranks', each tier reached (ranks.js)
+    for (const title of rankTitlesHeld(player?.rank_tiers)) if (!held.includes(title)) held.push(title); // the ranks', each tier reached (ranks.js)
   }
   if (holdsAll(player, env)) for (const t of ADMIN_TITLES) if (!held.includes(t)) held.push(t); // ADMIN-ALL: and every other
   return held;
@@ -715,7 +715,7 @@ export function glyphsOf(player, env, nowS) {
   for (const g of shopKeys(player, 'glyph')) if (!on.includes(g)) on.push(g); // SHOP: the Origin, bought - true of the account that paid for it
   for (const g of passKeys(player, 'glyph')) if (!on.includes(g)) on.push(g); // STOREFRONT: the Battle Pass's, bought
   for (const g of cabinetKeys(player, 'glyph')) if (!on.includes(g)) on.push(g); // the Courier's Cabinet's, for Seals
-  for (const g of rankGlyphsHeld(player?.rank_tiers)) if (!on.includes(g)) on.push(g); // the ranks': each track's highest tier
+  for (const glyph of rankGlyphsHeld(player?.rank_tiers)) if (!on.includes(glyph)) on.push(glyph); // the ranks': each track's highest tier
   if (holdsAll(player, env)) for (const g of ADMIN_GLYPHS) if (!on.includes(g)) on.push(g); // ADMIN-ALL: the paint glyphs, every one
   return glyphsInOrder(on);
 }

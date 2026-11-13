@@ -228,8 +228,8 @@
   {
     "name": "SERPENT2-bells-ping-gate-role",
     "file": "server/src/index.js",
-    "old": "role: h.serpentRole }), 'serpent')) st.omen = due.day;",
-    "new": "role: h.role }), 'serpent')) st.omen = due.day;",
+    "old": "role: h.serpentRole }), 'serpent', serpentHeraldPin(rec, due.day))) st.omen = due.day;",
+    "new": "role: h.role }), 'serpent', serpentHeraldPin(rec, due.day))) st.omen = due.day;",
     "tests": [
       "test/net/serpent/serpent2_herald.test.js"
     ]
@@ -237,8 +237,8 @@
   {
     "name": "SERPENT2-bells-refusal-posted",
     "file": "server/src/index.js",
-    "old": "if (await this._heraldSend(serpentOmenPost({ day: due.day, place: site?.place ?? null, role: h.serpentRole }), 'serpent')) st.omen = due.day;",
-    "new": "if ((await this._heraldSend(serpentOmenPost({ day: due.day, place: site?.place ?? null, role: h.serpentRole }), 'serpent'), true)) st.omen = due.day;",
+    "old": "if (await this._heraldSend(serpentOmenPost({ day: due.day, place: site?.place ?? null, role: h.serpentRole }), 'serpent', serpentHeraldPin(rec, due.day))) st.omen = due.day;",
+    "new": "if ((await this._heraldSend(serpentOmenPost({ day: due.day, place: site?.place ?? null, role: h.serpentRole }), 'serpent', serpentHeraldPin(rec, due.day)), true)) st.omen = due.day;",
     "tests": [
       "test/net/serpent/serpent2_herald.test.js"
     ]
@@ -255,8 +255,8 @@
   {
     "name": "SERPENT2-kill-refusal-posted",
     "file": "server/src/index.js",
-    "old": "if (await this._heraldSend(serpentFellPost(kill), 'serpent')) st.fell = kill.day;",
-    "new": "if ((await this._heraldSend(serpentFellPost(kill), 'serpent'), true)) st.fell = kill.day;",
+    "old": "if (await this._heraldSend(serpentFellPost(kill), 'serpent', serpentHeraldPin(rec, kill.day))) st.fell = kill.day;",
+    "new": "if ((await this._heraldSend(serpentFellPost(kill), 'serpent', serpentHeraldPin(rec, kill.day)), true)) st.fell = kill.day;",
     "tests": [
       "test/net/serpent/serpent2_herald.test.js"
     ]

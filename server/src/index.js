@@ -8524,12 +8524,11 @@ export class Room {
    *  of the channel (the channel's own pasted, another channel's thread), a thread deleted, locked or private answers a
    *  4xx, and every post of that family - of all four, through the gate's thread - was let go unposted, the omen's ping
    *  with it. Refused there, the card is posted to the channel itself, once, and the refusal said with Discord's reason;
-   *  it is let go only if the channel refuses it too (a forum channel takes no post without its thread). `pin` where the
-   *  event stands, for the bot's map (heraldRelay.js). */
+   *  it is let go only if the channel refuses it too (a forum channel takes no post without its thread). */
   async _heraldSend(body, family, pin = null) {
     const h = this._heraldOf();
     if (!h) return false;
-    if (await heraldToBot(this, h, body, family, pin)) return true;   // posted as the bot, with the Courier's map (heraldRelay.js); else the webhook
+    if (await heraldToBot(this, h, body, family, pin)) return true;   // posted as the bot, `pin` where its event stands on the Courier's map (heraldRelay.js); else the webhook
     const thread = h.threads?.[family] ?? null;
     const post = (url) => fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(HERALD_TIMEOUT_MS) });
     const forGood = (status) => status >= 400 && status < 500 && status !== 429;
