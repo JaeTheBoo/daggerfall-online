@@ -2216,7 +2216,11 @@
   ]
  },
  "braceshot": {
-  "ef9403cf45c8": [],
+  "ef9403cf45c8": [
+   "long_skirt_slit",
+   "plain_robes_plated",
+   "strapless_dress_drape"
+  ],
   "fb59adf6d609": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2414,7 +2418,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
@@ -2455,7 +2458,6 @@
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
-   "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
@@ -2508,7 +2510,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -15652,7 +15653,11 @@
   ]
  },
  "pistolshot": {
-  "5992f291949f": [],
+  "5992f291949f": [
+   "long_skirt_slit",
+   "plain_robes_plated",
+   "strapless_dress_drape"
+  ],
   "5ae8225e6a41": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15850,7 +15855,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
@@ -15889,7 +15893,6 @@
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
-   "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
@@ -15992,7 +15995,6 @@
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
