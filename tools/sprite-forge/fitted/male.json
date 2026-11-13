@@ -2216,7 +2216,14 @@
   ]
  },
  "braceshot": {
-  "ef9403cf45c8": [],
+  "ef9403cf45c8": [
+   "casual_cloak_short_skirted",
+   "face_iron",
+   "gauntlets_iron",
+   "shirt_short_long_hem",
+   "straps_disc",
+   "wrap_plated"
+  ],
   "fb59adf6d609": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2256,7 +2263,6 @@
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
-   "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
@@ -2311,7 +2317,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -2345,7 +2350,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -2498,7 +2502,6 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -2512,7 +2515,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "tall_boots",
    "tights",
    "toga",
@@ -2538,8 +2540,7 @@
    "vest",
    "waist_sash",
    "war_belt",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ]
  },
  "bracewalk": {
@@ -15652,7 +15653,14 @@
   ]
  },
  "pistolshot": {
-  "5992f291949f": [],
+  "5992f291949f": [
+   "casual_cloak_short_skirted",
+   "face_iron",
+   "gauntlets_iron",
+   "shirt_short_long_hem",
+   "straps_disc",
+   "wrap_plated"
+  ],
   "5ae8225e6a41": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15692,7 +15700,6 @@
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
-   "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
@@ -15747,7 +15754,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -15781,7 +15787,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -15938,7 +15943,6 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -15996,7 +16000,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "tall_boots",
    "tights",
    "toga",
@@ -16022,8 +16025,7 @@
    "vest",
    "waist_sash",
    "war_belt",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ]
  },
  "pistolwalk": {
