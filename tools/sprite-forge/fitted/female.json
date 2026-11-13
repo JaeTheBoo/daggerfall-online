@@ -2303,7 +2303,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -2347,7 +2346,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -2556,7 +2554,6 @@
    "tall_boots",
    "thigh_plates",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "top",
@@ -2570,7 +2567,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -2584,9 +2580,13 @@
   ],
   "e87747f68c34": [
    "boots_steel",
+   "coif_neck",
    "cuirass_iron",
+   "face_khajiit",
    "hair_braid_plated",
-   "pauldrons_adamantium"
+   "pauldrons_adamantium",
+   "toga",
+   "under_leather"
   ]
  },
  "bracewalk": {
@@ -15923,9 +15923,14 @@
  "pistolshot": {
   "6fc7b2d3b303": [
    "boots_steel",
+   "coif_neck",
    "cuirass_iron",
+   "face_khajiit",
    "hair_braid_plated",
-   "pauldrons_adamantium"
+   "pauldrons_adamantium",
+   "slung_shield_round_adamantium",
+   "toga",
+   "under_leather"
   ],
   "ac824d62dc13": [
    "anticlere_surcoat",
@@ -15974,7 +15979,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -16018,7 +16022,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -16244,7 +16247,6 @@
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
-   "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
@@ -16275,7 +16277,6 @@
    "tall_boots",
    "thigh_plates",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "top",
@@ -16289,7 +16290,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
