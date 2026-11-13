@@ -1,24 +1,22 @@
 // @ts-check
 // The ranks: two tracks a player climbs for good, activity (hours played) and the market (silver sold to other
-// players), each in three tiers. Pure. The account service counts and grants them (server-account/src/ranks.js); a
-// tier's Discord role and its look in the game are named here, once.
+// players), each in three tiers. Pure. The account service counts and grants them (server-account/src/ranks.js).
 
 /** The tiers, lowest first; a tier is its index plus one (0 is none). */
 export const RANK_TIERS = Object.freeze(['Bronze', 'Silver', 'Gold']);
 /** Each tier's colour, 0xRRGGBB: its Discord role's, and its name's in the game. */
 export const RANK_TIER_COLOURS = Object.freeze([0xcd7f32, 0xc0c7cf, 0xe6c35a]);
 
-/** The two tracks: each tier's title (its Discord role's name too), its thresholds' defaults and how a board says them. */
+/** The two tracks: their thresholds' defaults and how a board says them. A tier's words are each face's own: the game's
+ *  through its text core (ui/playerBadge.js), Discord's beside the bot (server-account/src/ranks.js RANK_TITLES). */
 export const RANK_TRACKS = Object.freeze({
   activity: Object.freeze({
     name: 'Activity',
-    titles: Object.freeze(['Wayfarer', 'Pathfinder', 'Living Legend']),
     defaults: Object.freeze([25, 100, 300]),
     unit: 'hours played',
   }),
   market: Object.freeze({
     name: 'Market',
-    titles: Object.freeze(['Peddler', 'Trader', 'Market Magnate']),
     defaults: Object.freeze([10_000, 100_000, 1_000_000]),
     unit: 'silver sold',
   }),
@@ -44,6 +42,3 @@ export function rankThresholds(track, raw) {
 
 /** The tier `points` has reached: 0 none, 1 to 3 the tiers. @param {number} points @param {readonly number[]} thresholds */
 export const tierOf = (points, thresholds) => thresholds.filter((line) => points >= line).length;
-
-/** A tier's title on a track, or '' for none. @param {RankTrack} track @param {number} tier */
-export const rankTitle = (track, tier) => (tier >= 1 && tier <= 3 ? RANK_TRACKS[track].titles[tier - 1] : '');

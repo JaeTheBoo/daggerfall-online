@@ -3,13 +3,22 @@
 // of sales at a time into rank_tally; activity is players.played_s. A tier reached is kept for good: it is told in the
 // market channel, the tier's Discord role is given to a linked player, and the board pinned there is redrawn. Tiers
 // found while the count is still catching up on old sales are kept quietly, so the first hours do not flood the channel.
-import { RANK_TRACKS, RANK_TRACK_KEYS, RANK_TIER_COLOURS, rankThresholds, tierOf, rankTitle } from '../../src/net/rankLaw.js';
+import { RANK_TRACKS, RANK_TRACK_KEYS, RANK_TIER_COLOURS, rankThresholds, tierOf } from '../../src/net/rankLaw.js';
 import { discordApi, botOn } from './pdaDiscordApi.js';
 import { stateOf, keepState, serverOf } from './pdaTerminal.js';
 import { body, container, text, divider, md, ACCENT } from './pdaUi.js';
 import { fnvHex } from './pdaPng.js';
 import { displayName } from './accounts.js';
 import { isBanned } from './sanctions.js';
+
+/** Each track's tier titles as Discord says them: the tier roles' names, and the words of the posts and the board. The
+ *  server speaks English; the game words its titles itself (ui/playerBadge.js TITLE_TEXT). */
+export const RANK_TITLES = Object.freeze({
+  activity: Object.freeze(['Wayfarer', 'Pathfinder', 'Living Legend']),
+  market: Object.freeze(['Peddler', 'Trader', 'Market Magnate']),
+});
+/** A tier's title on a track, or '' for none. @param {import('../../src/net/rankLaw.js').RankTrack} track @param {number} tier */
+export const rankTitle = (track, tier) => (tier >= 1 && tier <= 3 ? RANK_TITLES[track][tier - 1] : '');
 
 /** A window of sales counted at once, s: while catching up on old sales, an hour counts at most this much of them. */
 export const RANK_WINDOW_S = 7 * 86400;

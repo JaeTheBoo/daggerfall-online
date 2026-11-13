@@ -11,10 +11,11 @@ import {
   keepBoard,
   rankHour,
   rankThresholdsOf,
+  rankTitle,
   RANK_SETTLE_S,
   RANK_WINDOW_S,
 } from '../../server-account/src/ranks.js';
-import { rankThresholds, tierOf, rankTitle, RANK_TRACKS } from '../../src/net/rankLaw.js';
+import { rankThresholds, tierOf, RANK_TRACKS } from '../../src/net/rankLaw.js';
 import { pdaHour } from '../../server-account/src/pdaClock.js';
 
 const MARKET = '555555555555555501';

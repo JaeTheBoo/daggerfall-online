@@ -7,7 +7,7 @@ channel, gives a linked player its Discord role, and keeps a board of the leader
 ## The tracks and tiers
 
 The law is `src/net/rankLaw.js`. Each track's tiers are Bronze, Silver and Gold, and each tier's title is its Discord
-role's name:
+role's name (`server-account/src/ranks.js` RANK_TITLES; the game words its titles through its text core):
 
 | Track | Bronze | Silver | Gold | Thresholds (default) |
 | --- | --- | --- | --- | --- |

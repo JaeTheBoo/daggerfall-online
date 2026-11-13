@@ -31,7 +31,8 @@ import { isMain } from './lib/isMain.mjs';
 import { DISCORD_USER_AGENT, MOD_CHANNEL_NEEDS } from '../server-account/src/discord.js';
 import { DISCORD_COMMANDS, MOD_COMMAND, commandLabel } from '../server-account/src/discordCommands.js';
 import { TERMINAL_CHANNEL_NAME } from '../server-account/src/pdaTerminal.js';
-import { RANK_TRACKS, RANK_TRACK_KEYS } from '../src/net/rankLaw.js';
+import { RANK_TRACK_KEYS } from '../src/net/rankLaw.js';
+import { RANK_TITLES } from '../server-account/src/ranks.js';
 
 export { DISCORD_COMMANDS, MOD_COMMAND };
 
@@ -227,7 +228,7 @@ export async function rankNeeds(call, { guildId, roles, botRoles, botId, market 
   const channelMissing = RANK_CHANNEL_NEEDS.filter(([, bit]) => (inChannel & bit) !== bit).map(([name]) => name);
   const rolesMissing = (inServer & MANAGE_ROLES) === MANAGE_ROLES ? [] : ['Manage Roles'];
   const top = Math.max(0, ...roles.filter((r) => botRoles.includes(r.id)).map((r) => Number(r.position) || 0));
-  const titles = new Set(RANK_TRACK_KEYS.flatMap((t) => RANK_TRACKS[t].titles));
+  const titles = new Set(RANK_TRACK_KEYS.flatMap((t) => RANK_TITLES[t]));
   const above = roles.filter((r) => titles.has(r.name) && (Number(r.position) || 0) >= top).map((r) => r.name);
   return { channelMissing, rolesMissing, above };
 }
