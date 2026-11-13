@@ -792,14 +792,14 @@ CUT = ('idle', 0, 0)   # the pose a cloak is cut on (drape.Cloak `cut_from`): st
 
 
 def swing(layer, anim, view, per):
-    """A layer's drapes that swing (drape.Cloak): each carried through `anim`'s keys in this view, from the body as
-    posed at each key, before any frame of it is drawn. Each is cut first on the body standing (`CUT`), so a cloak is
-    one cloak whichever move a run draws it in first."""
+    """A layer's drapes that swing (drape.Cloak, hair.py's hangs): each carried through `anim`'s keys in this view,
+    from the body as posed at each key, before any frame of it is drawn. A cloak is cut first on the body standing
+    (`CUT`), so it is one cloak whichever move a run draws it in first."""
     swung = [d for d in layer.drapes if hasattr(d, 'carry')]
     if not swung or all(getattr(d, 'carried', None) == (anim, view) for d in swung):
         return
     over = layer.over or layer.fighter
-    uncut = [d for d in swung if d.cloth is None and getattr(d, 'cut_from', None) is None]
+    uncut = [d for d in swung if isinstance(d, drape.Cloak) and d.cloth is None and getattr(d, 'cut_from', None) is None]
     if uncut:
         p, gear = pose(CUT[0], CUT[1], CUT[2], per, layer.weapon)
         layer.fighter.place(p, gear)
@@ -927,7 +927,7 @@ def drape_tags(ly):
     """What a layer's drapes add to its keys: a cloak's cut on the body standing (`CUT`), and a drape hung over an
     envelope named by its copy (drape.py `named`). Nothing for the rest, so their keys stand."""
     tags = []
-    if any(hasattr(d, 'carry') for d in ly.drapes or ()):
+    if any(isinstance(d, drape.Cloak) for d in ly.drapes or ()):   # a cloak alone: hair carries its own hang
         tags.append(('cut', CUT))
     if any('.' in n for d in ly.drapes or () for n in (getattr(d, 'over', None) or ())):
         tags.append(('over', 'named'))
