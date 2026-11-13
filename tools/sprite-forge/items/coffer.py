@@ -1,5 +1,5 @@
 """The Aurum coffer's two pictures (src/world/aurumCofferArt.js), the billboard a dungeon stands where the coffer's 3D
-chest cannot be drawn: a chest of dark oak planks bound in gold, shut, or open with its gold lining aglow. Both are one
+chest cannot be drawn: a chest of dark oak planks bound in gold, shut, or open and heaped with glowing gold. Both are one
 chest: the open one only lifts the lid back on its hinge, so the body stands texel for texel where the shut one's does
 (each row sets the picture in its painted canvas, on its foot: tools/sprite-forge/specs/pictures/coffer.json). It stands
 square to the eye, which looks down on it a little as on a chest at the player's feet: turned, the open lid would reach
@@ -198,10 +198,46 @@ def cofferShut(item, words, seed):
 @model
 def cofferOpen(item, words, seed):
     """The Aurum coffer open: the same chest, its lid thrown back on its hinge to stand behind it, the lid's oak inside
-    and its gold frame toward the eye, the hollow lined in gold and glowing a little. No words."""
+    and its gold frame toward the eye, the gold-lined hollow heaped with coins above its rim. No words."""
     gold = Mat('gold', **GOLD)
     studs = []
     _body(item, gold, studs)
     _coin(item)
     _studs(item, studs, gold)
     _lid(item, gold, OPENED)
+    _hoard(item, seed)
+
+
+# the hoard's crown over the rim: the eye looks down only a little, so the heap must stand this far proud of the band
+# before its middle shows over the front rim, a few texels of it
+HOARD_RISE = 0.12
+HOARD_COINS = 16
+
+
+def _hoard(item, seed):
+    """The coins heaped in the open hollow: a mound of gold glowing a little, its crown over the rim, and loose coins
+    lying tilted on it, each catching the light its own way, two of them glinting."""
+    rng = np.random.default_rng(seed)
+    half_w, half_d = WIDTH / 2 - 0.04, DEPTH / 2 - 0.04
+    tall = HOARD_RISE + 0.04
+    base = TOP - 0.04
+    mound = shapes.wobble(shapes.ellipsoid((half_w, half_d, tall), centre=(0, 0, base), rings=12, sides=24, flat=0.5),
+                          seed, 0.04)
+    item.add(mound, Mat('gold', rough=0.45, metal=0.15, spec=0.7, glow=0.38, bump=(0.6, 220.0)))
+    loose = Mat('gold', rough=0.3, metal=0.2, spec=0.9, glow=0.22, dim=1.15)
+    tops = []
+    for _ in range(HOARD_COINS):
+        u, v = rng.uniform(-0.75, 0.75), rng.uniform(-0.8, 0.35)   # the near half shows over the rim
+        if u * u + v * v > 0.7:
+            continue
+        x, y = u * half_w, v * half_d
+        z = base + tall * math.sqrt(max(0.0, 1.0 - u * u - v * v)) + 0.002
+        coin = shapes.cylinder(0.026, 0.006, sides=12)
+        tilt = rng.uniform(10.0, 35.0)
+        item.add(shapes.moved(coin, offset=(x, y, z), turn=(rng.uniform(-tilt, tilt), -90.0 + rng.uniform(-tilt, tilt),
+                                                            rng.uniform(0.0, 360.0))), loose)
+        tops.append((x, y, z + 0.006))
+    if tops:   # the nearest coin glints, and the one farthest across from it
+        first = min(tops, key=lambda p: p[1])
+        for point in {first, max(tops, key=lambda p: abs(p[0] - first[0]))}:
+            item.sparkle(point, ramp='varla', arm=1)

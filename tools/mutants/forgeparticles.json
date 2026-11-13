@@ -11,8 +11,8 @@
   {
     "name": "FORGE-PARTICLES-windfall-path",
     "file": "src/systems/windfall/windfallPictures.js",
-    "old": "  Object.hasOwn(WINDFALL_PICTURES, name) ? WINDFALL_PICTURES[name] : null;",
-    "new": "  Object.hasOwn(WINDFALL_PICTURES, name) ? WINDFALL_PICTURES.snowflake : null;",
+    "old": "  Object.hasOwn(WINDFALL_RENDERS, name) ? WINDFALL_RENDERS[name] : null;",
+    "new": "  Object.hasOwn(WINDFALL_RENDERS, name) ? WINDFALL_RENDERS.snowflake : null;",
     "tests": [
       "test/systems/ownwork4_windfall.test.js"
     ]
