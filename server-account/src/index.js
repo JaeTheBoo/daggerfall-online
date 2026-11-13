@@ -248,6 +248,8 @@ import { signingKey, gatePublicKey } from './signing.js';
 import { takeGrantMeasure, GRANT_FEED_PATH } from './grants.js';   // GRANT2: the spawn grants' measure, the relay's door in
 import { GRANT_MEASURE_SIG_HEADER, GRANT_MEASURE_MAX_BYTES } from '../../src/net/grantMeasure.js';
 import { takeNetFeed, NET_FEED_PATH } from './staffNet.js';   // STAFF-PANEL5-FEEDS: the relay's net feed, its door in
+import { takeHeraldPost, HERALD_STATUS } from './heraldBot.js'; // the herald's cards, posted as the bot with the Courier's map
+import { HERALD_POST_PATH, HERALD_POST_SIG_HEADER, HERALD_POST_MAX_BYTES } from '../../server/src/heraldBotLaw.js';
 import { takeReactionFeed, REACTION_FEED_PATH } from './staffReactions.js';   // STAFF-PANEL5-FEEDS: the bot check's episodes, their door in
 import { STAFF_FEED_SIG_HEADER, STAFF_FEED_MAX_BYTES } from '../../server/src/staffFeedLaw.js';
 import { stakeCards, cashoutCards } from './cards.js';   // CARDS6: a card table's stakes, escrowed
@@ -1024,6 +1026,15 @@ const service = {
         if (!bytes) return no('too-large', 413, origin);
         const r = await (path === NET_FEED_PATH ? takeNetFeed : takeReactionFeed)(ctx, env, new Uint8Array(bytes), request.headers.get(STAFF_FEED_SIG_HEADER));
         return 'error' in r ? no(r.error, r.error === 'feed-signature' ? 401 : 400, origin) : json(r, 202, origin);
+      }
+      // THE HERALD'S CARDS (heraldBot.js): the relay's card for the bot to post with its map, proven by its signature over
+      // the exact bytes; any refusal sends the relay to its webhook
+      if (path === HERALD_POST_PATH) {
+        if (request.method !== 'POST') return no('method', 405, origin);
+        const bytes = await readCapped(request, HERALD_POST_MAX_BYTES);
+        if (!bytes) return no('too-large', 413, origin);
+        const r = await takeHeraldPost(ctx, env, new Uint8Array(bytes), request.headers.get(HERALD_POST_SIG_HEADER));
+        return 'error' in r ? no(r.error, HERALD_STATUS[/** @type {keyof typeof HERALD_STATUS} */ (r.error)] ?? 400, origin) : json(r, 202, origin);
       }
       // STAFF-PANEL5-HIDDEN (staffHidden.js): A HIDDEN STAFF SUBJECT ENTERED A PRIVATE HOME - the relay's note, proven by its
       // signature over the exact bytes (the grants' measure's kind of door), written to the staff audit log

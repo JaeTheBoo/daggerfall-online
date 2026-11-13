@@ -22,6 +22,28 @@ export const botOn = (env) => typeof env?.DISCORD_BOT_TOKEN === 'string' && env.
  * @returns {Promise<{ ok: true, json: any } | { ok: false, status: number, code: number, down: boolean }>}
  */
 export async function discordApi(env, fetchFn, method, path, payload) {
+  return send(env, fetchFn, method, path, payload === undefined ? {} : { json: payload });
+}
+
+/**
+ * One message posted with files: the message as `payload_json` and each file as `files[n]`, the multipart form Discord
+ * takes an attachment in. Answers as discordApi does.
+ * @param {any} env @param {(url: string, init: any) => Promise<Response>} fetchFn @param {string} path @param {any} payload
+ * @param {ReadonlyArray<{ name: string, type: string, bytes: Uint8Array }>} files
+ */
+export async function discordUpload(env, fetchFn, path, payload, files) {
+  const form = new globalThis.FormData();
+  form.append('payload_json', JSON.stringify(payload));
+  files.forEach((f, i) => form.append(`files[${i}]`, new globalThis.Blob([f.bytes], { type: f.type }), f.name));
+  return send(env, fetchFn, 'POST', path, { form });
+}
+
+/**
+ * @param {any} env @param {(url: string, init: any) => Promise<Response>} fetchFn @param {string} method @param {string} path
+ * @param {{ json?: any, form?: globalThis.FormData }} body
+ * @returns {Promise<{ ok: true, json: any } | { ok: false, status: number, code: number, down: boolean }>}
+ */
+async function send(env, fetchFn, method, path, body) {
   if (!botOn(env)) return { ok: false, status: 0, code: 0, down: true };
   try {
     const res = await fetchFn(`${DISCORD_API}${path}`, {
@@ -29,9 +51,9 @@ export async function discordApi(env, fetchFn, method, path, payload) {
       headers: {
         authorization: `Bot ${env.DISCORD_BOT_TOKEN}`,
         'user-agent': DISCORD_USER_AGENT,
-        ...(payload === undefined ? {} : { 'content-type': 'application/json' }),
+        ...('json' in body ? { 'content-type': 'application/json' } : {}),
       },
-      ...(payload === undefined ? {} : { body: JSON.stringify(payload) }),
+      ...('json' in body ? { body: JSON.stringify(body.json) } : body.form ? { body: body.form } : {}),
       signal: AbortSignal.timeout(DISCORD_POST_MS),
     });
     const textBody = await res.text().catch(() => '');

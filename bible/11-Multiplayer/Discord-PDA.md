@@ -189,6 +189,16 @@ signs with its identity key over `dfo-pda-ask1` (`server/src/pdaRelayLaw.js`), l
 twice. The service reaches the relay through its `RELAY` binding; without it, events show times alone and Friends says
 it cannot be reached.
 
+## The herald's cards
+
+The bot can post the herald's world-event cards (`src/net/herald/heraldCard.js`). The relay seals a card with its
+receipt key and sends it to `POST /v1/herald/post` (`server/src/heraldBotLaw.js`). The service proves it with
+`GATE_PUBLIC_KEY`, draws the Courier's map with the event's one pin, and posts the card as the bot to the channel or
+thread the relay names, the map as its picture (`server-account/src/heraldBot.js`). An event with no place goes
+without a map. Only the role the card's own line names may be pinged. A card is posted once, by its hash
+(`herald_posts`). When the bot is off, or Discord refuses or is away, the door says so and the relay posts through its
+webhook, so no card is lost.
+
 ## Rules
 
 - One bot for players and staff; no typed commands (the owner).
@@ -211,6 +221,7 @@ Daggerfall Unity has no Discord and no online service; none of this is a DFU mem
 - `server-account/src/pdaLink.js`, `server-account/src/pdaRoutes.js`, `server-account/src/pdaTerminal.js`, `server-account/src/pdaNotices.js`, `server-account/src/pdaClock.js` - the link, the game's routes, the Courier, the outbox, the clock
 - each screen's module, named above; `server/src/pdaRelay.js` and `server/src/pdaRelayLaw.js` - the relay
 - `server-account/migrations/0215_discord_pda.sql` and the PDA's migrations after it
+- `server-account/src/heraldBot.js`, `server/src/heraldBotLaw.js` - the herald's cards as the bot; `test/server/herald_bot.test.js`
 - `test/pdaRig.mjs` - the rig: linked players and the interactions Discord sends
 - `src/systems/revenant/revenantRemote.js`, `src/systems/revenant/revenantRemoteLaw.js` - the game's side of expeditions
 - `test/server/pda_crawl.test.js` - every screen reachable from Home pressed, held to Discord's layout law
@@ -219,5 +230,6 @@ Daggerfall Unity has no Discord and no online service; none of this is a DFU mem
 ## Open
 
 - The Privacy Policy does not yet name a linked Discord id; adding it re-dates the policy, which is the owner's call.
-- The herald's world-event cards still post through a webhook and carry no PDA buttons.
+- The relay still posts every herald card through its webhook; it does not send them to the bot's door yet. The
+  cards carry no PDA buttons.
 - A save rolled back past a taken-up errand loses that errand rather than sending it twice.

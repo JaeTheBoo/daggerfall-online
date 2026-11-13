@@ -533,6 +533,7 @@ export const ROUTES = new Set([
   '/v1/mod/realm-grants', // GRANT2: the spawn grants' asks, measured (grants.js grantsMeasure)
   '/v1/mod/grant-feed', // GRANT2: the relay's door in - a cell's window of asks, proven by its signature (grants.js)
   '/v1/mod/reaction-feed', // STAFF-PANEL5-FEEDS: the relay's door in - the bot check's episodes, by its signature (staffReactions.js)
+  '/v1/herald/post', // the relay's door in - a herald card for the bot to post with its map, proven by its signature (heraldBot.js)
   '/v1/mod/hidden-seen', // STAFF-PANEL5-HIDDEN: the relay's door in - a hidden staff subject entered a private home, proven by its signature (staffHidden.js takeHiddenSeen)
   '/v1/mod/realm-gains', // HACKED-GOLD: who gained past the bucket (review.js gainsMeasure)
   '/v1/mod/realm-progress', // INT17: the progression claims' measure and their line (review.js progressMeasure)
