@@ -21,6 +21,7 @@ import { floorLanding } from '../../src/player/enterExit.js';
 import { ledStandRefusal } from './ledFoes.js';
 import { allyRecord, heldOnSide } from './heldBlows.js';
 import { GS_LOOT_NUMBER_MAX } from '../../src/net/gsWire.js';
+import { EVENT_STANDING_MAX, EVENT_ASKS_PER_WINDOW, EVENT_ASKS_WINDOW_MS, EVENT_ROLE_CHIEF } from '../../src/net/eventKillLaw.js';
 import { streetRevenant, heldRevenant, revenantCarried } from './ledRevenant.js';
 
 /** How far an ask's feet may stand from where the server believes the asker's body: a resting body stands still. */
@@ -60,6 +61,12 @@ export const LED_ROOM_FOES_MAX = 2048;
 export const LED_ASKED_STANDING_MAX = SHARED_FOES_MAX;
 /** How far from a seat's body another seat's held foe is told to it, in metres. */
 export const LED_TOLD_M = 300;
+/**
+ * The most of its own held foes a seat's frame carries in a room with no walls: every foe and every ally that can
+ * stand at once, every one of a world event's, and room for their bodies. A foe its page was never told would stand
+ * there at the health it last heard, and never die.
+ */
+export const LED_OWN_TOLD_MAX = 2 * (EVENT_STANDING_MAX + 2 * LED_ASKED_STANDING_MAX);
 /** How long a body lies in a room with no walls after the seat that asked for it has left: it may come back. */
 export const LED_ORPHAN_BODY_MS = 5 * 60_000;
 
@@ -96,6 +103,8 @@ export class RestEncounters {
     this.building = new Map();
     /** When each account asked the room to stand a foe of its own, the newest ASKED_PER_WINDOW. @type {Map<unknown, number[]>} */
     this.standsAt = new Map();
+    /** The same for the foes of a world event, the newest EVENT_ASKS_PER_WINDOW. @type {Map<unknown, number[]>} */
+    this.eventStandsAt = new Map();
     /** The dungeon's own campfires, laid out on the first ask. */
     this.fires = null;
     /** Whether the cap has forgotten a body, which a client may still hold. */
@@ -136,6 +145,26 @@ export class RestEncounters {
     for (const [asker, k] of this.building) if (mine(asker)) n += k;
     for (const f of this.byId.values()) if (!(f.dead && f.told) && mine(f.asker)) n++;
     return n;
+  }
+
+  /**
+   * One account's held foes of a world event: the standing, or with `bodies` every one a frame must still carry.
+   * An event's pack is as large as the event makes it, so it never spends the count a quest's wave or a bounty's
+   * pack is held to, nor they its. Its bound counts no body: one that fell a moment ago is no foe of the pack's.
+   */
+  eventsOf(who, bodies) {
+    let n = 0;
+    for (const f of this.byId.values()) if (f.evt && f.asker === who && (bodies ? !(f.dead && f.told) : !f.dead)) n++;
+    return n;
+  }
+
+  /** Why an ask for a world event's foe comes too fast, or null, noted as it is asked: an event's own pace is far
+   *  under EVENT_ASKS_PER_WINDOW, which bounds what a page can make the room build. */
+  _eventAsksRefusal(who, nowMs) {
+    const lately = (this.eventStandsAt.get(who) ?? []).filter((at) => nowMs - at < EVENT_ASKS_WINDOW_MS);
+    if (lately.length >= EVENT_ASKS_PER_WINDOW) return 'too many asks';
+    this.eventStandsAt.set(who, [...lately, nowMs]);
+    return null;
   }
 
   /** Whether a full frame lists every encounter a client of the room may hold. */
@@ -265,11 +294,15 @@ export class RestEncounters {
     const led = this.room.led || ask.led === true;
     const placed = (this.room.led ? null : this._wallsRefusal(ask, basics, led)) ?? (led ? ledStandRefusal(body, ask) : null);
     if (placed) return placed;
-    const most = this.held() >= this.most ? 'the room is full' : heldOnSide(this, who, ask.ally === true) >= this.askedMost ? 'the asker has its most standing' : null;
+    // a world event's foes are counted by the event's own bound, and every other foe by its side's without them
+    const apart = ask.ally === true ? 0 : this.eventsOf(who, true);
+    const mine = ask.event ? this.eventsOf(who, false) + (this.building.get(who) ?? 0) >= EVENT_STANDING_MAX : heldOnSide(this, who, ask.ally === true) - apart >= this.askedMost;
+    const most = this.held() >= this.most ? 'the room is full' : mine ? 'the asker has its most standing' : null;
     if (most) return most;
     // A foe its character carried in was counted where it was first asked for. A player who fights at a cell's
     // edge crosses it again and again, and each crossing asks for every foe at its heels.
     if (carried) return null;
+    if (ask.event) return this._eventAsksRefusal(who, nowMs);
     const lately = (this.standsAt.get(who) ?? []).filter((at) => nowMs - at < ASKED_WINDOW_MS);
     if (lately.length >= ASKED_PER_WINDOW) return 'too many asks';
     this.standsAt.set(who, [...lately, nowMs]);
@@ -343,6 +376,7 @@ export class RestEncounters {
     Object.assign(foe, { enc: true, asked: true, asker: who, askSeat: seat, askN: ask.n, led: true, i: this._number(), rec: carried.rec, builtLevel: carried.level });
     if (e.eliteFoe === true || e.champion != null) foe.marks = { elite: e.eliteFoe === true && carried.rec.street?.ownDrop !== true, champion: e.champion != null ? (carried.rec.street?.champion ?? null) : null };
     if (carried.quest) foe.quest = true;
+    if (carried.rec?.evt) foe.evt = carried.rec.evt;
     if (carried.rev) revenantCarried(foe, carried.rev);
     if (carried.dead) {
       foe.dead = true;
@@ -384,6 +418,9 @@ export class RestEncounters {
     Object.assign(foe, { enc: true, asked: true, asker: who, askSeat: seat, askN: ask.n, led, i: this._number() });
     // what it was built from, kept for the room its asker stands in next (ledCarry.js)
     if (led) Object.assign(foe, { rec: record, builtLevel: level });
+    // a world event's foe: its kill is told with the event's tag, and with the chief's role where the server
+    // itself holds the mark that makes it one (seatEvents.js tellKill)
+    if (ask.event) foe.evt = record.evt = { k: ask.event.k, r: ask.boss || ask.leader ? EVENT_ROLE_CHIEF : ask.event.r };
     // What it wears is what its body's list is rolled by (loot.js), and a quest's foe's body is its asker's alone.
     const { eliteFoe, champion } = foe.entity;
     // a hunter's mark is an elite whose body carries its kind's own drop, never an elite's pieces
@@ -474,9 +511,9 @@ export class RestEncounters {
 
   /**
    * A room with no walls: what each seat's frame carries of the held foes. Every record is read once, as `records`
-   * reads them. A seat is told its own, the standing first and then its newest bodies, and then the others' within
-   * LED_TOLD_M of its body, the standing and the nearest first: SHARED_FOES_MAX in all. Answers `(seat) => records`,
-   * `any` on it saying whether any record changed.
+   * reads them. A seat is told its own, the standing first and then its newest bodies, LED_OWN_TOLD_MAX at most. While
+   * those are under SHARED_FOES_MAX it is told the others' within LED_TOLD_M of its body too, the standing and the
+   * nearest first, up to that many in all. Answers `(seat) => records`, `any` on it saying whether any record changed.
    */
   recordsBySeat(nowMs, full) {
     /** Each asker's own, and every one by the square of ground it stands on. @type {Map<unknown, any[]>} */
@@ -501,7 +538,7 @@ export class RestEncounters {
     for (const list of own.values()) list.sort((a, b) => bodiesLast(a, b) || (a.f.dead ? b.f.killedMs - a.f.killedMs : 0));
     const toldTo = (/** @type {any} */ seat) => {
       const me = seat.account ?? seat;
-      const out = (own.get(me) ?? []).slice(0, SHARED_FOES_MAX).map((e) => e.r);
+      const out = (own.get(me) ?? []).slice(0, LED_OWN_TOLD_MAX).map((e) => e.r);
       const at = seat.shadow?.anchored ? seat.shadow.motor?.pos : null;
       if (!at || out.length >= SHARED_FOES_MAX) return out;
       const [cx, cz] = [Math.floor(at[0] / LED_TOLD_M), Math.floor(at[2] / LED_TOLD_M)];

@@ -30,6 +30,12 @@ board, the held map and in the streets of towns across Tamriel.
 - **Online** (`src/world/raidShared.js`). One runner a town by the claim law (`raidRunnerOf`). The relay keeps each
   raid's ledger in the town's cell (`raid:<key>`), counts deaths, holds the cleanse and the participants even if
   everyone leaves, and signs a receipt.
+- **The game server's kills** (`server/src/raidKills.js`). The page asks the game server to hold each raider and the
+  leader with the raid's key; the server tells each such kill to the raided town's cell. The relay setting
+  `eventKills` (`11-Multiplayer/Staff-Events.md`) chooses who credits. Under `server` a death counts when the foe is
+  of the party's own kind (`raidPartyKind`), by the Standard's every third where the kind is `defend`; it counts for
+  its killer, and strikes the killer and each player the server saw strike it. A word says only who is here. Under
+  `log` the words credit and the kills are counted beside them.
 - **Rewards.** The account service pays Renown for a receipt once a raid and account, at most 6 a game day
   (`server-account/src/raids.js`, `src/net/raid/raidClaims.js`). The client rolls the town's thanks off the receipt's
   seed (`src/systems/raidSpoils.js` `rollRaidSpoils`): gold by level, one known piece Magic or better, and a quarter of
@@ -61,7 +67,8 @@ rewards, and the lanes past the Bay.
 - `src/scenes/raidSitesHost.js` - the town's square, streets and reachable spots
 - `test/systems/raid1_raidingParties.test.js`, `test/systems/raid2_raidsOnline.test.js`,
   `test/net/raid3_raidLedger.test.js`, `test/net/raid4_rewards.test.js`, `test/systems/raid4b_sets.test.js`,
-  `test/systems/raid5_kinds.test.js`, `test/systems/raidroll.test.js`, `test/systems/raidpacks_town.test.js`
+  `test/systems/raid5_kinds.test.js`, `test/systems/raidroll.test.js`, `test/systems/raidpacks_town.test.js`,
+  `test/net/eventkill_law.test.js`, `test/server/raidkills_relay.test.js`
 
 ## Open
 

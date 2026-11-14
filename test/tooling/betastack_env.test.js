@@ -45,6 +45,11 @@ test('beta stack: the config step run as dfo is handed every name it reads from 
   assert.match(body, /if \[ -n "\$GS_REACH" \]; then\n\s*sed -i '\/\^GS_REACH=\/d' "\$BETA\/secrets\/relay\.env" "\$BETA\/secrets\/gs\.env"\n\s*printf 'GS_REACH=%s\\n' "\$GS_REACH" >> "\$BETA\/secrets\/relay\.env"\n\s*printf 'GS_REACH=%s\\n' "\$GS_REACH" >> "\$BETA\/secrets\/gs\.env"\nfi/);
   assert.ok(script.split('\n').includes("case \"$MOVES\" in '' | log | on | off) ;; *) echo \"MOVES is log, on or off, not $MOVES\"; exit 1 ;; esac"));
   assert.match(body, /if \[ -n "\$MOVES" \]; then\n\s*sed -i '\/\^MOVES=\/d' "\$BETA\/secrets\/relay\.env"\n\s*printf 'MOVES=%s\\n' "\$MOVES" >> "\$BETA\/secrets\/relay\.env"\nfi/);
+  // who credits a world event's kills is the relay's to read, written only when the caller names a mode
+  assert.ok(handed.has('EVENT_KILLS'), 'the step hears EVENT_KILLS');
+  assert.ok(script.split('\n').includes('EVENT_KILLS=${EVENT_KILLS:-}'), 'unset unless the caller says');
+  assert.ok(script.split('\n').includes("case \"$EVENT_KILLS\" in '' | page | log | server) ;; *) echo \"EVENT_KILLS is page, log or server, not $EVENT_KILLS\"; exit 1 ;; esac"));
+  assert.match(body, /if \[ -n "\$EVENT_KILLS" \]; then\n\s*sed -i '\/\^EVENT_KILLS=\/d' "\$BETA\/secrets\/relay\.env"\n\s*printf 'EVENT_KILLS=%s\\n' "\$EVENT_KILLS" >> "\$BETA\/secrets\/relay\.env"\nfi/);
   // the claims setting is written only when the caller names one of its three values, so a later run keeps it
   assert.ok(script.split('\n').includes("case \"$CLAIMS\" in '' | log | on | off) ;; *) echo \"CLAIMS is log, on or off, not $CLAIMS\"; exit 1 ;; esac"));
   assert.match(body, /if \[ -n "\$CLAIMS" \]; then\n\s*sed -i '\/\^CLAIMS=\/d' "\$BETA\/secrets\/relay\.env"\n\s*printf 'CLAIMS=%s\\n' "\$CLAIMS" >> "\$BETA\/secrets\/relay\.env"\nfi/);

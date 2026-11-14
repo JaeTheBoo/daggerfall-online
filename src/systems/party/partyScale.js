@@ -145,6 +145,15 @@ export function foeFightersUpTo(foe, now, max) {
   return Math.max(1, Math.min(max, n));
 }
 
+/** Who struck `foe` within PARTY_FIGHT_WINDOW_MS of `now`, the latest first, `max` at most. */
+export function foeStrikers(foe, now, max) {
+  const key = _obj(foe);
+  const m = key ? _fighters.get(key) : null;
+  if (!m || !Number.isFinite(now)) return [];
+  const lately = [...m].filter(([, at]) => now - at <= PARTY_FIGHT_WINDOW_MS).sort((a, b) => b[1] - a[1]);
+  return lately.slice(0, Math.max(0, max)).map(([who]) => who);
+}
+
 /** `amount` over `t`, kept whole by a remainder carried in `carry` for `key` (none kept without a key). */
 function weighDown(carry, key, amount, t) {
   const exact = amount / t + (key ? (carry.get(key) ?? 0) : 0);

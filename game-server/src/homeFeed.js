@@ -74,6 +74,8 @@ export function createHomeFeed(options) {
     else if (ev.k === 'kill') {
       rec.t = ev.t;
       rec.l = ev.l;
+      // a world event's foe: its tag and what the event's ledger reads of the kill (src/net/eventKillLaw.js)
+      if (ev.e !== undefined) Object.assign(rec, { e: ev.e, r: ev.r, q: ev.q, a: ev.a, h: ev.h, w: [...ev.w], ...(ev.nb === 1 ? { nb: 1 } : {}) });
     }
     return rec;
   };

@@ -17,6 +17,8 @@ import { isBackFacing } from '../../src/characters/enemy/enemyMotor.js';
 import { isMasteredSkill } from '../../src/systems/masterSkills.js';
 import { SWING_CREDIT_BANK, takeSwingCredit } from '../../src/net/refereeUses.js';
 import { swingFloorOf } from './seatHands.js';
+import { foeStrikers } from '../../src/systems/party/partyScale.js';
+import { eventKillFieldsOk, EVENT_STRIKERS_MAX, EVENT_HEALTH_MAX } from '../../src/net/eventKillLaw.js';
 
 /** The least time between two use events of one seat. */
 export const USES_SEND_MS = 1000;
@@ -382,13 +384,29 @@ export function seatLeft(/** @type {any} */ seat) {
   e.onEvent({ ci: seat.ci, k: 'leave', n: seat.nonce });
 }
 
-/** The seat's blow killed foe `f`: its kind and its level. */
-export function tellKill(/** @type {any} */ seat, /** @type {any} */ f) {
+/**
+ * What the kill of a world event's foe carries beside its kind (src/net/eventKillLaw.js): the event's tag and the
+ * foe's role, the room it fell in, the seat's account, the health the foe stood on and the other accounts that
+ * struck it, and `nb` where the blow was no seat's. Nothing for any other foe, or where a field would not pass.
+ */
+function eventOfKill(/** @type {any} */ seat, /** @type {any} */ f, /** @type {boolean} */ unstruck, /** @type {number} */ nowMs) {
+  if (!f?.evt) return {};
+  const others = foeStrikers(f, nowMs, EVENT_STRIKERS_MAX + 1).filter((who) => typeof who === 'string' && who !== seat.account);
+  const h = Math.max(1, Math.min(EVENT_HEALTH_MAX, Math.round(Number(f.entity?.maxHealth) || 1)));
+  const tag = { e: f.evt.k, r: f.evt.r, q: seat.roomKey, a: seat.account, h, w: others.slice(0, EVENT_STRIKERS_MAX), ...(unstruck ? { nb: 1 } : {}) };
+  return eventKillFieldsOk(tag) ? tag : {};
+}
+
+/**
+ * The seat's blow killed foe `f`: its kind and its level. With `unstruck`, the foe is a world event's and fell to
+ * no seat's blow: its death is told for the seat that asked for it, so the event's count does not miss it.
+ */
+export function tellKill(/** @type {any} */ seat, /** @type {any} */ f, unstruck = false, nowMs = performance.now()) {
   const e = seat?.events;
   if (!e) return;
   const t = Number.isInteger(f?.t) && f.t >= 0 ? f.t : 0;
   const l = Math.max(0, Math.trunc(Number(f?.entity?.level) || 0));
-  e.onEvent({ ci: seat.ci, k: 'kill', t, l });
+  e.onEvent({ ci: seat.ci, k: 'kill', t, l, ...eventOfKill(seat, f, unstruck, nowMs) });
 }
 
 /** The seat died: on the server's count under enforce, or by its client's own word. */

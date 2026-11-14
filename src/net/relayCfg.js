@@ -37,6 +37,7 @@ export const RELAY_CFG_VARS = Object.freeze({
   ownMode: 'OWN_MODE', // each value group's mode in the characters' homes (net/realm/ownedFields.js ownModesOf): every group `page` unset
   claims: 'CLAIMS', // the gains a home answers (net/realm/claimBook.js): `log` pays every claim and counts what the rules would say, `on` holds them, off unset
   moves: 'MOVES', // the steps a room watches (net/realm/stepLaw.js): `log` counts a step past its speed and a jump, `on` puts the body back too; off unset
+  eventKills: 'EVENT_KILLS', // who credits a world event's kills (net/eventKillLaw.js): `log` credits the page's word and logs where the game server's kills differ, `server` credits those kills alone; `page` unset
 });
 /** The settings a developer may set. */
 export const RELAY_CFG_KEYS = Object.freeze(Object.keys(RELAY_CFG_VARS));
@@ -64,6 +65,7 @@ export const RELAY_CFG_KEY_MIN = Object.freeze({
   sdCollapse: 275,
   claims: 315,
   moves: 319,
+  eventKills: 335,
 }); // KETCH: world255's (world253 on its branch); COST-2 part two: world260's, the fold's one release (world260, world261, then world262, on its branch); LOOT-DOOR: world272's (AUDIT HORIZONTAL B7, re-hashed in place; main's MASTER-THREE world271 knows no such setting)
 /** Does the relay at version `v` take a setting - any (`k` unsaid), or that one? */
 export const relayCfgSupported = (v, k = null) =>

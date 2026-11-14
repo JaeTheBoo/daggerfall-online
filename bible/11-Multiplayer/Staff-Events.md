@@ -36,6 +36,15 @@ At most `STAFF_EVENTS_MAX` events run at once. A refused staging names its field
    last boss fell, and at each hand call, it calls the boss. The hub ends the event when the boss falls with "ends when
    it falls", or when every monster fell and no boss stands.
 
+**The game server's kills** (`src/net/eventKillLaw.js`, `server/src/eventKills.js`). The page asks the game server to
+hold each monster and the mini boss with the event's key (`ek`). The server tells each such kill to the character's
+home, and the relay's event door hands it to the event's cell (`staffEventKills`). The relay setting `eventKills`
+(`EVENT_KILLS`) chooses who credits: `page` (unset) the words above; `log` the words, with the kills counted beside them
+and each place that differs logged once; `server` the kills alone. Under `server` a word says who is here, its strike
+and that the boss stood; a monster's death moves the meter and its killer's count, and the mini boss falls by the
+server's own mark, on the health staff typed where they typed one. One account stands at most `EVENT_STANDING_MAX` of
+an event's foes, apart from its other foes (`game-server/src/restEncounters.js`).
+
 **The game** (`src/systems/staffEvents.js`, `src/systems/raidingParties.js`). Each event runs as a raid of its own
 (key `s.<id>`): one player in the place runs it and stands its monsters, and the rest stand them as puppets. A town's
 event runs while the player is outdoors in its rect; an area's while on its pixel. Monsters come in packs of 3-5 mixed
@@ -105,12 +114,15 @@ Expansion's Troll (`MonsterBase.mdb.csv` row 272); hand-to-hand still lands, as 
 - `src/net/staffPlaces.js` - the place picker over the game's maps
 - `tools/eventKinds.mjs` - regenerates the panel's kind list from the game's registry
 - `test/server/staffevent_relay.test.js` - the relay's half
+- `test/server/eventkills_relay.test.js`, `test/server/gameserver_eventkills.test.js`, `test/scenes/gseventtag.test.js` -
+  the game server's kills, from the page's ask to the meter
 
 The Dwarven Dragon as a staff monster and an Admin's ride: `Dwarven-Dragon.md`.
 
 ## Open
 
-- A kill and a stand are the player's machine's word; a forged word can bring a boss early, never stage or end an event.
+- Under `page` and `log` a kill and a stand are the player's machine's word; a forged word can bring a boss early, never
+  stage or end an event. Under `server` the stand is still its word, and a mini boss's health where staff typed none.
 - If the runner changes while a boss is being stood, two may stand for one call.
 - An event past its end lapses at the hub's next touch.
 - A fighter who drops at the boss's fall can miss their receipt; spoils are spent once a receipt a device, not an account.

@@ -255,8 +255,8 @@
   {
     "name": "DAYONE-body-a-cell-holds-a-packs-worth",
     "file": "game-server/src/restEncounters.js",
-    "old": "heldOnSide(this, who, ask.ally === true) >= this.askedMost ?",
-    "new": "heldOnSide(this, who, ask.ally === true) >= ASKED_STANDING_MAX ?",
+    "old": "heldOnSide(this, who, ask.ally === true) - apart >= this.askedMost;",
+    "new": "heldOnSide(this, who, ask.ally === true) - apart >= ASKED_STANDING_MAX;",
     "tests": [
       "test/server/gameserver_dayone.test.js"
     ]

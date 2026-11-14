@@ -207,6 +207,67 @@ export function foldRaidWord(led, acct, name, w, nowMs) {
   return { credited, known: true };
 }
 
+/** A raid's kinds, by the order its tuple's hash draws them in (append only; systems/raidKinds.js raidKindOf). */
+export const RAID_KIND_ORDER = Object.freeze(['classic', 'waves', 'defend', 'escort']);
+/** FNV-1a over a raid's own tuple - the same on every machine and at the relay (no game data, no clock). */
+function tupleHash(/** @type {unknown[]} */ parts) {
+  let h = 0x811c9dc5;
+  for (const p of parts) {
+    const s = String(p);
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    h ^= 0x7c;
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h >>> 0;
+}
+/** A raid's kind off its key, its start, its target and its party. @param {string} key @param {number} st @param {number} tg @param {number} ty */
+export const raidKindOfTuple = (key, st, tg, ty) => RAID_KIND_ORDER[tupleHash(['raid-kind', key, st, tg, ty]) % RAID_KIND_ORDER.length];
+/** A Standard's raid (`defend`) needs this many deaths for each its count holds. */
+export const RAID_DEFEND_KILLS_X = 3;
+/** Whether a raid's `deaths`-th death is on its count: every one, or a Standard's every third. @param {{ key: string, st: number, tg: number, ty: number }} led @param {number} deaths */
+export const raidDeathCounts = (led, deaths) => raidKindOfTuple(led.key, led.st, led.tg, led.ty) !== 'defend' || deaths % RAID_DEFEND_KILLS_X === 0;
+
+/**
+ * The kinds each party stands (systems/raidingParties.js chooseRaider, systems/raidKinds.js RAID_LEADER_KINDS -
+ * pinned equal): the knights' Knight; the bandits' Rogue, Thief, Burglar and their Assassin; the orcs' Orc, Orc
+ * Sergeant and Orc Warlord.
+ */
+export const RAID_PARTY_KINDS = Object.freeze([[145], [136, 138, 135, 139], [7, 12, 24]].map((l) => Object.freeze(l)));
+/** Is a foe of kind `t` one party `ty` stands? @param {number} ty @param {number} t */
+export const raidPartyKind = (ty, t) => (RAID_PARTY_KINDS[ty] ?? []).includes(t);
+
+/**
+ * A game server's kill where its kills alone are credited (net/eventKillLaw.js): the death on the count, as far as
+ * the target, and the killer's; the strike of everyone the server saw strike the raider; no pace, as the server saw
+ * it die. A death by no blow (`nb`) is on no account; a foe the party does not stand, or one after the cleanse, is
+ * nothing; a Standard's raid counts one death in RAID_DEFEND_KILLS_X (`fd`). An account the kill is the first word
+ * of is not here until it says so from the town. Answers what the count took.
+ * @param {RaidLedger & { fd?: number }} led @param {{ a: string, w: string[], t: number, nb?: number }} kill
+ */
+export function foldRaidKill(led, kill) {
+  if (led.cl || !raidPartyKind(led.ty, kill.t)) return { credited: 0 };
+  const own = kill.nb === 1 ? null : kill.a;
+  for (const acct of [...(own ? [own] : []), ...kill.w]) {
+    if (!led.a[acct] && Object.keys(led.a).length >= RAID_ACCOUNTS_MAX) continue;
+    (led.a[acct] ??= { nm: '', n: 0, s: 0, last: 0 }).s = 1;
+  }
+  if (led.n >= led.tg) return { credited: 0 };
+  led.fd = (led.fd ?? 0) + 1;
+  if (!raidDeathCounts(led, led.fd)) return { credited: 0 };
+  led.n++;
+  if (own && led.a[own]) led.a[own].n++;
+  return { credited: 1 };
+}
+
+/**
+ * A player's word as the ledger reads it where the game server's kills alone are credited: who is here and when,
+ * and no death and no strike. @template {{ n: number, s?: number }} W @param {W} w @returns {W}
+ */
+export const raidWordUnderServer = (w) => ({ ...w, n: 0, s: 0 });
+
 /** Is the raid's count at its target? */
 export const raidCleansed = (led) => led.n >= led.tg;
 
