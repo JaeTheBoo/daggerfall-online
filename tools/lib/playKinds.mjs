@@ -75,7 +75,10 @@ const ARMOUR = Object.freeze({
 export function kindEntity({ spellsByIndex }, kind, { name, level = 10, health = null, spells = [], resurrect = false, magic = null, kit = {} } = {}) {
   const K = KINDS[kind];
   if (!K) throw new Error(`no such kind: ${kind}`);
-  const e = Object.assign(Object.create(Object.getPrototypeOf(playerEntity)), structuredClone({ ...playerEntity }));
+  // the shared entity's equip table holds functions once anything has read it: each character builds its own
+  const blank = { ...playerEntity };
+  delete blank.equip;
+  const e = Object.assign(Object.create(Object.getPrototypeOf(playerEntity)), structuredClone(blank));
   Object.assign(e, structuredClone(lawfulBirth({ skills: K.twelve, name: K.className })), { name, level, magicka: 1_000_000 });
   const picks = [{ primary: 'increasedMagery', secondary: K.magery }];
   const attributes = Object.fromEntries(STAT_KEYS_ORDER.map((k) => [k, STAT_DEFAULT]));
@@ -141,7 +144,8 @@ function drinksWhenHeld(b, now, did) {
  * `did` counts what it did, by its name. The fighter closes and swings. The ranger shoots from where it stands,
  * steps back from a foe that comes near, looses a Volley when the ground allows one and draws its blade when the
  * foe is on it. The mage wards itself, casts a bolt and a blast from afar, a touch and an area up close, a hold
- * when it can, heals when hurt, drinks for magicka and falls back on its dagger when it has none.
+ * when it can, heals when hurt, drinks for magicka and falls back on its dagger when it has none. With `closes`
+ * it walks into touch once it has cast two of each from afar, as a mage does at a foe a mate holds off.
  */
 export const PLAYS = Object.freeze({
   fighter: (of = null, did = {}) => (b, now) => {
@@ -169,7 +173,7 @@ export const PLAYS = Object.freeze({
     } else if (b.volleys && !b.pageFlies && b.volleyAt(k, now)) did.volley = (did.volley ?? 0) + 1;
     else if (b.shootAt(k, now)) did.shot = (did.shot ?? 0) + 1;
   },
-  mage: (of = null, did = {}, { holds = true, ward = true } = {}) => (b, now) => {
+  mage: (of = null, did = {}, { holds = true, ward = true, closes = false } = {}) => (b, now) => {
     const k = targetOf(b, of);
     const e = b.entity;
     const cast = (name, at = k) => {
@@ -192,7 +196,7 @@ export const PLAYS = Object.freeze({
       if ((did.shock ?? 0) <= (did.fireStorm ?? 0) ? cast('shock') : cast('fireStorm')) return;
       // nothing left to cast with, or silenced: the dagger
       if ((b.silenced || b.costOf(b.spell(SPELL.shock)) > e.magicka) && b.swingAt(k, now)) did.swing = (did.swing ?? 0) + 1;
-    } else if (far > 4) {
+    } else if (far > 4 && !(closes && (did.wizardsFire ?? 0) >= 2 && (did.fireball ?? 0) >= 2)) {
       if ((did.wizardsFire ?? 0) <= (did.fireball ?? 0) ? cast('wizardsFire') : cast('fireball')) return;
     } else b.goal = b.feetOf(k);
   },

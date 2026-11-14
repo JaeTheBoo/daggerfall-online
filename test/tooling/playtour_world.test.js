@@ -26,7 +26,7 @@ const granted = (claims) => claims.filter((c) => c.verdict?.granted > 0).length;
 for (const kind of KIND_NAMES) {
   test(`play tour: a ${kind} in the open country fights held foes to its kind, is hit when its page asks and when it does not, and takes every piece of each body with its bonus`, { skip, timeout: 240_000 }, async (t) => {
     const stage = await staged(t, { heldSwings: 'server' });
-    const bot = await stage.enter({ name: NAMES[kind], room: CELL, character: { kind }, home: BY_EDGE });
+    const bot = await stage.enter({ name: NAMES[kind], room: CELL, character: { kind, renown: 45 }, home: BY_EDGE });
     const here = bot.at();
     // an orc that comes at the bot, its swings asked for as they come due
     const orc = await heldFoe(stage, bot, { m: ORC, at: [here[0] - 10, here[1], here[2]] });

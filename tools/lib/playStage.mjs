@@ -94,7 +94,9 @@ export async function characterSave(arena2, { name, kind = null, level = 10, hea
     }
     return kindSaveOf(made);
   }
-  const e = Object.assign(Object.create(Object.getPrototypeOf(playerEntity)), structuredClone({ ...playerEntity }));
+  const blank = { ...playerEntity };
+  delete blank.equip;
+  const e = Object.assign(Object.create(Object.getPrototypeOf(playerEntity)), structuredClone(blank));
   // a restore holds magicka to the most the character's Intelligence gives, so a full pool is saved as far too much
   Object.assign(e, structuredClone(lawfulBirth({ skills: FIGHTER_SKILLS, name: 'Fighter' })), { name, level, maxHealth: health, health, magicka: 1_000_000 });
   // a class with three times its Intelligence in spell points, so one fight's casts fit its pool
@@ -276,7 +278,8 @@ export async function openStage({ arena2, heldSwings = 'server', foeSpells = 'se
       bot.lag = { up: lag.up ?? 0, down: lag.down ?? 0 };
       if (cell && cellRoomOfWire(home[0] * UNITS_PER_M, home[2] * UNITS_PER_M) !== room) throw new Error(`${home} is not in ${room}`);
       bot.motor.spawn(start[0], start[1], start[2]);
-      bot.who = { s: account, n: name, k: 'linked', rc: 1, ci, cl: character.level ?? 10, wa: [armsTop(WEAPONS.Longsword, 2), character.kit?.bow ? 1 : 0] };
+      // `renown`: the character's Renown as its token signs it, which opens its own bonus on a body
+      bot.who = { s: account, n: name, k: 'linked', rc: 1, ci, cl: character.level ?? 10, wa: [armsTop(WEAPONS.Longsword, 2), character.kit?.bow || character.kind === 'ranger' ? 1 : 0], ...(character.renown ? { lv: character.renown } : {}) };
       bots.push(bot);
       await stage.knock(bot, room);
       return bot;

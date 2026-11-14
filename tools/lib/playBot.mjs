@@ -1000,8 +1000,26 @@ export class PlayBot {
     const w = { k, g: word.g, lv: word.lv, ...(word.n > 1 ? { n: word.n } : {}), tm: word.tm, ...(list?.h ? { h: list.h } : {}), ...('bp' in place ? { bq: [one] } : { q: [one] }) };
     if (!readGsClaim({ w })) return this._skip('claim: a word the wire does not read');
     this.claimedPlaces.add(mark);
-    this.claims.push({ id, k, at: now, alive: this.alive, place, n, verdict: null });
+    this.claims.push({ id, k, at: now, alive: this.alive, place, n, verdict: null, frame: { t: 'claim', w } });
     return this._say({ t: 'claim', w }, now);
+  }
+
+  /**
+   * The claims on containers of this room that had no verdict when the socket closed are said again under their
+   * own ids, as the page's ledger says them: the server answers one it judged before from what it kept. A body
+   * the character carried into another room has another name there, so its claims are not said again.
+   */
+  resayClaims(now) {
+    let said = 0;
+    for (const c of this.claims) {
+      if (c.verdict || c.lost == null || !c.frame || this.lootWords.get(c.k)?.g !== c.frame.w.g) continue;
+      c.lost = null;
+      c.at = now;
+      c.resaid = (c.resaid ?? 0) + 1;
+      this._say(c.frame, now);
+      said++;
+    }
+    return said;
   }
 
   /**
