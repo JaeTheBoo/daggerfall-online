@@ -40,6 +40,8 @@ import { socketFaults } from './socketFault.js';
 import { faultLines, hearRejections, CLOSE_FAULT } from './threadFaults.js';
 import { healthAsked, answerHealth } from './health.js';
 import { openRoomMemory, prepareRoomMemory, memoryFromEnv } from './roomMemory.js';
+import { readCarries, writeCarries } from './carryMemory.js';
+import { carryIn, carryOut } from './seatEvents.js';
 
 export { CLOSE_BAD_HELLO, CLOSE_BAD_FRAME };
 export const DEFAULT_PORT = 8790;
@@ -55,6 +57,8 @@ function createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes
   const memory = memoryDir ? openRoomMemory({ dir: memoryDir, gen: prepareRoomMemory(memoryDir, { count: 1, slotOf: () => 0, now: wall, log }), index: 0, clock: wall, log }) : null;
   const rooms = new RoomTable({ placeOf, log, onGrant, onEvent, kin, memory });
   for (const [key, kept] of memory?.keeps ?? []) rooms.offer(key, kept);
+  // the carries the last stop kept, as a worker's join brings them (carryMemory.js)
+  if (memoryDir) for (const [key, data] of readCarries(memoryDir, { log })) rooms.carries.set(key, carryIn(data));
   const feel = new ThreadFeel();
   const seats = new Set();
   const stopTicking = startTicking(rooms, (spent) => {
@@ -84,6 +88,7 @@ function createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes
       stopTicking();
       // what the rooms keep, written and synced as the stop leaves (roomMemory.js)
       memory?.close(rooms);
+      if (memoryDir) writeCarries(memoryDir, [...rooms.carries].map(([key, c]) => [key, carryOut(c)]), { log });
     },
   };
 }

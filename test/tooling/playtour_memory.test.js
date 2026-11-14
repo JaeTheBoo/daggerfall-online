@@ -1,16 +1,20 @@
 // The play tour, a restart: a fighter (tools/lib/playKinds.mjs) fights in Privateer's Hold on a real game server in
 // this process (tools/lib/playStage.mjs) and empties a pile; the server stops, as a deploy stops it, and a new one
 // starts on the same state folder (game-server/src/roomMemory.js). The fighter joins again: the foes it felled lie
-// dead, the pile is empty and grants nothing, and the dungeon resets at its own time, not before.
+// dead, the pile is empty and grants nothing, and the dungeon resets at its own time, not before. In the open
+// country the foe it wounded stands again at its wounds, and the body it felled lies with its list
+// (game-server/src/carryMemory.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { openStage, HOLD } from '../../tools/lib/playStage.mjs';
+import { openStage, HOLD, CELL, CELL_HOME } from '../../tools/lib/playStage.mjs';
 import { PLAYS } from '../../tools/lib/playKinds.mjs';
 import { loadGameFiles } from '../../game-server/src/levels.js';
-import { ARENA2, skip, story, honest, recallTo, loots, NAMES } from '../../tools/lib/playTour.mjs';
+import { ARENA2, skip, story, honest, recallTo, loots, NAMES, heldFoe, untilFell, lootsHeld, claimLine } from '../../tools/lib/playTour.mjs';
+
+const ORC = 7;
 
 test('play tour: a fighter fells foes in the starting dungeon and empties a pile, the game server restarts, and the dead stay dead and the pile empty until the dungeon resets at its own time', { skip, timeout: 300_000 }, async (t) => {
   const files = loadGameFiles(ARENA2);
@@ -89,4 +93,57 @@ test('play tour: a fighter fells foes in the starting dungeon and empties a pile
   await again.tick(80);
   assert.deepEqual(dead.filter((i) => again.foes(HOLD).foes[i].dead), [], 'at its time every foe it felled stands again');
   assert.notEqual(back.lootWords.get('loot:0')?.g, word.g, 'and the pile is minted again');
+});
+
+test('play tour: a fighter wounds a held foe in the open country and the game server restarts: the foe stands again at its wounds; it falls, the server restarts again, and its body lies with its list', { skip, timeout: 300_000 }, async (t) => {
+  const files = loadGameFiles(ARENA2);
+  const memory = mkdtempSync(join(tmpdir(), 'playtour-carries-'));
+  t.after(() => rmSync(memory, { recursive: true, force: true }));
+  let stage = await openStage({ arena2: ARENA2, files, memory });
+  const open = new Set([stage]);
+  t.after(() => Promise.all([...open].map((s) => s.close())));
+  /** The deploy's stop, and a new server on the same folder: the page stayed open, and joins it. */
+  const restart = async () => {
+    await stage.close();
+    open.delete(stage);
+    const again = await openStage({ arena2: ARENA2, files, memory, startAt: stage.clock.now + 5000 });
+    open.add(again);
+    assert.ok(again.lines.some((l) => l.line === `carry memory: 1 characters' carries kept from the last run, in ${memory}`), again.lines.map((l) => l.line).join('\n'));
+    await again.adopt(bot, stage);
+    stage = again;
+  };
+  const bot = await stage.enter({ name: NAMES.fighter, room: CELL, character: { kind: 'fighter', health: 1500 }, home: CELL_HOME });
+  const here = bot.at();
+  const orc = await heldFoe(stage, bot, { m: ORC, at: [here[0] - 6, here[1], here[2]] });
+  stage.serverFoe(CELL, orc.key).entity.maxHealth = stage.serverFoe(CELL, orc.key).entity.health = 1200;
+  const did = {};
+  bot.brain = PLAYS.fighter(() => orc.key, did, { ward: false, closes: true });
+  assert.ok(await stage.until(() => stage.serverFoe(CELL, orc.key).entity.health < 1200, 800), `the fighter wounded the orc\n${story(stage, bot)}`);
+  bot.brain = null;
+  bot.goal = null;
+  await stage.tick(4);
+  const wounded = stage.serverFoe(CELL, orc.key).entity.health;
+  await restart();
+  assert.ok(await stage.until(() => orc.i != null && orc.health != null, 200), `the orc is held again after the restart\n${story(stage, bot)}`);
+  const again = stage.serverFoe(CELL, orc.key);
+  assert.deepEqual([again.entity.health, again.entity.maxHealth, stage.foes(CELL).rest.size], [wounded, 1200, 1], 'the foe kept its wounds, and the room holds the one foe');
+
+  // it falls, and the server restarts with its body unlooted
+  bot.brain = PLAYS.fighter(() => orc.key, did, { ward: false, closes: true });
+  again.entity.health = Math.min(again.entity.health, 60);
+  assert.ok(await untilFell(stage, orc, 1200), `the orc fell: ${JSON.stringify(did)}\n${story(stage, bot)}`);
+  bot.brain = null;
+  bot.goal = null;
+  await stage.tick(20);
+  const pieces = orc.pieces;
+  assert.ok(pieces > 0, 'the body holds a piece (guard)');
+  const list = JSON.stringify(bot.lootLists.get(`enc:${orc.i}`)?.pieces ?? null);
+  await restart();
+  assert.ok(await stage.until(() => orc.i != null && orc.pieces != null, 200), `the body lies here again after the restart\n${story(stage, bot)}`);
+  assert.deepEqual([orc.pieces, JSON.stringify(bot.lootLists.get(`enc:${orc.i}`)?.pieces ?? null)], [pieces, list], 'the body kept its list');
+  const rest = await lootsHeld(stage, bot, orc);
+  assert.ok(rest?.length, 'the bot took from the body');
+  assert.deepEqual(rest.filter((c) => !(c.verdict?.granted > 0)).map(claimLine), [], `every piece on it was granted\n${story(stage, bot)}`);
+  await stage.tick(10);
+  honest(t, stage);
 });

@@ -323,6 +323,22 @@ export async function openStage({ arena2, heldSwings = 'server', foeSpells = 'se
       return bot;
     },
 
+    /**
+     * A bot of stage `from` joins this stage's server in its room, its page as it stood: the game server stopped and
+     * started again under a page that stayed open, as a deploy does it.
+     */
+    async adopt(bot, from) {
+      saves.set(bot.ci, from.saveOf(bot.ci));
+      bot.pageCopy = (key) => {
+        const f = stage.serverFoe(bot.room, key);
+        return f ? { height: f.ai.height, scale: f.entity.damageScale ?? 1 } : null;
+      };
+      bot.onPlaced = (p) => stage.seat(bot)?.shadow?.causes?.grant(p, clock.now);
+      bots.push(bot);
+      await stage.knock(bot, bot.room);
+      return bot;
+    },
+
     /** The bot's socket opens, its hello goes and its welcome comes: its first join, or a join again after a drop. */
     async knock(bot, room = bot.room) {
       // under the pass reader a token opens one seat, and two minted in one second are one token: each lasts a
