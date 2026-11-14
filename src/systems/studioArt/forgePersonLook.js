@@ -8,6 +8,7 @@
 // the weapon worn and the horse in its coat. DFU draws no player in the world, so this is the game's own.
 import LOOKS from './forgeLooks.json' with { type: 'json' };
 import { EQUIP_SLOTS } from '../equip.js';
+import { WEAPON_HANDS } from '../../characters/equipRules.js';
 import { MATERIAL_NAMES } from '../item/itemInfo.js';
 import { isShieldTemplate, plateMetal } from '../armorMaterials.js';
 import { wornLook, metalDye, SHEATH_OF_TEMPLATE } from './forgeWardrobe.js';
@@ -33,6 +34,8 @@ const SHIELD_MOVES = Object.freeze({ walk: 'march', idle: 'guard', attack_sword:
 const TWIN_MOVES = Object.freeze({ walk: 'twinmarch', idle: 'twinguard', attack_sword: 'twinslash' });
 /** A torch's: held up where a shield is, its cut one-handed whatever the class swings. */
 const TORCH_MOVES = Object.freeze({ ...SHIELD_MOVES, attack_axe: 'slash' });
+/** A one-handed blade or mace alone: the shield's one-handed cut, not the class's two-handed long sword. */
+const ONE_HAND_MOVES = Object.freeze({ attack_sword: 'slash' });
 /** The mounted moves, by the table each plays under. */
 export const RIDE_MOVES = Object.freeze({ IdleHorse: 'horseidle', MoveHorse: 'horsewalk', GallopHorse: 'horsegallop' });
 /** Each shield template's kind, as the forge names its layers (tools/sprite-forge/shields3p.py KINDS). */
@@ -162,6 +165,8 @@ export function personDressLook(base, slots, { race = null, face = null, paired 
     out.sheath.gear = [...out.sheath.gear, TORCH_LAYER];
     out.torch = TORCH_LAYER;
     moves = TORCH_MOVES;
+  } else if (!bare && oneHanded && WEAPON_HANDS[/** @type {keyof typeof WEAPON_HANDS} */ (String(right?.templateIndex))] === 'Either') {
+    moves = ONE_HAND_MOVES;
   }
   if (moves) {
     const by = /** @type {Record<string, string>} */ (moves);

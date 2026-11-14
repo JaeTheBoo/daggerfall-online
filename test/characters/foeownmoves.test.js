@@ -114,13 +114,51 @@ test('OWN5: every second swing is the forge\'s own attack for the weapon held, l
   assert.ok(swing().every((o) => o === CLASS_OUT), 'the first swing: the class attack');
   const second = swing();
   assert.ok(second.every((o) => o.record === FORGE_MOVES.chop), 'the second: the chop');
-  assert.deepEqual(second.map((o) => o.frame), [0, 1, 2, 3, 4, 5], 'its frames follow the swing through');
+  assert.deepEqual(second.map((o) => o.frame), [0, 2, 2, 3, 4, 5], 'its frames follow the swing through, the strike as the blow lands');
   assert.equal(f.batch.archive, own);
   assert.ok(swing().every((o) => o === CLASS_OUT), 'the third: the class attack again');
   const bare = { ...f, mobile: new MobileUnit(M.Knight, ENEMY_BASICS[M.Knight], () => 8, () => 0.99), batch: { archive: GUARD } };
   f.mobile = bare.mobile;
   swing();
   assert.ok(swing().every((o) => o.record !== FORGE_MOVES.thrust), 'an axe never thrusts');
+});
+
+test('OWN5b: an own attack meets its target as the class swing\'s blow lands, and a swing of two blows stays the class\'s', async () => {
+  const { ownAttackFrame, OWN_STRIKE, OWN_ATTACKS } = await import('../../src/characters/enemy/foeOwnMoves.js');
+  // the step that takes the blow shows the frame after it (mobileUnit.js _stepFrame), so `iter` passes the mark
+  const play = (seq) => {
+    const out = [];
+    for (let iter = 1; iter <= seq.length;) {
+      out.push({ iter, struck: seq[iter - 1] === -1 });
+      iter += seq[iter] === -1 ? 2 : 1;
+    }
+    return out;
+  };
+  for (const attack of /** @type {const} */ (['thrust', 'chop', 'swing2h'])) {
+    for (const seq of [[0, 1, -1, 2, 3, 4, 5], [0, 1, 2, -1, 3, 4, 5], [0, 1, -1, 2, 3, 4], [0, 0, 1, -1, 2, 2, 1, 0]]) {
+      const frames = play(seq).map(({ iter }) => ownAttackFrame(seq, iter, attack));
+      const landed = seq.indexOf(-1) + 2;   // the iter after the step that took the blow
+      assert.equal(ownAttackFrame(seq, landed, attack), OWN_STRIKE[attack], `${attack} ${seq}: the strike as the blow lands`);
+      assert.equal(frames[0], 0, `${attack} ${seq}: from the ready`);
+      assert.equal(frames.at(-1), OWN_ATTACKS[attack] - 1, `${attack} ${seq}: to the ready`);
+      assert.ok(frames.every((f, i) => i === 0 || f >= frames[i - 1]), `${attack} ${seq}: never back (${frames})`);
+    }
+    assert.equal(ownAttackFrame([0, 1, -1, 2, 3, 4, -1, 5, 0], 1, attack), null, 'two blows: the class swing');
+    assert.equal(ownAttackFrame([0, 1, 2, 3], 1, attack), null, 'no blow: the class swing');
+    assert.equal(ownAttackFrame(null, 1, attack), null);
+  }
+  const GUARD = 399, own = FORGE_MOVES_ARCHIVE + GUARD;
+  const worn = ['breathe', 'chop'].map((m) => ({ archive: own, record: FORGE_MOVES[m] }));
+  const tex = { ...TEX, recordCount: 40 };
+  const f = { mobile: new MobileUnit(M.Knight, ENEMY_BASICS[M.Knight], () => 8, () => 0.99), batch: { archive: GUARD }, entity: {} };
+  for (let n = 0; n < 2; n++) {   // the second swing would be the chop, but it lands two blows
+    f.mobile.state = 'idle';
+    ownMoveFrame(f, CLASS_OUT, worn, 1000, () => tex);
+    f.mobile.state = 'attack';
+    f.mobile._attackFrames = [0, 1, -1, 2, 3, 4, -1, 5, 0];
+    f.mobile._iter = 1;
+    assert.equal(ownMoveFrame(f, CLASS_OUT, worn, 1000, () => tex), CLASS_OUT, `swing ${n + 1}: the class swing`);
+  }
 });
 
 test('OWN6: a foe pursuing its target runs where the studio draws the run, round its four frames at the run\'s pace; walking up, or with no run drawn, its class records', () => {

@@ -80,6 +80,23 @@ test('FPL4: a bare fist holds nothing and jabs where the class swings', () => {
   assert.equal(dressedLook(WARRIOR, slotsOf({}))?.weapon, LOOKS.looks[WARRIOR].weapon, 'a foe still holds its class weapon');
 });
 
+test('FPL4b: a one-handed blade or mace alone cuts one-handed with the shield\'s slash; a two-handed blade keeps the class swing', () => {
+  const anims = (/** @type {any} */ item) => new Set(personDressLook(WARRIOR, slotsOf({ [EQUIP_SLOTS.RightHand]: item })).records.map((/** @type {any} */ rec) => rec.anim));
+  for (const templateIndex of [113, 114, 116, 117, 118, 119, 120, 121, 124]) {   // dagger .. katana, the mace
+    const own = anims({ templateIndex, material: 0 });
+    assert.ok(own.has('slash') && !own.has('attack_sword'), `${templateIndex}: the one-handed cut`);
+    assert.ok(own.has('walk') && own.has('idle'), `${templateIndex}: the class walk and idle kept`);
+  }
+  for (const templateIndex of [122, 123]) {   // the claymore and the dai-katana
+    const own = anims({ templateIndex, material: 0 });
+    assert.ok(own.has('attack_sword') && !own.has('slash'), `${templateIndex}: two hands, the class swing`);
+  }
+  const axe = anims({ templateIndex: 127, material: 0 });
+  assert.ok(axe.has('attack_axe') && !axe.has('slash'), 'an axe keeps its overhead swing');
+  const paired = personDressLook(WARRIOR, slotsOf({ [EQUIP_SLOTS.RightHand]: longsword, [EQUIP_SLOTS.LeftHand]: dagger }), { paired: true });
+  assert.ok(paired.records.some((/** @type {any} */ rec) => rec.anim === 'twinslash'), 'a pair keeps the twin cut');
+});
+
 test('FPL5: a blade and a shield play the shield\'s guard, march and slash and block when struck; slung on the back worn', () => {
   const look = personDressLook(WARRIOR, slotsOf({ [EQUIP_SLOTS.RightHand]: longsword, [EQUIP_SLOTS.LeftHand]: kite }));
   assert.equal(look.shield, 'shield_kite_iron');

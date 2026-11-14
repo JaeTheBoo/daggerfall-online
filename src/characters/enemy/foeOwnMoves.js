@@ -4,8 +4,8 @@
 // player's that misses it, and swings every second blow with the forge's own attack for its weapon. Daggerfall Unity's
 // foes have none of these; this is the port's own. A move stands in for the frames the class records would draw, only
 // where the studio draws it and its pictures are loaded, and never where the player's own art or a mod draws the class
-// archive (forgeYields.js). An attack's timing stays the class swing's, so its blow lands as before; a hurt or a cast
-// cuts a move. The fall is the corpse's (scenes/corpseMarker.js).
+// archive (forgeYields.js). An attack keeps the class swing's timing, its strike frame on the blow. A swing of two
+// blows stays the class's. A hurt or a cast cuts a move. The fall is the corpse's (scenes/corpseMarker.js).
 import { FORGE_MOVES, forgeMovesArchive, forgeMoveView, hasForgeMove } from '../../systems/studioArt/forgeMoves.js';
 import { registerAttackResolutionListener } from '../../combat/formulas.js';
 import { vendorTextureStandIn } from '../../systems/textureReplacement.js';
@@ -26,6 +26,27 @@ export const OWN_MOVES = Object.freeze({
 export const foePursues = (foe) => !!foe?.ai?.moving && foe.ai.giveUpTimer > 0;
 /** Each attack's frames (tools/sprite-forge/attacks.py ATTACKS), laid over the class swing's own timing. */
 export const OWN_ATTACKS = Object.freeze({ thrust: 6, chop: 6, swing2h: 6 });
+/** The frame of each attack where the weapon meets its target: the lunge's reach, the chop's fall, the sweep's pass. */
+export const OWN_STRIKE = Object.freeze({ thrust: 3, chop: 3, swing2h: 3 });
+
+/**
+ * The own attack's frame while a class swing plays `seq` (its frames, -1 the blow) up to `iter`. The frames before the
+ * blow run up to the strike frame and the rest run out after it, so the weapon meets the target as the blow lands.
+ * Null for a swing with no blow or more than one: one stroke cannot land two.
+ * @param {ReadonlyArray<number> | null | undefined} seq @param {number} iter @param {keyof typeof OWN_ATTACKS} attack
+ */
+export function ownAttackFrame(seq, iter, attack) {
+  const all = seq ?? [];
+  const marks = all.reduce((n, f) => n + (f === -1 ? 1 : 0), 0);
+  if (marks !== 1) return null;
+  const shown = all.filter((f) => f !== -1).length;
+  const blow = all.indexOf(-1);   // the frames shown before the blow; the next one is shown as it lands
+  const seen = Math.max(0, all.slice(0, Math.max(1, iter)).filter((f) => f !== -1).length - 1);
+  const strike = OWN_STRIKE[attack], last = OWN_ATTACKS[attack] - 1;
+  if (seen <= blow) return blow > 0 ? Math.round((seen / blow) * strike) : strike;
+  const after = Math.max(1, shown - 1 - blow);
+  return Math.min(last, strike + Math.round(((seen - blow) / after) * (last - strike)));
+}
 
 /** The forge's own attack a held weapon swings with: a blade thrusts, a haft chops, a long haft swings two-handed.
  *  @param {string | null | undefined} weapon a look's (a class's `axe`/`sword`/`staff`, a dressed look's layer) */
@@ -96,15 +117,16 @@ export function ownMoveFrame(foe, out, worn, now = nowMs(), texOf = ownTexture) 
     if (swingBegins) {
       mobile.ownSwings = (mobile.ownSwings ?? 0) + 1;
       const attack = attackOfWeapon(weaponOf(base));
-      mobile.ownSwing = mobile.ownSwings % 2 === 0 && attack && hasForgeMove(base, attack, worn) && holds(tex, attack, base) ? attack : null;
+      const lands = attack != null && ownAttackFrame(mobile._attackFrames, 1, attack) != null;
+      mobile.ownSwing = mobile.ownSwings % 2 === 0 && lands && hasForgeMove(base, attack, worn) && holds(tex, attack, base) ? attack : null;
     }
     const attack = mobile.ownSwing;
     if (!attack) return out;
-    const steps = mobile._attackFrames?.length ?? 1;
-    const done = steps > 1 ? Math.min(1, Math.max(0, ((mobile._iter ?? 1) - 1) / (steps - 1))) : 0;
+    const frame = ownAttackFrame(mobile._attackFrames, mobile._iter ?? 1, attack);
+    if (frame == null) return out;
     const { record, flip } = forgeMoveView(attack, mobile.orientation ?? 0);
     batch.archive = foe._ownArchive = own;
-    return { record, frame: Math.round(done * (OWN_ATTACKS[/** @type {'thrust'} */ (attack)] - 1)), flip, tex };
+    return { record, frame, flip, tex };
   }
   if (state !== 'idle' && state !== 'move') {
     mobile.ownMove = null;

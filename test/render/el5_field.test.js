@@ -233,7 +233,9 @@ test('EL5: the glare hides in world units at five taps, the resolve grades in di
   assert.match(a, /import \{ spherePlanes, recordVisible, subMeshVisible, batchVisible, ZERO_ORIGIN \} from '\.\/bounds\.js';/, 'the leaf imports a leaf');   // AUDIT 68 S16-v-replay-origin-alloc: and its zero origin
   const b = read('src/render/bounds.js');
   assert.match(b, /^import \{ frustumPlanes \} from '\.\/frustum\.js';/m, 'bounds.js imports EV3\'s plane extraction and nothing else (one home)');
-  assert.equal((b.match(/^import /gm) || []).length, 1);
+  assert.match(b, /^import \{ billboardKey \} from '\.\/billboardKey\.js';/m, 'and the key a batch draws its picture under, a leaf that imports nothing');
+  assert.equal((b.match(/^import /gm) || []).length, 2);
+  assert.equal((read('src/render/billboardKey.js').match(/^import /gm) || []).length, 0, 'billboardKey.js stays a leaf');
   const probe = read('tools/enhancedLightingProbe.mjs');
   assert.match(probe, /if \(bleed > 0\.005\)\n\s*failures\.push\(`lantern A bleeds through the wall/, 'the bleed check (EL6: the eye frozen, five times tighter)');
   assert.match(probe, /if \(emitBleed > 0\.002\)\n\s*failures\.push\(`the emitter behind the wall blooms through it/, 'EL6: the emitter check');

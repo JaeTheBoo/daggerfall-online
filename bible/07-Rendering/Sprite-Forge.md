@@ -521,9 +521,13 @@ A person's look grows a class foe's with what a player does (`src/systems/studio
 `personDressLook`). The weapon in use is drawn in the right fist and the other worn (`leadSlots`). One rule names the
 hand, for my sprite and for the others' (`dressLead`), from what the wire sends: a pair follows the hand that struck
 last, between blows too (`ah`, the rig's `pairLast`), the right before its first blow; else the hand H leads with
-(`lh`). A bare fist holds nothing and jabs (`thrust`). A one-handed blade with a shield plays the guard, the march and
-the slash, and blocks when struck. Two blades held as a pair play the twin moves, the left sheath empty, the left fist
-holding its own weapon where the studio draws it (`<layer>_l`), else the class sword.
+(`lh`). A bare fist holds nothing and jabs (`thrust`).
+
+A one-handed blade with a shield plays the guard, the march and the slash, and blocks when struck. A one-handed blade
+or a mace alone cuts with the same slash, the free fist up; a claymore or a dai-katana keeps the class's two-handed
+swing (`ONE_HAND_MOVES`). Two blades held as a pair play the twin
+moves, the left sheath empty, the left fist holding its own weapon where the studio draws it (`<layer>_l`), else the
+class sword.
 
 A torch lit in an empty left hand (`torch`, `06-Systems/Handheld-Torches.md`) is held beside one hand's weapon or a
 bare fist. With the weapon drawn it is held up where a shield is: the guard, the march and the slash, a bare fist
@@ -1329,8 +1333,10 @@ This is the owner's departure.
 
 In play, a forged foe breathes while it stands, gives a war cry the first time it moves on its target, runs while it
 pursues (moving, its give-up timer running: `foePursues`), parries a blow of the player's that misses it, and swings every second blow with the forge's attack for its weapon: a blade
-thrusts, a haft chops, a long haft swings two-handed (`src/characters/enemy/foeOwnMoves.js`). The attack is laid over
-the class swing's own timing, so the blow lands as before. The war cry holds it still while it
+thrusts, a haft chops, a long haft swings two-handed (`src/characters/enemy/foeOwnMoves.js`).
+
+The attack keeps the class swing's timing, its strike frame on the blow (`ownAttackFrame`). A swing of two blows
+stays the class's. The war cry holds it still while it
 plays, through the same one-shot gate as the Seducer's transforms (`MobileUnit` `ownHolding`). A move stands in for
 the class records' frames only where the studio draws the foe's own moves and their pictures are loaded, and an
 attack, a hurt or a cast cuts it. Daggerfall Unity's foes have none of these. This is the owner's departure.
