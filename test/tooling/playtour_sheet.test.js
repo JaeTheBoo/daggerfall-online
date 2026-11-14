@@ -9,6 +9,9 @@ import { staged, skip, story, honest } from '../../tools/lib/playTour.mjs';
 import { skyWith } from '../../tools/lib/playSky.mjs';
 import { liveStat } from '../../src/systems/statMods.js';
 
+/** Orc Strength: Fortify Strength on the caster, in SPELLS.STD. */
+const ORC_STRENGTH = 82;
+
 /** The server's count of a bot and what the bot's page shows, side by side. */
 function side(stage, bot) {
   const seat = stage.seat(bot);
@@ -54,5 +57,20 @@ test('play tour: a Renown 30 fighter whose stars give it health and Speed walks 
   await stage.tick(80);
   bot.goal = null;
   await stage.tick(20);
+  honest(t, stage, { allow: [/ fell \(/] });
+});
+
+test('play tour: a mage casts Orc Strength on itself in the starting dungeon, and the sheet the server rolls its blows on holds the Strength it gives until the spell ends', { skip, timeout: 120_000 }, async (t) => {
+  const stage = await staged(t);
+  const bot = await stage.enter({ name: 'Mirelle', room: HOLD, character: { kind: 'mage', level: 10, spells: [ORC_STRENGTH] } });
+  const seat = stage.seat(bot);
+  // a body just placed casts nothing yet, as no hand is that quick
+  await stage.tick(30);
+  const base = liveStat(seat.sheet, 'strength');
+  assert.equal(liveStat(bot.entity, 'strength'), base, 'the two sheets agree before the cast');
+  assert.ok(bot.cast(bot.spell(ORC_STRENGTH), null, stage.clock.now), `the cast goes\n${story(stage, bot)}`);
+  assert.ok(await stage.until(() => liveStat(seat.sheet, 'strength') > base, 40), `the server's sheet holds the Fortify\n${story(stage, bot)}`);
+  const buff = seat.sheet.activeEffects.find((a) => a.kind === 'fortifyAttribute');
+  assert.ok(await stage.until(() => liveStat(seat.sheet, 'strength') === base, 2400), `and holds it no longer once its rounds ran out: ${JSON.stringify(buff)}`);
   honest(t, stage, { allow: [/ fell \(/] });
 });

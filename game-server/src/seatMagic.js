@@ -14,6 +14,7 @@ import { signatureSelfWard } from '../../src/systems/arcanePowers.js';
 import { isPotion } from '../../src/systems/item/itemKinds.js';
 import { GS_LINGER, GS_SPELL_WORD } from '../../src/net/gsWire.js';
 import { HOLD_MARGIN_MS } from './windups.js';
+import { isBuffEffect, isBuffEntry, wearBuffs } from './seatBuffs.js';
 
 /** GS_FOE_SPELLS: `page` lands a foe's spell on the seat's page, as it was; `server` lands it here. */
 export const FOE_SPELL_MODES = Object.freeze(['page', 'server']);
@@ -183,6 +184,7 @@ export class SeatMagic {
       M.target = Object.create(sheet ?? {});
       M.target.activeEffects = [...kept, ...(sheet ? savedWards(sheet, this.openedOf(sheet, nowMs), nowMs, this.std(), this.roundMs) : [])];
       if (M.target.activeEffects.length) this._wake(nowMs);
+      wearBuffs(M.sheet, M.target);
     }
     return M;
   }
@@ -310,6 +312,8 @@ export class SeatMagic {
     const spell = ally ? allyCastSpell(given) : given;
     const all = (spell?.effects ?? []).filter(Boolean);
     const mine = all.filter((e) => wardOf(e) || isCureParalyzation(e));
+    // a Fortify the seat cast or drank lands on its target too, and its sheet wears it (seatBuffs.js)
+    mine.push(...all.filter(isBuffEffect));
     const dispels = all.some((e) => isDispelMagic(e));
     const rider = ally || bottle || !seat.sheet ? null : signatureSelfWard(seat.sheet, given);
     if (!mine.length && !dispels && !rider) return;
@@ -324,6 +328,7 @@ export class SeatMagic {
       if (this.threw++ === 0) this.log(`spells: ${this.room} could not keep ${seat.name ?? '?'}'s ${spell?.name || spell?.index}: ${/** @type {any} */ (e)?.message ?? e}`);
     }
     if (M.target.activeEffects.length) this._wake(nowMs);
+    wearBuffs(M.sheet, M.target);
     this._tell(M, { dmg: 0, m: 0, f: 0 }, nowMs);
   }
 
@@ -340,6 +345,10 @@ export class SeatMagic {
     const goes = (/** @type {any} */ a) => isWardEntry(a) && !a.saved && !a.ended && a.roundsRemaining > 0;
     carry.wards = t.activeEffects.filter(goes).slice(0, WARDS_CARRIED).map((/** @type {any} */ a) => ({ ...a, at: wallMs }));
     t.activeEffects = t.activeEffects.filter((/** @type {any} */ a) => !goes(a));
+    // the buffs go too, beside the wards, and the sheet the next room reads wears none of this room's
+    carry.buffs = t.activeEffects.filter((/** @type {any} */ a) => isBuffEntry(a) && a.roundsRemaining > 0).slice(0, WARDS_CARRIED).map((/** @type {any} */ a) => ({ ...a, at: wallMs }));
+    t.activeEffects = t.activeEffects.filter((/** @type {any} */ a) => !isBuffEntry(a));
+    wearBuffs(this.seats.get(keyOf(seat))?.sheet, t);
     return carry.wards.length;
   }
 
@@ -351,6 +360,7 @@ export class SeatMagic {
   arrive(seat, wallMs, nowMs) {
     const carry = seat?.events?.carry;
     const wards = Array.isArray(carry?.wards) ? carry.wards : [];
+    this._buffsArrive(seat, carry, wallMs, nowMs);
     if (!wards.length) return 0;
     carry.wards = null;
     const t = this.of(seat, nowMs).target;
@@ -370,6 +380,7 @@ export class SeatMagic {
     const M = this.seats.get(keyOf(seat));
     if (!M?.target?.activeEffects.length) return;
     M.target.activeEffects = M.target.activeEffects.filter((/** @type {any} */ a) => WARDS.some(([kind]) => kind === a.kind));
+    wearBuffs(M.sheet, M.target);
     this._tell(M, { dmg: 0, m: 0, f: 0 }, nowMs);
   }
 
@@ -429,6 +440,20 @@ export class SeatMagic {
     if (!seat.left) seat.send?.(frame);
   }
 
+  /** The buffs the seat's character carried from the room it left: on its target here, less the rounds the way took. */
+  _buffsArrive(seat, carry, wallMs, nowMs) {
+    const buffs = Array.isArray(carry?.buffs) ? carry.buffs : [];
+    if (!buffs.length) return;
+    carry.buffs = null;
+    const M = this.of(seat, nowMs);
+    for (const { at, ...buff } of buffs) {
+      const rounds = buff.roundsRemaining - Math.floor(Math.max(0, wallMs - at) / this.roundMs);
+      if (isBuffEntry(buff) && rounds > 0) M.target.activeEffects.push({ ...buff, roundsRemaining: rounds });
+    }
+    this._wake(nowMs);
+    wearBuffs(M.sheet, M.target);
+  }
+
   /** The room's rounds for every seat that holds an effect: each runs, takes what it takes and ends when its rounds do. */
   step(nowMs) {
     if (this.roundAt === -Infinity || nowMs < this.roundAt) return;
@@ -445,6 +470,7 @@ export class SeatMagic {
       const took = { dmg: 0, m: 0, f: 0 };
       const sinks = this._sinks(took);
       for (let k = 0; k < rounds && t.activeEffects.length; k++) tickActiveEffects(t, sinks, this.rolls);
+      wearBuffs(M.sheet, t);
       this._tell(M, took, nowMs);
       if (t.activeEffects.length) live = true;
     }

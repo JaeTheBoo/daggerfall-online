@@ -15,6 +15,7 @@ import { magicFiles } from './magicFiles.js';
 import { heldBook } from './spellBook.js';
 import { validBonusRecord, ROOM_BONUS_SAVE_VENDOR } from '../../src/systems/roomLoot.js';
 import { recordCompanions } from './allyBlows.js';
+import { toldOff } from './seatBuffs.js';
 import { GS_REC_PATH } from '../../src/net/realm/charHome.js';
 import { sealGsRec, GS_REC_SIG_HEADER } from '../../src/net/gsRecLaw.js';
 import { importGsPassKey } from '../../src/net/gsPass.js';
@@ -141,6 +142,9 @@ export async function recordStats(saveText, { arena2 = null } = {}) {
   }
   if (!entity) return null;
   const live = motorStats(entity);
+  // what the page told of an attribute raised is no roll's: the server's own buffs stand instead (seatBuffs.js). The
+  // body's pace above is read before, so movement is judged as it was
+  toldOff(entity);
   // A Jump spell in the save is the client's to say it moves under, as free movement.
   const jump = jumpSpeedMultiplier(entity) - (isEnhancedJumping(entity) ? JUMP_SPELL_MULTIPLIER : 0);
   const { book, dropped, held } = heldBook(entity.spells, spellsByIndex, entity);
@@ -179,11 +183,13 @@ export function wearSky(record, firm) {
   const sheet = record?.sheet;
   const packed = typeof firm === 'string' && firm ? firm : null;
   if (!sheet || (sheet.skyFirm ?? null) === packed) return record;
+  const was = { ...motorStats(sheet) };
   sheet.skyFirm = packed;
   sheet.servedSky = packed ? treeStats(unpackTree(packed)) : null;
   computeEntityMods(sheet);
+  // what the sky moved of each motor stat, on the record's own
   const live = motorStats(sheet);
-  Object.assign(record, { speed: live.speed, running: live.running, swimming: live.swimming });
+  for (const k of /** @type {const} */ (['speed', 'running', 'swimming'])) if (Number.isFinite(record[k])) record[k] += live[k] - was[k];
   return record;
 }
 

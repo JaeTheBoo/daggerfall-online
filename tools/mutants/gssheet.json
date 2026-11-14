@@ -69,7 +69,7 @@
   {
     "name": "GSSHEET-2-the-motor-stats-are-not-read-again",
     "file": "game-server/src/character.js",
-    "old": "  Object.assign(record, { speed: live.speed, running: live.running, swimming: live.swimming });",
+    "old": "  for (const k of /** @type {const} */ (['speed', 'running', 'swimming'])) if (Number.isFinite(record[k])) record[k] += live[k] - was[k];",
     "new": "  void live;",
     "tests": [
       "test/server/gameserver_sky.test.js",
@@ -165,6 +165,81 @@
     "new": "  const firm = {};",
     "tests": [
       "test/server/charhome_record.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-3-the-told-list-is-read",
+    "file": "game-server/src/character.js",
+    "old": "  toldOff(entity);\n",
+    "new": "  void toldOff;\n",
+    "tests": [
+      "test/server/gameserver_buffs.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-3-a-told-fortify-stands",
+    "file": "game-server/src/seatBuffs.js",
+    "old": "    if (a.kind === 'fortifyAttribute' || a.kind === 'artifact') {",
+    "new": "    if (a.kind === 'artifact') {",
+    "tests": [
+      "test/server/gameserver_buffs.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-3-a-told-ceiling-stands",
+    "file": "game-server/src/seatBuffs.js",
+    "old": "      delete entry.statMaxMods;",
+    "new": "      void entry;",
+    "tests": [
+      "test/server/gameserver_buffs.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-3-a-poison-gain-stands",
+    "file": "game-server/src/seatBuffs.js",
+    "old": "    if (a.kind === 'disease' || a.kind === 'poison' || a.kind === 'survival') entry.statMods = lowersOnly(a.statMods);",
+    "new": "    void lowersOnly;",
+    "tests": [
+      "test/server/gameserver_buffs.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-3-a-self-cast-fortify-is-not-taken",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    mine.push(...all.filter(isBuffEffect));",
+    "new": "    void isBuffEffect;",
+    "tests": [
+      "test/server/gameserver_buffs.test.js",
+      "test/tooling/playtour_sheet.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-3-the-sheet-wears-no-buff",
+    "file": "game-server/src/seatBuffs.js",
+    "old": "  sheet.activeEffects = [...sheet.activeEffects.filter((/** @type {any} */ a) => a?.kind !== 'fortifyAttribute'), ...buffs];",
+    "new": "  void buffs;",
+    "tests": [
+      "test/server/gameserver_buffs.test.js",
+      "test/tooling/playtour_sheet.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-3-the-rounds-do-not-end-the-buff-on-the-sheet",
+    "file": "game-server/src/seatMagic.js",
+    "old": "      wearBuffs(M.sheet, t);\n      this._tell(M, took, nowMs);",
+    "new": "      this._tell(M, took, nowMs);",
+    "tests": [
+      "test/server/gameserver_buffs.test.js",
+      "test/tooling/playtour_sheet.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-3-a-buff-is-not-carried",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    this._buffsArrive(seat, carry, wallMs, nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_buffs.test.js"
     ]
   }
 ]

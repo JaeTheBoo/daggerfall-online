@@ -118,6 +118,8 @@ export function carryOut(/** @type {any} */ c, origin = performance.timeOrigin) 
     foes: c.foes?.length ? c.foes : undefined,
     // the wards the server judged on it (seatMagic.js park): plain data, timed on the wall clock
     wards: c.wards?.length ? c.wards : undefined,
+    // and the buffs it took (seatBuffs.js), the same way
+    buffs: c.buffs?.length ? c.buffs : undefined,
     tally: { skillUseFrac: t.skillUseFrac ? [...t.skillUseFrac] : undefined, _pupilFrac: t._pupilFrac ? [...t._pupilFrac] : undefined, _skillChallenge: ch ? { tier: ch.tier, at: moved(ch.at, origin) } : undefined, _skillSpam: spamMoved(t._skillSpam, origin) },
   };
 }
@@ -133,6 +135,7 @@ export function carryIn(/** @type {any} */ d, origin = performance.timeOrigin) {
   c.jump = { n: Number(d.jump?.n) || 0 };
   c.foes = Array.isArray(d.foes) ? d.foes : null;
   c.wards = Array.isArray(d.wards) ? d.wards : null;
+  c.buffs = Array.isArray(d.buffs) ? d.buffs : null;
   const t = d.tally ?? {};
   if (t.skillUseFrac) c.tally.skillUseFrac = [...t.skillUseFrac];
   if (t._pupilFrac) c.tally._pupilFrac = [...t._pupilFrac];

@@ -977,6 +977,13 @@ room with its seat (`SeatMagic.park`, from `seatLeave`) and stands in the room t
 Action drunk before a dungeon's door counts inside it. A saved ward and a worn piece's are read from the record
 again. A seat with no carries keeps its wards in the room.
 
+**A buff.** The page writes the save's list of effects, so a seat's record reads none of its entries that raise an
+attribute (`seatBuffs.js` `toldOff`): no Fortify, no artifact's gain, no raised ceiling, and a disease's, a
+poison's or the needs' map only where it lowers. The body's pace is read before, so movement is judged as it was.
+A Fortify Attribute the seat casts on itself or drinks lands on its target with the room's dice (`selfCast`), runs
+the room's rounds, and goes with the character beside its wards (`buffs`). The sheet every roll reads wears what
+the target holds (`wearBuffs`). The magnitude is the server's roll, not the page's.
+
 **What a player reads of a silence.** A silence says its line as it begins: the page says it when a landing's
 list first names one (`landServed`), as a rolled landing does, and says nothing again for one that stands. The
 page's own gate then holds each cast and says the line. A cast that reaches the server through a silence its page
@@ -2008,6 +2015,8 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   reached, and hands a late answer in.
 - `game-server/src/sheet.js` - `standSheet`, the seat's sheet at its welcome and an answer that comes after it;
   `sheetLevel`, `raisedSheet` and `claimedSheet` for a seat with no record, and the stock sheet for a refused one.
+- `game-server/src/seatBuffs.js` - `toldOff` and `wearBuffs`: no told entry raises a seat's attribute; the server's
+  own buffs stand on its sheet.
 - `game-server/src/seatLayer.js` - `wearLayer`: the online layer's health and magicka on a record's sheet, the sky's
   among them.
 - `src/net/gsSheet.js` - the hello's `sheet`: `gsSheetOf`, the client's claim, and `readGsSheet`.
@@ -2117,10 +2126,12 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   level its token signs: `cl` beside `wa`, never `lv`.
 - `test/server/gameserver_seatlayer.test.js` - the online layer at the welcome, late and read again, and none
   without Renown or a record.
+- `test/server/gameserver_buffs.test.js` - a forged Fortify, ceiling and poison's gain read as nothing; a self cast's
+  Fortify on the sheet, carried to the next room and ended by its rounds.
 - `test/server/gameserver_sky.test.js` - the sky on a record: the fold and motor stats, the guards, the kill heal and
   regeneration, the cast's price, the layer, and the seat source's reads from the home and the service.
 - `test/tooling/playtour_sheet.test.js` - the server's sheet as its page plays it: the health and magicka allowed
-  through three rooms, and a sky's health and Speed.
+  through three rooms, a sky's health and Speed, and a self cast's Fortify Strength.
 - `test/server/gameserver_sheet.test.js` - the level, the raised sheet and each hold on a claim, Iron and a bow's
   arms among them; a record over a claim; a kept record only while the service is not reached; the newer of two
   saves read; a late answer of the same save, and a late record over a socket; a refused judged read on the stock
