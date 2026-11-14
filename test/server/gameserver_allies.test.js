@@ -97,7 +97,7 @@ test('ally wire: readGsAlly takes the foe, the companion\'s number, its species 
     assert.equal(readGsAlly(bad), null, JSON.stringify(bad));
 });
 
-test('ally record: the companions a record holds are the crew ashore in the sea\'s record and the sworn revenants in the feud\'s, never one defeated, gone or unsworn', () => {
+test('ally record: the companions a record holds are the crew ashore in the sea\'s record, each boat\'s roster, and the sworn revenants in the feud\'s, never one defeated, gone or unsworn', () => {
   const snap = {
     modData: {
       [NAVAL_VENDOR]: { party: { party: [{ boat: 1, name: 'Ann', mobile: WARRIOR }, { boat: 1, name: 'Bo', mobile: 'x' }], resting: [{ boat: 1, name: 'Cy', until: 9 }] } },
@@ -105,6 +105,9 @@ test('ally record: the companions a record holds are the crew ashore in the sea\
     },
   };
   assert.deepEqual(recordCompanions(snap), [WARRIOR, SPIDER]);
+  // a hand on a boat's roster may come ashore after the record was read: its kind is one of the record's, once
+  snap.modData[NAVAL_VENDOR].boats = { 7: { mates: { hands: [{ name: 'Di', mobile: 130 }, { name: 'Ann', mobile: WARRIOR }, { name: 'Ed', mobile: 'x' }] } }, 8: { mates: null } };
+  assert.deepEqual(recordCompanions(snap), [WARRIOR, 130, SPIDER]);
   assert.deepEqual(recordCompanions({}), [], 'a record with none');
   assert.deepEqual(recordCompanions(null), []);
 });

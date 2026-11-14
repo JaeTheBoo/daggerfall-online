@@ -4,7 +4,8 @@
 // any frame, `close(code, why)` ends it, and `open()` says whether the socket still stands.
 import { SIM_TICK_HZ } from '../../src/sim/index.js';
 import { isStaff } from '../../src/net/staffCommands.js';
-import { readInputBatch, readStats, readGsHit, readGsAlly, readGsRest, readGsStand, readGsLed, readGsSwing, readGsFate, readGsGone, readGsShot, readGsCast, readGsGift, readGsReflect, readGsClaim, readGsVit, readGsStaff, readGsPick, readGsFilesDiffer, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../../src/net/gsWire.js';
+import { readGsAllyBlow, readGsFoeCast, readGsCharge } from '../../src/net/gsWire.js';
+import { readInputBatch, readStats, readGsHit, readGsRest, readGsStand, readGsLed, readGsSwing, readGsFate, readGsGone, readGsShot, readGsCast, readGsGift, readGsReflect, readGsClaim, readGsVit, readGsStaff, readGsPick, readGsFilesDiffer, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../../src/net/gsWire.js';
 import { readStandGrant } from '../../src/net/standGrant.js';
 import { whoIdOf } from '../../src/net/wire.js';
 import { MovementShadow } from './shadow.js';
@@ -250,10 +251,22 @@ function readFrame(rooms, seat, text) {
     return foesFor(rooms, seat, 'blow')?.hit(seat, hit);
   }
   if (m.t === 'ally') {
-    const blow = readGsAlly(m);
+    const blow = readGsAllyBlow(m);
     if (!blow) return seat.close(CLOSE_BAD_FRAME, 'bad ally');
     if (!seat.shadow) return undefined;
     return foesFor(rooms, seat, 'ally')?.allies.blow(seat, blow);
+  }
+  if (m.t === 'fcast') {
+    const cast = readGsFoeCast(m);
+    if (!cast) return seat.close(CLOSE_BAD_FRAME, 'bad fcast');
+    if (!seat.shadow) return undefined;
+    return foesFor(rooms, seat, 'fcast')?.foeCast(seat, cast);
+  }
+  if (m.t === 'charge') {
+    const charge = readGsCharge(m);
+    if (!charge) return seat.close(CLOSE_BAD_FRAME, 'bad charge');
+    if (!seat.shadow) return undefined;
+    return foesFor(rooms, seat, 'charge')?.charge(seat, charge);
   }
   if (m.t === 'cast') {
     const cast = readGsCast(m);

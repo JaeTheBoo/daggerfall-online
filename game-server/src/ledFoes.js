@@ -44,6 +44,8 @@ export function setDeclared(/** @type {string | null | undefined} */ mode) {
   declared = mode === 'refuse' ? 'refuse' : 'log';
   return declared;
 }
+/** This thread's GS_DECLARED, for the other doors whose strict half it sets (allyBlows.js). */
+export const declaredMode = () => declared;
 
 /** Why a led foe is not stood where it is asked, or null: it stands near the body that asks for it. */
 export function ledStandRefusal(body, ask) {

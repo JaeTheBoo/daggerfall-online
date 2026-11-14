@@ -540,6 +540,39 @@ export function readGsAlly(/** @type {any} */ frame) {
   return { i: frame.i, n: frame.n, m: frame.m, f: frame.f.slice(), ...(frame.xs === 1 ? { xs: /** @type {true} */ (true) } : {}) };
 }
 
+/**
+ * An `ally` frame as the server reads it: a swing (readGsAlly), or with `sh` 1 the companion's shaft that met the
+ * foe, or with `sp` a spell of its kind's (its index in SPELLS.STD) whose area met it. Never both. Still no damage.
+ * @returns {{ i: number, n: number, m: number, f: number[], xs?: true, sh?: true, sp?: number }|null}
+ */
+export function readGsAllyBlow(/** @type {any} */ frame) {
+  const blow = readGsAlly(frame);
+  if (!blow || (frame.sh != null && frame.sh !== 1) || (frame.sh != null && frame.sp != null)) return null;
+  if (frame.sp != null && !(count(frame.sp) && frame.sp < GS_SPELL_INDEX_MAX)) return null;
+  return { ...blow, ...(frame.sh === 1 ? { sh: /** @type {true} */ (true) } : {}), ...(frame.sp != null ? { sp: frame.sp } : {}) };
+}
+
+/** The most held foes one held foe's spell names (`fcast` `on`): an area's sphere, crowded. */
+export const GS_FOE_CAST_ON_MAX = 16;
+
+/**
+ * A held foe's spell, as the page that leads it tells it (`fcast`): caster `i`, its spell `sp` by its index in
+ * SPELLS.STD, and the held foes `on` its area met. With `rf` 1 the spell turned back off this player's Spell
+ * Reflection onto its caster, and names none. The server lands it from its own copy's spells. Null when malformed.
+ * @returns {{ i: number, sp: number, on: number[], rf?: true }|null}
+ */
+export function readGsFoeCast(/** @type {any} */ frame) {
+  if (!frame || !encounterNumber(frame.i) || !(count(frame.sp) && frame.sp < GS_SPELL_INDEX_MAX)) return null;
+  if (frame.rf != null && frame.rf !== 1) return null;
+  const on = frame.on ?? [];
+  if (!Array.isArray(on) || on.length > GS_FOE_CAST_ON_MAX || !on.every((i) => encounterNumber(i) && i !== frame.i) || new Set(on).size !== on.length) return null;
+  if (frame.rf === 1 && on.length) return null;
+  return { i: frame.i, sp: frame.sp, on: on.slice(), ...(frame.rf === 1 ? { rf: /** @type {true} */ (true) } : {}) };
+}
+
+/** A rider's charge into held foe `i` (`charge`): the page names the foe its mount ran into, and the server rolls the blow. Null when malformed. */
+export const readGsCharge = (/** @type {any} */ frame) => (frame && encounterNumber(frame.i) ? { i: frame.i } : null);
+
 const uint32 = (/** @type {unknown} */ value) => Number.isInteger(value) && /** @type {number} */ (value) >= 0 && /** @type {number} */ (value) <= 0xffffffff;
 
 /** The numbers of an effect that say what it does, which a spell's key reads, in the order a carried effect lists them. */

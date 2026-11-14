@@ -59,6 +59,7 @@ export function revenantFate(f, seat, fate, nowMs) {
   if (!rev || f.dead || f.asker !== (seat.account ?? seat) || !rev.down) return false;
   if (fate.k === FATE_KNEEL) {
     rev.knelt = true;
+    noteOath(seat, f.t);
     return true;
   }
   const rank = Math.max(rev.rank, Math.min(REVENANT_RANK_MOST, fate.rank ?? 0));
@@ -74,6 +75,12 @@ export function revenantFate(f, seat, fate, nowMs) {
     e.damageScale = (Number.isFinite(e.damageScale) && e.damageScale > 0 ? e.damageScale : 1) * PHASE_TWO.BLOWS;
   }
   return true;
+}
+
+/** A held revenant knelt to `seat`: sworn, it walks at the seat's side before any save says so, so its species is
+ *  one of the seat's companions from now on (allyBlows.js). */
+export function noteOath(/** @type {any} */ seat, /** @type {number} */ species) {
+  if (seat && typeof seat === 'object' && Number.isInteger(species)) (seat.oaths ??= new Set()).add(species);
 }
 
 /** What a held revenant's record says of it beside a foe's own: `dn` while it is down, and `sn` its stands so far.
