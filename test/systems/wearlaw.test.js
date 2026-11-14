@@ -83,7 +83,7 @@ test('wear law: a set is laid exactly as told, a piece with no id stays, and a k
   // the right hand kept: the set's empty right leaves the dagger where it is
   assert.equal(layWorn(e, new Map([[S.LeftHand, sword]]), [S.RightHand]), true);
   assert.deepEqual([table[S.RightHand], table[S.LeftHand], table[S.Ring1] ?? null], [dagger, sword, null]);
-  // a bow told into the left clears the right, and both passes leave it worn
+  // a bow told into the left is worn
   const bow = weapon(WEAPONS.Long_Bow);
   e.items.push(bow);
   layWorn(e, new Map([[S.LeftHand, bow]]));

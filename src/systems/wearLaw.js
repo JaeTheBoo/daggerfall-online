@@ -11,8 +11,6 @@ import { PIECE_UID_RE } from '../net/realm/pieceBookShape.js';
 
 /** The hands, the right first. */
 const HANDS = Object.freeze([EQUIP_SLOTS.RightHand, EQUIP_SLOTS.LeftHand]);
-/** How often a lay goes over its set: a bow put in the left clears both hands where the bow reads as two-handed. */
-const LAY_PASSES = 2;
 
 const record = (/** @type {unknown} */ v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const named = (/** @type {any} */ it) => record(it) && typeof it.uid === 'string' && PIECE_UID_RE.test(it.uid);
@@ -139,13 +137,12 @@ export function layWorn(entity, bySlot, keep = []) {
       moved = true;
     }
     const order = [...bySlot].sort(([a], [b]) => (a === EQUIP_SLOTS.RightHand ? 1 : b === EQUIP_SLOTS.RightHand ? -1 : a - b));
-    for (let pass = 0; pass < LAY_PASSES; pass++)
-      for (const [s, it] of order) {
-        if (same(table[s], it)) continue;
-        if (it.equipSlot != null && same(table[it.equipSlot], it)) unequipSlot(entity, it.equipSlot);
-        equipItemAt(entity, it, s);
-        moved = true;
-      }
+    for (const [s, it] of order) {
+      if (same(table[s], it)) continue;
+      if (it.equipSlot != null && same(table[it.equipSlot], it)) unequipSlot(entity, it.equipSlot);
+      equipItemAt(entity, it, s);
+      moved = true;
+    }
   });
   return moved;
 }

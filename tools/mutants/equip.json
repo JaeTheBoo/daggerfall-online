@@ -124,15 +124,6 @@
     ]
   },
   {
-    "name": "EQUIP-one-lay-pass",
-    "file": "src/systems/wearLaw.js",
-    "old": "const LAY_PASSES = 2;",
-    "new": "const LAY_PASSES = 1;",
-    "tests": [
-      "test/systems/wearlaw.test.js"
-    ]
-  },
-  {
     "name": "EQUIP-a-slot-by-the-rule-not-the-set",
     "file": "src/systems/equip.js",
     "old": "export const equipItemAt = (entity, item, slot) => wearIn(entity, item, slot);",
