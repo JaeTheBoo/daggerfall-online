@@ -354,7 +354,9 @@
     "file": "server/src/homeSkills.js",
     "old": "(skillsAllHeld() && n > 0 ? { [SKILLS.Medical]: n } : {})",
     "new": "(n > 0 ? { [SKILLS.Medical]: n } : {})",
-    "tests": ["test/server/homejudgeduses.test.js"]
+    "tests": ["test/server/homejudgeduses.test.js"],
+    "equivalent": true,
+    "why": "under page Medical is no slot the server holds, so judgedCredit places none of it"
   },
   {
     "name": "US-bandage-not-told",

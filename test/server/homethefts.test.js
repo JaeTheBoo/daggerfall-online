@@ -75,7 +75,7 @@ test('skills:server: a counter theft the stock rolls gives Pickpocket caught or 
   // once: the same piece again is no theft, and a piece no shelf holds earns nothing
   assert.equal((await steal(A, 7, 'shop', [{ ...stockAskOf(piece), at: 'shelf:1' }])).why, 'untaken');
   assert.equal((await steal(A, 8, 'shop', [{ p: printOf({ ...piece, maxCondition: 99_999 }), at: 'shelf:1' }])).why, 'untaken');
-  await A.send({ t: 'pack', q: 9, as: [{ i: U(9), k: 'find', it: { ...piece, stolen: true, name: 'twice' }, at: 'shelf:1' }] });
+  await A.send({ t: 'pack', q: 9, as: [{ i: U(9), k: 'find', it: { ...piece, stolen: true }, at: 'shelf:1' }] });
   assert.equal(A.ws.last('packed').rs[0].uid, undefined, 'one theft brings one piece in');
   assert.equal(told(A), 2);
   // a counter's theft names a counter's list, and pays nothing
