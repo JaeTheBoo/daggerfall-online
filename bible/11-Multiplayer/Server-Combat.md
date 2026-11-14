@@ -1259,7 +1259,16 @@ held foes stand (`led`, each `LED_REPORT_MS`). A swing that reaches one goes up 
 page must show, since only its page moves it: each `[code, rounds]` by `GS_LINGER` (`seatMagic.js` `lingerList`),
 a paralysis a ward keeps off left out. The record is told again when the list changes. A held foe the server
 holds paralysed swings at nobody: its page's `swing` is refused (`ledSwing`). A cell's body has an eye, standing
-(`fieldBody.js`), so a shot loosed from it is judged as a walled room's is.
+(`fieldBody.js`), so a shot loosed from it is judged as a walled room's is. The page lays the list on its own held
+foe as markers (`gsLedHost.js`, `servedSpell.js` `setServedLingering`), so the foe's brain there is held as the
+server says, and a record that names nothing frees it.
+
+**A spell at a held foe.** A touch, and an area about its caster, are the server's to land on a held foe: the
+page lands neither there (`gsMagicHost.js` `holds`, asked with the spell) and sends the release as a `cast`
+from a cell and a building too, its eye in the room's frame. The server finds the foe by its own reach, rolls the
+save chain, holds what lingers and answers with `blow`. A missile at a held foe is still the page's number
+(`told`), since only the page has the ground it bursts on. A touch on a body the server does not hold says so
+(`o`), and lands on the page.
 
 **Which foes.** `ledKind`: an encounter's own foe, a quest's foe or a watchman, plain or standing as an elite or a
 champion. A revenant, a giant of the zone, a raid's leader, a bout's fighter, a staff boss, a villain's hunter, a

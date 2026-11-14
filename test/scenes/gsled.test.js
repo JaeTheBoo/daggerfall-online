@@ -14,7 +14,11 @@ import { ledDoorOf } from '../../src/systems/ledDoor.js';
 import { audio } from '../../src/systems/audio.js';
 import { setPlayerAttackHook } from '../../src/combat/formulas.js';
 import { SKILLS } from '../../src/systems/skills.js';
-import { GS_LED_MAX, GS_STAND_NUMBER_MAX } from '../../src/net/gsWire.js';
+import { GS_LED_MAX, GS_STAND_NUMBER_MAX, GS_LINGER, spellKey } from '../../src/net/gsWire.js';
+import { createGsMagicHost } from '../../src/scenes/gsMagicHost.js';
+import { servedCasts } from '../../src/systems/servedCasts.js';
+import { entityIsParalyzed } from '../../src/systems/effects.js';
+import { isServedEffect } from '../../src/systems/servedSpell.js';
 
 function craftCfg({ hpPerLevel = 4, speed = 90, str = 40, agi = 85, luck = 55, atkFlags = 0x08 } = {}) {
   const b = new Uint8Array(74);
@@ -488,4 +492,82 @@ test('gs led: a body of mine set aside as its room was left is asked for once in
   host.loot({ l: [{ k: 'enc:3', g: 1, lv: 1, tm: 5, s: [], si: [] }] });
   step();
   assert.deepEqual([mine.entity.items.map((it) => it.name), mine.corpseDisabled, mine._gsCarry, asks().length], [['Dagger'], false, false, 2]);
+});
+
+/** A made spell of one Damage Health effect, at the range given: 1 a touch, 2 a missile, 3 an area about its caster. */
+const madeSpell = (name, rangeType) => ({
+  name, index: -7000 - rangeType, element: 4, rangeType, custom: true,
+  effects: [{ type: 4, subType: 0, durationBase: 0, durationMod: 0, durationPerLevel: 1, chanceBase: 100, chanceMod: 0, chancePerLevel: 1, magnitudeBaseLow: 4, magnitudeBaseHigh: 4, magnitudeLevelBase: 0, magnitudeLevelHigh: 0, magnitudePerLevel: 1 }],
+});
+
+test('gs led: a touch or an area about its caster at a held foe is the server\'s to land, told in the room\'s frame; a missile there is still the page\'s', async (t) => {
+  const pe = playerEntity();
+  const [touch, bolt, ring, self] = [madeSpell('Touch', 1), madeSpell('Bolt', 2), madeSpell('Ring', 3), madeSpell('Self', 0)];
+  pe.spells = [touch, bolt, ring, self];
+  const pool = createExteriorFoes(poolRig({ playerEntity: pe }));
+  const S = served(pool, t, pe);
+  let frame = { at: AT, turn: null };
+  const magic = createGsMagicHost(S.modes, { live: () => true, send: (f) => S.sent.push(f) > 0, entity: pe, frameOf: () => frame });
+  t.after(() => magic.stop());
+  S.host.welcome(true, ROOM);
+  S.step(0);
+  const rat = await pool.spawnFoe(0, [110, 0, 210], { feetGiven: true, yaw: Math.PI / 2 });
+  const loose = await pool.spawnFoe(0, [112, 0, 210], { feetGiven: true, yaw: Math.PI / 2 });
+  S.host.stood({ t: 'stood', n: S.sent.filter((f) => f.t === 'stand')[0].n, i: 1 });
+  S.host.foes({ x: [{ i: 1, ld: 1, an: ledNumberOf(rat), ao: ME, h: 30, k: 30, d: 0 }] });
+  const door = servedCasts();
+  // which landings are the server's: a touch and an area about the caster on the held foe; never a missile, never a
+  // foe the server does not hold, never a companion
+  assert.deepEqual([door.holds(rat, null, touch), door.holds(rat, null, ring), door.holds(rat, null, bolt), door.holds(rat, null, null)], [true, true, false, false]);
+  assert.deepEqual([door.holds(loose, null, touch), door.holds({ ...rat, companion: {} }, null, touch), door.holds(null, null, touch)], [false, false, false]);
+  // the release goes up with its eye in the building's frame; a missile's does not go up at all
+  const eye = [111, 1.6, 211];
+  const casts = () => S.sent.filter((f) => f.t === 'cast');
+  assert.equal(door.cast(touch, eye, [0, 0, 1], false, false, { cost: 5 }), true);
+  assert.deepEqual([casts().at(-1).e, casts().at(-1).k, casts().at(-1).h, casts().at(-1).o], [[11, 1.6, 11], 0, spellKey(touch), undefined]);
+  assert.equal(door.cast(ring, eye, [0, 0, 1], false, false, { cost: 5 }), true);
+  assert.equal(door.cast(touch, eye, [0, 0, 1], false, true, { cost: 5 }), true);
+  assert.equal(casts().at(-1).o, 1, 'a touch on a body the server does not hold says so');
+  assert.equal(door.cast(bolt, eye, [0, 0, 1], false, false, { cost: 5 }), false);
+  assert.equal(door.cast(self, eye, [0, 0, 1], false, false, { cost: 5 }), true, 'a cast on its caster goes up as it did');
+  assert.equal(casts().length, 4);
+  // a cell's frame turns the point by its own rule, and a room with no frame yet sends nothing
+  S.modes.mode = 'exterior';
+  frame = { to: (q) => [q[0] / 40, q[1] / 40, q[2] / 40] };
+  assert.equal(door.cast(self, [400, 80, 800], [0, 0, 1], false, false, { cost: 5 }), true);
+  assert.deepEqual(casts().at(-1).e, [10, 2, 20]);
+  frame = null;
+  assert.equal(door.cast(self, eye, [0, 0, 1], false, false, { cost: 5 }), false);
+  assert.equal(casts().length, 5);
+});
+
+test('gs led: what the server holds on my held foe is laid on it: paralysed by the record, it neither walks nor swings, and the record frees it', async (t) => {
+  const pe = playerEntity();
+  const pool = createExteriorFoes(poolRig({ playerEntity: pe }));
+  const S = served(pool, t, pe);
+  S.host.welcome(true, ROOM);
+  S.step(0);
+  const rat = await pool.spawnFoe(0, [110, 0, 210], { feetGiven: true, yaw: Math.PI / 2 });
+  S.host.stood({ t: 'stood', n: S.last('stand').n, i: 1 });
+  const record = (more = {}) => S.host.foes({ x: [{ i: 1, ld: 1, an: ledNumberOf(rat), ao: ME, h: 30, k: 30, d: 0, ...more }] });
+  record();
+  assert.deepEqual([entityIsParalyzed(rat.entity), (rat.entity.activeEffects ?? []).filter(isServedEffect).length], [false, 0]);
+  record({ fx: [[GS_LINGER.paralyze, 4]] });
+  assert.deepEqual((rat.entity.activeEffects ?? []).filter(isServedEffect).map((a) => [a.kind, a.roundsRemaining]), [['paralyze', 4]]);
+  assert.equal(entityIsParalyzed(rat.entity), true);
+  // its damage frame comes and goes: a held foe asks for no swing
+  const me = [111, 0, 210];
+  rat.ai.isHostile = true;
+  rat.ai._dist = 1;
+  rat.ai.inSight = true;
+  rat.mobile.doMeleeDamage = true;
+  pool.update(0.05, me, [111, 1.6, 210], senses(pe));
+  rat.mobile.doMeleeDamage = false;
+  assert.equal(S.last('swing'), undefined);
+  // the next record names nothing: the hold is off
+  record();
+  assert.deepEqual([entityIsParalyzed(rat.entity), (rat.entity.activeEffects ?? []).filter(isServedEffect).length], [false, 0]);
+  // a malformed list holds nothing, and a puppet of another's foe is its owner's to hold
+  record({ fx: 'x' });
+  assert.equal(entityIsParalyzed(rat.entity), false);
 });

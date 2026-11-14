@@ -5,7 +5,7 @@
 let door = /** @type {ServedCasts|null} */ (null);
 
 /**
- * @typedef {{ holds: (foe: any, isPuppet: ((foe: any) => boolean)|null) => boolean,
+ * @typedef {{ holds: (foe: any, isPuppet: ((foe: any) => boolean)|null, spell?: any) => boolean,
  *   cast: (spell: any, eye: number[]|null, dir: number[]|null, free: boolean, elsewhere?: boolean, token?: any, item?: any) => boolean,
  *   ally?: (spell: any, eye: number[]|null, dir: number[]|null, id: string) => boolean,
  *   gift?: (token: any, ids: string[]) => boolean, raise?: (spell: any, eye: number[]|null, dir: number[]|null) => boolean }} ServedCasts

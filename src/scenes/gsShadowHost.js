@@ -152,7 +152,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
   const files = createGsFileCheck({ send, log });
   // a batch sent free is never stepped, so the server counts none of its motion and the page counts it
   setPracticeFree(() => free || unmodelled(motor, held));
-  const magic = createGsMagicHost(modes, { live: () => foes.live, send, entity });
+  const magic = createGsMagicHost(modes, { live: () => foes.live, send, entity, frameOf: frameNow });
   const loot = createGsLootHost(modes, { send, log });
   const vitals = createGsVitalsHost(modes, { live: () => foes.live, send, entity, now, castSeen: () => magic.seen });
   // the foes of the page's own pool that the server holds (gsLedHost.js): a building's, where the welcome says foes

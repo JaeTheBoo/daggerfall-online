@@ -43,5 +43,113 @@
     "tests": [
       "test/server/gameserver_field.test.js"
     ]
+  },
+  {
+    "name": "GSHELD-page-a-held-foe-lands-here-too",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": " || heldFor(foe, spell)),\n",
+    "new": "),\n",
+    "tests": [
+      "test/scenes/gsled.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-page-a-missile-held",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "spell?.rangeType === 1 || spell?.rangeType === 3;",
+    "new": "spell != null;",
+    "tests": [
+      "test/scenes/gsled.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-page-an-area-about-the-caster-not-held",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "spell?.rangeType === 1 || spell?.rangeType === 3;",
+    "new": "spell?.rangeType === 1;",
+    "tests": [
+      "test/scenes/gsled.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-page-any-foe-held",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "live() && near(spell) && ledHeld(foe);",
+    "new": "live() && near(spell);",
+    "tests": [
+      "test/scenes/gsled.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-page-a-touch-outdoors-unsent",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": " || (ledRoom() && near(spell)))) return false;\n",
+    "new": ")) return false;\n",
+    "tests": [
+      "test/scenes/gsled.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-page-the-eye-in-the-pages-frame",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "e: at.map(toCentimetres), d: dir.map(toTenThousandths), ...(elsewhere",
+    "new": "e: eye.map(toCentimetres), d: dir.map(toTenThousandths), ...(elsewhere",
+    "tests": [
+      "test/scenes/gsled.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-page-a-buildings-frame-unread",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "return frame?.at ? [p[0] - frame.at[0], p[1] - frame.at[1], p[2] - frame.at[2]] : null;",
+    "new": "return frame?.at ? p : null;",
+    "tests": [
+      "test/scenes/gsled.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-page-a-cells-frame-unread",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "    if (frame?.to) return frame.to(p);\n    return frame?.at ? [p[0] - frame.at[0]",
+    "new": "    return frame?.at ? [p[0] - frame.at[0]",
+    "tests": [
+      "test/scenes/gsled.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-page-a-cast-with-no-frame",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "return frame?.at ? [p[0] - frame.at[0], p[1] - frame.at[1], p[2] - frame.at[2]] : null;",
+    "new": "return frame?.at ? [p[0] - frame.at[0], p[1] - frame.at[1], p[2] - frame.at[2]] : p;",
+    "tests": [
+      "test/scenes/gsled.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-page-the-engine-not-told-the-spell",
+    "file": "src/scenes/hostMagic.js",
+    "old": "    if (mine && servedCasts()?.holds(foe, isPuppet, spell)) return null;\n",
+    "new": "    if (mine && servedCasts()?.holds(foe, isPuppet)) return null;\n",
+    "tests": [
+      "test/server/gameserver_foespells_page.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-page-the-hold-unshown",
+    "file": "src/scenes/gsLedHost.js",
+    "old": "        if (f && !f.puppet && !f.dead && f.entity) setServedLingering(f.entity, Array.isArray(r.fx) ? r.fx : []);\n",
+    "new": "",
+    "tests": [
+      "test/scenes/gsled.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-page-a-freed-foe-stays-held",
+    "file": "src/scenes/gsLedHost.js",
+    "old": "setServedLingering(f.entity, Array.isArray(r.fx) ? r.fx : []);",
+    "new": "if (Array.isArray(r.fx)) setServedLingering(f.entity, r.fx);",
+    "tests": [
+      "test/scenes/gsled.test.js"
+    ]
   }
 ]

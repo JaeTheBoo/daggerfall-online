@@ -11,6 +11,7 @@ import { spellRecordOfIndex } from '../systems/loot/loot.js';
 import { playerDoor } from '../systems/playerDoor.js';
 import { riderBundle } from '../systems/arcanePowers.js';
 import { clearServedLingering, setServedLingering } from '../systems/servedSpell.js';
+import { ledHeld } from '../systems/ledDoor.js';
 import { spellKey, carriedPart, usedPart, readGsGain, readGsSpell, readGsFx, GS_BOOK_MAX, GS_CAST_N_MAX, GS_GIFT_MATES_MAX } from '../net/gsWire.js';
 import { setMidScreenText } from '../ui/midScreenText.js';
 import { targetAimPoint } from '../characters/enemy/enemyTargets.js';
@@ -69,10 +70,11 @@ function ownSpellOf(book, place, key) {
 
 /**
  * `modes` is the world's mode machine. `live` answers whether the server runs this dungeon's foes, `send` puts a
- * frame on its socket, and `entity` is the player whose book the record holds.
- * @param {any} modes @param {{ live: () => boolean, send: (frame: object) => boolean, entity: any }} io
+ * frame on its socket, and `entity` is the player whose book the record holds. `frameOf` answers the room's frame
+ * in a cell and a building (gsShadowHost.js roomFrame): a cast's eye is told in it. With none, as the page has it.
+ * @param {any} modes @param {{ live: () => boolean, send: (frame: object) => boolean, entity: any, frameOf?: (() => any)|null }} io
  */
-export function createGsMagicHost(modes, { live, send, entity }) {
+export function createGsMagicHost(modes, { live, send, entity, frameOf = null }) {
   let n = 0;
   /** What this page took off the player's magicka for each cast it sent, by the cast's number, until its verdict. @type {Map<number, number>} */
   const costs = new Map();
@@ -86,19 +88,34 @@ export function createGsMagicHost(modes, { live, send, entity }) {
   // A room where the server counts this player's body and runs no foe of its own (a building, a cell): a cast that lands on
   // the caster alone goes up, so its heal is the server's to credit and its cost the server's. Any other is the page's.
   const counted = (/** @type {any} */ spell) => live() && (modes?.mode === 'interior' || modes?.mode === 'exterior') && spell?.rangeType === 0;
+  // A foe of the page's own that the server holds (a cell's, a building's, a dungeon's loose stand): the server lands
+  // a touch on it, and an area about its caster. A missile there is still the page's: only the page has the ground
+  // it bursts on.
+  const near = (/** @type {any} */ spell) => spell?.rangeType === 1 || spell?.rangeType === 3;
+  const heldFor = (/** @type {any} */ foe, /** @type {any} */ spell) => live() && near(spell) && ledHeld(foe);
+  const ledRoom = () => live() && (modes?.mode === 'interior' || modes?.mode === 'exterior');
+  /** A point of the page in the room's frame, or null while a cell or a building has no frame yet. */
+  const inRoom = (/** @type {number[]} */ p) => {
+    const frame = frameOf && modes?.mode !== 'dungeon' ? frameOf() : null;
+    if (!frameOf || modes?.mode === 'dungeon') return p;
+    if (frame?.to) return frame.to(p);
+    return frame?.at ? [p[0] - frame.at[0], p[1] - frame.at[1], p[2] - frame.at[2]] : null;
+  };
 
   setServedCasts({
     // A layout foe or a rest's encounter the server streams: never a foe a party mate owns, nor a companion.
-    holds: (foe, isPuppet) => served() && !!foe && foe._ownFrom == null && foe.companion == null && !!isPuppet?.(foe),
+    holds: (foe, isPuppet, spell = null) => !!foe && foe.companion == null && ((served() && foe._ownFrom == null && !!isPuppet?.(foe)) || heldFor(foe, spell)),
     // A free cast goes up only as an item's, naming its piece (`it`): no other free cast lands on a server foe.
     cast(spell, eye, dir, free, elsewhere = false, token = null, item = null) {
-      if (!spell || !eye || !dir || !(served() || counted(spell))) return false;
+      if (!spell || !eye || !dir || !(served() || counted(spell) || (ledRoom() && near(spell)))) return false;
+      const at = inRoom(eye);
+      if (!at) return false;
       const it = free ? usedPart(entity.items, item, spell) : null;
       const k = it ? 0 : bookPlace(entity.spells, spell);
       if ((free && !it) || k < 0 || k >= GS_BOOK_MAX) return false;
       n = (n + 1) % (GS_CAST_N_MAX + 1);
       const named = it ? { it } : { k, ...carriedPart(spell) };
-      const sent = send({ t: 'cast', n, h: keyOf(spell), e: eye.map(toCentimetres), d: dir.map(toTenThousandths), ...(elsewhere ? { o: 1 } : {}), ...named });
+      const sent = send({ t: 'cast', n, h: keyOf(spell), e: at.map(toCentimetres), d: dir.map(toTenThousandths), ...(elsewhere ? { o: 1 } : {}), ...named });
       if (sent && token) token.served = n;
       if (sent) paidFor(n, token, !!free);
       return sent;

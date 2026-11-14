@@ -12,6 +12,8 @@ import { entityIsParalyzed, hasActiveEffect, tickActiveEffects } from '../../src
 import { sheetSliceOf } from '../../src/net/realm/sheetSlice.js';
 import { snapshotPlayer, restorePlayer } from '../../src/systems/save/save.js';
 import { setPlayerDoor } from '../../src/systems/playerDoor.js';
+import { setLedHost } from '../../src/systems/ledDoor.js';
+import { fx } from './spellRoom.mjs';
 import { playerEntity } from '../../src/characters/playerEntity.js';
 import { createGsShadowHost } from '../../src/scenes/gsShadowHost.js';
 import { PlayerMotor } from '../../src/player/motor.js';
@@ -228,5 +230,27 @@ test('the page’s socket hands an `fx` frame to the player’s markers, and the
     assert.deepEqual(marks(playerEntity), []);
   } finally {
     playerEntity.activeEffects = was;
+  }
+});
+
+test('the cast engine lands no touch on a foe of its own that the server holds, and still lands a missile there', { skip }, async () => {
+  await magicFiles({ arena2: ARENA2 });
+  const rig = clientRig({ live: () => true });
+  const mine = { dead: false, ai: { feet: [0, 0, 1.5], height: 1.8 }, entity: { level: 1, health: 40, maxHealth: 40, magicka: 0, maxMagicka: 0, skills: new Array(40).fill(30), stats: { willpower: 30 }, career: {}, activeEffects: [] } };
+  const landed = [];
+  const sinks = { hurt: (n) => landed.push(n), heal() {}, drainMagicka() {}, restoreMagicka() {}, drainFatigue() {}, restoreFatigue() {} };
+  setLedHost({ doorOf: () => ({ held: (f) => f === mine }) });
+  try {
+    const bolt = { ...rig.touch, name: 'Bolt', rangeType: 2, effects: [fx(4, 0, { durationBase: 0 })] };
+    assert.equal(rig.magic.applySpellToFoe(rig.touch, 5, mine, null, undefined, sinks), null, 'the server lands a touch on it');
+    assert.deepEqual(landed, []);
+    assert.ok(rig.magic.applySpellToFoe(bolt, 5, mine, null, undefined, sinks), 'a missile is the page\'s still');
+    assert.ok(landed.length >= 1);
+    // a foe the server does not hold takes the touch here, as it always did
+    setLedHost({ doorOf: () => ({ held: () => false }) });
+    assert.ok(rig.magic.applySpellToFoe(rig.touch, 5, mine, null, undefined, sinks));
+  } finally {
+    setLedHost(null);
+    rig.host.stop();
   }
 });

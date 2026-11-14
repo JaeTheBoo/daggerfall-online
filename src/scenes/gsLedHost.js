@@ -14,6 +14,7 @@ import { createGsBodies } from './gsBodyHost.js';
 import { bossTraitMask } from '../systems/bossTraits.js';
 import { championIndex } from '../systems/champions.js';
 import { setMidScreenText } from '../ui/midScreenText.js';
+import { setServedLingering } from '../systems/servedSpell.js';
 
 export { LED_NUMBERS, ledNumberOf, ledWatchNumberOf };
 
@@ -268,6 +269,8 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
         const f = held.get(r?.i);
         // a death the server called names the seat whose blow it was: another player's, where it is not mine
         if (f) f._gsPool?.sync(f, r, r.d === 1 && typeof r.v === 'string' && r.v !== '' && r.v !== me);
+        // what the server holds on my own held foe (`fx`): its brain here is held as the list says, and freed by it
+        if (f && !f.puppet && !f.dead && f.entity) setServedLingering(f.entity, Array.isArray(r.fx) ? r.fx : []);
         if (f && r.d === 1) f._gsDead = true;
         // a foe that fell on this page alone, where the server's copy stands: its body is no roll of the server's
         if (f?.dead && r.d !== 1) bodies.lives(f);
