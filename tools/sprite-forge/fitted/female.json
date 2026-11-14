@@ -4644,11 +4644,14 @@
  "crouch": {},
  "crouch_idle": {
   "2ac9913582e7": [
+   "eodoric_drape",
+   "formal_cloak_hooded_drape",
    "mace_ebony_l",
    "scabbard_dagger_iron_l",
    "scabbard_greatsword",
    "sheath_dagger_elven_l",
    "sheath_pistolet_gilded_l",
+   "strapless_dress_drape",
    "sword_orcish_l"
   ],
   "75f11f77f9fe": [
@@ -4746,7 +4749,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -4787,7 +4789,6 @@
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
-   "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
@@ -5124,7 +5125,6 @@
    "staff_silver",
    "staff_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -5277,7 +5277,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -5318,7 +5317,6 @@
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
-   "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
@@ -5655,7 +5653,6 @@
    "staff_silver",
    "staff_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -5712,11 +5709,14 @@
    "wrap_plated"
   ],
   "a3820ae6be25": [
+   "eodoric_drape",
+   "formal_cloak_hooded_drape",
    "mace_ebony_l",
    "scabbard_dagger_iron_l",
    "scabbard_greatsword",
    "sheath_dagger_elven_l",
    "sheath_pistolet_gilded_l",
+   "strapless_dress_drape",
    "sword_orcish_l"
   ]
  },
@@ -10579,7 +10579,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -10620,7 +10619,6 @@
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
-   "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
@@ -10950,7 +10948,6 @@
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -11009,9 +11006,12 @@
    "wrap_plated"
   ],
   "dbe018189fec": [
+   "eodoric_drape",
+   "formal_cloak_hooded_drape",
    "scabbard_dagger_iron_l",
    "scabbard_greatsword",
-   "sheath_dagger_elven_l"
+   "sheath_dagger_elven_l",
+   "strapless_dress_drape"
   ]
  },
  "hurt_bow": {
@@ -11407,7 +11407,11 @@
   ]
  },
  "hurt_staff": {
-  "4615f7e769f2": [],
+  "4615f7e769f2": [
+   "eodoric_drape",
+   "formal_cloak_hooded_drape",
+   "strapless_dress_drape"
+  ],
   "c4515ae81747": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -11482,7 +11486,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -11513,7 +11516,6 @@
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
-   "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
@@ -11685,7 +11687,6 @@
    "staff_silver",
    "staff_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -13090,7 +13091,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -13131,7 +13131,6 @@
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
-   "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
@@ -13468,7 +13467,6 @@
    "staff_silver",
    "staff_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -13525,11 +13523,14 @@
    "wrap_plated"
   ],
   "c4804f800aa5": [
+   "eodoric_drape",
+   "formal_cloak_hooded_drape",
    "mace_ebony_l",
    "scabbard_dagger_iron_l",
    "scabbard_greatsword",
    "sheath_dagger_elven_l",
    "sheath_pistolet_gilded_l",
+   "strapless_dress_drape",
    "sword_orcish_l"
   ]
  },
