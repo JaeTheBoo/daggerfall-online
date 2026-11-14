@@ -3644,7 +3644,10 @@
   ]
  },
  "cast": {
-  "3a14bdcde2af": []
+  "3a14bdcde2af": [
+   "kimono_plated",
+   "loincloth_long_plated"
+  ]
  },
  "charm": {
   "0cc864e4da90": [
@@ -4543,7 +4546,10 @@
  },
  "crouch": {},
  "crouch_idle": {
-  "3bc6cf8d38e3": [],
+  "3bc6cf8d38e3": [
+   "kimono_plated",
+   "loincloth_long_plated"
+  ],
   "b7c211ab252a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4761,13 +4767,11 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -5290,13 +5294,11 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -5600,7 +5602,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "dc5e78406fe3": []
+  "dc5e78406fe3": [
+   "kimono_plated",
+   "loincloth_long_plated"
+  ]
  },
  "dance": {
   "b873871fa881": [
@@ -10501,13 +10506,11 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -10805,7 +10808,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9af2daff6bd5": []
+  "9af2daff6bd5": [
+   "kimono_plated",
+   "loincloth_long_plated"
+  ]
  },
  "hurt_bow": {
   "a29acd541ab9": [
@@ -11380,13 +11386,11 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -11499,7 +11503,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "61c35fddce1a": []
+  "61c35fddce1a": [
+   "kimono_plated",
+   "loincloth_long_plated"
+  ]
  },
  "idle": {
   "e81f46247c88": [
@@ -12754,7 +12761,10 @@
   ]
  },
  "jump": {
-  "9f690b1c6519": [],
+  "9f690b1c6519": [
+   "kimono_plated",
+   "loincloth_long_plated"
+  ],
   "eb958f774ad1": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12972,13 +12982,11 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -17648,7 +17656,10 @@
   ]
  },
  "run": {
-  "4bbb666f31da": [],
+  "4bbb666f31da": [
+   "kimono_plated",
+   "loincloth_long_plated"
+  ],
   "738274711a35": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17866,13 +17877,11 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -20691,13 +20700,11 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
@@ -20859,7 +20866,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "fe591c07ea2a": []
+  "fe591c07ea2a": [
+   "kimono_plated",
+   "loincloth_long_plated"
+  ]
  },
  "twinmarch": {
   "cc2846b302b9": [
@@ -21228,7 +21238,10 @@
   ]
  },
  "twinslash": {
-  "7e0401a6f902": [],
+  "7e0401a6f902": [
+   "kimono_plated",
+   "loincloth_long_plated"
+  ],
   "a3475be45f7d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21425,13 +21438,11 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
-   "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
