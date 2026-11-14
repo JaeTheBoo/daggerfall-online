@@ -365,6 +365,7 @@ import { isGzip, gzipSizeOf, gunzipText, REALM_TEXT_MAX_BYTES } from '../../src/
 import { tradeRealm, REALM_TRADE_BODY_MAX } from './realmTrade.js';   // REALM P2.1: a trade, settled here
 import { wildInsure, wildPolicies } from './wildInsure.js';   // WILD-INSURE (2026-10-26): a policy on a piece of gear, written against its premium off the record
 import { lowerVillainy, villainReportDown } from './villainy.js';   // PVP-VILLAIN-KEEP: the villain meter lowered by a Renown report
+import { renownServed, renownRealmOf, renownPageReport, renownAsked } from './renownServed.js';   // a realm character's Renown from the game server's kills, under OWN_MODE skills:server
 import { wildFall, wildCollect, wildReclaim, wildEscrows } from './wild.js';   // INT9: a death in the open zone's drop, taken off the record; MAC (2026-10-14): its killer's piece in escrow - collected, taken back, listed
 import { listLineages, putLineage, removeLineage, realmDie, realmRaise, realmWed, listUnions, LINEAGE_BODY_MAX } from './legacy.js';   // LEGACY7: Project Legacy's lines and the tombstone; REZ-BLOODLINE AUDIT R1: a Resurrect inside its hold
 import { measured, heartbeatPartsOf } from './metrics.js';   // SCALE1: every request counted (Workers Analytics Engine); AUDIT SCALE II A-3: a heartbeat's parts, of the body the route read
@@ -1878,6 +1879,16 @@ const service = {
         // AUDIT RENOWN1 DATA-4: `rid` the report's own id, so a report sent again because its answer was lost is
         // answered again (`repeat`) rather than credited twice - and a repeat carries an order too, since the
         // answer that was lost may have been the one with the rise in it.
+        if (renownServed(env) && renownRealmOf(body.character)) {
+          // while a realm character's Renown is the game server's, the page's number credits nothing: its answer is
+          // the track as it stands, with the signed level for the rooms; the villain meter is lowered as before
+          const s = await renownPageReport(ctx, who.player, body.character);
+          if ('error' in s) return no(s.error, 400, origin);
+          await lowerVillainy(ctx, who.player.id, body.character, villainReportDown(body.vd, { credited: renownAsked(body.xp) }));
+          const key = s.level > 1 ? await signingKey(env, subtle) : null;
+          const signed = key && (await mintRenownOrder({ s: who.player.id, lv: s.level }, key, { subtle, nowS }));
+          return json({ ...s, order: signed || null }, 200, origin);
+        }
         const r = await reportRenownXp(ctx, who.player, { character: body.character, xp: body.xp, name: body.name ?? null, rid: body.rid ?? null });
         if (r.error) return no(r.error, r.error === 'renown-full' ? 409 : 400, origin);
         // SEAT1b (Seats-Arc 4.2: "The Renown report grows `region`"): what this report CREDITED - never what it asked, and

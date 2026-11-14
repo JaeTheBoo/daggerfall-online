@@ -1,0 +1,203 @@
+[
+  {
+    "name": "SKG-1-the-mode-holds-no-slot",
+    "file": "server/src/homeSkills.js",
+    "old": "  holdAllSkills(modes?.skills === 'server');",
+    "new": "  holdAllSkills(false);",
+    "tests": [
+      "test/server/homeskills.test.js"
+    ]
+  },
+  {
+    "name": "SKG-2-ss-never-told",
+    "file": "server/src/homeSkills.js",
+    "old": "export const skillsSaid = () => (skillsAllHeld() ? { ss: 1 } : {});",
+    "new": "export const skillsSaid = () => ({});",
+    "tests": [
+      "test/server/homeskills.test.js",
+      "test/server/charhome_page.test.js"
+    ]
+  },
+  {
+    "name": "SKG-3-all-held-holds-the-five",
+    "file": "src/net/realm/saveOwners.js",
+    "old": "  const want = all === true ? Array.from({ length: SKILL_SLOTS }, (_, i) => i) : BASE_SKILL_SLOTS;",
+    "new": "  const want = BASE_SKILL_SLOTS;",
+    "tests": [
+      "test/server/homeskills.test.js"
+    ]
+  },
+  {
+    "name": "SKG-4-the-list-never-refilled",
+    "file": "src/net/realm/saveOwners.js",
+    "old": "  if (SERVER_SKILL_SLOTS.length === want.length) return;",
+    "new": "  if (SERVER_SKILL_SLOTS.length) return;",
+    "tests": [
+      "test/server/homeskills.test.js"
+    ]
+  },
+  {
+    "name": "SKG-5-a-referee-credit-never-placed",
+    "file": "server/src/homeSkills.js",
+    "old": "    if (Number.isSafeInteger(n) && n > 0) place(String(i), n, u);",
+    "new": "    if (false) place(String(i), n, u);",
+    "tests": [
+      "test/server/homeskills.test.js"
+    ]
+  },
+  {
+    "name": "SKG-6-the-referee-credit-untold",
+    "file": "server/src/characterHome.js",
+    "old": "      const credit = Object.keys(credited).length ? this._change(o, { u: credited }) : null;",
+    "new": "      const credit = null;",
+    "tests": [
+      "test/server/homeskills.test.js"
+    ]
+  },
+  {
+    "name": "SKG-7-the-page-tallies-every-skill",
+    "file": "src/systems/practiceDoor.js",
+    "old": "export const serverCounts = (id) => homed && skillsAllHeld() && !PACED.includes(id);",
+    "new": "export const serverCounts = (id) => homed && false && !PACED.includes(id);",
+    "tests": [
+      "test/server/homeskills.test.js"
+    ]
+  },
+  {
+    "name": "SKG-8-tallySkill-ignores-the-server",
+    "file": "src/systems/skills.js",
+    "old": "  if (serverCounts(skillId)) return;",
+    "new": "  if (false) return;",
+    "tests": [
+      "test/server/homeskills.test.js"
+    ]
+  },
+  {
+    "name": "SKG-9-server-for-any-group",
+    "file": "src/net/realm/ownedFields.js",
+    "old": "    if (m === 'server' && !OWN_SERVER_GROUPS.includes(g)) continue;",
+    "new": "    if (false) continue;",
+    "tests": [
+      "test/server/homeskills.test.js",
+      "test/net/ownedfields.test.js"
+    ]
+  },
+  {
+    "name": "SKG-10-server-for-any-group-not-refused",
+    "file": "src/net/realm/ownedFields.js",
+    "old": "  if (unheld) return `ownMode's server is for ${OWN_SERVER_GROUPS.join(', ')} alone, as group:server`;",
+    "new": "  if (false) return `ownMode's server is for ${OWN_SERVER_GROUPS.join(', ')} alone, as group:server`;",
+    "tests": [
+      "test/server/homeskills.test.js"
+    ]
+  },
+  {
+    "name": "SKG-11-the-home-never-reads-the-mode",
+    "file": "server/src/characterHome.js",
+    "old": "  skillsHeldBy(ownModesOf(relayCfgValue(cfgHeld.cfg, env, 'ownMode')));",
+    "new": "  skillsHeldBy({});",
+    "tests": [
+      "test/server/homeskills.test.js"
+    ]
+  },
+  {
+    "name": "SKG-12-the-answer-never-says-ss",
+    "file": "server/src/characterHome.js",
+    "old": "    if (ss.ss) return w.length ? { w: Object.fromEntries(w), ...ss } : ss;",
+    "new": "    if (false) return w.length ? { w: Object.fromEntries(w), ...ss } : ss;",
+    "tests": [
+      "test/server/homeskills.test.js",
+      "test/server/charhome_page.test.js"
+    ]
+  },
+  {
+    "name": "SKG-13-the-page-reads-no-ready",
+    "file": "src/systems/realmHome.js",
+    "old": "      holdAllSkills(f.ss === 1);\n      const text = reader.take(f);",
+    "new": "      const text = reader.take(f);",
+    "tests": [
+      "test/server/charhome_page.test.js"
+    ]
+  },
+  {
+    "name": "SKG-14-the-page-reads-no-answer",
+    "file": "src/systems/realmHome.js",
+    "old": "    if (f.t === 'ckd' || f.t === 'did') holdAllSkills(f.ss === 1);",
+    "new": "    if (false) holdAllSkills(f.ss === 1);",
+    "tests": [
+      "test/server/charhome_page.test.js"
+    ]
+  },
+  {
+    "name": "SKG-15-the-kills-never-gathered",
+    "file": "server/src/characterHome.js",
+    "old": "          if (ev.k === 'kill') kills.push(ev.l);",
+    "new": "          if (false) kills.push(ev.l);",
+    "tests": [
+      "test/server/homerenown.test.js"
+    ]
+  },
+  {
+    "name": "SKG-16-the-kills-never-told",
+    "file": "server/src/homeSkills.js",
+    "old": "  if (levels.length) owed.q.push({ l: levels.slice(0, VAULT_RENOWN_KILLS_MAX), rid: ridOf() });",
+    "new": "  if (false) owed.q.push({ l: levels.slice(0, VAULT_RENOWN_KILLS_MAX), rid: ridOf() });",
+    "tests": [
+      "test/server/homerenown.test.js"
+    ]
+  },
+  {
+    "name": "SKG-17-the-vault-credits-kills-under-page",
+    "file": "server-account/src/renownServed.js",
+    "old": "  if (!renownServed(env)) return { error: 'not-found' };",
+    "new": "  if (false) return { error: 'not-found' };",
+    "tests": [
+      "test/server/homerenown.test.js"
+    ]
+  },
+  {
+    "name": "SKG-18-the-lease-unread",
+    "file": "server-account/src/renownServed.js",
+    "old": "WHERE id = ?1 AND lease = ?2 AND lease_epoch = ?3 AND lease_home = 1 AND dead_at IS NULL')",
+    "new": "WHERE id = ?1 AND ?2 = ?2 AND lease_epoch = ?3 AND lease_home = 1 AND dead_at IS NULL')",
+    "tests": [
+      "test/server/homerenown.test.js"
+    ]
+  },
+  {
+    "name": "SKG-19-a-kill-priced-past-the-track",
+    "file": "server-account/src/renownServed.js",
+    "old": "  const renown = renownForXp((await renownTrackOf(ctx, player.id, id))?.xp ?? 0);",
+    "new": "  const renown = 50;",
+    "tests": [
+      "test/server/homerenown.test.js"
+    ]
+  },
+  {
+    "name": "SKG-20-the-page-report-credited",
+    "file": "server-account/src/index.js",
+    "old": "        if (renownServed(env) && renownRealmOf(body.character)) {",
+    "new": "        if (false) {",
+    "tests": [
+      "test/server/homerenown.test.js"
+    ]
+  },
+  {
+    "name": "SKG-21-a-served-answer-read-as-capped",
+    "file": "src/net/renownTracker.js",
+    "old": "&& !data?.repeat && !data?.served;",
+    "new": "&& !data?.repeat;",
+    "tests": [
+      "test/server/homerenown.test.js"
+    ]
+  },
+  {
+    "name": "SKG-22-a-bare-server-read-as-the-skills",
+    "file": "server-account/src/renownServed.js",
+    "old": "    if ((g === '*' && (m === 'page' || m === 'measure')) || (g === 'skills' && ['page', 'measure', 'server'].includes(m))) mode = m;",
+    "new": "    if (g === '*' || g === 'skills') mode = m;",
+    "tests": [
+      "test/server/homerenown.test.js"
+    ]
+  }
+]

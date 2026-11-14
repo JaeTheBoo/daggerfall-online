@@ -57,6 +57,7 @@ import { arrivalsLaid } from './homeArrivals.js';
 import { questBookHeld, clockQuested, questsReady, questAskOf, askQuestRoll, questPrints, questArrivals } from './homeQuests.js';
 import { questFrameOk, questBookSeeded, questTaken, questEnded, takeRefused } from '../../src/net/realm/questBook.js';
 import { askPace } from './homePace.js';
+import { skillsHeldBy, skillsSaid, relayedUses, renownKills } from './homeSkills.js';
 import { sheetFrameOk, sheetApplied } from '../../src/net/realm/sheetSlice.js';
 import { PACE_ASK_MS } from '../../src/net/realm/stepLaw.js';
 import { landFrameOk, portalFrameOk, leapBound, leapFell } from '../../src/net/realm/leapLaw.js';
@@ -276,6 +277,8 @@ export function ownModesNow(env) {
       })
       .catch((/** @type {any} */ e) => console.warn('[home] the hub did not say the settings', e?.message ?? e));
   }
+  // the skill slots the server holds follow the same word, read here as every home's door reads its modes
+  skillsHeldBy(ownModesOf(relayCfgValue(cfgHeld.cfg, env, 'ownMode')));
   return ownModesOf(relayCfgValue(cfgHeld.cfg, env, 'ownMode'));
 }
 
@@ -588,6 +591,7 @@ export class Character {
    * @param {any} h @param {any} o @param {any} ev @param {Record<string, number>} u
    */
   _pendUses(h, o, ev, u) {
+    ownModesNow(this.env);
     const sheet = this._sheetOf(h);
     for (const [s, n] of Object.entries(ev.u ?? {})) {
       const i = Number(s);
@@ -763,6 +767,9 @@ export class Character {
   _told(h) {
     if (!h) return {};
     const w = Object.entries(heldWaits(this._heldNow(h).clock)).filter(([, s]) => s > 0);
+    // and whether every skill slot is the server's, so the page tallies none of them and writes each one told
+    const ss = skillsSaid();
+    if (ss.ss) return w.length ? { w: Object.fromEntries(w), ...ss } : ss;
     return w.length ? { w: Object.fromEntries(w) } : {};
   }
 
@@ -1774,6 +1781,8 @@ export class Character {
       const u = {};
       let c = 0;
       let pieces = 0;
+      // the levels of the foes the game server credited this character with killing, for its Renown (homeSkills.js)
+      const kills = [];
       this._readNow(h);
       for (const ev of fresh) {
         // a use from a seat that no longer reads the record, a join, a leave and a pupil state move no value
@@ -1784,6 +1793,7 @@ export class Character {
           if (ev.k === 'loot' && ev.item == null && coinIn(ev.gold) && coinIn(o.pc + c + ev.gold)) c += ev.gold;
           // a piece the game server granted is one the home knows, before the page asks for it
           if (ev.k === 'loot' && ev.item != null && this._granted(h, ev.item)) pieces += 1;
+          if (ev.k === 'kill') kills.push(ev.l);
         }
         o.n[ev.k] = (o.n[ev.k] ?? 0) + 1;
       }
@@ -1792,6 +1802,7 @@ export class Character {
       const ch = { ...(Object.keys(u).length ? { u } : {}), ...(c ? { c } : {}) };
       const told = Object.keys(ch).length ? this._change(o, ch) : null;
       const asked = !mark || mark[2] === 1 || Object.values(ownModesNow(this.env)).includes('measure');
+      renownKills((path, body) => vaultAsk(this.env, path, body), h, kills);
       const behind = Object.keys(o.at).some((source) => o.at[source] !== this.ownKept.at[source]);
       if (named || (asked && behind)) {
         await this._keepOwn();
@@ -1873,6 +1884,8 @@ export class Character {
       if (!h?.owned) return { ok: true, held: false, applied: 0 };
       const o = h.owned;
       let applied = 0;
+      // the copy's uses before the credits, whose weighed rise folds into the save while every slot is held
+      const was = [...o.own.skills.uses];
       for (const ev of evs.slice(0, RELAY_EVS_MAX)) {
         if (!ownEventValid(ev) || ev.ci !== h.id || !(ev.k === 'pupil' || (ev.k === 'use' && ev.r === 1))) continue;
         if (ev.k === 'pupil' && pupilHeld(o, ev)) continue;
@@ -1880,7 +1893,11 @@ export class Character {
         o.n[ev.k] = (o.n[ev.k] ?? 0) + 1;
         applied++;
       }
+      ownModesNow(this.env);
+      const credited = relayedUses((s, n, into) => this._placeUses(h, o, s, n, into), was, o.own.skills.uses);
+      const credit = Object.keys(credited).length ? this._change(o, { u: credited }) : null;
       if (applied) await this._keepOwn();
+      if (credit) this._tell({ t: 'own', ...credit });
       return { ok: true, applied };
     });
   }

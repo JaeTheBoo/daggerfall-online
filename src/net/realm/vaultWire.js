@@ -10,7 +10,11 @@ export const VAULT_COMMIT_PATH = '/v1/vault/commit';
 export const VAULT_RELEASE_PATH = '/v1/vault/release';
 /** The record as it stands under a checkout, read again after an act the home lent its lease to. */
 export const VAULT_PEEK_PATH = '/v1/vault/peek';
-export const VAULT_PATHS = Object.freeze([VAULT_CHECKOUT_PATH, VAULT_COMMIT_PATH, VAULT_RELEASE_PATH, VAULT_PEEK_PATH]);
+/** The kills the game server told a home of, credited to the character's Renown while its skills are the server's. */
+export const VAULT_RENOWN_PATH = '/v1/vault/renown';
+/** The most kills one such request carries: a batch of the feed's events holds far fewer. */
+export const VAULT_RENOWN_KILLS_MAX = 256;
+export const VAULT_PATHS = Object.freeze([VAULT_CHECKOUT_PATH, VAULT_COMMIT_PATH, VAULT_RELEASE_PATH, VAULT_PEEK_PATH, VAULT_RENOWN_PATH]);
 
 /** The homes' door, as the account service's HOME_DOOR sets it where homes run. `refuse`, the default, refuses what
  *  goes around a home: a tab's join of a character with a save, a tab's save past the first, and a device's copy that

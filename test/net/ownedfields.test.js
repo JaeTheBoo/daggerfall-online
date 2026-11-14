@@ -187,7 +187,7 @@ test('owned copy: the hub takes only a setting the homes read in full, and says 
   for (const ok of ['page', 'measure', 'gold:measure', 'gold:measure, items:measure', 'measure,spells:page'])
     assert.equal(ownModeRefusal(ok), null, ok);
   for (const bad of ['', 'enforce', 'gold', 'purse:measure', 'gold:loud', 'gold:measure:page', 'measure,', null])
-    assert.match(String(ownModeRefusal(bad)), /^ownMode is page or measure, or group:mode pairs between commas \(gold, items/, String(bad));
+    assert.match(String(ownModeRefusal(bad)), /^ownMode is page or measure or server, or group:mode pairs between commas \(gold, items/, String(bad));
 });
 
 test("ownGroupsApart: the value groups two saves differ in, in the groups' order; a field outside them is none", () => {

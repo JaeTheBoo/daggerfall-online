@@ -97,6 +97,28 @@ game server's events, an act, or the page's practice taken within its pace. `las
 motion skill, and `lessons`, the quest lessons it owes, are the page's (`CLIENT_FIELDS`). So is `minMetalToHit`, since
 the game server takes the metal a blow needs from the record's curse (`curseMetal`). `PAGE_FIELDS` holds 58.
 
+**Every slot the server's.** Under `ownMode` `skills:server` all 35 slots are the server's (`holdAllSkills`,
+`server/src/homeSkills.js`). `SERVER_SKILL_SLOTS` is a live list that the merge, the home's folds and the page's writes
+all read. The game server's uses of every skill fold into the save, and so do the referees' credits, as the copy
+weighed them. A checkpoint keeps the home's value, uses and progress of each slot, so a skill the page writes never
+stands, and a level is owed only on the server's skills (`heldSum` reads the save the home holds). Each answer says it
+(`ss`: the ready, each `ckd` and `did`). The page then tallies no skill it does not practise for its home
+(`serverCounts`): it shows what the home tells it.
+
+**What the server does not see yet.** Under `skills:server` a use only the page sees counts nothing. Those are
+Medical (a rested hour), Mercantile (a trade), Pickpocket, and talk in a town (Etiquette, Streetwise). Others are a
+court's plea, a town door's lock, a page's own foe (the city watch), and anywhere outside a room the game server runs.
+`skills:measure` logs where the page's count and the server's part, and keeps the page's.
+
+**Renown.** Under `skills:server` the home also tells the vault the level of each foe the game server credited its
+character with killing (`renownKills`, `VAULT_RENOWN_PATH`). It does this under the checkout it holds. The account
+service, when its own `OWN_MODE` says `skills:server`, prices each kill with `renownKillXp`, read against the Renown
+its track holds. A telling is charged to the hour and the cap as a report is, and its id stops a second credit
+(`server-account/src/renownServed.js`). The page's `/v1/renown/xp` then credits nothing for a realm character. It
+answers the track as it stands (`served`), so the bar and the level show the server's count. Both settings must
+say it: a relay alone, or a service alone, leaves the page's word or no Renown. Only the killing seat earns. A
+partymate's assist, the party bonus, a quest and a war guild's share earn nothing yet.
+
 **Numbered changes.** What the home does to a server slot goes to the page as a numbered change: `own { n, u }` for
 uses the game server saw, `own { n, d }` for a shift (`src/net/realm/homeChange.js`). The page applies each once and
 in order, by the tally's own rule, and its save says the last it applied (`held.tn`, `held.tl`). A page back on a new
@@ -1248,7 +1270,8 @@ game's bounds. A questline's ending gear, standing and legal reputation are the 
 ## The modes
 
 The relay setting `ownMode` (`src/net/relayCfg.js`) sets each group's mode (`ownModesOf`). `page` or `measure` sets
-every group. Pairs set some: `gold:measure,items:measure` measures those two, and the rest stay `page`. A developer
+every group. Pairs set some: `gold:measure,items:measure` measures those two, and the rest stay `page`. `server` is
+for `skills` alone (`skills:server`, `OWN_SERVER_GROUPS`): the server's own count is then the skill. A developer
 says it at the hub with `/relay ownMode <modes>`, and the hub refuses a mode no home reads (`ownModeRefusal`), so
 `enforce` is refused until it is built. Where the hub holds none, the Worker's `OWN_MODE` stands, and a word in it the
 home does not know reads as `page`. A home asks the hub again each `RELAY_CFG_TTL_MS`, so a change needs no deploy.
@@ -1269,6 +1292,11 @@ by character (`Hosting.md`, The homes' events). Under `measure`, every gain the 
 quest's reward, outdoor loot, a skill the page tallied that the game server does not count. A digest is read group by
 group, against what the server can see today. Its last lines count the homes' door: the joins and saves made or
 refused around a home, and the device copies played (`Character-Home.md`, The homes' door).
+
+**The skills' three modes.** `skills:page` is the default: the page's skills stand but for the five. `skills:measure`
+is the log: the page's skills still stand, the copy counts the game server's uses and the referees' credits, and
+each place where the two counts part is logged as `skills u<slot>` or `skills v<slot>`. `skills:server` keeps the
+server's count of every slot (The skills the server keeps). The measure is read before `server` is set.
 
 ## The switches
 
@@ -1291,6 +1319,10 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
   `careerWithMirrors`.
 - `src/net/realm/actKinds.js` - the acts, the fields each may move, and `actSetOf`, which checks a judge's answer.
 - `src/systems/realmActRules.js` - each act's rule, which the page and the judge both run.
+- `server/src/homeSkills.js` - the skill slots a home holds under `skills:server`, the referees' credits it folds,
+  and the kills it tells the vault. `server-account/src/renownServed.js` - the Renown from those kills, and the
+  page's report answered. `test/server/homeskills.test.js`, `test/server/homerenown.test.js` and
+  `test/tooling/playtour_skills.test.js` - a fighter's, a ranger's and a mage's own skill from the server.
 - `server/src/homeActs.js` - the home's ask of the judge, and its gate of acts a minute.
 - `src/net/realm/birthMakeup.js` - a newborn's makeup and bank at its first save, which the first save's law asks.
 - `src/systems/bankActs.js` - the bank's and the ship's act rules. `server/src/homeSeats.js` - the seats and falls the
@@ -1470,7 +1502,8 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
   and a relay room do not share which hands they saw.
 - **A foe's first contact** is its first detection of the seat it hunts. A detecting foe's ear is asked once a game
   minute for each seat, where the page asks it each frame while its foe detects its player.
-- **A kill** is counted only. Renown for it stays with the account service.
+- **A kill** is counted only, unless the Renown is the server's (The skills the server keeps, Renown). Then its
+  foe's level goes to the vault, and the account service prices it.
 - **A death** goes only under `GS_VITALS=enforce`. Under `measure` the page's word stands.
 - **Events do not hasten a commit.** A home commits on the page's checkpoints, as `Character-Home.md` says.
 - **The Oghma Infinium** is read once by a character while items are the page's word (`oghmaRead`), so a forged book

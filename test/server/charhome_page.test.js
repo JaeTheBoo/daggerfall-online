@@ -12,6 +12,7 @@ import { HOME_CLOSE, HOME_FLUSH_SOON_MS, HOME_LINGER_MS, HOME_LEND_MS, CHAR_HOME
 import { openHomeBoot, mintHomeToken, claimsOf, stampIn, HOME_AGAIN_MS } from '../../src/systems/realmHome.js';
 import { readUnsent, readStranded, realmList, sweepUnsent, openRealmBoot as joinBoot, createRealmSession as tabSession } from '../../src/systems/realmSaves.js';
 import { openRealmBoot as hostBoot, createRealmSession as hostSession } from '../../src/scenes/realmHomeHost.js';
+import { holdAllSkills, skillsAllHeld } from '../../src/net/realm/saveOwners.js';
 import { standService } from '../accountDb.mjs';
 import { freshSave, realmJoinAt, recordOf, seatRealm } from '../realmSeat.mjs';
 
@@ -737,4 +738,36 @@ test("the home's ready names the service's last move, read again when an act giv
   await until(() => opened.length === 2 && helloed(opened[1]));
   assert.equal(opened[1].server.frames.find((/** @type {any} */ f) => f.t === 'ready')?.svc, moved);
   assert.deepEqual(lost, [], "the page's own act: the session goes on");
+});
+
+test('skills:server: the page holds every skill slot as the ready and each answer say it, and lets go once an answer does not (mutants: the ready unread; an answer unread)', async (t) => {
+  t.after(() => holdAllSkills(false));
+  const { env, player, boot, homeFor } = await stood();
+  env.OWN_MODE = 'skills:server';
+  const a = await player('Aldric', freshSave({ name: 'Aldric' }));
+  // the page's list starts each frame opposite to what it says, as a page on its own machine would hold it: the home
+  // here shares the page's module, and its own read of the mode would otherwise set the list for it
+  const at = homeFor(a.character);
+  const Page = at.WS;
+  at.WS = class extends Page {
+    /** @param {any} fn */
+    set onmessage(fn) {
+      this._on = fn;
+    }
+    get onmessage() {
+      return (/** @type {any} */ e) => {
+        const f = JSON.parse(e.data);
+        if (f.t === 'ready' || f.t === 'ckd') holdAllSkills(f.ss !== 1);
+        this._on?.(e);
+      };
+    }
+  };
+  const { s } = await boot(a, at);
+  assert.equal(skillsAllHeld(), true, 'the ready said it');
+  holdAllSkills(false);
+  assert.equal((await s.checkpoint(JSON.stringify(freshSave({ name: 'Aldric' })))).ok, true);
+  assert.equal(skillsAllHeld(), true, "and the checkpoint's answer");
+  env.OWN_MODE = '';
+  assert.equal((await s.checkpoint(JSON.stringify(freshSave({ name: 'Aldric' })))).ok, true);
+  assert.equal(skillsAllHeld(), false, 'an answer without it: the five, as before');
 });
