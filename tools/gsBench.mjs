@@ -268,7 +268,7 @@ function merged(counts) {
 async function runOnce({ workers, rooms, bots, seconds, rampPerS, clientCount, arena2, placesDir, keys, basePort }) {
   const port = basePort ?? (await freePort());
   const stub = await seatStub(basePort ? basePort + 1 : 0);
-  const env = { IDENTITY_PUBLIC_KEY: keys.publicB64, GS_PORT: String(port), GS_HOST: '127.0.0.1', GS_WORKERS: String(workers), GS_ACCOUNT_URL: stub.url, GS_PLACES: placesDir, ARENA2_PATH: arena2 ?? '' };
+  const env = { IDENTITY_PUBLIC_KEY: keys.publicB64, GS_PORT: String(port), GS_HOST: '127.0.0.1', GS_WORKERS: String(workers), GS_ACCOUNT_URL: stub.url, GS_PLACE_FILES: placesDir, ARENA2_PATH: arena2 ?? '' };
   const server = startServer(env);
   await server.listening;
   const nowS = Math.floor(Date.now() / 1000);
