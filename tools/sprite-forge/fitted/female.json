@@ -2260,13 +2260,26 @@
  "bracerun": {
   "ee813d5095cc": [
    "armbands",
+   "boots_adamantium",
+   "boots_brotherhood",
    "breeches",
    "casual_cloak_plated_skirted",
    "cuffed_boots",
+   "cuirass_adamantium",
+   "cuirass_brotherhood",
+   "cuirass_chain",
+   "face_argonian",
    "formal_cloak_plated_skirted",
    "formal_eodoric_plated",
+   "hair_braid_plated",
    "loincloth_long",
    "mage_gloves",
+   "pauldrons_daedric",
+   "pauldrons_dwarven",
+   "pauldrons_fighters",
+   "pauldrons_leather",
+   "pauldrons_orcish",
+   "pauldrons_thieves",
    "plain_robes_hooded_plated",
    "priestess_robes_plated",
    "quiver",
@@ -2283,7 +2296,13 @@
    "slung_shield_buckler_adamantium",
    "slung_shield_kite_orcish",
    "slung_shield_round_steel",
-   "slung_shield_tower_elven"
+   "slung_shield_tower_elven",
+   "under_chain",
+   "under_daedric",
+   "under_ebony",
+   "under_iron",
+   "under_mages",
+   "under_silver"
   ]
  },
  "braceshot": {
@@ -8591,14 +8610,26 @@
  "gunrun": {
   "dae74c99e4c9": [
    "armbands",
+   "boots_adamantium",
+   "boots_brotherhood",
    "breeches",
    "casual_cloak_plated_skirted",
    "crossbow_steel",
    "cuffed_boots",
+   "cuirass_adamantium",
+   "cuirass_brotherhood",
+   "cuirass_chain",
    "formal_cloak_plated_skirted",
    "formal_eodoric_plated",
+   "hair_braid_plated",
    "loincloth_long",
    "mage_gloves",
+   "pauldrons_daedric",
+   "pauldrons_dwarven",
+   "pauldrons_fighters",
+   "pauldrons_leather",
+   "pauldrons_orcish",
+   "pauldrons_thieves",
    "plain_robes_hooded_plated",
    "priestess_robes_plated",
    "quiver",
@@ -8612,7 +8643,13 @@
    "slung_shield_buckler_adamantium",
    "slung_shield_kite_orcish",
    "slung_shield_round_steel",
-   "slung_shield_tower_elven"
+   "slung_shield_tower_elven",
+   "under_chain",
+   "under_daedric",
+   "under_ebony",
+   "under_iron",
+   "under_mages",
+   "under_silver"
   ]
  },
  "gunshot": {
@@ -16582,13 +16619,24 @@
  "pistolrun": {
   "c8cb06555b83": [
    "armbands",
+   "boots_adamantium",
+   "boots_brotherhood",
    "breeches",
    "casual_cloak_plated_skirted",
    "cuffed_boots",
+   "cuirass_adamantium",
+   "cuirass_brotherhood",
+   "cuirass_chain",
    "formal_cloak_plated_skirted",
    "formal_eodoric_plated",
+   "hair_braid_plated",
    "loincloth_long",
    "mage_gloves",
+   "pauldrons_daedric",
+   "pauldrons_dwarven",
+   "pauldrons_fighters",
+   "pauldrons_leather",
+   "pauldrons_orcish",
    "plain_robes_hooded_plated",
    "priestess_robes_plated",
    "quiver",
@@ -16605,7 +16653,12 @@
    "slung_shield_buckler_adamantium",
    "slung_shield_kite_orcish",
    "slung_shield_round_steel",
-   "slung_shield_tower_elven"
+   "slung_shield_tower_elven",
+   "under_chain",
+   "under_daedric",
+   "under_ebony",
+   "under_iron",
+   "under_mages"
   ]
  },
  "pistolshot": {
