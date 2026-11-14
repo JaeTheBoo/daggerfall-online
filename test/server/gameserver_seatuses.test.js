@@ -6,8 +6,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { openSeatEvents, tallyUse, tallySwing, tallyMotion, tallyBackstab, seatBehind, noteChallenge, sendUses } from '../../game-server/src/seatEvents.js';
-import { mentorSeats, owedLevelOf, pupilLost, KIN_ASK_MS } from '../../game-server/src/seatKin.js';
-import { GS_KIN_ASKS_MAX, GS_KIN_NEAR_MAX } from '../../src/net/gsKinLaw.js';
+import { mentorSeats, owedLevelOf, pupilLost, KIN_ASK_MS, KIN_ASKS_A_READ, KIN_ASK_ROOM } from '../../game-server/src/seatKin.js';
+import { GS_KIN_ASKS_MAX, GS_KIN_NEAR_MAX, GS_KIN_MAX_BYTES, sealGsKin } from '../../src/net/gsKinLaw.js';
+import { importGsPassKey } from '../../src/net/gsPass.js';
 import { raisePriceLevel } from '../../src/systems/advancement.js';
 import { senseSeat, sneakSeat, realmMinute } from '../../game-server/src/seatSenses.js';
 import { Room, RoomTable } from '../../game-server/src/rooms.js';
@@ -306,6 +307,37 @@ test('pupil: in a room of more than GS_KIN_NEAR_MAX others a seat names them in 
   await settle();
   mentorSeats(room, relay.ask, KIN_ASK_MS + 1000);
   assert.deepEqual(pupil.tally._pupil, { mentor: raisePriceLevel(room.get('acct-39').sheet) }, "the next ask names the room's next others");
+});
+
+test("pupil: a crowded room's asks each fit the relay's door: thirty-two seats of sixteen long accounts go as two, a read sends no more than its most, and a seat left over is asked at the next as it stood", async () => {
+  const key = await importGsPassKey('ab'.repeat(32));
+  // an account as the token names one: thirty-six characters
+  const acct = (n) => `0f8fad5b-d9cb-469f-a165-${String(n).padStart(12, '0')}`;
+  const room = new Map();
+  for (let n = 0; n < 200; n++) {
+    const seat = seatAt([n, 0, 0], { sheet: owing(3), account: acct(n), ci: `r${String(n).padStart(20, '0')}` }).seat;
+    room.set(seat.account, seat);
+  }
+  const relay = relayOf(new Set());
+  mentorSeats(room, relay.ask, 0);
+  assert.equal(relay.asked.length, KIN_ASKS_A_READ, 'a read sends its most asks and no more');
+  const sizes = [];
+  for (const asks of relay.asked) sizes.push((await sealGsKin(key, asks, 1_800_000_000_000)).body.byteLength);
+  assert.ok(sizes.every((b) => b <= GS_KIN_MAX_BYTES), `each ask as it is sealed fits the door: ${sizes.join(', ')}`);
+  assert.ok(sizes.every((b) => b > KIN_ASK_ROOM - 1200), `and each is filled: ${sizes.join(', ')}`);
+  assert.ok(relay.asked.every((asks) => asks.length < GS_KIN_ASKS_MAX), 'cut by its bytes before its count');
+  // thirty-two such seats in one ask are past the door, which is what a read sent before
+  const whole = relay.asked.flat().slice(0, GS_KIN_ASKS_MAX);
+  assert.ok((await sealGsKin(key, whole, 1_800_000_000_000)).body.byteLength > GS_KIN_MAX_BYTES);
+  // every seat is asked once, in order, and the ones this read had no room for wait as they stood
+  const first = relay.asked.flat().map((k) => k.s);
+  assert.deepEqual(first, [...room.keys()].slice(0, first.length));
+  const waiting = room.get(acct(first.length)).events;
+  assert.deepEqual([waiting.asking ?? false, waiting.stale, waiting.said ?? null, waiting.askedMs ?? null], [false, true, null, null]);
+  await settle();
+  for (let read = 1; read < 10 && relay.asked.flat().length < 200; read++) mentorSeats(room, relay.ask, read * 1000);
+  const all = relay.asked.flat().map((k) => k.s);
+  assert.deepEqual([all.length, new Set(all).size], [200, 200], 'each seat asked once over the next reads');
 });
 
 test('past 100: a mastered combat skill trains only against a challenging foe, damped by the spam counter, as the page weighs it', () => {

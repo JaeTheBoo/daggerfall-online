@@ -380,7 +380,7 @@
   {
     "name": "GSUSES-names-never-turn",
     "file": "game-server/src/seatKin.js",
-    "old": "  const from = seats.length - 1 > GS_KIN_NEAR_MAX ? e.turn : 0;",
+    "old": "  const from = seats.length - 1 > GS_KIN_NEAR_MAX ? turn : 0;",
     "new": "  const from = 0;",
     "tests": [
       "test/server/gameserver_seatuses.test.js"
@@ -389,8 +389,8 @@
   {
     "name": "GSUSES-turn-never-moves",
     "file": "game-server/src/seatKin.js",
-    "old": "    if (due && e.said != null) e.turn += GS_KIN_NEAR_MAX;",
-    "new": "",
+    "old": "    const turn = due && e.said != null ? e.turn + GS_KIN_NEAR_MAX : e.turn;",
+    "new": "    const turn = e.turn;",
     "tests": [
       "test/server/gameserver_seatuses.test.js"
     ]
@@ -398,8 +398,8 @@
   {
     "name": "GSUSES-asks-uncapped",
     "file": "game-server/src/seatKin.js",
-    "old": "    if (e.asking || asking.length >= GS_KIN_ASKS_MAX || !(e.stale || due || e.retell)) return;",
-    "new": "    if (e.asking || !(e.stale || due || e.retell)) return;",
+    "old": "      if (one.length >= GS_KIN_ASKS_MAX || (one.length > 0 && bytes + size > KIN_ASK_ROOM)) {",
+    "new": "      if (one.length > 0 && bytes + size > KIN_ASK_ROOM) {",
     "tests": [
       "test/server/gameserver_seatuses.test.js"
     ]
@@ -407,8 +407,8 @@
   {
     "name": "GSUSES-asks-the-same-names-again",
     "file": "game-server/src/seatKin.js",
-    "old": "    if (!due && !e.retell && said === (e.said ?? '')) return;",
-    "new": "",
+    "old": "    const again = due || e.retell || said !== (e.said ?? '');",
+    "new": "    const again = true;",
     "tests": [
       "test/server/gameserver_seatuses.test.js"
     ]
@@ -3407,8 +3407,8 @@
   {
     "name": "GSUSES-retell-same-names",
     "file": "game-server/src/seatKin.js",
-    "old": "    if (!due && !e.retell && said === (e.said ?? '')) return;",
-    "new": "    if (!due && said === (e.said ?? '')) return;",
+    "old": "    const again = due || e.retell || said !== (e.said ?? '');",
+    "new": "    const again = due || said !== (e.said ?? '');",
     "tests": [
       "test/server/gameserver_seatuses.test.js"
     ]
@@ -4002,6 +4002,42 @@
     "new": "  const roomFor = (k) => (k ? practiceRoom() : {});",
     "tests": [
       "test/systems/realmHome.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-an-ask-past-the-door",
+    "file": "game-server/src/seatKin.js",
+    "old": "      if (one.length >= GS_KIN_ASKS_MAX || (one.length > 0 && bytes + size > KIN_ASK_ROOM)) {",
+    "new": "      if (one.length >= GS_KIN_ASKS_MAX) {",
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-a-read-sends-every-ask",
+    "file": "game-server/src/seatKin.js",
+    "old": "        if (asks.length >= KIN_ASKS_A_READ) return;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-an-ask-counts-no-bytes",
+    "file": "game-server/src/seatKin.js",
+    "old": "      bytes += size;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-the-door-has-more-room",
+    "file": "game-server/src/seatKin.js",
+    "old": "export const KIN_ASK_ROOM = GS_KIN_MAX_BYTES - 128;",
+    "new": "export const KIN_ASK_ROOM = GS_KIN_MAX_BYTES + 4096;",
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
     ]
   }
 ]

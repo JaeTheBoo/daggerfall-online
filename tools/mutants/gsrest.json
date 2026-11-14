@@ -84,7 +84,7 @@
   {
     "name": "GSREST-the-room-unbounded",
     "file": "game-server/src/restEncounters.js",
-    "old": "    if (this.held() >= SHARED_FOES_MAX) return 'the room is full';\n",
+    "old": "    if (this.held() >= this.most) return 'the room is full';\n",
     "new": "",
     "tests": [
       "test/server/gameserver_rest.test.js"
@@ -228,8 +228,8 @@
   {
     "name": "GSREST-the-shed-forgotten",
     "file": "game-server/src/restEncounters.js",
-    "old": "return !this.shed && this.byId.size <= SHARED_FOES_MAX;",
-    "new": "return this.byId.size <= SHARED_FOES_MAX;",
+    "old": "return !this.shed && this.byId.size <= this.most;",
+    "new": "return this.byId.size <= this.most;",
     "tests": [
       "test/server/gameserver_rest.test.js"
     ]

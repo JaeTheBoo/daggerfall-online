@@ -1323,6 +1323,15 @@ lay, with no check of where its asker stands, and its list comes as any body's d
 leaves it shut. It may lie in a room the player comes back to, and there the ask makes it its asker's again
 (`_standKept`). A visitor's seat has no carries, so its foes and bodies go with the room.
 
+**A crowded cell.** A cell is thirteen kilometres wide, and a town's whole crowd stands in one room. So a room
+with no walls holds up to `LED_ROOM_FOES_MAX` foes and bodies, where a walled room holds one frame's worth.
+Each seat's frame carries the held foes that seat is told (`restEncounters.js` `recordsBySeat`, `foes.js`
+`seatFrame`): its own, the standing first and then its newest bodies, then the others' within `LED_TOLD_M` of
+its body, the standing and the nearest first, `SHARED_FOES_MAX` in all. A seat with nothing to hear is sent no
+frame. A full frame goes to every seat with `XF_STANDING`, so a seat keeps the bodies it holds. A foe that did
+not change is told to a seat that walks into its range at the next full frame. A body whose asker's seat has
+left lies `LED_ORPHAN_BODY_MS` for it to come back to, then goes.
+
 **A quest's pieces.** What a quest gives its foe to carry is the quest's own (`src/systems/loot/serverBodies.js`
 `isQuestPiece`), and the character's home proves it by the quest's key. Those pieces stay on the body as the foe
 falls, beside the server's list, and through every rewrite of it. Taking one asks nothing of the game server. A

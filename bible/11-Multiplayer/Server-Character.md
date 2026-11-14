@@ -720,6 +720,11 @@ the relay when the seats it names change, and every `KIN_ASK_MS` while others st
 seats' parties in one hub request. A room lays the profiles again only when its seats, their owed levels or a
 party the relay names change. With no relay (`GS_HOME_URL`, `GS_PASS_KEY`), no seat has a partner.
 
+**A crowded room's asks.** The relay's door reads no more than `GS_KIN_MAX_BYTES`, and thirty-two seats that
+each name sixteen accounts are past it. So an ask holds at most `GS_KIN_ASKS_MAX` seats and `KIN_ASK_ROOM` bytes
+of them, and a read of a room sends at most `KIN_ASKS_A_READ` asks. A seat with no room in them is asked at
+the next read, with nothing of its turn spent.
+
 **The pupil state** goes to the home only when it changes. Each ask says the state the seat's home took last, as the
 relay's answer named it. The relay writes the home only when the state it verifies differs, and names it in its
 answer once the home has taken it. A home also stores nothing for a state it holds already (`ownSeats.js`

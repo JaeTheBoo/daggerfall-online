@@ -107,11 +107,21 @@ export class Room {
     for (const player of this.players.values()) if (player.events) sendUses(player, nowMs);
   }
 
+  /** A foes frame to every welcomed seat, each as the room's foes give it to that seat (foes.js seatFrame): in a
+   *  room with no walls a seat hears the held foes about it, and nothing when there are none. */
+  _tellFoes(data) {
+    const mine = typeof this.foes.seatFrame === 'function' ? (seat) => this.foes.seatFrame(data, seat) : () => data;
+    for (const player of this.players.values()) {
+      const frame = player.shadow ? mine(player) : null;
+      if (frame) player.send({ t: 'foes', data: frame });
+    }
+  }
+
   /** A seat's frame was read: the foes its blow changed are told to every welcomed seat now (foes.js struck). */
   answer() {
     const data = this.foes?.struck?.();
     if (!data) return;
-    for (const player of this.players.values()) if (player.shadow) player.send({ t: 'foes', data });
+    this._tellFoes(data);
   }
 
   /** The foes step, and what changed of them and of the loot goes to every seat that has been welcomed. */
@@ -120,7 +130,7 @@ export class Room {
     this.foes.loot?.flush(this.players);
     const data = this.foes.due(nowMs);
     if (!data) return;
-    for (const player of this.players.values()) if (player.shadow) player.send({ t: 'foes', data });
+    this._tellFoes(data);
   }
 }
 

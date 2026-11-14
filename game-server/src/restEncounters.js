@@ -43,6 +43,16 @@ export const REST_ARM = SPAWNER_ARMS.dungeonRest;
  * try costs about a microsecond.
  */
 export const REST_SEARCH_TRIES = 256;
+/**
+ * The most foes and bodies a room with no walls holds. A cell of the open world is thirteen kilometres wide and a
+ * town's whole crowd stands in one, so its count is not one frame's: each seat is told its own and the others'
+ * near its body (recordsBySeat).
+ */
+export const LED_ROOM_FOES_MAX = 2048;
+/** How far from a seat's body another seat's held foe is told to it, in metres. */
+export const LED_TOLD_M = 300;
+/** How long a body lies in a room with no walls after the seat that asked for it has left: it may come back. */
+export const LED_ORPHAN_BODY_MS = 5 * 60_000;
 
 /** Whether ask `ask` names the foe `carried` is: its species, and for a foe that stands the marks it wears. A page
  *  numbers its foes afresh when it loads, so a number alone may name another foe than the one carried under it. */
@@ -57,7 +67,7 @@ const sameFoe = (/** @type {any} */ carried, /** @type {any} */ ask) => {
  * stood, as a room host numbers its shared ones, and never past the loot key's bound (gsWire.js GS_LOOT_NUMBER_MAX).
  * A frame carries at most SHARED_FOES_MAX, the standing first and then the newest bodies, so an ask is refused while
  * that many are held: standing, or dead with no frame to tell it yet. Past the cap the body that died first is
- * forgotten.
+ * forgotten. A room with no walls holds LED_ROOM_FOES_MAX, and tells each seat the ones about it.
  */
 export class RestEncounters {
   /** @param {any} room the RoomFoes these stand among */
@@ -84,6 +94,11 @@ export class RestEncounters {
     return this.byId.size;
   }
 
+  /** The most the room holds: one frame's worth where every seat is told every one, more in a room with no walls. */
+  get most() {
+    return this.room.led ? LED_ROOM_FOES_MAX : SHARED_FOES_MAX;
+  }
+
   get(id) {
     return this.byId.get(id) ?? null;
   }
@@ -106,7 +121,7 @@ export class RestEncounters {
 
   /** Whether a full frame lists every encounter a client of the room may hold. */
   whole() {
-    return !this.shed && this.byId.size <= SHARED_FOES_MAX;
+    return !this.shed && this.byId.size <= this.most;
   }
 
   /**
@@ -158,7 +173,7 @@ export class RestEncounters {
     if (ask.lo !== REST_ARM.minDistance || ask.hi !== REST_ARM.maxDistance || ask.v !== REST_ARM.lineOfSightCheck) return "not a rest's band";
     if (!this._table().includes(ask.t)) return 'a species the table cannot give';
     if (Math.hypot(ask.f[0] - body[0], ask.f[1] - body[1], ask.f[2] - body[2]) > ASK_FEET_SLACK_M) return 'feet away from the body';
-    if (this.held() >= SHARED_FOES_MAX) return 'the room is full';
+    if (this.held() >= this.most) return 'the room is full';
     if (this.held(who) >= ASKER_STANDING_MAX) return 'the asker has its most standing';
     if (!restAskDue(this.askedAt, who, nowMs)) return 'inside the gap';
     return null;
@@ -219,7 +234,7 @@ export class RestEncounters {
     const led = this.room.led || ask.led === true;
     const placed = (this.room.led ? null : this._wallsRefusal(ask, basics, led)) ?? (led ? ledStandRefusal(body, ask) : null);
     if (placed) return placed;
-    const most = this.held() >= SHARED_FOES_MAX ? 'the room is full' : this.held(who) >= ASKED_STANDING_MAX ? 'the asker has its most standing' : null;
+    const most = this.held() >= this.most ? 'the room is full' : this.held(who) >= ASKED_STANDING_MAX ? 'the asker has its most standing' : null;
     if (most) return most;
     // A foe its character carried in was counted where it was first asked for. A player who fights at a cell's
     // edge crosses it again and again, and each crossing asks for every foe at its heels.
@@ -410,11 +425,70 @@ export class RestEncounters {
   }
 
   /**
+   * A room with no walls: what each seat's frame carries of the held foes. Every record is read once, as `records`
+   * reads them. A seat is told its own, the standing first and then its newest bodies, and then the others' within
+   * LED_TOLD_M of its body, the standing and the nearest first: SHARED_FOES_MAX in all. Answers `(seat) => records`,
+   * `any` on it saying whether any record changed.
+   */
+  recordsBySeat(nowMs, full) {
+    /** Each asker's own, and every one by the square of ground it stands on. @type {Map<unknown, any[]>} */
+    const own = new Map();
+    /** @type {Map<string, any[]>} */
+    const ground = new Map();
+    const put = (map, key, entry) => (map.get(key) ?? map.set(key, []).get(key)).push(entry);
+    const squareOf = (p) => `${Math.floor(p[0] / LED_TOLD_M)},${Math.floor(p[2] / LED_TOLD_M)}`;
+    let any = false;
+    for (const f of this.byId.values()) {
+      const r = this.room._record(f, nowMs, full);
+      if (!r) continue;
+      any = true;
+      const entry = { f, r };
+      put(own, f.asker, entry);
+      put(ground, squareOf(f.ai.feet), entry);
+      // its asker's frame carries it now, or its asker is gone: either way its death is told
+      if (f.dead && !f.told) f.told = true;
+    }
+    this._shed(nowMs);
+    const bodiesLast = (a, b) => (a.f.dead ? 1 : 0) - (b.f.dead ? 1 : 0);
+    for (const list of own.values()) list.sort((a, b) => bodiesLast(a, b) || (a.f.dead ? b.f.killedMs - a.f.killedMs : 0));
+    const toldTo = (/** @type {any} */ seat) => {
+      const me = seat.account ?? seat;
+      const out = (own.get(me) ?? []).slice(0, SHARED_FOES_MAX).map((e) => e.r);
+      const at = seat.shadow?.anchored ? seat.shadow.motor?.pos : null;
+      if (!at || out.length >= SHARED_FOES_MAX) return out;
+      const [cx, cz] = [Math.floor(at[0] / LED_TOLD_M), Math.floor(at[2] / LED_TOLD_M)];
+      const near = [];
+      for (let dx = -1; dx <= 1; dx++) {
+        for (let dz = -1; dz <= 1; dz++) {
+          for (const e of ground.get(`${cx + dx},${cz + dz}`) ?? []) {
+            if (e.f.asker === me) continue;
+            const far = Math.hypot(e.f.ai.feet[0] - at[0], e.f.ai.feet[2] - at[2]);
+            if (far <= LED_TOLD_M) near.push({ f: e.f, r: e.r, far });
+          }
+        }
+      }
+      near.sort((a, b) => bodiesLast(a, b) || a.far - b.far);
+      for (const e of near.slice(0, SHARED_FOES_MAX - out.length)) out.push(e.r);
+      return out;
+    };
+    toldTo.any = any;
+    return toldTo;
+  }
+
+  /**
    * Past the cap, the bodies that died first, each once a frame has told its death. A later full frame that does not
    * list a body tells the client to keep it (XF_STANDING); a death no frame has told would take a standing foe away.
+   * In a room with no walls a body whose asker's seat has left goes after LED_ORPHAN_BODY_MS, whatever the count.
    */
-  _shed() {
-    while (this.byId.size > SHARED_FOES_MAX) {
+  _shed(nowMs = null) {
+    if (this.room.led && nowMs != null) {
+      for (const f of this.byId.values()) {
+        if (!f.dead || !f.told || f.askSeat?.left !== true || nowMs - f.killedMs < LED_ORPHAN_BODY_MS) continue;
+        this.byId.delete(f.i);
+        this.shed = true;
+      }
+    }
+    while (this.byId.size > this.most) {
       let first = null;
       for (const f of this.byId.values()) if (f.dead && f.told && !(first && first.killedMs <= f.killedMs)) first = f;
       if (!first) return;

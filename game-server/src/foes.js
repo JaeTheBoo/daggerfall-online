@@ -758,6 +758,8 @@ export class RoomFoes {
       const r = this._record(f, nowMs, full);
       if (r) out.push(r);
     }
+    this.bySeat = null;
+    if (this.led) return this._fieldFrame(out, nowMs, full);
     const shared = this.rest.records(nowMs, full);
     if (!out.length && !shared.length && !full) return null;
     const data = { n: ++this.seq, k: this.key, f: out, tm: ((Math.round(nowMs) % OWNER_TM_MOD) + OWNER_TM_MOD) % OWNER_TM_MOD };
@@ -767,6 +769,32 @@ export class RoomFoes {
       data.xf = this.rest.whole() ? XF_WHOLE : XF_STANDING;
     }
     return data;
+  }
+
+  /**
+   * A room with no walls: the frame without its held foes, which each seat hears as its own and the others' near its
+   * body (restEncounters.js recordsBySeat, and seatFrame below). A full one never says the list is whole: a seat keeps
+   * the bodies it holds.
+   */
+  _fieldFrame(out, nowMs, full) {
+    const of = this.rest.recordsBySeat(nowMs, full);
+    if (!out.length && !of.any && !full) return null;
+    const data = { n: ++this.seq, k: this.key, f: out, tm: ((Math.round(nowMs) % OWNER_TM_MOD) + OWNER_TM_MOD) % OWNER_TM_MOD };
+    if (full) Object.assign(data, { lc: this.foes.length, xf: XF_STANDING });
+    this.bySeat = { data, of };
+    return data;
+  }
+
+  /**
+   * The frame `data` as `seat` hears it: as it is in a walled room, where every seat is told every foe. In a room
+   * with no walls it carries the held foes this seat is told, and a frame with nothing for the seat is not sent.
+   */
+  seatFrame(data, seat) {
+    if (this.bySeat?.data !== data) return data;
+    const x = this.bySeat.of(seat);
+    const full = data.lc !== undefined;
+    if (!x.length && !data.f.length && !full) return null;
+    return x.length || full ? { ...data, x } : data;
   }
 
   /**

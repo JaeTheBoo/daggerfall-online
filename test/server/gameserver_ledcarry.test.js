@@ -215,7 +215,8 @@ test('led carry: with another seat in the room a body stays where it lies, and i
   const found = await room.askStand(back, ask(4, spot, { carry: true }), 2000).stood;
   assert.equal(found, rat);
   assert.deepEqual([rat.askSeat === back, back.sent], [true, [{ t: 'stood', n: 4, i: rat.i }]]);
-  const told = room.frame(3000, false).x.find((r) => r.i === rat.i);
+  // a room with no walls tells each seat its own held foes: the frame as that seat hears it
+  const told = room.seatFrame(room.frame(3000, false), back).x.find((r) => r.i === rat.i);
   assert.deepEqual([told.an, told.ao, told.ld, told.d], [4, back.rid, 1, 1], 'named again on the room’s stream');
 });
 

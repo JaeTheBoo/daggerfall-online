@@ -1,0 +1,173 @@
+[
+  {
+    "name": "GSCROWD-a-cell-holds-one-frame",
+    "file": "game-server/src/restEncounters.js",
+    "old": "    return this.room.led ? LED_ROOM_FOES_MAX : SHARED_FOES_MAX;\n",
+    "new": "    return SHARED_FOES_MAX;\n",
+    "tests": [
+      "test/server/gameserver_ledcrowd.test.js"
+    ]
+  },
+  {
+    "name": "GSCROWD-a-walled-room-holds-a-cell",
+    "file": "game-server/src/restEncounters.js",
+    "old": "    return this.room.led ? LED_ROOM_FOES_MAX : SHARED_FOES_MAX;\n",
+    "new": "    return LED_ROOM_FOES_MAX;\n",
+    "tests": [
+      "test/server/gameserver_ledcrowd.test.js"
+    ]
+  },
+  {
+    "name": "GSCROWD-told-past-the-range",
+    "file": "game-server/src/restEncounters.js",
+    "old": "            if (far <= LED_TOLD_M) near.push({ f: e.f, r: e.r, far });\n",
+    "new": "            near.push({ f: e.f, r: e.r, far });\n",
+    "tests": [
+      "test/server/gameserver_ledcrowd.test.js"
+    ]
+  },
+  {
+    "name": "GSCROWD-its-own-told-twice",
+    "file": "game-server/src/restEncounters.js",
+    "old": "            if (e.f.asker === me) continue;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_ledcrowd.test.js"
+    ]
+  },
+  {
+    "name": "GSCROWD-the-others-in-no-order",
+    "file": "game-server/src/restEncounters.js",
+    "old": "      near.sort((a, b) => bodiesLast(a, b) || a.far - b.far);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_ledcrowd.test.js"
+    ]
+  },
+  {
+    "name": "GSCROWD-its-own-untold",
+    "file": "game-server/src/restEncounters.js",
+    "old": "      const out = (own.get(me) ?? []).slice(0, SHARED_FOES_MAX).map((e) => e.r);\n",
+    "new": "      const out = [];\n",
+    "tests": [
+      "test/server/gameserver_ledcrowd.test.js"
+    ]
+  },
+  {
+    "name": "GSCROWD-a-frame-past-its-most",
+    "file": "game-server/src/restEncounters.js",
+    "old": "      for (const e of near.slice(0, SHARED_FOES_MAX - out.length)) out.push(e.r);\n",
+    "new": "      for (const e of near) out.push(e.r);\n",
+    "tests": [
+      "test/server/gameserver_ledcrowd.test.js"
+    ]
+  },
+  {
+    "name": "GSCROWD-a-seat-with-no-body-read",
+    "file": "game-server/src/restEncounters.js",
+    "old": "      if (!at || out.length >= SHARED_FOES_MAX) return out;\n",
+    "new": "      if (out.length >= SHARED_FOES_MAX) return out;\n",
+    "tests": [
+      "test/server/gameserver_ledcrowd.test.js"
+    ]
+  },
+  {
+    "name": "GSCROWD-a-death-never-told",
+    "file": "game-server/src/restEncounters.js",
+    "old": "      if (f.dead && !f.told) f.told = true;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_ledcrowd.test.js"
+    ]
+  },
+  {
+    "name": "GSCROWD-its-bodies-before-its-foes",
+    "file": "game-server/src/restEncounters.js",
+    "old": "    for (const list of own.values()) list.sort((a, b) => bodiesLast(a, b) || (a.f.dead ? b.f.killedMs - a.f.killedMs : 0));\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_ledcrowd.test.js"
+    ]
+  },
+  {
+    "name": "GSCROWD-a-body-goes-under-its-asker",
+    "file": "game-server/src/restEncounters.js",
+    "old": "        if (!f.dead || !f.told || f.askSeat?.left !== true || nowMs - f.killedMs < LED_ORPHAN_BODY_MS) continue;\n",
+    "new": "        if (!f.dead || !f.told || nowMs - f.killedMs < LED_ORPHAN_BODY_MS) continue;\n",
+    "tests": [
+      "test/server/gameserver_ledcrowd.test.js"
+    ]
+  },
+  {
+    "name": "GSCROWD-an-orphan-goes-at-once",
+    "file": "game-server/src/restEncounters.js",
+    "old": "        if (!f.dead || !f.told || f.askSeat?.left !== true || nowMs - f.killedMs < LED_ORPHAN_BODY_MS) continue;\n",
+    "new": "        if (!f.dead || !f.told || f.askSeat?.left !== true) continue;\n",
+    "tests": [
+      "test/server/gameserver_ledcrowd.test.js"
+    ]
+  },
+  {
+    "name": "GSCROWD-an-orphan-lies-for-ever",
+    "file": "game-server/src/restEncounters.js",
+    "old": "        this.byId.delete(f.i);\n        this.shed = true;\n      }\n    }\n",
+    "new": "      }\n    }\n",
+    "tests": [
+      "test/server/gameserver_ledcrowd.test.js"
+    ]
+  },
+  {
+    "name": "GSCROWD-a-cell-told-as-a-walled-room",
+    "file": "game-server/src/foes.js",
+    "old": "    if (this.led) return this._fieldFrame(out, nowMs, full);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_ledcrowd.test.js"
+    ]
+  },
+  {
+    "name": "GSCROWD-an-empty-frame-sent",
+    "file": "game-server/src/foes.js",
+    "old": "    if (!x.length && !data.f.length && !full) return null;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_ledcrowd.test.js"
+    ]
+  },
+  {
+    "name": "GSCROWD-any-frame-read-by-seat",
+    "file": "game-server/src/foes.js",
+    "old": "    if (this.bySeat?.data !== data) return data;\n",
+    "new": "    if (!this.bySeat) return data;\n",
+    "tests": [
+      "test/server/gameserver_ledcrowd.test.js"
+    ]
+  },
+  {
+    "name": "GSCROWD-a-cell-says-whole",
+    "file": "game-server/src/foes.js",
+    "old": "    if (full) Object.assign(data, { lc: this.foes.length, xf: XF_STANDING });\n",
+    "new": "    if (full) Object.assign(data, { lc: this.foes.length, xf: XF_WHOLE });\n",
+    "tests": [
+      "test/server/gameserver_ledcrowd.test.js"
+    ]
+  },
+  {
+    "name": "GSCROWD-an-unwelcomed-seat-told",
+    "file": "game-server/src/rooms.js",
+    "old": "      const frame = player.shadow ? mine(player) : null;\n",
+    "new": "      const frame = mine(player);\n",
+    "tests": [
+      "test/server/gameserver_ledcrowd.test.js"
+    ]
+  },
+  {
+    "name": "GSCROWD-every-seat-the-one-frame",
+    "file": "game-server/src/rooms.js",
+    "old": "    const mine = typeof this.foes.seatFrame === 'function' ? (seat) => this.foes.seatFrame(data, seat) : () => data;\n",
+    "new": "    const mine = () => data;\n",
+    "tests": [
+      "test/server/gameserver_ledcrowd.test.js"
+    ]
+  }
+]

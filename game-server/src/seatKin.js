@@ -8,12 +8,23 @@
 import { raisePriceLevel } from '../../src/systems/advancement.js';
 import { mentorProfile, pupilMentorLevel } from '../../src/systems/mentorMode.js';
 import { importGsPassKey } from '../../src/net/gsPass.js';
-import { sealGsKin, gsKinPupilOk, GS_KIN_PATH, GS_KIN_SIG_HEADER, GS_KIN_ASKS_MAX, GS_KIN_NEAR_MAX } from '../../src/net/gsKinLaw.js';
+import { sealGsKin, gsKinPupilOk, GS_KIN_PATH, GS_KIN_SIG_HEADER, GS_KIN_ASKS_MAX, GS_KIN_NEAR_MAX, GS_KIN_MAX_BYTES } from '../../src/net/gsKinLaw.js';
 
 /** How often a seat with others beside it asks the relay again, for a party joined or left meanwhile. */
 export const KIN_ASK_MS = 30_000;
 /** How long one ask waits on the relay. */
 export const KIN_WAIT_MS = 3000;
+/** The asks one read of a room sends at most. A crowded room's seats are asked over a few reads. */
+export const KIN_ASKS_A_READ = 4;
+/**
+ * The bytes of seats one ask holds: the relay's door reads no more than GS_KIN_MAX_BYTES and answers a longer ask
+ * 413, so thirty-two seats that each name sixteen accounts go as two asks. The rest is the ask's own frame.
+ */
+export const KIN_ASK_ROOM = GS_KIN_MAX_BYTES - 128;
+
+/** The bytes a seat takes in an ask that names `near`, its comma counted. */
+const askBytes = (/** @type {any} */ seat, /** @type {any[]} */ near) =>
+  Buffer.byteLength(JSON.stringify({ s: seat.account, ci: seat.ci, pl: seat.events.owed, near, ...(seat.events.pu ? { pu: seat.events.pu } : {}) })) + 1;
 
 /**
  * The level a seat's record owes by its skills, held to the level its token signs (sheet.js sheetLevel), or null for a
@@ -31,9 +42,9 @@ const laid = new WeakMap();
 
 /**
  * The seats a seat names to the relay, `[account, owed level]`: its partners first, then the room's others, at most
- * GS_KIN_NEAR_MAX. A larger room names its others in turn from `e.turn`, which each periodic ask moves on.
+ * GS_KIN_NEAR_MAX. A larger room names its others in turn from `turn`, which each periodic ask moves on.
  */
-function namesOf(/** @type {any} */ seat, /** @type {any[]} */ seats, /** @type {Map<string, any>} */ byAccount) {
+function namesOf(/** @type {any} */ seat, /** @type {any[]} */ seats, /** @type {Map<string, any>} */ byAccount, /** @type {number} */ turn) {
   const e = seat.events;
   /** @type {any[]} */
   const near = [];
@@ -41,7 +52,7 @@ function namesOf(/** @type {any} */ seat, /** @type {any[]} */ seats, /** @type 
     const other = byAccount.get(a);
     if (other && other !== seat && near.length < GS_KIN_NEAR_MAX) near.push(other);
   }
-  const from = seats.length - 1 > GS_KIN_NEAR_MAX ? e.turn : 0;
+  const from = seats.length - 1 > GS_KIN_NEAR_MAX ? turn : 0;
   for (let k = 0; k < seats.length && near.length < GS_KIN_NEAR_MAX; k++) {
     const other = seats[(from + k) % seats.length];
     if (other !== seat && !near.includes(other)) near.push(other);
@@ -132,27 +143,42 @@ export function mentorSeats(players, ask = null, nowMs = performance.now()) {
     for (const seat of players.values()) if (seat?.events) lay(seat, state.byAccount);
   }
   if (!ask) return;
-  /** @type {any[]} */
-  const asking = [];
+  /** The asks of this read: each holds at most GS_KIN_ASKS_MAX seats and KIN_ASK_ROOM bytes of them. @type {any[][]} */
+  const asks = [[]];
+  let bytes = 0;
   seats.forEach((seat, i) => {
     const e = seat.events;
     e.turn ??= i;
     if (moved) e.stale = true;
     const due = seats.length > 1 && nowMs - (e.askedMs ?? -Infinity) >= KIN_ASK_MS;
-    if (e.asking || asking.length >= GS_KIN_ASKS_MAX || !(e.stale || due || e.retell)) return;
-    if (due && e.said != null) e.turn += GS_KIN_NEAR_MAX;
-    const near = namesOf(seat, seats, state.byAccount);
+    if (e.asking || !(e.stale || due || e.retell)) return;
+    // What it would say is read before anything of the seat's is spent: one this read has no room for is asked
+    // at the next, as it stood.
+    const turn = due && e.said != null ? e.turn + GS_KIN_NEAR_MAX : e.turn;
+    const near = namesOf(seat, seats, state.byAccount, turn);
     const said = near.map((n) => n.join(':')).join(',');
+    const again = due || e.retell || said !== (e.said ?? '');
+    if (again) {
+      const size = askBytes(seat, near);
+      let one = asks[asks.length - 1];
+      if (one.length >= GS_KIN_ASKS_MAX || (one.length > 0 && bytes + size > KIN_ASK_ROOM)) {
+        if (asks.length >= KIN_ASKS_A_READ) return;
+        asks.push((one = []));
+        bytes = 0;
+      }
+      bytes += size;
+      one.push(seat);
+    }
+    e.turn = turn;
     e.stale = false;
-    if (!due && !e.retell && said === (e.said ?? '')) return;
+    if (!again) return;
     e.retell = false;
     e.said = said;
     e.askedMs = nowMs;
     e.asked = near;
     e.asking = true;
-    asking.push(seat);
   });
-  if (asking.length) void askKin(ask, asking, players);
+  for (const one of asks) if (one.length) void askKin(ask, one, players);
 }
 
 /**
