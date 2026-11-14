@@ -3712,7 +3712,13 @@
   ]
  },
  "cast": {
-  "b02f8c804e0f": []
+  "b02f8c804e0f": [
+   "casual_cloak_hooded_skirted",
+   "challenger_straps",
+   "shirt_long_long_hem",
+   "short_tunic",
+   "toga_drape"
+  ]
  },
  "charm": {
   "36530c59e27e": [
@@ -4627,7 +4633,10 @@
  },
  "crouch": {},
  "crouch_idle": {
-  "2ac9913582e7": [],
+  "2ac9913582e7": [
+   "casual_cloak_hooded_skirted",
+   "toga_drape"
+  ],
   "75f11f77f9fe": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4673,7 +4682,6 @@
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
-   "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
@@ -5126,7 +5134,6 @@
    "thigh_plates",
    "tights",
    "toga",
-   "toga_drape",
    "toga_plated",
    "top",
    "under_adamantium",
@@ -5208,7 +5215,6 @@
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
-   "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
@@ -5661,7 +5667,6 @@
    "thigh_plates",
    "tights",
    "toga",
-   "toga_drape",
    "toga_plated",
    "top",
    "under_adamantium",
@@ -5696,7 +5701,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a3820ae6be25": []
+  "a3820ae6be25": [
+   "casual_cloak_hooded_skirted",
+   "toga_drape"
+  ]
  },
  "dance": {
   "f05790f01427": [
@@ -10507,7 +10515,6 @@
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
-   "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
@@ -10954,7 +10961,6 @@
    "thunderlock_gilded",
    "tights",
    "toga",
-   "toga_drape",
    "toga_plated",
    "top",
    "under_adamantium",
@@ -10989,7 +10995,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "dbe018189fec": []
+  "dbe018189fec": [
+   "casual_cloak_hooded_skirted",
+   "toga_drape"
+  ]
  },
  "hurt_bow": {
   "3a79c1999eec": [
@@ -11384,7 +11393,10 @@
   ]
  },
  "hurt_staff": {
-  "4615f7e769f2": [],
+  "4615f7e769f2": [
+   "casual_cloak_hooded_skirted",
+   "toga_drape"
+  ],
   "c4515ae81747": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -11419,7 +11431,6 @@
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
-   "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
@@ -11671,7 +11682,6 @@
    "thigh_plates",
    "tights",
    "toga",
-   "toga_drape",
    "toga_plated",
    "top",
    "under_adamantium",
@@ -13017,7 +13027,6 @@
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
-   "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
@@ -13470,7 +13479,6 @@
    "thigh_plates",
    "tights",
    "toga",
-   "toga_drape",
    "toga_plated",
    "top",
    "under_adamantium",
@@ -13505,7 +13513,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c4804f800aa5": []
+  "c4804f800aa5": [
+   "casual_cloak_hooded_skirted",
+   "toga_drape"
+  ]
  },
  "kneel": {
   "e72cb15ce9af": [
@@ -17956,7 +17967,10 @@
   ]
  },
  "run": {
-  "30bc6e933383": [],
+  "30bc6e933383": [
+   "casual_cloak_hooded_skirted",
+   "toga_drape"
+  ],
   "b904bbde61c4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18002,7 +18016,6 @@
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
-   "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
@@ -18499,7 +18512,6 @@
    "thigh_plates",
    "tights",
    "toga",
-   "toga_drape",
    "toga_plated",
    "top",
    "under_adamantium",
@@ -20847,7 +20859,13 @@
   ]
  },
  "twinguard": {
-  "3e19303bf16f": [],
+  "3e19303bf16f": [
+   "casual_cloak_hooded_skirted",
+   "challenger_straps",
+   "shirt_long_long_hem",
+   "short_tunic",
+   "toga_drape"
+  ],
   "d52bdea9aef3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20882,7 +20900,6 @@
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
-   "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
@@ -20894,7 +20911,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -21157,7 +21173,6 @@
    "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
-   "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
@@ -21167,7 +21182,6 @@
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
-   "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
@@ -21193,7 +21207,6 @@
    "thigh_plates",
    "tights",
    "toga",
-   "toga_drape",
    "toga_plated",
    "top",
    "under_adamantium",
@@ -21592,7 +21605,13 @@
   ]
  },
  "twinslash": {
-  "0b4c697011a1": [],
+  "0b4c697011a1": [
+   "casual_cloak_hooded_skirted",
+   "challenger_straps",
+   "shirt_long_long_hem",
+   "short_tunic",
+   "toga_drape"
+  ],
   "e2d5a5f28a4a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21627,7 +21646,6 @@
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
-   "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
@@ -21639,7 +21657,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -21902,7 +21919,6 @@
    "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
-   "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
@@ -21912,7 +21928,6 @@
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
-   "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
@@ -21938,7 +21953,6 @@
    "thigh_plates",
    "tights",
    "toga",
-   "toga_drape",
    "toga_plated",
    "top",
    "under_adamantium",
