@@ -166,6 +166,50 @@ test('room memory: a dropped room\'s keep is written, a let-go keep is forgotten
   memory.close(table);
 });
 
+test('room memory: the table\'s step writes what changed once a second, a foe that stands again is written risen, and a room unchanged for half its respawn time says its time anew', { skip }, async () => {
+  const dir = folder();
+  const { foes, clock } = await roomFoes(PARITY);
+  const wall = () => clock.t;
+  const memory = openRoomMemory({ dir, gen: 1, index: 0, clock: wall });
+  const table = new RoomTable({ placeOf: () => null, memory, kept: new KeptRooms({ clock: wall }) });
+  const seat = seatAt([0, 0, 0]);
+  foes.loot.players = new Map([[seat.account, seat]]);
+  const room = table.join(PARITY, { account: seat.account, close() {} });
+  room.foes = foes;
+  room.step = () => {};
+  const read = () => readFileSync(join(dir, 'rooms.1.0.log'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+  table.step(0);
+  assert.equal(read().length, 1, 'the room whole at the first step');
+  kill(foes, 0, seat, 10);
+  foes.nowMs = 10;
+  table.step(500);
+  assert.equal(read().length, 1, 'nothing more before a second has gone');
+  table.step(1000);
+  assert.deepEqual(read().at(-1).d.map((d) => d[0]), [0], 'the death at the next second');
+  foes.foes[0].dead = false;
+  table.step(2000);
+  assert.deepEqual(read().at(-1).a, [0], 'it stood again');
+  // nothing changes for half the respawn time: the room says its time anew, so a start then does not let it go
+  const u = read().at(-1).u;
+  clock.t += foes.respawnMs / 2 + 1;
+  table.step(3000);
+  assert.ok(read().at(-1).u > u, 'its time said anew');
+  memory.close(table);
+  const back = openRoomMemory({ dir, gen: 1, index: 0, clock: wall });
+  assert.deepEqual(back.keeps.map(([k, kept]) => [k, kept.dead]), [[PARITY, []]], 'a new run holds it standing');
+  back.close({ rooms: new Map() });
+});
+
+test('room memory: a keep older than the one the memory read is not taken over it, and a newer one is', () => {
+  const table = new RoomTable({ placeOf: () => null, kept: new KeptRooms({ clock: () => 0 }) });
+  const read = { level: 9, until: 10_000, w: 2000, dead: [], boxes: [] };
+  table.offer('dungeon:m1', read);
+  table.offer('dungeon:m1', { ...read, level: 3, w: 1000 });
+  assert.equal(table.kept.get('dungeon:m1').level, 9);
+  table.offer('dungeon:m1', { ...read, level: 5, w: 3000 });
+  assert.equal(table.kept.get('dungeon:m1').level, 5);
+});
+
 /** The class foes' levels and each pile's generation a seat whose token carries `claims` is told, on a worker. */
 async function visit(gs, privateKey, claims) {
   const { subtle } = globalThis.crypto;
