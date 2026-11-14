@@ -423,6 +423,8 @@ export class RoomVitals {
    * `log` it rises. Answers whether it was refused.
    */
   _unheard(L, seat, nowMs) {
+    // where health is only measured no death is the server's to call, so it weighs none of this
+    if (!this.enforce) return false;
     if (L.unrisenAt == null) {
       L.unrisenAt = nowMs;
       L.unheard++;
@@ -444,7 +446,7 @@ export class RoomVitals {
     if (!L || L.unrisenAt == null || L.toldAgain || nowMs - L.unrisenAt < VIT_UNRISEN_MS) return;
     L.toldAgain = true;
     if (this.refuseRise) return void seat.send?.({ t: 'vit', w: this._word(L, 0), d: 1 });
-    if (L.stayedN++ === 0) this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} stayed where it rose with no Resurrect heard: GS_RISE=refuse would have called it dead again`);
+    if (L.stayedN++ === 0) this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} stayed after it rose where it fell with no Resurrect heard: GS_RISE=refuse would have called it dead again`);
   }
 
   /**

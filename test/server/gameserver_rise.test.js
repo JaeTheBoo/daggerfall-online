@@ -288,9 +288,9 @@ const ROOT = new URL('../../', import.meta.url);
 const levelOf = skip ? null : createLevelSource(ARENA2, ROOT, { reach: 'all', loaded: files });
 
 /** The room's foes as seatPlayer makes them for a level the server built, health enforced, with every line it logs. */
-function builtRoom(level, rise) {
+function builtRoom(level, rise, vitals = 'enforce') {
   const lines = [];
-  const foes = new RoomFoes({ level, log: (line) => lines.push(line), vitals: 'enforce', ...(rise ? { rise } : {}) });
+  const foes = new RoomFoes({ level, log: (line) => lines.push(line), vitals, ...(rise ? { rise } : {}) });
   return { foes, vitals: foes.vitals, lines };
 }
 
@@ -387,6 +387,7 @@ test('refuse: a rise in place in an ordinary dungeon with no Resurrect heard lea
   // a seat that says nothing of a rise is answered nothing for its steps
   const quiet = fallenIn(vitals, died, { account: 'acct-quiet', name: 'acct-quiet' });
   steps(quiet, first + 9000);
+  vitals.stayed(quiet, first + 9000);
   assert.equal(deadWords(quiet).length, 0);
   // it joins again, as a page that walked back in: alive at half, and what the older seat said is not this one's
   const again = { ...seatOf(), account: 'acct-gone', name: 'acct-gone', shadow: { anchored: true, motor: { pos: [0, 0, 0] } } };
@@ -395,6 +396,13 @@ test('refuse: a rise in place in an ordinary dungeon with no Resurrect heard lea
   assert.deepEqual([again.vitals.dead, again.vitals.hp, again.vitals.unrisenAt], [false, respawnHealth(100), null]);
   steps(again, first + 12_000);
   assert.equal(deadWords(again).length, 0);
+  // its next death there is refused its rise as the first was, said in the log once a character, and told again once
+  vitals.report(again, vit(1, 0, 50), first + 12_100);
+  vitals.report(again, vit(2, 0, 0), first + 13_000);
+  vitals.report(again, vit(3, 0, 50, { rz: true }), first + 13_000 + VIT_RISE_MS);
+  steps(again, first + 13_000 + VIT_RISE_MS + VIT_UNRISEN_MS);
+  assert.deepEqual([again.vitals.dead, again.vitals.unheard, deadWords(again).length], [true, 2, 1]);
+  assert.equal(lines.filter((l) => l.includes('acct-gone') && l.includes('refused')).length, 1);
 });
 
 test('refuse: every rise the server has a reason for still stands: a Resurrect heard before or just after the page said so, the starting dungeon, the open country; and a building refuses as a dungeon does', { skip }, async () => {
@@ -449,7 +457,7 @@ test('log, the default: the same rise stands as it always did, and the log says 
   assert.equal(lines.some((l) => l.includes('would have')), false);
   vitals.stayed(seat, first + VIT_UNRISEN_MS);
   vitals.stayed(seat, first + VIT_UNRISEN_MS + 50);
-  assert.deepEqual(lines.filter((l) => l.includes('would have')), [`vitals: acct-a in ${foes.key} stayed where it rose with no Resurrect heard: GS_RISE=refuse would have called it dead again`]);
+  assert.deepEqual(lines.filter((l) => l.includes('would have')), [`vitals: acct-a in ${foes.key} stayed after it rose where it fell with no Resurrect heard: GS_RISE=refuse would have called it dead again`]);
   assert.deepEqual([deadWords(seat).length, seat.vitals.dead, vitals.summary(seat)], [0, false, '1 deaths'], 'nothing is sent, and the leave line is as it was');
   // its next death is weighed afresh, and the log says it once a seat
   vitals.report(seat, vit(4, 0, 0), first + 20_000);
@@ -461,6 +469,13 @@ test('log, the default: the same rise stands as it always did, and the log says 
   const gone = fallenIn(vitals, died, { account: 'acct-gone', name: 'acct-gone' });
   vitals.report(gone, vit(3, 0, 50, { rz: true }), first);
   assert.equal(lines.some((l) => l.includes('acct-gone') && l.includes('would have')), false);
+  // where health is only measured the server calls no death, so it weighs no rise and says nothing of one that stays
+  const measured = builtRoom(levelOf(CEMETERY), 'refuse', 'measure');
+  const counted = fallenIn(measured.vitals, died);
+  measured.vitals.report(counted, vit(3, 0, 50, { rz: true }), first);
+  measured.vitals.stayed(counted, first + 5000);
+  assert.deepEqual([counted.vitals.dead, counted.vitals.unrisenAt, counted.vitals.unheard, deadWords(counted).length], [false, null, 0, 0]);
+  assert.deepEqual(measured.lines.filter((l) => l.includes('rose')), [`vitals: acct-a in ${measured.foes.key} rose where it fell, at 50 health, no Resurrect heard`]);
 });
 
 test('the page says it rose only in the mode it fell in: a respawn out of a dungeon or a building says nothing to the room it leaves', () => {
@@ -474,8 +489,10 @@ test('the page says it rose only in the mode it fell in: a respawn out of a dung
   host.pump(1000);
   assert.equal(sent.at(-1).h, 0);
   // the respawn heals first and leaves the dungeon; its socket stands until the body moves, and frames still come
-  entity.health = 50;
+  // (a line's Succession leaves while the fallen still lies dead: where it fell is where it first lay)
   modes.mode = 'exterior';
+  host.pump(4000);
+  entity.health = 50;
   for (let t = 5000; t < 5000 + GS_RISE_SAY_MS; t += GS_VIT_REPORT_MS) host.pump(t);
   assert.deepEqual(sent.slice(2).map((f) => [f.h, f.rz]), [[50, undefined]], 'its health goes once, and never as a rise');
   // a fall and a rise in one mode is said, in each of the three: the open country's respawn stays in its cell

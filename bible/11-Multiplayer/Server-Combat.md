@@ -528,19 +528,29 @@ does not. A room forgets a character not heard of for `VITALS_MEMORY_MS` after i
 
 **A rise where it fell.** The starting dungeon's respawn, an ally's raising and a respawn in the open country
 leave the character in the room, so its seat never joins again. Its client says so: a player whose health comes
-back from nought sends `rz` in each report for `GS_RISE_SAY_MS` (`src/scenes/gsVitalsHost.js`). A dead count that
-hears it, `VIT_RISE_MS` or more after its death, is in the fight again at half its maximum, and its next report
-is held to that half (`_rise`). A count a Resurrect raised rises as soon as it says so, inside that wait. A
-report that does not say it leaves the count dead.
+back from nought, in the mode it fell in, sends `rz` in each report for `GS_RISE_SAY_MS`
+(`src/scenes/gsVitalsHost.js`). A respawn out of a dungeon or a building heals first and then leaves, and its
+socket stands until the body moves, so it says nothing of a rise to that room. A dead count that hears `rz`,
+`VIT_RISE_MS` or more after its death, is in the fight again at half its maximum, and its next report is held to
+that half (`_rise`). A count a Resurrect raised rises as soon as it says so, inside that wait. A report that does
+not say it leaves the count dead.
 
 **Why it may rise.** The rise's log line ends with the reason the server knows (`riseWord`): `raised`, `the
-starting dungeon`, `in the open`, or `no Resurrect heard`. The starting dungeon is known by its map's id on the
-room's level (`START_MAP_ID`), since a room's foes are keyed by their location. No rise is refused for its
-reason. A death records
+starting dungeon`, `in the open`, or `no Resurrect heard` (`RISE_UNHEARD`). The starting dungeon is known by its
+map's id on the room's level (`START_MAP_ID`), since a room's foes are keyed by their location. A death records
 where the count fell (`fellAt`). A Resurrect's cast says so (`rz` on the `cast` frame, sent by
 `gsMagicHost.js` `raise` once the party heard the call), and each dead count that fell within `VIT_RAISE_M` of
 the caster is raised for `VIT_RAISE_MS` (`raised`), whatever comes of the cast itself. A seat out of the fight
 claims no loot (`seats.js`).
+
+**A rise with no reason.** `GS_RISE` says what a rise with `no Resurrect heard` meets (`RISE_MODES`,
+`riseFromEnv`): `log`, the default, or `refuse`. Neither weighs a rise under `measure`. Under `refuse` the count
+stays dead (`_unheard`). The log says so once a seat, with where it fell, and the leave line counts it. A seat that
+then sends its steps stands in the room. `VIT_UNRISEN_MS` after it first said it rose, it is sent `vit` with `d`
+again, once a death, and its page shows that death (`stayed`, called for each `in` frame by `seats.js`). The
+wait is for a Resurrect's cast still on its way. A page that left for its respawn's place sends no step, and is
+told nothing. Under `log` the count rises, and the log says once a seat what `refuse` would have done. A seat
+that joins again answers for nothing an older seat said.
 
 **Measuring.** Under `measure` the server acts on nothing. It counts each rise past the credit, each claim past the
 record and each death it would have called, logs the first of each, and names them in the leave line. The count takes

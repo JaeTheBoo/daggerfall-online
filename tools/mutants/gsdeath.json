@@ -83,8 +83,8 @@
   {
     "name": "GSDEATH-the-open-country-unsaid",
     "file": "game-server/src/seatVitals.js",
-    "old": "    return this.room.led ? 'in the open' : 'no Resurrect heard';\n",
-    "new": "    return 'no Resurrect heard';\n",
+    "old": "    return this.room.led ? 'in the open' : RISE_UNHEARD;\n",
+    "new": "    return RISE_UNHEARD;\n",
     "tests": [
       "test/server/gameserver_rise.test.js"
     ]
@@ -184,6 +184,395 @@
     "file": "game-server/src/seatVitals.js",
     "old": "    if (why !== 'raised' && nowMs - (L.diedMs ?? -Infinity) < VIT_RISE_MS) return;\n",
     "new": "    if (why !== 'raised' && nowMs - (L.diedMs ?? -Infinity) < VIT_RISE_MS - 1) return;\n",
+    "tests": [
+      "test/server/gameserver_rise.test.js"
+    ]
+  },
+  {
+    "name": "GSRISE-refuse-where-health-is-only-measured",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    this.refuseRise = this.enforce && rise === 'refuse';\n",
+    "new": "    this.refuseRise = rise === 'refuse';\n",
+    "tests": [
+      "test/server/gameserver_rise.test.js"
+    ]
+  },
+  {
+    "name": "GSRISE-every-word-refuses",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    this.refuseRise = this.enforce && rise === 'refuse';\n",
+    "new": "    this.refuseRise = this.enforce;\n",
+    "tests": [
+      "test/server/gameserver_rise.test.js"
+    ]
+  },
+  {
+    "name": "GSRISE-an-unheard-rise-stands-under-refuse",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    else if (this._unheard(L, seat, nowMs)) return;\n",
+    "new": "    else this._unheard(L, seat, nowMs);\n",
+    "tests": [
+      "test/server/gameserver_rise.test.js",
+      "test/tooling/playrise.test.js"
+    ]
+  },
+  {
+    "name": "GSRISE-every-rise-weighed-as-unheard",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    if (why !== RISE_UNHEARD) L.unrisenAt = null;\n    else if (this._unheard(L, seat, nowMs)) return;\n",
+    "new": "    if (this._unheard(L, seat, nowMs)) return;\n",
+    "tests": [
+      "test/server/gameserver_rise.test.js",
+      "test/tooling/playrise.test.js"
+    ]
+  },
+  {
+    "name": "GSRISE-a-reasoned-rise-keeps-the-refusal",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    if (why !== RISE_UNHEARD) L.unrisenAt = null;\n",
+    "new": "    if (why !== RISE_UNHEARD) void 0;\n",
+    "tests": [
+      "test/server/gameserver_rise.test.js"
+    ]
+  },
+  {
+    "name": "GSRISE-weighed-inside-the-wait",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    if (why !== 'raised' && nowMs - (L.diedMs ?? -Infinity) < VIT_RISE_MS) return;\n    if (why !== RISE_UNHEARD) L.unrisenAt = null;\n    else if (this._unheard(L, seat, nowMs)) return;\n",
+    "new": "    if (why !== RISE_UNHEARD) L.unrisenAt = null;\n    else if (this._unheard(L, seat, nowMs)) return;\n    if (why !== 'raised' && nowMs - (L.diedMs ?? -Infinity) < VIT_RISE_MS) return;\n",
+    "tests": [
+      "test/server/gameserver_rise.test.js"
+    ]
+  },
+  {
+    "name": "GSRISE-the-place-unsaid",
+    "file": "game-server/src/seatVitals.js",
+    "old": "      const at = L.fellAt ? L.fellAt.map((v) => Math.round(v)).join(',') : 'a place unknown';\n",
+    "new": "      const at = 'a place unknown';\n",
+    "tests": [
+      "test/server/gameserver_rise.test.js"
+    ]
+  },
+  {
+    "name": "GSRISE-the-refusal-uncounted",
+    "file": "game-server/src/seatVitals.js",
+    "old": "      L.unrisenAt = nowMs;\n      L.unheard++;\n",
+    "new": "      L.unrisenAt = nowMs;\n",
+    "tests": [
+      "test/server/gameserver_rise.test.js"
+    ]
+  },
+  {
+    "name": "GSRISE-the-refusal-said-each-death",
+    "file": "game-server/src/seatVitals.js",
+    "old": "      if (this.refuseRise && L.unheard === 1) this.room.log(",
+    "new": "      if (this.refuseRise) this.room.log(",
+    "tests": [
+      "test/server/gameserver_rise.test.js"
+    ]
+  },
+  {
+    "name": "GSRISE-a-refusal-said-under-log",
+    "file": "game-server/src/seatVitals.js",
+    "old": "      if (this.refuseRise && L.unheard === 1) this.room.log(",
+    "new": "      if (L.unheard === 1) this.room.log(",
+    "tests": [
+      "test/server/gameserver_rise.test.js"
+    ]
+  },
+  {
+    "name": "GSRISE-log-refuses",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    return this.refuseRise;\n  }\n",
+    "new": "    return true;\n  }\n",
+    "tests": [
+      "test/server/gameserver_rise.test.js",
+      "test/tooling/playrise.test.js"
+    ]
+  },
+  {
+    "name": "GSRISE-a-quiet-seat-called-dead",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    if (!L || L.unrisenAt == null || L.toldAgain || nowMs - L.unrisenAt < VIT_UNRISEN_MS) return;\n",
+    "new": "    if (!L || L.toldAgain || nowMs - L.unrisenAt < VIT_UNRISEN_MS) return;\n",
+    "tests": [
+      "test/server/gameserver_rise.test.js"
+    ]
+  },
+  {
+    "name": "GSRISE-called-dead-each-step",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    if (!L || L.unrisenAt == null || L.toldAgain || nowMs - L.unrisenAt < VIT_UNRISEN_MS) return;\n",
+    "new": "    if (!L || L.unrisenAt == null || nowMs - L.unrisenAt < VIT_UNRISEN_MS) return;\n",
+    "tests": [
+      "test/server/gameserver_rise.test.js",
+      "test/tooling/playrise.test.js"
+    ]
+  },
+  {
+    "name": "GSRISE-called-dead-with-no-wait",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    if (!L || L.unrisenAt == null || L.toldAgain || nowMs - L.unrisenAt < VIT_UNRISEN_MS) return;\n",
+    "new": "    if (!L || L.unrisenAt == null || L.toldAgain) return;\n",
+    "tests": [
+      "test/server/gameserver_rise.test.js",
+      "test/tooling/playrise.test.js"
+    ]
+  },
+  {
+    "name": "GSRISE-the-wait-a-moment-long",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    if (!L || L.unrisenAt == null || L.toldAgain || nowMs - L.unrisenAt < VIT_UNRISEN_MS) return;\n",
+    "new": "    if (!L || L.unrisenAt == null || L.toldAgain || nowMs - L.unrisenAt <= VIT_UNRISEN_MS) return;\n",
+    "tests": [
+      "test/server/gameserver_rise.test.js"
+    ]
+  },
+  {
+    "name": "GSRISE-the-one-word-unmarked",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    L.toldAgain = true;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_rise.test.js",
+      "test/tooling/playrise.test.js"
+    ]
+  },
+  {
+    "name": "GSRISE-a-seat-that-stays-told-nothing",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    if (this.refuseRise) return void seat.send?.({ t: 'vit', w: this._word(L, 0), d: 1 });\n",
+    "new": "    if (this.refuseRise) return;\n",
+    "tests": [
+      "test/server/gameserver_rise.test.js",
+      "test/tooling/playrise.test.js"
+    ]
+  },
+  {
+    "name": "GSRISE-the-word-of-death-not-a-new-word",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    if (this.refuseRise) return void seat.send?.({ t: 'vit', w: this._word(L, 0), d: 1 });\n",
+    "new": "    if (this.refuseRise) return void seat.send?.({ t: 'vit', w: L.word, d: 1 });\n",
+    "tests": [
+      "test/server/gameserver_rise.test.js"
+    ]
+  },
+  {
+    "name": "GSRISE-log-calls-it-dead",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    if (this.refuseRise) return void seat.send?.({ t: 'vit', w: this._word(L, 0), d: 1 });\n",
+    "new": "    if (L.unheard) return void seat.send?.({ t: 'vit', w: this._word(L, 0), d: 1 });\n",
+    "tests": [
+      "test/server/gameserver_rise.test.js",
+      "test/tooling/playrise.test.js"
+    ]
+  },
+  {
+    "name": "GSRISE-log-says-nothing-of-a-seat-that-stayed",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    if (L.stayedN++ === 0) this.room.log(",
+    "new": "    if (L.stayedN++ < 0) this.room.log(",
+    "tests": [
+      "test/server/gameserver_rise.test.js",
+      "test/tooling/playrise.test.js"
+    ]
+  },
+  {
+    "name": "GSRISE-log-says-it-each-death",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    if (L.stayedN++ === 0) this.room.log(",
+    "new": "    if (L.stayedN++ >= 0) this.room.log(",
+    "tests": [
+      "test/server/gameserver_rise.test.js"
+    ]
+  },
+  {
+    "name": "GSRISE-a-new-death-keeps-the-last-refusal",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    // a new death is told again once, as any is\n    L.unrisenAt = null;\n    L.toldAgain = false;\n",
+    "new": "    // a new death is told again once, as any is\n",
+    "tests": [
+      "test/server/gameserver_rise.test.js"
+    ]
+  },
+  {
+    "name": "GSRISE-a-new-death-never-told-again",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    L.unrisenAt = null;\n    L.toldAgain = false;\n",
+    "new": "    L.unrisenAt = null;\n",
+    "tests": [
+      "test/server/gameserver_rise.test.js"
+    ]
+  },
+  {
+    "name": "GSRISE-a-new-seat-answers-for-the-old",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    // nor has it said it rose: what an older seat said of a rise is not this one's to answer for (stayed)\n    L.unrisenAt = null;\n",
+    "new": "    // nor has it said it rose: what an older seat said of a rise is not this one's to answer for (stayed)\n",
+    "tests": [
+      "test/server/gameserver_rise.test.js"
+    ]
+  },
+  {
+    "name": "GSRISE-the-leave-line-silent",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    if (this.refuseRise && L.unheard) parts.push(`${L.unheard} rises refused`);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_rise.test.js",
+      "test/tooling/playrise.test.js"
+    ]
+  },
+  {
+    "name": "GSRISE-the-leave-line-says-refused-under-log",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    if (this.refuseRise && L.unheard) parts.push(`${L.unheard} rises refused`);\n",
+    "new": "    if (L.unheard) parts.push(`${L.unheard} rises refused`);\n",
+    "tests": [
+      "test/server/gameserver_rise.test.js"
+    ]
+  },
+  {
+    "name": "GSRISE-the-steps-unheard",
+    "file": "game-server/src/seats.js",
+    "old": "  if (seat.vitals?.unrisenAt != null) rooms.get(seat.roomKey)?.foes?.vitals?.stayed(seat);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_rise.test.js",
+      "test/tooling/playrise.test.js"
+    ]
+  },
+  {
+    "name": "GSRISE-the-seat-not-told-the-setting",
+    "file": "game-server/src/seats.js",
+    "old": "kept: room.kept, vitals, foeSpells, heldSwings, rise });",
+    "new": "kept: room.kept, vitals, foeSpells, heldSwings });",
+    "tests": [
+      "test/server/gameserver_rise.test.js"
+    ]
+  },
+  {
+    "name": "GSRISE-the-count-not-told-the-setting",
+    "file": "game-server/src/foes.js",
+    "old": "    this.vitals = new RoomVitals(this, { mode: vitals, rise });\n",
+    "new": "    this.vitals = new RoomVitals(this, { mode: vitals });\n",
+    "tests": [
+      "test/server/gameserver_rise.test.js"
+    ]
+  },
+  {
+    "name": "GSRISE-the-thread-not-told-the-setting",
+    "file": "game-server/src/gameServer.js",
+    "old": "seatOf, log, clock, enforce, foes, vitals, foeSpells, heldSwings, rise, feel, passOpen });\n      seats.add(seat);",
+    "new": "seatOf, log, clock, enforce, foes, vitals, foeSpells, heldSwings, feel, passOpen });\n      seats.add(seat);",
+    "tests": [
+      "test/server/gameserver_rise.test.js"
+    ]
+  },
+  {
+    "name": "GSRISE-the-rooms-not-told-the-setting",
+    "file": "game-server/src/gameServer.js",
+    "old": "createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes, vitals, foeSpells, heldSwings, rise, onGrant, onEvent, passOpen: pass?.open",
+    "new": "createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes, vitals, foeSpells, heldSwings, onGrant, onEvent, passOpen: pass?.open",
+    "tests": [
+      "test/server/gameserver_rise.test.js"
+    ]
+  },
+  {
+    "name": "GSRISE-the-workers-not-told-the-setting",
+    "file": "game-server/src/gameServer.js",
+    "old": "setup: { ...setup, enforce, foes, vitals, foeSpells, heldSwings, rise, passKey",
+    "new": "setup: { ...setup, enforce, foes, vitals, foeSpells, heldSwings, passKey",
+    "tests": [
+      "test/server/gameserver_rise.test.js"
+    ]
+  },
+  {
+    "name": "GSRISE-a-worker-seats-without-it",
+    "file": "game-server/src/roomWorker.js",
+    "old": "enforce, foes, vitals, foeSpells, heldSwings, rise, feel, passOpen: pass?.open ?? null });",
+    "new": "enforce, foes, vitals, foeSpells, heldSwings, feel, passOpen: pass?.open ?? null });",
+    "tests": [
+      "test/server/gameserver_rise.test.js"
+    ]
+  },
+  {
+    "name": "GSRISE-the-environment-unread",
+    "file": "game-server/src/gameServer.js",
+    "old": "  const rise = riseFromEnv(process.env.GS_RISE);\n",
+    "new": "  const rise = riseFromEnv('');\n",
+    "tests": [
+      "test/server/gameserver_rise.test.js"
+    ]
+  },
+  {
+    "name": "GSRISE-refuse-unless-told",
+    "file": "game-server/src/gameServer.js",
+    "old": "export function riseFromEnv(raw) {\n  if (raw == null || raw === '') return 'log';\n",
+    "new": "export function riseFromEnv(raw) {\n  if (raw == null || raw === '') return 'refuse';\n",
+    "tests": [
+      "test/server/gameserver_rise.test.js"
+    ]
+  },
+  {
+    "name": "GSRISE-any-word-for-the-setting",
+    "file": "game-server/src/gameServer.js",
+    "old": "  if (!RISE_MODES.includes(raw)) throw new Error(`GS_RISE must be one of ${RISE_MODES.join(', ')}: ${raw}`);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_rise.test.js"
+    ]
+  },
+  {
+    "name": "GSRISE-the-start-line-says-the-other",
+    "file": "game-server/src/gameServer.js",
+    "old": "rises with no reason ${rise === 'refuse' ? 'refused' : 'logged'}`;",
+    "new": "rises with no reason ${rise === 'refuse' ? 'logged' : 'refused'}`;",
+    "tests": [
+      "test/server/gameserver_rise.test.js"
+    ]
+  },
+  {
+    "name": "GSRISE-the-start-line-silent",
+    "file": "game-server/src/gameServer.js",
+    "old": "${foes ? foesWord({ vitals, foeSpells, heldSwings, rise }) : ''}",
+    "new": "${foes ? ', running dungeon foes' : ''}",
+    "tests": [
+      "test/server/gameserver_rise.test.js"
+    ]
+  },
+  {
+    "name": "GSRISE-page-a-respawn-out-says-it-rose",
+    "file": "src/scenes/gsVitalsHost.js",
+    "old": "      if ((modes?.mode ?? null) === fellIn) roseAt = nowMs;\n",
+    "new": "      roseAt = nowMs;\n",
+    "tests": [
+      "test/server/gameserver_rise.test.js"
+    ]
+  },
+  {
+    "name": "GSRISE-page-where-it-fell-is-where-it-lies-now",
+    "file": "src/scenes/gsVitalsHost.js",
+    "old": "      if (!fell) fellIn = modes?.mode ?? null;\n",
+    "new": "      fellIn = modes?.mode ?? null;\n",
+    "tests": [
+      "test/server/gameserver_rise.test.js"
+    ]
+  },
+  {
+    "name": "GSRISE-page-no-rise-said-at-all",
+    "file": "src/scenes/gsVitalsHost.js",
+    "old": "      if ((modes?.mode ?? null) === fellIn) roseAt = nowMs;\n",
+    "new": "      if ((modes?.mode ?? null) !== fellIn) roseAt = nowMs;\n",
+    "tests": [
+      "test/server/gameserver_rise.test.js"
+    ]
+  },
+  {
+    "name": "GSRISE-a-rise-weighed-where-health-is-only-measured",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    if (!this.enforce) return false;\n    if (L.unrisenAt == null) {\n",
+    "new": "    if (L.unrisenAt == null) {\n",
     "tests": [
       "test/server/gameserver_rise.test.js"
     ]

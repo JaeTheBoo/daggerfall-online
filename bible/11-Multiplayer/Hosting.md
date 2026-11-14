@@ -230,6 +230,9 @@ a later run keeps it. With none there, `page`.
 `GS_HELD_SWINGS` says who decides when a held foe swings, in a cell and a building: `page`, `log` or `server`
 (`Server-Combat.md`, The clock of a held foe's blows). The script writes it the same way: only when named.
 
+`GS_RISE` says what a dead player's rise in place meets when the game server knows no reason for it: `log` or
+`refuse` (`Server-Combat.md`, A rise with no reason). The script writes it the same way. With none there, `log`.
+
 Under `GS_FOES=1`, as the server reads it, `betaConfigs.mjs` also writes the relay's `GAME_SERVER_FOES`, the
 server's public address (`BETA_GS`). The relay then hands no client the layout foes of a dungeon the server builds,
 and names the server in each welcome so every page joins it (`Server-Combat.md`). Live sets no `GAME_SERVER_FOES`.
