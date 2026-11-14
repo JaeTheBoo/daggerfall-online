@@ -17,7 +17,7 @@ import { layerPath } from '../../../src/systems/studioArt/forgeLayers.js';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const STUDIO = join(root, 'public', 'art', 'studio');
 const BODIES = ['male', 'female'];
-const DAGGERS = Object.keys(LOOKS.bodies.male.layers).filter((layer) => layer.startsWith('dagger_'));
+const DAGGERS = Object.keys(LOOKS.bodies.male.layers).filter((layer) => layer.startsWith('dagger_') && !layer.endsWith('_l'));   // the right hand's: a pair's left is forge_agility's
 const metalOf = (layer) => layer[7].toUpperCase() + layer.slice(8);
 /** A metal's first-person frames' suffix: steel's are the frames every dagger shares, the rest named for the metal. */
 const framesOf = (layer) => (metalOf(layer) === 'Steel' ? '' : `_${metalOf(layer)}`);

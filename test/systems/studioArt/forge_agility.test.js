@@ -93,7 +93,7 @@ test('AG5: both fists close in the held moves, where a pair\'s second blade and 
     const drawn = LOOKS.bodies[body].layers;
     for (const move of HELD) assert.ok(drawn.sword_l?.includes(move), `${body}: the second blade in ${move}`);
     // a pair's left weapon is its own: each metal's sword, short sword, dagger and mace, as the right holds it
-    for (const layer of Object.keys(drawn).filter((l) => /^(sword|dagger|mace)_[a-z]+(_short)?$/.test(l))) {
+    for (const layer of Object.keys(drawn).filter((l) => /^(sword|dagger|mace)_[a-z]+(_short)?$/.test(l) && !l.endsWith('_l'))) {
       for (const move of [...HELD, 'twinguard', 'twinmarch', 'twinslash']) assert.ok(drawn[`${layer}_l`]?.includes(move), `${body}: ${layer} in the left fist, ${move}`);
     }
     assert.deepEqual([...(drawn.torch_l ?? [])].sort(), torch.filter((a) => LOOKS.bodies[body].anims[a]).sort(), `${body}: the torch in its moves`);
