@@ -2258,7 +2258,44 @@
   ]
  },
  "bracerun": {
-  "ee813d5095cc": []
+  "ee813d5095cc": [
+   "back_plate",
+   "boots_dwarven",
+   "boots_fighters",
+   "boots_leather",
+   "boots_orcish",
+   "boots_thieves",
+   "brassiere",
+   "casual_cloak_hooded_skirted",
+   "cuirass_elven",
+   "cuirass_knights",
+   "cuirass_mithril",
+   "cuirass_steel",
+   "evening_gown_drape",
+   "formal_cloak_hooded_skirted",
+   "hair_long",
+   "hair_tails",
+   "hood",
+   "long_skirt_drape",
+   "long_skirt_slit",
+   "mage_loincloth",
+   "mage_loincloth_drape",
+   "priest_robes",
+   "sash",
+   "sheath_bow_short_steel",
+   "sheath_crossbow_silver",
+   "sheath_crossbow_steel_kite",
+   "sheath_dagger_mithril_l",
+   "sheath_dagger_orcish",
+   "sheath_pistolet_l",
+   "sheath_staff_daedric",
+   "sheath_thunderlock",
+   "slung_shield_buckler_daedric",
+   "slung_shield_kite_plain",
+   "slung_shield_round_dwarven",
+   "slung_shield_tower_adamantium",
+   "toga_drape"
+  ]
  },
  "braceshot": {
   "e87747f68c34": [
@@ -8563,7 +8600,43 @@
   ]
  },
  "gunrun": {
-  "dae74c99e4c9": []
+  "dae74c99e4c9": [
+   "back_plate",
+   "boots_dwarven",
+   "boots_fighters",
+   "boots_leather",
+   "boots_orcish",
+   "boots_thieves",
+   "brassiere",
+   "casual_cloak_hooded_skirted",
+   "crossbow_dwarven",
+   "cuirass_elven",
+   "cuirass_knights",
+   "cuirass_mithril",
+   "cuirass_steel",
+   "evening_gown_drape",
+   "formal_cloak_hooded_skirted",
+   "hair_long",
+   "hair_tails",
+   "hood",
+   "long_skirt_drape",
+   "long_skirt_slit",
+   "mage_loincloth",
+   "mage_loincloth_drape",
+   "priest_robes",
+   "sash",
+   "sheath_bow_short_steel",
+   "sheath_crossbow_silver",
+   "sheath_crossbow_steel_kite",
+   "sheath_dagger_orcish",
+   "sheath_staff_daedric",
+   "sheath_thunderlock",
+   "slung_shield_buckler_daedric",
+   "slung_shield_kite_plain",
+   "slung_shield_round_dwarven",
+   "slung_shield_tower_adamantium",
+   "toga_drape"
+  ]
  },
  "gunshot": {
   "b4bc1bf069fc": [
@@ -16530,7 +16603,44 @@
   ]
  },
  "pistolrun": {
-  "c8cb06555b83": []
+  "c8cb06555b83": [
+   "back_plate",
+   "boots_dwarven",
+   "boots_fighters",
+   "boots_leather",
+   "boots_orcish",
+   "boots_thieves",
+   "brassiere",
+   "casual_cloak_hooded_skirted",
+   "cuirass_elven",
+   "cuirass_knights",
+   "cuirass_mithril",
+   "cuirass_steel",
+   "evening_gown_drape",
+   "formal_cloak_hooded_skirted",
+   "hair_long",
+   "hair_tails",
+   "hood",
+   "long_skirt_drape",
+   "long_skirt_slit",
+   "mage_loincloth",
+   "mage_loincloth_drape",
+   "priest_robes",
+   "sash",
+   "sheath_bow_short_steel",
+   "sheath_crossbow_silver",
+   "sheath_crossbow_steel_kite",
+   "sheath_dagger_mithril_l",
+   "sheath_dagger_orcish",
+   "sheath_pistolet_l",
+   "sheath_staff_daedric",
+   "sheath_thunderlock",
+   "slung_shield_buckler_daedric",
+   "slung_shield_kite_plain",
+   "slung_shield_round_dwarven",
+   "slung_shield_tower_adamantium",
+   "toga_drape"
+  ]
  },
  "pistolshot": {
   "6fc7b2d3b303": [

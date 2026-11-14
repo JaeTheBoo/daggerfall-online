@@ -2218,7 +2218,44 @@
   ]
  },
  "bracerun": {
-  "cdc212493a0a": []
+  "cdc212493a0a": [
+   "casual_cloak_drape",
+   "casual_pants",
+   "champion_straps",
+   "eodoric_drape",
+   "face_chain",
+   "face_ebony",
+   "face_hooded_argonian",
+   "face_iron",
+   "face_mages",
+   "face_silver",
+   "formal_cloak_drape",
+   "formal_tunic_drape",
+   "gauntlets_dwarven",
+   "gauntlets_fighters",
+   "gauntlets_leather",
+   "gauntlets_orcish",
+   "gauntlets_thieves",
+   "helm",
+   "loincloth",
+   "mage_robes",
+   "pauldrons_brotherhood",
+   "plain_robes_drape",
+   "sheath_bow_long_daedric",
+   "sheath_crossbow_dwarven_round",
+   "sheath_crossbow_iron",
+   "sheath_dagger_adamantium",
+   "sheath_dagger_daedric_l",
+   "sheath_dagger_elven_l",
+   "sheath_pistolet",
+   "sheath_staff_ebony",
+   "shirt_long_v",
+   "slung_shield_buckler_ebony",
+   "slung_shield_kite_daedric",
+   "slung_shield_round_silver",
+   "slung_shield_tower_dwarven",
+   "strapless_dress_drape"
+  ]
  },
  "braceshot": {
   "ef9403cf45c8": [
@@ -8419,7 +8456,43 @@
   ]
  },
  "gunrun": {
-  "a6e75af7622a": []
+  "a6e75af7622a": [
+   "casual_cloak_drape",
+   "casual_pants",
+   "champion_straps",
+   "crossbow_dwarven",
+   "eodoric_drape",
+   "face_chain",
+   "face_ebony",
+   "face_hooded_argonian",
+   "face_iron",
+   "face_mages",
+   "face_silver",
+   "formal_cloak_drape",
+   "formal_tunic_drape",
+   "gauntlets_dwarven",
+   "gauntlets_fighters",
+   "gauntlets_leather",
+   "gauntlets_orcish",
+   "gauntlets_thieves",
+   "helm",
+   "loincloth",
+   "mage_robes",
+   "pauldrons_brotherhood",
+   "plain_robes_drape",
+   "sheath_bow_long_daedric",
+   "sheath_crossbow_dwarven_round",
+   "sheath_crossbow_iron",
+   "sheath_dagger_adamantium",
+   "sheath_pistolet",
+   "sheath_staff_ebony",
+   "shirt_long_v",
+   "slung_shield_buckler_ebony",
+   "slung_shield_kite_daedric",
+   "slung_shield_round_silver",
+   "slung_shield_tower_dwarven",
+   "strapless_dress_drape"
+  ]
  },
  "gunshot": {
   "220a6c226574": [
@@ -16256,7 +16329,44 @@
   ]
  },
  "pistolrun": {
-  "02a96a42c8e5": []
+  "02a96a42c8e5": [
+   "casual_cloak_drape",
+   "casual_pants",
+   "champion_straps",
+   "eodoric_drape",
+   "face_chain",
+   "face_ebony",
+   "face_hooded_argonian",
+   "face_iron",
+   "face_mages",
+   "face_silver",
+   "formal_cloak_drape",
+   "formal_tunic_drape",
+   "gauntlets_dwarven",
+   "gauntlets_fighters",
+   "gauntlets_leather",
+   "gauntlets_orcish",
+   "gauntlets_thieves",
+   "helm",
+   "loincloth",
+   "mage_robes",
+   "pauldrons_brotherhood",
+   "plain_robes_drape",
+   "sheath_bow_long_daedric",
+   "sheath_crossbow_dwarven_round",
+   "sheath_crossbow_iron",
+   "sheath_dagger_adamantium",
+   "sheath_dagger_daedric_l",
+   "sheath_dagger_elven_l",
+   "sheath_pistolet",
+   "sheath_staff_ebony",
+   "shirt_long_v",
+   "slung_shield_buckler_ebony",
+   "slung_shield_kite_daedric",
+   "slung_shield_round_silver",
+   "slung_shield_tower_dwarven",
+   "strapless_dress_drape"
+  ]
  },
  "pistolshot": {
   "5992f291949f": [
