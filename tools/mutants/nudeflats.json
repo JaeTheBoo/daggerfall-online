@@ -2,8 +2,8 @@
   {
     "name": "NUDEFLATS-setting-ignored",
     "file": "src/characters/nudeFlats.js",
-    "old": "  const [drawnArchive, drawnRecord] = standIn && !(show ?? showNudity()) ? [standIn[0], standIn[1]] : [archive, record];",
-    "new": "  const [drawnArchive, drawnRecord] = standIn ? [standIn[0], standIn[1]] : [archive, record];",
+    "old": "  const drawn = standIn && !(show ?? showNudity()) ? [standIn[0], standIn[1]] : [archive, record];",
+    "new": "  const drawn = standIn ? [standIn[0], standIn[1]] : [archive, record];",
     "tests": [
       "test/formats/nudeflats.test.js"
     ]

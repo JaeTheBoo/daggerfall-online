@@ -120,6 +120,9 @@ test('RIDE-HANDS the loader: every rein, and the set\'s fists dyed as the fists\
   assert.equal(await loadRideHandsArt(palette, recorder().renderer, null, { fetchArt: async (f) => { if (f.includes('REIN_')) throw new Error('404'); return f; }, decode: async () => canvasPic() }), null, 'a rein missing: none');
   assert.equal(await loadRideHandsArt(palette, recorder().renderer, null, { fetchArt: async (f) => f, decode: async () => ({ width: 3, height: 3, data: new Uint8Array(36) }) }), null, 'not the canvas: none');
   assert.equal(await loadRideHandsArt(null, renderer, null), null);
+  const asked = [];
+  assert.equal(await loadRideHandsArt(palette, recorder().renderer, IRON, { fetchArt: async (f) => (asked.push(f), f), decode: async () => canvasPic(), on: () => false }), null, 'the DFO Online art switch off: none');
+  assert.deepEqual(asked, [], 'and nothing of the forge\'s fetched');
 });
 
 test('RIDE-HANDS the busy hands: a weapon takes the main hand, a light or a shield the other, a pair or a spell both', () => {
@@ -169,12 +172,19 @@ test('RIDE-HANDS the draw: each free hand\'s rein and then its fist, on the ride
   drawn.length = 0;
   noteHandsBusy({ right: false, left: false });
   assert.equal(hands.draw(rideRect, { width: 64, height: 64 }, walk, undefined), false, 'the classic picture has no hands');
+  let asked = 0;
+  const unforged = createRideHands({ renderer, palette, load: async () => (asked++, art) });
+  for (let i = 0; i < 3; i++) {
+    assert.equal(unforged.draw(rideRect, { width: 64, height: 64, records: ['ride:MRED00I0.CFA:1#over1.0'] }, walk, undefined), false);
+    await new Promise((r) => setTimeout(r, 0));
+  }
+  assert.equal(asked, 0, 'over Daggerfall\'s picture, the player\'s or a mod\'s, the hands are never even loaded');
   assert.equal(hands.draw(rideRect, { ...ride, records: ['ride:art/ride/CART_stand-0.png'] }, { strip: 'stand', k: 0, turn: '', key: 'stand-0' }, undefined), true, 'the forged cart takes them as the ride does');
 });
 
 test('RIDE-HANDS the wiring: the weapon\'s rig says which hands it takes, and the mount draws the reins over its ride', () => {
   const rig = rd('src/combat/weapon/weaponRig.js').toString();
-  assert.match(rig, /const handsBusyNow = \(\) => handsBusyOf\(\{\n\s*arm: fpArm\.active\(\) \|\| eotbHidesWeapon\(\),\n\s*weapon: shown\(\)/, 'the arm in both hands takes both reins');
+  assert.match(rig, /const handsBusyNow = \(\) => handsBusyOf\(\{\n\s*arm: fpArm\.active\(\) \|\| eotbHidesWeapon\(\)[^,\n]*,\n\s*weapon: shown\(\)/, 'the arm in both hands takes both reins');
   assert.match(rig, /bowArrowGuard\(\);\n\s*noteHandsBusy\(handsBusyNow\(\)\);/, 'said at the top of every draw, before any way out of it');
   const mount = rd('src/player/mountRig.js').toString();
   assert.match(mount, /motion\.step\(dt, \{ frame: r\.frame, standing: !!player\.standing, yaw: lookYaw\?\.\(\) \?\? null, paused: ridePaused, walking: !!player\.rideWalking \}\)/, 'the animator\'s frame, its clock');

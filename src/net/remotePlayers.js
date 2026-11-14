@@ -23,6 +23,7 @@
 import { forgeMovesArchive, forgeMoveView, hasForgeMove } from '../systems/studioArt/forgeMoves.js';
 import { studioPaints } from '../systems/studioArt/studioArt.js';
 import { personArchive } from '../systems/studioArt/forgePeople.js';   // a fallen player lies in the forge's dress of their kit
+import { ownArtCovers, ownArtDraws } from '../systems/studioArt/forgeYields.js';   // the player's own art and a mod's outrank the forge's
 import { holdDressed, dressedLookOf } from '../systems/studioArt/forgeDressed.js';
 import { personMove } from '../systems/studioArt/forgePersonLook.js';
 import { composePaperDollPixels } from '../ui/paperDoll.js';
@@ -103,22 +104,34 @@ export const CORPSES_MAX = 32;
 /** RESURRECT1: how near a body (scene metres, on the ground) a player stands to be the one lying there - the rise rule's
  *  reach, and an introduction's test for a body already laid (AUDIT ONLINE 3, the second read: `peerDeath`). */
 export const CORPSE_SAME_M = 2.5;
+/** A look's class body: the archive its class sprite is drawn from, and the class's classic corpse, else the Thief's
+ *  (the class sprite's default). @param {any} look */
+export function classBodyOf(look) {
+  const basics = ENEMY_BASICS[classMobileType(look?.class)];
+  const archive = look?.gender === 'female' && basics?.femaleTexture ? basics.femaleTexture : basics?.maleTexture ?? null;
+  return { archive, corpse: basics?.corpseTexture ?? ENEMY_BASICS[THIEF_MOBILE_TYPE]?.corpseTexture ?? null };
+}
+/** Whether the player's own art or a mod draws a look's class body - its archive or its corpse - so the forge's dress
+ *  and fall step aside for it (systems/studioArt/forgeYields.js). @param {any} look */
+export function ownArtDrawsBody(look) {
+  const { archive, corpse } = classBodyOf(look);
+  return ownArtCovers(archive) || (!!corpse && ownArtDraws(corpse.archive, corpse.record));
+}
 /** The corpse row for a look: its class sprite's own body lying fallen where the studio forged it (forgeMoves.js), else
- *  the class's classic corpse, else the Thief's (the class sprite's default). @param {any} look @param {any[]} [worn] */
+ *  the class's classic corpse (classBodyOf). @param {any} look @param {any[]} [worn] */
 export function corpseTextureFor(look, worn = studioPaints()) {
-  const t = classMobileType(look?.class) ?? THIEF_MOBILE_TYPE;
-  const basics = ENEMY_BASICS[t];
-  const archive = look?.gender === 'female' && basics?.femaleTexture ? basics.femaleTexture : basics?.maleTexture;
-  if (archive != null && hasForgeMove(archive, 'fallen', worn))
+  const { archive, corpse } = classBodyOf(look);
+  if (archive != null && hasForgeMove(archive, 'fallen', worn) && !ownArtDrawsBody(look))
     return { archive: forgeMovesArchive(archive), record: forgeMoveView('fallen', 0).record };
-  return basics?.corpseTexture ?? ENEMY_BASICS[THIEF_MOBILE_TYPE]?.corpseTexture ?? null;
+  return corpse;
 }
 /** A fallen player in the forge's dress of their kit (systems/studioArt/forgePersonLook.js): their look's own fall from
  *  the front, the weapon worn where they died with it put away, their hands as they last stood (`how`, peerDressHow),
- *  so it is the look they walked in; null where the forge has no whole look of the kit.
+ *  so it is the look they walked in; null where the forge has no whole look of the kit, or where the player's own art
+ *  or a mod draws their class body (ownArtDrawsBody).
  *  @param {any} look @param {boolean} [sheathed] @param {{ lead?: string, paired?: boolean }} [how] */
 export function dressedCorpseOf(look, sheathed = true, how = {}, archiveOf = personArchive) {
-  if (!look || typeof look !== 'object') return null;
+  if (!look || typeof look !== 'object' || ownArtDrawsBody(look)) return null;
   const got = archiveOf(peerPerson(look, how));
   if (!got) return null;
   const dressed = dressedLookOf(got.archive);
@@ -1008,8 +1021,9 @@ export class RemotePlayers {
       // sprite, its rider in the art, whatever the 'Other players' card says (a build without the dragon: as before)
       const mobileType = beast ? (beast === 2 ? MOBILE_TYPES.Wereboar : MOBILE_TYPES.Werewolf) : peer.shown.rd === POSE_RIDE.Dragon && ENEMY_BASICS[DWARVEN_DRAGON_ID] ? DWARVEN_DRAGON_ID : spritesOn && peer.look ? classMobileType(peer.look.class) : null;
       const bundle = mobileType != null && ENEMY_BASICS[mobileType] ? this._mobileFor(peer.id, mobileType, peer.look?.gender === 'female' ? 'female' : 'male', mobileType === DWARVEN_DRAGON_ID ? dragonArchiveOf(peer.shown.rc) : null) : null;
-      // a person on foot in the forge's dress of their kit, once its look is composed; a beast and a rider as ever
-      const dressed = spritesOn && peer.look && !beast && !peer.shown.rd ? this._dress.shownFor(peer, peerDressHow(peer.look, peer.shown))?.made ?? null : null;
+      // a person on foot in the forge's dress of their kit, once its look is composed; a beast and a rider as ever, and
+      // the class sprite where the player's own art or a mod draws it
+      const dressed = spritesOn && peer.look && !beast && !peer.shown.rd && !ownArtCovers(classBodyOf(peer.look).archive) ? this._dress.shownFor(peer, peerDressHow(peer.look, peer.shown))?.made ?? null : null;
       const drawn = dressed ?? bundle;
       if (drawn && typeof drawn.then !== 'function') { this._syncMobilePeer(peer, drawn, toScene, dt, view ?? eye, veil); continue; }   // AUDIT CAPE-CARD A1: turned to the camera that draws it
       // BEAST-PEER (2026-09-26, Mac: "Wereform uses daggerfall paperdoll when others see you transform"): A BEAST IS

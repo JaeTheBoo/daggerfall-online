@@ -109,7 +109,7 @@ test('CAST-FORGE the loader takes every record\'s layers, garments first, or non
   assert.equal(await loadCastForgeArt(palette, d.renderer, 9, d), null, 'an element with no light');
 });
 
-test('CAST-FORGE the classic hands stand at once; the forge\'s are laid over them once every frame is in, never half', async () => {
+test('CAST-FORGE the classic hands stand at once; the forge\'s are laid over them once every frame is in, never half, and never with the forge\'s art off', async () => {
   const d = doors();
   // a plain casting CIF: six single-frame records of the casting records' own sizes
   const bytes = () => {
@@ -130,6 +130,11 @@ test('CAST-FORGE the classic hands stand at once; the forge\'s are laid over the
   assert.equal(await attachCastForgeArt(art, palette, d.renderer, ELEMENT_TYPES.Poison, d), art);
   assert.equal(art.forged, true, 'then the forge\'s, on the same art the rig holds');
   assert.equal(art.records[5].layers.length, 3);
+  // the forge's art off: the classic hands, its frames never fetched
+  const unforged = await loadSpellCastArt(async () => bytes(), palette, d.renderer, ELEMENT_TYPES.Shock);
+  let fetched = 0;
+  await attachCastForgeArt(unforged, palette, d.renderer, ELEMENT_TYPES.Shock, { ...d, on: false, fetchArt: (file) => { fetched++; return d.fetchArt(file); } });
+  assert.ok(!unforged.forged && unforged.records.every((rec) => rec.tex) && fetched === 0, 'the forge\'s art off: the classic hands alone');
   const slow = await loadSpellCastArt(async () => bytes(), palette, d.renderer, ELEMENT_TYPES.Fire);
   attachCastForgeArt(slow, palette, d.renderer, ELEMENT_TYPES.Fire, { ...d, fetchArt: () => new Promise(() => {}) });
   await new Promise((res) => setTimeout(res, 0));

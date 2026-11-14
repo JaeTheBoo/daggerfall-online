@@ -2734,7 +2734,7 @@ features.eventBoard.note,"Una bacheca a sinistra dello schermo elenca gli eventi
 features.eventBoard.title,"Bacheca degli eventi"
 features.firstPersonLighting.note,"Ciò che tieni in prima persona prende la luce del punto in cui ti trovi: la tua arma, le mani che lanciano incantesimi, la torcia nell’altra mano e le braccia di Morrowind."
 features.firstPersonLighting.title,"Illuminazione in prima persona"
-features.forgeArt.note,"Le nostre nuove armi, armature e personaggi: le armi proprie di ogni metallo nelle tue mani e la gente vestita con ciò che indossa. Disattiva, appaiono come prima o come li disegna una mod di armi."
+features.forgeArt.note,"La nostra nuova grafica per armi, armature, persone, cavalli e attrezzi, in prima e terza persona. Le tue immagini e le mod che aggiungi si vedono sopra. Disattiva, vedi la grafica di Daggerfall, quella di una mod o la grafica semplice del gioco."
 features.forgeArt.title,"Grafica di DFO Online"
 features.grass.effect,"La quantità ha effetto al prossimo caricamento del mondo; lo stile subito."
 features.grass.full,"Piena"

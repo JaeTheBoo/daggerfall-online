@@ -19,6 +19,11 @@ timing are the mod's: `horse1..5.png` standing and `Walk.<view>-<frame>.png` wal
 `forge/horse/`. Each is fetched the first time it is asked for and snapped to the player's palette with no grain. A
 picture carries where its tack lies, so a coat dye moves the hide alone (`horseDyeOptions`).
 
+With the DFO Online art switch off, or when any of the forge's five standing views will not load, the horse is the
+mod's own 45 pictures (`vendor/horse-cart-and-cargo/Textures/`), fetched and dyed as the mod's always were: its tack
+told by colour. The pool picks once, by the standing views, and the walk frames are the same horse's
+(`src/scenes/horseCartPool.js`).
+
 **The runtime** (`src/systems/horse/horseCart.js`, `TrailingWagonRuntime`) runs five wagon modes and five horse modes:
 
 - **Riding the cart.** The wagon hangs on its shafts behind the rider (`hitchAxle`, `hitchedPoseStep` in
@@ -26,7 +31,7 @@ picture carries where its tack lies, so a coat dye moves the hide alone (`horseD
   showing by fullness (25, 50, 75, 90% of capacity).
 - **Dismounting** parks the wagon where its wheels stood, the horse hitched ahead. A parked wagon is a solid box,
   grounded by a two-wheel solve.
-- **The horse** is an eight-direction billboard of the forge's pictures (above). Talk mode makes a waiting horse follow (path
+- **The horse** is an eight-direction billboard of the forge's pictures, or the mod's own (above). Talk mode makes a waiting horse follow (path
   following, detours, stuck recovery, and optional evasion away from foes targeting the player) and a following one
   wait. Info mode names it (31 characters). Grab or Steal rides it or mounts the team.
 - **The team** is mounted by walking up to it, from the transport window's cart row, or with the quick-mount key; the
@@ -81,6 +86,6 @@ wagon arm and `StreamingWorld`. Departures, each this game's own:
 - `src/systems/wagon/wagon41214.js` - the classic wagon's pieces and cargo
 - `src/scenes/horseCartPool.js` - drawing, targets, colliders, peers' teams
 - `src/systems/horse/horseCartWire.js`, `src/net/peer/peerRiders.js` - online records and riders
-- `src/systems/horse/horseArt.js` - the horse's pictures, the forge's renders
+- `src/systems/horse/horseArt.js` - the horse's pictures, the forge's renders; the mod's own in `horseCartPool.js`
 - `test/systems/horse/hcc_scope.test.js` - the method ledger against the IL
 - `test/net/hcc_park.test.js`, `test/systems/horse/hcc_stale_park.test.js`, `test/scenes/audit_hcc_branch.test.js`

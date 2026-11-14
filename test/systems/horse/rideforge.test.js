@@ -341,6 +341,9 @@ test('RIDE-FORGE the loader: every frame snapped and dyed in the horse\'s look u
   assert.equal(await loadRideForgeArt(palette, recorder().renderer, 0, { fetchArt: async () => { throw new Error('404'); } }), null, 'a missing frame: none');
   assert.equal(await loadRideForgeArt(palette, recorder().renderer, 0, doors(async () => hide(106, 105))), null, 'a frame off the canvas: none');
   assert.equal(await loadRideForgeArt(null, recorder().renderer, 0, doors()), null, 'no palette: none');
+  const off = { ...doors(), on: () => false };
+  for (const how of [{}, { cart: true }, { bench: 'caravan' }, { touch: true }])
+    assert.equal(await loadRideForgeArt(palette, recorder().renderer, 0, { ...off, ...how }), null, `the DFO Online art switch off: none (${JSON.stringify(how)})`);
 });
 
 test('RIDE-FORGE the riding art: a horse takes the forged ride, the cart the forged cart, either whose frames fail Daggerfall\'s', async () => {

@@ -131,6 +131,21 @@ test('RUN-FORGE the loader takes the gauntlets\' set whole, else the leather glo
   assert.equal(fists.run.forged, true, 'laid on the fists\' art');
 });
 
+test('RUN-FORGE none laid with the forge\'s art off, nor on fists the player\'s own frames or a mod\'s draw: their jab runs (mutants: the switch unread; the own fists overlaid)', async () => {
+  for (const [fists, on, why] of [[{ records: [] }, false, 'the forge\'s art off'], [{ records: [], own: true }, true, 'the player\'s or a mod\'s fists']]) {
+    let asked = 0;
+    const d = doors();
+    const fetchArt = (file) => { asked++; return d.fetchArt(file); };
+    assert.equal(await attachRunArt(fists, palette, d.renderer, null, { ...d, fetchArt, on }), fists);
+    assert.equal(fists.run, undefined, why);
+    assert.equal(asked, 0, `${why}: never loaded`);
+  }
+  const fists = { records: [], own: false };
+  const d = doors();
+  await attachRunArt(fists, palette, d.renderer, null, { ...d, on: true });
+  assert.equal(fists.run?.forged, true, 'the game\'s own fists, the forge\'s art on: laid');
+});
+
 /** The fists' art as the running hands read it: each record's frames named, and the stride laid on it or not. */
 const fistArt = (run) => ({
   weaponType: WEAPON_TYPES.Melee,

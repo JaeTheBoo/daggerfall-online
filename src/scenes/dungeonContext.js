@@ -318,7 +318,7 @@ import { getPref } from '../systems/uiPrefs.js';
 import { createHostNpcBodies, npcBodiesOn } from '../characters/npcBodies.js';   // MWNPC5b: the foes in their Morrowind bodies
 import { isBodyFoe, foeActor, foeFx, foeId, foeSeed, applyWireLook, drawBodiesUnderWindow } from '../characters/foeBodies.js';
 import { createPopulationLane } from '../characters/npcBodies.js'; import { personActor } from '../characters/peopleBodies.js';   // MWNPC8b: the dungeon's standing people   // ENHANCED AI 3b: the Enhanced tab's switch
-import { raiseEnemyDeath, playRareDrop, pileBody, sayEnemyDied, corpseEntityName, mintCorpseMarker, corpseTextureOf, corpseFlatOf } from './corpseMarker.js';
+import { raiseEnemyDeath, playRareDrop, pileBody, sayEnemyDied, corpseEntityName, mintCorpseMarker, corpseTextureOf, corpseFlatOf, corpseSize } from './corpseMarker.js';
 import { createDungeonCorpsePrefabs } from './corpsePrefabHost.js';   // DEX5 / AUDIT DEX D11: a mod's corpse prefab - the dungeon's reach   // UL1: OnEnemyDeath; LR3: the drop chime; LOOT-STACK: a body as the loot window's tab; LOOT7-CHECK DUNGEON-DIED: the kill notice; L10N3e: a body's name as shown
 import { egFindStruck, egFindKill } from '../systems/eliteGates/egFind.js';   // EG-E3: the dungeon's find - a joiner's kill, asked by the joiner; PARTY-LOOT: a room's body's kill
 import { rollCorpseKit, capFoeLoot, summonedWord, summonedRecord, markSummoned } from '../systems/foeLootCap.js';   // KIT-ROLL: a foe's kit, laddered at its death by every body door; AUDIT 625 L5: a copy's cap; RPT1026-PROGRESS: and a summon's puppet bare on every machine
@@ -4375,7 +4375,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     // index, or the load's cut spliced it) - stand() marks it dead, and nothing could ever free a flat minted onto it.
     if (!foes.includes(f) || f.corpseDestroyed) return;   // DEX5b: ...nor a body a prefab destroyed while its art warmed (a copy told so at once)
     uploadRecord(flat.archive, flat.record);
-    const size = eliteCorpseSize(billboardSize(t, flat.record), f.entity);   // ELITE FOES: an elite's body lies a quarter larger
+    const size = corpseSize(flat, eliteCorpseSize(billboardSize(t, flat.record), f.entity));   // ELITE FOES: an elite's body lies a quarter larger; a side drawn mirrored falls mirrored
     // The billboard shader BOTTOM-anchors (position = base): the old
     // +h/2 was a center-anchor holdover and floated every corpse by
     // half its height (C11 audit 08-17; the static-flat path shifts

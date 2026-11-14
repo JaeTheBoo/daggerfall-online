@@ -1,0 +1,147 @@
+[
+  {
+    "name": "FORGE-PRECEDENCE-the-forge-first",
+    "file": "src/systems/riding.js",
+    "old": "if ((mode === TRANSPORT_MODES.Horse || mode === TRANSPORT_MODES.Cart) && !overs.some(Boolean)) {",
+    "new": "if (mode === TRANSPORT_MODES.Horse || mode === TRANSPORT_MODES.Cart) {",
+    "tests": [
+      "test/systems/replacements_aurum.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-PRECEDENCE-the-mount-looks-exception-dropped",
+    "file": "src/systems/riding.js",
+    "old": "const own = !wearsMountLook(c); // a mount look bought with Aurum dyes the game's horse, never the player's",
+    "new": "const own = true;",
+    "tests": [
+      "test/systems/replacements_aurum.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-PRECEDENCE-the-ride-switch-unread",
+    "file": "src/systems/horse/rideForge.js",
+    "old": "if (!renderer || !palette || !on()) return null;",
+    "new": "if (!renderer || !palette) return null;",
+    "tests": [
+      "test/systems/replacements_aurum.test.js",
+      "test/systems/horse/rideforge.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-PRECEDENCE-the-hands-loaded-over-any-ride",
+    "file": "src/systems/horse/rideHands.js",
+    "old": "if (!ride?.forged || !shot?.key) return false;\n      want(armour);",
+    "new": "want(armour);\n      if (!ride?.forged || !shot?.key) return false;",
+    "tests": [
+      "test/systems/horse/ridehands.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-PRECEDENCE-the-hands-switch-unread",
+    "file": "src/systems/horse/rideHands.js",
+    "old": "if (!renderer || !palette || !on()) return null;",
+    "new": "if (!renderer || !palette) return null;",
+    "tests": [
+      "test/systems/horse/ridehands.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-PRECEDENCE-the-cart-horse-switch-unread",
+    "file": "src/scenes/horseCartPool.js",
+    "old": "const horseFrom = () => (_horseFrom ??= forgeOn()",
+    "new": "const horseFrom = () => (_horseFrom ??= true",
+    "tests": [
+      "test/systems/horse/hcc_pool.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-PRECEDENCE-the-mods-horse-dropped",
+    "file": "src/scenes/horseCartPool.js",
+    "old": "const pics = stills ?? await Promise.all(stillFiles.map(modPx));",
+    "new": "const pics = stills ?? await Promise.all(stillFiles.map(forgePx));",
+    "tests": [
+      "test/systems/horse/hcc_pool.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-PRECEDENCE-the-walk-not-the-views-horse",
+    "file": "src/scenes/horseCartPool.js",
+    "old": "jobs.push((forged ? forgePx : modPx)(horseWalkFile(v, f))",
+    "new": "jobs.push(forgePx(horseWalkFile(v, f))",
+    "tests": [
+      "test/systems/horse/hcc_pool.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-PRECEDENCE-the-forges-dye-on-the-mods",
+    "file": "src/scenes/horseCartPool.js",
+    "old": "const dyeOptions = (px, view) => (_forgedHorse ? horseDyeOptions(px, view) : { view });",
+    "new": "const dyeOptions = (px, view) => horseDyeOptions(px, view);",
+    "tests": [
+      "test/systems/horse/hcc_pool.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-PRECEDENCE-the-preview-switch-unread",
+    "file": "src/ui/mountPreview.js",
+    "old": "if (!(await either(forgeOn))) return null;",
+    "new": "",
+    "tests": [
+      "test/ui/storefront_audit2_fx_stage.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-PRECEDENCE-the-preview-mods-view-dropped",
+    "file": "src/ui/mountPreview.js",
+    "old": "forge().then(async (got) => got ?? { art: await either(modPicture), how: 'mod' })",
+    "new": "forge().then(async (got) => got ?? { art: null, how: 'mod' })",
+    "tests": [
+      "test/ui/storefront_audit2_fx_stage.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-PRECEDENCE-the-forges-marks-on-the-mods-view",
+    "file": "src/ui/mountPreview.js",
+    "old": "marks = how === 'mod' ? MOUNT_PREVIEW_MOD_MARKS : MOUNT_PREVIEW_MARKS;",
+    "new": "marks = MOUNT_PREVIEW_MARKS;",
+    "tests": [
+      "test/ui/storefront_audit2_fx_stage.test.js"
+    ]
+  },
+  {
+    "name": "HORSE-PETS-the-save-unwritten",
+    "file": "src/systems/horse/horsePets.js",
+    "old": "getSaveData: horsePetsRecord,",
+    "new": "getSaveData: () => ({}),",
+    "tests": [
+      "test/systems/horse/horsetouch.test.js"
+    ]
+  },
+  {
+    "name": "HORSE-PETS-the-record-unread",
+    "file": "src/systems/horse/horsePets.js",
+    "old": "  restoreSaveData: (rec) => {\n    _pets = readHorsePets(rec);",
+    "new": "  restoreSaveData: (rec) => {\n    _pets = readHorsePets(null);",
+    "tests": [
+      "test/systems/horse/horsetouch.test.js"
+    ]
+  },
+  {
+    "name": "HORSE-PETS-a-bad-row-kept",
+    "file": "src/systems/horse/horsePets.js",
+    "old": "&& typeof minute === 'number' && Number.isFinite(minute))\n      out.set(seed, minute);",
+    "new": ")\n      out.set(seed, minute);",
+    "tests": [
+      "test/systems/horse/horsetouch.test.js"
+    ]
+  },
+  {
+    "name": "HORSE-PETS-the-seeds-bound-unread",
+    "file": "src/systems/horse/horsePets.js",
+    "old": "if (/^\\d{1,5}$/.test(key) && seed <= SEED_MAX && typeof minute",
+    "new": "if (/^\\d{1,5}$/.test(key) && typeof minute",
+    "tests": [
+      "test/systems/horse/horsetouch.test.js"
+    ]
+  }
+]

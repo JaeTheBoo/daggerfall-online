@@ -1,0 +1,219 @@
+[
+  {
+    "name": "FORGE-YIELDS-the-players-pictures-unread",
+    "file": "src/systems/studioArt/forgeYields.js",
+    "old": "  const covered = playerCovers(a) || hasDfmodGround(a, MOBILE_RECORDS);",
+    "new": "  const covered = hasDfmodGround(a, MOBILE_RECORDS);",
+    "tests": [
+      "test/systems/studioArt/forge_yields.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-YIELDS-the-mods-unread",
+    "file": "src/systems/studioArt/forgeYields.js",
+    "old": "  const covered = playerCovers(a) || hasDfmodGround(a, MOBILE_RECORDS);",
+    "new": "  const covered = playerCovers(a);",
+    "tests": [
+      "test/systems/studioArt/forge_yields.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-YIELDS-kept-past-a-change",
+    "file": "src/systems/studioArt/forgeYields.js",
+    "old": "  if (held?.at === at) return held.covered;",
+    "new": "  if (held) return held.covered;",
+    "tests": [
+      "test/systems/studioArt/forge_yields.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-YIELDS-the-stand-dressed",
+    "file": "src/characters/enemy/foeWeapon.js",
+    "old": "composes(archive) && !ownArtCovers(archive) ? dress(archive, entity)",
+    "new": "composes(archive) ? dress(archive, entity)",
+    "tests": [
+      "test/systems/studioArt/forge_yields.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-YIELDS-the-billboard-moved",
+    "file": "src/characters/enemy/foeWeapon.js",
+    "old": "  const kept = ownArtCovers(from);",
+    "new": "  const kept = false;",
+    "tests": [
+      "test/systems/studioArt/forge_yields.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-YIELDS-the-breath-played",
+    "file": "src/characters/enemy/foeOwnMoves.js",
+    "old": "own == null || ownArtCovers(base) || !hasForgeMove",
+    "new": "own == null || !hasForgeMove",
+    "tests": [
+      "test/systems/studioArt/forge_yields.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-YIELDS-the-fall-ignores-the-class",
+    "file": "src/scenes/corpseMarker.js",
+    "old": "    !hasForgeMove(archive, move, worn) ||\n    ownArtCovers(foe?.mobileArchive ?? foe?.archive) ||\n",
+    "new": "    !hasForgeMove(archive, move, worn) ||\n",
+    "tests": [
+      "test/systems/studioArt/forge_yields.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-YIELDS-the-fall-ignores-the-corpse",
+    "file": "src/scenes/corpseMarker.js",
+    "old": "    ownArtCovers(foe?.mobileArchive ?? foe?.archive) ||\n    (classic && ownArtDraws(classic.archive, classic.record))\n",
+    "new": "    ownArtCovers(foe?.mobileArchive ?? foe?.archive)\n",
+    "tests": [
+      "test/systems/studioArt/forge_yields.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-YIELDS-the-fallen-dress-kept",
+    "file": "src/net/remotePlayers.js",
+    "old": "typeof look !== 'object' || ownArtDrawsBody(look)) return null;",
+    "new": "typeof look !== 'object') return null;",
+    "tests": [
+      "test/systems/studioArt/forge_yields.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-YIELDS-the-forged-fall-kept",
+    "file": "src/net/remotePlayers.js",
+    "old": "hasForgeMove(archive, 'fallen', worn) && !ownArtDrawsBody(look))",
+    "new": "hasForgeMove(archive, 'fallen', worn))",
+    "tests": [
+      "test/systems/studioArt/forge_yields.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-YIELDS-the-dress-first",
+    "file": "src/player/eyeOfTheBeholder/eotbSprite.js",
+    "old": "(!wearsMountLook(own.horse) && hasPlayerReplacement(own.archive, own.record, own.frame))",
+    "new": "false",
+    "tests": [
+      "test/systems/studioArt/forge_yields.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-YIELDS-the-class-look-never-gated",
+    "file": "src/systems/studioArt/forgeLayers.js",
+    "old": "yields: true, gate: kept,",
+    "new": "yields: true,",
+    "tests": [
+      "test/systems/studioArt/forge_yields.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-YIELDS-the-class-look-never-yields",
+    "file": "src/systems/studioArt/forgeLayers.js",
+    "old": "yields: true, gate: kept,",
+    "new": "gate: kept,",
+    "tests": [
+      "test/systems/studioArt/forge_yields.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-YIELDS-the-dungeon-never-mirrored",
+    "file": "src/scenes/dungeonContext.js",
+    "old": "const size = corpseSize(flat, eliteCorpseSize(",
+    "new": "const size = (eliteCorpseSize(",
+    "tests": [
+      "test/systems/studioArt/forge_yields.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-YIELDS-the-mirror-lost",
+    "file": "src/scenes/corpseMarker.js",
+    "old": "(flat?.flip && size ? { ...size, w: -size.w } : size)",
+    "new": "(size)",
+    "tests": [
+      "test/systems/studioArt/forge_yields.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-YIELDS-the-people-door-never-asks",
+    "file": "src/systems/studioArt/forgeStanding.js",
+    "old": "  if (!kind || ownArtDraws(drawn[0], drawn[1])) return null;",
+    "new": "  if (!kind) return null;",
+    "tests": [
+      "test/systems/studioArt/forge_people.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-YIELDS-the-flat-born-asked",
+    "file": "src/characters/nudeFlats.js",
+    "old": "  return forgedPerson(who, archive, record, drawn) ?? drawn;",
+    "new": "  return forgedPerson(who, archive, record) ?? drawn;",
+    "tests": [
+      "test/systems/studioArt/forge_people.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-ART-the-doll-left-on",
+    "file": "src/systems/studioArt/studioArt.js",
+    "old": "|layers|doll|torches|horse|lantern|own)$/;",
+    "new": "|layers|torches|horse|lantern|own)$/;",
+    "tests": [
+      "test/systems/studioArt/forge_art_toggle.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-ART-the-lantern-left-on",
+    "file": "src/systems/studioArt/studioArt.js",
+    "old": "|layers|doll|torches|horse|lantern|own)$/;",
+    "new": "|layers|doll|torches|horse|own)$/;",
+    "tests": [
+      "test/systems/studioArt/forge_art_toggle.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-ART-the-quiver-left-on",
+    "file": "src/systems/studioArt/studioArt.js",
+    "old": "|layers|doll|torches|horse|lantern|own)$/;",
+    "new": "|layers|doll|torches|horse|lantern)$/;",
+    "tests": [
+      "test/systems/studioArt/forge_art_toggle.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-ART-the-torches-left-on",
+    "file": "src/systems/studioArt/studioArt.js",
+    "old": "|layers|doll|torches|horse|lantern|own)$/;",
+    "new": "|layers|doll|horse|lantern|own)$/;",
+    "tests": [
+      "test/systems/studioArt/forge_art_toggle.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-ART-the-horse-left-on",
+    "file": "src/systems/studioArt/studioArt.js",
+    "old": "|layers|doll|torches|horse|lantern|own)$/;",
+    "new": "|layers|doll|torches|lantern|own)$/;",
+    "tests": [
+      "test/systems/studioArt/forge_art_toggle.test.js"
+    ]
+  },
+  {
+    "name": "LANTERN-Daggerfalls-picture-from-every-side",
+    "file": "src/player/eyeOfTheBeholder/eotbLantern.js",
+    "old": "  if (art?.forged) return lanternView(orientation);\n  return isRearView(orientation) ? 0 : -1;",
+    "new": "  return lanternView(orientation);",
+    "tests": [
+      "test/player/eyeOfTheBeholder/htwaistback.test.js",
+      "test/systems/htwaist_eotb.test.js"
+    ]
+  },
+  {
+    "name": "LANTERN-the-sheet-from-the-back-alone",
+    "file": "src/player/eyeOfTheBeholder/eotbLantern.js",
+    "old": "  if (art?.forged) return lanternView(orientation);\n",
+    "new": "",
+    "tests": [
+      "test/player/eyeOfTheBeholder/htwaistback.test.js"
+    ]
+  }
+]

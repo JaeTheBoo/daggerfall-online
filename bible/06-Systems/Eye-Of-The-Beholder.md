@@ -38,11 +38,19 @@ views. A blow or a cast turns it to the camera while it plays, so it strikes whe
 `Graphics.TurnToView` at Only When Animating (`src/systems/modSettings.js`); the pane keeps all four options.
 
 **The cart and the lantern.** The mod's wagon follows the player (`eotbWagon.js`). A lit lantern can hang at the
-sprite's right hip, from Handheld Torches' own Lanterns at Waist setting (`eotbLantern.js`). It shows from the front,
-round the right side and from behind (`lanternView`, views 0 to 4); from the left the body hides it. Its picture is the
-forge's for that view and for how far it swings toward or away from the eye (`07-Rendering/First-Person-Forge.md`),
-turned by its sideways swing. Without the forge's sheet, Daggerfall's own picture stands in. Other players' sprites
-hang it by the same law.
+sprite's right hip, from Handheld Torches' own Lanterns at Waist setting (`eotbLantern.js`). With the DFO Online art
+switch on, its picture is the forge's sheet: the cell for the view and for how far it swings toward or away from the
+eye (`07-Rendering/First-Person-Forge.md`), turned by its sideways swing. The sheet shows from the front, round the
+right side and from behind (`lanternView`, views 0 to 4); from the left the body hides it. With the switch off, or
+without the sheet, Daggerfall's own picture stands in, shown from straight behind alone (`isRearView`, view 4). The
+art decides which rule (`lanternSeen`). Other players' sprites hang it by the same law.
+
+**The quiver.** A bow carries a quiver on the back (`eotbQuiver.js`). With the switch on it is the forge's render; with
+it off, or while that render will not load, a leather tube is painted with the Arrow's own picture standing in it.
+
+**The dress and the player's own pictures.** With the switch on, a sprite wears the forge's dress of its kit
+(`eotbDressed.js`). A body picture the player chose on the Replacements pane outranks it: where the look would draw a
+replaced picture, that picture is drawn and the dress is not (`eotbSprite.js` `spriteFor`).
 
 **Skins.** Twenty redrawn Daggerfall class sheets are skins beside the mod's sixteen on-foot and seven mount sets
 (`vendor/class-skins/`). The Skin card has two panels, unmounted and mounted, each opened to pick a skin.

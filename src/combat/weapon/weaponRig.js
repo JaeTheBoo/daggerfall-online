@@ -59,7 +59,7 @@ import { fpsSpellCasting, loadSpellCastArt, attachCastForgeArt, drawSpellCastHan
 import { playerPicturesGeneration } from '../../systems/replacements/playerPictures.js';   // a picture chosen on the Replacements pane loads the art again
 import { dfmodGeneration } from '../../systems/dfmodTextures.js';   // and the casting hands follow the attached mods
 import { createClimbHands, climbLens } from '../climbHands.js';   // CLIMB-HANDS: the classic lane's hands on the wall; II: the lens they are pinned through
-import { createToolHands } from '../toolArt.js';   // the life skills' tools in the hand
+import { createToolHands, standInHand } from '../toolArt.js';   // the life skills' tools in the hand
 import { toolClipHand } from '../toolForge.js';
 import { fieldOfView } from '../../ui/viewSettings.js';   // CLIMB-HANDS II: the world's own field of view, the hands' lens
 // MW-D8: the classic sprite is still the DEFAULT and still the fallback,
@@ -85,7 +85,7 @@ import { atlasFileName } from '../diverseWeapons/diverseWeapons.js';   // DW1: t
 // weapon is not in.
 import { createShieldWidget } from '../shieldWidget.js';
 import { shieldWidgetTextures, shieldWidgetImage } from '../shieldWidgetAssets.js';
-import { diverseWeaponsArtAttached } from '../diverseWeapons/diverseWeaponsAssets.js';   // a copy of the mod's art the player attached
+import { ownWeaponArt } from '../ownWeaponArt.js';   // the player's own frames, or a mod's they attached, over the forge's
 import { fistArmourOf, fistArmourKey, fistRecordLook } from '../fistArmour.js';   // the armour the fists and kicks wear
 import { attachRunArt } from '../runForge.js';   // the forge's running arms, laid on the fists' art
 import { noteHandsBusy, handsBusyOf } from '../../systems/horse/rideHands.js';   // the hands on a mount's reins
@@ -585,7 +585,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
    *  it (readyWeapon). */
   /** The sides of the screen this frame's held things take: a mount's reins are held by the others (rideHands.js). */
   const handsBusyNow = () => handsBusyOf({
-    arm: fpArm.active() || eotbHidesWeapon(),
+    arm: fpArm.active() || eotbHidesWeapon() || actTool() != null || toolClipHand() != null,
     weapon: shown() || (gunUp() && thunderlockSliding()), pair: pairUp() && shown(),
     spell: spellArmed() || fpsSpellCasting.isPlayingAnim, light: lightInHand(), shield: shieldOn() && !!shield.drawRect(), leftHanded: handedFlip(),
   });
@@ -877,6 +877,8 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
   // built owned the body's state thunk - after a building visit the
   // sprite read the interior rig's machine and `sheathed` for ever,
   // AUDIT 39's fpArm failure repeated on the other body.
+  let gunReloadShare = () => null;   // the held gun's reload, its share run while it runs (set beside the Thunderlock's clock)
+  let pairLastHand = () => null;   // the hand a pair struck with last, kept between blows as the wire's `ah` (set beside the swing)
   const eotbState = () => ({
     weaponReady: !playerWeapon.sheathed || spellArmed(),   // posOffset's weapon arm, as the IL tests it
     sheathed: playerWeapon.sheathed,
@@ -906,9 +908,13 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
     concealment: entity ? concealmentFlags(entity) : null,
     hipLantern: !!entity && lanternAtWaist(entity.lightSource),   // HT-WAIST: the lit lantern hangs at the sprite's hip, and swings as it walks
     handItem: playerWeapon.handItem(playerWeapon.leadHand),   // BACK-HOLSTER: the weapon of the hand in use - on the sprite's back sheathed, its glow round the sprite drawn
+    leadHand: playerWeapon.leadHand,   // and the hand H leads with, as the wire sends it: the dress draws the hand the others see
     handWraps: playerWeapon.wrapsOf(playerWeapon.leadHand),   // BACK-HOLSTER GLOW: and a bare fist's Hand Wraps, as handGlowOf asks them
     hasAmmo: hasAmmoFor(entity?.items, playerWeapon.handItem(playerWeapon.leadHand)),   // QUIVER: arrows in the quiver on the sprite's back (WS1's)
     layeredTool: layeredTool(),   // AUDIT: a gathering act's tool, for the layered body's hands
+    health: entity?.health ?? null,   // a blow is the health falling: the forge's dress flinches
+    gunReload: gunReloadShare(),   // and plays the gun's reload while it runs
+    pairLast: pairLastHand(),   // and a pair's look follows the hand that struck last, between blows too
   });
   const bindBody = () => eotbBody.attach(renderer, eotbState);
   bindBody();
@@ -988,8 +994,11 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
   let heldGlow = null, heldFor = null;
   const heldNow = () => playerWeapon.weapon ?? playerWeapon.wraps ?? null;   // HAND-WRAPS: a bare fist glows with its wraps
   // an enchanted weapon swings its plain sheet, the forge's, under the arcane outline - never the enchanted set the
-  // forge does not draw; with the forge's art off, or a copy of the mod the player attached, its own enchanted set
-  const forgeEnchanted = (item) => forgeArtOn() && !diverseWeaponsArtAttached() && isEnchantedSheet(weaponTypeForItem(item));
+  // forge does not draw; with the forge's art off, or that set the player's own or a mod's they attached, its own set
+  const forgeEnchanted = (item) => {
+    const type = weaponTypeForItem(item);
+    return forgeArtOn() && isEnchantedSheet(type) && !ownWeaponArt(WEAPON_FILE[type], item);
+  };
   const askHeld = () => { heldFor = heldNow(); heldGlow = heldFor ? spriteGlow(heldFor, { arcane: forgeEnchanted(heldFor) }) : fistGlow(); };   // ARMORY-FISTS: a bare fist the kit's weapon piece
   const glowOf = (item) => (item && item === heldFor ? heldGlow : spriteGlow(item, { arcane: forgeEnchanted(item) }));
   const heldGlowNow = () => { if (heldNow() !== heldFor) askHeld(); return heldGlow; };
@@ -1298,6 +1307,17 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
    *  THUNDERLOCK_NUM_FRAMES on GUN_FEEL's tick), which is exactly when the classic lane's cooldown begins. Under the arm
    *  the cooldown began before the shot, so the open - and the arm's pump with it - waits for this instead. */
   const tlReloadFrom = (m) => _tlShotAt + Math.max(0, ((m.frames?.StrikeDown ?? THUNDERLOCK_NUM_FRAMES.StrikeDown) - (m.hitFrame ?? 1)) * (m.tick ?? GUN_TICK_SECONDS));
+  // the reload's share as the viewmodel's dip runs it: the pistol in use's own machine, else the Thunderlock's clock
+  pairLastHand = () => (pairUp() ? swing.hand : null);   // the wire's record of the swing, above
+  gunReloadShare = () => {
+    if (playerWeapon.sheathed || !gunUp()) return null;
+    if (pistolsUp()) {
+      const pack = playerWeapon.pistols, gun = pack?.[pack.hands().includes(pack.last) ? pack.last : pack.lead];
+      return gun?.state === 'Cooling' && gun.cooldownMs > 0 ? Math.min(1, gun.cooledMs / gun.cooldownMs) : null;
+    }
+    const machine = playerWeapon.machine, from = _tlShotAt >= 0 ? tlReloadFrom(machine) : Infinity;
+    return machine.now < machine.cooldownUntil && machine.now >= from && machine.cooldownUntil > from ? (machine.now - from) / (machine.cooldownUntil - from) : null;
+  };
   const flashFromClock = (dt) => {
     if (_tlFlashClock < 0) return 0;
     const frame = Math.floor(_tlFlashClock / (playerWeapon.machine.tick ?? GUN_TICK_SECONDS));   // PISTOLET: the held gun's own tick
@@ -1430,6 +1450,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
     // exactly this reader; null is the full canvas, which is what
     // every host without a docked large HUD hands back.
     // RETRO-UI: drawn on the UI canvas, measured on the real one - the muzzle is a canvas pixel the world ray reads
+    rect.y += run.dip * (canvas.height / 200);   // into and out of the carry, below the view
     const [rx, ry] = fromUiPoint(canvas, rect.x, rect.y), real = canvas.canvas ?? canvas;
     const drawn = { rect: { ...rect, x: rx, y: ry }, canvasW: real.width, canvasH: real.height, muzzle: art.muzzle ?? null, flip, viewport: renderer.worldViewportRect ?? null, aspect: renderer.worldProjAspect ?? null };   // RETRO1: and the lens's aspect
     if (_dipPx) drawn.rect.y += _dipPx;
@@ -2428,14 +2449,17 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
       // Morrowind lane keeps its stance (its arm draws a modelled weapon, not a sprite - PROF0 22 names it).
       if (c && touchShown()) return;   // my horse's close-up has the hands for its moment (systems/horse/touchView.js)
       const tool = c && !paralyzed && !fpArm.active() && !eotbHidesWeapon() ? actTool() ?? toolClipHand() : null;
-      if (tool) {
-        // the tool's own forged frames once they are in; till then a tool Daggerfall drew as a weapon is that weapon
+      // the tool's own forged frames once they are in; a tool Daggerfall drew as a weapon is that weapon till then, and
+      // for good with the forge's art off or that weapon's frames the player's own or a mod's. A tool Daggerfall never
+      // drew is then not in the hand, and the view draws on as it does without the forge (combat/toolArt.js)
+      const forgedTool = !!tool && toolHands.forges(tool), standIn = standInHand(tool);
+      if (forgedTool || standIn) {
         const view = tool.line || tool.target || tool.free ? { cam: camera?.(), fov: fieldOfView(), viewport: renderer?.worldViewportRect ?? null, aspect: renderer?.worldProjAspect ?? null } : null;   // the rod's float, and a tool's mark, seen through the world's lens
-        if (toolHands.draw(c, tool, { tint: fpTint, view })) return;
-        const toolArt = tool.templateIndex == null ? null : artFor(tool);   // an act never plays under a window (the host's own gate), so no held map is up here
+        if (forgedTool && toolHands.draw(c, tool, { tint: fpTint, view })) return;
+        const toolArt = standIn ? artFor(tool) : null;   // an act never plays under a window (the host's own gate), so no held map is up here
         // PROF2: the act says the frame - the Pick-Axe's StrikeDown on each swing (scenes/mineHost.js pickHandFrame), else
         // the idle frame (the steady hand does not swing)
-        if (toolArt) drawFpsWeapon(renderer, c, toolArt, tool.state ?? 'Idle', tool.frame ?? 0, { tint: fpTint });
+        if (toolArt) drawFpsWeapon(renderer, c, toolArt, standIn.state, standIn.frame, { tint: fpTint });
         return;
       }
       // CLIMB-HANDS (Mac, 2026-10-02: the two paintings "for the first person view (not morrowind)"): THE HANDS ON THE

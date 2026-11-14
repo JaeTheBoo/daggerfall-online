@@ -64,7 +64,7 @@ test('D10: every hand, every finish: the doll wears its hand\'s layer, gold for 
 async function art(opts) {
   const ups = new Map();
   const renderer = { uploadTexture: (_k, name, img) => { ups.set(name, img); return name; } };
-  const a = await loadPistoletArt(renderer, { fetch: async (f) => new Uint8Array(readFileSync(`public/${f}`)), decode: async (b) => readPng(b), ...opts });
+  const a = await loadPistoletArt(renderer, { fetch: async (f) => new Uint8Array(readFileSync(`public/${f}`)), decode: async (b) => readPng(b), forge: false, ...opts });   // the owner's strip: the forge's art off
   return { a, ups };
 }
 
@@ -100,7 +100,7 @@ test('D18 B3: the gilded art gilds EACH frame by its own keep - the pistol, neve
   const { frames } = cutStrip(readPng(readFileSync('public/art/pistol-frames.png')));
   assert.equal(flashMask(frames[0]).reduce((a, b) => a + b, 0), 0, 'no flame on the rest frame');
   const flame = flashMask(frames[1]).reduce((a, b) => a + b, 0);
-  assert.ok(flame >= 200 && flame <= 600, `the blast's white-hot heart and its arcs, and no more - never the brass beside it (${flame} texels)`);
+  assert.ok(flame >= 200 && flame <= 280, `the flame and its burnt-red rim, and no more - never the brass beside it (${flame} texels)`);
 });
 
 test('D16: the Morrowind rows hold the pistol\'s own grip - its 12-degree rake through the fist, not the rifle\'s - and the gilded row the same (mutants: the rake zero; the rifle\'s grip)', () => {

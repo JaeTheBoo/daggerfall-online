@@ -18,7 +18,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as acorn from 'acorn';
 import { trollSaveData, restoreTrollSaveData, _resetDexTroll, TROLL_CORPSE } from '../../../src/systems/enemyExpansion/dexTroll.js';
-import { createCorpsePrefabs, mintCorpseMarker, corpseTextureOf, corpseFlatOf, tickCorpseMarkers, _resetCorpsePrefabs } from '../../../src/scenes/corpseMarker.js';
+import { createCorpsePrefabs, mintCorpseMarker, corpseTextureOf, corpseFlatOf, corpseSize, tickCorpseMarkers, _resetCorpsePrefabs } from '../../../src/scenes/corpseMarker.js';
 import { createDungeonCorpsePrefabs, createStreetCorpsePrefabs } from '../../../src/scenes/corpsePrefabHost.js';
 import { installEnemyExpansion, _resetEnemyExpansion } from '../../../src/systems/enemyExpansion/dexInstall.js';
 import { validSharedFoe } from '../../../src/net/wire.js';
@@ -81,7 +81,7 @@ function dungeon({ foes, stand = async (t, p) => ({ mobileType: t, feet: p }) })
     getTexture: async () => tex, uploadRecord: () => {}, uploadRecordFrame: () => {},
     billboardSize: () => ({ w: 1.5, h: 0.6 }), eliteCorpseSize, isEliteCorpse, markEliteCorpseBatch,
     armFlatAnim: () => {}, flatAnims: { remove: (b) => log.unclocked.push(b) },
-    _npcLane: null, foeId: () => 0, billboardBatches: [], ENEMY_BASICS, corpseTextureOf, corpseFlatOf,
+    _npcLane: null, foeId: () => 0, billboardBatches: [], ENEMY_BASICS, corpseTextureOf, corpseFlatOf, corpseSize,
     _lootSeen: new Set(), _lootAt: new Map(), forgetRoomContainer: () => {}, renownFoeRevived: () => {},
     renderer: {
       createBillboardBatch: (archive, record, size, centers) => { const b = { archive, record, size, centers }; log.minted.push(b); return b; },

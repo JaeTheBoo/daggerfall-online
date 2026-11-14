@@ -10,14 +10,17 @@ import { pistolRig } from './pistolRigHarness.js';
 import { createPistolet } from '../../../src/systems/pistolet.js';
 import { mintGilded, SOVEREIGN_PISTOLET_ERA } from '../../../src/systems/gilded.js';
 import { thunderlockMuzzleLight } from '../../../src/systems/thunderlock.js';
-import { PISTOLET_FEEL, GUN_FEEL, createRecoil, armGunPose } from '../../../src/combat/gun/gunFeel.js';
+import { PISTOLET_FEEL, PISTOLET_FORGE_POSE, GUN_FEEL, createRecoil, armGunPose } from '../../../src/combat/gun/gunFeel.js';
 import { fpArm } from '../../../src/combat/fpArm.js';
 import { applyRarity, addProcLine } from '../../../src/systems/loot/lootRarity.js';
 import { weaponElement } from '../../../src/systems/weaponGlow.js';
 import { PISTOL_BLEED, bledFrames } from '../../../src/combat/gun/pistoletArt.js';
-import { PISTOL_STRIP } from '../../../src/combat/gun/pistolStrip.js';
+import { PISTOL_STRIP, FORGE_PISTOL_STRIP } from '../../../src/combat/gun/pistolStrip.js';
 import { readFileSync } from 'node:fs';
 import { readPng } from '../../../tools/pngIO.mjs';
+import { setPref } from '../../../src/systems/uiPrefs.js';
+import { eotbBody } from '../../../src/player/eyeOfTheBeholder/eotbBody.js';
+import { handsBusy } from '../../../src/systems/horse/rideHands.js';
 
 const idleOf = (q) => q.filter((x) => /:0$/.test(String(x.tex)));
 const firingOf = (q) => q.find((x) => !/:0$/.test(String(x.tex)));
@@ -27,11 +30,24 @@ test('the Pistolet draws ITS OWN strip, at its art\'s own pose (mutants: the rif
   assert.ok(uploads.some((n) => /^pistolet:\d$/.test(n)) && !uploads.some((n) => /thunderlock/.test(n)), `its six frames (${uploads.slice(0, 3)})`);
   const q = await frame();
   assert.equal(q.length, 1);
-  // the union box at the art's own scale, on a 320-wide screen: the frames with their forearms carried past the cut
-  // (pistolStrip.js bleedArm), no wider than the strip's cell and PISTOL_BLEED.right more
-  const { union } = bledFrames(readPng(readFileSync('public/art/pistol-frames.png')));
-  assert.ok(union.w > PISTOL_STRIP.cellW && union.w <= PISTOL_STRIP.cellW + PISTOL_BLEED.right, `the union ${union.w} wide`);
-  assert.ok(Math.abs(q[0].rect.w - union.w * PISTOLET_FEEL.scale * canvas.width / 320) < 1.5, `drawn ${q[0].rect.w.toFixed(1)} wide`);
+  // the forge's strip with its art on: the union box at its own scale, on a 320-wide screen - the frames with their
+  // forearms carried past the cut (pistolStrip.js bleedArm), no wider than its cell and PISTOL_BLEED.right more
+  const { union } = bledFrames(readPng(readFileSync(`public/art/${FORGE_PISTOL_STRIP.file}`)), { geometry: FORGE_PISTOL_STRIP });
+  assert.ok(union.w > FORGE_PISTOL_STRIP.cellW && union.w <= FORGE_PISTOL_STRIP.cellW + PISTOL_BLEED.right, `the union ${union.w} wide`);
+  assert.ok(Math.abs(q[0].rect.w - union.w * PISTOLET_FORGE_POSE.scale * canvas.width / 320) < 1.5, `drawn ${q[0].rect.w.toFixed(1)} wide`);
+});
+
+test('with the forge\'s art off the Pistolet is the owner\'s strip, at the owner\'s size: the strip\'s 88 and PISTOL_BLEED.right, times 1.05 (mutants: the forge\'s strip drawn; its pose kept)', async () => {
+  setPref('forgeArt', false);
+  try {
+    const { frame, canvas } = await pistolRig({ right: createPistolet() });
+    const q = await frame();
+    assert.equal(q.length, 1);
+    assert.deepEqual([PISTOL_STRIP.cellW, PISTOLET_FEEL.scale], [88, 1.05]);
+    assert.ok(Math.abs(q[0].rect.w - (88 + PISTOL_BLEED.right) * PISTOLET_FEEL.scale * canvas.width / 320) < 1.5, `drawn ${q[0].rect.w.toFixed(1)} wide`);
+  } finally {
+    setPref('forgeArt', true);
+  }
 });
 
 test('a pair: each hand its own item\'s art, the left in the mirror, the striking hand over the other; the resting one never flashes (mutants: one art; a fixed order; the resting pistol flashing)', async () => {
@@ -159,4 +175,65 @@ test('sheathed, the pair slides away rather than vanishing (mutant: the pair pop
   let n = 0;
   while ((await frame()).length && n < 120) n++;
   assert.ok(n > 3 && n < 120, `and gone after the slide (${n} frames)`);
+});
+
+test('the body\'s state carries the hand H leads with, the health, a gun\'s reload share while it runs and a pair\'s last hand (mutants: a field dropped; the share never set)', async () => {
+  let state = null;
+  const was = eotbBody.attach;
+  eotbBody.attach = function (renderer, playerState) { state = playerState; return was.call(this, renderer, playerState); };
+  try {
+    const { r, frame, entity } = await pistolRig({ right: createPistolet(), left: createPistolet() });
+    entity.health = 42;
+    const s = state();
+    assert.equal(s.leadHand, r.playerWeapon.leadHand);
+    assert.equal(s.health, 42);
+    assert.equal(s.gunReload, null, 'loaded: no reload');
+    assert.equal(s.pairLast, null, 'no blow yet');
+    r.clickAttack();
+    const struck = r.playerWeapon.strike.hand;
+    let share = null;
+    for (let i = 0; i < 240 && share == null; i++) { await frame(); share = state().gunReload; }
+    assert.ok(share >= 0 && share < 1, `the reload's share as it begins (${share})`);
+    for (let i = 0; i < 20; i++) await frame();
+    assert.ok(state().gunReload > share && state().gunReload <= 1, `and as it runs (${state().gunReload})`);
+    assert.ok(struck === 'R' || struck === 'L');
+    assert.equal(state().pairLast, struck, 'the hand that struck, kept between blows');
+  } finally {
+    eotbBody.attach = was;
+  }
+});
+
+test('a run carries the Pistolet, the forge\'s art on: it dips under the view and comes up in the carry; off, no carry and no dip (mutants: the dip dropped; the carry with the art off)', async () => {
+  const rise = async () => {
+    const { frame, walk } = await pistolRig({ right: createPistolet() });
+    const rest = (await frame())[0];
+    walk.on = true;
+    walk.running = true;
+    const shots = [];
+    for (let i = 0; i < 30; i++) shots.push((await frame())[0]);
+    return { rest, shots };
+  };
+  const on = await rise();
+  const deepest = Math.max(...on.shots.slice(0, 12).map((q) => q.rect.y));
+  assert.ok(deepest > on.rest.rect.y + 30, `dipped at the swap (${on.rest.rect.y.toFixed(1)} to ${deepest.toFixed(1)})`);
+  assert.match(String(on.shots.at(-1).tex), /sprint/, 'and carried');
+  setPref('forgeArt', false);
+  try {
+    const off = await rise();
+    assert.ok(off.shots.every((q) => !/sprint/.test(String(q.tex))), 'no carry');
+    assert.ok(Math.max(...off.shots.map((q) => q.rect.y)) < off.rest.rect.y + 30, 'no dip');
+  } finally {
+    setPref('forgeArt', true);
+  }
+});
+
+test('a gathering act\'s tool in the hand takes both hands from a mount\'s reins, as the weapon\'s arm does: no rein drawn under it (mutants: the act\'s tool left out of the arm)', async () => {
+  let tool = null;
+  const { r, frame } = await pistolRig({ actTool: () => tool });
+  r.toggleSheath();
+  for (let i = 0; i < 60; i++) await frame();
+  assert.deepEqual(handsBusy(), { right: false, left: false }, 'sheathed, empty-handed: both reins held');
+  tool = { tool: 'basket', state: 'Idle', frame: 0 };
+  await frame();
+  assert.deepEqual(handsBusy(), { right: true, left: true }, 'the tool up: neither');
 });

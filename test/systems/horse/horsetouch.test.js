@@ -2,7 +2,8 @@
 // src/systems/upkeep/upkeepRuntime.js act's 'pet'): Pet, Feed oats and Give an apple on the plaque over it.
 //
 //   - the pet's law: a little bond, at most once in PET_EVERY, none with care off; the line in the horse's name
-//   - the runtime's pet: the horse here, its last pet kept by its seed, forgotten on a load
+//   - the runtime's pet: the horse here, its last pet kept by its seed in the save, so a reload keeps it and a new
+//     character starts with none
 //   - the rows and the press: a pet always, the feeds with care on; a press runs the act, says its line, and a landed
 //     one starts the moment, which runs its length
 //   - the moment's sounds: each cue once as the moment passes it; the port's sounds off, a pet's low neigh alone
@@ -20,6 +21,8 @@ import {
   petHorse, PET_BOND_TENTHS, PET_EVERY, PET_WAYS, STEED_TEXT, DAY_BOND_TENTHS, OATS_TEMPLATE, APPLE_TEMPLATES,
 } from '../../../src/systems/steedCare.js';
 import { createUpkeep, registerUpkeepUses } from '../../../src/systems/upkeep/upkeepRuntime.js';
+import { HORSE_PETS_VENDOR, readHorsePets, lastPet, notePet, _resetHorsePets } from '../../../src/systems/horse/horsePets.js';
+import { modSaveRecords, restoreModSaveRecords, newGameModSaveRecords, registeredModSaveVendors } from '../../../src/systems/modSaveData.js';
 import {
   TOUCH_ROW, TOUCH_TEXT, TOUCH_SECONDS, setHorseTouch, horseTouchRows, isTouchRow, touchHorse, touchMoment, endTouch,
   setTouchClock,
@@ -64,7 +67,8 @@ test('TOUCH THE PET\'S LAW: with care on a pet grows the bond PET_BOND_TENTHS, a
   assert.equal(petHorse({ templateIndex: 1 }, T0, null, HARD).ok, false);
 });
 
-test('TOUCH THE RUNTIME\'S PET: a horse here is petted, its last counted pet kept by its seed - a second soon after is the moment alone, one PET_EVERY on counts; a horse not here or stabled is refused; a load forgets the pets (mutants: near unread, the seed\'s memory unkept, the reset unread)', () => {
+test('TOUCH THE RUNTIME\'S PET: a horse here is petted, its last counted pet kept by its seed - a second soon after is the moment alone, one PET_EVERY on counts; a horse not here or stabled is refused; the last pet rides the save, so a reload keeps it and a new character has none (mutants: near unread, the seed\'s memory unkept, the save unwritten, the record unread)', () => {
+  _resetHorsePets();
   let t = T0;
   const h = horse(11, { horseFed: T0 + 600 });
   const items = [h];
@@ -76,11 +80,38 @@ test('TOUCH THE RUNTIME\'S PET: a horse here is petted, its last counted pet kep
   assert.equal(u.act('pet', 0).gained, 0, 'soon after: the moment alone');
   t += PET_EVERY;
   assert.equal(u.act('pet', 0).gained, PET_BOND_TENTHS);
+  const saved = modSaveRecords()[HORSE_PETS_VENDOR];
+  assert.deepEqual(saved, { 11: t }, 'the save carries the minute, by the horse\'s seed');
   t += 10;
+  // a reload: the runtime's keep reset, the save's record handed back (in either order, as the hosts' loads run them)
+  restoreModSaveRecords({ [HORSE_PETS_VENDOR]: JSON.parse(JSON.stringify(saved)) });
   u.reset();
-  assert.equal(u.act('pet', 0).gained, PET_BOND_TENTHS, 'a load: no pet remembered');
-  assert.equal(h.horseBond, 3 * PET_BOND_TENTHS);
+  assert.equal(u.act('pet', 0).gained, 0, 'a reload: the last pet kept, the moment alone');
+  assert.equal(h.horseBond, 2 * PET_BOND_TENTHS);
+  t += PET_EVERY;
+  assert.equal(u.act('pet', 0).gained, PET_BOND_TENTHS, 'PET_EVERY on from the saved pet, it counts');
+  t += 10;
+  newGameModSaveRecords();
+  u.reset();
+  assert.equal(u.act('pet', 0).gained, PET_BOND_TENTHS, 'a new character: no pet remembered');
+  assert.equal(h.horseBond, 4 * PET_BOND_TENTHS);
+  restoreModSaveRecords({});
+  assert.equal(lastPet(11), null, 'a save from before the slot: none');
   assert.equal(createUpkeep({ items: () => [], now: () => t, horseCare: () => HARD }).act('pet', 0).text, STEED_TEXT.noHorse);
+  _resetHorsePets();
+});
+
+test('TOUCH THE SAVED PETS: the slot is registered when the module loads; a record is read defensively - a seed a horse may carry, a finite minute - and the rest dropped (mutants: a bad row kept, the seed\'s bound unread)', () => {
+  assert.ok(registeredModSaveVendors().includes(HORSE_PETS_VENDOR));
+  assert.deepEqual([...readHorsePets({ 11: 2_000_360, 0: 5, 65535: 1.5, 65536: 7, '-3': 9, x: 1, 12: 'soon', 13: null, 14: Infinity })],
+    [[0, 5], [11, 2_000_360], [65535, 1.5]]);
+  for (const rec of [null, undefined, 7, 'x', [1, 2]]) assert.equal(readHorsePets(rec).size, 0, String(rec));
+  _resetHorsePets();
+  notePet(70000, 1);
+  notePet(12, Number.NaN);
+  notePet(9, 40);
+  assert.deepEqual(modSaveRecords()[HORSE_PETS_VENDOR], { 9: 40 });
+  _resetHorsePets();
 });
 
 test('TOUCH THE ROWS AND THE PRESS: none before the care runtime registers; then a pet always and the feeds while care is on; a press runs the row\'s act on horse 0 at the reach, in the horse\'s name, says its line, and only a landed act starts the moment, which runs its length and can be cut short (mutants: the feeds shown with care off, the verb\'s map, a refusal starting the moment)', () => {

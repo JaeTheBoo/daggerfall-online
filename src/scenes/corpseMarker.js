@@ -73,6 +73,7 @@ import {
   FORGE_DEATH_FPS,
 } from '../systems/studioArt/forgeMoves.js'; // a forged foe's own fall
 import { studioPaints } from '../systems/studioArt/studioArt.js';
+import { ownArtCovers, ownArtDraws } from '../systems/studioArt/forgeYields.js'; // the player's own art and a mod's outrank the forge's
 import { localizedText, getLocalizedEnemyName } from '../systems/textManager.js'; // L10N3d: DFU's Internal_Strings, read in the player's language; L10N3e: and the enemy's name
 import { silverFindAt } from '../systems/silverFinds.js'; // SILVER-FINDS: a body opened holds silver now and then
 
@@ -92,18 +93,24 @@ export function corpseTextureOf(f) {
 export const FRESH_FALL_MS = 1500;
 
 /**
- * The picture a body lies as. A foe whose class archive the forge
- * has animated (or that the forge has dressed, forgeDressed.js) lies as its own body: one drawn alive a moment ago falls (its death, played once from the view the
+ * The picture a body lies as. A foe whose class archive the forge has animated (or that the forge has dressed,
+ * forgeDressed.js) lies as its own body: one drawn alive a moment ago falls (its death, played once from the view the
  * player last saw it in), one the game lays down later (a save's, a stream's) lies fallen. Any other foe lies as its
- * classic corpse (corpseTextureOf). The loot window's icon and a mod's corpse prefab keep the classic picture.
- * @param {any} foe @param {number} [now] the clock MobileUnit stamps its drive with @param {any[]} [worn] what the
- *   studio paints
+ * classic corpse (corpseTextureOf), and so does one whose class archive or corpse the player's own art or a mod draws
+ * (forgeYields.js). The loot window's icon and a mod's corpse prefab keep the classic picture.
+ * @param {any} foe @param {number} [now] the clock MobileUnit stamps its drive with @param {any[]} [worn] what the studio paints
  */
 export function corpseFlatOf(foe, now = globalThis.performance?.now?.() ?? Date.now(), worn = studioPaints()) {
   const archive = dressedLookArchive(foe?.batch?.archive) ?? foe?.mobileArchive ?? foe?.archive; // dressed, it falls in its dress (from an own move too)
   const fresh = now - (foe?.mobile?.drivenAt ?? -Infinity) <= FRESH_FALL_MS;
   const move = fresh ? 'death' : 'fallen';
-  if (!hasForgeMove(archive, move, worn)) return corpseTextureOf(foe);
+  const classic = corpseTextureOf(foe);
+  if (
+    !hasForgeMove(archive, move, worn) ||
+    ownArtCovers(foe?.mobileArchive ?? foe?.archive) ||
+    (classic && ownArtDraws(classic.archive, classic.record))
+  )
+    return classic;
   const { record, flip } = forgeMoveView(move, foe?.mobile?.orientation ?? 0);
   return {
     archive: forgeMovesArchive(archive),
@@ -113,6 +120,11 @@ export function corpseFlatOf(foe, now = globalThis.performance?.now?.() ?? Date.
     ...(flip ? { flip: true } : {}),
   };
 }
+
+/** A body's billboard size as its flat lies: a side drawn mirrored (MobileUnit's orientations 5-7, corpseFlatOf's
+ *  `flip`) falls mirrored, as it stood, its width turned over. Every host that lays a body asks it.
+ *  @param {{ flip?: boolean } | null | undefined} flat @param {{ w: number, h: number } | null | undefined} size */
+export const corpseSize = (flat, size) => (flat?.flip && size ? { ...size, w: -size.w } : size);
 
 /**
  * CreateLootableCorpseMarker's mint. Resolves to the pool's corpse
@@ -158,8 +170,7 @@ export async function mintCorpseMarker({
   uploadRecordFrame(archive, record, 0);
   const size0 = billboardSize(t, record) ?? fallbackSize;
   const grown = sizeScale !== 1 && size0 ? { ...size0, w: size0.w * sizeScale, h: size0.h * sizeScale } : size0; // ELITE FOES
-  // a side drawn mirrored (MobileUnit's orientations 5-7) falls mirrored, as it stood: a billboard's width turned over
-  const size = corpseTexture.flip && grown ? { ...grown, w: -grown.w } : grown;
+  const size = corpseSize(corpseTexture, grown);
   if (centre != null && size) pos[1] += centre - size.h / 2; // DEX5: the shader bottom-anchors, so the base is half a height under the centre
   const batch = renderer.createBillboardBatch(archive, record, size, [[pos[0], pos[1], pos[2]]]);
   // FA1 slice 3: a BARE record plus a frame FIELD - the draw builds

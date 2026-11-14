@@ -27,6 +27,8 @@ import { PORT_PAINTINGS } from '../../src/systems/replacements/playerPictures.js
 import { ownOrModCifRecord, ownOrModImg } from '../../src/systems/replacements/ownOrMod.js';
 import { playerStrip } from '../../src/systems/replacements/playerPictures.js';
 import { THUNDERLOCK_STRIP } from '../../src/combat/gun/thunderlockStrip.js';
+import { loadThunderlockArt } from '../../src/combat/thunderlockArt.js';
+import { loadPistoletArt } from '../../src/combat/gun/pistoletArt.js';
 import { loadRidingArt } from '../../src/systems/riding.js';
 import { createFaceLoader } from '../../src/ui/partyPanel.js';
 
@@ -183,11 +185,39 @@ test('replacements: the party panel draws a player\'s face over the classic one,
 test('replacements: a gun\'s strip of the player\'s is read at the strip\'s own size - its frames are cut and measured in its cells', async () => {
   try {
     setPlayerPictures([{ name: 'thunderlock-frames', stamp: 3, load: async () => new Uint8Array([1]) }]);
-    const W = THUNDERLOCK_STRIP.cellW * THUNDERLOCK_STRIP.frames, H = THUNDERLOCK_STRIP.cellH;
-    const decode = async () => ({ width: 2 * W, height: 2 * H, data: new Uint8Array(4 * W * H * 4).fill(50) });
+    const decode = async () => ({ width: 2240, height: 196, data: new Uint8Array(2240 * 196 * 4).fill(50) });
     const strip = await playerStrip('thunderlock-frames', THUNDERLOCK_STRIP, decode);
-    assert.deepEqual([strip.width, strip.height], [W, H], 'twice the size, brought to the strip\'s');
+    assert.deepEqual([strip.width, strip.height], [1120, 98], 'twice the size, brought to the strip\'s');
     assert.equal(await playerStrip('pistol-frames', THUNDERLOCK_STRIP, decode), null);
+  } finally {
+    setPlayerPictures([]);
+  }
+});
+
+test('replacements: the player\'s own gun strip outranks the forge\'s - cut and placed by the game\'s own numbers, with no carry at a run, the forge\'s art on (mutants: the forge\'s strip over theirs; the forge\'s place for theirs; the carry over theirs)', async () => {
+  const opaque = (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4).fill(255) });
+  const asked = [];
+  const doors = {
+    forge: true,
+    decode: async () => opaque(2 * 1120, 2 * 113),
+    fetch: async (file) => { asked.push(file); throw new Error(`${file}: not asked for`); },
+    ask: (...a) => { asked.push(a.join('_')); return null; },
+  };
+  const renderer = { uploadTexture: (k, key) => key };
+  try {
+    setPlayerPictures([
+      { name: 'thunderlock-frames', stamp: 4, load: async () => new Uint8Array([1]) },
+      { name: 'pistol-frames', stamp: 5, load: async () => new Uint8Array([1]) },
+    ]);
+    const rifle = await loadThunderlockArt(renderer, doors);
+    assert.deepEqual(rifle.pose, { widthPct: 0.44, raise: -11, offset: 0.085 }, 'the owner\'s place');
+    assert.deepEqual(rifle.native, { w: 160, h: 98 }, 'cut in the owner\'s cells');
+    assert.equal(rifle.sprint, null, 'no carry over their strip');
+    assert.match(rifle.records[1].frames[0], /#4:0$/, 'keyed by their picture');
+    const pistol = await loadPistoletArt(renderer, doors);
+    assert.deepEqual([pistol.pose.raise, pistol.pose.offset], [-60, 0], 'the owner\'s place');
+    assert.equal(pistol.sprint, null);
+    assert.deepEqual(asked, [], 'neither the forge\'s layers nor its strips asked for');
   } finally {
     setPlayerPictures([]);
   }

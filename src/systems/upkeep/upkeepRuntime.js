@@ -73,6 +73,7 @@ import {
 import { isWagonKitItem, isDwarvenOilItem, UPKEEP_ITEM } from './upkeepItemRows.js';
 import { registerItemUseHandler } from '../item/itemTemplates.js';
 import { setHorseTouch } from '../horse/horseTouch.js'; // the plaque's Pet and feeds over my horse, through this act
+import { lastPet, notePet } from '../horse/horsePets.js'; // each horse's last counted pet, kept in the save
 import { HORSE_MODE, WAGON_MODE, TRANSPORT } from '../horse/horseCartLaw.js';
 
 /** A breath under this share shows short on the HUD. */
@@ -105,8 +106,6 @@ export function createUpkeep({
 }) {
   /** @type {Map<number, { spent: number, winded: boolean }>} */
   const breaths = new Map();
-  /** The minute a pet last grew each horse's bond, by its seed (kept as breath is: a pet is not a thing to save). */
-  const petted = new Map();
   let pets = 0;
   let lastNow = /** @type {number|null} */ (null);
   let tendedAt = /** @type {number|null} */ (null); // the clock's minute the keep last ran (once a game minute - five seconds)
@@ -555,8 +554,8 @@ export function createUpkeep({
       if (!horse) return { ok: false, text: STEED_TEXT.noHorse };
       if (stabled || !near) return { ok: false, text: STEED_TEXT.notHereToPet };
       const seed = horse.horseSeed | 0;
-      const answer = petHorse(horse, t, petted.get(seed) ?? null, horseCare(), who, pets++);
-      if (answer.counted) petted.set(seed, t);
+      const answer = petHorse(horse, t, lastPet(seed), horseCare(), who, pets++);
+      if (answer.counted) notePet(seed, t);
       return answer;
     }
     if (verb === 'feed' || verb === 'treat' || verb === 'feedDragon') {
@@ -637,10 +636,9 @@ export function createUpkeep({
     },
     /** Tests: the dragon's breath. */
     dragonBreathOf: () => ({ ...dragonBreath }),
-    /** A load, a new character: every breath fresh, no span to catch up, no pet remembered. */
+    /** A load, a new character: every breath fresh, no span to catch up. The pets are the save's (horse/horsePets.js). */
     reset() {
       breaths.clear();
-      petted.clear();
       lastNow = null;
       tendedAt = null;
       wasRiding = false;

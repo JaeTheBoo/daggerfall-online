@@ -213,6 +213,27 @@ test('CULL-SIZE: every cull reaches a picture as big as the renderer uploaded it
   }
 });
 
+test('CULL-SIZE: a mobile\'s batch - a foe\'s, a peer\'s, a dressed look\'s - names its record `record#frame`, as its frame is uploaded, and finds its grown picture by it: a raised weapon is never culled at the screen\'s edge by the record\'s sphere (mutant: the record read as a number)', () => {
+  const { canvas } = recordingGl();
+  const renderer = new Renderer(canvas);
+  const picture = (quad) => ({ width: 4, height: 4, colors: new Uint8Array(64), ...(quad ? { quad } : {}) });
+  renderer.uploadTexture(70000, '3#2', picture([3, 1.3]));   // uploadRecordFrame's key: `${record}#${frame}`
+  renderer.uploadTexture(70001, '3#2', picture(null));
+  try {
+    const planes = spherePlanes(frame([0, 1.7, 0], 0).pv, new Float32Array(24));
+    const at = (archive, x, record = '3#2') => ({ archive, record, bounds: [0, 1.1, 0, 0.5], origin: [x, 0, 6], size: { w: 1.4, h: 2.2 } });
+    let x = 0;
+    while (x < 100 && batchVisible(planes, at(70001, x))) x += 0.05;
+    assert.ok(x < 100, 'the record\'s sphere leaves the view');
+    assert.equal(batchVisible(planes, at(70000, x)), true, 'the grown frame, drawn bigger, still reaches into the view');
+    assert.equal(renderer._bbVisible(at(70000, x)), true, 'and the pass answers as the host does');
+    assert.equal(batchVisible(planes, at(70000, x, '3#1')), false, 'another frame of the record, not grown: dropped');
+  } finally {
+    renderer.evictTexture('70000_3#2');
+    renderer.evictTexture('70001_3#2');
+  }
+});
+
 test('CULL-SIZE: a forge picture drawn bigger than its record (the quad the renderer hands the batch) is culled at the size it is drawn - across its middle, up from its feet', () => {
   const out = new Float64Array(4);
   const born = { bounds: [0, 1.1, 0, 0.5], origin: null, size: { w: 1.4, h: 2.2 } };

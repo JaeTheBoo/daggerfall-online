@@ -97,14 +97,17 @@ export function studioEntries(files) {
 export const FORGE_FOLDER = 'forge';
 /** Whether a studio path is one of the forge's renders. */
 export const isForgeRender = (path) => String(path).split('/')[0] === FORGE_FOLDER;
-/** Whether the forge's weapons and characters are worn (the `forgeArt` pref, systems/features.js `forge-art`: on unless
- *  the player turns it off). Off, a weapon draws its mod's or Daggerfall's frames and a person Daggerfall's sprite. */
+/** Whether the forge's weapons, people and tools are worn (the `forgeArt` pref, systems/features.js `forge-art`: on
+ *  unless the player turns it off). Off, each draws its mod's or Daggerfall's picture, or the port's own painted one. */
 export const forgeArtOn = () => getPref('forgeArt') !== false;
-/** Whether a studio path is the forge's art of weapons and people: first-person frames and their layers, held pictures,
- *  bows and the bodies' layer strips. A monster's renders have a switch of their own (forgeMonsters.js). */
+/** The forge's folders the switch takes: first-person frames and their layers, held pictures, bows, the bodies' layer
+ *  strips, the doll's pictures, the torches, the cart's horse, the hip lantern and the quiver (`own`). A monster's
+ *  renders have a switch of their own (forgeMonsters.js). */
+const FORGE_CHARACTER_FOLDERS = /^(WEAPON\d\d|bows|held|layers|doll|torches|horse|lantern|own)$/;
+/** Whether a studio path is the forge's art of weapons, people and tools (FORGE_CHARACTER_FOLDERS). */
 export const isForgeCharacterArt = (path) => {
   const [top, sub] = String(path).split('/');
-  return top === FORGE_FOLDER && /^(WEAPON\d\d|bows|held|layers)$/.test(sub ?? '');
+  return top === FORGE_FOLDER && FORGE_CHARACTER_FOLDERS.test(sub ?? '');
 };
 /** A first-person frame's name: TryImportCifRci's spelling of a weapon file's frame, with a metal after it or none. */
 const FORGE_CIF = /^(WEAPON\d\d\.CIF)_(\d+)-(\d+)(?:_([a-z]+))?\.png$/i;

@@ -15,6 +15,7 @@ import { setFolkPlace, folkOfRegion } from '../../../src/characters/provinceFolk
 import { REGION_RACES } from '../../../src/formats/mapsTables.js';
 import { FACTION_TYPES, GUILD_GROUPS } from '../../../src/formats/factionFile.js';
 import { pseudoArchiveOwner } from '../../../src/world/eliteGates/pseudoArchives.js';
+import { setPlayerReplacements } from '../../../src/systems/textureReplacement.js';
 
 const KNIGHTS = 7, TEMPLE = 8, PRINCE = 9;
 const FACTIONS = new Map([
@@ -103,6 +104,35 @@ test('FPE3: a look\'s picture is taken when first drawn and the studio holds it 
   setFolkPlace(null, null);
   setStandingFactions(null);
   _resetStanding();
+});
+
+test('FPE3b: a placed person keeps the flat it is drawn as where the player\'s own picture or a mod draws that flat - the clothed stand-in\'s while Show Nudity is off - and wears the forge\'s look anywhere else (mutants: the door never asks; the flat born asked in place of the flat drawn)', () => {
+  setStandingFactions(FACTIONS);
+  placeIn(REGION_RACES.findIndex((r) => r === 0));
+  _resetStanding();
+  try {
+    const who = person(182, 1);
+    const look = standingLook(standingKind(who), LOOKS.people[182][1], LOOKS);
+    const listed = new Set(layersOf(look, look.anim, LOOKS).flatMap((l) => [layerPath(look.body, l, look.anim), layerPath(look.body, l, look.anim, true)]));
+    setForgePeopleDoor(standingDoor({ strips: { listed, strip: async () => null }, register: () => 0 }, LOOKS));
+    assert.deepEqual(drawnFlat(182, 1, null, who), [FORGE_PEOPLE_ARCHIVE, 0], 'the forge\'s look');
+    setPlayerReplacements([{ archive: 182, record: 1, frame: 0, stamp: 1, load: async () => new Uint8Array(1) }]);
+    assert.deepEqual(drawnFlat(182, 1, null, who), [182, 1], 'the player\'s own picture of the flat: kept');
+    setPlayerReplacements([]);
+    // the flat drawn, not the flat born: a nude figure stands as its clothed stand-in while Show Nudity is off
+    /** @type {any[]} */
+    const asked = [];
+    setForgePeopleDoor((_who, archive, record, drawn) => { asked.push([archive, record, drawn]); return null; });
+    assert.deepEqual(drawnFlat(184, 11, false, who), [184, 29]);
+    assert.deepEqual(drawnFlat(184, 11, true, who), [184, 11]);
+    assert.deepEqual(asked, [[184, 11, [184, 29]], [184, 11, [184, 11]]], 'the door is handed the flat born and the flat drawn');
+  } finally {
+    setPlayerReplacements([]);
+    setForgePeopleDoor(null);
+    setFolkPlace(null, null);
+    setStandingFactions(null);
+    _resetStanding();
+  }
 });
 
 test('FPE4: forgeLooks.json `people` and the worn list are what the rules make (peopleLooks.mjs)', async () => {

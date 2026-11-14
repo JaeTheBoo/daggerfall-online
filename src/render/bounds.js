@@ -11,6 +11,7 @@
 // an optimisation, never a gate.
 
 import { frustumPlanes } from './frustum.js'; // EV3's plane extraction - one home
+import { billboardKey } from './billboardKey.js'; // the key a batch draws its picture under
 
 /** A batch with no origin sits at the world's: createBillboardBatch mints
  *  `origin: null` for every static flat. AUDIT 68 S16-v-replay-origin-alloc:
@@ -281,36 +282,20 @@ export function batchLift(b) {
 export function quadHalfDiagonal(size) {
   return Math.hypot(size.w, size.h) * 0.5;
 }
-/** How much bigger than its record each picture is drawn, [across, up], by archive, record and frame (-1 for none): a
- *  forge picture's grown canvas (forgeLayers.js recordCanvas), written as the renderer uploads it. Read off the numbers
- *  a batch carries, so no batch keeps a field for it and a cull allocates nothing. @type {Map<number, Map<number, Map<number, ArrayLike<number>>>>} */
+/** How much bigger than its record each picture is drawn, [across, up], by the texture key it is uploaded under: a
+ *  forge picture's grown canvas (forgeLayers.js recordCanvas), written as the renderer uploads it. A batch is looked up
+ *  by the key it draws (billboardKey.js): `archive_record`, `archive_record#frame` for a flat's frame, and a mobile's
+ *  own record, which is `record#frame` already (a foe's, a peer's, a dressed look's). @type {Map<string, ArrayLike<number>>} */
 const grown = new Map();
-let grownCount = 0;
-/** @param {string} key a texture's plain key, `archive_record` or `archive_record#frame` @param {ArrayLike<number>|null|undefined} size its picture's, or none */
+/** @param {string} key a texture's key as uploaded @param {ArrayLike<number>|null|undefined} size its picture's, or none */
 export function setDrawnGrow(key, size) {
-  const parts = /^(-?\d+)_(\d+)(?:#(\d+))?$/.exec(key);
-  if (!parts) return;
-  const archive = +parts[1],
-    record = +parts[2],
-    frame = parts[3] == null ? -1 : +parts[3];
-  const frames = grown.get(archive)?.get(record);
-  if (frames?.delete(frame)) grownCount--;
-  if (!size) return;
-  if (!grown.has(archive)) grown.set(archive, new Map());
-  const records = /** @type {Map<number, Map<number, ArrayLike<number>>>} */ (grown.get(archive));
-  if (!records.has(record)) records.set(record, new Map());
-  /** @type {Map<number, ArrayLike<number>>} */ (records.get(record)).set(frame, size);
-  grownCount++;
+  if (size) grown.set(key, size);
+  else grown.delete(key);
 }
 /** How much bigger than its record batch `b`'s picture is drawn now, or null. @param {any} b */
 export function drawnGrowOf(b) {
-  if (grownCount === 0) return null;
-  return (
-    grown
-      .get(b.archive)
-      ?.get(b.record)
-      ?.get(b.frame ?? -1) ?? null
-  );
+  if (grown.size === 0 || b.archive == null) return null;
+  return grown.get(billboardKey(b)) ?? null;
 }
 const _batchSphere = new Float64Array(4); // batchVisible's scratch - the replays' hot path allocates nothing
 /** A billboard batch against the planes, on batchSphere's sphere (no bounds: always drawn). */

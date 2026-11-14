@@ -110,7 +110,7 @@
   {
     "name": "S2-wrong-orientation-offset",
     "file": "src/player/eyeOfTheBeholder/eotbSprite.js",
-    "old": "const record = classRecord(skin, table, st.record - STATE_TABLES[table].base);",
+    "old": "const record = classRecord(skin, table, state.record - STATE_TABLES[table].base);",
     "new": "const record = classRecord(skin, table, 0);",
     "tests": [
       "test/net/skin2_class_skins.test.js"

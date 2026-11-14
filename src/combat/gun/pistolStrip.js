@@ -7,9 +7,17 @@
 
 import { contentBox, unionBox } from './gunSheet.js'; // PISTOL-EDGE: the boxes, a leaf's
 
-/** The strip: six frames, each its own registered canvas, cut from the 320 x 200 screen the forge draws the Pistolet on
- *  at (120, 50) (tools/sprite-forge/specs/PISTOLET.json): the rest, the shot, its flicker, three settling. */
-export const PISTOL_STRIP = Object.freeze({ frames: 6, cellW: 200, cellH: 150, file: 'pistol-frames.png' });
+/** The strip: six frames, each its own registered canvas, in the order the owner gave them. */
+export const PISTOL_STRIP = Object.freeze({ frames: 6, cellW: 88, cellH: 113, file: 'pistol-frames.png' });
+/** The forge's strip (public/art/pistol-forge-frames.png): six frames cut from the 320 x 200 screen the forge draws the
+ *  Pistolet on at (120, 50) (tools/sprite-forge/specs/PISTOLET.json) - the rest, the shot, its flicker, three settling.
+ *  Drawn only with the forge's art on; its cells are cut and measured by these numbers, the owner's by PISTOL_STRIP's. */
+export const FORGE_PISTOL_STRIP = Object.freeze({
+  frames: PISTOL_STRIP.frames,
+  cellW: 200,
+  cellH: 150,
+  file: 'pistol-forge-frames.png',
+});
 
 /** Cell `i` of the strip, an integer source rect (a half pixel resamples). */
 export function stripCellRect(i, strip = PISTOL_STRIP) {
@@ -149,9 +157,9 @@ export function bleedArm(img, lean, bleed = PISTOL_BLEED) {
 }
 
 /** Cell `i` of a decoded strip (`{ width, height, data }`), copied out and hardened at `cut` (hardenAlpha):
- *  `{ width, height, data, soft }` - `soft` the texels the cut cleared. */
-export function cutCell(strip, i, cut = 128) {
-  const r = stripCellRect(i);
+ *  `{ width, height, data, soft }` - `soft` the texels the cut cleared. `geometry` the strip's cells (PISTOL_STRIP's). */
+export function cutCell(strip, i, cut = 128, geometry = PISTOL_STRIP) {
+  const r = stripCellRect(i, geometry);
   const data = new Uint8ClampedArray(r.w * r.h * 4);
   for (let y = 0; y < r.h; y++) {
     const src = ((y + r.y) * strip.width + r.x) * 4;
@@ -180,8 +188,8 @@ export function cropImage(img, box) {
  * for a strip with nothing in its rest frame.
  * @param {{ width: number, height: number, data: ArrayLike<number> }} strip
  */
-export function pistolFrameSet(strip, cut = 128) {
-  const cells = Array.from({ length: PISTOL_STRIP.frames }, (_, i) => cutCell(strip, i, cut));
+export function pistolFrameSet(strip, cut = 128, geometry = PISTOL_STRIP) {
+  const cells = Array.from({ length: geometry.frames }, (_, i) => cutCell(strip, i, cut, geometry));
   const boxes = cells.map((c) => contentBox(c));
   const anchor = boxes[0];
   if (!anchor) return null;

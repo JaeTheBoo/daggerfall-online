@@ -73,6 +73,7 @@ import {
   climbFrameBox,
   climbFrameFile,
 } from './climbForge.js';
+import { forgeArtOn } from '../systems/studioArt/studioArt.js'; // the forged frames only with the forge's art on
 
 /** DFU's design surface (FPSWeapon's 320x200) - module-local: ui/native/nativePanel.js exports the names (audit24's ratchet). */
 const NATIVE_W = 320;
@@ -693,11 +694,18 @@ export const climbArtUrl = (file) =>
 /**
  * The draw: the law plus its textures, each loaded once on first need (a promise in flight draws nothing). A hand
  * wears its forged frame (combat/climbForge.js), a layer a garment of its `outfit`, once each layer's series is loaded,
- * else its painting; a series that will not load is never asked for again. `wear` changes the outfit (armour).
+ * else its painting; a series that will not load is never asked for again. `wear` changes the outfit (armour). With
+ * the forge's art off (`forge`, read as the hands are made) the paintings alone, never a forged frame.
  * `fetchBytes` is the door a test comes through; by default the pictures are fetched from the build beside the page.
- * @param {{ renderer?: any, fetchBytes?: ((file: string) => Promise<any>) | null, decode?: (bytes: any) => Promise<any>, outfit?: Record<string, string> }} [opts]
+ * @param {{ renderer?: any, fetchBytes?: ((file: string) => Promise<any>) | null, decode?: (bytes: any) => Promise<any>, outfit?: Record<string, string>, forge?: boolean }} [opts]
  */
-export function createClimbHands({ renderer, fetchBytes = null, decode = decodePng, outfit = CLIMB_OUTFIT } = {}) {
+export function createClimbHands({
+  renderer,
+  fetchBytes = null,
+  decode = decodePng,
+  outfit = CLIMB_OUTFIT,
+  forge = forgeArtOn(),
+} = {}) {
   const law = new ClimbHands();
   /** @type {Map<string, any>} */
   const tex = new Map();
@@ -796,7 +804,7 @@ export function createClimbHands({ renderer, fetchBytes = null, decode = decodeP
       // each sprite its forged frame, its box grown by the frame's pad; else its painting in the painting's box. The
       // player's own painting (the Replacements pane) outranks the forge's frames
       const one = (b, art, series, at) => {
-        const frames = hasPlayerPicture(art.picture) ? null : forged(series, at);
+        const frames = !forge || hasPlayerPicture(art.picture) ? null : forged(series, at);
         if (frames) {
           const box = climbFrameBox(b, art, series);
           for (const layerFrame of frames) quad(layerFrame, box);

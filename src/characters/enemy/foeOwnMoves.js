@@ -3,12 +3,14 @@
 // first time it moves on its target (standing still while it cries), runs while it pursues, parries a blow of the
 // player's that misses it, and swings every second blow with the forge's own attack for its weapon. Daggerfall Unity's
 // foes have none of these; this is the port's own. A move stands in for the frames the class records would draw, only
-// where the studio draws it and its pictures are loaded. An attack's timing stays the class swing's, so its blow lands
-// as before; a hurt or a cast cuts a move. The fall is the corpse's (scenes/corpseMarker.js).
+// where the studio draws it and its pictures are loaded, and never where the player's own art or a mod draws the class
+// archive (forgeYields.js). An attack's timing stays the class swing's, so its blow lands as before; a hurt or a cast
+// cuts a move. The fall is the corpse's (scenes/corpseMarker.js).
 import { FORGE_MOVES, forgeMovesArchive, forgeMoveView, hasForgeMove } from '../../systems/studioArt/forgeMoves.js';
 import { registerAttackResolutionListener } from '../../combat/formulas.js';
 import { vendorTextureStandIn } from '../../systems/textureReplacement.js';
 import { dressedLookOf } from '../../systems/studioArt/forgeDressed.js';
+import { ownArtCovers } from '../../systems/studioArt/forgeYields.js';
 import LOOKS from '../../systems/studioArt/forgeLooks.json' with { type: 'json' };
 
 /** Each own move's frames (tools/sprite-forge/poses.py OWN) and its pace, frames a second. */
@@ -84,7 +86,7 @@ export function ownMoveFrame(foe, out, worn, now = nowMs(), texOf = ownTexture) 
   batch.archive = base;
   if (foe.entity) _mobileOf.set(foe.entity, mobile);
   const own = forgeMovesArchive(base);
-  const tex = own == null || !hasForgeMove(base, 'breathe', worn) ? null : texOf(own);
+  const tex = own == null || ownArtCovers(base) || !hasForgeMove(base, 'breathe', worn) ? null : texOf(own);
   if (!tex) return out;
   const state = mobile.state;
   const swingBegins = state === 'attack' && mobile.ownLastState !== 'attack';

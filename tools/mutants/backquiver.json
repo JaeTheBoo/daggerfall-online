@@ -20,8 +20,8 @@
   {
     "name": "QUIVER-uploaded-every-time",
     "file": "src/player/eyeOfTheBeholder/eotbQuiver.js",
-    "old": "} else if (renderer.textures?.has && !renderer.textures.has(`${a.archive}_0`)) upload(renderer, a);",
-    "new": "} else upload(renderer, a);",
+    "old": "uploadQuiver(renderer, (a = made[i] = { archive: quiverArtArchive(full, true), w: pic.w, h: pic.h, pic }));\n      } else if (renderer.textures?.has && !renderer.textures.has(`${a.archive}_0`)) uploadQuiver(renderer, a);",
+    "new": "uploadQuiver(renderer, (a = made[i] = { archive: quiverArtArchive(full, true), w: pic.w, h: pic.h, pic }));\n      } else uploadQuiver(renderer, a);",
     "tests": [
       "test/player/eyeOfTheBeholder/backquiver.test.js"
     ]
@@ -254,8 +254,62 @@
   {
     "name": "QUIVER-asked-every-frame",
     "file": "src/player/eyeOfTheBeholder/eotbQuiver.js",
-    "old": "      if (art instanceof Promise || art.failedAt != null) return null;   // nothing painted to stand in meanwhile",
-    "new": "      if (art instanceof Promise || art.failedAt != null) { ask(); return null; }",
+    "old": "      if (art instanceof Promise || art.failedAt != null) return failed ? painted.ensure(full) : null;   // nothing to stand in at first",
+    "new": "      if (art instanceof Promise || art.failedAt != null) { ask(); return failed ? painted.ensure(full) : null; }",
+    "tests": [
+      "test/player/eyeOfTheBeholder/backquiver.test.js"
+    ]
+  },
+  {
+    "name": "QUIVER-the-forge-store-uploaded-every-time",
+    "file": "src/player/eyeOfTheBeholder/eotbQuiver.js",
+    "old": "uploadQuiver(renderer, (a = made[i] = { archive: quiverArtArchive(full), w: pic.w, h: pic.h, pic }));\n      } else if (renderer.textures?.has && !renderer.textures.has(`${a.archive}_0`)) uploadQuiver(renderer, a);",
+    "new": "uploadQuiver(renderer, (a = made[i] = { archive: quiverArtArchive(full), w: pic.w, h: pic.h, pic }));\n      } else uploadQuiver(renderer, a);",
+    "tests": [
+      "test/player/eyeOfTheBeholder/backquiver.test.js"
+    ]
+  },
+  {
+    "name": "QUIVER-the-switch-unread",
+    "file": "src/player/eyeOfTheBeholder/eotbQuiver.js",
+    "old": "  if (!forge) return painted;",
+    "new": "",
+    "tests": [
+      "test/player/eyeOfTheBeholder/backquiver.test.js"
+    ]
+  },
+  {
+    "name": "QUIVER-nothing-after-a-failure",
+    "file": "src/player/eyeOfTheBeholder/eotbQuiver.js",
+    "old": "return failed ? painted.ensure(full) : null;",
+    "new": "return null;",
+    "tests": [
+      "test/player/eyeOfTheBeholder/backquiver.test.js"
+    ]
+  },
+  {
+    "name": "QUIVER-the-painted-empty-asks-the-arrow",
+    "file": "src/player/eyeOfTheBeholder/eotbQuiver.js",
+    "old": "if (full && !made[1]) {",
+    "new": "if (!made[1]) {",
+    "tests": [
+      "test/player/eyeOfTheBeholder/backquiver.test.js"
+    ]
+  },
+  {
+    "name": "QUIVER-the-painted-rim-lost",
+    "file": "src/player/eyeOfTheBeholder/eotbQuiver.js",
+    "old": "const colour = y >= tube.h - 2 ? leather.rim : ",
+    "new": "const colour = false ? leather.rim : ",
+    "tests": [
+      "test/player/eyeOfTheBeholder/backquiver.test.js"
+    ]
+  },
+  {
+    "name": "QUIVER-the-painted-arrows-sunk-in-the-tube",
+    "file": "src/player/eyeOfTheBeholder/eotbQuiver.js",
+    "old": "const top = tube.h + tube.rise + ARROW_LIFTS[i]",
+    "new": "const top = tube.h + ARROW_LIFTS[i]",
     "tests": [
       "test/player/eyeOfTheBeholder/backquiver.test.js"
     ]

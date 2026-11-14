@@ -12,6 +12,7 @@ import { fistArmourKey, fistRecordLook } from '../../combat/fistArmour.js';
 import { RUN_LOOK_RECORD } from '../../combat/runForge.js';
 import { MIRROR_UV } from '../../combat/twoHands/handsLaw.js';
 import { decodePng } from '../textureReplacement.js';
+import { forgeArtOn } from '../studioArt/studioArt.js';
 import {
   FIST_POSES,
   RIDE_HANDS_CANVAS,
@@ -67,8 +68,8 @@ const rideReins = () =>
  * The hands in the gauntlets of `armour` (fistArmour.js fistArmourOf): every rein, and every fist of the set's own,
  * else the leather glove's, never a mix, snapped to the palette, the fists dyed as the running hands' punch is. All or
  * nothing. `reins` and `lines`: the reins' [name, file] and canvas - the ride's, a bench's lines, or the touch's food;
- * `fists` and `fistCanvas`: a set's [name, file] and canvas - the ride's, or the touch's hand. `fetchArt` and `decode`
- * are a test's doors.
+ * `fists` and `fistCanvas`: a set's [name, file] and canvas - the ride's, or the touch's hand. None with the DFO Online
+ * art switch off (`on`). `fetchArt`, `decode` and `on` are a test's doors.
  * @returns {Promise<{ forged: true, set: string | null, width: number, height: number, lines: { width: number, height: number }, reins: Record<string, any>, fists: Record<string, any>, records: string[] } | null>}
  */
 export async function loadRideHandsArt(
@@ -82,9 +83,10 @@ export async function loadRideHandsArt(
     lines = /** @type {{ width: number, height: number }} */ (RIDE_HANDS_CANVAS),
     fists: fistList = rideFists,
     fistCanvas = /** @type {{ width: number, height: number }} */ (RIDE_HANDS_CANVAS),
+    on = forgeArtOn,
   } = {},
 ) {
-  if (!renderer || !palette) return null;
+  if (!renderer || !palette || !on()) return null;
   const look = armour ? fistRecordLook(armour, RUN_LOOK_RECORD) : null;
   const dye = look?.dye ?? null;
   const read = (files, canvas = /** @type {{ width: number, height: number }} */ (RIDE_HANDS_CANVAS)) =>
@@ -157,7 +159,8 @@ export function ridePlace(rideRect, ride, hands, _side) {
 /**
  * The mount's hands: loads the frames in the gauntlets worn (again when they change) and draws each free hand, its rein
  * and then its fist, over the ride. `draw` takes the ride's box and art, the shot the ride shows (rideMotion.js: its
- * `strip`, `k`, `turn` and `key`), the light's tint and the fists' armour; it draws nothing until the frames are in.
+ * `strip`, `k`, `turn` and `key`), the light's tint and the fists' armour; it draws nothing until the frames are in,
+ * and over a ride that is not the forge's it neither loads nor draws.
  * `place` answers a side's rein and fist boxes over the ride's (the ride's `ridePlace`, a bench's own).
  */
 export function createRideHands({ renderer, palette, load = loadRideHandsArt, place = ridePlace }) {
@@ -182,8 +185,10 @@ export function createRideHands({ renderer, palette, load = loadRideHandsArt, pl
   }
   return {
     draw(rideRect, ride, shot, tint, armour = null) {
+      // the reins are cut to the forge's ride: over Daggerfall's picture, the player's or a mod's, no hand is drawn
+      if (!ride?.forged || !shot?.key) return false;
       want(armour);
-      if (!art || !ride?.forged || !shot?.key) return false;
+      if (!art) return false;
       const busy = handsBusy();
       let drew = false;
       for (const side of RIDE_SIDES) {

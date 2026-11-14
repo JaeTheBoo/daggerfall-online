@@ -112,7 +112,7 @@ test('CLIMB-FORGE the law: a mantle\'s hands pressed flat on the top, and the re
 });
 
 /** A renderer and the pictures by name: a forged frame or a painting, at its own size; `none` files fail. */
-function rig(none = () => false) {
+function rig(none = () => false, forge = true) {
   const quads = [], asked = [];
   const renderer = { uploadTexture: (_k, key, img) => ({ key, img }), drawScreenQuad: (tex, rect, uv) => quads.push({ tex, rect, uv }) };
   const size = (f) => (f.startsWith(CLIMB_FORGE_DIR) ? (f.includes('grip') ? CLIMB_FORGE.grip : CLIMB_FORGE.reach) : f.includes('grip') ? GRIP_ART : REACH_ART);
@@ -120,6 +120,7 @@ function rig(none = () => false) {
     renderer,
     fetchBytes: async (f) => { asked.push(f); if (none(f)) throw new Error('none'); return f; },
     decode: async (f) => { const s = size(f); return { width: s.w, height: s.h, data: new Uint8Array(s.w * s.h * 4) }; },
+    forge,
   });
   return { hands, quads, asked };
 }
@@ -174,4 +175,16 @@ test('CLIMB-FORGE the draw: a series that will not load is never shown half, and
   hands.draw(canvas);
   await new Promise((r) => setTimeout(r, 0));
   assert.equal(asked.length, n, 'never asked for again');
+});
+
+test('CLIMB-FORGE the draw with the forge\'s art off: the paintings alone, no forged frame ever asked for (mutant: the switch unread)', async () => {
+  const { hands, quads, asked } = rig(() => false, false);
+  const canvas = { width: 640, height: 400 };
+  for (let i = 0; i < 90; i++) hands.update(DT, hang(0), { yaw: 0, pitch: 0 });
+  hands.draw(canvas);
+  await new Promise((r) => setTimeout(r, 0));
+  quads.length = 0;
+  assert.equal(hands.draw(canvas), true);
+  assert.deepEqual(quads.map((q) => q.tex.key), ['climbhands:art/climb-grip.png', 'climbhands:art/climb-grip.png']);
+  assert.ok(asked.length && asked.every((f) => !f.startsWith(CLIMB_FORGE_DIR)), `the paintings asked for alone (${asked})`);
 });

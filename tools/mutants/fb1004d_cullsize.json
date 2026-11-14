@@ -110,8 +110,17 @@
   {
     "name": "CULLSIZE-grown-kept-past-its-picture",
     "file": "src/render/bounds.js",
-    "old": "  if (frames?.delete(frame)) grownCount--;\n  if (!size) return;",
-    "new": "  if (!size) return;",
+    "old": "  if (size) grown.set(key, size);\n  else grown.delete(key);",
+    "new": "  if (size) grown.set(key, size);",
+    "tests": [
+      "test/scenes/fb1004d_cullsize.test.js"
+    ]
+  },
+  {
+    "name": "CULLSIZE-a-mobile-record-unread",
+    "file": "src/render/bounds.js",
+    "old": "  return grown.get(billboardKey(b)) ?? null;",
+    "new": "  return grown.get(`${b.archive}_${Number.parseInt(b.record, 10)}${b.frame == null ? '' : `#${b.frame}`}`) ?? null;",
     "tests": [
       "test/scenes/fb1004d_cullsize.test.js"
     ]

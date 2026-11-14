@@ -13,7 +13,6 @@ the folder named. The core RPG systems ported from Daggerfall Unity are describe
 | Area | Where | Page |
 |---|---|---|
 | Items, inventory, equip | `inventory.js`, `equip.js`, `containers.js`, `useItem.js`, `src/systems/item/` (fields, bound, dye, ids, transfer) | `Systems-Arc.md` |
-| The new items' pictures | `src/systems/itemArt/` | `Item-Art.md` |
 | Loot and rarity | `src/systems/loot/` (`loot.js`, `lootRarity.js`, `lootCurse.js`, `lootScry.js`, `gemGrades.js`, `lootLevelGate.js`), `eliteFoes.js`, `champions.js`, `reforge.js`, `gems.js` | `Loot-Arc.md`, `Loot-II-Arc.md`, `Loot-Rarity.md`, `Gem-Sockets.md` |
 | Character | `chargen.js`, `chargenSession.js`, `skills.js`, `advancement.js`, `races.js`, `biography.js`, `oblivionLeveling.js`, `levelClimb.js` | `Systems-Arc.md`, `Oblivion-Remaster-Leveling.md` |
 | Magic | `effects.js`, `effectBroker.js`, `spellcast.js`, `spellcost.js`, `enchantments.js`, `diseases.js`, `poisons.js`, `src/systems/spell/` | `Systems-Arc.md` |

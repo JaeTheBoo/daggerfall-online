@@ -30,7 +30,7 @@ import { layeredSprite, isLayeredKey, decodeLayered } from './layeredArmor.js'; 
 import { dressedSprite, isDressedSpriteKey, decodeDressedSprite } from './eotbDressed.js';   // a person in the forge's dress of their kit
 import { classSkinOf, classRecord, classFrame, classRecordScale } from '../classSkins.js';   // SKIN2: Daggerfall's classes, past the mod's sixteen
 import { toColor32, toColor32OrderInPlace } from '../../formats/color32Order.js';   // EOTB-FLIP: the ONE row-order door a PNG crosses on its way to a world billboard
-import { horseLookCode, horseLookOfCode, lookSuffix, recolorHorse } from '../../systems/horse/horseCoats.js';   // COATS1: the mount's look
+import { horseLookCode, horseLookOfCode, lookSuffix, recolorHorse, wearsMountLook } from '../../systems/horse/horseCoats.js';   // COATS1: the mount's look
 import { decodePng, hasPlayerReplacement, playerReplacementBox, textureReplacementBytes } from '../../systems/textureReplacement.js';   // EOTB-FLIP: the one PNG decoder the world's other PNG billboards take
 import { decodeServedPng } from '../../systems/vanillaEnhanced/vanillaEnhancedPack.js';   // FIRST-VISIT: and its decode workers
 import { resampleRgba } from '../../formats/resample.js';
@@ -148,29 +148,35 @@ export function spriteFor(table, orientation, frame, look = {}, { flip = false }
   if (!st) return null;
   const mirror = st.mirror !== !!flip;
   // a person in the forge's dress of their kit (eotbDressed.js) draws it over any skin or worn armour, once composed;
-  // in the saddle, the dress of their kit mounted (`dressedRide`) over the mounted set
+  // in the saddle, the dress of their kit mounted (`dressedRide`) over the mounted set. A picture the player chose on
+  // the Replacements pane for the body the look draws without it outranks the dress (not one a bought mount look
+  // passes over: that look is dyed over the game's own picture).
   const ride = table.endsWith('Horse');
   const dressedAs = ride ? look.dressedRide : look.dressed;
-  if (dressedAs != null && !table.endsWith('Lycan')) {
-    const dressed = dressedSprite(table, st.record - STATE_TABLES[table].base, frame, frameCount(table), dressedAs, ride ? look.dressedRideBase : look.dressedBase, mirror,
-      { sheathed: !!look.dressSheathed, dead: !!look.dressDead, deadFor: look.dressDeadFor ?? null, reload: look.dressReload ?? null,
-        move: look.dressMove ?? null, moveAt: look.dressMoveAt ?? null });
-    if (dressed) return dressed;
-  }
+  const own = undressedSprite(table, st, frame, look, mirror);
+  if (dressedAs == null || table.endsWith('Lycan') || (!wearsMountLook(own.horse) && hasPlayerReplacement(own.archive, own.record, own.frame))) return own;
+  const dressed = dressedSprite(table, st.record - STATE_TABLES[table].base, frame, frameCount(table), dressedAs, ride ? look.dressedRideBase : look.dressedBase, mirror,
+    { sheathed: !!look.dressSheathed, dead: !!look.dressDead, deadFor: look.dressDeadFor ?? null, reload: look.dressReload ?? null,
+      move: look.dressMove ?? null, moveAt: look.dressMoveAt ?? null });
+  return dressed ?? own;
+}
+
+/** spriteFor's answer without the forge's dress: worn armour, a class skin, or the set's own record. */
+function undressedSprite(table, state, frame, look, mirror) {
   // SKIN2: an on-foot table of a CLASS skin reads the class sheet's own record and frame (player/classSkins.js); the
   // mounted and the beast tables are the mod's whatever is worn on foot
   // WORN-ARMOUR (player/eyeOfTheBeholder/layeredArmor.js): with the option on, an on-foot table draws the armour the
   // body wears - its helmet, chest and legs pieces in their families and metals - over whatever skin is chosen; an
   // outfit with no art falls through to that skin
   if (look.wornArmour && !table.endsWith('Horse') && !table.endsWith('Lycan')) {
-    const worn = layeredSprite(table, st.record - STATE_TABLES[table].base, frame, frameCount(table), look, mirror);
-    if (worn) return { ...worn, view: st.record - STATE_TABLES[table].base };
+    const worn = layeredSprite(table, state.record - STATE_TABLES[table].base, frame, frameCount(table), look, mirror);
+    if (worn) return { ...worn, view: state.record - STATE_TABLES[table].base };
   }
   const skin = !table.endsWith('Horse') && !table.endsWith('Lycan') ? classSkinOf(look.onFoot) : null;
   if (skin) {
-    const record = classRecord(skin, table, st.record - STATE_TABLES[table].base);
+    const record = classRecord(skin, table, state.record - STATE_TABLES[table].base);
     const f = classFrame(skin, record, frame, frameCount(table));
-    return { archive: skin.archive, record, frame: f, mirror, key: spriteKey(skin.archive, record, f), rec: `${record}-${f}${mirror ? 'm' : ''}`, view: st.record - STATE_TABLES[table].base };
+    return { archive: skin.archive, record, frame: f, mirror, key: spriteKey(skin.archive, record, f), rec: `${record}-${f}${mirror ? 'm' : ''}`, view: state.record - STATE_TABLES[table].base };
   }
   const archive = tableArchive(table, look);
   // COATS1: a mounted table's horse wears the rider's horse's look (`look.horse`, its code - systems/horse/horseCoats.js) -
@@ -178,16 +184,16 @@ export function spriteFor(table, orientation, frame, look = {}, { flip = false }
   const horse = table.endsWith('Horse') ? horseLookCode(horseLookOfCode(look.horse ?? 0)) : 0;
   return {
     archive,
-    record: st.record,
+    record: state.record,
     frame,
     mirror,
-    key: spriteKey(archive, st.record, frame),
+    key: spriteKey(archive, state.record, frame),
     /** what the renderer caches it under - the mirrored copy is its
      *  own record, because it is its own pixels */
-    rec: `${st.record}-${frame}${mirror ? 'm' : ''}${lookSuffix(horse)}`,
+    rec: `${state.record}-${frame}${mirror ? 'm' : ''}${lookSuffix(horse)}`,
     horse,
     /** ARMORY: which of the five views it is (eotbBillboard.js RECORD_OFFSETS: 0 the front, 2 the side, 4 the back) */
-    view: st.record - STATE_TABLES[table].base,
+    view: state.record - STATE_TABLES[table].base,
   };
 }
 

@@ -1,9 +1,9 @@
 // @ts-check
 // A forged class foe is drawn in what it wears and holds (systems/studioArt/forgeDressed.js): its rolled armour, each
 // piece in its own metal, the clothes under it, its weapon. Where its look is not whole yet it draws the bow, crossbow
-// or staff it carries (forgeBows.js, forgeCrossbows.js, forgeStaffs.js) in its class outfit. Its billboard keeps the
-// class archive until the new archive has loaded, then draws from it, so the foe is never drawn from an archive with
-// nothing in it. Its name in a revenant's tale stays the class archive's; a dressed foe falls in its own dress.
+// or staff it carries (forgeBows.js, forgeCrossbows.js, forgeStaffs.js) in its class outfit, and where the player's own
+// art or a mod draws its class archive, that archive (forgeYields.js). Its billboard keeps the class archive until the
+// new archive has loaded. Its name in a revenant's tale stays the class archive's; a dressed foe falls in its own dress.
 // A peer's copy of a street foe is dressed in its owner's kit, as each record brings it (puppetGear). A dressed look
 // no living billboard draws lets its pictures go (forgetDressed).
 
@@ -11,6 +11,7 @@ import { forgeBowArchive, forgeBowLayerOf } from '../../systems/studioArt/forgeB
 import { forgeStaffArchive, forgeStaffLayerOf } from '../../systems/studioArt/forgeStaffs.js';
 import { forgeCrossbowArchive, forgeCrossbowLayerOf } from '../../systems/studioArt/forgeCrossbows.js';
 import { studioComposes, studioForgeStrips } from '../../systems/studioArt/studioArt.js';
+import { ownArtCovers } from '../../systems/studioArt/forgeYields.js';
 import { dressedLook, dressedArchive, foeRunLook, forgetDressed, setFoeHolds, wornByPeople } from '../../systems/studioArt/forgeDressed.js';
 import { forgeMovesArchive, isDressedArchive, dressedLookArchive, FORGE_MOVES_ARCHIVE } from '../../systems/studioArt/forgeMoves.js';
 import { forgeRaceOf } from '../../systems/studioArt/forgeRaces.js';
@@ -102,7 +103,7 @@ export function sweepDressed(forget = (archive) => forgetDressed(archive, releas
  */
 export async function standingTexture(archive, entity, getTexture, composes = studioComposes, dress = dressedFoeArchive) {
   sweepDressed();
-  const dressed = !KIT_OWED.has(entity) && composes(archive) ? dress(archive, entity) : null;
+  const dressed = !KIT_OWED.has(entity) && composes(archive) && !ownArtCovers(archive) ? dress(archive, entity) : null;
   if (dressed == null) return getTexture(archive);
   holders(STANDING, dressed).set(entity, clock());
   LOADED.set(entity, dressed);
@@ -139,11 +140,12 @@ const lookArchive = (archive) => dressedLookArchive(archive) ??
   (archive > FORGE_MOVES_ARCHIVE && archive <= FORGE_MOVES_ARCHIVE + 511 ? archive - FORGE_MOVES_ARCHIVE : archive);
 
 /** The archive a billboard draws for `entity` (wieldForgedWeapon), moved to once loaded: at once where its stand
- *  loaded it. */
+ *  loaded it. Its class archive, where the player's own art or a mod draws it (forgeYields.js). */
 function dressBatch(/** @type {any} */ batch, /** @type {any} */ entity, /** @type {any} */ getTexture, /** @type {any} */ composes, /** @type {any} */ dress) {
   const from = BASE.get(batch) ?? batch.archive;
-  const dressed = composes(from) ? dress(from, entity) : null;
-  const weapon = forgedWeaponArchive(from, entity?.weapon);
+  const kept = ownArtCovers(from);
+  const dressed = !kept && composes(from) ? dress(from, entity) : null;
+  const weapon = kept ? null : forgedWeaponArchive(from, entity?.weapon);
   const at = dressed ?? (weapon != null && composes(weapon) ? weapon : null);
   if (at == null && !DRESSING.has(batch)) return batch;
   const target = at ?? from;

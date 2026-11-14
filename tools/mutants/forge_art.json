@@ -16,8 +16,8 @@
   {
     "name": "FORGE-ART-an-attached-mod-behind-the-forge",
     "file": "src/combat/fpsWeapon.js",
-    "old": "    const attached = await customFrames(askName, metal, cif, attachedImage);\n",
-    "new": "    const attached = cif.recordCount ? Array.from({ length: cif.recordCount }, (_, r) => Array.from({ length: cif.getFrameCount(r) }, () => null)) : [];\n",
+    "old": "  const attached = forgeFirst ? await customFrames(askName, metal, cif, attachedImage) : null;\n",
+    "new": "  const attached = forgeFirst ? Array.from({ length: cif.recordCount }, (_, r) => Array.from({ length: cif.getFrameCount(r) }, () => null)) : null;\n",
     "tests": ["test/combat/forge_firstperson.test.js", "test/combat/forge_sway.test.js"]
   }
 ]

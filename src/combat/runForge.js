@@ -14,6 +14,7 @@ import { WEAPON_MATERIALS, weaponDyeColor } from '../characters/weapons.js';
 import { decodePng } from '../systems/textureReplacement.js';
 import { APP_ROOT } from '../systems/appRoot.js';
 import { GUILD_SETS } from '../systems/guildSets.js';
+import { forgeArtOn } from '../systems/studioArt/studioArt.js';
 
 /** Where the frames are served from. */
 export const RUN_FORGE_DIR = 'art/run/';
@@ -103,8 +104,11 @@ export async function loadRunForgeArt(
   return { forged: true, set: frames.set, width: RUN_CANVAS.width, height: RUN_CANVAS.height, frames: textures };
 }
 
-/** The forged running arms laid on the fists' art (`art.run`) once they load, for the running hands to draw. */
-export function attachRunArt(art, palette, renderer, armour, opts) {
+/** The forged running arms laid on the fists' art (`art.run`) once they load, for the running hands to draw. None with
+ *  the forge's art off (`on`), nor over fists the player's own frames or a mod's draw (`art.own`, fpsWeapon.js
+ *  loadFpsWeaponArt): their jab runs then, as it does without the forge. */
+export function attachRunArt(art, palette, renderer, armour, { on = forgeArtOn(), ...opts } = {}) {
+  if (!on || art?.own) return Promise.resolve(art);
   return loadRunForgeArt(palette, renderer, armour, opts).then((run) => {
     if (run && art) art.run = run;
     return art;

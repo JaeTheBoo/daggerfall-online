@@ -25,7 +25,8 @@ import { MELEE_HIT_SHARE } from '../../src/characters/weaponStates.js';
 import { treeTrunkRadius, TRUNK_R, CHIPS } from '../../src/scenes/treeHost.js';
 import { plantsOf, reapMark, patchFlats, REAP_AT } from '../../src/scenes/herbHost.js';
 import { viewPoint, tipOnCanvas, lineCells, lineSag } from '../../src/combat/fishLine.js';
-import { createToolHands } from '../../src/combat/toolArt.js';
+import { createToolHands, standInHand, forgesTool } from '../../src/combat/toolArt.js';
+import { WEAPON_FILE, weaponTypeForItem } from '../../src/combat/fpsWeapon.js';
 import { FLY_S, createFishAct } from '../../src/systems/fishAct.js';
 import { SICKLE_HAND } from '../../src/scenes/herbHost.js';
 import { KNIFE_HAND } from '../../src/scenes/huntHost.js';
@@ -176,6 +177,31 @@ test('TOOLS5: the tool hands draw nothing until a tool\'s frames are in, then it
   assert.equal(drawn.at(-1)[2], undefined, 'a one-way swing is never mirrored');
   assert.equal(hands.draw(canvas, { tool: 'net' }), false, 'no such tool');
   assert.equal(hands.draw(canvas, null), false);
+});
+
+test('TOOLS5b: the forge\'s tools only with its art on, and a tool Daggerfall drew as a weapon is that weapon as the game drew it wherever that weapon\'s frames are the player\'s own or a mod\'s (mutants: the switch unread; the forge over the player\'s battle axe; the Sickle\'s reap asked of the tanto)', async () => {
+  const asked = [];
+  const renderer = { uploadTexture: (_k, key) => key, drawScreenQuad: () => {} };
+  const off = createToolHands({ renderer, palette: () => ({}), root: 'http://x/', forge: false, fetch: async (u) => { asked.push(u); return { ok: false }; } });
+  assert.equal(off.draw({ width: 320, height: 200 }, { tool: 'pickaxe', state: 'Idle', frame: 0 }), false, 'the forge\'s art off: nothing drawn');
+  assert.equal(off.forges(AXE_HAND), false);
+  await new Promise((r) => setTimeout(r, 0));
+  assert.deepEqual(asked, [], 'and nothing asked for');
+  // whose the stand-in weapon's frames are: the battle axe's, of the Wood-Axe
+  const axeFile = WEAPON_FILE[weaponTypeForItem(AXE_HAND)];
+  const own = (file) => file === axeFile;
+  assert.equal(forgesTool(AXE_HAND, { forge: true, own }), false, 'the player\'s battle axe: the Wood-Axe is it');
+  assert.equal(forgesTool(PICK_HAND, { forge: true, own }), true, 'the Pick-Axe the forge\'s still');
+  assert.equal(forgesTool({ tool: 'basket', state: 'Idle', frame: 0 }, { forge: true, own: () => true }), true, 'a tool no weapon stands in for');
+  assert.equal(forgesTool(AXE_HAND, { forge: false, own: () => false }), false);
+  // the stand-in as the game drew it: the axes swing, the Sickle and the Knife held at rest; nothing for the Basket
+  assert.deepEqual(standInHand({ ...AXE_HAND, ...axeHandFrame(0.5) }), { ...AXE_HAND, ...axeHandFrame(0.5) });
+  assert.deepEqual(standInHand({ ...PICK_HAND, ...pickHandFrame(0.5) }), { ...PICK_HAND, ...pickHandFrame(0.5) });
+  assert.deepEqual(standInHand({ ...SICKLE_HAND, state: 'Reap', frame: 3 }), { ...SICKLE_HAND, state: 'Idle', frame: 0 });
+  assert.deepEqual(standInHand({ ...KNIFE_HAND, state: 'Cut', frame: 2 }), { ...KNIFE_HAND, state: 'Idle', frame: 0 });
+  assert.deepEqual(standInHand(SICKLE_HAND), { ...SICKLE_HAND, state: 'Idle', frame: 0 });
+  assert.equal(standInHand({ tool: 'basket', state: 'Take', frame: 1 }), null);
+  assert.equal(standInHand(null), null);
 });
 
 test('TOOLS6: the Fishing Rod - 604, on the Staff\'s picture; online on the shelves and in the loot in the net\'s place, woven at the loom of a bolt and a plank; a net already owned still casts', () => {

@@ -1,13 +1,13 @@
 // The lantern at the waist of an Eye of the Beholder sprite: the local body's (eotbBody.js) and every other player's
 // drawn as the set they chose (net/peer/peerRiders.js). Both hang it through this one module, so they never differ:
-// which views show it (`lanternView`), its picture (`loadLanternArt`, `createLanternArt`), where it hangs and which
+// which views show it (`lanternSeen`), its picture (`loadLanternArt`, `createLanternArt`), where it hangs and which
 // picture of it is drawn (`hangSpriteLantern`), its swing (`stepSpriteLantern`) and its batch (`mintSpriteLantern`).
 // Whether it hangs at all and its light are each owner's: only the local player's lantern lights the scene.
 //
 // Allocation-free once minted: every function writes into the state object it is handed, and takes numbers, not
 // option bags, so the per-frame paths build nothing.
 
-import { ORIENTATIONS } from './eotbBillboard.js';
+import { ORIENTATIONS, RECORD_OFFSETS } from './eotbBillboard.js';
 import {
   createLanternSwing,
   stepLanternSwing,
@@ -34,6 +34,23 @@ export function lanternView(orientation) {
   if (!Number.isInteger(orientation)) return -1;
   const view = ((orientation % ORIENTATIONS) + ORIENTATIONS) % ORIENTATIONS;
   return view < LANTERN_SHEET.views ? view : -1;
+}
+
+/** The record of the wheel that shows the sprite's back, straight on (+4; +3 is the back three-quarter). */
+export const BACK_RECORD = 4;
+/** Whether `orientation` is the view from straight behind the sprite: 4 on the wheel, the one drawing record +4. The
+ *  back diagonals (3, 5) are not, nor is anything else, nor anything that is not an orientation. */
+export function isRearView(orientation) {
+  if (!Number.isInteger(orientation)) return false;
+  return RECORD_OFFSETS[((orientation % ORIENTATIONS) + ORIENTATIONS) % ORIENTATIONS] === BACK_RECORD;
+}
+
+/** The view the lantern is drawn from, or -1 where it is not. The forge's sheet, drawn from each side, shows it from
+ *  every view its hip shows in (`lanternView`). Daggerfall's one picture, the same from every side, shows it from
+ *  straight behind alone (`isRearView`). @param {any} art createLanternArt's */
+export function lanternSeen(orientation, art) {
+  if (art?.forged) return lanternView(orientation);
+  return isRearView(orientation) ? 0 : -1;
 }
 
 /** The hook, off the sprite: a fraction of the quad's height above its base, the hip's side out along the
@@ -109,12 +126,12 @@ async function loadDaggerfallLantern() {
   }
 }
 
-/** The default art door: the forge's sheet of every view and swing (`lanternSheetCells`) where the studio holds it,
- *  else Daggerfall's one picture (`{ width, height, colors }`). Null when neither is there; never throws. */
+/** The default art door: the forge's sheet of every view and swing (`lanternSheetCells`) where the studio holds it and
+ *  its art is on, else Daggerfall's one picture (`{ width, height, colors }`). Null when neither is there; never throws. */
 export async function loadLanternArt() {
   try {
-    const { forgeLanternPicture } = await import('../../systems/studioArt/studioArt.js');
-    const sheet = lanternSheetCells(await forgeLanternPicture());
+    const { forgeArtOn, forgeLanternPicture } = await import('../../systems/studioArt/studioArt.js');
+    const sheet = forgeArtOn() ? lanternSheetCells(await forgeLanternPicture()) : null;
     if (sheet) return sheet;
   } catch (e) {
     console.warn("[eotb] the forged lantern would not load; Daggerfall's picture stands in", e);

@@ -83,9 +83,11 @@ export const isNudeFlat = (archive, record) => Object.hasOwn(NUDE_FLAT_STAND_INS
  *  stand-in while Show Nudity is off, the flat itself otherwise. Answers
  *  [archive, record]; the setting is read only for a flat in the table.
  *  `who`, a placed person's record, draws them in the forge's own art
- *  where the studio holds their look (forgePeopleIds.js), always clothed. */
+ *  where the studio holds their look (forgePeopleIds.js), always clothed,
+ *  unless the player's own picture or a mod draws that flat. */
 export function drawnFlat(archive, record, show = null, who = null) {
   const standIn = NUDE_FLAT_STAND_INS[`${archive}_${record}`];
-  const [drawnArchive, drawnRecord] = standIn && !(show ?? showNudity()) ? [standIn[0], standIn[1]] : [archive, record];
-  return forgedPerson(who, archive, record) ?? [drawnArchive, drawnRecord];
+  /** @type {[number, number]} */
+  const drawn = standIn && !(show ?? showNudity()) ? [standIn[0], standIn[1]] : [archive, record];
+  return forgedPerson(who, archive, record, drawn) ?? drawn;
 }

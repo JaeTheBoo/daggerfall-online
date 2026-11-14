@@ -18,7 +18,7 @@
 
 import { contentBox } from './gun/gunSheet.js';
 import { stripCellRect, hardenAlpha, cropImage } from './gun/pistolStrip.js';   // THUNDERLOCK-ART2: the strip's cut - the Pistolet's laws, a leaf's
-import { THUNDERLOCK_STRIP } from './gun/thunderlockStrip.js';   // the strip's shape, a leaf's (the anim table and the machine read it too)
+import { THUNDERLOCK_STRIP, FORGE_THUNDERLOCK_STRIP } from './gun/thunderlockStrip.js';   // the strip's shape, a leaf's (the anim table and the machine read it too)
 import { FLASH_LUMA, flashMask, flashBodyPoint } from './gun/gunFlash.js';   // the flash's laws, the Pistolet's too - one home
 import { decodePng } from '../systems/textureReplacement.js';
 import { playerStrip, playerPictureStamp } from '../systems/replacements/playerPictures.js';   // the Replacements pane's strip
@@ -26,7 +26,8 @@ import { toScreenOrder } from '../formats/color32Order.js';   // FIELD-GUN3: HT3
 import { WEAPON_TYPES, getWeaponAnims } from './fpsWeapon.js';
 import { GUN_FEEL } from './gun/gunFeel.js';   // FIELD-GUN7: the lab's settled pose, one home
 import { APP_ROOT } from '../systems/appRoot.js';   // AUDIT-THUNDERLOCK F7: the SITE root, not the document's
-import { forgeGunStrip } from './gun/gunForge.js';   // the forge's gun and hands, in the gauntlets worn
+import { forgeGunFrames } from './gun/gunForge.js';   // the forge's gun and hands, in the gauntlets worn
+import { forgeArtOn } from '../systems/studioArt/studioArt.js';   // the forge's frames only with its art on
 import { loadGunSprint } from './gun/gunSprint.js';   // the gun carried at a run, beside its firing strip
 
 /** The art, off the SITE ROOT rather than the document.
@@ -124,10 +125,11 @@ export function gildFrame(rgba, keep) {
  *   - GILDED: the GUN's brass, found on EVERY frame (thunderlockGildKeep) - the shot kicks the gun inside the canvas;
  *     ENCHANTED: the shimmer on the gun and what is drawn bright, the hands left be (thunderlockShimmer).
  */
-export { THUNDERLOCK_STRIP };
-// the forge draws the frames on the 320 x 200 screen and cuts them from its bottom right (tools/sprite-forge/specs/
-// THUNDERLOCK.json), so the canvas is seated flush in the corner at its own share of the width, sunk the kick's height
-export const THUNDERLOCK_ART = Object.freeze({ widthPct: THUNDERLOCK_STRIP.cellW / 320, scale: 1, offset: 0, raise: -GUN_FEEL.kick, alphaCut: 128 });
+export { THUNDERLOCK_STRIP, FORGE_THUNDERLOCK_STRIP };
+export const THUNDERLOCK_ART = Object.freeze({ widthPct: 0.44, scale: 0.44 * 320 / THUNDERLOCK_STRIP.cellW, offset: 0.085, raise: -11, alphaCut: 128 });   // the owner's placement off the lab: 0.085 offset, 44 size, -11 raise
+// the forge draws its frames on the 320 x 200 screen and cuts them from its bottom right (tools/sprite-forge/specs/
+// THUNDERLOCK.json), so its canvas is seated flush in the corner at its own share of the width, sunk the kick's height
+export const FORGE_THUNDERLOCK_ART = Object.freeze({ widthPct: FORGE_THUNDERLOCK_STRIP.cellW / 320, scale: 1, offset: 0, raise: -GUN_FEEL.kick, alphaCut: 128 });
 const hsl = (d, o) => {
   const r = d[o] / 255, g = d[o + 1] / 255, b = d[o + 2] / 255;
   const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, dl = mx - mn;
@@ -170,10 +172,11 @@ export function thunderlockShimmer(img) {
  * THE SEVEN FRAMES AS THEY ARE DRAWN: cut at the stride and hardened, in their look (the gold on each frame's own
  * brass; the shimmer on the gun and the bright). `anchor` and `union` are both the owner's canvas, `muzzle` read off the
  * plain shot frame. Pure; null for a strip that is not exactly seven 160x98 frames or whose rest frame is empty.
+ * `geometry` and `place` the strip's cells and cut: the forge's strip is FORGE_THUNDERLOCK_STRIP's, every other the owner's.
  * @param {{ width: number, height: number, data: ArrayLike<number> }} strip
  */
-export function thunderlockFrames(strip, { gilded = false, magic = false } = {}) {
-  const S = THUNDERLOCK_STRIP, A = THUNDERLOCK_ART;
+export function thunderlockFrames(strip, { gilded = false, magic = false, geometry = THUNDERLOCK_STRIP, place = THUNDERLOCK_ART } = {}) {
+  const S = geometry, A = place;
   if (!strip?.data || strip.width !== S.frames * S.cellW || strip.height !== S.cellH) return null;   // exactly the owner's seven - an eighth frame or a padded strip is refused, never cut short
   const cells = Array.from({ length: S.frames }, (_, i) => { const c = cropImage(strip, stripCellRect(i, S)); hardenAlpha(c, A.alphaCut); return c; });
   if (!contentBox(cells[0])) return null;
@@ -190,31 +193,33 @@ export function thunderlockFrames(strip, { gilded = false, magic = false } = {})
  * Load it. `fetch` is the door a test comes through; by default the strip is fetched from the build beside the page.
  * The answer is loadFpsWeaponArt's shape and the Pistolet's (combat/gun/pistoletArt.js): `records` (0 the idle, 1 the
  * seven-frame cycle) at the CANVAS's size in design pixels, `anchor` and `unionBox` for gunFrameRect, `native` the
- * textures' own size, `muzzle`, and `pose` - the width and raise the rig places it by.
+ * textures' own size, `muzzle`, and `pose` - the width and raise the rig places it by. The player's own strip first, as
+ * the owner's is; with the forge's art on (`forge`) and none of theirs, the forge's frames and its carry; else the owner's.
  * @returns the art, or null.
  */
 export async function loadThunderlockArt(renderer, { fetch: fetchStrip = null, decode = decodePng, magic = false, gilded = false,
-  hand = null, handDye = null, palette = null, ask = undefined } = {}) {
-  // the forge's layers first: the gun (gold leaf its own layer) and the hands in the gauntlets worn (gun/gunForge.js)
-  const forged = await forgeGunStrip('thunderlock', THUNDERLOCK_STRIP, { gilded, hand, handDye, palette, ask });
-  const file = `art/${THUNDERLOCK_STRIP.file}`;
-  // the player's own strip (the Replacements pane), at the strip's own size: the frames are measured in its cells
-  const own = await playerStrip('thunderlock-frames', THUNDERLOCK_STRIP, decode);
-  const bytes = own || forged
-    ? null
-    : fetchStrip
+  hand = null, handDye = null, palette = null, ask = undefined, forge = forgeArtOn() } = {}) {
+  const read = async (file) => decode(fetchStrip
     ? await fetchStrip(file)
     : await (async () => {
       const r = await fetch(sheetUrl(file));
       if (!r.ok) throw new Error(`${file}: ${r.status}`);
       return new Uint8Array(await r.arrayBuffer());
-    })();
-  const set = thunderlockFrames(own ?? forged ?? (await decode(bytes)), { gilded: gilded && (!!own || !forged), magic });
+    })());
+  // the player's own strip (the Replacements pane), at the strip's own size: the frames are measured in its cells
+  const own = await playerStrip('thunderlock-frames', THUNDERLOCK_STRIP, decode);
+  const forged = forge && !own
+    ? await forgeGunFrames('thunderlock', FORGE_THUNDERLOCK_STRIP, { read, gilded, hand, handDye, palette, ask })
+    : null;
+  const place = forged ? FORGE_THUNDERLOCK_ART : THUNDERLOCK_ART;
+  // the forge's layers carry their own gold leaf; any other strip is gilded here
+  const set = thunderlockFrames(own ?? forged?.strip ?? (await read(`art/${THUNDERLOCK_STRIP.file}`)),
+    { gilded: gilded && !forged?.layered, magic, geometry: forged ? FORGE_THUNDERLOCK_STRIP : THUNDERLOCK_STRIP, place });
   if (!set) return null;
-  const { frames, anchor, union, muzzle } = set, k = THUNDERLOCK_ART.scale;
+  const { frames, anchor, union, muzzle } = set, k = place.scale;
   const type = magic ? WEAPON_TYPES.Thunderlock_Magic : WEAPON_TYPES.Thunderlock;
   const look = gilded ? ':gilded' : magic ? ':magic' : '';
-  const keyed = `${look}${hand ? `:hand${hand}` : ''}`;   // the gauntlets' hand is drawn into the forged strip
+  const keyed = `${look}${hand && forged?.layered ? `:hand${hand}` : ''}`;   // the gauntlets' hand is drawn into the forged layers
   // FIELD-GUN3 (Mac, from play: "The sprite is upside down"): HT3's law - drawFpsWeapon ends in drawScreenQuad, whose
   // rect's top takes v0 with no flip at upload, so a decoded PNG keeps its rows (toScreenOrder, never toColor32's flip)
   const ownKey = own ? `#${playerPictureStamp('thunderlock-frames')}` : '';
@@ -234,8 +239,11 @@ export async function loadThunderlockArt(renderer, { fetch: fetchStrip = null, d
     native: { w: union.w, h: union.h },   // the glow's field is laid in the textures' own texels (AUDIT PISTOLET B4's law)
     // FIELD-GUN17: where the barrel ends, as fractions of the UNION box
     muzzle,
-    pose: { widthPct: THUNDERLOCK_ART.widthPct, raise: THUNDERLOCK_ART.raise, offset: THUNDERLOCK_ART.offset },
-    sprint: await loadGunSprint(renderer, 'thunderlock', { gilded, tint: magic ? thunderlockShimmer : null, key: keyed, hand, handDye,
-      palette, ask, fetch: fetchStrip, decode }),
+    pose: { widthPct: place.widthPct, raise: place.raise, offset: place.offset },
+    // the carry at a run is the forge's alone: never over the player's own strip, nor with the forge's art off
+    sprint: forged
+      ? await loadGunSprint(renderer, 'thunderlock', { gilded, tint: magic ? thunderlockShimmer : null, key: keyed, hand, handDye,
+        palette, ask, fetch: fetchStrip, decode })
+      : null,
   };
 }

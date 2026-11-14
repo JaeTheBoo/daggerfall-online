@@ -2,8 +2,9 @@
 // The guns' first-person frames as the forge makes them (tools/sprite-forge/fpguns.py): the Dwemer Thunderlock and
 // Pistolet, their barrels forward to the crosshair. Each frame is two layers, as a torch's are (heldForge.js): the gun
 // (`_Gun`, or `_GunGilded` in gold leaf) and over it the hands in the gauntlets worn (`_Hands`, `_HandsDaedric`),
-// snapped to the palette and dyed as the fists' are. Laid side by side they make the gun's strip in the shape its
-// loader cuts (thunderlockStrip.js, pistolStrip.js), so the rest of the gun lane never learns where a frame came from.
+// snapped to the palette and dyed as the fists' are. Laid side by side they make the forge's strip in the shape its
+// loader cuts (thunderlockStrip.js, pistolStrip.js FORGE_*), so the rest of the gun lane never learns where a frame came
+// from. They are drawn only with the forge's art on, and never over the player's own strip.
 
 import { snapForgeFrame } from '../forgeFrames.js';
 import { frameToColor32 } from '../fpsWeapon.js';
@@ -75,4 +76,24 @@ export async function forgeGunStrip(
     lay(out, dyedHands(hands, palette, handDye), frame * strip.cellW);
   });
   return out;
+}
+
+/**
+ * The forge's frames of a gun at `strip`'s size: its layers laid (forgeGunStrip), else its own flat strip `read` from
+ * the build (`art/<strip.file>`, tools/gunStrips.mjs), or null when neither is in at that size. `layered` says the
+ * gauntlets' hand is drawn into them. Asked only with the forge's art on and no strip of the player's.
+ * @param {'thunderlock' | 'pistolet'} kind @param {{ frames: number, cellW: number, cellH: number, file: string }} strip
+ * @param {{ read?: (file: string) => Promise<any>, gilded?: boolean, hand?: string | null, handDye?: number | null,
+ *   palette?: any, ask?: any }} [opts]
+ */
+export async function forgeGunFrames(kind, strip, { read = undefined, ...layers } = {}) {
+  const laid = await forgeGunStrip(kind, strip, layers);
+  if (laid) return { strip: laid, layered: true };
+  const flat = read
+    ? await Promise.resolve()
+        .then(() => read(`art/${strip.file}`))
+        .catch(() => null)
+    : null;
+  const fits = flat?.data && flat.width === strip.frames * strip.cellW && flat.height === strip.cellH;
+  return fits ? { strip: flat, layered: false } : null;
 }

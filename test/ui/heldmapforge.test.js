@@ -21,8 +21,9 @@ import { readPng } from '../../tools/pngIO.mjs';
 import { heldClasses } from '../../tools/sprite-forge/heldClasses.mjs';
 import {
   HELD_MAP_SHEET_URL, HELD_MAP_HANDS_URL, HELD_GRID, HAND_FRAME_W, HOLD_FPS, HOLD_CLIPS, HOLD_REST, loadForgedHeldMap,
-  ForgedHands,
+  ForgedHands, heldMapForgeOn,
 } from '../../src/ui/heldMapForge.js';
+import { setPref } from '../../src/systems/uiPrefs.js';
 import { SPRITE, PAPER, THUMB_ZONES } from '../../src/ui/heldMap.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -159,6 +160,21 @@ test('HELD4: the loader wears both pictures once both land, never one that faile
   d.onload();
   assert.equal(failed.length, 0, 'one failed: never worn');
   assert.deepEqual(loadForgedHeldMap(() => assert.fail('no loaders'), () => null), [null, null]);
+});
+
+test('HELD4b: the forged pictures only with the forge\'s art on, and never over the player\'s own painting of the held map (mutants: the switch unread; the forge over the player\'s painting)', () => {
+  assert.equal(heldMapForgeOn({ on: () => true, own: () => false }), true);
+  assert.equal(heldMapForgeOn({ on: () => false, own: () => false }), false, 'the forge\'s art off: the painting');
+  assert.equal(heldMapForgeOn({ on: () => true, own: () => true }), false, 'the player\'s own painting');
+  assert.equal(heldMapForgeOn(), true, 'by default: on, with no painting of the player\'s');
+  setPref('forgeArt', false);
+  try {
+    assert.equal(heldMapForgeOn(), false, 'the switch read');
+  } finally {
+    setPref('forgeArt', true);
+  }
+  const map = readFileSync(join(root, 'src/ui/heldMap.js'), 'utf8');
+  assert.match(map, /const forged = heldMapForgeOn\(\) \? loadForgedHeldMap\(/, 'the window asks before it loads them');
 });
 
 test('HELD5: the hold - at rest a while, then one hand\'s stir once at HOLD_FPS, then at rest; drawn at the grid\'s size with its texels hard; the thumbs\' boxes over every frame', () => {

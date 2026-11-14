@@ -430,10 +430,10 @@ export function layFrame(base, top) {
 const NO_FORGE_FRAME = async () => null;
 
 /**
- * Load one weapon's full FP art: every record's frames baked with the
- * material's metal dye and uploaded. Returns
- *   { weaponType, anims, records: [{ width, height, frames: [tex] }] }
- * Cache by `${weaponType}:${material}` at the call site, and by `wear`: the
+ * Load one weapon's full FP art: every record's frames baked with the material's metal dye and uploaded. Returns
+ *   { weaponType, anims, records: [{ width, height, frames: [tex] }], own }
+ * `own` with the forge first: the player's own frames or an attached mod's are in it, so the forge's art laid on it
+ * afterward (the running arms) steps aside. Cache by `${weaponType}:${material}` at the call site, and by `wear`: the
  * tier of wear its forge frames show (combat/weaponWear.js weaponWearTier).
  */
 export async function loadFpsWeaponArt(
@@ -525,11 +525,13 @@ export async function loadFpsWeaponArt(
     hand !== undefined && !look ? await Promise.all([layers(false), layers(true)]) : [null, null];
   // the forge's frames first while the forge-art row is on: a record the forge draws keeps a mod's frame only where the player
   // attached the mod; the Diverse Weapons set the port ships yields to it
-  if (forgeFirst) {
-    const attached = await customFrames(askName, metal, cif, attachedImage);
+  const attached = forgeFirst ? await customFrames(askName, metal, cif, attachedImage) : null;
+  if (attached) {
     for (let record = 0; record < cif.recordCount; record++)
       if (forged[record].some(Boolean) || layered?.[record]?.some(Boolean)) customs[record] = attached[record];
   }
+  // the player's own frames or an attached mod's answer here: the forge's art laid on afterward steps aside for them
+  const ownArt = !!ownCif || !!attached?.some((row) => row.some(Boolean));
   // the left hand's (tools/sprite-forge/fpleft.py): the forge's frame rendered again under the light mirrored across the
   // eye, so a frame drawn mirrored is lit from the same side as the main hand's; a set's own, else the shared one. A
   // look in two layers (a bow's) has none
@@ -630,7 +632,7 @@ export async function loadFpsWeaponArt(
           wearer && ((bmp, record, frame) => wearer.worn(bmp, record, frame, metal)),
         )
       : null;
-  return { weaponType, anims: getWeaponAnims(weaponType), records, ...(sway ? { sway } : {}) };
+  return { weaponType, anims: getWeaponAnims(weaponType), records, own: ownArt, ...(sway ? { sway } : {}) };
 }
 
 /** TryImportCifRci's spelling for one frame - GetNameCifRci

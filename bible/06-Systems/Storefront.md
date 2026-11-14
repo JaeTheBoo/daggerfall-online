@@ -66,7 +66,8 @@ a picture the player replaced (`10-UI/Replacements.md`).
 **The window** (`src/ui/enhanced/enhancedShop.js`). The proceeds' disclaimer, then the carousel: a featured ware large
 and live, turning every `CAROUSEL_TURN_MS` (8 s), never while pointed at, focused, paused, out of sight or under reduced
 motion. Then each section's panels with live stages: the player's own figure wearing the ware
-(`src/render/effectStage.js`; a mount look on the forge's horse from the side, `src/ui/mountPreview.js`), or a bundle's
+(`src/render/effectStage.js`; a mount look on the forge's horse from the side, or Horse Cart and Cargo's with the DFO
+Online art switch off, `src/ui/mountPreview.js`), or a bundle's
 pieces as emblems (`src/ui/wareArt.js`). A panel shows tier, featured window and the price this account pays, with the
 list price struck where it is less. Every surface carries its Enhanced Plus kit role, so themes and the Grimoire dress
 it. The account is read again at every open (`shopReread`), and only the card's wares are listed (`shopListed`); with no

@@ -1588,13 +1588,14 @@ export const FEATURES = Object.freeze([
     kinds: Object.freeze(['classic']),
     control: Object.freeze({ store: 'settings', key: 'Enhancements/GuildQuestListBox' }),
   }),
-  // THE FORGE'S ART: each metal's own weapons in the hands and the people the forge dresses in what they wear, drawn over
-  // the mod set the port ships (systems/studioArt/studioArt.js forgeArtOn). Read as the game loads its pictures.
+  // THE FORGE'S ART: its weapons, people, horses and tools, in first and third person, drawn over the art the port ships
+  // and under the player's own pictures and attached mods (systems/studioArt/studioArt.js forgeArtOn). Read as the game
+  // loads its pictures.
   Object.freeze({
     id: 'forge-art',
     group: 'sight',
     get title() { return t('features.forgeArt.title', 'DFO Online art'); },
-    get note() { return t('features.forgeArt.note', 'Our new weapons, armour and characters: each metal\u2019s own weapons in your hands, and people dressed in what they wear. Off, they look as they did before, or as a weapon mod draws them.'); },
+    get note() { return t('features.forgeArt.note', 'Our new art for weapons, armour, people, horses and tools, in first and third person. Your own pictures and the mods you attach show over it. Off, you see Daggerfall\u2019s art, a mod\u2019s or the game\u2019s plain art.'); },
     get effect() { return t('features.effect.gameLoads', 'Takes effect when the game next loads.'); },
     kinds: Object.freeze(['enhanced']),
     control: Object.freeze({ store: 'prefs', key: 'forgeArt', initial: true, online: 'player' }),

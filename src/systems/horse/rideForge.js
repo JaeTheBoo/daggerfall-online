@@ -13,6 +13,7 @@ import { APP_ROOT } from '../appRoot.js';
 import { recolorHorse, lookSuffix, horseLookOfCode, horseLookCode, HORSE_MOUNTS } from './horseCoats.js';
 import { horseCoatTexels, lookTexels, dyeHidePixel, dyeHairPixel, MOUNT_MATERIALS, DYE_KNEE } from './horseTexelDye.js';
 import { RUN_SETS } from '../../combat/runForge.js';
+import { forgeArtOn } from '../studioArt/studioArt.js';
 
 /** Where the frames are served from. */
 export const RIDE_FORGE_DIR = 'art/ride/';
@@ -304,18 +305,26 @@ export async function fetchRideFrame(file) {
 /**
  * The forged ride in look `look` (horseCoats.js): every frame dyed on the coat's texels (`dyeRideFrame`), snapped
  * to the palette and uploaded under its own record. All or nothing: null when a frame or coat map will not load or is
- * not the canvas's size. Where the 3D horse's coat will not load, a look is dyed as the classic picture is. `cart` the
- * cart's undyed frames; `bench` (a `BENCH_KINDS` kind) that bench's pair; `touch` the touch's close-up. `fetchArt`,
- * `decode` and `coat` are a test's doors.
+ * not the canvas's size, and null with the DFO Online art switch off (`on`). Where the 3D horse's coat will not load, a
+ * look is dyed as the classic picture is. `cart` the cart's undyed frames; `bench` (a `BENCH_KINDS` kind) that bench's
+ * pair; `touch` the touch's close-up. `fetchArt`, `decode`, `coat` and `on` are a test's doors.
  * @returns {Promise<{ forged: true, fileName: string, width: number, height: number, frames: any[], shots: Record<string, any>, gaits: Record<string, any[]>, sinks: Record<string, number[]>, look: number, records: string[] } | null>}
  */
 export async function loadRideForgeArt(
   palette,
   renderer,
   look = 0,
-  { fetchArt = fetchRideFrame, decode = decodePng, coat = undefined, cart = false, bench = '', touch = false } = {},
+  {
+    fetchArt = fetchRideFrame,
+    decode = decodePng,
+    coat = undefined,
+    cart = false,
+    bench = '',
+    touch = false,
+    on = forgeArtOn,
+  } = {},
 ) {
-  if (!renderer || !palette) return null;
+  if (!renderer || !palette || !on()) return null;
   let pics, maps;
   if (cart) look = 0;
   const canvas = touch ? TOUCH_CANVAS : bench ? BENCH_CANVAS : RIDE_CANVAS;

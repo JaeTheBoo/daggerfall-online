@@ -4,10 +4,15 @@
 // studio lists the guns' layers among the held ones (systems/studioArt/studioArt.js forgeHeldFile).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { forgeGunStrip, dyedHands, GUN_ARCHIVE, GUN_LAYER, GILDED_LAYER } from '../../../src/combat/gun/gunForge.js';
+import { readFileSync } from 'node:fs';
+import { forgeGunStrip, forgeGunFrames, dyedHands, GUN_ARCHIVE, GUN_LAYER, GILDED_LAYER } from '../../../src/combat/gun/gunForge.js';
 import { forgeHeldFile } from '../../../src/systems/studioArt/studioArt.js';
-import { THUNDERLOCK_STRIP } from '../../../src/combat/gun/thunderlockStrip.js';
-import { PISTOL_STRIP } from '../../../src/combat/gun/pistolStrip.js';
+import { THUNDERLOCK_STRIP, FORGE_THUNDERLOCK_STRIP } from '../../../src/combat/gun/thunderlockStrip.js';
+import { PISTOL_STRIP, FORGE_PISTOL_STRIP } from '../../../src/combat/gun/pistolStrip.js';
+import { loadThunderlockArt, thunderlockFrames, FORGE_THUNDERLOCK_ART } from '../../../src/combat/thunderlockArt.js';
+import { loadPistoletArt } from '../../../src/combat/gun/pistoletArt.js';
+import { GUN_FEEL, PISTOLET_FEEL, PISTOLET_FORGE_POSE } from '../../../src/combat/gun/gunFeel.js';
+import { readPng } from '../../../tools/pngIO.mjs';
 
 const STRIP = { frames: 3, cellW: 4, cellH: 2 };
 /** A layer `w` x `h`, every texel `rgba` where `drawn(x, y)`. */
@@ -58,12 +63,83 @@ test('GUNFORGE3 the hands dyed as the fists\' once a palette is in, as drawn wit
   assert.equal(laid.data[7], 0, 'clear where it is clear');
 });
 
-test('GUNFORGE4 the studio lists the guns\' layers among the held ones, by their own archives; the strips are 200 x 150 a frame (mutants: a gun\'s archive read as a number; the gold leaf not listed)', () => {
+test('GUNFORGE4 the studio lists the guns\' layers among the held ones, by their own archives; the forge\'s strips are 200 x 150 a frame, the owner\'s their own (mutants: a gun\'s archive read as a number; the gold leaf not listed)', () => {
   assert.deepEqual(forgeHeldFile('forge/held/THUNDERLOCK_0-1_GunGilded.png'),
     { path: 'forge/held/THUNDERLOCK_0-1_GunGilded.png', archive: 'THUNDERLOCK', record: 0, frame: 1, layer: 'GunGilded',
       key: 'THUNDERLOCK_0-1_GunGilded' });
   assert.equal(forgeHeldFile('forge/held/PISTOLET_0-5_HandsKnights.png')?.key, 'PISTOLET_0-5_HandsKnights');
   assert.equal(forgeHeldFile('forge/held/112359_0-0_Torch.png')?.archive, 112359, 'a mod\'s archive still a number');
   assert.equal(forgeHeldFile('forge/held/MUSKET_0-0_Gun.png'), null);
-  for (const s of [THUNDERLOCK_STRIP, PISTOL_STRIP]) assert.deepEqual([s.cellW, s.cellH], [200, 150]);
+  for (const s of [FORGE_THUNDERLOCK_STRIP, FORGE_PISTOL_STRIP]) assert.deepEqual([s.cellW, s.cellH], [200, 150]);
+  assert.deepEqual([THUNDERLOCK_STRIP.cellW, THUNDERLOCK_STRIP.cellH, PISTOL_STRIP.cellW, PISTOL_STRIP.cellH], [160, 98, 88, 113]);
+  assert.deepEqual([FORGE_THUNDERLOCK_STRIP.frames, FORGE_PISTOL_STRIP.frames], [THUNDERLOCK_STRIP.frames, PISTOL_STRIP.frames], 'the cycles the machines run');
+});
+
+const publicArt = async (file) => readPng(readFileSync(`public/${file}`));
+const io = { fetch: async (file) => readFileSync(`public/${file}`), decode: async (bytes) => readPng(bytes) };
+const keys = () => {
+  const ups = [];
+  return { ups, renderer: { uploadTexture: (kind, key) => { ups.push(key); return key; } } };
+};
+
+test('GUNFORGE5 each strip file is its own shape: the owner\'s two as the game shipped them, the forge\'s two beside them under their own names (mutants: a forge render over the owner\'s file)', () => {
+  for (const s of [THUNDERLOCK_STRIP, PISTOL_STRIP, FORGE_THUNDERLOCK_STRIP, FORGE_PISTOL_STRIP]) {
+    const png = readPng(readFileSync(`public/art/${s.file}`));
+    assert.deepEqual([png.width, png.height], [s.frames * s.cellW, s.cellH], s.file);
+  }
+  assert.deepEqual([THUNDERLOCK_STRIP.file, PISTOL_STRIP.file], ['thunderlock-frames.png', 'pistol-frames.png']);
+  assert.notEqual(FORGE_THUNDERLOCK_STRIP.file, THUNDERLOCK_STRIP.file);
+  assert.notEqual(FORGE_PISTOL_STRIP.file, PISTOL_STRIP.file);
+});
+
+test('GUNFORGE6 the forge\'s frames: its layers, else its own strip read at its own size, else none - the owner\'s stands (mutants: a strip of another size taken; a failed read thrown)', async () => {
+  const none = () => null;
+  const flat = await forgeGunFrames('thunderlock', FORGE_THUNDERLOCK_STRIP, { ask: none, read: publicArt });
+  assert.equal(flat.layered, false);
+  assert.equal(flat.strip.width, FORGE_THUNDERLOCK_STRIP.frames * FORGE_THUNDERLOCK_STRIP.cellW);
+  const S = { frames: 2, cellW: 3, cellH: 2, file: 'x.png' };
+  const laid = await forgeGunFrames('pistolet', S, { ask: () => ({ width: 3, height: 2, data: new Uint8ClampedArray(24).fill(255) }), read: publicArt });
+  assert.equal(laid.layered, true, 'its layers first');
+  assert.equal(await forgeGunFrames('pistolet', S, { ask: none, read: async () => ({ width: 7, height: 2, data: new Uint8ClampedArray(56) }) }), null, 'another size: none');
+  assert.equal(await forgeGunFrames('pistolet', S, { ask: none, read: async () => { throw new Error('gone'); } }), null, 'none to read: none');
+  assert.equal(await forgeGunFrames('pistolet', S, { ask: none }), null, 'nothing to read with');
+});
+
+test('GUNFORGE7 the forge\'s art off, the guns are the owner\'s strips at the owner\'s place with no carry at a run, the forge never asked; on, the forge\'s strips at its own place with its carry (mutants: the switch unread; the forge\'s place for the owner\'s strip; the carry with the art off)', async () => {
+  const asked = [];
+  const ask = (...a) => { asked.push(a.join('_')); return null; };
+  const off = keys();
+  const rifle = await loadThunderlockArt(off.renderer, { ...io, ask, forge: false });
+  assert.deepEqual(rifle.pose, { widthPct: 0.44, raise: -11, offset: 0.085 });
+  assert.deepEqual(rifle.native, { w: 160, h: 98 });
+  assert.equal(rifle.sprint, null);
+  const pistol = await loadPistoletArt(off.renderer, { ...io, ask, forge: false });
+  assert.deepEqual([pistol.pose.raise, pistol.pose.offset], [PISTOLET_FEEL.raise, PISTOLET_FEEL.offset]);
+  assert.equal(pistol.sprint, null);
+  assert.deepEqual(asked, [], 'the forge\'s layers never asked');
+  const on = keys();
+  const forged = await loadThunderlockArt(on.renderer, { ...io, ask, forge: true });
+  assert.deepEqual(forged.pose, { widthPct: FORGE_THUNDERLOCK_STRIP.cellW / 320, raise: -GUN_FEEL.kick, offset: 0 });
+  assert.deepEqual(forged.native, { w: 200, h: 150 });
+  assert.ok(forged.sprint?.record?.frames?.length, 'its carry at a run');
+  const forgedPistol = await loadPistoletArt(on.renderer, { ...io, ask, forge: true });
+  assert.deepEqual([forgedPistol.pose.raise, forgedPistol.pose.offset], [PISTOLET_FORGE_POSE.raise, PISTOLET_FORGE_POSE.offset]);
+  assert.ok(forgedPistol.sprint);
+  assert.ok(asked.length > 0, 'the forge\'s layers asked first');
+  // the forge's strip not in: the owner's, at the owner's place
+  const missing = { fetch: async (file) => (file.includes('forge') ? Promise.reject(new Error('gone')) : readFileSync(`public/${file}`)), decode: io.decode };
+  const fallback = await loadThunderlockArt(keys().renderer, { ...missing, ask, forge: true });
+  assert.deepEqual(fallback.native, { w: 160, h: 98 });
+  assert.equal(fallback.sprint, null);
+});
+
+test('GUNFORGE8 the forge\'s Thunderlock strip as drawn: seven 200 x 150 frames, its canvas the anchor, seated flush at its own share of the width, the muzzle on the blast\'s ball (mutants: the owner\'s numbers for it)', () => {
+  const strip = readPng(readFileSync(`public/art/${FORGE_THUNDERLOCK_STRIP.file}`));
+  const set = thunderlockFrames(strip, { geometry: FORGE_THUNDERLOCK_STRIP, place: FORGE_THUNDERLOCK_ART });
+  assert.equal(set.frames.length, 7);
+  assert.deepEqual(set.anchor, { x: 0, y: 0, w: 200, h: 150 });
+  assert.equal(thunderlockFrames(strip), null, 'never cut by the owner\'s numbers');
+  const x = set.muzzle.x * set.union.w, y = set.muzzle.y * set.union.h;
+  assert.ok(x > 60.5 && x < 65 && y > 35 && y < 40, `the ball at (${x.toFixed(1)}, ${y.toFixed(1)})`);
+  assert.deepEqual([FORGE_THUNDERLOCK_ART.widthPct, FORGE_THUNDERLOCK_ART.scale, FORGE_THUNDERLOCK_ART.offset, FORGE_THUNDERLOCK_ART.raise], [200 / 320, 1, 0, -GUN_FEEL.kick]);
 });

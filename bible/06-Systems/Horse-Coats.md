@@ -41,7 +41,7 @@ A look is the same pictures dyed as they upload (`recolorHorse`), never new art 
   coat lands on the hide alone and the tack is never dyed;
 - Horse Cart and Cargo's standing views and walk frames (`src/scenes/horseCartPool.js`), the sprite forge's horse
   (`src/systems/horse/horseArt.js`), its tack spared by the mask each picture carries, dyed a few pictures a frame and
-  the least-used looks let go;
+  the least-used looks let go; the mod's own horse, where it stands in, has its tack told by colour;
 - Eye Of The Beholder's class riders, Daggerfall's own mounted sets (`src/net/peer/peerRiders.js`), dyed on the
   picture with the rider spared (`eotbRiderMasks.js`);
 - the road's strangers (`src/world/road/roadTeams.js`), each on `strangerHorseLook(key)` so every client sees the same.
@@ -95,8 +95,9 @@ The 3D horse shows a look's pieces on that look alone and lights its glow in the
 picture's alpha holds it, 255 none. The crest's flames and wisps behind the poll stream back at the rider's eye, so
 they are baked apart (`look_<look>_near`, `barding.py` `near_rider`) and left out of every first-person view. The forge rider stacks the look's own layer over the horse (`mountLayerOf`), and
 the forged ride lays the look's pieces over its frames (`rideLookFile`). The shop's preview is the forge's horse from
-the side in the look (`src/systems/horse/horsePortrait.js`). Daggerfall's own mounted sets, the cart and the riding
-picture keep the look painted on the picture (`mountPaint.js`).
+the side in the look (`src/systems/horse/horsePortrait.js`); with the DFO Online art switch off, or no forge picture
+there, it is Horse Cart and Cargo's side view dyed (`src/ui/mountPreview.js`). Daggerfall's own mounted sets, the cart
+and the riding picture keep the look painted on the picture (`mountPaint.js`).
 
 ### The wire
 

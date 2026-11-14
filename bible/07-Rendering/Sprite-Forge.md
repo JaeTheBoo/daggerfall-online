@@ -438,6 +438,13 @@ and a staff, a noble formal clothes, the street its own. Their race is their pla
 (`REGION_RACES`), past it one of the place's own people by their seed (`provinceFolk.js`), an Imperial in the Breton
 skin. Their sex is their record's, and their clothes and dyes are one of their role's (`OUTFITS`) by their seed.
 
+The forge's people stand in only for the art the game ships. Where a picture the player chose on the Replacements
+pane, the player's loose pack or an attached mod draws what a forged person stands in for, that is drawn instead
+(`src/systems/studioArt/forgeYields.js`). A placed person keeps the flat it is drawn as. A class or townsfolk archive
+any of whose pictures they draw keeps its own records, with no dress, own moves or forged fall, and a body keeps a
+corpse they draw. An Eye of the Beholder body picture the player replaced outranks the dress of their kit
+(`src/player/eyeOfTheBeholder/eotbSprite.js` `spriteFor`).
+
 The people's poses are keyed in body space (`people.py` `PEOPLE`): crouched, sat on a stool or a chest or
 cross-legged, knelt, begging, lying, leant on a cane, serving, carrying a yoke, praying, addressing someone, holding
 a bowl or a book, drinking, dancing, juggling, at the anvil, sweeping and charming a snake. A seated or kneeling body
@@ -1588,13 +1595,17 @@ It is drawn at the billboard's own scale, 40 pixels a metre, so it stands as big
 length stands on each picture's middle column, and the lowest hoof of a view's frames two rows over the foot. Its
 coat takes the riders' horse's grade; its mane and tail take the riding bay's black (`specs/RIDE-grade.json`), so a
 mount look finds its points. Seen whole, the saddle's leather is matte. Each picture carries its tack's mask in a
-`taCk` chunk, and the coat dye spares it (`src/systems/horse/horseArt.js` `horseDyeOptions`).
+`taCk` chunk, and the coat dye spares it (`src/systems/horse/horseArt.js` `horseDyeOptions`). With the DFO Online art
+switch off, or a standing view missing, the game draws the mod's own 45 pictures instead
+(`06-Systems/Horse-Cart-And-Cargo.md`).
 
 ## The item forge
 
 The item forge renders pictures of things the game draws in place of a picture painted in code: the dropped torch, the
 quiver and the gathering's debris. The cart's horse and the torch and lantern hands are the forge's too, by their own
-scripts (`carthorse.py`, `fplantern.py`).
+scripts (`carthorse.py`, `fplantern.py`). The quiver's render is worn only with the DFO Online art switch on; off, or
+while the render will not load, its tube is painted in code with the Arrow's own picture standing in it
+(`src/player/eyeOfTheBeholder/eotbQuiver.js`).
 
 A model is a few dozen lines of meshes (`tools/sprite-forge/items/shapes.py`) and materials, each material a colour
 ramp (`specs/item-ramps.json`). It is built in metres, z up, with the eye before it. The eye is orthographic and looks

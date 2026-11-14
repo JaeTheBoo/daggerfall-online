@@ -57,13 +57,16 @@ horse's name and says its line. A feed is the Stable page's: the pack's food fir
 
 - **A pet** (`petHorse`) grows the bond `PET_BOND_TENTHS`, at most once in `PET_EVERY` (6 game hours). Four pets a day
   are less than half a day's oats, so feeding stays the bond's way. With care off a pet changes nothing. The last
-  counted pet is kept by the horse's seed, as its breath is, and a load forgets it.
+  counted pet's minute is kept by the horse's seed in the character's save, in its own per-mod slot
+  (`src/systems/horse/horsePets.js`), so a reload does not give another pet at once. A new character has none. The
+  slot is the client's; no online law reads it, and the horse item carries no field for it.
 - **The horse reacts.** Its head turns toward me and lowers, a nod into my hand for a pet and its lower lip to my palm
   for a feed. Its ears come forward, soft for a pet and pricked for a feed, and it chews what it eats on a slow beat
   (`touchPose.js`). Up close it softens its eyes and licks and chews under my hand, sniffs the food, takes it with its
   lips and blinks (`07-Rendering/First-Person-Forge.md`, "The touch's head"). On the Morrowind lane the 3D horse does
   this in the world. On the classic lanes in first person a forged close-up plays instead
-  (`07-Rendering/First-Person-Forge.md`, "The touch"), and my horse in the world stands down for it.
+  (`07-Rendering/First-Person-Forge.md`, "The touch"), and my horse in the world stands down for it. With the DFO
+  Online art switch off no close-up plays.
 - **It is heard**: a soft nicker for a pet, an apple's bite and the chewing for a feed (`touchView.js`).
 
 ### Surfaces
@@ -111,6 +114,6 @@ in the saddle (`CanRunUnlessRiding`). Off is that horse. Every rule above is a d
 - `test/systems/horsewalk.test.js` - the walk and the gallop
 - `test/systems/steedui_saddle.test.js` - the saddle panel
 - `test/systems/horse/fb1016b_horsecareoff.test.js` - every horse listed with care off
-- `src/systems/horse/horseTouch.js`, `touchPose.js`, `touchView.js` - Pet and the feeds at the horse, its reaction and
-  the close-up; `test/systems/horse/horsetouch.test.js`
+- `src/systems/horse/horseTouch.js`, `touchPose.js`, `touchView.js`, `horsePets.js` - Pet and the feeds at the horse,
+  its reaction, the close-up and the kept pets; `test/systems/horse/horsetouch.test.js`
 - `tools/horseTouchProbe.mjs` - the close-up's shipped files drawn through the real renderer in a browser, and read back

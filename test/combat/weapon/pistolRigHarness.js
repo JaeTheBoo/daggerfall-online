@@ -44,7 +44,7 @@ const tick = () => new Promise((res) => setTimeout(res, 5));
  *  frame's element outlines (WEAPON-GLOW1's door: the texture it is drawn over and the look). MIXED-PAIR / SPELL-HAND: `cif`
  *  the bytes a CIF read is served, or a function of its name (a blade's art beside the gun, a spell's hands - none by
  *  default), and the rig's magic doors (`spellArmed`, `readiedSpell`, `abortSpell`) when a pin readies a spell. */
-export async function pistolRig({ right = null, left = null, leftHanded = false, warm = 60, widget = {}, size = [320, 200], dts = null, cif = null, spellArmed = null, readiedSpell = null, abortSpell = null, pellets = 60 } = {}) {
+export async function pistolRig({ right = null, left = null, leftHanded = false, warm = 60, widget = {}, size = [320, 200], dts = null, cif = null, spellArmed = null, readiedSpell = null, abortSpell = null, pellets = 60, actTool = null } = {}) {
   resetToDefaults(); _resetModSettings();
   setModSetting('weapon-widget', 'Enabled', false);
   for (const [k, v] of Object.entries(widget)) setModSetting('weapon-widget', k, v);   // a module switch the test needs still
@@ -52,7 +52,7 @@ export async function pistolRig({ right = null, left = null, leftHanded = false,
   const quads = [], uploads = [], glows = [];
   // PISTOL-PORT: the camera the host hands the rig, walking when a pin says; AUDIT PISTOL-PORT B1: strafing (-1 left, 1
   // right) and in the air (`vertical` the eye's climb, null on the ground) too
-  const eye = [0, 1.7, 0], walk = { on: false, strafe: 0, vertical: null, climbing: false };
+  const eye = [0, 1.7, 0], walk = { on: false, strafe: 0, vertical: null, climbing: false, running: false };   // `running` the motor's run
   const events = [];   // AUDIT PISTOL-PORT: the events the rig handed its host on the last frame
   const renderer = {
     uploadTexture: (_k, name) => { uploads.push(name); return name; },
@@ -70,11 +70,11 @@ export async function pistolRig({ right = null, left = null, leftHanded = false,
   };
   const r = createWeaponRig({ renderer, canvas, entity, audio, palette: { get: () => ({ r: 0, g: 0, b: 0 }) }, say: () => {},
     fetchBytes: async (name) => { const bytes = typeof cif === 'function' ? cif(name) : cif; if (bytes) return bytes; throw new Error('no CIF in this harness'); },
-    ...(spellArmed ? { spellArmed } : {}), ...(readiedSpell ? { readiedSpell } : {}), ...(abortSpell ? { abortSpell } : {}),
+    ...(spellArmed ? { spellArmed } : {}), ...(readiedSpell ? { readiedSpell } : {}), ...(abortSpell ? { abortSpell } : {}), ...(actTool ? { actTool } : {}),
     // AUDIT PISTOL-PORT B8: the motion bag the hosts hand the rig (player/motor.js motionBagOf) - PlayerMotor.Speed as
     // `speedField`, never a ratio or a base of the harness's own, so a pin runs the rig's own path from it
     camera: () => ({ pos: [...eye], yaw: 0, pitch: 0, climbing: !!walk.climbing,   // AUDIT SPELL-HAND L4-5: `walk.climbing` puts the hands on a wall
-      move: { grounded: walk.vertical === null, running: false, crouching: false, standing: !walk.on && !walk.strafe && walk.vertical === null, speedField: walkSpeed(50) } }) });
+      move: { grounded: walk.vertical === null, running: !!walk.running, crouching: false, standing: !walk.on && !walk.strafe && walk.vertical === null, speedField: walkSpeed(50) } }) });
   r.toggleSheath();   // drawn
   // PISTOL-PORT: a frame of `dt` (a browser's own, when a pin replays one), the eye carried forward at the walk's speed
   const frame = async (dt = DT, held = false) => {   // AUDIT PISTOL-PORT: `held` the attack button, for a pin that holds it

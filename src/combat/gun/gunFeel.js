@@ -160,9 +160,9 @@ export const GUN_FEEL = Object.freeze({
 export const RELOAD_CLOSE_LEAD = 0.42;
 
 export const PISTOLET_FEEL = Object.freeze({
-  scale: 1, // the forge's frames at their own size: a texel a design pixel, as drawn on the 320 x 200 screen
-  raise: -3, // sunk the kick's height, so the shot's kick never lifts the cut into sight
-  offset: 0,
+  scale: 1.05,
+  raise: -60,
+  offset: 0, // the owner's placement of the owner's strip, off the lab
   fps: 12,
   reloadMs: 1400,
   hitFrame: 1,
@@ -199,6 +199,12 @@ export const PISTOLET_FEEL = Object.freeze({
     'Inertia.ForwardSpeed': 1,
   }),
 });
+
+/** Where the forge's Pistolet strip (combat/gun/pistolStrip.js FORGE_PISTOL_STRIP) is placed: at its own size, a texel a
+ *  design pixel as the forge drew it on the 320 x 200 screen, sunk the kick's height so the kick never lifts the cut into
+ *  sight. The owner's strip, and a player's own, keep PISTOLET_FEEL's scale, raise and offset. */
+export const PISTOLET_FORGE_POSE = Object.freeze({ scale: 1, raise: -PISTOLET_FEEL.kick, offset: 0 });
+
 /** The Pistolet's frame clock and reload in seconds (GUN_TICK_SECONDS's pair) - the cadence its machines run at
  *  (combat/gun/pistolPair.js, built from PISTOLET_FEEL's fps and reloadMs), named for what reads it in seconds. */
 export const PISTOLET_TICK_SECONDS = 1 / PISTOLET_FEEL.fps;

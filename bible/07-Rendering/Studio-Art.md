@@ -67,12 +67,20 @@ mod.
 - The forge's creature frames (`forge/255/` and the others) are worn only while the monster switch is on
   (`src/systems/studioArt/forgeMonsters.js`, `07-Rendering/Beast-Forge.md`). It is off, so a monster keeps
   Daggerfall's sprite; an artist's picture of one is still worn.
-- The forge's art of weapons and people is worn unless the player turns it off: the `forge-art` row of the features
-  (`src/systems/features.js`, the `forgeArt` pref, on by default), which the settings (Graphics, Textures & looks) and
-  the profile card (`src/ui/enhanced/enhancedAccount.js` `artRow`) both show. Off, the install leaves out the forge's
-  first-person frames and their layers, its held pictures, its bows and the bodies' layer strips
-  (`studioArt.js` `forgeArtOn`, `isForgeCharacterArt`), so a weapon draws its mod's or Daggerfall's frames and a person
-  Daggerfall's sprite. It is read as the game loads.
+- The forge's art of weapons, people, horses and tools is worn unless the player turns it off: the `forge-art` row of
+  the features (`src/systems/features.js`, the `forgeArt` pref, on by default), which the settings (Graphics, Textures
+  & looks) and the profile card (`src/ui/enhanced/enhancedAccount.js` `artRow`) both show. Off, the install leaves out
+  the forge's first-person frames and their layers, its held pictures, its bows, the bodies' layer strips, the doll's
+  pictures, the torches, the cart's horse, the hip lantern and the quiver (`studioArt.js` `forgeArtOn`,
+  `isForgeCharacterArt`). Each then draws what the game draws without the forge: a weapon its mod's or Daggerfall's
+  frames, a person Daggerfall's sprite, the doll Daggerfall's or a mod's record, the hip lantern Daggerfall's picture
+  from behind alone, the quiver its painted tube. It is read as the game loads.
+- The forge's people stand in only for the art the game ships. A picture the player chose on the Replacements pane, the
+  player's loose pack and an attached mod outrank them (`src/systems/studioArt/forgeYields.js`). Where one of these draws
+  a placed person's flat, the person keeps it. Where one draws any picture of a class archive, its foes keep the class
+  archive: no dress, own moves or forged fall, and none of the class look's composed records. Where one draws a body's
+  corpse, the body falls as that corpse. A player drawn as a class follows the same rule, and an Eye of the Beholder
+  body picture the player replaced outranks the dress (`07-Rendering/Sprite-Forge.md`).
 
 ### The painted doors
 

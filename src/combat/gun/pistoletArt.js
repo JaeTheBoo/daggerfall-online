@@ -16,7 +16,7 @@
 //     moves the pistol inside the canvas (the Thunderlock's strip does too - THUNDERLOCK-ART2 - and finds its own each frame).
 
 import { contentBox } from './gunSheet.js';
-import { PISTOLET_FEEL } from './gunFeel.js';
+import { PISTOLET_FEEL, PISTOLET_FORGE_POSE } from './gunFeel.js';
 import { decodePng } from '../../systems/textureReplacement.js';
 import { playerStrip, playerPictureStamp } from '../../systems/replacements/playerPictures.js'; // the Replacements pane's strip
 import { toScreenOrder } from '../../formats/color32Order.js'; // FIELD-GUN3: a screen quad's PNG keeps its rows
@@ -36,9 +36,10 @@ export {
   bleedArm,
   pistolFrameSet,
 } from './pistolStrip.js';
-import { PISTOL_STRIP, cutCell, cropImage, bleedArm, pistolFrameSet } from './pistolStrip.js';
-import { forgeGunStrip } from './gunForge.js'; // the forge's gun and hand, in the gauntlets worn
+import { PISTOL_STRIP, FORGE_PISTOL_STRIP, cutCell, cropImage, bleedArm, pistolFrameSet } from './pistolStrip.js';
+import { forgeGunFrames } from './gunForge.js'; // the forge's gun and hand, in the gauntlets worn
 import { loadGunSprint } from './gunSprint.js'; // the gun held up at a run, beside its firing strip
+import { forgeArtOn } from '../../systems/studioArt/studioArt.js'; // the forge's frames only with its art on
 
 export const stripUrl = (file = `art/${PISTOL_STRIP.file}`) =>
   new URL(file, APP_ROOT ?? globalThis.document?.baseURI ?? 'http://localhost/').href;
@@ -118,10 +119,10 @@ export function pistoletGildKeep({ width: w, height: h, data }) {
 
 /** The strip's six frames, cut and hardened: `{ frames: [{width, height, data}], boxes }`. Pure - the lab and the
  *  game's loader read the same frames (PISTOL-EDGE: pistolStrip.js cutCell, the frame set's own cut). */
-export function cutStrip(strip, cut = PISTOLET_FEEL.alphaCut) {
+export function cutStrip(strip, cut = PISTOLET_FEEL.alphaCut, geometry = PISTOL_STRIP) {
   const frames = [];
-  for (let i = 0; i < PISTOL_STRIP.frames; i++) {
-    const { width, height, data } = cutCell(strip, i, cut);
+  for (let i = 0; i < geometry.frames; i++) {
+    const { width, height, data } = cutCell(strip, i, cut, geometry);
     frames.push({ width, height, data });
   }
   return { frames, boxes: frames.map((f) => contentBox(f)) };
@@ -160,11 +161,14 @@ export function flashPoint(lit) {
  * what they now hold. `anchor` is the REST frame's own box as the owner drew it - never the bled one's - so the gun is
  * seated where it always was and everything the bleed added hangs past the screen's corner; `muzzle` is read off the
  * plain shot frame, bled and cropped as drawn (flashPoint - fractions of the union). Pure: the lab's page and the game's
- * loader call this one function. Null for a strip with nothing on it.
+ * loader call this one function. Null for a strip with nothing on it. `geometry`: the forge's strip's cells or the owner's.
  * @param {{ width: number, height: number, data: Uint8ClampedArray }} strip
  */
-export function bledFrames(strip, { gilded = false, magic = false, cut = PISTOLET_FEEL.alphaCut } = {}) {
-  const set = pistolFrameSet(strip, cut);
+export function bledFrames(
+  strip,
+  { gilded = false, magic = false, cut = PISTOLET_FEEL.alphaCut, geometry = PISTOL_STRIP } = {},
+) {
+  const set = pistolFrameSet(strip, cut, geometry);
   if (!set?.union) return null;
   const { cells, anchor, lean, bled, union } = set;
   const looked = cells.map((f, i) => {
@@ -185,6 +189,8 @@ export function bledFrames(strip, { gilded = false, magic = false, cut = PISTOLE
  * Load it - loadThunderlockArt's shape: `records` (0 the idle, 1 the six-frame cycle) at the ANCHOR's size in design
  * pixels, `anchor` and `unionBox` for gunFrameRect, `muzzle` measured off the flash alone (flashPoint, below - never what
  * the shot frame gained over the rest frame), and `pose` - the width and raise gunFrameRect places it by, so the rig asks the art rather than a table.
+ * The player's own strip first, cut and placed as the owner's is; with the forge's art on (`forge`) and none of theirs,
+ * the forge's frames (gunForge.js forgeGunFrames) at its own size and place, and its carry at a run; else the owner's.
  * @returns the art, or null.
  */
 export async function loadPistoletArt(
@@ -198,37 +204,42 @@ export async function loadPistoletArt(
     handDye = null,
     palette = null,
     ask = undefined,
+    forge = forgeArtOn(),
   } = {},
 ) {
-  // the forge's layers first: the gun (gold leaf its own layer) and the hand in the gauntlets worn (gunForge.js)
-  const forged = await forgeGunStrip('pistolet', PISTOL_STRIP, { gilded, hand, handDye, palette, ask });
-  const file = `art/${PISTOL_STRIP.file}`;
-  // the player's own strip (the Replacements pane), at the strip's own size: the frames are measured in its cells
-  const own = await playerStrip('pistol-frames', PISTOL_STRIP, decode);
-  const bytes =
-    own || forged
-      ? null
-      : fetchStrip
+  const read = async (/** @type {string} */ file) =>
+    decode(
+      fetchStrip
         ? await fetchStrip(file)
         : await (async () => {
             const r = await fetch(stripUrl(file));
             if (!r.ok) throw new Error(`${file}: ${r.status}`);
             return new Uint8Array(await r.arrayBuffer());
-          })();
-  const strip = own ?? forged ?? (await decode(bytes));
+          })(),
+    );
+  // the player's own strip (the Replacements pane), at the strip's own size: the frames are measured in its cells
+  const own = await playerStrip('pistol-frames', PISTOL_STRIP, decode);
+  const forged =
+    forge && !own
+      ? await forgeGunFrames('pistolet', FORGE_PISTOL_STRIP, { read, gilded, hand, handDye, palette, ask })
+      : null;
+  const strip = own ?? forged?.strip ?? (await read(`art/${PISTOL_STRIP.file}`));
   if (!strip?.width) return null;
+  const geometry = forged ? FORGE_PISTOL_STRIP : PISTOL_STRIP;
+  const place = forged ? PISTOLET_FORGE_POSE : PISTOLET_FEEL;
+  // the forge's layers carry their own gold leaf; any other strip is gilded here
   const {
     union,
     anchor,
     frames: cropped,
     muzzle,
-  } = bledFrames(strip, { gilded: gilded && (!!own || !forged), magic }) ?? {};
+  } = bledFrames(strip, { gilded: gilded && !forged?.layered, magic, geometry }) ?? {};
   if (!union) return null;
-  const scale = PISTOLET_FEEL.scale; // design pixels per art pixel - NATIVE, times the owner's size
+  const scale = place.scale; // design pixels per art pixel - NATIVE, times the owner's size
   const type = magic ? WEAPON_TYPES.Pistolet_Magic : WEAPON_TYPES.Pistolet;
   const look = gilded ? ':gilded' : magic ? ':magic' : '';
   const ownKey = own ? `#${playerPictureStamp('pistol-frames')}` : '';
-  const keyed = `${look}${hand && !own ? `:hand${hand}` : ''}${ownKey}`; // the gauntlets' hand is drawn into the forged strip
+  const keyed = `${look}${hand && forged?.layered ? `:hand${hand}` : ''}${ownKey}`; // the gauntlets' hand is drawn into the forged layers
   const textures = cropped.map((rgba, i) =>
     renderer.uploadTexture('img', `pistolet${keyed}:${i}`, toScreenOrder(rgba)),
   );
@@ -245,17 +256,20 @@ export async function loadPistoletArt(
     unionBox: { x: 0, y: 0, w: union.w * scale, h: union.h * scale },
     native: { w: union.w, h: union.h }, // AUDIT PISTOLET B4: the textures' own size - the glow's field is laid in it, not in design pixels
     muzzle,
-    pose: { widthPct: anchorW / 320, raise: PISTOLET_FEEL.raise, offset: PISTOLET_FEEL.offset }, // AUDIT PISTOLET B5: the offset too - a tuned one moves the game, not only the lab
-    sprint: await loadGunSprint(renderer, 'pistolet', {
-      gilded,
-      tint: magic ? shimmer : null,
-      key: keyed,
-      hand,
-      handDye,
-      palette,
-      ask,
-      fetch: fetchStrip,
-      decode,
-    }),
+    pose: { widthPct: anchorW / 320, raise: place.raise, offset: place.offset }, // AUDIT PISTOLET B5: the offset too - a tuned one moves the game, not only the lab
+    // the carry at a run is the forge's alone: never over the player's own strip, nor with the forge's art off
+    sprint: forged
+      ? await loadGunSprint(renderer, 'pistolet', {
+          gilded,
+          tint: magic ? shimmer : null,
+          key: keyed,
+          hand,
+          handDye,
+          palette,
+          ask,
+          fetch: fetchStrip,
+          decode,
+        })
+      : null,
   };
 }

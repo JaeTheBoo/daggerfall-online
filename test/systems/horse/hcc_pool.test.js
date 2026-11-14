@@ -10,6 +10,7 @@ import { WAGON_MODEL_ID, ACTIVATION_REACH, HORSE_SPRITE_WIDTH, HORSE_SPRITE_HEIG
 import { CARGO_DEFINITIONS } from '../../../src/systems/wagon/wagon41214.js';
 import { RAY_DISTANCE, GLOBAL_SCALE } from '../../../src/player/activate.js';
 import { syntheticWagon41214 } from '../../hccModel.mjs';
+import { horseLookCode } from '../../../src/systems/horse/horseCoats.js';
 
 function fakeRenderer() {
   const r = { textures: new Map(), draws: [], batches: [], destroyed: 0, meshes: 0 };
@@ -153,6 +154,75 @@ test('HCC pool: the horse billboard - the five standing views then the forty wal
   assert.equal(failing.presentation.horseArt.ensureStationary(), false); await flush();
   assert.equal(asked, once, 'a missing file is a failure: TryLoad fails once, nothing is fetched again');
   assert.equal(errors.length, 1, 'and the pool says so once');
+});
+
+test('HCC pool: the horse is the forge\'s with the art switch on and its standing views all there, else the mod\'s own pictures as the mod fetched them and dyed - stills and walk one horse, never none (mutants: the switch unread, the mod\'s loader dropped, the walk not the views\' horse, the forge\'s dye on the mod\'s)', async () => {
+  const W = HORSE_SPRITE_WIDTH, H = HORSE_SPRITE_HEIGHT;
+  const pic = (value) => ({ width: W, height: H, data: new Uint8ClampedArray(W * H * 4).fill(value) });
+  /** A picture all saddle leather's colour: the mod's dye tells it by colour and spares it, the forge's by its mask. */
+  const leather = () => {
+    const data = new Uint8ClampedArray(W * H * 4);
+    for (let i = 0; i < W * H; i++) data.set([110, 80, 50, 255], i * 4);
+    return { width: W, height: H, data };
+  };
+  const look = horseLookCode({ coat: 2, pattern: 0, legs: 0, seed: 7 });
+  /** Whether a look's dye moved the first standing view. */
+  const dyed = ({ pool, renderer }) => {
+    pool.presentation.horseArt.ensureLook(look);
+    const bay = renderer.textures.get(`${HORSE_ARCHIVE}_${horseStillRecord(0)}`).px.colors;
+    const own = renderer.textures.get(`${HORSE_ARCHIVE}_${horseStillRecord(0, look)}`).px.colors;
+    return own.some((v, i) => v !== bay[i]);
+  };
+  const horseOf = ({ on, forgeThere = true, walkThere = true, art = pic }) => {
+    const asked = { forge: [], mod: [] };
+    const renderer = fakeRenderer();
+    const pool = createHorseCartPool({
+      renderer, meshes: null, collider: () => null, now: () => 0, log: { error() {}, warn() {} },
+      forgeOn: () => on,
+      horsePicture: async (file) => {
+        asked.forge.push(file);
+        if (!forgeThere || (!walkThere && /^Walk\./.test(file))) throw new Error(`${file}: not built`);
+        return art(200);
+      },
+      fetchFn: async (url) => { asked.mod.push(String(url).split('/').pop()); return { ok: true, arrayBuffer: async () => new ArrayBuffer(8) }; },
+      decode: async () => art(90),
+    });
+    return { pool, asked, renderer };
+  };
+  /** The first byte of each picture up: 200 the forge's, 90 the mod's. */
+  const shades = ({ renderer }) => [...new Set([...renderer.textures.values()].map((t) => t.px.colors[0]))];
+  const drawn = async (/** @type {any} */ h) => {
+    h.pool.presentation.horseArt.ensureStationary(); h.pool.presentation.horseArt.ensureWalk(); await flush(12);
+    assert.equal(h.pool.presentation.horseArt.ensureStationary(), true, 'a horse stands');
+    return h;
+  };
+  // the forge's there and the switch on: the forge's horse, the mod's never fetched
+  let h = horseOf({ on: true });
+  await drawn(h);
+  assert.equal(h.asked.mod.length, 0);
+  assert.equal(h.asked.forge.length, 45, 'the five views and the forty walk frames');
+  assert.deepEqual(shades(h), [200]);
+  // the forge's not there: the mod's own 45, by their names
+  h = horseOf({ on: true, forgeThere: false });
+  await drawn(h);
+  assert.equal(h.asked.forge.length, 5, 'the views asked once, the walk never');
+  assert.deepEqual(h.asked.mod.slice().sort(), [...Array.from({ length: 5 }, (_, v) => `horse${v + 1}.png`), ...Array.from({ length: 40 }, (_, i) => `Walk.${Math.floor(i / 8)}-${(i % 8) + 1}.png`)].sort());
+  assert.equal(h.pool.presentation.horseArt.hasWalk(), true);
+  assert.deepEqual([h.renderer.textures.size, ...shades(h)], [45, 90], 'every picture the mod\'s');
+  // the switch off: the mod's, the forge's never asked
+  h = horseOf({ on: false });
+  await drawn(h);
+  assert.deepEqual([h.asked.forge.length, h.asked.mod.length], [0, 45]);
+  assert.deepEqual(shades(h), [90]);
+  // the forge's views there but not its walk: the views stand, and the walk is never the mod's horse
+  h = horseOf({ on: true, walkThere: false });
+  await drawn(h);
+  assert.equal(h.asked.mod.length, 0);
+  assert.equal(h.pool.presentation.horseArt.hasWalk(), false, 'the standing views stay');
+  assert.deepEqual([h.renderer.textures.size, ...shades(h)], [5, 200]);
+  // the dye: the mod's as the mod's always was (leather told by its colour, spared), the forge's by its own mask
+  assert.equal(dyed(await drawn(horseOf({ on: false, art: leather }))), false, 'the mod\'s horse: its leather spared');
+  assert.equal(dyed(await drawn(horseOf({ on: true, art: leather }))), true, 'the forge\'s: no leather told by colour');
 });
 
 test('HCC pool: the targets, the names and the press - the parked wagon\'s box, the following team\'s, the horse\'s 1.1 x 2.2 x 2.6 turned with its forward', async () => {

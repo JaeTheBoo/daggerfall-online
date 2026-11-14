@@ -80,9 +80,8 @@ the file's centre, so a centred mark is drawn back by `BRAND_LOGO_OPTICAL_SHIFT`
 - The one construction seam (`bible/Home.md`): a thing two hosts build gets one constructor; hosts call it.
 - Notices on the enhanced skin slide in from the right and work for every mod that raises one (Mac).
 - The product is DFO Online, DFO where short (Mac). The original game is named only where it must be: the copy a
-  player brings, the trademark notice, mods by their own names and the Iliac Bay's places. No player string names
-  Daggerfall Unity, DFU, Interkarma or Nexus (CREDITS-OUT, the owner; `test/systems/credits.test.js`). Elsewhere a
-  player reads "the original game" or "classic". `test/ui/brand.test.js`
+  player brings, credits and license, the trademark notice, Daggerfall Unity and mods by their own names, DFU's own
+  settings text, and the Iliac Bay's places. Elsewhere a player reads "the original game" or "classic". `test/ui/brand.test.js`
   reads the producers (Features rows, Overhaul cards, mod settings and others) so a new line naming the old game fails.
 - Keys other systems hold keep their old spelling: the relay's and account service's worker addresses, the D1
   database name, the Patreon key-derivation salt, the repository, the domain, the appId, the userData folder and the

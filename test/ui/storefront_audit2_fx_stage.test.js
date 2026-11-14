@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { characterSlots, characterSlotName } from '../../src/ui/characterSlots.js';
-import { mountPreview } from '../../src/ui/mountPreview.js';
+import { mountPreview, MOUNT_PREVIEW_MARKS, MOUNT_PREVIEW_MOD_MARKS, MOUNT_PREVIEW_SCALE } from '../../src/ui/mountPreview.js';
 
 /** The card's smallest document (test/ui/profileslots.test.js's): a canvas that answers for a context. */
 function slotsDoc() {
@@ -98,5 +98,53 @@ test('AUDIT-STOREFRONT II C6 the Mount slot\'s horse follows less motion as it c
     clock.restore();
     for (const k of /** @type {const} */ (['Image', 'document', 'ImageData', 'matchMedia'])) { if (was[k] === undefined) delete g[k]; else g[k] = was[k]; }
     Date.now = was.now;
+  }
+});
+
+test('MOUNT PREVIEW the horse drawn: the forge\'s in the look, else the forge\'s side view, else - the DFO Online art switch off, or neither there - Horse Cart and Cargo\'s own side view, its beat struck at that picture\'s own marks (mutants: the switch unread, the mod\'s view dropped, the forge\'s marks on the mod\'s view)', async () => {
+  const clock = frameClock();
+  const g = /** @type {any} */ (globalThis);
+  const was = { ImageData: g.ImageData, random: Math.random };
+  g.ImageData = class { constructor(/** @type {any} */ d, /** @type {number} */ w, /** @type {number} */ h) { this.data = d; this.width = w; this.height = h; } };
+  Math.random = () => 0;   // each spark from the first hoof, its drift fixed
+  try {
+    const run = async (/** @type {boolean} */ on, { forged = /** @type {any} */ (null), picture = /** @type {any} */ (null) } = {}) => {
+      const asked = /** @type {string[]} */ ([]), fills = /** @type {number[][]} */ ([]);
+      const canvas = () => ({ width: 0, height: 0, className: '', setAttribute() {}, getContext: () => ({ drawImage() {}, clearRect() {}, putImageData() {}, fillRect(/** @type {number} */ x, /** @type {number} */ y) { fills.push([x, y]); } }) });
+      const pic = (/** @type {number} */ w, /** @type {number} */ h) => ({ width: w, height: h, data: new Uint8Array(w * h * 4) });
+      const m = mountPreview(/** @type {any} */ ({ createElement: canvas }), {
+        reduced: false,
+        forgeOn: () => on,
+        forged: async () => (asked.push('forged'), forged),
+        picture: async () => (asked.push('picture'), picture),
+        modPicture: async () => (asked.push('mod'), pic(50, 20)),
+      });
+      m.set('warhorse');
+      for (let i = 0; i < 6; i++) await new Promise((r) => setImmediate(r));
+      clock.frames(4);   // the beat's first spark, at a hoof on the ground
+      m.dispose();
+      clock.frames(1);
+      return { asked, size: [m.node.width / MOUNT_PREVIEW_SCALE, m.node.height / MOUNT_PREVIEW_SCALE], spark: fills[0] };
+    };
+    /** Where a picture `w` x `h` drawn at the preview's scale strikes its first spark, by `marks`. */
+    const at = (/** @type {any} */ marks, /** @type {number} */ w, /** @type {number} */ h) => {
+      const dt = 0.016;
+      return [Math.round(marks.hooves[0] * w * MOUNT_PREVIEW_SCALE - 7 * dt), Math.round(marks.ground * h * MOUNT_PREVIEW_SCALE - 20 * dt)];
+    };
+    const off = await run(false, { forged: { width: 30, height: 10, data: new Uint8Array(30 * 10 * 4) } });
+    assert.deepEqual(off.asked, ['mod'], 'the switch off: neither of the forge\'s pictures asked');
+    assert.deepEqual(off.size, [50, 20], 'Horse Cart and Cargo\'s side view');
+    assert.deepEqual(off.spark, at(MOUNT_PREVIEW_MOD_MARKS, 50, 20), 'its beat at its own hooves');
+    assert.notDeepEqual(at(MOUNT_PREVIEW_MOD_MARKS, 50, 20), at(MOUNT_PREVIEW_MARKS, 50, 20));
+    const none = await run(true);
+    assert.deepEqual([none.asked, none.size, none.spark], [['forged', 'picture', 'mod'], [50, 20], at(MOUNT_PREVIEW_MOD_MARKS, 50, 20)], 'neither of the forge\'s there: the mod\'s, at its marks');
+    const side = await run(true, { picture: { width: 40, height: 30, data: new Uint8Array(40 * 30 * 4) } });
+    assert.deepEqual([side.asked, side.size, side.spark], [['forged', 'picture'], [40, 30], at(MOUNT_PREVIEW_MARKS, 40, 30)], 'the forge\'s side view, at the forge\'s marks');
+    const own = await run(true, { forged: { width: 30, height: 10, data: new Uint8Array(30 * 10 * 4) } });
+    assert.deepEqual([own.asked, own.size], [['forged'], [30, 10]], 'the forge\'s horse in the look, first');
+  } finally {
+    clock.restore();
+    Math.random = was.random;
+    if (was.ImageData === undefined) delete g.ImageData; else g.ImageData = was.ImageData;
   }
 });

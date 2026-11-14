@@ -5,6 +5,7 @@
 // is moved onto it (combat/toolAim.js): the axe's edge on the trunk, the sickle's hook on the stem, the free hand's palm
 // on the find. A tool's frames load once, all together; until they are in, `draw` says so and the caller draws what it
 // drew before. A tool rendered in the armour sets is held in the gauntlets worn, in that set's frames; the bare hands with none.
+// They are drawn only with the forge's art on, and never over a stand-in weapon the player's or a mod's (forgesTool).
 import { APP_ROOT } from '../systems/appRoot.js';
 import { decodePng } from '../systems/textureReplacement.js';
 import { getInt } from '../systems/settings/settings.js';
@@ -13,7 +14,9 @@ import { NATIVE_W, NATIVE_H } from '../ui/native/nativePanel.js';
 import { weaponOffsetHeight } from '../ui/hud/hudLarge.js';
 import { snapForgeFrame } from './forgeFrames.js';
 import { fistRecordLook } from './fistArmour.js';
-import { frameToColor32 } from './fpsWeapon.js';
+import { frameToColor32, weaponTypeForItem, WEAPON_FILE, STATE_INDEX } from './fpsWeapon.js';
+import { ownWeaponArt } from './ownWeaponArt.js';
+import { forgeArtOn } from '../systems/studioArt/studioArt.js';
 import { TOOL_FORGE, ARMOURED_TOOLS, toolFrameFile, toolTableFile, toolScale, toolAnchorX, FLOAT } from './toolForge.js';
 import { viewPoint, tipOnCanvas, lineCells, lineSag } from './fishLine.js';
 import { onto, strikeOnto, markOnScreen, TOOL_REACH } from './toolAim.js';
@@ -22,10 +25,34 @@ import { onto, strikeOnto, markOnScreen, TOOL_REACH } from './toolAim.js';
 const ONE_WAY = Object.freeze(['StrikeDownLeft', 'StrikeDownRight', 'StrikeLeft', 'StrikeRight']);
 
 /**
- * @param {{ renderer: any, palette: () => any, fetch?: (url: string) => Promise<any>, decode?: (bytes: Uint8Array) => Promise<any> | any,
- *   root?: string }} o
+ * A tool's hand as the weapon Daggerfall drew it as (its `templateIndex`): the act's own state where that weapon has one
+ * (the Wood-Axe's and the Pick-Axe's swings), else the weapon's rest (the Sickle and the Knife held still). Null for a
+ * tool Daggerfall never drew (the Basket, the Rod, the Spade): no weapon stands in for it.
+ * @param {any} hand
  */
-export function createToolHands({ renderer, palette, fetch = (address) => globalThis.fetch(address), decode = decodePng, root = undefined }) {
+export function standInHand(hand) {
+  if (hand?.templateIndex == null) return null;
+  const state = hand.state ?? 'Idle';
+  return Object.hasOwn(STATE_INDEX, state) ? { ...hand, state, frame: hand.frame ?? 0 } : { ...hand, state: 'Idle', frame: 0 };
+}
+
+/**
+ * Whether a tool's hand wears the forge's frames: only with its art on (`forge`), and never where the weapon Daggerfall
+ * drew it as has frames of the player's own or of a mod they attached (ownWeaponArt).
+ * @param {any} hand @param {{ forge?: boolean, own?: (file: string | undefined, item: any) => boolean }} [doors]
+ */
+export function forgesTool(hand, { forge = forgeArtOn(), own = ownWeaponArt } = {}) {
+  if (!forge || !hand) return false;
+  return hand.templateIndex == null || !own(WEAPON_FILE[weaponTypeForItem(hand)], hand);
+}
+
+/**
+ * `forge` whether the forge's art is on, read as the hands are made: off, they draw nothing.
+ * @param {{ renderer: any, palette: () => any, fetch?: (url: string) => Promise<any>, decode?: (bytes: Uint8Array) => Promise<any> | any,
+ *   root?: string, forge?: boolean, own?: (file: string | undefined, item: any) => boolean }} o
+ */
+export function createToolHands({ renderer, palette, fetch = (address) => globalThis.fetch(address), decode = decodePng, root = undefined,
+  forge = forgeArtOn(), own = ownWeaponArt }) {
   /** tool and its set -> its frames by state (null while loading, false if they would not load) */
   const arts = new Map();
   const url = (path) => new URL(path, root ?? APP_ROOT ?? globalThis.document?.baseURI ?? 'http://localhost/').href;
@@ -164,15 +191,18 @@ export function createToolHands({ renderer, palette, fetch = (address) => global
   }
 
   return {
+    /** Whether `hand` wears the forge's frames here (forgesTool), else the weapon that stands in for it or nothing. */
+    forges: (hand) => forgesTool(hand, { forge, own }),
     /**
-     * Draw `hand` ({ tool, state, frame }) over the scene, false while its frames are not in. A rod's `line` is drawn
-     * with it; a `target` moves it onto its mark, seen through `view`; a `free` hand (the Basket's) is drawn over it.
+     * Draw `hand` ({ tool, state, frame }) over the scene, false while its frames are not in or it wears none (`forges`).
+     * A rod's `line` is drawn with it; a `target` moves it onto its mark, seen through `view`; a `free` hand is over it.
      * `armour` (fistArmour.js fistArmourOf) dresses an armoured tool's hands in the gauntlets worn.
      * @param {any} canvas
      * @param {{ tool?: string, state?: string, frame?: number, line?: any, swing?: number, target?: any, free?: any } | null} hand
      * @param {{ tint?: any, flipHorizontal?: boolean, offsetHeight?: number, view?: any, armour?: any }} [o]
      */
     draw(canvas, hand, { tint = null, flipHorizontal = getInt('Controls', 'Handedness', 0, 3) === 1, offsetHeight = weaponOffsetHeight(), view = null, armour = null } = {}) {
+      if (!forgesTool(hand, { forge, own })) return false;
       const held = place(canvas, hand, { flipAll: flipHorizontal, offsetHeight, view, armour });
       if (!held) return false;
       renderer.drawScreenQuad(held.tex, held.quad, held.flip ? { u0: 1, v0: 0, u1: 0, v1: 1 } : undefined, tint ?? undefined);

@@ -2,8 +2,10 @@
 // first-person forge on the painting's grid, so the paper and the thumbs stand where ui/heldMap.js measured them. The
 // sheet alone paints the stage under the ink; the hands are drawn over the ink, still most of the time, now and then
 // one of them stirring - a thumb shifting on the paper, the fingers re-gripping. The painting stands in until both
-// have landed, and for good if either will not load.
+// have landed, and for good if either will not load, with the forge's art off, or over the player's own painting.
 import { APP_ROOT } from '../systems/appRoot.js';
+import { forgeArtOn } from '../systems/studioArt/studioArt.js';
+import { playerPictureUrl, HELD_MAP_PICTURE } from '../systems/replacements/playerPictures.js';
 
 const at = (name) => new URL(`art/${name}`, APP_ROOT ?? globalThis.document?.baseURI ?? 'https://invalid.invalid/').href;
 /** The sheet alone, at the painting's size. */
@@ -21,6 +23,13 @@ export const HOLD_FPS = 8;
 export const HOLD_CLIPS = Object.freeze([Object.freeze([1, 8]), Object.freeze([9, 8])]);
 /** How long the hands rest between stirs, seconds: a while, never the same twice. */
 export const HOLD_REST = Object.freeze([6, 14]);
+
+/**
+ * Whether the held map wears the forge's pictures: only with the forge's art on, and never over the player's own
+ * painting of the held map (the Replacements pane). Read as the window is built.
+ * @param {{ on?: () => boolean, own?: () => boolean }} [doors]
+ */
+export const heldMapForgeOn = ({ on = forgeArtOn, own = () => !!playerPictureUrl(HELD_MAP_PICTURE) } = {}) => on() && !own();
 
 /**
  * Load both forged pictures and call `wear(sheet, hands)` once both have landed - never if either fails, so the

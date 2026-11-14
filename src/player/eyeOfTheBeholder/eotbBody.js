@@ -65,7 +65,7 @@ import { horseLookCode, horseLookOfCode, lookSuffix, wearsMountLook } from '../.
 import { getMeleeWeaponAnimTime } from '../../characters/weaponStates.js';   // [IL] GetMeleeAnimTickTime reads FormulaHelper's own
 import { setPlayerTorchOffsetOverride, setPlayerWaistLightOverride } from '../../systems/playerTorch.js';   // [IL] TorchOffset writes PlayerTorch's position; HT-WAIST: and the lantern at the waist lights from where it hangs
 import {
-  lanternView, createLanternArt, loadLanternArt, createSpriteLantern, restSpriteLantern, stepSpriteLantern, spriteStride,
+  lanternSeen, createLanternArt, loadLanternArt, createSpriteLantern, restSpriteLantern, stepSpriteLantern, spriteStride,
   hangSpriteLantern, mintSpriteLantern, dropSpriteLantern, forgeHipUp,
 } from './eotbLantern.js';   // the lantern on every EOTB sprite, one home - this body's and the peers'
 import {
@@ -407,9 +407,9 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
   }
   /** Does the lantern hang this frame: lit at the waist, third person, on foot, alive, in your own form. */
   const lanternHangs = () => last.hipLantern && activeFlag && !FP && !died && !last.died && !last.riding && !last.transformed;
-  /** Is it DRAWN this frame: it hangs, and the sprite is painted from a view its right hip shows in (eotbLantern.js
-   *  lanternView). */
-  const lanternShown = () => lanternHangs() && lanternView(shown?.orientation) >= 0;
+  /** Is it DRAWN this frame: it hangs, and the sprite is painted from a view its picture shows in (eotbLantern.js
+   *  lanternSeen). */
+  const lanternShown = () => lanternHangs() && lanternSeen(shown?.orientation, lanternArt.ensure()) >= 0;
   /** THE FACING THE BODY TURNS BY, as a yaw (forward (sin, cos)) - its walk's facing (UpdateOrientation's
    *  `lastMoveDirection`), or null with none (Vector3.zero, before a first walk or placing). Not where an aura is HUNG -
    *  that is the picture's facing (facing().yaw): this one turns smoothly where the picture snaps a bucket at a time,
@@ -457,7 +457,7 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
     const base = place();
     if (!base) return false;
     const f = facingBasis();
-    const seen = lanternView(shown?.orientation);   // the painted view, so the lantern and the sprite under it agree
+    const seen = lanternSeen(shown?.orientation, art);   // the painted view, so the lantern and the sprite under it agree
     hangSpriteLantern(lantern, base, batchSize.h, f.fx, f.fz, cam.pos, cam.feet, face?.yaw ?? cam.yaw, cfg.scale > 0 ? cfg.scale : 1, art, seen,
       forgeHipUp(figure?.forge));   // in the forge's dress, from the hip it drew   // its quad faces the view's eye too
     // the light, from the lantern's middle, in the offset words PlayerTorch's seam speaks (the yaw frame) - where it
@@ -536,8 +536,8 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
     return { dressSheathed: !!last.sheathed, dressDead: died || !!last.died, dressDeadFor: dressNow.deadFor, dressReload: dressNow.reload,
       dressMove: dressNow.move?.anim ?? null, dressMoveAt: dressNow.move?.at ?? null };
   };
-  /** The frame drawn: a moment's flinch when struck, where the sprite has a hurt (the dress, a class skin). */
-  const drawnShown = () => dressState.shown(shown, !died && !last.died && !last.riding && !last.transformed && (dress?.shown() != null || classSkinOf(cfg.onFoot) != null));
+  /** The frame drawn: a moment's flinch when struck, where the sprite drawn has a hurt (the dress, a class skin). */
+  const drawnShown = () => dressState.shown(shown, !died && !last.died && !last.riding && !last.transformed && (inDress() || classSkinOf(cfg.onFoot) != null));
   /** The dressed archive whose pictures are up, so a look left behind lets its textures and pixels go once the sprite
    *  after it is up (a new look, or the skin with the art off). */
   let dressUp = null;

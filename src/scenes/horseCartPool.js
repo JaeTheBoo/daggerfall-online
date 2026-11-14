@@ -11,7 +11,7 @@
 // camps.js draws a peer's camps.
 //
 // deps = { renderer, meshes: { getGpuMesh, cpuModels }, collider() -> the host's, now() -> unscaled seconds,
-//          threats() -> [[x,y,z]] (the qualifying foes' positions, CollectThreats), horsePicture(file) (horseArt.js), selfId(),
+//          threats() -> [[x,y,z]] (the qualifying foes' positions, CollectThreats), horsePicture(file), forgeOn(), fetchFn, decode, selfId(),
 //          peerName(id) -> string | null, onChanged() (the host's online publish), toWire(p) (the scene-to-wire law, so
 //          the change key is the WIRE's and a floating-origin rebase of mine is not a word),
 //          peerAnchor(id) -> [x,y,z] | null (WAGON-HITCH: where that player's cart rider is drawn this frame, scene
@@ -89,13 +89,14 @@ import { WAGON_HOVER_TEXT } from '../player/eyeOfTheBeholder/eotbWagon.js';   //
 import { hccWireRecord, validHccRecord, hccRecordKey, easeToward, HCC_WIRE_KIND } from '../systems/horse/horseCartWire.js';
 import { eventGroundAt } from '../systems/eventGround.js';   // No other player's parked wagon drawn on an event's gate's ground
 import { ownHorsePicture, horseColor32, horseDyeOptions } from '../systems/horse/horseArt.js';   // The horse's pictures, the forge's, its tack spared from the dye
+import { decodePng } from '../systems/textureReplacement.js';
 import { toColor32 } from '../formats/color32Order.js';
 import { wagonGeometry, buildBakedWagonParts, rendererModelOf, pitchedPoint, teamSidesOf, TEAM, rigGrowOf, driverSeatFor, SHELL_CLEAR_M } from '../world/wagonModels.js';   // Mac's wagons; WAGONS3: the team, the rig's grow, the bench; BENCH-CAM: the pivot's clearance
 import { seatRigInput, seatTopByte } from '../player/seatPose.js';   // The driver's hands, and a seated peer's `st`
 import { newRope, stepRope, tubeModel, tubeInto, tubeVertexCount, ROPE } from '../systems/wagon/wagonRopes.js';   // The harness
 import { wagonArt, WAGON_ARCHIVE, wagonLookArt, isGlassRecord, LOOK_RECORDS, LOOK_RECORD_STRIDE, lookRecord, TEX as WAGON_TEX } from '../world/wagonArt.js';
 import { dfLook, lookSeed } from '../world/dfLook.js';   // The wagons' pictures in Daggerfall's colours
-import { wearPainted } from '../systems/studioArt/studioArt.js';   // The studio's pictures over the painted ones
+import { wearPainted, forgeArtOn } from '../systems/studioArt/studioArt.js';   // The studio's pictures over the painted ones
 import { caravanRoomModel } from '../world/caravanRoomModel.js';   // The caravan's room, seen through its windows
 import { readWagonLook, wagonLookOfCode, WAGON_OUTSIDE_LOOKS, CARAVAN_INSIDE_LOOKS, CARAVAN_INSIDE_PARTS } from '../systems/wagon/wagonLooks.js';
 import { validWagonKind, wagonHitchOf, WAGON_KINDS, wagonHorsesOf } from '../systems/wagon/wagonKinds.js';
@@ -152,6 +153,7 @@ export const PARK_SAME_NATIVES = 400;
 /** How many surfaces a RaycastAll answers before it stops looking (a ray through a town meets a handful). */
 export const RAYCAST_ALL_MAX_HITS = 8;
 
+const texturePath = (file) => new URL(`../../vendor/horse-cart-and-cargo/Textures/${file}`, import.meta.url).href;
 const horseStillFile = (view) => `horse${view + 1}.png`;
 const horseWalkFile = (view, frame) => `Walk.${view}-${frame + 1}.png`;
 const WHEEL_AXIS = Object.freeze([1, 0, 0]);
@@ -296,7 +298,7 @@ export function raycastAllOver(col, origin, dir, maxDist, skip = [WAGON_BUCKET])
 
 export function createHorseCartPool({
   renderer = null, meshes = null, collider = () => null, now = () => performance.now() / 1000, threats = () => [],
-  horsePicture = ownHorsePicture, selfId = () => null, peerName = (/** @type {string} */ _id) => null, onChanged = null,
+  horsePicture = ownHorsePicture, forgeOn = forgeArtOn, fetchFn = null, decode = decodePng, selfId = () => null, peerName = (/** @type {string} */ _id) => null, onChanged = null,
   toWire = (/** @type {number[]} */ p) => p, log = console,
   peerAnchor = (/** @type {string} */ _id) => /** @type {number[] | null} */ (null),
   wagonKind = () => 'cart', bakedWagon = /** @type {((kind: string) => Promise<any>) | null} */ (null),
@@ -349,7 +351,25 @@ export function createHorseCartPool({
   const _held = new Map();
   let wardenWord = null;   // setWardenWord's - (anchor) => the park word's watch fields ({ ly, tw?, rd? }) or null
 
-  const horsePx = async (file) => horseColor32(await horsePicture(file));
+  // The horse is the forge's where the DFO Online art switch is on and its five standing views all load, else the mod's
+  // own 45 pictures as the mod draws them. Picked once, by the standing views; the walk frames are the same horse's.
+  const forgePx = async (file) => horseColor32(await horsePicture(file));
+  const modPx = async (file) => {
+    const fetcher = fetchFn ?? globalThis.fetch;
+    const res = await fetcher(texturePath(file));
+    if (!res?.ok) throw new Error(`${file}: HTTP ${res?.status}`);
+    return toColor32(await decode(new Uint8Array(await res.arrayBuffer())));
+  };
+  const stillFiles = Array.from({ length: HORSE_VIEWS }, (_, view) => horseStillFile(view));
+  /** @type {Promise<{ forged: boolean, stills: any[] | null }> | null} */
+  let _horseFrom = null;
+  const horseFrom = () => (_horseFrom ??= forgeOn()
+    ? Promise.all(stillFiles.map(forgePx)).then((stills) => ({ forged: true, stills }), (e) => {
+      log?.warn?.(`[TrailingWagon] ${e?.message ?? e}`);   // the forge's horse missing: the mod's own stands in
+      return { forged: false, stills: null };
+    })
+    : Promise.resolve({ forged: false, stills: null }));
+  let _forgedHorse = false;   // whether the pictures up are the forge's: their dye spares the tack by its mask
 
   // ── the wagon's meshes (DeployedWagonVisual.Initialize's CreateDaggerfallMeshGameObject(41214) + TryBuild)
   function ensureParts() {
@@ -465,18 +485,23 @@ export function createHorseCartPool({
   function ensureStationary() {
     if (_stillReady) return true;
     if (_stillFailed || _stillLoading || !renderer?.uploadTexture) return false;
-    _stillLoading = Promise.all(Array.from({ length: HORSE_VIEWS }, (_, v) => horsePx(horseStillFile(v)).then((px) => {
-      renderer.uploadTexture(HORSE_ARCHIVE, horseStillRecord(v), px);
-      _stillPx.set(v, px);
-    }))).then(() => { _stillReady = true; onChanged?.(); }).catch((e) => { _stillFailed = true; log?.error?.(`[TrailingWagon] the horse art would not load: ${e?.message ?? e}`); }).finally(() => { _stillLoading = null; });
+    _stillLoading = horseFrom().then(async ({ forged, stills }) => {
+      const pics = stills ?? await Promise.all(stillFiles.map(modPx));
+      _forgedHorse = forged;
+      pics.forEach((px, v) => { renderer.uploadTexture(HORSE_ARCHIVE, horseStillRecord(v), px); _stillPx.set(v, px); });
+    }).then(() => { _stillReady = true; onChanged?.(); }).catch((e) => { _stillFailed = true; log?.error?.(`[TrailingWagon] the horse art would not load: ${e?.message ?? e}`); }).finally(() => { _stillLoading = null; });
     return false;
   }
   function ensureWalk() {
     if (_walkReady || _walkFailed || _walkLoading || !renderer?.uploadTexture) return;   // AUDIT 68 S27-hcc-walk-fetch-storm: a failed set is not fetched again every frame - TryLoad fails once, as the stills do
-    const jobs = [];
-    for (let v = 0; v < HORSE_VIEWS; v++) for (let f = 0; f < HORSE_WALK_FRAMES; f++) jobs.push(horsePx(horseWalkFile(v, f)).then((px) => { renderer.uploadTexture(HORSE_ARCHIVE, horseWalkRecord(v, f), px); _walkPx.set(`${v}#${f}`, px); }));   // COATS1: kept to dye
-    _walkLoading = Promise.all(jobs).then(() => { _walkReady = true; }).catch((e) => { _walkFailed = true; log?.warn?.(`[TrailingWagon] the horse walk frames would not load; the standing views stay: ${e?.message ?? e}`); }).finally(() => { _walkLoading = null; });
+    _walkLoading = horseFrom().then(({ forged }) => {
+      const jobs = [];
+      for (let v = 0; v < HORSE_VIEWS; v++) for (let f = 0; f < HORSE_WALK_FRAMES; f++) jobs.push((forged ? forgePx : modPx)(horseWalkFile(v, f)).then((px) => { renderer.uploadTexture(HORSE_ARCHIVE, horseWalkRecord(v, f), px); _walkPx.set(`${v}#${f}`, px); }));   // COATS1: kept to dye
+      return Promise.all(jobs);
+    }).then(() => { _walkReady = true; }).catch((e) => { _walkFailed = true; log?.warn?.(`[TrailingWagon] the horse walk frames would not load; the standing views stay: ${e?.message ?? e}`); }).finally(() => { _walkLoading = null; });
   }
+  /** How a coat dye takes a picture: the forge's spares its tack by its mask, the mod's is dyed as the mod's always was. */
+  const dyeOptions = (px, view) => (_forgedHorse ? horseDyeOptions(px, view) : { view });
   /** A look's pictures up - its standing views once the bay's are, its walk frames once the bay's are - dyed
    *  off the bay's kept pixels, a CPU pass and an upload a picture (systems/horse/horseCoats.js recolorHorse). PERF-DYE: in
    *  order, the views then the walk frames, HORSE_DYE_PICTURES a frame among every look (`_dyeBudget`), never a whole
@@ -493,7 +518,7 @@ export function createHorseCartPool({
       const views = [..._stillPx];
       for (; up.views < views.length && _dyeBudget > 0; up.views++, _dyeBudget--) {
         const [v, px] = views[up.views];
-        renderer.uploadTexture(HORSE_ARCHIVE, horseStillRecord(v, c), recolorHorse(px, c, horseDyeOptions(px, v)));   // Its view, for a look's chest
+        renderer.uploadTexture(HORSE_ARCHIVE, horseStillRecord(v, c), recolorHorse(px, c, dyeOptions(px, v)));   // Its view, for a look's chest
       }
     }
     const still = up.views >= _stillPx.size;
@@ -502,7 +527,7 @@ export function createHorseCartPool({
       for (; up.walks < frames.length && _dyeBudget > 0; up.walks++, _dyeBudget--) {
         const [k, px] = frames[up.walks];
         const [v, f] = k.split('#').map(Number);
-        renderer.uploadTexture(HORSE_ARCHIVE, horseWalkRecord(v, f, c), recolorHorse(px, c, horseDyeOptions(px, v)));
+        renderer.uploadTexture(HORSE_ARCHIVE, horseWalkRecord(v, f, c), recolorHorse(px, c, dyeOptions(px, v)));
       }
     }
     return still && (up.walks >= _walkPx.size || !_walkReady);

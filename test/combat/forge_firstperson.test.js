@@ -572,6 +572,7 @@ test('FP12b (ARENA2): the forge\'s frames first (Enhancements/ForgeArt) - the mo
   assert.equal(ours.records[1].frames[1], `fpw:forge:${spec.archive}:${WEAPON_MATERIALS.Iron}:1:1`, 'the shipped set yields to the forge');
   const attached = await loadFpsWeaponArt(arena2Bytes, pal, renderer, type, WEAPON_MATERIALS.Iron, null, { customImage: shipped, attachedImage: shipped, forgeImage, forgeFirst: true });
   assert.equal(attached.records[1].frames[1], `fpw:${spec.archive}_1-1_Iron`, 'a mod the player attached answers first');
+  assert.deepEqual([ours.own, attached.own], [false, true], 'and the art says so: the forge\'s art laid on it later steps aside');
   const off = await loadFpsWeaponArt(arena2Bytes, pal, renderer, type, WEAPON_MATERIALS.Iron, null, { customImage: shipped, attachedImage: async () => null, forgeImage, forgeFirst: false });
   assert.equal(off.records[1].frames[1], `fpw:${spec.archive}_1-1_Iron`, 'switched off: the mod first, as before the forge');
 });

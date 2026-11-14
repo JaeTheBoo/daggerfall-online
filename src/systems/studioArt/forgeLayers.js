@@ -15,6 +15,7 @@ import { FORGE_CROSSBOW_LAYERS, forgeCrossbowArchive, forgeCrossbowDye } from '.
 import { raceSkinOf } from './forgeRaces.js';
 import { hairRampOf } from './forgeHair.js';
 import { keepHeld } from './forgeHeld.js';   // each built frame's weapon, for the weapon glow
+import { ownArtCovers } from './forgeYields.js';   // the player's own art and a mod's outrank the forge's
 import { keepDepth, forgeDepthByte } from './forgeDepth.js';   // and its body's depth, for what is worn on it
 import { forgePlayingArchive, playingAnim, playingLayerOf, lookPlays, PLAYING_VIEWS } from './forgePlaying.js';
 import { INSTRUMENT_KINDS } from '../instruments/instrumentIds.js';
@@ -588,11 +589,14 @@ export function forgeLookEntries(files, reader, looks = LOOKS, strips = forgeStr
     if (!whole) continue;
     const fileName = `studio:${LAYER_DIR}/${look.body}#${archive}`;
     const group = composeGroup();
+    // the class archive's own records: a mod's picture of one answers in its place (`yields`), and none is drawn where
+    // the player's own art or a mod draws any of the archive (forgeYields.js), so the class never wears half of each
+    const kept = () => !ownArtCovers(archive);
     look.records.forEach((rec, record) => {
       for (let frame = 0; frame < rec.frames; frame++) {
         const key = rec.keys?.[frame] ?? frame;
         out.push({
-          archive, record, frame, studio: true, readOnly: true, fileName,
+          archive, record, frame, studio: true, readOnly: true, fileName, yields: true, gate: kept,
           build: group.add(rec.anim, () => buildKeptHeld(archive, record, frame, composeRecord(look, archive, record, rec, key, strip, looks))),
         });
       }

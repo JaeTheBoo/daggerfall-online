@@ -20,6 +20,7 @@ import { REGION_RACES } from '../../formats/mapsTables.js';
 import { folkRace, folkWhere, regionWhere } from '../../characters/provinceFolk.js';
 import { isNpcFlat } from '../../world/npcFlatArchives.js';
 import { forgeRaceOf } from './forgeRaces.js';
+import { ownArtDraws } from './forgeYields.js';
 import { FACES, forgeHairOf, hairCloaked, hairCovered, hairHung } from './forgeHair.js';
 import { RACES } from '../races.js';
 
@@ -249,11 +250,13 @@ export function standingArchive(look, { strips, register, looks = LOOKS }) {
 
 /**
  * The studio's door (forgePeopleIds.js setForgePeopleDoor): a placed person's forged picture, [archive, 0], or null to
- * keep Daggerfall's. @param {{ strips: any, register: (entries: any[]) => number }} studio
+ * keep the flat `drawn` (Daggerfall's, or the player's own picture or a mod's of it, which outranks the forge's).
+ * @param {{ strips: any, register: (entries: any[]) => number }} studio
  */
-export const standingDoor = (studio, looks = LOOKS) => (/** @type {any} */ who, /** @type {number} */ archive, /** @type {number} */ record) => {
+export const standingDoor = (studio, looks = LOOKS) => (/** @type {any} */ who, /** @type {number} */ archive, /** @type {number} */ record,
+  /** @type {[number, number]} */ drawn = [archive, record]) => {
   const kind = standingKind(who);
-  if (!kind) return null;
+  if (!kind || ownArtDraws(drawn[0], drawn[1])) return null;
   const rec = /** @type {any} */ (looks).people?.[archive]?.[record];
   const at = standingArchive(standingLook(kind, rec, looks), { ...studio, looks });
   return at == null ? null : /** @type {[number, number]} */ ([at, 0]);

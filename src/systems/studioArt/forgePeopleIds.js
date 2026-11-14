@@ -21,7 +21,7 @@ export function setStandingFactions(dict) {
 /** The faction table, or null before it is read. */
 export const standingFactions = () => _factions;
 
-/** @typedef {(who: any, archive: number, record: number) => ([number, number] | null)} PeopleDoor */
+/** @typedef {(who: any, archive: number, record: number, drawn: [number, number]) => ([number, number] | null)} PeopleDoor */
 /** @type {PeopleDoor | null} */
 let _door = null;
 
@@ -30,8 +30,9 @@ export function setForgePeopleDoor(door) {
   _door = typeof door === 'function' ? door : null;
 }
 
-/** The forged picture of placed person `who`, born as `archive` `record`: [its archive, its record], or null while
- *  the studio draws none of its look. @param {any} who @param {number} archive @param {number} record */
-export function forgedPerson(who, archive, record) {
-  return who && _door ? _door(who, archive, record) : null;
+/** The forged picture of placed person `who`, born as `archive` `record` and drawn without the forge as `drawn` (a
+ *  clothed stand-in, or the flat itself): [its archive, its record], or null while the studio draws none of its look.
+ *  @param {any} who @param {number} archive @param {number} record @param {[number, number]} [drawn] */
+export function forgedPerson(who, archive, record, drawn = [archive, record]) {
+  return who && _door ? _door(who, archive, record, drawn) : null;
 }

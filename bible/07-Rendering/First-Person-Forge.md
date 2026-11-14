@@ -816,6 +816,10 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   animator's. A turn is read off the look's yaw, faster than 0.7 radians a second, and held a quarter of a second past
   it. Standing still and not turning, an ear flicks every 3 to 9 seconds, 0.11 seconds a frame. The mount, its neck
   band and the hands all draw the same shot.
+- **Whose ride.** The forged ride and cart stand in only for the game's own riding pictures (`src/systems/riding.js`
+  `loadRidingArt`). Where the player painted a riding frame on the Replacements pane, or an attached mod has one, that
+  is drawn, and the forge's hands on the reins are not. With the DFO Online art off, the ride, the cart, the bench, the
+  touch and the reins are not drawn.
 - **The cart.** `fpride.py --cart` forges the cart's picture (MRED01I0.CFA) the same way. The Small Cart's driver rides
   the horse in its shafts (`06-Systems/Wagons.md`), so the eye, the shots and the canvas are the ride's. The horse wears
   the driving harness over its tack (`tack.py` `blinker_pieces`, `collar_pieces`): blinkers on their stays and a studded
@@ -1129,14 +1133,15 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   fingers flex as it feels for a hold. A frame's box is its painting's, grown by the pad. The paintings stand in until a
   whole series is loaded, and for good if one will not load. They are not palette frames: no snap, no dye. The hands
   wear an outfit, a garment a layer (`climbForge.js` `CLIMB_OUTFIT`), and `wear` swaps one: the door armour comes
-  through.
+  through. With the DFO Online art off, or over the player's own painting, the paintings alone are drawn.
 - **The casting hands' frames.** Each record goes to `public/art/cast/<garment>/cast-<r>.png`, a layer a garment, and
   each element's light to `public/art/cast/<element>/cast-<r>.png`. The classic archive's hands load and draw at once;
   the forge's are laid over them once every frame of an element is in, never half (`fpsSpellCasting.js`
   `attachCastForgeArt`, `loadCastForgeArt`, `src/combat/castForge.js`), so a slow fetch never leaves a cast without
   hands. Each layer is snapped to the player's palette and baked as the classic art is. Both hands of a cast draw the
   layers in order, the right mirrored; the spell hand beside a weapon draws them on its own side. The records are one
-  size for every element, so the classic fire's small fourth record does not apply.
+  size for every element, so the classic fire's small fourth record does not apply. With the DFO Online art off, or
+  over the player's own hands or a mod's (`art.own`), the classic hands alone are drawn.
 - **The held map's pictures.** `fpheld.py --out public/art` renders two. The sheet alone (`held-map-forge-sheet.png`)
   is rendered with the arms set far off, so they neither show on it nor shade it, at the painting's size. The hands'
   hold (`held-map-forge-hands.png`) is a strip on the painting's grid, its rest and then each hand's stir, each frame
@@ -1145,6 +1150,8 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   `ForgedHands`), texels hard: at rest a while (`HOLD_REST`, never the same twice), then one hand's stir once at
   `HOLD_FPS`. The thumbs' boxes are read over every frame, so the ink keeps clear of a thumb wherever it goes. The
   painting stands in until both have landed, and for good if either will not load.
+- **The held map without the forge.** With the DFO Online art off, or over the player's own painting, the painting
+  alone is drawn (`heldMapForgeOn`).
 - **The tools' frames.** `fptools.py --out public/art/tools` writes `<tool>/<state>-<frame>.png`, the screen drawn
   `OVER` (64) texels past each edge. A state's frames share one canvas, as big as the tool needs. `<tool>/frames.json`
   says where each canvas stands on the 320 x 200 screen (`rect`) and where each frame's working point lands (`points`,
@@ -1153,6 +1160,10 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   the Spade digs once when its Use digs (`playToolClip`). `src/combat/toolArt.js` snaps each frame to the palette, dyes
   it as Iron and draws it at its rect; a left hand mirrors all but the one-way swings. Until a tool's frames are in, a
   tool an act drew as a weapon is drawn as that weapon.
+- **The tools without the forge.** With the DFO Online art off, or with the frames of the weapon a tool stands in for
+  the player's own or a mod's (`forgesTool`, `src/combat/ownWeaponArt.js`), a tool an act drew as a weapon is that
+  weapon for good: the Wood-Axe's and the Pick-Axe's swings, the Sickle and the Knife at rest (`standInHand`). A tool no
+  weapon stands in for is not held, and the view draws as it does without the forge.
 - **Tools on their marks.** A hand may carry a mark in the world (`target`), seen through the world's lens
   (`src/combat/toolAim.js`). The frame is moved so its working point stands on it, at most `TOOL_REACH` (the forge's
   `OVER`) each way, so no cut edge shows; a hand naming one frame (`onto`) is seated by it, the rest moving from there,
@@ -1172,7 +1183,8 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   all eight of the set's or all eight of the leather glove's, never a mix, each snapped and dyed as the fists' punch is.
   The running hands draw them (`twoHands.js` `drawRun`): a hand shows the frame for its place in the stride, at the
   canvas's own place; the left is the right mirrored, half a stride behind, and a left-handed player's hands cross. The
-  fists' jab frame, moved by the pump, stands in until they are in.
+  fists' jab frame, moved by the pump, stands in until they are in, and for good with the DFO Online art off or on
+  fists the player's own frames or a mod's draw (`loadFpsWeaponArt`'s `own`).
 - **The held layers.** The torch's, the lantern's and the shields' frames go to `public/art/studio/forge/held/` as
   `<archive>_<record>-<frame>_<layer>.png` (`forgeHeldFile`, `forgeHeldPicture`): the held thing's own (`_Torch`,
   `_Lantern`, a tier's `_Shield`) and the hands, bare or in a set (`_Hands`, `_HandsDaedric`). Each is the record's own
@@ -1568,6 +1580,9 @@ the screen with the look's turn from the wagon's heading, where DFU's riding pic
   through a walk, a run and a stop, the wearing, and (ARENA2) the flail's art carrying the swing
 - `src/combat/forgeFrames.js` - the snap and the ask; `src/combat/fpsWeapon.js` `loadFpsWeaponArt`;
   `src/systems/studioArt/studioArt.js` `forgeCifFile`, `forgeWeaponPicture`; `scripts/studioArtIndex.mjs` (the listing)
+- `src/combat/ownWeaponArt.js` - whether a weapon file's frames are the player's own or a mod's, which the forge's
+  enchanted sheet and its tools step aside for; `test/combat/weapon/forgeaside.test.js` - the rig's enchanted sheet and
+  a tool's stand-in with the forge's art off
 - `test/combat/forge_firstperson.test.js` - each spec against the game's table and screen places, each folder (grey
   only where metal is drawn), the mirrors, the listing, the snap, the ask, the poses and tables in bounds, the
   reference kept out of the repo, and (ARENA2) the canvases against each archive and each weapon worn and dyed;

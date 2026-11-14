@@ -274,7 +274,7 @@ test('WEAPON-GLOW1: the classic hand swings the PLAIN sheet while an element sho
   assert.match(rig, /const heldGlowNow = \(\) => \{ if \(heldNow\(\) !== heldFor\) askHeld\(\); return heldGlow; \};/);   // PIN MOVED (HAND-WRAPS, AUDIT C): asked again when the held item, the wraps included, changes
   assert.match(rig, /syncWorn\(\);[^\n]*\n\s*askHeld\(\);/, 'asked once a frame, after the hand is synced');
   assert.match(rig, /const heldType = \(item\) => \(glowOf\(item\) \|\| forgeEnchanted\(item\) \? plainWeaponType\(weaponTypeForItem\(item\)\) : weaponTypeForItem\(item\)\);/, 'an enchanted weapon the forge draws: its plain sheet, the glow on or off');
-  assert.match(rig, /const forgeEnchanted = \(item\) => (?:forgeArtOn\(\) && )?!diverseWeaponsArtAttached\(\) && isEnchantedSheet\(weaponTypeForItem\(item\)\);/, 'a copy of the mod the player attached keeps its enchanted set');
+  assert.match(rig, /const forgeEnchanted = \(item\) => \{\s*const type = weaponTypeForItem\(item\);\s*return forgeArtOn\(\) && isEnchantedSheet\(type\) && !ownWeaponArt\(WEAPON_FILE\[type\], item\);\s*\};/, 'the player\'s own enchanted set, or a mod\'s they attached, keeps its own frames (test/combat/weapon/forgeenchanted.test.js)');
   assert.match(rig, /const plain = !!glowOf\(held\);\s*const type = heldType\(held\);/);   // PIN MOVED (APPEARANCES): the weapon held is `held` - its glow and its type the piece's own, its art the look it wears (drawnPiece)
   assert.match(rig, /atlasFileName\(item, WEAPON_FILE\[type\] \?\? '', undefined, plain \? false : undefined\)/);
   assert.match(rig, /loadFpsWeaponArt\(fetchBytes, palette, renderer, type, item\?\.material \?\? 0, item, \{ plain(, [^{}]*)? \}\)/);   // the fists' look rides beside it

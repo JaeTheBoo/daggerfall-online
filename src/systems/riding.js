@@ -45,6 +45,8 @@ import { loadRideForgeArt } from './horse/rideForge.js';
 export const HORSE_TEXTURE = 'MRED00I0.CFA';
 export const CART_TEXTURE = 'MRED01I0.CFA';
 export const ANIM_FRAME_TIME = 0.125;
+/** The frames of a mount's picture the animator steps through: its clock wraps 3 to 0. */
+export const RIDING_FRAMES = 4;
 /** HORSE-WALK: the walk's frame - twice the ride's, a nod a second: a cycle steps the ground DFU's own ride stepped in
  *  one of its cycles (the walk's 5.1 m at Speed 50 against the ride's 5.4), where the ride's clock would nod twice. */
 export const WALK_FRAME_TIME = 2 * ANIM_FRAME_TIME;
@@ -87,8 +89,14 @@ export const ridingLook = (mode, look) => (mode === TRANSPORT_MODES.Horse ? hors
 export async function loadRidingArt(getBytes, palette, renderer, mode, look = 0, forge = {}) {
   const fileName = ridingTextureName(mode);
   const c = ridingLook(mode, look);
-  if (mode === TRANSPORT_MODES.Horse || mode === TRANSPORT_MODES.Cart) {
-    // the forge's ride or cart where it loads (horse/rideForge.js); `forge`: its doors
+  const own = !wearsMountLook(c); // a mount look bought with Aurum dyes the game's horse, never the player's
+  // the player's frame (the Replacements pane) or a mod's, drawn as painted into the classic frame's box
+  const overOf = (frame) => ownOrModCifRecord(fileName, 0, palette, null, frame, { own }).catch(() => null);
+  const overs = [];
+  for (let frame = 0; frame < RIDING_FRAMES; frame++) overs.push(await overOf(frame));
+  if ((mode === TRANSPORT_MODES.Horse || mode === TRANSPORT_MODES.Cart) && !overs.some(Boolean)) {
+    // the forge's ride or cart stands in for the game's own frames alone: a player's or a mod's frame outranks it, and
+    // the DFO Online art switch off keeps it out (horse/rideForge.js); `forge`: its doors
     const forged = await loadRideForgeArt(palette, renderer, c, { ...forge, cart: mode === TRANSPORT_MODES.Cart });
     if (forged) return forged;
   }
@@ -97,10 +105,8 @@ export async function loadRidingArt(getBytes, palette, renderer, mode, look = 0,
   const { width, height } = cfa.getSize(0);
   const frames = [],
     records = [];
-  const own = !wearsMountLook(c); // a mount look bought with Aurum dyes the game's horse, never the player's
   for (let f = 0; f < cfa.getFrameCount(0); f++) {
-    // the player's frame (the Replacements pane) or a mod's, drawn as painted into the classic frame's box
-    const over = await ownOrModCifRecord(fileName, 0, palette, null, f, { own }).catch(() => null);
+    const over = f < overs.length ? overs[f] : await overOf(f);
     const c32 = over
       ? toScreenOrder(over)
       : recolorHorse(frameToColor32(cfa.getDFBitmap(0, f), palette, null), c, {

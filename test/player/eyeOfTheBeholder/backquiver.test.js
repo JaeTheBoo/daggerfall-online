@@ -1,13 +1,13 @@
 // A bow's quiver on the back. The law is player/eyeOfTheBeholder/eotbQuiver.js: which weapons carry one, the forge's two
-// pictures of it, the hang by the holster's law with its own spec, the store - and my sprite's and the walkers',
-// driven with fakes.
+// pictures of it and the painted one the game draws with the forge's art off, the hang by the holster's law with its
+// own spec, the stores - and my sprite's and the walkers', driven with fakes.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 import {
-  QUIVER_BOWS, quiverRidesWith, BACK_QUIVER, QUIVER_PICTURES, quiverPicture, loadQuiverArt,
-  quiverArtArchive, createQuiverArt,
+  QUIVER_BOWS, QUIVER_ARROW_TEMPLATE, quiverRidesWith, BACK_QUIVER, QUIVER_PICTURES, quiverPicture, loadQuiverArt,
+  quiverArtArchive, createQuiverArt, createPaintedQuiverArt, paintedQuiver, QUIVER_TUBE, QUIVER_LEATHER,
 } from '../../../src/player/eyeOfTheBeholder/eotbQuiver.js';
 import { fromTree, decodeInNode, forgeRender, assertForgeRender } from '../../fixtures/forgeRenders.mjs';
 import {
@@ -15,7 +15,7 @@ import {
 } from '../../../src/player/eyeOfTheBeholder/eotbHolster.js';
 import { createSpriteBacks } from '../../../src/player/eyeOfTheBeholder/eotbGlow.js';
 import { EOTB_FIGURE } from '../../../src/render/auraRing.js';
-import { SHORT_BOW_TEMPLATE, LONG_BOW_TEMPLATE } from '../../../src/net/recipeLaw.js';
+import { SHORT_BOW_TEMPLATE, LONG_BOW_TEMPLATE, ARROWS_TEMPLATE } from '../../../src/net/recipeLaw.js';
 import { THUNDERLOCK_TEMPLATE, PISTOLET_TEMPLATE } from '../../../src/characters/thunderlockIds.js';
 import { createEotbBody } from '../../../src/player/eyeOfTheBeholder/eotbBody.js';
 import { createPeerWalkers, createEotbArt } from '../../../src/net/peer/peerRiders.js';
@@ -33,6 +33,16 @@ function cameraFor(o, feet, nudge = 0.05) {
 const fakePicture = (W, H) => quiverPicture({ width: W, height: H, data: new Uint8Array(W * H * 4).fill(200) });
 /** The two quivers as loadQuiverArt answers them, made up. */
 const fakeArt = () => ({ arrows: fakePicture(7, 38), empty: fakePicture(7, 28) });
+/** An upright arrow as uprightWeaponPicture answers it: a one-texel shaft, its top three rows a green fletching. */
+function arrowPicture(W = 3, H = 20) {
+  const colors = new Uint8Array(W * H * 4);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const fletch = y >= H - 3;
+    if (!fletch && x !== 1) continue;
+    colors.set(fletch ? [40, 200, 40, 255] : [120, 90, 50, 255], (y * W + x) * 4);
+  }
+  return { width: W, height: H, colors };
+}
 const at = (pic, x, y) => Array.from(pic.colors.subarray((y * pic.width + x) * 4, (y * pic.width + x) * 4 + 4));
 const BOW = { templateIndex: LONG_BOW_TEMPLATE, group: 'Weapons', equipSlot: 19, material: 1 };
 const LONGSWORD = { templateIndex: 120, group: 'Weapons', equipSlot: 19, material: 1 };
@@ -47,6 +57,29 @@ test('QUIVER: the bows carry one - the short and the long bow - and nothing else
   }
   for (const t of [THUNDERLOCK_TEMPLATE, PISTOLET_TEMPLATE, 120, 113]) assert.equal(quiverRidesWith({ ...BOW, templateIndex: t }), false, `template ${t}`);
   assert.equal(quiverRidesWith(null), false);
+  assert.equal(QUIVER_ARROW_TEMPLATE, ARROWS_TEMPLATE, 'and the painted quiver\'s arrows the Arrow\'s');
+});
+
+test('QUIVER painted picture, as the game draws it with the forge\'s art off: a leather tube lit as a cylinder, its rim lighter, its strap and base darker; with arrows, three of the Arrow\'s own standing out of its mouth, fletching on top; mirrored by its columns; empty, the tube alone (mutants: no arrows; arrows inside the tube; the rim lost; flat shading; the mirror the same)', () => {
+  const T = QUIVER_TUBE, arrow = arrowPicture();
+  const full = paintedQuiver(arrow, true), empty = paintedQuiver(arrow, false);
+  assert.deepEqual([full.width, full.height], [T.w, T.h + T.rise + 2], 'the tube, and the arrows over it');
+  assert.deepEqual([empty.width, empty.height], [T.w, T.h], 'the empty tube');
+  assert.deepEqual([full.w, full.h], [T.w * EOTB_FIGURE.mpp, full.height * EOTB_FIGURE.mpp]);
+  const mid = Math.floor(T.h / 3), shade = (x) => at(full, x, mid)[0];
+  assert.ok(shade(2) > shade(1) && shade(1) > shade(0) && shade(2) > shade(3) && shade(3) > shade(4), 'lit as a cylinder');
+  assert.equal(shade(2), QUIVER_LEATHER.body[0]);
+  assert.equal(at(full, 2, T.h - 1)[0], QUIVER_LEATHER.rim[0], 'its rim at the mouth');
+  assert.equal(at(full, 2, 0)[0], QUIVER_LEATHER.band[0], 'its base');
+  assert.ok(at(full, 2, full.height - 1)[1] === 200, 'the middle arrow highest, fletching on top');
+  let over = 0;
+  for (let y = T.h; y < full.height; y++) for (let x = 0; x < T.w; x++) if (at(full, x, y)[3]) over++;
+  assert.ok(over >= 3 * T.rise, `the arrows stand out of the mouth (${over} texels)`);
+  for (let y = 0; y < full.height; y++) for (let x = 0; x < T.w; x++) {
+    const a = (y * T.w + x) * 4, b = (y * T.w + (T.w - 1 - x)) * 4;
+    assert.deepEqual(Array.from(full.mirror.subarray(b, b + 4)), Array.from(full.colors.subarray(a, a + 4)));
+  }
+  assert.equal(paintedQuiver(null, true).height, T.h, 'no arrow picture: the tube alone');
 });
 
 test('QUIVER picture: the forge\'s two renders - a leather tube 28 texels tall, and with arrows three standing out of its mouth ten texels higher; each fetched by its own path, snapped, made color32 with its mirror by its columns, its quad at the sprites\' pixel size (mutants: the empty one for both; the rows not turned; the mirror the same)', async () => {
@@ -145,18 +178,49 @@ test('QUIVER store: nothing until the forge\'s pictures are up, asked once while
   r.evictTexture(`${f.archive}_0`);
   store.ensure(true);
   assert.ok(r.textures.has(`${f.archive}_0`), 'let go by the renderer: uploaded again');
-  // none came: nothing, asked again after HOLSTER_RETRY_MS
+  // none came: the painted quiver meanwhile, the forge's asked again after HOLSTER_RETRY_MS
   answer = null; asked = 0;
-  const slow = createQuiverArt(() => r, async () => { asked++; return answer; }, () => now);
-  slow.ensure(true); await settle();
-  now += HOLSTER_RETRY_MS - 1;
-  assert.equal(slow.ensure(true), null);
+  const slow = createQuiverArt(() => r, async () => { asked++; return answer; }, () => now, { loadArrow: async () => arrowPicture() });
+  assert.equal(slow.ensure(true), null, 'nothing while they first come');
   await settle();
+  now += HOLSTER_RETRY_MS - 1;
+  assert.equal(slow.ensure(true)?.archive, quiverArtArchive(false, true), 'would not load: the painted tube, its arrow on its way');
+  await settle();
+  assert.equal(slow.ensure(true)?.archive, quiverArtArchive(true, true), 'and with the Arrow\'s own, once up');
   assert.equal(asked, 1, 'not before');
   answer = fakeArt(); now += 1;
-  slow.ensure(true); await settle();
+  assert.equal(slow.ensure(true)?.archive, quiverArtArchive(true, true), 'the painted one while it is asked again');
+  await settle();
   assert.ok(asked === 2 && slow.ensure(true).archive === quiverArtArchive(true), 'asked again, and up');
   assert.equal(createQuiverArt(() => null, async () => answer).ensure(true), null, 'no renderer, nothing');
+});
+
+test('QUIVER store, the forge\'s art off: the painted quiver alone, the forge never asked - the empty tube at once, with the Arrow\'s own once up; each face uploaded once; an arrow that did not come asked again after HOLSTER_RETRY_MS (mutants: the switch unread; the empty asks the arrow; never asked again)', async () => {
+  const r = recordingRenderer();
+  let forgeAsked = 0, arrows = 0, answer = arrowPicture(), now = 0;
+  const store = createQuiverArt(() => r, async () => { forgeAsked++; return fakeArt(); }, () => now, { forge: false, loadArrow: async () => { arrows++; return answer; } });
+  const e = store.ensure(false);
+  await settle();
+  assert.ok(e && e.archive === quiverArtArchive(false, true) && arrows === 0, 'the empty tube at once, no arrow asked');
+  assert.equal(e.pic.height, QUIVER_TUBE.h);
+  assert.equal(store.ensure(true).archive, quiverArtArchive(false, true), 'arrows asked: the empty tube meanwhile');
+  await settle();
+  const f = store.ensure(true);
+  assert.ok(f.archive === quiverArtArchive(true, true) && f.pic.height > e.pic.height && arrows === 1, 'with arrows, once up');
+  assert.equal(forgeAsked, 0, 'the forge\'s pictures never asked');
+  const n = r.uploads.length;
+  store.ensure(true); store.ensure(false);
+  assert.equal(r.uploads.length, n, 'uploaded once');
+  answer = null; arrows = 0;
+  const slow = createPaintedQuiverArt(() => r, async () => { arrows++; return answer; }, () => now);
+  slow.ensure(true); await settle();
+  now += HOLSTER_RETRY_MS - 1;
+  assert.equal(slow.ensure(true).archive, quiverArtArchive(false, true));
+  await settle();
+  assert.equal(arrows, 1, 'not before');
+  answer = arrowPicture(); now += 1;
+  slow.ensure(true); await settle();
+  assert.ok(arrows === 2 && slow.ensure(true).archive === quiverArtArchive(true, true), 'asked again, and up');
 });
 
 async function liveBody(item = BOW) {

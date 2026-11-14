@@ -37,7 +37,7 @@ import { modSetting } from '../../systems/modSettings.js';   // LAYERED-PEERS: w
 import { POSE_RIDE } from '../wire.js';
 import { peerMountLook } from '../../systems/horse/mountLook.js';   // STOREFRONT: a rider's horse in its mount look
 import {
-  lanternView, createLanternArt, loadLanternArt, createSpriteLantern, stepSpriteLantern, spriteStride, hangSpriteLantern, forgeHipUp,
+  lanternSeen, createLanternArt, loadLanternArt, createSpriteLantern, stepSpriteLantern, spriteStride, hangSpriteLantern, forgeHipUp,
   mintSpriteLantern, dropSpriteLantern,
 } from '../../player/eyeOfTheBeholder/eotbLantern.js';   // the lantern on every EOTB sprite, one home - the local body's and these
 import {
@@ -522,7 +522,7 @@ function walkerSprite(walker, table, view, frame, look) {
  * AND THEIR LANTERN. A walker whose shown pose says `hl` (their lit lantern hangs at the waist) hangs the local body's
  * lantern at the sprite's right hip by its own law (player/eyeOfTheBeholder/eotbLantern.js), swung off this walker's
  * motion - its pace off the drawn feet (net/peer/peerPace.js), the pose's yaw's turn, the walk clip's phase - and drawn
- * from the views the local sprite's is (`lanternView`). Its batch goes when the lantern is put out, when the walker goes
+ * from the views the local sprite's is (`lanternSeen`). Its batch goes when the lantern is put out, when the walker goes
  * and when the layer is destroyed. It lights nothing. The hosts draw it with `drawLanterns`, beside the bodies
  * (world.js drawPeerBodies): its tilt is its own right and up, which the flats' shared pass cannot carry.
  */
@@ -635,7 +635,7 @@ export function createPeerWalkers({ renderer = null, urlFor = eotbSpriteUrl, dec
       // 10-14, the table class skins read for Death, player/classSkins.js). Eye Of The Beholder's sets carry no hurt
       // table (their Death is the fall), so they flinch by the red flash alone.
       const dress = dressings.shownFor(peer, peerDressHow(peer.look, pose));   // the forge's look of their kit, once composed: it flinches as a class skin does
-      const flinch = (set >= EOTB_FOOT_SET_COUNT || !!dress) && hurt(peer.id);
+      const flinch = (set >= EOTB_FOOT_SET_COUNT || dressedLookArchive(r.batch?.archive) != null) && hurt(peer.id);
       // Such a walker wears what its look says it wears - the helmet, chest and legs pieces (and a cloak's
       // dye) its own client sent (net/wire.js look items) - in the body it chose (LAYERED-PEERS: or its own); leather
       // where it wears none
@@ -684,7 +684,7 @@ export function createPeerWalkers({ renderer = null, urlFor = eotbSpriteUrl, dec
     stepSpriteLantern(l, dt, fx, fz, r.pace, stride);
     const art = store.lantern?.ensure();
     if (!art || !r.batch || !r.size || !eye) return;
-    const seen = lanternView(view);
+    const seen = lanternSeen(view, art);
     const forge = isForgeArchive(r.sprite?.archive) ? forgeFramePoints(r.sprite.archive, r.sprite.record, r.sprite.frame, r.size.w, !!r.mirror) : null;
     hangSpriteLantern(l, r.batch.origin, r.size.h, fx, fz, eye, feet, Math.atan2(-right[2], right[0]), 1, art, seen,
       forgeHipUp(forge && { src: forge }));   // in the forge's dress, from the hip it drew

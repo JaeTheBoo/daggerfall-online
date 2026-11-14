@@ -49,6 +49,7 @@ import { snapForgeFrame } from './forgeFrames.js'; // a forge frame read back to
 import { CAST_OUTFIT, CAST_RECORDS, castFrameFile, castLayerNames } from './castForge.js';
 import { decodePng } from '../systems/textureReplacement.js';
 import { APP_ROOT } from '../systems/appRoot.js';
+import { forgeArtOn } from '../systems/studioArt/studioArt.js'; // the forge's hands only with its art on
 
 /** nativeScreenWidth / nativeScreenHeight (:44-45). NOT 320x200: the
  *  hands are laid out against a 300-wide surface, which is why they
@@ -192,10 +193,10 @@ export async function loadSpellCastArt(getBytes, palette, renderer, element) {
 /**
  * The forge's casting hands laid over the classic ones (`art`, loadSpellCastArt's) once every frame of theirs is in: its
  * records become theirs, a layer a garment and the light. The classic hands stand until then, so a slow or failing
- * fetch never leaves a cast without hands.
+ * fetch never leaves a cast without hands; and for good with the forge's art off (`on`), or over the player's own.
  */
-export function attachCastForgeArt(art, palette, renderer, element, doors) {
-  if (art?.own) return Promise.resolve(art);
+export function attachCastForgeArt(art, palette, renderer, element, { on = forgeArtOn(), ...doors } = {}) {
+  if (!on || art?.own) return Promise.resolve(art);
   return loadCastForgeArt(palette, renderer, element, doors).then((forged) => {
     if (forged && art && art.element === element) Object.assign(art, { forged: true, records: forged.records });
     return art;

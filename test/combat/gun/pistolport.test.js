@@ -30,6 +30,7 @@ import { OFF_HAND_BLOW } from '../../../src/combat/twoHands/handsLaw.js';
 import { noteOrbColour, resetOrbColour } from '../../../src/characters/thunderlockIds.js';
 import { readPng } from '../../../tools/pngIO.mjs';
 import { createPistolLane } from '../../../src/combat/gun/pistolLane.js';
+import { setPref } from '../../../src/systems/uiPrefs.js';
 import { fpArm } from '../../../src/combat/fpArm.js';
 
 const page = readFileSync(new URL('../../../pistol-proto.html', import.meta.url), 'utf8');
@@ -112,8 +113,17 @@ function pageRun(kind, dts) {
   }
   return rows;
 }
-/** THE GAME, its real rig: the same clock, the same script through the host's own doors. */
+/** THE GAME, its real rig: the same clock, the same script through the host's own doors. The page draws the owner's
+ *  strip, so the game runs with the forge's art off - the game as it draws that strip (the forge's is its own). */
 async function gameRun(kind, dts) {
+  setPref('forgeArt', false);
+  try {
+    return await gameRows(kind, dts);
+  } finally {
+    setPref('forgeArt', true);
+  }
+}
+async function gameRows(kind, dts) {
   const { r, frame, walk } = await pistolRig({ right: createPistolet(), left: kind === 'pair' ? createPistolet() : null, size: [W, H], dts: dts.slice(0, WARM) });
   const rows = [];
   let jumpT = -1, turning = false;
