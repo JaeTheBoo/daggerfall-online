@@ -587,8 +587,8 @@
   {
     "name": "GSVIT-evade-without-the-roll",
     "file": "game-server/src/seatGuards.js",
-    "old": "      if (rolled(blow, n) < (book.evaders.get(n) ?? 0)) a = x;",
-    "new": "      if (book.evaders.has(n)) a = x;",
+    "old": "      if (!blow.spell && rolled(blow, n) < (book.evaders.get(n) ?? 0)) a = x;",
+    "new": "      if (!blow.spell && book.evaders.has(n)) a = x;",
     "tests": [
       "test/server/gameserver_guards.test.js"
     ]
