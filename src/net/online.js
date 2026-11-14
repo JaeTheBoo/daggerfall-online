@@ -1125,6 +1125,7 @@ export class OnlineSession {
       old.seaPvpOk = this.seaPvpOk;   // SHIP-PVP: and the open sea's guns'
       old.dragonOk = this.dragonOk;   // DRAGON3: and the dragon's
       old.dragonBodyOk = this.dragonBodyOk;
+      old.gsPass = this.gsPass;   // each cell's pass goes with its socket: the game server names me by the pass of the cell I stand in
       this._halo.delete(room);
       this._halo.set(this.room, old);
       old.ly = this.layer; this.layer = h.ly ?? 0; this._layerRoom = room;   // SCALE5d: each socket's layer goes with it
@@ -1136,6 +1137,7 @@ export class OnlineSession {
       this.seaPvpOk = !!h.seaPvpOk;   // SHIP-PVP: and the open sea's guns'
       this.dragonOk = !!h.dragonOk;   // DRAGON3
       this.dragonBodyOk = !!h.dragonBodyOk;
+      this.gsPass = h.gsPass ?? null;
       this.foeInventoryOk = !!h.foeInventoryOk;
       this.wildOk = !!h.wildOk;   // INT9 (AUDIT): the zone's word went with neither socket
       this.wildStreetsOk = !!h.wildStreetsOk;   // PVP-SAFE-HIT: nor the streets' word
@@ -2478,7 +2480,7 @@ export class OnlineSession {
    *  near its end: the relay's `gp` answer stands in for the welcome's. Whether the ask went: never to a relay older
    *  than GP_RELAY_MIN, which would close the socket. */
   askGsPass() {
-    return this.gpOk && isWorldRoom(this.room) && this._send({ t: 'gp' });
+    return this.gpOk && (isWorldRoom(this.room) || isCellRoom(this.room)) && this._send({ t: 'gp' });
   }
 
   _setHost(id) {
@@ -3725,6 +3727,7 @@ export class OnlineSession {
       { const n = isCellRoom(room) ? nodeOfCells(m.cells) : null; const cover = n && isCoarseNode(n) && coversCell(n, room) ? n : null; if (primary) this._cover = cover; else { const h = this._halo.get(room); if (h) h.cover = cover; } }
       if (primary) keepCacheProof(room, m.cp);   // AUDIT AURUM-CACHES E1: the relay's word that I stood in this dungeon
       if (primary) { this.gsAt = gsAddressOf(m.gs); this.gsPass = gsPassOf(m, room); }
+      else { const h = this._halo.get(room); if (h) h.gsPass = gsPassOf(m, room); }   // a neighbour cell's pass is kept with its socket, for the crossing that makes it mine
       if (primary) this.claim = false;   // ONE-SEAT: the hub took the claim - a reconnect from here on is a reconnect
       // SLAM12 (AUDIT SLAM): THE BACKOFF IS RESET HERE, BY THE WELCOME, AND NOT BY THE SOCKET OPENING. A full room's
       // CLOSE_BUSY arrives AFTER the socket opens (the relay's hello gate), so a reset at `onopen` undid the hard

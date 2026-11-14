@@ -6,7 +6,7 @@
 // that leaves the game server out fights its foes alone, and nothing of that fight reaches another player.
 // The welcome names the address, so a page without `?gs=` joins the game server all the same.
 import { gsAddressOf } from '../../src/net/gsAddress.js';
-import { foesFrameFull, isWorldRoom } from '../../src/net/wire.js';
+import { foesFrameFull, isWorldRoom, isCellRoom } from '../../src/net/wire.js';
 import { importGsPassKey, sealGsPass, GS_PASS_FIELD, GS_PASS_TTL_S, GS_PASS_ASK_MS } from '../../src/net/gsPass.js';
 import { onlineSizeOfId } from '../../src/world/dungeonSizeDraw.js';
 import { instanceOf } from '../../src/net/instanceRoom.js';
@@ -125,13 +125,18 @@ function gsPassKeyOf(env) {
   return key;
 }
 
+/** Whether a room is one a pass is sealed for: a dungeon's or a building's, or a cell of the open world. */
+export const gsPassRoom = (key) => isWorldRoom(key) || isCellRoom(key);
+
 /**
  * The relay's pass for the game server (src/net/gsPass.js): `who` wears relay id `id` in room `key`. The relay checked
  * the id against its page secret before the welcome, so the game server can believe the pass. Null with no game
- * server, no GS_PASS_KEY, or a room the game server does not take.
+ * server, no GS_PASS_KEY, or a room the game server does not take. It takes a dungeon, a building and a cell of the
+ * open world (game-server/src/rooms.js roomAccepted): a seat with no pass is named nobody there, so its foes name no
+ * owner and no killer.
  */
 export async function gsPassFor(env, who, key, id, nowS = Math.floor(Date.now() / 1000)) {
-  if (!gsFoesAddress(env) || !isWorldRoom(key) || typeof who?.subject !== 'string' || typeof id !== 'string') return null;
+  if (!gsFoesAddress(env) || !gsPassRoom(key) || typeof who?.subject !== 'string' || typeof id !== 'string') return null;
   const k = await gsPassKeyOf(env);
   return k ? sealGsPass(k, { s: who.subject, ci: who.ci ?? null, room: key, id, e: nowS + GS_PASS_TTL_S }) : null;
 }

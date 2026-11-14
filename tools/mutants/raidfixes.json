@@ -232,5 +232,68 @@
     "tests": [
       "test/net/dragon/dragonbody.test.js"
     ]
+  },
+  {
+    "name": "RAID-pass-no-pass-for-a-cell",
+    "file": "server/src/gsDungeons.js",
+    "old": "export const gsPassRoom = (key) => isWorldRoom(key) || isCellRoom(key);",
+    "new": "export const gsPassRoom = (key) => isWorldRoom(key);",
+    "tests": [
+      "test/server/gameserver_cellpass.test.js"
+    ]
+  },
+  {
+    "name": "RAID-pass-no-pass-for-a-dungeon",
+    "file": "server/src/gsDungeons.js",
+    "old": "export const gsPassRoom = (key) => isWorldRoom(key) || isCellRoom(key);",
+    "new": "export const gsPassRoom = (key) => isCellRoom(key);",
+    "tests": [
+      "test/server/gameserver_cellpass.test.js"
+    ]
+  },
+  {
+    "name": "RAID-pass-sealed-for-any-room",
+    "file": "server/src/gsDungeons.js",
+    "old": "  if (!gsFoesAddress(env) || !gsPassRoom(key) || typeof who?.subject",
+    "new": "  if (!gsFoesAddress(env) || typeof who?.subject",
+    "tests": [
+      "test/server/gameserver_cellpass.test.js"
+    ]
+  },
+  {
+    "name": "RAID-pass-a-neighbours-pass-dropped",
+    "file": "src/net/online.js",
+    "old": "      else { const h = this._halo.get(room); if (h) h.gsPass = gsPassOf(m, room); }",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_cellpass.test.js"
+    ]
+  },
+  {
+    "name": "RAID-pass-the-crossing-keeps-the-old-cells",
+    "file": "src/net/online.js",
+    "old": "      this.gsPass = h.gsPass ?? null;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_cellpass.test.js"
+    ]
+  },
+  {
+    "name": "RAID-pass-the-cell-left-forgets-its-pass",
+    "file": "src/net/online.js",
+    "old": "      old.gsPass = this.gsPass;",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_cellpass.test.js"
+    ]
+  },
+  {
+    "name": "RAID-pass-never-asked-again-in-a-cell",
+    "file": "src/net/online.js",
+    "old": "return this.gpOk && (isWorldRoom(this.room) || isCellRoom(this.room)) && this._send({ t: 'gp' });",
+    "new": "return this.gpOk && isWorldRoom(this.room) && this._send({ t: 'gp' });",
+    "tests": [
+      "test/server/gameserver_cellpass.test.js"
+    ]
   }
 ]
