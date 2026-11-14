@@ -31,6 +31,8 @@ import { askCheckpoint } from '../systems/online/onlineCheckpointClock.js';
 import { setPracticeFree, setPracticeRoom } from '../systems/practiceDoor.js';
 import { setDeedDoor, deedHeard, tellDeed } from '../systems/deedDoor.js';
 import { deedMarkOf } from '../net/gsDeedLaw.js';
+import { setGsPullSay } from './gsStaffPull.js';
+import { createMarkTell } from './gsMarkTell.js';
 
 export const SEND_MS = 50;
 export const RETRY_MS = 3000;
@@ -151,6 +153,10 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
     feel?.said(f);
     return true;
   };
+  // a staff member's pull goes up on this socket before its ask to the relay (gsStaffPull.js)
+  setGsPullSay(send);
+  // a Recall's anchor laid in a dungeon is told on it too, so the Recall back is a cause the server knows
+  const marks = createMarkTell({ entity, motor });
   const foes = createGsFoesHost(session, modes, { send, log });
   const files = createGsFileCheck({ send, log });
   // a batch sent free is never stepped, so the server counts none of its motion and the page counts it
@@ -360,6 +366,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
     if (open) led.pump(now());
     if (open) wear.pump();
     if (open) feel?.pump(send);
+    if (open) marks.pump(send);
     const frame = open ? frameNow() : null;
     if (!frame) {
       frames = [];

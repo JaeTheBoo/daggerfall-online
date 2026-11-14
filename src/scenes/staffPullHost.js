@@ -5,6 +5,7 @@
 // (server/src/staffTeleport.js routeStaffPull) lets only an Admin or the Shadow Fang ask.
 import { staffPullLine, staffPulledLine, staffPullAllowed } from '../net/staffTeleport.js';
 import { t } from '../systems/textManager.js';
+import { tellGsPull } from './gsStaffPull.js';
 
 /** `client()` the hub's staff TP client; `glyphs()` mine; `here()` my place as `{ dest }` or `{ error }`; `prepare(d,
  *  allowed)` and `place(d)` the /tp loader; `why()` why I cannot be moved now (a STAFF_TP_ERRORS word) or null;
@@ -29,6 +30,8 @@ export function createStaffPull({ client, glyphs, here, prepare, place, why, ali
       if (!c) throw new Error('Bringing a player requires an online connection.');
       const mine = here();
       if (!mine?.dest) throw new Error('Your own position cannot be sent from here.');
+      // the game server hears first, so the player's landing at my feet is a cause it knows (gsStaffPull.js)
+      tellGsPull(target);
       return staffPullLine(await c.pull(target, mine.dest));
     },
     /** Player: the hub's pull. Resolves `{}` once landed, or `{ error }`. @param {any} dest */

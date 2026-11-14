@@ -974,8 +974,10 @@ export class PlayBot {
         if (h.lost != null) continue;
         h.askedAt = now;
         (h.askLog ??= []).push({ at: now, room: this.room, dead: h.dead });
+        // a marked foe stands on its relay's grant, signed once a room as the relay carries it (the stage's grantFor)
+        if (this.grantFor && h.grantRoom !== this.room) [h.grant, h.grantRoom] = [this.grantFor(h.marks), this.room];
         if (h.dead) this._say({ t: 'stand', n: h.n, m: h.m, p: h.at, ld: 1, cy: 1 }, now);
-        else this._say({ t: 'stand', n: h.n, m: h.m, p: h.at, y: 0, g: 0, ld: 1, ...h.marks, ...(h.wild ? { wl: 1 } : {}) }, now);
+        else this._say({ t: 'stand', ...(h.grant ?? {}), n: h.n, m: h.m, p: h.at, y: 0, g: 0, ld: 1, ...h.marks, ...(h.wild ? { wl: 1 } : {}) }, now);
         continue;
       }
       if (h.dead) continue;

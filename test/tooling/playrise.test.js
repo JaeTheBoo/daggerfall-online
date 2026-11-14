@@ -1,9 +1,9 @@
 // Play tests of the death rule's refusal (game-server/src/seatVitals.js, GS_RISE): scripted players
 // (tools/lib/playBot.mjs) on a stage (tools/lib/playStage.mjs), a real game server in this process reached over real
 // sockets. Each plays one way a dead player's health comes back and reads what the server did and what the bot's
-// page was told. The stage opens its server with no word for GS_RISE, so each scenario sets it on the count of the
-// room the server built for the bot; that the word reaches such a count from the server's start is tested beside
-// the rule (test/server/gameserver_rise.test.js).
+// page was told. The stage opens its server with the process's GS_RISE, `log` with none, so each scenario sets it
+// on the count of the room the server built for the bot; that the word reaches such a count from the server's start
+// is tested beside the rule (test/server/gameserver_rise.test.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
@@ -16,8 +16,8 @@ const ARENA2 = process.env.ARENA2_PATH;
 const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
 const files = skip ? null : loadGameFiles(ARENA2);
 
-async function staged(t) {
-  const stage = await openStage({ arena2: ARENA2, files });
+async function staged(t, opts = {}) {
+  const stage = await openStage({ arena2: ARENA2, files, ...opts });
   t.after(() => stage.close());
   return stage;
 }
@@ -145,7 +145,8 @@ test('play rise, refuse: a page on its way out of the dungeon says it rose and s
 });
 
 test('play rise, log: the same rise in place stands as it always did, and the log says what refuse would have done', { skip, timeout: 180_000 }, async (t) => {
-  const stage = await staged(t);
+  // a run under GS_RISE=refuse (the stage hears the process) says log here, as a server started with no word does
+  const stage = await staged(t, { rise: 'log' });
   const bot = await stage.enter({ name: 'Una', room: CEMETERY, character: { level: 10, health: 60 } });
   const where = stage.foes(CEMETERY).key;
   assert.equal(stage.foes(CEMETERY).vitals.refuseRise, false, 'a server started with no word only logs');

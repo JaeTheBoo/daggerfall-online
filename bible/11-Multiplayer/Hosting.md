@@ -262,8 +262,9 @@ a later run keeps it. With none there, `page`.
 (`Server-Combat.md`, The clock of a held foe's blows). The script writes it the same way: only when named.
 
 `GS_PLACES` says what a long placement of a body with no cause the server knows meets: `log`, the default, or
-`on` (`Server-Combat.md`, A placement's cause). The game server reads it from its own file; the script does not
-write it yet.
+`on` (`Server-Combat.md`, A placement's cause). The script writes it the same way as `GS_DECLARED`: as `dfo`,
+only when named. With none there, `log`. The folder of saved place files a room falls back on is
+`GS_PLACE_FILES`, never this word.
 
 `GS_RISE` says what a dead player's rise in place meets when the game server knows no reason for it: `log` or
 `refuse` (`Server-Combat.md`, A rise with no reason). The script writes it the same way. With none there, `log`.

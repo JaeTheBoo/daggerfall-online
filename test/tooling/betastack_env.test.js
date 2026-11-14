@@ -87,6 +87,18 @@ test('beta stack: whether a marked foe must show the relay’s spawn grant is wr
   assert.deepEqual(spawnGrantsFromEnv('on', ''), { mode: 'off', key: null });
 });
 
+test('beta stack: the placement law is the game server’s alone to read, unset unless said and written as dfo only when the caller names log or on', () => {
+  assert.ok(script.split('\n').includes('GS_PLACES=${GS_PLACES:-}'), 'unset unless the caller says');
+  assert.ok(script.split('\n').includes("case \"$GS_PLACES\" in '' | log | on) ;; *) echo \"GS_PLACES is log or on, not $GS_PLACES\"; exit 1 ;; esac"));
+  const write = script.split('\n').filter((l) => l.includes('GS_PLACES') && l.includes('gs.env'));
+  assert.deepEqual(write, [`  sudo -u dfo -H env GS_PLACES="$GS_PLACES" bash -euo pipefail -c 'sed -i "/^GS_PLACES=/d" /srv/dfo/beta/secrets/gs.env; printf "GS_PLACES=%s\\n" "$GS_PLACES" >> /srv/dfo/beta/secrets/gs.env'`]);
+  assert.ok(script.includes(`if [ -n "$GS_PLACES" ]; then\n${write[0]}\nfi`), 'only when named');
+  // the game server reads the law by that name alone: its folder of place files is GS_PLACE_FILES
+  const gs = readFileSync(new URL('../../game-server/src/gameServer.js', import.meta.url), 'utf8');
+  assert.ok(gs.includes('places: process.env.GS_PLACE_FILES || null'));
+  assert.equal(/process\.env\.GS_PLACES\b/.test(gs), false, 'the law is never read as a folder');
+});
+
 test("beta stack: the judge's key is minted into the relay's file where it has none, copied to the game server's on every run and never printed; the relay asks the judge at the port the game server listens on", () => {
   const step = script.slice(script.indexOf("<<'AS_DFO'\n"), script.indexOf('\nAS_DFO\n'));
   const lines = step.split('\n');

@@ -38,8 +38,10 @@ At most `STAFF_EVENTS_MAX` events run at once. A refused staging names its field
 
 **The game server's kills** (`src/net/eventKillLaw.js`, `server/src/eventKills.js`). The page asks the game server to
 hold each monster and the mini boss with the event's key (`ek`). The server tells each such kill to the character's
-home, and the relay's event door hands it to the event's cell (`staffEventKills`). The relay setting `eventKills`
-(`EVENT_KILLS`) chooses who credits: `page` (unset) the words above; `log` the words, with the kills counted beside them
+home with the room the foe was stood in, so one chased over a cell's edge still counts. The relay's event door
+hands it to that cell, the event's (`staffEventKills`).
+
+The relay setting `eventKills` (`EVENT_KILLS`) chooses who credits: `page` (unset) the words above; `log` the words, with the kills counted beside them
 and each place that differs logged once; `server` the kills alone. Under `server` a word says who is here, its strike
 and that the boss stood; a monster's death moves the meter and its killer's count, and the mini boss falls by the
 server's own mark, on the health staff typed where they typed one. One account stands at most `EVENT_STANDING_MAX` of

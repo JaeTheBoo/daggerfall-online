@@ -1,8 +1,9 @@
 // Why a body stands where a placement put it, by what the server itself knows (shadow.js). A page places its body
 // where the game does: at a room's way in or a quest's marker, on a building's bed or ladder, at a dungeon teleporter's
 // far end; back where the body stood before in the room (a step back, a Recall to an anchor laid here, a load's fall);
-// where the character's save says it stood or laid its anchor; or by a staff member's word. A placement with a cause
-// stands at once, however many come; one with none is a warp.
+// where the character's save says it stood or laid its anchor, or where the body stood when its page said it laid
+// one; or by a staff member's word. A placement with a cause stands at once, however many come; one with none is a
+// warp.
 import { ACTION_FLAGS } from '../../src/world/rdbLayout.js';
 import { INTERIOR_MARKER } from '../../src/world/interior/interiorLayout.js';
 
@@ -121,6 +122,18 @@ export class PlaceCauses {
     this.staff = staff;
     /** @type {{ at: number[], until: number }[]} */
     this.grants = [];
+    // the anchor its page said it laid, kept with the character for the room it was laid in (mark)
+    this.carry = carry;
+    this.roomKey = room ?? level?.roomKey ?? '';
+  }
+
+  /**
+   * The page says it laid a Recall's anchor where its body stands: the server keeps `pos`, where it believes the body
+   * stands, for this room, in the character's carries, so a Recall back lands on a cause wherever it went between.
+   * One anchor at a time, as the game keeps one. @param {ArrayLike<number>} pos
+   */
+  mark(pos) {
+    if (this.carry) this.carry.mark = { room: this.roomKey, at: [pos[0], pos[1], pos[2]] };
   }
 
   /** The body stands at `pos`, believed: kept where it is STOOD_STEP_M from the last place kept. @param {ArrayLike<number>} pos */
@@ -131,9 +144,9 @@ export class PlaceCauses {
     if (this.stood.length > STOOD_MAX) this.stood.shift();
   }
 
-  /** A placement the server itself ordered, at `at`, which the body may land on until GRANT_MS from `nowMs`. */
-  grant(/** @type {ArrayLike<number>} */ at, /** @type {number} */ nowMs) {
-    this.grants.push({ at: [at[0], at[1], at[2]], until: nowMs + GRANT_MS });
+  /** A placement the server itself ordered, at `at`, which the body may land on for `ms` (GRANT_MS) from `nowMs`. */
+  grant(/** @type {ArrayLike<number>} */ at, /** @type {number} */ nowMs, ms = GRANT_MS) {
+    this.grants.push({ at: [at[0], at[1], at[2]], until: nowMs + ms });
   }
 
   /**
@@ -152,6 +165,8 @@ export class PlaceCauses {
     if (this.spots.some((p) => landsOn(p, at, near))) return 'room';
     if (this.feet && landsOn(this.feet, at, PLACE_LOAD_M + run)) return 'save';
     if (this.anchor && landsOn(this.anchor, at, near)) return 'anchor';
+    const mark = this.carry?.mark;
+    if (mark?.room === this.roomKey && landsOn(mark.at, at, near)) return 'anchor';
     if (this.stood.some((p) => landsOn(p, at, STOOD_STEP_M + near))) return 'stood';
     return null;
   }

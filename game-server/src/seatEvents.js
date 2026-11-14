@@ -396,7 +396,7 @@ export function seatLeft(/** @type {any} */ seat) {
 
 /**
  * What the kill of a world event's foe carries beside its kind (src/net/eventKillLaw.js): the event's tag and the
- * foe's role, the room it fell in, the seat's account, the health the foe stood on and the other accounts that
+ * foe's role, the room it was stood in, the seat's account, the health the foe stood on and the other accounts that
  * struck it, and `nb` where the blow was no seat's. Nothing for any other foe, or where a field would not pass.
  */
 function eventOfKill(/** @type {any} */ seat, /** @type {any} */ f, /** @type {boolean} */ unstruck, /** @type {number} */ nowMs) {
@@ -404,6 +404,9 @@ function eventOfKill(/** @type {any} */ seat, /** @type {any} */ f, /** @type {b
   const others = foeStrikers(f, nowMs, EVENT_STRIKERS_MAX + 1).filter((who) => typeof who === 'string' && who !== seat.account);
   const h = Math.max(1, Math.min(EVENT_HEALTH_MAX, Math.round(Number(f.entity?.maxHealth) || 1)));
   const tag = { e: f.evt.k, r: f.evt.r, q: seat.roomKey, a: seat.account, h, w: others.slice(0, EVENT_STRIKERS_MAX), ...(unstruck ? { nb: 1 } : {}) };
+  // the relay hands a kill to the cell its room names, where the event's ledger is: the room the foe was stood in,
+  // so one chased over the cell's edge and felled in the next is still that ledger's kill (restEncounters.js)
+  if (typeof f.rec?.evtRoom === 'string') tag.q = f.rec.evtRoom;
   return eventKillFieldsOk(tag) ? tag : {};
 }
 

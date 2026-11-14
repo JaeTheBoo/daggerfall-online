@@ -36,7 +36,8 @@ over its bound, or with a mark no builder gives its kind, is never built, update
 taken down silently: no death, body, loot or experience. It is tallied against the sender, never the receiver.
 
 **The law's modes** (`GRANT_MODES`, the relay setting `grantMode`; unset is `measure`). `measure` counts refusals but
-stands every foe; `enforce` stands nothing ungranted. Two more settings are off unless set: `grantRoll` (the seed rolls
+stands every foe; `enforce` stands nothing ungranted. A street foe that stands with no grant rolls no elite and no
+champion of its own, so the game server holds it as a plain foe. Two more settings are off unless set: `grantRoll` (the seed rolls
 an encounter's species from the reader's own map, and readers refuse any other) and `grantStrip` (the relay drops
 records that name no grant it holds, or exceed their bound). `grantDoor` turns away a foes room's hello that does not
 say its build stands on grants (`GRANT_HELLO_LAW`); every frame from a socket that says it carries the relay's word,

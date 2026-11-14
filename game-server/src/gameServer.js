@@ -1,7 +1,7 @@
 // The game server: the process that becomes the authority. A player connects to /play, proves who they are with the
 // identity token the relay already checks, and joins one room. Every room steps 20 times a second (tick.js). Run it
 // with `node game-server/src/gameServer.js`. With ARENA2_PATH set it builds each dungeon's level from the game's files
-// (levels.js); a room it cannot build reads its walls from game-server/places/, or from GS_PLACES when it is set. A
+// (levels.js); a room it cannot build reads its walls from game-server/places/, or from GS_PLACE_FILES when it is set. A
 // realm character's stats come from its record, not the client: the save its home on the relay holds (GS_HOME_URL),
 // else the account service's (GS_ACCOUNT_URL). GS_WORKERS room workers hold the rooms (pool.js), half the machine's
 // threads unless it is set; GS_WORKERS=0 holds them all on this thread. GS_HOST names the one address to listen on.
@@ -282,7 +282,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const workers = workersFromEnv(process.env.GS_WORKERS);
   const arena2 = process.env.ARENA2_PATH || null;
   // GS_REACH: how far the rooms go past the Bay's public dungeons (src/net/gsReach.js); unset, as they went before
-  const setup = { arena2, places: process.env.GS_PLACES || null, accountUrl: process.env.GS_ACCOUNT_URL || DEFAULT_ACCOUNT_SERVICE, homeUrl: process.env.GS_HOME_URL || null, reach: gsReachOf(process.env.GS_REACH) };
+  // the folder of place files has a name of its own: GS_PLACES is the placement law (placeCause.js), `log` or `on`
+  const setup = { arena2, places: process.env.GS_PLACE_FILES || null, accountUrl: process.env.GS_ACCOUNT_URL || DEFAULT_ACCOUNT_SERVICE, homeUrl: process.env.GS_HOME_URL || null, reach: gsReachOf(process.env.GS_REACH) };
   const local = workers > 0 ? {} : { placeOf: levelSourceFor(setup), seatOf: createSeatSource({ url: setup.accountUrl, homeUrl: setup.homeUrl, arena2, log: console.log, passKey: process.env.GS_PASS_KEY || null }) };
   const enforce = process.env.GS_ENFORCE === '1';
   const foes = process.env.GS_FOES === '1';

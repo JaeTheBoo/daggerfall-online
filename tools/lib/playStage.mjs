@@ -5,6 +5,10 @@
 // the same way each time. Each bot's character is a save the server restores as it restores a realm record. After
 // every tick the stage checks what must hold for an honest player and notes each breach; it stops at none.
 import { WebSocket } from 'ws';
+import { generateKeyPairSync, sign as edSign } from 'node:crypto';
+import { grantBytes, GRANT_TTL_MS } from '../../src/net/grantLaw.js';
+import { standMark } from '../../src/net/standGrant.js';
+import { readGsStand } from '../../src/net/gsWire.js';
 import { createGameServer } from '../../game-server/src/gameServer.js';
 import { RoomTable } from '../../game-server/src/rooms.js';
 import { loadGameFiles, createLevelSource, dungeonLevel } from '../../game-server/src/levels.js';
@@ -133,6 +137,24 @@ export const pieceId = (name, k) => {
   for (const c of `${name}:${k}`) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193) >>> 0;
   return `${h.toString(16).padStart(8, '0')}${(k + 1).toString(16).padStart(8, '0')}`;
 };
+/**
+ * The relay's half of a spawn grant, as a stage stands it: a receipt key, and a grant of one member signed for each
+ * marked foe a bot stands, made out to the bot in its room. The relay rolls an elite's and a champion's mark; here the
+ * scenario named them, so the grant carries the marks the bot asks with. A raid's leader and a mini boss stand on a
+ * loose stand's grant, as their page's do.
+ */
+function grantSigner() {
+  const { publicKey, privateKey } = generateKeyPairSync('ed25519');
+  let g = 0;
+  return {
+    pub: /** @type {string} */ (publicKey.export({ format: 'jwk' }).x),
+    grant(bot, room, marks) {
+      g++;
+      const gr = { g, o: bot.rid, q: room, a: bot.account, k: marks.sb || marks.rl ? 'loose' : 'band', p: [0, 0], m: 0, l: 0, r: 0, n: 1, s: g, e: marks.z === 1 ? 1 : 0, c: [marks.z === 1 ? -1 : (marks.cp ?? -1)], h: -1, x: Date.now() + GRANT_TTL_MS };
+      return { gr: { ...gr, sg: edSign(null, Buffer.from(grantBytes(gr)), privateKey).toString('base64url') }, gi: 0 };
+    },
+  };
+}
 
 /** Flat ground at height 0, `reach` metres round the origin: a cell's ground, where the server has none. */
 function flatGround(reach = 20_000) {
@@ -220,12 +242,15 @@ class Link {
  * Opens a stage. `heldSwings`, `foeSpells` and `declared` are the server's settings; movement is corrected and health
  * enforced, as on the beta. `seed` seeds every roll of the process while the stage stands, so a run goes the same way
  * twice. With `passKey` (GS_PASS_KEY's hex) the server holds the relay's key, and each bot's hello shows the pass its
- * relay would seal, unless the bot's `passes` is false.
+ * relay would seal, unless the bot's `passes` is false. `rise` and `grantMode` are GS_RISE and GS_GRANTS, read from
+ * the process as the server reads them when a scenario names neither; under `grantMode` the stage holds the relay's key
+ * and signs each marked foe a bot stands, as its relay would. GS_PLACES the server reads from the process itself.
  * With `memory` (a folder) the server keeps its rooms there (roomMemory.js), and `startAt` is where the stage's clock
  * begins, so a stage opened after another on the same folder goes on from its time.
- * @param {{ arena2: string, heldSwings?: string, foeSpells?: string, declared?: string, seed?: number, files?: any, passKey?: string|null, memory?: string|null, startAt?: number }} opts
+ * @param {{ arena2: string, heldSwings?: string, foeSpells?: string, declared?: string, seed?: number, files?: any, passKey?: string|null, memory?: string|null, startAt?: number, rise?: string, grantMode?: string }} opts
  */
-export async function openStage({ arena2, heldSwings = 'server', foeSpells = 'server', declared = 'log', seed = 7, files = loadGameFiles(arena2), passKey = null, memory = null, startAt = 100_000 }) {
+export async function openStage({ arena2, heldSwings = 'server', foeSpells = 'server', declared = 'log', seed = 7, files = loadGameFiles(arena2), passKey = null, memory = null, startAt = 100_000, rise = process.env.GS_RISE || 'log', grantMode = process.env.GS_GRANTS || 'off' }) {
+  const signer = grantMode === 'off' ? null : grantSigner();
   // with the relay's key the server names a seat only by the relay's pass, as the realm's does: the stage seals
   // one for each bot it enters as named, and a bot entered with `named: false` shows none and is named nobody
   const sealer = passKey ? await importGsPassKey(passKey) : null;
@@ -252,7 +277,7 @@ export async function openStage({ arena2, heldSwings = 'server', foeSpells = 'se
   // a seat its home asks to read its record again (seatReread.js) reads the save the stage holds for it now
   seatOf.reread = async (/** @type {string} */ ci) => (ci && saves.has(ci) ? wearSky(await recordOf(ci), firms.get(ci) ?? null) : null);
   const placeOf = createLevelSource(arena2, ROOT, { reach: 'all', loaded: files });
-  const gs = await createGameServer({ port: 0, host: '127.0.0.1', publicKey, clock: () => clock.now, placeOf, seatOf, log, workers: 0, setup: { reach: 'all', declared, ...(memory ? { memory } : {}) }, wall: () => WALL_MS + clock.now, reportMs: Infinity, enforce: true, foes: true, vitals: 'enforce', foeSpells, heldSwings, passKey, onGrant: (g) => grants.push(g), onEvent: (ev) => events.push(ev) });
+  const gs = await createGameServer({ port: 0, host: '127.0.0.1', publicKey, clock: () => clock.now, placeOf, seatOf, log, workers: 0, setup: { reach: 'all', declared, ...(memory ? { memory } : {}) }, wall: () => WALL_MS + clock.now, reportMs: Infinity, enforce: true, foes: true, vitals: 'enforce', foeSpells, heldSwings, rise, spawnGrants: signer ? { mode: grantMode, key: signer.pub } : null, passKey, onGrant: (g) => grants.push(g), onEvent: (ev) => events.push(ev) });
   // the stage steps the rooms itself, on its own clock: the server's own timer finds nothing to step
   gs.rooms.step = () => {};
   // what a dropped room keeps lasts by the wall clock, which on a stage is the stage's own
@@ -292,7 +317,7 @@ export async function openStage({ arena2, heldSwings = 'server', foeSpells = 'se
      * dungeon's way in, on its own copy of the walls; in a cell at `home`, on flat ground. `lag` is its socket's
      * lag each way in milliseconds.
      */
-    async enter({ name, room, character = {}, home = CELL_HOME, lag = {}, named = true, passes = true }) {
+    async enter({ name, room, character = {}, home = CELL_HOME, lag = {}, named = true, passes = true, glyphs = null }) {
       const k = ++n;
       const account = `acct-play-${k}`;
       const ci = `r${String(k).padStart(20, '0')}`;
@@ -328,6 +353,10 @@ export async function openStage({ arena2, heldSwings = 'server', foeSpells = 'se
       // the test's hand on a long placement stands for a cause the server knows (a Recall's anchor, a rise), so the
       // seat is told it; a scenario that plays a page's own placement takes the hand away (placeCause.js grant)
       bot.onPlaced = (p) => stage.seat(bot)?.shadow?.causes?.grant(p, clock.now);
+      // `glyphs`: the roles its token signs, as a staff member's (an Admin's `dev`, the Shadow Fang's)
+      if (glyphs) bot.who.g = [...glyphs];
+      // under GS_GRANTS each marked foe it stands shows the grant its relay signed
+      bot.grantFor = signer ? (marks) => (standMark(readGsStand({ n: 1, m: 0, p: [0, 0, 0], ...marks })) ? signer.grant(bot, bot.room, marks) : {}) : null;
       bots.push(bot);
       await stage.knock(bot, room);
       return bot;

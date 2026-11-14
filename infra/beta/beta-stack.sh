@@ -76,6 +76,10 @@ case "$GS_DECLARED" in '' | log | refuse) ;; *) echo "GS_DECLARED is log or refu
 # game server's file keeps what it holds; with none there, off.
 GS_MEMORY=${GS_MEMORY:-}
 case "$GS_MEMORY" in '' | off | on) ;; *) echo "GS_MEMORY is off or on, not $GS_MEMORY"; exit 1 ;; esac
+# What a long placement of a body meets when the game server knows no cause for it (game-server/src/placeCause.js):
+# log, as it was (it stands, and the log says so), or on. Left unset, the game server's file keeps what it holds.
+GS_PLACES=${GS_PLACES:-}
+case "$GS_PLACES" in '' | log | on) ;; *) echo "GS_PLACES is log or on, not $GS_PLACES"; exit 1 ;; esac
 WORKERD=$APP/server/node_modules/@cloudflare/workerd-linux-64/bin/workerd
 # Keys made here and no account file left: the account service moved across the line, and its data with it.
 if [ -z "$VAULT_AT" ] && [ -f "$BETA/secrets/relay.env" ] && [ ! -f "$BETA/secrets/account.env" ]; then
@@ -194,6 +198,10 @@ fi
 # GS_MEMORY is the game server's alone to read, written the same way
 if [ -n "$GS_MEMORY" ]; then
   sudo -u dfo -H env GS_MEMORY="$GS_MEMORY" bash -euo pipefail -c 'sed -i "/^GS_MEMORY=/d" /srv/dfo/beta/secrets/gs.env; printf "GS_MEMORY=%s\n" "$GS_MEMORY" >> /srv/dfo/beta/secrets/gs.env'
+fi
+# GS_PLACES is the game server's alone to read, written as dfo only when the caller names it
+if [ -n "$GS_PLACES" ]; then
+  sudo -u dfo -H env GS_PLACES="$GS_PLACES" bash -euo pipefail -c 'sed -i "/^GS_PLACES=/d" /srv/dfo/beta/secrets/gs.env; printf "GS_PLACES=%s\n" "$GS_PLACES" >> /srv/dfo/beta/secrets/gs.env'
 fi
 
 echo "== the relay's judge"

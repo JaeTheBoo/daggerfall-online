@@ -31,7 +31,8 @@ board, the held map and in the streets of towns across Tamriel.
   raid's ledger in the town's cell (`raid:<key>`), counts deaths, holds the cleanse and the participants even if
   everyone leaves, and signs a receipt.
 - **The game server's kills** (`server/src/raidKills.js`). The page asks the game server to hold each raider and the
-  leader with the raid's key; the server tells each such kill to the raided town's cell. The relay setting
+  leader with the raid's key; the server tells each such kill to the raided town's cell, where the foe was stood,
+  even when it fell over the cell's edge. The relay setting
   `eventKills` (`11-Multiplayer/Staff-Events.md`) chooses who credits. Under `server` a death counts when the foe is
   of the party's own kind (`raidPartyKind`), by the Standard's every third where the kind is `defend`; it counts for
   its killer, and strikes the killer and each player the server saw strike it. A word says only who is here. Under

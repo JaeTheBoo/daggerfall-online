@@ -1,0 +1,248 @@
+[
+  {
+    "name": "SET-PULL-no-cause-given",
+    "file": "game-server/src/staffPull.js",
+    "old": "  for (const other of room.players?.values() ?? []) if (other !== seat && pulledIs(ask, other)) other.shadow?.causes?.grant(pull.at, nowMs, STAFF_PULL_TIMEOUT_MS);",
+    "new": "  for (const other of room.players?.values() ?? []) if (other !== seat && pulledIs(ask, other)) void other;",
+    "tests": [
+      "test/server/gameserver_staffpull.test.js",
+      "test/tooling/playsettings.test.js"
+    ]
+  },
+  {
+    "name": "SET-PULL-the-grant-of-a-hit",
+    "file": "game-server/src/staffPull.js",
+    "old": "other.shadow?.causes?.grant(pull.at, nowMs, STAFF_PULL_TIMEOUT_MS);",
+    "new": "other.shadow?.causes?.grant(pull.at, nowMs);",
+    "tests": [
+      "test/server/gameserver_staffpull.test.js"
+    ]
+  },
+  {
+    "name": "SET-PULL-any-seat-pulls",
+    "file": "game-server/src/staffPull.js",
+    "old": "  if (!staffPullAllowed(seat.glyphs) || !seat.shadow?.anchored) {",
+    "new": "  if (!seat.shadow?.anchored) {",
+    "tests": [
+      "test/server/gameserver_staffpull.test.js",
+      "test/tooling/playsettings.test.js"
+    ]
+  },
+  {
+    "name": "SET-PULL-any-id-is-named",
+    "file": "game-server/src/staffPull.js",
+    "old": "  if (ask.id != null) return seat.rid === ask.id;",
+    "new": "  if (ask.id != null) return true;",
+    "tests": [
+      "test/server/gameserver_staffpull.test.js"
+    ]
+  },
+  {
+    "name": "SET-PULL-late-comer-unpulled",
+    "file": "game-server/src/staffPull.js",
+    "old": "  for (const p of room.pulls ?? []) if (p.until >= nowMs && p.by !== seat && pulledIs(p.ask, seat)) seat.shadow?.causes?.grant(p.at, nowMs, p.until - nowMs);",
+    "new": "  for (const p of room.pulls ?? []) if (p.by !== seat && pulledIs(p.ask, seat)) seat.shadow?.causes?.grant(p.at, nowMs, STAFF_PULL_TIMEOUT_MS);",
+    "tests": [
+      "test/server/gameserver_staffpull.test.js"
+    ]
+  },
+  {
+    "name": "SET-PULL-seat-in-unheard",
+    "file": "game-server/src/seats.js",
+    "old": "    pulledHere(room, seat, clock());",
+    "new": "    void pulledHere;",
+    "tests": [
+      "test/tooling/playsettings.test.js"
+    ]
+  },
+  {
+    "name": "SET-PULL-frame-unheard",
+    "file": "game-server/src/seats.js",
+    "old": "    return room ? staffPulls(room, seat, ask, seat.shadow.nowMs) : undefined;",
+    "new": "    return room ? undefined : undefined;",
+    "tests": [
+      "test/tooling/playsettings.test.js"
+    ]
+  },
+  {
+    "name": "SET-PULL-every-seat-staff",
+    "file": "game-server/src/seats.js",
+    "old": "  seat.glyphs = Array.isArray(who.g) ? who.g : [];",
+    "new": "  seat.glyphs = ['dev'];",
+    "tests": [
+      "test/tooling/playsettings.test.js"
+    ]
+  },
+  {
+    "name": "SET-PULL-reader-two-names",
+    "file": "src/net/gsWire.js",
+    "old": "  if (named.length !== 1) return null;",
+    "new": "  if (named.length < 1) return null;",
+    "tests": [
+      "test/server/gameserver_staffpull.test.js"
+    ]
+  },
+  {
+    "name": "SET-PULL-reader-any-text",
+    "file": "src/net/gsWire.js",
+    "old": "  if (typeof v !== 'string' || !v.trim() || v.length > GS_PULL_NAME_MAX || /[\\x00-\\x1f\\x7f]/.test(v)) return null;",
+    "new": "  if (typeof v !== 'string' || !v.trim()) return null;",
+    "tests": [
+      "test/server/gameserver_staffpull.test.js"
+    ]
+  },
+  {
+    "name": "SET-PULL-told-after-the-relay",
+    "file": "src/scenes/staffPullHost.js",
+    "old": "      tellGsPull(target);\n      return staffPullLine(await c.pull(target, mine.dest));",
+    "new": "      const said = staffPullLine(await c.pull(target, mine.dest));\n      tellGsPull(target);\n      return said;",
+    "tests": [
+      "test/scenes/settings_wire.test.js"
+    ]
+  },
+  {
+    "name": "SET-PULL-host-unwired",
+    "file": "src/scenes/gsShadowHost.js",
+    "old": "  setGsPullSay(send);",
+    "new": "  setGsPullSay(null);",
+    "tests": [
+      "test/scenes/settings_wire.test.js"
+    ]
+  },
+  {
+    "name": "SET-MARK-host-unpumped",
+    "file": "src/scenes/gsShadowHost.js",
+    "old": "    if (open) marks.pump(send);",
+    "new": "    if (open) void marks;",
+    "tests": [
+      "test/scenes/settings_wire.test.js"
+    ]
+  },
+  {
+    "name": "SET-MARK-frame-unheard",
+    "file": "game-server/src/seats.js",
+    "old": "  if (m.t === 'mark') return seat.shadow?.anchored ? seat.shadow.causes?.mark(seat.shadow.motor.pos) : undefined;",
+    "new": "  if (m.t === 'mark') return undefined;",
+    "tests": [
+      "test/tooling/playsettings.test.js"
+    ]
+  },
+  {
+    "name": "SET-MARK-not-kept",
+    "file": "game-server/src/placeCause.js",
+    "old": "    if (this.carry) this.carry.mark = { room: this.roomKey, at: [pos[0], pos[1], pos[2]] };",
+    "new": "    if (this.carry) void pos;",
+    "tests": [
+      "test/server/settings_mark.test.js",
+      "test/tooling/playsettings.test.js"
+    ]
+  },
+  {
+    "name": "SET-MARK-any-room",
+    "file": "game-server/src/placeCause.js",
+    "old": "    if (mark?.room === this.roomKey && landsOn(mark.at, at, near)) return 'anchor';",
+    "new": "    if (mark && landsOn(mark.at, at, near)) return 'anchor';",
+    "tests": [
+      "test/server/settings_mark.test.js"
+    ]
+  },
+  {
+    "name": "SET-MARK-told-from-afar",
+    "file": "src/scenes/gsMarkTell.js",
+    "old": "      const here = a?.insideDungeon === true && Array.isArray(a.local) && p && Math.hypot(a.local[0] - p[0], a.local[1] - p[1], a.local[2] - p[2]) <= MARK_HERE_M;",
+    "new": "      const here = a?.insideDungeon === true && Array.isArray(a.local) && !!p;",
+    "tests": [
+      "test/server/settings_mark.test.js"
+    ]
+  },
+  {
+    "name": "SET-MARK-told-again",
+    "file": "src/scenes/gsMarkTell.js",
+    "old": "      told = a;\n    },",
+    "new": "    },",
+    "tests": [
+      "test/server/settings_mark.test.js"
+    ]
+  },
+  {
+    "name": "SET-MARK-lost-send",
+    "file": "src/scenes/gsMarkTell.js",
+    "old": "      if (here && !send({ t: 'mark' })) return;",
+    "new": "      if (here) send({ t: 'mark' });",
+    "tests": [
+      "test/server/settings_mark.test.js"
+    ]
+  },
+  {
+    "name": "SET-GRANT-elite-of-the-page",
+    "file": "src/scenes/exteriorFoes.js",
+    "old": "      if (grantAsk && !gm && !revenant && eliteFoe === undefined) eliteFoe = false;",
+    "new": "      if (grantAsk && !gm && !revenant && eliteFoe === 1) eliteFoe = false;",
+    "tests": [
+      "test/scenes/settings_grants.test.js"
+    ]
+  },
+  {
+    "name": "SET-GRANT-champion-of-the-page",
+    "file": "src/scenes/exteriorFoes.js",
+    "old": "      if (grantAsk && !gm && !revenant && champion === undefined) champion = null;",
+    "new": "      if (grantAsk && !gm && !revenant && champion === 1) champion = null;",
+    "tests": [
+      "test/scenes/settings_grants.test.js"
+    ]
+  },
+  {
+    "name": "SET-GRANT-master-asks-star",
+    "file": "src/scenes/starfall/starfallHost.js",
+    "old": "          grantKind: session()?.starGrantOk && !elite ? 'star' : undefined,",
+    "new": "          grantKind: session()?.starGrantOk ? 'star' : undefined,",
+    "tests": [
+      "test/scenes/starfall/star5_host.test.js"
+    ]
+  },
+  {
+    "name": "SET-EVT-room-unstamped",
+    "file": "game-server/src/restEncounters.js",
+    "old": "    if (ask.event) record.evtRoom = this.room.key;",
+    "new": "    if (ask.event) void record;",
+    "tests": [
+      "test/server/settings_eventkills.test.js"
+    ]
+  },
+  {
+    "name": "SET-EVT-room-unread",
+    "file": "game-server/src/seatEvents.js",
+    "old": "  if (typeof f.rec?.evtRoom === 'string') tag.q = f.rec.evtRoom;",
+    "new": "  if (typeof f.rec?.evtRoom === 'number') tag.q = f.rec.evtRoom;",
+    "tests": [
+      "test/server/settings_eventkills.test.js"
+    ]
+  },
+  {
+    "name": "SET-PLACES-the-law-read-as-a-folder",
+    "file": "game-server/src/gameServer.js",
+    "old": "places: process.env.GS_PLACE_FILES || null,",
+    "new": "places: process.env.GS_PLACES || null,",
+    "tests": [
+      "test/tooling/betastack_env.test.js"
+    ]
+  },
+  {
+    "name": "SET-PLACES-written-when-unnamed",
+    "file": "infra/beta/beta-stack.sh",
+    "old": "if [ -n \"$GS_PLACES\" ]; then",
+    "new": "if true; then",
+    "tests": [
+      "test/tooling/betastack_env.test.js"
+    ]
+  },
+  {
+    "name": "SET-PLACES-a-default-law",
+    "file": "infra/beta/beta-stack.sh",
+    "old": "GS_PLACES=${GS_PLACES:-}",
+    "new": "GS_PLACES=${GS_PLACES:-on}",
+    "tests": [
+      "test/tooling/betastack_env.test.js"
+    ]
+  }
+]

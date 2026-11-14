@@ -417,6 +417,20 @@ export function readGsStaff(/** @type {any} */ frame) {
   return null;
 }
 
+/** The longest name a staff pull names its player by: a character's name as the relay reads one. */
+export const GS_PULL_NAME_MAX = 64;
+/**
+ * A staff member's word that it brings a player to where it stands (`pull`), as its page asks the relay to: the player
+ * by its relay id `id`, its account `a` or its name `nm`, one of the three. Null for any other shape.
+ */
+export function readGsPull(/** @type {any} */ frame) {
+  const named = ['id', 'a', 'nm'].filter((k) => frame?.[k] != null);
+  if (named.length !== 1) return null;
+  const v = frame[named[0]];
+  if (typeof v !== 'string' || !v.trim() || v.length > GS_PULL_NAME_MAX || /[\x00-\x1f\x7f]/.test(v)) return null;
+  return { [named[0]]: v };
+}
+
 /** A page's word that it took down led foe `i`, which it had asked for (`gone`), or null for any other shape. */
 export function readGsGone(/** @type {any} */ frame) {
   return frame && encounterNumber(frame.i) ? { i: frame.i } : null;
