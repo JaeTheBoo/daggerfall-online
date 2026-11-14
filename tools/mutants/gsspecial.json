@@ -439,5 +439,32 @@
     "tests": [
       "test/scenes/gsled.test.js"
     ]
+  },
+  {
+    "name": "SPECIAL-an-outgrown-copys-health-is-worn",
+    "file": "src/scenes/gsLedHost.js",
+    "old": "        if (!f || outgrown(f)) continue;\n",
+    "new": "        if (!f) continue;\n",
+    "tests": [
+      "test/scenes/gsled.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-the-next-copys-health-is-not-taken-whole",
+    "file": "src/scenes/gsLedHost.js",
+    "old": "          f._gsHealth = false;\n",
+    "new": "",
+    "tests": [
+      "test/scenes/gsled.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-a-feuds-foe-keeps-its-plain-copy",
+    "file": "src/scenes/gsLedHost.js",
+    "old": "const outgrown = (f) => f._gsOwn === true && !f.dead && (!ledKind(f) || markKey(f) !== f._gsMarks);",
+    "new": "const outgrown = (f) => f._gsOwn === true && !f.dead && markKey(f) !== f._gsMarks;",
+    "tests": [
+      "test/scenes/gsled.test.js"
+    ]
   }
 ]

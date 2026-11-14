@@ -46,6 +46,9 @@ export function ledKind(f) {
 }
 /** A foe's marks as one word, to tell when they change after its ask. */
 const markKey = (f) => JSON.stringify(ledMarks(f));
+/** Whether my own held foe is no longer the foe the server built: crowned or taken since its ask, so the
+ *  server's copy is let go and its record is not this foe's to wear. */
+const outgrown = (f) => f._gsOwn === true && !f.dead && (!ledKind(f) || markKey(f) !== f._gsMarks);
 /** Whether the server may be asked to hold this foe now: one of this page's own that stands, of a kind it holds. */
 export const ledEligible = (f) => !!f && !isPuppet(f) && !f.dead && ledKind(f);
 /** Whether another page stands this foe: a pool's puppet, or a dungeon's puppet of a party member's own foe. */
@@ -276,13 +279,15 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
           if (f && pool && f._gs !== r.i) hold(f, r.i, pool, mine);
         }
         const f = held.get(r?.i);
+        // a copy my foe has outgrown is on its way out: its health and its death are not this foe's
+        if (!f || outgrown(f)) continue;
         // a death the server called names the seat whose blow it was: another player's, where it is not mine
-        if (f) f._gsPool?.sync(f, r, r.d === 1 && typeof r.v === 'string' && r.v !== '' && r.v !== me);
+        f._gsPool?.sync(f, r, r.d === 1 && typeof r.v === 'string' && r.v !== '' && r.v !== me);
         // what the server holds on my own held foe (`fx`): its brain here is held as the list says, and freed by it
-        if (f && !f.puppet && !f.dead && f.entity) setServedLingering(f.entity, Array.isArray(r.fx) ? r.fx : []);
-        if (f && r.d === 1) f._gsDead = true;
+        if (!f.puppet && !f.dead && f.entity) setServedLingering(f.entity, Array.isArray(r.fx) ? r.fx : []);
+        if (r.d === 1) f._gsDead = true;
         // a foe that fell on this page alone, where the server's copy stands: its body is no roll of the server's
-        if (f?.dead && r.d !== 1) bodies.lives(f);
+        if (f.dead && r.d !== 1) bodies.lives(f);
       }
       return true;
     },
@@ -341,11 +346,13 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
           if (f._gsOwn) send({ t: 'gone', i });
           bodies.forget(f);
           letGo(f);
-        } else if (f._gsOwn && !f.dead && (!ledKind(f) || markKey(f) !== f._gsMarks)) {
+        } else if (outgrown(f)) {
           // promoted after its ask (a raid's leader, a bout's fighter, a named beast): the server's copy is not
           // this foe any more. It is let go, and asked for again where its kind is one the server holds.
           send({ t: 'gone', i });
           letGo(f);
+          // the copy the server builds of what it is now is taken whole, its health with it
+          f._gsHealth = false;
         } else if (f._gsOwn && !f.dead) rows.push([i, ...inRoom(f.ai.feet), f.ai.yaw ?? 0]);
       }
       for (let k = 0; k < rows.length; k += GS_LED_MAX) send({ t: 'led', f: rows.slice(k, k + GS_LED_MAX) });

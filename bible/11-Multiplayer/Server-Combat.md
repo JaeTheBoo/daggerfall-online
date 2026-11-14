@@ -1326,7 +1326,9 @@ champion's health, blows and traits. It rolls the body's list by them (`loot.js`
 marked foe. A quest's foe's body is its asker's alone (`only`). The marks are the page's word.
 
 **A leader.** A raid crowns its leader, the season its Colossus and a hunt its mark once the foe stands, so each
-is first held as a plain foe. The page then lets that copy go and asks again by the new marks (`pump`). `rl` 1
+is first held as a plain foe. The page then lets that copy go and asks again by the new marks (`pump`). Until it
+does, the plain copy's record is not the crowned foe's: its health and its death are not taken (`outgrown`), and
+the crowned copy's health is taken whole. `rl` 1
 names a raid's leader and 2 the Colossus, on an elite alone. The server crowns its copy with the page's own
 promoters (`src/systems/eliteFoes.js` `promoteRaidLeader`, `promoteColossus`) and gives it a leader's most
 traits. `hm` names a hunter's mark: its body carries its kind's own drop and no elite's pieces. No loot is laid

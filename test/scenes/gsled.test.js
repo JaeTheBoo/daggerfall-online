@@ -442,20 +442,31 @@ test('gs led: a held foe promoted after its ask is let go, and asked for again w
   // a feud takes one once it stands: no ask names its terms, so the server's plain copy goes and the foe is the page's
   const feuding = await heldRat([111, 0, 210], 4);
   feuding.entity.revenant = { id: 9 };
+  // the plain copy's record comes before the page lets it go: it is not this foe's, and its health is not taken
+  const was = [feuding.entity.health, feuding.entity.maxHealth];
+  S.host.foes({ x: [{ i: 4, ld: 1, an: ledNumberOf(feuding), ao: ME, h: 2, k: 2, d: 1 }] });
+  assert.deepEqual([feuding.entity.health, feuding.entity.maxHealth, feuding.dead], [...was, false]);
   step();
   assert.deepEqual([S.last('gone'), S.host.door.held(feuding), feuding._gs ?? null], [{ t: 'gone', i: 4 }, false, null]);
   step();
   assert.equal(stands().length, 1, 'and it is not asked for again');
   // a raid crowns one once it stands: the plain copy goes, and the leader is asked for as an elite with its two
   const leader = await heldRat([111.5, 0, 210], 6);
+  S.host.foes({ x: [{ i: 6, ld: 1, an: ledNumberOf(leader), ao: ME, h: leader.entity.maxHealth, k: leader.entity.maxHealth, d: 0 }] });
   promoteRaidLeader(leader.entity, { name: 'the leader' });
   giveBossTraits(leader.entity, ['warded', 'stoneskin']);
+  const crowned = leader.entity.maxHealth;
+  S.host.foes({ x: [{ i: 6, h: 3, k: 3, d: 0 }] });
+  assert.deepEqual([leader.entity.health, leader.entity.maxHealth], [crowned, crowned], 'the plain copy’s health is not the leader’s');
   step();
   assert.deepEqual([S.last('gone'), S.host.door.held(leader)], [{ t: 'gone', i: 6 }, false]);
   step();
   const crown = stands().at(-1);
   assert.deepEqual([stands().length, crown.n, crown.z, crown.bt, crown.rl, 'hp' in crown], [3, ledNumberOf(leader), 1, bossTraitMask(['warded', 'stoneskin']), 1, false]);
   S.host.stood({ t: 'stood', n: crown.n, i: 7 });
+  // the leader's own copy is taken whole, though it holds more health than the page gave it
+  S.host.foes({ x: [{ i: 7, ld: 1, an: crown.n, ao: ME, h: crowned + 50, k: crowned + 50, d: 0 }] });
+  assert.deepEqual([leader.entity.health, leader.entity.maxHealth], [crowned + 50, crowned + 50]);
   // a staff event makes one its mini boss: asked for as one, on the health it stands on here
   const boss = await heldRat([111.8, 0, 210], 8);
   promoteStaffBoss(boss.entity, { healthX: 10 });

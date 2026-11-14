@@ -408,8 +408,8 @@
  {
   "name": "GSBODY-a-foe-promoted-after-its-ask-stays-held",
   "file": "src/scenes/gsLedHost.js",
-  "old": "(!ledKind(f) || markKey(f) !== f._gsMarks)) {",
-  "new": "(false)) {",
+  "old": "        } else if (outgrown(f)) {\n",
+  "new": "        } else if (false) {\n",
   "tests": [
    "test/scenes/gsled.test.js"
   ]
@@ -417,8 +417,8 @@
  {
   "name": "GSBODY-a-foe-whose-mark-changed-stays-held",
   "file": "src/scenes/gsLedHost.js",
-  "old": "(!ledKind(f) || markKey(f) !== f._gsMarks)) {",
-  "new": "(!ledKind(f))) {",
+  "old": "const outgrown = (f) => f._gsOwn === true && !f.dead && (!ledKind(f) || markKey(f) !== f._gsMarks);",
+  "new": "const outgrown = (f) => f._gsOwn === true && !f.dead && !ledKind(f);",
   "tests": [
    "test/scenes/gsled.test.js"
   ]

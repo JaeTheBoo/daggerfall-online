@@ -137,7 +137,7 @@
   {
     "name": "GSHELD-page-the-hold-unshown",
     "file": "src/scenes/gsLedHost.js",
-    "old": "        if (f && !f.puppet && !f.dead && f.entity) setServedLingering(f.entity, Array.isArray(r.fx) ? r.fx : []);\n",
+    "old": "        if (!f.puppet && !f.dead && f.entity) setServedLingering(f.entity, Array.isArray(r.fx) ? r.fx : []);\n",
     "new": "",
     "tests": [
       "test/scenes/gsled.test.js"
