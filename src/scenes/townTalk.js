@@ -42,9 +42,9 @@ import { HudText } from '../ui/hud/hudText.js';
 import { TalkWindow } from '../ui/talkWindow.js';
 import { hudScale } from '../ui/hud/hud.js';
 import { hudRenderEnabled } from '../ui/hud/hudShortcuts.js';   // AUDIT 64 F37: DaggerfallHUD's Draw override covers popupText too
-import { setMidScreenText, midScreenText } from '../ui/midScreenText.js';
+import { setMidScreenText, midScreenText } from '../ui/midScreenText.js';   // AUDIT 64 F34: the HUD's OTHER text surface, and its notebook tail
 import { deedServed, askPocket, tellDeed } from '../systems/deedDoor.js';
-import { deedMarkOf } from '../net/gsDeedLaw.js';   // AUDIT 64 F34: the HUD's OTHER text surface, and its notebook tail
+import { deedMarkOf } from '../net/gsDeedLaw.js';
 import { overlayAction, actionsOf, isTextEntryTarget, isDomControlTarget, isDomFocusWalk } from '../ui/input.js';   // AUDIT 58: the mode keys read the registry, not e.code; CG2: a DOM field's key is the field's
 import { makeWindowStack, pauseWhileOpen, hidesHud } from '../ui/windowStack.js';   // ROAD-B B1: UserInterfaceManager's stack, under this host's one slot; ROAD-tail: and its PAUSE
 import { hudFade } from '../ui/fadeLayer.js';   // D4: PushWindow's ClearFade
@@ -985,6 +985,7 @@ export function createTownTalk({ renderer, canvas, fetchBytes, playerEntity, reg
     if (portrait) setNpcPortrait(portrait.archive, portrait.record, { picture: portrait.head ? (renderer) => npcHeadImage(portrait.head, { renderer }) : null });   // PORTRAIT3D
     else clearNpcPortrait();
     _talkSeed = npcSeed;   // F043: whoever we are talking to now
+    _talkConv += 1;
     // V4: GetSuppressTalk (LycanthropyEffect.cs:423-437) - every
     // conversation door lands here (B7's one-opener law), so the
     // transformed refusal gates them all at once.
@@ -1153,6 +1154,9 @@ export function createTownTalk({ renderer, canvas, fetchBytes, playerEntity, reg
   // was spoken to last. openTalkWindow is the one door both paths
   // come through, and both already hand it the seed.
   let _talkSeed = 0;
+  // the conversation's number the game server counts a tone's first question by: from a page-life start, so a reload
+  // names no conversation of the page before it
+  let _talkConv = Math.floor(Math.random() * 2 ** 30);
 
   /** GetReactionToPlayer_0_1_2 (:632-690) for the CURRENT tone and
    *  question. TK-iii's pipeline owns the gate that decides WHEN this
@@ -1188,7 +1192,7 @@ export function createTownTalk({ renderer, canvas, fetchBytes, playerEntity, reg
       // where the game server runs the room it counts the tone's first question of the conversation too (deedDoor.js)
       onTally: (sk) => {
         tallySkill(playerEntity, SKILLS[sk], 1);
-        tellDeed({ k: 'tk', m: deedMarkOf(`s${_talkSeed}`), o: sk === 'Etiquette' ? 0 : 2 });
+        tellDeed({ k: 'tk', m: deedMarkOf(`s${_talkSeed}`), c: _talkConv, o: sk === 'Etiquette' ? 0 : 2 });
       },
     });
   }

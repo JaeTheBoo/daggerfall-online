@@ -202,8 +202,9 @@ export function activateMobileEnemy(
   } // :834 - the mid-screen refusal
   entity.pickpocketAttempted = true; // :837
   // a foe the game server holds has its pocket rolled there (systems/deedDoor.js): the page shows the server's roll
-  if (deedServed() && Number.isInteger(foe._gs)) {
-    void askPocket({ foe: foe._gs, xs: true }).then((told) => told && pocketTail(foe, pickpocket(player, { target: entity, rolls, nothingText, told }), { modal, hud, makeEnemiesHostile, playerFeet }));
+  const held = foe._encId ?? foe._gs; // the room's number for a foe among its encounters, as a served blow names it
+  if (deedServed() && Number.isInteger(held)) {
+    void askPocket({ foe: held, xs: true }).then((told) => told && pocketTail(foe, pickpocket(player, { target: entity, rolls, nothingText, told }), { modal, hud, makeEnemiesHostile, playerFeet }));
     return true;
   }
   return pocketTail(foe, pickpocket(player, { target: entity, rolls, nothingText }), { modal, hud, makeEnemiesHostile, playerFeet }); // :838 -> :1611
