@@ -20,6 +20,7 @@ import { standSheet, sheetLevel } from './sheet.js';
 import { openSeatEvents, tallyMotion, sendUses, seatJoined, seatLeft, carryLetGo } from './seatEvents.js';
 import { mintSeatNonce } from '../../src/net/realm/ownSeats.js';
 import { picksOf, pickCount } from './seatPicks.js';
+import { welcomeFailed } from './threadFaults.js';
 
 export const CLOSE_BAD_HELLO = 4001;
 export const CLOSE_BAD_FRAME = 4002;
@@ -122,6 +123,8 @@ export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, lo
     const marks = fileMarksOf(level?.arena2);
     if (marks?.length) seat.send({ t: 'files', gf: marks });
   });
+  // A welcome that rejects ends this seat alone: unheard, it would end the thread and every seat on it.
+  seat.welcomed = seat.welcomed.catch((e) => welcomeFailed(seat, conn, e, log));
   return seat;
 }
 
