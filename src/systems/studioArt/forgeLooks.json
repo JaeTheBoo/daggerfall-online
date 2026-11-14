@@ -104598,6 +104598,9 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
@@ -104609,15 +104612,7 @@
      "braceready",
      "bracewalk",
      "braceshot",
-     "horseidle",
-     "horsewalk",
-     "horsegallop",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
-     "parry_bow",
-     "warcry_bow",
-     "breathe_bow",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -104626,7 +104621,12 @@
      "climb",
      "mantle",
      "vault",
-     "run"
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "priestess_robes": [
      "walk",
@@ -132177,18 +132177,18 @@
       ],
       "frames": 1,
       "root": [
-       33,
+       32,
        110
       ]
      },
      "pistolreload": {
       "cell": [
-       72,
+       73,
        112
       ],
       "frames": 4,
       "root": [
-       35,
+       36,
        110
       ]
      },
@@ -132199,13 +132199,13 @@
       ],
       "frames": 4,
       "root": [
-       40,
+       37,
        109
       ]
      },
      "play_flute": {
       "cell": [
-       72,
+       73,
        113
       ],
       "frames": 4,
@@ -132216,7 +132216,7 @@
      },
      "play_recorder": {
       "cell": [
-       66,
+       65,
        114
       ],
       "frames": 4,
@@ -132227,34 +132227,34 @@
      },
      "play_tambourine": {
       "cell": [
-       68,
+       73,
        114
       ],
       "frames": 4,
       "root": [
-       33,
+       35,
        112
       ]
      },
-     "slash": {
+     "twinguard": {
       "cell": [
-       78,
-       116
+       68,
+       111
       ],
-      "frames": 6,
+      "frames": 1,
       "root": [
-       39,
-       112
+       34,
+       108
       ]
      },
      "twinmarch": {
       "cell": [
-       77,
+       74,
        114
       ],
       "frames": 4,
       "root": [
-       39,
+       34,
        109
       ]
      }
@@ -168807,13 +168807,13 @@
      },
      "twinguard": {
       "cell": [
-       69,
-       114
+       67,
+       116
       ],
       "frames": 1,
       "root": [
        33,
-       111
+       113
       ]
      },
      "twinmarch": {
