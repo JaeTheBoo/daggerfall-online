@@ -210,6 +210,7 @@ export function readGsStand(/** @type {any} */ frame) {
   if (frame.g != null && frame.g !== 0 && frame.g !== 1) return null;
   if (frame.pc != null && frame.pc !== 1) return null;
   if (frame.ld != null && frame.ld !== 1) return null;
+  if (frame.al != null) return readGsStandAlly(frame);
   // The marks the page stood it with: `z` 1 an elite and `bt` the mask of its traits, or `cp` a champion's trait;
   // `q` 1 a quest's foe, whose body is its asker's alone. A foe is an elite or a champion, never both. `wl` 1: its
   // page built it as a foe of the wilds, which the server reads only where it holds no map of the ground.
@@ -227,6 +228,23 @@ export function readGsStand(/** @type {any} */ frame) {
   const marks = { ...(frame.z === 1 ? { elite: true, traits: frame.bt ?? 0 } : frame.cp != null ? { champion: frame.cp } : {}), ...special };
   const gender = frame.g === 1 ? 'female' : frame.g === 0 ? 'male' : 'unspecified';
   return { n: frame.n, t: frame.m, p: [frame.p[0], frame.p[1], frame.p[2]], y: frame.y ?? null, gender, passive: frame.pc === 1, led: frame.ld === 1, ...marks, ...(frame.q === 1 ? { quest: true } : {}), ...(frame.wl === 1 ? { wild: true } : {}), ...(frame.cy === 1 ? { carry: true } : {}) };
+}
+
+/** The marks an ally's ask never carries: an ally is no elite, champion, leader or mini boss, no foe of the wilds
+ *  and no body carried. */
+const NOT_AN_ALLYS = Object.freeze(['z', 'bt', 'cp', 'rl', 'hm', 'sb', 'hp', 'wl', 'cy']);
+/**
+ * An ask whose foe fights for its asker (`al` 1): an ally, a summon, a town's defender. It is always led. `lv`
+ * names the level its maker stood it at, 1 to FOE_LEVEL_MAX, which the server holds to its asker's own; `q` 1 a
+ * quest's. The frame's shape was read by readGsStand. Null for any other mark beside it.
+ */
+function readGsStandAlly(/** @type {any} */ frame) {
+  if (frame.al !== 1 || frame.ld !== 1 || NOT_AN_ALLYS.some((mark) => frame[mark] != null)) return null;
+  if (frame.q != null && frame.q !== 1) return null;
+  if (frame.lv != null && !(count(frame.lv) && frame.lv >= 1 && frame.lv <= FOE_LEVEL_MAX)) return null;
+  const gender = frame.g === 1 ? 'female' : frame.g === 0 ? 'male' : 'unspecified';
+  const named = { ...(frame.lv != null ? { level: frame.lv } : {}), ...(frame.q === 1 ? { quest: true } : {}) };
+  return { n: frame.n, t: frame.m, p: [frame.p[0], frame.p[1], frame.p[2]], y: frame.y ?? null, gender, passive: frame.pc === 1, led: true, ally: true, ...named };
 }
 
 /** Whether `n` numbers one of a room's encounters. */
@@ -268,7 +286,28 @@ export function readGsGone(/** @type {any} */ frame) {
 
 /** A page's word that led foe `i`'s blow at its player came due (`swing`), or null for any other shape. */
 export function readGsSwing(/** @type {any} */ frame) {
+  if (frame?.at != null) return readGsSwingAt(frame);
   return frame && encounterNumber(frame.i) ? { i: frame.i } : null;
+}
+
+/** A `swing` that names its target (`at`): led foe `i`'s blow at another held foe of the room came due, or with
+ *  `sh` 1 its shaft met that foe. A foe swings at no copy of itself. Null for any other shape. */
+function readGsSwingAt(/** @type {any} */ frame) {
+  if (!encounterNumber(frame.i) || !encounterNumber(frame.at) || frame.at === frame.i) return null;
+  if (frame.sh != null && frame.sh !== 1) return null;
+  return { i: frame.i, at: frame.at, ...(frame.sh === 1 ? { shaft: /** @type {true} */ (true) } : {}) };
+}
+
+/**
+ * The server's verdict on a held foe's blow at another held foe, as the page that asked for it takes it (`maul`):
+ * the swinger `i`, the struck foe `at`, `d` the damage that reached its health (0 a miss) and `far` a blow that did
+ * not reach. Null for anything malformed.
+ * @returns {{ i: number, at: number, d: number, far: boolean }|null}
+ */
+export function readGsMaul(/** @type {any} */ frame) {
+  if (!frame || !encounterNumber(frame.i) || !encounterNumber(frame.at) || frame.at === frame.i) return null;
+  if (!(finite(frame.d) && frame.d >= 0)) return null;
+  return { i: frame.i, at: frame.at, d: Math.min(GS_HIT_DMG_MAX, frame.d), far: frame.far === 1 };
 }
 
 /** A cast's number on a `cast` and on its verdicts: none, or 0 to GS_CAST_N_MAX. */

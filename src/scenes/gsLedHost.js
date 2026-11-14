@@ -16,6 +16,8 @@ import { championIndex } from '../systems/champions.js';
 import { setMidScreenText } from '../ui/midScreenText.js';
 import { setServedLingering } from '../systems/servedSpell.js';
 import { ledGrant } from '../net/standGrant.js';
+import { isAlly, allyKind, allyMarks } from './gsAllies.js';
+import { createGsMauls } from './gsMaulHost.js';
 
 export { LED_NUMBERS, ledNumberOf, ledWatchNumberOf };
 
@@ -34,6 +36,7 @@ export const LED_ASK_AGAIN_MOST_MS = 30_000;
  * traits are an elite's own: on any other foe they are a mark the ask cannot name.
  */
 export function ledKind(f) {
+  if (isAlly(f)) return allyKind(f);
   const e = f?.entity;
   if (!f || !e || f.companion != null || f.defender) return false;
   // a team that is not its kind's own is an ally's, or a side a spawner set
@@ -58,6 +61,7 @@ const isPuppet = (f) => !!f.puppet || f._ownFrom != null;
  *  and whether it is a quest's. A staff event's mini boss is `sb`; a raid's leader is an elite with `rl`, 2 for
  *  the season's Colossus, and `hm` where it is a hunter's mark. */
 export function ledMarks(f) {
+  if (isAlly(f)) return allyMarks(f);
   const e = f.entity;
   const cp = e.eliteFoe || e.champion == null ? -1 : championIndex(e.champion);
   const leader = e.raidLeader ? { rl: e.colossus ? 2 : 1, ...(f.huntMark != null ? { hm: 1 } : {}) } : {};
@@ -152,7 +156,9 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
     },
     /** Damage this page resolved on a held foe that is no blow of the server's roll (a shaft, a spell, a fall,
      *  another foe's maul): the server is told, so the health it holds follows. */
-    told(f, kind, damage) {
+    told(f, kind, damage, striker = null) {
+      // a held foe's own blow on it is the server's roll (scenes/gsMaulHost.js): the page tells no number for it
+      if (mauls.rolled(f, striker)) return false;
       const dmg = Math.max(0, Math.min(GS_HIT_DMG_MAX, Math.round(Number(damage) || 0)));
       return door.held(f) && dmg > 0 && send({ t: 'hit', i: f._gs, xs: 1, kind: kind === 'arrow' ? 'arrow' : 'spell', dmg });
     },
@@ -165,6 +171,8 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
     body: (f) => bodies.of(f),
     /** A held foe's blow at my player came due: the server is asked to roll it. Answers whether it was asked. */
     swing: (f) => door.held(f) && send({ t: 'swing', i: f._gs }),
+    /** My held foe's blow at another held foe came due, or its shaft met one: the server's to roll (gsMaulHost.js). */
+    maul: (f, target, hitEffects = null, shaft = null) => mauls.ask(f, target, hitEffects, shaft),
     /**
      * The rules of a blow the server rolled at my player, in the shape a pool's own blow reads them: it connects
      * unless the server found it out of reach, its roll is the server's with its riders, its weight is already on
@@ -179,6 +187,9 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
       tallySkill: () => {},
     }),
   };
+
+  /** One held foe's blows at another: asked of the server, and played by its verdict. */
+  const mauls = createGsMauls({ send, held: door.held, heldBy: (i) => held.get(i) ?? null, now });
 
   /** The pools stepping where the player is, while the server holds foes there. A pool notes its step on the
    *  page's own clock (systems/ledDoor.js), so that clock is the one asked: never this host's, which a test sets. */
@@ -213,6 +224,7 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
   };
   const forget = () => {
     bodies.stop();
+    mauls.forget();
     for (const f of [...held.values(), ...asked.values()]) letGo(f);
     held.clear();
     asked.clear();
@@ -312,6 +324,8 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
       if (blow.d > 0 && f._gsOwn && !f.dead) f._gsPool.land(f, blow.d);
       return played || blow.d > 0;
     },
+    /** One `maul` frame: the server's verdict on my held foe's blow at another held foe, played here. */
+    maul: (frame) => here() && mauls.verdict(frame),
     /** One `loot` frame as the wire read it: the words and verdicts of my held foes' bodies. */
     loot(read) {
       if (here()) bodies.loot(read);

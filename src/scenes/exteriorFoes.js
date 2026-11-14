@@ -1020,7 +1020,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
     }
     // Damage this page resolved on a foe the game server holds (a shaft, a spell, a fall, a maul) is told to
     // the server, so the health it holds follows; a blow the server rolled is landed by ledLand and tells nobody
-    if (_ledLanding !== f && damage > 0) _led?.told(f, kind, damage);
+    if (_ledLanding !== f && damage > 0) _led?.told(f, kind, damage, striker);
     if (fromPlayer && f.ai) {
       handleAttackFromPlayer(f, playerFeet, peer, peerId);
     }
@@ -1873,7 +1873,8 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
         // the foe arm is the shared payload in hostCombat.js.
         const _foeTarget = f.ai._armedTargeting && f.ai.target && !isPlayerTarget(f.ai.target)
           ? f.ai.target : null;
-        if (_foeTarget) {
+        // a held foe's blow at a held foe is the server's to roll: asked here, played by its verdict (gsMaulHost.js)
+        if (_foeTarget && !_led?.maul(f, _foeTarget, hitEffects)) {
           const fdx = _tgt[0] - f.ai.feet[0], fdz = _tgt[2] - f.ai.feet[2];
           // EnemyAttack.cs:191-194, the step before the reach fork: a
           // metal-immune FOE target nulls the weapon and the striker
@@ -1909,7 +1910,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
         else if (isPeerTarget(f.ai.target)) {          const pv = enemyAttackVoice(f);
           if (pv && pv.clip >= 0) audio?.play3d?.(pv.clip, [f.ai.feet[0], f.ai.feet[1] + 0.9, f.ai.feet[2]], 1, { maxDistance: 16, pitch: 1 + pv.pitchLift });
         }
-        else resolveFoeMeleeVsPlayer(f, playerFeet);
+        else if (!_foeTarget) resolveFoeMeleeVsPlayer(f, playerFeet);
       }
       // ...and the damage frames are gated too (wave 32). EnemyAttack.Update
       // returns at the top while paralysed (:91-94), so MeleeDamage and
@@ -2478,12 +2479,13 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
    *  an enemy shaft contacts a foe. Same shared payload as the melee
    *  foe arm above; the target's own pool owns its death chain
    *  through hurtFromFoe. The arrow is recoverable from the TARGET
-   *  (:146-148 - senses.Target.Entity.Items.AddItem), damage or not. */
+   *  (:146-148 - senses.Target.Entity.Items.AddItem), damage or not.
+   *  A held foe's shaft into a held foe is the server's to roll: asked at the door, nothing lands here. */
   function arrowHitFoe(m, target) {
     const f = m.shooterFoe;
     // AUDIT WORLD6b B8: a foe's shaft into a PUPPET is a ghost hit - nobody's; AUDIT CC-E1: but my companion's into
     // another's foe, or my foe's into another's companion, goes to the puppet's owner as the melee blow does
-    if (!f || f.dead || !target || (target.puppet && f.companion == null && target.companion == null)) return;
+    if (!f || f.dead || !target || (target.puppet && f.companion == null && target.companion == null) || _led?.maul(f, target, hitEffects, m)) return;
     const dir = [...m.dir];
     applyDamageToNonPlayer(f, target, {
       weapon: m.weapon, direction: dir, bowAttack: true, rolls, calculateAttackDamage,
@@ -2522,7 +2524,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
   const _ledPool = {
     list: () => foes,
     numberOf: ledNumberOf,
-    land: (f, d) => ledLand(f, d),
+    land: ledLand,
     blow: (f, harm) => ledBlow(f, harm),
     sync: (f, r) => ledSync(f, r),
     puppetOf: (owner, n, dead = false) => foes.find((f) => f.puppet === owner && !!f.dead === dead && ledNumberOf(f) === n) ?? null,

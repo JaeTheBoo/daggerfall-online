@@ -132,7 +132,7 @@ test('gs led: a foe of the page’s own is the server’s to hold where its kind
   assert.deepEqual([ledEligible({ ...plain(), entity: { champion: 'stalwart' } }), ledMarks({ ...plain(), entity: { champion: 'stalwart' } })], [true, { cp: 1 }]);
   assert.deepEqual(ledMarks(plain()), {});
   // a kind whose terms no ask names yet stays the page's own
-  for (const mark of [{ team: 'PlayerAlly' }, { revenant: { id: 1 } }, { zoneGiant: 0 }, { wildGiant: true }, { raidLeader: true }, { eliteFoe: true, revenant: {}, raidLeader: {} }, { bout: {} }, { eliteFoe: true, bout: {}, staffBoss: {} }, { staffBoss: true }, { villainHunter: true }, { bossTraits: ['warded'] }])
+  for (const mark of [{ team: 'Undead' }, { revenant: { id: 1 } }, { zoneGiant: 0 }, { wildGiant: true }, { raidLeader: true }, { eliteFoe: true, revenant: {}, raidLeader: {} }, { bout: {} }, { eliteFoe: true, bout: {}, staffBoss: {} }, { staffBoss: true }, { villainHunter: true }, { bossTraits: ['warded'] }])
     assert.equal(ledEligible({ ...plain(), entity: mark }), false, JSON.stringify(mark));
   // a raid's leader, the season's Colossus and a hunter's mark are elites the ask names as leaders
   const crowned = (more = {}, foe = {}) => ({ ...plain(), ...foe, entity: { eliteFoe: true, bossTraits: ['warded', 'frostproof'], raidLeader: { name: 'the leader' }, ...more } });
@@ -165,13 +165,13 @@ test('gs led: a plain foe that stands in a served building is asked of the serve
   assert.equal(S.host.stood({ t: 'stood', n: stand.n, i: 3 }), true);
   assert.equal(S.host.door.held(early), true);
   assert.equal(early._gs, 3);
-  // one that stands after the welcome is asked as it stands; an ally is never asked
+  // one that stands after the welcome is asked as it stands, and an ally as an ally (gsallies.test.js)
   const rat = await pool.spawnFoe(0, [112, 0, 210], { feetGiven: true, yaw: 1.5 });
   const ask = S.last('stand');
   assert.deepEqual([ask.n, ask.p, ask.y], [ledNumberOf(rat), [12, 0, 10], 1.5]);
-  const before = S.sent.length;
-  await pool.spawnFoe(0, [114, 0, 210], { feetGiven: true, allied: true });
-  assert.equal(S.sent.length, before, 'an ally is the page\'s own');
+  const friend = await pool.spawnFoe(0, [114, 0, 210], { feetGiven: true, allied: true });
+  assert.deepEqual([S.last('stand').n, S.last('stand').al], [ledNumberOf(friend), 1]);
+  S.host.stood({ t: 'stood', n: ledNumberOf(friend), no: 1 });
   // a refusal leaves the foe the page's own; it is asked for again after its wait, and not before
   assert.equal(S.host.stood({ t: 'stood', n: ask.n, no: 1 }), true);
   assert.equal(S.host.door.held(rat), false);
