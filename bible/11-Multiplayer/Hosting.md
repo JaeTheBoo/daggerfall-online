@@ -219,7 +219,10 @@ how many, who the last was, and the fault's code.
 **A seat's own work that throws ends with that seat** (`game-server/src/threadFaults.js`). A hello, a join, a
 welcome or a leave that throws closes its socket with 1011, which the page retries, and its room lets the seat go.
 A room worker goes on past one seat's entry that throws, and a tick past a step that throws. A promise nobody
-waited on is logged, not fatal. Each kind of fault is said once in 10 s with its count.
+waited on is logged, not fatal. Each kind of fault is said once in 10 s with its count. A room whose step throws
+`ROOM_THROWS_MAX` ticks running, a second's worth, is let go (`rooms.js`): each seat's last uses and its leave go
+to its home, its socket is closed with 1012, which the page retries, and the room is dropped as an empty one is,
+keeping its dead and its loot. The next join builds it anew. It is said in one line.
 
 **A worker's lines.** A room worker hands the main thread at most `LOG_LINES_PER_S`, 50 lines a second, so a flood of
 flags never stalls the sockets; past that a line is only counted, in the worker's report (`lines dropped`). A line

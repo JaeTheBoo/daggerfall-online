@@ -292,5 +292,42 @@
     "tests": [
       "test/server/gameserver_logbudget.test.js"
     ]
+  },
+  {
+    "name": "OPS-5-a-throwing-room-is-stepped-for-ever",
+    "file": "game-server/src/rooms.js",
+    "old": "    if (room && fault.run >= ROOM_THROWS_MAX) return this._fail(key, room, e, nowMs);",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_roomfail.test.js"
+    ]
+  },
+  {
+    "name": "OPS-5-a-good-step-ends-no-run",
+    "file": "game-server/src/rooms.js",
+    "old": "        if (fault) fault.run = 0;",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_roomfail.test.js",
+      "test/server/gameserver_foes.test.js"
+    ]
+  },
+  {
+    "name": "OPS-5-a-failed-rooms-seats-stay-open",
+    "file": "game-server/src/rooms.js",
+    "old": "      seat.close(CLOSE_ROOM_FAILED, 'room failed');",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_roomfail.test.js"
+    ]
+  },
+  {
+    "name": "OPS-5-a-failed-room-stands",
+    "file": "game-server/src/rooms.js",
+    "old": "    room.players.clear();\n    this.drop(key, room);",
+    "new": "    room.players.clear();",
+    "tests": [
+      "test/server/gameserver_roomfail.test.js"
+    ]
   }
 ]
