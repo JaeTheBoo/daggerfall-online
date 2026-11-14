@@ -88,5 +88,167 @@
     "tests": [
       "test/server/gameserver_spells.test.js"
     ]
+  },
+  {
+    "name": "GSSF-a-served-spell-leaves-no-trace-at-the-door",
+    "file": "src/characters/playerEntity.js",
+    "old": "(_foeBlow() || _servedHurt) ? { kept: [] }",
+    "new": "(_foeBlow()) ? { kept: [] }",
+    "tests": [
+      "test/server/gameserver_spellguards.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-the-served-mark-never-set",
+    "file": "src/characters/playerEntity.js",
+    "old": "  _servedHurt = true;\n  try { return fn(); }",
+    "new": "  _servedHurt = false;\n  try { return fn(); }",
+    "tests": [
+      "test/server/gameserver_spellguards.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-the-served-mark-left-on",
+    "file": "src/characters/playerEntity.js",
+    "old": "finally { _servedHurt = was; }",
+    "new": "finally { _servedHurt = true; }",
+    "tests": [
+      "test/server/gameserver_spellguards.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-landing-untraced",
+    "file": "src/systems/servedSpell.js",
+    "old": "  if (landed.dmg > 0) withServedHurt(() => sinks?.hurt?.(landed.dmg, { element: spell?.element ?? null }));\n",
+    "new": "  if (landed.dmg > 0) sinks?.hurt?.(landed.dmg, { element: spell?.element ?? null });\n",
+    "tests": [
+      "test/server/gameserver_spellguards.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-round-untraced",
+    "file": "src/systems/servedSpell.js",
+    "old": "  if (round.dmg > 0) withServedHurt(() => sinks?.hurt?.(round.dmg, { round: true }));\n",
+    "new": "  if (round.dmg > 0) sinks?.hurt?.(round.dmg, { round: true });\n",
+    "tests": [
+      "test/server/gameserver_spellguards.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-spells-blow-not-marked",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    blow.spell = spell === true;\n",
+    "new": "    blow.spell = false;\n",
+    "tests": [
+      "test/server/gameserver_spellguards.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-every-blow-marked-a-spells",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    blow.spell = spell === true;\n",
+    "new": "    blow.spell = true;\n",
+    "tests": [
+      "test/server/gameserver_spellguards.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-spell-raises-the-reprieve",
+    "file": "game-server/src/seatGuards.js",
+    "old": "  if (blow.spell) return;\n  const rep = book.sets.reprieve;\n",
+    "new": "  const rep = book.sets.reprieve;\n",
+    "tests": [
+      "test/server/gameserver_spellguards.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-spell-met-by-the-loots-blow-guards",
+    "file": "game-server/src/seatGuards.js",
+    "old": "  const L = blow.spell ? lootOfAnyHurt(book.loot) : book.loot;\n",
+    "new": "  const L = book.loot;\n",
+    "tests": [
+      "test/server/gameserver_spellguards.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-blow-met-by-the-any-hurt-guards-alone",
+    "file": "game-server/src/seatGuards.js",
+    "old": "  const L = blow.spell ? lootOfAnyHurt(book.loot) : book.loot;\n",
+    "new": "  const L = lootOfAnyHurt(book.loot);\n",
+    "tests": [
+      "test/server/gameserver_spellguards.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-spell-hexed",
+    "file": "game-server/src/seatGuards.js",
+    "old": "({ ...L, hex: null, bedrock: null,",
+    "new": "({ ...L, bedrock: null,",
+    "tests": [
+      "test/server/gameserver_spellguards.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-spell-on-bedrock",
+    "file": "game-server/src/seatGuards.js",
+    "old": "hex: null, bedrock: null, bulwark: 0,",
+    "new": "hex: null, bulwark: 0,",
+    "tests": [
+      "test/server/gameserver_spellguards.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-spell-on-the-bulwark",
+    "file": "game-server/src/seatGuards.js",
+    "old": "bedrock: null, bulwark: 0, dawn: 0,",
+    "new": "bedrock: null, dawn: 0,",
+    "tests": [
+      "test/server/gameserver_spellguards.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-spell-turned-by-dawnward",
+    "file": "game-server/src/seatGuards.js",
+    "old": "bulwark: 0, dawn: 0, raven: 0 })",
+    "new": "bulwark: 0, raven: 0 })",
+    "tests": [
+      "test/server/gameserver_spellguards.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-spell-turned-by-the-raven",
+    "file": "game-server/src/seatGuards.js",
+    "old": "dawn: 0, raven: 0 });",
+    "new": "dawn: 0 });",
+    "tests": [
+      "test/server/gameserver_spellguards.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-spell-lightened-by-gearward",
+    "file": "game-server/src/seatGuards.js",
+    "old": "  const wound = !blow.spell && S.gear && ",
+    "new": "  const wound = S.gear && ",
+    "tests": [
+      "test/server/gameserver_spellguards.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-spell-lightened-by-a-paths-guard",
+    "file": "game-server/src/seatGuards.js",
+    "old": "  if (blow.spell) return 0;\n  if (code === GUARD.martial)",
+    "new": "  if (code === GUARD.martial)",
+    "tests": [
+      "test/server/gameserver_spellguards.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-spell-evaded",
+    "file": "game-server/src/seatGuards.js",
+    "old": "      if (!blow.spell && rolled(blow, n) < (book.evaders.get(n) ?? 0)) a = x;\n",
+    "new": "      if (rolled(blow, n) < (book.evaders.get(n) ?? 0)) a = x;\n",
+    "tests": [
+      "test/server/gameserver_spellguards.test.js"
+    ]
   }
 ]

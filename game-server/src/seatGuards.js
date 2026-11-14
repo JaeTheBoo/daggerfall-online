@@ -4,7 +4,8 @@
 // allows a claim only as far as the record's powers reach on that blow, by what it sees: the blow's seed, which the
 // door's evasions and mercy rolled on (gsDoorRoll), its count of the seat's health, the blows and which foe struck, the
 // seat's kills and casts, and its clock. What passes that sticks. The sky's tree is the account's, which the server
-// never reads, so a Firmament claim sticks.
+// never reads, so a Firmament claim sticks. A foe's spell the server landed is claimed the same way (`blow.spell`), held
+// to the guards the door asks of any hurt: no evasion, and none of the guards that answer a foe's blow alone.
 import { GUARD_TOPS } from '../../src/systems/powerCeiling.js';
 import { GS_GUARD_REGISTRIES, GS_DOOR_STEP, gsDoorRoll } from '../../src/net/gsWire.js';
 import { wornPowers, wornPieces, linesOf, LEECH_CAP } from '../../src/systems/loot/lootPowers.js';
@@ -98,9 +99,10 @@ const below = (blow, line) => blow.hp - GUARD_LINE_SLACK * blow.max < line * blo
 
 /**
  * A blow the server rolled at the seat, `blow` its record ({ w, d, raw, foe, at, hp, max, ev }): Battlemage's Reprieve
- * rises when the blow takes the count across its line.
+ * rises when the blow takes the count across its line. A spell raises none, as on the page: it answers a foe's blow.
  */
 export function struck(G, book, blow) {
+  if (blow.spell) return;
   const rep = book.sets.reprieve;
   const line = REPRIEVE_BELOW * blow.max;
   const crossed = blow.hp + GUARD_LINE_SLACK * blow.max >= line && blow.hp - blow.d < line + GUARD_LINE_SLACK * blow.max;
@@ -165,9 +167,12 @@ function dawnReady(G, blows, blow, charges) {
   return true;
 }
 
+/** The loot's guards the door asks of any hurt, a spell's among them: the Last Stand's share and Unyielding's cap. */
+const lootOfAnyHurt = (L) => ({ ...L, hex: null, bedrock: null, bulwark: 0, dawn: 0, raven: 0 });
+
 /** The loot's guards on `x`: Hex, Bedrock and the Last Stand's shares, Bulwark's points, Unyielding's cap; Dawnward, or the Raven on its roll, for a whole blow. */
 function lootKept(G, book, x, n, blow, blows) {
-  const L = book.loot;
+  const L = blow.spell ? lootOfAnyHurt(book.loot) : book.loot;
   let k = 1;
   if (L.hex && hexed(blows, blow, L.hex)) k *= 1 - L.hex.less / 100;
   if (L.bedrock) k *= 1 - Math.min(100, L.bedrock.less * stacks(blows, blow, L.bedrock)) / 100;
@@ -194,7 +199,8 @@ function setsKept(G, book, x, n, blow) {
   if (S.unbroken && blow.at <= G.halvedUntil) k *= 1 - UNBROKEN_LESS / 100;
   if (S.hold && below(blow, 0.5)) k *= 1 - S.hold / 100;
   const unwound = Math.max(k, least);
-  const wound = S.gear && blow.at + GUARD_CLOCK_SLACK_MS >= G.gearAt + ms(S.gear.recover);
+  // Gearward answers a foe's blow, never a spell
+  const wound = !blow.spell && S.gear && blow.at + GUARD_CLOCK_SLACK_MS >= G.gearAt + ms(S.gear.recover);
   if (wound) k *= 1 - S.gear.lighter / 100;
   k = Math.max(k, least);
   if (G.ward == null) G.ward = S.ward?.ward ?? 0;
@@ -217,6 +223,8 @@ const shareKept = (x, n, pct, registry) => (pct > 0 ? Math.min(n, x, (x * Math.m
 function guardKept(G, book, code, x, n, blow, blows) {
   if (code === GUARD.loot) return lootKept(G, book, x, n, blow, blows);
   if (code === GUARD.sets) return setsKept(G, book, x, n, blow);
+  // the martial paths' lighter blows and the warden's Living Aegis answer a foe's blow, never a spell
+  if (blow.spell) return 0;
   if (code === GUARD.martial) return shareKept(x, n, book.martial, 'martial');
   if (code === GUARD.arcane) return shareKept(x, n, book.arcane, 'arcane');
   return 0;
@@ -256,7 +264,7 @@ export function allow(G, book, blow, claims, blows) {
     }
     let a = 0;
     if (code === GS_DOOR_STEP.evade) {
-      if (rolled(blow, n) < (book.evaders.get(n) ?? 0)) a = x;
+      if (!blow.spell && rolled(blow, n) < (book.evaders.get(n) ?? 0)) a = x;
       else refused += x;
     } else {
       if (code === GS_DOOR_STEP.shield) a = Math.min(n, x, blow.at <= G.shieldUntil ? G.shield : 0);

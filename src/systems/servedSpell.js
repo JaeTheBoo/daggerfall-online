@@ -1,8 +1,10 @@
 // What the game server landed on this player of a foe's spell (game-server/src/seatMagic.js), shown here. Nothing is
 // rolled: what it took goes through the player's own sinks, and what lingers stands in the player's effects as
 // markers (`served`). A marker holds as its kind does, runs no round on this page and ends only by the server's word.
-// It is never saved, and never told to the character's home.
+// It is never saved, and never told to the character's home. The health it took goes through the player's damage door
+// as a hurt the server counted (withServedHurt), so what the door's guards kept off it is claimed, as for a blow.
 import { GS_LINGER, GS_SPELL_WORD } from '../net/gsWire.js';
+import { withServedHurt } from '../characters/playerEntity.js';
 import { newBundleId } from './effects.js';
 
 const KIND_OF = new Map(Object.entries(GS_LINGER).map(([kind, code]) => [code, kind]));
@@ -47,7 +49,7 @@ export const clearServedLingering = (/** @type {any} */ target) => setServedLing
  */
 export function landServed(landed, spell, target, sinks) {
   const said = (/** @type {number} */ bit) => ((landed.o ?? 0) & bit) !== 0;
-  if (landed.dmg > 0) sinks?.hurt?.(landed.dmg, { element: spell?.element ?? null });
+  if (landed.dmg > 0) withServedHurt(() => sinks?.hurt?.(landed.dmg, { element: spell?.element ?? null }));
   if (landed.m > 0) sinks?.drainMagicka?.(landed.m);
   if (landed.f > 0) sinks?.drainFatigue?.(landed.f);
   setServedLingering(target, landed.fx, spell);
@@ -64,7 +66,7 @@ export function landServed(landed, spell, target, sinks) {
  * @param {{ l: unknown, dmg?: number, m?: number, f?: number }} round @param {any} target @param {any} sinks
  */
 export function roundServed(round, target, sinks) {
-  if (round.dmg > 0) sinks?.hurt?.(round.dmg, { round: true });
+  if (round.dmg > 0) withServedHurt(() => sinks?.hurt?.(round.dmg, { round: true }));
   if (round.m > 0) sinks?.drainMagicka?.(round.m);
   if (round.f > 0) sinks?.drainFatigue?.(round.f);
   return setServedLingering(target, round.l);

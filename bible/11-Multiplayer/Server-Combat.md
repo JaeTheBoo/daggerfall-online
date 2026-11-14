@@ -458,6 +458,14 @@ What a claim keeps goes back on the count, never more than the blow took. A save
 it leaves, and a save's heal is credited. A claim past its bound sticks, as does one of a blow the count never rolled
 or claimed already. It is counted, the first is logged, and the leave line names them (claims past the record).
 
+**A spell's claims.** A foe's spell the server landed is no blow of the struck tail's, so the page marks its hurt
+(`withServedHurt`, from `landServed` and `roundServed`) and the door traces it as it traces a blow. The count marks
+the blow a spell's (`blow.spell`), and `allow` holds its claims to what the door asks of any hurt: the loot's Last
+Stand and Unyielding; the sets' Unbroken, Hold the Line, Iron Hide's ward and the Reprieve's points; a Shield; a
+death save and the mercy. An evasion, Hex, Bedrock, Bulwark, Dawnward, the Raven, Gearward and the paths' lighter
+blows answer a foe's blow alone, and a spell raises no Reprieve. The server sees only the most a Shield's cast
+could roll, so it cannot count the pool itself: the claim says what the pool kept.
+
 **On trust.** The server cannot see a window only the client keeps: the juggernaut's and the brawler's lighter blows
 after their strike, the warden's Living Aegis and the Phantom Strike's. It takes each as open, and holds its claim to
 its share or its chance. The Firmament's tree is the account's, which the server never reads, so a Firmament claim
@@ -987,7 +995,8 @@ the room's foes, it opens `src/systems/servedCasts.js` to the cast engine (`src/
   passes its caster by, and stops on another foe only for an area at range. Its spell comes in the `harm` frame.
 
 A `harm` frame with `sv` is shown, not rolled (`servedSpell.js` `landServed`). `dmg` goes through the player's own
-damage door under the frame's word and seed, `m` and `f` come off the pools, and the lines are said from `o`. What
+damage door under the frame's word and seed, and the next report claims what the door kept off it (A spell's
+claims). `m` and `f` come off the pools, and the lines are said from `o`. What
 lingers stands in the player's effects as markers (`served`), one a kind, with the server's rounds. A marker runs
 no round on the page, and a served paralysis holds over the page's own Free Action (`entityIsParalyzed`). Only an
 `fx` frame, a new welcome or the socket's close takes one off. A marker is never saved (`snapshotPlayer`) and never
