@@ -37,6 +37,10 @@ its foes are dead, never faster than `STAR_KILL_MIN_MS` a foe, or after `STAR_WA
 the star's light (`STAR_LIGHT` 100, `STAR_BLOW_LIGHT` a blow). The star is **held** when the master falls, or **lost** if its light reaches zero or
 dawn comes.
 
+**A defender's level.** A word says its speaker's level. The cell counts it no higher than the level the speaker's
+token signs (`starLevelBound` in `src/net/starfall/starfallLaw.js`), and as said where the token signs none. The foes'
+band and the receipt's level read that count.
+
 **Receipts and rewards.** Each defender who struck and stood gets a `j1` receipt (`src/net/starfall/starReceipt.js`),
 signed with the relay's key. The account service (`server-account/src/stars.js`, `/v1/star/claim`) counts a (night,
 star, account) once, at most `STAR_CLAIMS_DAY_MAX` (9) a UTC day, pays three quests' Renown and 30 Silver under the day's

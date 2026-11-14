@@ -286,8 +286,8 @@
   {
     "name": "DRAGON2-the-dead-striking",
     "file": "server/src/dragonFights.js",
-    "old": "  const pose = a.pose && !a.pose.dd && own ? frameOf(f, a.pose) : null;",
-    "new": "  const pose = a.pose && own ? frameOf(f, a.pose) : null;",
+    "old": "  const pose = a.pose && !a.pose.dd && own && !bodyOut(f.players[a.sub], line.enforce) ? frameOf(f, a.pose) : null;",
+    "new": "  const pose = a.pose && own && !bodyOut(f.players[a.sub], line.enforce) ? frameOf(f, a.pose) : null;",
     "tests": [
       "test/net/dragon/dragon2_relay.test.js"
     ]

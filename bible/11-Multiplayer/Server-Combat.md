@@ -241,10 +241,15 @@ record carries its wrath and its ward's share (`bw`, `bv`, `traitWire`), as a ro
 
 The hello's `id` names the seat in the foes stream: in a foe's `g`, a kill's `v` and a soul trap's `j`. The identity
 token does not carry the relay id. The relay binds each id to the page that first named it, which the game server
-cannot see, so the relay vouches for it. A dungeon's welcome carries `gp`, a pass sealed with `GS_PASS_KEY` over the
+cannot see, so the relay vouches for it. The welcome of each room the game server takes (a dungeon, a building, a
+cell of the open world: `gsPassRoom`) carries `gp`, a pass sealed with `GS_PASS_KEY` over the
 account, the realm character, the room, the id and an expiry a day on (`src/net/gsPass.js`,
 `server/src/gsDungeons.js` `gsPassFor`). The page keeps it with its room (`src/net/online.js` `gsPass`) and sends it
 in the hello as `pass`.
+
+Outdoors a page holds a socket in each neighbour cell. Each cell's pass is kept with that cell's socket, so a
+crossing that makes a neighbour's socket the page's own brings that cell's pass with it. A seat with no pass for its
+cell is named nobody: its held foes name no owner, so no page binds a puppet of them, and its kills name no killer.
 
 With the key set (`game-server/src/seatPass.js`), the main thread takes the id only from a pass that matches the
 token's account and character and the hello's room. It puts that id on the hello a room worker gets, with the token's

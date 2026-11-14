@@ -59,6 +59,10 @@ damage to its health; a fight empty for `KW_LOST_MS` is lost.
 
 At `KW_ENDS_MS` the ship turns west: `KW_END_PCT` of everyone's health every two seconds.
 
+**A member's level.** A member boards at the level its token signs, or at 1 where it signs none (`joinVoyage`). Its
+blows aboard are held to that level's bucket, and the share it brings the Warden stands on the same level: the `in`
+word's own level is not read.
+
 **Judged where the client cannot skip** (`src/net/ketch/ketchJudge.js`). A body is struck only deep in a stamp on the
 blow's own storey; a lane is caught when two poses straddle it. The relay believes no member faster than the fastest
 build runs (`KT_FAST_RUN_MPS`, `ktLeastMs`): a cell is set no sooner than its walk takes, and the bridge unbars no

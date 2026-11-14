@@ -569,7 +569,8 @@ function hpFrame(V, now, out) {
 /**
  * A MEMBER'S WORD (`m`, the wire's - net/wire.js validKetchIn) from `sub`, its socket's own pose `pose` ({x, y, z, dead},
  * the deck's frame, or null). Answers the frames to fan (a `no` frame is the member's alone - `to`). Moves the state.
- *   in {lv}                - joins the bridge's fight (a member alive on the bridge, the bridge reached)
+ *   in {}                  - joins the bridge's fight (a member alive on the bridge, the bridge reached), at the level
+ *                            it boarded at: the word's own `lv` is not read
  *   hit {o, d, r, q}       - a blow: on construct `o`, the Warden (KW_ID) or a fork (KW_FORK_ID0 + its place)
  *   pick {c} | pick {l}    - a cell taken from cradle `c` or up from where cell `l` lies
  *   bank {s}               - the cell carried set in socket `s` (the engine's) or resonator `s` (KT_RESONATOR0 + k)
@@ -589,7 +590,8 @@ export function voyageWord(V, sub, m, pose, now, rng) {
       out.push({ k: 'wf', fi: V.wfi, at: now });
     }
     const present = new Set(V.crew.filter((s) => now - (V.players[s]?.seenAt ?? 0) <= KT_POSE_FRESH_MS));
-    if (KETCH_SEAM.join(V.wf, sub, p.name, Number.isFinite(m.lv) ? m.lv : p.lv, now, present))
+    // one level a member: the share it brings the Warden stands on the level its purse does, the one it boarded at
+    if (KETCH_SEAM.join(V.wf, sub, p.name, p.lv, now, present))
       out.push({ ...KETCH_SEAM.stateOf(V.wf), to: sub, me: 1 });
     const q = V.wf.players[sub];
     if (q && !q.bf && p.bd?.fs != null) q.bf = { s: 0, d: 0 }; // fallen before it joined: the fight saw it stand at nothing

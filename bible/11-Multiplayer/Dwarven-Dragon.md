@@ -54,6 +54,12 @@ within `DRAGON_ENGAGE_R`, and melee only when it is grounded.
 It never strays past `DRAGON_ARENA_R` of its site. Threat picks its target as the gate's does; no blow more than
 `DRAGON_REPEAT_MAX` times running. At 66% and 33% it roars, is warded for `DRAGON_SHIELD_MS` and enters its next phase.
 
+**A fighter's level and body.** A fighter stands at the level its token signs; the page's word (`lv`) stands only
+where the token signs none. The cell counts each fighter's body (`src/net/bossBody.js`): it takes off each plain blow
+it judged landed, and believes a mend from the fighter's own word (`vt`, its body's share, said at `BODY_SAY_MS`) out
+of a budget. While the relay's `BOSS_BODY` line enforces the count, a fighter it has felled is told so, dies, and
+lands no blow.
+
 **Its blows** (`DRAGON_BLOWS`). Each is a shape on the ground from the Spire's stamps
 (`src/net/eliteGates/egShape.js`), laid with its wind-up and judged on each player's own feet. A hit is a share of the
 struck player's maximum health; shock and fire take the player's saving throw.

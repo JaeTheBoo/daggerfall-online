@@ -411,8 +411,8 @@
   {
     "name": "WB3-the-peer-id-credited",
     "file": "server/src/index.js",
-    "old": "      if (!GATE_SEAM.join(f, a.sub, a.name ?? '', m.lv, now, present, { admits: gateAdmits(day, now) })) {",
-    "new": "      if (!GATE_SEAM.join(f, a.id, a.name ?? '', m.lv, now, present, { admits: gateAdmits(day, now) })) {",
+    "old": "      if (!GATE_SEAM.join(f, a.sub, a.name ?? '', gateLv, now, present, { admits: gateAdmits(day, now) })) {",
+    "new": "      if (!GATE_SEAM.join(f, a.id, a.name ?? '', gateLv, now, present, { admits: gateAdmits(day, now) })) {",
     "tests": [
       "test/net/gate/wb3_gate_room.test.js"
     ]
