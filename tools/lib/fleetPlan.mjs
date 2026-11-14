@@ -16,7 +16,7 @@ export const CROWD_EVERY = 1000;
 /** The kinds of room a bot also takes to the game server. */
 export const GS_KINDS = Object.freeze(['dungeon', 'interior']);
 /** What one bot costs its thread, by where it stands: a body replayed 60 times a second, a crowd's poses, a quiet cell. */
-export const BOT_COST = Object.freeze({ gs: 3, crowd: 2, cell: 1 });
+export const BOT_COST = Object.freeze({ gs: 3, crowd: 2, cell: 1, field: 2 });
 /** A thread past this share of a core, or this event-loop delay, may be what a step measured. */
 export const SATURATED_CPU = 0.85;
 export const SATURATED_LOOP_MS = 100;
@@ -96,8 +96,9 @@ export function planFleet(
   return plan;
 }
 
-/** What a bot of the plan costs its thread (BOT_COST). */
-export const costOf = (bot) => (bot.gs ? BOT_COST.gs : bot.kind === 'crowd' ? BOT_COST.crowd : BOT_COST.cell);
+/** What a bot of the plan costs its thread (BOT_COST). A bot of the open world with a seat in its cell on the game
+ *  server (`field`) runs a body there, lighter than a dungeon's: flat ground, and no walls to meet. */
+export const costOf = (bot) => (bot.gs ? BOT_COST.gs : bot.kind === 'crowd' ? BOT_COST.crowd : bot.field ? BOT_COST.field : BOT_COST.cell);
 
 /**
  * The plan's bots dealt to `threads` threads, as lists of bot numbers. A game-server room goes whole to one thread, so

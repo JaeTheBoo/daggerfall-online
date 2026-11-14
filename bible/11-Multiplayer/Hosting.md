@@ -283,6 +283,22 @@ WebSocket pings. Each step says the merged measures and `--json` keeps them (`Se
 feel). A stack on this box adds its server's feel lines, and each seat's blows landed and refused as it leaves.
 `--dungeons` puts the dungeon share in the rooms it names.
 
+`--cells 1` gives each bot of a town or the open country a seat in its cell on the game server too, as a page has
+one where the server reaches the open world (`tools/lib/fieldBot.mjs`). Its body is the client's PlayerMotor on
+flat ground, sent by the client's shadow host in the cell's frame. `--runners` of the open country's fighters walk
+back and forth over their cell's nearest edge, so each crossing is a leave and a join on both servers.
+
+`--led 1` makes a fighter lead foes for the server to hold (`tools/lib/ledBot.mjs`). It asks for a foe, says where
+it stands, swings and is swung at by the server's rolls, claims the body's list and lets the body go. Outdoors and
+in a building every fighter leads; in a dungeon one in three does, as its loose stands. After a crossing it asks
+for its foe by the same number and checks the next room stood it at the health it had. A step's line says the
+bodies in cells, the crossings, the asks stood and refused, the swings and their verdicts' wait, the kills, the
+claims granted, the foes carried, and the fighters' deaths.
+
+`tools/hostSampler.mjs` writes a host's own figures while a fleet runs, one JSON line a sample: each unit's CPU and
+memory by its control group, the game server's threads, the load, the memory left, the network's bytes and the
+sockets on a port. A step's row says when it played (`played`), so those lines are cut to it.
+
 With no addresses the fleet stands a stack on this box: both Workers under `wrangler dev`, as the harness does, and the
 game server beside them on loopback only, trusting the stack's identity key. `--port` and `--inspect-port` keep a
 shared box's ports apart. Against a stack already running, the fleet keeps its guests in

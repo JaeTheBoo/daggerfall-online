@@ -69,6 +69,9 @@ import {
 import { fleetPlacesFor } from './lib/fleetPlaces.mjs';
 import { WebSocket as PingingSocket } from 'ws';
 import { startFighter, FightWalker, armFighter, feelOfFighters, mergeFeel, feelLine } from './lib/fightBot.mjs';
+import { startFieldBody, pixelOfWire } from './lib/fieldBot.mjs';
+import { LedBrain, ledFigures, resetLed } from './lib/ledBot.mjs';
+import { ledOf, mergeLed, ledLine, fieldHome } from './lib/fleetLed.mjs';
 import {
   accountWay,
   freshCharacter,
@@ -126,6 +129,9 @@ export const FLEET_KNOBS = Object.freeze({
   fight: [0, '1: a game-server bot walks to the foes it sees, swings in reach at its pace and takes from its kills'],
   feel: [0, '1: each game-server bot measures the combat feel, said and kept each step'],
   dungeons: ['', 'the dungeon rooms the dungeon share plays in, as dungeon:m1,dungeon:m2 (none: spread over the Bay)'],
+  cells: [0, '1: a bot of a town or the open country takes a seat in its cell on the game server too, as a page does where the server reaches the open world'],
+  led: [0, '1: a fighter stands foes for the server to hold, leads them, fights them by the server\'s rolls and claims their bodies (outdoors, in buildings, loose in dungeons)'],
+  runners: [0.5, 'with --cells: the share of the open country\'s fighters that walk back and forth over the edge of their cell'],
 });
 
 const ADDRESS = Object.freeze({
@@ -161,7 +167,8 @@ export function parseFleetArgs(argv) {
   for (const k of ['chat-every', 'save-kb', 'welcome-wait'])
     if (!(out[k] >= 0)) throw new Error(`--${k} cannot be negative`);
   if (out.wire !== 1 && out.wire !== 2) throw new Error('--wire is 1 or 2');
-  for (const k of ['fight', 'feel']) if (out[k] !== 0 && out[k] !== 1) throw new Error(`--${k} is 0 or 1`);
+  for (const k of ['fight', 'feel', 'cells', 'led']) if (out[k] !== 0 && out[k] !== 1) throw new Error(`--${k} is 0 or 1`);
+  if (!(out.runners >= 0 && out.runners <= 1)) throw new Error('--runners is a share, 0 to 1');
   if (out.dungeons && !/^dungeon:m\d+(\.[a-z])?(,dungeon:m\d+(\.[a-z])?)*$/.test(out.dungeons))
     throw new Error('--dungeons takes dungeon:m<location>, comma-separated');
   const shares = out.shares.split(',').map(Number);
@@ -278,7 +285,7 @@ export class BotThread {
     });
     bot.fetch = way.fetch;
     bot.base = way.base;
-    if (this.o.fight) armFighter(bot.entity);
+    if (this.o.fight || this.o.led) armFighter(bot.entity);
     bot.saveText = (at) => saveOf(bot.entity, bot, this.o['save-kb'], at);
     // the welcome in the bot's own room, whatever layer it was seated in
     bot.relayWelcome = (room) => {
@@ -423,6 +430,24 @@ export class BotThread {
         fight: this.o.fight === 1,
       });
     }
+    // which bots lead foes for the server to hold: outdoors and in a building every fighter, in a dungeon one in
+    // three, the rest of a dungeon's fighters keeping to its layout's foes
+    const leads = ledOf(bot, this.o);
+    if (leads) bot.led = new LedBrain({ rid: bot.id, wild: bot.kind === 'country', entity: bot.entity });
+    if (bot.field && !level) {
+      const at = fieldHome(bot, this.o);
+      bot.body = startFieldBody({
+        home: at.home,
+        edge: at.edge,
+        stats: statsOf(bot.entity),
+        mover: bot.mover || !!at.edge,
+        url: this.targets.gs,
+        session: () => presence,
+        WebSocketImpl: WS.gs,
+        entity: bot.entity,
+      });
+      bot.room = bot.body.roomNow();
+    }
     if (level) {
       bot.body = startBody({
         level,
@@ -432,8 +457,9 @@ export class BotThread {
         session: () => presence,
         WebSocketImpl: WS.gs,
         k: bot.n,
+        entity: this.o.led ? bot.entity : null,
       });
-      if (bot.body && this.o.fight)
+      if (bot.body && this.o.fight && !leads)
         bot.body.walker = new FightWalker({ level, motor: bot.body.motor, brain: bot.fightBot.brain });
     }
     presence.join(bot.room, this.poseOf(bot));
@@ -472,6 +498,11 @@ export class BotThread {
         this.onWelcome = (ms) => {
           bot.gsMs ??= ms;
         };
+        bot.gsSock = this;
+        if (bot.led)
+          this.addEventListener('message', (e) => {
+            if (typeof e.data === 'string' && !e.data.startsWith('{"t":"fix"')) bot.led.heard(JSON.parse(e.data));
+          });
         if (!bot.fightBot) return;
         bot.fightBot.tap(this);
         this.addEventListener('message', (e) => {
@@ -488,6 +519,10 @@ export class BotThread {
 
   poseOf(bot) {
     if (!bot.body) return poseAt(bot, (Date.now() - this.mark.at) / 1000);
+    if (bot.body.field) {
+      const w = bot.body.wire();
+      return { x: w[0], y: w[1], z: w[2], yaw: bot.body.walker.yaw, pitch: 0, mv: bot.body.walker.moving ? 1 : 0 };
+    }
     const p = bot.body.motor.pos;
     return { x: p[0], y: p[1], z: p[2], yaw: bot.body.walker.yaw, pitch: 0, mv: bot.body.walker.moving ? 1 : 0 };
   }
@@ -498,9 +533,12 @@ export class BotThread {
     for (const b of this.bots) {
       if (b.slot !== slot || !b.presence) continue;
       if (b.body) {
+        if (b.led && b.body.field) b.body.walker.goal = b.led.goal;
         b.body.walker.step((now - b.lastStep) / 1000);
         b.lastStep = now;
-        b.fightBot?.act(b.body.walker.jumpedAt ?? 0);
+        if (!b.led) b.fightBot?.act(b.body.walker.jumpedAt ?? 0);
+        b.led?.act(b.body.field ? b.body.walker.at : b.body.motor.pos, now, { send: (frame) => this.gsSend(b, frame) });
+        if (b.body.field) this.cross(b);
       }
       b.presence.sendPose(this.poseOf(b));
       for (const s of b.sessions) s.tick();
@@ -524,6 +562,26 @@ export class BotThread {
           });
       }
     }
+  }
+
+  /** A frame of a bot's own on its game-server socket; false while the socket is not open. */
+  gsSend(bot, frame) {
+    const s = bot.gsSock;
+    if (!s || s.readyState !== 1) return false;
+    s.send(JSON.stringify(frame));
+    return true;
+  }
+
+  /** A body of the open world that walked into another cell: its presence joins that cell, as the world host joins
+   *  it, and the shadow host follows the session to the cell's room on the game server. */
+  cross(bot) {
+    const room = bot.body.roomNow();
+    if (room === bot.room) return;
+    bot.room = room;
+    bot.crossings = (bot.crossings ?? 0) + 1;
+    Object.assign(bot, pixelOfWire(bot.body.wire()));
+    bot.presence.join(room, this.poseOf(bot));
+    bot.presence.setHalo(cellHaloFor(bot.px, bot.py));
   }
 
   /** How bots `from`..`to` stand: started, welcomed on the relay, and on the game server of those that go there. */
@@ -555,6 +613,10 @@ export class BotThread {
     this.poseSeen = 0;
     this.loop.reset();
     for (const b of this.bots) b.fightBot?.reset();
+    for (const b of this.bots) {
+      if (b.led) resetLed(b.led);
+      b.crossings = 0;
+    }
     this.mark = { ...this.mark, cpu: process.threadCpuUsage(), heldAt: Date.now() };
     return true;
   }
@@ -579,6 +641,7 @@ export class BotThread {
       loopP99Ms: this.loop.percentile(99) / 1e6,
       loopMaxMs: this.loop.max / 1e6,
       feel: this.o.feel ? feelOfFighters(this.bots.filter((b) => b.fightBot).map((b) => b.fightBot)) : null,
+      led: this.o.led || this.o.cells ? { ...ledFigures(this.bots.filter((b) => b.led).map((b) => b.led)), field: all.filter((b) => b.body?.field).length, crossings: all.reduce((s, b) => s + (b.crossings ?? 0), 0) } : null,
     };
   }
 
@@ -754,6 +817,8 @@ async function main(o) {
     ranked.set(b.room, b.fightRank + 1);
   }
   for (const b of plan) if (b.gs) b.fightOf = ranked.get(b.room);
+  // a bot of a town or the open country with a seat in its cell on the game server, as a page has one there
+  if (o.cells) for (const b of plan) if (!b.gs) b.field = true;
   const threads = o.threads || autoThreads(plan);
   const lists = threadsFor(plan, threads);
   const kinds = {};
@@ -930,6 +995,12 @@ async function main(o) {
             v == null || servers0[k] == null ? null : (v - servers0[k]) / wallS,
           ]),
         );
+      }
+      // when the step played, on this machine's clock: a host's own figures are cut to it (tools/loadReport.mjs)
+      row.played = { from: heldAt, to: Math.round(heldAt + wallS * 1000) };
+      if (o.led || o.cells) {
+        row.led = mergeLed(reports.map((r) => r.led));
+        say(`  ${ledLine(row.led)}`);
       }
       if (o.feel) {
         row.feel = mergeFeel(reports.map((r) => r.feel));
