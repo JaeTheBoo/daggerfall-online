@@ -10,7 +10,7 @@ export const SHEET_WORN_MAX = 64;
 export const SHEET_FX_MAX = 96;
 export const SHEET_FX_BYTES = 32_768;
 /** The highest equip slot a piece is worn in. */
-const SLOT_MAX = 63;
+export const SLOT_MAX = 63;
 
 const record = (/** @type {unknown} */ v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const slot = (/** @type {unknown} */ n) =>

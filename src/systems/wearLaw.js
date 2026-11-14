@@ -39,8 +39,20 @@ export function wornOf(entity) {
   return out;
 }
 
-/** One string for a worn set, so two are compared at a glance. @param {[string, number][]} worn */
-export const wornKey = (worn) => worn.map(([u, s]) => `${u}@${s}`).join(',');
+/**
+ * The slots of `entity`'s equip table that hold a piece with no id: a piece the home has not named yet, or one it never
+ * names. Nothing can name it in a worn set, so its server leaves each such slot as it holds it.
+ * @param {any} entity @returns {number[]}
+ */
+export function unnamedSlots(entity) {
+  const table = equipTableOf(entity);
+  const out = [];
+  for (let s = 0; s < table.length; s++) if (table[s] && !named(table[s])) out.push(s);
+  return out;
+}
+
+/** One string for a worn set and its unnamed slots, so two are compared at a glance. @param {[string, number][]} worn @param {number[]} [keep] */
+export const wornKey = (worn, keep = []) => `${worn.map(([u, s]) => `${u}@${s}`).join(',')}|${keep.join(',')}`;
 
 /**
  * The slots `item` may be worn in: the slot or the pair its rule names (equipTable.js getEquipSlot), a weapon's hands
@@ -114,15 +126,16 @@ export function wornPieces(entity, worn) {
  * Lays worn set `bySlot` on `entity` through the equip table's own act, so its armour, the folds of what it wears
  * and the held powers follow as they do on the page: each piece with an id that is not in its slot of the set comes
  * off, then each piece of the set goes into its slot, the left hand before the right. A piece with no id stays unless
- * a piece of the set takes its slot. One act, told once. Answers whether anything moved.
- * @param {any} entity @param {Map<number, any>} bySlot
+ * a piece of the set takes its slot, and so does what stands in a slot of `keep` (unnamedSlots of the page that told
+ * the set). One act, told once. Answers whether anything moved.
+ * @param {any} entity @param {Map<number, any>} bySlot @param {number[]} [keep]
  */
-export function layWorn(entity, bySlot) {
+export function layWorn(entity, bySlot, keep = []) {
   const table = equipTableOf(entity);
   let moved = false;
   oneEquipAct(() => {
     for (let s = 0; s < table.length; s++) {
-      if (!named(table[s]) || same(bySlot.get(s), table[s])) continue;
+      if (!named(table[s]) || keep.includes(s) || same(bySlot.get(s), table[s])) continue;
       unequipSlot(entity, s);
       moved = true;
     }

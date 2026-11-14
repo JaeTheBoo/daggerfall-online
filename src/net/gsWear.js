@@ -3,14 +3,14 @@
 // changes (`wear`); the server answers whether it took it (`worn`), with the set it holds where it did not; and it tells
 // the other seats of the room what the character wears, read off its own copy (`kit`), so another player sees the
 // pieces the server holds and not the page's word. Pure: the page, the server and the tests read it.
-import { wornListOk } from './realm/sheetSlice.js';
+import { wornListOk, SLOT_MAX } from './realm/sheetSlice.js';
 import { validLookItem, whoIdOf, LOOK_ITEM_FIELDS, MAX_LOOK_ITEMS } from './wire.js';
 import { appearanceOf } from './appearanceLaw.js';
 import { equipTableOf } from '../systems/equip.js';
 
-/** Why a worn set was refused: a piece the copy does not hold, a slot its rule refuses, a hand the other holds, a piece
- *  the class may not wear, and a seat whose record the server has not read. Each by its place, as `worn`'s `why`. */
-export const GS_WEAR_WHY = Object.freeze(['unheld', 'slot', 'hands', 'forbidden', 'unread']);
+/** Why a worn set was refused: a piece the copy does not hold, a slot its rule refuses, a hand the other holds, and a
+ *  piece the class may not wear. Each by its place, as `worn`'s `why`. */
+export const GS_WEAR_WHY = Object.freeze(['unheld', 'slot', 'hands', 'forbidden']);
 /** A wear's number wraps here: a page counts its wears from 1. */
 export const GS_WEAR_N_MAX = 0xffff;
 /** The most characters one `kit` frame tells of. */
@@ -19,13 +19,20 @@ export const GS_KITS_MAX = 64;
 const count = (/** @type {unknown} */ v) => Number.isSafeInteger(v) && /** @type {number} */ (v) >= 0;
 const pairs = (/** @type {any[]} */ worn) => worn.map(([u, s]) => /** @type {[string, number]} */ ([u, s]));
 
+/** Whether `x` lists equip slots, none twice. @param {unknown} x */
+const slotsOk = (x) =>
+  Array.isArray(x) && x.length <= SLOT_MAX + 1 && x.every((s) => count(s) && s <= SLOT_MAX) && new Set(x).size === x.length;
+
 /**
- * A page's `wear`: its number `q` and the worn set it wears now, `[id, slot]` by piece. Null for anything malformed.
- * @param {any} frame @returns {{ q: number, worn: [string, number][] } | null}
+ * A page's `wear`: its number `q`, the worn set it wears now, `[id, slot]` by piece, and the slots that hold a piece
+ * with no id (`x`, wearLaw.js unnamedSlots), which the server leaves as it holds them. Null for anything malformed.
+ * @param {any} frame @returns {{ q: number, worn: [string, number][], keep: number[] } | null}
  */
 export function readGsWear(frame) {
   if (!frame || !count(frame.q) || frame.q < 1 || frame.q > GS_WEAR_N_MAX || !wornListOk(frame.worn)) return null;
-  return { q: frame.q, worn: pairs(frame.worn) };
+  const keep = frame.x ?? [];
+  if (!slotsOk(keep) || frame.worn.some((/** @type {any[]} */ w) => keep.includes(w[1]))) return null;
+  return { q: frame.q, worn: pairs(frame.worn), keep: [...keep] };
 }
 
 /**
