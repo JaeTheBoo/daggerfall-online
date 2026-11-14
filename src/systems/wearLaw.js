@@ -79,13 +79,12 @@ export function wearSlots(item) {
 const holdsBoth = (it) => it?.group === 'Weapons' && (isBow(it) || getItemHands(it) === ITEM_HANDS.Both);
 
 /**
- * Whether worn set `worn` is one `entity` may wear: each piece its own (a piece of its pack, by id), each in a slot its
- * rule allows and no two in one, nothing in the left hand beside a piece held in both, and no piece put on that its
- * class may not wear (equip.js isForbiddenEquip). A piece worn already passes that, as a class's starting gear does.
- * A broken piece is the inventory's own refusal, and a copy's wear may lag its page's, so it is not judged here.
- * Answers `{ ok: true, bySlot }`, or `{ ok: false, why }`: 'slot', 'hands', 'forbidden', or 'unheld' with the ids.
- * @param {any} entity @param {[string, number][]} worn
- * @returns {{ ok: true, bySlot: Map<number, any> } | { ok: false, why: string, unheld?: string[] }}
+ * Whether worn set `worn` is one `entity` may wear: each piece its own (by id), each in a slot its rule allows and no
+ * two in one, nothing in the left hand beside a piece held in both, and no piece put on that its class may not wear
+ * (equip.js isForbiddenEquip); a piece worn already passes that, as starting gear does. A broken piece is the
+ * inventory's own refusal, and a copy's wear may lag its page's, so it is not judged here. Answers `{ ok: true, bySlot }`
+ * or `{ ok: false, why }`: 'slot', 'hands', 'forbidden', or 'unheld' with the ids. @param {any} entity
+ * @param {[string, number][]} worn @returns {{ ok: true, bySlot: Map<number, any> } | { ok: false, why: string, unheld?: string[] }}
  */
 export function wearVerdict(entity, worn) {
   const byId = piecesById(entity);

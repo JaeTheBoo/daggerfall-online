@@ -1,5 +1,6 @@
 // The page's wear host (src/scenes/gsWearHost.js): the worn set told its game server at a welcome and as it changes,
-// a refused one laid back as the server holds it with one line, and another player's look worn as the server holds it.
+// a refused one laid back as the server holds it with one line, and another player's look worn as the server holds it;
+// and the shadow host's wiring of it, over a fake socket.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createGsWearHost, dressedLook, WEAR_LOOK_MS, WEAR_REFUSED_TEXT } from '../../src/scenes/gsWearHost.js';
@@ -8,6 +9,9 @@ import { GS_WEAR_WHY } from '../../src/net/gsWear.js';
 import { createWeapon } from '../../src/combat/enemyEquipment.js';
 import { WEAPONS } from '../../src/characters/weapons.js';
 import { CAPE_SLOTS } from '../../src/systems/capeShown.js';
+import { createGsShadowHost } from '../../src/scenes/gsShadowHost.js';
+import { PlayerMotor } from '../../src/player/motor.js';
+import { colliderOfPlace } from '../../game-server/src/places.js';
 
 const S = EQUIP_SLOTS;
 const blade = (t, uid) => Object.assign(createWeapon(t, 1, () => 0.5), uid ? { uid } : {});
@@ -105,4 +109,55 @@ test('wear host: a peer’s look keeps the glow its page gave the same piece, an
   ];
   assert.deepEqual(dressedLook(look, rows).items, [{ ...rows[0], glow: 'fire2' }]);
   assert.deepEqual(dressedLook({ ...look, hc: undefined }, [{ ...rows[0], material: 4 }, rows[1]]).items, [{ ...rows[0], material: 4 }, rows[1]], 'another piece keeps no glow');
+});
+
+const floor = () => colliderOfPlace({ v: 1, room: 'dungeon:m4242', buckets: [{ key: 'floor', tris: [-60, 0, -60, 60, 0, -60, 60, 0, 60, -60, 0, -60, 60, 0, 60, -60, 0, 60] }] });
+class FakeSocket {
+  static last = null;
+  constructor() {
+    this.sent = [];
+    FakeSocket.last = this;
+  }
+  send(s) {
+    this.sent.push(JSON.parse(s));
+  }
+  close() {}
+}
+
+test('wear host: the shadow host tells the set after its welcome, dresses a peer by `kit`, and lays a refused set back by `worn`', async () => {
+  const motor = new PlayerMotor(floor(), { speed: 50, running: 30, swimming: 30 });
+  motor.spawn(0, 0, 0);
+  const sword = blade(WEAPONS.Longsword, A);
+  const axe = blade(WEAPONS.War_Axe, B);
+  const entity = { items: [sword, axe], career: null, health: 50, maxHealth: 50 };
+  equipItem(entity, sword, S.RightHand);
+  const modes = { mode: 'dungeon', dungeonCtx: { foes: [], actions: { collectSaveData: () => [] } }, setDungeonAuthority() {}, applyDungeonFoes: () => true };
+  let clock = 0;
+  const peers = new Map([['play0002', { id: 'play0002', look: { race: 'Nord', items: [] } }]]);
+  const session = { room: 'dungeon:m4242', mintToken: async () => 'tok', peers };
+  createGsShadowHost(motor, () => session, modes, { url: 'ws://gs:8790', WebSocketImpl: FakeSocket, now: () => clock, log() {}, entity });
+  motor.update(1 / 60, { forward: 0, strafe: 0 }, 0);
+  await new Promise((r) => setImmediate(r));
+  const sock = FakeSocket.last;
+  sock.onopen();
+  const hear = (frame) => sock.onmessage({ data: JSON.stringify(frame) });
+  const tick = () => {
+    clock += 100;
+    motor.update(1 / 60, { forward: 0, strafe: 0 }, 0);
+  };
+  const wears = () => sock.sent.filter((f) => f.t === 'wear');
+  tick();
+  assert.equal(wears().length, 0, 'nothing before the welcome');
+  hear({ t: 'welcome', stats: { speed: 50, running: 30, swimming: 30 }, foes: true });
+  tick();
+  assert.deepEqual(wears(), [{ t: 'wear', q: 1, worn: [[A, S.RightHand]] }]);
+  const row = { group: 'Weapons', templateIndex: WEAPONS.War_Axe, material: 9, equipSlot: S.RightHand };
+  hear({ t: 'kit', k: [['play0002', [row]]] });
+  tick();
+  assert.deepEqual(peers.get('play0002').look.items, [row], 'the peer wears what the server holds');
+  equipItem(entity, axe, S.RightHand);
+  tick();
+  assert.deepEqual(wears().at(-1), { t: 'wear', q: 2, worn: [[B, S.RightHand]] });
+  hear({ t: 'worn', q: 2, ok: 0, why: GS_WEAR_WHY.indexOf('hands'), worn: [[A, S.RightHand]] });
+  assert.equal(equipTableOf(entity)[S.RightHand], sword, 'the refused set laid back');
 });

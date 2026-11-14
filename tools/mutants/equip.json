@@ -1,0 +1,263 @@
+[
+  {
+    "name": "EQUIP-the-set-not-laid-on-the-sheet",
+    "file": "game-server/src/seatWear.js",
+    "old": "  lay(seat, v.bySlot, act.keep);\n",
+    "new": "",
+    "tests": [
+      "test/tooling/playwear.test.js",
+      "test/systems/wearlaw.test.js"
+    ]
+  },
+  {
+    "name": "EQUIP-the-home-not-told-the-set",
+    "file": "game-server/src/seatWear.js",
+    "old": "  seat.events?.onEvent({ ci: seat.ci, k: 'wear', worn: w.held.map(([u, s]) => [u, s]), n: seat.nonce });",
+    "new": "",
+    "tests": [
+      "test/tooling/playwear.test.js",
+      "test/systems/wearlaw.test.js"
+    ]
+  },
+  {
+    "name": "EQUIP-the-room-not-told-what-it-wears",
+    "file": "game-server/src/seatWear.js",
+    "old": "  for (const other of room.players?.values() ?? []) if (other !== seat && !other.left) other.send?.(frame);",
+    "new": "",
+    "tests": [
+      "test/tooling/playwear.test.js",
+      "test/systems/wearlaw.test.js"
+    ]
+  },
+  {
+    "name": "EQUIP-an-unheld-piece-refused-at-once",
+    "file": "game-server/src/seatWear.js",
+    "old": "  if (!v.ok && v.why === 'unheld') return waited(seat, act, nowMs);",
+    "new": "",
+    "tests": [
+      "test/tooling/playwear.test.js",
+      "test/systems/wearlaw.test.js"
+    ]
+  },
+  {
+    "name": "EQUIP-the-record-never-read-again",
+    "file": "game-server/src/seatWear.js",
+    "old": "    Promise.resolve(w.reread()).catch(() => null);",
+    "new": "",
+    "tests": [
+      "test/tooling/playwear.test.js",
+      "test/systems/wearlaw.test.js"
+    ]
+  },
+  {
+    "name": "EQUIP-a-kept-hand-still-the-sheet-s",
+    "file": "game-server/src/seatWear.js",
+    "old": "w.keep.some((s) => HANDS.includes(s))",
+    "new": "false",
+    "tests": [
+      "test/systems/wearlaw.test.js"
+    ]
+  },
+  {
+    "name": "EQUIP-the-hands-never-held",
+    "file": "game-server/src/seatWear.js",
+    "old": "  if (!w?.held || seat.sheetFrom !== 'record' || !seat.sheet || w.keep.some((s) => HANDS.includes(s))) return null;",
+    "new": "  return null;",
+    "tests": [
+      "test/tooling/playwear.test.js",
+      "test/systems/wearlaw.test.js"
+    ]
+  },
+  {
+    "name": "EQUIP-a-swing-names-any-pack-piece",
+    "file": "game-server/src/seatHand.js",
+    "old": "  const items = wornHands(seat) ?? (Array.isArray(seat.sheet?.items) ? seat.sheet.items : []);",
+    "new": "  const items = Array.isArray(seat.sheet?.items) ? seat.sheet.items : [];",
+    "tests": [
+      "test/tooling/playwear.test.js"
+    ]
+  },
+  {
+    "name": "EQUIP-any-slot-lawful",
+    "file": "src/systems/wearLaw.js",
+    "old": "    if (bySlot.has(slot) || !wearSlots(it).includes(slot)) return { ok: false, why: 'slot' };",
+    "new": "    if (bySlot.has(slot)) return { ok: false, why: 'slot' };",
+    "tests": [
+      "test/systems/wearlaw.test.js",
+      "test/tooling/playwear.test.js"
+    ]
+  },
+  {
+    "name": "EQUIP-a-two-hander-beside-a-shield",
+    "file": "src/systems/wearLaw.js",
+    "old": "  if (right && holdsBoth(right) && bySlot.has(EQUIP_SLOTS.LeftHand)) return { ok: false, why: 'hands' };",
+    "new": "",
+    "tests": [
+      "test/systems/wearlaw.test.js"
+    ]
+  },
+  {
+    "name": "EQUIP-the-class-never-asked",
+    "file": "src/systems/wearLaw.js",
+    "old": "    if (!table.some((w) => same(w, it)) && isForbiddenEquip(entity.career, it)) return { ok: false, why: 'forbidden' };",
+    "new": "",
+    "tests": [
+      "test/systems/wearlaw.test.js"
+    ]
+  },
+  {
+    "name": "EQUIP-a-held-piece-forbidden-too",
+    "file": "src/systems/wearLaw.js",
+    "old": "    if (!table.some((w) => same(w, it)) && isForbiddenEquip(entity.career, it)) return { ok: false, why: 'forbidden' };",
+    "new": "    if (isForbiddenEquip(entity.career, it)) return { ok: false, why: 'forbidden' };",
+    "tests": [
+      "test/systems/wearlaw.test.js"
+    ]
+  },
+  {
+    "name": "EQUIP-a-kept-slot-emptied",
+    "file": "src/systems/wearLaw.js",
+    "old": "      if (!named(table[s]) || keep.includes(s) || same(bySlot.get(s), table[s])) continue;",
+    "new": "      if (!named(table[s]) || same(bySlot.get(s), table[s])) continue;",
+    "tests": [
+      "test/systems/wearlaw.test.js"
+    ]
+  },
+  {
+    "name": "EQUIP-one-lay-pass",
+    "file": "src/systems/wearLaw.js",
+    "old": "const LAY_PASSES = 2;",
+    "new": "const LAY_PASSES = 1;",
+    "tests": [
+      "test/systems/wearlaw.test.js"
+    ]
+  },
+  {
+    "name": "EQUIP-a-slot-by-the-rule-not-the-set",
+    "file": "src/systems/equip.js",
+    "old": "export const equipItemAt = (entity, item, slot) => wearIn(entity, item, slot);",
+    "new": "export const equipItemAt = (entity, item, slot) => equipItem(entity, item);",
+    "tests": [
+      "test/systems/wearlaw.test.js",
+      "test/tooling/playwear.test.js"
+    ]
+  },
+  {
+    "name": "EQUIP-a-kept-slot-also-worn",
+    "file": "src/net/gsWear.js",
+    "old": "  if (!slotsOk(keep) || frame.worn.some((/** @type {any[]} */ w) => keep.includes(w[1]))) return null;",
+    "new": "  if (!slotsOk(keep)) return null;",
+    "tests": [
+      "test/systems/wearlaw.test.js"
+    ]
+  },
+  {
+    "name": "EQUIP-two-pieces-in-one-slot",
+    "file": "src/net/realm/sheetSlice.js",
+    "old": "  wornPairsOk(worn) && new Set(/** @type {any[]} */ (worn).map((w) => w[1])).size === /** @type {any[]} */ (worn).length;",
+    "new": "  wornPairsOk(worn);",
+    "tests": [
+      "test/systems/wearlaw.test.js"
+    ]
+  },
+  {
+    "name": "EQUIP-the-save-keeps-what-came-off",
+    "file": "src/net/realm/sheetSlice.js",
+    "old": "    const slotNow = at.get(it.uid) ?? null;",
+    "new": "    const slotNow = at.get(it.uid) ?? it.equipSlot ?? null;",
+    "tests": [
+      "test/systems/wearlaw.test.js",
+      "test/server/charhome_events.test.js"
+    ]
+  },
+  {
+    "name": "EQUIP-a-checkpoint-undoes-the-server-s-set",
+    "file": "server/src/characterHome.js",
+    "old": "    if (this.wornSaid?.h === h) this._wornLaid(h, this.wornSaid.worn);",
+    "new": "",
+    "tests": [
+      "test/server/charhome_events.test.js"
+    ]
+  },
+  {
+    "name": "EQUIP-any-seat-says-what-is-worn",
+    "file": "server/src/characterHome.js",
+    "old": "          if (ev.k === 'wear' && (!o.seat || ev.n === o.seat.n)) wear = ev;",
+    "new": "          if (ev.k === 'wear') wear = ev;",
+    "tests": [
+      "test/server/charhome_events.test.js"
+    ]
+  },
+  {
+    "name": "EQUIP-the-feed-drops-the-set",
+    "file": "game-server/src/homeFeed.js",
+    "old": "    else if (ev.k === 'wear') Object.assign(rec, { worn: ev.worn.map((/** @type {[string, number]} */ [u, s]) => [u, s]), n: ev.n });",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_homefeed.test.js"
+    ]
+  },
+  {
+    "name": "EQUIP-a-wear-event-unchecked",
+    "file": "src/net/realm/ownedFields.js",
+    "old": "  if (ev.k === 'wear') return wornListOk(ev.worn) && seatNonceOk(ev.n);",
+    "new": "",
+    "tests": [
+      "test/systems/wearlaw.test.js"
+    ]
+  },
+  {
+    "name": "EQUIP-a-refusal-not-laid-back",
+    "file": "src/scenes/gsWearHost.js",
+    "old": "      layWorn(entity, wornPieces(entity, a.worn));",
+    "new": "",
+    "tests": [
+      "test/scenes/gswearhost.test.js"
+    ]
+  },
+  {
+    "name": "EQUIP-a-named-piece-never-told",
+    "file": "src/scenes/gsWearHost.js",
+    "old": "    if (!dirty && nowMs - lookedAt < WEAR_LOOK_MS) return;",
+    "new": "    if (!dirty) return;",
+    "tests": [
+      "test/scenes/gswearhost.test.js"
+    ]
+  },
+  {
+    "name": "EQUIP-a-relay-look-not-dressed-again",
+    "file": "src/scenes/gsWearHost.js",
+    "old": "      if (!p?.look || p.look === laid.get(id)) continue;",
+    "new": "      if (!p?.look || laid.has(id)) continue;",
+    "tests": [
+      "test/scenes/gswearhost.test.js"
+    ]
+  },
+  {
+    "name": "EQUIP-a-hidden-cape-shown",
+    "file": "src/scenes/gsWearHost.js",
+    "old": "    if (hidden && CAPE_SLOTS.includes(row.equipSlot)) continue;",
+    "new": "",
+    "tests": [
+      "test/scenes/gswearhost.test.js"
+    ]
+  },
+  {
+    "name": "EQUIP-the-shadow-host-deaf-to-kit",
+    "file": "src/scenes/gsShadowHost.js",
+    "old": "        else if (frame.t === 'kit') wear.kit(frame);",
+    "new": "",
+    "tests": [
+      "test/scenes/gswearhost.test.js"
+    ]
+  },
+  {
+    "name": "EQUIP-the-bow-from-the-pack",
+    "file": "game-server/src/shots.js",
+    "old": "    for (const it of wornHands(seat) ?? seat.sheet?.items ?? []) {",
+    "new": "    for (const it of seat.sheet?.items ?? []) {",
+    "tests": [
+      "test/systems/wearlaw.test.js"
+    ]
+  }
+]

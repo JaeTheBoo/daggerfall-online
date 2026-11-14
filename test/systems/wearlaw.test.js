@@ -12,6 +12,7 @@ import { createWeapon, armorOfMaterial, ARMOR_MATERIAL } from '../../src/combat/
 import { WEAPONS } from '../../src/characters/weapons.js';
 import { mintCondition } from '../../src/systems/item/itemTemplates.js';
 import { wearAct, wearWelcomed, wornHands, wearPump, WEAR_WAIT_MS, WEAR_REREAD_MS } from '../../game-server/src/seatWear.js';
+import { shotBow } from '../../game-server/src/shots.js';
 
 const S = EQUIP_SLOTS;
 let ids = 0;
@@ -188,4 +189,15 @@ test('wear at the seat: a set naming a piece the record lacks waits, reads the r
   guest.ci = null;
   wearAct(guest, { q: 1, worn: [], keep: [] });
   assert.equal(told.filter((f) => f.t === 'worn').length, 0);
+});
+
+test('wear at the seat: a shot’s bow is the one in the hands once the server holds the set', () => {
+  const sword = weapon(WEAPONS.Longsword);
+  const bow = weapon(WEAPONS.Long_Bow);
+  const { seat } = seatOn(holding(sword, bow));
+  assert.equal(shotBow(seat, [WEAPONS.Long_Bow, 1]), bow, 'before any set the record’s pack stands');
+  wearAct(seat, { q: 1, worn: [[sword.uid, S.RightHand]], keep: [] });
+  assert.equal(shotBow(seat, [WEAPONS.Long_Bow, 1]), null, 'a bow left in the pack shoots nothing');
+  wearAct(seat, { q: 2, worn: [[bow.uid, S.RightHand]], keep: [] });
+  assert.equal(shotBow(seat, [WEAPONS.Long_Bow, 1]), bow);
 });
