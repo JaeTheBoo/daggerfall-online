@@ -12,6 +12,9 @@ import { ledGrant, readStandGrant } from '../../src/net/standGrant.js';
 import { ledMarks } from '../../src/scenes/gsLedHost.js';
 import { readGsStand } from '../../src/net/gsWire.js';
 import { createSpawnGate } from '../../game-server/src/spawnGrant.js';
+import { setPref } from '../../src/systems/uiPrefs.js';
+import { LOOT_RARITY_KEY } from '../../src/systems/loot/lootRarity.js';
+import { rollStreetChampion, championTraitFor, _resetStreetChampionsForTests } from '../../src/systems/champions.js';
 
 const { subtle } = globalThis.crypto;
 function craftCfg() {
@@ -87,10 +90,18 @@ test('settings, grants: a street foe whose grant never came stands with no elite
   R.s.silent = true;
   const random = Math.random;
   t.after(() => { Math.random = random; });
+  // the loot ladder on, as it is online, and feet where the street's seeded roll would make a champion
+  setPref(LOOT_RARITY_KEY, true);
+  t.after(() => setPref(LOOT_RARITY_KEY, false));
+  let x = 100;
+  for (_resetStreetChampionsForTests(); rollStreetChampion([x, 0, 100], ORC) == null && x < 100_000; _resetStreetChampionsForTests()) x++;
+  const trait = (_resetStreetChampionsForTests(), rollStreetChampion([x, 0, 100], ORC));
+  _resetStreetChampionsForTests();
   Math.random = () => 0.001;
-  const f = await R.pool.spawnFoe(ORC, [100, 0, 100], {});
+  const f = await R.pool.spawnFoe(ORC, [x, 0, 100], {});
   Math.random = random;
   assert.ok(f, 'it stands while the relay measures');
+  assert.ok(championTraitFor(f.entity, trait), 'its own roll would have made it a champion (guard)');
   assert.equal(R.s.asks.filter((a) => a.k === 'mint').length, 1, 'its grant was asked');
   assert.deepEqual([f._grant ?? null, !!f.entity.eliteFoe, f.entity.champion ?? null], [null, false, null], 'no grant, so no mark of its own');
   assert.equal(serverSays(R, f), null, 'held under GS_GRANTS=on');
