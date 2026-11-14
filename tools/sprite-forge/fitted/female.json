@@ -8590,14 +8590,25 @@
  },
  "gunrun": {
   "dae74c99e4c9": [
+   "armbands",
+   "breeches",
+   "casual_cloak_plated_skirted",
    "crossbow_steel",
    "cuffed_boots",
+   "formal_cloak_plated_skirted",
+   "formal_eodoric_plated",
+   "loincloth_long",
+   "mage_gloves",
+   "plain_robes_hooded_plated",
+   "priestess_robes_plated",
    "quiver",
+   "reversible_tunic_plated",
    "sheath_bow_long_orcish",
    "sheath_crossbow_elven_round",
    "sheath_crossbow_mithril_tower",
    "sheath_dagger_mithril",
    "sheath_staff_adamantium",
+   "shirt_long_deep",
    "slung_shield_buckler_adamantium",
    "slung_shield_kite_orcish",
    "slung_shield_round_steel",
@@ -16569,7 +16580,33 @@
   ]
  },
  "pistolrun": {
-  "c8cb06555b83": []
+  "c8cb06555b83": [
+   "armbands",
+   "breeches",
+   "casual_cloak_plated_skirted",
+   "cuffed_boots",
+   "formal_cloak_plated_skirted",
+   "formal_eodoric_plated",
+   "loincloth_long",
+   "mage_gloves",
+   "plain_robes_hooded_plated",
+   "priestess_robes_plated",
+   "quiver",
+   "reversible_tunic_plated",
+   "scabbard_dagger_daedric_l",
+   "scabbard_dagger_elven_l",
+   "scabbard_dagger_steel_l",
+   "sheath_bow_long_orcish",
+   "sheath_crossbow_elven_round",
+   "sheath_crossbow_mithril_tower",
+   "sheath_dagger_mithril",
+   "sheath_staff_adamantium",
+   "shirt_long_deep",
+   "slung_shield_buckler_adamantium",
+   "slung_shield_kite_orcish",
+   "slung_shield_round_steel",
+   "slung_shield_tower_elven"
+  ]
  },
  "pistolshot": {
   "6fc7b2d3b303": [

@@ -16303,7 +16303,31 @@
   ]
  },
  "pistolrun": {
-  "02a96a42c8e5": []
+  "02a96a42c8e5": [
+   "boots",
+   "bracers",
+   "casual_cloak_short_plated",
+   "casual_dress",
+   "day_gown_plated",
+   "dwynnen_surcoat_plated",
+   "loincloth_plated",
+   "long_skirt_slit_plated",
+   "reversible_tunic",
+   "scabbard_dagger_ebony_l",
+   "scabbard_dagger_iron_l",
+   "sheath_bow_long_adamantium",
+   "sheath_bow_short_orcish",
+   "sheath_crossbow_elven_tower",
+   "sheath_crossbow_steel_round",
+   "sheath_dagger_elven",
+   "sheath_staff_dwarven",
+   "shirt_short_deep",
+   "slung_shield_buckler_dwarven",
+   "slung_shield_kite_adamantium",
+   "slung_shield_round_plain",
+   "slung_shield_tower_steel",
+   "straps_disc"
+  ]
  },
  "pistolshot": {
   "5992f291949f": [

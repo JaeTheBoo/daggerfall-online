@@ -36044,6 +36044,17 @@
        110
       ]
      },
+     "gunrun": {
+      "cell": [
+       89,
+       107
+      ],
+      "frames": 4,
+      "root": [
+       44,
+       101
+      ]
+     },
      "gunwalk": {
       "cell": [
        70,
@@ -36141,6 +36152,17 @@
       "root": [
        37,
        111
+      ]
+     },
+     "pistolrun": {
+      "cell": [
+       90,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       44,
+       99
       ]
      },
      "pistolwalk": {
@@ -37394,6 +37416,17 @@
        111
       ]
      },
+     "gunrun": {
+      "cell": [
+       117,
+       111
+      ],
+      "frames": 4,
+      "root": [
+       60,
+       99
+      ]
+     },
      "gunwalk": {
       "cell": [
        94,
@@ -37513,6 +37546,17 @@
       "root": [
        31,
        111
+      ]
+     },
+     "pistolrun": {
+      "cell": [
+       117,
+       111
+      ],
+      "frames": 4,
+      "root": [
+       60,
+       99
       ]
      },
      "pistolwalk": {
@@ -65822,6 +65866,17 @@
        117
       ]
      },
+     "gunrun": {
+      "cell": [
+       100,
+       111
+      ],
+      "frames": 4,
+      "root": [
+       45,
+       105
+      ]
+     },
      "gunshot": {
       "cell": [
        93,
@@ -65996,6 +66051,17 @@
       "root": [
        31,
        117
+      ]
+     },
+     "pistolrun": {
+      "cell": [
+       100,
+       111
+      ],
+      "frames": 4,
+      "root": [
+       45,
+       105
       ]
      },
      "pistolshot": {
@@ -67383,6 +67449,17 @@
        110
       ]
      },
+     "gunrun": {
+      "cell": [
+       100,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       45,
+       99
+      ]
+     },
      "gunwalk": {
       "cell": [
        71,
@@ -67458,6 +67535,17 @@
       "root": [
        34,
        110
+      ]
+     },
+     "pistolrun": {
+      "cell": [
+       100,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       45,
+       99
       ]
      },
      "run": {
@@ -70375,6 +70463,17 @@
        130
       ]
      },
+     "pistolrun": {
+      "cell": [
+       95,
+       120
+      ],
+      "frames": 4,
+      "root": [
+       50,
+       114
+      ]
+     },
      "run": {
       "cell": [
        96,
@@ -73167,6 +73266,17 @@
        136
       ]
      },
+     "pistolrun": {
+      "cell": [
+       89,
+       107
+      ],
+      "frames": 4,
+      "root": [
+       44,
+       101
+      ]
+     },
      "run": {
       "cell": [
        91,
@@ -73913,6 +74023,17 @@
       "root": [
        26,
        136
+      ]
+     },
+     "pistolrun": {
+      "cell": [
+       89,
+       108
+      ],
+      "frames": 4,
+      "root": [
+       44,
+       102
       ]
      },
      "run": {
@@ -74843,6 +74964,17 @@
       "root": [
        62,
        126
+      ]
+     },
+     "pistolrun": {
+      "cell": [
+       124,
+       118
+      ],
+      "frames": 4,
+      "root": [
+       54,
+       112
       ]
      },
      "run": {
@@ -92809,10 +92941,12 @@
      "gunwalk",
      "gunshot",
      "gunreload",
+     "gunrun",
      "pistolready",
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
@@ -95188,10 +95322,12 @@
      "gunwalk",
      "gunshot",
      "gunreload",
+     "gunrun",
      "pistolready",
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
@@ -95636,10 +95772,12 @@
      "gunwalk",
      "gunshot",
      "gunreload",
+     "gunrun",
      "pistolready",
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
@@ -96541,6 +96679,7 @@
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
@@ -100929,10 +101068,12 @@
      "gunwalk",
      "gunshot",
      "gunreload",
+     "gunrun",
      "pistolready",
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
@@ -101217,10 +101358,12 @@
      "gunwalk",
      "gunshot",
      "gunreload",
+     "gunrun",
      "pistolready",
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
@@ -106431,10 +106574,12 @@
      "gunwalk",
      "gunshot",
      "gunreload",
+     "gunrun",
      "pistolready",
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
@@ -107493,10 +107638,12 @@
      "gunwalk",
      "gunshot",
      "gunreload",
+     "gunrun",
      "pistolready",
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
@@ -109529,10 +109676,12 @@
      "gunwalk",
      "gunshot",
      "gunreload",
+     "gunrun",
      "pistolready",
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
@@ -109990,10 +110139,12 @@
      "gunwalk",
      "gunshot",
      "gunreload",
+     "gunrun",
      "pistolready",
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
@@ -110056,6 +110207,7 @@
      "horsewalk",
      "horsegallop",
      "gunrun",
+     "pistolrun",
      "bracerun",
      "run",
      "crouch_idle",
@@ -110239,10 +110391,12 @@
      "gunwalk",
      "gunshot",
      "gunreload",
+     "gunrun",
      "pistolready",
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
@@ -110511,6 +110665,7 @@
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
@@ -110698,6 +110853,7 @@
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
@@ -111009,6 +111165,7 @@
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
@@ -111341,6 +111498,7 @@
      "horsewalk",
      "horsegallop",
      "gunrun",
+     "pistolrun",
      "bracerun",
      "run",
      "crouch_idle",
@@ -111806,6 +111964,7 @@
      "horsewalk",
      "horsegallop",
      "gunrun",
+     "pistolrun",
      "bracerun",
      "run",
      "crouch_idle",
@@ -112061,6 +112220,7 @@
      "horsewalk",
      "horsegallop",
      "gunrun",
+     "pistolrun",
      "bracerun",
      "run",
      "crouch_idle",
@@ -112718,6 +112878,7 @@
      "horsewalk",
      "horsegallop",
      "gunrun",
+     "pistolrun",
      "bracerun",
      "run",
      "crouch_idle",
@@ -113140,6 +113301,7 @@
      "horsewalk",
      "horsegallop",
      "gunrun",
+     "pistolrun",
      "bracerun",
      "run",
      "crouch_idle",
@@ -113897,10 +114059,12 @@
      "gunwalk",
      "gunshot",
      "gunreload",
+     "gunrun",
      "pistolready",
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
@@ -114784,6 +114948,7 @@
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "bracerun",
      "run",
      "crouch_idle",
@@ -115326,6 +115491,7 @@
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "bracerun",
      "run",
      "crouch_idle",
@@ -115748,6 +115914,7 @@
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "bracerun",
      "run",
      "crouch_idle",
@@ -115900,6 +116067,7 @@
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "bracerun",
      "run",
      "crouch_idle",
@@ -127976,6 +128144,17 @@
       "root": [
        31,
        110
+      ]
+     },
+     "pistolrun": {
+      "cell": [
+       91,
+       104
+      ],
+      "frames": 4,
+      "root": [
+       45,
+       97
       ]
      },
      "pistolshot": {
@@ -143861,6 +144040,17 @@
        110
       ]
      },
+     "pistolrun": {
+      "cell": [
+       113,
+       107
+      ],
+      "frames": 4,
+      "root": [
+       57,
+       97
+      ]
+     },
      "pistolwalk": {
       "cell": [
        95,
@@ -144149,6 +144339,17 @@
       "root": [
        40,
        156
+      ]
+     },
+     "pistolrun": {
+      "cell": [
+       101,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       45,
+       97
       ]
      }
     },
@@ -172517,6 +172718,17 @@
        109
       ]
      },
+     "pistolrun": {
+      "cell": [
+       113,
+       103
+      ],
+      "frames": 4,
+      "root": [
+       56,
+       97
+      ]
+     },
      "run": {
       "cell": [
        113,
@@ -183057,6 +183269,17 @@
        129
       ]
      },
+     "pistolrun": {
+      "cell": [
+       94,
+       118
+      ],
+      "frames": 4,
+      "root": [
+       48,
+       112
+      ]
+     },
      "run": {
       "cell": [
        95,
@@ -186116,6 +186339,17 @@
        120
       ]
      },
+     "pistolrun": {
+      "cell": [
+       91,
+       111
+      ],
+      "frames": 4,
+      "root": [
+       45,
+       105
+      ]
+     },
      "run": {
       "cell": [
        93,
@@ -187304,6 +187538,17 @@
       "root": [
        57,
        112
+      ]
+     },
+     "pistolrun": {
+      "cell": [
+       91,
+       109
+      ],
+      "frames": 4,
+      "root": [
+       45,
+       103
       ]
      },
      "run": {
@@ -188697,6 +188942,17 @@
        138
       ]
      },
+     "pistolrun": {
+      "cell": [
+       91,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       45,
+       99
+      ]
+     },
      "run": {
       "cell": [
        93,
@@ -189453,6 +189709,17 @@
       "root": [
        56,
        122
+      ]
+     },
+     "pistolrun": {
+      "cell": [
+       125,
+       115
+      ],
+      "frames": 4,
+      "root": [
+       54,
+       109
       ]
      },
      "run": {
@@ -196702,6 +196969,17 @@
       ]
      },
      "gunrun": {
+      "cell": [
+       91,
+       106
+      ],
+      "frames": 4,
+      "root": [
+       45,
+       100
+      ]
+     },
+     "pistolrun": {
       "cell": [
        91,
        106
@@ -208123,6 +208401,7 @@
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
@@ -209539,6 +209818,7 @@
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
@@ -210249,6 +210529,7 @@
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
@@ -210499,6 +210780,7 @@
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
@@ -212791,6 +213073,7 @@
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
@@ -213005,6 +213288,7 @@
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
@@ -220721,6 +221005,7 @@
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
@@ -221095,6 +221380,7 @@
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
@@ -224240,6 +224526,7 @@
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
@@ -224756,6 +225043,7 @@
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
@@ -224881,6 +225169,7 @@
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
@@ -225314,6 +225603,7 @@
      "horsewalk",
      "horsegallop",
      "gunrun",
+     "pistolrun",
      "bracerun",
      "run",
      "crouch_idle",
@@ -225673,6 +225963,7 @@
      "horsewalk",
      "horsegallop",
      "gunrun",
+     "pistolrun",
      "bracerun",
      "run",
      "crouch_idle",
@@ -225949,6 +226240,7 @@
      "horsewalk",
      "horsegallop",
      "gunrun",
+     "pistolrun",
      "bracerun",
      "run",
      "crouch_idle",
@@ -226394,6 +226686,7 @@
      "horsewalk",
      "horsegallop",
      "gunrun",
+     "pistolrun",
      "bracerun",
      "run",
      "crouch_idle",
@@ -226706,6 +226999,7 @@
      "horsewalk",
      "horsegallop",
      "gunrun",
+     "pistolrun",
      "bracerun",
      "run",
      "crouch_idle",
@@ -227304,6 +227598,7 @@
      "horsewalk",
      "horsegallop",
      "gunrun",
+     "pistolrun",
      "bracerun",
      "run",
      "crouch_idle",
@@ -228298,6 +228593,7 @@
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
@@ -229006,6 +229302,7 @@
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "bracerun",
      "run",
      "crouch_idle",
@@ -229278,6 +229575,7 @@
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "bracerun",
      "run",
      "crouch_idle",
@@ -229850,6 +230148,7 @@
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "bracerun",
      "run",
      "crouch_idle",
@@ -230242,6 +230541,7 @@
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "bracerun",
      "run",
      "crouch_idle",
@@ -230823,6 +231123,7 @@
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
