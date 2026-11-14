@@ -5,7 +5,8 @@
 // as a hurt the server counted (withServedHurt), so what the door's guards kept off it is claimed, as for a blow.
 import { GS_LINGER, GS_SPELL_WORD } from '../net/gsWire.js';
 import { withServedHurt } from '../characters/playerEntity.js';
-import { newBundleId } from './effects.js';
+import { newBundleId, SPELL_ABSORBED_TEXT } from './effects.js';
+import { localizedText } from './textManager.js';
 
 const KIND_OF = new Map(Object.entries(GS_LINGER).map(([kind, code]) => [code, kind]));
 
@@ -54,6 +55,8 @@ export function landServed(landed, spell, target, sinks) {
   if (landed.f > 0) sinks?.drainFatigue?.(landed.f);
   setServedLingering(target, landed.fx, spell);
   const W = GS_SPELL_WORD;
+  // an absorbed spell says its line, as a rolled landing does; its magicka comes in the server's `gain`
+  if (said(W.absorbed)) sinks?.say?.(localizedText('spellAbsorbed', SPELL_ABSORBED_TEXT));
   return {
     damage: landed.dmg ?? 0, healed: 0, saved: said(W.saved), resisted: said(W.resisted), absorbed: said(W.absorbed), reflected: said(W.reflected),
     chanceFailed: said(W.failed), paralyzed: said(W.held), served: true,

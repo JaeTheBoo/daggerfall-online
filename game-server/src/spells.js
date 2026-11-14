@@ -748,7 +748,7 @@ export class RoomSpells {
    * A foe's spell the server lands itself (seatMagic.js): a reflected one turns on its caster at once, with no word
    * asked of the page. Otherwise it lands on the seat's target, and what it took comes off the room's count: the
    * health as a blow, with its word and its seed, the magicka and the fatigue from the pools. The `harm` frame says
-   * all of it (`dmg`, `sv`), and the page shows it.
+   * all of it (`dmg`, `sv`), and the page shows it. A spell the seat absorbed gives it magicka by a `gain` after.
    */
   _landed(seat, f, spell, reflected, nowMs) {
     const sinks = this._sinks(f, null, f.entity, spell.element ?? null);
@@ -767,6 +767,9 @@ export class RoomSpells {
     }
     this._hold(f, null);
     seat.send?.(frame);
+    // what a Spell Absorption gave back follows as a `gain`: the count is credited it, and the page restores it
+    const back = this.magic.absorbed(seat);
+    if (back > 0) this._gain(seat, { health: 0, fatigue: 0, magicka: back, rider: null, riderN: 0 });
   }
 
   /**

@@ -251,6 +251,7 @@ export class SeatMagic {
     const L = seat.vitals;
     if (L) Object.assign(t, { health: L.hp, maxHealth: L.max }, L.m?.heard ? { magicka: L.m.v, maxMagicka: L.m.max } : {});
     t._mentor = seat.events?.tally?._mentor ?? null;
+    const had = t.magicka ?? 0;
     const took = { dmg: 0, m: 0, f: 0 };
     let r = null;
     try {
@@ -258,12 +259,23 @@ export class SeatMagic {
     } catch (e) {
       if (this.threw++ === 0) this.log(`spells: ${this.room} could not land ${spell?.name || spell?.index} on ${seat.name ?? '?'}: ${/** @type {any} */ (e)?.message ?? e}`);
     }
+    // What a Spell Absorption gave back. The chain wrote it on the target's magicka: the room reads it once
+    // (absorbed), credits the count and tells the page.
+    M.gave = Math.max(0, Math.floor((t.magicka ?? 0) - had));
     if (t.activeEffects.length) this._wake(nowMs);
     const W = SPELL_WORD;
     const o = (r?.saved ? W.saved : 0) | (r?.resisted ? W.resisted : 0) | (r?.absorbed ? W.absorbed : 0) | (r?.chanceFailed ? W.failed : 0) | (r?.paralyzed ? W.held : 0);
     const fx = this.lingering(M);
     M.said = JSON.stringify(fx);
     return { dmg: Math.round(took.dmg), m: took.m, f: took.f, o, fx };
+  }
+
+  /** The magicka the seat's last landing gave it back by Spell Absorption, read once. */
+  absorbed(seat) {
+    const M = this.seats.get(keyOf(seat));
+    const n = M?.gave ?? 0;
+    if (M) M.gave = 0;
+    return n;
   }
 
   /**

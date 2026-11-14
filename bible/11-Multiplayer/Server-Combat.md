@@ -906,7 +906,9 @@ Each seat has a target: its sheet, with a list of effects of its own. `applySpel
 so the save, the magnitude and what lingers are the server's. Health comes off the count as a blow does, with a
 word and a seed, scaled once, by its caster (`RoomVitals.harm`). Magicka and fatigue come off the count's pools. A
 Transfer gives its caster its share on the server. A spell the server reflected lands on its foe at once, and no
-`reflect` is asked.
+`reflect` is asked. A spell the seat absorbed gives it magicka: the room reads what the chain gave
+(`SeatMagic.absorbed`) and sends it as a `gain` after the `harm`, credited to the count, and the page says the
+line from the frame's word (`landServed`).
 
 **The wards the server sees.** A foe's spell meets only what stands on the seat's target: Spell Resistance, Spell
 Absorption, an elemental resistance and Free Action, from five sources. A bottle of the seat's pack is the fifth

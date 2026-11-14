@@ -322,5 +322,59 @@
     "tests": [
       "test/server/gameserver_fxround.test.js"
     ]
+  },
+  {
+    "name": "GSSF-an-absorbed-spell-gives-nothing-back",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    M.gave = Math.max(0, Math.floor((t.magicka ?? 0) - had));\n",
+    "new": "    M.gave = 0;\n",
+    "tests": [
+      "test/server/gameserver_absorbed.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-what-absorption-gave-read-twice",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    const n = M?.gave ?? 0;\n    if (M) M.gave = 0;\n",
+    "new": "    const n = M?.gave ?? 0;\n",
+    "tests": [
+      "test/server/gameserver_absorbed.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-what-absorption-gave-not-sent",
+    "file": "game-server/src/spells.js",
+    "old": "    if (back > 0) this._gain(seat, { health: 0, fatigue: 0, magicka: back, rider: null, riderN: 0 });\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_absorbed.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-what-absorption-gave-sent-as-health",
+    "file": "game-server/src/spells.js",
+    "old": "this._gain(seat, { health: 0, fatigue: 0, magicka: back, rider: null, riderN: 0 });",
+    "new": "this._gain(seat, { health: back, fatigue: 0, magicka: 0, rider: null, riderN: 0 });",
+    "tests": [
+      "test/server/gameserver_absorbed.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-an-absorbed-landing-says-nothing",
+    "file": "src/systems/servedSpell.js",
+    "old": "  if (said(W.absorbed)) sinks?.say?.(localizedText('spellAbsorbed', SPELL_ABSORBED_TEXT));\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_absorbed.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-every-landing-says-absorbed",
+    "file": "src/systems/servedSpell.js",
+    "old": "  if (said(W.absorbed)) sinks?.say?.(",
+    "new": "  if (true) sinks?.say?.(",
+    "tests": [
+      "test/server/gameserver_absorbed.test.js"
+    ]
   }
 ]
