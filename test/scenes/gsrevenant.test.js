@@ -133,7 +133,8 @@ test('gs revenant page: a revenant stood from its record is the server’s to ho
   const rat = await pool.spawnFoe(2, [111, 0, 210], { feetGiven: true, level: 6, champion: null, eliteFoe: false });
   S.host.stood({ t: 'stood', n: S.last('stand').n, i: 7 });
   S.host.foes({ x: [{ i: 7, ld: 1, an: S.last('stand').n, ao: ME, h: 30, k: 30, d: 0 }] });
-  S.host.blow({ t: 'blow', i: 7, xs: 1, d: 99999 });
+  // a swing's verdict names its number: one that names none answers a number the page told, and lands nothing
+  S.host.blow({ t: 'blow', i: 7, xs: 1, d: 99999, q: 11 });
   assert.equal(rat.dead, true);
   // a held elite that takes the name as it stands is let go, and never asked for as a revenant
   const elite = await pool.spawnFoe(2, [112, 0, 210], { feetGiven: true, level: 6, eliteFoe: true });
@@ -150,9 +151,9 @@ test('gs revenant page: the server’s blow leaves it its last health, and the s
   const S = served(pool, t);
   const { r, f } = await held(S, pool, p, 3, 4);
   // the verdict of a blow that fells it: its health is held at its last, and nothing is played yet
-  assert.equal(S.host.blow({ t: 'blow', i: 4, xs: 1, d: 99999 }), true);
+  assert.equal(S.host.blow({ t: 'blow', i: 4, xs: 1, d: 99999, q: 12 }), true);
   assert.deepEqual([f.entity.health, ...noFate(f), S.of('fate').length], [1, null, null, null, false, 0]);
-  assert.equal(S.host.blow({ t: 'blow', i: 4, xs: 1, d: 7 }), true);
+  assert.equal(S.host.blow({ t: 'blow', i: 4, xs: 1, d: 7, q: 13 }), true);
   assert.equal(f.entity.health, 1, 'nor does a later blow take it');
   // the server's word: it rises, roaring, on its rank's share of the server's health, in phase two
   const scale = f.entity.damageScale;
@@ -173,7 +174,7 @@ test('gs revenant page: the server’s blow leaves it its last health, and the s
   // the roar spent, it falls again: once a stand, so its will is asked, and unbroken it tears away
   f.roaring.until -= 5000;
   S.step();
-  S.host.blow({ t: 'blow', i: 4, xs: 1, d: 500 });
+  S.host.blow({ t: 'blow', i: 4, xs: 1, d: 500, q: 14 });
   assert.deepEqual([f.entity.health, f.leaving ?? null], [1, null]);
   S.host.foes({ x: [{ i: 4, h: 0, d: 0, dn: 1, sn: 1 }] });
   assert.deepEqual([!!f.leaving, f.yielded ?? null, S.of('fate').length], [true, null, 1], 'no word but the stand’s: a tearing away ends with the foe gone');

@@ -51,7 +51,8 @@ export function discordAgainPrompt({
     try { injectEnhancedStyle(doc); } catch { /* an unstyled card still signs in */ }
     at.mount = doc.createElement('div');
     at.mount.id = DISCORD_AGAIN_ID;
-    if (at.mount.style) at.mount.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.35)';
+    // over the game's panes and its menus, under the asset picker (scenes/dataSource.js ASSET_PICKER_Z)
+    if (at.mount.style) at.mount.style.cssText = 'position:fixed;inset:0;z-index:39;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.35)';
     shown = at;
     at.flow.discordAgain();
     at.drawn = card(doc, at.flow, { onClose: () => close(true) });
