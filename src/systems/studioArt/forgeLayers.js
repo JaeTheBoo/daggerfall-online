@@ -18,7 +18,8 @@ import { keepHeld } from './forgeHeld.js';   // each built frame's weapon, for t
 import { keepDepth, forgeDepthByte } from './forgeDepth.js';   // and its body's depth, for what is worn on it
 import { forgePlayingArchive, playingAnim, playingLayerOf, lookPlays, PLAYING_VIEWS } from './forgePlaying.js';
 import { INSTRUMENT_KINDS } from '../instruments/instrumentIds.js';
-import { recolorHorse } from '../horse/horseCoats.js';   // a rider's horse in its coat
+import { recolorHorse, horseLookOfCode, HORSE_MOUNTS } from '../horse/horseCoats.js';   // a rider's horse in its coat
+import { lookTexelsOf, dyeHorsePixel, dissolves } from '../horse/horseTexelDye.js';   // ...dyed on the 3D horse's texels
 
 /** Where the layers lie under the studio: `forge/layers/<body>/<layer>_<anim>.png` and its depth, `..._z.png`. */
 export const LAYER_DIR = 'forge/layers';
@@ -28,7 +29,7 @@ const STRIPS_KEPT = 48;
 /** A layer strip of the forge's, read off its studio path against the index (`looks`): its body, layer, animation and
  *  whether it holds the depth, or null. @param {string} path @param {any} [looks] */
 export function forgeLayerFile(path, looks = LOOKS) {
-  const match = /^forge\/layers\/([a-z]+)\/([a-z0-9_]+?)(_z)?\.png$/.exec(String(path ?? ''));
+  const match = /^forge\/layers\/([a-z]+)\/([a-z0-9_]+?)(_z|_t)?\.png$/.exec(String(path ?? ''));
   const body = match && looks?.bodies?.[match[1]];
   if (!body) return null;
   const [, who, name, depth] = match;
@@ -36,18 +37,25 @@ export function forgeLayerFile(path, looks = LOOKS) {
   const anim = Object.keys(body.anims ?? {}).filter((a) => name.endsWith(`_${a}`)).sort((a, b) => b.length - a.length)[0];
   const layer = anim && name.slice(0, -anim.length - 1);
   if (!layer || !body.layers?.[layer]?.includes(anim)) return null;
-  return { path, body: who, layer, anim, depth: !!depth, key: `forge-layer:${who}/${layer}_${anim}${depth ?? ''}` };
+  if (depth === '_t' && layer !== HORSE_LAYER) return null;   // only the horse has a texel strip
+  return { path, body: who, layer, anim, depth: depth === '_z', ...(depth === '_t' ? { texel: true } : {}), key: `forge-layer:${who}/${layer}_${anim}${depth ?? ''}` };
 }
 
 /** A layer strip's path. */
 export const layerPath = (body, layer, anim, depth = false) => `${LAYER_DIR}/${body}/${layer}_${anim}${depth ? '_z' : ''}.png`;
+/** The horse's texel strip in `anim` (tools/sprite-forge/layers.py): each pixel the texel of the 3D horse's body
+ *  picture it shows, its column in red and its row in green, and what it shows in blue (horseTexelDye.js HORSE_KIND). */
+export const texelPath = (body, anim) => `${LAYER_DIR}/${body}/${HORSE_LAYER}_${anim}_t.png`;
 
 /** Every strip the index names: each body's layers in each animation it draws them, the colour and the depth. */
 export function forgeLayerPaths(looks = LOOKS) {
   const out = [];
   for (const [body, own] of Object.entries(looks.bodies ?? {})) {
     for (const [layer, anims] of Object.entries(own.layers ?? {})) {
-      for (const anim of anims) out.push(layerPath(body, layer, anim), layerPath(body, layer, anim, true));
+      for (const anim of anims) {
+        out.push(layerPath(body, layer, anim), layerPath(body, layer, anim, true));
+        if (layer === HORSE_LAYER) out.push(texelPath(body, anim));
+      }
     }
   }
   return out.sort();
@@ -117,7 +125,14 @@ export function layersOf(look, anim, looks = LOOKS) {
   const beast = beastOf(look, anim, looks);
   const gear = beast ? look.gear.map(beast.face) : look.gear;
   const hair = look.hair?.layer ? [look.hair.layer] : [];
-  return [beast?.body ?? 'body', ...hair, ...gear, heldLayerOf(look, anim, looks), look.off, HORSE_LAYER].filter((n) => drawn[n]?.includes(anim));
+  return [beast?.body ?? 'body', ...hair, ...gear, heldLayerOf(look, anim, looks), look.off, HORSE_LAYER, mountLayerOf(look)].filter((n) => drawn[n]?.includes(anim));
+}
+
+/** The layer of the shop's mount look a rider's horse wears (`look.coat`'s mount, horseCoats.js): its own pieces
+ *  (tools/sprite-forge/barding.py), drawn over the horse in a mounted animation; null for none. @param {any} look */
+export function mountLayerOf(look) {
+  const mount = HORSE_MOUNTS[horseLookOfCode(look?.coat ?? 0).mount];
+  return mount && mount !== 'none' ? `${HORSE_LAYER}_${mount}` : null;
 }
 
 /** The mounted animations a body draws: those it draws the horse in, each with its frames. @returns {Record<string, number>} */
@@ -265,10 +280,16 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
   const bestPart = new Uint8Array(width * height);
   const held = new Uint8Array(width * height), hand = heldLayerOf(look, anim, looks);   // the weapon in hand's
   const dyeable = new Set(looks.dye ?? []), metal = new Set(looks.metal ?? []);
+  let horseDyed = false;   // the horse dyed on its texels: no dye after the frame is composed
   for (const layer of layersOf(look, anim, looks)) {
     const inHand = layer === hand || layer === look.off ? 1 : 0;   // the left fist's gun of a brace glows as the right's
     const [colour, depth] = await Promise.all([strip(layerPath(look.body, layer, anim)), strip(layerPath(look.body, layer, anim, true))]);
     if (!colour || !depth) continue;
+    // the horse's pixels each the texel of the 3D horse they show: dyed in the rider's horse's look as the 3D horse is
+    const [texels, horseLook] = layer === HORSE_LAYER
+      ? await Promise.all([Promise.resolve().then(() => strip(texelPath(look.body, anim))).catch(() => null), lookTexelsOf(look.coat ?? 0)]) : [null, null];
+    const byTexel = texels?.width === colour.width && texels?.height === colour.height && horseLook ? texels.data : null;
+    if (byTexel) horseDyed = true;
     const { cell: [cellW, cellH], root } = layerCellOf(looks, look.body, layer, anim);
     const dx = root[0] - place[0], dy = root[1] - place[1];   // a canvas pixel's place in the layer's cell
     const bias = biasOf(layer, looks), cover = coverOf(layer, looks), under = underOf(layer, looks);
@@ -287,6 +308,7 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
         if (cellX < 0 || cellX >= cellW) continue;
         const src = (row + cellX) * 4;
         if (!colour.data[src + 3]) continue;
+        if (byTexel && dissolves(horseLook, byTexel[src + 2], byTexel[src], byTexel[src + 1], x, y)) continue;   // a ghost's legs fade
         const at = y * width + x, lies = depth.data[src] * 256 + depth.data[src + 1], part = depth.data[src + 2];
         if (part !== PART.drape && part !== PART.horse && !under && lies < worn[at]) worn[at] = lies;
         if (best[at] !== 0x7fffffff) {
@@ -320,6 +342,11 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
         held[at] = inHand;
         rgb[0] = colour.data[src]; rgb[1] = colour.data[src + 1]; rgb[2] = colour.data[src + 2];
         if (skin) skin(rgb);
+        if (byTexel) {
+          dyeHorsePixel(out, at * 4, colour.data, src, horseLook, byTexel[src + 2], byTexel[src], byTexel[src + 1]);
+          out[at * 4 + 3] = 255;
+          continue;
+        }
         const [red, green, blue] = rgb;
         const dyed = ramp && red === green && green === blue ? ramp[Math.max(0, Math.min(15, ((red * 16) >> 8) - shade))] : null;
         out[at * 4] = dyed ? dyed[0] : red;
@@ -329,7 +356,7 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
       }
     }
   }
-  if (look.coat) {   // the ridden horse in its coat, dyed as the mounted sets' horse is; the rider spared
+  if (look.coat && !horseDyed) {   // no texel strip or no 3D coat: the horse dyed on the picture, the rider spared
     const spare = new Uint8Array(width * height);
     for (let at = 0; at < spare.length; at++) spare[at] = bestPart[at] === PART.horse ? 0 : 1;
     out.set(recolorHorse({ width, height, colors: out }, look.coat, { bottomFirst: false, spare, view }).colors);

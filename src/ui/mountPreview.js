@@ -1,18 +1,20 @@
 // @ts-check
-// STOREFRONT (2026-10-29; bible/06-Systems/Storefront.md sections 7 and 9): A MOUNT LOOK TRIED ON - the horse the world
-// draws (Horse Cart and Cargo's side view, vendor/horse-cart-and-cargo) in the look, by the world's own dye
-// (systems/horse/horseCoats.js recolorHorse, its mount part), on a canvas of its own with the look's beat drawn over it:
-// embers and smoke, light wisping off a ghost, sun motes, sparks and steam. For the profile's Mount slot and the shop's
-// panels. Still for less motion. Not a DFU member.
+// STOREFRONT: A MOUNT LOOK TRIED ON - the forge's horse from the side in the look, its own pieces and materials
+// (systems/horse/horsePortrait.js, the composer the rider's horse is drawn by), on a canvas of its own with the look's
+// beat drawn over it: embers and smoke, light wisping off a ghost, sun motes, sparks and steam. Before the studio's
+// strips are up, the cart's horse's side view (systems/horse/horseArt.js) dyed on the picture stands in. For the
+// profile's Mount slot and the shop's panels. Still for less motion. Not a DFU member.
 import { recolorHorse, withMountLook } from '../systems/horse/horseCoats.js';
 import { VIEW_SIDE } from '../systems/horse/mountPaint.js';
 import { prefersReducedMotion } from '../systems/hitFlash.js';   // the viewer's less motion, read live
+import { ownHorsePicture, horseDyeOptions } from '../systems/horse/horseArt.js';   // The picture, ours, and how its tack is spared
 
 /** The picture the preview dyes (the side view) and its scale on the canvas (whole pixels, the art's own). */
 export const MOUNT_PREVIEW_FILE = 'horse3.png';
 export const MOUNT_PREVIEW_SCALE = 2;
-/** Where on the picture (shares of its width and height, from its top left) the hooves strike and the mane runs. */
-export const MOUNT_PREVIEW_MARKS = Object.freeze({ hooves: Object.freeze([0.2, 0.33, 0.7, 0.83]), ground: 0.94, mane: Object.freeze([0.18, 0.2]), chest: Object.freeze([0.24, 0.5]) });
+/** Where on the picture (shares of its width and height, from its top left) the hooves strike and the mane runs -
+ *  read off the side view (horseArt.js), its head to the left. */
+export const MOUNT_PREVIEW_MARKS = Object.freeze({ hooves: Object.freeze([0.38, 0.42, 0.75, 0.79]), ground: 0.97, mane: Object.freeze([0.18, 0.17]), chest: Object.freeze([0.34, 0.5]) });
 /** Each look's beat drawn over the picture: its particles' colours, how many a second, and how they move. */
 export const MOUNT_PREVIEW_BEAT = Object.freeze({
   warhorse: Object.freeze({ rate: 26, from: 'hooves', c: Object.freeze(['#ff9a3c', '#d2280a', '#3a2a2a']), rise: 40, life: 1.0 }),
@@ -21,35 +23,20 @@ export const MOUNT_PREVIEW_BEAT = Object.freeze({
   automaton: Object.freeze({ rate: 14, from: 'chest', c: Object.freeze(['#eef2f5', '#ffd27a', '#7fd8ff']), rise: 18, life: 1.2 }),
 });
 
-const fileUrl = (/** @type {string} */ f) => new URL(`../../vendor/horse-cart-and-cargo/Textures/${f}`, import.meta.url).href;
-/** @type {Promise<ImageData|null>|null} the picture, read once */
+/** @type {Promise<{ width: number, height: number, data: Uint8Array, spare: Uint8Array | null } | null> | null} the picture, fetched once */
 let _art = null;
-function loadArt() {
-  if (_art) return _art;
-  _art = new Promise((resolve) => {
-    const Img = /** @type {any} */ (globalThis).Image;
-    if (!Img || !globalThis.document) { resolve(null); return; }
-    const img = new Img();
-    img.onload = () => {
-      try {
-        const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
-        const g = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d'));
-        g.drawImage(img, 0, 0);
-        resolve(g.getImageData(0, 0, img.width, img.height));
-      } catch { resolve(null); }
-    };
-    img.onerror = () => resolve(null);
-    img.src = fileUrl(MOUNT_PREVIEW_FILE);
-  });
-  return _art;
-}
+/** The side view, fetched once; a fetch that fails answers none and is forgotten. */
+const ownArt = () => (_art ??= ownHorsePicture(MOUNT_PREVIEW_FILE).catch(() => { _art = null; return null; }));
+/** The forge's horse in a look (horsePortrait.js), read when first asked; none before the studio is up. */
+const forgedArt = (/** @type {number} */ code) => import('../systems/horse/horsePortrait.js').then((portrait) => portrait.forgeHorsePicture(code)).catch(() => null);
 
 /**
  * A preview: `node` its canvas, `set(key)` the look (null: the horse as drawn), `dispose()` its clock stopped.
- * @param {Document} doc @param {{ coat?: number, reduced?: boolean | (() => boolean) }} [o] `coat` the horse's own look's
- * code under it; `reduced` less motion - read each frame, or fixed
+ * @param {Document} doc @param {{ coat?: number, reduced?: boolean | (() => boolean), picture?: () => Promise<any>, forged?: (code: number) => Promise<any> }} [o]
+ * `coat` the horse's own look's code under it; `reduced` less motion - read each frame, or fixed; `picture` the side
+ * view's loader (top row first, as horseArt.js builds it); `forged` the forge's horse in a look (horsePortrait.js), tried first
  */
-export function mountPreview(doc, { coat = 0, reduced = () => prefersReducedMotion() } = {}) {
+export function mountPreview(doc, { coat = 0, reduced = () => prefersReducedMotion(), picture = ownArt, forged = forgedArt } = {}) {
   // AUDIT-STOREFRONT II (lane C 6): less motion read as each frame is drawn (render/effectStage.js's way), so a player
   // who changes it with the card open is followed - read once, the preview kept the old choice for the card's life
   const still = typeof reduced === 'function' ? reduced : () => !!reduced;
@@ -62,8 +49,8 @@ export function mountPreview(doc, { coat = 0, reduced = () => prefersReducedMoti
   let painted = /** @type {HTMLCanvasElement|null} */ (null);
   /** @type {{ x: number, y: number, vx: number, vy: number, age: number, life: number, c: string, s: number }[]} */
   const parts = [];
-  function dye(/** @type {ImageData} */ art) {
-    const d = recolorHorse({ width: art.width, height: art.height, colors: new Uint8Array(art.data.buffer, art.data.byteOffset, art.data.byteLength) }, withMountLook(coat, key), { bottomFirst: false, view: VIEW_SIDE });
+  function dye(/** @type {{ width: number, height: number, data: Uint8Array<ArrayBuffer> | Uint8ClampedArray<ArrayBuffer>, spare?: Uint8Array|null }} */ art, own = false) {
+    const d = own ? { colors: art.data } : recolorHorse({ width: art.width, height: art.height, colors: new Uint8Array(art.data.buffer, art.data.byteOffset, art.data.byteLength) }, withMountLook(coat, key), horseDyeOptions(art, VIEW_SIDE, false));
     const p = doc.createElement('canvas'); p.width = art.width; p.height = art.height;
     const pg = /** @type {CanvasRenderingContext2D} */ (p.getContext('2d'));
     pg.putImageData(new ImageData(new Uint8ClampedArray(d.colors.buffer, d.colors.byteOffset, art.width * art.height * 4), art.width, art.height), 0, 0);
@@ -113,7 +100,9 @@ export function mountPreview(doc, { coat = 0, reduced = () => prefersReducedMoti
     set(/** @type {string|null} */ next) {
       key = typeof next === 'string' && Object.hasOwn(MOUNT_PREVIEW_BEAT, next) ? next : null;
       parts.length = 0;
-      loadArt().then((art) => { if (alive && art) { dye(art); kick(); } });
+      const asked = key;
+      forged(withMountLook(coat, key)).then((own) => (own ? { art: own, own: true } : picture().then((art) => ({ art, own: false }))))
+        .then(({ art, own }) => { if (alive && art && asked === key) { dye(art, own); kick(); } });
     },
     dispose() { alive = false; if (raf) globalThis.cancelAnimationFrame?.(raf); raf = 0; },
   };

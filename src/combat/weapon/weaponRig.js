@@ -85,6 +85,7 @@ import { diverseWeaponsArtAttached } from '../diverseWeapons/diverseWeaponsAsset
 import { fistArmourOf, fistArmourKey, fistRecordLook } from '../fistArmour.js';   // the armour the fists and kicks wear
 import { attachRunArt } from '../runForge.js';   // the forge's running arms, laid on the fists' art
 import { noteHandsBusy, handsBusyOf } from '../../systems/horse/rideHands.js';   // the hands on a mount's reins
+import { touchShown } from '../../systems/horse/horseTouch.js';   // my horse's close-up holds the hands for its moment
 import { bowLookOf, bowLookKey } from '../bowLook.js';   // each bow type its own first-person frames
 import { createChainSwing, wearSway } from '../forgeSway.js';   // a flail's chain swings as its bearer walks
 import { createGunSprint } from '../gun/gunSprint.js';   // a gun carried at a run: the rifle across the chest, the pistol up
@@ -2414,6 +2415,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
       // is asked by). The shield, the torch hand and the weapon are down for the act's length, as the held map's
       // classic lane takes them (MAP-WEAPON). Above every sheathe gate: a sheathed player still holds the Sickle. The
       // Morrowind lane keeps its stance (its arm draws a modelled weapon, not a sprite - PROF0 22 names it).
+      if (c && touchShown()) return;   // my horse's close-up has the hands for its moment (systems/horse/touchView.js)
       const tool = c && !paralyzed && !fpArm.active() && !eotbHidesWeapon() ? actTool() : null;
       if (tool) {
         const toolArt = artFor(tool);   // an act never plays under a window (the host's own gate), so no held map is up here

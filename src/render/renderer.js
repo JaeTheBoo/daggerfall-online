@@ -502,6 +502,7 @@ in vec3 vEmissive;
 uniform sampler2D uTex;
 uniform float uUseTex;      // MW-D11: 0 for the voxel rigs, 1 for a textured mesh
 uniform float uAlphaCut;    // 0 = opaque; above it, discard below this alpha
+uniform vec2 uEmit;         // a range's glow: x by its picture's alpha (255 none), y flat - a horse's mount look
 uniform vec3 uLightDir;
 uniform vec3 uAmbient;
 uniform float uSunScale;
@@ -557,6 +558,7 @@ void main() {
   // above that the vertex colour does NOT gate: LightMode_Emissive has
   // already forced that colour to black.
   lit += vEmissive * texel.rgb;
+  lit += texel.rgb * (uEmit.x * (1.0 - texel.a) + uEmit.y);   // a range's own glow: its picture's alpha-coded, or flat
   outColor = vec4(dwWaterFog(mix(uFogColor, lit, fogFactorAt(vWorldPos)), vWorldPos), 1.0);   // DW-C
 }`;
 
@@ -2553,6 +2555,7 @@ export class Renderer {
       tex: gl.getUniformLocation(cp, 'uTex'),
       useTex: gl.getUniformLocation(cp, 'uUseTex'),
       alphaCut: gl.getUniformLocation(cp, 'uAlphaCut'),
+      emit: gl.getUniformLocation(cp, 'uEmit'),
       skin: gl.getUniformLocation(cp, 'uSkin'),   // MWNPC1: the GPU skin's three a draw (the palette's unit and the front face are the program's, _charSkinProgram)
       skinNrm: gl.getUniformLocation(cp, 'uSkinNrm'),
       skinFlip: gl.getUniformLocation(cp, 'uSkinFlip'),
@@ -4021,11 +4024,13 @@ export class Renderer {
         if (skin) gl.uniform1f(c.skinFlip, r.piece && r.piece.mirrored ? -1 : 1);   // MWNPC1: packFpArm's flip, per piece
         gl.uniform1f(c.useTex, r.tex ? 1 : 0);
         gl.uniform1f(c.alphaCut, r.alphaCut || 0);
+        gl.uniform2f(c.emit, r.emit || 0, r.emitFlat || 0);
         gl.bindTexture(gl.TEXTURE_2D, r.tex || this._blackTex);
         this._tex0Bound = null;   // PERF-TEX3: this path owns unit 0 - the shadow may not speak for it
         gl.drawArrays(gl.TRIANGLES, r.first, r.count);
         this.stats.texBinds++; this.stats.draws++;
       }
+      gl.uniform2f(c.emit, 0, 0);
     } else {
       gl.uniform1f(c.useTex, 0);
       gl.uniform1f(c.alphaCut, 0);

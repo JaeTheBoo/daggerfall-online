@@ -24,6 +24,10 @@ import { fileURLToPath } from 'node:url';
 import { studioListing, STUDIO_TREE } from '../../scripts/studioArtIndex.mjs';   // STUDIO1
 import { writePng } from '../../tools/pngIO.mjs';   // AUDIT STUDIO1 C12: the studio arm's own pictures
 import { dwarvenDragonSpriteEntries, DWARVEN_DRAGON_ART } from '../../src/characters/dwarvenDragon.js';   // DWARVEN-DRAGON: its sprites' rows
+import { climbForgeFiles } from '../../src/combat/climbForge.js';   // the climbing hands' forged frames' rows
+import { castForgeFiles } from '../../src/combat/castForge.js';   // the casting hands' forged frames' rows
+import { runForgeFiles, RUN_SETS } from '../../src/combat/runForge.js';   // the running arms' forged frames' rows
+import { rideFrameFiles, rideCoatFiles, rideLookFiles, rideHandsFiles, cartFrameFiles, BENCH_KINDS, benchFrameFiles, benchCoatFiles, benchLineFiles, TOUCH_SHOTS, touchFrameFile, touchCoatFile, touchFiles } from '../../src/systems/horse/rideForge.js';   // the ride's forged frames' rows
 import { SADDLE_PICTURES } from '../../src/systems/staffDragon.js';   // DRAGON-RIDE: its saddle's two
 import { SKYRIM_FLORA_PATHS } from '../../src/world/tamriel/skyrimFlora.js';   // Skyrim's plant PNGs
 
@@ -77,6 +81,27 @@ const PUBLIC_ALLOWLIST = new Map([
   // onto the paper at runtime from MAPS and WOODS data (10-UI/Held-Map-Arc.md).
   ['public/art/climb-grip.png', "OURS - Mac's own painting of the climbing fist, drawn for the right hand and mirrored for the left (CLIMB-HANDS, 2026-10-02); no ARENA2 pixel in it"],
   ['public/art/climb-reach.png', "OURS - Mac's own painting of the arm reaching for a hold, mirrored for the left (CLIMB-HANDS, 2026-10-02); no ARENA2 pixel in it"],
+  // The climbing hands' forged frames (src/combat/climbForge.js): the first-person forge's own arm, fitted to the two
+  // paintings above and rendered with its hand opening in steps.
+  ...climbForgeFiles().map((f) => [`public/${f}`, 'OURS - rendered by the first-person forge (tools/sprite-forge/specs/CLIMB.json) from its own climbing arm, fitted to the two climbing paintings; no ARENA2 pixel in it']),
+  // The casting hands' forged frames (src/combat/castForge.js): the forge's own arm fitted to the classic casting hand's
+  // outline, and each element's light drawn from numbers (tools/sprite-forge/fpspell.py), only its colours read from
+  // the classic light
+  ...castForgeFiles().map((f) => [`public/${f}`, 'OURS - rendered by the first-person forge (tools/sprite-forge/specs/CAST.json) from its own casting arm and drawn light; only numbers (poses, colour ramps) taken from the classic casting archives; no ARENA2 pixel in it']),
+  // The running arms' forged frames (src/combat/runForge.js): the fists' own arm through a stride written from numbers
+  // (tools/sprite-forge/fprun.py), in every armour set; Daggerfall has no running arm, so no archive is read for them
+  ...runForgeFiles().map((f) => [`public/${f}`, 'OURS - rendered by the first-person forge (tools/sprite-forge/specs/RUN.json) from the fists\' own arm, posed from numbers in every armour set; no ARENA2 pixel in it']),
+  // The ride's forged frames (src/systems/horse/rideForge.js): the Courser, the Morrowind lane's horse, from its rider's eye
+  ...[...rideFrameFiles(), ...rideCoatFiles()].map((f) => [`public/${f}`, 'OURS - rendered by the first-person forge (tools/sprite-forge/fpride.py) from the Courser (src/assets/horse), seen from its rider\'s eye; no ARENA2 pixel in it']),
+  ...rideLookFiles().map((f) => [`public/${f}`, 'OURS - rendered by the first-person forge (tools/sprite-forge/fpride.py --looks): a shop mount look\'s own pieces (tools/sprite-forge/barding.py), built from numbers over the Courser, the horse held out; no ARENA2 pixel in it']),
+  ...rideHandsFiles().map((f) => [`public/${f}`, 'OURS - rendered by the first-person forge (tools/sprite-forge/fpreins.py) from the fists\' own arm in every armour set, holding a rein to the Courser\'s bit; no ARENA2 pixel in it']),
+  ...cartFrameFiles().map((f) => [`public/${f}`, 'OURS - rendered by the first-person forge (tools/sprite-forge/fpride.py --cart) from the Courser in its driving harness (tack.py), seen from its rider\'s eye; no ARENA2 pixel in it']),
+  // The bench wagons' pair from the driver's bench (src/systems/horse/benchView.js): Daggerfall has no bench wagon
+  ...BENCH_KINDS.flatMap((k) => [...benchFrameFiles(k), ...benchCoatFiles(k)]).map((f) => [`public/${f}`, 'OURS - rendered by the first-person forge (tools/sprite-forge/fpbench.py) from the Courser twice in a pole team\'s harness (tack.py), with the pole and traces of the game\'s own wagons, seen from the driver\'s bench; no ARENA2 pixel in it']),
+  ...BENCH_KINDS.flatMap((k) => benchLineFiles(k)).map((f) => [`public/${f}`, 'OURS - rendered by the first-person forge (tools/sprite-forge/fpreins.py --bench): a driver\'s lines from the fists\' hold to the pair\'s bits; no ARENA2 pixel in it']),
+  // My horse up close as I pet it or feed it (src/systems/horse/touchView.js): the Courser, my hand and the food
+  ...TOUCH_SHOTS.flatMap((k) => [touchFrameFile(k), touchCoatFile(k)]).map((f) => [`public/${f}`, 'OURS - rendered by the first-person forge (tools/sprite-forge/fptouch.py) from the Courser at its head, turning into the hand; no ARENA2 pixel in it']),
+  ...touchFiles().filter((f) => !TOUCH_SHOTS.some((k) => f === touchFrameFile(k) || f === touchCoatFile(k))).map((f) => [`public/${f}`, 'OURS - rendered by the first-person forge (tools/sprite-forge/fpreins.py --touch) from the fists\' own arm at its own size, on the horse\'s face and held out under its lips, and the food on its palm modelled from numbers; no ARENA2 pixel in it']),
   ['public/art/held-map.png', "OURS - Mac's own painting of the held parchment (MAP0, 2026-09-18; the fourth painting, MAP-FIELD8, 2026-09-22); no ARENA2 pixel in it"],
   // DISC22-C (2026-09-24): THE GRIMOIRE LOOT SHEET. Mac's own parchment for the classic skins' quick-loot panel under
   // the GrimoireUI pack ("The screenshot of the parchment is a spritesheet to be used for the loot menu (grimoire
@@ -876,6 +901,10 @@ const PUBLIC_ALLOWLIST = new Map([
   ['src/assets/horse/courser.json', "SUPPLIED - courser.fbx baked to the armature's frame by tools/bakeHorse.mjs; geometry, skin and gaits only, no ARENA2 data"],
   ['src/assets/horse/body.png', "SUPPLIED - the owner's body picture for the Courser (COATS3D, 2026-10-11), 256x256 indexed, as sent - a hide painted for the 3D model's own UV islands, no ARENA2 pixel in it (Daggerfall's horse is a sprite; this painting has no sprite's silhouette)"],
   ['src/assets/horse/hair.png', "SUPPLIED - the owner's mane and tail picture for the Courser's nine alpha cards (COATS3D, 2026-10-11), 512x512 RGBA, as sent - no ARENA2 pixel in it"],
+  ['src/assets/horse/tack.json', 'OURS - the Courser\'s saddle, blanket, girth, saddlebags, stirrups, bridle and reins, built from numbers over its body by tools/sprite-forge/tack.py --bake and skinned to its bones; no ARENA2 data'],
+  ['src/assets/horse/tack.png', 'OURS - the tack\'s five flat swatches (tools/sprite-forge/tack.py SWATCHES); no ARENA2 pixel in it'],
+  ['src/assets/horse/barding.json', 'OURS - the shop mount looks\' own pieces, built from numbers over the Courser\'s body by tools/sprite-forge/barding.py --bake and skinned to its hide; no ARENA2 data'],
+  ['src/assets/horse/barding.png', 'OURS - the mount looks\' flat swatches and their glow (tools/sprite-forge/barding.py SWATCHES); no ARENA2 pixel in it'],
   // DWARVEN-DRAGON (2026-10-28): the staff's clockwork dragon's ninety sprites, archive 1800 - our own three.js renders of
   // our own model, posed by the werewolf's joint directions (no Morrowind or ARENA2 pixel; src/characters/dwarvenDragon.js).
   // PIN MOVED (DRAGON7): the files that ship alone - the Aetherbright's archive 1801 is these under its palette, no file of its own

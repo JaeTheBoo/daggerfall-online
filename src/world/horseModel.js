@@ -30,6 +30,64 @@ export const HORSE_PICTURE_URLS = Object.freeze({
   body: new URL('../assets/horse/body.png', import.meta.url).href,
   hair: new URL('../assets/horse/hair.png', import.meta.url).href,
 });
+/** The tack (tools/sprite-forge/tack.py --bake): the saddle with its blanket, girth, bags and stirrups and the bridle
+ *  as one mesh, the reins up to a rider's fists as another, skinned to the bake's bones; and the swatches they wear. */
+export const HORSE_TACK_URLS = Object.freeze({
+  model: new URL('../assets/horse/tack.json', import.meta.url).href,
+  picture: new URL('../assets/horse/tack.png', import.meta.url).href,
+});
+/** Whether `json` is the tack's bake (tack.py writes `tack: 1`). */
+export const isTack = (json) => json?.tack === 1 && Array.isArray(json.meshes) && json.meshes.length > 0;
+/** The bake wearing the tack: its meshes after the bake's own, so the body is still the stream's first range. */
+export const withTack = (bake, tack) => (isTack(tack) ? { ...bake, meshes: [...bake.meshes, ...tack.meshes] } : bake);
+/** The shop's mount looks' own pieces (tools/sprite-forge/barding.py --bake): a mesh a look (`look_<name>`), skinned to
+ *  the bake's bones as the tack is, and the swatches they wear, whose alpha says how much a texel glows. */
+export const HORSE_BARDING_URLS = Object.freeze({
+  model: new URL('../assets/horse/barding.json', import.meta.url).href,
+  picture: new URL('../assets/horse/barding.png', import.meta.url).href,
+});
+/** Whether `json` is the looks' bake (barding.py writes `barding: 1`). */
+export const isBarding = (json) => json?.barding === 1 && Array.isArray(json.meshes) && json.meshes.length > 0;
+/** The bake wearing the looks' pieces after its own (and its tack's), each look's range hidden but on its look. */
+export const withBarding = (bake, barding) =>
+  isBarding(barding) ? { ...bake, meshes: [...bake.meshes, ...barding.meshes.map(bardingMesh)] } : bake;
+/** A look's mesh as the bake's: its whole numbers back to their steps (`quant`), its normals worked out from its
+ *  triangles (barding.py writes none, to stay small). */
+export function bardingMesh(/** @type {any} */ mesh) {
+  if (!mesh.quant) return mesh;
+  const steps = mesh.quant,
+    scaled = (/** @type {number[]} */ a, /** @type {number} */ k) => a.map((value) => value * k);
+  const positions = scaled(mesh.positions, steps.positions),
+    normals = new Array(positions.length).fill(0);
+  for (let face = 0; face < mesh.indices.length; face += 3) {
+    const [first, second, third] = [mesh.indices[face] * 3, mesh.indices[face + 1] * 3, mesh.indices[face + 2] * 3];
+    const edgeA = [0, 1, 2].map((k) => positions[second + k] - positions[first + k]),
+      edgeB = [0, 1, 2].map((k) => positions[third + k] - positions[first + k]);
+    const n = [
+      edgeA[1] * edgeB[2] - edgeA[2] * edgeB[1],
+      edgeA[2] * edgeB[0] - edgeA[0] * edgeB[2],
+      edgeA[0] * edgeB[1] - edgeA[1] * edgeB[0],
+    ];
+    for (const vertex of [first, second, third]) for (let k = 0; k < 3; k++) normals[vertex + k] += n[k];
+  }
+  for (let vertex = 0; vertex < normals.length; vertex += 3) {
+    const length = Math.hypot(normals[vertex], normals[vertex + 1], normals[vertex + 2]) || 1;
+    for (let k = 0; k < 3; k++) normals[vertex + k] /= length;
+  }
+  return {
+    ...mesh,
+    positions,
+    normals,
+    uvs: scaled(mesh.uvs, steps.uvs),
+    weights: scaled(mesh.weights, steps.weights),
+  };
+}
+/** The mount look a range of the stream is the own piece of (`look_<name>`, or `look_<name>_near` for the pieces a
+ *  first-person view leaves out: they stream back at the rider's eye), or null. */
+export const lookOfPart = (/** @type {string} */ part) =>
+  /^look_/.test(part ?? '') ? part.slice(5).replace(/_near$/, '') : null;
+/** Whether a range is a look's pieces a first-person view leaves out. */
+export const nearRider = (/** @type {string} */ part) => /^look_.*_near$/.test(part ?? '');
 
 /** The gaits, slowest first. */
 export const HORSE_GAITS = Object.freeze(['idle', 'walk', 'trot', 'gallop']);
@@ -184,9 +242,11 @@ function rowsOf(m) {
 /**
  * THE POSE: gait state `g`'s bones written into `pal` as the GPU skin's palette (three texels an entry, rows
  * [a0 a1 a2 t0] [a3 a4 a5 t1] [a6 a7 a8 t2] - formats/morrowind/mwGpuSkin.js writeSkinPalette's layout). Fading, the two gaits'
- * locals blend (translations lerped, rotations nlerped) before they compose. Answers `pal`.
+ * locals blend (translations lerped, rotations nlerped) before they compose. `turns` (bone index -> a rotation, rows of
+ * three in the bake's frame) turns those bones about their own joints over the gait, their children with them (a touch's
+ * head and jaw, systems/horse/touchPose.js). Answers `pal`.
  */
-export function writeHorsePalette(bake, g, pal, scratch = horsePoseScratch(bake)) {
+export function writeHorsePalette(bake, g, pal, scratch = horsePoseScratch(bake), turns = null) {
   const nb = bake.bones.length;
   const { t, q, t2, q2, world, inv } = scratch;
   gaitLocals(bake, g.gait, g.clock[g.gait], t, q);
@@ -235,6 +295,8 @@ export function writeHorsePalette(bake, g, pal, scratch = horsePoseScratch(bake)
     const W = world.subarray(b * 12, b * 12 + 12);
     if (p < 0) W.set(L);
     else affine(world.subarray(p * 12, p * 12 + 12), L, W);
+    const turn = turns?.get(b);
+    if (turn) turnAt(W, turn);
     // the skin: the pose times the inverse bind, into entry 1 + b
     const e = 1 + b;
     const row = Math.floor(e / SKIN_PAL_ROW),
@@ -243,6 +305,19 @@ export function writeHorsePalette(bake, g, pal, scratch = horsePoseScratch(bake)
     affine(W, inv[b], pal, (row * width + col) * 4);
   }
   return pal;
+}
+
+/** A bone's world affine turned by `turn` (rows of three, the bake's frame) about its own joint: its axes turned, the
+ *  joint where it stands. */
+function turnAt(world, turn) {
+  for (let col = 0; col < 3; col++) {
+    const across = world[col],
+      ahead = world[4 + col],
+      up = world[8 + col];
+    world[col] = turn[0] * across + turn[1] * ahead + turn[2] * up;
+    world[4 + col] = turn[3] * across + turn[4] * ahead + turn[5] * up;
+    world[8 + col] = turn[6] * across + turn[7] * ahead + turn[8] * up;
+  }
 }
 
 /** out = a o b, both affines as rows of four. */
@@ -340,8 +415,8 @@ export const TEXEL_GUTTER = 2;
  * its bind position and normal between the triangle's corners. Answers `{ width, height, hide, planes, up }` for
  * systems/horse/horseCoats.js recolorHorseTexels: `hide` 1 where the body's hide draws (no triangle's texel is 0, nor one
  * under the hooves' crown - the horn keeps the art's), `planes` the texel's frames (texelPlanes), `up` its height over
- * the crown as a share of the hide's. The texels just past an island's edge take their nearest inside's place, TEXEL_GUTTER
- * deep, so a filtered or mipped sample at an edge is dyed with it.
+ * the crown as a share of the hide's, `pos`, `nrm` its bind place (m) and normal, `placed` 1 where it lies on the horse.
+ * The texels just past an island's edge take their nearest inside's place, TEXEL_GUTTER deep, so a mip is dyed too.
  */
 export function horseTexelMap(bake, width, height) {
   const job = startTexelMap(bake, width, height);
@@ -371,7 +446,10 @@ export function startTexelMap(bake, width, height) {
     rows = height;
   const hideMask = new Uint8Array(n),
     planes = new Float32Array(n * 9),
-    up = new Float32Array(n);
+    up = new Float32Array(n),
+    pos = new Float32Array(n * 3),
+    nrm = new Float32Array(n * 3),
+    placed = new Uint8Array(n);
   const p = [0, 0, 0],
     nr = [0, 0, 0];
   let stage = 0;
@@ -448,6 +526,11 @@ export function startTexelMap(bake, width, height) {
       nr[1] /= l;
       nr[2] /= l;
       hideMask[i] = p[2] >= hide.crown ? 1 : 0;
+      placed[i] = 1;
+      pos[i * 3] = p[0];
+      pos[i * 3 + 1] = p[1];
+      pos[i * 3 + 2] = p[2];
+      nrm.set(nr, i * 3);
       texelPlanes(p, nr, hide, planes, i * 9);
       up[i] = hide.height > 0 ? (p[2] - hide.crown) / hide.height : 1;
     }
@@ -461,7 +544,7 @@ export function startTexelMap(bake, width, height) {
       place(Math.floor((rows * k) / 4), Math.floor((rows * (k + 1)) / 4));
     }
     stage++;
-    if (stage >= TEXEL_MAP_STEPS) job.map = { width, height, hide: hideMask, planes, up };
+    if (stage >= TEXEL_MAP_STEPS) job.map = { width, height, hide: hideMask, planes, up, pos, nrm, placed };
     return !!job.map;
   }
   return job;

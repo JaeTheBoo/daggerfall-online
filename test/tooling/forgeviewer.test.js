@@ -8,6 +8,7 @@ import { SHEATH_OF_TEMPLATE, GARMENTS_OF_TEMPLATE } from '../../src/systems/stud
 import { SLOT_RULES } from '../../src/characters/equipRules.js';
 import { composeRecord, forgeLayerPaths, PART } from '../../src/systems/studioArt/forgeLayers.js';
 import { artListing } from '../../scripts/artIndex.mjs';
+import { choiceOfHash, hashOfChoice } from '../../tools/forgeViewer/address.js';
 
 /** A stand-in studio: every strip the index names, a block of one grey a layer around the root of each cell, the body's
  *  lowest rows its feet, so a hidden layer and the ground line can be read off a frame. */
@@ -156,4 +157,19 @@ test('FV8: the site\'s own pictures are listed for the viewer, the crossbow\'s e
   assert.ok(!art.some((path) => path.startsWith('studio/')), 'the studio keeps its own listing');
   const folders = K.studioFolders(art.map((path) => `@art/${path}`));
   assert.ok(folders['@art/crossbow'].pictures.length >= 30);
+});
+
+test('FV9: a choice sent in the address is read back whole, the horse\'s look with it, over the page\'s defaults', () => {
+  const base = { tab: 'person', person: { mounted: false, horse: { coat: 0, pattern: 0, legs: 0, mount: 0, seed: 1 } }, zoom: 3 };
+  for (const coat of [0, 1, 2, 3]) {
+    const sent = { tab: 'person', person: { mounted: true, horse: { coat, pattern: 2, legs: 1, mount: coat, seed: 9 } }, playing: true };
+    const hash = hashOfChoice(sent);
+    assert.ok(!decodeURIComponent(hash).includes('playing'), 'playing is never sent');
+    const got = choiceOfHash(hash, base);
+    assert.deepEqual(got.person.horse, sent.person.horse, `coat ${coat}`);
+    assert.equal(got.person.mounted, true);
+    assert.equal(got.zoom, 3, 'what the address leaves out is the default');
+  }
+  assert.deepEqual(choiceOfHash('#%7Bbroken', base), base, 'an address that does not read is the default');
+  assert.notEqual(choiceOfHash('', base), base, 'a copy, never the defaults themselves');
 });

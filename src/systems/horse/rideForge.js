@@ -10,16 +10,8 @@ import { snapForgeFrame } from '../../combat/forgeFrames.js';
 import { frameToColor32 } from '../../combat/fpsWeapon.js';
 import { decodePng } from '../textureReplacement.js';
 import { APP_ROOT } from '../appRoot.js';
-import {
-  recolorHorse,
-  lookSuffix,
-  dyeHorseTexelRows,
-  dyeHorseHairRows,
-  dyesPoints,
-  horseLookOfCode,
-  horseLookCode,
-} from './horseCoats.js';
-import { HORSE_MODEL_URL, HORSE_PICTURE_URLS, horseTexelMap } from '../../world/horseModel.js';
+import { recolorHorse, lookSuffix, horseLookOfCode, horseLookCode, HORSE_MOUNTS } from './horseCoats.js';
+import { horseCoatTexels, lookTexels, dyeHidePixel, dyeHairPixel, MOUNT_MATERIALS, DYE_KNEE } from './horseTexelDye.js';
 import { RUN_SETS } from '../../combat/runForge.js';
 
 /** Where the frames are served from. */
@@ -51,6 +43,12 @@ export const rideFrameFile = (key) => `${RIDE_FORGE_DIR}RIDE_${key}.png`;
 /** A shot's coat map, as served: each coat pixel's texel of the 3D horse's coat, its column in red and its row in green,
  *  drawn where the coat shows (not the mane). */
 export const rideCoatFile = (key) => `${RIDE_FORGE_DIR}RIDE_${key}_uv.png`;
+/** The shop's mount looks the ride has pieces of (tools/sprite-forge/barding.py LOOKS). */
+export const RIDE_LOOKS = Object.freeze(['warhorse', 'spectral', 'dawnfire', 'automaton']);
+/** A shot's pieces of mount look `look`, as served: the look's own pieces alone where they stand before the horse,
+ *  laid over the shot dyed in the look (fpride.py --looks). */
+export const rideLookFile = (key, look) => `${RIDE_FORGE_DIR}RIDE_${key}_${look}.png`;
+export const rideLookFiles = () => RIDE_LOOKS.flatMap((look) => rideShotKeys().map((key) => rideLookFile(key, look)));
 /** A shot of the cart, as served: the same eye and shots, the horse in the Small Cart's driving harness. */
 export const cartFrameFile = (key) => `${RIDE_FORGE_DIR}CART_${key}.png`;
 export const rideFrameFiles = () => rideShotKeys().map(rideFrameFile);
@@ -150,6 +148,7 @@ export const touchFiles = () => [
 export const rideForgeFiles = () => [
   ...rideFrameFiles(),
   ...rideCoatFiles(),
+  ...rideLookFiles(),
   ...rideHandsFiles(),
   ...cartFrameFiles(),
   ...benchFiles(),
@@ -195,52 +194,30 @@ export function rideSinks(/** @type {number[]} */ tops, ease = RIDE_EASE) {
   return sinks;
 }
 
-/** Where a dyed channel starts to bend toward white rather than stop at it, and the most a texel's light is carried by. */
-export const DYE_KNEE = 190;
-const RELIGHT_MAX = 4;
-/** A channel past the knee, bent toward white: a pale coat keeps its light and shade instead of flattening to white. */
-const knee = (/** @type {number} */ value) =>
-  value <= DYE_KNEE ? value : DYE_KNEE + (255 - DYE_KNEE) * (1 - Math.exp(-(value - DYE_KNEE) / (255 - DYE_KNEE)));
-
-/** A colour's light, as the dye weighs it, and its saturation (0 grey .. 1 pure). */
-const lightOf = (/** @type {ArrayLike<number>} */ rgba, /** @type {number} */ at) =>
-  (rgba[at] + rgba[at + 1] + rgba[at + 2]) / 3;
-const satOf = (/** @type {ArrayLike<number>} */ rgba, /** @type {number} */ at) => {
-  const hi = Math.max(rgba[at], rgba[at + 1], rgba[at + 2]);
-  return hi ? (hi - Math.min(rgba[at], rgba[at + 1], rgba[at + 2])) / hi : 0;
-};
-/** Below this saturation a dyed pixel is laid exactly grey, so the palette gives it a grey and never a tinted white. */
-const GREY_UNDER = 0.06;
-
+/** Where a dyed channel starts to bend toward white rather than stop at it (horseTexelDye.js). */
+export { DYE_KNEE };
 /**
  * A forged frame dyed by its coat map: each coat pixel is the texel it shows, dyed, lit as the frame lights that texel
  * in the bay (the pixel's light over the bay texel's). The grade's tint (the bay's hue moved toward Daggerfall's) is
  * carried as far as the dyed texel is coloured like a coat, so a bay pixel stays as drawn, a chestnut warms with it,
- * and white, grey and black keep their own hue. `bay` and `dyed` are the coat's RGBA texels, `width` texels a row.
+ * and white, grey and black keep their own hue. `bay`, `dyed`: RGBA texels, `width` a row; `glow` a look's, unlit.
  * @param {{ width: number, height: number, data: Uint8Array }} pic @param {{ data: Uint8Array }} map
- * @param {Uint8Array} bay @param {Uint8Array} dyed @param {number} width
+ * @param {Uint8Array} bay @param {Uint8Array} dyed @param {number} width @param {Uint8Array|null} [glow]
  */
-export function dyeRideFrame(pic, map, bay, dyed, width) {
-  const out = new Uint8Array(pic.data);
+export function dyeRideFrame(pic, map, bay, dyed, width, glow = null) {
+  const out = new Uint8Array(pic.data),
+    look = { bay, dyed, glow, width };
   for (let at = 0; at < out.length; at += 4) {
     if (!pic.data[at + 3] || !map.data[at + 3]) continue;
-    const texel = (map.data[at + 1] * width + map.data[at]) * 4;
-    if (dyed[texel] === bay[texel] && dyed[texel + 1] === bay[texel + 1] && dyed[texel + 2] === bay[texel + 2])
-      continue;
-    const lit = Math.min(RELIGHT_MAX, lightOf(pic.data, at) / Math.max(8, lightOf(bay, texel)));
-    const tinted = Math.min(1, satOf(dyed, texel) / Math.max(0.05, satOf(bay, texel)));
-    for (let k = 0; k < 3; k++) {
-      const tint = Math.min(
-        RELIGHT_MAX,
-        Math.max(1 / RELIGHT_MAX, pic.data[at + k] / Math.max(8, bay[texel + k]) / Math.max(lit, 1e-3)),
-      );
-      out[at + k] = Math.round(Math.min(255, knee(dyed[texel + k] * lit * tint ** tinted)));
-    }
-    if (satOf(out, at) < GREY_UNDER) out[at] = out[at + 1] = out[at + 2] = Math.round(lightOf(out, at));
+    dyeHidePixel(out, at, pic.data, at, look, (map.data[at + 1] * width + map.data[at]) * 4);
   }
   return { width: pic.width, height: pic.height, data: out };
 }
-
+/** A colour's saturation (0 grey .. 1 pure). */
+const satOf = (/** @type {ArrayLike<number>} */ rgba, /** @type {number} */ at) => {
+  const hi = Math.max(rgba[at], rgba[at + 1], rgba[at + 2]);
+  return hi ? (hi - Math.min(rgba[at], rgba[at + 1], rgba[at + 2])) / hi : 0;
+};
 /** Under this saturation a pixel off the coat map is the mane's hair (the bridle's leather is coloured); a strand at
  *  least MANE_MIN_PX big is the mane, and a fleck it all but surrounds (MANE_FILL of its eight neighbours) is too,
  *  under MANE_FLECK_SAT, so the leather caught between strands keeps its colour. */
@@ -296,51 +273,25 @@ export function rideManeMask(pic, map) {
   return mask;
 }
 
-/** A forged frame's mane in mount look `mount` (horseCoats.js HORSE_MOUNTS), painted as the 3D horse's hair picture is
- *  (horseCoats.js dyeHorseHairRows); the rest of the frame as it was. */
+/** A forged frame's mane in its look's mane (horseTexelDye.js): `hair` a look's texels (lookTexels: its ramp and
+ *  glow) or a mount look's number (horseCoats.js HORSE_MOUNTS); the rest of the frame as it was. */
 export function dyeRideMane(
   /** @type {{ width: number, height: number, data: Uint8Array }} */ pic,
   /** @type {{ data: Uint8Array }} */ map,
-  /** @type {number} */ mount,
+  /** @type {any} */ hair,
 ) {
-  const painted = new Uint8Array(pic.data);
-  dyeHorseHairRows(pic.data, painted, pic.width, mount, 0, pic.height);
+  const material = typeof hair === 'number' ? /** @type {any} */ (MOUNT_MATERIALS)[HORSE_MOUNTS[hair]] : hair;
   const mask = rideManeMask(pic, map),
     out = new Uint8Array(pic.data);
-  for (let i = 0; i < mask.length; i++) if (mask[i]) for (let k = 0; k < 3; k++) out[i * 4 + k] = painted[i * 4 + k];
+  if (!material?.hair) return { width: pic.width, height: pic.height, data: out };
+  for (let i = 0; i < mask.length; i++) if (mask[i]) dyeHairPixel(out, i * 4, pic.data, i * 4, material);
   return { width: pic.width, height: pic.height, data: out };
 }
-
-/** The 3D horse's coat and its texel map, read as its rig reads them, once. */
-let _coat = /** @type {Promise<{ bay: Uint8Array, width: number, height: number, map: any }> | null} */ (null);
-function horseCoat(decode = decodePng) {
-  _coat ??= (async () => {
-    const [bake, bytes] = await Promise.all([
-      fetch(HORSE_MODEL_URL).then((response) => response.json()),
-      fetch(HORSE_PICTURE_URLS.body).then((response) => response.arrayBuffer()),
-    ]);
-    const body = await decode(new Uint8Array(bytes));
-    return {
-      bay: body.data,
-      width: body.width,
-      height: body.height,
-      map: horseTexelMap(bake, body.width, body.height),
-    };
-  })();
-  _coat.catch(() => {
-    _coat = null;
-  });
-  return _coat;
+/** The coat's texels in look `look`, laid as the 3D horse lays them (horseTexelDye.js lookTexels): `{ bay, dyed,
+ *  glow, width, hair, hairGlow }`. `coat` the 3D horse's coat's loader. */
+export async function coatInLook(look, coat = horseCoatTexels) {
+  return lookTexels(horseLookOfCode(look), await coat());
 }
-
-/** The coat's texels in look `look`, dyed as the 3D horse dyes them: `{ bay, dyed, width }`. */
-export async function coatInLook(look, coat = horseCoat) {
-  const { bay, width, height, map } = await coat();
-  const dyed = new Uint8Array(bay);
-  dyeHorseTexelRows(bay, dyed, width, horseLookOfCode(look), map, 0, height);
-  return { bay, dyed, width };
-}
-
 /** A forged frame's bytes, fetched from the build beside the page. */
 export async function fetchRideFrame(file) {
   const response = await fetch(
@@ -398,10 +349,28 @@ export async function loadRideForgeArt(
     }
   }
   const records = pics.map(({ file }) => `ride:${file}${lookSuffix(look)}`); // a cart's are its own files'
-  const mount = horseLookOfCode(look).mount;
+  // a mount look's own pieces over the ride (never the cart's, the bench's or the touch's): each shot's, or none
+  const piecesOf = dye?.mount && !cart && !bench && !touch && RIDE_LOOKS.includes(dye.mount) ? dye.mount : null;
+  const pieces = piecesOf
+    ? await Promise.all(
+        keys.map((key) =>
+          fetchArt(rideLookFile(key, piecesOf))
+            .then(decode)
+            .catch(() => null),
+        ),
+      )
+    : [];
   const frames = pics.map(({ pic }, i) => {
-    let own = dye ? dyeRideFrame(pic, maps[i].pic, dye.bay, dye.dyed, dye.width) : pic;
-    if (dye && dyesPoints(mount)) own = dyeRideMane(own, maps[i].pic, mount); // the picture's own dye (below) paints its points
+    let own = dye ? dyeRideFrame(pic, maps[i].pic, dye.bay, dye.dyed, dye.width, dye.glow) : pic;
+    if (dye) own = dyeRideMane(own, maps[i].pic, dye); // the coat's own mane, or the mount look's
+    const over = pieces[i];
+    if (over?.width === own.width && over?.height === own.height) {
+      for (let offset = 0; offset < over.data.length; offset += 4) {
+        if (!over.data[offset + 3]) continue;
+        own.data.set(over.data.subarray(offset, offset + 3), offset);
+        own.data[offset + 3] = 255;
+      }
+    }
     let c32 = frameToColor32(snapForgeFrame(own, palette), palette, null);
     if (!dye) c32 = recolorHorse(c32, look, { bottomFirst: false, legs: false, tack: false });
     return renderer.uploadTexture('img', records[i], c32, { clamp: true });

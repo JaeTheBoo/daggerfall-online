@@ -12,7 +12,7 @@
 //    so no frame pays a look's whole 50-120 ms, and uploaded with its mips once done; a horse whose look is not up yet wears the bay's. Past
 //    HORSE3D_LOOKS_KEPT looks, the one longest undrawn is let go - never one drawn this frame or the last, so a crowd of
 //    more looks than that keeps them all rather than thrash; a look asked for and then not again for LOOK_ASK_STALE
-//    frames (its horse gone, the lane left) leaves the queue undyed. The mane and tail's picture: the art's, a mount look's shaded.
+//    frames (its horse gone, the lane left) leaves the queue undyed. A mount look's own: horseTexelDye.js, below.
 //  - THE DRAWS. A horse alone is a Morrowind mesh in the world, so it draws as the Morrowind body does - a picture
 //    through the sprite pass at the viewer's Morrowind dial (render/characterSprite.js drawBodyPicture, mwModelPixel); a horse under
 //    a rider is in the RIDER's picture (`also`, fpArm.js drawThird); in first person the rider's eye is on its back, so
@@ -23,6 +23,14 @@
 import {
   HORSE_MODEL_URL,
   HORSE_PICTURE_URLS,
+  HORSE_TACK_URLS,
+  HORSE_BARDING_URLS,
+  withTack,
+  isTack,
+  withBarding,
+  isBarding,
+  lookOfPart,
+  nearRider,
   horseSkinStream,
   horsePaletteShape,
   horsePoseScratch,
@@ -33,13 +41,8 @@ import {
   rgbaMips,
   horseHide,
 } from './horseModel.js';
-import {
-  dyeHorseTexelRows,
-  dyeHorseHairRows,
-  dyesPoints,
-  horseLookCode,
-  horseLookOfCode,
-} from '../systems/horse/horseCoats.js';
+import { dyeHorseTexelRows, horseLookCode, horseLookOfCode, HORSE_MOUNTS } from '../systems/horse/horseCoats.js';
+import { mountBodyTexels, maneOf, MANE_RAMPS, MOUNT_MATERIALS, dyeHairPixel } from '../systems/horse/horseTexelDye.js';
 import { drawBodyPicture, mwModelPixel } from '../render/characterSprite.js';
 import { CHAR_SPRITE_RT_SIZE } from '../render/renderer.js';
 import { decodePng } from '../systems/textureReplacement.js';
@@ -108,6 +111,8 @@ export function createHorseRig({
     seatLocal = null;
   /** @type {{ width: number, height: number, data: Uint8Array } | null} */ let body = null;
   let hairTex = null,
+    tackTex = null,
+    bardingTex = null,
     hairImg = null,
     map = null,
     mapJob = null,
@@ -116,24 +121,33 @@ export function createHorseRig({
   const looks = new Map(); // code -> { tex, last }
   const asked = new Map(); // code -> the frame it was last asked for: the codes waiting for their dye, oldest first
   let job = null; // { code, out, row }
-  const hairs = new Map(); // AUDIT-STOREFRONT: mount look -> its mane and tail's texture, made once (four at most)
+  const hairs = new Map(); // a mane's key (hairKeyOf) -> its mane and tail's texture, made once (seven at most)
   const hairAsked = new Set();
-  let hairJob = null; // { mount, out, row }
+  let hairJob = null; // { key, out, row }
   let frame = 0;
 
   function load() {
     if (loading || !renderer) return loading;
     loading = (async () => {
-      const [b, bodyBytes, hairBytes] = await Promise.all([
+      const [b, bodyBytes, hairBytes, tack, tackBytes, barding, bardingBytes] = await Promise.all([
         fetchJson(HORSE_MODEL_URL),
         fetchBytes(HORSE_PICTURE_URLS.body),
         fetchBytes(HORSE_PICTURE_URLS.hair),
+        fetchJson(HORSE_TACK_URLS.model).catch(() => null), // a horse without its tack is still a horse
+        fetchBytes(HORSE_TACK_URLS.picture).catch(() => null),
+        fetchJson(HORSE_BARDING_URLS.model).catch(() => null), // and without its looks' pieces, its looks' colours
+        fetchBytes(HORSE_BARDING_URLS.picture).catch(() => null),
       ]);
-      const [bodyImg, hairPic] = await Promise.all([decode(bodyBytes), decode(hairBytes)]);
+      const [bodyImg, hairPic, tackPic, bardingPic] = await Promise.all([
+        decode(bodyBytes),
+        decode(hairBytes),
+        isTack(tack) && tackBytes ? decode(tackBytes).catch(() => null) : null,
+        isBarding(barding) && bardingBytes ? decode(bardingBytes).catch(() => null) : null,
+      ]);
       bake = b;
       body = bodyImg;
       shape = horsePaletteShape(bake);
-      stream = horseSkinStream(bake);
+      stream = horseSkinStream(withBarding(tackPic ? withTack(bake, tack) : bake, bardingPic ? barding : null));
       hide = horseHide(bake);
       seatBone = bake.bones.findIndex((x) => x.name === HORSE_SEAT_BONE);
       if (seatBone >= 0) {
@@ -155,6 +169,9 @@ export function createHorseRig({
       });
       hairImg = hairPic;
       hairTex = renderer.createCharacterTexture(rgbaMips(hairImg.width, hairImg.height, hairImg.data));
+      if (tackPic) tackTex = renderer.createCharacterTexture(rgbaMips(tackPic.width, tackPic.height, tackPic.data));
+      if (bardingPic)
+        bardingTex = renderer.createCharacterTexture(rgbaMips(bardingPic.width, bardingPic.height, bardingPic.data));
     })().catch((e) => {
       failed = String(e?.message ?? e);
     });
@@ -173,29 +190,42 @@ export function createHorseRig({
     return looks.get(0)?.tex ?? null;
   }
 
-  /** AUDIT-STOREFRONT: the mane and tail's texture in mount look `mount` - asked for when it is not up, the art's
-   *  meanwhile and for a look that keeps its black. */
-  function hairTexOf(mount) {
-    if (!dyesPoints(mount)) return hairTex;
-    const have = hairs.get(mount);
+  /** The mane a look wears: its mount look's (`mount:<key>`), else its coat's mane colour (horseTexelDye.js maneOf). */
+  const hairKeyOf = (/** @type {any} */ horseLook) => {
+    const mount = HORSE_MOUNTS[horseLook.mount ?? 0];
+    return mount && mount !== 'none' ? `mount:${mount}` : maneOf(horseLook);
+  };
+  /** The mane and tail's texture a look wears - asked for when it is not up, the art's meanwhile; the art's own for
+   *  a black mane, which it is. */
+  function hairTexOf(/** @type {any} */ horseLook) {
+    const key = hairKeyOf(horseLook);
+    if (key === 'black') return hairTex;
+    const have = hairs.get(key);
     if (have) return have;
-    if (hairJob?.mount !== mount) hairAsked.add(mount);
+    if (hairJob?.key !== key) hairAsked.add(key);
     return hairTex;
   }
 
-  /** AUDIT-STOREFRONT: one frame's shade of a mount look's mane and tail, HAIR_ROWS of it, uploaded when its last row is in. */
+  /** One frame's shade of a mane's texture, HAIR_ROWS of it, uploaded when its last row is in. */
   function tickHair() {
     if (!hairJob && hairAsked.size) {
-      const mount = /** @type {number} */ (hairAsked.values().next().value);
-      hairAsked.delete(mount);
-      hairJob = { mount, out: new Uint8Array(hairImg.data), row: 0 };
+      const key = /** @type {string} */ (hairAsked.values().next().value);
+      hairAsked.delete(key);
+      const material = key.startsWith('mount:') ? /** @type {any} */ (MOUNT_MATERIALS)[key.slice(6)] : null;
+      hairJob = {
+        key,
+        ramp: { hair: material ? material.hair : /** @type {any} */ (MANE_RAMPS)[key], hairGlow: 0 },
+        out: new Uint8Array(hairImg.data),
+        row: 0,
+      };
     }
     if (!hairJob) return;
     const r1 = Math.min(hairImg.height, hairJob.row + HAIR_ROWS);
-    dyeHorseHairRows(hairImg.data, hairJob.out, hairImg.width, hairJob.mount, hairJob.row, r1);
+    for (let offset = hairJob.row * hairImg.width * 4, end = r1 * hairImg.width * 4; offset < end; offset += 4)
+      if (hairImg.data[offset + 3]) dyeHairPixel(hairJob.out, offset, hairImg.data, offset, hairJob.ramp);
     hairJob.row = r1;
     if (r1 >= hairImg.height) {
-      hairs.set(hairJob.mount, renderer.createCharacterTexture(rgbaMips(hairImg.width, hairImg.height, hairJob.out)));
+      hairs.set(hairJob.key, renderer.createCharacterTexture(rgbaMips(hairImg.width, hairImg.height, hairJob.out)));
       hairJob = null;
     }
   }
@@ -219,10 +249,18 @@ export function createHorseRig({
       const code = /** @type {number} */ (asked.keys().next().value);
       asked.delete(code);
       job = { code, look: horseLookOfCode(code), out: new Uint8Array(body.data), row: 0 };
+      const mount = HORSE_MOUNTS[job.look.mount ?? 0];
+      if (mount && mount !== 'none') {
+        // a mount look's own material, whole: its colour, its glow in the alpha the character pass reads (uEmit)
+        const { dyed, glow } = mountBodyTexels(body.data, map, mount);
+        for (let i = 0; i < glow.length; i++) dyed[i * 4 + 3] = 255 - glow[i];
+        job.out = dyed;
+        job.row = body.height;
+      }
     }
     if (job) {
       const r1 = Math.min(body.height, job.row + DYE_ROWS);
-      dyeHorseTexelRows(body.data, job.out, body.width, job.look, map, job.row, r1);
+      if (job.row < r1) dyeHorseTexelRows(body.data, job.out, body.width, job.look, map, job.row, r1);
       job.row = r1;
       if (r1 >= body.height) {
         looks.set(job.code, {
@@ -263,10 +301,13 @@ export function createHorseRig({
       ranges: stream.ranges.map((r) => ({
         first: r.first,
         count: r.count,
-        tex: r.texture === 'hair' ? hairTex : null,
+        tex:
+          r.texture === 'hair' ? hairTex : r.texture === 'tack' ? tackTex : r.texture === 'barding' ? bardingTex : null,
         alphaCut: r.alpha ? 0.5 : 0,
-        hidden: false,
+        hidden: r.part === 'reins' || !!lookOfPart(r.part),
         part: r.part,
+        emit: r.texture === 'barding' ? 1 : 0, // its glow in its picture's alpha (uEmit)
+        emitFlat: 0,
       })),
     };
     return {
@@ -299,20 +340,39 @@ export function createHorseRig({
    *  The palette is the clock's alone (horseModel.js writeHorsePalette reads the gait and nothing else), so a pose
    *  after skipped frames is the one an every-frame horse shows on that frame. A horse never posed is posed whatever
    *  `pose` says - none stands in the palette it was made with. */
-  function step(h, { feet, yaw, speed = 0, dt = 0, look = 0, gallops = true, pose = true }) {
+  function step(h, { feet, yaw, speed = 0, dt = 0, look = 0, gallops = true, pose = true, ridden = false }) {
     stepHorseGait(h.gait, bake, speed, dt, h.seed, gallops);
     if (pose || !h.posed) poseNow(h);
     else h.stale = true;
     h.look = horseLookCode(horseLookOfCode(look | 0));
     h.mesh.ranges[0].tex = lookTex(h.look);
-    const hair = hairTexOf(horseLookOfCode(h.look).mount);
-    for (let i = 0; i < h.mesh.ranges.length; i++) if (stream.ranges[i].texture === 'hair') h.mesh.ranges[i].tex = hair;
+    const horseLook = horseLookOfCode(h.look);
+    const mount = HORSE_MOUNTS[horseLook.mount ?? 0];
+    const material = mount && mount !== 'none' ? /** @type {any} */ (MOUNT_MATERIALS)[mount] : null;
+    // a mount look's picture glows by its alpha - only once its own is up (the bay's stands in meanwhile, all 255)
+    h.mesh.ranges[0].emit = material ? 1 : 0;
+    const hair = hairTexOf(horseLook);
+    for (let i = 0; i < h.mesh.ranges.length; i++) {
+      const range = stream.ranges[i];
+      if (range.texture === 'hair') {
+        h.mesh.ranges[i].tex = hair;
+        h.mesh.ranges[i].emitFlat = material && hair !== hairTex ? material.hairGlow : 0;
+      }
+      if (range.part === 'reins') h.mesh.ranges[i].hidden = !ridden; // the reins run up to a rider's fists
+      const own = lookOfPart(range.part);
+      if (own) h.mesh.ranges[i].hidden = own !== mount; // a look's own pieces on that look alone
+    }
     return place(h, feet, yaw);
   }
 
   /** HORSE-VIEW: a horse's pose written and sent where its gait's clock stands - the palette, its upload. */
+  /** A horse's bone turns by name (`h.turns`, systems/horse/touchPose.js) as the palette takes them, by index. */
+  const turnsOf = (horse) =>
+    horse.turns
+      ? new Map([...horse.turns].map(([name, turn]) => [bake.bones.findIndex((bone) => bone.name === name), turn]))
+      : null;
   function poseNow(h) {
-    writeHorsePalette(bake, h.gait, h.pal, h.scratch);
+    writeHorsePalette(bake, h.gait, h.pal, h.scratch, turnsOf(h));
     renderer.updateSkinPalette(h.mesh, h.pal);
     h.posed = true;
     h.stale = false;
@@ -408,7 +468,11 @@ export function createHorseRig({
     const s = Math.min(1, edge / wantW, edge / wantH);
     const pw = Math.max(2, Math.round(wantW * s)),
       ph = Math.max(2, Math.round(wantH * s));
+    // a look's flames or wisps that stream back at the eye are left out from the saddle, as the forged ride leaves them
+    const near = h.mesh.ranges.filter((range) => nearRider(range.part) && !range.hidden);
+    for (const range of near) range.hidden = true;
     const tex = renderer.renderCharacterSprite(h.mesh, h.model, proj, view, pw, ph);
+    for (const range of near) range.hidden = false;
     renderer.drawScreenOverlayQuad(tex, pw / edge, ph / edge);
     return true;
   }

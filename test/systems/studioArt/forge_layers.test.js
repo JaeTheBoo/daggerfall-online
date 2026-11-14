@@ -106,10 +106,11 @@ test('FL1: every look stacks layers its body draws in each animation it plays, a
   }
 });
 
-test('FL2: each body\'s folder holds a colour strip and a depth strip for each layer and animation, a row a view and a cell a keyed frame, hard-edged', () => {
+test('FL2: each body\'s folder holds a colour strip and a depth strip for each layer and animation (and the horse its texel strip), a row a view and a cell a keyed frame, hard-edged', () => {
   for (const [name, body] of Object.entries(LOOKS.bodies)) {
     const folder = join(STUDIO, LAYER_DIR, name);
-    const want = Object.entries(body.layers).flatMap(([layer, anims]) => anims.flatMap((a) => [`${layer}_${a}.png`, `${layer}_${a}_z.png`]));
+    // the horse also has its texel strip (forgeLayers.js texelPath)
+    const want = Object.entries(body.layers).flatMap(([layer, anims]) => anims.flatMap((a) => [`${layer}_${a}.png`, `${layer}_${a}_z.png`, ...(layer === 'horse' ? [`${layer}_${a}_t.png`] : [])]));
     assert.deepEqual(readdirSync(folder).sort(), want.sort(), name);
     for (const [layer, anims] of Object.entries(body.layers)) {
       for (const anim of anims) {

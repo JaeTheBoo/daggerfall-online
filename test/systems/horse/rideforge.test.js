@@ -16,7 +16,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { readPng } from '../../../tools/pngIO.mjs';
-import { benchFiles, touchFiles, RIDE_CANVAS, RIDE_FORGE_DIR, RIDE_GAITS, loadRideForgeArt, rideForgeFiles, rideFrameFile, rideFrameFiles, rideCoatFiles, rideCoatFile, rideHandsFiles, cartFrameFile, cartFrameFiles, ridingFrame, RIDE_FIDGETS, RIDE_TURNS, rideShotKey, rideShotKeys, dyeRideFrame, coatInLook } from '../../../src/systems/horse/rideForge.js';
+import { benchFiles, touchFiles, RIDE_CANVAS, RIDE_FORGE_DIR, RIDE_GAITS, loadRideForgeArt, rideForgeFiles, rideFrameFile, rideFrameFiles, rideCoatFiles, rideCoatFile, rideHandsFiles, cartFrameFile, cartFrameFiles, ridingFrame, RIDE_FIDGETS, RIDE_TURNS, rideShotKey, rideShotKeys, dyeRideFrame, coatInLook, rideLookFiles } from '../../../src/systems/horse/rideForge.js';
 import { horseTexelMap } from '../../../src/world/horseModel.js';
 import { HORSE_TEXTURE, CART_TEXTURE, SCALE_FACTOR_X, loadRidingArt, ridingRect } from '../../../src/systems/riding.js';
 import { TRANSPORT_MODES } from '../../../src/systems/transport.js';
@@ -67,7 +67,7 @@ test('RIDE-FORGE the catalogue: each gait\'s stride, turned either way, and the 
   assert.equal(rideFrameFile('gallop-3_tL'), `${RIDE_FORGE_DIR}RIDE_gallop-3_tL.png`);
   assert.equal(rideCoatFile('earR-1'), `${RIDE_FORGE_DIR}RIDE_earR-1_uv.png`);
   assert.deepEqual(rideCoatFiles(), rideFrameFiles().map((f) => f.replace('.png', '_uv.png')), 'a coat map a frame, in its order');
-  assert.deepEqual(rideForgeFiles(), [...rideFrameFiles(), ...rideCoatFiles(), ...rideHandsFiles(), ...cartFrameFiles(), ...benchFiles(), ...touchFiles()], 'and the hands on the reins, the cart, the bench, and the touch');
+  assert.deepEqual(rideForgeFiles(), [...rideFrameFiles(), ...rideCoatFiles(), ...rideLookFiles(), ...rideHandsFiles(), ...cartFrameFiles(), ...benchFiles(), ...touchFiles()], 'the mount looks\' pieces, and the hands on the reins, the cart, the bench, and the touch');
   assert.deepEqual(readdirSync(new URL(`public/${RIDE_FORGE_DIR}`, root)).sort(), rideForgeFiles().map((f) => f.slice(RIDE_FORGE_DIR.length)).sort());
 });
 
@@ -410,7 +410,7 @@ test('RIDE-FORGE the shading: the coat and the mane graded onto the riding pictu
   const forge = rd('tools/sprite-forge/fpride.py').toString();
   const near = /^COAT = \{'roughness': ([\d.]+), 'specular': ([\d.]+), 'filter': 'Linear', 'fur': \(/m.exec(forge);
   assert.ok(near && Number(near[1]) >= 0.8 && Number(near[2]) === 0, 'the hide this near matte with no shine, its painted shading sampled smoothly, the ears furred');
-  assert.match(forge, /groomed=True, coat=COAT\)/, 'the ride wears it');
+  assert.match(forge, /groomed=True, coat=COAT, looks=looks, keep=in_ride\)/, 'the ride wears it');
   const sun = /^LIGHT = \{'lamp': \[[^\]]+\], 'sun': \[([-\d.]+), ([-\d.]+), ([-\d.]+), /m.exec(forge).slice(1).map(Number);
   assert.ok(-sun[2] > Math.hypot(sun[0], sun[1]), 'lit from high over the rider, so the crest catches it and the far side falls into shade');
 });
@@ -459,7 +459,7 @@ test('RIDE-FORGE the mane: a mount look paints the frame\'s mane as the 3D horse
     assert.ok(changed > mask.reduce((a, b) => a + b, 0) * 0.8, `${look}: its mane painted (${changed})`);
     assert.ok(kept, `${look}: the coat and the bridle as they were`);
   }
-  assert.match(rd('src/systems/horse/rideForge.js').toString(), /if \(dye && dyesPoints\(mount\)\) own = dyeRideMane\(own, maps\[i\]\.pic, mount\);/, 'the loader paints a mount look\'s mane');
+  assert.match(rd('src/systems/horse/rideForge.js').toString(), /if \(dye\) own = dyeRideMane\(own, maps\[i\]\.pic, dye\);/, 'the loader paints the look\'s mane, a coat\'s or a mount look\'s');
 });
 
 test('RIDE-FORGE the gallop eased: each gait\'s frames sunk toward its lowest-eared by its share - the gallop\'s leap halved, the stand and the walk as drawn; the classic picture never sunk', async () => {
