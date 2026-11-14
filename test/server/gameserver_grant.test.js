@@ -121,6 +121,7 @@ test('spawn grant: each reason an ask’s marks stand on no good grant, in the r
   assert.equal(why(elite(4, await grantOf({ a: 'acct-2', o: 'rid-acct-2' }))), 'no grant for its mark: owner');
   assert.equal(why(elite(4, await grantOf({ a: '' }))), 'no grant for its mark: owner', 'a grant for a socket with no account is nobody’s');
   assert.equal(why(elite(4, good), seatOf('acct-2')), 'no grant for its mark: owner');
+  assert.equal(why(elite(4, await grantOf({ a: '' })), { ...seatOf(), account: '' }), 'no grant for its mark: owner');
   // one for another room
   assert.equal(why(elite(5, await grantOf({ q: 'world:12,28' }))), 'no grant for its mark: room');
   // one that ran out, past the slack a reader's clock is given

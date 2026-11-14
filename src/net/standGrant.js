@@ -55,14 +55,14 @@ export function standGrantRefusal(ask, { account, rid = null, room, nowMs, signe
   if (!signed(gr)) return 'unsigned';
   // a handed-on grant keeps its first owner's account: its heir is the relay id it was made out to
   const own = gr.a !== '' && gr.a === account;
-  const heir = gr.h >= 0 && rid != null && gr.o === rid;
+  const heir = gr.h >= 0 && gr.o === rid;
   if (!own && !heir) return 'owner';
   if (gr.q !== room) return 'room';
   if (!(nowMs <= gr.x + GRANT_SKEW_MS)) return 'expired';
   if (i >= gr.n || (gr.h >= 0 && i !== gr.h)) return 'member';
-  // A page sets a leader's and a mini boss's marks after the stand, and a dungeon's search sets its elite's: the
-  // relay rolled none of them. Only the street's elite and champion are held to the grant's own marks.
-  const believed = !!ask.leader || !!ask.boss || room.startsWith('dungeon:');
+  // A page crowns a leader after the stand, and a dungeon's search sets its elite's mark: the relay rolled neither.
+  // A mini boss is no elite and no champion. Only the street's elite and champion are held to the grant's marks.
+  const believed = !!ask.leader || room.startsWith('dungeon:');
   if (!believed && !grantMarksAllow(gr, i, { z: ask.elite === true, cp: ask.champion ?? null })) return 'marks';
   return null;
 }
