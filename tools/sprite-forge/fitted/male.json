@@ -3644,7 +3644,24 @@
   ]
  },
  "cast": {
-  "3a14bdcde2af": []
+  "3a14bdcde2af": [
+   "boots_leather",
+   "boots_steel",
+   "formal_tunic_drape",
+   "formal_tunic_plated",
+   "greaves_dwarven",
+   "hair_tied_plated",
+   "khajiit_suit",
+   "mage_robes_drape",
+   "pauldrons_ebony",
+   "scabbard_dagger_orcish_l",
+   "sheath_bow_short_orcish",
+   "sheath_crossbow_dwarven_buckler",
+   "shirt_long_deep",
+   "slung_shield_kite_iron",
+   "slung_shield_tower_elven",
+   "straps_disc"
+  ]
  },
  "charm": {
   "0cc864e4da90": [
@@ -4543,7 +4560,13 @@
  },
  "crouch": {},
  "crouch_idle": {
-  "3bc6cf8d38e3": [],
+  "3bc6cf8d38e3": [
+   "dagger_dwarven_l",
+   "formal_tunic_drape",
+   "formal_tunic_plated",
+   "mage_robes_drape",
+   "scabbard_dagger_orcish_l"
+  ],
   "b7c211ab252a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4693,8 +4716,6 @@
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
-   "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -4791,7 +4812,6 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
    "mail",
@@ -4847,7 +4867,6 @@
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
@@ -5222,8 +5241,6 @@
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
-   "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -5320,7 +5337,6 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
    "mail",
@@ -5376,7 +5392,6 @@
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
@@ -5600,7 +5615,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "dc5e78406fe3": []
+  "dc5e78406fe3": [
+   "dagger_dwarven_l",
+   "formal_tunic_drape",
+   "formal_tunic_plated",
+   "mage_robes_drape",
+   "scabbard_dagger_orcish_l"
+  ]
  },
  "dance": {
   "b873871fa881": [
@@ -10433,8 +10454,6 @@
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
-   "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -10531,7 +10550,6 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
    "mail",
@@ -10589,7 +10607,6 @@
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
@@ -10805,7 +10822,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9af2daff6bd5": []
+  "9af2daff6bd5": [
+   "formal_tunic_drape",
+   "formal_tunic_plated",
+   "mage_robes_drape",
+   "scabbard_dagger_orcish_l"
+  ]
  },
  "hurt_bow": {
   "a29acd541ab9": [
@@ -11312,8 +11334,6 @@
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
-   "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -11400,7 +11420,6 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
    "mail",
@@ -11499,7 +11518,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "61c35fddce1a": []
+  "61c35fddce1a": [
+   "formal_tunic_drape",
+   "formal_tunic_plated",
+   "mage_robes_drape"
+  ]
  },
  "idle": {
   "e81f46247c88": [
@@ -12754,7 +12777,13 @@
   ]
  },
  "jump": {
-  "9f690b1c6519": [],
+  "9f690b1c6519": [
+   "dagger_dwarven_l",
+   "formal_tunic_drape",
+   "formal_tunic_plated",
+   "mage_robes_drape",
+   "scabbard_dagger_orcish_l"
+  ],
   "eb958f774ad1": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12904,8 +12933,6 @@
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
-   "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -13002,7 +13029,6 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
    "mail",
@@ -13058,7 +13084,6 @@
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
@@ -17648,7 +17673,13 @@
   ]
  },
  "run": {
-  "4bbb666f31da": [],
+  "4bbb666f31da": [
+   "dagger_dwarven_l",
+   "formal_tunic_drape",
+   "formal_tunic_plated",
+   "mage_robes_drape",
+   "scabbard_dagger_orcish_l"
+  ],
   "738274711a35": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17798,8 +17829,6 @@
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
-   "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -17896,7 +17925,6 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
    "mail",
@@ -17952,7 +17980,6 @@
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
@@ -20514,12 +20541,10 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
-   "boots_steel",
    "boots_thieves",
    "bracers",
    "brassiere",
@@ -20623,8 +20648,6 @@
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
-   "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -20646,7 +20669,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -20666,7 +20688,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -20688,7 +20709,6 @@
    "helm_steel",
    "helm_thieves",
    "hood",
-   "khajiit_suit",
    "kimono",
    "kimono_drape",
    "kimono_plated",
@@ -20713,7 +20733,6 @@
    "mace_iron",
    "mace_mithril",
    "mace_orcish",
-   "mace_silver",
    "mace_steel",
    "mage_belt",
    "mage_gloves",
@@ -20721,7 +20740,6 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
    "mail",
@@ -20731,7 +20749,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -20776,7 +20793,6 @@
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
@@ -20798,7 +20814,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -20817,13 +20832,11 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
-   "sword_elven",
    "sword_iron",
    "sword_l",
    "sword_mithril",
@@ -20859,7 +20872,23 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "fe591c07ea2a": []
+  "fe591c07ea2a": [
+   "boots_leather",
+   "boots_steel",
+   "dagger_dwarven_l",
+   "formal_tunic_drape",
+   "formal_tunic_plated",
+   "greaves_dwarven",
+   "hair_tied_plated",
+   "khajiit_suit",
+   "mace_silver",
+   "mage_robes_drape",
+   "pauldrons_ebony",
+   "scabbard_dagger_orcish_l",
+   "shirt_long_deep",
+   "straps_disc",
+   "sword_elven"
+  ]
  },
  "twinmarch": {
   "cc2846b302b9": [
@@ -20934,6 +20963,7 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
+   "dagger_dwarven_l",
    "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
@@ -21228,7 +21258,23 @@
   ]
  },
  "twinslash": {
-  "7e0401a6f902": [],
+  "7e0401a6f902": [
+   "boots_leather",
+   "boots_steel",
+   "dagger_dwarven_l",
+   "formal_tunic_drape",
+   "formal_tunic_plated",
+   "greaves_dwarven",
+   "hair_tied_plated",
+   "khajiit_suit",
+   "mace_silver",
+   "mage_robes_drape",
+   "pauldrons_ebony",
+   "scabbard_dagger_orcish_l",
+   "shirt_long_deep",
+   "straps_disc",
+   "sword_elven"
+  ],
   "a3475be45f7d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21248,12 +21294,10 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
-   "boots_steel",
    "boots_thieves",
    "bracers",
    "brassiere",
@@ -21357,8 +21401,6 @@
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
-   "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -21380,7 +21422,6 @@
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
-   "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
@@ -21400,7 +21441,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -21422,7 +21462,6 @@
    "helm_steel",
    "helm_thieves",
    "hood",
-   "khajiit_suit",
    "kimono",
    "kimono_drape",
    "kimono_plated",
@@ -21447,7 +21486,6 @@
    "mace_iron",
    "mace_mithril",
    "mace_orcish",
-   "mace_silver",
    "mace_steel",
    "mage_belt",
    "mage_gloves",
@@ -21455,7 +21493,6 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
    "mail",
@@ -21465,7 +21502,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -21510,7 +21546,6 @@
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
@@ -21532,7 +21567,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -21551,13 +21585,11 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
-   "sword_elven",
    "sword_iron",
    "sword_l",
    "sword_mithril",
