@@ -11,6 +11,7 @@ import { staged, skip, honest } from '../../tools/lib/playTour.mjs';
 import { gsPullFrame } from '../../src/scenes/gsStaffPull.js';
 import { createMarkTell } from '../../src/scenes/gsMarkTell.js';
 import { STAFF_PULL_TIMEOUT_MS } from '../../src/net/staffTeleport.js';
+import { ACTION_FLAGS } from '../../src/world/rdbLayout.js';
 
 const STRONG = { level: 10, health: 4000 };
 const apart = (a, b) => Math.hypot(a[0] - b[0], a[2] - b[2]);
@@ -111,3 +112,35 @@ test('play settings, places: a Recall back into a dungeon after a long trip land
   assert.ok(apart(stage.seat(rae).shadow.motor.pos, at) < 2, 'Rae stands on its anchor');
   honest(t, stage, { but: ['fix', 'flag'], allow: [/^1 flags/, /^1 fixes/] });
 });
+
+/** Each teleporter's far end in the bot's dungeon, as the page's ActionSystem resolves one (actionSystem.js _runRelay). */
+function farEnds(level) {
+  const out = [];
+  for (const b of level.dungeon.blocks)
+    for (const link of b.layout.actionLinks.values()) {
+      if (link.action?.actionFlag !== ACTION_FLAGS.Teleport) continue;
+      const e = b.layout.objectPositions.get(link.action.nextObject);
+      if (e) out.push([e.x + b.originX, e.y, e.z + b.originZ]);
+    }
+  return out;
+}
+
+for (const [name, room] of [['Shedungent', 'dungeon:m728811286'], ['Castle Daggerfall', 'dungeon:m1291010263']]) {
+  test(`play settings, places: a fighter rides every teleporter of ${name} under the placement law and is never put back`, { skip, timeout: 240_000 }, async (t) => {
+    const stage = await staged(t);
+    const bot = await stage.enter({ name: 'Brakka', room, character: STRONG });
+    await stage.tick(30);
+    lawful(stage, bot);
+    const ends = farEnds(bot.level);
+    assert.ok(ends.length > 0, `${name} has teleporters (guard)`);
+    for (const e of ends) {
+      assert.ok(bot.placeAt(e, stage.clock.now));
+      await stage.tick(30);
+    }
+    const seat = stage.seat(bot);
+    t.diagnostic(`${name}: ${ends.length} rides, ${seat.shadow.summary()}, ${seat.shadow.caused} placed by a cause`);
+    assert.deepEqual(bot.fixes, [], 'never put back');
+    assert.ok(seat.shadow.caused >= ends.length, 'each ride had its cause');
+    honest(t, stage);
+  });
+}
