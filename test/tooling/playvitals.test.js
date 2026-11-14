@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { openStage, HOLD, CELL } from '../../tools/lib/playStage.mjs';
+import { openStage, HOLD, CELL, CEMETERY } from '../../tools/lib/playStage.mjs';
 import { loadGameFiles } from '../../game-server/src/levels.js';
 import { ROUND_MS } from '../../game-server/src/spells.js';
 import { VIT_RISE_MS } from '../../game-server/src/seatVitals.js';
@@ -116,6 +116,33 @@ test('play vitals: a bot hurt to a fifth in a dungeon walks out, and the cell co
   await stage.tick(10);
   assert.ok(bot.cuts.some((c) => c.c > 0), `a rise to full is cut\n${stage.linesOf(bot).join('\n')}`);
   assert.ok(stage.seat(bot).vitals.hp < max * 0.75, `the dungeon counts ${stage.seat(bot).vitals.hp} of ${max}`);
+});
+
+test('play vitals: a hurt bot that plays a while where the server counts none of it is counted as before in the next room, and an honest heal there is never cut', { skip, timeout: 120_000 }, async (t) => {
+  const stage = await staged(t);
+  const bot = await stage.enter({ name: 'Inn', room: HOLD, character: { level: 10, health: 300 } });
+  await stage.tick(20);
+  const max = bot.entity.maxHealth;
+  bot.entity.health = Math.round(max / 5);
+  assert.ok(await stage.until(() => stage.seat(bot).vitals.hp === bot.entity.health, 40));
+  // out in the cell its page sends no health, so the server seats it without the foes, and its page rests there
+  const hello = bot.hello;
+  bot.hello = (room, tok) => {
+    const { vt: _vt, ...rest } = hello.call(bot, room, tok);
+    return rest;
+  };
+  await dropped(stage, bot);
+  await stage.move(bot, CELL);
+  assert.equal(stage.seat(bot).unserved, true, 'the cell counts none of it');
+  bot.entity.health = max;
+  await stage.tick(20);
+  await dropped(stage, bot);
+  bot.hello = hello;
+  await stage.move(bot, CEMETERY);
+  t.diagnostic(`in the next dungeon at ${bot.entity.health} of ${max}: the server counts ${stage.seat(bot).vitals.hp}`);
+  await stage.tick(40);
+  assert.deepEqual(bot.cuts, [], `the rest the server never saw is not cut\n${stage.linesOf(bot).join('\n')}`);
+  assert.equal(stage.seat(bot).vitals.hp, max);
 });
 
 for (const hop of [false, true]) {

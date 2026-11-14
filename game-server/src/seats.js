@@ -25,7 +25,7 @@ import { picksOf, pickCount } from './seatPicks.js';
 import { welcomeFailed } from './threadFaults.js';
 import { answerOut } from './seatOut.js';
 import { openPassGate, holdUnpassed } from './seatPassGate.js';
-import { parkVitals } from './vitalsCarry.js';
+import { parkVitals, letVitalsGo } from './vitalsCarry.js';
 
 export const CLOSE_BAD_HELLO = 4001;
 export const CLOSE_BAD_FRAME = 4002;
@@ -129,6 +129,8 @@ export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, lo
       if (seat.events) seat.events.out = () => room.foes?.vitals?.out(seat) === true;
     }
     const served = !!room.foes && !seat.unserved;
+    // a room that counts nothing of the seat lets its carried count go: its page is its own there (vitalsCarry.js)
+    if (!served) letVitalsGo(seat);
     const vt = served && hello.vt === 1 ? { vt: 1 } : {};
     seat.send({ t: 'welcome', room: roomKey, id: seat.rid ?? null, hz: SIM_TICK_HZ, tick: room.tick, built: !!(level?.dungeon || level?.interior), stats, rt: 1, ...(level?.field ? { led: 1 } : {}), ...(enforce ? { enforce: true } : {}), ...(served ? { foes: true, loot: room.foes.key, ...(seat.lootServed ? { lb: 1 } : {}), ...vt } : {}) });
     if (served) room.foes.loot?.welcome(seat);

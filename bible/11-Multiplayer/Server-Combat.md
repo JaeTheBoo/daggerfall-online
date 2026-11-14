@@ -607,8 +607,10 @@ and holds no health is no rise. A room forgets a character not heard of for `VIT
 The leave (`parkVitals`, from `seatLeave`) writes into the character's carries, on the wall clock: its health,
 magicka, fatigue and credit, whether it lies dead, what a foe's spell left on it, its timed guards (a Shield's pool,
 the death saves' last uses), its Regenerate and its reflections. The next room's join takes them once (`takeVitals`),
-on any worker. A count at 0 that waits for its page's word dies at the leave, so it is told once. A character the
-server holds no count of is counted as before, from its record's maximum and its page's first report.
+on any worker. A count at 0 that waits for its page's word dies at the leave, so it is told once. A room that counts
+none of the seat (no foes run there, or its page sends no health) lets the count go (`letVitalsGo`): its page heals
+unseen there. A character the server holds no count of is counted as before, from its record's maximum and its
+page's first report.
 
 **The way between.** Between rooms the count gains what the game gives with no rest: the sky's regeneration, the
 Regenerate's rounds, and a career's Regenerate Health that holds everywhere (DFU `PassiveSpecialsEffect.cs`

@@ -174,6 +174,16 @@ function holdsArrive(/** @type {any} */ vitals, /** @type {any} */ seat, /** @ty
 }
 
 /**
+ * The seat sits in a room that counts none of it: the room runs no foes, or the seat sends no health. There its page
+ * is its own, a heal or a rest the server never sees, so the count it carried is let go and the next room counts
+ * the character as one the server holds no count of.
+ */
+export function letVitalsGo(/** @type {any} */ seat) {
+  const carry = seat?.events?.carry;
+  if (carry) carry.vit = carry.timed = carry.holds = null;
+}
+
+/**
  * A room's join of `seat` (seatVitals.js join): its count `L` takes what its character carried, once. Answers whether
  * it did: a seat with no carries, or one whose character left no count, is counted by the room as it always was.
  */

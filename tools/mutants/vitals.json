@@ -310,5 +310,14 @@
     "tests": [
       "test/tooling/playvitals.test.js"
     ]
+  },
+  {
+    "name": "VITALS-uncounted-room-keeps-count",
+    "file": "game-server/src/seats.js",
+    "old": "    if (!served) letVitalsGo(seat);\n",
+    "new": "",
+    "tests": [
+      "test/tooling/playvitals.test.js"
+    ]
   }
 ]
