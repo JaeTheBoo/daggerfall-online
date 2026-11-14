@@ -314,6 +314,8 @@ export class PlayBot {
     if (this.alive) return false;
     this.entity.health = Math.max(1, Math.floor((this.entity.maxHealth * pct) / 100));
     this.alive = true;
+    // the server counts it dead until its next report says the rise: no hand acts before that report has gone
+    this.riseOwed = true;
     return true;
   }
 
@@ -346,6 +348,7 @@ export class PlayBot {
     const told = v.drunk.splice(0);
     const bottles = v.poured.splice(0);
     this._say({ t: 'vit', n: v.n, w: v.w, ...say, cv: this.castSeen, ...(told.length ? { u: told } : {}), ...(bottles.length ? { p: bottles } : {}), ...(rising ? { rz: 1 } : {}) }, now);
+    if (rising) this.riseOwed = false;
     v.last = rising ? '' : key;
     v.sentAt = now;
     v.sent++;
@@ -640,7 +643,7 @@ export class PlayBot {
   swingAt(key, now) {
     const f = this.foes.get(key) ?? this._heldByKey(key);
     if (!f || f.d || f.dead || f.i == null) return this._skip('swing: no such foe');
-    if (!this.alive) return this._skip('swing: dead');
+    if (!this.alive || this.riseOwed) return this._skip('swing: dead');
     if (this.paralysed) return this._skip('swing: paralysed');
     if (this._justPlaced(now)) return this._skip('swing: just placed');
     if (now - this.lastSwing < this.play.swingMs) return this._skip('swing: pace');
@@ -673,7 +676,7 @@ export class PlayBot {
     const bow = this.bow;
     const round = this.quiver;
     if (!f || f.d || f.dead || f.i == null) return this._skip('shot: no such foe');
-    if (!this.alive) return this._skip('shot: dead');
+    if (!this.alive || this.riseOwed) return this._skip('shot: dead');
     if (this.paralysed) return this._skip('shot: paralysed');
     if (!bow || !round) return this._skip('shot: no bow or no arrow');
     if (this._justPlaced(now)) return this._skip('shot: just placed');
@@ -721,7 +724,7 @@ export class PlayBot {
   cast(spell, at, now, opts = {}) {
     const k = this.entity.spells?.indexOf(spell) ?? -1;
     if (!spell || k < 0) return this._skip('cast: not in the book');
-    if (!this.alive) return this._skip('cast: dead');
+    if (!this.alive || this.riseOwed) return this._skip('cast: dead');
     if (this._justPlaced(now)) return this._skip('cast: just placed');
     if (now - this.lastCast < this.play.castMs) return this._skip('cast: pace');
     const cost = this.costOf(spell);
@@ -928,7 +931,7 @@ export class PlayBot {
       rows.push([h.i, h.at[0], h.at[1], h.at[2], Math.atan2(dx, dz)]);
       // its blow at the bot comes due: the page asks, unless the scenario has it never ask
       const near = flat(body, h.at) <= P.heldReachM;
-      if (h.asks && near && this.alive && now >= h.nextSwing && (!held || h.asksHeld)) {
+      if (h.asks && near && this.alive && !this.riseOwed && now >= h.nextSwing && (!held || h.asksHeld)) {
         h.nextSwing = now + P.heldSwingMs;
         h.swingAsked = now;
         (h.asked ??= []).push({ at: now, held });

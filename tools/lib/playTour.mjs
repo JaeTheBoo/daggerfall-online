@@ -26,6 +26,9 @@ export const seconds = (at) => ((at - 100_000) / 1000).toFixed(2);
 export function story(stage, bot) {
   const seat = stage.seat(bot);
   const claims = count(bot.claims, (c) => (c.verdict ? (c.verdict.granted > 0 ? 'granted' : `refused:${c.verdict.refused ?? 0}`) : c.lost ? 'lost' : 'no word'));
+  const casts = [...bot.casts.values()].map((c) => `${c.spell.name}${c.gift ? `>${c.gift}` : ''}${c.verdict ? (c.verdict.no ? ':refused' : `:${c.blows.length}`) : ':no word'}`);
+  // each kind of line once, its numbers left out, so a long run's story stays a story
+  const lines = [...new Set(stage.linesOf(bot).map((l) => l.replace(/-?\d+(\.\d+)?/g, 'N')))];
   return [
     `${bot.name} (${bot.kind ?? 'plain'}) in ${bot.room}: health ${bot.entity.health} of ${bot.entity.maxHealth} (server ${seat?.vitals?.hp}), magicka ${bot.entity.magicka}, alive ${bot.alive}, deaths ${bot.deaths.length}, room moves ${bot.moves ?? 0}`,
     `  heard ${JSON.stringify(count(bot.heardLog, (h) => h.f.t))}`,
@@ -34,9 +37,9 @@ export function story(stage, bot) {
     `  verdicts ${JSON.stringify(count(bot.verdicts, (v) => `${v.kind}${v.no ? ':refused' : v.d > 0 ? ':hit' : ':miss'}`))}`,
     `  harms ${JSON.stringify(count(bot.harms, (h) => `${h.how}${h.arrow ? ':arrow' : ''}${h.held ? (h.asked ? ':asked' : ':unasked') : ''}`))}`,
     `  foe spells ${bot.harms.filter((h) => h.sp != null).map((h) => `${seconds(h.at)}s sp${h.sp} dmg${h.dmg} o${h.sv?.o} ${JSON.stringify(h.sv?.fx ?? null)}`).join('; ')}`,
-    `  casts ${[...bot.casts.values()].map((c) => `${c.spell.name}${c.gift ? `>${c.gift}` : ''}${c.verdict ? (c.verdict.no ? ':refused' : `:${c.blows.length}`) : ':no word'}`).join(', ')}`,
-    `  claims ${JSON.stringify(claims)}; held foes ${[...bot.held.values()].map((h) => `${h.key ?? `ask ${h.n}`}${h.dead ? ' dead' : ''}${h.gone ? ' gone' : ''}${h.lost != null ? ' lost' : ''} pieces ${h.pieces}`).join(', ')}`,
-    `  server lines: ${stage.linesOf(bot).join(' | ') || 'none'}`,
+    `  claims ${JSON.stringify(claims)}; held foes ${bot.held.size}: ${[...bot.held.values()].slice(-6).map((h) => `${h.key ?? `ask ${h.n}`}${h.dead ? ' dead' : ''}${h.gone ? ' gone' : ''}${h.lost != null ? ' lost' : ''} pieces ${h.pieces}`).join(', ')}`,
+    `  casts ${casts.length}: ${casts.slice(-12).join(', ')}`,
+    `  server lines (${lines.length}): ${lines.slice(0, 12).join(' | ') || 'none'}`,
   ].join('\n');
 }
 
