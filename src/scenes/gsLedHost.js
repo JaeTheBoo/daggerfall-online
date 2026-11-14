@@ -113,6 +113,8 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
   let reportedAt = -Infinity;
   /** When each ask still unanswered was first seen so, by its number. @type {Map<number, number>} */
   const unanswered = new Map();
+  /** The numbers of the asks taken for lost: a late answer to one names a copy no foe here waits on. */
+  const lost = new Set();
   /** Which welcome this is: a body the room had nothing for is asked for again only in another. */
   let welcomes = 0;
   /** The room's numbers that are held foes', as its stream first named them (`ld`): a later record names none. */
@@ -282,6 +284,7 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
       if (nowMs - unanswered.get(n) < LED_ASK_LOST_MS) continue;
       unanswered.delete(n);
       asked.delete(n);
+      lost.add(n);
       f._gsAsk = null;
       if (!f.dead) refused(f);
     }
@@ -290,6 +293,7 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
     bodies.stop();
     mauls.forget();
     unanswered.clear();
+    lost.clear();
     for (const f of [...held.values(), ...asked.values()]) letGo(f);
     held.clear();
     asked.clear();
@@ -313,8 +317,9 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
     /** The server's answer to an ask: the foe's number among the room's encounters, or none (the foe stays the page's). */
     stood(frame) {
       const f = asked.get(frame?.n);
-      // an answer to an ask this page no longer waits on: the server lets that copy go, or it would stand unled
-      if (!f && Number.isInteger(frame?.i) && frame.i > 0 && !held.has(frame.i)) send({ t: 'gone', i: frame.i });
+      // an answer to an ask this page took for lost: the server lets that copy go, or it would stand unled. An
+      // answer to a number this page never asked with is another asker's on the same socket, and is left alone
+      if (!f && lost.delete(frame?.n) && Number.isInteger(frame?.i) && frame.i > 0 && !held.has(frame.i)) send({ t: 'gone', i: frame.i });
       if (!f) return false;
       if (Number.isInteger(frame.i) && frame.i > 0) {
         hold(f, frame.i, f._gsPool, true);

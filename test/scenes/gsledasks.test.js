@@ -40,6 +40,11 @@ test('held foes: an ask no answer came to is forgotten into the refusal’s wait
   assert.equal(R.host.stood({ t: 'stood', n, i: 9 }), false);
   assert.deepEqual(R.last('gone'), { t: 'gone', i: 9 });
   assert.equal(R.host.door.held(rat), false);
+  // its answer said once more, and one to a number this page never asked with, are left alone: another asker's
+  const gones = R.sent.filter((f) => f.t === 'gone').length;
+  R.host.stood({ t: 'stood', n, i: 9 });
+  R.host.stood({ t: 'stood', n: n + 4000, i: 11 });
+  assert.equal(R.sent.filter((f) => f.t === 'gone').length, gones);
   run(R, LED_ASK_LOST_MS + 3 * LED_REPORT_MS, LED_ASK_LOST_MS + LED_ASK_AGAIN_MS + 4 * LED_REPORT_MS);
   assert.equal(stands(R).length, 2, 'asked for again after the wait');
   R.host.stood({ t: 'stood', n: stands(R)[1].n, i: 3 });

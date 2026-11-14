@@ -201,8 +201,17 @@
   {
     "name": "DAYONE-body-a-late-answers-copy-stands-unled",
     "file": "src/scenes/gsLedHost.js",
-    "old": "      if (!f && Number.isInteger(frame?.i) && frame.i > 0 && !held.has(frame.i)) send({ t: 'gone', i: frame.i });\n",
+    "old": "      if (!f && lost.delete(frame?.n) && Number.isInteger(frame?.i) && frame.i > 0 && !held.has(frame.i)) send({ t: 'gone', i: frame.i });\n",
     "new": "",
+    "tests": [
+      "test/scenes/gsledasks.test.js"
+    ]
+  },
+  {
+    "name": "DAYONE-body-another-askers-answer-let-go",
+    "file": "src/scenes/gsLedHost.js",
+    "old": "      if (!f && lost.delete(frame?.n) && Number.isInteger(frame?.i) && frame.i > 0 && !held.has(frame.i)) send({ t: 'gone', i: frame.i });\n",
+    "new": "      if (!f && Number.isInteger(frame?.i) && frame.i > 0 && !held.has(frame.i)) send({ t: 'gone', i: frame.i });\n",
     "tests": [
       "test/scenes/gsledasks.test.js"
     ]

@@ -96,6 +96,7 @@ const ROUTED = {
   'src/systems/rest/rest.js': 1,
   'src/systems/rest/restSession.js': 7,
   'src/systems/rumorMill.js': 1,
+  'src/systems/servedSpell.js': 1,   // a spell the server landed says it was absorbed, as effects.js does
   'src/systems/skills.js': 37,
   'src/systems/specialAdvantages.js': 71,
   'src/systems/spell/spellActs.js': 1,

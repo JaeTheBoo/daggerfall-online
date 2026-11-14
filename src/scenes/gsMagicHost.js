@@ -2,11 +2,10 @@
 // spell this player releases goes up as a `cast` frame naming it by its place in the book and its key, or an item's
 // by its piece, and no spell of this player's lands on a foe the server runs: the server lands it there. The cast
 // still spends and draws here. A foe's spell that met this player comes down on a `harm` frame and lands through the
-// player's own effects, or is shown as the server landed it (`sv`, and `fx` for its rounds); so does this player's
-// own spell that a foe reflected. A foe's spell this player reflects goes back up as `reflect`, and what this
-// player's spell gave back comes down as `gain`. A gift to a party mate goes up too (`a`), as do the mates a release
-// reached (`gift`), wherever the server counts health: it credits the heal to the mate. A server foe's missile is
-// drawn here and lands nothing.
+// player's own effects, or as the server landed it (`sv`, `fx`); so does this player's spell a foe reflected. A foe's
+// spell reflected here goes up as `reflect`; what this player's spell gave back comes down as `gain`. A gift to a
+// mate goes up (`a`, and `gift` for the mates reached) wherever the server counts health, which credits the heal. A
+// server foe's missile is drawn here and lands nothing.
 import { setServedCasts } from '../systems/servedCasts.js';
 import { spellRecordOfIndex } from '../systems/loot/loot.js';
 import { playerDoor } from '../systems/playerDoor.js';
