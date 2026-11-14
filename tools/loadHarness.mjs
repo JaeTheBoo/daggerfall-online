@@ -283,7 +283,10 @@ export function tallySaid(tally, m, now, ws = null, room = null) {
   tally.saidByType[t] = (tally.saidByType[t] ?? 0) + 1;
   if (t === 'pose') {
     const ts = m.p?.ts;
-    if (Number.isSafeInteger(ts)) tally.poseMs.push(((now % POSE_TS_MOD) - ts + POSE_TS_MOD) % POSE_TS_MOD);
+    // a pose stamped by another machine's clock a hair ahead of this one reads as an age just under the stamp's
+    // whole turn: it is nothing, not four hours
+    const age = Number.isSafeInteger(ts) ? ((now % POSE_TS_MOD) - ts + POSE_TS_MOD) % POSE_TS_MOD : null;
+    if (age != null) tally.poseMs.push(age > POSE_TS_MOD / 2 ? 0 : age);
   } else if (t === 'welcome') {
     tally.onWelcome?.(ws, room);
   } else if (t === 'error') {
