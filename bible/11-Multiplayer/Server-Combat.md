@@ -2384,8 +2384,9 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   Either lands as the instant shot lands, with no draw's bonus and no short draw's cut.
 - **Rounds picked up.** The server never sees an arrow conjured since the save, so it logs a shot past the
   record's count and flies it as conjured: it lodges nothing. Rounds off a shelf, a cupboard or a search go into the
-  save the home holds at once (`server/src/homeRounds.js`), and the home asks the seat to read its record again, as
-  after a checkpoint: they lodge and train Archery once that read lands. A stuck shaft comes back when the seat's body is within
+  save the home holds at once (`server/src/homeRounds.js`), and so do a bow and rounds a body gave
+  (`server/src/homeArrivals.js`). The home asks the seat to read its record again, as after a checkpoint: they
+  lodge and train Archery once that read lands. A shot before that read is refused for no bow. A stuck shaft comes back when the seat's body is within
   `ACT_REACH_M` of it, where the page takes it by a press on its pile. The rounds a foe's shaft or a take gave a seat last while the
   room keeps its shot clocks (`SHOT_MEMORY_MS` since it was last heard of), or until its sheet changes.
 - **A reflection the server cannot see.** A power puts a Spell Reflection on the client alone.

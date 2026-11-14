@@ -229,6 +229,8 @@ export async function openStage({ arena2, heldSwings = 'server', foeSpells = 'se
     return records.get(ci);
   };
   const seatOf = async (_tok, ci) => (ci && saves.has(ci) ? { record: await recordOf(ci), hidden: null } : null);
+  // a seat its home asks to read its record again (seatReread.js) reads the save the stage holds for it now
+  seatOf.reread = async (/** @type {string} */ ci) => (ci && saves.has(ci) ? await recordOf(ci) : null);
   const placeOf = createLevelSource(arena2, ROOT, { reach: 'all', loaded: files });
   const gs = await createGameServer({ port: 0, host: '127.0.0.1', publicKey, clock: () => clock.now, placeOf, seatOf, log, workers: 0, setup: { reach: 'all' }, reportMs: Infinity, enforce: true, foes: true, vitals: 'enforce', foeSpells, heldSwings, passKey, onGrant: (g) => grants.push(g), onEvent: (ev) => events.push(ev) });
   // the stage steps the rooms itself, on its own clock: the server's own timer finds nothing to step
@@ -251,6 +253,12 @@ export async function openStage({ arena2, heldSwings = 'server', foeSpells = 'se
     gs, clock, lines, grants, events, bots, violations, files, arena2, url,
     room: (key) => gs.rooms.get(key),
     foes: (key) => gs.rooms.get(key)?.foes ?? null,
+    /** A character's save as the stage holds it, and the save its record is read from after: its home's, say. */
+    saveOf: (ci) => saves.get(ci) ?? null,
+    setSave(ci, text) {
+      saves.set(ci, text);
+      records.delete(ci);
+    },
     /** The server's seat for a bot, and the server's own copy of a foe the bot names. */
     seat: (bot) => gs.rooms.get(bot.room)?.players.get(bot.account) ?? null,
     serverFoe(room, key) {
