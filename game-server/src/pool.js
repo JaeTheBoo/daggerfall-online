@@ -10,6 +10,7 @@ import { setInterval, clearInterval } from 'node:timers';
 import { REPORT_MS } from './tick.js';
 import { KeptRooms } from './roomKeep.js';
 import { carryKeyOf, CARRIES_MAX } from './seatEvents.js';
+import { prepareRoomMemory } from './roomMemory.js';
 
 /**
  * The kinds of a main-to-worker entry: a seat's join, one of its frames, its leave, its measured round trip, its
@@ -77,6 +78,8 @@ export const defaultWorkers = (threads = availableParallelism()) => Math.max(1, 
  * `start` makes a worker of its data.
  */
 export function createRoomPool({ count, setup = {}, log = console.log, reportMs = REPORT_MS, onGrant = null, onEvent = null, carryWaitMs = CARRY_WAIT_MS, drainMs = DRAIN_WAIT_MS, start = (/** @type {any} */ workerData) => new Worker(WORKER, { workerData }) }) {
+  // the rooms' memory (roomMemory.js): the last run's files read once, each room handed to the worker its key hashes to
+  const memory = setup.memory ? { dir: setup.memory, gen: prepareRoomMemory(setup.memory, { count, slotOf: (key) => workerOf(key, count), log }) } : null;
   const slots = Array.from({ length: count }, (_, index) => ({ index, worker: null, queue: [], seats: new Set(), bornAt: 0, wait: 0, timer: null, handed: new Set(), carried: new Map() }));
   const kept = new KeptRooms();
   /** @type {Map<number, { ws: any, slot: any, key: string | null }>} */
@@ -229,7 +232,7 @@ export function createRoomPool({ count, setup = {}, log = console.log, reportMs 
 
   const spawn = (slot) => {
     slot.timer = null;
-    const worker = start({ index: slot.index, ...setup, reportMs, grants: !!onGrant, events: !!onEvent });
+    const worker = start({ index: slot.index, ...setup, reportMs, grants: !!onGrant, events: !!onEvent, memory });
     slot.worker = worker;
     slot.bornAt = performance.now();
     slot.handed.clear();

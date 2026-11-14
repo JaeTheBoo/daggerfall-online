@@ -20,6 +20,7 @@ import { kinAskerOf, pupilLost } from './seatKin.js';
 import { faultLines, hearRejections, CLOSE_FAULT } from './threadFaults.js';
 import { budgetedLog } from './logBudget.js';
 import { setDeclared } from './ledFoes.js';
+import { openRoomMemory } from './roomMemory.js';
 
 const { index, arena2 = null, places = null, accountUrl = null, homeUrl = null, enforce = false, foes = false, vitals = 'measure', foeSpells = 'page', heldSwings = 'page', rise = 'log', spawnGrants = null, grants = false, events = false, emptyKeepMs, reportMs, passKey = null, reach = 'bay' } = workerData;
 // GS_DECLARED, as the game server's setup hands it on: this worker's for the rooms it keeps
@@ -94,7 +95,10 @@ const onEvent = (ev) => {
 };
 // The seats' parties are the relay's to say (seatKin.js), asked under the pass's key, only where the seats count.
 const kin = events ? await kinAskerOf({ url: homeUrl, secret: passKey, log }) : null;
-const rooms = new RoomTable({ placeOf: builds.placeOf, log, onKeep, onGrant: grants ? onGrant : null, onEvent: events ? onEvent : null, kin, ...(Number.isFinite(emptyKeepMs) ? { emptyKeepMs } : {}) });
+// The rooms' memory on disk, this worker's own file (roomMemory.js): read before any join, so its rooms stand as kept.
+const memory = workerData.memory ? openRoomMemory({ ...workerData.memory, index, log }) : null;
+const rooms = new RoomTable({ placeOf: builds.placeOf, log, onKeep, onGrant: grants ? onGrant : null, onEvent: events ? onEvent : null, kin, ...(Number.isFinite(emptyKeepMs) ? { emptyKeepMs } : {}), memory });
+for (const [key, kept] of memory?.keeps ?? []) rooms.offer(key, kept);
 const seatOf = accountUrl ? createSeatSource({ url: accountUrl, homeUrl, arena2, log, passKey }) : null;
 /** @type {Map<number, any>} */
 const seats = new Map();
@@ -156,6 +160,12 @@ function leave(id) {
 
 /** The stop's ask: what the entries before it owe goes back at once, and the main thread is told it may end this thread. */
 function drained() {
+  // every room's memory written and synced before the thread may be ended: the stop forgets no dungeon
+  try {
+    memory?.drain(rooms);
+  } catch (e) {
+    fault('memory', 'the drain of the rooms\' memory', e);
+  }
   flush();
   parentPort.postMessage({ q: [], logs: [], drained: 1 });
 }
