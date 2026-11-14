@@ -122,9 +122,16 @@ A client sends `{ t: 'hit', i, kind }` for each layout foe its swing connects wi
   `SWING_PAIR_FLOOR_S`, the pace of its flurry (`seatHands.js`).
 
 A blow that passes is rolled with `calculateAttackDamage` (`src/combat/formulas.js`) from the seat's own sheet
-and its right hand's weapon, with the seat's paths (`rollAsSeat`, A seat's paths, below). The sheet is
+and its weapon, with the seat's paths (`rollAsSeat`, A seat's paths, below). The sheet is
 the character's record, or for a seat with none the raised or the stock sheet (The seat's sheet, below). The
 client's own number is not used for a melee blow.
+
+**The hand's piece.** The record holds the hand the character had when it was read, and a blade drawn from the pack
+since moves no read. So a melee `hit` names the piece its swing struck with: `w`, its `[template, material]`, and `u`,
+its id where it has one, or `bh` 1 for the bare hand (`gsWire.js` `hitHand`). The blow rolls with that piece where the
+record's pack holds it, by its id, else by its kind and metal (`game-server/src/seatHand.js` `handWeapon`). A piece
+the pack does not hold, a bow, a hit that names nothing and a seat with no record roll the record's right hand. The
+bare hand is a fist, or the wraps that hand holds.
 
 ## The seat's sheet
 
@@ -1025,8 +1032,8 @@ kept by its account and its record's character, as its shot clocks are, so a sea
 room forgets a character not heard of for `SPELL_MEMORY_MS` once its judged reflection ended, and keeps at most
 `SPELL_MEMORY_MOST`.
 
-**A weapon's strike spells.** The server rolls a seat's melee blow with the record's right-hand weapon
-(`weaponOf`), and a shot with the record's bow (BOW-HELD). The formula's tail then runs the weapon's Strikes payload,
+**A weapon's strike spells.** The server rolls a seat's melee blow with the record's piece its swing names, else its
+right-hand weapon (`weaponOf`, The hand's piece), and a shot with the record's bow (BOW-HELD). The formula's tail then runs the weapon's Strikes payload,
 as on a client. `game-server/src/itemSpells.js` `strikeCtx` hands it the room's spells and a door to
 `RoomSpells.strikeSpell`. So a Cast When Strikes spell lands on the struck foe through `_strike`, saves rolled, at
 the record's level. The weapon pays `DURABILITY_LOSS_ON_STRIKE`, as `CastWhenStrikes.cs` spends it, and a miss
@@ -1652,7 +1659,7 @@ The frames go over the game server's own socket. The relay carries none of them.
 | `hello` | up | adds `id`, the player's relay id, so a foe's target names this seat, and `pass`, the relay's pass for that id in this room (`gp`), when the page has it. Adds `sheet`: `sk` the skills of the weapon in hand, HandToHand, CriticalStrike and Dodging, `st` Strength, Agility and Luck, `w` the weapon in hand as [template, material] (absent for a bare hand). The server reads it only for a seat with no record, and only where it is weaker than the raised sheet. A malformed one is no claim. `vt` 1: this client reports its health (A seat's vitals). |
 | `welcome` | down | adds `id`, the relay id the seat answers to, or null when it answers to none. Adds `foes: true` when the server runs this room's foes. With it comes `loot`, the dungeon's key (`dungeon:<locationId>`): the server owns this room's loot. `lb` is 1 when the server rolls this seat a bonus there: a realm character whose record's read answered or is still coming. `vt` 1 when the server counts this seat's health. |
 | `foes` | down | the room host's foes frame (`n`, `k`, `f`, `tm`, and `lc` when full), keyed `dungeon:<locationId>`. `x` carries the rest encounters, and a full frame sets `xf`: `XF_WHOLE`, or `XF_STANDING` once the room has forgotten a body. A caster's record carries `c`, its cast's number, and `s`, the spell's index. Every `GS_FOES_MS` while something changed; a full one after a join and every `FOES_FULL_MS`. A layout foe's first record and each full frame's say the room's marks: `z` 1 for an elite and 0 for none, and `cp` a champion's trait. A traited foe's record carries `bw` 1 in its wrath and `bv` its ward's share. A dead foe's record carries `j`, the relay id of the seat whose Soul Trap it held, and `q`, the trap's chance, for `KILLED_BY_MS`. A foe's record carries its wind-up while it winds up, as a room host's does: `wk` the shape and its flags, `wy` its yaw, `wl` the ms to its landing, `wo` where it was wound up and `wn` its serial, with `wp` a shot's or a leap's point. For `WIRE_LANDED_S` after the landing, `wk` has the landed flag and `wl` is 0. A held wind-up's `wl` runs to its landing unheld, and it has the landed flag through its hold (The hold). `ws` is 2 while the foe overreaches. At any other time the record carries none of them. A live foe that is not hostile carries `pc` 1: a passive one from its build, and one a language check or a spell calmed. |
-| `hit` | up | `i` the layout foe, `kind` melee. With `xs` 1, `i` is a rest encounter's number. `q`, 1 to 65535, is the swing's number, which the verdict says back. The server refuses a `hit` of kind arrow or spell. |
+| `hit` | up | `i` the layout foe, `kind` melee. With `xs` 1, `i` is a rest encounter's number. `q`, 1 to 65535, is the swing's number, which the verdict says back. `w`, `u` or `bh` name the piece the swing struck with (The hand's piece). The server refuses a `hit` of kind arrow or spell. |
 | `blow` | down | the verdict on a `hit` or on a shot's shaft, to its seat alone: `i` (and `xs`) the foe, `d` the damage that reached its health, `no` 1 for a blow refused, `pz` 1 for a dose spent, and the hit's `q` or the shot's number `sh`. The client leaves a malformed one unplayed (`readGsBlow`). |
 | `files` | down | `gf`, the mark of the server's copy of each game file a dungeon is built from (`GS_MARKED_FILES`), each `[name, mark]`: the first sixteen hex digits of the file's SHA-256 (`fileMarksOf`). Sent after the welcome of a room built from the game's files. |
 | `gfx` | up | `f`, the marked files whose copy on the page is not the server's. The server logs it once a seat and refuses nothing. A malformed one closes the socket. |
@@ -1901,7 +1908,7 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 | Reflection | `EntityEffectManager.cs` `TryReflection` rolls each effect at the target's chance and sends the spell back at its caster | Kept, rolled on the server. **Departure.** A player's spell a server foe reflects comes back in a `harm` frame, and the client lands it. A foe's spell is rolled at the best chance the server sees on the seat, and its `harm` carries the verdict, which the client's chain takes. The server lands one it reflected on the foe once, at the seat's word. It counts each other word. |
 | A seat's spell state | None: one player | Kept by account and character for `SPELL_MEMORY_MS` once its judged reflection ended, at most `SPELL_MEMORY_MOST` a room. |
 | A spell's `hit` | None | **Departure.** Refused: a spell lands from its `cast` alone. |
-| A weapon's strike spell | `CastWhenStrikes.cs`: a hit that deals damage casts the weapon's spell on its target, saves rolled, and the weapon loses 10 | Kept, on the server's foe, from the record's weapon: the right hand's for a melee blow, the named bow for a shot. **Departure.** A weapon the record does not hold casts nothing. A melee blow names no hand, so a blow from the off hand casts the right hand's spells (Open). |
+| A weapon's strike spell | `CastWhenStrikes.cs`: a hit that deals damage casts the weapon's spell on its target, saves rolled, and the weapon loses 10 | Kept, on the server's foe, from the record's weapon: the piece a melee blow names, else the right hand's, and the named bow for a shot. **Departure.** A weapon the record does not hold casts nothing. |
 | An item's spell | `CastWhenUsed.cs`: a use casts the spell free and the item loses 10; a broken one casts nothing | Kept: the `cast` names the piece, and the server lands its spell free. One on its user lands on the client, and its heal or Shield is credited to the count. **Departure.** The record, or the room's grant since, must hold the piece with that spell. Its uses come off a meter from the piece's condition there that refuses nothing, and the piece does not wear. |
 | Soul Trap | `SoulTrap.cs`, `EnemyEntity.cs`: the trap is rolled when the foe dies, whoever struck, and fills its caster's gem | Kept: the server names the trapper and its chance on the dead foe's record, and that client rolls the trap against its own pack. **Departure.** No trap holds a foe at 1 health for want of a gem: the server's foe dies, and the client says it has no empty gem. |
 | A foe's cast | `EnemyMotor.cs` `DoTouchSpell` and `CanCastRangedSpell` | Kept: the client's `EnemyCaster`, deciding on the server, its cost priced from the seat's sheet as a client prices it from its player. |
@@ -2022,6 +2029,8 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   `sheetLevel`, `raisedSheet` and `claimedSheet` for a seat with no record, and the stock sheet for a refused one.
 - `game-server/src/seatBuffs.js` - `toldOff` and `wearBuffs`: no told entry raises a seat's attribute; the server's
   own buffs stand on its sheet.
+- `game-server/src/seatHand.js` - `handWeapon`: the piece of the record's pack a melee blow names, else the record's
+  right hand.
 - `game-server/src/seatLayer.js` - `wearLayer`: the online layer's health and magicka on a record's sheet, the sky's
   among them.
 - `src/net/gsSheet.js` - the hello's `sheet`: `gsSheetOf`, the client's claim, and `readGsSheet`.
@@ -2135,6 +2144,8 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   Fortify on the sheet, carried to the next room and ended by its rounds.
 - `test/server/gameserver_sky.test.js` - the sky on a record: the fold and motor stats, the guards, the kill heal and
   regeneration, the cast's price, the layer, and the seat source's reads from the home and the service.
+- `test/server/gameserver_hand.test.js` - the piece a melee hit names on the wire, the record's piece it rolls with,
+  and the record's hand for a piece it does not hold.
 - `test/server/gameserver_metal.test.js` - a told metal floor of 99 read as none; a werewolf's, a beast's and a
   vampire's floor from the curse.
 - `test/tooling/playtour_sheet.test.js` - the server's sheet as its page plays it: the health and magicka allowed
@@ -2284,9 +2295,8 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   weapon drawn, and gain what sheathing first would give.
 - **A drawn missile.** A server foe's missile is drawn from its puppet, which trails the server's foe, so the
   drawn one and the server's can part. The `harm` lands when the server's arrives, whatever the drawn one met.
-- **The off hand's strike spells.** A melee `hit` names no hand, and the server rolls each melee blow with the
-  record's right-hand weapon. So a blow from a pair's off hand casts the right hand's strike spells on the server,
-  not its own.
+- **The off hand's share.** A melee blow from a pair's off hand rolls whole on the server, with the piece it names:
+  the page's share of an off hand's blow (`handsLaw.js` `offHandDamage`) is not taken there.
 - **A strike's or an item's spell reflected.** Neither names a place in the record's book, so one a foe reflects
   goes back to no one.
 - **"Trap active."** A seat's Soul Trap is laid on the server, so its client does not say "Trap active." for a cast

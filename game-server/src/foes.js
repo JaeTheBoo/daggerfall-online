@@ -69,6 +69,7 @@ import { holdWindup, noteSeat, windupWire } from './windups.js';
 import { RoomVitals } from './seatVitals.js';
 import { tallySwing, tallyDodge, tellKill, tallyBackstab, seatBehind, noteChallenge } from './seatEvents.js';
 import { swingFloorOf } from './seatHands.js';
+import { handWeapon } from './seatHand.js';
 import { senseSeat, sneakSeat, realmMinute } from './seatSenses.js';
 
 /** A foe hunts the seat that struck it last for this long, whoever stands nearer. */
@@ -542,6 +543,7 @@ export class RoomFoes {
    * record's right-hand weapon, whose Cast When Strikes spells a hit casts on the foe (itemSpells.js). Any other
    * kind is refused: the server flies the seat's `shot` itself, and a spell lands from its `cast` frame alone.
    * Answers the damage that landed, or null, and tells the seat at once in a `blow` frame (`no`, `pz`, `q`).
+   * A swing that names the piece it struck with rolls with that piece where the record's pack holds it (seatHand.js).
    * @param {any} seat @param {{ i: number, kind: string, dmg: number, q?: number }} hit
    */
   hit(seat, hit, nowMs = this.nowMs) {
@@ -580,6 +582,8 @@ export class RoomFoes {
       if (!take(bank, nowMs, 1 / swingFloorOf(seat.sheet), SWING_BANK)) return this._refuse(s);
       seat.sheet ??= stockSheet();
       weapon = weaponOf(seat.sheet);
+      // the piece the swing named, where the record's pack holds it (seatHand.js)
+      weapon = handWeapon(seat, hit.hand, weapon);
       const enchantCtx = strikeCtx(this.spells, seat, f);
       const onInflictPoison = (_attacker, _target, poison) => (told.pz = poison);
       dmg = rollAsSeat(seat.sheet, f.entity, () => calculateAttackDamage(seat.sheet, f.entity, { weapon, rolls: this.rolls, enchantCtx, onInflictPoison }));

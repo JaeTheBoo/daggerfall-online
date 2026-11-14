@@ -176,6 +176,7 @@ const servedFoe = (/** @type {any} */ frame) =>
  * A blow on one of the server's foes, as a client's `hit` frame carries it: the foe `i` (with `xs` a rest's
  * encounter), the blow's `kind` and the client's own number `dmg`. The server rolls a melee blow itself and reads
  * `dmg` only for the kinds it does not judge yet. Null for anything malformed.
+ * A melee swing names the piece it struck with (`hand`, readHitHand), so a blade drawn since the record was read rolls.
  * @returns {{ i: number, kind: 'melee'|'arrow'|'spell', dmg: number, xs?: true, q?: number }|null}
  */
 export function readGsHit(/** @type {any} */ frame) {
@@ -184,7 +185,36 @@ export function readGsHit(/** @type {any} */ frame) {
   if (frame.dmg != null && !(finite(frame.dmg) && frame.dmg >= 0)) return null;
   const kind = /** @type {'melee'|'arrow'|'spell'} */ (frame.kind ?? 'melee');
   const number = frame.q != null ? { q: /** @type {number} */ (frame.q) } : {};
+  // the piece the swing struck with (readHitHand) rides beside its number; a malformed one refuses the frame
+  const hand = readHitHand(frame);
+  if (hand === null) return null;
+  if (hand) Object.assign(number, { hand });
   return { i: frame.i, kind, dmg: Math.min(GS_HIT_DMG_MAX, frame.dmg ?? 0), ...(frame.xs === 1 ? { xs: /** @type {true} */ (true) } : {}), ...number };
+}
+
+/**
+ * @typedef {{ w: [number, number], u?: string } | { bare: true }} GsHand
+ * The piece a melee swing struck with, as the page holds it at the blow: `w` its `[template, material]` and `u` its
+ * id where it has one, or `bh` 1 for the bare hand (a fist, the wraps, the beast's claws). The server rolls the blow
+ * with that piece where the record's pack holds it (game-server/src/seatHand.js).
+ */
+
+/** A hit's hand part: undefined where it names none, null where it is malformed. @returns {GsHand|null|undefined} */
+function readHitHand(/** @type {any} */ frame) {
+  if (frame.w == null && frame.u == null && frame.bh == null) return undefined;
+  if (frame.bh != null) return frame.bh === 1 && frame.w == null && frame.u == null ? { bare: true } : null;
+  const w = frame.w;
+  if (!Array.isArray(w) || w.length !== 2 || !count(w[0]) || w[0] > SHOT_TEMPLATE_MAX || !count(w[1]) || w[1] > SHOT_MATERIAL_MAX) return null;
+  if (frame.u != null && !(typeof frame.u === 'string' && ITEM_ID.test(frame.u))) return null;
+  return frame.u != null ? { w: [w[0], w[1]], u: frame.u } : { w: [w[0], w[1]] };
+}
+
+/** A melee `hit` frame's hand part for the piece `blade` the page's swing struck with (readHitHand): none for a piece
+ *  the wire cannot name, which the server then rolls on the record's own hand. */
+export function hitHand(/** @type {any} */ blade) {
+  if (!blade) return { bh: 1 };
+  if (!count(blade.templateIndex) || blade.templateIndex > SHOT_TEMPLATE_MAX || !count(blade.material ?? 0) || (blade.material ?? 0) > SHOT_MATERIAL_MAX) return {};
+  return { w: [blade.templateIndex, blade.material ?? 0], ...(typeof blade.uid === 'string' && ITEM_ID.test(blade.uid) ? { u: blade.uid } : {}) };
 }
 
 /** The highest number an ask to stand a foe carries, and the highest species it names. */

@@ -12,7 +12,7 @@ import { bossStrikeAt } from '../systems/bossTraits.js';
 import { markConcealedHit } from '../systems/combatVisuals.js';
 import { bloodHit } from '../combat/blood/bloodDecals.js';
 import { reportPlayerAttack } from '../combat/formulas.js';
-import { GS_FOE_OWNER } from '../net/gsWire.js';
+import { GS_FOE_OWNER, hitHand } from '../net/gsWire.js';
 import { ledDoor, ledHeld } from '../systems/ledDoor.js';
 import { bloodCentre } from './hitEffects.js';
 import { playerWeaponHitEntity } from '../systems/worldTick.js';
@@ -91,6 +91,8 @@ export function sendServedSwing(hit, send) {
   const waits = swings.find((s) => s.q == null && s.key === wireKey(hit.i, hit.xs === 1));
   if (!waits) return send(hit);
   const q = (numbered % SERVED_SWING_NUMBERS) + 1;
+  // a melee blow names the piece its swing struck with, so the server rolls the blade in the hand now
+  if ((hit.kind ?? 'melee') === 'melee') hit = { ...hit, ...hitHand(waits.blade) };
   if (!send({ ...hit, q })) return false;
   numbered = q;
   waits.q = q;

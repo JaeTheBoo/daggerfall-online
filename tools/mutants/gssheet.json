@@ -278,5 +278,96 @@
       "test/server/gameserver_metal.test.js",
       "test/net/saveowners.test.js"
     ]
+  },
+  {
+    "name": "GSSHEET-5-the-blow-rolls-the-record-s-hand",
+    "file": "game-server/src/foes.js",
+    "old": "      weapon = handWeapon(seat, hit.hand, weapon);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_hand.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-5-the-wire-drops-the-hand",
+    "file": "src/net/gsWire.js",
+    "old": "  if (hand) Object.assign(number, { hand });\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_hand.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-5-a-malformed-hand-passes",
+    "file": "src/net/gsWire.js",
+    "old": "  if (hand === null) return null;\n  if (hand) Object.assign",
+    "new": "  if (hand) Object.assign",
+    "tests": [
+      "test/server/gameserver_hand.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-5-the-page-names-no-piece",
+    "file": "src/scenes/gsBlowHost.js",
+    "old": "  if ((hit.kind ?? 'melee') === 'melee') hit = { ...hit, ...hitHand(waits.blade) };\n",
+    "new": "",
+    "tests": [
+      "test/scenes/gsblow.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-5-the-page-names-no-id",
+    "file": "src/net/gsWire.js",
+    "old": "  return { w: [blade.templateIndex, blade.material ?? 0], ...(typeof blade.uid === 'string' && ITEM_ID.test(blade.uid) ? { u: blade.uid } : {}) };",
+    "new": "  return { w: [blade.templateIndex, blade.material ?? 0] };",
+    "tests": [
+      "test/server/gameserver_hand.test.js",
+      "test/scenes/gsblow.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-5-any-id-rolls",
+    "file": "game-server/src/seatHand.js",
+    "old": "  if (byId) return meleePiece(byId) ? byId : held;",
+    "new": "  if (byId) return byId;",
+    "tests": [
+      "test/server/gameserver_hand.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-5-a-piece-the-pack-lacks-rolls",
+    "file": "game-server/src/seatHand.js",
+    "old": "  return items.find(named) ?? held;",
+    "new": "  return items.find(named) ?? { group: 'Weapons', templateIndex: template, material };",
+    "tests": [
+      "test/server/gameserver_hand.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-5-a-bow-strikes-melee",
+    "file": "game-server/src/seatHand.js",
+    "old": " && !siegeIsBow(it.templateIndex) && ",
+    "tests": [
+      "test/server/gameserver_hand.test.js"
+    ],
+    "new": " && "
+  },
+  {
+    "name": "GSSHEET-5-a-claim-names-its-piece",
+    "file": "game-server/src/seatHand.js",
+    "old": "  if (!hand || seat?.sheetFrom !== 'record') return held;",
+    "new": "  if (!hand) return held;",
+    "tests": [
+      "test/server/gameserver_hand.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-5-the-bare-hand-drops-the-wraps",
+    "file": "game-server/src/seatHand.js",
+    "old": "  if ('bare' in hand) return isHandWraps(held) ? held : null;",
+    "new": "  if ('bare' in hand) return null;",
+    "tests": [
+      "test/server/gameserver_hand.test.js"
+    ]
   }
 ]

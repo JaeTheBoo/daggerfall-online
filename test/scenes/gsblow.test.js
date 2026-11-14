@@ -17,6 +17,8 @@ import { setPlayerAttackHook } from '../../src/combat/formulas.js';
 const isHitSound = (clip) => clip >= SOUND.Hit1 && clip < SOUND.Hit1 + 5;
 
 const SABER = { name: 'Saber', templateIndex: 120, material: 0, group: 'Weapons' };
+/** The saber as a melee hit names the piece its swing struck with (gsWire.js hitHand). */
+const W = [120, 0];
 /** A layout foe of the room, at place `i` of `foes`. */
 const foeAt = (x) => ({ mobileType: 0, entity: { health: 20, maxHealth: 20 }, ai: { feet: [x, 0, 0], height: 1.8 } });
 /** A weapon whose swing reaches `reach`, rolling `rolled` for each foe it is left to roll. */
@@ -63,7 +65,7 @@ test('gs blow: a swing at a foe the server rolls rolls nothing and waits; its hi
   const send = (frame) => sent.push(frame) > 0;
   assert.equal(sendServedSwing({ t: 'hit', i: 1, kind: 'melee' }, send), true);
   assert.equal(sendServedSwing({ t: 'hit', i: 0, kind: 'melee' }, send), true);
-  assert.deepEqual(sent, [{ t: 'hit', i: 1, kind: 'melee', q: 1 }, { t: 'hit', i: 0, kind: 'melee', q: 2 }]);
+  assert.deepEqual(sent, [{ t: 'hit', i: 1, kind: 'melee', w: W, q: 1 }, { t: 'hit', i: 0, kind: 'melee', w: W, q: 2 }]);
   assert.equal(sendServedSwing({ t: 'hit', i: 0, kind: 'melee' }, send), true);
   assert.deepEqual(sent.at(-1), { t: 'hit', i: 0, kind: 'melee' }, 'a blow no swing waits for goes with no number');
   // the verdicts: a hit on the second foe, a miss on the first
@@ -94,7 +96,7 @@ test('gs blow: a refused blow plays as a miss, a dose the server spent comes off
   assert.equal(sendServedSwing({ t: 'hit', i: 0, kind: 'melee' }, send), false, 'the socket is down');
   up = true;
   assert.equal(sendServedSwing({ t: 'hit', i: 0, kind: 'melee' }, send), true);
-  assert.deepEqual(sent, [{ t: 'hit', i: 0, kind: 'melee', q: 1 }], 'the next try carries the swing\'s number');
+  assert.deepEqual(sent, [{ t: 'hit', i: 0, kind: 'melee', w: W, q: 1 }], 'the next try carries the swing\'s number');
   assert.equal(landServedBlow({ i: 0, d: 0, no: true, pz: false, q: 1 }, [], 40), true);
   assert.deepEqual([s.played.length, s.blood.length], [1, 0], 'refused: the miss\'s sound');
   swing(weapon, foes, GS_FOE_OWNER, s, 100);
@@ -105,7 +107,7 @@ test('gs blow: a refused blow plays as a miss, a dose the server spent comes off
   const enc = Object.assign(foeAt(1), { _encId: 4 });
   swing(weaponOver([enc]), [enc], GS_FOE_OWNER, s, 200);
   sendServedSwing({ t: 'hit', i: 4, kind: 'melee', xs: 1 }, send);
-  assert.deepEqual(sent.at(-1), { t: 'hit', i: 4, kind: 'melee', xs: 1, q: 3 });
+  assert.deepEqual(sent.at(-1), { t: 'hit', i: 4, kind: 'melee', xs: 1, w: W, q: 3 });
   // an unanswered swing is let go
   swing(weapon, foes, GS_FOE_OWNER, s, 1000);
   sendServedSwing({ t: 'hit', i: 0, kind: 'melee' }, send);
@@ -148,7 +150,7 @@ test('gs blow, the foes host: a melee blow goes up through the swings\' door and
   host.welcome(true);
   swing(weaponOver(foes), foes, GS_FOE_OWNER, s, 0);
   assert.equal(session.sendHit({ i: 0, dmg: 0, kind: 'melee' }), true);
-  assert.deepEqual(sent, [{ t: 'hit', i: 0, kind: 'melee', q: 1 }]);
+  assert.deepEqual(sent, [{ t: 'hit', i: 0, kind: 'melee', w: W, q: 1 }]);
   assert.equal(host.blow({ t: 'blow', i: 0, d: -1, q: 1 }), false, 'a malformed frame');
   modes.mode = 'exterior';
   assert.equal(host.blow({ t: 'blow', i: 0, d: 2, q: 1 }), false, 'out of the dungeon');
@@ -218,4 +220,18 @@ test('gs foes host: a layout foe the server\'s stream names wears no mark of thi
   assert.deepEqual(state(foes[4]), [true, true, true, true], 'a foe past the layout\'s count: this page\'s own');
   serverOwnsFoe(null);
   host.stop();
+});
+
+test('gs blow: a melee hit names the piece its swing struck with, its id where it has one, and the bare hand where it struck with none', (t) => {
+  const s = stage(t);
+  const foes = [foeAt(1)];
+  const sent = [];
+  const send = (frame) => sent.push(frame) > 0;
+  const blade = { ...SABER, material: 2, uid: '0123456789abcdef' };
+  swing({ ...weaponOver(foes), strikingWeapon: blade }, foes, GS_FOE_OWNER, s, 0);
+  sendServedSwing({ t: 'hit', i: 0, kind: 'melee' }, send);
+  assert.deepEqual(sent.at(-1), { t: 'hit', i: 0, kind: 'melee', w: [120, 2], u: '0123456789abcdef', q: 1 }, 'the blade drawn now, by its id');
+  swing({ ...weaponOver(foes), strikingWeapon: null }, foes, GS_FOE_OWNER, s, 100);
+  sendServedSwing({ t: 'hit', i: 0, kind: 'melee' }, send);
+  assert.deepEqual(sent.at(-1), { t: 'hit', i: 0, kind: 'melee', bh: 1, q: 2 }, 'a fist');
 });
