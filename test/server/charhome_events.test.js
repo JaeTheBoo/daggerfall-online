@@ -709,3 +709,36 @@ test('home events: a copy kept with no read weighs nothing until its seat has re
   assert.equal(home.held.owned.own.skills.uses[L], 1, 'taken: the seat may stand on another save');
   assert.equal(home.held.owned.read.loose, true);
 });
+
+test('home events: a spell bought or made, or a level gained, asks the seat that plays the copy to read again, as a moved pack does', async () => {
+  const { env, player, seat } = await stood();
+  const a = await player('Aldric', freshSave({ name: 'Aldric' }));
+  const { home } = await seat(a);
+  const SEAT_A = '00000000000000aa';
+  const key = await importGsPassKey(PASS_KEY);
+  const T = Date.now() - 30_000;
+  const read = async (at) => {
+    const f = { ci: a.character, s: home.held.player, seat: SEAT_A, at: T + at };
+    const headers = { [GS_REC_SIG_HEADER]: await sealGsRec(key, f) };
+    return (await gsRecDoor(new Request(`https://relay${GS_REC_PATH}`, { method: 'POST', headers, body: JSON.stringify(f) }), env)).json();
+  };
+  let s = 0;
+  const asked = async () => (await home._events(P, [{ s: ++s, ci: a.character, k: 'kill', m: T + 1000 + s }])).rr;
+  // an act moved the save the home holds, as the vault's answer writes it
+  const moved = (/** @type {(save: any) => void} */ change) => {
+    const save = JSON.parse(home.held.save);
+    change(save);
+    home.held.save = JSON.stringify(save);
+  };
+  assert.equal((await read(1000)).seat, SEAT_A);
+  assert.equal(await asked(), undefined, 'the save it read: no read asked');
+  moved((save) => (save.spells = [...(save.spells ?? []), 82]));
+  assert.equal(await asked(), SEAT_A, 'a spell bought asks the read');
+  await read(2000);
+  assert.equal(await asked(), undefined, 'and the seat\'s read answers it');
+  moved((save) => (save.spells = [...save.spells, { name: 'Made', element: 0, rangeType: 0, effects: [] }]));
+  assert.equal(await asked(), SEAT_A, 'a spell made asks it');
+  await read(3000);
+  moved((save) => Object.assign(save, { level: (save.level ?? 1) + 1, maxHealth: (save.maxHealth ?? 0) + 9 }));
+  assert.equal(await asked(), SEAT_A, 'a level gained asks it');
+});

@@ -834,8 +834,9 @@ it holds is neither sent nor restored again. A seat in a player's house asks the
 out of the house. An answer of the service at the same sequence keeps the home's save, which is the newer.
 
 **The read.** A home keeps what its seats read off the save it holds (`src/net/realm/ownRead.js`): each skill's
-value and mastery, and the pack's pieces and counts. It reads each save once, when the feed's events come or a seat
-reads. When a checkpoint or an act moved one of them, its answer to the feed names the seat that plays the copy
+value and mastery, the pack's pieces and counts, the book, and the level with its health and attributes. So a spell
+bought or made, and a level gained, reach the seat in the room it is in. It reads each save once, when the feed's
+events come or a seat reads. When a checkpoint or an act moved one of them, its answer to the feed names the seat that plays the copy
 (`rr`). That seat reads its record again (`game-server/src/seatReread.js`), sealed, with no token. Its uses go out
 first, weighed on the old sheet, and those it makes while the read is out wait for the new one. A new sheet also
 counts its rounds afresh (`shots.js`).

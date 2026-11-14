@@ -369,5 +369,45 @@
     "tests": [
       "test/server/gameserver_hand.test.js"
     ]
+  },
+  {
+    "name": "GSSHEET-6-a-spell-bought-asks-no-read",
+    "file": "src/net/realm/ownRead.js",
+    "old": "  if (read.book !== now.book || read.lv !== now.lv) moved = true;",
+    "new": "  if (read.lv !== now.lv) moved = true;",
+    "tests": [
+      "test/net/ownread.test.js",
+      "test/server/charhome_events.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-6-a-level-gained-asks-no-read",
+    "file": "src/net/realm/ownRead.js",
+    "old": "  if (read.book !== now.book || read.lv !== now.lv) moved = true;",
+    "new": "  if (read.book !== now.book) moved = true;",
+    "tests": [
+      "test/net/ownread.test.js",
+      "test/server/charhome_events.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-6-the-book-is-not-kept",
+    "file": "src/net/realm/ownRead.js",
+    "old": "  read.book = now.book;\n",
+    "new": "",
+    "tests": [
+      "test/net/ownread.test.js",
+      "test/server/charhome_events.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-6-the-level-digest-reads-nothing",
+    "file": "src/net/realm/ownRead.js",
+    "old": "  lv: fnv(JSON.stringify(own.level)),",
+    "new": "  lv: fnv(''),",
+    "tests": [
+      "test/net/ownread.test.js",
+      "test/server/charhome_events.test.js"
+    ]
   }
 ]
