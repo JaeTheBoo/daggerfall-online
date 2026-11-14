@@ -1227,6 +1227,11 @@ quest markers, each teleporter's far end; a building's door landings, beds and l
 there before (kept in the character's carries), the feet and the anchor its save names, a placement the server
 ordered, or a staff seat. A jump with a cause stands, however many come.
 
+**A Recall's anchor.** A page that lays an anchor in a dungeon says so (`mark`, `src/scenes/gsMarkTell.js`), once,
+and only for one laid where its body stands. The server keeps the place where it believes the body stood then,
+with the character, for that room (`PlaceCauses` `mark`). A Recall back lands on it however many rooms the
+character went through between, past the places it stood, which a long trip lets go. The page names no place.
+
 **A staff pull.** An Admin's or the Shadow Fang's page names the player it brings on its own game server socket
 (`pull`, `src/scenes/gsStaffPull.js`) before it asks the relay. The server reads who may pull from the seat's
 signed glyphs (`staffPullAllowed`). Each named seat in the room may then land on the member's body as the server

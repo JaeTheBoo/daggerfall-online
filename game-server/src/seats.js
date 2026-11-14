@@ -347,6 +347,8 @@ function readFrame(rooms, seat, text) {
     const room = seat.shadow ? rooms.get(seat.roomKey) : null;
     return room ? staffPulls(room, seat, ask, seat.shadow.nowMs) : undefined;
   }
+  // its page laid a Recall's anchor: kept where the server believes the body stands, never where the page says
+  if (m.t === 'mark') return seat.shadow?.anchored ? seat.shadow.causes?.mark(seat.shadow.motor.pos) : undefined;
   if (m.t === 'vit') {
     const vit = readGsVit(m);
     if (!vit) return seat.close(CLOSE_BAD_FRAME, 'bad vit');

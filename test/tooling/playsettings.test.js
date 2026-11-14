@@ -2,12 +2,14 @@
 // placement law (GS_PLACES=on). An Admin's page tells its own game server socket whom it brings (src/scenes/
 // gsStaffPull.js), and the server, which reads the seat's glyphs off its signed token, lets that player's body land on
 // the Admin's (game-server/src/staffPull.js), in the room or as it comes in. Each bot's test hand is taken away, so
-// only the server's own causes explain a placement. A pull by a seat that may not pull moves nobody.
+// only the server's own causes explain a placement. A pull by a seat that may not pull moves nobody. And a Recall back
+// to an anchor its page said it laid (src/scenes/gsMarkTell.js) lands on the place the server kept for it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CEMETERY, CELL } from '../../tools/lib/playStage.mjs';
 import { staged, skip, honest } from '../../tools/lib/playTour.mjs';
 import { gsPullFrame } from '../../src/scenes/gsStaffPull.js';
+import { createMarkTell } from '../../src/scenes/gsMarkTell.js';
 import { STAFF_PULL_TIMEOUT_MS } from '../../src/net/staffTeleport.js';
 
 const STRONG = { level: 10, health: 4000 };
@@ -77,4 +79,35 @@ test('play settings, places: an Admin pulls a player in its dungeon and one in a
   assert.deepEqual([cy.fixes, dee.fixes.map((f) => f.why)], [[], ['placed']]);
   assert.ok(apart(stage.seat(cy).shadow.motor.pos, at) < 2, 'Cy stands at the Admin’s feet');
   honest(t, stage, { but: ['fix', 'flag'], allow: [/^1 flags/, /^1 fixes/, /asked to pull id play\d+: refused, it may not pull$/] });
+});
+
+test('play settings, places: a Recall back into a dungeon after a long trip lands on the anchor its page laid there, and one with no anchor told is put back', { skip, timeout: 240_000 }, async (t) => {
+  const stage = await staged(t);
+  const rae = await stage.enter({ name: 'Rae', room: CEMETERY, character: STRONG });
+  const sol = await stage.enter({ name: 'Sol', room: CEMETERY, character: STRONG });
+  const at = await standsAway(stage, rae);
+  sol.placeAt(at, stage.clock.now);
+  await stage.tick(30);
+  // Rae's page lays its anchor where it stands, as a Mark does, and its shadow host tells it
+  const entity = { anchorPosition: null };
+  const tell = createMarkTell({ entity, motor: rae.motor });
+  entity.anchorPosition = { insideDungeon: true, local: [...rae.motor.pos] };
+  tell.pump(rae.send);
+  await stage.tick(4);
+  // both go out; a long trip through more rooms than the places a body stood are kept for lets this dungeon's go
+  for (const b of [rae, sol]) {
+    await stage.move(b, CELL);
+    await stage.tick(10);
+    delete stage.seat(b).events.carry.stood[CEMETERY];
+  }
+  // each Recalls back to the place: the first placement in the dungeon, judged by the law
+  for (const b of [rae, sol]) {
+    await stage.move(b, CEMETERY);
+    lawful(stage, b);
+    b.placeAt(at, stage.clock.now);
+  }
+  await stage.tick(40);
+  assert.deepEqual([rae.fixes, sol.fixes.map((f) => f.why)], [[], ['placed']]);
+  assert.ok(apart(stage.seat(rae).shadow.motor.pos, at) < 2, 'Rae stands on its anchor');
+  honest(t, stage, { but: ['fix', 'flag'], allow: [/^1 flags/, /^1 fixes/] });
 });
