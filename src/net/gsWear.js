@@ -1,0 +1,87 @@
+// @ts-check
+// The wire of what a seat's character wears (systems/wearLaw.js). A page tells its game server each worn set as it
+// changes (`wear`); the server answers whether it took it (`worn`), with the set it holds where it did not; and it tells
+// the other seats of the room what the character wears, read off its own copy (`kit`), so another player sees the
+// pieces the server holds and not the page's word. Pure: the page, the server and the tests read it.
+import { wornListOk } from './realm/sheetSlice.js';
+import { validLookItem, whoIdOf, LOOK_ITEM_FIELDS, MAX_LOOK_ITEMS } from './wire.js';
+import { appearanceOf } from './appearanceLaw.js';
+import { equipTableOf } from '../systems/equip.js';
+
+/** Why a worn set was refused: a piece the copy does not hold, a slot its rule refuses, a hand the other holds, a piece
+ *  the class may not wear, and a seat whose record the server has not read. Each by its place, as `worn`'s `why`. */
+export const GS_WEAR_WHY = Object.freeze(['unheld', 'slot', 'hands', 'forbidden', 'unread']);
+/** A wear's number wraps here: a page counts its wears from 1. */
+export const GS_WEAR_N_MAX = 0xffff;
+/** The most characters one `kit` frame tells of. */
+export const GS_KITS_MAX = 64;
+
+const count = (/** @type {unknown} */ v) => Number.isSafeInteger(v) && /** @type {number} */ (v) >= 0;
+const pairs = (/** @type {any[]} */ worn) => worn.map(([u, s]) => /** @type {[string, number]} */ ([u, s]));
+
+/**
+ * A page's `wear`: its number `q` and the worn set it wears now, `[id, slot]` by piece. Null for anything malformed.
+ * @param {any} frame @returns {{ q: number, worn: [string, number][] } | null}
+ */
+export function readGsWear(frame) {
+  if (!frame || !count(frame.q) || frame.q < 1 || frame.q > GS_WEAR_N_MAX || !wornListOk(frame.worn)) return null;
+  return { q: frame.q, worn: pairs(frame.worn) };
+}
+
+/**
+ * The server's answer to wear `q`: `ok`, or refused with `why` and the worn set the server holds. Null for anything
+ * malformed.
+ * @param {any} frame @returns {{ q: number, ok: boolean, why?: string, worn?: [string, number][] } | null}
+ */
+export function readGsWorn(frame) {
+  if (!frame || !count(frame.q) || frame.q < 1 || frame.q > GS_WEAR_N_MAX) return null;
+  if (frame.ok === 1) return { q: frame.q, ok: true };
+  if (frame.ok !== 0 || !count(frame.why) || frame.why >= GS_WEAR_WHY.length || !wornListOk(frame.worn)) return null;
+  return { q: frame.q, ok: false, why: GS_WEAR_WHY[frame.why], worn: pairs(frame.worn) };
+}
+
+/**
+ * What a sheet wears as a look's rows (net/remotePlayers.js composeLook): each piece of its equip table in its slot,
+ * its look fields and the look worn over it. A row the look's law refuses (validLookItem) is left out.
+ * @param {any} entity @returns {any[]}
+ */
+export function kitOf(entity) {
+  const table = equipTableOf(entity);
+  const out = [];
+  for (let s = 0; s < table.length && out.length < MAX_LOOK_ITEMS; s++) {
+    const it = table[s];
+    if (!it || typeof it !== 'object') continue;
+    /** @type {Record<string, any>} */
+    const o = {};
+    for (const k of LOOK_ITEM_FIELDS) if (it[k] != null) o[k] = it[k];
+    o.equipSlot = s;
+    const worn = appearanceOf(it);
+    if (worn) o.ap = [worn.t, worn.m, worn.v];
+    const row = validLookItem(o);
+    if (row) out.push(row);
+  }
+  return out;
+}
+
+/**
+ * A `kit` frame: for each character by its relay id, the rows it wears (kitOf), or null where the server tells of it
+ * no more. Null for anything malformed; a row the look's law refuses is left out.
+ * @param {any} frame @returns {{ id: string, items: any[] | null }[] | null}
+ */
+export function readGsKit(frame) {
+  const list = frame?.k;
+  if (!Array.isArray(list) || !list.length || list.length > GS_KITS_MAX) return null;
+  const out = [];
+  for (const e of list) {
+    if (!Array.isArray(e) || e.length !== 2) return null;
+    const id = whoIdOf({ id: e[0] });
+    if (!id) return null;
+    if (e[1] === null) {
+      out.push({ id, items: null });
+      continue;
+    }
+    if (!Array.isArray(e[1]) || e[1].length > MAX_LOOK_ITEMS) return null;
+    out.push({ id, items: e[1].map(validLookItem).filter(Boolean) });
+  }
+  return out;
+}

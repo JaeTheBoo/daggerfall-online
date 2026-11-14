@@ -34,6 +34,7 @@ import { rollAsSeat, rollAtSeat } from './seatRolls.js';
 import { strikeCtx } from './itemSpells.js';
 import { tallySwing, tallyDodge, tallyBackstab, seatBehind, noteChallenge, decline } from './seatEvents.js';
 import { ACT_REACH_M } from './acts.js';
+import { wornHands } from './seatWear.js';
 
 /** The quickest a bow looses again: its release's frames at the classic tick, with no reload, as the weapon machine allows. */
 export const SHOT_FLOOR_S = BOW_NUM_FRAMES.StrikeDown * CLASSIC_UPDATE_INTERVAL;
@@ -140,14 +141,15 @@ export function shotTechnique(seat, bow, claim) {
  * record shoots a bow of that template in the record's pack, the named material where it holds that one. A seat with
  * no record shoots only where its token signs a bow in the judged pack (`wa`'s ranged flag), and the bow stands at Iron
  * at most, as a claimed blade does. A stock sheet's seat is one with no record. A record's piece the rolls could not
- * read (wellFormed) is passed over and counted in `dropped`.
+ * read (wellFormed) is passed over and counted in `dropped`. Once the server holds what the seat wears (seatWear.js),
+ * the bow is looked for in the sheet's hands alone.
  * @param {any} seat @param {[number, number]} named the shot's `[template, material]` @param {{ n: number }|null} [dropped]
  */
 export function shotBow(seat, [template, material], dropped = null) {
   if (!siegeIsBow(template)) return null;
   if (seat.sheetFrom === 'record') {
     let best = null;
-    for (const it of seat.sheet?.items ?? []) {
+    for (const it of wornHands(seat) ?? seat.sheet?.items ?? []) {
       if (it?.group !== 'Weapons' || it.templateIndex !== template) continue;
       if (!wellFormed(it)) {
         if (dropped) dropped.n++;
@@ -241,7 +243,8 @@ export class RoomShots {
    * that is logged once.
    */
   _bow(seat, s, named) {
-    const key = `${seat.sheetFrom ?? ''}:${named[0]}:${named[1]}`;
+    // a new worn set may put another bow in the hands
+    const key = `${seat.sheetFrom ?? ''}:${seat.wear?.n ?? 0}:${named[0]}:${named[1]}`;
     if (s.named !== key || seat.sheet !== s.sheet) {
       s.sheet = seat.sheet;
       s.named = key;

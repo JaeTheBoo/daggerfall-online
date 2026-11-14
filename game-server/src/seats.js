@@ -25,6 +25,9 @@ import { picksOf, pickCount } from './seatPicks.js';
 import { welcomeFailed } from './threadFaults.js';
 import { answerOut } from './seatOut.js';
 import { openPassGate, holdUnpassed } from './seatPassGate.js';
+import { wearAct, wearPump, wearWelcomed, wearLeft, kitTold } from './seatWear.js';
+import { readGsWear } from '../../src/net/gsWear.js';
+import { rereadSeat } from './seatReread.js';
 
 export const CLOSE_BAD_HELLO = 4001;
 export const CLOSE_BAD_FRAME = 4002;
@@ -131,6 +134,8 @@ export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, lo
     const vt = served && hello.vt === 1 ? { vt: 1 } : {};
     seat.send({ t: 'welcome', room: roomKey, id: seat.rid ?? null, hz: SIM_TICK_HZ, tick: room.tick, built: !!(level?.dungeon || level?.interior), stats, rt: 1, ...(level?.field ? { led: 1 } : {}), ...(enforce ? { enforce: true } : {}), ...(served ? { foes: true, loot: room.foes.key, ...(seat.lootServed ? { lb: 1 } : {}), ...vt } : {}) });
     if (served) room.foes.loot?.welcome(seat);
+    // what the seat wears is the server's from here: its page tells each set, the room is told what it wears (seatWear.js)
+    wearWelcomed(seat, { clock, reread: seatOf ? () => rereadSeat(seat, seat.nonce, { seatOf, clock }) : null, room });
     // the wards the server judged in the room the character left stand in this one (seatMagic.js)
     if (served) room.foes.spells?.magic?.arrive(seat, room.foes.wallMs(), clock());
     if (served) room.foes.spells?.magic?.welcomed(seat);
@@ -176,6 +181,8 @@ export function renewSeatId(rooms, seat, rid, pass) {
     if (seat.left || asked !== seat.idAsked) return;
     const took = vouched && renewRid(rooms.get(seat.roomKey), seat, rid);
     seat.send({ t: 'id', id: seat.rid ?? null, ok: took ? 1 : 0 });
+    // the others of the room know the seat by its id now: they are told what it wears
+    if (took) kitTold(seat);
   };
   if (!seat.passOf) return settle(true);
   seat.passOf(pass).then(
@@ -341,6 +348,12 @@ function readFrame(rooms, seat, text) {
     if (!seat.shadow) return undefined;
     return rooms.get(seat.roomKey)?.foes?.vitals?.report(seat, vit);
   }
+  if (m.t === 'wear') {
+    const wear = readGsWear(m);
+    if (!wear) return seat.close(CLOSE_BAD_FRAME, 'bad wear');
+    if (!seat.shadow) return undefined;
+    return wearAct(seat, wear);
+  }
   if (m.t === 'gfx') {
     const differ = readGsFilesDiffer(m);
     if (!differ) return seat.close(CLOSE_BAD_FRAME, 'bad gfx');
@@ -353,6 +366,8 @@ function readFrame(rooms, seat, text) {
   if (!batch) return seat.close(CLOSE_BAD_FRAME, 'bad input');
   // its steps say its page stands in the room: a count whose rise nothing explained is answered (seatVitals.js stayed)
   if (seat.vitals?.unrisenAt != null) rooms.get(seat.roomKey)?.foes?.vitals?.stayed(seat);
+  // a worn set that waits on the record is judged again as the seat plays
+  wearPump(seat);
   return seat.shadow?.push(batch);
 }
 
@@ -367,6 +382,7 @@ export function seatLeave(rooms, seat, nowMs, log) {
   // the wards the server judged on the seat go with its character to the room it sits in next
   foes?.spells?.magic?.park(seat, foes.wallMs());
   rooms.leave(seat.roomKey, seat, nowMs);
+  wearLeft(seat);
   sendUses(seat, nowMs, true);
   seatLeft(seat);
   if (seat.shadow?.level) log(`left: ${seat.name} from ${seat.roomKey}: ${seat.shadow.summary()}${foes ? `, ${foes.summary(seat)}` : ''}`);

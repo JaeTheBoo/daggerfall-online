@@ -71,6 +71,8 @@ export function createHomeFeed(options) {
         rec.m = ev.m;
       }
     } else if (ev.k === 'join' || ev.k === 'leave') rec.n = ev.n;
+    // the worn set the seat's room judged, for its home to lay on the save (seatWear.js)
+    else if (ev.k === 'wear') Object.assign(rec, { worn: ev.worn.map((/** @type {[string, number]} */ [u, s]) => [u, s]), n: ev.n });
     else if (ev.k === 'kill') {
       rec.t = ev.t;
       rec.l = ev.l;

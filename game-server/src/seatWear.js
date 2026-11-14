@@ -1,0 +1,154 @@
+// What a seat's character wears, held by the server (src/systems/wearLaw.js). Its page tells each worn set as it
+// changes (`wear`, src/net/gsWear.js). The server judges it on the sheet it holds, the character's own copy, and lays it
+// there at once, so the next roll in every direction reads it: the blow's weapon, the guard against a foe's blow and
+// spell, the attributes and resistances of what is worn. Its home hears the set through the feed, so the save agrees,
+// and the room's other seats are told what the character wears now, read off the copy. A set that names a piece the
+// sheet does not hold yet (bought or taken a moment ago) waits while the record is read again; past WEAR_WAIT_MS it is
+// refused, and the page lays the server's set back.
+import { wearVerdict, wornPieces, layWorn, wornOf } from '../../src/systems/wearLaw.js';
+import { kitOf, GS_WEAR_WHY, GS_KITS_MAX } from '../../src/net/gsWear.js';
+import { EQUIP_SLOTS, equipTableOf } from '../../src/systems/equip.js';
+import { wearLayer } from './seatLayer.js';
+
+/** How long a set naming a piece the sheet does not hold waits for the record read again before it is refused. */
+export const WEAR_WAIT_MS = 8000;
+/** While it waits, the record is asked again this often. */
+export const WEAR_REREAD_MS = 1000;
+
+/**
+ * The seat's wear: the set the server laid last (`held`, null until its page told one), how many it laid (`n`), the
+ * set that waits (`wait`), and what a wait reads with: the clock, the record's read again, the room.
+ * @param {any} seat
+ */
+const stateOf = (seat) => (seat.wear ??= { n: 0, held: null, wait: null, askedAt: -Infinity, laying: false, clock: () => 0, reread: null, room: null });
+
+/**
+ * Opens the seat's wear at its welcome: `clock` the seat's, `reread` its record asked again (seatReread.js), `room` the
+ * room it sits in. The others of the room are told what it wears, and it is told what they wear.
+ * @param {any} seat @param {{ clock: () => number, reread?: (() => unknown) | null, room?: any }} deps
+ */
+export function wearWelcomed(seat, { clock, reread = null, room = null }) {
+  Object.assign(stateOf(seat), { clock, reread, room });
+  kitsTo(seat);
+  kitTold(seat);
+}
+
+/**
+ * A seat's `wear` (gsWear.js readGsWear). A newer one takes the place of one that waits.
+ * @param {any} seat @param {{ q: number, worn: [string, number][] }} wear
+ */
+export function wearAct(seat, wear) {
+  const w = stateOf(seat);
+  w.wait = { q: wear.q, worn: wear.worn, at: w.clock() };
+  judge(seat);
+}
+
+/** The set that waits judged again, as the seat's frames come: laid, refused, or its record asked again. @param {any} seat */
+export function wearPump(seat) {
+  if (seat?.wear?.wait) judge(seat);
+}
+
+/**
+ * The seat's sheet was read afresh (seatLayer.js wearLayer): the set the server holds is laid on it again, as the
+ * record may predate it, and a set that waits is judged on it.
+ * @param {any} seat
+ */
+export function wornAgain(seat) {
+  const w = seat?.wear;
+  if (!w || w.laying || !seat.sheet || seat.sheetFrom !== 'record') return;
+  if (w.held) {
+    lay(seat, wornPieces(seat.sheet, w.held));
+    w.held = wornOf(seat.sheet);
+  }
+  if (w.wait) judge(seat);
+  kitTold(seat);
+}
+
+/**
+ * The pieces in the seat's hands, where the server holds what its page wears: a swing and a shot are rolled with one
+ * of them. Null where it holds no wear of the seat, whose record's pack then stands (seatHand.js, shots.js).
+ * @param {any} seat @returns {any[] | null}
+ */
+export function wornHands(seat) {
+  if (!seat?.wear?.held || seat.sheetFrom !== 'record' || !seat.sheet) return null;
+  const table = equipTableOf(seat.sheet);
+  return [table[EQUIP_SLOTS.RightHand], table[EQUIP_SLOTS.LeftHand]].filter(Boolean);
+}
+
+/** The seat left: the others of its room are told the server tells of it no more. @param {any} seat */
+export function wearLeft(seat) {
+  if (!seat?.wear?.room || !seat.rid) return;
+  for (const other of seat.wear.room.players?.values() ?? []) if (other !== seat && !other.left) other.send?.({ t: 'kit', k: [[seat.rid, null]] });
+}
+
+/** The set that waits, judged on the sheet now. @param {any} seat */
+function judge(seat) {
+  const w = seat.wear;
+  const act = w.wait;
+  const nowMs = w.clock();
+  if (seat.sheetFrom !== 'record' || !seat.sheet) return waited(seat, act, nowMs, 'unread');
+  const v = wearVerdict(seat.sheet, act.worn);
+  if (!v.ok && v.why === 'unheld') return waited(seat, act, nowMs, 'unheld');
+  w.wait = null;
+  if (!v.ok) return refuse(seat, act, v.why);
+  lay(seat, v.bySlot);
+  w.held = act.worn;
+  w.n++;
+  seat.send?.({ t: 'worn', q: act.q, ok: 1 });
+  // the home lays the set on the save it holds (server/src/characterHome.js), so the next room reads it
+  seat.events?.onEvent({ ci: seat.ci, k: 'wear', worn: act.worn.map(([u, s]) => [u, s]), n: seat.nonce });
+  kitTold(seat);
+}
+
+/**
+ * A set the sheet cannot judge yet: its record is not read, or it names a piece the record does not hold. It waits,
+ * the record asked again each WEAR_REREAD_MS, and is refused past WEAR_WAIT_MS. A seat with no realm character has no
+ * record to wait for.
+ */
+function waited(seat, act, nowMs, why) {
+  const w = seat.wear;
+  if (nowMs - act.at >= WEAR_WAIT_MS || !seat.ci) {
+    w.wait = null;
+    return refuse(seat, act, why);
+  }
+  if (seat.sheetFrom === 'record' && w.reread && nowMs - w.askedAt >= WEAR_REREAD_MS) {
+    w.askedAt = nowMs;
+    Promise.resolve(w.reread()).catch(() => null);
+  }
+}
+
+/** A set refused: the page is told why, and the set the server holds, which it lays back. */
+function refuse(seat, act, why) {
+  const worn = seat.sheet ? wornOf(seat.sheet) : [];
+  seat.send?.({ t: 'worn', q: act.q, ok: 0, why: Math.max(0, GS_WEAR_WHY.indexOf(why)), worn });
+  seat.log?.(`wear: ${seat.name} in ${seat.roomKey} was refused a worn set (${why})`);
+}
+
+/** A set laid on the seat's sheet, and the online layer laid again over it: a piece's Endurance moves the layer's health. */
+function lay(seat, bySlot) {
+  const w = seat.wear;
+  if (!layWorn(seat.sheet, bySlot)) return;
+  w.laying = true;
+  try {
+    wearLayer(seat);
+  } finally {
+    w.laying = false;
+  }
+}
+
+/** What `seat` wears, read off its copy, for the others of its room. Only a record's sheet is a character's. @param {any} seat */
+export function kitTold(seat) {
+  const room = seat.wear?.room;
+  if (!room || !seat.rid || seat.sheetFrom !== 'record' || !seat.sheet) return;
+  const frame = { t: 'kit', k: [[seat.rid, kitOf(seat.sheet)]] };
+  for (const other of room.players?.values() ?? []) if (other !== seat && !other.left) other.send?.(frame);
+}
+
+/** What each other seat of the room wears, told to `seat`, GS_KITS_MAX characters a frame. */
+function kitsTo(seat) {
+  const room = seat.wear?.room;
+  if (!room) return;
+  const rows = [];
+  for (const other of room.players?.values() ?? []) if (other !== seat && !other.left && other.rid && other.sheetFrom === 'record' && other.sheet) rows.push([other.rid, kitOf(other.sheet)]);
+  for (let i = 0; i < rows.length; i += GS_KITS_MAX) seat.send?.({ t: 'kit', k: rows.slice(i, i + GS_KITS_MAX) });
+}

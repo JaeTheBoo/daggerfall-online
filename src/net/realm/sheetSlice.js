@@ -40,14 +40,42 @@ export function sheetSliceOf(entity) {
  */
 export function sheetFrameOk(m) {
   if (!record(m) || !Number.isSafeInteger(m.q) || m.q < 0 || !Number.isSafeInteger(m.n) || m.n < 0) return false;
-  if (!Array.isArray(m.worn) || m.worn.length > SHEET_WORN_MAX || !Array.isArray(m.fx) || m.fx.length > SHEET_FX_MAX)
-    return false;
-  const pairs = m.worn.every(
+  if (!Array.isArray(m.fx) || m.fx.length > SHEET_FX_MAX) return false;
+  if (!wornPairsOk(m.worn)) return false;
+  return m.fx.every(record) && JSON.stringify(m.fx).length <= SHEET_FX_BYTES;
+}
+
+/** Whether `worn` is a list of worn pieces, each `[id, slot]`, within SHEET_WORN_MAX, no id twice. @param {unknown} worn */
+export function wornPairsOk(worn) {
+  if (!Array.isArray(worn) || worn.length > SHEET_WORN_MAX) return false;
+  const pairs = worn.every(
     (/** @type {any} */ w) =>
       Array.isArray(w) && w.length === 2 && typeof w[0] === 'string' && PIECE_UID_RE.test(w[0]) && slot(w[1]),
   );
-  if (!pairs || new Set(m.worn.map((/** @type {any} */ w) => w[0])).size !== m.worn.length) return false;
-  return m.fx.every(record) && JSON.stringify(m.fx).length <= SHEET_FX_BYTES;
+  return pairs && new Set(worn.map((/** @type {any} */ w) => w[0])).size === worn.length;
+}
+
+/** Whether `worn` is a worn set a game server judged: the pairs, and no slot twice either. @param {unknown} worn */
+export const wornListOk = (worn) =>
+  wornPairsOk(worn) && new Set(/** @type {any[]} */ (worn).map((w) => w[1])).size === /** @type {any[]} */ (worn).length;
+
+/**
+ * `save` with worn set `worn` laid on it, in place: each piece of the pack that carries an id is worn in the slot the
+ * set names, or not worn; a piece with no id is left as it stands. Answers whether anything moved.
+ * @param {any} save @param {[string, number][]} worn
+ */
+export function wornApplied(save, worn) {
+  if (!record(save)) return false;
+  const at = new Map(worn);
+  let moved = false;
+  for (const it of Array.isArray(save.items) ? save.items : []) {
+    if (!record(it) || typeof it.uid !== 'string' || !PIECE_UID_RE.test(it.uid)) continue;
+    const slotNow = at.get(it.uid) ?? null;
+    if ((it.equipSlot ?? null) === slotNow) continue;
+    it.equipSlot = slotNow;
+    moved = true;
+  }
+  return moved;
 }
 
 /**
@@ -57,15 +85,7 @@ export function sheetFrameOk(m) {
  */
 export function sheetApplied(save, slice) {
   if (!record(save)) return false;
-  const worn = new Map(slice.worn);
-  let moved = false;
-  for (const it of Array.isArray(save.items) ? save.items : []) {
-    if (!record(it) || typeof it.uid !== 'string' || !PIECE_UID_RE.test(it.uid)) continue;
-    const at = worn.get(it.uid) ?? null;
-    if ((it.equipSlot ?? null) === at) continue;
-    it.equipSlot = at;
-    moved = true;
-  }
+  let moved = wornApplied(save, slice.worn);
   if (JSON.stringify(save.activeEffects ?? []) !== JSON.stringify(slice.fx)) {
     save.activeEffects = slice.fx;
     moved = true;
