@@ -151,3 +151,32 @@ test('play tour: a dungeon left for seventy seconds is dropped and built again w
   assert.deepEqual(claims.filter((c) => c.at > bot.claims[0].at && !(c.verdict?.granted > 0)).map(claimLine), [], `every piece left on it was granted\n${story(stage, bot)}`);
   honest(t, stage);
 });
+
+test('play tour: a blow that fells a held foe as the socket closes leaves the foe dead for the page that joins again', { skip: skip || 'fault: a held foe felled as its page’s socket closes stands again whole for the page that joins again, and its body’s loot is carried and never asked for', timeout: 240_000 }, async (t) => {
+  const stage = await staged(t, { heldSwings: 'server' });
+  const bot = await stage.enter({ name: NAMES.fighter, room: CELL, character: { kind: 'fighter' }, home: CELL_HOME });
+  const here = bot.at();
+  const orc = await heldFoe(stage, bot, { m: ORC, at: [here[0] - 1.6, here[1], here[2]], leads: 'stay' });
+  const max = orc.max;
+  await stage.tick(20);
+  stage.serverFoe(CELL, orc.key).entity.health = 1;
+  // the blade's blows go up until one is rolled a hit, and the socket closes before the page hears of it
+  const kills = () => stage.events.filter((ev) => ev.k === 'kill').length;
+  for (let k = 0; k < 12 && !kills(); k++) {
+    bot.lastSwing = -Infinity;
+    assert.ok(bot.swingAt(orc.key, stage.clock.now), 'the blow went up');
+    bot.link.flush(stage.clock.now + 1);
+    await bot.link.sync();
+    if (!kills()) await stage.tick(2);
+  }
+  assert.equal(kills(), 1, 'the server felled the orc by the blow');
+  assert.equal(orc.dead, false, 'and the page has not heard of it');
+  await stage.drop(bot);
+  await stage.tick(40);
+  await stage.knock(bot);
+  await stage.until(() => orc.i != null && orc.health != null, 200);
+  await stage.tick(20);
+  const carried = stage.seat(bot).events.carry.foes ?? [];
+  t.diagnostic(`after the join the page's orc is x${orc.i}: dead ${orc.dead}, health ${orc.health} of ${max}; the character still carries ${carried.length} of its foes (${carried.map((e) => (e.dead ? 'a body' : 'a foe')).join(', ')}); kills its home heard ${kills()}`);
+  assert.equal(orc.dead, true, 'the orc the server felled lies dead for the page that joined again');
+});

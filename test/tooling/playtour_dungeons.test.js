@@ -24,10 +24,11 @@ const UNASKED = /took a held foe's blow its page did not ask for/;
 const sum = (did) => Object.values(did).reduce((n, v) => n + v, 0);
 
 /**
- * One kind's delve of `room`, hunting the foes of `species` first. Plays for `ms`, hunts on when nothing is in
- * sight, loots the bodies it leaves. Answers what it did and what came at it.
+ * One kind's delve of its room, hunting the foes of `species` first. Plays for `ms`, hunts on when nothing is in
+ * sight, loots the bodies it leaves. With `stands` it first stands that many ticks by its first foe with its
+ * hands down. Answers what it did and what came at it.
  */
-async function delve(t, stage, bot, species, ms) {
+async function delve(t, stage, bot, species, ms, stands = 0) {
   const kind = bot.kind;
   const did = {};
   const taken = [];
@@ -48,6 +49,13 @@ async function delve(t, stage, bot, species, ms) {
   };
   const first = next();
   assert.ok(first && recallTo(stage, bot, first, HUNT_M[kind]), `a foe of the dungeon stands where the ${kind} can be placed by it`);
+  // it stands a while with its hands down first, as a player who has just come round a corner: the foes act first
+  if (stands) {
+    const brain = bot.brain;
+    bot.brain = null;
+    await stage.tick(stands);
+    bot.brain = brain;
+  }
   const bodyNear = () => [...bot.foes].find(([key, f]) => !f.xs && f.d && !tried.has(key) && bot.farOf(key) < 12 && Math.abs(f.feet[1] - bot.at()[1]) < 1.5 && bot.sees(key) && !bot.hostile((k) => bot.farOf(k) < 6 && bot.sees(k)).length);
   const until = stage.clock.now + ms;
   while (stage.clock.now < until && bot.alive) {
@@ -153,7 +161,7 @@ for (const kind of KIND_NAMES) {
     const stage = await staged(t, { heldSwings: 'server' });
     const bot = await stage.enter({ name: NAMES[kind], room: ARCHERS_TOWER, character: { kind, health: 900 } });
     await stage.tick(20);
-    const got = await delve(t, stage, bot, ARCHERS, 60_000);
+    const got = await delve(t, stage, bot, ARCHERS, 60_000, 160);
     assert.ok(sum(got.did) >= 6, `the ${kind} fought: ${JSON.stringify(got.did)}\n${story(stage, bot)}`);
     assert.ok(bot.harms.some((h) => h.arrow), `an archer's shaft came at the ${kind} by its own brain\n${story(stage, bot)}`);
     const claims = got.taken.flatMap(([, list]) => list);

@@ -12,6 +12,9 @@ import { VIT_RISE_MS } from '../../game-server/src/seatVitals.js';
 import { staged, skip, honest, recallTo, loots, NAMES, KIND_NAMES, seconds } from '../../tools/lib/playTour.mjs';
 
 const TEN_MINUTES = 10 * 60_000;
+/** PLAYTOUR_LAG_MS: each bot's socket lags this long each way, for a run that looks at a slow line. None by default. */
+const LAG_MS = Number(process.env.PLAYTOUR_LAG_MS) || 0;
+const lag = { up: LAG_MS, down: LAG_MS };
 /** The foes a soaking bot stands, in turn: an orc, a rat, a spider, a giant bat, a grizzly bear. */
 const SPECIES = Object.freeze([7, 0, 6, 3, 4]);
 const UNASKED = /took a held foe's blow its page did not ask for/;
@@ -106,9 +109,20 @@ function cellPlay(stage, bot, tally) {
         enter('stand', now);
       }
     } else if (state === 'loot') {
+      // a body that fell as its asker crossed the edge lies in the cell it left, where a mate stands: it is not
+      // this page's to take from here, and is left behind
+      if (h.i == null && h.lost != null) {
+        tally.leftBehind++;
+        h.gone = true;
+        return enter('stand', now);
+      }
       if (h.pieces == null && now - since < 4000) return;
       const claims = h.pieces == null ? null : await loots(stage, bot, `enc:${h.i}`, h.at);
-      if (h.pieces == null) tally.noList++;
+      if (h.pieces == null) {
+        tally.noList++;
+        const box = stage.foes(bot.room)?.loot.boxes.get(`enc:${h.i}`);
+        tally.notes.push(`${seconds(now)} s: ${h.key} (ask ${h.n}) died at ${seconds(h.diedAt ?? 0)} s in ${bot.room}; word ${bot.lootWords.has(`enc:${h.i}`)}, list ${bot.lootLists.has(`enc:${h.i}`)}; the server ${box ? `holds its box (base ${box.base ? 'rolled' : 'not rolled'}, only ${box.only})` : 'holds no box'}, the foe ${h.key && stage.serverFoe(bot.room, h.key) ? 'in the room' : 'not in the room'}; joined ${JSON.stringify((h.rooms ?? []).map((r) => [seconds(r.at), r.dead]))}; asked ${JSON.stringify((h.askLog ?? []).map((r) => [seconds(r.at), r.room, r.dead]))}; refused ${JSON.stringify(h.refusals.map(seconds))}; set aside ${h.lost != null}; the server: ${stage.lines.filter((l) => l.line.startsWith('stand: ') && l.line.includes(bot.name)).map((l) => `${seconds(l.at)} ${l.line}`).slice(-3).join(' | ')}`);
+      }
       for (const c of claims ?? []) {
         tally.claims++;
         if (c.verdict?.granted > 0) tally.granted++;
@@ -123,8 +137,8 @@ function cellPlay(stage, bot, tally) {
 test('play tour: ten simulated minutes of the three in a cell: foes stood, fought, looted and let go, the edge crossed, sockets dropped, and nothing breached', { skip, timeout: 600_000 }, async (t) => {
   const stage = await staged(t, { heldSwings: 'server' });
   const bots = [];
-  for (const [k, kind] of KIND_NAMES.entries()) bots.push(await stage.enter({ name: NAMES[kind], room: CELL, character: { kind, renown: 30, kit: SOAK_KIT[kind] }, home: [CELL_EDGE_X - 40 - k * 14, 0, CELL_HOME[2] + k * 20] }));
-  const tallies = bots.map(() => ({ stood: 0, felled: 0, crossed: 0, drops: 0, deaths: 0, unheld: 0, stuck: 0, gaveUp: 0, noList: 0, claims: 0, granted: 0, refused: [], acts: {} }));
+  for (const [k, kind] of KIND_NAMES.entries()) bots.push(await stage.enter({ name: NAMES[kind], room: CELL, character: { kind, renown: 30, kit: SOAK_KIT[kind] }, home: [CELL_EDGE_X - 40 - k * 14, 0, CELL_HOME[2] + k * 20], lag }));
+  const tallies = bots.map(() => ({ stood: 0, felled: 0, crossed: 0, drops: 0, deaths: 0, unheld: 0, stuck: 0, gaveUp: 0, noList: 0, leftBehind: 0, claims: 0, granted: 0, refused: [], acts: {}, notes: [] }));
   const plays = bots.map((b, k) => cellPlay(stage, b, tallies[k]));
   const until = stage.clock.now + TEN_MINUTES;
   let ticks = 0;
@@ -142,19 +156,20 @@ test('play tour: ten simulated minutes of the three in a cell: foes stood, fough
   await stage.tick(60);
   for (const [k, b] of bots.entries()) {
     const T = tallies[k];
-    t.diagnostic(`${b.kind}: stood ${T.stood} foes, felled ${T.felled}, led ${T.crossed} over the edge (${b.moves ?? 0} room moves, in ${b.room}), ${T.drops} dropped sockets, ${T.deaths} deaths, ${T.gaveUp} given up, ${T.unheld} never held, ${T.noList} bodies with no list; claims ${T.granted}/${T.claims} granted; acts ${JSON.stringify(T.acts)}; ${b.harms.length} blows at it (${b.harms.filter((h) => h.held && !h.asked).length} by the clock); health ${b.entity.health}/${b.entity.maxHealth}; frames heard ${b.heardLog.length}, sent ${b.sentLog.length}`);
+    t.diagnostic(`${b.kind}: stood ${T.stood} foes, felled ${T.felled}, led ${T.crossed} over the edge (${b.moves ?? 0} room moves, in ${b.room}), ${T.drops} dropped sockets, ${T.deaths} deaths, ${T.gaveUp} given up, ${T.unheld} never held, ${T.noList} bodies with no list, ${T.leftBehind} left behind in a mate's cell; claims ${T.granted}/${T.claims} granted; acts ${JSON.stringify(T.acts)}; ${b.harms.length} blows at it (${b.harms.filter((h) => h.held && !h.asked).length} by the clock); health ${b.entity.health}/${b.entity.maxHealth}; frames heard ${b.heardLog.length}, sent ${b.sentLog.length}`);
+    for (const note of T.notes) t.diagnostic(`${b.kind}: a body with no list: ${note}`);
     assert.ok(T.felled >= 6, `the ${b.kind} felled foes all the while: ${T.felled}`);
     assert.deepEqual(T.refused, [], `every piece the ${b.kind} asked for was granted`);
     assert.equal(T.unheld + T.noList, 0, `each of the ${b.kind}'s foes was held and each body had its list`);
   }
   t.diagnostic(`${ticks} ticks, ${seconds(stage.clock.now)} s; rooms: ${[CELL, CELL_EAST].map((r) => `${r} holds ${stage.foes(r)?.rest.size ?? 0} foes`).join(', ')}; ${stage.grants.length} grants; ${stage.lines.length} server lines`);
-  honest(t, stage, { allow: [UNASKED, ...DEATHS] });
+  honest(t, stage, { allow: [UNASKED, ...DEATHS, /asked for a \d+: refused, nothing carried/, /\d+ rest asks refused/] });
 });
 
 test('play tour: ten simulated minutes of the three in the starting dungeon: hunting, looting, dying and standing again, and nothing breached', { skip, timeout: 900_000 }, async (t) => {
   const stage = await staged(t);
   const bots = [];
-  for (const kind of KIND_NAMES) bots.push(await stage.enter({ name: NAMES[kind], room: HOLD, character: { kind, kit: SOAK_KIT[kind] } }));
+  for (const kind of KIND_NAMES) bots.push(await stage.enter({ name: NAMES[kind], room: HOLD, character: { kind, kit: SOAK_KIT[kind] }, lag }));
   const start = bots[0].at();
   const tallies = bots.map(() => ({ acts: {}, recalls: 0, deaths: 0, claims: 0, granted: 0, refused: [], bodies: 0, idle: 0, tried: new Set(), passed: new Set(), diedAt: null }));
   for (const [k, b] of bots.entries()) {

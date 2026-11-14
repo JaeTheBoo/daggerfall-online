@@ -395,6 +395,8 @@ export async function openStage({ arena2, heldSwings = 'server', foeSpells = 'se
         const a = (k / 16) * Math.PI * 2;
         const p = floorLanding(collider, [feet[0] + Math.sin(a) * metres, feet[1] + 0.4, feet[2] + Math.cos(a) * metres]);
         if (!p || Math.abs(p[1] - feet[1]) > 0.6) continue;
+        // a landing with nothing under it is the air over a pit: no body is placed there
+        if (!(collider.raycast([p[0], p[1] + 0.3, p[2]], [0, -1, 0], 0.9) < 0.9)) continue;
         const from = [p[0], p[1] + 1, p[2]];
         const to = [feet[0] - from[0], feet[1] + 1 - from[1], feet[2] - from[2]];
         const len = Math.hypot(to[0], to[1], to[2]);
