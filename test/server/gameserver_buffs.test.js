@@ -30,6 +30,9 @@ test('buffs: a record raises no attribute by what its save told: a Fortify, a ra
   assert.equal(liveStat(sheet, 'strength'), base - 3, 'the drain stands, the forged gains do not');
   assert.equal(liveStat(sheet, 'agility'), liveStat(plain, 'agility') - 5, 'a poison\'s loss stands');
   assert.equal(toldOff({ activeEffects: [{ kind: 'artifact', statMods: { strength: 20 } }, { kind: 'disease', statMaxMods: { luck: 9 } }] }), 2);
+  const told = { activeEffects: [{ kind: 'disease', statMaxMods: { luck: 9 }, statMods: { luck: -2 } }] };
+  toldOff(told);
+  assert.deepEqual(told.activeEffects, [{ kind: 'disease', statMods: { luck: -2 } }], 'a raised ceiling is taken off the entry it rode, its loss kept');
 });
 
 test('buffs: a Fortify the seat cast on itself stands on its sheet, ends with its rounds, and goes with it to its next room', { skip }, async () => {

@@ -43,7 +43,7 @@ test('hand: a melee hit names the piece its swing struck with, its id where it h
 });
 
 test('hand: the blow rolls with the named piece the record\'s pack holds, by id or by kind and metal; anything else rolls the record\'s hand', () => {
-  const { seat, iron, silver } = armed();
+  const { seat, iron, silver, bow } = armed();
   const hand = (/** @type {any} */ part) => readGsHit({ t: 'hit', i: 0, kind: 'melee', ...part }).hand;
   assert.equal(handWeapon(seat, hand(hitHand(silver)), iron), silver, 'the silver blade drawn since the read');
   assert.equal(handWeapon(seat, hand({ w: [WEAPONS.Longsword, WEAPON_MATERIALS.Silver] }), iron), silver, 'by its kind and metal where it has no id');
@@ -51,6 +51,8 @@ test('hand: the blow rolls with the named piece the record\'s pack holds, by id 
   assert.equal(handWeapon(seat, hand({ w: [WEAPONS.Longsword, WEAPON_MATERIALS.Daedric] }), iron), iron, 'a piece the pack does not hold rolls nothing new');
   assert.equal(handWeapon(seat, hand({ w: [WEAPONS.Short_Bow, WEAPON_MATERIALS.Silver] }), iron), iron, 'nor does a bow, which strikes no melee blow');
   assert.equal(handWeapon(seat, hand({ w: [WEAPONS.Dagger, 0], u: 'fedcba9876543210' }), iron), iron, 'nor an id the pack does not hold');
+  bow.uid = 'aaaabbbbccccdddd';
+  assert.equal(handWeapon(seat, hand({ w: [WEAPONS.Short_Bow, WEAPON_MATERIALS.Silver], u: bow.uid }), iron), iron, 'nor a bow the pack holds, named by its id');
   assert.equal(handWeapon(seat, hand({ bh: 1 }), iron), null, 'the bare hand is a fist');
   const wraps = { ...createWeapon(WEAPONS.Dagger, 0, () => 0.5), templateIndex: HAND_WRAPS_TEMPLATE };
   assert.equal(handWeapon(seat, hand({ bh: 1 }), wraps), wraps, 'or the wraps the record\'s hand holds');
