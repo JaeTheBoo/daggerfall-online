@@ -43,8 +43,10 @@ found by the firings before, then tiers found, told and the board kept. Each ste
 Discord refuses never keeps the others from running, its words are kept in `discord_state` ('rank_error'), and the
 firing is counted failed in the clock's metrics:
 
-- **Told.** New tiers are posted in the market channel (`DISCORD_MARKET_CHANNEL`), a few to a post: "**Ann**
-  reached **Pathfinder** (100 hours played)." No one is pinged. A banned player is not named.
+- **Told.** Off: `DISCORD_RANK_TOLD` is "off", so no tier-up is posted and a tier found is kept as told
+  (`0225_rank_told_quiet.sql` kept the backlog so). Set "on", new tiers are posted in the market channel
+  (`DISCORD_MARKET_CHANNEL`), a few to a post: "**Ann** reached **Pathfinder** (100 hours played)." No one is pinged.
+  A banned player is not named.
 - **Roles.** A linked player is given the tier role on each track (`rank_roles`), and the lower one the bot gave
   is taken back, as is one on a track where the account holds no tier now. Up to 50 members a firing
   (`RANK_ROLES_MAX`); a refusal from Discord, such as a rate limit, waits for the next firing. The bot finds each role
@@ -79,6 +81,7 @@ in every complete language, and its glyph label on the account card.
 
 - A tier is kept for good, whatever the thresholds become (the owner).
 - Only silver sold to other players counts for the market (the owner).
+- No tier-up posts in the market channel: the pinned board alone (the owner).
 - No post pings anyone; LOOT-GATE holds for every post.
 
 ## Daggerfall Unity

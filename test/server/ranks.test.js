@@ -28,7 +28,7 @@ const rid = () => `r${++rids}`;
 
 async function stand(extra = {}) {
   // the market's small amounts the cases below are written in; the live ones are the config's (ranks_game.test.js)
-  const r = await pdaRig({ DISCORD_MARKET_CHANNEL: MARKET, RANK_MARKET_SILVER: '10000,100000,1000000', ...extra });
+  const r = await pdaRig({ DISCORD_MARKET_CHANNEL: MARKET, RANK_MARKET_SILVER: '10000,100000,1000000', DISCORD_RANK_TOLD: 'on', ...extra });
   r.raw.prepare("INSERT INTO discord_state (key, value, at) VALUES ('guild', ?, 0)").run(GUILD);
   const now = r.nowS();
   const sale = (seller, total, { at = now - 600, currency = 'marks', buyer = null, region = 0 } = {}) =>
@@ -343,4 +343,22 @@ test('RANKS: Discord refusing the tier roles is said - its status and code in th
   assert.match(r.raw.prepare("SELECT value FROM discord_state WHERE key = 'rank_error'").get().value, /403 50001/);
   const made = fakeDiscord({ [`GET /guilds/${GUILD}/roles`]: [], [`POST /guilds/${GUILD}/roles`]: { status: 400, json: { message: 'Maximum number of guild roles reached (250)', code: 30005 } } });
   await assert.rejects(rankHour({ ...r.ctx(), fetchFn: made.fetchFn }, r.env, made.fetchFn), /refused to make the Peddler role \(400 30005\)/);
+});
+
+test('RANKS: with DISCORD_RANK_TOLD off - the config\'s word - no tier-up is posted in the market channel and a tier found is kept as told; the roles and the pinned board go on (mutants: the switch unread, the tier left untold)', async () => {
+  const r = await stand({ DISCORD_RANK_TOLD: 'off' });
+  const p = await r.linked('Vale');
+  r.sale(p.id, 12_000);
+  const d = fakeDiscord({ [`GET /guilds/${GUILD}/roles`]: [] });
+  await rankHour({ ...r.ctx(), fetchFn: d.fetchFn }, r.env, d.fetchFn);
+  await rankHour({ ...r.ctx(), fetchFn: d.fetchFn }, r.env, d.fetchFn);
+  assert.deepEqual({ ...r.tier(p.id, 'market') }, { tier: 1, told: 1 });
+  const posts = d.called('POST', `/channels/${MARKET}/messages`).map((c) => JSON.stringify(c.payload));
+  assert.ok(!posts.some((said) => /reached/.test(said)), 'no tier-up post');
+  assert.equal(d.called('PUT', `/channels/${MARKET}/pins/`).length, 1, 'the board still pinned');
+  assert.equal(r.raw.prepare('SELECT COUNT(*) AS n FROM rank_roles').get().n, 1, 'the role still given');
+  assert.match(readFileSync(new URL('../../server-account/wrangler.toml', import.meta.url), 'utf8'), /^DISCORD_RANK_TOLD = "off"$/m);
+  r.raw.prepare('UPDATE rank_tiers SET told = 0').run();
+  r.raw.exec(readFileSync(new URL('../../server-account/migrations/0225_rank_told_quiet.sql', import.meta.url), 'utf8'));
+  assert.equal(r.raw.prepare('SELECT COUNT(*) AS n FROM rank_tiers WHERE told = 0').get().n, 0, 'the backlog kept as told (0225)');
 });

@@ -48,6 +48,9 @@ const SOLD = `SELECT seller AS p, total AS s FROM market_sales WHERE at > ?1 AND
 const FIRST_SOLD = `SELECT MIN(t) AS t FROM (SELECT MIN(at) AS t FROM market_sales WHERE currency = 'marks'
   UNION ALL SELECT MIN(at) FROM market_fills UNION ALL SELECT MIN(closed_at) FROM market_auctions WHERE state = 'sold')`;
 
+/** Whether tier-ups are posted in the market channel: only while DISCORD_RANK_TOLD is 'on'. Off, a tier found is kept
+ *  as told and the channel holds the pinned board alone. @param {any} env */
+export const rankToldOn = (env) => String(env?.DISCORD_RANK_TOLD ?? '').trim() === 'on';
 /** The channel the board and the tier-ups go to, or null. @param {any} env */
 export const marketChannel = (env) => {
   const channel = String(env?.DISCORD_MARKET_CHANNEL ?? '').trim();
@@ -144,7 +147,7 @@ export async function findTiers(ctx, env, live) {
  */
 export async function tellTiers(ctx, env, fetchFn) {
   const channel = marketChannel(env);
-  if (!channel || !botOn(env)) return 0;
+  if (!channel || !botOn(env) || !rankToldOn(env)) return 0;
   const rows =
     (
       await ctx.db
@@ -379,7 +382,7 @@ export async function rankHour(ctx, env, fetchFn) {
   /** @type {Array<[string, () => Promise<number>]>} */
   const steps = [
     ['roles', () => giveRoles(ctx, env, fetchFn)],
-    ['tiers', async () => findTiers(ctx, env, await countSales(ctx))],
+    ['tiers', async () => findTiers(ctx, env, (await countSales(ctx)) && rankToldOn(env))],
     ['told', () => tellTiers(ctx, env, fetchFn)],
     ['board', () => keepBoard(ctx, env, fetchFn)],
   ];
