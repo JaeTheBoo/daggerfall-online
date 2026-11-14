@@ -3644,7 +3644,12 @@
   ]
  },
  "cast": {
-  "3a14bdcde2af": []
+  "3a14bdcde2af": [
+   "casual_cloak_hooded_drape",
+   "day_gown",
+   "loincloth",
+   "sash"
+  ]
  },
  "charm": {
   "0cc864e4da90": [
@@ -4543,7 +4548,9 @@
  },
  "crouch": {},
  "crouch_idle": {
-  "3bc6cf8d38e3": [],
+  "3bc6cf8d38e3": [
+   "casual_cloak_hooded_drape"
+  ],
   "b7c211ab252a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4585,7 +4592,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -5114,7 +5120,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -5600,7 +5605,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "dc5e78406fe3": []
+  "dc5e78406fe3": [
+   "casual_cloak_hooded_drape"
+  ]
  },
  "dance": {
   "b873871fa881": [
@@ -10325,7 +10332,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -10805,7 +10811,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9af2daff6bd5": []
+  "9af2daff6bd5": [
+   "casual_cloak_hooded_drape"
+  ]
  },
  "hurt_bow": {
   "a29acd541ab9": [
@@ -11224,7 +11232,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -11499,7 +11506,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "61c35fddce1a": []
+  "61c35fddce1a": [
+   "casual_cloak_hooded_drape"
+  ]
  },
  "idle": {
   "e81f46247c88": [
@@ -12754,7 +12763,9 @@
   ]
  },
  "jump": {
-  "9f690b1c6519": [],
+  "9f690b1c6519": [
+   "casual_cloak_hooded_drape"
+  ],
   "eb958f774ad1": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12796,7 +12807,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -17648,7 +17658,9 @@
   ]
  },
  "run": {
-  "4bbb666f31da": [],
+  "4bbb666f31da": [
+   "casual_cloak_hooded_drape"
+  ],
   "738274711a35": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17690,7 +17702,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -20525,7 +20536,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -20574,7 +20584,6 @@
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -20693,7 +20702,6 @@
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -20760,7 +20768,6 @@
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
-   "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
@@ -20859,7 +20866,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "fe591c07ea2a": []
+  "fe591c07ea2a": [
+   "casual_cloak_hooded_drape",
+   "day_gown",
+   "loincloth",
+   "sash"
+  ]
  },
  "twinmarch": {
   "cc2846b302b9": [
@@ -21228,7 +21240,12 @@
   ]
  },
  "twinslash": {
-  "7e0401a6f902": [],
+  "7e0401a6f902": [
+   "casual_cloak_hooded_drape",
+   "day_gown",
+   "loincloth",
+   "sash"
+  ],
   "a3475be45f7d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21259,7 +21276,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -21308,7 +21324,6 @@
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -21427,7 +21442,6 @@
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -21494,7 +21508,6 @@
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
-   "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
