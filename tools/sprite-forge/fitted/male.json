@@ -3644,7 +3644,13 @@
   ]
  },
  "cast": {
-  "3a14bdcde2af": []
+  "3a14bdcde2af": [
+   "anticlere_surcoat",
+   "fancy_armbands",
+   "peasant_blouse",
+   "toga_drape",
+   "toga_plated"
+  ]
  },
  "charm": {
   "0cc864e4da90": [
@@ -4543,7 +4549,10 @@
  },
  "crouch": {},
  "crouch_idle": {
-  "3bc6cf8d38e3": [],
+  "3bc6cf8d38e3": [
+   "toga_drape",
+   "toga_plated"
+  ],
   "b7c211ab252a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -5036,8 +5045,6 @@
    "tall_boots",
    "tights",
    "toga",
-   "toga_drape",
-   "toga_plated",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -5565,8 +5572,6 @@
    "tall_boots",
    "tights",
    "toga",
-   "toga_drape",
-   "toga_plated",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -5600,7 +5605,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "dc5e78406fe3": []
+  "dc5e78406fe3": [
+   "toga_drape",
+   "toga_plated"
+  ]
  },
  "dance": {
   "b873871fa881": [
@@ -10770,8 +10778,6 @@
    "thunderlock_gilded",
    "tights",
    "toga",
-   "toga_drape",
-   "toga_plated",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -10805,7 +10811,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9af2daff6bd5": []
+  "9af2daff6bd5": [
+   "toga_drape",
+   "toga_plated"
+  ]
  },
  "hurt_bow": {
   "a29acd541ab9": [
@@ -11474,8 +11483,6 @@
    "tall_boots",
    "tights",
    "toga",
-   "toga_drape",
-   "toga_plated",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -11499,7 +11506,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "61c35fddce1a": []
+  "61c35fddce1a": [
+   "toga_drape",
+   "toga_plated"
+  ]
  },
  "idle": {
   "e81f46247c88": [
@@ -12754,7 +12764,10 @@
   ]
  },
  "jump": {
-  "9f690b1c6519": [],
+  "9f690b1c6519": [
+   "toga_drape",
+   "toga_plated"
+  ],
   "eb958f774ad1": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -13247,8 +13260,6 @@
    "tall_boots",
    "tights",
    "toga",
-   "toga_drape",
-   "toga_plated",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -17648,7 +17659,10 @@
   ]
  },
  "run": {
-  "4bbb666f31da": [],
+  "4bbb666f31da": [
+   "toga_drape",
+   "toga_plated"
+  ],
   "738274711a35": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18185,8 +18199,6 @@
    "tall_boots",
    "tights",
    "toga",
-   "toga_drape",
-   "toga_plated",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -20496,7 +20508,6 @@
  },
  "twinguard": {
   "fb9f60730852": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
@@ -20609,7 +20620,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -20743,7 +20753,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -20834,8 +20843,6 @@
    "tall_boots",
    "tights",
    "toga",
-   "toga_drape",
-   "toga_plated",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -20859,7 +20866,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "fe591c07ea2a": []
+  "fe591c07ea2a": [
+   "anticlere_surcoat",
+   "fancy_armbands",
+   "peasant_blouse",
+   "toga_drape",
+   "toga_plated"
+  ]
  },
  "twinmarch": {
   "cc2846b302b9": [
@@ -21228,9 +21241,14 @@
   ]
  },
  "twinslash": {
-  "7e0401a6f902": [],
-  "a3475be45f7d": [
+  "7e0401a6f902": [
    "anticlere_surcoat",
+   "fancy_armbands",
+   "peasant_blouse",
+   "toga_drape",
+   "toga_plated"
+  ],
+  "a3475be45f7d": [
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
@@ -21343,7 +21361,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -21477,7 +21494,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -21568,8 +21584,6 @@
    "tall_boots",
    "tights",
    "toga",
-   "toga_drape",
-   "toga_plated",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
