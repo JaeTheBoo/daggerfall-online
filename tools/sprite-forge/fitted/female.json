@@ -2258,7 +2258,43 @@
   ]
  },
  "bracerun": {
-  "ee813d5095cc": []
+  "ee813d5095cc": [
+   "anticlere_surcoat",
+   "boots_laced",
+   "casual_cloak_drape",
+   "eodoric_drape",
+   "face_elven",
+   "face_hooded_khajiit",
+   "face_knights",
+   "face_mithril",
+   "face_steel",
+   "formal_cloak_drape",
+   "formal_tunic_drape",
+   "gauntlets_ebony",
+   "gauntlets_iron",
+   "gauntlets_mages",
+   "gauntlets_silver",
+   "hair_short_cloaked",
+   "leggings",
+   "plain_robes_drape",
+   "sheath_bow_long_mithril",
+   "sheath_bow_short_ebony",
+   "sheath_crossbow_iron_round",
+   "sheath_crossbow_mithril_buckler",
+   "sheath_crossbow_silver_tower",
+   "sheath_dagger_orcish_l",
+   "sheath_dagger_silver",
+   "sheath_dagger_silver_l",
+   "sheath_staff_elven",
+   "sheath_sword_l",
+   "shirt_short_round",
+   "slung_shield_buckler_elven",
+   "slung_shield_kite_mithril",
+   "slung_shield_tower_iron",
+   "strapless_dress",
+   "strapless_dress_drape",
+   "straps_cross"
+  ]
  },
  "braceshot": {
   "e87747f68c34": [
@@ -8563,7 +8599,40 @@
   ]
  },
  "gunrun": {
-  "dae74c99e4c9": []
+  "dae74c99e4c9": [
+   "anticlere_surcoat",
+   "boots_laced",
+   "casual_cloak_drape",
+   "eodoric_drape",
+   "face_elven",
+   "face_hooded_khajiit",
+   "face_knights",
+   "face_mithril",
+   "face_steel",
+   "formal_cloak_drape",
+   "formal_tunic_drape",
+   "gauntlets_ebony",
+   "gauntlets_iron",
+   "gauntlets_mages",
+   "gauntlets_silver",
+   "hair_short_cloaked",
+   "leggings",
+   "plain_robes_drape",
+   "sheath_bow_long_mithril",
+   "sheath_bow_short_ebony",
+   "sheath_crossbow_iron_round",
+   "sheath_crossbow_mithril_buckler",
+   "sheath_crossbow_silver_tower",
+   "sheath_dagger_silver",
+   "sheath_staff_elven",
+   "shirt_short_round",
+   "slung_shield_buckler_elven",
+   "slung_shield_kite_mithril",
+   "slung_shield_tower_iron",
+   "strapless_dress",
+   "strapless_dress_drape",
+   "straps_cross"
+  ]
  },
  "gunshot": {
   "b4bc1bf069fc": [
@@ -16530,7 +16599,43 @@
   ]
  },
  "pistolrun": {
-  "c8cb06555b83": []
+  "c8cb06555b83": [
+   "anticlere_surcoat",
+   "boots_laced",
+   "casual_cloak_drape",
+   "eodoric_drape",
+   "face_elven",
+   "face_hooded_khajiit",
+   "face_knights",
+   "face_mithril",
+   "face_steel",
+   "formal_cloak_drape",
+   "formal_tunic_drape",
+   "gauntlets_ebony",
+   "gauntlets_iron",
+   "gauntlets_mages",
+   "gauntlets_silver",
+   "hair_short_cloaked",
+   "leggings",
+   "plain_robes_drape",
+   "sheath_bow_long_mithril",
+   "sheath_bow_short_ebony",
+   "sheath_crossbow_iron_round",
+   "sheath_crossbow_mithril_buckler",
+   "sheath_crossbow_silver_tower",
+   "sheath_dagger_orcish_l",
+   "sheath_dagger_silver",
+   "sheath_dagger_silver_l",
+   "sheath_staff_elven",
+   "sheath_sword_l",
+   "shirt_short_round",
+   "slung_shield_buckler_elven",
+   "slung_shield_kite_mithril",
+   "slung_shield_tower_iron",
+   "strapless_dress",
+   "strapless_dress_drape",
+   "straps_cross"
+  ]
  },
  "pistolshot": {
   "6fc7b2d3b303": [
