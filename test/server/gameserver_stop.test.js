@@ -54,7 +54,7 @@ test('stop: every seat on a room worker leaves, and its leave line is written, b
   assert.ok(took < DRAIN_WAIT_MS - 500, `each worker said it was drained, so the stop did not wait out the drain (${took} ms)`);
 });
 
-test('stop: a worker that never answers its drain is ended after the wait', async () => {
+test('stop: a worker that never answers its drain is ended after the wait', { timeout: 5000 }, async () => {
   const posted = [];
   let ended = 0;
   const start = () => ({ on: () => {}, postMessage: (q) => posted.push(...q), terminate: async () => void ended++ });
