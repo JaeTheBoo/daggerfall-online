@@ -13257,7 +13257,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -13511,7 +13510,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c4804f800aa5": []
+  "c4804f800aa5": [
+   "plain_robes_hooded_plated"
+  ]
  },
  "kneel": {
   "e72cb15ce9af": [
@@ -17962,7 +17963,9 @@
   ]
  },
  "run": {
-  "30bc6e933383": [],
+  "30bc6e933383": [
+   "plain_robes_hooded_plated"
+  ],
   "b904bbde61c4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18242,7 +18245,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -20853,7 +20855,9 @@
   ]
  },
  "twinguard": {
-  "3e19303bf16f": [],
+  "3e19303bf16f": [
+   "plain_robes_hooded_plated"
+  ],
   "d52bdea9aef3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21112,7 +21116,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
@@ -21598,7 +21601,9 @@
   ]
  },
  "twinslash": {
-  "0b4c697011a1": [],
+  "0b4c697011a1": [
+   "plain_robes_hooded_plated"
+  ],
   "e2d5a5f28a4a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21857,7 +21862,6 @@
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
-   "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
