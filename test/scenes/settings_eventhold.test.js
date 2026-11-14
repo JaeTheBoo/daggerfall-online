@@ -74,8 +74,10 @@ test('settings, event hold: a raider struck down before the server holds it stan
 test('settings, event hold: a raider retagged after its hold is kept again in the gap while it is asked for anew', async (t) => {
   const S = street(t);
   const f = await S.raider();
+  S.fell(f);
   S.report();
   S.host.stood({ t: 'stood', n: S.asks().at(-1).n, i: 7 });
+  f.entity.health = f.entity.maxHealth;
   S.clock.now += EVENT_HOLD_WAIT_MS * 4;
   f.raidKey = OTHER_RAID;
   S.report();
