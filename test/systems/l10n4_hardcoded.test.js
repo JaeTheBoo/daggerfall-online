@@ -153,7 +153,7 @@ const HARDCODED = {
   'src/net/oneSeat.js': 3,
   'src/net/peer/peerBodies.js': 5,
   'src/net/postLaw.js': 1,
-  'src/net/professionLaw.js': 112,   // FIELD BUGS 2026-10-20h DEX-HIDES: the Wolf Pelt's, the Boar Hide's and the Mudcrab Chitin's names - an item's canonical name is its row's, as the ten hides' are
+  'src/net/professionLaw.js': 113,   // the Fishing Rod's name - an item's canonical name is its row's, as the knife's; FIELD BUGS 2026-10-20h DEX-HIDES: the Wolf Pelt's, the Boar Hide's and the Mudcrab Chitin's names - an item's canonical name is its row's, as the ten hides' are
   'src/net/raid/raidClaims.js': 5,
   'src/net/realm/realmGoldLaw.js': 1,
   'src/net/realm/realmTradeLaw.js': 20,   // RPT1026-MARKET HOLD-SAID: -1, the law's named hold's words through t() (realm.held.lawNamed)
@@ -310,13 +310,13 @@ const HARDCODED = {
   'src/scenes/gate/gatePool.js': 4,
   'src/scenes/gatherHost.js': 10,
   'src/scenes/harbourOffice.js': 35,
-  'src/scenes/herbHost.js': 9,
+  'src/scenes/herbHost.js': 7,
   'src/scenes/hideouts.js': 2,
   'src/scenes/homeYards.js': 7,
   'src/scenes/horseCartPool.js': 7,
   'src/scenes/hostCombat.js': 2,
   'src/scenes/hostMagic.js': 7,
-  'src/scenes/huntHost.js': 10,
+  'src/scenes/huntHost.js': 8,
   'src/scenes/iliacTableGame.js': 59,
   'src/scenes/interior.js': 1,
   'src/scenes/legacyHost.js': 66,
@@ -838,7 +838,7 @@ const HARDCODED = {
   'src/world/outdoors.js': 2,
   'src/world/passiveFish.js': 5,
   'src/tools/floraPlayground.js': 2,   // SKYRIM-FLORA playground: status lines for artists on /2d-playground - never a player's
-  'src/world/eliteGates/pseudoArchives.js': 62,   // +2, the crossbow's two rows (CROSSBOW_ARCHIVE, BOLT_ARCHIVE) - the registry's own words for a developer; +1, the forged crossbows' row (FORGE_CROSSBOW_ARCHIVE) - the registry's own words for a developer; AURUM-CACHES: +1, the coffer's row (AURUM_COFFER_ARCHIVE) - the registry's own words for a developer; FIGUREHEAD: +1, the carvings' pictures' row (FIGUREHEAD_ARCHIVE); AUDIT GUILD-SHOP R2: +1, the guild furniture's row (GUILD_ART_ARCHIVE, moved off the Spire's 38241) - the registry's own words for a developer; DRAGON7: +1, the Aetherbright's row (AETHERBRIGHT_ARCHIVE) - the registry's own words for a developer, as the brass's; DWARVEN-DRAGON: +1, its sprites' row (DWARVEN_DRAGON_ARCHIVE) - the registry's own words for a developer; GHOSTFENCE (AUDIT RED-MOUNTAIN, CI): +1, the Ghostfence's art row (GHOSTFENCE_ARCHIVE) - the registry's own words for a developer; LOCKPICK (main): +1, the Lockpick's picture's row (LOCKPICK_ARCHIVE) - the registry's own words for a developer; AUDIT TESA III (at URBANIZER's merge): +1, the towns' fabric's art row (URBAN_ARCHIVE) - the registry's own words for a developer; KETCH: +1, the Sky-Ketch's art row (KT_ARCHIVE) - the registry's own words for a developer; SKYRIM-FLORA: +1, Skyrim plant flats row (SKYRIM_FLORA_ARCHIVE); TESA10 (at the merge of main into TESA): +1, the capitals' row (CAPITAL_ARCHIVE) - the registry's own words for a developer; PISTOLET: +1, the Dwarven Pistolet's art row (PISTOLET_ARCHIVE) - the registry's own words for a developer; WITCH1: +1, the Witches' Festival's pictures' row (FESTIVAL_ARCHIVE) - the registry's own words for a developer; NAVAL-REFIT: +3, the ship's paint's, her cabin's and her name boards' rows (LIVERY_ARCHIVE, CABIN_ARCHIVE, PLAQUE_ARCHIVE) - the registry's own words for a developer, never a player's; STAR4/STAR7: +2, the star's two archives' rows; STOREFRONT: +1, the Brass Fissure's art row (FISSURE_ARCHIVE) - the registry's own words for a developer
+  'src/world/eliteGates/pseudoArchives.js': 63,   // +1, the gathering's own pictures' row (GATHER_ART_ARCHIVE) - the registry's own words for a developer; +2, the crossbow's two rows (CROSSBOW_ARCHIVE, BOLT_ARCHIVE) - the registry's own words for a developer; +1, the forged crossbows' row (FORGE_CROSSBOW_ARCHIVE) - the registry's own words for a developer; AURUM-CACHES: +1, the coffer's row (AURUM_COFFER_ARCHIVE) - the registry's own words for a developer; FIGUREHEAD: +1, the carvings' pictures' row (FIGUREHEAD_ARCHIVE); AUDIT GUILD-SHOP R2: +1, the guild furniture's row (GUILD_ART_ARCHIVE, moved off the Spire's 38241) - the registry's own words for a developer; DRAGON7: +1, the Aetherbright's row (AETHERBRIGHT_ARCHIVE) - the registry's own words for a developer, as the brass's; DWARVEN-DRAGON: +1, its sprites' row (DWARVEN_DRAGON_ARCHIVE) - the registry's own words for a developer; GHOSTFENCE (AUDIT RED-MOUNTAIN, CI): +1, the Ghostfence's art row (GHOSTFENCE_ARCHIVE) - the registry's own words for a developer; LOCKPICK (main): +1, the Lockpick's picture's row (LOCKPICK_ARCHIVE) - the registry's own words for a developer; AUDIT TESA III (at URBANIZER's merge): +1, the towns' fabric's art row (URBAN_ARCHIVE) - the registry's own words for a developer; KETCH: +1, the Sky-Ketch's art row (KT_ARCHIVE) - the registry's own words for a developer; SKYRIM-FLORA: +1, Skyrim plant flats row (SKYRIM_FLORA_ARCHIVE); TESA10 (at the merge of main into TESA): +1, the capitals' row (CAPITAL_ARCHIVE) - the registry's own words for a developer; PISTOLET: +1, the Dwarven Pistolet's art row (PISTOLET_ARCHIVE) - the registry's own words for a developer; WITCH1: +1, the Witches' Festival's pictures' row (FESTIVAL_ARCHIVE) - the registry's own words for a developer; NAVAL-REFIT: +3, the ship's paint's, her cabin's and her name boards' rows (LIVERY_ARCHIVE, CABIN_ARCHIVE, PLAQUE_ARCHIVE) - the registry's own words for a developer, never a player's; STAR4/STAR7: +2, the star's two archives' rows; STOREFRONT: +1, the Brass Fissure's art row (FISSURE_ARCHIVE) - the registry's own words for a developer
   'src/world/superDungeon/sdDungeon.js': 6,
   'src/world/superDungeon/sdRealm.js': 10,
   'src/world/spawnedDungeons.js': 3,

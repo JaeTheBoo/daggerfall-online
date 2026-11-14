@@ -7,8 +7,8 @@
 // NODE-CLEAR. VEIN-CLEAR kept the veins out of the rock pieces; a patch or a tree stood inside one, glowing, on the compass,
 // where no look reached it. Now a patch inside a piece stands nowhere and a tree claims the nearest flat outside every one
 // (world/terrain/terrainNature.js insideRocks, one home).
-// STEADY-SAID. The steady hand ends when E is let go, and its meter said "hold still" and nothing of the key: a tap of E
-// at a patch ended the act with nothing taken. Now the meter names the key (the Sickle's Use holds it itself, and says none).
+// STEADY-SAID. The Sickle reaps with E held as with attack, and its meter names the key E's start may hold (the Sickle's
+// Use holds it itself, and says none).
 // SEASONAL-EYE. Herbalism 100's Seasonal Eye changes what stands; chosen mid-session it stood nothing again until the next
 // state read or the day's turn, and the patches named herbs the service did not roll. Now a change of it stands them again.
 // NAVAL-E. At sea the net's cast stands in the look, and E cast it where the readout said "E: board her"; now the street
@@ -152,24 +152,24 @@ test('NODE-CLEAR: a patch whose ground is inside a rock piece stands nowhere; a 
   assert.match(read('treeHost.js'), /standTrees\(\{ px, py, day, climate: info\.climate, region: info\.region, confirmed, jungle: info\.jungle === true, forest: entry\.forest \?\? null, rocks: \[\.\.\.\(entry\.rocks \?\? \[\]\), \.\.\.\(near \?\? \[\]\)\] \}\)/, 'and the trees');
 });
 
-test('STEADY-SAID: the steady hand\'s meter names the key E\'s start must hold; started by the Sickle\'s Use, which holds it, it names none (mutants: the key never named)', async () => {
+test('STEADY-SAID: the Sickle\'s meter names the key E\'s start may hold to reap; started by the Sickle\'s Use, which holds it, it names none (mutants: the key never named)', async () => {
   const s = await stage();
   try {
     const patch = { ...s.nodes('herb')[0], tier: 2 };   // a Sickle's patch: the steady hand
     const plan = s.herb.plan(patch, { entity: s.e, rank: () => 100, specs: () => ({ 50: null, 100: null }), keyLabel: () => 'E' });
     const byE = s.herb.start(patch, plan, { entity: s.e, rank: () => 100, keyLabel: () => 'E' });
     assert.equal(byE.act.state.kind, 'steady');
-    assert.equal(byE.label, 'E', 'E started it: E must be held');
+    assert.equal(byE.label, 'E', 'E started it: E held reaps');
     const byUse = s.herb.start(patch, plan, { entity: s.e, rank: () => 100, keyLabel: () => 'E', tool: FT.Sickle });
     assert.deepEqual([byUse.label, byUse.heldByUse], ['', true], 'the Sickle\'s Use holds it: no key to name');
   } finally { s.done(); }
   const hud = createProfHud();
   const meter = () => document.body.querySelector('.prof-meter');
-  const a = createHerbAct({ kind: 'steady', band: 1 });
+  const a = createHerbAct({ kind: 'steady', band: 1, plants: 5 });
   hud.setMeter(a, 'E');
-  assert.match(meter().textContent, /hold E and keep still \(\d+(\.\d)? degrees\)/, 'the key named');
+  assert.match(meter().textContent, /click, or hold E, to reap the plant you look at/, 'the key named');
   hud.setMeter(a, '');
-  assert.match(meter().textContent, /^[^E]*keep still \(\d+(\.\d)? degrees\)/, 'held by the Use: keep still alone');
+  assert.match(meter().textContent, /^the Sickle reaps the plant you look at$/, 'held by the Use: no key to name');
   hud.dispose?.();
 });
 

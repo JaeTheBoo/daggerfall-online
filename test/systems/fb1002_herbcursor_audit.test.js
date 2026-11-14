@@ -198,11 +198,11 @@ test('AUDIT HERB-CURSOR A3/B1: an act\'s hold is let go at the next frame\'s sta
     assert.equal(s.basket(s.nodes('herb')[0]), true);
     s.throwFrame = true;
     let frames = 0;
-    for (; frames < 400 && s.host.acting(); frames++) { s.input = s.act?.state?.spot >= 0 ? { ...NONE, attack: true } : NONE; try { s.host.tick(0.05); } catch { /* world.js's catch */ } }
+    for (; frames < 400 && s.host.acting(); frames++) { s.input = { ...NONE, held: true }; try { s.host.tick(0.05); } catch { /* world.js's catch */ } }
     s.input = NONE;
     assert.equal(s.host.acting(), false, `the search ended (${frames} frames)`);
     try { s.host.tick(0.016); } catch { /* and again */ }
-    assert.deepEqual(s.pointer, ['cursor', 'cursor let go'], 'let go, the HUD still throwing');
+    assert.deepEqual(s.pointer, ['look', 'look let go'], 'let go, the HUD still throwing');
   } finally { s.throwFrame = false; s.done(); }
 });
 
@@ -241,7 +241,7 @@ function streetLadder() {
   };
 }
 
-test('AUDIT HERB-CURSOR B2: the release of the click that found the Basket\'s last glint presses nothing - it pressed the patch\'s lit "Pick" row and played a second act nobody asked for, a harvest and a Sickle\'s wear (pre-existing; the dungeon\'s ladder already asked the act\'s click first) (mutants: the node click before the act\'s; the node click ungated)', async () => {
+test('AUDIT HERB-CURSOR B2: the release of the click that took the Basket\'s last find presses nothing - it pressed the patch\'s lit "Pick" row and played a second act nobody asked for, a harvest and a Sickle\'s wear (pre-existing; the dungeon\'s ladder already asked the act\'s click first) (mutants: the node click before the act\'s; the node click ungated)', async () => {
   const s = await stage();
   try {
     const ladder = streetLadder();
@@ -253,8 +253,8 @@ test('AUDIT HERB-CURSOR B2: the release of the click that found the Basket\'s la
     let t = 100, clicks = 0;
     const frame = (down, dt) => { const r = ladder(gate, s.host, down, t += dt, press); s.host.tick(dt); s.input = NONE; s.fold(); return r; };
     for (let i = 0; i < 400 && s.host.acting(); i++) {
-      if (s.act?.state?.spot >= 0) {
-        s.input = { ...NONE, attack: true };
+      if (s.act?.state?.reach === 0) {
+        s.input = { ...NONE, held: true, attack: true };   // the click, E held: the hand takes the find nearest the look
         const d = frame(true, 0.016);   // the press: the act's strike
         assert.deepEqual(d, { clicked: false, ran: false });
         for (let h = 0; h < 25; h++) frame(true, 0.016);   // held 0.4 s - past the free cursor's 0.3 s click delay
@@ -293,12 +293,12 @@ test('AUDIT HERB-CURSOR C2: an act played gently asks nothing of the mouse - its
   } finally { s.done(); }
 });
 
-test('AUDIT HERB-CURSOR C3: the Basket says to click the glint - "tap the glint" over a cursor held free told a mouse player nothing; a gentle Basket says it is searching (mutants: the old words; the gentle hint)', async () => {
+test('AUDIT HERB-CURSOR C3: the Basket names the key that searches with it held, and says to click the find the look is on; a gentle Basket says it is searching (mutants: the key unnamed; the gentle hint)', async () => {
   const s = await stage();
   try {
     assert.equal(s.basket(s.nodes('herb')[0]), true);
     s.host.tick(0.016);
-    assert.equal(s.label, 'click the glint');
+    assert.equal(s.label, 'E');
   } finally { s.done(); }
-  assert.match(RETICLE, /hint: \(st, label\) =>\n\s*st\.gentle\n\s*\? t\('prof\.reticle\.basket\.searching', 'searching\.\.\.'\)\n\s*: label \|\| t\('prof\.reticle\.basket\.glint', 'click the glint'\),/);   // PIN MOVED (L10N4): the words through t()
+  assert.match(RETICLE, /st\.gentle\n\s*\? t\('prof\.reticle\.basket\.searching', 'searching\.\.\.'\)\n\s*: st\.looking >= 0\n\s*\? t\('prof\.reticle\.basket\.take', 'click to take it'\)/);
 });

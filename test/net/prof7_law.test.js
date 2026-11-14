@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import {
   HIDES, hideOfFoe, BEAR_HIDE, PARTS, CURED_LEATHER, HARDENED_LEATHER, LINEN, WOOL, SILK, STANDARD_SILK, CLOTHS, HIDE_TEMPLATES,
   HIGH_HIDES_PER_DAY, HIGH_HIDE_TIER, PART_CHANCE, BUTCHERY, HIDE_YIELD, ACT_YIELD_MAX, TRACKER_M, SKINNING_KNIFE,
-  KNIFE_CHECKS, KNIFE_REFUSALS, TRACE_ACT, tracePoints, traceTolerance, knifeBand, CURE_RECIPES, WEAVE_RECIPES, WORK_RECIPES,
+  KNIFE_CHECKS, KNIFE_REFUSALS, TRACE_ACT, tracePoints, tracePointS, knifeBand, CURE_RECIPES, WEAVE_RECIPES, WORK_RECIPES,
   smeltRecipe, workPer, workSpecRank, LOOM_FEE, FOOD_KEYS, materialOf, minedMaterial, withdrawable, NO_PACK_FORM, specOk,
   SPECIALISATIONS, MINED_KEYS, actBand, gemTierOfPrice, professionOfFamily,
 } from '../../src/net/professionLaw.js';
@@ -18,13 +18,13 @@ import { bodyKey, parseNodeKey, BODY_ID_RE, hideYield, bodyFinds, herbTier } fro
 import {
   OUTFITTING_RECIPES, RECIPES, SMITH_RECIPES, CARPENTRY_RECIPES, recipeById, recipeOpen, qualitySteps, takesQuality, GARMENTS,
   GARMENT_BOLTS, LEATHER_PIECES, GARMENT_DYES, dyeOk, garmentGroup, STITCH_ACT, stitchBand, beatAt, onBeat, ARMOR_LEATHER,
-  RUGS, TAPESTRIES, PELTS, FISHING_NET_TEMPLATE, craftXp, firstCraftXp,
+  RUGS, TAPESTRIES, PELTS, FISHING_ROD_TEMPLATE, craftXp, firstCraftXp,
 } from '../../src/net/recipeLaw.js';
 import { mintProductRecord, readProductRecord, productRecordValid } from '../../src/net/productRecord.js';
 import { UNYIELDED, CRAFTED_FAMILIES, marketCatalogue, pieceListable } from '../../src/net/marketLaw.js';
 import { DECOR_STATIONS, DECOR_STATION_FEES, DECOR_STATION_NAMES } from '../../src/net/decorLaw.js';
 import { CLOTHING_DYES } from '../../src/characters/dyes.js';
-import { createTraceAct, traceLine, toLine } from '../../src/systems/traceAct.js';
+import { createTraceAct, traceLine } from '../../src/systems/traceAct.js';
 import { createStitchAct } from '../../src/systems/stitchAct.js';
 import { checksRefusal, brokeMessage } from '../../src/systems/foraging/foragingLaw.js';
 import { rotFoodDay, TEMPLATE as CC } from '../../src/systems/survival/food.js';
@@ -129,56 +129,40 @@ test('PROF7 law: the knife\'s checks in Foraging\'s voice - never inside nor day
 
 // ─── THE TRACE (5.2) ─────────────────────────────────────────────────
 
-test('PROF7 law: the trace - 4 + tier points (5 to 9) across the carcass; the tolerance 3 degrees at Novice, half again at Master, x the knife\'s band ((INT + AGI) / 2); the machine: E held on the first point starts it, drawn to the last it scores 1 less the mean deviation over the tolerance - clean at 0.8 in 0.6-6 s, torn under 0.4; let go, a slip and a start again; a jump scored along its chord; Gentle acts a plain hold', () => {
-  assert.deepEqual({ ...TRACE_ACT }, { minPoints: 5, maxPoints: 9, spanYawDeg: 14, spanPitchDeg: 3, startDeg: 2.5, tolDeg: 3, masterWiden: 0.5, stepDeg: 0.25, minS: 0.6, maxS: 6, clean: 0.8, torn: 0.4, gentleS: 1.2 });
-  assert.deepEqual([0, 1, 2, 5, 6, 7].map(tracePoints), [5, 5, 6, 9, 9, 9]);
-  assert.deepEqual([traceTolerance(0), traceTolerance(100), traceTolerance(50, 2)], [3, 4.5, 3 * 2 * 1.25]);
-  assert.deepEqual([knifeBand({ intelligence: 30, agility: 90 }), actBand(60)], [actBand(60), 1.15], 'the pair\'s mean, never INT alone (band 0\'s 0.85)');
-  const line = traceLine(5, () => 0.5);
-  assert.deepEqual(line.map((p) => p[0]), [-7, -3.5, 0, 3.5, 7]);
-  assert.equal(toLine(0, 0, line), 0);
-  /** A trace drawn along `path` (yaw, pitch pairs) at `dt` a frame, E held throughout. */
-  const draw = (act, path, dt) => { for (const [yaw, pitch] of path) act.tick(dt, { held: true, aim: { yaw, pitch } }); return act.report(); };
-  const along = (n, off = 0) => Array.from({ length: n + 1 }, (_, i) => [-7 + (14 * i) / n, off]);
-  // a steady hand along the line: clean
-  const good = draw(createTraceAct({ tier: 1, rng: () => 0.5 }), along(40), 0.05);
-  assert.deepEqual([good.clean, good.torn, good.score, good.slips], [true, false, 1, 0]);
-  // too quick: a flick is never clean, however true
-  assert.equal(draw(createTraceAct({ tier: 1, rng: () => 0.5 }), along(4), 0.05).clean, false);
-  // a hand 2.4 degrees off the line the whole way reaches each point (within 2.5) and scores about a fifth: torn
-  // (AUDIT 32 L1: measured every quarter degree of the trace's progress - the climb off the line's start counts once)
-  const off = draw(createTraceAct({ tier: 1, rng: () => 0.5 }), [[-7, 0], ...along(40, 2.4).slice(1)], 0.05);
-  assert.deepEqual([off.clean, off.torn, off.score], [false, true, 0.22]);
-  // one 2.6 off never reaches the next point: no end, no report
-  assert.equal(draw(createTraceAct({ tier: 1, rng: () => 0.5 }), [[-7, 0], ...along(40, 2.6).slice(1)], 0.05), null);
-  const wobbly = createTraceAct({ tier: 1, rng: () => 0.5 });
-  draw(wobbly, along(40).map(([y], i) => [y, i % 2 ? 2.4 : -2.4]), 0.05);
-  const w = wobbly.report();
-  assert.ok(w && !w.clean && w.score < TRACE_ACT.clean, JSON.stringify(w));
-  // never started off the first point; let go mid-way a slip
-  const far = createTraceAct({ tier: 1, rng: () => 0.5 });
-  far.tick(0.05, { held: true, aim: { yaw: 0, pitch: 0 } });
-  assert.equal(far.state.tracing, false);
-  const slip = createTraceAct({ tier: 1, rng: () => 0.5 });
-  slip.tick(0.05, { held: true, aim: { yaw: -7, pitch: 0 } });
-  slip.tick(0.05, { held: true, aim: { yaw: -5, pitch: 0 } });
-  slip.tick(0.05, { held: false, aim: { yaw: -4, pitch: 0 } });
-  assert.deepEqual([slip.state.tracing, slip.state.slips, slip.report()], [false, 1, null]);
-  // a jump from the first point to the last in one frame is scored along its chord - no free leap
-  const leap = createTraceAct({ tier: 1, rng: () => 0.9 });
-  leap.tick(0.5, { held: true, aim: { yaw: -7, pitch: leap.state.points[0][1] } });
-  leap.tick(0.5, { held: true, aim: { yaw: 7, pitch: leap.state.points[4][1] } });
-  assert.ok(leap.state.devs.length > 50, 'the chord sampled every quarter degree');
-  // Gentle acts: E held its 1.2 s completes it plainly; Esc ends it with no report
+test('PROF7 law: the cut - 4 + tier points (5 to 9) along the body\'s top; the knife works on by itself while the key is held, quicker with the rank and the band; let go it waits; a step tears the pelt; Gentle acts hold; Escape cancels', () => {
+  assert.deepEqual({ ...TRACE_ACT }, { minPoints: 5, maxPoints: 9, spanYawDeg: 14, spanPitchDeg: 3, pointS: 0.32, masterS: 0.22, tearM: 0.35, gentleS: 1.2 });
+  assert.deepEqual([1, 3, 5, 9].map(tracePoints), [5, 7, 9, 9]);
+  assert.deepEqual([tracePointS(0), tracePointS(100)], [TRACE_ACT.pointS, TRACE_ACT.masterS]);
+  assert.ok(tracePointS(0, 1.3) < tracePointS(0), 'a better band, a quicker knife');
+  const line = traceLine(5);
+  assert.deepEqual(line.map((p) => p[0]), [-7, -3.5, 0, 3.5, 7], 'left to right across the body');
+  assert.ok(line[2][1] > line[0][1], 'curving with its back');
+  const still = { x: 1, z: 1 };
+  const run = (act, { held = true, pos = still, dt = 0.05, frames = 400 } = {}) => {
+    for (let i = 0; i < frames && !act.state.done; i++) act.tick(dt, { held, pos: typeof pos === 'function' ? pos(i) : pos });
+    return act.report();
+  };
+  const clean = createTraceAct({ tier: 1 });
+  assert.deepEqual(run(clean), { clean: true, torn: false, seconds: Math.round(clean.state.seconds * 100) / 100, slips: 0 }, 'feet planted: a clean pelt');
+  assert.ok(Math.abs(clean.state.seconds - 4 * TRACE_ACT.pointS) < 0.06, 'a point each pointS');
+  const paused = createTraceAct({ tier: 1 });
+  run(paused, { frames: 10 });
+  const at = paused.state.along;
+  run(paused, { held: false, frames: 20 });
+  assert.equal(paused.state.along, at, 'let go: the knife waits in the cut');
+  assert.equal(paused.state.slips, 1);
+  assert.equal(run(paused).clean, true, 'and goes on when held again - a pause is no tear');
+  const stepped = createTraceAct({ tier: 1 });
+  const r = run(stepped, { pos: (i) => ({ x: 1 + i * 0.05, z: 1 }) });
+  assert.deepEqual([r.clean, r.torn], [false, true], 'a step away while it cuts tears the pelt');
   const gentle = createTraceAct({ tier: 3, gentle: true });
-  for (let i = 0; i < 13; i++) gentle.tick(0.1, { held: true });
-  assert.deepEqual(gentle.report(), { score: 0, clean: false, torn: false, seconds: 0, slips: 0 });
+  for (let i = 0; i < 30 && !gentle.state.done; i++) gentle.tick(0.05, { held: true });
+  assert.deepEqual(gentle.report(), { clean: false, torn: false, seconds: 0, slips: 0 }, 'held long enough: plain');
   const esc = createTraceAct({ tier: 3 });
   esc.cancel();
-  assert.deepEqual([esc.state.cancelled, esc.report()], [true, null]);
+  esc.tick(0.05, { held: true, pos: still });
+  assert.deepEqual([esc.state.along, esc.report()], [0, null], 'cancelled: nothing cut, no report');
 });
-
-// ─── THE LOOM'S WORK (4.4, 4.5) ──────────────────────────────────────
 
 test('PROF7 law: the loom cures two hides to a leather (a Tanner\'s two a unit - a choice made at 50) and weaves three Spider Silk to a Silk Bolt; no XP - a hide\'s was its skinning\'s; the tailor\'s fee 50', () => {
   assert.deepEqual(CURE_RECIPES.map((r) => [r.id, r.out, r.inputs.map((i) => `${i.n} ${i.key}`).join(), r.station, r.per, r.more?.spec, r.more?.per, workSpecRank(r), r.xp]), [
@@ -230,8 +214,10 @@ test('PROF7 law: Outfitting\'s recipes (9.3) - the leather armour in Cured and H
   assert.deepEqual([...RUGS.map(([t]) => ins(`rug-${t}:wool`)), ...TAPESTRIES.map(([t]) => ins(`tapestry-${t}:wool`))], ['3 cloth:wool', '3 cloth:wool', '3 cloth:wool', '3 cloth:wool', '4 cloth:wool', '4 cloth:wool', '4 cloth:wool']);
   assert.deepEqual([...PELTS], ['hide:rat', 'hide:bat', 'hide:bear', 'hide:tiger', 'hide:wolf', 'hide:boar']);   // PIN MOVED (DEX-HIDES): the mod's two furs
   assert.deepEqual(['skins-244:bear', 'skins-245:tiger'].map((id) => [recipeById(id).name, recipeById(id).tier, ins(id), recipeById(id).kind]), [['Large Skins (Bear Hide)', 2, '2 hide:bear', 'furniture'], ['Small Skins (Tiger Pelt)', 3, '1 hide:tiger', 'furniture']]);
-  const net = recipeById('fishingnet:linen');
-  assert.deepEqual([net.templateIndex, FISHING_NET_TEMPLATE, net.rank, ins('fishingnet:linen'), net.kind, net.profession], [1603, 1603, 0, '2 cloth:linen', 'tool', 'outfitting']);
+  // the loom's tool is the Fishing Rod, its line spun of a bolt and its rod a plank, in the net's place
+  const rod = recipeById('fishingrod:linen');
+  assert.deepEqual([rod.templateIndex, FISHING_ROD_TEMPLATE, rod.rank, ins('fishingrod:linen'), rod.kind, rod.profession], [604, 604, 0, '1 cloth:linen + 1 plank:pine', 'tool', 'outfitting']);
+  assert.equal(recipeById('fishingnet:linen'), null, 'no net is woven');
   assert.equal(OUTFITTING_RECIPES.length, 14 + 76 * 4 + 4 + 3 + 12 + 1);   // PIN MOVED (DEX-HIDES): skins of six pelts, not four
   assert.ok(OUTFITTING_RECIPES.every((r) => r.profession === 'outfitting' && r.metal === null));
   assert.equal(RECIPES.length, SMITH_RECIPES.length + CARPENTRY_RECIPES.length + OUTFITTING_RECIPES.length + 4 + 7 + 504);   // PIN MOVED (CLOTH-GEMS): the jeweller's 504, every grade of every gem a recipe   // PIN MOVED (PROF11): the Sculptor's four stone pieces; PIN MOVED (PROF9): the fire's seven dishes; PIN MOVED (PROF10): the jeweller's 120 pieces
@@ -300,7 +286,7 @@ test('PROF7 law: Couturier and Saddler are named and never chosen - DFU gives th
   assert.deepEqual([later('hunting', 100, 'trophy-hunter'), later('outfitting', 100, 'couturier'), later('outfitting', 100, 'saddler')], [null, 'two-colour', 'wagon']);
   assert.deepEqual([specOk('hunting', 100, 'trophy-hunter'), specOk('hunting', 100, 'butcher'), specOk('hunting', 50, 'tanner'), specOk('outfitting', 50, 'tailor'), specOk('outfitting', 100, 'couturier')], [true, true, true, true, false]);
   assert.deepEqual(CRAFTED_FAMILIES.slice(-6, -3).map(([f]) => f), ['leather', 'clothing', 'furnishings']);   // PIN MOVED (PROF11): the mason's stonework lists after the loom's three; PIN MOVED (PROF9): and the fire's dishes after it; PIN MOVED (PROF10): and the jeweller's pieces after them
-  assert.deepEqual(['leather-helm:cured', 'garment-141:linen', 'rug-237:wool', 'skins-244:bear', 'fishingnet:linen', 'knife:iron', 'arrows:harpy'].map(pieceListable), [true, true, true, true, true, true, false]);
+  assert.deepEqual(['leather-helm:cured', 'garment-141:linen', 'rug-237:wool', 'skins-244:bear', 'fishingrod:linen', 'knife:iron', 'arrows:harpy'].map(pieceListable), [true, true, true, true, true, true, false]);
   assert.deepEqual([DECOR_STATIONS.at(-4), DECOR_STATION_FEES.loom, DECOR_STATION_NAMES.loom], ['loom', 50_000, 'Loom']);   // PIN MOVED (PROF11): the mason's bench a seventh after it; PIN MOVED (PROF10): the jeweller's bench an eighth; PIN MOVED (HOME-VENDOR): the hired trader a ninth
   // a day's rot: a plain Raw Meat rolls every day; a Butcher's every other, aged half its days
   const rolls = () => 0.99;   // the highest roll: whatever may spoil, spoils

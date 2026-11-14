@@ -317,8 +317,8 @@
   {
     "name": "GF2-VEINCRACKS-apart-only-at-the-first-blow",
     "file": "src/scenes/gatherHost.js",
-    "old": "    if (k.cracks && !act.loose) { worked = t.node.key; if (!act.dungeon) restandAt(t.px, t.py); }\n",
-    "new": "    if (k.cracks && !act.loose) { worked = t.node.key; }\n",
+    "old": "    if ((k.cracks || act.cutting) && !act.loose) { worked = t.node.key; if (!act.dungeon) restandAt(t.px, t.py); }\n",
+    "new": "    if ((k.cracks || act.cutting) && !act.loose) { worked = t.node.key; }\n",
     "tests": [
       "test/systems/gf2_veincracks.test.js"
     ]
@@ -669,8 +669,8 @@
   {
     "name": "GF2-PEERACTS-the-knife-unsent",
     "file": "src/net/peer/peerGather.js",
-    "old": "  pluck: 'pluck',\n  find: 'find',\n  miss: 'miss',\n  knife: 'knife',\n  slice: 'slice',\n  tear: 'tear',\n  peel: 'peel',\n  netOut: 'out',",
-    "new": "  pluck: 'pluck',\n  find: 'find',\n  miss: 'miss',\n  slice: 'slice',\n  tear: 'tear',\n  peel: 'peel',\n  netOut: 'out',",
+    "old": "  find: 'find',\n  knife: 'knife',\n  slice: 'slice',\n  tear: 'tear',\n  peel: 'peel',\n  netOut: 'out',",
+    "new": "  find: 'find',\n  slice: 'slice',\n  tear: 'tear',\n  peel: 'peel',\n  netOut: 'out',",
     "tests": [
       "test/systems/gf2_peeracts.test.js"
     ]
@@ -804,8 +804,8 @@
   {
     "name": "GF2-PEERACTS-the-net-in-unheard",
     "file": "src/net/peer/peerGather.js",
-    "old": "          this._say(\n            BEAT_SAYS[/** @type {keyof typeof BEAT_SAYS} */ (kind)],\n            kind === 'out' ? peerActAt(feet, yaw, 0, PEER_ACT_HIGH_M) : place,\n          );",
-    "new": "          this._say(BEAT_SAYS[/** @type {keyof typeof BEAT_SAYS} */ (kind)], place);",
+    "old": "            kind === 'out' ? peerActAt(feet, yaw, 0, PEER_ACT_HIGH_M) : kind === 'snap' ? (s.net ?? place) : place,",
+    "new": "            kind === 'snap' ? (s.net ?? place) : place,",
     "tests": [
       "test/systems/gf2_peeracts.test.js"
     ]

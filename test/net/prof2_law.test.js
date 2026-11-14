@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 
 import { KINGDOMS, MARCHES, MARCH_REGIONS as K_MARCHES, FREE_LANDS, kingdomOf, isMarch, isFreeLand } from '../../src/net/kingdomLaw.js';
 import {
-  METALS, ORES, INGOTS, STONES, GEMS, gemTierOfPrice, minedMaterial, MINING_TEMPLATES, TIER_VALUES, strikesFor, glintsMax, MINE_ACT,
+  METALS, ORES, INGOTS, STONES, GEMS, gemTierOfPrice, minedMaterial, MINING_TEMPLATES, TIER_VALUES, strikesFor, glintsMax, MINE_ACT, crackReach,
   GEM_CHANCE, PROSPECTOR_GEM, DEEP_DELVER_MULT, CUT_RATIO, pickAxeBand, actBand, SMELT_RECIPES, smeltRecipe, SMELT_MAX, FORGE_FEE,
   smeltXp, smeltOrigin, craftXpCap, xpForRank, professionOfFamily, ICON_LODESTONE, ICON_IRON,
 } from '../../src/net/professionLaw.js';
@@ -83,7 +83,8 @@ test('PROF2 law: the new templates are the reserved range\'s - ores 610-615, ing
 test('PROF2 law: the act - 4 / 5 / 7 strikes by tier, the glint 1.2 s (2 s at Master) and 2.5 degrees, a finish\'s glints; the Pick-Axe\'s band is (INT + AGI) / 2', () => {
   assert.deepEqual([1, 2, 3, 4, 5, 6].map(strikesFor), [4, 4, 5, 5, 7, 7]);
   assert.deepEqual([1, 3, 5].map(glintsMax), [2, 3, 4], 'every strike on the glint counts two');
-  assert.deepEqual({ ...MINE_ACT }, { points: 5, glintS: 1.2, masterGlintS: 2.0, radiusDeg: 2.5, swingS: 0.45, spreadYawDeg: 7, spreadPitchDeg: 4 });
+  assert.deepEqual({ ...MINE_ACT }, { crackDeg: 2.5, growDeg: 5, master: 1.3, swingS: 0.45 });
+  assert.deepEqual([crackReach(0), crackReach(1), crackReach(0.5, 1.3)].map((x) => Math.round(x * 1000) / 1000), [2.5, 7.5, 6.5], 'the crack\'s reach: at its heart, spread, and a better band\'s');
   assert.deepEqual([GEM_CHANCE, PROSPECTOR_GEM, DEEP_DELVER_MULT, CUT_RATIO], [0.03, 1.1, 2, 2]);   // PIN MOVED (MINE-PERKS): the Deep Delver's x1.5 is x2
   assert.equal(pickAxeBand({ intelligence: 70, agility: 50 }), actBand(60));
   assert.equal(pickAxeBand({ intelligence: 39, agility: 40 }), actBand(39), 'C#\'s integer average: 79 / 2 is 39');

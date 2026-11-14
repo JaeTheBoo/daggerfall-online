@@ -59,6 +59,8 @@ import { fpsSpellCasting, loadSpellCastArt, attachCastForgeArt, drawSpellCastHan
 import { playerPicturesGeneration } from '../../systems/replacements/playerPictures.js';   // a picture chosen on the Replacements pane loads the art again
 import { dfmodGeneration } from '../../systems/dfmodTextures.js';   // and the casting hands follow the attached mods
 import { createClimbHands, climbLens } from '../climbHands.js';   // CLIMB-HANDS: the classic lane's hands on the wall; II: the lens they are pinned through
+import { createToolHands } from '../toolArt.js';   // the life skills' tools in the hand
+import { toolClipHand } from '../toolForge.js';
 import { fieldOfView } from '../../ui/viewSettings.js';   // CLIMB-HANDS II: the world's own field of view, the hands' lens
 // MW-D8: the classic sprite is still the DEFAULT and still the fallback,
 // and runs untouched otherwise. The Morrowind arm below is an opt-in
@@ -692,6 +694,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
   // fall back to.
   const shield = createShieldWidget({ textures: shieldWidgetTextures, audio });
   const climbHands = createClimbHands({ renderer });   // CLIMB-HANDS: Mac's two paintings on the wall, the sprite lane's (combat/climbHands.js)
+  const toolHands = createToolHands({ renderer, palette: () => palette });   // the life skills' tools, the forge's own (combat/toolArt.js)
   let _shieldTime = 0;   // SW1: Unity's Time.time, for the bob's phase
   // SW1: the sprite, uploaded once per index and kept. The door answers
   // a promise, so the first frame that wants a sprite asks for it and
@@ -2424,9 +2427,12 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
       // classic lane takes them (MAP-WEAPON). Above every sheathe gate: a sheathed player still holds the Sickle. The
       // Morrowind lane keeps its stance (its arm draws a modelled weapon, not a sprite - PROF0 22 names it).
       if (c && touchShown()) return;   // my horse's close-up has the hands for its moment (systems/horse/touchView.js)
-      const tool = c && !paralyzed && !fpArm.active() && !eotbHidesWeapon() ? actTool() : null;
+      const tool = c && !paralyzed && !fpArm.active() && !eotbHidesWeapon() ? actTool() ?? toolClipHand() : null;
       if (tool) {
-        const toolArt = artFor(tool);   // an act never plays under a window (the host's own gate), so no held map is up here
+        // the tool's own forged frames once they are in; till then a tool Daggerfall drew as a weapon is that weapon
+        const view = tool.line || tool.target || tool.free ? { cam: camera?.(), fov: fieldOfView(), viewport: renderer?.worldViewportRect ?? null, aspect: renderer?.worldProjAspect ?? null } : null;   // the rod's float, and a tool's mark, seen through the world's lens
+        if (toolHands.draw(c, tool, { tint: fpTint, view })) return;
+        const toolArt = tool.templateIndex == null ? null : artFor(tool);   // an act never plays under a window (the host's own gate), so no held map is up here
         // PROF2: the act says the frame - the Pick-Axe's StrikeDown on each swing (scenes/mineHost.js pickHandFrame), else
         // the idle frame (the steady hand does not swing)
         if (toolArt) drawFpsWeapon(renderer, c, toolArt, tool.state ?? 'Idle', tool.frame ?? 0, { tint: fpTint });

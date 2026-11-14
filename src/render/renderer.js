@@ -575,6 +575,18 @@ uniform vec4 uFlatWind;   // WIND3: the wind's rate x, z (m/s, the lab's rate fr
 uniform float uSway;      // WIND3: this batch's share of the lean (0 = stands still); WINDFALL1: its wind mask while the mod's law stands
 ${WINDFALL_SWAY_GLSL}
 uniform vec3 uTip;        // PROF4: a felled tree's fall - x, z the way it falls, the angle it has leaned (0 = stands)
+uniform vec4 uShake;      // a struck tree's shudder: its root's x, z and its crown's lean x, z, a share of its height (0 none)
+uniform vec4 uFell;       // a felled tree coming down: its root's x, z, the way it falls (radians) and how far it has leaned (0 stands)
+// A FELLED TREE COMES DOWN WHOLE: whatever stands at the fall's root - its 3D tree near the eye, its picture farther off -
+// turned about that root, its height laid along the way it falls by the angle. Every other flat and tree stands.
+vec3 fellTurn(vec3 rel) {
+  vec2 way = vec2(sin(uFell.z), cos(uFell.z));
+  float along = dot(rel.xz, way);
+  vec2 across = rel.xz - way * along;
+  float c = cos(uFell.w), s = sin(uFell.w);
+  float along2 = along * c + rel.y * s;
+  return vec3(across.x + way.x * along2, rel.y * c - along * s, across.y + way.y * along2);
+}
 uniform vec4 uFacePoint;  // DISC29-E: a lamp's position (w = 1) - each flat turns to face it; w = 0 in every other pass
 uniform vec4 uElitePad;   // ELITE FOES: the quad widened past the sprite (left, bottom, right, top, as fractions of it) - 0 in every other pass
 uniform sampler2D uTex;   // ELITE FOES: the sprite's own size, for the pad's floor in texels (the fragment shader's same sampler)
@@ -654,6 +666,16 @@ void main() {
     float top = aCorner.y + 0.5;
     world.xz += wdir * push * top * top * uSize.y;
   }
+  // A STRUCK TREE SHUDDERS (scenes/treeShake.js): the flat whose root stands at the shudder's place leans its crown by
+  // the shudder's share of its height, up the quad squared as the wind leans it; every other flat stands
+  if ((uShake.z != 0.0 || uShake.w != 0.0) && distance((aCenter + uOrigin).xz, uShake.xy) < 0.35) {
+    float topS = aCorner.y + 0.5;
+    world.xz += uShake.zw * topS * topS * uSize.y * fs;
+  }
+  if (uFell.w != 0.0 && distance((aCenter + uOrigin).xz, uFell.xy) < 0.35) {   // the felled tree's picture, coming down
+    vec3 root = aCenter + uOrigin;
+    world = root + fellTurn(world - root);
+  }
   // PROF4 (bible/06-Systems/Professions-Arc.md 25): A FELLED TREE TIPS OVER. The quad turns about its root, the height
   // up it laid along the fall's way by the angle; 0 for every batch but a falling tree's.
   if (uTip.z != 0.0) {
@@ -692,6 +714,14 @@ void main() {
       float gust = sin(uFlatWind.z * 1.7 - along * 0.35 + ph) * 0.5 + 0.5;
       float lean = clamp(p.y / max(uSize.y * aScale, 1e-3), 0.0, 1.0);   // AUDIT LPT A3: up THIS tree's height, as its far picture's quad
       world.xz += wdir * wl * (0.55 + gust * 0.75) * 0.0015 * uSway * lean * lean * uSize.y * aScale;
+    }
+    if ((uShake.z != 0.0 || uShake.w != 0.0) && distance(aInst.xz, uShake.xy) < 0.35) {   // the struck tree's shudder, as its picture's
+      float leanS = clamp(p.y / max(uSize.y * aScale, 1e-3), 0.0, 1.0);
+      world.xz += uShake.zw * leanS * leanS * uSize.y * aScale;
+    }
+    if (uFell.w != 0.0 && distance(aInst.xz, uFell.xy) < 0.35) {   // the felled tree itself coming down, its faces turned with it
+      world = aInst.xyz + fellTurn(world - aInst.xyz);
+      wn = fellTurn(wn);
     }
     vBBBase = aInst.xyz;
     vUV = aCorner;
@@ -2093,6 +2123,10 @@ export class Renderer {
       gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 8, 0);
       this._bindVao(null);
     }
+    this._shake = new Float32Array(4);   // a struck tree's shudder (setShake): its root's x, z and its crown's lean
+    this._fell = new Float32Array(4);   // a felled tree coming down (setFell): its root's x, z, its way and its lean
+    this._fellDirty = true;   // the fall not yet sent to the flats' program
+    this._shakeDirty = true;   // the shudder not yet sent to the flats' program
     this._flatWind = new Float32Array(4);   // WIND3: rate x, z, clock, gust - zero until an exterior host sets it, and zero is still
     this._windfall = new Float32Array(8);   // WINDFALL1: the mod's law (render/windfallSway.js windfallUniforms) - zero is WIND3's
     this._bbRight = new Float32Array([1, 0, 0]);   // NODE-OUTLINE: the last flats' call's basis (render/nodeGlint.js draws a node's flat again on it)
@@ -2644,6 +2678,9 @@ export class Renderer {
     this.bbUWindfallSway = gl.getUniformLocation(this.bbProgram, 'uWindfallSway');   // WINDFALL1
     this.bbUWindfallAxis = gl.getUniformLocation(this.bbProgram, 'uWindfallAxis');   // WINDFALL1
     this.bbUTip = gl.getUniformLocation(this.bbProgram, 'uTip');   // PROF4: a felled tree's fall
+    this.bbUShake = gl.getUniformLocation(this.bbProgram, 'uShake');   // a struck tree's shudder
+    this.bbUFell = gl.getUniformLocation(this.bbProgram, 'uFell');   // a felled tree coming down
+    this._shakeDirty = this._fellDirty = true;   // a uniform is its program's: the one installed hears both afresh
     // LPT1: a low-poly tree's mesh mode and the far pictures' handover (BB_VS)
     this.bbLpt = Object.fromEntries(['uMesh', 'uMeshScale', 'uMeshColor', 'uMeshAlpha', 'uLptCut', 'uLptBand', 'uLptSun', 'uSunLift'].map((n) => [n, gl.getUniformLocation(this.bbProgram, n)]));   // AUDIT BANTHA1 TREE-2: uSunLift, the lane's (null on the classic set)
     // DW-F: COLUMN_GLSL's (both lanes' flats declare it)
@@ -2699,6 +2736,7 @@ export class Renderer {
     if (lane?.shadows) {
       this._shadows = this._shadowPass ??= new ShadowPass(this.gl, { build: (vs, fs) => this._buildProgram(vs, fs), vs: { mesh: VS, bb: BB_VS, terrain: TERRAIN_VS, char: CHAR_VS, charSkin: CHAR_SKIN_VS } });   // MWNPC16: and a Morrowind body's skin
       this._shadows.cacheOn = this._shadowCacheWanted !== false;   // SC1   // EL7: the rigs cast
+      this._shadows.fell = this._fell;   // a felled tree's fall, the one array setFell writes: its shadow comes down with it
       // EL7: the water surface receives the lane's sun shadow - its own program with the receiver block, built once
       if (lane.shadows && !this.waterSurfaceProgramLane) {
         this.waterSurfaceProgramLane = this._buildProgram(WATER_SURFACE_VS, waterSurfaceFs(CLOUD_SHADOW_GLSL, SHADOW_GLSL));
@@ -7456,7 +7494,7 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
       _arena: arena, _q0: q0, _ibOff: q0 * BB_QUAD_INDEX_BYTES,
       _scales: scales ?? null, lptProto: undefined, farH: undefined, sunLift: undefined,
       _place: count > 1 && !dynamic ? placementGrid(centers) : null,
-      _box: undefined, sway: undefined, windfall: undefined, tip: undefined, conceal: undefined, hitFlash: undefined, eliteGlow: undefined, eliteTime: undefined, elitePad: undefined, glint: undefined, dissolve: undefined, crack: undefined, tint: undefined, dye: undefined, noShadow: undefined, ghost: undefined, selfCard: undefined, _dead: undefined, _moveScratch: undefined, dwColumn: undefined,
+      _box: undefined, sway: undefined, windfall: undefined, tip: undefined, _falling: undefined, conceal: undefined, hitFlash: undefined, eliteGlow: undefined, eliteTime: undefined, elitePad: undefined, glint: undefined, dissolve: undefined, crack: undefined, tint: undefined, dye: undefined, noShadow: undefined, ghost: undefined, selfCard: undefined, _dead: undefined, _moveScratch: undefined, dwColumn: undefined,
       castOnly: undefined,
       _bbKey: undefined, _bbKeyId: undefined, _bbKeyRecord: undefined, _bbKeyFrame: undefined, _bbKeyArchive: undefined,
       _shGen: undefined, _shAx: NaN, _shAy: NaN, _shAz: NaN, _shSeen: undefined, _shOx: NaN, _shOy: NaN, _shOz: NaN, _shFrame: undefined,
@@ -7992,6 +8030,22 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
   setCloudShadow(d) { d = d ?? null; if (d !== this._cloudShadow) { this._cloudShadow = d; this._csStamp++; } }   // VC4: the stamp moves only when the deck does (the hosts hand the same object per pixel)
   /** OW-HORIZON: the deck the frame's ground takes (null for none) - the far ring takes the same map and far law. */
   get cloudShadow() { return this._cloudShadow; }
+  /** A felled tree coming down (scenes/treeFall.js): [root x, z, the way it falls in radians, the angle it has leaned], or
+   *  null for none. Numbers only; sent to the flats' program when it moves, as the shudder is. */
+  setFell(value) {
+    const held = this._fell;
+    for (let i = 0; i < 4; i++) {
+      const to = value ? Number(value[i]) || 0 : 0;
+      if (held[i] !== to) { held[i] = to; this._fellDirty = true; }
+    }
+  }
+  setShake(value) {   // a struck tree's shudder (scenes/treeShake.js): [root x, z, lean x, z], its height's share; null none
+    const held = this._shake;
+    for (let i = 0; i < 4; i++) {
+      const to = value ? value[i] : 0;
+      if (held[i] !== to) { held[i] = to; this._shakeDirty = true; }
+    }
+  }
 
   /** WIND3: the wind the flats lean with, for this frame - [rate x, rate
    *  z, seconds, gust] (systems/wind/windDrive.js's windV and gust), or null
@@ -8755,6 +8809,8 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     gl.uniform4f(L.uLptSun, ld?.[0] ?? 0, ld?.[1] ?? 1, ld?.[2] ?? 0, sun);
     gl.uniform3f(this.bbUOrigin, 0, 0, 0);
     if (this._bbTipOn) { gl.uniform3f(this.bbUTip, 0, 0, 0); this._bbTipOn = false; }
+    if (this.bbUShake && this._shakeDirty) { gl.uniform4fv(this.bbUShake, this._shake); this._shakeDirty = false; }   // the struck tree's shudder, its 3D model's
+    if (this.bbUFell && this._fellDirty) { gl.uniform4fv(this.bbUFell, this._fell); this._fellDirty = false; }   // a felled tree coming down, its 3D model
     this._bindVao(f.gpu.vao);
     this._bindEmission(this._blackTex);   // a tree glows nowhere
     let lastAlpha = -1, lastCull = 0, lr = -1, lg = -1, lb = -1;
@@ -8938,6 +8994,8 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     bbR[0] = camRight[0]; bbR[1] = camRight[1]; bbR[2] = camRight[2];
     bbU[0] = camUp[0]; bbU[1] = camUp[1]; bbU[2] = camUp[2];
     if (this.bbUFlatWind) gl.uniform4fv(this.bbUFlatWind, this._flatWind ?? ZERO_FLAT_WIND);   // WIND3: one upload a call; uSway is the batch's
+    if (this.bbUShake && this._shakeDirty) { gl.uniform4fv(this.bbUShake, this._shake); this._shakeDirty = false; }   // the struck tree's shudder: the frame's, sent when it moves
+    if (this.bbUFell && this._fellDirty) { gl.uniform4fv(this.bbUFell, this._fell); this._fellDirty = false; }   // a felled tree coming down: sent when it moves
     if (this.bbUWindfallAxis) { gl.uniform4fv(this.bbUWindfallSway, this._windfallSway); gl.uniform4fv(this.bbUWindfallAxis, this._windfallAxis); }   // WINDFALL1: the mod's law, one upload a call
     const wfLaw = windfallLawOn(this._windfall);   // WINDFALL1: a batch's share is its mask under the mod's law
     // LA-COST1 (2026-09-27, Mac: "a deep audit on the enhanced lighting system ... performance improvements"): THE

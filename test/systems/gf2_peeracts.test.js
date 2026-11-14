@@ -22,7 +22,7 @@ import {
 import { GATHER_SAY, GATHER_SOUND } from '../../src/systems/gatherSounds.js';
 import { PROF_CUES } from '../../src/systems/professions/profSounds.js';
 import { createChopAct } from '../../src/systems/chopAct.js';
-import { createMineAct, MINE_POINTS } from '../../src/systems/mineAct.js';
+import { createMineAct } from '../../src/systems/mineAct.js';
 import { createHerbAct } from '../../src/systems/herbAct.js';
 import { createTraceAct } from '../../src/systems/traceAct.js';
 import { createFishAct } from '../../src/systems/fishAct.js';
@@ -47,7 +47,8 @@ const P = { x: 1, y: 2, z: 3, yaw: 0, pitch: 0, mv: 0 };
 const code = (name) => GATHER_POSE_ACTS.indexOf(name) + 1;
 const beat = (n, kind) => n * 16 + GATHER_POSE_BEATS.indexOf(kind);
 const toScene = (p) => [p.x, p.y, p.z];
-const onGlint = (m) => ({ yaw: MINE_POINTS[m.state.glint][0], pitch: MINE_POINTS[m.state.glint][1] });
+/** The look at a rock's heart: a strike there lands in its crack. */
+const inCrack = { on: true, off: 0 };
 
 // ═══ THE WIRE ════════════════════════════════════════════════════════════════════════════════════════════════════════
 
@@ -153,16 +154,16 @@ test('PEER-ACTS P3 the sender: the act machines\' own beats (the ear\'s law), ea
   assert.equal(gatherActCode(st({ kind: 'mine', done: true })), code('mine'), 'a finished act the hand is still on (its last swing) is its act');
   assert.equal(gatherActCode(null), 0);
   assert.equal(gatherActCode(st({ kind: 'stitch' })), 0, 'nothing the pose names');
-  // a vein: a strike on the glint, then one off it
+  // a vein: a strike in the crack, then one off it
   const pose = createGatherPose();
-  const m = createMineAct({ tier: 1, rng: dice(0, 0.3, 0.6, 0.9) });
+  const m = createMineAct({ tier: 1 });
   pose.frame(m);
   assert.deepEqual(pose.fields(m), { ga: code('mine') }, 'begun: the act, no beat yet');
   const gbs = [];
   const drive = (fn) => { fn(); pose.frame(m); pose.frame(m); gbs.push(pose.fields(m).gb ?? 0); };
-  drive(() => m.tick(0.001, { attack: true, aim: onGlint(m) }));
+  drive(() => m.tick(0.001, { attack: true, contact: inCrack }));
   drive(() => m.tick(MINE_ACT.swingS + 0.01));
-  drive(() => m.tick(0.001, { attack: true, aim: { yaw: 40, pitch: 40 } }));
+  drive(() => m.tick(0.001, { attack: true, contact: { on: true, off: 40 } }));
   assert.deepEqual(gbs, [beat(1, 'clean'), beat(1, 'clean'), beat(2, 'blow')], 'each strike once (a frame read twice counts nothing), its kind under its count');
   // a herb by hand: pulled at the end - and the count runs on across acts
   const h = createHerbAct({ kind: 'hand' });
@@ -172,21 +173,18 @@ test('PEER-ACTS P3 the sender: the act machines\' own beats (the ear\'s law), ea
   assert.equal(pose.fields(h).gb, beat(3, 'pluck'), 'the herb pulled - counted the frame it came up');
   pose.frame(null);
   assert.deepEqual(pose.fields(null), { gb: beat(3, 'pluck') }, 'off an act: the beats alone');
-  // the knife: going in, a stroke a point, a slip torn, the pelt off
-  const tr = createTraceAct({ tier: 1, rng: dice(0.5) });
-  const pts = tr.state.points;
+  // the knife: going in, a stroke a point, a step torn, the pelt off
+  const tr = createTraceAct({ tier: 1 });
   const kinds = [];
-  let k = 0, slipped = false, last = pose.fields(null).gb;
+  let last = pose.fields(null).gb;
   for (let i = 0; i < 400 && !tr.state.done; i++) {
-    const p = pts[Math.min(pts.length - 1, Math.floor(k))];
-    if (!slipped && k >= 2) { slipped = true; k = 0; tr.tick(0.05, { held: false, aim: { yaw: p[0], pitch: p[1] } }); }
-    else { tr.tick(0.05, { held: true, aim: { yaw: p[0], pitch: p[1] } }); k += 0.5; }
+    tr.tick(0.05, { held: true, pos: { x: i > 8 ? 1 : 0, z: 0 } });
     pose.frame(tr);
     const gb = pose.fields(tr).gb;
     if (gb !== last) { kinds.push(gatherBeatOf(gb)); last = gb; }
   }
   assert.equal(kinds[0], 'knife', `the knife going in: ${kinds}`);
-  assert.ok(kinds.includes('slice') && kinds.includes('tear'), 'each stroke, the slip');
+  assert.ok(kinds.includes('slice') && kinds.includes('tear'), 'each stroke, the step\'s tear');
   assert.equal(kinds.at(-1), 'peel', 'the pelt off');
   // the net: its act by its phase, its throw once thrown, the net in at the end
   const f = createFishAct({ rng: dice(0) });
@@ -207,8 +205,8 @@ test('PEER-ACTS P3 the sender: the act machines\' own beats (the ear\'s law), ea
   assert.equal(gatherBeatOf(pose.fields(null).gb), 'out', 'the net in, counted at its end');
   // round and round: the 256th beat is the first count again, never 0
   const w = createGatherPose();
-  const basket = { state: { kind: 'basket', spot: -1, hits: [] } };
-  for (let i = 0; i < 256; i++) { basket.state.hits = [...basket.state.hits, true]; w.frame(basket); }
+  const basket = { state: { kind: 'basket', looking: -1, finds: 0 } };
+  for (let i = 0; i < 256; i++) { basket.state.finds = i + 1; w.frame(basket); }
   assert.equal(w.fields(null).gb, beat(1, 'find'));
 });
 
@@ -320,7 +318,7 @@ test('PEER-ACTS P5 the receiver\'s ear: a peer\'s blow - its swing at once, its 
   assert.ok(near(PEER_BLOW_DELAY_S.chop, CHOP_ACT.swingS * MELEE_HIT_SHARE));
 });
 
-test('PEER-ACTS P6 the receiver\'s ear: the hand\'s, the knife\'s and the net\'s beats - the kneel among the leaves as a herb\'s or the Basket\'s act begins (never the knife\'s), a bruise, the herb pulled, a find and a miss, the knife going in and each stroke, a tear, the pelt off; the net thrown, landing where it was thrown, the water\'s plip while it waits, the tug, the haul and the catch fighting at the net, the net in at the body (mutants: the kneel lost or the knife kneeling; the net landing at the body; the water silent; a beat crossed)', () => {
+test('PEER-ACTS P6 the receiver\'s ear: the hand\'s, the knife\'s and the net\'s beats - the kneel among the leaves as a herb\'s or the Basket\'s act begins (never the knife\'s), a bruise, the herb pulled, a find (a miss no act makes, unheard), the knife going in and each stroke, a tear, the pelt off; the net thrown, landing where it was thrown, the water\'s plip while it waits, the tug, the haul and the catch fighting at the net, the net in at the body, a hook slipping at the net (mutants: the kneel lost or the knife kneeling; the net landing at the body; the water silent; a beat crossed)', () => {
   const { s, shots, step } = ear();
   const at = (o) => ({ yaw: 0, ...o });
   s.update('p', at({}), FEET);
@@ -337,9 +335,9 @@ test('PEER-ACTS P6 the receiver\'s ear: the hand\'s, the knife\'s and the net\'s
   go({ ga: code('trace'), gb: beat(6, 'slice') });
   go({ ga: code('trace'), gb: beat(7, 'tear') });
   go({ gb: beat(8, 'peel') });
-  assert.deepEqual(sfx(shots), ['rustle', 'pluck', 'rustle', 'bruise', 'rustle', 'find', 'rustle', 'slice', 'slice', 'tear', 'peel'], 'the knife kneels unheard, as the gatherer\'s own ear has it');
-  assert.ok(near(shots[6].pitch, GATHER_SOUND.MISS_PITCH), 'a miss: the rustle, lower');
-  assert.ok(near(shots[7].pitch, GATHER_SAY.knife.pitch), 'the knife going in');
+  assert.deepEqual(sfx(shots), ['rustle', 'pluck', 'rustle', 'bruise', 'rustle', 'find', 'slice', 'slice', 'tear', 'peel'], 'the knife kneels unheard, as the gatherer\'s own ear has it');
+  assert.ok(near(shots[6].pitch, GATHER_SAY.knife.pitch), 'the knife going in');
+  assert.equal(GATHER_POSE_BEATS.indexOf('miss'), 5, 'the old beat keeps its number, so every later beat keeps its own');
   // the net
   shots.length = 0;
   go({ ga: code('wind') });
@@ -366,6 +364,16 @@ test('PEER-ACTS P6 the receiver\'s ear: the hand\'s, the knife\'s and the net\'s
   go({ gb: beat(9, 'out') });
   assert.equal(sfx(shots).at(-1), 'netOut');
   assert.deepEqual(shots.at(-1).at, [FEET[0], FEET[1] + 0.8, FEET[2]], 'the net in, at the body');
+  // a hook slipping: the line let go, heard at the net
+  go({ ga: code('wind') });
+  go({ ga: code('fly'), gm: 7 });
+  go({ ga: code('wait'), gm: 7 });
+  go({ ga: code('tug'), gm: 7 });
+  go({ ga: code('haul'), gm: 7 });
+  go({ gb: beat(10, 'snap') });
+  assert.equal(sfx(shots).at(-1), 'tear');
+  assert.deepEqual(shots.at(-1).at, net, 'the line let go at the net');
+  assert.ok(near(shots.at(-1).pitch, GATHER_SAY.snap.pitch), 'higher than a pelt\'s tear');
 });
 
 test('PEER-ACTS P7 the receiver\'s ear: the classic skin says the DFU cue the gatherer\'s own ear says, positional; out of earshot or behind the switch it says nothing and replays nothing later, its blows in the air dropped; a floor under one peer\'s cues; a peer forgotten is met afresh; the recentre carries what was held with the land (mutants: the classic skin silent; a beat replayed; the held blow kept; the floor; the rebase)', () => {
@@ -567,8 +575,8 @@ test('PEER-ACTS P12 one law, pinned: the stand-in tools are the classic hand\'s 
   const c = createChopAct({ tier: 1 });
   c.tick(0.001, { attack: true });
   assert.ok(near(PEER_BLOW_DELAY_S.chop, c.landsIn, 1e-9), 'the axe\'s blow lands when the gatherer\'s does');
-  const m = createMineAct({ tier: 1, rng: dice(0, 0.3, 0.6, 0.9) });
-  m.tick(0.001, { attack: true, aim: onGlint(m) });
+  const m = createMineAct({ tier: 1 });
+  m.tick(0.001, { attack: true, contact: inCrack });
   assert.ok(near(PEER_BLOW_DELAY_S.mine, m.landsIn, 1e-9), 'and the pick\'s');
   // a lane's own record: first sight nothing, a new blow or a throw once
   const seen = {};

@@ -169,7 +169,7 @@ test('ACT-TOUCH: one strike a press - a held finger, a stick swung through many 
   } finally { s.host.dispose(); setForagingHost(null); }
 });
 
-test('ACT-TOUCH: Logging\'s chop by a finger - the press as the ring meets the notch fells the tree (the same door for every act that reads Attack)', async () => {
+test('ACT-TOUCH: Logging\'s chop by a finger - each press a chop where the look meets the trunk, and the last fells the tree (the same door for every act that reads Attack)', async () => {
   const s = await stage();
   try {
     const tree = s.nodes('tree')[0];
@@ -179,7 +179,7 @@ test('ACT-TOUCH: Logging\'s chop by a finger - the press as the ring meets the n
     s.host.tick(0.016);
     assert.equal(s.meter, 'chop');
     for (let i = 0; i < 20 && s.host.acting(); i++) {
-      s.host.tick(CHOP_ACT.ringS);
+      s.host.tick(CHOP_ACT.swingS + 0.01);   // the last swing run out
       s.host.strike(true); s.host.tick(0.001); s.host.strike(false);
     }
     assert.deepEqual(s.asked.map((h) => h.kind), ['logs'], 'the logs asked');
@@ -315,7 +315,7 @@ test('BOULDER-GLINT (FIELD BUGS 2026-10-15c, the Discord: "Boulder\'s glint offs
       s.face(n, [x, y + 0.1, z]);
       assert.equal(s.host.press(), true);
       s.host.tick(0.016);
-      const deg = -s.act.state.aim.pitch;   // the face's centre over the crosshair (offsetOf's input)
+      const deg = s.act.state.contact.off;   // how far the look on the stones is from the rock's heart
       s.host.cancel(); s.host.tick(0.016);
       return deg;
     };

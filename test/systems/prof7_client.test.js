@@ -96,11 +96,12 @@ function huntStand(book, { entity = { items: [knifeOf()] }, nowMs = () => NOON *
     return at;
   };
   /** The knife drawn along the act's own line, E held, `steps` frames of `dt`. */
-  const trace = (f, { steps = 40, dt = 0.05, off = 0 } = {}) => {
+  const trace = (f, { steps = 40, dt = 0.05, off = 0, stepAt = -1 } = {}) => {
     const at0 = lookAt(f);
     host.tick(0.001);   // the act's first frame draws its meter - its line read off it
     const pts = said.meter.state.points;
     for (let i = 0; i <= steps; i++) {
+      if (i === stepAt) feet[0] += 1;   // a step mid-cut
       const u = (i / steps) * (pts.length - 1);
       const k = Math.min(pts.length - 2, Math.floor(u)), t = u - k;
       view.yaw = -at0.yaw + pts[k][0] + (pts[k + 1][0] - pts[k][0]) * t;
@@ -144,17 +145,26 @@ test('PROF7 DONE WHEN: a bear felled by the player\'s own blow, skinned online w
       assert.deepEqual(h.host.hoverName(`prof:${h.host.target.node.key}`), { title: 'Grizzly Bear', subs: ['Hunting 50'], actions: [{ id: 'hide', label: 'Skin the Grizzly Bear' }, { id: 'search', label: 'Search the Grizzly Bear' }] });
       assert.deepEqual([h.said.prompt.verb, h.said.prompt.rest], ['Choose', 'Skin the Grizzly Bear / Search the Grizzly Bear']);
       assert.equal(h.host.press(), true);
-      assert.deepEqual(h.host.handTool(), KNIFE_HAND, 'DFU\'s Dagger');
+      assert.deepEqual(h.host.handTool(), { ...KNIFE_HAND, state: 'Idle', frame: 0 }, 'the knife at rest till the cut begins, DFU\'s Dagger its stand-in');
       h.trace(bear);
       await answered(book);
       assert.equal(h.host.acting(), false);
     }
+    // a third, the player stepping mid-cut: the host hands the act the feet, and the pelt tears
+    h.feet[0] = 12; h.feet[2] = 0;
+    const stepped = h.kill(MOBILE_TYPES.GrizzlyBear, [12, 0, 2.2]);
+    h.lookAt(stepped);
+    h.host.tick(0.016);
+    assert.equal(h.host.press(), true);
+    h.trace(stepped, { stepAt: 6 });
+    await answered(book);
+    assert.ok(h.said.some((x) => / Hunting XP \(torn by a step, its part lost\)$/.test(x)), 'a step mid-cut: a torn pelt');
     assert.ok(book.held('hide:bear') >= 2, `two bears' hides at the least: ${book.held('hide:bear')}`);
     assert.ok(h.said.some((x) => /^\+[12] Bear Hides?(, .+)? and (\d+ )?Raw Meat to your Stores$/.test(x)), h.said.join(' | '));   // GATHER-SAID: the butchery in the hides' line
     assert.ok(h.said.some((x) => / Hunting XP \(a clean pelt\)$/.test(x)), 'a line traced true: a clean pelt');
     assert.ok(h.said.some((x) => / Raw Meat to your Stores$/.test(x)), 'the butchery said');
-    assert.equal(h.entity.items[0].currentCondition, 48, 'the knife worn by one a body');
-    assert.deepEqual([book.state.hunt.hides, book.state.today.hunting], [book.held('hide:bear'), 2], 'the day in hides (AUDIT 32 L2), the harvests two');
+    assert.equal(h.entity.items[0].currentCondition, 47, 'the knife worn by one a body');
+    assert.deepEqual([book.state.hunt.hides, book.state.today.hunting], [book.held('hide:bear'), 3], 'the day in hides (AUDIT 32 L2), the harvests three');
   } finally { h.done(); setForagingHost(null); }
   // at a Clothing Store's rack: a Tanner cures two hides to two leathers
   const cure = await book.smelt('cure:bear', 1);
@@ -200,7 +210,7 @@ test('PROF7 bodies: the player\'s own kill stamps a foe 4.4 skins - today\'s key
   stamps.clear();
   assert.equal(stamps.of(bear), null);
   assert.equal(bodyId((b) => { for (let i = 0; i < b.length; i++) b[i] = i * 40; }), '00285078a0c8');
-  assert.deepEqual({ ...KNIFE_HAND }, { group: 'Weapons', templateIndex: 113, material: 0 }, 'DFU\'s Dagger in the hand');
+  assert.deepEqual({ ...KNIFE_HAND }, { group: 'Weapons', templateIndex: 113, material: 0, tool: 'knife' }, 'the knife\'s own frames, DFU\'s Dagger till they are in');
   // the pool's bodies
   const st = createBodyStamps({ nowMs: () => 0, rand: (b) => b.fill(1) });
   const dead = { entity: { mobileType: MOBILE_TYPES.Spider }, dead: true, corpse: true, corpseMarker: { pos: [1, 0, 2] }, ai: { feet: [9, 9, 9] } };
@@ -315,27 +325,31 @@ test('PROF7 host: a body is a node only while the pack holds a knife; targeted w
   } finally { h.done(); setForagingHost(null); }
 });
 
-test('PROF7 HUD: the trace\'s meter - the carcass\'s face, its dotted line, the points the knife has passed lit, the crosshair on it; a hold\'s bar for Gentle acts', async () => {
+test('PROF7 HUD: the cut\'s marks - its line laid on the body, the knife where it has opened the hide to, a tear said; a hold\'s arc for Gentle acts', async () => {
   const { createTraceAct } = await import('../../src/systems/traceAct.js');
   const hud = createProfHud({ doc: document });
-  const act = createTraceAct({ tier: 1, rng: () => 0.5 });
-  act.tick(0.05, { held: true, aim: { yaw: -7, pitch: 0 } });
-  act.tick(0.05, { held: true, aim: { yaw: -3.5, pitch: 0 } });
+  const act = createTraceAct({ tier: 1 });
+  act.tick(0.4, { held: true, pos: { x: 0, z: 0 }, aim: { yaw: 0, pitch: 0 } });
   hud.setMeter(act);
   const meter = document.body.querySelector('.prof-meter');
   const face = meter.querySelector('.prof-face');
-  assert.equal(face.querySelectorAll('.prof-glint').length + face.querySelectorAll('.prof-point').length, 5);
-  assert.equal(face.querySelectorAll('.prof-glint').length, 2, 'the first point and the second passed');
-  assert.ok(face.querySelector('.prof-aim'));
-  assert.match(meter.textContent, /draw the knife along the line/);
+  assert.ok(face.querySelector('.trace-guide').getAttribute('points').split(' ').length === 5, 'the line through its five points');
+  assert.ok(face.querySelector('.trace-drawn').getAttribute('points').split(' ').length >= 2, 'the hide opened behind the knife');
+  assert.ok(face.querySelector('.prof-aim'), 'the knife');
+  assert.match(meter.textContent, /skinning\.\.\. keep your feet still/);
   hud.setMeter(createTraceAct({ tier: 1 }));
-  assert.match(meter.textContent, /hold the use key on the first point/);
+  assert.match(meter.textContent, /hold the use key to skin the body/);
   hud.setMeter(createTraceAct({ tier: 1 }), 'E');
-  assert.match(meter.textContent, /hold E on the first point/, 'the key the kind names');
+  assert.match(meter.textContent, /hold E to skin the body/, 'the key the kind names');
+  const torn = createTraceAct({ tier: 1 });
+  torn.tick(0.1, { held: true, pos: { x: 0, z: 0 } });
+  torn.tick(0.1, { held: true, pos: { x: 1, z: 0 } });
+  hud.setMeter(torn);
+  assert.match(meter.textContent, /torn/);
   const gentle = createTraceAct({ tier: 1, gentle: true });
   for (let i = 0; i < 3; i++) gentle.tick(0.2, { held: true });
   hud.setMeter(gentle);
-  assert.equal(meter.querySelector('.arc-fill').getAttribute('stroke-dasharray'), '50 100');   // PROF-RETICLE: the hold an arc round the crosshair
+  assert.equal(meter.querySelector('.arc-fill').getAttribute('stroke-dasharray'), '50 100');   // the hold an arc round the crosshair
   assert.match(meter.textContent, /hold the use key/);
   hud.dispose();
 });
@@ -384,9 +398,9 @@ test('PROF7 pieces: the loom\'s - leather armour DFU\'s at Leather with the qual
   const skins = mintPiece({ recipe: 'skins-244:bear', quality: 1, seed: 0 }, PROV);
   assert.deepEqual([skins.group, skins.templateIndex, skins.name, isCraftedFurniture(skins)], ['Furniture', 244, 'Large Skins', true]);
   assert.equal(isCraftedFurniture(mintPiece({ recipe: 'tapestry-241:wool', quality: 4, seed: 0 }, PROV)), true);
-  const net = mintPiece({ recipe: 'fishingnet:linen', quality: 3, seed: 0 }, PROV);
+  const net = mintPiece({ recipe: 'fishingrod:linen', quality: 3, seed: 0 }, PROV);
   const knife = mintPiece({ recipe: 'knife:iron', quality: 0, seed: 0 }, PROV);
-  assert.deepEqual([net.templateIndex, net.maxCondition, knife.group, knife.templateIndex, knife.name, knife.maxCondition], [1603, TOOL_LIFE[3], 'UselessItems2', 603, 'Skinning Knife', TOOL_LIFE[0]]);
+  assert.deepEqual([net.templateIndex, net.maxCondition, knife.group, knife.templateIndex, knife.name, knife.maxCondition], [604, TOOL_LIFE[3], 'UselessItems2', 603, 'Skinning Knife', TOOL_LIFE[0]]);
   assert.match(LOOM_KEPT_TEXT, /last stitch/);
   // PIN MOVED (CAP-OFF, 2026-10-07 - Mac: "Remove the cap on life skills"): the service says it no more - kept, without its thirty, for one not yet redeployed
   assert.equal(accountRefusalText('prof-hunt-cap'), 'Your account has taken all the hides a day allows, across your characters.');
@@ -438,7 +452,7 @@ test('PROF7 pages: the Loom at a Clothing Store - the cures for the hides held a
   assert.deepEqual(LOOM_FAMILIES.map(([id]) => id), ['leather', 'clothing', 'furnishings', 'tools']);
   assert.equal(loomRecipes('clothing', 'cloth:wool', 'MensClothing').length, 41);
   assert.equal(loomRecipes('clothing', 'cloth:wool', 'WomensClothing').length, 35);
-  assert.deepEqual(loomRecipes('tools').map((r) => r.id), ['fishingnet:linen']);
+  assert.deepEqual(loomRecipes('tools').map((r) => r.id), ['fishingrod:linen']);
   // PLAIN-ODDS: a Leatherworker's leather says its step, and the plain stitch's line stands for anyone else's
   const loomTrack = tracks.get('outfitting');
   const ODDS_EVEN = 'Quality chances: Crude 20% | Standard 60% | Fine 20%. They get better the further your rank (10) is above the recipe\'s (10). Press every stitch on the beat to raise the result one quality.';
@@ -581,6 +595,6 @@ test('PROF7 wiring: the street and the dungeon stamp and list their bodies for H
   assert.match(src('.github/workflows/account-deploy.yml'), /- "src\/characters\/dyes\.js"/);
   assert.match(src('src/systems/foraging/foragingInstall.js'), /hudText\(brokeMessage\(item\.templateIndex, item\.name\)\);/);
   assert.equal(recipeById('knife:iron').templateIndex, SKINNING_KNIFE.templateIndex);
-  assert.equal(TRACE_ACT.startDeg < TRACE_ACT.spanYawDeg, true);
+  assert.equal(TRACE_ACT.tearM > 0 && TRACE_ACT.pointS > TRACE_ACT.masterS, true, 'a step tears it; a Master\'s knife is quicker');
   void bodyKey;
 });

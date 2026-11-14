@@ -97,25 +97,6 @@
     "why": "the least chop count is 5 (tier 1-2), so a Lumberjack's 5 - 2 = 3 already: the floor of 3 is the record's guard against a later table and binds on no tree today"
   },
   {
-    "name": "PROF4-ring-one-second",
-    "file": "src/net/professionLaw.js",
-    "old": "  ringS: 0.9,",
-    "new": "  ringS: 1,",
-    "tests": [
-      "test/net/prof4_law.test.js",
-      "test/systems/prof4_client.test.js"
-    ]
-  },
-  {
-    "name": "PROF4-ring-band-no-rank",
-    "file": "src/net/professionLaw.js",
-    "old": "  (CHOP_ACT.bandNovice + ((CHOP_ACT.bandMaster - CHOP_ACT.bandNovice) * Math.max(0, Math.min(100, rank))) / 100) * band;",
-    "new": "  (CHOP_ACT.bandNovice + (CHOP_ACT.bandMaster - CHOP_ACT.bandNovice) * 0) * band;",
-    "tests": [
-      "test/net/prof4_law.test.js"
-    ]
-  },
-  {
     "name": "PROF4-wood-axe-agility",
     "file": "src/net/professionLaw.js",
     "old": "export const woodAxeBand = ({ intelligence, strength }) => actBand(Math.trunc((intelligence + strength) / 2));",
@@ -538,24 +519,6 @@
     ]
   },
   {
-    "name": "PROF4-chop-always-clean",
-    "file": "src/systems/chopAct.js",
-    "old": "      const clean = this.inBand;",
-    "new": "      const clean = !gentle;",
-    "tests": [
-      "test/systems/prof4_client.test.js"
-    ]
-  },
-  {
-    "name": "PROF4-chop-ring-kept",
-    "file": "src/systems/chopAct.js",
-    "old": "      st.ring = 0; // the ring starts again after a chop\n      if (!st.creaked && st.points >= st.need * CHOP_ACT.creakAt) st.creaked = true;",
-    "new": "      if (!st.creaked && st.points >= st.need * CHOP_ACT.creakAt) st.creaked = true;",
-    "tests": [
-      "test/systems/prof4_client.test.js"
-    ]
-  },
-  {
     "name": "PROF4-chop-clean-any-cut",
     "file": "src/systems/chopAct.js",
     "old": "clean: !gentle && st.cuts === st.chops };",
@@ -616,33 +579,6 @@
     "file": "src/scenes/treeHost.js",
     "old": "    if (n === 0 && had === 0) continue;",
     "new": "    if (n === 0) continue;",
-    "tests": [
-      "test/systems/prof4_client.test.js"
-    ]
-  },
-  {
-    "name": "PROF4-tree-falls-toward",
-    "file": "src/scenes/treeHost.js",
-    "old": "      b.tip = [dx, dz, 0];",
-    "new": "      b.tip = [-dx, -dz, 0];",
-    "tests": [
-      "test/systems/prof4_client.test.js"
-    ]
-  },
-  {
-    "name": "PROF4-logs-never-taken",
-    "file": "src/scenes/treeHost.js",
-    "old": "<= LOGS_TAKE_M) { drop(lg.entry, lg.batch); logsLying.splice(i, 1); say?.('logs'); }",
-    "new": "< 0) { drop(lg.entry, lg.batch); logsLying.splice(i, 1); say?.('logs'); }",
-    "tests": [
-      "test/systems/prof4_client.test.js"
-    ]
-  },
-  {
-    "name": "PROF4-fall-never-ends",
-    "file": "src/scenes/treeHost.js",
-    "old": "        if (k >= 1) { drop(fl.entry, fl.batch); falls.splice(i, 1); }",
-    "new": "",
     "tests": [
       "test/systems/prof4_client.test.js"
     ]

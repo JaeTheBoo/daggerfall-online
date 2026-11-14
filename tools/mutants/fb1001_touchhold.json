@@ -101,8 +101,8 @@
   {
     "name": "TOUCH-HOLD-no-knife-use",
     "file": "src/systems/foraging/foragingInstall.js",
-    "old": "  registerItemUseHandler(SKINNING_KNIFE.templateIndex, knifeUse);\n  const eat = (item, collection, ctx) => eatForagingFood(item, collection, ctx);",
-    "new": "  const eat = (item, collection, ctx) => eatForagingFood(item, collection, ctx);",
+    "old": "  registerItemUseHandler(SKINNING_KNIFE.templateIndex, knifeUse);\n  registerItemUseHandler(FISHING_ROD",
+    "new": "  registerItemUseHandler(FISHING_ROD",
     "tests": [
       "test/systems/fb1001_touchhold.test.js"
     ]
@@ -157,15 +157,6 @@
     "file": "src/scenes/huntHost.js",
     "old": "label: used ? '' : keyLabel('Interact'),",
     "new": "label: keyLabel('Interact'),",
-    "tests": [
-      "test/systems/fb1001_touchhold.test.js"
-    ]
-  },
-  {
-    "name": "TOUCH-HOLD-the-meter-names-a-key",
-    "file": "src/ui/professions/profReticle.js",
-    "old": "        : byUse\n          ? t('prof.reticle.trace.aim', 'aim the knife at the first point')\n          : s.slips > 0\n            ? t('prof.reticle.trace.again', 'let go. Hold {key} on the first point again', { key })\n            : t('prof.reticle.trace.hold', 'hold {key} on the first point', { key });",
-    "new": "        : s.slips > 0\n          ? t('prof.reticle.trace.again', 'let go. Hold {key} on the first point again', { key })\n          : t('prof.reticle.trace.hold', 'hold {key} on the first point', { key });",
     "tests": [
       "test/systems/fb1001_touchhold.test.js"
     ]

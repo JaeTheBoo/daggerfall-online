@@ -1927,43 +1927,15 @@ button.prof-track:hover, button.prof-track:focus-visible { border-color: var(--b
   font-size: calc(11px * var(--hud-scale, 1)); color: #efe0b8; text-align: center; text-shadow: 1px 1px 0 #050608; }
 .prof-meter[hidden] { display: none; }
 @media (pointer: coarse) { .prof-meter { --prof-meter-scale: 1.3; } }
-.prof-bar { position: relative; height: calc(8px * var(--hud-scale, 1)); background: rgba(5,6,8,0.8); box-shadow: 0 0 0 1px #050608; }
-.prof-bar > i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(180deg, #f5dfa8 0 1px, #c08a3e 1px); }
-.prof-meter.bruised .prof-bar > i { background: linear-gradient(180deg, #f5bdb4 0 1px, #b5553f 1px); }
 .prof-meter .prof-hint { margin-top: 3px; }
-.prof-leaves { position: relative; height: calc(80px * var(--hud-scale, 1)); margin-bottom: 4px;
-  background: radial-gradient(circle at 30% 40%, rgba(74,110,48,0.9), rgba(38,58,26,0.92) 60%), #263a1a; box-shadow: 0 0 0 2px #050608; }
-.prof-glint { position: absolute; width: 16%; aspect-ratio: 1; margin: -8% 0 0 -8%; border-radius: 50%;
-  background: radial-gradient(circle, #fff6d8 0 20%, rgba(243,207,134,0.8) 35%, transparent 70%); animation: prof-glint 0.5s ease-in-out infinite alternate; }
-@keyframes prof-glint { from { transform: scale(0.8); } to { transform: scale(1.1); } }
 .prof-finds { letter-spacing: 0.2em; }
 .prof-face { position: relative; height: calc(64px * var(--hud-scale, 1)); margin-bottom: 4px;
   background: radial-gradient(circle at 40% 35%, rgba(112,104,94,0.92), rgba(58,54,50,0.94) 65%), #3a3632; box-shadow: 0 0 0 2px #050608; }
-.prof-point { position: absolute; width: 4%; aspect-ratio: 1; margin: -2% 0 0 -2%; border-radius: 50%; background: rgba(239,224,184,0.45); }
 /* AUDIT 32 P11: the trace's line through its points, and its first point marked */
 .prof-line { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .prof-line polyline { fill: none; stroke: rgba(239,224,184,0.35); stroke-width: 1px; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
-.prof-point.first { width: 6%; margin: -3% 0 0 -3%; background: #f3cf86; box-shadow: 0 0 0 1px #050608; }
-.prof-face.prof-traceface .prof-glint { width: 9%; margin: -4.5% 0 0 -4.5%; }   /* a passed point lit, each its own at nine to a line */
-.prof-face .prof-glint { width: 22%; margin: -11% 0 0 -11%; }
 .prof-aim { position: absolute; width: 10%; aspect-ratio: 1; margin: -5% 0 0 -5%; border: 1px solid #efe0b8; box-sizing: border-box;
   box-shadow: 0 0 0 1px #050608; }
-.prof-meter.struck-glint .prof-face { box-shadow: 0 0 0 2px #050608, 0 0 6px 2px rgba(243,207,134,0.8); }
-.prof-ring { position: relative; width: calc(64px * var(--hud-scale, 1)); height: calc(64px * var(--hud-scale, 1)); margin: 0 auto 4px;
-  border-radius: 50%; background-color: #4a3524; box-shadow: 0 0 0 2px #050608; }
-.prof-notch, .prof-ringline { position: absolute; left: 50%; top: 50%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%;
-  box-sizing: border-box; }
-.prof-notch { border: 2px solid #050608; background: #2a1d12; }
-.prof-ringline { border: 2px solid #efe0b8; box-shadow: 0 0 0 1px #050608; }
-.prof-ring.in-band .prof-ringline { border-color: #f3cf86; box-shadow: 0 0 0 1px #050608, 0 0 6px 1px rgba(243,207,134,0.9); }
-.prof-meter.clean-cut .prof-ring { box-shadow: 0 0 0 2px #050608, 0 0 6px 2px rgba(243,207,134,0.8); }
-.prof-ringbar { position: relative; height: calc(10px * var(--hud-scale, 1)); margin-bottom: 4px; background: rgba(5,6,8,0.8); box-shadow: 0 0 0 1px #050608; }
-.prof-ringband { position: absolute; top: 0; bottom: 0; background: rgba(243,207,134,0.45); }
-.prof-ringmark { position: absolute; top: -2px; bottom: -2px; width: 2px; margin-left: -1px; background: #efe0b8; }
-/* PROF8: the net's haul - the tension band on the bar, the weight on it; the tug's flash */
-.prof-haulbar { position: relative; height: calc(12px * var(--hud-scale, 1)); margin-bottom: 4px; background: rgba(5,6,8,0.8); box-shadow: 0 0 0 1px #050608; }
-.prof-haulband { position: absolute; top: 0; bottom: 0; background: rgba(120,190,220,0.45); box-shadow: inset 0 0 0 1px rgba(170,220,240,0.7); }
-.prof-haulweight { position: absolute; top: -3px; bottom: -3px; width: 4px; margin-left: -2px; background: #efe0b8; }
 .prof-meter.fish-tug .prof-hint { color: #f5dfa8; font-weight: bold; }
 .prof-toasts { position: fixed; right: 12px; top: 34%; z-index: 12; display: flex; flex-direction: column; gap: 4px; align-items: flex-end;
   pointer-events: none; font-family: ${PIXEL_STACK}; font-size: calc(12px * var(--hud-scale, 1)); }
@@ -2201,7 +2173,7 @@ button.packpick-tile[data-rarity]:hover { border-color: var(--rar); background-c
   .market-view { flex: none; white-space: nowrap; }
   .market-auction { grid-template-columns: minmax(0, 1fr); } .market-auction > * { grid-column: 1 / -1; }
   .market-row b { white-space: normal; overflow-wrap: anywhere; } }
-@media (prefers-reduced-motion: reduce) { .prof-glint { animation: none; } .prof-toast { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .prof-toast { transition: none; } }
 ${PROF_ACT_CSS}
 ${PROF_STATION_CSS}`;
 export const ITEM_FRAME_CSS = `

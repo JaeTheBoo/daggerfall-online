@@ -356,12 +356,12 @@ test('PROF11 pages: the chisel\'s keys - the arrows move it a line, a digit sets
     assert.equal(_masonForTests().act, null, 'the stone gone from the page: the chisel let go');
   } finally { page.done(); setProfessionsPages(null); }
   // one act a page: a loom's stitch under way holds the bench (AUDIT 32 P2)
-  const stub = stubPages({ held: { 'cloth:linen': 9 }, over: { loom: () => ({ kind: 'home', fee: 0 }), stitchBand: () => 1, clothing: () => 'MensClothing' } });
+  const stub = stubPages({ held: { 'cloth:linen': 9, 'plank:pine': 2 }, over: { loom: () => ({ kind: 'home', fee: 0 }), stitchBand: () => 1, clothing: () => 'MensClothing' } });   // the rod's plank
   stub.tracks.set('outfitting', { profession: 'outfitting', xp: 0, rank: 0, specs: { 50: null, 100: null } });
   const both = pageOf();
   try {
     both.buttons().find((b) => b.textContent === 'Tools').onclick();
-    both.buttons().find((b) => b.textContent.startsWith('Fishing-Net')).onclick();
+    both.buttons().find((b) => b.textContent.startsWith('Fishing Rod')).onclick();
     both.button('Craft').onclick();
     assert.ok(_loomForTests().act, 'the stitch under way');
     both.draw();

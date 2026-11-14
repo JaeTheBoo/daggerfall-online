@@ -16,7 +16,7 @@ import { readFileSync } from 'node:fs';
 
 import { createProfBook } from '../../src/net/profBook.js';
 import { utcDayOfMs } from '../../src/net/nodeLaw.js';
-import { xpForRank, SKINNING_KNIFE, TRACE_ACT, HIGH_HIDES_PER_DAY } from '../../src/net/professionLaw.js';
+import { xpForRank, SKINNING_KNIFE, HIGH_HIDES_PER_DAY } from '../../src/net/professionLaw.js';
 import { createBodyStamps, bodiesOf, huntKind, BODY_REACH, BODY_STEEPEST_DEG } from '../../src/scenes/huntHost.js';
 import { createGatherHost, aimAt } from '../../src/scenes/gatherHost.js';
 import { registerPlayerKillListener, reportPlayerKill } from '../../src/systems/playerKills.js';
@@ -287,13 +287,12 @@ test('AUDIT 32 H8 (PROF-MENU): the list\'s search opens the body\'s own loot by 
 
 // ─── P10: THE TRACE'S END SAID ───────────────────────────────────────
 
-test('AUDIT 32 P10: the trace\'s end said - a clean pelt, a torn one (its part lost), a true line too quick or too slow', () => {
+test('AUDIT 32 P10: the cut\'s end said - a clean pelt, or one torn by a step (its part lost); a plain end says nothing more', () => {
   const kind = huntKind({ book: { state: {} }, bodies: () => [] });
-  assert.equal(kind.actNote({ clean: true, torn: false, score: 0.9, seconds: 2 }), ' (a clean pelt)');
-  assert.equal(kind.actNote({ clean: false, torn: true, score: 0.2, seconds: 2 }), ' (a torn pelt, its part lost)');
-  assert.equal(kind.actNote({ clean: false, torn: false, score: 0.95, seconds: TRACE_ACT.minS / 2 }), ' (a true line, too quick for a clean pelt)');
-  assert.equal(kind.actNote({ clean: false, torn: false, score: 0.95, seconds: TRACE_ACT.maxS * 2 }), ' (a true line, too slow for a clean pelt)');
-  assert.equal(kind.actNote({ clean: false, torn: false, score: 0.6, seconds: 2 }), '');
+  assert.equal(kind.actNote({ clean: true, torn: false, seconds: 2 }), ' (a clean pelt)');
+  assert.equal(kind.actNote({ clean: false, torn: true, seconds: 2 }), ' (torn by a step, its part lost)');
+  assert.equal(kind.actNote({ clean: false, torn: false, seconds: 2 }), '');
+  assert.equal(kind.actNote(null), '');
   assert.match(src('src/scenes/gatherHost.js'), /const note = a && k\?\.actNote \? k\.actNote\(a\.report\) : a\?\.clean \? \(k\?\.cleanNote\(a, d\) \?\? ''\) : '';/);
 });
 

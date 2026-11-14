@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { GATHER_BLOW_FEEL, gatherBlowFeel, landedBlow } from '../../src/systems/gatherBlow.js';
 import { TECH_FX, kickFx, techniqueCue, stepTechniqueFx, techniqueView, techniqueHands, resetTechniqueFx } from '../../src/combat/technique/techniqueFx.js';
 import { createChopAct } from '../../src/systems/chopAct.js';
-import { createMineAct, MINE_POINTS } from '../../src/systems/mineAct.js';
+import { createMineAct } from '../../src/systems/mineAct.js';
 import { CHOP_ACT, MINE_ACT } from '../../src/net/professionLaw.js';
 import { setForagingHost } from '../../src/systems/foraging/foragingInstall.js';
 import { PX, rig, arrive, strikeOut, lands, sfxOf, tick, dice } from '../gatherRig.mjs';
@@ -110,21 +110,22 @@ test('GF2-BLOWSHAKE B3: the springs\' one door - a blow peaks at the table\'s ow
   assert.match(fx, /kickFx\(row\.cam, row\.hands, m\);/, 'techniqueCue kicks through the door');
 });
 
-test('GF2-BLOWSHAKE B4: the clean blow off the real machines - a Clean Cut and a strike on the glint are clean, a plain chop and a plain strike not, and an act that swings nothing has no blow (mutants: the glint read as plain, the Clean Cut as plain)', () => {
+test('GF2-BLOWSHAKE B4: the clean blow off the real machines - a Clean Cut and a strike in the crack are clean, a plain chop and a plain strike not, and an act that swings nothing has no blow (mutants: the crack read as plain, the Clean Cut as plain)', () => {
   const chop = createChopAct({ tier: 1 });
-  chop.tick(CHOP_ACT.ringS, {});   // the ring on the notch: in the band
+  const onWood = { on: true, h: 1, a: 0 };
+  chop.tick(0.01, { contact: onWood });   // the look on the trunk: a blow now opens the cut
   assert.equal(chop.inBand, true);
-  chop.tick(0.0001, { attack: true });
+  chop.tick(0.0001, { attack: true, contact: onWood });
   assert.deepEqual(landedBlow(chop.state), { kind: 'chop', clean: true });
   const plainChop = createChopAct({ tier: 1 });
   plainChop.tick(0.0001, { attack: true });
   assert.equal(plainChop.state.last, 'plain');
   assert.deepEqual(landedBlow(plainChop.state), { kind: 'chop', clean: false });
-  const mine = createMineAct({ tier: 1, rng: dice(0, 0.3, 0.6, 0.9) });   // the glint on MINE_POINTS[0] (a constant roll would never move it on)
-  mine.tick(0.0001, { attack: true, aim: { yaw: MINE_POINTS[0][0], pitch: MINE_POINTS[0][1] } });
+  const mine = createMineAct({ tier: 1 });
+  mine.tick(0.0001, { attack: true, contact: { on: true, off: 0 } });   // at the rock's heart
   assert.deepEqual(landedBlow(mine.state), { kind: 'mine', clean: true });
-  const off = createMineAct({ tier: 1, rng: dice(0, 0.3, 0.6, 0.9) });
-  off.tick(0.0001, { attack: true, aim: { yaw: 20, pitch: 20 } });
+  const off = createMineAct({ tier: 1 });
+  off.tick(0.0001, { attack: true, contact: { on: true, off: 20 } });
   assert.deepEqual(landedBlow(off.state), { kind: 'mine', clean: false });
   assert.deepEqual(landedBlow({ kind: 'hand', last: null }), { kind: 'hand', clean: false });
   assert.deepEqual(landedBlow(null), { kind: null, clean: false });

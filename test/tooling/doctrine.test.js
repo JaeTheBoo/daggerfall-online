@@ -25,6 +25,7 @@ import { studioListing, STUDIO_TREE } from '../../scripts/studioArtIndex.mjs';  
 import { writePng } from '../../tools/pngIO.mjs';   // AUDIT STUDIO1 C12: the studio arm's own pictures
 import { dwarvenDragonSpriteEntries, DWARVEN_DRAGON_ART } from '../../src/characters/dwarvenDragon.js';   // DWARVEN-DRAGON: its sprites' rows
 import { climbForgeFiles } from '../../src/combat/climbForge.js';   // the climbing hands' forged frames' rows
+import { toolForgeFiles, toolTableFiles } from '../../src/combat/toolForge.js';   // the life skills' tools' forged frames' rows
 import { castForgeFiles } from '../../src/combat/castForge.js';   // the casting hands' forged frames' rows
 import { runForgeFiles, RUN_SETS } from '../../src/combat/runForge.js';   // the running arms' forged frames' rows
 import { rideFrameFiles, rideCoatFiles, rideLookFiles, rideHandsFiles, cartFrameFiles, BENCH_KINDS, benchFrameFiles, benchCoatFiles, benchLineFiles, TOUCH_SHOTS, touchFrameFile, touchCoatFile, touchFiles } from '../../src/systems/horse/rideForge.js';   // the ride's forged frames' rows
@@ -102,6 +103,10 @@ const PUBLIC_ALLOWLIST = new Map([
   // My horse up close as I pet it or feed it (src/systems/horse/touchView.js): the Courser, my hand and the food
   ...TOUCH_SHOTS.flatMap((k) => [touchFrameFile(k), touchCoatFile(k)]).map((f) => [`public/${f}`, 'OURS - rendered by the first-person forge (tools/sprite-forge/fptouch.py) from the Courser at its head, turning into the hand; no ARENA2 pixel in it']),
   ...touchFiles().filter((f) => !TOUCH_SHOTS.some((k) => f === touchFrameFile(k) || f === touchCoatFile(k))).map((f) => [`public/${f}`, 'OURS - rendered by the first-person forge (tools/sprite-forge/fpreins.py --touch) from the fists\' own arm at its own size, on the horse\'s face and held out under its lips, and the food on its palm modelled from numbers; no ARENA2 pixel in it']),
+  // The life skills' tools' forged frames (src/combat/toolForge.js): the forge's own tools, the Wood-Axe and the
+  // Pick-Axe in poses fitted to the battleaxe's and the warhammer's frames, the rest keyed by hand
+  ...toolTableFiles().map((f) => [`public/${f}`, 'OURS - the forge\'s own numbers: where each state\'s canvas stands on the screen and each frame\'s working point lands (tools/sprite-forge/fptools.py `point`); no ARENA2 data in it']),
+  ...toolForgeFiles().map((f) => [`public/${f}`, 'OURS - rendered by the first-person forge (tools/sprite-forge/fptools.py) from its own tools (lifetools.py) and its own climbing arm, modelled from numbers; only poses read from Daggerfall\'s frames; no ARENA2 pixel in it']),
   ['public/art/held-map.png', "OURS - Mac's own painting of the held parchment (MAP0, 2026-09-18; the fourth painting, MAP-FIELD8, 2026-09-22); no ARENA2 pixel in it"],
   // DISC22-C (2026-09-24): THE GRIMOIRE LOOT SHEET. Mac's own parchment for the classic skins' quick-loot panel under
   // the GrimoireUI pack ("The screenshot of the parchment is a spritesheet to be used for the loot menu (grimoire

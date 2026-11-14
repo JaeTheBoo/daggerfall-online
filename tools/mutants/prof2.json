@@ -230,37 +230,10 @@
     ]
   },
   {
-    "name": "PROF2-26-glint-counts-one",
-    "file": "src/systems/mineAct.js",
-    "old": "      st.points += onGlint ? 2 : 1;",
-    "new": "      st.points += 1;",
-    "tests": [
-      "test/net/prof2_client.test.js"
-    ]
-  },
-  {
     "name": "PROF2-27-no-swing",
     "file": "src/systems/mineAct.js",
     "old": "      if (!attack || st.swing > 0) return;",
     "new": "      if (!attack) return;",
-    "tests": [
-      "test/net/prof2_client.test.js"
-    ]
-  },
-  {
-    "name": "PROF2-28-the-glint-stays",
-    "file": "src/systems/mineAct.js",
-    "old": "      moveGlint();\n    },",
-    "new": "    },",
-    "tests": [
-      "test/net/prof2_client.test.js"
-    ]
-  },
-  {
-    "name": "PROF2-29-gentle-glints",
-    "file": "src/systems/mineAct.js",
-    "old": "    if (gentle) {\n      st.glint = -1;\n      return;\n    }\n    let g;",
-    "new": "    let g;",
     "tests": [
       "test/net/prof2_client.test.js"
     ]

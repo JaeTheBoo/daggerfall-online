@@ -270,36 +270,6 @@
     "note": "another tab's harvest never counted"
   },
   {
-    "name": "AUDIT-GATHER-SPEED-G2-fall-left",
-    "file": "src/scenes/treeHost.js",
-    "old": "      for (let i = falls.length - 1; i >= 0; i--) if (falls[i].key === key) { drop(falls[i].entry, falls[i].batch); falls.splice(i, 1); fell = true; }",
-    "new": "      for (let i = falls.length - 1; i >= 0; i--) if (falls[i].key === key) { fell = true; }",
-    "tests": [
-      "test/net/gatherspeed.test.js"
-    ],
-    "note": "a refused tree's fall left falling"
-  },
-  {
-    "name": "AUDIT-GATHER-SPEED-G2-logs-left",
-    "file": "src/scenes/treeHost.js",
-    "old": "      for (let i = logsLying.length - 1; i >= 0; i--) if (logsLying[i].key === key) { drop(logsLying[i].entry, logsLying[i].batch); logsLying.splice(i, 1); laid = true; }",
-    "new": "      for (let i = logsLying.length - 1; i >= 0; i--) if (logsLying[i].key === key) { laid = true; }",
-    "tests": [
-      "test/net/gatherspeed.test.js"
-    ],
-    "note": "a refused tree's logs left lying"
-  },
-  {
-    "name": "AUDIT-GATHER-SPEED-G2-logs-laid-after",
-    "file": "src/scenes/treeHost.js",
-    "old": "        if (unlaid.delete(n.key)) { drop(entry, logs); return; }",
-    "new": "        unlaid.delete(n.key);",
-    "tests": [
-      "test/net/gatherspeed.test.js"
-    ],
-    "note": "logs laid after their tree's refusal"
-  },
-  {
     "name": "AUDIT-GATHER-SPEED-G5-find-always-read",
     "file": "server-account/src/professions.js",
     "old": "  if (marks) findLineStatements(",

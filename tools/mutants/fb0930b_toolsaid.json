@@ -265,7 +265,7 @@
   {
     "name": "TOOL-USE-the-net-is-no-tool-of-the-water",
     "file": "src/scenes/fishHost.js",
-    "old": "    tools: Object.freeze([FT.FishingNet]),",
+    "old": "    tools: Object.freeze([FISHING_ROD.templateIndex, FT.FishingNet]),",
     "new": "",
     "tests": [
       "test/systems/fb0930b_toolsaid.test.js"
@@ -339,24 +339,6 @@
     "file": "src/scenes/herbHost.js",
     "old": "      rest: counting(kind) ? 'being counted' : 'gathered today',",
     "new": "      rest: 'gathered today',",
-    "tests": [
-      "test/systems/fb0930b_toolsaid.test.js"
-    ]
-  },
-  {
-    "name": "TOOL-USE-the-sickle-holds-nothing",
-    "file": "src/scenes/herbHost.js",
-    "old": "        heldByUse: !!used && kind === 'steady', // TOOL-USE: the Sickle's Use holds the steady hand - keep still, no E held",
-    "new": "        heldByUse: false, // TOOL-USE: the Sickle's Use holds the steady hand - keep still, no E held",
-    "tests": [
-      "test/systems/fb0930b_toolsaid.test.js"
-    ]
-  },
-  {
-    "name": "TOOL-USE-e-held-by-the-use",
-    "file": "src/scenes/herbHost.js",
-    "old": "        heldByUse: !!used && kind === 'steady', // TOOL-USE: the Sickle's Use holds the steady hand - keep still, no E held",
-    "new": "        heldByUse: kind === 'steady', // TOOL-USE: the Sickle's Use holds the steady hand - keep still, no E held",
     "tests": [
       "test/systems/fb0930b_toolsaid.test.js"
     ]

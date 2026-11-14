@@ -64,7 +64,8 @@ export const GATHER_POSE_ACTS = f([
 ]);
 /** The beats the pose names, by `gb` & 15 (sixteen at most - the wire's POSE_GATHER_BEAT_MAX). AUDIT GATHER-FEEL W2:
  *  `stop` - the blow counted just before it taken back (its act let go while it was in the air), dropped by every peer
- *  before it lands, as the gatherer's own ear drops it. */
+ *  before it lands, as the gatherer's own ear drops it. `miss`, a find missed, no act makes any more: its place is kept
+ *  so every beat after it keeps its number on the wire. `snap` - the hook slipping, heard at the net. */
 export const GATHER_POSE_BEATS = f([
   'blow',
   'clean',
@@ -78,6 +79,7 @@ export const GATHER_POSE_BEATS = f([
   'peel',
   'out',
   'stop',
+  'snap',
 ]);
 /** The ear's beats (systems/gatherSounds.js actBeats' names) that are the pose's: the tool's blows, the hand's and the
  *  knife's moments, the net in. The rest are the act's own (a swing comes with its blow, a kneel and a throw with the act
@@ -90,12 +92,12 @@ const POSE_BEAT_OF = f({
   bruise: 'bruise',
   pluck: 'pluck',
   find: 'find',
-  miss: 'miss',
   knife: 'knife',
   slice: 'slice',
   tear: 'tear',
   peel: 'peel',
   netOut: 'out',
+  snap: 'snap',
 });
 
 /** An act machine's state as the pose's `ga` (0 for none, or an act cancelled). A finished act is still its act: the
@@ -167,10 +169,10 @@ export const peerKneeling = (shown) => KNEELS.has(/** @type {string} */ (gatherA
  *  treeHost.js AXE_HAND, mineHost.js PICK_HAND, herbHost.js SICKLE_HAND, huntHost.js KNIFE_HAND - pinned equal, not
  *  imported: the peer layer takes no gathering host). The bare hand, the Basket and the net hold no weapon. */
 export const GATHER_POSE_TOOLS = f({
-  chop: f({ group: 'Weapons', templateIndex: 128, material: 0 }),
-  mine: f({ group: 'Weapons', templateIndex: 126, material: 0 }),
-  steady: f({ group: 'Weapons', templateIndex: 114, material: 0 }),
-  trace: f({ group: 'Weapons', templateIndex: 113, material: 0 }),
+  chop: f({ group: 'Weapons', templateIndex: 128, material: 0, tool: 'woodaxe' }),
+  mine: f({ group: 'Weapons', templateIndex: 126, material: 0, tool: 'pickaxe' }),
+  steady: f({ group: 'Weapons', templateIndex: 114, material: 0, tool: 'sickle' }),
+  trace: f({ group: 'Weapons', templateIndex: 113, material: 0, tool: 'knife' }),
 });
 /** The tool a drawn pose holds for its act, or null (no act, or a hand that holds none). */
 export const peerGatherTool = (shown) =>
@@ -233,12 +235,12 @@ const BEAT_SAYS = f({
   bruise: 'bruise',
   pluck: 'pluck',
   find: 'find',
-  miss: 'miss',
   knife: 'knife',
   slice: 'slice',
   tear: 'tear',
   peel: 'peel',
   out: 'netOut',
+  snap: 'snap',
 });
 
 /** A peer's act's place: PEER_ACT_REACH_M before its feet along its facing, PEER_ACT_HIGH_M up. */
@@ -370,7 +372,7 @@ export class PeerGatherSounds {
         } else if (kind && BEAT_SAYS[/** @type {keyof typeof BEAT_SAYS} */ (kind)]) {
           this._say(
             BEAT_SAYS[/** @type {keyof typeof BEAT_SAYS} */ (kind)],
-            kind === 'out' ? peerActAt(feet, yaw, 0, PEER_ACT_HIGH_M) : place,
+            kind === 'out' ? peerActAt(feet, yaw, 0, PEER_ACT_HIGH_M) : kind === 'snap' ? (s.net ?? place) : place,
           );
           cued = true;
         }

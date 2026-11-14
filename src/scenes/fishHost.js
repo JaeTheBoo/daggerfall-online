@@ -28,7 +28,8 @@
 //   species' own item, into the pack once.
 // ═══════════════════════════════════════════════════════════════════
 import { haulKey, parseNodeKey, schoolSpots, SCHOOLS_PER_PIXEL, SCHOOL_R, pixelKey } from '../net/nodeLaw.js';
-import { FISH_KEY, actBand, PEARL, storesFullIn, goneIn, fullWordsIn } from '../net/professionLaw.js';
+import { rodHand, castPoint } from '../combat/toolForge.js';
+import { FISH_KEY, actBand, PEARL, storesFullIn, goneIn, fullWordsIn, FISHING_ROD } from '../net/professionLaw.js';
 import { goodsWhere } from '../net/bagLaw.js'; // BAG1: where the haul went
 import { createFishAct } from '../systems/fishAct.js';
 import { FT, attributeAverage } from '../systems/foraging/foragingLaw.js';
@@ -101,6 +102,9 @@ export const NET_WHERE_WORDS = Object.freeze({ inside: 'not in here', town: 'not
  *  and rest. */
 export const NET_TIRED_SHARE = 0.25;
 export const NET_TIRED_WORDS = 'too tired to fish in the water: get out and rest';
+/** The angler's tool in the pack: the Fishing Rod, else a Fishing-Net bought before the rod - either casts. */
+export const fishingToolIn = (entity) =>
+  foragingToolIn(entity, FISHING_ROD.templateIndex) ?? foragingToolIn(entity, FT.FishingNet) ?? null;
 /** Whether the angler swims (the collapse's own test, PlayerEnterExit.IsPlayerSwimming, as Foraging's world answers it)
  *  on the last quarter of the fatigue pool. */
 export function tooTiredForTheWater(entity) {
@@ -135,6 +139,21 @@ export function keyRng(key) {
 export const speciesOfHaul = (key, climate) =>
   pickSpecies(PASSIVE_FISH_SPECIES, Number(climate) || 0, 0.5, keyRng(String(key)));
 
+/** How hard a fish fights on the line, 0 to 1: its size past the small fry (its picture's height, as Deep Waters stands
+ *  it) and its rarity (its spawn weight). A small common fish comes straight in; a big or a rare one runs. */
+export function fishFight(species) {
+  if (!species) return 0.5;
+  const size = (species.billboardHeight * (species.minHeightMultiplier + species.maxHeightMultiplier)) / 2;
+  const big = Math.max(0, Math.min(1, (size - 0.6) / 1.1));
+  const rare = Math.max(0, Math.min(1, (10 - species.spawnWeight) / 8));
+  return Math.max(0, Math.min(1, big * 0.75 + rare * 0.25));
+}
+/** How a fish runs on the line: its rest between runs and its speed, Deep Waters' own darting for the species. */
+export const fishDarts = (species) => ({
+  hold: /** @type {[number, number]} */ ([species?.fleeDartHoldMin ?? 1.4, species?.fleeDartHoldMax ?? 2.6]),
+  speed: species?.fleeSpeedMultiplier ?? 1,
+});
+
 /** A haul's goods in one line (GATHER-SAID): the species named, as Raw Fish - "+2 Largemouth Bass, as Raw Fish, a Pearl
  *  and Slaughterfish Scales to your Stores". */
 export function haulLine(d, species) {
@@ -160,7 +179,7 @@ export function haulLine(d, species) {
 export function fishPlan({ taken, counting, rank, storesFull, where = null, school = '', fullWords = 'Stores full' }) {
   // BAG1: `fullWords` the book's (professionLaw fullWordsIn)
   const harvest = 'fish';
-  const verb = 'Cast the net';
+  const verb = 'Cast the line';
   if (taken || counting) return { harvest, verb, rest: 'being counted', ready: false };
   if (where) return { harvest, verb, rest: where, ready: false };
   if (storesFull) return { harvest, verb, rest: `${fullWords} - ${materialCountLabel(FISH_KEY, 2)}`, ready: false };
@@ -330,7 +349,7 @@ export function fishKind({ book, host }) {
       // HELM-NET (FIELD BUGS 2026-10-02, "New fishing context pop up clashes with come sail away!"): at sea the net's
       // water is everywhere, so the cast stood under the crosshair at the helm and over the guns' aim; while the hands
       // are the ship's (the helm, the guns laid, a boarding) there is no cast - a deck stood on still fishes
-      if (dungeon || host.busy?.() || !foragingToolIn(entity, FT.FishingNet) || !inWater()) return [];
+      if (dungeon || host.busy?.() || !fishingToolIn(entity) || !inWater()) return [];
       // SHORE-CAST (FIELD BUGS 2026-10-05, Discord: "The sea level hitbox is too high in some places", Westhead Moor's
       // beach - "Open Water" under a crosshair on the sand): the net's law above is the ANGLER's - the Ocean's region
       // (31, a whole 819 m pixel, POLITIC.PAK never dilated) or a shore record's whole tile - so its cast stood on dry
@@ -354,9 +373,9 @@ export function fishKind({ book, host }) {
     gone: (n) => !!n.school || goneIn(book, n.key, 'fish'), // GATHER-SPEED: or being counted
     /** NODE-MARKS: the day's schools are Fishing's marks - where the fish are; the cast (the look itself) none. */
     mark: (n) => (n.school ? SCHOOL_MARK : null),
-    /** TOOL-USE: the Fishing-Net's Use at the cast is E there - a tap of it: no wind held, the net flies its shortest,
-     *  and E (or attack) takes the tug. */
-    tools: Object.freeze([FT.FishingNet]),
+    /** The rod's Use at the water is E there: a tap of it casts at the shortest, E or attack strikes at the bite, and
+     *  the Use holds the reel through the fight. */
+    tools: Object.freeze([FISHING_ROD.templateIndex, FT.FishingNet]),
     frame(_dt, { translation: t }) {
       translation = t;
       if (live && !live.act.state.done && tooTiredForTheWater(live.entity)) {
@@ -364,7 +383,7 @@ export function fishKind({ book, host }) {
         live = null;
       } // FISH-TIRED
     },
-    /** PROF-MENU: the menu's title - the water the net is cast on. */
+    /** The menu's title - the water the line is cast on. */
     nodeName: () => 'Open Water',
     plan(n, { rank, entity }) {
       const plan = fishPlan({
@@ -385,7 +404,10 @@ export function fishKind({ book, host }) {
       const parsed = parseNodeKey(n.key);
       if (!g || parsed?.kind !== 'haul') return { refused: 'There is no water here to fish.' };
       climates.set(n.key, g.climate);
+      const species = speciesOfHaul(n.key, g.climate); // the fish that bites is the fish the haul names
       const act = createFishAct({
+        fight: fishFight(species),
+        darts: fishDarts(species),
         rank: rank('fishing'),
         angler: specs('fishing')[50] === 'angler',
         hour: host.hour(),
@@ -399,23 +421,30 @@ export function fishKind({ book, host }) {
       return {
         act,
         harvest: plan.harvest,
-        tool: foragingToolIn(entity, FT.FishingNet),
+        tool: fishingToolIn(entity),
         profession: 'fishing',
         label: keyLabel('Interact'),
         ask: { climate: g.climate, region: g.region }, // the cast's own ground: a loose node names none (AUDIT 32 H9)
         material: FISH_KEY, // AUDIT BAG1 B4: a haul is fish, for the held count
-        hand: () => null,
+        // the rod in the hand through the act's phases, its line run to a float where the cast lands - taken once, as the
+        // line leaves the rod, from the look and the water's height there
+        hand: (a) => {
+          if (!a.tool) return null;
+          const st = a.act?.state;
+          if (st && st.phase !== 'wind' && !a.cast && host.eye) a.cast = castPoint(host.eye(), st.throwM ?? 6, host.waterY ?? null);
+          return rodHand(st, a.cast ?? null);
+        },
       };
     },
     /** The account's day, as the chip says it: its hauls today (CAP-OFF: against no cap). */
     tally: () => ({ n: book.state.hauls ?? 0 }),
-    cleanNote: () => ' (a full net)',
+    cleanNote: () => ' (a fine catch)',
     actNote: (rep) => {
       if (!rep) return '';
-      if (rep.clean) return ' (a full net)';
-      if (rep.why === 'missed') return ' (the tug missed: a plain haul)';
-      if (rep.why === 'slipped') return ' (the net slipped: a plain haul)';
-      if (rep.why === 'slow') return ' (hauled in slowly: a plain haul)';
+      if (rep.clean) return ' (a fine catch)';
+      if (rep.why === 'missed') return ' (the bite was missed: a plain haul)';
+      if (rep.why === 'slipped') return ' (it threw the hook: a plain haul)';
+      if (rep.why === 'slow') return ' (it fought too long: a plain haul)';
       return '';
     },
     /** The goods, the species named. */

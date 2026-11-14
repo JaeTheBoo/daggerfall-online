@@ -24,7 +24,7 @@ import { setSigilDueling, _resetSigilForTests } from '../../src/systems/sigil/si
 import { setRenownLayer, renownHpOf } from '../../src/systems/renownLayer.js';
 import { createHerbAct } from '../../src/systems/herbAct.js';
 import { createFishAct } from '../../src/systems/fishAct.js';
-import { HERB_ACT, tugWindow } from '../../src/net/professionLaw.js';
+import { HERB_ACT, tugWindow, fishZone } from '../../src/net/professionLaw.js';
 
 const STATS = { strength: 50, intelligence: 50, willpower: 50, agility: 50, endurance: 50, personality: 50, speed: 50, luck: 50 };
 const career = buildCustomCareer({ name: 'Wanderer', hp: 8, stats: STATS,
@@ -208,16 +208,17 @@ test('FIRM1 powers: WHAT LANDS ON ME - a spell\'s damage by its channel, and the
   assert.equal(firmamentDamage(p, 100), 100);
 });
 
-test('FIRM1 powers: THE GATHERING ACTS - the herb\'s window and the tug\'s, the Firmament\'s act channels wider (1 with no tree)', () => {
+test('FIRM1 powers: THE GATHERING ACTS - the Sickle\'s surer foot among the plants, the bite\'s window and the catch zone, the Firmament\'s act channels kinder (1 with no tree)', () => {
   assert.equal(firmActMult('herbalism'), 1);
-  const plain = createHerbAct({ kind: 'steady' }).state.window;
-  assert.equal(plain, HERB_ACT.steadyDeg);
+  const plain = createHerbAct({ kind: 'steady' }).state.trample;
+  assert.equal(plain, HERB_ACT.trampleM);
   setFirmamentOnline(true);
   setFirmamentTree(walk('rt.start', named('Gentle Hands'), 'rt.la'));   // and the herb's threshold
   const m = firmActMult('herbalism');
   assert.ok(m > 1);
-  assert.ok(Math.abs(createHerbAct({ kind: 'steady' }).state.window - plain * m) < 1e-9);
+  assert.ok(Math.abs(createHerbAct({ kind: 'steady' }).state.trample - plain / m) < 1e-9, 'a foot does less harm');
   setFirmamentTree(walk('st.start', named('Patient Line')));
   assert.ok(Math.abs(createFishAct({}).state.tugS - tugWindow(false) * firmActMult('fishing')) < 1e-9);
+  assert.ok(Math.abs(createFishAct({}).state.zone - fishZone(0) * firmActMult('fishing')) < 1e-9, 'and a wider catch zone');
   assert.ok(firmActMult('fishing') > 1);
 });

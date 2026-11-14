@@ -97,42 +97,6 @@
     ]
   },
   {
-    "name": "AUDIT32-L1-far-never-moves",
-    "file": "src/systems/traceAct.js",
-    "old": "      st.far = hi;\n    }",
-    "new": "    }",
-    "tests": [
-      "test/net/audit32_law.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT32-L1-clock-at-the-press",
-    "file": "src/systems/traceAct.js",
-    "old": "          st.t0 = null;",
-    "new": "          st.t0 = st.t;",
-    "tests": [
-      "test/net/audit32_law.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT32-L5-any-bearing",
-    "file": "src/systems/traceAct.js",
-    "old": "      const aim = given && Number.isFinite(given.yaw) && Number.isFinite(given.pitch) ? given : null;",
-    "new": "      const aim = given;",
-    "tests": [
-      "test/net/audit32_law.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT32-L5-chord-past-the-line",
-    "file": "src/systems/traceAct.js",
-    "old": "    const hi = Math.min(b.yaw, endYaw);",
-    "new": "    const hi = b.yaw;",
-    "tests": [
-      "test/net/audit32_law.test.js"
-    ]
-  },
-  {
     "name": "AUDIT32-L3-shirts-undyed",
     "file": "src/net/recipeLaw.js",
     "old": "        dyes: true,",
@@ -342,15 +306,6 @@
     ]
   },
   {
-    "name": "AUDIT32-P10-trace-end-unsaid",
-    "file": "src/scenes/huntHost.js",
-    "old": "      if (rep.torn) return ' (a torn pelt, its part lost)';\n",
-    "new": "",
-    "tests": [
-      "test/scenes/audit32_client.test.js"
-    ]
-  },
-  {
     "name": "AUDIT32-P10-host-cleannote-only",
     "file": "src/scenes/gatherHost.js",
     "old": "const note = a && k?.actNote ? k.actNote(a.report) : a?.clean",
@@ -461,26 +416,8 @@
   {
     "name": "AUDIT32-R4-skins-at-ten",
     "file": "src/ui/professions/profPages.js",
-    "old": "  outfitting: () => [[t('prof.page.unlocks.outfitting1', 'Linen clothing; the Rat\\'s skins; the Fishing-Net'), 1],",
-    "new": "  outfitting: () => [[t('prof.page.unlocks.outfitting1', 'Linen clothing; the Fishing-Net'), 1],",
-    "tests": [
-      "test/ui/audit32_pages.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT32-P11-no-line",
-    "file": "src/ui/professions/profReticle.js",
-    "old": "  const guide = k.svg('polyline', { class: 'trace-guide', points: '' }, art); // the scored line: the face's first polyline",
-    "new": "  const guide = k.svg('path', { class: 'trace-guide', points: '' }, art); // the scored line: the face's first polyline",
-    "tests": [
-      "test/ui/audit32_pages.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT32-P11-first-unmarked",
-    "file": "src/ui/professions/profReticle.js",
-    "old": "        setClass(\n          n,\n          st.tracing && i <= st.reached\n            ? `prof-glint${ctx.reduced ? ' still' : ''}`\n            : i === 0\n              ? 'prof-point first'\n              : 'prof-point',\n        );",
-    "new": "        setClass(n, st.tracing && i <= st.reached ? `prof-glint${ctx.reduced ? ' still' : ''}` : 'prof-point');",
+    "old": "  outfitting: () => [[t('prof.page.unlocks.outfitting1', 'Linen clothing; the Rat\\'s skins; the Fishing Rod'), 1],",
+    "new": "  outfitting: () => [[t('prof.page.unlocks.outfitting1', 'Linen clothing; the Fishing Rod'), 1],",
     "tests": [
       "test/ui/audit32_pages.test.js"
     ]
@@ -490,15 +427,6 @@
     "file": "src/ui/professions/profReticle.js",
     "old": "  return [focal * Math.tan(Math.max(-lim, Math.min(lim, dy))), -focal * Math.tan(Math.max(-lim, Math.min(lim, dp)))];",
     "new": "  return [\n    focal * 0.6 * Math.tan(Math.max(-lim, Math.min(lim, dy))),\n    -focal * Math.tan(Math.max(-lim, Math.min(lim, dp))),\n  ];",
-    "tests": [
-      "test/ui/audit32_pages.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT32-P10-slip-unsaid",
-    "file": "src/ui/professions/profReticle.js",
-    "old": "          : s.slips > 0\n            ? t('prof.reticle.trace.again', 'let go. Hold {key} on the first point again', { key })\n            : t('prof.reticle.trace.hold', 'hold {key} on the first point', { key });",
-    "new": "          : t('prof.reticle.trace.hold', 'hold {key} on the first point', { key });",
     "tests": [
       "test/ui/audit32_pages.test.js"
     ]

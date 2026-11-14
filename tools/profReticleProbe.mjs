@@ -1,9 +1,9 @@
-// PROF-RETICLE (2026-10-01): THE ACTS ON THE CROSSHAIR, PHOTOGRAPHED - each act's marks (ui/professions/profReticle.js) round a
-// drawn crosshair over a sky-and-grass ground, through a 65 degree lens, at the moments a player sees: the vein with its
-// glint and a blow's flash, the ring in the band, the steady hand held and bruised, the Basket's glint and its finds,
-// the knife's line half drawn and the Gentle hold, the net winding, waiting over a school, at the tug and in the haul;
-// the still forms under reduced motion; a phone's width. Driven headless through Vite over the real modules - no
-// ARENA2, no world.
+// THE ACTS ON THE CROSSHAIR, PHOTOGRAPHED: each act's marks (ui/professions/profReticle.js) round a drawn crosshair over a
+// sky-and-grass ground, through a 65 degree lens, at the moments a player sees them. The axe in its cut and at the air, the
+// pick in the crack, the Sickle reaping and a bruised patch, the Basket over a find, the knife at work and a torn pelt, the
+// Gentle hold, and the rod: the wind, the wait, a spooked fish, the bite, the fight in the zone and off it, a small fish
+// reeled in. Each shot checks its hint and its marks; the still forms under reduced motion; a phone's width. Driven
+// headless through Vite over the real modules: no ARENA2, no world.
 //
 //   node tools/profReticleProbe.mjs [outDir]
 import { createServer } from 'vite';
@@ -62,96 +62,120 @@ try {
       const run = (n, f) => {
         for (let i = 0; i < n; i++) f(i);
       };
-      const cycle = () => {
-        let r = 0.05;
-        return () => {
-          r = (r + 0.37) % 1;
-          return r;
-        };
-      }; // the glint's re-roll asks until it moves
+      const onWood = { on: true, h: 1, a: 0, point: [0, 1, 1] };
+      const plants = [
+        [-0.4, 0, 1.6],
+        [0, 0, 1.5],
+        [0.4, 0, 1.6],
+        [0.2, 0, 2],
+      ];
+      const toBite = (a) => {
+        run(6, () => a.tick(0.1, { held: true }));
+        a.tick(0.05, { held: false });
+        for (let i = 0; i < 4000 && a.state.phase !== 'tug'; i++) a.tick(0.05, {});
+      };
+      // each scene: the act at its moment, the label, the HUD's options, and the words its hint must hold
       const acts = {
-        mine: () => {
-          const a = createMineAct({ tier: 2, rng: cycle() });
-          a.tick(0.1, { aim: { yaw: -4.6, pitch: 2.2 } });
-          a.tick(0.1, { attack: true, aim: { yaw: -4.6, pitch: 2.2 } });
-          a.tick(0.6, { aim: { yaw: 1, pitch: -1 } });
-          a.tick(0.05, { attack: true, aim: { yaw: 1, pitch: -1 } });
-          return [a, '', {}];
-        },
         chop: () => {
           const a = createChopAct({ tier: 2, rank: 40 });
-          a.tick(0.9, {});
-          a.tick(0.01, { attack: true });
-          a.tick(0.5, {});
-          return [a, '', {}];
+          a.tick(0.01, { attack: true, contact: onWood });
+          a.tick(0.5, { contact: onWood });
+          return [a, '', {}, 'same cut'];
         },
-        steady: () => {
-          const a = createHerbAct({ kind: 'steady' });
-          run(10, () => a.tick(0.1, { held: true }));
-          return [a, 'E', {}];
+        chopMiss: () => {
+          const a = createChopAct({ tier: 2, rank: 40 });
+          a.tick(0.01, { attack: true, contact: { on: false, h: 1, a: 0 } });
+          a.tick(0.5, { contact: { on: false, h: 1, a: 0 } });
+          return [a, '', {}, 'aim the axe'];
+        },
+        mine: () => {
+          const a = createMineAct({ tier: 2 });
+          a.tick(0.01, { attack: true, contact: { on: true, off: 0.5 } });
+          a.tick(0.6, { contact: { on: true, off: 9 } });
+          a.tick(0.01, { attack: true, contact: { on: true, off: 9 } });
+          return [a, '', {}, 'strike the crack'];
+        },
+        reap: () => {
+          const a = createHerbAct({ kind: 'steady', plants: plants.length });
+          const contact = { look: [0, 0, 1.5], places: plants, feet: [0, 0, -1] };
+          a.tick(0.05, { held: false, attack: true, contact });
+          run(3, () => a.tick(0.1, { held: false, contact }));
+          return [a, 'E', {}, 'reap the plant you look at'];
         },
         bruised: () => {
-          const a = createHerbAct({ kind: 'steady' });
-          a.tick(0.1, { held: true });
-          run(8, () => a.tick(0.1, { held: true, view: { yaw: 9, pitch: 0 } }));
-          return [a, 'E', {}];
+          const a = createHerbAct({ kind: 'steady', plants: plants.length });
+          a.tick(0.05, { held: true, contact: { look: [0, 0, 1.5], places: plants, feet: [0, 0, 1.5] } });
+          return [a, 'E', {}, 'bruised'];
         },
         basket: () => {
           let r = 0;
           const a = createHerbAct({ kind: 'basket', rng: () => (r += 0.37) % 1 });
-          run(5, () => a.tick(0.1, {}));
-          a.tick(0.05, { attack: true });
-          run(6, () => a.tick(0.1, {}));
-          a.tick(0.3, {});
-          return [a, 'tap the glint', {}];
+          const places = a.state.lying.map((spot, i) => [i - 1, 0, 1.5]);
+          a.tick(0.05, { held: false, contact: { look: places[0], places } });
+          return [a, 'E', {}, 'click to take it'];
         },
         trace: () => {
-          const a = createTraceAct({ tier: 4, rng: () => 0.5 });
-          const p = a.state.points;
-          a.tick(0.05, { held: true, aim: { yaw: p[0][0], pitch: p[0][1] } });
-          for (let i = 1; i <= 30; i++) {
-            const u = (i / 30) * 3;
-            const k = Math.floor(u),
-              t = u - k;
-            a.tick(0.05, {
-              held: true,
-              aim: { yaw: p[k][0] + (p[k + 1][0] - p[k][0]) * t, pitch: p[k][1] + (p[k + 1][1] - p[k][1]) * t + 0.3 },
-            });
-          }
-          return [a, 'E', {}];
+          const a = createTraceAct({ tier: 4 });
+          run(4, () => a.tick(0.1, { held: true, pos: { x: 0, z: 0 } }));
+          return [a, 'E', {}, 'keep your feet still'];
+        },
+        torn: () => {
+          const a = createTraceAct({ tier: 4 });
+          run(3, () => a.tick(0.1, { held: true, pos: { x: 0, z: 0 } }));
+          a.tick(0.1, { held: true, pos: { x: 1, z: 0 } });
+          return [a, 'E', {}, 'the pelt tore'];
         },
         gentle: () => {
           const a = createTraceAct({ tier: 2, gentle: true });
           run(3, () => a.tick(0.2, { held: true }));
-          return [a, 'E', {}];
+          return [a, 'E', {}, 'hold E'];
         },
         wind: () => {
           const a = createFishAct({ rng: () => 0.5 });
           run(9, () => a.tick(0.1, { held: true }));
-          return [a, 'E', {}];
+          return [a, 'E', {}, 'draw the rod back'];
         },
         wait: () => {
           const a = createFishAct({ rng: () => 0.5, schoolAt: () => 0 });
           run(6, () => a.tick(0.1, { held: true }));
           a.tick(0.05, { held: false });
-          run(14, () => a.tick(0.05, {}));
-          return [a, 'E', {}];
+          run(30, () => a.tick(0.05, {}));
+          return [a, 'E', {}, 'over a school'];
         },
-        tug: () => {
-          const a = createFishAct({ rng: () => 0.2, schoolAt: () => 0 });
+        spooked: () => {
+          const a = createFishAct({ rng: () => 0.5 });
           run(6, () => a.tick(0.1, { held: true }));
           a.tick(0.05, { held: false });
-          for (let i = 0; i < 2000 && a.state.phase !== 'tug'; i++) a.tick(0.05, {});
-          return [a, 'E', {}];
-        },
-        haul: () => {
-          const a = createFishAct({ rng: () => 0.2 });
-          run(6, () => a.tick(0.1, { held: true }));
-          a.tick(0.05, { held: false });
-          for (let i = 0; i < 2000 && a.state.phase !== 'tug'; i++) a.tick(0.05, {});
+          run(30, () => a.tick(0.05, {}));
           a.tick(0.05, { attack: true });
-          run(30, (i) => a.tick(0.1, { held: i % 3 !== 0 }));
-          return [a, 'E', {}];
+          return [a, 'E', {}, 'too soon'];
+        },
+        bite: () => {
+          const a = createFishAct({ rng: () => 0.2 });
+          toBite(a);
+          return [a, 'E', {}, 'Strike now'];
+        },
+        fight: () => {
+          const a = createFishAct({ rng: () => 0.2, fight: 0.8 });
+          toBite(a);
+          a.tick(0.05, { attack: true });
+          run(20, () => a.tick(0.05, { held: true, view: { yaw: a.state.castYaw + a.state.fishDeg, pitch: 0 } }));
+          return [a, 'E', {}, 'keep the fish in your sights'];
+        },
+        strain: () => {
+          const a = createFishAct({ rng: () => 0.2, fight: 0.8 });
+          toBite(a);
+          a.tick(0.05, { attack: true });
+          for (let i = 0; i < 200 && a.state.tension <= 0.75; i++)
+            a.tick(0.05, { held: true, view: { yaw: a.state.castYaw + a.state.fishDeg + 40, pitch: 0 } });
+          return [a, 'E', {}, 'the line strains'];
+        },
+        small: () => {
+          const a = createFishAct({ rng: () => 0.2, fight: 0.05 });
+          toBite(a);
+          a.tick(0.05, { attack: true });
+          run(6, () => a.tick(0.05, { held: true }));
+          return [a, 'E', {}, 'reeling it in'];
         },
       };
       window.__acts = acts;
@@ -159,8 +183,9 @@ try {
     });
     for (const name of scenes) {
       await page.evaluate((n) => {
-        const [a, label, o] = window.__acts[n]();
+        const [a, label, o, words] = window.__acts[n]();
         window.__hud.setMeter(a, label, o);
+        window.__words = words;
       }, name);
       await page.waitForTimeout(140);
       const seen = await page.evaluate(() => {
@@ -185,8 +210,7 @@ try {
           marks: marks.length,
           left: Math.min(...marks.map((b) => b.left)),
           right: Math.max(...marks.map((b) => b.right)),
-          ring: getComputedStyle(m.querySelector('.prof-ring') ?? m).display,
-          bar: getComputedStyle(m.querySelector('.prof-ringbar') ?? m).display,
+          words: window.__words,
           sw: document.documentElement.scrollWidth,
         };
       });
@@ -206,11 +230,7 @@ try {
         `${at}: the marks on the screen (${seen.marks}, ${seen.left}..${seen.right})`,
       );
       check(seen.sw <= vw, `${at}: no sideways scroll (${seen.sw})`);
-      if (name === 'chop')
-        check(
-          reduced ? seen.ring === 'none' && seen.bar !== 'none' : seen.ring !== 'none' && seen.bar === 'none',
-          `${at}: ${reduced ? 'the still bar' : 'the ring'}`,
-        );
+      check(seen.hint.includes(seen.words), `${at}: the hint says "${seen.words}" (${seen.hint})`);
       const w = Math.min(vw, 420),
         h = 300;
       const file = `${out}/${tag}-${name}.png`;

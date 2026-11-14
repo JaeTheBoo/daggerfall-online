@@ -526,8 +526,8 @@ function climateHolds(nodeKind, climate) {
   if (nodeKind === 'tree') return !!WOOD_TABLES[climate] && nodeCount(climate, 'tree') > 0;
   return Object.values(CLIMATES).includes(climate);
 }
-/** A Pick-Axe's report, bounded (PROF0 23): the strikes on the glint, at most the finish's; a clean finish only with
- *  every strike on it. */
+/** A Pick-Axe's report, bounded (PROF0 23): the strikes in the crack (`glints`), at most the finish's; a clean finish
+ *  only with every strike in it. */
 function strikesOf(act, tier) {
   const most = glintsMax(tier);
   const glints = Number.isSafeInteger(act?.glints) ? Math.max(0, Math.min(most, act.glints)) : 0;
@@ -554,7 +554,7 @@ const haulsStatement = (db, player, day) => db.prepare("SELECT COUNT(*) AS n FRO
 /** AUDIT LOCKPICK D2: an account's hauls a day whose school counted (migration 0176's `school`). */
 const schoolsStatement = (db, player, day) => db.prepare("SELECT COUNT(*) AS n FROM node_harvests WHERE player = ?1 AND profession = 'fishing' AND day = ?2 AND school = 1").bind(player, day);
 
-/** PROF8 - a net's report, bounded (PROF0 5.1): a full net is the clean act; a school, the cast's landing within one of
+/** PROF8 - a cast's report, bounded (PROF0 5.1): a fish landed by its fight is the clean act; a school, the cast's landing within one of
  *  the day's two (nodeLaw schoolSpots) - the client's word, its one or none. */
 function netOf(act) {
   return { clean: act?.clean === true, school: act?.school === 0 || act?.school === 1 };
@@ -682,7 +682,7 @@ export async function harvestNode(ctx, player, env, body = {}) {
   let tier, key2, qty, clean, gem = null, extra = null, extraQty = 1, trophy = 0, schooled = 0;
   let xpTier = /** @type {number|null} */ (null);   // HERB-XP: the tier the XP is reckoned at, where it is not the node's
   if (isHaul) {
-    // PROF8: THE NET - a haul's Raw Fish, worked at the rank's own tier (Mac: "XP follows your rank"); a full net x1.5
+    // PROF8: THE NET - a haul's Raw Fish, worked at the rank's own tier (Mac: "XP follows your rank"); a clean catch x1.5
     // (the act's bound); a school's fish; at sea on confirmed ground a Pearl and a Slaughterfish; a trophy anywhere
     tier = haulTier(rank);
     const net = netOf(act);
@@ -776,7 +776,7 @@ export async function harvestNode(ctx, player, env, body = {}) {
     } else {
       key2 = found.material;
       qty = veinYield({ roll: roll(VEIN_YIELD[0], VEIN_YIELD[1]), deep, deepDelver: specs[50] === 'deep-delver', march, tideMult: tideYield(tide, 'vein') }, dice(rand));
-      // a gem: each strike on the glint a chance (a Prospector's x1.1), on ground the witnesses confirmed - one at most
+      // a gem: each strike in the crack a chance (a Prospector's x1.1), on ground the witnesses confirmed - one at most
       // (MINE-PERKS: or a Surveyor's own)
       gem = veinGem({ kind: n.kind, climate, glints: s.glints, confirmed: confirmed || surveyed, prospector: specs[50] === 'prospector' }, () => dice(rand));
     }
