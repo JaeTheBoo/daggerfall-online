@@ -51,6 +51,7 @@ import { VAULT_FALL_PATH, fallTotalsOf } from '../../server-account/src/fallSnap
 import { seatRoomOk, cellSeatOk, seatFor, journeySeat, SEAT_ROOMS_MAX, SEAT_CELLS_MAX } from './homeSeats.js';
 import { askJudge, actFrameOk, ActGate, judgeOn, actArgs } from './homeActs.js';
 import { askStock, stockAsksOf, stockSeatsOf, soldPiece } from './homeStock.js';
+import { roundsLaid } from './homeRounds.js';
 import { questBookHeld, clockQuested, questsReady, questAskOf, askQuestRoll, questPrints, questArrivals } from './homeQuests.js';
 import { questFrameOk, questBookSeeded, questTaken, questEnded, takeRefused } from '../../src/net/realm/questBook.js';
 import { askPace } from './homePace.js';
@@ -1070,6 +1071,10 @@ export class Character {
         if (k) book = pieceBookOf({ ...(book ?? {}), sk: { ...(book?.sk ?? {}), [k]: (book?.sk?.[k] ?? 0) + (w.ask.n ?? 0) } });
         else stocked.add(w.i);
       }
+      /** @type {Map<string, number>} the stacks a place's stock gave up, by arrival: rounds of them go in the save at once */
+      const fromStock = new Map(wants.filter((w) => w.got === true && typeof w.ask.s === 'string').map((w) => [w.i, w.ask.n ?? 0]));
+      /** @type {{ it: any, n: number }[]} */
+      const rounds = [];
       // the stock did not answer: where the rules are held its arrivals stand as they are, and are asked again
       const waits = new Set(log ? [] : wants.filter((w) => w.got === null).map((w) => w.i));
       let bought = 0;
@@ -1087,6 +1092,7 @@ export class Character {
         const late = this._late(a);
         const v = arrivalVerdict(book, a, { held, granted, stocked, lawful: lawfulItem, mint: mintItemId, log, late });
         book = v.book;
+        if (!v.no && fromStock.has(a.i)) rounds.push({ it: a.it, n: /** @type {number} */ (fromStock.get(a.i)) });
         if (!v.no) this.late.delete(arrivalKeyOf(a));
         // an arrival that waits for its proof is no rule's word yet
         const said = late && v.no === 'wait' ? null : (v.no ?? v.why);
@@ -1137,6 +1143,9 @@ export class Character {
       if (named.length) console.log(`gains: ${h.id} ${mode} these: ${named.join(', ')} in ${(h.owned.rooms ?? []).at(-1) ?? 'no room'}`);
       // the gold for what was bought comes off the home's count at once: the home's own taking, never the page's word
       if (bought > 0) h.owned.pd = this._paidOut(h) + Math.min(bought, Math.max(0, this._goldHeld(h)));
+      // rounds off a shelf or a cupboard are the save's at once: the seat that shoots them reads them (homeRounds.js)
+      const laid = roundsLaid(h.save, book, rounds);
+      if (laid) ({ save: h.save, book } = laid);
       const moved = !sameValue(flagsOf(h.flags), flags) || !sameValue(was, book) || offeredGold > 0 || soldWorth > 0 || bought > 0;
       this._pieceBookSet(h, book);
       if (offeredGold > 0) {
@@ -1152,11 +1161,17 @@ export class Character {
         h.dirty = true;
         h.due ??= Date.now() + HOME_FLUSH_LATER_MS;
       }
+      // a cupboard's rounds cost nothing and leave the book as it was: the save they went into is still to keep
+      if (laid && !moved) {
+        h.dirty = true;
+        h.due ??= Date.now() + HOME_FLUSH_LATER_MS;
+      }
       // what was put down or sold leaves the save held at once: no act, trade or vault reads it there again
       if (this._handed(h)) this._fold(h);
       await this._keepLight();
       this._tellOne(ws, { t: 'packed', q, ok: true, rs, us, ...(wears.length ? { ws: wears } : {}) });
       if (moved) await this._arm();
+      if (laid && !moved) await this._arm();
     });
   }
 

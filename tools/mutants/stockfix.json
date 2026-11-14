@@ -30,5 +30,29 @@
     "new": "const entry = await rolledAt(key, key,",
     "tests": ["test/server/charhome_stockcopies.test.js"],
     "why": "the roll at the first asker's level for everyone"
+  },
+  {
+    "name": "STOCKFIX-rounds-not-laid",
+    "file": "server/src/characterHome.js",
+    "old": "      if (laid) ({ save: h.save, book } = laid);",
+    "new": "      if (laid && false) ({ save: h.save, book } = laid);",
+    "tests": ["test/server/charhome_rounds.test.js"],
+    "why": "bought arrows wait for a checkpoint again"
+  },
+  {
+    "name": "STOCKFIX-rounds-room-kept",
+    "file": "server/src/homeRounds.js",
+    "old": "    sk[k] -= given;",
+    "new": "    sk[k] -= 0;",
+    "tests": ["test/server/charhome_rounds.test.js"],
+    "why": "the room a laid round took stands too: counted twice"
+  },
+  {
+    "name": "STOCKFIX-rounds-past-room",
+    "file": "server/src/homeRounds.js",
+    "old": "const given = Math.min(n, sk[k] ?? 0);",
+    "new": "const given = n;",
+    "tests": ["test/server/charhome_rounds.test.js"],
+    "why": "rounds laid past the room the stock gave"
   }
 ]
