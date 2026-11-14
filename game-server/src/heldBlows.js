@@ -38,13 +38,11 @@ export function allyRecord(record, ask) {
 
 /**
  * A seat's word that led foe `swing.i`'s blow at held foe `swing.at` came due (gsWire.js readGsSwing). Only the page
- * that leads the swinger says so, and only at a living held foe, of another side for a blade. A foe the server holds paralysed
- * swings at nobody, and no foe swings at one target quicker than LED_SWING_S. Reach is between the feet the two were
- * last reported on. The roll is the room's one roll of a foe's blow (foes.js blowRoll), on the struck foe's sheet.
- * With `shaft` the blow is a shaft its page saw meet the foe: a bow foe's alone, as far as a shaft flies.
- * An ally's blow on a foe is its asker's: the kill, the fighters and the body's loot. Any other blow is nobody's.
+ * that leads the swinger says so, at a living held foe, of another side for a blade. A foe held paralysed swings at
+ * nobody, and none swings at one target quicker than LED_SWING_S. Reach is between the two foes' reported feet, and
+ * the roll is the room's one roll of a foe's blow (foes.js blowRoll). With `shaft` it is a bow foe's shaft that met
+ * the foe. An ally's blow on a foe is its asker's: the kill, the fighters and the body's loot. Any other is nobody's.
  * Answers the `maul` frame the seat was sent, or null for a swing refused.
- * @param {any} room the room's foes @param {any} seat @param {{ i: number, at: number, shaft?: true }} swing @param {number} nowMs
  */
 export function heldSwingAt(room, seat, swing, nowMs) {
   const f = room.rest.get(swing.i);

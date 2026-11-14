@@ -1323,15 +1323,53 @@ The cast is paid for then, once. In a dungeon the server flies the missile itsel
 
 **Which foes.** `ledKind`: an encounter's own foe, a quest's foe or a watchman, plain or standing as an elite or a
 champion. A raid's leader, the season's Colossus, a hunter's mark and a staff event's mini boss are held too:
-each is an elite underneath. A revenant, a giant of the zone, a bout's fighter, a villain's hunter, a town's
-defender, an ally and a companion are each the page's own, as they always were: no ask names their terms. So is
-a dungeon's stand at a level its page named (`src.level`), since the server builds at its asker's level.
+each is an elite underneath. So is an ally: a summon, a raid's refugee, a road fight's ally and a town's defender
+(An ally). A revenant, a giant of the zone, a bout's fighter, a villain's hunter and a companion are each the
+page's own, as they always were: no ask names their terms. So is a dungeon's own ally, and a dungeon's stand at
+a level its page named (`src.level`), since the server builds at its asker's level.
 
 **The marks.** An ask names what its foe stands as (`ledMarks`, `gsWire.js` `readGsStand`): `z` an elite with `bt`
 the mask of the traits its page drew, or `cp` a champion's trait, and `q` a quest's foe. The server wears them by
 the street's own rule (`src/systems/dungeon/foeMarks.js` `wearStreetMarks`), so its copy has an elite's or a
 champion's health, blows and traits. It rolls the body's list by them (`loot.js` `_base`), as it does a dungeon's
-marked foe. A quest's foe's body is its asker's alone (`only`). The marks are the page's word.
+marked foe. A quest's foe's body is its asker's alone (`only`). `al` names an ally, which carries no other mark
+but `q` and `lv`, its level (An ally). The marks are the page's word.
+
+**An ally.** A foe on its player's side (`src/scenes/gsAllies.js` `isAlly`, `allyKind`) is asked for with `al`
+(`allyMarks`). The server builds it with no elite's or champion's mark and no scaling
+(`game-server/src/heldBlows.js` `allyRecord`) and turns both its teams (`foeMarks.js` `wearAllyTeam`). `lv` is
+the level its maker stood it at. The server takes the lower of that and its asker's level (`allyLevelOf`), so
+a false level buys no ally stronger than a summon at the asker's own. No seat but its asker lands a blow on it
+(`foes.js` `_hit`). A town's defender is a watchman asked for with `al`. A crime turns him back on the page,
+so his marks change and the page asks for him again as a watchman (`outgrown`). An ally that is also an elite,
+a champion or a foe of the wilds stays the page's own.
+
+**A blow between two held foes.** Where the server holds both foes, the page rolls nothing. At the swinger's
+damage frame its pool asks the door (`gsLedHost.js` `maul`, `src/scenes/gsMaulHost.js`), which sends `swing`
+with `at`, the struck foe. Only the page that leads the swinger may ask. The server (`heldBlows.js`
+`heldSwingAt`) refuses a dead or missing foe, a foe of the swinger's own side and a swinger it holds paralysed,
+and lets one foe swing at one target once each `LED_SWING_S`. Reach is `ledReaches` between the feet the two were
+last reported on. The roll is the room's one roll of a foe's blow (`foes.js` `blowRoll`), on the struck foe's
+sheet, landed by `_land`. An ally's blow on a foe is its asker's: the kill, the fighters and the body's loot.
+Any other foe's blow is nobody's.
+
+**The verdict on that blow.** The server answers the asking page with `maul`: the swinger, the struck foe, `d`
+the damage and `far` for a blow out of reach. The page plays it as its own blow between two foes plays
+(`hostCombat.js` `applyDamageToNonPlayer`), with the server's number in place of a roll, and lands that number
+on its own foe through the foe's pool (`land`), told to nobody. Every page takes the health and the death from
+the foes' records. A blade's dose is the server's to lay (`_dose`).
+
+**A foe's shaft at a held foe.** The page flies a foe's shaft. Where the shaft of a held foe of its own meets a
+held foe, the pool asks the same door with the shaft, and the `swing` carries `sh`. The server takes it from a
+foe with a bow attack alone, no further than `HELD_SHAFT_M`, and rolls it on the bow. A shaft strays into
+whatever it meets, so the struck foe's side is not asked.
+
+**What the page still tells.** A held foe's own blow on a held foe is never told as damage (`gsLedHost.js`
+`told`, `gsMaulHost.js` `rolled`). The page still tells the damage of a fall, a Volley's shafts, a held foe's
+own spell on another foe, the rounds of what such a spell left, a blow reflected back, a quest's kill, a
+relayed blow of another player's, and any blow by a foe the server does not hold: a companion, a revenant, an
+ally that is also an elite. The server cannot tell these from a false number, so it takes them all, capped
+and counted (`ledDeclared`). In a dungeon a blow between two of the page's loose stands is told too.
 
 **A leader.** A raid crowns its leader, the season its Colossus and a hunt its mark once the foe stands, so each
 is first held as a plain foe. The page then lets that copy go and asks again by the new marks (`pump`). Until it
@@ -1497,6 +1535,8 @@ The frames go over the game server's own socket. The relay carries none of them.
 | `blow` | down | the verdict on a `hit` or on a shot's shaft, to its seat alone: `i` (and `xs`) the foe, `d` the damage that reached its health, `no` 1 for a blow refused, `pz` 1 for a dose spent, and the hit's `q` or the shot's number `sh`. The client leaves a malformed one unplayed (`readGsBlow`). |
 | `files` | down | `gf`, the mark of the server's copy of each game file a dungeon is built from (`GS_MARKED_FILES`), each `[name, mark]`: the first sixteen hex digits of the file's SHA-256 (`fileMarksOf`). Sent after the welcome of a room built from the game's files. |
 | `gfx` | up | `f`, the marked files whose copy on the page is not the server's. The server logs it once a seat and refuses nothing. A malformed one closes the socket. |
+| `swing` `at` | up | on a `swing` frame: the held foe the swinger's blow is at, 1 to `FOE_SEQ_MAX` and never the swinger. `sh` 1 says the blow is a shaft that met it. A malformed one closes the socket with 4002 (`readGsSwing`). |
+| `maul` | down | the verdict on a `swing` with `at`, to the seat that asked: `i` the swinger, `at` the struck foe, `d` the damage that reached its health (0 a miss) and `far` 1 for a blow that did not reach. The client leaves a malformed one unplayed (`readGsMaul`). |
 | `ally` | up | a companion's blow: `i` the layout foe (`xs` 1 for a rest encounter), `n` the companion's number on the player's own lane, 1 to `FOE_SEQ_MAX`, `m` its species, at most `FOE_TYPE_MAX`, and `f` its feet. It carries no damage. The server reads it with `readGsAlly`, and a malformed one closes the socket with 4002. |
 | `shot` | up | `n` the shot's number, 1 to `GS_SHOT_ID_MAX`; `o` the point it leaves; `d` its unit aim; `dr` the bow's draw in ms, at most `GS_SHOT_DRAW_MS_MAX`; `w` the bow as [template, material]; `s` 1 for a conjured arrow. `tc` a technique: `i` its id, and for a Volley `c` the disc's centre, `n` its shafts (at most `GS_SHOT_SHAFTS_MAX`), `r` the turn, 0 to 1, and `m` the conjured rounds, one bit a shaft. |
 | `shot` `on` | up | on a `shot` frame from a cell or a building: the held foe the page's own shaft met. The server flies nothing and rolls the blow on that foe. Never with a Volley's fall. |
