@@ -50,7 +50,8 @@ export function keepRoom(foes) {
   const dead = foes.foes
     .filter((f) => f.dead)
     .map((f) => [f.i, f.t, Number.isFinite(f.killedWall) ? f.killedWall : wall - Math.max(0, foes.nowMs - f.killedMs), [...f.ai.feet]]);
-  return { level: foes.playerLevel, until: wall + foes.respawnMs, dead, boxes: foes.loot.keep() };
+  // `w`: when it was kept, so a keep older than one the room's memory read is not taken over it (rooms.js offer)
+  return { level: foes.playerLevel, until: wall + foes.respawnMs, w: wall, dead, boxes: foes.loot.keep() };
 }
 
 /**

@@ -39,6 +39,9 @@ import { judgeFromEnv } from './actJudge.js';
 import { socketFaults } from './socketFault.js';
 import { faultLines, hearRejections, CLOSE_FAULT } from './threadFaults.js';
 import { healthAsked, answerHealth } from './health.js';
+import { openRoomMemory, prepareRoomMemory, memoryFromEnv } from './roomMemory.js';
+import { readCarries, writeCarries } from './carryMemory.js';
+import { carryIn, carryOut } from './seatEvents.js';
 
 export { CLOSE_BAD_HELLO, CLOSE_BAD_FRAME };
 export const DEFAULT_PORT = 8790;
@@ -49,8 +52,13 @@ export const CLOSE_BAD_ROOM = 4003;
 const { subtle } = globalThis.crypto;
 
 /** Every room on this thread, one tick for all, as `join` hands seats to it. */
-function createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes, vitals, foeSpells, heldSwings, rise, spawnGrants, onGrant, onEvent, passOpen, kin = null }) {
-  const rooms = new RoomTable({ placeOf, log, onGrant, onEvent, kin });
+function createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes, vitals, foeSpells, heldSwings, rise, spawnGrants, onGrant, onEvent, passOpen, kin = null, memoryDir = null, wall = Date.now }) {
+  // the rooms' memory on disk (roomMemory.js), as one worker's: read before any join
+  const memory = memoryDir ? openRoomMemory({ dir: memoryDir, gen: prepareRoomMemory(memoryDir, { count: 1, slotOf: () => 0, now: wall, log }), index: 0, clock: wall, log }) : null;
+  const rooms = new RoomTable({ placeOf, log, onGrant, onEvent, kin, memory });
+  for (const [key, kept] of memory?.keeps ?? []) rooms.offer(key, kept);
+  // the carries the last stop kept, as a worker's join brings them (carryMemory.js)
+  if (memoryDir) for (const [key, data] of readCarries(memoryDir, { log })) rooms.carries.set(key, carryIn(data));
   const feel = new ThreadFeel();
   const seats = new Set();
   const stopTicking = startTicking(rooms, (spent) => {
@@ -76,7 +84,12 @@ function createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes
       };
       return { frame: (text) => seatFrame(rooms, seat, text), leave, lag: (ms) => noteLag(seat, ms), reread: (nonce) => rereadSeat(seat, nonce, { seatOf, clock }), pupilLost: () => pupilLost(seat) };
     },
-    close: stopTicking,
+    close: () => {
+      stopTicking();
+      // what the rooms keep, written and synced as the stop leaves (roomMemory.js)
+      memory?.close(rooms);
+      if (memoryDir) writeCarries(memoryDir, [...rooms.carries].map(([key, c]) => [key, carryOut(c)]), { log });
+    },
   };
 }
 
@@ -88,13 +101,13 @@ function createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes
  * (GS_FOES: the server runs each dungeon's foes, foes.js). `vitals` counts health and `rise` judges a rise in place
  * (seatVitals.js). `onGrant` takes each loot grant and `onEvent` each use, kill and death, here. Lines every `reportMs`.
  */
-export async function createGameServer({ port = DEFAULT_PORT, host = undefined, publicKey, nowMs = Date.now, clock = () => performance.now(), placeOf = (key) => loadPlace(PLACES_DIR, key), seatOf = null, log = console.log, workers = 0, setup = {}, reportMs = REPORT_MS, enforce = false, foes = false, vitals = 'measure', foeSpells = 'page', heldSwings = 'page', rise = 'log', spawnGrants = null, onGrant = null, onEvent = null, passKey = null, live = null }) {
+export async function createGameServer({ port = DEFAULT_PORT, host = undefined, publicKey, nowMs = Date.now, clock = () => performance.now(), placeOf = (key) => loadPlace(PLACES_DIR, key), seatOf = null, log = console.log, workers = 0, setup = {}, reportMs = REPORT_MS, enforce = false, foes = false, vitals = 'measure', foeSpells = 'page', heldSwings = 'page', rise = 'log', spawnGrants = null, onGrant = null, onEvent = null, passKey = null, live = null, wall = Date.now }) {
   // `passKey` is GS_PASS_KEY, the relay's: with it a seat takes its relay id only from the relay's pass, and a token
   // opens one seat (seatPass.js).
   const pass = await seatPassOf(passKey);
   // GS_DECLARED rides the setup to each room worker, and is this thread's for the rooms it keeps itself
   setDeclared(setup.declared);
-  const holder = workers > 0 ? createRoomPool({ count: workers, setup: { ...setup, enforce, foes, vitals, foeSpells, heldSwings, rise, passKey: pass ? passKey : null, spawnGrants }, log, reportMs, onGrant, onEvent }) : createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes, vitals, foeSpells, heldSwings, rise, onGrant, onEvent, passOpen: pass?.open ?? null, spawnGrants, kin: onEvent ? await kinAskerOf({ url: setup.homeUrl, secret: pass ? passKey : null, log }) : null });
+  const holder = workers > 0 ? createRoomPool({ count: workers, setup: { ...setup, enforce, foes, vitals, foeSpells, heldSwings, rise, passKey: pass ? passKey : null, spawnGrants }, log, reportMs, onGrant, onEvent }) : createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes, vitals, foeSpells, heldSwings, rise, onGrant, onEvent, passOpen: pass?.open ?? null, spawnGrants, kin: onEvent ? await kinAskerOf({ url: setup.homeUrl, secret: pass ? passKey : null, log }) : null, memoryDir: setup.memory ?? null, wall });
   const http = createServer((req, res) => {
     // this machine's own ask after its room workers (health.js); the world's is answered as any other path
     if (healthAsked(req)) return answerHealth(holder, res);
@@ -278,6 +291,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const heldSwings = heldSwingsFromEnv(process.env.GS_HELD_SWINGS);
   const rise = riseFromEnv(process.env.GS_RISE);
   setup.declared = declaredFromEnv(process.env.GS_DECLARED);
+  // GS_MEMORY=on: the rooms' dead and loot, the carries and the stock are kept on disk under GS_FEED_DIR, so a restart
+  // forgets none (roomMemory.js, carryMemory.js, stockKeep.js)
+  const remembers = memoryFromEnv(process.env.GS_MEMORY) === 'on';
+  if (remembers && process.env.GS_FEED_DIR) setup.memory = `${process.env.GS_FEED_DIR}/rooms`;
+  if (remembers && !process.env.GS_FEED_DIR) console.log('game server: GS_MEMORY=on keeps nothing without GS_FEED_DIR');
   // GS_GRANTS: whether a marked foe a page asks for must stand on the relay's spawn grant, read with GS_SPAWN_KEY
   const spawnGrants = spawnGrantsFromEnv(process.env.GS_GRANTS, process.env.GS_SPAWN_KEY, console.log);
   // GS_GRANT_KEY signs what the rooms grant for the account service; with none, nothing is sent and saves judge as before

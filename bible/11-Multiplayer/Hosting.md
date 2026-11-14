@@ -275,6 +275,13 @@ With none there, `log`.
 writes `GS_SPAWN_KEY`, the public half of the relay's receipt key, into the game server's file on every run
 (`tools/gatePublicKey.mjs`). With no key there the game server asks for no grant.
 
+`GS_MEMORY` says whether a restart of the game server forgets nothing: `off` or `on`. The script writes it as
+`dfo` after its config step, only when named. With none there, `off`. Under `on` the game server keeps its rooms'
+memory in `GS_FEED_DIR/rooms` (`Server-Combat.md`, The keep, and Carried over a restart) and the places' stock in
+`GS_FEED_DIR/stock` (`Server-Character.md`, A place's stock). Each start logs one line for each: `room memory`,
+`carry memory` and `stock keep`, with how many it kept and how many lines did not read. Back out with `off`, which
+reads and writes none of it.
+
 Under `GS_FOES=1`, as the server reads it, `betaConfigs.mjs` also writes the relay's `GAME_SERVER_FOES`, the
 server's public address (`BETA_GS`). The relay then hands no client the layout foes of a dungeon the server builds,
 and names the server in each welcome so every page joins it (`Server-Combat.md`). Live sets no `GAME_SERVER_FOES`.

@@ -1318,6 +1318,15 @@ A drop whose keep throws keeps nothing (`drop`). The room table lets its own kee
 main thread a null keep, which lets that one go too. The log hears of it. So the room's next build stands fresh,
 and never on an older keep, whose pieces taken since would come back.
 
+**Over a restart.** Under `GS_MEMORY=on` the rooms' memory keeps the keeps on disk (`game-server/src/roomMemory.js`),
+so a deploy's stop or a crash forgets no dungeon. Each room worker writes a file of its own in `GS_FEED_DIR/rooms`:
+a standing dungeon's first line whole, and after it only what changed, once each `MEMORY_WRITE_MS` after a tick. A
+drop writes its keep whole, and the stop's drain writes everything and syncs it. A file four times what it keeps is
+written afresh. A start reads the last run's files once and hands each room to the worker its key hashes to now
+(`prepareRoomMemory`). Each keep lasts until its
+own time on the wall clock, so a cleared dungeon resets when it would have. A line that does not read is left out,
+and the start's one line says how many. A living foe's wounds and an encounter's body are not kept.
+
 **The grant feed.** The server hands each granted take to `onGrant`, at once and once:
 `{ uid, account, ci, room, canon, g, p, bonus, item, gold, worth, at }`. `uid` is
 `src/systems/loot/grantUid.js` `grantUid`: 16 hex digits, hashed from the room, the container, its generation,
@@ -1749,6 +1758,13 @@ it is not its asker's alone): then it lies on for that seat.
 carried foe in place of a new one (`restEncounters.js` `stand`). It does so only for an ask of the same species
 and marks, and only within `LED_CARRY_MS`. A character carries `LED_CARRY_MAX` at most.
 
+**Carried over a restart.** Under `GS_MEMORY=on` the stop writes every character's carries once, after each worker
+drained and each seat handed its carries back (`game-server/src/carryMemory.js`, `carries.log` in the rooms'
+memory). With its held foes and bodies go the wards and buffs the server judged on it, its skill uses' fractions
+and its swing and jump buckets. The next start reads them once and deletes the file, so a crash later brings back
+nothing older. A page left open asks for its foes again by their numbers: each carried foe stands at its wounds,
+and each body lies with its list. A crash keeps no carries.
+
 **A foe felled as its seat left.** A death is told at the room's next turn, so a socket that closes under it
 leaves a page that still shows the foe standing, and asks for it so. A body that fell no more than
 `LED_UNHEARD_MS` before its seat left is carried as `unheard`, with whether its asker's blow felled it. An ask
@@ -2150,6 +2166,9 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   `SeatTrail`, where a seat's body stood as each batch arrived.
 - `game-server/src/roomKeep.js` - `KeptRooms`, `keepRoom`, `restoreDead` and `settleKeptDead`: a dropped room's
   keep and its next build's dead.
+- `game-server/src/roomMemory.js` - `prepareRoomMemory` and `openRoomMemory`: the keeps on disk, each worker's
+  file of them, and a start's read; `memoryFromEnv`, `GS_MEMORY`.
+- `game-server/src/carryMemory.js` - `readCarries` and `writeCarries`: each character's carries over a stop.
 - `game-server/src/lootRolls.js` - `lootReady`, the magic tables and the books' prices from the game files, and
   `asOnlinePage`, the online page's lane a roll runs under.
 - `src/scenes/roomBaseRoll.js` - `rollContainerBase`, the base roll the clients and the server share, with
@@ -2408,6 +2427,13 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - `test/server/gameserver_lootkeep.test.js` - the keeps' bounds and time; a dropped room's next build, its dead on
   time, its terms and takes and its bonus places; a pile emptied before the drop, back at the first sweep past its
   time, and one whose roll throws there; and the keep across a room worker that starts again.
+- `test/server/gameserver_memory.test.js` - the rooms' memory: a missing or torn file, a start's hand-out by
+  worker, the lines as a dungeon changes, a crash with no drain, a drop, the file written afresh, and a room
+  standing on a real worker at the stop.
+- `test/server/gameserver_carrymemory.test.js` - the carries over a stop: written, read once and deleted, a torn
+  line, a disk that fails, and through two real workers.
+- `test/tooling/playtour_memory.test.js` - a fighter across a restart: a dungeon's dead and an emptied pile kept
+  until the dungeon resets on time, and in the open country a held foe's wounds and its body's list.
 - `test/server/gameserver_lootmarks.test.js` - the marks on the stream; a client at another level that takes them
   and rolls the server's lists, in a Bay dungeon and one past the Bay, and its takes granted; seven piles reached
   from where a client sees them; a foe's kit on the server and on an online page.

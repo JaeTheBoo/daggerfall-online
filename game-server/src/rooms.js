@@ -94,6 +94,8 @@ export class Room {
     this.kin = null;
     /** Each character's picks in the room's life (seatPicks.js), by its account and realm character. */
     this.picks = new Map();
+    /** Its table's memory on disk (roomMemory.js), told which containers changed each tick. @type {any} */
+    this.memory = null;
   }
 
   /** Each player's movement first, then the foes, then the doors and platforms: the client's frame runs in that order.
@@ -133,6 +135,8 @@ export class Room {
   /** The foes step, and what changed of them and of the loot goes to every seat that has been welcomed. */
   stepFoes(nowMs) {
     this.foes.step(nowMs, this.players);
+    // the containers whose word changed, for the room's memory to write, before the flush clears them (roomMemory.js)
+    this.memory?.saw(this.foes);
     this.foes.loot?.flush(this.players);
     const data = this.foes.due(nowMs);
     if (!data) return;
@@ -148,7 +152,7 @@ export class RoomTable {
    * keep is handed to (a worker's main thread), how long an empty room stands, the keeps this table holds, and the
    * relay's asker of the seats' parties (seatKin.js).
    */
-  constructor({ placeOf = () => null, log = console.log, onGrant = null, onEvent = null, onKeep = null, emptyKeepMs = EMPTY_KEEP_MS, kept = new KeptRooms(), kin = null } = {}) {
+  constructor({ placeOf = () => null, log = console.log, onGrant = null, onEvent = null, onKeep = null, emptyKeepMs = EMPTY_KEEP_MS, kept = new KeptRooms(), kin = null, memory = /** @type {import('./roomMemory.js').RoomMemory | null} */ (null) } = {}) {
     /** @type {Map<string, Room>} */
     this.rooms = new Map();
     this.placeOf = placeOf;
@@ -166,10 +170,14 @@ export class RoomTable {
     this.kin = kin;
     /** Each realm character's carries on this table (seatEvents.js openSeatEvents), so a seat that joins again goes on. */
     this.carries = new Map();
+    /** What the table's rooms keep on disk (roomMemory.js), or null where nothing is kept past the process. */
+    this.memory = memory;
   }
 
   /** A keep from elsewhere (the main thread's, for a room this worker builds): held unless the room stands. */
   offer(key, kept) {
+    // a keep older than the one held (the room's memory read it from disk when the worker started again) is not taken
+    if (kept && this.kept.rooms.get(key)?.w > kept.w) return;
     if (!this.rooms.has(key)) this.kept.put(key, kept);
   }
 
@@ -188,6 +196,7 @@ export class RoomTable {
       room = new Room(key, this.placeOf(key));
       room.kept = this.kept.get(key);
       room.kin = this.kin;
+      room.memory = this.memory;
       this.rooms.set(key, room);
     }
     room.players.get(player.account)?.close(CLOSE_REPLACED, 'joined again elsewhere');
@@ -222,6 +231,8 @@ export class RoomTable {
         this._fault(key, e, nowMs);
       }
     }
+    // what changed in the rooms goes to their memory on disk, once a while (roomMemory.js)
+    this.memory?.tick(nowMs, this);
   }
 
   /** A room's step threw: the thread's other rooms step on, and the log hears of it once a while. */
@@ -276,11 +287,13 @@ export class RoomTable {
     } catch (e) {
       this.kept.put(key, null);
       this.onKeep?.(key, null);
+      this.memory?.dropped(key, null);
       this.log(`room: ${key} kept nothing, its drop threw: ${String(e?.stack ?? e).split('\n').slice(0, 3).join(' | ')}`);
       return;
     }
     if (!kept) return;
     this.kept.put(key, kept);
     this.onKeep?.(key, kept);
+    this.memory?.dropped(key, kept);
   }
 }

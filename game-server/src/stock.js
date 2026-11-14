@@ -2,9 +2,11 @@
 // rolled on a judge's thread (stockRolls.js) the first time a home asks for it, and stands until the sky's day ends.
 // A shop's shelf and a stranger's cupboard are each character's own copy, as each page once stocked its own: one
 // roll of the place at the character's level, and what one character takes leaves every other copy whole. A town's
-// yards never sell out and are everyone's. Nothing is written: a server that starts again stocks every place anew.
+// yards never sell out and are everyone's. With a folder to keep them in (stockKeep.js), a server that starts again
+// stands each list as it was; with none, it stocks every place anew.
 import { TextEncoder } from 'node:util';
 import { skyClassicMinutes } from '../../src/net/skyLaw.js';
+import { openStockKeep } from './stockKeep.js';
 import { stockSourceOk, stockAskOk, stockKey, stockEntry, stockShown, stockTake, stockFloorOf, searchSource, STOCK_ASKS_MAX, STOCK_ROLL_KIND, STOCK_KINDS, SEARCH_PERIOD_MINUTES } from '../../src/net/realm/stockBook.js';
 
 /** The buildings whose lists are kept, the ones asked longest ago let go first. */
@@ -31,13 +33,17 @@ export const copiedSource = (s) => {
  * The stock over `run`, which answers a roll's body on a judge's thread (actPool.js run). `ask(m)` answers one
  * request of a home: `{ seat, lv, g, asks }` the lists it asks to see, or `{ seat, take, gold }` the pieces it asks
  * the building's lists to give up and the gold its character holds to pay for them.
- * @param {{ run: (bytes: Uint8Array) => Promise<any>, clock?: () => number, seatsMax?: number }} deps
+ * With `keepDir` every list is kept on disk there and read back at the start (stockKeep.js).
+ * @param {{ run: (bytes: Uint8Array) => Promise<any>, clock?: () => number, seatsMax?: number, keepDir?: string | null, log?: (line: string) => void }} deps
  */
-export function createStock({ run, clock = Date.now, seatsMax = STOCK_SEATS_MAX }) {
+export function createStock({ run, clock = Date.now, seatsMax = STOCK_SEATS_MAX, keepDir = null, log = console.log }) {
   /** seat -> its lists by name, each `{ day, entry }` once rolled and `{ day, rolling }` until then. @type {Map<string, Map<string, any>>} */
   const seats = new Map();
   const dayNow = () => Math.floor(skyClassicMinutes(clock()) / DAY_MINUTES);
   const periodNow = () => Math.floor(skyClassicMinutes(clock()) / SEARCH_PERIOD_MINUTES);
+  // the lists the last run kept stand again, each in its seat
+  const keep = keepDir ? openStockKeep(keepDir, { day: dayNow, log }) : null;
+  for (const [seat, lists] of keep?.lists ?? []) seats.set(seat, lists);
 
   /** The seat's lists, yesterday's and today's, the seat marked as the newest asked. */
   const listsOf = (/** @type {string} */ seat, /** @type {number} */ day) => {
@@ -60,6 +66,7 @@ export function createStock({ run, clock = Date.now, seatsMax = STOCK_SEATS_MAX 
         // what the search came to rides the list, for the page to act it out
         if (entry && typeof a.body.o === 'string') /** @type {any} */ (entry).o = a.body.o;
         if (entry) lists.set(at, { day, entry, ...kept });
+        if (entry) keep?.put(m.seat, at, lists.get(at));
         else lists.delete(at);
         return entry;
       },
@@ -93,6 +100,8 @@ export function createStock({ run, clock = Date.now, seatsMax = STOCK_SEATS_MAX 
     // the character's copy: the roll's pieces, and its own counts of what is left of them
     const copy = { ...entry, left: [...entry.left] };
     lists.set(own, { day, entry: copy, owner: id, paid });
+    // kept as its counts beside the roll it copies
+    keep?.put(m.seat, own, Object.assign(lists.get(own), { ref: `${key}|${lv}|${g}` }));
     return copy;
   };
 
@@ -112,6 +121,7 @@ export function createStock({ run, clock = Date.now, seatsMax = STOCK_SEATS_MAX 
         const id = typeof m.id === 'string' ? m.id : '';
         const mine = (/** @type {any} */ l) => l.entry && !l.shared && (l.owner == null || l.owner === id);
         const rolled = [...lists.entries()].filter(([, l]) => mine(l)).sort((a, b) => b[1].day - a[1].day);
+        const keyOf = new Map(rolled.map(([k, l]) => [l, k]));
         // the list the page says the piece came off is looked in first: two shelves of one shop hold pieces alike
         const named = (/** @type {any} */ t) => (typeof t.at === 'string' ? `${t.at.replace(':', `|${m.seat}|`)}|` : null);
         // a shelf's piece is paid for: the most of its floor and what the page paid, out of the gold the home holds
@@ -132,6 +142,8 @@ export function createStock({ run, clock = Date.now, seatsMax = STOCK_SEATS_MAX 
             // short of gold: nothing is taken, and the cost says why
             if (due > gold || !stockTake(l.entry, t)) return false;
             gold -= due;
+            // what the list gave up is kept, so a restart does not give it again
+            keep?.put(m.seat, keyOf.get(l), l);
             return true;
           }
           cost.push(0);
@@ -146,5 +158,7 @@ export function createStock({ run, clock = Date.now, seatsMax = STOCK_SEATS_MAX 
     },
     /** How many buildings and lists are kept, for the log. */
     size: () => ({ seats: seats.size, lists: [...seats.values()].reduce((n, l) => n + l.size, 0) }),
+    /** What waits to be kept, written as the server stops. */
+    close: () => keep?.close(),
   };
 }

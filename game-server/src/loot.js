@@ -851,6 +851,19 @@ export class RoomLoot {
     return out;
   }
 
+  /** One container as keep() keeps it, the body left unsettled: what reached its foe alive is read and not stored,
+   *  so an arrow lodged after the blow still joins its list. Null for an encounter's body, which goes with its room.
+   *  The pieces are not copied: the room's memory writes the entry at once (roomMemory.js). */
+  keptBox(box) {
+    if (box.holder.foe?.enc) return null;
+    const bonus = new Map([...(box.kept ?? [])].map(([who, b]) => [who, [b.spent, b.left]]));
+    for (const [who, own] of box.bonus) bonus.set(who, [[...own.spent], [...own.left]]);
+    const stored = box.alive ? lifeAddsOf(box.alive) : box.state.stored;
+    const ids = box.alive ? stored.map((_, i) => `s:${i}`) : box.state.ids;
+    const stock = box.alive ? stored.map((it) => pieceCount(it)) : ids.map((id) => box.stock.get(id) ?? 1);
+    return { canon: box.canon, pos: [...box.holder.pos], terms: { ...box.terms }, taken: [...box.state.taken], counts: [...box.state.counts], stored, ids: [...ids], stock, takenAt: box.takenAt, bonus: [...bonus].map(([who, [spent, left]]) => [who, spent, left]) };
+  }
+
   /** The containers a dropped room kept, back over the new build's: a pile's in its place, a body's on its foe, which
    *  the room stood dead again first. */
   restore(kept) {

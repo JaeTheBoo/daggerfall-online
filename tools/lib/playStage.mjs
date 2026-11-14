@@ -211,16 +211,18 @@ class Link {
  * enforced, as on the beta. `seed` seeds every roll of the process while the stage stands, so a run goes the same way
  * twice. With `passKey` (GS_PASS_KEY's hex) the server holds the relay's key, and each bot's hello shows the pass its
  * relay would seal, unless the bot's `passes` is false.
- * @param {{ arena2: string, heldSwings?: string, foeSpells?: string, declared?: string, seed?: number, files?: any, passKey?: string|null }} opts
+ * With `memory` (a folder) the server keeps its rooms there (roomMemory.js), and `startAt` is where the stage's clock
+ * begins, so a stage opened after another on the same folder goes on from its time.
+ * @param {{ arena2: string, heldSwings?: string, foeSpells?: string, declared?: string, seed?: number, files?: any, passKey?: string|null, memory?: string|null, startAt?: number }} opts
  */
-export async function openStage({ arena2, heldSwings = 'server', foeSpells = 'server', declared = 'log', seed = 7, files = loadGameFiles(arena2), passKey = null }) {
+export async function openStage({ arena2, heldSwings = 'server', foeSpells = 'server', declared = 'log', seed = 7, files = loadGameFiles(arena2), passKey = null, memory = null, startAt = 100_000 }) {
   // with the relay's key the server names a seat only by the relay's pass, as the realm's does: the stage seals
   // one for each bot it enters as named, and a bot entered with `named: false` shows none and is named nobody
   const sealer = passKey ? await importGsPassKey(passKey) : null;
   let mints = 0;
   const random = Math.random;
   Math.random = seededRolls(seed);
-  const clock = { now: 100_000 };
+  const clock = { now: startAt };
   /** Every line the server logged, with the clock, and what its rooms granted and told its seats' homes. */
   const lines = [];
   const grants = [];
@@ -240,7 +242,7 @@ export async function openStage({ arena2, heldSwings = 'server', foeSpells = 'se
   // a seat its home asks to read its record again (seatReread.js) reads the save the stage holds for it now
   seatOf.reread = async (/** @type {string} */ ci) => (ci && saves.has(ci) ? wearSky(await recordOf(ci), firms.get(ci) ?? null) : null);
   const placeOf = createLevelSource(arena2, ROOT, { reach: 'all', loaded: files });
-  const gs = await createGameServer({ port: 0, host: '127.0.0.1', publicKey, clock: () => clock.now, placeOf, seatOf, log, workers: 0, setup: { reach: 'all', declared }, reportMs: Infinity, enforce: true, foes: true, vitals: 'enforce', foeSpells, heldSwings, passKey, onGrant: (g) => grants.push(g), onEvent: (ev) => events.push(ev) });
+  const gs = await createGameServer({ port: 0, host: '127.0.0.1', publicKey, clock: () => clock.now, placeOf, seatOf, log, workers: 0, setup: { reach: 'all', declared, ...(memory ? { memory } : {}) }, wall: () => WALL_MS + clock.now, reportMs: Infinity, enforce: true, foes: true, vitals: 'enforce', foeSpells, heldSwings, passKey, onGrant: (g) => grants.push(g), onEvent: (ev) => events.push(ev) });
   // the stage steps the rooms itself, on its own clock: the server's own timer finds nothing to step
   gs.rooms.step = () => {};
   // what a dropped room keeps lasts by the wall clock, which on a stage is the stage's own
@@ -318,6 +320,22 @@ export async function openStage({ arena2, heldSwings = 'server', foeSpells = 'se
       bot.onPlaced = (p) => stage.seat(bot)?.shadow?.causes?.grant(p, clock.now);
       bots.push(bot);
       await stage.knock(bot, room);
+      return bot;
+    },
+
+    /**
+     * A bot of stage `from` joins this stage's server in its room, its page as it stood: the game server stopped and
+     * started again under a page that stayed open, as a deploy does it.
+     */
+    async adopt(bot, from) {
+      saves.set(bot.ci, from.saveOf(bot.ci));
+      bot.pageCopy = (key) => {
+        const f = stage.serverFoe(bot.room, key);
+        return f ? { height: f.ai.height, scale: f.entity.damageScale ?? 1 } : null;
+      };
+      bot.onPlaced = (p) => stage.seat(bot)?.shadow?.causes?.grant(p, clock.now);
+      bots.push(bot);
+      await stage.knock(bot, bot.room);
       return bot;
     },
 
