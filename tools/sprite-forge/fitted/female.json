@@ -2258,7 +2258,35 @@
   ]
  },
  "bracerun": {
-  "ee813d5095cc": []
+  "ee813d5095cc": [
+   "casual_cloak_hooded_plated_skirted",
+   "eodoric",
+   "evening_gown_plated",
+   "face_hooded",
+   "formal_brassiere",
+   "formal_cloak_hooded_plated_skirted",
+   "hair_long_plated",
+   "hair_tails_plated",
+   "khajiit_suit",
+   "long_skirt_plated",
+   "mage_loincloth_plated",
+   "open_tunic",
+   "scabbard_dagger_mithril_l",
+   "sheath_bow_long_iron",
+   "sheath_bow_short_silver",
+   "sheath_crossbow_elven",
+   "sheath_crossbow_iron_buckler",
+   "sheath_crossbow_silver_kite",
+   "sheath_dagger_daedric",
+   "sheath_pistolet_gilded_l",
+   "sheath_thunderlock_gilded",
+   "slung_shield_kite_iron",
+   "slung_shield_round_mithril",
+   "slung_shield_tower_ebony",
+   "toga_plated",
+   "top",
+   "waist_sash"
+  ]
  },
  "braceshot": {
   "e87747f68c34": [
@@ -8563,7 +8591,34 @@
   ]
  },
  "gunrun": {
-  "dae74c99e4c9": []
+  "dae74c99e4c9": [
+   "casual_cloak_hooded_plated_skirted",
+   "crossbow_mithril",
+   "eodoric",
+   "evening_gown_plated",
+   "face_hooded",
+   "formal_brassiere",
+   "formal_cloak_hooded_plated_skirted",
+   "hair_long_plated",
+   "hair_tails_plated",
+   "khajiit_suit",
+   "long_skirt_plated",
+   "mage_loincloth_plated",
+   "open_tunic",
+   "sheath_bow_long_iron",
+   "sheath_bow_short_silver",
+   "sheath_crossbow_elven",
+   "sheath_crossbow_iron_buckler",
+   "sheath_crossbow_silver_kite",
+   "sheath_dagger_daedric",
+   "sheath_thunderlock_gilded",
+   "slung_shield_kite_iron",
+   "slung_shield_round_mithril",
+   "slung_shield_tower_ebony",
+   "toga_plated",
+   "top",
+   "waist_sash"
+  ]
  },
  "gunshot": {
   "b4bc1bf069fc": [
@@ -16530,7 +16585,24 @@
   ]
  },
  "pistolrun": {
-  "c8cb06555b83": []
+  "c8cb06555b83": [
+   "face_hooded",
+   "hair_long_plated",
+   "hair_tails_plated",
+   "scabbard_dagger_mithril_l",
+   "sheath_bow_long_iron",
+   "sheath_bow_short_silver",
+   "sheath_crossbow_elven",
+   "sheath_crossbow_iron_buckler",
+   "sheath_crossbow_silver_kite",
+   "sheath_dagger_daedric",
+   "sheath_pistolet_gilded_l",
+   "sheath_thunderlock_gilded",
+   "slung_shield_kite_iron",
+   "slung_shield_round_mithril",
+   "slung_shield_tower_ebony",
+   "top"
+  ]
  },
  "pistolshot": {
   "6fc7b2d3b303": [

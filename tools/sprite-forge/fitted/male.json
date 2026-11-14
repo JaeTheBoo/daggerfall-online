@@ -2218,7 +2218,33 @@
   ]
  },
  "bracerun": {
-  "cdc212493a0a": []
+  "cdc212493a0a": [
+   "armbands",
+   "breeches",
+   "casual_cloak_plated",
+   "collar",
+   "eodoric_plated",
+   "face",
+   "formal_cloak_plated",
+   "formal_tunic_plated",
+   "loincloth_long",
+   "mage_gloves",
+   "plain_robes_plated",
+   "scabbard_dagger_daedric_l",
+   "scabbard_dagger_elven_l",
+   "sheath_bow_short_iron",
+   "sheath_crossbow_iron_kite",
+   "sheath_crossbow_mithril_round",
+   "sheath_crossbow_steel",
+   "sheath_dagger_ebony",
+   "sheath_pistolet_gilded",
+   "sheath_staff_orcish",
+   "shirt_long_deep",
+   "slung_shield_buckler_orcish",
+   "slung_shield_round_elven",
+   "slung_shield_tower_mithril",
+   "strapless_dress_plated"
+  ]
  },
  "braceshot": {
   "ef9403cf45c8": [
@@ -8419,7 +8445,32 @@
   ]
  },
  "gunrun": {
-  "a6e75af7622a": []
+  "a6e75af7622a": [
+   "armbands",
+   "breeches",
+   "casual_cloak_plated",
+   "collar",
+   "crossbow_mithril",
+   "eodoric_plated",
+   "face",
+   "formal_cloak_plated",
+   "formal_tunic_plated",
+   "loincloth_long",
+   "mage_gloves",
+   "plain_robes_plated",
+   "sheath_bow_short_iron",
+   "sheath_crossbow_iron_kite",
+   "sheath_crossbow_mithril_round",
+   "sheath_crossbow_steel",
+   "sheath_dagger_ebony",
+   "sheath_pistolet_gilded",
+   "sheath_staff_orcish",
+   "shirt_long_deep",
+   "slung_shield_buckler_orcish",
+   "slung_shield_round_elven",
+   "slung_shield_tower_mithril",
+   "strapless_dress_plated"
+  ]
  },
  "gunshot": {
   "220a6c226574": [
@@ -16256,7 +16307,22 @@
   ]
  },
  "pistolrun": {
-  "02a96a42c8e5": []
+  "02a96a42c8e5": [
+   "collar",
+   "face",
+   "scabbard_dagger_daedric_l",
+   "scabbard_dagger_elven_l",
+   "sheath_bow_short_iron",
+   "sheath_crossbow_iron_kite",
+   "sheath_crossbow_mithril_round",
+   "sheath_crossbow_steel",
+   "sheath_dagger_ebony",
+   "sheath_pistolet_gilded",
+   "sheath_staff_orcish",
+   "slung_shield_buckler_orcish",
+   "slung_shield_round_elven",
+   "slung_shield_tower_mithril"
+  ]
  },
  "pistolshot": {
   "5992f291949f": [
