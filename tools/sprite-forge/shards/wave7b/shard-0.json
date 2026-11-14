@@ -23,41 +23,9 @@
     "horseidle",
     "horsewalk",
     "hurt",
-    "hurt_bow",
-    "hurt_staff",
-    "idle",
-    "idle_bow",
-    "idle_staff",
-    "jump",
-    "mantle",
-    "march",
-    "parry",
-    "parry_bow",
-    "pistolready",
-    "pistolreload",
-    "pistolshot",
-    "pistolwalk",
-    "play_flute",
-    "play_lute",
-    "play_recorder",
-    "play_tambourine",
-    "run",
-    "shimmy",
-    "slash",
-    "spell",
-    "swing2h",
-    "thrust",
-    "twinguard",
-    "twinmarch",
-    "twinslash",
-    "vault",
-    "walk",
-    "walk_bow",
-    "walk_staff",
-    "warcry",
-    "warcry_bow"
+    "hurt_bow"
    ],
-   "cost": 3380.0
+   "cost": 1126.6666666666667
   }
  ]
 }
