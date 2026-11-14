@@ -211,10 +211,11 @@ if (isMain(import.meta.url)) {
   };
   const text = (name) => (arg(name) ? readFileSync(arg(name), 'utf8') : '');
   const fleet = JSON.parse(text('fleet'));
-  // a fleet run from two machines: --fleet2 is its other part's file, --name and --name2 what each is called
-  const second = arg('fleet2') ? JSON.parse(text('fleet2')) : null;
+  // a fleet run in parts: --fleet2, --fleet3 and so on are its other parts' files, --name and --name2... their names
+  const more = [];
+  for (let k = 2; arg(`fleet${k}`); k++) more.push({ name: arg(`name${k}`) ?? `part ${k}`, steps: JSON.parse(text(`fleet${k}`)).steps ?? [] });
   const sources = { journal: journalOf(text('journal')), box: samplesOf(text('box')).samples, vps: samplesOf(text('vps')).samples };
-  const steps = (fleet.steps ?? []).map((row, k) => stepOf(row, sources, second?.steps?.[k] ? [{ name: arg('name2') ?? 'the second part', row: second.steps[k] }] : []));
+  const steps = (fleet.steps ?? []).map((row, k) => stepOf(row, sources, more.filter((m) => m.steps[k]).map((m) => ({ name: m.name, row: m.steps[k] }))));
   for (const s of steps) for (const line of stepText(s, arg('name') ?? 'the bots')) console.log(line);
   if (arg('json')) writeFileSync(arg('json'), JSON.stringify({ knobs: fleet.knobs, steps }, null, 2));
 }
