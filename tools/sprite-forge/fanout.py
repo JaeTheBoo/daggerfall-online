@@ -190,11 +190,11 @@ def run(args):
             return None
         cmd = layers_py(r['body'], r['set'], r['anims'], args.out, r['layers'], r.get('material'))
         print(' '.join(cmd[2:]), flush=True)
-        code = subprocess.run(cmd, env=env).returncode
-        if code == 0:
+        rc = subprocess.run(cmd, env=env).returncode
+        if rc == 0:
             with lock, open(done_at, 'a') as f:
                 f.write(gid + '\n')
-        return code
+        return rc
     runs = sorted((g for r in sh['runs'] for g in groups(r, args.group)), key=lambda r: -r['cost'])
     with ThreadPoolExecutor(jobs) as pool:
         codes = list(pool.map(one, runs))

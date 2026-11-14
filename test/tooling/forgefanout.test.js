@@ -57,3 +57,25 @@ print('code-keyed' if "r['anims'], code]" in src else 'unkeyed')`;
   assert.match(said, /the bare body is not drawn in \[\('male', 'no_such_move'\)\]: run and commit shard-first\.json/, 'refused, not drawn on no body');
   assert.equal(keyed, 'code-keyed');
 });
+
+test('FF4: a shard runs its groups, notes each that ended well as done for the code that drew it, and skips it the next time; a group that fails is reported (mutant: the run\'s exit code shadows the code key)', { skip: !python && 'no python3' }, () => {
+  const code = `import importlib.util, json, sys, tempfile, os, argparse
+spec = importlib.util.spec_from_file_location('fanout', 'fanout.py'); fo = importlib.util.module_from_spec(spec); spec.loader.exec_module(fo)
+d = tempfile.mkdtemp(); shard = os.path.join(d, 'shard-first.json'); ran = os.path.join(d, 'ran')
+json.dump({'first': True, 'runs': [{'body': 'male', 'set': 'classic', 'layers': ['body'], 'anims': ['idle'], 'cost': 1}]}, open(shard, 'w'))
+fo.layers_py = lambda *a, **k: [sys.executable, '-c', f"open({ran!r}, 'a').write('x')"]
+args = argparse.Namespace(shard=shard, jobs=1, out=d, until=0, group=fo.GROUP)
+fo.run(args); fo.run(args)
+print('R:', open(ran).read(), len(open(shard + '.done').read().split()))
+os.remove(shard + '.done')
+fo.layers_py = lambda *a, **k: [sys.executable, '-c', 'raise SystemExit(2)']
+try:
+    fo.run(args); print('R: ran')
+except SystemExit as e:
+    print('R:', e)`;
+  const run = spawnSync('python3', ['-I', '-c', code], { cwd: FORGE, encoding: 'utf8' });
+  assert.equal(run.status, 0, run.stderr);
+  const [once, failed] = run.stdout.split('\n').filter((l) => l.startsWith('R: ')).map((l) => l.slice(3));
+  assert.equal(once, 'x 1', 'drawn once, noted done, skipped the second time');
+  assert.equal(failed, '1 runs failed');
+});
