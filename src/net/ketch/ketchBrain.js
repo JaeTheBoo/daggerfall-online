@@ -569,8 +569,7 @@ function hpFrame(V, now, out) {
 /**
  * A MEMBER'S WORD (`m`, the wire's - net/wire.js validKetchIn) from `sub`, its socket's own pose `pose` ({x, y, z, dead},
  * the deck's frame, or null). Answers the frames to fan (a `no` frame is the member's alone - `to`). Moves the state.
- *   in {}                  - joins the bridge's fight (a member alive on the bridge, the bridge reached), at the level
- *                            it boarded at: the word's own `lv` is not read
+ *   in {}                  - joins the bridge's fight at its boarding level (alive on the bridge, the bridge reached)
  *   hit {o, d, r, q}       - a blow: on construct `o`, the Warden (KW_ID) or a fork (KW_FORK_ID0 + its place)
  *   pick {c} | pick {l}    - a cell taken from cradle `c` or up from where cell `l` lies
  *   bank {s}               - the cell carried set in socket `s` (the engine's) or resonator `s` (KT_RESONATOR0 + k)
