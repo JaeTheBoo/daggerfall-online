@@ -12,6 +12,8 @@ import { GS_FOE_OWNER } from '../../src/net/gsWire.js';
 import { audio } from '../../src/systems/audio.js';
 import { SOUND, ENEMY_HIT_VOLUME } from '../../src/systems/soundClips.js';
 import { setPlayerAttackHook } from '../../src/combat/formulas.js';
+import { midScreenText } from '../../src/ui/midScreenText.js';
+import { GS_BLOW_REFUSED_TEXT } from '../../src/systems/gsWords.js';
 
 /** Whether `clip` is one of a weapon's five hit sounds. */
 const isHitSound = (clip) => clip >= SOUND.Hit1 && clip < SOUND.Hit1 + 5;
@@ -83,7 +85,32 @@ test('gs blow: a swing at a foe the server rolls rolls nothing and waits; its hi
   assert.equal(landServedBlow({ i: 0, d: 3, no: false, pz: false, q: null }, [], 1070), false, 'and one that names no swing plays nothing');
 });
 
-test('gs blow: a refused blow plays as a miss, a dose the server spent comes off the blade, a frame the socket refused keeps its swing for the next try, and a swing unanswered is forgotten', (t) => {
+test('gs blow: a blow the server refused plays neither a hit nor a miss, and the first of each run of them is said', (t) => {
+  const s = stage(t);
+  const foes = [foeAt(1)];
+  const weapon = weaponOver(foes);
+  const send = () => true;
+  /** A swing that reaches the foe, and the server's verdict on it. */
+  const judged = (q, verdict, now) => {
+    swing(weapon, foes, GS_FOE_OWNER, s, now);
+    sendServedSwing({ t: 'hit', i: 0, kind: 'melee' }, send);
+    midScreenText.text = '';
+    return landServedBlow({ i: 0, pz: false, q, ...verdict }, [], now + 40);
+  };
+  assert.equal(judged(1, { d: 0, no: true }, 0), true);
+  assert.deepEqual([s.played.length, s.blood.length, weapon.results.length, s.numbers.length], [0, 0, 0, 0], 'no sound, no blood, no recoil, no number');
+  assert.equal(midScreenText.text, GS_BLOW_REFUSED_TEXT, 'the player is told the blow did not count');
+  judged(2, { d: 0, no: true }, 100);
+  assert.deepEqual([midScreenText.text, s.played.length], ['', 0], 'the next of the run says nothing more');
+  // a blow the server judged, a miss: its sound plays, and the run is over
+  judged(3, { d: 0, no: false }, 200);
+  assert.deepEqual([midScreenText.text, s.played.length, s.numbers.length], ['', 1, 1]);
+  judged(4, { d: 0, no: true }, 300);
+  assert.equal(midScreenText.text, GS_BLOW_REFUSED_TEXT, 'a new run is said again');
+  assert.ok(GS_BLOW_REFUSED_TEXT.split(/\s+/).length <= 25);
+});
+
+test('gs blow: a dose the server spent comes off the blade, a frame the socket refused keeps its swing for the next try, and a swing unanswered is forgotten', (t) => {
   const s = stage(t);
   const foes = [foeAt(1)];
   const weapon = weaponOver(foes);
@@ -95,8 +122,8 @@ test('gs blow: a refused blow plays as a miss, a dose the server spent comes off
   up = true;
   assert.equal(sendServedSwing({ t: 'hit', i: 0, kind: 'melee' }, send), true);
   assert.deepEqual(sent, [{ t: 'hit', i: 0, kind: 'melee', q: 1 }], 'the next try carries the swing\'s number');
-  assert.equal(landServedBlow({ i: 0, d: 0, no: true, pz: false, q: 1 }, [], 40), true);
-  assert.deepEqual([s.played.length, s.blood.length], [1, 0], 'refused: the miss\'s sound');
+  assert.equal(landServedBlow({ i: 0, d: 0, no: false, pz: false, q: 1 }, [], 40), true);
+  assert.deepEqual([s.played.length, s.blood.length], [1, 0], 'a miss: the miss\'s sound');
   swing(weapon, foes, GS_FOE_OWNER, s, 100);
   sendServedSwing({ t: 'hit', i: 0, kind: 'melee' }, send);
   landServedBlow({ i: 0, d: 4, no: false, pz: true, q: 2 }, [], 140);

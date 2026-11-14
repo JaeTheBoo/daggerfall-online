@@ -120,7 +120,7 @@ import { isBodyFoe, foeActor, foeFx, foeWireLook, applyWireLook, kitWire } from 
 import { raidLeaderNameOf } from '../systems/raidKinds.js';   // RAID5: a raid's leader, by its party's word
 import { huntMarkSeen } from '../systems/hunt/namedMark.js';   // HUNTERS-MARK-II: a hunter's named mark, read off its record
 import { elitesAllowed, promoteEliteFoe, promoteRaidLeader, rollOverworldElite, grantEliteLoot, eliteLoot, eliteGlow, setBatchEliteGlow, eliteSize, isEliteCorpse, markEliteCorpseBatch, isStaffBoss, promoteStaffBoss, STAFF_BOSS_SPELL_TAKEN, staffBossHit, STAFF_BOSS_FIGHTERS_MAX } from '../systems/eliteFoes.js';   // ELITE FOES: 5% of the wilds' foes   // HITFLASH1
-import { ledDoorOf, ledNumberOf } from '../systems/ledDoor.js';
+import { ledDoorOf, ledNumberOf, LED_VERDICT, ledDeathBlow } from '../systems/ledDoor.js';
 import { grantKindOf, grantElite } from '../net/grantLaw.js';   // GRANT3-GRANT4: a stand's grant - its kind, its member's elite (bible/11-Multiplayer/Spawn-Grants.md)
 
 // The port's allocation-owner guards (classic self-limits through the
@@ -1049,7 +1049,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
     if (fromPlayer) noteFighter(f, peer ? peerId : PARTY_ME, _now());
     // PSCALE1: a shared foe fights its fighters with more health - its damage over their toughness, here where the
     // owner applies every blow (a SetHealth(0) and a kill are no blows, and stand as they were)
-    f.entity.health -= !bypassShield && !_whole && _toughFoe(f) ? partyFoeLoses(f, healthDamage, fightN(f)) : healthDamage;
+    f.entity.health -= !bypassShield && !_whole && _toughFoe(f) && !_led?.held(f) ? partyFoeLoses(f, healthDamage, fightN(f)) : healthDamage;
     if (bout && healthDamage > 0) bout.hooks?.hurt?.(f, healthDamage, { fromPlayer: fromPlayer && !peer, striker });   // ARENA2: the blow, to the bout's law
     if (f.entity.health <= 0) {
       // ARENA2: THE FOE YIELD FLOOR - nobody dies on the arena's sand. A bout fighter reaching the floor is held at the
@@ -2514,7 +2514,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
    *  foe, through the host's cast engine (its trap marked as `from`'s). */
   function setNet(net) { _net = net ?? null; }
   /** The server's damage on my own held foe, through the one door, told to nobody. */
-  function ledLand(f, d, how = {}) {
+  function ledLand(f, d, how = LED_VERDICT) {
     _ledLanding = f;
     try { damageFoe(f, d, _ledFeet, null, how); } finally { _ledLanding = null; }
   }
@@ -2526,18 +2526,19 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
     numberOf: ledNumberOf,
     land: ledLand,
     blow: (f, harm) => ledBlow(f, harm),
-    sync: (f, r) => ledSync(f, r),
+    sync: (f, r, byOther, mine) => ledSync(f, r, byOther, mine),
     puppetOf: (owner, n, dead = false) => foes.find((f) => f.puppet === owner && !!f.dead === dead && ledNumberOf(f) === n) ?? null,
     wild: (f) => !!f.entity?.progression,   // built as a foe of the wilds: this pool scaled it (spawnFoe's progression)
   };
   /** The health the server holds for my own held foe: taken whole as the foe is first held, never raised after,
-   *  and a death the server called. A puppet's health is its owner's stream's. */
-  function ledSync(f, r) {
+   *  and a death the server called: my kill where its record names me (`mine`), a peer's where it names
+   *  another (`byOther`), else nobody's. A puppet's health is its owner's stream's. */
+  function ledSync(f, r, byOther = false, mine = false) {
     if (f.puppet || f.dead || !f.entity) return;
     if (Number.isFinite(r.k) && r.k >= 1) f.entity.maxHealth = r.k;
     if (Number.isFinite(r.h) && (!f._gsHealth || r.h < f.entity.health)) f.entity.health = Math.min(r.h, f.entity.maxHealth);
     f._gsHealth = true;
-    if (r.d === 1) ledLand(f, Math.max(1, f.entity.health), { fromPlayer: false, bypassShield: true });
+    if (r.d === 1) ledLand(f, Math.max(1, f.entity.health), ledDeathBlow(byOther, mine));
   }
   /** WATCH1: the watchmen that ride my stream - every live or killed-and-lying one of MINE (the pool's own prune
    *  splices the walk-aways on its next update, and foesFrame's `dead && !corpse` skip holds the frame between - a

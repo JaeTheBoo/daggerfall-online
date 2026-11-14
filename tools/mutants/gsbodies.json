@@ -75,8 +75,8 @@
  {
   "name": "GSBODY-another-players-kill-is-not-told",
   "file": "src/scenes/gsLedHost.js",
-  "old": "r.d === 1 && typeof r.v === 'string' && r.v !== '' && r.v !== me);",
-  "new": "false);",
+  "old": "sync(f, r, slew && r.v !== me,",
+  "new": "sync(f, r, false,",
   "tests": [
    "test/server/gameserver_cellpage.test.js"
   ]

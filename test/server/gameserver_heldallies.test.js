@@ -13,7 +13,6 @@ import { RoomFoes } from '../../game-server/src/foes.js';
 import { FieldBody } from '../../game-server/src/fieldBody.js';
 import { LED_REACH_M, LED_UP_M, LED_SWING_S } from '../../game-server/src/ledFoes.js';
 import { heldSide, heldAlly, allyRecord, heldOnSide, HELD_SHAFT_M } from '../../game-server/src/heldBlows.js';
-import { ASKED_STANDING_MAX } from '../../game-server/src/restEncounters.js';
 import { wearAllyTeam, allyLevelOf } from '../../src/systems/dungeon/foeMarks.js';
 import { bossTraitMask } from '../../src/systems/bossTraits.js';
 import { foeFighters } from '../../src/systems/party/partyScale.js';
@@ -391,22 +390,27 @@ test('held allies: an ally followed over a cell’s edge stands again as an ally
 test('held allies: an asker’s allies are counted apart from its foes, each side to the asker’s most, so a town’s defenders take no raider’s place', { skip }, async () => {
   const foes = await room();
   const seat = seatAt(HERE, 'acct-1');
-  // the allies: as many as an asker's most, and no more, an ask still being built among them
+  // a room with no walls holds an asker's most of its own on each side (restEncounters.js askedMost)
+  const most = foes.rest.askedMost;
+  // the allies: as many as an asker's most, and no more, an ask still being built among them; each ask a while
+  // after the last, inside the room's rate of asks
+  const ASK_GAP_MS = 11_000;
+  let at = 1000;
   const first = [];
-  for (let n = 1; n <= ASKED_STANDING_MAX; n++) first.push(foes.askStand(seat, ask(n, beside(n), { ally: true }), 1000));
-  assert.equal(foes.askStand(seat, ask(50, beside(0), { ally: true }), 1000).refused, 'the asker has its most standing');
+  for (let n = 1; n <= most; n++) first.push(foes.askStand(seat, ask(n, beside(n), { ally: true }), (at += ASK_GAP_MS)));
+  assert.equal(foes.askStand(seat, ask(50, beside(0), { ally: true }), (at += ASK_GAP_MS)).refused, 'the asker has its most standing');
   const allies = await Promise.all(first.map((answer) => answer.stood));
   assert.equal(allies.every((f) => heldAlly(f)), true);
-  assert.deepEqual([heldOnSide(foes.rest, 'acct-1', true), heldOnSide(foes.rest, 'acct-1', false), heldOnSide(foes.rest, 'acct-2', true)], [ASKED_STANDING_MAX, 0, 0]);
+  assert.deepEqual([heldOnSide(foes.rest, 'acct-1', true), heldOnSide(foes.rest, 'acct-1', false), heldOnSide(foes.rest, 'acct-2', true)], [most, 0, 0]);
   // its foes stand beside them, to their own most
-  for (let n = 1; n <= ASKED_STANDING_MAX; n++) assert.ok(await foes.askStand(seat, ask(100 + n, beside(n)), 20_000 + n * 11_000).stood, String(n));
-  assert.equal(foes.askStand(seat, ask(150, beside(0)), 200_000).refused, 'the asker has its most standing');
-  assert.equal(foes.askStand(seat, ask(51, beside(0), { ally: true }), 200_000).refused, 'the asker has its most standing');
-  assert.deepEqual([heldOnSide(foes.rest, 'acct-1', true), heldOnSide(foes.rest, 'acct-1', false)], [ASKED_STANDING_MAX, ASKED_STANDING_MAX]);
+  for (let n = 1; n <= most; n++) assert.ok(await foes.askStand(seat, ask(100 + n, beside(n)), (at += ASK_GAP_MS)).stood, String(n));
+  assert.equal(foes.askStand(seat, ask(150, beside(0)), (at += ASK_GAP_MS)).refused, 'the asker has its most standing');
+  assert.equal(foes.askStand(seat, ask(51, beside(0), { ally: true }), (at += ASK_GAP_MS)).refused, 'the asker has its most standing');
+  assert.deepEqual([heldOnSide(foes.rest, 'acct-1', true), heldOnSide(foes.rest, 'acct-1', false)], [most, most]);
   // a body whose death a frame told is counted no more: another ally may stand
   allies[0].dead = true;
-  assert.equal(heldOnSide(foes.rest, 'acct-1', true), ASKED_STANDING_MAX, 'not yet told');
+  assert.equal(heldOnSide(foes.rest, 'acct-1', true), most, 'not yet told');
   allies[0].told = true;
-  assert.equal(heldOnSide(foes.rest, 'acct-1', true), ASKED_STANDING_MAX - 1);
-  assert.ok(await foes.askStand(seat, ask(52, beside(0), { ally: true }), 300_000).stood);
+  assert.equal(heldOnSide(foes.rest, 'acct-1', true), most - 1);
+  assert.ok(await foes.askStand(seat, ask(52, beside(0), { ally: true }), (at += ASK_GAP_MS)).stood);
 });

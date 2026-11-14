@@ -135,7 +135,12 @@ test('gs loot refusal: a take the server refused for where the player stands is 
     assert.equal(read('placed'), GS_REFUSED_TEXT.get('placed'));
     assert.equal(read('dead'), GS_REFUSED_TEXT.get('dead'));
     assert.equal(read(null), ROOM_TAKEN_TEXT, 'no reason said: the room\'s own refusal');
-    assert.equal(read('stale'), ROOM_TAKEN_TEXT, 'a reason that is not about where the player stands');
+    // a list that changed under the take, a piece of the player's own that is spent, a record not yet read: each
+    // has its own line, where it read as another player's take
+    for (const why of ['stale', 'skew', 'bonus', 'unread', 'unborn']) assert.equal(read(why), GS_REFUSED_TEXT.get(why), why);
+    assert.equal(new Set(['stale', 'skew', 'bonus', 'unread', 'unborn'].map((why) => GS_REFUSED_TEXT.get(why))).has(undefined), false);
+    assert.equal(GS_REFUSED_TEXT.get('unread'), GS_REFUSED_TEXT.get('placed'), 'both ask the player to wait and take it again');
+    assert.equal(read('put'), ROOM_TAKEN_TEXT, 'a reason with no line of its own');
     assert.equal(read('constructor'), ROOM_TAKEN_TEXT, 'a word that is no reason of the server\'s');
     assert.equal(new Set(GS_REFUSED_TEXT.values()).has(ROOM_TAKEN_TEXT), false, 'no reason reads as a take (guard)');
     // the wire: the reasons by claim, a bad one left out, too many refused; the page's host keeps each on the lane

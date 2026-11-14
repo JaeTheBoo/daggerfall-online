@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { loadGameFiles, dungeonLevel, fieldLevel } from '../../game-server/src/levels.js';
 import { RoomFoes } from '../../game-server/src/foes.js';
 import { Room } from '../../game-server/src/rooms.js';
-import { LED_ROOM_FOES_MAX, LED_TOLD_M, LED_ORPHAN_BODY_MS, ASKED_STANDING_MAX } from '../../game-server/src/restEncounters.js';
+import { LED_ROOM_FOES_MAX, LED_TOLD_M, LED_ORPHAN_BODY_MS, ASKED_STANDING_MAX, LED_ASKED_STANDING_MAX } from '../../game-server/src/restEncounters.js';
 import { SHARED_FOES_MAX, XF_STANDING, XF_WHOLE } from '../../src/systems/dungeon/roomEncounters.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
@@ -46,13 +46,14 @@ test('a crowded cell: the room stands a foe for each of sixty seats, past what o
   const seats = Array.from({ length: 60 }, (_, k) => seatAt(at(k * 5), `acct-${k}`));
   for (const [k, seat] of seats.entries()) assert.ok(await room.askStand(seat, ask(1, at(k * 5)), 1000).stood, `seat ${k} has its foe`);
   assert.equal(room.rest.size, 60);
-  // one seat's own most is what it was
+  // one seat's own most in a room with no walls is a raid's worth, asked over the seconds a raid stands in
   const one = seats[0];
-  for (let n = 2; n <= ASKED_STANDING_MAX; n++) assert.ok(await room.askStand(one, ask(n, at(0)), 1000).stood);
-  assert.equal(room.askStand(one, ask(99, at(0)), 1000).refused, 'the asker has its most standing');
-  // a walled room holds one frame's worth, as it did
+  for (let n = 2; n <= LED_ASKED_STANDING_MAX; n++) assert.ok(await room.askStand(one, ask(n, at(0)), 1000 + n * 1000).stood, `its foe ${n}`);
+  assert.equal(room.askStand(one, ask(99, at(0)), 100_000).refused, 'the asker has its most standing');
+  // a walled room holds one frame's worth, as it did, and one seat's most there is a pack's
   const walled = new RoomFoes({ level: dungeonLevel(files, CEMETERY), log: () => {} });
   assert.equal(walled.rest.most, SHARED_FOES_MAX);
+  assert.deepEqual([walled.rest.askedMost, ASKED_STANDING_MAX < LED_ASKED_STANDING_MAX], [ASKED_STANDING_MAX, true]);
 });
 
 test('a crowded cell: a seat is told its own held foes and the others’ within LED_TOLD_M, the nearest first, never more than a frame carries', { skip: !files }, async () => {

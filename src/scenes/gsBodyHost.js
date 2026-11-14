@@ -6,7 +6,7 @@
 // verdict, as a dungeon's is (systems/loot/claimLedger.js). The page never rolls a list in the server's place: a
 // body with no list of the server's holds nothing.
 import { isGoldPieces, addItem, addGoldPieces } from '../systems/inventory.js';
-import { roomClaimId, composeRoomView, listMovesSince, markPersonal, pieceCount } from '../systems/roomLoot.js';
+import { roomClaimId, composeRoomView, listMovesSince, markPersonal, pieceCount, ROOM_LAPSED_TEXT } from '../systems/roomLoot.js';
 import { createClaimLedger } from '../systems/loot/claimLedger.js';
 import { mintSharedStamp } from '../net/wire.js';
 import { actThroughHome } from '../systems/realmActs.js';
@@ -239,6 +239,7 @@ export function createGsBodies({ send, lane, entity, selfId = () => null, say = 
       // a body no one may search is left alone; one this keeper shut as it set it aside is its own to open
       if (f.corpseDisabled && !f._gsShut) return false;
       f._gsCarry = f._gsShut = false;
+      f.entity._gsAway = false;
       const list = (f.entity.items ?? []).filter(isQuestPiece);
       // a body that holds its quest's pieces is open for them at once; any other is shut until the list comes
       const body = { f, canon, at: now(), word: null, base: null, bonus: null, list, seen: new Map(), filled: false, shut: !list.length, open: false, dirty: false, door: null };
@@ -248,6 +249,17 @@ export function createGsBodies({ send, lane, entity, selfId = () => null, say = 
       f._gsBody = canon;
       bodies.set(canon, body);
       fill(body);
+      return true;
+    },
+    /**
+     * The room the player stands in has no body for `f`, set aside as its own room was left: the server keeps it
+     * in the room it fell in, for a mate who fought there. It is a target again, holds nothing here, and says where
+     * it is to be searched from when it is pressed (scenes/corpseMarker.js).
+     */
+    away(f) {
+      if (!f?.entity || !f._gsCarry) return false;
+      f.entity._gsAway = true;
+      if (f._gsShut) f.corpseDisabled = false;
       return true;
     },
     /** The doors of `f`'s body while the server's list is on it or waited for, or null: the body is the page's. */
@@ -293,6 +305,8 @@ export function createGsBodies({ send, lane, entity, selfId = () => null, say = 
     pump(nowMs = now()) {
       const { lapsed, resay } = ledger.due(nowMs);
       for (const c of lapsed) c.meta.body.dirty = true;
+      // a take that came back unanswered is said, as a dungeon's is: it looked like a body refilling itself
+      if (lapsed.length) say(ROOM_LAPSED_TEXT());
       for (const c of resay) send(c.meta.frame);
       for (const body of [...bodies.values()]) read(body);
     },

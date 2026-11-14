@@ -66,7 +66,7 @@ test('play tour: a shaft at a held foe that a mate fells as it flies is answered
   honest(t, stage);
 });
 
-test('play tour: a body left in a cell where a mate stays is not its owner’s to take from across the cell’s edge, and is again once it walks back', { skip, timeout: 240_000 }, async (t) => {
+test('play tour: a body a mate fought for, left in a cell where the mate stays, is not its owner’s to take from across the cell’s edge, and is again once it walks back', { skip, timeout: 240_000 }, async (t) => {
   const stage = await staged(t, { heldSwings: 'server' });
   const fighter = await stage.enter({ name: NAMES.fighter, room: CELL, character: { kind: 'fighter', health: 2000 }, home: BY_EDGE });
   const ranger = await stage.enter({ name: NAMES.ranger, room: CELL, character: { kind: 'ranger' }, home: [BY_EDGE[0] - 6, 0, BY_EDGE[2] + 6] });
@@ -75,7 +75,15 @@ test('play tour: a body left in a cell where a mate stays is not its owner’s t
   for (let tries = 0; tries < 8 && !(orc?.pieces >= 2); tries++) {
     if (orc) fighter.letGo(orc, stage.clock.now);
     orc = await heldFoe(stage, fighter, { m: ORC, at: [here[0] + 1.5, here[1], here[2]] });
-    stage.serverFoe(CELL, orc.key).entity.health = 1;
+    // its mate's shaft lands on it too, so its body is a fight of two and lies on for the mate (ledCarry.js bodyStays)
+    const theirs = stage.serverFoe(CELL, orc.key);
+    theirs.entity.health = theirs.entity.maxHealth = 5000;
+    assert.ok(await stage.until(() => ranger.foes.has(orc.key), 100), 'the mate is told the foe');
+    ranger.brain = PLAYS.ranger(() => orc.key);
+    assert.ok(await stage.until(() => theirs.entity.health < 5000, 800), `the mate’s shaft landed
+${story(stage, ranger)}`);
+    ranger.brain = null;
+    theirs.entity.health = 1;
     fighter.brain = PLAYS.fighter(() => orc.key);
     assert.ok(await untilFell(stage, orc, 400), `the orc fell\n${story(stage, fighter)}`);
     fighter.brain = null;

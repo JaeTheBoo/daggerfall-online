@@ -345,8 +345,9 @@ export class PlayBot {
     const rising = now - v.roseAt < GS_RISE_SAY_MS;
     const key = this._vitKey(say);
     if (key === v.last && !v.drunk.length && !v.poured.length) return false;
-    // a rise no report has said yet does not wait for the pace (gsVitalsHost.js pump)
-    if (!(v.roseAt > v.sentAt) && now - v.sentAt < GS_VIT_REPORT_MS) return false;
+    // a rise no report has said yet does not wait for the pace (gsVitalsHost.js pump), though the last report went
+    // in the same millisecond
+    if (!this.riseOwed && !(v.roseAt > v.sentAt) && now - v.sentAt < GS_VIT_REPORT_MS) return false;
     v.n++;
     const told = v.drunk.splice(0);
     const bottles = v.poured.splice(0);
@@ -1207,7 +1208,7 @@ export class PlayBot {
     this.room = room;
     const s = this.stats;
     const sheet = gsSheetOf(this.entity);
-    return { t: 'hello', tok, room, id: this.rid, stats: { speed: s.speed, running: s.running, swimming: s.swimming, jump: jumpBase(this.motor) }, ...(sheet ? { sheet } : {}), vt: 1 };
+    return { t: 'hello', tok, room, id: this.rid, stats: { speed: s.speed, running: s.running, swimming: s.swimming, jump: jumpBase(this.motor) }, ...(sheet ? { sheet } : {}), ...(this.pass ? { pass: this.pass } : {}), vt: 1 };
   }
 
   /** One tick of `ms`: what was set for later, the scenario's orders, the body, the held foes and the report. */

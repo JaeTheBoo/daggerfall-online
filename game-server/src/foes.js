@@ -61,7 +61,7 @@ import { wearDungeonMarks, wearStreetMarks } from '../../src/systems/dungeon/foe
 import { wearAllyTeam, allyLevelOf } from '../../src/systems/dungeon/foeMarks.js';
 import { wildsScalingOf } from './wilds.js';
 import { buildScaling, roomChallenge, seatScaleOf } from './seatChallenge.js';
-import { parkLed } from './ledCarry.js';
+import { parkLed, bodyStays } from './ledCarry.js';
 import { bossStrikeAt, bossTakeAt, bossClockS, bossTraitsTick } from '../../src/systems/bossTraits.js';
 import { traitWire, traitWireKey } from '../../src/scenes/foeTraitsHost.js';
 import { rollAtSeat } from './seatRolls.js';
@@ -695,11 +695,13 @@ export class RoomFoes {
   }
 
   /** The seat left the room: its led foes go out of the room, and from a room with no walls into its character's
-   *  carries (ledCarry.js). With another seat still here (`alone` false) its bodies stay where they lie, for that
-   *  seat to take from. */
+   *  carries (ledCarry.js). With another seat still here (`alone` false) a walled room's bodies stay where they lie,
+   *  for that seat to take from. In a room with no walls only a body another seat fought for stays: any other
+   *  went with its asker, where its character has carries to hold it. */
   ledLeft(seat, alone) {
     if (this.led) parkLed(this, seat, alone, this.loot.clock());
-    return this.rest.ledGone(seat.account ?? seat, null, !alone);
+    const stays = this.led && seat.events?.carry ? (f) => bodyStays(this, f) : true;
+    return this.rest.ledGone(seat.account ?? seat, null, alone ? false : stays);
   }
 
   /** An ask's answer, its refusal counted on its seat and logged under its lane's name. */

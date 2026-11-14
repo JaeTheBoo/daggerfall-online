@@ -539,11 +539,14 @@ server does not hold, the client's scale of a blow, a fall. `tools/lib/gsJournal
 
 **Out of the fight.** Under `enforce` a dead seat is refused its blows, its companions' blows, its shots, its casts
 (an item's among them), its gifts, its reflections, its rest asks and its takes. No foe hunts it, and it gets no
-`gain`. Each refusal is counted for the leave line.
+`gain`. Each refusal is counted for the leave line. A blow, a cast and a take are each answered refused
+(`seatOut.js` `answerOut`): its page plays no hit or miss and says "That blow did not count." once a run, gives
+back the cast's magicka, and says why the take failed.
 
-**A rejoin.** A character whose count died comes back at half its maximum (`respawnHealth`), as the client's respawn
-does, or at its client's lower word, such as a Resurrect's. No client path keeps a character dead, so the server
-does not. A room forgets a character not heard of for `VITALS_MEMORY_MS` after its seat left, and keeps at most
+**A rejoin.** A character whose count died and joins again stays dead until its first report. A page that stands
+comes back at half its maximum (`respawnHealth`), as the client's respawn does, or at its lower word, such as a
+Resurrect's. A page that still lies dead is the same death, counted and told once. A report that says it rose
+and holds no health is no rise. A room forgets a character not heard of for `VITALS_MEMORY_MS` after its seat left, and keeps at most
 `VITALS_MEMORY_MOST`.
 
 **A rise where it fell.** The starting dungeon's respawn, an ally's raising and a respawn in the open country
@@ -1340,6 +1343,18 @@ held foes stand (`led`, each `LED_REPORT_MS`). A swing that reaches one goes up 
 `blow` is what lands. When a held foe's blow at the player comes due the page asks (`swing`), and the server's
 `harm` is what lands. The server calls the death.
 
+**The server's number on the page's copy.** A verdict's damage passed the server's doors, so the pool lands it
+whole (`src/systems/ledDoor.js` `LED_VERDICT`): the copy's traits, ward, Shield and fighters' weighing take no
+share of it again, and its thorns come once, at the verdict's play. The copy of a held foe is weighed by no
+fighters' count for a blow its page tells either, since the server holds the health. So the copy falls with the
+server's foe, by the blow that felled it. A held elite's wrath and its ward's share are the record's (`bw`, `bv`,
+`src/scenes/gsLedWord.js` `servedTraits`).
+
+**Whose kill.** A death's record names the seat whose blow it was (`v`). A copy still standing takes it as this
+player's kill where it names this player, as a peer's where it names another, and as nobody's where it names
+none (`ledDeathBlow`). On a puppet of another page's foe, a record that names this player counts the kill here
+once (`countServedKill`), since that foe's own page counts none of it.
+
 **What lingers on a held foe.** A held foe's record carries `fx` while the server holds something on it that its
 page must show, since only its page moves it: each `[code, rounds]` by `GS_LINGER` (`seatMagic.js` `lingerList`),
 a paralysis a ward keeps off left out. The record is told again when the list changes. A held foe the server
@@ -1540,6 +1555,21 @@ what it cannot place yet, and more asks than its rate. The foe is asked for agai
 twice as long each time, to `LED_ASK_AGAIN_MOST_MS`. A foe its character carried in from the last cell is no
 new ask of the room's rate (`restEncounters.js` `_standRefusal`): a fight at a cell's edge crosses it often.
 
+**No foe stays unasked.** An ask with no answer in `LED_ASK_LOST_MS` is taken as refused and waits as a refusal
+does (`gsLedHost.js` `dropLost`); a body's ask is said again at the next report. An answer that comes after that
+names a copy the page no longer waits on, so the page tells the server to let it go (`gone`). A seat out of the
+fight is answered its ask with no number (`game-server/src/seatOut.js` `answerOut`), so the same wait applies; its
+ask for a body is left unanswered, since a page takes a body's refusal as the room's last word.
+
+**How many foes one player has standing.** A walled room holds `ASKED_STANDING_MAX` of one account's asked foes
+at once, a pack round its bounty. A room with no walls holds `LED_ASKED_STANDING_MAX` (`restEncounters.js`
+`askedMost`), since every foe of its page's pools is asked for there: a raid at its most with its leader and a
+wave of the watch beside it. It is one frame's worth, so a seat is told every standing foe of its own.
+
+**A foe held again.** A foe let go and held again (a new room, a join again) takes the health the server holds
+whole (`gsLedHost.js` `letGo`). A copy weaker than the server's would fall first, while the server's foe stood,
+and leave a body with no list. A character's carries bring the health over a cell's edge, so both sides agree.
+
 **The pools.** A pool says it is stepping and is answered the door to the held foes (`src/systems/ledDoor.js`
 `ledDoorOf`). `exteriorFoes.js` and `cityGuards.js` use it, in a building and outdoors alike, so no scene hands a
 pool its door. A dungeon's own pool is `src/scenes/gsDungeonLed.js`.
@@ -1602,17 +1632,30 @@ room.
 **Over a room's edge.** A cell is a room of its own, so a walk over its edge is a leave and a join. A realm
 character's held foes go with it in its carries (`game-server/src/ledCarry.js`, `seatEvents.js`), which the room
 table keeps between seats. Each is carried as what it was built from, the health it has, and for a body its box
-with what was taken. A foe that stands always goes. A body goes only from a room left empty: with another seat
-there it lies on for that seat. In the next room the page asks by the same number, and the server stands the
+with what was taken. A foe that stands always goes. A body goes too, from a room left empty and from one where
+others stand, unless another seat fought for it (`bodyStays`: its box was minted for more than one fighter, and
+it is not its asker's alone): then it lies on for that seat.
+
+**A carried foe asked for.** In the next room the page asks by the same number, and the server stands the
 carried foe in place of a new one (`restEncounters.js` `stand`). It does so only for an ask of the same species
 and marks, and only within `LED_CARRY_MS`. A character carries `LED_CARRY_MAX` at most.
+
+**A foe felled as its seat left.** A death is told at the room's next turn, so a socket that closes under it
+leaves a page that still shows the foe standing, and asks for it so. A body that fell no more than
+`LED_UNHEARD_MS` before its seat left is carried as `unheard`, with whether its asker's blow felled it. An ask
+that calls it standing is answered with the body: the foe stays dead, its record tells the page, and names its
+asker's own blow. An older body asked for as standing stays carried, and a new foe stands.
 
 **A body set aside.** As its room is left the page sets each listed body aside (`gsBodyHost.js` `park`). It
 shows nothing of the server's, keeps its quest's pieces, and is shut where it holds nothing else. The page asks
 for it once in each room it joins, by its foe's number, as a body (`cy`). A room that carried it lays it where it
-lay, with no check of where its asker stands, and its list comes as any body's does. A room with no body for it
-leaves it shut. It may lie in a room the player comes back to, and there the ask makes it its asker's again
-(`_standKept`). A visitor's seat has no carries, so its foes and bodies go with the room.
+lay, with no check of where its asker stands, and its list comes as any body's does. A building with no body for
+it leaves it shut. A visitor's seat has no carries, so its bodies lie on in the room it leaves.
+
+**A body in the cell behind.** A cell with no body for an ask means the body lies in the cell behind, kept
+there for a mate who fought for it. The page makes it a target again, and a press says where to search it from
+(`gsBodyHost.js` `away`, `gsWords.js` `GS_BODY_AWAY_TEXT`). Back in that cell the ask makes it its asker's again
+(`_standKept`).
 
 **A crowded cell.** A cell is thirteen kilometres wide, and a town's whole crowd stands in one room. So a room
 with no walls holds up to `LED_ROOM_FOES_MAX` foes and bodies, where a walled room holds one frame's worth.
@@ -1632,7 +1675,8 @@ body that holds one is open at once, and a body let go keeps them.
 answered, or while the game server cannot be reached. While a realm character plays in a room the server holds
 foes in, its body keeps its quest's pieces and nothing else (`unservedBody`). The room is the one the shadow host
 told the server it stands in (`ledDoor.js` `serverHoldsFoesHere`): a building, or a cell unless the server said
-it runs none. A character the page keeps itself is untouched.
+it runs none. A character the page keeps itself is untouched. Such a body says why it is empty the first time
+it is opened (`src/systems/gsWords.js` `GS_UNSERVED_BODY_TEXT`, said by `corpseMarker.js`).
 
 **What a held foe does not close.** The page decides when its foe swings, so a changed page can keep its own foe
 from hitting it. A shaft or a spell on a held foe is the page's number, capped and counted (`ledDeclared`). The
