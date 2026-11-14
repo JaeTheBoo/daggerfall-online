@@ -366,3 +366,33 @@ test('gs mauls: a blow is asked only of my own held foe at another held foe, its
     audio.play3d = was;
   }
 });
+
+test('gs allies: a town’s defender is asked of the server as an ally of the watch’s kind, and a crime turns him back: let go, and asked for again as a watchman', async (t) => {
+  const pe = playerEntity();
+  const guards = createCityGuards(poolRig({ playerEntity: pe }));
+  const S = served([guards], t, pe);
+  const me = [110, 0, 210];
+  S.host.welcome(true, ROOM);
+  S.step(0, me);
+  const g = await guards.standBearer([110, 0, 212], 0);
+  const d = await guards.standDefender({ playerFeet: me, threats: [], minDistance: 2, maxDistance: 6 });
+  assert.ok(g?.defender && d?.defender, 'two defenders stand');
+  assert.deepEqual([ledKind(d), ledMarks(d), d.entity.team], [true, { al: 1 }, 'PlayerAlly']);
+  const asks = S.sent.filter((f) => f.t === 'stand');
+  assert.deepEqual(asks.map((f) => [f.n, f.m, f.al, f.lv]), [[ledWatchNumberOf(g), g.mobileType, 1, undefined], [ledWatchNumberOf(d), d.mobileType, 1, undefined]]);
+  S.hold(g, 6, ledWatchNumberOf);
+  S.hold(d, 7, ledWatchNumberOf);
+  assert.deepEqual([S.host.door.held(g), S.host.door.held(d)], [true, true]);
+  // a crime: the defender is the watch again, on its own side, so the ally the server built is not him any more
+  pe.crimeCommitted = 4;
+  S.clock.now = LED_REPORT_MS;
+  S.step(S.clock.now, me);
+  assert.deepEqual([d.defender, d.entity.team, ledMarks(d)], [false, 'CityWatch', {}]);
+  assert.deepEqual([S.last('gone'), S.host.door.held(d)], [{ t: 'gone', i: 7 }, false]);
+  S.clock.now = LED_REPORT_MS * 2;
+  S.step(S.clock.now, me);
+  const again = S.last('stand');
+  assert.deepEqual([again.n, again.m, again.al], [ledWatchNumberOf(d), d.mobileType, undefined], 'asked for again as a watchman');
+  // the raid's Standard-Bearer keeps the square, and stays the ally the server holds
+  assert.deepEqual([g.defender, S.host.door.held(g), ledMarks(g)], [true, true, { al: 1 }]);
+});

@@ -8,14 +8,15 @@ import { FOE_LEVEL_MAX } from '../net/wire.js';
 export const isAlly = (f) => f?.entity?.team === 'PlayerAlly';
 
 /**
- * Whether an ally is of a kind the server holds: a plain foe turned to its player's side. An ask names an ally
- * with no other mark, so one that is also an elite, a champion, a revenant, a bout's fighter or a foe of the wilds
- * stays the page's own. A companion is held by its saved health and a defender by the watch's terms, which no ask
- * names yet. A dungeon's own ally stays its page's: the server's foes there hunt seats alone.
+ * Whether an ally is of a kind the server holds: a plain foe turned to its player's side, a town's defender among
+ * them (a watchman turned, whom a crime turns back: his marks change, so he is asked for again as the watch).
+ * An ask names an ally with no other mark, so one that is also an elite, a champion, a revenant, a bout's fighter
+ * or a foe of the wilds stays the page's own. A companion is held by its saved health, which no ask names yet.
+ * A dungeon's own ally stays its page's: the server's foes there hunt seats alone.
  */
 export function allyKind(f) {
   const e = f.entity;
-  if (f.companion != null || f.defender || f._loose != null) return false;
+  if (f.companion != null || f._loose != null) return false;
   if (e.mobileTeam != null && e.mobileTeam !== 'PlayerAlly') return false;
   if (e.revenant || e.bout || e.zoneGiant != null || e.wildGiant || e.villainHunter) return false;
   if (e.eliteFoe || e.staffBoss || e.raidLeader || e.champion != null || e.progression) return false;

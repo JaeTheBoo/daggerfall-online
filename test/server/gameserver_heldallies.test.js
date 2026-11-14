@@ -322,3 +322,23 @@ test('held allies: a bow foe’s shaft its page saw meet a held foe is rolled on
   assert.equal(foes.swing(seat, { i: rat.i, at: archer.i, shaft: true }, 7000), null);
   assert.equal(landed.filter((how) => how.kind === 'melee').length, 0);
 });
+
+test('held allies: a town’s defender is a watchman on his asker’s side: the raider he fells is his asker’s, and his own body carries nothing for a foe’s hand', { skip }, async (t) => {
+  const foes = await room();
+  const seat = seatAt(HERE, 'acct-1');
+  rollsAre(t, 9);
+  const defender = await foes.askStand(seat, ask(1, beside(0), { ally: true, t: WATCHMAN }), 1000).stood;
+  const raider = await foes.askStand(seat, ask(2, beside(1)), 1000).stood;
+  assert.deepEqual([defender.t, heldAlly(defender), heldSide(raider)], [WATCHMAN, true, 'Vermin']);
+  raider.entity.maxHealth = raider.entity.health = 12;
+  defender.entity.health = 5;
+  assert.equal(foes.swing(seat, { i: defender.i, at: raider.i }, 2000).d, 9);
+  assert.equal(raider.by, seat);
+  assert.equal(foes.swing(seat, { i: raider.i, at: defender.i }, 2000).d, 9);
+  assert.deepEqual([defender.dead, defender.killedBy], [true, null]);
+  const body = foes.loot.boxes.get(`enc:${defender.i}`);
+  assert.deepEqual([body.only, body.bare], ['acct-1', true]);
+  // turned back by a crime, his page asks for him again as the watch: a foe of the watch's own side
+  const watch = await foes.askStand(seat, ask(3, beside(2), { t: WATCHMAN }), 3000).stood;
+  assert.deepEqual([heldAlly(watch), heldSide(watch)], [false, 'CityWatch']);
+});
