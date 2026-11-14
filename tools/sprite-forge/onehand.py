@@ -77,13 +77,13 @@ def _mirror(key):
 # the combination: the right wound back over its shoulder and thrown down across to the left hip while the left winds
 # up over its own; then the left thrown down across to the right hip while the right comes back to the guard. Each key:
 # (the right's, the left's, the chest's turn and lean, the legs): the weight thrown onto the bent left knee and held
-# there through both cuts, so the feet never change
+# there through both cuts, then eased back into the twin guard's own stance, so the idle after it never jumps
 TWIN_SLASH = [(SLASH[0], TWIN_GUARD[1], -26, -3, SLASH_LEGS[0]),
               (SLASH[2], _mirror(SLASH[1]), -6, 8, SLASH_LEGS[2]),
               (SLASH[4], _mirror(SLASH[0]), 26, 12, SLASH_LEGS[3]),
               (((-0.26, -0.40, 0.96), (0.0, -0.8, 0.5)), _mirror(SLASH[2]), 6, 10, SLASH_LEGS[3]),
               (TWIN_GUARD[0], _mirror(SLASH[4]), -24, 12, SLASH_LEGS[3]),
-              (TWIN_GUARD[0], TWIN_GUARD[1], 0, 0, {})]
+              (TWIN_GUARD[0], TWIN_GUARD[1], -4, -2, TWIN_LEGS)]
 
 
 def _rot(extra, turn=0.0, lean=0.0):

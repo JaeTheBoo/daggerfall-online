@@ -1384,8 +1384,8 @@ as the idle and the walk are, the same in every view.
   and each blade forward, up and out to its own side (`TWIN_GUARD`, `TWIN_LEGS`). The V reads apart from ahead and from
   behind and never crosses the chest. The march carries them ready, each swaying a little against its own foot. The slash is a combination (`TWIN_SLASH`): the right wound back over its shoulder and thrown
   down across to the left hip while the left winds up over its own, then the left thrown down across to the right hip
-  while the right comes back to the guard. The chest turns through each cut, the weight is thrown onto the bent left
-  knee, and the feet never change.
+  while the right comes back to the guard. The chest turns through each cut and the weight is thrown onto the bent
+  left knee; the last key eases back into the twin guard's own stance, so the idle after it never jumps.
 
 A shield is set by where it stands: its middle, the way its face looks and its up. The left fist is solved onto a
 handle behind its middle, the forearm coming in behind it, and the shield is laid where the fist holds it, so it never
