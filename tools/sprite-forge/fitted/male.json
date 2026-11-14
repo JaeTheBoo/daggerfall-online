@@ -3644,7 +3644,13 @@
   ]
  },
  "cast": {
-  "3a14bdcde2af": []
+  "3a14bdcde2af": [
+   "evening_gown",
+   "kimono",
+   "loincloth_drape",
+   "loincloth_plated",
+   "toga"
+  ]
  },
  "charm": {
   "0cc864e4da90": [
@@ -4543,7 +4549,10 @@
  },
  "crouch": {},
  "crouch_idle": {
-  "3bc6cf8d38e3": [],
+  "3bc6cf8d38e3": [
+   "loincloth_drape",
+   "loincloth_plated"
+  ],
   "b7c211ab252a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4764,11 +4773,9 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -5293,11 +5300,9 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -5600,7 +5605,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "dc5e78406fe3": []
+  "dc5e78406fe3": [
+   "loincloth_drape",
+   "loincloth_plated"
+  ]
  },
  "dance": {
   "b873871fa881": [
@@ -10504,11 +10512,9 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -10805,7 +10811,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9af2daff6bd5": []
+  "9af2daff6bd5": [
+   "loincloth_drape",
+   "loincloth_plated"
+  ]
  },
  "hurt_bow": {
   "a29acd541ab9": [
@@ -11383,11 +11392,9 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -11499,7 +11506,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "61c35fddce1a": []
+  "61c35fddce1a": [
+   "loincloth_drape",
+   "loincloth_plated"
+  ]
  },
  "idle": {
   "e81f46247c88": [
@@ -12754,7 +12764,10 @@
   ]
  },
  "jump": {
-  "9f690b1c6519": [],
+  "9f690b1c6519": [
+   "loincloth_drape",
+   "loincloth_plated"
+  ],
   "eb958f774ad1": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12975,11 +12988,9 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -17648,7 +17659,10 @@
   ]
  },
  "run": {
-  "4bbb666f31da": [],
+  "4bbb666f31da": [
+   "loincloth_drape",
+   "loincloth_plated"
+  ],
   "738274711a35": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17869,11 +17883,9 @@
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -20583,7 +20595,6 @@
    "eodoric",
    "eodoric_drape",
    "eodoric_plated",
-   "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
    "face",
@@ -20689,16 +20700,13 @@
    "helm_thieves",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -20833,7 +20841,6 @@
    "sword_steel",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -20859,7 +20866,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "fe591c07ea2a": []
+  "fe591c07ea2a": [
+   "evening_gown",
+   "kimono",
+   "loincloth_drape",
+   "loincloth_plated",
+   "toga"
+  ]
  },
  "twinmarch": {
   "cc2846b302b9": [
@@ -21228,7 +21241,13 @@
   ]
  },
  "twinslash": {
-  "7e0401a6f902": [],
+  "7e0401a6f902": [
+   "evening_gown",
+   "kimono",
+   "loincloth_drape",
+   "loincloth_plated",
+   "toga"
+  ],
   "a3475be45f7d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21317,7 +21336,6 @@
    "eodoric",
    "eodoric_drape",
    "eodoric_plated",
-   "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
    "face",
@@ -21423,16 +21441,13 @@
    "helm_thieves",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "loin_panels",
    "loincloth",
-   "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
-   "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
@@ -21567,7 +21582,6 @@
    "sword_steel",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
