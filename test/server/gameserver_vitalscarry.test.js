@@ -113,6 +113,36 @@ test('vitals carry: a leave writes the count on the wall clock and lets the room
   assert.equal(M.hp, 3);
 });
 
+test('vitals carry: the pools and the credit go on as the room’s own do over the time between; a rest is judged only for a page that came back to its room', () => {
+  const store = new Map();
+  const a = roomOf('dungeon:a');
+  const { seat } = seatIn(store, 'dungeon:a');
+  a.vitals.join(seat, {}, 0);
+  a.vitals.report(seat, vit(1, 0, 40, { m: 12, mm: 50, f: 30, fm: 90 }), 0);
+  seat.vitals.credit = 80;
+  seat.vitals.creditAt = -120_000;
+  parkVitals(a.room, seat, a.room.wallMs(), 0);
+  const carried = structuredClone(seat.events.carry.vit);
+  seat.left = true;
+  const into = (key, nowMs) => {
+    const next = seatIn(store, key).seat;
+    next.events.carry.vit = structuredClone(carried);
+    const b = roomOf(key);
+    b.room.nowMs = nowMs;
+    b.vitals.join(next, {}, nowMs);
+    return [next.vitals, b.vitals];
+  };
+  const [M] = into('dungeon:b', 2_000);
+  assert.deepEqual([M.hp, M.m.v, M.m.max, M.m.heard, M.f.v, M.f.max], [40, 12, 50, true, 30, 90], 'the pools stand as they left');
+  assert.equal(M.credit, M.max * VIT_PVE.bank, 'a credit not spent lapses to the bank, as in a room');
+  assert.equal(M.restAt, 2_000, 'a door is no rest');
+  assert.equal(into('dungeon:a', 2_000)[0].restAt, 0, 'a page back in its own room may have rested since it left');
+  carried.hp = -5;
+  const [owed, there] = into('dungeon:b', 0);
+  assert.deepEqual([owed.dead, owed.hp], [false, -5]);
+  assert.equal(there.pending.has(owed), true, 'a count under nought waits for its page’s word here');
+});
+
 test('vitals carry: a count at 0 that waits for its page’s word dies at the leave, once, and the next room counts that death', () => {
   const store = new Map();
   const a = roomOf('dungeon:a');

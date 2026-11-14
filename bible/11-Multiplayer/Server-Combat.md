@@ -572,8 +572,8 @@ ones the room granted (Loot) pay at once. Past them, one each `PVP_VITALS.potion
 
 **A rest.** A rise the credit cannot pay is checked for a rest since the last report. No hostile foe or rest
 encounter may stand within `RESTING_DISTANCE`, and no blow may have come. It pays DFU's rested hour
-(`healthRecoveryRate`) for each `REST_WAIT_PER_HOUR`, with `VIT_PVE.restSlack`. A character that joins again within
-`VITALS_MEMORY_MS` goes on from its count, with a rest's worth for the time it was away.
+(`healthRecoveryRate`) for each `REST_WAIT_PER_HOUR`, with `VIT_PVE.restSlack`. A seat with no carries that joins
+again within `VITALS_MEMORY_MS` goes on from the room's count, with a rest's worth for the time it was away.
 
 **A cut.** Under `enforce` a rise past the credit is cut, and so is what a claim past the record kept. Cuts gather
 until they reach `VIT_CUT_MIN`, so the bar does not flicker. The server sends `{ t: 'vit', w, c }`, and the client
@@ -597,11 +597,23 @@ server does not hold, the client's scale of a blow, a fall. `tools/lib/gsJournal
 (`seatOut.js` `answerOut`): its page plays no hit or miss and says "That blow did not count." once a run, gives
 back the cast's magicka, and says why the take failed.
 
-**A rejoin.** A character whose count died and joins again stays dead until its first report. A page that stands
+**A rejoin.** A character whose count died and joins a room again, this one or another, stays dead until its first report. A page that stands
 comes back at half its maximum (`respawnHealth`), as the client's respawn does, or at its lower word, such as a
 Resurrect's. A page that still lies dead is the same death, counted and told once. A report that says it rose
 and holds no health is no rise. A room forgets a character not heard of for `VITALS_MEMORY_MS` after its seat left, and keeps at most
 `VITALS_MEMORY_MOST`.
+
+**One count across rooms.** A character's count goes with it from room to room (`game-server/src/vitalsCarry.js`).
+The leave (`parkVitals`, from `seatLeave`) writes into the character's carries, on the wall clock: its health,
+magicka, fatigue and credit, whether it lies dead, what a foe's spell left on it, its timed guards (a Shield's pool,
+the death saves' last uses), its Regenerate and its reflections. The next room's join takes them once (`takeVitals`),
+on any worker. A count at 0 that waits for its page's word dies at the leave, so it is told once. A character the
+server holds no count of is counted as before, from its record's maximum and its page's first report.
+
+**The way between.** Between rooms the count gains what the game gives with no rest: the sky's regeneration, the
+Regenerate's rounds, and a career's Regenerate Health that holds everywhere (DFU `PassiveSpecialsEffect.cs`
+`RegenerateHealth`). A page that joins its own room again is judged for a rest from its leave; one that came through
+a door or over an edge is not.
 
 **A rise where it fell.** The starting dungeon's respawn, an ally's raising and a respawn in the open country
 leave the character in the room, so its seat never joins again. Its client says so: a player whose health comes
@@ -1017,7 +1029,8 @@ took and what lingers now (`GS_LINGER`). Health is told in whole points: a round
 (`_tell`), and no frame names a health of nought. A paralysed seat's blow and shot are refused. Its replayed frames carry no
 input (`MovementShadow.held`), and its free batch is held to `AHEAD_FLAG_M`. A silenced seat's cast that costs
 magicka is refused. A paralysis a Free Action keeps off is not said. A death ends what lingers and leaves the wards
-(`died`). A hold is not carried to the next room.
+(`died`). What lingers goes with the character to its next room, less the rounds the way took, and runs its rounds
+there though no foe stands in it (One count across rooms).
 
 **A ward goes with its character.** A ward the server judged (a self cast, a mate's gift, a bottle) leaves the
 room with its seat (`SeatMagic.park`, from `seatLeave`) and stands in the room the character sits in next

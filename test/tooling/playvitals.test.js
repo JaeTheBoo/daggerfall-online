@@ -105,10 +105,11 @@ test('play vitals: a bot hurt to a fifth in a dungeon walks out, and the cell co
   // the honest page says what it holds, and is never cut
   await stage.tick(40);
   assert.deepEqual(bot.cuts, [], 'an honest page is cut nothing');
-  // back through the door, a page that says it stands full the moment it is in is held to what the count accounts
-  // for, though the dungeon remembers the character from before
+  // back through the door three seconds on, a page that says it stands full the moment it is in is held to what the
+  // count accounts for: the way was no rest, and the dungeon's memory of the character from before is not its count
   await dropped(stage, bot);
   bot.entity.health = max;
+  stage.clock.now += 3_000;
   await stage.move(bot, HOLD);
   const back = stage.seat(bot).vitals;
   assert.ok(back.hp < max / 2, `the dungeon counts ${back.hp} of ${max}`);

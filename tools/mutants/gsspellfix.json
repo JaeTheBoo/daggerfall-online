@@ -65,8 +65,8 @@
   {
     "name": "GSSF-no-bodies-in-a-room-with-no-foe",
     "file": "game-server/src/foes.js",
-    "old": "    this.bodies = bodies;\n    if (!this.foes.length && !this.rest.size) return;\n",
-    "new": "    if (!this.foes.length && !this.rest.size) return;\n    this.bodies = bodies;\n",
+    "old": "    this.bodies = bodies;\n    // what lingers on a seat runs its rounds where no foe stands too: a hold it brought out of a dungeon ends on time\n    if (!this.foes.length && !this.rest.size) this.spells.magic?.step(nowMs);\n    if (!this.foes.length && !this.rest.size) return;\n",
+    "new": "    // what lingers on a seat runs its rounds where no foe stands too: a hold it brought out of a dungeon ends on time\n    if (!this.foes.length && !this.rest.size) this.spells.magic?.step(nowMs);\n    if (!this.foes.length && !this.rest.size) return;\n    this.bodies = bodies;\n",
     "tests": [
       "test/server/gameserver_mategift.test.js"
     ]
