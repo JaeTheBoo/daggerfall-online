@@ -69,17 +69,17 @@ export function createDungeonLed(foes, numberOf, damageFoe, resolveFoeMelee) {
   /** Any other damage this page resolved on my own held foe (a fall, another foe's blow, a companion's swing, a
    *  quest's kill): it goes up as gsToldHost.js says, with the door's word of the blow (`how`), and this page lands
    *  none of it. Answers whether the foe is my held one, so lands nothing here. */
-  const told = (f, taken, kind, striker = null, how = null) => {
-    const cause = toldCause(f);
-    return taken > 0 && mine(f) && door.told(f, kind, taken, striker, { ...how, cause }) === true;
-  };
+  const told = (f, taken, kind, striker = null, how = null, cause = null) => taken > 0 && mine(f) && door.told(f, kind, taken, striker, { ...how, cause }) === true;
 
   return {
     pool,
     /** The damage this page's copy of `f` takes of a blow it resolved, by the door's own words of it: none on my
      *  held foe, whose numbers are all the server's. */
-    kept: (f, damage, kind, striker = null, fromPlayer = true, peer = false, round = false) =>
-      flown(f, fromPlayer, kind) || told(f, damage, kind, striker, { fromPlayer, peer, round }) ? 0 : damage,
+    kept(f, damage, kind, striker = null, fromPlayer = true, peer = false, round = false) {
+      const cause = toldCause(f);
+      // a power's own blow is the player's, though no shaft or cast the server flies
+      return (cause !== 'power' && flown(f, fromPlayer, kind)) || told(f, damage, kind, striker, { fromPlayer, peer, round }, cause) ? 0 : damage;
+    },
     /** Each frame of the dungeon: its pool is stepping, and this is where the player stands. */
     step(playerFeet = null) {
       if (playerFeet) feet = playerFeet;

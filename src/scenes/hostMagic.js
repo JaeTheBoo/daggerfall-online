@@ -99,7 +99,8 @@ import { KillFx, KillFxPass, KILL_FX_PROGRAMS, KFX_GHOST_S, KILL_FX_EDGE } from 
 import { prefersReducedMotion } from '../systems/hitFlash.js';   // STOREFRONT: the viewer's less motion, read live
 import { setBatchDissolve } from '../systems/dissolve.js';   // STOREFRONT: a kill effect's ghost burnt away
 import { landServed, roundServed } from '../systems/servedSpell.js';
-import { servedCasts } from '../systems/servedCasts.js';   // a game server that runs the foes lands my spells on them
+import { toldPower } from './gsToldHost.js';   // a power's own blow on a foe the game server holds is told as the player's
+import { servedCasts, servedFoeCasts } from '../systems/servedCasts.js';   // a game server that runs the foes lands my spells on them
 import '../systems/killEffects.js';   // STOREFRONT: my kills play the effect I wear, through this engine's door
 import { playStorefrontSound } from '../systems/storefrontSounds.js';   // STOREFRONT: a kill effect's own sound   // SPELL-HAND: a spell in the free hand beside a weapon - the swing is the weapon's
 export { CAST_PRESS };   // SPELL-HAND: the cast's own press, handed on - the hosts ask the magic door for it, never a two-hands module (TWO-HANDS, THE FOUR HOSTS)
@@ -336,7 +337,13 @@ export function createPlayerMagic({
   const _door = Object.freeze({
     foes: () => playerTargets().filter((t) => t && !t.dead && t.entity),
     feet: () => _doorFeet,
-    hurtFoe: (t, n) => { if (t && !t.dead && n > 0) foeSinks(t, true)?.hurt?.(Math.round(n), { fromPlayer: true }); },
+    hurtFoe: (t, n) => {
+      const hurt = t && !t.dead && n > 0 ? foeSinks(t, true)?.hurt : null;
+      // a power's own blow is no cast of the player's that the server lands: a held foe's door tells it as the player's
+      if (!hurt) return;
+      toldPower(t);
+      hurt(Math.round(n), { fromPlayer: true });
+    },
     castOnPlayer: (bundle, { power = false } = {}) => { if (bundle) applySpellToPlayer(bundle, castingLevel(playerEntity) ?? 1, null, { bypassSavingThrows: true, bypassChance: true, ...(power ? { powerCast: true } : {}) }); },   // AUDIT SCHOOLS: `power` - a path's rider: a merge with it takes the larger pool or chance (effects.js powerCast)
     player: () => playerEntity,
     clear: (a, b) => burstClear(collider, a, b),   // AUDIT SET M4
@@ -845,6 +852,8 @@ export function createPlayerMagic({
     const mine = striker === playerEntity;
     // A foe the game server runs takes my spell there, from the cast frame (scenes/gsMagicHost.js): nothing lands here.
     if (mine && (servedCasts()?.holds(foe, isPuppet, spell) || servedCasts()?.land?.(spell, foe, caster?.cast ?? null))) return null;
+    // A held foe's area of my own held foe's, or my companion's spell, is the game server's to land (scenes/gsFoeCasts.js).
+    if (!mine && servedFoeCasts()?.spell(caster?.foe, foe, spell)) return null;
     // RPT1026-FIGHTS (TRAP-TO-OWNER; a private report: Soul Trap on Daedra Lords in a party member's dungeon said
     // "Trap active." and never trapped a soul): MY CAST'S SOUL TRAP ON A FOE ANOTHER PLAYER RUNS is laid
     // where the foe lives. Landed here it lay on my copy - a puppet its runner's stream poses, whose death is the runner's
@@ -920,10 +929,15 @@ export function createPlayerMagic({
     // Lycanthropy cast in any host reaches the racial override.
     base.morphSelf = () => morphSelf(playerEntity, { nowMinutes: now ? Math.floor(now()) : 0, say });
     const ctx = { ...(lastCastCost > 0 ? { ...base, selfCastCost: lastCastCost } : base), ...(extraCtx ?? {}) };
+    // my own held foe's spell that my ward turns back lands on it at the game server, from its own copy's spells: here
+    // its caster's door takes none of it
+    const turnsOff = !ctx.landed && !!servedFoeCasts()?.leads(caster?.foe);
+    if (turnsOff) caster = { ...caster, sinks: { ...caster.sinks, hurt: () => {} } };
     if (caster?.entity && caster.entity !== playerEntity && !caster.entity.isPlayer) noteSkillChallenge(playerEntity, caster.entity);   // BAL9: a foe's spell on me is the fight's, as its blow is (formulas.js's both directions)
     if (caster?.entity && caster.entity !== playerEntity && !caster.entity.isPlayer) markPlayerHarm(caster.entity);   // REVENANT-HARM: before it lands - its burn may be the death
     // a foe's spell the game server landed (`ctx.landed`) is shown as it said: no roll is made here
     const r = ctx.landed ? landServed(ctx.landed, spell, playerEntity, playerSinks) : applySpell(spell, casterLevel, playerEntity, playerSinks, rolls, caster, ctx);
+    if (turnsOff && r?.reflected) servedFoeCasts()?.turned(caster.foe, spell);
     // SCHOOLS3: MY OWN cast landed on me (a self-cast, my area of gifts) - the paths' riders answer it; my spell a foe
     // turned back at me is no self-cast (`reflected`), and a potion's bundle has no caster
     if (caster?.entity === playerEntity && r) tellSpellLanded({ caster: playerEntity, target: playerEntity, spell, r, self: true, reflected: !!extraCtx?.reflectedCount, took: 0, cast: caster.cast ?? null });

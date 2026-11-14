@@ -1,0 +1,82 @@
+// What the page sends of a blow or a spell between foes when the server holds the foe it meets (scenes/gsFoeCasts.js):
+// a held caster's area this page leads goes up once a blast, as the spell and every held foe it met; one turned back
+// off this player's ward as `rf`; a companion's swing, shaft or spell as an `ally` ask. Each frame reads on the server.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createGsFoeCasts, ownCompanion, COMPANION_ASKED_MS } from '../../src/scenes/gsFoeCasts.js';
+import { readGsFoeCast, readGsAllyBlow, GS_FOE_CAST_ON_MAX } from '../../src/net/gsWire.js';
+
+const FIRE_STORM = { index: 25, rangeType: 3 };
+const rig = () => {
+  const sent = [];
+  const later = [];
+  let clock = 0;
+  const casts = createGsFoeCasts({
+    send: (f) => sent.push(f) > 0,
+    held: (f) => f._gs != null,
+    inRoom: (p) => [p[0] - 100, p[1], p[2] - 200],
+    now: () => clock,
+    queue: (fn) => later.push(fn),
+  });
+  const flush = () => later.splice(0).forEach((fn) => fn());
+  return { sent, casts, flush, wait: (ms) => (clock += ms) };
+};
+const foe = (i, more = {}) => ({ _gs: i, ai: { feet: [110, 0, 210] }, ...more });
+const hand = (more = {}) => ({ companion: {}, seq: 2, mobileType: 144, ai: { feet: [101.234, 0.5, 202] }, ...more });
+
+test('foe casts: my held caster’s blast goes up once, with every held foe it met; another’s, an unheld foe’s, a custom spell’s, the page lands', () => {
+  const { sent, casts, flush } = rig();
+  const shaman = foe(3, { _gsOwn: true });
+  assert.equal(casts.spell(shaman, foe(5), FIRE_STORM), true);
+  assert.equal(casts.spell(shaman, foe(6), FIRE_STORM), true);
+  assert.equal(casts.spell(shaman, foe(5), FIRE_STORM), true, 'a foe met twice is named once');
+  assert.equal(sent.length, 0, 'nothing until the blast has met them all');
+  flush();
+  assert.deepEqual(sent, [{ t: 'fcast', i: 3, sp: 25, on: [5, 6] }]);
+  assert.ok(readGsFoeCast(sent[0]));
+  assert.equal(casts.spell(foe(4), foe(5), FIRE_STORM), false, 'a caster another page leads');
+  assert.equal(casts.spell(shaman, { ai: {} }, FIRE_STORM), false, 'a foe the server does not hold');
+  assert.equal(casts.spell(shaman, foe(5), { ...FIRE_STORM, custom: true }), false, 'a spell of no stock place');
+  assert.equal(casts.spell(shaman, shaman, FIRE_STORM), false, 'its own cast on itself');
+  assert.equal(casts.spell(foe(3, { _gsOwn: true, dead: true }), foe(5), FIRE_STORM), false);
+  flush();
+  assert.equal(sent.length, 1);
+  // a blast that meets more held foes than the wire names keeps the first
+  for (let i = 0; i < GS_FOE_CAST_ON_MAX + 4; i++) casts.spell(shaman, foe(10 + i), FIRE_STORM);
+  flush();
+  assert.equal(sent[1].on.length, GS_FOE_CAST_ON_MAX);
+  assert.ok(readGsFoeCast(sent[1]));
+});
+
+test('foe casts: my held caster’s spell turned back off my ward goes up as rf; one I do not lead is not mine to tell', () => {
+  const { sent, casts } = rig();
+  assert.equal(casts.leads(foe(3, { _gsOwn: true })), true);
+  assert.equal(casts.leads(foe(3)), false);
+  assert.equal(casts.turned(foe(3, { _gsOwn: true }), FIRE_STORM), true);
+  assert.equal(casts.turned(foe(4), FIRE_STORM), false);
+  assert.deepEqual(sent, [{ t: 'fcast', i: 3, sp: 25, on: [], rf: 1 }]);
+  assert.ok(readGsFoeCast(sent[0])?.rf);
+});
+
+test('foe casts: my companion’s spell, swing and shaft at a held foe go up as ally asks from where it stands; its swing’s own number goes nowhere a while', () => {
+  const { sent, casts, wait } = rig();
+  const c = hand();
+  const f = foe(8);
+  assert.equal(ownCompanion(c), true);
+  assert.equal(ownCompanion(hand({ puppet: true })), false, 'a mate’s companion is its own page’s');
+  assert.equal(casts.spell(c, f, FIRE_STORM), true);
+  assert.equal(casts.companion(c, f), true);
+  assert.equal(casts.companion(c, f, true), true);
+  assert.deepEqual(sent, [
+    { t: 'ally', i: 8, xs: 1, n: 2, m: 144, f: [1.23, 0.5, 2], sp: 25 },
+    { t: 'ally', i: 8, xs: 1, n: 2, m: 144, f: [1.23, 0.5, 2] },
+    { t: 'ally', i: 8, xs: 1, n: 2, m: 144, f: [1.23, 0.5, 2], sh: 1 },
+  ]);
+  for (const frame of sent) assert.ok(readGsAllyBlow(frame), JSON.stringify(frame));
+  assert.equal(casts.asked(c, f), true);
+  assert.equal(casts.asked(c, foe(9)), false, 'another foe');
+  wait(COMPANION_ASKED_MS + 1);
+  assert.equal(casts.asked(c, f), false);
+  assert.equal(casts.companion(hand({ seq: null }), f), false, 'a companion with no number cannot be named');
+  assert.equal(casts.companion(c, { ai: {} }), false, 'a foe the server does not hold');
+});

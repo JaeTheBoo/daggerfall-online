@@ -10,7 +10,7 @@ import { createCityGuards } from '../../src/scenes/cityGuards.js';
 import { PLAYER_TARGET } from '../../src/characters/enemy/enemyTargets.js';
 import { createGsLedHost, ledEligible, ledKind, ledMarks, ledNumberOf, ledWatchNumberOf, LED_NUMBERS, LED_REPORT_MS, LED_ASK_AGAIN_MS } from '../../src/scenes/gsLedHost.js';
 import { _resetServedSwings } from '../../src/scenes/gsBlowHost.js';
-import { toldFall } from '../../src/scenes/gsToldHost.js';
+import { toldFall, toldPower } from '../../src/scenes/gsToldHost.js';
 import { ledDoorOf, setLedHost } from '../../src/systems/ledDoor.js';
 import { audio } from '../../src/systems/audio.js';
 import { setPlayerAttackHook } from '../../src/combat/formulas.js';
@@ -255,6 +255,12 @@ test('gs led: a held foe\'s blow at me is asked of the server and lands as the s
   pool.damageFoe(rat, 4, null, null, { fromPlayer: false });
   assert.deepEqual(S.sent.slice(before), [{ t: 'led', f: [[1, 10, -3, 10, rat.ai.yaw ?? 0]] }, { t: 'hit', i: 1, xs: 1, kind: 'spell', dmg: 4, wy: 3, fl: 1 }]);
   assert.equal(rat.entity.health, 24, 'its health is the server\'s to move');
+  // a power's own blow of mine (a follow-up, an arc, thorns) is no shaft or cast the server rolls: it is told as mine
+  const powered = S.sent.length;
+  toldPower(rat);
+  pool.damageFoe(rat, 3, null, null, { fromPlayer: true, kind: 'spell' });
+  assert.deepEqual(S.sent.slice(powered), [{ t: 'hit', i: 1, xs: 1, kind: 'spell', dmg: 3, wy: 4 }]);
+  assert.equal(rat.entity.health, 24);
   // the server's health is never raised by the stream, and a death it calls is a death here
   S.host.foes({ x: [{ i: 1, h: 26, d: 0 }] });
   assert.equal(rat.entity.health, 24, 'a record from before raises nothing');

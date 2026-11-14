@@ -20,6 +20,8 @@ import { ledGrant } from '../net/standGrant.js';
 import { eventAsk, eventKey, eventRetagged, eventTagAwaited } from './gsEventTag.js';
 import { isAlly, allyKind, allyMarks } from './gsAllies.js';
 import { createGsMauls } from './gsMaulHost.js';
+import { createGsFoeCasts } from './gsFoeCasts.js';
+import { setServedFoeCasts } from '../systems/servedCasts.js';
 import { stoodRevenant, revenantAsk } from '../systems/revenant/revenantSheet.js';
 import { countServedKill, servedTraits } from './gsLedWord.js';
 
@@ -227,7 +229,12 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
     /** A held foe's blow at my player came due: the server is asked to roll it. Answers whether it was asked. */
     swing: (f) => door.held(f) && send({ t: 'swing', i: f._gs }),
     /** My held foe's blow at another held foe came due, or its shaft met one: the server's to roll (gsMaulHost.js). */
-    maul: (f, target, hitEffects = null, shaft = null) => mauls.ask(f, target, hitEffects, shaft),
+    maul(f, target, hitEffects = null, shaft = null) {
+      if (mauls.ask(f, target, hitEffects, shaft)) return true;
+      // my companion's swing or shaft is asked of the server as it comes due: the pool's own roll is only shown
+      foeCasts.companion(f, target, !!shaft);
+      return false;
+    },
     /**
      * The rules of a blow the server rolled at my player, in the shape a pool's own blow reads them: it connects
      * unless the server found it out of reach, its roll is the server's with its riders, its weight is already on
@@ -246,7 +253,9 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
   /** One held foe's blows at another: asked of the server, and played by its verdict. */
   const mauls = createGsMauls({ send, held: door.held, heldBy: (i) => held.get(i) ?? null, now });
   /** What goes up for damage this page resolved on a held foe. */
-  const tells = createGsTold({ send, inRoom });
+  const tells = createGsTold({ send, inRoom, asked: (c, f) => foeCasts.asked(c, f) });
+  /** What goes up for a spell or a companion's blow between foes where one is held: never a number. */
+  const foeCasts = createGsFoeCasts({ send, held: door.held, inRoom, now });
 
   /** The pools stepping where the player is, while the server holds foes there. A pool notes its step on the
    *  page's own clock (systems/ledDoor.js), so that clock is the one asked: never this host's, which a test sets. */
@@ -325,6 +334,7 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
       live = on === true && roomMode != null;
       setDungeonServed(live && roomMode === 'dungeon');
       setLedHost(live ? { doorOf: () => (here() ? door : null) } : null);
+      setServedFoeCasts(live ? foeCasts : null);
       if (live) log('[gs] the server holds this room\'s plain foes');
     },
     /** The server's answer to an ask: the foe's number among the room's encounters, or none (the foe stays the page's). */
@@ -481,6 +491,7 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
       roomMode = null;
       forget();
       setLedHost(null);
+      setServedFoeCasts(null);
       setDungeonServed(false);
     },
     get live() {
