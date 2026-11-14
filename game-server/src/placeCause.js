@@ -131,9 +131,9 @@ export class PlaceCauses {
     if (this.stood.length > STOOD_MAX) this.stood.shift();
   }
 
-  /** A placement the server itself ordered, at `at`, which the body may land on until GRANT_MS from `nowMs`. */
-  grant(/** @type {ArrayLike<number>} */ at, /** @type {number} */ nowMs) {
-    this.grants.push({ at: [at[0], at[1], at[2]], until: nowMs + GRANT_MS });
+  /** A placement the server itself ordered, at `at`, which the body may land on for `ms` (GRANT_MS) from `nowMs`. */
+  grant(/** @type {ArrayLike<number>} */ at, /** @type {number} */ nowMs, ms = GRANT_MS) {
+    this.grants.push({ at: [at[0], at[1], at[2]], until: nowMs + ms });
   }
 
   /**

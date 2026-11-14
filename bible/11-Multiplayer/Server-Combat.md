@@ -1227,6 +1227,12 @@ quest markers, each teleporter's far end; a building's door landings, beds and l
 there before (kept in the character's carries), the feet and the anchor its save names, a placement the server
 ordered, or a staff seat. A jump with a cause stands, however many come.
 
+**A staff pull.** An Admin's or the Shadow Fang's page names the player it brings on its own game server socket
+(`pull`, `src/scenes/gsStaffPull.js`) before it asks the relay. The server reads who may pull from the seat's
+signed glyphs (`staffPullAllowed`). Each named seat in the room may then land on the member's body as the server
+believes it, for `STAFF_PULL_TIMEOUT_MS`; a seat that comes into the room inside that wait may too
+(`game-server/src/staffPull.js`). A pull by anyone else is refused and logged, and moves nobody.
+
 `GS_PLACES` says what a jump with none meets (`PLACE_LAWS`). Under `log`, the default, it spends a bank of
 `JUMP_BANK` jumps, one more each `JUMP_REFILL_MS`, and the log says it (`placed with no cause`). Under `on` it is
 flagged `jump` at once, and so is a seat's first placement in a dungeon away from every cause (`placed`, put

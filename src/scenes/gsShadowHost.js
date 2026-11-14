@@ -28,6 +28,7 @@ import { gsSheetOf } from '../net/gsSheet.js';
 import { playerEntity, setStaffListener, staffPowers } from '../characters/playerEntity.js';
 import { askCheckpoint } from '../systems/online/onlineCheckpointClock.js';
 import { setPracticeFree, setPracticeRoom } from '../systems/practiceDoor.js';
+import { setGsPullSay } from './gsStaffPull.js';
 
 export const SEND_MS = 50;
 export const RETRY_MS = 3000;
@@ -148,6 +149,8 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
     feel?.said(f);
     return true;
   };
+  // a staff member's pull goes up on this socket before its ask to the relay (gsStaffPull.js)
+  setGsPullSay(send);
   const foes = createGsFoesHost(session, modes, { send, log });
   const files = createGsFileCheck({ send, log });
   // a batch sent free is never stepped, so the server counts none of its motion and the page counts it

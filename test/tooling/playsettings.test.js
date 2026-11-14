@@ -1,0 +1,80 @@
+// The strict settings on a real game server in this process (tools/lib/playStage.mjs): a staff pull under the
+// placement law (GS_PLACES=on). An Admin's page tells its own game server socket whom it brings (src/scenes/
+// gsStaffPull.js), and the server, which reads the seat's glyphs off its signed token, lets that player's body land on
+// the Admin's (game-server/src/staffPull.js), in the room or as it comes in. Each bot's test hand is taken away, so
+// only the server's own causes explain a placement. A pull by a seat that may not pull moves nobody.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { CEMETERY, CELL } from '../../tools/lib/playStage.mjs';
+import { staged, skip, honest } from '../../tools/lib/playTour.mjs';
+import { gsPullFrame } from '../../src/scenes/gsStaffPull.js';
+import { STAFF_PULL_TIMEOUT_MS } from '../../src/net/staffTeleport.js';
+
+const STRONG = { level: 10, health: 4000 };
+const apart = (a, b) => Math.hypot(a[0] - b[0], a[2] - b[2]);
+
+/** The bot's body is judged by the placement law, with no test hand to give a long placement its cause. */
+function lawful(stage, bot) {
+  bot.onPlaced = null;
+  stage.seat(bot).shadow.placeLaw = 'on';
+}
+
+/** The staff member stands beside the room's first foe its walls let it, far from the way in. Answers where. */
+async function standsAway(stage, staff) {
+  await stage.tick(10);
+  const here = staff.at();
+  const foe = staff.hostile().find((key) => {
+    const spot = stage.spotBy(staff, key, 4);
+    return spot && apart(spot, here) > 20;
+  });
+  assert.ok(foe, 'a foe stands far from the way in (guard)');
+  staff.placeAt(stage.spotBy(staff, foe, 4), stage.clock.now);
+  await stage.tick(30);
+  assert.deepEqual(staff.fixes, [], 'a staff member’s own placement has its cause');
+  return staff.at();
+}
+
+test('play settings, places: an Admin pulls a player in its dungeon and one in a cell; each lands at its feet and is never put back, and a pull by a player is refused', { skip, timeout: 240_000 }, async (t) => {
+  const stage = await staged(t);
+  const admin = await stage.enter({ name: 'Aedra', room: CEMETERY, character: STRONG, glyphs: ['dev'] });
+  const pat = await stage.enter({ name: 'Pat', room: CEMETERY, character: STRONG });
+  const bo = await stage.enter({ name: 'Bo', room: CEMETERY, character: STRONG });
+  const cy = await stage.enter({ name: 'Cy', room: CELL, character: STRONG });
+  const dee = await stage.enter({ name: 'Dee', room: CELL, character: STRONG });
+  for (const b of [admin, pat, bo]) lawful(stage, b);
+  assert.equal(stage.seat(admin).staff, true, 'its token signs it staff (guard)');
+  const at = await standsAway(stage, admin);
+  const said = () => stage.lines.map((l) => l.line).filter((l) => l.startsWith('staff:'));
+
+  // in the room: the Admin names Pat and Cy as its page does, before it asks the relay; each lands on it
+  assert.ok(admin.send(gsPullFrame({ name: 'pat' })));
+  assert.ok(admin.send(gsPullFrame({ name: 'Cy' })));
+  await stage.tick(4);
+  assert.deepEqual(said(), [`staff: Aedra in ${CEMETERY} pulls "pat" to where it stands`, `staff: Aedra in ${CEMETERY} pulls "Cy" to where it stands`]);
+  const from = pat.at();
+  assert.ok(apart(from, at) > 20, 'far from the Admin (guard)');
+  pat.placeAt(at, stage.clock.now);
+  await stage.tick(40);
+  assert.deepEqual(pat.fixes, [], 'never put back');
+  assert.ok(apart(stage.seat(pat).shadow.motor.pos, at) < 2, `the server believes it at the Admin's feet: ${stage.seat(pat).shadow.motor.pos}`);
+
+  // a player's own pull moves nobody: Bo names itself, and its landing on Pat is a warp
+  assert.ok(bo.send(gsPullFrame({ id: bo.rid })));
+  await stage.tick(4);
+  assert.match(said().at(-1), /^staff: Bo in dungeon:m131233 asked to pull id play\d+: refused, it may not pull$/);
+  bo.placeAt(at, stage.clock.now);
+  await stage.tick(40);
+  assert.deepEqual(bo.fixes.map((f) => f.why), ['jump'], 'put back');
+
+  // from a cell: Cy comes into the dungeon at the Admin's feet within the pull's wait, and Dee, whom nobody pulled, is put back at the way in
+  await stage.tick(Math.round(STAFF_PULL_TIMEOUT_MS / 50 / 4));
+  for (const b of [cy, dee]) {
+    await stage.move(b, CEMETERY);
+    lawful(stage, b);
+    b.placeAt(at, stage.clock.now);
+  }
+  await stage.tick(40);
+  assert.deepEqual([cy.fixes, dee.fixes.map((f) => f.why)], [[], ['placed']]);
+  assert.ok(apart(stage.seat(cy).shadow.motor.pos, at) < 2, 'Cy stands at the Admin’s feet');
+  honest(t, stage, { but: ['fix', 'flag'], allow: [/^1 flags/, /^1 fixes/, /asked to pull id play\d+: refused, it may not pull$/] });
+});
