@@ -330,7 +330,7 @@ export function player(net, id, { seed = 1, home = null, skew = 0, roll = null, 
     }
   };
   p.online = { status: 'open', room: ROOM, sendAct: (data) => net.sendAct(p, data) };
-  const REAL = { stockHouseContainer: BOUND.stockHouseContainer, privatePropertyTheft: BOUND.privatePropertyTheft, stockShopShelf: BOUND.stockShopShelf };
+  const REAL = { stockHouseContainer: BOUND.stockHouseContainer, cupboardTheft: BOUND.cupboardTheft, stockShopShelf: BOUND.stockShopShelf };
   /** What the host's scope holds that its imports do not: the live names the mounted doors read. */
   const hostScope = {
     mode: 'interior', interiorCtx: ctx, ctx, _intShared: null, playerEntity: entity,
@@ -349,7 +349,7 @@ export function player(net, id, { seed = 1, home = null, skew = 0, roll = null, 
     stockHouseContainer: (...a) => (p.roll ? clone(p.roll()) : REAL.stockHouseContainer(...a)),
     stockShopShelf: (...a) => (p.shelfRoll ? clone(p.shelfRoll()) : REAL.stockShopShelf(...a)),
     /** The theft's decision, observed: the basket it was handed (the attempt - STOLEN-GOODS, DESIGN-REVIEW R-5), then the real one. */
-    privatePropertyTheft: (args) => { thefts.push({ basket: [...(args?.basket ?? [])] }); return REAL.privatePropertyTheft(args); },
+    cupboardTheft: (who, at, args) => { thefts.push({ basket: [...(args?.basket ?? [])] }); return REAL.cupboardTheft(who, at, args); },
   };
   const state = { ...BOUND, ...hostScope };
   p.state = state;

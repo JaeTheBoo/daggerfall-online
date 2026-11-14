@@ -15,7 +15,9 @@ import { stacks } from '../../src/net/realm/pieceBook.js';
 import { STOCK_PATH } from '../../src/net/realm/stockBook.js';
 import { createStock } from '../../game-server/src/stock.js';
 import { stockRolledBody } from '../../game-server/src/stockRolls.js';
-import { NIGHT_MEDICAL_USES } from '../../server/src/homeSkills.js';
+import { NIGHT_MEDICAL_USES, BANDAGE_KEY } from '../../server/src/homeSkills.js';
+import { mintCondition, setItemFields } from '../../src/systems/item/itemTemplates.js';
+import { BANDAGE_TEMPLATE } from '../../src/systems/roleplayRealismItems/rriRealism.js';
 import { standHome } from '../homeHarness.mjs';
 
 const MED = SKILLS.Medical;
@@ -116,4 +118,31 @@ test('skills:server: a trade the home prices gives Mercantile once, a buy and a 
     assert.equal(A.ws.last('gained').rs.find((/** @type {any} */ r) => r.i === U(6))?.why, 'wait');
     assert.equal(told(A, MERC), held ? 2 : 0, 'gold with no sale behind it is no trade');
   }
+});
+
+/** The realism kit's bandage, as it mints one (rriKits.js). */
+const bandage = (/** @type {object} */ more) => ({ ...mintCondition(setItemFields({ group: 'UselessItems2', templateIndex: BANDAGE_TEMPLATE })), ...more });
+
+test('skills:server: a realism bandage used up gives Medical once each, one of a stack or the last of them; one the home does not hold, or under page, none (mutants: the bandage not read; any piece a bandage; more than held)', async (t) => {
+  t.after(() => holdAllSkills(false));
+  for (const mode of ['skills:server', undefined]) {
+    const held = mode === 'skills:server';
+    const A = await homeIn(mode, [bandage({ stackCount: 3 })]);
+    await A.send({ t: 'pack', q: 1, of: [{ key: BANDAGE_KEY, n: 1, used: 1 }] });
+    await A.send({ t: 'pack', q: 2, of: [{ key: BANDAGE_KEY, n: 2, used: 1 }] });
+    // a fourth: the home held three
+    await A.send({ t: 'pack', q: 3, of: [{ key: BANDAGE_KEY, n: 1, used: 1 }] });
+    assert.equal(told(A, MED), held ? 3 : 0, 'one use a bandage the home held');
+  }
+  // the last of them, which the home holds by its id
+  const B = await homeIn('skills:server', [bandage({ uid: U(7) })]);
+  await B.send({ t: 'pack', q: 1, of: [{ uid: U(7), it: bandage({ uid: U(7) }), used: 1 }] });
+  await B.send({ t: 'pack', q: 2, of: [{ uid: U(7), it: bandage({ uid: U(7) }), used: 1 }] });
+  assert.equal(told(B, MED), 1, 'used once');
+  // a piece that is no bandage, and a stack of another kind, earn nothing
+  const blade = { group: 'Weapons', templateIndex: WEAPONS.Dagger, name: 'Dagger', value: 30, maxCondition: 100, currentCondition: 100, uid: U(8) };
+  const C = await homeIn('skills:server', [blade, { ...bandage({ stackCount: 3 }), templateIndex: BANDAGE_TEMPLATE + 1, name: 'Rag' }]);
+  await C.send({ t: 'pack', q: 1, of: [{ uid: U(8), it: blade, used: 1 }] });
+  await C.send({ t: 'pack', q: 2, of: [{ key: BANDAGE_KEY, n: 1, used: 1 }] });
+  assert.equal(told(C, MED), 0);
 });

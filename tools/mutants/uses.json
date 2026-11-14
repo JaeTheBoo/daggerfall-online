@@ -204,9 +204,165 @@
   },
   {
     "name": "US-held-foe-unnamed",
-    "file": "src/player/mobileEnemyActivate.js",
-    "old": "  const held = foe._encId ?? foe._gs;",
-    "new": "  const held = foe._gs;",
+    "file": "src/systems/deedDoor.js",
+    "old": "  const held = foe?._encId ?? foe?._gs;",
+    "new": "  const held = foe?._gs;",
     "tests": ["test/net/gsdeedlaw.test.js"]
+  },
+  {
+    "name": "US-layout-foe-unnamed",
+    "file": "src/player/mobileEnemyActivate.js",
+    "old": "  const named = deedServed() ? deedFoeOf(foe) : null;",
+    "new": "  const named = deedServed() && Number.isInteger(foe._gs) ? deedFoeOf(foe) : null;",
+    "tests": ["test/net/gsdeedlaw.test.js"]
+  },
+  {
+    "name": "US-layout-past-its-count",
+    "file": "src/scenes/gsFoesHost.js",
+    "old": "    return i >= 0 && i < Math.min(layout, modes.dungeonCtx?._layoutFoes ?? layout) ? i : null;",
+    "new": "    return i >= 0 ? i : null;",
+    "tests": ["test/net/gsdeedlaw.test.js"]
+  },
+  {
+    "name": "US-layout-names-a-companion",
+    "file": "src/scenes/gsFoesHost.js",
+    "old": "foe?._ownFrom != null || foe?.companion != null) return null;",
+    "new": "foe?._ownFrom != null) return null;",
+    "tests": ["test/net/gsdeedlaw.test.js"]
+  },
+  {
+    "name": "US-theft-frame-unheard",
+    "file": "server/src/characterHome.js",
+    "old": "    if (m.t === 'steal') return this._steal(ws, m);",
+    "new": "    if (m.t === 'steal-never') return this._steal(ws, m);",
+    "tests": ["test/server/homethefts.test.js", "test/server/theft_played.test.js"]
+  },
+  {
+    "name": "US-theft-judged-under-page",
+    "file": "server/src/characterHome.js",
+    "old": "if (claimModeNow(this.env) === 'off' || !theftJudged()) return no('off');",
+    "new": "if (claimModeNow(this.env) === 'off') return no('off');",
+    "tests": ["test/server/homethefts.test.js"]
+  },
+  {
+    "name": "US-stolen-charged",
+    "file": "server/src/characterHome.js",
+    "old": "      this.stolen = stolenArrivals(this.stolen, m.as ?? [], quested, Date.now());",
+    "new": "      this.stolen = [...this.stolen];",
+    "tests": ["test/server/homethefts.test.js", "test/server/theft_played.test.js"]
+  },
+  {
+    "name": "US-caught-theft-unearned",
+    "file": "server/src/homeTheft.js",
+    "old": "(k === 'shop' || !caught)",
+    "new": "(!caught)",
+    "tests": ["test/server/homethefts.test.js", "test/server/theft_played.test.js"]
+  },
+  {
+    "name": "US-seen-cupboard-earns",
+    "file": "server/src/homeTheft.js",
+    "old": "(k === 'shop' || !caught)",
+    "new": "(true)",
+    "tests": ["test/server/homethefts.test.js"]
+  },
+  {
+    "name": "US-stolen-twice",
+    "file": "server/src/homeTheft.js",
+    "old": "    live.splice(at, 1);",
+    "new": "    void at;",
+    "tests": ["test/server/homethefts.test.js"]
+  },
+  {
+    "name": "US-theft-takes-nothing",
+    "file": "game-server/src/stockTheft.js",
+    "old": "      stockTake(l.entry, t);\n      put(l, key);",
+    "new": "      put(l, key);",
+    "tests": ["test/server/homethefts.test.js"]
+  },
+  {
+    "name": "US-caught-thief-takes",
+    "file": "game-server/src/stockTheft.js",
+    "old": "    if (out.caught) return answer(true);",
+    "new": "    if (out.caught) void 0;",
+    "tests": ["test/server/homethefts.test.js", "test/server/theft_played.test.js"]
+  },
+  {
+    "name": "US-cupboard-judged-twice",
+    "file": "game-server/src/stockTheft.js",
+    "old": "    for (const [name, n] of Object.entries(by)) l.judged[name] = (l.judged[name] ?? 0) + n;",
+    "new": "    void by;",
+    "tests": ["test/server/homethefts.test.js"]
+  },
+  {
+    "name": "US-cupboard-untaken-a-theft",
+    "file": "game-server/src/stockTheft.js",
+    "old": "(e.left[i] === 0 ? 1 : 0)",
+    "new": "1",
+    "tests": ["test/server/homethefts.test.js"]
+  },
+  {
+    "name": "US-theft-any-list",
+    "file": "src/net/realm/theftLaw.js",
+    "old": "(a.at === undefined || at.test(a.at))",
+    "new": "true",
+    "tests": ["test/server/homethefts.test.js"]
+  },
+  {
+    "name": "US-theft-pays",
+    "file": "src/net/realm/theftLaw.js",
+    "old": "stockAskOk(a) && a.pay === undefined &&",
+    "new": "stockAskOk(a) &&",
+    "tests": ["test/server/homethefts.test.js"]
+  },
+  {
+    "name": "US-window-rolls-anyway",
+    "file": "src/ui/native/nativeTrade.js",
+    "old": "    if (!told && theftServed(this.basket)) { this._stealAsked(); return; }",
+    "new": "    if (!told && theftServed(this.basket) && false) { this._stealAsked(); return; }",
+    "tests": ["test/server/theft_played.test.js"]
+  },
+  {
+    "name": "US-window-ignores-answer",
+    "file": "src/ui/native/nativeTrade.js",
+    "old": "    const out = told ?? shopliftAttempt({",
+    "new": "    const out = shopliftAttempt({",
+    "tests": ["test/server/theft_played.test.js"]
+  },
+  {
+    "name": "US-cupboard-page-rolls",
+    "file": "src/systems/cupboardTheft.js",
+    "old": "  if (!theftServed(args.basket)) return privatePropertyTheft(args);",
+    "new": "  return privatePropertyTheft(args);",
+    "tests": ["test/server/theft_played.test.js"]
+  },
+  {
+    "name": "US-bandage-not-read",
+    "file": "server/src/characterHome.js",
+    "old": "          const used = offered.ok ? bandageUsed(book, o, hands) : null;",
+    "new": "          const used = null;",
+    "tests": ["test/server/homejudgeduses.test.js", "test/server/bandage_played.test.js"]
+  },
+  {
+    "name": "US-any-piece-a-bandage",
+    "file": "server/src/homeSkills.js",
+    "old": "  if (mine && mine.group === 'UselessItems2' && mine.templateIndex === BANDAGE_TEMPLATE) {",
+    "new": "  if (mine) {",
+    "tests": ["test/server/homejudgeduses.test.js"]
+  },
+  {
+    "name": "US-bandage-under-page",
+    "file": "server/src/homeSkills.js",
+    "old": "(skillsAllHeld() && n > 0 ? { [SKILLS.Medical]: n } : {})",
+    "new": "(n > 0 ? { [SKILLS.Medical]: n } : {})",
+    "tests": ["test/server/homejudgeduses.test.js"],
+    "equivalent": true,
+    "why": "under page Medical is no slot the server holds, so judgedCredit places none of it"
+  },
+  {
+    "name": "US-bandage-not-told",
+    "file": "src/systems/roleplayRealismItems/rriKits.js",
+    "old": "  if (serverCounts(SKILLS.Medical)) packUsed(item, single);",
+    "new": "  void single;",
+    "tests": ["test/server/bandage_played.test.js"]
   }
 ]

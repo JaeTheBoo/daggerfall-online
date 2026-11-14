@@ -16,6 +16,7 @@ import { LOCKED_SAID_MAX } from '../net/realm/realmTradeLaw.js';
 import { ownGroupsApart } from '../net/realm/ownedFields.js';
 import { mergeServerFields, serverFieldsOf, holdAllSkills } from '../net/realm/saveOwners.js';
 import { changeValid, TOLD_MAX } from '../net/realm/homeChange.js';
+import { readTheftAnswer } from '../net/realm/theftLaw.js';
 import {
   realmDie, realmRaise, realmWedHalf, REALM_LOST, REALM_ID_SHAPE, REALM_HELD_FIELD, LEDGER_KEY_RE,
   REALM_UNSENT_GRACE_MS, REALM_UNSENT_PACK_OVER, REALM_IDLE_CHECKPOINT_MS,
@@ -991,6 +992,14 @@ export function createHomeSession({
       if (!f) return { ok: false, why: lost || !link ? 'offline' : 'timeout' };
       if (f.ok === true && Array.isArray(f.ls)) return { ok: true, seat: f.seat, ls: f.ls };
       return { ok: false, why: typeof f.why === 'string' ? f.why : 'refused' };
+    },
+    /** A theft for the home to ask judged (net/realm/theftLaw.js): `k` its kind, `ps` its pieces as a list's asks. */
+    async steal(/** @type {'shop' | 'house'} */ k, /** @type {any[]} */ ps) {
+      if (lost || !link) return { ok: false, why: 'offline' };
+      const q = ++gainN;
+      link.send({ t: 'steal', q, k, ps });
+      const f = await waitFor((r) => r.t === 'stole' && r.q === q, HOME_ANSWER_MS, true);
+      return readTheftAnswer(f) ?? { ok: false, why: lost || !link ? 'offline' : 'timeout' };
     },
     get lost() { return lost; },
     get waiting() { return !!pending; },

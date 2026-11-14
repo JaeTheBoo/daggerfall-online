@@ -16,6 +16,8 @@ import { CLOTHING_DYES, DYE_COLORS } from '../../characters/dyes.js';
 import { WEAPON_MATERIALS, WEAPONS } from '../../characters/weapons.js';
 import { ARMOR_MATERIAL } from '../armorMaterials.js';
 import { SKILLS, skillValue, tallySkill } from '../skills.js';
+import { serverCounts } from '../practiceDoor.js';
+import { packUsed } from '../packWatch.js';
 import { MATERIAL_BITS } from '../specialAdvantages.js';
 import { getBool } from '../settings/settings.js';
 import { addSurvivalProvisions } from '../startingGear.js';
@@ -370,6 +372,7 @@ export function useBandage(item, collection, { entity = null } = {}) {
   if (!collection || !entity) return { kind: 'bandaged', healed: 0 };
   const medical = skillValue(entity, SKILLS.Medical);
   const heal = bandageHeal(medical, entity.maxHealth ?? 0);
+  const single = (item.stackCount ?? 1) <= 1;
   const i = collection.indexOf(item);
   if (i >= 0) {
     if ((item.stackCount ?? 1) > 1) item.stackCount--;
@@ -377,6 +380,8 @@ export function useBandage(item, collection, { entity = null } = {}) {
   }
   entity.health = Math.min(entity.maxHealth ?? entity.health ?? 0, (entity.health ?? 0) + heal); // PlayerEntity.IncreaseHealth
   tallySkill(entity, SKILLS.Medical, 1);
+  // where the server counts Medical, the bandage is told used up: the home lets it go and gives the use
+  if (serverCounts(SKILLS.Medical)) packUsed(item, single);
   return { kind: 'bandaged', healed: heal };
 }
 /** DISC13-B: what the pack's Use button asks (useItem.js usableItem) - off, the handler hands the click back. */

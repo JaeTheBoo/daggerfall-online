@@ -7,6 +7,8 @@
 import { TextEncoder } from 'node:util';
 import { skyClassicMinutes } from '../../src/net/skyLaw.js';
 import { openStockKeep } from './stockKeep.js';
+import { judgeTheft } from './stockTheft.js';
+import { shopQuality } from './stockRolls.js';
 import { stockSourceOk, stockAskOk, stockKey, stockEntry, stockShown, stockTake, stockFloorOf, searchSource, STOCK_ASKS_MAX, STOCK_ROLL_KIND, STOCK_KINDS, SEARCH_PERIOD_MINUTES } from '../../src/net/realm/stockBook.js';
 
 /** The buildings whose lists are kept, the ones asked longest ago let go first. */
@@ -113,6 +115,8 @@ export function createStock({ run, clock = Date.now, seatsMax = STOCK_SEATS_MAX,
       if (typeof m?.seat !== 'string' || !(wide ? WIDE_SEAT_RE : SEAT_RE).test(m.seat)) return SHAPE;
       const day = dayNow();
       const lists = listsOf(m.seat, day);
+      // a theft the home asks judged, on the character's own copies and the shop's quality today (stockTheft.js)
+      if (m.theft !== undefined) return judgeTheft(m, lists, { quality: shopQuality(m.seat, day), put: (l, key) => keep?.put(m.seat, key, l) });
       if (Array.isArray(m.take)) {
         if (!m.take.length || m.take.length > STOCK_ASKS_MAX || !m.take.every(stockAskOk)) return SHAPE;
         // the newest lists first: a piece bought as the day turned is still yesterday's
