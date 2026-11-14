@@ -184,7 +184,7 @@ function levelSave() {
 const judgeCtx = await judgeSetup();
 const judged = (body) => judgeBody(new TextEncoder().encode(JSON.stringify(body)), judgeCtx);
 
-test('skills:server: a level is owed only on the server\'s skills: a page that writes its skills to 200 and asks a level is refused; under page it was granted (mutants: slotsTaken over the five)', (t) => {
+test('skills:server: a level is owed only on the server\'s skills: a page that writes its skills to 200 and asks a level is refused, one the server raised is granted whatever its page sends; under page the forged one was granted (mutants: slotsTaken over the five)', (t) => {
   t.after(() => holdAllSkills(false));
   for (const held of [false, true]) {
     holdAllSkills(held);
@@ -195,4 +195,11 @@ test('skills:server: a level is owed only on the server\'s skills: a page that w
     assert.equal(r.status, 200);
     assert.equal(r.body.ok, !held, held ? `refused: ${r.body.why ?? r.body.text}` : 'the written skills gave a level');
   }
+  // the honest way: the skills the server raised give the level, whatever the page sends
+  holdAllSkills(true);
+  const record = levelSave();
+  const raised = { ...record, skills: record.skills.map(() => 200) };
+  const merged = mergeServerFields(serverFieldsOf(raised), { ...record, skills: record.skills.map(() => 1) }).save;
+  const r = judged({ id: 'r0123456789abcdef0456', k: 'levelUp', a: { s: [0, 0, 0, 0, 2, 0, 0, 3], to: 2 }, save: merged });
+  assert.equal(r.body.ok, true, `the server's skills gave the level: ${r.body.why ?? r.body.text}`);
 });
