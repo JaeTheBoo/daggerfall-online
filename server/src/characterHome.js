@@ -56,7 +56,7 @@ import { roomsLeft, leftSeatsOf, askLeftRooms } from './homeLeftRooms.js';
 import { questBookHeld, clockQuested, questsReady, questAskOf, askQuestRoll, questPrints, questArrivals } from './homeQuests.js';
 import { questFrameOk, questBookSeeded, questTaken, questEnded, takeRefused } from '../../src/net/realm/questBook.js';
 import { askPace } from './homePace.js';
-import { skillsHeldBy, skillsSaid, relayedUses } from './homeSkills.js';
+import { skillsHeldBy, skillsSaid, relayedUses, renownKills } from './homeSkills.js';
 import { sheetFrameOk, sheetApplied } from '../../src/net/realm/sheetSlice.js';
 import { PACE_ASK_MS } from '../../src/net/realm/stepLaw.js';
 import { landFrameOk, portalFrameOk, leapBound, leapFell } from '../../src/net/realm/leapLaw.js';
@@ -1762,6 +1762,8 @@ export class Character {
       const u = {};
       let c = 0;
       let pieces = 0;
+      // the levels of the foes the game server credited this character with killing, for its Renown (homeSkills.js)
+      const kills = [];
       this._readNow(h);
       for (const ev of fresh) {
         // a use from a seat that no longer reads the record, a join, a leave and a pupil state move no value
@@ -1772,6 +1774,7 @@ export class Character {
           if (ev.k === 'loot' && ev.item == null && coinIn(ev.gold) && coinIn(o.pc + c + ev.gold)) c += ev.gold;
           // a piece the game server granted is one the home knows, before the page asks for it
           if (ev.k === 'loot' && ev.item != null && this._granted(h, ev.item)) pieces += 1;
+          if (ev.k === 'kill') kills.push(ev.l);
         }
         o.n[ev.k] = (o.n[ev.k] ?? 0) + 1;
       }
@@ -1780,6 +1783,7 @@ export class Character {
       const ch = { ...(Object.keys(u).length ? { u } : {}), ...(c ? { c } : {}) };
       const told = Object.keys(ch).length ? this._change(o, ch) : null;
       const asked = !mark || mark[2] === 1 || Object.values(ownModesNow(this.env)).includes('measure');
+      renownKills((path, body) => vaultAsk(this.env, path, body), h, kills);
       const behind = Object.keys(o.at).some((source) => o.at[source] !== this.ownKept.at[source]);
       if (named || (asked && behind)) {
         await this._keepOwn();
