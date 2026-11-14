@@ -129,13 +129,19 @@ test('gs revenant page: a revenant stood from its record is the server’s to ho
   assert.equal(ledKind({ ...body, entity: f.entity, src: { mobileType: 2 } }), false, 'a dungeon’s');
   assert.equal(ledKind({ ...body, entity: f.entity, companion: 1 }), false, 'a sworn one at my side');
   assert.deepEqual([ledKind({ ...body, entity: f.entity }), ledEligible({ ...body, entity: f.entity, puppet: 'bob-0002' })], [true, false]);
+  // a plain held foe takes the server's blow whole, and dies of it here as ever
+  const rat = await pool.spawnFoe(2, [111, 0, 210], { feetGiven: true, level: 6, champion: null, eliteFoe: false });
+  S.host.stood({ t: 'stood', n: S.last('stand').n, i: 7 });
+  S.host.foes({ x: [{ i: 7, ld: 1, an: S.last('stand').n, ao: ME, h: 30, k: 30, d: 0 }] });
+  S.host.blow({ t: 'blow', i: 7, xs: 1, d: 99999 });
+  assert.equal(rat.dead, true);
   // a held elite that takes the name as it stands is let go, and never asked for as a revenant
   const elite = await pool.spawnFoe(2, [112, 0, 210], { feetGiven: true, level: 6, eliteFoe: true });
   S.host.stood({ t: 'stood', n: S.last('stand').n, i: 8 });
   elite.entity.revenant = { id: 'took-the-name', rank: 1 };
   S.step();
   S.step();
-  assert.deepEqual([S.last('gone'), S.host.door.held(elite), S.of('stand').length], [{ t: 'gone', i: 8 }, false, 2]);
+  assert.deepEqual([S.last('gone'), S.host.door.held(elite), S.of('stand').length], [{ t: 'gone', i: 8 }, false, 3]);
 });
 
 test('gs revenant page: the server’s blow leaves it its last health, and the server’s word that it is down plays its last stand once, said to the server with its rank; the next fall is its will’s, and it is gone with no claim', async (t) => {
@@ -218,8 +224,11 @@ test('gs revenant page: a word that did not go is said again, a page that rose b
   const { f: g } = await held(S, pool, p, 4, 7);
   pool.damageFoe(g, 99999, [110, 0, 213], null, { kind: 'arrow' });
   assert.deepEqual([g._stands, !!g.roaring, g.entity.health, S.last('hit').i, S.of('fate').length], [1, true, Math.round(500 * 0.35), 7, 1]);
+  g.roaring.until -= 5000;
+  S.step();
+  assert.equal(g.roaring, null, 'its roar spent before the server’s word comes');
   S.host.foes({ x: [{ i: 7, h: 0, d: 0, dn: 1, sn: 0 }] });
-  assert.deepEqual([g._stands, g.entity.health, S.last('fate')], [1, 175, { t: 'fate', i: 7, k: 1, rk: 4 }]);
+  assert.deepEqual([g._stands, g.entity.health, g.leaving ?? null, S.last('fate')], [1, 175, null, { t: 'fate', i: 7, k: 1, rk: 4 }]);
   // a record of a foe this page does not hold as its own revenant is no fall
   S.host.foes({ x: [{ i: 99, h: 0, d: 0, dn: 1, sn: 0 }] });
   assert.equal(S.of('fate').length, 2);

@@ -17,6 +17,8 @@ import { LAST_STAND_ROAR, PHASE_TWO, WEAK, ADAPT, FESTER, adaptMask, weakIndex }
 import { DREAD } from '../../src/systems/revenant/revenantUnquiet.js';
 import { ELITE_FOE_HEALTH_MULT } from '../../src/systems/eliteFoes.js';
 import { MOBILE_TYPES as M } from '../../src/characters/mobile/mobileTypes.js';
+import { isNight } from '../../src/world/worldClock.js';
+import { skyClassicMinutes } from '../../src/net/skyLaw.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
@@ -75,7 +77,9 @@ test('gs revenant: the server stands a revenant on its ask’s terms by the shee
   const { foe: plainMage } = await stood(foes, 4, { id: 'rv-4', rank: 2 }, { t: M.Mage, revenant: undefined });
   assert.deepEqual([mage.entity.level - plainMage.entity.level, plainMage.rev], [2 * REVENANT_LEVEL_PER_RANK, undefined]);
   // the night is the server's own sky, never the ask's
-  assert.deepEqual([streetRevenant(terms(), RAT, Date.UTC(2026, 0, 1, 0, 0)).night === streetRevenant(terms(), RAT, Date.UTC(2026, 0, 1, 0, 0) + 1).night, 'night' in terms()], [true, false]);
+  const hours = Array.from({ length: 48 }, (_, h) => Date.UTC(2026, 0, 1) + h * 30 * 60_000);
+  const [dark, light] = [hours.find((w) => isNight(skyClassicMinutes(w))), hours.find((w) => !isNight(skyClassicMinutes(w)))];
+  assert.deepEqual([streetRevenant(terms(), RAT, dark).night, streetRevenant(terms(), RAT, light).night, 'night' in terms()], [true, false, false]);
   // and what a revenant takes from a blow is registered in the server's process
   assert.ok(blowTakenNames().includes('revenant'));
 });
@@ -93,17 +97,19 @@ test('gs revenant: at no health it is down, not dead: no body, no blow on it or 
   assert.deepEqual([foe.dead, foe.entity.health, foe.rev.down, foe.killedBy, foes.loot.boxes.has(`enc:${foe.i}`)], [false, 0, 1, null, false]);
   const r = recordOf(foes, foe);
   assert.deepEqual([r.d, r.h, r.dn, r.sn], [0, 0, 1, 0]);
-  // its record goes out again as it falls: a change of its own
-  const before = foes._record(foe, 5100, false);
-  assert.equal(before, null, 'nothing new since');
   // down, nothing lands on it and it swings at nobody
   assert.equal(foes._land(foe, seat, 40, 2200, MELEE), 0);
   assert.equal(foes._land(foe, seat, 40, 2200, { kind: 'spell', whole: true }), 0);
   assert.equal(ledSwing(foes, seat, { i: foe.i }, 9000), null);
   foe.by = seat;
-  foe.byMs = 9000;
+  foe.byMs = 59_000;
   assert.equal(ledClock(foes, foe, 60_000, 'server'), null, 'nor does the clock swing it');
-  assert.equal(foe.ledSince ?? null, null);
+  assert.equal(foe.ledSince ?? null, null, 'it is in no fight the clock counts');
+  // a foe that stands is counted from here, so the line above is the down's own
+  const up = await foes.askStand(seat, ask(60, HERE), 2400).stood;
+  Object.assign(up, { by: seat, byMs: 59_000 });
+  ledClock(foes, up, 60_000, 'server');
+  assert.equal(up.ledSince?.seat, seat);
   // a rank with no last stand has none to take; a kneel keeps it down; neither is another seat's to say
   assert.equal(foes.fate(seat, { i: foe.i, k: FATE_STAND, rank: 1 }, 2300), false);
   assert.equal(foes.fate(other, { i: foe.i, k: FATE_KNEEL }, 2300), false);

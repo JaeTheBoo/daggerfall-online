@@ -62,7 +62,7 @@ export function revenantFate(f, seat, fate, nowMs) {
     return true;
   }
   const rank = Math.max(rev.rank, Math.min(REVENANT_RANK_MOST, fate.rank ?? 0));
-  if (fate.k !== FATE_STAND || rev.stands >= standsMost(rank, rev.dread)) return false;
+  if (rev.stands >= standsMost(rank, rev.dread)) return false;
   const e = f.entity;
   rev.rank = rank;
   rev.stands++;
@@ -76,10 +76,9 @@ export function revenantFate(f, seat, fate, nowMs) {
   return true;
 }
 
-/** What a held revenant's record says of it beside a foe's own: `dn` while it is down, and `sn` its stands so far. */
+/** What a held revenant's record says of it beside a foe's own: `dn` while it is down, and `sn` its stands so far.
+ *  Its health moves with each, so the record is told again whenever either does. */
 export const revenantWire = (f) => (f.rev ? { ...(f.rev.down ? { dn: f.rev.down } : {}), sn: f.rev.stands } : {});
-/** That word as one key, for a record's change. */
-export const revenantWireKey = (f) => (f.rev ? `,${f.rev.down},${f.rev.stands}` : '');
 
 /** A carried revenant stood again in the next room: what was kept of it, its roar spent, and phase two's blows put
  *  back on the copy built from its record. */

@@ -67,7 +67,7 @@ import { RoomVitals } from './seatVitals.js';
 import { tallySwing, tallyDodge, tellKill, tallyBackstab, seatBehind, noteChallenge } from './seatEvents.js';
 import { swingFloorOf } from './seatHands.js';
 import { senseSeat, sneakSeat, realmMinute } from './seatSenses.js';
-import { revenantDown, revenantRoars, revenantFalls, revenantFate, revenantWire, revenantWireKey } from './ledRevenant.js';
+import { revenantDown, revenantRoars, revenantFalls, revenantFate, revenantWire } from './ledRevenant.js';
 import { builtLevel } from '../../src/systems/revenant/revenantSheet.js';
 
 /** A foe hunts the seat that struck it last for this long, whoever stands nearer. */
@@ -778,7 +778,7 @@ export class RoomFoes {
     Object.assign(r, revenantWire(f));
     const key = `${r.f},${r.y},${r.h},${r.d},${r.a},${r.m},${r.g},${r.pc ?? ''},${r.v ?? ''},${r.j ?? ''},${r.c ?? ''},${r.fx ?? ''}${traited ? `,${traitWireKey(r)}` : ''}`;
     // Its wind-up, its stagger and its overreach, as a room host streams its own: each client draws them on its puppet.
-    const sent = key + revenantWireKey(f) + windupWire(f, r);
+    const sent = key + windupWire(f, r);
     if (!full && f.sent === sent && f.maxSent) return null;
     if ((full || !f.maxSent) && !f.dead && Number.isFinite(e.maxHealth) && e.maxHealth >= 1) {
       r.k = Math.min(FOE_HEALTH_MAX, e.maxHealth);
