@@ -67,8 +67,9 @@ function walk(dir, base = '') {
   for (const d of names) {
     if (STUDIO_LITTER.test(d.name)) continue;
     const rel = base ? `${base}/${d.name}` : d.name;
-    if (d.isDirectory()) out.push(...walk(dir, rel));
-    else out.push({ path: rel, link: d.isSymbolicLink() });
+    if (d.isDirectory()) {
+      for (const file of walk(dir, rel)) out.push(file); // a folder of the forge's layers outgrows a spread's arguments
+    } else out.push({ path: rel, link: d.isSymbolicLink() });
   }
   return out.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
 }
