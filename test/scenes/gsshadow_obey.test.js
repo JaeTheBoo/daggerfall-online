@@ -223,3 +223,12 @@ test('client host: a flight, a push, a slow fall, water walking and a fast swim 
   wading.waterSurfaceY = null;
   assert.equal(unmodelled(wading), false, 'water walking with no water under it');
 });
+
+test('client host: a record the server read after the welcome says the stats its body runs on, and a body within them moves free no longer', async () => {
+  const h = await hosted({ motor: new PlayerMotor(floor(), { speed: 90, running: 30, swimming: 30 }) });
+  h.tick(WALK, 100);
+  assert.equal(h.ins().at(-1).free, true, 'past the stock body the welcome held');
+  h.hear({ t: 'stats', stats: { speed: 95, running: 30, swimming: 30 } });
+  h.tick(WALK, 100);
+  assert.equal(h.ins().at(-1).free, false, "within the record's");
+});

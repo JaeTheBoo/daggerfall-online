@@ -409,5 +409,113 @@
       "test/net/ownread.test.js",
       "test/server/charhome_events.test.js"
     ]
+  },
+  {
+    "name": "GSSHEET-7-the-claim-moves-the-body",
+    "file": "game-server/src/seats.js",
+    "old": "    if (seatOf && !read?.record) unreadStats(stats, readStats(hello.stats), over);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_unread.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-7-no-wait-on-the-record",
+    "file": "game-server/src/seats.js",
+    "old": "    if (seatOf) holdUnread(seat, {",
+    "new": "    if (!seatOf) holdUnread(seat, {",
+    "tests": [
+      "test/server/gameserver_unread.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-7-a-served-seat-stays-in-the-fight",
+    "file": "game-server/src/seats.js",
+    "old": "holdUnread(seat, { read, ci, served, again:",
+    "new": "holdUnread(seat, { read, ci, served: false, again:",
+    "tests": [
+      "test/server/gameserver_unread.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-7-the-stock-body-is-the-claim",
+    "file": "game-server/src/seatUnread.js",
+    "old": "    stats[k] = Math.min(claim[k], STOCK_MOTOR[k]);",
+    "new": "    stats[k] = claim[k];",
+    "tests": [
+      "test/server/gameserver_unread.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-7-unread-is-in-the-fight",
+    "file": "game-server/src/seatUnread.js",
+    "old": "  if (served) {\n    seat.unserved = true;",
+    "new": "  if (served) {\n    seat.unserved = false;",
+    "tests": [
+      "test/server/gameserver_unread.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-7-a-record-leaves-it-out",
+    "file": "game-server/src/seatUnread.js",
+    "old": "    seat.unserved = false;\n    rejoin();",
+    "new": "    rejoin();",
+    "tests": [
+      "test/server/gameserver_unread.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-7-the-body-keeps-the-stock-stats",
+    "file": "game-server/src/seatUnread.js",
+    "old": "      Object.assign(motor.stats, stats);",
+    "new": "      void stats;",
+    "tests": [
+      "test/server/gameserver_unread.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-7-the-page-is-not-told",
+    "file": "game-server/src/seatUnread.js",
+    "old": "    seat.send?.({ t: 'stats', stats });",
+    "new": "    void 0;",
+    "tests": [
+      "test/server/gameserver_unread.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-7-no-ask-again",
+    "file": "game-server/src/seatUnread.js",
+    "old": "  else ask(0);",
+    "new": "  else void 0;",
+    "tests": [
+      "test/server/gameserver_unread.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-7-an-asked-record-is-not-the-sheet",
+    "file": "game-server/src/seatUnread.js",
+    "old": "      takeRecord(seat, record);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_unread.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-7-asks-never-end",
+    "file": "game-server/src/seatUnread.js",
+    "old": "    if (!ci || k >= UNREAD_ASKS_MS.length) return;",
+    "new": "    if (!ci) return;\n    k = Math.min(k, UNREAD_ASKS_MS.length - 1);",
+    "tests": [
+      "test/server/gameserver_unread.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-7-the-page-ignores-the-stats",
+    "file": "src/scenes/gsShadowHost.js",
+    "old": "        else if (frame.t === 'stats') held = frame.stats ?? held;",
+    "new": "        else if (frame.t === 'stats') void 0;",
+    "tests": [
+      "test/scenes/gsshadow_obey.test.js"
+    ]
   }
 ]

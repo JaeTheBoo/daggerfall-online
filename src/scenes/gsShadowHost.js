@@ -280,6 +280,8 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
         else if (frame.t === 'spell') magic.verdict(frame);
         else if (frame.t === 'calm') foes.calm(frame);
         else if (frame.t === 'flag') log(`[gs] flagged: ${frame.why} ${frame.metres} m at ${frame.at.join(', ')}`);
+        // a record read after the welcome: the body runs on its stats from now (game-server/src/seatUnread.js)
+        else if (frame.t === 'stats') held = frame.stats ?? held;
         else if (frame.t === 'id') {
           if (passSent) passAsk.heard(frame.ok === 1);
           if (frame.ok === 0) log(`[gs] the server refused relay id ${named}: the seat answers to ${frame.id ?? 'no id'}`);

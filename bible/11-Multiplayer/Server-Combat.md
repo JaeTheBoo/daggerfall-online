@@ -173,6 +173,15 @@ the beast and a vampire need silver, and any other character needs no metal.
 - the service was not reached, and the server kept no record read before.
 - its save does not restore.
 
+**Waiting for the record.** On a game server that reads records (a seat source), no claim stands for a seat with
+none. Its body runs on the stock body's motor stats: Speed 50, Running 30 and Swimming 30, with no jump boost. A
+claim under them stands (`game-server/src/seatUnread.js` `unreadStats`). Where the server runs the room's foes, the
+seat sees them but stands out of the fight and the loot (`unserved`): its blows, casts, takes and reports are
+refused, and no foe strikes it. Its read goes on, and it is asked again at `UNREAD_ASKS_MS`, about a minute and a
+half in all (`holdUnread`). When the record comes, the sheet, the level, the body's stats and the count are the
+record's. The page is told the stats (`stats`), and the count joins again. The sheets below stand only on a server
+that reads no records.
+
 **The raised sheet.** A seat with no record stands on a fresh character with bare hands (`stockSheet`) raised to
 its level (`raisedSheet`). Every skill is what Daggerfall gives a class character of that level: 30, and 5 more a
 level, to 100 (`skillsLevel`). Its Strength, Agility and Luck are 50 and its other attributes 0, Speed and
@@ -215,7 +224,7 @@ sheet. Where its own skills are under 30, as a mage's weapon skills can be, the 
 up its level, its weapon, its armour and any attribute over 50. A fighter of level 12 with a Steel Longsword lands
 far fewer blows on it, for far less damage, and takes the same blows. A seat with no judged record stands on the
 raised sheet, lowered as it likes. Where its own skills are under the level's rule, that sheet is stronger than its
-own. A seat with no record also moves on the stats its hello claims, unbounded (`boundStats`).
+own. On a server that reads no records, a seat also moves on the stats its hello claims, unbounded (`boundStats`).
 
 ## A landed blow and a kill
 
@@ -1658,6 +1667,7 @@ The frames go over the game server's own socket. The relay carries none of them.
 |---|---|---|
 | `hello` | up | adds `id`, the player's relay id, so a foe's target names this seat, and `pass`, the relay's pass for that id in this room (`gp`), when the page has it. Adds `sheet`: `sk` the skills of the weapon in hand, HandToHand, CriticalStrike and Dodging, `st` Strength, Agility and Luck, `w` the weapon in hand as [template, material] (absent for a bare hand). The server reads it only for a seat with no record, and only where it is weaker than the raised sheet. A malformed one is no claim. `vt` 1: this client reports its health (A seat's vitals). |
 | `welcome` | down | adds `id`, the relay id the seat answers to, or null when it answers to none. Adds `foes: true` when the server runs this room's foes. With it comes `loot`, the dungeon's key (`dungeon:<locationId>`): the server owns this room's loot. `lb` is 1 when the server rolls this seat a bonus there: a realm character whose record's read answered or is still coming. `vt` 1 when the server counts this seat's health. |
+| `stats` | down | `stats`, the motor stats the seat's body runs on from now: a record read after the welcome (Waiting for the record). |
 | `foes` | down | the room host's foes frame (`n`, `k`, `f`, `tm`, and `lc` when full), keyed `dungeon:<locationId>`. `x` carries the rest encounters, and a full frame sets `xf`: `XF_WHOLE`, or `XF_STANDING` once the room has forgotten a body. A caster's record carries `c`, its cast's number, and `s`, the spell's index. Every `GS_FOES_MS` while something changed; a full one after a join and every `FOES_FULL_MS`. A layout foe's first record and each full frame's say the room's marks: `z` 1 for an elite and 0 for none, and `cp` a champion's trait. A traited foe's record carries `bw` 1 in its wrath and `bv` its ward's share. A dead foe's record carries `j`, the relay id of the seat whose Soul Trap it held, and `q`, the trap's chance, for `KILLED_BY_MS`. A foe's record carries its wind-up while it winds up, as a room host's does: `wk` the shape and its flags, `wy` its yaw, `wl` the ms to its landing, `wo` where it was wound up and `wn` its serial, with `wp` a shot's or a leap's point. For `WIRE_LANDED_S` after the landing, `wk` has the landed flag and `wl` is 0. A held wind-up's `wl` runs to its landing unheld, and it has the landed flag through its hold (The hold). `ws` is 2 while the foe overreaches. At any other time the record carries none of them. A live foe that is not hostile carries `pc` 1: a passive one from its build, and one a language check or a spell calmed. |
 | `hit` | up | `i` the layout foe, `kind` melee. With `xs` 1, `i` is a rest encounter's number. `q`, 1 to 65535, is the swing's number, which the verdict says back. `w`, `u` or `bh` name the piece the swing struck with (The hand's piece). The server refuses a `hit` of kind arrow or spell. |
 | `blow` | down | the verdict on a `hit` or on a shot's shaft, to its seat alone: `i` (and `xs`) the foe, `d` the damage that reached its health, `no` 1 for a blow refused, `pz` 1 for a dose spent, and the hit's `q` or the shot's number `sh`. The client leaves a malformed one unplayed (`readGsBlow`). |
@@ -2029,6 +2039,8 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   `sheetLevel`, `raisedSheet` and `claimedSheet` for a seat with no record, and the stock sheet for a refused one.
 - `game-server/src/seatBuffs.js` - `toldOff` and `wearBuffs`: no told entry raises a seat's attribute; the server's
   own buffs stand on its sheet.
+- `game-server/src/seatUnread.js` - `unreadStats` and `holdUnread`: a seat with no record, on the stock body's stats
+  and out of the fight, asked again until its record is read.
 - `game-server/src/seatHand.js` - `handWeapon`: the piece of the record's pack a melee blow names, else the record's
   right hand.
 - `game-server/src/seatLayer.js` - `wearLayer`: the online layer's health and magicka on a record's sheet, the sky's
@@ -2144,6 +2156,8 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   Fortify on the sheet, carried to the next room and ended by its rounds.
 - `test/server/gameserver_sky.test.js` - the sky on a record: the fold and motor stats, the guards, the kill heal and
   regeneration, the cast's price, the layer, and the seat source's reads from the home and the service.
+- `test/server/gameserver_unread.test.js` - a seat with no record on the stock body's stats, out of the fight until
+  a late answer or a new ask reads its record, and its page told the record's stats.
 - `test/server/gameserver_hand.test.js` - the piece a melee hit names on the wire, the record's piece it rolls with,
   and the record's hand for a piece it does not hold.
 - `test/server/gameserver_metal.test.js` - a told metal floor of 99 read as none; a werewolf's, a beast's and a

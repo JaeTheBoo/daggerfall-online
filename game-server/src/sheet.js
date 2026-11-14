@@ -145,3 +145,12 @@ export function standSheet(seat, { who, hello, read, log }) {
     } else if (!sheet && answer.refused) standNoRecord(seat, { who, hello, refused: true, log });
   });
 }
+
+/** A record read after the welcome, asked again for a seat that had none (seatUnread.js): it is the seat's sheet. */
+export function takeRecord(seat, record) {
+  seat.sheet = record.sheet;
+  seat.sheetFrom = 'record';
+  seat.stock = false;
+  seat.companions = record.companions ?? null;
+  wearLayer(seat);
+}
