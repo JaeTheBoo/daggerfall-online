@@ -591,15 +591,22 @@ test('client: with no game server, or one that does not run the foes, or out of 
   }
 });
 
-test(`rest: a room numbers its encounters no further than ${GS_LOOT_NUMBER_MAX}, the most a loot key holds - an ask past it is refused, and of two built at once past it one stands`, { skip }, async () => {
+test(`rest: a room numbers its encounters round again past ${GS_LOOT_NUMBER_MAX}, the most a loot key holds - the next takes the first number free, and a container left under that number goes`, { skip }, async () => {
   const { foes } = await cemeteryFoes();
   const { feet, s } = restingPlace(foes);
   foes.rest._spot = () => ({ x: s[0], y: s[1], z: s[2] });
+  const first = await foes.ask(restingSeat(feet, 1), askAt(feet), 1000).stood;
+  assert.equal(first.i, 1);
   foes.rest.seq = GS_LOOT_NUMBER_MAX - 1;
-  const both = [foes.ask(restingSeat(feet, 1), askAt(feet), 1000), foes.ask(restingSeat(feet, 2), askAt(feet), 1000)];
-  assert.deepEqual(both.map((a) => a.refused), [undefined, undefined], 'both taken while the room had a number left');
+  // a body the room let go long before left its container under the number the room comes round to
+  foes.loot.boxes.set('enc:2', { canon: 'enc:2', holder: {} });
+  foes.loot.pending.add('enc:2');
+  const both = [foes.ask(restingSeat(feet, 2), askAt(feet), 1000), foes.ask(restingSeat(feet, 3), askAt(feet), 1000)];
+  assert.deepEqual(both.map((a) => a.refused), [undefined, undefined], 'neither is refused for the room’s numbers');
   const stood = await Promise.all(both.map((a) => a.stood));
-  assert.deepEqual(stood.filter(Boolean).map((f) => f.i), [GS_LOOT_NUMBER_MAX], 'one stands, at the last number');
-  assert.equal(foes.rest.seq, GS_LOOT_NUMBER_MAX);
-  assert.equal(foes.ask(restingSeat(feet, 3), askAt(feet), 1000).refused, 'the room has numbered its most encounters');
+  assert.deepEqual(stood.map((f) => f.i).sort((a, b) => a - b), [2, GS_LOOT_NUMBER_MAX], 'the last number, then round again past 1, which still stands');
+  assert.equal(foes.rest.get(1), first, 'the encounter that held 1 holds it still');
+  assert.equal(foes.loot.boxes.has('enc:2'), false, 'the old container under the number is gone');
+  assert.equal(foes.loot.pending.has('enc:2'), false);
+  assert.equal(foes.ask(restingSeat(feet, 4), askAt(feet), 1000).refused, undefined, 'and the room numbers on');
 });

@@ -64,7 +64,7 @@ const sameFoe = (/** @type {any} */ carried, /** @type {any} */ ask) => {
 
 /**
  * The rest encounters of one room's foes (foes.js RoomFoes), by the room's number for each: from 1, in the order they
- * stood, as a room host numbers its shared ones, and never past the loot key's bound (gsWire.js GS_LOOT_NUMBER_MAX).
+ * stood, as a room host numbers its shared ones, and round from 1 again past the loot key's bound (`_number`).
  * A frame carries at most SHARED_FOES_MAX, the standing first and then the newest bodies, so an ask is refused while
  * that many are held: standing, or dead with no frame to tell it yet. Past the cap the body that died first is
  * forgotten. A room with no walls holds LED_ROOM_FOES_MAX, and tells each seat the ones about it.
@@ -158,10 +158,22 @@ export class RestEncounters {
     return encounterTable(this.room.level.location?.mapTableData?.dungeonType, this.room.place) ?? [];
   }
 
-  /** Why the room stands no encounter for this body, or null: its layout not stood, its numbers spent, no body. */
+  /**
+   * The next encounter's number: one past the last, and 1 again past the loot key's bound (gsWire.js
+   * GS_LOOT_NUMBER_MAX), so a room that never empties numbers on. A number an encounter of the room still holds is
+   * passed over: the room holds far fewer than the bound, so one is always free. A body the room let go may have
+   * left its container under the number, which goes: the number names the new foe's alone.
+   */
+  _number() {
+    do this.seq = this.seq >= GS_LOOT_NUMBER_MAX ? 1 : this.seq + 1;
+    while (this.byId.has(this.seq));
+    this.room.loot.rose(`enc:${this.seq}`);
+    return this.seq;
+  }
+
+  /** Why the room stands no encounter for this body, or null: its layout not stood, no body. */
   _closed(body) {
     if (!this.room.laidOut) return 'the room has no foes yet';
-    if (this.seq >= GS_LOOT_NUMBER_MAX) return 'the room has numbered its most encounters';
     if (!body) return 'no body';
     return null;
   }
@@ -297,14 +309,13 @@ export class RestEncounters {
   /** The carried foe built from what it was first built from, with the health it had, and a body with its box. */
   async _standAgain(who, ask, seat, carried) {
     const at = carried.dead ? carried.feet : ask.p;
-    const built = await this.room._build({ ...carried.rec, x: at[0], y: at[1], z: at[2] }, carried.level, null, true);
-    const foe = built && this.seq < GS_LOOT_NUMBER_MAX ? built : null;
+    const foe = await this.room._build({ ...carried.rec, x: at[0], y: at[1], z: at[2] }, carried.level, null, true);
     if (!foe) return null;
     foe.ai.yaw = carried.dead ? carried.yaw : (ask.y ?? carried.yaw);
     const e = foe.entity;
     e.maxHealth = carried.maxHealth;
     e.health = carried.dead ? 0 : Math.min(carried.health, carried.maxHealth);
-    Object.assign(foe, { enc: true, asked: true, asker: who, askSeat: seat, askN: ask.n, led: true, i: ++this.seq, rec: carried.rec, builtLevel: carried.level });
+    Object.assign(foe, { enc: true, asked: true, asker: who, askSeat: seat, askN: ask.n, led: true, i: this._number(), rec: carried.rec, builtLevel: carried.level });
     if (e.eliteFoe === true || e.champion != null) foe.marks = { elite: e.eliteFoe === true, champion: e.champion != null ? (carried.rec.street?.champion ?? null) : null };
     if (carried.quest) foe.quest = true;
     if (carried.dead) {
@@ -333,11 +344,10 @@ export class RestEncounters {
     const dungeon = led && !this.room.led && !place?.building && Number.isInteger(place?.mapTableData?.dungeonType) ? seatScaleOf(seat) : null;
     if (!led) record.encounter = true;
     if (ask.elite || ask.champion != null || wilds || dungeon) record.street = { eliteFoe: ask.elite === true, traits: ask.traits ?? 0, champion: ask.champion ?? null, wilds, dungeon };
-    const built = await this.room._build(record, level, null, led);
-    const foe = built && this.seq < GS_LOOT_NUMBER_MAX ? built : null;
+    const foe = await this.room._build(record, level, null, led);
     if (!foe) return null;
     if (ask.y != null) foe.ai.yaw = ask.y;
-    Object.assign(foe, { enc: true, asked: true, asker: who, askSeat: seat, askN: ask.n, led, i: ++this.seq });
+    Object.assign(foe, { enc: true, asked: true, asker: who, askSeat: seat, askN: ask.n, led, i: this._number() });
     // what it was built from, kept for the room its asker stands in next (ledCarry.js)
     if (led) Object.assign(foe, { rec: record, builtLevel: level });
     // What it wears is what its body's list is rolled by (loot.js), and a quest's foe's body is its asker's alone.
@@ -396,12 +406,11 @@ export class RestEncounters {
     const fly = (ENEMY_BASICS[t].behaviour ?? 'General') === 'Flying';
     const record = { mobileType: t, gender: 'unspecified', x: spot.x, y: fly ? spot.y + 1.5 : spot.y, z: spot.z, spawnDistanceType: 0, encounter: true };
     const foe = await this.room._build(record, this.room.playerLevel);
-    // Asks built at once may pass the bound together: a number past it has no loot key a client takes.
-    if (!foe || this.seq >= GS_LOOT_NUMBER_MAX) return null;
+    if (!foe) return null;
     foe.ai.yaw = Math.atan2(body[0] - spot.x, body[2] - spot.z);
     foe.enc = true;
     foe.asker = who;
-    foe.i = ++this.seq;
+    foe.i = this._number();
     this.byId.set(foe.i, foe);
     this.stood++;
     return foe;
@@ -479,21 +488,25 @@ export class RestEncounters {
    * Past the cap, the bodies that died first, each once a frame has told its death. A later full frame that does not
    * list a body tells the client to keep it (XF_STANDING); a death no frame has told would take a standing foe away.
    * In a room with no walls a body whose asker's seat has left goes after LED_ORPHAN_BODY_MS, whatever the count.
+   * A page may show a body let go here a while yet, so its container is kept that while (loot.js sweep).
    */
   _shed(nowMs = null) {
+    const letGo = (/** @type {any} */ f) => {
+      this.byId.delete(f.i);
+      f.shedWall = this.room.loot.clock();
+      this.shed = true;
+    };
     if (this.room.led && nowMs != null) {
       for (const f of this.byId.values()) {
         if (!f.dead || !f.told || f.askSeat?.left !== true || nowMs - f.killedMs < LED_ORPHAN_BODY_MS) continue;
-        this.byId.delete(f.i);
-        this.shed = true;
+        letGo(f);
       }
     }
     while (this.byId.size > this.most) {
       let first = null;
       for (const f of this.byId.values()) if (f.dead && f.told && !(first && first.killedMs <= f.killedMs)) first = f;
       if (!first) return;
-      this.byId.delete(first.i);
-      this.shed = true;
+      letGo(first);
     }
   }
 }

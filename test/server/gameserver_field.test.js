@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { readGsLed, readGsSwing, readGsShot, readGsCast, spellKey, GS_LED_MAX, GS_CAST_ON_MAX } from '../../src/net/gsWire.js';
+import { readGsLed, readGsSwing, readGsShot, readGsCast, spellKey, GS_LED_MAX, GS_CAST_ON_MAX, GS_LOOT_NUMBER_MAX } from '../../src/net/gsWire.js';
 import { REACHED_WIDTH_M } from '../../game-server/src/spells.js';
 import { fx } from './spellRoom.mjs';
 import { STEP_PACE_MAX } from '../../src/net/realm/stepLaw.js';
@@ -348,7 +348,8 @@ test('led foes: a missile its page flew strikes the held foes it says it reached
   // the wire: a list of 1 to GS_CAST_ON_MAX held foes, each once, and never with a mate, an item or a touch elsewhere
   const frame = { t: 'cast', n: 1, k: 0, h: 7, d: [0, 0, 1] };
   assert.deepEqual([readGsCast(frame).on, readGsCast({ ...frame, on: [3, 1] }).on], [undefined, [3, 1]]);
-  for (const bad of [[], [1, 1], [-1], [1.5], Array.from({ length: GS_CAST_ON_MAX + 1 }, (_, k) => k), 'x', [70000]]) assert.equal(readGsCast({ ...frame, on: bad }), null, JSON.stringify(bad));
+  for (const bad of [[], [1, 1], [-1], [1.5], Array.from({ length: GS_CAST_ON_MAX + 1 }, (_, k) => k), 'x', [GS_LOOT_NUMBER_MAX + 1]]) assert.equal(readGsCast({ ...frame, on: bad }), null, JSON.stringify(bad));
+  assert.deepEqual(readGsCast({ ...frame, on: [GS_LOOT_NUMBER_MAX] }).on, [GS_LOOT_NUMBER_MAX], 'the last number a room gives a foe');
   assert.deepEqual([readGsCast({ ...frame, on: [1], o: 1 }), readGsCast({ ...frame, on: [1], a: 'relay0001' })], [null, null]);
 });
 
@@ -545,7 +546,8 @@ test('led foes: a shaft its page flew is rolled by the server on the held foe th
   assert.match(foes.summary(seat), /2 shots flown, 2 landed, 3 refused \(3 for a shaft that met no held foe\)/);
   // the wire: a held foe's number, never with a Volley's fall
   assert.deepEqual([met(1, 7).on, met(1, undefined).on], [7, undefined]);
-  for (const bad of [-1, 1.5, 70000, 'x']) assert.equal(met(1, bad), null, String(bad));
+  for (const bad of [-1, 1.5, GS_LOOT_NUMBER_MAX + 1, 'x']) assert.equal(met(1, bad), null, String(bad));
+  assert.equal(met(1, GS_LOOT_NUMBER_MAX).on, GS_LOOT_NUMBER_MAX, 'the last number a room gives a foe');
   assert.equal(met(1, 7, { tc: { i: 'volley', c: [0, 0, 0], n: 3, r: 0, m: 0 } }), null);
   assert.equal(met(1, 7, { tc: { i: 'piercing' } }).on, 7, 'a technique of one shaft may name the foe it met');
 });

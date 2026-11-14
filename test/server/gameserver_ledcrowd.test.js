@@ -120,6 +120,8 @@ test('a crowded cell: a body lies on after its asker’s seat leaves, for it to 
   const stays = await room.askStand(other, ask(1, at(10)), 1000).stood;
   kill(room, me, rat);
   const fell = rat.killedMs;
+  const canon = `enc:${rat.i}`;
+  assert.equal(room.loot.boxes.has(canon), true, 'the body has its container (guard)');
   room.frame(fell + 100, true);
   // I leave and another seat stays: my body lies on
   me.left = true;
@@ -129,6 +131,10 @@ test('a crowded cell: a body lies on after its asker’s seat leaves, for it to 
   assert.equal(room.rest.byId.has(rat.i), true, 'not before its time');
   room.frame(fell + LED_ORPHAN_BODY_MS, true);
   assert.deepEqual([...room.rest.byId.keys()], [stays.i], 'the body nobody is here for is gone');
+  // its container is kept a while: a page that still shows the body takes what it shows
+  assert.deepEqual([Number.isFinite(rat.shedWall), stays.shedWall], [true, undefined]);
+  room.loot.sweep();
+  assert.equal(room.loot.boxes.has(canon), true);
   // a body whose asker is still here lies as long as its page keeps it
   kill(room, other, stays);
   room.frame(stays.killedMs + LED_ORPHAN_BODY_MS * 3, true);

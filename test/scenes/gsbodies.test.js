@@ -117,6 +117,28 @@ test('a take refused for where the player stands is said as that and shows on th
   assert.deepEqual([p.entity.items.length, names(p.foe.entity.items), p.bodies.pending], [0, ['Dagger'], 0]);
 });
 
+test('a take the server has no body for is settled at once: nothing comes to the pack, no take on the body is said again, and the body holds nothing from there', () => {
+  const p = rig();
+  p.serve([DAGGER, SWORD]);
+  p.bodies.fell(p.foe);
+  const [dagger, sword] = p.foe.entity.items;
+  const first = p.take(dagger).q[0].id;
+  p.take(sword);
+  assert.equal(p.bodies.pending, 2);
+  // another reason settles nothing here, and neither does a claim that is not this page’s
+  p.bodies.loot({ l: [], n: [[first, 'far'], ['mac-0001:zz:9', 'unborn']] });
+  assert.deepEqual([p.bodies.pending, p.bodies.holds(p.foe)], [2, true]);
+  p.bodies.loot({ l: [], n: [[first, 'unborn']] });
+  assert.deepEqual([p.bodies.pending, p.entity.items.length, names(p.foe.entity.items)], [0, 0, []], 'both takes settled, and nothing given');
+  assert.deepEqual([p.foe._gsBody, p.bodies.holds(p.foe), p.bodies.of(p.foe)], [false, false, null], 'the body is let go');
+  assert.deepEqual(p.said, [ROOM_TAKEN_TEXT, ROOM_TAKEN_TEXT]);
+  const sent = p.sent.length;
+  p.clock.now += CLAIM_RESEND_MS * 20;
+  p.bodies.pump();
+  p.bodies.loot({ l: [], n: [[first, 'unborn']] });
+  assert.deepEqual([p.sent.length, p.said.length], [sent, 2], 'nothing is said again, to the server or the player');
+});
+
 test('the body follows the room’s word: a piece another player took is gone from it, and a stack is at the count left', () => {
   const p = rig();
   p.serve([DAGGER, goldStack(25), SWORD]);

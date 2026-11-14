@@ -480,19 +480,37 @@
     ]
   },
   {
-    "name": "GSREST-numbered-past-the-key",
+    "name": "GSREST-numbers-never-come-round",
     "file": "game-server/src/restEncounters.js",
-    "old": "    if (this.seq >= GS_LOOT_NUMBER_MAX) return 'the room has numbered its most encounters';\n",
-    "new": "",
+    "old": "    do this.seq = this.seq >= GS_LOOT_NUMBER_MAX ? 1 : this.seq + 1;",
+    "new": "    do this.seq = this.seq + 1;",
     "tests": [
       "test/server/gameserver_rest.test.js"
     ]
   },
   {
-    "name": "GSREST-two-built-past-the-key",
+    "name": "GSREST-numbers-round-one-late",
     "file": "game-server/src/restEncounters.js",
-    "old": "    if (!foe || this.seq >= GS_LOOT_NUMBER_MAX) return null;",
-    "new": "    if (!foe) return null;",
+    "old": "    do this.seq = this.seq >= GS_LOOT_NUMBER_MAX ? 1 : this.seq + 1;",
+    "new": "    do this.seq = this.seq > GS_LOOT_NUMBER_MAX ? 1 : this.seq + 1;",
+    "tests": [
+      "test/server/gameserver_rest.test.js"
+    ]
+  },
+  {
+    "name": "GSREST-a-held-number-given-again",
+    "file": "game-server/src/restEncounters.js",
+    "old": "    while (this.byId.has(this.seq));\n",
+    "new": "    while (false);\n",
+    "tests": [
+      "test/server/gameserver_rest.test.js"
+    ]
+  },
+  {
+    "name": "GSREST-the-old-container-under-a-number",
+    "file": "game-server/src/restEncounters.js",
+    "old": "    this.room.loot.rose(`enc:${this.seq}`);\n",
+    "new": "",
     "tests": [
       "test/server/gameserver_rest.test.js"
     ]

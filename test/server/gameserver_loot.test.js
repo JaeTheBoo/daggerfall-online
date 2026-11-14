@@ -6,7 +6,7 @@ import { WebSocket } from 'ws';
 import { mintToken } from '../../src/net/identityToken.js';
 import { readGsClaim, readGsLoot, encodeFrame, GS_LOOT_WORDS_MAX, GS_LOOT_NUMBER_MAX, GS_FOES_MS } from '../../src/net/gsWire.js';
 import { dungeonLevel } from '../../game-server/src/levels.js';
-import { LOOT_REACH_SLACK_M, LOOT_FAULT_LOG_MS, LOOT_UP_M } from '../../game-server/src/loot.js';
+import { LOOT_REACH_SLACK_M, LOOT_FAULT_LOG_MS, LOOT_UP_M, LOOT_SHED_KEPT_MS } from '../../game-server/src/loot.js';
 import { Room } from '../../game-server/src/rooms.js';
 import { createGameServer, CLOSE_BAD_FRAME } from '../../game-server/src/gameServer.js';
 import * as RL from '../../src/systems/roomLoot.js';
@@ -137,6 +137,14 @@ test('loot: a take within reach on the terms the server said is granted by the r
   const verdict = (read, as = seat) => foes.loot.claim(as, read);
   // the refusals first, none of which takes anything
   assert.deepEqual(verdict({ ...claimOf(foes, canon), k: 'corpse:999' }), [], 'unborn');
+  // a take on a container the room does not hold is told why at the next flush, each claim once; an open is told nothing
+  foes.loot.flush(foes.loot.players);
+  for (const s of [seat, other]) s.sent.length = 0;
+  const lost = take(seat, p, n);
+  assert.deepEqual(verdict({ ...claimOf(foes, canon, { q: [lost, lost] }), k: 'corpse:999' }), []);
+  foes.loot.flush(foes.loot.players);
+  assert.deepEqual(seat.sent.flatMap((f) => readGsLoot(f).n), [[lost.id, 'unborn']], 'its page settles the take now, and never says it again');
+  assert.equal(other.sent.some((f) => readGsLoot(f).n.length), false, 'and nobody else hears of it');
   const refuse = (why, read, as = seat) => {
     const was = foes.loot.refused[why];
     const out = verdict(read, as);
@@ -455,6 +463,21 @@ test('loot: a seat welcomed gets every container\'s word; an emptied pile comes 
   assert.equal(foes.loot.boxes.get('enc:3').terms.g, clock.t, 'minted at its death');
   foes.loot.sweep();
   assert.equal(foes.loot.boxes.has('enc:3'), false, 'gone with its foe');
+  // one the room let go for its count alone keeps its container while its page may show the body
+  const shed = { ...enc, i: 4, shedWall: clock.t };
+  foes.loot.fell(shed, 1000);
+  clock.t += LOOT_SHED_KEPT_MS - 1;
+  foes.loot.sweep();
+  assert.equal(foes.loot.boxes.get('enc:4')?.holder.foe, shed, 'kept: what its page shows is there to take');
+  const third = seatAt([0, 0, 0], { account: 'acct0003', rid: 'seat0003' });
+  foes.loot.players.set(third.account, third);
+  foes.loot.welcome(third);
+  foes.loot.flush(foes.loot.players);
+  const heard = third.sent.flatMap((f) => readGsLoot(f).l).map((w) => w.k);
+  assert.deepEqual([heard.includes('enc:4'), heard.includes(pile)], [false, true], 'a seat that joins hears of the piles, and nothing of that body');
+  clock.t += 1;
+  foes.loot.sweep();
+  assert.equal(foes.loot.boxes.has('enc:4'), false, 'and gone when that while is over');
 });
 
 test('loot: a flyer killed in the air lies where the client lays its corpse, on the floor under it, and is looted from there', { skip }, async () => {

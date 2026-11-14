@@ -170,6 +170,16 @@ export function createGsBodies({ send, lane, entity, selfId = () => null, say = 
     body.dirty = true;
   }
 
+  /** The server holds no container for a claim's body: every take in flight on the body is settled as not
+   *  granted, never said again, and the body is let go. */
+  function unborn(id) {
+    const c = ledger.get(id);
+    if (!c || c.done) return;
+    const { body } = c.meta;
+    for (const open of ledger.open(body.canon)) if (open.meta.body === body) verdict(open.id, 0);
+    if (bodies.get(body.canon) === body) release(body);
+  }
+
   /** A body let go: the server's list is no longer its to show, and no list of the page's takes its place. It
    *  holds nothing from here and is asked for no more, which `_gsBody` false says. */
   function release(body) {
@@ -246,7 +256,8 @@ export function createGsBodies({ send, lane, entity, selfId = () => null, say = 
       return body?.f === f ? body.door : null;
     },
     /** One `loot` frame as the wire read it (gsWire.js readGsLoot): the words of bodies are kept, each verdict on a
-     *  claim of this page's is settled, and each body the frame moved is read and written again. */
+     *  claim of this page's is settled, a claim the server has no body for is settled too, and each body the frame
+     *  moved is read and written again. */
     loot(read0) {
       for (const w of read0?.l ?? []) {
         if (!isBodyKey(w?.k)) continue;
@@ -260,6 +271,7 @@ export function createGsBodies({ send, lane, entity, selfId = () => null, say = 
         }
         for (const y of Array.isArray(w.y) ? w.y : []) if (Array.isArray(y)) verdict(y[0], y[1]);
       }
+      for (const [id, why] of read0?.n ?? []) if (why === 'unborn') unborn(id);
       for (const body of bodies.values()) {
         if (!body.filled) fill(body);
         else if (!body.bonus && lane()?.bonus.get(body.canon)?.g === body.word.g) body.dirty = true;

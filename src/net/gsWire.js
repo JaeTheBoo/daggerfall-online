@@ -474,7 +474,7 @@ export function readGsCast(/** @type {any} */ frame) {
   if (frame.rz != null && frame.rz !== 1) return null;
   // `on`: the held foes a missile reached where the server has no ground to fly it over, each once
   const on = frame.on;
-  const reached = on == null || (Array.isArray(on) && on.length >= 1 && on.length <= GS_CAST_ON_MAX && on.every((i) => count(i) && i <= GS_STAND_NUMBER_MAX) && new Set(on).size === on.length);
+  const reached = on == null || (Array.isArray(on) && on.length >= 1 && on.length <= GS_CAST_ON_MAX && on.every((i) => count(i) && i <= GS_LOOT_NUMBER_MAX) && new Set(on).size === on.length);
   if (!reached || (on != null && (frame.a != null || frame.o != null || it))) return null;
   /** @type {GsCast} */
   const cast = { n: frame.n, ...(it ? { it } : { k: frame.k }), h: frame.h, e: e ? e.slice() : null, d: [aim[0] / len, aim[1] / len, aim[2] / len] };
@@ -564,7 +564,7 @@ export function readGsShot(/** @type {any} */ frame) {
   const technique = frame.tc == null ? null : readShotTechnique(frame.tc);
   if (frame.tc != null && !technique) return null;
   // `on`: the held foe a shaft met, where the server has no ground to fly one over; never a Volley's fall
-  if (frame.on != null && (!count(frame.on) || frame.on > GS_STAND_NUMBER_MAX || technique?.centre)) return null;
+  if (frame.on != null && (!count(frame.on) || frame.on > GS_LOOT_NUMBER_MAX || technique?.centre)) return null;
   const dir = [frame.d[0] / len, frame.d[1] / len, frame.d[2] / len];
   /** @type {GsShot} */
   const shot = { n: frame.n, from: frame.o.slice(), dir, drawMs: Math.min(GS_SHOT_DRAW_MS_MAX, frame.dr), weapon: /** @type {[number, number]} */ ([w[0], w[1]]), summoned: frame.s === 1 };

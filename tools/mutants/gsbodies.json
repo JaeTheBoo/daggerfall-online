@@ -102,8 +102,8 @@
  {
   "name": "GSBODY-any-seat-takes-a-watchmans-body",
   "file": "game-server/src/loot.js",
-  "old": "    if (!box || !boxIsFor(box, seat)) return this._refuse('unborn', seat, read.k, null) ?? [];\n",
-  "new": "    if (!box) return this._refuse('unborn', seat, read.k, null) ?? [];\n",
+  "old": "    if (!box || !boxIsFor(box, seat)) return this._unborn(seat, read);\n",
+  "new": "    if (!box) return this._unborn(seat, read);\n",
   "tests": [
    "test/server/gameserver_cellpage.test.js"
   ]
@@ -493,6 +493,114 @@
   "new": "",
   "tests": [
    "test/server/gameserver_cellpage.test.js"
+  ]
+ },
+ {
+  "name": "GSBODY-an-unborn-take-told-nothing",
+  "file": "game-server/src/loot.js",
+  "old": "    for (const id of new Set([...read.q, ...read.a, ...read.bq].map((claim) => claim.id))) tell(this.whys, seat, [id, 'unborn']);\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_loot.test.js"
+  ]
+ },
+ {
+  "name": "GSBODY-an-unborn-take-told-twice",
+  "file": "game-server/src/loot.js",
+  "old": "    for (const id of new Set([...read.q, ...read.a, ...read.bq].map((claim) => claim.id))) tell(this.whys, seat, [id, 'unborn']);\n",
+  "new": "    for (const id of [...read.q, ...read.a, ...read.bq].map((claim) => claim.id)) tell(this.whys, seat, [id, 'unborn']);\n",
+  "tests": [
+   "test/server/gameserver_loot.test.js"
+  ]
+ },
+ {
+  "name": "GSBODY-a-shed-body-swept-at-once",
+  "file": "game-server/src/loot.js",
+  "old": "      if (this._letGo(box) && !(wall - box.holder.foe.shedWall < LOOT_SHED_KEPT_MS)) this.rose(box.canon);\n",
+  "new": "      if (this._letGo(box)) this.rose(box.canon);\n",
+  "tests": [
+   "test/server/gameserver_loot.test.js"
+  ]
+ },
+ {
+  "name": "GSBODY-a-shed-body-kept-for-ever",
+  "file": "game-server/src/loot.js",
+  "old": "      if (this._letGo(box) && !(wall - box.holder.foe.shedWall < LOOT_SHED_KEPT_MS)) this.rose(box.canon);\n",
+  "new": "      if (this._letGo(box) && !(wall - box.holder.foe.shedWall <= LOOT_SHED_KEPT_MS)) this.rose(box.canon);\n",
+  "tests": [
+   "test/server/gameserver_loot.test.js"
+  ]
+ },
+ {
+  "name": "GSBODY-a-taken-down-body-kept",
+  "file": "game-server/src/loot.js",
+  "old": "      if (this._letGo(box) && !(wall - box.holder.foe.shedWall < LOOT_SHED_KEPT_MS)) this.rose(box.canon);\n",
+  "new": "      if (this._letGo(box) && wall - box.holder.foe.shedWall >= LOOT_SHED_KEPT_MS) this.rose(box.canon);\n",
+  "tests": [
+   "test/server/gameserver_loot.test.js"
+  ]
+ },
+ {
+  "name": "GSBODY-a-joiner-told-of-a-shed-body",
+  "file": "game-server/src/loot.js",
+  "old": "      if (this._letGo(box)) continue;\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_loot.test.js"
+  ]
+ },
+ {
+  "name": "GSBODY-a-standing-rooms-body-read-as-let-go",
+  "file": "game-server/src/loot.js",
+  "old": "    return !!foe?.enc && this.foes.rest.get(foe.i) !== foe;",
+  "new": "    return !!foe?.enc;",
+  "tests": [
+   "test/server/gameserver_cellpage.test.js"
+  ]
+ },
+ {
+  "name": "GSBODY-a-shed-body-unmarked",
+  "file": "game-server/src/restEncounters.js",
+  "old": "      f.shedWall = this.room.loot.clock();\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_ledcrowd.test.js"
+  ]
+ },
+ {
+  "name": "GSBODY-page-unborn-unheard",
+  "file": "src/scenes/gsBodyHost.js",
+  "old": "      for (const [id, why] of read0?.n ?? []) if (why === 'unborn') unborn(id);\n",
+  "new": "",
+  "tests": [
+   "test/scenes/gsbodies.test.js"
+  ]
+ },
+ {
+  "name": "GSBODY-page-any-refusal-lets-the-body-go",
+  "file": "src/scenes/gsBodyHost.js",
+  "old": "      for (const [id, why] of read0?.n ?? []) if (why === 'unborn') unborn(id);\n",
+  "new": "      for (const [id] of read0?.n ?? []) unborn(id);\n",
+  "tests": [
+   "test/scenes/gsbodies.test.js"
+  ]
+ },
+ {
+  "name": "GSBODY-page-unborn-settles-one-take",
+  "file": "src/scenes/gsBodyHost.js",
+  "old": "    for (const open of ledger.open(body.canon)) if (open.meta.body === body) verdict(open.id, 0);\n",
+  "new": "    verdict(id, 0);\n",
+  "tests": [
+   "test/scenes/gsbodies.test.js"
+  ]
+ },
+ {
+  "name": "GSBODY-page-unborn-body-kept",
+  "file": "src/scenes/gsBodyHost.js",
+  "old": "    for (const open of ledger.open(body.canon)) if (open.meta.body === body) verdict(open.id, 0);\n    if (bodies.get(body.canon) === body) release(body);\n",
+  "new": "    for (const open of ledger.open(body.canon)) if (open.meta.body === body) verdict(open.id, 0);\n",
+  "tests": [
+   "test/scenes/gsbodies.test.js"
   ]
  }
 ]

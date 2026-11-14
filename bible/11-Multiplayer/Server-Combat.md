@@ -319,10 +319,14 @@ from `src/systems/dungeon/roomEncounters.js`, the one module both sides import:
 - **The asker.** Fewer than `ASKER_STANDING_MAX` (2) of the account's own are held. A rest breaks at its first
   encounter, so an honest player has one standing, and a second lets one who ran from it rest again.
 - **The gap.** One ask a `REST_ASK_GAP_MS` for each account (`restAskDue`). A refused ask spends no gap.
-- **The number.** The room has numbered fewer than `GS_LOOT_NUMBER_MAX` encounters, the most a loot key holds
-  (`src/net/gsWire.js`). Of asks built at once past it, the first stands.
 
 A refused ask is counted for the seat's leave line, as a refused blow is, and logged once a gap.
+
+**The number.** A room numbers its encounters from 1, and comes round to 1 again past `GS_LOOT_NUMBER_MAX`,
+the most a loot key holds (`src/net/gsWire.js`, `restEncounters.js` `_number`). A number an encounter of the
+room still holds is passed over: a room holds far fewer than the bound, so one is always free. A container a
+body left under the number goes as the number is given again. No ask is refused for the room's numbers, so a
+busy cell that never empties stands foes for as long as it lives.
 
 The server does not stand the species the client sent. It rolls its own with `chooseRandomEnemy`
 (`src/systems/encounters.js`) on the dungeon's own table, at the seat's level: the record's, else `sheetLevel`'s.
@@ -1022,7 +1026,13 @@ the server owns.
 
 **The sweep.** A pile left empty past the respawn time gets new terms at each sweep (`sweep`). The time runs
 from its last take. A pile its room's keep brought back has no base yet, so the sweep rolls it once to see that
-it is empty. At each sweep, the body of an encounter the room let go is dropped too.
+it is empty.
+
+**A body the room let go.** At each sweep the container of an encounter's body the room holds no longer is
+dropped (`_letGo`). It goes at once where its page took the body down or carried it off. Where the room's own
+count let the body go (`restEncounters.js` `_shed`), the container is kept `LOOT_SHED_KEPT_MS` more: the page
+may show that body a while yet, and what it shows is there to take. A seat that joins is told nothing of such
+a body.
 
 **The base.** A container's base is rolled once, the first time a seat is told of it. The roll is
 `src/scenes/roomBaseRoll.js` `rollContainerBase`. It runs on dice seeded by the
@@ -1063,6 +1073,11 @@ the two stands on every line. A random pile stands on the floor under its marker
 `[claim, why]`, sent ahead of the verdict or with it. The page says the reason where it is about where the
 player stands (`GS_REFUSED_TEXT`: `far`, `wall`, `placed`, `dead`), and the room's own refusal for any other.
 The log line of a `placed`, `far` or `wall` refusal says where the server holds the body and the container.
+
+**A container the room does not hold.** A claim that names one, or one held for another seat alone, is
+refused `unborn`, and each claim of the frame is told so once (`_unborn`). An open is told nothing. The page
+of a held foe's body settles every take in flight on that body as not granted, says none of them again, and
+lets the body go (`gsBodyHost.js` `unborn`). So a take is never left to lapse and be said twice.
 
 **The jump bank.** The shadow (`game-server/src/shadow.js`) takes an anchor longer than `JUMP_M` as a jump: a
 load, a teleport, a respawn. It judges a jump by the bank alone, `JUMP_BANK` jumps and one more each

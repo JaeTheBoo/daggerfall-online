@@ -110,7 +110,7 @@
   {
     "name": "GSCROWD-an-orphan-lies-for-ever",
     "file": "game-server/src/restEncounters.js",
-    "old": "        this.byId.delete(f.i);\n        this.shed = true;\n      }\n    }\n",
+    "old": "        letGo(f);\n      }\n    }\n",
     "new": "      }\n    }\n",
     "tests": [
       "test/server/gameserver_ledcrowd.test.js"

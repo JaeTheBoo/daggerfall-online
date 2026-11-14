@@ -78,6 +78,9 @@ export const LOOT_REFUSALS = Object.freeze(['unborn', 'rate', 'stale', 'skew', '
 const LOOT_PLACE_REFUSALS = Object.freeze(['placed', 'far', 'wall']);
 /** A word, a flush or a sweep's roll that throws is logged at most once this often, with the count since the last line. */
 export const LOOT_FAULT_LOG_MS = 10_000;
+/** How long the body of an encounter the room let go for its count keeps its container: its page may show the
+ *  body that long, and what it shows is there to take. */
+export const LOOT_SHED_KEPT_MS = 10 * 60_000;
 
 /** The fighters a body's sigils are rolled for, as the room's terms carry them. */
 const fightCount = (count) => Math.max(1, Math.min(8, Math.trunc(count) || 1));
@@ -426,7 +429,7 @@ export class RoomLoot {
   claim(seat, read) {
     if (!this._admit(seat)) return this._refuse('rate', seat, read.k, null) ?? [];
     const box = this.boxes.get(read.k);
-    if (!box || !boxIsFor(box, seat)) return this._refuse('unborn', seat, read.k, null) ?? [];
+    if (!box || !boxIsFor(box, seat)) return this._unborn(seat, read);
     this._settle(box);
     const claims = [...read.q, ...read.a, ...read.bq];
     if (!claims.length) return this._open(box, seat) ?? [];
@@ -466,6 +469,14 @@ export class RoomLoot {
     if (fresh.length) this.pending.add(box.canon);
     for (const verdict of verdicts) tell(this.told, seat, [box.canon, verdict]);
     return verdicts;
+  }
+
+  /** A frame on a container the room does not hold, or holds for another: each of its claims is told why at the
+   *  next flush, so its page settles the take at once and never says it again. An open is owed no answer. */
+  _unborn(seat, read) {
+    this._refuse('unborn', seat, read.k, null);
+    for (const id of new Set([...read.q, ...read.a, ...read.bq].map((claim) => claim.id))) tell(this.whys, seat, [id, 'unborn']);
+    return [];
   }
 
   /** An open: the seat's bonus, once it stands at the container and its read has answered. */
@@ -666,10 +677,17 @@ export class RoomLoot {
     return sent;
   }
 
-  /** Every container's word, for a seat that joined. */
+  /** Whether a body's foe is the room's encounter no more: taken down, carried off, or let go for the room's count. */
+  _letGo(box) {
+    const foe = box.holder.foe;
+    return !!foe?.enc && this.foes.rest.get(foe.i) !== foe;
+  }
+
+  /** Every container's word, for a seat that joined. A body the room let go stands on no frame a joiner gets. */
   _whole() {
     const whole = new Map();
     for (const box of this.boxes.values()) {
+      if (this._letGo(box)) continue;
       const w = this._said(box);
       if (w) whole.set(box.canon, w);
     }
@@ -795,12 +813,13 @@ export class RoomLoot {
   }
 
   /** Once a respawn sweep: a pile left empty past the dungeon's respawn time since its last take is minted again, and
-   *  the body of an encounter the room let go goes with it. A pile its room's keep brought back has no base rolled, so
-   *  one taken from that long ago is rolled here, once, to see whether it is empty. */
+   *  the body of an encounter the room let go goes with it: at once where its page took it down or carried it off,
+   *  and LOOT_SHED_KEPT_MS after the room's count let it go (restEncounters.js _shed). A pile its room's keep brought
+   *  back has no base rolled, so one taken from that long ago is rolled here, once, to see whether it is empty. */
   sweep() {
     const wall = Math.trunc(this.clock());
     for (const box of this.boxes.values()) {
-      if (box.holder.foe?.enc && this.foes.rest.get(box.holder.foe.i) !== box.holder.foe) this.rose(box.canon);
+      if (this._letGo(box) && !(wall - box.holder.foe.shedWall < LOOT_SHED_KEPT_MS)) this.rose(box.canon);
       if (!box.holder.pile || box.takenAt === null || !dungeonRespawnDue(box.takenAt, wall, this.foes.respawnMs)) continue;
       if (this._emptied(box)) this._mint(box.canon, box.holder, 1);
     }

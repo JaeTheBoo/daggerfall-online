@@ -578,8 +578,8 @@
   {
     "name": "GSHELD-shaft-wire-with-a-fall",
     "file": "src/net/gsWire.js",
-    "old": "(!count(frame.on) || frame.on > GS_STAND_NUMBER_MAX || technique?.centre)) return null;",
-    "new": "(!count(frame.on) || frame.on > GS_STAND_NUMBER_MAX)) return null;",
+    "old": "(!count(frame.on) || frame.on > GS_LOOT_NUMBER_MAX || technique?.centre)) return null;",
+    "new": "(!count(frame.on) || frame.on > GS_LOOT_NUMBER_MAX)) return null;",
     "tests": [
       "test/server/gameserver_field.test.js"
     ]
@@ -587,7 +587,7 @@
   {
     "name": "GSHELD-shaft-wire-any-number",
     "file": "src/net/gsWire.js",
-    "old": "(!count(frame.on) || frame.on > GS_STAND_NUMBER_MAX || technique?.centre)) return null;",
+    "old": "(!count(frame.on) || frame.on > GS_LOOT_NUMBER_MAX || technique?.centre)) return null;",
     "new": "(!count(frame.on) || technique?.centre)) return null;",
     "tests": [
       "test/server/gameserver_field.test.js"
@@ -681,6 +681,33 @@
     "new": "gsShotOf(shaft, 0, ++shots,",
     "tests": [
       "test/scenes/gsshots_client.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-shaft-wire-short-of-the-last-number",
+    "file": "src/net/gsWire.js",
+    "old": "(!count(frame.on) || frame.on > GS_LOOT_NUMBER_MAX || technique?.centre)) return null;",
+    "new": "(!count(frame.on) || frame.on >= GS_LOOT_NUMBER_MAX || technique?.centre)) return null;",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-cast-wire-any-number",
+    "file": "src/net/gsWire.js",
+    "old": "on.every((i) => count(i) && i <= GS_LOOT_NUMBER_MAX)",
+    "new": "on.every((i) => count(i))",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-cast-wire-short-of-the-last-number",
+    "file": "src/net/gsWire.js",
+    "old": "on.every((i) => count(i) && i <= GS_LOOT_NUMBER_MAX)",
+    "new": "on.every((i) => count(i) && i < GS_LOOT_NUMBER_MAX)",
+    "tests": [
+      "test/server/gameserver_field.test.js"
     ]
   }
 ]
