@@ -44,6 +44,12 @@ export const VIT_RAISE_MS = 15_000;
 /** The starting dungeon by its map's id, where a death's respawn is in the dungeon itself. A room's foes are
  *  keyed by their location, never by the room's own name, so the place is read off the room's level. */
 export const START_MAP_ID = 187853213;
+/** GS_RISE: `log` lets every rise stand and says its reason; `refuse` keeps a count dead whose rise has none (_unheard). */
+export const RISE_MODES = Object.freeze(['log', 'refuse']);
+/** The reason of a rise nothing the server knows explains (riseWord). */
+export const RISE_UNHEARD = 'no Resurrect heard';
+/** How long such a rise waits before its seat is called dead again: a Resurrect's cast comes on another socket. */
+export const VIT_UNRISEN_MS = 1000;
 /** How far back a death's line looks for the blows that came before it, in milliseconds. */
 export const VIT_FELL_LOOK_MS = 10_000;
 
@@ -110,10 +116,12 @@ function potionsOf(sheet) {
 }
 
 export class RoomVitals {
-  /** @param {any} room the RoomFoes whose seats these are. @param {{ mode?: string }} [opts] GS_VITALS: measure or enforce */
-  constructor(room, { mode = VITALS_MODES[0] } = {}) {
+  /** @param {any} room the RoomFoes whose seats these are. @param {{ mode?: string, rise?: string }} [opts] GS_VITALS (measure or enforce) and GS_RISE (log or refuse) */
+  constructor(room, { mode = VITALS_MODES[0], rise = RISE_MODES[0] } = {}) {
     this.room = room;
     this.enforce = mode === 'enforce';
+    /** Whether a rise with no reason is refused: only where the count's deaths are the server's to call. */
+    this.refuseRise = this.enforce && rise === 'refuse';
     /** Per character (vitalsKeyOf), the least lately heard first. */
     this.ledgers = new Map();
     /** The counts at 0 that wait for their client's word. Only they are stepped. */
@@ -186,6 +194,8 @@ export class RoomVitals {
     L.n = 0;
     // a new seat's page has applied no cast's word yet: its reports name none, and settle its magicka from the first
     L.m.castN = null;
+    // nor has it said it rose: what an older seat said of a rise is not this one's to answer for (stayed)
+    L.unrisenAt = null;
     L.max = L.cap = this._max(L, seat);
     if (!known) {
       L.hp = L.joinCap = L.max;
@@ -218,7 +228,7 @@ export class RoomVitals {
         credit: 0, creditAt: -Infinity, at: nowMs, regenTo: 0, regenPerS: 0, lethal: 0, lethalAt: 0, n: 0, bank: { n: VIT_REPORT_BANK, at: nowMs },
         restAt: nowMs, harmedAt: -Infinity, potions: null, drunk: 0, potionAt: -Infinity, m: pool(), f: pool(), blows: [], g: guardState(), book: null, bookOf: null,
         past: 0, pastN: 0, pastMost: 0, cut: 0, cuts: 0, deaths: 0, would: 0, rose: 0, stale: 0, maxPast: false, refused: {}, refusedN: 0, staffNo: 0, god: false, heardMs: nowMs,
-        claimsPast: 0, claimsPastN: 0, savesDenied: 0,
+        claimsPast: 0, claimsPastN: 0, savesDenied: 0, unrisenAt: null, toldAgain: false, unheard: 0, stayedN: 0,
       };
       L.max = L.cap = L.joinCap = L.hp = this._max(L, seat);
       L.credit = L.max * VIT_PVE.bank;
@@ -372,6 +382,9 @@ export class RoomVitals {
     const at = L.seat?.shadow?.motor?.pos;
     L.fellAt = at ? [at[0], at[1], at[2]] : null;
     L.raisedMs = -Infinity;
+    // a new death is told again once, as any is
+    L.unrisenAt = null;
+    L.toldAgain = false;
     // what a foe's spell left on the seat ends with its life (seatMagic.js)
     this.room.spells?.magic?.died(L.seat, nowMs);
     L.diedMs = nowMs;
@@ -392,6 +405,8 @@ export class RoomVitals {
     const why = this.riseWord(L, nowMs);
     // a Resurrect the server heard raises at once; any other rise waits out the death
     if (why !== 'raised' && nowMs - (L.diedMs ?? -Infinity) < VIT_RISE_MS) return;
+    if (why !== RISE_UNHEARD) L.unrisenAt = null;
+    else if (this._unheard(L, seat, nowMs)) return;
     L.dead = false;
     L.heard = false;
     L.joinW = L.word;
@@ -399,6 +414,37 @@ export class RoomVitals {
     L.hp = L.joinCap = respawnHealth(L.max);
     L.rose++;
     this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} rose where it fell, at ${L.hp} health, ${why}`);
+  }
+
+  /**
+   * A rise in place that nothing explains. An honest page rises in its room by the starting dungeon's respawn, by
+   * a mate's Resurrect, or in the open at its respawn's temple or town; from any other dungeon or a building its
+   * respawn leaves. So under GS_RISE=refuse this count stays dead, said once a seat with where it fell. Under
+   * `log` it rises. Answers whether it was refused.
+   */
+  _unheard(L, seat, nowMs) {
+    if (L.unrisenAt == null) {
+      L.unrisenAt = nowMs;
+      L.unheard++;
+      const at = L.fellAt ? L.fellAt.map((v) => Math.round(v)).join(',') : 'a place unknown';
+      if (this.refuseRise && L.unheard === 1) this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} said it rose where it fell, at ${at}, with no Resurrect heard: refused`);
+    }
+    return this.refuseRise;
+  }
+
+  /**
+   * The seat sent its steps, so its page stands in this room. A page on its way out to its respawn's place also
+   * says it rose, on the socket it has yet to close, and sends no step: it is told nothing. One that stays past
+   * VIT_UNRISEN_MS after a rise nothing explained is called dead again, as its death was, and its page shows that
+   * death. Once a death: a page whose own rule rises it again is never killed in a ring. Under `log` the count
+   * rose, and the log says once a seat what `refuse` would have done.
+   */
+  stayed(seat, nowMs = this.room.nowMs) {
+    const L = seat.vitals;
+    if (!L || L.unrisenAt == null || L.toldAgain || nowMs - L.unrisenAt < VIT_UNRISEN_MS) return;
+    L.toldAgain = true;
+    if (this.refuseRise) return void seat.send?.({ t: 'vit', w: this._word(L, 0), d: 1 });
+    if (L.stayedN++ === 0) this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} stayed where it rose with no Resurrect heard: GS_RISE=refuse would have called it dead again`);
   }
 
   /**
@@ -425,7 +471,7 @@ export class RoomVitals {
   riseWord(L, nowMs) {
     if (nowMs - (L.raisedMs ?? -Infinity) <= VIT_RAISE_MS) return 'raised';
     if (this.room.level?.location?.mapTableData?.mapId === START_MAP_ID) return 'the starting dungeon';
-    return this.room.led ? 'in the open' : 'no Resurrect heard';
+    return this.room.led ? 'in the open' : RISE_UNHEARD;
   }
 
   /**
@@ -781,6 +827,7 @@ export class RoomVitals {
     if (L.cuts) parts.push(`${L.cuts} cuts (${Math.round(L.cut)} health)`);
     if (L.claimsPastN) parts.push(`${L.claimsPastN} claims past the record (${Math.round(L.claimsPast)} health, ${L.savesDenied} saves)`);
     if (L.deaths) parts.push(`${L.deaths} deaths`);
+    if (this.refuseRise && L.unheard) parts.push(`${L.unheard} rises refused`);
     if (L.would) parts.push(`${L.would} deaths it would have called`);
     if (L.m.pastN || L.m.short) parts.push(`magicka ${Math.round(L.m.past)} past the count, ${L.m.short} casts past it`);
     if (L.f.pastN) parts.push(`fatigue ${Math.round(L.f.past)} past the count`);

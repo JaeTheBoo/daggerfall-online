@@ -27,7 +27,7 @@ import { grantFeedFromEnv } from './grantFeed.js';
 import { charactersFromEnv } from './live/characterHost.js';
 import { homeFeedFromEnv, lootEventOf } from './homeFeed.js';
 import { rereadSeat } from './seatReread.js';
-import { VITALS_MODES } from './seatVitals.js';
+import { VITALS_MODES, RISE_MODES } from './seatVitals.js';
 import { FOE_SPELL_MODES } from './seatMagic.js';
 import { HELD_SWING_MODES } from './ledFoes.js';
 import { seatPassOf } from './seatPass.js';
@@ -44,7 +44,7 @@ export const CLOSE_BAD_ROOM = 4003;
 const { subtle } = globalThis.crypto;
 
 /** Every room on this thread, one tick for all, as `join` hands seats to it. */
-function createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes, vitals, foeSpells, heldSwings, onGrant, onEvent, passOpen, kin = null }) {
+function createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes, vitals, foeSpells, heldSwings, rise, onGrant, onEvent, passOpen, kin = null }) {
   const rooms = new RoomTable({ placeOf, log, onGrant, onEvent, kin });
   const feel = new ThreadFeel();
   const seats = new Set();
@@ -63,7 +63,7 @@ function createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes
         ws.send(text);
       };
       const conn = { send, close: (code, why) => ws.close(code, why), open: () => ws.readyState === ws.OPEN };
-      seat = seatPlayer({ rooms, conn, roomKey: room, who, hello, seatOf, log, clock, enforce, foes, vitals, foeSpells, heldSwings, feel, passOpen });
+      seat = seatPlayer({ rooms, conn, roomKey: room, who, hello, seatOf, log, clock, enforce, foes, vitals, foeSpells, heldSwings, rise, feel, passOpen });
       seats.add(seat);
       const leave = () => {
         seats.delete(seat);
@@ -80,14 +80,14 @@ function createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes
  * `nowMs` is the token clock, `clock` the tick's. `seatOf` reads a seat's record (character.js createSeatSource), else
  * the hello's stats stand. With `workers` above 0, room workers hold the rooms and read `setup` ({ arena2, places,
  * accountUrl }) for `placeOf` and `seatOf`. The welcome says `enforce` (each shadow corrects what it flags) and `foes`
- * (GS_FOES: the server runs each dungeon's foes, foes.js). `vitals` counts health (seatVitals.js). `onGrant` takes each
- * loot grant and `onEvent` each skill use, kill and death of a seat's character, on this thread. Lines every `reportMs`.
+ * (GS_FOES: the server runs each dungeon's foes, foes.js). `vitals` counts health and `rise` judges a rise in place
+ * (seatVitals.js). `onGrant` takes each loot grant and `onEvent` each use, kill and death, here. Lines every `reportMs`.
  */
-export async function createGameServer({ port = DEFAULT_PORT, host = undefined, publicKey, nowMs = Date.now, clock = () => performance.now(), placeOf = (key) => loadPlace(PLACES_DIR, key), seatOf = null, log = console.log, workers = 0, setup = {}, reportMs = REPORT_MS, enforce = false, foes = false, vitals = 'measure', foeSpells = 'page', heldSwings = 'page', onGrant = null, onEvent = null, passKey = null, live = null }) {
+export async function createGameServer({ port = DEFAULT_PORT, host = undefined, publicKey, nowMs = Date.now, clock = () => performance.now(), placeOf = (key) => loadPlace(PLACES_DIR, key), seatOf = null, log = console.log, workers = 0, setup = {}, reportMs = REPORT_MS, enforce = false, foes = false, vitals = 'measure', foeSpells = 'page', heldSwings = 'page', rise = 'log', onGrant = null, onEvent = null, passKey = null, live = null }) {
   // `passKey` is GS_PASS_KEY, the relay's: with it a seat takes its relay id only from the relay's pass, and a token
   // opens one seat (seatPass.js).
   const pass = await seatPassOf(passKey);
-  const holder = workers > 0 ? createRoomPool({ count: workers, setup: { ...setup, enforce, foes, vitals, foeSpells, heldSwings, passKey: pass ? passKey : null }, log, reportMs, onGrant, onEvent }) : createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes, vitals, foeSpells, heldSwings, onGrant, onEvent, passOpen: pass?.open ?? null, kin: onEvent ? await kinAskerOf({ url: setup.homeUrl, secret: pass ? passKey : null, log }) : null });
+  const holder = workers > 0 ? createRoomPool({ count: workers, setup: { ...setup, enforce, foes, vitals, foeSpells, heldSwings, rise, passKey: pass ? passKey : null }, log, reportMs, onGrant, onEvent }) : createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes, vitals, foeSpells, heldSwings, rise, onGrant, onEvent, passOpen: pass?.open ?? null, kin: onEvent ? await kinAskerOf({ url: setup.homeUrl, secret: pass ? passKey : null, log }) : null });
   const http = createServer((_req, res) => {
     res.writeHead(404).end();
   });
@@ -221,6 +221,17 @@ export function foeSpellsFromEnv(raw) {
   return raw;
 }
 
+/** GS_RISE as what a rise in place with no reason meets (seatVitals.js), `log` when it is unset; another value stops the start. */
+export function riseFromEnv(raw) {
+  if (raw == null || raw === '') return 'log';
+  if (!RISE_MODES.includes(raw)) throw new Error(`GS_RISE must be one of ${RISE_MODES.join(', ')}: ${raw}`);
+  return raw;
+}
+
+/** What the start line says of the foes: how health is counted, who lands a foe's spell, a held foe's swings, and a rise with no reason. */
+export const foesWord = ({ vitals, foeSpells, heldSwings, rise }) =>
+  `, running dungeon foes, health ${vitals === 'enforce' ? 'enforced' : 'measured'}${foeSpells === 'server' ? ", landing foes' spells" : ''}${heldSwings === 'page' ? '' : `, held foes' swings ${heldSwings === 'server' ? 'clocked' : 'logged'}`}, rises with no reason ${rise === 'refuse' ? 'refused' : 'logged'}`;
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const raw = process.env.IDENTITY_PUBLIC_KEY || relayPublicKeyB64();
   const publicKey = await importPublicKeyB64(raw, { subtle });
@@ -234,6 +245,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const vitals = vitalsFromEnv(process.env.GS_VITALS);
   const foeSpells = foeSpellsFromEnv(process.env.GS_FOE_SPELLS);
   const heldSwings = heldSwingsFromEnv(process.env.GS_HELD_SWINGS);
+  const rise = riseFromEnv(process.env.GS_RISE);
   // GS_GRANT_KEY signs what the rooms grant for the account service; with none, nothing is sent and saves judge as before
   const feed = await grantFeedFromEnv(process.env, { url: setup.accountUrl });
   // The same key signs what the server decides for the characters' homes on the relay at GS_HOME_URL: each grant's
@@ -252,11 +264,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const judge = await judgeFromEnv(process.env, { url: setup.accountUrl });
   // GS_CHARACTERS=load: each realm character that joins is held in this server's memory, read from the store
   const live = await charactersFromEnv(process.env);
-  const gs = await createGameServer({ port: Number(process.env.GS_PORT) || DEFAULT_PORT, host: process.env.GS_HOST || undefined, publicKey, ...local, workers, setup, enforce, foes, vitals, foeSpells, heldSwings, onGrant, onEvent: homes.on ? homes.push : null, passKey, live });
+  const gs = await createGameServer({ port: Number(process.env.GS_PORT) || DEFAULT_PORT, host: process.env.GS_HOST || undefined, publicKey, ...local, workers, setup, enforce, foes, vitals, foeSpells, heldSwings, rise, onGrant, onEvent: homes.on ? homes.push : null, passKey, live });
   asked.reread = gs.reread;
   asked.pupilLost = gs.pupilLost;
   const held = workers > 0 ? `${workers} room workers` : 'every room on one thread';
-  console.log(`game server listening on ws://localhost:${gs.port}/play, ${held}${enforce ? ', correcting movement' : ''}${foes ? `, running dungeon foes, health ${vitals === 'enforce' ? 'enforced' : 'measured'}${foeSpells === 'server' ? ", landing foes' spells" : ''}${heldSwings === 'page' ? '' : `, held foes' swings ${heldSwings === 'server' ? 'clocked' : 'logged'}`}` : ''}${setup.homeUrl ? ', records from the homes first' : ''}${passKey ? ', relay ids on the relay\'s pass' : ''}${judge ? `, judging acts on ${judge.host}:${judge.port}` : ''}${arena2 ? '' : ' - set ARENA2_PATH to build levels from the game files'}`);
+  console.log(`game server listening on ws://localhost:${gs.port}/play, ${held}${enforce ? ', correcting movement' : ''}${foes ? foesWord({ vitals, foeSpells, heldSwings, rise }) : ''}${setup.homeUrl ? ', records from the homes first' : ''}${passKey ? ', relay ids on the relay\'s pass' : ''}${judge ? `, judging acts on ${judge.host}:${judge.port}` : ''}${arena2 ? '' : ' - set ARENA2_PATH to build levels from the game files'}`);
   // A stop closes the sockets and the workers and leaves as a process should, so what is owed on exit is written.
   process.once('SIGTERM', () => {
     gs.close()

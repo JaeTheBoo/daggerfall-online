@@ -28,7 +28,11 @@ test('beta stack: the config step run as dfo is handed every name it reads from 
     [],
     'names the step reads but neither sets nor is handed',
   );
-  for (const v of ['CHAR_HOME', 'OWN_MODE', 'GS_FOES', 'CLAIMS', 'MOVES', 'GS_REACH', 'GS_FOE_SPELLS', 'GS_HELD_SWINGS']) assert.ok(handed.has(v), `the step hears ${v}`);
+  for (const v of ['CHAR_HOME', 'OWN_MODE', 'GS_FOES', 'CLAIMS', 'MOVES', 'GS_REACH', 'GS_FOE_SPELLS', 'GS_HELD_SWINGS', 'GS_RISE']) assert.ok(handed.has(v), `the step hears ${v}`);
+  // what a rise with no reason meets is the game server's alone to read: unset unless said, written only when named
+  assert.ok(script.split('\n').includes('GS_RISE=${GS_RISE:-}'));
+  assert.ok(script.split('\n').includes("case \"$GS_RISE\" in '' | log | refuse) ;; *) echo \"GS_RISE is log or refuse, not $GS_RISE\"; exit 1 ;; esac"));
+  assert.match(body, /if \[ -n "\$GS_RISE" \]; then\n\s*sed -i '\/\^GS_RISE=\/d' "\$BETA\/secrets\/gs\.env"\n\s*printf 'GS_RISE=%s\\n' "\$GS_RISE" >> "\$BETA\/secrets\/gs\.env"\nfi/);
   assert.ok(script.split('\n').includes("case \"$GS_HELD_SWINGS\" in '' | page | log | server) ;; *) echo \"GS_HELD_SWINGS is page, log or server, not $GS_HELD_SWINGS\"; exit 1 ;; esac"));
   assert.match(body, /if \[ -n "\$GS_HELD_SWINGS" \]; then\n\s*sed -i '\/\^GS_HELD_SWINGS=\/d' "\$BETA\/secrets\/gs\.env"\n\s*printf 'GS_HELD_SWINGS=%s\\n' "\$GS_HELD_SWINGS" >> "\$BETA\/secrets\/gs\.env"\nfi/);
   // who lands a foe's spell is the game server's alone to read, written only when the caller names it

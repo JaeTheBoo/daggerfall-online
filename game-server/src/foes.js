@@ -111,9 +111,10 @@ export class RoomFoes {
    * @param {{ level: any, log?: (line: string) => void, rolls?: () => number, onGrant?: ((grant: any) => void) | null, kept?: any, vitals?: string }} deps
    *   `level` a dungeon level from levels.js: its walls, its laid-out blocks, its location and the game's files.
    *   `onGrant` is told of each piece the room's loot grants (loot.js). `kept` is what the room kept at its last
-   *   drop (roomKeep.js), which this build takes back. `vitals` is GS_VITALS, the seats' counts' mode (seatVitals.js).
+   *   drop (roomKeep.js), which this build takes back. `vitals` is GS_VITALS, the seats' counts' mode (seatVitals.js),
+   *   and `rise` GS_RISE, whether they refuse a rise in place that nothing explains.
    */
-  constructor({ level, log = () => {}, rolls = Math.random, onGrant = null, kept = null, vitals = 'measure', foeSpells = 'page', heldSwings = 'page' }) {
+  constructor({ level, log = () => {}, rolls = Math.random, onGrant = null, kept = null, vitals = 'measure', foeSpells = 'page', heldSwings = 'page', rise = 'log' }) {
     installRoomMods({ log });
     this.level = level;
     this.log = log;
@@ -162,7 +163,7 @@ export class RoomFoes {
     /** Restored deaths wait for a tick to put them on its clock. */
     this.keptDead = false;
     /** Each seat's health, magicka and fatigue as the server counts them. */
-    this.vitals = new RoomVitals(this, { mode: vitals });
+    this.vitals = new RoomVitals(this, { mode: vitals, rise });
     /** GS_HELD_SWINGS: who says when a led foe swings (ledFoes.js ledClock), and the clock's marks by seat. */
     this.heldSwings = heldSwings;
     this.ledStruck = new WeakMap();

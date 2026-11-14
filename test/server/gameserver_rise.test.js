@@ -4,10 +4,16 @@
 // good: no foe hunted it, and its blows and takes were refused.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { RoomVitals, VIT_RISE_MS, VIT_ACK_MS, VIT_FELL_LOOK_MS, VIT_RAISE_M, VIT_RAISE_MS, START_MAP_ID, foeWord, fellWord } from '../../game-server/src/seatVitals.js';
+import { readFileSync } from 'node:fs';
+import { WebSocket } from 'ws';
+import { RoomVitals, VIT_RISE_MS, VIT_ACK_MS, VIT_FELL_LOOK_MS, VIT_RAISE_M, VIT_RAISE_MS, VIT_UNRISEN_MS, START_MAP_ID, RISE_MODES, RISE_UNHEARD, foeWord, fellWord } from '../../game-server/src/seatVitals.js';
 import { seatFrame } from '../../game-server/src/seats.js';
-import { readGsCast } from '../../src/net/gsWire.js';
-import { skip, room, caster, clientRig, fx } from './spellRoom.mjs';
+import { RoomFoes } from '../../game-server/src/foes.js';
+import { createLevelSource } from '../../game-server/src/levels.js';
+import { createGameServer, riseFromEnv, foesWord } from '../../game-server/src/gameServer.js';
+import { mintToken, importPublicKeyB64 } from '../../src/net/identityToken.js';
+import { readGsCast, readGsVitDown } from '../../src/net/gsWire.js';
+import { skip, room, caster, clientRig, fx, files, ARENA2, CEMETERY } from './spellRoom.mjs';
 import { servedCasts } from '../../src/systems/servedCasts.js';
 import { readGsLine } from '../../tools/lib/gsJournal.mjs';
 import { stockSheet } from '../../game-server/src/character.js';
@@ -270,5 +276,216 @@ test('a Resurrect goes up from its caster\'s page as a cast that says so, and th
     assert.equal(fallen.vitals.raisedMs, -Infinity);
   } finally {
     rig.host.stop();
+  }
+});
+
+// ---- GS_RISE: a rise in place that nothing explains, on the rooms the server builds from the game's files ----
+const HOLD = 'dungeon:m187853213';
+const CELL = 'world:12,27';
+const SHOP = 'interior:m56939654.65792';
+const ROOT = new URL('../../', import.meta.url);
+/** A room's level as the server's own source builds it for the room's key, where its reach holds the open world. */
+const levelOf = skip ? null : createLevelSource(ARENA2, ROOT, { reach: 'all', loaded: files });
+
+/** The room's foes as seatPlayer makes them for a level the server built, health enforced, with every line it logs. */
+function builtRoom(level, rise) {
+  const lines = [];
+  const foes = new RoomFoes({ level, log: (line) => lines.push(line), vitals: 'enforce', ...(rise ? { rise } : {}) });
+  return { foes, vitals: foes.vitals, lines };
+}
+
+/** A seat whose count died at `diedMs` where it stands, in `vitals`. */
+function fallenIn(vitals, diedMs, over = {}) {
+  const seat = { ...seatOf(), shadow: { anchored: true, motor: { pos: [4, 0.4, 3] } }, ...over };
+  vitals.join(seat, { vt: true, signed: 5 }, 0);
+  vitals.report(seat, vit(1, 0, 100), 0);
+  vitals.report(seat, vit(2, 0, 0), diedMs);
+  return seat;
+}
+const deadWords = (seat) => seat.sent.filter((f) => f.t === 'vit' && f.d === 1);
+
+test('GS_RISE is log unless it says refuse, any other word stops the start, and the start line says which', () => {
+  assert.deepEqual(RISE_MODES, ['log', 'refuse']);
+  assert.deepEqual([riseFromEnv(undefined), riseFromEnv(''), riseFromEnv('log'), riseFromEnv('refuse')], ['log', 'log', 'log', 'refuse']);
+  assert.throws(() => riseFromEnv('on'), /GS_RISE must be one of log, refuse: on/);
+  const said = (rise) => foesWord({ vitals: 'enforce', foeSpells: 'server', heldSwings: 'log', rise });
+  assert.equal(said('log'), ", running dungeon foes, health enforced, landing foes' spells, held foes' swings logged, rises with no reason logged");
+  assert.equal(said('refuse'), ", running dungeon foes, health enforced, landing foes' spells, held foes' swings logged, rises with no reason refused");
+  assert.equal(foesWord({ vitals: 'measure', foeSpells: 'page', heldSwings: 'page', rise: 'log' }), ', running dungeon foes, health measured, rises with no reason logged');
+  // the main thread reads it from the environment and hands it to the server it starts, and to each room worker
+  const main = readFileSync(new URL('../../game-server/src/gameServer.js', import.meta.url), 'utf8');
+  assert.ok(main.includes('const rise = riseFromEnv(process.env.GS_RISE);') && /createGameServer\(\{ port: [^\n]*heldSwings, rise, onGrant/.test(main));
+  assert.ok(main.includes('${foes ? foesWord({ vitals, foeSpells, heldSwings, rise }) : \'\'}'), 'and its start line says it');
+  assert.ok(main.includes('setup: { ...setup, enforce, foes, vitals, foeSpells, heldSwings, rise, passKey'), 'the workers’ setup carries it');
+  const worker = readFileSync(new URL('../../game-server/src/roomWorker.js', import.meta.url), 'utf8');
+  assert.ok(/heldSwings = 'page', rise = 'log', [^\n]*\} = workerData;/.test(worker) && worker.includes('foeSpells, heldSwings, rise, feel, passOpen: pass?.open ?? null });'), 'and a worker seats with it');
+});
+
+test('GS_RISE reaches the count of a room the server builds: a seat joined over a real socket stands in a room that refuses, or does not', { skip }, async (t) => {
+  const { subtle } = globalThis.crypto;
+  const keys = await subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
+  const publicKey = await importPublicKeyB64(Buffer.from(new Uint8Array(await subtle.exportKey('raw', keys.publicKey))).toString('base64url'), { subtle });
+  const seated = async (opts, account) => {
+    const gs = await createGameServer({ port: 0, host: '127.0.0.1', publicKey, placeOf: levelOf, log() {}, workers: 0, setup: { reach: 'all' }, reportMs: Infinity, enforce: true, foes: true, ...opts });
+    t.after(() => gs.close());
+    const tok = await mintToken({ s: account, n: account, k: 'linked' }, keys.privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
+    const ws = new WebSocket(`ws://127.0.0.1:${gs.port}/play`);
+    await new Promise((resolve, reject) => ws.once('open', resolve).once('error', reject));
+    const welcome = new Promise((resolve) => ws.on('message', (data) => JSON.parse(String(data)).t === 'welcome' && resolve(undefined)));
+    ws.send(JSON.stringify({ t: 'hello', tok, room: CEMETERY, stats: { speed: 50, running: 30, swimming: 30 }, vt: 1 }));
+    await welcome;
+    return gs.rooms.get(CEMETERY).foes.vitals;
+  };
+  assert.equal((await seated({ vitals: 'enforce', rise: 'refuse' }, 'acct-r')).refuseRise, true);
+  assert.equal((await seated({ vitals: 'enforce' }, 'acct-l')).refuseRise, false, 'unsaid, it only logs');
+  assert.equal((await seated({ vitals: 'measure', rise: 'refuse' }, 'acct-m')).refuseRise, false, 'and where health is only measured the server refuses nothing');
+});
+
+test('refuse: a rise in place in an ordinary dungeon with no Resurrect heard leaves the count dead; a seat that stays is called dead again, once a death, and one on its way out hears nothing', { skip }, () => {
+  const { foes, vitals, lines } = builtRoom(levelOf(CEMETERY), 'refuse');
+  const where = foes.key;
+  const died = 1000;
+  const first = died + VIT_RISE_MS;
+  const seat = fallenIn(vitals, died);
+  assert.equal(vitals.riseWord(seat.vitals, first), RISE_UNHEARD);
+  // inside the wait a death holds, the word is not weighed at all
+  assert.deepEqual(vitals.report(seat, vit(3, 0, 50, { rz: true }), first - 1), { dead: true });
+  assert.deepEqual([seat.vitals.unrisenAt, seat.vitals.unheard, lines.filter((l) => l.includes('refused')).length], [null, 0, 0]);
+  // past it, it is refused: the count stays dead and out of the fight, and the log says so with where it fell
+  assert.deepEqual(vitals.report(seat, vit(4, 0, 50, { rz: true }), first), { dead: true });
+  assert.deepEqual([seat.vitals.dead, vitals.out(seat), vitals.refuses(seat, 'blow'), seat.vitals.rose], [true, true, true, 0]);
+  assert.deepEqual(lines.filter((l) => l.includes('rose')), [`vitals: acct-a in ${where} said it rose where it fell, at 4,0,3, with no Resurrect heard: refused`]);
+  // its page says so again for a while: one refusal, one line
+  for (let k = 1; k <= 3; k++) vitals.report(seat, vit(4 + k, 0, 50, { rz: true }), first + k * 250);
+  assert.deepEqual([seat.vitals.unheard, lines.filter((l) => l.includes('refused')).length, deadWords(seat).length], [1, 1, 0], 'and no word yet: it has sent no step');
+  // its steps say it stands in the room: called dead again, by the frame its page takes for a death, not before the wait
+  const rooms = new Map([[where, { foes, players: new Map() }]]);
+  const steps = (s, nowMs) => {
+    foes.nowMs = nowMs;
+    Object.assign(s, { roomKey: where, close: (code, why) => assert.fail(`closed: ${why}`) });
+    s.shadow.push ??= () => {};
+    return seatFrame(rooms, s, JSON.stringify({ t: 'in', f: [], p: [4, 0.4, 3], anchor: true, a: 0 }));
+  };
+  steps(seat, first + VIT_UNRISEN_MS - 1);
+  assert.equal(deadWords(seat).length, 0, 'a Resurrect’s cast may still be on its way');
+  const word = seat.vitals.word;
+  steps(seat, first + VIT_UNRISEN_MS);
+  assert.deepEqual(deadWords(seat), [{ t: 'vit', w: word + 1, d: 1 }]);
+  assert.deepEqual(readGsVitDown(seat.sent.at(-1)), { w: word + 1, c: 0, d: true }, 'the page reads it as a death');
+  // once a death: more steps, and another try after its page showed the death, bring no second word
+  steps(seat, first + VIT_UNRISEN_MS + 50);
+  vitals.report(seat, vit(9, word + 1, 0), first + 2000);
+  vitals.report(seat, vit(10, word + 1, 50, { rz: true }), first + 6000);
+  steps(seat, first + 8000);
+  assert.deepEqual([deadWords(seat).length, seat.vitals.dead, seat.vitals.toldAgain], [1, true, true]);
+  assert.equal(vitals.summary(seat), '1 deaths, 1 rises refused, refused while out: 1 blow');
+  // a page on its way out to its respawn's place says it rose too, and sends no step: refused, and told nothing
+  const gone = fallenIn(vitals, died, { account: 'acct-gone', name: 'acct-gone' });
+  for (let k = 0; k < 20; k++) vitals.report(gone, vit(3 + k, 0, 50, { rz: true }), first + k * 250);
+  assert.deepEqual([gone.vitals.dead, gone.vitals.unheard, deadWords(gone).length], [true, 1, 0]);
+  assert.equal(lines.filter((l) => l.includes('acct-gone') && l.includes('refused')).length, 1);
+  // a seat that says nothing of a rise is answered nothing for its steps
+  const quiet = fallenIn(vitals, died, { account: 'acct-quiet', name: 'acct-quiet' });
+  steps(quiet, first + 9000);
+  assert.equal(deadWords(quiet).length, 0);
+  // it joins again, as a page that walked back in: alive at half, and what the older seat said is not this one's
+  const again = { ...seatOf(), account: 'acct-gone', name: 'acct-gone', shadow: { anchored: true, motor: { pos: [0, 0, 0] } } };
+  gone.left = true;
+  vitals.join(again, { vt: true, signed: 5 }, first + 10_000);
+  assert.deepEqual([again.vitals.dead, again.vitals.hp, again.vitals.unrisenAt], [false, respawnHealth(100), null]);
+  steps(again, first + 12_000);
+  assert.equal(deadWords(again).length, 0);
+});
+
+test('refuse: every rise the server has a reason for still stands: a Resurrect heard before or just after the page said so, the starting dungeon, the open country; and a building refuses as a dungeon does', { skip }, async () => {
+  const died = 1000;
+  const first = died + VIT_RISE_MS;
+  // a Resurrect heard before the rise
+  const { foes, vitals, lines } = builtRoom(levelOf(CEMETERY), 'refuse');
+  const healer = { ...seatOf(), account: 'acct-h', name: 'acct-h', shadow: { anchored: true, motor: { pos: [0, 0.4, 0] } } };
+  vitals.join(healer, { vt: true, signed: 5 }, 0);
+  const raised = fallenIn(vitals, died);
+  assert.equal(vitals.raised(healer, [0, 0.4, 0], first - 2500), 1);
+  assert.deepEqual(vitals.report(raised, vit(3, 0, 30, { rz: true }), first - 2000), { hp: 30 }, 'at once, inside the wait, at the lower word of its page');
+  // and one whose cast came a moment after its mate's page said it rose: refused at first, risen by the next report
+  const late = fallenIn(vitals, died, { account: 'acct-late', name: 'acct-late' });
+  assert.deepEqual(vitals.report(late, vit(3, 0, 30, { rz: true }), first), { dead: true });
+  assert.equal(late.vitals.unrisenAt, first);
+  assert.equal(vitals.raised(healer, [0, 0.4, 0], first + 300), 1);
+  assert.deepEqual(vitals.report(late, vit(4, 0, 30, { rz: true }), first + 400), { hp: 30 });
+  assert.equal(late.vitals.unrisenAt, null);
+  vitals.stayed(late, first + 5000);
+  assert.deepEqual([deadWords(late).length, late.vitals.dead, vitals.summary(late)], [0, false, '1 deaths, 1 rises refused']);
+  assert.ok(lines.includes(`vitals: acct-late in ${foes.key} rose where it fell, at 50 health, raised`), lines.join('\n'));
+  // the starting dungeon and a cell of open country, each the room the server builds for its key
+  for (const [level, why] of [[levelOf(HOLD), 'the starting dungeon'], [levelOf(CELL), 'in the open']]) {
+    const at = builtRoom(level, 'refuse');
+    const seat = fallenIn(at.vitals, died);
+    assert.deepEqual(at.vitals.report(seat, vit(3, 0, 50, { rz: true }), first), { hp: respawnHealth(100) }, why);
+    assert.deepEqual([seat.vitals.unrisenAt, seat.vitals.unheard], [null, 0]);
+    at.vitals.stayed(seat, first + 5000);
+    assert.equal(deadWords(seat).length, 0, why);
+    assert.ok(at.lines.includes(`vitals: acct-a in ${at.foes.key} rose where it fell, at 50 health, ${why}`), at.lines.join('\n'));
+  }
+  // a building: no respawn stands a player in it, so its rise with no Resurrect heard is refused as a dungeon's is
+  const shop = builtRoom(await levelOf(SHOP), 'refuse');
+  const inside = fallenIn(shop.vitals, died);
+  assert.deepEqual(shop.vitals.report(inside, vit(3, 0, 50, { rz: true }), first), { dead: true });
+  shop.vitals.stayed(inside, first + VIT_UNRISEN_MS);
+  assert.deepEqual([inside.vitals.dead, deadWords(inside).length], [true, 1]);
+});
+
+test('log, the default: the same rise stands as it always did, and the log says once what refuse would have done to a seat that stayed', { skip }, () => {
+  const { foes, vitals, lines } = builtRoom(levelOf(CEMETERY));
+  const died = 1000;
+  const first = died + VIT_RISE_MS;
+  assert.equal(vitals.refuseRise, false);
+  const seat = fallenIn(vitals, died);
+  assert.deepEqual(vitals.report(seat, vit(3, 0, 50, { rz: true }), first), { hp: respawnHealth(100) });
+  assert.deepEqual([seat.vitals.dead, vitals.refuses(seat, 'blow'), seat.vitals.rose], [false, false, 1]);
+  assert.ok(lines.includes(`vitals: acct-a in ${foes.key} rose where it fell, at 50 health, no Resurrect heard`));
+  assert.equal(lines.some((l) => l.includes('refused')), false);
+  vitals.stayed(seat, first + VIT_UNRISEN_MS - 1);
+  assert.equal(lines.some((l) => l.includes('would have')), false);
+  vitals.stayed(seat, first + VIT_UNRISEN_MS);
+  vitals.stayed(seat, first + VIT_UNRISEN_MS + 50);
+  assert.deepEqual(lines.filter((l) => l.includes('would have')), [`vitals: acct-a in ${foes.key} stayed where it rose with no Resurrect heard: GS_RISE=refuse would have called it dead again`]);
+  assert.deepEqual([deadWords(seat).length, seat.vitals.dead, vitals.summary(seat)], [0, false, '1 deaths'], 'nothing is sent, and the leave line is as it was');
+  // its next death is weighed afresh, and the log says it once a seat
+  vitals.report(seat, vit(4, 0, 0), first + 20_000);
+  assert.deepEqual([seat.vitals.unrisenAt, seat.vitals.toldAgain], [null, false]);
+  vitals.report(seat, vit(5, 0, 50, { rz: true }), first + 20_000 + VIT_RISE_MS);
+  vitals.stayed(seat, first + 30_000);
+  assert.deepEqual([seat.vitals.toldAgain, lines.filter((l) => l.includes('would have')).length], [true, 1]);
+  // a page that left for its respawn's place and sent no step is said nothing of
+  const gone = fallenIn(vitals, died, { account: 'acct-gone', name: 'acct-gone' });
+  vitals.report(gone, vit(3, 0, 50, { rz: true }), first);
+  assert.equal(lines.some((l) => l.includes('acct-gone') && l.includes('would have')), false);
+});
+
+test('the page says it rose only in the mode it fell in: a respawn out of a dungeon or a building says nothing to the room it leaves', () => {
+  const entity = { health: 60, maxHealth: 100, magicka: 0, maxMagicka: 0, fatigue: 0, stats: {} };
+  const sent = [];
+  const modes = { mode: 'dungeon' };
+  const host = createGsVitalsHost(modes, { live: () => true, send: (f) => (sent.push(f), true), entity, now: () => 0, timers: { setTimeout: () => 1, clearTimeout: () => {} } });
+  host.welcome(true);
+  host.pump(0);
+  entity.health = 0;
+  host.pump(1000);
+  assert.equal(sent.at(-1).h, 0);
+  // the respawn heals first and leaves the dungeon; its socket stands until the body moves, and frames still come
+  entity.health = 50;
+  modes.mode = 'exterior';
+  for (let t = 5000; t < 5000 + GS_RISE_SAY_MS; t += GS_VIT_REPORT_MS) host.pump(t);
+  assert.deepEqual(sent.slice(2).map((f) => [f.h, f.rz]), [[50, undefined]], 'its health goes once, and never as a rise');
+  // a fall and a rise in one mode is said, in each of the three: the open country's respawn stays in its cell
+  for (const mode of ['exterior', 'interior', 'dungeon']) {
+    modes.mode = mode;
+    host.welcome(true);
+    entity.health = 0;
+    host.pump(20_000);
+    entity.health = 30;
+    host.pump(24_000);
+    assert.deepEqual([sent.at(-1).h, sent.at(-1).rz], [30, 1], mode);
   }
 });

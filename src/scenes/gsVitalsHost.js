@@ -53,8 +53,9 @@ export function createGsVitalsHost(modes, { live, send, entity, now = () => perf
   let sentAt = -Infinity;
   let last = '';
   let timer = null;
-  /** Whether the player's health was last seen at nought, and when it was next seen above it. */
+  /** Whether the player's health was last seen at nought, the mode it fell in, and when it next rose in that mode. */
   let fell = false;
+  let fellIn = null;
   let roseAt = -Infinity;
   /** @type {number[]} */
   const drunk = [];
@@ -87,8 +88,14 @@ export function createGsVitalsHost(modes, { live, send, entity, now = () => perf
   const pump = (nowMs) => {
     if (!served()) return false;
     const vit = vitals();
-    if (!(vit.h > 0)) fell = true;
-    else if (fell) [fell, roseAt, last] = [false, nowMs, ''];
+    if (!(vit.h > 0)) {
+      if (!fell) fellIn = modes?.mode ?? null;
+      fell = true;
+    } else if (fell) {
+      // A respawn out of a dungeon or a building is no rise in its room, whose socket stands until the body moves.
+      if ((modes?.mode ?? null) === fellIn) roseAt = nowMs;
+      [fell, last] = [false, ''];
+    }
     const rising = nowMs - roseAt < GS_RISE_SAY_MS;
     const cv = castSeen();
     const key = `${w},${vit.h},${vit.hm},${vit.m},${vit.mm},${vit.f},${vit.fm},${cv}`;
