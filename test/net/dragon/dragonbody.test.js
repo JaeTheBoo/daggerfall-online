@@ -13,6 +13,7 @@ import { DRAGON_TICK_MS, DRAGON_TTK_S } from '../../../src/net/dragon/dragonBrai
 import { orbitLeg } from '../../../src/net/dragon/dragonBody.js';
 import { dpsRef } from '../../../src/net/gate/gateBrain.js';
 import { bodyStruck, BODY_DEFAULT, BODY_SAY_MS } from '../../../src/net/bossBody.js';
+import { relayVersionAtLeast } from '../../relayVersion.mjs';
 import { fakeRooms } from '../../fakeRoom.mjs';
 import { fakeSocketClass } from '../../fakeSocket.mjs';
 import { OnlineSession } from '../../../src/net/online.js';
@@ -44,7 +45,7 @@ async function withSky(fn, { env = {} } = {}) {
   } finally { Date.now = realNow; }
 }
 
-test('the dragon’s wire: a body’s word is its share in whole thousandths, 0 to the whole, and nothing else rides it; the first relay that hears it is named', () => {
+test('the dragon’s wire: a body’s word is its share in whole thousandths, 0 to the whole, and nothing else rides it; the first relay that hears it is named, and this tree’s relay is one', () => {
   assert.ok(DRAGON_KINDS.includes('vt'));
   assert.deepEqual(validDragonIn({ k: 'vt', v: 640, junk: 1 }), { k: 'vt', v: 640 });
   assert.deepEqual(validDragonIn({ k: 'vt', v: 0 }), { k: 'vt', v: 0 });
@@ -55,6 +56,7 @@ test('the dragon’s wire: a body’s word is its share in whole thousandths, 0 
   assert.equal(relaySupportsDragonBody(`world${DRAGON_BODY_RELAY_MIN}`), true);
   assert.equal(relaySupportsDragonBody('nonsense'), false);
   assert.equal(relaySupportsDragonBody(`world${334}`), false, 'the last relay that takes the word for junk');
+  assert.ok(relayVersionAtLeast(DRAGON_BODY_RELAY_MIN), 'the relay this tree builds hears it');
 });
 
 test('the session: my body’s word goes down the dragon’s cell’s socket on the body’s own bucket, and to no relay older than the first that hears it', () => {
