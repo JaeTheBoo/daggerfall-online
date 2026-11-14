@@ -12,7 +12,7 @@ import { loadGameFiles, fieldLevel } from '../../game-server/src/levels.js';
 import { RoomFoes } from '../../game-server/src/foes.js';
 import { FieldBody } from '../../game-server/src/fieldBody.js';
 import { LED_REACH_M, LED_UP_M, LED_SWING_S } from '../../game-server/src/ledFoes.js';
-import { heldSide, heldAlly, allyRecord } from '../../game-server/src/heldBlows.js';
+import { heldSide, heldAlly, allyRecord, HELD_SHAFT_M } from '../../game-server/src/heldBlows.js';
 import { wearAllyTeam, allyLevelOf } from '../../src/systems/dungeon/foeMarks.js';
 import { bossTraitMask } from '../../src/systems/bossTraits.js';
 import { foeFighters } from '../../src/systems/party/partyScale.js';
@@ -24,6 +24,7 @@ const files = skip ? null : loadGameFiles(ARENA2);
 const CELL = 'world:12,27';
 const RAT = 0;
 const WATCHMAN = 146;
+const ARCHER = 138;
 const HERE = [40000, 12, 90000];
 
 const seatAt = (pos, account, level = 7) => {
@@ -60,7 +61,9 @@ const rollsAre = (t, dmg, seen = []) => {
 test('gs wire: a swing may name the held foe it is at, never itself, and a maul is the verdict on one', () => {
   assert.deepEqual(readGsSwing({ t: 'swing', i: 3, at: 4 }), { i: 3, at: 4 });
   assert.deepEqual(readGsSwing({ t: 'swing', i: 3 }), { i: 3 }, 'with no target it is a blow at its seat');
-  for (const bad of [{ i: 3, at: 3 }, { i: 3, at: 0 }, { i: 3, at: 1.5 }, { i: 0, at: 2 }, { i: 3, at: 'x' }, { at: 2 }]) assert.equal(readGsSwing(bad), null, JSON.stringify(bad));
+  assert.deepEqual(readGsSwing({ t: 'swing', i: 3, at: 4, sh: 1 }), { i: 3, at: 4, shaft: true }, 'a shaft that met it');
+  assert.deepEqual(readGsSwing({ t: 'swing', i: 3, sh: 1 }), { i: 3 }, 'a shaft at a seat is the room’s own to fly');
+  for (const bad of [{ i: 3, at: 3 }, { i: 3, at: 0 }, { i: 3, at: 1.5 }, { i: 0, at: 2 }, { i: 3, at: 'x' }, { at: 2 }, { i: 3, at: 4, sh: 0 }, { i: 3, at: 4, sh: true }]) assert.equal(readGsSwing(bad), null, JSON.stringify(bad));
   assert.deepEqual(readGsMaul({ t: 'maul', i: 3, at: 4, d: 7 }), { i: 3, at: 4, d: 7, far: false });
   assert.deepEqual(readGsMaul({ t: 'maul', i: 3, at: 4, d: 0, far: 1 }), { i: 3, at: 4, d: 0, far: true });
   assert.equal(readGsMaul({ i: 3, at: 4, d: GS_HIT_DMG_MAX + 5 }).d, GS_HIT_DMG_MAX);
@@ -285,4 +288,37 @@ test('held allies: a foe’s blow at a seat and at a held foe are one roll of th
   foes.rolls = () => 0.5;
   foes.swing(seat, { i: ally.i, at: rat.i }, 5000);
   assert.equal(dice, foes.rolls);
+});
+
+test('held allies: a bow foe’s shaft its page saw meet a held foe is rolled on the bow, as far as a shaft flies, whatever side it met', { skip }, async (t) => {
+  const foes = await room();
+  const seat = seatAt(HERE, 'acct-1');
+  const seen = rollsAre(t, 6);
+  const archer = await foes.askStand(seat, ask(1, beside(0), { ally: true, t: ARCHER }), 1000).stood;
+  const rat = await foes.askStand(seat, ask(2, beside(30)), 1000).stood;
+  const friend = await foes.askStand(seat, ask(3, beside(20), { ally: true }), 1000).stood;
+  rat.entity.maxHealth = rat.entity.health = 100;
+  const bow = { material: 0, group: 'Weapons', templateIndex: 130 };
+  archer.entity.weapon = bow;
+  rat.entity.minMetalToHit = 5;
+  // far past a blade's reach, the shaft lands: rolled on the bow itself, and named a shaft for the foe's traits
+  const landed = [];
+  const land = foes._land.bind(foes);
+  foes._land = (f, by, dmg, nowMs, how) => (landed.push(how), land(f, by, dmg, nowMs, how));
+  assert.deepEqual(foes.swing(seat, { i: archer.i, at: rat.i, shaft: true }, 2000), { t: 'maul', i: archer.i, at: rat.i, d: 6 });
+  assert.deepEqual([rat.entity.health, seen.at(-1).weapon, landed.at(-1), rat.by === seat], [94, bow, { kind: 'arrow', weapon: bow }, true]);
+  // the same swing with no shaft is a blade's, out of reach
+  assert.equal(foes.swing(seat, { i: archer.i, at: rat.i }, 3000).far, 1);
+  // a shaft that strays into a foe of its own side lands too, as its page's shaft does
+  assert.equal(foes.swing(seat, { i: archer.i, at: friend.i, shaft: true }, 3000).d, 6);
+  assert.equal(friend.by, null, 'and is nobody’s blow');
+  assert.equal(foes.swing(seat, { i: archer.i, at: friend.i }, 4000), null, 'a blade is never swung at its own side');
+  // no further than a shaft flies
+  rat.ai.feet.splice(0, 3, archer.ai.feet[0] + HELD_SHAFT_M + 1, HERE[1], HERE[2]);
+  assert.deepEqual(foes.swing(seat, { i: archer.i, at: rat.i, shaft: true }, 5000), { t: 'maul', i: archer.i, at: rat.i, d: 0, far: 1 });
+  rat.ai.feet.splice(0, 3, archer.ai.feet[0] + HELD_SHAFT_M - 1, HERE[1], HERE[2]);
+  assert.equal(foes.swing(seat, { i: archer.i, at: rat.i, shaft: true }, 6000).d, 6);
+  // a foe with no bow looses none
+  assert.equal(foes.swing(seat, { i: rat.i, at: archer.i, shaft: true }, 7000), null);
+  assert.equal(landed.filter((how) => how.kind === 'melee').length, 0);
 });

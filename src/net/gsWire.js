@@ -290,10 +290,12 @@ export function readGsSwing(/** @type {any} */ frame) {
   return frame && encounterNumber(frame.i) ? { i: frame.i } : null;
 }
 
-/** A `swing` that names its target (`at`): led foe `i`'s blow at another held foe of the room came due. A foe swings
- *  at no copy of itself. Null for any other shape. */
+/** A `swing` that names its target (`at`): led foe `i`'s blow at another held foe of the room came due, or with
+ *  `sh` 1 its shaft met that foe. A foe swings at no copy of itself. Null for any other shape. */
 function readGsSwingAt(/** @type {any} */ frame) {
-  return encounterNumber(frame.i) && encounterNumber(frame.at) && frame.at !== frame.i ? { i: frame.i, at: frame.at } : null;
+  if (!encounterNumber(frame.i) || !encounterNumber(frame.at) || frame.at === frame.i) return null;
+  if (frame.sh != null && frame.sh !== 1) return null;
+  return { i: frame.i, at: frame.at, ...(frame.sh === 1 ? { shaft: /** @type {true} */ (true) } : {}) };
 }
 
 /**

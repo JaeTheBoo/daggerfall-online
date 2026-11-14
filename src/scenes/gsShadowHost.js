@@ -271,6 +271,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
           led.loot(readGsLoot(frame));
         }
         else if (frame.t === 'blow') led.blow(frame) || foes.blow(frame);
+        else if (frame.t === 'maul') led.maul(frame);
         else if (frame.t === 'files') void files.check(frame);
         else if (frame.t === 'harm') vitals.saw(frame, () => foes.harm(frame, magic.landing) || led.harm(frame));
         else if (frame.t === 'vit') vitals.apply(frame);
