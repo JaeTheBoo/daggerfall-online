@@ -12763,7 +12763,9 @@
   ]
  },
  "jump": {
-  "9f690b1c6519": [],
+  "9f690b1c6519": [
+   "casual_cloak_short_skirted"
+  ],
   "eb958f774ad1": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12814,7 +12816,6 @@
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
-   "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
@@ -17657,7 +17658,9 @@
   ]
  },
  "run": {
-  "4bbb666f31da": [],
+  "4bbb666f31da": [
+   "casual_cloak_short_skirted"
+  ],
   "738274711a35": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17708,7 +17711,6 @@
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
-   "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
@@ -20543,7 +20545,6 @@
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
-   "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
@@ -20729,7 +20730,6 @@
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
-   "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
@@ -20759,7 +20759,6 @@
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -20840,7 +20839,6 @@
    "sword_orcish_short",
    "sword_silver",
    "sword_steel",
-   "tall_boots",
    "tights",
    "toga",
    "toga_drape",
@@ -20868,7 +20866,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "fe591c07ea2a": []
+  "fe591c07ea2a": [
+   "casual_cloak_short_skirted",
+   "mage_robes",
+   "priest_robes",
+   "tall_boots"
+  ]
  },
  "twinmarch": {
   "cc2846b302b9": [
@@ -21237,7 +21240,12 @@
   ]
  },
  "twinslash": {
-  "7e0401a6f902": [],
+  "7e0401a6f902": [
+   "casual_cloak_short_skirted",
+   "mage_robes",
+   "priest_robes",
+   "tall_boots"
+  ],
   "a3475be45f7d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21277,7 +21285,6 @@
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
-   "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
@@ -21463,7 +21470,6 @@
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
-   "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
@@ -21493,7 +21499,6 @@
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -21574,7 +21579,6 @@
    "sword_orcish_short",
    "sword_silver",
    "sword_steel",
-   "tall_boots",
    "tights",
    "toga",
    "toga_drape",
