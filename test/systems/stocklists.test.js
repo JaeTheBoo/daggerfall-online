@@ -1,6 +1,6 @@
 // The page's side of a place's stock (src/systems/stockLists.js) against the real home, the real stock and the real
-// roll: a shop's shelf holds the server's list, a piece bought is the buyer's by the home's word, what another took
-// leaves the shelf at the next open, and a piece two bought is the first one's, the other's gold given back.
+// roll: a shop's shelf holds the server's list, a piece bought is the buyer's by the home's word, and what another
+// character bought leaves this one's shelf whole: each buys from its own copy.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { BUILDING_TYPES } from '../../src/world/buildingNames.js';
@@ -73,7 +73,7 @@ function openShelf(/** @type {any} */ shelf, /** @type {number} */ i, /** @type 
   return fresh;
 }
 
-test('stock lists: a shelf holds the server\'s list; a piece bought is the buyer\'s; what another took leaves the shelf, and a piece two bought is the first one\'s', async () => {
+test('stock lists: a shelf holds the server\'s list; a piece bought is the buyer\'s; what another bought leaves this shelf whole', async () => {
   const { A, B, entity } = await stood();
   for (const X of [A, B]) await X.home._seat(SHOP, true);
   const ctx = { shelves: [{}, {}], containers: [] };
@@ -94,8 +94,8 @@ test('stock lists: a shelf holds the server\'s list; a piece bought is the buyer
   entity.items.push(bought);
   assert.equal(await packRead(), 1);
   assert.match(bought.uid, /^[0-9a-f]{16}$/);
-  // she takes another: at his next open but one the shelf holds it no more (the open between asks the server)
-  // one no other piece of the shop is like: two shelves of one shop hold pieces alike
+  // she buys another off her own copy of the shelf: at his next open but one his shelf still holds it (the open
+  // between asks the server); one no other piece of the shop is like: two shelves of one shop hold pieces alike
   await B.send({ t: 'roll', q: 3, s: [{ k: 'shelf', i: 0, bt: ARMORER.buildingType }] });
   const others = [...B.ws.last('rolled').ls[0], ...singles].map(printOf);
   const hers = singles.find((/** @type {any} */ it) => it !== bought && others.filter((p) => p === printOf(it)).length === 1);
@@ -107,15 +107,17 @@ test('stock lists: a shelf holds the server\'s list; a piece bought is the buyer
   assert.equal(shelf.items.length, before);
   await settle();
   assert.equal(openShelf(shelf, 1, entity), false, 'no whole restock: what he sold or moved on it stays');
-  assert.deepEqual([shelf.items.length, shelf.items.includes(hers)], [before - 1, false]);
-  // a copy of her piece he bought off a stale shelf is hers, not his: out of his pack, and his gold back
-  const stale = { ...JSON.parse(JSON.stringify(hers)), counterBought: true, counterPaid: 55 };
+  assert.deepEqual([shelf.items.length, shelf.items.includes(hers)], [before, true], 'what she bought is off her shelf alone');
+  // he buys the same piece off his own shelf: his, at the home's count of his gold
+  shelf.items.splice(shelf.items.indexOf(hers), 1);
+  Object.assign(hers, { counterBought: true, counterPaid: 55 });
   entity.goldPieces -= 55;
-  entity.items.push(stale);
+  entity.items.push(hers);
   await packRead();
-  assert.deepEqual([entity.items.includes(stale), entity.goldPieces], [false, A.home._goldHeld(A.home.held)], 'his purse is the home\'s count: what the first piece cost, and nothing for the one refused');
-  assert.ok(entity.goldPieces <= 460 && entity.goldPieces > 0);
-  assert.deepEqual(Object.keys(A.home.held.flags ?? {}), ['item-source']);
+  assert.match(hers.uid, /^[0-9a-f]{16}$/);
+  assert.deepEqual([entity.items.includes(hers), entity.goldPieces], [true, A.home._goldHeld(A.home.held)], 'his purse is the home\'s count of what both pieces cost');
+  assert.ok(entity.goldPieces < 460 && entity.goldPieces > 0);
+  assert.deepEqual(Object.keys(A.home.held.flags ?? {}), []);
 });
 
 test('stock lists: a list not come yet is handed empty and fills as it comes; a cupboard takes the server\'s list; with no home the page rolls', async () => {

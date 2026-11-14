@@ -1,5 +1,5 @@
 // The places' stock at the judge's door (game-server/src/actJudge.js, stock.js): a list is rolled once on a judge's
-// own thread and kept, a piece leaves it once, and only the judge's key opens the path.
+// own thread and kept, a piece leaves a character's copy once, and only the judge's key opens the path.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { BUILDING_TYPES } from '../../src/world/buildingNames.js';
@@ -17,7 +17,7 @@ const KEY = '7c'.repeat(32);
 const SEAT = 'interior:m99.3';
 const SHELF = { k: 'shelf', i: 2, bt: BUILDING_TYPES.Armorer };
 
-test('stock door: a list is rolled on a judge\'s thread, shown the same to each asker, and gives a piece up once; the key alone opens it', async () => {
+test('stock door: a list is rolled on a judge\'s thread, each character\'s copy at its own level, and a piece leaves a copy once; the key alone opens it', async () => {
   const judge = await createActJudge({ key: KEY, port: 0, workers: 1, log: () => {} });
   try {
     await judge.ready;
@@ -25,15 +25,16 @@ test('stock door: a list is rolled on a judge\'s thread, shown the same to each 
       const res = await fetch(`http://127.0.0.1:${judge.port}${STOCK_PATH}`, { method: 'POST', headers: { [JUDGE_KEY_HEADER]: key }, body: JSON.stringify(body) });
       return { status: res.status, body: await res.json().catch(() => null) };
     };
-    assert.equal((await ask({ seat: SEAT, lv: 5, g: 'male', asks: [SHELF] }, 'x'.repeat(64))).status, 404);
-    const first = await ask({ seat: SEAT, lv: 5, g: 'male', asks: [SHELF] });
-    const again = await ask({ seat: SEAT, lv: 30, g: 'female', asks: [SHELF] });
+    assert.equal((await ask({ id: 'a', seat: SEAT, lv: 5, g: 'male', asks: [SHELF] }, 'x'.repeat(64))).status, 404);
+    const first = await ask({ id: 'a', seat: SEAT, lv: 5, g: 'male', asks: [SHELF] });
+    const alike = await ask({ id: 'b', seat: SEAT, lv: 5, g: 'male', asks: [SHELF] });
     assert.equal(first.body.ok, true);
     assert.ok(first.body.lists[0].length > 3);
-    assert.deepEqual(again.body.lists, first.body.lists, 'the list is the first asker\'s for everyone, until the day ends');
+    assert.deepEqual(alike.body.lists, first.body.lists, 'the place\'s roll: alike for characters alike, whoever asks it');
     const piece = first.body.lists[0].find((/** @type {any} */ it) => !stacks(it));
-    assert.deepEqual((await ask({ seat: SEAT, take: [stockAskOf(piece), stockAskOf(piece)] })).body.got, [true, false]);
-    assert.equal((await ask({ seat: SEAT, lv: 5, g: 'male', asks: [SHELF] })).body.lists[0].length, first.body.lists[0].length - 1);
+    assert.deepEqual((await ask({ id: 'a', seat: SEAT, take: [stockAskOf(piece), stockAskOf(piece)] })).body.got, [true, false]);
+    assert.equal((await ask({ id: 'a', seat: SEAT, lv: 5, g: 'male', asks: [SHELF] })).body.lists[0].length, first.body.lists[0].length - 1);
+    assert.deepEqual((await ask({ id: 'b', seat: SEAT, lv: 5, g: 'male', asks: [SHELF] })).body.lists, first.body.lists, 'her copy is whole');
     // a shape the stock does not read, and a seat that is no building
     assert.equal((await ask({ seat: SEAT, asks: [{ ...SHELF, ql: 20 }] })).status, 400, 'a page names no quality');
     assert.equal((await ask({ seat: 'dungeon:m99', asks: [SHELF] })).status, 400);
@@ -64,7 +65,7 @@ test('stock: a list is rolled once though two ask at once, a new day stocks anew
   // the sky's next day: the shelf is stocked anew
   now += 2 * 86_400_000;
   assert.deepEqual([(await stock.ask(asks)).body.lists, runs], [[[item]], 3]);
-  assert.deepEqual(stock.size(), { seats: 1, lists: 1 });
+  assert.deepEqual(stock.size(), { seats: 1, lists: 2 }, 'the day\'s roll and the one character\'s copy of it');
 });
 
 test('stock: a shop\'s quality is the stock\'s own - the middle on most days, now and then a better or a poorer day, the same for every shelf', () => {

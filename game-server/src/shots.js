@@ -500,8 +500,9 @@ export class RoomShots {
    * A shaft's round. A real one comes from the real rounds the seat's record began with, the arrows foes' shafts gave
    * it since, the rounds the room granted it and its shafts taken back from the walls: only such a shaft may lodge. A
    * conjured one, as the client says, comes from the record's own conjured rounds (conjuredRoundsOf). Answers `'real'`,
-   * `'conjured'`, or null for none: a seat with no record spends none. The server never sees an arrow bought or one
-   * conjured since the save, so a shot past either count is told once and flown as conjured.
+   * `'conjured'`, or null for none: a seat with no record spends none. The server never sees an arrow conjured since
+   * the save, so a shot past either count is told once and flown as conjured. Rounds a place's stock gave up are in the
+   * record at once (server/src/homeRounds.js), and counted once the seat reads it again.
    */
   _spend(seat, s, bow, conjured) {
     if (seat.sheetFrom !== 'record') return null;

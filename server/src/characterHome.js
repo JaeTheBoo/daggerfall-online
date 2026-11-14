@@ -51,6 +51,8 @@ import { VAULT_FALL_PATH, fallTotalsOf } from '../../server-account/src/fallSnap
 import { seatRoomOk, cellSeatOk, seatFor, journeySeat, SEAT_ROOMS_MAX, SEAT_CELLS_MAX } from './homeSeats.js';
 import { askJudge, actFrameOk, ActGate, judgeOn, actArgs } from './homeActs.js';
 import { askStock, stockAsksOf, stockSeatsOf, soldPiece } from './homeStock.js';
+import { roundsLaid } from './homeRounds.js';
+import { roomsLeft, leftSeatsOf, askLeftRooms } from './homeLeftRooms.js';
 import { questBookHeld, clockQuested, questsReady, questAskOf, askQuestRoll, questPrints, questArrivals } from './homeQuests.js';
 import { questFrameOk, questBookSeeded, questTaken, questEnded, takeRefused } from '../../src/net/realm/questBook.js';
 import { askPace } from './homePace.js';
@@ -523,6 +525,8 @@ export class Character {
     this.arrived = new Map();
     /** @type {Map<string, number>} when each arrival nothing proved was first asked (arrivalKeyOf): it waits a while for its proof */
     this.late = new Map();
+    /** @type {Map<string, number>} the buildings the character left a moment ago, and when (homeLeftRooms.js) */
+    this.leftRooms = new Map();
     /** Whether this home has logged a rise of wear yet: each is counted, the first is said. */
     this.wearSaid = false;
     /** @type {{ text: string | null, firm: string | null, mps: { foot: number, ride: number, jump?: number } | null, at: number, busy: boolean, wanted: number, firmAt: number, again?: boolean }} the character's own top speeds, the save and the sky they were read off, the last ask of the judge, the last time a room wanted them and the last read of the sky */
@@ -1055,6 +1059,9 @@ export class Character {
         const got = Array.isArray(answer?.got) ? answer.got : null;
         for (const [n, w] of group.entries()) wants.push({ ...w, got: got ? got[n] === true : null, cost: got && Number.isSafeInteger(answer.cost?.[n]) && answer.cost[n] > 0 ? answer.cost[n] : 0 });
       }
+      // a piece bought just before the door is taken off the shelf of the building it was bought in (homeLeftRooms.js)
+      const goldNow = log ? 0 : Math.max(0, this._goldHeld(h));
+      await askLeftRooms(wants, leftSeatsOf(this.leftRooms, seat, Date.now()), (at, take, gold) => askStock(this.env, { id: h.id, seat: at, take, ...(log ? {} : { gold }) }), goldNow);
       /** @type {Set<string>} */
       const stocked = new Set(quested.proved);
       /** @type {Map<string, { cost: number, key?: string, n?: number }>} what each arrival off a shelf costs */
@@ -1070,6 +1077,10 @@ export class Character {
         if (k) book = pieceBookOf({ ...(book ?? {}), sk: { ...(book?.sk ?? {}), [k]: (book?.sk?.[k] ?? 0) + (w.ask.n ?? 0) } });
         else stocked.add(w.i);
       }
+      /** @type {Map<string, number>} the stacks a place's stock gave up, by arrival: rounds of them go in the save at once */
+      const fromStock = new Map(wants.filter((w) => w.got === true && typeof w.ask.s === 'string').map((w) => [w.i, w.ask.n ?? 0]));
+      /** @type {{ it: any, n: number }[]} */
+      const rounds = [];
       // the stock did not answer: where the rules are held its arrivals stand as they are, and are asked again
       const waits = new Set(log ? [] : wants.filter((w) => w.got === null).map((w) => w.i));
       let bought = 0;
@@ -1087,6 +1098,7 @@ export class Character {
         const late = this._late(a);
         const v = arrivalVerdict(book, a, { held, granted, stocked, lawful: lawfulItem, mint: mintItemId, log, late });
         book = v.book;
+        if (!v.no && fromStock.has(a.i)) rounds.push({ it: a.it, n: /** @type {number} */ (fromStock.get(a.i)) });
         if (!v.no) this.late.delete(arrivalKeyOf(a));
         // an arrival that waits for its proof is no rule's word yet
         const said = late && v.no === 'wait' ? null : (v.no ?? v.why);
@@ -1137,6 +1149,9 @@ export class Character {
       if (named.length) console.log(`gains: ${h.id} ${mode} these: ${named.join(', ')} in ${(h.owned.rooms ?? []).at(-1) ?? 'no room'}`);
       // the gold for what was bought comes off the home's count at once: the home's own taking, never the page's word
       if (bought > 0) h.owned.pd = this._paidOut(h) + Math.min(bought, Math.max(0, this._goldHeld(h)));
+      // rounds off a shelf or a cupboard are the save's at once: the seat that shoots them reads them (homeRounds.js)
+      const laid = roundsLaid(h.save, book, rounds);
+      if (laid) ({ save: h.save, book } = laid);
       const moved = !sameValue(flagsOf(h.flags), flags) || !sameValue(was, book) || offeredGold > 0 || soldWorth > 0 || bought > 0;
       this._pieceBookSet(h, book);
       if (offeredGold > 0) {
@@ -1152,11 +1167,17 @@ export class Character {
         h.dirty = true;
         h.due ??= Date.now() + HOME_FLUSH_LATER_MS;
       }
+      // a cupboard's rounds cost nothing and leave the book as it was: the save they went into is still to keep
+      if (laid && !moved) {
+        h.dirty = true;
+        h.due ??= Date.now() + HOME_FLUSH_LATER_MS;
+      }
       // what was put down or sold leaves the save held at once: no act, trade or vault reads it there again
       if (this._handed(h)) this._fold(h);
       await this._keepLight();
       this._tellOne(ws, { t: 'packed', q, ok: true, rs, us, ...(wears.length ? { ws: wears } : {}) });
       if (moved) await this._arm();
+      if (laid && !moved) await this._arm();
     });
   }
 
@@ -2333,6 +2354,7 @@ export class Character {
       if (!o) return { ok: true, held: false };
       const rooms = o.rooms.filter((/** @type {string} */ r) => r !== room && r !== was);
       if (on) rooms.push(room);
+      this.leftRooms = roomsLeft(this.leftRooms, room, on, Date.now());
       const cells = rooms.filter(cellSeatOk).slice(-SEAT_CELLS_MAX);
       o.rooms = rooms.filter((/** @type {string} */ r) => !cellSeatOk(r) || cells.includes(r)).slice(-SEAT_ROOMS_MAX);
       await this._keepOwn();

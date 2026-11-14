@@ -362,7 +362,7 @@
   {
     "name": "GSSF-an-absorbed-landing-says-nothing",
     "file": "src/systems/servedSpell.js",
-    "old": "  if (said(W.absorbed)) sinks?.say?.(localizedText('spellAbsorbed', SPELL_ABSORBED_TEXT));\n",
+    "old": "  if (said(W.absorbed)) sinks?.say?.(localizedText('spellAbsorbed', 'Spell was absorbed.'));\n",
     "new": "",
     "tests": [
       "test/server/gameserver_absorbed.test.js"

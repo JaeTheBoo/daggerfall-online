@@ -26,6 +26,7 @@ import { setJourneyGround } from '../../src/systems/travel/journeyAct.js';
 import { setSeaTide } from '../../src/systems/travel/travel.js';
 import { tideAt, TIDE_EFFECTS } from '../../src/net/tideLaw.js';
 import { seatWeekOf, seasonOf, seasonZeroOf } from '../../src/net/townSeatLaw.js';
+import { setStockFiles } from './stockPlaces.js';
 
 const PLACE_KEY = /^(town|interior|dungeon):(?:m(\d{1,10})|(\d{1,2})\.[a-z0-9-]{1,64})/;
 const CELL_KEY = /^world:(-?\d{1,3}),(-?\d{1,3})$/;
@@ -185,6 +186,8 @@ export function judgePlacesSetup({ arena2 = null, env = process.env } = {}) {
   composeMaps(files.maps);
   const places = createJudgePlaces(files);
   setActPlaces(places.placeOf);
+  // what a place's own shelves, cupboards and searchable things are, for its stock (stockPlaces.js)
+  setStockFiles(files);
   setJourneyGround(places.ground);
   const realm = { zero: seasonZeroOf(env?.SEASON_ZERO_WEEK), open: String(env?.SEATS_OPEN ?? '').trim() === 'on' };
   // the page reads the Tide's land off the composed maps' region as it stands, the Eltheric Ocean's too

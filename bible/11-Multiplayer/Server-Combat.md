@@ -1915,7 +1915,7 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 | The shot's swing terms | None in DFU: DFO reads the bow's live swing terms when its shaft lands | **Departure.** The resting bow's terms, since the server never sees the live state. |
 | Where a shot meets a foe | The foe's collider where it stands | **Departure.** A player's shot: the foe's place or any of its last `TRAIL_TICKS` places, since a client shoots the puppet it sees. The nearest contact along a step is struck first. |
 | A foe's shaft | `EnemyAttack.cs` `BowDamage` on the player it was loosed at | Kept, rolled on the server on the seat's sheet and weighed by `partyFoeHits`. **Departure.** The shaft is tested as a swept step each tick, where a client tests its point each frame. It meets a foe where the foe stands now. |
-| The rounds | The quiver empties, and the last arrow ends the shooting | **Departure.** The server counts a record seat's real rounds, with the ones foes' shafts and its takes gave it and its shafts taken back from the walls, and only a shaft that spent one lodges. A shot past them is logged and flown as conjured. It refuses none. |
+| The rounds | The quiver empties, and the last arrow ends the shooting | **Departure.** The server counts a record seat's real rounds, with the ones foes' shafts and its takes gave it, the ones a shelf sold it, and its shafts taken back from the walls, and only a shaft that spent one lodges. A shot past them is logged and flown as conjured. It refuses none. |
 | A conjured arrow | `WeaponManager.cs` `isArrowSummoned`: a conjured arrow vanishes and lodges in no foe | Kept. **Departure.** A shaft the client calls conjured spends one of the record's conjured rounds and lodges none. |
 | A shot's hand | None in DFU: DFO's pair looses from either hand | **Departure.** The client's word (`oh`), honoured where the record holds a pair. A client that hides it lands its off hand at the lead hand's terms. |
 | BOW-BLOOM | None in DFU: DFO's bloom turns a quick shot's aim | **Departure.** The shot's aim is the client's word, and the server rolls no bloom. |
@@ -2366,8 +2366,10 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   does not clear the server's, so a technique the client looses then is refused.
 - **A draw of 0.** The server cannot tell a drawn bow's claim of 0 from the instant shot, which claims 0 too.
   Either lands as the instant shot lands, with no draw's bonus and no short draw's cut.
-- **Rounds picked up.** The server never sees an arrow bought or conjured since the save, so it logs a shot past the
-  record's count and flies it as conjured: it lodges nothing. A stuck shaft comes back when the seat's body is within
+- **Rounds picked up.** The server never sees an arrow conjured since the save, so it logs a shot past the
+  record's count and flies it as conjured: it lodges nothing. Rounds off a shelf, a cupboard or a search go into the
+  save the home holds at once (`server/src/homeRounds.js`), and the home asks the seat to read its record again, as
+  after a checkpoint: they lodge and train Archery once that read lands. A stuck shaft comes back when the seat's body is within
   `ACT_REACH_M` of it, where the page takes it by a press on its pile. The rounds a foe's shaft or a take gave a seat last while the
   room keeps its shot clocks (`SHOT_MEMORY_MS` since it was last heard of), or until its sheet changes.
 - **A reflection the server cannot see.** A power puts a Spell Reflection on the client alone.

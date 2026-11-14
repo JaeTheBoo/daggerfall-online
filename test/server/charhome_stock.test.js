@@ -1,6 +1,6 @@
 // A place's stock through the homes (server/src/characterHome.js `_roll`, `_pack`; game-server/src/stock.js): two
-// characters in one shop are shown the same list, rolled by the game server's own code, and a piece of it is one
-// character's alone. Over the real vault and account service, the real stock and the real roll.
+// characters in one shop are shown the same list, rolled by the game server's own code, and each buys from a copy
+// of its own. Over the real vault and account service, the real stock and the real roll.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { BUILDING_TYPES } from '../../src/world/buildingNames.js';
@@ -46,7 +46,7 @@ async function shop(claims = 'on', items = /** @type {any[]} */ ([])) {
   return { A, B, at, rolled };
 }
 
-test('home stock: two characters are shown one list, and a piece of it is the first taker\'s alone', async () => {
+test('home stock: two characters are shown one list, and each buys a piece of it from a copy of its own', async () => {
   const { A, B, rolled } = await shop();
   const a = await rolled(A, [SHELF]);
   const b = await rolled(B, [SHELF]);
@@ -59,10 +59,13 @@ test('home stock: two characters are shown one list, and a piece of it is the fi
   const got = B.ws.last('packed').rs[0];
   assert.match(got.uid, /^[0-9a-f]{16}$/);
   assert.equal(B.home.held.flags ?? null, null);
-  // he is shown the shelf without it, and the copy his page still holds is refused
-  assert.equal((await rolled(A, [SHELF], 3)).ls[0].length, a.ls[0].length - 1);
+  // his shelf is whole, he buys the piece too, and his shelf holds it no more
+  assert.deepEqual((await rolled(A, [SHELF], 3)).ls, a.ls);
   await A.send({ t: 'pack', q: 4, as: [{ i: U(2), k: 'find', it: piece }] });
-  assert.deepEqual(A.ws.last('packed').rs, [{ i: U(2), no: 'source' }]);
+  assert.match(A.ws.last('packed').rs[0].uid, /^[0-9a-f]{16}$/);
+  assert.notEqual(A.ws.last('packed').rs[0].uid, got.uid);
+  await A.send({ t: 'pack', q: 5, as: [{ i: U(5), k: 'find', it: piece }] });
+  assert.deepEqual(A.ws.last('packed').rs, [{ i: U(5), no: 'source' }]);
   // nor is a piece no list holds anybody's
   await B.send({ t: 'pack', q: 5, as: [{ i: U(3), k: 'find', it: { ...piece, material: 9, enchantments: [{ type: 1 }] } }] });
   assert.equal(B.ws.last('packed').rs[0].no !== undefined, true);
@@ -79,8 +82,12 @@ test('home stock: a stack is taken by its count, what never sells out is always 
   // every piece of one kind on the shelf, and not one more
   await A.send({ t: 'pack', q: 2, as: [{ i: U(1), k: 'find', it: { ...bread, stackCount: 1 }, n: total }] });
   assert.deepEqual([A.ws.last('packed').rs[0].most, A.ws.last('packed').rs[0].cost > 0], [total, true]);
+  await A.send({ t: 'pack', q: 3, as: [{ i: U(2), k: 'find', it: { ...bread, stackCount: 1 }, n: total + 1 }] });
+  assert.deepEqual(A.ws.last('packed').rs, [{ i: U(2), most: total, no: 'source' }]);
+  // her counter is her own: whole, though he bought all of its bread
+  assert.deepEqual((await rolled(B, [COUNTER])).ls[0], list);
   await B.send({ t: 'pack', q: 2, as: [{ i: U(2), k: 'find', it: { ...bread, stackCount: 1 }, n: 1 }] });
-  assert.deepEqual(B.ws.last('packed').rs, [{ i: U(2), most: 0, no: 'source' }]);
+  assert.equal(B.ws.last('packed').rs[0].most, 1);
   // rations never sell out: both take a full stack
   for (const X of [A, B]) {
     await X.send({ t: 'pack', q: 3, as: [{ i: U(3), k: 'find', it: { ...rations, stackCount: 1 }, n: rations.stackCount }] });
@@ -171,7 +178,7 @@ test('home stock: a shelf\'s piece is paid for with gold the home takes from its
   const left = (await rolled(C, [SHELF])).ls[0].filter((/** @type {any} */ it) => !stacks(it));
   await C.send({ t: 'pack', q: 2, as: [{ i: U(3), k: 'find', it: left[0], at: 'shelf:1' }] });
   assert.deepEqual([C.ws.last('packed').rs, Object.keys(C.home.held.flags ?? {})], [[{ i: U(3), no: 'gold' }], ['item-gold']]);
-  assert.equal((await rolled(B, [SHELF], 9)).ls[0].length, singles.length - 2 + (await rolled(B, [SHELF], 10)).ls[0].filter(stacks).length);
+  assert.equal((await rolled(B, [SHELF], 9)).ls[0].length, singles.length + (await rolled(B, [SHELF], 10)).ls[0].filter(stacks).length, 'what he bought is off his shelf alone');
   // a stranger's cupboard costs nothing
   const cupboard = (await rolled(B, [{ k: 'house', i: 0, bt: BUILDING_TYPES.House1 }], 11)).ls[0];
   if (cupboard.length) {

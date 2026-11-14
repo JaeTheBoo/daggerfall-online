@@ -2,7 +2,8 @@
 // house's container, as an online page stocks it, on dice seeded by the list's name. The building's type is the
 // files' own where the judge can read it (judgePlaces.js), else the one the page named. Luck is the room's 50, as a
 // dungeon's shared roll reads it.
-import { stockShopShelf, stockHouseContainer, isEndlessStock, endlessArrowsAt, calculateCost, calculateTradePrice, ONLINE_HAGGLE_MAX, stockSoulGems, stockGuildPotions, stockGuildMagicItems } from '../../src/systems/shopStock.js';
+import { stockShopShelf, stockHouseContainer, isEndlessStock, endlessArrowsAt, calculateCost, calculateTradePrice, ONLINE_HAGGLE_MAX, stockSoulGems, stockGuildPotions, stockGuildMagicItems, isShop } from '../../src/systems/shopStock.js';
+import { stockPlaceOf } from './stockPlaces.js';
 import { yardStock, YARD_QUALITY } from '../../src/systems/merchantYards.js';
 import { horseCareRules } from '../../src/systems/upkeep/upkeepSwitch.js';
 import { getMagicItemTemplates } from '../../src/systems/loot/loot.js';
@@ -102,6 +103,9 @@ export function rollStock(m) {
   const type = (place ? place.building?.type : null) ?? m.s.bt;
   const quality = shopQuality(m.seat, m.day);
   const sheet = { level: Number.isSafeInteger(m.lv) && m.lv >= 1 ? m.lv : 1, gender: m.g === 'female' ? 'female' : 'male' };
+  // a list the place does not hold is an empty one, kept as any list is: it is never rolled again that day
+  const no = stockNowhere(m.seat, m.s, place);
+  if (no) return { items: [], endless: [], floors: [], no };
   if (m.s.k === 'search') {
     // a kind the game does not search is no list; a find is taken, never bought, and its outcome rides beside it
     if (!Object.hasOwn(SEARCH_KINDS, m.s.sk)) throw new RangeError('search kind');
@@ -125,6 +129,32 @@ export function rollStock(m) {
   const yard = m.s.k === 'yard';
   const floors = list.map((it) => (m.s.k === 'house' ? 0 : shelfFloor(it, yard ? YARD_QUALITY : quality)));
   return { items: list, endless: yard ? list.map(() => true) : list.map(neverOut(type, m.s)), floors };
+}
+
+/**
+ * Why list `s` stands nowhere at `seat` by the game's files, or null where it may stand: a building's list under a
+ * type the files contradict, a shelf where the files stand no shop, a place past the building's own shelves or
+ * cupboards, and a search of a thing the dungeon does not hold there. A graveyard's search is of a stone. Where the
+ * files say nothing, the page's index stands within its kind's most (stockBook.js STOCK_KINDS).
+ * @param {string} seat @param {any} s @param {any} place the seat's place (actPlace.js)
+ */
+export function stockNowhere(seat, s, place) {
+  const holds = stockPlaceOf(seat);
+  // a building's type is the files' word only where they hold its block as the page stands it (stockPlaces.js)
+  const type = holds && Number.isSafeInteger(holds.shelves) ? (place?.building?.type ?? null) : null;
+  if ((s.k === 'shelf' || s.k === 'house' || s.k === 'guild') && type != null) {
+    if (s.bt !== type) return 'type';
+    if (s.k === 'shelf' && !isShop(type)) return 'shop';
+  }
+  if (s.k === 'search') {
+    if (s.gy === 1) return s.sk === 'tombstone' ? null : 'kind';
+    // the game searches nothing above ground but a graveyard's stones
+    if (!seat.startsWith('dungeon:')) return 'seat';
+  }
+  if (s.k === 'shelf' && Number.isSafeInteger(holds?.shelves) && s.i >= holds.shelves) return 'index';
+  if (s.k === 'house' && Number.isSafeInteger(holds?.cupboards) && s.i >= holds.cupboards) return 'index';
+  if (s.k === 'search' && Array.isArray(holds?.finds) && holds.finds[s.i] !== s.sk) return 'index';
+  return null;
 }
 
 /** The answer to a roll's body, as a judge's thread answers an act's. @param {any} m */

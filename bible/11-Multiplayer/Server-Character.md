@@ -929,6 +929,11 @@ save.
 
 Under `log` nothing is taken, and each rule that would have spoken is counted as `log-item-` and its name.
 
+**A piece taken back is told.** When the home's answer takes pieces back out of the lists, the player reads one HUD
+line (`src/systems/packRefusals.js`). It names the first piece, with its count for a stack, says how many more went,
+and gives the reason: the item law (`law`), gold the character did not have (`gold`), a piece that had left the pack
+(`gone`), one changed after it was put down (`changed`), one its giver never let go (`wait`), or no known source.
+
 **A round loosed is told.** Each real round a shot spends is out in the world, as a thing put down is. The game's
 one door for a shot's round (`inventory.js` `spendAmmoFor`) tells the pack watch (`shotTally.js` `noteLoosed`,
 `packWatch.js` `packLoosed`), which offers it to the home with its next read, the shots of one kind as one word.
@@ -976,10 +981,28 @@ frame. The home adds the seat the relay told, the character and its level, and a
 A piece that arrives in a pack is the character's once the stock gives it up (`server/src/homeStock.js`). Nothing
 is written: a restart stocks every place anew.
 
+**Each character's copy.** A shop's shelf and a stranger's cupboard are rolled once a day on the place's own dice,
+at the asking character's level and gender (`copiedSource`). Each character is handed its own copy of that roll, as
+each page once stocked its own. A piece bought or taken leaves that character's copy alone; nobody else's shelf
+changes. A copy keeps only its counts beside the roll, so a crowded shop stays light.
+
+**Bought at the door.** A piece bought just before the character steps out reaches the home after the relay told
+the leave. Its home keeps the buildings the character left in the last `STOCK_LEFT_MS` (`server/src/homeLeftRooms.js`).
+A shelf's or a cupboard's take that the newest seat cannot give up is asked of those, the newest first, with the gold
+the frame's other takes left. A search's find is never asked there.
+
+**What a place holds.** A page names a list by its place among the building's shelves, cupboards or searchable
+things. The stock reads those from the game's files (`game-server/src/stockPlaces.js`, `stockRolls.js`
+`stockNowhere`): a Bay building's shop shelves and cupboards as its interior build sorts them, and a dungeon's
+searchable things in its build's order. A list past them, of another kind, under a type the files contradict, or a
+shelf where the files stand no shop is an empty list. Above ground the game searches only a graveyard's stones. A
+block a town pack replaces (`packBlocks.js`), a place past the Bay and a graveyard's stones are not read: there the
+page's index stands within its kind's most. A guild's shelf asks no membership yet.
+
 | Kind | What it is | Whose | Named by |
 |---|---|---|---|
-| `shelf` | a shop's shelf, paid for | everyone's | the day |
-| `house` | a stranger's cupboard, taken | everyone's | the day |
+| `shelf` | a shop's shelf, paid for | each character's copy | the day |
+| `house` | a stranger's cupboard, taken | each character's copy | the day |
 | `guild` | a guild's shelf, paid for | each character's own | the day |
 | `yard` | a town's stable and wagon yard, never sold out | everyone's | the day |
 | `search` | what a search of a crate, a chest or a grave turns up, taken | each character's own | the search's period |
@@ -993,8 +1016,8 @@ time the searched thing rests. It is asked at any seat: a dungeon, a building, a
 **A find is its searcher's own.** The room hears nothing of a search the server answered (`searchFound`), so each
 of a party searches for itself, and no partymate's crate is locked by it. A take names its list (`search:<i>`) and
 only that list gives it up. A piece whose list the page lost is asked at the same seat with no name. Where no
-server stocks, the search is the page's own and the room's, as before. The kind of thing searched and its place
-among the room's are the page's word.
+server stocks, the search is the page's own and the room's, as before. In a Bay dungeon the kind of thing searched
+and its place among the room's are held to the dungeon's own (above); elsewhere they are the page's word.
 
 ## Steps
 

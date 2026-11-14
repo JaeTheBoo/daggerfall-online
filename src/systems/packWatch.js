@@ -22,6 +22,7 @@ import { isGoldPieces } from './inventory.js';
 import { stockOriginOf } from './stockLists.js';
 import { setShotLoosed } from './shotTally.js';
 import { standingPieces } from './standingPieces.js';
+import { tellRefused } from './packRefusals.js';
 
 /** How often the lists are read, and how many reads apart the held pieces' power is read. */
 export const PACK_WATCH_MS = 1_000;
@@ -377,6 +378,9 @@ export async function packRead() {
     return 0;
   }
   let taken = 0;
+  // the pieces the home took back out of the lists, told to the player in one line (packRefusals.js)
+  /** @type {{ it: any, n: number, no: string }[]} */
+  const refused = [];
   for (const a of Array.isArray(r.rs) ? r.rs : []) {
     const ask = asks.get(a?.i);
     if (!ask) continue;
@@ -390,6 +394,8 @@ export async function packRead() {
       w.stackWaits.delete(ask.key);
       w.stackPaying.delete(ask.key);
       settled(w, ask.pay ?? 0, a);
+      if (a.no && Number.isSafeInteger(a.most) && /** @type {number} */ (ask.n) > a.most)
+        refused.push({ it: as.find((s) => s.i === a.i)?.it, n: /** @type {number} */ (ask.n) - a.most, no: a.no });
       if (a.no && Number.isSafeInteger(a.most)) taken += heldTo(w.entity, ask.key, a.most);
       w.counts.set(ask.key, a.no ? Math.max(0, a.most ?? 0) : /** @type {number} */ (ask.n));
       continue;
@@ -422,8 +428,10 @@ export async function packRead() {
       }
       taken += gone;
       if (gone > 0) settled(w, ask.pay ?? 0, a);
+      if (gone > 0) refused.push({ it: obj, n: 1, no: a.no });
     }
   }
+  tellRefused(refused);
   // the wear told is the home's now; a rise it refused comes back as the wear it holds, and the piece is set to it
   for (const [uid, c] of ws) w.wears.set(uid, c);
   for (const back of Array.isArray(r.ws) ? r.ws : []) {
