@@ -3715,8 +3715,13 @@
   "b02f8c804e0f": [
    "casual_cloak_hooded_skirted",
    "challenger_straps",
+   "sheath_bow_long_mithril",
+   "sheath_crossbow_iron_tower",
    "shirt_long_long_hem",
    "short_tunic",
+   "slung_shield_buckler_steel",
+   "slung_shield_kite_ebony",
+   "slung_shield_round_dwarven",
    "toga_drape"
   ]
  },
@@ -4635,6 +4640,8 @@
  "crouch_idle": {
   "2ac9913582e7": [
    "casual_cloak_hooded_skirted",
+   "dagger_steel_l",
+   "scabbard_dagger_steel",
    "toga_drape"
   ],
   "75f11f77f9fe": [
@@ -4947,7 +4954,6 @@
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
-   "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
    "scabbard_pistolet_l",
@@ -5480,7 +5486,6 @@
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
-   "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
    "scabbard_pistolet_l",
@@ -5703,6 +5708,8 @@
   ],
   "a3820ae6be25": [
    "casual_cloak_hooded_skirted",
+   "dagger_steel_l",
+   "scabbard_dagger_steel",
    "toga_drape"
   ]
  },
@@ -10782,7 +10789,6 @@
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
-   "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
    "scabbard_pistolet",
@@ -10997,6 +11003,7 @@
   ],
   "dbe018189fec": [
    "casual_cloak_hooded_skirted",
+   "scabbard_dagger_steel",
    "toga_drape"
   ]
  },
@@ -13292,7 +13299,6 @@
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
-   "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
    "scabbard_pistolet_l",
@@ -13515,6 +13521,8 @@
   ],
   "c4804f800aa5": [
    "casual_cloak_hooded_skirted",
+   "dagger_steel_l",
+   "scabbard_dagger_steel",
    "toga_drape"
   ]
  },
@@ -17969,6 +17977,8 @@
  "run": {
   "30bc6e933383": [
    "casual_cloak_hooded_skirted",
+   "dagger_steel_l",
+   "scabbard_dagger_steel",
    "toga_drape"
   ],
   "b904bbde61c4": [
@@ -18281,7 +18291,6 @@
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
-   "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
    "scabbard_pistolet_l",
@@ -20862,8 +20871,12 @@
   "3e19303bf16f": [
    "casual_cloak_hooded_skirted",
    "challenger_straps",
+   "dagger_steel_l",
+   "mace_adamantium",
+   "scabbard_dagger_steel",
    "shirt_long_long_hem",
    "short_tunic",
+   "sword_ebony",
    "toga_drape"
   ],
   "d52bdea9aef3": [
@@ -21080,7 +21093,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
@@ -21153,7 +21165,6 @@
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
-   "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
    "scabbard_pistolet_l",
@@ -21194,7 +21205,6 @@
    "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
-   "sword_ebony",
    "sword_elven",
    "sword_iron",
    "sword_l",
@@ -21310,6 +21320,7 @@
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
+   "dagger_steel_l",
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
@@ -21608,8 +21619,12 @@
   "0b4c697011a1": [
    "casual_cloak_hooded_skirted",
    "challenger_straps",
+   "dagger_steel_l",
+   "mace_adamantium",
+   "scabbard_dagger_steel",
    "shirt_long_long_hem",
    "short_tunic",
+   "sword_ebony",
    "toga_drape"
   ],
   "e2d5a5f28a4a": [
@@ -21826,7 +21841,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
@@ -21899,7 +21913,6 @@
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
-   "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
    "scabbard_pistolet_l",
@@ -21940,7 +21953,6 @@
    "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
-   "sword_ebony",
    "sword_elven",
    "sword_iron",
    "sword_l",
