@@ -742,3 +742,26 @@ test('home events: a spell bought or made, or a level gained, asks the seat that
   moved((save) => Object.assign(save, { level: (save.level ?? 1) + 1, maxHealth: (save.maxHealth ?? 0) + 9 }));
   assert.equal(await asked(), SEAT_A, 'a level gained asks it');
 });
+
+test("home events: the worn set the playing seat's room judged is laid on the save the home holds, and over the page's next checkpoint", async () => {
+  const { env, player, seat, ck } = await stood();
+  const blade = (templateIndex, more = {}) => ({ group: 'Weapons', templateIndex, material: 1, currentCondition: 100, maxCondition: 100, stackCount: 1, ...more });
+  const a = await player('Brenna', freshSave({ name: 'Brenna', items: [blade(120, { equipSlot: 19, uid: '00000000000000a1' }), blade(113, { uid: '00000000000000b2' })] }));
+  const { home, ws } = await seat(a);
+  const SEAT_A = '00000000000000aa';
+  const key = await importGsPassKey(PASS_KEY);
+  const T = Date.now() - 30_000;
+  const f = { ci: a.character, s: home.held.player, seat: SEAT_A, at: T + 1000 };
+  const headers = { [GS_REC_SIG_HEADER]: await sealGsRec(key, f) };
+  assert.equal((await (await gsRecDoor(new Request(`https://relay${GS_REC_PATH}`, { method: 'POST', headers, body: JSON.stringify(f) }), env)).json()).seat, SEAT_A);
+  const blades = () => JSON.parse(home.held.save).items.filter((it) => it.group === 'Weapons');
+  const [sword, dagger] = blades();
+  const pageSave = JSON.parse(home.held.save);
+  await home._events(P, [{ s: 1, ci: a.character, k: 'wear', worn: [[dagger.uid, 19]], n: SEAT_A }]);
+  assert.deepEqual(blades().map((it) => it.equipSlot ?? null), [null, 19], 'the dagger in the hand, the sword in the pack');
+  assert.equal(home.held.dirty, true, 'and a save is due');
+  await ck(home, ws, 1, pageSave);
+  assert.deepEqual(blades().map((it) => it.equipSlot ?? null), [null, 19], "a checkpoint the page took before is laid over by the server's set");
+  await home._events(P, [{ s: 2, ci: a.character, k: 'wear', worn: [[sword.uid, 19]], n: '00000000000000bb' }]);
+  assert.deepEqual(blades().map((it) => it.equipSlot ?? null), [null, 19], 'a seat that does not play the character says nothing of what it wears');
+});

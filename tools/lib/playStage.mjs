@@ -84,7 +84,8 @@ const PLAIN_LINES = [/^left: /, /^rooms \d+ ticks /, /^rest: .* asked for an enc
  * A character's save, as a page writes one: a fighter of `level` with `health`, every skill at `skill` and the six
  * schools at `magic`, the spells of SPELLS.STD named by `spells` and a Resurrection in its book, a blade in its
  * hand, and what `kit` names in its pack: `bow` and `arrows`, `potions` by recipe name, `ring` a stock spell's
- * index a worn ring casts while held.
+ * index a worn ring casts while held, `pack` pieces of its own, carried and not worn. `ids` gives each piece an id,
+ * as its home names a piece.
  */
 export async function characterSave(arena2, { name, kind = null, level = 10, health = kind ? null : 300, skill = 70, magic = kind ? null : 100, spells = [], resurrect = false, kit = {} }) {
   const { spellsByIndex } = await magicFiles({ arena2 });
@@ -115,14 +116,23 @@ export async function characterSave(arena2, { name, kind = null, level = 10, hea
   if (kit.bow) e.items.push(createWeapon(WEAPONS.Long_Bow, 2, () => 0.5));
   if (kit.arrows) e.items.push(Object.assign(createWeapon(WEAPONS.Arrow, 0, () => 0.5), { stackCount: kit.arrows }));
   for (const [potion, n] of Object.entries(kit.potions ?? {})) e.items.push({ group: 'UselessItems1', templateIndex: TEMPLATES.Glass_Bottle, stackCount: n, potionRecipeKey: recipeOf(potion) });
+  for (const piece of kit.pack ?? []) e.items.push(structuredClone(piece));
   equipItem(e, blade, EQUIP_SLOTS.RightHand);
   if (kit.ring != null) {
     const ring = Object.assign(mintCondition({ group: 'Jewellery', templateIndex: 135, name: 'Ring', flags: 0 }), { enchantments: [{ type: ENCHANTMENT_TYPES.CastWhenHeld, param: kit.ring }] });
     e.items.push(ring);
     equipItem(e, ring);
   }
+  if (kit.ids) e.items.forEach((it, k) => (it.uid ??= pieceId(name, k)));
   return JSON.stringify(snapshotPlayer(e, { classicMinutes: e.classicMinutes }));
 }
+
+/** A piece's id as a home gives one, the same each run: the character's name and the piece's place in its pack. */
+export const pieceId = (name, k) => {
+  let h = 0x811c9dc5;
+  for (const c of `${name}:${k}`) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193) >>> 0;
+  return `${h.toString(16).padStart(8, '0')}${(k + 1).toString(16).padStart(8, '0')}`;
+};
 
 /** Flat ground at height 0, `reach` metres round the origin: a cell's ground, where the server has none. */
 function flatGround(reach = 20_000) {

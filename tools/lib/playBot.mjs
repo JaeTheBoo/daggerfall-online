@@ -23,6 +23,9 @@ import { potionBundle } from '../../src/systems/potions.js';
 import { RESURRECT_HEALTH_PCT } from '../../src/systems/resurrect.js';
 import { unmodelled, jumpBase, SEND_MS, LED_BODY_MS } from '../../src/scenes/gsShadowHost.js';
 import { floorLanding } from '../../src/player/enterExit.js';
+import { wornOf, wornKey, wornPieces, layWorn, unnamedSlots } from '../../src/systems/wearLaw.js';
+import { readGsWorn, readGsKit, GS_WEAR_N_MAX } from '../../src/net/gsWear.js';
+import { WEAR_WAIT_MS } from '../../game-server/src/seatWear.js';
 import { gsSheetOf } from '../../src/net/gsSheet.js';
 
 /** How the bot plays: its paces in milliseconds and its reaches in metres. Each is inside what an honest page does. */
@@ -113,6 +116,7 @@ export class PlayBot {
     this._vitals();
     this._fight();
     this._held();
+    this._wears();
   }
 
   // ─── the body ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -376,6 +380,8 @@ export class PlayBot {
     else if (t === 'gain') this._gain(frame, now);
     else if (t === 'stood') this._stood(frame, now);
     else if (t === 'loot') this._loot(frame, now);
+    else if (t === 'worn') this._worn(frame, now);
+    else if (t === 'kit') this._kit(frame, now);
     else if (t === 'flag') this.flags.push({ at: now, why: frame.why, metres: frame.metres });
     else if (t === 'fix' && this.enforce) {
       const fix = readFix(frame);
@@ -406,6 +412,11 @@ export class PlayBot {
     // the doors and platforms of the page's own copy go up at the welcome, as the shadow host sends them
     const records = this.ground.actions?.collectSaveData?.() ?? [];
     for (let i = 0; i < records.length; i += ACT_RECORDS_MAX) this._say({ t: 'act', a: records.slice(i, i + ACT_RECORDS_MAX) }, now);
+    // a new server holds what the page wears from its welcome: the worn set goes up afresh (scenes/gsWearHost.js)
+    this.wornSent = null;
+    this.wearOwed = null;
+    this.kits = new Map();
+    this.wear(now);
   }
 
   /**
@@ -845,6 +856,53 @@ export class PlayBot {
     this.swingAsks = 0;
   }
 
+  // ─── what it wears ────────────────────────────────────────────────────────────────────────────────────────────
+
+  _wears() {
+    /** The last worn set told, its number, the one owed an answer, the server's answers, and what it says each other
+     *  seat wears. */
+    this.wornSent = null;
+    this.wearQ = 0;
+    this.wearOwed = null;
+    this.wornAnswers = [];
+    this.kits = new Map();
+  }
+
+  /** The worn set told the server, as the page's wear host tells it: when it differs from the one told last. */
+  wear(now) {
+    const worn = wornOf(this.entity);
+    const keep = unnamedSlots(this.entity);
+    const key = wornKey(worn, keep);
+    if (key === this.wornSent) return false;
+    const q = (this.wearQ % GS_WEAR_N_MAX) + 1;
+    if (!this._say({ t: 'wear', q, worn, ...(keep.length ? { x: keep } : {}) }, now)) return false;
+    this.wearQ = q;
+    this.wornSent = key;
+    this.wearOwed = { q, at: now };
+    return true;
+  }
+
+  /** The server's answer to a set: a refusal of the latest is laid back as the server holds it, as the page does. */
+  _worn(frame, now) {
+    const a = readGsWorn(frame);
+    if (!a) return void this.unread.push({ at: now, f: frame });
+    this.wornAnswers.push({ at: now, ...a });
+    if (a.q === this.wearOwed?.q) this.wearOwed = null;
+    if (a.ok || a.q !== this.wearQ || !a.worn) return;
+    layWorn(this.entity, wornPieces(this.entity, a.worn));
+    this.wornSent = wornKey(wornOf(this.entity), unnamedSlots(this.entity));
+  }
+
+  /** What the server says the room's other characters wear, by relay id. */
+  _kit(frame, now) {
+    const list = readGsKit(frame);
+    if (!list) return void this.unread.push({ at: now, f: frame });
+    for (const { id, items } of list) {
+      if (items) this.kits.set(id, items);
+      else this.kits.delete(id);
+    }
+  }
+
   _heldByKey(key) {
     return key?.[0] === 'x' ? (this.heldById.get(Number(key.slice(1))) ?? null) : null;
   }
@@ -1167,6 +1225,8 @@ export class PlayBot {
       if (x.verdict?.no && !x.lost && !(fell != null && fell <= x.verdict.at + 500)) out.push(`swing ${q} at ${x.key} was refused while the foe stood`);
     }
     for (const [n, x] of this.shots) if (x.on && x.sent && !x.verdict && due(x, x.sentAt)) out.push(`shaft ${n} that met held foe ${x.key} had no verdict`);
+    // a worn set waits at most WEAR_WAIT_MS on its record before the server answers it
+    if (this.open && this.wearOwed && now - this.wearOwed.at >= WEAR_WAIT_MS + graceMs) out.push(`worn set ${this.wearOwed.q} had no answer`);
     for (const [n, c] of this.casts) {
       if (!c.verdict && due(c, c.sent)) out.push(`cast ${n} (${c.spell.name}) had no word`);
       if (c.verdict?.no && !c.lost) out.push(`cast ${n} (${c.spell.name}) was refused`);

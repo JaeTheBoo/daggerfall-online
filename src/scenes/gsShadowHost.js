@@ -21,6 +21,7 @@ import { createGsMagicHost } from './gsMagicHost.js';
 import { createGsLootHost } from './gsLootHost.js';
 import { createGsVitalsHost } from './gsVitalsHost.js';
 import { createGsLedHost } from './gsLedHost.js';
+import { createGsWearHost } from './gsWearHost.js';
 import { setCellsServed, setStoodRoom } from '../systems/ledDoor.js';
 import { createGsPassAsk } from './gsPassAsk.js';
 import { startCombatFeel } from './combatFeelHost.js';
@@ -159,6 +160,8 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
   /** When this room's seat was first told where the body stands: a foe is asked for a few server ticks after it. */
   let bodyAt = null;
   const led = createGsLedHost(modes, { send, selfId: () => session()?.id ?? null, frameOf: frameNow, now, log, bodyTold: () => bodyAt != null && now() - bodyAt >= LED_BODY_MS, lootLane: () => loot.lane, entity });
+  // what the player wears is the server's: each set told, a refused one laid back, the others worn as it holds them
+  const wear = createGsWearHost({ send, entity, session, now });
   log(`[gs] on: dungeons and buildings shadow on ${playUrl}`);
   // A staff member's /heal and /god go up as they are used: the server that counts this health takes no heal back
   // and holds its count under /god. It hears them only from a seat whose token names it staff.
@@ -209,6 +212,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
     loot.stop();
     vitals.stop();
     led.stop();
+    wear.stop();
     wsRoom = room;
     setStoodRoom(room);
     if (!room) return;
@@ -258,6 +262,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
           magic.welcome();
           bodyAt = null;
           led.welcome(frame.foes === true, room);
+          wear.welcome();
           // a new room's count knows nothing of a /god said before it
           if (staffPowers().god) send(staffFrame({ k: 'god', on: true }));
         } else if (frame.t === 'foes') {
@@ -279,6 +284,8 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
         else if (frame.t === 'fx') vitals.saw(frame, () => magic.rounds(frame));
         else if (frame.t === 'spell') magic.verdict(frame);
         else if (frame.t === 'calm') foes.calm(frame);
+        else if (frame.t === 'worn') wear.worn(frame);
+        else if (frame.t === 'kit') wear.kit(frame);
         else if (frame.t === 'flag') log(`[gs] flagged: ${frame.why} ${frame.metres} m at ${frame.at.join(', ')}`);
         // a record read after the welcome: the body runs on its stats from now (game-server/src/seatUnread.js)
         else if (frame.t === 'stats') held = frame.stats ?? held;
@@ -296,6 +303,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
         loot.stop();
         vitals.stop();
         led.stop();
+        wear.stop();
         if (e?.code === CLOSE_ROOM_SHUT && isCellRoom(room)) {
           // the server's reach stops at the doors: the open world's fights stay the page's, and it knocks no more
           log('[gs] the server does not run the open world here');
@@ -344,6 +352,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
     if (open) passAsk.pump(passOf(wsRoom));
     if (open) vitals.pump(now());
     if (open) led.pump(now());
+    if (open) wear.pump();
     if (open) feel?.pump(send);
     const frame = open ? frameNow() : null;
     if (!frame) {

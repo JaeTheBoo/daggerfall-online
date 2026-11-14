@@ -956,7 +956,8 @@ answer (`server/src/homeArrivals.js`): a bought piece, a body's piece the server
 another character gave. So the record the game server reads holds it, and the moved pack asks the seat to read
 again. A single piece goes in under its id, as the home holds it; never the page's word on its power. A stack goes
 in up to the room the home gave its kind, and that room is given back. A piece goes in worn by nothing: what is
-worn is the page's word until a checkpoint. The checkpoint that carries the piece finds it held and counts it once.
+worn is the game server's word (What is worn, below). The checkpoint that carries the piece finds it held and
+counts it once.
 
 Under `log` nothing is taken, and each rule that would have spoken is counted as `log-item-` and its name.
 
@@ -1003,6 +1004,28 @@ nothing proves answers `wait` from its first ask until `ARRIVAL_LATE_MS` have pa
 setting. The page keeps the piece and asks again each `PACK_WAIT_READS` reads. A grant heard in between makes it
 the home's own. After the wait it is refused as `source`, or counted under `log`. A wait is no rule's word: it is
 neither flagged nor logged, and it gives nothing.
+
+## What is worn
+
+**A worn set is the server's.** A page tells its game server each worn set as it changes, on the room's socket
+(`src/scenes/gsWearHost.js`, `wear`): each piece by its id with its slot, and the slots that hold a piece with no
+id yet (`x`). It looks again twice a second, so a piece worn before its home named it is told once named. The
+server judges the set on its own copy of the character (`src/systems/wearLaw.js` `wearVerdict`): each piece of the
+copy's pack, each in a slot its rule allows (`equip.js`), no piece beside one held in both hands, and nothing new
+that the class may not wear. A broken piece is the inventory's own refusal and is not judged here.
+
+**It is laid at once.** A set that passes is laid on the seat's sheet through the equip table's own act
+(`game-server/src/seatWear.js`), so its armour, attributes, resistances and held powers follow as on the page, and
+the next swing, shot and foe's blow read them. A slot named in `x` stays as the server holds it. The room's other
+seats are told what the character wears, read off the copy (`kit`), and draw it so. The home is told the set
+(`wear`, `homeFeed.js`) and lays it on the save it holds, over the page's next checkpoint and slice too
+(`_wornLaid`). Only the seat that plays the record is heard.
+
+**A piece the copy lacks waits.** A set naming a piece the copy does not hold yet, bought or taken a moment ago,
+waits while the record is read again each `WEAR_REREAD_MS`. Its home took the piece into its save when it came, so
+the next read finds it. Past `WEAR_WAIT_MS` the set is refused (`worn`, its reason and the server's set): the page
+lays the server's set back and shows one line. A seat with no realm character has no copy, and its sets are let go.
+A seat no relay's pass opened for (`seatPassGate.js`) waits too, and its room is told nothing of it until one opens.
 
 ## A place's stock
 
@@ -1093,7 +1116,8 @@ works out its own pace about once a second with the judge's formula (`src/system
 `src/systems/sheetWatch.js`). When it moved, the page tells the home a `sheet` frame: the pieces worn by their ids
 and the effects on the character (`src/net/realm/sheetSlice.js`). Both are the page's own fields, which its save
 brings anyway. The home lays the slice on the save it holds, reads the sky again and asks the judge at once. A save
-the page took before the slice is older than it, so the home lays the slice over that save too.
+the page took before the slice is older than it, so the home lays the slice over that save too. Where a game
+server judged what the character wears (What is worn), its set stands over the slice's.
 
 **The hold.** A step past its allowance is not counted at once. The room holds it for `STEP_GRACE_MS`, asks the
 home for the pace again (at most each `STEP_REASK_MS`) and judges the step again under the ceilings in force when
@@ -1426,6 +1450,12 @@ server's count of every slot (The skills the server keeps). The measure is read 
   alone, each character's in order. An `own` asked while a hello checks out. A raise and a pack moved by a
   checkpoint, the read asked and answered, and a copy kept with no read. A copy that holds no pupil state says so,
   and the feed hands that to the seat. A new seat's read and a quiet seat end the state at the home.
+- `src/systems/wearLaw.js` - the worn set: its slots, `wearVerdict`, `layWorn`. `src/net/gsWear.js` - `wear`, `worn`
+  and `kit`. `game-server/src/seatWear.js` - the seat's wear: judged, laid, waited on, told. `src/scenes/gsWearHost.js`
+  - the page's side. `test/systems/wearlaw.test.js`, `test/scenes/gswearhost.test.js` and
+  `test/tooling/playwear.test.js` - the law, the host, and bots on a real server: a blade, plate and an amulet worn at
+  once, the next blow, another player told, a bought piece, a made-up piece refused. `charhome_events.test.js` - the
+  set laid on the save and over a checkpoint, and another seat's let be. Mutants: `tools/mutants/equip.json`.
 - `test/server/charhome_record.test.js` - over the real vault: the record door's answers and refusals, a revision not
   sent twice, and the game server's read from the home, from the service, and in a player's house. A read the page
   forged names no seat, and a sealed one needs no token. A seat's read again, with no token.

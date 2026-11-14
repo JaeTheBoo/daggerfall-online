@@ -132,3 +132,16 @@ test('home feed: off with no URL, no key or a key that is none, and says so once
     assert.deepEqual(said, ['home feed: off (no GS_GRANT_KEY or GS_HOME_URL): the homes hear nothing from this server']);
   }
 });
+
+test('home feed: a worn set goes with its seat, copied at its push, to the door its home reads', async (t) => {
+  const d = await door();
+  const feed = feedOn(d);
+  t.after(() => feed.close(10));
+  const N = '0123456789abcdef';
+  const worn = [['00000000000000a1', 19], ['00000000000000b2', 4]];
+  feed.push({ ci: CI, k: 'wear', worn, n: N, extra: 'dropped' });
+  worn[0][1] = 21;
+  await feed.flush();
+  assert.deepEqual(d.batches[0].evs, [{ s: 1, ci: CI, k: 'wear', worn: [['00000000000000a1', 19], ['00000000000000b2', 4]], n: N }]);
+  assert.ok(d.batches[0].evs.every(gsEvValid));
+});

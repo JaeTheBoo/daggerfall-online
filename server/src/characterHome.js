@@ -58,7 +58,7 @@ import { questBookHeld, clockQuested, questsReady, questAskOf, askQuestRoll, que
 import { questFrameOk, questBookSeeded, questTaken, questEnded, takeRefused } from '../../src/net/realm/questBook.js';
 import { askPace } from './homePace.js';
 import { skillsHeldBy, skillsSaid, relayedUses, renownKills } from './homeSkills.js';
-import { sheetFrameOk, sheetApplied } from '../../src/net/realm/sheetSlice.js';
+import { sheetFrameOk, sheetApplied, wornApplied } from '../../src/net/realm/sheetSlice.js';
 import { PACE_ASK_MS } from '../../src/net/realm/stepLaw.js';
 import { landFrameOk, portalFrameOk, leapBound, leapFell } from '../../src/net/realm/leapLaw.js';
 import { leapBookHeld, clockLeapt, clockJourneyed, landingPixel, landed, anchorLooked, stonesOut } from './homeLeap.js';
@@ -542,6 +542,8 @@ export class Character {
     this.pace = { text: null, firm: null, mps: null, at: -Infinity, busy: false, wanted: -Infinity, firmAt: -Infinity };
     /** @type {{ n: number, worn: [string, number][], fx: any[] } | null} the slice of its sheet the page told last (sheetSlice.js), with the count of the save it was told after: laid again over a save taken before it */
     this.sliceSaid = null;
+    /** @type {{ h: any, worn: [string, number][] } | null} the worn set a game server judged last for the character held (`h`) */
+    this.wornSaid = null;
     /** @type {Promise<unknown>} the landings the rooms told, judged one at a time in the order they came (leapLaw.js) */
     this.landing = Promise.resolve();
     /** @type {{ h: any, at: number } | null} when the home last heard where the character it holds stands */
@@ -1783,10 +1785,14 @@ export class Character {
       let pieces = 0;
       // the levels of the foes the game server credited this character with killing, for its Renown (homeSkills.js)
       const kills = [];
+      /** @type {any} the last worn set a room judged, laid on the save once the batch is in */
+      let wear = null;
       this._readNow(h);
       for (const ev of fresh) {
         // a use from a seat that no longer reads the record, a join, a leave and a pupil state move no value
         if (seatEventTakes(o, ev)) {
+          // only the seat that plays the record says what it wears: a socket left behind does not
+          if (ev.k === 'wear' && (!o.seat || ev.n === o.seat.n)) wear = ev;
           applyOwn(o.own, ev, undefined, o.read);
           if (ev.k === 'use') this._pendUses(h, o, ev, u);
           // loot's coin waits in the copy, as the uses do, until a fold writes it into the save
@@ -1799,6 +1805,7 @@ export class Character {
         o.n[ev.k] = (o.n[ev.k] ?? 0) + 1;
       }
       if (fresh.length) o.at[producer] = fresh[fresh.length - 1].s;
+      if (wear) this._wornLaid(h, wear.worn);
       o.pc += c;
       const ch = { ...(Object.keys(u).length ? { u } : {}), ...(c ? { c } : {}) };
       const told = Object.keys(ch).length ? this._change(o, ch) : null;
@@ -2035,6 +2042,8 @@ export class Character {
     // a slice the page told after it took this save is newer than the save's own worn pieces and effects
     if (this.sliceSaid && m.n <= this.sliceSaid.n) this._sliceLaid(h, this.sliceSaid);
     else this.sliceSaid = null;
+    // and the worn set a game server judged last is newer than any save the page took
+    if (this.wornSaid?.h === h) this._wornLaid(h, this.wornSaid.worn);
     this._keptSaid(h, merged.kept);
     // the tile's level, class and race are the kept save's, so the vault's row never takes the page's word for them
     if (m.summary && typeof m.summary === 'object') h.summary = summaryOwned(m.summary, save);
@@ -2493,6 +2502,24 @@ export class Character {
   _sliceLaid(h, slice) {
     const save = parsed(h.save);
     if (!save || typeof save !== 'object' || Array.isArray(save) || !sheetApplied(save, slice)) return false;
+    // the page's slice says what it wears, but what the game server judged it wears stands
+    if (this.wornSaid?.h === h) wornApplied(save, this.wornSaid.worn);
+    h.save = JSON.stringify(save);
+    this._sheetSet(h.save, save);
+    h.dirty = true;
+    h.due ??= Date.now() + HOME_FLUSH_LATER_MS;
+    return true;
+  }
+
+  /**
+   * The worn set a game server judged (game-server/src/seatWear.js) laid on the save held, and kept to lay again over
+   * the page's saves and slices: the server's word on what is worn is newer than either. Answers whether it moved.
+   * @param {any} h @param {[string, number][]} worn
+   */
+  _wornLaid(h, worn) {
+    this.wornSaid = { h, worn };
+    const save = parsed(h.save);
+    if (!save || typeof save !== 'object' || Array.isArray(save) || !wornApplied(save, worn)) return false;
     h.save = JSON.stringify(save);
     this._sheetSet(h.save, save);
     h.dirty = true;

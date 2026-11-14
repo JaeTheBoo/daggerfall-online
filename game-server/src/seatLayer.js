@@ -5,6 +5,7 @@
 // and the sky its read carried (character.js wearSky), so the most it allows a seat is the most its page can show.
 import { setRenownLayer } from '../../src/systems/renownLayer.js';
 import { firmamentLayer } from '../../src/systems/firmamentPowers.js';
+import { wornAgain } from './seatWear.js';
 
 /** The Renown a token signs for its character, or null where it signs none: the layer is then off, as on its page. */
 export const layerLevel = (who) => (Number.isSafeInteger(who?.lv) && who.lv >= 1 ? who.lv : null);
@@ -21,4 +22,6 @@ export function wearLayer(seat) {
   setRenownLayer(sheet, Number.isSafeInteger(seat.renown) ? seat.renown : null);
   // the sky's health, magicka and Endurance ride the same layer, read off the sky the sheet plays under
   firmamentLayer(sheet);
+  // a sheet read afresh wears what the server holds the seat wears now
+  wornAgain(seat);
 }

@@ -134,6 +134,11 @@ the pack does not hold, a bow, a hit that names nothing and a seat with no recor
 bare hand is a fist, or the wraps that hand holds. A pair's off hand rolls with its own piece, so its own strike
 spells, and the off hand's share.
 
+**The worn hand.** Once the server holds what the seat wears (Server-Character.md, What is worn), a named piece is
+looked for among the pieces its page last put in the hands, and a shot's bow too (`shots.js` `shotBow`). So a bow
+in the left beside a blade, as Bow Left Hand With Switching holds them, stays in hand. While the page holds a piece
+with no id in a hand, the record's pack stands.
+
 **The swing's terms.** The roll takes the page's own swing options (`game-server/src/seatSwing.js`), each held to
 what the server knows. The `hit` names the swing's way (`sw`, a place in `GS_SWING_WAYS`), a pair's off hand
 (`oh`), and a technique (`tc`) with its press's number (`tu`), sent by `src/net/gsSwingTerms.js`. The backstab is
@@ -2207,7 +2212,7 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - `game-server/src/seatUnread.js` - `unreadStats` and `holdUnread`: a seat with no record, on the stock body's stats
   and out of the fight, asked again until its record is read.
 - `game-server/src/seatHand.js` - `handWeapon`: the piece of the record's pack a melee blow names, else the record's
-  right hand.
+  right hand; the sheet's hands alone once the server holds the seat's worn set (`seatWear.js` `wornHands`).
 - `game-server/src/seatLayer.js` - `wearLayer`: the online layer's health and magicka on a record's sheet, the sky's
   among them.
 - `src/net/gsSheet.js` - the hello's `sheet`: `gsSheetOf`, the client's claim, and `readGsSheet`.

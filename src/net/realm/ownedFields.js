@@ -11,6 +11,8 @@ import { ownUsesOf } from './ownUses.js';
 import { ownReadTakes } from './ownRead.js';
 import { countGold } from './homeChange.js';
 import { eventKillFieldsOk } from '../eventKillLaw.js';
+import { wornListOk } from './sheetSlice.js';
+import { seatNonceOk } from './ownSeats.js';
 
 /** The copy's shape; a stored copy of another is read again from the record. */
 export const OWN_V = 2;
@@ -22,8 +24,9 @@ export const OWN_MODES = Object.freeze(['page', 'measure', 'server']);
 /** The groups `server` may name, where the server's own count is the value: the skills (saveOwners.js holdAllSkills). */
 export const OWN_SERVER_GROUPS = Object.freeze(['skills']);
 /** The events the game server sends: a loot take, skill uses it saw, a kill it credited, a death it called, and who
- *  plays the character (ownSeats.js). */
-export const OWN_EVENT_KINDS = Object.freeze(['loot', 'use', 'kill', 'death', ...SEAT_EVENT_KINDS]);
+ *  plays the character (ownSeats.js). A worn set it judged (`wear`) moves no value of the copy: its home lays it on the
+ *  save it holds (server/src/characterHome.js). */
+export const OWN_EVENT_KINDS = Object.freeze(['loot', 'use', 'kill', 'death', ...SEAT_EVENT_KINDS, 'wear']);
 /** The most differences one comparison lists in a group; past it the group says how many more. */
 export const OWN_DIFF_MAX = 64;
 /**
@@ -172,6 +175,8 @@ export function ownEventValid(ev) {
   }
   if (ev.k === 'kill') return whole(ev.t) && whole(ev.l) && eventKillFieldsOk(ev);
   if (SEAT_EVENT_KINDS.includes(ev.k)) return seatEventValid(ev);
+  // the set the seat wears now, by its pieces' ids, and the seat that wore it
+  if (ev.k === 'wear') return wornListOk(ev.worn) && seatNonceOk(ev.n);
   return true;
 }
 

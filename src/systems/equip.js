@@ -247,8 +247,17 @@ export const isBrokenItem = (item) => item?.currentCondition != null && item.cur
  *  lets it (mayHold) - the enhanced pack's drop on a hand's panel. DFU's EquipItem has no
  *  target: GetEquipSlot takes the first open hand, else the right. */
 export function equipItem(entity, item, hand = null) {
-  const slots = equipTableOf(entity);
   const slot = hand == null ? getEquipSlot(entity, item) : mayHold(item, hand) ? hand : EQUIP_SLOTS.None;   // computed ONCE up front (the DFU order)
+  return wearIn(entity, item, slot);
+}
+
+/** EquipItem with its slot named: the piece in exactly `slot`, which the caller has judged lawful for it
+ *  (systems/wearLaw.js wearSlots). A worn set told slot by slot is laid so, on the server's sheet and on its page. */
+export const equipItemAt = (entity, item, slot) => wearIn(entity, item, slot);
+
+/** EquipItem's act once its slot is fixed: the leavers out, the piece in, the hooks told. */
+function wearIn(entity, item, slot) {
+  const slots = equipTableOf(entity);
   if (slot === EQUIP_SLOTS.None) return null;
   if (item.group === 'Weapons' && item.templateIndex === WEAPONS.Arrow) return null;   // cannot equip arrows
   // AUDIT 63 F23: NO condition gate here. ItemEquipTable.cs:94-154
