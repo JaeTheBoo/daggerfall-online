@@ -321,6 +321,8 @@ export class RoomVitals {
     const ev = Math.floor(Math.random() * 0x100000000);
     const blow = { w: 0, d, raw, foe: `${f?.enc ? 'e' : 'f'}${f?.i}`, at: nowMs, hp: L.hp, max: L.max, ev, claimed: false };
     blow.kind = spell ? `spell of a ${foeWord(f)}` : foeWord(f);
+    // a spell's blow says so: the guards that answer a foe's blow alone are not allowed on it (seatGuards.js)
+    blow.spell = spell === true;
     L.hp -= d;
     L.harmedAt = nowMs;
     blow.w = this._word(L, -d);

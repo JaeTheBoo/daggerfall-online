@@ -772,12 +772,12 @@ function harmSaid(/** @type {any} */ frame) {
 /**
  * An `fx` frame as the client takes it: a round the server ran on what a foe's spell left on this player. `l` is what
  * lingers now, `f`, `m` and `dmg` the fatigue, magicka and health the round took, `w` and `ev` the health's word and
- * its door's seed. Null for anything malformed.
+ * its door's seed. A health of nought takes none, and the list is still read. Null for anything malformed.
  * @returns {{ l: number[][], f: number, m: number, dmg: number, w?: number, ev?: number }|null}
  */
 export function readGsFx(/** @type {any} */ frame) {
   if (!frame || !lingerList(frame.l) || !poolTaken(frame.f) || !poolTaken(frame.m)) return null;
-  if (frame.dmg != null && !(count(frame.dmg) && frame.dmg >= 1 && frame.dmg <= GS_HIT_DMG_MAX)) return null;
+  if (frame.dmg != null && !(count(frame.dmg) && frame.dmg <= GS_HIT_DMG_MAX)) return null;
   if (frame.w != null && !(count(frame.w) && frame.w < VIT_WORD_MAX)) return null;
   if (frame.ev != null && !uint32(frame.ev)) return null;
   const word = { ...(frame.w != null ? { w: frame.w } : {}), ...(frame.ev != null ? { ev: frame.ev } : {}) };

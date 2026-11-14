@@ -118,6 +118,8 @@ export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, lo
     const vt = served && hello.vt === 1 ? { vt: 1 } : {};
     seat.send({ t: 'welcome', room: roomKey, id: seat.rid ?? null, hz: SIM_TICK_HZ, tick: room.tick, built: !!(level?.dungeon || level?.interior), stats, rt: 1, ...(level?.field ? { led: 1 } : {}), ...(enforce ? { enforce: true } : {}), ...(served ? { foes: true, loot: room.foes.key, ...(seat.lootServed ? { lb: 1 } : {}), ...vt } : {}) });
     if (served) room.foes.loot?.welcome(seat);
+    // the wards the server judged in the room the character left stand in this one (seatMagic.js)
+    if (served) room.foes.spells?.magic?.arrive(seat, room.foes.wallMs(), clock());
     if (served) room.foes.spells?.magic?.welcomed(seat);
     // The marks of the files this room was built from: a page whose copies differ says so (`gfx`, below).
     const marks = fileMarksOf(level?.arena2);
@@ -336,6 +338,8 @@ export function seatLeave(rooms, seat, nowMs, log) {
   const foes = rooms.get(seat.roomKey)?.foes;
   // a led foe is its page's to move: with its seat gone it is nobody's
   foes?.ledLeft(seat, (rooms.get(seat.roomKey)?.players.size ?? 0) <= 1);
+  // the wards the server judged on the seat go with its character to the room it sits in next
+  foes?.spells?.magic?.park(seat, foes.wallMs());
   rooms.leave(seat.roomKey, seat, nowMs);
   sendUses(seat, nowMs, true);
   seatLeft(seat);

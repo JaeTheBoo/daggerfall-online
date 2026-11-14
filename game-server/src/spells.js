@@ -260,7 +260,12 @@ export class RoomSpells {
     // a cast the seat's magicka count cannot pay for is refused where the server holds the count: it lands nothing
     if (!item && !this.room.vitals.affords(seat, 'm', calculateCastCost(spell, seat.sheet, { online: true }).sp, nowMs)) return this._refuse(s, 'no magicka');
     // a seat the server holds silenced casts nothing that costs magicka, as its page's own rule has it
-    if (!item && this.magic?.silenced(seat)) return this._refuse(s, 'silenced');
+    if (!item && this.magic?.silenced(seat)) {
+      // its page cast through a silence it does not show: what lingers is said again before the refusal, so the
+      // page knows why and holds its next cast itself
+      this.magic.welcomed(seat);
+      return this._refuse(s, 'silenced');
+    }
     const worn = s.worn;
     const token = { cost: item ? this._use(seat, s, item) : this._spend(seat, spell, nowMs) };
     // the cast's number rides its token to each landing, for the landing's word to its seat
@@ -294,7 +299,9 @@ export class RoomSpells {
       return { landed: struck.length };
     }
     if (!ranged) return this._refuse(s, 'no range');
-    if (!this.flight?.spell) return { flew: false };
+    // A cell and a building have no ground of the server's to fly a missile over. Its page flies it, and says whom
+    // it reached: a mate by `gift`, a held foe by `on`.
+    if (!this.flight?.spell || !this._hasGround()) return { flew: false };
     const shot = { n: cast.n, spell, level, place, token, from: eye, dir: cast.d };
     return { flew: !!this.flight.spell({ seat, shot, land: (hit) => this.landAt(seat, shot, hit) }) };
   }
@@ -434,6 +441,11 @@ export class RoomSpells {
   _unheld(seat, state) {
     if (state.unheld++ === 0) this.room.log(`spells: ${seat.name ?? '?'} in ${this.room.key} cast from an item its record does not hold`);
     return this._refuse(state, 'an item its record does not hold');
+  }
+
+  /** Whether the room is one the server laid out, and so has the ground a missile flies over: a dungeon. */
+  _hasGround() {
+    return this.room.level?.dungeon?.blocks?.length > 0;
   }
 
   /** The eye a cast leaves from: the client's when it stands near the believed body's with no wall between, else the believed body's. */
@@ -671,10 +683,15 @@ export class RoomSpells {
     };
   }
 
-  /** A caster's choice, made in its tactics scope after its attack steps, as the client's frame makes it: at the seat it hunts. */
+  /**
+   * A caster's choice, made in its tactics scope after its attack steps, as the client's frame makes it: at the seat
+   * it hunts. The chooser casts no spell whose effects all stand on its target already. Where the server lands a
+   * foe's spell that target is the seat's live one (seatMagic.js), so a hold the server keeps is not cast again.
+   */
   decide(f, body, dt) {
     body.seat.sheet ??= stockSheet();
-    const dec = f.caster.update(dt, f.ai, f.attack, body.feet, body.seat.sheet);
+    const target = this.magic ? this.magic.of(body.seat, this.room.nowMs).target : body.seat.sheet;
+    const dec = f.caster.update(dt, f.ai, f.attack, body.feet, target);
     if (dec) this._foeCast(f, dec.spell, body.seat);
   }
 
@@ -736,7 +753,7 @@ export class RoomSpells {
    * A foe's spell the server lands itself (seatMagic.js): a reflected one turns on its caster at once, with no word
    * asked of the page. Otherwise it lands on the seat's target, and what it took comes off the room's count: the
    * health as a blow, with its word and its seed, the magicka and the fatigue from the pools. The `harm` frame says
-   * all of it (`dmg`, `sv`), and the page shows it.
+   * all of it (`dmg`, `sv`), and the page shows it. A spell the seat absorbed gives it magicka by a `gain` after.
    */
   _landed(seat, f, spell, reflected, nowMs) {
     const sinks = this._sinks(f, null, f.entity, spell.element ?? null);
@@ -755,6 +772,9 @@ export class RoomSpells {
     }
     this._hold(f, null);
     seat.send?.(frame);
+    // what a Spell Absorption gave back follows as a `gain`: the count is credited it, and the page restores it
+    const back = this.magic.absorbed(seat);
+    if (back > 0) this._gain(seat, { health: 0, fatigue: 0, magicka: back, rider: null, riderN: 0 });
   }
 
   /**

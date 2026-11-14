@@ -463,6 +463,14 @@ What a claim keeps goes back on the count, never more than the blow took. A save
 it leaves, and a save's heal is credited. A claim past its bound sticks, as does one of a blow the count never rolled
 or claimed already. It is counted, the first is logged, and the leave line names them (claims past the record).
 
+**A spell's claims.** A foe's spell the server landed is no blow of the struck tail's, so the page marks its hurt
+(`withServedHurt`, from `landServed` and `roundServed`) and the door traces it as it traces a blow. The count marks
+the blow a spell's (`blow.spell`), and `allow` holds its claims to what the door asks of any hurt: the loot's Last
+Stand and Unyielding; the sets' Unbroken, Hold the Line, Iron Hide's ward and the Reprieve's points; a Shield; a
+death save and the mercy. An evasion, Hex, Bedrock, Bulwark, Dawnward, the Raven, Gearward and the paths' lighter
+blows answer a foe's blow alone, and a spell raises no Reprieve. The server sees only the most a Shield's cast
+could roll, so it cannot count the pool itself: the claim says what the pool kept.
+
 **On trust.** The server cannot see a window only the client keeps: the juggernaut's and the brawler's lighter blows
 after their strike, the warden's Living Aegis and the Phantom Strike's. It takes each as open, and holds its claim to
 its share or its chance. The Firmament's tree is the account's, which the server never reads, so a Firmament claim
@@ -497,6 +505,13 @@ comes in the cast's `a`. A release whose touch, area or missile reached mates se
 seat's last `GIFTS_KEPT` releases made only of gifts for `GIFT_WINDOW_MS`, a missile's whole flight and a frame's lag.
 Each mate is credited once a release, if it stands within `VIT_ALLY_M` of where the release left, plus the missile's
 flight so far. An area of gifts lands on its caster too, so the server credits the caster at the cast.
+
+**Where a gift is told.** A page tells a gift wherever the server counts health: a dungeon, a building and a cell
+(`gsMagicHost.js` `counts`). In a cell and a building a release made only of gifts is told at any range (`given`).
+The server flies no missile there, since it has no ground to fly one over (`_hasGround`): the page flies it and
+names the mates it reached, and such a missile lands on no held foe. The server finds a mate by its relay id among
+the bodies its last step saw, which it keeps in a room with no foe as well (`RoomFoes.step`). A seat with no relay
+id is found by no gift, and its heal is then a rise with no cause.
 
 **Potions.** A declared health potion pays `potionHealAt` at the signed level. The potions the record holds and the
 ones the room granted (Loot) pay at once. Past them, one each `PVP_VITALS.potionMs` pays, and the first is logged.
@@ -891,6 +906,12 @@ spell, so every client plays the cast. Where it lands:
 
 A monster hit's spell rider comes on the melee `harm` frame, in `mh`.
 
+**What a foe will not cast again.** The chooser casts no spell whose effects all stand on its target already
+(`effectsAlreadyOnTarget`), as DFU's does. Under `GS_FOE_SPELLS=server` its target is the seat's live one
+(`RoomSpells.decide`, `SeatMagic.of`), so a foe casts no Paralysis, Sleep or Silence at a seat the server holds
+under one, and the hold runs out its rounds. Under `page` the server holds nothing on a seat, and the chooser reads
+the record's sheet.
+
 **Who rolls a foe's spell on a player.** `GS_FOE_SPELLS` says (`FOE_SPELL_MODES`, `foeSpellsFromEnv`): `page`, the
 default, or `server`. Any other value stops the server's start. Under `page` the player's client lands it, on its
 own player. The server decides the spell, the moment and the reach, and spends the foe's magicka. The client lands
@@ -902,7 +923,9 @@ Each seat has a target: its sheet, with a list of effects of its own. `applySpel
 so the save, the magnitude and what lingers are the server's. Health comes off the count as a blow does, with a
 word and a seed, scaled once, by its caster (`RoomVitals.harm`). Magicka and fatigue come off the count's pools. A
 Transfer gives its caster its share on the server. A spell the server reflected lands on its foe at once, and no
-`reflect` is asked.
+`reflect` is asked. A spell the seat absorbed gives it magicka: the room reads what the chain gave
+(`SeatMagic.absorbed`) and sends it as a `gain` after the `harm`, credited to the count, and the page says the
+line from the frame's word (`landServed`).
 
 **The wards the server sees.** A foe's spell meets only what stands on the seat's target: Spell Resistance, Spell
 Absorption, an elemental resistance and Free Action, from five sources. A bottle of the seat's pack is the fifth
@@ -926,10 +949,24 @@ before the word comes still shows the bottle that left.
 
 **What lingers.** A paralysis, a silence and a fatigue drain stay on the target and run in the room's rounds
 (`SeatMagic.step`, `ROUND_MS`). Each round's drain comes off the count, and an `fx` frame tells the seat what it
-took and what lingers now (`GS_LINGER`). A paralysed seat's blow and shot are refused. Its replayed frames carry no
+took and what lingers now (`GS_LINGER`). Health is told in whole points: a round's fraction is carried to the next
+(`_tell`), and no frame names a health of nought. A paralysed seat's blow and shot are refused. Its replayed frames carry no
 input (`MovementShadow.held`), and its free batch is held to `AHEAD_FLAG_M`. A silenced seat's cast that costs
 magicka is refused. A paralysis a Free Action keeps off is not said. A death ends what lingers and leaves the wards
-(`died`). Nothing is carried to the next room.
+(`died`). A hold is not carried to the next room.
+
+**A ward goes with its character.** A ward the server judged (a self cast, a mate's gift, a bottle) leaves the
+room with its seat (`SeatMagic.park`, from `seatLeave`) and stands in the room the character sits in next
+(`arrive`, at the welcome), less the rounds the way took on the wall clock. It rides the character's carries
+(`seatEvents.js`), which the room table keeps between seats and the pool hands from thread to thread. So a Free
+Action drunk before a dungeon's door counts inside it. A saved ward and a worn piece's are read from the record
+again. A seat with no carries keeps its wards in the room.
+
+**What a player reads of a silence.** A silence says its line as it begins: the page says it when a landing's
+list first names one (`landServed`), as a rolled landing does, and says nothing again for one that stands. The
+page's own gate then holds each cast and says the line. A cast that reaches the server through a silence its page
+does not show is refused, and the server first says again what lingers (`welcomed`). So the page's word of that
+refusal is the silence's line, not the fizzle's (`gsMagicHost.js` `verdict`), and its gate holds the next cast.
 
 **A hold's grace.** The page hears of a hold half a round trip after it lands and walks until then, and those
 steps reach the server half a trip later still. So for `holdGraceMs` after the landing the seat's steps are
@@ -1004,7 +1041,8 @@ the room's foes, it opens `src/systems/servedCasts.js` to the cast engine (`src/
   passes its caster by, and stops on another foe only for an area at range. Its spell comes in the `harm` frame.
 
 A `harm` frame with `sv` is shown, not rolled (`servedSpell.js` `landServed`). `dmg` goes through the player's own
-damage door under the frame's word and seed, `m` and `f` come off the pools, and the lines are said from `o`. What
+damage door under the frame's word and seed, and the next report claims what the door kept off it (A spell's
+claims). `m` and `f` come off the pools, and the lines are said from `o`. What
 lingers stands in the player's effects as markers (`served`), one a kind, with the server's rounds. A marker runs
 no round on the page, and a served paralysis holds over the page's own Free Action (`entityIsParalyzed`). Only an
 `fx` frame, a new welcome or the socket's close takes one off. A marker is never saved (`snapshotPlayer`) and never

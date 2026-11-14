@@ -83,8 +83,8 @@
   {
     "name": "GSHELD-page-a-touch-outdoors-unsent",
     "file": "src/scenes/gsMagicHost.js",
-    "old": " || (ledRoom() && near(spell)))) return false;\n",
-    "new": ")) return false;\n",
+    "old": " || (ledRoom() && near(spell)) || given(spell))) return false;\n",
+    "new": " || given(spell))) return false;\n",
     "tests": [
       "test/scenes/gsled.test.js"
     ]

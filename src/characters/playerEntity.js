@@ -350,6 +350,14 @@ let _trace = null;
 /** Opens a trace; `closeDoorTrace` hands back what the door did since, one entry a blow. */
 export function openDoorTrace() { _trace = []; }
 export function closeDoorTrace() { const trace = _trace ?? []; _trace = null; return trace; }
+// A hurt the game server took off its count that is no foe's blow: a spell it landed, a round of one. The server
+// counts it as it counts a blow, so the door traces what it kept off it while `fn` runs, as it does for a blow.
+let _servedHurt = false;
+export function withServedHurt(fn) {
+  const was = _servedHurt;
+  _servedHurt = true;
+  try { return fn(); } finally { _servedHurt = was; }
+}
 /** The damage through every registered modifier, in registration order - a modifier that throws is skipped. POWER-CEILING:
  *  inside one share (powerCeiling.js) - each guard asks guardRoom, so together they keep GUARD_LEAST of the hurt. */
 export function playerDamageMods(entity, dmg, kept = null) {
@@ -422,7 +430,7 @@ export function hurtPlayer(entity, dmg, { bypassShield = false, spare = null } =
   if (playerDamageWithheld()) return false;   // ARREST-SHIELD: before the shield pool AND before the SetHealth(0) door
   if (!(dmg > 0)) return false;
   const portSays = !bypassShield && !spare;   // SET2: never on a SetHealth(0) door, never on a duel's blow
-  const seen = _trace && portSays && _foeBlow() ? { kept: [] } : null;   // the trace's entry for this blow, filled below
+  const seen = _trace && portSays && (_foeBlow() || _servedHurt) ? { kept: [] } : null;   // the trace's entry for this blow, filled below
   if (seen) _trace.push(seen);
   if (portSays) {
     const evaded = _foeBlow() ? playerBlowEvaded(entity) : null;   // AUDIT SCHOOLS L1 M3: before any modifier spends a charge
