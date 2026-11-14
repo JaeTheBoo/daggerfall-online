@@ -16,6 +16,7 @@ import { heldSide, heldAlly, allyRecord, HELD_SHAFT_M } from '../../game-server/
 import { wearAllyTeam, allyLevelOf } from '../../src/systems/dungeon/foeMarks.js';
 import { bossTraitMask } from '../../src/systems/bossTraits.js';
 import { foeFighters } from '../../src/systems/party/partyScale.js';
+import { LED_NUMBERS } from '../../src/systems/ledDoor.js';
 import { caster, castOf, HOLD } from './spellRoom.mjs';
 
 const ARENA2 = process.env.ARENA2_PATH;
@@ -327,7 +328,8 @@ test('held allies: a town’s defender is a watchman on his asker’s side: the 
   const foes = await room();
   const seat = seatAt(HERE, 'acct-1');
   rollsAre(t, 9);
-  const defender = await foes.askStand(seat, ask(1, beside(0), { ally: true, t: WATCHMAN }), 1000).stood;
+  // the watch's pool asks in its own numbers, which is how a body is known for a watchman's
+  const defender = await foes.askStand(seat, ask(LED_NUMBERS + 1, beside(0), { ally: true, t: WATCHMAN }), 1000).stood;
   const raider = await foes.askStand(seat, ask(2, beside(1)), 1000).stood;
   assert.deepEqual([defender.t, heldAlly(defender), heldSide(raider)], [WATCHMAN, true, 'Vermin']);
   raider.entity.maxHealth = raider.entity.health = 12;
@@ -339,6 +341,6 @@ test('held allies: a town’s defender is a watchman on his asker’s side: the 
   const body = foes.loot.boxes.get(`enc:${defender.i}`);
   assert.deepEqual([body.only, body.bare], ['acct-1', true]);
   // turned back by a crime, his page asks for him again as the watch: a foe of the watch's own side
-  const watch = await foes.askStand(seat, ask(3, beside(2), { t: WATCHMAN }), 3000).stood;
+  const watch = await foes.askStand(seat, ask(LED_NUMBERS + 1, beside(2), { t: WATCHMAN }), 3000).stood;
   assert.deepEqual([heldAlly(watch), heldSide(watch)], [false, 'CityWatch']);
 });
