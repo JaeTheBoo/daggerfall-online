@@ -129,7 +129,7 @@ a role decides, their roles. The page then collects its session at `/v1/auth/dis
 seen in a link opens nothing without it. Discord's access token is used once and never kept.
 
 **Renewing the role's word.** Where a role decides, the service keeps the refresh token Discord gives at each sign-in,
-sealed under its own key (`IDENTITY_PRIVATE_KEY`, `src/sealed.js`). When the word goes stale, the next call renews
+sealed under its own key (`IDENTITY_PRIVATE_KEY`, `server-account/src/sealed.js`). When the word goes stale, the next call renews
 it (`discordRenew`): it spends the token, reads the role again with the new access token and keeps the token Discord
 gives in its place. One call at a time spends it; another waits for the outcome. A role or membership gone, or a token
 Discord refuses, lets the token go and refuses `discord-again` as before. Discord not answering keeps the token and

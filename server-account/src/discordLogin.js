@@ -96,11 +96,10 @@ const within = () => ({ signal: AbortSignal.timeout(DISCORD_ASK_MS) });
 const refreshOf = (/** @type {any} */ got) => (typeof got?.refresh_token === 'string' && got.refresh_token && got.refresh_token.length <= 512 ? got.refresh_token : null);
 
 /**
- * What Discord says of the player who came back with `code`: `{ id, name }` (and `admin`, where a role decides and
- * the player holds one of the admins' roles, and `refresh`, the refresh token Discord gave, or null), else `{ error }`:
- * `discord-down` (it refused or did not answer) and, where a role decides, `discord-member` (not on the server) and
- * `discord-role` (no such role). `proof` is the word whose hash went out with the link: Discord spends the code only
- * for who holds it.
+ * What Discord says of the player who came back with `code`: `{ id, name }` (where a role decides, also `admin`, an
+ * admins' role held, and `refresh`, Discord's refresh token or null), else `{ error }`: `discord-down` (it refused or
+ * did not answer) and, where a role decides, `discord-member` (not on the server) and `discord-role` (no such role).
+ * `proof` is the word whose hash went out with the link: Discord spends the code only for who holds it.
  * @param {(url: string, init?: any) => Promise<any>} outbound @param {NonNullable<ReturnType<typeof discordLoginOf>>} cfg
  * @param {string} code @param {string} proof
  */
@@ -349,14 +348,12 @@ export async function discordGate(ctx, cfg, playerId, outbound = (u, init) => gl
 }
 
 /**
- * Discord's word on a stale link asked again by the service, with the refresh token kept from the last sign-in: true
- * where Discord says the player still holds a role that gets in (the link is fresh again, its name and admin word
- * rewritten as a sign-in writes them). One request at a time spends the token, as Discord replaces it at each use; a
- * request that finds one under way waits for its outcome. A role gone, a member gone or a token refused lets the
- * token go; Discord not answering keeps it, and holds the next try off a minute.
+ * Discord's word on a stale link asked again with the kept refresh token: true where the player still holds a role
+ * that gets in (the link fresh again, its name and admin word written as a sign-in writes them). One request at a time
+ * spends the token, which Discord replaces at each use; another waits for the outcome. A role, a member or a token
+ * gone lets the token go; Discord not answering keeps it and holds the next try off a minute.
  * @param {{ db: any, primary?: any, nowS: number, subtle: SubtleCrypto, rand: any }} ctx
- * @param {NonNullable<ReturnType<typeof discordLoginOf>>} cfg @param {string} playerId
- * @param {(url: string, init?: any) => Promise<any>} outbound
+ * @param {NonNullable<ReturnType<typeof discordLoginOf>>} cfg @param {string} playerId @param {(url: string, init?: any) => Promise<any>} outbound
  */
 export async function discordRenew(ctx, cfg, playerId, outbound) {
   const { nowS } = ctx;

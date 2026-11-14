@@ -1,0 +1,232 @@
+[
+  {
+    "name": "DF-gate-never-renews",
+    "file": "server-account/src/discordLogin.js",
+    "old": "  return (await discordRenew(ctx, cfg, playerId, outbound)) ? null : { error: 'discord-again' };",
+    "new": "  return { error: 'discord-again' };",
+    "tests": [
+      "test/server/discordrenew.test.js"
+    ],
+    "note": "A stale link is refused at once, as before the fix: every player is cut off at the hour they signed in."
+  },
+  {
+    "name": "DF-callback-keeps-no-token",
+    "file": "server-account/src/discordLogin.js",
+    "old": "who ? await sealRefresh(ctx, cfg, who.id, who.refresh) : null, state)",
+    "new": "null, state)",
+    "tests": [
+      "test/server/discordrenew.test.js"
+    ],
+    "note": "The sign-in keeps no refresh token, so nothing can be renewed."
+  },
+  {
+    "name": "DF-new-link-keeps-no-token",
+    "file": "server-account/src/discordLogin.js",
+    "old": "bind(made.id, row.discord_id, row.name, row.checked_at, row.refresh ?? null)",
+    "new": "bind(made.id, row.discord_id, row.name, row.checked_at, null)",
+    "tests": [
+      "test/server/discordrenew.test.js"
+    ],
+    "note": "A new account's link keeps no token."
+  },
+  {
+    "name": "DF-signin-again-keeps-no-token",
+    "file": "server-account/src/discordLogin.js",
+    "old": "bind(row.name, row.checked_at, row.refresh ?? null, player.id)",
+    "new": "bind(row.name, row.checked_at, null, player.id)",
+    "tests": [
+      "test/server/discordrenew.test.js"
+    ],
+    "note": "A sign-in of a known account drops the token it was given."
+  },
+  {
+    "name": "DF-token-kept-plain",
+    "file": "server-account/src/discordLogin.js",
+    "old": "  return sealWith(cfg.keepKey, KEEP_SALT, KEEP_KIND, { p: discordId, x: ctx.nowS + DISCORD_KEEP_S, r: refresh }, ctx);",
+    "new": "  return refresh;",
+    "tests": [
+      "test/server/discordrenew.test.js"
+    ],
+    "note": "The refresh token lies in the database in plain text."
+  },
+  {
+    "name": "DF-role-gone-keeps-token",
+    "file": "server-account/src/discordLogin.js",
+    "old": "const sealed = same ? row.refresh : down ? await sealRefresh(ctx, cfg, String(row.discord_id), word.refresh) : null;",
+    "new": "const sealed = same ? row.refresh : row.refresh;",
+    "tests": [
+      "test/server/discordrenew.test.js"
+    ],
+    "note": "A role gone or a token refused keeps the token, and Discord is asked again at every call."
+  },
+  {
+    "name": "DF-down-drops-token",
+    "file": "server-account/src/discordLogin.js",
+    "old": "    const down = 'error' in word && word.error === 'discord-down';",
+    "new": "    const down = false;",
+    "tests": [
+      "test/server/discordrenew.test.js"
+    ],
+    "note": "Discord not answering drops the token: one outage costs every stale player a sign-in."
+  },
+  {
+    "name": "DF-down-no-hold",
+    "file": "server-account/src/discordLogin.js",
+    "old": "[sealed, down ? nowS + DISCORD_RENEW_RETRY_S : null]",
+    "new": "[sealed, null]",
+    "tests": [
+      "test/server/discordrenew.test.js"
+    ],
+    "note": "Discord not answering sets no hold, and every call asks it again."
+  },
+  {
+    "name": "DF-hold-ignored",
+    "file": "server-account/src/discordLogin.js",
+    "old": "if (!row.refresh || !cfg.keepKey || (row.renew_after ?? 0) > nowS) return false;",
+    "new": "if (!row.refresh || !cfg.keepKey) return false;",
+    "tests": [
+      "test/server/discordrenew.test.js"
+    ],
+    "note": "The minute's hold after Discord did not answer is not read."
+  },
+  {
+    "name": "DF-claim-not-exclusive",
+    "file": "server-account/src/discordLogin.js",
+    "old": "WHERE player = ? AND refresh = ? AND (renewing_at IS NULL OR renewing_at < ?)')",
+    "new": "WHERE player = ? AND refresh = ? AND (1 = 1 OR renewing_at < ?)')",
+    "tests": [
+      "test/server/discordrenew.test.js"
+    ],
+    "note": "Two calls at once both spend the token; Discord refuses the second and the player is refused."
+  },
+  {
+    "name": "DF-loser-does-not-wait",
+    "file": "server-account/src/discordLogin.js",
+    "old": "  if (!took?.meta?.changes) return renewedMeanwhile(read, cfg, nowS);",
+    "new": "  if (!took?.meta?.changes) return false;",
+    "tests": [
+      "test/server/discordrenew.test.js"
+    ],
+    "note": "A call that meets a renewal under way is refused instead of waiting for it."
+  },
+  {
+    "name": "DF-spent-token-kept",
+    "file": "server-account/src/discordLogin.js",
+    "old": "  const sealed = await sealRefresh(ctx, cfg, word.id, word.refresh);",
+    "new": "  const sealed = await sealRefresh(ctx, cfg, word.id, kept.r);",
+    "tests": [
+      "test/server/discordrenew.test.js"
+    ],
+    "note": "The spent token is kept, not Discord's new one: the next day's renewal is refused."
+  },
+  {
+    "name": "DF-renewal-not-fresh",
+    "file": "server-account/src/discordLogin.js",
+    "old": "[word.name, nowS, sealed]",
+    "new": "[word.name, row.checked_at, sealed]",
+    "tests": [
+      "test/server/discordrenew.test.js"
+    ],
+    "note": "The renewal does not make the link fresh, and every call asks Discord again."
+  },
+  {
+    "name": "DF-admin-word-not-renewed",
+    "file": "server-account/src/discordLogin.js",
+    "old": "  await db.prepare('UPDATE players SET discord_admin = ? WHERE id = ?').bind(word.admin ? 1 : 0, playerId).run();",
+    "new": "",
+    "tests": [
+      "test/server/discordrenew.test.js"
+    ],
+    "note": "An admins' role taken away on Discord stays an admin through renewals."
+  },
+  {
+    "name": "DF-refused-token-is-down",
+    "file": "server-account/src/discordLogin.js",
+    "old": "answered.status >= 400 && answered.status < 500 && answered.status !== 429 ?",
+    "new": "false ?",
+    "tests": [
+      "test/server/discordrenew.test.js"
+    ],
+    "note": "A token Discord refused is taken for Discord not answering, and kept."
+  },
+  {
+    "name": "DF-page-hears-nothing",
+    "file": "src/net/accountClient.js",
+    "old": "    if (data?.error === 'discord-again') heardDiscordAgain();   // the role's word gone stale, heard by the in-play prompt",
+    "new": "",
+    "tests": [
+      "test/server/discordrenew.test.js"
+    ],
+    "note": "The page hears no discord-again: the player is cut off with no card and no line."
+  },
+  {
+    "name": "DF-minter-arms-nothing",
+    "file": "src/net/accountClient.js",
+    "old": "  armDiscordAgainPrompt();   // a minter is made in play: from here a stale Discord word opens the sign-in card over the game",
+    "new": "",
+    "tests": [
+      "test/server/discordrenew.test.js"
+    ],
+    "note": "No prompt is armed in a page."
+  },
+  {
+    "name": "DF-card-forgets-session",
+    "file": "src/ui/accountFlow.js",
+    "old": "    self.account = null;\n    go('out', { error: accountRefusalText('discord-again') });",
+    "new": "    signedOut(accountRefusalText('discord-again'));",
+    "tests": [
+      "test/server/discordrenew.test.js"
+    ],
+    "note": "The in-play card forgets the session before the sign-in replaces it."
+  },
+  {
+    "name": "DF-prompt-over-menu-card",
+    "file": "src/ui/discordAgainPrompt.js",
+    "old": "    if (doc.querySelector?.('.card.acct')) return false;",
+    "new": "",
+    "tests": [
+      "test/server/discordrenew.test.js"
+    ],
+    "note": "A second card opens over the menu's own account card."
+  },
+  {
+    "name": "DF-prompt-stays-up",
+    "file": "src/ui/discordAgainPrompt.js",
+    "old": "      if (at.flow?.stage === 'in') close();",
+    "new": "      if (false) close();",
+    "tests": [
+      "test/server/discordrenew.test.js"
+    ],
+    "note": "The card stays over the game after the sign-in."
+  },
+  {
+    "name": "DF-prompt-no-quiet",
+    "file": "src/ui/discordAgainPrompt.js",
+    "old": "    if (byPlayer) quietUntil = now() + DISCORD_AGAIN_QUIET_MS;",
+    "new": "",
+    "tests": [
+      "test/server/discordrenew.test.js"
+    ],
+    "note": "A card the player closed opens again at the next refusal, every few seconds."
+  },
+  {
+    "name": "DF-prompt-many",
+    "file": "src/ui/discordAgainPrompt.js",
+    "old": "    if (shown || !doc?.body || now() < quietUntil) return false;",
+    "new": "    if (!doc?.body || now() < quietUntil) return false;",
+    "tests": [
+      "test/server/discordrenew.test.js"
+    ],
+    "note": "Every refusal while the card shows opens another."
+  },
+  {
+    "name": "DF-prompt-cursor-held",
+    "file": "src/ui/discordAgainPrompt.js",
+    "old": "    try { doc.exitPointerLock?.(); } catch { /* the cursor is needed for the card's button */ }",
+    "new": "",
+    "tests": [
+      "test/server/discordrenew.test.js"
+    ],
+    "note": "The cursor stays locked to the game and the card's button cannot be pressed."
+  }
+]
