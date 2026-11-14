@@ -122,9 +122,16 @@ A client sends `{ t: 'hit', i, kind }` for each layout foe its swing connects wi
   `SWING_PAIR_FLOOR_S`, the pace of its flurry (`seatHands.js`).
 
 A blow that passes is rolled with `calculateAttackDamage` (`src/combat/formulas.js`) from the seat's own sheet
-and its right hand's weapon, with the seat's paths (`rollAsSeat`, A seat's paths, below). The sheet is
+and its weapon, with the seat's paths (`rollAsSeat`, A seat's paths, below). The sheet is
 the character's record, or for a seat with none the raised or the stock sheet (The seat's sheet, below). The
 client's own number is not used for a melee blow.
+
+**The hand's piece.** The record holds the hand the character had when it was read, and a blade drawn from the pack
+since moves no read. So a melee `hit` names the piece its swing struck with: `w`, its `[template, material]`, and `u`,
+its id where it has one, or `bh` 1 for the bare hand (`gsWire.js` `hitHand`). The blow rolls with that piece where the
+record's pack holds it, by its id, else by its kind and metal (`game-server/src/seatHand.js` `handWeapon`). A piece
+the pack does not hold, a bow, a hit that names nothing and a seat with no record roll the record's right hand. The
+bare hand is a fist, or the wraps that hand holds.
 
 ## The seat's sheet
 
@@ -144,6 +151,18 @@ read, and the kept record may be older than the realm's. A read the hello stoppe
 `SEAT_LATE_MS`. When a new record comes, it becomes the seat's sheet. When a refusal comes, the seat stands as a
 refused read does.
 
+**The online layer.** A record's sheet wears the layer its page lays over the save's maximums online
+(`src/systems/renownLayer.js`): Renown's health and magicka at the Renown the token signs (`lv`), and the level's
+floor of health from the record's class, level and Endurance (`src/systems/levelEven.js`).
+`game-server/src/seatLayer.js` `wearLayer` lays it at the welcome, on a record that comes late, and on a sheet read
+again (`seatReread.js`). So the most health and magicka the server allows a seat is what its page shows. A token
+that signs no Renown lays none, as its page is then offline. A sheet with no record wears none.
+
+**The metal a blow needs.** A foe's blade or arrow under a target's `minMetalToHit` hurts it less, or not at all
+(`src/combat/formulas.js`). The page writes that field in the save, so a record's sheet does not read it. The sheet
+takes it from the record's own curse instead (`character.js` `curseMetal`). A werewolf in its own shape needs iron,
+the beast and a vampire need silver, and any other character needs no metal.
+
 **A seat with no record.** A seat has none when:
 
 - its token names no realm character in play (`rc` is not 1): one the realm does not hold, one not in play, or
@@ -154,14 +173,23 @@ refused read does.
 - the service was not reached, and the server kept no record read before.
 - its save does not restore.
 
+**Waiting for the record.** On a game server that reads records (a seat source), no claim stands for a seat with
+none. Its body runs on the stock body's motor stats: Speed 50, Running 30 and Swimming 30, with no jump boost. A
+claim under them stands (`game-server/src/seatUnread.js` `unreadStats`). Where the server runs the room's foes, the
+seat sees them but stands out of the fight and the loot (`unserved`): its blows, casts, takes and reports are
+refused, and no foe strikes it. Its read goes on, and it is asked again at `UNREAD_ASKS_MS`, about a minute and a
+half in all (`holdUnread`). When the record comes, the sheet, the level, the body's stats and the count are the
+record's. The page is told the stats (`stats`), and the count joins again. The sheets below stand only on a server
+that reads no records.
+
 **The raised sheet.** A seat with no record stands on a fresh character with bare hands (`stockSheet`) raised to
 its level (`raisedSheet`). Every skill is what Daggerfall gives a class character of that level: 30, and 5 more a
 level, to 100 (`skillsLevel`). Its Strength, Agility and Luck are 50 and its other attributes 0, Speed and
 Endurance among them, and it wears no armour. The level is the token's `cl`, but only beside its `wa`
 (`sheetLevel`). The judge writes both at one checkpoint, so `cl` is then the level it trusts. Before a judged
 checkpoint, `cl` is the level the client gave at the character's birth, so the seat stands at level 1. So does a
-token with no `cl`. The token's `lv` is the character's Renown, not its level, so neither the sheet nor the roster
-reads it.
+token with no `cl`. The token's `lv` is the character's Renown, not its level, so neither the raised sheet nor the
+roster reads it.
 
 **A refused read.** A judged character (`rc` 1 with a `wa`) whose read the service refuses stands on the stock sheet:
 level 1, bare hands, every skill 30 and the stock attributes. Its claim is not read. The judge signs `wa` only beside
@@ -196,7 +224,7 @@ sheet. Where its own skills are under 30, as a mage's weapon skills can be, the 
 up its level, its weapon, its armour and any attribute over 50. A fighter of level 12 with a Steel Longsword lands
 far fewer blows on it, for far less damage, and takes the same blows. A seat with no judged record stands on the
 raised sheet, lowered as it likes. Where its own skills are under the level's rule, that sheet is stronger than its
-own. A seat with no record also moves on the stats its hello claims, unbounded (`boundStats`).
+own. On a server that reads no records, a seat also moves on the stats its hello claims, unbounded (`boundStats`).
 
 ## A landed blow and a kill
 
@@ -425,7 +453,8 @@ otherwise, and writes it into the game server's unit file. A server started with
 (`vitalsFromEnv`). `measure` is for a local check: an honest player's leave line names no rise past the credit and
 no claim past the record (Measuring, below).
 
-**The start.** A count starts full, at the record's maximum health. Each level the token signs past the record adds
+**The start.** A count starts full, at the record's maximum health with the online layer on it (The seat's sheet,
+above). Each level the token signs past the record adds
 `VIT_HEALTH_PER_LEVEL`, the best body's health a level (`healthCapAt`). A seat with no record gets `healthCapAt` at
 its signed level. A count starts with its bank full: a credit of `VIT_PVE.bank` of its maximum. The first report
 after a join rises no higher than the start.
@@ -870,9 +899,16 @@ player's, or a served record's. Each power that reads only the entity's own stat
 the stateless Legendary powers (`lootPowers.js`), the arcane and martial paths' passives and pierce (`pathHeld`,
 `martialHeld`), the weapon past 100 (`weaponMastery.js`), and a spell's power, pierce and school potency
 (`spellPower.js`). So the record's spells, blows and arrows roll as its client's do online. The paths keep their
-memory for each seat (A seat's paths, above). A loot power that keeps memory in its module, and the firmament, which
-reads the account's state, stay the local player's (`servedRecord`). Those are named in Open. In all else the sheet
-stays a peer's.
+memory for each seat (A seat's paths, above). A loot power that keeps memory in its module stays the local player's
+(`servedRecord`), named in Open. In all else the sheet stays a peer's.
+
+**The sky.** A seat's read carries the character's Firmament tree, packed, beside its save: the home's record answer
+(`firm`, the tree the vault handed the home) and the account service's `/v1/gs/seat` alike. `character.js` `wearSky`
+puts it on the record's sheet (`servedSky`) and folds the sheet again, so the stars' attributes, skills and armour
+count, and the record's motor stats are read again under it. The sheet's blows, spell power, cast price, guards and
+layer read the same sky at the mentor's share (`firmamentPowers.js` `servedFight`), as the page's read its own. The
+guard book allows the sky's share off a blow and a spell and its evasion on the blow's roll, and the count credits
+its kill heal and regeneration. A read with no tree takes the sky off.
 
 **The riders.** A path's rider answers a seat's spell on the server, as on its client. `_strike` tells
 `tellSpellLanded` with the cast's token and the room's own acts (`RoomSpells._acts`). The foes near the struck one
@@ -965,6 +1001,13 @@ room with its seat (`SeatMagic.park`, from `seatLeave`) and stands in the room t
 Action drunk before a dungeon's door counts inside it. A saved ward and a worn piece's are read from the record
 again. A seat with no carries keeps its wards in the room.
 
+**A buff.** The page writes the save's list of effects, so a seat's record reads none of its entries that raise an
+attribute (`seatBuffs.js` `toldOff`): no Fortify, no artifact's gain, no raised ceiling, and a disease's, a
+poison's or the needs' map only where it lowers. The body's pace is read before, so movement is judged as it was.
+A Fortify Attribute the seat casts on itself or drinks lands on its target with the room's dice (`selfCast`), runs
+the room's rounds, and goes with the character beside its wards (`buffs`). The sheet every roll reads wears what
+the target holds (`wearBuffs`). The magnitude is the server's roll, not the page's.
+
 **What a player reads of a silence.** A silence says its line as it begins: the page says it when a landing's
 list first names one (`landServed`), as a rolled landing does, and says nothing again for one that stands. The
 page's own gate then holds each cast and says the line. A cast that reaches the server through a silence its page
@@ -1001,8 +1044,8 @@ kept by its account and its record's character, as its shot clocks are, so a sea
 room forgets a character not heard of for `SPELL_MEMORY_MS` once its judged reflection ended, and keeps at most
 `SPELL_MEMORY_MOST`.
 
-**A weapon's strike spells.** The server rolls a seat's melee blow with the record's right-hand weapon
-(`weaponOf`), and a shot with the record's bow (BOW-HELD). The formula's tail then runs the weapon's Strikes payload,
+**A weapon's strike spells.** The server rolls a seat's melee blow with the record's piece its swing names, else its
+right-hand weapon (`weaponOf`, The hand's piece), and a shot with the record's bow (BOW-HELD). The formula's tail then runs the weapon's Strikes payload,
 as on a client. `game-server/src/itemSpells.js` `strikeCtx` hands it the room's spells and a door to
 `RoomSpells.strikeSpell`. So a Cast When Strikes spell lands on the struck foe through `_strike`, saves rolled, at
 the record's level. The weapon pays `DURABILITY_LOSS_ON_STRIKE`, as `CastWhenStrikes.cs` spends it, and a miss
@@ -1709,8 +1752,9 @@ The frames go over the game server's own socket. The relay carries none of them.
 |---|---|---|
 | `hello` | up | adds `id`, the player's relay id, so a foe's target names this seat, and `pass`, the relay's pass for that id in this room (`gp`), when the page has it. Adds `sheet`: `sk` the skills of the weapon in hand, HandToHand, CriticalStrike and Dodging, `st` Strength, Agility and Luck, `w` the weapon in hand as [template, material] (absent for a bare hand). The server reads it only for a seat with no record, and only where it is weaker than the raised sheet. A malformed one is no claim. `vt` 1: this client reports its health (A seat's vitals). |
 | `welcome` | down | adds `id`, the relay id the seat answers to, or null when it answers to none. Adds `foes: true` when the server runs this room's foes. With it comes `loot`, the dungeon's key (`dungeon:<locationId>`): the server owns this room's loot. `lb` is 1 when the server rolls this seat a bonus there: a realm character whose record's read answered or is still coming. `vt` 1 when the server counts this seat's health. |
+| `stats` | down | `stats`, the motor stats the seat's body runs on from now: a record read after the welcome (Waiting for the record). |
 | `foes` | down | the room host's foes frame (`n`, `k`, `f`, `tm`, and `lc` when full), keyed `dungeon:<locationId>`. `x` carries the rest encounters, and a full frame sets `xf`: `XF_WHOLE`, or `XF_STANDING` once the room has forgotten a body. A caster's record carries `c`, its cast's number, and `s`, the spell's index. Every `GS_FOES_MS` while something changed; a full one after a join and every `FOES_FULL_MS`. A layout foe's first record and each full frame's say the room's marks: `z` 1 for an elite and 0 for none, and `cp` a champion's trait. A traited foe's record carries `bw` 1 in its wrath and `bv` its ward's share. A dead foe's record carries `j`, the relay id of the seat whose Soul Trap it held, and `q`, the trap's chance, for `KILLED_BY_MS`. A foe's record carries its wind-up while it winds up, as a room host's does: `wk` the shape and its flags, `wy` its yaw, `wl` the ms to its landing, `wo` where it was wound up and `wn` its serial, with `wp` a shot's or a leap's point. For `WIRE_LANDED_S` after the landing, `wk` has the landed flag and `wl` is 0. A held wind-up's `wl` runs to its landing unheld, and it has the landed flag through its hold (The hold). `ws` is 2 while the foe overreaches. At any other time the record carries none of them. A live foe that is not hostile carries `pc` 1: a passive one from its build, and one a language check or a spell calmed. |
-| `hit` | up | `i` the layout foe, `kind` melee. With `xs` 1, `i` is a rest encounter's number. `q`, 1 to 65535, is the swing's number, which the verdict says back. The server refuses a `hit` of kind arrow or spell. |
+| `hit` | up | `i` the layout foe, `kind` melee. With `xs` 1, `i` is a rest encounter's number. `q`, 1 to 65535, is the swing's number, which the verdict says back. `w`, `u` or `bh` name the piece the swing struck with (The hand's piece). The server refuses a `hit` of kind arrow or spell. |
 | `blow` | down | the verdict on a `hit` or on a shot's shaft, to its seat alone: `i` (and `xs`) the foe, `d` the damage that reached its health, `no` 1 for a blow refused, `pz` 1 for a dose spent, and the hit's `q` or the shot's number `sh`. The client leaves a malformed one unplayed (`readGsBlow`). |
 | `files` | down | `gf`, the mark of the server's copy of each game file a dungeon is built from (`GS_MARKED_FILES`), each `[name, mark]`: the first sixteen hex digits of the file's SHA-256 (`fileMarksOf`). Sent after the welcome of a room built from the game's files. |
 | `gfx` | up | `f`, the marked files whose copy on the page is not the server's. The server logs it once a seat and refuses nothing. A malformed one closes the socket. |
@@ -1959,7 +2003,7 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 | Reflection | `EntityEffectManager.cs` `TryReflection` rolls each effect at the target's chance and sends the spell back at its caster | Kept, rolled on the server. **Departure.** A player's spell a server foe reflects comes back in a `harm` frame, and the client lands it. A foe's spell is rolled at the best chance the server sees on the seat, and its `harm` carries the verdict, which the client's chain takes. The server lands one it reflected on the foe once, at the seat's word. It counts each other word. |
 | A seat's spell state | None: one player | Kept by account and character for `SPELL_MEMORY_MS` once its judged reflection ended, at most `SPELL_MEMORY_MOST` a room. |
 | A spell's `hit` | None | **Departure.** Refused: a spell lands from its `cast` alone. |
-| A weapon's strike spell | `CastWhenStrikes.cs`: a hit that deals damage casts the weapon's spell on its target, saves rolled, and the weapon loses 10 | Kept, on the server's foe, from the record's weapon: the right hand's for a melee blow, the named bow for a shot. **Departure.** A weapon the record does not hold casts nothing. A melee blow names no hand, so a blow from the off hand casts the right hand's spells (Open). |
+| A weapon's strike spell | `CastWhenStrikes.cs`: a hit that deals damage casts the weapon's spell on its target, saves rolled, and the weapon loses 10 | Kept, on the server's foe, from the record's weapon: the piece a melee blow names, else the right hand's, and the named bow for a shot. **Departure.** A weapon the record does not hold casts nothing. |
 | An item's spell | `CastWhenUsed.cs`: a use casts the spell free and the item loses 10; a broken one casts nothing | Kept: the `cast` names the piece, and the server lands its spell free. One on its user lands on the client, and its heal or Shield is credited to the count. **Departure.** The record, or the room's grant since, must hold the piece with that spell. Its uses come off a meter from the piece's condition there that refuses nothing, and the piece does not wear. |
 | Soul Trap | `SoulTrap.cs`, `EnemyEntity.cs`: the trap is rolled when the foe dies, whoever struck, and fills its caster's gem | Kept: the server names the trapper and its chance on the dead foe's record, and that client rolls the trap against its own pack. **Departure.** No trap holds a foe at 1 health for want of a gem: the server's foe dies, and the client says it has no empty gem. |
 | A foe's cast | `EnemyMotor.cs` `DoTouchSpell` and `CanCastRangedSpell` | Kept: the client's `EnemyCaster`, deciding on the server, its cost priced from the seat's sheet as a client prices it from its player. |
@@ -2078,6 +2122,14 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   reached, and hands a late answer in.
 - `game-server/src/sheet.js` - `standSheet`, the seat's sheet at its welcome and an answer that comes after it;
   `sheetLevel`, `raisedSheet` and `claimedSheet` for a seat with no record, and the stock sheet for a refused one.
+- `game-server/src/seatBuffs.js` - `toldOff` and `wearBuffs`: no told entry raises a seat's attribute; the server's
+  own buffs stand on its sheet.
+- `game-server/src/seatUnread.js` - `unreadStats` and `holdUnread`: a seat with no record, on the stock body's stats
+  and out of the fight, asked again until its record is read.
+- `game-server/src/seatHand.js` - `handWeapon`: the piece of the record's pack a melee blow names, else the record's
+  right hand.
+- `game-server/src/seatLayer.js` - `wearLayer`: the online layer's health and magicka on a record's sheet, the sky's
+  among them.
 - `src/net/gsSheet.js` - the hello's `sheet`: `gsSheetOf`, the client's claim, and `readGsSheet`.
 - `src/net/gsWire.js` - `readGsHit`, `readGsAlly`, `readGsHarm`, `readGsRest`, `readGsShot`, `readGsCast`,
   `readGsGift`, `readGsReflect`, `readGsGain`, `readGsVit`, `readGsVitDown`, `readGsClaim`, `readGsLoot`,
@@ -2183,6 +2235,20 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   character the realm does not hold, or an expired one, closed.
 - `test/server/gameserver_workerlevel.test.js` - a room worker stands the roster of a seat with no record at the
   level its token signs: `cl` beside `wa`, never `lv`.
+- `test/server/gameserver_seatlayer.test.js` - the online layer at the welcome, late and read again, and none
+  without Renown or a record.
+- `test/server/gameserver_buffs.test.js` - a forged Fortify, ceiling and poison's gain read as nothing; a self cast's
+  Fortify on the sheet, carried to the next room and ended by its rounds.
+- `test/server/gameserver_sky.test.js` - the sky on a record: the fold and motor stats, the guards, the kill heal and
+  regeneration, the cast's price, the layer, and the seat source's reads from the home and the service.
+- `test/server/gameserver_unread.test.js` - a seat with no record on the stock body's stats, out of the fight until
+  a late answer or a new ask reads its record, and its page told the record's stats.
+- `test/server/gameserver_hand.test.js` - the piece a melee hit names on the wire, the record's piece it rolls with,
+  and the record's hand for a piece it does not hold.
+- `test/server/gameserver_metal.test.js` - a told metal floor of 99 read as none; a werewolf's, a beast's and a
+  vampire's floor from the curse.
+- `test/tooling/playtour_sheet.test.js` - the server's sheet as its page plays it: the health and magicka allowed
+  through three rooms, a sky's health and Speed, and a self cast's Fortify Strength.
 - `test/server/gameserver_sheet.test.js` - the level, the raised sheet and each hold on a claim, Iron and a bow's
   arms among them; a record over a claim; a kept record only while the service is not reached; the newer of two
   saves read; a late answer of the same save, and a late record over a socket; a refused judged read on the stock
@@ -2328,9 +2394,8 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   weapon drawn, and gain what sheathing first would give.
 - **A drawn missile.** A server foe's missile is drawn from its puppet, which trails the server's foe, so the
   drawn one and the server's can part. The `harm` lands when the server's arrives, whatever the drawn one met.
-- **The off hand's strike spells.** A melee `hit` names no hand, and the server rolls each melee blow with the
-  record's right-hand weapon. So a blow from a pair's off hand casts the right hand's strike spells on the server,
-  not its own.
+- **The off hand's share.** A melee blow from a pair's off hand rolls whole on the server, with the piece it names:
+  the page's share of an off hand's blow (`handsLaw.js` `offHandDamage`) is not taken there.
 - **A strike's or an item's spell reflected.** Neither names a place in the record's book, so one a foe reflects
   goes back to no one.
 - **"Trap active."** A seat's Soul Trap is laid on the server, so its client does not say "Trap active." for a cast
@@ -2349,7 +2414,10 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - **A foe's Transfer.** A foe's Transfer spell on a player gives the foe nothing back: the client lands it with no
   door to the server's foe.
 - **The sky, Renown and the sets.** The Firmament's tree, Renown and the sigil sets' state are kept in the client's
-  modules, not in the record. So the server rolls a record with none of them.
+  modules, not in the record. The server reads the sky from the seat's read and lays Renown's health and magicka
+  (The seat's sheet). The sets' state it does not read.
+- **The temple's mercy.** The rank Stendarr's mercy rolls under is the save's `guildMemberships`, which the page
+  writes (`PAGE_FIELDS`). No act holds a temple's membership or a rank yet, so the server cannot vouch for it.
 - **Powers with memory.** A power that keeps a stack, a count, a mark or a recovery in its module, with no seat
   memory, is the local player's alone (`servedRecord`). These are Flow, First Blood, the Toll, the Undertow, the
   Broadside's mark and the moon's night, and each power that answers a blow taken, a kill, a round or a hurt. So no
@@ -2434,8 +2502,8 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - **A harm before its shaft.** A foe's `harm` goes as soon as the server's shaft strikes, and the client draws the
   shaft when the foes frame tells it of the loose. A near shaft's hurt can land before its shaft is drawn.
 - **The player's other folds.** A seat's roll on the server holds its paths, its weapon mastery and the loot's
-  powers that keep no memory. It holds none of the client's other folds of its own blows: the sets and the sigil,
-  the loot's powers with memory, the firmament and the champions. A seat with one of them lands less on the server
+  powers that keep no memory, and the sky. It holds none of the client's other folds of its own blows: the sets and
+  the sigil, the loot's powers with memory and the champions. A seat with one of them lands less on the server
   than on its own client.
 - **Cover.** The server's walls carry none of the client's cover, so a shaft the client sees stop on a flat can
   still land on the server.
@@ -2495,7 +2563,8 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   with no game server are not told to the server. Nor is an item's heal the cast bank refuses (`CAST_BANK`), such
   as a third use of a heal wand inside a cast's recovery. Their rise is paid only from the credit, so under
   `enforce` a large one is cut.
-- **The Firmament.** The server never reads the sky's tree, so under `enforce` a Firmament evasion or guard is cut.
+- **The Firmament.** The server reads the sky the seat's read carried. A star bought in the room counts on the
+  server only from the next read. The sky's magicka on a kill and its magicka regeneration are only counted.
 - **A record that is not the live one.** The powers are read from the record's sheet. Gear swapped since the save, or
   a mentor's scale the record does not hold, can leave an honest claim past the record.
 - **Two clocks.** A cooldown or a window is held with `GUARD_CLOCK_SLACK_MS`. A client whose clock strays further
@@ -2512,7 +2581,8 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   spell. Under `server` the landing is the server's, and a ward it does not see keeps nothing off: the Hierophant's
   Sanctify, a path's rider the page lands on its player (`arcanePowers.js` `selfRider`). A held foe's cast is its
   page's under both.
-- **A live maximum.** A maximum raised since the save is held to the record's at the first report after a join.
+- **A live maximum.** A maximum raised since the save is held to the record's at the first report after a join. A
+  Renown level gained in a room raises the page's maximum there, and the server's only in the next room.
 - **A rejoin after a death.** A client that joins again after the server called its death comes back at half its
   maximum in the same room, and skips the respawn's walk.
 - **What fills magicka, and fatigue,** are only counted. A rise past what the server sees is logged, not cut,

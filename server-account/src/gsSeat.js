@@ -6,6 +6,7 @@ import { verifyToken, importPublicKeyB64, MAX_TTL_S } from '../../src/net/identi
 import { overRate } from './accounts.js';
 import { getRealmBlob, realmSaveTextOf } from './realm.js';
 import { homeHiddenOf } from './decor.js';
+import { firmOf } from './vault.js';
 
 export const GS_SEAT_PATH = '/v1/gs/seat';
 /** The status each refusal answers with. */
@@ -28,8 +29,10 @@ export async function gsSeat(ctx, env, body) {
   if (rc !== 1 || typeof ci !== 'string') return { seq: null, ...hidden };
   const blob = await getRealmBlob(ctx, s, ci);
   if (!blob.ok) return { seq: null, ...hidden };
-  if (body.seq === blob.seq) return { seq: blob.seq, ...hidden };
-  return { seq: blob.seq, save: await realmSaveTextOf(blob.object), ...hidden };
+  // the character's sky beside its save, read each time: a star bought since the save moves no save
+  const firm = await firmOf(ctx, env, s, ci);
+  if (body.seq === blob.seq) return { seq: blob.seq, ...hidden, ...firm };
+  return { seq: blob.seq, save: await realmSaveTextOf(blob.object), ...hidden, ...firm };
 }
 
 export const _resetGsSeatKey = () => {

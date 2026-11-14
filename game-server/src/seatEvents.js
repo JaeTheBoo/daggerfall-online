@@ -122,6 +122,8 @@ export function carryOut(/** @type {any} */ c, origin = performance.timeOrigin) 
     wards: c.wards?.length ? c.wards : undefined,
     // where it stood in its last rooms (placeCause.js): plain data already
     stood: c.stood ?? undefined,
+    // and the buffs it took (seatBuffs.js), the same way
+    buffs: c.buffs?.length ? c.buffs : undefined,
     tally: { skillUseFrac: t.skillUseFrac ? [...t.skillUseFrac] : undefined, _pupilFrac: t._pupilFrac ? [...t._pupilFrac] : undefined, _skillChallenge: ch ? { tier: ch.tier, at: moved(ch.at, origin) } : undefined, _skillSpam: spamMoved(t._skillSpam, origin) },
   };
 }
@@ -138,6 +140,7 @@ export function carryIn(/** @type {any} */ d, origin = performance.timeOrigin) {
   c.foes = Array.isArray(d.foes) ? d.foes : null;
   c.wards = Array.isArray(d.wards) ? d.wards : null;
   if (d.stood && typeof d.stood === 'object' && !Array.isArray(d.stood)) c.stood = d.stood;
+  c.buffs = Array.isArray(d.buffs) ? d.buffs : null;
   const t = d.tally ?? {};
   if (t.skillUseFrac) c.tally.skillUseFrac = [...t.skillUseFrac];
   if (t._pupilFrac) c.tally._pupilFrac = [...t._pupilFrac];

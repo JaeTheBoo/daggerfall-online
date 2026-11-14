@@ -94,3 +94,19 @@ test("own read: applyOwn drops only a use's skills weighed off the record, and w
   applyOwn(own, { ci: 'r1', k: 'use', u: { [L]: 1 }, r: 1, m: 5, c: [[L, 3]] }, 10, r);
   assert.equal(own.skills.uses[L], 7, "the relay's credits name no weight and go in");
 });
+
+test('own read: a spell bought or made and a level, health or attribute gained ask a read; the same book and level in another order do not', () => {
+  const book = (spells) => ({ ...save(), spells, level: 5, maxHealth: 60, stats: { strength: 50 } });
+  const r = readOf(book([82, 3]));
+  assert.equal(ownReadMoved(r, readOf(book([3, 82]))), false, 'the same book sorted otherwise');
+  assert.equal(ownReadMoved(r, readOf(book([3, 82, 14]))), true, 'a spell bought');
+  assert.deepEqual([r.rr, r.ch], [true, {}], 'asks a read, with no skill moved');
+  ownReadSeen(r, 1000);
+  assert.equal(ownReadMoved(r, readOf(book([3, 82, 14]))), false, 'the book read since moves nothing');
+  assert.equal(ownReadMoved(r, readOf(book([3, 82, 14, { name: 'Made', effects: [] }]))), true, 'a spell made');
+  ownReadSeen(r, 2000);
+  const now = book([3, 82, 14, { name: 'Made', effects: [] }]);
+  assert.equal(ownReadMoved(r, readOf({ ...now, level: 6 })), true, 'a level gained');
+  ownReadSeen(r, 3000);
+  assert.equal(ownReadMoved(r, readOf({ ...now, level: 6, stats: { strength: 51 } })), true, 'an attribute gained');
+});

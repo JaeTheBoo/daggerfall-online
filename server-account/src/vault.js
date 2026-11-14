@@ -167,10 +167,11 @@ export async function vaultCheckout(ctx, env, body) {
 
 /**
  * A character's sky as the service keeps it (firmament.js), for its home: `{ firm }`, the tree packed, or nothing
- * while the sky is shut to the player or the character chose no sign. The home hands it to the judge of its pace.
+ * while the sky is shut to the player or the character chose no sign. The home hands it to the judge of its pace, and
+ * the game server's seat read (gsSeat.js) to the seat's sheet.
  * @param {any} ctx @param {any} env @param {string} player @param {string} id
  */
-async function firmOf({ db }, env, player, id) {
+export async function firmOf({ db }, env, player, id) {
   if (!(await firmOpenOf(db, env, [player]))(player)) return {};
   const row = await db.prepare('SELECT tree FROM firmament WHERE player = ?1 AND char_id = ?2').bind(player, id).first();
   return typeof row?.tree === 'string' && row.tree ? { firm: row.tree } : {};

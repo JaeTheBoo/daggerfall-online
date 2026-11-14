@@ -453,7 +453,7 @@
   {
     "name": "AUF-L5H5-evade-always",
     "file": "src/systems/firmamentPowers.js",
-    "old": "  return _rand() * 100 < c.evade;",
+    "old": "  return doorRoll(FIRMAMENT_POWERS, _rand) * 100 < c.evade;",
     "new": "  return true;",
     "tests": [
       "test/systems/audit_uicalm_firm1.test.js"

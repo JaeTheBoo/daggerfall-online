@@ -479,8 +479,8 @@
   {
     "name": "GSSF-a-carried-ward-with-no-time-on-it",
     "file": "game-server/src/seatMagic.js",
-    "old": "({ ...a, at: wallMs }));",
-    "new": "({ ...a, at: 0 }));",
+    "old": "    carry.wards = t.activeEffects.filter(goes).slice(0, WARDS_CARRIED).map((/** @type {any} */ a) => ({ ...a, at: wallMs }));",
+    "new": "    carry.wards = t.activeEffects.filter(goes).slice(0, WARDS_CARRIED).map((/** @type {any} */ a) => ({ ...a, at: 0 }));",
     "tests": [
       "test/server/gameserver_wardcarry.test.js"
     ]
@@ -515,8 +515,8 @@
   {
     "name": "GSSF-a-clock-gone-back-adds-rounds",
     "file": "game-server/src/seatMagic.js",
-    "old": "Math.floor(Math.max(0, wallMs - at) / this.roundMs);",
-    "new": "Math.floor((wallMs - at) / this.roundMs);",
+    "old": "      const rounds = ward.roundsRemaining - Math.floor(Math.max(0, wallMs - at) / this.roundMs);",
+    "new": "      const rounds = ward.roundsRemaining - Math.floor((wallMs - at) / this.roundMs);",
     "tests": [
       "test/server/gameserver_wardcarry.test.js"
     ]

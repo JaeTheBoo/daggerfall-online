@@ -1841,6 +1841,8 @@ export class Character {
     if (this.rev?.text !== text) this.rev = { text, rev: await digest16(text) };
     const now = this.rev.rev;
     const reader = named ? { seat: seat.n } : {};
+    // the character's sky as the vault handed it: the seat's sheet plays under it (game-server/src/character.js wearSky)
+    if (typeof h.firm === 'string' && h.firm) reader.firm = h.firm;
     return now === rev ? { held: true, seq, rev: now, ...reader } : { held: true, seq, rev: now, save: text, ...reader };
   }
 

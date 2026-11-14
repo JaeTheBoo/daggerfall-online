@@ -94,7 +94,8 @@ Jumping, Stealth, Swimming, Climbing and Running (`SERVER_SKILL_SLOTS`) are the 
 are the page's. A checkpoint keeps the home's value, uses and progress of a server slot. Their uses move only by the
 game server's events, an act, or the page's practice taken within its pace. `lastSkillCheckTime` and
 `timeOfLastSkillTraining` are `act` fields, which the raise and a session write. `practice`, the page's count of each
-motion skill, and `lessons`, the quest lessons it owes, are the page's (`CLIENT_FIELDS`). `PAGE_FIELDS` holds 62.
+motion skill, and `lessons`, the quest lessons it owes, are the page's (`CLIENT_FIELDS`). So is `minMetalToHit`, since
+the game server takes the metal a blow needs from the record's curse (`curseMetal`). `PAGE_FIELDS` holds 58.
 
 **Numbered changes.** What the home does to a server slot goes to the page as a numbered change: `own { n, u }` for
 uses the game server saw, `own { n, d }` for a shift (`src/net/realm/homeChange.js`). The page applies each once and
@@ -833,8 +834,9 @@ it holds is neither sent nor restored again. A seat in a player's house asks the
 out of the house. An answer of the service at the same sequence keeps the home's save, which is the newer.
 
 **The read.** A home keeps what its seats read off the save it holds (`src/net/realm/ownRead.js`): each skill's
-value and mastery, and the pack's pieces and counts. It reads each save once, when the feed's events come or a seat
-reads. When a checkpoint or an act moved one of them, its answer to the feed names the seat that plays the copy
+value and mastery, the pack's pieces and counts, the book, and the level with its health and attributes. So a spell
+bought or made, and a level gained, reach the seat in the room it is in. It reads each save once, when the feed's
+events come or a seat reads. When a checkpoint or an act moved one of them, its answer to the feed names the seat that plays the copy
 (`rr`). That seat reads its record again (`game-server/src/seatReread.js`), sealed, with no token. Its uses go out
 first, weighed on the old sheet, and those it makes while the read is out wait for the new one. A new sheet also
 counts its rounds afresh (`shots.js`).
@@ -1041,7 +1043,8 @@ allowed as fast as the body runs, since a slope climbs so, or as fast as the jum
 **The sky.** The Firmament's tree is the account service's. The vault hands the home the tree packed, with a
 checkout and with a peek, and a peek that asks for the sky alone reads no save. The home sends it to the judge beside
 the save, and the judge folds the sheet again under that sky (`servedSky`, `src/systems/firmamentPowers.js`), so a
-star's Speed and Running count.
+star's Speed and Running count. The home's record answer to the game server carries the tree too (`firm`), and so
+does the account service's seat read, so a seat's sheet plays under the same sky (`Server-Combat.md`, The sky).
 
 **How a pace stays fresh.** A room asks the home each `STEP_PACE_MS` while the body moves. The home answers what it
 holds and never waits. It asks the judge again when its save or its sky is not the one the pace was read off, at

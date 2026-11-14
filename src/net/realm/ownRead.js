@@ -20,7 +20,7 @@ export const OWN_READ_SLACK_MS = 1000;
 
 /**
  * The read of an owned copy made off a save (ownedFields.js ownOf): its skills' values and masteries, and its pack's
- * pieces and counts, digested.
+ * pieces and counts, digested, and its book and its level, health and attributes, digested.
  * @param {any} own @returns {OwnRead}
  */
 export const ownReadOf = (own) => ({
@@ -32,6 +32,9 @@ export const ownReadOf = (own) => ({
       .map((k) => `${k}=${own.items[k]}`)
       .join('\n'),
   ),
+  // the book and the level group, so a spell bought or made, or a level gained, asks a read as the pack does
+  book: fnv(own.spells.join('\n')),
+  lv: fnv(JSON.stringify(own.level)),
   ch: {},
   rr: false,
 });
@@ -41,7 +44,7 @@ export const ownReadOf = (own) => ({
  * The read: each skill's value (`val`) and the mastered ones (`ma`), the pack's digest, each moved skill's value before
  * (`was`) and when the seat read the move (`at`, null until it does), and whether a read is asked (`rr`). A loose read
  * weighs nothing until that read: it was made for a copy that had none.
- * @typedef {{ val: number[], ma: number[], pack: string, ch: Record<string, { was: Weighed, at: number | null }>, rr: boolean, loose?: boolean }} OwnRead
+ * @typedef {{ val: number[], ma: number[], pack: string, book?: string, lv?: string, ch: Record<string, { was: Weighed, at: number | null }>, rr: boolean, loose?: boolean }} OwnRead
  */
 
 /** What `read` holds for skill `s`. @param {OwnRead} read @param {number} s @returns {Weighed} */
@@ -53,11 +56,12 @@ const same = (w, x) => Array.isArray(w) && w[0] === x[0] && w[1] === x[1];
  * `read` moved to `now`, the read of the save the home holds now. A skill whose value or mastery moved keeps the one
  * before until the seat that plays the copy reads the record: a second move before that read keeps the first one's
  * value before, the one that seat still holds. Answers whether a skill, a mastery or the pack moved, which asks that
- * read (`rr`).
+ * read (`rr`). A move of the book or the level group asks it too.
  * @param {OwnRead} read @param {OwnRead} now
  */
 export function ownReadMoved(read, now) {
   let moved = read.pack !== now.pack;
+  if (read.book !== now.book || read.lv !== now.lv) moved = true;
   const slots = Math.max(read.val.length, now.val.length);
   for (const s of new Set([...Array(slots).keys(), ...read.ma, ...now.ma])) {
     const was = heldAt(read, s);
@@ -68,6 +72,8 @@ export function ownReadMoved(read, now) {
   read.val = now.val;
   read.ma = now.ma;
   read.pack = now.pack;
+  read.book = now.book;
+  read.lv = now.lv;
   if (moved) read.rr = true;
   return moved;
 }
