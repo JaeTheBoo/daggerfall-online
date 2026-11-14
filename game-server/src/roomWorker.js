@@ -17,6 +17,7 @@ import { noteLag } from './seatLag.js';
 import { ThreadFeel } from './seatFeel.js';
 import { seatPassOf } from './seatPass.js';
 import { kinAskerOf, pupilLost } from './seatKin.js';
+import { faultLines, hearRejections, CLOSE_FAULT } from './threadFaults.js';
 
 const { index, arena2 = null, places = null, accountUrl = null, homeUrl = null, enforce = false, foes = false, vitals = 'measure', foeSpells = 'page', heldSwings = 'page', rise = 'log', spawnGrants = null, grants = false, events = false, emptyKeepMs, reportMs, passKey = null, reach = 'bay' } = workerData;
 const clock = () => performance.now();
@@ -81,6 +82,10 @@ const log = (line) => {
   else dropped++;
 };
 
+/** What of this thread's own work threw: said once a while a kind, and the thread goes on. */
+const fault = faultLines(log, clock);
+hearRejections(process, fault);
+
 const builds = deferBuilds(levelSourceFor({ arena2, places, log, reach }));
 const onKeep = (key, kept) => {
   keeps.push([key, kept]);
@@ -125,7 +130,15 @@ function join(id, { room, who, hello, kept = null, carry = undefined }) {
     },
     open: () => !closed && seats.has(id),
   };
-  seat = seatPlayer({ rooms, conn, roomKey: room, who, hello, seatOf, log, clock, spawnGrants, enforce, foes, vitals, foeSpells, heldSwings, rise, feel, passOpen: pass?.open ?? null });
+  try {
+    seat = seatPlayer({ rooms, conn, roomKey: room, who, hello, seatOf, log, clock, spawnGrants, enforce, foes, vitals, foeSpells, heldSwings, rise, feel, passOpen: pass?.open ?? null });
+  } catch (e) {
+    // A join that threw seats nobody: its socket is closed, and what the room took of it goes, so the room can empty.
+    const taken = rooms.get(room)?.players.get(who.s);
+    if (taken && ![...seats.values()].includes(taken)) rooms.leave(room, taken, clock());
+    conn.close(CLOSE_FAULT, 'join failed');
+    throw e;
+  }
   seats.set(id, seat);
 }
 
@@ -133,7 +146,14 @@ function leave(id) {
   const seat = seats.get(id);
   if (!seat) return;
   seats.delete(id);
-  seatLeave(rooms, seat, clock(), log);
+  try {
+    seatLeave(rooms, seat, clock(), log);
+  } catch (e) {
+    // A leave that threw still frees the room of its seat, and its carries go back as they stand.
+    seat.left = true;
+    rooms.leave(seat.roomKey, seat, clock());
+    fault('leave', `the leave of ${seat.name} from ${seat.roomKey}`, e);
+  }
   const key = carryKeys.get(id);
   if (key === undefined) return;
   carryKeys.delete(id);
@@ -141,18 +161,25 @@ function leave(id) {
   soon();
 }
 
+const ENTRY_NAMES = { [JOIN]: 'join', [FRAME]: 'frame', [LEAVE]: 'leave', [LAG]: 'lag', [REREAD]: 'reread', [PUPIL_LOST]: 'pupil' };
+
 parentPort.on('message', (q) => {
   for (let i = 0; i < q.length; i += 3) {
     const kind = q[i];
     const id = q[i + 1];
-    if (kind === FRAME) {
-      const seat = seats.get(id);
-      if (seat) seatFrame(rooms, seat, q[i + 2]);
-    } else if (kind === JOIN) join(id, q[i + 2]);
-    else if (kind === LEAVE) leave(id);
-    else if (kind === LAG) noteLag(seats.get(id), q[i + 2]);
-    else if (kind === REREAD) rereadSeat(seats.get(id), q[i + 2], { seatOf, clock });
-    else if (kind === PUPIL_LOST) pupilLost(seats.get(id));
+    // One entry that throws is its own seat's: the rest of the batch, and the thread, go on.
+    try {
+      if (kind === FRAME) {
+        const seat = seats.get(id);
+        if (seat) seatFrame(rooms, seat, q[i + 2]);
+      } else if (kind === JOIN) join(id, q[i + 2]);
+      else if (kind === LEAVE) leave(id);
+      else if (kind === LAG) noteLag(seats.get(id), q[i + 2]);
+      else if (kind === REREAD) rereadSeat(seats.get(id), q[i + 2], { seatOf, clock });
+      else if (kind === PUPIL_LOST) pupilLost(seats.get(id));
+    } catch (e) {
+      fault(ENTRY_NAMES[kind] ?? 'entry', `seat ${id}'s ${ENTRY_NAMES[kind] ?? 'entry'}`, e);
+    }
   }
 });
 

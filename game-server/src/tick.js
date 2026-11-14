@@ -1,8 +1,11 @@
 // One drift-corrected loop a thread: every room steps once a tick, and the time each tick took,
 // and how late it began, is reported every REPORT_MS so the 50 ms budget is watched from day one.
 import { SIM_TICK_MS } from '../../src/sim/index.js';
+import { stackWords } from './threadFaults.js';
 
 export const REPORT_MS = 10_000;
+/** The least time between two lines for a tick's step, or its report, that throws. */
+export const FAULT_SAY_MS = 10_000;
 
 /** The value at fraction `p` of the sorted samples. */
 export function percentile(samples, p) {
@@ -13,7 +16,8 @@ export function percentile(samples, p) {
 
 /**
  * Steps `rooms` every tick and calls `report(spentMs[], lateMs[])` every `every` ms; returns a stop
- * function. `after(nextAtMs)` runs once each tick has stepped, in the gap before the next one.
+ * function. `after(nextAtMs)` runs once each tick has stepped, in the gap before the next one. A step or a report that
+ * throws is said in the rooms' log and the loop goes on: a tick that ended there would end every room of the thread.
  */
 export function startTicking(rooms, report, now = () => performance.now(), { after = null, every = REPORT_MS } = {}) {
   let next = now();
@@ -22,14 +26,29 @@ export function startTicking(rooms, report, now = () => performance.now(), { aft
   let late = [];
   let timer = null;
   let stopped = false;
+  /** When each of the loop's own faults was last said: a step that throws does so every tick. */
+  const said = { step: -Infinity, report: -Infinity };
+  const faulted = (what, e, t0) => {
+    if (t0 - said[what] < FAULT_SAY_MS) return;
+    said[what] = t0;
+    rooms.log?.(`tick: the ${what} threw: ${stackWords(e)}`);
+  };
   const tick = () => {
     if (stopped) return;
     const t0 = now();
     late.push(Math.max(0, t0 - next));
-    rooms.step(t0);
+    try {
+      rooms.step(t0);
+    } catch (e) {
+      faulted('step', e, t0);
+    }
     spent.push(now() - t0);
     if (t0 - since >= every) {
-      report(spent, late);
+      try {
+        report(spent, late);
+      } catch (e) {
+        faulted('report', e, t0);
+      }
       spent = [];
       late = [];
       since = t0;

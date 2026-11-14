@@ -35,6 +35,8 @@ import { seatPassOf } from './seatPass.js';
 import { kinAskerOf, pupilLost } from './seatKin.js';
 import { whoIdOf } from '../../src/net/wire.js';
 import { judgeFromEnv } from './actJudge.js';
+import { socketFaults } from './socketFault.js';
+import { faultLines, hearRejections, CLOSE_FAULT } from './threadFaults.js';
 
 export { CLOSE_BAD_HELLO, CLOSE_BAD_FRAME };
 export const DEFAULT_PORT = 8790;
@@ -94,6 +96,8 @@ export async function createGameServer({ port = DEFAULT_PORT, host = undefined, 
   });
   const wss = new WebSocketServer({ server: http, path: '/play', maxPayload: FRAME_BYTES_MAX });
   const characters = new CharacterSeats();
+  const hearFaults = socketFaults(log);
+  const fault = faultLines(log, clock);
 
   wss.on('connection', (ws) => {
     let seat = null;
@@ -108,6 +112,9 @@ export async function createGameServer({ port = DEFAULT_PORT, host = undefined, 
       left = true;
       seat?.leave();
     };
+    /** Who the socket seats, for a fault's line. */
+    let named = null;
+    hearFaults(ws, () => named);
     const roundTrips = { n: ROUND_TRIPS_HZ, at: clock() };
     const close = (code, why) => ws.close(code, why);
     const deadline = setTimeout(() => close(CLOSE_BAD_HELLO, 'no hello'), HELLO_DEADLINE_MS);
@@ -123,6 +130,7 @@ export async function createGameServer({ port = DEFAULT_PORT, host = undefined, 
       if (pass && m.pass !== undefined && !id) log(`pass: ${r.claims.n} in ${m.room} showed a pass the relay did not seal for it`);
       if (ws.readyState !== ws.OPEN) return undefined;
       ci = r.claims.rc === 1 && typeof r.claims.ci === 'string' ? r.claims.ci : null;
+      named = `${r.claims.n} in ${m.room}`;
       if (ci) characters.take(ci, ws, leave, (nonce) => seat?.reread?.(nonce), () => seat?.pupilLost?.());
       // the character is read into this server's memory as it joins (live/characterHost.js): nothing waits on it
       if (ci && live) live.seat(ci);
@@ -154,13 +162,21 @@ export async function createGameServer({ port = DEFAULT_PORT, host = undefined, 
       if (m.t !== 'hello' || typeof m.tok !== 'string' || typeof m.room !== 'string') return close(CLOSE_BAD_HELLO, 'hello first');
       helloHeard = true;
       clearTimeout(deadline);
-      return believe(m);
+      // A hello whose seating throws is that socket's own: unheard, its rejection would end the process.
+      return believe(m).catch((e) => {
+        fault('hello', `the hello of a socket for ${String(m.room).slice(0, 80)}`, e);
+        close(CLOSE_FAULT, 'join failed');
+      });
     });
 
     ws.on('close', () => {
       clearTimeout(deadline);
       stopLag?.();
-      leave();
+      try {
+        leave();
+      } catch (e) {
+        fault('leave', `the leave of ${named ?? 'a socket'}`, e);
+      }
       if (ci) characters.drop(ci, ws);
       if (ci && live) live.unseat(ci);
     });
@@ -267,6 +283,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const judge = await judgeFromEnv(process.env, { url: setup.accountUrl });
   // GS_CHARACTERS=load: each realm character that joins is held in this server's memory, read from the store
   const live = await charactersFromEnv(process.env);
+  hearRejections(process, faultLines(console.log));
   const gs = await createGameServer({ port: Number(process.env.GS_PORT) || DEFAULT_PORT, host: process.env.GS_HOST || undefined, publicKey, ...local, spawnGrants, workers, setup, enforce, foes, vitals, foeSpells, heldSwings, rise, onGrant, onEvent: homes.on ? homes.push : null, passKey, live });
   asked.reread = gs.reread;
   asked.pupilLost = gs.pupilLost;

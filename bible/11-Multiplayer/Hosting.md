@@ -211,6 +211,16 @@ them back (`Server-Character.md`, The carries between seats). It hands a seat it
 again (`Server-Character.md`, The read).
 `GS_WORKERS=0` holds every room on the main thread.
 
+**A socket's fault ends that socket alone** (`game-server/src/socketFault.js`). A frame past 16 KB, or bytes that
+are no WebSocket frame, is a fault of its socket, before its hello as after it. The main thread ends that socket at
+once, so its seat leaves, and every other seat plays on. The log says the faults once in 10 s, in one short line:
+how many, who the last was, and the fault's code.
+
+**A seat's own work that throws ends with that seat** (`game-server/src/threadFaults.js`). A hello, a join, a
+welcome or a leave that throws closes its socket with 1011, which the page retries, and its room lets the seat go.
+A room worker goes on past one seat's entry that throws, and a tick past a step that throws. A promise nobody
+waited on is logged, not fatal. Each kind of fault is said once in 10 s with its count.
+
 **The judge of the realm acts** runs on threads of its own beside the room workers, when `GS_JUDGE_KEY` is set:
 `GS_JUDGE_WORKERS` of them, 2 unless set (`Server-Character.md`, The judge).
 
