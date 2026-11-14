@@ -247,6 +247,7 @@ export class RoomShots {
     const s = this._seat(seat, nowMs);
     const m = seat.shadow?.anchored ? seat.shadow.motor : null;
     if (!m) return this._refuse(seat, s, 'no body');
+    if (this.room.spells?.magic?.paralysed(seat)) return this._refuse(seat, s, 'shooting while paralysed');
     const bow = this._bow(seat, s, shot.weapon);
     if (!bow) return this._refuse(seat, s, 'no bow');
     const technique = shot.technique ? shotTechnique(seat, bow, shot.technique) : null;

@@ -83,7 +83,8 @@ export const ROT = { name: 'Rot', element: 4, rangeType: 1, custom: true, effect
 /** A made paralysis by touch that always takes, for 5 rounds. */
 export const HOLD = { name: 'Hold', element: 4, rangeType: 1, custom: true, effects: [fx(0, -1, { durationBase: 5 })] };
 
-/** The client's cast engine, as the dungeon hands it a foe the game server streams. `given` is what its sinks gave the player. */
+/** The client's cast engine, as the dungeon hands it a foe the game server streams. `given` is what its sinks gave the
+ *  player and `took` what they took, `lines` what was said, and `rolled()` the rolls its dice made. */
 export function clientRig({ live, startCastAnim = null }) {
   const player = {
     isPlayer: true, level: 5, health: 50, maxHealth: 50, magicka: 200, maxMagicka: 200, skills: new Array(40).fill(50), skillUses: new Array(40).fill(0),
@@ -95,6 +96,9 @@ export function clientRig({ live, startCastAnim = null }) {
   const hurt = [];
   const sent = [];
   const given = [];
+  const took = [];
+  const lines = [];
+  let rolled = 0;
   const modes = { mode: 'dungeon' };
   const host = createGsMagicHost(modes, { live, send: (f) => sent.push(f) > 0, entity: player });
   const magic = createPlayerMagic({
@@ -104,17 +108,20 @@ export function clientRig({ live, startCastAnim = null }) {
     uploadRecord() {}, uploadRecordFrame() {},
     collider: { raycast: () => Infinity },
     playerEntity: player,
-    playerSinks: { hurt() {}, heal: (n) => given.push(['health', n]), drainMagicka() {}, restoreMagicka: (n) => given.push(["magicka", n]), drainFatigue() {}, restoreFatigue: (n) => given.push(['fatigue', n]), say: () => {} },
-    say: () => {}, surfacePlayer() {},
+    playerSinks: {
+      hurt: (n) => took.push(['health', n]), heal: (n) => given.push(['health', n]), drainMagicka: (n) => took.push(['magicka', n]), restoreMagicka: (n) => given.push(["magicka", n]),
+      drainFatigue: (n) => took.push(['fatigue', n]), restoreFatigue: (n) => given.push(['fatigue', n]), say: (line) => lines.push(line),
+    },
+    say: (line) => lines.push(line), surfacePlayer() {},
     foes: () => [puppet],
     isPuppet: (f) => f === puppet,
     foeSinks: () => ({ hurt: (n) => hurt.push(n), heal() {}, drainMagicka() {}, restoreMagicka() {}, drainFatigue() {}, restoreFatigue() {} }),
     absorbCtx: () => ({ inside: true, day: false }),
-    rolls: () => 0.99,
+    rolls: () => (rolled++, 0.99),
     // the hands' animation: with one, the spell leaves them when it calls back, some frames after the spend
     startCastAnim,
   });
-  return { player, touch, puppet, hurt, sent, given, host, magic, modes };
+  return { player, touch, puppet, hurt, sent, given, took, lines, rolled: () => rolled, host, magic, modes };
 }
 
 /** The room's flights stepped at its own tick until none is in the air, against the seats' `bodies`. Answers the ticks. */

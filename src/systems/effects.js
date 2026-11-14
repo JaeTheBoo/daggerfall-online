@@ -317,6 +317,8 @@ export const isDispelMagic = (e) => e.type === 6 && classicSub(e) === 0;
  *  water mark for exactly that. */
 let _bundleSeq = 0;
 export const seedBundleSeq = (n) => { _bundleSeq = Math.max(_bundleSeq, n | 0); };
+/** A bundle id for an entry made outside a cast (servedSpell.js): the same run of numbers as a cast's. */
+export const newBundleId = () => ++_bundleSeq;
 /** X8: Pacify's four variants (33,0..3) and Charm (34,255). The
  *  subType IS PacifyEffect's variantIndex, and the order is the
  *  SetVariantProperties call order (:70-73), not alphabetical. */
@@ -434,7 +436,9 @@ export const isSilencedEffect = (entity) => hasActiveEffect(entity, 'silenced');
  *  FreeAction frees the entity NOW, and if FreeAction expires while
  *  the paralysis still has rounds, the paralysis RESUMES. */
 export const entityIsParalyzed = (entity) =>
-  hasActiveEffect(entity, 'paralyze') && !isImmuneToParalysis(entity);
+  hasActiveEffect(entity, 'paralyze') && (!isImmuneToParalysis(entity) || servedHolds(entity, 'paralyze'));
+/** Whether a game server holds `entity` under an effect of `kind` (servedSpell.js): its word stands over this page's own wards. */
+const servedHolds = (entity, kind) => !!entity.activeEffects?.some((a) => a.served && a.kind === kind && !a.ended);
 
 export const isHealHealth = (e) => e.type === 10 && e.subType === 8;
 export const isDamageHealth = (e) => e.type === 4 && e.subType === 0;
@@ -1989,6 +1993,8 @@ export function tickActiveEffects(entity, sinks, rolls = Math.random) {
   if (!list || !list.length) return;
   const refires = [];
   entity.activeEffects = list.filter((a) => {
+    // a marker of what a game server holds on this entity: its rounds are the server's, and none runs here
+    if (a.served) return !a.ended;
     // E2: an ITEM-PINNED entry (a held bundle's) is "always ticked" -
     // DoMagicRound :1733 `RoundsRemaining > 0 || fromEquippedItem !=
     // null` runs it whatever its rounds say, and :1739 keeps the

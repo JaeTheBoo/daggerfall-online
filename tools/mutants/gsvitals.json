@@ -11,7 +11,7 @@
   {
     "name": "GSVIT-harm-at-the-servers-scale",
     "file": "game-server/src/seatVitals.js",
-    "old": "    const raw = foeDamageScaled(f?.entity, dmg);",
+    "old": "    const raw = spell ? dmg : foeDamageScaled(f?.entity, dmg);",
     "new": "    const raw = dmg;",
     "tests": [
       "test/server/gameserver_vitals.test.js"

@@ -2,15 +2,16 @@
 // spell this player releases goes up as a `cast` frame naming it by its place in the book and its key, or an item's
 // by its piece, and no spell of this player's lands on a foe the server runs: the server lands it there. The cast
 // still spends and draws here. A foe's spell that met this player comes down on a `harm` frame and lands through the
-// player's own effects, as does this player's own spell that a foe reflected. A foe's spell this player reflects goes
-// back up as `reflect`, and what this player's spell gave back comes down as `gain`. A gift to a party mate goes up
-// too (`a`), as do the mates a release's touch, area or missile reached (`gift`), so the server counts a heal there.
-// A server foe's missile is drawn here and lands nothing (castOneShot).
+// player's own effects, or is shown as the server landed it (`sv`, and `fx` for its rounds); so does this player's
+// own spell that a foe reflected. A foe's spell this player reflects goes back up as `reflect`, and what this
+// player's spell gave back comes down as `gain`. A gift to a party mate goes up too (`a`), as do the mates a release
+// reached (`gift`), so the server counts a heal there. A server foe's missile is drawn here and lands nothing.
 import { setServedCasts } from '../systems/servedCasts.js';
 import { spellRecordOfIndex } from '../systems/loot/loot.js';
 import { playerDoor } from '../systems/playerDoor.js';
 import { riderBundle } from '../systems/arcanePowers.js';
-import { spellKey, carriedPart, usedPart, readGsGain, readGsSpell, GS_BOOK_MAX, GS_CAST_N_MAX, GS_GIFT_MATES_MAX } from '../net/gsWire.js';
+import { clearServedLingering, setServedLingering } from '../systems/servedSpell.js';
+import { spellKey, carriedPart, usedPart, readGsGain, readGsSpell, readGsFx, GS_BOOK_MAX, GS_CAST_N_MAX, GS_GIFT_MATES_MAX } from '../net/gsWire.js';
 import { setMidScreenText } from '../ui/midScreenText.js';
 import { targetAimPoint } from '../characters/enemy/enemyTargets.js';
 import { CAPSULE_HEIGHT } from '../player/motor.js';
@@ -131,6 +132,9 @@ export function createGsMagicHost(modes, { live, send, entity }) {
       if (harm.sp != null) {
         const spell = spellRecordOfIndex(harm.sp);
         if (!spell) return null;
+        // the server landed it: its numbers and what lingers are shown, and no word goes back
+        const landed = harm.sv ? { landed: { dmg: harm.dmg, ...harm.sv } } : null;
+        if (landed) return (foe, magic) => magic?.applySpellToPlayer(spell, harm.sl, { entity: foe.entity, sinks: {}, foe, served: true }, landed);
         const verdict = harm.rf != null ? { reflectVerdict: harm.rf === 1 } : null;
         return (foe, magic) => {
           const landed = magic?.applySpellToPlayer(spell, harm.sl, { entity: foe.entity, sinks: {}, foe, served: true }, verdict);
@@ -142,6 +146,18 @@ export function createGsMagicHost(modes, { live, send, entity }) {
       const spell = ownSpellOf(entity.spells, harm.bk, harm.bh);
       if (!spell) return null;
       return (_foe, magic) => magic?.applySpellToPlayer(spell, harm.sl, { entity, sinks: {} }, { reflectedCount: 1 });
+    },
+    /**
+     * An `fx` frame: a round the server ran on what a foe's spell left on this player. What it took goes through the
+     * player's own sinks, and the markers stand as the server's list says. With no scene running, the list alone.
+     */
+    rounds(frame) {
+      const round = live() ? readGsFx(frame) : null;
+      if (!round) return false;
+      const door = playerDoor();
+      if (door?.servedRound) door.servedRound(round);
+      else setServedLingering(entity, round.l);
+      return true;
     },
     /** A `gain` frame: what this player's spell took from a foe the server runs, landed once on this player, and a
      *  path rider's bundle cast on this player as a power lands. A player who died since the landing takes none. */
@@ -176,13 +192,15 @@ export function createGsMagicHost(modes, { live, send, entity }) {
     get seen() {
       return seen;
     },
-    /** A new welcome: no cast of the last room waits. */
+    /** A new welcome: no cast of the last room waits, and nothing the last room's server held stands. */
     welcome() {
+      clearServedLingering(entity);
       costs.clear();
       seen = 0;
     },
     /** The door closes: the engine casts as it always has. */
     stop() {
+      clearServedLingering(entity);
       setServedCasts(null);
       costs.clear();
     },

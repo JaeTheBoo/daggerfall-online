@@ -98,6 +98,7 @@ import { spellHandUp, spellHandBusy, tellCastPending, CAST_PRESS } from '../comb
 import { KillFx, KillFxPass, KILL_FX_PROGRAMS, KFX_GHOST_S, KILL_FX_EDGE } from '../render/killFx.js';   // STOREFRONT: the kill effects, drawn by every host through this engine
 import { prefersReducedMotion } from '../systems/hitFlash.js';   // STOREFRONT: the viewer's less motion, read live
 import { setBatchDissolve } from '../systems/dissolve.js';   // STOREFRONT: a kill effect's ghost burnt away
+import { landServed, roundServed } from '../systems/servedSpell.js';
 import { servedCasts } from '../systems/servedCasts.js';   // a game server that runs the foes lands my spells on them
 import '../systems/killEffects.js';   // STOREFRONT: my kills play the effect I wear, through this engine's door
 import { playStorefrontSound } from '../systems/storefrontSounds.js';   // STOREFRONT: a kill effect's own sound   // SPELL-HAND: a spell in the free hand beside a weapon - the swing is the weapon's
@@ -341,6 +342,7 @@ export function createPlayerMagic({
     clear: (a, b) => burstClear(collider, a, b),   // AUDIT SET M4
     restore: (health, fatigue, magicka = 0) => { if (health > 0) playerSinks.heal?.(health); if (fatigue > 0) playerSinks.restoreFatigue?.(fatigue); if (magicka > 0) playerSinks.restoreMagicka?.(magicka); },   // what a game server says my spell gave me back (scenes/gsMagicHost.js gain)
     say: (line) => say?.(line),   // RVN3: a line the scene's HUD speaks (a revenant's weakness found, on the classic skin)
+    servedRound: (round) => roundServed(round, playerEntity, playerEntity.health > 0 ? playerSinks : null),
     sfx: (id, at) => audio?.play3d?.(id, at, 1, { maxDistance: 16 }),   // RVN3: a sound where a foe stands (its hiss)
     lairHere: (at) => { try { return lairHere?.(at) ?? null; } catch { return null; } },   // RVN7: the host's word on where a deed is done (LAIR-DOOR: or on a pixel asked)
     isPuppet: (f) => !!f?.puppet || (typeof isPuppet === 'function' && !!isPuppet(f)),   // AUDIT FEUD 2: run by another client - no deed of mine (a rout)
@@ -920,7 +922,8 @@ export function createPlayerMagic({
     const ctx = { ...(lastCastCost > 0 ? { ...base, selfCastCost: lastCastCost } : base), ...(extraCtx ?? {}) };
     if (caster?.entity && caster.entity !== playerEntity && !caster.entity.isPlayer) noteSkillChallenge(playerEntity, caster.entity);   // BAL9: a foe's spell on me is the fight's, as its blow is (formulas.js's both directions)
     if (caster?.entity && caster.entity !== playerEntity && !caster.entity.isPlayer) markPlayerHarm(caster.entity);   // REVENANT-HARM: before it lands - its burn may be the death
-    const r = applySpell(spell, casterLevel, playerEntity, playerSinks, rolls, caster, ctx);
+    // a foe's spell the game server landed (`ctx.landed`) is shown as it said: no roll is made here
+    const r = ctx.landed ? landServed(ctx.landed, spell, playerEntity, playerSinks) : applySpell(spell, casterLevel, playerEntity, playerSinks, rolls, caster, ctx);
     // SCHOOLS3: MY OWN cast landed on me (a self-cast, my area of gifts) - the paths' riders answer it; my spell a foe
     // turned back at me is no self-cast (`reflected`), and a potion's bundle has no caster
     if (caster?.entity === playerEntity && r) tellSpellLanded({ caster: playerEntity, target: playerEntity, spell, r, self: true, reflected: !!extraCtx?.reflectedCount, took: 0, cast: caster.cast ?? null });

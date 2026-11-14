@@ -30,6 +30,7 @@ import { asSeat } from './seatRolls.js';
 import { usedItem, liveTrap } from './itemSpells.js';
 import { VIT_ALLY_M } from './seatVitals.js';
 import { tallyCast, noteChallenge } from './seatEvents.js';
+import { SeatMagic, SPELL_WORD } from './seatMagic.js';
 
 /** The quickest one cast follows another: the cast's recovery at the fastest cast speed. */
 export const CAST_FLOOR_S = CAST_RECOVER_S / CAST_RATE_MAX;
@@ -173,6 +174,13 @@ export class RoomSpells {
     this.roundAt = -Infinity;
     /** Each Soul Trap a seat's spell laid, by its effect: the seat the soul goes to when the foe dies (`fell`). */
     this.traps = new WeakMap();
+    /** The seats' live magic (seatMagic.js) where the server lands a foe's spell itself; null where the page does. */
+    this.magic = null;
+  }
+
+  /** GS_FOE_SPELLS=server: from here a foe's spell lands on the server's own target for the seat it meets. */
+  landsOnSeats() {
+    this.magic ??= new SeatMagic({ rolls: () => this.room.rolls(), std: () => this.book, openedOf: sheetOpened, vitals: this.room.vitals, roundMs: ROUND_MS, log: this.room.log, room: this.room.key });
   }
 
   /**
@@ -247,6 +255,8 @@ export class RoomSpells {
     if (carried && s.past++ === 0) this.room.log(`spells: ${seat.name ?? '?'} in ${this.room.key} cast ${spell.name || spell.index}, past its record's book`);
     // a cast the seat's magicka count cannot pay for is refused where the server holds the count: it lands nothing
     if (!item && !this.room.vitals.affords(seat, 'm', calculateCastCost(spell, seat.sheet, { online: true }).sp, nowMs)) return this._refuse(s, 'no magicka');
+    // a seat the server holds silenced casts nothing that costs magicka, as its page's own rule has it
+    if (!item && this.magic?.silenced(seat)) return this._refuse(s, 'silenced');
     const worn = s.worn;
     const token = { cost: item ? this._use(seat, s, item) : this._spend(seat, spell, nowMs) };
     // the cast's number rides its token to each landing, for the landing's word to its seat
@@ -260,6 +270,7 @@ export class RoomSpells {
     const eye = this._eye(m.pos, cast.e);
     if (spell.rangeType === 0) {
       this.room.vitals.healCast(seat, spell, level, seat, nowMs);
+      this.magic?.selfCast(seat, spell, level, nowMs);
       return this._self(seat, s, spell, level, nowMs);
     }
     if (spell.rangeType === 1 && cast.o) return { landed: 0 };
@@ -591,6 +602,7 @@ export class RoomSpells {
    * out. A room with no such foe returns at once.
    */
   step(nowMs, dt) {
+    this.magic?.step(nowMs);
     if (!this.held.size) return;
     let rounds = 0;
     if (nowMs >= this.roundAt) {
@@ -682,10 +694,36 @@ export class RoomSpells {
       rf = 0;
       for (const e of spell.effects ?? []) if (rf === 0 && e && (e.type > -1 || e.key) && dice100(chance, this.room.rolls())) rf = 1;
     }
+    if (this.magic) return void this._landed(seat, f, spell, rf === 1, nowMs);
     seat.send?.({ t: 'harm', i: f.i, dmg: 0, sp: spell.index, sl: f.entity.level, ...(f.enc ? { xs: 1 } : {}), ...(rf >= 0 ? { rf } : {}) });
     if (rf !== 1) return;
     s.sent.push({ f, spell, at: nowMs });
     if (s.sent.length > SENT_SPELLS_KEPT) s.sent.shift();
+  }
+
+  /**
+   * A foe's spell the server lands itself (seatMagic.js): a reflected one turns on its caster at once, with no word
+   * asked of the page. Otherwise it lands on the seat's target, and what it took comes off the room's count: the
+   * health as a blow, with its word and its seed, the magicka and the fatigue from the pools. The `harm` frame says
+   * all of it (`dmg`, `sv`), and the page shows it.
+   */
+  _landed(seat, f, spell, reflected, nowMs) {
+    const sinks = this._sinks(f, null, f.entity, spell.element ?? null);
+    /** @type {any} */
+    const frame = { t: 'harm', i: f.i, dmg: 0, sp: spell.index, sl: f.entity.level, ...(f.enc ? { xs: 1 } : {}) };
+    if (reflected) {
+      applySpell(spell, f.entity.level, f.entity, sinks, this.room.rolls, { entity: f.entity, sinks }, { reflectedCount: 1 });
+      frame.sv = { o: SPELL_WORD.reflected, fx: this.magic.lingering(this.magic.of(seat, nowMs)) };
+    } else {
+      const got = this.magic.land(seat, f, spell, nowMs, sinks);
+      frame.dmg = got.dmg;
+      if (got.dmg > 0) this.room.vitals.harm(seat, f, got.dmg, nowMs, frame, true);
+      if (got.m > 0) this.room.vitals.spent(seat, 'm', got.m, nowMs);
+      if (got.f > 0) this.room.vitals.spent(seat, 'f', got.f, nowMs);
+      frame.sv = { o: got.o, ...(got.m > 0 ? { m: got.m } : {}), ...(got.f > 0 ? { f: got.f } : {}), fx: got.fx };
+    }
+    this._hold(f, null);
+    seat.send?.(frame);
   }
 
   /**

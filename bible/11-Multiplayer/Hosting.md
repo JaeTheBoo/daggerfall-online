@@ -223,6 +223,10 @@ beta runs them: `beta-stack.sh` sets `GS_FOES=1` and `GS_ENFORCE=1` unless its c
 `GS_VITALS` is how those dungeons count a player's health: `enforce`, the script's default, cuts what it cannot
 account for and calls a death at 0, and `measure` only logs (`Server-Combat.md`, A seat's vitals).
 
+`GS_FOE_SPELLS` says who lands a foe's spell on a player in those dungeons: `page` or `server`
+(`Server-Combat.md`, Spells). The script writes it into the game server's file only when its caller names it, so
+a later run keeps it. With none there, `page`.
+
 Under `GS_FOES=1`, as the server reads it, `betaConfigs.mjs` also writes the relay's `GAME_SERVER_FOES`, the
 server's public address (`BETA_GS`). The relay then hands no client the layout foes of a dungeon the server builds,
 and names the server in each welcome so every page joins it (`Server-Combat.md`). Live sets no `GAME_SERVER_FOES`.

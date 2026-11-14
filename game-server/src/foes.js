@@ -111,7 +111,7 @@ export class RoomFoes {
    *   `onGrant` is told of each piece the room's loot grants (loot.js). `kept` is what the room kept at its last
    *   drop (roomKeep.js), which this build takes back. `vitals` is GS_VITALS, the seats' counts' mode (seatVitals.js).
    */
-  constructor({ level, log = () => {}, rolls = Math.random, onGrant = null, kept = null, vitals = 'measure' }) {
+  constructor({ level, log = () => {}, rolls = Math.random, onGrant = null, kept = null, vitals = 'measure', foeSpells = 'page' }) {
     installRoomMods({ log });
     this.level = level;
     this.log = log;
@@ -161,6 +161,8 @@ export class RoomFoes {
     this.keptDead = false;
     /** Each seat's health, magicka and fatigue as the server counts them. */
     this.vitals = new RoomVitals(this, { mode: vitals });
+    // GS_FOE_SPELLS=server: a foe's spell lands on the server's own target for the seat (seatMagic.js)
+    if (foeSpells === 'server') this.spells.landsOnSeats();
     /** The wall clock the realm's game minute is read on (seatSenses.js). */
     this.wallMs = Date.now;
   }
@@ -542,6 +544,8 @@ export class RoomFoes {
     if (f.led && hit.kind !== 'melee') return ledDeclared(this, f, seat, s, hit, nowMs);
     if (hit.kind !== 'melee') return this._refuse(s);
     if (!take(s.bank, nowMs, HIT_HZ_MAX, HIT_HZ_MAX)) return this._refuse(s);
+    // a seat the server holds paralysed swings at nothing
+    if (this.spells.magic?.paralysed(seat)) return this._refuse(s);
     let dmg = hit.dmg;
     let weapon = null;
     if (hit.kind === 'melee') {

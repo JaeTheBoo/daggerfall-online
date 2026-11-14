@@ -50,7 +50,7 @@ const foesCanStand = (level) => !!(level?.dungeon?.blocks && level.location && l
  *   `feel` is the thread's tally of what its seats feel (seatFeel.js), which sees every frame the seat is sent.
  *   `passOpen` reads an `id` frame's pass (seatPass.js); with none, the frame's id is the client's word.
  */
-export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, log, clock, enforce = false, foes = false, vitals = 'measure', feel = null, passOpen = null }) {
+export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, log, clock, enforce = false, foes = false, vitals = 'measure', foeSpells = 'page', feel = null, passOpen = null }) {
   const own = feel?.seat(clock) ?? null;
   const send = own
     ? (frame) => {
@@ -93,12 +93,14 @@ export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, lo
     seat.shadow = room.level.field
       ? new FieldBody({ level: room.level, clock, trail: seat.trail })
       : new MovementShadow({ level: room.level, stats, report, enforce, send: seat.send, clock, trail: seat.trail, moved, picked, lot });
+    // the server's hold on a paralysed seat (seatMagic.js): its replayed frames then carry no input
+    seat.shadow.held = () => room.foes?.spells?.magic?.paralysed(seat) === true;
     standSheet(seat, { who, hello, read, log });
     seatJoined(seat);
     read?.late?.then(() => seatJoined(seat));
     const level = room.level;
     if (foes && foesCanStand(level)) {
-      room.foes ??= new RoomFoes({ level, log, onGrant: (grant) => rooms.onGrant?.(grant), kept: room.kept, vitals });
+      room.foes ??= new RoomFoes({ level, log, onGrant: (grant) => rooms.onGrant?.(grant), kept: room.kept, vitals, foeSpells });
       // The seat's level rolls its rest's encounter, as the player's own rest rolls it.
       seat.level = read?.record?.level ?? sheetLevel(who);
       // A Spell Reflection the record saved runs its rounds from the welcome on.

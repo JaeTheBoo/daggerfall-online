@@ -29,7 +29,7 @@
  {
   "name": "GSFELL-the-blow-names-no-foe",
   "file": "game-server/src/seatVitals.js",
-  "old": "    blow.kind = foeWord(f);\n",
+  "old": "    blow.kind = spell ? `spell of a ${foeWord(f)}` : foeWord(f);\n",
   "new": "",
   "tests": [
    "test/server/gameserver_rise.test.js"

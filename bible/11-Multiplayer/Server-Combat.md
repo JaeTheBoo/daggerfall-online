@@ -859,11 +859,31 @@ spell, so every client plays the cast. Where it lands:
 
 A monster hit's spell rider comes on the melee `harm` frame, in `mh`.
 
-**Who rolls a foe's spell on a player.** The player's client, on its own player. The server decides the spell, the
-moment and the reach, and spends the foe's magicka. The client lands `sp` at `sl` with `applySpellToPlayer`,
-through the dungeon's `servedFoeBlow`. The reasons: the player's live buffs, resistances and reflection are on the
-client, not in the record. The effects over time a spell starts must run in the player's own list. The melee
-riders land this way too, and the client lands its own health.
+**Who rolls a foe's spell on a player.** `GS_FOE_SPELLS` says (`FOE_SPELL_MODES`, `foeSpellsFromEnv`): `page`, the
+default, or `server`. Any other value stops the server's start. Under `page` the player's client lands it, on its
+own player. The server decides the spell, the moment and the reach, and spends the foe's magicka. The client lands
+`sp` at `sl` with `applySpellToPlayer`, through the dungeon's `servedFoeBlow`, and its loss reaches the count only
+in the client's report. A monster hit's rider lands on the client under both.
+
+**The server's landing.** Under `server` the room lands it (`spells.js` `_landed`, `seatMagic.js` `SeatMagic.land`).
+Each seat has a target: its sheet, with a list of effects of its own. `applySpell` runs on it with the room's dice,
+so the save, the magnitude and what lingers are the server's. Health comes off the count as a blow does, with a
+word and a seed, scaled once, by its caster (`RoomVitals.harm`). Magicka and fatigue come off the count's pools. A
+Transfer gives its caster its share on the server. A spell the server reflected lands on its foe at once, and no
+`reflect` is asked.
+
+**The wards the server sees.** A foe's spell meets only what stands on the seat's target. That is the record's
+saved wards, each held to what the record casts on itself and aged from the welcome (`savedWards`), and a self cast
+the server judged (`selfCast`): Spell Resistance, Spell Absorption, an elemental resistance, Free Action. A Cure
+Paralyzation or a Dispel Magic the seat casts ends what the server holds. The sheet's own immunities count, as the
+chain reads them. A ward from a potion, a worn piece or a mate's gift is not on the target, and keeps nothing off.
+
+**What lingers.** A paralysis, a silence and a fatigue drain stay on the target and run in the room's rounds
+(`SeatMagic.step`, `ROUND_MS`). Each round's drain comes off the count, and an `fx` frame tells the seat what it
+took and what lingers now (`GS_LINGER`). A paralysed seat's blow and shot are refused. Its replayed frames carry no
+input (`MovementShadow.held`), and its free batch is held to `AHEAD_FLAG_M`. A silenced seat's cast that costs
+magicka is refused. A paralysis a Free Action keeps off is not said. A death ends what lingers and leaves the wards
+(`died`). Nothing is carried to the next room.
 
 **A reflection.** The server rolls a seat's Spell Reflection as it sends a foe's spell (`_harm`). The chance is
 the best one the server sees on the seat (`_wardChance`): a self cast or a mate's gift it judged, in their rounds;
@@ -925,6 +945,13 @@ the room's foes, it opens `src/systems/servedCasts.js` to the cast engine (`src/
 - A server foe's streamed cast plays its one-shot. One at range is drawn as a missile too (`castOneShot`), from
   the puppet's middle at the body the stream names, this player or a peer. The drawn missile lands nothing: it
   passes its caster by, and stops on another foe only for an area at range. Its spell comes in the `harm` frame.
+
+A `harm` frame with `sv` is shown, not rolled (`servedSpell.js` `landServed`). `dmg` goes through the player's own
+damage door under the frame's word and seed, `m` and `f` come off the pools, and the lines are said from `o`. What
+lingers stands in the player's effects as markers (`served`), one a kind, with the server's rounds. A marker runs
+no round on the page, and a served paralysis holds over the page's own Free Action (`entityIsParalyzed`). Only an
+`fx` frame, a new welcome or the socket's close takes one off. A marker is never saved (`snapshotPlayer`) and never
+told to the home (`sheetSliceOf`).
 
 A `harm` frame with `sp` lands the foe's spell, with the server's verdict where it carries `rf`, and sends `reflect`
 when the chain reflected a spell the server reflected. One with `bk` and `bh` lands the player's own spell at that
@@ -1372,6 +1399,8 @@ The frames go over the game server's own socket. The relay carries none of them.
 | `id` | up | `id`, the player's relay id, with `pass`, the relay's pass for it, when either is no longer what the seat last heard. With the relay's key, the seat takes the id only on that pass. |
 | `id` | down | the answer to an `id` frame: `id` the relay id the seat answers to now, or null, and `ok` 1 when it took the one asked. |
 | `harm` | down | to the struck seat alone: `i` the foe, `dmg` the damage it dealt (0 a miss), `far` 1 when the swing did not reach, `mh` each monster hit that set off its rider (at most `GS_HARM_HITS_MAX`), `pt` the poison its blade dosed, `bp` the body part it struck. `xs` 1 when the foe is a rest encounter. `k` is `arrow` for a foe's shaft, with `ra` 1 when its arrow is the seat's. A spell carries `sp`, the foe's spell's index, or `bk` and `bh`, the place and key of the player's own spell the foe reflected, and `sl`, the level it was cast at. A foe's spell carries `rf` where the server rolled the player's Spell Reflection: 1 it reflects, 0 it does not. `w` the word of the seat's count the blow changed, and `ev` the seed its door rolls on, for a seat that reports. |
+| `harm` with `sv` | down | a foe's spell the server landed itself: `dmg` the health it took, and `sv`: `o` its word, bits of `GS_SPELL_WORD` (saved, resisted, absorbed, reflected, chance failed, held); `m` and `f` the magicka and fatigue it took; `fx` what lingers on the seat now, each `[code, rounds]` by `GS_LINGER`. It carries no `rf`, and `w` and `ev` when it took health. |
+| `fx` | down | a round the server ran on what a foe's spell left on the seat: `l` what lingers now, as `sv.fx`; `f`, `m` and `dmg` the fatigue, magicka and health the round took, with `w` and `ev` for the health. An empty `l` ends every marker. |
 | `vit` | up | the player's vitals: `n` the report's number, `w` the last word of the count it applied, `h` and `hm` health and its maximum, `m` and `mm` magicka, `f` and `fm` fatigue, and `u` the potions drunk since the last report (`DECLARE`: 1 health, 2 magicka, 3 other), at most `DECLARES_PER_REPORT`. `g` the door's claims, at most `GS_VIT_CLAIMS_MAX`, each `[w, code, n]`: the blow's word, a registry (1 to 5) or a step of `GS_DOOR_STEP`, and the points kept, or the registry an evasion or a save names. |
 | `vit` | down | the count's word `w`, with `c` the health cut off the player, or `d` 1: the server called this player dead. |
 | `sneak` | up | no fields: a foe the page runs, as a quest's, checked the player's Stealth this game minute. The server counts it in its own minute. |
@@ -1606,7 +1635,8 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 | A foe's cast | `EnemyMotor.cs` `DoTouchSpell` and `CanCastRangedSpell` | Kept: the client's `EnemyCaster`, deciding on the server, its cost priced from the seat's sheet as a client prices it from its player. |
 | A foe's touch | `DaggerfallMissile.cs` `DoTouch`, a sphere cast | Kept: the server casts it at the seat's capsule. The client flies a foe's touch as a short missile. |
 | A foe's area | `DoAreaOfEffect` on every entity in the sphere | Kept: it lands on each seat and each other foe in it, under the wall rule above. |
-| A foe's spell on a player | `EntityEffectManager.cs` on the player's own entity | **Departure.** The server decides it and spends the foe's magicka. The client rolls its landing on its own player, from the `harm` frame, and its loss reaches the count in the client's report. A missile is drawn on every client and lands nothing there. |
+| A foe's spell on a player | `EntityEffectManager.cs` on the player's own entity | **Departure.** The server decides it and spends the foe's magicka. Under `GS_FOE_SPELLS=page` the client rolls its landing on its own player, from the `harm` frame, and its loss reaches the count in the client's report. Under `server` the server lands it on its own target for the seat, and the client shows it. A missile is drawn on every client and lands nothing there. |
+| A paralysed player | `PlayerMotor.cs` and `WeaponManager.cs`: no input moves it, and its weapon is held | Kept on the page. **Departure.** Under `GS_FOE_SPELLS=server` the server holds the seat as well, for its own rounds: no blow, no shot, and no movement of its own. A cast is not held, as in DFU. |
 | A body's and a pile's list | `EnemyEntity.cs` `SetEnemyCareer` rolls a body's items when it spawns (`GenerateItems`, :328), and `DaggerfallLoot.GenerateItems` a pile's, for one player | **Departure**, the room's rule online: one base for the room, rolled on the container's own dice after the foe dies, by the server and every client alike (`rollContainerBase`). The server mints the terms. |
 | The terms' level | The player's level | **Departure.** The level over every seat in the room (`roomBaseLevel`), where a client host reads itself and its party. |
 | A container's generation | None: a container lives once, and a save keeps it | **Departure.** `g` is the server's wall clock at the mint. A pile left empty past the dungeon's respawn time since its last take is minted again, one its room's keep brought back too. |
@@ -2143,10 +2173,11 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   sooner than the client does.
 - **A client's scale.** A blow comes off the count at the server's foe's scale. A client copy scaled lower takes
   less, and under `enforce` the rest is cut.
-- **A foe's spell.** The server decides a foe's spell, but the client rolls its landing: its magnitude, the save,
+- **A foe's spell.** Under `GS_FOE_SPELLS=page` the client rolls a foe's spell's landing: its magnitude, the save,
   the resistances and the reflection, on live effects the record does not hold. So its `harm` carries no word,
   and its loss reaches the count only in the client's report. A client that drops it takes nothing from a foe's
-  spell.
+  spell. Under `server` the landing is the server's, and a ward it does not see keeps nothing off: a potion's, a
+  worn piece's, a mate's gift. A held foe's cast is its page's under both.
 - **A live maximum.** A maximum raised since the save is held to the record's at the first report after a join.
 - **A rejoin after a death.** A client that joins again after the server called its death comes back at half its
   maximum in the same room, and skips the respawn's walk.

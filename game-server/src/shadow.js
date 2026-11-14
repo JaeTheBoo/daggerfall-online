@@ -307,7 +307,8 @@ export class MovementShadow {
       this._water(m, b.water);
       const got = this._spend(dt);
       if (!(got > 0)) continue;
-      const input = inputOf(forward, strafe, bits);
+      // a seat the server holds paralysed moves by no input, as its page's own motor takes none
+      const input = this.held?.() ? inputOf(0, 0, 0) : inputOf(forward, strafe, bits);
       if (told) input.jump = this._asTold(m, got, input.jump && told.has(i));
       m.update(got, input, yaw, pitch);
       if (told) this.owed = m.jumped ? 0 : Math.max(0, this.owed - got);
@@ -367,7 +368,9 @@ export class MovementShadow {
     if (b.anchor && moved > JUMP_M) return this._jump(moved, nowMs, b.pos, from);
     if (this._nearMover([from, b.pos])) return undefined;
     if (this._throughWall(from, b.pos)) return this._flag('wall', moved, b.pos, from);
-    return this._note('free', moved, FREE_M_PER_S * (AHEAD_WINDOW_MS / 1000), nowMs, b.pos, from);
+    // a seat the server holds paralysed moves by nothing of its own: its free batch gets the replay's margin
+    const most = this.held?.() ? AHEAD_FLAG_M : FREE_M_PER_S * (AHEAD_WINDOW_MS / 1000);
+    return this._note('free', moved, most, nowMs, b.pos, from);
   }
 
   _jump(metres, nowMs, at, from) {

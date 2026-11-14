@@ -29,7 +29,8 @@ export function sheetSliceOf(entity) {
     )
     .slice(0, SHEET_WORN_MAX)
     .map((/** @type {any} */ it) => /** @type {[string, number]} */ ([it.uid, it.equipSlot]));
-  const fx = (Array.isArray(entity?.activeEffects) ? entity.activeEffects : []).filter(record).slice(0, SHEET_FX_MAX);
+  // a marker of what a game server holds on the body is that room's, and no part of the sheet
+  const fx = (Array.isArray(entity?.activeEffects) ? entity.activeEffects : []).filter((/** @type {any} */ a) => record(a) && a.served !== true).slice(0, SHEET_FX_MAX);
   return { worn, fx };
 }
 

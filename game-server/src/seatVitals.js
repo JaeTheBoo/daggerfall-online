@@ -290,19 +290,20 @@ export class RoomVitals {
    * A foe's blow or shaft at the seat, `dmg` as the server rolled it before the client's scale of the foe. It comes off
    * the count at that scale, and the count keeps it for the claims the client's report makes of it. A foe's blow never
    * takes a full count to 0: it leaves 1, as the client's own rule does. Answers the word the `harm` frame carries, and
-   * writes it on `frame`, with the seed a counted client's door rolls on (`ev`).
+   * writes it on `frame`, with the seed a counted client's door rolls on (`ev`). A foe's spell the server landed
+   * (`spell`, seatMagic.js) comes as it is: its landing scaled it.
    */
-  harm(seat, f, dmg, nowMs = this.room.nowMs, frame = null) {
+  harm(seat, f, dmg, nowMs = this.room.nowMs, frame = null, spell = false) {
     if (!(dmg > 0) || seat.unserved) return 0;
     const L = this.ledger(seat, nowMs);
     // a staff member under /god: its page withholds the blow, so the count keeps it off too
     if (L.dead || L.god) return 0;
     this._accrue(L, nowMs);
-    const raw = foeDamageScaled(f?.entity, dmg);
+    const raw = spell ? dmg : foeDamageScaled(f?.entity, dmg);
     const d = L.hp >= L.max && raw >= L.hp ? Math.max(0, L.hp - 1) : raw;
     const ev = Math.floor(Math.random() * 0x100000000);
     const blow = { w: 0, d, raw, foe: `${f?.enc ? 'e' : 'f'}${f?.i}`, at: nowMs, hp: L.hp, max: L.max, ev, claimed: false };
-    blow.kind = foeWord(f);
+    blow.kind = spell ? `spell of a ${foeWord(f)}` : foeWord(f);
     L.hp -= d;
     L.harmedAt = nowMs;
     blow.w = this._word(L, -d);
@@ -360,6 +361,8 @@ export class RoomVitals {
     L.dead = true;
     L.hp = 0;
     L.deaths++;
+    // what a foe's spell left on the seat ends with its life (seatMagic.js)
+    this.room.spells?.magic?.died(L.seat, nowMs);
     L.diedMs = nowMs;
     // Under enforce the count's death is the character's, and its home hears of it.
     if (this.enforce) tellDeath(L.seat);

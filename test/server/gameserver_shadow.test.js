@@ -27,18 +27,19 @@ function room() {
 }
 
 /** Walks a client motor and its shadow side by side for `batches` batches of 3 frames at 60 Hz. */
-function walk({ batches, clientStats = STATS, cheat = null, dtClaim = 1 / 60, input = WALK, yaw = 0 }) {
+function walk({ batches, clientStats = STATS, cheat = null, dtClaim = 1 / 60, input = WALK, yaw = 0, held = null, sent = WALK }) {
   const collider = room();
   const client = new PlayerMotor(collider, clientStats);
   client.spawn(0, 0, 0);
   const flags = [];
   const shadow = new MovementShadow({ level: { collider }, stats: STATS, report: (f) => flags.push(f) });
+  if (held) shadow.held = held;
   let now = 0;
   for (let b = 0; b < batches; b++) {
     const frames = [];
     for (let i = 0; i < 3; i++) {
       client.update(1 / 60, input, yaw);
-      frames.push(encodeFrame(dtClaim, input, yaw, 0));
+      frames.push(encodeFrame(dtClaim, held ? sent : input, yaw, 0));
     }
     if (cheat) cheat(client, b);
     shadow.push(readInputBatch({ t: 'in', f: frames, p: [...client.pos], w: null }));
@@ -101,6 +102,32 @@ test('shadow: frames claiming more time than has passed are cut, and the client 
   const { flags, shadow } = walk({ batches: 20, dtClaim: 1 / 30, cheat: (c) => { c.update(3 / 60, WALK, 0); } });
   assert.ok(shadow.shortS > 0.5, 'the claimed time past the clock was not replayed');
   assert.ok(flags.length >= 1);
+});
+
+test('shadow: a seat the server holds moves by no input: a page that walks on is put back, one that stands is not, and a free batch carries it nowhere', () => {
+  // the page walks as if nothing held it, saying the keys it holds: the server's body took none, so the page is ahead
+  const walked = walk({ batches: 20, yaw: Math.PI, held: () => true });
+  assert.ok(walked.flags.length >= 1 && walked.flags.every((f) => f.why === 'ahead'), JSON.stringify(walked.flags));
+  // the page stands, as its own paralysis has it, whatever keys its frames say
+  const still = { ...WALK, forward: 0 };
+  const stood = walk({ batches: 20, yaw: Math.PI, held: () => true, input: still });
+  assert.deepEqual(stood.flags, []);
+  assert.deepEqual([...stood.shadow.motor.pos].map((v) => Math.round(v * 100)), [0, 0, 0], 'the keys it said moved nothing');
+  // a hold that ends: the same walk is honest again
+  let on = true;
+  const freed = walk({ batches: 20, yaw: Math.PI, held: () => on, input: still, cheat: (_c, b) => { if (b === 5) on = false; } });
+  assert.deepEqual(freed.flags, []);
+  // a free batch, which the server does not replay: 2 m is no levitation's drift for a held body, and it is put back
+  const collider = room();
+  const fixes = [];
+  const flags = [];
+  const shadow = new MovementShadow({ level: { collider }, stats: STATS, report: (f) => flags.push(f), enforce: true, send: (f) => fixes.push(f) });
+  shadow.held = () => true;
+  shadow.push(readInputBatch({ f: [], p: [0, 0, 0] }));
+  shadow.push(readInputBatch({ f: [encodeFrame(1 / 60, WALK, 0, 0)], p: [2, 0, 0], free: true }));
+  shadow.step(50);
+  assert.deepEqual(flags.map((f) => f.why), ['free']);
+  assert.deepEqual([[...shadow.motor.pos].map(Math.round), fixes.at(-1)?.t], [[0, 0, 0], 'fix']);
 });
 
 test('shadow: a free or anchored batch within its limits moves the server to the client', () => {
