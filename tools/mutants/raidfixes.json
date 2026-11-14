@@ -295,5 +295,14 @@
     "tests": [
       "test/server/gameserver_cellpass.test.js"
     ]
+  },
+  {
+    "name": "RAID-ketch-the-share-at-the-pages-level",
+    "file": "src/net/ketch/ketchBrain.js",
+    "old": "    if (KETCH_SEAM.join(V.wf, sub, p.name, p.lv, now, present))",
+    "new": "    if (KETCH_SEAM.join(V.wf, sub, p.name, Number.isFinite(m.lv) ? m.lv : p.lv, now, present))",
+    "tests": [
+      "test/net/ketch/ketchlevel.test.js"
+    ]
   }
 ]
