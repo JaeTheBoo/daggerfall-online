@@ -9,6 +9,7 @@ import { createActPool, BUSY } from './actPool.js';
 import { chapterPullFromEnv } from './chapterPull.js';
 import { STOCK_PATH, STOCK_BODY_MAX } from '../../src/net/realm/stockBook.js';
 import { createStock } from './stock.js';
+import { memoryFromEnv } from './roomMemory.js';
 
 /** The one address the judge listens on: its key is all that stands before it. */
 export const JUDGE_HOST = '127.0.0.1';
@@ -63,14 +64,15 @@ function readBody(req, max) {
 /**
  * Starts the judge on 127.0.0.1:`port` (0 picks a free one) with `workers` threads reading the game's files at
  * `arena2`, resolving once it listens. `bodyMax` bounds a body; `queueMax`, `runMs`, `staleMs` and `worker` go to the
- * pool (actPool.js). Each act refused or failed is one `log` line: its kind, its id and why, never the save.
+ * pool (actPool.js). Each act refused or failed is one `log` line: its kind, its id and why, never the save. With
+ * `stockDir` the places' stock is kept on disk there (stockKeep.js).
  */
-export async function createActJudge({ key, port = JUDGE_PORT, workers = JUDGE_WORKERS, arena2 = null, log = console.log, bodyMax = JUDGE_BODY_MAX, ...pooled }) {
+export async function createActJudge({ key, port = JUDGE_PORT, workers = JUDGE_WORKERS, arena2 = null, log = console.log, bodyMax = JUDGE_BODY_MAX, stockDir = null, ...pooled }) {
   if (typeof key !== 'string' || !KEY_SHAPE.test(key)) throw new Error('GS_JUDGE_KEY must be at least 32 characters, none of them a space');
   const keyOk = keyCheck(key);
   const pool = createActPool({ count: workers, arena2, log, ...pooled });
   // the places' stock, rolled on the same threads and kept here (stock.js)
-  const stock = createStock({ run: (bytes) => pool.run(bytes) });
+  const stock = createStock({ run: (bytes) => pool.run(bytes), keepDir: stockDir, log });
   const stocked = (req, res) =>
     readBody(req, STOCK_BODY_MAX)
       .then(async (bytes) => {
@@ -129,6 +131,7 @@ export async function createActJudge({ key, port = JUDGE_PORT, workers = JUDGE_W
       server.closeAllConnections();
       await pool.close();
       await closed;
+      stock.close();
     },
   };
 }
@@ -158,7 +161,9 @@ export function judgeWorkersFromEnv(raw) {
 export async function judgeFromEnv(env, { log = console.log, url = null } = {}) {
   const key = env.GS_JUDGE_KEY ?? '';
   if (key === '') return null;
-  const judge = await createActJudge({ key, port: judgePortFromEnv(env.GS_JUDGE_PORT), workers: judgeWorkersFromEnv(env.GS_JUDGE_WORKERS), arena2: env.ARENA2_PATH || null, log });
+  // the stock is kept under GS_FEED_DIR beside the rooms, unless GS_MEMORY is off (roomMemory.js)
+  const stockDir = memoryFromEnv(env.GS_MEMORY) === 'on' && env.GS_FEED_DIR ? `${env.GS_FEED_DIR}/stock` : null;
+  const judge = await createActJudge({ key, port: judgePortFromEnv(env.GS_JUDGE_PORT), workers: judgeWorkersFromEnv(env.GS_JUDGE_WORKERS), arena2: env.ARENA2_PATH || null, log, stockDir });
   const chapters = url ? await chapterPullFromEnv(env, { url, log, post: (wire) => judge.post('chapters', wire) }) : null;
   if (!chapters) return judge;
   return {
