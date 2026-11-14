@@ -3712,7 +3712,13 @@
   ]
  },
  "cast": {
-  "b02f8c804e0f": []
+  "b02f8c804e0f": [
+   "casual_cloak_short_plated",
+   "casual_pants",
+   "plain_robes_drape",
+   "shirt_short_v",
+   "waist_sash"
+  ]
  },
  "charm": {
   "36530c59e27e": [
@@ -4627,7 +4633,10 @@
  },
  "crouch": {},
  "crouch_idle": {
-  "2ac9913582e7": [],
+  "2ac9913582e7": [
+   "casual_cloak_short_plated",
+   "plain_robes_drape"
+  ],
   "75f11f77f9fe": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4677,7 +4686,6 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
@@ -4904,7 +4912,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
-   "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
@@ -5212,7 +5219,6 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
@@ -5439,7 +5445,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
-   "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
@@ -5696,7 +5701,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a3820ae6be25": []
+  "a3820ae6be25": [
+   "casual_cloak_short_plated",
+   "plain_robes_drape"
+  ]
  },
  "dance": {
   "f05790f01427": [
@@ -10511,7 +10519,6 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
@@ -10740,7 +10747,6 @@
    "pistolet",
    "pistolet_gilded",
    "plain_robes",
-   "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
@@ -10989,7 +10995,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "dbe018189fec": []
+  "dbe018189fec": [
+   "casual_cloak_short_plated",
+   "plain_robes_drape"
+  ]
  },
  "hurt_bow": {
   "3a79c1999eec": [
@@ -11384,7 +11393,10 @@
   ]
  },
  "hurt_staff": {
-  "4615f7e769f2": [],
+  "4615f7e769f2": [
+   "casual_cloak_short_plated",
+   "plain_robes_drape"
+  ],
   "c4515ae81747": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -11423,7 +11435,6 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
@@ -11620,7 +11631,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
-   "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
@@ -13021,7 +13031,6 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
@@ -13248,7 +13257,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
-   "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
@@ -13505,7 +13513,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c4804f800aa5": []
+  "c4804f800aa5": [
+   "casual_cloak_short_plated",
+   "plain_robes_drape"
+  ]
  },
  "kneel": {
   "e72cb15ce9af": [
@@ -17956,7 +17967,10 @@
   ]
  },
  "run": {
-  "30bc6e933383": [],
+  "30bc6e933383": [
+   "casual_cloak_short_plated",
+   "plain_robes_drape"
+  ],
   "b904bbde61c4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18006,7 +18020,6 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
@@ -18233,7 +18246,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
-   "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
@@ -20847,7 +20859,13 @@
   ]
  },
  "twinguard": {
-  "3e19303bf16f": [],
+  "3e19303bf16f": [
+   "casual_cloak_short_plated",
+   "casual_pants",
+   "plain_robes_drape",
+   "shirt_short_v",
+   "waist_sash"
+  ],
   "d52bdea9aef3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20886,14 +20904,12 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
-   "casual_pants",
    "challenger_straps",
    "champion_straps",
    "coif_neck",
@@ -21103,7 +21119,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
-   "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
@@ -21163,7 +21178,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
@@ -21214,7 +21228,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "wrap_drape",
    "wrap_plated"
   ]
@@ -21592,7 +21605,13 @@
   ]
  },
  "twinslash": {
-  "0b4c697011a1": [],
+  "0b4c697011a1": [
+   "casual_cloak_short_plated",
+   "casual_pants",
+   "plain_robes_drape",
+   "shirt_short_v",
+   "waist_sash"
+  ],
   "e2d5a5f28a4a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21631,14 +21650,12 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
-   "casual_pants",
    "challenger_straps",
    "champion_straps",
    "coif_neck",
@@ -21848,7 +21865,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
-   "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
@@ -21908,7 +21924,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
@@ -21959,7 +21974,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "wrap_drape",
    "wrap_plated"
   ]
