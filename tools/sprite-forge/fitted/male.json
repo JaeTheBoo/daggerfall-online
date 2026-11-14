@@ -3645,10 +3645,17 @@
  },
  "cast": {
   "3a14bdcde2af": [
+   "boots_thieves",
    "brassiere",
    "champion_straps",
    "coif_neck",
+   "face_dwarven",
    "formal_tunic",
+   "gauntlets_daedric",
+   "greaves_fighters",
+   "hair_tied_cloaked",
+   "helm_chain",
+   "helm_silver",
    "mage_gloves",
    "mage_loincloth_drape",
    "reversible_tunic_drape",
@@ -3659,7 +3666,8 @@
    "sheath_staff_steel",
    "slung_shield_buckler_elven",
    "slung_shield_kite_daedric",
-   "slung_shield_round_adamantium"
+   "slung_shield_round_adamantium",
+   "under_ebony"
   ]
  },
  "charm": {
@@ -4560,6 +4568,7 @@
  "crouch": {},
  "crouch_idle": {
   "3bc6cf8d38e3": [
+   "gauntlets_daedric",
    "mace_ebony_l",
    "mage_gloves",
    "mage_loincloth_drape",
@@ -4722,7 +4731,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -5246,7 +5254,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -5615,6 +5622,7 @@
    "wrap_plated"
   ],
   "dc5e78406fe3": [
+   "gauntlets_daedric",
    "mace_ebony_l",
    "mage_gloves",
    "mage_loincloth_drape",
@@ -10460,7 +10468,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -10823,6 +10830,7 @@
    "wrap_plated"
   ],
   "9af2daff6bd5": [
+   "gauntlets_daedric",
    "mage_gloves",
    "mage_loincloth_drape",
    "reversible_tunic_drape",
@@ -11340,7 +11348,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -11519,6 +11526,7 @@
    "wrap_plated"
   ],
   "61c35fddce1a": [
+   "gauntlets_daedric",
    "mage_gloves",
    "mage_loincloth_drape",
    "reversible_tunic_drape",
@@ -12779,6 +12787,7 @@
  },
  "jump": {
   "9f690b1c6519": [
+   "gauntlets_daedric",
    "mace_ebony_l",
    "mage_gloves",
    "mage_loincloth_drape",
@@ -12941,7 +12950,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -17676,6 +17684,7 @@
  },
  "run": {
   "4bbb666f31da": [
+   "gauntlets_daedric",
    "mace_ebony_l",
    "mage_gloves",
    "mage_loincloth_drape",
@@ -17838,7 +17847,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -20550,7 +20558,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "breeches",
    "casual_cloak_drape",
@@ -20619,7 +20626,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -20654,7 +20660,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -20675,7 +20680,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -20691,13 +20695,11 @@
    "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
-   "hair_tied_cloaked",
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
@@ -20710,7 +20712,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -20860,7 +20861,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -20879,10 +20879,17 @@
    "wrap_plated"
   ],
   "fe591c07ea2a": [
+   "boots_thieves",
    "brassiere",
    "champion_straps",
    "coif_neck",
+   "face_dwarven",
    "formal_tunic",
+   "gauntlets_daedric",
+   "greaves_fighters",
+   "hair_tied_cloaked",
+   "helm_chain",
+   "helm_silver",
    "mace_ebony_l",
    "mace_mithril",
    "mage_gloves",
@@ -20891,7 +20898,8 @@
    "reversible_tunic_plated",
    "scabbard_dagger_daedric_l",
    "sword_adamantium",
-   "sword_orcish_l"
+   "sword_orcish_l",
+   "under_ebony"
   ]
  },
  "twinmarch": {
@@ -21264,10 +21272,17 @@
  },
  "twinslash": {
   "7e0401a6f902": [
+   "boots_thieves",
    "brassiere",
    "champion_straps",
    "coif_neck",
+   "face_dwarven",
    "formal_tunic",
+   "gauntlets_daedric",
+   "greaves_fighters",
+   "hair_tied_cloaked",
+   "helm_chain",
+   "helm_silver",
    "mace_ebony_l",
    "mace_mithril",
    "mage_gloves",
@@ -21276,7 +21291,8 @@
    "reversible_tunic_plated",
    "scabbard_dagger_daedric_l",
    "sword_adamantium",
-   "sword_orcish_l"
+   "sword_orcish_l",
+   "under_ebony"
   ],
   "a3475be45f7d": [
    "anticlere_surcoat",
@@ -21303,7 +21319,6 @@
    "boots_orcish",
    "boots_silver",
    "boots_steel",
-   "boots_thieves",
    "bracers",
    "breeches",
    "casual_cloak_drape",
@@ -21372,7 +21387,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -21407,7 +21421,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -21428,7 +21441,6 @@
    "greaves_dwarven",
    "greaves_ebony",
    "greaves_elven",
-   "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
@@ -21444,13 +21456,11 @@
    "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
-   "hair_tied_cloaked",
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
@@ -21463,7 +21473,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -21613,7 +21622,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
