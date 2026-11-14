@@ -576,7 +576,18 @@ export class PlayBot {
     if (own) return own;
     if (key?.[0] !== 'x' || !this.foes.get(key)?.ld) return null;
     const rec = () => this.foes.get(key);
-    return { puppet: true, get i() { return rec()?.i ?? null; }, get dead() { return rec()?.d !== false; }, get at() { return rec()?.feet ?? null; } };
+    return {
+      puppet: true,
+      get i() {
+        return rec()?.i ?? null;
+      },
+      get dead() {
+        return rec()?.d !== false;
+      },
+      get at() {
+        return rec()?.feet ?? null;
+      },
+    };
   }
 
   /** Where a foe's feet are on the bot's page: its own held foe where it leads it, any other where the stream says. */

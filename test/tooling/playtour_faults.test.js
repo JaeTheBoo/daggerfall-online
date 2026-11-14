@@ -109,3 +109,45 @@ test('play tour: a body left in a cell where a mate stays is not its owner’s t
   assert.deepEqual(claims.filter((c) => !(c.verdict?.granted > 0)).map(claimLine), [], 'and what is left is granted');
   honest(t, stage, { allow: [/asked for a \d+: refused, nothing carried/, /1 rest asks refused/] });
 });
+
+test('play tour: a dungeon left for seventy seconds is dropped and built again with its dead, their bodies and what was taken of them', { skip, timeout: 300_000 }, async (t) => {
+  const stage = await staged(t);
+  const bot = await stage.enter({ name: NAMES.fighter, room: HOLD, character: { kind: 'fighter', health: 900 } });
+  bot.brain = PLAYS.fighter(null, {});
+  const fell = () => [...bot.foes.values()].filter((f) => !f.xs && f.d);
+  const rich = () => fell().find((f) => bot.lootLists.get(`corpse:${f.i}`)?.pieces.length >= 1 && bot.seesAt(f.feet) && bot.farOf(`l${f.i}`) < 12);
+  assert.ok(await stage.until(() => fell().length >= 2 && rich(), 2400), `two foes fell, one with a piece on it\n${story(stage, bot)}`);
+  bot.brain = null;
+  bot.goal = null;
+  const body = rich();
+  const canon = `corpse:${body.i}`;
+  bot.goal = body.feet;
+  await stage.until(() => bot.farOf(`l${body.i}`) < 1.5, 200);
+  bot.goal = null;
+  await stage.tick(26);
+  // one piece of it is taken; the rest stays on the body
+  assert.ok(bot.claim(canon, stage.clock.now));
+  assert.ok(await stage.until(() => bot.claims[0].verdict, 60) && bot.claims[0].verdict.granted > 0, `one piece was granted: ${JSON.stringify(bot.claims[0].verdict)}`);
+  const gone = JSON.stringify([bot.lootWords.get(canon).x ?? [], bot.lootWords.get(canon).c ?? []]);
+  const signature = bot.lootLists.get(canon).h;
+  const dead = fell().map((f) => f.i).sort((a, b) => a - b);
+  const room = stage.room(HOLD);
+  // out into the open country for seventy seconds: the server drops the empty dungeon and keeps what it must
+  await stage.move(bot, CELL, { home: CELL_HOME });
+  await stage.tick(1400);
+  assert.equal(stage.room(HOLD), null, 'the server dropped the empty dungeon');
+  await stage.move(bot, HOLD);
+  await stage.tick(40);
+  assert.notEqual(stage.room(HOLD), room, 'and built it again');
+  const now = fell().map((f) => f.i).sort((a, b) => a - b);
+  const word = bot.lootWords.get(canon);
+  t.diagnostic(`left with ${dead.length} foes down (${dead}); back in a new build ${now.length} are down (${now}); ${canon}: gone ${gone} then ${JSON.stringify([word?.x ?? [], word?.c ?? []])}, its list ${bot.lootLists.get(canon)?.h === signature ? 'the same' : 'another'}; the bot's health ${bot.entity.health}, the server counts ${stage.seat(bot).vitals.hp}`);
+  assert.deepEqual(now, dead, 'the new build stands with the same foes down');
+  assert.equal(JSON.stringify([word?.x ?? [], word?.c ?? []]), gone, 'the body kept what was taken of it');
+  assert.equal(bot.lootLists.get(canon)?.h, signature, 'and its list is the list it had');
+  // the piece taken before is not there to take twice, and what is left is granted
+  const claims = await loots(stage, bot, canon, body.feet);
+  assert.ok(claims, 'the bot stands by the body again');
+  assert.deepEqual(claims.filter((c) => c.at > bot.claims[0].at && !(c.verdict?.granted > 0)).map(claimLine), [], `every piece left on it was granted\n${story(stage, bot)}`);
+  honest(t, stage);
+});

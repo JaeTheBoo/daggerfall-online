@@ -228,6 +228,8 @@ export async function openStage({ arena2, heldSwings = 'server', foeSpells = 'se
   const gs = await createGameServer({ port: 0, host: '127.0.0.1', publicKey, clock: () => clock.now, placeOf, seatOf, log, workers: 0, setup: { reach: 'all' }, reportMs: Infinity, enforce: true, foes: true, vitals: 'enforce', foeSpells, heldSwings, onGrant: (g) => grants.push(g), onEvent: (ev) => events.push(ev) });
   // the stage steps the rooms itself, on its own clock: the server's own timer finds nothing to step
   gs.rooms.step = () => {};
+  // what a dropped room keeps lasts by the wall clock, which on a stage is the stage's own
+  gs.rooms.kept.clock = () => WALL_MS + clock.now;
   const step = (now) => RoomTable.prototype.step.call(gs.rooms, now);
   const url = `ws://127.0.0.1:${gs.port}/play`;
   const bots = [];

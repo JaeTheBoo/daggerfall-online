@@ -19,7 +19,11 @@ export async function staged(t, opts = {}) {
   return stage;
 }
 
-const count = (list, key) => list.reduce((m, x) => ((m[key(x)] = (m[key(x)] ?? 0) + 1), m), {});
+function count(list, key) {
+  const m = {};
+  for (const x of list) m[key(x)] = (m[key(x)] ?? 0) + 1;
+  return m;
+}
 export const seconds = (at) => ((at - 100_000) / 1000).toFixed(2);
 
 /** What a bot did and heard, for a failed scenario's message and a traced run. */
@@ -93,12 +97,18 @@ export async function loots(stage, bot, canon, feet) {
   }
   if (off() > 2.5 || !level()) {
     const spot = stage.spotNear(bot, feet, 1.2);
-    if (!spot || bot.placeAt(spot, stage.clock.now) === false) return (bot.brain = brain), null;
+    if (!spot || bot.placeAt(spot, stage.clock.now) === false) {
+      bot.brain = brain;
+      return null;
+    }
     await stage.tick(26);
   }
   // what the bot's own eyes do not see past a wall or a door it does not take, and a body just placed takes nothing
   const sees = bot.seesAt(feet) || bot.seesAt([feet[0], feet[1] - 0.5, feet[2]]);
-  if (!sees || off() > 2.5 || !level() || !bot.alive) return (bot.brain = brain), null;
+  if (!sees || off() > 2.5 || !level() || !bot.alive) {
+    bot.brain = brain;
+    return null;
+  }
   await stage.until(() => stage.clock.now - (bot.placedAt ?? -Infinity) > 1200, 30);
   await stage.until(() => bot.lootWords.has(canon) && bot.lootLists.has(canon), 60);
   bot.openBox(canon, stage.clock.now);
