@@ -3712,7 +3712,13 @@
   ]
  },
  "cast": {
-  "b02f8c804e0f": []
+  "b02f8c804e0f": [
+   "anticlere_surcoat_drape",
+   "casual_cloak_hooded_plated",
+   "dwynnen_surcoat",
+   "shirt_long_round",
+   "straps_cross"
+  ]
  },
  "charm": {
   "36530c59e27e": [
@@ -4627,10 +4633,12 @@
  },
  "crouch": {},
  "crouch_idle": {
-  "2ac9913582e7": [],
+  "2ac9913582e7": [
+   "anticlere_surcoat_drape",
+   "casual_cloak_hooded_plated"
+  ],
   "75f11f77f9fe": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
    "axe",
@@ -4671,7 +4679,6 @@
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
-   "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
@@ -5165,7 +5172,6 @@
  "crouch_walk": {
   "036eba199b0e": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
    "axe",
@@ -5206,7 +5212,6 @@
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
-   "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
@@ -5696,7 +5701,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a3820ae6be25": []
+  "a3820ae6be25": [
+   "anticlere_surcoat_drape",
+   "casual_cloak_hooded_plated"
+  ]
  },
  "dance": {
   "f05790f01427": [
@@ -10464,7 +10472,6 @@
  "hurt": {
   "d1e1cf894109": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
    "axe",
@@ -10505,7 +10512,6 @@
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
-   "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
@@ -10989,7 +10995,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "dbe018189fec": []
+  "dbe018189fec": [
+   "anticlere_surcoat_drape",
+   "casual_cloak_hooded_plated"
+  ]
  },
  "hurt_bow": {
   "3a79c1999eec": [
@@ -11384,10 +11393,12 @@
   ]
  },
  "hurt_staff": {
-  "4615f7e769f2": [],
+  "4615f7e769f2": [
+   "anticlere_surcoat_drape",
+   "casual_cloak_hooded_plated"
+  ],
   "c4515ae81747": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
    "back_plate",
@@ -11417,7 +11428,6 @@
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
-   "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
@@ -12974,7 +12984,6 @@
  "jump": {
   "2db7f94644b3": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
    "axe",
@@ -13015,7 +13024,6 @@
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
-   "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
@@ -13505,7 +13513,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c4804f800aa5": []
+  "c4804f800aa5": [
+   "anticlere_surcoat_drape",
+   "casual_cloak_hooded_plated"
+  ]
  },
  "kneel": {
   "e72cb15ce9af": [
@@ -17956,10 +17967,12 @@
   ]
  },
  "run": {
-  "30bc6e933383": [],
+  "30bc6e933383": [
+   "anticlere_surcoat_drape",
+   "casual_cloak_hooded_plated"
+  ],
   "b904bbde61c4": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
    "axe",
@@ -18000,7 +18013,6 @@
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
-   "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
@@ -20847,10 +20859,15 @@
   ]
  },
  "twinguard": {
-  "3e19303bf16f": [],
+  "3e19303bf16f": [
+   "anticlere_surcoat_drape",
+   "casual_cloak_hooded_plated",
+   "dwynnen_surcoat",
+   "shirt_long_round",
+   "straps_cross"
+  ],
   "d52bdea9aef3": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
    "back_plate",
@@ -20880,7 +20897,6 @@
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
-   "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
@@ -20928,7 +20944,6 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
-   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -21158,7 +21173,6 @@
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -21174,7 +21188,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
@@ -21592,10 +21605,15 @@
   ]
  },
  "twinslash": {
-  "0b4c697011a1": [],
+  "0b4c697011a1": [
+   "anticlere_surcoat_drape",
+   "casual_cloak_hooded_plated",
+   "dwynnen_surcoat",
+   "shirt_long_round",
+   "straps_cross"
+  ],
   "e2d5a5f28a4a": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
    "back_plate",
@@ -21625,7 +21643,6 @@
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
-   "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
@@ -21673,7 +21690,6 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
-   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -21903,7 +21919,6 @@
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -21919,7 +21934,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
