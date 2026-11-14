@@ -37,7 +37,7 @@ export const KINDS = Object.freeze({
     stats: { strength: 85, endurance: 80, agility: 70, speed: 65 },
     health: 320,
     spells: [],
-    kit: { blade: 'Longsword', armour: 'chain', shield: true, potions: { healing: 3 } },
+    kit: { blade: 'Longsword', armour: 'chain', shield: true, potions: { healing: 3, freeAction: 1 } },
   },
   ranger: {
     className: 'Ranger',
@@ -46,7 +46,7 @@ export const KINDS = Object.freeze({
     stats: { agility: 88, speed: 80, strength: 65, endurance: 62 },
     health: 240,
     spells: [],
-    kit: { blade: 'Shortsword', armour: 'leather', bow: true, arrows: 300, volley: true, potions: { healing: 3 } },
+    kit: { blade: 'Shortsword', armour: 'leather', bow: true, arrows: 300, volley: true, potions: { healing: 3, freeAction: 1 } },
   },
   mage: {
     className: 'Mage',
@@ -128,6 +128,14 @@ function drinksWhenHurt(b, now, share = 0.45) {
   return true;
 }
 
+/** Held paralysed, the bot drinks its bottle of Free Action, if it has one, a second into the hold. */
+function drinksWhenHeld(b, now, did) {
+  if (!b.paralysed) return void (b.heldSince = null);
+  b.heldSince ??= now;
+  if (now - b.heldSince < 1000 || !b.drink(recipeOf('freeAction'))) return;
+  did.freed = (did.freed ?? 0) + 1;
+}
+
 /**
  * How each kind plays a fight, as a brain for a bot: `of` names its foe (a key, a chooser, or the nearest in sight).
  * `did` counts what it did, by its name. The fighter closes and swings. The ranger shoots from where it stands,
@@ -139,6 +147,7 @@ export const PLAYS = Object.freeze({
   fighter: (of = null, did = {}) => (b, now) => {
     const k = targetOf(b, of);
     drinksWhenHurt(b, now);
+    drinksWhenHeld(b, now, did);
     if (!k || b.feetOf(k) == null) return void (b.goal = null);
     const far = b.farOf(k);
     b.goal = far > b.play.meleeM - 0.3 ? b.feetOf(k) : null;
@@ -147,6 +156,7 @@ export const PLAYS = Object.freeze({
   ranger: (of = null, did = {}, { keep = 9 } = {}) => (b, now) => {
     const k = targetOf(b, of);
     drinksWhenHurt(b, now);
+    drinksWhenHeld(b, now, did);
     if (!k || b.feetOf(k) == null) return void (b.goal = null);
     const far = b.farOf(k);
     const feet = b.feetOf(k);
@@ -169,6 +179,8 @@ export const PLAYS = Object.freeze({
     };
     drinksWhenHurt(b, now, 0.3);
     if (e.magicka < 40 && now - (b.pouredAt ?? -Infinity) > 3000 && b.drink(recipeOf('restorePower'), 'magicka')) b.pouredAt = now;
+    // paralysis stops no cast: its own Free Action lets it go
+    if (b.paralysed && cast('freeAction', null)) return;
     if (ward && !did.spellResistance && cast('spellResistance', null)) return;
     if (e.health < e.maxHealth * 0.5 && cast('heal', null)) return;
     if (!k || b.feetOf(k) == null) return void (b.goal = null);
@@ -178,8 +190,8 @@ export const PLAYS = Object.freeze({
       // a hold costs most of a pool: it is cast once, and only with enough left to fight on
       if (holds && !did.paralysis && e.magicka >= b.costOf(b.spell(SPELL.paralysis)) + 60 && cast('paralysis')) return;
       if ((did.shock ?? 0) <= (did.fireStorm ?? 0) ? cast('shock') : cast('fireStorm')) return;
-      // nothing left to cast with: the dagger
-      if (b.costOf(b.spell(SPELL.shock)) > e.magicka && b.swingAt(k, now)) did.swing = (did.swing ?? 0) + 1;
+      // nothing left to cast with, or silenced: the dagger
+      if ((b.silenced || b.costOf(b.spell(SPELL.shock)) > e.magicka) && b.swingAt(k, now)) did.swing = (did.swing ?? 0) + 1;
     } else if (far > 4) {
       if ((did.wizardsFire ?? 0) <= (did.fireball ?? 0) ? cast('wizardsFire') : cast('fireball')) return;
     } else b.goal = b.feetOf(k);

@@ -896,7 +896,7 @@ export class PlayBot {
         if (h.askedAt != null || now < h.askAt || this.bodyAt == null || now - this.bodyAt < LED_BODY_MS) continue;
         if (h.lost != null) continue;
         h.askedAt = now;
-        (h.asks ??= []).push({ at: now, room: this.room, dead: h.dead });
+        (h.askLog ??= []).push({ at: now, room: this.room, dead: h.dead });
         if (h.dead) this._say({ t: 'stand', n: h.n, m: h.m, p: h.at, ld: 1, cy: 1 }, now);
         else this._say({ t: 'stand', n: h.n, m: h.m, p: h.at, y: 0, g: 0, ld: 1, ...h.marks, ...(h.wild ? { wl: 1 } : {}) }, now);
         continue;

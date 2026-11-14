@@ -104,3 +104,26 @@ export async function loots(stage, bot, canon, feet) {
 
 /** A claim as a line: what it asked for and what came of it. */
 export const claimLine = (c) => `${c.k} ${JSON.stringify(c.place)} x${c.n}: ${c.verdict ? (c.verdict.granted > 0 ? `granted ${c.verdict.granted}` : `refused (${c.verdict.refused ?? 'no reason said'})`) : 'no verdict'}`;
+
+/**
+ * The bot stands a foe of species `m` on `at` for the server to hold, and the scenario waits until the server
+ * holds it and has said its health. Fails the scenario where the server never does.
+ */
+export async function heldFoe(stage, bot, { m, at, asks = true, leads = 'come', marks = {} }) {
+  const h = bot.standHeld({ m, at, asks, leads, marks }, stage.clock.now);
+  const stood = await stage.until(() => h.i != null && h.health != null, 300);
+  assert.ok(stood, `the server holds ${bot.name}'s foe of species ${m}\n${story(stage, bot)}`);
+  return h;
+}
+
+/** Ticks until the held foe `h` lies dead by the server's word and its body's list came, `most` ticks at the most. */
+export async function untilFell(stage, h, most = 1600) {
+  await stage.until(() => h.dead, most);
+  if (h.dead) await stage.until(() => h.pieces != null, 100);
+  return h.dead;
+}
+
+/** Every piece of a held foe's body, taken from where the bot stands or after a walk up to it. Answers its claims. */
+export async function lootsHeld(stage, bot, h) {
+  return loots(stage, bot, `enc:${h.i}`, h.at);
+}
