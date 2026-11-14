@@ -166,6 +166,10 @@ test('place: a building’s spots hold its door landings, beds and ladders', { s
   const spots = placeSpots(level);
   for (const mk of marks) assert.ok(spots.some((p) => p[0] === mk.x && p[1] === mk.y && p[2] === mk.z), JSON.stringify(mk));
   assert.equal(new PlaceCauses({ level }).of([marks[0].x, marks[0].y + 0.1, marks[0].z], 0, 0), 'room');
+  // a shop has no bed or ladder: a building that has them is put at each, and at no marker of another kind
+  const inn = { roomKey: 'interior:m1.2', markers: [{ type: INTERIOR_MARKER.REST, x: 4, y: 0, z: 4 }, { type: INTERIOR_MARKER.LADDER_TOP, x: 20, y: 6, z: 4 }, { type: 0, x: 40, y: 0, z: 4 }] };
+  const c = new PlaceCauses({ level: inn });
+  assert.deepEqual([c.of([4, 0, 4], 0, 0), c.of([20, 6, 4], 0, 0), c.of([40, 0, 4], 0, 0)], ['room', 'room', null]);
 });
 
 test('place: a record restored from a save keeps the feet it was saved at in this dungeon, and its anchor', { skip }, async () => {
