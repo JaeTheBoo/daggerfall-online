@@ -91,6 +91,8 @@ export function kindEntity({ spellsByIndex }, kind, { name, level = 10, health =
   e.spells = [...new Set([...K.spells, ...spells])].map((i) => spellsByIndex.get(i)).filter(Boolean);
   if (resurrect) e.spells.push(resurrectionSpell());
   const blade = createWeapon(WEAPONS[K.kit.blade], 2, () => 0.5);
+  // a blade that carries a technique's line, as a rolled blade of its tier may (`kit.technique` names it)
+  if (kit.technique) Object.assign(blade, { rarity: 'rare', affixes: [{ id: 'technique', param: kit.technique, value: 1 }] });
   e.items = [blade];
   equipItem(e, blade, EQUIP_SLOTS.RightHand);
   const [material, pieces] = ARMOUR[K.kit.armour] ?? [0, []];

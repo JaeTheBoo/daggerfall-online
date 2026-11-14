@@ -126,6 +126,18 @@ and its right hand's weapon, with the seat's paths (`rollAsSeat`, A seat's paths
 the character's record, or for a seat with none the raised or the stock sheet (The seat's sheet, below). The
 client's own number is not used for a melee blow.
 
+**The swing's terms.** The roll takes the page's own swing options (`game-server/src/seatSwing.js`), each held to
+what the server knows. The `hit` names the swing's way (`sw`, a place in `GS_SWING_WAYS`), a pair's off hand
+(`oh`), and a technique (`tc`) with its press's number (`tu`), sent by `src/net/gsSwingTerms.js`. The backstab is
+the server's own reading of the foe's back to the body it believes (`seatBehind`, `backstabChanceOf`), as a shaft's
+is. The way's modifiers are `playerAttackOptions`'; an off hand counts only where the record holds a pair.
+
+**A technique's blow.** A technique must be the line on the lead weapon (the gauntlets' when bare) or the martial path's signature for its
+family (`swingTechnique`), and waits out its cooldown on the seat's technique clocks, which its bow's share. The
+blows of one press come within `PRESS_MS`, each foe once, and Skull Crack's or Haymaker's one foe alone. Its strike,
+to-hit, multiplier and fatigue are the page's (`swingBlow`), and it reaches by its own reach (`techniqueReach`): a
+Whirlwind's ring, a Lunge's lane. A name the record cannot carry is rolled plain and logged once.
+
 ## The seat's sheet
 
 Every melee blow the server rolls reads the seat's sheet: as the striker for the seat's own blow, and as the target

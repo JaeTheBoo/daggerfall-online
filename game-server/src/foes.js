@@ -69,6 +69,7 @@ import { holdWindup, noteSeat, windupWire } from './windups.js';
 import { RoomVitals } from './seatVitals.js';
 import { tallySwing, tallyDodge, tellKill, tallyBackstab, seatBehind, noteChallenge } from './seatEvents.js';
 import { swingFloorOf } from './seatHands.js';
+import { seatSwing } from './seatSwing.js';
 import { senseSeat, sneakSeat, realmMinute } from './seatSenses.js';
 import { revenantDown, revenantRoars, revenantFalls, revenantFate, revenantWire } from './ledRevenant.js';
 import { builtLevel } from '../../src/systems/revenant/revenantSheet.js';
@@ -577,7 +578,9 @@ export class RoomFoes {
     let dmg = hit.dmg;
     let weapon = null;
     if (hit.kind === 'melee') {
-      if (!this.reaches(seat, f)) return this._refuse(s);
+      // the swing's own terms, judged against the record: its way, its hand, its technique and that one's reach
+      const swing = seatSwing(this, seat, f, hit, weaponOf(seat.sheet), nowMs);
+      if (!swing.far && !this.reaches(seat, f)) return this._refuse(s);
       let bank = f.banks.get(seat);
       if (!bank) f.banks.set(seat, (bank = { n: SWING_BANK, at: nowMs }));
       if (!take(bank, nowMs, 1 / swingFloorOf(seat.sheet), SWING_BANK)) return this._refuse(s);
@@ -585,7 +588,8 @@ export class RoomFoes {
       weapon = weaponOf(seat.sheet);
       const enchantCtx = strikeCtx(this.spells, seat, f);
       const onInflictPoison = (_attacker, _target, poison) => (told.pz = poison);
-      dmg = rollAsSeat(seat.sheet, f.entity, () => calculateAttackDamage(seat.sheet, f.entity, { weapon, rolls: this.rolls, enchantCtx, onInflictPoison }));
+      dmg = rollAsSeat(seat.sheet, f.entity, () => calculateAttackDamage(seat.sheet, f.entity, { ...swing.opts, weapon, rolls: this.rolls, enchantCtx, onInflictPoison }));
+      dmg = swing.weigh(dmg);
     }
     s.landed++;
     this.vitals.spent(seat, 'f', SWING_FATIGUE_COST, nowMs);

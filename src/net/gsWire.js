@@ -184,7 +184,30 @@ export function readGsHit(/** @type {any} */ frame) {
   if (frame.dmg != null && !(finite(frame.dmg) && frame.dmg >= 0)) return null;
   const kind = /** @type {'melee'|'arrow'|'spell'} */ (frame.kind ?? 'melee');
   const number = frame.q != null ? { q: /** @type {number} */ (frame.q) } : {};
+  // the swing's own terms ride beside its number: the server judges each against the record
+  const terms = readGsSwingTerms(frame);
+  if (!terms) return null;
+  Object.assign(number, terms);
   return { i: frame.i, kind, dmg: Math.min(GS_HIT_DMG_MAX, frame.dmg ?? 0), ...(frame.xs === 1 ? { xs: /** @type {true} */ (true) } : {}), ...number };
+}
+
+/** The ways a swing strikes (combat/playerWeapon.js SWING_MODS), each by its place here: a `hit` frame's `sw`. */
+export const GS_SWING_WAYS = Object.freeze(['StrikeLeft', 'StrikeRight', 'StrikeDown', 'StrikeUp', 'StrikeDownLeft', 'StrikeDownRight']);
+/** A technique's press is numbered from 1 and wraps here: every blow of one press carries its number (`tu`). */
+export const GS_PRESS_MAX = 0xffff;
+
+/**
+ * A melee `hit` frame's terms of its swing: the way it struck (`sw`), the off hand of a pair (`oh` 1), and the
+ * technique it was (`tc`, its id) with its press's number (`tu`). Each is the page's word of what it did, which the
+ * server holds to the record before it rolls with it. Answers the terms read, `{}` for none, or null for a malformed one.
+ * @returns {{ sw?: number, oh?: 1, tc?: string, tu?: number }|null}
+ */
+export function readGsSwingTerms(/** @type {any} */ frame) {
+  if (frame.sw != null && !(count(frame.sw) && frame.sw < GS_SWING_WAYS.length)) return null;
+  if (frame.oh != null && frame.oh !== 1) return null;
+  if (frame.tc != null && !(typeof frame.tc === 'string' && frame.tc && frame.tc.length <= SHOT_TECHNIQUE_ID_MAX)) return null;
+  if (frame.tu != null && !(frame.tc != null && count(frame.tu) && frame.tu >= 1 && frame.tu <= GS_PRESS_MAX)) return null;
+  return { ...(frame.sw != null ? { sw: frame.sw } : {}), ...(frame.oh === 1 ? { oh: /** @type {1} */ (1) } : {}), ...(frame.tc != null ? { tc: frame.tc } : {}), ...(frame.tu != null ? { tu: frame.tu } : {}) };
 }
 
 /** The highest number an ask to stand a foe carries, and the highest species it names. */
