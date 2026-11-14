@@ -85,11 +85,11 @@ export function pvpPotionRefusal(item, now = Date.now()) {
   return kind ? WAIT[kind](Math.ceil(left / 1000)) : null;
 }
 
-/** A potion drunk: its kinds told to the listener, if any. In a fight or where potions are timed, each of its kinds'
+/** A potion drunk: its kinds and its recipe told to the listener, if any. In a fight or where potions are timed, each of its kinds'
  *  clocks starts - the referee told in a fight, the made level's door elsewhere. */
 export function pvpPotionDrunk(item, now = Date.now()) {
   try {
-    toldEvery?.(potionKindsOf(item));
+    toldEvery?.(potionKindsOf(item), item?.potionRecipeKey ?? 0);
   } catch {
     /* the count hears nothing; the bottle is drunk */
   }

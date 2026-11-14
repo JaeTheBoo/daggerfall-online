@@ -542,7 +542,7 @@
   {
     "name": "GSVIT-reports-every-frame",
     "file": "src/scenes/gsVitalsHost.js",
-    "old": "    if (key === last && !drunk.length && !claims.length) return false;\n",
+    "old": "    if (key === last && !drunk.length && !poured.length && !claims.length) return false;\n",
     "new": "",
     "tests": [
       "test/server/gameserver_vitals.test.js"
@@ -569,7 +569,7 @@
   {
     "name": "GSVIT-potion-undeclared",
     "file": "src/combat/pvpPotions.js",
-    "old": "    toldEvery?.(potionKindsOf(item));\n",
+    "old": "    toldEvery?.(potionKindsOf(item), item?.potionRecipeKey ?? 0);\n",
     "new": "",
     "tests": [
       "test/server/gameserver_vitals.test.js"

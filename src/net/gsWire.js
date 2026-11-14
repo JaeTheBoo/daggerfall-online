@@ -716,10 +716,11 @@ export function readGsFx(/** @type {any} */ frame) {
 }
 
 /**
- * @typedef {{ n: number, w: number, h: number, hm: number, m: number|null, mm: number|null, f: number|null, fm: number|null, u: number[], g: number[][], cv: number|null }} GsVit
+ * @typedef {{ n: number, w: number, h: number, hm: number, m: number|null, mm: number|null, f: number|null, fm: number|null, u: number[], p: number[], g: number[][], cv: number|null }} GsVit
  * A client's report of its player's vitals: its number `n`, the last word `w` of the server's count it applied,
  * its health `h` and maximum `hm`, its magicka `m` and fatigue `f` with their maximums, `u`, the potions it
- * drank since its last report (net/wild/pvpVitals.js DECLARE: health, magicka, other), and `g`, its door's claims.
+ * drank since its last report (net/wild/pvpVitals.js DECLARE: health, magicka, other), `p`, the recipe of each
+ * bottle among them, and `g`, its door's claims.
  */
 
 /** A claim as a report carries it (GS_DOOR_STEP). */
@@ -744,11 +745,14 @@ export function readGsVit(/** @type {any} */ frame) {
   const drunk = frame.u ?? [];
   const kinds = [DECLARE.hpPotion, DECLARE.mpPotion, DECLARE.otherPotion];
   if (!Array.isArray(drunk) || drunk.length > DECLARES_PER_REPORT || !drunk.every((k) => kinds.includes(k))) return null;
+  const poured = frame.p ?? [];
+  const recipe = (/** @type {unknown} */ k) => Number.isInteger(k) && k !== 0 && /** @type {number} */ (k) >= -0x80000000 && /** @type {number} */ (k) <= 0x7fffffff;
+  if (!Array.isArray(poured) || poured.length > DECLARES_PER_REPORT || !poured.every(recipe)) return null;
   const said = frame.g ?? [];
   if (!Array.isArray(said) || said.length > GS_VIT_CLAIMS_MAX || !said.every(doorClaim)) return null;
   const claims = said.map((/** @type {number[]} */ claim) => claim.slice());
   const rose = frame.rz === 1 ? { rz: true } : {};
-  return { n: frame.n, w: frame.w, h: frame.h, hm: frame.hm, m: frame.m ?? null, mm: frame.mm ?? null, f: frame.f ?? null, fm: frame.fm ?? null, u: drunk.slice(), g: claims, cv: frame.cv ?? null, ...rose };
+  return { n: frame.n, w: frame.w, h: frame.h, hm: frame.hm, m: frame.m ?? null, mm: frame.mm ?? null, f: frame.f ?? null, fm: frame.fm ?? null, u: drunk.slice(), p: poured.slice(), g: claims, cv: frame.cv ?? null, ...rose };
 }
 
 /**

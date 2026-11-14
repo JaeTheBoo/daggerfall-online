@@ -682,5 +682,401 @@
     "tests": [
       "test/server/gameserver_foespells_page.test.js"
     ]
+  },
+  {
+    "name": "GSFS-a-landing-reads-no-ring",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    this._worn(M);\n    const t = M.target;\n    const L = seat.vitals;\n",
+    "new": "    const t = M.target;\n    const L = seat.vitals;\n",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-piece-that-casts-when-used-wards",
+    "file": "game-server/src/seatMagic.js",
+    "old": "      if (e?.type !== ENCHANTMENT_TYPES.CastWhenHeld) continue;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-ward-outlives-its-piece",
+    "file": "game-server/src/seatMagic.js",
+    "old": "t.activeEffects = [...t.activeEffects.filter((/** @type {any} */ a) => !a.held), ...held];",
+    "new": "t.activeEffects = [...t.activeEffects, ...held];",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-left-seat-keeps-its-ring",
+    "file": "game-server/src/seatMagic.js",
+    "old": "const held = M.sheet && !M.seat.left ? heldWards(M.sheet, this.std()) : [];",
+    "new": "const held = M.sheet ? heldWards(M.sheet, this.std()) : [];",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-round-reads-no-ring",
+    "file": "game-server/src/seatMagic.js",
+    "old": "      if (t) this._worn(M);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-ring-at-level-one",
+    "file": "game-server/src/seatMagic.js",
+    "old": "chanceValue(fx, sheet.level ?? 1)), permanent: true, held: true }",
+    "new": "chanceValue(fx, 1)), permanent: true, held: true }",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-ring-that-runs-out",
+    "file": "game-server/src/seatMagic.js",
+    "old": "chanceValue(fx, sheet.level ?? 1)), permanent: true, held: true }",
+    "new": "chanceValue(fx, sheet.level ?? 1)), roundsRemaining: 1, held: true }",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-gift-unseen",
+    "file": "game-server/src/spells.js",
+    "old": "    if (to) this.magic?.selfCast(to, spell, level, nowMs, true);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-gift-as-the-seats-own",
+    "file": "game-server/src/spells.js",
+    "old": "this.magic?.selfCast(to, spell, level, nowMs, true);",
+    "new": "this.magic?.selfCast(to, spell, level, nowMs);",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-gift-merged-with-its-own",
+    "file": "game-server/src/seatMagic.js",
+    "old": "const ctx = bottle ? { bypassSavingThrows: true, bypassChance: true } : ally ? { allyCast: true } : {};",
+    "new": "const ctx = bottle ? { bypassSavingThrows: true, bypassChance: true } : {};",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-gift-saved-against",
+    "file": "game-server/src/seatMagic.js",
+    "old": "const spell = ally ? allyCastSpell(given) : given;",
+    "new": "const spell = given;",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-absorption-at-the-saves-word",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    if (a.kind === 'spellAbsorption' && cap.effect) Object.assign(entry, wardEntry(a.kind, cap.effect, 0));\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-absorption-with-no-numbers",
+    "file": "game-server/src/seatMagic.js",
+    "old": "  if (kind === 'spellAbsorption') return { kind, chanceBase: e.chanceBase, chanceMod: e.chanceMod, chancePerLevel: e.chancePerLevel };\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-bottle-that-left-is-not-the-one-drunk",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    if (n(M.gone) > 0) M.gone.set(key, n(M.gone) - 1);\n    else if (n(M.owed)",
+    "new": "    if (n(M.owed)",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-gone-bottle-drunk-twice",
+    "file": "game-server/src/seatMagic.js",
+    "old": "M.gone.set(key, n(M.gone) - 1);",
+    "new": "M.gone.set(key, n(M.gone));",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-held-bottle-drunk-forever",
+    "file": "game-server/src/seatMagic.js",
+    "old": "else if (n(M.owed) < n(M.bottles)) M.owed.set(key, n(M.owed) + 1);",
+    "new": "else if (n(M.owed) < n(M.bottles)) M.owed.set(key, n(M.owed));",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-any-bottle-on-trust",
+    "file": "game-server/src/seatMagic.js",
+    "old": "else if (n(M.owed) < n(M.bottles)) M.owed.set(key, n(M.owed) + 1);",
+    "new": "else if (n(M.owed) <= n(M.bottles)) M.owed.set(key, n(M.owed) + 1);",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-spare-bottle-drunk-forever",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    else if (M.spare > 0) M.spare--;\n",
+    "new": "    else if (M.spare > 0) M.spare += 0;\n",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-refusal-logged-each-time",
+    "file": "game-server/src/seatMagic.js",
+    "old": "if (M.past++ === 0) this.log(`spells: ${seat.name ?? '?'} in ${this.room} drank",
+    "new": "if (M.past++ >= 0) this.log(`spells: ${seat.name ?? '?'} in ${this.room} drank",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-bottle-rolls-its-chance",
+    "file": "game-server/src/seatMagic.js",
+    "old": "const ctx = bottle ? { bypassSavingThrows: true, bypassChance: true } : ally ? { allyCast: true } : {};",
+    "new": "const ctx = ally ? { allyCast: true } : {};",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-refused-bottle-wards",
+    "file": "game-server/src/seatMagic.js",
+    "old": "      if (M.past++ === 0) this.log(`spells: ${seat.name ?? '?'} in ${this.room} drank a potion its record does not hold`);\n      return false;\n",
+    "new": "      if (M.past++ === 0) this.log(`spells: ${seat.name ?? '?'} in ${this.room} drank a potion its record does not hold`);\n",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-bottle-that-left-uncounted",
+    "file": "game-server/src/seatMagic.js",
+    "old": "      M.gone.set(key, (M.gone.get(key) ?? 0) + left - matched);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-trusted-bottle-never-matched",
+    "file": "game-server/src/seatMagic.js",
+    "old": "const matched = Math.min(left, M.owed.get(key) ?? 0);",
+    "new": "const matched = 0;",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-matched-bottle-still-owed",
+    "file": "game-server/src/seatMagic.js",
+    "old": "M.owed.set(key, (M.owed.get(key) ?? 0) - matched);",
+    "new": "M.owed.set(key, M.owed.get(key) ?? 0);",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-granted-bottle-stays-spare",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    if (M.sheet) M.spare = Math.max(0, M.spare - came);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-the-pack-unread",
+    "file": "game-server/src/seatMagic.js",
+    "old": "      if (sheet) this._pack(M, bottlesOf(sheet));\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-stack-is-one-bottle",
+    "file": "game-server/src/seatMagic.js",
+    "old": "(Number.isInteger(it.stackCount) && it.stackCount > 0 ? it.stackCount : 1));\n  }\n  return out;",
+    "new": "1);\n  }\n  return out;",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-report-names-no-bottle",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    for (const key of magic ? (vit.p ?? []) : []) magic.drank(seat, key, nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-the-magic-follows-no-report",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    magic?.of(seat, nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-grant-is-no-spare",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    this.room.spells?.magic?.granted(seat, n, this.room.nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-wire-a-bottle-of-no-recipe",
+    "file": "src/net/gsWire.js",
+    "old": "Number.isInteger(k) && k !== 0 && /** @type {number} */ (k) >= -0x80000000",
+    "new": "Number.isInteger(k) && /** @type {number} */ (k) >= -0x80000000",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-wire-a-recipe-past-its-range",
+    "file": "src/net/gsWire.js",
+    "old": "/** @type {number} */ (k) <= 0x7fffffff;",
+    "new": "/** @type {number} */ (k) <= Infinity;",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-wire-too-many-bottles",
+    "file": "src/net/gsWire.js",
+    "old": "poured.length > DECLARES_PER_REPORT || !poured.every(recipe)",
+    "new": "!poured.every(recipe)",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-wire-the-bottles-dropped",
+    "file": "src/net/gsWire.js",
+    "old": "p: poured.slice(), g: claims",
+    "new": "p: [], g: claims",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-page-a-bottle-untold",
+    "file": "src/scenes/gsVitalsHost.js",
+    "old": "    if (Number.isInteger(recipe) && recipe !== 0 && poured.length < DECLARES_PER_REPORT) poured.push(recipe);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-page-a-bottle-with-no-recipe-told",
+    "file": "src/scenes/gsVitalsHost.js",
+    "old": "Number.isInteger(recipe) && recipe !== 0 && poured.length",
+    "new": "Number.isInteger(recipe) && poured.length",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-page-a-bottle-lost-with-its-send",
+    "file": "src/scenes/gsVitalsHost.js",
+    "old": "      poured.unshift(...bottles);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-page-the-last-rooms-bottle",
+    "file": "src/scenes/gsVitalsHost.js",
+    "old": "      drunk.length = 0;\n      poured.length = 0;\n",
+    "new": "      drunk.length = 0;\n",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-page-the-recipe-left-out",
+    "file": "src/scenes/gsVitalsHost.js",
+    "old": "...(bottles.length ? { p: bottles } : {}), ",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-the-riders-ward-unseen",
+    "file": "game-server/src/seatMagic.js",
+    "old": "      if (rider) applySpell(rider, castingLevel(M.sheet), M.target, this._sinks({ dmg: 0, m: 0, f: 0 }), this.rolls, null, { bypassSavingThrows: true, bypassChance: true, powerCast: true });\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-gift-carries-the-rider",
+    "file": "game-server/src/seatMagic.js",
+    "old": "const rider = ally || bottle || !seat.sheet ? null : signatureSelfWard(seat.sheet, given);",
+    "new": "const rider = bottle || !seat.sheet ? null : signatureSelfWard(seat.sheet, given);",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-rider-with-no-ward-of-the-spells-own",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    if (!mine.length && !dispels && !rider) return;\n",
+    "new": "    if (!mine.length && !dispels) return;\n",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-rider-on-any-spell",
+    "file": "src/systems/arcanePowers.js",
+    "old": "if (mine !== 'hierophant' || !isSignatureSpell(spell) || spell.path !== mine || spell.rangeType !== 0) return null;",
+    "new": "if (mine !== 'hierophant') return null;",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-rider-on-a-cast-at-another",
+    "file": "src/systems/arcanePowers.js",
+    "old": "|| spell.path !== mine || spell.rangeType !== 0) return null;",
+    "new": "|| spell.path !== mine) return null;",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
   }
 ]

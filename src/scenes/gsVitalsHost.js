@@ -58,14 +58,17 @@ export function createGsVitalsHost(modes, { live, send, entity, now = () => perf
   let roseAt = -Infinity;
   /** @type {number[]} */
   const drunk = [];
+  /** The recipe of each bottle drunk since the last report: the server lands a bottle's wards itself. @type {number[]} */
+  const poured = [];
   /** @type {number[][]} */
   const claims = [];
   // a dungeon the server runs, a building or a cell of the open world where it holds foes: the welcome counts this
   // player's health in each
   const served = () => on && live() && (modes?.mode === 'dungeon' || modes?.mode === 'interior' || modes?.mode === 'exterior');
-  setPotionListener((kinds) => {
+  setPotionListener((kinds, recipe) => {
     if (!served()) return;
     for (const kind of kinds) if (DECLARED[kind] && drunk.length < DECLARES_PER_REPORT) drunk.push(DECLARED[kind]);
+    if (Number.isInteger(recipe) && recipe !== 0 && poured.length < DECLARES_PER_REPORT) poured.push(recipe);
   });
 
   /** What the player's vitals are now, as a report says them: whole numbers, never more than the player holds. */
@@ -89,7 +92,7 @@ export function createGsVitalsHost(modes, { live, send, entity, now = () => perf
     const rising = nowMs - roseAt < GS_RISE_SAY_MS;
     const cv = castSeen();
     const key = `${w},${vit.h},${vit.hm},${vit.m},${vit.mm},${vit.f},${vit.fm},${cv}`;
-    if (key === last && !drunk.length && !claims.length) return false;
+    if (key === last && !drunk.length && !poured.length && !claims.length) return false;
     const wait = GS_VIT_REPORT_MS - (nowMs - sentAt);
     if (wait > 0) {
       // Held by the pace: a timer sends it, in case no frame or motor update comes first.
@@ -101,9 +104,11 @@ export function createGsVitalsHost(modes, { live, send, entity, now = () => perf
     }
     n++;
     const told = drunk.splice(0, drunk.length);
+    const bottles = poured.splice(0, poured.length);
     const said = claims.splice(0, GS_VIT_CLAIMS_MAX);
-    if (!send({ t: 'vit', n, w, ...vit, cv, ...(told.length ? { u: told } : {}), ...(said.length ? { g: said } : {}), ...(rising ? { rz: 1 } : {}) })) {
+    if (!send({ t: 'vit', n, w, ...vit, cv, ...(told.length ? { u: told } : {}), ...(bottles.length ? { p: bottles } : {}), ...(said.length ? { g: said } : {}), ...(rising ? { rz: 1 } : {}) })) {
       drunk.unshift(...told);
+      poured.unshift(...bottles);
       claims.unshift(...said);
       return false;
     }
@@ -127,6 +132,7 @@ export function createGsVitalsHost(modes, { live, send, entity, now = () => perf
       fell = false;
       roseAt = -Infinity;
       drunk.length = 0;
+      poured.length = 0;
       claims.length = 0;
       stopTimer();
     },

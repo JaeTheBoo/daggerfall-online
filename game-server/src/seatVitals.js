@@ -406,6 +406,10 @@ export class RoomVitals {
     this._cap(L, seat, vit.hm);
     this._accrue(L, nowMs);
     for (const u of vit.u) this._declare(L, seat, u, nowMs);
+    // the seats' magic follows the sheet at each report, and hears each bottle the seat says it drank (seatMagic.js)
+    const magic = this.room.spells?.magic;
+    magic?.of(seat, nowMs);
+    for (const key of magic ? (vit.p ?? []) : []) magic.drank(seat, key, nowMs);
     this._claims(L, seat, vit.g, nowMs);
     this._pools(L, seat, vit, nowMs);
     const restFrom = L.restAt;
@@ -571,6 +575,7 @@ export class RoomVitals {
     if (!(n > 0)) return;
     const L = this.ledger(seat);
     L.potions = (L.potions ?? potionsOf(seat.sheet)) + n;
+    this.room.spells?.magic?.granted(seat, n, this.room.nowMs);
   }
 
   /**

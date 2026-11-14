@@ -1,12 +1,17 @@
 // A seat's live magic in a room whose foes the server runs, under GS_FOE_SPELLS=server. A foe's spell lands here, on
 // the server's own target for the seat, by the client's own rules (effects.js applySpell) and the room's dice: the
 // save, the damage and what lingers are the server's, and the seat's page shows them. The target is the seat's sheet
-// with a list of its own: the wards the server can see (the record's saved ones, held to what the record casts, and a
-// self cast it judged), and what a foe's spell left. A ward the server cannot see keeps nothing off. What lingers
+// with a list of its own: the wards the server can see (the record's saved ones, held to what the record casts, its
+// worn pieces', a self cast, a mate's gift and a bottle of its pack), and what a foe's spell left. No other counts. What lingers
 // runs in the room's rounds, and holds the seat: a paralysed seat's blows, shots and movement, a silenced seat's casts.
 import { applySpell, tickActiveEffects, entityIsParalyzed, hasActiveEffect, isSpellResistanceEffect, isSpellAbsorptionEffect, isElementalResistance, isCureParalyzation, isDispelMagic, rollDuration, chanceValue } from '../../src/systems/effects.js';
 import { itemEnchantments, ENCHANTMENT_TYPES } from '../../src/systems/enchantments.js';
 import { castingLevel } from '../../src/systems/mentorMode.js';
+import { equipTableOf } from '../../src/systems/equip.js';
+import { allyCastSpell } from '../../src/systems/allyCast.js';
+import { potionBundle } from '../../src/systems/potions.js';
+import { signatureSelfWard } from '../../src/systems/arcanePowers.js';
+import { isPotion } from '../../src/systems/item/itemKinds.js';
 import { GS_LINGER, GS_SPELL_WORD } from '../../src/net/gsWire.js';
 
 /** GS_FOE_SPELLS: `page` lands a foe's spell on the seat's page, as it was; `server` lands it here. */
@@ -27,6 +32,11 @@ const WARDS = Object.freeze([
   ['freeAction', isFreeAction],
 ]);
 const wardOf = (/** @type {any} */ e) => WARDS.some(([, is]) => is(e));
+/** A ward's entry as a cast lands one (effects.js): Spell Absorption keeps its effect's own chance numbers, the rest a chance. */
+function wardEntry(kind, e, chance) {
+  if (kind === 'spellAbsorption') return { kind, chanceBase: e.chanceBase, chanceMod: e.chanceMod, chancePerLevel: e.chancePerLevel };
+  return { kind, ...(kind === 'elementalResistance' ? { element: e.subType } : {}), ...(Number.isFinite(chance) ? { chance } : {}) };
+}
 const keyOf = (/** @type {any} */ seat) => (seat.account == null ? seat : `${seat.account}\n${seat.ci ?? ''}`);
 
 /**
@@ -42,11 +52,13 @@ function ownMost(sheet, is, std) {
       if (spell) spells.push(spell);
     }
   }
-  const most = { chance: 0, rounds: 0 };
+  /** @type {{ chance: number, rounds: number, effect: any }} */
+  const most = { chance: 0, rounds: 0, effect: null };
   for (const spell of spells) {
     for (const e of spell?.effects ?? []) {
       if (!e || !is(e)) continue;
       const chance = chanceValue(e, level);
+      if (!most.effect || chance > most.chance) most.effect = e;
       most.chance = Math.max(most.chance, Number.isFinite(chance) ? chance : 0);
       most.rounds = Math.max(most.rounds, rollDuration(e, level));
     }
@@ -73,7 +85,37 @@ export function savedWards(sheet, openedMs, nowMs, std, roundMs) {
     const entry = { kind: a.kind, roundsRemaining: rounds, saved: true };
     if (a.kind === 'elementalResistance') entry.element = a.element;
     if (Number.isFinite(a.chance)) entry.chance = Math.min(cap.chance, a.chance);
+    // a saved Spell Absorption reads the numbers of the best one the record casts
+    if (a.kind === 'spellAbsorption' && cap.effect) Object.assign(entry, wardEntry(a.kind, cap.effect, 0));
     out.push(entry);
+  }
+  return out;
+}
+
+/**
+ * The wards the record's worn pieces cast while held, at the record's level and with no school, as the page's held
+ * cast lands them. Each stands while its piece is worn (`held`), and runs out of no rounds.
+ */
+export function heldWards(sheet, std) {
+  const out = [];
+  for (const item of sheet?.equip ? equipTableOf(sheet) : []) {
+    for (const e of (item && itemEnchantments(item)) ?? []) {
+      if (e?.type !== ENCHANTMENT_TYPES.CastWhenHeld) continue;
+      for (const fx of std?.get(e.param)?.effects ?? []) {
+        const ward = fx ? WARDS.find(([, is]) => is(fx)) : null;
+        if (ward) out.push({ ...wardEntry(ward[0], fx, chanceValue(fx, sheet.level ?? 1)), permanent: true, held: true });
+      }
+    }
+  }
+  return out;
+}
+
+/** The bottles a sheet carries, by recipe: every stack counted. */
+export function bottlesOf(sheet) {
+  const out = new Map();
+  for (const it of sheet?.items ?? []) {
+    if (!isPotion(it) || !Number.isInteger(it.potionRecipeKey)) continue;
+    out.set(it.potionRecipeKey, (out.get(it.potionRecipeKey) ?? 0) + (Number.isInteger(it.stackCount) && it.stackCount > 0 ? it.stackCount : 1));
   }
   return out;
 }
@@ -96,17 +138,70 @@ export class SeatMagic {
   of(seat, nowMs) {
     const key = keyOf(seat);
     let M = this.seats.get(key);
-    if (!M) this.seats.set(key, (M = { seat, sheet: undefined, target: null, said: '' }));
+    if (!M) this.seats.set(key, (M = { seat, sheet: undefined, target: null, said: '', bottles: new Map(), gone: new Map(), owed: new Map(), spare: 0, past: 0 }));
     M.seat = seat;
     const sheet = seat.sheet ?? null;
     if (M.sheet !== sheet || !M.target) {
       const kept = (M.target?.activeEffects ?? []).filter((/** @type {any} */ a) => !a.saved);
+      if (sheet) this._pack(M, bottlesOf(sheet));
       M.sheet = sheet;
       M.target = Object.create(sheet ?? {});
       M.target.activeEffects = [...kept, ...(sheet ? savedWards(sheet, this.openedOf(sheet, nowMs), nowMs, this.std(), this.roundMs) : [])];
       if (M.target.activeEffects.length) this._wake(nowMs);
     }
     return M;
+  }
+
+  /**
+   * The seat's pack as a newer sheet says it. A bottle that left it is one the seat may say it drank (`gone`), unless
+   * the seat said so first and was taken on trust (`owed`): the two are matched. A bottle that came is no longer a
+   * spare one the room granted.
+   */
+  _pack(M, now) {
+    let came = 0;
+    for (const key of new Set([...M.bottles.keys(), ...now.keys()])) {
+      const left = (M.bottles.get(key) ?? 0) - (now.get(key) ?? 0);
+      if (left < 0) came -= left;
+      if (!(left > 0)) continue;
+      const matched = Math.min(left, M.owed.get(key) ?? 0);
+      M.owed.set(key, (M.owed.get(key) ?? 0) - matched);
+      M.gone.set(key, (M.gone.get(key) ?? 0) + left - matched);
+    }
+    if (M.sheet) M.spare = Math.max(0, M.spare - came);
+    M.bottles = now;
+  }
+
+  /**
+   * A bottle the seat says it drank, by its recipe. One that left its pack counts. So does one its pack still holds,
+   * on trust until a newer sheet shows it gone, and one the room granted. Its wards and its cure then land on the
+   * seat's target as its page lands a bottle: no save, no chance roll. Any other is refused, and logged once a seat.
+   */
+  drank(seat, key, nowMs) {
+    const bundle = potionBundle(key);
+    if (!bundle) return false;
+    const M = this.of(seat, nowMs);
+    const n = (/** @type {Map<number, number>} */ map) => map.get(key) ?? 0;
+    if (n(M.gone) > 0) M.gone.set(key, n(M.gone) - 1);
+    else if (n(M.owed) < n(M.bottles)) M.owed.set(key, n(M.owed) + 1);
+    else if (M.spare > 0) M.spare--;
+    else {
+      if (M.past++ === 0) this.log(`spells: ${seat.name ?? '?'} in ${this.room} drank a potion its record does not hold`);
+      return false;
+    }
+    this.selfCast(seat, bundle, castingLevel(M.sheet ?? {}), nowMs, false, true);
+    return true;
+  }
+
+  /** Potions the room granted the seat: each may be drunk before its record shows it. */
+  granted(seat, n, nowMs) {
+    if (n > 0) this.of(seat, nowMs).spare += n;
+  }
+
+  /** The wards of the seat's worn pieces, read afresh: a piece put on or taken off counts from here. */
+  _worn(M) {
+    const t = M.target;
+    const held = M.sheet && !M.seat.left ? heldWards(M.sheet, this.std()) : [];
+    if (held.length || t.activeEffects.some((/** @type {any} */ a) => a.held)) t.activeEffects = [...t.activeEffects.filter((/** @type {any} */ a) => !a.held), ...held];
   }
 
   _wake(nowMs) {
@@ -145,6 +240,7 @@ export class SeatMagic {
    */
   land(seat, f, spell, nowMs, foeSinks) {
     const M = this.of(seat, nowMs);
+    this._worn(M);
     const t = M.target;
     const L = seat.vitals;
     if (L) Object.assign(t, { health: L.hp, maxHealth: L.max }, L.m?.heard ? { magicka: L.m.v, maxMagicka: L.m.max } : {});
@@ -166,17 +262,25 @@ export class SeatMagic {
 
   /**
    * A self cast the server judged: its wards go on the seat's target, as its page lands them, and a Cure Paralyzation
-   * or a Dispel Magic ends what the server holds, as it ends the page's. The rest of the spell is the page's.
+   * or a Dispel Magic ends what the server holds, as it ends the page's. The rest of the spell is the page's. A party
+   * mate's gift (`ally`) lands as its page lands one: as a self cast of the effects a gift may carry (allyCastSpell),
+   * apart from the seat's own, so the two never merge. A bottle (`bottle`) lands with no save and no chance roll, and
+   * so does the ward a path's rider lands with the seat's own signature self cast (arcanePowers.js).
    */
-  selfCast(seat, spell, level, nowMs) {
+  selfCast(seat, given, level, nowMs, ally = false, bottle = false) {
+    const spell = ally ? allyCastSpell(given) : given;
     const all = (spell?.effects ?? []).filter(Boolean);
     const mine = all.filter((e) => wardOf(e) || isCureParalyzation(e));
     const dispels = all.some((e) => isDispelMagic(e));
-    if (!mine.length && !dispels) return;
+    const rider = ally || bottle || !seat.sheet ? null : signatureSelfWard(seat.sheet, given);
+    if (!mine.length && !dispels && !rider) return;
     const M = this.of(seat, nowMs);
     if (dispels) M.target.activeEffects = [];
     try {
-      if (mine.length) applySpell({ ...spell, effects: mine }, level, M.target, this._sinks({ dmg: 0, m: 0, f: 0 }), this.rolls, { entity: M.target, sinks: {} }, {});
+      const by = ally || bottle ? null : { entity: M.target, sinks: {} };
+      const ctx = bottle ? { bypassSavingThrows: true, bypassChance: true } : ally ? { allyCast: true } : {};
+      if (mine.length) applySpell({ ...spell, effects: mine }, level, M.target, this._sinks({ dmg: 0, m: 0, f: 0 }), this.rolls, by, ctx);
+      if (rider) applySpell(rider, castingLevel(M.sheet), M.target, this._sinks({ dmg: 0, m: 0, f: 0 }), this.rolls, null, { bypassSavingThrows: true, bypassChance: true, powerCast: true });
     } catch (e) {
       if (this.threw++ === 0) this.log(`spells: ${this.room} could not keep ${seat.name ?? '?'}'s ${spell?.name || spell?.index}: ${/** @type {any} */ (e)?.message ?? e}`);
     }
@@ -234,6 +338,7 @@ export class SeatMagic {
     let live = false;
     for (const [key, M] of this.seats) {
       const t = M.target;
+      if (t) this._worn(M);
       if (!t?.activeEffects.length) {
         if (M.seat.left) this.seats.delete(key);
         continue;

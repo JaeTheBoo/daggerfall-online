@@ -872,11 +872,25 @@ word and a seed, scaled once, by its caster (`RoomVitals.harm`). Magicka and fat
 Transfer gives its caster its share on the server. A spell the server reflected lands on its foe at once, and no
 `reflect` is asked.
 
-**The wards the server sees.** A foe's spell meets only what stands on the seat's target. That is the record's
-saved wards, each held to what the record casts on itself and aged from the welcome (`savedWards`), and a self cast
-the server judged (`selfCast`): Spell Resistance, Spell Absorption, an elemental resistance, Free Action. A Cure
-Paralyzation or a Dispel Magic the seat casts ends what the server holds. The sheet's own immunities count, as the
-chain reads them. A ward from a potion, a worn piece or a mate's gift is not on the target, and keeps nothing off.
+**The wards the server sees.** A foe's spell meets only what stands on the seat's target: Spell Resistance, Spell
+Absorption, an elemental resistance and Free Action, from five sources. A bottle of the seat's pack is the fifth
+(A bottle, below). The record's saved ones, each held to what
+the record casts on itself and aged from the welcome (`savedWards`). Each worn piece that casts one while held, at
+the record's level, read afresh at each landing and round (`heldWards`). A self cast the server judged
+(`selfCast`). A party mate's gift the server judged (`spells.js` `_ally`), landed as the page lands a gift
+(`allyCastSpell`) and never merged with the seat's own.
+
+**What ends a hold.** A Cure Paralyzation the seat casts, or a mate gives, ends a paralysis the server holds. A
+Dispel Magic the seat casts ends every effect on its target. The sheet's own immunities count, as the chain reads
+them.
+
+**A bottle.** A report names the recipe of each bottle its player drank (`p`), and the count hands each to the
+seat's magic (`SeatMagic.drank`). Its wards land as the page lands a bottle: no save, no chance roll
+(`potionBundle`). A bottle counts when it left the seat's pack between two sheets (`_pack`, `gone`); when the pack
+still holds one, on trust, until a newer sheet shows it gone (`owed`); or when the room granted a potion the record
+does not show yet (`granted`). So one bottle is one ward. Any other is refused and logged once a seat, and the
+page's own ward then keeps nothing off. The magic reads the seat's sheet at every report, so a record read again
+before the word comes still shows the bottle that left.
 
 **What lingers.** A paralysis, a silence and a fatigue drain stay on the target and run in the room's rounds
 (`SeatMagic.step`, `ROUND_MS`). Each round's drain comes off the count, and an `fx` frame tells the seat what it
@@ -1401,6 +1415,7 @@ The frames go over the game server's own socket. The relay carries none of them.
 | `harm` | down | to the struck seat alone: `i` the foe, `dmg` the damage it dealt (0 a miss), `far` 1 when the swing did not reach, `mh` each monster hit that set off its rider (at most `GS_HARM_HITS_MAX`), `pt` the poison its blade dosed, `bp` the body part it struck. `xs` 1 when the foe is a rest encounter. `k` is `arrow` for a foe's shaft, with `ra` 1 when its arrow is the seat's. A spell carries `sp`, the foe's spell's index, or `bk` and `bh`, the place and key of the player's own spell the foe reflected, and `sl`, the level it was cast at. A foe's spell carries `rf` where the server rolled the player's Spell Reflection: 1 it reflects, 0 it does not. `w` the word of the seat's count the blow changed, and `ev` the seed its door rolls on, for a seat that reports. |
 | `harm` with `sv` | down | a foe's spell the server landed itself: `dmg` the health it took, and `sv`: `o` its word, bits of `GS_SPELL_WORD` (saved, resisted, absorbed, reflected, chance failed, held); `m` and `f` the magicka and fatigue it took; `fx` what lingers on the seat now, each `[code, rounds]` by `GS_LINGER`. It carries no `rf`, and `w` and `ev` when it took health. |
 | `fx` | down | a round the server ran on what a foe's spell left on the seat: `l` what lingers now, as `sv.fx`; `f`, `m` and `dmg` the fatigue, magicka and health the round took, with `w` and `ev` for the health. An empty `l` ends every marker. |
+| `vit` `p` | up | on a `vit` report: the recipe of each bottle the player drank since its last report, at most `DECLARES_PER_REPORT`, each a potion recipe's key and never 0. A malformed list makes the report malformed. |
 | `vit` | up | the player's vitals: `n` the report's number, `w` the last word of the count it applied, `h` and `hm` health and its maximum, `m` and `mm` magicka, `f` and `fm` fatigue, and `u` the potions drunk since the last report (`DECLARE`: 1 health, 2 magicka, 3 other), at most `DECLARES_PER_REPORT`. `g` the door's claims, at most `GS_VIT_CLAIMS_MAX`, each `[w, code, n]`: the blow's word, a registry (1 to 5) or a step of `GS_DOOR_STEP`, and the points kept, or the registry an evasion or a save names. |
 | `vit` | down | the count's word `w`, with `c` the health cut off the player, or `d` 1: the server called this player dead. |
 | `sneak` | up | no fields: a foe the page runs, as a quest's, checked the player's Stealth this game minute. The server counts it in its own minute. |
@@ -2176,8 +2191,9 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - **A foe's spell.** Under `GS_FOE_SPELLS=page` the client rolls a foe's spell's landing: its magnitude, the save,
   the resistances and the reflection, on live effects the record does not hold. So its `harm` carries no word,
   and its loss reaches the count only in the client's report. A client that drops it takes nothing from a foe's
-  spell. Under `server` the landing is the server's, and a ward it does not see keeps nothing off: a potion's, a
-  worn piece's, a mate's gift. A held foe's cast is its page's under both.
+  spell. Under `server` the landing is the server's, and a ward it does not see keeps nothing off: the Hierophant's
+  Sanctify, a path's rider the page lands on its player (`arcanePowers.js` `selfRider`). A held foe's cast is its
+  page's under both.
 - **A live maximum.** A maximum raised since the save is held to the record's at the first report after a join.
 - **A rejoin after a death.** A client that joins again after the server called its death comes back at half its
   maximum in the same room, and skips the respawn's walk.

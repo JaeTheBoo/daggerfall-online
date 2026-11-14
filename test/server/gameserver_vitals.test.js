@@ -216,7 +216,7 @@ test('vitals: a forged rise is cut once it gathers to the least cut; a malformed
     { n: 1, w: 0, h: 1, hm: 1, m: 5 }, { n: 1, w: 0, h: 1, hm: 1, u: [DECLARE.kit] }, { n: 1, w: 0, h: 1, hm: 1, u: [1, 1, 1, 1, 1, 1, 1, 1, 1] }, { n: 1.5, w: 0, h: 1, hm: 1 }]) {
     assert.equal(readGsVit(bad), null, JSON.stringify(bad));
   }
-  assert.deepEqual(readGsVit({ t: 'vit', n: 2, w: 3, h: 40, hm: 100, m: 5, mm: 9, f: 0, fm: 64, u: [1, 2] }), { n: 2, w: 3, h: 40, hm: 100, m: 5, mm: 9, f: 0, fm: 64, u: [1, 2], g: [], cv: null });
+  assert.deepEqual(readGsVit({ t: 'vit', n: 2, w: 3, h: 40, hm: 100, m: 5, mm: 9, f: 0, fm: 64, u: [1, 2] }), { n: 2, w: 3, h: 40, hm: 100, m: 5, mm: 9, f: 0, fm: 64, u: [1, 2], p: [], g: [], cv: null });
   const closes = [];
   const rooms = new Map([['dungeon:test', { foes: { vitals } }]]);
   const sock = { ...seatOf({ account: 'acct-b' }), roomKey: 'dungeon:test', close: (code, why) => closes.push([code, why]) };
@@ -620,12 +620,37 @@ test('gs vitals host: it reports when its vitals move, applies a harm\'s word, a
   pvpPotionDrunk(bottle('healing'), 0);
   host.pump(3 * GS_VIT_REPORT_MS);
   assert.deepEqual([sent.at(-1).w, sent.at(-1).u], [5, [DECLARE.hpPotion]], 'the potion declared');
+  assert.deepEqual(sent.at(-1).p, [bottle('healing').potionRecipeKey], 'with its recipe, for the wards a bottle lands');
   assert.equal(host.apply({ t: 'vit', w: 6, d: 1 }), true);
   assert.equal(entity.health, 0, 'dead by the player\'s own death');
   assert.deepEqual([readGsVitDown({ w: 1, c: 0 }), readGsVitDown({ w: 1, d: 2 }), readGsVitDown({ w: -1, c: 1 }), readGsVitDown({ w: 1, d: 1, c: 3 })], [null, null, null, null]);
   host.welcome(false);
   entity.health = 50;
   assert.equal(host.pump(10_000), false, 'a server that counts nothing hears nothing');
+});
+
+test('gs vitals host: a bottle\'s recipe waits for a report that goes out, is told once, and a bottle with no recipe names none', () => {
+  resetPvpPotions();
+  const sent = [];
+  let up = false;
+  const entity = { health: 80, maxHealth: 100, magicka: 10, maxMagicka: 20, fatigue: 100, stats: { strength: 50, endurance: 50 }, activeEffects: [] };
+  const host = createGsVitalsHost({ mode: 'dungeon' }, { live: () => true, send: (f) => up && sent.push(f) > 0, entity, now: () => 0, timers: { setTimeout: () => 1, clearTimeout() {} } });
+  host.welcome(true);
+  pvpPotionDrunk(bottle('healing'), 0);
+  pvpPotionDrunk({ ...bottle('healing'), potionRecipeKey: 0 }, 0);
+  assert.equal(host.pump(0), false, 'the socket takes nothing');
+  up = true;
+  assert.equal(host.pump(GS_VIT_REPORT_MS), true);
+  assert.deepEqual(sent.at(-1).p, [bottle('healing').potionRecipeKey]);
+  entity.health = 70;
+  assert.equal(host.pump(2 * GS_VIT_REPORT_MS), true);
+  assert.equal(sent.at(-1).p, undefined, 'told once');
+  // a bottle drunk and nothing else moved: the report still goes
+  pvpPotionDrunk({ ...bottle('healing'), potionRecipeKey: 77 }, 0);
+  host.welcome(true);
+  assert.equal(host.pump(3 * GS_VIT_REPORT_MS), true);
+  assert.equal(sent.at(-1).p, undefined, 'a new welcome starts with no bottle of the last room');
+  host.stop();
 });
 
 test('gs vitals host: a heal given to the mate under the crosshair is told to the game server, with the mate\'s id', () => {

@@ -327,6 +327,8 @@ export class RoomSpells {
   _ally(seat, spell, level, rid, nowMs, near = undefined) {
     if (!this.room.vitals.allyCast(seat, spell, level, rid, nowMs, near)) return false;
     const to = this.room.bodies.find((b) => b.seat !== seat && b.seat.rid === rid)?.seat;
+    // its wards and its cure stand on the mate's target, where a foe's spell lands (seatMagic.js)
+    if (to) this.magic?.selfCast(to, spell, level, nowMs, true);
     for (const e of to ? (spell.effects ?? []) : []) {
       const kept = !e ? null : isComprehendLanguages(e) ? 'mateTongue' : isSpellReflectionEffect(e) ? 'mateMirror' : null;
       const rounds = kept ? rollDuration(e, level) : 0;

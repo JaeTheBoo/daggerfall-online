@@ -5,7 +5,18 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { skip, room, caster, castOf, fx } from './spellRoom.mjs';
-import { SeatMagic, savedWards, LINGER_CODE, SPELL_WORD, FOE_SPELL_MODES } from '../../game-server/src/seatMagic.js';
+import { SeatMagic, savedWards, heldWards, bottlesOf, LINGER_CODE, SPELL_WORD, FOE_SPELL_MODES } from '../../game-server/src/seatMagic.js';
+import { POTION_RECIPES, potionRecipeKey } from '../../src/systems/potionRecipes.js';
+import { overridePotionRecipes } from '../../src/systems/potions.js';
+import { TEMPLATES } from '../../src/systems/item/itemKinds.js';
+import { readGsVit } from '../../src/net/gsWire.js';
+import { PATH_BY_ID, PATH_NUMBERS } from '../../src/systems/arcanePaths.js';
+import { signatureSpell } from '../../src/systems/signatureSpells.js';
+import { signatureSelfWard } from '../../src/systems/arcanePowers.js';
+import { ENCHANTMENT_TYPES } from '../../src/systems/enchantments.js';
+import { mintCondition } from '../../src/systems/item/itemTemplates.js';
+import { equipItem, unequipItem } from '../../src/systems/equip.js';
+import { chanceValue, isSpellResistanceEffect } from '../../src/systems/effects.js';
 import { ROUND_MS } from '../../game-server/src/spells.js';
 import { RoomFoes } from '../../game-server/src/foes.js';
 import { foeSpellsFromEnv } from '../../game-server/src/gameServer.js';
@@ -271,4 +282,210 @@ test('a ward the seat casts on itself, judged by the server, stands on the targe
   foes.rolls = dice(0);
   foes.spells._harm(seat, f, book.get(SHOCK));
   assert.deepEqual([last().dmg, last().sv.o, L.hp], [0, SPELL_WORD.resisted, hp]);
+});
+
+/** A ring that casts the stock spell `index` while it is worn. */
+const ringOf = (index) => Object.assign(mintCondition({ group: 'Jewellery', templateIndex: 135, name: 'Ring', flags: 0 }), { enchantments: [{ type: ENCHANTMENT_TYPES.CastWhenHeld, param: index }] });
+
+test('a worn piece that casts a ward while held keeps a foe’s spell off while it is worn, and not once it is taken off', { skip }, async () => {
+  const { foes, f, book, seat, L, magic, last } = await served();
+  const free = ringOf(FREE_ACTION);
+  seat.sheet.items.push(free);
+  assert.deepEqual(heldWards(seat.sheet, book), [], 'carried and not worn: nothing');
+  const other = caster([0, 0, 0], []).sheet;
+  const used = Object.assign(ringOf(FREE_ACTION), { enchantments: [{ type: ENCHANTMENT_TYPES.CastWhenUsed, param: FREE_ACTION }] });
+  other.items.push(used);
+  equipItem(other, used);
+  assert.deepEqual(heldWards(other, book), [], 'a worn piece that casts only when used holds no ward');
+  equipItem(seat.sheet, free);
+  assert.deepEqual(heldWards(seat.sheet, book).map((a) => [a.kind, a.permanent, a.held]), [['freeAction', true, true]]);
+  foes.rolls = dice(0, 0.99);
+  foes.spells._harm(seat, f, book.get(PARALYSIS));
+  assert.deepEqual([magic.paralysed(seat), last().sv.fx], [false, []], 'a ring of Free Action: no hold stands');
+  // taken off: the next one holds
+  unequipItem(seat.sheet, free);
+  foes.rolls = dice(0, 0.99);
+  foes.spells._harm(seat, f, book.get(PARALYSIS));
+  assert.equal(magic.paralysed(seat), true);
+  // put on again: by the next round the hold is off, and the page is told
+  equipItem(seat.sheet, free);
+  magic.step(foes.nowMs + ROUND_MS);
+  assert.deepEqual([magic.paralysed(seat), seat.sent.filter((m) => m.t === 'fx').at(-1)], [false, { t: 'fx', l: [] }]);
+  // a ring of Spell Shield resists at its spell's chance at the record's level, and a Dispel Magic does not take it off
+  const shield = ringOf(SPELL_SHIELD);
+  seat.sheet.items.push(shield);
+  equipItem(seat.sheet, shield);
+  const chance = chanceValue(book.get(SPELL_SHIELD).effects.find((e) => e.type >= 0 && isSpellResistanceEffect(e)), seat.sheet.level);
+  assert.deepEqual(heldWards(seat.sheet, book).find((a) => a.kind === 'spellResistance'), { kind: 'spellResistance', chance, permanent: true, held: true });
+  magic.selfCast(seat, { rangeType: 0, effects: [fx(6, 0)] }, 20, foes.nowMs);
+  const hp = L.hp;
+  foes.rolls = dice(0);
+  foes.spells._harm(seat, f, book.get(SHOCK));
+  assert.deepEqual([last().dmg, last().sv.o, L.hp], [0, SPELL_WORD.resisted, hp]);
+  // a seat that left wears nothing the server keeps: once nothing lingers it is forgotten
+  seat.left = true;
+  let at = foes.nowMs + ROUND_MS;
+  for (let k = 0; k < 400 && magic.seats.size; k++) magic.step((at += ROUND_MS));
+  assert.equal(magic.seats.size, 0);
+});
+
+test('a party mate’s gift stands on the receiver’s target: its Cure Paralyzation ends a hold, its Free Action lets none stand, and it never merges with the seat’s own', { skip }, async () => {
+  const { foes, f, book, seat, magic, last } = await served();
+  const mate = caster([0, 0, 1], [], 'seat0002');
+  foes.bodies = [{ seat, feet: seat.shadow.motor.pos }, { seat: mate, feet: mate.shadow.motor.pos }];
+  foes.rolls = dice(0, 0.99);
+  foes.spells._harm(seat, f, book.get(PARALYSIS));
+  assert.equal(magic.paralysed(seat), true);
+  foes.rolls = dice(0);
+  assert.equal(foes.spells._ally(mate, { name: 'Cure', rangeType: 1, effects: [fx(3, 2)] }, 20, seat.rid, foes.nowMs), true);
+  assert.deepEqual([magic.paralysed(seat), last()], [false, { t: 'fx', l: [] }], 'the mate’s cure ends the hold, and the page is told');
+  assert.equal(magic.seats.size, 1, 'the gift is the receiver’s, not its caster’s');
+  // the mate's Free Action: the next Paralysis holds nothing
+  foes.spells._ally(mate, { ...book.get(FREE_ACTION), rangeType: 1 }, 20, seat.rid, foes.nowMs);
+  foes.rolls = dice(0, 0.99);
+  foes.spells._harm(seat, f, book.get(PARALYSIS));
+  assert.equal(magic.paralysed(seat), false);
+  // the seat's own Spell Shield and the mate's stand apart, as on the page
+  magic.selfCast(seat, book.get(SPELL_SHIELD), 5, foes.nowMs);
+  foes.spells._ally(mate, { ...book.get(SPELL_SHIELD), rangeType: 1 }, 20, seat.rid, foes.nowMs);
+  const wards = magic.of(seat, foes.nowMs).target.activeEffects.filter((a) => a.kind === 'spellResistance');
+  assert.deepEqual(wards.map((a) => !!a.bundleAlly), [false, true]);
+  // nobody by that id in the room: nothing
+  assert.equal(foes.spells._ally(mate, { name: 'Cure', rangeType: 1, effects: [fx(3, 2)] }, 20, 'seat0009', foes.nowMs), false);
+});
+
+test('a saved Spell Absorption reads the numbers of the one its record casts, whatever the save says', { skip }, async () => {
+  const { book } = await room([[1.2, 0, 0]]);
+  const sponge = { name: 'Sponge', rangeType: 0, custom: true, effects: [fx(20, -1, { chanceBase: 30, chancePerLevel: 2, chanceMod: 1, durationBase: 40 })] };
+  const sheet = caster([0, 0, 0], [sponge]).sheet;
+  sheet.activeEffects = [{ kind: 'spellAbsorption', chanceBase: 100, chancePerLevel: 100, chanceMod: 1, roundsRemaining: 9 }];
+  const [ward, ...rest] = savedWards(sheet, 0, 0, book, ROUND_MS);
+  assert.deepEqual([rest.length, ward], [0, { kind: 'spellAbsorption', roundsRemaining: 9, saved: true, chanceBase: 30, chanceMod: 1, chancePerLevel: 2 }]);
+  sheet.spells = [];
+  assert.deepEqual(savedWards(sheet, 0, 0, book, ROUND_MS), [], 'a record that casts none keeps none');
+});
+
+const recipeOf = (name) => potionRecipeKey(POTION_RECIPES.find((r) => r.name === name).ingredients);
+/** `n` bottles of the potion `name`, as a pack carries them. */
+const bottle = (name, n = 1) => ({ group: 'UselessItems1', templateIndex: TEMPLATES.Glass_Bottle, stackCount: n, potionRecipeKey: recipeOf(name) });
+/** A sheet like the seat's, its pack holding `items`: a record read again. */
+const sheetWith = (seat, items) => Object.assign(Object.create(Object.getPrototypeOf(seat.sheet)), seat.sheet, { items });
+const FREE = recipeOf('freeAction');
+
+test('a bottle the record held: its ward stands once the seat says it drank it, whichever comes first, the word or the newer sheet', { skip }, async () => {
+  const { foes, f, book, seat, magic } = await served();
+  const lines = [];
+  magic.log = (line) => lines.push(line);
+  const held = () => {
+    foes.rolls = dice(0, 0.99);
+    foes.spells._harm(seat, f, book.get(PARALYSIS));
+    const is = magic.paralysed(seat);
+    magic.died(seat, foes.nowMs);
+    return is;
+  };
+  seat.sheet = sheetWith(seat, [bottle('freeAction', 2), bottle('healing', 5)]);
+  assert.deepEqual([...bottlesOf(seat.sheet)], [[FREE, 2], [recipeOf('healing'), 5]]);
+  magic.of(seat, foes.nowMs);
+  assert.equal(held(), true, 'a bottle in the pack wards nothing');
+  // the word first: taken on trust, and matched when the newer sheet shows the bottle gone
+  assert.equal(magic.drank(seat, FREE, foes.nowMs), true);
+  assert.equal(held(), false, 'a Free Action potion: no hold stands');
+  seat.sheet = sheetWith(seat, [bottle('freeAction', 1), bottle('healing', 5)]);
+  const M = magic.of(seat, foes.nowMs);
+  assert.deepEqual([M.owed.get(FREE), M.gone.get(FREE)], [0, 0]);
+  // the newer sheet first: the bottle that left is the one the word names
+  seat.sheet = sheetWith(seat, [bottle('healing', 5)]);
+  magic.of(seat, foes.nowMs);
+  assert.equal(M.gone.get(FREE), 1);
+  assert.equal(magic.drank(seat, FREE, foes.nowMs), true);
+  // no bottle left, none gone unsaid: refused, and logged once
+  assert.deepEqual([magic.drank(seat, FREE, foes.nowMs), magic.drank(seat, FREE, foes.nowMs)], [false, false]);
+  assert.deepEqual(lines.length, 1);
+  assert.match(lines[0], /drank a potion its record does not hold/);
+  // one bottle never drunk is one ward, not a ward each time it is named
+  seat.sheet = sheetWith(seat, [bottle('freeAction', 1)]);
+  assert.deepEqual([magic.drank(seat, FREE, foes.nowMs), magic.drank(seat, FREE, foes.nowMs)], [true, false]);
+  // a recipe no potion has is nothing
+  assert.equal(magic.drank(seat, 12345, foes.nowMs), false);
+});
+
+test('a potion the room granted may be drunk before the record shows it, once; and a resistance potion keeps its element off', { skip }, async () => {
+  const { foes, f, book, seat, L, magic, last } = await served();
+  assert.equal(magic.drank(seat, recipeOf('resistShock'), foes.nowMs), false, 'none held, none granted');
+  foes.vitals.granted(seat, 1);
+  assert.equal(magic.of(seat, foes.nowMs).spare, 1);
+  assert.deepEqual([magic.drank(seat, recipeOf('resistShock'), foes.nowMs), magic.drank(seat, recipeOf('resistShock'), foes.nowMs)], [true, false]);
+  assert.ok(magic.of(seat, foes.nowMs).target.activeEffects.some((a) => a.kind === 'elementalResistance' && a.element === 3 && a.chance > 0));
+  // a low roll is under its chance: the shock is kept off
+  const hp = L.hp;
+  foes.rolls = dice(0);
+  foes.spells._harm(seat, f, book.get(SHOCK));
+  assert.deepEqual([last().dmg, L.hp], [0, hp]);
+  // a granted bottle the record now shows is no longer spare
+  foes.vitals.granted(seat, 2);
+  seat.sheet = sheetWith(seat, [bottle('freeAction', 1)]);
+  assert.equal(magic.of(seat, foes.nowMs).spare, 1);
+});
+
+test('a report carries each bottle’s recipe, and the count hands it to the seat’s magic', { skip }, async () => {
+  const report = (extra) => readGsVit({ t: 'vit', n: 1, w: 0, h: 40, hm: 100, ...extra });
+  assert.deepEqual([report({}).p, report({ p: [FREE, -7] }).p], [[], [FREE, -7]]);
+  for (const bad of [[0], [1.5], ['a'], Array(9).fill(FREE), [2 ** 31], 'x']) assert.equal(report({ p: bad }), null, JSON.stringify(bad));
+  const { foes, f, book, seat, magic } = await served();
+  seat.sheet = sheetWith(seat, [bottle('freeAction', 1)]);
+  const L = foes.vitals.ledger(seat, 1000);
+  assert.equal(foes.vitals.report(seat, readGsVit({ t: 'vit', n: L.n + 1, w: 0, h: L.hp, hm: L.max, p: [FREE] }), 1000).refused, undefined);
+  foes.rolls = dice(0, 0.99);
+  foes.spells._harm(seat, f, book.get(PARALYSIS));
+  assert.equal(magic.paralysed(seat), false);
+  // a report follows the sheet: one with no bottle in it still shows the magic the pack
+  const other = caster([0, 0, 1], [], 'seat0002');
+  other.sheet = sheetWith(other, [bottle('freeAction', 3)]);
+  const O = foes.vitals.ledger(other, 1000);
+  foes.vitals.report(other, readGsVit({ t: 'vit', n: O.n + 1, w: 0, h: O.hp, hm: O.max }), 1000);
+  assert.equal([...magic.seats.values()].find((M) => M.seat === other)?.bottles.get(FREE), 3);
+});
+
+test('the Hierophant’s signature self cast lands its rider’s Spell Resistance on the server’s target too, and no other path’s or spell’s does', { skip }, async () => {
+  const { foes, f, book, seat, L, magic, last } = await served();
+  const sanctify = signatureSpell('hierophant');
+  assert.equal(sanctify.rangeType, 0, 'a self cast');
+  const [a, b] = PATH_BY_ID.hierophant.schools;
+  const skills = new Array(35).fill(50);
+  skills[a] = skills[b] = 100;
+  Object.assign(seat.sheet, { servedPlayer: true, _online: true, arcanePath: 'hierophant', masteredSkills: [a, b], skills });
+  const ward = signatureSelfWard(seat.sheet, sanctify);
+  assert.deepEqual([ward.effects.length, ward.effects[0].type], [1, 22]);
+  assert.equal(signatureSelfWard(seat.sheet, book.get(SPELL_SHIELD)), null, 'no rider on a spell that is not the signature');
+  assert.equal(signatureSelfWard({ ...seat.sheet, arcanePath: 'battlemage' }, sanctify), null, 'nor for a path that is not its own');
+  assert.equal(signatureSelfWard(seat.sheet, { ...sanctify, rangeType: 1 }), null, 'nor on a cast at another');
+  magic.selfCast(seat, sanctify, 5, foes.nowMs);
+  const mine = magic.of(seat, foes.nowMs).target.activeEffects.filter((x) => x.kind === 'spellResistance');
+  assert.deepEqual(mine.map((x) => [x.chance, x.roundsRemaining > 0]), [[PATH_NUMBERS.sanctify.chance, true]]);
+  const hp = L.hp;
+  foes.rolls = dice(0);
+  foes.spells._harm(seat, f, book.get(SHOCK));
+  assert.deepEqual([last().dmg, last().sv.o, L.hp], [0, SPELL_WORD.resisted, hp]);
+  // a mate's gift of the same spell, or a bottle, carries no rider
+  const other = caster([0, 0, 1], [], 'seat0002');
+  Object.assign(other.sheet, { servedPlayer: true, _online: true, arcanePath: 'hierophant', masteredSkills: [a, b], skills });
+  magic.selfCast(other, sanctify, 5, foes.nowMs, true);
+  assert.deepEqual(magic.of(other, foes.nowMs).target.activeEffects.filter((x) => x.kind === 'spellResistance'), []);
+});
+
+test('a bottle lands with no chance roll, as its page lands one: a recipe whose cure carries no chance still cures', { skip }, async () => {
+  const { foes, f, book, seat, magic } = await served();
+  overridePotionRecipes([{ name: 'loosening', displayName: 'Loosening', ingredients: [9001, 9002], effect: '3,2', settings: { chanceBase: 0, chancePerLevel: 0, chanceMod: 1 } }]);
+  try {
+    const key = potionRecipeKey([9001, 9002]);
+    seat.sheet = sheetWith(seat, [{ ...bottle('healing'), potionRecipeKey: key }]);
+    foes.rolls = dice(0, 0.99);
+    foes.spells._harm(seat, f, book.get(PARALYSIS));
+    assert.equal(magic.paralysed(seat), true);
+    foes.rolls = dice();
+    assert.equal(magic.drank(seat, key, foes.nowMs), true);
+    assert.equal(magic.paralysed(seat), false);
+  } finally {
+    overridePotionRecipes([]);
+  }
 });

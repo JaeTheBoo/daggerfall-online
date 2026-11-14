@@ -372,7 +372,7 @@ export function pathLanded({
   }
   if (!isSignatureSpell(spell) || spell.path !== id) return;
   if (self) {
-    if (spell.rangeType === 0) selfRider(id, caster, r, now);
+    if (spell.rangeType === 0) selfRider(id, caster, spell, r, now);
     return;
   }
   if (!target || target.isPlayer) return;
@@ -436,17 +436,22 @@ export function pathLanded({
       break;
   }
 }
+/**
+ * The spell bundle a signature self cast's rider lands on `caster`, or null where `spell` is no self cast of its
+ * awake path's signature or the path lands none: the Hierophant's Spell Resistance. A game server lands the same on
+ * its own target for the seat (game-server/src/seatMagic.js), so a foe's spell meets it there too.
+ */
+export function signatureSelfWard(caster, spell) {
+  const mine = awakePathId(caster);
+  if (mine !== 'hierophant' || !isSignatureSpell(spell) || spell.path !== mine || spell.rangeType !== 0) return null;
+  return selfBundle(spellName('hierophant'), 22, 255, N.sanctify.rounds, { chance: Math.round(mentorScaled(caster, N.sanctify.chance)) });
+}
 /** A signature self-cast's rider: the Warden's guard, the Wardwright's ward, the Hierophant's Spell Resistance. */
-function selfRider(id, caster, r, now) {
+function selfRider(id, caster, spell, r, now) {
   if (r.chanceFailed) return;
   if (id === 'warden') _s.guardUntil = now + N.livingAegis.seconds;
   else if (id === 'wardwright') _s.wardUntil = now + N.prismaticWard.seconds;
-  else if (id === 'hierophant')
-    castOnMe(
-      selfBundle(spellName('hierophant'), 22, 255, N.sanctify.rounds, {
-        chance: Math.round(mentorScaled(caster, N.sanctify.chance)),
-      }),
-    );
+  else castOnMe(signatureSelfWard(caster, spell));
 }
 
 // ── registered at import ───────────────────────────────────────────
