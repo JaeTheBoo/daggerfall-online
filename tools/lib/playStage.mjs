@@ -8,6 +8,12 @@ import { WebSocket } from 'ws';
 import { createGameServer } from '../../game-server/src/gameServer.js';
 import { RoomTable } from '../../game-server/src/rooms.js';
 import { loadGameFiles, createLevelSource, dungeonLevel } from '../../game-server/src/levels.js';
+import { interiorLevel } from '../../game-server/src/interiors.js';
+import { REST_ARM } from '../../game-server/src/restEncounters.js';
+import { encounterTable } from '../../src/characters/encounterTableDoor.js';
+import { dungeonPlace } from '../../src/characters/dungeonEnemies.js';
+import { PlayerMotor } from '../../src/player/motor.js';
+import { lootPileMarkers } from '../../src/scenes/roomBaseRoll.js';
 import { colliderOfPlace } from '../../game-server/src/places.js';
 import { recordStats } from '../../game-server/src/character.js';
 import { magicFiles } from '../../game-server/src/magicFiles.js';
@@ -33,6 +39,7 @@ import { advDisAdjustment, parseCareerData } from '../../src/systems/specialAdva
 import { STAT_KEYS_ORDER } from '../../src/systems/chargen.js';
 import { lawfulBirth, FIGHTER_SKILLS } from './lawfulBirth.mjs';
 import { PlayBot, seededRolls } from './playBot.mjs';
+import { kindEntity, kindSaveOf } from './playKinds.mjs';
 
 const { subtle } = globalThis.crypto;
 const ROOT = new URL('../../', import.meta.url);
@@ -53,6 +60,15 @@ const WALL_MS = 1_760_000_000_000;
 /** The recipe of the potion named `name` (systems/potionRecipes.js). */
 export const recipeOf = (name) => potionRecipeKey(POTION_RECIPES.find((r) => r.name === name).ingredients);
 
+/** The cell east of CELL, and the line between the two: a body that walks over it leaves one room for the other. */
+export const CELL_EAST = 'world:13,27';
+export const CELL_EDGE_X = 13 * CELL_M;
+/** A shop of the Bay's first city, a building the server's own tests stand. */
+export const SHOP = 'interior:m56939654.65792';
+/** A dungeon whose roster is mages and spellswords, and a cemetery of archers. */
+export const CASTERS_KEEP = 'dungeon:m308770593.m';
+export const ARCHERS_TOMB = 'dungeon:m23467165';
+
 /** The server's log lines an honest seat's play may leave: its leave line, and the room's own housekeeping. */
 const PLAIN_LINES = [/^left: /, /^rooms \d+ ticks /, /^rest: .* asked for an encounter: a \d+ stands/];
 
@@ -62,8 +78,18 @@ const PLAIN_LINES = [/^left: /, /^rooms \d+ ticks /, /^rest: .* asked for an enc
  * hand, and what `kit` names in its pack: `bow` and `arrows`, `potions` by recipe name, `ring` a stock spell's
  * index a worn ring casts while held.
  */
-export async function characterSave(arena2, { name, level = 10, health = 300, skill = 70, magic = 100, spells = [], resurrect = false, kit = {} }) {
+export async function characterSave(arena2, { name, kind = null, level = 10, health = kind ? null : 300, skill = 70, magic = kind ? null : 100, spells = [], resurrect = false, kit = {} }) {
   const { spellsByIndex } = await magicFiles({ arena2 });
+  // one of the tour's three kinds (playKinds.mjs): its own class, skills, stats and kit
+  if (kind) {
+    const made = kindEntity({ spellsByIndex }, kind, { name, level, health, spells, resurrect, magic, kit });
+    if (kit.ring != null) {
+      const ring = Object.assign(mintCondition({ group: 'Jewellery', templateIndex: 135, name: 'Ring', flags: 0 }), { enchantments: [{ type: ENCHANTMENT_TYPES.CastWhenHeld, param: kit.ring }] });
+      made.items.push(ring);
+      equipItem(made, ring);
+    }
+    return kindSaveOf(made);
+  }
   const e = Object.assign(Object.create(Object.getPrototypeOf(playerEntity)), structuredClone({ ...playerEntity }));
   // a restore holds magicka to the most the character's Intelligence gives, so a full pool is saved as far too much
   Object.assign(e, structuredClone(lawfulBirth({ skills: FIGHTER_SKILLS, name: 'Fighter' })), { name, level, maxHealth: health, health, magicka: 1_000_000 });
@@ -234,20 +260,18 @@ export async function openStage({ arena2, heldSwings = 'server', foeSpells = 'se
       // the bot's page restores the same save, into a sheet of its own
       const mine = (await recordStats(save, { arena2 })).sheet;
       const cell = isCellRoom(room);
-      const level = cell ? null : dungeonLevel(files, room);
-      const ground = cell ? { collider: flatGround() } : { collider: level.collider, waterSurfaceYAt: level.waterSurfaceYAt, actions: level.actions };
+      const { level, ground, turn, start } = await pageOf(room);
       const live = motorStats(mine);
-      const bot = new PlayBot({ name, account, rid: `play${String(k).padStart(4, '0')}`, entity: mine, ground, stats: { speed: live.speed, running: live.running, swimming: live.swimming }, home: cell ? [...home] : [0, 0, 0], cell, rand: seededRolls(seed * 31 + k), pageCopy: (key) => {
+      const bot = new PlayBot({ name, account, rid: `play${String(k).padStart(4, '0')}`, entity: mine, ground, stats: { speed: live.speed, running: live.running, swimming: live.swimming }, home: cell ? [...home] : [0, 0, 0], cell, turn, rand: seededRolls(seed * 31 + k), pageCopy: (key) => {
         const f = stage.serverFoe(bot.room, key);
         return f ? { height: f.ai.height, scale: f.entity.damageScale ?? 1 } : null;
       } });
       bot.ci = ci;
+      bot.kind = character.kind ?? null;
       bot.level = level;
       bot.lag = { up: lag.up ?? 0, down: lag.down ?? 0 };
       if (cell && cellRoomOfWire(home[0] * UNITS_PER_M, home[2] * UNITS_PER_M) !== room) throw new Error(`${home} is not in ${room}`);
-      const start = level?.dungeon?.startMarker;
-      if (start) bot.motor.spawn(start.x, start.y, start.z);
-      else bot.motor.spawn(0, 0, 0);
+      bot.motor.spawn(start[0], start[1], start[2]);
       bot.who = { s: account, n: name, k: 'linked', rc: 1, ci, cl: character.level ?? 10, wa: [armsTop(WEAPONS.Longsword, 2), character.kit?.bow ? 1 : 0] };
       bots.push(bot);
       await stage.knock(bot, room);
@@ -274,6 +298,45 @@ export async function openStage({ arena2, heldSwings = 'server', foeSpells = 'se
       await foes?.ready;
       // the room's wall clock (the realm's minute, the loot's stamps) runs on the stage's, so two runs roll alike
       if (foes) foes.wallMs = foes.loot.clock = () => WALL_MS + clock.now;
+    },
+
+    /**
+     * The bot leaves its room for `room`, as a page does at a door or a cell's edge: its socket closes and a new one
+     * says hello there. Between two cells its body stands where it stood, in the world's metres. Into a dungeon or
+     * a building it stands at the way in; out into a cell it stands at `home`.
+     */
+    async move(bot, room, { home = CELL_HOME } = {}) {
+      const wasCell = bot.cell;
+      await stage.drop(bot);
+      const cell = isCellRoom(room);
+      if (!(wasCell && cell)) {
+        const { level, ground, turn, start } = await pageOf(room);
+        Object.assign(bot, { cell, level, ground, turn, home: cell ? [...home] : [0, 0, 0] });
+        bot.motor = new PlayerMotor(ground.collider, bot.stats);
+        bot.motor.spawn(start[0], start[1], start[2]);
+        bot.goal = null;
+      }
+      bot.moves = (bot.moves ?? 0) + 1;
+      await stage.knock(bot, room);
+    },
+
+    /** The room a body in a cell stands in, by where it stands: another than the bot's own once it is over the edge. */
+    cellOf: (bot) => cellRoomOfWire(bot.at()[0] * UNITS_PER_M, bot.at()[2] * UNITS_PER_M),
+
+    /** Ticks until `ok()` holds, each bot of a cell that walked over its edge joining the next cell's room. */
+    async roam(ok, most = 600) {
+      for (let k = 0; k < most && !ok(); k++) {
+        await stage.tick();
+        for (const b of bots) if (b.cell && b.open && stage.cellOf(b) !== b.room) await stage.move(b, stage.cellOf(b));
+      }
+      return !!ok();
+    },
+
+    /** The bot's rest is broken: it asks its room for the encounter, of a species its dungeon's own table gives. */
+    rest(bot) {
+      const place = bot.level?.location;
+      const table = place ? (encounterTable(place.mapTableData?.dungeonType, dungeonPlace(place)) ?? []) : [];
+      return table.length ? bot.restAsk(table[0], REST_ARM, clock.now) : false;
     },
 
     /** The bot's socket drops, as a network's does, and the server sees its seat leave. */
@@ -312,8 +375,13 @@ export async function openStage({ arena2, heldSwings = 'server', foeSpells = 'se
      */
     spotBy(bot, key, metres) {
       const feet = bot.foes.get(key)?.feet;
+      return feet ? stage.spotNear(bot, feet, metres) : null;
+    },
+
+    /** The same for any point of the bot's room: a body's, a pile's. In a cell, the ground `metres` west of it. */
+    spotNear(bot, feet, metres) {
       const collider = bot.ground.collider;
-      if (!feet) return null;
+      if (bot.cell) return [feet[0] - metres, feet[1], feet[2]];
       for (let k = 0; k < 16; k++) {
         const a = (k / 16) * Math.PI * 2;
         const p = floorLanding(collider, [feet[0] + Math.sin(a) * metres, feet[1] + 0.4, feet[2] + Math.cos(a) * metres]);
@@ -326,6 +394,33 @@ export async function openStage({ arena2, heldSwings = 'server', foeSpells = 'se
       return null;
     },
 
+    /** Where pile `i` of the bot's dungeon stands on the bot's own page: on the floor under a random pile's marker. */
+    pileFeet(bot, i) {
+      const pile = bot.level?.dungeon ? lootPileMarkers(bot.level.dungeon.blocks)[i] : null;
+      if (!pile) return null;
+      return pile.isFixed ? pile.pos : (floorLanding(bot.ground.collider, [pile.pos[0], pile.pos[1] + 0.2, pile.pos[2]]) ?? pile.pos);
+    },
+
+    /**
+     * What the server counted against a bot, as its leave lines say it: blows, shots, casts, asks and claims
+     * refused, flags, cuts, rises past the count. The seat a bot still holds is read as its leave line would say it.
+     */
+    leftWith(bot) {
+      const said = lines.filter((l) => l.line.startsWith(`left: ${bot.name} `)).map((l) => l.line);
+      const seat = stage.seat(bot);
+      const foes = seat ? stage.foes(bot.room) : null;
+      if (seat?.shadow?.level) said.push(`left: ${bot.name} from ${bot.room}: ${seat.shadow.summary()}${foes ? `, ${foes.summary(seat)}` : ''}`);
+      const out = [];
+      for (const line of said) {
+        const room = / from (\S+):/.exec(line)?.[1] ?? '?';
+        for (const part of line.slice(line.indexOf(': ', 6) + 2).split(', ')) {
+          if (!/refused|past|cuts|flags|fixes|would|otherwise/.test(part) || /^0 /.test(part) || /^magicka 0 past the count$/.test(part) || /^0 casts past it$/.test(part)) continue;
+          out.push(`${part} (in ${room})`);
+        }
+      }
+      return out;
+    },
+
     /** The server's lines that name a bot and are not plain housekeeping. */
     linesOf(bot) {
       return lines.filter((l) => l.line.includes(bot.name) && !PLAIN_LINES.some((re) => re.test(l.line))).map((l) => l.line);
@@ -333,6 +428,25 @@ export async function openStage({ arena2, heldSwings = 'server', foeSpells = 'se
 
     /** A breach the scenario itself found. */
     flag,
+
+    /**
+     * The scenario's end: what each bot is owed and never heard, and each line of the server's log that names a
+     * bot and says it was refused, put out of the fight, past its record, ahead of its body, or that something
+     * threw. `allow` lists the lines a scenario expects. Each is noted as a breach, once.
+     */
+    audit({ allow = [] } = {}) {
+      if (audited) return violations;
+      audited = true;
+      for (const b of bots) {
+        for (const owed of b.unanswered(clock.now)) flag('unanswered', b, owed);
+        for (const counted of stage.leftWith(b)) if (!allow.some((re) => re.test(counted))) flag('leave line', b, counted);
+        for (const line of new Set(stage.linesOf(b))) {
+          if (!/refused|out of the fight|past|ahead|threw|no body|did not|could not/.test(line) || allow.some((re) => re.test(line))) continue;
+          flag('log', b, line);
+        }
+      }
+      return violations;
+    },
 
     /** The breaches as lines, for a test's message. */
     report() {
@@ -345,6 +459,28 @@ export async function openStage({ arena2, heldSwings = 'server', foeSpells = 'se
       Math.random = random;
     },
   };
+
+  let audited = false;
+  /** What a bot heard and said of its health in the `ms` before `at`, for a breach's line. */
+  function lately(b, at, ms) {
+    const rows = [];
+    for (const h of b.heardLog) if (h.at > at - ms && h.at <= at && ['harm', 'vit', 'fx', 'gain'].includes(h.f.t)) rows.push([h.at, `< ${JSON.stringify(h.f)}`]);
+    for (const x of b.sentLog) if (x.at > at - ms && x.at <= at && x.f.t === 'vit') rows.push([x.at, `> ${JSON.stringify(x.f)}`]);
+    return rows.sort((x, y) => x[0] - y[0]).map(([t, text]) => `${((t - 100_000) / 1000).toFixed(2)} ${text}`).join(' ');
+  }
+  /** A bot's page of `room`: its own copy of the walls, how a building stands turned, and where a body comes in. */
+  async function pageOf(room) {
+    if (isCellRoom(room)) return { level: null, ground: { collider: flatGround() }, turn: null, start: [0, 0, 0] };
+    if (room.startsWith('interior:')) {
+      const level = await interiorLevel(files, room, ROOT, undefined, { foes: true });
+      if (!level) throw new Error(`no building for ${room}`);
+      return { level, ground: { collider: level.collider, waterSurfaceYAt: null, actions: level.actions }, turn: level.interior.turn, start: Array.from(level.enter[0]) };
+    }
+    const level = dungeonLevel(files, room, undefined, { reach: 'all' });
+    if (!level) throw new Error(`no dungeon for ${room}`);
+    const at = level.dungeon.startMarker;
+    return { level, ground: { collider: level.collider, waterSurfaceYAt: level.waterSurfaceYAt, actions: level.actions }, turn: null, start: [at.x, at.y, at.z] };
+  }
 
   /** What each bot's arrays held at the last check, so each breach is noted once. */
   const seen = new WeakMap();
@@ -369,7 +505,7 @@ export async function openStage({ arena2, heldSwings = 'server', foeSpells = 'se
       for (; s.cuts < b.cuts.length; s.cuts++) {
         const c = b.cuts[s.cuts];
         if (c.dead && c.alive) flag('called dead', b, `the server called it dead while its own health stood at ${c.health}`);
-        else if (!c.dead) flag('cut', b, `the server cut ${c.c} health it could not account for, the bot at ${c.health}`);
+        else if (!c.dead) flag('cut', b, `the server cut ${c.c} health it could not account for, the bot at ${c.health}; before it: ${lately(b, c.at, 4000)}`);
       }
       for (; s.unread < b.unread.length; s.unread++) flag('unread', b, `a frame the page's reader refuses: ${JSON.stringify(b.unread[s.unread].f)}`);
       const seat = stage.seat(b);
