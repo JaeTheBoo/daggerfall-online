@@ -2331,6 +2331,8 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - **The sky, Renown and the sets.** The Firmament's tree, Renown and the sigil sets' state are kept in the client's
   modules, not in the record. The server reads the sky from the seat's read and lays Renown's health and magicka
   (The seat's sheet). The sets' state it does not read.
+- **The temple's mercy.** The rank Stendarr's mercy rolls under is the save's `guildMemberships`, which the page
+  writes (`PAGE_FIELDS`). No act holds a temple's membership or a rank yet, so the server cannot vouch for it.
 - **Powers with memory.** A power that keeps a stack, a count, a mark or a recovery in its module, with no seat
   memory, is the local player's alone (`servedRecord`). These are Flow, First Blood, the Toll, the Undertow, the
   Broadside's mark and the moon's night, and each power that answers a blow taken, a kill, a round or a hurt. So no
