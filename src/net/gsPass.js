@@ -10,9 +10,9 @@ import { whoIdOf } from './wire.js';
 /** The relay welcome's field that carries the pass, beside the game server's address (`gs`). */
 export const GS_PASS_FIELD = 'gp';
 /** How long a pass stands. The page shows it again on each new socket to the game server while the room lasts, and
- *  asks the relay for the next before it runs out, so a long stay keeps its name. A pass names only its own account's
- *  character, so a day costs nothing. */
-export const GS_PASS_TTL_S = 86_400;
+ *  asks the relay for the next GS_PASS_RENEW_S before it runs out, so a long stay keeps its name and its seat. A pass
+ *  that leaks opens a seat in its room only this long, and only with a fresh token of its own account. */
+export const GS_PASS_TTL_S = 7200;
 /** The longest pass a reader takes, so a stranger's text is refused before any crypto. */
 export const GS_PASS_MAX = 512;
 /** The page asks the relay to seal its pass again (`gp`) when the game server names its seat nobody, and this long

@@ -34,6 +34,8 @@ const SEAT_LINES = [
   ],
   ['sheetLate', /^sheet: (.+)'s record came after the welcome and is its sheet now$/, () => ({})],
   ['passRefused', /^pass: (.+) in (\S+) showed a pass the relay did not seal for it$/, () => ({})],
+  ['passHeld', /^pass: (.+) in (\S+) showed no pass the relay sealed for this room: out of the fight and its loot until one opens$/, () => ({})],
+  ['passOpened', /^pass: (.+) in (\S+) opened its pass (\d+) ms after its welcome: in the fight$/, (m) => ({ ms: +m[3] })],
   ['idTaken', /^seat: (.+) in (\S+) named (\S+), which another seat answers to: named nobody$/, (m) => ({ id: m[3] })],
   [
     'allyRefused',

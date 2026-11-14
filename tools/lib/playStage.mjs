@@ -17,7 +17,8 @@ import { lootPileMarkers } from '../../src/scenes/roomBaseRoll.js';
 import { colliderOfPlace } from '../../game-server/src/places.js';
 import { recordStats } from '../../game-server/src/character.js';
 import { magicFiles } from '../../game-server/src/magicFiles.js';
-import { mintToken, importPublicKeyB64 } from '../../src/net/identityToken.js';
+import { mintToken, importPublicKeyB64, MAX_TTL_S } from '../../src/net/identityToken.js';
+import { importGsPassKey, sealGsPass, GS_PASS_TTL_S } from '../../src/net/gsPass.js';
 import { snapshotPlayer } from '../../src/systems/save/save.js';
 import { playerEntity } from '../../src/characters/playerEntity.js';
 import { motorStats } from '../../src/scenes/shared.js';
@@ -203,9 +204,11 @@ class Link {
 /**
  * Opens a stage. `heldSwings` and `foeSpells` are the server's settings; movement is corrected and health enforced,
  * as on the beta. `seed` seeds every roll of the process while the stage stands, so a run goes the same way twice.
- * @param {{ arena2: string, heldSwings?: string, foeSpells?: string, seed?: number, files?: any }} opts
+ * With `passKey` (GS_PASS_KEY's hex) the server holds the relay's key, and each bot's hello shows the pass its relay
+ * would seal, unless the bot's `passes` is false.
+ * @param {{ arena2: string, heldSwings?: string, foeSpells?: string, seed?: number, files?: any, passKey?: string|null }} opts
  */
-export async function openStage({ arena2, heldSwings = 'server', foeSpells = 'server', seed = 7, files = loadGameFiles(arena2) }) {
+export async function openStage({ arena2, heldSwings = 'server', foeSpells = 'server', seed = 7, files = loadGameFiles(arena2), passKey = null }) {
   const random = Math.random;
   Math.random = seededRolls(seed);
   const clock = { now: 100_000 };
@@ -225,7 +228,10 @@ export async function openStage({ arena2, heldSwings = 'server', foeSpells = 'se
   };
   const seatOf = async (_tok, ci) => (ci && saves.has(ci) ? { record: await recordOf(ci), hidden: null } : null);
   const placeOf = createLevelSource(arena2, ROOT, { reach: 'all', loaded: files });
-  const gs = await createGameServer({ port: 0, host: '127.0.0.1', publicKey, clock: () => clock.now, placeOf, seatOf, log, workers: 0, setup: { reach: 'all' }, reportMs: Infinity, enforce: true, foes: true, vitals: 'enforce', foeSpells, heldSwings, onGrant: (g) => grants.push(g), onEvent: (ev) => events.push(ev) });
+  const gs = await createGameServer({ port: 0, host: '127.0.0.1', publicKey, clock: () => clock.now, placeOf, seatOf, log, workers: 0, setup: { reach: 'all' }, reportMs: Infinity, enforce: true, foes: true, vitals: 'enforce', foeSpells, heldSwings, onGrant: (g) => grants.push(g), onEvent: (ev) => events.push(ev), passKey });
+  const sealer = passKey ? await importGsPassKey(passKey) : null;
+  /** A server with the relay's key spends a token once: each mint lives a second less than the last, so none repeat. */
+  let mints = 0;
   // the stage steps the rooms itself, on its own clock: the server's own timer finds nothing to step
   gs.rooms.step = () => {};
   // what a dropped room keeps lasts by the wall clock, which on a stage is the stage's own
@@ -259,7 +265,7 @@ export async function openStage({ arena2, heldSwings = 'server', foeSpells = 'se
      * dungeon's way in, on its own copy of the walls; in a cell at `home`, on flat ground. `lag` is its socket's
      * lag each way in milliseconds.
      */
-    async enter({ name, room, character = {}, home = CELL_HOME, lag = {} }) {
+    async enter({ name, room, character = {}, home = CELL_HOME, lag = {}, passes = true }) {
       const k = ++n;
       const account = `acct-play-${k}`;
       const ci = `r${String(k).padStart(20, '0')}`;
@@ -278,6 +284,8 @@ export async function openStage({ arena2, heldSwings = 'server', foeSpells = 'se
       bot.kind = character.kind ?? null;
       bot.level = level;
       bot.lag = { up: lag.up ?? 0, down: lag.down ?? 0 };
+      // false: its hello shows no pass, as a hello that beat its relay's welcome, or a page the relay never let in
+      bot.passes = passes;
       if (cell && cellRoomOfWire(home[0] * UNITS_PER_M, home[2] * UNITS_PER_M) !== room) throw new Error(`${home} is not in ${room}`);
       bot.motor.spawn(start[0], start[1], start[2]);
       // `renown`: the character's Renown as its token signs it, which opens its own bonus on a body
@@ -289,13 +297,15 @@ export async function openStage({ arena2, heldSwings = 'server', foeSpells = 'se
 
     /** The bot's socket opens, its hello goes and its welcome comes: its first join, or a join again after a drop. */
     async knock(bot, room = bot.room) {
-      const tok = await mintToken(bot.who, keys.privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
+      const tok = await mintToken(bot.who, keys.privateKey, { subtle, nowS: Math.floor(Date.now() / 1000), ...(sealer ? { ttlS: MAX_TTL_S - (mints++ % 200) } : {}) });
       const link = new Link(url, clock, bot.lag);
       bot.link = link;
       bot.open = false;
       bot.send = (frame) => link.send(frame);
       await link.opened;
-      link.ws.send(JSON.stringify(bot.hello(room, tok)));
+      const hello = bot.hello(room, tok);
+      if (sealer && bot.passes !== false) hello.pass = await stage.passFor(bot, room);
+      link.ws.send(JSON.stringify(hello));
       // the welcome waits on the room's build and the record's read: neither is the clock's
       for (let tries = 0; tries < 2000 && !bot.open && !link.closed; tries++) {
         await link.sync();
@@ -439,6 +449,9 @@ export async function openStage({ arena2, heldSwings = 'server', foeSpells = 'se
 
     /** A breach the scenario itself found. */
     flag,
+
+    /** The pass the relay seals for the bot's id in `room`, under the stage's key. */
+    passFor: async (bot, room = bot.room) => sealGsPass(/** @type {CryptoKey} */ (sealer), { s: bot.account, ci: bot.ci, room, id: bot.rid, e: Math.floor(Date.now() / 1000) + GS_PASS_TTL_S }),
 
     /**
      * The scenario's end: what each bot is owed and never heard, and each line of the server's log that names a

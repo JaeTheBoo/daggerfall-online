@@ -79,5 +79,81 @@
     "tests": [
       "test/server/gameserver_threadfaults.test.js"
     ]
+  },
+  {
+    "name": "OPS-3-a-seat-with-no-pass-is-not-held",
+    "file": "game-server/src/seats.js",
+    "old": "    holdUnpassed(seat, clock, log);",
+    "new": "",
+    "tests": [
+      "test/tooling/playtour_passgate.test.js",
+      "test/server/gameserver_relayid.test.js"
+    ]
+  },
+  {
+    "name": "OPS-3-a-later-pass-lets-nobody-in",
+    "file": "game-server/src/seatPassGate.js",
+    "old": "      if (id) passOpened(seat, clock);",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_passgate.test.js",
+      "test/server/gameserver_relayid.test.js"
+    ]
+  },
+  {
+    "name": "OPS-3-any-pass-lets-a-seat-in",
+    "file": "game-server/src/seatPassGate.js",
+    "old": "      if (id) passOpened(seat, clock);",
+    "new": "      passOpened(seat, clock);",
+    "tests": [
+      "test/server/gameserver_passgate.test.js",
+      "test/server/gameserver_relayid.test.js"
+    ]
+  },
+  {
+    "name": "OPS-3-a-hellos-pass-is-not-counted",
+    "file": "game-server/src/seatPassGate.js",
+    "old": "  seat.passed = seat.rid != null;",
+    "new": "  seat.passed = false;",
+    "tests": [
+      "test/server/gameserver_passgate.test.js",
+      "test/server/gameserver_relayid.test.js"
+    ]
+  },
+  {
+    "name": "OPS-3-a-pass-forgets-what-held-the-seat",
+    "file": "game-server/src/seatPassGate.js",
+    "old": "  seat.unserved = held.was;",
+    "new": "  seat.unserved = false;",
+    "tests": [
+      "test/server/gameserver_passgate.test.js"
+    ]
+  },
+  {
+    "name": "OPS-3-a-gone-seat-is-let-in",
+    "file": "game-server/src/seatPassGate.js",
+    "old": "  if (!held || seat.left) return;",
+    "new": "  if (!held) return;",
+    "tests": [
+      "test/server/gameserver_passgate.test.js"
+    ]
+  },
+  {
+    "name": "OPS-3-no-key-holds-every-seat",
+    "file": "game-server/src/seatPassGate.js",
+    "old": "  if (!seat.passOf || seat.passed || seat.unpassed) return;",
+    "new": "  if (seat.passed || seat.unpassed) return;",
+    "tests": [
+      "test/server/gameserver_passgate.test.js"
+    ]
+  },
+  {
+    "name": "OPS-3-a-pass-dies-as-its-renewal-starts",
+    "file": "src/net/gsPass.js",
+    "old": "export const GS_PASS_TTL_S = 7200;",
+    "new": "export const GS_PASS_TTL_S = 3600;",
+    "tests": [
+      "test/server/gameserver_passlife.test.js"
+    ]
   }
 ]

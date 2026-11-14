@@ -243,7 +243,7 @@ The hello's `id` names the seat in the foes stream: in a foe's `g`, a kill's `v`
 token does not carry the relay id. The relay binds each id to the page that first named it, which the game server
 cannot see, so the relay vouches for it. The welcome of each room the game server takes (a dungeon, a building, a
 cell of the open world: `gsPassRoom`) carries `gp`, a pass sealed with `GS_PASS_KEY` over the
-account, the realm character, the room, the id and an expiry a day on (`src/net/gsPass.js`,
+account, the realm character, the room, the id and an expiry two hours on (`src/net/gsPass.js`,
 `server/src/gsDungeons.js` `gsPassFor`). The page keeps it with its room (`src/net/online.js` `gsPass`) and sends it
 in the hello as `pass`.
 
@@ -253,10 +253,18 @@ cell is named nobody: its held foes name no owner, so no page binds a puppet of 
 
 With the key set (`game-server/src/seatPass.js`), the main thread takes the id only from a pass that matches the
 token's account and character and the hello's room. It puts that id on the hello a room worker gets, with the token's
-signed level (`cl` beside `wa`) (`game-server/src/pool.js`). A hello with no such pass is seated and plays, named
-nobody, and a refused pass is logged (`pass:`). The server also spends each token once across all its rooms. Without
+signed level (`cl` beside `wa`) (`game-server/src/pool.js`). A hello with no such pass is welcomed, named nobody, and a
+refused pass is logged (`pass:`). The server also spends each token once across all its rooms. Without
 the key, the hello's `id` is the client's word on a socket its token proved. With or without it, a token that names a
 character the realm does not hold (`rc` 0) is closed, as the relay closes it.
+
+**The pass as the door.** A token proves who a player is, not that the relay let it into the room. So with the key,
+a seat whose hello opened no pass stands out of its room's fight and loot (`game-server/src/seatPassGate.js`): its
+welcome goes as any other and its page sees the server's foes, but the room refuses its blows, shots, casts, asks
+and claims, lands no foe's blow on it and counts none of its uses, as for any seat out of the fight (`unserved`,
+`game-server/src/seatVitals.js` `out`). A pass for its account, character and room that opens later, in an `id`
+frame, lets it in, whatever id it names. A page whose hello beat the relay's welcome sends that frame as soon as the
+pass comes, so an honest player is held out for that moment. Each hold and each lift is logged (`pass:`).
 
 An id another seat of the room answers to names nobody, at the hello and at a renewal, and the seat that holds it
 keeps it. The welcome's `id` is the id the seat answers to, or null.
@@ -1915,6 +1923,8 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   character, its Renown and its spent places.
 - `game-server/src/seatPass.js` - `seatPassOf`, the reader of the relay's pass under `GS_PASS_KEY`, and the set of
   spent tokens.
+- `game-server/src/seatPassGate.js` - `openPassGate` and `holdUnpassed`: a seat no pass opened for stands out of the
+  fight until one does.
 - `src/net/gsPass.js` - the relay's pass: `sealGsPass` on the relay, `openGsPass` on the game server, `gsPassOf` on
   the page, and `gsPassExpiry`, when the page's own pass runs out.
 - `src/scenes/gsPassAsk.js` - `createGsPassAsk`: when the page asks the relay for its pass again, and how long it
