@@ -215,5 +215,152 @@
     "old": "    if (entry.entity?._gsUnserved) {\n      say(GS_UNSERVED_BODY_TEXT);",
     "new": "    if (entry.entity?._gsUnserved === 0) {\n      say(GS_UNSERVED_BODY_TEXT);",
     "tests": ["test/scenes/gsledasks.test.js"]
+  },
+  {
+    "name": "DAYONE-edge-a-body-stays-whenever-a-stranger-stands-in-the-cell",
+    "file": "game-server/src/ledCarry.js",
+    "old": "(f.dead && !alone && bodyStays(room, f))",
+    "new": "(f.dead && !alone)",
+    "tests": ["test/server/gameserver_ledcarry.test.js", "test/server/gameserver_dayone.test.js"]
+  },
+  {
+    "name": "DAYONE-edge-a-body-one-seat-fought-stays",
+    "file": "game-server/src/ledCarry.js",
+    "old": "(box.terms?.n ?? 1) > 1;",
+    "new": "(box.terms?.n ?? 1) > 0;",
+    "tests": ["test/server/gameserver_ledcarry.test.js"]
+  },
+  {
+    "name": "DAYONE-edge-an-askers-own-body-stays-for-nobody",
+    "file": "game-server/src/ledCarry.js",
+    "old": "  return !!box && box.only == null && (",
+    "new": "  return !!box && (",
+    "tests": ["test/server/gameserver_ledcarry.test.js"]
+  },
+  {
+    "name": "DAYONE-edge-the-room-keeps-every-body",
+    "file": "game-server/src/foes.js",
+    "old": "    const stays = this.led && seat.events?.carry ? (f) => bodyStays(this, f) : true;",
+    "new": "    const stays = true;",
+    "tests": ["test/server/gameserver_ledcarry.test.js", "test/server/gameserver_dayone.test.js"]
+  },
+  {
+    "name": "DAYONE-edge-a-seat-with-no-carries-loses-its-bodies",
+    "file": "game-server/src/foes.js",
+    "old": "    const stays = this.led && seat.events?.carry ? (f) =>",
+    "new": "    const stays = this.led ? (f) =>",
+    "tests": ["test/server/gameserver_ledcarry.test.js"]
+  },
+  {
+    "name": "DAYONE-edge-a-fought-body-is-taken-from-the-room",
+    "file": "game-server/src/restEncounters.js",
+    "old": "      if (f.dead && (bodiesStay === true || (typeof bodiesStay === 'function' && bodiesStay(f)))) continue;",
+    "new": "      if (f.dead && bodiesStay === true) continue;",
+    "tests": ["test/server/gameserver_ledcarry.test.js", "test/server/gameserver_dayone.test.js"]
+  },
+  {
+    "name": "DAYONE-edge-a-body-behind-is-not-marked",
+    "file": "src/scenes/gsBodyHost.js",
+    "old": "      f.entity._gsAway = true;",
+    "new": "      f.entity._gsAway = false;",
+    "tests": ["test/scenes/gsledbodies.test.js"]
+  },
+  {
+    "name": "DAYONE-edge-a-body-behind-stays-shut",
+    "file": "src/scenes/gsBodyHost.js",
+    "old": "      if (f._gsShut) f.corpseDisabled = false;\n      return true;",
+    "new": "      return true;",
+    "tests": ["test/scenes/gsledbodies.test.js"]
+  },
+  {
+    "name": "DAYONE-edge-a-body-with-its-list-still-says-it-lies-behind",
+    "file": "src/scenes/gsBodyHost.js",
+    "old": "      f.entity._gsAway = false;\n",
+    "new": "",
+    "tests": ["test/scenes/gsledbodies.test.js"]
+  },
+  {
+    "name": "DAYONE-edge-a-buildings-body-is-said-to-lie-over-an-edge",
+    "file": "src/scenes/gsLedHost.js",
+    "old": "        if (roomMode === 'exterior') bodies.away(f);",
+    "new": "        bodies.away(f);",
+    "tests": ["test/scenes/gsledbodies.test.js"]
+  },
+  {
+    "name": "DAYONE-edge-a-body-behind-is-not-told-to-the-keeper",
+    "file": "src/scenes/gsLedHost.js",
+    "old": "        if (roomMode === 'exterior') bodies.away(f);\n",
+    "new": "",
+    "tests": ["test/scenes/gsledbodies.test.js"]
+  },
+  {
+    "name": "DAYONE-edge-a-body-behind-says-the-plain-line",
+    "file": "src/scenes/corpseMarker.js",
+    "old": "    if (entry.entity?._gsAway) {",
+    "new": "    if (entry.entity?._gsAway === 0) {",
+    "tests": ["test/scenes/gsledbodies.test.js"]
+  },
+  {
+    "name": "DAYONE-close-a-foe-felled-at-the-close-is-never-unheard",
+    "file": "game-server/src/ledCarry.js",
+    "old": "const unheardAt = (/** @type {number} */ ago) => ago >= 0 && ago <= LED_UNHEARD_MS;",
+    "new": "const unheardAt = (/** @type {number} */ ago) => ago >= 0 && ago < 0;",
+    "tests": ["test/server/gameserver_ledcarry.test.js", "test/server/gameserver_dayone.test.js"]
+  },
+  {
+    "name": "DAYONE-close-an-old-body-is-taken-for-unheard",
+    "file": "game-server/src/ledCarry.js",
+    "old": "ago >= 0 && ago <= LED_UNHEARD_MS;",
+    "new": "ago >= 0;",
+    "tests": ["test/server/gameserver_ledcarry.test.js"]
+  },
+  {
+    "name": "DAYONE-close-a-death-after-the-leave-is-unheard",
+    "file": "game-server/src/ledCarry.js",
+    "old": "=> ago >= 0 && ago <=",
+    "new": "=> ago <=",
+    "tests": ["test/server/gameserver_ledcarry.test.js"]
+  },
+  {
+    "name": "DAYONE-close-two-seconds-are-a-minute",
+    "file": "game-server/src/ledCarry.js",
+    "old": "export const LED_UNHEARD_MS = 2000;",
+    "new": "export const LED_UNHEARD_MS = 60_000;",
+    "tests": ["test/server/gameserver_ledcarry.test.js"]
+  },
+  {
+    "name": "DAYONE-close-whose-blow-is-not-carried",
+    "file": "game-server/src/ledCarry.js",
+    "old": "mine: (f.killedBy?.account ?? f.killedBy ?? null) === who });",
+    "new": "mine: false });",
+    "tests": ["test/server/gameserver_ledcarry.test.js", "test/server/gameserver_dayone.test.js"]
+  },
+  {
+    "name": "DAYONE-close-anothers-kill-is-carried-as-mine",
+    "file": "game-server/src/ledCarry.js",
+    "old": "mine: (f.killedBy?.account ?? f.killedBy ?? null) === who });",
+    "new": "mine: true });",
+    "tests": ["test/server/gameserver_ledcarry.test.js"]
+  },
+  {
+    "name": "DAYONE-close-the-dead-foe-stands-again-whole",
+    "file": "game-server/src/restEncounters.js",
+    "old": "    if (carried?.dead && carried.unheard && !ask.carry && sameFoe(carried, ask)) return this._standCarried(seat, ask, carried, nowMs);\n",
+    "new": "",
+    "tests": ["test/server/gameserver_ledcarry.test.js", "test/server/gameserver_dayone.test.js"]
+  },
+  {
+    "name": "DAYONE-close-any-carried-body-answers-a-standing-ask",
+    "file": "game-server/src/restEncounters.js",
+    "old": "    if (carried?.dead && carried.unheard && !ask.carry &&",
+    "new": "    if (carried?.dead && !ask.carry &&",
+    "tests": ["test/server/gameserver_ledcarry.test.js"]
+  },
+  {
+    "name": "DAYONE-close-the-body-names-no-blow",
+    "file": "game-server/src/restEncounters.js",
+    "old": "      if (carried.mine) foe.killedBy = seat;\n",
+    "new": "",
+    "tests": ["test/server/gameserver_ledcarry.test.js", "test/server/gameserver_dayone.test.js"]
   }
 ]

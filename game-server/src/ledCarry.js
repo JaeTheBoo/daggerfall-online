@@ -6,8 +6,24 @@
 
 /** The most foes and bodies a character carries; the newest are kept. */
 export const LED_CARRY_MAX = 24;
+/** A foe that fell no longer than this before its seat left may be dead without its page's knowing: the frame
+ *  that tells a death goes at the room's next turn, and the socket may close under it. */
+export const LED_UNHEARD_MS = 2000;
+/** Whether a death `ago` milliseconds before its seat left may be one its page never heard of. */
+const unheardAt = (/** @type {number} */ ago) => ago >= 0 && ago <= LED_UNHEARD_MS;
 /** How long a carried foe or body is kept for its page to ask for, on the wall clock. */
 export const LED_CARRY_MS = 10 * 60_000;
+
+/**
+ * Whether a body lies on in the room its asker leaves while another seat is still there: only one that another
+ * seat fought for, by the fighters its box was minted for. A body its asker alone fought, or one that is its
+ * asker's alone to take from (a quest's, a watchman's), goes with its asker, or it would lie shut a step away.
+ * @param {any} room the room's foes @param {any} f
+ */
+export function bodyStays(room, f) {
+  const box = room?.loot?.boxes?.get(`enc:${f.i}`);
+  return !!box && box.only == null && (box.terms?.n ?? 1) > 1;
+}
 
 /** One led foe as plain data: what it was built from, the health it has, and its body's box when it lies dead. */
 function carriedOf(/** @type {any} */ room, /** @type {any} */ f, /** @type {number} */ wallMs) {
@@ -28,8 +44,8 @@ function carriedOf(/** @type {any} */ room, /** @type {any} */ f, /** @type {num
 
 /**
  * The seat is leaving `room` (the room's foes): the led foes it asked for go into its character's carries. A foe
- * that stands always goes. A body goes when `alone`, with no other seat in the room to take from it; else it stays
- * where it lies, and its asker finds it there again. What the character still carried from the room before, and
+ * that stands always goes. A body goes when `alone`, and with another seat in the room unless that seat fought
+ * for it (bodyStays): then it stays where it lies, and its asker finds it there again. What the character still carried from the room before, and
  * never asked for here, is kept while it is young enough. Answers how many it carries now.
  * @param {any} room the room's foes @param {any} seat @param {boolean} alone @param {number} wallMs
  */
@@ -39,9 +55,11 @@ export function parkLed(room, seat, alone, wallMs) {
   const who = seat.account ?? seat;
   const out = [];
   for (const f of room.rest.byId.values()) {
-    if (!f.led || f.asker !== who || !f.rec || (f.dead && !alone)) continue;
+    if (!f.led || f.asker !== who || !f.rec || (f.dead && !alone && bodyStays(room, f))) continue;
     // a body with no box left (taken down, or shed) has nothing to carry
     const entry = carriedOf(room, f, wallMs);
+    // a foe felled as its seat left: its page may never have heard, and whose blow it was goes with the body
+    if (entry.dead) Object.assign(entry, { unheard: unheardAt(room.nowMs - f.killedMs), mine: (f.killedBy?.account ?? f.killedBy ?? null) === who });
     if (!entry.dead || entry.box) out.push(entry);
   }
   const named = new Set(out.map((e) => e.n));

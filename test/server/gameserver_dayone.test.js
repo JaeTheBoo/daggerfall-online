@@ -80,3 +80,110 @@ test('day one: a room with no walls holds a raid’s worth of one player’s foe
   assert.ok(await stage.until(() => stood.every((h) => h.i != null), 300), `all eleven are held: ${stood.filter((h) => h.i != null).length}\n${lines(stage)}`);
   assert.equal(stood.reduce((n, h) => n + h.refusals.length, 0), 0, 'and none was refused on the way');
 });
+
+// ---- a body and a cell's edge ----
+/** The cell east of CELL: a walk over the edge leaves one room of the server's and joins the other. */
+const EAST = 'world:13,27';
+/** The bot's blade fells the held foe `h` it stands by: the server's copy is brought low, and each blow is the server's roll. */
+async function fells(stage, bot, h) {
+  stage.serverFoe(bot.room, h.key).entity.health = 1;
+  bot.brain = (b, now) => b.swingAt(h.key, now);
+  const fell = await stage.until(() => h.dead, 800);
+  bot.brain = null;
+  return fell;
+}
+/** The bot's socket leaves its room and joins `room`, as a page that walks over a cell's edge does. */
+async function crosses(stage, bot, room) {
+  await stage.drop(bot);
+  await stage.tick(4);
+  await stage.knock(bot, room);
+  await stage.tick(8);
+}
+/** The page's ask for a body of its own in the room it stands in (`cy`), and the answer it heard: the room's number or 0. */
+async function asksBody(stage, bot, h) {
+  const before = bot.heardLog.length;
+  bot._say({ t: 'stand', n: h.n, m: h.m, p: h.at, ld: 1, cy: 1 }, stage.clock.now);
+  await stage.until(() => bot.heardLog.slice(before).some((x) => x.f.t === 'stood' && x.f.n === h.n), 60);
+  const stood = bot.heardLog.slice(before).find((x) => x.f.t === 'stood' && x.f.n === h.n)?.f ?? null;
+  return stood ? (stood.i ?? 0) : null;
+}
+const heldBy = async (stage, bot, dx = 1.5) => {
+  const here = bot.at();
+  const h = bot.standHeld({ m: RAT, at: [here[0] + dx, here[1], here[2]], leads: 'stay', asks: false }, stage.clock.now);
+  assert.ok(await stage.until(() => h.i != null && h.health != null, 300), `the server holds the foe\n${lines(stage)}`);
+  return h;
+};
+
+for (const [what, named] of SEATS) {
+  test(`day one: a body its player alone fought goes with the player over a cell’s edge, though a stranger stands in the cell (seats ${what})`, { skip, timeout: 240_000 }, async (t) => {
+    const stage = await staged(t);
+    const bot = await stage.enter({ name: 'Flo', room: CELL, character: { level: 10, health: 900 }, named });
+    const stranger = await stage.enter({ name: 'Gus', room: CELL, character: { level: 10, health: 900 }, named, home: [bot.at()[0] - 120, 0, bot.at()[2]] });
+    assert.ok(stranger.open);
+    const rat = await heldBy(stage, bot);
+    assert.ok(await fells(stage, bot, rat), `the rat fell\n${lines(stage)}`);
+    const was = rat.i;
+    await stage.tick(10);
+    await crosses(stage, bot, EAST);
+    assert.equal(stage.foes(CELL).rest.get(was), null, 'the cell behind keeps no body of it');
+    const i = await asksBody(stage, bot, rat);
+    assert.ok(i > 0, `the body lies in the cell the player stands in now: ${i}\n${lines(stage)}`);
+    assert.equal(stage.foes(EAST).rest.get(i).dead, true);
+    assert.ok(stage.foes(EAST).loot.boxes.has(`enc:${i}`), 'with its list');
+  });
+
+  test(`day one: a body a mate fought for stays where it lies while the mate stands there, is refused over the edge, and is its player’s again on the way back (seats ${what})`, { skip, timeout: 240_000 }, async (t) => {
+    const stage = await staged(t);
+    const bot = await stage.enter({ name: 'Hal', room: CELL, character: { level: 10, health: 900 }, named });
+    const mate = await stage.enter({ name: 'Ida', room: CELL, character: { level: 10, health: 900 }, named, home: [bot.at()[0] + 3, 0, bot.at()[2]] });
+    const rat = await heldBy(stage, bot);
+    // the mate's blade lands on it too: the server's own roll, by the room's number for the foe
+    const theirs = stage.serverFoe(CELL, rat.key);
+    theirs.entity.health = theirs.entity.maxHealth = 5000;
+    assert.ok(await stage.until(() => mate.foes.has(rat.key), 100), 'the mate is told the foe');
+    mate.brain = (b, now) => b.swingAt(rat.key, now);
+    assert.ok(await stage.until(() => theirs.entity.health < 5000, 800), `the mate’s blow landed\n${lines(stage)}`);
+    mate.brain = null;
+    assert.ok(await fells(stage, bot, rat), 'the rat fell');
+    const was = rat.i;
+    await stage.tick(10);
+    assert.equal(stage.foes(CELL).loot.boxes.get(`enc:${was}`).terms.n, 2, 'a fight of two');
+    await crosses(stage, bot, EAST);
+    assert.equal(stage.foes(CELL).rest.get(was)?.dead, true, 'the body lies on for the mate');
+    assert.equal(await asksBody(stage, bot, rat), 0, 'and the cell over the edge has none of it');
+    await crosses(stage, bot, CELL);
+    assert.equal(await asksBody(stage, bot, rat), was, 'back in its cell the body is its asker’s again');
+  });
+
+  test(`day one: a foe felled as its page’s socket closes lies dead for the page that joins again, with its body (a seat ${what})`, { skip, timeout: 240_000 }, async (t) => {
+    const stage = await staged(t);
+    const bot = await stage.enter({ name: 'Jem', room: CELL, character: { level: 10, health: 900 }, named });
+    const rat = await heldBy(stage, bot);
+    await stage.tick(20);
+    const theirs = stage.serverFoe(CELL, rat.key);
+    theirs.entity.health = 1;
+    // the blade's blows go up until one fells it, and the socket closes before the page hears of the death
+    for (let k = 0; k < 40 && !theirs.dead; k++) {
+      bot.lastSwing = -Infinity;
+      assert.ok(bot.swingAt(rat.key, stage.clock.now), 'the blow went up');
+      bot.link.flush(stage.clock.now + 1);
+      await bot.link.sync();
+      if (!theirs.dead) await stage.tick(2);
+    }
+    assert.deepEqual([theirs.dead, rat.dead], [true, false], 'the server felled it, and the page has not heard');
+    await stage.drop(bot);
+    await stage.tick(40);
+    await stage.knock(bot);
+    // its page asks for the foe it still shows standing, by the number it asked with
+    bot.heldById.clear();
+    Object.assign(rat, { i: null, key: null, askedAt: null, askAt: stage.clock.now, health: null });
+    assert.ok(await stage.until(() => rat.i != null && rat.dead, 300), `the foe is held again, as a body\n${lines(stage)}`);
+    const again = stage.serverFoe(CELL, rat.key);
+    assert.deepEqual([again.dead, again.entity.health, stage.foes(CELL).rest.size], [true, 0, 1], 'the dead foe stayed dead, and no new one stands');
+    assert.ok(stage.foes(CELL).loot.boxes.has(`enc:${rat.i}`), 'its body’s list came with it');
+    assert.deepEqual(stage.seat(bot).events.carry.foes ?? [], [], 'and the character carries it no more');
+    // the record names the seat whose blow it was, where the seat has a name
+    const said = bot.heardLog.filter((x) => x.f.t === 'foes').flatMap((x) => x.f.data?.x ?? []).filter((r) => r.i === rat.i && r.d === 1);
+    assert.equal(said.some((r) => r.v === bot.rid), named, 'its death is told as its player’s own');
+  });
+}

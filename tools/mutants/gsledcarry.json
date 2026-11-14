@@ -2,7 +2,7 @@
  {
   "name": "GSCARRY-a-body-goes-though-another-seat-stays",
   "file": "game-server/src/ledCarry.js",
-  "old": "    if (!f.led || f.asker !== who || !f.rec || (f.dead && !alone)) continue;\n",
+  "old": "    if (!f.led || f.asker !== who || !f.rec || (f.dead && !alone && bodyStays(room, f))) continue;\n",
   "new": "    if (!f.led || f.asker !== who || !f.rec) continue;\n",
   "tests": [
    "test/server/gameserver_ledcarry.test.js"
@@ -11,8 +11,8 @@
  {
   "name": "GSCARRY-another-accounts-foes-are-carried",
   "file": "game-server/src/ledCarry.js",
-  "old": "    if (!f.led || f.asker !== who || !f.rec || (f.dead && !alone)) continue;\n",
-  "new": "    if (!f.led || !f.rec || (f.dead && !alone)) continue;\n",
+  "old": "    if (!f.led || f.asker !== who || !f.rec || (f.dead && !alone && bodyStays(room, f))) continue;\n",
+  "new": "    if (!f.led || !f.rec || (f.dead && !alone && bodyStays(room, f))) continue;\n",
   "tests": [
    "test/server/gameserver_ledcarry.test.js"
   ]
@@ -92,8 +92,8 @@
  {
   "name": "GSCARRY-any-ask-under-the-number-takes-the-carried-foe",
   "file": "game-server/src/restEncounters.js",
-  "old": " && sameFoe(carried, ask)) return this._standCarried(seat, ask, carried, nowMs);\n",
-  "new": ") return this._standCarried(seat, ask, carried, nowMs);\n",
+  "old": "    if (carried && carried.dead === (ask.carry === true) && sameFoe(carried, ask)) return",
+  "new": "    if (carried && carried.dead === (ask.carry === true)) return",
   "tests": [
    "test/server/gameserver_ledcarry.test.js"
   ]
@@ -220,8 +220,8 @@
  {
   "name": "GSCARRY-bodies-go-with-the-leaver",
   "file": "game-server/src/restEncounters.js",
-  "old": " || (bodiesStay && f.dead)) continue;\n",
-  "new": ") continue;\n",
+  "old": "      if (f.dead && (bodiesStay === true || (typeof bodiesStay === 'function' && bodiesStay(f)))) continue;\n",
+  "new": "",
   "tests": [
    "test/server/gameserver_ledcarry.test.js"
   ]
@@ -238,7 +238,7 @@
  {
   "name": "GSCARRY-the-leave-takes-the-bodies-down",
   "file": "game-server/src/foes.js",
-  "old": "    return this.rest.ledGone(seat.account ?? seat, null, !alone);\n",
+  "old": "    return this.rest.ledGone(seat.account ?? seat, null, alone ? false : stays);\n",
   "new": "    return this.rest.ledGone(seat.account ?? seat, null, false);\n",
   "tests": [
    "test/server/gameserver_ledcarry.test.js"

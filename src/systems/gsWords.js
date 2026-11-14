@@ -4,3 +4,6 @@
 
 /** A body whose foe the game server should have held and did not: it carries nothing, and this says why. */
 export const GS_UNSERVED_BODY_TEXT = 'The body has no treasure. The server did not hold this foe.';
+/** A body left behind over a map cell's edge, where a mate who fought for it still stands: it is searched from
+ *  the side it fell on. */
+export const GS_BODY_AWAY_TEXT = 'You cannot search this body from this side. Walk to its far side and try again.';

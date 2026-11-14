@@ -282,6 +282,8 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
       // this room has no body for it: it stays set aside, and is asked for again in the next room
       if (f.dead) {
         f._gsCarryNo = welcomes;
+        // over a cell's edge its body lies in the cell behind: it says so when pressed
+        if (roomMode === 'exterior') bodies.away(f);
         return true;
       }
       // refused: the foe stays the page's own, and is asked for again after a wait that doubles

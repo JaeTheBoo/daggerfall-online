@@ -284,6 +284,9 @@ export class RestEncounters {
     // Only a room with no walls is left on foot with a foe at the heels: a dungeon's and a building's foes go with it.
     const carried = this.room.led ? takeCarried(seat, ask.n, this.room.loot.clock()) : null;
     if (carried && carried.dead === (ask.carry === true) && sameFoe(carried, ask)) return this._standCarried(seat, ask, carried, nowMs);
+    // a foe felled as its page's socket closed is asked for as standing, since its page never heard of the death:
+    // it stays dead, and its body is stood for the ask, so the record tells the page (ledCarry.js `unheard`)
+    if (carried?.dead && carried.unheard && !ask.carry && sameFoe(carried, ask)) return this._standCarried(seat, ask, carried, nowMs);
     // a body its page has not asked for as one stays carried; a foe its page calls a body fell there alone, and
     // one its page asks for as another kind of foe is a number used again: both are carried no more
     if (carried?.dead && !ask.carry) putCarried(seat, carried);
@@ -337,6 +340,8 @@ export class RestEncounters {
       foe.ai.moving = false;
       foe.killedMs = this.room.nowMs ?? 0;
       if (carried.box) this.room.loot.carryIn(`enc:${foe.i}`, foe, carried.box);
+      // its asker's own kill is named so on its record, for a page that asked for it as standing
+      if (carried.mine) foe.killedBy = seat;
     }
     this.byId.set(foe.i, foe);
     this.stood++;
@@ -378,11 +383,13 @@ export class RestEncounters {
 
   /** The led foes an account asked for are taken down: its page took one down (`only`), or its seat left the room.
    *  A led foe is its page's to move, so with no page it is nobody's. With `bodiesStay` its bodies lie on, for the
-   *  seats still here. Answers how many went. */
+   *  seats still here: all of them, or those a test given in its place answers for. Answers how many went. */
   ledGone(who, only = null, bodiesStay = false) {
     let gone = 0;
     for (const [i, f] of this.byId) {
-      if (!f.led || f.asker !== who || (only != null && i !== only) || (bodiesStay && f.dead)) continue;
+      if (!f.led || f.asker !== who || (only != null && i !== only)) continue;
+      // `bodiesStay` true keeps every body, and a test of its own keeps the bodies it answers for
+      if (f.dead && (bodiesStay === true || (typeof bodiesStay === 'function' && bodiesStay(f)))) continue;
       this.byId.delete(i);
       gone++;
     }

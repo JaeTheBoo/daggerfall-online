@@ -1472,17 +1472,26 @@ room.
 **Over a room's edge.** A cell is a room of its own, so a walk over its edge is a leave and a join. A realm
 character's held foes go with it in its carries (`game-server/src/ledCarry.js`, `seatEvents.js`), which the room
 table keeps between seats. Each is carried as what it was built from, the health it has, and for a body its box
-with what was taken. A foe that stands always goes. A body goes only from a room left empty: with another seat
-there it lies on for that seat. In the next room the page asks by the same number, and the server stands the
-carried foe in place of a new one (`restEncounters.js` `stand`). It does so only for an ask of the same species
-and marks, and only within `LED_CARRY_MS`. A character carries `LED_CARRY_MAX` at most.
+with what was taken. A foe that stands always goes. A body goes too, from a room left empty and from one where
+others stand, unless another seat fought for it (`bodyStays`: its box was minted for more than one fighter, and
+it is not its asker's alone): then it lies on for that seat. In the next room the page asks by the same number,
+and the server stands the carried foe in place of a new one (`restEncounters.js` `stand`). It does so only for
+an ask of the same species and marks, and only within `LED_CARRY_MS`. A character carries `LED_CARRY_MAX` at most.
+
+**A foe felled as its seat left.** A death is told at the room's next turn, so a socket that closes under it
+leaves a page that still shows the foe standing, and asks for it so. A body that fell no more than
+`LED_UNHEARD_MS` before its seat left is carried as `unheard`, with whether its asker's blow felled it. An ask
+that calls it standing is answered with the body: the foe stays dead, its record tells the page, and names its
+asker's own blow. An older body asked for as standing stays carried, and a new foe stands.
 
 **A body set aside.** As its room is left the page sets each listed body aside (`gsBodyHost.js` `park`). It
 shows nothing of the server's, keeps its quest's pieces, and is shut where it holds nothing else. The page asks
 for it once in each room it joins, by its foe's number, as a body (`cy`). A room that carried it lays it where it
-lay, with no check of where its asker stands, and its list comes as any body's does. A room with no body for it
-leaves it shut. It may lie in a room the player comes back to, and there the ask makes it its asker's again
-(`_standKept`). A visitor's seat has no carries, so its foes and bodies go with the room.
+lay, with no check of where its asker stands, and its list comes as any body's does. A building with no body for
+it leaves it shut. A cell with none means the body lies in the cell behind, kept there for a mate who fought for
+it: the page makes it a target again, and a press says where to search it from (`gsBodyHost.js` `away`,
+`gsWords.js` `GS_BODY_AWAY_TEXT`). Back in that cell the ask makes it its asker's again (`_standKept`). A
+visitor's seat has no carries, so its bodies lie on in the room it leaves.
 
 **A crowded cell.** A cell is thirteen kilometres wide, and a town's whole crowd stands in one room. So a room
 with no walls holds up to `LED_ROOM_FOES_MAX` foes and bodies, where a walled room holds one frame's worth.

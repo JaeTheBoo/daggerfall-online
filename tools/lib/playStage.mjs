@@ -178,6 +178,7 @@ export async function openStage({ arena2, heldSwings = 'server', foeSpells = 'se
   // with the relay's key the server names a seat only by the relay's pass, as the realm's does: the stage seals
   // one for each bot it enters as named, and a bot entered with `named: false` shows none and is named nobody
   const sealer = passKey ? await importGsPassKey(passKey) : null;
+  let mints = 0;
   const random = Math.random;
   Math.random = seededRolls(seed);
   const clock = { now: 100_000 };
@@ -261,7 +262,9 @@ export async function openStage({ arena2, heldSwings = 'server', foeSpells = 'se
 
     /** The bot's socket opens, its hello goes and its welcome comes: its first join, or a join again after a drop. */
     async knock(bot, room = bot.room) {
-      const tok = await mintToken(bot.who, keys.privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
+      // under the pass reader a token opens one seat, and two minted in one second are one token: each is
+      // stamped a second apart, so a bot that joins again shows a new one
+      const tok = await mintToken(bot.who, keys.privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) - (sealer ? mints++ % 60 : 0) });
       bot.pass = sealer && bot.named ? await sealGsPass(sealer, { s: bot.account, ci: bot.ci, room, id: bot.rid, e: Math.floor(Date.now() / 1000) + 3600 }) : null;
       const link = new Link(url, clock, bot.lag);
       bot.link = link;

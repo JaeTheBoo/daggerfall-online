@@ -1211,14 +1211,44 @@ test('cell, both ends: a body a realm character leaves behind goes with it over 
   seatLeave(J.rooms, J.server.seat, J.clock.now, () => {});
 });
 
-test('cell, both ends: with another player still in the cell a body stays where it lies for that player, and its asker finds it again on coming back', { skip }, async (t) => {
+test('cell, both ends: a body its player alone fought goes with the player over the cell’s edge, though another player stands in the cell', { skip }, async (t) => {
   const { J, room, me, stand, fell, step } = await cellPool(t, { realm: true });
   const O = await otherSeat(J);
   const { f: rat } = await stand(0, [me[0] + 0.8, me[1], me[2]]);
   O.follow();
   fell(rat, { roll: true });
   O.follow();
+  // I step over the edge, and the other player, who struck no blow, stays
+  J.session.room = NEXT;
+  await J.knock();
+  await J.rooms.get(NEXT).foes.ready;
+  assert.equal(room.foes.rest.size, 0, 'the cell behind keeps no body of mine');
+  for (let k = 0; k < 200 && !(rat._gs != null && rat.entity.items.length); k++) {
+    step();
+    await settle(10);
+  }
+  assert.deepEqual([namesOf(rat.entity.items), rat.corpseDisabled, rat.entity._gsAway === true], [['Dagger', 'Gold Pieces'], false, false], `the body is mine to search where I stand now\n${J.lines.join('\n')}`);
+  seatLeave(J.rooms, O.seat, J.clock.now, () => {});
+  seatLeave(J.rooms, J.server.seat, J.clock.now, () => {});
+});
+
+test('cell, both ends: a body another player fought for stays where it lies for that player, says where it is searched from over the edge, and its asker finds it again on coming back', { skip }, async (t) => {
+  const { J, room, me, stand, fell, step } = await cellPool(t, { realm: true });
+  const O = await otherSeat(J);
+  const { f: rat } = await stand(0, [me[0] + 0.8, me[1], me[2]]);
+  O.follow();
+  // the other player's blade lands on it too, by the server's own roll: the fight is two players'
+  const theirs = room.foes.rest.get(rat._gs);
+  theirs.entity.health = theirs.entity.maxHealth = 5000;
+  for (let k = 0; k < 60 && theirs.entity.health >= 5000; k++) {
+    J.frame(700);
+    O.say({ t: 'hit', i: rat._gs, xs: 1, kind: 'melee', dmg: 0 });
+  }
+  assert.ok(theirs.entity.health < 5000, 'the other player’s blow landed');
+  fell(rat, { roll: true });
+  O.follow();
   const canon = `enc:${rat._gs}`;
+  assert.equal(room.foes.loot.boxes.get(canon).terms.n, 2);
   // I step over the edge, and the other player stays
   J.session.room = NEXT;
   await J.knock();
@@ -1228,11 +1258,11 @@ test('cell, both ends: with another player still in the cell a body stays where 
     step();
     await settle(10);
   }
-  assert.deepEqual([rat._gs ?? null, rat._gsCarry, rat.entity.items.length, rat.corpseDisabled], [null, true, 0, true], 'the next room has no body for it');
+  assert.deepEqual([rat._gs ?? null, rat._gsCarry, rat.entity.items.length, rat.corpseDisabled, rat.entity._gsAway], [null, true, 0, false, true], 'the next room has no body for it: it holds nothing here and says where it is searched from');
   assert.equal(J.server.sock.sent.filter((f) => f.t === 'stand' && f.cy === 1).length, 1, 'and is asked for it once');
   // the other player takes the gold where the body lies
   const box = room.foes.loot.boxes.get(canon);
-  O.say({ t: 'claim', w: { k: canon, g: box.terms.g, lv: box.terms.lv, tm: box.terms.tm, h: box.base.h, q: [{ id: roomClaimId(OTHER, mintSharedStamp(), 1), p: 1, n: 25, tm: box.terms.tm }] } });
+  O.say({ t: 'claim', w: { k: canon, g: box.terms.g, lv: box.terms.lv, n: box.terms.n, tm: box.terms.tm, h: box.base.h, q: [{ id: roomClaimId(OTHER, mintSharedStamp(), 1), p: 1, n: 25, tm: box.terms.tm }] } });
   assert.deepEqual([...box.state.taken], [1], J.lines.join('\n'));
   // I come back: the body is mine to search again, and holds what is left
   J.session.room = CELL;
@@ -1241,12 +1271,12 @@ test('cell, both ends: with another player still in the cell a body stays where 
     step();
     await settle(10);
   }
-  assert.deepEqual([namesOf(rat.entity.items)[0], namesOf(rat.entity.items).includes('Gold Pieces'), rat.corpseDisabled], ['Dagger', false, false], J.lines.join('\n'));
+  assert.deepEqual([namesOf(rat.entity.items)[0], namesOf(rat.entity.items).includes('Gold Pieces'), rat.corpseDisabled, rat.entity._gsAway], ['Dagger', false, false, false], J.lines.join('\n'));
   seatLeave(J.rooms, O.seat, J.clock.now, () => {});
   seatLeave(J.rooms, J.server.seat, J.clock.now, () => {});
 });
 
-test('cell, both ends: a body carried too long ago is no body of the server’s: it stays shut and empty, and no roll of the page’s takes its place', { skip }, async (t) => {
+test('cell, both ends: a body carried too long ago is no body of the server’s: it holds nothing, says it cannot be searched from here, and no roll of the page’s takes its place', { skip }, async (t) => {
   const { J, me, stand, fell, step } = await cellPool(t, { realm: true });
   const { f: rat } = await stand(0, [me[0] + 0.8, me[1], me[2]]);
   rat.entity.items.push({ ...PAGE_ROLL });
@@ -1260,6 +1290,6 @@ test('cell, both ends: a body carried too long ago is no body of the server’s:
     step();
     await settle(10);
   }
-  assert.deepEqual([rat._gs ?? null, rat.entity.items.length, rat.corpseDisabled, next.foes.rest.size], [null, 0, true, 0]);
+  assert.deepEqual([rat._gs ?? null, rat.entity.items.length, rat.corpseDisabled, rat.entity._gsAway, next.foes.rest.size], [null, 0, false, true, 0]);
   seatLeave(J.rooms, J.server.seat, J.clock.now, () => {});
 });
