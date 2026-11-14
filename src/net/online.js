@@ -124,7 +124,7 @@ import { isKetchRoom } from './ketch/ketchLaw.js';   // KETCH: a crew's ship's r
 import { owGate, validOwIn, validOwOut, relaySupportsOverworld, OW_WORD_IDS_MAX, OW_WORD_ROWS_MAX, relaySupportsOwGraves, owGraveGate, relaySupportsOwWorld } from './wire.js';   // GRAVE-PARTY: and the graves' word's relay - AUDIT GRAVE-PARTY G3: and its own bucket
 import { validSerpentIn, validSerpentOut, serpentGate, relaySupportsSerpent, relaySupportsSerpentSite } from './wire.js';
 import { SERPENT_SITE_LAW } from './serpent/serpentLaw.js';   // SERPENT1: the sea serpent's frame, both ways   // OW6L: the overworld ledger's frame, both ways
-import { validDragonIn, validDragonOut, dragonGate, relaySupportsDragon } from './wire.js';   // DRAGON3: the Dwarven Dragon's frame, both ways
+import { validDragonIn, validDragonOut, dragonGate, relaySupportsDragon, relaySupportsDragonBody } from './wire.js';   // DRAGON3: the Dwarven Dragon's frame, both ways
 import { owIdInCell, owRowInCell, owRowSane } from './overworldLaw.js';   // OW6L: and the cell's law, held at home before a word is said
 import { reconnectWave } from './reconnectWave.js';   // SCALE2c: a relay deploy's reconnect, spread by the hub's count
 import { keepCacheProof } from './cacheProof.js';   // AUDIT AURUM-CACHES E1: a dungeon's welcome brings the proof its coffer's claim carries
@@ -923,6 +923,7 @@ export class OnlineSession {
     this.onSerpent = null;        // SERPENT1: (word, room) => void - the serpent's cell's word (its state, its swim, its blows, my receipt) or the hub's (its kill, Bay-wide), projected by the wire's validSerpentOut
     this._serpentBucket = null;   // SERPENT1: my own serpent words out - serpentGate's law
     this.dragonOk = false;        // DRAGON3: the relay that welcomed my primary socket holds a dragon's fight (relaySupportsDragon) - an older one CLOSES the socket on the frame
+    this.dragonBodyOk = false;    // and that relay hears my body's word at a dragon's cell (relaySupportsDragonBody)
     this.onDragon = null;         // DRAGON3: (word, room) => void - a dragon's cell's word, or the hub's (my receipt), projected by the wire's validDragonOut
     this._dragonBucket = null;    // DRAGON3: my own dragon words out - dragonGate's law
     this._riteBucket = null;      // WB12d: my own rite words out - riteGate's law
@@ -1123,6 +1124,7 @@ export class OnlineSession {
       old.raidWorldOk = this.raidWorldOk;   // WW6: and the raids past the Bay
       old.seaPvpOk = this.seaPvpOk;   // SHIP-PVP: and the open sea's guns'
       old.dragonOk = this.dragonOk;   // DRAGON3: and the dragon's
+      old.dragonBodyOk = this.dragonBodyOk;
       this._halo.delete(room);
       this._halo.set(this.room, old);
       old.ly = this.layer; this.layer = h.ly ?? 0; this._layerRoom = room;   // SCALE5d: each socket's layer goes with it
@@ -1133,6 +1135,7 @@ export class OnlineSession {
       this.raidWorldOk = !!h.raidWorldOk;   // WW6
       this.seaPvpOk = !!h.seaPvpOk;   // SHIP-PVP: and the open sea's guns'
       this.dragonOk = !!h.dragonOk;   // DRAGON3
+      this.dragonBodyOk = !!h.dragonBodyOk;
       this.foeInventoryOk = !!h.foeInventoryOk;
       this.wildOk = !!h.wildOk;   // INT9 (AUDIT): the zone's word went with neither socket
       this.wildStreetsOk = !!h.wildStreetsOk;   // PVP-SAFE-HIT: nor the streets' word
@@ -2115,6 +2118,8 @@ export class OnlineSession {
     const ask = w?.k === 'ask';
     if (!w || (ask ? !(this.dragonOk && this.status === 'open' && this._ws) : !this.dragonReady(cell))) return false;
     const ws = ask || this._mine(cell) ? this._ws : this._haloFor(cell)?.ws;
+    // my body's word goes on the body's own bucket, and only to a relay that hears it at a dragon's cell
+    if (w.k === 'vt') return this._bodySend('dragon', w, ws, this._mine(cell) ? this.dragonBodyOk : !!this._haloFor(cell)?.dragonBodyOk);
     const gate = dragonGate(this._dragonBucket, this._now());
     if (!gate.pass) return false;
     try { ws.send(JSON.stringify({ t: 'dragon', ...w })); } catch { return false; }
@@ -3806,6 +3811,8 @@ export class OnlineSession {
       else { const h = this._halo.get(room); if (h) h.serpentOk = relaySupportsSerpent(relayV); }
       if (primary) this.dragonOk = relaySupportsDragon(relayV);   // DRAGON3: the cell holds a dragon's fight - an older relay closes the socket on `dragon`
       else { const h = this._halo.get(room); if (h) h.dragonOk = relaySupportsDragon(relayV); }
+      if (primary) this.dragonBodyOk = relaySupportsDragonBody(relayV);
+      else { const h = this._halo.get(room); if (h) h.dragonBodyOk = relaySupportsDragonBody(relayV); }
       if (primary) this.owOk = relaySupportsOverworld(relayV);   // OW6L: the cell keeps the overworld's ledger - an older relay closes the socket on `ow` (the word goes down the primary alone)
       if (primary) this.owGraveOk = relaySupportsOwGraves(relayV);   // GRAVE-PARTY: and its graves searched - an older relay closes the socket on `gr`
       if (primary) this.owWorldOk = relaySupportsOwWorld(relayV);   // SPAWN-WORLD: and a spawn's clocks past the Bay

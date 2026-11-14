@@ -70,5 +70,167 @@
     "tests": [
       "test/net/starfall/starlevel.test.js"
     ]
+  },
+  {
+    "name": "RAID-dragon-wire-the-body-word-refused",
+    "file": "src/net/wire.js",
+    "old": "  if (m.k === 'vt') return intIn(m.v, 0, BODY_WORD_MAX) ? { k: 'vt', v: m.v } : null;\n  if (m.k === 'in') {\n    if (!Number.isSafeInteger(m.w)",
+    "new": "  if (m.k === 'in') {\n    if (!Number.isSafeInteger(m.w)",
+    "tests": [
+      "test/net/dragon/dragonbody.test.js"
+    ]
+  },
+  {
+    "name": "RAID-dragon-wire-the-body-word-unbounded",
+    "file": "src/net/wire.js",
+    "old": "  if (m.k === 'vt') return intIn(m.v, 0, BODY_WORD_MAX) ? { k: 'vt', v: m.v } : null;\n  if (m.k === 'in') {\n    if (!Number.isSafeInteger(m.w)",
+    "new": "  if (m.k === 'vt') return { k: 'vt', v: m.v };\n  if (m.k === 'in') {\n    if (!Number.isSafeInteger(m.w)",
+    "tests": [
+      "test/net/dragon/dragonbody.test.js"
+    ]
+  },
+  {
+    "name": "RAID-dragon-wire-an-older-relay-named",
+    "file": "src/net/wire.js",
+    "old": "export const DRAGON_BODY_RELAY_MIN = 335;",
+    "new": "export const DRAGON_BODY_RELAY_MIN = 334;",
+    "tests": [
+      "test/net/dragon/dragonbody.test.js"
+    ]
+  },
+  {
+    "name": "RAID-dragon-session-said-to-any-relay",
+    "file": "src/net/online.js",
+    "old": "this._bodySend('dragon', w, ws, this._mine(cell) ? this.dragonBodyOk : !!this._haloFor(cell)?.dragonBodyOk);",
+    "new": "this._bodySend('dragon', w, ws, true);",
+    "tests": [
+      "test/net/dragon/dragonbody.test.js"
+    ]
+  },
+  {
+    "name": "RAID-dragon-session-on-the-blows-bucket",
+    "file": "src/net/online.js",
+    "old": "    if (w.k === 'vt') return this._bodySend('dragon', w, ws, this._mine(cell) ? this.dragonBodyOk : !!this._haloFor(cell)?.dragonBodyOk);\n",
+    "new": "",
+    "tests": [
+      "test/net/dragon/dragonbody.test.js"
+    ]
+  },
+  {
+    "name": "RAID-dragon-session-the-welcome-unread",
+    "file": "src/net/online.js",
+    "old": "      if (primary) this.dragonBodyOk = relaySupportsDragonBody(relayV);",
+    "new": "      if (primary) this.dragonBodyOk = false;",
+    "tests": [
+      "test/net/dragon/dragonbody.test.js"
+    ]
+  },
+  {
+    "name": "RAID-dragon-relay-body-words-on-the-blows-bucket",
+    "file": "server/src/index.js",
+    "old": "      if (m.k === 'vt' ? !this._spend(ws, now, bodyWordRelayGate, 'bodyBucket', 'bodyDrops', 'too many body words') : !this._spend(ws, now, dragonGate, 'dragonBucket', 'dragonDrops', 'too many dragon frames')) return;",
+    "new": "      if (!this._spend(ws, now, dragonGate, 'dragonBucket', 'dragonDrops', 'too many dragon frames')) return;",
+    "tests": [
+      "test/net/dragon/dragonbody.test.js"
+    ]
+  },
+  {
+    "name": "RAID-dragon-relay-the-body-word-unheard",
+    "file": "server/src/dragonFights.js",
+    "old": "    bodySaid(f.players[a.sub], m.v / 1000, now, line.body, { enforce: line.enforce });\n    return;",
+    "new": "    return;",
+    "tests": [
+      "test/net/dragon/dragonbody.test.js"
+    ]
+  },
+  {
+    "name": "RAID-dragon-relay-the-body-word-in-wholes",
+    "file": "server/src/dragonFights.js",
+    "old": "bodySaid(f.players[a.sub], m.v / 1000, now,",
+    "new": "bodySaid(f.players[a.sub], m.v, now,",
+    "tests": [
+      "test/net/dragon/dragonbody.test.js"
+    ]
+  },
+  {
+    "name": "RAID-dragon-relay-a-felled-body-mends-itself",
+    "file": "server/src/dragonFights.js",
+    "old": "now, line.body, { enforce: line.enforce });\n    return;",
+    "new": "now, line.body, {});\n    return;",
+    "tests": [
+      "test/net/dragon/dragonbody.test.js"
+    ]
+  },
+  {
+    "name": "RAID-dragon-relay-the-felled-strike-on",
+    "file": "server/src/dragonFights.js",
+    "old": "own && !bodyOut(f.players[a.sub], line.enforce) ? frameOf(f, a.pose) : null;",
+    "new": "own ? frameOf(f, a.pose) : null;",
+    "tests": [
+      "test/net/dragon/dragonbody.test.js"
+    ]
+  },
+  {
+    "name": "RAID-dragon-relay-a-measured-fall-enforced",
+    "file": "server/src/dragonFights.js",
+    "old": "own && !bodyOut(f.players[a.sub], line.enforce) ? frameOf(f, a.pose) : null;",
+    "new": "own && !bodyOut(f.players[a.sub], true) ? frameOf(f, a.pose) : null;",
+    "tests": [
+      "test/net/dragon/dragonbody.test.js"
+    ]
+  },
+  {
+    "name": "RAID-dragon-relay-the-pages-lower-level-believed",
+    "file": "server/src/dragonFights.js",
+    "old": "  const lv = Number.isSafeInteger(a.cl) && a.cl >= 1 ? a.cl : m.lv;",
+    "new": "  const lv = Number.isSafeInteger(a.cl) && a.cl >= 1 ? Math.min(m.lv, a.cl) : m.lv;",
+    "tests": [
+      "test/net/dragon/dragonbody.test.js"
+    ]
+  },
+  {
+    "name": "RAID-dragon-relay-the-pages-level-believed",
+    "file": "server/src/dragonFights.js",
+    "old": "  const lv = Number.isSafeInteger(a.cl) && a.cl >= 1 ? a.cl : m.lv;",
+    "new": "  const lv = m.lv;",
+    "tests": [
+      "test/net/dragon/dragonbody.test.js"
+    ]
+  },
+  {
+    "name": "RAID-dragon-host-my-body-never-said",
+    "file": "src/scenes/dragonHost.js",
+    "old": "flush(t); sayMyBody(s, t); }",
+    "new": "flush(t); }",
+    "tests": [
+      "test/net/dragon/dragonbody.test.js"
+    ]
+  },
+  {
+    "name": "RAID-dragon-host-the-dead-say-their-body",
+    "file": "src/scenes/dragonHost.js",
+    "old": "if (!s.fell && !s.gone && e?.health > 0 && e.maxHealth > 0)",
+    "new": "if (!s.fell && !s.gone && e.maxHealth > 0)",
+    "tests": [
+      "test/net/dragon/dragonbody.test.js"
+    ]
+  },
+  {
+    "name": "RAID-dragon-host-said-past-its-fall",
+    "file": "src/scenes/dragonHost.js",
+    "old": "if (!s.fell && !s.gone && e?.health > 0 && e.maxHealth > 0)",
+    "new": "if (!s.gone && e?.health > 0 && e.maxHealth > 0)",
+    "tests": [
+      "test/net/dragon/dragonbody.test.js"
+    ]
+  },
+  {
+    "name": "RAID-dragon-host-said-past-its-leaving",
+    "file": "src/scenes/dragonHost.js",
+    "old": "if (!s.fell && !s.gone && e?.health > 0 && e.maxHealth > 0)",
+    "new": "if (!s.fell && e?.health > 0 && e.maxHealth > 0)",
+    "tests": [
+      "test/net/dragon/dragonbody.test.js"
+    ]
   }
 ]

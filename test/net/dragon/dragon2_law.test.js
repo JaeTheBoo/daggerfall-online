@@ -282,7 +282,7 @@ test('DRAGON2 receipt: z1, minted by the relay and verified by its public half -
 // ═══ THE WIRE ════════════════════════════════════════════════════════════════════════════════════
 
 test('DRAGON2 wire: the client says two things, `in` and `hit`, projected field by field after a hello; the cell\'s every word projected for the client - the brain\'s own state passes whole, its bounds pinned equal to the brain\'s; a refusal a closed list (mutants: a field carried; a leg unbounded; a word invented)', () => {
-  assert.deepEqual(DRAGON_KINDS, ['in', 'hit', 'ask']);   // PIN MOVED: DRAGON-HIDDEN, the `ask` for a watch's omen
+  assert.deepEqual(DRAGON_KINDS, ['in', 'hit', 'ask', 'vt']);   // PIN MOVED: DRAGON-HIDDEN, the `ask` for a watch's omen
   assert.deepEqual(validDragonIn({ k: 'ask', w: W, s: 5 }), { k: 'ask', w: W }, 'an ask names a watch alone - never a seed');
   assert.equal(validDragonIn({ k: 'ask', w: -1 }), null);
   assert.deepEqual(validDragonIn({ k: 'in', w: W, bv: 1, lv: 20, sx: 1, sz: 2, junk: 9 }), { k: 'in', w: W, bv: 1, lv: 20, sx: 1, sz: 2 });

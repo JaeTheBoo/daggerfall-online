@@ -6697,7 +6697,7 @@ function serpentOutOf(m) {
 // client folds its own dragon's alone. Every time on these frames is the RELAY's clock. DRAGON-HIDDEN: `ask` (a watch) to the
 // client's own cell, answered `omen` (the watch's seed - net/dragon/dragonSeed.js - once its landing is past).
 /** What a client may say to the dragon's cell. */
-export const DRAGON_KINDS = Object.freeze(['in', 'hit', 'ask']);
+export const DRAGON_KINDS = Object.freeze(['in', 'hit', 'ask', 'vt']);
 /** What the cell (or the hub) says back: the whole state, its plan, a blow begun, its health, a phase, a mode (air or
  *  ground), the kill, its leaving, a refusal, a receipt. */
 export const DRAGON_OUT_KINDS = Object.freeze(['st', 'mv', 'atk', 'hp', 'ph', 'md', 'fell', 'gone', 'no', 'rcpt', 'bd', 'omen']);   // `bd`: the relay's count of my body felled me (net/bossBody.js); `omen`: DRAGON-HIDDEN
@@ -6708,6 +6708,10 @@ export const dragonGate = (bucket, nowMs) => tokenGate(bucket, nowMs, DRAGON_HZ_
  *  frame - so a client says no dragon word to it. The ride's gate is its own (DRAGON_RIDE_RELAY_MIN). */
 export const DRAGON_RELAY_MIN = 299;   // DRAGON-CELL: the relay that tells an omen near its cell alone (298 on its branch, until LITANY-STAND took it; 294 DRAGON-HIDDEN's; world292 then world293 on its branch, until DELVE II, then WYRM-RIDER and PVP-VITALS, took them)
 export const relaySupportsDragon = (v) => { const m = /^world(\d+)$/.exec(typeof v === 'string' ? v : ''); return !!m && Number(m[1]) >= DRAGON_RELAY_MIN; };
+/** The first relay that hears a fighter's body in its own word (`vt`) at a dragon's cell. An older one takes the word
+ *  for junk, so a client says it to none older. */
+export const DRAGON_BODY_RELAY_MIN = 335;
+export const relaySupportsDragonBody = (v) => { const m = /^world(\d+)$/.exec(typeof v === 'string' ? v : ''); return !!m && Number(m[1]) >= DRAGON_BODY_RELAY_MIN; };
 /** The door between a dragon's cell and the hub: the kill and its receipts. */
 export const DRAGON_INTERNAL_FELL = '/internal/dragon/fell';
 /** DRAGON-BUDGET: a cell asking the hub whether an account may be judged in one more cell this watch. */
@@ -6741,10 +6745,12 @@ const dgHp = (v) => Number.isSafeInteger(v) && v >= 0 && v <= DRAGON_HP_MAX;
 const dgYaw = (v) => finite(v) && Math.abs(v) <= 4;
 const dgAlt = (v) => finite(v) && v >= -10 && v <= 1000;
 
-/** A client's dragon word, projected: `{k:'in', w, bv, lv, sx, sz}`, `{k:'hit', d, r}` or `{k:'ask', w}` - or null. */
+/** A client's dragon word, projected: `{k:'in', w, bv, lv, sx, sz}`, `{k:'hit', d, r}`, `{k:'ask', w}` or `{k:'vt', v}`
+ *  (its body's share, in thousandths) - or null. */
 export function validDragonIn(m) {
   if (!m || typeof m !== 'object' || !DRAGON_KINDS.includes(m.k)) return null;
   if (m.k === 'ask') return Number.isSafeInteger(m.w) && m.w >= 0 ? { k: 'ask', w: m.w } : null;   // DRAGON-HIDDEN: a watch's omen
+  if (m.k === 'vt') return intIn(m.v, 0, BODY_WORD_MAX) ? { k: 'vt', v: m.v } : null;
   if (m.k === 'in') {
     if (!Number.isSafeInteger(m.w) || m.w < 0 || !intIn(m.bv, 0, 999) || !intIn(m.lv, 1, DRAGON_LV_WIRE_MAX)) return null;
     if (!finite(m.sx) || !finite(m.sz) || Math.abs(m.sx) > POSE_BOUND || Math.abs(m.sz) > POSE_BOUND) return null;

@@ -35,6 +35,7 @@ import { dragonName, dragonTitle, DRAGON_WORDS, DRAGON_BLOW_NAMES, DRAGON_NO_TEX
 import { createDragonRewards } from './dragonRewards.js';   // DRAGON4: its receipts carried, its hoard given, a tame kept
 import { createDragonSites } from '../systems/dragon/dragonSite.js';   // AUDIT DRAGON: the sky made whole here (createDragonSky)
 import { createDragonLink } from '../net/dragon/dragonLink.js';
+import { bodySayer } from '../net/bossBody.js';
 import { dragonBarModel } from '../ui/dragonBar.js';
 import { createDragonKeep } from './dragonKeepHost.js';   // DRAGON5b: the tamed dragon where it waits, comes and goes
 
@@ -211,6 +212,12 @@ export function createDragonHost(deps) {
     const cell = cellRoomOfWire(live.site.sx, live.site.sz);
     if (deps.online?.send?.({ k: 'hit', ...queue[0] }, cell)) { queue.shift(); sentAt = t; }
   }
+  /** My body's share of its whole, said to the dragon's cell at the count's pace: the cell believes a mend from it. */
+  const sayBody = bodySayer((v) => !!live && !!deps.online?.send?.({ k: 'vt', v }, cellRoomOfWire(live.site.sx, live.site.sz)));
+  function sayMyBody(s, t) {
+    const e = player();
+    if (!s.fell && !s.gone && e?.health > 0 && e.maxHealth > 0) sayBody(e.health / e.maxHealth, t);
+  }
   /** The `in`: within DRAGON_ADMIT_R while it is there to fight or to lie, again every so often. */
   function sayIn(d, s, t, far) {
     if (far > DRAGON_ADMIT_R || t >= d.leaveAt + DRAGON_REMAINS_MS) return;
@@ -341,7 +348,7 @@ export function createDragonHost(deps) {
       const moving = mine && s.md === DRAGON_MODE.ground && p.a < 1 && !!ahead && Math.hypot(ahead.x - p.x, ahead.z - p.z) > 0.05;
       const act = dragonAct(mine ? s : null, t, blow, moving, Math.max(hurtAt, roomAt));
       live.act = act.act;
-      if (mine) { tellings(s, t, pos); blows(s, t, me); flush(t); }
+      if (mine) { tellings(s, t, pos); blows(s, t, me); flush(t); sayMyBody(s, t); }
       // the sighting, once a watch: a dragon in the sky, unslain, within DRAGON_NOTICE_R
       nearSince = f && far <= DRAGON_NOTICE_R && t < d.leaveAt && !(mine && (s.fell || s.gone)) ? nearSince ?? t : null;
       if (nearSince !== null && noticed !== d.w && t - nearSince >= DRAGON_NOTICE_WAIT_MS) { noticed = d.w; deps.mid?.(DRAGON_WORDS.circles(sceneCompassWord(x - f[0], z - f[2]), mine ? s.b : dragonLookOf(d)), 5); }
