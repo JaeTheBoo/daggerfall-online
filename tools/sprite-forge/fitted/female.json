@@ -8619,6 +8619,7 @@
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
+   "face_argonian",
    "formal_cloak_plated_skirted",
    "formal_eodoric_plated",
    "hair_braid_plated",
@@ -16627,6 +16628,7 @@
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
+   "face_argonian",
    "formal_cloak_plated_skirted",
    "formal_eodoric_plated",
    "hair_braid_plated",
@@ -16637,6 +16639,7 @@
    "pauldrons_fighters",
    "pauldrons_leather",
    "pauldrons_orcish",
+   "pauldrons_thieves",
    "plain_robes_hooded_plated",
    "priestess_robes_plated",
    "quiver",
@@ -16658,7 +16661,8 @@
    "under_daedric",
    "under_ebony",
    "under_iron",
-   "under_mages"
+   "under_mages",
+   "under_silver"
   ]
  },
  "pistolshot": {
