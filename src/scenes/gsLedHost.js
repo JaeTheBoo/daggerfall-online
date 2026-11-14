@@ -16,6 +16,7 @@ import { championIndex } from '../systems/champions.js';
 import { setMidScreenText } from '../ui/midScreenText.js';
 import { setServedLingering } from '../systems/servedSpell.js';
 import { ledGrant } from '../net/standGrant.js';
+import { eventAsk, eventKey, eventRetagged, eventTagAwaited } from './gsEventTag.js';
 
 export { LED_NUMBERS, ledNumberOf, ledWatchNumberOf };
 
@@ -130,13 +131,17 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
     held: (f) => live && f?._gs != null && held.get(f._gs) === f,
     /** An own foe of `pool` just stood: the server is asked to hold it. Answers whether it was asked. */
     stand(f, pool) {
+      // a world event's foe is tagged just after it stands: its ask waits for the next report, and carries the tag
+      if (eventTagAwaited(f)) return false;
       // the server places a foe by its asker's body, so no foe is asked for before the body was told
       const p = here() && pool && ledEligible(f) && f._gsAsk == null && bodyTold() && now() >= (waits.get(f)?.at ?? 0) ? inRoom(f.ai.feet) : null;
       if (!p) return false;
       const n = pool.numberOf(f);
       if (asked.has(n)) return false;
       const frame = { t: 'stand', ...ledGrant(f), n, m: f.mobileType, p, y: f.ai.yaw ?? 0, g: f.gender === 'female' ? 1 : 0, ...(f.ai.isHostile === false ? { pc: 1 } : {}), ld: 1, ...ledMarks(f), ...ledTerms(f), ...(pool.wild?.(f) ? { wl: 1 } : {}) };
+      Object.assign(frame, eventAsk(f));
       if (!send(frame)) return false;
+      f._gsEvent = eventKey(f);
       f._gsMarks = markKey(f);
       f._gsAsk = n;
       f._gsPool = pool;
@@ -337,6 +342,13 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
       bodies.pump(nowMs);
       const rows = [];
       for (const [i, f] of [...held]) {
+        // tagged for a world event since its ask: the server's copy would tell its kill to no ledger
+        if (eventRetagged(f)) {
+          send({ t: 'gone', i });
+          letGo(f);
+          f._gsHealth = false;
+          continue;
+        }
         // a puppet that lies dead by the server's word: its body takes the server's list, as my own foe's did
         if (f.dead && f.corpse && f._gsDead && f._gsBody == null) bodies.fell(f);
         // a body that carries the server's list stays the server's while it lies in its pool: its box goes with

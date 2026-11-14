@@ -10,6 +10,7 @@ import { SEAT_EVENT_KINDS, useMarksValid, seatEventValid } from './ownSeats.js';
 import { ownUsesOf } from './ownUses.js';
 import { ownReadTakes } from './ownRead.js';
 import { countGold } from './homeChange.js';
+import { eventKillFieldsOk } from '../eventKillLaw.js';
 
 /** The copy's shape; a stored copy of another is read again from the record. */
 export const OWN_V = 2;
@@ -166,7 +167,7 @@ export function ownEventValid(ev) {
       useMarksValid(ev)
     );
   }
-  if (ev.k === 'kill') return whole(ev.t) && whole(ev.l);
+  if (ev.k === 'kill') return whole(ev.t) && whole(ev.l) && eventKillFieldsOk(ev);
   if (SEAT_EVENT_KINDS.includes(ev.k)) return seatEventValid(ev);
   return true;
 }
@@ -204,7 +205,8 @@ export function applyOwn(own, ev, nowMs = Date.now(), read = null) {
     }
     return ['skills'];
   }
-  if (ev.k === 'kill') own.seen.kills++;
+  // a death told for the seat that asked for the foe (`nb`) is no kill of the character's
+  if (ev.k === 'kill') own.seen.kills += ev.nb === 1 ? 0 : 1;
   else if (ev.k === 'death') own.seen.deaths++;
   return [];
 }

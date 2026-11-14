@@ -40,6 +40,11 @@ case "$CLAIMS" in '' | log | on | off) ;; *) echo "CLAIMS is log, on or off, not
 # back, on puts a body back too, off judges none. Left unset, the relay's file keeps what it holds.
 MOVES=${MOVES:-}
 case "$MOVES" in '' | log | on | off) ;; *) echo "MOVES is log, on or off, not $MOVES"; exit 1 ;; esac
+# Who credits a world event's kills at the relay (src/net/eventKillLaw.js): page credits the page's word, log does
+# too and logs where the game server's kills differ, server credits those kills alone. Left unset, the relay's file
+# keeps what it holds; with none there, page.
+EVENT_KILLS=${EVENT_KILLS:-}
+case "$EVENT_KILLS" in '' | page | log | server) ;; *) echo "EVENT_KILLS is page, log or server, not $EVENT_KILLS"; exit 1 ;; esac
 # How far the game server's rooms go past the Bay's public dungeons (src/net/gsReach.js): dungeons adds private
 # instances, indoors buildings, all the open world's cells. The relay and the game server read the one word. Left
 # unset, their files keep what they hold; with none there, bay.
@@ -70,7 +75,7 @@ if [ -z "$VAULT_AT" ] && [ -f "$BETA/secrets/relay.env" ] && [ ! -f "$BETA/secre
 fi
 
 echo "== keys and configs"
-sudo -u dfo -H env CHAR_HOME="$CHAR_HOME" GS_FOES="$GS_FOES" OWN_MODE="$OWN_MODE" CLAIMS="$CLAIMS" MOVES="$MOVES" GS_REACH="$GS_REACH" GS_FOE_SPELLS="$GS_FOE_SPELLS" GS_HELD_SWINGS="$GS_HELD_SWINGS" GS_RISE="$GS_RISE" GS_GRANTS="$GS_GRANTS" bash -euo pipefail <<'AS_DFO'
+sudo -u dfo -H env CHAR_HOME="$CHAR_HOME" GS_FOES="$GS_FOES" OWN_MODE="$OWN_MODE" CLAIMS="$CLAIMS" MOVES="$MOVES" EVENT_KILLS="$EVENT_KILLS" GS_REACH="$GS_REACH" GS_FOE_SPELLS="$GS_FOE_SPELLS" GS_HELD_SWINGS="$GS_HELD_SWINGS" GS_RISE="$GS_RISE" GS_GRANTS="$GS_GRANTS" bash -euo pipefail <<'AS_DFO'
 APP=/srv/dfo/app
 BETA=/srv/dfo/beta
 cd "$APP"
@@ -138,6 +143,10 @@ fi
 if [ -n "$MOVES" ]; then
   sed -i '/^MOVES=/d' "$BETA/secrets/relay.env"
   printf 'MOVES=%s\n' "$MOVES" >> "$BETA/secrets/relay.env"
+fi
+if [ -n "$EVENT_KILLS" ]; then
+  sed -i '/^EVENT_KILLS=/d' "$BETA/secrets/relay.env"
+  printf 'EVENT_KILLS=%s\n' "$EVENT_KILLS" >> "$BETA/secrets/relay.env"
 fi
 # the reach is one word for the relay and the game server, written for both or for neither
 if [ -n "$GS_REACH" ]; then

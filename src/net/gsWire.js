@@ -8,6 +8,7 @@ import { NUMBER_BODY_PARTS } from '../systems/armorMaterials.js';
 import { readRestAsk } from '../systems/dungeon/roomEncounters.js';
 import { validRoomWord, validRoomId, ROOM_CLAIMS_MAX } from '../systems/roomLoot.js';
 import { validLootList, LOOT_LIST_MAX, LOOT_STACK_MAX } from '../systems/loot/loot.js';
+import { eventTagOk, EVENT_ROLE_PACK, EVENT_ROLE_NAMED } from './eventKillLaw.js';
 
 /** The most frames one input batch carries; a batch goes up every 50 ms. */
 export const IN_FRAMES_MAX = 64;
@@ -225,6 +226,11 @@ export function readGsStand(/** @type {any} */ frame) {
   if ((frame.sb != null || frame.hp != null) && !(frame.sb === 1 && frame.z == null && frame.cp == null && count(frame.hp) && frame.hp >= 1 && frame.hp <= GS_STAND_BOSS_HP_MAX)) return null;
   const special = { ...(frame.rl != null ? { leader: frame.rl } : {}), ...(frame.hm === 1 ? { ownDrop: true } : {}), ...(frame.sb === 1 ? { boss: { hp: frame.hp } } : {}) };
   const marks = { ...(frame.z === 1 ? { elite: true, traits: frame.bt ?? 0 } : frame.cp != null ? { champion: frame.cp } : {}), ...special };
+  // `ek` the world event the foe is of, by the key its page holds it under, and `er` 1 where its page calls it the
+  // event's chief. The server tells the event's ledger each such foe it kills (net/eventKillLaw.js).
+  if (frame.ek != null && !eventTagOk(frame.ek)) return null;
+  if (frame.er != null && !(frame.er === 1 && frame.ek != null)) return null;
+  if (frame.ek != null) Object.assign(marks, { event: { k: frame.ek, r: frame.er === 1 ? EVENT_ROLE_NAMED : EVENT_ROLE_PACK } });
   const gender = frame.g === 1 ? 'female' : frame.g === 0 ? 'male' : 'unspecified';
   return { n: frame.n, t: frame.m, p: [frame.p[0], frame.p[1], frame.p[2]], y: frame.y ?? null, gender, passive: frame.pc === 1, led: frame.ld === 1, ...marks, ...(frame.q === 1 ? { quest: true } : {}), ...(frame.wl === 1 ? { wild: true } : {}), ...(frame.cy === 1 ? { carry: true } : {}) };
 }

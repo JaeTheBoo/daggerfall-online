@@ -207,6 +207,33 @@ export function foldRaidWord(led, acct, name, w, nowMs) {
   return { credited, known: true };
 }
 
+/**
+ * One kill by the game server folded in, where its kills alone are credited (net/eventKillLaw.js): the death on
+ * the raid's count, as far as its target, and on its killer's; and the strike of the killer and of every other
+ * account the server saw strike the raider. No pace bounds it: the server saw the raider die. A death that was no
+ * blow of the account's (`nb`) is on the count and on no account. An account the kill is the first word of is not
+ * here until it says so from the town. Nothing after the cleanse. Answers what the count took.
+ * @param {RaidLedger} led @param {{ a: string, w: string[], nb?: number }} kill
+ */
+export function foldRaidKill(led, kill) {
+  if (led.cl) return { credited: 0 };
+  const own = kill.nb === 1 ? null : kill.a;
+  for (const acct of [...(own ? [own] : []), ...kill.w]) {
+    if (!led.a[acct] && Object.keys(led.a).length >= RAID_ACCOUNTS_MAX) continue;
+    (led.a[acct] ??= { nm: '', n: 0, s: 0, last: 0 }).s = 1;
+  }
+  if (led.n >= led.tg) return { credited: 0 };
+  led.n++;
+  if (own && led.a[own]) led.a[own].n++;
+  return { credited: 1 };
+}
+
+/**
+ * A player's word as the ledger reads it where the game server's kills alone are credited: who is here and when,
+ * and no death and no strike. @template {{ n: number, s?: number }} W @param {W} w @returns {W}
+ */
+export const raidWordUnderServer = (w) => ({ ...w, n: 0, s: 0 });
+
 /** Is the raid's count at its target? */
 export const raidCleansed = (led) => led.n >= led.tg;
 

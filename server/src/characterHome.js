@@ -63,6 +63,7 @@ import { stockFrameOk, searchSource } from '../../src/net/realm/stockBook.js';
 import { nearAsked, nearMentor } from './pupilNear.js';
 import { journeyLed, journeyRode } from './journeyRide.js';
 import { openGsEvs, gsEvValid, gsEvMarkValid, GS_EV_SIG_HEADER, GS_EV_MAX_BYTES, GS_EV_PRODUCER_RE } from '../../src/net/gsEvLaw.js';
+import { tellEventKills } from './eventKills.js';
 import { gsGrantAudienceOf } from '../../src/net/gsGrantLaw.js';
 import { openGsRec, GS_REC_SIG_HEADER } from '../../src/net/gsRecLaw.js';
 import { gsPassKeyOf } from './gsPassKey.js';
@@ -370,9 +371,13 @@ export async function gsEvDoor(request, env) {
     byHome.set(ev.ci, list);
   }
   const marks = r.batch.hs ?? null;
+  // a world event's kills go to the rooms that keep the events' ledgers as well (eventKills.js): never waited on
+  // past their own deadline, and never a reason to send a batch again
+  const told = tellEventKills(env, r.batch.p, r.batch.evs.filter(gsEvValid), nowMs).catch((/** @type {any} */ e) => console.warn('[event kills] not told', e?.message ?? e));
   const answers = await Promise.all(
     [...byHome].map(([ci, evs]) => askHome(env, ci, { t: 'ev', p: r.batch.p, evs, ...(marks ? { h: marks[ci] ?? null } : {}) })),
   );
+  await told;
   if (marks) {
     const each = Object.fromEntries([...byHome.keys()].map((character, i) => [character, answers[i]?.ok === true ? answers[i] : { ok: false }]));
     return json({ ok: true, homes: byHome.size, bad, r: each });

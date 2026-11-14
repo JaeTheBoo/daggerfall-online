@@ -296,7 +296,7 @@ import { serpentHeraldRole, serpentOmenPost, serpentFellPost, serpentHeraldOmenD
 // net/raid/raidLaw.js (a town raid's ledger, pure law - it imports nothing) and net/raid/raidReceipt.js (a raid's receipt, the
 // relay's second signature under the gate's one key - it imports identityToken.js and raidLaw.js, both here).
 // bible/03-World/Raiding-Parties.md, "The relay holds the raid (RAID3)".
-import { raidWordFits, raidWordSane, raidSig, raidLedgerId, raidEvictPick, newRaidLedger, foldRaidWord, raidCleansed, raidEarned, raidTop, raidLedgerState, raidLedgerEndMinute, raidDayOfKey, RAID_KEEP_MS, RAID_LEDGERS_MAX, RAID_LEDGERS_BY_MAX, RAID_SAVE_MS, RAID_DAY_MINUTES, RAID_ACCOUNTS_MAX, raidDaySlots, raidOnSlot, raidDayIds, readRaidTowns, raidTownsHash, RAID_TOWNS_SHA_RE, raidLaneOfKey } from '../../src/net/raid/raidLaw.js';   // RAID-ROLL: the day's roll; WW6: a word's lane
+import { raidWordFits, raidWordSane, raidSig, raidLedgerId, raidEvictPick, newRaidLedger, foldRaidWord, raidWordUnderServer, raidCleansed, raidEarned, raidTop, raidLedgerState, raidLedgerEndMinute, raidDayOfKey, RAID_KEEP_MS, RAID_LEDGERS_MAX, RAID_LEDGERS_BY_MAX, RAID_SAVE_MS, RAID_DAY_MINUTES, RAID_ACCOUNTS_MAX, raidDaySlots, raidOnSlot, raidDayIds, readRaidTowns, raidTownsHash, RAID_TOWNS_SHA_RE, raidLaneOfKey } from '../../src/net/raid/raidLaw.js';   // RAID-ROLL: the day's roll; WW6: a word's lane
 import { mintRaidReceipt, readRaidReceipt } from '../../src/net/raid/raidReceipt.js';
 // STAR3 (2026-10-20, the owner: "something coming from the sky and crashing into the ground, where people need to defend
 // the objective in a wave based format with a boss topping off the encounter at the end"): TWO FILES JOIN THE BUNDLE -
@@ -440,6 +440,9 @@ import { tellSeat, tellCell, tellFall, seatSaid } from './homeSeats.js';   // a 
 import { watchStep } from './stepWatch.js';   // and how fast it moves, counted
 import { ownModeRefusal } from '../../src/net/realm/ownedFields.js';   // the homes' modes, a setting the hub takes
 import { GS_EV_PATH } from '../../src/net/gsEvLaw.js';
+import { eventKillsInternal, EVENT_KILLS_INTERNAL } from './eventKills.js';   // a world event's kills, told by the game server
+import { eventKillsMode } from './eventKillsMode.js';
+import { raidKillsCompared } from './raidKills.js';
 import { CHAR_HOME_PREFIX, GS_REC_PATH } from '../../src/net/realm/charHome.js';
 export { Character, VaultLine } from './characterHome.js';
 
@@ -1122,6 +1125,7 @@ export class Room {
     if (path === PUPIL_NEAR_PATH) return pupilNearInternal(this, request);   // a character's home asking whether a mentor of its party stands by it here
     if (path === JOURNEY_LED_PATH || path === JOURNEY_RODE_PATH) return journeyHubInternal(this, path, request);   // a home telling the hub a wagon's journey, or a rider's asking it
     if (path === PORTAL_OPENED_PATH || path === PORTAL_THROUGH_PATH) return portalHubInternal(this, path, request);   // a home telling the hub a portal stands open, or a traveller's asking it
+    if (path === EVENT_KILLS_INTERNAL) return eventKillsInternal(this, request);   // the game server's kills of a world event's held foes, for the ledgers this cell keeps
     if (path === SEV_INTERNAL_CALL) return staffCallInternal(this, request);   // STAFF-EVENT: the hub telling a cell a boss called or an event ended
     if (path === STAR_INTERNAL_HELD) return this._starHeldInternal(request);   // STAR3: a fallen star held, said to the hub
     if (path === RELAY_INTERNAL_CFG) return json(await this._relayCfgOf());   // SCALE5b: a boss's room asking the hub for the relay's settings
@@ -10736,7 +10740,10 @@ export class Room {
       this._raidKeep(id, led);
     }
     const struckBefore = led.a[acct]?.s === 1;
-    const { credited, known } = here ? foldRaidWord(led, acct, a.name ?? '', m, now) : { credited: 0, known: false };
+    // where the game server's kills are credited, a word says who is here and no death (server/src/raidKills.js)
+    const mode = await eventKillsMode(this.env, now);
+    const { credited, known } = here ? foldRaidWord(led, acct, a.name ?? '', mode === 'server' ? raidWordUnderServer(m) : m, now) : { credited: 0, known: false };
+    if (mode === 'log') raidKillsCompared(led, now);
     if (raidCleansed(led) && !led.cl) { await this._raidClean(led, now); return; }   // at the target and not yet stamped - whatever word finds it so (a ledger kept at its target by a write before an eviction)
     const struck = known && !struckBefore && led.a[acct]?.s === 1;
     if (fresh || credited > 0 || struck || (known && now - (this._raidSavedAt.get(id) ?? 0) >= RAID_SAVE_MS)) await this._raidSave(led, now);

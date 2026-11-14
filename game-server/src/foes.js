@@ -617,7 +617,9 @@ export class RoomFoes {
     f.killedMs = nowMs;
     this.spells.fell(f);
     if (seat) this.vitals.killed(seat, nowMs);
-    tellKill(seat, f);
+    tellKill(seat, f, false, nowMs);
+    // a world event's foe that no seat's blow felled is still one of the event's dead
+    if (!seat && f.evt && f.askSeat?.left !== true) tellKill(f.askSeat, f, true, nowMs);
     this.loot.fell(f, nowMs);
     return d;
   }
