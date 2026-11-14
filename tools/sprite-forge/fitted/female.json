@@ -3712,7 +3712,15 @@
   ]
  },
  "cast": {
-  "b02f8c804e0f": []
+  "b02f8c804e0f": [
+   "boots",
+   "formal_cloak_hooded_plated",
+   "formal_eodoric_drape",
+   "mage_belt",
+   "mage_gloves",
+   "open_tunic",
+   "priestess_robes_drape"
+  ]
  },
  "charm": {
   "36530c59e27e": [
@@ -10601,14 +10609,12 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -10712,7 +10718,6 @@
    "mace_silver",
    "mace_steel",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -10751,7 +10756,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
@@ -10991,7 +10995,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "dbe018189fec": []
+  "dbe018189fec": [
+   "formal_cloak_hooded_plated",
+   "formal_eodoric_drape",
+   "mage_gloves",
+   "priestess_robes_drape"
+  ]
  },
  "hurt_bow": {
   "3a79c1999eec": [
@@ -11386,7 +11395,12 @@
   ]
  },
  "hurt_staff": {
-  "4615f7e769f2": [],
+  "4615f7e769f2": [
+   "formal_cloak_hooded_plated",
+   "formal_eodoric_drape",
+   "mage_gloves",
+   "priestess_robes_drape"
+  ],
   "c4515ae81747": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -11493,14 +11507,12 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -11594,7 +11606,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -11631,7 +11642,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -13111,14 +13121,12 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -13222,7 +13230,6 @@
    "mace_silver",
    "mace_steel",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -13259,7 +13266,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
@@ -13507,7 +13513,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c4804f800aa5": []
+  "c4804f800aa5": [
+   "formal_cloak_hooded_plated",
+   "formal_eodoric_drape",
+   "mage_gloves",
+   "priestess_robes_drape"
+  ]
  },
  "kneel": {
   "e72cb15ce9af": [
@@ -17958,7 +17969,12 @@
   ]
  },
  "run": {
-  "30bc6e933383": [],
+  "30bc6e933383": [
+   "formal_cloak_hooded_plated",
+   "formal_eodoric_drape",
+   "mage_gloves",
+   "priestess_robes_drape"
+  ],
   "b904bbde61c4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18096,14 +18112,12 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -18207,7 +18221,6 @@
    "mace_silver",
    "mace_steel",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -18244,7 +18257,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
