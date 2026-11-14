@@ -291,8 +291,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const heldSwings = heldSwingsFromEnv(process.env.GS_HELD_SWINGS);
   const rise = riseFromEnv(process.env.GS_RISE);
   setup.declared = declaredFromEnv(process.env.GS_DECLARED);
-  // GS_MEMORY: the rooms' dead and loot are kept on disk under GS_FEED_DIR, so a restart forgets none (roomMemory.js)
-  if (memoryFromEnv(process.env.GS_MEMORY) === 'on' && process.env.GS_FEED_DIR) setup.memory = `${process.env.GS_FEED_DIR}/rooms`;
+  // GS_MEMORY=on: the rooms' dead and loot, the carries and the stock are kept on disk under GS_FEED_DIR, so a restart
+  // forgets none (roomMemory.js, carryMemory.js, stockKeep.js)
+  const remembers = memoryFromEnv(process.env.GS_MEMORY) === 'on';
+  if (remembers && process.env.GS_FEED_DIR) setup.memory = `${process.env.GS_FEED_DIR}/rooms`;
+  if (remembers && !process.env.GS_FEED_DIR) console.log('game server: GS_MEMORY=on keeps nothing without GS_FEED_DIR');
   // GS_GRANTS: whether a marked foe a page asks for must stand on the relay's spawn grant, read with GS_SPAWN_KEY
   const spawnGrants = spawnGrantsFromEnv(process.env.GS_GRANTS, process.env.GS_SPAWN_KEY, console.log);
   // GS_GRANT_KEY signs what the rooms grant for the account service; with none, nothing is sent and saves judge as before

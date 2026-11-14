@@ -161,7 +161,7 @@ export function judgeWorkersFromEnv(raw) {
 export async function judgeFromEnv(env, { log = console.log, url = null } = {}) {
   const key = env.GS_JUDGE_KEY ?? '';
   if (key === '') return null;
-  // the stock is kept under GS_FEED_DIR beside the rooms, unless GS_MEMORY is off (roomMemory.js)
+  // under GS_MEMORY=on the stock is kept under GS_FEED_DIR beside the rooms (roomMemory.js)
   const stockDir = memoryFromEnv(env.GS_MEMORY) === 'on' && env.GS_FEED_DIR ? `${env.GS_FEED_DIR}/stock` : null;
   const judge = await createActJudge({ key, port: judgePortFromEnv(env.GS_JUDGE_PORT), workers: judgeWorkersFromEnv(env.GS_JUDGE_WORKERS), arena2: env.ARENA2_PATH || null, log, stockDir });
   const chapters = url ? await chapterPullFromEnv(env, { url, log, post: (wire) => judge.post('chapters', wire) }) : null;

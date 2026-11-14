@@ -207,3 +207,12 @@ test("beta stack: the front believes a bot's own address from each load box the 
   assert.match(two.stdout, /header X-DFO-Load-Key \{\$DFO_LOAD_KEY\}/, 'and the key is still asked of each');
   assert.match(front('192.0.2.1').stdout, /remote_ip 192\.0\.2\.1\n/, 'one box as it always was');
 });
+
+test('beta stack: whether a restart of the game server forgets nothing is written into its file only when the caller names it, and the game server keeps it under the feeds\' folder', () => {
+  assert.ok(script.split('\n').includes('GS_MEMORY=${GS_MEMORY:-}'), 'unset unless the caller says');
+  assert.ok(script.split('\n').includes("case \"$GS_MEMORY\" in '' | off | on) ;; *) echo \"GS_MEMORY is off or on, not $GS_MEMORY\"; exit 1 ;; esac"));
+  assert.match(script, /\nif \[ -n "\$GS_MEMORY" \]; then\n {2}sudo -u dfo -H env GS_MEMORY="\$GS_MEMORY" bash -euo pipefail -c 'sed -i "\/\^GS_MEMORY=\/d" \/srv\/dfo\/beta\/secrets\/gs\.env; printf "GS_MEMORY=%s\\n" "\$GS_MEMORY" >> \/srv\/dfo\/beta\/secrets\/gs\.env'\nfi\n/);
+  // the game server's unit names the folder its memory goes under, and reads its file for the word
+  assert.ok(script.split('\n').includes('Environment=GS_FEED_DIR=$BETA/state/gs-feed'));
+  assert.ok(script.split('\n').includes('EnvironmentFile=$BETA/secrets/gs.env'));
+});

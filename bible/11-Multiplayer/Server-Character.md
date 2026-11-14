@@ -1009,13 +1009,21 @@ neither flagged nor logged, and it gives nothing.
 What a place holds is rolled by the game server with the game's own code (`src/net/realm/stockBook.js`,
 `game-server/src/stock.js`, `stockRolls.js`), on dice seeded by the list's name. A page asks its home with a `roll`
 frame. The home adds the seat the relay told, the character and its level, and asks the stock on the judge's door.
-A piece that arrives in a pack is the character's once the stock gives it up (`server/src/homeStock.js`). Nothing
-is written: a restart stocks every place anew.
+A piece that arrives in a pack is the character's once the stock gives it up (`server/src/homeStock.js`). Under
+`GS_MEMORY=on` the stock is kept on disk (Over a restart); with it off, a restart stocks every place anew.
 
 **Each character's copy.** A shop's shelf and a stranger's cupboard are rolled once a day on the place's own dice,
 at the asking character's level and gender (`copiedSource`). Each character is handed its own copy of that roll, as
 each page once stocked its own. A piece bought or taken leaves that character's copy alone; nobody else's shelf
 changes. A copy keeps only its counts beside the roll, so a crowded shop stays light.
+
+**Over a restart.** Under `GS_MEMORY=on` the stock keeps each list in `GS_FEED_DIR/stock`
+(`game-server/src/stockKeep.js`): a roll whole, and a character's copy as its counts beside the roll it copies. A
+list is written when it is rolled and each time it gives a piece up, in batches `STOCK_KEEP_MS` apart on the
+judge's thread, and the stop writes what waits. A file holds one sky day's lists, and goes once that day is two
+days past. A start reads today's and yesterday's, the last line of each list standing. So a piece taken stays gone,
+and a piece the page showed before the restart is still there to buy. A town's yards keep nothing: they never sell
+out. A line that does not read is left out, and the start's one line says how many.
 
 **Bought at the door.** A piece bought just before the character steps out reaches the home after the relay told
 the leave. Its home keeps the buildings the character left in the last `STOCK_LEFT_MS` (`server/src/homeLeftRooms.js`).
@@ -1427,6 +1435,9 @@ server's count of every slot (The skills the server keeps). The measure is read 
   replay's run and jump, the events from a room worker, the credit, the carries and the held uses.
 - `test/server/gameserver_carries.test.js` - the carries on the wall clock, a worker's take and hand-back, a left
   seat that holds none, a join that waits for them, a stuck or lost worker, and a reseat across two real workers.
+- `game-server/src/stockKeep.js` - `openStockKeep`: the places' stock on disk, a file a sky day.
+  `test/server/gameserver_stockkeep.test.js` - arrows and a bow a page showed before a restart, bought after it; a
+  cupboard's taken piece not given again, the rest and another character's copy whole; a torn file and a day past.
 - `test/server/gameserver_challenge.test.js` - a served foe's tier past 100, against a page copy the page scaled.
 - `test/server/gameserver_picks.test.js` - a lock once a character in a room's life, the room's own relock, the
   snaps and their bound, a chest's pick, and a reseat that counts nothing again. `test/scenes/gspick_host.test.js` -

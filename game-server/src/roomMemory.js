@@ -323,9 +323,9 @@ export function openRoomMemory({ dir, gen, index, fs = nodeFs, clock = Date.now,
 }
 /** @typedef {ReturnType<typeof openRoomMemory>} RoomMemory */
 
-/** GS_MEMORY as whether the rooms are kept on disk, `on` when it is unset; another value stops the start. */
+/** GS_MEMORY as whether the rooms are kept on disk, `off` when it is unset; another value stops the start. */
 export function memoryFromEnv(raw) {
-  if (raw == null || raw === '') return 'on';
+  if (raw == null || raw === '') return 'off';
   if (!MEMORY_MODES.includes(raw)) throw new Error(`GS_MEMORY must be one of ${MEMORY_MODES.join(', ')}: ${raw}`);
   return raw;
 }

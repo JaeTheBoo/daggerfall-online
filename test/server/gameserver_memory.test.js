@@ -49,7 +49,10 @@ test('room memory: a missing folder starts clean with one line, and a torn file 
   assert.doesNotThrow(() => prepareRoomMemory(dir, { count: 1, slotOf: () => 0, log: (l) => lines.push(l) }));
   assert.equal(lines.length, 1);
   assert.match(lines[0], /^room memory: 0 rooms kept from the last run, 2 lines that did not read left out/);
-  assert.equal(memoryFromEnv(undefined), 'on');
+  // unset is off, as the server was: the deploy names it on
+  assert.equal(memoryFromEnv(undefined), 'off');
+  assert.equal(memoryFromEnv(''), 'off');
+  assert.equal(memoryFromEnv('on'), 'on');
   assert.equal(memoryFromEnv('off'), 'off');
   assert.throws(() => memoryFromEnv('yes'), /GS_MEMORY must be one of on, off/);
 });
