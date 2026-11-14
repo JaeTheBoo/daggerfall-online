@@ -38,7 +38,8 @@ behind, tiers found are kept quietly and not told, so the first hours do not flo
 
 Each quarter hour, in a firing of their own (`cron.js` CRON_RANKS, RANK_JOBS; `ranks.js` rankHour), never in the
 hour's firing of thirty jobs at minute 41. Tiers are found in one statement a track however many are due
-(`findTiers`); then roles are given, tiers told and the board kept. Each step runs on its own: one the database or
+(`findTiers`, the hours read by their index, `0224_players_played_idx.sql`). Roles are given first, for the tiers
+found by the firings before, then tiers found, told and the board kept. Each step runs on its own: one the database or
 Discord refuses never keeps the others from running, its words are kept in `discord_state` ('rank_error'), and the
 firing is counted failed in the clock's metrics:
 

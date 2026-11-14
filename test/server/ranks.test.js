@@ -274,6 +274,8 @@ test('RANKS: their own firing runs them - sales counted, tiers found and told, r
   await rankHour({ ...r.ctx(), fetchFn: d.fetchFn }, r.env, d.fetchFn);
   assert.equal(r.tier(p.id, 'market').tier, 1);
   assert.equal(r.tier(p.id, 'market').told, 1, 'live - nothing old to catch up - so told');
+  assert.equal(r.raw.prepare('SELECT COUNT(*) AS n FROM rank_roles').get().n, 0, 'roles come first, for the tiers found before');
+  await rankHour({ ...r.ctx(), fetchFn: d.fetchFn }, r.env, d.fetchFn);
   assert.match(JSON.stringify(d.called('POST', `/channels/${MARKET}/messages`).map((c) => c.payload)), /Orla\*\* reached \*\*Peddler/);
   assert.equal(r.raw.prepare('SELECT COUNT(*) AS n FROM rank_roles').get().n, 1);
   assert.deepEqual(RANK_JOBS.map(([name]) => name), ['ranks'], 'a firing of their own');
@@ -286,16 +288,20 @@ test('RANKS: their own firing runs them - sales counted, tiers found and told, r
   assert.equal(r2.tier(q.id, 'market'), undefined);
 });
 
-test('RANKS: a backlog never starves the roles and the board - sixty players past a tier at launch are found in three statements, and the first firing gives RANK_ROLES_MAX roles and pins the board (mutants: a statement a player, the ranks in the PDA\'s share)', async () => {
+test('RANKS: a backlog never starves the roles and the board - sixty players past a tier at launch are found in three statements, its first firing pins the board and the next gives RANK_ROLES_MAX roles (mutants: a statement a player, the ranks in the PDA\'s share)', async () => {
   const r = await stand();
   const players = [];
   for (let i = 0; i < 60; i++) players.push(await r.linked(`Rank${i}`));
   for (const p of players) r.played(p.id, 30);
   const ctx = r.ctx();
   let asked = 0;
-  const counted = { ...ctx, db: { prepare: (/** @type {string} */ sql) => (asked++, ctx.db.prepare(sql)), batch: (/** @type {any[]} */ b) => ctx.db.batch(b) } };
+  /** @type {string[]} */
+  const sqls = [];
+  const counted = { ...ctx, db: { prepare: (/** @type {string} */ sql) => (asked++, sqls.push(sql), ctx.db.prepare(sql)), batch: (/** @type {any[]} */ b) => ctx.db.batch(b) } };
   assert.equal(await findTiers(counted, r.env, false), 60);
   assert.equal(asked, 3, 'one statement a track and the rows\' words, however many');
+  const plan = r.raw.prepare(`EXPLAIN QUERY PLAN ${sqls.find((q) => q.includes("'activity'"))}`).all(90_000, 360_000, 1_080_000, 2000, r.nowS(), 1).map((x) => x.detail).join(' | ');
+  assert.match(plan, /idx_players_played/, 'the hours read by their index (0224), never every player row');
   r.raw.prepare('DELETE FROM rank_tiers').run();
   r.raw.prepare("UPDATE players SET rank_tiers = ''").run();
   const d = fakeDiscord({ [`GET /guilds/${GUILD}/roles`]: [] });
@@ -304,12 +310,14 @@ test('RANKS: a backlog never starves the roles and the board - sixty players pas
   try {
     const out = await runCron(r.env, { cron: CRON_RANKS, nowS: r.nowS() });
     assert.ok(out.find((o) => o.name === 'ranks')?.ok);
+    assert.equal(d.called('PUT', `/channels/${MARKET}/pins/`).length, 1, 'the board pinned the first firing');
+    const next = await runCron(r.env, { cron: CRON_RANKS, nowS: r.nowS() + 900 });
+    assert.ok(next.find((o) => o.name === 'ranks')?.ok);
   } finally {
     globalThis.fetch = real;
   }
   assert.equal(r.raw.prepare("SELECT COUNT(*) AS n FROM rank_tiers WHERE track = 'activity'").get().n, 60);
-  assert.equal(d.calls.filter((c) => c.method === 'PUT' && c.path.includes('/roles/')).length, RANK_ROLES_MAX, 'the first hour');
-  assert.equal(d.called('PUT', `/channels/${MARKET}/pins/`).length, 1, 'the board pinned the first hour');
+  assert.equal(d.calls.filter((c) => c.method === 'PUT' && c.path.includes('/roles/')).length, RANK_ROLES_MAX, 'the next firing');
 });
 
 test('RANKS: a step refused never keeps the others from running - roles are given though the count fails, the failure kept in discord_state and the firing reported failed (mutants: one try for the hour, the error unkept)', async () => {
@@ -329,6 +337,7 @@ test('RANKS: Discord refusing the tier roles is said - its status and code in th
   const r = await stand();
   const p = await r.linked('Ula');
   r.played(p.id, 30);
+  await findTiers(r.ctx(), r.env, false);
   const d = fakeDiscord({ [`GET /guilds/${GUILD}/roles`]: { status: 403, json: { message: 'Missing Access', code: 50001 } } });
   await assert.rejects(rankHour({ ...r.ctx(), fetchFn: d.fetchFn }, r.env, d.fetchFn), /roles: Discord refused the server's roles \(403 50001\)/);
   assert.match(r.raw.prepare("SELECT value FROM discord_state WHERE key = 'rank_error'").get().value, /403 50001/);

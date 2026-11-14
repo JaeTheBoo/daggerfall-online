@@ -368,17 +368,18 @@ export async function keepBoard(ctx, env, fetchFn) {
 }
 
 /**
- * The hour's ranks: tiers found, roles given, tiers told and the board kept, each step on its own, so one the database
- * or Discord refuses never keeps the others from running. Roles come straight after the tiers. A step's failure is kept
- * in discord_state ('rank_error', its step and words) and the hour still fails, so the clock's metrics count it.
+ * The ranks' firing: roles given, tiers found, tiers told and the board kept, each step on its own, so one the database
+ * or Discord refuses never keeps the others from running. Roles come first, before the firing's heaviest read, for the
+ * tiers found by the firings before. A step's failure is kept in discord_state ('rank_error', its step and words) and
+ * the firing still fails, so the clock's metrics count it.
  * @param {{ db: any, nowS: number, budget?: () => boolean }} ctx @param {any} env @param {any} fetchFn
  */
 export async function rankHour(ctx, env, fetchFn) {
   const more = () => typeof ctx.budget !== 'function' || ctx.budget();
   /** @type {Array<[string, () => Promise<number>]>} */
   const steps = [
-    ['tiers', async () => findTiers(ctx, env, await countSales(ctx))],
     ['roles', () => giveRoles(ctx, env, fetchFn)],
+    ['tiers', async () => findTiers(ctx, env, await countSales(ctx))],
     ['told', () => tellTiers(ctx, env, fetchFn)],
     ['board', () => keepBoard(ctx, env, fetchFn)],
   ];
