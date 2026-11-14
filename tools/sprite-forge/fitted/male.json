@@ -3645,10 +3645,25 @@
  },
  "cast": {
   "3a14bdcde2af": [
+   "boots_mithril",
    "casual_dress",
+   "cuirass_knights",
    "eodoric",
+   "face_chain",
    "formal_cloak_drape",
-   "loincloth_long"
+   "gauntlets_dwarven",
+   "greaves_orcish",
+   "loincloth_long",
+   "pauldrons_brotherhood",
+   "sheath_bow_short_silver",
+   "sheath_crossbow_dwarven_kite",
+   "sheath_crossbow_steel",
+   "sheath_crossbow_steel_round",
+   "sheath_dagger_elven",
+   "sheath_pistolet_l",
+   "sheath_staff_adamantium",
+   "slung_shield_buckler_orcish",
+   "under_silver"
   ]
  },
  "charm": {
@@ -4549,7 +4564,12 @@
  "crouch": {},
  "crouch_idle": {
   "3bc6cf8d38e3": [
-   "formal_cloak_drape"
+   "formal_cloak_drape",
+   "gauntlets_dwarven",
+   "mace_iron_l",
+   "scabbard_dagger_ebony",
+   "sheath_dagger_elven",
+   "sheath_pistolet_l"
   ],
   "b7c211ab252a": [
    "anticlere_surcoat",
@@ -4705,7 +4725,6 @@
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
-   "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
@@ -4844,7 +4863,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
@@ -4921,7 +4939,6 @@
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
-   "sheath_dagger_elven",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron",
    "sheath_dagger_iron_l",
@@ -4937,7 +4954,6 @@
    "sheath_pistolet",
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
-   "sheath_pistolet_l",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
@@ -5233,7 +5249,6 @@
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
-   "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
@@ -5372,7 +5387,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
@@ -5449,7 +5463,6 @@
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
-   "sheath_dagger_elven",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron",
    "sheath_dagger_iron_l",
@@ -5465,7 +5478,6 @@
    "sheath_pistolet",
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
-   "sheath_pistolet_l",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
@@ -5606,7 +5618,12 @@
    "wrap_plated"
   ],
   "dc5e78406fe3": [
-   "formal_cloak_drape"
+   "formal_cloak_drape",
+   "gauntlets_dwarven",
+   "mace_iron_l",
+   "scabbard_dagger_ebony",
+   "sheath_dagger_elven",
+   "sheath_pistolet_l"
   ]
  },
  "dance": {
@@ -10445,7 +10462,6 @@
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
-   "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
@@ -10586,7 +10602,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
@@ -10664,7 +10679,6 @@
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
-   "sheath_dagger_elven",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron",
    "sheath_dagger_iron_l",
@@ -10812,7 +10826,10 @@
    "wrap_plated"
   ],
   "9af2daff6bd5": [
-   "formal_cloak_drape"
+   "formal_cloak_drape",
+   "gauntlets_dwarven",
+   "scabbard_dagger_ebony",
+   "sheath_dagger_elven"
   ]
  },
  "hurt_bow": {
@@ -11099,6 +11116,7 @@
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
+   "sheath_dagger_elven",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
@@ -11325,7 +11343,6 @@
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
-   "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
@@ -11507,7 +11524,8 @@
    "wrap_plated"
   ],
   "61c35fddce1a": [
-   "formal_cloak_drape"
+   "formal_cloak_drape",
+   "gauntlets_dwarven"
   ]
  },
  "idle": {
@@ -12313,6 +12331,7 @@
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
+   "sheath_dagger_elven",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
@@ -12764,7 +12783,12 @@
  },
  "jump": {
   "9f690b1c6519": [
-   "formal_cloak_drape"
+   "formal_cloak_drape",
+   "gauntlets_dwarven",
+   "mace_iron_l",
+   "scabbard_dagger_ebony",
+   "sheath_dagger_elven",
+   "sheath_pistolet_l"
   ],
   "eb958f774ad1": [
    "anticlere_surcoat",
@@ -12920,7 +12944,6 @@
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
-   "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
@@ -13059,7 +13082,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
@@ -13136,7 +13158,6 @@
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
-   "sheath_dagger_elven",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron",
    "sheath_dagger_iron_l",
@@ -13152,7 +13173,6 @@
    "sheath_pistolet",
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
-   "sheath_pistolet_l",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
@@ -17659,7 +17679,12 @@
  },
  "run": {
   "4bbb666f31da": [
-   "formal_cloak_drape"
+   "formal_cloak_drape",
+   "gauntlets_dwarven",
+   "mace_iron_l",
+   "scabbard_dagger_ebony",
+   "sheath_dagger_elven",
+   "sheath_pistolet_l"
   ],
   "738274711a35": [
    "anticlere_surcoat",
@@ -17815,7 +17840,6 @@
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
-   "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
@@ -17954,7 +17978,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
@@ -18031,7 +18054,6 @@
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
-   "sheath_dagger_elven",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron",
    "sheath_dagger_iron_l",
@@ -18047,7 +18069,6 @@
    "sheath_pistolet",
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
-   "sheath_pistolet_l",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
@@ -20527,7 +20548,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -20566,7 +20586,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -20583,7 +20602,6 @@
    "dagger_mithril",
    "dagger_orcish",
    "dagger_silver",
-   "dagger_steel",
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
@@ -20599,7 +20617,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -20637,7 +20654,6 @@
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
-   "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
@@ -20663,7 +20679,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -20735,7 +20750,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -20774,7 +20788,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
@@ -20803,7 +20816,6 @@
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
-   "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -20857,7 +20869,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -20867,10 +20878,21 @@
    "wrap_plated"
   ],
   "fe591c07ea2a": [
+   "boots_mithril",
    "casual_dress",
+   "cuirass_knights",
+   "dagger_steel",
    "eodoric",
+   "face_chain",
    "formal_cloak_drape",
-   "loincloth_long"
+   "gauntlets_dwarven",
+   "greaves_orcish",
+   "loincloth_long",
+   "mace_iron_l",
+   "pauldrons_brotherhood",
+   "scabbard_dagger_ebony",
+   "sheath_pistolet_l",
+   "under_silver"
   ]
  },
  "twinmarch": {
@@ -21090,6 +21112,7 @@
    "mace_ebony",
    "mace_elven",
    "mace_iron",
+   "mace_iron_l",
    "mace_mithril",
    "mace_orcish",
    "mace_silver",
@@ -21241,10 +21264,21 @@
  },
  "twinslash": {
   "7e0401a6f902": [
+   "boots_mithril",
    "casual_dress",
+   "cuirass_knights",
+   "dagger_steel",
    "eodoric",
+   "face_chain",
    "formal_cloak_drape",
-   "loincloth_long"
+   "gauntlets_dwarven",
+   "greaves_orcish",
+   "loincloth_long",
+   "mace_iron_l",
+   "pauldrons_brotherhood",
+   "scabbard_dagger_ebony",
+   "sheath_pistolet_l",
+   "under_silver"
   ],
   "a3475be45f7d": [
    "anticlere_surcoat",
@@ -21267,7 +21301,6 @@
    "boots_laced",
    "boots_leather",
    "boots_mages",
-   "boots_mithril",
    "boots_orcish",
    "boots_silver",
    "boots_steel",
@@ -21306,7 +21339,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -21323,7 +21355,6 @@
    "dagger_mithril",
    "dagger_orcish",
    "dagger_silver",
-   "dagger_steel",
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
@@ -21339,7 +21370,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -21377,7 +21407,6 @@
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
-   "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
@@ -21403,7 +21432,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -21475,7 +21503,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -21514,7 +21541,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
-   "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
@@ -21543,7 +21569,6 @@
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
-   "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -21597,7 +21622,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -22853,6 +22877,7 @@
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
+   "sheath_dagger_elven",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
