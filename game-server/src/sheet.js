@@ -12,6 +12,7 @@ import { SKILLS } from '../../src/systems/skills.js';
 import { LEVEL_CAP } from '../../src/systems/levelCap.js';
 import { armsTop, armsOk, siegeIsBow } from '../../src/net/siege/siegeRef.js';
 import { readGsSheet, GS_SHEET_STATS } from '../../src/net/gsSheet.js';
+import { wearLayer, layerLevel } from './seatLayer.js';
 
 /**
  * The most material a claimed weapon stands at. The token signs the pack's best reach, not its material: Steel and
@@ -123,11 +124,14 @@ function standNoRecord(seat, { who, hello, refused, log }) {
 export function standSheet(seat, { who, hello, read, log }) {
   // The species of the record's companions, whose blows the server rolls (allyBlows.js). A seat with none has none.
   seat.companions = read?.record?.companions ?? null;
+  // The Renown its token signs: the online layer's health and magicka are laid on the record's sheet by it.
+  seat.renown = layerLevel(who);
   if (read?.record?.sheet) {
     seat.sheet = read.record.sheet;
     seat.sheetFrom = 'record';
     seat.stock = false;
   } else standNoRecord(seat, { who, hello, refused: !!read?.refused, log });
+  wearLayer(seat);
   read?.late?.then((answer) => {
     if (!answer || seat.left) return;
     const sheet = answer.record?.sheet;
@@ -136,6 +140,7 @@ export function standSheet(seat, { who, hello, read, log }) {
       seat.sheetFrom = 'record';
       seat.stock = false;
       seat.companions = answer.record.companions ?? null;
+      wearLayer(seat);
       log(`sheet: ${seat.name}'s record came after the welcome and is its sheet now`);
     } else if (!sheet && answer.refused) standNoRecord(seat, { who, hello, refused: true, log });
   });

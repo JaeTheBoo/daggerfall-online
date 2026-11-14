@@ -1,0 +1,35 @@
+// The play tour, the server's sheet: the character the server rolls and counts is the character its page plays.
+// Each scenario stands a bot on a real game server in this process (tools/lib/playStage.mjs) as a page of that
+// character plays online, and reads the server's own copy of it: the health and magicka it allows, the powers its
+// rolls read. What must hold for an honest player is checked after every tick and at each scenario's end.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { HOLD, CELL, CELL_HOME } from '../../tools/lib/playStage.mjs';
+import { staged, skip, story, honest } from '../../tools/lib/playTour.mjs';
+
+/** The server's count of a bot and what the bot's page shows, side by side. */
+function side(stage, bot) {
+  const seat = stage.seat(bot);
+  const L = seat?.vitals;
+  return { room: bot.room, max: L?.max, hp: L?.hp, pageMax: bot.entity.maxHealth, pageHp: Math.floor(bot.entity.health), mm: seat?.sheet?.maxMagicka, pageMm: bot.entity.maxMagicka };
+}
+
+test('play tour: a Renown 10 fighter whose rolls fell under its level’s floor walks through three rooms at full health, and the server allows the health and magicka its page shows', { skip, timeout: 120_000 }, async (t) => {
+  const stage = await staged(t);
+  // its stored maximum is under what its class and level hold online: the floor and Renown's share lie over it
+  const bot = await stage.enter({ name: 'Brakka', room: HOLD, character: { kind: 'fighter', level: 10, health: 60, renown: 10 } });
+  assert.ok(bot.entity.maxHealth > 60 + 27, `the page wears the online layer: ${bot.entity.maxHealth}`);
+  const seen = [];
+  for (const [room, home] of [[HOLD, null], [CELL, CELL_HOME], [HOLD, null]]) {
+    if (room !== bot.room) await stage.move(bot, room, home ? { home } : {});
+    await stage.until(() => bot.reported && stage.seat(bot)?.vitals?.heard, 60);
+    await stage.tick(10);
+    seen.push(side(stage, bot));
+  }
+  for (const s of seen) {
+    assert.equal(s.max, s.pageMax, `the server allows the most health the page shows in ${s.room}: ${JSON.stringify(s)}\n${story(stage, bot)}`);
+    assert.equal(s.hp, s.pageHp, `and counts the page's full health in ${s.room}: ${JSON.stringify(s)}`);
+    assert.equal(s.mm, s.pageMm, `its sheet holds the most magicka the page shows in ${s.room}: ${JSON.stringify(s)}`);
+  }
+  honest(t, stage);
+});

@@ -4,6 +4,7 @@
 // batch is weighed on one sheet, sent before the read or after it, and the home tells which by its time
 // (src/net/realm/ownRead.js). A new sheet counts the seat's rounds afresh (shots.js), as a late record does.
 import { sendUses, heldTallied } from './seatEvents.js';
+import { wearLayer } from './seatLayer.js';
 
 /**
  * Reads the record of `seat` again for the home that named it by its nonce `nonce`. Only a seat that plays a realm
@@ -30,6 +31,8 @@ export async function rereadSeat(seat, nonce, { seatOf, clock = () => performanc
   if (moved) {
     seat.sheet = sheet;
     seat.companions = read.companions ?? null;
+    // the new sheet wears the online layer the old one wore
+    wearLayer(seat);
   }
   heldTallied(seat, clock());
   return moved;

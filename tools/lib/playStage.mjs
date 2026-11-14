@@ -37,6 +37,7 @@ import { armsTop } from '../../src/net/siege/siegeRef.js';
 import { STAT_DEFAULT, buildCustomCareer, difficultyPoints } from '../../src/systems/customClass.js';
 import { advDisAdjustment, parseCareerData } from '../../src/systems/specialAdvantages.js';
 import { STAT_KEYS_ORDER } from '../../src/systems/chargen.js';
+import { setRenownLayer } from '../../src/systems/renownLayer.js';
 import { lawfulBirth, FIGHTER_SKILLS } from './lawfulBirth.mjs';
 import { PlayBot, seededRolls } from './playBot.mjs';
 import { kindEntity, kindSaveOf } from './playKinds.mjs';
@@ -267,6 +268,8 @@ export async function openStage({ arena2, heldSwings = 'server', foeSpells = 'se
       saves.set(ci, save);
       // the bot's page restores the same save, into a sheet of its own
       const mine = (await recordStats(save, { arena2 })).sheet;
+      // online, a page lays its Renown's layer over the save's maximums: the health and magicka it shows and reports
+      if (character.renown) setRenownLayer(mine, character.renown);
       const cell = isCellRoom(room);
       const { level, ground, turn, start } = await pageOf(room);
       const live = motorStats(mine);

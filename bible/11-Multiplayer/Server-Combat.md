@@ -144,6 +144,13 @@ read, and the kept record may be older than the realm's. A read the hello stoppe
 `SEAT_LATE_MS`. When a new record comes, it becomes the seat's sheet. When a refusal comes, the seat stands as a
 refused read does.
 
+**The online layer.** A record's sheet wears the layer its page lays over the save's maximums online
+(`src/systems/renownLayer.js`): Renown's health and magicka at the Renown the token signs (`lv`), and the level's
+floor of health from the record's class, level and Endurance (`src/systems/levelEven.js`).
+`game-server/src/seatLayer.js` `wearLayer` lays it at the welcome, on a record that comes late, and on a sheet read
+again (`seatReread.js`). So the most health and magicka the server allows a seat is what its page shows. A token
+that signs no Renown lays none, as its page is then offline. A sheet with no record wears none.
+
 **A seat with no record.** A seat has none when:
 
 - its token names no realm character in play (`rc` is not 1): one the realm does not hold, one not in play, or
@@ -160,8 +167,8 @@ level, to 100 (`skillsLevel`). Its Strength, Agility and Luck are 50 and its oth
 Endurance among them, and it wears no armour. The level is the token's `cl`, but only beside its `wa`
 (`sheetLevel`). The judge writes both at one checkpoint, so `cl` is then the level it trusts. Before a judged
 checkpoint, `cl` is the level the client gave at the character's birth, so the seat stands at level 1. So does a
-token with no `cl`. The token's `lv` is the character's Renown, not its level, so neither the sheet nor the roster
-reads it.
+token with no `cl`. The token's `lv` is the character's Renown, not its level, so neither the raised sheet nor the
+roster reads it.
 
 **A refused read.** A judged character (`rc` 1 with a `wa`) whose read the service refuses stands on the stock sheet:
 level 1, bare hands, every skill 30 and the stock attributes. Its claim is not read. The judge signs `wa` only beside
@@ -425,7 +432,8 @@ otherwise, and writes it into the game server's unit file. A server started with
 (`vitalsFromEnv`). `measure` is for a local check: an honest player's leave line names no rise past the credit and
 no claim past the record (Measuring, below).
 
-**The start.** A count starts full, at the record's maximum health. Each level the token signs past the record adds
+**The start.** A count starts full, at the record's maximum health with the online layer on it (The seat's sheet,
+above). Each level the token signs past the record adds
 `VIT_HEALTH_PER_LEVEL`, the best body's health a level (`healthCapAt`). A seat with no record gets `healthCapAt` at
 its signed level. A count starts with its bank full: a credit of `VIT_PVE.bank` of its maximum. The first report
 after a join rises no higher than the start.
@@ -1993,6 +2001,7 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   reached, and hands a late answer in.
 - `game-server/src/sheet.js` - `standSheet`, the seat's sheet at its welcome and an answer that comes after it;
   `sheetLevel`, `raisedSheet` and `claimedSheet` for a seat with no record, and the stock sheet for a refused one.
+- `game-server/src/seatLayer.js` - `wearLayer`: the online layer's health and magicka on a record's sheet.
 - `src/net/gsSheet.js` - the hello's `sheet`: `gsSheetOf`, the client's claim, and `readGsSheet`.
 - `src/net/gsWire.js` - `readGsHit`, `readGsAlly`, `readGsHarm`, `readGsRest`, `readGsShot`, `readGsCast`,
   `readGsGift`, `readGsReflect`, `readGsGain`, `readGsVit`, `readGsVitDown`, `readGsClaim`, `readGsLoot`,
@@ -2098,6 +2107,10 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   character the realm does not hold, or an expired one, closed.
 - `test/server/gameserver_workerlevel.test.js` - a room worker stands the roster of a seat with no record at the
   level its token signs: `cl` beside `wa`, never `lv`.
+- `test/server/gameserver_seatlayer.test.js` - the online layer at the welcome, late and read again, and none
+  without Renown or a record.
+- `test/tooling/playtour_sheet.test.js` - the server's sheet as its page plays it: the health and magicka allowed
+  through three rooms.
 - `test/server/gameserver_sheet.test.js` - the level, the raised sheet and each hold on a claim, Iron and a bow's
   arms among them; a record over a claim; a kept record only while the service is not reached; the newer of two
   saves read; a late answer of the same save, and a late record over a socket; a refused judged read on the stock
@@ -2264,7 +2277,8 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - **A foe's Transfer.** A foe's Transfer spell on a player gives the foe nothing back: the client lands it with no
   door to the server's foe.
 - **The sky, Renown and the sets.** The Firmament's tree, Renown and the sigil sets' state are kept in the client's
-  modules, not in the record. So the server rolls a record with none of them.
+  modules, not in the record. So the server rolls a record with none of them, but for the online layer's health and
+  magicka (The seat's sheet).
 - **Powers with memory.** A power that keeps a stack, a count, a mark or a recovery in its module, with no seat
   memory, is the local player's alone (`servedRecord`). These are Flow, First Blood, the Toll, the Undertow, the
   Broadside's mark and the moon's night, and each power that answers a blow taken, a kill, a round or a hurt. So no
@@ -2425,7 +2439,8 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   spell. Under `server` the landing is the server's, and a ward it does not see keeps nothing off: the Hierophant's
   Sanctify, a path's rider the page lands on its player (`arcanePowers.js` `selfRider`). A held foe's cast is its
   page's under both.
-- **A live maximum.** A maximum raised since the save is held to the record's at the first report after a join.
+- **A live maximum.** A maximum raised since the save is held to the record's at the first report after a join. A
+  Renown level gained in a room raises the page's maximum there, and the server's only in the next room.
 - **A rejoin after a death.** A client that joins again after the server called its death comes back at half its
   maximum in the same room, and skips the respawn's walk.
 - **What fills magicka, and fatigue,** are only counted. A rise past what the server sees is logged, not cut,

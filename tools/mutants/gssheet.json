@@ -1,0 +1,49 @@
+[
+  {
+    "name": "GSSHEET-1-a-record-sheet-wears-no-layer",
+    "file": "game-server/src/seatLayer.js",
+    "old": "  setRenownLayer(sheet, Number.isSafeInteger(seat.renown) ? seat.renown : null);",
+    "new": "  setRenownLayer(sheet, null);",
+    "tests": [
+      "test/server/gameserver_seatlayer.test.js",
+      "test/tooling/playtour_sheet.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-1-the-welcome-lays-no-layer",
+    "file": "game-server/src/sheet.js",
+    "old": "  } else standNoRecord(seat, { who, hello, refused: !!read?.refused, log });\n  wearLayer(seat);",
+    "new": "  } else standNoRecord(seat, { who, hello, refused: !!read?.refused, log });",
+    "tests": [
+      "test/server/gameserver_seatlayer.test.js",
+      "test/tooling/playtour_sheet.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-1-a-late-record-wears-no-layer",
+    "file": "game-server/src/sheet.js",
+    "old": "      seat.companions = answer.record.companions ?? null;\n      wearLayer(seat);",
+    "new": "      seat.companions = answer.record.companions ?? null;",
+    "tests": [
+      "test/server/gameserver_seatlayer.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-1-a-reread-sheet-wears-no-layer",
+    "file": "game-server/src/seatReread.js",
+    "old": "    wearLayer(seat);",
+    "new": "    void 0;",
+    "tests": [
+      "test/server/gameserver_seatlayer.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-1-a-claim-sheet-wears-the-layer",
+    "file": "game-server/src/seatLayer.js",
+    "old": "  if (!sheet || seat.sheetFrom !== 'record') return;",
+    "new": "  if (!sheet) return;",
+    "tests": [
+      "test/server/gameserver_seatlayer.test.js"
+    ]
+  }
+]
