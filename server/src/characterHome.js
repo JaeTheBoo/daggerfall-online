@@ -58,6 +58,7 @@ import { questBookHeld, clockQuested, questsReady, questAskOf, askQuestRoll, que
 import { questFrameOk, questBookSeeded, questTaken, questEnded, takeRefused } from '../../src/net/realm/questBook.js';
 import { askPace } from './homePace.js';
 import { skillsHeldBy, skillsSaid, relayedUses, renownKills } from './homeSkills.js';
+import { nightUses, tradeUses, judgedCredit } from './homeSkills.js';
 import { sheetFrameOk, sheetApplied } from '../../src/net/realm/sheetSlice.js';
 import { PACE_ASK_MS } from '../../src/net/realm/stepLaw.js';
 import { landFrameOk, portalFrameOk, leapBound, leapFell } from '../../src/net/realm/leapLaw.js';
@@ -1166,6 +1167,8 @@ export class Character {
       if (named.length) console.log(`gains: ${h.id} ${mode} these: ${named.join(', ')} in ${(h.owned.rooms ?? []).at(-1) ?? 'no room'}`);
       // the gold for what was bought comes off the home's count at once: the home's own taking, never the page's word
       if (bought > 0) h.owned.pd = this._paidOut(h) + Math.min(bought, Math.max(0, this._goldHeld(h)));
+      // a trade the home priced is a use it judged: Mercantile folds as the game server's uses do (homeSkills.js)
+      const traded = judgedCredit(this, h, tradeUses(bought, soldWorth));
       // rounds off a shelf or a cupboard are the save's at once: the seat that shoots them reads them (homeRounds.js)
       const laid = roundsLaid(h.save, book, rounds);
       if (laid) ({ save: h.save, book } = laid);
@@ -1201,6 +1204,8 @@ export class Character {
       if (this._handed(h)) this._fold(h);
       await this._keepLight();
       this._tellOne(ws, { t: 'packed', q, ok: true, rs, us, ...(wears.length ? { ws: wears } : {}) });
+      if (traded) this._tell({ t: 'own', ...traded });
+      if (traded) await this._keepOwn();
       if (moved) await this._arm();
       if (laid && !moved) await this._arm();
       if (takenIn && !moved && !laid) await this._arm();
@@ -2026,12 +2031,15 @@ export class Character {
     if (packed) caught.moved = true;
     this._anchorSeen(h, paged);
     const fields = caught.uses ? { ...this._fieldsOf(h), skillUses: caught.uses } : this._fieldsOf(h);
+    const nightWas = heldOf(h.heldClock)?.night;
     const merged = mergeServerFields(fields, paged, { now, held: h.heldClock });
     h.heldClock = merged.held;
     const save = merged.save;
     h.save = save === paged && !caught.moved ? text : JSON.stringify(save);
     this.fields = { text: h.save, fields: merged.fields };
     this._sheetSet(h.save, save);
+    // a night the home took is a rest it judged: its hours' Medical folds as the game server's uses do (homeSkills.js)
+    const rested = judgedCredit(this, h, nightUses(nightWas, merged.held));
     // a slice the page told after it took this save is newer than the save's own worn pieces and effects
     if (this.sliceSaid && m.n <= this.sliceSaid.n) this._sliceLaid(h, this.sliceSaid);
     else this.sliceSaid = null;
@@ -2051,6 +2059,8 @@ export class Character {
     this._tellOne(ws, { t: 'ckd', n: m.n, ...told, ...(caught.own ? { own: caught.own } : {}), ...this._told(h) });
     if (cut) this._tell({ t: 'own', ...cut });
     if (packed?.cut) this._tell({ t: 'own', ...packed.cut });
+    if (rested) this._tell({ t: 'own', ...rested });
+    if (rested) await this._keepOwn();
     // a room is judging this character's steps: its pace is read again off the save that just came
     if (Date.now() - this.pace.wanted < PACE_WANTED_MS) this._paceAsk(h);
     await this._arm();

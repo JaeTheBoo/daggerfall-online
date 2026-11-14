@@ -3,9 +3,12 @@
 // the server's (saveOwners.js holdAllSkills): the game server's uses fold into the save, the referees' credits with
 // them, the merge keeps the home's values, uses and progress against the page's, and each answer tells the page so
 // (`ss`), which then tallies none of them itself, and the kills the game server credits go to the vault for the
-// character's Renown. Otherwise only the five motion and Stealth slots are, as before.
+// character's Renown. Otherwise only the five motion and Stealth slots are, as before. The acts the home judges
+// itself earn their uses the same way: a night it takes, and a trade it priced.
 import { holdAllSkills, skillsAllHeld, SERVER_SKILL_SLOTS } from '../../src/net/realm/saveOwners.js';
 import { VAULT_RENOWN_PATH, VAULT_RENOWN_KILLS_MAX } from '../../src/net/realm/vaultWire.js';
+import { HELD_NIGHT_MINUTES } from '../../src/net/realm/heldClock.js';
+import { SKILLS } from '../../src/systems/skills.js';
 
 /** The slots held set by the home's modes (ownedFields.js ownModesOf). Answers whether every slot is held. @param {Record<string, string>} modes */
 export function skillsHeldBy(modes) {
@@ -31,6 +34,41 @@ export function relayedUses(place, was, now) {
     if (Number.isSafeInteger(n) && n > 0) place(String(i), n, u);
   }
   return u;
+}
+
+/** The hours of a night the home takes (heldClock.js heldNight): DFU's rest window tallies Medical once each. */
+export const NIGHT_MEDICAL_USES = HELD_NIGHT_MINUTES / 60;
+
+/**
+ * The uses a night the home just took earns while every slot is held: Medical once a rested hour, as
+ * DaggerfallRestWindow.TickVitals tallies it, for the eight hours the held clock adds. A night broken after its first
+ * hour stamps a night too, and the home cannot tell it from a whole one, so it earns the eight as its clock adds them.
+ * @param {number | null | undefined} was the held clock's night mark before the checkpoint @param {any} now the held clock after
+ */
+export function nightUses(was, now) {
+  if (!skillsAllHeld() || now?.night == null || now.night === was) return {};
+  return { [SKILLS.Medical]: NIGHT_MEDICAL_USES };
+}
+
+/**
+ * The uses a pack frame's trade earns while every slot is held: Mercantile once, as DaggerfallTradeWindow's confirmed
+ * trade tallies it, where the home took a piece off a shelf for gold (`bought`) or let one go to a counter (`sold`).
+ * The trade window sends one frame a confirmed trade. @param {number} bought @param {number} sold
+ */
+export const tradeUses = (bought, sold) => (skillsAllHeld() && (bought > 0 || sold > 0) ? { [SKILLS.Mercantile]: 1 } : {});
+
+/**
+ * Uses an act the home judged (`uses`, by slot) placed to fold as the game server's are, and the change that tells
+ * them, numbered: null when nothing was placed. `home` is the character's home, `h` the character held.
+ * @param {any} home @param {any} h @param {Record<string, number>} uses
+ */
+export function judgedCredit(home, h, uses) {
+  const o = h?.owned;
+  if (!o || !Object.keys(uses).length) return null;
+  /** @type {Record<string, number>} */
+  const u = {};
+  for (const [s, n] of Object.entries(uses)) if (SERVER_SKILL_SLOTS.includes(Number(s))) home._placeUses(h, o, s, n, u);
+  return Object.keys(u).length ? home._change(o, { u }) : null;
 }
 
 /** The kills a home keeps to tell the vault, by the character held: what the vault did not answer goes again. */
