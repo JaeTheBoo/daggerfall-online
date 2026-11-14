@@ -324,3 +324,14 @@ test('RANKS: a step refused never keeps the others from running - roles are give
   assert.equal(r.raw.prepare("SELECT COUNT(*) AS n FROM rank_roles").get().n, 1);
   assert.match(r.raw.prepare("SELECT value FROM discord_state WHERE key = 'rank_error'").get().value, /^tiers: .*rank_tally/);
 });
+
+test('RANKS: Discord refusing the tier roles is said - its status and code in the firing\'s failure and kept as rank_error, never a silent hour (mutants: the refusal answered null)', async () => {
+  const r = await stand();
+  const p = await r.linked('Ula');
+  r.played(p.id, 30);
+  const d = fakeDiscord({ [`GET /guilds/${GUILD}/roles`]: { status: 403, json: { message: 'Missing Access', code: 50001 } } });
+  await assert.rejects(rankHour({ ...r.ctx(), fetchFn: d.fetchFn }, r.env, d.fetchFn), /roles: Discord refused the server's roles \(403 50001\)/);
+  assert.match(r.raw.prepare("SELECT value FROM discord_state WHERE key = 'rank_error'").get().value, /403 50001/);
+  const made = fakeDiscord({ [`GET /guilds/${GUILD}/roles`]: [], [`POST /guilds/${GUILD}/roles`]: { status: 400, json: { message: 'Maximum number of guild roles reached (250)', code: 30005 } } });
+  await assert.rejects(rankHour({ ...r.ctx(), fetchFn: made.fetchFn }, r.env, made.fetchFn), /refused to make the Peddler role \(400 30005\)/);
+});

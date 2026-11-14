@@ -118,7 +118,7 @@ test('SCALE4b A: wrangler.toml\'s two crons are cron.js\'s two schedules, the Wo
   assert.equal(count(s.env.DB._raw, 'SELECT COUNT(*) AS n FROM board_notices'), 0, 'the hour sweeps');
   assert.deepEqual(points.map((p) => p.indexes[0]), HOUR_JOBS.map(([name]) => `cron:${name}`));
   const board = points.find((p) => p.indexes[0] === 'cron:board');
-  assert.deepEqual(board.blobs, ['cron:board', 'CRON', '200', '']);
+  assert.deepEqual(board.blobs, ['cron:board', 'CRON', '200', '', '']);
   assert.ok(board.doubles[2] >= 2, 'its statements counted');
   assert.equal(board.doubles[3], 1, 'the rows it moved');
   // and nothing of it names a player

@@ -204,7 +204,7 @@ export async function rankRoleIds(ctx, env, fetchFn) {
       }
       if (!roles) {
         const list = await discordApi(env, fetchFn, 'GET', `/guilds/${guild}/roles`);
-        if (!list.ok) return null;
+        if (!list.ok) throw new Error(`Discord refused the server's roles (${list.status} ${list.code})`);
         roles = Array.isArray(list.json) ? list.json : [];
       }
       const name = rankTitle(track, tier);
@@ -218,7 +218,8 @@ export async function rankRoleIds(ctx, env, fetchFn) {
           permissions: '0',
         });
         id = String(made.ok ? (made.json?.id ?? '') : '');
-        if (!SNOWFLAKE_RE.test(id)) return null;
+        if (!SNOWFLAKE_RE.test(id))
+          throw new Error(`Discord refused to make the ${name} role (${made.ok ? 'no id' : `${made.status} ${made.code}`})`);
       }
       await keepState(ctx.db, key, id, ctx.nowS);
       ids.set(key, id);
