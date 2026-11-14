@@ -31,7 +31,8 @@ import { busyRead, BUSY_SHED_MS } from '../../src/net/busyLaw.js'; // BUSY-GATE:
  *  reason: a deploy that did not happen looks exactly like one that
  *  did. Kept in step with ACCOUNT_VERSION in wrangler.toml, which
  *  test/server/accountworker.test.js holds. */
-export const ACCOUNT_VERSION = 'acct250'; // acct250: the ranks' titles and glyphs granted off the row's tiers (titles.js, migration 0222) - the relay must serve world310 first; acct249: the Courier's Cabinet's wares bought with Seals count as held - a title, two auras, a glyph, two icons and the Tidebound pieces, read off the row's `discord_wares` (migration 0219; titles.js cabinetKeys); an Admin holds the Courier's Seal. Deploy the relay (world309) first, then this.
+export const ACCOUNT_VERSION = 'acct251'; // acct251: the Discord journal, its Activity, the Eltheric Ocean and the Courier's Cabinet's counter, the ranks and the herald's bot door are gone, and the Discord link with them. Wares bought from the Cabinet still count as held (titles.js cabinetKeys); the ranks' titles and glyphs are granted no longer. Their tables stay in the database, unread. No migration. Deploy the relay (world311) first, then this.
+// acct250: the ranks' titles and glyphs granted off the row's tiers (titles.js, migration 0222) - the relay must serve world310 first; acct249: the Courier's Cabinet's wares bought with Seals count as held - a title, two auras, a glyph, two icons and the Tidebound pieces, read off the row's `discord_wares` (migration 0219; titles.js cabinetKeys); an Admin holds the Courier's Seal. Deploy the relay (world309) first, then this.
 // acct248: the Discord PDA - the account link, the PDA's screens and game routes, its outbox, polls, feedback, boards and expeditions (migrations 0215-0218), and the Terminal kept by the clock. Deploy the relay (world308) first, then this.
 // acct247: Eterna holds the World Turtle title, its glyph and the Worldshell aura by name (titles.js WORLD_TURTLE_HANDLES). No migration. Deploy the relay first, then this.
 // acct246: a checkpoint whose batch the database fails, and whose record did not move, is answered `server` (503), not `lease` (realm.js checkpointRealm). No migration. Deploy in either order with the site.
@@ -533,7 +534,6 @@ export const ROUTES = new Set([
   '/v1/mod/realm-grants', // GRANT2: the spawn grants' asks, measured (grants.js grantsMeasure)
   '/v1/mod/grant-feed', // GRANT2: the relay's door in - a cell's window of asks, proven by its signature (grants.js)
   '/v1/mod/reaction-feed', // STAFF-PANEL5-FEEDS: the relay's door in - the bot check's episodes, by its signature (staffReactions.js)
-  '/v1/herald/post', // the relay's door in - a herald card for the bot to post with its map, proven by its signature (heraldBot.js)
   '/v1/mod/hidden-seen', // STAFF-PANEL5-HIDDEN: the relay's door in - a hidden staff subject entered a private home, proven by its signature (staffHidden.js takeHiddenSeen)
   '/v1/mod/realm-gains', // HACKED-GOLD: who gained past the bucket (review.js gainsMeasure)
   '/v1/mod/realm-progress', // INT17: the progression claims' measure and their line (review.js progressMeasure)

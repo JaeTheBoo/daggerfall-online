@@ -231,10 +231,6 @@ HIDDEN_SEEN_URL = "https://daggerfall-accounts.mackcothran.workers.dev/v1/mod/hi
 # dispatch deploys only on drift), which drops every connected player once.
 STAFF_NET_FEED_URL = "https://daggerfall-accounts.mackcothran.workers.dev/v1/staff/net-feed"
 REACTION_FEED_URL = "https://daggerfall-accounts.mackcothran.workers.dev/v1/mod/reaction-feed"
-# THE HERALD THROUGH THE BOT (server/src/heraldRelay.js): each herald card is sealed with the receipt key and posted
-# here, through the ACCOUNTS binding, so the main bot posts it with the Courier's map. Any refusal posts it through the
-# webhook as before. Empty is off: the webhook alone.
-HERALD_BOT_URL = "https://daggerfall-accounts.mackcothran.workers.dev/v1/herald/post"
 # ═══ INT11-INT14: THE LINE THE BOSS FIGHTS' COUNT RUNS BY ════════════
 #
 # The relay counts each fighter's body in a gate, an Abyss Dungeon and

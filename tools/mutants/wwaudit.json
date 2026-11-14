@@ -412,8 +412,8 @@
   {
     "name": "WWAUDIT-A10-colour-diffed-against-a-read-back",
     "file": "src/ui/nameLayer.js",
-    "old": "        if (tag.inked !== inked) {\n          tag.inked = inked;\n          const { paint, shimmer } = rankNamePaint(ranked);\n          for (const k of TITLE_PAINT_KEYS) tag.name.style[k] = paint[k];\n          if (ink) tag.name.style.color = ink;\n          setCls(tag.name, shimmer ? `dfname-who ${NAME_SHIMMER_CLASS}` : 'dfname-who');\n        }",
-    "new": "        {\n          const { paint, shimmer } = rankNamePaint(ranked);\n          for (const k of TITLE_PAINT_KEYS) tag.name.style[k] = paint[k];\n          if (ink) tag.name.style.color = ink;\n          setCls(tag.name, shimmer ? `dfname-who ${NAME_SHIMMER_CLASS}` : 'dfname-who');\n        }",
+    "old": "        if (tag.inked !== ink) {\n          tag.inked = ink;\n          tag.name.style.color = ink;\n        }",
+    "new": "        tag.name.style.color = ink;",
     "tests": [
       "test/ui/shadowfang.test.js"
     ],
