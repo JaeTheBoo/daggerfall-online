@@ -41,6 +41,8 @@ export const GS_HIT_DMG_MAX = 10000;
 export const GS_HIT_KINDS = Object.freeze(['melee', 'arrow', 'spell']);
 /** The most monster hits one foe's blow carries: a monster rolls at most three attacks a swing. */
 export const GS_HARM_HITS_MAX = 3;
+/** The most held foes one cast says its missile or its blast reached. */
+export const GS_CAST_ON_MAX = 16;
 /** A cast's number wraps past this. */
 export const GS_CAST_N_MAX = 0xffff;
 /** No spellbook holds this many spells. */
@@ -444,7 +446,7 @@ function readUsed(/** @type {any} */ part) {
 }
 
 /**
- * @typedef {{ n: number, k?: number, h: number, e: number[]|null, d: number[], o?: true, s?: number, m?: GsCarried, it?: GsUsed, a?: string, rz?: true }} GsCast
+ * @typedef {{ n: number, k?: number, h: number, e: number[]|null, d: number[], o?: true, s?: number, m?: GsCarried, it?: GsUsed, a?: string, rz?: true, on?: number[] }} GsCast
  * A spell this player released, as its `cast` frame carries it: its number `n`, its place `k` in the book and its key
  * `h` (spellKey), the eye `e` and the aim `d`, made a unit here. `o`: a touch met a body the server does not run. A
  * spell newer than the record rides the frame (carriedPart): `s` a stock spell's index, or `m` a made spell. An
@@ -470,6 +472,10 @@ export function readGsCast(/** @type {any} */ frame) {
   if (frame.a != null && !whoIdOf({ id: frame.a })) return null;
   // `rz`: a Resurrect cast at a fallen mate's body, so the server knows who may rise beside its caster
   if (frame.rz != null && frame.rz !== 1) return null;
+  // `on`: the held foes a missile reached where the server has no ground to fly it over, each once
+  const on = frame.on;
+  const reached = on == null || (Array.isArray(on) && on.length >= 1 && on.length <= GS_CAST_ON_MAX && on.every((i) => count(i) && i <= GS_STAND_NUMBER_MAX) && new Set(on).size === on.length);
+  if (!reached || (on != null && (frame.a != null || frame.o != null || it))) return null;
   /** @type {GsCast} */
   const cast = { n: frame.n, ...(it ? { it } : { k: frame.k }), h: frame.h, e: e ? e.slice() : null, d: [aim[0] / len, aim[1] / len, aim[2] / len] };
   if (frame.o === 1) cast.o = true;
@@ -477,6 +483,7 @@ export function readGsCast(/** @type {any} */ frame) {
   if (made) cast.m = made;
   if (frame.a != null) cast.a = frame.a;
   if (frame.rz === 1) cast.rz = true;
+  if (on != null) cast.on = on.slice();
   return cast;
 }
 

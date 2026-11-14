@@ -10,7 +10,7 @@ import { createCityGuards } from '../../src/scenes/cityGuards.js';
 import { PLAYER_TARGET } from '../../src/characters/enemy/enemyTargets.js';
 import { createGsLedHost, ledEligible, ledKind, ledMarks, ledNumberOf, ledWatchNumberOf, LED_NUMBERS, LED_REPORT_MS, LED_ASK_AGAIN_MS } from '../../src/scenes/gsLedHost.js';
 import { _resetServedSwings } from '../../src/scenes/gsBlowHost.js';
-import { ledDoorOf } from '../../src/systems/ledDoor.js';
+import { ledDoorOf, setLedHost } from '../../src/systems/ledDoor.js';
 import { audio } from '../../src/systems/audio.js';
 import { setPlayerAttackHook } from '../../src/combat/formulas.js';
 import { SKILLS } from '../../src/systems/skills.js';
@@ -570,4 +570,48 @@ test('gs led: what the server holds on my held foe is laid on it: paralysed by t
   // a malformed list holds nothing, and a puppet of another's foe is its owner's to hold
   record({ fx: 'x' });
   assert.equal(entityIsParalyzed(rat.entity), false);
+});
+
+test('gs led: a missile of mine that reaches held foes in a building is told to the server, one frame a release naming each foe once', async (t) => {
+  const pe = playerEntity();
+  const [bolt, blast, touch] = [madeSpell('Bolt', 2), madeSpell('Blast', 4), madeSpell('Touch', 1)];
+  pe.spells = [bolt, blast, touch];
+  const pool = createExteriorFoes(poolRig({ playerEntity: pe }));
+  const S = served(pool, t, pe);
+  const magic = createGsMagicHost(S.modes, { live: () => true, send: (f) => S.sent.push(f) > 0, entity: pe, frameOf: () => ({ at: AT, turn: null }) });
+  t.after(() => magic.stop());
+  S.host.welcome(true, ROOM);
+  S.step(0);
+  const rat = await pool.spawnFoe(0, [110, 0, 210], { feetGiven: true, yaw: Math.PI / 2 });
+  const second = await pool.spawnFoe(0, [111, 0, 210], { feetGiven: true, yaw: Math.PI / 2 });
+  const loose = await pool.spawnFoe(0, [112, 0, 210], { feetGiven: true, yaw: Math.PI / 2 });
+  const stands = S.sent.filter((f) => f.t === 'stand');
+  S.host.stood({ t: 'stood', n: stands[0].n, i: 1 });
+  S.host.stood({ t: 'stood', n: stands[1].n, i: 2 });
+  S.host.foes({ x: [{ i: 1, ld: 1, an: ledNumberOf(rat), ao: ME, h: 30, k: 30, d: 0 }, { i: 2, ld: 1, an: ledNumberOf(second), ao: ME, h: 30, k: 30, d: 0 }] });
+  const door = servedCasts();
+  const casts = () => S.sent.filter((f) => f.t === 'cast');
+  // a blast that reached both held foes, one of them twice, and a foe the server does not hold
+  const token = { cost: 9 };
+  assert.deepEqual([door.land(blast, rat, token), door.land(blast, second, token), door.land(blast, rat, token), door.land(blast, loose, token)], [true, true, true, false]);
+  assert.equal(casts().length, 0, 'nothing goes before the release\'s landings are all in');
+  await Promise.resolve();
+  assert.deepEqual([casts().length, casts()[0].on, casts()[0].k, casts()[0].h, casts()[0].o], [1, [1, 2], 1, spellKey(blast), undefined]);
+  // the next release is a frame of its own, and a landing with no token goes at once
+  assert.equal(door.land(bolt, rat, { cost: 4 }), true);
+  await Promise.resolve();
+  assert.deepEqual([casts().length, casts()[1].on, casts()[1].k], [2, [1], 0]);
+  assert.equal(door.land(bolt, second, null), true);
+  assert.deepEqual([casts().length, casts()[2].on], [3, [2]]);
+  // never a touch, a spell the book does not hold, or a room that is no cell or building
+  const other = madeSpell('Other', 2);
+  other.effects = [{ ...other.effects[0], magnitudeBaseLow: 9, magnitudeBaseHigh: 9 }];
+  assert.deepEqual([door.land(touch, rat, { cost: 1 }), door.land(other, rat, { cost: 1 })], [false, false]);
+  assert.equal(door.land(bolt, { ...loose, _gs: 5 }, null), false, 'nor a foe that carries a number the server no longer holds it by');
+  S.modes.mode = 'dungeon';
+  setLedHost({ doorOf: () => ({ held: () => true }) });
+  assert.equal(door.land(bolt, rat, { cost: 1 }), false, 'in a dungeon the server flies the missile itself, at a held loose stand too');
+  setLedHost(null);
+  await Promise.resolve();
+  assert.equal(casts().length, 3);
 });

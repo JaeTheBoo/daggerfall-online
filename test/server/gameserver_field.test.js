@@ -4,7 +4,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { readGsLed, readGsSwing, readGsShot, GS_LED_MAX } from '../../src/net/gsWire.js';
+import { readGsLed, readGsSwing, readGsShot, readGsCast, spellKey, GS_LED_MAX, GS_CAST_ON_MAX } from '../../src/net/gsWire.js';
+import { REACHED_WIDTH_M } from '../../game-server/src/spells.js';
+import { fx } from './spellRoom.mjs';
 import { STEP_PACE_MAX } from '../../src/net/realm/stepLaw.js';
 import { createWeapon } from '../../src/combat/enemyEquipment.js';
 import { registerFormulaOverride } from '../../src/combat/formulas.js';
@@ -307,4 +309,43 @@ test('led foes: a held foe the server paralysed says so in its record for its ro
   foe.entity.activeEffects = [{ kind: 'paralyze', roundsRemaining: 5 }];
   foe.dead = true;
   assert.equal(record(at).fx, undefined);
+});
+
+test('led foes: a missile its page flew strikes the held foes it says it reached, by the server\'s roll: in a missile\'s flight, a blast\'s width, and one for a single target', { skip }, async () => {
+  const foes = await room();
+  const bolt = { name: 'Bolt', element: 4, rangeType: 2, custom: true, effects: [fx(4, 0, { durationBase: 0 })] };
+  const blast = { ...bolt, name: 'Blast', rangeType: 4 };
+  const touch = { ...bolt, name: 'Touch', rangeType: 1 };
+  const seat = caster(HERE, [bolt, blast, touch]);
+  seat.level = 7;
+  seat.account = 'acct-mage';
+  const at = (dx) => [HERE[0] + dx, HERE[1], HERE[2]];
+  const near = await foes.askStand(seat, ask(1, at(20)), 1000).stood;
+  const beside = await foes.askStand(seat, ask(2, at(23)), 1000).stood;
+  const apart = await foes.askStand(seat, ask(3, at(20 + REACHED_WIDTH_M + 2)), 1000).stood;
+  const away = await foes.askStand(seat, ask(4, at(240)), 1000).stood;
+  for (const f of [near, beside, apart, away]) f.entity.health = f.entity.maxHealth = 500;
+  foes.rolls = () => 0.99;
+  const cast = (n, spell, on) => foes.spells.cast(seat, readGsCast({ t: 'cast', n, k: seat.sheet.spells.indexOf(spell), h: spellKey(spell), d: [0, 0, 1], on }), 1000 + n * 2000);
+  const hurt = () => [near, beside, apart, away].map((f) => f.entity.health < 500);
+  // a blast: the first and the one beside it; not the one a blast's width away, nor one past a missile's flight
+  assert.deepEqual(cast(1, blast, [near.i, beside.i, apart.i, away.i]), { landed: 2 });
+  assert.deepEqual(hurt(), [true, true, false, false]);
+  assert.equal(seat.sent.filter((f) => f.t === 'blow' && f.sp != null).length, 2, 'each strike is told to its caster');
+  // a single target strikes the first named and no more
+  for (const f of [near, beside]) f.entity.health = 500;
+  assert.deepEqual(cast(2, bolt, [beside.i, near.i]), { landed: 1 });
+  assert.deepEqual(hurt(), [false, true, false, false]);
+  // a number that is no held foe, a dead one, and a spell that is no missile strike nothing
+  beside.entity.health = 500;
+  near.dead = true;
+  assert.deepEqual(cast(3, blast, [near.i, 999]), { landed: 0 });
+  assert.deepEqual(cast(4, touch, [beside.i]), { landed: 0 });
+  assert.deepEqual(cast(5, blast, [away.i]), { landed: 0 }, 'a foe past a missile\'s whole flight, though it is the only one named');
+  assert.deepEqual(hurt(), [false, false, false, false]);
+  // the wire: a list of 1 to GS_CAST_ON_MAX held foes, each once, and never with a mate, an item or a touch elsewhere
+  const frame = { t: 'cast', n: 1, k: 0, h: 7, d: [0, 0, 1] };
+  assert.deepEqual([readGsCast(frame).on, readGsCast({ ...frame, on: [3, 1] }).on], [undefined, [3, 1]]);
+  for (const bad of [[], [1, 1], [-1], [1.5], Array.from({ length: GS_CAST_ON_MAX + 1 }, (_, k) => k), 'x', [70000]]) assert.equal(readGsCast({ ...frame, on: bad }), null, JSON.stringify(bad));
+  assert.deepEqual([readGsCast({ ...frame, on: [1], o: 1 }), readGsCast({ ...frame, on: [1], a: 'relay0001' })], [null, null]);
 });

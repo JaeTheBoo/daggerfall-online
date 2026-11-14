@@ -128,8 +128,8 @@
   {
     "name": "GSHELD-page-the-engine-not-told-the-spell",
     "file": "src/scenes/hostMagic.js",
-    "old": "    if (mine && servedCasts()?.holds(foe, isPuppet, spell)) return null;\n",
-    "new": "    if (mine && servedCasts()?.holds(foe, isPuppet)) return null;\n",
+    "old": "servedCasts()?.holds(foe, isPuppet, spell) || servedCasts()?.land?.(",
+    "new": "servedCasts()?.holds(foe, isPuppet) || servedCasts()?.land?.(",
     "tests": [
       "test/server/gameserver_foespells_page.test.js"
     ]
@@ -148,6 +148,159 @@
     "file": "src/scenes/gsLedHost.js",
     "old": "setServedLingering(f.entity, Array.isArray(r.fx) ? r.fx : []);",
     "new": "if (Array.isArray(r.fx)) setServedLingering(f.entity, r.fx);",
+    "tests": [
+      "test/scenes/gsled.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-missile-reach-unheard",
+    "file": "game-server/src/spells.js",
+    "old": "    if (cast.on) return { landed: this._reached(seat, s, spell, level, place, token, cast.on, m.pos) };\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-missile-a-touch-reaches",
+    "file": "game-server/src/spells.js",
+    "old": "    if (spell.rangeType !== 2 && spell.rangeType !== 4) return 0;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-missile-one-target-strikes-all",
+    "file": "game-server/src/spells.js",
+    "old": "for (const i of spell.rangeType === 2 ? on.slice(0, 1) : on) {",
+    "new": "for (const i of on) {",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-missile-a-dead-foe-struck",
+    "file": "game-server/src/spells.js",
+    "old": "if (!f?.led || f.dead || far(f.ai.feet, from) > MISSILE_SPEED * MISSILE_LIFESPAN_S) continue;",
+    "new": "if (!f?.led || far(f.ai.feet, from) > MISSILE_SPEED * MISSILE_LIFESPAN_S) continue;",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-missile-past-its-flight",
+    "file": "game-server/src/spells.js",
+    "old": "if (!f?.led || f.dead || far(f.ai.feet, from) > MISSILE_SPEED * MISSILE_LIFESPAN_S) continue;",
+    "new": "if (!f?.led || f.dead) continue;",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-missile-a-blast-of-any-width",
+    "file": "game-server/src/spells.js",
+    "old": "      if (first && far(f.ai.feet, first) > REACHED_WIDTH_M) continue;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-wire-reach-twice",
+    "file": "src/net/gsWire.js",
+    "old": " && new Set(on).size === on.length);",
+    "new": ");",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-wire-reach-of-none",
+    "file": "src/net/gsWire.js",
+    "old": "on.length >= 1 && on.length <= GS_CAST_ON_MAX",
+    "new": "on.length <= GS_CAST_ON_MAX",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-wire-reach-of-too-many",
+    "file": "src/net/gsWire.js",
+    "old": "on.length >= 1 && on.length <= GS_CAST_ON_MAX",
+    "new": "on.length >= 1",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-wire-reach-with-a-mate",
+    "file": "src/net/gsWire.js",
+    "old": "if (!reached || (on != null && (frame.a != null || frame.o != null || it))) return null;",
+    "new": "if (!reached) return null;",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-wire-reach-dropped",
+    "file": "src/net/gsWire.js",
+    "old": "  if (on != null) cast.on = on.slice();\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-page-a-missile-in-a-dungeon-told",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "if (!ledRoom() || !far || !ledHeld(foe) ||",
+    "new": "if (!far || !ledHeld(foe) ||",
+    "tests": [
+      "test/scenes/gsled.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-page-a-touch-told-as-a-missile",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "if (!ledRoom() || !far || !ledHeld(foe) ||",
+    "new": "if (!ledRoom() || !ledHeld(foe) ||",
+    "tests": [
+      "test/scenes/gsled.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-page-a-missile-at-any-foe-told",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "if (!ledRoom() || !far || !ledHeld(foe) ||",
+    "new": "if (!ledRoom() || !far ||",
+    "tests": [
+      "test/scenes/gsled.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-page-a-foe-named-twice",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "if (!on.includes(foe._gs) && on.length < GS_CAST_ON_MAX) on.push(foe._gs);",
+    "new": "if (on.length < GS_CAST_ON_MAX) on.push(foe._gs);",
+    "tests": [
+      "test/scenes/gsled.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-page-a-frame-a-landing",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "        reached.set(token, (on = []));\n",
+    "new": "        on = [];\n",
+    "tests": [
+      "test/scenes/gsled.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-page-the-reach-unsent",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "    const sent = send({ t: 'cast', n, k, h: keyOf(spell), d: [0, 0, 1], on, ...carriedPart(spell) });\n",
+    "new": "    const sent = false;\n",
     "tests": [
       "test/scenes/gsled.test.js"
     ]

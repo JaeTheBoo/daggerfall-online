@@ -60,6 +60,8 @@ export const SPELL_MEMORY_MOST = 256;
 const GIFTS_KEPT = 8;
 /** How long a release waits for its `gift` frame: a missile's whole flight, and a frame's lag. */
 export const GIFT_WINDOW_MS = MISSILE_LIFESPAN_S * 1000 + 2000;
+/** How far apart two held foes one blast reached may stand: a blast's width, and room for where each was believed. */
+export const REACHED_WIDTH_M = 2 * EXPLOSION_RADIUS + 4;
 
 /** The key a seat's spell state is kept by: its account and its record's character, or the seat alone. */
 const casterKeyOf = (seat) => (seat.account == null ? seat : `${seat.account}\n${seat.ci ?? ''}`);
@@ -268,6 +270,7 @@ export class RoomSpells {
     tallyCast(seat, spell, nowMs, s.worn === worn);
     const level = castingLevel(seat.sheet);
     if (cast.a) return { landed: this._ally(seat, spell, level, cast.a, nowMs) ? 1 : 0 };
+    if (cast.on) return { landed: this._reached(seat, s, spell, level, place, token, cast.on, m.pos) };
     if (spell.rangeType !== 0 && allyCastable(spell)) this._gives(seat, s, cast.n, spell, level, m.pos, nowMs);
     const eye = this._eye(m.pos, cast.e);
     if (spell.rangeType === 0) {
@@ -382,6 +385,29 @@ export class RoomSpells {
       given++;
     }
     return { given };
+  }
+
+  /**
+   * A missile its page flew, in a room where the server has no ground to fly one over: the held foes the page says
+   * the missile, or its blast, reached (`on`). Each is struck by the server's roll if it is held and alive, within a
+   * missile's flight of the seat's body, and within a blast's width of the first one struck. A spell at one target
+   * strikes one. Answers how many it struck.
+   */
+  _reached(seat, s, spell, level, place, token, on, from) {
+    if (spell.rangeType !== 2 && spell.rangeType !== 4) return 0;
+    const far = (/** @type {number[]} */ a, /** @type {ArrayLike<number>} */ b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+    let first = null;
+    let struck = 0;
+    for (const i of spell.rangeType === 2 ? on.slice(0, 1) : on) {
+      const f = this.room.rest?.get(i);
+      if (!f?.led || f.dead || far(f.ai.feet, from) > MISSILE_SPEED * MISSILE_LIFESPAN_S) continue;
+      if (first && far(f.ai.feet, first) > REACHED_WIDTH_M) continue;
+      first ??= Array.from(f.ai.feet);
+      this._strike(f, seat, spell, level, place, token);
+      struck++;
+    }
+    s.landed += struck;
+    return struck;
   }
 
   /** The cast's cost, off the seat's magicka count. Answers the cost. */

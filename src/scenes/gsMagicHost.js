@@ -12,7 +12,7 @@ import { playerDoor } from '../systems/playerDoor.js';
 import { riderBundle } from '../systems/arcanePowers.js';
 import { clearServedLingering, setServedLingering } from '../systems/servedSpell.js';
 import { ledHeld } from '../systems/ledDoor.js';
-import { spellKey, carriedPart, usedPart, readGsGain, readGsSpell, readGsFx, GS_BOOK_MAX, GS_CAST_N_MAX, GS_GIFT_MATES_MAX } from '../net/gsWire.js';
+import { spellKey, carriedPart, usedPart, readGsGain, readGsSpell, readGsFx, GS_BOOK_MAX, GS_CAST_N_MAX, GS_GIFT_MATES_MAX, GS_CAST_ON_MAX } from '../net/gsWire.js';
 import { setMidScreenText } from '../ui/midScreenText.js';
 import { targetAimPoint } from '../characters/enemy/enemyTargets.js';
 import { CAPSULE_HEIGHT } from '../player/motor.js';
@@ -94,6 +94,16 @@ export function createGsMagicHost(modes, { live, send, entity, frameOf = null })
   const near = (/** @type {any} */ spell) => spell?.rangeType === 1 || spell?.rangeType === 3;
   const heldFor = (/** @type {any} */ foe, /** @type {any} */ spell) => live() && near(spell) && ledHeld(foe);
   const ledRoom = () => live() && (modes?.mode === 'interior' || modes?.mode === 'exterior');
+  /** The held foes each release's missile reached, by its token, until the frame that names them all goes. @type {WeakMap<object, number[]>} */
+  const reached = new WeakMap();
+  const landed = (/** @type {any} */ spell, /** @type {any} */ token, /** @type {number[]} */ on) => {
+    const k = bookPlace(entity.spells, spell);
+    if (!on.length || k < 0 || k >= GS_BOOK_MAX) return false;
+    n = (n + 1) % (GS_CAST_N_MAX + 1);
+    const sent = send({ t: 'cast', n, k, h: keyOf(spell), d: [0, 0, 1], on, ...carriedPart(spell) });
+    if (sent && token) paidFor(n, token, false);
+    return sent;
+  };
   /** A point of the page in the room's frame, or null while a cell or a building has no frame yet. */
   const inRoom = (/** @type {number[]} */ p) => {
     const frame = frameOf && modes?.mode !== 'dungeon' ? frameOf() : null;
@@ -126,6 +136,24 @@ export function createGsMagicHost(modes, { live, send, entity, frameOf = null })
       let sent = false;
       for (let at = 0; at < ids.length; at += GS_GIFT_MATES_MAX) sent = send({ t: 'gift', n: token.served, as: ids.slice(at, at + GS_GIFT_MATES_MAX) }) || sent;
       return sent;
+    },
+    // A missile of the player's, or its blast, reached a held foe in a cell or a building, where only the page has
+    // the ground it flies over: the server lands it there. One frame names every foe a release reached.
+    land(spell, foe, token = null) {
+      const far = spell?.rangeType === 2 || spell?.rangeType === 4;
+      if (!ledRoom() || !far || !ledHeld(foe) || !Number.isInteger(foe._gs) || bookPlace(entity.spells, spell) < 0) return false;
+      if (!token) return landed(spell, null, [foe._gs]);
+      let on = reached.get(token);
+      if (!on) {
+        reached.set(token, (on = []));
+        const list = on;
+        void Promise.resolve().then(() => {
+          reached.delete(token);
+          landed(spell, token, list);
+        });
+      }
+      if (!on.includes(foe._gs) && on.length < GS_CAST_ON_MAX) on.push(foe._gs);
+      return true;
     },
     // A Resurrect cast at a fallen mate's body, wherever the server counts this player: it lets the mate rise there.
     raise(spell, eye, dir) {

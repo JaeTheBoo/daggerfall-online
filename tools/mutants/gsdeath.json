@@ -128,8 +128,8 @@
   {
     "name": "GSDEATH-wire-any-word-for-a-raise",
     "file": "src/net/gsWire.js",
-    "old": "  if (frame.rz != null && frame.rz !== 1) return null;\n  /** @type {GsCast} */\n",
-    "new": "  /** @type {GsCast} */\n",
+    "old": "  // `rz`: a Resurrect cast at a fallen mate's body, so the server knows who may rise beside its caster\n  if (frame.rz != null && frame.rz !== 1) return null;\n",
+    "new": "  // `rz`: a Resurrect cast at a fallen mate's body, so the server knows who may rise beside its caster\n",
     "tests": [
       "test/server/gameserver_rise.test.js"
     ]

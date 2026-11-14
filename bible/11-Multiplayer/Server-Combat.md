@@ -1266,9 +1266,15 @@ server says, and a record that names nothing frees it.
 **A spell at a held foe.** A touch, and an area about its caster, are the server's to land on a held foe: the
 page lands neither there (`gsMagicHost.js` `holds`, asked with the spell) and sends the release as a `cast`
 from a cell and a building too, its eye in the room's frame. The server finds the foe by its own reach, rolls the
-save chain, holds what lingers and answers with `blow`. A missile at a held foe is still the page's number
-(`told`), since only the page has the ground it bursts on. A touch on a body the server does not hold says so
-(`o`), and lands on the page.
+save chain, holds what lingers and answers with `blow`. A touch on a body the server does not hold says so (`o`),
+and lands on the page.
+
+**A missile at a held foe.** In a cell and a building the page flies its own missile, since only the page has the
+ground it stops on. Where the missile, or its blast, reaches a held foe the page lands nothing and tells the
+server (`gsMagicHost.js` `land`): one `cast` frame a release, naming each held foe it reached (`on`). The server
+strikes each by its own roll (`spells.js` `_reached`) if it is held and alive, within a missile's whole flight
+of the seat's body, and within `REACHED_WIDTH_M` of the first one struck. A spell at one target strikes one.
+The cast is paid for then, once. In a dungeon the server flies the missile itself, at a held loose stand too.
 
 **Which foes.** `ledKind`: an encounter's own foe, a quest's foe or a watchman, plain or standing as an elite or a
 champion. A revenant, a giant of the zone, a raid's leader, a bout's fighter, a staff boss, a villain's hunter, a
@@ -1428,6 +1434,7 @@ The frames go over the game server's own socket. The relay carries none of them.
 | `gfx` | up | `f`, the marked files whose copy on the page is not the server's. The server logs it once a seat and refuses nothing. A malformed one closes the socket. |
 | `ally` | up | a companion's blow: `i` the layout foe (`xs` 1 for a rest encounter), `n` the companion's number on the player's own lane, 1 to `FOE_SEQ_MAX`, `m` its species, at most `FOE_TYPE_MAX`, and `f` its feet. It carries no damage. The server reads it with `readGsAlly`, and a malformed one closes the socket with 4002. |
 | `shot` | up | `n` the shot's number, 1 to `GS_SHOT_ID_MAX`; `o` the point it leaves; `d` its unit aim; `dr` the bow's draw in ms, at most `GS_SHOT_DRAW_MS_MAX`; `w` the bow as [template, material]; `s` 1 for a conjured arrow. `tc` a technique: `i` its id, and for a Volley `c` the disc's centre, `n` its shafts (at most `GS_SHOT_SHAFTS_MAX`), `r` the turn, 0 to 1, and `m` the conjured rounds, one bit a shaft. |
+| `cast` `on` | up | on a `cast` frame from a cell or a building: the held foes the release's missile or blast reached, 1 to `GS_CAST_ON_MAX`, each once. Never with `a`, `o` or `it`. The server lands the spell on each by its own roll. |
 | `cast` `rz` | up | on a `cast` frame: 1 where the release is a Resurrect cast at a fallen mate's body. The count raises each dead count that fell beside the caster. Any other value makes the frame malformed. |
 | `cast` | up | a player's release: `n` the cast's number, `k` the spell's place in the record's book, `h` its key (`spellKey`), `e` the eye, `d` the aim. A spell at range flies from the judged eye down `d`, on the server. `o` 1 for a touch that met a body the server does not run. `s` a stock spell's index, or `m` a made spell (`r` its range, `e` its element, `f` each real effect's numbers), for a spell past the record. An item's cast carries `it` in place of `k`, `s` and `m`: `u` the piece's id or `p` its place in the pack, and `s` its spell's index. `a` a party mate's relay id, for a gift the client landed on that mate. |
 | `gift` | up | `n` a release's cast number and `as` the relay ids of the party mates it reached, at most `GS_GIFT_MATES_MAX`, none twice. A malformed frame closes the socket (`CLOSE_BAD_FRAME`). |

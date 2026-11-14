@@ -844,7 +844,7 @@ export function createPlayerMagic({
     // systems/effects.js's to write - the round sink's own law); a peer's (its stand-in caster) and a foe's never
     const mine = striker === playerEntity;
     // A foe the game server runs takes my spell there, from the cast frame (scenes/gsMagicHost.js): nothing lands here.
-    if (mine && servedCasts()?.holds(foe, isPuppet, spell)) return null;
+    if (mine && (servedCasts()?.holds(foe, isPuppet, spell) || servedCasts()?.land?.(spell, foe, caster?.cast ?? null))) return null;
     // RPT1026-FIGHTS (TRAP-TO-OWNER; a private report: Soul Trap on Daedra Lords in a party member's dungeon said
     // "Trap active." and never trapped a soul): MY CAST'S SOUL TRAP ON A FOE ANOTHER PLAYER RUNS is laid
     // where the foe lives. Landed here it lay on my copy - a puppet its runner's stream poses, whose death is the runner's
