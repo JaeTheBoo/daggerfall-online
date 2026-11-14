@@ -3644,7 +3644,10 @@
   ]
  },
  "cast": {
-  "3a14bdcde2af": []
+  "3a14bdcde2af": [
+   "eodoric_plated",
+   "plain_robes_plated"
+  ]
  },
  "charm": {
   "0cc864e4da90": [
@@ -4543,7 +4546,10 @@
  },
  "crouch": {},
  "crouch_idle": {
-  "3bc6cf8d38e3": [],
+  "3bc6cf8d38e3": [
+   "eodoric_plated",
+   "plain_robes_plated"
+  ],
   "b7c211ab252a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4642,7 +4648,6 @@
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
-   "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
@@ -4819,7 +4824,6 @@
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
-   "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
@@ -5171,7 +5175,6 @@
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
-   "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
@@ -5348,7 +5351,6 @@
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
-   "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
@@ -5600,7 +5602,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "dc5e78406fe3": []
+  "dc5e78406fe3": [
+   "eodoric_plated",
+   "plain_robes_plated"
+  ]
  },
  "dance": {
   "b873871fa881": [
@@ -10382,7 +10387,6 @@
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
-   "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
@@ -10561,7 +10565,6 @@
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
-   "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
@@ -10805,7 +10808,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9af2daff6bd5": []
+  "9af2daff6bd5": [
+   "eodoric_plated",
+   "plain_robes_plated"
+  ]
  },
  "hurt_bow": {
   "a29acd541ab9": [
@@ -11271,7 +11277,6 @@
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
-   "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
@@ -11428,7 +11433,6 @@
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
-   "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
@@ -11499,7 +11503,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "61c35fddce1a": []
+  "61c35fddce1a": [
+   "eodoric_plated",
+   "plain_robes_plated"
+  ]
  },
  "idle": {
   "e81f46247c88": [
@@ -12754,7 +12761,10 @@
   ]
  },
  "jump": {
-  "9f690b1c6519": [],
+  "9f690b1c6519": [
+   "eodoric_plated",
+   "plain_robes_plated"
+  ],
   "eb958f774ad1": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12853,7 +12863,6 @@
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
-   "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
@@ -13030,7 +13039,6 @@
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
-   "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
@@ -17648,7 +17656,10 @@
   ]
  },
  "run": {
-  "4bbb666f31da": [],
+  "4bbb666f31da": [
+   "eodoric_plated",
+   "plain_robes_plated"
+  ],
   "738274711a35": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17747,7 +17758,6 @@
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
-   "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
@@ -17924,7 +17934,6 @@
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
-   "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
@@ -20582,7 +20591,6 @@
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
-   "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
@@ -20749,7 +20757,6 @@
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
-   "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
@@ -20859,7 +20866,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "fe591c07ea2a": []
+  "fe591c07ea2a": [
+   "eodoric_plated",
+   "plain_robes_plated"
+  ]
  },
  "twinmarch": {
   "cc2846b302b9": [
@@ -21228,7 +21238,10 @@
   ]
  },
  "twinslash": {
-  "7e0401a6f902": [],
+  "7e0401a6f902": [
+   "eodoric_plated",
+   "plain_robes_plated"
+  ],
   "a3475be45f7d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21316,7 +21329,6 @@
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
-   "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
@@ -21483,7 +21495,6 @@
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
-   "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
