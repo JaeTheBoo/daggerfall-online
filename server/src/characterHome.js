@@ -59,6 +59,7 @@ import { questFrameOk, questBookSeeded, questTaken, questEnded, takeRefused } fr
 import { askPace } from './homePace.js';
 import { skillsHeldBy, skillsSaid, relayedUses, renownKills } from './homeSkills.js';
 import { nightUses, boughtUses, saleUses, judgedCredit } from './homeSkills.js';
+import { bandageUsed, bandageUses } from './homeSkills.js';
 import { theftJudged, pickpocketHeld, theftUses, stolenKept, stolenArrivals } from './homeTheft.js';
 import { theftFrameOk } from '../../src/net/realm/theftLaw.js';
 import { sheetFrameOk, sheetApplied, wornApplied } from '../../src/net/realm/sheetSlice.js';
@@ -1031,10 +1032,15 @@ export class Character {
       let offeredGold = 0;
       // what the character sold to a counter: its no more at once, its worth the room its sale's gold is paid from
       let soldWorth = 0;
+      // the realism kit's bandages used up: gone for nowhere, and each a use of Medical (homeSkills.js)
+      let bandaged = 0;
       for (const o of m.of ?? []) {
         if (o.g === undefined) {
           const offered = offerVerdict(book, hands, o);
           book = offered.book;
+          const used = offered.ok ? bandageUsed(book, o, hands) : null;
+          if (used) book = used.book;
+          if (used) bandaged += used.n;
           const sold = offered.ok && o.sold === 1 ? soldPiece(o, hands, lawfulItem) : null;
           if (!sold || !giveVerdict(book, sold.give).ok) continue;
           book = giveVerdict(book, sold.give).book;
@@ -1177,6 +1183,7 @@ export class Character {
       if (bought > 0) h.owned.pd = this._paidOut(h) + Math.min(bought, Math.max(0, this._goldHeld(h)));
       // a buy the home priced is a use it judged: Mercantile folds as the game server's uses do (homeSkills.js)
       const traded = judgedCredit(this, h, boughtUses(bought));
+      const mended = judgedCredit(this, h, bandageUses(bandaged));
       // rounds off a shelf or a cupboard are the save's at once: the seat that shoots them reads them (homeRounds.js)
       const laid = roundsLaid(h.save, book, rounds);
       if (laid) ({ save: h.save, book } = laid);
@@ -1214,6 +1221,8 @@ export class Character {
       this._tellOne(ws, { t: 'packed', q, ok: true, rs, us, ...(wears.length ? { ws: wears } : {}) });
       if (traded) this._tell({ t: 'own', ...traded });
       if (traded) await this._keepOwn();
+      if (mended) this._tell({ t: 'own', ...mended });
+      if (mended) await this._keepOwn();
       if (moved) await this._arm();
       if (laid && !moved) await this._arm();
       if (takenIn && !moved && !laid) await this._arm();

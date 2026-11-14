@@ -110,7 +110,9 @@ stands, and a level is owed only on the server's skills (`heldSum` reads the sav
 DFU's rest window tallies a rested hour (`nightUses`). A buy it prices earns Mercantile once, in the pack frame that
 took the pieces (`boughtUses`). A sale earns it once for the gold claim the home paid out of the room its sold pieces
 gave (`saleUses`), since one sale's pieces can reach the home over two reads. These go to the page as numbered
-changes, as the game server's uses do (`judgedCredit`). With claims `off` no trade reaches the home, so none earns.
+changes, as the game server's uses do (`judgedCredit`). A realism kit's bandage used goes in a pack frame, an offer
+marked `used`: the home lets it go for nowhere and gives Medical once for each it held (`bandageUsed`). With claims
+`off` none of these reaches the home, so none earns.
 
 **The acts the page sees the other side of.** In a room the game server runs, the page sends a `deed` frame
 (`src/net/gsDeedLaw.js`, `game-server/src/seatDeeds.js`). A pocket waits for the server's roll: the chance on the
@@ -131,7 +133,7 @@ theft. The windows act out the answer (`src/systems/stockTheft.js`). With none, 
 
 **What the server does not see yet.** Under `skills:server` a use only the page sees still counts nothing. Those are
 a repair, an identify, a ship's or a cargo's
-trade (Mercantile), a bandage of the realism mod's kit (Medical), and a page's own foe (the city watch). So is every use outside a room the game server runs, where no `deed` frame goes.
+trade (Mercantile), and a page's own foe (the city watch). So is every use outside a room the game server runs, where no `deed` frame goes.
 `skills:measure` logs where the page's count and the server's part, and keeps the page's.
 
 **Renown.** Under `skills:server` the home also tells the vault the level of each foe the game server credited its

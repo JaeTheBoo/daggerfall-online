@@ -93,6 +93,22 @@ export function packLoosed(list, round) {
 setShotLoosed(packLoosed);
 
 /**
+ * One of `item` used up where the server counts the skill its use trains (a realism kit's bandage): told to the home
+ * at once, which lets it go for nowhere and gives the use (server/src/homeSkills.js bandageUsed). `single`: the piece
+ * was the last of its kind, which the home holds by its id; else one of a stack it holds by kind.
+ * @param {any} item @param {boolean} single
+ */
+export function packUsed(item, single) {
+  if (!watch || watch.off || !item || typeof item !== 'object') return;
+  if (single && typeof item.uid === 'string' && PIECE_UID_RE.test(item.uid)) {
+    offers.push(/** @type {any} */ ({ uid: item.uid, it: item, used: 1 }));
+    watch.released.add(item.uid);
+  } else if (!single || stacks(item)) offers.push(/** @type {any} */ ({ key: stackKeyOf(item), n: 1, used: 1 }));
+  else return;
+  void packRead();
+}
+
+/**
  * `n` of `item` just sold to a counter: told to the home at once, which lets the piece go and gives the sale's
  * gold its room (claimBook.js saleRoomed). A sold piece goes nowhere, so no shelf is named.
  * @param {any} item @param {number} [n]

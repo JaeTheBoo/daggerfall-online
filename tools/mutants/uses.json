@@ -334,5 +334,33 @@
     "old": "  if (!theftServed(args.basket)) return privatePropertyTheft(args);",
     "new": "  return privatePropertyTheft(args);",
     "tests": ["test/server/theft_played.test.js"]
+  },
+  {
+    "name": "US-bandage-not-read",
+    "file": "server/src/characterHome.js",
+    "old": "          const used = offered.ok ? bandageUsed(book, o, hands) : null;",
+    "new": "          const used = null;",
+    "tests": ["test/server/homejudgeduses.test.js", "test/server/bandage_played.test.js"]
+  },
+  {
+    "name": "US-any-piece-a-bandage",
+    "file": "server/src/homeSkills.js",
+    "old": "  if (mine && mine.group === 'UselessItems2' && mine.templateIndex === BANDAGE_TEMPLATE) {",
+    "new": "  if (mine) {",
+    "tests": ["test/server/homejudgeduses.test.js"]
+  },
+  {
+    "name": "US-bandage-under-page",
+    "file": "server/src/homeSkills.js",
+    "old": "(skillsAllHeld() && n > 0 ? { [SKILLS.Medical]: n } : {})",
+    "new": "(n > 0 ? { [SKILLS.Medical]: n } : {})",
+    "tests": ["test/server/homejudgeduses.test.js"]
+  },
+  {
+    "name": "US-bandage-not-told",
+    "file": "src/systems/roleplayRealismItems/rriKits.js",
+    "old": "  if (serverCounts(SKILLS.Medical)) packUsed(item, single);",
+    "new": "  void single;",
+    "tests": ["test/server/bandage_played.test.js"]
   }
 ]

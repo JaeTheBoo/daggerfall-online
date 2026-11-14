@@ -9,6 +9,8 @@ import { holdAllSkills, skillsAllHeld, SERVER_SKILL_SLOTS } from '../../src/net/
 import { VAULT_RENOWN_PATH, VAULT_RENOWN_KILLS_MAX } from '../../src/net/realm/vaultWire.js';
 import { HELD_NIGHT_MINUTES } from '../../src/net/realm/heldClock.js';
 import { SKILLS } from '../../src/systems/skills.js';
+import { BANDAGE_TEMPLATE } from '../../src/systems/roleplayRealismItems/rriRealism.js';
+import { stackKeyOf, giveVerdict } from '../../src/net/realm/pieceBook.js';
 
 /** The slots held set by the home's modes (ownedFields.js ownModesOf). Answers whether every slot is held. @param {Record<string, string>} modes */
 export function skillsHeldBy(modes) {
@@ -69,6 +71,32 @@ export function saleUses(cs, rs) {
   const n = cs.filter((c) => c?.k === 'sale' && paid.has(c.i)).length;
   return n > 0 ? { [SKILLS.Mercantile]: n } : {};
 }
+
+/** The realism kit's bandage as a pack frame's offer names its stack kind (rriKits.js useBandage). */
+export const BANDAGE_KEY = stackKeyOf({ group: 'UselessItems2', templateIndex: BANDAGE_TEMPLATE });
+
+/**
+ * A bandage the page says it used (`used`), offered and let go by the home: taken off what it offers, so nobody
+ * claims it after. One of a stack is named by its kind; the last of its kind is a piece the home holds by its id.
+ * Answers the book after and how many, or null when it is none of the home's bandages.
+ * @param {any} book @param {any} o the offer, already let go (pieceBook.js offerVerdict)
+ * @param {{ by: Map<string, any> }} hands the pieces the home holds, by id
+ */
+export function bandageUsed(book, o, hands) {
+  if (o?.used !== 1) return null;
+  const mine = typeof o.uid === 'string' ? hands.by.get(o.uid) : null;
+  if (mine && mine.group === 'UselessItems2' && mine.templateIndex === BANDAGE_TEMPLATE) {
+    const offered = (book?.of ?? []).find((/** @type {[string, string]} */ [u]) => u === o.uid);
+    const v = offered ? giveVerdict(book, { uid: o.uid, print: offered[1] }) : null;
+    return v?.ok ? { book: v.book, n: 1 } : null;
+  }
+  if (o.key !== BANDAGE_KEY) return null;
+  const v = giveVerdict(book, { key: o.key, n: o.n });
+  return v.ok ? { book: v.book, n: /** @type {number} */ (o.n) } : null;
+}
+
+/** The uses bandages the home let go earn while every slot is held: Medical once each, as UseBandage tallies it. @param {number} n */
+export const bandageUses = (n) => (skillsAllHeld() && n > 0 ? { [SKILLS.Medical]: n } : {});
 
 /**
  * Uses an act the home judged (`uses`, by slot) placed to fold as the game server's are, and the change that tells
