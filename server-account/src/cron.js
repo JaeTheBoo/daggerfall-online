@@ -594,12 +594,14 @@ export async function runCron(
     const tally = { n: 0 };
     const started = Date.now();
     let ok = true,
-      changed = 0;
+      changed = 0,
+      why = '';
     try {
       changed =
         Number(await job({ db: countedDb(env.DB, tally), nowS, rand, budget: () => tally.n < share }, env)) || 0;
     } catch (e) {
       ok = false;
+      why = String(e?.message ?? e).slice(0, 200); // its words on the point too, read where the Workers logs are not
       console.warn(`[cron] ${name} failed`, e?.message ?? e);
     }
     const ms = Date.now() - started;
@@ -608,7 +610,7 @@ export async function runCron(
     try {
       env.METRICS?.writeDataPoint?.({
         indexes: [`cron:${name}`],
-        blobs: [`cron:${name}`, 'CRON', ok ? '200' : '500', ok ? '' : 'failed'],
+        blobs: [`cron:${name}`, 'CRON', ok ? '200' : '500', ok ? '' : 'failed', why],
         doubles: [ms, ok ? 200 : 500, tally.n, changed],
       });
     } catch {
