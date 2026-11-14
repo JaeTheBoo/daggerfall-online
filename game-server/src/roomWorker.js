@@ -19,8 +19,11 @@ import { seatPassOf } from './seatPass.js';
 import { kinAskerOf, pupilLost } from './seatKin.js';
 import { faultLines, hearRejections, CLOSE_FAULT } from './threadFaults.js';
 import { budgetedLog } from './logBudget.js';
+import { setDeclared } from './ledFoes.js';
 
 const { index, arena2 = null, places = null, accountUrl = null, homeUrl = null, enforce = false, foes = false, vitals = 'measure', foeSpells = 'page', heldSwings = 'page', rise = 'log', spawnGrants = null, grants = false, events = false, emptyKeepMs, reportMs, passKey = null, reach = 'bay' } = workerData;
+// GS_DECLARED, as the game server's setup hands it on: this worker's for the rooms it keeps
+setDeclared(workerData.declared);
 const clock = () => performance.now();
 // The relay's pass is read here as well as on the main thread: a seat's `id` frame comes to the seat's own thread.
 // Frames posted meanwhile wait in the port until its listener stands.

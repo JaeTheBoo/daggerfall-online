@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { CELL, CELL_EAST, CELL_EDGE_X, CELL_HOME, HOLD } from '../../tools/lib/playStage.mjs';
 import { PLAYS } from '../../tools/lib/playKinds.mjs';
 import { VIT_RISE_MS } from '../../game-server/src/seatVitals.js';
-import { staged, skip, story, honest, heldFoe, untilFell, loots, claimLine, NAMES } from '../../tools/lib/playTour.mjs';
+import { staged, skip, story, honest, heldFoe, untilFell, loots, claimLine, recallTo, foeOfKind, NAMES } from '../../tools/lib/playTour.mjs';
 
 const ORC = 7;
 const BY_EDGE = Object.freeze([CELL_EDGE_X - 12, 0, CELL_HOME[2]]);
@@ -124,7 +124,17 @@ test('play tour: a dungeon left for seventy seconds is dropped and built again w
   bot.brain = PLAYS.fighter(null, {});
   const fell = () => [...bot.foes.values()].filter((f) => !f.xs && f.d);
   const rich = () => fell().find((f) => bot.lootLists.get(`corpse:${f.i}`)?.pieces.length >= 1 && bot.seesAt(f.feet) && bot.farOf(`l${f.i}`) < 12);
-  assert.ok(await stage.until(() => fell().length >= 2 && rich(), 2400), `two foes fell, one with a piece on it\n${story(stage, bot)}`);
+  // the foes that sense the fighter come to it; with none in sight for two seconds it hunts on, as a player would
+  let idle = 0;
+  for (let k = 0; k < 2400 && !(fell().length >= 2 && rich()) && bot.alive; k++) {
+    await stage.tick();
+    idle = bot.hostile((key) => bot.sees(key)).length ? 0 : idle + 1;
+    if (idle < 40) continue;
+    idle = 0;
+    const next = foeOfKind(stage, bot, null, 6);
+    if (next) recallTo(stage, bot, next, 6);
+  }
+  assert.ok(fell().length >= 2 && rich(), `two foes fell, one with a piece on it\n${story(stage, bot)}`);
   bot.brain = null;
   bot.goal = null;
   const body = rich();

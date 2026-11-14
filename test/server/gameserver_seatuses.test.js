@@ -990,9 +990,12 @@ test('past 100 through the room\'s own paths: the foe is noted before a blow is 
 
 test('senses through the room\'s own step: the seat a foe hunts trains Stealth once a game minute of the realm\'s clock, and its first sight rolls the language once', () => {
   const f = orcAt(12);
-  f.ai.update = function (_dt, feet) {
+  f.ai.update = function (_dt, feet, senses) {
     this.aimed = this.seatHeight;
     this._dist = Math.hypot(feet[0] - this.feet[0], feet[1] - this.feet[1], feet[2] - this.feet[2]);
+    // the brain's own Stealth check, with the senses the room hands it for the seat
+    this.wouldBeSpawned = true;
+    this.detected = this.inSight === true || EnemyAI.prototype._stealthCheck.call(this, senses);
   };
   let wall = 1_800_000_000_000;
   const room = roomOf(f, { wallMs: () => wall });

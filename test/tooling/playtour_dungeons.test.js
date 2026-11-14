@@ -26,9 +26,10 @@ const sum = (did) => Object.values(did).reduce((n, v) => n + v, 0);
 /**
  * One kind's delve of its room, hunting the foes of `species` first. Plays for `ms`, hunts on when nothing is in
  * sight, loots the bodies it leaves. With `stands` it first stands that many ticks by its first foe with its
- * hands down. Answers what it did and what came at it.
+ * hands down. With `seen`, it plays on past `ms`, up to twice as long, until `seen()` holds: a foe notices a player
+ * by its own senses, so a stealthy kind may be a while about it. Answers what it did and what came at it.
  */
-async function delve(t, stage, bot, species, ms, stands = 0) {
+async function delve(t, stage, bot, species, ms, stands = 0, seen = () => true) {
   const kind = bot.kind;
   const did = {};
   const taken = [];
@@ -58,7 +59,9 @@ async function delve(t, stage, bot, species, ms, stands = 0) {
   }
   const bodyNear = () => [...bot.foes].find(([key, f]) => !f.xs && f.d && !tried.has(key) && bot.farOf(key) < 12 && Math.abs(f.feet[1] - bot.at()[1]) < 1.5 && bot.sees(key) && !bot.hostile((k) => bot.farOf(k) < 6 && bot.sees(k)).length);
   const until = stage.clock.now + ms;
-  while (stage.clock.now < until && bot.alive) {
+  const most = until + ms;
+  let lastHunt = null;
+  while ((stage.clock.now < until || (stage.clock.now < most && !seen())) && bot.alive) {
     await stage.tick();
     const body = bodyNear();
     if (body) {
@@ -66,12 +69,16 @@ async function delve(t, stage, bot, species, ms, stands = 0) {
       const claims = await loots(stage, bot, `corpse:${body[1].i}`, body[1].feet);
       if (claims) taken.push([`corpse:${body[1].i}`, claims]);
     }
-    if (idle >= 40) {
+    // past its time and still unseen, it seeks out the kinds it came for every five seconds
+    const late = stage.clock.now >= until && !seen() && stage.clock.now - (lastHunt ?? 0) >= 5000;
+    if (idle >= 40 || late) {
       const key = next();
       if (key && recallTo(stage, bot, key, HUNT_M[kind])) recalls++;
       idle = 0;
+      lastHunt = stage.clock.now;
     }
   }
+  const played = stage.clock.now - until + ms;
   bot.brain = null;
   bot.goal = null;
   await stage.tick(40);
@@ -81,7 +88,7 @@ async function delve(t, stage, bot, species, ms, stands = 0) {
   for (const h of spells) byRange[book.get(h.sp)?.rangeType ?? '?'] = (byRange[book.get(h.sp)?.rangeType ?? '?'] ?? 0) + 1;
   const held = bot.holds.filter((h) => h.held).length;
   const silenced = bot.lingerLog.filter((l) => l.l.some((r) => r[0] === GS_LINGER.silenced)).length > 0;
-  t.diagnostic(`${kind} in ${bot.room} for ${Math.round(ms / 1000)} s: did ${JSON.stringify(did)}, hunted on ${recalls} times, ${[...bot.foes.values()].filter((f) => !f.xs && f.d).length} foes fell; ${spells.length} foes' spells landed on it by their own brains (by range ${JSON.stringify(byRange)}), ${bot.harms.filter((h) => h.arrow).length} foes' shafts (${bot.harms.filter((h) => h.arrow && h.took > 0).length} hurt), ${bot.harms.filter((h) => !h.arrow && h.sp == null && h.took > 0).length} blows hurt; held ${held} times${silenced ? ', silenced' : ''}; health ${bot.entity.health} of ${bot.entity.maxHealth}, alive ${bot.alive}; took ${taken.map(([k, c]) => `${k} ${c.filter((x) => x.verdict?.granted > 0).length}/${c.length}`).join(', ') || 'from no body'}`);
+  t.diagnostic(`${kind} in ${bot.room} for ${Math.round(played / 1000)} s: did ${JSON.stringify(did)}, hunted on ${recalls} times, ${[...bot.foes.values()].filter((f) => !f.xs && f.d).length} foes fell; ${spells.length} foes' spells landed on it by their own brains (by range ${JSON.stringify(byRange)}), ${bot.harms.filter((h) => h.arrow).length} foes' shafts (${bot.harms.filter((h) => h.arrow && h.took > 0).length} hurt), ${bot.harms.filter((h) => !h.arrow && h.sp == null && h.took > 0).length} blows hurt; held ${held} times${silenced ? ', silenced' : ''}; health ${bot.entity.health} of ${bot.entity.maxHealth}, alive ${bot.alive}; took ${taken.map(([k, c]) => `${k} ${c.filter((x) => x.verdict?.granted > 0).length}/${c.length}`).join(', ') || 'from no body'}`);
   return { did, taken, spells, byRange, held, silenced };
 }
 
@@ -142,7 +149,7 @@ for (const kind of KIND_NAMES) {
     const stage = await staged(t, { heldSwings: 'server' });
     const bot = await stage.enter({ name: NAMES[kind], room: CASTERS_RUIN, character: { kind, health: 1500 } });
     await stage.tick(20);
-    const got = await delve(t, stage, bot, CASTERS, 60_000);
+    const got = await delve(t, stage, bot, CASTERS, 60_000, 0, () => bot.harms.some((h) => h.sp != null));
     assert.ok(sum(got.did) >= 6, `the ${kind} fought: ${JSON.stringify(got.did)}\n${story(stage, bot)}`);
     assert.ok(got.spells.length >= 1, `a foe's spell landed on the ${kind} by the foe's own brain\n${story(stage, bot)}`);
     assert.ok(got.spells.every((h) => h.sv), 'each as the server landed it');

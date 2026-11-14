@@ -70,6 +70,9 @@ import { RoomVitals } from './seatVitals.js';
 import { tallySwing, tallyDodge, tellKill, tallyBackstab, seatBehind, noteChallenge } from './seatEvents.js';
 import { swingFloorOf } from './seatHands.js';
 import { handWeapon } from './seatHand.js';
+import { seatSwing } from './seatSwing.js';
+import { senseBag } from './seatSenses.js';
+import { unveil } from './seatConceal.js';
 import { senseSeat, sneakSeat, realmMinute } from './seatSenses.js';
 import { revenantDown, revenantRoars, revenantFalls, revenantFate, revenantWire } from './ledRevenant.js';
 import { builtLevel } from '../../src/systems/revenant/revenantSheet.js';
@@ -408,9 +411,11 @@ export class RoomFoes {
       noteSeat(body, nowMs, f);
       // Its eye aims at the seat's own capsule, crouched or standing, as a page's foe aims at its player's.
       f.ai.seatHeight = body.height;
+      // it hunts with the seat's senses: its Stealth, its pace, and what hides it as the server knows it
+      const senses = senseBag(this, f, body, minute, nowMs);
       withBlowRoom(this, () =>
         withTacticsScope(f.scope, () => {
-          f.ai.update(dt, feet, null, held);
+          f.ai.update(dt, feet, senses, held);
           holdWindup(f, body.seat);
           if (held) return;
           f.attack.update(dt, f.ai, feet);
@@ -579,7 +584,10 @@ export class RoomFoes {
     let dmg = hit.dmg;
     let weapon = null;
     if (hit.kind === 'melee') {
-      if (!this.reaches(seat, f)) return this._refuse(s);
+      // the swing's own terms, judged against the record: its way, its hand, its technique and that one's reach, read
+      // from the piece the swing names where the pack holds it, as a blade drawn since the read carries its own line
+      const swing = seatSwing(this, seat, f, hit, handWeapon(seat, hit.hand, weaponOf(seat.sheet)), nowMs);
+      if (!swing.far && !this.reaches(seat, f)) return this._refuse(s);
       let bank = f.banks.get(seat);
       if (!bank) f.banks.set(seat, (bank = { n: SWING_BANK, at: nowMs }));
       if (!take(bank, nowMs, 1 / swingFloorOf(seat.sheet), SWING_BANK)) return this._refuse(s);
@@ -589,7 +597,8 @@ export class RoomFoes {
       weapon = handWeapon(seat, hit.hand, weapon);
       const enchantCtx = strikeCtx(this.spells, seat, f);
       const onInflictPoison = (_attacker, _target, poison) => (told.pz = poison);
-      dmg = rollAsSeat(seat.sheet, f.entity, () => calculateAttackDamage(seat.sheet, f.entity, { weapon, rolls: this.rolls, enchantCtx, onInflictPoison }));
+      dmg = rollAsSeat(seat.sheet, f.entity, () => calculateAttackDamage(seat.sheet, f.entity, { ...swing.opts, weapon, rolls: this.rolls, enchantCtx, onInflictPoison }));
+      dmg = swing.weigh(dmg);
     }
     s.landed++;
     this.vitals.spent(seat, 'f', SWING_FATIGUE_COST, nowMs);
@@ -599,6 +608,8 @@ export class RoomFoes {
     tallySwing(seat, weapon, nowMs);
     // the seat's own blade reached a led foe: the two stand in reach of each other (ledFoes.js ledClock)
     if (f.led) f.ledMeleeMs = nowMs;
+    // a blow that lands ends the seat's normal concealments, as its page's own blow ends them
+    if (dmg > 0) unveil(this, seat, nowMs);
     return this._land(f, seat, Math.max(0, dmg), nowMs, { kind: 'melee', weapon });
   }
 

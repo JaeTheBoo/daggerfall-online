@@ -12,7 +12,7 @@ import { servedSwings, _resetServedSwings } from '../../src/scenes/gsBlowHost.js
 import { gsRollsFoe, gsLandsShaft } from '../../src/scenes/foeShaft.js';
 import { serverHoldsFoesIn, setStoodRoom, ledHeld } from '../../src/systems/ledDoor.js';
 import { setActHome } from '../../src/systems/realmActs.js';
-import { GS_FOE_OWNER } from '../../src/net/gsWire.js';
+import { GS_FOE_OWNER, GS_TOLD_WHY } from '../../src/net/gsWire.js';
 import { audio } from '../../src/systems/audio.js';
 import { setPlayerAttackHook } from '../../src/combat/formulas.js';
 
@@ -173,7 +173,7 @@ test('gs dungeon led: a swing that reaches a held stand rolls nothing and goes u
   assert.equal(gsRollsFoe(loose, GS_FOE_OWNER, isRoomFoe), false, 'the server runs no brain of a held stand: its own shafts and spells are its page’s');
   // any other damage the page resolved is told, at what the health took; nothing for a foe not held or not mine
   D.led.told(loose, 4.4, 'melee');
-  assert.deepEqual(D.last('hit'), { t: 'hit', i: 5, xs: 1, kind: 'spell', dmg: 4 });
+  assert.deepEqual(D.last('hit'), { t: 'hit', i: 5, xs: 1, kind: 'spell', dmg: 4, wy: GS_TOLD_WHY.indexOf('world') }, 'no shaft or spell of mine: named so');
   const n = D.sent.length;
   D.led.told(loose, 0, 'melee');
   D.led.told(unheld, 7, 'melee');

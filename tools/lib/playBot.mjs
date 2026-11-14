@@ -641,8 +641,9 @@ export class PlayBot {
     if (feet && flat(here, feet) > 1e-3) this.yaw = Math.atan2(feet[0] - here[0], feet[2] - here[2]);
   }
 
-  /** A swing that reached a foe goes up unrolled, with its number: the verdict names it. */
-  swingAt(key, now) {
+  /** A swing that reached a foe goes up unrolled, with its number: the verdict names it. `terms` are the swing's own
+   *  (net/gsSwingTerms.js): its way, its hand, its technique and that one's press. */
+  swingAt(key, now, terms = {}) {
     const f = this.foes.get(key) ?? this._heldByKey(key);
     if (!f || f.d || f.dead || f.i == null) return this._skip('swing: no such foe');
     if (!this.alive || this.riseOwed) return this._skip('swing: dead');
@@ -657,7 +658,7 @@ export class PlayBot {
     this.entity.fatigue = Math.max(0, this.entity.fatigue - SWING_FATIGUE_COST);
     const q = (this.swingQ = (this.swingQ % 0xffff) + 1);
     this.swings.set(q, { key, at: now, verdict: null });
-    return this._say({ t: 'hit', i: f.i, ...(key[0] === 'x' ? { xs: 1 } : {}), kind: 'melee', dmg: 0, q }, now);
+    return this._say({ t: 'hit', i: f.i, ...(key[0] === 'x' ? { xs: 1 } : {}), kind: 'melee', dmg: 0, q, ...terms }, now);
   }
 
   /** The bow the bot holds and the arrows left in its pack. */
@@ -933,7 +934,8 @@ export class PlayBot {
         h.at[1] = body[1];
       }
       h.movedAt = now;
-      rows.push([h.i, h.at[0], h.at[1], h.at[2], Math.atan2(dx, dz)]);
+      // it faces the bot, as a foe that hunts it does, unless the scenario turned it (`yaw`)
+      rows.push([h.i, h.at[0], h.at[1], h.at[2], h.yaw ?? Math.atan2(dx, dz)]);
       // its blow at the bot comes due: the page asks, unless the scenario has it never ask
       const near = flat(body, h.at) <= P.heldReachM;
       if (h.asks && near && this.alive && !this.riseOwed && now >= h.nextSwing && (!held || h.asksHeld)) {

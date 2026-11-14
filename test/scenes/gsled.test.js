@@ -247,6 +247,9 @@ test('gs led: a held foe\'s blow at me is asked of the server and lands as the s
   pool.damageFoe(rat, 4, me, null, { kind: 'arrow' });
   assert.equal(rat.entity.health, 20);
   assert.deepEqual(S.last('hit'), { t: 'hit', i: 1, xs: 1, kind: 'arrow', dmg: 4 });
+  // the server's verdict on that number names no swing, shaft or cast of its own roll: it landed here already
+  assert.equal(S.host.blow({ t: 'blow', i: 1, xs: 1, d: 4 }), true);
+  assert.equal(rat.entity.health, 20, 'a told number lands once');
   // the server's health is never raised by the stream, and a death it calls is a death here
   S.host.foes({ x: [{ i: 1, h: 26, d: 0 }] });
   assert.equal(rat.entity.health, 20, 'a record from before my shaft raises nothing');

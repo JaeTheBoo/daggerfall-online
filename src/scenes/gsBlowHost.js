@@ -19,6 +19,7 @@ import { playerWeaponHitEntity } from '../systems/worldTick.js';
 import { zeroDamageHitSound, playFoeVoice, enemyPainVoice } from './hostCombat.js';
 import { setMidScreenText } from '../ui/midScreenText.js';
 import { GS_BLOW_REFUSED_TEXT } from '../systems/gsWords.js';
+import { gsSwingTerms } from '../net/gsSwingTerms.js';
 
 /** How long a swing waits for its verdict before it is forgotten: a frame the wire lost answers nothing. */
 export const SERVED_SWING_KEPT_MS = 5000;
@@ -95,9 +96,10 @@ export function sendServedSwing(hit, send) {
   const waits = swings.find((s) => s.q == null && s.key === wireKey(hit.i, hit.xs === 1));
   if (!waits) return send(hit);
   const q = (numbered % SERVED_SWING_NUMBERS) + 1;
-  // a melee blow names the piece its swing struck with, so the server rolls the blade in the hand now
+  // a melee blow names the piece its swing struck with, so the server rolls the blade in the hand now, and the
+  // swing's way, hand and technique go with it (net/gsSwingTerms.js)
   if ((hit.kind ?? 'melee') === 'melee') hit = { ...hit, ...hitHand(waits.blade) };
-  if (!send({ ...hit, q })) return false;
+  if (!send({ ...hit, q, ...gsSwingTerms(waits.weapon, waits.swing) })) return false;
   numbered = q;
   waits.q = q;
   return true;

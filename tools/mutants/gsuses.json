@@ -470,8 +470,8 @@
   {
     "name": "GSUSES-arrow-challenge-unnoted",
     "file": "game-server/src/shots.js",
-    "old": "    noteChallenge(seat, foe, room.nowMs, room);\n    room._land(",
-    "new": "    room._land(",
+    "old": "    noteChallenge(seat, foe, room.nowMs, room);\n    // a shaft that lands ends",
+    "new": "    // a shaft that lands ends",
     "tests": [
       "test/server/gameserver_seatuses.test.js"
     ]
@@ -941,8 +941,8 @@
   {
     "name": "GSUSES-stealth-while-seen",
     "file": "game-server/src/seatSenses.js",
-    "old": "  if (ai.inSight) st.det = true;",
-    "new": "  if (false) st.det = true;",
+    "old": "  else if (ai.inSight) st.det = true;",
+    "new": "  else if (false) st.det = true;",
     "tests": [
       "test/server/gameserver_seatuses.test.js"
     ]

@@ -67,6 +67,10 @@ case "$GS_RISE" in '' | log | refuse) ;; *) echo "GS_RISE is log or refuse, not 
 # says what on would refuse) or on. Left unset, the game server's file keeps what it holds; with none there, off.
 GS_GRANTS=${GS_GRANTS:-}
 case "$GS_GRANTS" in '' | off | log | on) ;; *) echo "GS_GRANTS is off, log or on, not $GS_GRANTS"; exit 1 ;; esac
+# What a page's own shaft or spell number on a held foe meets (game-server/src/ledFoes.js ledDeclared): log, as it
+# was (it stands, and the log names each), or refuse. Left unset, the game server's file keeps what it holds.
+GS_DECLARED=${GS_DECLARED:-}
+case "$GS_DECLARED" in '' | log | refuse) ;; *) echo "GS_DECLARED is log or refuse, not $GS_DECLARED"; exit 1 ;; esac
 WORKERD=$APP/server/node_modules/@cloudflare/workerd-linux-64/bin/workerd
 # Keys made here and no account file left: the account service moved across the line, and its data with it.
 if [ -z "$VAULT_AT" ] && [ -f "$BETA/secrets/relay.env" ] && [ ! -f "$BETA/secrets/account.env" ]; then
@@ -178,6 +182,10 @@ printf 'GS_SPAWN_KEY=%s\n' "$(grep '^GATE_SIGNING_KEY=' "$BETA/secrets/relay.env
 node infra/beta/betaConfigs.mjs --relay "$(grep '^IDENTITY_PUBLIC_KEY=' "$BETA/secrets/relay.env" | cut -d= -f2-)"
 grep -qx 'wrangler.beta.toml' .git/info/exclude || echo 'wrangler.beta.toml' >> .git/info/exclude
 AS_DFO
+# GS_DECLARED is the game server's alone to read, written as dfo only when the caller names it
+if [ -n "$GS_DECLARED" ]; then
+  sudo -u dfo -H env GS_DECLARED="$GS_DECLARED" bash -euo pipefail -c 'sed -i "/^GS_DECLARED=/d" /srv/dfo/beta/secrets/gs.env; printf "GS_DECLARED=%s\n" "$GS_DECLARED" >> /srv/dfo/beta/secrets/gs.env'
+fi
 
 echo "== the relay's judge"
 # A relay whose homes are on with no judge to ask refuses every act and boots no record, so the run stops here,

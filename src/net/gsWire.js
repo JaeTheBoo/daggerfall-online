@@ -190,6 +190,13 @@ export function readGsHit(/** @type {any} */ frame) {
   const hand = readHitHand(frame);
   if (hand === null) return null;
   if (hand) Object.assign(number, { hand });
+  // the swing's own terms ride beside its number: the server judges each against the record
+  const terms = readGsSwingTerms(frame);
+  if (!terms) return null;
+  Object.assign(number, terms);
+  // why the page tells its own number, where it names a reason (GS_TOLD_WHY)
+  if (frame.wy != null && !(count(frame.wy) && frame.wy < GS_TOLD_WHY.length)) return null;
+  if (frame.wy != null) Object.assign(number, { wy: GS_TOLD_WHY[frame.wy] });
   return { i: frame.i, kind, dmg: Math.min(GS_HIT_DMG_MAX, frame.dmg ?? 0), ...(frame.xs === 1 ? { xs: /** @type {true} */ (true) } : {}), ...number };
 }
 
@@ -217,6 +224,52 @@ export function hitHand(/** @type {any} */ blade) {
   if (!count(blade.templateIndex) || blade.templateIndex > SHOT_TEMPLATE_MAX || !count(blade.material ?? 0) || (blade.material ?? 0) > SHOT_MATERIAL_MAX) return {};
   return { w: [blade.templateIndex, blade.material ?? 0], ...(typeof blade.uid === 'string' && ITEM_ID.test(blade.uid) ? { u: blade.uid } : {}) };
 }
+
+/** The ways a swing strikes (combat/playerWeapon.js SWING_MODS), each by its place here: a `hit` frame's `sw`. */
+export const GS_SWING_WAYS = Object.freeze(['StrikeLeft', 'StrikeRight', 'StrikeDown', 'StrikeUp', 'StrikeDownLeft', 'StrikeDownRight']);
+/** A technique's press is numbered from 1 and wraps here: every blow of one press carries its number (`tu`). */
+export const GS_PRESS_MAX = 0xffff;
+
+/**
+ * A melee `hit` frame's terms of its swing: the way it struck (`sw`), the off hand of a pair (`oh` 1), and the
+ * technique it was (`tc`, its id) with its press's number (`tu`). Each is the page's word of what it did, which the
+ * server holds to the record before it rolls with it. Answers the terms read, `{}` for none, or null for a malformed one.
+ * @returns {{ sw?: number, oh?: 1, tc?: string, tu?: number }|null}
+ */
+export function readGsSwingTerms(/** @type {any} */ frame) {
+  if (frame.sw != null && !(count(frame.sw) && frame.sw < GS_SWING_WAYS.length)) return null;
+  if (frame.oh != null && frame.oh !== 1) return null;
+  if (frame.tc != null && !(typeof frame.tc === 'string' && frame.tc && frame.tc.length <= SHOT_TECHNIQUE_ID_MAX)) return null;
+  if (frame.tu != null && !(frame.tc != null && count(frame.tu) && frame.tu >= 1 && frame.tu <= GS_PRESS_MAX)) return null;
+  return { ...(frame.sw != null ? { sw: frame.sw } : {}), ...(frame.oh === 1 ? { oh: /** @type {1} */ (1) } : {}), ...(frame.tc != null ? { tc: frame.tc } : {}), ...(frame.tu != null ? { tu: frame.tu } : {}) };
+}
+
+/**
+ * Why a page tells its own number for a held foe (`wy`, by its place here): a spell's later round, a party mate's
+ * blow relayed, another foe's or a companion's blow, no one's blow (a fall, a turned spell, a kill the page judged),
+ * or the player's own blow of another kind than a shaft or a spell. A number that names none is the player's own
+ * shaft or spell, which the server rolls itself from its `shot` and its `cast`.
+ */
+export const GS_TOLD_WHY = Object.freeze(['round', 'mate', 'foe', 'world', 'other']);
+
+/**
+ * The reason a page's damage door names for the number it tells of a held foe, from the door's own word of the blow
+ * (`how`: `fromPlayer`, `peer`, `round`) and its striker; null for the player's own shaft or spell. A door that says
+ * nothing of the blow tells no blow of the player's.
+ * @param {string} kind the door's kind @param {any} how @param {any} [striker] @returns {string|null}
+ */
+export function gsToldWhy(kind, how, striker = null) {
+  if (how?.round) return 'round';
+  if (how?.peer) return 'mate';
+  if (!how?.fromPlayer) return striker ? 'foe' : 'world';
+  return kind === 'arrow' || kind === 'spell' ? null : 'other';
+}
+
+/** The `wy` a told number carries, as a frame's part: none for the player's own shaft or spell. */
+export const gsToldWhyPart = (/** @type {string} */ kind, /** @type {any} */ how, /** @type {any} */ striker = null) => {
+  const why = gsToldWhy(kind, how, striker);
+  return why ? { wy: GS_TOLD_WHY.indexOf(why) } : {};
+};
 
 /** The highest number an ask to stand a foe carries, and the highest species it names. */
 export const GS_STAND_NUMBER_MAX = 0xffff;

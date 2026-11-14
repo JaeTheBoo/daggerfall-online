@@ -29,6 +29,7 @@ import { Flights, VS_FOES, VS_SEATS } from './missiles.js';
 import { stockSheet } from './character.js';
 import { CLAIM_MATERIAL_MOST } from './sheet.js';
 import { take } from './bucket.js';
+import { unveil } from './seatConceal.js';
 import { rollAsSeat, rollAtSeat } from './seatRolls.js';
 import { strikeCtx } from './itemSpells.js';
 import { tallySwing, tallyDodge, tallyBackstab, seatBehind, noteChallenge, decline } from './seatEvents.js';
@@ -547,6 +548,8 @@ export class RoomShots {
     this._seat(seat, room.nowMs).landed++;
     tallyBackstab(seat, behind, foe, room.nowMs);
     noteChallenge(seat, foe, room.nowMs, room);
+    // a shaft that lands ends the seat's normal concealments, as its page's own shaft ends them
+    if (dmg > 0) unveil(room, seat, room.nowMs);
     room._land(foe, seat, dmg, room.nowMs, ARROW_BLOW);
     this._verdict(seat, foe, Math.max(0, health - foe.entity.health), n);
     lodgeShaft(shaft, foe, room.rolls);

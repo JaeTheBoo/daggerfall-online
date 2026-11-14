@@ -15,6 +15,7 @@ import { isPotion } from '../../src/systems/item/itemKinds.js';
 import { GS_LINGER, GS_SPELL_WORD } from '../../src/net/gsWire.js';
 import { HOLD_MARGIN_MS } from './windups.js';
 import { isBuffEffect, isBuffEntry, wearBuffs } from './seatBuffs.js';
+import { hides, hidingEntry } from './seatConceal.js';
 
 /** GS_FOE_SPELLS: `page` lands a foe's spell on the seat's page, as it was; `server` lands it here. */
 export const FOE_SPELL_MODES = Object.freeze(['page', 'server']);
@@ -314,6 +315,8 @@ export class SeatMagic {
     const mine = all.filter((e) => wardOf(e) || isCureParalyzation(e));
     // a Fortify the seat cast or drank lands on its target too, and its sheet wears it (seatBuffs.js)
     mine.push(...all.filter(isBuffEffect));
+    // and its concealments, which hide the seat from the room's foes (seatConceal.js)
+    mine.push(...all.filter(hides));
     const dispels = all.some((e) => isDispelMagic(e));
     const rider = ally || bottle || !seat.sheet ? null : signatureSelfWard(seat.sheet, given);
     if (!mine.length && !dispels && !rider) return;
@@ -344,7 +347,10 @@ export class SeatMagic {
     if (!t) return 0;
     const goes = (/** @type {any} */ a) => isWardEntry(a) && !a.saved && !a.ended && a.roundsRemaining > 0;
     carry.wards = t.activeEffects.filter(goes).slice(0, WARDS_CARRIED).map((/** @type {any} */ a) => ({ ...a, at: wallMs }));
+    // a concealment the server judged goes with the character too, with the rounds it has left (seatConceal.js)
+    carry.wards.push(...t.activeEffects.filter(hidingEntry).map((/** @type {any} */ a) => ({ ...a, at: wallMs })));
     t.activeEffects = t.activeEffects.filter((/** @type {any} */ a) => !goes(a));
+    t.activeEffects = t.activeEffects.filter((/** @type {any} */ a) => !hidingEntry(a));
     // the buffs go too, beside the wards, and the sheet the next room reads wears none of this room's
     carry.buffs = t.activeEffects.filter((/** @type {any} */ a) => isBuffEntry(a) && a.roundsRemaining > 0).slice(0, WARDS_CARRIED).map((/** @type {any} */ a) => ({ ...a, at: wallMs }));
     t.activeEffects = t.activeEffects.filter((/** @type {any} */ a) => !isBuffEntry(a));
@@ -367,6 +373,11 @@ export class SeatMagic {
     let n = 0;
     for (const { at, ...ward } of wards) {
       const rounds = ward.roundsRemaining - Math.floor(Math.max(0, wallMs - at) / this.roundMs);
+      // a carried concealment stands again as a ward does
+      if (!isWardEntry(ward) && hidingEntry({ ...ward, roundsRemaining: rounds })) {
+        t.activeEffects.push({ ...ward, roundsRemaining: rounds });
+        n++;
+      }
       if (!isWardEntry(ward) || !(rounds > 0)) continue;
       t.activeEffects.push({ ...ward, roundsRemaining: rounds });
       n++;
@@ -382,6 +393,11 @@ export class SeatMagic {
     M.target.activeEffects = M.target.activeEffects.filter((/** @type {any} */ a) => WARDS.some(([kind]) => kind === a.kind));
     wearBuffs(M.sheet, M.target);
     this._tell(M, { dmg: 0, m: 0, f: 0 }, nowMs);
+  }
+
+  /** The seat's target as it stands, or null where nothing the server judged has landed on it yet. */
+  targetOf(seat) {
+    return this.seats.get(keyOf(seat))?.target ?? null;
   }
 
   /** Whether the server holds the seat paralysed: its blows and shots are refused and its body does not move. */

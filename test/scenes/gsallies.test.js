@@ -14,7 +14,7 @@ import { createGsMauls, MAUL_KEPT_MS, MAULS_KEPT } from '../../src/scenes/gsMaul
 import { _resetServedSwings } from '../../src/scenes/gsBlowHost.js';
 import { audio } from '../../src/systems/audio.js';
 import { registerFormulaOverride } from '../../src/combat/formulas.js';
-import { readGsStand, readGsSwing } from '../../src/net/gsWire.js';
+import { readGsStand, readGsSwing, GS_TOLD_WHY } from '../../src/net/gsWire.js';
 import { FOE_LEVEL_MAX } from '../../src/net/wire.js';
 
 function craftCfg({ hpPerLevel = 4, speed = 90, str = 40, agi = 85, luck = 55, atkFlags = 0x08 } = {}) {
@@ -238,7 +238,7 @@ test('gs allies: a blow with a side the server does not hold is the page’s own
   armBlow(loose, rat);
   S.step();
   assert.deepEqual([S.count('swing'), S.rolls.length, rat.entity.health], [0, 1, 54]);
-  assert.deepEqual(S.last('hit'), { t: 'hit', i: 2, xs: 1, kind: 'spell', dmg: 6 });
+  assert.deepEqual(S.last('hit'), { t: 'hit', i: 2, xs: 1, kind: 'spell', dmg: 6, wy: GS_TOLD_WHY.indexOf('foe') }, 'another foe’s blow, named so');
   // a held foe strikes one the server does not hold: the page's own roll, told to nobody
   const before = loose.entity.health;
   armBlow(rat, loose);

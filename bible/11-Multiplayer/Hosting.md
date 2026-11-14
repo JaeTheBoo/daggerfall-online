@@ -265,6 +265,9 @@ write it yet.
 
 `GS_RISE` says what a dead player's rise in place meets when the game server knows no reason for it: `log` or
 `refuse` (`Server-Combat.md`, A rise with no reason). The script writes it the same way. With none there, `log`.
+`GS_DECLARED` says what a page's own shaft or spell number on a held foe meets: `log` or `refuse`
+(`Server-Combat.md`, Why a number is told). The script writes it as `dfo` after its config step, only when named.
+With none there, `log`.
 `GS_GRANTS` says whether a marked foe a page asks the server to stand must show the relay's spawn grant: `off`,
 `log` or `on` (`Server-Combat.md`, A spawn's grant). The script writes it the same way: only when named. It
 writes `GS_SPAWN_KEY`, the public half of the relay's receipt key, into the game server's file on every run

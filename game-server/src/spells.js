@@ -24,6 +24,7 @@ import { CAST_RATE_MAX } from '../../src/systems/castSpeed.js';
 import { CAPSULE_HEIGHT, EYE_HEIGHT } from '../../src/player/motor.js';
 import { GS_GAIN_MAX } from '../../src/net/gsWire.js';
 import { take } from './bucket.js';
+import { unveil } from './seatConceal.js';
 import { stockSheet } from './character.js';
 import { bookKey, carriedSpell } from './spellBook.js';
 import { asSeat } from './seatRolls.js';
@@ -611,6 +612,8 @@ export class RoomSpells {
         const round = !!o?.round;
         const d = o?.whole || round ? n : blowTaken(n, striker, e, null, { kind: 'spell', element });
         const by = round ? (o.fromPlayer ? (this.casters.get(o.caster) ?? f.fxBy ?? null) : null) : rounds && o?.whole ? (f.drainBy ?? null) : seat;
+        // a spell's damage from a seat ends its normal concealments, as on its page (effects.js handleAttackFromSource)
+        if (by && d > 0) unveil(this.room, by, this.room.nowMs);
         this.room._land(f, by, d, this.room.nowMs, { kind: 'spell', element, whole: !!o?.whole });
       },
       heal: (n) => {
