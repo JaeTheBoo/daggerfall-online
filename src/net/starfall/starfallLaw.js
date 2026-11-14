@@ -243,6 +243,9 @@ export const STAR_KILLS_WIRE_MAX = 99;
 export const STAR_BLOWS_WIRE_MAX = 9999;
 /** A level's bound on the wire. */
 export const STAR_LEVEL_MAX = 60;
+/** The level a word's speaker defends at: the one it says, never above the one its token signs (`signed`). A speaker may
+ *  say a lower one, and a token that signs no level leaves the word's own standing. */
+export const starLevelBound = (said, signed) => (Number.isSafeInteger(signed) && signed >= 1 ? Math.min(said, signed) : said);
 
 /** The phases (the ledger's `p`, the wire's): waiting for a defender, gathering, a wave, a breath, the master, held, lost. */
 export const STAR_PHASES = Object.freeze(['fallen', 'gather', 'wave', 'breath', 'master', 'held', 'lost']);

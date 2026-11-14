@@ -25,5 +25,50 @@
     "tests": [
       "test/net/gate/gatelevel.test.js"
     ]
+  },
+  {
+    "name": "RAID-star-the-pages-level-believed",
+    "file": "src/net/starfall/starfallLaw.js",
+    "old": "signed >= 1 ? Math.min(said, signed) : said);",
+    "new": "signed >= 1 ? said : said);",
+    "tests": [
+      "test/net/starfall/starlevel.test.js"
+    ]
+  },
+  {
+    "name": "RAID-star-a-lower-word-raised",
+    "file": "src/net/starfall/starfallLaw.js",
+    "old": "signed >= 1 ? Math.min(said, signed) : said);",
+    "new": "signed >= 1 ? signed : said);",
+    "tests": [
+      "test/net/starfall/starlevel.test.js"
+    ]
+  },
+  {
+    "name": "RAID-star-a-level-of-nothing-bounds",
+    "file": "src/net/starfall/starfallLaw.js",
+    "old": "Number.isSafeInteger(signed) && signed >= 1 ? Math.min(said, signed)",
+    "new": "Number.isSafeInteger(signed) && signed >= 0 ? Math.min(said, signed)",
+    "tests": [
+      "test/net/starfall/starlevel.test.js"
+    ]
+  },
+  {
+    "name": "RAID-star-any-number-bounds",
+    "file": "src/net/starfall/starfallLaw.js",
+    "old": "(Number.isSafeInteger(signed) && signed >= 1 ? Math.min(said, signed)",
+    "new": "(signed >= 1 ? Math.min(said, signed)",
+    "tests": [
+      "test/net/starfall/starlevel.test.js"
+    ]
+  },
+  {
+    "name": "RAID-star-the-cell-reads-the-word-unbounded",
+    "file": "server/src/index.js",
+    "old": "{ ...m, lv: starLevelBound(m.lv, a.cl) }, here, now);",
+    "new": "m, here, now);",
+    "tests": [
+      "test/net/starfall/starlevel.test.js"
+    ]
   }
 ]
