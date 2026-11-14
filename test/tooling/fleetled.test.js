@@ -48,12 +48,12 @@ test('fleet led: a bot of the open world stands at its own spot round its place,
 });
 
 test('fleet led: the threads’ figures are one: counts summed, each wait’s spread, and a line that says them', () => {
-  const part = (n) => ({ fighters: n, field: 10, crossings: 2, asks: 3, stood: 2, refused: 1, swings: 9, verdicts: 8, foeSwings: 4, harms: 4, kills: 1, lists: 1, claims: 2, granted: 2, carried: 1, carryKept: 1, carryLost: 0, deaths: 0, rises: 0, waits: { verdict: [10, 20, 30], stood: [5], claim: [] } });
+  const part = (n) => ({ fighters: n, field: 10, crossings: 2, asks: 3, stood: 2, refused: 1, swings: 9, verdicts: 8, landed: 3, blowsRefused: 1, foeSwings: 4, harms: 4, kills: 1, lists: 1, claims: 2, granted: 2, carried: 1, carryKept: 1, carryLost: 0, deaths: 0, rises: 0, waits: { verdict: [10, 20, 30], stood: [5], claim: [] } });
   assert.equal(mergeLed([null, undefined]), null);
   const m = mergeLed([part(4), null, part(6)]);
   assert.deepEqual([m.fighters, m.field, m.asks, m.kills, m.carryKept], [10, 20, 6, 2, 2]);
   assert.deepEqual(m.waits, { verdict: { n: 6, p50: 20, p99: 30, max: 30 }, stood: { n: 2, p50: 5, p99: 5, max: 5 }, claim: { n: 0, p50: null, p99: null, max: null } });
-  assert.equal(ledLine(m), '20 bodies in cells, 4 crossings; 10 lead foes: 6 asked, 4 stood, 2 refused; 18 swings, 16 verdicts (20/30 ms); 8 foe swings, 8 blows taken; 2 kills, 2 lists, 4 claims, 4 granted (none); carried 2: kept 2, lost 0; 0 deaths, 0 rises');
+  assert.equal(ledLine(m), '20 bodies in cells, 4 crossings; 10 lead foes: 6 asked, 4 stood, 2 refused; 18 swings, 16 verdicts (20/30 ms): 6 landed, 2 refused; 8 foe swings, 8 blows taken; 2 kills, 2 lists, 4 claims, 4 granted (none); carried 2: kept 2, lost 0; 0 deaths, 0 rises');
   assert.equal(ledLine(null), '');
 });
 

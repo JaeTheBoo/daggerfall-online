@@ -164,7 +164,7 @@ export function stepText(s) {
   out.push(`  the bots' own machine: thread at most ${round(f.cpu?.threadMax)} of a core, loop p99 ${round(f.cpu?.loopP99Ms, 0)} ms${f.cpu?.saturated ? ' - SATURATED: the bots were a limit here' : ''}`);
   if (f.led) {
     const w = f.led.waits ?? {};
-    out.push(`  held foes: ${f.led.field} bodies in cells, ${f.led.crossings} crossings; ${f.led.asks} asked, ${f.led.stood} stood, ${f.led.refused} refused; ${f.led.swings} swings, verdict wait p50 ${w.verdict?.p50} ms p99 ${w.verdict?.p99} ms; ${f.led.kills} kills, ${f.led.claims} claims, ${f.led.granted} granted (wait p50 ${w.claim?.p50} ms p99 ${w.claim?.p99} ms); carried ${f.led.carried}: kept ${f.led.carryKept}, lost ${f.led.carryLost}; ${f.led.deaths} deaths`);
+    out.push(`  held foes: ${f.led.field} bodies in cells, ${f.led.crossings} crossings; ${f.led.asks} asked, ${f.led.stood} stood, ${f.led.refused} refused; ${f.led.swings} swings (${f.led.landed} landed, ${f.led.blowsRefused} refused by the server), verdict wait p50 ${w.verdict?.p50} ms p99 ${w.verdict?.p99} ms; ${f.led.kills} kills, ${f.led.claims} claims, ${f.led.granted} granted (wait p50 ${w.claim?.p50} ms p99 ${w.claim?.p99} ms); carried ${f.led.carried}: kept ${f.led.carryKept}, lost ${f.led.carryLost}; ${f.led.deaths} deaths`);
   }
   if (s.gs?.main) out.push(`  game server main: ${s.gs.main.seats} seats, loop p99 ${s.gs.main.p99} ms, worst step ${s.gs.main.max} ms, busy ${s.gs.main.busy}%, ${s.gs.main.rssMb} MB`);
   if (s.gs?.workers) {

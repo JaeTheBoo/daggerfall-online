@@ -66,7 +66,7 @@ export function ledLine(m) {
   const ms = (s) => (s.n ? `${s.p50}/${s.p99} ms` : 'none');
   return (
     `${m.field} bodies in cells, ${m.crossings} crossings; ${m.fighters} lead foes: ${m.asks} asked, ${m.stood} stood, ${m.refused} refused; ` +
-    `${m.swings} swings, ${m.verdicts} verdicts (${ms(w.verdict)}); ${m.foeSwings} foe swings, ${m.harms} blows taken; ${m.kills} kills, ${m.lists} lists, ` +
+    `${m.swings} swings, ${m.verdicts} verdicts (${ms(w.verdict)}): ${m.landed} landed, ${m.blowsRefused} refused; ${m.foeSwings} foe swings, ${m.harms} blows taken; ${m.kills} kills, ${m.lists} lists, ` +
     `${m.claims} claims, ${m.granted} granted (${ms(w.claim)}); carried ${m.carried}: kept ${m.carryKept}, lost ${m.carryLost}; ${m.deaths} deaths, ${m.rises} rises`
   );
 }

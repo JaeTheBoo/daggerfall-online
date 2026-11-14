@@ -37,7 +37,7 @@ export const LED_FIGHT = Object.freeze({
   kinds: Object.freeze([0, 3, 6]),
 });
 
-const tallyOf = () => ({ asks: 0, stood: 0, refused: 0, reports: 0, swings: 0, verdicts: 0, landed: 0, foeSwings: 0, harms: 0, hurt: 0, kills: 0, lists: 0, empty: 0, claims: 0, granted: 0, claimsRefused: 0, gone: 0, rooms: 0, carried: 0, carryKept: 0, carryLost: 0, bodiesAsked: 0, bodiesLaid: 0, deaths: 0, rises: 0 });
+const tallyOf = () => ({ asks: 0, stood: 0, refused: 0, reports: 0, swings: 0, verdicts: 0, landed: 0, blowsRefused: 0, foeSwings: 0, harms: 0, hurt: 0, kills: 0, lists: 0, empty: 0, claims: 0, granted: 0, claimsRefused: 0, gone: 0, rooms: 0, carried: 0, carryKept: 0, carryLost: 0, bodiesAsked: 0, bodiesLaid: 0, deaths: 0, rises: 0 });
 
 /**
  * One fighter's mind. `rid` is its relay id, the name the server's stream gives an asker. `wild` marks a foe of the
@@ -124,7 +124,9 @@ export class LedBrain {
         this.sentAt.delete(frame.q);
         this.waits.verdict.push(atMs - sent);
         this.tally.verdicts += 1;
-        if (frame.d > 0) this.tally.landed += 1;
+        // a blow the server would not roll (out of reach, too soon, no sight) is not a miss: each is counted apart
+        if (frame.no === 1) this.tally.blowsRefused += 1;
+        else if (frame.d > 0) this.tally.landed += 1;
       }
     } else if (frame.t === 'harm' && frame.xs === 1 && f && frame.i === f.i) {
       this.tally.harms += 1;

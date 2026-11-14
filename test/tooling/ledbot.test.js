@@ -170,6 +170,8 @@ test('led bot: it asks the server to hold a foe, leads it, swings and is swung a
   // fight goes on until one of the server's blows has taken something
   assert.ok(await W.play(() => W.brain.tally.hurt > 0, 2400), JSON.stringify(W.brain.tally));
   for (let k = 0; k < 30; k++) W.frame();
+  // every swing was rolled: a blow the server refuses is counted apart from a miss, and this fight has none
+  assert.equal(W.brain.tally.blowsRefused, 0, `${JSON.stringify(W.brain.tally)}\n${W.lines.join('\n')}`);
   const count = W.sock().seat.vitals.hp;
   assert.ok(W.brain.tally.hurt > 0 && W.entity.health < 500 && Math.abs(W.entity.health - count) <= W.brain.tally.hurt, `the bot at ${W.entity.health}, the server's count at ${count}`);
   // it falls by the server's word, its list comes, a place of it is claimed and granted, and the body is let go
