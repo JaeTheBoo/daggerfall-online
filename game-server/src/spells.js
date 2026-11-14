@@ -294,7 +294,9 @@ export class RoomSpells {
       return { landed: struck.length };
     }
     if (!ranged) return this._refuse(s, 'no range');
-    if (!this.flight?.spell) return { flew: false };
+    // A cell and a building have no ground of the server's to fly a missile over. Its page flies it, and says whom
+    // it reached: a mate by `gift`, a held foe by `on`.
+    if (!this.flight?.spell || !this._hasGround()) return { flew: false };
     const shot = { n: cast.n, spell, level, place, token, from: eye, dir: cast.d };
     return { flew: !!this.flight.spell({ seat, shot, land: (hit) => this.landAt(seat, shot, hit) }) };
   }
@@ -434,6 +436,11 @@ export class RoomSpells {
   _unheld(seat, state) {
     if (state.unheld++ === 0) this.room.log(`spells: ${seat.name ?? '?'} in ${this.room.key} cast from an item its record does not hold`);
     return this._refuse(state, 'an item its record does not hold');
+  }
+
+  /** Whether the room is one the server laid out, and so has the ground a missile flies over: a dungeon. */
+  _hasGround() {
+    return this.room.level?.dungeon?.blocks?.length > 0;
   }
 
   /** The eye a cast leaves from: the client's when it stands near the believed body's with no wall between, else the believed body's. */

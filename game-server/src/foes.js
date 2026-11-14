@@ -356,13 +356,14 @@ export class RoomFoes {
       this.keptDead = false;
     }
     if (this.vitals.pending.size) this.vitals.step(nowMs);
-    if (!this.foes.length && !this.rest.size) return;
-    this._respawn(nowMs);
-    const minute = realmMinute(this.wallMs());
     const bodies = [];
     // A seat out of the fight (dead on the server's count) is no body: no foe hunts it.
     for (const seat of players.values()) if (seat.shadow?.anchored && seat.shadow.motor && !this.vitals.out(seat)) bodies.push({ seat, feet: seat.shadow.motor.pos, height: seat.shadow.motor.height });
+    // The bodies are kept in a room with no foe as well: a gift to a mate is credited by where each seat stands.
     this.bodies = bodies;
+    if (!this.foes.length && !this.rest.size) return;
+    this._respawn(nowMs);
+    const minute = realmMinute(this.wallMs());
     for (const f of this.rest.size ? [...this.foes, ...this.rest.values()] : this.foes) {
       if (f.dead) continue;
       // A wrath come due turns on the traits' clock, struck or not, as on the client that steps its own foes.

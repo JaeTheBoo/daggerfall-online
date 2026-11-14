@@ -1,0 +1,92 @@
+[
+  {
+    "name": "GSSF-a-gift-under-the-crosshair-told-in-a-dungeon-alone",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "      if (!counts() || !spell || !eye || !dir || typeof id !== 'string') return false;\n",
+    "new": "      if (!served() || !spell || !eye || !dir || typeof id !== 'string') return false;\n",
+    "tests": [
+      "test/server/gameserver_mategift.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-the-mates-a-release-reached-told-in-a-dungeon-alone",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "      if (!counts() || token?.served == null || !Array.isArray(ids)) return false;\n",
+    "new": "      if (!served() || token?.served == null || !Array.isArray(ids)) return false;\n",
+    "tests": [
+      "test/server/gameserver_mategift.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-gift-told-in-a-room-the-server-does-not-count",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "  const counts = () => served() || ledRoom();\n",
+    "new": "  const counts = () => true;\n",
+    "tests": [
+      "test/server/gameserver_mategift.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-thrown-gift-untold-in-a-cell",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": " || (ledRoom() && near(spell)) || given(spell))) return false;\n",
+    "new": " || (ledRoom() && near(spell)))) return false;\n",
+    "tests": [
+      "test/server/gameserver_mategift.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-any-thrown-spell-told-in-a-cell",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "  const given = (/** @type {any} */ spell) => ledRoom() && allyCastable(spell);\n",
+    "new": "  const given = (/** @type {any} */ spell) => ledRoom();\n",
+    "tests": [
+      "test/server/gameserver_buildingheal.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-told-gift-told-again-for-a-held-foe",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "      if (token?.served != null) return true;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_mategift.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-gifts-eye-in-the-pages-frame",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "      const at = inRoom(eye);\n      n = (n + 1) % (GS_CAST_N_MAX + 1);\n      return send({ t: 'cast', n, k, h: keyOf(spell), ...(at ? { e: at.map(toCentimetres) } : {})",
+    "new": "      const at = eye;\n      n = (n + 1) % (GS_CAST_N_MAX + 1);\n      return send({ t: 'cast', n, k, h: keyOf(spell), ...(at ? { e: at.map(toCentimetres) } : {})",
+    "tests": [
+      "test/server/gameserver_mategift.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-no-bodies-in-a-room-with-no-foe",
+    "file": "game-server/src/foes.js",
+    "old": "    this.bodies = bodies;\n    if (!this.foes.length && !this.rest.size) return;\n",
+    "new": "    if (!this.foes.length && !this.rest.size) return;\n    this.bodies = bodies;\n",
+    "tests": [
+      "test/server/gameserver_mategift.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-the-server-flies-a-missile-over-no-ground",
+    "file": "game-server/src/spells.js",
+    "old": "    if (!this.flight?.spell || !this._hasGround()) return { flew: false };\n",
+    "new": "    if (!this.flight?.spell) return { flew: false };\n",
+    "tests": [
+      "test/server/gameserver_mategift.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-no-room-has-ground",
+    "file": "game-server/src/spells.js",
+    "old": "    return this.room.level?.dungeon?.blocks?.length > 0;\n",
+    "new": "    return false;\n",
+    "tests": [
+      "test/server/gameserver_spells.test.js"
+    ]
+  }
+]

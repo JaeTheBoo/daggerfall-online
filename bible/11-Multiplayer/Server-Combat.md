@@ -493,6 +493,13 @@ seat's last `GIFTS_KEPT` releases made only of gifts for `GIFT_WINDOW_MS`, a mis
 Each mate is credited once a release, if it stands within `VIT_ALLY_M` of where the release left, plus the missile's
 flight so far. An area of gifts lands on its caster too, so the server credits the caster at the cast.
 
+**Where a gift is told.** A page tells a gift wherever the server counts health: a dungeon, a building and a cell
+(`gsMagicHost.js` `counts`). In a cell and a building a release made only of gifts is told at any range (`given`).
+The server flies no missile there, since it has no ground to fly one over (`_hasGround`): the page flies it and
+names the mates it reached, and such a missile lands on no held foe. The server finds a mate by its relay id among
+the bodies its last step saw, which it keeps in a room with no foe as well (`RoomFoes.step`). A seat with no relay
+id is found by no gift, and its heal is then a rise with no cause.
+
 **Potions.** A declared health potion pays `potionHealAt` at the signed level. The potions the record holds and the
 ones the room granted (Loot) pay at once. Past them, one each `PVP_VITALS.potionMs` pays, and the first is logged.
 

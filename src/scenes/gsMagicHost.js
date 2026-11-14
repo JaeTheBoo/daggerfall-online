@@ -5,13 +5,15 @@
 // player's own effects, or is shown as the server landed it (`sv`, and `fx` for its rounds); so does this player's
 // own spell that a foe reflected. A foe's spell this player reflects goes back up as `reflect`, and what this
 // player's spell gave back comes down as `gain`. A gift to a party mate goes up too (`a`), as do the mates a release
-// reached (`gift`), so the server counts a heal there. A server foe's missile is drawn here and lands nothing.
+// reached (`gift`), wherever the server counts health: it credits the heal to the mate. A server foe's missile is
+// drawn here and lands nothing.
 import { setServedCasts } from '../systems/servedCasts.js';
 import { spellRecordOfIndex } from '../systems/loot/loot.js';
 import { playerDoor } from '../systems/playerDoor.js';
 import { riderBundle } from '../systems/arcanePowers.js';
 import { clearServedLingering, setServedLingering } from '../systems/servedSpell.js';
 import { ledHeld } from '../systems/ledDoor.js';
+import { allyCastable } from '../systems/allyCast.js';
 import { spellKey, carriedPart, usedPart, readGsGain, readGsSpell, readGsFx, GS_BOOK_MAX, GS_CAST_N_MAX, GS_GIFT_MATES_MAX, GS_CAST_ON_MAX } from '../net/gsWire.js';
 import { setMidScreenText } from '../ui/midScreenText.js';
 import { targetAimPoint } from '../characters/enemy/enemyTargets.js';
@@ -94,6 +96,11 @@ export function createGsMagicHost(modes, { live, send, entity, frameOf = null })
   const near = (/** @type {any} */ spell) => spell?.rangeType === 1 || spell?.rangeType === 3;
   const heldFor = (/** @type {any} */ foe, /** @type {any} */ spell) => live() && near(spell) && ledHeld(foe);
   const ledRoom = () => live() && (modes?.mode === 'interior' || modes?.mode === 'exterior');
+  // Wherever the server counts this player's health it counts a mate's too, so a gift to a mate is told in each: with
+  // no word of it the server takes the mate's heal for a rise with no cause, and cuts it.
+  const counts = () => served() || ledRoom();
+  // A release made only of gifts is told in a cell and a building at any range: the mates it reaches name it (`gift`).
+  const given = (/** @type {any} */ spell) => ledRoom() && allyCastable(spell);
   /** The held foes each release's missile reached, by its token, until the frame that names them all goes. @type {WeakMap<object, number[]>} */
   const reached = new WeakMap();
   const landed = (/** @type {any} */ spell, /** @type {any} */ token, /** @type {number[]} */ on) => {
@@ -117,7 +124,7 @@ export function createGsMagicHost(modes, { live, send, entity, frameOf = null })
     holds: (foe, isPuppet, spell = null) => !!foe && foe.companion == null && ((served() && foe._ownFrom == null && !!isPuppet?.(foe)) || heldFor(foe, spell)),
     // A free cast goes up only as an item's, naming its piece (`it`): no other free cast lands on a server foe.
     cast(spell, eye, dir, free, elsewhere = false, token = null, item = null) {
-      if (!spell || !eye || !dir || !(served() || counted(spell) || (ledRoom() && near(spell)))) return false;
+      if (!spell || !eye || !dir || !(served() || counted(spell) || (ledRoom() && near(spell)) || given(spell))) return false;
       const at = inRoom(eye);
       if (!at) return false;
       const it = free ? usedPart(entity.items, item, spell) : null;
@@ -132,7 +139,7 @@ export function createGsMagicHost(modes, { live, send, entity, frameOf = null })
     },
     // The mates a told release reached: one frame names them all.
     gift(token, ids) {
-      if (!served() || token?.served == null || !Array.isArray(ids)) return false;
+      if (!counts() || token?.served == null || !Array.isArray(ids)) return false;
       let sent = false;
       for (let at = 0; at < ids.length; at += GS_GIFT_MATES_MAX) sent = send({ t: 'gift', n: token.served, as: ids.slice(at, at + GS_GIFT_MATES_MAX) }) || sent;
       return sent;
@@ -142,6 +149,8 @@ export function createGsMagicHost(modes, { live, send, entity, frameOf = null })
     land(spell, foe, token = null) {
       const far = spell?.rangeType === 2 || spell?.rangeType === 4;
       if (!ledRoom() || !far || !ledHeld(foe) || !Number.isInteger(foe._gs) || bookPlace(entity.spells, spell) < 0) return false;
+      // a missile of gifts was told as it left, for the mates it reaches: it is not told again, and lands on no foe
+      if (token?.served != null) return true;
       if (!token) return landed(spell, null, [foe._gs]);
       let on = reached.get(token);
       if (!on) {
@@ -163,12 +172,15 @@ export function createGsMagicHost(modes, { live, send, entity, frameOf = null })
       n = (n + 1) % (GS_CAST_N_MAX + 1);
       return send({ t: 'cast', n, k, h: keyOf(spell), e: eye.map(toCentimetres), d: dir.map(toTenThousandths), o: 1, rz: 1, ...carriedPart(spell) });
     },
+    // A gift to the mate under the crosshair. The server finds the mate by its id and its own body, so the eye is
+    // told only where the room's frame is known.
     ally(spell, eye, dir, id) {
-      if (!served() || !spell || !eye || !dir || typeof id !== 'string') return false;
+      if (!counts() || !spell || !eye || !dir || typeof id !== 'string') return false;
       const k = bookPlace(entity.spells, spell);
       if (k < 0 || k >= GS_BOOK_MAX) return false;
+      const at = inRoom(eye);
       n = (n + 1) % (GS_CAST_N_MAX + 1);
-      return send({ t: 'cast', n, k, h: keyOf(spell), e: eye.map(toCentimetres), d: dir.map(toTenThousandths), a: id, ...carriedPart(spell) });
+      return send({ t: 'cast', n, k, h: keyOf(spell), ...(at ? { e: at.map(toCentimetres) } : {}), d: dir.map(toTenThousandths), a: id, ...carriedPart(spell) });
     },
   });
 
