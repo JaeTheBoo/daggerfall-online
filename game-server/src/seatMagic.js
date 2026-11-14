@@ -13,6 +13,7 @@ import { potionBundle } from '../../src/systems/potions.js';
 import { signatureSelfWard } from '../../src/systems/arcanePowers.js';
 import { isPotion } from '../../src/systems/item/itemKinds.js';
 import { GS_LINGER, GS_SPELL_WORD } from '../../src/net/gsWire.js';
+import { HOLD_MARGIN_MS } from './windups.js';
 
 /** GS_FOE_SPELLS: `page` lands a foe's spell on the seat's page, as it was; `server` lands it here. */
 export const FOE_SPELL_MODES = Object.freeze(['page', 'server']);
@@ -21,6 +22,19 @@ export const LINGER_CODE = GS_LINGER;
 export const SPELL_WORD = GS_SPELL_WORD;
 /** The most rounds one step catches up after a stall. */
 const ROUNDS_AT_ONCE = 12;
+/** The round trip a seat with no measured one is given for a hold's grace, and the longest grace: all a forged lag buys. */
+export const HOLD_GRACE_TRIP_MS = 200;
+export const HOLD_GRACE_MAX_MS = 400;
+
+/**
+ * How long after a hold lands the seat's steps are still replayed with their own input. Its page hears of the hold
+ * half a trip later and walks until then, and those steps are half a trip more in coming: the seat's round trip
+ * (seatLag.js) and one batch's margin. Without it an honest page on a slow line was put back as each hold began.
+ * The cost: a page that ignores a hold moves for this long, once a hold.
+ */
+export function holdGraceMs(seat) {
+  return Math.min((seat?.lagMs ?? HOLD_GRACE_TRIP_MS) + HOLD_MARGIN_MS, HOLD_GRACE_MAX_MS);
+}
 
 /** Free Action: while it runs its holder is immune to paralysis (effects.js isImmuneToParalysis). */
 const isFreeAction = (/** @type {any} */ e) => e?.type === 26;
@@ -155,7 +169,7 @@ export class SeatMagic {
   of(seat, nowMs) {
     const key = keyOf(seat);
     let M = this.seats.get(key);
-    if (!M) this.seats.set(key, (M = { seat, sheet: undefined, target: null, said: '', bottles: new Map(), gone: new Map(), owed: new Map(), spare: 0, past: 0 }));
+    if (!M) this.seats.set(key, (M = { seat, sheet: undefined, target: null, said: '', bottles: new Map(), gone: new Map(), owed: new Map(), spare: 0, past: 0, heldAt: -Infinity }));
     M.seat = seat;
     const sheet = seat.sheet ?? null;
     if (M.sheet !== sheet || !M.target) {
@@ -252,12 +266,15 @@ export class SeatMagic {
     if (L) Object.assign(t, { health: L.hp, maxHealth: L.max }, L.m?.heard ? { magicka: L.m.v, maxMagicka: L.m.max } : {});
     t._mentor = seat.events?.tally?._mentor ?? null;
     const took = { dmg: 0, m: 0, f: 0 };
+    const free = !this.paralysed(seat);
     let r = null;
     try {
       r = applySpell(spell, f.entity.level, t, this._sinks(took), this.rolls, { entity: f.entity, sinks: foeSinks }, { reflectVerdict: false });
     } catch (e) {
       if (this.threw++ === 0) this.log(`spells: ${this.room} could not land ${spell?.name || spell?.index} on ${seat.name ?? '?'}: ${/** @type {any} */ (e)?.message ?? e}`);
     }
+    // a hold begins here: one that lands on a seat already held begins nothing
+    if (free && this.paralysed(seat)) M.heldAt = nowMs;
     if (t.activeEffects.length) this._wake(nowMs);
     const W = SPELL_WORD;
     const o = (r?.saved ? W.saved : 0) | (r?.resisted ? W.resisted : 0) | (r?.absorbed ? W.absorbed : 0) | (r?.chanceFailed ? W.failed : 0) | (r?.paralyzed ? W.held : 0);
@@ -306,6 +323,11 @@ export class SeatMagic {
   paralysed(seat) {
     const t = this.seats.get(keyOf(seat))?.target;
     return !!t && t.activeEffects.length > 0 && entityIsParalyzed(t);
+  }
+
+  /** Whether a step of the seat that came at `atMs` is replayed with no input: it is held, past its hold's grace. */
+  stilled(seat, atMs) {
+    return this.paralysed(seat) && !(atMs <= this.seats.get(keyOf(seat)).heldAt + holdGraceMs(seat));
   }
 
   /** Whether the server holds the seat silenced: a cast that costs magicka is refused. */

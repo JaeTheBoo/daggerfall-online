@@ -3,7 +3,6 @@
 // server's clock. Each scenario plays one piece of the game as an honest page plays it and reads what the server
 // did: the frames each bot heard, the server's own log, and the server's count of each bot. What must hold for an
 // honest player is checked after every tick, and every breach is kept: a scenario fails with all of them.
-// The tests marked `todo` each show one thing the server does to an honest player that it should not.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
@@ -270,9 +269,9 @@ async function heldUnderLag(t, ms) {
 
 test('play bots: the same hold on a walking player with a twentieth of a second of lag each way', { skip, timeout: 180_000 }, (t) => heldUnderLag(t, 50));
 
-// Known and not closed: the steps already on their way when the page hears of a hold are replayed with no input,
-// so on a line this slow the page is flagged as ahead and put back a step as the hold begins.
-test('play bots: the same hold with a tenth of a second of lag each way puts no obeying player back', { skip: skip || 'known: a hold that begins on a slow line puts the page back a step', timeout: 180_000 }, (t) => heldUnderLag(t, 100));
+// The steps already on their way when the page hears of a hold are its own for the hold's grace (seatMagic.js
+// holdGraceMs), so a line this slow puts nobody back.
+test('play bots: the same hold with a tenth of a second of lag each way puts no obeying player back', { skip, timeout: 180_000 }, (t) => heldUnderLag(t, 100));
 
 test('play bots: a Free Action potion ends the hold at once, a healing potion is paid for, and a ring of Free Action lets no hold stand', { skip, timeout: 180_000 }, async (t) => {
   const stage = await staged(t);

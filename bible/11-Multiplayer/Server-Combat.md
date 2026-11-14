@@ -915,6 +915,13 @@ input (`MovementShadow.held`), and its free batch is held to `AHEAD_FLAG_M`. A s
 magicka is refused. A paralysis a Free Action keeps off is not said. A death ends what lingers and leaves the wards
 (`died`). Nothing is carried to the next room.
 
+**A hold's grace.** The page hears of a hold half a round trip after it lands and walks until then, and those
+steps reach the server half a trip later still. So for `holdGraceMs` after the landing the seat's steps are
+replayed with their own input (`SeatMagic.stilled`, asked with each batch's arrival). The grace is the seat's
+measured round trip (`seat.lagMs`) and one batch (`HOLD_MARGIN_MS`), `HOLD_GRACE_TRIP_MS` for a seat with no
+measure, and never past `HOLD_GRACE_MAX_MS`. It is granted once a hold: a Paralysis that lands on a held seat
+begins nothing. The cost is that a page which ignores a hold moves for that long, once a hold.
+
 **A seat that joins again.** What lingers is its account's, so a seat that joins the room again in a hold is
 still held. Its welcome clears the page's markers, so the server says at once what lingers (`welcomed`, an `fx`
 frame after the welcome), and each round's word follows the seat that is here.
@@ -2058,7 +2065,8 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   character, and one whose read has not answered; the bonus's level held to the room's bounds; a body just placed
   or jumped to a pile, refused until it has stood there.
 - `test/server/gameserver_shadow.test.js` - the `in` batch's wire, the walls and the speed, a free or anchored
-  batch, and a body a jump or its first placement unsettles until it has stood, but not one the bank refused.
+  batch, a body a jump or its first placement unsettles until it has stood, but not one the bank refused, and
+  a held seat's steps inside and past its hold's grace.
 - `test/server/gameserver_lootkeep.test.js` - the keeps' bounds and time; a dropped room's next build, its dead on
   time, its terms and takes and its bonus places; a pile emptied before the drop, back at the first sweep past its
   time, and one whose roll throws there; and the keep across a room worker that starts again.
