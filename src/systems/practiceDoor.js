@@ -8,6 +8,7 @@
 // training and a lesson the page names the relay room it stands in, so the home asks it whether a mentor stands by.
 import { PACED, SERVED_COUNTS, FREE_COUNTS, practiceCounts } from '../net/realm/practicePace.js';
 import { streamsFoes } from '../net/wire.js';
+import { skillsAllHeld } from '../net/realm/saveOwners.js';
 
 /** Whether a realm character plays through its home (realmHomeHost.js). */
 let homed = false;
@@ -66,6 +67,13 @@ export function sayWhere() {
 /** Whether the game server counts skill `id` where the page stands, so the page tallies none of it. @param {number} id */
 export const servedCounts = (id) =>
   homed && SERVED_COUNTS.includes(id) && served() === true && !(FREE_COUNTS.includes(id) && free() === true);
+
+/**
+ * Whether the home holds every skill slot and `id` is not one the page practises for it: the game server's uses,
+ * the referees' credits and the judged acts are then the skill's only count, told to the page as changes, so the page
+ * tallies none of it anywhere. @param {number} id
+ */
+export const serverCounts = (id) => homed && skillsAllHeld() && !PACED.includes(id);
 
 /**
  * A use of skill `id` the server counts where the page stands. The server replays the motion itself, so only a

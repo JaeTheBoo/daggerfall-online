@@ -15,8 +15,11 @@ import { countGold } from './homeChange.js';
 export const OWN_V = 2;
 /** The value groups, in the order their differences are said. */
 export const OWN_GROUPS = Object.freeze(['gold', 'items', 'skills', 'level', 'spells', 'standing']);
-/** A group's modes: `page` commits the page's values, `measure` commits them too and logs each difference. */
-export const OWN_MODES = Object.freeze(['page', 'measure']);
+/** A group's modes: `page` commits the page's values, `measure` commits them too and logs each difference, and
+ *  `server` commits the server's own values in a group that has them (OWN_SERVER_GROUPS). */
+export const OWN_MODES = Object.freeze(['page', 'measure', 'server']);
+/** The groups `server` may name, where the server's own count is the value: the skills (saveOwners.js holdAllSkills). */
+export const OWN_SERVER_GROUPS = Object.freeze(['skills']);
 /** The events the game server sends: a loot take, skill uses it saw, a kill it credited, a death it called, and who
  *  plays the character (ownSeats.js). */
 export const OWN_EVENT_KINDS = Object.freeze(['loot', 'use', 'kill', 'death', ...SEAT_EVENT_KINDS]);
@@ -315,6 +318,9 @@ export function ownModeRefusal(text) {
   const words = String(text ?? '')
     .split(',')
     .map((w) => w.split(':').map((x) => x.trim()));
+  // `server` only where the server keeps a count of its own, and never for every group at once
+  const unheld = words.some(([g, m]) => (m === undefined ? g === 'server' : m === 'server' && !OWN_SERVER_GROUPS.includes(g)));
+  if (unheld) return `ownMode's server is for ${OWN_SERVER_GROUPS.join(', ')} alone, as group:server`;
   const known = words.every(([g, m, ...rest]) =>
     rest.length ? false : m === undefined ? OWN_MODES.includes(g) : OWN_GROUPS.includes(g) && OWN_MODES.includes(m),
   );
@@ -337,6 +343,7 @@ export function ownModesOf(text) {
     .filter(Boolean);
   for (const w of words) {
     const [g, m] = w.includes(':') ? w.split(':', 2).map((x) => x.trim()) : ['*', w];
+    if (m === 'server' && !OWN_SERVER_GROUPS.includes(g)) continue;
     if (!OWN_MODES.includes(m)) continue;
     if (g === '*') for (const k of OWN_GROUPS) out[k] = m;
     else if (OWN_GROUPS.includes(g)) out[g] = m;

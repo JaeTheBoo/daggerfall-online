@@ -96,6 +96,19 @@ game server's events, an act, or the page's practice taken within its pace. `las
 `timeOfLastSkillTraining` are `act` fields, which the raise and a session write. `practice`, the page's count of each
 motion skill, and `lessons`, the quest lessons it owes, are the page's (`CLIENT_FIELDS`). `PAGE_FIELDS` holds 62.
 
+**Every slot the server's.** Under `ownMode` `skills:server` all 35 slots are the server's (`holdAllSkills`,
+`server/src/homeSkills.js`). `SERVER_SKILL_SLOTS` is a live list that the merge, the home's folds and the page's writes
+all read. The game server's uses of every skill fold into the save, and so do the referees' credits, as the copy
+weighed them. A checkpoint keeps the home's value, uses and progress of each slot, so a skill the page writes never
+stands, and a level is owed only on the server's skills (`heldSum` reads the save the home holds). Each answer says it
+(`ss`: the ready, each `ckd` and `did`). The page then tallies no skill it does not practise for its home
+(`serverCounts`): it shows what the home tells it.
+
+**What the server does not see yet.** Under `skills:server` a use only the page sees counts nothing. Those are
+Medical (a rested hour), Mercantile (a trade), Pickpocket, and talk in a town (Etiquette, Streetwise). Others are a
+court's plea, a town door's lock, a page's own foe (the city watch), and anywhere outside a room the game server runs.
+`skills:measure` logs where the page's count and the server's part, and keeps the page's.
+
 **Numbered changes.** What the home does to a server slot goes to the page as a numbered change: `own { n, u }` for
 uses the game server saw, `own { n, d }` for a shift (`src/net/realm/homeChange.js`). The page applies each once and
 in order, by the tally's own rule, and its save says the last it applied (`held.tn`, `held.tl`). A page back on a new
@@ -1238,7 +1251,8 @@ game's bounds. A questline's ending gear, standing and legal reputation are the 
 ## The modes
 
 The relay setting `ownMode` (`src/net/relayCfg.js`) sets each group's mode (`ownModesOf`). `page` or `measure` sets
-every group. Pairs set some: `gold:measure,items:measure` measures those two, and the rest stay `page`. A developer
+every group. Pairs set some: `gold:measure,items:measure` measures those two, and the rest stay `page`. `server` is
+for `skills` alone (`skills:server`, `OWN_SERVER_GROUPS`): the server's own count is then the skill. A developer
 says it at the hub with `/relay ownMode <modes>`, and the hub refuses a mode no home reads (`ownModeRefusal`), so
 `enforce` is refused until it is built. Where the hub holds none, the Worker's `OWN_MODE` stands, and a word in it the
 home does not know reads as `page`. A home asks the hub again each `RELAY_CFG_TTL_MS`, so a change needs no deploy.

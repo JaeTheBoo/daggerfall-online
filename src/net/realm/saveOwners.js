@@ -282,10 +282,25 @@ export const PAGE_FIELDS = Object.freeze([
 ]);
 
 /**
- * The skill slots the server holds (skills.js SKILLS): Jumping, Stealth, Swimming, Climbing and Running, each moved
- * once every source of its practice had a check. The rest of `skills`, `skillUses` and `skillProgress` stays the page's.
+ * The skill slots the server always holds (skills.js SKILLS): Jumping, Stealth, Swimming, Climbing and Running, each
+ * moved once every source of its practice had a check.
  */
-export const SERVER_SKILL_SLOTS = Object.freeze([3, 16, 17, 18, 21]);
+export const BASE_SKILL_SLOTS = Object.freeze([3, 16, 17, 18, 21]);
+/**
+ * The skill slots the server holds now: the five, or every slot while the home's `skills` group is the server's
+ * (ownedFields.js OWN_SERVER_GROUPS). Then no skill, use or progress of the page's stands: the game server's uses, the
+ * paced practice and the judged acts move them. A live list, refilled in place (holdAllSkills), so the merge, the
+ * home's folds and the page's writes all follow the mode the home said last.
+ */
+export const SERVER_SKILL_SLOTS = [...BASE_SKILL_SLOTS];
+/** Every slot held, or only the five. @param {boolean} all */
+export function holdAllSkills(all) {
+  const want = all === true ? Array.from({ length: SKILL_SLOTS }, (_, i) => i) : BASE_SKILL_SLOTS;
+  if (SERVER_SKILL_SLOTS.length === want.length) return;
+  SERVER_SKILL_SLOTS.splice(0, SERVER_SKILL_SLOTS.length, ...want);
+}
+/** Whether the server holds every skill slot now. */
+export const skillsAllHeld = () => SERVER_SKILL_SLOTS.length === SKILL_SLOTS;
 /**
  * The fields with an owner for each slot: the server's slots are the server's, the rest the page's. Each stays in
  * PAGE_FIELDS until its last slot moves. An act may move any slot of them, since the judge reads the save the page

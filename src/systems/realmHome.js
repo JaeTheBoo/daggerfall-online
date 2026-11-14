@@ -14,7 +14,7 @@ import { REALM_TEXT_MAX_BYTES } from '../net/realm/realmSaveCodec.js';
 import { VAULT_FENCED, VAULT_TRANSIENT } from '../net/realm/vaultWire.js';
 import { LOCKED_SAID_MAX } from '../net/realm/realmTradeLaw.js';
 import { ownGroupsApart } from '../net/realm/ownedFields.js';
-import { mergeServerFields, serverFieldsOf } from '../net/realm/saveOwners.js';
+import { mergeServerFields, serverFieldsOf, holdAllSkills } from '../net/realm/saveOwners.js';
 import { changeValid, TOLD_MAX } from '../net/realm/homeChange.js';
 import {
   realmDie, realmRaise, realmWedHalf, REALM_LOST, REALM_ID_SHAPE, REALM_HELD_FIELD, LEDGER_KEY_RE,
@@ -204,6 +204,8 @@ export function helloHome({ url, tok, WS, later = defaultLater, waitMs = HOME_AN
       if ((f.t === 'no' && f.n == null) || f.t === 'lost') why = typeof f.why === 'string' ? f.why : 'server';
       if (done) { if (ears) ears.onFrame(f); else queued.push(f); return; }
       if (f.t !== 'ready') return;
+      // the slots the server holds, before the boot reads the save
+      holdAllSkills(f.ss === 1);
       const text = reader.take(f);
       if (text == null) return;
       finish({ ok: true, link, seq: Number.isSafeInteger(f.seq) ? f.seq : 0, svc: Number.isSafeInteger(f.svc) ? f.svc : null, summary: f.summary ?? null, text, w: f.w ?? null, tn: Number.isSafeInteger(f.tn) && f.tn > 0 ? f.tn : 0, claims: f.claims === 'on' || f.claims === 'log' ? f.claims : 'off', qs: f.qs ?? null });
@@ -514,6 +516,8 @@ export function createHomeSession({
     if (next) takeChange(next);
   };
   const onFrame = (/** @type {any} */ f) => {
+    // each answer says whether every skill slot is the server's, before the fields it tells are written
+    if (f.t === 'ckd' || f.t === 'did') holdAllSkills(f.ss === 1);
     if (f.t === 'own' && Number.isSafeInteger(f.n)) takeChange(f);
     if ((f.t === 'ckd' || f.t === 'did' || f.t === 'gained') && f.own && typeof f.own === 'object') takeChange(f.own);
     if (f.t === 'ckd' && f.set && typeof f.set === 'object' && !Array.isArray(f.set)) {
