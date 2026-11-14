@@ -10514,7 +10514,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -10610,7 +10609,6 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
-   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -10704,7 +10702,6 @@
    "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
-   "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
@@ -10722,7 +10719,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -10999,7 +10995,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "dbe018189fec": []
+  "dbe018189fec": [
+   "casual_cloak_hooded_drape",
+   "formal_cloak_hooded_plated_skirted",
+   "long_skirt_drape",
+   "mage_loincloth_drape"
+  ]
  },
  "hurt_bow": {
   "3a79c1999eec": [
@@ -11394,7 +11395,12 @@
   ]
  },
  "hurt_staff": {
-  "4615f7e769f2": [],
+  "4615f7e769f2": [
+   "casual_cloak_hooded_drape",
+   "formal_cloak_hooded_plated_skirted",
+   "long_skirt_drape",
+   "mage_loincloth_drape"
+  ],
   "c4515ae81747": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -11426,7 +11432,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -11502,7 +11507,6 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
-   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -11596,7 +11600,6 @@
    "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
-   "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
@@ -11604,7 +11607,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -13024,7 +13026,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -13120,7 +13121,6 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
-   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -13214,7 +13214,6 @@
    "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
-   "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
@@ -13232,7 +13231,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -13515,7 +13513,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c4804f800aa5": []
+  "c4804f800aa5": [
+   "casual_cloak_hooded_drape",
+   "formal_cloak_hooded_plated_skirted",
+   "long_skirt_drape",
+   "mage_loincloth_drape"
+  ]
  },
  "kneel": {
   "e72cb15ce9af": [
