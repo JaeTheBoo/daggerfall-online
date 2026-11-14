@@ -981,6 +981,14 @@ at the asking character's level and gender (`copiedSource`). Each character is h
 each page once stocked its own. A piece bought or taken leaves that character's copy alone; nobody else's shelf
 changes. A copy keeps only its counts beside the roll, so a crowded shop stays light.
 
+**What a place holds.** A page names a list by its place among the building's shelves, cupboards or searchable
+things. The stock reads those from the game's files (`game-server/src/stockPlaces.js`, `stockRolls.js`
+`stockNowhere`): a Bay building's shop shelves and cupboards as its interior build sorts them, and a dungeon's
+searchable things in its build's order. A list past them, of another kind, under a type the files contradict, or a
+shelf where the files stand no shop is an empty list. Above ground the game searches only a graveyard's stones. A
+block a town pack replaces (`packBlocks.js`), a place past the Bay and a graveyard's stones are not read: there the
+page's index stands within its kind's most. A guild's shelf asks no membership yet.
+
 | Kind | What it is | Whose | Named by |
 |---|---|---|---|
 | `shelf` | a shop's shelf, paid for | each character's copy | the day |

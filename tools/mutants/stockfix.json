@@ -54,5 +54,69 @@
     "new": "const given = n;",
     "tests": ["test/server/charhome_rounds.test.js"],
     "why": "rounds laid past the room the stock gave"
+  },
+  {
+    "name": "STOCKFIX-shelf-past-own",
+    "file": "game-server/src/stockRolls.js",
+    "old": "if (s.k === 'shelf' && Number.isSafeInteger(holds?.shelves) && s.i >= holds.shelves) return 'index';",
+    "new": "if (s.k === 'shelf' && Number.isSafeInteger(holds?.shelves) && s.i > holds.shelves) return 'index';",
+    "tests": ["test/server/stock_places.test.js"],
+    "why": "a shelf one past the shop's own is stocked"
+  },
+  {
+    "name": "STOCKFIX-cupboard-past-own",
+    "file": "game-server/src/stockRolls.js",
+    "old": "if (s.k === 'house' && Number.isSafeInteger(holds?.cupboards) && s.i >= holds.cupboards) return 'index';",
+    "new": "",
+    "tests": ["test/server/stock_places.test.js"],
+    "why": "any cupboard a page names is filled"
+  },
+  {
+    "name": "STOCKFIX-search-any-kind",
+    "file": "game-server/src/stockRolls.js",
+    "old": "holds.finds[s.i] !== s.sk) return 'index';",
+    "new": "holds.finds[s.i] === undefined) return 'index';",
+    "tests": ["test/server/stock_places.test.js"],
+    "why": "a search of a chest where the dungeon stands a coffin"
+  },
+  {
+    "name": "STOCKFIX-search-above-ground",
+    "file": "game-server/src/stockRolls.js",
+    "old": "    if (!seat.startsWith('dungeon:')) return 'seat';",
+    "new": "",
+    "tests": ["test/server/stock_places.test.js"],
+    "why": "a crate searched in a town street"
+  },
+  {
+    "name": "STOCKFIX-type-unchecked",
+    "file": "game-server/src/stockRolls.js",
+    "old": "    if (s.bt !== type) return 'type';",
+    "new": "",
+    "tests": ["test/server/stock_places.test.js"],
+    "why": "a building's list under a type the files contradict"
+  },
+  {
+    "name": "STOCKFIX-house-shelf",
+    "file": "game-server/src/stockRolls.js",
+    "old": "    if (s.k === 'shelf' && !isShop(type)) return 'shop';",
+    "new": "",
+    "tests": ["test/server/stock_places.test.js"],
+    "why": "a house's shelf sold from"
+  },
+  {
+    "name": "STOCKFIX-cupboard-count-bed",
+    "file": "game-server/src/stockPlaces.js",
+    "old": "else if (!isBedModel(classicModelIdOf(obj.modelIdNum)) && isHouseContainerModel(obj.modelIdNum)) cupboards++;",
+    "new": "else if (isHouseContainerModel(obj.modelIdNum)) cupboards++;",
+    "tests": ["test/server/stock_places.test.js"],
+    "why": "a bed counted a cupboard"
+  },
+  {
+    "name": "STOCKFIX-pack-block-read",
+    "file": "game-server/src/stockPlaces.js",
+    "old": "if (typeof name !== 'string' || PACK_BLOCKS.has(name.toUpperCase())) return null;",
+    "new": "if (typeof name !== 'string') return null;",
+    "tests": ["test/server/stock_places.test.js"],
+    "why": "a block a town pack replaces read from the classic file"
   }
 ]
