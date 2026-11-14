@@ -76,6 +76,7 @@ import { unveil } from './seatConceal.js';
 import { senseSeat, sneakSeat, realmMinute } from './seatSenses.js';
 import { revenantDown, revenantRoars, revenantFalls, revenantFate, revenantWire } from './ledRevenant.js';
 import { builtLevel } from '../../src/systems/revenant/revenantSheet.js';
+import { armHeldReflect } from './heldReflect.js';
 
 /** A foe hunts the seat that struck it last for this long, whoever stands nearer. */
 export const STRUCK_BY_MS = 5000;
@@ -485,6 +486,7 @@ export class RoomFoes {
       const hits = [];
       seat.sheet ??= stockSheet();
       const weapon = chooseEnemyWeapon(f.entity.weapon, ENEMY_BASICS[f.t]);
+      armHeldReflect(this, f, seat, nowMs);
       const rolled = rollAtSeat(f.entity, () =>
         this.blowRoll(f, seat.sheet, weapon, {
           onMonsterHit: (_attacker, _target, hit) => hits.push(hit),

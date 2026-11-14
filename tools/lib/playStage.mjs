@@ -33,6 +33,7 @@ import { equipItem, EQUIP_SLOTS } from '../../src/systems/equip.js';
 import { MAGIC_SKILLS } from '../../src/systems/skills.js';
 import { mintCondition } from '../../src/systems/item/itemTemplates.js';
 import { ENCHANTMENT_TYPES } from '../../src/systems/enchantments.js';
+import { ARTIFACTS } from '../../src/systems/artifactEffects.js';
 import { POTION_RECIPES, potionRecipeKey } from '../../src/systems/potionRecipes.js';
 import { TEMPLATES } from '../../src/systems/item/itemKinds.js';
 import { resurrectionSpell } from '../../src/systems/resurrect.js';
@@ -85,7 +86,7 @@ const PLAIN_LINES = [/^left: /, /^rooms \d+ ticks /, /^rest: .* asked for an enc
  * schools at `magic`, the spells of SPELLS.STD named by `spells` and a Resurrection in its book, a blade in its
  * hand, and what `kit` names in its pack: `bow` and `arrows`, `potions` by recipe name, `ring` a stock spell's
  * index a worn ring casts while held.
- * `wand` is a stock spell's index a wand in the pack casts when used.
+ * `wand` is a stock spell's index a wand in the pack casts when used, and `namira` a worn Ring of Namira.
  */
 export async function characterSave(arena2, { name, kind = null, level = 10, health = kind ? null : 300, skill = 70, magic = kind ? null : 100, spells = [], resurrect = false, kit = {} }) {
   const { spellsByIndex } = await magicFiles({ arena2 });
@@ -98,6 +99,7 @@ export async function characterSave(arena2, { name, kind = null, level = 10, hea
       equipItem(made, ring);
     }
     if (kit.wand != null) made.items.push(wandOf(kit.wand));
+    if (kit.namira) equipItem(made, made.items[made.items.push(namiraRing()) - 1]);
     return kindSaveOf(made);
   }
   const blank = { ...playerEntity };
@@ -124,9 +126,12 @@ export async function characterSave(arena2, { name, kind = null, level = 10, hea
     equipItem(e, ring);
   }
   if (kit.wand != null) e.items.push(wandOf(kit.wand));
+  if (kit.namira) equipItem(e, e.items[e.items.push(namiraRing()) - 1]);
   return JSON.stringify(snapshotPlayer(e, { classicMinutes: e.classicMinutes }));
 }
 
+/** The Ring of Namira, which reflects a foe's blow at its wearer back at the foe by its team. */
+export const namiraRing = () => Object.assign(mintCondition({ group: 'Jewellery', templateIndex: 135, name: 'Ring of Namira', flags: 0 }), { enchantments: [{ type: ENCHANTMENT_TYPES.SpecialArtifactEffect, param: ARTIFACTS.RingOfNamira }] });
 /** A wand in the pack that casts the stock spell of index `spell` when used: an item's cast, free of magicka. */
 export const wandOf = (spell) => Object.assign(mintCondition({ group: 'Jewellery', templateIndex: 135, name: 'Wand', flags: 0 }), { enchantments: [{ type: ENCHANTMENT_TYPES.CastWhenUsed, param: spell }] });
 

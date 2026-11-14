@@ -106,6 +106,26 @@ test('play tour: under GS_DECLARED=refuse a wand’s missile at a held orc is ca
   honest(t, stage);
 });
 
+test('play tour: under GS_DECLARED=refuse a held orc’s blows at a wearer of the Ring of Namira are reflected onto it by the server, and the page tells no number', { skip, timeout: 240_000 }, async (t) => {
+  const stage = await staged(t, { declared: 'refuse' });
+  const bot = await stage.enter({ name: NAMES.fighter, room: CELL, character: { kind: 'fighter', health: 2000, kit: { namira: true } }, home: CELL_HOME });
+  const here = bot.at();
+  const orc = await heldFoe(stage, bot, { m: ORC, at: [here[0] + 1.2, here[1], here[2]], leads: 'stay' });
+  const theirs = stage.serverFoe(CELL, orc.key);
+  theirs.entity.maxHealth = theirs.entity.health = 5000;
+  await stage.until(() => bot.harms.filter((h) => h.key === orc.key && h.dmg > 0).length >= 3, 1200);
+  const blows = bot.harms.filter((h) => h.key === orc.key).reduce((n, h) => n + h.dmg, 0);
+  t.diagnostic(`the orc's blows took ${blows}; it lost ${5000 - theirs.entity.health}`);
+  assert.ok(blows > 0, `the orc struck the bot\n${story(stage, bot)}`);
+  assert.equal(5000 - theirs.entity.health, blows, 'an orc’s team takes its blows back whole');
+  // a reflection is the wearer's blow, landed through the room's one landing: one that takes the last of it kills it
+  theirs.entity.health = 1;
+  assert.ok(await untilFell(stage, orc, 1200), `the orc fell to its own blow\n${story(stage, bot)}`);
+  assert.equal(theirs.killedBy, stage.seat(bot), 'the kill is the wearer’s');
+  assert.deepEqual(told(stage), []);
+  honest(t, stage);
+});
+
 test('play tour: under GS_DECLARED=refuse a page that tells numbers on a held orc is refused whatever reason it names; a quest’s kill of its own foe stands', { skip, timeout: 240_000 }, async (t) => {
   const stage = await staged(t, { declared: 'refuse' });
   const bot = await stage.enter({ name: NAMES.mage, room: CELL, character: { kind: 'mage', health: 2000 }, home: CELL_HOME });
