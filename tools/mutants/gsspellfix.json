@@ -250,5 +250,32 @@
     "tests": [
       "test/server/gameserver_spellguards.test.js"
     ]
+  },
+  {
+    "name": "GSSF-the-chooser-reads-the-records-sheet",
+    "file": "game-server/src/spells.js",
+    "old": "    const target = this.magic ? this.magic.of(body.seat, this.room.nowMs).target : body.seat.sheet;\n",
+    "new": "    const target = body.seat.sheet;\n",
+    "tests": [
+      "test/server/gameserver_foerecast.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-the-chooser-reads-a-target-no-room-holds",
+    "file": "game-server/src/spells.js",
+    "old": "    const target = this.magic ? this.magic.of(body.seat, this.room.nowMs).target : body.seat.sheet;\n",
+    "new": "    const target = this.magic ? Object.create(body.seat.sheet) : body.seat.sheet;\n",
+    "tests": [
+      "test/server/gameserver_foerecast.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-the-chooser-handed-the-sheet-all-the-same",
+    "file": "game-server/src/spells.js",
+    "old": "    const dec = f.caster.update(dt, f.ai, f.attack, body.feet, target);\n",
+    "new": "    const dec = f.caster.update(dt, f.ai, f.attack, body.feet, body.seat.sheet);\n",
+    "tests": [
+      "test/server/gameserver_foerecast.test.js"
+    ]
   }
 ]

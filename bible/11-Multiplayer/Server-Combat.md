@@ -889,6 +889,12 @@ spell, so every client plays the cast. Where it lands:
 
 A monster hit's spell rider comes on the melee `harm` frame, in `mh`.
 
+**What a foe will not cast again.** The chooser casts no spell whose effects all stand on its target already
+(`effectsAlreadyOnTarget`), as DFU's does. Under `GS_FOE_SPELLS=server` its target is the seat's live one
+(`RoomSpells.decide`, `SeatMagic.of`), so a foe casts no Paralysis, Sleep or Silence at a seat the server holds
+under one, and the hold runs out its rounds. Under `page` the server holds nothing on a seat, and the chooser reads
+the record's sheet.
+
 **Who rolls a foe's spell on a player.** `GS_FOE_SPELLS` says (`FOE_SPELL_MODES`, `foeSpellsFromEnv`): `page`, the
 default, or `server`. Any other value stops the server's start. Under `page` the player's client lands it, on its
 own player. The server decides the spell, the moment and the reach, and spends the foe's magicka. The client lands

@@ -678,10 +678,15 @@ export class RoomSpells {
     };
   }
 
-  /** A caster's choice, made in its tactics scope after its attack steps, as the client's frame makes it: at the seat it hunts. */
+  /**
+   * A caster's choice, made in its tactics scope after its attack steps, as the client's frame makes it: at the seat
+   * it hunts. The chooser casts no spell whose effects all stand on its target already. Where the server lands a
+   * foe's spell that target is the seat's live one (seatMagic.js), so a hold the server keeps is not cast again.
+   */
   decide(f, body, dt) {
     body.seat.sheet ??= stockSheet();
-    const dec = f.caster.update(dt, f.ai, f.attack, body.feet, body.seat.sheet);
+    const target = this.magic ? this.magic.of(body.seat, this.room.nowMs).target : body.seat.sheet;
+    const dec = f.caster.update(dt, f.ai, f.attack, body.feet, target);
     if (dec) this._foeCast(f, dec.spell, body.seat);
   }
 
