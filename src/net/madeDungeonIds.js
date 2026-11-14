@@ -3,6 +3,7 @@
 // (game-server/src/madeDungeons.js). The relay leaves their layout foes to the server, as it leaves a MAPS.BSA
 // dungeon's (server/src/gsDungeons.js). Each test is arithmetic on the id alone, with no world code, so the relay's
 // bundle reads it. The lanes are the world modules' own, held equal by test/server/gameserver_madedungeons.test.js.
+import { CAPITAL_LANE } from '../world/capitalLane.js';
 
 /** A spawned dungeon on a Bay pixel: the world's one salt in the id's high 12 bits (world/spawnedDungeons.js WORLD_SALT). */
 export const SPAWN_BAY_LANE = 1;
@@ -21,5 +22,21 @@ export function spawnBayPixel(id) {
   return [low % 1000, Math.floor(low / 1000)];
 }
 
+/** A capital's castle is its centre's dungeon: the capitals' lane, 0x80000 and the capital's ordinal (world/tamrielCapitals.js capitalPlaceId). */
+const CAPITAL_FLAG = 0x80000;
+/** The capitals that hold a castle (world/capitalCastles.js CAPITAL_CASTLE_HALLS). */
+export const CASTLE_CAPITALS = 7;
+
+/** The capital whose castle map id `id` is, its ordinal, or null for any other id. @param {number} id */
+export function capitalOfCastleId(id) {
+  if (!Number.isSafeInteger(id) || id <= 0 || id > 0xffffffff || Math.floor(id / LANE) !== CAPITAL_LANE) return null;
+  const k = (id % LANE) - CAPITAL_FLAG;
+  return k >= 0 && k < CASTLE_CAPITALS ? k : null;
+}
+
 /** Whether the game server builds the dungeon of map id `id` though MAPS.BSA has no row for it. @param {number} id */
-export const madeDungeonId = (id) => isSpawnBayId(id);
+export const madeDungeonId = (id) => isSpawnBayId(id) || capitalOfCastleId(id) != null;
+
+/** Whether such a dungeon is laid whole whatever size the world draws for its id: a castle never shrinks
+ *  (world/smallerDungeons.js dungeonSizeFor). @param {number} id */
+export const madeDungeonWhole = (id) => capitalOfCastleId(id) != null;

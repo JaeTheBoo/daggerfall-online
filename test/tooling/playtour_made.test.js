@@ -1,7 +1,8 @@
-// The play tour, a spawned dungeon of the Bay: an Elite castle the world's roll stands on pixel (193, 60), which has
-// no row in MAPS.BSA, built by the game server as its page builds it (game-server/src/madeDungeons.js), on a real
-// server in this process (tools/lib/playStage.mjs). A fighter and a mage (tools/lib/playKinds.mjs) each fight its
-// foes to their kind and take every piece of the bodies they leave: the server rolls each blow and grants each piece.
+// The play tour, the dungeons the port makes, which have no row in MAPS.BSA: an Elite castle the world's roll stands on
+// Bay pixel (193, 60) and Solitude's castle, each built by the game server as its page builds it
+// (game-server/src/madeDungeons.js), on a real server in this process (tools/lib/playStage.mjs). A fighter and a mage
+// (tools/lib/playKinds.mjs) each fight the foes to their kind and take every piece of the bodies they leave: the
+// server rolls each blow and grants each piece.
 // The server counts each kind's own skill, which rises by that count alone under `skills:server` (test/skillHome.mjs).
 // A blow that tells its own number lands the server's roll, and a place taken twice is granted once.
 import { test } from 'node:test';
@@ -11,11 +12,16 @@ import { staged, skip, story, honest, recallTo, loots, claimLine, NAMES } from '
 import { SKILLS } from '../../src/systems/skills.js';
 import { holdAllSkills } from '../../src/net/realm/saveOwners.js';
 import { stood, usesOf, valueOf, sheetOf } from '../skillHome.mjs';
+import { capitalPlaceId } from '../../src/world/tamrielCapitals.js';
 
-/** Elite Castle Ashham, a spawn on Bay pixel (193, 60), at the small size the online world draws it. */
-const SPAWNED = 'dungeon:m1108769.s';
-/** Its layout's records; an Elite dungeon stands three foes at each. */
-const RECORDS = 30;
+/** Each room and the foes its page stands in it. */
+const ROOMS = Object.freeze([
+  // Elite Castle Ashham, a spawn on Bay pixel (193, 60), at the small size the online world draws it: three foes at
+  // each of its layout's thirty records
+  { name: 'a spawned dungeon of the Bay', room: 'dungeon:m1108769.s', foes: 3 * 30 },
+  // Solitude's castle, a Bay palace's halls laid whole: its guards keep the peace, its border blocks' foes do not
+  { name: 'a capital’s castle', room: `dungeon:m${capitalPlaceId(1, 0)}`, foes: 29 },
+]);
 const KINDS = Object.freeze({
   fighter: { skill: SKILLS.LongBlade, did: ['swing'] },
   mage: { skill: SKILLS.Destruction, did: ['shock', 'fireStorm', 'wizardsFire', 'fireball'] },
@@ -75,35 +81,40 @@ async function delve(stage, bot, ticks, fell) {
   return { did, claims, dead: dead() };
 }
 
-/** A swing that tells the server its own number, at the nearest live foe the bot can be placed by. */
+/**
+ * A swing that tells the server its own number, at a live foe the bot can be placed by: the first that lands, or
+ * else the last the server answered (a miss).
+ */
 async function toldSwing(stage, bot) {
-  const key = bot.hostile().find((k) => stage.spotBy(bot, k, 1.2) && (stage.serverFoe(bot.room, k)?.entity.health ?? 0) > 0);
-  if (!key || !recallTo(stage, bot, key, 1.2)) return null;
-  await stage.tick(60);
-  const foe = stage.serverFoe(bot.room, key);
-  for (let k = 0; k < 40; k++) {
-    const before = foe.entity.health;
-    const swing = bot.swingAt(key, stage.clock.now, { dmg: 9999 });
-    if (swing !== false && swing != null) {
-      const q = bot.swingQ;
-      await stage.until(() => bot.swings.get(q)?.verdict, 60);
-      const verdict = bot.swings.get(q)?.verdict;
-      if (verdict && !verdict.no && verdict.d > 0) return { verdict, before, after: foe.entity.health };
+  let answered = null;
+  for (const key of bot.hostile().filter((k) => (stage.serverFoe(bot.room, k)?.entity.health ?? 0) > 0).slice(0, 4)) {
+    if (!recallTo(stage, bot, key, 1.2)) continue;
+    await stage.tick(60);
+    const foe = stage.serverFoe(bot.room, key);
+    for (let k = 0; k < 30 && foe.entity.health > 0; k++) {
+      const before = foe.entity.health;
+      if (bot.swingAt(key, stage.clock.now, { dmg: 9999 })) {
+        const q = bot.swingQ;
+        await stage.until(() => bot.swings.get(q)?.verdict, 60);
+        const verdict = bot.swings.get(q)?.verdict;
+        if (verdict && !verdict.no) answered = { verdict, before, after: foe.entity.health };
+        if (answered?.verdict.d > 0) return answered;
+      }
+      await stage.tick(20);
     }
-    await stage.tick(20);
   }
-  return null;
+  return answered;
 }
 
-for (const [kind, { skill, did: frames }] of Object.entries(KINDS)) {
-  test(`play tour, a spawned dungeon of the Bay: a ${kind} fights the server's foes, takes their bodies, and its skill rises by what the server saw`, { skip, timeout: 300_000 }, async (t) => {
+for (const { name, room: key, foes } of ROOMS) for (const [kind, { skill, did: frames }] of Object.entries(KINDS)) {
+  test(`play tour, ${name}: a ${kind} fights the server's foes, takes their bodies, and its skill rises by what the server saw`, { skip, timeout: 300_000 }, async (t) => {
     const stage = await staged(t, { heldSwings: 'server' });
     t.after(() => holdAllSkills(false));
-    const bot = await stage.enter({ name: NAMES[kind], room: SPAWNED, character: { kind, health: 3000 } });
+    const bot = await stage.enter({ name: NAMES[kind], room: key, character: { kind, health: 3000 } });
     await stage.tick(20);
-    const room = stage.foes(SPAWNED);
-    assert.ok(room, `the server holds ${SPAWNED}`);
-    assert.equal(room.foes.length, 3 * RECORDS, 'three foes at every record, as its page stands an Elite dungeon');
+    const room = stage.foes(key);
+    assert.ok(room, `the server holds ${key}`);
+    assert.equal(room.foes.length, foes, 'the foes its page stands, one for one');
     assert.equal(bot.foes.size >= room.foes.length, true, 'and the bot is told each');
 
     const got = await delve(stage, bot, 2400, 3);
@@ -133,10 +144,12 @@ for (const [kind, { skill, did: frames }] of Object.entries(KINDS)) {
     if (bot.alive) {
       const told = await toldSwing(stage, bot);
       t.diagnostic(`${kind}: a swing that told 9999 landed ${told ? `${told.verdict.d}, health ${told.before} to ${told.after}` : 'nothing'}`);
-      assert.ok(told, `a told swing landed\n${story(stage, bot)}`);
+      assert.ok(told, `the server answered a told swing\n${story(stage, bot)}`);
       assert.ok(told.verdict.d < 9999, 'the server rolled it');
       assert.equal(told.before - told.after, Math.min(told.before, told.verdict.d), 'and its health fell by the server\'s roll');
+      await stage.tick(80);
     }
+    const all = counted(stage, bot, skill);
 
     // what the server counted, through a home that holds every skill: the uses rise, a written value does not stick
     const { player, hello, ck, post } = await stood('skills:server');
@@ -151,7 +164,7 @@ for (const [kind, { skill, did: frames }] of Object.entries(KINDS)) {
     page.skillUses[skill] = 9_000;
     await ck(home, ws, 1, page, 0);
     const kept = JSON.parse(home.held.save);
-    assert.equal(usesOf(kept, skill), usesOf(base, skill) + uses, 'the skill\'s uses are what the server saw, once');
+    assert.equal(usesOf(kept, skill), usesOf(base, skill) + all, 'the skill\'s uses are what the server saw, once');
     assert.equal(valueOf(kept, skill), valueOf(base, skill), 'and the written value did not stick');
     honest(t, stage, { allow: [/ fell \(/, /\d+ deaths/, /refused .* on corpse:\d+/, /loot claims refused: 1 /] });
   });

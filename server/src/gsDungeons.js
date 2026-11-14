@@ -11,7 +11,7 @@ import { importGsPassKey, sealGsPass, GS_PASS_FIELD, GS_PASS_TTL_S, GS_PASS_ASK_
 import { onlineSizeOfId } from '../../src/world/dungeonSizeDraw.js';
 import { instanceOf } from '../../src/net/instanceRoom.js';
 import { gsReaches } from '../../src/net/gsReach.js';
-import { madeDungeonId } from '../../src/net/madeDungeonIds.js';
+import { madeDungeonId, madeDungeonWhole } from '../../src/net/madeDungeonIds.js';
 
 /** A public dungeon's room, at any size or block, never an instance: the map id is its first group, the size's tag
  *  its second. */
@@ -36,11 +36,13 @@ const BAY_PIXEL_IDS = 500000;
  * whole room of a dungeon drawn smaller is a lapsed instance's or a guest's quest place, which the server never
  * builds. A dungeon too small to shrink, or kept whole by a guard, is built whole under a smaller draw: the relay
  * cannot tell it from those, so it stays with its seat. A room with a curated block's tag is a game-made dungeon at the
- * size the world draws for it, built whole when too small to shrink (world/smallerDungeons.js dungeonLocationFor).
+ * size the world draws for it, built whole when too small to shrink (world/smallerDungeons.js dungeonLocationFor). A
+ * capital's castle is laid whole, so its one room has no tag.
  */
 export function gsDungeonRoom(key) {
   const match = DUNGEON_ROOM.exec(String(key ?? ''));
   if (!match || !bayDungeonId(Number(match[1]))) return false;
+  if (madeDungeonWhole(Number(match[1]))) return !match[2] && !match[3];
   return (!!match[3] && madeDungeonId(Number(match[1]))) || onlineSizeOfId(Number(match[1])) === SIZE_OF_TAG[match[2] ?? ''];
 }
 /** Whether `id` can be a MAPS.BSA dungeon's: none of the port's own, and its lane and pixel the Bay's. A dungeon the

@@ -137,6 +137,14 @@ export function castleSeated(o) {
  * the terms and opens the two foyer doors; dropped, Alinor's, Falinesti's and Helstrom's courts stood behind them.
  * @param {any} dfBlock @param {{ name: string, index: number }} copy
  */
+/**
+ * Every castle's halls on the world-data door, each a Bay palace block's port copy made when first read: the page's
+ * boot puts them there (world/capitalModels.js installCapitals), and the game server, which builds the castles'
+ * rooms (game-server/src/madeDungeons.js). @param {(name: string, make: (blocksFile: any) => any, index: number) => any} register
+ */
+export function registerCastleBlocks(register) {
+  for (const c of CASTLE_BLOCKS) register(c.name, (blocksFile) => castleBlockOf(blocksFile?.getBlockByName(c.from), c), c.index);
+}
 const chainHead = (o) => o.type === RDB_RESOURCE_TYPES.Flat && o.resources?.flatResource?.action > 0 && o.resources.flatResource.nextObjectOffset > 0;
 export function castleBlockOf(dfBlock, copy) {
   const rdb = dfBlock?.rdbBlock;

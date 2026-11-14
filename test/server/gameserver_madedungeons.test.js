@@ -6,7 +6,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { isSpawnBayId, spawnBayPixel, madeDungeonId, SPAWN_BAY_LANE } from '../../src/net/madeDungeonIds.js';
+import { isSpawnBayId, spawnBayPixel, madeDungeonId, SPAWN_BAY_LANE, CASTLE_CAPITALS, capitalOfCastleId, madeDungeonWhole } from '../../src/net/madeDungeonIds.js';
+import { CAPITALS, capitalPlaceId, capitalCentrePixel, capitalSpan, ownBlockOf, synthesizeCapitalLocation } from '../../src/world/tamrielCapitals.js';
+import { CAPITAL_CASTLE_HALLS, capitalCastleDungeon } from '../../src/world/capitalCastles.js';
+import { PROVINCE_CASTLE_MAP_IDS } from '../../src/net/instanceRoom.js';
+import { regionOfTheatre } from '../../src/formats/mapsTables.js';
+import { THEATRE_KEYS } from '../../src/world/worldWide/worldGrid.js';
+import { REGION_NAMES } from '../../src/formats/mapsFile.js';
+import { dungeonRespawnMsAt } from '../../src/systems/dungeon/dungeonRespawn.js';
 import { spawnedMapId, WORLD_SALT, spawnsDungeon, ELITE_FOE_MULTIPLIER } from '../../src/world/spawnedDungeons.js';
 import { lairPlaceId } from '../../src/world/tamrielDungeons.js';
 import { seaVaultRoomMapId } from '../../src/net/wire.js';
@@ -46,6 +53,48 @@ test('made dungeons: a Bay spawn\'s id is the world\'s spawn lane over its pixel
   // a curated block's tag names a spawn's drawn build at any size, but a MAPS.BSA dungeon's room only at its own size
   const spawn = spawnedMapId(WORLD_SALT, 193, 60);
   assert.deepEqual([`dungeon:m${spawn}.s.c2`, `dungeon:m${spawn}.m.c2`, 'dungeon:m22417712.c2', 'dungeon:m22417712.m.c2'].map(gsDungeonRoom), [true, true, true, false]);
+});
+
+test('made dungeons: a capital\'s castle is its centre\'s id, and its one room is the dungeon whole', () => {
+  assert.equal(CASTLE_CAPITALS, CAPITAL_CASTLE_HALLS.length);
+  assert.equal(CASTLE_CAPITALS, CAPITALS.length, 'every capital a castle');
+  for (let k = 0; k < CAPITALS.length; k++) {
+    const id = capitalPlaceId(k, 0);
+    assert.deepEqual([capitalOfCastleId(id), madeDungeonId(id), madeDungeonWhole(id)], [k, true, true], CAPITALS[k].key);
+    assert.deepEqual([`dungeon:m${id}`, `dungeon:m${id}.m`, `dungeon:m${id}.s`, `dungeon:m${id}.c1`].map(gsDungeonRoom), [true, false, false, false], CAPITALS[k].key);
+  }
+  assert.ok(PROVINCE_CASTLE_MAP_IDS.every((id) => capitalOfCastleId(id) != null), 'the guilds\' castles among them');
+  for (const id of [capitalPlaceId(0, 1), capitalPlaceId(CAPITALS.length, 0), lairPlaceId(5), spawnedMapId(WORLD_SALT, 193, 60)]) assert.equal(capitalOfCastleId(id), null, String(id));
+  assert.equal(madeDungeonWhole(spawnedMapId(WORLD_SALT, 193, 60)), false, 'a spawn is drawn to the world\'s size');
+});
+
+test('made dungeons: the server\'s castle is the page\'s clone in all its room reads, and the server builds it', { skip }, () => {
+  const { maps } = game();
+  // world/worldWide/ww7_castles.test.js's fixture: a town row, every plan's kinds two blocks each, one house a block
+  const base = { name: 'Base', regionIndex: 1, mapTableData: { mapId: 5, locationType: 0, dungeonType: 0 }, exterior: { exteriorData: { blockNames: ['X'], width: 1, height: 1 }, buildings: [] }, climate: { worldClimate: 230 }, hasDungeon: false, dungeon: null };
+  const planOf = (cap) => cap.plan ?? Array.from({ length: capitalSpan(cap) ** 2 }, (_, s) => cap.slicePlan(s)).flat();
+  const kinds = [...new Set(CAPITALS.flatMap((cap) => planOf(cap).flat().filter((c) => c !== 'L' && c !== 'G' && c !== 'O' && !ownBlockOf(cap, c))))];
+  const names = new Map(kinds.map((c) => [c, [`${c}AA00.RMB`, `${c}AA01.RMB`]]));
+  const fh = { rmbBlock: { fldHeader: { numBlockDataRecords: 1, buildingDataList: [{ buildingType: 9, factionId: 0, quality: 5 }] } } };
+  for (let k = 0; k < CAPITALS.length; k++) {
+    const cap = CAPITALS[k];
+    const { px, py } = capitalCentrePixel(k);
+    // the page's clone, with the region its host names (scenes/tamrielPlacesHost.js capitalCloneOf)
+    const regionIndex = regionOfTheatre(THEATRE_KEYS.indexOf(cap.province));
+    const page = synthesizeCapitalLocation({ cap, k }, { base, names, blockOf: (nm) => (nm.startsWith('TES') ? null : fh), px, py, where: { regionIndex, regionName: REGION_NAMES[regionIndex], politic: 128 + regionIndex, climate: base.climate } });
+    const ours = madeDungeonOf({ maps }, capitalPlaceId(k, 0));
+    const reads = (loc) => [loc.name, loc.hasDungeon, loc.dungeon, loc.regionIndex, loc.politic, loc.mapTableData.mapId, loc.mapTableData.dungeonType, loc.capital.k, loc.capital.s, keyOf(loc), keyOf(loc, { online: true, whole: true }), dungeonRespawnMsAt(loc)];
+    assert.deepEqual(reads(ours), reads(page), cap.key);
+    const level = dungeonLevel(game(), `dungeon:m${capitalPlaceId(k, 0)}`);
+    assert.ok(level, `the server builds ${cap.key}'s castle`);
+    assert.equal(level.dungeon.blocks[0].name, capitalCastleDungeon(k, 0).blocks[0].blockName, 'from its halls\' port copies');
+    assert.ok(recordsOf(level).filter((r) => r.reaction === 'hostile').length > 0, 'with foes that fight');
+    for (const [reach, env] of Object.entries(REACH)) {
+      for (const key of [`dungeon:m${capitalPlaceId(k, 0)}`, `dungeon:m${capitalPlaceId(k, 0)}.i0123456789abcdef.01234567`]) {
+        if (gsRunsLayout(env, key)) assert.equal(dungeonLevel(game(), key, undefined, { reach })?.roomKey, key, `${key} at reach ${reach}`);
+      }
+    }
+  }
 });
 
 test('made dungeons: the server\'s spawn is the page\'s clone of the template the world\'s roll picks', { skip }, () => {
