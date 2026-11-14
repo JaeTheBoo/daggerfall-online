@@ -2716,7 +2716,7 @@ features.eventBoard.note,"A board at the left of the screen lists the world even
 features.eventBoard.title,"Event board"
 features.firstPersonLighting.note,"What you hold in first person takes the light of where you stand: your weapon, your spellcasting hands, the torch in your off hand and the Morrowind arms."
 features.firstPersonLighting.title,"First-person lighting"
-features.forgeArt.note,"Our new art for weapons, armour, people, horses and tools, in first and third person. Your own pictures and the mods you attach show over it. Off, you see Daggerfall’s art, a mod’s or the game’s plain art."
+features.forgeArt.note,"Our new art for weapons, armour, people, horses and tools, in first and third person. Your own pictures and the mods you attach show over it. Off, you see the original game’s art or a mod’s."
 features.forgeArt.title,"DFO Online art"
 features.grass.effect,"The amount takes effect when the world next loads; the style at once."
 features.grass.full,"Full"

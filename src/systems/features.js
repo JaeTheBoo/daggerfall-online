@@ -1595,7 +1595,7 @@ export const FEATURES = Object.freeze([
     id: 'forge-art',
     group: 'sight',
     get title() { return t('features.forgeArt.title', 'DFO Online art'); },
-    get note() { return t('features.forgeArt.note', 'Our new art for weapons, armour, people, horses and tools, in first and third person. Your own pictures and the mods you attach show over it. Off, you see Daggerfall\u2019s art, a mod\u2019s or the game\u2019s plain art.'); },
+    get note() { return t('features.forgeArt.note', 'Our new art for weapons, armour, people, horses and tools, in first and third person. Your own pictures and the mods you attach show over it. Off, you see the original game\u2019s art or a mod\u2019s.'); },
     get effect() { return t('features.effect.gameLoads', 'Takes effect when the game next loads.'); },
     kinds: Object.freeze(['enhanced']),
     control: Object.freeze({ store: 'prefs', key: 'forgeArt', initial: true, online: 'player' }),

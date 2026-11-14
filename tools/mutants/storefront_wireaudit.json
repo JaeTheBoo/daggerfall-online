@@ -169,8 +169,8 @@
   {
     "name": "WIREAUDIT-6-the-floor-unsaid",
     "file": "src/net/wire.js",
-    "old": "and from world297 (STOREFRONT) a pose's kill (`xk`, `xp`, `xh`) on the wire, and its ROLLBACK FLOOR: world297 while acct230 or later mints `gb` - roll the service back first and wait MAX_TTL_S (five minutes) before the relay.\n// world310:",
-    "new": "and from world297 (STOREFRONT) a pose's kill (`xk`, `xp`, `xh`) on the wire - roll the service back first and wait MAX_TTL_S (five minutes) before the relay.\n// world310:",
+    "old": "and from world297 (STOREFRONT) a pose's kill (`xk`, `xp`, `xh`) on the wire, and its ROLLBACK FLOOR: world297 while acct230 or later mints `gb` - roll the service back first and wait MAX_TTL_S (five minutes) before the relay.\n// world311:",
+    "new": "and from world297 (STOREFRONT) a pose's kill (`xk`, `xp`, `xh`) on the wire - roll the service back first and wait MAX_TTL_S (five minutes) before the relay.\n// world311:",
     "tests": [
       "test/net/storefront_wireaudit.test.js"
     ]

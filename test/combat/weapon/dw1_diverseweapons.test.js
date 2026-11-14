@@ -119,7 +119,7 @@ test('DW1: the atlas asks by the per-template name under the flag, and by the cl
   assert.match(fp, /const custom = customs\[r\]\[f\];/);
   // a record keeps the classic box unless the forge drew all of it on a canvas of its own or grew it round the box, and
   // a mod's frame in it keeps the box whatever the forge drew (fpsWeapon.js recordPlace; forge_placed, forge_grown)
-  assert.match(fp, /\? \{ width: place\.width, height: place\.height, place: place\.at, \.\.\.\(place\.box \? \{ box: place\.box \} : \{\}\) \}\n\s+: \{ width: size\.width, height: size\.height \}\),/, 'the record keeps the classic box');
+  assert.match(fp, /\? \{\n\s+width: place\.width,\n\s+height: place\.height,\n\s+place: \[place\.at\[0\], place\.at\[1\] \+ forgeDropOf\(fileName\)\],\n\s+\.\.\.\(place\.box \? \{ box: place\.box \} : \{\}\),\n\s+\}\n\s+: \{ width: size\.width, height: size\.height \}\),/, 'the record keeps the classic box');
   assert.match(fp, /export function recordPlace\(record, customs, layered, forged\) \{\n\s+if \(customs\.some\(Boolean\)\) return null;/, 'a mod\'s frame: the classic box');
   const ww = src('src/combat/weapon/weaponWidget.js');
   assert.match(ww, /const file = atlasFileName\(w\.specificWeapon, classic, undefined, ctx\?\.glow \? false : undefined\);/);

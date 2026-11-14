@@ -16,7 +16,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { crc32 } from 'node:zlib';
 import { readPng, writePng } from '../../tools/pngIO.mjs';
-import { placedRow, rowPlace, forgeBitmaps } from '../../src/combat/forgeFrames.js';
+import { placedRow, rowPlace, forgeBitmaps, FORGE_DROP, forgeDropOf } from '../../src/combat/forgeFrames.js';
 import { forgeLayerFrames } from '../../src/combat/handLayers.js';
 import { WEAPON_TYPES, loadFpsWeaponArt, fpsWeaponQuad, recordPlace, getWeaponAnims, GENERAL_ANIMS, STATE_INDEX } from '../../src/combat/fpsWeapon.js';
 import { WEAPON_MATERIALS, WEAPONS } from '../../src/characters/weapons.js';
@@ -114,7 +114,8 @@ test('PL3: a record wholly the forge\'s takes its canvas and place; a mod\'s fra
       { customImage, forgeImage, forgeLayer: async () => null, forgeFirst: false });
   };
   const art = await load(async () => null);
-  assert.deepEqual([art.records[1].width, art.records[1].height, art.records[1].place], [9, 7, [100, 50]]);
+  // the long blade is drawn FORGE_DROP lower than the forge placed it (its hand at the screen's foot)
+  assert.deepEqual([art.records[1].width, art.records[1].height, art.records[1].place], [9, 7, [100, 50 + FORGE_DROP['WEAPON04.CIF']]]);
   assert.deepEqual([art.records[0].width, art.records[0].height, art.records[0].place], [6, 5, undefined], 'the classic idle');
   const modded = await load(async (name) => (name.includes('_1-1') ? { width: 6, height: 5, colors: new Uint32Array(30) } : null));
   assert.deepEqual([modded.records[1].width, modded.records[1].height, modded.records[1].place], [6, 5, undefined],
@@ -310,4 +311,19 @@ test('PL11: a mod\'s frame answers before a forge frame at the classic size, and
   assert.equal(uploads.get(art.records[1].frames[1]).colors, modded.colors, 'the mod\'s pixels, over the forge\'s');
   assert.match(art.records[1].frames[0], /^fpw:forge:/, 'beside it the forge\'s');
   assert.deepEqual([art.records[1].width, art.records[1].height, art.records[1].place], [6, 5, undefined], 'in the classic box');
+});
+
+test('PL3b: the long blade is drawn 60 pixels below its forged place, enchanted or plain; every other weapon where the forge placed it (mutants: no drop; the drop on every weapon)', async () => {
+  assert.equal(forgeDropOf('WEAPON04.CIF'), 60);
+  assert.equal(forgeDropOf('weapon04.cif'), 60, 'the file asked in any case');
+  assert.equal(forgeDropOf('WEAPO104.CIF'), 60);
+  for (const file of ['WEAPON01.CIF', 'WEAPON02.CIF', 'WEAPON05.CIF', 'WEAPON06.CIF', 'WEAPON07.CIF', 'WEAPON08.CIF', 'WEAPON09.CIF', 'WEAPON10.CIF', null]) {
+    assert.equal(forgeDropOf(file), 0, `${file}: where it was forged`);
+  }
+  const bytes = async () => cifBytes([6, 5], 6, [6, 5], 2);
+  const forgeImage = async (file, record) => (record === 1 ? pic(9, 7, 120, [100, 50]) : null);
+  const { renderer } = uploader();
+  const mace = await loadFpsWeaponArt(bytes, palette, renderer, WEAPON_TYPES.Mace, WEAPON_MATERIALS.Steel, null,
+    { customImage: async () => null, forgeImage, forgeLayer: async () => null, forgeFirst: false });
+  assert.deepEqual(mace.records[1].place, [100, 50], 'a mace stands where it was forged');
 });

@@ -236,10 +236,19 @@
   {
     "name": "GROWN-the-loader-forgets-its-box",
     "file": "src/combat/fpsWeapon.js",
-    "old": "        ? { width: place.width, height: place.height, place: place.at, ...(place.box ? { box: place.box } : {}) }",
-    "new": "        ? { width: place.width, height: place.height, place: place.at }",
+    "old": "            ...(place.box ? { box: place.box } : {}),\n",
+    "new": "",
     "tests": [
       "test/combat/forge_firstperson.test.js"
+    ]
+  },
+  {
+    "name": "DROP-the-loader-forgets-the-long-blade-s-drop",
+    "file": "src/combat/fpsWeapon.js",
+    "old": "            place: [place.at[0], place.at[1] + forgeDropOf(fileName)],",
+    "new": "            place: place.at,",
+    "tests": [
+      "test/combat/forge_placed.test.js"
     ]
   },
   {

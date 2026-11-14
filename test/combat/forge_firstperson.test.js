@@ -32,7 +32,7 @@ import {
   forgeCifFile, forgeWeaponPicture, installStudioArt, studioUrl, _resetStudioArt, STUDIO_INDEX, FORGE_FOLDER,
   forgeWearFile,
 } from '../../src/systems/studioArt/studioArt.js';
-import { snapForgeFrame, forgeBitmaps } from '../../src/combat/forgeFrames.js';
+import { snapForgeFrame, forgeBitmaps, forgeDropOf } from '../../src/combat/forgeFrames.js';
 import {
   WEAPON_TYPES, WEAPON_FILE, STATE_INDEX, getWeaponAnims, fpsWeaponQuad, frameToColor32, loadFpsWeaponArt, NATIVE_W,
   NATIVE_H,
@@ -541,8 +541,8 @@ test('FP12 (ARENA2): each forged weapon wears the forge\'s frames, dyed as the c
     assert.deepEqual(uploads.get(forged.records[R].frames[2]).colors, want.colors, `${spec.archive}: the forge's frame, snapped and dyed iron`);
     if (spec.placed || spec.grown) {
       const [x, y, w, h] = spec.records[R].drawn;
-      assert.deepEqual([forged.records[R].width, forged.records[R].height, forged.records[R].place], [w, h, [x, y]],
-        `${spec.archive}: at its own canvas and place`);
+      assert.deepEqual([forged.records[R].width, forged.records[R].height, forged.records[R].place], [w, h, [x, y + forgeDropOf(spec.archive)]],
+        `${spec.archive}: at its own canvas and place (the long blade's drawn lower, combat/forgeFrames.js FORGE_DROP)`);
       const box = spec.grown ? [spec.records[R].screen[0] - x, spec.records[R].screen[1] - y, ...spec.records[R].canvas] : undefined;
       assert.deepEqual(forged.records[R].box, box, `${spec.archive}: grown, the classic box in it`);
       assert.equal(art.records[R].frames[2], `fpw:${spec.archive}:${WEAPON_MATERIALS.Iron}:${R}:2`, 'beside a mod\'s frame, the classic one');

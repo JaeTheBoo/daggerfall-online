@@ -92,6 +92,13 @@ export function placedRow(row, { width, height }) {
 /** The place a record's pictures share (placedRow's), or null: the classic frame's place. @param {any[]} row */
 export const rowPlace = (row) => (row.length && row.every((pic) => pic?.place) ? row[0].place : null);
 
+/** How far below its forged place a weapon file's placed records are drawn, in the 320 x 200 screen's pixels. The long
+ *  blade was forged with its hand high and the blade off the screen's top; drawn this much lower, the guard and the
+ *  hand's top stand at the screen's foot, as the other weapons' do. */
+export const FORGE_DROP = Object.freeze({ 'WEAPON04.CIF': 60, 'WEAPO104.CIF': 60 });
+/** A weapon file's drop (FORGE_DROP), 0 for one that names none. @param {string | null | undefined} file */
+export const forgeDropOf = (file) => FORGE_DROP[/** @type {keyof typeof FORGE_DROP} */ (String(file ?? '').toUpperCase())] ?? 0;
+
 /**
  * The forge's frames of a weapon file, asked at once (`forged[record][frame]`): each snapped to palette indices, or null
  * where it has none or it is neither `shape`'s frame's size nor one of a record placed whole (placedRow). `ask` gives

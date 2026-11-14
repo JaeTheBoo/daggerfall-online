@@ -1108,6 +1108,9 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   whose every frame is the forge's, at one size and one place, is drawn at that size and place (`fpsWeapon.js`
   `recordPlace`, `fpsWeaponQuad`; the Weapon Widget's `placed`), mirrored with its frame, and the widget's motions move
   it from there. A mod's frame in the record brings back Daggerfall's frames and box (`forgeFrames.js` `placedRow`).
+- **The long blade's drop.** The long blade was forged with its hand high and its blade past the screen's top. The game
+  draws its placed records 60 pixels below their forged place (`forgeFrames.js` `FORGE_DROP`), so the guard and the
+  hand stand at the screen's foot, as the other weapons' do. Its frames and their `oFFs` are unchanged.
 - **A metal's own frame.** The first-person weapon asks for its metal's own frame, and takes the shared one where there
   is none. Either is grey and dyed alike: the frame gives a metal its shape, its dye its colour. A daedric vein's
   colour is outside the metal band, so no dye touches it.
