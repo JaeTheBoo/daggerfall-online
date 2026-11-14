@@ -2223,6 +2223,7 @@
    "casual_dress_plated",
    "challenger_straps",
    "coif",
+   "cuirass_brotherhood",
    "kimono_plated",
    "loincloth_long_plated",
    "priestess_robes",
@@ -2242,6 +2243,7 @@
    "slung_shield_round_steel",
    "slung_shield_tower_elven",
    "toga",
+   "under_chain",
    "wrap_plated"
   ]
  },
@@ -8450,6 +8452,7 @@
    "challenger_straps",
    "coif",
    "crossbow_elven",
+   "cuirass_brotherhood",
    "kimono_plated",
    "loincloth_long_plated",
    "priestess_robes",
@@ -8467,6 +8470,7 @@
    "slung_shield_round_steel",
    "slung_shield_tower_elven",
    "toga",
+   "under_chain",
    "wrap_plated"
   ]
  },
@@ -16310,6 +16314,7 @@
    "casual_dress_plated",
    "challenger_straps",
    "coif",
+   "cuirass_brotherhood",
    "kimono_plated",
    "loincloth_long_plated",
    "priestess_robes",
@@ -16329,6 +16334,7 @@
    "slung_shield_round_steel",
    "slung_shield_tower_elven",
    "toga",
+   "under_chain",
    "wrap_plated"
   ]
  },
