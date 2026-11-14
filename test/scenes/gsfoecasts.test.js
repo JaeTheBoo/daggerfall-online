@@ -80,3 +80,28 @@ test('foe casts: my companion’s spell, swing and shaft at a held foe go up as 
   assert.equal(casts.companion(hand({ seq: null }), f), false, 'a companion with no number cannot be named');
   assert.equal(casts.companion(c, { ai: {} }), false, 'a foe the server does not hold');
 });
+
+test('foe casts: the cast engine lands nothing of a spell the door takes, and a power’s own blow through the player door is named as one', async () => {
+  const { clientRig } = await import('../server/spellRoom.mjs');
+  const { setServedFoeCasts } = await import('../../src/systems/servedCasts.js');
+  const { playerDoor } = await import('../../src/systems/playerDoor.js');
+  const { toldCause } = await import('../../src/scenes/gsToldHost.js');
+  const { magic, puppet, hurt, touch } = clientRig({ live: () => false });
+  const storm = { ...touch, ...FIRE_STORM, name: 'Fire Storm' };
+  const shaman = { entity: { level: 5, isPlayer: false, activeEffects: [] }, ai: { feet: [0, 0, 0] } };
+  const asked = [];
+  setServedFoeCasts({ spell: (c, t, sp) => asked.push([c, t, sp.index]) > 0, leads: () => false, turned: () => false });
+  try {
+    assert.equal(magic.applySpellToFoe(storm, 5, puppet, { entity: shaman.entity, foe: shaman }), null);
+    assert.deepEqual([asked, hurt], [[[shaman, puppet, 25]], []], 'asked of the door, landed nowhere');
+    setServedFoeCasts({ spell: () => false, leads: () => false, turned: () => false });
+    magic.applySpellToFoe(storm, 5, puppet, { entity: shaman.entity, foe: shaman });
+    assert.ok(hurt.length > 0, 'a spell the door does not take lands here');
+  } finally {
+    setServedFoeCasts(null);
+  }
+  magic.update(0, [0, 0, 0]);
+  hurt.length = 0;
+  playerDoor().hurtFoe(puppet, 5);
+  assert.deepEqual([hurt, toldCause(puppet)], [[5], 'power']);
+});
