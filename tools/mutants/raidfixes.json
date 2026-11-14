@@ -1,0 +1,29 @@
+[
+  {
+    "name": "RAID-gate-token-level-not-on-the-socket",
+    "file": "server/src/index.js",
+    "old": "|| isWorldRoom(a.key) || isGateRoom(a.key)) && Number.isSafeInteger(who.cl) && who.cl >= 1",
+    "new": "|| isWorldRoom(a.key)) && Number.isSafeInteger(who.cl) && who.cl >= 1",
+    "tests": [
+      "test/net/gate/gatelevel.test.js"
+    ]
+  },
+  {
+    "name": "RAID-gate-the-pages-level-believed",
+    "file": "server/src/index.js",
+    "old": "const gateLv = Number.isSafeInteger(a.cl) && a.cl >= 1 ? a.cl : m.lv;",
+    "new": "const gateLv = m.lv;",
+    "tests": [
+      "test/net/gate/gatelevel.test.js"
+    ]
+  },
+  {
+    "name": "RAID-gate-no-level-signed-no-level",
+    "file": "server/src/index.js",
+    "old": "const gateLv = Number.isSafeInteger(a.cl) && a.cl >= 1 ? a.cl : m.lv;",
+    "new": "const gateLv = a.cl;",
+    "tests": [
+      "test/net/gate/gatelevel.test.js"
+    ]
+  }
+]

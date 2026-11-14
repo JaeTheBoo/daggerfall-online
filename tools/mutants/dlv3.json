@@ -688,8 +688,8 @@
   {
     "name": "DLV3-relay-level-unstamped",
     "file": "server/src/index.js",
-    "old": "realmRoom || ktRoom || isWorldRoom(a.key)) &&",
-    "new": "realmRoom || ktRoom) &&",
+    "old": "realmRoom || ktRoom || isWorldRoom(a.key) || isGateRoom(a.key)) &&",
+    "new": "realmRoom || ktRoom || isGateRoom(a.key)) &&",
     "tests": [
       "test/net/delve/dlv3_relay.test.js"
     ]

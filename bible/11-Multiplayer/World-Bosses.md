@@ -61,6 +61,10 @@ Charge, Hellfire, Flame Nova, Crushing Leap, Meteor of Oblivion, Spokes of Dagon
 for a share of the struck player's own maximum health, judged on that player's machine. He turns phases at
 `PHASE_AT` (66%, 33%), shielded for `SHIELD_MS`. Aimed attacks favour the highest threat. He cannot be pacified.
 
+**A fighter's level.** The level a fighter's share and bucket stand on is the one its token signs (`cl`, the level
+the account service's judge trusts), in the court and in its copies. The page's own word (`lv` on `in`) stands only
+for a token that signs no level (`_gateFrame` in `server/src/index.js`).
+
 **Marks.** Each gate's Warden wears one aspect (Burning, Rime-Wrought, Storm-Crowned, Venom-Blooded) and
 `GATE_TRIALS_A_DAY` trials from nine, by the cycle `gateModsOf` (`src/net/gate/gateMods.js`). No two gates running
 share one. The Legion-Lord trial brings his host of Harriers, Sappers and Ward-Bearers (`src/scenes/gate/gateHost.js`).
