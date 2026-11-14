@@ -19,7 +19,7 @@ import { gsReachOf } from '../../src/net/gsReach.js';
 import { createSeatSource } from './character.js';
 import { seatPlayer, seatFrame, seatLeave, CLOSE_BAD_HELLO, CLOSE_BAD_FRAME } from './seats.js';
 import { createRoomPool, defaultWorkers } from './pool.js';
-import { noteLag, pingSeat } from './seatLag.js';
+import { noteLag, pingSeat, PONG_DEAD_MS } from './seatLag.js';
 import { ThreadFeel, roundTripAnswer, ROUND_TRIPS_HZ } from './seatFeel.js';
 import { take } from './bucket.js';
 import { DEFAULT_ACCOUNT_SERVICE } from '../../src/net/accountClient.js';
@@ -139,7 +139,8 @@ export async function createGameServer({ port = DEFAULT_PORT, host = undefined, 
       if (ci && live) live.seat(ci);
       seat = holder.join({ ws, room: m.room, who: r.claims, hello: { ...m, id: id ?? undefined } });
       // The seat's round trip, which holds a foe's landing at it (windups.js).
-      if (seat) stopLag = pingSeat(ws, seat.lag, clock);
+      // a socket that answers no ping for PONG_DEAD_MS is a line that is gone: it is ended, and its seat leaves
+      if (seat) stopLag = pingSeat(ws, seat.lag, clock, undefined, undefined, () => log(`lag: ${named} answered no ping for ${PONG_DEAD_MS / 1000} s, so its socket was ended`));
       return undefined;
     };
 

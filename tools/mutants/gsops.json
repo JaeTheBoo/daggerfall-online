@@ -329,5 +329,32 @@
     "tests": [
       "test/server/gameserver_roomfail.test.js"
     ]
+  },
+  {
+    "name": "OPS-7-a-silent-socket-keeps-its-seat",
+    "file": "game-server/src/seatLag.js",
+    "old": "      ws.terminate();\n      return;",
+    "new": "      return;",
+    "tests": [
+      "test/server/gameserver_pongs.test.js"
+    ]
+  },
+  {
+    "name": "OPS-7-only-a-measured-pong-is-an-answer",
+    "file": "game-server/src/seatLag.js",
+    "old": "    heard = performance.now();\n    const ms",
+    "new": "    const ms",
+    "tests": [
+      "test/server/gameserver_pongs.test.js"
+    ]
+  },
+  {
+    "name": "OPS-7-a-stalled-line-is-ended-at-once",
+    "file": "game-server/src/seatLag.js",
+    "old": "export const PONG_DEAD_MS = 20 * LAG_PING_MS;",
+    "new": "export const PONG_DEAD_MS = 3 * LAG_PING_MS;",
+    "tests": [
+      "test/server/gameserver_pongs.test.js"
+    ]
   }
 ]

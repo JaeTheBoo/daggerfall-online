@@ -407,6 +407,10 @@ later on the server by that round trip and `HOLD_MARGIN_MS`, at most `HOLD_MAX_M
 tick (`noteSeat`). The trail keeps where the body stood as each batch arrived, by the server's clock (`SeatTrail`).
 So the landing is judged where the seat stood when its own screen showed it.
 
+**A line that is gone.** A socket that answers no ping for `PONG_DEAD_MS`, twenty pings, is ended, and its seat
+leaves as at any close (`pingSeat`). Any pong counts, however late, so a slow or stalled line stands. The main
+thread logs each such end (`lag:`).
+
 **What the hold leaves alone.** A seat with no measured lag is not held. An aimed shot and a charge are not held:
 the arrow and the run are judged as they go. Nor is a pyre, whose blast no server foe casts. A foe killed in the
 hold lands nothing, and nor does one whose seat leaves: its wind-up goes with it. The record tells the landing
