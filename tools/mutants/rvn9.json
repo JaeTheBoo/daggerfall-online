@@ -227,7 +227,7 @@
   },
   {
     "name": "RVN9-stand-unread",
-    "file": "src/systems/revenant/revenant.js",
+    "file": "src/systems/revenant/revenantSheet.js",
     "old": "  if (wrath) {\n    entity.maxHealth",
     "new": "  if (false) {\n    entity.maxHealth",
     "tests": [
@@ -236,7 +236,7 @@
   },
   {
     "name": "RVN9-stand-blows-unread",
-    "file": "src/systems/revenant/revenant.js",
+    "file": "src/systems/revenant/revenantSheet.js",
     "old": "    entity.damageScale *= 1 + FESTER.BLOWS * wrath;\n",
     "new": "",
     "tests": [
@@ -246,8 +246,8 @@
   {
     "name": "RVN9-stand-kept",
     "file": "src/systems/revenant/revenant.js",
-    "old": "    entity.damageScale *= 1 + FESTER.BLOWS * wrath;\n  }\n  r.wrath = 0;",
-    "new": "    entity.damageScale *= 1 + FESTER.BLOWS * wrath;\n  }",
+    "old": "  r.wrath = 0;   // facing it clears its wrath\n",
+    "new": "",
     "tests": [
       "test/systems/rvn9_fester.test.js"
     ]

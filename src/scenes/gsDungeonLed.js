@@ -4,7 +4,7 @@
 // ambush, a bounty's pack, a vault's guards, a body that rises, a summon) is its page's to step, because a quest
 // drives its own foe. This module has the server hold those too, as it holds a foe of the street: its sheet, its
 // health, every blow on it and every blow it lands, and its body's list. The dungeon wires a few doors to it.
-import { ledDoorOf, LED_NUMBERS } from '../systems/ledDoor.js';
+import { ledDoorOf, LED_NUMBERS, ledDeathBlow } from '../systems/ledDoor.js';
 import { ledKind } from './gsLedHost.js';
 import { unservedBody } from '../systems/loot/serverBodies.js';
 
@@ -49,13 +49,14 @@ export function createDungeonLed(foes, numberOf, damageFoe, resolveFoeMelee) {
     /** A held foe's blow at my player, rolled by the server. */
     blow: (f, harm) => resolveFoeMelee(f, feet ?? f.ai.feet, { vsPlayer: true, served: harm }),
     /** The health the server holds for my own held foe: taken whole as it is first held, never raised after, and
-     *  a death the server called. A puppet's health is its owner's stream's. */
-    sync(f, r) {
+     *  a death the server called, this player's kill where its record names this player (`mine`) and a peer's
+     *  where it names another (`byOther`). A puppet's health is its owner's stream's. */
+    sync(f, r, byOther = false, mine = false) {
       if (f._ownFrom != null || f.dead || !f.entity) return;
       if (Number.isFinite(r.k) && r.k >= 1) f.entity.maxHealth = r.k;
       if (Number.isFinite(r.h) && (!f._gsHealth || r.h < f.entity.health)) f.entity.health = Math.min(r.h, f.entity.maxHealth);
       f._gsHealth = true;
-      if (r.d === 1) pool.land(f, Math.max(1, f.entity.health), { fromPlayer: false, bypassShield: true });
+      if (r.d === 1) pool.land(f, Math.max(1, f.entity.health), ledDeathBlow(byOther, mine));
     },
     puppetOf: (owner, n, dead = false) =>
       foes.find((f) => f && f._ownFrom === owner && Number.isInteger(f._ownI) && dungeonLedNumber(f._ownI) === n && !!f.dead === dead) ?? null,

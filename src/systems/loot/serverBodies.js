@@ -17,5 +17,7 @@ export const isQuestPiece = (/** @type {any} */ it) => !!it && (it.questItem ===
 export function unservedBody(entity) {
   if (!entity || !actThroughHome() || !serverHoldsFoesHere()) return false;
   entity.items = (entity.items ?? []).filter(isQuestPiece);
+  // the body says why it is empty the first time it is opened (scenes/corpseMarker.js)
+  entity._gsUnserved = true;
   return true;
 }

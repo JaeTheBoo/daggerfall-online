@@ -1,0 +1,83 @@
+[
+  {
+    "name": "OPS-1-a-sockets-fault-is-not-heard",
+    "file": "game-server/src/gameServer.js",
+    "old": "    hearFaults(ws, () => named);",
+    "new": "    void hearFaults;",
+    "tests": [
+      "test/server/gameserver_socketfault.test.js"
+    ]
+  },
+  {
+    "name": "OPS-1-a-faulted-socket-is-not-ended",
+    "file": "game-server/src/socketFault.js",
+    "old": "      ws.terminate();",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_socketfault.test.js"
+    ]
+  },
+  {
+    "name": "OPS-1-every-fault-is-logged",
+    "file": "game-server/src/socketFault.js",
+    "old": "      if (now - told.at >= FAULT_LOG_MS) {",
+    "new": "      if (now - told.at >= 0) {",
+    "tests": [
+      "test/server/gameserver_socketfault.test.js"
+    ]
+  },
+  {
+    "name": "OPS-1-a-faults-words-are-not-cut",
+    "file": "game-server/src/socketFault.js",
+    "old": "  return text.replace(/\\s+/g, ' ').slice(0, FAULT_WORDS_MAX);",
+    "new": "  return text.replace(/\\s+/g, ' ');",
+    "tests": [
+      "test/server/gameserver_socketfault.test.js"
+    ]
+  },
+  {
+    "name": "OPS-2-a-welcome-that-rejects-is-not-heard",
+    "file": "game-server/src/seats.js",
+    "old": "  seat.welcomed = seat.welcomed.catch((e) => welcomeFailed(seat, conn, e, log));",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_threadfaults.test.js"
+    ]
+  },
+  {
+    "name": "OPS-2-a-failed-welcome-leaves-its-socket-open",
+    "file": "game-server/src/threadFaults.js",
+    "old": "  conn.close(CLOSE_FAULT, 'welcome failed');",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_threadfaults.test.js"
+    ]
+  },
+  {
+    "name": "OPS-2-a-step-that-throws-ends-the-loop",
+    "file": "game-server/src/tick.js",
+    "old": "      faulted('step', e, t0);",
+    "new": "      throw e;",
+    "tests": [
+      "test/server/gameserver_threadfaults.test.js"
+    ]
+  },
+  {
+    "name": "OPS-2-a-step-fault-said-every-tick",
+    "file": "game-server/src/tick.js",
+    "old": "    if (t0 - said[what] < FAULT_SAY_MS) return;",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_threadfaults.test.js"
+    ]
+  },
+  {
+    "name": "OPS-2-no-kind-waits",
+    "file": "game-server/src/threadFaults.js",
+    "old": "    const told = said.get(kind) ?? { n: 0, at: -Infinity };",
+    "new": "    const told = said.get('') ?? { n: 0, at: -Infinity };",
+    "tests": [
+      "test/server/gameserver_threadfaults.test.js"
+    ]
+  }
+]

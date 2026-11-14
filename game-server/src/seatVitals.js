@@ -174,8 +174,9 @@ export class RoomVitals {
   /**
    * A seat welcomed into the room. A hello that says it reports its health (`vt`) is counted. Under enforce one
    * that does not is seated without the foes, and its client plays its own copy of the dungeon. A count the room
-   * remembers goes on, with what a rest would have given in the time the character was away. A dead one comes back
-   * at half its maximum, as the client's respawn does. Answers whether the seat gets the foes.
+   * remembers goes on, with what a rest would have given in the time the character was away. A dead one stays dead
+   * until its first report: one that stands comes back at half its maximum, as the client's respawn does, and one
+   * that still lies dead is the same death, counted once (report). Answers whether the seat gets the foes.
    * @param {any} seat @param {{ vt?: boolean, signed?: number }} hello @param {number} nowMs
    */
   join(seat, { vt = true, signed = 1 } = {}, nowMs = this.room.nowMs) {
@@ -201,11 +202,8 @@ export class RoomVitals {
       L.hp = L.joinCap = L.max;
       L.credit = L.max * VIT_PVE.bank;
     } else if (L.dead) {
-      L.dead = false;
-      L.heard = false;
-      L.hp = L.joinCap = respawnHealth(L.max);
-      L.rose++;
-      this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} joined again after its death, at ${L.hp} health`);
+      // it may still lie dead on its page: its first report says, and until then it is the same death
+      L.rejoined = true;
     } else this._restFor(L, seat, nowMs - L.heardMs, nowMs);
     L.heardMs = nowMs;
     return true;
@@ -321,6 +319,8 @@ export class RoomVitals {
     const ev = Math.floor(Math.random() * 0x100000000);
     const blow = { w: 0, d, raw, foe: `${f?.enc ? 'e' : 'f'}${f?.i}`, at: nowMs, hp: L.hp, max: L.max, ev, claimed: false };
     blow.kind = spell ? `spell of a ${foeWord(f)}` : foeWord(f);
+    // a spell's blow says so: the guards that answer a foe's blow alone are not allowed on it (seatGuards.js)
+    blow.spell = spell === true;
     L.hp -= d;
     L.harmedAt = nowMs;
     blow.w = this._word(L, -d);
@@ -416,6 +416,15 @@ export class RoomVitals {
     this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} rose where it fell, at ${L.hp} health, ${why}`);
   }
 
+  /** A dead count whose seat joined again and whose page stands: alive at half its maximum, as a respawn leaves it. */
+  _rejoined(L, seat) {
+    L.dead = false;
+    L.heard = false;
+    L.hp = L.joinCap = respawnHealth(L.max);
+    L.rose++;
+    this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} joined again after its death, at ${L.hp} health`);
+  }
+
   /**
    * A rise in place that nothing explains. An honest page rises in its room by the starting dungeon's respawn, by
    * a mate's Resurrect, or in the open at its respawn's temple or town; from any other dungeon or a building its
@@ -488,7 +497,12 @@ export class RoomVitals {
     if (!take(L.bank, nowMs, VIT_REPORT_HZ, VIT_REPORT_BANK)) return { refused: 'too fast' };
     if (vit.n <= L.n) return { refused: 'stale' };
     L.n = vit.n;
-    if (L.dead && vit.rz) this._rise(L, seat, nowMs);
+    // a count that joined again dead: a page that stands came back while it was away, as a respawn does, and is no
+    // rise in place to judge; one that lies dead is the same death
+    if (L.dead && L.rejoined && vit.h > 0) this._rejoined(L, seat);
+    L.rejoined = false;
+    // a rise is a report that stands: one that says it rose and lies at no health has died again since
+    if (L.dead && vit.rz && vit.h > 0) this._rise(L, seat, nowMs);
     if (this.enforce && L.dead) return { dead: true };
     L.max = this._max(L, seat);
     this._cap(L, seat, vit.hm);

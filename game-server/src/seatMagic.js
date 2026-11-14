@@ -46,6 +46,10 @@ const WARDS = Object.freeze([
   ['freeAction', isFreeAction],
 ]);
 const wardOf = (/** @type {any} */ e) => WARDS.some(([, is]) => is(e));
+/** Whether a live entry is a ward, by the kind it is kept under. */
+const isWardEntry = (/** @type {any} */ a) => WARDS.some(([kind]) => kind === a?.kind);
+/** The most wards a character carries to its next room. */
+const WARDS_CARRIED = 16;
 /** A ward's entry as a cast lands one (effects.js): Spell Absorption keeps its effect's own chance numbers, the rest a chance. */
 function wardEntry(kind, e, chance) {
   if (kind === 'spellAbsorption') return { kind, chanceBase: e.chanceBase, chanceMod: e.chanceMod, chancePerLevel: e.chancePerLevel };
@@ -265,6 +269,7 @@ export class SeatMagic {
     const L = seat.vitals;
     if (L) Object.assign(t, { health: L.hp, maxHealth: L.max }, L.m?.heard ? { magicka: L.m.v, maxMagicka: L.m.max } : {});
     t._mentor = seat.events?.tally?._mentor ?? null;
+    const had = t.magicka ?? 0;
     const took = { dmg: 0, m: 0, f: 0 };
     const free = !this.paralysed(seat);
     let r = null;
@@ -275,12 +280,23 @@ export class SeatMagic {
     }
     // a hold begins here: one that lands on a seat already held begins nothing
     if (free && this.paralysed(seat)) M.heldAt = nowMs;
+    // What a Spell Absorption gave back. The chain wrote it on the target's magicka: the room reads it once
+    // (absorbed), credits the count and tells the page.
+    M.gave = Math.max(0, Math.floor((t.magicka ?? 0) - had));
     if (t.activeEffects.length) this._wake(nowMs);
     const W = SPELL_WORD;
     const o = (r?.saved ? W.saved : 0) | (r?.resisted ? W.resisted : 0) | (r?.absorbed ? W.absorbed : 0) | (r?.chanceFailed ? W.failed : 0) | (r?.paralyzed ? W.held : 0);
     const fx = this.lingering(M);
     M.said = JSON.stringify(fx);
     return { dmg: Math.round(took.dmg), m: took.m, f: took.f, o, fx };
+  }
+
+  /** The magicka the seat's last landing gave it back by Spell Absorption, read once. */
+  absorbed(seat) {
+    const M = this.seats.get(keyOf(seat));
+    const n = M?.gave ?? 0;
+    if (M) M.gave = 0;
+    return n;
   }
 
   /**
@@ -309,6 +325,44 @@ export class SeatMagic {
     }
     if (M.target.activeEffects.length) this._wake(nowMs);
     this._tell(M, { dmg: 0, m: 0, f: 0 }, nowMs);
+  }
+
+  /**
+   * The seat leaves the room. The wards the server judged on it that still run (a self cast, a mate's gift, a
+   * bottle) go with its character, as plain data in its carries with the wall time, and stand here no more. A saved
+   * ward and a worn piece's, which runs no rounds, are the record's, read again where it sits next. Answers how
+   * many went.
+   */
+  park(seat, wallMs) {
+    const carry = seat?.events?.carry;
+    const t = carry ? this.seats.get(keyOf(seat))?.target : null;
+    if (!t) return 0;
+    const goes = (/** @type {any} */ a) => isWardEntry(a) && !a.saved && !a.ended && a.roundsRemaining > 0;
+    carry.wards = t.activeEffects.filter(goes).slice(0, WARDS_CARRIED).map((/** @type {any} */ a) => ({ ...a, at: wallMs }));
+    t.activeEffects = t.activeEffects.filter((/** @type {any} */ a) => !goes(a));
+    return carry.wards.length;
+  }
+
+  /**
+   * The seat arrives. The wards its character carried from the room it left stand on its target here, each once,
+   * less the rounds the way took on the wall clock. So a bottle drunk before a dungeon's door counts inside it.
+   * Answers how many stand.
+   */
+  arrive(seat, wallMs, nowMs) {
+    const carry = seat?.events?.carry;
+    const wards = Array.isArray(carry?.wards) ? carry.wards : [];
+    if (!wards.length) return 0;
+    carry.wards = null;
+    const t = this.of(seat, nowMs).target;
+    let n = 0;
+    for (const { at, ...ward } of wards) {
+      const rounds = ward.roundsRemaining - Math.floor(Math.max(0, wallMs - at) / this.roundMs);
+      if (!isWardEntry(ward) || !(rounds > 0)) continue;
+      t.activeEffects.push({ ...ward, roundsRemaining: rounds });
+      n++;
+    }
+    if (n) this._wake(nowMs);
+    return n;
   }
 
   /** The seat died: what a foe's spell left on it ends with its life, the wards stay, and its page is told. */
@@ -353,6 +407,11 @@ export class SeatMagic {
   }
 
   _tell(M, took, nowMs) {
+    // Health is told and taken in whole points. What a round took under one is carried to the next round, so a
+    // frame never names a health of nought, which its page would refuse whole, and the list with it.
+    const whole = Math.floor((took.dmg ?? 0) + (M.part ?? 0));
+    M.part = (took.dmg ?? 0) + (M.part ?? 0) - whole;
+    took = { ...took, dmg: whole };
     const seat = M.seat;
     const fx = this.lingering(M);
     const said = JSON.stringify(fx);

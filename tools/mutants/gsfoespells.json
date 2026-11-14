@@ -200,7 +200,7 @@
   {
     "name": "GSFS-a-silenced-seat-casts",
     "file": "game-server/src/spells.js",
-    "old": "    if (!item && this.magic?.silenced(seat)) return this._refuse(s, 'silenced');\n",
+    "old": "      return this._refuse(s, 'silenced');\n",
     "new": "",
     "tests": [
       "test/server/gameserver_foespells.test.js"
@@ -434,7 +434,7 @@
   {
     "name": "GSFS-wire-a-rounds-health-unread",
     "file": "src/net/gsWire.js",
-    "old": "  if (frame.dmg != null && !(count(frame.dmg) && frame.dmg >= 1 && frame.dmg <= GS_HIT_DMG_MAX)) return null;\n",
+    "old": "  if (frame.dmg != null && !(count(frame.dmg) && frame.dmg <= GS_HIT_DMG_MAX)) return null;\n",
     "new": "",
     "tests": [
       "test/server/gameserver_foespells_page.test.js"
@@ -452,7 +452,7 @@
   {
     "name": "GSFS-page-takes-no-health",
     "file": "src/systems/servedSpell.js",
-    "old": "  if (landed.dmg > 0) sinks?.hurt?.(landed.dmg, { element: spell?.element ?? null });\n",
+    "old": "  if (landed.dmg > 0) withServedHurt(() => sinks?.hurt?.(landed.dmg, { element: spell?.element ?? null }));\n",
     "new": "",
     "tests": [
       "test/server/gameserver_foespells_page.test.js"

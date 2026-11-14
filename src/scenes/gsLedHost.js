@@ -4,7 +4,7 @@
 // plain foe as it stands (`stand` with `ld`), says where its held foes are (`led`), sends a swing that reached one up
 // unrolled (`hit`), asks for a held foe's blow at its player when the blow comes due (`swing`), and lands what comes
 // back (`blow`, `harm`, the stream's health). A foe the server does not hold is the page's own, as it always was.
-import { GS_LED_MAX, GS_HIT_DMG_MAX, GS_STAND_BOSS_HP_MAX, readGsBlow, readGsHarm } from '../net/gsWire.js';
+import { GS_LED_MAX, GS_HIT_DMG_MAX, GS_STAND_BOSS_HP_MAX, GS_REV_RANK_MAX, readGsBlow, readGsHarm } from '../net/gsWire.js';
 import { keepServedSwing, sendServedSwing, landServedBlow } from './gsBlowHost.js';
 import { servedRoll } from './gsFoesHost.js';
 import { ENEMY_BASICS } from '../characters/enemy/enemyBasics.js';
@@ -17,6 +17,10 @@ import { setMidScreenText } from '../ui/midScreenText.js';
 import { setServedLingering } from '../systems/servedSpell.js';
 import { ledGrant } from '../net/standGrant.js';
 import { eventAsk, eventKey, eventRetagged, eventTagAwaited } from './gsEventTag.js';
+import { isAlly, allyKind, allyMarks } from './gsAllies.js';
+import { createGsMauls } from './gsMaulHost.js';
+import { stoodRevenant, revenantAsk } from '../systems/revenant/revenantSheet.js';
+import { countServedKill, servedTraits } from './gsLedWord.js';
 
 export { LED_NUMBERS, ledNumberOf, ledWatchNumberOf };
 
@@ -26,6 +30,9 @@ export const LED_REPORT_MS = 200;
  *  server refuses an ask it cannot place yet (no body told, too many asks at once), so one refusal is no last word. */
 export const LED_ASK_AGAIN_MS = 2_000;
 export const LED_ASK_AGAIN_MOST_MS = 30_000;
+/** An ask with no answer this long is taken as refused: the frame or its answer was lost, and the foe is asked for
+ *  again after the refusal's wait. No foe stays unasked for good. */
+export const LED_ASK_LOST_MS = 5_000;
 
 /**
  * Whether a foe is of a kind the server holds: an encounter's own, a quest's foe or a watchman, plain or standing
@@ -35,17 +42,26 @@ export const LED_ASK_AGAIN_MOST_MS = 30_000;
  * traits are an elite's own: on any other foe they are a mark the ask cannot name.
  */
 export function ledKind(f) {
+  if (isAlly(f)) return allyKind(f);
   const e = f?.entity;
   if (!f || !e || f.companion != null || f.defender) return false;
   // a team that is not its kind's own is an ally's, or a side a spawner set
   if (e.team != null && e.team !== (ENEMY_BASICS[f.mobileType]?.team ?? 'PlayerEnemy')) return false;
-  if (e.revenant || e.zoneGiant != null || e.wildGiant || e.bout || e.villainHunter) return false;
+  // a revenant is held where it was stood as one, on the street or in a building: one that took the name as it
+  // stood, and a dungeon's, stay the page's own
+  if (e.revenant && !heldRevenantKind(f)) return false;
+  if (e.zoneGiant != null || e.wildGiant || e.bout || e.villainHunter) return false;
   // a leader and a mini boss are elites underneath: one that is no elite is no kind an ask names
   if ((e.raidLeader || e.staffBoss) && e.eliteFoe !== true) return false;
   // a dungeon's stand at a level its page named (a lair's band, a diver): the server builds at its asker's level
   if (f.src?.level != null) return false;
   return e.eliteFoe === true || !(Array.isArray(e.bossTraits) && e.bossTraits.length > 0);
 }
+/** Whether a foe that carries a revenant's name is one the server holds: stood as that revenant, outside a dungeon. */
+const heldRevenantKind = (f) => stoodRevenant(f.entity) && f.src == null;
+/** The fate a held revenant's page tells the server (net/gsWire.js readGsFate): it rose for a last stand, or knelt. */
+const FATE_STAND = 1;
+const FATE_KNEEL = 2;
 /** A foe's marks as one word, to tell when they change after its ask. */
 const markKey = (f) => JSON.stringify(ledMarks(f));
 /** Whether my own held foe is no longer the foe the server built: crowned or taken since its ask, so the
@@ -59,6 +75,7 @@ const isPuppet = (f) => !!f.puppet || f._ownFrom != null;
  *  and whether it is a quest's. A staff event's mini boss is `sb`; a raid's leader is an elite with `rl`, 2 for
  *  the season's Colossus, and `hm` where it is a hunter's mark. */
 export function ledMarks(f) {
+  if (isAlly(f)) return allyMarks(f);
   const e = f.entity;
   const cp = e.eliteFoe || e.champion == null ? -1 : championIndex(e.champion);
   const leader = e.raidLeader ? { rl: e.colossus ? 2 : 1, ...(f.huntMark != null ? { hm: 1 } : {}) } : {};
@@ -66,8 +83,9 @@ export function ledMarks(f) {
   return { ...kind, ...(f.isQuestFoe || f._questMarker || f.questBehaviour != null ? { q: 1 } : {}) };
 }
 /** What an ask says beside a foe's marks, read as it is sent and never compared after: the health a mini boss
- *  stands on here. The server's word of it may come back changed, which is no new mark. */
-const ledTerms = (f) => (f.entity.staffBoss ? { hp: Math.max(1, Math.min(GS_STAND_BOSS_HP_MAX, Math.round(f.entity.maxHealth) || 1)) } : {});
+ *  stands on here, and the terms a revenant was stood on. The server's word of a boss's health may come back
+ *  changed, and a revenant may learn as it stands: neither is a new mark. */
+const ledTerms = (f) => ({ ...(f.entity.staffBoss ? { hp: Math.max(1, Math.min(GS_STAND_BOSS_HP_MAX, Math.round(f.entity.maxHealth) || 1)) } : {}), ...revenantAsk(f.entity) });
 
 /** The mode a room's pools step in: a building's room is the interior's, a cell of the open world the exterior's,
  *  a dungeon's the dungeon's. Null for a room no pool's foes are held in. */
@@ -94,6 +112,8 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
   const asked = new Map();
   const held = new Map();
   let reportedAt = -Infinity;
+  /** When each ask still unanswered was first seen so, by its number. @type {Map<number, number>} */
+  const unanswered = new Map();
   /** Which welcome this is: a body the room had nothing for is asked for again only in another. */
   let welcomes = 0;
   /** The room's numbers that are held foes', as its stream first named them (`ld`): a later record names none. */
@@ -123,6 +143,32 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
     if (f._gsPool?.encId !== false) f._encId = null;
     f._gs = f._gsAsk = f._gsPool = null;
     f._gsOwn = f._gsDead = false;
+    f._gsDown = null;
+    // held again, it takes the health the server holds whole: a copy weaker than the server's would fall first,
+    // while the server's foe stood, and leave a body with no list
+    f._gsHealth = false;
+  };
+  /** Whether `f` is a revenant of mine the server holds. */
+  const myRevenant = (f) => f?._gsOwn === true && held.get(f._gs) === f && stoodRevenant(f.entity);
+  /** How much of the server's blow `d` lands on `f` here: all of it, but for my revenant's last health, which the
+   *  server's word of its fall takes. The server alone says when it has none. */
+  const lands = (f, d) => (myRevenant(f) ? Math.min(d, Math.max(0, f.entity.health - 1)) : d);
+  /**
+   * The server holds my revenant down (`dn`, with `sn` its last stands so far). The page plays what comes next
+   * through its pool's own door, once for each fall, and tells the server a last stand or a kneel; any other end
+   * takes the foe away, which the report says (`gone`). `dn` 2 is my own whole kill, which passes the stand.
+   * A page that rose where the server never heard it says so again, with no second fall. Answers whether the
+   * record was a fall's: such a record gives the foe no health and no death.
+   */
+  const fallen = (f, r) => {
+    if (!r.dn || !myRevenant(f) || !Number.isInteger(r.sn)) return false;
+    if (f.dead || f._gsDown === r.sn) return true;
+    if ((f._stands | 0) <= r.sn) f._gsPool.land(f, Math.max(1, f.entity.health), { fromPlayer: r.dn === 2, bypassShield: true, whole: r.dn === 2 });
+    const k = (f._stands | 0) > r.sn ? FATE_STAND : f.yielded ? FATE_KNEEL : 0;
+    const rank = Math.max(1, Math.min(GS_REV_RANK_MAX, f.entity.revenant.rank | 0));
+    // a word that did not go is said again at the next record
+    if (!k || send({ t: 'fate', i: f._gs, k, ...(k === FATE_STAND ? { rk: rank } : {}) })) f._gsDown = r.sn;
+    return true;
   };
 
   /** What a pool calls (scenes/exteriorFoes.js, scenes/cityGuards.js). */
@@ -157,7 +203,9 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
     },
     /** Damage this page resolved on a held foe that is no blow of the server's roll (a shaft, a spell, a fall,
      *  another foe's maul): the server is told, so the health it holds follows. */
-    told(f, kind, damage) {
+    told(f, kind, damage, striker = null) {
+      // a held foe's own blow on it is the server's roll (scenes/gsMaulHost.js): the page tells no number for it
+      if (mauls.rolled(f, striker)) return false;
       const dmg = Math.max(0, Math.min(GS_HIT_DMG_MAX, Math.round(Number(damage) || 0)));
       return door.held(f) && dmg > 0 && send({ t: 'hit', i: f._gs, xs: 1, kind: kind === 'arrow' ? 'arrow' : 'spell', dmg });
     },
@@ -170,6 +218,8 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
     body: (f) => bodies.of(f),
     /** A held foe's blow at my player came due: the server is asked to roll it. Answers whether it was asked. */
     swing: (f) => door.held(f) && send({ t: 'swing', i: f._gs }),
+    /** My held foe's blow at another held foe came due, or its shaft met one: the server's to roll (gsMaulHost.js). */
+    maul: (f, target, hitEffects = null, shaft = null) => mauls.ask(f, target, hitEffects, shaft),
     /**
      * The rules of a blow the server rolled at my player, in the shape a pool's own blow reads them: it connects
      * unless the server found it out of reach, its roll is the server's with its riders, its weight is already on
@@ -184,6 +234,9 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
       tallySkill: () => {},
     }),
   };
+
+  /** One held foe's blows at another: asked of the server, and played by its verdict. */
+  const mauls = createGsMauls({ send, held: door.held, heldBy: (i) => held.get(i) ?? null, now });
 
   /** The pools stepping where the player is, while the server holds foes there. A pool notes its step on the
    *  page's own clock (systems/ledDoor.js), so that clock is the one asked: never this host's, which a test sets. */
@@ -216,8 +269,32 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
     f._gsAsk = null;
     return false;
   };
+  /** A foe the server would not hold stays the page's own, and is asked for again after a wait that doubles. */
+  const refused = (f) => {
+    const tries = (waits.get(f)?.tries ?? 0) + 1;
+    waits.set(f, { tries, at: now() + Math.min(LED_ASK_AGAIN_MOST_MS, LED_ASK_AGAIN_MS * 2 ** (tries - 1)) });
+  };
+  /** The asks no answer came to in LED_ASK_LOST_MS are let go: a foe's as a refusal, a body's to be asked again. */
+  const dropLost = (nowMs) => {
+    for (const n of [...unanswered.keys()]) if (!asked.has(n)) unanswered.delete(n);
+    for (const [n, f] of [...asked]) {
+      // an ask that was answered waits no more
+      if (f._gs != null) {
+        unanswered.delete(n);
+        continue;
+      }
+      if (!unanswered.has(n)) unanswered.set(n, nowMs);
+      if (nowMs - unanswered.get(n) < LED_ASK_LOST_MS) continue;
+      unanswered.delete(n);
+      asked.delete(n);
+      f._gsAsk = null;
+      if (!f.dead) refused(f);
+    }
+  };
   const forget = () => {
     bodies.stop();
+    mauls.forget();
+    unanswered.clear();
     for (const f of [...held.values(), ...asked.values()]) letGo(f);
     held.clear();
     asked.clear();
@@ -241,6 +318,8 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
     /** The server's answer to an ask: the foe's number among the room's encounters, or none (the foe stays the page's). */
     stood(frame) {
       const f = asked.get(frame?.n);
+      // an answer to an ask this page no longer waits on: the server lets that copy go, or it would stand unled
+      if (!f && Number.isInteger(frame?.i) && frame.i > 0 && !held.has(frame.i)) send({ t: 'gone', i: frame.i });
       if (!f) return false;
       if (Number.isInteger(frame.i) && frame.i > 0) {
         hold(f, frame.i, f._gsPool, true);
@@ -254,11 +333,12 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
       // this room has no body for it: it stays set aside, and is asked for again in the next room
       if (f.dead) {
         f._gsCarryNo = welcomes;
+        // over a cell's edge its body lies in the cell behind: it says so when pressed
+        if (roomMode === 'exterior') bodies.away(f);
         return true;
       }
       // refused: the foe stays the page's own, and is asked for again after a wait that doubles
-      const tries = (waits.get(f)?.tries ?? 0) + 1;
-      waits.set(f, { tries, at: now() + Math.min(LED_ASK_AGAIN_MOST_MS, LED_ASK_AGAIN_MS * 2 ** (tries - 1)) });
+      refused(f);
       return true;
     },
     /**
@@ -287,8 +367,15 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
         const f = held.get(r?.i);
         // a copy my foe has outgrown is on its way out: its health and its death are not this foe's
         if (!f || outgrown(f)) continue;
-        // a death the server called names the seat whose blow it was: another player's, where it is not mine
-        f._gsPool?.sync(f, r, r.d === 1 && typeof r.v === 'string' && r.v !== '' && r.v !== me);
+        // my revenant held down gives no health and no death: its page plays its fall
+        if (fallen(f, r)) continue;
+        // a death the server called names the seat whose blow it was: mine, another player's, or nobody's
+        const slew = r.d === 1 && typeof r.v === 'string' && r.v !== '';
+        // my own foe shows the server's wrath and ward before the death lands on it
+        if (!isPuppet(f) && !f.dead) servedTraits(f, r);
+        f._gsPool?.sync(f, r, slew && r.v !== me, slew && r.v === me);
+        // my blow felled another page's foe: that page counts no kill of mine, so it is counted here
+        if (slew && r.v === me && isPuppet(f)) countServedKill(f, entity);
         // what the server holds on my own held foe (`fx`): its brain here is held as the list says, and freed by it
         if (!f.puppet && !f.dead && f.entity) setServedLingering(f.entity, Array.isArray(r.fx) ? r.fx : []);
         if (r.d === 1) f._gsDead = true;
@@ -314,9 +401,11 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
       const f = blow?.xs && here() ? held.get(blow.i) : null;
       if (!f?._gsPool) return false;
       const played = landServedBlow(blow, f._gsPool.list());
-      if (blow.d > 0 && f._gsOwn && !f.dead) f._gsPool.land(f, blow.d);
+      if (lands(f, blow.d) > 0 && f._gsOwn && !f.dead) f._gsPool.land(f, lands(f, blow.d));
       return played || blow.d > 0;
     },
+    /** One `maul` frame: the server's verdict on my held foe's blow at another held foe, played here. */
+    maul: (frame) => here() && mauls.verdict(frame),
     /** One `loot` frame as the wire read it: the words and verdicts of my held foes' bodies. */
     loot(read) {
       if (here()) bodies.loot(read);
@@ -338,6 +427,7 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
       if (!here() || !frameOf()) return 0;
       if (nowMs - reportedAt < LED_REPORT_MS) return 0;
       reportedAt = nowMs;
+      dropLost(nowMs);
       for (const pool of pools()) askAll(pool);
       bodies.pump(nowMs);
       const rows = [];

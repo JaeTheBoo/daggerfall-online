@@ -137,7 +137,7 @@ test('gs dungeon led: the health of a held stand is the server’s - taken whole
   assert.deepEqual([D.led.held(loose), D.led.held(theirs), D.sent.some((f) => f.t === 'gone')], [true, true, false]);
   // the server calls its death: it lands whole through the dungeon's own door, as no blow of the player's
   D.host.foes({ x: [{ i: 5, h: 0, d: 1 }] });
-  assert.deepEqual([loose.dead, loose.entity.health <= 0, D.hits.at(-1)], [true, true, [0, 1, { fromPlayer: false, bypassShield: true }, false]]);
+  assert.deepEqual([loose.dead, loose.entity.health <= 0, D.hits.at(-1)], [true, true, [0, 1, { bypassShield: true, fromPlayer: false, peer: false }, false]]);
   assert.equal(D.sent.some((f) => f.t === 'hit'), false, 'and the server is told nothing of its own word');
   // a new room's numbers are its own: the last room's held foes are forgotten with it
   D.host.welcome(true, ROOM);

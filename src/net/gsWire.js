@@ -211,6 +211,7 @@ export function readGsStand(/** @type {any} */ frame) {
   if (frame.g != null && frame.g !== 0 && frame.g !== 1) return null;
   if (frame.pc != null && frame.pc !== 1) return null;
   if (frame.ld != null && frame.ld !== 1) return null;
+  if (frame.al != null) return readGsStandAlly(frame);
   // The marks the page stood it with: `z` 1 an elite and `bt` the mask of its traits, or `cp` a champion's trait;
   // `q` 1 a quest's foe, whose body is its asker's alone. A foe is an elite or a champion, never both. `wl` 1: its
   // page built it as a foe of the wilds, which the server reads only where it holds no map of the ground.
@@ -224,6 +225,9 @@ export function readGsStand(/** @type {any} */ frame) {
   if (frame.rl != null && !((frame.rl === 1 || frame.rl === 2) && frame.z === 1)) return null;
   if (frame.hm != null && !(frame.hm === 1 && frame.rl === 1)) return null;
   if ((frame.sb != null || frame.hp != null) && !(frame.sb === 1 && frame.z == null && frame.cp == null && count(frame.hp) && frame.hp >= 1 && frame.hp <= GS_STAND_BOSS_HP_MAX)) return null;
+  // `rv`: a revenant's terms (readGsRevenant), beside an elite's mark or a champion's and never a leader's or a boss's.
+  const revenant = readGsRevenant(frame);
+  if (revenant === null) return null;
   const special = { ...(frame.rl != null ? { leader: frame.rl } : {}), ...(frame.hm === 1 ? { ownDrop: true } : {}), ...(frame.sb === 1 ? { boss: { hp: frame.hp } } : {}) };
   const marks = { ...(frame.z === 1 ? { elite: true, traits: frame.bt ?? 0 } : frame.cp != null ? { champion: frame.cp } : {}), ...special };
   // `ek` the world event the foe is of, by the key its page holds it under, and `er` 1 where its page calls it the
@@ -231,8 +235,71 @@ export function readGsStand(/** @type {any} */ frame) {
   if (frame.ek != null && !eventTagOk(frame.ek)) return null;
   if (frame.er != null && !(frame.er === 1 && frame.ek != null)) return null;
   if (frame.ek != null) Object.assign(marks, { event: { k: frame.ek, r: frame.er === 1 ? EVENT_ROLE_NAMED : EVENT_ROLE_PACK } });
+  if (revenant) Object.assign(marks, { revenant });
   const gender = frame.g === 1 ? 'female' : frame.g === 0 ? 'male' : 'unspecified';
   return { n: frame.n, t: frame.m, p: [frame.p[0], frame.p[1], frame.p[2]], y: frame.y ?? null, gender, passive: frame.pc === 1, led: frame.ld === 1, ...marks, ...(frame.q === 1 ? { quest: true } : {}), ...(frame.wl === 1 ? { wild: true } : {}), ...(frame.cy === 1 ? { carry: true } : {}) };
+}
+
+/** The marks an ally's ask never carries: an ally is no elite, champion, leader or mini boss, no foe of the wilds
+ *  and no body carried. */
+const NOT_AN_ALLYS = Object.freeze(['z', 'bt', 'cp', 'rl', 'hm', 'sb', 'hp', 'wl', 'cy']);
+/**
+ * An ask whose foe fights for its asker (`al` 1): an ally, a summon, a town's defender. It is always led. `lv`
+ * names the level its maker stood it at, 1 to FOE_LEVEL_MAX, which the server holds to its asker's own; `q` 1 a
+ * quest's. The frame's shape was read by readGsStand. Null for any other mark beside it.
+ */
+function readGsStandAlly(/** @type {any} */ frame) {
+  if (frame.al !== 1 || frame.ld !== 1 || NOT_AN_ALLYS.some((mark) => frame[mark] != null)) return null;
+  if (frame.q != null && frame.q !== 1) return null;
+  if (frame.lv != null && !(count(frame.lv) && frame.lv >= 1 && frame.lv <= FOE_LEVEL_MAX)) return null;
+  const gender = frame.g === 1 ? 'female' : frame.g === 0 ? 'male' : 'unspecified';
+  const named = { ...(frame.lv != null ? { level: frame.lv } : {}), ...(frame.q === 1 ? { quest: true } : {}) };
+  return { n: frame.n, t: frame.m, p: [frame.p[0], frame.p[1], frame.p[2]], y: frame.y ?? null, gender, passive: frame.pc === 1, led: true, ally: true, ...named };
+}
+
+/** A revenant's terms on an ask: the longest id of its record, its highest rank and wrath, the bits its wounds and
+ *  its lessons are told in and the most of each it carries, and the highest weakness. */
+export const GS_REV_ID_MAX = 64;
+export const GS_REV_RANK_MAX = 5;
+export const GS_REV_WRATH_MAX = 3;
+export const GS_REV_WOUNDS_MASK = 0x1ff;
+export const GS_REV_LESSONS_MASK = 0xffff;
+export const GS_REV_KEPT_MAX = 3;
+export const GS_REV_WEAK_MAX = 13;
+/** How many bits of `v` are set. */
+const bitsSet = (/** @type {number} */ v) => v.toString(2).split('1').length - 1;
+/** Whether `v` is a mask inside `most` with 1 to `kept` bits set. */
+const maskOf = (/** @type {unknown} */ v, /** @type {number} */ most, /** @type {number} */ kept) =>
+  count(v) && /** @type {number} */ (v) >= 1 && /** @type {number} */ (v) <= most && bitsSet(/** @type {number} */ (v)) <= kept;
+/**
+ * The terms of a revenant on an ask to stand it (`rv`): `id` its record's id, `rk` its rank, and where it stood
+ * with any, `wr` its wrath, `wd` its wounds and `ad` its lessons as masks (no more lessons than its rank), `wq` its
+ * weakness and `dr` 1 the Dread, at the highest rank alone. Each is its page's word, held to its bound. Answers the
+ * terms, undefined for an ask that names no revenant, and null for any other shape.
+ */
+export function readGsRevenant(/** @type {any} */ frame) {
+  const rv = frame?.rv;
+  if (rv == null) return undefined;
+  if (typeof rv !== 'object' || Array.isArray(rv) || frame.rl != null || frame.sb != null) return null;
+  if (typeof rv.id !== 'string' || !rv.id.length || rv.id.length > GS_REV_ID_MAX || /[\u0000-\u001f\u007f]/.test(rv.id)) return null;
+  if (!count(rv.rk) || rv.rk < 1 || rv.rk > GS_REV_RANK_MAX) return null;
+  if (rv.wr != null && !(count(rv.wr) && rv.wr >= 1 && rv.wr <= GS_REV_WRATH_MAX)) return null;
+  if (rv.wd != null && !maskOf(rv.wd, GS_REV_WOUNDS_MASK, GS_REV_KEPT_MAX)) return null;
+  if (rv.ad != null && !maskOf(rv.ad, GS_REV_LESSONS_MASK, Math.min(rv.rk, GS_REV_KEPT_MAX))) return null;
+  if (rv.wq != null && !(count(rv.wq) && rv.wq <= GS_REV_WEAK_MAX)) return null;
+  if (rv.dr != null && !(rv.dr === 1 && rv.rk === GS_REV_RANK_MAX)) return null;
+  return { id: rv.id, rank: rv.rk, wrath: rv.wr ?? 0, wounds: rv.wd ?? 0, lessons: rv.ad ?? 0, weak: rv.wq ?? -1, dread: rv.dr === 1 };
+}
+
+/**
+ * A page's word of what its held revenant `i` did at no health (`fate`): `k` 1 it rose for a last stand, with `rk`
+ * its rank as it is now, or `k` 2 it knelt. Null for any other shape.
+ * @returns {{ i: number, k: 1|2, rank?: number }|null}
+ */
+export function readGsFate(/** @type {any} */ frame) {
+  if (!frame || !encounterNumber(frame.i) || (frame.k !== 1 && frame.k !== 2)) return null;
+  if (frame.rk != null && !(count(frame.rk) && frame.rk >= 1 && frame.rk <= GS_REV_RANK_MAX)) return null;
+  return { i: frame.i, k: frame.k, ...(frame.rk != null ? { rank: frame.rk } : {}) };
 }
 
 /** Whether `n` numbers one of a room's encounters. */
@@ -274,7 +341,28 @@ export function readGsGone(/** @type {any} */ frame) {
 
 /** A page's word that led foe `i`'s blow at its player came due (`swing`), or null for any other shape. */
 export function readGsSwing(/** @type {any} */ frame) {
+  if (frame?.at != null) return readGsSwingAt(frame);
   return frame && encounterNumber(frame.i) ? { i: frame.i } : null;
+}
+
+/** A `swing` that names its target (`at`): led foe `i`'s blow at another held foe of the room came due, or with
+ *  `sh` 1 its shaft met that foe. A foe swings at no copy of itself. Null for any other shape. */
+function readGsSwingAt(/** @type {any} */ frame) {
+  if (!encounterNumber(frame.i) || !encounterNumber(frame.at) || frame.at === frame.i) return null;
+  if (frame.sh != null && frame.sh !== 1) return null;
+  return { i: frame.i, at: frame.at, ...(frame.sh === 1 ? { shaft: /** @type {true} */ (true) } : {}) };
+}
+
+/**
+ * The server's verdict on a held foe's blow at another held foe, as the page that asked for it takes it (`maul`):
+ * the swinger `i`, the struck foe `at`, `d` the damage that reached its health (0 a miss) and `far` a blow that did
+ * not reach. Null for anything malformed.
+ * @returns {{ i: number, at: number, d: number, far: boolean }|null}
+ */
+export function readGsMaul(/** @type {any} */ frame) {
+  if (!frame || !encounterNumber(frame.i) || !encounterNumber(frame.at) || frame.at === frame.i) return null;
+  if (!(finite(frame.d) && frame.d >= 0)) return null;
+  return { i: frame.i, at: frame.at, d: Math.min(GS_HIT_DMG_MAX, frame.d), far: frame.far === 1 };
 }
 
 /** A cast's number on a `cast` and on its verdicts: none, or 0 to GS_CAST_N_MAX. */
@@ -739,12 +827,12 @@ function harmSaid(/** @type {any} */ frame) {
 /**
  * An `fx` frame as the client takes it: a round the server ran on what a foe's spell left on this player. `l` is what
  * lingers now, `f`, `m` and `dmg` the fatigue, magicka and health the round took, `w` and `ev` the health's word and
- * its door's seed. Null for anything malformed.
+ * its door's seed. A health of nought takes none, and the list is still read. Null for anything malformed.
  * @returns {{ l: number[][], f: number, m: number, dmg: number, w?: number, ev?: number }|null}
  */
 export function readGsFx(/** @type {any} */ frame) {
   if (!frame || !lingerList(frame.l) || !poolTaken(frame.f) || !poolTaken(frame.m)) return null;
-  if (frame.dmg != null && !(count(frame.dmg) && frame.dmg >= 1 && frame.dmg <= GS_HIT_DMG_MAX)) return null;
+  if (frame.dmg != null && !(count(frame.dmg) && frame.dmg <= GS_HIT_DMG_MAX)) return null;
   if (frame.w != null && !(count(frame.w) && frame.w < VIT_WORD_MAX)) return null;
   if (frame.ev != null && !uint32(frame.ev)) return null;
   const word = { ...(frame.w != null ? { w: frame.w } : {}), ...(frame.ev != null ? { ev: frame.ev } : {}) };

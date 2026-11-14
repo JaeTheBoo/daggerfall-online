@@ -101,7 +101,7 @@
   {
     "name": "RVN4-the-health-unset",
     "file": "src/systems/revenant/revenantFate.js",
-    "old": "  e.health = Math.max(\n    1,\n    Math.round(\n      (e.maxHealth || 1) * (r?.dread ? dreadStandHealth(f._stands, lastStandHealth(r.rank)) : lastStandHealth(r?.rank)),\n    ),\n  );",
+    "old": "  e.health = standHealth(e.maxHealth, r?.rank, f._stands, r?.dread);",
     "new": "  e.health = 1;",
     "tests": [
       "test/systems/revenant/rvn4_stand.test.js"

@@ -4,7 +4,7 @@
 // any frame, `close(code, why)` ends it, and `open()` says whether the socket still stands.
 import { SIM_TICK_HZ } from '../../src/sim/index.js';
 import { isStaff } from '../../src/net/staffCommands.js';
-import { readInputBatch, readStats, readGsHit, readGsAlly, readGsRest, readGsStand, readGsLed, readGsSwing, readGsGone, readGsShot, readGsCast, readGsGift, readGsReflect, readGsClaim, readGsVit, readGsStaff, readGsPick, readGsFilesDiffer, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../../src/net/gsWire.js';
+import { readInputBatch, readStats, readGsHit, readGsAlly, readGsRest, readGsStand, readGsLed, readGsSwing, readGsFate, readGsGone, readGsShot, readGsCast, readGsGift, readGsReflect, readGsClaim, readGsVit, readGsStaff, readGsPick, readGsFilesDiffer, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../../src/net/gsWire.js';
 import { readStandGrant } from '../../src/net/standGrant.js';
 import { whoIdOf } from '../../src/net/wire.js';
 import { MovementShadow } from './shadow.js';
@@ -20,6 +20,8 @@ import { standSheet, sheetLevel } from './sheet.js';
 import { openSeatEvents, tallyMotion, sendUses, seatJoined, seatLeft, carryLetGo } from './seatEvents.js';
 import { mintSeatNonce } from '../../src/net/realm/ownSeats.js';
 import { picksOf, pickCount } from './seatPicks.js';
+import { welcomeFailed } from './threadFaults.js';
+import { answerOut } from './seatOut.js';
 
 export const CLOSE_BAD_HELLO = 4001;
 export const CLOSE_BAD_FRAME = 4002;
@@ -117,11 +119,15 @@ export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, lo
     const vt = served && hello.vt === 1 ? { vt: 1 } : {};
     seat.send({ t: 'welcome', room: roomKey, id: seat.rid ?? null, hz: SIM_TICK_HZ, tick: room.tick, built: !!(level?.dungeon || level?.interior), stats, rt: 1, ...(level?.field ? { led: 1 } : {}), ...(enforce ? { enforce: true } : {}), ...(served ? { foes: true, loot: room.foes.key, ...(seat.lootServed ? { lb: 1 } : {}), ...vt } : {}) });
     if (served) room.foes.loot?.welcome(seat);
+    // the wards the server judged in the room the character left stand in this one (seatMagic.js)
+    if (served) room.foes.spells?.magic?.arrive(seat, room.foes.wallMs(), clock());
     if (served) room.foes.spells?.magic?.welcomed(seat);
     // The marks of the files this room was built from: a page whose copies differ says so (`gfx`, below).
     const marks = fileMarksOf(level?.arena2);
     if (marks?.length) seat.send({ t: 'files', gf: marks });
   });
+  // A welcome that rejects ends this seat alone: unheard, it would end the thread and every seat on it.
+  seat.welcomed = seat.welcomed.catch((e) => welcomeFailed(seat, conn, e, log));
   return seat;
 }
 
@@ -204,6 +210,8 @@ function readFrame(rooms, seat, text) {
   if (!m || typeof m !== 'object') return seat.close(CLOSE_BAD_HELLO, 'not a frame');
   if (seat.left) return undefined;
   seat.feel?.arrived(m.t);
+  // a seat out of the fight is answered each kind's own refusal, where the kind has one (seatOut.js)
+  if (answerOut(rooms, seat, m)) return undefined;
   if (m.t === 'act') {
     if (!Array.isArray(m.a) || m.a.length > ACT_RECORDS_MAX) return seat.close(CLOSE_BAD_FRAME, 'bad act');
     return seat.shadow?.act(m.a, rooms.get(seat.roomKey)?.players.size === 1);
@@ -281,6 +289,12 @@ function readFrame(rooms, seat, text) {
     if (!seat.shadow) return undefined;
     return rooms.get(seat.roomKey)?.foes?.ledGone(seat, gone);
   }
+  if (m.t === 'fate') {
+    const fate = readGsFate(m);
+    if (!fate) return seat.close(CLOSE_BAD_FRAME, 'bad fate');
+    if (!seat.shadow) return undefined;
+    return rooms.get(seat.roomKey)?.foes?.fate(seat, fate);
+  }
   if (m.t === 'swing') {
     const swing = readGsSwing(m);
     if (!swing) return seat.close(CLOSE_BAD_FRAME, 'bad swing');
@@ -333,6 +347,8 @@ export function seatLeave(rooms, seat, nowMs, log) {
   const foes = rooms.get(seat.roomKey)?.foes;
   // a led foe is its page's to move: with its seat gone it is nobody's
   foes?.ledLeft(seat, (rooms.get(seat.roomKey)?.players.size ?? 0) <= 1);
+  // the wards the server judged on the seat go with its character to the room it sits in next
+  foes?.spells?.magic?.park(seat, foes.wallMs());
   rooms.leave(seat.roomKey, seat, nowMs);
   sendUses(seat, nowMs, true);
   seatLeft(seat);

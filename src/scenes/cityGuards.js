@@ -959,7 +959,7 @@ export function createCityGuards({ renderer, collider, fetchBytes, getTexture, u
     if (damage > 0 && !peer) markConcealedHit(g, _ecvT);   // ECV1: a hit on an unseen watchman flashes him
     // Damage this page resolved on a watchman the game server holds is told to the server, so the health it holds
     // follows; a blow the server rolled is landed by ledLand and tells nobody.
-    if (_ledLanding !== g && damage > 0) _led?.told(g, kind, damage);
+    if (_ledLanding !== g && damage > 0) _led?.told(g, kind, damage, striker);
     // ROAD-G G1: HandleAttackFromSource's MOBILE-ENEMY AGGRO BLOCK
     // (DaggerfallEntityBehaviour.cs:250-261), which this door carried
     // none of while both encounter pools carried it whole. The order is
@@ -1341,7 +1341,8 @@ export function createCityGuards({ renderer, collider, fetchBytes, getTexture, u
         // CityWatch team; everything below is the player arm.
         const _foeTarget = g.ai._armedTargeting && g.ai.target && !isPlayerTarget(g.ai.target)
           ? g.ai.target : null;
-        if (_foeTarget) {
+        // a held watchman's blow at a held foe is the server's to roll: asked here, played by its verdict
+        if (_foeTarget && !_led?.maul(g, _foeTarget, hitEffects)) {
           const fdx = _tgt[0] - g.ai.feet[0], fdz = _tgt[2] - g.ai.feet[2];
           // EnemyAttack.cs:191-194 runs BEFORE the reach fork: a target
           // that refuses this metal drops the weapon and the watchman
@@ -1370,7 +1371,7 @@ export function createCityGuards({ renderer, collider, fetchBytes, getTexture, u
           continue;
         }
         // A watchman the game server holds: his blow at me is the server's to roll, and what comes back lands by ledBlow.
-        if (_led?.swing(g)) continue;
+        if (_foeTarget || _led?.swing(g)) continue;
         const hdx = playerFeet[0] - g.ai.feet[0], hdz = playerFeet[2] - g.ai.feet[2];
         const wpn = chooseEnemyWeapon(g.entity.weapon, ENEMY_BASICS[GUARD_MOBILE_TYPE]);
         const gmid = [g.ai.feet[0], g.ai.feet[1] + 0.9, g.ai.feet[2]];
@@ -1948,13 +1949,14 @@ export function createCityGuards({ renderer, collider, fetchBytes, getTexture, u
     if (audio?.play3d) playFoeVoice(audio, g, enemyAttackVoice(g), () => 1);
   }
   /** The health the server holds for a watchman it holds: taken whole once, never raised after, and a death it
-   *  called. `byOther`: the blow that felled him was another player's, so his body carries nothing here. */
-  function ledSync(g, r, byOther = false) {
+   *  called. `byOther`: the blow that felled him was another player's, so his body carries nothing here.
+   *  `mine`: the record names this player, so the kill and its crime are this player's. */
+  function ledSync(g, r, byOther = false, mine = false) {
     if (g.dead || !g.entity) return;
     if (Number.isFinite(r.k) && r.k >= 1) g.entity.maxHealth = r.k;
     if (Number.isFinite(r.h) && (!g._gsHealth || r.h < g.entity.health)) g.entity.health = Math.min(r.h, g.entity.maxHealth);
     g._gsHealth = true;
-    if (r.d === 1) ledLand(g, Math.max(1, g.entity.health), { fromPlayer: false, bypassShield: true, peer: byOther === true });
+    if (r.d === 1) ledLand(g, Math.max(1, g.entity.health), { fromPlayer: mine === true, bypassShield: true, peer: byOther === true });
   }
   /** This pool's handle for the host of the held foes (systems/ledDoor.js, scenes/gsLedHost.js). */
   const _ledPool = { list: () => guards, numberOf: ledWatchNumberOf, land: ledLand, blow: ledBlow, sync: ledSync };

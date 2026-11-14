@@ -31,6 +31,7 @@ import { OWNER_TM_MOD } from '../../src/net/ownerClock.js';
 import { GS_FOES_MS } from '../../src/net/gsWire.js';
 import { inflictPoison } from '../../src/systems/poisons.js';
 import { ledMoved, ledSwing, ledReaches, ledDeclared, ledClock } from './ledFoes.js';
+import { heldSwingAt, heldAlly } from './heldBlows.js';
 import { bodySees, swingNear } from './sight.js';
 
 // Ticks are stamped by the clock, so one can land a hair under GS_FOES_MS after the last send. Without
@@ -57,9 +58,10 @@ import { lingerList } from './seatMagic.js';
 import { RoomShots } from './shots.js';
 import { spellFlight } from './spellFlight.js';
 import { wearDungeonMarks, wearStreetMarks } from '../../src/systems/dungeon/foeMarks.js';
+import { wearAllyTeam, allyLevelOf } from '../../src/systems/dungeon/foeMarks.js';
 import { wildsScalingOf } from './wilds.js';
 import { buildScaling, roomChallenge, seatScaleOf } from './seatChallenge.js';
-import { parkLed } from './ledCarry.js';
+import { parkLed, bodyStays } from './ledCarry.js';
 import { bossStrikeAt, bossTakeAt, bossClockS, bossTraitsTick } from '../../src/systems/bossTraits.js';
 import { traitWire, traitWireKey } from '../../src/scenes/foeTraitsHost.js';
 import { rollAtSeat } from './seatRolls.js';
@@ -68,6 +70,8 @@ import { RoomVitals } from './seatVitals.js';
 import { tallySwing, tallyDodge, tellKill, tallyBackstab, seatBehind, noteChallenge } from './seatEvents.js';
 import { swingFloorOf } from './seatHands.js';
 import { senseSeat, sneakSeat, realmMinute } from './seatSenses.js';
+import { revenantDown, revenantRoars, revenantFalls, revenantFate, revenantWire } from './ledRevenant.js';
+import { builtLevel } from '../../src/systems/revenant/revenantSheet.js';
 
 /** A foe hunts the seat that struck it last for this long, whoever stands nearer. */
 export const STRUCK_BY_MS = 5000;
@@ -240,6 +244,8 @@ export class RoomFoes {
   }
 
   async _build(e, playerLevel, worn = null, asTold = false) {
+    // an ally its page asked for stands at the level its maker named, held to its asker's
+    if (e.ally) playerLevel = allyLevelOf(e.allyLevel, playerLevel);
     const basics = ENEMY_BASICS[e.mobileType];
     const kind = basics ? enemyEntityType(e.mobileType) : null;
     if (!basics?.maleTexture || (kind !== 'monster' && kind !== 'class')) return null;
@@ -252,7 +258,8 @@ export class RoomFoes {
     // `asTold`: a room with no walls lands nothing, so a led foe stands on the feet its page named.
     const pos = asTold ? [e.x, e.y, e.z] : flies ? flyerStandFeet(collider, [e.x, e.y, e.z], idleH) : floorLanding(collider, [e.x, e.y + 0.2, e.z]);
     const career = await loadEnemyCareer(e.mobileType, this.level.bytes);
-    const entity = makeEnemyEntity(e.mobileType, basics, career, playerLevel, this.rolls);
+    // a class foe stood as a revenant is built its rank's levels over its player's, as its page builds it
+    const entity = makeEnemyEntity(e.mobileType, basics, career, builtLevel(e.mobileType, playerLevel, e.street?.revenant), this.rolls);
     // Its marks, before its kit, as the client's build puts them on: its health, its traits and its speed.
     if (worn) wearDungeonMarks(entity, worn);
     // A dungeon's foe takes the place's scaling, and a layout's foe its room's player's too, as its page's build
@@ -263,6 +270,7 @@ export class RoomFoes {
     }
     // A foe of the street stood on its page's ask wears the marks that page named, by the street's own rule.
     if (e.street) wearStreetMarks(entity, { ...e.street, scaling: this._ledScaling(entity, basics, e.street) });
+    if (e.ally) wearAllyTeam(entity);
     // Its kit, as the client's build puts it on (spawnEnemyLoot): a class foe's weapon, armour and poison are its
     // blow and its guard. Its body's list is rolled apart (loot.js), and a piece past its kit reached it alive.
     entity.items = [];
@@ -360,13 +368,14 @@ export class RoomFoes {
       this.keptDead = false;
     }
     if (this.vitals.pending.size) this.vitals.step(nowMs);
-    if (!this.foes.length && !this.rest.size) return;
-    this._respawn(nowMs);
-    const minute = realmMinute(this.wallMs());
     const bodies = [];
     // A seat out of the fight (dead on the server's count) is no body: no foe hunts it.
     for (const seat of players.values()) if (seat.shadow?.anchored && seat.shadow.motor && !this.vitals.out(seat)) bodies.push({ seat, feet: seat.shadow.motor.pos, height: seat.shadow.motor.height });
+    // The bodies are kept in a room with no foe as well: a gift to a mate is credited by where each seat stands.
     this.bodies = bodies;
+    if (!this.foes.length && !this.rest.size) return;
+    this._respawn(nowMs);
+    const minute = realmMinute(this.wallMs());
     for (const f of this.rest.size ? [...this.foes, ...this.rest.values()] : this.foes) {
       if (f.dead) continue;
       // A wrath come due turns on the traits' clock, struck or not, as on the client that steps its own foes.
@@ -471,9 +480,7 @@ export class RoomFoes {
       seat.sheet ??= stockSheet();
       const weapon = chooseEnemyWeapon(f.entity.weapon, ENEMY_BASICS[f.t]);
       const rolled = rollAtSeat(f.entity, () =>
-        calculateAttackDamage(f.entity, seat.sheet, {
-          weapon,
-          rolls: this.rolls,
+        this.blowRoll(f, seat.sheet, weapon, {
           onMonsterHit: (_attacker, _target, hit) => hits.push(hit),
           onInflictPoison: (_attacker, _target, poison) => (harm.pt = poison),
           onStruckPart: (part) => part >= 0 && (harm.bp = part),
@@ -486,6 +493,12 @@ export class RoomFoes {
     }
     seat.send?.(harm);
     return harm;
+  }
+
+  /** A foe's melee blow rolled on the sheet it strikes, a seat's or another foe's (heldBlows.js): the one roll of
+   *  every blow a foe swings. `hooks` are the roll's riders. Answers the roll. */
+  blowRoll(f, sheet, weapon, hooks) {
+    return calculateAttackDamage(f.entity, sheet, { ...hooks, weapon, rolls: this.rolls });
   }
 
   _seat(seat, nowMs) {
@@ -554,6 +567,8 @@ export class RoomFoes {
     const s = this._seat(seat, nowMs);
     const f = hit.xs ? this.rest.get(hit.i) : this.foes[hit.i];
     if (!f || f.dead) return null;
+    // an ally is its asker's: no other seat's blow reaches it
+    if (heldAlly(f) && f.asker !== (seat.account ?? seat)) return this._refuse(s);
     if (f.led && hit.kind !== 'melee') return ledDeclared(this, f, seat, s, hit, nowMs);
     if (hit.kind !== 'melee') return this._refuse(s);
     if (!take(s.bank, nowMs, HIT_HZ_MAX, HIT_HZ_MAX)) return this._refuse(s);
@@ -602,14 +617,23 @@ export class RoomFoes {
       f.byMs = nowMs;
     }
     if (!(dmg > 0) || f.dead) return 0;
+    // a revenant that is down takes no blow: what comes next is its page's to say
+    if (revenantDown(f)) return 0;
     if (seat) noteFighter(f, seat.account ?? seat, nowMs);
     const struck = f.entity.bossTraits ? this._traits(f, seat, dmg, how) : dmg;
     // a staff event's mini boss takes a tenth of a spell and a share of any hit, as its page's own door takes them
     const d = isStaffBoss(f.entity) ? staffBossTaken(struck, f.entity.maxHealth, foeFightersUpTo(f, nowMs, STAFF_BOSS_FIGHTERS_MAX), how.kind === 'spell') : struck;
+    // a roaring revenant's blow is rolled and told, as its page plays it, and takes no health
+    if (revenantRoars(f, nowMs)) return d;
     f.entity.health = Math.max(0, f.entity.health - d);
     if (seat && !f.enc) this.hurt.add(f);
     if (seat) this.vitals.landed(seat, d, nowMs);
     if (f.entity.health > 0) return d;
+    // a revenant does not die here: it is down, with no body, until its page says what it did (ledRevenant.js)
+    if (f.rev) {
+      revenantFalls(f, seat, how);
+      return d;
+    }
     f.dead = true;
     f.ai.moving = false;
     this._unscope(f);
@@ -655,7 +679,16 @@ export class RoomFoes {
   }
 
   swing(seat, swing, nowMs = this.nowMs) {
+    // a swing that names a held foe is one foe's blow at another, and never a blow at its seat
+    if (swing.at != null) return heldSwingAt(this, seat, swing, nowMs);
     return ledSwing(this, seat, swing, nowMs);
+  }
+
+  /** A seat's word of what its held revenant did at no health (ledRevenant.js). A word refused is counted on the seat. */
+  fate(seat, fate, nowMs = this.nowMs) {
+    const taken = revenantFate(this.rest.get(fate.i), seat, fate, nowMs);
+    if (!taken) this._seat(seat, nowMs).refused++;
+    return taken;
   }
 
   /** A seat's page took down a led foe it asked for, or the seat left the room: its led foes go with it. */
@@ -664,11 +697,13 @@ export class RoomFoes {
   }
 
   /** The seat left the room: its led foes go out of the room, and from a room with no walls into its character's
-   *  carries (ledCarry.js). With another seat still here (`alone` false) its bodies stay where they lie, for that
-   *  seat to take from. */
+   *  carries (ledCarry.js). With another seat still here (`alone` false) a walled room's bodies stay where they lie,
+   *  for that seat to take from. In a room with no walls only a body another seat fought for stays: any other
+   *  went with its asker, where its character has carries to hold it. */
   ledLeft(seat, alone) {
     if (this.led) parkLed(this, seat, alone, this.loot.clock());
-    return this.rest.ledGone(seat.account ?? seat, null, !alone);
+    const stays = this.led && seat.events?.carry ? (f) => bodyStays(this, f) : true;
+    return this.rest.ledGone(seat.account ?? seat, null, alone ? false : stays);
   }
 
   /** An ask's answer, its refusal counted on its seat and logged under its lane's name. */
@@ -762,6 +797,8 @@ export class RoomFoes {
     // A traited foe's wrath and its ward's share, as a room host streams its own: each client's copy shows them.
     const traited = Array.isArray(e.bossTraits) && e.bossTraits.length > 0;
     if (traited) Object.assign(r, traitWire(e));
+    // a held revenant that is down, and its last stands so far: its page plays what comes next
+    Object.assign(r, revenantWire(f));
     const key = `${r.f},${r.y},${r.h},${r.d},${r.a},${r.m},${r.g},${r.pc ?? ''},${r.v ?? ''},${r.j ?? ''},${r.c ?? ''},${r.fx ?? ''}${traited ? `,${traitWireKey(r)}` : ''}`;
     // Its wind-up, its stagger and its overreach, as a room host streams its own: each client draws them on its puppet.
     const sent = key + windupWire(f, r);

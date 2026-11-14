@@ -33,10 +33,11 @@ export const EVENT_HEALTH_MAX = 1_000_000_000;
 export const EVENT_STRIKERS_MAX = 8;
 
 /**
- * The most tagged foes one account has standing in a room: the most any event stands on one page at once (a staff
- * event's crowd cap, systems/raidingParties.js STAFF_PACK_CAP_MAX), so no foe of an honest event is refused for it.
+ * The most tagged foes one account has standing in a room: the most any event stands on one page at once (a crowd
+ * cap, systems/raidingParties.js STAFF_PACK_CAP_MAX, for a staff event and a town raid alike) and its chief, so no
+ * foe of an honest event is refused for it.
  */
-export const EVENT_STANDING_MAX = 40;
+export const EVENT_STANDING_MAX = 41;
 /** The most tagged foes one account asks a room to stand in EVENT_ASKS_WINDOW_MS: a full crowd cap three times over. */
 export const EVENT_ASKS_PER_WINDOW = 120;
 export const EVENT_ASKS_WINDOW_MS = 10_000;

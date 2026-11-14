@@ -8,13 +8,19 @@
 
 /** The most granted pieces' ids the lane holds; the oldest goes first. */
 export const GS_LOOT_UIDS_KEPT = 256;
-/** What a player reads when the server refused a take for where the player stands, by the server's reason. Any
- *  other reason reads as the room's own refusal does. */
+/** What a player reads when the server refused a take, by the server's reason: where the player stands, a list
+ *  that changed under the take, a piece of its own that is spent, a body the room holds no more. Any other
+ *  reason reads as the room's own refusal does. */
 export const GS_REFUSED_TEXT = new Map([
   ['far', 'You are too far away...'],
   ['wall', 'You cannot reach that from here.'],
   ['placed', 'Wait a moment, then take it again.'],
   ['dead', 'You cannot take that now.'],
+  ['unread', 'Wait a moment, then take it again.'],
+  ['stale', 'This has changed. Close it and open it again.'],
+  ['skew', 'This has changed. Close it and open it again.'],
+  ['bonus', 'That piece is no longer here for you.'],
+  ['unborn', 'There is nothing left to take here.'],
 ]);
 /** The least time between two asks for one container's bonus, and the most asks one generation of it gets. The
  *  server answers no open it refused (out of reach, or a body it does not trust yet), so a later open asks again. */

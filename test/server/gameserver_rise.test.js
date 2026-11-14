@@ -430,17 +430,20 @@ test('refuse: a rise in place in an ordinary dungeon with no Resurrect heard lea
   steps(quiet, first + 9000);
   vitals.stayed(quiet, first + 9000);
   assert.equal(deadWords(quiet).length, 0);
-  // it joins again, as a page that walked back in: alive at half, and what the older seat said is not this one's
+  // it joins again, as a page that walked back in: dead until its first report, which stands, so alive at half,
+  // and what the older seat said is not this one's
   const again = { ...seatOf(), account: 'acct-gone', name: 'acct-gone', shadow: { anchored: true, motor: { pos: [0, 0, 0] } } };
   gone.left = true;
   vitals.join(again, { vt: true, signed: 5 }, first + 10_000);
+  assert.equal(again.vitals.dead, true);
+  vitals.report(again, vit(1, 0, respawnHealth(100), { rz: true }), first + 10_100);
   assert.deepEqual([again.vitals.dead, again.vitals.hp, again.vitals.unrisenAt], [false, respawnHealth(100), null]);
   steps(again, first + 12_000);
   assert.equal(deadWords(again).length, 0);
   // its next death there is refused its rise as the first was, said in the log once a character, and told again once
-  vitals.report(again, vit(1, 0, 50), first + 12_100);
-  vitals.report(again, vit(2, 0, 0), first + 13_000);
-  vitals.report(again, vit(3, 0, 50, { rz: true }), first + 13_000 + VIT_RISE_MS);
+  vitals.report(again, vit(2, 0, 50), first + 12_100);
+  vitals.report(again, vit(3, 0, 0), first + 13_000);
+  vitals.report(again, vit(4, 0, 50, { rz: true }), first + 13_000 + VIT_RISE_MS);
   steps(again, first + 13_000 + VIT_RISE_MS + VIT_UNRISEN_MS);
   assert.deepEqual([again.vitals.dead, again.vitals.unheard, deadWords(again).length], [true, 2, 1]);
   assert.equal(lines.filter((l) => l.includes('acct-gone') && l.includes('refused')).length, 1);

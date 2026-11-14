@@ -19,8 +19,10 @@ import { FOE_LEVEL_MAX } from '../../src/net/wire.js';
 import { enemyEntityType } from '../../src/characters/enemy/enemyBasics.js';
 import { floorLanding } from '../../src/player/enterExit.js';
 import { ledStandRefusal } from './ledFoes.js';
+import { allyRecord, heldOnSide } from './heldBlows.js';
 import { GS_LOOT_NUMBER_MAX } from '../../src/net/gsWire.js';
 import { EVENT_STANDING_MAX, EVENT_ASKS_PER_WINDOW, EVENT_ASKS_WINDOW_MS, EVENT_ROLE_CHIEF } from '../../src/net/eventKillLaw.js';
+import { streetRevenant, heldRevenant, revenantCarried } from './ledRevenant.js';
 
 /** How far an ask's feet may stand from where the server believes the asker's body: a resting body stands still. */
 export const ASK_FEET_SLACK_M = 2;
@@ -29,7 +31,7 @@ export const ASK_FEET_SLACK_M = 2;
  * player has one standing, and a second lets one who ran from it rest again. With more, one player fills the room.
  */
 export const ASKER_STANDING_MAX = 2;
-/** The most of one account's asked foes standing in a room at once: a quest's wave, a pack round its bounty. */
+/** The most of one account's asked foes standing in a walled room at once: a quest's wave, a pack round its bounty. */
 export const ASKED_STANDING_MAX = 8;
 /** The most foes one account asks a room to stand in ASKED_WINDOW_MS. */
 export const ASKED_PER_WINDOW = 12;
@@ -50,14 +52,21 @@ export const REST_SEARCH_TRIES = 256;
  * near its body (recordsBySeat).
  */
 export const LED_ROOM_FOES_MAX = 2048;
+/**
+ * The most of one account's asked foes standing at once in a room with no walls, where every foe of its page's
+ * pools is asked for. The largest group the game stands for one player there is a raid's (MAX_RAID_ENEMIES, 25)
+ * with its leader, and the watch may send a wave of five beside it; a bounty's pack is 8 and a camp 5. It is one
+ * frame's worth, so a seat is told every standing foe of its own (recordsBySeat).
+ */
+export const LED_ASKED_STANDING_MAX = SHARED_FOES_MAX;
 /** How far from a seat's body another seat's held foe is told to it, in metres. */
 export const LED_TOLD_M = 300;
 /**
- * The most of its own held foes a seat's frame carries in a room with no walls: every plain one and every one of a
- * world event that can stand at once, and room for their bodies. A foe its page was never told would stand there
- * at the health it last heard, and never die.
+ * The most of its own held foes a seat's frame carries in a room with no walls: every foe and every ally that can
+ * stand at once, every one of a world event's, and room for their bodies. A foe its page was never told would stand
+ * there at the health it last heard, and never die.
  */
-export const LED_OWN_TOLD_MAX = 2 * (EVENT_STANDING_MAX + ASKED_STANDING_MAX);
+export const LED_OWN_TOLD_MAX = 2 * (EVENT_STANDING_MAX + 2 * LED_ASKED_STANDING_MAX);
 /** How long a body lies in a room with no walls after the seat that asked for it has left: it may come back. */
 export const LED_ORPHAN_BODY_MS = 5 * 60_000;
 
@@ -67,6 +76,9 @@ const sameFoe = (/** @type {any} */ carried, /** @type {any} */ ask) => {
   const { mobileType, street } = carried.rec ?? {};
   if (mobileType !== ask.t) return false;
   if (carried.dead) return true;
+  if ((carried.rec?.ally === true) !== (ask.ally === true)) return false;
+  // a revenant is its record's alone: another record's ask, or a plain foe's, is another foe
+  if ((street?.revenant?.id ?? null) !== (ask.revenant?.id ?? null)) return false;
   const special = (street?.leader ?? 0) === (ask.leader ?? 0) && !!street?.boss === !!ask.boss;
   return special && (street?.eliteFoe === true) === (ask.elite === true) && (street?.champion ?? null) === (ask.champion ?? null);
 };
@@ -110,6 +122,11 @@ export class RestEncounters {
     return this.room.led ? LED_ROOM_FOES_MAX : SHARED_FOES_MAX;
   }
 
+  /** The most of one account's asked foes standing at once: a walled room's, or a room's with no walls. */
+  get askedMost() {
+    return this.room.led ? LED_ASKED_STANDING_MAX : ASKED_STANDING_MAX;
+  }
+
   get(id) {
     return this.byId.get(id) ?? null;
   }
@@ -131,13 +148,13 @@ export class RestEncounters {
   }
 
   /**
-   * How many of one account's asked foes a frame must still carry, counted apart: a world event's own (`event`), or
-   * every other. A pack of an event is as large as the event makes it, so it never spends the count a quest's wave
-   * or a bounty's pack is held to, nor they its. A foe still being built counts with both.
+   * One account's held foes of a world event: the standing, or with `bodies` every one a frame must still carry.
+   * An event's pack is as large as the event makes it, so it never spends the count a quest's wave or a bounty's
+   * pack is held to, nor they its. Its bound counts no body: one that fell a moment ago is no foe of the pack's.
    */
-  heldOf(who, event) {
-    let n = this.building.get(who) ?? 0;
-    for (const f of this.byId.values()) if (!(f.dead && f.told) && f.asker === who && !!f.evt === event) n++;
+  eventsOf(who, bodies) {
+    let n = 0;
+    for (const f of this.byId.values()) if (f.evt && f.asker === who && (bodies ? !(f.dead && f.told) : !f.dead)) n++;
     return n;
   }
 
@@ -277,8 +294,9 @@ export class RestEncounters {
     const led = this.room.led || ask.led === true;
     const placed = (this.room.led ? null : this._wallsRefusal(ask, basics, led)) ?? (led ? ledStandRefusal(body, ask) : null);
     if (placed) return placed;
-    // a world event's foes are counted by the event's own bound, and every other foe by the pack's
-    const mine = ask.event ? this.heldOf(who, true) >= EVENT_STANDING_MAX : this.heldOf(who, false) >= ASKED_STANDING_MAX;
+    // a world event's foes are counted by the event's own bound, and every other foe by its side's without them
+    const apart = ask.ally === true ? 0 : this.eventsOf(who, true);
+    const mine = ask.event ? this.eventsOf(who, false) + (this.building.get(who) ?? 0) >= EVENT_STANDING_MAX : heldOnSide(this, who, ask.ally === true) - apart >= this.askedMost;
     const most = this.held() >= this.most ? 'the room is full' : mine ? 'the asker has its most standing' : null;
     if (most) return most;
     // A foe its character carried in was counted where it was first asked for. A player who fights at a cell's
@@ -304,6 +322,9 @@ export class RestEncounters {
     // Only a room with no walls is left on foot with a foe at the heels: a dungeon's and a building's foes go with it.
     const carried = this.room.led ? takeCarried(seat, ask.n, this.room.loot.clock()) : null;
     if (carried && carried.dead === (ask.carry === true) && sameFoe(carried, ask)) return this._standCarried(seat, ask, carried, nowMs);
+    // a foe felled as its page's socket closed is asked for as standing, since its page never heard of the death:
+    // it stays dead, and its body is stood for the ask, so the record tells the page (ledCarry.js `unheard`)
+    if (carried?.dead && carried.unheard && !ask.carry && sameFoe(carried, ask)) return this._standCarried(seat, ask, carried, nowMs);
     // a body its page has not asked for as one stays carried; a foe its page calls a body fell there alone, and
     // one its page asks for as another kind of foe is a number used again: both are carried no more
     if (carried?.dead && !ask.carry) putCarried(seat, carried);
@@ -356,11 +377,14 @@ export class RestEncounters {
     if (e.eliteFoe === true || e.champion != null) foe.marks = { elite: e.eliteFoe === true && carried.rec.street?.ownDrop !== true, champion: e.champion != null ? (carried.rec.street?.champion ?? null) : null };
     if (carried.quest) foe.quest = true;
     if (carried.rec?.evt) foe.evt = carried.rec.evt;
+    if (carried.rev) revenantCarried(foe, carried.rev);
     if (carried.dead) {
       foe.dead = true;
       foe.ai.moving = false;
       foe.killedMs = this.room.nowMs ?? 0;
       if (carried.box) this.room.loot.carryIn(`enc:${foe.i}`, foe, carried.box);
+      // its asker's own kill is named so on its record, for a page that asked for it as standing
+      if (carried.mine) foe.killedBy = seat;
     }
     this.byId.set(foe.i, foe);
     this.stood++;
@@ -384,6 +408,10 @@ export class RestEncounters {
     // A raid's leader, the season's Colossus and a staff event's mini boss are marks too, worn by the same rule.
     const special = { leader: ask.leader ?? 0, boss: ask.boss ?? null, ownDrop: ask.ownDrop === true };
     if (ask.elite || ask.champion != null || wilds || dungeon || ask.boss) record.street = { eliteFoe: ask.elite === true, traits: ask.traits ?? 0, champion: ask.champion ?? null, wilds, dungeon, ...special };
+    // an ally wears no mark and no scaling: its side, and the level its maker named (heldBlows.js)
+    if (ask.ally) allyRecord(record, ask);
+    // A revenant's terms are a mark too, worn over the rest; a class foe of it is built its rank's levels higher (foes.js _build).
+    if (ask.revenant) record.street = { eliteFoe: ask.elite === true, traits: ask.traits ?? 0, champion: ask.champion ?? null, wilds, dungeon, ...special, revenant: streetRevenant(ask.revenant, ask.t, this.room.loot.clock()) };
     const foe = await this.room._build(record, level, null, led);
     if (!foe) return null;
     if (ask.y != null) foe.ai.yaw = ask.y;
@@ -398,6 +426,8 @@ export class RestEncounters {
     // a hunter's mark is an elite whose body carries its kind's own drop, never an elite's pieces
     if (eliteFoe === true || champion != null) foe.marks = { elite: eliteFoe === true && ask.ownDrop !== true, champion: champion != null ? ask.champion : null };
     if (ask.quest) foe.quest = true;
+    // what the server keeps of a revenant past its sheet: its last stands, and whether it is down (ledRevenant.js)
+    if (record.street?.revenant) foe.rev = heldRevenant(record.street.revenant);
     this.byId.set(foe.i, foe);
     this.stood++;
     return foe;
@@ -405,11 +435,13 @@ export class RestEncounters {
 
   /** The led foes an account asked for are taken down: its page took one down (`only`), or its seat left the room.
    *  A led foe is its page's to move, so with no page it is nobody's. With `bodiesStay` its bodies lie on, for the
-   *  seats still here. Answers how many went. */
+   *  seats still here: all of them, or those a test given in its place answers for. Answers how many went. */
   ledGone(who, only = null, bodiesStay = false) {
     let gone = 0;
     for (const [i, f] of this.byId) {
-      if (!f.led || f.asker !== who || (only != null && i !== only) || (bodiesStay && f.dead)) continue;
+      if (!f.led || f.asker !== who || (only != null && i !== only)) continue;
+      // `bodiesStay` true keeps every body, and a test of its own keeps the bodies it answers for
+      if (f.dead && (bodiesStay === true || (typeof bodiesStay === 'function' && bodiesStay(f)))) continue;
       this.byId.delete(i);
       gone++;
     }

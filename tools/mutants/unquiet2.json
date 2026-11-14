@@ -109,8 +109,8 @@
   },
   {
     "name": "UNQUIET2-stand-health-unread",
-    "file": "src/systems/revenant/revenant.js",
-    "old": "  if (trailWarm(r, now)) entity.health = Math.max(1, Math.round(entity.maxHealth * HUNT.HEALTH));\n",
+    "file": "src/systems/revenant/revenantSheet.js",
+    "old": "  if (warm) entity.health = Math.max(1, Math.round(entity.maxHealth * HUNT.HEALTH));\n",
     "new": "",
     "tests": [
       "test/systems/revenant/unquiet2_hunt.test.js"

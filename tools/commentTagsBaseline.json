@@ -1952,7 +1952,7 @@
  "src/systems/rest/restWarning.js": 2,
  "src/systems/resurrect.js": 12,
  "src/systems/retroMode.js": 9,
- "src/systems/revenant/revenant.js": 307,
+ "src/systems/revenant/revenant.js": 297,
  "src/systems/revenant/revenantArts.js": 35,
  "src/systems/revenant/revenantCompanions.js": 85,
  "src/systems/revenant/revenantErrands.js": 38,

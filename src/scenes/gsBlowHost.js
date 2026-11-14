@@ -17,6 +17,8 @@ import { ledDoor, ledHeld } from '../systems/ledDoor.js';
 import { bloodCentre } from './hitEffects.js';
 import { playerWeaponHitEntity } from '../systems/worldTick.js';
 import { zeroDamageHitSound, playFoeVoice, enemyPainVoice } from './hostCombat.js';
+import { setMidScreenText } from '../ui/midScreenText.js';
+import { GS_BLOW_REFUSED_TEXT } from '../systems/gsWords.js';
 
 /** How long a swing waits for its verdict before it is forgotten: a frame the wire lost answers nothing. */
 export const SERVED_SWING_KEPT_MS = 5000;
@@ -34,6 +36,8 @@ let numbered = 0;
  *  handed them: a shaft's verdict comes with neither, and plays through them. */
 const shots = new Map();
 let stage = { hitEffects: null, ecvT: null, at: 0 };
+/** How many blows in a row the server has refused: the first of a run is said to the player. */
+let refusals = 0;
 
 /** A foe's name on the wire, as the dungeon's blow names it: a rest's encounter by the room's number, else its place. */
 const wireKey = (i, xs) => `${xs ? 'x' : 'l'}${i}`;
@@ -165,6 +169,9 @@ export function landServedBlow(blow, foes = [], now = performance.now(), run = f
   if (at < 0) return false;
   const [s] = swings.splice(at, 1);
   const { foe, blade } = s;
+  // a blow the server refused is no hit and no miss: neither plays, and the first of a run of them is said
+  if (blow.no) return refusedBlow();
+  refusals = 0;
   if (blow.pz && blade) blade.poisonType = -1;
   s.weapon.onAttackResult?.({ foe, damage: blow.d });
   reportPlayerAttack({ hit: blow.d > 0, damage: blow.d, target: foe.entity, weapon: blade });
@@ -183,8 +190,19 @@ export function landServedBlow(blow, foes = [], now = performance.now(), run = f
   return true;
 }
 
+/**
+ * A swing whose blow the server refused: it stood too far by the server's body, came too soon, or its player is
+ * out of the fight there. Nothing landed and nothing missed, so no sound, number or recoil plays. The player
+ * reads one line for the first of each run, until a blow is judged again.
+ */
+function refusedBlow() {
+  if (refusals++ === 0) setMidScreenText(GS_BLOW_REFUSED_TEXT);
+  return true;
+}
+
 /** Tests: no swing waits. */
 export function _resetServedSwings() {
+  refusals = 0;
   swings.length = 0;
   reached.clear();
   numbered = 0;
