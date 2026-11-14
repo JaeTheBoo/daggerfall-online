@@ -47,16 +47,7 @@ import { skullSrc, skullGlow } from './pvpSkull.js'; // PVP-SKULL
 import { nameConeTarget, nameConeStep } from './nameCone.js'; // PVP-CONE
 import { PIXELIFY_FIVE_FACE, PIXEL_STACK } from './pixelifyFive.js'; // the enhanced face, with FIX-D's five ahead of it
 import { NAME_GAP_PX, namePixelSize, nameViewportScale } from '../net/remotePlayers.js';
-import {
-  titleBadge,
-  glyphBadges,
-  glyphSvgNode,
-  cssRgba,
-  titlePaint,
-  TITLE_PAINT_KEYS,
-  rankNamePaint,
-  NAME_SHIMMER_CLASS,
-} from './playerBadge.js'; // ACC3: the same table the classic pass reads - one law, two faces   // the anchor's gap, and the size law's own two doors (AUDIT NAME1 F3)
+import { titleBadge, glyphBadges, glyphSvgNode, cssRgba, titlePaint, TITLE_PAINT_KEYS } from './playerBadge.js'; // ACC3: the same table the classic pass reads - one law, two faces   // the anchor's gap, and the size law's own two doors (AUDIT NAME1 F3)
 import { setTitleFlame } from './titleFlame.js'; // SHOP: a flame title's plate
 import { graphemesOf } from '../systems/graphemes.js'; // EMOTE1's characters, which JOURNAL1's notebook break reads too
 import { renownText } from '../net/renown.js'; // RENOWN1: Renown, left of the name
@@ -199,11 +190,6 @@ export const NAME_CSS = `${PIXELIFY_FIVE_FACE}
 .dfname-title { white-space: nowrap; line-height: 1; font-size: .78em; margin-bottom: .18em;
   letter-spacing: .04em; text-shadow: 0 1px 0 #000, 0 0 3px #000, 0 0 3px #000; }
 .dfname-title:empty { display: none; }
-/* A Gold rank name's light moves across it, a loop the width of its gradient; still for a player who asks for less
-   motion (playerBadge.js rankNamePaint). */
-.dfname-who.dfname-shimmer { background-size: 200% 100%; animation: dfname-shimmer 4s linear infinite; }
-@keyframes dfname-shimmer { from { background-position: 0% 50%; } to { background-position: 200% 50%; } }
-@media (prefers-reduced-motion: reduce) { .dfname-who.dfname-shimmer { animation: none; } }
 .dfname-skull { width: 1.6em; height: 1.6em; margin: 0 auto .15em; background: center / contain no-repeat; image-rendering: pixelated; }
 .dfname-skull.off { display: none; }
 /* PVP-BAR: a flagged player's health in red under the skull, a thin blue Shield strip on top. */
@@ -629,15 +615,9 @@ export function createNameLayer({ doc = document, now = () => Date.now(), armsOf
         // AUDIT A10 (SHADOW-FANG's audit, the title's own bug on the name): a browser reads a hex colour back as rgb(),
         // so the diffing door rewrote a party mate's green every frame - written when it CHANGES, as the title is
         const ink = cssRgba(colorOf?.(p.id)) ?? '';
-        // a worn rank title paints the name in its tier (playerBadge.js rankNamePaint); the party's green outranks it
-        const ranked = ink ? '' : String(p.title ?? '');
-        const inked = `${ink}|${ranked}`;
-        if (tag.inked !== inked) {
-          tag.inked = inked;
-          const { paint, shimmer } = rankNamePaint(ranked);
-          for (const k of TITLE_PAINT_KEYS) tag.name.style[k] = paint[k];
-          if (ink) tag.name.style.color = ink;
-          setCls(tag.name, shimmer ? `dfname-who ${NAME_SHIMMER_CLASS}` : 'dfname-who');
+        if (tag.inked !== ink) {
+          tag.inked = ink;
+          tag.name.style.color = ink;
         }
         // SEASON1 part two (Seats-Arc 9.1): a Season's banner ribbon under the name, in its guild's two colours - written
         // when it CHANGES, as the name's ink is

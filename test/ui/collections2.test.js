@@ -155,13 +155,13 @@ const CATALOGUE = {
   'icon:gatefire': 'shop store', 'icon:aurbis': 'shop store', 'icon:elderscroll': 'shop store', 'icon:azurastar': 'shop store',
   'icon:redmountain': 'shop store', 'icon:hourglass': 'shop store', 'icon:sanguinerose': 'shop store', 'icon:whitegold': 'shop store',
   'armory:insigniaarmlet': 'guild open', 'icon:guildcrest': 'guild open', 'armory:crystalspurs': 'account retired' /* THANKS-POST (PIN MOVED): the update's gift */,   // GUILD-SHOP (PIN MOVED): the guild shop's armlet and crest, any member's for silver
-  // the Courier's Cabinet's, sold for Seals in Discord
-  'title:veilcourier': 'discord cabinet', 'aura:eltherictide': 'discord cabinet', 'aura:veilwake': 'discord cabinet',
-  'title:wayfarer': 'ranks open', 'title:pathfinder': 'ranks open', 'title:livinglegend': 'ranks open', 'title:peddler': 'ranks open', 'title:trader': 'ranks open', 'title:marketmagnate': 'ranks open',
-  'glyph:compassbronze': 'ranks open', 'glyph:compasssilver': 'ranks open', 'glyph:compassgold': 'ranks open', 'glyph:coinbronze': 'ranks open', 'glyph:coinsilver': 'ranks open', 'glyph:coingold': 'ranks open',
-  'glyph:waxseal': 'discord cabinet', 'icon:courier': 'discord cabinet', 'icon:tidecompass': 'discord cabinet',
-  'armory:tidecirclet': 'discord cabinet', 'armory:tidepearl': 'discord cabinet', 'armory:tidebracers': 'discord cabinet',
-  'armory:tidegreaves': 'discord cabinet', 'armory:tideedge': 'discord cabinet',
+  // the Courier's Cabinet's, closed and kept by those who hold them; the ranks' words, given out by nothing
+  'title:veilcourier': 'discord retired', 'aura:eltherictide': 'discord retired', 'aura:veilwake': 'discord retired',
+  'title:wayfarer': 'ranks dormant', 'title:pathfinder': 'ranks dormant', 'title:livinglegend': 'ranks dormant', 'title:peddler': 'ranks dormant', 'title:trader': 'ranks dormant', 'title:marketmagnate': 'ranks dormant',
+  'glyph:compassbronze': 'ranks dormant', 'glyph:compasssilver': 'ranks dormant', 'glyph:compassgold': 'ranks dormant', 'glyph:coinbronze': 'ranks dormant', 'glyph:coinsilver': 'ranks dormant', 'glyph:coingold': 'ranks dormant',
+  'glyph:waxseal': 'discord retired', 'icon:courier': 'discord retired', 'icon:tidecompass': 'discord retired',
+  'armory:tidecirclet': 'discord retired', 'armory:tidepearl': 'discord retired', 'armory:tidebracers': 'discord retired',
+  'armory:tidegreaves': 'discord retired', 'armory:tideedge': 'discord retired',
 };
 
 // ── THE CATALOGUE ──────────────────────────────────────────────────────────────────────────────────────────────────────

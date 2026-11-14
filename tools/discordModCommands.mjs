@@ -29,10 +29,7 @@
 // (discord.js MOD_CHANNEL_NEEDS); one missing turns the deploy red and is named, where before a card simply never came.
 import { isMain } from './lib/isMain.mjs';
 import { DISCORD_USER_AGENT, MOD_CHANNEL_NEEDS } from '../server-account/src/discord.js';
-import { DISCORD_COMMANDS, MOD_COMMAND, commandLabel } from '../server-account/src/discordCommands.js';
-import { TERMINAL_CHANNEL_NAME } from '../server-account/src/pdaTerminal.js';
-import { RANK_TRACK_KEYS } from '../src/net/rankLaw.js';
-import { RANK_TITLES } from '../server-account/src/ranks.js';
+import { DISCORD_COMMANDS, MOD_COMMAND } from '../server-account/src/discordCommands.js';
 
 export { DISCORD_COMMANDS, MOD_COMMAND };
 
@@ -75,14 +72,6 @@ export function channelPermissions({ guildId, roles, memberRoles, userId, overwr
   return p;
 }
 
-/** What the PDA does across the server, as Discord's permission bits: make its Terminal's channel, pin the card there,
- *  and post its cards and direct messages. A gap here is said, never red: the PDA's other screens still work. */
-export const PDA_SERVER_NEEDS = Object.freeze([
-  ['Manage Channels', 1n << 4n],
-  ['Pin Messages', 1n << 51n],
-  ['Send Messages', 1n << 11n],
-]);
-
 /** DISCORD-SETUP: the application pointed at `url`, every command written in the server `channel` is in, and the bot's
  *  permissions there read. Answers `{ app, guild, pointed, commands, missing }` (`pointed`: the URL was changed, not
  *  already right; `missing`: what the cards need that the bot lacks there), or throws an Error saying which step Discord
@@ -92,8 +81,6 @@ export async function discordSetup({
   channel,
   publicKey,
   url,
-  terminal = '',
-  market = '',
   commands = DISCORD_COMMANDS,
   fetchFn = (u, i) => globalThis.fetch(u, i),
   wait = (ms) => new Promise((r) => setTimeout(r, ms)),
@@ -166,173 +153,7 @@ export async function discordSetup({
     overwrites: chan.permission_overwrites ?? [],
   });
   const missing = MOD_CHANNEL_NEEDS.filter(([, bit]) => (have & bit) !== bit).map(([name]) => name);
-  const base = channelPermissions({
-    guildId: chan.guild_id,
-    roles: roles ?? [],
-    memberRoles: member?.roles ?? [],
-    userId: app.bot.id,
-    overwrites: [],
-  });
-  const pdaMissing = PDA_SERVER_NEEDS.filter(([, bit]) => (base & bit) !== bit).map(([name]) => name);
-  const activity = await activityEntry(call, app.id);
-  const courier = activity.on
-    ? await courierActivities(call, {
-        guildId: chan.guild_id,
-        roles: roles ?? [],
-        botRoles: member?.roles ?? [],
-        botId: app.bot.id,
-        terminal,
-      })
-    : null;
-  return {
-    app: app.id,
-    guild: chan.guild_id,
-    pointed,
-    commands: commands.map((c) => c.name),
-    missing,
-    pdaMissing,
-    activity,
-    ...(courier ? { courier } : {}),
-    ...(SNOWFLAKE_RE.test(market)
-      ? {
-          ranks: await rankNeeds(call, {
-            guildId: chan.guild_id,
-            roles: roles ?? [],
-            botRoles: member?.roles ?? [],
-            botId: app.bot.id,
-            market,
-          }),
-        }
-      : {}),
-  };
-}
-
-/** What the rank board needs in the market channel, as Discord's permission bits. */
-export const RANK_CHANNEL_NEEDS = Object.freeze([
-  ['View Channel', 1n << 10n],
-  ['Send Messages', 1n << 11n],
-  ['Pin Messages', 1n << 51n],
-]);
-
-/**
- * THE RANKS' NEEDS (server-account/src/ranks.js): the board's permissions in the market channel, Manage Roles across
- * the server for the tier roles, and every tier role already in the server standing below the bot's own highest role,
- * since Discord lets a bot give only roles beneath it. Answers what is missing; never red.
- */
-export async function rankNeeds(call, { guildId, roles, botRoles, botId, market }) {
-  const read = await call('reading the market channel', `/channels/${market}`);
-  if (read.error) return { unread: read.error };
-  const overwrites = read.json?.permission_overwrites ?? [];
-  const inChannel = channelPermissions({ guildId, roles, memberRoles: botRoles, userId: botId, overwrites });
-  const inServer = channelPermissions({ guildId, roles, memberRoles: botRoles, userId: botId, overwrites: [] });
-  const channelMissing = RANK_CHANNEL_NEEDS.filter(([, bit]) => (inChannel & bit) !== bit).map(([name]) => name);
-  const rolesMissing = (inServer & MANAGE_ROLES) === MANAGE_ROLES ? [] : ['Manage Roles'];
-  const top = Math.max(0, ...roles.filter((r) => botRoles.includes(r.id)).map((r) => Number(r.position) || 0));
-  const titles = new Set(RANK_TRACK_KEYS.flatMap((t) => RANK_TITLES[t]));
-  const above = roles.filter((r) => titles.has(r.name) && (Number(r.position) || 0) >= top).map((r) => r.name);
-  return { channelMissing, rolesMissing, above };
-}
-
-/** The deploy's line on the ranks. @param {any} r */
-function ranksLine(r) {
-  if (r.unread) return `- the ranks: the market channel could not be read - ${r.unread}`;
-  const gaps = [
-    ...(r.channelMissing.length
-      ? [`the bot lacks ${r.channelMissing.join(', ')} in the market channel, so the board is not kept`]
-      : []),
-    ...(r.rolesMissing.length ? ['the bot lacks Manage Roles across the server, so no tier role is given'] : []),
-    ...(r.above.length
-      ? [
-          `${r.above.join(', ')} ${r.above.length === 1 ? 'stands' : 'stand'} above the bot's role - move the bot's role above ${r.above.length === 1 ? 'it' : 'them'}`,
-        ]
-      : []),
-  ];
-  return gaps.length
-    ? `- the ranks: ${gaps.join('; ')}`
-    : '- the ranks: the bot can keep the board in the market channel and give the tier roles';
-}
-
-/** Use Activities: what Discord asks of a member to open an Activity in a channel. */
-export const USE_ACTIVITIES = 1n << 39n;
-const MANAGE_ROLES = 1n << 28n;
-
-/**
- * THE COURIER'S DOOR TO THE ACTIVITY. Its "Open the journal" press opens the Activity in the Courier's own channel, and
- * Discord refuses a member without Use Activities there. The service makes that channel read-only (pdaTerminal.js), so
- * when @everyone lacks Use Activities there, its overwrite is given that one bit, every other bit kept. Granting it
- * needs Manage Roles and Use Activities of the bot; a bot without them is said, never red.
- * Answers `{ channel, open, granted }`, or `{ channel: null }` with no Courier found, or `{ open: false, why }`.
- */
-export async function courierActivities(call, { guildId, roles, botRoles, botId, terminal = '' }) {
-  let chan;
-  if (SNOWFLAKE_RE.test(terminal)) {
-    const r = await call("reading the Courier's channel", `/channels/${terminal}`);
-    if (r.error) return { channel: terminal, open: false, why: r.error };
-    chan = r.json;
-  } else {
-    const list = await call("reading the server's channels", `/guilds/${guildId}/channels`);
-    if (list.error) return { channel: null, open: false, why: list.error };
-    chan = (Array.isArray(list.json) ? list.json : []).find((c) => c?.type === 0 && c?.name === TERMINAL_CHANNEL_NAME);
-    if (!chan) return { channel: null };
-  }
-  const overwrites = chan?.permission_overwrites ?? [];
-  const everyone = channelPermissions({ guildId, roles, memberRoles: [], userId: '', overwrites });
-  if ((everyone & USE_ACTIVITIES) === USE_ACTIVITIES) return { channel: chan.id, open: true, granted: false };
-  // Discord asks Manage Roles in the channel, and the bit granted in the server: the channel's own deny does not count
-  const botAt = (/** @type {any[]} */ over) =>
-    channelPermissions({ guildId, roles, memberRoles: botRoles, userId: botId, overwrites: over });
-  const lacks = [
-    ...((botAt(overwrites) & MANAGE_ROLES) === MANAGE_ROLES ? [] : ['Manage Roles']),
-    ...((botAt([]) & USE_ACTIVITIES) === USE_ACTIVITIES ? [] : ['Use Activities']),
-  ];
-  if (lacks.length) return { channel: chan.id, open: false, lacks };
-  const was = overwrites.find((o) => o.id === guildId && o.type === 0);
-  const r = await call(
-    "giving @everyone Use Activities in the Courier's channel",
-    `/channels/${chan.id}/permissions/${guildId}`,
-    'PUT',
-    {
-      type: 0,
-      allow: String(BigInt(was?.allow ?? 0) | USE_ACTIVITIES),
-      deny: String(BigInt(was?.deny ?? 0) & ~USE_ACTIVITIES),
-    },
-  );
-  return r.error ? { channel: chan.id, open: false, why: r.error } : { channel: chan.id, open: true, granted: true };
-}
-
-/** The deploy's line on the Courier's door to the Activity. @param {any} c */
-function courierLine(c) {
-  if (!c.channel && !c.why)
-    return `- the Courier: no #${TERMINAL_CHANNEL_NAME} channel yet - the service makes it, and the next deploy checks it`;
-  if (c.open)
-    return `- the Courier: everyone may open the journal in its channel${c.granted ? ' (Use Activities given to @everyone there now)' : ''}`;
-  const fix = c.lacks
-    ? `the bot lacks ${c.lacks.join(', ')} to give it - give its role ${c.lacks.length === 1 ? 'that permission' : 'those permissions'}`
-    : `Discord refused: ${c.why}`;
-  return `- the Courier: members without Use Activities cannot open the journal from its card - ${fix}; or tick Use Activities for @everyone in the channel's Permissions`;
-}
-
-/** The journal's Activity's entry in the App Launcher: its name and words. */
-export const ENTRY_NAME = 'journal';
-export const ENTRY_DESCRIPTION = 'Open your DFO Online journal and the Eltheric Ocean.';
-/**
- * THE ACTIVITY'S LAUNCHER ENTRY. Discord makes it (a global command of type 4, PRIMARY_ENTRY_POINT, launched by Discord
- * itself) when a person turns Activities on in the Developer Portal, which no API can do. The deploy finds it among the
- * global commands and gives it the journal's name; it never makes one, and never touches another global command.
- * Answers `{ on, renamed, id }`, or `{ on: false }` when Activities are off or the list could not be read.
- */
-export async function activityEntry(call, appId) {
-  const list = await call('reading the global commands', `/applications/${appId}/commands`);
-  if (list.error) return { on: false, unread: true };
-  const entry = (Array.isArray(list.json) ? list.json : []).find((c) => c?.type === 4);
-  if (!entry) return { on: false };
-  if (entry.name === ENTRY_NAME && entry.description === ENTRY_DESCRIPTION)
-    return { on: true, renamed: false, id: entry.id };
-  const r = await call("naming the Activity's launcher entry", `/applications/${appId}/commands/${entry.id}`, 'PATCH', {
-    name: ENTRY_NAME,
-    description: ENTRY_DESCRIPTION,
-  });
-  return { on: true, renamed: !r.error, id: entry.id, ...(r.error ? { why: r.error } : {}) };
+  return { app: app.id, guild: chan.guild_id, pointed, commands: commands.map((c) => c.name), missing };
 }
 
 /** What the deploy says of a setup: its lines, and what stops it (`error` - the deploy goes red on it): the cards'
@@ -340,19 +161,7 @@ export async function activityEntry(call, appId) {
 export function setupReport(done, url) {
   const lines = [
     `- the Interactions Endpoint URL: \`${url}\` (${done.pointed ? 'set now' : 'already set'})`,
-    `- the commands: ${done.commands.map((n) => commandLabel(DISCORD_COMMANDS.find((c) => c.name === n) ?? { name: n })).join(', ')}, written in server ${done.guild} for application ${done.app}`,
-    done.pdaMissing?.length
-      ? `- the PDA: the bot lacks ${done.pdaMissing.join(', ')} across the server - the Terminal is not made or pinned until it has them (or DISCORD_TERMINAL_CHANNEL names a channel it can post in)`
-      : '- the PDA: the bot can make, post and pin its Terminal',
-    done.activity?.on
-      ? `- the journal's Activity: on, launched as \`/${ENTRY_NAME}\` and from the App Launcher${done.activity.renamed ? ' (named now)' : ''}${done.activity.why ? ` - ${done.activity.why}` : ''}`
-      : `- the journal's Activity: off. A person turns it on once in the Developer Portal (no API can): Activities, Settings, Enable Activities, with Web, iOS and Android ticked; then Activities, URL Mappings, \`/\` to \`${String(
-          url,
-        )
-          .replace(/^https:\/\//, '')
-          .replace(/\/v1\/discord\/interactions$/, '')}\`. The next deploy names its launcher entry.`,
-    ...(done.courier ? [courierLine(done.courier)] : []),
-    ...(done.ranks ? [ranksLine(done.ranks)] : []),
+    `- the commands: ${done.commands.map((n) => `/${n}`).join(', ')}, written in server ${done.guild} for application ${done.app}`,
   ];
   if (!done.missing.length)
     return {
@@ -376,11 +185,9 @@ async function main() {
       DISCORD_MOD_CHANNEL: channel,
       DISCORD_PUBLIC_KEY: publicKey,
       DISCORD_INTERACTIONS_URL: url,
-      DISCORD_TERMINAL_CHANNEL: terminal = '',
-      DISCORD_MARKET_CHANNEL: market = '',
     } = process.env;
     try {
-      const report = setupReport(await discordSetup({ token, channel, publicKey, url, terminal, market }), url);
+      const report = setupReport(await discordSetup({ token, channel, publicKey, url }), url);
       console.log(report.lines.join('\n'));
       if (report.error) {
         console.error(report.error);
@@ -407,7 +214,7 @@ async function main() {
     console.error(`Discord said ${res.status}: ${text}`);
     process.exit(1);
   }
-  console.log(`${DISCORD_COMMANDS.map(commandLabel).join(', ')} registered in guild ${guild}.`);
+  console.log(`${DISCORD_COMMANDS.map((c) => `/${c.name}`).join(', ')} registered in guild ${guild}.`);
 }
 
 if (isMain(import.meta.url)) await main();

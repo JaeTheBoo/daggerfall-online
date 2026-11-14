@@ -55,7 +55,6 @@ import { seatTitleText } from '../net/townSeatLaw.js'; // SEAT1c: a seat title i
 import { setTitleFlame, TITLE_PLATE } from './titleFlame.js'; // SHOP: a flame title's plate, on the faces paintTitle paints
 import { t } from '../systems/textManager.js'; // STOREFRONT: the new titles' and auras' words, in the player's language
 import { ETHER_WORD } from '../world/ethericSea.js'; // the sea's name, from its one home
-import { rankTierOfTitle } from '../net/rankLaw.js'; // a worn rank title's tier, which paints its wearer's name
 
 /** SEAT1c: THE PLACE A SEAT TITLE NAMES - the client's own seat by key (`{ name, region }`), or null. The host sets it
  *  once its seats are derived (scenes/world.js); until then, and offline, a seat title reads its plain word. */
@@ -221,7 +220,7 @@ export const TITLE_TEXT = Object.freeze({
   get marketmagnate() {
     return t('account.title.marketmagnate', 'Market Magnate');
   },
-  // the ranks' titles, a tier each (net/rankLaw.js)
+  // the ranks' titles, a tier each: granted no longer, drawn while a token carries one
 });
 
 /** WB9g (2026-09-30, Mac: "an animated burning ground aura that circles the ground where your character stands"): AN
@@ -434,7 +433,7 @@ export const SHELL_OCEAN = Object.freeze([0.184, 0.498, 0.878, 1]); // #2f7fe0
  *  lit (46 from the nearest title's); the Tidebound pieces' TEAL into PEARL (render/armoryPass.js TIDE_RGB). The Veil's
  *  PALE blue-violet and its WHITE mist; the wax of the Courier's Seal, its DEEP shade and its warm GLOW. */
 export const TIDE_DEEP = Object.freeze([0.122, 0.435, 0.471, 1]); // #1f6f78
-/** The ranks' three tiers (net/rankLaw.js): each tier's deep, its own and its light, for its title, glyph and name. */
+/** The ranks' three tiers: each tier's deep, its own and its light, for its title and glyph. */
 export const RANK_BRONZE = Object.freeze([0.835, 0.541, 0.271, 1]); // #d58a45
 export const RANK_BRONZE_DEEP = Object.freeze([0.541, 0.31, 0.118, 1]); // #8a4f1e
 export const RANK_BRONZE_LIGHT = Object.freeze([0.949, 0.718, 0.475, 1]); // #f2b779
@@ -1427,40 +1426,6 @@ export function titlePaint(badge) {
     out.filter = `drop-shadow(1px 0 0 ${edge}) drop-shadow(0 1px 0 ${edge}) drop-shadow(0 1px 0 #000)`;
   }
   return out;
-}
-/** The class that moves a Gold rank name's light across it (ui/nameLayer.js's sheet holds it still for less motion). */
-export const NAME_SHIMMER_CLASS = 'dfname-shimmer';
-/** Each rank tier's name: Bronze one colour, Silver and Gold a gradient across the letters - Gold's ending as it
- *  begins, so its light loops without a seam. */
-const RANK_NAME_STOPS = Object.freeze([
-  null,
-  Object.freeze([RANK_BRONZE]),
-  Object.freeze([RANK_SILVER_DEEP, RANK_SILVER_LIGHT, RANK_SILVER, RANK_SILVER_DEEP]),
-  Object.freeze([RANK_GOLD_DEEP, RANK_GOLD, RANK_GOLD_LIGHT, RANK_GOLD, RANK_GOLD_DEEP]),
-]);
-/**
- * A NAME PAINTED BY ITS RANK: a worn rank title (net/rankLaw.js rankTierOfTitle) paints its wearer's name in its tier,
- * with TITLE_PAINT_KEYS as a title is painted; any other title paints nothing. `shimmer` is Gold's moving light.
- * @param {unknown} titleKey @returns {{ paint: Record<string, string>, shimmer: boolean }}
- */
-export function rankNamePaint(titleKey) {
-  const paint = Object.fromEntries(TITLE_PAINT_KEYS.map((k) => [k, '']));
-  const tier = rankTierOfTitle(titleKey);
-  const stops = RANK_NAME_STOPS[tier];
-  if (!stops) return { paint, shimmer: false };
-  if (stops.length === 1) {
-    paint.color = cssRgba(stops[0]) ?? '';
-    return { paint, shimmer: false };
-  }
-  // a gradient clipped to the letters is edged by drop-shadows: a text-shadow would paint over it
-  const edge = cssRgba(stops[0]) ?? '#000';
-  paint.backgroundImage = cssGradient(stops);
-  paint.webkitBackgroundClip = 'text';
-  paint.backgroundClip = 'text';
-  paint.webkitTextFillColor = 'transparent';
-  paint.textShadow = 'none';
-  paint.filter = `drop-shadow(1px 0 0 ${edge}) drop-shadow(0 1px 0 #000) drop-shadow(0 0 2px #000)`;
-  return { paint, shimmer: tier === 3 };
 }
 /** `titlePaint` written onto an element's style - the chat line's and the
  *  profile card's title, each built fresh. (The name over a head keeps
