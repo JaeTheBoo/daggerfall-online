@@ -17802,34 +17802,45 @@
      },
      "idle_bow": {
       "cell": [
-       68,
+       72,
        112
       ],
       "frames": 1,
       "root": [
-       33,
+       36,
        109
+      ]
+     },
+     "march": {
+      "cell": [
+       70,
+       115
+      ],
+      "frames": 4,
+      "root": [
+       34,
+       110
       ]
      },
      "pistolready": {
       "cell": [
-       68,
+       66,
        113
       ],
       "frames": 1,
       "root": [
-       34,
+       33,
        111
       ]
      },
      "pistolreload": {
       "cell": [
-       70,
+       73,
        113
       ],
       "frames": 4,
       "root": [
-       34,
+       37,
        111
       ]
      },
@@ -17855,26 +17866,15 @@
        112
       ]
      },
-     "shimmy": {
+     "twinguard": {
       "cell": [
-       74,
-       141
-      ],
-      "frames": 4,
-      "root": [
-       36,
-       139
-      ]
-     },
-     "slash": {
-      "cell": [
-       79,
-       115
-      ],
-      "frames": 6,
-      "root": [
-       37,
+       68,
        111
+      ],
+      "frames": 1,
+      "root": [
+       34,
+       108
       ]
      },
      "twinmarch": {
