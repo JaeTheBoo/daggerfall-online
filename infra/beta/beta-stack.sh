@@ -53,6 +53,11 @@ case "$GS_FOE_SPELLS" in '' | page | server) ;; *) echo "GS_FOE_SPELLS is page o
 # log (the clock counts the blows it would swing) or server. Left unset, the game server's file keeps what it holds.
 GS_HELD_SWINGS=${GS_HELD_SWINGS:-}
 case "$GS_HELD_SWINGS" in '' | page | log | server) ;; *) echo "GS_HELD_SWINGS is page, log or server, not $GS_HELD_SWINGS"; exit 1 ;; esac
+# Whether a foe a page asks the game server to stand as an elite, a champion, a leader or a mini boss must show the
+# relay's spawn grant for it (game-server/src/spawnGrant.js): off, as it was, log (nothing is refused, and the log
+# says what on would refuse) or on. Left unset, the game server's file keeps what it holds; with none there, off.
+GS_GRANTS=${GS_GRANTS:-}
+case "$GS_GRANTS" in '' | off | log | on) ;; *) echo "GS_GRANTS is off, log or on, not $GS_GRANTS"; exit 1 ;; esac
 WORKERD=$APP/server/node_modules/@cloudflare/workerd-linux-64/bin/workerd
 # Keys made here and no account file left: the account service moved across the line, and its data with it.
 if [ -z "$VAULT_AT" ] && [ -f "$BETA/secrets/relay.env" ] && [ ! -f "$BETA/secrets/account.env" ]; then
@@ -61,7 +66,7 @@ if [ -z "$VAULT_AT" ] && [ -f "$BETA/secrets/relay.env" ] && [ ! -f "$BETA/secre
 fi
 
 echo "== keys and configs"
-sudo -u dfo -H env CHAR_HOME="$CHAR_HOME" GS_FOES="$GS_FOES" OWN_MODE="$OWN_MODE" CLAIMS="$CLAIMS" MOVES="$MOVES" GS_REACH="$GS_REACH" GS_FOE_SPELLS="$GS_FOE_SPELLS" GS_HELD_SWINGS="$GS_HELD_SWINGS" bash -euo pipefail <<'AS_DFO'
+sudo -u dfo -H env CHAR_HOME="$CHAR_HOME" GS_FOES="$GS_FOES" OWN_MODE="$OWN_MODE" CLAIMS="$CLAIMS" MOVES="$MOVES" GS_REACH="$GS_REACH" GS_FOE_SPELLS="$GS_FOE_SPELLS" GS_HELD_SWINGS="$GS_HELD_SWINGS" GS_GRANTS="$GS_GRANTS" bash -euo pipefail <<'AS_DFO'
 APP=/srv/dfo/app
 BETA=/srv/dfo/beta
 cd "$APP"
@@ -144,6 +149,15 @@ if [ -n "$GS_HELD_SWINGS" ]; then
   sed -i '/^GS_HELD_SWINGS=/d' "$BETA/secrets/gs.env"
   printf 'GS_HELD_SWINGS=%s\n' "$GS_HELD_SWINGS" >> "$BETA/secrets/gs.env"
 fi
+if [ -n "$GS_GRANTS" ]; then
+  sed -i '/^GS_GRANTS=/d' "$BETA/secrets/gs.env"
+  printf 'GS_GRANTS=%s\n' "$GS_GRANTS" >> "$BETA/secrets/gs.env"
+fi
+# The game server reads a spawn's grant with the public half of the relay's receipt key. It is worked out from the
+# relay's own key on every run and never printed. A key that cannot be read leaves the value empty, and the game
+# server then asks for no grant and says so as it starts.
+sed -i '/^GS_SPAWN_KEY=/d' "$BETA/secrets/gs.env"
+printf 'GS_SPAWN_KEY=%s\n' "$(grep '^GATE_SIGNING_KEY=' "$BETA/secrets/relay.env" | cut -d= -f2- | node tools/gatePublicKey.mjs)" >> "$BETA/secrets/gs.env"
 node infra/beta/betaConfigs.mjs --relay "$(grep '^IDENTITY_PUBLIC_KEY=' "$BETA/secrets/relay.env" | cut -d= -f2-)"
 grep -qx 'wrangler.beta.toml' .git/info/exclude || echo 'wrangler.beta.toml' >> .git/info/exclude
 AS_DFO

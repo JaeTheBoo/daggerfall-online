@@ -276,6 +276,9 @@ export class RestEncounters {
     // one its page asks for as another kind of foe is a number used again: both are carried no more
     if (carried?.dead && !ask.carry) putCarried(seat, carried);
     if (ask.carry) return this._standKept(seat, ask);
+    // a new foe's marks stand on the relay's grant for it (spawnGrant.js); a carried foe was asked for where it first stood
+    const ungranted = this.room.spawnGrants?.refusal(this, seat, ask);
+    if (ungranted) return ungranted;
     return this._taken(
       seat,
       (body, who) => this._standRefusal(body, ask, who, nowMs),
