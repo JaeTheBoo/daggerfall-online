@@ -32,6 +32,8 @@ const CEMETERY = 'dungeon:m131233';
 /** A Warrior, a crew hand's kind, and a Spider, a monster a sworn revenant can be. */
 const WARRIOR = 144;
 const SPIDER = 6;
+/** An Orc Shaman, a kind that casts an area about itself. */
+const SHAMAN = 21;
 
 /** The same rolls every run. */
 function seeded(seed = 7) {
@@ -53,12 +55,12 @@ async function cemetery() {
 /** A seat on a record with these companions, its body believed at `feet`. */
 const seatAt = (feet, companions = [WARRIOR, SPIDER], n = 1) => ({ rid: `seat000${n}`, account: `acct-${n}`, name: `Seat ${n}`, level: 5, sheet: null, companions, shadow: { anchored: true, motor: { pos: [...feet] } } });
 
-/** A spot a step from the foe with no wall between their chests: where a companion stands to strike it. */
-function besideFoe(foes, f) {
+/** A spot `metres` from the foe with no wall between their chests: a step off, where a companion stands to strike it. */
+function besideFoe(foes, f, metres = 1.2) {
   const at = f.ai.feet;
   for (let k = 0; k < 8; k++) {
     const yaw = (k * Math.PI) / 4;
-    const feet = [at[0] + 1.2 * Math.sin(yaw), at[1], at[2] + 1.2 * Math.cos(yaw)];
+    const feet = [at[0] + metres * Math.sin(yaw), at[1], at[2] + metres * Math.cos(yaw)];
     if (foes.sees([feet[0], feet[1] + 1, feet[2]], [at[0], at[1] + 1, at[2]])) return feet;
   }
   return null;
@@ -217,6 +219,53 @@ test('ally: a forged blow is refused, counted and logged - a species none of the
   assert.match(foes.summary(seat), /, 5 companion blows landed, 7 refused \(1 for a species none of its record's companions is, 1 for a number another species holds, 1 for too far from its player, 2 for out of reach, 1 for quicker than its swing, 1 for past its companion slots\)/);
   assert.ok(lines.some((line) => /^ally: Seat 1 in dungeon:\d+: 1 companion blows refused, the last for a species none of its record's companions is$/.test(line)), 'the first refusal is logged');
   assert.equal(lines.filter((line) => line.startsWith('ally: Seat 1')).length, 1, 'and the rest wait for the log\'s gap');
+});
+
+test('ally: a companion\'s shaft is rolled on its stand-in\'s bow, from a kind with one; its spell is one its kind casts, on a foe its sphere meets', { skip, timeout: 60_000 }, async () => {
+  const { foes } = await cemetery();
+  const { f, feet } = struckFoe(foes);
+  f.entity.health = f.entity.maxHealth = 5000;
+  const seat = seatAt(feet, [WARRIOR, SPIDER, SHAMAN]);
+  const kinds = [];
+  const land = foes._land.bind(foes);
+  foes._land = (...args) => {
+    kinds.push(args[4]?.kind);
+    return land(...args);
+  };
+  const why = () => [...(foes.allies.seats.get(seat)?.why.keys() ?? [])];
+  let now = 1000;
+  // a Warrior's shaft from a few steps off, on its stand-in's bow
+  const off = besideFoe(foes, f, 6) ?? feet;
+  const first = foes.allies.blow(seat, ally(f, off, { sh: true }), now);
+  assert.notEqual(await first, null, 'a shaft lands');
+  assert.equal(kinds.at(-1), 'arrow', 'as the seat\'s shaft');
+  // a Spider has no bow
+  assert.equal(await foes.allies.blow(seat, ally(f, feet, { n: 2, m: SPIDER, sh: true }), (now += 2000)), null, 'a shaft from a kind with no bow');
+  // a Shaman's area about it, as its stand-in casts it
+  const cast = await foes.allies.blow(seat, ally(f, feet, { n: 3, m: SHAMAN, sp: 0 }), (now += 2000));
+  const shaman = foes.allies.seats.get(seat).companions.get(3).entity;
+  const area = shaman.spells?.find((sp) => sp.rangeType === 3) ?? null;
+  assert.ok(area, `the stand-in casts an area about itself (${(shaman.spells ?? []).map((sp) => sp.index)})`);
+  if (area.index !== 0) assert.equal(cast, null, 'a spell its kind does not cast');
+  const lacks = [0, 1, 2, 3, 14, 20, 29].find((sp) => !shaman.spells.some((own) => own.index === sp));
+  assert.equal(foes.allies.blow(seat, ally(f, feet, { n: 3, m: SHAMAN, sp: lacks }), (now += 4000)), null, 'a spell its kind does not cast');
+  const health = f.entity.health;
+  for (let k = 0; k < 12 && f.entity.health === health; k++) assert.notEqual(foes.allies.blow(seat, ally(f, feet, { n: 3, m: SHAMAN, sp: area.index }), (now += 4000)), null, 'its own area lands');
+  assert.ok(f.entity.health < health, 'the area hurt the foe');
+  const far = [9, 8, 7, 6, 5.6].map((metres) => besideFoe(foes, f, metres)).find(Boolean) ?? null;
+  assert.ok(far, 'a spot past the sphere in sight of the foe');
+  assert.equal(foes.allies.blow(seat, ally(f, far, { n: 3, m: SHAMAN, sp: area.index }), (now += 4000)), null, 'a foe outside its sphere');
+  for (const reason of ['a shaft from a kind with no bow', 'a spell its kind does not cast', 'out of its spell’s reach']) assert.ok(why().includes(reason), `${reason}: in ${why()}`);
+});
+
+test('ally: a revenant knelt to the seat since its record was read fights beside it by its species (ledRevenant.js noteOath)', { skip, timeout: 60_000 }, async () => {
+  const { foes } = await cemetery();
+  const { f, feet } = struckFoe(foes);
+  f.entity.health = f.entity.maxHealth = 5000;
+  const seat = seatAt(feet, []);
+  assert.equal(foes.allies.blow(seat, ally(f, feet, { m: SPIDER }), 1000), null, 'a species its record does not hold');
+  seat.oaths = new Set([SPIDER]);
+  assert.notEqual(await foes.allies.blow(seat, ally(f, feet, { m: SPIDER }), 3000), null, 'the sworn one fights');
 });
 
 test('ally: a companion\'s blow on a rest\'s encounter lands on it by the room\'s number', { skip, timeout: 60_000 }, async () => {

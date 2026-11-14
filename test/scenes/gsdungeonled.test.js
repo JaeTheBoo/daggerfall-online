@@ -13,6 +13,7 @@ import { gsRollsFoe, gsLandsShaft } from '../../src/scenes/foeShaft.js';
 import { serverHoldsFoesIn, setStoodRoom, ledHeld } from '../../src/systems/ledDoor.js';
 import { setActHome } from '../../src/systems/realmActs.js';
 import { GS_FOE_OWNER, GS_TOLD_WHY } from '../../src/net/gsWire.js';
+import { toldPower } from '../../src/scenes/gsToldHost.js';
 import { audio } from '../../src/systems/audio.js';
 import { setPlayerAttackHook } from '../../src/combat/formulas.js';
 
@@ -184,6 +185,11 @@ test('gs dungeon led: a swing that reaches a held stand rolls nothing and goes u
   // what the copy keeps at the dungeon's damage door: none on my held stand, whatever the blow; all elsewhere
   assert.deepEqual([D.led.kept(loose, 7, 'spell'), D.led.kept(loose, 7, 'melee', null, false), D.led.kept(unheld, 7, 'melee', null, false), D.led.kept(theirs, 7, 'spell')], [0, 0, 7, 7]);
   assert.deepEqual(D.sent.slice(n), [{ t: 'hit', i: 5, xs: 1, kind: 'spell', dmg: 7, wy: GS_TOLD_WHY.indexOf('world') }], 'the spell is the server’s own; the world’s goes up');
+  // a power's own blow of mine is no shaft or cast the server flies: it goes up as mine, and lands none here
+  const m = D.sent.length;
+  toldPower(loose);
+  assert.equal(D.led.kept(loose, 5, 'spell'), 0);
+  assert.deepEqual(D.sent.slice(m), [{ t: 'hit', i: 5, xs: 1, kind: 'spell', dmg: 5, wy: GS_TOLD_WHY.indexOf('other') }]);
 });
 
 test('gs dungeon led: a held stand’s blow at the player is asked of the server and lands as the server rolled it, a party member’s too', (t) => {
