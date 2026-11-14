@@ -555,7 +555,8 @@ test('play bots: a player falls, its claim is refused while it lies dead, a mate
   const granted = stage.grants.length;
   assert.ok(fallen.claim('loot:0', stage.clock.now));
   await stage.tick(20);
-  assert.equal(fallen.claims[0].verdict, null, 'the claim got no answer');
+  assert.ok(fallen.lootSaid.some((s) => s.n.some(([id, why]) => id === fallen.claims[0].id && why === 'dead')), 'the claim is answered refused, by its reason');
+  assert.ok(!(fallen.claims[0].verdict?.granted > 0), 'with nothing in it');
   assert.equal(stage.grants.length, granted, 'and nothing was granted');
   assert.deepEqual(said(`vitals: Ivy in ${where} sent a `), [`vitals: Ivy in ${where} sent a claim while out of the fight`]);
   assert.equal(fallen.link.closed, null, 'the dead seat’s socket stands');
@@ -583,7 +584,7 @@ test('play bots: a player falls, its claim is refused while it lies dead, a mate
     await stage.tick(20);
     assert.ok(said(`vitals: Ivy in ${where} rose where it fell`).at(-1).endsWith(', no Resurrect heard'), said(`vitals: Ivy in ${where} rose`).join('\n'));
   }
-  const expected = [/ fell \(its own\)/, / sent a claim while out of the fight$/, / raised Ivy$/, / rose where it fell/];
+  const expected = [/ fell \(its own\)/, / sent a claim while out of the fight$/, / refused \S+ on loot:\d+: dead$/, / raised Ivy$/, / rose where it fell/];
   assert.deepEqual(stage.linesOf(fallen).filter((l) => !expected.some((re) => re.test(l))), [], 'nothing else was said of the fallen');
   assert.deepEqual(stage.linesOf(mate).filter((l) => !expected.some((re) => re.test(l))), [], 'nor of the mate');
   honest(t, stage);

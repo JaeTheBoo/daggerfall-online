@@ -110,8 +110,8 @@
   {
     "name": "GSVIT-a-dead-count-rejoins-full",
     "file": "game-server/src/seatVitals.js",
-    "old": "      L.hp = L.joinCap = respawnHealth(L.max);",
-    "new": "      L.hp = L.joinCap = L.max;",
+    "old": "    L.hp = L.joinCap = respawnHealth(L.max);\n    L.rose++;\n    this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} joined again",
+    "new": "    L.hp = L.joinCap = L.max;\n    L.rose++;\n    this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} joined again",
     "tests": [
       "test/server/gameserver_vitals.test.js"
     ]

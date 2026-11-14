@@ -338,14 +338,64 @@ test('vitals: a rejoin goes on from the count, with a rest\'s worth for the time
   again.left = true;
   const risen = seatOf();
   vitals.join(risen, { vt: true, signed: 5 }, 8000);
-  assert.deepEqual([risen.vitals.dead, risen.vitals.hp], [false, respawnHealth(100)], 'alive again at half');
+  assert.equal(risen.vitals.dead, true, 'dead still, until its page says whether it stands');
+  assert.deepEqual(vitals.report(risen, vit(1, 0, 30), 8000), { hp: 30 }, 'a page that stands rose while it was away: under half, a Resurrect\'s 30 per cent');
+  assert.deepEqual([risen.vitals.dead, risen.vitals.joinCap], [false, respawnHealth(100)], 'alive again, held to half');
   assert.ok(lines.some((l) => l.includes('joined again after its death')));
-  assert.deepEqual(vitals.report(risen, vit(1, 0, 30), 8000), { hp: 30 }, 'a Resurrect\'s 30 per cent');
   risen.left = true;
   const later = seatOf();
   vitals.join(later, { vt: true, signed: 5 }, 8000 + VITALS_MEMORY_MS + 1);
   assert.notEqual(later.vitals, risen.vitals, 'past the memory: a new count');
   assert.equal(later.vitals.hp, 100);
+});
+
+test('vitals: a page that joins again while it lies dead is the same death, counted once, and rises as soon as its page says so', () => {
+  const { vitals, lines } = roomOf({ foes: [near()] });
+  const told = [];
+  const seated = () => {
+    const seat = seatOf();
+    openSeatEvents(seat, (ev) => told.push(ev.k), new Map());
+    return seat;
+  };
+  const deaths = () => [told.filter((k) => k === 'death').length, lines.filter((l) => l.includes(' fell (')).length];
+  const seat = seated();
+  vitals.join(seat, { vt: true, signed: 5 }, 0);
+  vitals.report(seat, vit(1, 0, 40), 0);
+  vitals.report(seat, vit(2, 0, 0), 1000);
+  assert.deepEqual([seat.vitals.dead, deaths()], [true, [1, 1]]);
+  // its socket drops and its page joins again, still on its death screen: its first report says no health
+  seat.left = true;
+  const again = seated();
+  vitals.join(again, { vt: true, signed: 5 }, 3000);
+  assert.deepEqual(vitals.report(again, vit(1, 0, 0), 3100), { dead: true });
+  assert.deepEqual([again.vitals.dead, again.vitals.deaths, deaths()], [true, 1, [1, 1]], 'one death, said once and told its home once');
+  assert.equal(lines.some((l) => l.includes('joined again after its death')), false);
+  // it rises: the death is as old as it was, so the rise is taken at once
+  assert.deepEqual(vitals.report(again, vit(2, 0, 50, { rz: 1 }), 4100), { hp: 50 });
+  assert.deepEqual([again.vitals.dead, deaths()], [false, [1, 1]]);
+  // a later report with no health is a new death, and a second join's first report is read once only
+  vitals.report(again, vit(3, 0, 0), 9000);
+  assert.deepEqual(deaths(), [2, 2]);
+  again.left = true;
+  const third = seated();
+  vitals.join(third, { vt: true, signed: 5 }, 10_000);
+  vitals.report(third, vit(1, 0, 0), 10_100);
+  assert.deepEqual(vitals.report(third, vit(2, 0, 40), 10_400), { dead: true }, 'a later report that stands and says no rise is no rise');
+  assert.deepEqual(deaths(), [2, 2]);
+});
+
+test('vitals: a report that says it rose and holds no health is no rise: a page felled again as it rose dies once', () => {
+  const { vitals, lines } = roomOf({ foes: [near()] });
+  const seat = seatOf();
+  vitals.join(seat, { vt: true, signed: 5 }, 0);
+  vitals.report(seat, vit(1, 0, 40), 0);
+  vitals.report(seat, vit(2, 0, 0), 1000);
+  assert.deepEqual(vitals.report(seat, vit(3, 0, 50, { rz: 1 }), 4100), { hp: 50 }, 'it rose');
+  // felled again a second on, while its page still says it rose
+  vitals.report(seat, vit(4, 0, 0, { rz: 1 }), 5100);
+  assert.deepEqual([seat.vitals.dead, seat.vitals.deaths], [true, 2]);
+  for (const [n, at] of [[5, 6000], [6, 8200], [7, 9000]]) assert.deepEqual(vitals.report(seat, vit(n, 0, 0, { rz: 1 }), at), { dead: true });
+  assert.deepEqual([seat.vitals.dead, seat.vitals.deaths, lines.filter((l) => l.includes(' fell (')).length], [true, 2, 2], 'the second death is one death, however long its page says it rose');
 });
 
 test('vitals: a count at 0 waits for its client; a report that saw the blow and kept health it can account for lives', () => {

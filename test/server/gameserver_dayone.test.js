@@ -28,6 +28,8 @@ async function staged(t, opts = {}) {
 /** Each kind of seat the realm has: one the relay's pass names, and one it names nobody. */
 const SEATS = [['named', true], ['named nobody', false]];
 const lines = (stage) => stage.lines.map((l) => l.line).join('\n');
+/** The server's own copy of a foe a bot holds. */
+const theirsOf = (stage, h) => stage.serverFoe(CELL, h.key);
 
 test('day one: the stage seats as the realm does - a pass names its seat, and a seat with none is named nobody', { skip, timeout: 120_000 }, async (t) => {
   const stage = await staged(t);
@@ -185,5 +187,82 @@ for (const [what, named] of SEATS) {
     // the record names the seat whose blow it was, where the seat has a name
     const said = bot.heardLog.filter((x) => x.f.t === 'foes').flatMap((x) => x.f.data?.x ?? []).filter((r) => r.i === rat.i && r.d === 1);
     assert.equal(said.some((r) => r.v === bot.rid), named, 'its death is told as its player’s own');
+  });
+}
+
+// ---- the seconds after a death ----
+/** Shock, a touch: a cast that costs magicka, which a refused cast gives back. */
+const SHOCK = 8;
+const deathsOf = (stage, bot) => [
+  stage.events.filter((ev) => ev.k === 'death' && ev.ci === bot.ci).length,
+  stage.lines.filter((l) => l.line.includes(`${bot.name} in`) && l.line.includes(' fell (')).length,
+];
+
+for (const [what, named] of SEATS) {
+  test(`day one: a player who rises at once is out of the fight until its death is three seconds old, and each thing it does then is answered refused (a seat ${what})`, { skip, timeout: 240_000 }, async (t) => {
+    const stage = await staged(t);
+    const bot = await stage.enter({ name: 'Kit', room: CELL, character: { level: 10, health: 900, spells: [SHOCK] }, named });
+    const rat = await heldBy(stage, bot, 1.2);
+    const body = await heldBy(stage, bot, -1.2);
+    assert.ok(await fells(stage, bot, body), 'a body lies by it');
+    await stage.tick(10);
+    bot._die(stage.clock.now, 'a fall');
+    assert.ok(await stage.until(() => stage.seat(bot).vitals?.dead === true, 100));
+    // its page respawns at once, as the death screen lets it: the server's count stays dead a while yet
+    assert.ok(bot.rise(stage.clock.now, 50));
+    await stage.tick(4);
+    assert.equal(stage.seat(bot).vitals.dead, true, 'the rise is not taken before the death is three seconds old');
+    const magicka = bot.entity.magicka;
+    bot.lastSwing = -Infinity;
+    assert.ok(bot.swingAt(rat.key, stage.clock.now), 'its swing went up');
+    assert.ok(bot.cast(bot.spell(SHOCK), rat.key, stage.clock.now), 'its cast went up');
+    assert.ok(bot.claim(`enc:${body.i}`, stage.clock.now), 'its take went up');
+    await stage.tick(20);
+    const swing = bot.verdicts.filter((v) => v.kind === 'swing').at(-1);
+    assert.deepEqual([swing?.no, swing?.d], [true, 0], `the blow is answered refused, never left unanswered: ${JSON.stringify(swing)}`);
+    const cast = [...bot.casts.values()].at(-1);
+    assert.deepEqual([cast.verdict?.no, cast.verdict?.c, bot.entity.magicka], [true, 0, magicka], 'the cast is answered refused, and its magicka is the player’s again');
+    assert.ok(bot.lootSaid.some((s) => s.n.some(([, why]) => why === 'dead')), `the take is refused by its reason: ${JSON.stringify(bot.claims.at(-1))}`);
+    assert.ok(!(bot.claims.at(-1).verdict?.granted > 0), 'and nothing was granted');
+    assert.equal(stage.grants.length, 0);
+    assert.equal(theirsOf(stage, rat).entity.health > 0, true, 'no blow landed');
+    // once the death is three seconds old the rise is taken, and the same blow lands as any other
+    assert.ok(await stage.until(() => stage.seat(bot).vitals.dead === false, 200), `the rise was taken\n${lines(stage)}`);
+    assert.ok(stage.clock.now - bot.diedAt >= VIT_RISE_MS);
+    bot.lastSwing = -Infinity;
+    bot.swingAt(rat.key, stage.clock.now);
+    await stage.tick(20);
+    assert.equal(bot.verdicts.filter((v) => v.kind === 'swing').at(-1).no, false, 'in the fight again');
+    assert.deepEqual(deathsOf(stage, bot), [1, 1]);
+  });
+
+  test(`day one: a player whose socket drops as it lies dead and joins again is counted dead once, and rises when its page says so (a seat ${what})`, { skip, timeout: 240_000 }, async (t) => {
+    const stage = await staged(t);
+    const bot = await stage.enter({ name: 'Lou', room: CELL, character: { level: 10, health: 900 }, named });
+    await stage.tick(10);
+    bot._die(stage.clock.now, 'a fall');
+    assert.ok(await stage.until(() => stage.seat(bot).vitals?.dead === true, 100));
+    assert.deepEqual(deathsOf(stage, bot), [1, 1], 'one death, said once');
+    // the socket drops as it lies dead, and its page joins again two seconds on, still dead
+    await stage.drop(bot);
+    await stage.tick(40);
+    await stage.knock(bot);
+    await stage.tick(20);
+    assert.deepEqual([stage.seat(bot).vitals.dead, deathsOf(stage, bot)], [true, [1, 1]], `the same death\n${lines(stage)}`);
+    assert.ok(bot.rise(stage.clock.now, 50));
+    await stage.tick(8);
+    assert.equal(stage.seat(bot).vitals.dead, false, 'a death more than three seconds old rises at once');
+    assert.deepEqual(deathsOf(stage, bot), [1, 1], 'and the one death was counted once');
+    // a page that rose while its socket was down is alive at its first word
+    bot._die(stage.clock.now, 'a fall');
+    assert.ok(await stage.until(() => stage.seat(bot).vitals?.dead === true, 100));
+    await stage.drop(bot);
+    await stage.tick(80);
+    assert.ok(bot.rise(stage.clock.now, 50));
+    await stage.knock(bot);
+    await stage.tick(20);
+    assert.equal(stage.seat(bot).vitals.dead, false, 'it joined again standing');
+    assert.ok(stage.lines.some((l) => l.line.includes('Lou') && l.line.includes('joined again after its death')));
+    assert.deepEqual(deathsOf(stage, bot), [2, 2]);
   });
 }

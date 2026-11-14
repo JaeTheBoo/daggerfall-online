@@ -6,7 +6,7 @@
 // verdict, as a dungeon's is (systems/loot/claimLedger.js). The page never rolls a list in the server's place: a
 // body with no list of the server's holds nothing.
 import { isGoldPieces, addItem, addGoldPieces } from '../systems/inventory.js';
-import { roomClaimId, composeRoomView, listMovesSince, markPersonal, pieceCount } from '../systems/roomLoot.js';
+import { roomClaimId, composeRoomView, listMovesSince, markPersonal, pieceCount, ROOM_LAPSED_TEXT } from '../systems/roomLoot.js';
 import { createClaimLedger } from '../systems/loot/claimLedger.js';
 import { mintSharedStamp } from '../net/wire.js';
 import { actThroughHome } from '../systems/realmActs.js';
@@ -305,6 +305,8 @@ export function createGsBodies({ send, lane, entity, selfId = () => null, say = 
     pump(nowMs = now()) {
       const { lapsed, resay } = ledger.due(nowMs);
       for (const c of lapsed) c.meta.body.dirty = true;
+      // a take that came back unanswered is said, as a dungeon's is: it looked like a body refilling itself
+      if (lapsed.length) say(ROOM_LAPSED_TEXT());
       for (const c of resay) send(c.meta.frame);
       for (const body of [...bodies.values()]) read(body);
     },

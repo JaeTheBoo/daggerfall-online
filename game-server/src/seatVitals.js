@@ -166,8 +166,9 @@ export class RoomVitals {
   /**
    * A seat welcomed into the room. A hello that says it reports its health (`vt`) is counted. Under enforce one
    * that does not is seated without the foes, and its client plays its own copy of the dungeon. A count the room
-   * remembers goes on, with what a rest would have given in the time the character was away. A dead one comes back
-   * at half its maximum, as the client's respawn does. Answers whether the seat gets the foes.
+   * remembers goes on, with what a rest would have given in the time the character was away. A dead one stays dead
+   * until its first report: one that stands comes back at half its maximum, as the client's respawn does, and one
+   * that still lies dead is the same death, counted once (report). Answers whether the seat gets the foes.
    * @param {any} seat @param {{ vt?: boolean, signed?: number }} hello @param {number} nowMs
    */
   join(seat, { vt = true, signed = 1 } = {}, nowMs = this.room.nowMs) {
@@ -191,11 +192,8 @@ export class RoomVitals {
       L.hp = L.joinCap = L.max;
       L.credit = L.max * VIT_PVE.bank;
     } else if (L.dead) {
-      L.dead = false;
-      L.heard = false;
-      L.hp = L.joinCap = respawnHealth(L.max);
-      L.rose++;
-      this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} joined again after its death, at ${L.hp} health`);
+      // it may still lie dead on its page: its first report says, and until then it is the same death
+      L.rejoined = true;
     } else this._restFor(L, seat, nowMs - L.heardMs, nowMs);
     L.heardMs = nowMs;
     return true;
@@ -401,6 +399,15 @@ export class RoomVitals {
     this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} rose where it fell, at ${L.hp} health, ${why}`);
   }
 
+  /** A dead count whose seat joined again and whose page stands: alive at half its maximum, as a respawn leaves it. */
+  _rejoined(L, seat) {
+    L.dead = false;
+    L.heard = false;
+    L.hp = L.joinCap = respawnHealth(L.max);
+    L.rose++;
+    this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} joined again after its death, at ${L.hp} health`);
+  }
+
   /**
    * A seat's Resurrect, cast from where it stands (`from`): each dead count that fell within VIT_RAISE_M of it is
    * raised, which its rise says for VIT_RAISE_MS. Never the caster's own. Answers how many it raised.
@@ -440,7 +447,11 @@ export class RoomVitals {
     if (!take(L.bank, nowMs, VIT_REPORT_HZ, VIT_REPORT_BANK)) return { refused: 'too fast' };
     if (vit.n <= L.n) return { refused: 'stale' };
     L.n = vit.n;
-    if (L.dead && vit.rz) this._rise(L, seat, nowMs);
+    // a rise is a report that stands: one that says it rose and lies at no health has died again since
+    if (L.dead && vit.rz && vit.h > 0) this._rise(L, seat, nowMs);
+    // a count that joined again dead: a page that stands rose while it was away; one that lies dead is the same death
+    if (L.dead && L.rejoined && vit.h > 0) this._rejoined(L, seat);
+    L.rejoined = false;
     if (this.enforce && L.dead) return { dead: true };
     L.max = this._max(L, seat);
     this._cap(L, seat, vit.hm);

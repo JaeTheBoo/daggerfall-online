@@ -7,3 +7,5 @@ export const GS_UNSERVED_BODY_TEXT = 'The body has no treasure. The server did n
 /** A body left behind over a map cell's edge, where a mate who fought for it still stands: it is searched from
  *  the side it fell on. */
 export const GS_BODY_AWAY_TEXT = 'You cannot search this body from this side. Walk to its far side and try again.';
+/** A swing that reached a foe on the page and that the server refused: no hit, and no miss either. */
+export const GS_BLOW_REFUSED_TEXT = 'That blow did not count.';

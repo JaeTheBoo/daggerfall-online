@@ -262,9 +262,9 @@ export async function openStage({ arena2, heldSwings = 'server', foeSpells = 'se
 
     /** The bot's socket opens, its hello goes and its welcome comes: its first join, or a join again after a drop. */
     async knock(bot, room = bot.room) {
-      // under the pass reader a token opens one seat, and two minted in one second are one token: each is
-      // stamped a second apart, so a bot that joins again shows a new one
-      const tok = await mintToken(bot.who, keys.privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) - (sealer ? mints++ % 60 : 0) });
+      // under the pass reader a token opens one seat, and two minted in one second are one token: each lasts a
+      // second less than the last, so a bot that joins again shows a new one
+      const tok = await mintToken(bot.who, keys.privateKey, { subtle, nowS: Math.floor(Date.now() / 1000), ...(sealer ? { ttlS: 300 - (mints++ % 200) } : {}) });
       bot.pass = sealer && bot.named ? await sealGsPass(sealer, { s: bot.account, ci: bot.ci, room, id: bot.rid, e: Math.floor(Date.now() / 1000) + 3600 }) : null;
       const link = new Link(url, clock, bot.lag);
       bot.link = link;
