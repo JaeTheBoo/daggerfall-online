@@ -292,8 +292,8 @@
   {
     "name": "HOMEDOOR-config-measures-unsaid",
     "file": "infra/beta/betaConfigs.mjs",
-    "old": "betaAccountToml(toml, { door = 'refuse', developers = [], signIn = 'only' } = {})",
-    "new": "betaAccountToml(toml, { door = 'measure', developers = [], signIn = 'only' } = {})",
+    "old": "betaAccountToml(toml, { door = 'refuse', developers = [], signIn = 'only', ownMode = 'page' } = {})",
+    "new": "betaAccountToml(toml, { door = 'measure', developers = [], signIn = 'only', ownMode = 'page' } = {})",
     "tests": [
       "test/tooling/betastack_env.test.js"
     ]
@@ -346,8 +346,8 @@
   {
     "name": "SIGNIN-the-config-lets-guests-in-unsaid",
     "file": "infra/beta/betaConfigs.mjs",
-    "old": "betaAccountToml(toml, { door = 'refuse', developers = [], signIn = 'only' } = {})",
-    "new": "betaAccountToml(toml, { door = 'refuse', developers = [], signIn = 'on' } = {})",
+    "old": "betaAccountToml(toml, { door = 'refuse', developers = [], signIn = 'only', ownMode = 'page' } = {})",
+    "new": "betaAccountToml(toml, { door = 'refuse', developers = [], signIn = 'on', ownMode = 'page' } = {})",
     "tests": [
       "test/server/discordlogin.test.js"
     ]
@@ -391,8 +391,26 @@
   {
     "name": "SIGNIN-the-step-is-not-handed-the-mode",
     "file": "infra/beta/vault-stack.sh",
-    "old": " DISCORD_LOGIN=\"$DISCORD_LOGIN\" bash -euo pipefail <<'AS_DFO'\n",
+    "old": " DISCORD_LOGIN=\"$DISCORD_LOGIN\" OWN_MODE=\"$OWN_MODE\" bash -euo pipefail <<'AS_DFO'\n",
+    "new": " OWN_MODE=\"$OWN_MODE\" bash -euo pipefail <<'AS_DFO'\n",
+    "tests": [
+      "test/tooling/betastack_env.test.js"
+    ]
+  },
+  {
+    "name": "OWNMODE-the-service-is-not-handed-the-mode",
+    "file": "infra/beta/vault-stack.sh",
+    "old": " OWN_MODE=\"$OWN_MODE\" bash -euo pipefail <<'AS_DFO'\n",
     "new": " bash -euo pipefail <<'AS_DFO'\n",
+    "tests": [
+      "test/tooling/betastack_env.test.js"
+    ]
+  },
+  {
+    "name": "OWNMODE-the-config-serves-skills-unsaid",
+    "file": "infra/beta/betaConfigs.mjs",
+    "old": "betaAccountToml(toml, { door = 'refuse', developers = [], signIn = 'only', ownMode = 'page' } = {})",
+    "new": "betaAccountToml(toml, { door = 'refuse', developers = [], signIn = 'only', ownMode = 'skills:server' } = {})",
     "tests": [
       "test/tooling/betastack_env.test.js"
     ]

@@ -1793,7 +1793,8 @@ export class Character {
           if (ev.k === 'loot' && ev.item == null && coinIn(ev.gold) && coinIn(o.pc + c + ev.gold)) c += ev.gold;
           // a piece the game server granted is one the home knows, before the page asks for it
           if (ev.k === 'loot' && ev.item != null && this._granted(h, ev.item)) pieces += 1;
-          if (ev.k === 'kill') kills.push(ev.l);
+          // a kill the seat struck no blow of pays no Renown, as its page counts it no kill (ownedFields.js)
+          if (ev.k === 'kill' && ev.nb !== 1) kills.push(ev.l);
         }
         o.n[ev.k] = (o.n[ev.k] ?? 0) + 1;
       }

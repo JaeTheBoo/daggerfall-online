@@ -190,5 +190,14 @@
     "tests": [
       "test/scenes/gsled.test.js"
     ]
+  },
+  {
+    "name": "GSSWING-anyones-number-unveils",
+    "file": "game-server/src/ledFoes.js",
+    "old": "  if (hit.dmg > 0 && (own || hit.wy === 'other')) unveil(room, seat, nowMs);",
+    "new": "  if (hit.dmg > 0) unveil(room, seat, nowMs);",
+    "tests": [
+      "test/server/gameserver_declared.test.js"
+    ]
   }
 ]

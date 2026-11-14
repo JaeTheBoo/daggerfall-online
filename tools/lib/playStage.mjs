@@ -20,6 +20,7 @@ import { firmamentLayer } from '../../src/systems/firmamentPowers.js';
 import { magicFiles } from '../../game-server/src/magicFiles.js';
 import { mintToken, importPublicKeyB64, MAX_TTL_S } from '../../src/net/identityToken.js';
 import { importGsPassKey, sealGsPass, GS_PASS_TTL_S } from '../../src/net/gsPass.js';
+import { gsPassRoom } from '../../server/src/gsDungeons.js';
 import { snapshotPlayer } from '../../src/systems/save/save.js';
 import { playerEntity } from '../../src/characters/playerEntity.js';
 import { motorStats } from '../../src/scenes/shared.js';
@@ -477,7 +478,8 @@ export async function openStage({ arena2, heldSwings = 'server', foeSpells = 'se
     flag,
 
     /** The pass the relay seals for the bot's id in `room`, under the stage's key. */
-    passFor: async (bot, room = bot.room) => sealGsPass(/** @type {CryptoKey} */ (sealer), { s: bot.account, ci: bot.ci, room, id: bot.rid, e: Math.floor(Date.now() / 1000) + GS_PASS_TTL_S }),
+    // the relay seals a pass for its served rooms alone (gsPassRoom): a bot elsewhere shows none, as a player would
+    passFor: async (bot, room = bot.room) => !gsPassRoom(room) ? null : sealGsPass(/** @type {CryptoKey} */ (sealer), { s: bot.account, ci: bot.ci, room, id: bot.rid, e: Math.floor(Date.now() / 1000) + GS_PASS_TTL_S }),
 
     /**
      * The scenario's end: what each bot is owed and never heard, and each line of the server's log that names a

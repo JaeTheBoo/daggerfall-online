@@ -59,6 +59,20 @@ test('declared: under log every number stands and is logged with its kind; under
   assert.equal(room.lines[0], 'declared: Mirelle in world:12,27 told 20 on led foe 3 as its own spell: refused');
 });
 
+test('declared: only the seat’s own number ends its concealments, its shaft or spell or its own blow of another kind; a round, a mate’s, a foe’s and the world’s end nothing', () => {
+  const seat = { name: 'Mirelle' };
+  const f = { i: 3, led: true };
+  const room = roomOf();
+  let unveiled = 0;
+  room.spells = { magic: { targetOf: () => (unveiled++, null) } };
+  const s = tally();
+  ledDeclared(room, f, seat, s, { kind: 'spell', dmg: 5 }, 1000);
+  ledDeclared(room, f, seat, s, { kind: 'melee', dmg: 5, wy: 'other' }, 1001);
+  assert.equal(unveiled, 2, 'its own');
+  for (const wy of ['round', 'mate', 'foe', 'world']) ledDeclared(room, f, seat, s, { kind: 'spell', dmg: 5, wy }, 1002);
+  assert.equal(unveiled, 2, 'no one else’s');
+});
+
 test('declared: GS_DECLARED is log or refuse, log when unset, and the beta stack writes it only when named', () => {
   assert.deepEqual([declaredFromEnv(undefined), declaredFromEnv(''), declaredFromEnv('log'), declaredFromEnv('refuse')], ['log', 'log', 'log', 'refuse']);
   assert.throws(() => declaredFromEnv('on'), /GS_DECLARED must be one of log, refuse/);

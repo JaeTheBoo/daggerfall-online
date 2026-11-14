@@ -131,7 +131,7 @@
   {
     "name": "SKG-15-the-kills-never-gathered",
     "file": "server/src/characterHome.js",
-    "old": "          if (ev.k === 'kill') kills.push(ev.l);",
+    "old": "          if (ev.k === 'kill' && ev.nb !== 1) kills.push(ev.l);",
     "new": "          if (false) kills.push(ev.l);",
     "tests": [
       "test/server/homerenown.test.js"
@@ -196,6 +196,15 @@
     "file": "server-account/src/renownServed.js",
     "old": "    if ((g === '*' && (m === 'page' || m === 'measure')) || (g === 'skills' && ['page', 'measure', 'server'].includes(m))) mode = m;",
     "new": "    if (g === '*' || g === 'skills') mode = m;",
+    "tests": [
+      "test/server/homerenown.test.js"
+    ]
+  },
+  {
+    "name": "SKG-a-kill-of-no-blow-pays-renown",
+    "file": "server/src/characterHome.js",
+    "old": "          if (ev.k === 'kill' && ev.nb !== 1) kills.push(ev.l);",
+    "new": "          if (ev.k === 'kill') kills.push(ev.l);",
     "tests": [
       "test/server/homerenown.test.js"
     ]

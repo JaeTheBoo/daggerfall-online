@@ -14,6 +14,9 @@ import { renownAnswer } from '../../src/net/renownTracker.js';
 import { ownModesOf } from '../../src/net/realm/ownedFields.js';
 import { skillsModeOf } from '../../server-account/src/renownServed.js';
 import { stood } from '../skillHome.mjs';
+import { EVENT_ROLE_PACK } from '../../src/net/eventKillLaw.js';
+import { staffEventKey } from '../../src/net/staffEvent/staffEventLaw.js';
+import { worldRoom } from '../../src/net/wire.js';
 
 const RID = '0123456789abcdef';
 const waitFor = async (/** @type {() => boolean} */ ok, n = 200) => {
@@ -38,8 +41,11 @@ test('skills:server: the game server\'s kills give the Renown, priced by the ser
   t.after(() => holdAllSkills(false));
   const h = await heldUnder('skills:server', 'skills:server');
   t.after(h.done);
-  const r = await h.post([{ ci: h.a.character, k: 'kill', t: 3, l: 5 }, { ci: h.a.character, k: 'kill', t: 3, l: 40 }]);
-  assert.equal(r.body.applied, 2);
+  // a world event's foe that fell to no seat's blow is told for the seat that asked for it (`nb`): it pays nothing,
+  // as its page counts it no kill
+  const unstruck = { e: staffEventKey('ab12cd34ef'), r: EVENT_ROLE_PACK, q: worldRoom(207, 213), a: 'acct-x', h: 40, w: [], nb: 1 };
+  const r = await h.post([{ ci: h.a.character, k: 'kill', t: 3, l: 5 }, { ci: h.a.character, k: 'kill', t: 3, l: 40 }, { ci: h.a.character, k: 'kill', t: 3, l: 30, ...unstruck }]);
+  assert.equal(r.body.applied, 3);
   const want = renownKillXp(5, 1) + renownKillXp(40, 1);
   assert.ok(await waitFor(() => h.xp() === want), `the kills' Renown, read against Renown 1: ${h.xp()} of ${want}\n${h.warned.join('\n')}`);
   // the page reports a thousand: none of it counts, and its answer is the track as the server holds it

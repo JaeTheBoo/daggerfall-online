@@ -168,7 +168,9 @@ journalctl -u 'dfo-beta-relay@*' --since '-1h' -o cat | node tools/ownDigest.mjs
 
 **The homes' modes.** `beta-stack.sh` writes `OWN_MODE` into `relay.env` on every run, `page` unless the caller
 says otherwise. A run with `OWN_MODE=measure` starts the homes' measure, and its restart drops the players online. A
-developer's `/relay ownMode` at the hub stands over it with no restart.
+developer's `/relay ownMode` at the hub stands over it with no restart. `vault-stack.sh` hands the same `OWN_MODE`
+to the account service's config (`betaConfigs.mjs`), which reads the skills' mode from it as the homes do. A
+`/relay` word does not reach the service, so the skills' mode is switched by the deploy alone.
 
 **The beta's sign-in.** `vault-stack.sh` hands `DISCORD_LOGIN` to `betaConfigs.mjs` the same way: `only` unless
 the caller says `on` (`BETA_SIGN_IN_MODES`). Under `only` Discord is the one way in, and the account service

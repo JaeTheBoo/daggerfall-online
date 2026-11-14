@@ -94,8 +94,8 @@ export function ledDeclared(room, f, seat, s, hit, nowMs) {
   if (refused) return room._refuse(s);
   s.declared = (s.declared ?? 0) + hit.dmg;
   s.landed++;
-  // the page's own blow ended the seat's normal concealments on its page: they end here too
-  if (hit.dmg > 0) unveil(room, seat, nowMs);
+  // the page's own blow ended the seat's normal concealments on its page: they end here too, and no one else's ends them
+  if (hit.dmg > 0 && (own || hit.wy === 'other')) unveil(room, seat, nowMs);
   return room._land(f, seat, Math.max(0, hit.dmg), nowMs, { kind: hit.kind, weapon: null });
 }
 

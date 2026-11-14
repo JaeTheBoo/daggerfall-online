@@ -1383,7 +1383,8 @@ own, so a failed roll is what finds the seat.
 (`game-server/src/seatConceal.js`). A self cast it judged and a bottle it heard stand on its own target for the seat
 (`seatMagic.js` `selfCast`), and go with the character over a room's edge. A worn piece that casts one while held is
 read from the record; a broken piece casts none. What the record says stands on it counts nothing. A blow the seat
-lands, by blade, shaft, spell or a number its page told, ends the normal powers, as on its page (`unveil`). A cast's
+lands, by blade, shaft, spell or a number its page told of its own blow, ends the normal powers (`unveil`); a
+fall's, a round's, a mate's or a foe's ends none. A cast's
 or a bottle's goes. A worn piece's stands again `WORN_CONCEAL_BACK_ROUNDS` rounds after the last blow. A true power
 stays. A foe that sees through Invisibility is not blinded.
 

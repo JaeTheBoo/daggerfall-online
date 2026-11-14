@@ -15,6 +15,9 @@ HOME_DOOR=${HOME_DOOR:-refuse}
 # beside it, for the hours of a load test, whose bots are guests, on the owner's word alone. It is never kept: a
 # run that does not name it is only again.
 DISCORD_LOGIN=${DISCORD_LOGIN:-only}
+# The own mode, the relay's OWN_MODE on the box (beta-stack.sh): the service reads the skills' mode from it as the homes
+# do (server-account/src/renownServed.js), so the deploy names it to both. page when unnamed, as the box's.
+OWN_MODE=${OWN_MODE:-page}
 # The beta's own developers: handles the beta's accounts hold, in lower case, named on the owner's word alone
 # (betaConfigs.mjs betaDevelopersOf). No live name is staff here. A named list is kept for later runs; none clears it.
 BETA_DEVELOPERS=${BETA_DEVELOPERS:-}
@@ -43,7 +46,7 @@ echo "== the app and its config"
 chown -R dfo:dfo "$APP" "$BETA"
 chmod 700 "$BETA/secrets"
 chmod 600 "$BETA/secrets/"*
-sudo -u dfo -H env HOME_DOOR="$HOME_DOOR" BETA_DEVELOPERS="$BETA_DEVELOPERS" DISCORD_LOGIN="$DISCORD_LOGIN" bash -euo pipefail <<'AS_DFO'
+sudo -u dfo -H env HOME_DOOR="$HOME_DOOR" BETA_DEVELOPERS="$BETA_DEVELOPERS" DISCORD_LOGIN="$DISCORD_LOGIN" OWN_MODE="$OWN_MODE" bash -euo pipefail <<'AS_DFO'
 cd /srv/dfo/app
 mkdir -p /srv/dfo/beta/state /srv/dfo/beta/run
 # server/'s install holds the wrangler, miniflare and workerd the service runs on; the root's has nothing it needs.

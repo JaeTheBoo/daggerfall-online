@@ -114,8 +114,10 @@ test("beta stack: the judge's key is minted into the relay's file where it has n
 test("the VPS stack: its config step is handed the homes' door, refuse unless the caller says measure, and the config writes it", () => {
   const vs = readFileSync(new URL('../../infra/beta/vault-stack.sh', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
   assert.ok(vs.split('\n').includes('HOME_DOOR=${HOME_DOOR:-refuse}'), 'refuse unless said');
-  const at = vs.indexOf("sudo -u dfo -H env HOME_DOOR=\"$HOME_DOOR\" BETA_DEVELOPERS=\"$BETA_DEVELOPERS\" DISCORD_LOGIN=\"$DISCORD_LOGIN\" bash -euo pipefail <<'AS_DFO'");
-  assert.ok(at > 0, 'the step is handed HOME_DOOR, the beta\'s own developers and how its players sign in');
+  const at = vs.indexOf("sudo -u dfo -H env HOME_DOOR=\"$HOME_DOOR\" BETA_DEVELOPERS=\"$BETA_DEVELOPERS\" DISCORD_LOGIN=\"$DISCORD_LOGIN\" OWN_MODE=\"$OWN_MODE\" bash -euo pipefail <<'AS_DFO'");
+  assert.ok(at > 0, 'the step is handed HOME_DOOR, the beta\'s own developers, how its players sign in and the own mode');
+  // the own mode the box's relay reads reaches the service too, page unless the deploy names it
+  assert.ok(vs.split('\n').includes('OWN_MODE=${OWN_MODE:-page}'), 'page unless said');
   // the sign-in is Discord alone unless a run says otherwise, and no file keeps what a run said
   assert.ok(vs.split('\n').includes('DISCORD_LOGIN=${DISCORD_LOGIN:-only}'), 'Discord only unless said');
   assert.equal(/DISCORD_LOGIN.*>|>.*DISCORD_LOGIN|KEPT.*DISCORD_LOGIN/.test(vs.split('\n').filter((l) => !l.startsWith('#')).join('\n')), false, 'never kept for the next run');
@@ -125,6 +127,9 @@ test("the VPS stack: its config step is handed the homes' door, refuse unless th
   assert.ok(betaAccountToml(toml).split('\n').includes('HOME_DOOR = "refuse"'));
   assert.ok(betaAccountToml(toml, { door: 'measure' }).split('\n').includes('HOME_DOOR = "measure"'));
   assert.throws(() => betaAccountToml(toml, { door: 'on' }), /HOME_DOOR is refuse or measure, not on/);
+  assert.ok(betaAccountToml(toml).split('\n').includes('OWN_MODE = "page"'));
+  assert.ok(betaAccountToml(toml, { ownMode: 'skills:server' }).split('\n').includes('OWN_MODE = "skills:server"'));
+  assert.throws(() => betaAccountToml(toml, { ownMode: 'skills:server"\nX = "2' }), /OWN_MODE is/);
 });
 
 test("beta stack: a seat's counted uses stand on served rooms, so the relay names the beta's game server exactly under GS_FOES=1, and the live relay none", () => {
