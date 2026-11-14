@@ -326,8 +326,8 @@
   {
     "name": "GSFS-the-seat-not-told-the-setting",
     "file": "game-server/src/seats.js",
-    "old": "kept: room.kept, vitals, foeSpells });",
-    "new": "kept: room.kept, vitals });",
+    "old": "kept: room.kept, vitals, foeSpells, heldSwings });",
+    "new": "kept: room.kept, vitals, heldSwings });",
     "tests": [
       "test/server/gameserver_foespells.test.js"
     ]

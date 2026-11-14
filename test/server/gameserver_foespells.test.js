@@ -249,13 +249,14 @@ test('a death ends what a foe’s spell left on the seat, its wards stay, and it
 test('a seat of a room that lands its foes’ spells: its body is held while the server holds it paralysed', { skip, timeout: 120_000 }, async () => {
   const rooms = new RoomTable({ placeOf: (key) => dungeonLevel(files, key), log: () => {} });
   const conn = { send: () => {}, close: () => {}, open: () => true };
-  const seated = (account, foeSpells) => seatPlayer({ rooms, conn, roomKey: PARITY, who: { s: account, n: account, cl: 5, wa: [1, 0] }, hello: { tok: 't', vt: 1 }, log: () => {}, clock: () => 1000, foes: true, vitals: 'enforce', ...(foeSpells ? { foeSpells } : {}) });
+  const seated = (account, foeSpells) => seatPlayer({ rooms, conn, roomKey: PARITY, who: { s: account, n: account, cl: 5, wa: [1, 0] }, hello: { tok: 't', vt: 1 }, log: () => {}, clock: () => 1000, foes: true, vitals: 'enforce', ...(foeSpells ? { foeSpells, heldSwings: 'log' } : {}) });
   const seat = seated('acct-held', 'server');
   await seat.welcomed;
   const room = rooms.get(PARITY);
   await room.foes.ready;
   const magic = room.foes.spells.magic;
   assert.ok(magic instanceof SeatMagic, 'the setting reached the room');
+  assert.equal(room.foes.heldSwings, 'log', 'and so did the held foes\' clock\'s');
   assert.equal(seat.shadow.held(), false);
   const f = room.foes.foes.find((x) => !x.dead);
   room.foes.rolls = dice(0, 0.99);
@@ -268,7 +269,7 @@ test('a seat of a room that lands its foes’ spells: its body is held while the
   const other = new RoomTable({ placeOf: (key) => dungeonLevel(files, key), log: () => {} });
   const plain = seatPlayer({ rooms: other, conn, roomKey: PARITY, who: { s: 'acct-plain', n: 'plain', cl: 5, wa: [1, 0] }, hello: { tok: 't', vt: 1 }, log: () => {}, clock: () => 1000, foes: true, vitals: 'enforce' });
   await plain.welcomed;
-  assert.deepEqual([other.get(PARITY).foes.spells.magic, plain.shadow.held()], [null, false]);
+  assert.deepEqual([other.get(PARITY).foes.spells.magic, plain.shadow.held(), other.get(PARITY).foes.heldSwings], [null, false, 'page']);
   seatLeave(other, plain, 3000, () => {});
 });
 

@@ -29,7 +29,7 @@ import { FOES_FULL_MS, FOE_HEALTH_MAX, FOE_LEVEL_MAX, HIT_HZ_MAX } from '../../s
 import { OWNER_TM_MOD } from '../../src/net/ownerClock.js';
 import { GS_FOES_MS } from '../../src/net/gsWire.js';
 import { inflictPoison } from '../../src/systems/poisons.js';
-import { ledMoved, ledSwing, ledReaches, ledDeclared } from './ledFoes.js';
+import { ledMoved, ledSwing, ledReaches, ledDeclared, ledClock } from './ledFoes.js';
 import { bodySees, swingNear } from './sight.js';
 
 // Ticks are stamped by the clock, so one can land a hair under GS_FOES_MS after the last send. Without
@@ -112,7 +112,7 @@ export class RoomFoes {
    *   `onGrant` is told of each piece the room's loot grants (loot.js). `kept` is what the room kept at its last
    *   drop (roomKeep.js), which this build takes back. `vitals` is GS_VITALS, the seats' counts' mode (seatVitals.js).
    */
-  constructor({ level, log = () => {}, rolls = Math.random, onGrant = null, kept = null, vitals = 'measure', foeSpells = 'page' }) {
+  constructor({ level, log = () => {}, rolls = Math.random, onGrant = null, kept = null, vitals = 'measure', foeSpells = 'page', heldSwings = 'page' }) {
     installRoomMods({ log });
     this.level = level;
     this.log = log;
@@ -162,6 +162,10 @@ export class RoomFoes {
     this.keptDead = false;
     /** Each seat's health, magicka and fatigue as the server counts them. */
     this.vitals = new RoomVitals(this, { mode: vitals });
+    /** GS_HELD_SWINGS: who says when a led foe swings (ledFoes.js ledClock), and the clock's marks by seat. */
+    this.heldSwings = heldSwings;
+    this.ledStruck = new WeakMap();
+    this.ledUnasked = new WeakMap();
     // GS_FOE_SPELLS=server: a foe's spell lands on the server's own target for the seat (seatMagic.js)
     if (foeSpells === 'server') this.spells.landsOnSeats();
     /** The wall clock the realm's game minute is read on (seatSenses.js). */
@@ -366,8 +370,11 @@ export class RoomFoes {
       f.trail[j] = f.ai.feet[0];
       f.trail[j + 1] = f.ai.feet[1];
       f.trail[j + 2] = f.ai.feet[2];
-      // A led foe has no brain here: its page moves it and says when its blow is due.
-      if (f.led) continue;
+      // A led foe has no brain here: its page moves it and says when its blow is due, under the clock's eye.
+      if (f.led) {
+        ledClock(this, f, nowMs, this.heldSwings);
+        continue;
+      }
       const body = bodies.length ? this._targetOf(f, bodies, nowMs) : null;
       f.target = body?.seat ?? null;
       if (f.scope !== f.target) this._unscope(f);
@@ -566,6 +573,8 @@ export class RoomFoes {
     tallyBackstab(seat, seatBehind(seat, f), f, nowMs);
     noteChallenge(seat, f, nowMs, this);
     tallySwing(seat, weapon, nowMs);
+    // the seat's own blade reached a led foe: the two stand in reach of each other (ledFoes.js ledClock)
+    if (f.led) f.ledMeleeMs = nowMs;
     return this._land(f, seat, Math.max(0, dmg), nowMs, { kind: 'melee', weapon });
   }
 

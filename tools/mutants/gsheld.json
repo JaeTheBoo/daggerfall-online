@@ -304,5 +304,221 @@
     "tests": [
       "test/scenes/gsled.test.js"
     ]
+  },
+  {
+    "name": "GSHELD-clock-runs-in-a-room-as-it-was",
+    "file": "game-server/src/ledFoes.js",
+    "old": "const seat = mode === 'page' || f.dead ||",
+    "new": "const seat = f.dead ||",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-clock-swings-a-caster",
+    "file": "game-server/src/ledFoes.js",
+    "old": "|| f.caster || f.ai.isHostile === false ? null",
+    "new": "|| f.ai.isHostile === false ? null",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-clock-swings-a-calm-foe",
+    "file": "game-server/src/ledFoes.js",
+    "old": "|| f.caster || f.ai.isHostile === false ? null",
+    "new": "|| f.caster ? null",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-clock-swings-at-a-seat-that-left",
+    "file": "game-server/src/ledFoes.js",
+    "old": "seat && !seat.left && seat.shadow?.anchored",
+    "new": "seat && seat.shadow?.anchored",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-clock-swings-at-a-seat-out-of-the-fight",
+    "file": "game-server/src/ledFoes.js",
+    "old": "seat.shadow?.anchored && !room.vitals.out(seat) ? seat.shadow.motor",
+    "new": "seat.shadow?.anchored ? seat.shadow.motor",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-clock-swings-a-paralysed-foe",
+    "file": "game-server/src/ledFoes.js",
+    "old": "  if (!m || held || !(near || struck)) {\n",
+    "new": "  if (!m || !(near || struck)) {\n",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-clock-reach-as-wide-as-a-blow",
+    "file": "game-server/src/ledFoes.js",
+    "old": "<= LED_CLOCK_REACH_M && Math.abs(m.pos[1] - at[1]) <= LED_UP_M;",
+    "new": "<= LED_REACH_M && Math.abs(m.pos[1] - at[1]) <= LED_UP_M;",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-clock-a-blade-proves-reach-for-good",
+    "file": "game-server/src/ledFoes.js",
+    "old": "nowMs - (f.ledMeleeMs ?? -Infinity) <= LED_MELEE_MS;",
+    "new": "(f.ledMeleeMs ?? -Infinity) > -Infinity;",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-clock-a-blade-proves-nothing",
+    "file": "game-server/src/ledFoes.js",
+    "old": "  if (!m || held || !(near || struck)) {\n",
+    "new": "  if (!m || held || !near) {\n",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-clock-a-new-fight-on-the-old-wait",
+    "file": "game-server/src/ledFoes.js",
+    "old": "    f.ledSince = null;\n    return null;\n",
+    "new": "    return null;\n",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-clock-no-wait-at-all",
+    "file": "game-server/src/ledFoes.js",
+    "old": "  if (nowMs - Math.max(f.ledSwungMs ?? -Infinity, f.ledSince.ms) < wait) return null;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-clock-a-busy-foe-swung",
+    "file": "game-server/src/ledFoes.js",
+    "old": "nowMs - Math.max(f.ledSwungMs ?? -Infinity, f.ledSince.ms) < wait",
+    "new": "nowMs - f.ledSince.ms < wait",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-clock-a-waiting-foe-swung",
+    "file": "game-server/src/ledFoes.js",
+    "old": "  if (nowMs - (room.ledStruck.get(seat) ?? -Infinity) < wait) return null;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-clock-log-mode-swings",
+    "file": "game-server/src/ledFoes.js",
+    "old": "  if (mode !== 'server') return true;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-clock-no-grace",
+    "file": "game-server/src/ledFoes.js",
+    "old": "const wait = ledSlowestMs(seat) + LED_CLOCK_GRACE_MS;",
+    "new": "const wait = ledSlowestMs(seat);",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-clock-an-asked-swing-unmarked",
+    "file": "game-server/src/ledFoes.js",
+    "old": "  f.ledSwungMs = nowMs;\n  f.ledAsked = { seat, ms: nowMs };\n",
+    "new": "  f.ledAsked = { seat, ms: nowMs };\n",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-clock-an-asked-swing-starts-no-fight",
+    "file": "game-server/src/ledFoes.js",
+    "old": "  f.ledSwungMs = nowMs;\n  f.ledAsked = { seat, ms: nowMs };\n",
+    "new": "  f.ledSwungMs = nowMs;\n",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-clock-an-asked-swing-holds-no-turn",
+    "file": "game-server/src/ledFoes.js",
+    "old": "  room.ledStruck?.set(seat, nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-clock-a-fight-that-never-ends",
+    "file": "game-server/src/ledFoes.js",
+    "old": "if (f.by && nowMs - f.byMs <= LED_FIGHT_MS) return f.by;",
+    "new": "if (f.by) return f.by;",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-clock-the-blade-unmarked",
+    "file": "game-server/src/foes.js",
+    "old": "    if (f.led) f.ledMeleeMs = nowMs;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-clock-the-foes-never-clocked",
+    "file": "game-server/src/foes.js",
+    "old": "        ledClock(this, f, nowMs, this.heldSwings);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-clock-any-word-for-the-setting",
+    "file": "game-server/src/gameServer.js",
+    "old": "  if (!HELD_SWING_MODES.includes(raw)) throw",
+    "new": "  if (false) throw",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-clock-the-server-unless-told",
+    "file": "game-server/src/gameServer.js",
+    "old": "  if (raw == null || raw === '') return 'page';\n  if (!HELD_SWING_MODES.includes(raw))",
+    "new": "  if (raw == null || raw === '') return 'server';\n  if (!HELD_SWING_MODES.includes(raw))",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-clock-the-seat-not-told-the-setting",
+    "file": "game-server/src/seats.js",
+    "old": "kept: room.kept, vitals, foeSpells, heldSwings });",
+    "new": "kept: room.kept, vitals, foeSpells });",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
   }
 ]

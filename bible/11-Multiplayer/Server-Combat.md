@@ -1263,6 +1263,20 @@ holds paralysed swings at nobody: its page's `swing` is refused (`ledSwing`). A 
 foe as markers (`gsLedHost.js`, `servedSpell.js` `setServedLingering`), so the foe's brain there is held as the
 server says, and a record that names nothing frees it.
 
+**The clock of a held foe's blows.** `GS_HELD_SWINGS` says who decides when a held foe swings
+(`HELD_SWING_MODES`, `heldSwingsFromEnv`): `page`, the default, as above; `log`; or `server`. Under the last two
+the page still asks for each swing, so a blow lands with the swing it draws, and the clock (`ledFoes.js`
+`ledClock`, each tick) acts only on a foe its page plainly keeps from fighting. Under `log` it counts and logs
+the blow it would swing; under `server` it swings it, by the server's roll, and the seat's page lands the `harm`.
+
+**When the clock swings.** A foe is in a fight with a seat for `LED_FIGHT_MS` after that seat's last blow on
+it, or after its page's last swing at that seat (`ledFights`). The server's own swing renews neither. It is in
+reach while it is believed within `LED_CLOCK_REACH_M`, a foe's own melee reach, or for `LED_MELEE_MS` after the
+seat's own blade reached it. Then a blow comes due once the foe has swung at nobody for its slowest melee timer
+at that seat's level and reflexes (`ledSlowestMs`) and `LED_CLOCK_GRACE_MS`, while no other foe swung at that
+seat either. So a foe that waits its turn, or fights another seat, is left alone. So is one that casts, is
+calm, is held paralysed, or has not noticed the seat. A foe its page reports standing off is not in reach.
+
 **A spell at a held foe.** A touch, and an area about its caster, are the server's to land on a held foe: the
 page lands neither there (`gsMagicHost.js` `holds`, asked with the spell) and sends the release as a `cast`
 from a cell and a building too, its eye in the room's frame. The server finds the foe by its own reach, rolls the

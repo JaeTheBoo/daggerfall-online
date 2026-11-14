@@ -17,7 +17,9 @@ import { roomAccepted, RoomTable } from '../../game-server/src/rooms.js';
 import { seatPlayer, seatFrame, seatLeave } from '../../game-server/src/seats.js';
 import { RoomFoes } from '../../game-server/src/foes.js';
 import { FieldBody, FIELD_SLACK_M } from '../../game-server/src/fieldBody.js';
-import { LED_STAND_M, LED_PACE_MPS, LED_SLACK_M, LED_REACH_M, LED_SWING_S } from '../../game-server/src/ledFoes.js';
+import { LED_STAND_M, LED_PACE_MPS, LED_SLACK_M, LED_REACH_M, LED_SWING_S, LED_FIGHT_MS, LED_CLOCK_REACH_M, LED_MELEE_MS, LED_CLOCK_GRACE_MS, HELD_SWING_MODES, ledSlowestMs, ledFights } from '../../game-server/src/ledFoes.js';
+import { heldSwingsFromEnv } from '../../game-server/src/gameServer.js';
+import { resetMeleeTimer } from '../../src/characters/enemy/enemyAttack.js';
 import { ROUND_MS } from '../../game-server/src/spells.js';
 import { EYE_HEIGHT } from '../../src/player/motor.js';
 import { GS_LINGER } from '../../src/net/gsWire.js';
@@ -348,4 +350,165 @@ test('led foes: a missile its page flew strikes the held foes it says it reached
   assert.deepEqual([readGsCast(frame).on, readGsCast({ ...frame, on: [3, 1] }).on], [undefined, [3, 1]]);
   for (const bad of [[], [1, 1], [-1], [1.5], Array.from({ length: GS_CAST_ON_MAX + 1 }, (_, k) => k), 'x', [70000]]) assert.equal(readGsCast({ ...frame, on: bad }), null, JSON.stringify(bad));
   assert.deepEqual([readGsCast({ ...frame, on: [1], o: 1 }), readGsCast({ ...frame, on: [1], a: 'relay0001' })], [null, null]);
+});
+
+/** A cell whose held foes' swings are under the clock, a seat in it, and one held foe at `dx` metres from the seat. */
+async function clocked(mode = 'server', dx = 1.5) {
+  const lines = [];
+  const foes = new RoomFoes({ level: fieldLevel(files, CELL), log: (line) => lines.push(line), heldSwings: mode });
+  await foes.stand(5);
+  const seat = seatAt(HERE);
+  const players = new Map([[seat.rid, seat]]);
+  const foe = await foes.askStand(seat, ask(1, [HERE[0] + dx, HERE[1], HERE[2]]), 1000).stood;
+  foe.entity.health = foe.entity.maxHealth = 5000;
+  // whole milliseconds, so a tick a millisecond short of the wait is short of it and the next is not
+  const wait = Math.ceil(ledSlowestMs(seat) + LED_CLOCK_GRACE_MS);
+  return { foes, lines, seat, players, foe, wait, tick: (at) => foes.step(at, players), harms: (s = seat) => s.sent.filter((f) => f.t === 'harm'), strike: (at, f = foe, s = seat) => foes._land(f, s, 1, at, { kind: 'spell' }) };
+}
+
+test('held swings: the setting is page unless it says log or server; the slowest timer is the client\'s own for the seat', { skip }, async () => {
+  assert.deepEqual([...HELD_SWING_MODES], ['page', 'log', 'server']);
+  assert.deepEqual([heldSwingsFromEnv(undefined), heldSwingsFromEnv(''), heldSwingsFromEnv('log'), heldSwingsFromEnv('server')], ['page', 'page', 'log', 'server']);
+  assert.throws(() => heldSwingsFromEnv('on'), /GS_HELD_SWINGS must be one of page, log, server/);
+  assert.equal(Math.round(ledSlowestMs({ level: 7, sheet: { reflexes: 3 } })), Math.round(resetMeleeTimer(7, 3, 1 - 1e-9) * 1000));
+  assert.equal(Math.round(ledSlowestMs({})), Math.round(resetMeleeTimer(10, 2, 1 - 1e-9) * 1000));
+  // a room as it was: a foe in a fight and in reach, whose page asks nothing, is never swung
+  const C = await clocked('page');
+  C.strike(10_000);
+  C.tick(10_000);
+  C.tick(10_000 + C.wait);
+  assert.deepEqual([C.harms().length, C.lines.filter((l) => /did not ask/.test(l))], [0, []]);
+});
+
+test('held swings: a foe in a fight with a seat and in reach, whose page asks for no swing, swings by the server\'s word after its slowest timer and the grace', { skip }, async () => {
+  const C = await clocked();
+  // beside the seat and in no fight: it has not noticed the seat, and is never swung
+  C.tick(2000);
+  C.tick(2000 + 3 * C.wait);
+  assert.equal(C.harms().length, 0);
+  // struck: in a fight. Not a tick before the wait, then one blow, told to the seat and logged once
+  C.strike(10_000);
+  assert.equal(ledFights(C.foe, 10_000), C.seat);
+  C.tick(10_000);
+  C.tick(10_000 + C.wait - 1);
+  assert.equal(C.harms().length, 0);
+  C.tick(10_000 + C.wait);
+  assert.deepEqual([C.harms().length, C.harms()[0].i, C.harms()[0].far], [1, C.foe.i, undefined]);
+  assert.deepEqual(C.lines.filter((l) => /did not ask/.test(l)), [`foes: acct-1 in ${C.foes.key} took a held foe's blow its page did not ask for (1 so far)`]);
+  // the next, a whole wait on; and the fight ends LED_FIGHT_MS after the seat's last blow, whatever the server swung
+  C.tick(10_000 + 2 * C.wait - 1);
+  assert.equal(C.harms().length, 1);
+  C.tick(10_000 + 2 * C.wait);
+  assert.equal(C.harms().length, 2);
+  assert.ok(10_000 + 3 * C.wait > 10_000 + LED_FIGHT_MS, 'the third would come after the fight is over');
+  C.tick(10_000 + 3 * C.wait);
+  assert.deepEqual([C.harms().length, ledFights(C.foe, 10_000 + 3 * C.wait)], [2, null]);
+  // a new fight waits a whole wait from its own start, not from the last one's
+  C.strike(30_000);
+  C.tick(30_000);
+  C.tick(30_001);
+  assert.equal(C.harms().length, 2);
+  C.tick(45_000);
+  // a page that asks in time: the asked blow lands, and the clock waits a whole wait from it
+  C.strike(50_000);
+  C.tick(50_000);
+  assert.equal(C.foes.swing(C.seat, { i: C.foe.i }, 52_000)?.t, 'harm');
+  C.tick(50_000 + C.wait);
+  C.tick(52_000 + C.wait - 1);
+  assert.equal(C.harms().length, 3, 'only the asked one');
+  C.tick(52_000 + C.wait);
+  assert.equal(C.harms().length, 4);
+});
+
+test('held swings: the clock leaves a foe alone that waits its turn, is busy with another seat, casts, is calm, is held, stands off, or whose seat is out', { skip }, async () => {
+  // a second foe beside the seat, in the same fight: while the first swings at the seat, the second waits its turn
+  const C = await clocked();
+  const second = await C.foes.askStand(C.seat, ask(2, [HERE[0] - 1.5, HERE[1], HERE[2]]), 1000).stood;
+  second.entity.health = second.entity.maxHealth = 5000;
+  C.strike(10_000);
+  C.strike(10_000, second);
+  let at = 10_000;
+  for (; at < 10_000 + 3 * C.wait; at += 2000) {
+    C.strike(at);
+    C.strike(at, second);
+    C.foes.swing(C.seat, { i: C.foe.i }, at);
+    C.tick(at);
+  }
+  assert.equal(C.lines.filter((l) => /did not ask/.test(l)).length, 0, 'one foe swinging at the seat is a fight fought');
+  // a foe its page swings at another seat is busy: the seat that struck it is not swung at
+  const B = await clocked();
+  const other = seatAt([HERE[0] + 3, HERE[1], HERE[2]], 'acct-2');
+  B.players.set(other.rid, other);
+  B.strike(10_000);
+  for (at = 10_000; at < 10_000 + 3 * B.wait; at += 2000) {
+    B.strike(at);
+    B.foes.swing(other, { i: B.foe.i }, at);
+    B.tick(at);
+  }
+  assert.equal(B.harms().length, 0);
+  // each of these, alone, keeps the clock off a foe in a fight and in reach
+  const quiet = async (set, dx = 1.5) => {
+    const Q = await clocked('server', dx);
+    Q.strike(10_000);
+    set(Q);
+    Q.tick(10_000);
+    Q.tick(10_000 + Q.wait);
+    Q.tick(10_000 + 2 * Q.wait);
+    return Q.harms().length;
+  };
+  assert.equal(await quiet(() => {}), 2, 'the plain case swings');
+  assert.equal(await quiet((Q) => (Q.foe.caster = true)), 0, 'a foe that casts');
+  assert.equal(await quiet((Q) => (Q.foe.ai.isHostile = false)), 0, 'a calm foe');
+  assert.equal(await quiet((Q) => (Q.foe.entity.activeEffects = [{ kind: 'paralyze', roundsRemaining: 99 }])), 0, 'a foe the server holds paralysed');
+  assert.equal(await quiet((Q) => (Q.seat.left = true)), 0, 'a seat that left');
+  assert.equal(await quiet((Q) => (Q.foes.vitals.out = () => true)), 0, 'a seat out of the fight');
+  assert.equal(await quiet(() => {}, LED_CLOCK_REACH_M + 0.5), 0, 'a foe its page reports standing off, struck from afar');
+  assert.equal(await quiet(() => {}, LED_CLOCK_REACH_M - 0.1), 2, 'and one just inside the clock\'s reach');
+});
+
+test('held swings: a seat whose own blade keeps reaching a foe is in reach of it wherever its page reports the foe; and log mode swings nothing', { skip }, async () => {
+  // reported 3.5 m off, inside the server's reach for the seat's blade but outside the clock's: the blade is the proof
+  const C = await clocked('server', 3.5);
+  const blade = (at) => {
+    C.foe.by = C.seat;
+    C.foe.byMs = at;
+    C.foe.ledMeleeMs = at;
+  };
+  for (let at = 10_000; at <= 10_000 + C.wait; at += LED_MELEE_MS - 500) {
+    blade(at);
+    C.tick(at);
+  }
+  C.tick(10_000 + C.wait);
+  assert.deepEqual([C.harms().length, C.harms()[0].far], [1, undefined], 'the blow reaches, as the blade did');
+  // the blade's word lasts LED_MELEE_MS: one blow long ago proves nothing now
+  const D = await clocked('server', 3.5);
+  D.foe.by = D.seat;
+  D.foe.byMs = 10_000;
+  D.foe.ledMeleeMs = 10_000;
+  D.tick(10_000);
+  D.tick(10_000 + LED_MELEE_MS + 1);
+  D.foe.byMs = 10_000 + D.wait;
+  D.tick(10_000 + D.wait);
+  D.tick(10_000 + 2 * D.wait);
+  assert.equal(D.harms().length, 0);
+  // a foe its page swung at the seat once is in a fight with it, though the seat never struck it
+  const A = await clocked();
+  assert.equal(A.foes.swing(A.seat, { i: A.foe.i }, 10_000)?.t, 'harm');
+  A.tick(10_000);
+  A.tick(10_000 + A.wait);
+  assert.equal(A.harms().length, 2, 'the asked one, then the clock\'s');
+  // the seat's own melee on a led foe is what sets the mark: the server's check of its reach
+  const E = await clocked('server', 1.5);
+  E.seat.sheet = stockSheet();
+  E.foes.hit(E.seat, { i: E.foe.i, xs: true, kind: 'melee', dmg: 0, q: 1 }, 20_000);
+  assert.equal(E.foe.ledMeleeMs, 20_000);
+  // log mode: the same wait, counted and logged, and nothing swung
+  const L = await clocked('log');
+  L.strike(10_000);
+  L.tick(10_000);
+  L.tick(10_000 + L.wait);
+  L.tick(10_000 + 2 * L.wait);
+  assert.equal(L.harms().length, 0);
+  assert.deepEqual(L.lines.filter((l) => /did not ask/.test(l)), [`foes: acct-1 in ${L.foes.key} would have taken a held foe's blow its page did not ask for (1 so far)`]);
+  assert.equal(L.foes.ledUnasked.get(L.seat), 2);
 });

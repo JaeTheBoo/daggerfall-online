@@ -28,7 +28,9 @@ test('beta stack: the config step run as dfo is handed every name it reads from 
     [],
     'names the step reads but neither sets nor is handed',
   );
-  for (const v of ['CHAR_HOME', 'OWN_MODE', 'GS_FOES', 'CLAIMS', 'MOVES', 'GS_REACH', 'GS_FOE_SPELLS']) assert.ok(handed.has(v), `the step hears ${v}`);
+  for (const v of ['CHAR_HOME', 'OWN_MODE', 'GS_FOES', 'CLAIMS', 'MOVES', 'GS_REACH', 'GS_FOE_SPELLS', 'GS_HELD_SWINGS']) assert.ok(handed.has(v), `the step hears ${v}`);
+  assert.ok(script.split('\n').includes("case \"$GS_HELD_SWINGS\" in '' | page | log | server) ;; *) echo \"GS_HELD_SWINGS is page, log or server, not $GS_HELD_SWINGS\"; exit 1 ;; esac"));
+  assert.match(body, /if \[ -n "\$GS_HELD_SWINGS" \]; then\n\s*sed -i '\/\^GS_HELD_SWINGS=\/d' "\$BETA\/secrets\/gs\.env"\n\s*printf 'GS_HELD_SWINGS=%s\\n' "\$GS_HELD_SWINGS" >> "\$BETA\/secrets\/gs\.env"\nfi/);
   // who lands a foe's spell is the game server's alone to read, written only when the caller names it
   assert.ok(script.split('\n').includes("case \"$GS_FOE_SPELLS\" in '' | page | server) ;; *) echo \"GS_FOE_SPELLS is page or server, not $GS_FOE_SPELLS\"; exit 1 ;; esac"));
   assert.match(body, /if \[ -n "\$GS_FOE_SPELLS" \]; then\n\s*sed -i '\/\^GS_FOE_SPELLS=\/d' "\$BETA\/secrets\/gs\.env"\n\s*printf 'GS_FOE_SPELLS=%s\\n' "\$GS_FOE_SPELLS" >> "\$BETA\/secrets\/gs\.env"\nfi/);

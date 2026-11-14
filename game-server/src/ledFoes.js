@@ -6,6 +6,7 @@ import { take } from './bucket.js';
 import { bumpAtkCount } from '../../src/characters/enemy/enemyTargets.js';
 import { HIT_HZ_MAX } from '../../src/net/wire.js';
 import { entityIsParalyzed } from '../../src/systems/effects.js';
+import { resetMeleeTimer } from '../../src/characters/enemy/enemyAttack.js';
 
 /** How far from its asker's body a led foe may be stood, in metres: a camp at the edge of sight. */
 export const LED_STAND_M = 250;
@@ -17,6 +18,16 @@ export const LED_REACH_M = 4;
 export const LED_UP_M = 3;
 /** The least time between one led foe's blows at one seat, in seconds. */
 export const LED_SWING_S = 0.5;
+/** GS_HELD_SWINGS: `page`, a led foe swings when its page says, as it was; `log` counts the blows the clock would swing; `server` swings them. */
+export const HELD_SWING_MODES = Object.freeze(['page', 'log', 'server']);
+/** A led foe is in a fight with a seat this long after the seat's last blow on it, or its page's last swing at the seat. */
+export const LED_FIGHT_MS = 12_000;
+/** How near the clock counts a led foe in reach of a seat: a foe's own melee reach, and room for the reports' lag. */
+export const LED_CLOCK_REACH_M = 2.5;
+/** A seat's melee blow on a led foe says the two are in reach this long, wherever its page reports the foe. */
+export const LED_MELEE_MS = 3000;
+/** How long past a foe's slowest melee timer the clock waits for its page's word: the swing's wind-up, and the lag. */
+export const LED_CLOCK_GRACE_MS = 2500;
 /** The most led foes one report names. */
 export const LED_REPORT_MAX = 16;
 
@@ -87,7 +98,57 @@ export function ledSwing(room, seat, swing, nowMs) {
   let bank = (f.ledBanks ??= new WeakMap()).get(seat);
   if (!bank) f.ledBanks.set(seat, (bank = { n: 1, at: nowMs }));
   if (!take(bank, nowMs, 1 / LED_SWING_S, 1)) return null;
+  // the clock's marks: this foe swung, at this seat, by its page's word
+  f.ledSwungMs = nowMs;
+  f.ledAsked = { seat, ms: nowMs };
+  room.ledStruck?.set(seat, nowMs);
   f.ai.isHostile = true;
+  f.target = seat;
+  f.a = bumpAtkCount(f.a, false);
+  return room.blow(f, seat, nowMs);
+}
+
+/** The longest a foe waits between its melee blows at `seat`, by the client's own rule (enemyAttack.js), in ms. */
+export function ledSlowestMs(seat) {
+  return resetMeleeTimer(seat.level ?? 10, seat.sheet?.reflexes ?? 2, 1 - 1e-9) * 1000;
+}
+
+/** The seat a led foe is in a fight with: the last to strike it, else the last its page swung it at, lately. Or null. */
+export function ledFights(f, nowMs) {
+  if (f.by && nowMs - f.byMs <= LED_FIGHT_MS) return f.by;
+  return f.ledAsked && nowMs - f.ledAsked.ms <= LED_FIGHT_MS ? f.ledAsked.seat : null;
+}
+
+/**
+ * The clock of a led foe's blows, stepped each tick under GS_HELD_SWINGS. A page still asks for each swing, so the
+ * blow lands with the swing it draws. The clock swings only a foe whose page plainly keeps it from fighting: one in
+ * a fight with a seat and in reach of it, that has swung at nobody for its slowest timer and a grace, while no other
+ * foe swung at that seat either. A foe that waits its turn, casts, is calm or is held paralysed is left alone.
+ * Answers the `harm` frame of a blow it swung, true for one it only counted, or null.
+ * @param {any} room the room's foes @param {any} f @param {number} nowMs @param {string} mode
+ */
+export function ledClock(room, f, nowMs, mode) {
+  const seat = mode === 'page' || f.dead || f.caster || f.ai.isHostile === false ? null : ledFights(f, nowMs);
+  const m = seat && !seat.left && seat.shadow?.anchored && !room.vitals.out(seat) ? seat.shadow.motor : null;
+  const held = f.entity.activeEffects?.length > 0 && entityIsParalyzed(f.entity);
+  const at = f.ai.feet;
+  const near = !!m && Math.hypot(m.pos[0] - at[0], m.pos[2] - at[2]) <= LED_CLOCK_REACH_M && Math.abs(m.pos[1] - at[1]) <= LED_UP_M;
+  const struck = !!m && f.by === seat && nowMs - (f.ledMeleeMs ?? -Infinity) <= LED_MELEE_MS;
+  if (!m || held || !(near || struck)) {
+    f.ledSince = null;
+    return null;
+  }
+  // the wait runs from when the two came into reach in a fight, with the same seat
+  if (f.ledSince?.seat !== seat) f.ledSince = { seat, ms: nowMs };
+  const wait = ledSlowestMs(seat) + LED_CLOCK_GRACE_MS;
+  if (nowMs - Math.max(f.ledSwungMs ?? -Infinity, f.ledSince.ms) < wait) return null;
+  if (nowMs - (room.ledStruck.get(seat) ?? -Infinity) < wait) return null;
+  f.ledSwungMs = nowMs;
+  room.ledStruck.set(seat, nowMs);
+  const n = (room.ledUnasked.get(seat) ?? 0) + 1;
+  room.ledUnasked.set(seat, n);
+  if (n === 1 || n % 10 === 0) room.log(`foes: ${seat.name ?? '?'} in ${room.key} ${mode === 'server' ? 'took' : 'would have taken'} a held foe's blow its page did not ask for (${n} so far)`);
+  if (mode !== 'server') return true;
   f.target = seat;
   f.a = bumpAtkCount(f.a, false);
   return room.blow(f, seat, nowMs);

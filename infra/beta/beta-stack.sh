@@ -49,6 +49,10 @@ case "$GS_REACH" in '' | bay | dungeons | indoors | all) ;; *) echo "GS_REACH is
 # it was, or server. Left unset, the game server's file keeps what it holds; with none there, page.
 GS_FOE_SPELLS=${GS_FOE_SPELLS:-}
 case "$GS_FOE_SPELLS" in '' | page | server) ;; *) echo "GS_FOE_SPELLS is page or server, not $GS_FOE_SPELLS"; exit 1 ;; esac
+# Who says when a held foe swings, in a cell and a building (game-server/src/ledFoes.js ledClock): page, as it was,
+# log (the clock counts the blows it would swing) or server. Left unset, the game server's file keeps what it holds.
+GS_HELD_SWINGS=${GS_HELD_SWINGS:-}
+case "$GS_HELD_SWINGS" in '' | page | log | server) ;; *) echo "GS_HELD_SWINGS is page, log or server, not $GS_HELD_SWINGS"; exit 1 ;; esac
 WORKERD=$APP/server/node_modules/@cloudflare/workerd-linux-64/bin/workerd
 # Keys made here and no account file left: the account service moved across the line, and its data with it.
 if [ -z "$VAULT_AT" ] && [ -f "$BETA/secrets/relay.env" ] && [ ! -f "$BETA/secrets/account.env" ]; then
@@ -57,7 +61,7 @@ if [ -z "$VAULT_AT" ] && [ -f "$BETA/secrets/relay.env" ] && [ ! -f "$BETA/secre
 fi
 
 echo "== keys and configs"
-sudo -u dfo -H env CHAR_HOME="$CHAR_HOME" GS_FOES="$GS_FOES" OWN_MODE="$OWN_MODE" CLAIMS="$CLAIMS" MOVES="$MOVES" GS_REACH="$GS_REACH" GS_FOE_SPELLS="$GS_FOE_SPELLS" bash -euo pipefail <<'AS_DFO'
+sudo -u dfo -H env CHAR_HOME="$CHAR_HOME" GS_FOES="$GS_FOES" OWN_MODE="$OWN_MODE" CLAIMS="$CLAIMS" MOVES="$MOVES" GS_REACH="$GS_REACH" GS_FOE_SPELLS="$GS_FOE_SPELLS" GS_HELD_SWINGS="$GS_HELD_SWINGS" bash -euo pipefail <<'AS_DFO'
 APP=/srv/dfo/app
 BETA=/srv/dfo/beta
 cd "$APP"
@@ -135,6 +139,10 @@ fi
 if [ -n "$GS_FOE_SPELLS" ]; then
   sed -i '/^GS_FOE_SPELLS=/d' "$BETA/secrets/gs.env"
   printf 'GS_FOE_SPELLS=%s\n' "$GS_FOE_SPELLS" >> "$BETA/secrets/gs.env"
+fi
+if [ -n "$GS_HELD_SWINGS" ]; then
+  sed -i '/^GS_HELD_SWINGS=/d' "$BETA/secrets/gs.env"
+  printf 'GS_HELD_SWINGS=%s\n' "$GS_HELD_SWINGS" >> "$BETA/secrets/gs.env"
 fi
 node infra/beta/betaConfigs.mjs --relay "$(grep '^IDENTITY_PUBLIC_KEY=' "$BETA/secrets/relay.env" | cut -d= -f2-)"
 grep -qx 'wrangler.beta.toml' .git/info/exclude || echo 'wrangler.beta.toml' >> .git/info/exclude

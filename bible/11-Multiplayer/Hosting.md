@@ -227,6 +227,9 @@ account for and calls a death at 0, and `measure` only logs (`Server-Combat.md`,
 (`Server-Combat.md`, Spells). The script writes it into the game server's file only when its caller names it, so
 a later run keeps it. With none there, `page`.
 
+`GS_HELD_SWINGS` says who decides when a held foe swings, in a cell and a building: `page`, `log` or `server`
+(`Server-Combat.md`, The clock of a held foe's blows). The script writes it the same way: only when named.
+
 Under `GS_FOES=1`, as the server reads it, `betaConfigs.mjs` also writes the relay's `GAME_SERVER_FOES`, the
 server's public address (`BETA_GS`). The relay then hands no client the layout foes of a dungeon the server builds,
 and names the server in each welcome so every page joins it (`Server-Combat.md`). Live sets no `GAME_SERVER_FOES`.
