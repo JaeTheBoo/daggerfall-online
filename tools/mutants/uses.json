@@ -364,5 +364,33 @@
     "old": "  if (serverCounts(SKILLS.Medical)) packUsed(item, single);",
     "new": "  void single;",
     "tests": ["test/server/bandage_played.test.js"]
+  },
+  {
+    "name": "US-judged-not-kept",
+    "file": "game-server/src/stockTheft.js",
+    "old": "  for (const { key, l } of new Map(found.map((f) => [f.l, f])).values()) put(l, key);",
+    "new": "  void found;",
+    "tests": ["test/server/homethefts.test.js"]
+  },
+  {
+    "name": "US-judged-not-written",
+    "file": "game-server/src/stockKeep.js",
+    "old": "      if (list.judged) Object.assign(rec, { j: list.judged });",
+    "new": "      void 0;",
+    "tests": ["test/server/homethefts.test.js"]
+  },
+  {
+    "name": "US-judged-not-read",
+    "file": "game-server/src/stockKeep.js",
+    "old": "      if (judged) mine.get(at).judged = judged;",
+    "new": "      void judged;",
+    "tests": ["test/server/homethefts.test.js"]
+  },
+  {
+    "name": "US-shut-window-drops-answer",
+    "file": "src/ui/native/nativeTrade.js",
+    "old": "      if (told) { this._doSteal(told); return; }",
+    "new": "      if (told && !this.done) { this._doSteal(told); return; }",
+    "tests": ["test/server/theft_played.test.js"]
   }
 ]

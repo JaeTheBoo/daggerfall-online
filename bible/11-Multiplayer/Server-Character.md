@@ -124,12 +124,13 @@ picks. The person, the court and the door are the page's word, as a `sneak` fram
 
 **Thefts the stock judges.** Under `skills:server` a theft at a counter or from a stranger's cupboard goes to the
 home as a `steal` frame (`src/net/realm/theftLaw.js`, `server/src/homeTheft.js`). The stock judges it on the
-character's own copy of each list (`game-server/src/stockTheft.js`), with the shop's quality on the stock's day and the
-Pickpocket of the save the home holds. A counter's basket must still stand on the copy. The stock rolls
-`shopliftAttempt`, and when the thief is not caught it gives the pieces up for nothing: the home lets each in once,
-free, in the next pack frame. A cupboard's theft is the pieces its copy gave up that no theft was judged of, rolled
-by `privatePropertyTheft`. Pickpocket comes as DFU tallies it: at every counter attempt, and for an unseen cupboard
-theft. The windows act out the answer (`src/systems/stockTheft.js`). With none, nothing happens.
+character's own copy of each list (`game-server/src/stockTheft.js`), with the shop's quality that day and the saved
+Pickpocket. A counter's basket must still stand on the copy: the stock rolls `shopliftAttempt`, and an unseen thief
+gets the pieces for nothing, each let in once by the next pack frame. A cupboard's theft is the pieces its copy gave
+up that no theft was judged of, rolled by `privatePropertyTheft`. Pickpocket comes as DFU tallies it: every counter
+attempt, and an unseen cupboard theft. The windows act out the answer (`src/systems/stockTheft.js`). The lot leaves
+the basket while it waits, so a window shut meanwhile still moves it: into the pack unseen, back on the shelf
+caught or with no answer.
 
 **What the server does not see yet.** Under `skills:server` a use only the page sees still counts nothing. Those are
 a repair, an identify, a ship's or a cargo's
@@ -1069,8 +1070,8 @@ changes. A copy keeps only its counts beside the roll, so a crowded shop stays l
 
 **A theft on a copy.** Under `skills:server` the home asks the stock to judge a theft (`theft` with the pieces as
 asks, `game-server/src/stockTheft.js`). A counter's pieces must stand on the character's copy, and an unseen theft
-takes them for nothing. A cupboard's are the pieces its copy gave up, each judged once: the mark lives in memory, so
-a restart forgets which were judged. The quality is `shopQuality`, the stock's own, not the building's that a page
+takes them for nothing. A cupboard's are the pieces its copy gave up, each judged once: the mark is kept with the
+list (`stockKeep.js`), so a restart judges none again. The quality is `shopQuality`, the stock's own, not the building's that a page
 reads, so a theft's chance can differ by a few points from the one an offline page rolls.
 
 **Over a restart.** Under `GS_MEMORY=on` the stock keeps each list in `GS_FEED_DIR/stock`

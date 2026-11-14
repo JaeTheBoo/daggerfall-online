@@ -90,6 +90,8 @@ export function judgeTheft(m, lists, { quality, rolls = Math.random, put = () =>
     l.judged ??= {};
     for (const [name, n] of Object.entries(by)) l.judged[name] = (l.judged[name] ?? 0) + n;
   }
+  // kept, so a restart does not judge the same pieces again
+  for (const { key, l } of new Map(found.map((f) => [f.l, f])).values()) put(l, key);
   const out = privatePropertyTheft({ basket: found.flatMap(({ l, t }) => piecesOf(l.entry, t)), pickpocketSkill: m.pp, shopQuality: quality, rolls });
   return answer(!!out?.detected);
 }

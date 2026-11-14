@@ -580,19 +580,53 @@ function deliverFurniture(list, one = null) {
   return going.length;
 }
 
-/** Whether two lists hold the same pieces in the same order. @param {any[]} a @param {any[]} b */
-const sameGoods = (a, b) => a.length === b.length && a.every((it, i) => it === b[i]);
+/** How many times the window has shut: a theft's answer that comes after it shut acts out on its own hooks. */
+let shuts = 0;
 
-function runSteal(told = null) {
+/**
+ * A theft the server rolls (stockTheft.js). A staged lot leaves the basket while it waits, so a close cannot put it
+ * back on the shelf the server may have given it up from; a single piece picked stays on the shelf. The answer acts
+ * out on those goods with the hooks of the window that asked, open or shut: into the pack unseen, back on the shelf
+ * caught or with no answer.
+ * @param {any[]} items
+ */
+function askedSteal(items) {
+  const d = deps;
+  const at = shuts;
+  const lot = basket.splice(0);
+  render();
+  void askTheft(items, 'shop').then((t) => {
+    const open = shuts === at && deps === d;
+    if (t && !t.caught) {
+      d.say?.(stealSuccessText(), 2);
+      markStolen(items);
+      const shelf = d.shelfItems();
+      if (lot.length) {
+        if (open) deliverFurniture(lot);
+        transferAll(lot, d.packItems());
+      } else if (shelf.includes(items[0]) && !(open && deliverFurniture(shelf, items[0]))) move(items[0], shelf, d.packItems());
+      if (open) selected = null;
+      d.tallyCrimeGuild?.(true, 1);
+    } else {
+      for (const it of lot) addItem(d.shelfItems(), it);
+      if (t) {
+        d.say?.(stealFailureText(), 2);
+        d.crimeTheft?.();
+        d.spawnCityGuards?.(true);
+      } else d.say?.(theftUnheardText(), 2);
+    }
+    if (open && t) close();
+    else if (open) render();
+  });
+}
+
+function runSteal() {
   const items = stealTargets();
   if (!items.length || deps.stealRefusal?.()) return;   // AUDIT MERCHANT-YARDS Y1
-  // where the server counts Pickpocket it rolls the theft too (stockTheft.js): its answer is acted out on the same goods
-  if (!told && theftServed(items)) {
-    void askTheft(items, 'shop').then((t) => (!t ? deps.say?.(theftUnheardText(), 2) : sameGoods(items, stealTargets()) && runSteal(t)));
-    return;
-  }
+  // where the server counts Pickpocket it rolls the theft too, and its answer is acted out
+  if (theftServed(items)) return askedSteal(items);
   const ctx = deps.priceCtx?.() ?? {};
-  const out = told ?? shopliftAttempt({ basket: items, pickpocketSkill: deps.pickpocketSkill?.() ?? 0, shopQuality: ctx.quality ?? 0 });
+  const out = shopliftAttempt({ basket: items, pickpocketSkill: deps.pickpocketSkill?.() ?? 0, shopQuality: ctx.quality ?? 0 });
   deps.tallyPickpocket?.(1);
   if (!out.caught) {
     deps.say?.(stealSuccessText(), 2);
@@ -743,6 +777,7 @@ function dismissBox(yes) {
 
 function close() {
   hideItemHover();   // SHOP-HOVER: a card never outlives the row it was for
+  shuts += 1;
   // OnPop's ClearSelectedItems (nativeTrade.js's own `_close`): every
   // exit from this screen puts back whatever is still staged. `onExit`
   // is ui/tradeDoor.js's own teardown - the host's `hooks.onClose` is

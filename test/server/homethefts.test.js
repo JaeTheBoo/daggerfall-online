@@ -14,6 +14,9 @@ import { STOCK_PATH, stockAskOf } from '../../src/net/realm/stockBook.js';
 import { createStock } from '../../game-server/src/stock.js';
 import { stockRolledBody } from '../../game-server/src/stockRolls.js';
 import { standHome } from '../homeHarness.mjs';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 const PP = SKILLS.Pickpocket;
 const U = (/** @type {number} */ n) => n.toString(16).padStart(16, '0');
@@ -117,4 +120,26 @@ test('skills:page: the home judges no theft, and gives no Pickpocket', async (t)
   const A = await homeIn(undefined);
   const piece = (await listOf(A, SHELF, 1)).find((/** @type {any} */ it) => !stacks(it));
   assert.deepEqual([(await steal(A, 2, 'shop', [{ ...stockAskOf(piece), at: 'shelf:1' }])).why, told(A)], ['off', 0]);
+});
+
+test('a cupboard theft judged stays judged over a restart of the stock, as the piece taken stays taken (mutants: the judged marks not kept; not read back)', async () => {
+  const run = async (/** @type {Uint8Array} */ bytes) => stockRolledBody(JSON.parse(Buffer.from(bytes).toString('utf8')));
+  const dir = mkdtempSync(join(tmpdir(), 'gs-theft-'));
+  const house = { k: 'house', i: 0, bt: BUILDING_TYPES.House1 };
+  let stock = createStock({ run, keepDir: dir, log: () => {} });
+  let seat = '';
+  let list = [];
+  for (let n = 1; n <= 60 && !list.length; n++) {
+    seat = `interior:m999998.${n}`;
+    list = (await stock.ask({ seat, id: 'one', lv: 5, g: 'male', asks: [house] })).body.lists[0];
+  }
+  assert.ok(list.length, 'a cupboard that holds something (guard)');
+  const ask = { ...stockAskOf(list[0]), at: 'house:0' };
+  assert.equal((await stock.ask({ seat, id: 'one', take: [ask] })).body.got[0], true);
+  const theft = (/** @type {any} */ st) => st.ask({ seat, id: 'one', theft: 'house', take: [ask], pp: 50 }).then((/** @type {any} */ a) => a.body);
+  assert.equal(typeof (await theft(stock)).caught, 'boolean', 'judged');
+  stock.close();
+  stock = createStock({ run, keepDir: dir, log: () => {} });
+  assert.equal((await theft(stock)).no, 'untaken', 'and not judged again after the restart');
+  stock.close();
 });

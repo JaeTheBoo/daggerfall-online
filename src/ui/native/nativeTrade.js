@@ -767,15 +767,24 @@ export class NativeTradeWindow {
     this._close();
   }
 
-  /** The theft asked of the server once: its answer acted out on the basket it was asked for, or nothing moved. */
+  /** The theft asked of the server once. The lot leaves the basket while it waits, so a close cannot put it back on
+   *  the shelf the server may have given it up from: the answer acts out on that lot, open window or shut, and with
+   *  none it goes back on the shelf. Anything staged meanwhile goes back first. */
   _stealAsked() {
     if (this._stealing) return;
     this._stealing = true;
-    const basket = [...this.basket];
-    void askTheft(basket, 'shop').then((told) => {
+    const lot = this.basket.splice(0);
+    void askTheft(lot, 'shop').then((told) => {
       this._stealing = false;
-      if (!told) { this.hooks.say?.(theftUnheardText(), 2); return; }
-      if (basket.length === this.basket.length && basket.every((it, i) => it === this.basket[i])) this._doSteal(told);
+      if (this.basket.length) this._clear();
+      this.basket.push(...lot);
+      // a tab turned while it waited: the lot is still the counter's Buy, and the theft closes the window as DoSteal does
+      const mode = this.mode;
+      this.mode = 'Buy';
+      if (told) { this._doSteal(told); return; }
+      this.hooks.say?.(theftUnheardText(), 2);
+      if (this.done || mode !== 'Buy') this._clear();
+      this.mode = mode;
     });
   }
 
