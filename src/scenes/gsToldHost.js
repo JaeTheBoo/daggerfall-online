@@ -9,10 +9,15 @@ import { gsToldWhyPart } from '../net/gsWire.js';
 /** The cause a pool's door names for its next landing on a foe, where the door's own words cannot say it. @type {WeakMap<object, 'fall'|'quest'>} */
 const causes = new WeakMap();
 
+/** Names `cause` for the pool's next landing on `f`, and answers `f`. */
+function named(/** @type {any} */ f, /** @type {'fall'|'quest'} */ cause) {
+  if (f) causes.set(f, cause);
+  return f;
+}
 /** The pool's next landing on `f` is its fall (a pool's ApplyFallDamage): the server checks it by the drop it saw. Answers `f`. */
-export const toldFall = (/** @type {any} */ f) => (f && causes.set(f, 'fall'), f);
+export const toldFall = (/** @type {any} */ f) => named(f, 'fall');
 /** The pool's next landing on `f` is a quest's setting its own foe's health to nothing (questFoeHost.js). Answers `f`. */
-export const toldQuestKill = (/** @type {any} */ f) => (f && causes.set(f, 'quest'), f);
+export const toldQuestKill = (/** @type {any} */ f) => named(f, 'quest');
 
 /** The cause named for `f`'s landing now, taken once whether or not the server holds the foe. */
 export function toldCause(/** @type {any} */ f) {
