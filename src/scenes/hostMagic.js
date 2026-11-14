@@ -1201,6 +1201,7 @@ export function createPlayerMagic({
       surfacePlayer();
       let sent = false;
       try { sent = !!(f && !f.gone && raiseFallen?.(f)); } catch { sent = false; }   // REZ-BLOODLINE: never a call at a body fallen for good
+      if (sent) servedCasts()?.raise?.(sp, eye, dir);   // a game server that counts the fallen hears of the raise
       say(sent ? RESURRECT_TEXT.cast(f.name) : f?.gone ? RESURRECT_TEXT.forGood(f.name) : RESURRECT_TEXT.noBody);
       return done(true);
     }

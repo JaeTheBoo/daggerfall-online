@@ -290,7 +290,8 @@ function readFrame(rooms, seat, text) {
     const claim = readGsClaim(m);
     if (!claim) return seat.close(CLOSE_BAD_FRAME, 'bad claim');
     if (!seat.shadow) return undefined;
-    return rooms.get(seat.roomKey)?.foes?.loot.claim(seat, claim);
+    // a seat out of the fight takes nothing from a body or a chest
+    return foesFor(rooms, seat, 'claim')?.loot.claim(seat, claim);
   }
   if (m.t === 'staff') {
     const word = readGsStaff(m);

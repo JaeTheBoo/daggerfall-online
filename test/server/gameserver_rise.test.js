@@ -4,7 +4,11 @@
 // good: no foe hunted it, and its blows and takes were refused.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { RoomVitals, VIT_RISE_MS, VIT_ACK_MS, VIT_FELL_LOOK_MS, foeWord, fellWord } from '../../game-server/src/seatVitals.js';
+import { RoomVitals, VIT_RISE_MS, VIT_ACK_MS, VIT_FELL_LOOK_MS, VIT_RAISE_M, VIT_RAISE_MS, foeWord, fellWord } from '../../game-server/src/seatVitals.js';
+import { seatFrame } from '../../game-server/src/seats.js';
+import { readGsCast } from '../../src/net/gsWire.js';
+import { skip, room, caster, clientRig, fx } from './spellRoom.mjs';
+import { servedCasts } from '../../src/systems/servedCasts.js';
 import { readGsLine } from '../../tools/lib/gsJournal.mjs';
 import { stockSheet } from '../../game-server/src/character.js';
 import { readGsVit, GS_VIT_REPORT_MS, GS_RISE_SAY_MS } from '../../src/net/gsWire.js';
@@ -158,4 +162,89 @@ test('fell: a death the server calls is said the same way before its own line, a
   measured.vitals.harm(b, foeOf(), 55, 500);
   measured.vitals.step(500 + VIT_ACK_MS);
   assert.equal(measured.lines.some((l) => l.includes(' fell (')), false);
+});
+
+test('a Resurrect the server hears: a count that fell beside the caster is raised, its rise says so, and no other count is', () => {
+  const lines = [];
+  const room = { log: (line) => lines.push(line), key: 'dungeon:m5', nowMs: 0, foes: [], rest: new Map(), bodies: [] };
+  const vitals = new RoomVitals(room, { mode: 'enforce' });
+  const fallen = { ...seatOf(), shadow: { anchored: true, motor: { pos: [4, 0, 3] } } };
+  const far = { ...seatOf(), account: 'acct-far', name: 'acct-far', shadow: { anchored: true, motor: { pos: [40, 0, 0] } } };
+  const healer = { ...seatOf(), account: 'acct-h', name: 'acct-h', shadow: { anchored: true, motor: { pos: [0, 0, 0] } } };
+  for (const s of [fallen, far, healer]) {
+    vitals.join(s, { vt: true, signed: 5 }, 0);
+    vitals.report(s, vit(1, 0, 100), 0);
+  }
+  vitals.report(fallen, vit(2, 0, 0), 1000);
+  vitals.report(far, vit(2, 0, 0), 1000);
+  assert.deepEqual([fallen.vitals.fellAt, far.vitals.fellAt, healer.vitals.fellAt ?? null], [[4, 0, 3], [40, 0, 0], null]);
+  // the caster stands 5 m from one body and 40 m from the other; its own count is never raised, nor a living one
+  assert.equal(vitals.raised(healer, [0, 0, 0], 5000), 1);
+  assert.deepEqual([fallen.vitals.raisedMs, far.vitals.raisedMs], [5000, -Infinity]);
+  assert.ok(lines.includes('vitals: acct-h in dungeon:m5 raised acct-a'), lines.join('\n'));
+  assert.equal(vitals.raised(fallen, [4, 0, 3], 5000), 0, 'a dead seat raises nobody, least of all itself');
+  assert.equal(vitals.raised(healer, [4 + VIT_RAISE_M + 0.1, 0, 3], 5000), 0, 'past the reach');
+  // the raised count's rise says the Resurrect; the other's says none was heard
+  vitals.report(fallen, vit(3, 0, 30, { rz: true }), 6000);
+  vitals.report(far, vit(3, 0, 30, { rz: true }), 6000);
+  assert.ok(lines.includes('vitals: acct-a in dungeon:m5 rose where it fell, at 50 health, raised'), lines.join('\n'));
+  assert.ok(lines.includes('vitals: acct-far in dungeon:m5 rose where it fell, at 50 health, no Resurrect heard'));
+  // a Resurrect long past is no longer the rise's reason, and a death after it forgets it
+  assert.equal(vitals.riseWord({ raisedMs: 5000 }, 5000 + VIT_RAISE_MS), 'raised');
+  assert.equal(vitals.riseWord({ raisedMs: 5000 }, 5001 + VIT_RAISE_MS), 'no Resurrect heard');
+  assert.equal(vitals.raised(healer, [4, 0, 3], 7000), 0, 'a count that rose is raised no more, though it once fell here');
+  vitals.report(fallen, vit(4, 0, 0), 9000);
+  assert.equal(fallen.vitals.raisedMs, -Infinity);
+});
+
+test('what lets a count rise is said by its room: the starting dungeon, the open country, or nothing', () => {
+  const word = (key, led = false) => new RoomVitals({ key, led, log() {} }, { mode: 'enforce' }).riseWord({}, 0);
+  assert.deepEqual([word('dungeon:m187853213'), word('dungeon:m187853213:i4'), word('dungeon:m1878532139'), word('dungeon:m5')], ['the starting dungeon', 'the starting dungeon', 'no Resurrect heard', 'no Resurrect heard']);
+  assert.deepEqual([word('world:13,12', true), word('building:9'), word(undefined)], ['in the open', 'no Resurrect heard', 'no Resurrect heard']);
+});
+
+test('a cast may say it is a Resurrect at a fallen mate, by a one and nothing else; and a seat out of the fight claims no loot', () => {
+  const cast = { t: 'cast', n: 1, k: 0, h: 7, d: [0, 0, 1], o: 1 };
+  assert.deepEqual([readGsCast(cast).rz, readGsCast({ ...cast, rz: 1 }).rz, readGsCast({ ...cast, rz: 2 }), readGsCast({ ...cast, rz: true })], [undefined, true, null, null]);
+  const seat = { ...seatOf(), roomKey: 'dungeon:test', close: (code, why) => assert.fail(`closed: ${why}`) };
+  const claimed = [];
+  const refused = [];
+  let out = false;
+  const foes = { vitals: { refuses: (s, kind) => out && refused.push(kind) > 0 }, loot: { claim: (s, claim) => claimed.push(claim.k) } };
+  const rooms = new Map([['dungeon:test', { foes, players: new Map() }]]);
+  const frame = JSON.stringify({ t: 'claim', w: { k: 'corpse:1', g: 1, lv: 1, tm: 1, q: [] } });
+  assert.equal(seatFrame(rooms, seat, frame), 1, 'a living seat\'s claim reaches the room\'s loot');
+  out = true;
+  assert.equal(seatFrame(rooms, seat, frame), undefined);
+  assert.deepEqual([claimed, refused], [['corpse:1'], ['claim']]);
+});
+
+test('a Resurrect goes up from its caster\'s page as a cast that says so, and the room\'s count hears it beside the body', { skip }, async () => {
+  const rig = clientRig({ live: () => true });
+  try {
+    assert.equal(servedCasts().raise(rig.touch, [0, 1.7, 0], [0, 0, 1]), true);
+    const frame = rig.sent.at(-1);
+    assert.deepEqual([frame.t, frame.rz, frame.o, frame.k], ['cast', 1, 1, 0]);
+    rig.modes.mode = 'menu';
+    assert.equal(servedCasts().raise(rig.touch, [0, 1.7, 0], [0, 0, 1]), false, 'not where the server counts nothing');
+    rig.modes.mode = 'interior';
+    assert.equal(servedCasts().raise({ ...rig.touch, name: 'Other', effects: [fx(1, 0)] }, [0, 1.7, 0], [0, 0, 1]), false, 'nor a spell that is not in the book');
+    assert.equal(servedCasts().raise(rig.touch, null, [0, 0, 1]), false);
+    assert.equal(rig.sent.length, 1);
+    // the server: the caster stands 2 m from where its mate fell
+    const { foes } = await room([[9, 0, 9]]);
+    foes.nowMs = 1000;
+    const healer = caster([0, 0, 0], [rig.touch]);
+    const fallen = caster([2, 0, 0], [], 'seat0002');
+    foes.vitals.ledger(healer, 1000);
+    foes.vitals._die(foes.vitals.ledger(fallen, 1000), 1000, 'its own', true);
+    const said = foes.spells.cast(healer, readGsCast(frame), 2000);
+    assert.equal(fallen.vitals.raisedMs, 2000, JSON.stringify(said));
+    // a cast that does not say so raises nobody
+    fallen.vitals.raisedMs = -Infinity;
+    foes.spells.cast(healer, readGsCast({ ...frame, n: 2, rz: undefined }), 9000);
+    assert.equal(fallen.vitals.raisedMs, -Infinity);
+  } finally {
+    rig.host.stop();
+  }
 });

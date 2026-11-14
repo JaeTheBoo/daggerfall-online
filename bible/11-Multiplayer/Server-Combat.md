@@ -522,11 +522,18 @@ does, or at its client's lower word, such as a Resurrect's. No client path keeps
 does not. A room forgets a character not heard of for `VITALS_MEMORY_MS` after its seat left, and keeps at most
 `VITALS_MEMORY_MOST`.
 
-**A rise where it fell.** The starting dungeon's respawn and an ally's raising leave the character in the room, so
-its seat never joins again. Its client says so: a player whose health comes back from nought sends `rz` in each
-report for `GS_RISE_SAY_MS` (`src/scenes/gsVitalsHost.js`). A dead count that hears it, `VIT_RISE_MS` or more
-after its death, is in the fight again at half its maximum, and its next report is held to that half (`_rise`).
-A report that does not say it leaves the count dead.
+**A rise where it fell.** The starting dungeon's respawn, an ally's raising and a respawn in the open country
+leave the character in the room, so its seat never joins again. Its client says so: a player whose health comes
+back from nought sends `rz` in each report for `GS_RISE_SAY_MS` (`src/scenes/gsVitalsHost.js`). A dead count that
+hears it, `VIT_RISE_MS` or more after its death, is in the fight again at half its maximum, and its next report
+is held to that half (`_rise`). A report that does not say it leaves the count dead.
+
+**Why it may rise.** The rise's log line ends with the reason the server knows (`riseWord`): `raised`, `the
+starting dungeon`, `in the open`, or `no Resurrect heard`. No rise is refused for its reason. A death records
+where the count fell (`fellAt`). A Resurrect's cast says so (`rz` on the `cast` frame, sent by
+`gsMagicHost.js` `raise` once the party heard the call), and each dead count that fell within `VIT_RAISE_M` of
+the caster is raised for `VIT_RAISE_MS` (`raised`), whatever comes of the cast itself. A seat out of the fight
+claims no loot (`seats.js`).
 
 **Measuring.** Under `measure` the server acts on nothing. It counts each rise past the credit, each claim past the
 record and each death it would have called, logs the first of each, and names them in the leave line. The count takes
@@ -1406,6 +1413,7 @@ The frames go over the game server's own socket. The relay carries none of them.
 | `gfx` | up | `f`, the marked files whose copy on the page is not the server's. The server logs it once a seat and refuses nothing. A malformed one closes the socket. |
 | `ally` | up | a companion's blow: `i` the layout foe (`xs` 1 for a rest encounter), `n` the companion's number on the player's own lane, 1 to `FOE_SEQ_MAX`, `m` its species, at most `FOE_TYPE_MAX`, and `f` its feet. It carries no damage. The server reads it with `readGsAlly`, and a malformed one closes the socket with 4002. |
 | `shot` | up | `n` the shot's number, 1 to `GS_SHOT_ID_MAX`; `o` the point it leaves; `d` its unit aim; `dr` the bow's draw in ms, at most `GS_SHOT_DRAW_MS_MAX`; `w` the bow as [template, material]; `s` 1 for a conjured arrow. `tc` a technique: `i` its id, and for a Volley `c` the disc's centre, `n` its shafts (at most `GS_SHOT_SHAFTS_MAX`), `r` the turn, 0 to 1, and `m` the conjured rounds, one bit a shaft. |
+| `cast` `rz` | up | on a `cast` frame: 1 where the release is a Resurrect cast at a fallen mate's body. The count raises each dead count that fell beside the caster. Any other value makes the frame malformed. |
 | `cast` | up | a player's release: `n` the cast's number, `k` the spell's place in the record's book, `h` its key (`spellKey`), `e` the eye, `d` the aim. A spell at range flies from the judged eye down `d`, on the server. `o` 1 for a touch that met a body the server does not run. `s` a stock spell's index, or `m` a made spell (`r` its range, `e` its element, `f` each real effect's numbers), for a spell past the record. An item's cast carries `it` in place of `k`, `s` and `m`: `u` the piece's id or `p` its place in the pack, and `s` its spell's index. `a` a party mate's relay id, for a gift the client landed on that mate. |
 | `gift` | up | `n` a release's cast number and `as` the relay ids of the party mates it reached, at most `GS_GIFT_MATES_MAX`, none twice. A malformed frame closes the socket (`CLOSE_BAD_FRAME`). |
 | `reflect` | up | `i` the foe (`xs` 1 for a rest encounter) and `sp` the spell of its that the server reflected, once the player's chain reached the reflection. |

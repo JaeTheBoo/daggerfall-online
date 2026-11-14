@@ -444,7 +444,7 @@ function readUsed(/** @type {any} */ part) {
 }
 
 /**
- * @typedef {{ n: number, k?: number, h: number, e: number[]|null, d: number[], o?: true, s?: number, m?: GsCarried, it?: GsUsed, a?: string }} GsCast
+ * @typedef {{ n: number, k?: number, h: number, e: number[]|null, d: number[], o?: true, s?: number, m?: GsCarried, it?: GsUsed, a?: string, rz?: true }} GsCast
  * A spell this player released, as its `cast` frame carries it: its number `n`, its place `k` in the book and its key
  * `h` (spellKey), the eye `e` and the aim `d`, made a unit here. `o`: a touch met a body the server does not run. A
  * spell newer than the record rides the frame (carriedPart): `s` a stock spell's index, or `m` a made spell. An
@@ -468,12 +468,15 @@ export function readGsCast(/** @type {any} */ frame) {
   const made = frame.m == null ? null : readCarried(frame.m);
   if (frame.m != null && !made) return null;
   if (frame.a != null && !whoIdOf({ id: frame.a })) return null;
+  // `rz`: a Resurrect cast at a fallen mate's body, so the server knows who may rise beside its caster
+  if (frame.rz != null && frame.rz !== 1) return null;
   /** @type {GsCast} */
   const cast = { n: frame.n, ...(it ? { it } : { k: frame.k }), h: frame.h, e: e ? e.slice() : null, d: [aim[0] / len, aim[1] / len, aim[2] / len] };
   if (frame.o === 1) cast.o = true;
   if (frame.s != null) cast.s = frame.s;
   if (made) cast.m = made;
   if (frame.a != null) cast.a = frame.a;
+  if (frame.rz === 1) cast.rz = true;
   return cast;
 }
 

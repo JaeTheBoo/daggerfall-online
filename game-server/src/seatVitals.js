@@ -37,6 +37,12 @@ export const VIT_LOG_KEPT = 64;
 export const VIT_ACK_MS = 3000;
 /** The least time after a death before the dead count's client may rise where it fell: the page's own death takes as long. */
 export const VIT_RISE_MS = 3000;
+/** A Resurrect raises a count that fell within this of its caster: the spell's reach, and room for where the body lies. */
+export const VIT_RAISE_M = 10;
+/** A raised count's rise names the Resurrect for this long after it was cast. */
+export const VIT_RAISE_MS = 15_000;
+/** The starting dungeon's rooms, where a death's respawn is in the dungeon itself. */
+const START_DUNGEON = /^dungeon:m187853213(?!\d)/;
 /** How far back a death's line looks for the blows that came before it, in milliseconds. */
 export const VIT_FELL_LOOK_MS = 10_000;
 
@@ -361,6 +367,10 @@ export class RoomVitals {
     L.dead = true;
     L.hp = 0;
     L.deaths++;
+    // where it fell, for a Resurrect cast beside it
+    const at = L.seat?.shadow?.motor?.pos;
+    L.fellAt = at ? [at[0], at[1], at[2]] : null;
+    L.raisedMs = -Infinity;
     // what a foe's spell left on the seat ends with its life (seatMagic.js)
     this.room.spells?.magic?.died(L.seat, nowMs);
     L.diedMs = nowMs;
@@ -379,13 +389,41 @@ export class RoomVitals {
    */
   _rise(L, seat, nowMs) {
     if (nowMs - (L.diedMs ?? -Infinity) < VIT_RISE_MS) return;
+    const why = this.riseWord(L, nowMs);
     L.dead = false;
     L.heard = false;
     L.joinW = L.word;
     L.max = L.cap = this._max(L, seat);
     L.hp = L.joinCap = respawnHealth(L.max);
     L.rose++;
-    this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} rose where it fell, at ${L.hp} health`);
+    this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} rose where it fell, at ${L.hp} health, ${why}`);
+  }
+
+  /**
+   * A seat's Resurrect, cast from where it stands (`from`): each dead count that fell within VIT_RAISE_M of it is
+   * raised, which its rise says for VIT_RAISE_MS. Never the caster's own. Answers how many it raised.
+   */
+  raised(seat, from, nowMs = this.room.nowMs) {
+    let n = 0;
+    for (const L of this.ledgers.values()) {
+      const at = L.fellAt;
+      if (!L.dead || L.seat === seat || !at || Math.hypot(at[0] - from[0], at[1] - from[1], at[2] - from[2]) > VIT_RAISE_M) continue;
+      L.raisedMs = nowMs;
+      n++;
+      this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} raised ${L.seat?.name ?? '?'}`);
+    }
+    return n;
+  }
+
+  /**
+   * What lets a dead count rise in this room, for its log line: a Resurrect the server heard, the starting dungeon's
+   * own respawn, the open country (where the respawn's temple or town may stand in the same room), or nothing the
+   * server knows of.
+   */
+  riseWord(L, nowMs) {
+    if (nowMs - (L.raisedMs ?? -Infinity) <= VIT_RAISE_MS) return 'raised';
+    if (START_DUNGEON.test(String(this.room.key ?? ''))) return 'the starting dungeon';
+    return this.room.led ? 'in the open' : 'no Resurrect heard';
   }
 
   /**

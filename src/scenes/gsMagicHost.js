@@ -110,6 +110,14 @@ export function createGsMagicHost(modes, { live, send, entity }) {
       for (let at = 0; at < ids.length; at += GS_GIFT_MATES_MAX) sent = send({ t: 'gift', n: token.served, as: ids.slice(at, at + GS_GIFT_MATES_MAX) }) || sent;
       return sent;
     },
+    // A Resurrect cast at a fallen mate's body, wherever the server counts this player: it lets the mate rise there.
+    raise(spell, eye, dir) {
+      const here = live() && (modes?.mode === 'dungeon' || modes?.mode === 'interior' || modes?.mode === 'exterior');
+      const k = bookPlace(entity.spells, spell);
+      if (!here || !eye || !dir || k < 0 || k >= GS_BOOK_MAX) return false;
+      n = (n + 1) % (GS_CAST_N_MAX + 1);
+      return send({ t: 'cast', n, k, h: keyOf(spell), e: eye.map(toCentimetres), d: dir.map(toTenThousandths), o: 1, rz: 1, ...carriedPart(spell) });
+    },
     ally(spell, eye, dir, id) {
       if (!served() || !spell || !eye || !dir || typeof id !== 'string') return false;
       const k = bookPlace(entity.spells, spell);

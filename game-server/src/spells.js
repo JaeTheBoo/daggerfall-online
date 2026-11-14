@@ -241,6 +241,8 @@ export class RoomSpells {
     const s = this._seat(seat, nowMs);
     const m = seat.shadow?.anchored ? seat.shadow.motor : null;
     if (!m) return this._refuse(s, 'no body');
+    // a Resurrect at a fallen mate's body: the count hears it, whatever comes of the cast itself
+    if (cast.rz) this.room.vitals.raised(seat, m.pos, nowMs);
     const item = cast.it ? usedItem(seat.sheet, cast.it, (uid) => this.room.shots?.grantedPiece(seat, uid)) : null;
     if (cast.it && !(item && this.book?.get(cast.it.s))) return this._unheld(seat, s);
     const book = seat.sheet?.spells;

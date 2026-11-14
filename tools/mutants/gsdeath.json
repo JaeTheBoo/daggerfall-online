@@ -1,0 +1,164 @@
+[
+  {
+    "name": "GSDEATH-where-it-fell-forgotten",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    L.fellAt = at ? [at[0], at[1], at[2]] : null;\n",
+    "new": "    L.fellAt = null;\n",
+    "tests": [
+      "test/server/gameserver_rise.test.js"
+    ]
+  },
+  {
+    "name": "GSDEATH-a-new-death-keeps-the-old-raise",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    L.fellAt = at ? [at[0], at[1], at[2]] : null;\n    L.raisedMs = -Infinity;\n",
+    "new": "    L.fellAt = at ? [at[0], at[1], at[2]] : null;\n",
+    "tests": [
+      "test/server/gameserver_rise.test.js"
+    ]
+  },
+  {
+    "name": "GSDEATH-a-living-count-raised",
+    "file": "game-server/src/seatVitals.js",
+    "old": "if (!L.dead || L.seat === seat || !at || Math.hypot(",
+    "new": "if (L.seat === seat || !at || Math.hypot(",
+    "tests": [
+      "test/server/gameserver_rise.test.js"
+    ]
+  },
+  {
+    "name": "GSDEATH-a-raise-at-any-distance",
+    "file": "game-server/src/seatVitals.js",
+    "old": "at[2] - from[2]) > VIT_RAISE_M) continue;",
+    "new": "at[2] - from[2]) > Infinity) continue;",
+    "tests": [
+      "test/server/gameserver_rise.test.js"
+    ]
+  },
+  {
+    "name": "GSDEATH-a-raise-unrecorded",
+    "file": "game-server/src/seatVitals.js",
+    "old": "      L.raisedMs = nowMs;\n      n++;\n",
+    "new": "      n++;\n",
+    "tests": [
+      "test/server/gameserver_rise.test.js"
+    ]
+  },
+  {
+    "name": "GSDEATH-a-raise-never-stale",
+    "file": "game-server/src/seatVitals.js",
+    "old": "if (nowMs - (L.raisedMs ?? -Infinity) <= VIT_RAISE_MS) return 'raised';",
+    "new": "if (L.raisedMs > -Infinity) return 'raised';",
+    "tests": [
+      "test/server/gameserver_rise.test.js"
+    ]
+  },
+  {
+    "name": "GSDEATH-a-raise-stale-a-tick-early",
+    "file": "game-server/src/seatVitals.js",
+    "old": "if (nowMs - (L.raisedMs ?? -Infinity) <= VIT_RAISE_MS) return 'raised';",
+    "new": "if (nowMs - (L.raisedMs ?? -Infinity) < VIT_RAISE_MS) return 'raised';",
+    "tests": [
+      "test/server/gameserver_rise.test.js"
+    ]
+  },
+  {
+    "name": "GSDEATH-every-dungeon-the-starting-one",
+    "file": "game-server/src/seatVitals.js",
+    "old": "if (START_DUNGEON.test(String(this.room.key ?? ''))) return 'the starting dungeon';",
+    "new": "if (/^dungeon:/.test(String(this.room.key ?? ''))) return 'the starting dungeon';",
+    "tests": [
+      "test/server/gameserver_rise.test.js"
+    ]
+  },
+  {
+    "name": "GSDEATH-a-longer-map-id-the-starting-one",
+    "file": "game-server/src/seatVitals.js",
+    "old": "const START_DUNGEON = /^dungeon:m187853213(?!\\d)/;",
+    "new": "const START_DUNGEON = /^dungeon:m187853213/;",
+    "tests": [
+      "test/server/gameserver_rise.test.js"
+    ]
+  },
+  {
+    "name": "GSDEATH-the-open-country-unsaid",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    return this.room.led ? 'in the open' : 'no Resurrect heard';\n",
+    "new": "    return 'no Resurrect heard';\n",
+    "tests": [
+      "test/server/gameserver_rise.test.js"
+    ]
+  },
+  {
+    "name": "GSDEATH-the-rise-unreasoned",
+    "file": "game-server/src/seatVitals.js",
+    "old": "rose where it fell, at ${L.hp} health, ${why}`);",
+    "new": "rose where it fell, at ${L.hp} health`);",
+    "tests": [
+      "test/server/gameserver_rise.test.js"
+    ]
+  },
+  {
+    "name": "GSDEATH-the-cast-unheard",
+    "file": "game-server/src/spells.js",
+    "old": "    if (cast.rz) this.room.vitals.raised(seat, m.pos, nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_rise.test.js"
+    ]
+  },
+  {
+    "name": "GSDEATH-every-cast-a-raise",
+    "file": "game-server/src/spells.js",
+    "old": "    if (cast.rz) this.room.vitals.raised(seat, m.pos, nowMs);\n",
+    "new": "    this.room.vitals.raised(seat, m.pos, nowMs);\n",
+    "tests": [
+      "test/server/gameserver_rise.test.js"
+    ]
+  },
+  {
+    "name": "GSDEATH-a-dead-seat-loots",
+    "file": "game-server/src/seats.js",
+    "old": "    return foesFor(rooms, seat, 'claim')?.loot.claim(seat, claim);\n",
+    "new": "    return rooms.get(seat.roomKey)?.foes?.loot.claim(seat, claim);\n",
+    "tests": [
+      "test/server/gameserver_rise.test.js"
+    ]
+  },
+  {
+    "name": "GSDEATH-wire-any-word-for-a-raise",
+    "file": "src/net/gsWire.js",
+    "old": "  if (frame.rz != null && frame.rz !== 1) return null;\n  /** @type {GsCast} */\n",
+    "new": "  /** @type {GsCast} */\n",
+    "tests": [
+      "test/server/gameserver_rise.test.js"
+    ]
+  },
+  {
+    "name": "GSDEATH-wire-the-raise-dropped",
+    "file": "src/net/gsWire.js",
+    "old": "  if (frame.rz === 1) cast.rz = true;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_rise.test.js"
+    ]
+  },
+  {
+    "name": "GSDEATH-page-the-raise-says-nothing",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "o: 1, rz: 1, ...carriedPart(spell) });",
+    "new": "o: 1, ...carriedPart(spell) });",
+    "tests": [
+      "test/server/gameserver_rise.test.js"
+    ]
+  },
+  {
+    "name": "GSDEATH-page-a-raise-from-anywhere",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "      if (!here || !eye || !dir || k < 0 || k >= GS_BOOK_MAX) return false;\n      n = (n + 1) % (GS_CAST_N_MAX + 1);\n      return send({ t: 'cast', n, k, h: keyOf(spell), e: eye.map(toCentimetres), d: dir.map(toTenThousandths), o: 1, rz: 1,",
+    "new": "      if (!eye || !dir || k < 0 || k >= GS_BOOK_MAX) return false;\n      n = (n + 1) % (GS_CAST_N_MAX + 1);\n      return send({ t: 'cast', n, k, h: keyOf(spell), e: eye.map(toCentimetres), d: dir.map(toTenThousandths), o: 1, rz: 1,",
+    "tests": [
+      "test/server/gameserver_rise.test.js"
+    ]
+  }
+]
