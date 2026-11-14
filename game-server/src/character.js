@@ -21,6 +21,9 @@ import { sealGsRec, GS_REC_SIG_HEADER } from '../../src/net/gsRecLaw.js';
 import { importGsPassKey } from '../../src/net/gsPass.js';
 import { LYCANTHROPE_SKILLS, LYCANTHROPE_SKILL_MOD, LYCANTHROPE_STATS, LYCANTHROPE_STAT_MOD } from '../../src/systems/lycanthropy.js';
 import { VAMPIRE_SKILLS, VAMPIRE_SKILL_MOD, VAMPIRE_STATS, VAMPIRE_STAT_MOD } from '../../src/systems/vampirism.js';
+import { liveLycanthropy } from '../../src/systems/lycanthropy.js';
+import { liveVampirism } from '../../src/systems/racialLive.js';
+import { WEAPON_MATERIALS } from '../../src/characters/weapons.js';
 import { VAMPIRE_CLANS } from '../../src/systems/infection.js';
 
 /** The folds that register themselves on import; the client loads them all before a save is read. */
@@ -90,6 +93,16 @@ export function clipCurses(/** @type {any} */ entity) {
 }
 
 /**
+ * The least metal a blow needs to hurt this character: its curse's own (lycanthropy.js, vampirism.js), silver for a
+ * beast or a vampire, iron for a werewolf in its own shape, and none otherwise. The page's told floor is not read.
+ */
+export function curseMetal(/** @type {any} */ entity) {
+  const wolf = liveLycanthropy(entity);
+  if (wolf) return wolf.isTransformed === true ? WEAPON_MATERIALS.Silver : WEAPON_MATERIALS.Iron;
+  return liveVampirism(entity) ? WEAPON_MATERIALS.Silver : undefined;
+}
+
+/**
  * A saved realm character restored onto a fresh sheet, or null when the save does not restore. A realm record is an
  * online character: its mastered skills pass 100 here as on its client, and its own powers count, in its folds as in
  * its blows and casts. The folds must be loaded first (foldsLoaded). A seat's record and a judged act both stand on it.
@@ -100,6 +113,7 @@ export function restoredSheet(snap, spellsByIndex = null, opts = {}) {
   const entity = blankSheet();
   if (!restorePlayer(entity, snap, spellsByIndex, opts)) return null;
   clipCurses(entity);
+  entity.minMetalToHit = curseMetal(entity);
   entity._online = true;
   entity.servedPlayer = true;
   computeEnchantmentMods(entity);

@@ -216,6 +216,8 @@ export const CLIENT_FIELDS = Object.freeze([
   'practice',
   // a quest's lessons owed while quests are the page's: each is an act on training's held gate (trainAct.js)
   'lessons',
+  // the metal a blow needs to hurt the character: the server reads its curse's own (game-server/src/character.js curseMetal)
+  'minMetalToHit',
 ]);
 
 /** Fields that still take the page's word, until their system's acts are judged. This list only shrinks. */
@@ -252,7 +254,6 @@ export const PAGE_FIELDS = Object.freeze([
   'masterPracticeHeld',
   'masterSkills',
   'maxMagicka',
-  'minMetalToHit',
   'modData',
   'otherItems',
   'pendingFactionRep',

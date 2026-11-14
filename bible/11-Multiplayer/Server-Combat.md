@@ -151,6 +151,11 @@ floor of health from the record's class, level and Endurance (`src/systems/level
 again (`seatReread.js`). So the most health and magicka the server allows a seat is what its page shows. A token
 that signs no Renown lays none, as its page is then offline. A sheet with no record wears none.
 
+**The metal a blow needs.** A foe's blade or arrow under a target's `minMetalToHit` hurts it less, or not at all
+(`src/combat/formulas.js`). The page writes that field in the save, so a record's sheet does not read it. The sheet
+takes it from the record's own curse instead (`character.js` `curseMetal`). A werewolf in its own shape needs iron,
+the beast and a vampire need silver, and any other character needs no metal.
+
 **A seat with no record.** A seat has none when:
 
 - its token names no realm character in play (`rc` is not 1): one the realm does not hold, one not in play, or
@@ -2130,6 +2135,8 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   Fortify on the sheet, carried to the next room and ended by its rounds.
 - `test/server/gameserver_sky.test.js` - the sky on a record: the fold and motor stats, the guards, the kill heal and
   regeneration, the cast's price, the layer, and the seat source's reads from the home and the service.
+- `test/server/gameserver_metal.test.js` - a told metal floor of 99 read as none; a werewolf's, a beast's and a
+  vampire's floor from the curse.
 - `test/tooling/playtour_sheet.test.js` - the server's sheet as its page plays it: the health and magicka allowed
   through three rooms, a sky's health and Speed, and a self cast's Fortify Strength.
 - `test/server/gameserver_sheet.test.js` - the level, the raised sheet and each hold on a claim, Iron and a bow's

@@ -94,7 +94,8 @@ Jumping, Stealth, Swimming, Climbing and Running (`SERVER_SKILL_SLOTS`) are the 
 are the page's. A checkpoint keeps the home's value, uses and progress of a server slot. Their uses move only by the
 game server's events, an act, or the page's practice taken within its pace. `lastSkillCheckTime` and
 `timeOfLastSkillTraining` are `act` fields, which the raise and a session write. `practice`, the page's count of each
-motion skill, and `lessons`, the quest lessons it owes, are the page's (`CLIENT_FIELDS`). `PAGE_FIELDS` holds 62.
+motion skill, and `lessons`, the quest lessons it owes, are the page's (`CLIENT_FIELDS`). So is `minMetalToHit`, since
+the game server takes the metal a blow needs from the record's curse (`curseMetal`). `PAGE_FIELDS` holds 58.
 
 **Numbered changes.** What the home does to a server slot goes to the page as a numbered change: `own { n, u }` for
 uses the game server saw, `own { n, d }` for a shift (`src/net/realm/homeChange.js`). The page applies each once and

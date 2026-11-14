@@ -241,5 +241,42 @@
     "tests": [
       "test/server/gameserver_buffs.test.js"
     ]
+  },
+  {
+    "name": "GSSHEET-4-the-told-floor-stands",
+    "file": "game-server/src/character.js",
+    "old": "  entity.minMetalToHit = curseMetal(entity);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_metal.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-4-the-beast-needs-iron",
+    "file": "game-server/src/character.js",
+    "old": "  if (wolf) return wolf.isTransformed === true ? WEAPON_MATERIALS.Silver : WEAPON_MATERIALS.Iron;",
+    "new": "  if (wolf) return WEAPON_MATERIALS.Iron;",
+    "tests": [
+      "test/server/gameserver_metal.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-4-a-vampire-needs-nothing",
+    "file": "game-server/src/character.js",
+    "old": "  return liveVampirism(entity) ? WEAPON_MATERIALS.Silver : undefined;",
+    "new": "  return undefined;",
+    "tests": [
+      "test/server/gameserver_metal.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-4-the-field-is-the-page-s-again",
+    "file": "src/net/realm/saveOwners.js",
+    "old": "  'maxMagicka',\n  'modData',",
+    "new": "  'maxMagicka',\n  'minMetalToHit',\n  'modData',",
+    "tests": [
+      "test/server/gameserver_metal.test.js",
+      "test/net/saveowners.test.js"
+    ]
   }
 ]
