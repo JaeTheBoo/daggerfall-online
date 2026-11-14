@@ -202,8 +202,8 @@
   {
     "name": "SCALE4b-point-unwritten",
     "file": "server-account/src/cron.js",
-    "old": "      env.METRICS?.writeDataPoint?.({\n        indexes: [`cron:${name}`],\n        blobs: [`cron:${name}`, 'CRON', ok ? '200' : '500', ok ? '' : 'failed', why],\n        doubles: [ms, ok ? 200 : 500, tally.n, changed],\n      });",
-    "new": "      void {\n        indexes: [`cron:${name}`],\n        blobs: [`cron:${name}`, 'CRON', ok ? '200' : '500', ok ? '' : 'failed', why],\n        doubles: [ms, ok ? 200 : 500, tally.n, changed],\n      };",
+    "old": "      env.METRICS?.writeDataPoint?.({\n        indexes: [`cron:${name}`],\n        blobs: [`cron:${name}`, 'CRON', ok ? '200' : '500', ok ? '' : 'failed'],\n        doubles: [ms, ok ? 200 : 500, tally.n, changed],\n      });",
+    "new": "      void {\n        indexes: [`cron:${name}`],\n        blobs: [`cron:${name}`, 'CRON', ok ? '200' : '500', ok ? '' : 'failed'],\n        doubles: [ms, ok ? 200 : 500, tally.n, changed],\n      };",
     "tests": [
       "test/server/scale4b.test.js"
     ],

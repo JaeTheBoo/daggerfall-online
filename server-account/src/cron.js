@@ -105,15 +105,11 @@ import { STAFF_MESSAGE_KEEP_S } from './staffMessage.js'; // STAFF-PANEL5-MESSAG
 import { STAFF_EVENT_KEEP_S } from './staffEvents.js'; // STAFF-EVENT: a staff event's month
 import { STAFF_FEED_KEEP_S } from './staffNet.js'; // STAFF-PANEL5-FEEDS: the relay's net feed's day
 import { REACT_KEEP_S } from './staffReactions.js'; // STAFF-PANEL5-FEEDS: the bot check's 14 days
-import { pdaMinute, pdaHour, _resetPdaClockForTests } from './pdaClock.js'; // the Discord PDA: its notices, polls, expeditions and Terminal
-import { rankHour } from './ranks.js'; // the ranks: sales counted, tiers found and told, roles given, the board kept
 
 /** The two schedules - wrangler.toml's [triggers] crons name exactly these (test/server/scale4b.test.js holds the two to
  *  each other). The hour's minute is off the hour, where every other Worker's cron lands. */
 export const CRON_MINUTE = '* * * * *';
 export const CRON_HOUR = '41 * * * *';
-/** The ranks' own firing (ranks.js rankHour), each quarter hour and never at minute 41, the hour's firing's. */
-export const CRON_RANKS = '7,22,37,52 * * * *';
 
 /** A rate window's row is dead once its window has closed; the longest window any bucket counts is an hour
  *  (accounts.js overRate's callers - test/server/scale4b.test.js sweeps every one), so a day past its start is two dozen
@@ -127,7 +123,7 @@ export const ROUNDS_MAX = 25;
  *  thousand queries at most (Workers Paid), and a backlog of sold auctions is about eleven a sale. Each job's share is
  *  this over its list's length; a settler stops between items once its share is spent, so a firing runs at most this
  *  and one item a job. The minute's backlog goes on the next minute (and on any read that settles it). */
-export const FIRING_STATEMENTS_MAX = 650;
+export const FIRING_STATEMENTS_MAX = 600;
 
 /** Ask `step` again while it took a whole page (`page`) and `more()` says the job's share is not spent, ROUNDS_MAX
  *  times at most - answering what it took in all. */
@@ -170,7 +166,6 @@ export const LODE_CLOCK_EVERY_MIN = 5;
 export const _resetCronForTests = () => {
   lodesPicked = -1;
   writsPosted = -1;
-  _resetPdaClockForTests();
 };
 
 /** @typedef {{ db: any, nowS: number, rand: (b: Uint8Array) => void, budget: () => boolean }} CronCtx */
@@ -274,14 +269,11 @@ export const MINUTE_JOBS = Object.freeze([
       return lodes.length;
     },
   ],
-  // the Discord PDA's minute: its direct messages, polls closed, revenants back, and the Terminal kept (pdaClock.js)
-  ['pda', (ctx, env) => pdaMinute(ctx, env)],
 ]);
 
 /** @type {readonly CronJob[]} */
 export const HOUR_JOBS = Object.freeze([
   ['board', (ctx) => rounds(() => sweepBoard(ctx.db, ctx.nowS, SWEEP_ROWS), SWEEP_ROWS)],
-  ['pda', (ctx, env) => pdaHour(ctx, env)], // the Discord PDA's sweeps: sent notices, spent codes, each module's own
   ['guild-board', (ctx) => rounds(() => sweepGuildNotes(ctx.db, ctx.nowS, SWEEP_ROWS), SWEEP_ROWS)],
   ['harvests', (ctx) => rounds(() => sweepHarvests(ctx.db, ctx.nowS, SWEEP_ROWS), SWEEP_ROWS)],
   ['craft-writs', (ctx) => rounds(() => sweepCraftWrits(ctx.db, ctx.nowS, SWEEP_ROWS), SWEEP_ROWS)], // CRAFT-WRITS: a filled one stays (its brews are counted by it)
@@ -549,21 +541,11 @@ export const HOUR_JOBS = Object.freeze([
   ['staff-chat', (ctx) => rounds(() => sweepStaffChat(ctx.db, ctx.nowS, SWEEP_ROWS), SWEEP_ROWS, ctx.budget)],
 ]);
 
-/** The ranks alone, on a schedule of their own: the hour's firing at minute 41 runs thirty jobs against the one database,
- *  and the ranks' writes and calls to Discord get a firing to themselves. @type {readonly CronJob[]} */
-export const RANK_JOBS = Object.freeze([
-  [
-    'ranks',
-    (ctx, env) => rankHour(ctx, env, /** @type {any} */ (ctx).fetchFn ?? ((url, init) => globalThis.fetch(url, init))),
-  ],
-]);
-
 /** The jobs a schedule runs - none for a schedule this service does not keep (said, so a trigger renamed in
  *  wrangler.toml and not here is seen in the log: AUDIT SCALE A9). */
 export const jobsFor = (/** @type {string} */ cron) => {
   if (cron === CRON_MINUTE) return MINUTE_JOBS;
   if (cron === CRON_HOUR) return HOUR_JOBS;
-  if (cron === CRON_RANKS) return RANK_JOBS;
   console.warn(`[cron] no jobs for the schedule ${JSON.stringify(cron)}`);
   return [];
 };
@@ -586,31 +568,25 @@ export async function runCron(
 ) {
   if (!env?.DB || maintaining(env) || !Number.isSafeInteger(nowS)) return [];
   const out = [];
-  // Each job's share is what the firing has left over the jobs still to run, so a quiet job's unspent share passes on
-  // and the firing as a whole is still bounded by FIRING_STATEMENTS_MAX.
-  let spent = 0;
-  for (const [i, [name, job]] of jobs.entries()) {
-    const share = Math.floor(Math.max(0, FIRING_STATEMENTS_MAX - spent) / Math.max(1, jobs.length - i));
+  const share = Math.floor(FIRING_STATEMENTS_MAX / Math.max(1, jobs.length));
+  for (const [name, job] of jobs) {
     const tally = { n: 0 };
     const started = Date.now();
     let ok = true,
-      changed = 0,
-      why = '';
+      changed = 0;
     try {
       changed =
         Number(await job({ db: countedDb(env.DB, tally), nowS, rand, budget: () => tally.n < share }, env)) || 0;
     } catch (e) {
       ok = false;
-      why = String(e?.message ?? e).slice(0, 200); // its words on the point too, read where the Workers logs are not
       console.warn(`[cron] ${name} failed`, e?.message ?? e);
     }
     const ms = Date.now() - started;
-    spent += tally.n;
     out.push({ name, ok, changed, statements: tally.n, ms });
     try {
       env.METRICS?.writeDataPoint?.({
         indexes: [`cron:${name}`],
-        blobs: [`cron:${name}`, 'CRON', ok ? '200' : '500', ok ? '' : 'failed', why],
+        blobs: [`cron:${name}`, 'CRON', ok ? '200' : '500', ok ? '' : 'failed'],
         doubles: [ms, ok ? 200 : 500, tally.n, changed],
       });
     } catch {

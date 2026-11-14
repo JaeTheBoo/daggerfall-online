@@ -15,7 +15,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { standService, T0 } from '../accountDb.mjs';
 import worker from '../../server-account/src/index.js';
 import {
-  runCron, jobsFor, CRON_MINUTE, CRON_HOUR, CRON_RANKS, MINUTE_JOBS, HOUR_JOBS, RANK_JOBS, RATE_ROW_KEEP_S, SWEEP_ROWS, ROUNDS_MAX, _resetCronForTests,
+  runCron, jobsFor, CRON_MINUTE, CRON_HOUR, MINUTE_JOBS, HOUR_JOBS, RATE_ROW_KEEP_S, SWEEP_ROWS, ROUNDS_MAX, _resetCronForTests,
 } from '../../server-account/src/cron.js';
 import { openSession, SESSION_IDLE_S } from '../../server-account/src/accounts.js';
 import { utcDay } from '../../src/net/marksLaw.js';
@@ -87,10 +87,9 @@ test('SCALE4b A: wrangler.toml\'s two crons are cron.js\'s two schedules, the Wo
   const toml = src('server-account/wrangler.toml');
   const crons = /^\[triggers\]\ncrons = \[([^\]]*)\]$/m.exec(toml);
   assert.ok(crons, 'a [triggers] crons line');
-  assert.deepEqual(JSON.parse(`[${crons[1]}]`), [CRON_MINUTE, CRON_HOUR, CRON_RANKS]);
+  assert.deepEqual(JSON.parse(`[${crons[1]}]`), [CRON_MINUTE, CRON_HOUR]);
   assert.equal(jobsFor(CRON_MINUTE), MINUTE_JOBS);
   assert.equal(jobsFor(CRON_HOUR), HOUR_JOBS);
-  assert.equal(jobsFor(CRON_RANKS), RANK_JOBS);
   assert.deepEqual(jobsFor('0 0 * * *'), []);
   // a module Worker reads every named export of its entrypoint as an entrypoint (AUDIT-ACC F2): `default` alone
   const index = src('server-account/src/index.js');
@@ -118,7 +117,7 @@ test('SCALE4b A: wrangler.toml\'s two crons are cron.js\'s two schedules, the Wo
   assert.equal(count(s.env.DB._raw, 'SELECT COUNT(*) AS n FROM board_notices'), 0, 'the hour sweeps');
   assert.deepEqual(points.map((p) => p.indexes[0]), HOUR_JOBS.map(([name]) => `cron:${name}`));
   const board = points.find((p) => p.indexes[0] === 'cron:board');
-  assert.deepEqual(board.blobs, ['cron:board', 'CRON', '200', '', '']);
+  assert.deepEqual(board.blobs, ['cron:board', 'CRON', '200', '']);
   assert.ok(board.doubles[2] >= 2, 'its statements counted');
   assert.equal(board.doubles[3], 1, 'the rows it moved');
   // and nothing of it names a player

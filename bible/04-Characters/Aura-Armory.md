@@ -15,10 +15,10 @@ wears them from the account card and the profile's character slots, and sees the
 - **Had.** A piece is the account's: every character may wear it. The Sigil Broker sells the Dagonfire pieces as
   insignia at 75 Deadlands Embers each (`ARMORY_BROKER_PRICE`, `src/net/insignia.js`). The shop sells the Eternal
   pieces at 600 Aurum each, or the set at 2,000 (`src/net/shopLaw.js`). The Insignia Armlet is bought in the guild
-  window's shop; the Crystal Spurs were a gift to every account (`src/net/giftLaw.js`). The Tidebound pieces are sold
-  only in the Courier's Cabinet in Discord, for Seals: 500 each, or the set at 2,000 (`src/net/discordShopLaw.js`). The
-  service reads them off `players.discord_wares` (`server-account/src/titles.js` `cabinetKeys`). A ware already held is
-  not sold again.
+  window's shop; the Crystal Spurs were a gift to every account (`src/net/giftLaw.js`). The Tidebound pieces were sold
+  in the Courier's Cabinet in Discord, which is closed: no piece is sold now, and an account keeps the pieces it bought
+  (`src/net/discordShopLaw.js`). The service reads them off `players.discord_wares` (`server-account/src/titles.js`
+  `cabinetKeys`).
 - **Worn.** `POST /v1/account/armory` takes a slot and piece, `null` to bare it, or a whole kit. The service refuses a
   piece not held or not of its slot, and a kit with one such piece whole. The kit worn is checked against what is
   held at every ask, so a refunded piece is not signed.
@@ -109,8 +109,8 @@ wears them from the account card and the profile's character slots, and sees the
 
 - Free mix: any piece fits beside any other, and there is no set bonus (the owner).
 - Earned and bought: the Dagonfire set is the Sigil Broker's alone and very expensive; the Eternal set is the shop's,
-  priced as the owner's $20 for the set (the owner). The Tidebound set is sold only in the Courier's Cabinet, for
-  Seals. Players earn Seals in Discord and cannot buy them (the owner).
+  priced as the owner's $20 for the set (the owner). The Tidebound set is not sold now: the Courier's Cabinet
+  is closed, and those who bought the set keep it.
 - Cosmetic always: a piece moves no number. The Wardrobe changes what gear is drawn as; the armory draws on top, and the
   two never read each other.
 - A piece code is never reused and a stored bit never renumbered.
@@ -125,8 +125,8 @@ DFU has no accounts and no cosmetic effects. The Broker's sale extends the port'
 ## Code and tests
 
 - `src/net/armoryLaw.js` - slots, pieces, kits
-- `src/net/insignia.js`, `src/net/shopLaw.js`, `src/net/discordShopLaw.js` - the Broker's, the shop's and the
-  Courier's Cabinet's offers
+- `src/net/insignia.js`, `src/net/shopLaw.js`, `src/net/discordShopLaw.js` - the Broker's and the shop's offers, and
+  the Courier's Cabinet's wares, held but not sold
 - `src/render/armoryPass.js`, `src/render/armoryPose.js` - drawing and the body's points
 - `src/render/armoryHover.js` - the hover law: the gap, the bob, the lag, a ring's tilt and its fade
 - `src/render/armoryTide.js` - the Tidebound line's shapes, their laws and their shaders

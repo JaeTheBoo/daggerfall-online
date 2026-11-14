@@ -13,7 +13,6 @@
 // holds it to the service's own table, so the two cannot drift apart unnoticed.
 //
 // Pure but for the text core: no DOM. Not a DFU member - Daggerfall Unity has no accounts. Ledger A (COLLECTIONS-II).
-import { RANK_TRACKS, RANK_TRACK_KEYS } from '../../net/rankLaw.js'; // the ranks' titles and glyphs, and how each is earned
 import { t, intlLocale } from '../../systems/textManager.js';
 import { marksText } from '../../net/marksLaw.js'; // GUILD-SHOP: a price in silver
 import { guildWareOf } from '../../net/guild/guildShopLaw.js'; // GUILD-SHOP: a guild shop ware's price
@@ -35,7 +34,6 @@ import { PASS_SEASONS, passItemOf, passSeasonById, passTracksOpen } from '../../
 import { aurumPriceOf } from '../../net/aurumLaw.js'; // AURUM: a daily ware's price in Aurum
 import { passPanelNumeral, passFolioName } from '../passText.js';
 import { EFFECT_SLOTS, EFFECTS } from '../../net/effectLaw.js'; // AUDIT-STOREFRONT II (lane E 8): the effects' words of how
-import { sealWareOf } from '../../net/discordShopLaw.js'; // a Courier's Cabinet ware's price in Seals and its look
 
 /** The kinds, in the Collections page's order, and the wardrobe's list that holds each (accountFlow.js wardrobe) - ARMORY:
  *  the Aura Armory's pieces after the auras. */
@@ -71,8 +69,8 @@ export const WARDROBE_SOURCES = Object.freeze([
   wordPair('account', () => t('coll.src.account', 'Your Account')),
   wordPair('guild', () => t('coll.src.guild', 'The Guild Shop')), // GUILD-SHOP: bought for silver on the Guild window's Shop page
   wordPair('shop', () => t('coll.src.shop', 'The Shop')), // SHOP: the pause face's shop, its pre-alpha wares
-  wordPair('discord', () => t('coll.src.discord', 'The Courier’s Cabinet')), // bought with Seals, earned by play in Discord
-  wordPair('ranks', () => t('coll.src.ranks', 'The Ranks')), // earned by hours played and silver sold (net/rankLaw.js)
+  wordPair('discord', () => t('coll.src.discord', 'The Courier’s Cabinet')), // bought with Seals in Discord while it was open
+  wordPair('ranks', () => t('coll.src.ranks', 'The Ranks')), // in the vocabulary, given out by nothing
   wordPair('patrons', () => t('coll.src.patrons', 'Patrons')),
   wordPair('staff', () => t('coll.src.staff', 'The Game’s Staff')),
   wordPair('bestowed', () => t('coll.src.bestowed', 'Bestowed by Name')),
@@ -111,7 +109,6 @@ export const WARDROBE_AVAIL = Object.freeze([
   'store',
   'pass',
   'daily',
-  'cabinet',
 ]); // SHOP: `shop`, sold in the shop while the pre-alpha lasts (wrangler.toml SHOP_ON_SALE); AURUM: `daily`, for Aurum in the daily wares
 /** The availabilities a player can act on now - the page's "Obtainable" filter. */
 export const AVAIL_NOW = Object.freeze([
@@ -124,7 +121,6 @@ export const AVAIL_NOW = Object.freeze([
   'store',
   'pass',
   'daily',
-  'cabinet',
 ]); // STOREFRONT: `store` sold in the shop for good, `pass` while its season runs (wardrobeAvail)
 /** Each availability's tag (a chip on the row), as a player reads it. */
 export const AVAIL_TAG = Object.freeze({
@@ -144,7 +140,6 @@ export const AVAIL_TAG = Object.freeze({
   store: () => t('coll.avail.shop', 'In the shop'),
   pass: () => t('coll.avail.folios', 'Folios'),
   daily: () => t('coll.avail.daily', 'Daily wares'),
-  cabinet: () => t('coll.avail.cabinet', 'In Discord'),
 });
 /** Each availability in a sentence (the row opened whole). `date` the open festival's last day, in words. */
 export const AVAIL_LINE = Object.freeze({
@@ -173,11 +168,6 @@ export const AVAIL_LINE = Object.freeze({
     t(
       'coll.availLine.daily',
       'Sold for Aurum in the shop’s daily wares when it comes round. Those who buy it keep it.',
-    ),
-  cabinet: () =>
-    t(
-      'coll.availLine.cabinet',
-      'Sold for Seals in the Courier’s Cabinet in Discord. Seals cannot be bought with money. Once you buy it, you keep it.',
     ),
 });
 
@@ -261,48 +251,11 @@ const shopPiece = (/** @type {string} */ id) => () =>
     'Buy it from the shop, the gem on the pause screen, for {aurum, number} Aurum. The Eternal Set gives it with the other four for {set, number} Aurum.',
     { aurum: shopWareById(id)?.price ?? 0, set: shopWareById('armory:eternalset')?.price ?? 0 },
   );
-/** THE COURIER'S CABINET: a ware's words of how - its price in Seals, the cabinet's own (net/discordShopLaw.js). */
-const cabinet = (/** @type {string} */ id) => () =>
-  t(
-    'coll.how.cabinet',
-    'Buy it for {seals, number} Seals in the Courier’s Cabinet in Discord. Earn Seals by playing the games there.',
-    { seals: sealWareOf(id)?.seals ?? 0 },
-  );
-/** THE RANKS: a tier's words of how - its track's default threshold (net/rankLaw.js; the service's config may set
- *  others), and that a tier is kept. */
-const rankHow = (/** @type {'activity'|'market'} */ track, /** @type {number} */ tier) => () =>
-  track === 'activity'
-    ? t('coll.how.rankActivity', 'Play {hours, number} hours on your account. A rank is kept for good.', {
-        hours: RANK_TRACKS.activity.defaults[tier - 1],
-      })
-    : t(
-        'coll.how.rankMarket',
-        'Sell {silver, number} silver of goods to other players at the market. A rank is kept for good.',
-        {
-          silver: RANK_TRACKS.market.defaults[tier - 1],
-        },
-      );
-/** A rank's glyph: the highest tier reached on its track shows. */
-const rankGlyphHow = (/** @type {'activity'|'market'} */ track, /** @type {number} */ tier) => () =>
-  `${rankHow(track, tier)()} ${t('coll.how.rankGlyph', 'Your highest rank on each track shows beside your name.')}`;
-/** The ranks' entries of a kind, each tier's on each track. */
-const rankEntries = (/** @type {'keys'|'glyphs'} */ kind) =>
-  Object.fromEntries(
-    RANK_TRACK_KEYS.flatMap((track) =>
-      RANK_TRACKS[track][kind].map((key, i) => [
-        key,
-        E('ranks', 'open', (kind === 'keys' ? rankHow : rankGlyphHow)(track, i + 1)),
-      ]),
-    ),
-  );
-
-/** A Tidebound piece's words of how - alone at its price, or with the four others in the Tidebound Set. */
-const cabinetPiece = (/** @type {string} */ key) => () =>
-  t(
-    'coll.how.cabinetPiece',
-    'Buy it for {seals, number} Seals in the Courier’s Cabinet in Discord, or get all five pieces in the Tidebound Set for {set, number} Seals.',
-    { seals: sealWareOf(`dc-armory-${key}`)?.seals ?? 0, set: sealWareOf('dc-armory-tidebound')?.seals ?? 0 },
-  );
+/** The Courier's Cabinet's wares and the ranks' words: the feature that gave each out is closed. */
+const closedFeature = () => t('coll.how.closed', 'This feature is closed for now.');
+/** The ranks' words, kept so a token that carries one still reads: dormant, each under its source. */
+const rankEntries = (/** @type {readonly string[]} */ keys) =>
+  Object.fromEntries(keys.map((key) => [key, E('ranks', 'dormant', closedFeature)]));
 const patron = (/** @type {string} */ tier) => () =>
   t(
     'coll.how.patron',
@@ -615,8 +568,8 @@ export const WARDROBE = Object.freeze({
     tremorborn: E('pass', 'pass', passReward('title:tremorborn'), S1),
     heartwaker: E('pass', 'pass', passReward('title:heartwaker'), S1),
     numidiumecho: E('pass', 'pass', passReward('title:numidiumecho'), S1),
-    veilcourier: E('discord', 'cabinet', cabinet('dc-title-veilcourier')),
-    ...rankEntries('keys'),
+    veilcourier: E('discord', 'retired', closedFeature),
+    ...rankEntries(['wayfarer', 'pathfinder', 'livinglegend', 'peddler', 'trader', 'marketmagnate']),
   }),
   aura: Object.freeze({
     dagonfire: E('broker', 'open', broker('aura:dagonfire'), {
@@ -731,10 +684,10 @@ export const WARDROBE = Object.freeze({
       look: () => t('coll.look.gildedcoil', 'The Aetherium Coil gilded and brighter, gold motes rising through it.'),
     }),
     // the Courier's Cabinet's two
-    eltherictide: E('discord', 'cabinet', cabinet('dc-aura-eltherictide'), {
+    eltherictide: E('discord', 'retired', closedFeature, {
       look: () => t('coll.look.eltherictide', 'Rings of sea-green light spread slowly around your feet.'),
     }),
-    veilwake: E('discord', 'cabinet', cabinet('dc-aura-veilwake'), {
+    veilwake: E('discord', 'retired', closedFeature, {
       look: () => t('coll.look.veilwake', 'A pale blue mist surrounds you and trails behind you as you move.'),
     }),
   }),
@@ -757,8 +710,8 @@ export const WARDROBE = Object.freeze({
       ),
     ), // AURUM-ONLY: in the shop for good
     guildcrest: E('guild', 'open', guildWare('guildcrest')), // GUILD-SHOP: the Guild Crest
-    courier: E('discord', 'cabinet', cabinet('dc-icon-courier')),
-    tidecompass: E('discord', 'cabinet', cabinet('dc-icon-tidecompass')),
+    courier: E('discord', 'retired', closedFeature),
+    tidecompass: E('discord', 'retired', closedFeature),
   }),
   glyph: Object.freeze({
     sprout: E('account', 'auto', () => t('coll.how.sprout', 'Every new account shows it for its first two weeks.')),
@@ -801,8 +754,8 @@ export const WARDROBE = Object.freeze({
     gearcrown: E('pass', 'pass', passReward('glyph:gearcrown'), S1), // PASS-PANELS: the premium track's, its bundle retired
     tonalfork: E('pass', 'pass', passReward('glyph:tonalfork'), S1),
     cog: E('pass', 'pass', passReward('glyph:cog'), S1),
-    waxseal: E('discord', 'cabinet', cabinet('dc-glyph-waxseal')),
-    ...rankEntries('glyphs'),
+    waxseal: E('discord', 'retired', closedFeature),
+    ...rankEntries(['compassbronze', 'compasssilver', 'compassgold', 'coinbronze', 'coinsilver', 'coingold']),
   }),
   // ARMORY (bible/04-Characters/Aura-Armory.md section 4): the Dagonfire line the Sigil Broker sells, the Eternal line the shop
   armory: Object.freeze(
@@ -818,7 +771,7 @@ export const WARDROBE = Object.freeze({
                 look: ARMORY_LOOK[/** @type {keyof typeof ARMORY_LOOK} */ (p.key)],
               })
             : p.source === 'discord' // the Tidebound line, the Courier's Cabinet's
-              ? E('discord', 'cabinet', cabinetPiece(p.key), {
+              ? E('discord', 'retired', closedFeature, {
                   look: ARMORY_LOOK[/** @type {keyof typeof ARMORY_LOOK} */ (p.key)],
                 })
               : p.source === 'gift' // THANKS-POST: the Storefront update's gift, to every account standing then

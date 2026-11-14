@@ -129,19 +129,18 @@ test("COURIER'S CABINET the badges: the title on a plate of sea-glass light, 40 
   }
 });
 
-test("COURIER'S CABINET the wardrobe: each ware listed under the Cabinet, sold for Seals at the cabinet's own price; the auras' looks the cabinet's words", () => {
+test("COURIER'S CABINET the wardrobe: each ware listed under the Cabinet, closed and no longer obtainable, kept by those who hold it; the auras' looks the cabinet's words", () => {
   assert.equal(sourceName('discord'), 'The Courier’s Cabinet');
   const rows = { title: ['veilcourier'], aura: ['eltherictide', 'veilwake'], glyph: ['waxseal'], icon: ['courier', 'tidecompass'], armory: [...TIDEBOUND_PIECES] };
   for (const [kind, keys] of Object.entries(rows)) {
     assert.deepEqual(wardrobeEntries(kind).filter((e) => e.src === 'discord').map((e) => e.key), keys, kind);
     for (const k of keys) {
-      const e = wardrobeEntry(kind, k), w = SEAL_WARES.find((x) => x.kind === kind && x.codes.length === 1 && x.codes[0] === k);
-      assert.equal(e.avail, 'cabinet');
-      assert.ok(e.how().includes(`${w.seals.toLocaleString('en')} Seals`), `${kind}:${k}: ${e.how()}`);
-      assert.match(availLine(e), /Seals cannot be bought with money/);
+      const e = wardrobeEntry(kind, k);
+      assert.equal(e.avail, 'retired', `${kind}:${k}`);
+      assert.equal(e.how(), 'This feature is closed for now.', `${kind}:${k}`);
+      assert.match(availLine(e), /Those who hold it keep it/);
     }
   }
-  assert.ok(wardrobeEntry('armory', 'tideedge').how().includes('2,000 Seals'), 'the set\'s price beside the piece\'s');
   assert.equal(wardrobeEntry('aura', 'eltherictide').look(), 'Rings of sea-green light spread slowly around your feet.');
   assert.equal(wardrobeEntry('aura', 'veilwake').look(), 'A pale blue mist surrounds you and trails behind you as you move.');
   for (const k of ['eltherictide', 'veilwake']) assert.equal(wardrobeEntry('aura', k).look(), SEAL_WARES.find((w) => w.id === `dc-aura-${k}`).look, `${k}: the cabinet's own words`);
