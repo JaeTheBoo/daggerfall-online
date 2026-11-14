@@ -1323,9 +1323,10 @@ The cast is paid for then, once. In a dungeon the server flies the missile itsel
 
 **Which foes.** `ledKind`: an encounter's own foe, a quest's foe or a watchman, plain or standing as an elite or a
 champion. A raid's leader, the season's Colossus, a hunter's mark and a staff event's mini boss are held too:
-each is an elite underneath. A revenant, a giant of the zone, a bout's fighter, a villain's hunter, a town's
-defender, an ally and a companion are each the page's own, as they always were: no ask names their terms. So is
-a dungeon's stand at a level its page named (`src.level`), since the server builds at its asker's level.
+each is an elite underneath. A revenant stood from its record on the street or in a building is held (A
+revenant). A giant of the zone, a bout's fighter, a villain's hunter, a town's defender, an ally and a companion
+are each the page's own, as they always were: no ask names their terms. So is a dungeon's stand at a level its
+page named (`src.level`), since the server builds at its asker's level.
 
 **The marks.** An ask names what its foe stands as (`ledMarks`, `gsWire.js` `readGsStand`): `z` an elite with `bt`
 the mask of the traits its page drew, or `cp` a champion's trait, and `q` a quest's foe. The server wears them by
@@ -1348,6 +1349,30 @@ that health is no new mark. Every hit on it is the server's roll, and is then ta
 own door (`eliteFoes.js` `staffBossTaken`, `foes.js` `_land`). A spell lands a tenth. Any hit is held to a
 hundredth of the boss's health, split among the seats fighting it. Paralysis never holds it
 (`isImmuneToParalysis`).
+
+**A revenant.** A revenant's sheet is its record's, which only its page holds. The ask names the terms the body
+stood on under `rv` (`gsWire.js` `readGsRevenant`): `id`, `rk` its rank, `wr` its wrath, `wd` its wounds and
+`ad` its lessons as masks, `wq` its weakness, `dr` the Dread. Each is held to its bound, and a weakness its
+kind cannot draw is drawn again from its id. The server wears them over every other mark by the rule the page's
+own stand calls (`src/systems/revenant/revenantSheet.js` `wearRevenant`, `standRevenant`), under its own sky,
+and builds a class foe its rank's levels higher. The terms are sent and never compared, so a lesson learned as
+it stands starts no new ask. Every seat's blow on it is weighed by its copy's lessons and weakness
+(`serveRevenantRules`). A body that took the name as it stood, a dungeon's revenant and a sworn one stay the
+page's own.
+
+**A revenant's falls.** A revenant does not die of a blow: its page plays a last stand, a tearing away or a
+kneel. So the server's copy is never dead (`game-server/src/ledRevenant.js`). At no health it is down: no body is
+laid, no blow lands on it or by it, and its record says `dn` (2 for its asker's own whole kill) and `sn`, its
+last stands so far. The page keeps its foe's last health until that word (`gsLedHost.js` `lands`), then plays
+the fall through its pool's own door, once (`fallen`). It tells the server with `fate`: `k` 1 a last stand,
+with `rk` its rank now, or `k` 2 a kneel. A stand is taken only from a copy that is down with a stand left:
+it rises on its rank's share (`standHealth`), takes no health for the roar, and strikes with phase two's blows.
+Every other end is `gone`.
+
+**A revenant's trust.** The terms are the page's word, as an elite's mark is, and the server rolls no body for a
+revenant: an executed one's pile and trophy, and every change to its record, are still the page's. Which fall
+the page plays is its word too, since the will is broken by staggers and dodges only the page sees. A held
+revenant goes over a cell's edge with its stands, its phase two and whether it is down (`ledCarry.js`).
 
 **The page's word.** That a raid, a posting or a staff event stands behind such an ask is the page's word, as
 the marks are: the server holds no ledger of them. A foe named as one is as hard to fell as the real one.
