@@ -157,6 +157,8 @@ test('led bot: it asks the server to hold a foe, leads it, swings and is swung a
   const theirs = W.foeOnServer();
   assert.ok(theirs?.led && theirs.asked, 'the server holds it');
   assert.deepEqual([W.brain.tally.asks, W.brain.tally.stood, W.brain.tally.refused], [1, 1, 0]);
+  // it falls when the test says: two blows that land would fell a bat before the bot had been swung at twice
+  theirs.entity.maxHealth = theirs.entity.health = 10_000;
   // it walks at the bot, the server is told where it stands, and the blows both ways are the server's
   assert.ok(await W.play(() => W.brain.tally.verdicts >= 2 && W.brain.tally.harms >= 2), JSON.stringify(W.brain.tally));
   const near = Math.hypot(theirs.ai.feet[0] - W.body.walker.at[0], theirs.ai.feet[2] - W.body.walker.at[2]);
@@ -164,13 +166,17 @@ test('led bot: it asks the server to hold a foe, leads it, swings and is swung a
   assert.ok(W.brain.tally.reports > 5 && W.brain.tally.swings >= W.brain.tally.verdicts && W.brain.tally.foeSwings >= W.brain.tally.harms);
   assert.ok(W.brain.waits.verdict.length >= 2 && W.brain.waits.stood.length === 1);
   // what the server rolled came off the bot's own health, and the two counts agree: the seat's record allows less
-  // than this character shows, so the server's count is the lower one the bot was cut to
+  // than this character shows, so the server's count is the lower one the bot was cut to. A roll may miss: the
+  // fight goes on until one of the server's blows has taken something
+  assert.ok(await W.play(() => W.brain.tally.hurt > 0, 2400), JSON.stringify(W.brain.tally));
   for (let k = 0; k < 30; k++) W.frame();
   const count = W.sock().seat.vitals.hp;
   assert.ok(W.brain.tally.hurt > 0 && W.entity.health < 500 && Math.abs(W.entity.health - count) <= W.brain.tally.hurt, `the bot at ${W.entity.health}, the server's count at ${count}`);
   // it falls by the server's word, its list comes, a place of it is claimed and granted, and the body is let go
-  // the server's roll for its body is given the moment it falls: a dagger and 25 gold
+  // the server's roll for its body is given the moment it falls: a dagger and 25 gold. The room's rolls are the
+  // test's from here, low enough that the bot's next blow lands: a new character misses most of its swings
   theirs.entity.health = 0.5;
+  W.rooms.get(W.session.room).foes.rolls = () => 0.01;
   W.hooks.acted = () => {
     const room = W.rooms.get(W.session.room);
     const box = theirs.dead ? room.foes.loot.boxes.get(`enc:${theirs.i}`) : null;
