@@ -7,9 +7,9 @@ import { fakeRooms } from '../fakeRoom.mjs';
 import { tellEventKills } from '../../server/src/eventKills.js';
 import { eventKillsForget } from '../../server/src/eventKillsMode.js';
 import { raidKillsCompared } from '../../server/src/raidKills.js';
-import { newRaidLedger, raidLedgerId, raidKindOfTuple, RAID_START_LAST, RAID_DAY_MINUTES } from '../../src/net/raid/raidLaw.js';
+import { newRaidLedger, raidLedgerId, raidKindOfTuple, raidDaySlots, RAID_START_LAST, RAID_DAY_MINUTES } from '../../src/net/raid/raidLaw.js';
 import { EVENT_ROLE_PACK, EVENT_ROLE_CHIEF, EVENT_KILL_GRACE_MS } from '../../src/net/eventKillLaw.js';
-import { raidLedgerKey, sharedClassicMinutes, worldRoom } from '../../src/net/wire.js';
+import { raidLedgerKey, sharedClassicMinutes, worldRoom, wallMsForClassicMinutes, PIXEL_UNITS } from '../../src/net/wire.js';
 
 const PX = 207;
 const PY = 213;
@@ -66,6 +66,32 @@ test('raid under server: the game server’s kills of the party move the count, 
   assert.equal(ledger().n, 3, 'nothing after the cleanse');
 });
 
+test('raid under server: a word from the town says who is here, and no death and no strike of its own', async () => {
+  const D = 600;
+  const slot = [...raidDaySlots(D)].map((x) => x.split('.').map(Number))[0];
+  const [st, tg, ty] = slot;
+  const on = { x: PX * PIXEL_UNITS + PIXEL_UNITS / 2, y: 0, z: (499 - PY) * PIXEL_UNITS + PIXEL_UNITS / 2, yaw: 0, pitch: 0 };
+  const word = { t: 'raid', k: 'w', key: `3:7:${D}`, st, tg, ty, px: PX, py: PY, n: 3, s: 1 };
+  const realNow = Date.now;
+  const clock = wallMsForClassicMinutes(st + 10);
+  Date.now = () => clock;
+  try {
+    const said = async (mode) => {
+      eventKillsForget();
+      const cell = fakeRooms({ now: () => clock, vars: mode ? { EVENT_KILLS: mode } : {} }).room(CELL);
+      const ws = cell.connect();
+      await cell.hello(ws, 'anna', on, { tokenSub: 'acctA' });
+      await cell.raw(ws, JSON.stringify(word));
+      const led = cell.store.get(raidLedgerKey(raidLedgerId(word)));
+      return [led.n, led.a.acctA.n, led.a.acctA.s];
+    };
+    assert.deepEqual(await said(null), [3, 3, 1], 'the page’s word credits under page');
+    assert.deepEqual(await said('server'), [0, 0, 0], 'and is who is here under server');
+  } finally {
+    Date.now = realNow;
+  }
+});
+
 test('raid under log: the game server’s kills are counted beside the words, and a count that differs is logged once', async (t) => {
   const lines = [];
   t.mock.method(console, 'log', (s) => lines.push(String(s)));
@@ -76,4 +102,6 @@ test('raid under log: the game server’s kills are counted beside the words, an
   raidKillsCompared(led, Date.now() + EVENT_KILL_GRACE_MS + 1000);
   raidKillsCompared(led, Date.now() + EVENT_KILL_GRACE_MS + 2000);
   assert.deepEqual(lines.filter((s) => s.startsWith('[event kills]')), [`[event kills] raid ${led.key}: count: the page's word credited 0, the game server's kills 2`]);
+  await tellEventKills(env, 'p1', [kill(4), kill(5), kill(6)]);
+  assert.equal(ledger().sk.n, 3, 'the server’s count, too, stops at the target');
 });

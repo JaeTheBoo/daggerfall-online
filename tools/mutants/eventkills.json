@@ -1,0 +1,235 @@
+[
+  {
+    "name": "EVENTS-an-events-foes-held-to-the-plain-packs-bound",
+    "file": "game-server/src/restEncounters.js",
+    "old": "const mine = ask.event ? this.eventsOf(who, false)",
+    "new": "const mine = false ? this.eventsOf(who, false)",
+    "tests": [
+      "test/server/gameserver_eventkills.test.js"
+    ]
+  },
+  {
+    "name": "EVENTS-a-body-holds-its-place-in-the-events-pack",
+    "file": "game-server/src/restEncounters.js",
+    "old": "ask.event ? this.eventsOf(who, false) +",
+    "new": "ask.event ? this.eventsOf(who, true) +",
+    "tests": [
+      "test/server/gameserver_eventkills.test.js"
+    ]
+  },
+  {
+    "name": "EVENTS-the-asker-told-only-a-plain-packs-worth",
+    "file": "game-server/src/restEncounters.js",
+    "old": "export const LED_OWN_TOLD_MAX = 2 * (EVENT_STANDING_MAX + 2 * LED_ASKED_STANDING_MAX);",
+    "new": "export const LED_OWN_TOLD_MAX = 2 * LED_ASKED_STANDING_MAX;",
+    "tests": [
+      "test/server/gameserver_eventkills.test.js"
+    ]
+  },
+  {
+    "name": "EVENTS-a-death-no-seats-blow-gave-untold",
+    "file": "game-server/src/foes.js",
+    "old": "if (!seat && f.evt && f.askSeat?.left !== true) tellKill(f.askSeat, f, true, nowMs);",
+    "new": "if (false) tellKill(f.askSeat, f, true, nowMs);",
+    "tests": [
+      "test/server/gameserver_eventkills.test.js"
+    ]
+  },
+  {
+    "name": "EVENTS-a-death-no-blow-gave-is-the-askers-kill",
+    "file": "game-server/src/seatEvents.js",
+    "old": "...(unstruck ? { nb: 1 } : {})",
+    "new": "...({})",
+    "tests": [
+      "test/server/gameserver_eventkills.test.js"
+    ]
+  },
+  {
+    "name": "EVENTS-the-other-strikers-untold",
+    "file": "game-server/src/seatEvents.js",
+    "old": "w: others.slice(0, EVENT_STRIKERS_MAX)",
+    "new": "w: []",
+    "tests": [
+      "test/server/gameserver_eventkills.test.js"
+    ]
+  },
+  {
+    "name": "EVENTS-the-home-feed-drops-the-events-tag",
+    "file": "game-server/src/homeFeed.js",
+    "old": "if (ev.e !== undefined) Object.assign(rec,",
+    "new": "if (false) Object.assign(rec,",
+    "tests": [
+      "test/server/eventkills_relay.test.js"
+    ]
+  },
+  {
+    "name": "EVENTS-a-kills-no-blow-mark-unchecked",
+    "file": "src/net/eventKillLaw.js",
+    "old": "return ev.nb === undefined || ev.nb === 1;",
+    "new": "return true;",
+    "tests": [
+      "test/net/eventkill_law.test.js"
+    ]
+  },
+  {
+    "name": "EVENTS-a-batch-sent-again-counts-twice",
+    "file": "src/net/eventKillLaw.js",
+    "old": "if (last && last[0] === producer && kill.s <= last[1]) return false;",
+    "new": "if (false) return false;",
+    "tests": [
+      "test/net/eventkill_law.test.js",
+      "test/server/eventkills_relay.test.js",
+      "test/server/raidkills_relay.test.js"
+    ]
+  },
+  {
+    "name": "EVENTS-any-word-is-the-server-mode",
+    "file": "src/net/eventKillLaw.js",
+    "old": "(raw === 'log' || raw === 'server' ? raw : 'page')",
+    "new": "(raw ? 'server' : 'page')",
+    "tests": [
+      "test/net/eventkill_law.test.js",
+      "test/server/eventkills_relay.test.js"
+    ]
+  },
+  {
+    "name": "EVENTS-a-death-no-blow-gave-on-the-characters-kills",
+    "file": "src/net/realm/ownedFields.js",
+    "old": "own.seen.kills += ev.nb === 1 ? 0 : 1;",
+    "new": "own.seen.kills += 1;",
+    "tests": [
+      "test/net/eventkill_law.test.js"
+    ]
+  },
+  {
+    "name": "EVENTS-a-foe-its-page-calls-the-chief-is-the-mini-boss",
+    "file": "src/net/staffEvent/staffEventLaw.js",
+    "old": "if (kill.r === 1) return kill.t === e.b",
+    "new": "if (kill.r >= 1) return kill.t === e.b",
+    "tests": [
+      "test/net/eventkill_law.test.js",
+      "test/server/eventkills_relay.test.js"
+    ]
+  },
+  {
+    "name": "EVENTS-the-mini-boss-falls-on-any-health",
+    "file": "src/net/staffEvent/staffEventLaw.js",
+    "old": "(e.hp < 1 || kill.h >= e.hp - 1)",
+    "new": "(true)",
+    "tests": [
+      "test/net/eventkill_law.test.js"
+    ]
+  },
+  {
+    "name": "EVENTS-a-foe-of-no-kind-on-the-meter",
+    "file": "src/net/staffEvent/staffEventLaw.js",
+    "old": "kill.r === 0 && e.mt.includes(kill.t) ? 'pack'",
+    "new": "kill.r === 0 ? 'pack'",
+    "tests": [
+      "test/net/eventkill_law.test.js",
+      "test/server/eventkills_relay.test.js"
+    ]
+  },
+  {
+    "name": "EVENTS-the-meter-past-the-events-total",
+    "file": "src/net/staffEvent/staffEventLaw.js",
+    "old": "  if (led.n >= e.n) return out;",
+    "new": "  if (false) return out;",
+    "tests": [
+      "test/net/eventkill_law.test.js"
+    ]
+  },
+  {
+    "name": "EVENTS-a-staff-word-credits-under-server",
+    "file": "src/net/staffEvent/staffEventLaw.js",
+    "old": "({ ...w, n: 0, h: 0, bk: 0 })",
+    "new": "({ ...w })",
+    "tests": [
+      "test/net/eventkill_law.test.js",
+      "test/server/eventkills_relay.test.js"
+    ]
+  },
+  {
+    "name": "EVENTS-the-staff-logs-count-past-the-total",
+    "file": "server/src/staffEvents.js",
+    "old": "if (part === 'pack' && eventTally(led).n < e.n) eventTally(led).n++;",
+    "new": "if (part === 'pack') eventTally(led).n++;",
+    "tests": [
+      "test/server/eventkills_relay.test.js"
+    ]
+  },
+  {
+    "name": "EVENTS-a-raid-counts-a-foe-its-party-never-stands",
+    "file": "src/net/raid/raidLaw.js",
+    "old": "if (led.cl || !raidPartyKind(led.ty, kill.t)) return { credited: 0 };",
+    "new": "if (led.cl) return { credited: 0 };",
+    "tests": [
+      "test/net/eventkill_law.test.js",
+      "test/server/raidkills_relay.test.js"
+    ]
+  },
+  {
+    "name": "EVENTS-a-standards-raid-counts-every-death",
+    "file": "src/net/raid/raidLaw.js",
+    "old": "if (!raidDeathCounts(led, led.fd)) return { credited: 0 };",
+    "new": "if (false) return { credited: 0 };",
+    "tests": [
+      "test/net/eventkill_law.test.js"
+    ]
+  },
+  {
+    "name": "EVENTS-a-raid-word-credits-under-server",
+    "file": "src/net/raid/raidLaw.js",
+    "old": "({ ...w, n: 0, s: 0 })",
+    "new": "({ ...w })",
+    "tests": [
+      "test/net/eventkill_law.test.js",
+      "test/server/raidkills_relay.test.js"
+    ]
+  },
+  {
+    "name": "EVENTS-the-room-reads-a-raid-word-whole-under-server",
+    "file": "server/src/index.js",
+    "old": "mode === 'server' ? raidWordUnderServer(m) : m, now)",
+    "new": "m, now)",
+    "tests": [
+      "test/server/raidkills_relay.test.js"
+    ]
+  },
+  {
+    "name": "EVENTS-the-raid-logs-count-takes-a-foe-of-no-party",
+    "file": "server/src/raidKills.js",
+    "old": "else if (eventTally(led).n < led.tg && raidPartyKind(led.ty, kill.t)) logDeath(led);",
+    "new": "else if (eventTally(led).n < led.tg) logDeath(led);",
+    "tests": [
+      "test/server/raidkills_relay.test.js"
+    ]
+  },
+  {
+    "name": "EVENTS-the-raid-logs-count-past-the-target",
+    "file": "server/src/raidKills.js",
+    "old": "else if (eventTally(led).n < led.tg && raidPartyKind",
+    "new": "else if (raidPartyKind",
+    "tests": [
+      "test/server/raidkills_relay.test.js"
+    ]
+  },
+  {
+    "name": "EVENTS-a-transient-foe-asked-before-its-spawner-tags-it",
+    "file": "src/scenes/gsEventTag.js",
+    "old": "if (!f?.transient || eventTagOf(f) || waited.has(f)) return false;",
+    "new": "if (true) return false;",
+    "tests": [
+      "test/scenes/gseventtag.test.js"
+    ]
+  },
+  {
+    "name": "EVENTS-a-foe-tagged-after-its-ask-kept-untagged",
+    "file": "src/scenes/gsEventTag.js",
+    "old": "f._gsOwn === true && !f.dead && f._gsEvent != null && eventKey(f) !== f._gsEvent",
+    "new": "false",
+    "tests": [
+      "test/scenes/gseventtag.test.js"
+    ]
+  }
+]

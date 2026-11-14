@@ -132,6 +132,8 @@ test('staff event under log: the page’s word credits as it always did, the ser
   await staffEventWord(cell, ann.ws, ann.a, word(3), t0 + 2000 + EVENT_KILL_GRACE_MS);
   assert.equal(lines.length, 1, 'once an event and place');
   assert.equal(led().n, 3, 'and the page’s word is what was credited');
+  await tellEventKills(R.env, 'p1', [3, 4, 5, 6, 7, 8].map((s) => killEv(s)));
+  assert.equal(led().sk.n, EV.n, 'the server’s count, too, stops at the event’s total');
 });
 
 const ARENA2 = process.env.ARENA2_PATH;
