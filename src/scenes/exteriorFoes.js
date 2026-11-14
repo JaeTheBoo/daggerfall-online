@@ -56,6 +56,7 @@ import { validLootList } from '../systems/loot/loot.js';   // WORLD4's projectio
 import { foeHandoverFrames } from '../world/foeHandover.js';
 import { peerHanded } from '../systems/peerWord.js';   // SS3: a bound piece never rides a peer's word; HACKED-GOLD: nor a letter of credit (systems/peerWord.js)
 import { ledKind } from './gsLedHost.js';
+import { toldFall, toldQuestKill } from './gsToldHost.js';
 import { unservedBody } from '../systems/loot/serverBodies.js';
 import { createBodyLoot } from './bodyLootHost.js';   // OUTDOOR-LOOT: a foe's body is one list, taken by claims its owner judges (the block this pool wires)
 import { TAKE_WINDOW_MS } from '../net/bodyLoot.js';
@@ -697,7 +698,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
     },
     // AUDIT 58: the SetHealth(0) door, not a damage source - like
     // hurtPlayer's bypassShield it must not be mitigated.
-    zeroFoeHealth: (f) => { if (!f.dead && !f.puppet) damageFoe(f, f.entity.health, null, null, { fromPlayer: false, bypassShield: true }); },   // AUDIT WORLD6b B9   // AUDIT RENOWN1 GAME-6: SetHealth(0) is nobody's blow - it paid Renown as mine, and woke the area as my attack
+    zeroFoeHealth: (f) => { if (!f.dead && !f.puppet) damageFoe(toldQuestKill(f), f.entity.health, null, null, { fromPlayer: false, bypassShield: true }); },   // AUDIT WORLD6b B9   // AUDIT RENOWN1 GAME-6: SetHealth(0) is nobody's blow - it paid Renown as mine, and woke the area as my attack
     spellsByIndex: () => spellsByIndex?.(),
     foeSinks: (f) => foeSinks(f),
     rolls,
@@ -1018,9 +1019,10 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
       }
       return;
     }
-    // Damage this page resolved on a foe the game server holds (a shaft, a spell, a fall, a maul) is told to
-    // the server, so the health it holds follows; a blow the server rolled is landed by ledLand and tells nobody
-    if (_ledLanding !== f && damage > 0) _led?.told(f, kind, damage, striker, { fromPlayer, peer, round });
+    // Damage this page resolved on a foe the game server holds (a fall, a foe's spell, a companion's swing) goes to
+    // the server, and its copy here takes none of it: the health is the server's. A blow the server rolled is
+    // landed by ledLand and tells nobody
+    if (_ledLanding !== f && damage > 0 && _led?.told(f, kind, damage, striker, { fromPlayer, peer, round }) === true) damage = 0;
     if (fromPlayer && f.ai) {
       handleAttackFromPlayer(f, playerFeet, peer, peerId);
     }
@@ -1752,7 +1754,8 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
           audio?.play3d?.(SOUND.FallDamage, [f.ai.feet[0], f.ai.feet[1], f.ai.feet[2]], 1, { maxDistance: 16 });
           // AUDIT 62 F20: the TRANSFORM (feet + centreOffset), per the note above.
           hitEffects?.showBloodSplash(0, f.ai._centre(), null, { ...bloodHit(fdmg, f.entity), markIndex: ENEMY_BASICS[f.mobileType]?.bloodIndex ?? 0 });   // BLOOD1b: a fall bleeds by what it cost   // BLOOD1 AUDIT 3: the splash is record 0 for everyone (EnemyMotor.cs:1403-1407), the mark is the foe's own
-          damageFoe(f, fdmg, null, null, { fromPlayer: false });   // F041: a fall is nobody's attack
+          // F041: a fall is nobody's attack; on a held foe it goes to the server as a fall, checked by the drop it saw
+          damageFoe(toldFall(f), fdmg, null, null, { fromPlayer: false });
         }
       }
       // out of relevance (fresh senses, so a just-spawned foe's

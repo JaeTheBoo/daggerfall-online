@@ -171,14 +171,19 @@ test('gs dungeon led: a swing that reaches a held stand rolls nothing and goes u
   assert.deepEqual([D.led.flown(unheld, true, 'spell'), D.led.flown(theirs, true, 'spell'), D.led.flown(layout, true, 'arrow')], [false, false, false]);
   assert.deepEqual([gsLandsShaft(loose, null, isRoomFoe), gsLandsShaft(theirs, null, isRoomFoe), gsLandsShaft(unheld, GS_FOE_OWNER, isRoomFoe), gsLandsShaft(layout, GS_FOE_OWNER, isRoomFoe)], [true, true, false, true]);
   assert.equal(gsRollsFoe(loose, GS_FOE_OWNER, isRoomFoe), false, 'the server runs no brain of a held stand: its own shafts and spells are its page’s');
-  // any other damage the page resolved is told, at what the health took; nothing for a foe not held or not mine
-  D.led.told(loose, 4.4, 'melee');
+  // any other damage the page resolved is told, at what the health took, and the page lands none of it; nothing for
+  // a foe not held or not mine, which the page lands itself
+  assert.equal(D.led.told(loose, 4.4, 'melee'), true);
   assert.deepEqual(D.last('hit'), { t: 'hit', i: 5, xs: 1, kind: 'spell', dmg: 4, wy: GS_TOLD_WHY.indexOf('world') }, 'no shaft or spell of mine: named so');
   const n = D.sent.length;
-  D.led.told(loose, 0, 'melee');
-  D.led.told(unheld, 7, 'melee');
-  D.led.told(theirs, 7, 'melee');
+  assert.deepEqual([D.led.told(loose, 0, 'melee'), D.led.told(unheld, 7, 'melee'), D.led.told(theirs, 7, 'melee')], [false, false, false]);
   assert.equal(D.sent.length, n);
+  // a mate's blow relayed here is the mate's own seat's to send, and the player's own spell the server's to roll
+  assert.deepEqual([D.led.told(loose, 7, 'melee', null, { fromPlayer: true, peer: true }), D.led.told(loose, 7, 'spell', null, { fromPlayer: true })], [true, true]);
+  assert.equal(D.sent.length, n);
+  // what the copy keeps at the dungeon's damage door: none on my held stand, whatever the blow; all elsewhere
+  assert.deepEqual([D.led.kept(loose, 7, 'spell'), D.led.kept(loose, 7, 'melee', null, false), D.led.kept(unheld, 7, 'melee', null, false), D.led.kept(theirs, 7, 'spell')], [0, 0, 7, 7]);
+  assert.deepEqual(D.sent.slice(n), [{ t: 'hit', i: 5, xs: 1, kind: 'spell', dmg: 7, wy: GS_TOLD_WHY.indexOf('world') }], 'the spell is the server’s own; the world’s goes up');
 });
 
 test('gs dungeon led: a held stand’s blow at the player is asked of the server and lands as the server rolled it, a party member’s too', (t) => {
@@ -243,19 +248,20 @@ test('gs dungeon led by source: the dungeon wires each of its own doors to the m
     'const _dled = createDungeonLed(foes, (f) => (f._ownSeq ??= ++_ownSeq), damageFoe, resolveFoeMelee);',
     '_dled.step(lastPlayerFeet);',
     '(gsLandsShaft(f, _foesFrom, isRoomFoe) ? servedShaftHit : playerArrowHitFoe)(m, f, {',
-    'damage = _dled?.flown(foe, fromPlayer, kind) ? 0 : damage;',
-    '_dled?.told(foe, healthDamage, kind);',
+    'damage = _dled?.kept(foe, damage, kind, striker, fromPlayer, peer, round) ?? damage;',
+    'damageFoe(toldFall(f), dmg, null, null, { fromPlayer: false });',
+    'if (!f.dead) damageFoe(toldQuestKill(f), f.entity.health, null, null, { fromPlayer: false, bypassShield: true });',
     'if (!served && _dled?.swing(f)) return;',
     '_dled?.fell(foe);',
     'lootHooks = _dled?.windowOf(f, lootHooks) ?? lootHooks;',
   ]) {
     assert.equal(D.split(line).length - 1, 1, `the dungeon has, once: ${line}`);
   }
-  // the order at the damage door: the server's share is dropped before the shield, and what is told is what the shield left
-  const flown = D.indexOf('damage = _dled?.flown(');
+  // the order at the damage door: a held stand's copy keeps none of a blow before the shield and the landing
+  const kept = D.indexOf('damage = _dled?.kept(');
   const shield = D.indexOf('const healthDamage = bypassShield ? damage : damageShieldPool(foe.entity, damage);');
-  const told = D.indexOf('_dled?.told(foe, healthDamage, kind);');
-  assert.ok(flown > 0 && flown < shield && shield < told);
+  const lands = D.indexOf('foe.entity.health -= !bypassShield && !_whole && _sharedFoe(foe)');
+  assert.ok(kept > 0 && kept < shield && shield < lands, 'and a held stand’s copy takes none of what is told');
   // a foe's blow: after the server's own gate, before the page rolls anything
   const fn = D.slice(D.indexOf('function resolveFoeMelee('), D.indexOf('function resolveFoeMelee(') + 1500);
   assert.ok(fn.indexOf('if (!served && _dled?.swing(f)) return;') > fn.indexOf('_foesFrom === GS_FOE_OWNER) return;'));

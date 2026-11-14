@@ -103,12 +103,17 @@ export function createGsMagicHost(modes, { live, send, entity, frameOf = null })
   const given = (/** @type {any} */ spell) => ledRoom() && allyCastable(spell);
   /** The held foes each release's missile reached, by its token, until the frame that names them all goes. @type {WeakMap<object, number[]>} */
   const reached = new WeakMap();
+  /** The piece each item's release came from, by its token: its missile names the piece where it reached held foes. @type {WeakMap<object, any>} */
+  const items = new WeakMap();
+  /** The `it` part of an item's release by its token, or null for a book's. */
+  const usedOf = (/** @type {any} */ token, /** @type {any} */ spell) => (token && items.has(token) ? usedPart(entity.items, items.get(token), spell) : null);
   const landed = (/** @type {any} */ spell, /** @type {any} */ token, /** @type {number[]} */ on) => {
-    const k = bookPlace(entity.spells, spell);
+    const it = usedOf(token, spell);
+    const k = it ? 0 : bookPlace(entity.spells, spell);
     if (!on.length || k < 0 || k >= GS_BOOK_MAX) return false;
     n = (n + 1) % (GS_CAST_N_MAX + 1);
-    const sent = send({ t: 'cast', n, k, h: keyOf(spell), d: [0, 0, 1], on, ...carriedPart(spell) });
-    if (sent && token) paidFor(n, token, false);
+    const sent = send({ t: 'cast', n, h: keyOf(spell), d: [0, 0, 1], on, ...(it ? { it } : { k, ...carriedPart(spell) }) });
+    if (sent && token) paidFor(n, token, !!it);
     return sent;
   };
   /** A point of the page in the room's frame, or null while a cell or a building has no frame yet. */
@@ -124,6 +129,8 @@ export function createGsMagicHost(modes, { live, send, entity, frameOf = null })
     holds: (foe, isPuppet, spell = null) => !!foe && foe.companion == null && ((served() && foe._ownFrom == null && !!isPuppet?.(foe)) || heldFor(foe, spell)),
     // A free cast goes up only as an item's, naming its piece (`it`): no other free cast lands on a server foe.
     cast(spell, eye, dir, free, elsewhere = false, token = null, item = null) {
+      // an item's release keeps its piece: a missile the page flies names it when it reaches a held foe
+      if (token && free && item) items.set(token, item);
       if (!spell || !eye || !dir || !(served() || counted(spell) || (ledRoom() && near(spell)) || given(spell))) return false;
       const at = inRoom(eye);
       if (!at) return false;
@@ -145,10 +152,11 @@ export function createGsMagicHost(modes, { live, send, entity, frameOf = null })
       return sent;
     },
     // A missile of the player's, or its blast, reached a held foe in a cell or a building, where only the page has
-    // the ground it flies over: the server lands it there. One frame names every foe a release reached.
+    // the ground it flies over: the server lands it there. One frame names every foe a release reached. An item's
+    // missile names its piece, so the server casts the piece's own spell.
     land(spell, foe, token = null) {
       const far = spell?.rangeType === 2 || spell?.rangeType === 4;
-      if (!ledRoom() || !far || !ledHeld(foe) || !Number.isInteger(foe._gs) || bookPlace(entity.spells, spell) < 0) return false;
+      if (!ledRoom() || !far || !ledHeld(foe) || !Number.isInteger(foe._gs) || (!usedOf(token, spell) && bookPlace(entity.spells, spell) < 0)) return false;
       // a missile of gifts was told as it left, for the mates it reaches: it is not told again, and lands on no foe
       if (token?.served != null) return true;
       if (!token) return landed(spell, null, [foe._gs]);

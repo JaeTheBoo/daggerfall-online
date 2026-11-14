@@ -197,6 +197,10 @@ export function readGsHit(/** @type {any} */ frame) {
   // why the page tells its own number, where it names a reason (GS_TOLD_WHY)
   if (frame.wy != null && !(count(frame.wy) && frame.wy < GS_TOLD_WHY.length)) return null;
   if (frame.wy != null) Object.assign(number, { wy: GS_TOLD_WHY[frame.wy] });
+  // the proof a told number names, which the server checks it by (game-server/src/ledTold.js): a fall, a quest's kill
+  if ([frame.fl, frame.qk].some((v) => v != null && v !== 1)) return null;
+  if (frame.fl === 1) Object.assign(number, { fl: /** @type {1} */ (1) });
+  if (frame.qk === 1) Object.assign(number, { qk: /** @type {1} */ (1) });
   return { i: frame.i, kind, dmg: Math.min(GS_HIT_DMG_MAX, frame.dmg ?? 0), ...(frame.xs === 1 ? { xs: /** @type {true} */ (true) } : {}), ...number };
 }
 
@@ -641,6 +645,8 @@ function readUsed(/** @type {any} */ part) {
 
 /** A `cast` frame as the server takes it, or null for anything malformed. @returns {GsCast|null} */
 export function readGsCast(/** @type {any} */ frame) {
+  // an item's missile its page flew where the server has no ground names the held foes it reached, as a book's does
+  if (frame?.it != null && frame.on != null) return readItemReached(frame);
   if (!frame || !count(frame.n) || frame.n > GS_CAST_N_MAX || !uint32(frame.h)) return null;
   const it = frame.it == null ? null : readUsed(frame.it);
   if (frame.it != null && (!it || frame.k != null || frame.s != null || frame.m != null)) return null;
@@ -671,6 +677,20 @@ export function readGsCast(/** @type {any} */ frame) {
   if (frame.rz === 1) cast.rz = true;
   if (on != null) cast.on = on.slice();
   return cast;
+}
+
+/**
+ * A `cast` frame of an item's missile that reached held foes (`it` with `on`), or null. It is read as a book's cast
+ * is, then names its piece in the book place's stead: the server finds the spell on the piece, never in the book.
+ * @returns {GsCast|null}
+ */
+function readItemReached(/** @type {any} */ frame) {
+  const it = readUsed(frame.it);
+  if (!it || frame.k != null || frame.s != null || frame.m != null) return null;
+  const read = readGsCast({ ...frame, it: undefined, k: 0 });
+  if (!read) return null;
+  const { k: _place, ...cast } = read;
+  return { ...cast, it };
 }
 
 /** The paths whose signature rider lands a bundle on its caster (arcanePowers.js riderBundle), as a `gain` names one. */

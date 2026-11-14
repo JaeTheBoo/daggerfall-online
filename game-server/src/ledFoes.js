@@ -9,6 +9,7 @@ import { entityIsParalyzed } from '../../src/systems/effects.js';
 import { resetMeleeTimer } from '../../src/characters/enemy/enemyAttack.js';
 import { revenantDown } from './ledRevenant.js';
 import { unveil } from './seatConceal.js';
+import { noteLedHeight, toldUnderRefuse } from './ledTold.js';
 
 /** How far from its asker's body a led foe may be stood, in metres: a camp at the edge of sight. */
 export const LED_STAND_M = 250;
@@ -34,8 +35,7 @@ export const LED_CLOCK_GRACE_MS = 2500;
 export const LED_REPORT_MAX = 16;
 /**
  * GS_DECLARED: what a page's own number on a led foe meets. `log`: it stands, and the log names each with its kind.
- * `refuse`: one that names no reason (gsWire.js GS_TOLD_WHY) is the seat's own shaft or spell, which the server rolls
- * itself from its `shot` and its `cast`, so it is refused; one with a reason stands, as in `log`.
+ * `refuse`: it stands only where the server backs it with what it holds itself, whatever reason it names (ledTold.js).
  */
 export const DECLARED_MODES = Object.freeze(['log', 'refuse']);
 let declared = 'log';
@@ -73,6 +73,7 @@ export function ledMoved(room, seat, list, nowMs) {
     if (r.y != null) f.ai.yaw = r.y;
     f.ai.moving = far > 0.05;
     f.ledAt = nowMs;
+    noteLedHeight(f, nowMs);
     moved++;
   }
   return moved;
@@ -81,13 +82,14 @@ export function ledMoved(room, seat, list, nowMs) {
 /**
  * A blow on a led foe that is no melee blow: a number its page resolved and told (gsLedHost.js told), with why where
  * it is no shaft or spell of the seat's own (`wy`). Each is logged with its kind. One that names a reason is taken as
- * told, to the wire's bound and the seat's blow rate, and counted on the seat for its leave line: the server rolls
- * no fall, round, relayed or other foe's blow yet. One that names none is the seat's own shaft or spell, which the
- * server rolls itself (`shot` `on`, `cast` `on`): GS_DECLARED=refuse refuses it. Answers the damage that landed, or null.
+ * told, to the wire's bound and the seat's blow rate, and counted on the seat for its leave line. One that names none
+ * is the seat's own shaft or spell, which the server rolls itself (`shot` `on`, `cast` `on`). Under GS_DECLARED=refuse
+ * each stands only where the server backs it (ledTold.js toldUnderRefuse). Answers the damage that landed, or null.
  * @param {any} room the room's foes @param {any} f @param {any} seat @param {any} s the seat's tally @param {{ kind: string, dmg: number, wy?: string }} hit @param {number} nowMs
  */
 export function ledDeclared(room, f, seat, s, hit, nowMs) {
   if (!take(s.bank, nowMs, HIT_HZ_MAX, HIT_HZ_MAX)) return room._refuse(s);
+  if (declared === 'refuse') return toldUnderRefuse(room, f, seat, s, hit, nowMs);
   const own = hit.wy == null;
   const refused = own && declared === 'refuse';
   room.log?.(`declared: ${seat.name ?? '?'} in ${room.key} told ${hit.dmg} on led foe ${f.i} as ${own ? `its own ${hit.kind}` : `${hit.kind} (${hit.wy})`}: ${refused ? 'refused' : 'stands'}`);

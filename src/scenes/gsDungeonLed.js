@@ -7,6 +7,7 @@
 import { ledDoorOf, LED_NUMBERS, ledDeathBlow } from '../systems/ledDoor.js';
 import { ledKind } from './gsLedHost.js';
 import { unservedBody } from '../systems/loot/serverBodies.js';
+import { toldCause } from './gsToldHost.js';
 
 /** A foe's ask number from its number on the dungeon's own lane: the same on its owner's page and on a puppet's. */
 export const dungeonLedNumber = (seq) => (seq % LED_NUMBERS) + 1;
@@ -62,8 +63,23 @@ export function createDungeonLed(foes, numberOf, damageFoe, resolveFoeMelee) {
       foes.find((f) => f && f._ownFrom === owner && Number.isInteger(f._ownI) && dungeonLedNumber(f._ownI) === n && !!f.dead === dead) ?? null,
   };
 
+  /** Whether damage on `f` is the server's to land: a player's shaft or spell on my own held foe. The server
+   *  flies every shaft and lands every cast of a dungeon it runs, so this page's own landing takes no health. */
+  const flown = (f, fromPlayer, kind) => !!fromPlayer && (kind === 'arrow' || kind === 'spell') && mine(f);
+  /** Any other damage this page resolved on my own held foe (a fall, another foe's blow, a companion's swing, a
+   *  quest's kill): it goes up as gsToldHost.js says, with the door's word of the blow (`how`), and this page lands
+   *  none of it. Answers whether the foe is my held one, so lands nothing here. */
+  const told = (f, taken, kind, striker = null, how = null) => {
+    const cause = toldCause(f);
+    return taken > 0 && mine(f) && door.told(f, kind, taken, striker, { ...how, cause }) === true;
+  };
+
   return {
     pool,
+    /** The damage this page's copy of `f` takes of a blow it resolved, by the door's own words of it: none on my
+     *  held foe, whose numbers are all the server's. */
+    kept: (f, damage, kind, striker = null, fromPlayer = true, peer = false, round = false) =>
+      flown(f, fromPlayer, kind) || told(f, damage, kind, striker, { fromPlayer, peer, round }) ? 0 : damage,
     /** Each frame of the dungeon: its pool is stepping, and this is where the player stands. */
     step(playerFeet = null) {
       if (playerFeet) feet = playerFeet;
@@ -71,14 +87,8 @@ export function createDungeonLed(foes, numberOf, damageFoe, resolveFoeMelee) {
     },
     /** Whether the server holds `f`. */
     held: (f) => door?.held(f) === true,
-    /** Whether damage on `f` is the server's to land: a player's shaft or spell on my own held foe. The server
-     *  flies every shaft and lands every cast of a dungeon it runs, so this page's own landing takes no health. */
-    flown: (f, fromPlayer, kind) => !!fromPlayer && (kind === 'arrow' || kind === 'spell') && mine(f),
-    /** Any other damage this page resolved on my own held foe (a fall, another foe's maul, a companion's blow, a
-     *  move the page judged), once its shield took its share: the server is told, so the health it holds follows. */
-    told(f, taken, kind) {
-      if (taken > 0 && mine(f)) door.told(f, kind, taken);
-    },
+    flown,
+    told,
     /** A held foe's blow at my player came due: the server is asked to roll it. Answers whether it was asked. */
     swing: (f) => door?.swing(f) === true,
     /**

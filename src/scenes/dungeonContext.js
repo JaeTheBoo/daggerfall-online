@@ -153,6 +153,7 @@ import { servedRoll } from './gsFoesHost.js';
 import { castOneShot } from './gsMagicHost.js';
 import { foeShaftOnPlayer, gsRollsFoe, gsLandsShaft, drawnShaftStops } from './foeShaft.js';
 import { servedSwings, servedSwingHeld, servedShaftHit } from './gsBlowHost.js';
+import { toldFall, toldQuestKill } from './gsToldHost.js';
 import { createDungeonLed } from './gsDungeonLed.js';
 import { tellPlayerShot } from './gsShots.js';
 import { seededRolls, isRoomWord, roomEmptied } from '../systems/roomLoot.js';   // PARTY-LOOT: a room's container is one base list for everyone, and a bonus of each player's own; the host grants a take of it
@@ -2235,7 +2236,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     // AUDIT 58: this is the SetHealth(0) door, not a damage source -
     // like hurtPlayer's bypassShield it must not be mitigated, or a
     // quest that removes a foe would be eaten by its own Shield.
-    zeroFoeHealth: (f) => { if (!f.dead) damageFoe(f, f.entity.health, null, null, { fromPlayer: false, bypassShield: true }); },   // AUDIT RENOWN1 GAME-6: SetHealth(0) is nobody's blow - it paid Renown as mine, and woke the area as my attack
+    zeroFoeHealth: (f) => { if (!f.dead) damageFoe(toldQuestKill(f), f.entity.health, null, null, { fromPlayer: false, bypassShield: true }); },   // AUDIT RENOWN1 GAME-6: SetHealth(0) is nobody's blow - it paid Renown as mine, and woke the area as my attack
     spellsByIndex: () => spellsByIndex,
     foeSinks: (f) => foeSinks(f),
     rolls: Math.random,
@@ -6825,9 +6826,8 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     // HandleAttackFromSource runs after it unconditionally (:630), so
     // a fully absorbed blow still knocks back and still turns the foe.
     damage = bossTakeAt(foe.entity, damage, _whole || bypassShield, bossClockS(), (l) => hudText.add(l), () => foeTitle(foe.entity, enemyDisplayName(foe.mobileType)) ?? '', { blow: fromPlayer || striker != null || kind !== 'melee', mine: fromPlayer });   // AUDIT WORLD-EVENTS L2-5 / L2-10   // BOSS-TRAITS: its curb, its ward, its wrath - where its health is
-    damage = _dled?.flown(foe, fromPlayer, kind) ? 0 : damage;   // a shaft or a spell on a foe the game server holds: the server flew it, and its verdict lands it
+    damage = _dled?.kept(foe, damage, kind, striker, fromPlayer, peer, round) ?? damage;   // a foe the game server holds takes only the server's numbers: this page's goes to the server
     const healthDamage = bypassShield ? damage : damageShieldPool(foe.entity, damage);
-    _dled?.told(foe, healthDamage, kind);   // any other damage this page resolved on such a foe: the health the server holds follows
     // AUDIT PSCALE1 (Mac: "Whoever fights it"): every player's blow names a fighter - mine, and a joiner's through
     // applyHit - here where the host hears them all
     if (fromPlayer) noteFighter(foe, peer ? peerId : PARTY_ME, performance.now());
@@ -7750,7 +7750,8 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
           audio.play3d(SOUND.FallDamage, [f.ai.feet[0], f.ai.feet[1], f.ai.feet[2]], 1, { maxDistance: 16 });
           // AUDIT 62 F20: the TRANSFORM (feet + centreOffset), per the note above.
           hitEffects?.showBloodSplash(0, f.ai._centre(), null, { ...bloodHit(dmg, f.entity), markIndex: ENEMY_BASICS[f.mobileType]?.bloodIndex ?? 0 });   // BLOOD1b: a fall bleeds by what it cost, like any other blow   // BLOOD1 AUDIT 3: the SPLASH is record 0 for everyone (EnemyMotor.cs:1403-1407's own literal), the MARK is the foe's own - a skeleton's fall stains nothing
-          damageFoe(f, dmg, null, null, { fromPlayer: false });   // F041: a fall is nobody's attack
+          // F041: a fall is nobody's attack; on a held loose stand it goes to the server as a fall, checked by the drop it saw
+          damageFoe(toldFall(f), dmg, null, null, { fromPlayer: false });
         }
       }
       // E-slice: EnemySenses:533-535 - a foe with the player IN SIGHT

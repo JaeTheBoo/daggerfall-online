@@ -1,13 +1,14 @@
 // A page's own number on a held foe (game-server/src/ledFoes.js ledDeclared): the page names why it tells one that is
-// no shaft or spell of its player's (net/gsWire.js GS_TOLD_WHY, gsToldWhy), and GS_DECLARED says what one that names
-// no reason meets: `log`, it stands and is logged with its kind; `refuse`, it is refused, since the server rolls the
-// seat's own shafts and spells itself. Its plumbing: the start's word, a worker's setup, and the beta stack's step.
+// no shaft or spell of its player's (net/gsWire.js GS_TOLD_WHY, gsToldWhy), and GS_DECLARED says what a told number
+// meets: `log`, it stands and is logged with its kind; `refuse`, it stands only where the server backs it with what it
+// holds itself (game-server/src/ledTold.js). Its plumbing: the start's word, a worker's setup, and the beta stack's step.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { readGsHit, GS_TOLD_WHY, gsToldWhy, gsToldWhyPart } from '../../src/net/gsWire.js';
 import { ledDeclared, setDeclared, DECLARED_MODES } from '../../game-server/src/ledFoes.js';
 import { declaredFromEnv } from '../../game-server/src/gameServer.js';
+import { noteLedHeight, ledDropSeen, fallDamage, FALL_SEEN_MS } from '../../game-server/src/ledTold.js';
 
 test('declared: the page names why it tells a number that is no shaft or spell of its player’s own, and the wire reads it', () => {
   const striker = { entity: {} };
@@ -37,10 +38,10 @@ function roomOf() {
 }
 const tally = () => ({ bank: { n: 100, at: 0 }, landed: 0 });
 
-test('declared: under log every number stands and is logged with its kind; under refuse the seat’s own shaft or spell is refused, and a number with a reason stands', (t) => {
+test('declared: under log every number stands and is logged with its kind; under refuse a number stands only where the server backs it, whatever reason it names', (t) => {
   t.after(() => setDeclared('log'));
-  const seat = { name: 'Mirelle' };
-  const f = { i: 3, led: true };
+  const seat = { name: 'Mirelle', account: 'acct-1' };
+  const f = { i: 3, led: true, ai: { feet: [0, 0, 0] }, entity: { health: 40 } };
   assert.deepEqual(DECLARED_MODES, ['log', 'refuse']);
   assert.equal(setDeclared(undefined), 'log', 'unset is log');
   let room = roomOf();
@@ -54,9 +55,48 @@ test('declared: under log every number stands and is logged with its kind; under
   s = tally();
   assert.equal(ledDeclared(room, f, seat, s, { kind: 'spell', dmg: 20 }, 1000), null, 'its own spell');
   assert.equal(ledDeclared(room, f, seat, s, { kind: 'arrow', dmg: 9 }, 1001), null, 'its own shaft');
-  for (const wy of GS_TOLD_WHY) assert.equal(ledDeclared(room, f, seat, s, { kind: 'spell', dmg: 2, wy }, 1002), 2, wy);
-  assert.deepEqual([s.refused, s.declared, room.landed], [2, 2 * GS_TOLD_WHY.length, GS_TOLD_WHY.map(() => 2)]);
+  for (const wy of GS_TOLD_WHY) assert.equal(ledDeclared(room, f, seat, s, { kind: 'spell', dmg: 2, wy }, 1002), null, wy);
+  assert.deepEqual([s.refused, s.declared, room.landed], [2 + GS_TOLD_WHY.length, undefined, []]);
   assert.equal(room.lines[0], 'declared: Mirelle in world:12,27 told 20 on led foe 3 as its own spell: refused');
+  assert.equal(room.lines[2], 'declared: Mirelle in world:12,27 told 2 on led foe 3 as spell (round): refused');
+});
+
+test('declared: under refuse a fall stands as the drop the server saw, never more than told, and spends it; a quest’s kill stands on its own asker’s quest foe', (t) => {
+  t.after(() => setDeclared('log'));
+  setDeclared('refuse');
+  const seat = { name: 'Mirelle', account: 'acct-1' };
+  const f = { i: 3, led: true, ai: { feet: [0, 12, 0] }, entity: { health: 40 } };
+  const room = roomOf();
+  const s = tally();
+  noteLedHeight(f, 1000);
+  f.ai.feet[1] = 2;
+  noteLedHeight(f, 1500);
+  assert.equal(ledDropSeen(f, 1500), 10);
+  assert.equal(fallDamage(10), 25);
+  assert.equal(ledDeclared(room, f, seat, s, { kind: 'spell', dmg: 30, wy: 'world', fl: 1 }, 1600), 25, 'the fall the server saw');
+  assert.equal(ledDeclared(room, f, seat, s, { kind: 'spell', dmg: 30, wy: 'world', fl: 1 }, 1700), null, 'the drop is spent');
+  f.ai.feet[1] = 12;
+  noteLedHeight(f, 2000);
+  f.ai.feet[1] = 2;
+  noteLedHeight(f, 2400);
+  assert.equal(ledDeclared(room, f, seat, s, { kind: 'spell', dmg: 6, wy: 'world', fl: 1 }, 2500), 6, 'a smaller fall told is taken at its word');
+  f.ai.feet[1] = 12;
+  noteLedHeight(f, 3000);
+  f.ai.feet[1] = 2;
+  noteLedHeight(f, 3100);
+  assert.equal(ledDeclared(room, f, seat, s, { kind: 'spell', dmg: 25, wy: 'world', fl: 1 }, 3100 + FALL_SEEN_MS + 1), null, 'a drop past the window is not seen');
+  assert.equal(ledDeclared(room, f, seat, s, { kind: 'spell', dmg: 25, wy: 'foe', fl: 1 }, 3200), null, 'a fall is the world’s');
+  assert.equal(ledDeclared(room, f, seat, s, { kind: 'spell', dmg: 40, wy: 'world', qk: 1 }, 3300), null, 'no quest foe');
+  Object.assign(f, { quest: true, asker: 'acct-2' });
+  assert.equal(ledDeclared(room, f, seat, s, { kind: 'spell', dmg: 40, wy: 'world', qk: 1 }, 3400), null, 'another account’s quest');
+  f.asker = 'acct-1';
+  assert.equal(ledDeclared(room, f, seat, s, { kind: 'spell', dmg: 1, wy: 'world', qk: 1 }, 3500), 40, 'its own quest’s kill takes the whole health');
+  assert.deepEqual(room.landed, [25, 6, 40]);
+  assert.ok(room.lines.includes('declared: Mirelle in world:12,27 told 30 on led foe 3 as spell (world): stands as the fall it saw, 25'));
+  assert.ok(room.lines.includes('declared: Mirelle in world:12,27 told 1 on led foe 3 as spell (world): stands as its quest’s kill'));
+  for (const bad of [{ fl: 2 }, { qk: 0 }, { fl: true }]) assert.equal(readGsHit({ t: 'hit', i: 2, xs: 1, kind: 'spell', dmg: 4, wy: 3, ...bad }), null, JSON.stringify(bad));
+  assert.deepEqual(readGsHit({ t: 'hit', i: 2, xs: 1, kind: 'spell', dmg: 4, wy: 3, fl: 1 }).fl, 1);
+  assert.deepEqual(readGsHit({ t: 'hit', i: 2, xs: 1, kind: 'spell', dmg: 4, wy: 3, qk: 1 }).qk, 1);
 });
 
 test('declared: only the seat’s own number ends its concealments, its shaft or spell or its own blow of another kind; a round, a mate’s, a foe’s and the world’s end nothing', () => {

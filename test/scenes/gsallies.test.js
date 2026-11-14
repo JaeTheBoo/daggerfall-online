@@ -234,10 +234,11 @@ test('gs allies: a blow with a side the server does not hold is the page’s own
   const loose = await pool.spawnFoe(0, [112, 0, 210], { feetGiven: true, allied: true, eliteFoe: false });
   S.host.stood({ t: 'stood', n: ledNumberOf(loose), no: 1 });
   assert.equal(S.host.door.held(loose), false);
-  // an ally the server does not hold strikes a held foe: the page rolls it and tells the damage, as it did
+  // an ally the server does not hold strikes a held foe: the page rolls it and tells the damage, and its copy takes
+  // none of it: the health is the server's records'
   armBlow(loose, rat);
   S.step();
-  assert.deepEqual([S.count('swing'), S.rolls.length, rat.entity.health], [0, 1, 54]);
+  assert.deepEqual([S.count('swing'), S.rolls.length, rat.entity.health], [0, 1, 60]);
   assert.deepEqual(S.last('hit'), { t: 'hit', i: 2, xs: 1, kind: 'spell', dmg: 6, wy: GS_TOLD_WHY.indexOf('foe') }, 'another foe’s blow, named so');
   // a held foe strikes one the server does not hold: the page's own roll, told to nobody
   const before = loose.entity.health;
@@ -246,8 +247,8 @@ test('gs allies: a blow with a side the server does not hold is the page’s own
   assert.deepEqual([S.count('swing'), S.rolls.length, loose.entity.health, S.count('hit')], [0, 2, before - 6, 1]);
   // damage a pool resolved on a held foe by a held foe's hand is never told: that blow is the server's
   pool.damageFoe(rat, 2, null, null, { fromPlayer: false, striker: ally });
-  assert.deepEqual([S.count('hit'), rat.entity.health], [1, 52]);
-  assert.equal(S.host.door.told(rat, 'melee', 5, ally), false);
+  assert.deepEqual([S.count('hit'), rat.entity.health], [1, 60]);
+  assert.equal(S.host.door.told(rat, 'melee', 5, ally), true, 'the pool lands none of it either');
   assert.equal(S.count('hit'), 1);
   assert.ok(S.host.door.told(rat, 'melee', 5, loose), 'another foe’s is, while the server does not hold it');
   assert.ok(S.host.door.told(rat, 'melee', 5), 'and a fall’s');
@@ -310,7 +311,7 @@ test('gs allies: a held watchman’s blow at a held foe of the other pool is ask
   assert.deepEqual([g.entity.health, S.rolls.length, S.count('hit')], [57, 0, 0]);
   // damage the watch's pool resolved on him by a held foe's hand is never told
   guards.hurtGuard(g, 2, null, null, { fromPlayer: false, striker: rat });
-  assert.deepEqual([S.count('hit'), g.entity.health], [0, 55]);
+  assert.deepEqual([S.count('hit'), g.entity.health], [0, 57]);
   guards.hurtGuard(g, 2, null, null, { fromPlayer: false });
   assert.equal(S.count('hit'), 1, 'a fall is');
   // his blow at me is still asked as a blow at its seat

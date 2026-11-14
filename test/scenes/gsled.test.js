@@ -10,11 +10,12 @@ import { createCityGuards } from '../../src/scenes/cityGuards.js';
 import { PLAYER_TARGET } from '../../src/characters/enemy/enemyTargets.js';
 import { createGsLedHost, ledEligible, ledKind, ledMarks, ledNumberOf, ledWatchNumberOf, LED_NUMBERS, LED_REPORT_MS, LED_ASK_AGAIN_MS } from '../../src/scenes/gsLedHost.js';
 import { _resetServedSwings } from '../../src/scenes/gsBlowHost.js';
+import { toldFall } from '../../src/scenes/gsToldHost.js';
 import { ledDoorOf, setLedHost } from '../../src/systems/ledDoor.js';
 import { audio } from '../../src/systems/audio.js';
 import { setPlayerAttackHook } from '../../src/combat/formulas.js';
 import { SKILLS } from '../../src/systems/skills.js';
-import { GS_LED_MAX, GS_STAND_NUMBER_MAX, GS_LINGER, spellKey } from '../../src/net/gsWire.js';
+import { GS_LED_MAX, GS_STAND_NUMBER_MAX, GS_LINGER, spellKey, readGsCast } from '../../src/net/gsWire.js';
 import { createGsMagicHost } from '../../src/scenes/gsMagicHost.js';
 import { servedCasts } from '../../src/systems/servedCasts.js';
 import { entityIsParalyzed } from '../../src/systems/effects.js';
@@ -243,16 +244,20 @@ test('gs led: a held foe\'s blow at me is asked of the server and lands as the s
   pool.resolvePlayerHit(weapon, eye, [1, 0, 0], me, () => true, () => {});
   S.host.blow({ t: 'blow', i: 1, xs: 1, d: 0, q: S.last('hit').q });
   assert.equal(rat.entity.health, 24);
-  // a shaft or a spell this page resolved lands here and is told to the server, so its count follows
+  // a shaft or a spell of mine this page resolved lands nothing here and tells nothing: the server rolls it from its `shot` and its `cast`
+  const before = S.sent.length;
   pool.damageFoe(rat, 4, me, null, { kind: 'arrow' });
-  assert.equal(rat.entity.health, 20);
-  assert.deepEqual(S.last('hit'), { t: 'hit', i: 1, xs: 1, kind: 'arrow', dmg: 4 });
-  // the server's verdict on that number names no swing, shaft or cast of its own roll: it landed here already
-  assert.equal(S.host.blow({ t: 'blow', i: 1, xs: 1, d: 4 }), true);
-  assert.equal(rat.entity.health, 20, 'a told number lands once');
+  pool.damageFoe(rat, 4, me, null, { kind: 'spell' });
+  assert.deepEqual([rat.entity.health, S.sent.length], [24, before]);
+  // its fall is told with its proof, where it came down first, and lands nothing here either
+  rat.ai.feet = [110, -3, 210];
+  toldFall(rat);
+  pool.damageFoe(rat, 4, null, null, { fromPlayer: false });
+  assert.deepEqual(S.sent.slice(before), [{ t: 'led', f: [[1, 10, -3, 10, rat.ai.yaw ?? 0]] }, { t: 'hit', i: 1, xs: 1, kind: 'spell', dmg: 4, wy: 3, fl: 1 }]);
+  assert.equal(rat.entity.health, 24, 'its health is the server\'s to move');
   // the server's health is never raised by the stream, and a death it calls is a death here
   S.host.foes({ x: [{ i: 1, h: 26, d: 0 }] });
-  assert.equal(rat.entity.health, 20, 'a record from before my shaft raises nothing');
+  assert.equal(rat.entity.health, 24, 'a record from before raises nothing');
   S.host.foes({ x: [{ i: 1, h: 11, d: 0 }] });
   assert.equal(rat.entity.health, 11, 'another player\'s blow, by the server\'s word');
   S.host.foes({ x: [{ i: 1, h: 0, d: 1 }] });
@@ -290,10 +295,10 @@ test('gs led: another player\'s held foe is my puppet of it: my swing goes to th
   pool.resolvePlayerHit(weaponOver([puppet], 5), [110, 1.6, 210], [1, 0, 0], me, () => true, () => {});
   assert.deepEqual([S.last('hit').i, S.last('hit').kind], [2, 'melee']);
   assert.deepEqual(hits, [], 'no blow went to the owner\'s page');
-  // a spell of mine on it is told to the server too
+  // a spell of mine on it is the server's to land from my `cast`: nothing goes up here, to the server or its owner
+  const sent = S.sent.length;
   pool.damageFoe(puppet, 3, me, null, { kind: 'spell' });
-  assert.deepEqual(S.last('hit'), { t: 'hit', i: 2, xs: 1, kind: 'spell', dmg: 3 });
-  assert.deepEqual(hits, []);
+  assert.deepEqual([S.sent.length, hits], [sent, []]);
   // its health is its owner's stream's, never the server's frame's
   S.host.foes({ x: [{ i: 2, h: 1, d: 1 }] });
   assert.equal(puppet.dead, false);
@@ -372,9 +377,13 @@ test('gs led: a watchman is held as an encounter\'s foe is: asked in the watch\'
   assert.equal(g.entity.health, 40);
   S.host.blow({ t: 'blow', i: 4, xs: 1, d: 5, q: hit.q });
   assert.equal(g.entity.health, 35);
-  // a spell of mine on him is told; a death the server calls is his death here
+  // a spell of mine on him is the server's to land from my `cast`; another foe's blow goes up told, as the world's
+  const sent = S.sent.length;
   guards.hurtGuard(g, 4, me, null, { kind: 'spell' });
-  assert.deepEqual([g.entity.health, S.last('hit')], [31, { t: 'hit', i: 4, xs: 1, kind: 'spell', dmg: 4 }]);
+  assert.deepEqual([g.entity.health, S.sent.length], [35, sent]);
+  guards.hurtGuard(g, 4, null, null, { kind: 'melee', fromPlayer: false });
+  assert.deepEqual([g.entity.health, S.last('hit')], [35, { t: 'hit', i: 4, xs: 1, kind: 'spell', dmg: 4, wy: 3 }]);
+  // a death the server calls is his death here
   S.host.foes({ x: [{ i: 4, h: 0, d: 1 }] });
   assert.equal(g.dead, true);
 });
@@ -662,4 +671,46 @@ test('gs led: a missile of mine that reaches held foes in a building is told to 
   setLedHost(null);
   await Promise.resolve();
   assert.equal(casts().length, 3);
+});
+
+test('gs led: an item’s missile that reaches a held foe names its piece and no book place, and the server casts the piece’s spell; a free missile with no piece lands nothing there', async (t) => {
+  const pe = playerEntity();
+  const shock = { ...madeSpell('Shock', 2), index: 21, custom: false };
+  const wand = { group: 'Jewellery', name: 'Wand', uid: '00ff00ff00ff00ff' };
+  const stick = { group: 'Jewellery', name: 'Stick' };
+  pe.spells = [];
+  pe.items = [stick, wand];
+  const pool = createExteriorFoes(poolRig({ playerEntity: pe }));
+  const S = served(pool, t, pe);
+  const magic = createGsMagicHost(S.modes, { live: () => true, send: (f) => S.sent.push(f) > 0, entity: pe, frameOf: () => ({ at: AT, turn: null }) });
+  t.after(() => magic.stop());
+  S.host.welcome(true, ROOM);
+  S.step(0);
+  const rat = await pool.spawnFoe(0, [110, 0, 210], { feetGiven: true, yaw: Math.PI / 2 });
+  S.host.stood({ t: 'stood', n: S.last('stand').n, i: 1 });
+  S.host.foes({ x: [{ i: 1, ld: 1, an: ledNumberOf(rat), ao: ME, h: 30, k: 30, d: 0 }] });
+  const door = servedCasts();
+  const casts = () => S.sent.filter((f) => f.t === 'cast');
+  const eye = [111, 1.6, 211];
+  // the release flies on the page: it sends nothing yet, and keeps its piece for the landing
+  const used = {};
+  assert.equal(door.cast(shock, eye, [0, 0, 1], true, false, used, wand), false);
+  assert.equal(door.land(shock, rat, used), true);
+  await Promise.resolve();
+  const sent = casts().at(-1);
+  assert.deepEqual([sent.on, sent.it, sent.k, sent.s, sent.m], [[1], { u: wand.uid, s: 21 }, undefined, undefined, undefined]);
+  const read = readGsCast(sent);
+  assert.deepEqual([read.on, read.it, read.k], [[1], { u: wand.uid, s: 21 }, undefined], 'the server reads it as an item’s cast that reached its foes');
+  // a piece with no id is named by its place in the pack
+  const plain = {};
+  door.cast(shock, eye, [0, 0, 1], true, false, plain, stick);
+  door.land(shock, rat, plain);
+  await Promise.resolve();
+  assert.deepEqual(casts().at(-1).it, { p: 0, s: 21 });
+  // a free missile with no piece, and a spell the book does not hold, land nothing on a held foe
+  assert.equal(door.land(shock, rat, { cost: 0 }), false);
+  assert.equal(casts().length, 2);
+  // a frame that names a piece and a book place, or a made spell, is malformed
+  for (const bad of [{ k: 0 }, { s: 21 }, { m: { r: 2, e: 4, f: [] } }]) assert.equal(readGsCast({ ...sent, ...bad }), null, JSON.stringify(bad));
+  assert.equal(readGsCast({ ...sent, it: { u: 'nope', s: 21 } }), null, 'nor a piece the wire cannot read');
 });
