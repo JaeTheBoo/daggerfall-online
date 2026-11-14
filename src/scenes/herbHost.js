@@ -100,20 +100,24 @@ const PLANT_SIZE = Object.freeze({ w: 0.9, h: 0.9 });
 /**
  * A patch's plants as the Sickle takes them: each its offset from the act's centre (`lift` over the patch's point) and
  * its index among the patch's flats, `[dx, dy, dz, i]`, the nearest the eye first.
- * @param {any} patch @param {number[]} eye @param {number[]} c @param {number} [lift]
+ * @param {any} patch @param {number[]} eye @param {number[]} centre @param {number} [lift]
  */
-export function plantsOf(patch, eye, c, lift = 0.3) {
+export function plantsOf(patch, eye, centre, lift = 0.3) {
   const [x0, , z0] = patch.local;
   return patchFlats(patch)
     .map(([x, , z], i) => [x - x0, -lift, z - z0, i])
-    .sort((a, b) => Math.hypot(c[0] + a[0] - eye[0], c[2] + a[2] - eye[2]) - Math.hypot(c[0] + b[0] - eye[0], c[2] + b[2] - eye[2]));
+    .sort(
+      (a, b) =>
+        Math.hypot(centre[0] + a[0] - eye[0], centre[2] + a[2] - eye[2]) -
+        Math.hypot(centre[0] + b[0] - eye[0], centre[2] + b[2] - eye[2]),
+    );
 }
 
 /** The Sickle's mark on the plant it reaps: up its stems, as wide as they are. */
 export function reapMark(a, plant) {
-  const o = a.marks?.[plant];
+  const mark = a.marks?.[plant];
   const size = a.plantSize ?? PLANT_SIZE;
-  const at = o ? markAt(a.world, o) : null;
+  const at = mark ? markAt(a.world, mark) : null;
   return at ? { at: [at[0], at[1] + size.h * REAP_AT.up, at[2]], r: size.w * REAP_AT.across } : null;
 }
 
@@ -198,7 +202,7 @@ export function patchPlan({
 }
 
 /** The Sickle in the hand for the steady hand's length (FORAGE0 14.2): DFU's own Tanto, its idle frame. */
-export const SICKLE_HAND = Object.freeze({ group: 'Weapons', templateIndex: 114, material: 0, tool: 'sickle' });   // the tanto's, till the Sickle's own frames are in (combat/toolForge.js)
+export const SICKLE_HAND = Object.freeze({ group: 'Weapons', templateIndex: 114, material: 0, tool: 'sickle' }); // the tanto's, till the Sickle's own frames are in (combat/toolForge.js)
 
 /** Rain wets the herbs: rain or thunder falling on the player (systems/weather/weatherSim.js fallingWeather: the street's
  *  word, never the sim's over a dry spell) spreads a careless foot's harm among the plants (HERB_ACT.wet). */
@@ -319,11 +323,11 @@ export function herbKind({ book, renderer = null, getTexture = null, uploadRecor
     tools: Object.freeze([FT.Sickle, FT.Basket]), // TOOL-USE
     cuts: true, // the Sickle's plants come down as it reaps (scenes/plantCut.js)
     chips: true, // and each reap throws the cut plant's leaves from where it stood
-    chunkOf: (p, entry = null) => ({
+    chunkOf: (patch, entry = null) => ({
       archive: GATHER_ART_ARCHIVE,
       record: GATHER_ART.herbBits,
       size: GATHER_ART_SIZE.herbBits,
-      floor: p.local[1] - (p.lift ?? 0.3),
+      floor: patch.local[1] - (patch.lift ?? 0.3),
       ground: entry?.samples ? (x, z) => groundAt(entry.samples, x, z) : null,
     }),
     /** Where the look meets the patch's ground, its plants' or its finds' places in the world, and the player's feet. */
@@ -355,8 +359,9 @@ export function herbKind({ book, renderer = null, getTexture = null, uploadRecor
       if (!finds) return;
       finds.gone = true;
       // a search done on its last find: that one stays till the hand closes on it, as every find before it did
-      const st = a.act?.state;
-      const reaching = done && Number(a.act?.swing) >= FIND_TAKEN_AT ? (st?.lying?.indexOf(st.reachSpot) ?? -1) : -1;
+      const state = a.act?.state;
+      const reaching =
+        done && Number(a.act?.swing) >= FIND_TAKEN_AT ? (state?.lying?.indexOf(state.reachSpot) ?? -1) : -1;
       finds.batches.forEach((_, i) => {
         if (i !== reaching) dropFind(finds, i);
       });
@@ -366,9 +371,9 @@ export function herbKind({ book, renderer = null, getTexture = null, uploadRecor
     /** Every frame: the last find goes as the hand closes on it (its act still stepped till its swing runs out). */
     frame() {
       if (!closing.length) return;
-      closing = closing.filter((c) => {
-        if (Number(c.act.swing) >= FIND_TAKEN_AT) return true;
-        dropFind(c.finds, c.i);
+      closing = closing.filter((close) => {
+        if (Number(close.act.swing) >= FIND_TAKEN_AT) return true;
+        dropFind(close.finds, close.i);
         return false;
       });
     },
@@ -416,7 +421,7 @@ export function herbKind({ book, renderer = null, getTexture = null, uploadRecor
         profession: 'herbalism',
         label: kind === 'hand' || used ? '' : keyLabel('Interact'), // the key the hint names to reap or search with; a Use holds it itself
         // the Sickle's plants (each reaped in turn), or the Basket's finds on the ground
-        marks: (eye, c) => (plan.harvest === 'food' ? onGround(eye, c, 0.3) : plantsOf(p, eye, c)),
+        marks: (eye, centre) => (plan.harvest === 'food' ? onGround(eye, centre, 0.3) : plantsOf(p, eye, centre)),
         hand: (a) => {
           if (!a.tool) return null;
           if (a.harvest !== 'herbs') return basketHand(a.act?.state, (i) => markAt(a.world, a.marks?.[i]));

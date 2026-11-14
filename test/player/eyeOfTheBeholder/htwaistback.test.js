@@ -1,22 +1,13 @@
-// HT-WAIST-BACK (2026-09-24). Mac, looking at screenshots of the Eye Of The Beholder sprite with HT-WAIST's lantern
-// hung at the right hip - visible from the front, the side, walking and behind: "Just have it show on the back of the
-// sprite, not all angles. Make sure all the eye of the Beholder sprites get this change."
+// The lantern at the waist on every Eye of the Beholder sprite: the local body in every on-foot set
+// (player/eyeOfTheBeholder/eotbBody.js) and every other player drawn as the set they chose (net/peer/peerRiders.js),
+// off their pose's `hl`. One home for what they share: player/eyeOfTheBeholder/eotbLantern.js.
 //
-// THE LAW. The lantern's picture is drawn only while the viewer sees the sprite STRAIGHT FROM BEHIND: the one view
-// of EOTB's eight whose record is the back - orientation 4 (the camera straight behind, record +4) - and never from
-// the back diagonals 3 and 5 (record +3, the back three-quarter; HT-WAIST-BACK let them in first, and Mac: "It still
-// shows on the back side angle"), the front, the front diagonals or the sides (0, 1, 2, 6, 7). The numbering is orientationFor's (0 the camera in front, 4 behind) through the wheel [0, 1, 2, 3, 4, 3, 2, 1]; which
-// record is a back was read off the vendored art (112364 idle 0-4, walk 5-9, armed walk 20-24; 112372 idle 0-4).
-// Unseen, it still HANGS: it swings on, and the local player's light stays at the hip.
-//
-// EVERY SPRITE: the local body in every on-foot set (player/eyeOfTheBeholder/eotbBody.js) and every other player drawn as the set
-// they chose (DISC23-B's walkers, net/peer/peerRiders.js) off their pose's `hl` (HT-WAIST-NET). One home for what the two
-// share: player/eyeOfTheBeholder/eotbLantern.js - the rule, the art, the hang, the swing's drive, the batch. The rider and the beast
-// hang none (the local sprite's own rule; a walker is never either). A peer's lantern lights nothing.
+// THE VIEWS. It hangs at the right hip, so it is drawn from the views that hip shows in: the eye before the body (0),
+// round its right side (1, 2, 3) and behind it (4), by orientationFor's numbering. From its left (5, 6, 7) the body
+// hides it. Unseen, it still hangs: it swings on, and the local player's light stays at the hip.
 //
 // Driven through the real body (createEotbBody, the eotb_body harness's renderer, an injected art door) and the real
-// walker layer (createPeerWalkers over createEotbArt with fakes). The new module is imported dynamically so that on
-// the base - where it does not exist - every pin runs and fails at its own assertions rather than at the import.
+// walker layer (createPeerWalkers over createEotbArt with fakes).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -83,34 +74,31 @@ function viewFrom(b, o, extra = {}, motion = {}) {
   return b.draw(null, { eye: cam.eye, feet: [0, 0, 0], yaw: cam.yaw });
 }
 
-test('HT-WAIST-BACK rule: the rear view is 4 alone - the one whose record is the sprite\'s back (+4) on EOTB\'s wheel; the back diagonals 3 and 5 (+3) are not, nor are 0, 1, 2, 6, 7, and nothing that is not an orientation is (mutants: a side view let in; a back diagonal left out)', () => {
-  assert.equal(typeof L.isRearView, 'function', 'player/eyeOfTheBeholder/eotbLantern.js isRearView - the one rule every EOTB sprite asks');
-  assert.deepEqual(EIGHT.filter((o) => L.isRearView(o)), [4], 'straight behind - not the back diagonals (Mac: "It still shows on the back side angle")');
-  // the rule IS the wheel's: a view is the rear view exactly when the record it draws is +4
-  for (const o of EIGHT) assert.equal(L.isRearView(o), RECORD_OFFSETS[o] === 4, `orientation ${o} draws record +${RECORD_OFFSETS[o]}`);
-  assert.deepEqual(EIGHT.map((o) => stateFor('Move', o).record - stateFor('Move', 0).record), [0, 1, 2, 3, 4, 3, 2, 1], 'the wheel, as the tables draw it');
-  assert.equal(L.BACK_RECORD, 4, 'the back, straight on - not the back three-quarter (+3)');
-  // and orientationFor's numbering, the geometry the rule is read against: a figure facing +Z, the camera round it
+test('LANTERN VIEWS rule: drawn from 0 to 4 - the front, round the right side, the back - and hidden from the left (5, 6, 7); the view is the sheet\'s row; nothing that is not an orientation is a view (mutants: the left let in; the back left out)', () => {
+  assert.equal(typeof L.lanternView, 'function', 'player/eyeOfTheBeholder/eotbLantern.js lanternView - the one rule every EOTB sprite asks');
+  assert.deepEqual(EIGHT.map((o) => L.lanternView(o)), [0, 1, 2, 3, 4, -1, -1, -1]);
+  assert.equal(L.LANTERN_SHEET.views, 5, 'a sheet row a view drawn');
+  // orientationFor's numbering, the geometry the rule is read against: a figure facing +Z (its right +X), the camera round it
   const facing = [0, 0, 1];
   const at = (deg) => [Math.sin(deg * Math.PI / 180), 0, Math.cos(deg * Math.PI / 180)];
   assert.equal(orientationFor(facing, at(0)), 0, 'the camera in front: 0');
+  assert.equal(orientationFor(facing, at(90)), 2, 'the camera off its right, where the lantern hangs: 2');
   assert.equal(orientationFor(facing, at(180)), 4, 'the camera straight behind: 4');
-  assert.deepEqual([orientationFor(facing, at(135)), orientationFor(facing, at(225))], [3, 5], 'the back diagonals');
-  assert.deepEqual([orientationFor(facing, at(90)), orientationFor(facing, at(270))], [2, 6], 'the sides');
-  for (const junk of [undefined, null, NaN, 3.5, 4.5, '4']) assert.equal(L.isRearView(junk), false, `${String(junk)}: not a view`);
-  assert.equal(L.isRearView(12), true, 'the wheel wraps (12 is 4)');
-  assert.equal(L.isRearView(-4), true, 'either way (-4 is 4)');
-  assert.deepEqual([11, 13, -3, -5].map((o) => L.isRearView(o)), [false, false, false, false], 'and a wrapped back diagonal is still a diagonal');
+  assert.equal(orientationFor(facing, at(270)), 6, 'the camera off its left: 6, the body between it and the hip');
+  assert.deepEqual(EIGHT.map((o) => stateFor('Move', o).record - stateFor('Move', 0).record), [0, 1, 2, 3, 4, 3, 2, 1], 'the wheel, as the tables draw it');
+  for (const junk of [undefined, null, NaN, 3.5, 4.5, '4']) assert.equal(L.lanternView(junk), -1, `${String(junk)}: not a view`);
+  assert.deepEqual([12, -4, 9, 13, -1].map((o) => L.lanternView(o)), [4, 4, 1, -1, -1], 'the wheel wraps either way');
   assert.equal(ORIENTATIONS, 8);
+  assert.equal(RECORD_OFFSETS.length, ORIENTATIONS);
 });
 
-test('HT-WAIST-BACK (your sprite): the camera swung round the body - the lantern is DRAWN from 4 alone and from none of 0, 1, 2, 3, 5, 6, 7 - not the back diagonals; from the front and the side it still hangs and lights you from the hip, and its batch is kept, never re-minted per turn (mutants: the body never asks the rule; the light and the batch dropped off the back)', async () => {
+test('LANTERN VIEWS (your sprite): the camera swung round the body - the lantern is DRAWN from 0, 1, 2, 3 and 4 and from none of 5, 6, 7; from the left it still hangs and lights you from the hip, and its batch is kept, never re-minted per turn (mutants: the body never asks the rule; the light and the batch dropped)', async () => {
   setPlayerWaistLightOverride(null);
   try {
     const { b, r } = await liveBody();
     await facingAwayLit(b);
     const drawnAt = [];
-    for (const o of [...EIGHT, 4, 0, 4]) {
+    for (const o of [...EIGHT, 4, 6, 0]) {
       const before = lanternDraws(r).length;
       viewFrom(b, o);
       assert.equal(b.state().shown.orientation, o, `the sprite is painted from view ${o}`);
@@ -119,32 +107,31 @@ test('HT-WAIST-BACK (your sprite): the camera swung round the body - the lantern
       assert.equal(b.state().lantern?.shown, drew, `view ${o}: the seam says what was drawn`);
       assert.equal(b.state().lantern?.hangs, true, `view ${o}: it hangs whatever the view`);
       assert.ok(playerWaistLightOverride(), `view ${o}: and lights you from where it hangs`);
-      if (!L.isRearView?.(o)) assert.equal(drew, false, `view ${o} is not the back: no lantern`);
+      assert.equal(drew, L.lanternView(o) >= 0, `view ${o}`);
     }
-    assert.deepEqual(drawnAt, [4], 'straight behind, and only straight behind - not the back diagonals');
-    assert.equal(lanternBatches(r).length, 1, 'one batch, minted at the first rear view - kept while the lantern hangs, not re-minted each time the sprite turns its back');
-    assert.equal(lanternFrees(r).length, 0, 'and never freed by a turn to the front');
+    assert.deepEqual(drawnAt, [0, 1, 2, 3, 4], 'the front, round the right side, the back');
+    assert.equal(lanternBatches(r).length, 1, 'one batch, minted at the first view that shows it - kept while the lantern hangs');
+    assert.equal(lanternFrees(r).length, 0, 'and never freed by a turn of the hip away');
   } finally { setPlayerWaistLightOverride(null); }
 });
 
-test('HT-WAIST-BACK (your sprite): unseen, it SWINGS ON - walking toward the camera (the front view) nothing is drawn but the swing runs, and turning the back to the eye shows it already swinging, not snapped plumb (mutant: the swing reset whenever it is not drawn)', async () => {
+test('LANTERN VIEWS (your sprite): unseen, it SWINGS ON - walking to the left, the hip away from the eye, nothing is drawn but the swing runs, and turning the hip to the eye shows it already swinging, not snapped plumb (mutant: the swing reset whenever it is not drawn)', async () => {
   const { b, r } = await liveBody();
   await facingAwayLit(b);
-  // walk toward the camera: the sprite faces it (view 0), the lantern lags behind the walk
-  const front = cameraFor(4, [0, 0, 0]);
+  const behind = cameraFor(4, [0, 0, 0]);
   const before = lanternDraws(r).length;
-  ticks(b, 20, bodyState(front, { hipLantern: true }, { forward: -1, standing: false, speed: 5 }));
-  b.draw(null, { eye: front.eye, feet: [0, 0, 0], yaw: front.yaw });
-  assert.equal(b.state().shown.orientation, 0, 'walking at the camera: the front');
-  assert.equal(lanternDraws(r).length, before, 'from the front: not drawn');
+  ticks(b, 40, bodyState(behind, { hipLantern: true }, { forward: 0, strafe: -1, standing: false, speed: 5 }));
+  b.draw(null, { eye: behind.eye, feet: [0, 0, 0], yaw: behind.yaw });
+  assert.equal(b.state().shown.orientation, 6, 'walking to the left: seen from the body\'s left');
+  assert.equal(lanternDraws(r).length, before, 'the hip away: not drawn');
   const sw = b.state().lantern.swing;
   assert.ok(Math.abs(sw.fore) > 0.05 || Math.abs(sw.side) > 0.05, `but it swings (${JSON.stringify(sw)})`);
-  // turn round and walk away: the first rear frame shows a lantern in mid-swing
-  ticks(b, 12, bodyState(front, { hipLantern: true }, { forward: 1, standing: false, speed: 5 }));
-  b.draw(null, { eye: front.eye, feet: [0, 0, 0], yaw: front.yaw });
+  // turn and walk away: the first frame the hip shows draws a lantern in mid-swing
+  ticks(b, 12, bodyState(behind, { hipLantern: true }, { forward: 1, standing: false, speed: 5 }));
+  b.draw(null, { eye: behind.eye, feet: [0, 0, 0], yaw: behind.yaw });
   assert.equal(b.state().shown.orientation, 4);
   const d = lanternDraws(r).at(-1);
-  assert.ok(d && lanternDraws(r).length > before, 'seen from behind again: drawn');
+  assert.ok(d && lanternDraws(r).length > before, 'the hip seen again: drawn');
   assert.ok(d.size.h < L.HIP_LANTERN_SPRITE.height - 1e-3 || Math.abs(d.up[0]) > 1e-3, 'still swinging - not a plumb, full-length lantern');
 });
 
@@ -169,7 +156,7 @@ function frame(w, peers, o, dt = 1 / 60) {
   return w.drawLanterns?.() ?? 0;
 }
 
-test('HT-WAIST-BACK (the others): a walker whose pose says `hl` hangs THE SAME lantern - Daggerfall\'s picture through the same loader, uploaded once under the same key, hung by the same law - DRAWN from straight behind only (4, not the back diagonals 3 and 5), each on its own tilted basis; it lights nothing; without `hl`, nothing at all (mutants: the walker never hangs it; the rule not asked; the bit ignored; the picture asked twice)', async () => {
+test('LANTERN VIEWS (the others): a walker whose pose says `hl` hangs THE SAME lantern - the picture through the same loader, uploaded once under the same key, hung by the same law - DRAWN from the views the local sprite\'s is (0 to 4), each on its own tilted basis; it lights nothing; without `hl`, nothing at all (mutants: the walker never hangs it; the rule not asked; the bit ignored; the picture asked twice)', async () => {
   setPlayerWaistLightOverride(null);
   try {
     const { renderer, art, asked } = peerRig();
@@ -189,7 +176,7 @@ test('HT-WAIST-BACK (the others): a walker whose pose says `hl` hangs THE SAME l
       const n = frame(w, [walker({ hl: 1 })], o);
       if (lanternDraws(renderer).length > before) { if (!drawnAt.includes(o)) drawnAt.push(o); assert.equal(n, 1); }
     }
-    assert.deepEqual(drawnAt, [4], 'from straight behind them, and only there - the local sprite\'s rule');
+    assert.deepEqual(drawnAt, [0, 1, 2, 3, 4], 'the front, round the right side, the back - the local sprite\'s rule');
     assert.equal(asked(), 1, 'asked once, however many frames (ASYNC NEVER DROPS - coalesced, never re-asked)');
     assert.deepEqual(renderer.uploads.filter((u) => u.archive === KEY).map((u) => [u.rec, u.img.width, u.img.height]), [[0, 10, 20]], 'uploaded once, under the local body\'s key');
     // the hang is the local body's law: the same function, fed this walker's sprite
@@ -197,7 +184,7 @@ test('HT-WAIST-BACK (the others): a walker whose pose says `hl` hangs THE SAME l
     const d = lanternDraws(renderer).at(-1);
     const r = w.walkers.get('p1');
     const cam = cameraFor(4, FEET);
-    const same = L.hangSpriteLantern(L.createSpriteLantern(), r.batch.origin, r.size.h, 0, 1, cam.eye, FEET, cam.yaw, 1, { w: 10, h: 20 });
+    const same = L.hangSpriteLantern(L.createSpriteLantern(), r.batch.origin, r.size.h, 0, 1, cam.eye, FEET, cam.yaw, 1, art.lantern.ensure(), 4);
     assert.deepEqual(d.origin.map((v) => +v.toFixed(9)), same.origin.map((v) => +v.toFixed(9)), 'hung where the local body\'s law hangs it');
     assert.deepEqual(d.size, { w: same.w, h: same.h });
     const top = [d.origin[0] + d.up[0] * d.size.h, d.origin[1] + d.up[1] * d.size.h];
@@ -211,7 +198,7 @@ test('HT-WAIST-BACK (the others): a walker whose pose says `hl` hangs THE SAME l
   } finally { setPlayerWaistLightOverride(null); }
 });
 
-test('HT-WAIST-BACK (the others): the lantern swings off the WALKER\'s own motion - its pace off the drawn feet (MWBODY1\'s law, net/peer/peerPace.js), its yaw\'s turn, its walk clip: walking off it lags back as the local body\'s does, a jump is not a sprint, standing it hangs plumb, and a swing across the view is drawn as a tilt on its own basis (mutants: the pace not measured; the swing not stepped; drawn untilted)', async () => {
+test('LANTERN VIEWS (the others): the lantern swings off the WALKER\'s own motion - its pace off the drawn feet (MWBODY1\'s law, net/peer/peerPace.js), its yaw\'s turn, its walk clip: walking off it lags back as the local body\'s does, a jump is not a sprint, standing it hangs plumb, and a swing across the view is drawn as a tilt on its own basis (mutants: the pace not measured; the swing not stepped; drawn untilted)', async () => {
   const { art } = peerRig();
   const w = createPeerWalkers({ art });
   const p = walker({ hl: 1 });
@@ -251,20 +238,20 @@ test('HT-WAIST-BACK (the others): the lantern swings off the WALKER\'s own motio
   assert.deepEqual(d.up, [...r.lantern.up], 'on the basis the hang wrote');
 });
 
-test('HT-WAIST-BACK (the others): EVERY ALLOCATION HAS AN OWNER - the lantern\'s batch is freed when it is put out, when the walker goes, when the walker stops being one (the saddle, a Morrowind body here) and when the layer is destroyed; the recentre carries it; the draw path builds nothing (mutants: the drop leaks it; put out, left minted; the recentre leaves it behind; a list built per draw)', async () => {
+test('LANTERN VIEWS (the others): EVERY ALLOCATION HAS AN OWNER - the lantern\'s batch is freed when it is put out, when the walker goes, when the walker stops being one (the saddle, a Morrowind body here) and when the layer is destroyed; the recentre carries it; the draw path builds nothing (mutants: the drop leaks it; put out, left minted; the recentre leaves it behind; a list built per draw)', async () => {
   const { renderer, art } = peerRig();
   const w = createPeerWalkers({ art });
   const lit = walker({ hl: 1 });
   frame(w, [lit], 4); await settle(); frame(w, [lit], 4);
   const minted = () => lanternBatches(renderer).length, freed = () => lanternFrees(renderer).length;
-  assert.equal(minted(), 1, 'minted at the first sight of their back');
+  assert.equal(minted(), 1, 'minted at the first sight of the hip');
   // the draw path: the same one-element list and the same basis arrays, frame after frame
   frame(w, [lit], 4);
   const [a, b2] = lanternDraws(renderer).slice(-2);
   assert.equal(a.list, b2.list, 'one list, kept'); assert.equal(a.right, b2.right, 'one basis, written in place');
-  // seen from the front: kept, not freed
-  frame(w, [lit], 0);
-  assert.equal(freed(), 0, 'turned to face me: undrawn, still owned');
+  // seen from their left: kept, not freed
+  frame(w, [lit], 6);
+  assert.equal(freed(), 0, 'the hip turned away: undrawn, still owned');
   // the recentre carries it with the sprite
   const r = w.walkers.get('p1');
   const o0 = [...r.lantern.batch.origin];
@@ -294,20 +281,20 @@ test('HT-WAIST-BACK (the others): EVERY ALLOCATION HAS AN OWNER - the lantern\'s
   assert.equal(minted(), freed(), 'every batch minted was freed');
 });
 
-test('HT-WAIST-BACK: ONE HOME - your sprite and the walkers hang it through player/eyeOfTheBeholder/eotbLantern.js and neither keeps its own rule, hang, swing drive or art door; the host draws the walkers\' lanterns in the hook every mode\'s pass calls after your body; the pace is net/peer/peerPace.js\'s (mutants: a second copy; the host never draws them)', () => {
+test('LANTERN VIEWS: ONE HOME - your sprite and the walkers hang it through player/eyeOfTheBeholder/eotbLantern.js and neither keeps its own rule, hang, swing drive or art door; the host draws the walkers\' lanterns in the hook every mode\'s pass calls after your body; the pace is net/peer/peerPace.js\'s (mutants: a second copy; the host never draws them)', () => {
   const lantern = rd('src/player/eyeOfTheBeholder/eotbLantern.js');
   const body = rd('src/player/eyeOfTheBeholder/eotbBody.js');
   const riders = rd('src/net/peer/peerRiders.js');
   for (const [name, src] of [['eotbBody.js', body], ['peerRiders.js', riders]]) {
     assert.match(src, /from '(?:\.|(?:\.\.\/)+player\/eyeOfTheBeholder)\/eotbLantern\.js';/, `${name} takes the lantern from its one home`);
-    for (const fn of ['isRearView', 'createLanternArt', 'createSpriteLantern', 'stepSpriteLantern', 'spriteStride', 'hangSpriteLantern', 'mintSpriteLantern', 'dropSpriteLantern']) {
+    for (const fn of ['lanternView', 'createLanternArt', 'createSpriteLantern', 'stepSpriteLantern', 'spriteStride', 'hangSpriteLantern', 'mintSpriteLantern', 'dropSpriteLantern']) {
       assert.match(src, new RegExp(`\\b${fn}\\(`), `${name} calls ${fn}`);
     }
     for (const copy of [/lanternSwingDown\(/, /stepLanternSwing\(/, /HIP_LANTERN_SPRITE\s*=/, /RECORD_OFFSETS\[/, /\.uploadTexture\(LANTERN_ART_KEY/, /templateByIndex\(LANTERN_TEMPLATE\)/]) {
       assert.doesNotMatch(src, copy, `${name} carries no copy of the shared law (${copy})`);
     }
   }
-  for (const once of [/export function isRearView\(/, /export const HIP_LANTERN_SPRITE = /, /lanternSwingDown\(/, /export async function loadLanternArt\(/]) {
+  for (const once of [/export function lanternView\(/, /export const HIP_LANTERN_SPRITE = /, /lanternSwingDown\(/, /export async function loadLanternArt\(/]) {
     assert.equal(lantern.match(new RegExp(once.source, 'g'))?.length, 1, `eotbLantern.js states ${once} once`);
   }
   // the host: the bodies' hook - world.js's exterior pass calls it, and worldModes' dungeon and interior passes reach it

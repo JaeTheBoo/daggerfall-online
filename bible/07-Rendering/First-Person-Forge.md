@@ -7,7 +7,7 @@ WEAPON01.CIF, WEAPON02.CIF, WEAPON04.CIF, WEAPON05.CIF, WEAPON06.CIF, WEAPON07.C
 WEAPON10.CIF are forged: the staff's swings, the dagger in its gauntleted fist, the sword every sword swings, from the
 tanto to the dai-katana, its hilt and fist in sight, the mace, the flail, the warhammer, the battleaxe, the bow's shot, and the bare-handed
 fighter's punches and kicks. So are the climbing arms, opening and closing on the wall, the held map, our hands holding
-the travel map's sheet, and the life skills' seven tools and the bard's four instruments in the hand.
+the travel map's sheet, and the life skills' seven tools in the hand.
 
 It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the first-person view.
 
@@ -277,24 +277,6 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   wicker the warhammer's haft. The Wood-Axe and the Pick-Axe take each frame's own metal tones from Daggerfall's same
   frame, so a frame lit dim or bright is as dim or bright as Daggerfall drew it. So shadows fall as deep and glints flare
   as bright as Daggerfall's, whatever light a keyed tool is drawn in.
-- **The instruments.** `tools/sprite-forge/instruments.py` makes the Lute, the Flute, the Recorder and the Tambourine
-  from numbers, each with both our arms in one part, made again at each pose (`fpmodel.WEAPONS`). The arms are the
-  climbing hands', in their colours and light, the right a true mirror of the left. Each hand is set by its knuckles and its elbow, low and to
-  its side in the eye's space (`ELBOWS`); each fingertip and thumb is bent onto its own mark (`aim_digit`): a pad on a
-  hole or a string at its fret, a thumb under the pipe, behind the neck or on the drum's head. Then the hand is settled
-  out of the wood (`settle`), so no finger, palm or forearm passes into the instrument in any frame. No Daggerfall frame holds an instrument: the poses are keyed by hand
-  (`specs/<KIND>-fit.json`).
-- **The instruments in armour.** Each armour set (`armour.MATERIALS`) dresses both arms as it dresses the fists
-  (`fparmour.py`): `instruments.ARMOUR` names the set, and each hand is solved again in its gauntlet, so no plate passes
-  into the wood. The instrument keeps its bare grade (`specs/<KIND>-grade.json`); plate and mail are graded grey for
-  the game's dye. Each set renders in a Blender of its own process, as a set's glow hooks the lights to its material.
-- **The instruments' place.** Each is held low before the eye, under about the screen's middle, so the view stays
-  clear while one plays: the Lute's and the Flute's frames start at rows 113 and 98 of 200, the Tambourine's at 111
-  to 118. The Tambourine is held 0.64 m out, its head about 85 pixels across, and fills about a sixth of the screen.
-- **The instruments' shading.** `tools/sprite-forge/fpinstruments.py` grades each instrument on its own render, as
-  the tools are graded (`TONES`): dark woods onto the battleaxe's haft, pale woods and the vellum onto the held map's
-  parchment, materials graded together sharing one grade. Gut, bone, brass and ebony keep their own colours for the
-  palette snap. The icons are each instrument alone, rendered at their own size and outlined dark (`icon`).
 - **The mace.** `tools/sprite-forge/maces.py` makes it: a wooden haft from the hand, a metal collar round its top, a
   round core over the collar, flat flanges standing round the core, and a short spike on top. Each flange is a plate cut
   to a polygon, as an axe's bit is (`axes.py` `plate`): its corners stand at set angles about its centre on the core,
@@ -851,6 +833,61 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   Caravan's, which is higher. Each horse's rise and fall through a stride is held to half its size at the walk and a
   third at the gallop (`BOB`), as the ride holds its head. A turn swings the pair and the pole on the kingpin to the
   front axle's lock and bends the necks into it.
+- **The bench's lines.** `fpreins.py --bench` draws them. The fists are the ride's, drawn 70 texels in toward the
+  middle and 8 down (`BENCH_HANDS`), as a driver holds a pair's lines before the body. Each hand's line runs forward
+  and forks halfway to its horse's pad, a little slack (`FORK`, `SAG`): the draught rein to the horse on its side, the
+  coupling rein across to the other, each through the terrets on that side (the pad's, then the hame's) to the bit.
+  The couplings cross between the backs. The leather is matte (`LINE_FINISH`), so a line along the view does not shine.
+- **The bench's frames.** Both pairs are cut on one canvas, 400 by 144, and the lines on their own, 400 by 96
+  (`rideForge.js` `BENCH_CANVAS`, `BENCH_LINES_CANVAS`), each centred on the screen's middle, its foot the screen's. Each
+  shot has a coat map, both horses on the 3D horse's texels, so the pair is dyed as the ride is.
+- **The bench in the game.** `src/systems/horse/benchView.js` draws it in first person on the bench, on the classic and
+  the Eye of the Beholder lanes, in the ride's shots (`rideMotion.js`) and my mount's look. The pair stands at the
+  hitch, not under the eye, so the picture slides across the screen as the look turns from the wagon's heading, and is
+  gone past 70 degrees. A turn is read off the front axle's steer, past half its lock. The hands draw as the ride's do
+  (`rideHands.js`), on the bench's places. While it shows, my team's billboards, its traces and lines and the pole stand
+  down (`horseCartPool.js`, `benchShown`). The Morrowind lane keeps its 3D team.
+- **The touch.** `tools/sprite-forge/fptouch.py` forges my horse up close as I pet it or feed it on foot: the ride's
+  Courser, bridled and saddled, in its idle, its body smoothed so its facets do not show this near. Each kind has its
+  own eye at the standing eye's height, where my arm reaches the horse with its elbow off the screen. A pet stands off
+  the right of the neck: the head turns round to me and lowers into my hand. A feed stands an arm's reach from my palm
+  held out before the muzzle, seeing the head from the side. The head reaches down until its lower lip rests on the
+  palm (`FEED_TURN`, `FEED_LOWER`, solved by `--reach` and checked each run). The turns are touchPose.js's, bone for
+  bone, so the 3D horse and the close-up react alike.
+- **The touch's head.** `tools/sprite-forge/fphead.py` gives the close-up the face the game's bake has no room for.
+  The bake paints its eyes on the coat and blends its head and jaw across the whole face. `install` subdivides the
+  body once and cuts a mouth along the lip line (`LIP_LINE`). Each crossing is two vertices, the upper lip the head's
+  and the lower the jaw's, and one shared at each corner, so the corner stretches as skin. Each lip's edge folds in
+  toward the mouth (`LIP_FOLD`), so the smoothing rounds it as a lip.
+- **The touch's face.** `Head` dresses the Courser with the mouth's inside (dark, its gums along the lips), the
+  incisors and the tongue; each eye (a glossy eyeball, its pupil a bar, in dark lids and lashes); the nostrils and the
+  muzzle's dark skin. Each rides its bones as the tack does. Each shot sets its upper lids (soft while stroked, a
+  blink), its nostrils (a sniff), its upper lip reaching for the food, and at the bite its lips: the upper curled off
+  the teeth and the lower drooped (fptouch.py `LIDS`, `SNIFFS`, `LIPS`, `GAPE`). The jaw moves whole, so a degree parts
+  the incisors about 9 mm, and the bite opens 13. The mouth lies in the head's own shadow, where it would draw as a
+  black hole, so its inside, teeth and tongue glow a little of their own colour (`MOUTH_GLOW`).
+- **The touch's texel.** Blender takes no pixel narrower than it is tall, so the forge's ask of 0.8 wide is kept
+  square and the picture comes out 1.25 times too tall. The touch asks the same shape as 1 wide and 1.25 tall
+  (`fphead.true_texels`), for its horse and its hand alike. The hand's grade reads the fitter's raster, which lies
+  on the render, so the palm held out is graded as the glove it is.
+- **The touch's shots.** Twelve for a pet and fourteen for a feed, on the screen's whole canvas, graded as the ride is,
+  with coat maps. Each kind's `SEQUENCES` is the order the game plays them: a stroke down the nose and back twice, or a
+  bite and two chews. A bluish grey on the coat is warmed (`warm_greys`): the sky's light lies on the muzzle's grey
+  skin up close.
+- **The touch's hand.** `fpreins.py --touch` draws the right hand in each shot it is seen in, at its own size
+  (`TOUCH_HAND`). The fists are drawn larger, as Daggerfall's are, and that large they would hide the horse's face. Its
+  pose is solved once on the fitter's mesh (`place_hand`): the palm on the shot's target (fptouch.py `hand_targets`),
+  facing it, the fingers along it as near as the wrist allows, the elbow off the screen. A pet's palm lies on the nose
+  where the stroke casts on the hide (`STROKE`), the fingers up the face. A feed's is held under the lips, rises into
+  place and lowers away once the food is taken. The horse is held out, so its lips hide the fingers they close over.
+  Each shot comes in the glove and every set.
+- **The touch's food.** The apple and the oats are modelled from numbers and laid on the palm in each shot they are on
+  it, drawn raw, with the hand and the horse held out.
+- **The touch in the game.** `src/systems/horse/touchView.js` plays it in first person on the classic lanes while a pet
+  or a feed lasts: the kind's sequence, each shot an equal share of the moment (`touchFrameAt`). It draws the horse in
+  my horse's look, then my hand in my gauntlets, then the food. The food leaves the palm at the bite, and the bite and
+  the chewing sound as the jaw closes. While it shows, my horse in the world, the weapon and the other hand stand
+  down. Turning or stepping away ends it.
 
 - **The ride's coat.** Each shot has a coat map (`RIDE_<shot>_uv.png`): each coat pixel's texel of the 3D horse's coat,
   its column in red and its row in green. A look is dyed on those texels, as the 3D horse is dyed, and the frame lights
@@ -1108,6 +1145,28 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   `ForgedHands`), texels hard: at rest a while (`HOLD_REST`, never the same twice), then one hand's stir once at
   `HOLD_FPS`. The thumbs' boxes are read over every frame, so the ink keeps clear of a thumb wherever it goes. The
   painting stands in until both have landed, and for good if either will not load.
+- **The tools' frames.** `fptools.py --out public/art/tools` writes `<tool>/<state>-<frame>.png`, the screen drawn
+  `OVER` (64) texels past each edge. A state's frames share one canvas, as big as the tool needs. `<tool>/frames.json`
+  says where each canvas stands on the 320 x 200 screen (`rect`) and where each frame's working point lands (`points`,
+  [u, v, depth]): the axe's edge, the pick's striking end, the sickle's hook, the knife's tip, the spade's edge, the
+  Basket's mouth, the rod's tip, the hand's palm. The act's hand names its tool and frame (`src/combat/toolForge.js`);
+  the Spade digs once when its Use digs (`playToolClip`). `src/combat/toolArt.js` snaps each frame to the palette, dyes
+  it as Iron and draws it at its rect; a left hand mirrors all but the one-way swings. Until a tool's frames are in, a
+  tool an act drew as a weapon is drawn as that weapon.
+- **Tools on their marks.** A hand may carry a mark in the world (`target`), seen through the world's lens
+  (`src/combat/toolAim.js`). The frame is moved so its working point stands on it, at most `TOOL_REACH` (the forge's
+  `OVER`) each way, so no cut edge shows; a hand naming one frame (`onto`) is seated by it, the rest moving from there,
+  as the Sickle's hook round the stems. A strike takes the frame whose edge meets the mark's near side along its
+  travel with the least move (`strikeOnto`): it is drawn at the blow, held bitten in (`BITE_HOLD`), then pulled back a
+  frame. The Basket's free hand reaches for its find, then is moved onto the Basket's own working point and sinks away.
+- **The fishing line.** The game runs the rod's line itself (`src/combat/fishLine.js`), from the frame's tip to a float
+  in the world. The cast lands `throwM` ahead along the look, on the water there (`castPoint`). The float dangles under
+  the tip while the rod is drawn back, arcs out as the line flies, bobs where it landed while it waits, is snatched under
+  at the tug. On the haul a fighter drags it under across the water where it runs, splashing as it darts, and the line
+  shortens as it tires (`floatOf`, `fishOnWater`). A tired or small fish breaks the surface and is drawn in from where
+  it was, easing onto the line's bearing. The float is seen
+  through the world's own lens; the line is laid in whole texels, slack while it waits, taut at the tug and on the haul,
+  with a ripple where it meets the water.
 - **The running arms' frames.** They go to `public/art/run/` as `RUN_0-<k>.png`, an armour set's own beside them
   (`_Iron`, `fparmour.py --spec`). The rig lays them on the fists' art in the gauntlets' set (`src/combat/runForge.js`):
   all eight of the set's or all eight of the leather glove's, never a mix, each snapped and dyed as the fists' punch is.
@@ -1361,15 +1420,6 @@ python -I tools/sprite-forge/bowpics.py --out public/art/studio/forge/bows --sam
 python -I tools/sprite-forge/lanternpics.py --out public/art/studio/forge/lantern --samples 64
 ```
 
-The instruments are keyed, not fitted; their frames and icons render in one run (`--kinds` limits it). `--armour all`
-renders every armour set's frames after the bare ones; `--sets-only` renders the sets alone, beside bare frames
-already out:
-
-```
-python -I tools/sprite-forge/fpinstruments.py --out public/art/tools --icons public/art/instruments --samples 128
-python -I tools/sprite-forge/fpinstruments.py --out public/art/tools --kinds lute --armour all --sets-only
-```
-
 The torch and the shields are fitted to the mods' pictures, then rendered in layers. A shield's pose is fitted from
 four turns, its size and its turn in its plane after, then its pose again:
 
@@ -1476,6 +1526,12 @@ the screen with the look's turn from the wagon's heading, where DFU's riding pic
   their canvas, each hand its own, the loader, the busy hands and the draw
 - `src/systems/horse/rideMotion.js` - the shot a frame shows: the animator's frame, the turn and the ear flicks;
   `test/systems/horse/ridemotion.test.js`
+- `tools/sprite-forge/fptouch.py` - the touch's close-up, and `fpreins.py --touch` its hand and food;
+  `src/systems/horse/touchView.js` - its timeline and draw; `test/systems/horse/horsetouch.test.js`
+- `tools/sprite-forge/fpbench.py` - the bench's pairs, and `fpreins.py --bench` their lines;
+  `src/systems/horse/benchView.js` - the bench's draw, its slide and its turn; `test/systems/horse/benchview.test.js` -
+  the forge's numbers against the game's, every frame on its canvas, the held stride, the turn, the slide, the draw and
+  the pool's team standing down under it
 - `tools/sprite-forge/` - `fpforge.py`, `fpfit.py`, `fprefine.py`, `fpcolour.py`, `fpspell.py`, `fprun.py`,
   `fpmodel.py`, `fparm.py`, `fphand.py`, `fpstage.py`, `fpmetals.py` and `blades.py` (each metal's blade), `axes.py`
   (the battleaxe), `maces.py` (the mace), `fpmaces.py` (each metal's mace), `flails.py` (the flail and each metal's
@@ -1497,6 +1553,12 @@ the screen with the look's turn from the wagon's heading, where DFU's riding pic
   `public/art/studio/forge/bows/` - the held bows; `public/art/studio/forge/lantern/` - the hip lantern's sheet
   (`tools/sprite-forge/lanternpics.py`; `test/player/eyeOfTheBeholder/forgedlantern.test.js`); `public/art/climb/` -
   the climbing arms'; `public/art/run/` - the running arms'
+- `tools/sprite-forge/lifetools.py` (the seven tools), `fptools.py` (their frames and points) and
+  `specs/PICKAXE.json`, `KNIFE.json`, `SICKLE.json`, `SPADE.json`, `BASKET.json`, `ROD.json` and `GATHER.json` with
+  their tables; `public/art/tools/` - the frames and tables; `src/combat/toolForge.js` (the catalogue, each act's frame,
+  the float), `src/combat/toolArt.js` (the draw), `src/combat/toolAim.js` (a tool on its mark)
+  and `src/combat/fishLine.js` (the line);
+  `test/combat/toolforge.test.js`
 - `src/combat/climbForge.js` - the climbing frames' catalogue, a frame by how open a hand is and its box;
   `src/combat/climbHands.js` - each hand's openness and the draw
 - `src/combat/castForge.js` - the casting frames' catalogue, a record's layers; `src/combat/fpsSpellCasting.js`

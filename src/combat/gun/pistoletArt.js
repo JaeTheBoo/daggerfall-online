@@ -205,25 +205,33 @@ export async function loadPistoletArt(
   const file = `art/${PISTOL_STRIP.file}`;
   // the player's own strip (the Replacements pane), at the strip's own size: the frames are measured in its cells
   const own = await playerStrip('pistol-frames', PISTOL_STRIP, decode);
-  const bytes = own || forged
-    ? null
-    : fetchStrip
-      ? await fetchStrip(file)
-      : await (async () => {
-          const r = await fetch(stripUrl(file));
-          if (!r.ok) throw new Error(`${file}: ${r.status}`);
-          return new Uint8Array(await r.arrayBuffer());
-        })();
+  const bytes =
+    own || forged
+      ? null
+      : fetchStrip
+        ? await fetchStrip(file)
+        : await (async () => {
+            const r = await fetch(stripUrl(file));
+            if (!r.ok) throw new Error(`${file}: ${r.status}`);
+            return new Uint8Array(await r.arrayBuffer());
+          })();
   const strip = own ?? forged ?? (await decode(bytes));
   if (!strip?.width) return null;
-  const { union, anchor, frames: cropped, muzzle } = bledFrames(strip, { gilded: gilded && (!!own || !forged), magic }) ?? {};
+  const {
+    union,
+    anchor,
+    frames: cropped,
+    muzzle,
+  } = bledFrames(strip, { gilded: gilded && (!!own || !forged), magic }) ?? {};
   if (!union) return null;
   const scale = PISTOLET_FEEL.scale; // design pixels per art pixel - NATIVE, times the owner's size
   const type = magic ? WEAPON_TYPES.Pistolet_Magic : WEAPON_TYPES.Pistolet;
   const look = gilded ? ':gilded' : magic ? ':magic' : '';
   const ownKey = own ? `#${playerPictureStamp('pistol-frames')}` : '';
-  const keyed = `${look}${hand && !own ? `:hand${hand}` : ''}${ownKey}`;   // the gauntlets' hand is drawn into the forged strip
-  const textures = cropped.map((rgba, i) => renderer.uploadTexture('img', `pistolet${keyed}:${i}`, toScreenOrder(rgba)));
+  const keyed = `${look}${hand && !own ? `:hand${hand}` : ''}${ownKey}`; // the gauntlets' hand is drawn into the forged strip
+  const textures = cropped.map((rgba, i) =>
+    renderer.uploadTexture('img', `pistolet${keyed}:${i}`, toScreenOrder(rgba)),
+  );
   const anchorW = anchor.w * scale,
     anchorH = anchor.h * scale;
   return {

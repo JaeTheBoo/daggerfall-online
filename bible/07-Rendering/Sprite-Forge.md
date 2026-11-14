@@ -1328,16 +1328,6 @@ plays, through the same one-shot gate as the Seducer's transforms (`MobileUnit` 
 the class records' frames only where the studio draws the foe's own moves and their pictures are loaded, and an
 attack, a hurt or a cast cuts it. Daggerfall Unity's foes have none of these. This is the owner's departure.
 
-The bard's instruments are played on both bodies too (`tools/sprite-forge/playing.py` `PLAY`): the Lute, the Flute,
-the Recorder and the Tambourine, four keyed frames each (`06-Systems/Instruments.md`). Each instrument is laid by the
-body's own joints and lips, and both arms are solved onto it (`fist`, `palm`). Each is a layer of its own
-(`layers.py` `INSTRUMENT_LAYERS`), built from `instruments.py`'s models in their own colours and drawn in its own
-playing alone; no weapon is drawn in them. No class archive's record plays them, so each look is composed in them in
-an archive of its own, 60416 plus the class archive's number (`src/systems/studioArt/forgePlaying.js`): five records
-an instrument, one a view, four frames each. A look plays an instrument only where every piece it wears is drawn in
-that animation, so the robed mages (485, 486) play nothing until their robes are. Another player is drawn from it
-while they play (`06-Systems/Performances.md`).
-
 ### Drawing the body's moves
 
 The player runs, crouches, jumps and climbs, and the forge draws each on both bodies (`tools/sprite-forge/agility.py`
@@ -1564,9 +1554,12 @@ written with PNG's row filters (`write_small`).
 
 The horse wears its tack (`tools/sprite-forge/tack.py`), built from numbers over its own body: a saddle with a pommel
 and a cantle on a red cloth blanket, a girth, a pair of saddlebags behind the seat, stirrup leathers and irons, and a
-bridle with a bit. Each is cut from planes through the body's mesh, so it lies on the hide. Each rides the bone under it
-(the saddle the spine, the bags the pelvis, the bridle the head), so it moves with the stride. The stirrups hang at the
-rider's height, and the reins run from the bit to the rider's fists.
+bridle with a bit. Each is cut from planes through the body's mesh, so it lies on the hide. Each rides the bone under
+it (the saddle the spine, the bags the pelvis, the bridle the head), so it moves with the stride. The Small Cart's
+horse also wears a driving harness (`collar_pieces`, `blinker_pieces`): a padded collar with brass hames and terrets,
+blinkers, and a studded headstall. The stirrups hang at the rider's height, and the reins run from
+the bit to the rider's fists. `tack.py --bake src/assets/horse` writes the same tack for the 3D horse
+(`06-Systems/Horse-Coats.md`).
 
 The rider sits it as the Morrowind body does (`tools/sprite-forge/riding.py`, `src/player/seatPose.js`
 `saddleRigInput`). The hips sit on the horse's seat as its back carries them (`src/world/horseRig.js` `HORSE_SEAT`, on
@@ -1587,7 +1580,46 @@ own (`fit.py` `HORSE_PIECE`, `forgeLayers.js` `PART.horse`), which no layer's or
 decides between the horse and the rider: the far leg is behind the horse, the near leg before it. A look stacks the
 horse in a mounted animation (`layersOf`; `mountedAnims` lists a body's). The fists hold the reins, so nothing is in
 hand. The body, its head's shells, each class's gear, the wardrobe, the armour sets, what hangs (hung over the horse,
-above), the weapons worn and a slung shield are drawn mounted. A weapon or a shield in hand and an instrument are not (`weapon_anims`).
+above), the weapons worn and a slung shield are drawn mounted. A weapon or a shield in hand is not (`weapon_anims`).
+
+**The cart's horse** (`tools/sprite-forge/carthorse.py`) is the Courser in its tack without reins, unridden: Horse
+Cart and Cargo's 45 pictures, five views standing and eight walk frames a view (`06-Systems/Horse-Cart-And-Cargo.md`).
+It is drawn at the billboard's own scale, 40 pixels a metre, so it stands as big as the 3D horse. The middle of its
+length stands on each picture's middle column, and the lowest hoof of a view's frames two rows over the foot. Its
+coat takes the riders' horse's grade; its mane and tail take the riding bay's black (`specs/RIDE-grade.json`), so a
+mount look finds its points. Seen whole, the saddle's leather is matte. Each picture carries its tack's mask in a
+`taCk` chunk, and the coat dye spares it (`src/systems/horse/horseArt.js` `horseDyeOptions`).
+
+## The item forge
+
+The item forge renders pictures of things the game draws in place of a picture painted in code: the dropped torch, the
+quiver and the gathering's debris. The cart's horse and the torch and lantern hands are the forge's too, by their own
+scripts (`carthorse.py`, `fplantern.py`).
+
+A model is a few dozen lines of meshes (`tools/sprite-forge/items/shapes.py`) and materials, each material a colour
+ramp (`specs/item-ramps.json`). It is built in metres, z up, with the eye before it. The eye is orthographic and looks
+down `ELEVATION` (38 degrees) on an item, or at a row's own angle: level for a billboard, square for a tool in a list.
+
+Each picture is rendered twice, four samples a texel's side (`tools/sprite-forge/items/kit.py`). The lit pass shows
+every surface white, so it gives the light. The flat pass gives each texel's material and its distance from the eye.
+A texel takes the material most of its samples show, and that material's ramp at their light. A crease darkens by how
+little of the world it sees.
+
+Where a part lies before another beyond what the near surface's own slope would give, the texel behind darkens, so the
+parts read apart (`SEAM_GAP`). A level top steps cot(elevation) texels nearer each row, so under a low eye a slope that
+steep is still a slope, never a seam (`STEEPEST` caps it). The edge away from the light is sunk where the shape runs
+three texels deep. A stroke one or two texels across stays lit. Then the light is spread (`CONTRAST`) and the picture
+cut to what it draws. The lights ride the eye, so a thing is lit from the eye's upper left at any angle.
+
+A material may carry other ramps, each where its node mask passes a half and laid in order (stripes over a belly, spots,
+rings, labels), a relief, a glow, crisp facets (`steps`) or a light of its own (`dim`). A spoiled food is its fresh model at a stage of `SPOIL`. The
+stage draws its colours toward a sick green-grey and grows mould over its surface. A model draws its randomness from the
+row's seed, so a render repeats; Cycles' sampling may move a few texels between machines.
+
+`python -I tools/sprite-forge/itempics.py --set pictures --out public/art/studio/forge` renders them, their rows in
+`specs/pictures/<family>.json`. A picture there is named for
+the record it stands for, and may set its eye, a `canvas` and its `anchor`. `--only`, `--sheet`, `--ref`, `--cols` and
+`--scale` draw rows side by side with references, to look at.
 
 ## Running it
 
@@ -1642,8 +1674,6 @@ piece a look may wear is drawn in them too, as in the walk.
 
 `--anims walk_staff,attack_staff,hurt_staff,idle_staff,spell` renders the staff's animations. A new
 animation's cell is set by its first run, so that run holds the widest layers: the staff and the spark.
-`--anims play_lute,play_flute,play_recorder,play_tambourine` renders the instruments' playing in the classic layers,
-which set its cells; `--set armour --anims play_lute --layers gauntlets_iron` draws a set's gauntlets in it.
 `--set wardrobe` renders the garments' layers and `--set armour --materials Iron,Daedric` the armour sets', each in the
 cells the classic layers set. `--set beast` renders the Khajiit's and the Argonian's bodies, bare-headed and helmed,
 and their faces under a helm and a hood, about forty minutes a body. The layers
@@ -1685,8 +1715,7 @@ no game data: the viewer reads the palette the game stored for a visitor, or one
 
 - **Person**: either body in any kit a player can wear. Each weapon in each metal, a shield or a second weapon, a
   pair, each armour piece in each set, each garment in each cut and dye, a race, a face, and a horse.
-- **Class looks**: each foe's and townsperson's look, with each bow, crossbow or staff it can hold, and its
-  instruments.
+- **Class looks**: each foe's and townsperson's look, with each bow, crossbow or staff it can hold.
 - **Townsfolk**: a placed person by role, sex, age, race, seed and each pose the placed people take.
 - **Layers**: any strip, with its colour, depth, parts, cells and roots.
 - **Pictures**: every other picture, by folder, record, frame and make: the studio's, and the site's own outside it
@@ -1780,7 +1809,7 @@ and place and nothing it holds is cut. Every size the game reads for play stays 
 
 - `tools/sprite-forge/itempics.py` - the item forge's run; `tools/sprite-forge/items/` - its stage and grade
   (`kit.py`), meshes (`shapes.py`), the models' register (`models.py`) and the models, one module a kind of thing;
-  `tools/sprite-forge/itemSpecs.mjs` and `specs/items.json`, `specs/item-ramps.json`, `specs/pictures/` - its rows
+  `specs/item-ramps.json`, `specs/pictures/` - its rows
 - `src/systems/studioArt/forgeRender.js` - a door's stand-in that wears a forge render (`forgeStandIn`)
 - `test/fixtures/forgeRenders.mjs` - a render as a door's test reads it
 

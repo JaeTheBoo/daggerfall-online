@@ -515,7 +515,7 @@ test('ARMORY HOST-SPLIT: the world host wires the module and keeps none of it (m
   const h = rd('src/scenes/auraHost.js');
   assert.match(h, /const vw = renderer\._view, right = vw \? cardRightOf\(renderer\._proj, vw\) : null;/, 'ARMORY-MIRROR (PIN MOVED): the card\'s right, the draw\'s (ArmoryRenderer.draw) - the view\'s first row is the screen\'s left');
   assert.match(h, /selfPose\(selfKit\.pose, player, selfLiftNow > 0\); armoryMotionStep\(selfKit, now, vw \? cardRightOf\(renderer\._proj, vw\) : null\);/, 'FOLLOW-NOW (PIN MOVED): mine posed and stepped at the draw, where my body is drawn; ARMORY-MIRROR (PIN MOVED): along the card\'s right');
-  assert.match(h, /peerPose\(d\.id, w, layers\); armoryMotionStep\(w, t, right\);/, 'a sprite\'s embers off its feet, mine and a peer\'s');   // CAPE-CARD (PIN MOVED): posed off the sprite layers' list
+  assert.match(h, /peerPose\(d\.id, w, layers, eye, right\); armoryMotionStep\(w, t, right\);/, 'a sprite\'s embers off its feet, mine and a peer\'s, a forge picture\'s body faced as its card is');   // CAPE-CARD (PIN MOVED): posed off the sprite layers' list
 });
 
 test('ARMORY a record drawn at another scale (eotbSprite.js spriteArtScale - ACRO-SHORT\'s Acrobat seen three-quarter on, 81 px where the sets draw 110): its marks read at the sets\' rows scaled by it, and its pose stands at the body\'s own heights (mutants: the art unread; the pose\'s rows the picture\'s pixels)', () => {

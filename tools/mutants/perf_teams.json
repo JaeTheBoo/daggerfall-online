@@ -1,6 +1,6 @@
 [
   {"name": "PERF-TEAMS-no-reach-in-the-frame", "file": "src/scenes/horseCartPool.js", "old": "      p.far = reachCuts() && peerTeamFar(peerTeamAt(p), _eye, !!p.far);", "new": "      p.far = false;", "tests": ["test/scenes/perf_teams.test.js"]},
-  {"name": "PERF-TEAMS-a-far-team-drawn", "file": "src/scenes/horseCartPool.js", "old": "      if (p.far) continue;   // PERF-TEAMS: past the reach (frame), nothing", "new": "", "tests": ["test/scenes/perf_teams.test.js"]},
+  {"name": "PERF-TEAMS-a-far-team-drawn", "file": "src/scenes/horseCartPool.js", "old": "      if (p.far) continue;   // Past the reach (frame), nothing", "new": "", "tests": ["test/scenes/perf_teams.test.js"]},
   {"name": "PERF-TEAMS-no-ease-past-the-reach", "file": "src/scenes/horseCartPool.js", "old": "        if (p.wagon) { p.hitch = null; p.shownWagon = easeToward(p.shownWagon, p.wagon.position, dt); }", "new": "", "tests": ["test/scenes/perf_teams.test.js"]},
   {"name": "PERF-TEAMS-the-travel-view-cut", "file": "src/scenes/horseCartPool.js", "old": "const reachCuts = () => !!_eye && !_lastGrows?.grow;", "new": "const reachCuts = () => !!_eye;", "tests": ["test/scenes/perf_teams.test.js"]},
   {"name": "PERF-TEAMS-no-slack", "file": "src/scenes/horseCartPool.js", "old": "const reach = PEER_TEAM_DRAW_M + (wasFar ? 0 : PEER_TEAM_DRAW_SLACK_M);", "new": "const reach = PEER_TEAM_DRAW_M;", "tests": ["test/scenes/perf_teams.test.js"]},

@@ -183,9 +183,10 @@ test('replacements: the party panel draws a player\'s face over the classic one,
 test('replacements: a gun\'s strip of the player\'s is read at the strip\'s own size - its frames are cut and measured in its cells', async () => {
   try {
     setPlayerPictures([{ name: 'thunderlock-frames', stamp: 3, load: async () => new Uint8Array([1]) }]);
-    const decode = async () => ({ width: 2240, height: 196, data: new Uint8Array(2240 * 196 * 4).fill(50) });
+    const W = THUNDERLOCK_STRIP.cellW * THUNDERLOCK_STRIP.frames, H = THUNDERLOCK_STRIP.cellH;
+    const decode = async () => ({ width: 2 * W, height: 2 * H, data: new Uint8Array(4 * W * H * 4).fill(50) });
     const strip = await playerStrip('thunderlock-frames', THUNDERLOCK_STRIP, decode);
-    assert.deepEqual([strip.width, strip.height], [1120, 98], 'twice the size, brought to the strip\'s');
+    assert.deepEqual([strip.width, strip.height], [W, H], 'twice the size, brought to the strip\'s');
     assert.equal(await playerStrip('pistol-frames', THUNDERLOCK_STRIP, decode), null);
   } finally {
     setPlayerPictures([]);

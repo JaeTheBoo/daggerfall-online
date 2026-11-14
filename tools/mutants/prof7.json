@@ -583,7 +583,7 @@
   {
     "name": "PROF7-net-one-linen",
     "file": "src/net/recipeLaw.js",
-    "old": "    inputs: [[LINEN.key, 1], [PINE, 1]],",
+    "old": "    inputs: [\n      [LINEN.key, 1],\n      [PINE, 1],\n    ],",
     "new": "    inputs: [[LINEN.key, 1]],",
     "tests": [
       "test/net/prof7_law.test.js"

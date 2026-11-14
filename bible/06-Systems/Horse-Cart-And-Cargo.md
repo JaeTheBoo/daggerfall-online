@@ -13,6 +13,12 @@ town watch that throws parked wagons is on `06-Systems/Wagon-Warden.md`. The ven
 `test/systems/horse/hcc_scope.test.js` holds every authored method against the module that carries it, or says why it
 has no twin (Unity plumbing, Harmony patches for mods the game does not have, DFU's message bus).
 
+**The horse** (`src/systems/horse/horseArt.js`) is the sprite forge's Courser, the 3D lane's horse, in its saddle and
+unridden (`tools/sprite-forge/carthorse.py`, `07-Rendering/Sprite-Forge.md`). The names, sizes, views, frames and
+timing are the mod's: `horse1..5.png` standing and `Walk.<view>-<frame>.png` walking, under the studio's
+`forge/horse/`. Each is fetched the first time it is asked for and snapped to the player's palette with no grain. A
+picture carries where its tack lies, so a coat dye moves the hide alone (`horseDyeOptions`).
+
 **The runtime** (`src/systems/horse/horseCart.js`, `TrailingWagonRuntime`) runs five wagon modes and five horse modes:
 
 - **Riding the cart.** The wagon hangs on its shafts behind the rider (`hitchAxle`, `hitchedPoseStep` in
@@ -20,7 +26,7 @@ has no twin (Unity plumbing, Harmony patches for mods the game does not have, DF
   showing by fullness (25, 50, 75, 90% of capacity).
 - **Dismounting** parks the wagon where its wheels stood, the horse hitched ahead. A parked wagon is a solid box,
   grounded by a two-wheel solve.
-- **The horse** is an eight-direction billboard off the mod's PNGs. Talk mode makes a waiting horse follow (path
+- **The horse** is an eight-direction billboard of the forge's pictures (above). Talk mode makes a waiting horse follow (path
   following, detours, stuck recovery, and optional evasion away from foes targeting the player) and a following one
   wait. Info mode names it (31 characters). Grab or Steal rides it or mounts the team.
 - **The team** is mounted by walking up to it, from the transport window's cart row, or with the quick-mount key; the
@@ -75,5 +81,6 @@ wagon arm and `StreamingWorld`. Departures, each this game's own:
 - `src/systems/wagon/wagon41214.js` - the classic wagon's pieces and cargo
 - `src/scenes/horseCartPool.js` - drawing, targets, colliders, peers' teams
 - `src/systems/horse/horseCartWire.js`, `src/net/peer/peerRiders.js` - online records and riders
+- `src/systems/horse/horseArt.js` - the horse's pictures, the forge's renders
 - `test/systems/horse/hcc_scope.test.js` - the method ledger against the IL
 - `test/net/hcc_park.test.js`, `test/systems/horse/hcc_stale_park.test.js`, `test/scenes/audit_hcc_branch.test.js`

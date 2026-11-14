@@ -16,7 +16,7 @@ import { Renderer, WORLD_FRAME } from '../../src/render/renderer.js';
 import { createExteriorFoes } from '../../src/scenes/exteriorFoes.js';
 import { createHorseCartPool, HORSE_BILLBOARD_WIDTH, HORSE_BILLBOARD_HEIGHT, HORSE_WALK_BILLBOARD_HEIGHT } from '../../src/scenes/horseCartPool.js';
 import { HORSE_SPRITE_WIDTH, HORSE_SPRITE_HEIGHT } from '../../src/systems/horse/horseCartLaw.js';
-import { batchSphere, batchVisible, spherePlanes } from '../../src/render/bounds.js';
+import { batchSphere, batchVisible, batchReach, spherePlanes } from '../../src/render/bounds.js';
 import { perspective, lookAt, multiply, mirrorProjectionX } from '../../src/world/mat4.js';
 
 function recordingGl() {
@@ -84,8 +84,7 @@ async function cartHorse() {
   const { canvas } = recordingGl();
   const renderer = new Renderer(canvas);
   const decode = async () => ({ width: HORSE_SPRITE_WIDTH, height: HORSE_SPRITE_HEIGHT, data: new Uint8ClampedArray(HORSE_SPRITE_WIDTH * HORSE_SPRITE_HEIGHT * 4) });
-  const fetchFn = async () => ({ ok: true, arrayBuffer: async () => new Uint8Array(8).buffer });
-  const pool = createHorseCartPool({ renderer, meshes: null, collider: () => null, now: () => 0, fetchFn, decode });
+  const pool = createHorseCartPool({ renderer, meshes: null, collider: () => null, now: () => 0, horsePicture: decode });
   const horse = { isInteractive: true, position: [10, 0, 10], forward: [0, 0, 1], walk: { animationFrame: 5, walking: false } };
   pool.attach({ view: () => ({ state: { HorseName: '' }, moving: null, deployed: null, horse, teamFollowing: false }), lateUpdate() {}, rebase() {} });
   pool.presentation.horseArt.ensureStationary(); pool.presentation.horseArt.ensureWalk();
@@ -187,4 +186,42 @@ test('CULL-SIZE: a batch drawn at the size it was born with keeps the sphere it 
     assert.equal(batchSphere(one, out)[3], one.bounds[3], 'mirrored (a negative width): the same reach');
   }
   assert.equal(batchSphere({ bounds: [0, 0, 0, 0.75], origin: null, size: null }, out)[3], 0.75, 'no size: the stored radius');
+});
+
+test('CULL-SIZE: every cull reaches a picture as big as the renderer uploaded it - the host\'s, the replays\' and the pass\'s - and a batch carries no field for it', () => {
+  const { canvas } = recordingGl();
+  const renderer = new Renderer(canvas);
+  const picture = (quad) => ({ width: 4, height: 4, colors: new Uint8Array(64), ...(quad ? { quad } : {}) });
+  renderer.uploadTexture(9070, '0#0', picture([3, 1.3]));   // a forge picture three times its record's width
+  renderer.uploadTexture(9071, '0#0', picture(null));
+  try {
+    const planes = spherePlanes(frame([0, 1.7, 0], 0).pv, new Float32Array(24));
+    const at = (archive, x) => ({ archive, record: 0, frame: 0, bounds: [0, 1.1, 0, 0.5], origin: [x, 0, 6], size: { w: 1.4, h: 2.2 } });
+    let x = 0;
+    while (x < 100 && batchVisible(planes, at(9071, x))) x += 0.05;   // just past where the record's sphere leaves the view
+    assert.ok(x < 100, 'the record\'s sphere leaves the view');
+    const forged = at(9070, x), keys = Object.keys(forged).length;
+    assert.equal(batchVisible(planes, forged), true, 'the forge picture, drawn bigger, still reaches into the view');
+    assert.equal(renderer._bbVisible(forged), true, 'and the pass answers as the host does');
+    assert.equal(batchVisible(planes, at(9071, x)), false, 'a classic picture there is dropped');
+    assert.equal(batchVisible(planes, at(9070, x + 40)), false, 'far past it: dropped at any size');
+    assert.equal(Object.keys(forged).filter((k) => !k.startsWith('_bbKey')).length, keys, 'only the key the pass mints');
+    renderer.evictTexture('9070_0#0');
+    assert.equal(batchVisible(planes, at(9070, x)), false, 'its picture let go: the record\'s reach again');
+  } finally {
+    renderer.evictTexture('9070_0#0');   // nothing kept for the next test
+  }
+});
+
+test('CULL-SIZE: a forge picture drawn bigger than its record (the quad the renderer hands the batch) is culled at the size it is drawn - across its middle, up from its feet', () => {
+  const out = new Float64Array(4);
+  const born = { bounds: [0, 1.1, 0, 0.5], origin: null, size: { w: 1.4, h: 2.2 } };
+  const plain = batchSphere(born, out)[3];
+  assert.ok(Math.abs(plain - Math.hypot(1.4, 2.2) / 2) < 1e-9, 'the record\'s half-diagonal');
+  const grown = batchReach(born, [1.5, 1.3]);
+  // the corner farthest from the sphere's centre (half the record's height up): half the drawn width across, the drawn
+  // height less half the record's up
+  assert.ok(Math.abs(grown - Math.hypot(1.4 * 1.5 / 2, 2.2 * 1.3 - 1.1)) < 1e-9, `the drawn picture's corner (${grown})`);
+  assert.ok(grown > plain, 'past the record\'s reach');
+  assert.equal(batchReach(born, null), plain, 'no quad: the record\'s reach');
 });

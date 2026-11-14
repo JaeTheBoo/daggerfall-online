@@ -459,7 +459,7 @@
   {
     "name": "PROF1-54-online-the-foods-shelve-too",
     "file": "src/systems/foraging/foragingInstall.js",
-    "old": "  return (foragingOn() ? FORAGING_TEMPLATES.map((t) => t.index) : [...TOOL_TEMPLATES]).filter((t) => t !== FT.FishingNet);",
+    "old": "  return (foragingOn() ? FORAGING_TEMPLATES.map((t) => t.index) : [...TOOL_TEMPLATES]).filter(\n    (t) => t !== FT.FishingNet,\n  );",
     "new": "  return FORAGING_TEMPLATES.map((t) => t.index).filter((t) => t !== FT.FishingNet);",
     "tests": [
       "test/systems/prof1_client.test.js"
@@ -468,7 +468,7 @@
   {
     "name": "PROF1-55-online-nothing-shelves",
     "file": "src/systems/foraging/foragingInstall.js",
-    "old": "  return (foragingOn() ? FORAGING_TEMPLATES.map((t) => t.index) : [...TOOL_TEMPLATES]).filter((t) => t !== FT.FishingNet);",
+    "old": "  return (foragingOn() ? FORAGING_TEMPLATES.map((t) => t.index) : [...TOOL_TEMPLATES]).filter(\n    (t) => t !== FT.FishingNet,\n  );",
     "new": "  return [];",
     "tests": [
       "test/systems/prof1_client.test.js"

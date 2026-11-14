@@ -211,6 +211,8 @@ on:
       - "src/world/mat4.js"
       - "src/characters/handWrapsIds.js"
       - "src/characters/crossbowIds.js"
+      - "src/systems/studioArt/forgeDollAsk.js"
+      - "src/formats/pngOffset.js"
       - "src/systems/crossbow.js"
       - "src/world/dfLook.js"
       - "src/characters/nameGen.json"
@@ -542,6 +544,9 @@ on:
       - "src/ui/icons/iconKit.js"
       - "src/ui/icons/dailyIconArt.js"
       - "src/ui/icons/cabinetIconArt.js"
+      - "src/render/forgeBody.js"
+      - "src/render/bodyDepth.js"
+      - "src/systems/studioArt/forgeDepth.js"
       - "tools/journalKit.mjs"
   workflow_dispatch:
 

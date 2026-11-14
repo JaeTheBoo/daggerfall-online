@@ -430,9 +430,10 @@ export function fishKind({ book, host }) {
         // line leaves the rod, from the look and the water's height there
         hand: (a) => {
           if (!a.tool) return null;
-          const st = a.act?.state;
-          if (st && st.phase !== 'wind' && !a.cast && host.eye) a.cast = castPoint(host.eye(), st.throwM ?? 6, host.waterY ?? null);
-          return rodHand(st, a.cast ?? null);
+          const actState = a.act?.state;
+          if (actState && actState.phase !== 'wind' && !a.cast && host.eye)
+            a.cast = castPoint(host.eye(), actState.throwM ?? 6, host.waterY ?? null);
+          return rodHand(actState, a.cast ?? null);
         },
       };
     },

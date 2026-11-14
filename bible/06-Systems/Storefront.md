@@ -56,10 +56,10 @@ Spectral Steed, the Dawnfire Charger, the Daedric Warhorse and the Brass Automat
 forged ride and the forge's horse under a rider - each is a material of its own with its own pieces and glow
 (`06-Systems/Horse-Coats.md`, "The shop's mount looks"). Daggerfall's own pictures (the riding picture, the class
 riders, the standing horse) are painted by the horse's own shading (`src/systems/horse/mountPaint.js`), the riders
-masked so only the horse is painted. The coat stays the player's choice and returns when the look is removed. A look
+masked so only the horse is painted. The coat returns when the look is removed. A look
 rides no wire of its own: each screen lays a rider's look from its token (`src/systems/horse/mountLook.js`); its ambient
-bursts use the kill effects' engine (`src/systems/horse/mountFx.js`). A look is always laid over the game's own horse,
-never over a picture the player replaced (`10-UI/Replacements.md`).
+bursts use the kill effects' engine (`src/systems/horse/mountFx.js`). A look is laid on the game's own horse, never on
+a picture the player replaced (`10-UI/Replacements.md`).
 
 **Name visuals.** Three titles on animated plates (`src/ui/titleFlame.js`), and the bundle glyphs.
 

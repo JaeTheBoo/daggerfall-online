@@ -171,12 +171,12 @@ export function personDressLook(base, slots, { race = null, face = null, paired 
   /** @type {any[]} */
   const extra = [];
   classRecs.forEach((/** @type {any} */ rec, /** @type {number} */ i) => {   // the weapon worn on the class canvases
-    const as = WORN_MOVE[/** @type {keyof typeof WORN_MOVE} */ (rec.anim)];
-    if (!as) return;
+    const wornMove = WORN_MOVE[/** @type {keyof typeof WORN_MOVE} */ (rec.anim)];
+    if (!wornMove) return;
     // a torch is carried ahead in the fist the bow at rest holds out, the right arm free: played as the move it stands for
-    const anim = out.torch ? AT_REST[/** @type {keyof typeof AT_REST} */ (as)] ?? as : as;
+    const anim = out.torch ? AT_REST[/** @type {keyof typeof AT_REST} */ (wornMove)] ?? wornMove : wornMove;
     const played = playedAs(worn, rec, i, anim, looks);
-    extra.push({ anim, ...(anim !== as ? { as } : {}), view: rec.view, frames: rec.frames,
+    extra.push({ anim, ...(anim !== wornMove ? { as: wornMove } : {}), view: rec.view, frames: rec.frames,
       ...(played.keys ? { keys: played.keys } : {}), ...(played.grow ? { grow: played.grow } : {}), record: i, worn: 'sheath' });
   });
   // the cast: the player's own where the body draws it, its light in the hand, answering for the spell; else the class's

@@ -349,7 +349,7 @@ test('DEX2 AN OVERWORLD BAND WEARS ITS LEAD\'S LOOK (AUDIT DEX B6): world/bandSp
 
 test('DEX2 the hosts wear the look where they make the batch, and the shadow pass casts no ghost (by source)', () => {
   for (const [f, n] of [['src/scenes/dungeonContext.js', 2], ['src/scenes/exteriorFoes.js', 1]]) {
-    assert.equal(rd(f).match(/const batch = setupFoeLook\(renderer\.createBillboardBatch\(archive, 0, \{ w: 1, h: 1 \}, \[\[0, 0, 0\]\]\), (?:e\.)?mobileType\);/g)?.length, n, `${f}: its mobile arms`);
+    assert.equal(rd(f).match(/const batch = (?:wieldForgedWeapon\()?setupFoeLook\(renderer\.createBillboardBatch\(archive, 0, \{ w: 1, h: 1 \}, \[\[0, 0, 0\]\]\), (?:e\.)?mobileType\)(?:, entity, getTexture\))?;/g)?.length, n, `${f}: its mobile arms`);
   }
   const sp = rd('src/render/shadowPass.js');
   assert.match(sp, /\|\| isSpectral\(b\.archive\) \|\| b\.ghost\) continue;/);

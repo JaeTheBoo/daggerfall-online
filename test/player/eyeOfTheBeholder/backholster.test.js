@@ -183,7 +183,7 @@ test('BACK-HOLSTER the painted body: spriteMarks reads the torso\'s half width (
   const host = readFileSync(new URL('../../../src/scenes/auraHost.js', import.meta.url), 'utf8');
   const on = host.indexOf('auraShiftAcross(auraDraw, acrossRight, 1)'), pass = host.indexOf('drawAurasThenBacks(auraDraw,'), off = host.indexOf('} finally { auraShiftAcross(auraDraw, acrossRight, -1); }');
   assert.ok(on > 0 && pass > on && off > pass, 'scenes/auraHost.js: moved for the pass, and back after it - AUDIT A9: whatever the pass did');
-  assert.match(host, /w\.across = auraLookOf\(w\.aura\)\.mesh \? auraSpriteAcross\(/, 'a cape or wings alone - a ring at the feet stays at the feet');
+  assert.match(host, /w\.across = !auraLookOf\(w\.aura\)\.mesh \? 0 : w === self \? \(selfCape \? auraForgeAcross\(mine\.src\) : auraSpriteAcross\(/, 'a cape or wings alone - a ring at the feet stays at the feet; my forge picture\'s at its painted feet');
 });
 
 test('BACK-HOLSTER hang: glued to the picture - turning the eye within one view changes nothing of the slant or the length (the picture\'s facing, portrayedYaw), and it centres on the painted body and grows with the sprite (mutants: the walk\'s own facing; marks ignored; the scale ignored)', () => {

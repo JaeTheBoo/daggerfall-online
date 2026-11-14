@@ -178,8 +178,9 @@ test('L1-3: "Leave the game?" is asked when the PLAYER leaves - a close, a quit,
 test('L1-1/L1-5/L3-2/L3-5/L3-6: the release workflow - no token left behind, a tag of digits, nothing re-cut in place, "latest" never by default', () => {
   const wf = rd('.github/workflows/release-desktop.yml');
   const checkouts = wf.match(/- uses: actions\/checkout@v4/g) ?? [];
-  // PIN MOVED (REL-FAST): the gate's checkout is verify.yml's now - its three checkouts held to the same law
-  assert.equal(checkouts.length, 3);
+  // PIN MOVED (REL-FAST): the gate's checkout is verify.yml's now - its three checkouts held to the same law; the
+  // strips' WebP encode is a job of its own, its checkout the fourth here
+  assert.equal(checkouts.length, 4);
   assert.equal((wf.match(/persist-credentials: false/g) ?? []).length, checkouts.length, 'EVERY checkout - nothing here pushes, and the publish job holds contents: write');
   const v = rd('.github/workflows/verify.yml');
   assert.equal((v.match(/- uses: actions\/checkout@v4/g) ?? []).length, 3);

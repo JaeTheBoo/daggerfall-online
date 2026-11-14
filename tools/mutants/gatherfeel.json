@@ -155,8 +155,8 @@
   {
     "name": "GATHER-FEEL-net-in-unheard",
     "file": "src/systems/gatherSounds.js",
-    "old": "      out.push(beat(st.why === 'slipped' ? 'snap' : 'netOut'));",
-    "new": "      void 0;",
+    "old": "    if (st.done && !prev.done && !st.cancelled) out.push(beat(st.why === 'slipped' ? 'snap' : 'netOut'));",
+    "new": "    if (st.done && !prev.done && !st.cancelled) void 0;",
     "tests": [
       "test/systems/gatherfeel.test.js"
     ]

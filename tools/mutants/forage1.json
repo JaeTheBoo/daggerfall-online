@@ -165,8 +165,8 @@
   {
     "name": "FORAGE1-19-the-shelves-ignore-the-switch",
     "file": "src/systems/foraging/foragingInstall.js",
-    "old": "  if (!isOnlinePage()) return foragingOn() ? FORAGING_TEMPLATES.map((t) => t.index) : [];",
-    "new": "  if (!isOnlinePage()) return FORAGING_TEMPLATES.map((t) => t.index);",
+    "old": "  if (!isOnlinePage()) return foragingOn() ? FORAGING_TEMPLATES.map((template) => template.index) : [];",
+    "new": "  if (!isOnlinePage()) return FORAGING_TEMPLATES.map((template) => template.index);",
     "tests": [
       "test/systems/forage2_tools.test.js"
     ]

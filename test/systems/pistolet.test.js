@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   PISTOLET_TEMPLATE, PISTOLET_ARCHIVE, PISTOLET_TEMPLATES, PISTOLET_DAMAGE, PISTOLET_SKILL, createPistolet, isPistolet,
-  PISTOLET_ICON_FILES, PISTOLET_ART_RECORDS, PISTOLET_PAPERDOLL_OFFSET, pistoletImageRecord, installPistoletIcons,
+  PISTOLET_ICON_FILES, PISTOLET_ART_RECORDS, PISTOLET_PAPERDOLL_OFFSET, PISTOLET_DOLL_GRIP, pistoletImageRecord, installPistoletIcons,
   PISTOLET_SFX, PISTOLET_SFX_FILES, installPistoletSounds,
 } from '../../src/systems/pistolet.js';
 import { THUNDERLOCK_TEMPLATE, PELLET_TEMPLATE, createThunderlock, createPellets, FIND_MIN_TIER } from '../../src/systems/thunderlock.js';
@@ -100,7 +100,7 @@ test('the readers that are not about ONE gun answer for both: the technique fami
   assert.deepEqual(templateGroups(562), ['Weapons']);
 });
 
-test('the pictures: the owner’s sprite whole in a list, a fist-gapped layer on each hand of the doll, gold for the Sunken Sovereign - and the bake reproduces every file', () => {
+test('the pictures: the owner’s sprite whole in a list, the forge’s fist-gapped picture on each hand of the doll, gold for the Sunken Sovereign - and the bake reproduces every file', () => {
   const src = png(ART_SOURCE);
   assert.deepEqual([src.width, src.height], [24, 17], 'Daggerfall’s own scale - one of its pixels one of the doll’s');
   for (let p = 3; p < src.data.length; p += 4) assert.ok(src.data[p] === 0 || src.data[p] === 255, '1-bit, the screen quad’s law');
@@ -133,13 +133,19 @@ test('the pictures: the owner’s sprite whole in a list, a fist-gapped layer on
   for (const [img, g, hand] of [[doll, gripR, 'right'], [left, gripL, 'left']]) {
     assert.equal(at(img, Math.floor(g.x), Math.floor(g.y)), 0, `${hand}: the fist’s gap at the band’s centre`);
   }
-  // the LEFT hand's (the picture's right) as drawn, its barrel down and to the picture's left; the RIGHT hand's (the
-  // picture's left) FLIPPED, its barrel down and to the picture's right - toward the other gun (the owner's pick from
-  // rendered options: "#4 is the closest but needs adjusting", "C but lower")
-  const qL = reach(left, gripL), qR = reach(doll, gripR);
-  assert.ok(qL.dl > 0.9 * (qL.dl + qL.dr + qL.ul + qL.ur), `the left hand’s barrel down and out (${JSON.stringify(qL)})`);
-  assert.ok(qR.dr > 0.9 * (qR.dl + qR.dr + qR.ul + qR.ur), `the right hand’s barrel down and toward the other gun (${JSON.stringify(qR)})`);
   assert.deepEqual(HAND_POSE, { left: { flip: false, turn: 45 }, right: { flip: true, turn: -60 } }, 'the left hand’s as drawn at 45, the right hand’s flipped at 60');
+  // THE DOLL WEARS THE FORGE'S PICTURES (tools/sprite-forge/gunpics.py), each hung as the owner hung the hand's: the
+  // LEFT hand's (the picture's right) its barrel down and to the picture's left; the RIGHT hand's (the picture's left)
+  // its barrel down and to the picture's right - toward the other gun. Each has the fist's gap at its grip
+  const fileOf = (rec) => PISTOLET_ICON_FILES.find((r) => r.record === rec).file;
+  const forgedR = png(`public/art/${fileOf(PISTOLET_ART_RECORDS.doll)}`), forgedL = png(`public/art/${fileOf(PISTOLET_ART_RECORDS.dollLeft)}`);
+  // (the barrel's line lies over the grip, so its breech is up and out from the fist and its muzzle down and out)
+  const qL = reach(forgedL, PISTOLET_DOLL_GRIP.left), qR = reach(forgedR, PISTOLET_DOLL_GRIP.right);
+  assert.ok(qL.dl + qL.ul > 0.9 * (qL.dl + qL.dr + qL.ul + qL.ur) && qL.dl > qL.ul, `the left hand’s barrel down and out (${JSON.stringify(qL)})`);
+  assert.ok(qR.dr + qR.ur > 0.9 * (qR.dl + qR.dr + qR.ul + qR.ur) && qR.dr > qR.ur, `the right hand’s barrel down and toward the other gun (${JSON.stringify(qR)})`);
+  for (const [img, g, hand] of [[forgedR, PISTOLET_DOLL_GRIP.right, 'right'], [forgedL, PISTOLET_DOLL_GRIP.left, 'left']]) {
+    assert.equal(at(img, Math.floor(g.x), Math.floor(g.y)), 0, `${hand}: the forged picture’s gap at its fist`);
+  }
   // by job and by hand
   const it = createPistolet();
   assert.equal(pistoletImageRecord(it, false), PISTOLET_ART_RECORDS.icon);
@@ -148,11 +154,13 @@ test('the pictures: the owner’s sprite whole in a list, a fist-gapped layer on
   const gold = { ...it, rarity: 'gilded' };
   assert.equal(pistoletImageRecord(gold, false), PISTOLET_ART_RECORDS.gildedIcon);
   assert.equal(pistoletImageRecord({ ...gold, equipSlot: EQUIP_SLOTS.LeftHand }, true), PISTOLET_ART_RECORDS.gildedDollLeft);
-  // each hand its own layer: the left hand's records are the left layer's files
-  const fileOf = (rec) => PISTOLET_ICON_FILES.find((r) => r.record === rec).file;
-  assert.equal(`public/art/${fileOf(PISTOLET_ART_RECORDS.dollLeft)}`, ART_OUT.dollLeft);
-  assert.equal(`public/art/${fileOf(PISTOLET_ART_RECORDS.gildedDollLeft)}`, ART_OUT.dollLeftGilded);
-  assert.equal(`public/art/${fileOf(PISTOLET_ART_RECORDS.doll)}`, ART_OUT.doll);
+  // each hand its own picture, in each finish
+  assert.deepEqual([PISTOLET_ART_RECORDS.doll, PISTOLET_ART_RECORDS.gildedDoll, PISTOLET_ART_RECORDS.dollLeft, PISTOLET_ART_RECORDS.gildedDollLeft].map(fileOf),
+    ['pistolet-doll.png', 'pistolet-doll-gilded.png', 'pistolet-doll-left.png', 'pistolet-doll-left-gilded.png']);
+  for (const rec of [PISTOLET_ART_RECORDS.gildedDoll, PISTOLET_ART_RECORDS.gildedDollLeft]) {
+    const gold = png(`public/art/${fileOf(rec)}`), plain = rec === PISTOLET_ART_RECORDS.gildedDoll ? forgedR : forgedL;
+    assert.deepEqual([gold.width, gold.height], [plain.width, plain.height], 'the gold one the same gun');
+  }
   // every record a file that ships and is allow-listed; the doll's records carry their hand's offset
   const doctrine = readFileSync('test/tooling/doctrine.test.js', 'utf8');
   for (const r of PISTOLET_ICON_FILES) {
@@ -160,10 +168,10 @@ test('the pictures: the owner’s sprite whole in a list, a fist-gapped layer on
     assert.ok(doctrine.includes(`'public/art/${r.file}'`), `${r.file} is on the doctrine’s allow-list`);
   }
   // THE HANDS WERE MEASURED (TEXTURE.234's one-handed doll records leave the fist's gap at panel (27, 96) right, (69, 95)
-  // left). The left hand's band centre is on its gap; the right hand's 2 px below its own, (27, 98) - the owner's pick
+  // left). The left hand's picture's fist is on its gap; the right hand's 2 px below its own, (27, 98) - the owner's pick
   // ("C but lower", "Sorry I meant #2")
-  const centreR = [PISTOLET_PAPERDOLL_OFFSET.right.x - 200 + gripR.x, PISTOLET_PAPERDOLL_OFFSET.right.y - 8 + gripR.y];
-  const centreL = [PISTOLET_PAPERDOLL_OFFSET.left.x - 200 + gripL.x, PISTOLET_PAPERDOLL_OFFSET.left.y - 8 + gripL.y];
+  const centreR = [PISTOLET_PAPERDOLL_OFFSET.right.x - 200 + PISTOLET_DOLL_GRIP.right.x, PISTOLET_PAPERDOLL_OFFSET.right.y - 8 + PISTOLET_DOLL_GRIP.right.y];
+  const centreL = [PISTOLET_PAPERDOLL_OFFSET.left.x - 200 + PISTOLET_DOLL_GRIP.left.x, PISTOLET_PAPERDOLL_OFFSET.left.y - 8 + PISTOLET_DOLL_GRIP.left.y];
   assert.ok(Math.hypot(centreR[0] - 27, centreR[1] - 98) < 1, `the right hand’s grip where the owner put it (${centreR})`);
   assert.ok(Math.hypot(centreL[0] - 69, centreL[1] - 95) < 1.5, `the left hand’s gap on its fist (${centreL})`);
 });
@@ -331,27 +339,27 @@ test('the first-person art the loader cuts: native size, 1-bit, the muzzle on th
   const { frames, boxes } = cutStrip(strip);
   assert.equal(frames.length, 6);
   for (const f of frames) for (let p = 3; p < f.data.length; p += 4) assert.ok(f.data[p] === 0 || f.data[p] === 255);
-  assert.deepEqual(boxes[0], { x: 6, y: 12, w: 82, h: 101 }, 'the rest frame’s box - the anchor');
+  assert.deepEqual(boxes[0], { x: 69, y: 60, w: 131, h: 90 }, 'the rest frame’s box - the anchor');
   const art = await loadPistoletArt({ uploadTexture: (_k, name, t) => ({ name, t }) }, {
     fetch: async (f) => readFileSync(`public/${f}`), decode: async (b) => readPng(b),
   });
   assert.equal(art.weaponType, WEAPON_TYPES.Pistolet);
-  assert.ok(Math.abs(art.pose.widthPct - 82 * 1.05 / 320) < 1e-12, 'one art pixel a design pixel, times the owner’s 1.05');
-  assert.equal(art.pose.raise, -60);
+  assert.ok(Math.abs(art.pose.widthPct - 131 / 320) < 1e-12, 'one art pixel a design pixel, as the forge drew it');
+  assert.equal(art.pose.raise, -PISTOLET_FEEL.kick);
   assert.equal(art.records[1].frames.length, 6);
   // the muzzle: up and left of the union box, where the flame leaves the barrel - not the moved arm's centroid
-  assert.ok(art.muzzle.x < 0.25 && art.muzzle.y < 0.25, `on the flame (${art.muzzle.x.toFixed(2)}, ${art.muzzle.y.toFixed(2)})`);
+  assert.ok(art.muzzle.x < 0.35 && art.muzzle.y < 0.25, `on the flame (${art.muzzle.x.toFixed(2)}, ${art.muzzle.y.toFixed(2)})`);
   assert.equal(flashPoint(frames[0]), null, 'the rest frame has no flash');
-  // the gold keeps the hand: the bracer's leather and the sleeve's grey are never gilded, the brass and the grip are
+  // the gold keeps the hand: the glove's leather is never gilded, the barrel is
   const rest = frames[0], keep = pistoletGildKeep(rest);
   const kept = (x, y) => keep[y * rest.width + x];
-  assert.equal(kept(60, 70), 0, 'the bracer');
-  assert.equal(kept(85, 110), 0, 'the sleeve at the corner');
-  assert.equal(kept(40, 80), 1, 'the teal grip');
+  assert.equal(kept(142, 100), 0, 'the glove');
+  assert.equal(kept(170, 104), 0, 'the glove at the corner');
+  assert.equal(kept(86, 68), 1, 'the barrel');
   const brass = boxes[0];
   let gilt = 0;
   for (let y = brass.y; y < brass.y + 30; y++) for (let x = brass.x; x < brass.x + 40; x++) gilt += kept(x, y);
-  assert.ok(gilt > 400, `the pistol’s barrel and brass are gilded (${gilt} px)`);
+  assert.ok(gilt > 300, `the pistol’s barrel and brass are gilded (${gilt} px)`);
 });
 
 test('the flash’s light: the gun’s own reach, from the hand that fired', () => {

@@ -105,7 +105,13 @@ export function corpseFlatOf(foe, now = globalThis.performance?.now?.() ?? Date.
   const move = fresh ? 'death' : 'fallen';
   if (!hasForgeMove(archive, move, worn)) return corpseTextureOf(foe);
   const { record, flip } = forgeMoveView(move, foe?.mobile?.orientation ?? 0);
-  return { archive: forgeMovesArchive(archive), record, oneShot: true, fps: FORGE_DEATH_FPS, ...(flip ? { flip: true } : {}) };
+  return {
+    archive: forgeMovesArchive(archive),
+    record,
+    oneShot: true,
+    fps: FORGE_DEATH_FPS,
+    ...(flip ? { flip: true } : {}),
+  };
 }
 
 /**

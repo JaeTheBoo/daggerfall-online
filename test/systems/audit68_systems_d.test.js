@@ -119,14 +119,13 @@ test('AUDIT 68 S27-hcc-changed-every-frame: an idle runtime (nothing owned, noth
 test('AUDIT 68 S27-hcc-walk-fetch-storm: a walk set that failed to load is not fetched again every frame - one batch, one warning', async () => {
   const fetched = [];
   const warned = [];
-  const fetchFn = async (url) => {
-    fetched.push(String(url));
-    if (/Walk\./.test(String(url))) return { ok: false, status: 404 };
-    return { ok: true, arrayBuffer: async () => new Uint8Array(8).buffer };
+  const horsePicture = async (file) => {   // The pictures are built; here a walk frame's build fails
+    fetched.push(String(file));
+    if (/Walk\./.test(String(file))) throw new Error(`${file}: not built`);
+    return { width: HORSE_SPRITE_WIDTH, height: HORSE_SPRITE_HEIGHT, data: new Uint8ClampedArray(HORSE_SPRITE_WIDTH * HORSE_SPRITE_HEIGHT * 4) };
   };
-  const decode = async () => ({ width: HORSE_SPRITE_WIDTH, height: HORSE_SPRITE_HEIGHT, data: new Uint8ClampedArray(HORSE_SPRITE_WIDTH * HORSE_SPRITE_HEIGHT * 4) });
   const renderer = { uploadTexture: () => 'k' };
-  const pool = createHorseCartPool({ renderer, fetchFn, decode, now: () => 0, log: { warn: (m) => warned.push(m), error() {} } });
+  const pool = createHorseCartPool({ renderer, horsePicture, now: () => 0, log: { warn: (m) => warned.push(m), error() {} } });
   for (let frame = 0; frame < 6; frame++) { pool.presentation.horseArt.ensureWalk(); await flush(); }
   const walks = fetched.filter((u) => /Walk\./.test(u)).length;
   assert.equal(walks, HORSE_VIEWS * HORSE_WALK_FRAMES, 'the forty frames asked for once');

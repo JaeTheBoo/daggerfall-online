@@ -580,7 +580,9 @@ export async function loadFpsWeaponArt(
       const set = seen ? `${seen.set}${over ? `+${seen.over.set}` : ''}:` : '';
       // a player's picture keys apart by when it was kept: a mod's frame of the same name, or their earlier one, is not it
       const key = custom
-        ? custom.ownStamp ? `fpw:${name}#${custom.ownStamp}` : `fpw:${name}`
+        ? custom.ownStamp
+          ? `fpw:${name}#${custom.ownStamp}`
+          : `fpw:${name}`
         : laid
           ? `fpw:layers:${fileName}:${material}${make === metal ? '' : `:${make}`}:${hand ?? ''}:${r}:${f}${wearMark(laid.worn)}`
           : `fpw:${own ? 'forge:' : ''}${fileName}${ownKey}:${material}:${set}${r}:${f}${wearMark(own?.worn)}`;

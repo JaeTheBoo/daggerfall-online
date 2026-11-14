@@ -321,8 +321,11 @@ export function peerHandsOf(look, shown) {
  *  (`ah`), else the hand in use. One answer for the walker, the class sprite and the body they leave. */
 export function peerDressHow(look, shown) {
   const hands = peerHandsOf(look, shown);
-  return { lead: dressLead(hands.dual, hands.lead, shown?.ah ? 'L' : null), paired: hands.dual,
-    ...(peerTorchInHand(shown) ? { torch: true } : {}) };
+  return {
+    lead: dressLead(hands.dual, hands.lead, shown?.ah ? 'L' : null),
+    paired: hands.dual,
+    ...(peerTorchInHand(shown) ? { torch: true } : {}),
+  };
 }
 
 /** WEREWOLF1: is this peer Morrowind's werewolf right now - the pose's `wb` 1 (LycanthropyTypes Werewolf)? The
