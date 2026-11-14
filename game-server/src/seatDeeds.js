@@ -1,0 +1,128 @@
+// The acts a seat's page tells of where the server stands nothing on the other side (src/net/gsDeedLaw.js): a pocket
+// picked, a question asked in a tone, a plea before a court, a front door's lock. The server rolls what the game rolls
+// for them on the room's dice and the seat's own record, and counts each act's skill as DFU tallies it, once in the
+// act's own unit, so under `skills:server` these uses are the server's. The person, the conversation, the court and
+// the door are the page's word, as a page-run foe's Stealth check is (seatSenses.js sneakSeat); a foe the server
+// holds is its own. Only a seat in a room whose foes the server runs, standing on its record, counts.
+import { SKILLS, skillValue } from '../../src/systems/skills.js';
+import { calculatePickpocketingChance, dice100 } from '../../src/combat/formulas.js';
+import { tallyUse, decline } from './seatEvents.js';
+import { picksOf, snapsOwed } from './seatPicks.js';
+import { enemyEntityType } from '../../src/characters/enemy/enemyBasics.js';
+
+/**
+ * A `deed` frame off the seat's socket, read (gsDeedLaw.js readGsDeed): one from a seat the server runs no foes for,
+ * or out of the fight where it does, does nothing. @param {any} rooms @param {any} seat @param {any} d
+ */
+export function deedFrame(rooms, seat, d) {
+  const room = rooms.get(seat.roomKey);
+  if (!seat.shadow || !room?.foes || room.foes.vitals?.refuses?.(seat, 'deed')) return undefined;
+  return seatDeed(room, seat, d);
+}
+
+/** Steal mode's reach to a person (PlayerActivate.PickpocketDistance, 128 classic units), and slack for lag. */
+export const PICKPOCKET_REACH_M = 3.2;
+export const PICKPOCKET_SLACK_M = 1.5;
+/** The marks a character's deeds keep in a room; past it the oldest is let go, so memory stays bounded. */
+export const DEED_MARKS_MAX = 4096;
+/** DFU's 33 in a hundred for a pocket with nothing of value in it (PlayerActivate.Pickpocket, Dice100.FailedRoll(33)). */
+const NOTHING_CHANCE = 33;
+
+/** No attempt, said once a seat (seatEvents.js decline). */
+function declined(/** @type {any} */ seat, /** @type {string} */ why) {
+  decline(seat, why);
+  return null;
+}
+
+/** The tone's skill: polite or debate is Etiquette, blunt or lie Streetwise (TalkManager, DaggerfallCourtWindow). */
+const toneSkill = (/** @type {number} */ o) => (o === 0 ? SKILLS.Etiquette : SKILLS.Streetwise);
+
+/** The deeds the seat's character did in the room, kept for the room's life: one set a character, shared by its seats. */
+function deedsOf(/** @type {any} */ room, /** @type {any} */ seat) {
+  const key = `${seat.account ?? ''}\n${seat.ci ?? ''}`;
+  room.deeds ??= new Map();
+  let marks = room.deeds.get(key);
+  if (!marks) room.deeds.set(key, (marks = new Set()));
+  return marks;
+}
+
+/** Whether `mark` is new to the character's deeds in the room: it is kept then. */
+function fresh(/** @type {Set<string>} */ marks, /** @type {string} */ mark) {
+  if (marks.has(mark)) return false;
+  if (marks.size >= DEED_MARKS_MAX) marks.delete(/** @type {string} */ (marks.values().next().value));
+  marks.add(mark);
+  return true;
+}
+
+/**
+ * A pocket picked, rolled as PlayerActivate.Pickpocket rolls it: the use is tallied first, whatever comes of it;
+ * FormulaHelper.CalculatePickpocketingChance on the record's live Pickpocket, with the level against a foe's; then
+ * 33 in a hundred for nothing of value, else Random.Range(0, 6) + 1 gold. A person is tried once, as DFU's
+ * PickpocketByPlayerAttempted holds it; a foe is tried once a body, must be a class foe, and must stand within steal
+ * mode's reach.
+ * Answers the roll, or null for an attempt that is no attempt.
+ * @param {any} room the room (rooms.js), whose foes the server runs @param {any} seat @param {{ m?: string, i?: number, xs?: boolean }} d
+ * @returns {{ ok: boolean, g: number } | null}
+ */
+export function pickPocket(room, seat, d, nowMs = performance.now()) {
+  const foes = room.foes;
+  const rolls = foes?.rolls ?? Math.random;
+  let targetLevel = null;
+  if (d.i !== undefined) {
+    const f = d.xs ? foes?.rest?.get(d.i) : foes?.foes?.[d.i];
+    const at = seat.shadow?.motor?.pos;
+    if (!f || f.dead || !at) return null;
+    // a monster breaks out of the hand (PlayerActivate.ActivateMobileEnemy): only a class foe has a pocket
+    if (enemyEntityType(f.t) !== 'class') return declined(seat, 'a pocket on a monster');
+    const far = Math.hypot(f.ai.feet[0] - at[0], f.ai.feet[1] - at[1], f.ai.feet[2] - at[2]);
+    if (far > PICKPOCKET_REACH_M + PICKPOCKET_SLACK_M) return declined(seat, 'a pocket out of reach');
+    f.picked ??= new Set();
+    if (!fresh(f.picked, `${seat.account ?? ''}\n${seat.ci ?? ''}`)) return declined(seat, 'a pocket it tried before');
+    targetLevel = Math.max(0, Math.trunc(Number(f.entity?.level) || 0));
+  } else if (!fresh(deedsOf(room, seat), `pp:${d.m}`)) return declined(seat, 'a pocket it tried before');
+  tallyUse(seat, SKILLS.Pickpocket, 1, false, nowMs);
+  const level = Math.max(1, Math.trunc(Number(seat.level ?? seat.sheet?.level) || 1));
+  const chance = calculatePickpocketingChance(skillValue(seat.sheet, SKILLS.Pickpocket), level, targetLevel);
+  if (!dice100(chance, rolls())) return { ok: false, g: 0 };
+  if (dice100(NOTHING_CHANCE, rolls())) return { ok: true, g: 0 };
+  return { ok: true, g: Math.floor(rolls() * 6) + 1 };
+}
+
+/**
+ * One `deed` frame of the seat's, read (gsDeedLaw.js readGsDeed), in the room `room` (rooms.js). A pocket
+ * is answered with the server's roll; the rest are counted and answered nothing.
+ *   tk  Etiquette or Streetwise once a tone a conversation: TalkManager's tally on a tone's first question
+ *       (GetReactionToPlayer_0_1_2, toneReactionForTalkSession empty).
+ *   pl  Etiquette or Streetwise once a court: DaggerfallCourtWindow's Not Guilty plea.
+ *   dr  Lockpicking for a front door opened in the street, once a door, with its snaps held to the record's
+ *       lockpicks: the dungeon's law for a lock (seatPicks.js), PlayerActivate's exterior pick.
+ * @param {any} room @param {any} seat @param {NonNullable<ReturnType<typeof import('../../src/net/gsDeedLaw.js').readGsDeed>>} d
+ */
+export function seatDeed(room, seat, d, nowMs = performance.now()) {
+  if (!room?.foes || seat.unserved || !seat.events) return undefined;
+  if (d.k === 'pp') {
+    const r = pickPocket(room, seat, d, nowMs);
+    seat.send?.({ t: 'deed', k: 'pp', q: d.q, ok: r?.ok ? 1 : 0, g: r?.g ?? 0, ...(r ? {} : { no: 1 }) });
+    return r;
+  }
+  const marks = deedsOf(room, seat);
+  if (d.k === 'tk') {
+    if (fresh(marks, `tk:${d.m}:${d.c}:${d.o}`)) tallyUse(seat, toneSkill(/** @type {number} */ (d.o)), 1, false, nowMs);
+    else decline(seat, 'a tone it spoke before in that conversation');
+    return undefined;
+  }
+  if (d.k === 'pl') {
+    if (fresh(marks, `pl:${d.c}`)) tallyUse(seat, toneSkill(/** @type {number} */ (d.o)), 1, false, nowMs);
+    else decline(seat, 'a plea it made before that court');
+    return undefined;
+  }
+  if (!room.level?.field) return decline(seat, 'a front door away from the street');
+  const lot = picksOf(room, seat);
+  const key = `front:${d.m}`;
+  if (lot.locks.has(key)) return decline(seat, 'a lock it picked before');
+  lot.locks.add(key);
+  const owed = snapsOwed(lot, seat.sheet, d.sn ?? 0);
+  if (owed < (d.sn ?? 0)) decline(seat, 'snaps past its lockpicks');
+  tallyUse(seat, SKILLS.Lockpicking, 1 + owed, false, nowMs);
+  return undefined;
+}

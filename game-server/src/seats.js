@@ -22,6 +22,8 @@ import { standSheet, sheetLevel } from './sheet.js';
 import { openSeatEvents, tallyMotion, sendUses, seatJoined, seatLeft, carryLetGo } from './seatEvents.js';
 import { mintSeatNonce } from '../../src/net/realm/ownSeats.js';
 import { picksOf, pickCount } from './seatPicks.js';
+import { deedFrame } from './seatDeeds.js';
+import { readGsDeed } from '../../src/net/gsDeedLaw.js';
 import { welcomeFailed } from './threadFaults.js';
 import { answerOut } from './seatOut.js';
 import { openPassGate, holdUnpassed } from './seatPassGate.js';
@@ -321,6 +323,12 @@ function readFrame(rooms, seat, text) {
   if (m.t === 'sneak') {
     if (!seat.shadow) return undefined;
     return foesFor(rooms, seat, 'sneak')?.sneak(seat);
+  }
+  // a pocket, a question's tone, a plea or a front door: rolled and counted here (seatDeeds.js)
+  if (m.t === 'deed') {
+    const deed = readGsDeed(m);
+    if (!deed) return seat.close(CLOSE_BAD_FRAME, 'bad deed');
+    return deedFrame(rooms, seat, deed);
   }
   if (m.t === 'claim') {
     const claim = readGsClaim(m);

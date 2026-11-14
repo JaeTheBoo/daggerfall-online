@@ -52,6 +52,7 @@
 
 import { rand } from '../formats/dfRandom.js';
 import { skillValue, tallySkill, SKILLS } from './skills.js';
+import { tellDeed } from './deedDoor.js';
 import { goldPiecesOf, addGoldPieces, LETTER_OF_CREDIT_TEMPLATE, addItem } from './inventory.js'; // E4: the counter's two members; B1: letters are tender; STOLEN-GOODS AUDIT S2: a bag's honest goods into the pack
 import { hasBag } from '../net/bagLaw.js'; // STOLEN-GOODS AUDIT S2: whether a Materials Bag still rides in the pack
 import { getPeopleOfCurrentRegion } from './talk/talk.js'; // T3a shipped the lookup
@@ -643,6 +644,8 @@ export function pleaNotGuilty(court, player, useDebate, { rolls = Math.random } 
   const skillId = useDebate ? SKILLS.Etiquette : SKILLS.Streetwise;
   const playerSkill = skillValue(player, skillId);
   tallySkill(player, skillId, 1);
+  // where the game server runs the room it counts the plea's skill (deedDoor.js)
+  tellDeed({ k: 'pl', o: useDebate ? 0 : 2 });
   const legalRep = legalRepOf(player, court.regionIndex);
   // AUDIT 63 F10: DaggerfallCourtWindow.cs:385-386 reads the stat LIVE -
   // `Stats.GetLiveStatValue(DFCareer.Stats.Personality)` - beside the live

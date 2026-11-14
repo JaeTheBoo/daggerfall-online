@@ -339,10 +339,11 @@ export function getReactionToPlayer(faction, player) {
  *  FAILURE is a HUD line (`DaggerfallUI.Instance.PopupMessage(
  *  notSuccessfulMessage)` :1650) - the one arm that has to stay out
  *  of the way, because the guards are spawning behind it.
- *  rolls: Math.random-compatible (Random.Range + Dice100). */
+ *  rolls: Math.random-compatible (Random.Range + Dice100). `told` is the game server's
+ *  roll, `{ ok, g }`, where it runs the room: no die of the page's is cast then. */
 export function pickpocket(
   player,
-  { target = null, rolls = Math.random, nothingText = () => 'You found nothing valuable.' } = {},
+  { target = null, rolls = Math.random, nothingText = () => 'You found nothing valuable.', told = null } = {},
 ) {
   tallySkill(player, SKILLS.Pickpocket, 1);
   const chance = calculatePickpocketingChance(
@@ -350,10 +351,11 @@ export function pickpocket(
     player.level,
     target ? (target.level ?? 0) : null,
   );
-  if (dice100(chance, rolls())) {
-    if (!dice100(33, rolls())) {
+  // `told`: the game server's roll of this pocket (game-server/src/seatDeeds.js), shown in place of the page's own
+  if (told ? told.ok : dice100(chance, rolls())) {
+    if (told ? told.g > 0 : !dice100(33, rolls())) {
       // Dice100.FailedRoll(33)
-      const gold = Math.floor(rolls() * 6) + 1; // Random.Range(0,6) + 1
+      const gold = told ? told.g : Math.floor(rolls() * 6) + 1; // Random.Range(0,6) + 1
       addGoldPieces(player, gold, 'pick'); // E4: `player.GoldPieces += pinchedGoldPieces` (:1628)
       // CG2: PlayerActivate.cs:1641's TallyCrimeGuildRequirements(true,
       // 1) - the pinched purse counts toward the Thieves Guild's ten.
