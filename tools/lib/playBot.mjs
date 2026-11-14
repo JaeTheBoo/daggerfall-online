@@ -277,11 +277,12 @@ export class PlayBot {
     if (was !== this.paralysed) this.holds.push({ at: now, held: this.paralysed });
   }
 
-  /** A fallen bot stands again where it fell, at the share of its health a Resurrect gives, and says so a while. */
+  /** A fallen bot stands again where it fell, at the share of its health a Resurrect gives, and says so at once and a while. */
   rise(now, pct = RESURRECT_HEALTH_PCT) {
     if (this.alive) return false;
     this.entity.health = Math.max(1, Math.floor((this.entity.maxHealth * pct) / 100));
     this.alive = true;
+    this._report(now);
     return true;
   }
 
@@ -309,7 +310,8 @@ export class PlayBot {
     const rising = now - v.roseAt < GS_RISE_SAY_MS;
     const key = this._vitKey(say);
     if (key === v.last && !v.drunk.length && !v.poured.length) return false;
-    if (now - v.sentAt < GS_VIT_REPORT_MS) return false;
+    // a rise no report has said yet does not wait for the pace (gsVitalsHost.js pump)
+    if (!(v.roseAt > v.sentAt) && now - v.sentAt < GS_VIT_REPORT_MS) return false;
     v.n++;
     const told = v.drunk.splice(0);
     const bottles = v.poured.splice(0);

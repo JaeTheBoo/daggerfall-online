@@ -528,7 +528,8 @@ does not. A room forgets a character not heard of for `VITALS_MEMORY_MS` after i
 
 **A rise where it fell.** The starting dungeon's respawn, an ally's raising and a respawn in the open country
 leave the character in the room, so its seat never joins again. Its client says so: a player whose health comes
-back from nought sends `rz` in each report for `GS_RISE_SAY_MS` (`src/scenes/gsVitalsHost.js`). A dead count that
+back from nought sends `rz` in each report for `GS_RISE_SAY_MS` (`src/scenes/gsVitalsHost.js`). The first of
+them goes at once, not at the reports' pace, so no swing reaches the server before the rise. A dead count that
 hears it, `VIT_RISE_MS` or more after its death, is in the fight again at half its maximum, and its next report
 is held to that half (`_rise`). A count a Resurrect raised rises as soon as it says so, inside that wait. A
 report that does not say it leaves the count dead.

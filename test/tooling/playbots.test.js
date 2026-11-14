@@ -674,9 +674,8 @@ test('play bots: a Resurrect cast a second after the death lets the raised playe
   await stage.until(() => stage.clock.now - death.at >= 1000, 100);
   assert.ok(mate.cast(mate.spell('Resurrection'), null, stage.clock.now, { raise: true }));
   await stage.tick(10);
+  // the page says its rise at once, so a swing made in the very next tick is already a living seat's
   assert.ok(fallen.rise(stage.clock.now));
-  // the rise goes with the page's next report, a quarter of a second off at the most: it swings once that is said
-  await stage.tick(6);
   fallen.brain = (b, now) => {
     const k = b.hostile((key) => b.farOf(key) <= b.play.meleeM)[0];
     if (k) b.swingAt(k, now);

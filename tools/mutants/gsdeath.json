@@ -187,5 +187,32 @@
     "tests": [
       "test/server/gameserver_rise.test.js"
     ]
+  },
+  {
+    "name": "GSDEATH-page-the-rise-waits-its-turn",
+    "file": "src/scenes/gsVitalsHost.js",
+    "old": "    const wait = roseAt > sentAt ? 0 : GS_VIT_REPORT_MS - (nowMs - sentAt);",
+    "new": "    const wait = GS_VIT_REPORT_MS - (nowMs - sentAt);",
+    "tests": [
+      "test/server/gameserver_rise.test.js"
+    ]
+  },
+  {
+    "name": "GSDEATH-page-the-rise-said-again-the-same-instant",
+    "file": "src/scenes/gsVitalsHost.js",
+    "old": "roseAt > sentAt ? 0",
+    "new": "roseAt >= sentAt ? 0",
+    "tests": [
+      "test/server/gameserver_rise.test.js"
+    ]
+  },
+  {
+    "name": "GSDEATH-bot-the-rise-said-after-its-swing",
+    "file": "tools/lib/playBot.mjs",
+    "old": "    this.alive = true;\n    this._report(now);\n",
+    "new": "    this.alive = true;\n",
+    "tests": [
+      "test/tooling/playbots.test.js"
+    ]
   }
 ]

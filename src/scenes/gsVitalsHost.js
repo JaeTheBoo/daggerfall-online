@@ -93,7 +93,9 @@ export function createGsVitalsHost(modes, { live, send, entity, now = () => perf
     const cv = castSeen();
     const key = `${w},${vit.h},${vit.hm},${vit.m},${vit.mm},${vit.f},${vit.fm},${cv}`;
     if (key === last && !drunk.length && !poured.length && !claims.length) return false;
-    const wait = GS_VIT_REPORT_MS - (nowMs - sentAt);
+    // A rise no report has said yet goes at once, not at the pace's next turn: until the server hears it, it counts
+    // this player dead and answers none of its swings.
+    const wait = roseAt > sentAt ? 0 : GS_VIT_REPORT_MS - (nowMs - sentAt);
     if (wait > 0) {
       // Held by the pace: a timer sends it, in case no frame or motor update comes first.
       timer ??= timers.setTimeout(() => {

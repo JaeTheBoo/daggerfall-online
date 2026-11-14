@@ -103,6 +103,47 @@ test('rise, the page: a player whose health comes back from nought says it rose 
   assert.equal(sent.at(-1).rz, undefined, 'a seat that joined again says nothing: its join is its rise');
 });
 
+test('rise, the page: the report that says the rise goes at once, inside the pace of the report before it, and the pace runs on from it', () => {
+  const entity = { health: 60, maxHealth: 100, magicka: 0, maxMagicka: 0, fatigue: 0, stats: {} };
+  const sent = [];
+  const waits = [];
+  const timers = { setTimeout: (fn, ms) => waits.push(ms), clearTimeout: () => {} };
+  const host = createGsVitalsHost({ mode: 'dungeon' }, { live: () => true, send: (f) => (sent.push(f), true), entity, now: () => 0, timers });
+  host.welcome(true);
+  host.pump(0);
+  entity.health = 0;
+  host.pump(1000);
+  assert.equal(sent.at(-1).h, 0, 'its death is said');
+  // an ordinary change inside the pace waits its turn
+  entity.fatigue = 3;
+  assert.equal(host.pump(1010), false, 'a moved vital of a dead player is held by the pace');
+  assert.deepEqual(waits, [GS_VIT_REPORT_MS - 10]);
+  // the rise does not
+  entity.health = 30;
+  assert.equal(host.pump(1020), true, 'the rise is not held');
+  assert.deepEqual([sent.length, sent.at(-1).h, sent.at(-1).rz, sent.at(-1).f], [3, 30, 1, 3], 'said with what else moved');
+  // once: the next report waits a whole pace from the rise's
+  assert.equal(host.pump(1020), false, 'the same instant sends no second one');
+  assert.equal(host.pump(1020 + GS_VIT_REPORT_MS - 1), false, 'nor does any instant inside the pace');
+  assert.equal(sent.length, 3);
+  assert.equal(host.pump(1020 + GS_VIT_REPORT_MS), true, 'the pace runs on from the rise\'s report');
+  assert.equal(sent.at(-1).rz, 1);
+  // a rise the socket did not take is tried again at the next pump, not at the next turn
+  let up = false;
+  const late = [];
+  const other = createGsVitalsHost({ mode: 'dungeon' }, { live: () => true, send: (f) => up && late.push(f) > 0, entity, now: () => 0, timers });
+  other.welcome(true);
+  up = true;
+  entity.health = 0;
+  other.pump(0);
+  entity.health = 30;
+  up = false;
+  assert.equal(other.pump(10), false, 'the socket takes nothing');
+  up = true;
+  assert.equal(other.pump(20), true, 'said as soon as it does');
+  assert.deepEqual([late.length, late.at(-1).rz], [2, 1]);
+});
+
 // ---- every death is said: what the count held, and the blows the server rolled at the seat before it ----
 const RAT = 0;
 const foeOf = (over = {}) => ({ t: RAT, i: 4, enc: true, entity: { damageScale: 1 }, ...over });
