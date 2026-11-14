@@ -1546,13 +1546,17 @@ or it would stand a second puppet of each.
 
 **A cell.** The page's shadow host joins a cell where the world host gave it the world's frame
 (`gsShadowHost.js`, `toWorld`). The room's frame is the world's own metres: the map's units over
-`STEP_UNITS_PER_M`, the height as it is (`roomFrame`, `worldMetres`). The body is where the page says
-(`fieldBody.js`), no faster than its character's own pace allows (`fieldMps`): the relay's ceilings for the
-seat's sheet (`stepCeilings`) at the fastest carrier, since a batch does not say which, times the most a journey's
-pace counts for in a cell (`paceCapOf`). So a journey at x100 is believed whole, and the server puts no body
-back there. The seat's health is
-counted as in a building, and a cast on the caster alone goes up. A server whose reach stops short closes the
-knock (`CLOSE_ROOM_SHUT`), and the page knocks at no cell again until it reloads.
+`STEP_UNITS_PER_M`, the height as it is (`roomFrame`, `worldMetres`). The seat's health is counted as in a
+building, and a cast on the caster alone goes up. A server whose reach stops short closes the knock
+(`CLOSE_ROOM_SHUT`), and the page knocks at no cell again until it reloads.
+
+The body is where the page says (`fieldBody.js`), no faster than its character's own pace allows (`fieldMps`):
+the relay's ceilings for the seat's sheet (`stepCeilings`) at the fastest carrier, since a batch does not say
+which, times the most a journey's pace counts for in a cell (`paceCapOf`). So a journey at x100 is believed whole,
+and the server puts no body back there. A placement past `FIELD_PLACE_M` after the first word asks the same causes
+as a dungeon's (A placement's cause): a cell holds no spots, so a place the body stood, an order and a staff seat
+explain one. One with none is said in the log and stands under `GS_PLACES=log`; under `on` it is held to the pace
+as any batch.
 
 **A held foe's body.** The server mints a body for each held foe whose death it called (`loot.js` `fell`). In a
 room with no floor the body lies where the page led the foe. Every page that stands the foe shows the server's

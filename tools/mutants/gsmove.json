@@ -153,5 +153,54 @@
       "test/server/gameserver_placecause.test.js",
       "test/tooling/playtour_move.test.js"
     ]
+  },
+  {
+    "name": "GSMOVE-a-cells-placement-never-asked",
+    "file": "game-server/src/fieldBody.js",
+    "old": "    const placed = !this.anchored || (b.anchor && this._caused(b, far, at));\n",
+    "new": "    const placed = !this.anchored || b.anchor;\n",
+    "tests": [
+      "test/server/gameserver_placecause.test.js",
+      "test/tooling/playtour_move.test.js"
+    ]
+  },
+  {
+    "name": "GSMOVE-a-cells-uncaused-placement-stands-under-the-law",
+    "file": "game-server/src/fieldBody.js",
+    "old": "    return this.placeLaw !== 'on';\n",
+    "new": "    return true;\n",
+    "tests": [
+      "test/server/gameserver_placecause.test.js",
+      "test/tooling/playtour_move.test.js"
+    ]
+  },
+  {
+    "name": "GSMOVE-a-cells-short-placement-asked",
+    "file": "game-server/src/fieldBody.js",
+    "old": "    if (far <= FIELD_PLACE_M || !this.causes) return true;\n",
+    "new": "    if (!this.causes) return true;\n",
+    "tests": [
+      "test/server/gameserver_placecause.test.js",
+      "test/tooling/playtour_move.test.js"
+    ]
+  },
+  {
+    "name": "GSMOVE-a-cells-stood-places-not-kept",
+    "file": "game-server/src/fieldBody.js",
+    "old": "    this.causes?.stand(pos);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_placecause.test.js",
+      "test/tooling/playtour_move.test.js"
+    ]
+  },
+  {
+    "name": "GSMOVE-a-cells-body-given-no-causes",
+    "file": "game-server/src/seats.js",
+    "old": "    if (seat.shadow instanceof MovementShadow || seat.shadow instanceof FieldBody) seat.shadow.causes = new PlaceCauses(",
+    "new": "    if (seat.shadow instanceof MovementShadow) seat.shadow.causes = new PlaceCauses(",
+    "tests": [
+      "test/tooling/playtour_move.test.js"
+    ]
   }
 ]

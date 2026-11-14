@@ -3,7 +3,8 @@
 // pace at the most a journey's pace counts for there (game-server/src/fieldBody.js fieldMps), so it is where the page
 // is the moment the journey ends, and the foe that ended it is stood, fought and looted at once. Then Mantellan Crux,
 // a maze of teleporters: each ride's far end is a cause the server knows (placeCause.js), so a player who rides many
-// in a quarter minute is never put back, and under the law a warp with none is.
+// in a quarter minute is never put back, and under the law a warp with none is. Last, a long placement in a cell is
+// asked its cause too: one with none is said and stands, and under the law is held to the pace.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CELL, CELL_M, CELL_HOME } from '../../tools/lib/playStage.mjs';
@@ -11,6 +12,7 @@ import { PLAYS } from '../../tools/lib/playKinds.mjs';
 import { staged, skip, story, honest, heldFoe, untilFell, lootsHeld, claimLine } from '../../tools/lib/playTour.mjs';
 import { setTimeScale, resetTimeScale } from '../../src/systems/timeScale.js';
 import { FieldBody, FIELD_SLACK_M, fieldMps } from '../../game-server/src/fieldBody.js';
+import { SEND_MS } from '../../src/scenes/gsShadowHost.js';
 import { STEP_MPS, STEP_HEADROOM, STEP_PACE_MAX } from '../../src/net/realm/stepLaw.js';
 import { ACTION_FLAGS } from '../../src/world/rdbLayout.js';
 import { JUMP_BANK } from '../../game-server/src/shadow.js';
@@ -150,4 +152,45 @@ test('play tour: under the placement law a page that warps its body where nothin
   assert.deepEqual(bot.fixes.map((f) => f.why), ['jump'], 'put back');
   assert.ok(Math.hypot(bot.at()[0] - here[0], bot.at()[2] - here[2]) < 3, `back where it stood: ${bot.at()} against ${here}`);
   honest(t, stage, { but: ['fix', 'flag'], allow: [/^1 flags/, /^1 fixes/] });
+});
+
+test('play tour: a fighter put across a cell with no cause the server knows stands there under the log law, fights and loots there, and under the law is held to the pace and catches up', { skip, timeout: 240_000 }, async (t) => {
+  const stage = await staged(t, { heldSwings: 'server' });
+  const start = [12 * CELL_M + 100, 0, CELL_HOME[2]];
+  const bot = await stage.enter({ name: 'Brakka', room: CELL, character: { kind: 'fighter' }, home: start });
+  await stage.tick(20);
+  const seat = stage.seat(bot);
+  assert.ok(seat.shadow instanceof FieldBody && seat.shadow.causes, 'the cell’s body is asked causes (guard)');
+  // the log law, as the beta runs: the body stands where it was put, and the log says it had no cause
+  const far = [start[0] + 700, 0, start[2]];
+  bot.placeAt(far, stage.clock.now);
+  await stage.tick(10);
+  assert.ok(apart(seat.shadow.motor.pos, bot.at()) <= FIELD_SLACK_M, `stands where it was put: ${seat.shadow.motor.pos} against ${bot.at()}`);
+  assert.equal(seat.shadow.uncaused, 1);
+  assert.ok(stage.lines.some((l) => /^shadow: Brakka in world:12,27 placed with no cause the server knows 7\d\d\.\d m at /.test(l.line)), 'the log says it');
+  const here = bot.at();
+  const orc = await heldFoe(stage, bot, { m: ORC, at: [here[0] - 10, here[1], here[2]] });
+  const did = {};
+  bot.brain = PLAYS.fighter(() => orc.key, did, { ward: false });
+  assert.ok(await untilFell(stage, orc), `the orc fell: ${JSON.stringify(did)}\n${story(stage, bot)}`);
+  bot.brain = null;
+  const claims = await lootsHeld(stage, bot, orc);
+  assert.ok(claims?.length, 'the bot stood by the body');
+  assert.deepEqual(claims.filter((c) => !(c.verdict?.granted > 0)).map(claimLine), [], `every piece was granted\n${story(stage, bot)}`);
+  // back where it stood is a cause, under either law
+  seat.shadow.placeLaw = 'on';
+  bot.placeAt(here, stage.clock.now);
+  await stage.tick(10);
+  assert.equal(seat.shadow.uncaused, 1, 'where it stood');
+  // under the law a placement with none is a step: further than a batch's pace carries it, it is held, then catches up
+  const across = [12 * CELL_M + 40, 0, start[2]];
+  assert.ok(apart(here, across) > (fieldMps(null, CELL) * 2 * SEND_MS) / 1000 + FIELD_SLACK_M, 'past the pace of a batch (guard)');
+  const before = seat.shadow.far;
+  bot.placeAt(across, stage.clock.now);
+  await stage.tick();
+  assert.ok(apart(seat.shadow.motor.pos, bot.at()) > FIELD_SLACK_M, 'held to the pace');
+  await stage.tick(10);
+  assert.ok(apart(seat.shadow.motor.pos, bot.at()) <= FIELD_SLACK_M, `caught up: ${seat.shadow.motor.pos} against ${bot.at()}`);
+  assert.deepEqual([seat.shadow.uncaused, seat.shadow.far > before], [2, true]);
+  honest(t, stage, { allow: [/took a held foe's blow its page did not ask for/, /past the pace/] });
 });

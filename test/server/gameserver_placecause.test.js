@@ -14,6 +14,7 @@ import { interiorLevel } from '../../game-server/src/interiors.js';
 import { INTERIOR_MARKER } from '../../src/world/interior/interiorLayout.js';
 import { recordStats } from '../../game-server/src/character.js';
 import { characterSave } from '../../tools/lib/playStage.mjs';
+import { FieldBody, FIELD_PLACE_M, FIELD_SLACK_M, fieldMps } from '../../game-server/src/fieldBody.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
@@ -177,4 +178,35 @@ test('place: a record restored from a save keeps the feet it was saved at in thi
   const { sheet } = await recordStats(JSON.stringify(snap), { arena2: ARENA2 });
   const c = new PlaceCauses({ level, sheet });
   assert.deepEqual([c.of(deep, 0, 0), c.of([deep[0], deep[1], deep[2] + 30], 0, 0)], ['save', 'anchor']);
+});
+
+test('place: in a cell a placement past a few metres is asked its cause; one with none is said and stands under the log law, and under the law is held to the pace', () => {
+  const level = { roomKey: 'world:12,27' };
+  const batch = (x, at) => ({ frames: [[0.05, 0, 0, 1, 0, 0]], pos: [x, 0, 0], anchor: true, at });
+  const body = (law) => {
+    const b = new FieldBody({ level });
+    b.causes = new PlaceCauses({ level, carry: {} });
+    b.placeLaw = law;
+    b.said = (line) => b.lines.push(line);
+    b.lines = [];
+    const put = (x, at) => {
+      b.push(batch(x, at));
+      b.step(at);
+    };
+    return { b, put };
+  };
+  const L = body('log');
+  L.put(10_000, 1000);
+  L.put(10_000 + FIELD_PLACE_M, 1050);
+  assert.deepEqual([L.b.caused, L.b.uncaused], [0, 0], 'the first word and a short placement are not asked');
+  L.put(20_000, 1100);
+  assert.deepEqual([L.b.motor.pos[0], L.b.uncaused, L.b.far], [20_000, 1, 0], 'one with none stands');
+  assert.match(L.b.lines[0], /^placed with no cause the server knows 9990\.0 m at 20000\.0,0\.0,0\.0$/);
+  L.put(10_000, 1150);
+  assert.deepEqual([L.b.motor.pos[0], L.b.caused], [10_000, 1], 'back where it stood');
+  const O = body('on');
+  O.put(10_000, 1000);
+  O.put(20_000, 1100);
+  assert.deepEqual([O.b.uncaused, O.b.far], [1, 1]);
+  assert.ok(Math.abs(O.b.motor.pos[0] - (10_000 + fieldMps(null, level.roomKey) * 0.1 + FIELD_SLACK_M)) < 1e-6, String(O.b.motor.pos[0]));
 });
