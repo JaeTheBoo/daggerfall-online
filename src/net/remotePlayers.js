@@ -20,6 +20,11 @@
 // inventory's doll read or written - the first cut composed through
 // the singleton and could hand the inventory a stranger's doll, or the
 // stranger the player's, panel and all.
+import { forgeMovesArchive, forgeMoveView, hasForgeMove } from '../systems/studioArt/forgeMoves.js';
+import { studioPaints } from '../systems/studioArt/studioArt.js';
+import { personArchive } from '../systems/studioArt/forgePeople.js';   // a fallen player lies in the forge's dress of their kit
+import { holdDressed, dressedLookOf } from '../systems/studioArt/forgeDressed.js';
+import { personMove } from '../systems/studioArt/forgePersonLook.js';
 import { composePaperDollPixels } from '../ui/paperDoll.js';
 import { drawnEquipTable, capeShown } from '../systems/capeShown.js';   // CAPE-TOGGLE: my cloak hidden, on everyone's screen
 import { createEquipTable } from '../characters/equipTable.js';
@@ -71,7 +76,10 @@ import { raceGenderPain3Sound, CLASSIC_PLAYER_DEATH_SOUND } from '../systems/pla
 import { SEAT_HIP_DROP } from '../player/seatPose.js';   // CARDS2c: a seated sprite sinks by the seat's own drop
 import { RACES } from '../systems/races.js'; import { PeerClimbSounds, peerBodyYaw, peerMoving } from './peer/peerClimb.js';   // CLIMB5: a peer on the wall faces it, takes no stride, and is heard climbing
 import { peerHeard } from './peer/peerFx.js';   // EG-ZH: every peer sound through the place's scope (Elite-Gates.md section 26)
-import { PeerGatherSounds, peerGatherSwing, peerKneeling } from './peer/peerGather.js';   // PEER-ACTS: a peer gathering is seen at it and heard
+import { PeerGatherSounds, peerGatherSwing, peerKneeling } from './peer/peerGather.js';
+import { createPeerForge } from './peer/peerForge.js';   // PEER-ACTS: a peer gathering is seen at it and heard
+import { createPeerDressings, peerPerson } from './peer/peerDress.js';
+import { peerDressHow } from './peer/peerBodies.js';   // a fallen player and a class sprite hold their hands as the walker does   // a class sprite in the forge's dress of the peer's kit
 
 // ── PCORPSE1: THE FALLEN ──────────────────────────────────────────
 //
@@ -95,11 +103,30 @@ export const CORPSES_MAX = 32;
 /** RESURRECT1: how near a body (scene metres, on the ground) a player stands to be the one lying there - the rise rule's
  *  reach, and an introduction's test for a body already laid (AUDIT ONLINE 3, the second read: `peerDeath`). */
 export const CORPSE_SAME_M = 2.5;
-/** The corpse row for a look: the class's own, else the Thief's (the class sprite's default). */
-export function corpseTextureFor(look) {
+/** The corpse row for a look: its class sprite's own body lying fallen where the studio forged it (forgeMoves.js), else
+ *  the class's classic corpse, else the Thief's (the class sprite's default). @param {any} look @param {any[]} [worn] */
+export function corpseTextureFor(look, worn = studioPaints()) {
   const t = classMobileType(look?.class) ?? THIEF_MOBILE_TYPE;
-  return ENEMY_BASICS[t]?.corpseTexture ?? ENEMY_BASICS[THIEF_MOBILE_TYPE]?.corpseTexture ?? null;
+  const basics = ENEMY_BASICS[t];
+  const archive = look?.gender === 'female' && basics?.femaleTexture ? basics.femaleTexture : basics?.maleTexture;
+  if (archive != null && hasForgeMove(archive, 'fallen', worn))
+    return { archive: forgeMovesArchive(archive), record: forgeMoveView('fallen', 0).record };
+  return basics?.corpseTexture ?? ENEMY_BASICS[THIEF_MOBILE_TYPE]?.corpseTexture ?? null;
 }
+/** A fallen player in the forge's dress of their kit (systems/studioArt/forgePersonLook.js): their look's own fall from
+ *  the front, the weapon worn where they died with it put away, their hands as they last stood (`how`, peerDressHow),
+ *  so it is the look they walked in; null where the forge has no whole look of the kit.
+ *  @param {any} look @param {boolean} [sheathed] @param {{ lead?: string, paired?: boolean }} [how] */
+export function dressedCorpseOf(look, sheathed = true, how = {}, archiveOf = personArchive) {
+  if (!look || typeof look !== 'object') return null;
+  const got = archiveOf(peerPerson(look, how));
+  if (!got) return null;
+  const dressed = dressedLookOf(got.archive);
+  const worn = personMove(dressed, 'fallen', 0, sheathed);
+  const record = worn >= 0 ? worn : personMove(dressed, 'fallen', 0, false);
+  return record < 0 ? null : { archive: got.archive + 1, record, dressed: got.archive };
+}
+
 /** The fallen player's death cry: their race's Pain3 for their gender, the classic clip for a race outside the eight. */
 export function peerDeathSound(look) {
   const clip = raceGenderPain3Sound(RACES[look?.race] ?? RACES.Breton, look?.gender === 'female' ? 'female' : 'male');
@@ -570,6 +597,8 @@ export class RemotePlayers {
     this._gatherSounds = new PeerGatherSounds({ audio: deps?.audio ?? null, profile: PEER_SOUND_PROFILE });   // PEER-ACTS: peer id -> their act's last state, its blows in the air - heard at them
     this._riding = new Map();
     this._onFoot = new Set();    // AUDIT DISC7 B4: peer ids last seen on foot - their next mount is a mount (the neigh soon after)    // RIDE-SOUND: peer id -> { anim: RidingAnimator, rd } - the mounted peer's hooves
+    this._forge = createPeerForge(renderer);   // a forge-drawn class sprite's weapon glow and body points
+    this._dress = createPeerDressings({ compose: (got) => this._dressedBundle(got), lane: 'sprite' });
     this._batches = new Map();   // peer id -> { batch, key, doll, peer } (doll kind) | { batch, kind: 'mobile', mobileType, gender, mobileUnit, archive, tex, height, lastAn, lastCn, peer } (mobile kind)
     this._shown = [];            // the last sync's drawable peers with their head heights - the name pass reads it
     this._wanted = new Set();    // SLAM7: the look keys the last sync ASKED FOR - composed or composing, drawn or not
@@ -589,8 +618,10 @@ export class RemotePlayers {
    *  from the next sync on; the cry plays now, at the distance the last sync placed the listener. */
   addCorpse(peer, pose, room = null, { until = null, quiet = false } = {}) {
     if (!pose) return;
-    const ct = corpseTextureFor(peer?.look);
-    const c = { id: peer?.id ?? null, acct: peer?.acct ?? null, pose: { x: pose.x, y: pose.y, z: pose.z, ...(Number.isFinite(pose.fy) ? { fy: pose.fy } : {}) }, room, until: until ?? this._now() + CORPSE_MS, ct, batch: null, building: false };   // AUDIT FB1030 N1: and its room's floor (INDOOR-FLOOR)
+    const dressed = dressedCorpseOf(peer?.look, !pose.wd, peerDressHow(peer?.look, pose));   // in their dress where the forge has it, else the class's body
+    const ct = dressed ?? corpseTextureFor(peer?.look);
+    const c = { id: peer?.id ?? null, acct: peer?.acct ?? null, pose: { x: pose.x, y: pose.y, z: pose.z, ...(Number.isFinite(pose.fy) ? { fy: pose.fy } : {}) }, room, until: until ?? this._now() + CORPSE_MS, ct, batch: null, building: false, holder: dressed ? Symbol('fallen player') : null };   // AUDIT FB1030 N1: and its room's floor (INDOOR-FLOOR)
+    if (dressed) holdDressed(c.holder, [dressed.dressed]);   // its pictures kept while it lies
     this._corpses.push(c);
     while (this._corpses.length > CORPSES_MAX) this._dropCorpse(this._corpses.shift());
     const audio = this.deps?.audio;
@@ -672,6 +703,7 @@ export class RemotePlayers {
     const i = this._corpses.indexOf(c);
     if (i >= 0) this._corpses.splice(i, 1);
     c.dead = true;
+    if (c.holder) holdDressed(c.holder, []);
     if (c.batch) this.renderer.destroyBillboardBatch?.(c.batch);
     c.batch = null;
   }
@@ -808,6 +840,14 @@ export class RemotePlayers {
     idle(step, { timeout: 2000 });
   }
 
+  /** A peer's class sprite in what they wear: its dressed archive loaded, on the bundle of the class whose records the
+   *  look plays (that class's file sizes the pictures), so the sprite is never drawn from an archive with nothing in it.
+   *  The look plays that class's records (`playsAs`). */
+  async _dressedBundle(got) {
+    const [file, bundle] = await Promise.all([this.deps?.getTexture?.(got.archive), this._buildMobile(got.mobileType, got.gender)]);
+    return file && bundle ? { ...bundle, archive: got.archive, playsAs: got.base } : null;
+  }
+
   async _buildMobile(mobileType, gender, skin = null) {
     const { deps } = this;
     const basics = ENEMY_BASICS[mobileType];
@@ -914,6 +954,7 @@ export class RemotePlayers {
     this._grow = grow;   // OW-PEERS (FIELD BUGS 2026-10-01 #11): under the Overworld, feet -> how many times its size a sprite is drawn
     // PCORPSE1: the fallen lie on whatever the living do - placed, aged out, drawn
     if (eye && eye.length === 3) this._lastEye = [eye[0], eye[1], eye[2]];
+    this._forge.frameStart();   // this frame's glows only
     this._lastToScene = toScene;
     this._syncCorpses(toScene);
     this._shown = [];   // every drawable peer, doll, mobile or body, for the name pass
@@ -967,7 +1008,10 @@ export class RemotePlayers {
       // sprite, its rider in the art, whatever the 'Other players' card says (a build without the dragon: as before)
       const mobileType = beast ? (beast === 2 ? MOBILE_TYPES.Wereboar : MOBILE_TYPES.Werewolf) : peer.shown.rd === POSE_RIDE.Dragon && ENEMY_BASICS[DWARVEN_DRAGON_ID] ? DWARVEN_DRAGON_ID : spritesOn && peer.look ? classMobileType(peer.look.class) : null;
       const bundle = mobileType != null && ENEMY_BASICS[mobileType] ? this._mobileFor(peer.id, mobileType, peer.look?.gender === 'female' ? 'female' : 'male', mobileType === DWARVEN_DRAGON_ID ? dragonArchiveOf(peer.shown.rc) : null) : null;
-      if (bundle && typeof bundle.then !== 'function') { this._syncMobilePeer(peer, bundle, toScene, dt, view ?? eye, veil); continue; }   // AUDIT CAPE-CARD A1: turned to the camera that draws it
+      // a person on foot in the forge's dress of their kit, once its look is composed; a beast and a rider as ever
+      const dressed = spritesOn && peer.look && !beast && !peer.shown.rd ? this._dress.shownFor(peer, peerDressHow(peer.look, peer.shown))?.made ?? null : null;
+      const drawn = dressed ?? bundle;
+      if (drawn && typeof drawn.then !== 'function') { this._syncMobilePeer(peer, drawn, toScene, dt, view ?? eye, veil); continue; }   // AUDIT CAPE-CARD A1: turned to the camera that draws it
       // BEAST-PEER (2026-09-26, Mac: "Wereform uses daggerfall paperdoll when others see you transform"): A BEAST IS
       // NEVER THE PERSON. The doll is the peer's HUMAN paperdoll, and it stood for a beast whenever the beast's art was
       // still on its way - EOTB's lycanthrope and the enemy sprite both load at first sight, which is the moment of the
@@ -1015,6 +1059,7 @@ export class RemotePlayers {
     let inRoom = null;
     if (room) { inRoom = this._roomIds; inRoom.clear(); for (const peer of room) if (peer?.id) inRoom.add(peer.id); }
     for (const id of this._mobiles.keys()) if (!live.has(id) && !inRoom?.has(id)) this._mobiles.delete(id);
+    this._dress.keep((id) => live.has(id) || !!inRoom?.has(id));
   }
 
   /** PEER-FS1 (Mac, 2026-09-18: "footstep sounds depending where they walk
@@ -1222,6 +1267,10 @@ export class RemotePlayers {
    *  for a doll's look key. */
   _syncMobilePeer(peer, bundle, toScene, dt, eye, veil = null) {
     let entry = this._batches.get(peer.id);
+    // a new look on the same class's records (a pair turning hands, the dress landing over the class sprite): the unit
+    // plays on, so a swing begun under the old look ends under the new. The bundles are this peer's own.
+    if (entry?.kind === 'mobile' && entry.mobileUnit !== bundle.mobileUnit && entry.mobileType === bundle.mobileType &&
+      entry.gender === bundle.gender && entry.skin === (bundle.skin ?? null)) bundle.mobileUnit = entry.mobileUnit;
     if (entry && (entry.kind !== 'mobile' || entry.mobileUnit !== bundle.mobileUnit)) { this.renderer.destroyBillboardBatch?.(entry.batch); this._batches.delete(peer.id); entry = null; }
     const shown = peer.shown;
     const f = this._feet(peer, toScene);
@@ -1251,7 +1300,9 @@ export class RemotePlayers {
     // kneels (REVENANT-FATE's held hurt frame, systems/revenant/revenantFate.js), its own clock untouched; a one-shot plays through
     // DRAGON-HOVER: a dragon's rider at rest hovers, wings beating (characters/dwarvenDragonId.js), never the ground's still idle
     const hover = shown.rd === POSE_RIDE.Dragon && !moving && bundle.mobileUnit.state === 'idle' && !bundle.mobileUnit.isPlayingOneShot();
-    const out = hover ? bundle.mobileUnit.heldPose('ranged', dragonHoverFrame(performance.now()), yaw, f, viewer) : peerKneeling(shown) && !moving && !bundle.mobileUnit.isPlayingOneShot() ? bundle.mobileUnit.heldPose('hurt', -1, yaw, f, viewer) : stepped;
+    const kneeling = peerKneeling(shown) && !moving && !bundle.mobileUnit.isPlayingOneShot();
+    const out = hover ? bundle.mobileUnit.heldPose('ranged', dragonHoverFrame(performance.now()), yaw, f, viewer) : kneeling ? bundle.mobileUnit.heldPose('hurt', -1, yaw, f, viewer) : stepped;
+    const pic = { archive: bundle.archive, tex: bundle.tex, record: out.record, frame: out.frame, flip: out.flip };
     // the frame's two key strings, built again only when the record, the frame or the archive moves
     const keys = entry?.frameKeys;
     const fresh = !keys || keys.record !== out.record || keys.frame !== out.frame || keys.archive !== bundle.archive;
@@ -1264,9 +1315,13 @@ export class RemotePlayers {
     if (!entry) {
       const batch = this.renderer.createBillboardBatch(bundle.archive, rkey, size, [[0, 0, 0]]);
       batch.origin = [0, 0, 0];
-      entry = { kind: 'mobile', batch, mobileUnit: bundle.mobileUnit, archive: bundle.archive, tex: bundle.tex, height: sz.h * g, lastAn: an, gather, peer, g: 1, drawnFrames: 0 };   // PEER-ACTS: `gather` the act as last seen
+      entry = { kind: 'mobile', batch, mobileUnit: bundle.mobileUnit, mobileType: bundle.mobileType, gender: bundle.gender, skin: bundle.skin ?? null,
+        archive: bundle.archive, tex: bundle.tex, height: sz.h * g, lastAn: an, gather, peer, g: 1, drawnFrames: 0 };   // PEER-ACTS: `gather` the act as last seen
       this._batches.set(peer.id, entry);
     } else {
+      entry.archive = bundle.archive;
+      entry.tex = bundle.tex;
+      entry.batch.archive = pic.archive;
       entry.batch.record = rkey;
       entry.batch.size = size;
       entry.height = sz.h * g;
@@ -1287,6 +1342,7 @@ export class RemotePlayers {
     const sink = seatedSink(shown);   // CARDS2c: seated, sunk by the seat's drop
     entry.batch.origin[0] = f[0]; entry.batch.origin[1] = f[1] - sink; entry.batch.origin[2] = f[2];
     entry.batch.conceal = veil;   // INVIS-LOOK
+    this._forge.frame(peer.id, entry, peer, viewer, veil);   // a forge picture's weapon glow and points, where it stands now
     if (!veil || veil.named) this._shown.push({ peer, height: entry.height - sink });
   }
 
@@ -1306,6 +1362,10 @@ export class RemotePlayers {
   batchOf(id) { return this._batches.get(id)?.batch ?? null; }
   /** AURA-ON-DRAGON: a peer's class sprite's drawn height (m) - a dragon's rider's, the dragon's - or 0 with none drawn. */
   spriteHeightOf(id) { const e = this._batches.get(id); return e?.kind === 'mobile' && e.height > 0 ? e.height : 0; }
+  /** This frame's weapon glows on forge-drawn class sprites (peerForge.js), drawn by the aura host's backs. */
+  glowsDrawn() { return this._forge.glowsDrawn(); }
+  /** A forge-drawn class sprite's points this frame ({ src, at }, peerForge.js), or null. */
+  forgePoseOf(id) { const e = this._batches.get(id); return e?.kind === 'mobile' ? this._forge.poseOf(id) : null; }
   /** AURA-SEAT: the record a peer's class sprite draws this frame (`"record#frame"`), or null with none drawn. */
   spriteRecordOf(id) { const e = this._batches.get(id); return e?.kind === 'mobile' ? e.batch?.record ?? null : null; }
 
@@ -1553,9 +1613,11 @@ export class RemotePlayers {
     for (const id of [...this._riding.keys()]) this._stopRidingSound(id);   // RIDE-SOUND
     for (const e of this._batches.values()) this.renderer.destroyBillboardBatch?.(e.batch);
     this._batches.clear();
+    this._forge.destroy();
     this._wanted.clear();   // SLAM7: nothing is needed by a host that is gone
     for (const key of [...this._dolls.keys()]) this._release(key);
     this._mobiles.clear();   // 2026-09-17: no GPU resource of its own to release (the shared archive texture cache outlives any one peer), just the map
+    this._dress.destroy();
     for (const c of [...this._corpses]) this._dropCorpse(c);   // PCORPSE1: the host is gone, and its bodies with it
     this._told.clear();
   }

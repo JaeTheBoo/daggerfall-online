@@ -1,0 +1,75 @@
+[
+  {
+    "name": "BOWLOOK-steel-dyed",
+    "file": "src/combat/bowLook.js",
+    "old": "const dye = material === WEAPON_MATERIALS.Steel ? null : weaponDyeColor(material);",
+    "new": "const dye = weaponDyeColor(material);",
+    "tests": [
+      "test/combat/bowlook.test.js"
+    ]
+  },
+  {
+    "name": "BOWLOOK-gauntlets-ignored",
+    "file": "src/combat/bowLook.js",
+    "old": "const over = { set: `${HANDS_LAYER}${hand?.set ?? ''}`, dye: hand?.dye ?? null };",
+    "new": "const over = { set: HANDS_LAYER, dye: null };",
+    "tests": [
+      "test/combat/bowlook.test.js"
+    ]
+  },
+  {
+    "name": "BOWLOOK-atlas-ignores-gauntlets",
+    "file": "src/combat/bowLook.js",
+    "old": "return look ? `:${look.set}/${look.over.set}` : '';",
+    "new": "return look ? `:${look.set}` : '';",
+    "tests": [
+      "test/combat/bowlook.test.js"
+    ]
+  },
+  {
+    "name": "BOWLOOK-nothing-laid-over",
+    "file": "src/combat/fpsWeapon.js",
+    "old": "    if (topBytes[offset + 3]) b.set(topBytes.subarray(offset, offset + 4), offset);",
+    "new": "",
+    "tests": [
+      "test/combat/bowlook.test.js"
+    ]
+  },
+  {
+    "name": "BOWLOOK-layer-falls-back-to-shared",
+    "file": "src/systems/studioArt/studioArt.js",
+    "old": "(exact ? null : _forgeCif.get(key))",
+    "new": "_forgeCif.get(key)",
+    "tests": [
+      "test/combat/bowlook.test.js"
+    ]
+  },
+  {
+    "name": "BOWLOOK-layer-asked-where-none",
+    "file": "src/combat/forgeFrames.js",
+    "old": "    if (exact && !set) continue;",
+    "new": "",
+    "tests": [
+      "test/combat/bowlook.test.js"
+    ]
+  },
+  {
+    "name": "BOWLOOK-held-bow-not-turned",
+    "file": "src/player/eyeOfTheBeholder/layeredWeapon.js",
+    "old": "    if (forged) return bottomUp(forged);",
+    "new": "    if (forged) return { width: forged.width, height: forged.height, colors: forged.data };",
+    "tests": [
+      "test/combat/bowlook.test.js"
+    ]
+  },
+  {
+    "name": "BOWLOOK-held-bow-not-served",
+    "file": "scripts/studioArtIndex.mjs",
+    "old": "      forgeLayerFile(path) ??\n      forgeBowFile(path) ??\n      forgeHeldFile(path) ??",
+    "new": "      forgeLayerFile(path) ??\n      forgeHeldFile(path) ??",
+    "tests": [
+      "test/combat/bowlook.test.js"
+    ],
+    "why": "the index leaves the held bows out: the game never finds them"
+  }
+]

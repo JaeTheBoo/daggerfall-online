@@ -13649,6 +13649,16 @@
   "tr": "965e01cbd7eb",
   "by": "claude-in-session"
  },
+ "features.forgeArt.note": {
+  "en": "474348a3b578",
+  "tr": "9a3094d8e572",
+  "by": "claude-in-session"
+ },
+ "features.forgeArt.title": {
+  "en": "44ba3f0b667f",
+  "tr": "e47c8c6dbb9a",
+  "by": "claude-in-session"
+ },
  "features.grass.effect": {
   "en": "ad23ea63e4c7",
   "tr": "8676213ccee8",

@@ -234,13 +234,13 @@ const SPEC_BY_WORD = new Map(
     .map((s) => [s.word, s]),
 );
 
-/** THE CLASSIC HAND'S ASK: the outline its sprite wears (law 8's crimson, an element or law 7's piece - its enchanted
- *  look is its WEAPO1xx sheet), or null. When this answers, the rig swings the PLAIN sheet (combat/fpsWeapon.js
- *  plainWeaponType): an outline round a sheet painted with the blue glow says two things at once.
- *  HAND-WRAPS: the fists have no WEAPO1xx sheet, so enchanted Hand Wraps took law 5's arcane outline here too - until
- *  WRAPS-AURA, which lights wraps by the weapon aura alone (specOf).
- *  @param {any} item @param {{ on?: boolean, ladder?: boolean }} [opts] */
-export const spriteGlow = (item, opts) => specOf(item, isHandWraps(item), opts?.on, opts?.ladder);
+/** THE CLASSIC HAND'S ASK: the outline its sprite wears (law 8's crimson, an element or law 7's piece), or null. When
+ *  this answers, the rig swings the PLAIN sheet (combat/fpsWeapon.js plainWeaponType): an outline round a sheet painted
+ *  with the blue glow says two things at once. An enchanted weapon whose plain sheet the forge draws takes law 5's
+ *  arcane outline (`arcane`, the rig's word): the forge draws no enchanted sheet. Hand Wraps are lit by the weapon aura
+ *  alone (WRAPS-AURA, specOf).
+ *  @param {any} item @param {{ on?: boolean, ladder?: boolean, arcane?: boolean }} [opts] */
+export const spriteGlow = (item, opts) => specOf(item, isHandWraps(item) || !!opts?.arcane, opts?.on, opts?.ladder);
 
 /** THE MORROWIND HAND'S ASK: its element, or the arcane look for an enchanted weapon with none showing (law 5).
  *  @param {any} item @param {{ on?: boolean, ladder?: boolean }} [opts] */

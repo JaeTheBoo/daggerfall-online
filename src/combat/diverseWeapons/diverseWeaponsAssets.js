@@ -45,6 +45,7 @@ import { DFMOD_KEY_PREFIX } from '../../systems/seasonsIliacBayAssets.js'; // th
 import { weaponWidgetImage } from '../weapon/weaponWidgetAssets.js';
 import { dfmodCifRciNamed } from '../../systems/dfmodTextures.js'; // DFMOD2: an attached mod's handheld frames, after the two weapon mods
 import { APP_ROOT } from '../../systems/appRoot.js'; // DW2: the shipped sprites hang off the site root, as the held map does
+import { moddedWeaponHUDAnimsEnabled } from './diverseWeapons.js'; // the mod's switch: its attached art answers only while it is on
 import {
   DIVERSE_WEAPONS_STEMS,
   DIVERSE_WEAPONS_METALS,
@@ -276,6 +277,14 @@ export async function customWeaponImage(name) {
   // DWHD1: a player-attached texture mod FIRST - Diverse Weapons HD is a replacer for the sprites the two weapon doors
   // (and the port's shipped Diverse Weapons set) would otherwise answer with
   return (await dfmodWeaponImage(name)) ?? (await weaponModImage(name));
+}
+/** Does the mod's own art answer from what the player attached? Only a copy the player attached does, and only while
+ *  the mod is on (weaponRig.js `forgeEnchanted`). */
+export const diverseWeaponsArtAttached = () => moddedWeaponHUDAnimsEnabled() && _names.length > 0;
+/** What the player attached, alone: a texture mod's frame, then Diverse Weapons' own bundle or loose pictures. The
+ *  forge's frames stand over the set the port ships, never over these (fpsWeapon.js loadFpsWeaponArt). */
+export async function attachedWeaponImage(name) {
+  return (await dfmodWeaponImage(name)) ?? (_names.length ? await attachedImage(name, decodePng) : null);
 }
 /** The two weapon mods' arms, in their order. */
 async function weaponModImage(name) {

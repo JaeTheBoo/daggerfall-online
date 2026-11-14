@@ -616,7 +616,7 @@ export async function buildInteriorContext(deps, dfBlock, blockIndex, recordInde
     // NUDE-FLATS: and whatever the person draws as, a nude figure draws its
     // clothed stand-in while Show Nudity is off - the temples of Kynareth's
     // own two among them. Same door, same born identity.
-    const [da, dr] = drawnFlat(v?.textureArchive ?? pn.textureArchive, v?.textureRecord ?? pn.textureRecord);
+    const [da, dr] = drawnFlat(v?.textureArchive ?? pn.textureArchive, v?.textureRecord ?? pn.textureRecord, null, v ? null : pn);
     const redrawn = v || da !== pn.textureArchive || dr !== pn.textureRecord;
     return { ...pn, x, y, z, active: visible, questBehaviour: null, ...(redrawn ? { drawArchive: da, drawRecord: dr } : {}) };
   });

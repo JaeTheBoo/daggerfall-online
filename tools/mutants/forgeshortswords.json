@@ -1,0 +1,34 @@
+[
+  {
+    "name": "FORGESHORTSWORDS-wakazashi-long",
+    "file": "src/systems/studioArt/forgeShortSwords.js",
+    "old": "export const SHORT_BLADES = Object.freeze(new Set([116, 117]));",
+    "new": "export const SHORT_BLADES = Object.freeze(new Set([116]));",
+    "tests": ["test/systems/studioArt/forge_shortswords.test.js"],
+    "why": "an orcish Wakazashi drawn as the orcish long sword"
+  },
+  {
+    "name": "FORGESHORTSWORDS-every-metal-short",
+    "file": "src/systems/studioArt/forgeShortSwords.js",
+    "old": "  return SHORT_SWORD_METALS.has(name);",
+    "new": "  return true;",
+    "tests": ["test/systems/studioArt/forge_shortswords.test.js"],
+    "why": "an iron Shortsword asks a short sword no forge made: its body and its hand draw nothing"
+  },
+  {
+    "name": "FORGESHORTSWORDS-held-undrawn",
+    "file": "src/systems/studioArt/forgeDressed.js",
+    "old": "  if (short && drawn[short]) return short;",
+    "new": "  if (short) return short;",
+    "tests": ["test/systems/studioArt/forge_shortswords.test.js"],
+    "why": "a body whose short sword is not drawn holds a layer it has none of: the orcish Shortsword vanishes from its hand"
+  },
+  {
+    "name": "FORGESHORTSWORDS-first-person-long",
+    "file": "src/combat/fpsWeapon.js",
+    "old": "      metal: make,",
+    "new": "      metal,",
+    "tests": ["test/systems/studioArt/forge_shortswords.test.js"],
+    "why": "an orcish Shortsword in the hand drawn as the orcish long sword"
+  }
+]

@@ -121,8 +121,8 @@
   {
     "name": "INVISLOOK-lantern-on-nobody",
     "file": "src/net/peer/peerRiders.js",
-    "old": "    if (r.veil) return;   // INVIS-LOOK",
-    "new": "    if (false) return;   // INVIS-LOOK",
+    "old": "    if (r.veil) return;   // Nor on a concealed walker - it would hang, lit and whole, on nobody",
+    "new": "    if (false) return;   // Nor on a concealed walker - it would hang, lit and whole, on nobody",
     "tests": [
       "test/net/invislook.test.js"
     ]

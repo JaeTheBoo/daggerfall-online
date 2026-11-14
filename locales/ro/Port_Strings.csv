@@ -2729,6 +2729,8 @@ features.eventBoard.note,"Un panou în stânga ecranului arată evenimentele lum
 features.eventBoard.title,"Panoul evenimentelor"
 features.firstPersonLighting.note,"Ce ții la persoana întâi ia lumina locului în care stai: arma ta, mâinile cu care arunci vrăji, torța din mâna secundară și brațele Morrowind."
 features.firstPersonLighting.title,"Iluminare la persoana întâi"
+features.forgeArt.note,"Noile noastre arme, armuri și personaje: armele proprii fiecărui metal în mâinile tale și oameni îmbrăcați în ce poartă. Dezactivat, arată ca înainte sau cum îi desenează un mod de arme."
+features.forgeArt.title,"Grafica DFO Online"
 features.grass.effect,"Cantitatea se aplică la următoarea încărcare a lumii; stilul, imediat."
 features.grass.full,"Plin"
 features.grass.half,"Jumătate"

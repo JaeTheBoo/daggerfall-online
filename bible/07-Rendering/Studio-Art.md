@@ -27,6 +27,13 @@ mod.
 
 - The dev server answers `art/studio/index.json` by reading the folder on every ask, so a dropped picture is worn on
   the next load. The build writes the same listing beside the copied pictures for the site and the desktop app.
+- The forge's layer strips are not listed one by one. The listing's `layers` names those the forge's index
+  (`forgeLooks.json`) names and the folder lacks, or those it holds, whichever is shorter
+  (`src/systems/studioArt/forgeLayers.js` `forgeLayerListing`). The install reads every shipped strip back
+  (`forgeLayersListed`), so a strip not shipped is never listed, and no look is drawn without it.
+- The deployed site ships the strips as lossless WebP under the same listing: `studioUrl` asks for a strip's `.webp`
+  where the build set `FORGE_WEBP` (`src/systems/studioArt/forgeWebp.js`; `Home.md`, Deploy).
+- The dev server's watcher passes the forge's renders by (`vite.config.js` `server.watch`): no module imports them.
 - `installStudioArt` runs once from `src/scenes/shared.js` `ensureAudio`. It registers every picture on the texture
   door's vendor tier. An archive's first load waits for that registration at most `STUDIO_HOLD_MS` (3 s), so a slow
   network costs the art, never the world. Pictures of archives past TEXTURE.511 are decoded up front for the painted
@@ -39,10 +46,34 @@ mod.
   picture it covers. Over a stand-in it takes the stand-in's size, scale and box, so a billboard stands as big as the
   one it replaces at any resolution.
 - So a studio picture draws over the painted ship and hanging stand-ins, over every texture mod (shipped or attached),
-  over the mods' vendored art, and on the ground (`src/systems/dfmodTextures.js` `dfmodGroundLayers` lays its records
+  over the mods' art, and on the ground (`src/systems/dfmodTextures.js` `dfmodGroundLayers` lays its records
   into the tile set). It draws with Replace Game Artwork off and on Classic: it is the game's own art.
 - A player's own loose texture pack still answers first. The spectral archives take no replacement.
-- An artist's picture is worn as drawn; the palette look laid on pictures painted from numbers is not laid on it.
+- An artist's picture is worn as drawn; the palette look laid on pictures painted from numbers is not laid on it. The
+  sprite forge's renders (`forge/`) are snapped to the palette with no grain (`07-Rendering/Sprite-Forge.md`).
+- The forge's folder also carries first-person weapon frames, named by their weapon file (`WEAPON04.CIF_1-2.png`). The
+  studio lists them apart from its textures, and the first-person weapon wears them, snapped and dyed
+  (`07-Rendering/First-Person-Forge.md`).
+- It carries the forge's layers too, named by body, layer and animation (`forge/layers/male/helm_walk.png` and its
+  depth, `helm_walk_z.png`). The studio composes the class archives' records from them, a look a class archive
+  (`src/systems/studioArt/forgeLayers.js`, `07-Rendering/Sprite-Forge.md`).
+- The item forge's renders (`07-Rendering/Sprite-Forge.md`, The item forge): the new items' under `forge/items/`, named
+  by template index (`studioArt.js` `forgeItemFile`), and every other picture of a thing under `forge/<family>/`, named
+  for the record it stands for. Each family's door registers its stand-in, which fetches the render
+  (`forgeRender.js` `forgeStandIn`); the studio wears a named one over it as it wears any picture.
+- The forge's doll pictures (`forge/doll/`) are the weapons' and armour's doll records in every metal, named as the
+  texture door asks by the metal's dye, a leather or chain piece's by its set's name (`_Leather`, `_Chain`), which only
+  this folder may carry. An armour picture's grey is dyed as it decodes, as the classic band is
+  (`07-Rendering/Forge-Doll.md`).
+- The forge's creature frames (`forge/255/` and the others) are worn only while the monster switch is on
+  (`src/systems/studioArt/forgeMonsters.js`, `07-Rendering/Beast-Forge.md`). It is off, so a monster keeps
+  Daggerfall's sprite; an artist's picture of one is still worn.
+- The forge's art of weapons and people is worn unless the player turns it off: the `forge-art` row of the features
+  (`src/systems/features.js`, the `forgeArt` pref, on by default), which the settings (Graphics, Textures & looks) and
+  the profile card (`src/ui/enhanced/enhancedAccount.js` `artRow`) both show. Off, the install leaves out the forge's
+  first-person frames and their layers, its held pictures, its bows and the bodies' layer strips
+  (`studioArt.js` `forgeArtOn`, `isForgeCharacterArt`), so a weapon draws its mod's or Daggerfall's frames and a person
+  Daggerfall's sprite. It is read as the game loads.
 
 ### The painted doors
 
@@ -69,8 +100,8 @@ data, so nothing draws them as templates.
 
 ## Rules
 
-- The studio exists for the team's own 2D art (Mac). The roster holds trashBattery and Redclaw (Mac) and maya (the
-  owner).
+- The studio exists for the team's own 2D art (Mac). The roster holds trashBattery and Redclaw (Mac), maya (the
+  owner) and the sprite forge (Mac).
 - The studio's pictures are claimed as the port's own, not as a render of game data; Port-Doctrine stands unchanged. By
   committing a picture, an artist says it is their own drawing with no pixel of ARENA2's.
 - `test/tooling/doctrine.test.js` reads the folder by the studio's own membership rule: a served picture is ours, and
@@ -92,8 +123,8 @@ data, so nothing draws them as templates.
 
 ## Open
 
-- UI pictures (IMG, CIF, RCI: the HUD, windows, first-person weapons) have no general door; the studio wears TEXTURE
-  archives only.
+- UI pictures (IMG, CIF, RCI: the HUD, windows) have no general door. The studio wears TEXTURE archives, and the
+  forge's first-person frames only from its own folder.
 - Other painted archives have no slot set: the gate (38101) and its court (38111), the Abyss realm (38151) and remnant
   (38155), the blood atlas (38001). Hand-uploaded mod art (torches, waves) has no door either.
 - The horses' coats are re-tinted from one picture (`src/systems/horse/horseCoats.js`) and need slots of their own.

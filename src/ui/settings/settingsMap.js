@@ -85,6 +85,7 @@ export const CATEGORIES = Object.freeze([
     ]),
     sec('looks', 'Textures & looks', [
       'link:overhauls',
+      'feat:forge-art',
       'feat:dungeon-wall-style',
       'Video/RandomDungeonTextures',
       'Video/MainFilterMode',

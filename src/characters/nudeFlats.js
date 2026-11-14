@@ -45,6 +45,7 @@
 // other says why it draws none.
 
 import { getBool } from '../systems/settings/settings.js';
+import { forgedPerson } from '../systems/studioArt/forgePeopleIds.js';
 
 /** `archive_record` -> the clothed stand-in [archive, record]. The
  *  captions are FLATS.CFG's; where they stand is BLOCKS.BSA's. */
@@ -80,8 +81,11 @@ export const isNudeFlat = (archive, record) => Object.hasOwn(NUDE_FLAT_STAND_INS
 
 /** The flat a billboard DRAWS for the flat it was born as: the clothed
  *  stand-in while Show Nudity is off, the flat itself otherwise. Answers
- *  [archive, record]; the setting is read only for a flat in the table. */
-export function drawnFlat(archive, record, show = null) {
-  const s = NUDE_FLAT_STAND_INS[`${archive}_${record}`];
-  return s && !(show ?? showNudity()) ? [s[0], s[1]] : [archive, record];
+ *  [archive, record]; the setting is read only for a flat in the table.
+ *  `who`, a placed person's record, draws them in the forge's own art
+ *  where the studio holds their look (forgePeopleIds.js), always clothed. */
+export function drawnFlat(archive, record, show = null, who = null) {
+  const standIn = NUDE_FLAT_STAND_INS[`${archive}_${record}`];
+  const [drawnArchive, drawnRecord] = standIn && !(show ?? showNudity()) ? [standIn[0], standIn[1]] : [archive, record];
+  return forgedPerson(who, archive, record) ?? [drawnArchive, drawnRecord];
 }

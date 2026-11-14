@@ -2,8 +2,8 @@
   {
     "name": "PLD-install-registers-nothing",
     "file": "src/systems/pistolet.js",
-    "old": "  return addVendorTextures(\n    PISTOLET_ICON_FILES.map(({ archive, record, frame, file, offset }) => ({\n      archive,\n      record,\n      frame,\n      fileName: file,\n      standIn: true,\n      offset,\n      load: () => load(file),\n    })),",
-    "new": "  return (\n    0 &&\n    addVendorTextures(\n      PISTOLET_ICON_FILES.map(({ archive, record, frame, file, offset }) => ({\n        archive,\n        record,\n        frame,\n        fileName: file,\n        standIn: true,\n        offset,\n        load: () => load(file),\n      })),\n    )",
+    "old": "  return addVendorTextures(\n    PISTOLET_ICON_FILES.map(({ archive, record, frame, file, offset, look }) => ({\n      archive,\n      record,\n      frame,\n      fileName: file,\n      standIn: true,\n      offset,\n      look,\n      load: () => load(file),\n    })),",
+    "new": "  return (\n    0 &&\n    addVendorTextures(\n      PISTOLET_ICON_FILES.map(({ archive, record, frame, file, offset, look }) => ({\n        archive,\n        record,\n        frame,\n        fileName: file,\n        standIn: true,\n        offset,\n        look,\n        load: () => load(file),\n      })),\n    )",
     "tests": [
       "test/systems/pistolet_pins.test.js"
     ]
@@ -38,8 +38,8 @@
   {
     "name": "PLD-gilded-left-doll-file-right-offset",
     "file": "src/systems/pistolet.js",
-    "old": "    file: 'pistolet-paperdoll-left-gilded.png',\n    offset: PISTOLET_PAPERDOLL_OFFSET.left,",
-    "new": "    file: 'pistolet-paperdoll-left-gilded.png',\n    offset: PISTOLET_PAPERDOLL_OFFSET.right,",
+    "old": "    file: 'pistolet-doll-left-gilded.png',\n    offset: PISTOLET_PAPERDOLL_OFFSET.left,",
+    "new": "    file: 'pistolet-doll-left-gilded.png',\n    offset: PISTOLET_PAPERDOLL_OFFSET.right,",
     "tests": [
       "test/systems/pistolet_pins.test.js"
     ]
@@ -47,8 +47,8 @@
   {
     "name": "PLD-left-doll-file-right-offset",
     "file": "src/systems/pistolet.js",
-    "old": "    file: 'pistolet-paperdoll-left.png',\n    offset: PISTOLET_PAPERDOLL_OFFSET.left,",
-    "new": "    file: 'pistolet-paperdoll-left.png',\n    offset: PISTOLET_PAPERDOLL_OFFSET.right,",
+    "old": "    file: 'pistolet-doll-left.png',\n    offset: PISTOLET_PAPERDOLL_OFFSET.left,",
+    "new": "    file: 'pistolet-doll-left.png',\n    offset: PISTOLET_PAPERDOLL_OFFSET.right,",
     "tests": [
       "test/systems/pistolet_pins.test.js"
     ]
@@ -75,8 +75,8 @@
   {
     "name": "PLD-offset-right-6px",
     "file": "src/systems/pistolet.js",
-    "old": "  right: Object.freeze({ x: 200 + 17, y: 8 + 89 }),",
-    "new": "  right: Object.freeze({ x: 200 + 17, y: 8 + 93 }),",
+    "old": "  right: dollOffset({ x: DOLL_FISTS.right.x, y: DOLL_FISTS.right.y + 2 }, PISTOLET_DOLL_GRIP.right),",
+    "new": "  right: dollOffset({ x: DOLL_FISTS.right.x, y: DOLL_FISTS.right.y + 6 }, PISTOLET_DOLL_GRIP.right),",
     "tests": [
       "test/systems/pistolet.test.js"
     ]

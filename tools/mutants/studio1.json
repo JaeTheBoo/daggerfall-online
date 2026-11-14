@@ -76,8 +76,8 @@
   {
     "name": "STUDIO1-own-archives-left-undecoded",
     "file": "src/systems/studioArt/studioArt.js",
-    "old": "  const own = _worn.filter((e) => e.archive > LAST_CLASSIC_TEXTURE_ARCHIVE);",
-    "new": "  const own = _worn.filter((e) => e.archive > Infinity);",
+    "old": "  const own = _worn.filter((e) => e.archive > LAST_CLASSIC_TEXTURE_ARCHIVE && !isForgeMovesArchive(e.archive));",
+    "new": "  const own = _worn.filter((e) => e.archive > Infinity && !isForgeMovesArchive(e.archive));",
     "tests": [
       "test/systems/studioArt/studio1_door.test.js"
     ]
@@ -85,8 +85,8 @@
   {
     "name": "STUDIO1-daggerfall-decoded-at-install",
     "file": "src/systems/studioArt/studioArt.js",
-    "old": "  const own = _worn.filter((e) => e.archive > LAST_CLASSIC_TEXTURE_ARCHIVE);",
-    "new": "  const own = _worn.filter((e) => e.archive >= 0);",
+    "old": "  const own = _worn.filter((e) => e.archive > LAST_CLASSIC_TEXTURE_ARCHIVE && !isForgeMovesArchive(e.archive));",
+    "new": "  const own = _worn.filter((e) => e.archive >= 0 && !isForgeMovesArchive(e.archive));",
     "tests": [
       "test/systems/studioArt/studio1_door.test.js"
     ]
@@ -464,7 +464,7 @@
   {
     "name": "STUDIO1-dye-unread",
     "file": "src/systems/studioArt/studioArt.js",
-    "old": "  if (!e || (e.dye != null && !askedDye(e.dye))) return null;",
+    "old": "  if (!e || (e.dye != null && !askedDye(e.dye) && !named)) return null;",
     "new": "  if (!e) return null;",
     "tests": [
       "test/systems/studioArt/auditstudio1.test.js"
@@ -473,8 +473,8 @@
   {
     "name": "STUDIO1-url-unencoded",
     "file": "src/systems/studioArt/studioArt.js",
-    "old": "String(path).split('/').map(encodeURIComponent).join('/')",
-    "new": "String(path)",
+    "old": "servedStudioPath(path).split('/').map(encodeURIComponent).join('/')",
+    "new": "servedStudioPath(path)",
     "tests": [
       "test/systems/studioArt/auditstudio1.test.js"
     ]
@@ -608,8 +608,8 @@
   {
     "name": "STUDIO1-classic-decoded-too",
     "file": "src/systems/studioArt/studioArt.js",
-    "old": "  const own = _worn.filter((e) => e.archive > LAST_CLASSIC_TEXTURE_ARCHIVE);",
-    "new": "  const own = _worn.filter((e) => e.archive >= LAST_CLASSIC_TEXTURE_ARCHIVE);",
+    "old": "  const own = _worn.filter((e) => e.archive > LAST_CLASSIC_TEXTURE_ARCHIVE && !isForgeMovesArchive(e.archive));",
+    "new": "  const own = _worn.filter((e) => e.archive >= LAST_CLASSIC_TEXTURE_ARCHIVE && !isForgeMovesArchive(e.archive));",
     "tests": [
       "test/systems/studioArt/auditstudio1.test.js"
     ]
@@ -950,8 +950,8 @@
   {
     "name": "STUDIO1-plugin-unwired",
     "file": "vite.config.js",
-    "old": "  plugins: [arena2DevServer(), buildTagMeta(), landingHtml(), studioArtIndex(), firstVisitPinsPlugin(), floraPlaygroundAlias(), noImportedTopLevelAwait()],",
-    "new": "  plugins: [arena2DevServer(), buildTagMeta(), landingHtml(), firstVisitPinsPlugin(), floraPlaygroundAlias(), noImportedTopLevelAwait()].concat(studioArtIndex ? [] : []),",
+    "old": "  plugins: [forgeWebp(), arena2DevServer(), buildTagMeta(), landingHtml(), studioArtIndex(), artIndex(), firstVisitPinsPlugin(), floraPlaygroundAlias(), noImportedTopLevelAwait()],",
+    "new": "  plugins: [forgeWebp(), arena2DevServer(), buildTagMeta(), landingHtml(), artIndex(), firstVisitPinsPlugin(), floraPlaygroundAlias(), noImportedTopLevelAwait()],",
     "tests": [
       "test/systems/studioArt/auditstudio1.test.js"
     ]
@@ -1247,8 +1247,8 @@
   {
     "name": "STUDIO1-doctrine-quoted-paths",
     "file": "test/tooling/doctrine.test.js",
-    "old": "execFileSync('git', ['ls-files', '-z', dir],",
-    "new": "execFileSync('git', ['ls-files', dir],",
+    "old": "const tracked = (dir) => execFileSync('git', ['ls-files', '-z', dir], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })   // RRI1: 13,000 tracked sprites outgrew the 1 MB default (ENOBUFS)",
+    "new": "const tracked = (dir) => execFileSync('git', ['ls-files', dir], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })   // RRI1: 13,000 tracked sprites outgrew the 1 MB default (ENOBUFS)",
     "tests": [
       "test/tooling/doctrine.test.js"
     ]

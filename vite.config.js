@@ -2,7 +2,9 @@ import { defineConfig } from 'vite';
 import { createReadStream, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { landingHtml, readBuildSha } from './scripts/landingHtml.mjs';
-import { studioArtIndex } from './scripts/studioArtIndex.mjs';   // STUDIO1: the studio's listing, served and built from the folder
+import { studioArtIndex } from './scripts/studioArtIndex.mjs';
+import { artIndex } from './scripts/artIndex.mjs';   // the site's pictures outside the studio, listed for the forge viewer
+import { forgeWebp } from './scripts/forgeWebp.mjs';   // the forge's strips shipped as WebP, when FORGE_WEBP_CACHE names the encoded cache   // STUDIO1: the studio's listing, served and built from the folder
 import { firstVisitPinsPlugin } from './scripts/firstVisitPins.mjs';   // FIRST-VISIT: the kept answers' pins, computed by the build and the dev server
 import { noImportedTopLevelAwait } from './scripts/noTopLevelAwait.mjs';   // WEBKIT-TLA (AUDIT FB1029g TLA-1): no imported chunk awaits at its top level
 import { limitOpenFiles } from './scripts/openFileLimit.mjs';   // FOUNDATION F5: the assets' reads held under Windows' open-file limit (EMFILE)
@@ -136,6 +138,10 @@ function buildTagMeta() {
 // custom domain (daggerfalljs.dev, U64) without a rebuild.
 export default defineConfig({
   base: './',
+  // the dev server's watcher reloads on a module's change; the forge's renders are some 24,000 pictures no module imports,
+  // and watching them ran a machine out of file watchers. The studio's listing is read at every ask
+  // (scripts/studioArtIndex.mjs), so a picture dropped in there is still served on the next load.
+  server: { watch: { ignored: ['**/public/art/studio/forge/**'] } },
   build: {
     target: 'es2022',
     // AUDIT DEPS1 (the review): Vite 8 minifies CSS with Lightning CSS -
@@ -304,11 +310,16 @@ export default defineConfig({
         // STUDIO1: THE STUDIO - every picture the port paints itself, as worn, each with its template to download, and the
         // artists' own pictures beside them (src/tools/studioLab.js; public/art/studio/README.md). No game data.
         studio: 'studio.html',
+        // the forge viewer: every sprite the forge draws, off the studio the site serves (tools/forgeViewer/)
+        forgeViewer: 'forge-viewer.html',
         // SKYRIM-FLORA: artist preview — biome ground + one sprite (catalog or uploaded PNG) as crossed cards / hang.
         // Folder entry so Pages serves `/2d-playground/` (floraPlaygroundAlias softens the bare path in dev).
         floraPlayground: '2d-playground/index.html',
       },
     },
   },
-  plugins: [arena2DevServer(), buildTagMeta(), landingHtml(), studioArtIndex(), firstVisitPinsPlugin(), floraPlaygroundAlias(), noImportedTopLevelAwait()],
+  plugins: [forgeWebp(), arena2DevServer(), buildTagMeta(), landingHtml(), studioArtIndex(), artIndex(), firstVisitPinsPlugin(), floraPlaygroundAlias(), noImportedTopLevelAwait()],
+  // every worker is a module worker, so they build as ES modules: a dynamic import in a worker's graph (the studio's
+  // placed-people rules) becomes its own chunk, which an IIFE bundle cannot hold
+  worker: { format: 'es' },
 });

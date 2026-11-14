@@ -38,7 +38,11 @@ views. A blow or a cast turns it to the camera while it plays, so it strikes whe
 `Graphics.TurnToView` at Only When Animating (`src/systems/modSettings.js`); the pane keeps all four options.
 
 **The cart and the lantern.** The mod's wagon follows the player (`eotbWagon.js`). A lit lantern can hang at the
-sprite's hip, from Handheld Torches' own Lanterns at Waist setting (`eotbLantern.js`).
+sprite's right hip, from Handheld Torches' own Lanterns at Waist setting (`eotbLantern.js`). It shows from the front,
+round the right side and from behind (`lanternView`, views 0 to 4); from the left the body hides it. Its picture is the
+forge's for that view and for how far it swings toward or away from the eye (`07-Rendering/First-Person-Forge.md`),
+turned by its sideways swing. Without the forge's sheet, Daggerfall's own picture stands in. Other players' sprites
+hang it by the same law.
 
 **Skins.** Twenty redrawn Daggerfall class sheets are skins beside the mod's sixteen on-foot and seven mount sets
 (`vendor/class-skins/`). The Skin card has two panels, unmounted and mounted, each opened to pick a skin.

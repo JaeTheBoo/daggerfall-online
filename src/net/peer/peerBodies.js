@@ -79,6 +79,7 @@ import { peerStubEntity, lookKey } from '../remotePlayers.js';
 import { POSE_STRIKES } from '../wire.js'; // MAC7 #1: the swing's kind, by the wire's index
 import { handDesc } from '../../combat/playerWeapon.js'; // AUDIT MIXED-PAIR L4-3: the look's hands, read as the local rig reads its own
 import { handsModeOf, HANDS_MODE } from '../../combat/twoHands/handsLaw.js';
+import { dressLead } from '../../systems/studioArt/forgePersonLook.js'; // the one rule of the hand the dress draws
 import { spellHandOf } from '../../combat/twoHands/spellHand.js'; // AUDIT SPELL-HAND L4-2: a peer's spell in the free hand
 import { HIT_FRAME_MELEE, MELEE_NUM_FRAMES } from '../../characters/weaponStates.js'; // MW-PACE1: where in a blow its hit lands
 import { wrapAngle } from '../../world/mat4.js'; // ONCRASH1: the port's one angle wrap, which cannot loop
@@ -93,6 +94,7 @@ import { weaponGlowOn, glowFromWord, fistGlow } from '../../systems/weaponGlow.j
 import { fieldOfView } from '../../ui/viewSettings.js'; // HORSE-VIEW (AUDIT): the frame's own lens, the cadence's base (lensOf)
 import { appearanceSig } from '../appearanceLaw.js'; // AUDIT HORIZONTAL E1: a held weapon's look is part of what the hand holds
 import { peerMountLook } from '../../systems/horse/mountLook.js'; // STOREFRONT: a rider's 3D horse in its mount look
+import { peerTorchInHand } from '../../systems/playerTorch.js';
 
 /** The most peers in a Morrowind body at once; the rest keep the paperdoll. */
 export const BODIES_MAX = 8;
@@ -313,6 +315,14 @@ export function peerHandsOf(look, shown) {
     left: L,
     spellHand: !!shown?.wd && !!shown?.sr && !!spellHandOf({ lead, right, left, leftBusy }),
   };
+}
+
+/** How the forge's dress draws a peer's hands (net/peer/peerDress.js peerPerson): a pair as the hand that struck last
+ *  (`ah`), else the hand in use. One answer for the walker, the class sprite and the body they leave. */
+export function peerDressHow(look, shown) {
+  const hands = peerHandsOf(look, shown);
+  return { lead: dressLead(hands.dual, hands.lead, shown?.ah ? 'L' : null), paired: hands.dual,
+    ...(peerTorchInHand(shown) ? { torch: true } : {}) };
 }
 
 /** WEREWOLF1: is this peer Morrowind's werewolf right now - the pose's `wb` 1 (LycanthropyTypes Werewolf)? The
@@ -1027,6 +1037,7 @@ export class PeerBodies {
       yaw: b.yaw,
       speed: b.speed ?? 0,
       dt,
+      ridden: true,
       look: peerMountLook(b.id, shown.rc | 0, f),
       gallops: !shown.hs,
       pose: false,

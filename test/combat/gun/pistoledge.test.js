@@ -31,7 +31,7 @@ test('PISTOL-EDGE THE ARM\'S LEAN: off the rest frame\'s bottom rows, right and 
   const set = pistolFrameSet(strip());
   const [dx, dy] = set.lean;
   assert.ok(Math.abs(Math.hypot(dx, dy) - 1) < 1e-12, 'a unit direction');
-  assert.ok(dx > 0.8 && dx < 0.95 && dy > 0.3 && dy < 0.6, `the forearm leaves right and down (${dx.toFixed(3)}, ${dy.toFixed(3)})`);
+  assert.ok(dx > 0.3 && dx < 0.55 && dy > 0.8 && dy < 0.95, `the forearm leaves right and down, dropping to the shoulder (${dx.toFixed(3)}, ${dy.toFixed(3)})`);
   assert.equal(armLean(img(10, 10)), null, 'no arm, no lean');
   // a synthetic arm: its left edge steps one right every two rows down - the lean is that slope, and never leftward
   const arm = img(40, ARM_LEAN_ROWS);
@@ -77,8 +77,9 @@ test('PISTOL-EDGE A FRAME BLED PAST ITS CUT: PISTOL_BLEED larger right and below
 test('PISTOL-EDGE ONE FRAME SET, BOTH ENDS: the anchor the rest frame\'s own box, unbled; the union the bled frames\', reaching PISTOL_BLEED past the cut; every frame the owner\'s inside the cell; the game\'s loader and the lab\'s page draw this set (mutants: the anchor the bled box; the union unbled; the page cutting its own)', async () => {
   const s = strip();
   const set = pistolFrameSet(s, 128);
-  assert.deepEqual(set.anchor, set.boxes[0], 'the gun seated where the owner drew it');
-  assert.equal(set.union.x + set.union.w, PISTOL_STRIP.cellW + PISTOL_BLEED.right, 'the union reaches the bleed\'s width past the cut');
+  assert.deepEqual(set.anchor, set.boxes[0], 'the gun seated where the forge drew it');
+  const right = set.union.x + set.union.w;
+  assert.ok(right > PISTOL_STRIP.cellW + PISTOL_BLEED.right / 3 && right <= PISTOL_STRIP.cellW + PISTOL_BLEED.right, `the union reaches past the cut along the arm (${right})`);
   // below, as deep as the arm reaches inside the bleed's width - the arm leans right, and leaves the bleed's right side
   // a few rows above its bottom; what it holds there is what the screen can ever show of it
   const bottom = set.union.y + set.union.h;

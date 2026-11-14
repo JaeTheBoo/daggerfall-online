@@ -128,8 +128,8 @@
   {
     "name": "BACK-HOLSTER-on-the-back-while-drawn",
     "file": "src/player/eyeOfTheBeholder/eotbBody.js",
-    "old": "!last.transformed && last.sheathed ? handItemNow()",
-    "new": "!last.transformed ? handItemNow()",
+    "old": "!last.transformed && last.sheathed && !inDress() ? handItemNow()",
+    "new": "!last.transformed && !inDress() ? handItemNow()",
     "tests": [
       "test/player/eyeOfTheBeholder/backholster.test.js"
     ]
@@ -326,8 +326,8 @@
   {
     "name": "BACK-HOLSTER-CAPE-a-ring-moved-too",
     "file": "src/scenes/auraHost.js",
-    "old": "w.across = auraLookOf(w.aura).mesh ? auraSpriteAcross(",
-    "new": "w.across = true ? auraSpriteAcross(",
+    "old": "w.across = !auraLookOf(w.aura).mesh ? 0 : ",
+    "new": "w.across = false ? 0 : ",
     "tests": [
       "test/player/eyeOfTheBeholder/backholster.test.js"
     ]

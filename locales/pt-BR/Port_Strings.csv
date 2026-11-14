@@ -2729,6 +2729,8 @@ features.eventBoard.note,"Um quadro à esquerda da tela lista os eventos do mund
 features.eventBoard.title,"Quadro de eventos"
 features.firstPersonLighting.note,"O que você segura em primeira pessoa recebe a luz de onde você está: sua arma, suas mãos ao lançar feitiços, a tocha na mão secundária e os braços de Morrowind."
 features.firstPersonLighting.title,"Iluminação em primeira pessoa"
+features.forgeArt.note,"Nossas novas armas, armaduras e personagens: as armas próprias de cada metal nas suas mãos e pessoas vestidas com o que usam. Desligado, eles ficam como antes ou como um mod de armas os desenha."
+features.forgeArt.title,"Arte do DFO Online"
 features.grass.effect,"A quantidade tem efeito quando o mundo carregar de novo; o estilo, na hora."
 features.grass.full,"Total"
 features.grass.half,"Metade"

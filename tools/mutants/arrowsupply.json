@@ -245,8 +245,8 @@
   {
     "name": "STUCK-ARROWS-dungeon-wall-lost",
     "file": "src/scenes/dungeonContext.js",
-    "old": "        if (m.arrow && stickable(m)) stickArrow(droppedLoot, impact, _unit);",
-    "new": "        if (false) stickArrow(droppedLoot, impact, _unit);",
+    "old": "        if (m.arrow && stickable(m)) stickArrow(droppedLoot, impact, _unit, { weapon: m.weapon });",
+    "new": "        if (false) stickArrow(droppedLoot, impact, _unit, { weapon: m.weapon });",
     "tests": [
       "test/systems/arrowsupply.test.js"
     ]

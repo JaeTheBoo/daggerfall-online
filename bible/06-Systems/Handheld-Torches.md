@@ -82,7 +82,9 @@ The mod reads DFU's `PlayerEntity.LightSource`, `WeaponManager.Sheathed` and `Us
 
 ## Code and tests
 
-- `src/systems/handheldTorches.js` - the component: hand law, keys, sprite, settings
+- `src/systems/handheldTorches.js` - the component: hand law, keys, sprite, settings; `src/combat/heldForge.js` - the
+  forge's torch and lantern hand; `test/combat/held_forge.test.js` - their layers, their door and the reload on new
+  gauntlets
 - `src/scenes/droppedTorches.js` - dropped and thrown lights, burning foes
 - `src/systems/playerTorch.js`, `src/systems/lanternSwing.js` - the light's offset, the lantern at the waist and its
   swing

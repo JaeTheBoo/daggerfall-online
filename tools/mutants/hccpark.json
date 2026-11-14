@@ -266,8 +266,8 @@
   {
     "name": "RIDE-latest-word",
     "file": "src/net/peer/peerRiders.js",
-    "old": "      const pose = peer?.shown;\n      if (!pose) continue;\n      // PR-WW1: a beast",
-    "new": "      const pose = peer?.pose;\n      if (!pose) continue;\n      // PR-WW1: a beast",
+    "old": "      // and the casts all read; the latest word ran up to a whole interval ahead of the rider's own name\n      const pose = peer?.shown;",
+    "new": "      // and the casts all read; the latest word ran up to a whole interval ahead of the rider's own name\n      const pose = peer?.pose;",
     "tests": [
       "test/net/hcc_park.test.js"
     ]
@@ -284,7 +284,7 @@
   {
     "name": "RIDE-fixed-name-height",
     "file": "src/net/peer/peerRiders.js",
-    "old": "    heightOf: (id) => { const r = figs.get(id); return r?.batch && r.size && r.xml ? r.size.h + (r.xml.y / r.xml.scale) * (r.g ?? 1) : 0; },",
+    "old": "    heightOf: (id) => { const r = figs.get(id); return r?.batch && r.size && r.xml ? r.size.h + (r.xml.y / r.xml.scale + (r.lift ?? 0)) * (r.g ?? 1) : 0; },",
     "new": "    heightOf: (id) => (figs.has(id) ? 2.6 : 0),",
     "tests": [
       "test/net/hcc_park.test.js"

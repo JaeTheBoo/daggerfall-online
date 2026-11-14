@@ -1,0 +1,138 @@
+[
+  {
+    "name": "FPFORGE-grey-not-metal",
+    "file": "src/combat/forgeFrames.js",
+    "old": "    if (red === green && green === blue) {",
+    "new": "    if (false) {",
+    "tests": [
+      "test/combat/forge_firstperson.test.js"
+    ]
+  },
+  {
+    "name": "FPFORGE-colour-into-the-band",
+    "file": "src/combat/forgeFrames.js",
+    "old": "        if (inBand(i)) continue;",
+    "new": "",
+    "tests": [
+      "test/combat/forge_firstperson.test.js"
+    ]
+  },
+  {
+    "name": "FPFORGE-half-alpha-opaque",
+    "file": "src/combat/forgeFrames.js",
+    "old": "    if (pic.data[offset + 3] < 128) continue;",
+    "new": "    if (pic.data[offset + 3] < 1) continue;",
+    "tests": [
+      "test/combat/forge_firstperson.test.js"
+    ]
+  },
+  {
+    "name": "FPFORGE-any-size-worn",
+    "file": "src/combat/forgeFrames.js",
+    "old": "  if (!placed.length) return row.map((pic) => (pic && !pic.place && pic.width === width && pic.height === height ? pic : null));",
+    "new": "  if (!placed.length) return row.map((pic) => pic);",
+    "tests": [
+      "test/combat/forge_firstperson.test.js"
+    ]
+  },
+  {
+    "name": "FPFORGE-forge-over-the-mods",
+    "file": "src/combat/fpsWeapon.js",
+    "old": "      const c32 =\n        custom ??\n        laid ??\n",
+    "new": "      const c32 =\n        (own ? null : custom) ??\n        laid ??\n",
+    "tests": [
+      "test/combat/forge_firstperson.test.js",
+      "test/combat/forge_placed.test.js"
+    ]
+  },
+  {
+    "name": "FPFORGE-any-artist",
+    "file": "src/systems/studioArt/studioArt.js",
+    "old": "  if (parts[0] !== FORGE_FOLDER || parts.length < 2 || parts.some((part) => !part || part === '.' || part === '..')) return null;",
+    "new": "  if (parts.length < 2 || parts.some((part) => !part || part === '.' || part === '..')) return null;",
+    "tests": [
+      "test/combat/forge_firstperson.test.js"
+    ]
+  },
+  {
+    "name": "FPFORGE-unlisted",
+    "file": "scripts/studioArtIndex.mjs",
+    "old": "    const e =\n      studioFile(path) ??\n      forgeCifFile(path) ??\n      forgeCifLayerFile(path) ??\n      forgeLayerFile(path)",
+    "new": "    const e =\n      studioFile(path) ??\n      forgeLayerFile(path)",
+    "tests": [
+      "test/combat/forge_firstperson.test.js"
+    ]
+  },
+  {
+    "name": "FPFORGE-cif-reference-anywhere",
+    "file": "tools/sprite-forge/reference.mjs",
+    "old": "if (resolve(out).startsWith(resolve(import.meta.dirname, '../..'))) {",
+    "new": "if (false) {",
+    "tests": [
+      "test/combat/forge_firstperson.test.js"
+    ]
+  },
+  {
+    "name": "FPFORGE-weigh-past-canvas",
+    "file": "tools/sprite-forge/specs/WEAPON10.json",
+    "old": "\"weigh\": [[0, 0, 33, 28, 1.0]]",
+    "new": "\"weigh\": [[0, 0, 70, 28, 1.0]]",
+    "tests": [
+      "test/combat/forge_firstperson.test.js"
+    ]
+  },
+  {
+    "name": "FPFORGE-weigh-nothing-more",
+    "file": "tools/sprite-forge/specs/WEAPON10.json",
+    "old": "\"weigh\": [[0, 0, 33, 28, 1.0]]",
+    "new": "\"weigh\": [[0, 0, 33, 28, 0]]",
+    "tests": [
+      "test/combat/forge_firstperson.test.js"
+    ]
+  },
+  {
+    "name": "FPFORGE-idle-hand-loose",
+    "file": "tools/sprite-forge/specs/WEAPON10-keys.json",
+    "old": "\"hold\": [\"knuckle\", \"fold\", \"spread\", \"thumb_in\", \"thumb_bend\", \"wrist\", \"tilt\"]",
+    "new": "\"hold\": [\"knuckle\", \"fold\"]",
+    "tests": [
+      "test/combat/forge_firstperson.test.js"
+    ]
+  },
+  {
+    "name": "FISTARMOUR-kicks-wear-the-gauntlets",
+    "file": "src/combat/fistArmour.js",
+    "old": "  const kick = KICK_RECORDS.includes(record);",
+    "new": "  const kick = false;",
+    "tests": [
+      "test/combat/fist_armour.test.js"
+    ]
+  },
+  {
+    "name": "HANDLAYERS-the-farther",
+    "file": "src/combat/handLayers.js",
+    "old": "    colors[i] = !handColour ? w : !w ? handColour : depthAt(weapon.depth, i) < depthAt(hand.depth, i) ? w : handColour;",
+    "new": "    colors[i] = !handColour ? w : !w ? handColour : depthAt(weapon.depth, i) < depthAt(hand.depth, i) ? handColour : w;",
+    "tests": [
+      "test/combat/hand_layers.test.js"
+    ]
+  },
+  {
+    "name": "HANDLAYERS-one-dye",
+    "file": "src/combat/handLayers.js",
+    "old": "          { c32: toColor32(snapForgeFrame(handPicture.colour, palette), palette, handDye), depth: handPicture.depth },",
+    "new": "          { c32: toColor32(snapForgeFrame(handPicture.colour, palette), palette, weaponDye), depth: handPicture.depth },",
+    "tests": [
+      "test/combat/hand_layers.test.js"
+    ]
+  },
+  {
+    "name": "HANDLAYERS-half-a-pair",
+    "file": "src/combat/handLayers.js",
+    "old": "whole(pair[0]) && whole(pair[1]) && oneCanvas(pair[0].colour, pair[1].colour)",
+    "new": "whole(pair[0]) && oneCanvas(pair[0].colour, (pair[1] ?? pair[0]).colour)",
+    "tests": [
+      "test/combat/hand_layers.test.js"
+    ]
+  }
+]

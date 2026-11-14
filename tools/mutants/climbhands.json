@@ -31,8 +31,8 @@
   {
     "name": "CLIMBHANDS-fists-mirrored-wrong",
     "file": "src/combat/climbHands.js",
-    "old": "      out.grips.push({ side: s, x, y, w: gw, h: gh, flip: s === 'R' }); // the painting is the left hand: the right is its mirror",
-    "new": "      out.grips.push({ side: s, x, y, w: gw, h: gh, flip: s === 'L' }); // the painting is the left hand: the right is its mirror",
+    "old": "      out.grips.push({ side: s, x, y, w: gw, h: gh, flip: s === 'R', open: this.open[s] }); // the painting is the left hand: the right is its mirror",
+    "new": "      out.grips.push({ side: s, x, y, w: gw, h: gh, flip: s === 'L', open: this.open[s] }); // the painting is the left hand: the right is its mirror",
     "tests": [
       "test/player/climb/climbhands.test.js",
       "test/player/climb/auditclimbhands.test.js"
@@ -41,8 +41,8 @@
   {
     "name": "CLIMBHANDS-reach-mirrored-wrong",
     "file": "src/combat/climbHands.js",
-    "old": "      if (y < NATIVE_H) out.reach = { side, x, y, w: rw, h: rh, flip: side === 'R' };",
-    "new": "      if (y < NATIVE_H) out.reach = { side, x, y, w: rw, h: rh, flip: side === 'L' };",
+    "old": "      if (y < NATIVE_H) out.reach = { side, x, y, w: rw, h: rh, flip: side === 'R', flex };",
+    "new": "      if (y < NATIVE_H) out.reach = { side, x, y, w: rw, h: rh, flip: side === 'L', flex };",
     "tests": [
       "test/player/climb/climbhands.test.js",
       "test/player/climb/auditclimbhands.test.js",
@@ -678,6 +678,42 @@
     "new": "    const way = 1;",
     "tests": [
       "test/player/climb/auditclimbhands.test.js"
+    ]
+  },
+  {
+    "name": "CLIMBFORGE-layers-swapped",
+    "file": "src/combat/climbForge.js",
+    "old": "export const CLIMB_LAYERS = Object.freeze(['arm', 'hand']);",
+    "new": "export const CLIMB_LAYERS = Object.freeze(['hand', 'arm']);",
+    "tests": [
+      "test/combat/climbforge.test.js"
+    ]
+  },
+  {
+    "name": "CLIMBFORGE-armour-ignored",
+    "file": "src/combat/climbHands.js",
+    "old": "      wearing = { ...CLIMB_OUTFIT, ...next };",
+    "new": "      wearing = { ...CLIMB_OUTFIT };",
+    "tests": [
+      "test/combat/climbforge.test.js"
+    ]
+  },
+  {
+    "name": "CLIMBFORGE-pad-not-mirrored",
+    "file": "src/combat/climbForge.js",
+    "old": "  const left = b.flip ? padRight : padLeft,",
+    "new": "  const left = padLeft,",
+    "tests": [
+      "test/combat/climbforge.test.js"
+    ]
+  },
+  {
+    "name": "CLIMBFORGE-open-not-eased-to-letgo",
+    "file": "src/combat/climbHands.js",
+    "old": "      const openShare = clamp01(Math.max(this.openTo[side], this.letGo[side]));",
+    "new": "      const openShare = clamp01(this.openTo[side]);",
+    "tests": [
+      "test/combat/climbforge.test.js"
     ]
   }
 ]

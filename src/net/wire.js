@@ -1731,7 +1731,7 @@ export const KEEPALIVE_FAN_MS = HEARTBEAT_MS / 2;
  *  is deployed by CI and the relay by hand, so a skew between them is the ordinary state of a release day, and until
  *  now nothing on either end could see it. */
 // Integrated Arena spectator visibility with staff teleport, stable boat identity and private ownership; deploy relay before clients.
-export const RELAY_VERSION = 'world310';   // world310: the ranks' six titles and six glyphs join the vocabularies (net/identityToken.js, net/rankLaw.js), and the herald hands each card to the account service's door first (server/src/heraldRelay.js, HERALD_BOT_URL) - the webhook posts only what the bot does not. An older relay refuses a token carrying a rank's word and strips it, so deploy the relay before the service mints them. ROLLBACK FLOOR: never roll the relay back below world310 while acct250 or later mints tokens - roll the service back first and wait MAX_TTL_S (five minutes) before the relay. Carried: never below world309 while acct249 or later mints tokens (the Courier's Seal, glyph bit 35); the ROLLBACK FLOOR (G2), the service never below acct233 for a week after this relay last minted `p`; and from world297 (STOREFRONT) a pose's kill (`xk`, `xp`, `xh`) on the wire, and its ROLLBACK FLOOR: world297 while acct230 or later mints `gb` - roll the service back first and wait MAX_TTL_S (five minutes) before the relay.
+export const RELAY_VERSION = 'world311';   // world311: the pose's crouch and air (`ca`), so the others' dressed sprites crouch and jump; an older relay drops the field, so deploy the relay and the site in either order. world310: the ranks' six titles and six glyphs join the vocabularies (net/identityToken.js, net/rankLaw.js), and the herald hands each card to the account service's door first (server/src/heraldRelay.js, HERALD_BOT_URL) - the webhook posts only what the bot does not. An older relay refuses a token carrying a rank's word and strips it, so deploy the relay before the service mints them. ROLLBACK FLOOR: never roll the relay back below world310 while acct250 or later mints tokens - roll the service back first and wait MAX_TTL_S (five minutes) before the relay. Carried: never below world309 while acct249 or later mints tokens (the Courier's Seal, glyph bit 35); the ROLLBACK FLOOR (G2), the service never below acct233 for a week after this relay last minted `p`; and from world297 (STOREFRONT) a pose's kill (`xk`, `xp`, `xh`) on the wire, and its ROLLBACK FLOOR: world297 while acct230 or later mints `gb` - roll the service back first and wait MAX_TTL_S (five minutes) before the relay.
 // world308: the Discord PDA's two doors on the relay - GET /v1/pda/live, the live events' public facts, and POST /v1/pda/friends, a signed ask of the hub for a player's friends (server/src/pdaRelay.js). Deploy the relay first, then the account service; the service shows times alone until it does.
 // world307: the World Turtle title, its turtle glyph and the Worldshell aura join the vocabulary (net/identityToken.js), so a token carrying them verifies; an older relay refuses one, so deploy the relay before the service mints them. world306: the hub's book tells a toybox event only to a game whose hub hello says `tb` (server/src/staffEvents.js bookFor), so an older game never stands its monsters; deploy the relay and the site in either order. world305: the Moderator title joins TITLES (net/identityToken.js), so a token wearing it verifies; an older relay refuses it, so deploy the relay before the service mints it. world304: the toybox - a developer's ghost frame (`ghost`, GHOST_RELAY_MIN), a toybox event's fields and moments (`tb`, TOYBOX_EVENT_RELAY_MIN) and an invasion's fight (`inv`, INVASION_RELAY_MIN); an older relay refuses them, so deploy the relay before the site.
 // world302: LEGIBLE (2026-10-31, world295, world298 then world299 on its branch, renumbered past main's world295-world301 at the merges; bible/01-Overview/Readability-Arc.md LEGIBLE 3 and LEGIBLE 4; NOT YET DEPLOYED): the relay's files formatted by the one formatter (tools/format.mjs) and net/eliteGates/egFragLaw.js's comma sequence written as two statements - the same behaviour, new bytes (tools/sameProgram.mjs proves every formatted file the same program); world297 STOREFRONT's law is unchanged. Carried from world299 (DRAGON-CELL): its ROLLBACK FLOOR (G2), the service never below acct233 for a week after this relay last minted `p`. Carried from world297 (STOREFRONT): a pose's kill (`xk`, `xp`, `xh`) on the wire, and its ROLLBACK FLOOR: world297 while acct230 or later mints `gb` - roll the service back first and wait MAX_TTL_S (five minutes) before the relay (bible/06-Systems/Storefront.md section 10).
@@ -1988,6 +1988,7 @@ export function poseChanged(a, b, eps = 0.01) {
     || (a.cl | 0) !== (b.cl | 0) || ((a.cl | 0) > 0 && Math.abs(wrapAngle((a.cw ?? 0) - (b.cw ?? 0))) > eps)   // CLIMB5: a hold taken or let go, a move begun, goes out at once - and the body turning on the wall, as a turn does
     || (a.ck | 0) !== (b.ck | 0) || (a.cy | 0) !== (b.cy | 0)   // CLIMB6: a move of another kind, or on another lip, is another move - at once
     || (a.st | 0) !== (b.st | 0)   // CARDS2b: sitting down or standing up goes out at once, as a mount does
+    || (a.ca | 0) !== (b.ca | 0)   // a crouch, a jump's rise, top or fall goes out at once, as a step does
     || (a.ga | 0) !== (b.ga | 0) || (a.gb | 0) !== (b.gb | 0) || (a.gm | 0) !== (b.gm | 0);   // PEER-ACTS: an act begun, a beat, the net thrown - at once, as a swing
 }
 
@@ -2071,7 +2072,7 @@ export const poseHandsOf = (usingRightHand, strikeHand) => ({ ...(usingRightHand
 /** A pose the room will relay, or null. */
 export function validPose(p) {
   if (!p || typeof p !== 'object') return null;
-  const { x, y, z, yaw, pitch, mv, wd, an, as, am, sr, cn, cr, ce, ar, fk, rd, rv, rc, hs, lh, ah, wb, dd, hl, lt, lc, hk, hp, hb, hq, hu, uq, xk, xp, xh, cv, cl, cw, ck, cy, cd, st, ga, gb, gm, ts, pl, ab, fy, gh: ghost } = p;
+  const { x, y, z, yaw, pitch, mv, wd, an, as, am, sr, cn, cr, ce, ar, fk, rd, rv, rc, hs, lh, ah, wb, dd, hl, lt, lc, hk, hp, hb, hq, hu, uq, xk, xp, xh, cv, cl, cw, ck, cy, cd, ca: crouchAir, st, ga, gb, gm, ts, pl, ab, fy, gh: ghost } = p;
   if (![x, y, z, yaw, pitch].every(finite)) return null;
   if (Math.abs(x) > POSE_BOUND || Math.abs(z) > POSE_BOUND || Math.abs(y) > POSE_Y_BOUND) return null;
   // ONCRASH1 (2026-09-15, Mac: "reports of player browser crashing when
@@ -2166,6 +2167,10 @@ export function validPose(p) {
     // (net/peer/peerClimb.js peerClimbInput: the hands on that lip, the move's own phases on its own clock). Omitted
     // otherwise: a hold, and the ground, keep their bytes.
     ...climbOf(cl, cw, ck, cy, cd),
+    // `ca` the body crouched (1) or in the air off the wall: rising (2), at the top (3), falling (4)
+    // (player/eyeOfTheBeholder/eotbMoves.js crouchAirPoseOf), so the others' dressed sprites crouch and jump. A code
+    // none of those is none, never clamped into one; omitted at 0, so a pose on its feet keeps its bytes.
+    ...(Number.isInteger(crouchAir) && crouchAir >= 1 && crouchAir <= POSE_CROUCH_AIR_MAX ? { ca: crouchAir } : {}),
     ...seatOf(st),   // CARDS2b: seated at a card table, and the table's top - omitted standing
     ...riddenOf(pl),   // EG-H1: RIDDEN POSES - a pose on an Elite Breach's moving piece, its index and its offset from the piece's top
     ...aboardOf(ab),   // DECK-POSE: a pose aboard a boat - whose, which of theirs, and the feet in her own frame
@@ -2202,6 +2207,8 @@ function gatherOf(ga, gb, gm) {
     ...(act && Number.isInteger(gm) && gm >= 1 && gm <= POSE_GATHER_THROW_MAX ? { gm } : {}),
   };
 }
+/** The most the pose's crouch and air (`ca`) says: 1 crouched, 2 rising, 3 at the top, 4 falling. */
+export const POSE_CROUCH_AIR_MAX = 4;
 /** CLIMB6: the moves a pose can name (`ck` is the index + 1 - player/motor.js climbPoseOf mints it). */
 export const CLIMB_MOVE_KINDS = Object.freeze(['catch', 'reach', 'mantle', 'vault', 'lower', 'corner', 'leap', 'wallrun']);
 /** CLIMB6: a move's lip, in cm over its start, is no further than this either way; its time no longer than this, cs. */

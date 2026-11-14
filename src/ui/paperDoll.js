@@ -56,6 +56,7 @@ import { itemDyeColor, itemDyeTarget } from '../systems/item/itemDye.js';   // D
 import { ARTIFACT_MALE_TEXTURE_ARCHIVE, ARTIFACT_FEMALE_TEXTURE_ARCHIVE } from '../systems/loot/loot.js';   // ART-DOLL: an artifact's own doll archive
 import { customItemClass } from '../systems/roleplayRealismItems/rriItems.js';   // RRI1: a custom class's own archive and record on the doll
 import { ownItemImage } from '../systems/item/itemTemplates.js';   // THUNDERLOCK-ART: a weapon of the port's own wears its own doll layer
+import { dollAsk } from '../systems/studioArt/forgeDollAsk.js';   // a leather or chain piece's forge picture, by its set
 import { clampArmorVariant, armorArchive, HUMAN_MORPHOLOGY, ARMOR_MATERIAL } from '../systems/armorMaterials.js';
 import { raceArt, FACES_PER_RACE, raceByKey } from '../systems/races.js';   // S3c/U9: all eight races
 import { drawnPiece } from '../net/appearanceLaw.js';   // APPEARANCES: a worn piece's look
@@ -633,7 +634,7 @@ async function composeDoll(art, deps, entity, { background = true, scale: S = 1 
   for (const it of ordered) {
     const res = paperdollItemImage(it, { gender: deps.gender, race: deps.race });
     if (!res) continue;
-    const img = await loadRecord(res.archive, res.record, deps.getTexture, itemDyeColor(drawnPiece(it)), S);   // DW3: the import ask is by item.dyeColor (an artifact's is Unchanged); the remap below stays res.dye. APPEARANCES-II: the drawn piece's - a look's record asked in the piece's metal drew Diverse Weapons' picture of it in the wrong one
+    const img = await loadRecord(res.archive, res.record, deps.getTexture, dollAsk(drawnPiece(it), res.archive, res.record, itemDyeColor(drawnPiece(it))), S);   // DW3: the import ask is by item.dyeColor (an artifact's is Unchanged); the remap below stays res.dye. APPEARANCES-II: the drawn piece's - a look's record asked in the piece's metal drew Diverse Weapons' picture of it in the wrong one
     if (!img) continue;
     // FIELD-GUN4: a vendor-only archive has no indexed bitmap to blit
     // through the palette - it hands back RGBA instead, and it is the

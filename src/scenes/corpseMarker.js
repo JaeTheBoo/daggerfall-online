@@ -65,6 +65,14 @@ import { lootRarityOn, bestRarity, RARITIES } from '../systems/loot/lootRarity.j
 import { CORPSE_ACTIVATION_DISTANCE, RAY_DISTANCE } from '../player/activate.js';
 import { enemyDisplayName, ENEMY_BASICS } from '../characters/enemy/enemyBasics.js';
 import { FlatAnim, isAnimatedFlat } from '../render/flatAnimation.js'; // AUDIT DEX B3: a corpse of more than one frame animates, as DFU's billboard does
+import {
+  hasForgeMove,
+  forgeMovesArchive,
+  forgeMoveView,
+  dressedLookArchive,
+  FORGE_DEATH_FPS,
+} from '../systems/studioArt/forgeMoves.js'; // a forged foe's own fall
+import { studioPaints } from '../systems/studioArt/studioArt.js';
 import { localizedText, getLocalizedEnemyName } from '../systems/textManager.js'; // L10N3d: DFU's Internal_Strings, read in the player's language; L10N3e: and the enemy's name
 import { silverFindAt } from '../systems/silverFinds.js'; // SILVER-FINDS: a body opened holds silver now and then
 
@@ -78,6 +86,26 @@ export const ARROW_TEMPLATE_INDEX = 131;
 export function corpseTextureOf(f) {
   const row = f?.mobile?.basics ?? ENEMY_BASICS[f?.mobileType];
   return ((f?.mobile?.gender ?? f?.gender) === 'female' && row?.femaleCorpseTexture) || row?.corpseTexture;
+}
+
+/** How long after a foe was last drawn alive its body still falls (ms): a kill's corpse mints in the same frame. */
+export const FRESH_FALL_MS = 1500;
+
+/**
+ * The picture a body lies as. A foe whose class archive the forge
+ * has animated (or that the forge has dressed, forgeDressed.js) lies as its own body: one drawn alive a moment ago falls (its death, played once from the view the
+ * player last saw it in), one the game lays down later (a save's, a stream's) lies fallen. Any other foe lies as its
+ * classic corpse (corpseTextureOf). The loot window's icon and a mod's corpse prefab keep the classic picture.
+ * @param {any} foe @param {number} [now] the clock MobileUnit stamps its drive with @param {any[]} [worn] what the
+ *   studio paints
+ */
+export function corpseFlatOf(foe, now = globalThis.performance?.now?.() ?? Date.now(), worn = studioPaints()) {
+  const archive = dressedLookArchive(foe?.batch?.archive) ?? foe?.mobileArchive ?? foe?.archive; // dressed, it falls in its dress (from an own move too)
+  const fresh = now - (foe?.mobile?.drivenAt ?? -Infinity) <= FRESH_FALL_MS;
+  const move = fresh ? 'death' : 'fallen';
+  if (!hasForgeMove(archive, move, worn)) return corpseTextureOf(foe);
+  const { record, flip } = forgeMoveView(move, foe?.mobile?.orientation ?? 0);
+  return { archive: forgeMovesArchive(archive), record, oneShot: true, fps: FORGE_DEATH_FPS, ...(flip ? { flip: true } : {}) };
 }
 
 /**
@@ -123,7 +151,9 @@ export async function mintCorpseMarker({
   const pos = collider ? floorLanding(collider, [feet[0], feet[1] + 0.1, feet[2]]) : [feet[0], feet[1], feet[2]];
   uploadRecordFrame(archive, record, 0);
   const size0 = billboardSize(t, record) ?? fallbackSize;
-  const size = sizeScale !== 1 && size0 ? { ...size0, w: size0.w * sizeScale, h: size0.h * sizeScale } : size0; // ELITE FOES
+  const grown = sizeScale !== 1 && size0 ? { ...size0, w: size0.w * sizeScale, h: size0.h * sizeScale } : size0; // ELITE FOES
+  // a side drawn mirrored (MobileUnit's orientations 5-7) falls mirrored, as it stood: a billboard's width turned over
+  const size = corpseTexture.flip && grown ? { ...grown, w: -grown.w } : grown;
   if (centre != null && size) pos[1] += centre - size.h / 2; // DEX5: the shader bottom-anchors, so the base is half a height under the centre
   const batch = renderer.createBillboardBatch(archive, record, size, [[pos[0], pos[1], pos[2]]]);
   // FA1 slice 3: a BARE record plus a frame FIELD - the draw builds
@@ -136,7 +166,7 @@ export async function mintCorpseMarker({
   let anim = null;
   if (isAnimatedFlat(frames)) {
     for (let i = 1; i < frames; i++) uploadRecordFrame(archive, record, i);
-    anim = new FlatAnim(archive, frames);
+    anim = new FlatAnim(archive, frames, corpseTexture.oneShot === true, corpseTexture.fps); // a fall plays once and stays down
     batch.frame = anim.frame;
   }
   // AUDIT 17e F23 / THE FOUR HOSTS RULE: the creation params travel

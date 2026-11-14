@@ -37,24 +37,33 @@ import { modSetting } from '../../systems/modSettings.js';   // LAYERED-PEERS: w
 import { POSE_RIDE } from '../wire.js';
 import { peerMountLook } from '../../systems/horse/mountLook.js';   // STOREFRONT: a rider's horse in its mount look
 import {
-  isRearView, createLanternArt, loadLanternArt, createSpriteLantern, stepSpriteLantern, spriteStride, hangSpriteLantern,
+  lanternView, createLanternArt, loadLanternArt, createSpriteLantern, stepSpriteLantern, spriteStride, hangSpriteLantern, forgeHipUp,
   mintSpriteLantern, dropSpriteLantern,
-} from '../../player/eyeOfTheBeholder/eotbLantern.js';   // HT-WAIST-BACK: the lantern on every EOTB sprite, one home - the local body's and these
+} from '../../player/eyeOfTheBeholder/eotbLantern.js';   // the lantern on every EOTB sprite, one home - the local body's and these
 import {
   createHolsterArt, loadHolsterPicture, createSpriteHolster, hangSpriteHolster, mintSpriteHolster, dropSpriteHolster, holstersOnBack, holsterItemOfLook,
 } from '../../player/eyeOfTheBeholder/eotbHolster.js';   // BACK-HOLSTER: the sheathed weapon on every EOTB sprite's back, one home
 import { peerWeaponGlow, createSpriteGlow, setSpriteGlow, heldGlowPx, heldGlowRecord, evictHeld, OFF_SUFFIX, PICTURE_RETRY_MS } from '../../player/eyeOfTheBeholder/eotbGlow.js';   // BACK-HOLSTER GLOW: its glow, on the back and in the hand
-import { createQuiverArt, loadQuiverArrow, quiverRidesWith, BACK_QUIVER } from '../../player/eyeOfTheBeholder/eotbQuiver.js';   // QUIVER: a bow's quiver on the back
-import { createBackShieldArt, backShieldSeen, BACK_SHIELD } from '../../player/eyeOfTheBeholder/eotbBackShield.js';   // BACK-SHIELD: a sheathed walker's shield on its back
+import { createQuiverArt, loadQuiverArt, quiverRidesWith, BACK_QUIVER } from '../../player/eyeOfTheBeholder/eotbQuiver.js';   // QUIVER: a bow's quiver on the back
+import { createBackShieldArt, backShieldSeen, BACK_SHIELD } from '../../player/eyeOfTheBeholder/eotbBackShield.js';   // A sheathed walker's shield on its back
 import { quadHalfDiagonal } from '../../render/bounds.js';   // AUDIT FLICKER R1: a sprite's reach, as the batch was made with
-import { stepPeerPace } from './peerPace.js';   // HT-WAIST-BACK: the pace off the drawn pose, MWBODY1's law
-import { peerBodyYaw, peerMoving } from './peerClimb.js';   // CLIMB5: a walker on the wall faces it and takes no stride
-import { gatherActOf, peerGatherTool, peerGatherSwing } from './peerGather.js';   // PEER-ACTS: a walker at a gathering act
-import { peerWeaponOf, peerHandsOf } from './peerBodies.js';   // LAYERED-WEAPONS: the weapon in the hand the peer uses (LAYERED-DUAL: or its pair)
+import { stepPeerPace } from './peerPace.js';   // The pace off the drawn pose, MWBODY1's law
+import { peerBodyYaw, peerMoving } from './peerClimb.js';   // A walker on the wall faces it and takes no stride
+import { gatherActOf, peerGatherTool, peerGatherSwing } from './peerGather.js';   // A walker at a gathering act
+import { peerWeaponOf, peerHandsOf, peerDressHow } from './peerBodies.js';   // The weapon in the hand the peer uses (LAYERED-DUAL: or its pair)
 import { layeredWeaponOf, layeredHands } from '../../player/eyeOfTheBeholder/layeredWeapon.js';
-import { warmSigOf, warmFramesOf, LAYERED_WARM_A_FRAME } from '../../player/eyeOfTheBeholder/layeredWarm.js';   // ATTACK-WARM
-import { loadBackPicture } from '../../player/eyeOfTheBeholder/eotbHolsterFlail.js';   // FLAIL-BACK
-import { withoutShield, loadShieldPicture } from '../../player/eyeOfTheBeholder/layeredShield.js';   // LAYERED-SHIELD: a walker's marks without its shield
+import { warmSigOf, warmFramesOf, LAYERED_WARM_A_FRAME } from '../../player/eyeOfTheBeholder/layeredWarm.js';
+import { loadBackPicture } from '../../player/eyeOfTheBeholder/eotbHolsterFlail.js';
+import { withoutShield, loadShieldPicture } from '../../player/eyeOfTheBeholder/layeredShield.js';   // A walker's marks without its shield
+import { isDressedSpriteKey, dressedSpriteLook, decodeDressedSprite } from '../../player/eyeOfTheBeholder/eotbDressed.js';   // a walker in the forge's dress
+import { createPeerDressings } from './peerDress.js';
+import { composeDressed } from '../../systems/studioArt/forgePeople.js';
+import { dressedLookOf } from '../../systems/studioArt/forgeDressed.js';
+import { PISTOLET_FEEL, thunderlockReloadSeconds } from '../../combat/gun/gunFeel.js';
+import { dressedLookArchive } from '../../systems/studioArt/forgeMoves.js';
+import { isForgeArchive, forgeFramePoints } from '../../systems/studioArt/forgePoints.js';   // where the body stands in a forge picture
+import { peerSpriteMove } from './peerMoves.js';   // a dressed walker's crouch, jump and climb
+import { bodyMoveLift } from '../../player/eyeOfTheBeholder/eotbMoves.js';   // and where such a picture stands
 
 /** The table a riding pose shows: standing, walking, galloping (EOTB's three mounted tables). */
 export const rideTable = (mv) => (mv === 2 ? 'GallopHorse' : mv === 1 ? 'MoveHorse' : 'IdleHorse');
@@ -79,6 +88,7 @@ export const RIDER_PIXELS_KEPT = 64;
  *  sprites every player shares, which stand. @param {{ horse?: any, key?: string }} s */
 export function spriteLookOf(s) {
   if (s?.horse) return s.horse;
+  if (isDressedSpriteKey(s?.key)) return dressedSpriteLook(s.key);
   if (!isLayeredKey(s?.key)) return null;
   const p = /** @type {string} */ (s.key).split(':');
   return p.length >= 5 ? `${p[0]}:${p[1]}:${p[2]}:${p[4].replace(/!\d\d?$/, '')}` : null;   // a flipped bow's picture (`:m`), a cast's (`!k`, `!ks`) the same look
@@ -89,8 +99,9 @@ export function spriteLookOf(s) {
  *  decodeLayered's URL doors for a worn-armour sprite, for a test with no build's strips; the art store passes none.
  *  @param {string} url @param {Parameters<typeof decodeLayered>[2] | null} [strips] */
 export async function decodeUrl(url, strips = null) {
-  if (isLayeredKey(url)) return worldOrderLayered(await decodeLayered(url, decodePng, { ...strips, picture: decodeServedPng }));   // a worn-armour sprite, composed from its strip
-  return worldOrderColors(await decodeServedPng(url), { owned: true });   // PERF-PEERS5: the decode is this door's alone - turned in its own bytes
+  if (isLayeredKey(url)) return worldOrderLayered(await decodeLayered(url, decodePng, { ...strips, picture: decodeServedPng }));   // Composed from its strip
+  if (isDressedSpriteKey(url)) return decodeDressedSprite(url);
+  return worldOrderColors(await decodeServedPng(url), { owned: true });   // The decode is this door's alone - turned in its own bytes
 }
 
 /**
@@ -103,7 +114,7 @@ export async function decodeUrl(url, strips = null) {
  * (player/eyeOfTheBeholder/eotbLantern.js createLanternArt, loadLanternArt from the player's ARENA2), uploaded under the same key, which
  * the renderer caches once for both. Asked only when a pose first says `hl`. `loadLantern` is the pins' door.
  */
-export function createEotbArt({ renderer = null, urlFor = eotbSpriteUrl, decode = decodeUrl, clock = () => Date.now(), loadLantern = loadLanternArt, loadHolster = loadBackPicture, loadQuiver = loadQuiverArrow, loadBackShield = loadShieldPicture } = {}) {
+export function createEotbArt({ renderer = null, urlFor = eotbSpriteUrl, decode = decodeUrl, clock = () => Date.now(), loadLantern = loadLanternArt, loadHolster = loadBackPicture, loadQuiver = loadQuiverArt, loadBackShield = loadShieldPicture } = {}) {
   const tex = new Map();      // `${archive}:${rec}` -> { w, h } | Promise | null (no art at all) | { failedAt } (asked again after RIDER_RETRY_MS)
   const pixels = new Map();   // sprite key -> decode promise, the most recently asked last (PEER-ART: RIDER_PIXELS_KEPT of them)
   // COATS1: the riders' horses' looks (systems/horse/horseCoats.js) - each its own dyed pictures, so a look is let go once
@@ -215,15 +226,18 @@ function figureLayer(art) {
         if (r.batch.bounds) r.batch.bounds[3] = quadHalfDiagonal(size);
         r.batchKey = key;
       }
-      r.size = size; r.xml = xml; r.mirror = s.mirror; r.g = g; r.px = up.h; r.form = mode?.riding ? 'rider' : mode?.transformed ? 'beast' : 'walker'; r.marks = up.marks ?? null; r.pxW = up.w; r.held = up.held ?? null; r.heldOff = up.heldOff ?? null; r.pair = s.pair ?? null; r.artScale = spriteArtScale(s.archive, s.record);   // AUDIT 3 (SERAPH-WINGS): its pixels tall and its form - an aura's figure (figureOf); ARMORY: and where the body stands in its picture
+      r.sprite = s;   // the frame its batch shows (a forge picture's points are that frame's: forgePoseOf)
+      r.lift = s.move ? bodyMoveLift(s.move, own.h) : 0;   // a body move's picture over the feet (a hang's hands at the lip)
+      r.size = size; r.xml = xml; r.mirror = s.mirror; r.g = g; r.px = up.h; r.form = mode?.riding ? 'rider' : mode?.transformed ? 'beast' : 'walker'; r.marks = up.marks ?? null; r.pxW = up.w; r.held = up.held ?? null; r.heldOff = up.heldOff ?? null; r.pair = s.pair ?? null; r.artScale = spriteArtScale(s.archive, s.record);   // Its pixels tall and its form - an aura's figure (figureOf); ARMORY: and where the body stands in its picture
       if (r.batch) r.batch.noShadow = g > 1;
     }
     if (r.batch && r.xml) {
       // EOTB's placement (eotbBody place()): the offset in metres, x along the view's right (negated when mirrored),
-      // y over the feet; the renderer's billboard is bottom-anchored (EOTB-FEET), so the base is the feet plus y
+      // y over the feet, a body move's lift with it; the renderer's billboard is bottom-anchored, so the base is the feet plus y
       const x = (r.xml.x / r.xml.scale) * (r.mirror ? -1 : 1) * (r.g ?? 1);
-      const y = (r.xml.y / r.xml.scale) * (r.g ?? 1);
+      const y = (r.xml.y / r.xml.scale + (r.lift ?? 0)) * (r.g ?? 1);
       r.batch.origin[0] = feet[0] + right[0] * x; r.batch.origin[1] = feet[1] + y; r.batch.origin[2] = feet[2] + right[2] * x;
+      r.feetAt = [feet[0], feet[1], feet[2]];   // the feet its facing is read about (faceDrawn)
     }
   }
   /** INVIS-LOOK (2026-09-27): a concealed peer's draw (ECV1's visual, the host's) or null - kept on the figure, so a
@@ -236,20 +250,27 @@ function figureLayer(art) {
     figs, drop, place, veil,
     sweep(seen) { for (const id of [...figs.keys()]) if (!seen.has(id)) drop(id); },
     isDrawn: (id) => !!figs.get(id)?.batch,
-    batchOf: (id) => figs.get(id)?.batch ?? null,   // PEERFX3: the one sprite a hurt flash tints
-    heightOf: (id) => { const r = figs.get(id); return r?.batch && r.size && r.xml ? r.size.h + (r.xml.y / r.xml.scale) * (r.g ?? 1) : 0; },
-    /** SERAPH-WINGS (2026-10-05): the figure as drawn - { base, mpp, beast }, its quad's foot over the feet (m), its metres
+    batchOf: (id) => figs.get(id)?.batch ?? null,   // The one sprite a hurt flash tints
+    heightOf: (id) => { const r = figs.get(id); return r?.batch && r.size && r.xml ? r.size.h + (r.xml.y / r.xml.scale + (r.lift ?? 0)) * (r.g ?? 1) : 0; },
+    /** The figure as drawn - { base, mpp, beast }, its quad's foot over the feet (m), its metres
      *  a pixel and whether it is a beast's (AUDIT 3: the shoulders by the pixel) - or null, and null in the saddle (the
      *  frame is the horse's too): what an aura on its back reads for the bones a sprite has not got (render/auraRing.js
      *  auraSpriteBones). */
-    figureOf: (id) => { const r = figs.get(id); return r?.batch && r.size && r.xml && r.px > 0 && r.form !== 'rider' ? { base: (r.xml.y / r.xml.scale) * (r.g ?? 1), mpp: r.size.h / r.px, beast: r.form === 'beast', marks: r.marks ?? null, shift: (r.xml.x / r.xml.scale) * (r.mirror ? -1 : 1) * (r.g ?? 1) } : null; },   // ARMORY: and where the body stands in its picture - its marks, the quad's offset along its right
-    /** SPRITE-FACE (2026-10-05, Mac: "The sprite rotation on character input is a little finicky and make the aura
-     *  misallign"): the way the figure drawn faces - { yaw, turn }: `yaw` its picture's (the eight-way view it was drawn
+    figureOf: (id) => { const r = figs.get(id); return r?.batch && r.size && r.xml && r.px > 0 && r.form !== 'rider' ? { base: (r.xml.y / r.xml.scale + (r.lift ?? 0)) * (r.g ?? 1), mpp: r.size.h / r.px, beast: r.form === 'beast', marks: r.marks ?? null, shift: (r.xml.x / r.xml.scale) * (r.mirror ? -1 : 1) * (r.g ?? 1) } : null; },   // ARMORY: and where the body stands in its picture - its marks, the quad's offset along its right
+    /** The way the figure drawn faces - { yaw, turn }: `yaw` its picture's (the eight-way view it was drawn
      *  in, about the eye it was drawn for - eotbBillboard.js portrayedYaw), `turn` the pose's own facing - this frame's,
      *  in the saddle too; null when not drawn or seen from its own feet. An aura on the sprite is hung on `yaw`, which the
      *  pose's facing runs up to half a view off (render/auraRing.js auraSpritePosed); `card` (AUDIT CAPE-CARD A3), a flat
      *  card, so a rider's wings stand behind it as a walker's do. */
     faceOf: (id) => { const r = figs.get(id); return r?.batch && r.face && r.face.yaw !== null ? r.face : null; },
+    /** A walker in the forge's dress: the forge's points of the frame drawn ({ src, at }, as the class sprites' peerForge.js
+     *  poseOf answers, its card's feet `at`), each figure its own copy - or null for any other figure. */
+    forgePoseOf: (id) => {
+      const figure = figs.get(id);
+      if (!figure?.batch || figure.form !== 'walker' || !figure.size || !isForgeArchive(figure.sprite?.archive)) return null;
+      const points = forgeFramePoints(figure.sprite.archive, figure.sprite.record, figure.sprite.frame, figure.size.w, !!figure.mirror);
+      return points ? { src: Object.assign((figure.forgeSrc ??= {}), points), at: figure.batch.origin, feet: figure.feetAt ?? figure.batch.origin } : null;
+    },
     batches: () => [...figs.values()].map((r) => r.batch).filter(Boolean),
     offsetAll(offset) {
       for (const r of figs.values()) {
@@ -277,7 +298,7 @@ function faceDrawn(r, view, yaw, feet, eye) {
  * doors (the pins drive fakes), or `art` a store another layer already holds (DISC23-B). `enabled()` is whether riders
  * are drawn at all (the art is Eye Of The Beholder's).
  */
-export function createPeerRiders({ renderer = null, urlFor = eotbSpriteUrl, decode = decodeUrl, enabled = () => true, clock = () => Date.now(), art = null } = {}) {
+export function createPeerRiders({ renderer = null, urlFor = eotbSpriteUrl, decode = decodeUrl, enabled = () => true, clock = () => Date.now(), art = null, dressings = createPeerDressings({ compose: composeDressed, lane: 'rider' }) } = {}) {
   const store = art ?? createEotbArt({ renderer, urlFor, decode, clock });
   const layer = figureLayer(store);
   const riders = layer.figs;   // id -> { table, frame, clock, batch, batchKey, size, xml, mirror, an, claw }
@@ -322,6 +343,7 @@ export function createPeerRiders({ renderer = null, urlFor = eotbSpriteUrl, deco
       one(peer, pose, beast, riding, toScene, eye, right, dt);
     }
     layer.sweep(seen);
+    dressings.keep((id) => seen.has(id));
   }
 
   /** WEREWOLF1 (AUDIT E4): the beasts `sync` held back, now the other layer has stood what it stands this frame - each
@@ -366,12 +388,16 @@ export function createPeerRiders({ renderer = null, urlFor = eotbSpriteUrl, deco
     const feet = toScene(pose);
     // PR-WW1: the form picks the lycan archive (tableArchive: 112380, or 112381 for the wereboar); a mounted table
     // still reads the rider's own set
-    const yaw = peerBodyYaw(pose), view = viewOf(yaw, feet, eye);   // AUDIT CLIMB-ARC N2: a beast on the wall faces it
-    const s = spriteFor(table, view, r.frame, { onHorse: pose.rv | 0, lycanthropyType: beast, horse: peerMountLook(peer.id, pose.rc | 0, feet) });   // COATS1: `rc` the look their horse wears; STOREFRONT: their mount look over it, by the Others' effects choice
+    const yaw = peerBodyYaw(pose), view = viewOf(yaw, feet, eye);   // A beast on the wall faces it
+    const look = { onHorse: pose.rv | 0, lycanthropyType: beast, horse: peerMountLook(peer.id, pose.rc | 0, feet) };   // `rc` the look their horse wears; STOREFRONT: their mount look over it, by the Others' effects choice
+    // on the horse, the forge's dress of their kit mounted, once composed (net/peer/peerDress.js)
+    const dress = !beast && riding ? dressings.shownFor(peer, { mounted: true, coat: look.horse }) : null;   // a cart's too, as mine
+    const s = spriteFor(table, view, r.frame, dress ? { ...look, dressedRide: dress.archive, dressedRideBase: dress.base, dressSheathed: true } : look);
     if (!s) return;
-    faceDrawn(r, view, yaw, feet, eye);   // SPRITE-FACE: the way it is drawn facing, for an aura on it
-    // PR-WW1: the transformed forms take the saddle's size (sizeMod - one constant serves both)
-    layer.place(r, s, feet, right, beast ? { transformed: true } : { riding: true }, hGrow ? hGrow(feet) : 1);   // OW-PEERS
+    faceDrawn(r, view, yaw, feet, eye);   // The way it is drawn facing, for an aura on it
+    // The transformed forms take the saddle's size (sizeMod - one constant serves both); the forge draws a rider at a
+    // body's own size
+    layer.place(r, s, feet, right, beast ? { transformed: true } : dressedLookArchive(s.archive) != null ? { riding: false } : { riding: true }, hGrow ? hGrow(feet) : 1);
   }
 
   return {
@@ -389,7 +415,7 @@ export function createPeerRiders({ renderer = null, urlFor = eotbSpriteUrl, deco
     faceOf: layer.faceOf,   // SPRITE-FACE: a beast's, and a rider's
     batches: layer.batches,
     offsetAll: layer.offsetAll,
-    destroy: layer.destroy,
+    destroy() { layer.destroy(); dressings.destroy(); },
     get riders() { return riders; },
   };
 }
@@ -459,6 +485,15 @@ function answerKeysOf(answer) {
 /** A walker's sprite: spriteFor's answer, kept while the table, view, frame and every value of the look are the ones
  *  it was asked with - the answer is theirs alone, and a crowd standing still would ask it again every frame. Its keys
  *  are made with it and kept beside it, for the art store. */
+/** A walker's gun reload, its share run, or null: the reload a gun's own law times (combat/gun/gunFeel.js), from its shot's
+ *  end. A peer's Speed is not on the wire, so the Thunderlock's is its reload at the middle of the range. */
+function walkerReload(walker, archive, now) {
+  const gun = dressedLookOf(archive)?.gun;
+  const reloadMs = gun === 'rifle' ? thunderlockReloadSeconds(PEER_SWING_SPEED) * 1000 : gun === 'pistol' ? PISTOLET_FEEL.reloadMs : 0;
+  const share = reloadMs && walker.shotEnd != null ? (now - walker.shotEnd) / reloadMs : null;
+  return share != null && share >= 0 && share < 1 ? share : null;
+}
+
 function walkerSprite(walker, table, view, frame, look) {
   const was = walker.asked;
   if (was && was.table === table && was.view === view && was.frame === frame && sameFlatLook(was.look, look)) return was.sprite;
@@ -484,17 +519,12 @@ function walkerSprite(walker, table, view, frame, look) {
  * (`skip` - the viewer's own choice of bodies, which a Morrowind player made for everyone they meet). It takes the
  * place of the class sprite and the doll, and hands the name pass its height as the riders do.
  *
- * HT-WAIST-BACK (2026-09-24, Mac: "Make sure all the eye of the Beholder sprites get this change"): AND THEIR LANTERN.
- * A walker whose shown pose says `hl` (HT-WAIST-NET: their lit lantern hangs at the waist) hangs Daggerfall's lantern
- * picture at the sprite's right hip by the local body's own law (player/eyeOfTheBeholder/eotbLantern.js - the art, the hang, the swing's
- * drive, the batch), swung off this walker's own motion - its pace off the drawn feet (net/peer/peerPace.js, MWBODY1's),
- * the pose's yaw's turn, the walk clip's phase - and DRAWN only from straight behind (`isRearView` of the view this
- * walker is drawn from, the local sprite's rule). Seen from a back diagonal, the side or the front it still hangs and
- * swings, undrawn. Its batch
- * goes when the lantern is put out, when the walker goes (the figure's drop) and when the layer is destroyed. It
- * lights nothing (a peer casts no light). The hosts draw it with `drawLanterns`, beside the bodies (world.js
- * drawPeerBodies, the one hook every mode's pass calls after the player's own body): its tilt is its own right and
- * up, which the flats' shared pass cannot carry.
+ * AND THEIR LANTERN. A walker whose shown pose says `hl` (their lit lantern hangs at the waist) hangs the local body's
+ * lantern at the sprite's right hip by its own law (player/eyeOfTheBeholder/eotbLantern.js), swung off this walker's
+ * motion - its pace off the drawn feet (net/peer/peerPace.js), the pose's yaw's turn, the walk clip's phase - and drawn
+ * from the views the local sprite's is (`lanternView`). Its batch goes when the lantern is put out, when the walker goes
+ * and when the layer is destroyed. It lights nothing. The hosts draw it with `drawLanterns`, beside the bodies
+ * (world.js drawPeerBodies): its tilt is its own right and up, which the flats' shared pass cannot carry.
  */
 /**
  * LAYERED-PEERS (2026-10-19, the owner, of LAYERED-GEAR in play: "when layered skins are on you only see it on your
@@ -509,7 +539,7 @@ export function viewerLayered() {
 /** ATTACK-WARM: the most walker frames waiting to be composed - a crowd's arrival asks no more. */
 export const WARM_QUEUE_MAX = 960;
 
-export function createPeerWalkers({ renderer = null, urlFor = eotbSpriteUrl, decode = decodeUrl, enabled = () => true, clock = () => Date.now(), art = null, layeredAll = viewerLayered } = {}) {
+export function createPeerWalkers({ renderer = null, urlFor = eotbSpriteUrl, decode = decodeUrl, enabled = () => true, clock = () => Date.now(), art = null, layeredAll = viewerLayered, dressings = createPeerDressings({ compose: composeDressed, lane: 'walker' }) } = {}) {
   const store = art ?? createEotbArt({ renderer, urlFor, decode, clock });
   const layer = figureLayer(store);
   const walkers = layer.figs;   // id -> { table, frame, clock, shot, last, batch, ..., lantern, pace, paceFeet }
@@ -582,11 +612,16 @@ export function createPeerWalkers({ renderer = null, urlFor = eotbSpriteUrl, dec
         r.clock += step;
         while (r.shot && r.clock >= r.shot.tick) {
           r.clock -= r.shot.tick;
-          if (++r.shot.i >= r.shot.frames.length) { r.shot = null; r.table = null; r.frame = 0; r.clock = 0; } else r.frame = r.shot.frames[r.shot.i];
+          if (++r.shot.i >= r.shot.frames.length) {
+            if (r.shot.table !== 'AttackSpell') r.shotEnd = clock();   // a gun's reload runs from its shot's end
+            r.shot = null; r.table = null; r.frame = 0; r.clock = 0;
+          } else r.frame = r.shot.frames[r.shot.i];
         }
       }
-      // [IL] LoopIdleBillboard's frame time: a run halves the frame (IL_41d4-IL_422a)
-      const ft = frameTime(false) * (pose.mv === 2 ? 0.5 : 1);
+      // [IL] LoopIdleBillboard's frame time (IL_41d4-IL_422a), as my own sprite's (eotbBody.js speedMod): a run halves
+      // it; a crouch doubles it, and a crouch not running sneaks (motor.js isSneaking), doubling it again
+      const crouched = (pose.ca | 0) === 1, running = pose.mv === 2;
+      const ft = frameTime(false) * speedMod({ running, crouching: crouched, sneaking: crouched && !running });
       if (!r.shot) {
         const table = standing(pose);
         if (table !== r.table) { r.table = table; r.frame = 0; r.clock = 0; }
@@ -599,30 +634,35 @@ export function createPeerWalkers({ renderer = null, urlFor = eotbSpriteUrl, dec
       // PEERFX3: A CLASS SKIN STRUCK SHOWS ITS HURT POSE for a moment - Daggerfall's own one-frame flinch (records
       // 10-14, the table class skins read for Death, player/classSkins.js). Eye Of The Beholder's sets carry no hurt
       // table (their Death is the fall), so they flinch by the red flash alone.
-      const flinch = set >= EOTB_FOOT_SET_COUNT && hurt(peer.id);
-      // LAYERED-GEAR: such a walker wears what its look says it wears - the helmet, chest and legs pieces (and a cloak's
+      const dress = dressings.shownFor(peer, peerDressHow(peer.look, pose));   // the forge's look of their kit, once composed: it flinches as a class skin does
+      const flinch = (set >= EOTB_FOOT_SET_COUNT || !!dress) && hurt(peer.id);
+      // Such a walker wears what its look says it wears - the helmet, chest and legs pieces (and a cloak's
       // dye) its own client sent (net/wire.js look items) - in the body it chose (LAYERED-PEERS: or its own); leather
       // where it wears none
       const worn = lgBody ? { wornArmour: true, outfit: outfitOfLookItems(peer.look?.items), gender: lgBody, ...(r.shot?.hands ?? walkerHeld(peer.look, pose)) } : null;
-      const s = walkerSprite(r, flinch ? 'Death' : r.table, view, flinch ? 0 : r.frame, worn ? { onFoot: set ?? 0, ...worn, ...(flinch ? { armedTable: r.table } : {}) } : { onFoot: set });   // LAYERED-WEAPONS: a flinch keeps the weapon
-      if (worn) warmWalker(r, { onFoot: set ?? 0, ...worn });   // ATTACK-WARM
+      const asked = worn ? { onFoot: set ?? 0, ...worn, ...(flinch ? { armedTable: r.table } : {}) } : { onFoot: set };   // A flinch keeps the weapon
+      const move = dress ? peerSpriteMove(r, pose, feet, clock()) : null;   // crouched, in the air or on the wall
+      const s = walkerSprite(r, flinch ? 'Death' : r.table, view, flinch ? 0 : r.frame, dress ? { ...asked, dressed: dress.archive, dressedBase: dress.base, dressSheathed: !pose.wd, dressReload: walkerReload(r, dress.archive, clock()), dressMove: move?.anim ?? null, dressMoveAt: move?.at ?? null } : asked);
+      if (worn && !dress) warmWalker(r, { onFoot: set ?? 0, ...worn });
       if (!s) continue;
       faceDrawn(r, view, yaw, feet, eye);   // SPRITE-FACE: the way it is drawn facing, for an aura on it
       const g = grow ? grow(feet) : 1;   // OW-PEERS: grown under the Overworld, as the traveller is
       layer.place(r, s, feet, right, { riding: false }, g, r.asked.keys);   // its answer's keys, kept with it
       if (g > 1) { if (r.lantern) { dropSpriteLantern(r.lantern, store.renderer); r.lantern = null; } }   // OW-PEERS: a grown walker's waist is not where the lantern hangs (eotbBody's OW-BIG rule)
       else hangLantern(r, pose, feet, view, eye, right, step, ft);
-      slingHolster(r, peer, g > 1 ? null : pose, feet, view, eye, right);   // BACK-HOLSTER: OW-PEERS' rule too
-      slingQuiver(r, peer, g > 1 ? null : pose, feet, view, eye, right);   // QUIVER
-      slingBackShield(r, peer, g > 1 || !worn ? null : pose, worn, feet, view, eye, right);   // BACK-SHIELD
+      const slingPose = g > 1 || dressedLookArchive(r.batch?.archive) != null ? null : pose;   // a dressed look wears its own weapon and quiver
+      slingHolster(r, peer, slingPose, feet, view, eye, right);   // OW-PEERS' rule too
+      slingQuiver(r, peer, slingPose, feet, view, eye, right);   // QUIVER
+      slingBackShield(r, peer, worn ? slingPose : null, worn, feet, view, eye, right);
       if (g === 1) glowInHand(r, peer, pose, right);   // BACK-HOLSTER GLOW
     }
     for (const [t, o, f, look] of warmQueue.splice(0, LAYERED_WARM_A_FRAME)) store.ensure(spriteFor(t, o, f, look));   // ATTACK-WARM
     layer.sweep(seen);
+    dressings.keep((id) => seen.has(id));
   }
 
-  /** HT-WAIST-BACK: a walker's lantern for this frame - put out, freed; lit, swung off the walker's motion and hung at
-   *  its sprite's hip by the one law, and listed to draw when the viewer sees the sprite's back. */
+  /** A walker's lantern for this frame - put out, freed; lit, swung off the walker's motion and hung at its sprite's
+   *  hip by the one law, and listed to draw unless the body hides that hip from the viewer. */
   function hangLantern(r, pose, feet, view, eye, right, dt, ft) {
     if (!pose.hl) {
       if (r.lantern) { dropSpriteLantern(r.lantern, store.renderer); r.lantern = null; }
@@ -644,9 +684,12 @@ export function createPeerWalkers({ renderer = null, urlFor = eotbSpriteUrl, dec
     stepSpriteLantern(l, dt, fx, fz, r.pace, stride);
     const art = store.lantern?.ensure();
     if (!art || !r.batch || !r.size || !eye) return;
-    hangSpriteLantern(l, r.batch.origin, r.size.h, fx, fz, eye, feet, Math.atan2(-right[2], right[0]), 1, art);
-    if (!isRearView(view)) return;   // not seen from straight behind: it hangs, it swings, it is not drawn
-    if (r.veil) return;   // INVIS-LOOK: nor on a concealed walker - it would hang, lit and whole, on nobody
+    const seen = lanternView(view);
+    const forge = isForgeArchive(r.sprite?.archive) ? forgeFramePoints(r.sprite.archive, r.sprite.record, r.sprite.frame, r.size.w, !!r.mirror) : null;
+    hangSpriteLantern(l, r.batch.origin, r.size.h, fx, fz, eye, feet, Math.atan2(-right[2], right[0]), 1, art, seen,
+      forgeHipUp(forge && { src: forge }));   // in the forge's dress, from the hip it drew
+    if (seen < 0) return;   // the body hides the hip it hangs at: it hangs, it swings, it is not drawn
+    if (r.veil) return;   // Nor on a concealed walker - it would hang, lit and whole, on nobody
     mintSpriteLantern(l, store.renderer);
     lit.push(l);
   }
@@ -734,14 +777,15 @@ export function createPeerWalkers({ renderer = null, urlFor = eotbSpriteUrl, dec
     isWalking: layer.isDrawn,
     batchOf: layer.batchOf,   // PEERFX3
     heightOf: layer.heightOf,
-    figureOf: layer.figureOf,   // SERAPH-WINGS
-    faceOf: layer.faceOf,   // SPRITE-FACE
+    figureOf: layer.figureOf,
+    faceOf: layer.faceOf,
+    forgePoseOf: layer.forgePoseOf,   // a walker in the forge's dress: the body the forge drew
     batches: layer.batches,
     drawLanterns,   // HT-WAIST-BACK
     holstersDrawn: () => slung,   // BACK-HOLSTER, OVER THE AURA: this frame's weapons on the walkers' backs
     glowsDrawn: () => glows,   // BACK-HOLSTER GLOW: this frame's glows on the walkers
     offsetAll: layer.offsetAll,
-    destroy() { lit.length = 0; slung.length = 0; glows.length = 0; layer.destroy(); },   // HT-WAIST-BACK: and every lantern with its walker (the figure's drop)
+    destroy() { lit.length = 0; slung.length = 0; glows.length = 0; layer.destroy(); dressings.destroy(); },   // And every lantern with its walker (the figure's drop)
     get walkers() { return walkers; },
   };
 }

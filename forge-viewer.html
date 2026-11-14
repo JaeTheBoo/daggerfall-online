@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forge Viewer</title>
+<meta name="description" content="Every sprite the forge draws for DFO Online, as the game draws it.">
+<link rel="stylesheet" href="./tools/forgeViewer/viewer.css">
+</head>
+<body>
+<header class="bar">
+  <h1>Forge viewer</h1>
+  <nav id="tabs" role="tablist"></nav>
+  <span id="status" class="status">Loading the studio…</span>
+</header>
+<div class="main">
+  <aside id="side" class="panel"></aside>
+  <section id="centre">
+    <div id="moves" class="moves"></div>
+    <div id="stageWrap" class="stage-wrap"><canvas id="stage" width="64" height="64"></canvas></div>
+    <div id="transport" class="transport"></div>
+    <div id="hover" class="hover">Point at the picture to read a pixel.</div>
+  </section>
+  <aside id="info" class="panel"></aside>
+</div>
+<script type="module" src="./tools/forgeViewer/viewer.js"></script>
+</body>
+</html>

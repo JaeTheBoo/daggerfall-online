@@ -15,6 +15,7 @@ import {
 } from '../../characters/weapons.js'; // AUDIT 23 (items-5); AUDIT 68 S27-weightForMaterial-dup: ItemBuilder's value ladder and the Weapons enum, one home each; WEAPON-POOL: the one pool
 import { GROUP_TEMPLATE_INDICES } from './itemTemplatesData.js';
 import { HAND_WRAPS_TEMPLATE } from '../../characters/handWrapsIds.js'; // HAND-WRAPS: minted cloth (a leaf)
+import { dollAsk } from '../studioArt/forgeDollAsk.js'; // a leather or chain piece's forge picture, as the doll asks it
 import { WAGON_KINDS, wagonKindOf } from '../wagon/wagonKinds.js'; // WAGONS1: a wagon's picture is Mac's wagon of its kind (read at call time - wagonKinds.js reads this module's TRANSPORT_SMALL_CART)
 import TEMPLATES_JSON from '../../characters/itemTemplates.json' with { type: 'json' };
 import { playerArchiveFor, resolvePaperdollRecord } from '../../characters/paperdoll/paperdollArt.js'; // AUDIT 17f: SetRace, one home; NT3 (F006): the record law too
@@ -519,5 +520,6 @@ export function inventoryItemImage(item, identity = undefined) {
   // PROF3: a Repair Kit's picture is the Warhammer's, dyed by the metal it mends (the item's `kitMetal`, profTemplates.js kitDye)
   if (t.kitDye && Number.isFinite(_kitDye?.(item)))
     return { archive, record, dye: _kitDye(item), dyeTarget: DYE_TARGETS.WeaponsAndArmor };
-  return { archive, record, dye: itemDyeColor(item), dyeTarget: itemDyeTarget(item) };
+  // a leather or chain piece's forge picture is named for its set, as the doll asks it (forgeDollAsk.js)
+  return { archive, record, dye: dollAsk(item, archive, record, itemDyeColor(item)), dyeTarget: itemDyeTarget(item) };
 }

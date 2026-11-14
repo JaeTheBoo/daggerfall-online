@@ -1,48 +1,13 @@
-// HT-WAIST-BACK (2026-09-24, Mac, looking at screenshots of the lantern hung at the sprite's right hip - seen from
-// the front, the side, walking and behind: "Just have it show on the back of the sprite, not all angles. Make sure
-// all the eye of the Beholder sprites get this change"): THE LANTERN ON AN EYE OF THE BEHOLDER SPRITE, ONE HOME.
-//
-// HT-WAIST hung Daggerfall's lantern picture from the local sprite's right hip (player/eyeOfTheBeholder/eotbBody.js). DISC23-B draws
-// the other players on foot as the EOTB set they chose (net/peer/peerRiders.js createPeerWalkers), and HT-WAIST-NET put
-// the lantern on their pose (`hl`). Two kinds of sprite hang the same lantern, so everything they share is stated
-// here, once, and both call it - a second copy is how the player's own sprite and everyone else's would come to
-// show it differently:
-//
-//   THE REAR-VIEW RULE (`isRearView`). The picture is drawn only while the viewer sees the sprite STRAIGHT FROM
-//   BEHIND. EOTB's wheel (player/eyeOfTheBeholder/eotbBillboard.js RECORD_OFFSETS, [0, 1, 2, 3, 4, 3, 2, 1]; orientationFor's 0 is
-//   the camera in front, 4 the camera behind) draws five records from front to back, and the vendored art says
-//   which: record +0 is the face, +1 the front three-quarter, +2 the profile, +3 the back three-quarter (the
-//   shoulder blades, the seat, the heels) and +4 the back - read off archives 112364 (idle 0-4, walk 5-9, armed
-//   walk 20-24) and 112372 (idle 0-4), which every on-foot set shares by the wheel. The rear view is the one whose
-//   record is +4: orientation 4 alone. The back diagonals 3 and 5 (record +3) draw none - HT-WAIST-BACK first let
-//   them in, and Mac, seeing it there: "It still shows on the back side angle" - nor do the front, the front
-//   diagonals and the sides (0, 1, 2, 6, 7). The rule reads the view the sprite is DRAWN from this frame (the
-//   local body's painted orientation; a peer's viewOf), so the lantern and the picture under it always agree.
-//
-//   THE ART (`loadLanternArt`, `createLanternArt`). The Lantern template's own world texture, from the player's
-//   ARENA2, uploaded under its own key (`LANTERN_ART_KEY`). Each sprite layer keeps a store (the body its own, the
-//   peers' one shared through createEotbArt, as their sprites are), and the renderer caches the texture under the
-//   key - a second upload of it is a cache hit.
-//
-//   THE HANG (`hangSpriteLantern`). By its top from the sprite's right hip in the sprite's facing frame, a nudge
-//   toward the eye, tilted in the view plane by the swing and shortened as it swings along the line of sight.
-//
-//   THE SWING'S DRIVE (`stepSpriteLantern`, `spriteStride`). systems/lanternSwing.js's law, one state per sprite,
-//   fed that sprite's walk: its speed along its facing, its facing's turn, and its walk clip's phase.
-//
-//   THE BATCH (`mintSpriteLantern`, `dropSpriteLantern`). Minted the first time it is drawn, at its full height (the
-//   renderer's cull sphere is the batch's own), again when the scale moves it, and freed by its owner's teardown.
-//
-// NOT HERE, on purpose: whether the lantern hangs at all (the local body's own gates - lit at the waist, third
-// person, on foot, alive, in your own form; a peer's `hl` on a walker), and the LIGHT, which is the local player's
-// alone (setPlayerWaistLightOverride, eotbBody.js). A peer's lantern is drawn and lights nothing: no peer's light,
-// held or hung, lights the scene (a peer casts none - the light is the player torch's own; Handheld-Torches.md
-// HT-WAIST-NET), and this adds none.
+// The lantern at the waist of an Eye of the Beholder sprite: the local body's (eotbBody.js) and every other player's
+// drawn as the set they chose (net/peer/peerRiders.js). Both hang it through this one module, so they never differ:
+// which views show it (`lanternView`), its picture (`loadLanternArt`, `createLanternArt`), where it hangs and which
+// picture of it is drawn (`hangSpriteLantern`), its swing (`stepSpriteLantern`) and its batch (`mintSpriteLantern`).
+// Whether it hangs at all and its light are each owner's: only the local player's lantern lights the scene.
 //
 // Allocation-free once minted: every function writes into the state object it is handed, and takes numbers, not
 // option bags, so the per-frame paths build nothing.
 
-import { RECORD_OFFSETS, ORIENTATIONS } from './eotbBillboard.js';
+import { ORIENTATIONS } from './eotbBillboard.js';
 import {
   createLanternSwing,
   stepLanternSwing,
@@ -51,20 +16,30 @@ import {
 } from '../../systems/lanternSwing.js';
 import { LANTERN_TEMPLATE } from '../../systems/playerTorch.js';
 import { templateByIndex } from '../../systems/item/itemTemplates.js';
-import { wrapAngle } from '../../world/mat4.js'; // ONCRASH1: the one angle wrap
+import { wrapAngle } from '../../world/mat4.js'; // the one angle wrap
 
-/** The record of EOTB's wheel that shows the sprite's back, straight on (+4; +3 is the back three-quarter). */
-export const BACK_RECORD = 4;
-/** HT-WAIST-BACK: is `orientation` the view from straight behind the sprite - 4 on EOTB's wheel, the one drawing
- *  record +4? The back diagonals (3, 5) are not, nor is anything else, nor anything that is not an orientation. */
-export function isRearView(orientation) {
-  if (!Number.isInteger(orientation)) return false;
-  return RECORD_OFFSETS[((orientation % ORIENTATIONS) + ORIENTATIONS) % ORIENTATIONS] === BACK_RECORD;
+/** The forge's sheet of the lantern (tools/sprite-forge/lanternpics.py): a row a view the lantern shows from (the
+ *  sprite's views 0 to 4, round its right side), a column a swing of its foot toward the eye in degrees, drawn at
+ *  `pxPerMetre`. */
+export const LANTERN_SHEET = Object.freeze({
+  views: 5,
+  tilts: Object.freeze([-30, -15, 0, 15, 30]),
+  pxPerMetre: 128,
+});
+
+/** The sheet's row for the sprite drawn from `orientation`: the view itself, from the eye before the body round its
+ *  right side to behind it (0 to 4), where the right hip faces the eye or stands beside the body. -1 from its left
+ *  (5, 6, 7), where the body hides that hip, or for anything that is not an orientation. */
+export function lanternView(orientation) {
+  if (!Number.isInteger(orientation)) return -1;
+  const view = ((orientation % ORIENTATIONS) + ORIENTATIONS) % ORIENTATIONS;
+  return view < LANTERN_SHEET.views ? view : -1;
 }
 
 /** The hook, off the sprite: a fraction of the quad's height above its base, the hip's side out along the
  *  facing's right (scaled with the sprite), and a nudge toward the eye so it never shares the body's depth; the
- *  picture's height the one both bodies hang (HT-WAIST-SIZE - systems/lanternSwing.js HIP_LANTERN_HEIGHT). */
+ *  lantern's height the one both bodies hang (systems/lanternSwing.js HIP_LANTERN_HEIGHT). Daggerfall's own
+ *  picture, which has no swing toward the eye drawn, is shortened by it down to `minLength`. */
 export const HIP_LANTERN_SPRITE = Object.freeze({
   heightFraction: 0.5,
   side: 0.2,
@@ -72,13 +47,46 @@ export const HIP_LANTERN_SPRITE = Object.freeze({
   height: HIP_LANTERN_HEIGHT,
   minLength: 0.6,
 });
+/** The right hip's place among a forge frame's points (render/armoryPose.js POSE_POINTS, four floats each). */
+export const FORGE_HIP_POINT = 12;
+/** The hook's height over the quad's base (m) on a forge picture: its right hip as the forge posed this frame
+ *  (forgePoints.js). A dressed picture's canvas grows over a raised weapon, so half its height is not the hip. Null
+ *  where the frame has no points. @param {any} forge a frame's points ({ src: { pts, h, mpp } }) */
+export function forgeHipUp(forge) {
+  const src = forge?.src;
+  if (!src?.pts || !(src.mpp > 0) || !(src.h > 0)) return null;
+  const y = src.pts[FORGE_HIP_POINT * 4 + 1];
+  return Number.isFinite(y) ? (src.h - y) * src.mpp : null;
+}
+
 /** The renderer's key for the picture: its own, so no world flat of the same record is ever replaced by it. */
 export const LANTERN_ART_KEY = 'htwaist-lantern';
 
-/** The default art door: the Lantern template's world texture from the player's own ARENA2, palette-mapped and
- *  its 0xFF mask cut out (ItemHelper's GetInventoryImage), in the world billboards' row order - the shape
- *  `renderer.uploadTexture` takes. Null when the data is not there; never throws. */
-export async function loadLanternArt() {
+/** The forge's sheet cut into its cells, each color32 (row 0 the bottom), record `row * tilts + column`, and the ring
+ *  each hangs by: the sheet's `place` is a cell's top-left from it. Null for a sheet of another shape. Pure. */
+export function lanternSheetCells(sheet) {
+  const cols = LANTERN_SHEET.tilts.length,
+    rows = LANTERN_SHEET.views;
+  if (!sheet?.data || !sheet.place || sheet.width % cols || sheet.height % rows) return null;
+  const cellW = sheet.width / cols,
+    cellH = sheet.height / rows;
+  const cells = [];
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < cols; col++) {
+      const colors = new Uint8ClampedArray(cellW * cellH * 4);
+      for (let y = 0; y < cellH; y++) {
+        const from = ((row * cellH + y) * sheet.width + col * cellW) * 4;
+        colors.set(sheet.data.subarray(from, from + cellW * 4), (cellH - 1 - y) * cellW * 4);
+      }
+      cells.push({ width: cellW, height: cellH, colors });
+    }
+  }
+  return { width: cellW, height: cellH, cells, hook: [0 - sheet.place[0], 0 - sheet.place[1]] };
+}
+
+/** Daggerfall's picture: the Lantern template's world texture from the player's own ARENA2, palette-mapped and its
+ *  0xFF mask cut out (ItemHelper's GetInventoryImage), color32. Null when the data is not there; never throws. */
+async function loadDaggerfallLantern() {
   const t = templateByIndex(LANTERN_TEMPLATE);
   const archive = t?.worldTextureArchive,
     record = t?.worldTextureRecord;
@@ -101,16 +109,29 @@ export async function loadLanternArt() {
   }
 }
 
+/** The default art door: the forge's sheet of every view and swing (`lanternSheetCells`) where the studio holds it,
+ *  else Daggerfall's one picture (`{ width, height, colors }`). Null when neither is there; never throws. */
+export async function loadLanternArt() {
+  try {
+    const { forgeLanternPicture } = await import('../../systems/studioArt/studioArt.js');
+    const sheet = lanternSheetCells(await forgeLanternPicture());
+    if (sheet) return sheet;
+  } catch (e) {
+    console.warn("[eotb] the forged lantern would not load; Daggerfall's picture stands in", e);
+  }
+  return loadDaggerfallLantern();
+}
+
 /**
- * One layer's store of the picture: `ensure()` answers `{ w, h }` once it is uploaded under LANTERN_ART_KEY, else
- * null - not asked yet (the ask starts it), in flight (asked once, never twice: ASYNC NEVER DROPS), or failed (no
- * data - not asked again). `getRenderer` is read at the ask and at the landing, so a layer whose renderer arrives
- * later asks then.
+ * One layer's store of the picture: `ensure()` answers `{ w, h, hook, forged }` (a picture's size and the pixel its
+ * ring hangs by) once uploaded under LANTERN_ART_KEY, else null - not asked yet (the ask starts it), in flight (asked
+ * once, never twice), or failed (not asked again). A forged sheet goes up a record a cell. `getRenderer` is read at
+ * the ask and at the landing, so a layer whose renderer arrives later asks then.
  * @param {() => any} getRenderer
- * @param {() => Promise<{width: number, height: number, colors: any}|null>} [load]
+ * @param {() => Promise<any>} [load]
  */
 export function createLanternArt(getRenderer, load = loadLanternArt) {
-  let art; // undefined: not asked; a Promise in flight; { w, h } uploaded; null: none
+  let art; // undefined: not asked; a Promise in flight; { w, h, hook, forged } uploaded; null: none
   return {
     ensure() {
       if (art !== undefined || !getRenderer()) return art && !(art instanceof Promise) ? art : null;
@@ -123,8 +144,16 @@ export function createLanternArt(getRenderer, load = loadLanternArt) {
               art = null;
               return;
             }
-            renderer.uploadTexture(LANTERN_ART_KEY, 0, { width: img.width, height: img.height, colors: img.colors });
-            art = { w: img.width, h: img.height };
+            const cells = img.cells ?? [img];
+            cells.forEach((cell, record) =>
+              renderer.uploadTexture(LANTERN_ART_KEY, record, {
+                width: cell.width,
+                height: cell.height,
+                colors: cell.colors,
+              }),
+            );
+            const forged = !!img.cells;
+            art = { w: img.width, h: img.height, hook: forged ? img.hook : [img.width / 2, 0], forged };
           },
           () => {
             art = null;
@@ -156,6 +185,8 @@ export function createSpriteLantern() {
     w: 0,
     h: 0,
     fullH: 0, // the quad as drawn this frame, and at full length
+    tilt: 0, // degrees the foot swings toward the eye
+    record: 0, // the picture drawn: the forged sheet's cell for the view and the nearest tilt, else Daggerfall's 0
   };
 }
 
@@ -189,17 +220,26 @@ export function stepSpriteLantern(l, dt, fx, fz, speed, stride) {
   return l;
 }
 
+/** The sheet's column nearest a swing of `degrees` toward the eye. */
+function nearestTilt(degrees) {
+  const tilts = LANTERN_SHEET.tilts;
+  let best = 0;
+  for (let i = 1; i < tilts.length; i++) if (Math.abs(tilts[i] - degrees) < Math.abs(tilts[best] - degrees)) best = i;
+  return best;
+}
+
 /**
- * Where the lantern hangs this frame, written into `l`: the hook (up the sprite's quad from its `base` by its
- * height `spriteH`, out along the facing's right, a nudge from the `feet` toward the `eye`), the view plane's
- * right and up tilted by the swing (the camera's right is [cos camYaw, 0, -sin camYaw]), the quad's width and
- * drawn height (`art`'s proportions at `scale`, shortened as it swings along the line of sight), the origin that
- * keeps its top on the hook, and its middle.
+ * Where the lantern hangs this frame, written into `l`: the hook (up the sprite's quad from its `base` by its height
+ * `spriteH`, out along the facing's right, a nudge from the `feet` toward the `eye`), the view plane's right and up
+ * tilted by the swing (the camera's right is [cos camYaw, 0, -sin camYaw]), the quad at `scale`, the origin that keeps
+ * the picture's ring on the hook, and the lantern's middle. A forged `art` draws the swing toward the eye itself: the
+ * picture is its sheet's cell for `view` (lanternView) and the nearest tilt. Daggerfall's is shortened instead.
  */
-export function hangSpriteLantern(l, base, spriteH, fx, fz, eye, feet, camYaw, scale, art) {
+export function hangSpriteLantern(l, base, spriteH, fx, fz, eye, feet, camYaw, scale, art, view = 0, hipUp = null) {
   const L = HIP_LANTERN_SPRITE;
-  const h = L.height * scale,
-    w = (h * art.w) / art.h;
+  const metresPerPx = art.forged ? scale / LANTERN_SHEET.pxPerMetre : (L.height * scale) / art.h;
+  const h = art.h * metresPerPx,
+    w = art.w * metresPerPx;
   const rx = fz,
     rz = -fx; // right = [cos y, 0, -sin y] for forward [sin y, 0, cos y]
   const ex = eye[0] - feet[0],
@@ -208,9 +248,9 @@ export function hangSpriteLantern(l, base, spriteH, fx, fz, eye, feet, camYaw, s
   const side = L.side * scale;
   const hook = l.hook;
   hook[0] = base[0] + rx * side + (ex / el) * L.towardEye;
-  hook[1] = base[1] + spriteH * L.heightFraction;
+  hook[1] = base[1] + (hipUp ?? spriteH * L.heightFraction); // a forge picture's own hip, else the quad's share
   hook[2] = base[2] + rz * side + (ez / el) * L.towardEye;
-  // the swing, from the facing frame into the view plane: the tilt, and the shortening toward or away
+  // the swing, from the facing frame into the view plane: the tilt in it, and how far it swings toward the eye
   const d = lanternSwingDown(l.swing, l.d);
   const wx = rx * d[0] + fx * d[1],
     wy = d[2],
@@ -229,30 +269,37 @@ export function hangSpriteLantern(l, base, spriteH, fx, fz, eye, feet, camYaw, s
   up[0] = -crx * sin;
   up[1] = cos;
   up[2] = -crz * sin;
-  const drawnH = h * Math.max(L.minLength, Math.min(1, len));
+  l.tilt = (Math.atan2((wx * ex + wz * ez) / el, len) * 180) / Math.PI;
+  const shown = art.forged ? 1 : Math.max(L.minLength, Math.min(1, len));
+  l.record = art.forged ? Math.max(0, view) * LANTERN_SHEET.tilts.length + nearestTilt(l.tilt) : 0;
+  const drawnH = h * shown;
   l.w = w;
   l.h = drawnH;
   l.fullH = h;
-  l.origin[0] = hook[0] - up[0] * drawnH;
-  l.origin[1] = hook[1] - up[1] * drawnH;
-  l.origin[2] = hook[2] - up[2] * drawnH;
-  l.mid[0] = hook[0] - up[0] * drawnH * 0.5;
-  l.mid[1] = hook[1] - up[1] * drawnH * 0.5;
-  l.mid[2] = hook[2] - up[2] * drawnH * 0.5;
+  // the ring's pixel on the hook: the quad's foot is that far below it, and its middle that far across
+  const above = (art.hook?.[1] ?? 0) * metresPerPx * shown,
+    across = (art.w / 2 - (art.hook?.[0] ?? art.w / 2)) * metresPerPx;
+  const hang = L.height * scale * (art.forged ? len : shown) * 0.5;
+  for (let i = 0; i < 3; i++) {
+    l.origin[i] = hook[i] + up[i] * (above - drawnH) + right[i] * across;
+    l.mid[i] = hook[i] - up[i] * hang;
+  }
   return l;
 }
 
-/** The batch, placed where `hangSpriteLantern` put it: minted at the full height the first time it is drawn, and
- *  again (the old one freed) when the scale moves that height. Answers the batch; `l.list` is `[batch]`. */
+/** The batch, placed where `hangSpriteLantern` put it and drawing the picture it chose: minted at the full height the
+ *  first time it is drawn, and again (the old one freed) when the scale moves that height. Answers the batch;
+ *  `l.list` is `[batch]`. */
 export function mintSpriteLantern(l, renderer) {
   if (l.batch && l.batchH !== l.fullH) dropSpriteLantern(l, renderer);
   if (!l.batch) {
-    l.batch = renderer.createBillboardBatch(LANTERN_ART_KEY, 0, { w: l.w, h: l.fullH }, [[0, 0, 0]]);
+    l.batch = renderer.createBillboardBatch(LANTERN_ART_KEY, l.record, { w: l.w, h: l.fullH }, [[0, 0, 0]]);
     l.batch.origin = [0, 0, 0];
     l.batchH = l.fullH;
     l.list[0] = l.batch;
   }
   const b = l.batch;
+  b.record = l.record;
   b.size.w = l.w;
   b.size.h = l.h;
   b.origin[0] = l.origin[0];
@@ -261,8 +308,8 @@ export function mintSpriteLantern(l, renderer) {
   return b;
 }
 
-/** EVERY ALLOCATION HAS AN OWNER: the batch freed; the picture stays in the renderer's cache under its key, as
- *  every EOTB sprite's does. Safe on a lantern never drawn. */
+/** The batch freed; the picture stays in the renderer's cache under its key, as every EOTB sprite's does. Safe on
+ *  a lantern never drawn. */
 export function dropSpriteLantern(l, renderer) {
   if (!l?.batch) return;
   renderer?.destroyBillboardBatch?.(l.batch);

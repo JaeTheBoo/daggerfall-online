@@ -159,8 +159,8 @@
   {
     "name": "DW1-18-the-rig-cache-forgets-the-atlas-name",
     "file": "src/combat/weapon/weaponRig.js",
-    "old": "    const key = `${type}:${item?.material ?? 0}:${thunderlock ? (gilded ? 'gilded' : '') : atlasFileName(item, WEAPON_FILE[type] ?? '', undefined, plain ? false : undefined)}:${playerPicturesGeneration()}`;",
-    "new": "    const key = `${type}:${item?.material ?? 0}:${playerPicturesGeneration()}`;",
+    "old": "    const key = `${type}:${item?.material ?? 0}:${thunderlock ? (gilded ? 'gilded' : '') : atlasFileName(item, WEAPON_FILE[type] ?? '', undefined, plain ? false : undefined)}${short}:${playerPicturesGeneration()}`;",
+    "new": "    const key = `${type}:${item?.material ?? 0}${short}:${playerPicturesGeneration()}`;",
     "tests": [
       "test/combat/weapon/dw1_diverseweapons.test.js"
     ]
@@ -193,42 +193,6 @@
     ]
   },
   {
-    "name": "DW2-1-the-shipped-arm-fetches-for-a-name-the-index-lacks",
-    "file": "src/combat/diverseWeapons/diverseWeaponsAssets.js",
-    "old": "        if (!hasDiverseWeaponsSprite(name) || typeof fetchFn !== 'function') return null;",
-    "new": "        if (typeof fetchFn !== 'function') return null;",
-    "tests": [
-      "test/tooling/dw2_shipped.test.js"
-    ]
-  },
-  {
-    "name": "DW2-2-the-shipped-PNG-is-flipped-like-a-bundle-texel",
-    "file": "src/combat/diverseWeapons/diverseWeaponsAssets.js",
-    "old": "          return toScreenOrder(await decode(new Uint8Array(await res.arrayBuffer()))); // a PNG's rows are top-first: no flip (HT3)",
-    "new": "          return toColor32(await decode(new Uint8Array(await res.arrayBuffer())));",
-    "tests": [
-      "test/tooling/dw2_shipped.test.js"
-    ]
-  },
-  {
-    "name": "DW2-3-the-attached-bundle-no-longer-wins-over-the-shipped-set",
-    "file": "src/combat/diverseWeapons/diverseWeaponsAssets.js",
-    "old": "        if (attached) return attached;",
-    "new": "",
-    "tests": [
-      "test/tooling/dw2_shipped.test.js"
-    ]
-  },
-  {
-    "name": "DW2-4-the-index-forgets-the-bare-stem",
-    "file": "src/combat/diverseWeapons/diverseWeaponsAssets.js",
-    "old": "  if (m[2] === undefined) return (bits & DIVERSE_WEAPONS_BARE) !== 0;",
-    "new": "  if (m[2] === undefined) return true;",
-    "tests": [
-      "test/tooling/dw2_shipped.test.js"
-    ]
-  },
-  {
     "name": "DW3-1-GetName-prints-Unchanged",
     "file": "src/characters/dyes.js",
     "old": "  if (!Number.isFinite(v) || v === DYE_COLORS.Unchanged) return '';",
@@ -254,15 +218,6 @@
     "tests": [
       "test/systems/dw3_icons.test.js",
       "test/systems/texturereplacement.test.js"
-    ]
-  },
-  {
-    "name": "DW3-4-the-Silver-named-icon-is-registered-as-the-bare-key",
-    "file": "src/combat/diverseWeapons/diverseWeaponsIcons.js",
-    "old": "      if (!dyeToken(dye)) continue;",
-    "new": "",
-    "tests": [
-      "test/systems/dw3_icons.test.js"
     ]
   },
   {
@@ -356,6 +311,24 @@
     "tests": [
       "test/combat/weapon/auditdw.test.js",
       "test/combat/weapon/ww1_weaponwidget.test.js"
+    ]
+  },
+  {
+    "name": "DW-ATTACHED-1-the-switch-alone-keeps-the-forge-off",
+    "file": "src/combat/diverseWeapons/diverseWeaponsAssets.js",
+    "old": "export const diverseWeaponsArtAttached = () => moddedWeaponHUDAnimsEnabled() && _names.length > 0;",
+    "new": "export const diverseWeaponsArtAttached = () => moddedWeaponHUDAnimsEnabled();",
+    "tests": [
+      "test/combat/weapon/dw1_diverseweapons.test.js"
+    ]
+  },
+  {
+    "name": "DW-ATTACHED-2-a-copy-answers-with-the-mod-off",
+    "file": "src/combat/diverseWeapons/diverseWeaponsAssets.js",
+    "old": "export const diverseWeaponsArtAttached = () => moddedWeaponHUDAnimsEnabled() && _names.length > 0;",
+    "new": "export const diverseWeaponsArtAttached = () => _names.length > 0;",
+    "tests": [
+      "test/combat/weapon/dw1_diverseweapons.test.js"
     ]
   }
 ]

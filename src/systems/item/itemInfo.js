@@ -187,13 +187,20 @@ export const CONDITION_THRESHOLDS = Object.freeze([1, 5, 15, 40, 60, 75, 91, 101
 // re-exported under the name this module's readers already use.
 export { conditionPercentage };
 
-export function conditionWord(item) {
+/** The rung of Condition()'s ladder an item stands on (CONDITION_WORDS' index: 0 Broken to 7 New), or -1 off it. One walk
+ *  for the word and for what else reads the condition by its word (combat/weaponWear.js). */
+export function conditionRung(item) {
   const max = item?.maxCondition ?? 0;
-  if (!(max > 0 && (item.currentCondition ?? 0) <= max)) return String(item?.currentCondition ?? 0);
+  if (!(max > 0 && (item.currentCondition ?? 0) <= max)) return -1;
   const pct = conditionPercentage(item);
   let i = 0;
   while (i < CONDITION_THRESHOLDS.length - 1 && pct > CONDITION_THRESHOLDS[i]) i++;
-  return CONDITION_WORDS[i];
+  return i;
+}
+
+export function conditionWord(item) {
+  const rung = conditionRung(item);
+  return rung < 0 ? String(item?.currentCondition ?? 0) : CONDITION_WORDS[rung];
 }
 
 /** Weight() (:144-148): the STACK's weight, printed with no decimals

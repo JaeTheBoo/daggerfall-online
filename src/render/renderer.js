@@ -724,7 +724,7 @@ export function bbVertexShader(ext = null) {
 
 import { createClusterSpace, buildLightClusters, CLUSTER_GRID_W, CLUSTER_GRID_H, CLUSTER_LIST_W, CLUSTER_LIST_ROWS, CLUSTER_X, CLUSTER_Y, CLUSTER_NEAR, CLUSTER_Z_SCALE, CLUSTER_GRID_UNIT, CLUSTER_LIST_UNIT, CLUSTER_BANDS } from './lightClusters.js';   // LC1: the lantern loop's grid
 import { ShadowPass, SHADOW_GLSL, SHADOW_VIEW_SCALE } from './shadowPass.js';   // EL7: the receiver block, for the water surface's lane program
-import { boundsOf, spherePlanes, sphereInPlanes, batchVisible, batchSphere, ZERO_ORIGIN, placementGrid, quadHalfDiagonal } from './bounds.js';   // PERF-EXT1: and a batch's placement grid; the review: and the half-diagonal's one home
+import { boundsOf, spherePlanes, sphereInPlanes, batchVisible, batchSphere, ZERO_ORIGIN, placementGrid, quadHalfDiagonal, setDrawnGrow } from './bounds.js';   // PERF-EXT1: and a batch's placement grid; the review: and the half-diagonal's one home
 import { billboardKey, sortByKey } from './billboardKey.js';   // AUDIT 68 S16-bbkey-stale-shadow-reach: the batch's texture key - one home with the two replays; LA-COST2: and the cutout pass's sort by it
 import { cullDisabled } from './frustum.js';   // PERF-CROWD2: the billboard pass culls for every host, so no host can forget to
 import { getPref } from '../systems/uiPrefs.js';   // GRAIN2: the ground-sharpness dial, read where the tile array is built
@@ -1807,6 +1807,7 @@ export class Renderer {
     this.textures = new Map(); // "archive_record" -> WebGLTexture
     this.lptAtlases = new Set();   // LPT1: the low-poly trees' atlases (createAtlasTexture) - their owner frees them; retro's mip switch reaches them
     this._alphaArt = new WeakSet();   // OVH2: textures uploaded { alpha: true } - authored with real alpha, drawn blended
+    this._quadArt = new WeakMap();   // a picture drawn bigger than its record: its [across, up] (forgeLayers.js recordCanvas)
     // AUDIT 68 X3-release-texture-variant-keys: every key uploadTexture
     // minted under one "archive_record", so release frees what was made
     // instead of guessing suffixes ('#smooth#travelto' was never tried).
@@ -3295,7 +3296,7 @@ export class Renderer {
       windowSun: this._wlSun,   // WL1: a building's frame - the sun's cascades drawn for the light its glass lets in, the glass cut
       ids: this._pointIds,   // LIGHT-ID: each light's identity - the pass knows a light that moved by it
       cascadeScale: this._focus[3] > 0.5 && this._focusWide ? SHADOW_VIEW_SCALE : 1,   // AUDIT DEEP R-3: and grown to the travel view's picture - AUDIT DEEP2 D7: once it is half risen (at the head the near cascade went from 1.2 cm texels to 4.7 in one frame, and back at the fall's end)
-      textures: this.textures, isSpectral: isSpectralArchive, bindVao, everyLight, cut,
+      textures: this.textures, quadArt: this._quadArt, isSpectral: isSpectralArchive, bindVao, everyLight, cut,
       holdSkin: this._holdSkinFn,   // MWNPC16: a body's palette for its replay (the unit's word kept - releaseCharacterSkin puts the identity back over one let go)
     });
     if (this._air) {
@@ -5680,6 +5681,8 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     if (opts.replacement) { if (tex) this._replacements.add(tex); }   // AUDIT RETRO1 A4: TryImportTexture's - DFU's retro arm never reaches it (J7: a lost context's null is no key)
     else if (mips && !this._retroMips) gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAX_LEVEL, 0);   // RETRO1: loaded under retro mode without mip maps (_applyRetroMips)
     this.textures.set(key, tex);
+    setDrawnGrow(key, tex && color32?.quad);   // every cull reaches the picture as big as it is drawn (bounds.js batchReach)
+    if (tex && color32?.quad) (this._quadArt ??= new WeakMap()).set(tex, color32.quad);   // the billboard drawn as much bigger as the picture is
     if (opts.placeholder) (this._placeholders ??= new Set()).add(key);
     if (opts.alpha && tex) (this._alphaArt ??= new WeakSet()).add(tex);   // OVH2: the texture's own treatment, read at every screen draw of it (AUDIT RETRO1 J7: a lost context's null is no key)
     if (opts.cutout) this._markCutout(tex);   // RW1: { cutout: true } - the texture's own treatment in every solid pass (a texel under half alpha is a hole)
@@ -5704,6 +5707,13 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     this._texGen++;
   }
 
+  /** How much bigger than its record the picture under texture key `key` is drawn, [across, up], or null (a forge
+   *  picture's grown canvas, forgeLayers.js recordCanvas): what a pass laying something on that picture sizes it by. */
+  drawnQuad(key) {
+    const tex = this.textures.get(key);
+    return (tex && this._quadArt?.get(tex)) || null;
+  }
+
   /** FIELD BUGS 2026-10-04d PLACE-LRU: LET GO OF ONE CACHE KEY - exactly that key, never a variant beside it
    *  (releaseTexture frees a whole "archive_record" and every variant under it). The data pipeline's eviction
    *  (scenes/placeHolds.js): a picture no standing or kept place holds and nothing pinned. A sub-mesh stamped with it
@@ -5713,6 +5723,7 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     if (tex === undefined) return false;
     this.textures.delete(key);
     this._placeholders?.delete(key);
+    setDrawnGrow(key, null);
     const base = this._texBaseOf?.get(key);
     this._texBaseOf?.delete(key);
     const keys = base === undefined ? null : this._texKeysByBase.get(base);
@@ -5791,6 +5802,7 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
         const tex = this.textures.get(key);
         if (!tex) continue;
         this.textures.delete(key);
+        setDrawnGrow(key, null);
         this.gl.deleteTexture(tex);
         freed = true;
       }
@@ -9069,7 +9081,8 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
         this.stats.texBinds += 2;
         lastKey = key;
       }
-      const w = b.size.w, h = b.size.h;
+      const grow = this._quadArt?.get(tex);   // a forge picture stands bigger than its record, its feet and middle where the record's are
+      const w = grow ? b.size.w * grow[0] : b.size.w, h = grow ? b.size.h * grow[1] : b.size.h;
       if (w !== lastW || h !== lastH) { gl.uniform2f(this.bbUSize, w, h); lastW = w; lastH = h; }   // PERF-EXT11
       const o = b.origin || ZERO_ORIGIN;
       if (o[0] !== lastOx || o[1] !== lastOy || o[2] !== lastOz) { gl.uniform3f(this.bbUOrigin, o[0], o[1], o[2]); lastOx = o[0]; lastOy = o[1]; lastOz = o[2]; }   // PERF-EXT11

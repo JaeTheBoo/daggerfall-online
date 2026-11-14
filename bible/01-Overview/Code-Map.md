@@ -19,7 +19,7 @@ change that adds a directory adds its row here.
 | `tools/` | Developer tools run by hand or by the suite: probes, bakes, gates, the mutation lists (`tools/mutants/`). |
 | `scripts/` | Build, release and bake scripts run by npm and CI (`buildTag`, `desktopRelease`, `updateNumber`, the `bake*` scripts). |
 | `public/` | Vite's static root, copied into the build as-is: art, sound, fonts, the mods' assets. No game data (`Port-Doctrine.md`). |
-| `vendor/` | Daggerfall Unity mods' published files, kept as handed over, for reference and for the bakes. |
+| `vendor/` | The outside work the game still carries, each folder with a README of its source and terms: Daggerfall Unity's MIT data, GrimoireUI, Kamer's and Kamer & Kab's mods, and DFO's own packs (`01-Overview/Mod-Registry.md`). |
 | `locales/` | Translations: one folder per language, string tables in DFU's format (`locales/README.md`). |
 | `play/`, `privacy/`, `terms/` | Static pages served beside the game. |
 | `*.html` at the root | The game's entry (`index.html`) and the labs: one page per prototype or viewer, each registered in `vite.config.js`. |

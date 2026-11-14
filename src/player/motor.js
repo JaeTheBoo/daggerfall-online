@@ -163,6 +163,15 @@ export const FIXED_DT = 1 / 60;
 export const ODOMETER_MAX_SPEED = 60;
 export const MAX_FRAME_DT = 0.25;
 
+/** Under this many metres a fixed step (about 6 mm a second) the body holds still on the wall. */
+const WALL_STILL_M = 1e-4;
+/** How far the last fixed step moved a body holding the wall or on the classic climb (m), else 0: its feet now less
+ *  where the step began. */
+function wallStepOf(/** @type {any} */ player) {
+  const now = player.pos, before = player._prevPos;
+  if (!(player.onWall || player.climb?.isClimbing) || !now || !before) return 0;
+  return Math.hypot(now[0] - before[0], now[1] - before[1], now[2] - before[2]);
+}
 /** WW2 (Mac: "the bob movement plays even when idle"): THE ONE MOTION BAG every host hands the weapon rig and the
  *  dungeon's foe pass. It was written out longhand at five sites, and the world-hosted dungeon lane's copy stopped
  *  four fields short - no `standing`, so the Bob's idle gate (`FPSWeaponClone`'s IsStandingStill) never fired and the
@@ -180,6 +189,11 @@ export function motionBagOf(player) {
     // CLIMB4: and a hold on the wall (the hang, the free climb) - both hands on the stone: the weapon lowered, the
     // torch stowed, the shield down
     climbing: !!(player.climb?.isClimbing || player.mantling || player.onWall),
+    // what the dressed sprite's body moves read (player/eyeOfTheBeholder/eotbMoves.js): the hang, the move in flight and
+    // its clock, the speed up or down, and whether the last step moved the body on the wall (a shimmy, a climb)
+    hanging: !!player.hanging, climbKind: player.climbMove?.kind ?? null,
+    climbAt: Number.isFinite(player.climbMove?.t) ? player.climbMove.t : null, velY: Number.isFinite(player.velY) ? player.velY : 0,
+    wallMoving: wallStepOf(player) > WALL_STILL_M,
     // TWO-HANDS (AUDIT): the head bob's own timer (player/headBobber.js, handed out each frame) - the running hands pump on
     // it; null with head bobbing off, when they keep their own stride
     bobTimer: Number.isFinite(player.bobTimer) ? player.bobTimer : null,

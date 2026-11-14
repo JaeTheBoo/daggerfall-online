@@ -2,8 +2,8 @@
   {
     "name": "NUDEFLATS-setting-ignored",
     "file": "src/characters/nudeFlats.js",
-    "old": "  return s && !(show ?? showNudity()) ? [s[0], s[1]] : [archive, record];",
-    "new": "  return s ? [s[0], s[1]] : [archive, record];",
+    "old": "  const [drawnArchive, drawnRecord] = standIn && !(show ?? showNudity()) ? [standIn[0], standIn[1]] : [archive, record];",
+    "new": "  const [drawnArchive, drawnRecord] = standIn ? [standIn[0], standIn[1]] : [archive, record];",
     "tests": [
       "test/formats/nudeflats.test.js"
     ]
@@ -38,7 +38,7 @@
   {
     "name": "NUDEFLATS-interior-born-picture",
     "file": "src/scenes/interiorContext.js",
-    "old": "    const [da, dr] = drawnFlat(v?.textureArchive ?? pn.textureArchive, v?.textureRecord ?? pn.textureRecord);",
+    "old": "    const [da, dr] = drawnFlat(v?.textureArchive ?? pn.textureArchive, v?.textureRecord ?? pn.textureRecord, null, v ? null : pn);",
     "new": "    const [da, dr] = [v?.textureArchive ?? pn.textureArchive, v?.textureRecord ?? pn.textureRecord];",
     "tests": [
       "test/formats/nudeflats.test.js"

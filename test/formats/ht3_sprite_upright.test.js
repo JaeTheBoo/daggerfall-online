@@ -1,6 +1,3 @@
-// HT3 (2026-09-15, Mac: "The player held torch mod shows the sprite
-// upside down when held").
-//
 // It did, and the reason is that the port has TWO right answers and the
 // door took the wrong one.
 //
@@ -61,13 +58,13 @@ test('HT3 the SCREEN doors keep their rows; the WORLD doors still flip', () => {
   // the two that draw on a screen quad
   assert.match(read('src/systems/handheldTorches.js'), /return toScreenOrder\(await decodePng\(bytes\)\);/, 'the held torch');
   assert.match(read('src/combat/weapon/weaponWidgetAssets.js'), /return toScreenOrder\(await decodePng\(bytes\)\);/, 'the widget\'s loose PNG');
-  // DWHD1: and so does the widget's BUNDLE arm - the reader answers top-first already (decodeTexture2D flips Unity's
+  // And so does the widget's BUNDLE arm - the reader answers top-first already (decodeTexture2D flips Unity's
   // bottom-up rows), so a flip here drew every bundle frame upside down ("all weapons are overhead")
   assert.match(read('src/combat/weapon/weaponWidgetAssets.js'), /try \{\n\s*return toScreenOrder\(tex\.rgba\(\)\);\n\s*\}/);
   // the ones that draw in the world are untouched
   assert.match(read('src/scenes/droppedTorches.js'), /return toColor32\(await decodePng\(new Uint8Array\(await res\.arrayBuffer\(\)\)\)\);/, 'the dropped torches are billboards');
   assert.match(read('src/systems/seasonsIliacBayAssets.js'), /const image = toColor32\(await decode\(bytes\)\);/, 'seasons: terrain');
-  assert.match(read('src/systems/textureReplacement.js'), /toColor32\(await decode\(bytes\)\)/, 'M-TEX: world textures');
+  assert.match(read('src/systems/textureReplacement.js'), /toColor32\(looked\(entry, picture\)\)/, 'M-TEX: world textures');
   // and TEX1's law still holds: the flip-only conversion has no importers
   assert.ok(!/import[^;]*\btoColor32Order\b[^;]*from/.test(read('src/systems/handheldTorches.js')));
   assert.ok(!/import[^;]*\btoColor32Order\b[^;]*from/.test(read('src/combat/weapon/weaponWidgetAssets.js')));

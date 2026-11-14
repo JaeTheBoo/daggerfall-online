@@ -2729,6 +2729,8 @@ features.eventBoard.note,"Табло в лявата част на екрана 
 features.eventBoard.title,"Табло на събитията"
 features.firstPersonLighting.note,"Това, което държите от първо лице, приема светлината на мястото, където стоите: оръжието ви, ръцете, с които правите магии, факлата в другата ви ръка и ръцете от Morrowind."
 features.firstPersonLighting.title,"Осветление от първо лице"
+features.forgeArt.note,"Нашите нови оръжия, брони и персонажи: собствени оръжия за всеки метал в ръцете ви и хора, облечени в това, което носят. Изключено, те изглеждат както преди или както ги рисува мод за оръжия."
+features.forgeArt.title,"Графика на DFO Online"
 features.grass.effect,"Количеството влиза в сила при следващото зареждане на света; стилът - веднага."
 features.grass.full,"Пълно"
 features.grass.half,"Половина"

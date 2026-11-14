@@ -18,7 +18,20 @@
 // problems; the suite fails on any problem, so none ships.
 import { readdirSync, readFileSync, statSync, openSync, readSync, closeSync } from 'node:fs';
 import { join } from 'node:path';
-import { studioFile, STUDIO_DIR, STUDIO_INDEX, STUDIO_LABEL } from '../src/systems/studioArt/studioArt.js';
+import {
+  studioFile,
+  forgeCifFile,
+  forgeBowFile,
+  forgeCifLayerFile,
+  forgeHeldFile,
+  forgeWearFile,
+  forgeLanternFile,
+  STUDIO_DIR,
+  STUDIO_INDEX,
+  STUDIO_LABEL,
+} from '../src/systems/studioArt/studioArt.js';
+import { forgeLayerFile, forgeLayerListing } from '../src/systems/studioArt/forgeLayers.js';
+import { forgeOwnFile } from '../src/systems/studioArt/forgeOwnPictures.js';
 
 /** The studio in the tree. */
 export const STUDIO_TREE = `public/${STUDIO_DIR}`;
@@ -151,7 +164,20 @@ export function studioListing(root = process.cwd()) {
       );
       continue;
     }
-    const e = studioFile(path);
+    // the forge's first-person frames, their layers and their wear maps are named by their weapon file, its body layers
+    // by their body, layer and animation, its held bows by their weapon code, what the left hand holds by the mod
+    // archive and its layer, the hip lantern by its one sheet, and a picture of the forge's own that no record names by
+    // its listed path (forgeOwnPictures.js)
+    const e =
+      studioFile(path) ??
+      forgeCifFile(path) ??
+      forgeCifLayerFile(path) ??
+      forgeLayerFile(path) ??
+      forgeBowFile(path) ??
+      forgeHeldFile(path) ??
+      forgeWearFile(path) ??
+      forgeLanternFile(path) ??
+      forgeOwnFile(path);
     if (!e) {
       problems.push(
         `${path}: the name says nothing the game wears - name it <archive>_<record>-<frame>.png (a dye after it as the game asks it: _Iron, never _iron or _Silver), a label after "${STUDIO_LABEL}" if you like (38181_1-0${STUDIO_LABEL}cart-side.png)`,
@@ -198,8 +224,13 @@ export function studioListing(root = process.cwd()) {
   return { files, problems, roster };
 }
 
-/** The listing as the game reads it (studioArt.js STUDIO_INDEX). */
-export const studioIndexJson = (listing) => `${JSON.stringify({ studio: 1, files: listing.files })}\n`;
+/** The listing as the game reads it (studioArt.js STUDIO_INDEX): the forge's layer strips said by the index's names
+ *  (forgeLayers.js forgeLayerListing), every other picture by its path. */
+export function studioIndexJson(listing) {
+  const strips = listing.files.filter((path) => forgeLayerFile(path));
+  const files = listing.files.filter((path) => !forgeLayerFile(path));
+  return `${JSON.stringify({ studio: 1, files, ...(strips.length ? { layers: forgeLayerListing(strips) } : {}) })}\n`;
+}
 
 /** The served path of the listing. */
 export const STUDIO_INDEX_PATH = `/${STUDIO_DIR}/${STUDIO_INDEX}`;

@@ -39,9 +39,26 @@ wears them from the account card and the profile's character slots, and sees the
   (`armoryHeadTip`) is the top of its bob, so a name plate over it holds still.
 - **A ring round a limb** is tipped a little, its tilt turning slowly round the limb (`armoryRingAxis`), and fades out on
   its side toward the body (`armoryOpen`), where an arm or a shin stands nearer the torso or the other leg than the gap.
-- **The card law.** On a sprite every point is lifted toward the eye, so pieces lie on the card's near side. A sprite's
-  forearm and an arm hidden behind the body draw nothing. Seen from behind under a cloak, pieces draw before the
-  cloth so it lies over them.
+- **A forge-drawn sprite** (`poseFromForgeBody`). The sprite forge wrote where each of the seventeen points stands in
+  every frame it drew (`src/systems/studioArt/forgePoints-<body>.json`, from `tools/sprite-forge/forgepoints.py`). My
+  own sprite in the forge's dress, a walker in it and a peer drawn as a class sprite are posed as a body, not a card:
+  a swing, a crouch and a fall included.
+  `src/render/forgeBody.js` undoes the forge eye's 8° tilt and the view's turn, and a mirrored picture swaps its sides.
+  The body is turned by the yaw its card portrays (`auraCardYaw`), so every point lands on its own pixel in all eight
+  orientations. Its chest's face stands on the painted chest. Where the picture shows the back, the Eternal Sigil's
+  back stands on the painted back. It is posed again at the draw, under that frame's camera. With no face read yet, it
+  stands on the card (`poseFromForge`).
+- **What a forge picture hides.** Each composed frame keeps how deep its body stands at each pixel
+  (`src/systems/studioArt/forgeDepth.js`). Every armory and aura fragment on a forge-drawn peer is laid on the card
+  along the eye's line. It is drawn only where the body there stands no more than 9 cm nearer the eye
+  (`src/render/bodyDepth.js`), which is the forge's own law for a hidden point. So a piece on the far arm hides behind
+  the torso, and cloth made round a bare body lies over armour. Its cape hangs from the bones the forge drew
+  (`auraForgeBones`) at the painted feet (`auraForgeAcross`), and its wings root on the back itself. The Holo Shadow
+  Cloak passes 2 cm outside an arm that swings out through it (`CLOAK_ARM`): a side view's arm held back is under the
+  cloth. An arm already under it, or out through the opening, moves nothing.
+- **The card law.** On any other sprite every point is lifted toward the eye, so pieces lie on the card's near side.
+  A sprite's forearm and an arm hidden behind the body draw nothing. Seen from behind under a cloak, pieces draw
+  before the cloth so it lies over them.
 - **A sprite's arm** (`armClip`, `armWornSide`). The card hides nothing of a piece, so each arm piece is cut at its
   arm's inner edge as the eye sees it: the line half the arm's width in from shoulder to elbow, toward the chest on the
   card. Nothing of it, embers included, lands on the body. A far arm the picture never shows clear of the body (no band
@@ -118,6 +135,12 @@ DFU has no accounts and no cosmetic effects. The Broker's sale extends the port'
 - `src/render/weaponPiecePreview.js` - a weapon piece's shop stage
 - `test/render/armory.test.js`, `test/render/armorymirror.test.js` - drawing, sprite points, the card's right
 - `test/render/armbehind.test.js`, `test/render/auditaurapixel.test.js` - the arm's cut, the chest from every side
+- `src/systems/studioArt/forgePoints.js`, `test/render/forgepose.test.js` - a forge-drawn class sprite's points
+- `src/render/forgeBody.js`, `src/render/bodyDepth.js`, `test/render/forgealign.test.js`,
+  `test/render/bodydepth.test.js` - a forge-drawn body in every orientation, and what its painted depth hides
+- `src/player/eyeOfTheBeholder/eotbBody.js` (`figure.forge`), `src/net/peer/peerRiders.js` (`forgePoseOf`) - my own
+  sprite and a walker in the forge's dress, read as forge bodies
+- `test/net/shadowcloak.test.js` - the cloak over the arms
 - `tools/armoryProbe.mjs`, `tools/armorySpriteProbe.mjs` - the pieces on a real GPU; the first measures each piece's
   gap off the stand-in, the Morrowind body, the wolf and a sprite (`--scale 2` for sharp shots); the second on Layered
   Gearing in all eight views (`SETS=1`, `ANIM=Move:2` for a walk's frame), the arms and the chest read against the

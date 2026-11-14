@@ -27,6 +27,8 @@ import { getBool } from './settings/settings.js';
 import { toColor32 } from '../formats/color32Order.js'; // ROAD-H H4: the one door a decoded PNG crosses into the port's texel convention
 import { dyeToken } from '../characters/dyes.js'; // DW3: GetName's dye arm - the key carries the dye a caller asks with
 import { isTouchDevice } from '../ui/touch/touchDevice.js'; // IOS-BUDGET: a touch browser that keeps deviceMemory to itself is an iOS tab
+import { dfLook, lookSeed } from '../world/dfLook.js'; // a picture rendered from numbers wears the player's palette
+import { pngOffset } from '../formats/pngOffset.js'; // a forge doll picture's own place on the doll
 
 /** TextureReplacement.cs:39-47, in declaration order. Albedo is the
  *  default and carries NO suffix, which is why it leads. */
@@ -261,6 +263,7 @@ const _vendor = new Map();
  *  nothing until its decode - asked by the upload that finds the key empty - lands (vendorTextureStandIn getColor32). */
 export function addVendorTextures(entries) {
   let n = 0;
+  const touched = new Map(); // archive -> the keys this registration set
   for (const e of entries ?? []) {
     if (
       !Number.isFinite(e?.archive) ||
@@ -291,10 +294,17 @@ export function addVendorTextures(entries) {
       yields: e.yields === true,
       offset: e.offset ?? null,
       studio: e.studio === true,
+      look: e.look === true, // a render, not a drawing (the sprite forge's): snapped to the player's palette as decoded
+      grain: Number.isFinite(e.grain) ? e.grain : 0, // a painted picture's light jittered before the snap (`looked`)
+      tint: typeof e.tint === 'function' ? e.tint : null, // laid on the picture as decoded, before the snap (a forge doll's dye)
+      placed: e.placed === true, // its own place on the doll, read from its PNG as it decodes (`rect`): a forge doll picture
+      scale: e.scale ?? null, // the record scale a picture with no classic record under it stands by
       under: null,
       readOnly: e.readOnly === true,
       cutout: e.cutout === true,
     }; // WD2: `build(ctx)` - a picture DERIVED from the player's own classic records (formats/derivedTexture.js), never a file   // FIELD-GUN4: a WORN stand-in needs a place on the doll, which only its registration knows; AUDIT-DW F1: `lazy` - decoded per record when asked, never by the archive's preload
+    if (!touched.has(entry.archive)) touched.set(entry.archive, []);
+    touched.get(entry.archive).push(key);
     if (prev?.studio && !entry.studio) {
       coverWith(prev, entry);
       dropDecoded(key); // decoded again with what it covers
@@ -305,7 +315,7 @@ export function addVendorTextures(entries) {
     _vendor.set(key, entry);
     n++;
   }
-  if (n) tierChanged(); // AUDIT VE R1: a scene's archives are asked again
+  if (n) archivesChanged(touched); // a scene asks those archives again, and no other
   return n;
 }
 export const vendorTextureCount = () => _vendor.size;
@@ -530,6 +540,7 @@ function pendingPicture(archive, record, frame) {
   if (!p) {
     let asking = false;
     p = Object.freeze({
+      archive: Number(archive),
       width: 1,
       height: 1,
       colors: CLEAR_TEXEL,
@@ -700,11 +711,14 @@ export function setBundleTextures(entries) {
   return _bundle.size;
 }
 export const bundleTextureCount = () => _bundle.size;
-/** A bundle texture's paperdoll `<rect>` ({ x, y, width, height } in the doll's own pixels), or null. */
+/** A bundle texture's paperdoll `<rect>` ({ x, y, width, height } in the doll's own pixels), or a placed vendor picture's
+ *  own (a forge doll picture's, read from its PNG as it decodes), or null. */
 export function textureReplacementRect(archive, record, frame = 0, map = 'Albedo', dye = null) {
   dye = standInDye(archive, record, frame, map, dye); // THUNDERLOCK-ART: the port's own art takes no dye
   const key = textureKey(archive, record, frame, map, dye);
-  if (playerOf(key) || _index.has(key) || vendorOf(key)) return null;
+  if (playerOf(key) || _index.has(key)) return null;
+  const own = vendorOf(key);
+  if (own) return own.rect ?? null; // a placed picture's, once decoded (`placed`)
   return _bundle.get(key)?.rect ?? null;
 }
 
@@ -796,6 +810,9 @@ function sameEntries(a, b) {
   return true;
 }
 let _tierGen = 0;
+/** Each archive's own registrations, counted, and every registration's (the epoch asked of no archive). */
+const _archiveGen = new Map();
+let _addedGen = 0;
 /** A tier's answers changed: the pictures no tier registers any more are let go (memory - the read checks anyway), and
  *  the epoch moves, so a scene asks its archives again (scenes/dataPipeline.js getTexture). */
 function tierChanged() {
@@ -804,11 +821,28 @@ function tierChanged() {
   for (const [k, r] of [..._released]) if (!sourceRegistered(k, r.src)) _released.delete(k); // AUDIT DEX B5
   _pending.clear(); // AUDIT DEX B5: a picture that would not decode is asked again under the new tiers
 }
+/** A registration that added to the vendor tier changed those archives alone (`touched`, each with its keys): only
+ *  their epochs move, and only their keys' old pictures are let go. A forge look registered as a foe stands sent every
+ *  archive a scene held through its preload again. @param {Map<number, string[]>} touched */
+function archivesChanged(touched) {
+  _addedGen++;
+  for (const [archive, keys] of touched) {
+    _archiveGen.set(archive, (_archiveGen.get(archive) ?? 0) + 1);
+    _frameCounts.delete(archive);
+    for (const key of keys) {
+      if (_decodedFrom.has(key) && !sourceRegistered(key, _decodedFrom.get(key))) dropDecoded(key);
+      if (_released.has(key) && !sourceRegistered(key, _released.get(key).src)) _released.delete(key);
+    }
+  }
+  for (const [key, held] of _pending) if (touched.has(held.archive)) _pending.delete(key); // asked again under the archive's new tiers
+}
 /** AUDIT VE R1: what a scene's decoded archives are current with - every tier's registrations and Replace Game Artwork.
  *  A scene preloads an archive's pictures once; when this moves, its next ask of the archive decodes what answers now,
  *  so a switch takes effect for whatever is drawn after it (what is already drawn keeps its pictures until its area loads
- *  again, as the Texture Overhaul card says). */
-export const textureTierEpoch = () => `${_tierGen}:${textureReplacementEnabled() ? 1 : 0}`;
+ *  again, as the Texture Overhaul card says). With `archive`, that archive's alone: a vendor registration moves only the
+ *  archives it adds to. @param {number} [archive] */
+export const textureTierEpoch = (archive) =>
+  `${_tierGen}:${archive == null ? `+${_addedGen}` : (_archiveGen.get(Number(archive)) ?? 0)}:${textureReplacementEnabled() ? 1 : 0}`;
 
 /** Synchronous, and for the same reason music's is: the upload path
  *  has to know which branch it is on before it can proceed. */
@@ -904,9 +938,12 @@ export function setTextureDeriveContext(ctx) {
 export const textureDeriveContext = () => _deriveContext;
 /** DS1: a built picture may carry the classic record scale it is to be
  *  sized by (`scale: { width, height }`, TextureFile.getScale's shape) - a
- *  stand-in for a classic sprite stands as big as that sprite does. */
+ *  stand-in for a classic sprite stands as big as that sprite does. And how
+ *  much bigger than its record it is drawn (`quad`, forgeLayers.js recordCanvas),
+ *  which the renderer reads off the upload. */
 const withRecordScale = (c32, picture) => {
   if (picture?.scale) c32.recordScale = picture.scale;
+  if (picture?.quad) c32.quad = picture.quad;
   return c32;
 };
 /** An entry's picture in the port's color32 contract - a vendored PNG
@@ -931,6 +968,13 @@ async function entryColor32(entry, decode, derive = null) {
   }
   return pictureColor32(entry, decode, derive);
 }
+/** A picture as its entry wears it: a render (`look`) snapped to the player's palette as a classic sprite was, a
+ *  painted one grained first (`grain`), each record its own grain. */
+function looked(entry, picture) {
+  if (!entry.look || !picture) return picture;
+  return dfLook(picture, entry.grain ? lookSeed(entry.archive, entry.record) : 0, entry.grain);
+}
+
 /** One entry's own picture in the port's color32 contract. A built one reads the pipeline's classic art, else `derive`'s
  *  where a reader outside a game hands one (the Replacements pane, before any pipeline is up). */
 async function pictureColor32(entry, decode, derive = null) {
@@ -938,7 +982,7 @@ async function pictureColor32(entry, decode, derive = null) {
     const context = _deriveContext ?? derive;
     if (!context) throw new Error(`${entry.fileName}: derived from classic art and no pipeline is up to read it`);
     const picture = await entry.build(context);
-    return picture ? withRecordScale(toColor32(picture), picture) : null;
+    return picture ? withRecordScale(toColor32(looked(entry, picture)), picture) : null;
   }
   if (entry.image) {
     // DFMOD1: a bundle's texture, decoded in its worker, top-down like a PNG
@@ -957,16 +1001,36 @@ async function pictureColor32(entry, decode, derive = null) {
   }
   const bytes = await (entry.load ?? _load)(entry.fileName);
   if (!bytes || !bytes.byteLength) return null;
-  const c32 = toColor32(await decode(bytes));
+  let picture = await decode(bytes);
+  if (entry.placed) {
+    // drawn whole at its own place, as a paperdoll xml's <rect> is
+    const at = pngOffset(bytes);
+    entry.rect = at && picture ? { x: at.x, y: at.y, width: picture.width, height: picture.height } : null;
+  }
+  if (entry.tint) picture = entry.tint(picture); // laid on before the snap: a forge doll's dye
+  const c32 = withRecordScale(toColor32(looked(entry, picture)), entry);
   // The player's bigger picture stands as big as the original it replaces (a stand-in measures its records by `box`)
   if (entry.box && (entry.box.width !== c32.width || entry.box.height !== c32.height)) c32.box = { ...entry.box };
   return c32;
 }
 
-/** The browser decode. Injectable because node has none of this, and
- *  the pins drive the cache rather than the DOM. */
+/** The picture type the bytes' signature names: a PNG, a WebP (RIFF, then WEBP) or a JPEG; a PNG when they name none.
+ *  The decode labels its Blob with it, so no browser has to guess (a production build ships the forge's strips as WebP).
+ *  @param {ArrayBuffer | ArrayBufferView} bytes */
+export function pictureType(bytes) {
+  const b = ArrayBuffer.isView(bytes)
+    ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+    : new Uint8Array(bytes);
+  const at = (i, sig) => b.length >= i + sig.length && sig.every((byte, k) => b[i + k] === byte);
+  if (at(0, [0x52, 0x49, 0x46, 0x46]) && at(8, [0x57, 0x45, 0x42, 0x50])) return 'image/webp';
+  if (at(0, [0xff, 0xd8, 0xff])) return 'image/jpeg';
+  return 'image/png';
+}
+
+/** The browser decode of a PNG, or of a WebP or JPEG by its signature (pictureType). Injectable because node has none
+ *  of this, and the pins drive the cache rather than the DOM. */
 export async function decodePng(bytes) {
-  const blob = new Blob([bytes], { type: 'image/png' });
+  const blob = new Blob([bytes], { type: pictureType(bytes) });
   const bmp = await createImageBitmap(blob);
   const canvas = new OffscreenCanvas(bmp.width, bmp.height);
   // FIELD 2026-09-27 (a player's console: "Canvas2D: Multiple readback operations using getImageData are faster with
@@ -1151,6 +1215,32 @@ export async function pictureBelowPlayer(
     console.warn(`[texture] ${entry.fileName} would not decode for the Replacements pane:`, e?.message ?? e);
     return null;
   }
+}
+
+/**
+ * The placeholder an upload draws for a readOnly frame whose picture the GPU held alone and has let go: it asks the
+ * decode again (pendingPicture). Null for any other frame. A frame over a real archive's record needs it too, or the
+ * classic record would be uploaded under its key for good. @param {number} archive @param {number} record
+ */
+export function letGoTexture(archive, record, frame = 0) {
+  const key = textureKey(archive, record, frame);
+  const e = liveEntry(key);
+  return e?.readOnly && releasedFrom(key, e) ? pendingPicture(archive, record, frame) : null;
+}
+
+/** Let go of the CPU copies of `archive`'s readOnly pictures now, as their upload would: a picture asked again is
+ *  decoded again (pendingPicture). Answers how many went. @param {number} archive */
+export function releaseVendorArchive(archive) {
+  let n = 0;
+  for (const [key, e] of _vendor) {
+    if (e.archive !== Number(archive) || !e.readOnly || liveEntry(key) !== e) continue;
+    const pic = decodedFrom(key, e);
+    if (pic) {
+      release(key, e, pic);
+      n++;
+    }
+  }
+  return n;
 }
 
 export const decodedTextureCount = () => _decoded.size;

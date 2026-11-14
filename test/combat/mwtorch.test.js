@@ -320,5 +320,7 @@ test('MW-D51/52 pins: the rig hands the lit light over per frame and at the buil
   const menu = rd('src/ui/enhanced/enhancedMenu.js');
   assert.doesNotMatch(menu, /\['Torch', armState\.torch/, 'MWA4: the carried light left the card with the per-piece readout - status() still carries it');
   const peers = rd('src/net/peer/peerBodies.js');
-  assert.doesNotMatch(peers, /torch:/, 'a peer’s look carries no light on the wire yet - recorded, not faked');
+  // a peer's look carries the torch held in the hand, for the forge's dress (playerTorch.js peerTorchInHand) - never a light
+  assert.match(peers, /\.\.\.\(peerTorchInHand\(shown\) \? \{ torch: true \} : \{\}\)/, 'the torch in hand, for the dress');
+  assert.equal((peers.match(/torch:/g) ?? []).length, 1, 'nothing else of a light on a peer’s look');
 });

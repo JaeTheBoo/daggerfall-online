@@ -56,8 +56,8 @@
   {
     "name": "SPELLHAND-hand-side-unmirrored",
     "file": "src/combat/twoHands/spellHand.js",
-    "old": "  renderer.drawScreenQuad(\n    rec.tex,\n    { ...r, y: r.y + guardDrop(guard, r.h) },\n    side === 'right' ? RIGHT_HAND_UV : undefined,\n    tint ?? undefined,\n  );",
-    "new": "  renderer.drawScreenQuad(rec.tex, { ...r, y: r.y + guardDrop(guard, r.h) }, undefined, tint ?? undefined);",
+    "old": "      side === 'right' ? RIGHT_HAND_UV : undefined,\n      tint ?? undefined,\n",
+    "new": "      undefined,\n      tint ?? undefined,\n",
     "tests": [
       "test/combat/spellhand.test.js"
     ]

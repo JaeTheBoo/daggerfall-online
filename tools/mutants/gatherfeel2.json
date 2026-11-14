@@ -351,15 +351,6 @@
     ]
   },
   {
-    "name": "GF2-VEINCRACKS-breaking-a-vein-that-stands",
-    "file": "src/scenes/gatherHost.js",
-    "old": "    shed(a, k, chunksFor(done && a.fell === true, b.clean));\n",
-    "new": "    shed(a, k, chunksFor(done, b.clean));\n",
-    "tests": [
-      "test/systems/gf2_veincracks.test.js"
-    ]
-  },
-  {
     "name": "GF2-VEINCRACKS-the-chunks-never-moved",
     "file": "src/scenes/gatherHost.js",
     "old": "      deps.renderer.moveBillboardBatch?.(bu.batch, centers);\n",
@@ -939,7 +930,7 @@
   {
     "name": "GF2-PEERACTS-the-sprite-never-kneels",
     "file": "src/net/remotePlayers.js",
-    "old": "peerKneeling(shown) && !moving && !bundle.mobileUnit.isPlayingOneShot() ? bundle.mobileUnit.heldPose('hurt', -1, yaw, f, viewer) : stepped;",
+    "old": "kneeling ? bundle.mobileUnit.heldPose('hurt', -1, yaw, f, viewer) : stepped;",
     "new": "stepped;",
     "tests": [
       "test/systems/gf2_peeracts.test.js"
@@ -948,8 +939,8 @@
   {
     "name": "GF2-PEERACTS-the-kneel-over-a-one-shot",
     "file": "src/net/remotePlayers.js",
-    "old": "peerKneeling(shown) && !moving && !bundle.mobileUnit.isPlayingOneShot() ?",
-    "new": "peerKneeling(shown) && !moving ?",
+    "old": "const kneeling = peerKneeling(shown) && !moving && !bundle.mobileUnit.isPlayingOneShot();",
+    "new": "const kneeling = peerKneeling(shown) && !moving;",
     "tests": [
       "test/systems/gf2_peeracts.test.js"
     ]

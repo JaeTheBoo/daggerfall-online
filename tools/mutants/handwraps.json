@@ -222,12 +222,12 @@
   {
     "name": "HANDWRAPS-arcane-everywhere",
     "file": "src/systems/weaponGlow.js",
-    "old": "export const spriteGlow = (item, opts) => specOf(item, isHandWraps(item), opts?.on, opts?.ladder);",
+    "old": "export const spriteGlow = (item, opts) => specOf(item, isHandWraps(item) || !!opts?.arcane, opts?.on, opts?.ladder);",
     "new": "export const spriteGlow = (item, opts) => specOf(item, true, opts?.on, opts?.ladder);",
     "tests": [
       "test/combat/handwraps.test.js"
     ],
-    "note": "a blade's outline over its magic sheet"
+    "note": "an outline on every enchanted piece the rig did not ask the arcane look of"
   },
   {
     "name": "HANDWRAPS-keyed-weapon",
