@@ -49,6 +49,9 @@ front door (and a door a Lock spell locked), `src/scenes/dungeonContext.js` at a
 crate. A lock of 20 or more stays magically held, as DFU's. An opened dungeon door goes out on the shared change seam, so
 peers see it open.
 
+In a room the game server runs, a front door opened is told up as a `deed` frame, with the picks it snapped. The
+server counts Lockpicking for it once a door (`game-server/src/seatDeeds.js`). Which door it was is the page's word.
+
 ## Rules
 
 - A lock needs a Lockpick, and a snapped pick is spent (the owner).

@@ -43,6 +43,8 @@ import { TalkWindow } from '../ui/talkWindow.js';
 import { hudScale } from '../ui/hud/hud.js';
 import { hudRenderEnabled } from '../ui/hud/hudShortcuts.js';   // AUDIT 64 F37: DaggerfallHUD's Draw override covers popupText too
 import { setMidScreenText, midScreenText } from '../ui/midScreenText.js';   // AUDIT 64 F34: the HUD's OTHER text surface, and its notebook tail
+import { deedServed, askPocket, tellDeed } from '../systems/deedDoor.js';
+import { deedMarkOf } from '../net/gsDeedLaw.js';
 import { overlayAction, actionsOf, isTextEntryTarget, isDomControlTarget, isDomFocusWalk } from '../ui/input.js';   // AUDIT 58: the mode keys read the registry, not e.code; CG2: a DOM field's key is the field's
 import { makeWindowStack, pauseWhileOpen, hidesHud } from '../ui/windowStack.js';   // ROAD-B B1: UserInterfaceManager's stack, under this host's one slot; ROAD-tail: and its PAUSE
 import { hudFade } from '../ui/fadeLayer.js';   // D4: PushWindow's ClearFade
@@ -796,6 +798,29 @@ export function createTownTalk({ renderer, canvas, fetchBytes, playerEntity, reg
     return true;
   }
 
+  /** A pocket picked, shown: the server's roll where it gave one (`told`), else the page's own. */
+  function pocketShown(target, told) {
+    const crimeWas = playerEntity.crimeCommitted;   // AUDIT LW-II-2 C15: the flag standing before the hand went in
+    const r = pickpocket(playerEntity, {
+      rolls,
+      told,
+      nothingText: () => randomPooledText(FOUND_NOTHING_VALUABLE_TEXT_ID, 'You found nothing valuable.'),   // F046: GetRandomText(8999)
+    });
+    // ROAD-D D10: the box swap the header pended. Pickpocket
+    // (PlayerActivate.cs:1611-1660) raises a MESSAGE BOX for both
+    // success arms - the pinched purse (:1630) and the 8999
+    // nothing-valuable record (:1645) - and leaves only the failure
+    // on the HUD (`PopupMessage`, :1650), which is right: the
+    // failure is the arm that spawns the watch behind it.
+    if (r.modal) showOverlay(new ActionTextBox(String(r.message).split('\n')));
+    else hud.add(r.message);
+    // G1: the caught pickpocket IS the crime - SpawnCityGuards(true). LW3: a resident of the living world remembers the
+    // hand in their purse (their regard of the player); on the road - no town, no watch - that is all that comes of it:
+    // AUDIT LW-II-2 C15, the flag the pickpocket set (talk.js: no target, a crime) put back as it stood - the road's door
+    // cleared it, and a crime standing before it with it
+    if (!r.success) { livingTalk?.caught?.(target.person); if (!target.person?.living?.town?.roadside) onCrime?.(); else playerEntity.crimeCommitted = crimeWas; }
+  }
+
   function activate(target, dist) {
     if (getInteractionMode() === 'steal') {
       // PlayerActivate: pickpocket once per person, 3.2 max - and
@@ -804,24 +829,13 @@ export function createTownTalk({ renderer, canvas, fetchBytes, playerEntity, reg
       if (target.person.pickpocketAttempted) return;
       if (dist > PICKPOCKET_DISTANCE) { setMidScreenText(tooFarAwayText()); return; }   // AUDIT 64 F34: :790, the same surface
       target.person.pickpocketAttempted = true;
-      const crimeWas = playerEntity.crimeCommitted;   // AUDIT LW-II-2 C15: the flag standing before the hand went in
-      const r = pickpocket(playerEntity, {
-        rolls,
-        nothingText: () => randomPooledText(FOUND_NOTHING_VALUABLE_TEXT_ID, 'You found nothing valuable.'),   // F046: GetRandomText(8999)
-      });
-      // ROAD-D D10: the box swap the header pended. Pickpocket
-      // (PlayerActivate.cs:1611-1660) raises a MESSAGE BOX for both
-      // success arms - the pinched purse (:1630) and the 8999
-      // nothing-valuable record (:1645) - and leaves only the failure
-      // on the HUD (`PopupMessage`, :1650), which is right: the
-      // failure is the arm that spawns the watch behind it.
-      if (r.modal) showOverlay(new ActionTextBox(String(r.message).split('\n')));
-      else hud.add(r.message);
-      // G1: the caught pickpocket IS the crime - SpawnCityGuards(true). LW3: a resident of the living world remembers the
-      // hand in their purse (their regard of the player); on the road - no town, no watch - that is all that comes of it:
-      // AUDIT LW-II-2 C15, the flag the pickpocket set (talk.js: no target, a crime) put back as it stood - the road's door
-      // cleared it, and a crime standing before it with it
-      if (!r.success) { livingTalk?.caught?.(target.person); if (!target.person?.living?.town?.roadside) onCrime?.(); else playerEntity.crimeCommitted = crimeWas; }
+      // where the game server runs the street it rolls the pocket and counts the skill (systems/deedDoor.js): the
+      // page shows its roll, and shows nothing when no roll comes
+      if (deedServed()) {
+        void askPocket({ person: target.person }).then((told) => told && pocketShown(target, told));
+        return;
+      }
+      pocketShown(target, null);
       return;
     }
     // Info / Grab / Talk all talk to a mobile NPC (DFU verbatim)
@@ -971,6 +985,7 @@ export function createTownTalk({ renderer, canvas, fetchBytes, playerEntity, reg
     if (portrait) setNpcPortrait(portrait.archive, portrait.record, { picture: portrait.head ? (renderer) => npcHeadImage(portrait.head, { renderer }) : null });   // PORTRAIT3D
     else clearNpcPortrait();
     _talkSeed = npcSeed;   // F043: whoever we are talking to now
+    _talkConv += 1;
     // V4: GetSuppressTalk (LycanthropyEffect.cs:423-437) - every
     // conversation door lands here (B7's one-opener law), so the
     // transformed refusal gates them all at once.
@@ -1139,6 +1154,9 @@ export function createTownTalk({ renderer, canvas, fetchBytes, playerEntity, reg
   // was spoken to last. openTalkWindow is the one door both paths
   // come through, and both already hand it the seed.
   let _talkSeed = 0;
+  // the conversation's number the game server counts a tone's first question by: from a page-life start, so a reload
+  // names no conversation of the page before it
+  let _talkConv = Math.floor(Math.random() * 2 ** 30);
 
   /** GetReactionToPlayer_0_1_2 (:632-690) for the CURRENT tone and
    *  question. TK-iii's pipeline owns the gate that decides WHEN this
@@ -1171,7 +1189,11 @@ export function createTownTalk({ renderer, canvas, fetchBytes, playerEntity, reg
         : tone === 2 ? skillValue(playerEntity, SKILLS.Streetwise) : 0,
       session: engine()?.session?.toneReactionForTalkSession ?? toneSession,
       rolls,
-      onTally: (sk) => tallySkill(playerEntity, SKILLS[sk], 1),
+      // where the game server runs the room it counts the tone's first question of the conversation too (deedDoor.js)
+      onTally: (sk) => {
+        tallySkill(playerEntity, SKILLS[sk], 1);
+        tellDeed({ k: 'tk', m: deedMarkOf(`s${_talkSeed}`), c: _talkConv, o: sk === 'Etiquette' ? 0 : 2 });
+      },
     });
   }
 

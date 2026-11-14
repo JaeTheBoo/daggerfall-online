@@ -342,7 +342,7 @@ export function getReactionToPlayer(faction, player) {
  *  rolls: Math.random-compatible (Random.Range + Dice100). */
 export function pickpocket(
   player,
-  { target = null, rolls = Math.random, nothingText = () => 'You found nothing valuable.' } = {},
+  { target = null, rolls = Math.random, nothingText = () => 'You found nothing valuable.', told = null } = {},
 ) {
   tallySkill(player, SKILLS.Pickpocket, 1);
   const chance = calculatePickpocketingChance(
@@ -350,10 +350,11 @@ export function pickpocket(
     player.level,
     target ? (target.level ?? 0) : null,
   );
-  if (dice100(chance, rolls())) {
-    if (!dice100(33, rolls())) {
+  // `told` `{ ok, g }`: the game server's roll of this pocket (game-server/src/seatDeeds.js), and no die of the page's
+  if (told ? told.ok : dice100(chance, rolls())) {
+    if (told ? told.g > 0 : !dice100(33, rolls())) {
       // Dice100.FailedRoll(33)
-      const gold = Math.floor(rolls() * 6) + 1; // Random.Range(0,6) + 1
+      const gold = told ? told.g : Math.floor(rolls() * 6) + 1; // Random.Range(0,6) + 1
       addGoldPieces(player, gold, 'pick'); // E4: `player.GoldPieces += pinchedGoldPieces` (:1628)
       // CG2: PlayerActivate.cs:1641's TallyCrimeGuildRequirements(true,
       // 1) - the pinched purse counts toward the Thieves Guild's ten.

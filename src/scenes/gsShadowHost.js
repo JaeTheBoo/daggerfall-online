@@ -29,6 +29,8 @@ import { gsSheetOf } from '../net/gsSheet.js';
 import { playerEntity, setStaffListener, staffPowers } from '../characters/playerEntity.js';
 import { askCheckpoint } from '../systems/online/onlineCheckpointClock.js';
 import { setPracticeFree, setPracticeRoom } from '../systems/practiceDoor.js';
+import { setDeedDoor, deedHeard, tellDeed } from '../systems/deedDoor.js';
+import { deedMarkOf } from '../net/gsDeedLaw.js';
 
 export const SEND_MS = 50;
 export const RETRY_MS = 3000;
@@ -172,6 +174,9 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
     const frame = pickFrameOf(key, snaps);
     if (frame) send(frame);
   });
+  // a pocket, a question's tone, a plea and a front door go up where the server runs the room (seatDeeds.js)
+  setDeedDoor({ live: () => open && foes.live, send });
+  onLockOpened(({ key, snaps }) => String(key).startsWith('front:') && tellDeed({ k: 'dr', m: deedMarkOf(String(key).slice(6)), sn: Math.max(0, Math.trunc(Number(snaps)) || 0) }));
 
   /** Door and platform records up to the server, as many frames as they need. */
   const sendActs = (records) => {
@@ -286,6 +291,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
         else if (frame.t === 'calm') foes.calm(frame);
         else if (frame.t === 'worn') wear.worn(frame);
         else if (frame.t === 'kit') wear.kit(frame);
+        else if (frame.t === 'deed') deedHeard(frame);
         else if (frame.t === 'flag') log(`[gs] flagged: ${frame.why} ${frame.metres} m at ${frame.at.join(', ')}`);
         // a record read after the welcome: the body runs on its stats from now (game-server/src/seatUnread.js)
         else if (frame.t === 'stats') held = frame.stats ?? held;

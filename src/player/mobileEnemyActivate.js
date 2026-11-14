@@ -59,6 +59,7 @@ import { PLAYER_TARGET, resetAllyTeamOnPlayerAttack } from '../characters/enemy/
 import { enemyDisplayName } from '../characters/enemy/enemyBasics.js';
 import { properName } from '../systems/champions.js'; // AUDIT WB12d (D2): a foe with a name of its own
 import { pickpocket } from '../systems/talk/talk.js';
+import { deedServed, askPocket } from '../systems/deedDoor.js';
 import { localizedText, getLocalizedEnemyName } from '../systems/textManager.js'; // L10N3d: DFU's Internal_Strings, read in the player's language; L10N3e: and the enemy's name
 import { sparedByPlayer } from '../combat/friendlyFire.js'; // AUDIT NAV2 F54: the player's own hands - and a town's defenders - are no mark
 
@@ -200,7 +201,17 @@ export function activateMobileEnemy(
     return true;
   } // :834 - the mid-screen refusal
   entity.pickpocketAttempted = true; // :837
-  const r = pickpocket(player, { target: entity, rolls, nothingText }); // :838 -> :1611
+  // a foe the game server holds has its pocket rolled there (systems/deedDoor.js): the page shows the server's roll
+  const held = foe._encId ?? foe._gs; // the room's number for a foe among its encounters, as a served blow names it
+  if (deedServed() && Number.isInteger(held)) {
+    void askPocket({ foe: held, xs: true }).then((told) => told && pocketTail(foe, pickpocket(player, { target: entity, rolls, nothingText, told }), { modal, hud, makeEnemiesHostile, playerFeet }));
+    return true;
+  }
+  return pocketTail(foe, pickpocket(player, { target: entity, rolls, nothingText }), { modal, hud, makeEnemiesHostile, playerFeet }); // :838 -> :1611
+}
+
+/** What a pocket picked from foe `foe` comes to (`r`, talk.js pickpocket): the line, and a failure's turn on the player. */
+function pocketTail(foe, r, { modal, hud, makeEnemiesHostile, playerFeet }) {
   if (r.modal) modal?.(r.message);
   else hud?.(r.message);
   if (!r.success) {
