@@ -124,6 +124,10 @@ export function carryOut(/** @type {any} */ c, origin = performance.timeOrigin) 
     stood: c.stood ?? undefined,
     // and the buffs it took (seatBuffs.js), the same way
     buffs: c.buffs?.length ? c.buffs : undefined,
+    // its count, what a foe's spell left on it and its timed guards (vitalsCarry.js): plain data on the wall clock
+    vit: c.vit ?? undefined,
+    holds: c.holds?.length ? c.holds : undefined,
+    timed: c.timed ?? undefined,
     tally: { skillUseFrac: t.skillUseFrac ? [...t.skillUseFrac] : undefined, _pupilFrac: t._pupilFrac ? [...t._pupilFrac] : undefined, _skillChallenge: ch ? { tier: ch.tier, at: moved(ch.at, origin) } : undefined, _skillSpam: spamMoved(t._skillSpam, origin) },
   };
 }
@@ -141,6 +145,9 @@ export function carryIn(/** @type {any} */ d, origin = performance.timeOrigin) {
   c.wards = Array.isArray(d.wards) ? d.wards : null;
   if (d.stood && typeof d.stood === 'object' && !Array.isArray(d.stood)) c.stood = d.stood;
   c.buffs = Array.isArray(d.buffs) ? d.buffs : null;
+  c.vit = d.vit && typeof d.vit === 'object' ? d.vit : null;
+  c.holds = Array.isArray(d.holds) ? d.holds : null;
+  c.timed = d.timed && typeof d.timed === 'object' ? d.timed : null;
   const t = d.tally ?? {};
   if (t.skillUseFrac) c.tally.skillUseFrac = [...t.skillUseFrac];
   if (t._pupilFrac) c.tally._pupilFrac = [...t._pupilFrac];

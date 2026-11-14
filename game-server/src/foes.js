@@ -377,6 +377,8 @@ export class RoomFoes {
     for (const seat of players.values()) if (seat.shadow?.anchored && seat.shadow.motor && !this.vitals.out(seat)) bodies.push({ seat, feet: seat.shadow.motor.pos, height: seat.shadow.motor.height });
     // The bodies are kept in a room with no foe as well: a gift to a mate is credited by where each seat stands.
     this.bodies = bodies;
+    // what lingers on a seat runs its rounds where no foe stands too: a hold it brought out of a dungeon ends on time
+    if (!this.foes.length && !this.rest.size) this.spells.magic?.step(nowMs);
     if (!this.foes.length && !this.rest.size) return;
     this._respawn(nowMs);
     const minute = realmMinute(this.wallMs());

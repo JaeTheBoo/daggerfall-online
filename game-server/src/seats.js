@@ -25,6 +25,7 @@ import { picksOf, pickCount } from './seatPicks.js';
 import { welcomeFailed } from './threadFaults.js';
 import { answerOut } from './seatOut.js';
 import { openPassGate, holdUnpassed } from './seatPassGate.js';
+import { parkVitals } from './vitalsCarry.js';
 
 export const CLOSE_BAD_HELLO = 4001;
 export const CLOSE_BAD_FRAME = 4002;
@@ -366,6 +367,8 @@ export function seatLeave(rooms, seat, nowMs, log) {
   foes?.ledLeft(seat, (rooms.get(seat.roomKey)?.players.size ?? 0) <= 1);
   // the wards the server judged on the seat go with its character to the room it sits in next
   foes?.spells?.magic?.park(seat, foes.wallMs());
+  // and so does its count: health, pools, death, what a foe's spell left on it and its timed guards (vitalsCarry.js)
+  if (foes) parkVitals(foes, seat, foes.wallMs(), nowMs);
   rooms.leave(seat.roomKey, seat, nowMs);
   sendUses(seat, nowMs, true);
   seatLeft(seat);

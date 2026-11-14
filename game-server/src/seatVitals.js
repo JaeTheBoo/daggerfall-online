@@ -24,6 +24,7 @@ import { ALLY_RANGE_REACH } from '../../src/systems/allyCast.js';
 import { take } from './bucket.js';
 import { guardBookOf, guardState, struck, allow, shieldRaised, wardRaised } from './seatGuards.js';
 import { tellDeath } from './seatEvents.js';
+import { takeVitals } from './vitalsCarry.js';
 
 /** GS_VITALS: `measure` counts and logs, `enforce` cuts, calls deaths and seats a client that reports nothing without foes. */
 export const VITALS_MODES = Object.freeze(['measure', 'enforce']);
@@ -205,6 +206,8 @@ export class RoomVitals {
       // it may still lie dead on its page: its first report says, and until then it is the same death
       L.rejoined = true;
     } else this._restFor(L, seat, nowMs - L.heardMs, nowMs);
+    // the count its character carried from the room it left goes on here, whatever this room remembered (vitalsCarry.js)
+    takeVitals(this, seat, L, nowMs);
     L.heardMs = nowMs;
     return true;
   }
