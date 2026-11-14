@@ -8590,7 +8590,32 @@
   ]
  },
  "gunrun": {
-  "dae74c99e4c9": []
+  "dae74c99e4c9": [
+   "anticlere_surcoat_plated",
+   "casual_cloak_hooded_plated",
+   "crossbow_elven",
+   "face",
+   "formal_cloak_hooded_plated",
+   "kimono",
+   "long_skirt",
+   "mage_robes_plated",
+   "mage_top",
+   "pauldrons",
+   "plain_robes_hooded",
+   "priest_robes_plated",
+   "sheath_bow_short_iron",
+   "sheath_crossbow_iron_kite",
+   "sheath_crossbow_mithril_round",
+   "sheath_crossbow_steel",
+   "sheath_dagger_ebony",
+   "sheath_pistolet_gilded",
+   "sheath_staff_orcish",
+   "shirt_long_long_hem",
+   "short_skirt_plated",
+   "slung_shield_buckler_orcish",
+   "slung_shield_round_elven",
+   "slung_shield_tower_mithril"
+  ]
  },
  "gunshot": {
   "b4bc1bf069fc": [
@@ -16557,7 +16582,23 @@
   ]
  },
  "pistolrun": {
-  "c8cb06555b83": []
+  "c8cb06555b83": [
+   "face",
+   "pauldrons",
+   "scabbard_dagger_dwarven_l",
+   "scabbard_dagger_iron_l",
+   "scabbard_pistolet_l",
+   "sheath_bow_short_iron",
+   "sheath_crossbow_iron_kite",
+   "sheath_crossbow_mithril_round",
+   "sheath_crossbow_steel",
+   "sheath_dagger_ebony",
+   "sheath_pistolet_gilded",
+   "sheath_staff_orcish",
+   "slung_shield_buckler_orcish",
+   "slung_shield_round_elven",
+   "slung_shield_tower_mithril"
+  ]
  },
  "pistolshot": {
   "6fc7b2d3b303": [
