@@ -33,3 +33,23 @@ export function eventTagAwaited(f) {
   waited.add(f);
   return true;
 }
+
+/** How long a world event's foe of mine stands on its last health here, waiting for the server to hold it. */
+export const EVENT_HOLD_WAIT_MS = 3_000;
+/** When each such foe was first kept from dying, since the server last held it. */
+const keptSince = new WeakMap();
+
+/**
+ * Whether a world event's foe is kept from dying on this page. The server counts an event's kills by the foes it
+ * holds, so one that fell here before its hold, or in the gap while it is asked for again, would count for nobody.
+ * `soon` says the server is to hold it: asked, or to be asked at the next report. A foe that waited
+ * EVENT_HOLD_WAIT_MS, or one the server refused, is the page's to kill.
+ */
+export function eventHoldKept(f, soon, nowMs) {
+  if (!soon || !eventTagOf(f)) return false;
+  if (!keptSince.has(f)) keptSince.set(f, nowMs);
+  return nowMs - keptSince.get(f) < EVENT_HOLD_WAIT_MS;
+}
+
+/** The server holds the foe: a later gap waits afresh. */
+export const eventHoldMet = (f) => void keptSince.delete(f);

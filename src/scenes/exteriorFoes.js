@@ -1066,6 +1066,8 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
       // RVN10 (bible/12-Enhanced-AI/Feud-Arc.md 21.1): and whose blow it was that knocked him down (a later blow on the
       // body down is nobody's felling) - the layer hands it on, a felling's striker
       if (f.companion != null) { f.entity.health = 1; if (!f._knockedOut) f._knockedBy = striker; f._knockedOut = true; return; }
+      // a world event's foe waits for the server's hold before it can die (gsEventTag.js): its death is the server's to count
+      if (_led?.eventKept?.(f)) { f.entity.health = 1; return; }
       // REVENANT-FATE: one of the player's revenants beaten is never killed outright - it YIELDS (whoever struck: the
       // revenant is the player's own), its fate the player's; MY kill (a Disintegrate's whole) passes its stand and will
       // and still kneels it (RVN-OWNERS-CHOICE, RVN-OWN-KNEEL: anyone else's is a killing blow like any - ownersWholeKill)

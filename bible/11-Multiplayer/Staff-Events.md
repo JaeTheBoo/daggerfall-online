@@ -47,6 +47,16 @@ and that the boss stood; a monster's death moves the meter and its killer's coun
 server's own mark, on the health staff typed where they typed one. One account stands at most `EVENT_STANDING_MAX` of
 an event's foes, apart from its other foes (`game-server/src/restEncounters.js`).
 
+**A kill kept until its cell takes it** (`server/src/characterHome.js` `gsEvDoor`). A cell that does not take the
+kills it is handed is tried once more. Then the door answers that character's home as failed, so the game server
+keeps the kill in its feed and sends it again after its wait. The home applies nothing twice, and the ledger counts
+each kill once by its sequence. Until the cell takes it, the character's later events wait behind it.
+
+**A foe kept alive until it is held** (`src/scenes/gsEventTag.js` `eventHoldKept`). Where the game server holds
+foes, an event's own foe does not die on its page before the server holds it: before its first ask, while the ask
+is on its way, and in the gap after a new tag or a promotion lets it go. It stands on 1 health for at most
+`EVENT_HOLD_WAIT_MS`. A foe the server refused, or one that waited that long, is the page's to kill.
+
 **The game** (`src/systems/staffEvents.js`, `src/systems/raidingParties.js`). Each event runs as a raid of its own
 (key `s.<id>`): one player in the place runs it and stands its monsters, and the rest stand them as puppets. A town's
 event runs while the player is outdoors in its rect; an area's while on its pixel. Monsters come in packs of 3-5 mixed
