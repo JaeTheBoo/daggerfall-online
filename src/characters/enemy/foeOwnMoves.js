@@ -37,11 +37,11 @@ export const OWN_STRIKE = Object.freeze({ thrust: 3, chop: 3, swing2h: 3 });
  */
 export function ownAttackFrame(seq, iter, attack) {
   const all = seq ?? [];
-  const marks = all.reduce((n, f) => n + (f === -1 ? 1 : 0), 0);
+  const marks = all.reduce((n, step) => n + (step === -1 ? 1 : 0), 0);
   if (marks !== 1) return null;
-  const shown = all.filter((f) => f !== -1).length;
+  const shown = all.filter((step) => step !== -1).length;
   const blow = all.indexOf(-1);   // the frames shown before the blow; the next one is shown as it lands
-  const seen = Math.max(0, all.slice(0, Math.max(1, iter)).filter((f) => f !== -1).length - 1);
+  const seen = Math.max(0, all.slice(0, Math.max(1, iter)).filter((step) => step !== -1).length - 1);
   const strike = OWN_STRIKE[attack], last = OWN_ATTACKS[attack] - 1;
   if (seen <= blow) return blow > 0 ? Math.round((seen / blow) * strike) : strike;
   const after = Math.max(1, shown - 1 - blow);
@@ -79,7 +79,7 @@ function ownTexture(archive) {
  *  run: a gun's reload follows its class moves where a class look's run stands. @param {any} tex @param {string} move
  *  @param {number} base */
 const holds = (tex, move, base) => tex.recordCount > FORGE_MOVES[/** @type {'death'} */ (move)] + 4 &&
-  (move !== 'run' || (dressedLookOf(base)?.own?.[FORGE_MOVES.run]?.anim ?? 'run') === 'run');
+  (move !== 'run' || ((rec) => rec?.as ?? rec?.anim ?? 'run')(dressedLookOf(base)?.own?.[FORGE_MOVES.run]) === 'run');
 
 /** Starts `move` once on `mobile` at `now` (ms); a war cry holds the foe still while it plays (MobileUnit ownHoldUntil).
  *  @param {any} mobile @param {'parry' | 'warcry'} move */
