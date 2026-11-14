@@ -50,6 +50,7 @@ const DECLARED = Object.freeze({
   'src/scenes/eliteGates/egFight.js': 'EG-PLAY\'s champion and Court lord - the Warden\'s sprite at 2.5, as the gate\'s court drew him before MWNPC10a; its legion stands in bodies through scenes/gate/gateHost.js, and the Spire\'s own lords are EG13\'s (bible/11-Multiplayer/Elite-Gates.md section 31, EG-PLAY)',
   'src/scenes/gate/gateCaptive.js': 'WB14f\'s captive knight of the Covenant - Daggerfall\'s Knight kneeling bowed in his chains, his hurt frame held, a pose no body lane stands (they walk, swing, flinch and fall), then standing free a minute in the ward\'s gold and gone; nobody strikes him',
   'src/tools/ketchLab.js': 'KETCH-LOOK KL2\'s ?warden - the lab\'s Tonal Warden stood on the bridge as the fight dyes it, one still frame to judge the dye by; the game\'s Warden stands through scenes/ketch/ketchFight.js (a tools page: nothing of it ships)',
+  'src/scenes/testGround/testGroundFigures.js': 'the test ground\'s figures (`?testground`, offline only) - the forge\'s own sprites looped beside the player so a developer can judge them; a body would hide the very picture on trial',
   'src/scenes/wagon/wagonWardenShow.js': 'WARDEN1\'s thrower - a guard of the watch in the city guards\' picture with a wagon riding over its head (Mac: "lift the wagon/horse on top of their sprite"); a body has no lift to stand it in, and the watch\'s own guards stand in bodies (cityGuards.js)',
 });
 
