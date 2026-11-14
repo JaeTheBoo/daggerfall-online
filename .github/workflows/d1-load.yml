@@ -48,62 +48,86 @@ jobs:
         shell: bash
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
       DB_NAME: daggerfall-accounts
       WRANGLER: npx --yes wrangler@4
+      # The input reaches the scripts as ENVIRONMENT, never pasted into them (account-recovery.yml's law); the tool
+      # refuses anything but whole hours.
       HOURS: ${{ inputs.hours }}
+      SORT_BY: ${{ inputs.sort_by }}
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+
+      - name: Refuse to start without a token
+        run: |
+          if [ -z "${CLOUDFLARE_API_TOKEN}" ]; then
+            echo "::error::secrets.CLOUDFLARE_API_TOKEN is not set for this repository - nothing else in this job can work"
+            exit 1
+          fi
+          node tools/d1Load.mjs --sql routes "$HOURS" > /dev/null
+
+      # The deploy's own resolution (account-deploy.yml), read-only: this job never creates a database.
       - name: Resolve the database id into the runner's copy of the config
         run: |
           set -euo pipefail
           id=$($WRANGLER d1 list --json | jq -r --arg n "$DB_NAME" 'map(select(.name == $n)) | .[0].uuid // .[0].id // empty')
+          if [ -z "$id" ]; then
+            echo "::error::there is no database named $DB_NAME"
+            exit 1
+          fi
           echo "::add-mask::$id"
-          sed -i "s|\"resolved-by-account-deploy-workflow\"|\"$id\"|" server-account/wrangler.toml
-      # RANK-CHECK (read only, counts alone - the log is public): why no rank role was given
-      - name: Rank facts from the database
+          toml=server-account/wrangler.toml
+          sentinel='resolved-by-account-deploy-workflow'
+          grep -q "$sentinel" "$toml" || { echo "::error::$toml no longer carries the sentinel"; exit 1; }
+          sed -i "s|\"$sentinel\"|\"$id\"|" "$toml"
+          if grep -q "$sentinel" "$toml"; then
+            echo "::error::the sentinel survived the substitution"
+            exit 1
+          fi
+
+      # D1's own reading. A refusal is a WARNING, never a stop - the metrics below still answer.
+      - name: Read D1's query insights
         working-directory: server-account
         run: |
           set -uo pipefail
-          q() { echo "== $1"; $WRANGLER d1 execute "$DB_NAME" --remote --json --command "$2" 2>&1 | jq -c '.[0].results // .' 2>/dev/null || echo "(refused)"; }
-          q migrations "SELECT name FROM d1_migrations ORDER BY id DESC LIMIT 3"
-          q links "SELECT COUNT(*) AS links FROM discord_links"
-          q linked_hours "SELECT COUNT(*) AS linked, SUM(p.played_s >= 90000) AS linked_past_25h, ROUND(MAX(p.played_s) / 3600.0, 1) AS linked_max_hours, SUM(p.handle IS NULL) AS linked_guests FROM discord_links l JOIN players p ON p.id = l.player_id"
-          q registered_past_25h "SELECT COUNT(*) AS n, ROUND(MAX(played_s) / 3600.0, 1) AS max_hours FROM players WHERE handle IS NOT NULL AND played_s >= 90000"
-          q played_spread "SELECT SUM(played_s > 0) AS any_play, SUM(played_s >= 3600) AS past_1h, SUM(played_s >= 36000) AS past_10h FROM players WHERE handle IS NOT NULL"
-          q tiers "SELECT track, tier, COUNT(*) AS n, SUM(told) AS told, MIN(at) AS first_at, MAX(at) AS last_at FROM rank_tiers GROUP BY track, tier"
-          q linked_tiers "SELECT t.track, t.tier, COUNT(*) AS n FROM rank_tiers t JOIN discord_links l ON l.player_id = t.player_id GROUP BY t.track, t.tier"
-          q roles_given "SELECT track, tier, COUNT(*) AS n, MAX(at) AS last_at FROM rank_roles GROUP BY track, tier"
-          q roles_due "SELECT COUNT(*) AS due FROM rank_tiers t JOIN discord_links l ON l.player_id = t.player_id LEFT JOIN rank_roles r ON r.discord_id = l.discord_id AND r.track = t.track WHERE r.tier IS NULL OR r.tier <> t.tier"
-          q state "SELECT key, value, at FROM discord_state WHERE key LIKE 'rank%' OR key IN ('guild', 'bot')"
-          q count_mark "SELECT key, value FROM rank_state"
-          q tally "SELECT COUNT(*) AS sellers, MAX(points) AS top FROM rank_tally"
-          echo "now: $(date -u +%s)"
-          echo "== the ranks job's next statement, run read-only"
-          $WRANGLER d1 execute "$DB_NAME" --remote --json --command "SELECT COUNT(*) AS untold FROM rank_tiers t JOIN players p ON p.id = t.player_id WHERE t.told = 0" 2>&1 | tail -c 600
-          $WRANGLER d1 execute "$DB_NAME" --remote --json --command "SELECT COUNT(*) AS due FROM (SELECT l.discord_id AS d, t.track AS track, t.tier AS tier, row.tier AS had FROM rank_tiers t JOIN discord_links l ON l.player_id = t.player_id LEFT JOIN rank_roles row ON row.discord_id = l.discord_id AND row.track = t.track WHERE row.tier IS NULL OR row.tier <> t.tier UNION ALL SELECT row.discord_id, row.track, 0, row.tier FROM rank_roles row JOIN discord_links l ON l.discord_id = row.discord_id LEFT JOIN rank_tiers t ON t.player_id = l.player_id AND t.track = row.track WHERE t.tier IS NULL LIMIT 25)" 2>&1 | tail -c 600
-      - name: The clock's jobs
+          # COST-0: only a ranking the choice input offers reaches wrangler (an empty input is time's)
+          case "${SORT_BY:-time}" in
+            time|reads|writes) sort="${SORT_BY:-time}" ;;
+            *) echo "::warning::not a ranking: ${SORT_BY} - the insights are skipped"; exit 0 ;;
+          esac
+          period=1d
+          [ "$HOURS" -gt 24 ] 2>/dev/null && period=7d
+          if out=$($WRANGLER d1 insights "$DB_NAME" --sort-type sum --sort-by "$sort" --limit 30 --timePeriod "$period" --json 2>/tmp/insights.err); then
+            echo "$out" | jq -r --arg p "$period" --arg s "$sort" '"**D1 query insights - the statements ranked by \($s), summed (\($p))**", "",
+              "| total ms | runs | avg ms | avg rows read | total rows read | total rows written | statement |", "|---:|---:|---:|---:|---:|---:|---|",
+              (.[] | "| \(.totalDurationMs // .sumDurationMs // "" | tostring) | \(.numberOfTimesRun // .count // "" | tostring) | \(.avgDurationMs // "" | tostring) | \(.avgRowsRead // "" | tostring) | \(.totalRowsRead // .sumRowsRead // "" | tostring) | \(.totalRowsWritten // .sumRowsWritten // "" | tostring) | `\((.query // "") | gsub("[|`\n]"; " ") | .[0:300])` |"),
+              ""' >> "$GITHUB_STEP_SUMMARY" || echo "::warning::the insights answer was not in the shape expected"
+          else
+            echo "::warning::wrangler d1 insights was refused - $(head -c 400 /tmp/insights.err)"
+          fi
+
+      - name: Read the service's metrics
         run: |
-          set -uo pipefail
+          set -euo pipefail
           acct=$(grep -oP '^account_id\s*=\s*"\K[^"]+' server-account/wrangler.toml)
-          node tools/d1Load.mjs --sql cron "${HOURS:-3}" > "$RUNNER_TEMP/cron.sql"
-          curl -sS --max-time 60 -o "$RUNNER_TEMP/cron.json" -X POST "https://api.cloudflare.com/client/v4/accounts/$acct/analytics_engine/sql" \
-            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" --data-binary "@$RUNNER_TEMP/cron.sql"
-          node tools/d1Load.mjs --table cron "$RUNNER_TEMP/cron.json" || head -c 600 "$RUNNER_TEMP/cron.json"
-      - name: Discord's side
-        run: |
-          set -uo pipefail
-          api() { curl -sS --max-time 20 -H "Authorization: Bot $DISCORD_BOT_TOKEN" -H "User-Agent: DiscordBot (rank-check, 1)" "https://discord.com/api/v10$1"; }
-          chan=$(grep -oP '^DISCORD_MOD_CHANNEL\s*=\s*"\K[^"]+' server-account/wrangler.toml)
-          guild=$(api "/channels/$chan" | jq -r '.guild_id // empty')
-          echo "guild found: ${guild:+yes}"
-          me=$(api "/users/@me" | jq -r '.id // empty')
-          api "/guilds/$guild/roles" > roles.json
-          echo "== rank roles in the server (name, position, members unknown)"
-          jq -c '[.[] | select(.name | test("^(Wayfarer|Pathfinder|Living Legend|Peddler|Trader|Market Magnate)$")) | {name, position, managed}]' roles.json
-          echo "== the bot's highest role position"
-          api "/guilds/$guild/members/$me" | jq -r '.roles[]?' > botroles.txt
-          jq -c --slurpfile r <(jq -R . botroles.txt | jq -s .) '[.[] | select(.id as $i | $r[0] | index($i)) | {name, position, manage_roles: (((.permissions | tonumber) / 268435456 | floor) % 2 == 1), admin: (((.permissions | tonumber) / 8 | floor) % 2 == 1)}]' roles.json
+          echo "**Window: the last ${HOURS:-1} hour(s), to $(date -u +%H:%M) UTC**" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          failed=0
+          for q in $(node tools/d1Load.mjs --names); do
+            node tools/d1Load.mjs --sql "$q" "$HOURS" > "$RUNNER_TEMP/$q.sql"
+            code=$(curl -sS --max-time 60 -o "$RUNNER_TEMP/$q.json" -w '%{http_code}' -X POST \
+              "https://api.cloudflare.com/client/v4/accounts/$acct/analytics_engine/sql" \
+              -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" --data-binary "@$RUNNER_TEMP/$q.sql") || true
+            if [ "${code:-000}" = "200" ] && node tools/d1Load.mjs --table "$q" "$RUNNER_TEMP/$q.json" >> "$GITHUB_STEP_SUMMARY"; then
+              echo "" >> "$GITHUB_STEP_SUMMARY"
+            else
+              failed=1
+              echo "::warning::the $q question was refused (HTTP ${code:-000}) - the token needs Account Analytics: Read"
+              head -c 400 "$RUNNER_TEMP/$q.json" || true
+              echo
+            fi
+          done
+          [ "$failed" = "0" ] || echo "::warning::some readings are missing from the summary - see the warnings above"
