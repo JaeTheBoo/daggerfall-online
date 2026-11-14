@@ -976,10 +976,15 @@ frame. The home adds the seat the relay told, the character and its level, and a
 A piece that arrives in a pack is the character's once the stock gives it up (`server/src/homeStock.js`). Nothing
 is written: a restart stocks every place anew.
 
+**Each character's copy.** A shop's shelf and a stranger's cupboard are rolled once a day on the place's own dice,
+at the asking character's level and gender (`copiedSource`). Each character is handed its own copy of that roll, as
+each page once stocked its own. A piece bought or taken leaves that character's copy alone; nobody else's shelf
+changes. A copy keeps only its counts beside the roll, so a crowded shop stays light.
+
 | Kind | What it is | Whose | Named by |
 |---|---|---|---|
-| `shelf` | a shop's shelf, paid for | everyone's | the day |
-| `house` | a stranger's cupboard, taken | everyone's | the day |
+| `shelf` | a shop's shelf, paid for | each character's copy | the day |
+| `house` | a stranger's cupboard, taken | each character's copy | the day |
 | `guild` | a guild's shelf, paid for | each character's own | the day |
 | `yard` | a town's stable and wagon yard, never sold out | everyone's | the day |
 | `search` | what a search of a crate, a chest or a grave turns up, taken | each character's own | the search's period |

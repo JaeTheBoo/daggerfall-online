@@ -1,7 +1,8 @@
 // The stock of the realm's places (src/net/realm/stockBook.js), kept in memory on the judge's main thread. A list is
-// rolled once, on a judge's thread (stockRolls.js), the first time a home asks for it, and it is the same list for
-// every character until the sky's day ends. A piece leaves a list once, whoever takes it. Nothing is written: a
-// server that starts again stocks every place anew, as a new day does.
+// rolled on a judge's thread (stockRolls.js) the first time a home asks for it, and stands until the sky's day ends.
+// A shop's shelf and a stranger's cupboard are each character's own copy, as each page once stocked its own: one
+// roll of the place at the character's level, and what one character takes leaves every other copy whole. A town's
+// yards never sell out and are everyone's. Nothing is written: a server that starts again stocks every place anew.
 import { TextEncoder } from 'node:util';
 import { skyClassicMinutes } from '../../src/net/skyLaw.js';
 import { stockSourceOk, stockAskOk, stockKey, stockEntry, stockShown, stockTake, stockFloorOf, searchSource, STOCK_ASKS_MAX, STOCK_ROLL_KIND, STOCK_KINDS, SEARCH_PERIOD_MINUTES } from '../../src/net/realm/stockBook.js';
@@ -13,12 +14,18 @@ const DAY_MINUTES = 1440;
  *  the character sits: a dungeon and a cell of the road too. */
 const SEAT_RE = /^(interior|town):[\w.:~-]{1,160}$/;
 const WIDE_SEAT_RE = /^(interior|town|dungeon|world):[\w.:,~-]{1,160}$/;
-/** The most lists one seat keeps: past it the oldest go, as a seat's own do past STOCK_SEATS_MAX. */
-export const STOCK_LISTS_MAX = 4096;
+/** The most lists one seat keeps: past it the oldest go, as a seat's own do past STOCK_SEATS_MAX. A character's copy
+ *  is only its counts beside the roll it copies, so a crowded shop's every shelf for every character fits. */
+export const STOCK_LISTS_MAX = 16384;
 /** A town's two yards, rolled when a piece of theirs is first asked for: the page never asks to see them. */
 const YARDS = Object.freeze([Object.freeze({ k: 'yard', i: 0, bt: 0 }), Object.freeze({ k: 'yard', i: 1, bt: 0 })]);
 const SHAPE = Object.freeze({ status: 400, body: Object.freeze({ ok: false, why: 'shape' }) });
 const encoder = new TextEncoder();
+/** Whether `s` is a list each character has a copy of: neither one character's own roll nor the town's yards. @param {any} s */
+export const copiedSource = (s) => {
+  const kind = /** @type {any} */ (STOCK_KINDS)[s?.k];
+  return !!kind && !kind.own && !kind.town;
+};
 
 /**
  * The stock over `run`, which answers a roll's body on a judge's thread (actPool.js run). `ask(m)` answers one
@@ -43,31 +50,50 @@ export function createStock({ run, clock = Date.now, seatsMax = STOCK_SEATS_MAX 
     return lists;
   };
 
-  /** The list `s` names at `seat` today, rolled if nobody asked for it yet; null when the roll failed. */
-  const listOf = async (/** @type {any} */ m, /** @type {any} */ s, /** @type {number} */ day, /** @type {Map<string, any>} */ lists) => {
-    const id = typeof m.id === 'string' ? m.id : '';
-    // a search's find is named by the period it stands for, as a shelf's is by its day
-    const key = stockKey(m.seat, searchSource(s) ? periodNow() : day, s, id);
-    // a list that is one character's own is nobody else's to take from
-    const owner = /** @type {any} */ (STOCK_KINDS)[s.k]?.own ? id : null;
-    const had = lists.get(key);
+  /** The roll `key` names, kept at `at` with `kept`'s marks: rolled if nobody asked for it yet; null when it failed. */
+  const rolledAt = (/** @type {string} */ at, /** @type {string} */ key, /** @type {any} */ m, /** @type {any} */ s, /** @type {number} */ day, /** @type {Map<string, any>} */ lists, /** @type {any} */ kept) => {
+    const had = lists.get(at);
     if (had) return had.entry ?? had.rolling;
     const rolling = run(encoder.encode(JSON.stringify({ k: STOCK_ROLL_KIND, key, seat: m.seat, day, s, lv: m.lv, g: m.g }))).then(
       (a) => {
         const entry = a?.body?.ok === true && Array.isArray(a.body.items) ? stockEntry(a.body.items, (_, i) => a.body.endless?.[i] === true, (_, i) => a.body.floors?.[i] ?? 0) : null;
         // what the search came to rides the list, for the page to act it out
         if (entry && typeof a.body.o === 'string') /** @type {any} */ (entry).o = a.body.o;
-        if (entry) lists.set(key, { day, entry, owner, paid: s.k !== 'house' && !(/** @type {any} */ (STOCK_KINDS)[s.k]?.free) });
-        else lists.delete(key);
+        if (entry) lists.set(at, { day, entry, ...kept });
+        else lists.delete(at);
         return entry;
       },
       () => {
-        lists.delete(key);
+        lists.delete(at);
         return null;
       },
     );
-    lists.set(key, { day, rolling, owner });
+    lists.set(at, { day, rolling, ...kept });
     return rolling;
+  };
+
+  /** The list `s` names at `seat` today, rolled if nobody asked for it yet; null when the roll failed. */
+  const listOf = async (/** @type {any} */ m, /** @type {any} */ s, /** @type {number} */ day, /** @type {Map<string, any>} */ lists) => {
+    const id = typeof m.id === 'string' ? m.id : '';
+    // a search's find is named by the period it stands for, as a shelf's is by its day
+    const key = stockKey(m.seat, searchSource(s) ? periodNow() : day, s, id);
+    const paid = s.k !== 'house' && !(/** @type {any} */ (STOCK_KINDS)[s.k]?.free);
+    // a list that is one character's own is nobody else's to take from
+    if (!copiedSource(s)) return rolledAt(key, key, m, s, day, lists, { owner: /** @type {any} */ (STOCK_KINDS)[s.k]?.own ? id : null, paid });
+    const own = `${key}|@${id}`;
+    const had = lists.get(own);
+    if (had) return had.entry;
+    // the place's roll on its own dice, at this character's level and gender: alike for each character alike
+    const lv = Number.isSafeInteger(m.lv) && m.lv >= 1 ? m.lv : 1;
+    const g = m.g === 'female' ? 'female' : 'male';
+    const entry = await rolledAt(`${key}|${lv}|${g}`, key, { ...m, lv, g }, s, day, lists, { owner: null, shared: true, paid });
+    if (!entry) return null;
+    const twice = lists.get(own);
+    if (twice) return twice.entry;
+    // the character's copy: the roll's pieces, and its own counts of what is left of them
+    const copy = { ...entry, left: [...entry.left] };
+    lists.set(own, { day, entry: copy, owner: id, paid });
+    return copy;
   };
 
   return {
@@ -82,7 +108,9 @@ export function createStock({ run, clock = Date.now, seatsMax = STOCK_SEATS_MAX 
         if (!m.take.length || m.take.length > STOCK_ASKS_MAX || !m.take.every(stockAskOk)) return SHAPE;
         // the newest lists first: a piece bought as the day turned is still yesterday's
         if (m.seat.startsWith('town:')) await Promise.all(YARDS.map((s) => listOf(m, s, day, lists)));
-        const mine = (/** @type {any} */ l) => l.entry && (l.owner == null || l.owner === m.id);
+        // a roll a character copies is taken from by nobody: each takes from its own copy
+        const id = typeof m.id === 'string' ? m.id : '';
+        const mine = (/** @type {any} */ l) => l.entry && !l.shared && (l.owner == null || l.owner === id);
         const rolled = [...lists.entries()].filter(([, l]) => mine(l)).sort((a, b) => b[1].day - a[1].day);
         // the list the page says the piece came off is looked in first: two shelves of one shop hold pieces alike
         const named = (/** @type {any} */ t) => (typeof t.at === 'string' ? `${t.at.replace(':', `|${m.seat}|`)}|` : null);

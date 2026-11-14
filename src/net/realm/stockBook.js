@@ -1,6 +1,6 @@
 // @ts-check
-// A place's stock. What a shop's shelf or a house's container holds today is rolled by the game server, once for
-// everyone, and a piece leaves it once. A page asks its home for the lists of the building it stands in. The home
+// A place's stock. What a shop's shelf or a house's container holds today is rolled by the game server, and each
+// character has its own copy: a piece leaves that copy once. A page asks its home for the lists of the building it stands in. The home
 // adds what only it knows (the seat, the character and its level) and asks the game server's stock
 // (game-server/src/stock.js), which keeps each list and what was taken from it until its day ends. A piece that
 // arrives in a pack is the character's once the stock gives it up (server/src/homeStock.js).

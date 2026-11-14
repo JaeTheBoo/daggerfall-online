@@ -2,8 +2,9 @@
 // The page's side of a place's stock (net/realm/stockBook.js). On a realm page whose home holds the rules, a shop's
 // shelf and a stranger's cupboard hold what the game server rolled, never the page's own roll. The lists of a
 // building are asked for as it is entered, so they stand ready when a shelf is opened; one that has not come yet is
-// handed empty and filled as it comes. Each open asks again, and what others took since is taken out of the list at
-// the next open. With no home, or its door off, the page rolls as it always did.
+// handed empty and filled as it comes. Each list is the character's own copy of the place's roll: each open asks
+// again, and what the character took since is out of it at the next open. With no home, or its door off, the page
+// rolls as it always did.
 import { printOf, stacks, stackKeyOf, countOf } from '../net/realm/pieceBook.js';
 import { STOCK_ASKS_MAX, stockSourceOk } from '../net/realm/stockBook.js';
 

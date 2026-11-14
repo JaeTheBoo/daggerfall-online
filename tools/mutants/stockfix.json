@@ -1,0 +1,34 @@
+[
+  {
+    "name": "STOCKFIX-copies-shared-again",
+    "file": "game-server/src/stock.js",
+    "old": "  return !!kind && !kind.own && !kind.town;",
+    "new": "  return false;",
+    "tests": ["test/server/charhome_stockcopies.test.js"],
+    "why": "a shop's shelf one list for every player again"
+  },
+  {
+    "name": "STOCKFIX-copy-shares-counts",
+    "file": "game-server/src/stock.js",
+    "old": "const copy = { ...entry, left: [...entry.left] };",
+    "new": "const copy = { ...entry, left: entry.left };",
+    "tests": ["test/server/charhome_stockcopies.test.js"],
+    "why": "a character's copy takes from the shared roll's counts"
+  },
+  {
+    "name": "STOCKFIX-roll-taken-from",
+    "file": "game-server/src/stock.js",
+    "old": "l.entry && !l.shared && (l.owner == null",
+    "new": "l.entry && (l.owner == null",
+    "tests": ["test/server/charhome_stockcopies.test.js"],
+    "why": "a take off the place's roll, not the character's copy"
+  },
+  {
+    "name": "STOCKFIX-roll-at-first-level",
+    "file": "game-server/src/stock.js",
+    "old": "const entry = await rolledAt(`${key}|${lv}|${g}`, key,",
+    "new": "const entry = await rolledAt(key, key,",
+    "tests": ["test/server/charhome_stockcopies.test.js"],
+    "why": "the roll at the first asker's level for everyone"
+  }
+]
