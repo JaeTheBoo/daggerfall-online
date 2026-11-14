@@ -42,7 +42,8 @@ import {
   statDef,
   pctOf,
 } from '../net/firmament/firmamentLaw.js';
-import { firmamentStats, firmamentStatsAt, onFirmamentChange, firmamentInForce } from './firmamentLive.js';
+import { firmamentStats, firmamentStatsAt, onFirmamentChange, firmamentInForce, skyAtScale } from './firmamentLive.js';
+import { doorRoll } from './doorRoll.js';
 import { mentorPowerScale } from './mentorMode.js'; // MENTOR2: the combat stars at the mentor's share
 import { sigilDueling } from './sigil/sigil.js';
 import { ownPowers, servedRecord } from './ownPowers.js';
@@ -80,8 +81,16 @@ const mine = ownPowers;
 const skyOf = (e) => mine(e) && !servedRecord(e) && firmamentInForce();
 /** Whether the sky's COMBAT channels act for `e` now: mine, the tree in force, no refereed fight. */
 export const firmamentAwake = (e) => skyOf(e) && !sigilDueling();
+/** A record a game server plays: the sky its server handed it (`servedSky`), at the mentor's share; none asleep. So its
+ *  blows, casts, prices, guards and layer are rolled under the same stars as its page's. */
+const servedFight = (e) => {
+  const sky = servedRecord(e) && e.servedSky && typeof e.servedSky === 'object' ? e.servedSky : null;
+  return sky && !_quiet && !sigilDueling() ? skyAtScale(sky, mentorPowerScale(e)) : NONE;
+};
 /** The capped channels that act for `e` in a fight now (none asleep) - MENTOR2: at the mentor's share while mentoring. */
-const fight = (e) => (!_quiet && firmamentAwake(e) ? firmamentStatsAt(mentorPowerScale(e)) : NONE);
+const fight = (e) => (!_quiet && firmamentAwake(e) ? firmamentStatsAt(mentorPowerScale(e)) : servedFight(e));
+/** The channels that act for `e` in a fight now: what a game server's guard book reads of a record's sky. */
+export const firmamentFight = (e) => fight(e);
 /** The capped channels that act for `e` in a life (the tree in force, mine) - whole, mentoring or not. */
 const life = (e) => (!_quiet && skyOf(e) ? firmamentStats() : NONE);
 /** True while a sheet is read with the sky taken off it (withoutFirmament). */
@@ -222,7 +231,8 @@ export function firmamentDamage(entity, dmg) {
 export function firmamentEvade(entity) {
   const c = fight(entity);
   if (!c.evade || !pendingPlayerBlow()) return false;
-  return _rand() * 100 < c.evade;
+  // on a served blow the roll is the blow's seed, so the game server can check the evasion its report claims
+  return doorRoll(FIRMAMENT_POWERS, _rand) * 100 < c.evade;
 }
 /** The chance a destruction spell that strikes me is absorbed. */
 export const firmamentAbsorb = (target) => fight(target).absorb ?? 0;

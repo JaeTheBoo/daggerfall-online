@@ -1018,7 +1018,8 @@ allowed as fast as the body runs, since a slope climbs so, or as fast as the jum
 **The sky.** The Firmament's tree is the account service's. The vault hands the home the tree packed, with a
 checkout and with a peek, and a peek that asks for the sky alone reads no save. The home sends it to the judge beside
 the save, and the judge folds the sheet again under that sky (`servedSky`, `src/systems/firmamentPowers.js`), so a
-star's Speed and Running count.
+star's Speed and Running count. The home's record answer to the game server carries the tree too (`firm`), and so
+does the account service's seat read, so a seat's sheet plays under the same sky (`Server-Combat.md`, The sky).
 
 **How a pace stays fresh.** A room asks the home each `STEP_PACE_MS` while the body moves. The home answers what it
 holds and never waits. It asks the judge again when its save or its sky is not the one the pace was read off, at

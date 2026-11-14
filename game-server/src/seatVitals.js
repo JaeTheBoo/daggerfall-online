@@ -277,6 +277,9 @@ export class RoomVitals {
     if (L.credit < bank) L.credit = Math.min(bank, L.credit + (s * VIT_PVE.hpRegen * L.max) / VITAL_WHOLE);
     const rs = Math.max(0, Math.min(nowMs, L.regenTo) - from) / 1000;
     if (rs > 0) this._credit(L, rs * L.regenPerS, nowMs);
+    // the sky's regeneration, tenths of a per cent of the maximum a magic round, as the page's round heals it
+    const sky = s > 0 && L.seat ? (this._book(L, L.seat).sky?.regen ?? 0) : 0;
+    if (sky > 0) this._credit(L, (s * L.max * sky) / ROUND_MS, nowMs);
   }
 
   _credit(L, n, nowMs) {

@@ -45,5 +45,126 @@
     "tests": [
       "test/server/gameserver_seatlayer.test.js"
     ]
+  },
+  {
+    "name": "GSSHEET-2-a-served-record-plays-under-no-sky-in-a-fight",
+    "file": "src/systems/firmamentPowers.js",
+    "old": "  return sky && !_quiet && !sigilDueling() ? skyAtScale(sky, mentorPowerScale(e)) : NONE;",
+    "new": "  return NONE;",
+    "tests": [
+      "test/server/gameserver_sky.test.js",
+      "test/tooling/playtour_sheet.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-2-the-sky-is-not-folded-on-the-record",
+    "file": "game-server/src/character.js",
+    "old": "  sheet.servedSky = packed ? treeStats(unpackTree(packed)) : null;",
+    "new": "  sheet.servedSky = null;",
+    "tests": [
+      "test/server/gameserver_sky.test.js",
+      "test/tooling/playtour_sheet.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-2-the-motor-stats-are-not-read-again",
+    "file": "game-server/src/character.js",
+    "old": "  Object.assign(record, { speed: live.speed, running: live.running, swimming: live.swimming });",
+    "new": "  void live;",
+    "tests": [
+      "test/server/gameserver_sky.test.js",
+      "test/tooling/playtour_sheet.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-2-a-new-sky-on-a-kept-home-record-is-not-worn",
+    "file": "game-server/src/character.js",
+    "old": "    if (kept?.rev === answer.rev) wearSky(kept.stats, answer.firm);",
+    "new": "    void 0;",
+    "tests": [
+      "test/server/gameserver_sky.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-2-the-service-sky-is-not-worn",
+    "file": "game-server/src/character.js",
+    "old": "      wearSky(record, answer.firm);",
+    "new": "      void 0;",
+    "tests": [
+      "test/server/gameserver_sky.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-2-the-layer-carries-no-sky",
+    "file": "game-server/src/seatLayer.js",
+    "old": "  firmamentLayer(sheet);",
+    "new": "  void firmamentLayer;",
+    "tests": [
+      "test/server/gameserver_sky.test.js",
+      "test/tooling/playtour_sheet.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-2-no-sky-evader",
+    "file": "game-server/src/seatGuards.js",
+    "old": "  if (sky.evade > 0) evaders.set(GUARD.sky, sky.evade / 100);",
+    "new": "  void 0;",
+    "tests": [
+      "test/server/gameserver_sky.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-2-no-sky-kill-heal",
+    "file": "game-server/src/seatGuards.js",
+    "old": "  kill += sky.killHeal ?? 0;",
+    "new": "  void 0;",
+    "tests": [
+      "test/server/gameserver_sky.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-2-the-sky-guard-keeps-nothing",
+    "file": "game-server/src/seatGuards.js",
+    "old": "  if (code === GUARD.sky) return shareKept(x, n, blow.spell ? book.sky.spell : book.sky.blow, 'firmament');",
+    "new": "  if (code === GUARD.sky) return 0;",
+    "tests": [
+      "test/server/gameserver_sky.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-2-a-spell-takes-the-blow-share",
+    "file": "game-server/src/seatGuards.js",
+    "old": "blow.spell ? book.sky.spell : book.sky.blow",
+    "new": "book.sky.blow",
+    "tests": [
+      "test/server/gameserver_sky.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-2-the-sky-regeneration-is-not-credited",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    if (sky > 0) this._credit(L, (s * L.max * sky) / ROUND_MS, nowMs);",
+    "new": "    void sky;",
+    "tests": [
+      "test/server/gameserver_sky.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-2-the-home-sends-no-sky",
+    "file": "server/src/characterHome.js",
+    "old": "    if (typeof h.firm === 'string' && h.firm) reader.firm = h.firm;",
+    "new": "    void 0;",
+    "tests": [
+      "test/server/charhome_record.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-2-the-service-sends-no-sky",
+    "file": "server-account/src/gsSeat.js",
+    "old": "  const firm = await firmOf(ctx, env, s, ci);",
+    "new": "  const firm = {};",
+    "tests": [
+      "test/server/charhome_record.test.js"
+    ]
   }
 ]

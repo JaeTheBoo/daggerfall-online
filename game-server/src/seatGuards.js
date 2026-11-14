@@ -3,9 +3,10 @@
 // claims what each step of its door kept off: an evasion, a registry's guards, a Shield's pool, a death save. The server
 // allows a claim only as far as the record's powers reach on that blow, by what it sees: the blow's seed, which the
 // door's evasions and mercy rolled on (gsDoorRoll), its count of the seat's health, the blows and which foe struck, the
-// seat's kills and casts, and its clock. What passes that sticks. The sky's tree is the account's, which the server
-// never reads, so a Firmament claim sticks. A foe's spell the server landed is claimed the same way (`blow.spell`), held
-// to the guards the door asks of any hurt: no evasion, and none of the guards that answer a foe's blow alone.
+// seat's kills and casts, and its clock. What passes that sticks. The sky's are read off the tree the seat's read
+// carried (character.js wearSky), as its page reads its own. A foe's spell the server landed is claimed the same way
+// (`blow.spell`), held to the guards the door asks of any hurt: no evasion, and none of the guards that answer a foe's
+// blow alone.
 import { GUARD_TOPS } from '../../src/systems/powerCeiling.js';
 import { GS_GUARD_REGISTRIES, GS_DOOR_STEP, gsDoorRoll } from '../../src/net/gsWire.js';
 import { wornPowers, wornPieces, linesOf, LEECH_CAP } from '../../src/systems/loot/lootPowers.js';
@@ -16,6 +17,7 @@ import { awakePathId } from '../../src/systems/arcanePowers.js';
 import { PATH_NUMBERS } from '../../src/systems/arcanePaths.js';
 import { mentorScaled, mentorPowerScale } from '../../src/systems/mentorMode.js';
 import { activeMemberships } from '../../src/systems/guild/guilds.js';
+import { firmamentFight } from '../../src/systems/firmamentPowers.js';
 
 /** Each registry's code on the wire (gsWire.js GS_GUARD_REGISTRIES). */
 export const GUARD = Object.freeze({ loot: 1, sets: 2, martial: 3, sky: 4, arcane: 5 });
@@ -57,6 +59,9 @@ export function guardBookOf(sheet, renown = null) {
   if (martial === 'bladedancer') evaders.set(GUARD.martial, oneIn(M.dancersStep.oneIn));
   if (martial === 'shadowdancer') evaders.set(GUARD.martial, oneIn(M.phantomStrike.oneIn));
   if (arcane === 'seer') evaders.set(GUARD.arcane, oneIn(A.foresight.oneIn));
+  // the sky the record plays under, at the mentor's share as its page's (firmamentPowers.js firmamentEvade, firmamentDamage)
+  const sky = firmamentFight(sheet);
+  if (sky.evade > 0) evaders.set(GUARD.sky, sky.evade / 100);
   const lighter = { vanguard: M.ironDiscipline.lighter, juggernaut: M.earthsplitter.lighter, brawler: M.knockout.lighter };
   let leech = 0;
   for (const it of wornPieces(sheet)) leech = Math.max(leech, Math.min(LEECH_CAP, linesOf(it, 'leech').reduce((n, a) => n + a.value, 0)));
@@ -66,6 +71,7 @@ export function guardBookOf(sheet, renown = null) {
   if (martial === 'woodsman') kill += scaled(M.fellingStrike.heal);
   if (arcane === 'necromancer') kill += scaled(A.deathsDue.health);
   kill += tier('wyrd', 2)?.heal ?? 0;
+  kill += sky.killHeal ?? 0;
   let mercy = 0;
   for (const m of Object.values(activeMemberships(sheet) ?? {})) if (m?.guild === 'Temple:Stendarr') mercy = Math.max(mercy, m.rank ?? 0);
   const grace = worn('grace');
@@ -85,6 +91,9 @@ export function guardBookOf(sheet, renown = null) {
     mercy,
     leech,
     kill,
+    // a share off a blow and off a spell (a negative channel is less taken; a price the page takes whole itself), and
+    // the regeneration a magic round gives, in tenths of a per cent of the maximum
+    sky: { blow: Math.max(0, -(sky.blowTaken ?? 0)), spell: Math.max(0, -(sky.spellTaken ?? 0)), regen: sky.hpRegen ?? 0 },
   };
 }
 
@@ -223,6 +232,8 @@ const shareKept = (x, n, pct, registry) => (pct > 0 ? Math.min(n, x, (x * Math.m
 function guardKept(G, book, code, x, n, blow, blows) {
   if (code === GUARD.loot) return lootKept(G, book, x, n, blow, blows);
   if (code === GUARD.sets) return setsKept(G, book, x, n, blow);
+  // the sky's share answers a foe's blow and any hurt alike, each by its own channel
+  if (code === GUARD.sky) return shareKept(x, n, blow.spell ? book.sky.spell : book.sky.blow, 'firmament');
   // the martial paths' lighter blows and the warden's Living Aegis answer a foe's blow, never a spell
   if (blow.spell) return 0;
   if (code === GUARD.martial) return shareKept(x, n, book.martial, 'martial');

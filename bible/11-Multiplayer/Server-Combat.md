@@ -875,9 +875,16 @@ player's, or a served record's. Each power that reads only the entity's own stat
 the stateless Legendary powers (`lootPowers.js`), the arcane and martial paths' passives and pierce (`pathHeld`,
 `martialHeld`), the weapon past 100 (`weaponMastery.js`), and a spell's power, pierce and school potency
 (`spellPower.js`). So the record's spells, blows and arrows roll as its client's do online. The paths keep their
-memory for each seat (A seat's paths, above). A loot power that keeps memory in its module, and the firmament, which
-reads the account's state, stay the local player's (`servedRecord`). Those are named in Open. In all else the sheet
-stays a peer's.
+memory for each seat (A seat's paths, above). A loot power that keeps memory in its module stays the local player's
+(`servedRecord`), named in Open. In all else the sheet stays a peer's.
+
+**The sky.** A seat's read carries the character's Firmament tree, packed, beside its save: the home's record answer
+(`firm`, the tree the vault handed the home) and the account service's `/v1/gs/seat` alike. `character.js` `wearSky`
+puts it on the record's sheet (`servedSky`) and folds the sheet again, so the stars' attributes, skills and armour
+count, and the record's motor stats are read again under it. The sheet's blows, spell power, cast price, guards and
+layer read the same sky at the mentor's share (`firmamentPowers.js` `servedFight`), as the page's read its own. The
+guard book allows the sky's share off a blow and a spell and its evasion on the blow's roll, and the count credits
+its kill heal and regeneration. A read with no tree takes the sky off.
 
 **The riders.** A path's rider answers a seat's spell on the server, as on its client. `_strike` tells
 `tellSpellLanded` with the cast's token and the room's own acts (`RoomSpells._acts`). The foes near the struck one
@@ -2001,7 +2008,8 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   reached, and hands a late answer in.
 - `game-server/src/sheet.js` - `standSheet`, the seat's sheet at its welcome and an answer that comes after it;
   `sheetLevel`, `raisedSheet` and `claimedSheet` for a seat with no record, and the stock sheet for a refused one.
-- `game-server/src/seatLayer.js` - `wearLayer`: the online layer's health and magicka on a record's sheet.
+- `game-server/src/seatLayer.js` - `wearLayer`: the online layer's health and magicka on a record's sheet, the sky's
+  among them.
 - `src/net/gsSheet.js` - the hello's `sheet`: `gsSheetOf`, the client's claim, and `readGsSheet`.
 - `src/net/gsWire.js` - `readGsHit`, `readGsAlly`, `readGsHarm`, `readGsRest`, `readGsShot`, `readGsCast`,
   `readGsGift`, `readGsReflect`, `readGsGain`, `readGsVit`, `readGsVitDown`, `readGsClaim`, `readGsLoot`,
@@ -2109,8 +2117,10 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   level its token signs: `cl` beside `wa`, never `lv`.
 - `test/server/gameserver_seatlayer.test.js` - the online layer at the welcome, late and read again, and none
   without Renown or a record.
+- `test/server/gameserver_sky.test.js` - the sky on a record: the fold and motor stats, the guards, the kill heal and
+  regeneration, the cast's price, the layer, and the seat source's reads from the home and the service.
 - `test/tooling/playtour_sheet.test.js` - the server's sheet as its page plays it: the health and magicka allowed
-  through three rooms.
+  through three rooms, and a sky's health and Speed.
 - `test/server/gameserver_sheet.test.js` - the level, the raised sheet and each hold on a claim, Iron and a bow's
   arms among them; a record over a claim; a kept record only while the service is not reached; the newer of two
   saves read; a late answer of the same save, and a late record over a socket; a refused judged read on the stock
@@ -2277,8 +2287,8 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - **A foe's Transfer.** A foe's Transfer spell on a player gives the foe nothing back: the client lands it with no
   door to the server's foe.
 - **The sky, Renown and the sets.** The Firmament's tree, Renown and the sigil sets' state are kept in the client's
-  modules, not in the record. So the server rolls a record with none of them, but for the online layer's health and
-  magicka (The seat's sheet).
+  modules, not in the record. The server reads the sky from the seat's read and lays Renown's health and magicka
+  (The seat's sheet). The sets' state it does not read.
 - **Powers with memory.** A power that keeps a stack, a count, a mark or a recovery in its module, with no seat
   memory, is the local player's alone (`servedRecord`). These are Flow, First Blood, the Toll, the Undertow, the
   Broadside's mark and the moon's night, and each power that answers a blow taken, a kill, a round or a hurt. So no
@@ -2361,8 +2371,8 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - **A harm before its shaft.** A foe's `harm` goes as soon as the server's shaft strikes, and the client draws the
   shaft when the foes frame tells it of the loose. A near shaft's hurt can land before its shaft is drawn.
 - **The player's other folds.** A seat's roll on the server holds its paths, its weapon mastery and the loot's
-  powers that keep no memory. It holds none of the client's other folds of its own blows: the sets and the sigil,
-  the loot's powers with memory, the firmament and the champions. A seat with one of them lands less on the server
+  powers that keep no memory, and the sky. It holds none of the client's other folds of its own blows: the sets and
+  the sigil, the loot's powers with memory and the champions. A seat with one of them lands less on the server
   than on its own client.
 - **Cover.** The server's walls carry none of the client's cover, so a shaft the client sees stop on a flat can
   still land on the server.
@@ -2422,7 +2432,8 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   with no game server are not told to the server. Nor is an item's heal the cast bank refuses (`CAST_BANK`), such
   as a third use of a heal wand inside a cast's recovery. Their rise is paid only from the credit, so under
   `enforce` a large one is cut.
-- **The Firmament.** The server never reads the sky's tree, so under `enforce` a Firmament evasion or guard is cut.
+- **The Firmament.** The server reads the sky the seat's read carried. A star bought in the room counts on the
+  server only from the next read. The sky's magicka on a kill and its magicka regeneration are only counted.
 - **A record that is not the live one.** The powers are read from the record's sheet. Gear swapped since the save, or
   a mentor's scale the record does not hold, can leave an honest claim past the record.
 - **Two clocks.** A cooldown or a window is held with `GUARD_CLOCK_SLACK_MS`. A client whose clock strays further

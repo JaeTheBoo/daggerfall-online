@@ -168,6 +168,26 @@ export function recordPace(entity, firm = null) {
 }
 
 /**
+ * A seat's record under the character's sky, `firm` the tree packed as the account service keeps it (null: none, or
+ * the Firmament shut to the account). The sheet is folded again under it (firmamentPowers.js servedSky), so its
+ * attributes, skills and armour are its page's, and the record's motor stats are read again, so a star's Speed and
+ * Running hold no body back. The sheet's guards, blows, casts and layer read the same sky (`servedSky`). A record
+ * already under that sky is left as it is. Answers the record.
+ * @param {any} record as recordStats answers it @param {unknown} firm
+ */
+export function wearSky(record, firm) {
+  const sheet = record?.sheet;
+  const packed = typeof firm === 'string' && firm ? firm : null;
+  if (!sheet || (sheet.skyFirm ?? null) === packed) return record;
+  sheet.skyFirm = packed;
+  sheet.servedSky = packed ? treeStats(unpackTree(packed)) : null;
+  computeEntityMods(sheet);
+  const live = motorStats(sheet);
+  Object.assign(record, { speed: live.speed, running: live.running, swimming: live.swimming });
+  return record;
+}
+
+/**
  * The stats a shadow runs on: the client's claim, each held to its record plus the allowance.
  * A lower claim stands, since a slowed character is slower than its record. `over` names the
  * stats the claim went past. A stat the claim does not carry is left out.
@@ -250,9 +270,11 @@ export function createSeatSource({ url, homeUrl = null, arena2 = null, fetch = g
       return null;
     }
     if (answer?.held !== true || !Number.isSafeInteger(answer.seq) || typeof answer.rev !== 'string') return null;
+    // the sky the home holds for the character: the vault's, handed it with the save
+    if (kept?.rev === answer.rev) wearSky(kept.stats, answer.firm);
     if (kept?.rev === answer.rev) return hold(ci, { seq: answer.seq, rev: answer.rev, stats: kept.stats });
     if (typeof answer.save !== 'string') return null;
-    const read = await restored(ci, answer.save);
+    const read = wearSky(await restored(ci, answer.save), answer.firm);
     return read ? hold(ci, { seq: answer.seq, rev: answer.rev, stats: read }) : null;
   };
   const ask = async (tok, ci, home, kept) => {
@@ -280,6 +302,8 @@ export function createSeatSource({ url, homeUrl = null, arena2 = null, fetch = g
       if (newest && newest.seq >= answer.seq) record = newest.stats;
       else if (kept?.seq === answer.seq) record = kept.stats;
       else if (typeof answer.save === 'string') record = keep(ci, answer.seq, await restored(ci, answer.save));
+      // the character's sky as the service keeps it, beside its save
+      wearSky(record, answer.firm);
     }
     return { record, hidden: Array.isArray(answer.hidden) ? answer.hidden.filter((k) => typeof k === 'string') : null };
   };

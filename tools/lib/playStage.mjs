@@ -15,7 +15,8 @@ import { dungeonPlace } from '../../src/characters/dungeonEnemies.js';
 import { PlayerMotor } from '../../src/player/motor.js';
 import { lootPileMarkers } from '../../src/scenes/roomBaseRoll.js';
 import { colliderOfPlace } from '../../game-server/src/places.js';
-import { recordStats } from '../../game-server/src/character.js';
+import { recordStats, wearSky } from '../../game-server/src/character.js';
+import { firmamentLayer } from '../../src/systems/firmamentPowers.js';
 import { magicFiles } from '../../game-server/src/magicFiles.js';
 import { mintToken, importPublicKeyB64 } from '../../src/net/identityToken.js';
 import { snapshotPlayer } from '../../src/systems/save/save.js';
@@ -224,7 +225,8 @@ export async function openStage({ arena2, heldSwings = 'server', foeSpells = 'se
     if (!records.has(ci)) records.set(ci, recordStats(saves.get(ci), { arena2 }));
     return records.get(ci);
   };
-  const seatOf = async (_tok, ci) => (ci && saves.has(ci) ? { record: await recordOf(ci), hidden: null } : null);
+  const firms = new Map();
+  const seatOf = async (_tok, ci) => (ci && saves.has(ci) ? { record: wearSky(await recordOf(ci), firms.get(ci) ?? null), hidden: null } : null);
   const placeOf = createLevelSource(arena2, ROOT, { reach: 'all', loaded: files });
   const gs = await createGameServer({ port: 0, host: '127.0.0.1', publicKey, clock: () => clock.now, placeOf, seatOf, log, workers: 0, setup: { reach: 'all' }, reportMs: Infinity, enforce: true, foes: true, vitals: 'enforce', foeSpells, heldSwings, onGrant: (g) => grants.push(g), onEvent: (ev) => events.push(ev) });
   // the stage steps the rooms itself, on its own clock: the server's own timer finds nothing to step
@@ -268,8 +270,13 @@ export async function openStage({ arena2, heldSwings = 'server', foeSpells = 'se
       saves.set(ci, save);
       // the bot's page restores the same save, into a sheet of its own
       const mine = (await recordStats(save, { arena2 })).sheet;
+      // `firm`: the character's sky, packed as the account service keeps it; its page plays under it, and the read
+      // the server gets carries it
+      if (character.firm) firms.set(ci, character.firm);
+      if (character.firm) wearSky({ sheet: mine }, character.firm);
       // online, a page lays its Renown's layer over the save's maximums: the health and magicka it shows and reports
       if (character.renown) setRenownLayer(mine, character.renown);
+      if (character.renown) firmamentLayer(mine);
       const cell = isCellRoom(room);
       const { level, ground, turn, start } = await pageOf(room);
       const live = motorStats(mine);

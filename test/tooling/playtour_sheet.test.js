@@ -6,6 +6,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { HOLD, CELL, CELL_HOME } from '../../tools/lib/playStage.mjs';
 import { staged, skip, story, honest } from '../../tools/lib/playTour.mjs';
+import { skyWith } from '../../tools/lib/playSky.mjs';
+import { liveStat } from '../../src/systems/statMods.js';
 
 /** The server's count of a bot and what the bot's page shows, side by side. */
 function side(stage, bot) {
@@ -32,4 +34,25 @@ test('play tour: a Renown 10 fighter whose rolls fell under its level’s floor 
     assert.equal(s.mm, s.pageMm, `its sheet holds the most magicka the page shows in ${s.room}: ${JSON.stringify(s)}`);
   }
   honest(t, stage);
+});
+
+test('play tour: a Renown 30 fighter whose stars give it health and Speed walks the starting dungeon, and the server allows its health and keeps pace with it', { skip, timeout: 120_000 }, async (t) => {
+  const stage = await staged(t);
+  const firm = skyWith([['hp', 1], ['speed', 1], ['speed', 1], ['speed', 1]]);
+  const bot = await stage.enter({ name: 'Brakka', room: HOLD, character: { kind: 'fighter', level: 10, renown: 30, firm } });
+  const seat = stage.seat(bot);
+  assert.equal(liveStat(seat.sheet, 'speed'), liveStat(bot.entity, 'speed'), 'the server\'s sheet plays under the page\'s sky');
+  const welcome = bot.heardLog.find((h) => h.f.t === 'welcome')?.f;
+  assert.equal(welcome?.stats?.speed, bot.stats.speed, `its body runs at the page's speed: ${JSON.stringify(welcome?.stats)} for ${JSON.stringify(bot.stats)}`);
+  await stage.until(() => bot.reported && seat.vitals?.heard, 60);
+  const s = side(stage, bot);
+  assert.equal(s.max, s.pageMax, `the stars' health is allowed: ${JSON.stringify(s)}`);
+  // it walks the dungeon's first hall toward the nearest foe, running as its stars let it
+  const far = bot.hostile()[0];
+  bot.goal = far ? bot.feetOf(far) : null;
+  assert.ok(bot.goal, 'a foe to walk at');
+  await stage.tick(80);
+  bot.goal = null;
+  await stage.tick(20);
+  honest(t, stage, { allow: [/ fell \(/] });
 });

@@ -17,6 +17,7 @@ import { snapshotPlayer } from '../../src/systems/save/save.js';
 import { SKILLS } from '../../src/systems/skills.js';
 import { standService } from '../accountDb.mjs';
 import { layRecord } from '../realmSeat.mjs';
+import { skyWith } from '../../tools/lib/playSky.mjs';
 
 const { subtle } = globalThis.crypto;
 const KEY = 'vault-key-for-the-record-pins';
@@ -332,4 +333,20 @@ test("seat record: a seat its home asks to read again reads with no token; the s
   assert.equal(home.held.owned.read.rr, false, 'the seat read it: none is asked');
   assert.equal(home.held.owned.read.ch[SKILLS.Running].was[0], 41);
   assert.equal(await source({ passKey: null }).seatOf.reread(a.character, N, account), null, 'with no pass key a seat cannot read again');
+});
+
+test("seat record: the character's sky reaches the seat's record from its home and from the account service", async () => {
+  const { S, player, seat, source } = await stood();
+  S.env.FIRMAMENT_OPEN = 'on';
+  const firm = skyWith([['speed', 1], ['speed', 1]]);
+  const a = await player('Aldric', realSave({ speed: 50, running: 41 }));
+  const b = await player('Brenna', realSave({ speed: 50, running: 30 }));
+  for (const p of [a, b]) S.env.DB._raw.prepare('INSERT INTO firmament (player, char_id, tree, updated_at) VALUES (?, ?, ?, 1)').run(p.id, p.character, firm);
+  const { home } = await seat(a);
+  assert.equal(home.held.firm, firm, 'the vault handed the home the sky with the checkout');
+  const { seatOf, asked } = source();
+  const fromHome = await seatOf(await a.tok(), a.character, null);
+  assert.deepEqual([fromHome.record.sheet.skyFirm, asked.service], [firm, 0], "the home's sky, with its save");
+  const fromService = await seatOf(await b.tok(), b.character, null);
+  assert.deepEqual([fromService.record.sheet.skyFirm, asked.service], [firm, 1], "no home holds it: the service's sky");
 });
