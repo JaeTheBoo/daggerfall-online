@@ -139,14 +139,24 @@ export function hostOf(samples, from, to, group = (unit) => unit.replace(/@\d+/,
   };
 }
 
-/** One step of a run as its report: the bots' own row, the game server's word and each host's cost. */
-export function stepOf(row, { journal = [], box = [], vps = [] } = {}) {
-  const { from, to } = row.played ?? {};
-  const timed = Number.isFinite(from) && Number.isFinite(to);
+/** A fleet's row as the report reads it. */
+const fleetOf = (row) => ({ bots: row.bots, late: row.late ?? 0, relay: row.relay, gs: row.gs, pose: row.pose, account: row.account, cpu: row.cpu, led: row.led ?? null, life: row.life ?? null, feel: row.feel ?? null });
+
+/**
+ * One step of a run as its report: the bots' own row, the game server's word and each host's cost. `others` are the
+ * same step's rows from the fleet's other parts, each `{ name, row }`: a fleet run from two machines. The hosts are
+ * cut to the time every part played.
+ */
+export function stepOf(row, { journal = [], box = [], vps = [] } = {}, others = []) {
+  const spans = [row, ...others.map((o) => o.row)].map((r) => r.played).filter((p) => Number.isFinite(p?.from) && Number.isFinite(p?.to));
+  const from = spans.length ? Math.max(...spans.map((p) => p.from)) : NaN;
+  const to = spans.length ? Math.min(...spans.map((p) => p.to)) : NaN;
+  const timed = Number.isFinite(from) && Number.isFinite(to) && to > from;
   return {
-    bots: row.bots,
-    played: row.played ?? null,
-    fleet: { relay: row.relay, gs: row.gs, pose: row.pose, account: row.account, cpu: row.cpu, led: row.led ?? null, life: row.life ?? null, feel: row.feel ?? null },
+    bots: row.bots + others.reduce((s, o) => s + (o.row.bots ?? 0), 0),
+    played: timed ? { from, to } : (row.played ?? null),
+    fleet: fleetOf(row),
+    others: others.map((o) => ({ name: o.name, fleet: fleetOf(o.row) })),
     gs: timed ? gsOf(journal, from, to) : null,
     box: timed ? hostOf(box, from, to) : null,
     vps: timed ? hostOf(vps, from, to) : null,
@@ -155,10 +165,9 @@ export function stepOf(row, { journal = [], box = [], vps = [] } = {}) {
 
 const unitsText = (h) => (h ? Object.entries(h.units).map(([name, u]) => `${name}${u.n > 1 ? ` x${u.n}` : ''} ${u.cores} cores (worst ${u.coresWorst}${u.n > 1 ? `, one ${u.oneWorst}` : ''}), ${u.rssMb} MB`).join('; ') : 'no samples');
 
-/** A step's report in lines a person reads. */
-export function stepText(s) {
-  const f = s.fleet;
-  const out = [`== ${s.bots} bots`];
+/** One part of a fleet at a step, in lines a person reads. */
+function fleetText(f) {
+  const out = [];
   out.push(`  joined: relay ${f.relay?.welcomed}/${f.relay?.of} (p50 ${f.relay?.p50} ms, p99 ${f.relay?.p99} ms), game server ${f.gs?.welcomed}/${f.gs?.of} (p50 ${f.gs?.p50} ms, p99 ${f.gs?.p99} ms); still in ${f.relay?.held}, on the game server ${f.gs?.held}/${f.gs?.want}`);
   out.push(`  felt: pose age p50 ${f.pose?.p50} ms, p99 ${f.pose?.p99} ms; flags ${f.gs?.flags}, fixes ${f.gs?.fixes}; closes relay ${JSON.stringify(f.relay?.closes ?? {})}, game server ${JSON.stringify(f.gs?.closes ?? {})}`);
   out.push(`  accounts: ${f.account?.calls} calls, errors ${JSON.stringify(f.account?.errors ?? {})}`);
@@ -168,6 +177,21 @@ export function stepText(s) {
     out.push(`  held foes: ${f.led.field} bodies in cells, ${f.led.crossings} crossings; ${f.led.asks} asked, ${f.led.stood} stood, ${f.led.refused} refused; ${f.led.swings} swings (${f.led.landed} landed, ${f.led.blowsRefused} refused by the server), verdict wait p50 ${w.verdict?.p50} ms p99 ${w.verdict?.p99} ms; ${f.led.kills} kills, ${f.led.claims} claims, ${f.led.granted} granted (wait p50 ${w.claim?.p50} ms p99 ${w.claim?.p99} ms); carried ${f.led.carried}: kept ${f.led.carryKept}, lost ${f.led.carryLost}; ${f.led.deaths} deaths`);
   }
   if (f.life) out.push(`  lives: ${lifeLine(f.life)}`);
+  if (f.feel?.measures) {
+    const m = f.feel.measures;
+    const one = (k) => (m[k]?.n ? `${k} ${m[k].p50}/${m[k].p95}/${m[k].p99} ${m[k].unit ?? ''} (${m[k].n})` : `${k} -`);
+    out.push(`  feel, ${f.feel.bots} bots, p50/p95/p99: ${['roundTrip', 'blow', 'take', 'foeGap'].map(one).join('; ')}; blows ${f.feel.counts?.blows ?? 0}, no answer ${f.feel.counts?.unanswered ?? 0}`);
+  }
+  return out;
+}
+
+/** A step's report in lines a person reads. */
+export function stepText(s, name = 'the bots') {
+  const out = [`== ${s.bots} bots`];
+  for (const part of [{ name, fleet: s.fleet }, ...(s.others ?? [])]) {
+    if (s.others?.length) out.push(` ${part.name}: ${part.fleet.bots} bots${part.fleet.late ? `, joined ${part.fleet.late} s late` : ''}`);
+    out.push(...fleetText(part.fleet));
+  }
   if (s.gs?.main) out.push(`  game server main: ${s.gs.main.seats} seats, loop p99 ${s.gs.main.p99} ms, worst step ${s.gs.main.max} ms, busy ${s.gs.main.busy}%, ${s.gs.main.rssMb} MB`);
   if (s.gs?.workers) {
     const w = s.gs.workers;
@@ -187,8 +211,10 @@ if (isMain(import.meta.url)) {
   };
   const text = (name) => (arg(name) ? readFileSync(arg(name), 'utf8') : '');
   const fleet = JSON.parse(text('fleet'));
+  // a fleet run from two machines: --fleet2 is its other part's file, --name and --name2 what each is called
+  const second = arg('fleet2') ? JSON.parse(text('fleet2')) : null;
   const sources = { journal: journalOf(text('journal')), box: samplesOf(text('box')).samples, vps: samplesOf(text('vps')).samples };
-  const steps = (fleet.steps ?? []).map((row) => stepOf(row, sources));
-  for (const s of steps) for (const line of stepText(s)) console.log(line);
+  const steps = (fleet.steps ?? []).map((row, k) => stepOf(row, sources, second?.steps?.[k] ? [{ name: arg('name2') ?? 'the second part', row: second.steps[k] }] : []));
+  for (const s of steps) for (const line of stepText(s, arg('name') ?? 'the bots')) console.log(line);
   if (arg('json')) writeFileSync(arg('json'), JSON.stringify({ knobs: fleet.knobs, steps }, null, 2));
 }

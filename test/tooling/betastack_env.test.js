@@ -142,3 +142,15 @@ test("the beta's own developers: no live name is staff on the beta, and the beta
     assert.ok(vs.includes(line), line);
   assert.ok(vs.includes('"$BETA_DEVELOPERS" > "$DEVELOPERS_KEPT"'), 'a named list is written down');
 });
+
+test("beta stack: the front believes a bot's own address from each load box the caller names, commas between them", () => {
+  const line = script.split('\n').find((l) => l.includes('OWN_ADDRESS=$(printf'));
+  assert.ok(line?.includes('"${LOAD_FROM//,/ }"'), 'the list goes to remote_ip with spaces between');
+  const front = (from) => spawnSync('bash', ['-c', `LOAD_FROM="$1"; ${line.trim()}; printf '%s' "$OWN_ADDRESS"`, 'bash', from], { encoding: 'utf8' });
+  const two = front('192.0.2.1,192.0.2.2');
+  // a machine with no bash keeps the source line's word above
+  if (two.error) return;
+  assert.match(two.stdout, /remote_ip 192\.0\.2\.1 192\.0\.2\.2\n/);
+  assert.match(two.stdout, /header X-DFO-Load-Key \{\$DFO_LOAD_KEY\}/, 'and the key is still asked of each');
+  assert.match(front('192.0.2.1').stdout, /remote_ip 192\.0\.2\.1\n/, 'one box as it always was');
+});

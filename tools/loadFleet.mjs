@@ -65,6 +65,9 @@ import {
   rampOf,
   stepRow,
   threadsFor,
+  partOf,
+  inPart,
+  syncSchedule,
 } from './lib/fleetPlan.mjs';
 import { fleetPlacesFor } from './lib/fleetPlaces.mjs';
 import { WebSocket as PingingSocket } from 'ws';
@@ -135,6 +138,9 @@ export const FLEET_KNOBS = Object.freeze({
   led: [0, '1: a fighter stands foes for the server to hold, leads them, fights them by the server\'s rolls and claims their bodies (outdoors, in buildings, loose in dungeons)'],
   runners: [0.5, 'with --cells: the share of the open country\'s fighters that walk back and forth over the edge of their cell'],
   reborn: [0, '1: each kept guest is given a new character, born as this run bears one, and that one is kept (an account holds six)'],
+  part: ['', 'the bots this run plays of the whole plan, by a shuffle of their numbers: 0/5 a fifth, 1,2,3,4/5 the rest (a fleet on two machines)'],
+  sync: [0, 'with --part: the second of the clock the first step joins at, so every part joins, plays and reports together (0: each step when it is ready)'],
+  'sync-gap': [120, 'with --sync: seconds from a step\'s end to the next step\'s joins, the time a part has to set its next bots up'],
 });
 
 const ADDRESS = Object.freeze({
@@ -170,7 +176,9 @@ export function parseFleetArgs(argv) {
   for (const k of ['chat-every', 'save-kb', 'welcome-wait'])
     if (!(out[k] >= 0)) throw new Error(`--${k} cannot be negative`);
   if (out.wire !== 1 && out.wire !== 2) throw new Error('--wire is 1 or 2');
-  for (const k of ['fight', 'feel', 'cells', 'led']) if (out[k] !== 0 && out[k] !== 1) throw new Error(`--${k} is 0 or 1`);
+  for (const k of ['fight', 'feel', 'cells', 'led', 'reborn']) if (out[k] !== 0 && out[k] !== 1) throw new Error(`--${k} is 0 or 1`);
+  out.partOf = partOf(out.part);
+  if (!(out.sync >= 0) || !(out['sync-gap'] >= 0)) throw new Error('--sync and --sync-gap cannot be negative');
   if (!(out.runners >= 0 && out.runners <= 1)) throw new Error('--runners is a share, 0 to 1');
   if (out.dungeons && !/^dungeon:m\d+(\.[a-z])?(,dungeon:m\d+(\.[a-z])?)*$/.test(out.dungeons))
     throw new Error('--dungeons takes dungeon:m<location>, comma-separated');
@@ -835,16 +843,20 @@ async function main(o) {
   for (const b of plan) if (b.gs) b.fightOf = ranked.get(b.room);
   // a bot of a town or the open country with a seat in its cell on the game server, as a page has one there
   if (o.cells) for (const b of plan) if (!b.gs) b.field = true;
-  const threads = o.threads || autoThreads(plan);
-  const lists = threadsFor(plan, threads);
+  // a fleet on two machines: each builds the whole plan and plays its own part of it
+  const mine = plan.filter((b) => inPart(o.partOf, b.n));
+  const own = (to) => mine.reduce((s, b) => s + (b.n < to ? 1 : 0), 0);
+  const threads = o.threads || autoThreads(mine);
+  const lists = threadsFor(mine, threads);
   const kinds = {};
   for (const b of plan) kinds[b.kind] = (kinds[b.kind] ?? 0) + 1;
   const rooms = new Set(plan.map((b) => b.room)).size;
   say(
     `== ${total} bots in ${rooms} rooms (${Object.entries(kinds)
       .map(([k, n]) => `${k} ${n}`)
-      .join(', ')}), ${threads} threads`,
+      .join(', ')}), ${o.partOf ? `this part ${mine.length} of them, ` : ''}${threads} threads`,
   );
+  const clockOf = o.sync > 0 ? syncSchedule(o.ramp, { at: o.sync, rate: o.rate, welcomeWait: o['welcome-wait'], hold: o.hold, gap: o['sync-gap'] }) : null;
 
   const out = { knobs: { ...o, ramp: undefined, roomShares: undefined }, started: new Date().toISOString(), steps: [] };
   const state = o.remote ? null : mkdtempSync(join(tmpdir(), 'dfo-fleet-'));
@@ -945,18 +957,23 @@ async function main(o) {
 
     const rows = [];
     let from = 0;
-    for (const step of o.ramp) {
+    for (const [k, step] of o.ramp.entries()) {
       say(`== step ${step}: setting up bots ${from} to ${step - 1}`);
       const set = await all('setUp', from, step);
       await all('window');
-      const startAt = Date.now() + 1000;
-      say(`== step ${step}: ${step - from} bots join at ${o.rate} a second`);
+      // on a shared clock the step joins at its second, or at once and said late if its bots were not ready
+      const due = clockOf?.[k] ?? null;
+      const late = due ? Math.max(0, Date.now() + 1000 - due.joinAt) : 0;
+      const startAt = due ? due.joinAt + late : Date.now() + 1000;
+      if (late > 0) say(`== step ${step}: LATE by ${Math.round(late / 1000)} s: its bots were not set up by the clock's second`);
+      say(`== step ${step}: ${own(step) - own(from)} bots join at ${o.rate} a second${due ? `, from ${clock(startAt)} UTC` : ''}`);
       await all('connect', from, step, startAt, o.rate);
-      const waitUntil = Date.now() + o['welcome-wait'] * 1000;
+      // a part's last bot may join before the whole step's last: the clock's play begins when every part's has
+      const waitUntil = due ? due.holdAt + late : Date.now() + o['welcome-wait'] * 1000;
       for (;;) {
         const p = (await all('progress', from, step)).reduce((s, x) => addCounts(s, x), {});
-        if ((p.relayIn >= p.want && p.gsIn >= p.gsWant) || Date.now() >= waitUntil) break;
-        await sleep(1000);
+        if ((!due && p.relayIn >= p.want && p.gsIn >= p.gsWant) || Date.now() >= waitUntil) break;
+        await sleep(Math.min(1000, Math.max(1, waitUntil - Date.now())));
       }
       say(`== step ${step}: playing ${o.hold} s`);
       await all('hold');
@@ -980,8 +997,8 @@ async function main(o) {
       );
       const row = stepRow({
         step,
-        bots: step,
-        fresh: step - from,
+        bots: own(step),
+        fresh: own(step) - own(from),
         joins: reports.flatMap((r) => r.joins.filter((j) => !j.failed)),
         relay: merged.relay,
         poseSeen: merged.poseSeen,
@@ -1014,6 +1031,10 @@ async function main(o) {
       }
       // when the step played, on this machine's clock: a host's own figures are cut to it (tools/loadReport.mjs)
       row.played = { from: heldAt, to: Math.round(heldAt + wallS * 1000) };
+      // the whole fleet's bots at this step, of which this run played `bots`, and how late its joins began
+      row.whole = step;
+      if (o.partOf) row.part = o.part;
+      if (due) row.late = Math.round(late / 1000);
       if (o.led || o.cells) {
         row.led = mergeLed(reports.map((r) => r.led));
         say(`  ${ledLine(row.led)}`);

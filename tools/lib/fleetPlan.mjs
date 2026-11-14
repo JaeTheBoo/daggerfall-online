@@ -125,6 +125,43 @@ export function threadsFor(plan, threads) {
   return out.map((t) => t.bots.sort((a, b) => a - b));
 }
 
+/**
+ * `--part 0/5` or `1,2,3,4/5`: the bots one run plays of the whole plan, a fleet's part on one of several machines.
+ * Null is the whole fleet. The lots are dealt by a shuffle of a bot's number (inPart), so each part has the plan's
+ * own mix of places and roles: a bot's role goes by its number's remainder, and a plain remainder would skew it.
+ */
+export function partOf(spec) {
+  if (!spec) return null;
+  const m = /^(\d+(?:,\d+)*)\/(\d+)$/.exec(String(spec));
+  const mod = Number(m?.[2]);
+  const set = new Set((m?.[1] ?? '').split(',').map(Number));
+  if (!m || !(mod >= 2) || set.size >= mod || [...set].some((r) => r >= mod))
+    throw new Error(`--part takes lots of a count, as 0/5 or 1,2,3,4/5 - not ${spec}`);
+  return { mod, set };
+}
+
+/** Whether bot `n` falls to `part`: its number shuffled, then its remainder. Every bot falls to the whole fleet. */
+export const inPart = (part, n) => !part || part.set.has(((Math.imul(n + 1, 0x9e3779b1) >>> 16) & 0xffff) % part.mod);
+
+/**
+ * A ramp on a wall clock, for a fleet run in parts: every part joins, plays and reports each step at the same
+ * moments, whatever each took to set its bots up. A step's joins take its new bots over the rate, its welcomes a
+ * fixed wait and its play the hold; the next step's joins begin `gap` seconds after. Times are milliseconds.
+ */
+export function syncSchedule(ramp, { at, rate, welcomeWait, hold, gap }) {
+  const out = [];
+  let joinAt = at * 1000;
+  let from = 0;
+  for (const step of ramp) {
+    const holdAt = joinAt + ((step - from) / rate + welcomeWait) * 1000;
+    const endAt = holdAt + hold * 1000;
+    out.push({ step, joinAt, holdAt, endAt });
+    joinAt = endAt + gap * 1000;
+    from = step;
+  }
+  return out;
+}
+
 /** The ramp's steps, `100,500,1000,2000`: whole numbers, each past the one before. */
 export function rampOf(spec) {
   const steps = String(spec)

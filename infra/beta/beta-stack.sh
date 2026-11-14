@@ -21,7 +21,8 @@ GS_VITALS=${GS_VITALS:-enforce}
 GS_CHARACTERS=${GS_CHARACTERS:-load}
 # The game server's judge of the realm acts listens on 127.0.0.1 at this port, and the relay's homes ask it there.
 GS_JUDGE_PORT=${GS_JUDGE_PORT:-8791}
-# The load bots' box. Its requests that carry the load key name their own address (tools/loadFleet.mjs).
+# The load bots' box, or several with commas between. Its requests that carry the load key name their own address
+# (tools/loadFleet.mjs). This box's own address is one when a part of a fleet runs here.
 LOAD_FROM=${LOAD_FROM:-}
 # The account service across the line, host:port, or empty to run it here. LINK_SELF is this box on the line.
 VAULT_AT=${VAULT_AT:-}
@@ -295,7 +296,7 @@ if [ -n "$LOAD_FROM" ]; then
   mkdir -p /etc/systemd/system/caddy.service.d
   printf '[Service]\nEnvironmentFile=-%s\n' "$LOAD_ENV" > /etc/systemd/system/caddy.service.d/dfo-load.conf
   systemctl daemon-reload
-  OWN_ADDRESS=$(printf '@notload not {\n\t\tremote_ip %s\n\t\theader X-DFO-Load-Key {$DFO_LOAD_KEY}\n\t}\n\trequest_header @notload X-DFO-Load-Ip {remote_host}' "$LOAD_FROM")
+  OWN_ADDRESS=$(printf '@notload not {\n\t\tremote_ip %s\n\t\theader X-DFO-Load-Key {$DFO_LOAD_KEY}\n\t}\n\trequest_header @notload X-DFO-Load-Ip {remote_host}' "${LOAD_FROM//,/ }")
 fi
 # The account service keys its sign-in line and address limits on CF-Connecting-IP, which only Caddy can set.
 # The 127.0.0.1:8787 site is how the relay and the game server reach the account service. It answers any host,

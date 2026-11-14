@@ -301,19 +301,34 @@ for its foe by the same number and checks the next room stood it at the health i
 bodies in cells, the crossings, the asks stood and refused, the swings and their verdicts' wait, the kills, the
 claims granted, the foes carried, and the fighters' deaths.
 
+A bot the server counts keeps its health as a page does (`tools/lib/botLife.mjs`): each blow the server rolled
+comes off it, at nothing it lies four seconds, and it rises where it fell at the starting dungeon's share. A
+fleet that fights bears its bots as a class with a long blade, since the fixtures' class knows no weapon and
+lands one swing in thirty. `--reborn 1` gives each kept guest a new character of the run's birth and keeps it.
+
 `tools/hostSampler.mjs` writes a host's own figures while a fleet runs, one JSON line a sample: each unit's CPU and
 memory by its control group, the game server's threads, the load, the memory left, the network's bytes and the
-sockets on a port. A step's row says when it played (`played`), so those lines are cut to it.
+sockets on a port. A step's row says when it played (`played`), so those lines are cut to it. `tools/loadReport.mjs` reads the
+fleet's file, both hosts' lines and the game server's journal into one account a step; `--fleet2` adds a second
+part's file.
 
 With no addresses the fleet stands a stack on this box: both Workers under `wrangler dev`, as the harness does, and the
 game server beside them on loopback only, trusting the stack's identity key. `--port` and `--inspect-port` keep a
 shared box's ports apart. Against a stack already running, the fleet keeps its guests in
 `~/.dfo-load/guests-<host>.jsonl`, and the next run signs them in again. `--make-only 1` makes them and stops. With
 `DFO_LOAD_KEY` set, each bot names its own address in `X-DFO-Load-Ip` beside the key, which the beta believes from
-the VPS alone.
+each address in the stack's `LOAD_FROM`: the VPS alone, unless a deploy names more with commas between.
 
-The bots run on the VPS beside the account service, and the relay and game server run on the dedicated box. From a
-copy of the repository on the VPS, with `npm ci` run in it and in `server/`:
+A bot runs the client's own motor, sessions and sockets, and a hundred of them cost about four cores. The VPS
+drives a few hundred, so a larger fleet runs in parts: `--part 0/5` plays a fifth of the plan's bots and
+`--part 1,2,3,4/5` the rest, each machine building the whole plan. The lots are dealt by a shuffle of a bot's
+number, so each part keeps the plan's mix. `--sync` is the second of the clock the first step joins at, and
+`--sync-gap` the seconds between a step's end and the next step's joins: every part then joins, plays and reports
+together. A part that was not ready joins late and says so. The box's part needs the box's own address in
+`LOAD_FROM`, the load key and the guests' file.
+
+The relay and game server run on the dedicated box, and the account service on the VPS. From a copy of the
+repository on the bots' machine, with `npm ci` run in it and in `server/`:
 
 ```sh
 export ARENA2_PATH=/root/bench/dfdata/arena2
