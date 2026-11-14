@@ -155,5 +155,43 @@
     "tests": [
       "test/server/gameserver_passlife.test.js"
     ]
+  },
+  {
+    "name": "OPS-8-a-building-past-the-bay-is-no-room",
+    "file": "game-server/src/interiors.js",
+    "old": "    .then((level) => level ?? openBuilding(files, roomKey, parts, foes));",
+    "new": "    .then((level) => level);",
+    "tests": [
+      "test/server/gameserver_pastbay.test.js",
+      "test/tooling/playtour_pastbay.test.js"
+    ]
+  },
+  {
+    "name": "OPS-8-a-bay-building-that-will-not-build-stands-open",
+    "file": "game-server/src/interiors.js",
+    "old": "  if (bayLocationOf(files.maps, parts.mapId)) return null;",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_pastbay.test.js"
+    ]
+  },
+  {
+    "name": "OPS-8-an-open-building-stands-no-foes",
+    "file": "game-server/src/interiors.js",
+    "old": "maps: null, ...(foes ? foesPlace(files, parts) : {}) };",
+    "new": "maps: null };",
+    "tests": [
+      "test/server/gameserver_pastbay.test.js",
+      "test/tooling/playtour_pastbay.test.js"
+    ]
+  },
+  {
+    "name": "OPS-8-a-building-is-wild-on-its-pages-word",
+    "file": "game-server/src/wilds.js",
+    "old": "  if (level?.location?.building) return null;",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_pastbay.test.js"
+    ]
   }
 ]

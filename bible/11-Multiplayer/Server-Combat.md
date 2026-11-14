@@ -1340,6 +1340,12 @@ foe's first meeting with a seat, and a mentor's checks allocate its overlay.
 `indoors` a building's room holds foes. Under `all` a cell of the open world is a room too (`rooms.js`
 `roomAccepted`), with no walls (`levels.js` `fieldLevel`).
 
+**A building past the Bay.** A town past the Bay has no MAPS.BSA row, so the server cannot lay out its blocks. Its
+building is a room with no walls, as a cell is (`game-server/src/interiors.js` `openBuilding`). A seat's body there
+is where its page says, at the open world's pace (`fieldBody.js`). Every foe in it is one a page asked for, held and
+led as a cell's, and the server rolls its body. It is never the wilderness, whatever its page says (`wilds.js`). A Bay
+building that will not build is no room: its seat is closed with 4004.
+
 **A held foe.** In a building and in a cell the page stands and steps its own foes, and the server holds each
 one of a kind it holds (`game-server/src/ledFoes.js`, `src/scenes/gsLedHost.js`). The page asks (`stand` with `ld`).
 The server builds the foe from its kind and the marks the ask names, at the asker's level, and holds its sheet and
@@ -2461,4 +2467,5 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - **The grant's id.** `grantUid` is a hash with no key, so anyone can work out a grant's id. It names a grant and
   proves nothing; the feed's signature is the proof.
 - **Past the Bay.** The server lays out only dungeons it finds by their MAPS.BSA map id, the Bay's own data
-  (`bayLocationOf`). A dungeon past the Bay gets foes once the server builds it.
+  (`bayLocationOf`). A dungeon past the Bay gets foes once the server builds it. A building past the Bay has no
+  walls on the server (A building past the Bay), so a foe in it can be struck through its page's wall.

@@ -498,6 +498,8 @@ export async function openStage({ arena2, heldSwings = 'server', foeSpells = 'se
     if (room.startsWith('interior:')) {
       const level = await interiorLevel(files, room, ROOT, undefined, { foes: true });
       if (!level) throw new Error(`no building for ${room}`);
+      // a building past the Bay is walled on its page alone: the bot stands on a plain floor, as in a cell
+      if (!level.interior) return { level, ground: { collider: flatGround() }, turn: null, start: [0, 0, 0] };
       return { level, ground: { collider: level.collider, waterSurfaceYAt: null, actions: level.actions }, turn: level.interior.turn, start: Array.from(level.enter[0]) };
     }
     const level = dungeonLevel(files, room, undefined, { reach: 'all' });

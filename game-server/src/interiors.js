@@ -26,6 +26,7 @@ import {
 } from '../../src/formats/worldData/worldDataReplacement.js';
 import { setValue } from '../../src/systems/settings/settings.js';
 import { bayLocationOf } from './levels.js';
+import { Collider } from '../../src/player/collider.js';
 
 const INTERIOR_KEY = new RegExp(`^interior:m(\\d+)\\.(\\d+)(?:${INSTANCE_TAG_SOURCE})?$`);
 /** The layout tag sits above the 24 bits of a building key (interiorShared.js layoutRoomKey). */
@@ -139,7 +140,8 @@ async function quietly(fn) {
 
 /**
  * A building room's level: its walls in a collider and its doors in an ActionSystem, keyed as the
- * client's. Null when the key names no Bay building this server can build. A house stands with its
+ * client's. A town past the Bay's building is a room with no walls (openBuilding); null when the key
+ * names a Bay town's building this server cannot build. A house stands with its
  * furniture as every client builds it, each piece its own bucket. `standHidden(list)` takes out what
  * the home's owner took out, as the account service lists it, and nothing else ever does. A home's
  * placed pieces are not here, so its floor is `looseFloor`: a client may stand on one of them. With
@@ -152,9 +154,21 @@ export function interiorLevel(files, roomKey, root, deps = (files.models ??= mod
   // One build at a time: the door and its pin are the whole process's.
   const built = (files.queue ?? Promise.resolve())
     .then(() => quietly(() => pinned(files, parts, () => buildRoom(roomKey, parts, files, deps))))
-    .then((level) => (level && foes ? { ...level, ...foesPlace(files, parts) } : level));
+    .then((level) => (level && foes ? { ...level, ...foesPlace(files, parts) } : level))
+    .then((level) => level ?? openBuilding(files, roomKey, parts, foes));
   files.queue = built.catch(noop);
   return built;
+}
+
+/**
+ * A building of a town with no MAPS.BSA row, past the Bay, whose block the server cannot lay out: a room with no walls,
+ * as an open cell is (levels.js fieldLevel). A seat's body there is where its page says, at the open world's pace
+ * (fieldBody.js), and with `foes` its foes are the ones its pages ask for, held and led as a cell's, their bodies
+ * rolled here. A Bay town's building that will not build has no such room: its key names nothing there.
+ */
+function openBuilding(files, roomKey, parts, foes) {
+  if (bayLocationOf(files.maps, parts.mapId)) return null;
+  return { field: true, roomKey, collider: new Collider(), actions: null, waterSurfaceYAt: null, maps: null, ...(foes ? foesPlace(files, parts) : {}) };
 }
 
 /** The town a building stands in, by its map id, or null. */
