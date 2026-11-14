@@ -1344,6 +1344,10 @@ a false level buys no ally stronger than a summon at the asker's own. No seat bu
 so his marks change and the page asks for him again as a watchman (`outgrown`). An ally that is also an elite,
 a champion or a foe of the wilds stays the page's own.
 
+**An asker's most, each side apart.** A room holds at most `ASKED_STANDING_MAX` of one account's asked foes.
+Its allies and its foes are counted apart (`heldBlows.js` `heldOnSide`), each to that most, so a town's
+defenders take no raider's place among the foes the server holds. An ask still being built counts on both sides.
+
 **A blow between two held foes.** Where the server holds both foes, the page rolls nothing. At the swinger's
 damage frame its pool asks the door (`gsLedHost.js` `maul`, `src/scenes/gsMaulHost.js`), which sends `swing`
 with `at`, the struck foe. Only the page that leads the swinger may ask. The server (`heldBlows.js`

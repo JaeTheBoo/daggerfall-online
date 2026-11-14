@@ -92,7 +92,8 @@ const FAR_OFF = [150, 0, 250];
 function served(pools, t, pe, rolled = 6) {
   const sent = [];
   const clock = { now: 0 };
-  const host = createGsLedHost({ mode: 'interior' }, { send: (f) => sent.push(f) > 0, selfId: () => ME, frameOf: () => ({ at: AT, turn: null }), now: () => clock.now, log: () => {} });
+  const modes = { mode: 'interior' };
+  const host = createGsLedHost(modes, { send: (f) => sent.push(f) > 0, selfId: () => ME, frameOf: () => ({ at: AT, turn: null }), now: () => clock.now, log: () => {} });
   const was = { play3d: audio.play3d, playOneShot: audio.playOneShot };
   const played = [];
   audio.play3d = (clip, at) => played.push([clip, at]);
@@ -116,7 +117,7 @@ function served(pools, t, pe, rolled = 6) {
     host.foes({ x: [{ i, ld: 1, an: numberOf(f), ao: ME, h: health, k: health, d: 0 }] });
     return f;
   };
-  return { sent, host, step, hold, clock, played, rolls, last: (kind) => sent.filter((f) => f.t === kind).at(-1), count: (kind) => sent.filter((f) => f.t === kind).length };
+  return { sent, host, modes, step, hold, clock, played, rolls, last: (kind) => sent.filter((f) => f.t === kind).at(-1), count: (kind) => sent.filter((f) => f.t === kind).length };
 }
 /** `f` holds still this frame, and its swing reaches its damage frame at `target`, in sight and in reach. */
 function armBlow(f, target) {
@@ -209,6 +210,10 @@ test('gs allies: a held ally’s blow at a held foe is asked of the server and p
   assert.deepEqual(S.last('swing'), { t: 'swing', i: 2, at: 1 });
   assert.equal(S.host.maul({ t: 'maul', i: 2, at: 1, d: 4 }), true);
   assert.deepEqual([ally.entity.health, S.rolls.length], [56, 0]);
+  // a verdict heard while the player stands where this room's pools do not step plays nothing
+  S.modes.mode = 'exterior';
+  assert.equal(S.host.maul({ t: 'maul', i: 1, at: 2, d: 9 }), false);
+  S.modes.mode = 'interior';
   // a verdict that names a foe this page does not hold, or no verdict at all, plays nothing
   assert.deepEqual([S.host.maul({ t: 'maul', i: 1, at: 44, d: 9 }), S.host.maul({ t: 'maul', i: 44, at: 2, d: 9 }), S.host.maul({ t: 'maul', i: 1, at: 2 }), S.host.maul(null)], [false, false, false, false]);
   assert.deepEqual([rat.entity.health, ally.entity.health], [53, 56]);

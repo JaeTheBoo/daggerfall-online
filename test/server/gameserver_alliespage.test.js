@@ -222,6 +222,7 @@ test('allies, both ends: an ally and a foe the page stands are both held; the se
   assert.deepEqual(J.server.sock.sent.filter((f) => f.t === 'swing').at(-1), { t: 'swing', i: ally._gs, at: rat._gs });
   assert.deepEqual(J.server.heard.filter((f) => f.t === 'maul').at(-1), { t: 'maul', i: ally._gs, at: rat._gs, d: 3 });
   assert.deepEqual([serverRolls, rolledHere, his.entity.health], [1, 0, full - 3]);
+  assert.equal(rat.entity.health, full - 3, 'landed here by the verdict, before any record says so');
   J.frame(100);
   J.frame(100);
   assert.equal(rat.entity.health, full - 3, 'one health, the server’s');

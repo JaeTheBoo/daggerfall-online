@@ -21,6 +21,17 @@ export const heldSide = (f) => f?.entity?.team ?? NO_TEAM;
 /** Whether a held foe fights for the players: its page asked for it as an ally. */
 export const heldAlly = (f) => heldSide(f) === 'PlayerAlly';
 
+/**
+ * How many of an account's asked foes a frame must still carry fight on one side: its allies, or its foes. Each
+ * side has the asker's most of its own, so a town's defenders take no raider's place among the foes the room holds.
+ * @param {any} rest the room's encounters (restEncounters.js) @param {unknown} who @param {boolean} ally
+ */
+export function heldOnSide(rest, who, ally) {
+  let n = rest.building.get(who) ?? 0;
+  for (const f of rest.byId.values()) if (f.asker === who && !(f.dead && f.told) && heldAlly(f) === ally) n++;
+  return n;
+}
+
 /** Whether a held foe's shaft reaches another: the two no further apart than a shaft flies. */
 const shaftReaches = (f, t) => Math.hypot(t.ai.feet[0] - f.ai.feet[0], t.ai.feet[1] - f.ai.feet[1], t.ai.feet[2] - f.ai.feet[2]) <= HELD_SHAFT_M;
 

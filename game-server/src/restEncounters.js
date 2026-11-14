@@ -19,7 +19,7 @@ import { FOE_LEVEL_MAX } from '../../src/net/wire.js';
 import { enemyEntityType } from '../../src/characters/enemy/enemyBasics.js';
 import { floorLanding } from '../../src/player/enterExit.js';
 import { ledStandRefusal } from './ledFoes.js';
-import { allyRecord } from './heldBlows.js';
+import { allyRecord, heldOnSide } from './heldBlows.js';
 import { GS_LOOT_NUMBER_MAX } from '../../src/net/gsWire.js';
 
 /** How far an ask's feet may stand from where the server believes the asker's body: a resting body stands still. */
@@ -250,7 +250,7 @@ export class RestEncounters {
     const led = this.room.led || ask.led === true;
     const placed = (this.room.led ? null : this._wallsRefusal(ask, basics, led)) ?? (led ? ledStandRefusal(body, ask) : null);
     if (placed) return placed;
-    const most = this.held() >= this.most ? 'the room is full' : this.held(who) >= ASKED_STANDING_MAX ? 'the asker has its most standing' : null;
+    const most = this.held() >= this.most ? 'the room is full' : heldOnSide(this, who, ask.ally === true) >= ASKED_STANDING_MAX ? 'the asker has its most standing' : null;
     if (most) return most;
     // A foe its character carried in was counted where it was first asked for. A player who fights at a cell's
     // edge crosses it again and again, and each crossing asks for every foe at its heels.

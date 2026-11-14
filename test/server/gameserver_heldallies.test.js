@@ -12,7 +12,8 @@ import { loadGameFiles, fieldLevel } from '../../game-server/src/levels.js';
 import { RoomFoes } from '../../game-server/src/foes.js';
 import { FieldBody } from '../../game-server/src/fieldBody.js';
 import { LED_REACH_M, LED_UP_M, LED_SWING_S } from '../../game-server/src/ledFoes.js';
-import { heldSide, heldAlly, allyRecord, HELD_SHAFT_M } from '../../game-server/src/heldBlows.js';
+import { heldSide, heldAlly, allyRecord, heldOnSide, HELD_SHAFT_M } from '../../game-server/src/heldBlows.js';
+import { ASKED_STANDING_MAX } from '../../game-server/src/restEncounters.js';
 import { wearAllyTeam, allyLevelOf } from '../../src/systems/dungeon/foeMarks.js';
 import { bossTraitMask } from '../../src/systems/bossTraits.js';
 import { foeFighters } from '../../src/systems/party/partyScale.js';
@@ -187,6 +188,10 @@ test('held allies: a swing is judged between the two foes’ reported feet, and 
   assert.equal(foes.swing(seat, { i: ally.i, at: ally.i }, 6000), null);
   assert.equal(foes.swing(seat, { i: ally.i, at: 77 }, 6000), null);
   assert.equal(foes.swing(seat, { i: 77, at: rat.i }, 6000), null);
+  // only a foe its page leads swings so, and only at one a page leads
+  mate.led = false;
+  assert.deepEqual([foes.swing(seat, { i: mate.i, at: ally.i }, 6000), foes.swing(seat, { i: ally.i, at: mate.i }, 6000)], [null, null]);
+  mate.led = true;
   // a swinger the server holds paralysed swings at nobody
   foes.rolls = () => 0.99;
   seat.shadow.motor.pos.splice(0, 3, ally.ai.feet[0] - 1, HERE[1], HERE[2]);
@@ -282,7 +287,11 @@ test('held allies: a foe’s blow at a seat and at a held foe are one roll of th
   rat.ai.feet.splice(0, 3, HERE[0] + 1, HERE[1], HERE[2]);
   const harm = foes.swing(seat, { i: rat.i }, 2000);
   assert.deepEqual([harm.t, harm.dmg > 0], ['harm', true]);
+  const landed = [];
+  const land = foes._land.bind(foes);
+  foes._land = (f, by, dmg, nowMs, how) => (landed.push(how.kind), land(f, by, dmg, nowMs, how));
   foes.swing(seat, { i: ally.i, at: rat.i }, 3000);
+  assert.deepEqual(landed, ['melee'], 'a blade’s blow, for the struck foe’s traits');
   assert.deepEqual(rolled.map(([f, sheet]) => [f === rat, f === ally, sheet === seat.sheet, sheet === rat.entity]), [[true, false, true, false], [false, true, false, true]]);
   // the room's own dice are the roll's
   let dice = null;
@@ -316,6 +325,7 @@ test('held allies: a bow foe’s shaft its page saw meet a held foe is rolled on
   assert.equal(friend.by, null, 'and is nobody’s blow');
   assert.equal(foes.swing(seat, { i: archer.i, at: friend.i }, 4000), null, 'a blade is never swung at its own side');
   // no further than a shaft flies
+  assert.equal(HELD_SHAFT_M, 70);
   rat.ai.feet.splice(0, 3, archer.ai.feet[0] + HELD_SHAFT_M + 1, HERE[1], HERE[2]);
   assert.deepEqual(foes.swing(seat, { i: archer.i, at: rat.i, shaft: true }, 5000), { t: 'maul', i: archer.i, at: rat.i, d: 0, far: 1 });
   rat.ai.feet.splice(0, 3, archer.ai.feet[0] + HELD_SHAFT_M - 1, HERE[1], HERE[2]);
@@ -376,4 +386,27 @@ test('held allies: an ally followed over a cell’s edge stands again as an ally
   const third = await room();
   const plain = await third.askStand(realm('acct-1'), ask(4, beside(0)), 1000).stood;
   assert.deepEqual([plain.entity.health === plain.entity.maxHealth, heldAlly(plain)], [true, false]);
+});
+
+test('held allies: an asker’s allies are counted apart from its foes, each side to the asker’s most, so a town’s defenders take no raider’s place', { skip }, async () => {
+  const foes = await room();
+  const seat = seatAt(HERE, 'acct-1');
+  // the allies: as many as an asker's most, and no more, an ask still being built among them
+  const first = [];
+  for (let n = 1; n <= ASKED_STANDING_MAX; n++) first.push(foes.askStand(seat, ask(n, beside(n), { ally: true }), 1000));
+  assert.equal(foes.askStand(seat, ask(50, beside(0), { ally: true }), 1000).refused, 'the asker has its most standing');
+  const allies = await Promise.all(first.map((answer) => answer.stood));
+  assert.equal(allies.every((f) => heldAlly(f)), true);
+  assert.deepEqual([heldOnSide(foes.rest, 'acct-1', true), heldOnSide(foes.rest, 'acct-1', false), heldOnSide(foes.rest, 'acct-2', true)], [ASKED_STANDING_MAX, 0, 0]);
+  // its foes stand beside them, to their own most
+  for (let n = 1; n <= ASKED_STANDING_MAX; n++) assert.ok(await foes.askStand(seat, ask(100 + n, beside(n)), 20_000 + n * 11_000).stood, String(n));
+  assert.equal(foes.askStand(seat, ask(150, beside(0)), 200_000).refused, 'the asker has its most standing');
+  assert.equal(foes.askStand(seat, ask(51, beside(0), { ally: true }), 200_000).refused, 'the asker has its most standing');
+  assert.deepEqual([heldOnSide(foes.rest, 'acct-1', true), heldOnSide(foes.rest, 'acct-1', false)], [ASKED_STANDING_MAX, ASKED_STANDING_MAX]);
+  // a body whose death a frame told is counted no more: another ally may stand
+  allies[0].dead = true;
+  assert.equal(heldOnSide(foes.rest, 'acct-1', true), ASKED_STANDING_MAX, 'not yet told');
+  allies[0].told = true;
+  assert.equal(heldOnSide(foes.rest, 'acct-1', true), ASKED_STANDING_MAX - 1);
+  assert.ok(await foes.askStand(seat, ask(52, beside(0), { ally: true }), 300_000).stood);
 });
