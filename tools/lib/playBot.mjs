@@ -424,6 +424,8 @@ export class PlayBot {
     this.lootWords = new Map();
     this.lootLists = new Map();
     this.lootBonus = new Map();
+    // the server trusts where a body stands a second after its first word: no hand acts and nothing is taken before
+    this.placedAt = now;
     for (const list of [this.swings, this.shots, this.casts]) for (const x of list.values()) if (!x.verdict) x.lost ??= now;
     for (const c of this.claims) if (!c.verdict) c.lost ??= now;
     this.heldById = new Map();
@@ -975,7 +977,7 @@ export class PlayBot {
     const w = { k: word.k, g: word.g, lv: word.lv, ...(word.n > 1 ? { n: word.n } : {}), tm: word.tm, ...(word.h !== undefined ? { h: word.h } : {}), q: [{ id, p: place, n: 1, tm: 0 }] };
     // a claim the wire's own reader would refuse closes the socket: none goes that it does not read
     if (!readGsClaim({ w })) return this._skip('claim: a word the wire does not read');
-    this.claims.push({ id, k, at: now, alive: this.alive, verdict: null });
+    this.claims.push({ id, k, at: now, alive: this.alive, place: { p: place }, n: 1, verdict: null, frame: { t: 'claim', w } });
     return this._say({ t: 'claim', w }, now);
   }
 
