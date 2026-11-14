@@ -28,7 +28,7 @@ import { buildFissureModel, fissureVents, fissureStands, FISSURE_BARE_R } from '
 import { fissureArt, FISSURE_ARCHIVE } from '../world/fissureArt.js';
 import { findGateSite } from '../systems/gate/gateSite.js';
 import { gateAt } from '../net/gate/gateLaw.js';
-import { promoteRaidLeader } from '../systems/eliteFoes.js';
+import { promoteColossus, COLOSSUS_HEALTH } from '../systems/eliteFoes.js';
 import { giveBossTraits, bossWardShare, hasBossTrait } from '../systems/bossTraits.js';
 import { playerDoor } from '../systems/playerDoor.js';
 import { playStorefrontSound } from '../systems/storefrontSounds.js';
@@ -65,7 +65,7 @@ export const SEASON_RESTAND_MS = 5000;
 /** One woken wakes its camp this near (the camp's law). */
 export const SEASON_ALERT_M = 25;
 /** The Colossus: its health past a raid leader's, its traits, and its bar for a player this near. */
-export const COLOSSUS_HEALTH = 3;
+export { COLOSSUS_HEALTH };
 export const COLOSSUS_TRAITS = Object.freeze(['warded', 'stormproof', 'bladeturning']);   // in the traits' own order (systems/bossTraits.js BOSS_TRAITS)
 export const COLOSSUS_BAR_M = 60;
 /** The tremor's camera kicks this often while it lasts, its dust this often. */
@@ -384,9 +384,7 @@ export function createSeasonHost(host) {
     e.passConstruct = true;
     if (campId != null) { fo.campId = campId; e.campId = campId; fo.campAlertRadius = SEASON_ALERT_M; }
     if (!colossus) return;
-    promoteRaidLeader(e, { name: COLOSSUS_TEXT.name() });
-    e.maxHealth = Math.max(1, Math.round((e.maxHealth ?? 1) * COLOSSUS_HEALTH)); e.health = e.maxHealth;
-    e.healthMult = (e.healthMult ?? 1) * COLOSSUS_HEALTH;   // TELL1: what was stood on the kind's own health (its poise)
+    promoteColossus(e, { name: COLOSSUS_TEXT.name() });
     giveBossTraits(e, [...COLOSSUS_TRAITS]);
     F.colossus = fo;
   }

@@ -83,8 +83,8 @@
   {
     "name": "GSMARKS-the-traits-unanswered",
     "file": "game-server/src/foes.js",
-    "old": "const d = f.entity.bossTraits ? this._traits(f, seat, dmg, how) : dmg;",
-    "new": "const d = dmg;",
+    "old": "const struck = f.entity.bossTraits ? this._traits(f, seat, dmg, how) : dmg;",
+    "new": "const struck = dmg;",
     "tests": [
       "test/server/gameserver_marks.test.js"
     ]

@@ -175,7 +175,7 @@
  {
   "name": "GSCARRY-a-carried-elite-under-a-plain-ask",
   "file": "game-server/src/restEncounters.js",
-  "old": "  return carried.dead || ((street?.eliteFoe === true) === (ask.elite === true) && (street?.champion ?? null) === (ask.champion ?? null));\n",
+  "old": "  return special && (street?.eliteFoe === true) === (ask.elite === true) && (street?.champion ?? null) === (ask.champion ?? null);\n",
   "new": "  return true;\n",
   "tests": [
    "test/server/gameserver_ledcarry.test.js"

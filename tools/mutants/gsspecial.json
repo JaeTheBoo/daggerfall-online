@@ -1,0 +1,443 @@
+[
+  {
+    "name": "SPECIAL-a-leaders-drop-laid-on-the-server",
+    "file": "src/systems/eliteFoes.js",
+    "old": "  if (own && loot) grantEliteLoot(entity, entity.level);",
+    "new": "  if (own) grantEliteLoot(entity, entity.level);",
+    "tests": [
+      "test/server/gameserver_special.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-a-boss-drop-laid-on-the-server",
+    "file": "src/systems/eliteFoes.js",
+    "old": "  if (own && loot) grantEliteLoot(entity, level ?? entity.level);\n",
+    "new": "  if (own) grantEliteLoot(entity, level ?? entity.level);\n",
+    "tests": [
+      "test/server/gameserver_special.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-the-colossus-on-a-leaders-health",
+    "file": "src/systems/eliteFoes.js",
+    "old": "    entity.maxHealth = Math.max(1, Math.round((entity.maxHealth ?? 1) * COLOSSUS_HEALTH));\n",
+    "new": "    entity.maxHealth = Math.max(1, Math.round(entity.maxHealth ?? 1));\n",
+    "tests": [
+      "test/server/gameserver_special.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-the-colossus-crowned-twice",
+    "file": "src/systems/eliteFoes.js",
+    "old": "  if (!promoteRaidLeader(entity, { own, name, loot }) || entity.colossus) return !!entity;\n",
+    "new": "  if (!promoteRaidLeader(entity, { own, name, loot })) return !!entity;\n",
+    "tests": [
+      "test/server/gameserver_special.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-the-colossus-unflagged",
+    "file": "src/systems/eliteFoes.js",
+    "old": "  entity.colossus = true;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_special.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-the-colossus-poise-unsaid",
+    "file": "src/systems/eliteFoes.js",
+    "old": "    entity.healthMult = (entity.healthMult ?? 1) * COLOSSUS_HEALTH;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_special.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-a-boss-takes-a-spell-whole",
+    "file": "src/systems/eliteFoes.js",
+    "old": "  return staffBossHit(spell ? Math.max(1, Math.round(damage * STAFF_BOSS_SPELL_TAKEN)) : damage, maxHealth, fighters);\n",
+    "new": "  return staffBossHit(damage, maxHealth, fighters);\n",
+    "tests": [
+      "test/server/gameserver_special.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-a-boss-spell-takes-nothing",
+    "file": "src/systems/eliteFoes.js",
+    "old": "  return staffBossHit(spell ? Math.max(1, Math.round(damage * STAFF_BOSS_SPELL_TAKEN)) : damage, maxHealth, fighters);\n",
+    "new": "  return staffBossHit(spell ? Math.round(damage * STAFF_BOSS_SPELL_TAKEN) : damage, maxHealth, fighters);\n",
+    "tests": [
+      "test/server/gameserver_special.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-a-boss-takes-one-of-nothing",
+    "file": "src/systems/eliteFoes.js",
+    "old": "  if (!(damage > 0)) return damage;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_special.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-any-number-a-leader",
+    "file": "src/systems/dungeon/foeMarks.js",
+    "old": "  const leader = elite && (e.leader === 1 || e.leader === 2) ? e.leader : 0;\n",
+    "new": "  const leader = elite && e.leader ? e.leader : 0;\n",
+    "tests": [
+      "test/server/gameserver_special.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-a-leader-that-is-no-elite",
+    "file": "src/systems/dungeon/foeMarks.js",
+    "old": "  const leader = elite && (e.leader === 1 || e.leader === 2) ? e.leader : 0;\n",
+    "new": "  const leader = e?.leader === 1 || e?.leader === 2 ? e.leader : 0;\n",
+    "tests": [
+      "test/server/gameserver_special.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-the-colossus-worn-as-a-leader",
+    "file": "src/systems/dungeon/foeMarks.js",
+    "old": "  if (leader === 2) promoteColossus(entity, { loot: false });\n  else if (leader) promoteRaidLeader(entity, { loot: false });\n",
+    "new": "  if (leader) promoteRaidLeader(entity, { loot: false });\n",
+    "tests": [
+      "test/server/gameserver_special.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-a-leader-uncrowned",
+    "file": "src/systems/dungeon/foeMarks.js",
+    "old": "  else if (leader) promoteRaidLeader(entity, { loot: false });\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_special.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-a-leaders-drop-worn",
+    "file": "src/systems/dungeon/foeMarks.js",
+    "old": "  else if (leader) promoteRaidLeader(entity, { loot: false });\n",
+    "new": "  else if (leader) promoteRaidLeader(entity);\n",
+    "tests": [
+      "test/server/gameserver_special.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-the-colossus-drop-worn",
+    "file": "src/systems/dungeon/foeMarks.js",
+    "old": "  if (leader === 2) promoteColossus(entity, { loot: false });\n",
+    "new": "  if (leader === 2) promoteColossus(entity);\n",
+    "tests": [
+      "test/server/gameserver_special.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-a-leaders-traits-an-elites",
+    "file": "src/systems/dungeon/foeMarks.js",
+    "old": "bossTraitsMost(leader > 0, leader === 2)",
+    "new": "bossTraitsMost(false)",
+    "tests": [
+      "test/server/gameserver_special.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-the-colossus-traits-a-leaders",
+    "file": "src/systems/dungeon/foeMarks.js",
+    "old": "bossTraitsMost(leader > 0, leader === 2)",
+    "new": "bossTraitsMost(leader > 0)",
+    "tests": [
+      "test/server/gameserver_special.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-a-boss-unworn",
+    "file": "src/systems/dungeon/foeMarks.js",
+    "old": "  if (e?.boss && entity) promoteStaffBoss(entity, { hp: Math.max(Math.round(entity.maxHealth) || 1, e.boss.hp), loot: false });\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_special.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-a-boss-under-its-kinds-health",
+    "file": "src/systems/dungeon/foeMarks.js",
+    "old": "  if (e?.boss && entity) promoteStaffBoss(entity, { hp: Math.max(Math.round(entity.maxHealth) || 1, e.boss.hp), loot: false });\n",
+    "new": "  if (e?.boss && entity) promoteStaffBoss(entity, { hp: e.boss.hp, loot: false });\n",
+    "tests": [
+      "test/server/gameserver_special.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-a-boss-drop-worn",
+    "file": "src/systems/dungeon/foeMarks.js",
+    "old": "  if (e?.boss && entity) promoteStaffBoss(entity, { hp: Math.max(Math.round(entity.maxHealth) || 1, e.boss.hp), loot: false });\n",
+    "new": "  if (e?.boss && entity) promoteStaffBoss(entity, { hp: Math.max(Math.round(entity.maxHealth) || 1, e.boss.hp) });\n",
+    "tests": [
+      "test/server/gameserver_special.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-wire-a-leader-on-any-foe",
+    "file": "src/net/gsWire.js",
+    "old": "  if (frame.rl != null && !((frame.rl === 1 || frame.rl === 2) && frame.z === 1)) return null;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_special.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-wire-a-leader-with-no-elite",
+    "file": "src/net/gsWire.js",
+    "old": "  if (frame.rl != null && !((frame.rl === 1 || frame.rl === 2) && frame.z === 1)) return null;\n",
+    "new": "  if (frame.rl != null && !(frame.rl === 1 || frame.rl === 2)) return null;\n",
+    "tests": [
+      "test/server/gameserver_special.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-wire-any-number-a-leader",
+    "file": "src/net/gsWire.js",
+    "old": "  if (frame.rl != null && !((frame.rl === 1 || frame.rl === 2) && frame.z === 1)) return null;\n",
+    "new": "  if (frame.rl != null && frame.z !== 1) return null;\n",
+    "tests": [
+      "test/server/gameserver_special.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-wire-a-mark-on-any-foe",
+    "file": "src/net/gsWire.js",
+    "old": "  if (frame.hm != null && !(frame.hm === 1 && frame.rl === 1)) return null;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_special.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-wire-a-mark-on-the-colossus",
+    "file": "src/net/gsWire.js",
+    "old": "  if (frame.hm != null && !(frame.hm === 1 && frame.rl === 1)) return null;\n",
+    "new": "  if (frame.hm != null && !(frame.hm === 1 && frame.rl != null)) return null;\n",
+    "tests": [
+      "test/server/gameserver_special.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-wire-a-boss-unchecked",
+    "file": "src/net/gsWire.js",
+    "old": "  if ((frame.sb != null || frame.hp != null) && !(frame.sb === 1 && frame.z == null && frame.cp == null && count(frame.hp) && frame.hp >= 1 && frame.hp <= GS_STAND_BOSS_HP_MAX)) return null;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_special.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-wire-a-boss-health-alone",
+    "file": "src/net/gsWire.js",
+    "old": "  if ((frame.sb != null || frame.hp != null) && !(frame.sb === 1 && frame.z == null && frame.cp == null && count(frame.hp) && frame.hp >= 1 && frame.hp <= GS_STAND_BOSS_HP_MAX)) return null;\n",
+    "new": "  if (frame.sb != null && !(frame.sb === 1 && frame.z == null && frame.cp == null && count(frame.hp) && frame.hp >= 1 && frame.hp <= GS_STAND_BOSS_HP_MAX)) return null;\n",
+    "tests": [
+      "test/server/gameserver_special.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-wire-a-boss-an-elite",
+    "file": "src/net/gsWire.js",
+    "old": "  if ((frame.sb != null || frame.hp != null) && !(frame.sb === 1 && frame.z == null && frame.cp == null && count(frame.hp) && frame.hp >= 1 && frame.hp <= GS_STAND_BOSS_HP_MAX)) return null;\n",
+    "new": "  if ((frame.sb != null || frame.hp != null) && !(frame.sb === 1 && frame.cp == null && count(frame.hp) && frame.hp >= 1 && frame.hp <= GS_STAND_BOSS_HP_MAX)) return null;\n",
+    "tests": [
+      "test/server/gameserver_special.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-wire-a-boss-a-champion",
+    "file": "src/net/gsWire.js",
+    "old": "  if ((frame.sb != null || frame.hp != null) && !(frame.sb === 1 && frame.z == null && frame.cp == null && count(frame.hp) && frame.hp >= 1 && frame.hp <= GS_STAND_BOSS_HP_MAX)) return null;\n",
+    "new": "  if ((frame.sb != null || frame.hp != null) && !(frame.sb === 1 && frame.z == null && count(frame.hp) && frame.hp >= 1 && frame.hp <= GS_STAND_BOSS_HP_MAX)) return null;\n",
+    "tests": [
+      "test/server/gameserver_special.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-wire-a-boss-on-no-health",
+    "file": "src/net/gsWire.js",
+    "old": "  if ((frame.sb != null || frame.hp != null) && !(frame.sb === 1 && frame.z == null && frame.cp == null && count(frame.hp) && frame.hp >= 1 && frame.hp <= GS_STAND_BOSS_HP_MAX)) return null;\n",
+    "new": "  if ((frame.sb != null || frame.hp != null) && !(frame.sb === 1 && frame.z == null && frame.cp == null && count(frame.hp) && frame.hp <= GS_STAND_BOSS_HP_MAX)) return null;\n",
+    "tests": [
+      "test/server/gameserver_special.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-wire-a-boss-on-any-health",
+    "file": "src/net/gsWire.js",
+    "old": "  if ((frame.sb != null || frame.hp != null) && !(frame.sb === 1 && frame.z == null && frame.cp == null && count(frame.hp) && frame.hp >= 1 && frame.hp <= GS_STAND_BOSS_HP_MAX)) return null;\n",
+    "new": "  if ((frame.sb != null || frame.hp != null) && !(frame.sb === 1 && frame.z == null && frame.cp == null && count(frame.hp) && frame.hp >= 1)) return null;\n",
+    "tests": [
+      "test/server/gameserver_special.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-wire-the-marks-unread",
+    "file": "src/net/gsWire.js",
+    "old": "frame.cp != null ? { champion: frame.cp } : {}), ...special };",
+    "new": "frame.cp != null ? { champion: frame.cp } : {}) };",
+    "tests": [
+      "test/server/gameserver_special.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-a-carried-foe-under-another-kind",
+    "file": "game-server/src/restEncounters.js",
+    "old": "  const special = (street?.leader ?? 0) === (ask.leader ?? 0) && !!street?.boss === !!ask.boss;\n",
+    "new": "  const special = true;\n",
+    "tests": [
+      "test/server/gameserver_ledcarry.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-a-carried-leader-under-an-elites-ask",
+    "file": "game-server/src/restEncounters.js",
+    "old": "  const special = (street?.leader ?? 0) === (ask.leader ?? 0) && !!street?.boss === !!ask.boss;\n",
+    "new": "  const special = !!street?.boss === !!ask.boss;\n",
+    "tests": [
+      "test/server/gameserver_ledcarry.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-a-carried-boss-under-a-plain-ask",
+    "file": "game-server/src/restEncounters.js",
+    "old": "  const special = (street?.leader ?? 0) === (ask.leader ?? 0) && !!street?.boss === !!ask.boss;\n",
+    "new": "  const special = (street?.leader ?? 0) === (ask.leader ?? 0);\n",
+    "tests": [
+      "test/server/gameserver_ledcarry.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-a-marks-body-an-elites",
+    "file": "game-server/src/restEncounters.js",
+    "old": "foe.marks = { elite: eliteFoe === true && ask.ownDrop !== true,",
+    "new": "foe.marks = { elite: eliteFoe === true,",
+    "tests": [
+      "test/server/gameserver_special.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-a-carried-marks-body-an-elites",
+    "file": "game-server/src/restEncounters.js",
+    "old": "foe.marks = { elite: e.eliteFoe === true && carried.rec.street?.ownDrop !== true,",
+    "new": "foe.marks = { elite: e.eliteFoe === true,",
+    "tests": [
+      "test/server/gameserver_ledcarry.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-the-asks-terms-dropped",
+    "file": "game-server/src/restEncounters.js",
+    "old": "    const special = { leader: ask.leader ?? 0, boss: ask.boss ?? null, ownDrop: ask.ownDrop === true };\n",
+    "new": "    const special = { leader: 0, boss: null, ownDrop: false };\n",
+    "tests": [
+      "test/server/gameserver_special.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-a-boss-on-a-towns-ground-unworn",
+    "file": "game-server/src/restEncounters.js",
+    "old": "|| wilds || dungeon || ask.boss) record.street",
+    "new": "|| wilds || dungeon) record.street",
+    "tests": [
+      "test/server/gameserver_special.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-a-boss-takes-the-blow-whole",
+    "file": "game-server/src/foes.js",
+    "old": "    const d = isStaffBoss(f.entity) ? staffBossTaken(struck, f.entity.maxHealth, foeFightersUpTo(f, nowMs, STAFF_BOSS_FIGHTERS_MAX), how.kind === 'spell') : struck;\n",
+    "new": "    const d = struck;\n",
+    "tests": [
+      "test/server/gameserver_special.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-a-boss-takes-a-spell-as-a-blade",
+    "file": "game-server/src/foes.js",
+    "old": "    const d = isStaffBoss(f.entity) ? staffBossTaken(struck, f.entity.maxHealth, foeFightersUpTo(f, nowMs, STAFF_BOSS_FIGHTERS_MAX), how.kind === 'spell') : struck;\n",
+    "new": "    const d = isStaffBoss(f.entity) ? staffBossTaken(struck, f.entity.maxHealth, foeFightersUpTo(f, nowMs, STAFF_BOSS_FIGHTERS_MAX), false) : struck;\n",
+    "tests": [
+      "test/server/gameserver_special.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-a-boss-share-for-one",
+    "file": "game-server/src/foes.js",
+    "old": "    const d = isStaffBoss(f.entity) ? staffBossTaken(struck, f.entity.maxHealth, foeFightersUpTo(f, nowMs, STAFF_BOSS_FIGHTERS_MAX), how.kind === 'spell') : struck;\n",
+    "new": "    const d = isStaffBoss(f.entity) ? staffBossTaken(struck, f.entity.maxHealth, 1, how.kind === 'spell') : struck;\n",
+    "tests": [
+      "test/server/gameserver_special.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-any-foe-takes-a-boss-share",
+    "file": "game-server/src/foes.js",
+    "old": "    const d = isStaffBoss(f.entity) ? staffBossTaken(struck, f.entity.maxHealth, foeFightersUpTo(f, nowMs, STAFF_BOSS_FIGHTERS_MAX), how.kind === 'spell') : struck;\n",
+    "new": "    const d = true ? staffBossTaken(struck, f.entity.maxHealth, foeFightersUpTo(f, nowMs, STAFF_BOSS_FIGHTERS_MAX), how.kind === 'spell') : struck;\n",
+    "tests": [
+      "test/server/gameserver_special.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-a-crowned-foe-that-is-no-elite",
+    "file": "src/scenes/gsLedHost.js",
+    "old": "  if ((e.raidLeader || e.staffBoss) && e.eliteFoe !== true) return false;\n",
+    "new": "",
+    "tests": [
+      "test/scenes/gsled.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-a-leader-unnamed",
+    "file": "src/scenes/gsLedHost.js",
+    "old": "  const leader = e.raidLeader ? { rl: e.colossus ? 2 : 1, ...(f.huntMark != null ? { hm: 1 } : {}) } : {};\n",
+    "new": "  const leader = {};\n",
+    "tests": [
+      "test/scenes/gsled.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-the-colossus-named-a-leader",
+    "file": "src/scenes/gsLedHost.js",
+    "old": "  const leader = e.raidLeader ? { rl: e.colossus ? 2 : 1, ...(f.huntMark != null ? { hm: 1 } : {}) } : {};\n",
+    "new": "  const leader = e.raidLeader ? { rl: 1, ...(f.huntMark != null ? { hm: 1 } : {}) } : {};\n",
+    "tests": [
+      "test/scenes/gsled.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-a-hunters-mark-unnamed",
+    "file": "src/scenes/gsLedHost.js",
+    "old": "  const leader = e.raidLeader ? { rl: e.colossus ? 2 : 1, ...(f.huntMark != null ? { hm: 1 } : {}) } : {};\n",
+    "new": "  const leader = e.raidLeader ? { rl: e.colossus ? 2 : 1 } : {};\n",
+    "tests": [
+      "test/scenes/gsled.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-a-boss-named-an-elite",
+    "file": "src/scenes/gsLedHost.js",
+    "old": "  const kind = e.staffBoss ? { sb: 1 } : e.eliteFoe ?",
+    "new": "  const kind = e.eliteFoe ?",
+    "tests": [
+      "test/scenes/gsled.test.js"
+    ]
+  },
+  {
+    "name": "SPECIAL-a-boss-health-unsaid",
+    "file": "src/scenes/gsLedHost.js",
+    "old": ", ld: 1, ...ledMarks(f), ...ledTerms(f), ...(pool.wild?.(f) ? { wl: 1 } : {}) };",
+    "new": ", ld: 1, ...ledMarks(f), ...(pool.wild?.(f) ? { wl: 1 } : {}) };",
+    "tests": [
+      "test/scenes/gsled.test.js"
+    ]
+  }
+]

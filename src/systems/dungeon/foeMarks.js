@@ -1,7 +1,7 @@
 // @ts-check
 // A dungeon foe's marks, worn on its entity. The client's dungeon build and the game server's room build both call
 // this one rule, so a marked foe has the same health, traits and speed on every machine that builds it. Pure.
-import { promoteEliteFoe } from '../eliteFoes.js';
+import { promoteEliteFoe, promoteRaidLeader, promoteColossus, promoteStaffBoss } from '../eliteFoes.js';
 import { eliteTraits, giveBossTraits, bossTraitsOfMask, bossTraitsMost } from '../bossTraits.js';
 import { applyChampion } from '../champions.js';
 import { applyProgressionScaling } from '../../characters/enemy/enemyEntity.js';
@@ -45,17 +45,22 @@ export function wearDungeonMarks(entity, e) {
 }
 
 /**
- * Puts the marks of a foe of the street or a building on the foe the game server just built for its page's ask, as
- * that page's own build wears them (scenes/exteriorFoes.js spawnFoe). `e.eliteFoe` an elite, with the traits its
- * page drew (`e.traits`, their mask); else `e.champion` a champion's trait index. The page named the mark, so the
- * elite's level floor is not asked again: a kind that can never stand as one is still refused. `e.scaling` is the
- * wilderness's (skillSoftcap.js progressionScaling), null on a location's ground.
- * @param {any} entity @param {{ eliteFoe?: boolean, traits?: number, champion?: number|null, scaling?: any }} e
+ * Puts the marks of a foe of the street or a building on the foe the game server built for its page's ask, as that
+ * page's own build wears them (scenes/exteriorFoes.js spawnFoe): `e.eliteFoe` an elite with the traits its page drew
+ * (`e.traits`, a mask), else `e.champion` a champion's trait; `e.scaling` the wilderness's, null on a location's
+ * ground. `e.leader` 1 crowns a raid's leader and 2 the season's Colossus, on an elite alone; `e.boss` is a staff
+ * event's mini boss, on the health its page named, never under its kind's own. No loot is laid on here.
+ * @param {any} entity @param {{ eliteFoe?: boolean, traits?: number, champion?: number|null, scaling?: any, leader?: number, boss?: { hp: number }|null }} e
  */
 export function wearStreetMarks(entity, e) {
+  // the page named the mark, so the elite's level floor is not asked again: a kind that never stands as one is refused
   const elite = !!e?.eliteFoe && !!entity && promoteEliteFoe(entity, { checkLevel: false });
-  if (elite) giveBossTraits(entity, bossTraitsOfMask(e.traits ?? 0, bossTraitsMost(false)));
+  const leader = elite && (e.leader === 1 || e.leader === 2) ? e.leader : 0;
+  if (leader === 2) promoteColossus(entity, { loot: false });
+  else if (leader) promoteRaidLeader(entity, { loot: false });
+  if (elite) giveBossTraits(entity, bossTraitsOfMask(e.traits ?? 0, bossTraitsMost(leader > 0, leader === 2)));
   // the wilds' scaling stands between an elite's mark and a champion's, as the street's build has it
   applyProgressionScaling(entity, e?.scaling ?? null);
   if (!elite) applyChampion(entity, e?.champion);
+  if (e?.boss && entity) promoteStaffBoss(entity, { hp: Math.max(Math.round(entity.maxHealth) || 1, e.boss.hp), loot: false });
 }

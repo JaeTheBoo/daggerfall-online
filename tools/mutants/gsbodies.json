@@ -381,8 +381,8 @@
  {
   "name": "GSBODY-an-ask-names-no-mark",
   "file": "src/scenes/gsLedHost.js",
-  "old": ", ld: 1, ...ledMarks(f), ...(pool.wild?.(f) ? { wl: 1 } : {}) };",
-  "new": ", ld: 1, ...(pool.wild?.(f) ? { wl: 1 } : {}) };",
+  "old": ", ld: 1, ...ledMarks(f), ...ledTerms(f), ...(pool.wild?.(f) ? { wl: 1 } : {}) };",
+  "new": ", ld: 1, ...ledTerms(f), ...(pool.wild?.(f) ? { wl: 1 } : {}) };",
   "tests": [
    "test/server/gameserver_cellpage.test.js"
   ]
@@ -397,10 +397,10 @@
   ]
  },
  {
-  "name": "GSBODY-a-raids-leader-is-held-as-an-elite",
+  "name": "GSBODY-a-feuds-foe-is-held-as-plain",
   "file": "src/scenes/gsLedHost.js",
-  "old": "  if (e.revenant || e.zoneGiant != null || e.wildGiant || e.raidLeader || e.bout || e.staffBoss || e.villainHunter) return false;\n",
-  "new": "  if (e.revenant || e.zoneGiant != null || e.wildGiant || e.bout || e.staffBoss || e.villainHunter) return false;\n",
+  "old": "  if (e.revenant || e.zoneGiant != null || e.wildGiant || e.bout || e.villainHunter) return false;\n",
+  "new": "  if (e.zoneGiant != null || e.wildGiant || e.bout || e.villainHunter) return false;\n",
   "tests": [
    "test/scenes/gsled.test.js"
   ]
@@ -453,8 +453,8 @@
  {
   "name": "GSBODY-the-ask-s-marks-are-dropped",
   "file": "game-server/src/restEncounters.js",
-  "old": "record.street = { eliteFoe: ask.elite === true, traits: ask.traits ?? 0, champion: ask.champion ?? null, wilds, dungeon };",
-  "new": "record.street = { eliteFoe: false, traits: 0, champion: null, wilds, dungeon };",
+  "old": "record.street = { eliteFoe: ask.elite === true, traits: ask.traits ?? 0, champion: ask.champion ?? null, wilds, dungeon, ...special };",
+  "new": "record.street = { eliteFoe: false, traits: 0, champion: null, wilds, dungeon, ...special };",
   "tests": [
    "test/server/gameserver_cellpage.test.js"
   ]
@@ -462,7 +462,7 @@
  {
   "name": "GSBODY-an-elites-traits-are-not-worn",
   "file": "src/systems/dungeon/foeMarks.js",
-  "old": "  if (elite) giveBossTraits(entity, bossTraitsOfMask(e.traits ?? 0, bossTraitsMost(false)));\n",
+  "old": "  if (elite) giveBossTraits(entity, bossTraitsOfMask(e.traits ?? 0, bossTraitsMost(leader > 0, leader === 2)));\n",
   "new": "",
   "tests": [
    "test/server/gameserver_cellpage.test.js"

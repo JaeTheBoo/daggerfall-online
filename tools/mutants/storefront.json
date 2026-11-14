@@ -343,7 +343,7 @@
   {
     "name": "STOREFRONT-the-colossus-unpromoted",
     "file": "src/scenes/seasonHost.js",
-    "old": "    promoteRaidLeader(e, { name: COLOSSUS_TEXT.name() });\n",
+    "old": "    promoteColossus(e, { name: COLOSSUS_TEXT.name() });\n",
     "new": "",
     "tests": [
       "test/scenes/season_world.test.js"

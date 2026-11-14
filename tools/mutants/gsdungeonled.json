@@ -447,8 +447,8 @@
  {
   "name": "GSDLED-a-dungeons-terms-are-dropped-with-no-marks",
   "file": "game-server/src/restEncounters.js",
-  "old": "if (ask.elite || ask.champion != null || wilds || dungeon) record.street",
-  "new": "if (ask.elite || ask.champion != null || wilds) record.street",
+  "old": "if (ask.elite || ask.champion != null || wilds || dungeon || ask.boss) record.street",
+  "new": "if (ask.elite || ask.champion != null || wilds || ask.boss) record.street",
   "tests": [
    "test/server/gameserver_challenge.test.js"
   ]

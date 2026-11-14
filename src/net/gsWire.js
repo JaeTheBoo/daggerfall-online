@@ -193,6 +193,8 @@ export const GS_STAND_SPECIES_MAX = 0xffff;
 /** The highest champion's trait and the highest mask of an elite's traits an ask names. The server's own rules
  *  (systems/champions.js, systems/bossTraits.js) drop a trait they do not know. */
 export const GS_STAND_MARK_MAX = 0xffff;
+/** The most health an ask names for a staff event's mini boss: the most its page stands one on. */
+export const GS_STAND_BOSS_HP_MAX = 1_000_000;
 /**
  * A page's ask that the server stand a foe of its own in a room the server runs (`stand`): the ask's number `n`,
  * which the answer carries, the species `m`, the feet `p` in the room's frame, a facing `y`, a gender `g` (1 female,
@@ -215,7 +217,14 @@ export function readGsStand(/** @type {any} */ frame) {
   if ([frame.z, frame.q, frame.wl, frame.cy].some((v) => v != null && v !== 1)) return null;
   if ([frame.cp, frame.bt].some((v) => v != null && !(count(v) && v <= GS_STAND_MARK_MAX))) return null;
   if (frame.z === 1 ? frame.cp != null : frame.bt != null) return null;
-  const marks = frame.z === 1 ? { elite: true, traits: frame.bt ?? 0 } : frame.cp != null ? { champion: frame.cp } : {};
+  // `rl` 1 a raid's leader and 2 the season's Colossus, an elite's alone; `hm` 1 a hunter's mark, a leader whose
+  // body carries its kind's own drop. `sb` 1 a staff event's mini boss with `hp`, the health its page stood it
+  // on: never with an elite's mark or a champion's.
+  if (frame.rl != null && !((frame.rl === 1 || frame.rl === 2) && frame.z === 1)) return null;
+  if (frame.hm != null && !(frame.hm === 1 && frame.rl === 1)) return null;
+  if ((frame.sb != null || frame.hp != null) && !(frame.sb === 1 && frame.z == null && frame.cp == null && count(frame.hp) && frame.hp >= 1 && frame.hp <= GS_STAND_BOSS_HP_MAX)) return null;
+  const special = { ...(frame.rl != null ? { leader: frame.rl } : {}), ...(frame.hm === 1 ? { ownDrop: true } : {}), ...(frame.sb === 1 ? { boss: { hp: frame.hp } } : {}) };
+  const marks = { ...(frame.z === 1 ? { elite: true, traits: frame.bt ?? 0 } : frame.cp != null ? { champion: frame.cp } : {}), ...special };
   const gender = frame.g === 1 ? 'female' : frame.g === 0 ? 'male' : 'unspecified';
   return { n: frame.n, t: frame.m, p: [frame.p[0], frame.p[1], frame.p[2]], y: frame.y ?? null, gender, passive: frame.pc === 1, led: frame.ld === 1, ...marks, ...(frame.q === 1 ? { quest: true } : {}), ...(frame.wl === 1 ? { wild: true } : {}), ...(frame.cy === 1 ? { carry: true } : {}) };
 }

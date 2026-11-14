@@ -59,7 +59,9 @@ export const LED_ORPHAN_BODY_MS = 5 * 60_000;
 const sameFoe = (/** @type {any} */ carried, /** @type {any} */ ask) => {
   const { mobileType, street } = carried.rec ?? {};
   if (mobileType !== ask.t) return false;
-  return carried.dead || ((street?.eliteFoe === true) === (ask.elite === true) && (street?.champion ?? null) === (ask.champion ?? null));
+  if (carried.dead) return true;
+  const special = (street?.leader ?? 0) === (ask.leader ?? 0) && !!street?.boss === !!ask.boss;
+  return special && (street?.eliteFoe === true) === (ask.elite === true) && (street?.champion ?? null) === (ask.champion ?? null);
 };
 
 /**
@@ -316,7 +318,7 @@ export class RestEncounters {
     e.maxHealth = carried.maxHealth;
     e.health = carried.dead ? 0 : Math.min(carried.health, carried.maxHealth);
     Object.assign(foe, { enc: true, asked: true, asker: who, askSeat: seat, askN: ask.n, led: true, i: this._number(), rec: carried.rec, builtLevel: carried.level });
-    if (e.eliteFoe === true || e.champion != null) foe.marks = { elite: e.eliteFoe === true, champion: e.champion != null ? (carried.rec.street?.champion ?? null) : null };
+    if (e.eliteFoe === true || e.champion != null) foe.marks = { elite: e.eliteFoe === true && carried.rec.street?.ownDrop !== true, champion: e.champion != null ? (carried.rec.street?.champion ?? null) : null };
     if (carried.quest) foe.quest = true;
     if (carried.dead) {
       foe.dead = true;
@@ -343,7 +345,9 @@ export class RestEncounters {
     const place = this.room.level?.location;
     const dungeon = led && !this.room.led && !place?.building && Number.isInteger(place?.mapTableData?.dungeonType) ? seatScaleOf(seat) : null;
     if (!led) record.encounter = true;
-    if (ask.elite || ask.champion != null || wilds || dungeon) record.street = { eliteFoe: ask.elite === true, traits: ask.traits ?? 0, champion: ask.champion ?? null, wilds, dungeon };
+    // A raid's leader, the season's Colossus and a staff event's mini boss are marks too, worn by the same rule.
+    const special = { leader: ask.leader ?? 0, boss: ask.boss ?? null, ownDrop: ask.ownDrop === true };
+    if (ask.elite || ask.champion != null || wilds || dungeon || ask.boss) record.street = { eliteFoe: ask.elite === true, traits: ask.traits ?? 0, champion: ask.champion ?? null, wilds, dungeon, ...special };
     const foe = await this.room._build(record, level, null, led);
     if (!foe) return null;
     if (ask.y != null) foe.ai.yaw = ask.y;
@@ -352,7 +356,8 @@ export class RestEncounters {
     if (led) Object.assign(foe, { rec: record, builtLevel: level });
     // What it wears is what its body's list is rolled by (loot.js), and a quest's foe's body is its asker's alone.
     const { eliteFoe, champion } = foe.entity;
-    if (eliteFoe === true || champion != null) foe.marks = { elite: eliteFoe === true, champion: champion != null ? ask.champion : null };
+    // a hunter's mark is an elite whose body carries its kind's own drop, never an elite's pieces
+    if (eliteFoe === true || champion != null) foe.marks = { elite: eliteFoe === true && ask.ownDrop !== true, champion: champion != null ? ask.champion : null };
     if (ask.quest) foe.quest = true;
     this.byId.set(foe.i, foe);
     this.stood++;

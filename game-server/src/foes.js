@@ -24,7 +24,8 @@ import { liveStat } from '../../src/systems/statMods.js';
 import { hasBowAttack, makeEnemiesHostile, foeMeleeReaches, equipEnemy, SWING_FATIGUE_COST } from '../../src/scenes/hostCombat.js';
 import { blowScaled, withBlowRoom } from '../../src/ai/foeBlows.js';
 import { releaseTactics, withTacticsScope } from '../../src/ai/tactics.js';
-import { noteFighter, foeFighters, partyFoeHits } from '../../src/systems/party/partyScale.js';
+import { noteFighter, foeFighters, foeFightersUpTo, partyFoeHits } from '../../src/systems/party/partyScale.js';
+import { isStaffBoss, staffBossTaken, STAFF_BOSS_FIGHTERS_MAX } from '../../src/systems/eliteFoes.js';
 import { FOES_FULL_MS, FOE_HEALTH_MAX, FOE_LEVEL_MAX, HIT_HZ_MAX } from '../../src/net/wire.js';
 import { OWNER_TM_MOD } from '../../src/net/ownerClock.js';
 import { GS_FOES_MS } from '../../src/net/gsWire.js';
@@ -598,7 +599,9 @@ export class RoomFoes {
     }
     if (!(dmg > 0) || f.dead) return 0;
     if (seat) noteFighter(f, seat.account ?? seat, nowMs);
-    const d = f.entity.bossTraits ? this._traits(f, seat, dmg, how) : dmg;
+    const struck = f.entity.bossTraits ? this._traits(f, seat, dmg, how) : dmg;
+    // a staff event's mini boss takes a tenth of a spell and a share of any hit, as its page's own door takes them
+    const d = isStaffBoss(f.entity) ? staffBossTaken(struck, f.entity.maxHealth, foeFightersUpTo(f, nowMs, STAFF_BOSS_FIGHTERS_MAX), how.kind === 'spell') : struck;
     f.entity.health = Math.max(0, f.entity.health - d);
     if (seat && !f.enc) this.hurt.add(f);
     if (seat) this.vitals.landed(seat, d, nowMs);

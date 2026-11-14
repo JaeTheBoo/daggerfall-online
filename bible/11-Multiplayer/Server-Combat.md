@@ -1314,15 +1314,33 @@ of the seat's body, and within `REACHED_WIDTH_M` of the first one struck. A spel
 The cast is paid for then, once. In a dungeon the server flies the missile itself, at a held loose stand too.
 
 **Which foes.** `ledKind`: an encounter's own foe, a quest's foe or a watchman, plain or standing as an elite or a
-champion. A revenant, a giant of the zone, a raid's leader, a bout's fighter, a staff boss, a villain's hunter, a
-town's defender, an ally and a companion are each the page's own, as they always were: no ask names their terms.
-So is a dungeon's stand at a level its page named (`src.level`), since the server builds at its asker's level.
+champion. A raid's leader, the season's Colossus, a hunter's mark and a staff event's mini boss are held too:
+each is an elite underneath. A revenant, a giant of the zone, a bout's fighter, a villain's hunter, a town's
+defender, an ally and a companion are each the page's own, as they always were: no ask names their terms. So is
+a dungeon's stand at a level its page named (`src.level`), since the server builds at its asker's level.
 
 **The marks.** An ask names what its foe stands as (`ledMarks`, `gsWire.js` `readGsStand`): `z` an elite with `bt`
 the mask of the traits its page drew, or `cp` a champion's trait, and `q` a quest's foe. The server wears them by
 the street's own rule (`src/systems/dungeon/foeMarks.js` `wearStreetMarks`), so its copy has an elite's or a
 champion's health, blows and traits. It rolls the body's list by them (`loot.js` `_base`), as it does a dungeon's
 marked foe. A quest's foe's body is its asker's alone (`only`). The marks are the page's word.
+
+**A leader.** A raid crowns its leader, the season its Colossus and a hunt its mark once the foe stands, so each
+is first held as a plain foe. The page then lets that copy go and asks again by the new marks (`pump`). `rl` 1
+names a raid's leader and 2 the Colossus, on an elite alone. The server crowns its copy with the page's own
+promoters (`src/systems/eliteFoes.js` `promoteRaidLeader`, `promoteColossus`) and gives it a leader's most
+traits. `hm` names a hunter's mark: its body carries its kind's own drop and no elite's pieces. No loot is laid
+on the server's copy, since its body's list is rolled apart.
+
+**A mini boss.** A staff event crowns its mini boss the same way. `sb` names it with `hp`, the health it stands
+on here (`promoteStaffBoss`): never under its kind's own, nor over `GS_STAND_BOSS_HP_MAX`. The server's word of
+that health is no new mark. Every hit on it is the server's roll, and is then taken by the rule of its page's
+own door (`eliteFoes.js` `staffBossTaken`, `foes.js` `_land`). A spell lands a tenth. Any hit is held to a
+hundredth of the boss's health, split among the seats fighting it. Paralysis never holds it
+(`isImmuneToParalysis`).
+
+**The page's word.** That a raid, a posting or a staff event stands behind such an ask is the page's word, as
+the marks are: the server holds no ledger of them. A foe named as one is as hard to fell as the real one.
 
 **A foe of the wilds.** The street's build makes a foe of the wilderness tougher by the hour, the place, its kind
 and its player's standing (`exteriorFoes.js` `spawnFoe`). The server works the same scaling out for a foe it holds

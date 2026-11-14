@@ -4,7 +4,7 @@
 // plain foe as it stands (`stand` with `ld`), says where its held foes are (`led`), sends a swing that reached one up
 // unrolled (`hit`), asks for a held foe's blow at its player when the blow comes due (`swing`), and lands what comes
 // back (`blow`, `harm`, the stream's health). A foe the server does not hold is the page's own, as it always was.
-import { GS_LED_MAX, GS_HIT_DMG_MAX, readGsBlow, readGsHarm } from '../net/gsWire.js';
+import { GS_LED_MAX, GS_HIT_DMG_MAX, GS_STAND_BOSS_HP_MAX, readGsBlow, readGsHarm } from '../net/gsWire.js';
 import { keepServedSwing, sendServedSwing, landServedBlow } from './gsBlowHost.js';
 import { servedRoll } from './gsFoesHost.js';
 import { ENEMY_BASICS } from '../characters/enemy/enemyBasics.js';
@@ -27,16 +27,19 @@ export const LED_ASK_AGAIN_MOST_MS = 30_000;
 
 /**
  * Whether a foe is of a kind the server holds: an encounter's own, a quest's foe or a watchman, plain or standing
- * as an elite or a champion. The server builds a held foe from its kind and the marks its ask names (`ledMarks`), so
- * one whose sheet a master, a feud, a raid, a bout or a zone has changed stays the page's own until the server is
- * told those terms. Boss traits are an elite's own: on any other foe they are a mark the ask cannot name.
+ * as an elite or a champion, and a raid's leader, the season's Colossus, a hunter's mark or a staff event's mini
+ * boss. The server builds a held foe from its kind and the marks its ask names (`ledMarks`), so one whose sheet a
+ * master, a feud, a bout or a zone has changed stays the page's own until the server is told those terms. Boss
+ * traits are an elite's own: on any other foe they are a mark the ask cannot name.
  */
 export function ledKind(f) {
   const e = f?.entity;
   if (!f || !e || f.companion != null || f.defender) return false;
   // a team that is not its kind's own is an ally's, or a side a spawner set
   if (e.team != null && e.team !== (ENEMY_BASICS[f.mobileType]?.team ?? 'PlayerEnemy')) return false;
-  if (e.revenant || e.zoneGiant != null || e.wildGiant || e.raidLeader || e.bout || e.staffBoss || e.villainHunter) return false;
+  if (e.revenant || e.zoneGiant != null || e.wildGiant || e.bout || e.villainHunter) return false;
+  // a leader and a mini boss are elites underneath: one that is no elite is no kind an ask names
+  if ((e.raidLeader || e.staffBoss) && e.eliteFoe !== true) return false;
   // a dungeon's stand at a level its page named (a lair's band, a diver): the server builds at its asker's level
   if (f.src?.level != null) return false;
   return e.eliteFoe === true || !(Array.isArray(e.bossTraits) && e.bossTraits.length > 0);
@@ -48,12 +51,18 @@ export const ledEligible = (f) => !!f && !isPuppet(f) && !f.dead && ledKind(f);
 /** Whether another page stands this foe: a pool's puppet, or a dungeon's puppet of a party member's own foe. */
 const isPuppet = (f) => !!f.puppet || f._ownFrom != null;
 /** The marks an ask names for a foe (net/gsWire.js readGsStand): an elite and its traits, or a champion's trait,
- *  and whether it is a quest's. */
+ *  and whether it is a quest's. A staff event's mini boss is `sb`; a raid's leader is an elite with `rl`, 2 for
+ *  the season's Colossus, and `hm` where it is a hunter's mark. */
 export function ledMarks(f) {
   const e = f.entity;
   const cp = e.eliteFoe || e.champion == null ? -1 : championIndex(e.champion);
-  return { ...(e.eliteFoe ? { z: 1, bt: bossTraitMask(e.bossTraits) } : cp >= 0 ? { cp } : {}), ...(f.isQuestFoe || f._questMarker || f.questBehaviour != null ? { q: 1 } : {}) };
+  const leader = e.raidLeader ? { rl: e.colossus ? 2 : 1, ...(f.huntMark != null ? { hm: 1 } : {}) } : {};
+  const kind = e.staffBoss ? { sb: 1 } : e.eliteFoe ? { z: 1, bt: bossTraitMask(e.bossTraits), ...leader } : cp >= 0 ? { cp } : {};
+  return { ...kind, ...(f.isQuestFoe || f._questMarker || f.questBehaviour != null ? { q: 1 } : {}) };
 }
+/** What an ask says beside a foe's marks, read as it is sent and never compared after: the health a mini boss
+ *  stands on here. The server's word of it may come back changed, which is no new mark. */
+const ledTerms = (f) => (f.entity.staffBoss ? { hp: Math.max(1, Math.min(GS_STAND_BOSS_HP_MAX, Math.round(f.entity.maxHealth) || 1)) } : {});
 
 /** The mode a room's pools step in: a building's room is the interior's, a cell of the open world the exterior's,
  *  a dungeon's the dungeon's. Null for a room no pool's foes are held in. */
@@ -122,7 +131,7 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
       if (!p) return false;
       const n = pool.numberOf(f);
       if (asked.has(n)) return false;
-      const frame = { t: 'stand', n, m: f.mobileType, p, y: f.ai.yaw ?? 0, g: f.gender === 'female' ? 1 : 0, ...(f.ai.isHostile === false ? { pc: 1 } : {}), ld: 1, ...ledMarks(f), ...(pool.wild?.(f) ? { wl: 1 } : {}) };
+      const frame = { t: 'stand', n, m: f.mobileType, p, y: f.ai.yaw ?? 0, g: f.gender === 'female' ? 1 : 0, ...(f.ai.isHostile === false ? { pc: 1 } : {}), ld: 1, ...ledMarks(f), ...ledTerms(f), ...(pool.wild?.(f) ? { wl: 1 } : {}) };
       if (!send(frame)) return false;
       f._gsMarks = markKey(f);
       f._gsAsk = n;

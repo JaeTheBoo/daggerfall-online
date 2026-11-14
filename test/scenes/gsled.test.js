@@ -19,6 +19,8 @@ import { createGsMagicHost } from '../../src/scenes/gsMagicHost.js';
 import { servedCasts } from '../../src/systems/servedCasts.js';
 import { entityIsParalyzed } from '../../src/systems/effects.js';
 import { isServedEffect } from '../../src/systems/servedSpell.js';
+import { promoteRaidLeader, promoteStaffBoss } from '../../src/systems/eliteFoes.js';
+import { giveBossTraits, bossTraitMask } from '../../src/systems/bossTraits.js';
 
 function craftCfg({ hpPerLevel = 4, speed = 90, str = 40, agi = 85, luck = 55, atkFlags = 0x08 } = {}) {
   const b = new Uint8Array(74);
@@ -117,7 +119,7 @@ function served(pool, t, pe = playerEntity()) {
   return { sent, modes, host, numbers, step, clock, last: (kind) => sent.filter((f) => f.t === kind).at(-1) };
 }
 
-test('gs led: a foe of the page’s own is the server’s to hold where its kind is one the ask can name: plain, a quest’s, an elite or a champion', () => {
+test('gs led: a foe of the page’s own is the server’s to hold where its kind is one the ask can name: plain, a quest’s, an elite or a champion, a raid’s leader and a mini boss', () => {
   const plain = () => ({ seq: 4, entity: {}, ai: {}, puppet: null, dead: false, companion: null });
   assert.equal(ledEligible(plain()), true);
   // not this page's to ask for, or not standing: its kind may still be one the server holds
@@ -130,8 +132,16 @@ test('gs led: a foe of the page’s own is the server’s to hold where its kind
   assert.deepEqual([ledEligible({ ...plain(), entity: { champion: 'stalwart' } }), ledMarks({ ...plain(), entity: { champion: 'stalwart' } })], [true, { cp: 1 }]);
   assert.deepEqual(ledMarks(plain()), {});
   // a kind whose terms no ask names yet stays the page's own
-  for (const mark of [{ team: 'PlayerAlly' }, { revenant: { id: 1 } }, { zoneGiant: 0 }, { wildGiant: true }, { raidLeader: true }, { eliteFoe: true, raidLeader: {} }, { bout: {} }, { staffBoss: true }, { eliteFoe: true, staffBoss: {} }, { villainHunter: true }, { bossTraits: ['warded'] }])
+  for (const mark of [{ team: 'PlayerAlly' }, { revenant: { id: 1 } }, { zoneGiant: 0 }, { wildGiant: true }, { raidLeader: true }, { eliteFoe: true, revenant: {}, raidLeader: {} }, { bout: {} }, { eliteFoe: true, bout: {}, staffBoss: {} }, { staffBoss: true }, { villainHunter: true }, { bossTraits: ['warded'] }])
     assert.equal(ledEligible({ ...plain(), entity: mark }), false, JSON.stringify(mark));
+  // a raid's leader, the season's Colossus and a hunter's mark are elites the ask names as leaders
+  const crowned = (more = {}, foe = {}) => ({ ...plain(), ...foe, entity: { eliteFoe: true, bossTraits: ['warded', 'frostproof'], raidLeader: { name: 'the leader' }, ...more } });
+  assert.deepEqual([ledEligible(crowned()), ledMarks(crowned())], [true, { z: 1, bt: 5, rl: 1 }]);
+  assert.deepEqual([ledEligible(crowned({ colossus: true })), ledMarks(crowned({ colossus: true }))], [true, { z: 1, bt: 5, rl: 2 }]);
+  assert.deepEqual([ledMarks(crowned({}, { huntMark: 'w41' })), ledMarks(crowned({}, { huntMark: 'w41', isQuestFoe: true }))], [{ z: 1, bt: 5, rl: 1, hm: 1 }, { z: 1, bt: 5, rl: 1, hm: 1, q: 1 }]);
+  // a staff event's mini boss is named as one, whatever its health: its health is no mark
+  const boss = (maxHealth) => ({ ...plain(), entity: { eliteFoe: true, staffBoss: { size: 2 }, maxHealth } });
+  assert.deepEqual([ledEligible(boss(900)), ledMarks(boss(900)), ledMarks(boss(40_000))], [true, { sb: 1 }, { sb: 1 }]);
   assert.equal(ledEligible({ ...plain(), entity: { bossTraits: [] } }), true);
   assert.equal(ledEligible(null), false);
   // an encounter's ask and a watchman's never share a number, and both fit the wire
@@ -429,20 +439,44 @@ test('gs led: a held foe promoted after its ask is let go, and asked for again w
     assert.equal(S.host.door.held(rat), true);
     return rat;
   };
-  // a raid crowns one once it stands: no ask names a leader, so the server's plain copy goes and the foe is the page's
-  const leader = await heldRat([111, 0, 210], 4);
-  leader.entity.raidLeader = { name: 'the leader' };
+  // a feud takes one once it stands: no ask names its terms, so the server's plain copy goes and the foe is the page's
+  const feuding = await heldRat([111, 0, 210], 4);
+  feuding.entity.revenant = { id: 9 };
   step();
-  assert.deepEqual([S.last('gone'), S.host.door.held(leader), leader._gs ?? null], [{ t: 'gone', i: 4 }, false, null]);
+  assert.deepEqual([S.last('gone'), S.host.door.held(feuding), feuding._gs ?? null], [{ t: 'gone', i: 4 }, false, null]);
   step();
   assert.equal(stands().length, 1, 'and it is not asked for again');
+  // a raid crowns one once it stands: the plain copy goes, and the leader is asked for as an elite with its two
+  const leader = await heldRat([111.5, 0, 210], 6);
+  promoteRaidLeader(leader.entity, { name: 'the leader' });
+  giveBossTraits(leader.entity, ['warded', 'stoneskin']);
+  step();
+  assert.deepEqual([S.last('gone'), S.host.door.held(leader)], [{ t: 'gone', i: 6 }, false]);
+  step();
+  const crown = stands().at(-1);
+  assert.deepEqual([stands().length, crown.n, crown.z, crown.bt, crown.rl, 'hp' in crown], [3, ledNumberOf(leader), 1, bossTraitMask(['warded', 'stoneskin']), 1, false]);
+  S.host.stood({ t: 'stood', n: crown.n, i: 7 });
+  // a staff event makes one its mini boss: asked for as one, on the health it stands on here
+  const boss = await heldRat([111.8, 0, 210], 8);
+  promoteStaffBoss(boss.entity, { healthX: 10 });
+  step();
+  step();
+  const asked = stands().at(-1);
+  assert.deepEqual([asked.n, asked.sb, asked.hp, asked.z ?? null, asked.bt ?? null], [ledNumberOf(boss), 1, boss.entity.maxHealth, null, null]);
+  S.host.stood({ t: 'stood', n: asked.n, i: 9 });
+  // the server's word of its health is no new mark: it stays held, and is not asked for again
+  const before = stands().length;
+  S.host.foes({ x: [{ i: 9, ld: 1, h: boss.entity.maxHealth + 400, k: boss.entity.maxHealth + 400, d: 0 }] });
+  step();
+  step();
+  assert.deepEqual([S.host.door.held(boss), stands().length, boss.entity.maxHealth], [true, before, asked.hp + 400]);
   // a quest takes another as its own after it stood: let go, then asked for again by its mark
   const quests = await heldRat([112, 0, 210], 5);
   quests._questMarker = true;
   step();
   assert.deepEqual([S.last('gone'), S.host.door.held(quests)], [{ t: 'gone', i: 5 }, false]);
   step();
-  assert.deepEqual([stands().length, stands().at(-1).q, stands().at(-1).n], [3, 1, ledNumberOf(quests)]);
+  assert.deepEqual([stands().at(-1).q, stands().at(-1).n], [1, ledNumberOf(quests)]);
 });
 
 test('gs led: a body of mine set aside as its room was left is asked for once in each room, by its foe’s number: an ask that never left is made again, a room with no body for it leaves it shut, and the room that has it lays its list', (t) => {

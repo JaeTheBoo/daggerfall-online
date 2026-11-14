@@ -250,3 +250,32 @@ test('led carry: a fight at a cell’s edge crosses it again and again: the foes
   for (const f of room.rest.values()) Object.assign(f, { dead: true, told: true, killedMs: 1005 });
   assert.ok(taken.includes('too many asks') || taken.includes('the asker has its most standing'), taken.join(', '));
 });
+
+test('led carry: a carried leader, hunter’s mark or mini boss stands again only for an ask that names it as one', { skip: !files }, async () => {
+  const first = await roomAt();
+  const spot = [...HERE];
+  const store = new Map();
+  const seat = seatAt(spot, store);
+  const leader = await first.askStand(seat, ask(6, spot, { elite: true, traits: 3, leader: 1 }), 1000).stood;
+  const boss = await first.askStand(seat, ask(7, spot, { boss: { hp: 900 } }), 1000).stood;
+  const mark = await first.askStand(seat, ask(8, spot, { elite: true, traits: 3, leader: 1, ownDrop: true }), 1000).stood;
+  leader.entity.health = 4;
+  boss.entity.health = 5;
+  mark.entity.health = 6;
+  assert.equal(first.ledLeft(seat, true), 3);
+  const next = await roomAt();
+  const there = seatAt(spot, store);
+  // the same asks find them, at the health they had
+  const again = await next.askStand(there, ask(7, spot, { boss: { hp: 900 } }), 1000).stood;
+  assert.deepEqual([again.entity.health, again.entity.maxHealth, !!again.entity.staffBoss], [5, 900, true]);
+  const marked = await next.askStand(there, ask(8, spot, { elite: true, traits: 3, leader: 1, ownDrop: true }), 1000).stood;
+  assert.deepEqual([marked.entity.health, marked.marks.elite], [6, false], 'a carried mark’s body is still its kind’s own drop');
+  // an elite under a leader's number is another foe: it stands whole
+  const elite = await next.askStand(there, ask(6, spot, { elite: true, traits: 3 }), 1000).stood;
+  assert.deepEqual([elite.entity.health === elite.entity.maxHealth, !!elite.entity.raidLeader], [true, false]);
+  // and so is a plain foe under a mini boss's
+  assert.equal(next.ledLeft(there, true), 3);
+  const third = await roomAt();
+  const plain = await third.askStand(seatAt(spot, store), ask(7, spot), 1000).stood;
+  assert.deepEqual([plain.entity.health === plain.entity.maxHealth, plain.entity.staffBoss], [true, undefined]);
+});
