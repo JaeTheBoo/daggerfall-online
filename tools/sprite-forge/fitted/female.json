@@ -4627,7 +4627,12 @@
  },
  "crouch": {},
  "crouch_idle": {
-  "2ac9913582e7": [],
+  "2ac9913582e7": [
+   "formal_cloak_hooded_plated",
+   "formal_eodoric_drape",
+   "mage_gloves",
+   "priestess_robes_drape"
+  ],
   "75f11f77f9fe": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4765,14 +4770,12 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -4876,7 +4879,6 @@
    "mace_silver",
    "mace_steel",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -4913,7 +4915,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
@@ -5300,14 +5301,12 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -5411,7 +5410,6 @@
    "mace_silver",
    "mace_steel",
    "mage_belt",
-   "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
@@ -5448,7 +5446,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
@@ -5696,7 +5693,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a3820ae6be25": []
+  "a3820ae6be25": [
+   "formal_cloak_hooded_plated",
+   "formal_eodoric_drape",
+   "mage_gloves",
+   "priestess_robes_drape"
+  ]
  },
  "dance": {
   "f05790f01427": [
