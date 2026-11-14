@@ -535,15 +535,28 @@ test('led foes: a shaft its page flew is rolled by the server on the held foe th
   const blow = seat.sent.filter((f) => f.t === 'blow').at(-1);
   assert.deepEqual([blow.i, blow.xs, blow.sh, blow.d > 0], [near.i, 1, 1, true], 'the verdict names the shot');
   assert.match(foes.summary(seat), /1 shots flown, 1 landed, 0 refused/);
-  // a foe past a shaft's whole flight, a number no held foe has, and a dead foe: refused, and nothing spent
+  // a foe past a shaft's whole flight and a number no held foe has: refused, and nothing spent
   near.entity.health = 500;
   assert.equal(foes.shots.loose(seat, met(2, away.i), 4000), true, 'within 270 m');
   away.ai.feet[2] = HERE[2] - 280;
   assert.equal(foes.shots.loose(seat, met(3, away.i), 6000), null, 'past it');
   assert.equal(foes.shots.loose(seat, met(4, 999), 8000), null);
+  const spent = () => foes.shots.seats.values().next().value.spent;
+  assert.deepEqual([spent(), seat.sent.filter((f) => f.t === 'blow').length], [2, 2], 'a refused shot spends no round and has no verdict');
+  // a foe that died while the shaft flew is a body the room still holds: an answered miss, its round spent, no refusal
   near.dead = true;
-  assert.equal(foes.shots.loose(seat, met(5, near.i), 10_000), null);
-  assert.match(foes.summary(seat), /2 shots flown, 2 landed, 3 refused \(3 for a shaft that met no held foe\)/);
+  near.entity.health = 0;
+  const logged = foes.log;
+  assert.equal(foes.shots.loose(seat, met(5, near.i), 10_000), true);
+  assert.deepEqual(seat.sent.at(-1), { t: 'blow', i: near.i, xs: 1, d: 0, sh: 5 }, 'the verdict of a miss, naming the shot');
+  assert.deepEqual([spent(), near.entity.health, foes.log], [3, 0, logged], 'the round is spent, and nothing is rolled on the body');
+  assert.match(foes.summary(seat), /3 shots flown, 2 landed, 2 refused \(2 for a shaft that met no held foe\)/);
+  // a body past a shaft's flight met no shaft, and a body the room has let go is no held foe
+  near.ai.feet[2] = HERE[2] - 280;
+  assert.equal(foes.shots.loose(seat, met(6, near.i), 12_000), null);
+  foes.ledGone(seat, { i: near.i });
+  assert.equal(foes.shots.loose(seat, met(7, near.i), 14_000), null);
+  assert.match(foes.summary(seat), /3 shots flown, 2 landed, 4 refused \(4 for a shaft that met no held foe\)/);
   // the wire: a held foe's number, never with a Volley's fall
   assert.deepEqual([met(1, 7).on, met(1, undefined).on], [7, undefined]);
   for (const bad of [-1, 1.5, GS_LOOT_NUMBER_MAX + 1, 'x']) assert.equal(met(1, bad), null, String(bad));

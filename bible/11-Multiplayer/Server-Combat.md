@@ -1298,9 +1298,11 @@ server says, and a record that names nothing frees it.
 meets a held foe the arrow's law asks the server's door before it rolls (`arrowFlight.js` `setShaftMetDoor`,
 set by `gsFoesHost.js`): the page lands nothing and sends a `shot` frame that names the foe (`on`), with the bow
 and the draw. The server judges the bow, the bank and the round as for any shot, flies nothing, and rolls the
-blow on the seat's own bow (`shots.js` `loose`, `_met`) if the foe is held and alive, within a shaft's whole
-flight of the seat's body. Its `blow` is what the page plays. A Volley's shafts there are still the page's
-number (`told`). In a dungeon the server flies the shaft itself.
+blow on the seat's own bow (`shots.js` `loose`, `_met`, `_strike`) if the foe is held, within a shaft's whole
+flight of the seat's body. Its `blow` is what the page plays. A foe that died while the shaft flew is a body the
+room still holds: the round is spent, nothing is rolled, and the `blow` says a miss (`d` 0), so the shot is no
+refusal. A number no held foe has is refused. A Volley's shafts there are still the page's number (`told`). In
+a dungeon the server flies the shaft itself.
 
 **The clock of a held foe's blows.** `GS_HELD_SWINGS` says who decides when a held foe swings
 (`HELD_SWING_MODES`, `heldSwingsFromEnv`): `page`, the default, as above; `log`; or `server`. Under the last two

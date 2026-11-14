@@ -177,12 +177,12 @@ export class RoomShots {
     this._onShaft = (flight, kind, body) => this._shaftHit(flight, kind, body);
   }
 
-  /** The held foe numbered `i` that a shaft from the body `m` may have met: alive, and within a shaft's whole flight. */
+  /** The held foe numbered `i` that a shaft from the body `m` may have met, living or a body the room still holds: within a shaft's whole flight. */
   _met(m, i) {
     const f = this.room.rest?.get(i);
     const at = f?.ai.feet;
     const near = !!at && Math.hypot(at[0] - m.pos[0], at[1] - m.pos[1], at[2] - m.pos[2]) <= ARROW_FLIGHT_SPEED * MISSILE_LIFESPAN_S;
-    return f?.led && !f.dead && near ? f : null;
+    return f?.led && near ? f : null;
   }
 
   /**
@@ -305,12 +305,26 @@ export class RoomShots {
     const pierce = technique ? { technique: { id: technique.id, mult: technique.mult, pierce: technique.rule.through ?? 1 } } : null;
     if (met) {
       s.flown++;
-      this._shotHit({ data: { ...data, summoned, ...pierce } }, 'foe', met);
+      this._strike({ ...data, summoned, ...pierce }, met);
       return true;
     }
     const flight = this._launchShot({ seat, from: shot.from, dir: shot.dir, data: { ...data, summoned, ...pierce, speed: speed * (technique?.rule.speed ?? 1) } });
     s.flown++;
     return flight;
+  }
+
+  /**
+   * A shaft its page says met the held foe `foe`, rolled on a living one. A foe that died while the shaft flew is a
+   * body: nothing lands on it and its page is told a miss, so an honest shot is answered and is no refusal.
+   */
+  _strike(data, foe) {
+    if (foe.dead) this._verdict(data.seat, foe, 0, data.n);
+    else this._shotHit({ data }, 'foe', foe);
+  }
+
+  /** A shaft's verdict, to its seat alone: its page plays the hit or the miss from it (scenes/gsBlowHost.js). */
+  _verdict(seat, foe, d, n) {
+    seat.send?.({ t: 'blow', i: foe.i, ...(foe.enc ? { xs: 1 } : {}), d, ...(n != null ? { sh: n } : {}) });
   }
 
   /**
@@ -492,8 +506,7 @@ export class RoomShots {
     tallyBackstab(seat, behind, foe, room.nowMs);
     noteChallenge(seat, foe, room.nowMs, room);
     room._land(foe, seat, dmg, room.nowMs, ARROW_BLOW);
-    // The shaft's verdict, to its seat alone: its page plays the hit or the miss from it (scenes/gsBlowHost.js).
-    seat.send?.({ t: 'blow', i: foe.i, ...(foe.enc ? { xs: 1 } : {}), d: Math.max(0, health - foe.entity.health), ...(n != null ? { sh: n } : {}) });
+    this._verdict(seat, foe, Math.max(0, health - foe.entity.health), n);
     lodgeShaft(shaft, foe, room.rolls);
     return !techniquePierces(flight.data, foe);
   }

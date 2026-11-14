@@ -524,7 +524,7 @@
   {
     "name": "GSHELD-shaft-flown-all-the-same",
     "file": "game-server/src/shots.js",
-    "old": "    if (met) {\n      s.flown++;\n      this._shotHit({ data: { ...data, summoned, ...pierce } }, 'foe', met);\n      return true;\n    }\n",
+    "old": "    if (met) {\n      s.flown++;\n      this._strike({ ...data, summoned, ...pierce }, met);\n      return true;\n    }\n",
     "new": "",
     "tests": [
       "test/server/gameserver_field.test.js"
@@ -533,7 +533,7 @@
   {
     "name": "GSHELD-shaft-unrolled",
     "file": "game-server/src/shots.js",
-    "old": "      this._shotHit({ data: { ...data, summoned, ...pierce } }, 'foe', met);\n",
+    "old": "      this._strike({ ...data, summoned, ...pierce }, met);\n",
     "new": "",
     "tests": [
       "test/server/gameserver_field.test.js"
@@ -560,8 +560,8 @@
   {
     "name": "GSHELD-shaft-at-a-dead-foe",
     "file": "game-server/src/shots.js",
-    "old": "return f?.led && !f.dead && near ? f : null;",
-    "new": "return f?.led && near ? f : null;",
+    "old": "    if (foe.dead) this._verdict(data.seat, foe, 0, data.n);\n    else this._shotHit({ data }, 'foe', foe);",
+    "new": "    this._shotHit({ data }, 'foe', foe);",
     "tests": [
       "test/server/gameserver_field.test.js"
     ]
@@ -569,8 +569,8 @@
   {
     "name": "GSHELD-shaft-past-its-flight",
     "file": "game-server/src/shots.js",
-    "old": "return f?.led && !f.dead && near ? f : null;",
-    "new": "return f?.led && !f.dead ? f : null;",
+    "old": "return f?.led && near ? f : null;",
+    "new": "return f?.led ? f : null;",
     "tests": [
       "test/server/gameserver_field.test.js"
     ]
@@ -706,6 +706,60 @@
     "file": "src/net/gsWire.js",
     "old": "on.every((i) => count(i) && i <= GS_LOOT_NUMBER_MAX)",
     "new": "on.every((i) => count(i) && i < GS_LOOT_NUMBER_MAX)",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-body-a-shaft-unanswered",
+    "file": "game-server/src/shots.js",
+    "old": "    if (foe.dead) this._verdict(data.seat, foe, 0, data.n);\n    else this._shotHit({ data }, 'foe', foe);",
+    "new": "    if (!foe.dead) this._shotHit({ data }, 'foe', foe);",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-body-a-miss-told-as-a-hit",
+    "file": "game-server/src/shots.js",
+    "old": "this._verdict(data.seat, foe, 0, data.n);",
+    "new": "this._verdict(data.seat, foe, 1, data.n);",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-body-the-miss-names-no-shot",
+    "file": "game-server/src/shots.js",
+    "old": "this._verdict(data.seat, foe, 0, data.n);",
+    "new": "this._verdict(data.seat, foe, 0);",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-body-a-refusal-all-the-same",
+    "file": "game-server/src/shots.js",
+    "old": "    return f?.led && near ? f : null;",
+    "new": "    return f?.led && !f.dead && near ? f : null;",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-verdict-not-an-encounters",
+    "file": "game-server/src/shots.js",
+    "old": "    seat.send?.({ t: 'blow', i: foe.i, ...(foe.enc ? { xs: 1 } : {}), d, ...(n != null ? { sh: n } : {}) });",
+    "new": "    seat.send?.({ t: 'blow', i: foe.i, d, ...(n != null ? { sh: n } : {}) });",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-verdict-of-a-hit-says-nought",
+    "file": "game-server/src/shots.js",
+    "old": "    this._verdict(seat, foe, Math.max(0, health - foe.entity.health), n);\n",
+    "new": "    this._verdict(seat, foe, 0, n);\n",
     "tests": [
       "test/server/gameserver_field.test.js"
     ]
