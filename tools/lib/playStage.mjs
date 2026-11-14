@@ -65,9 +65,13 @@ export const CELL_EAST = 'world:13,27';
 export const CELL_EDGE_X = 13 * CELL_M;
 /** A shop of the Bay's first city, a building the server's own tests stand. */
 export const SHOP = 'interior:m56939654.65792';
-/** A dungeon whose roster is mages and spellswords, and a cemetery of archers. */
-export const CASTERS_KEEP = 'dungeon:m308770593.m';
-export const ARCHERS_TOMB = 'dungeon:m23467165';
+/**
+ * Two dungeons by what the server stands in them for a character of the tenth level. A ruin of casters: hell
+ * hounds and scamps that cast bolts, dremora churls that cast a blast, daedroths that silence by touch. A tower
+ * of archers, with scamps among them.
+ */
+export const CASTERS_RUIN = 'dungeon:m19271936.s';
+export const ARCHERS_TOWER = 'dungeon:m79064561.s';
 
 /** The server's log lines an honest seat's play may leave: its leave line, and the room's own housekeeping. */
 const PLAIN_LINES = [/^left: /, /^rooms \d+ ticks /, /^rest: .* asked for an encounter: a \d+ stands/];

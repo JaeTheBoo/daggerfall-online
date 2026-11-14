@@ -22,6 +22,7 @@ import { isHealHealth, isHealSpellPoints } from '../../src/systems/effects.js';
 import { potionBundle } from '../../src/systems/potions.js';
 import { RESURRECT_HEALTH_PCT } from '../../src/systems/resurrect.js';
 import { unmodelled, jumpBase, SEND_MS, LED_BODY_MS } from '../../src/scenes/gsShadowHost.js';
+import { floorLanding } from '../../src/player/enterExit.js';
 import { gsSheetOf } from '../../src/net/gsSheet.js';
 
 /** How the bot plays: its paces in milliseconds and its reaches in metres. Each is inside what an honest page does. */
@@ -606,7 +607,11 @@ export class PlayBot {
   /** Whether no wall of the bot's own stands between its chest and the foe's. A cell has none. */
   sees(key) {
     const feet = this.feetOf(key);
-    if (!feet) return false;
+    return !!feet && this.seesAt(feet);
+  }
+
+  /** The same for a body's height at `feet`, whatever stands there: a foe, a body, a pile's foot. */
+  seesAt(feet) {
     if (this.cell) return true;
     const p = this.motor.pos;
     const from = [p[0], p[1] + 1, p[2]];
@@ -638,6 +643,8 @@ export class PlayBot {
     if (this._justPlaced(now)) return this._skip('swing: just placed');
     if (now - this.lastSwing < this.play.swingMs) return this._skip('swing: pace');
     if (this.farOf(key) > this.play.meleeM || this.reachOf(key) > WEAPON_REACH - 0.3) return this._skip('swing: out of reach');
+    // a page's swing lands on a foe its eye sees: none goes at one behind a wall
+    if (!this.sees(key)) return this._skip('swing: no sight');
     this.lastSwing = now;
     this.face(key);
     this.entity.fatigue = Math.max(0, this.entity.fatigue - SWING_FATIGUE_COST);
@@ -724,6 +731,7 @@ export class PlayBot {
     if (at && (!f || f.d || f.dead || f.i == null)) return this._skip('cast: no such foe');
     if (at && range === 1 && (this.farOf(at) > this.play.touchM || this.reachOf(at) > TOUCH_RANGE)) return this._skip('cast: out of touch');
     if (at && range === 3 && (this.farOf(at) > this.play.areaM || this.reachOf(at) > this.play.areaM)) return this._skip('cast: out of the area');
+    if (at && (range === 1 || range === 3) && !this.sees(at)) return this._skip('cast: no sight');
     this.lastCast = now;
     if (at) this.face(at);
     this.entity.magicka -= cost;
@@ -1098,8 +1106,13 @@ export class PlayBot {
     if (!round || (round.stackCount ?? 1) < rule.arrows) return this._skip('volley: no arrows');
     const dir = this.aimAt(key);
     const eye = this.eye();
+    // the disc is set on the ground the aim meets: the floor under the foe, where the bot's eye sees it
+    const floor = floorLanding(this.ground.collider, [feet[0], feet[1] + 0.2, feet[2]]) ?? feet;
+    const down = [floor[0] - eye[0], floor[1] + 0.3 - eye[1], floor[2] - eye[2]];
+    const reach = Math.hypot(down[0], down[1], down[2]);
+    if (this.ground.collider.raycast(eye, down.map((v) => v / reach), reach) < reach) return this._skip('volley: its ground out of sight');
     const n = (this.shotN = (this.shotN % GS_SHOT_ID_MAX) + 1);
-    const frame = { t: 'shot', n, o: eye.map(mm), d: dir.map(tenThousandth), dr: 0, w: [bow.templateIndex, bow.material ?? 0], tc: { i: 'volley', c: feet.map(mm), n: rule.arrows, r: Math.round(this.rand() * 1000) / 1000, m: 0 } };
+    const frame = { t: 'shot', n, o: eye.map(mm), d: dir.map(tenThousandth), dr: 0, w: [bow.templateIndex, bow.material ?? 0], tc: { i: 'volley', c: [floor[0], floor[1], floor[2]].map(mm), n: rule.arrows, r: Math.round(this.rand() * 1000) / 1000, m: 0 } };
     if (!readGsShot(frame)) return this._skip('volley: a frame the wire does not read');
     this.lastShot = this.volleyAt_ = now;
     this.face(key);

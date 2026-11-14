@@ -93,6 +93,10 @@ export async function loots(stage, bot, canon, feet) {
     if (!spot || bot.placeAt(spot, stage.clock.now) === false) return (bot.brain = brain), null;
     await stage.tick(26);
   }
+  // what the bot's own eyes do not see past a wall or a door it does not take, and a body just placed takes nothing
+  const sees = bot.seesAt(feet) || bot.seesAt([feet[0], feet[1] - 0.5, feet[2]]);
+  if (!sees || off() > 2.5 || !level() || !bot.alive) return (bot.brain = brain), null;
+  await stage.until(() => stage.clock.now - (bot.placedAt ?? -Infinity) > 1200, 30);
   await stage.until(() => bot.lootWords.has(canon) && bot.lootLists.has(canon), 60);
   bot.openBox(canon, stage.clock.now);
   await stage.tick(4);
@@ -126,4 +130,39 @@ export async function untilFell(stage, h, most = 1600) {
 /** Every piece of a held foe's body, taken from where the bot stands or after a walk up to it. Answers its claims. */
 export async function lootsHeld(stage, bot, h) {
   return loots(stage, bot, `enc:${h.i}`, h.at);
+}
+
+/**
+ * The foe `key` casts the stock spell `spell` at the bot, by the server's own cast (spells.js _foeCast): the
+ * test's hand chooses the spell where the foe's brain would roll for one. With `dice` the room's next rolls are
+ * those: a low roll passes a chance, a high one fails a save.
+ */
+export function foeCasts(stage, bot, key, spell, dice = null) {
+  const foes = stage.foes(bot.room);
+  const f = stage.serverFoe(bot.room, key);
+  const rolls = foes.rolls;
+  const next = dice ? [...dice] : [];
+  foes.rolls = () => (next.length ? next.shift() : rolls());
+  try {
+    foes.spells._foeCast(f, foes.spells.book.get(spell), stage.seat(bot));
+  } finally {
+    foes.rolls = rolls;
+  }
+}
+
+/** The room's dice for the next spell a seat lands on a foe: the chance passes and the save fails, once. */
+export function nextStrikeTakes(stage, room) {
+  const spells = stage.foes(room).spells;
+  const strike = spells._strike;
+  spells._strike = function (...args) {
+    spells._strike = strike;
+    const rolls = this.room.rolls;
+    const dice = [0, 0.99];
+    this.room.rolls = () => (dice.length ? dice.shift() : rolls());
+    try {
+      return strike.apply(this, args);
+    } finally {
+      this.room.rolls = rolls;
+    }
+  };
 }
