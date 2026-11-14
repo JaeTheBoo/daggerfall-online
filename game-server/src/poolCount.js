@@ -11,7 +11,10 @@ import { awakePathId } from '../../src/systems/arcanePowers.js';
 import { PATH_NUMBERS } from '../../src/systems/arcanePaths.js';
 import { mentorScaled, mentorPowerScale } from '../../src/systems/mentorMode.js';
 import { firmamentFight } from '../../src/systems/firmamentPowers.js';
-import { maxFatigue } from '../../src/systems/statMods.js';
+import { maxFatigue, FATIGUE_MULTIPLIER } from '../../src/systems/statMods.js';
+import { REST_ITEM, REST_ITEM_GROUP, CANDLE_USES } from '../../src/systems/rest/restItemRows.js';
+import { TONIC_FATIGUE, CANDLE_MAGICKA } from '../../src/systems/rest/restItems.js';
+import { FOODS, FORAGING_GROUP } from '../../src/systems/foraging/foragingLaw.js';
 import { CLASSIC_MINUTES_PER_SECOND } from '../../src/systems/worldTick.js';
 
 /** A magic round in seconds, as the page's clock runs it: a classic minute. */
@@ -108,4 +111,30 @@ export function poolMaxOf(/** @type {any} */ seat, /** @type {'m'|'f'} */ which)
   if (!sheet) return null;
   const n = which === 'm' ? Number(sheet.maxMagicka) : maxFatigue(sheet);
   return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+/**
+ * The uses of template `ti` the record holds: each piece's stack, and each candle's charges (rest/restItems.js
+ * spendCharge), one charge a kneel.
+ */
+export function itemUsesHeld(/** @type {any} */ sheet, /** @type {number} */ ti) {
+  let n = 0;
+  for (const it of sheet?.items ?? []) {
+    if (it?.templateIndex !== ti || (it.group !== REST_ITEM_GROUP && it.group !== FORAGING_GROUP)) continue;
+    if (ti === REST_ITEM.Candle) n += Number.isInteger(it.currentCondition) && it.currentCondition > 0 ? it.currentCondition : CANDLE_USES;
+    else n += Number.isInteger(it.stackCount) && it.stackCount > 0 ? it.stackCount : 1;
+  }
+  return n;
+}
+
+/**
+ * What one use of template `ti` gives, by the page's own rule: a tonic's share of the fatigue (useTonic), a candle's
+ * kneel's of the magicka (meditate), a food's fatigue, health and magicka (foraging/foragingInstall.js
+ * eatForagingFood, IncreaseFatigue with the multiplier).
+ */
+export function itemGift(/** @type {number} */ ti, /** @type {number} */ maxM, /** @type {number} */ maxF) {
+  if (ti === REST_ITEM.Tonic) return { h: 0, m: 0, f: Math.round(maxF * TONIC_FATIGUE) };
+  if (ti === REST_ITEM.Candle) return { h: 0, m: Math.round(maxM * CANDLE_MAGICKA), f: 0 };
+  const food = FOODS[ti];
+  return food ? { h: food.health, m: food.magicka, f: food.fatigue * FATIGUE_MULTIPLIER } : { h: 0, m: 0, f: 0 };
 }

@@ -72,6 +72,7 @@ import { SKINNING_KNIFE } from '../../net/professionLaw.js'; // TOUCH-HOLD: the 
 import { registerContainerLootHandler } from '../containerLoot.js';
 import { registerTabledLootHandler } from '../loot/loot.js';
 import { registerEnemyDeathHandler } from '../../scenes/corpseMarker.js';
+import { itemUsed } from '../../net/gsItemUses.js'; // a game server that counts the pools credits the meal
 import { noteAct } from '../questlines/qlActs.js'; // QL11: the features' acts, heard by the running quests
 
 registerCustomTemplates(FORAGING_TEMPLATES);
@@ -333,6 +334,7 @@ export function eatForagingFood(item, collection, { entity } = {}) {
   entity.fatigue = Math.min(maxFatigue(entity), (entity.fatigue ?? 0) + f.fatigue * FATIGUE_MULTIPLIER); // IncreaseFatigue(n, true)
   if (f.health) entity.health = Math.min(entity.maxHealth ?? Infinity, (entity.health ?? 0) + f.health); // IncreaseHealth
   if (f.magicka) entity.magicka = Math.min(entity.maxMagicka ?? Infinity, (entity.magicka ?? 0) + f.magicka); // IncreaseMagicka
+  itemUsed(item);
   if (collection) {
     const i = collection.indexOf(item);
     if (i >= 0) collection.splice(i, 1);

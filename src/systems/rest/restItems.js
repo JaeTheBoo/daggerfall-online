@@ -51,6 +51,7 @@ import { survivalOn } from '../survival/switch.js';
 import { survivalOf, sleepStage, wakingHeld, WAKING_DEBT_HOURS } from '../survival/needs.js';
 import { ownMinutes } from '../worldTick.js';
 import { maxFatigue } from '../statMods.js';
+import { itemUsed } from '../../net/gsItemUses.js'; // a game server that counts the pools credits the use
 import { registerTabledLootHandler, registerEnemyLootExtra } from '../loot/loot.js';
 import { registerLootSupply } from '../foeLootCap.js'; // CAP-SUPPLIES: the seven are supplies to a body's cap
 import { renownLootQuarters, lootEased } from '../renownLoot.js'; // RENOWN-LOOT: the chances by the roller's Renown
@@ -181,6 +182,7 @@ export function useTonic(item, list, entity, now = ownMinutes()) {
   if (!entity) return { kind: 'text', text: REST_ITEM_TEXT.tonic };
   const max = maxFatigue(entity);
   entity.fatigue = Math.min(max, (entity.fatigue ?? 0) + Math.round(max * TONIC_FATIGUE));
+  itemUsed(item);
   let sleep = false;
   if (survivalOn()) {
     const s = survivalOf(entity, now);
@@ -236,6 +238,7 @@ export function meditate(entity) {
   if (!c || !entity) return null;
   const max = entity.maxMagicka ?? 0;
   entity.magicka = Math.min(max, (entity.magicka ?? 0) + Math.round(max * CANDLE_MAGICKA));
+  itemUsed(c.item);
   const gone = spendCharge(c.item, c.list);
   return gone ? `${REST_ITEM_TEXT.meditated} ${REST_ITEM_TEXT.candleOut}` : REST_ITEM_TEXT.meditated;
 }

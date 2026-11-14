@@ -9,6 +9,7 @@ import { readRestAsk } from '../systems/dungeon/roomEncounters.js';
 import { validRoomWord, validRoomId, ROOM_CLAIMS_MAX } from '../systems/roomLoot.js';
 import { validLootList, LOOT_LIST_MAX, LOOT_STACK_MAX } from '../systems/loot/loot.js';
 import { eventTagOk, EVENT_ROLE_PACK, EVENT_ROLE_NAMED } from './eventKillLaw.js';
+import { GS_VIT_ITEMS } from './gsItemUses.js';
 
 /** The most frames one input batch carries; a batch goes up every 50 ms. */
 export const IN_FRAMES_MAX = 64;
@@ -923,7 +924,7 @@ export function readGsFx(/** @type {any} */ frame) {
 }
 
 /**
- * @typedef {{ n: number, w: number, h: number, hm: number, m: number|null, mm: number|null, f: number|null, fm: number|null, u: number[], p: number[], g: number[][], cv: number|null }} GsVit
+ * @typedef {{ n: number, w: number, h: number, hm: number, m: number|null, mm: number|null, f: number|null, fm: number|null, u: number[], p: number[], g: number[][], cv: number|null, it?: number[] }} GsVit
  * A client's report of its player's vitals: its number `n`, the last word `w` of the server's count it applied,
  * its health `h` and maximum `hm`, its magicka `m` and fatigue `f` with their maximums, `u`, the potions it
  * drank since its last report (net/wild/pvpVitals.js DECLARE: health, magicka, other), `p`, the recipe of each
@@ -959,7 +960,11 @@ export function readGsVit(/** @type {any} */ frame) {
   if (!Array.isArray(said) || said.length > GS_VIT_CLAIMS_MAX || !said.every(doorClaim)) return null;
   const claims = said.map((/** @type {number[]} */ claim) => claim.slice());
   const rose = frame.rz === 1 ? { rz: true } : {};
-  return { n: frame.n, w: frame.w, h: frame.h, hm: frame.hm, m: frame.m ?? null, mm: frame.mm ?? null, f: frame.f ?? null, fm: frame.fm ?? null, u: drunk.slice(), p: poured.slice(), g: claims, cv: frame.cv ?? null, ...rose };
+  // `it`: the items the page used that give its pools at once, by their templates (gsItemUses.js)
+  const items = frame.it ?? [];
+  if (!Array.isArray(items) || items.length > DECLARES_PER_REPORT || !items.every((k) => GS_VIT_ITEMS.includes(k))) return null;
+  const used = items.length ? { it: items.slice() } : {};
+  return { n: frame.n, w: frame.w, h: frame.h, hm: frame.hm, m: frame.m ?? null, mm: frame.mm ?? null, f: frame.f ?? null, fm: frame.fm ?? null, u: drunk.slice(), p: poured.slice(), g: claims, cv: frame.cv ?? null, ...rose, ...used };
 }
 
 /**

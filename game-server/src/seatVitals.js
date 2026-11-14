@@ -26,7 +26,7 @@ import { take } from './bucket.js';
 import { guardBookOf, guardState, struck, allow, shieldRaised, wardRaised } from './seatGuards.js';
 import { tellDeath } from './seatEvents.js';
 import { takeVitals } from './vitalsCarry.js';
-import { poolBookOf, roundGift, shareOf, crossHeal, poolMaxOf } from './poolCount.js';
+import { poolBookOf, roundGift, shareOf, crossHeal, poolMaxOf, itemUsesHeld, itemGift } from './poolCount.js';
 
 /** GS_VITALS: `measure` counts and logs, `enforce` cuts, calls deaths and seats a client that reports nothing without foes;
  *  `all` is enforce, and cuts magicka and fatigue too. */
@@ -536,6 +536,7 @@ export class RoomVitals {
     this._cap(L, seat, vit.hm);
     this._accrue(L, nowMs);
     for (const u of vit.u) this._declare(L, seat, u, nowMs);
+    for (const ti of vit.it ?? []) this._used(L, seat, ti, nowMs);
     // the seats' magic follows the sheet at each report, and hears each bottle the seat says it drank (seatMagic.js)
     const magic = this.room.spells?.magic;
     magic?.of(seat, nowMs);
@@ -698,6 +699,27 @@ export class RoomVitals {
     if (u === DECLARE.hpPotion) this._credit(L, potionHealAt(L.signed), nowMs);
     else if (u === DECLARE.mpPotion) this._poolCredit(L.m, (L.m.max * PVP_VITALS.mpPotion) / VITAL_WHOLE, nowMs);
     else this._poolCredit(L.f, (L.f.max * PVP_VITALS.fpPotion) / VITAL_WHOLE, nowMs);
+  }
+
+  /**
+   * An item the page used that gives its pools at once, by its template (gsWire.js readGsVit `it`): a tonic, a
+   * candle's kneel, a forage food. Credited by the item's own rule (poolCount.js itemGift) while the record holds a
+   * use of it the room has not heard; one past them is logged once and credits nothing.
+   */
+  _used(L, seat, ti, nowMs) {
+    const sheet = seat.sheet ?? null;
+    if (L.usedOf !== sheet) [L.used, L.usedOf] = [new Map(), sheet];
+    const n = (L.used.get(ti) ?? 0) + 1;
+    L.used.set(ti, n);
+    if (n > itemUsesHeld(sheet, ti)) {
+      L.usedPast = (L.usedPast ?? 0) + 1;
+      if (L.usedPast === 1) this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} used an item of template ${ti} its record does not hold`);
+      return;
+    }
+    const gift = itemGift(ti, L.m.max, L.f.max);
+    this._credit(L, gift.h, nowMs);
+    this._poolCredit(L.m, gift.m, nowMs);
+    this._poolCredit(L.f, gift.f, nowMs);
   }
 
   /** Potions the room granted the seat (loot.js _grant): they count among those it may drink. */

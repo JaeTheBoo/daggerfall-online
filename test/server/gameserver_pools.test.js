@@ -29,6 +29,12 @@ import { computeEntityMods } from '../../src/systems/entityMods.js';
 import { masterSkill } from '../../src/systems/masterSkills.js';
 import { maxFatigue } from '../../src/systems/statMods.js';
 import { kindEntity } from '../../tools/lib/playKinds.mjs';
+import { createRestItem, useTonic, useCandle, meditate, TONIC_FATIGUE, CANDLE_MAGICKA } from '../../src/systems/rest/restItems.js';
+import { REST_ITEM } from '../../src/systems/rest/restItemRows.js';
+import { itemUsesHeld, itemGift } from '../../game-server/src/poolCount.js';
+import { GS_VIT_ITEMS } from '../../src/net/gsItemUses.js';
+import { FT, FOODS } from '../../src/systems/foraging/foragingLaw.js';
+import { FATIGUE_MULTIPLIER } from '../../src/systems/statMods.js';
 import { WEAPONS } from '../../src/characters/weapons.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
@@ -295,4 +301,51 @@ test('pools: the room\'s landing of a weapon blow credits the record\'s blow gif
   foes._land(f, seat, 3, 0, { kind: 'arrow' });
   foes._land(f, seat, 3, 0, { kind: 'spell' });
   assert.equal(L.m.credit, 6, 'a blow and a shaft, never a spell');
+});
+
+test('pools: a tonic and a candle’s kneel the page uses by its own rule are named in its report and credited while the record holds them; one it does not hold is cut', { skip }, async () => {
+  const { p, sheet } = await hero();
+  const tonic = createRestItem(REST_ITEM.Tonic);
+  const candle = createRestItem(REST_ITEM.Candle);
+  p.items.push(tonic, candle);
+  // the record the server holds has the tonic and the candle the page carries
+  sheet.items.push(structuredClone(tonic), structuredClone(candle));
+  const { seat, report, cuts, lines, host } = table(p, sheet);
+  const maxF = maxFatigue(p);
+  p.fatigue = 0;
+  p.magicka = 0;
+  report(10);
+  useTonic(tonic, p.items, p);
+  assert.equal(p.fatigue, Math.round(maxF * TONIC_FATIGUE), 'the tonic gave its share, past the server’s bank');
+  assert.ok(Math.round(maxF * TONIC_FATIGUE) > maxF * VIT_PVE.bank, 'which the bank alone would not pay');
+  report(1000);
+  useCandle(candle, p.items, p);
+  meditate(p);
+  assert.equal(p.magicka, Math.round(p.maxMagicka * CANDLE_MAGICKA), 'the kneel gave its share');
+  report(2000);
+  assert.deepEqual(cuts(), [], `nothing cut: ${lines.join(' | ')}`);
+  assert.deepEqual([seat.vitals.f.v, seat.vitals.m.v], [p.fatigue, p.magicka], 'the server counts both');
+  // a second tonic the record never held: the page's word alone
+  const more = createRestItem(REST_ITEM.Tonic);
+  p.items.push(more);
+  useTonic(more, p.items, p);
+  report(3000);
+  assert.ok(cuts().some((f) => f.cf > 0), 'its fatigue is cut');
+  assert.ok(lines.some((l) => l.includes(`used an item of template ${REST_ITEM.Tonic} its record does not hold`)));
+  assert.ok(Math.abs(p.fatigue - seat.vitals.f.v) < 1, 'and the page shows the server’s count');
+  host.stop();
+});
+
+test('pools: an item use counts each piece’s stack and each candle’s charges, and gives what the page’s rule gives', () => {
+  const sheet = { items: [createRestItem(REST_ITEM.Tonic, { stackCount: 2 }), createRestItem(REST_ITEM.Candle), { group: 'UselessItems2', templateIndex: FT.Mushroom }, { group: 'Weapons', templateIndex: FT.Apple }] };
+  assert.deepEqual([itemUsesHeld(sheet, REST_ITEM.Tonic), itemUsesHeld(sheet, REST_ITEM.Candle), itemUsesHeld(sheet, FT.Mushroom), itemUsesHeld(sheet, FT.Apple)], [2, 3, 1, 0]);
+  assert.deepEqual(itemGift(FT.Mushroom, 100, 6400), { h: FOODS[FT.Mushroom].health, m: 10, f: FOODS[FT.Mushroom].fatigue * FATIGUE_MULTIPLIER });
+  assert.deepEqual(itemGift(REST_ITEM.Tonic, 100, 1000), { h: 0, m: 0, f: 400 });
+  assert.deepEqual(itemGift(REST_ITEM.Candle, 100, 1000), { h: 0, m: 50, f: 0 });
+  assert.deepEqual(GS_VIT_ITEMS.slice(0, 2), [REST_ITEM.Tonic, REST_ITEM.Candle]);
+  const base = { n: 1, w: 0, h: 1, hm: 1, cv: 0 };
+  assert.deepEqual(readGsVit({ ...base, it: [FT.Egg] }).it, [FT.Egg], 'the wire carries a food');
+  assert.equal(readGsVit({ ...base, it: [REST_ITEM.Bedroll] }), null, 'never an item that gives no pool at once');
+  assert.equal(readGsVit({ ...base, it: 'x' }), null);
+  assert.equal(readGsVit(base).it, undefined, 'and a report that names none says none');
 });
