@@ -929,6 +929,11 @@ save.
 
 Under `log` nothing is taken, and each rule that would have spoken is counted as `log-item-` and its name.
 
+**A piece taken back is told.** When the home's answer takes pieces back out of the lists, the player reads one HUD
+line (`src/systems/packRefusals.js`). It names the first piece, with its count for a stack, says how many more went,
+and gives the reason: the item law (`law`), gold the character did not have (`gold`), a piece that had left the pack
+(`gone`), one changed after it was put down (`changed`), one its giver never let go (`wait`), or no known source.
+
 **A round loosed is told.** Each real round a shot spends is out in the world, as a thing put down is. The game's
 one door for a shot's round (`inventory.js` `spendAmmoFor`) tells the pack watch (`shotTally.js` `noteLoosed`,
 `packWatch.js` `packLoosed`), which offers it to the home with its next read, the shots of one kind as one word.

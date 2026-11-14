@@ -4,7 +4,9 @@
     "file": "game-server/src/stock.js",
     "old": "  return !!kind && !kind.own && !kind.town;",
     "new": "  return false;",
-    "tests": ["test/server/charhome_stockcopies.test.js"],
+    "tests": [
+      "test/server/charhome_stockcopies.test.js"
+    ],
     "why": "a shop's shelf one list for every player again"
   },
   {
@@ -12,7 +14,9 @@
     "file": "game-server/src/stock.js",
     "old": "const copy = { ...entry, left: [...entry.left] };",
     "new": "const copy = { ...entry, left: entry.left };",
-    "tests": ["test/server/charhome_stockcopies.test.js"],
+    "tests": [
+      "test/server/charhome_stockcopies.test.js"
+    ],
     "why": "a character's copy takes from the shared roll's counts"
   },
   {
@@ -20,7 +24,9 @@
     "file": "game-server/src/stock.js",
     "old": "l.entry && !l.shared && (l.owner == null",
     "new": "l.entry && (l.owner == null",
-    "tests": ["test/server/charhome_stockcopies.test.js"],
+    "tests": [
+      "test/server/charhome_stockcopies.test.js"
+    ],
     "why": "a take off the place's roll, not the character's copy"
   },
   {
@@ -28,7 +34,9 @@
     "file": "game-server/src/stock.js",
     "old": "const entry = await rolledAt(`${key}|${lv}|${g}`, key,",
     "new": "const entry = await rolledAt(key, key,",
-    "tests": ["test/server/charhome_stockcopies.test.js"],
+    "tests": [
+      "test/server/charhome_stockcopies.test.js"
+    ],
     "why": "the roll at the first asker's level for everyone"
   },
   {
@@ -36,7 +44,9 @@
     "file": "server/src/characterHome.js",
     "old": "      if (laid) ({ save: h.save, book } = laid);",
     "new": "      if (laid && false) ({ save: h.save, book } = laid);",
-    "tests": ["test/server/charhome_rounds.test.js"],
+    "tests": [
+      "test/server/charhome_rounds.test.js"
+    ],
     "why": "bought arrows wait for a checkpoint again"
   },
   {
@@ -44,7 +54,9 @@
     "file": "server/src/homeRounds.js",
     "old": "    sk[k] -= given;",
     "new": "    sk[k] -= 0;",
-    "tests": ["test/server/charhome_rounds.test.js"],
+    "tests": [
+      "test/server/charhome_rounds.test.js"
+    ],
     "why": "the room a laid round took stands too: counted twice"
   },
   {
@@ -52,7 +64,9 @@
     "file": "server/src/homeRounds.js",
     "old": "const given = Math.min(n, sk[k] ?? 0);",
     "new": "const given = n;",
-    "tests": ["test/server/charhome_rounds.test.js"],
+    "tests": [
+      "test/server/charhome_rounds.test.js"
+    ],
     "why": "rounds laid past the room the stock gave"
   },
   {
@@ -60,7 +74,9 @@
     "file": "game-server/src/stockRolls.js",
     "old": "if (s.k === 'shelf' && Number.isSafeInteger(holds?.shelves) && s.i >= holds.shelves) return 'index';",
     "new": "if (s.k === 'shelf' && Number.isSafeInteger(holds?.shelves) && s.i > holds.shelves) return 'index';",
-    "tests": ["test/server/stock_places.test.js"],
+    "tests": [
+      "test/server/stock_places.test.js"
+    ],
     "why": "a shelf one past the shop's own is stocked"
   },
   {
@@ -68,7 +84,9 @@
     "file": "game-server/src/stockRolls.js",
     "old": "if (s.k === 'house' && Number.isSafeInteger(holds?.cupboards) && s.i >= holds.cupboards) return 'index';",
     "new": "",
-    "tests": ["test/server/stock_places.test.js"],
+    "tests": [
+      "test/server/stock_places.test.js"
+    ],
     "why": "any cupboard a page names is filled"
   },
   {
@@ -76,7 +94,9 @@
     "file": "game-server/src/stockRolls.js",
     "old": "holds.finds[s.i] !== s.sk) return 'index';",
     "new": "holds.finds[s.i] === undefined) return 'index';",
-    "tests": ["test/server/stock_places.test.js"],
+    "tests": [
+      "test/server/stock_places.test.js"
+    ],
     "why": "a search of a chest where the dungeon stands a coffin"
   },
   {
@@ -84,7 +104,9 @@
     "file": "game-server/src/stockRolls.js",
     "old": "    if (!seat.startsWith('dungeon:')) return 'seat';",
     "new": "",
-    "tests": ["test/server/stock_places.test.js"],
+    "tests": [
+      "test/server/stock_places.test.js"
+    ],
     "why": "a crate searched in a town street"
   },
   {
@@ -92,7 +114,9 @@
     "file": "game-server/src/stockRolls.js",
     "old": "    if (s.bt !== type) return 'type';",
     "new": "",
-    "tests": ["test/server/stock_places.test.js"],
+    "tests": [
+      "test/server/stock_places.test.js"
+    ],
     "why": "a building's list under a type the files contradict"
   },
   {
@@ -100,7 +124,9 @@
     "file": "game-server/src/stockRolls.js",
     "old": "    if (s.k === 'shelf' && !isShop(type)) return 'shop';",
     "new": "",
-    "tests": ["test/server/stock_places.test.js"],
+    "tests": [
+      "test/server/stock_places.test.js"
+    ],
     "why": "a house's shelf sold from"
   },
   {
@@ -108,7 +134,9 @@
     "file": "game-server/src/stockPlaces.js",
     "old": "else if (!isBedModel(classicModelIdOf(obj.modelIdNum)) && isHouseContainerModel(obj.modelIdNum)) cupboards++;",
     "new": "else if (isHouseContainerModel(obj.modelIdNum)) cupboards++;",
-    "tests": ["test/server/stock_places.test.js"],
+    "tests": [
+      "test/server/stock_places.test.js"
+    ],
     "why": "a bed counted a cupboard"
   },
   {
@@ -116,7 +144,59 @@
     "file": "game-server/src/stockPlaces.js",
     "old": "if (typeof name !== 'string' || PACK_BLOCKS.has(name.toUpperCase())) return null;",
     "new": "if (typeof name !== 'string') return null;",
-    "tests": ["test/server/stock_places.test.js"],
+    "tests": [
+      "test/server/stock_places.test.js"
+    ],
     "why": "a block a town pack replaces read from the classic file"
+  },
+  {
+    "name": "STOCKFIX-refused-silent",
+    "file": "src/systems/packWatch.js",
+    "old": "  tellRefused(refused);",
+    "new": "",
+    "tests": [
+      "test/systems/packrefusals.test.js"
+    ],
+    "why": "a piece taken back out of the pack with no word"
+  },
+  {
+    "name": "STOCKFIX-refused-stack-unsaid",
+    "file": "src/systems/packWatch.js",
+    "old": "        refused.push({ it: as.find((s) => s.i === a.i)?.it, n: /** @type {number} */ (ask.n) - a.most, no: a.no });",
+    "new": "        void 0;",
+    "tests": [
+      "test/systems/packrefusals.test.js"
+    ],
+    "why": "a stack held down with no word"
+  },
+  {
+    "name": "STOCKFIX-refused-why-lost",
+    "file": "src/systems/packRefusals.js",
+    "old": "Object.hasOwn(REFUSED_WHY, first.no) ? REFUSED_WHY[",
+    "new": "false ? REFUSED_WHY[",
+    "tests": [
+      "test/systems/packrefusals.test.js"
+    ],
+    "why": "every refusal reads as an unknown source"
+  },
+  {
+    "name": "STOCKFIX-refused-count-lost",
+    "file": "src/systems/packRefusals.js",
+    "old": "first.n > 1 ? `${nameOf(first.it)} (${first.n})` : nameOf(first.it)",
+    "new": "nameOf(first.it)",
+    "tests": [
+      "test/systems/packrefusals.test.js"
+    ],
+    "why": "a stack's line does not say how many left"
+  },
+  {
+    "name": "STOCKFIX-refused-each-line",
+    "file": "src/systems/packRefusals.js",
+    "old": "  const more = gone.length - 1;",
+    "new": "  const more = 0;",
+    "tests": [
+      "test/systems/packrefusals.test.js"
+    ],
+    "why": "the other pieces of an answer unsaid"
   }
 ]
