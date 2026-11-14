@@ -4,20 +4,13 @@
 // answers any hurt and a death save must each be claimed and allowed, so the health the page shows is the server's.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { openRoom, skip, ARENA2, CEMETERY } from './spellSeats.mjs';
-import { magicFiles } from '../../game-server/src/magicFiles.js';
+import { skip } from './spellSeats.mjs';
+import { fight as page } from './spellPage.mjs';
 import { guardBookOf, guardState, allow, struck, GUARD } from '../../game-server/src/seatGuards.js';
 import { stockSheet } from '../../game-server/src/character.js';
-import { createGsMagicHost } from '../../src/scenes/gsMagicHost.js';
-import { createGsVitalsHost } from '../../src/scenes/gsVitalsHost.js';
-import { createPlayerMagic } from '../../src/scenes/hostMagic.js';
-import { setServedCasts } from '../../src/systems/servedCasts.js';
-import { setPlayerDoor } from '../../src/systems/playerDoor.js';
 import { hurtPlayer, openDoorTrace, closeDoorTrace, withServedHurt } from '../../src/characters/playerEntity.js';
 import { landServed, roundServed } from '../../src/systems/servedSpell.js';
-import { _resetLootPowersForTests } from '../../src/systems/loot/lootPowers.js';
-import { GS_DOOR_STEP, gsDoorRoll, readGsHarm } from '../../src/net/gsWire.js';
-import { maxFatigue } from '../../src/systems/statMods.js';
+import { GS_DOOR_STEP, gsDoorRoll } from '../../src/net/gsWire.js';
 
 const SHOCK = 8;
 const SHIELD = 17;
@@ -28,88 +21,8 @@ const WARD = {
   effects: [{ type: 35, subType: -1, durationBase: 10, durationMod: 0, durationPerLevel: 1, chanceBase: 100, chanceMod: 0, chancePerLevel: 1, magnitudeBaseLow: 80, magnitudeBaseHigh: 80, magnitudeLevelBase: 0, magnitudeLevelHigh: 0, magnitudePerLevel: 1 }],
 };
 
-/** A player in the cemetery beside one foe that stands still, the page built over the player's own damage door. */
-async function fight(t, { character = {}, gear = [] } = {}) {
-  await magicFiles({ arena2: ARENA2 });
-  _resetLootPowersForTests();
-  const R = await openRoom(CEMETERY);
-  const ana = await R.enter('Ana', { character: { spells: [SHIELD], ...character }, gear, edit: (snap) => snap.spells.push(WARD) });
-  ana.stand(R.spot(0));
-  const page = ana.page;
-  // one foe is left, and it does nothing of its own: each spell of the test is one the room is told to land
-  const f = R.foes.foes.find((x) => !x.dead);
-  for (const x of R.foes.foes) if (x !== f) x.dead = true;
-  f.ai.isHostile = false;
-  // a novice of its kind, so a Shield outlasts more than one of its spells
-  f.entity.level = 1;
-  const lines = [];
-  const sinks = {
-    hurt: (n) => hurtPlayer(page, n), heal: (n) => (page.health = Math.min(page.maxHealth, page.health + n)),
-    drainMagicka: (n) => (page.magicka = Math.max(0, page.magicka - n)), restoreMagicka: (n) => (page.magicka = Math.min(page.maxMagicka, page.magicka + n)),
-    drainFatigue: (n) => (page.fatigue = Math.max(0, page.fatigue - n)), restoreFatigue: (n) => (page.fatigue = Math.min(maxFatigue(page), page.fatigue + n)),
-    say: (l) => lines.push(l),
-  };
-  const none = { hurt() {}, heal() {}, drainMagicka() {}, restoreMagicka() {}, drainFatigue() {}, restoreFatigue() {} };
-  const puppet = { dead: false, ai: { feet: [ana.at[0] + 1.5, ana.at[1], ana.at[2]], height: 1.8 }, entity: { level: f.entity.level, health: 40, maxHealth: 40, skills: new Array(40).fill(30), stats: { willpower: 30 }, career: {}, activeEffects: [] } };
-  const host = createGsMagicHost({ mode: 'dungeon' }, { live: () => true, send: (frame) => (ana.say(frame), true), entity: page });
-  const magic = createPlayerMagic({
-    renderer: { createBillboardBatch: () => ({}), destroyBillboardBatch() {} },
-    audio: { playOneShot() {}, playOneShotId() {}, play3d() {}, play3dId() {} },
-    getTexture: async () => ({ getSize: () => [16, 16], getScale: () => [0, 0] }),
-    uploadRecord() {}, uploadRecordFrame() {},
-    collider: { raycast: () => Infinity, heightAt: () => -1e6 },
-    playerEntity: page, playerSinks: sinks, say: (l) => lines.push(l), surfacePlayer() {},
-    foes: () => [puppet], isPuppet: (x) => x === puppet, foeSinks: () => none, absorbCtx: () => ({ inside: true, day: false }), rolls: () => 0.5, startCastAnim: null,
-  });
-  const vitals = createGsVitalsHost({ mode: 'dungeon' }, { live: () => true, send: (frame) => (ana.say(frame), true), entity: page, now: () => R.clock.now, timers: { setTimeout: () => 1, clearTimeout() {} }, castSeen: () => host.seen });
-  vitals.welcome(true);
-  t.after(() => {
-    vitals.stop();
-    host.stop();
-    setServedCasts(null);
-    setPlayerDoor(null);
-    R.close();
-  });
-  let read = 0;
-  /** The room's clock moves, the room steps, and the page hears what came as its socket hands it on, then reports. */
-  const tick = (ms = 250) => {
-    R.step(ms);
-    for (const frame of ana.heard.slice(read)) {
-      if (frame.t === 'harm') vitals.saw(frame, () => host.landing(readGsHarm(frame))?.(puppet, magic));
-      else if (frame.t === 'fx') vitals.saw(frame, () => host.rounds(frame));
-      else if (frame.t === 'vit') vitals.apply(frame);
-      else if (frame.t === 'spell') host.verdict(frame);
-    }
-    read = ana.heard.length;
-    vitals.pump(R.clock.now);
-  };
-  /** The foe's spell `index` meets the player: the save fails, and the server lands it. Answers its `harm` frame. */
-  const struckBy = (index) => {
-    const dice = R.foes.rolls;
-    R.foes.rolls = () => 0.99;
-    try {
-      R.foes.spells._harm(ana.seat, f, R.foes.spells.book.get(index));
-    } finally {
-      R.foes.rolls = dice;
-    }
-    const frame = ana.heard.findLast((x) => x.t === 'harm');
-    for (let k = 0; k < 3; k++) tick();
-    return frame;
-  };
-  /** The player casts `index` of its book on itself, as its page does. */
-  const selfCast = (index) => {
-    const eye = [ana.at[0], ana.at[1] + 1.7, ana.at[2]];
-    magic.firePending(eye, [0, 0, 1]);
-    magic.readySpell(page.spells.find((s) => s.index === index || s.name === index));
-    magic.castInput(eye, [0, 0, 1]);
-    magic.firePending(eye, [0, 0, 1]);
-    for (let s = 0; s < 1; s += 1 / 60) magic.update(1 / 60, ana.at, [0, 0, 1], 1.8, ana.at);
-    for (let k = 0; k < 3; k++) tick();
-  };
-  const cuts = () => ana.heard.filter((x) => x.t === 'vit' && (x.c > 0 || x.d === 1));
-  for (let k = 0; k < 4; k++) tick();
-  return { R, ana, page, f, lines, tick, struckBy, selfCast, cuts, L: ana.seat.vitals };
-}
+/** The shared page and seat (spellPage.mjs), the player's book holding a Shield and the made Ward. */
+const fight = (t, { character = {}, gear = [] } = {}) => page(t, { character: { spells: [SHIELD], ...character }, gear, edit: (snap) => snap.spells.push(WARD) });
 
 test('a Shield the player cast takes a foe’s Shocks, and the health the page shows is the health the server counts', { skip }, async (t) => {
   const P = await fight(t);

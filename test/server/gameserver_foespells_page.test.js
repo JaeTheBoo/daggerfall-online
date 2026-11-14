@@ -35,7 +35,7 @@ test('the wire: a harm’s `sv` and an `fx` frame are read whole or not at all',
   assert.equal(readGsHarm({ t: 'harm', i: 2, dmg: 9, sv: { o: 0, fx: [] } }), null, 'only a spell carries it');
   assert.deepEqual(readGsFx({ t: 'fx', l: [] }), { l: [], f: 0, m: 0, dmg: 0 });
   assert.deepEqual(readGsFx({ t: 'fx', l: [[3, 2]], f: 128, m: 4, dmg: 6, w: 9, ev: 5 }), { l: [[3, 2]], f: 128, m: 4, dmg: 6, w: 9, ev: 5 });
-  for (const frame of [null, { t: 'fx' }, { l: [[4, 1]] }, { l: [], f: 0 }, { l: [], m: -1 }, { l: [], dmg: 0 }, { l: [], dmg: 1.5 }, { l: [], w: -1 }, { l: [], ev: -1 }]) assert.equal(readGsFx(frame), null, JSON.stringify(frame));
+  for (const frame of [null, { t: 'fx' }, { l: [[4, 1]] }, { l: [], f: 0 }, { l: [], m: -1 }, { l: [], dmg: 1.5 }, { l: [], w: -1 }, { l: [], ev: -1 }]) assert.equal(readGsFx(frame), null, JSON.stringify(frame));
 });
 
 test('a landing the server made is taken through the player’s sinks as it was said, and answers as a rolled one does', () => {

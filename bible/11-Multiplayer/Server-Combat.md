@@ -930,7 +930,8 @@ before the word comes still shows the bottle that left.
 
 **What lingers.** A paralysis, a silence and a fatigue drain stay on the target and run in the room's rounds
 (`SeatMagic.step`, `ROUND_MS`). Each round's drain comes off the count, and an `fx` frame tells the seat what it
-took and what lingers now (`GS_LINGER`). A paralysed seat's blow and shot are refused. Its replayed frames carry no
+took and what lingers now (`GS_LINGER`). Health is told in whole points: a round's fraction is carried to the next
+(`_tell`), and no frame names a health of nought. A paralysed seat's blow and shot are refused. Its replayed frames carry no
 input (`MovementShadow.held`), and its free batch is held to `AHEAD_FLAG_M`. A silenced seat's cast that costs
 magicka is refused. A paralysis a Free Action keeps off is not said. A death ends what lingers and leaves the wards
 (`died`). Nothing is carried to the next room.

@@ -331,6 +331,11 @@ export class SeatMagic {
   }
 
   _tell(M, took, nowMs) {
+    // Health is told and taken in whole points. What a round took under one is carried to the next round, so a
+    // frame never names a health of nought, which its page would refuse whole, and the list with it.
+    const whole = Math.floor((took.dmg ?? 0) + (M.part ?? 0));
+    M.part = (took.dmg ?? 0) + (M.part ?? 0) - whole;
+    took = { ...took, dmg: whole };
     const seat = M.seat;
     const fx = this.lingering(M);
     const said = JSON.stringify(fx);

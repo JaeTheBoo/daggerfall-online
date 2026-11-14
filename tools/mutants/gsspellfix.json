@@ -277,5 +277,50 @@
     "tests": [
       "test/server/gameserver_foerecast.test.js"
     ]
+  },
+  {
+    "name": "GSSF-a-rounds-half-point-rounded-up",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    const whole = Math.floor((took.dmg ?? 0) + (M.part ?? 0));\n",
+    "new": "    const whole = Math.round((took.dmg ?? 0) + (M.part ?? 0));\n",
+    "tests": [
+      "test/server/gameserver_fxround.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-rounds-fraction-dropped",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    M.part = (took.dmg ?? 0) + (M.part ?? 0) - whole;\n",
+    "new": "    M.part = 0;\n",
+    "tests": [
+      "test/server/gameserver_fxround.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-frame-names-a-health-of-nought",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    took = { ...took, dmg: whole };\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_fxround.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-the-page-refuses-a-health-of-nought",
+    "file": "src/net/gsWire.js",
+    "old": "  if (frame.dmg != null && !(count(frame.dmg) && frame.dmg <= GS_HIT_DMG_MAX)) return null;\n  if (frame.w != null && !(count(frame.w) && frame.w < VIT_WORD_MAX)) return null;\n  if (frame.ev != null && !uint32(frame.ev)) return null;\n  const word =",
+    "new": "  if (frame.dmg != null && !(count(frame.dmg) && frame.dmg >= 1 && frame.dmg <= GS_HIT_DMG_MAX)) return null;\n  if (frame.w != null && !(count(frame.w) && frame.w < VIT_WORD_MAX)) return null;\n  if (frame.ev != null && !uint32(frame.ev)) return null;\n  const word =",
+    "tests": [
+      "test/server/gameserver_fxround.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-rounds-health-past-the-most",
+    "file": "src/net/gsWire.js",
+    "old": "  if (frame.dmg != null && !(count(frame.dmg) && frame.dmg <= GS_HIT_DMG_MAX)) return null;\n  if (frame.w != null && !(count(frame.w) && frame.w < VIT_WORD_MAX)) return null;\n  if (frame.ev != null && !uint32(frame.ev)) return null;\n  const word =",
+    "new": "  if (frame.dmg != null && !count(frame.dmg)) return null;\n  if (frame.w != null && !(count(frame.w) && frame.w < VIT_WORD_MAX)) return null;\n  if (frame.ev != null && !uint32(frame.ev)) return null;\n  const word =",
+    "tests": [
+      "test/server/gameserver_fxround.test.js"
+    ]
   }
 ]
