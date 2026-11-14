@@ -151,11 +151,16 @@ test('room memory: a dropped room\'s keep is written, a let-go keep is forgotten
   memory.tick(0, table);
   const whole = memory.stats().wholeBytes;
   assert.ok(whole > 0, 'compacted to the room whole at once (compactBytes 1)');
+  // a foe falls, and the room drops before its next second's write: the drop's keep says it
+  const seat = seatAt([0, 0, 0]);
+  foes.loot.players = new Map([[seat.account, seat]]);
+  kill(foes, 0, seat, 10);
+  foes.nowMs = 10;
   table.leave(PARITY, player, 0);
   table.step(100);
   assert.equal(table.size, 0, 'dropped');
   const read = openRoomMemory({ dir, gen: 1, index: 0, clock: wall });
-  assert.deepEqual(read.keeps.map(([k]) => k), [PARITY], 'the drop\'s keep is on disk');
+  assert.deepEqual(read.keeps.map(([k, kept]) => [k, kept.dead.map((d) => d[0])]), [[PARITY, [0]]], 'the drop\'s keep is on disk, with the foe that fell');
   read.close({ rooms: new Map() });
   memory.dropped('dungeon:m5', null);
   memory.dropped(PARITY, null);
