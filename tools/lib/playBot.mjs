@@ -867,6 +867,9 @@ export class PlayBot {
       h.key = foeKey(frame.i, true);
       h.stoodAt = now;
       this.heldById.set(frame.i, h);
+      // a body's list may have come with the welcome, before the answer that names the body
+      const list = this.lootLists.get(`enc:${frame.i}`);
+      if (h.dead && list) h.pieces = list.pieces.length;
       return;
     }
     h.tries++;
