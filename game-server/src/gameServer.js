@@ -35,6 +35,7 @@ import { seatPassOf } from './seatPass.js';
 import { kinAskerOf, pupilLost } from './seatKin.js';
 import { whoIdOf } from '../../src/net/wire.js';
 import { judgeFromEnv } from './actJudge.js';
+import { socketFaults } from './socketFault.js';
 
 export { CLOSE_BAD_HELLO, CLOSE_BAD_FRAME };
 export const DEFAULT_PORT = 8790;
@@ -94,6 +95,7 @@ export async function createGameServer({ port = DEFAULT_PORT, host = undefined, 
   });
   const wss = new WebSocketServer({ server: http, path: '/play', maxPayload: FRAME_BYTES_MAX });
   const characters = new CharacterSeats();
+  const hearFaults = socketFaults(log);
 
   wss.on('connection', (ws) => {
     let seat = null;
@@ -108,6 +110,9 @@ export async function createGameServer({ port = DEFAULT_PORT, host = undefined, 
       left = true;
       seat?.leave();
     };
+    /** Who the socket seats, for a fault's line. */
+    let named = null;
+    hearFaults(ws, () => named);
     const roundTrips = { n: ROUND_TRIPS_HZ, at: clock() };
     const close = (code, why) => ws.close(code, why);
     const deadline = setTimeout(() => close(CLOSE_BAD_HELLO, 'no hello'), HELLO_DEADLINE_MS);
@@ -123,6 +128,7 @@ export async function createGameServer({ port = DEFAULT_PORT, host = undefined, 
       if (pass && m.pass !== undefined && !id) log(`pass: ${r.claims.n} in ${m.room} showed a pass the relay did not seal for it`);
       if (ws.readyState !== ws.OPEN) return undefined;
       ci = r.claims.rc === 1 && typeof r.claims.ci === 'string' ? r.claims.ci : null;
+      named = `${r.claims.n} in ${m.room}`;
       if (ci) characters.take(ci, ws, leave, (nonce) => seat?.reread?.(nonce), () => seat?.pupilLost?.());
       // the character is read into this server's memory as it joins (live/characterHost.js): nothing waits on it
       if (ci && live) live.seat(ci);
