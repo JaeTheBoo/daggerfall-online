@@ -2258,7 +2258,33 @@
   ]
  },
  "bracerun": {
-  "ee813d5095cc": []
+  "ee813d5095cc": [
+   "casual_cloak_short_drape",
+   "day_gown_drape",
+   "dwynnen_surcoat",
+   "dwynnen_surcoat_drape",
+   "formal_eodoric",
+   "hair_long_cloaked",
+   "hair_tails_cloaked",
+   "helm",
+   "loincloth_drape",
+   "long_skirt_slit_drape",
+   "peasant_blouse",
+   "pistolet",
+   "sheath_axe",
+   "sheath_bow_long_steel",
+   "sheath_bow_short_elven",
+   "sheath_crossbow_dwarven",
+   "sheath_crossbow_elven_kite",
+   "sheath_crossbow_steel_buckler",
+   "sheath_dagger_adamantium_l",
+   "sheath_sword",
+   "slung_shield_buckler_plain",
+   "slung_shield_kite_steel",
+   "slung_shield_round_adamantium",
+   "slung_shield_tower_orcish",
+   "vest"
+  ]
  },
  "braceshot": {
   "e87747f68c34": [
@@ -8563,7 +8589,32 @@
   ]
  },
  "gunrun": {
-  "dae74c99e4c9": []
+  "dae74c99e4c9": [
+   "casual_cloak_short_drape",
+   "day_gown_drape",
+   "dwynnen_surcoat",
+   "dwynnen_surcoat_drape",
+   "formal_eodoric",
+   "hair_long_cloaked",
+   "hair_tails_cloaked",
+   "helm",
+   "loincloth_drape",
+   "long_skirt_slit_drape",
+   "peasant_blouse",
+   "sheath_axe",
+   "sheath_bow_long_steel",
+   "sheath_bow_short_elven",
+   "sheath_crossbow_dwarven",
+   "sheath_crossbow_elven_kite",
+   "sheath_crossbow_steel_buckler",
+   "sheath_sword",
+   "slung_shield_buckler_plain",
+   "slung_shield_kite_steel",
+   "slung_shield_round_adamantium",
+   "slung_shield_tower_orcish",
+   "thunderlock",
+   "vest"
+  ]
  },
  "gunshot": {
   "b4bc1bf069fc": [
@@ -16530,7 +16581,19 @@
   ]
  },
  "pistolrun": {
-  "c8cb06555b83": []
+  "c8cb06555b83": [
+   "casual_cloak_short_drape",
+   "day_gown_drape",
+   "dwynnen_surcoat",
+   "dwynnen_surcoat_drape",
+   "formal_eodoric",
+   "hair_long_cloaked",
+   "hair_tails_cloaked",
+   "loincloth_drape",
+   "long_skirt_slit_drape",
+   "peasant_blouse",
+   "vest"
+  ]
  },
  "pistolshot": {
   "6fc7b2d3b303": [
