@@ -42,6 +42,7 @@ import { healthAsked, answerHealth } from './health.js';
 import { openRoomMemory, prepareRoomMemory, memoryFromEnv } from './roomMemory.js';
 import { readCarries, writeCarries } from './carryMemory.js';
 import { carryIn, carryOut } from './seatEvents.js';
+import { journeyed } from './journeyCarry.js';
 
 export { CLOSE_BAD_HELLO, CLOSE_BAD_FRAME };
 export const DEFAULT_PORT = 8790;
@@ -83,6 +84,10 @@ function createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes
         seatLeave(rooms, seat, clock(), log);
       };
       return { frame: (text) => seatFrame(rooms, seat, text), leave, lag: (ms) => noteLag(seat, ms), reread: (nonce) => rereadSeat(seat, nonce, { seatOf, clock }), pupilLost: () => pupilLost(seat) };
+    },
+    /** A journey the judge let go for realm character `ci`, noted on its carries for its next join (journeyCarry.js). */
+    journeyed(ci, trip) {
+      for (const [key, c] of rooms.carries) if (key.endsWith(`\n${ci}`)) journeyed(c, trip);
     },
     close: () => {
       stopTicking();
@@ -213,6 +218,8 @@ export async function createGameServer({ port = DEFAULT_PORT, host = undefined, 
     reread: (/** @type {string} */ ci, /** @type {string} */ nonce) => characters.reread(ci, nonce),
     /** Character `ci`'s home holds no pupil state, so its seat has the relay tell it again (seatKin.js). */
     pupilLost: (/** @type {string} */ ci) => characters.pupilLost(ci),
+    /** The judge let character `ci` go on a journey: its next join in the open world takes the trip (journeyCarry.js). */
+    journeyed: (/** @type {string} */ ci, /** @type {{ minutes: number, cautious: boolean }} */ trip) => holder.journeyed?.(ci, trip),
     close: async () => {
       for (const ws of wss.clients) ws.terminate();
       await new Promise((resolve) => {
@@ -313,13 +320,16 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         }
       : null;
   const passKey = process.env.GS_PASS_KEY || null;
-  const judge = await judgeFromEnv(process.env, { url: setup.accountUrl });
+  // a journey the judge lets go reaches the rooms' carries once the server stands (journeyCarry.js)
+  const trips = { journeyed: (/** @type {string} */ _ci, /** @type {any} */ _trip) => {} };
+  const judge = await judgeFromEnv(process.env, { url: setup.accountUrl, onJourney: (ci, trip) => trips.journeyed(ci, trip) });
   // GS_CHARACTERS=load: each realm character that joins is held in this server's memory, read from the store
   const live = await charactersFromEnv(process.env);
   hearRejections(process, faultLines(console.log));
   const gs = await createGameServer({ port: Number(process.env.GS_PORT) || DEFAULT_PORT, host: process.env.GS_HOST || undefined, publicKey, ...local, spawnGrants, workers, setup, enforce, foes, vitals, foeSpells, heldSwings, rise, onGrant, onEvent: homes.on ? homes.push : null, passKey, live });
   asked.reread = gs.reread;
   asked.pupilLost = gs.pupilLost;
+  trips.journeyed = gs.journeyed;
   const held = workers > 0 ? `${workers} room workers` : 'every room on one thread';
   if (foes) console.log(`game server: a page's own shaft or spell number on a held foe is ${setup.declared === 'refuse' ? 'refused' : 'logged, and stands'}`);
   console.log(`game server listening on ws://localhost:${gs.port}/play, ${held}${enforce ? ', correcting movement' : ''}${foes ? foesWord({ vitals, foeSpells, heldSwings, rise }) : ''}${foes && spawnGrants.mode !== 'off' ? `, marked foes' spawn grants ${spawnGrants.mode === 'on' ? 'required' : 'logged'}` : ''}${setup.homeUrl ? ', records from the homes first' : ''}${passKey ? ', relay ids on the relay\'s pass' : ''}${judge ? `, judging acts on ${judge.host}:${judge.port}` : ''}${arena2 ? '' : ' - set ARENA2_PATH to build levels from the game files'}`);

@@ -622,6 +622,12 @@ Regenerate's rounds, and a career's Regenerate Health that holds everywhere (DFU
 `RegenerateHealth`). A page that joins its own room again is judged for a rest from its leave; one that came through
 a door or over an edge is not.
 
+**A journey.** The judge tells the rooms of each journey it lets go (`actJudge.js` `onJourney`). The note rides the
+character's carries (`journeyCarry.js`) to its next join in the open world, where a journey ends. Its minutes pass on
+the count as magic rounds, as the page's tick walks them on arrival: what lingers and the timed guards run out, and
+the way's regeneration is the trip's. A cautious journey rests at inns, so the arrival is counted full, as its page
+heals it (DFU `DaggerfallTravelPopUp`).
+
 **A rise where it fell.** The starting dungeon's respawn, an ally's raising and a respawn in the open country
 leave the character in the room, so its seat never joins again. Its client says so: a player whose health comes
 back from nought, in the mode it fell in, sends `rz` in each report for `GS_RISE_SAY_MS`

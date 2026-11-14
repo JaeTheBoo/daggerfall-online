@@ -67,7 +67,7 @@ function readBody(req, max) {
  * pool (actPool.js). Each act refused or failed is one `log` line: its kind, its id and why, never the save. With
  * `stockDir` the places' stock is kept on disk there (stockKeep.js).
  */
-export async function createActJudge({ key, port = JUDGE_PORT, workers = JUDGE_WORKERS, arena2 = null, log = console.log, bodyMax = JUDGE_BODY_MAX, stockDir = null, ...pooled }) {
+export async function createActJudge({ key, port = JUDGE_PORT, workers = JUDGE_WORKERS, arena2 = null, log = console.log, bodyMax = JUDGE_BODY_MAX, stockDir = null, onJourney = null, ...pooled }) {
   if (typeof key !== 'string' || !KEY_SHAPE.test(key)) throw new Error('GS_JUDGE_KEY must be at least 32 characters, none of them a space');
   const keyOk = keyCheck(key);
   const pool = createActPool({ count: workers, arena2, log, ...pooled });
@@ -106,6 +106,8 @@ export async function createActJudge({ key, port = JUDGE_PORT, workers = JUDGE_W
       .then(async (bytes) => {
         const a = bytes ? await pool.run(bytes) : SIZE;
         said(a);
+        // a journey let go is time on its character's clock, which the rooms' count of it goes on through (vitalsCarry.js)
+        if (a.body?.ok && a.trip && typeof a.id === 'string' && onJourney) onJourney(a.id, a.trip);
         if (!bytes) return shut(res, a.status, a.body);
         return res.writeHead(a.status, { 'content-type': 'application/json' }).end(JSON.stringify(a.body));
       })
@@ -158,12 +160,12 @@ export function judgeWorkersFromEnv(raw) {
  * With the account service's `url`, its threads hold the chapter sheet read from there (chapterPull.js).
  * @param {Record<string, string|undefined>} env @param {{ log?: (line: string) => void, url?: string | null }} [options]
  */
-export async function judgeFromEnv(env, { log = console.log, url = null } = {}) {
+export async function judgeFromEnv(env, { log = console.log, url = null, onJourney = null } = {}) {
   const key = env.GS_JUDGE_KEY ?? '';
   if (key === '') return null;
   // under GS_MEMORY=on the stock is kept under GS_FEED_DIR beside the rooms (roomMemory.js)
   const stockDir = memoryFromEnv(env.GS_MEMORY) === 'on' && env.GS_FEED_DIR ? `${env.GS_FEED_DIR}/stock` : null;
-  const judge = await createActJudge({ key, port: judgePortFromEnv(env.GS_JUDGE_PORT), workers: judgeWorkersFromEnv(env.GS_JUDGE_WORKERS), arena2: env.ARENA2_PATH || null, log, stockDir });
+  const judge = await createActJudge({ key, port: judgePortFromEnv(env.GS_JUDGE_PORT), workers: judgeWorkersFromEnv(env.GS_JUDGE_WORKERS), arena2: env.ARENA2_PATH || null, log, stockDir, onJourney });
   const chapters = url ? await chapterPullFromEnv(env, { url, log, post: (wire) => judge.post('chapters', wire) }) : null;
   if (!chapters) return judge;
   return {

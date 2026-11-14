@@ -20,6 +20,13 @@ import { REGENERATION_FLAGS } from '../../src/systems/specialAdvantages.js';
 import { CLASSIC_MINUTES_PER_SECOND } from '../../src/systems/worldTick.js';
 import { WEAPONS } from '../../src/characters/weapons.js';
 import { armsTop } from '../../src/net/siege/siegeRef.js';
+import { request } from 'node:http';
+import { journeyed } from '../../game-server/src/journeyCarry.js';
+import { createActJudge } from '../../game-server/src/actJudge.js';
+import { judgeSetup, judgeBody } from '../../game-server/src/actVerdict.js';
+import { JUDGE_KEY_HEADER, JUDGE_PATH } from '../../src/net/realm/actKinds.js';
+import { playerEntity } from '../../src/characters/playerEntity.js';
+import { snapshotPlayer } from '../../src/systems/save/save.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
@@ -208,6 +215,88 @@ test('vitals carry: the count crosses threads as plain data, and a carry with no
   assert.ok(HOLDS_CARRIED >= 4 && VIT_PVE.bank > 0);
 });
 
+test('vitals carry: a journey’s minutes pass on the carried count at its next join in the open world, and a cautious one arrives rested in full', () => {
+  const store = new Map();
+  const a = roomOf('world:3,4');
+  const { seat } = seatIn(store, 'world:3,4');
+  a.vitals.join(seat, {}, 0);
+  a.vitals.report(seat, vit(1, 0, 30, { m: 5, mm: 50, f: 10, fm: 90 }), 0);
+  a.magic.of(seat).target.activeEffects.push({ kind: 'paralyze', roundsRemaining: 40, caster: null });
+  seat.vitals.regenTo = 9 * ROUND_MS;
+  seat.vitals.regenPerS = 1;
+  const c = seat.events.carry;
+  // two journeys judged before the next join add up, and either one's rest stands
+  journeyed(c, { minutes: 20, cautious: false });
+  journeyed(c, { minutes: 10, cautious: false });
+  journeyed(c, { minutes: -1, cautious: true });
+  assert.deepEqual(c.trip, { min: 30, cautious: false });
+  parkVitals(a.room, seat, a.room.wallMs(), 0);
+  seat.left = true;
+  const parked = structuredClone({ vit: c.vit, holds: c.holds, timed: c.timed });
+  // a dungeon's join is no journey's end: the trip waits for the open world
+  const into = (key) => {
+    const next = seatIn(store, key).seat;
+    Object.assign(next.events.carry, structuredClone(parked));
+    const b = roomOf(key);
+    b.vitals.join(next, {}, 0);
+    return { next, b };
+  };
+  const cave = into('dungeon:c');
+  assert.equal(cave.next.vitals.hp, 30);
+  assert.equal(cave.b.magic.targetOf(cave.next).activeEffects[0].roundsRemaining, 40);
+  assert.deepEqual(c.trip, { min: 30, cautious: false }, 'kept for the open world');
+  const road = into('world:9,9');
+  assert.equal(c.trip, null, 'taken once');
+  assert.equal(road.b.magic.targetOf(road.next).activeEffects[0].roundsRemaining, 10, 'thirty of the hold’s rounds ran on the way');
+  assert.equal(road.next.vitals.hp, 30 + 9 * (ROUND_MS / 1000), 'the Regenerate ran its rounds on the way and ended there');
+  assert.ok(!(road.next.vitals.regenTo > 0), 'and runs no more here');
+  // a cautious journey's nights at inns: the arrival is counted full, as its page heals it
+  journeyed(c, { minutes: 600, cautious: true });
+  const inn = into('world:9,10');
+  assert.deepEqual([inn.next.vitals.hp, inn.next.vitals.m.v, inn.next.vitals.f.v], [inn.next.vitals.max, 50, 90]);
+  assert.equal(inn.b.magic.targetOf(inn.next).activeEffects.length, 0, 'and its hold ran out on the road');
+  assert.deepEqual(inn.b.vitals.report(inn.next, vit(1, 0, 100, { m: 50, mm: 50, f: 90, fm: 90 }), 0), { hp: 100 });
+  assert.deepEqual(inn.next.sent, [], 'a full page is cut nothing');
+  // and the note crosses threads with the carries
+  journeyed(c, { minutes: 5, cautious: true });
+  assert.deepEqual(carryIn(structuredClone(carryOut(c, 3)), 8).trip, { min: 5, cautious: true });
+});
+
+test('vitals carry: the judge tells the rooms of a journey it let go, with its minutes and whether it rested at inns', async () => {
+  const trips = [];
+  const judge = await createActJudge({ key: '5f'.repeat(32), port: 0, workers: 1, worker: new URL('./actJudgeStub.mjs', import.meta.url), log: () => {}, onJourney: (ci, trip) => trips.push([ci, trip]) });
+  try {
+    const post = (body) =>
+      new Promise((resolve, reject) => {
+        const data = JSON.stringify(body);
+        const req = request({ host: judge.host, port: judge.port, method: 'POST', path: JUDGE_PATH, headers: { 'content-type': 'application/json', [JUDGE_KEY_HEADER]: '5f'.repeat(32), 'content-length': Buffer.byteLength(data) } }, (res) => {
+          res.resume();
+          res.on('end', resolve);
+        });
+        req.on('error', reject);
+        req.end(data);
+      });
+    await post({ k: 'journey', trip: { id: 'r1', minutes: 600, cautious: true } });
+    await post({ k: 'repair' });
+    assert.deepEqual(trips, [['r1', { minutes: 600, cautious: true }]]);
+  } finally {
+    await judge.close();
+  }
+});
+
+test('vitals carry: the judge’s journey answers its minutes and its rest beside the home’s answer', { skip }, async () => {
+  const ctx = await judgeSetup({ arena2: ARENA2 });
+  const save = JSON.parse(JSON.stringify(snapshotPlayer(Object.assign(Object.create(Object.getPrototypeOf(playerEntity)), structuredClone({ ...playerEntity }), { goldPieces: 100_000, characterId: 'r1' }))));
+  const a = { i: '00000000000000a1', at: 'world:-3,4', o: [-40, 70], to: [200, 150], sp: 1, inn: 1, ship: 1, w: 0 };
+  const answer = judgeBody(new TextEncoder().encode(JSON.stringify({ id: 'r1', k: 'journey', a, save })), ctx);
+  assert.equal(answer.body.ok, true, answer.body.why);
+  assert.ok(answer.body.hm > 0);
+  assert.deepEqual(answer.trip, { minutes: answer.body.hm, cautious: true });
+  assert.equal(answer.body.trip, undefined, 'the home’s answer is as it was');
+  const reckless = judgeBody(new TextEncoder().encode(JSON.stringify({ id: 'r1', k: 'journey', a: { ...a, sp: 0 }, save })), ctx);
+  assert.equal(reckless.trip.cautious, false);
+});
+
 // ─── through two real room workers ──────────────────────────────────────────────────────────────────────────────
 
 const CI = 'r0123456789abcdef0456';
@@ -229,7 +318,7 @@ test('vitals carry: through two real room workers, a hurt count goes on, a death
   const publicKey = await importPublicKeyB64(raw, { subtle: globalThis.crypto.subtle });
   const events = [];
   const lines = [];
-  const gs = await createGameServer({ port: 0, publicKey, log: (l) => lines.push(String(l)), foes: true, workers: 2, vitals: 'enforce', onEvent: (ev) => events.push(ev), setup: { arena2: ARENA2 } });
+  const gs = await createGameServer({ port: 0, publicKey, log: (l) => lines.push(String(l)), foes: true, workers: 2, vitals: 'enforce', onEvent: (ev) => events.push(ev), setup: { arena2: ARENA2, reach: 'all' } });
   t.after(() => gs.close());
   const max = healthCapAt(10);
   const key = carryKeyOf(ACCOUNT, CI);
@@ -296,5 +385,13 @@ test('vitals carry: through two real room workers, a hurt count goes on, a death
   assert.ok(lines.some((l) => l.includes(`joined again after its death, at ${respawnHealth(max)} health`)));
   assert.ok(await until(() => d.cuts().length > 0), 'its full health is cut to the half');
   assert.equal(deaths(), 1);
-  await d.close();
+  assert.ok((await d.close()).hp < max);
+  // the judge lets it go on a journey by inns while no worker holds its carries: it arrives in the open rested
+  gs.journeyed(CI, { minutes: 600, cautious: true });
+  const e = await seatIn('world:12,27');
+  await pause(300);
+  e.say(max);
+  await pause(500);
+  assert.deepEqual(e.cuts(), [], `the journey’s rest is not cut\n${lines.join('\n')}`);
+  await e.close();
 });

@@ -183,6 +183,14 @@ export function letVitalsGo(/** @type {any} */ seat) {
   if (carry) carry.vit = carry.timed = carry.holds = null;
 }
 
+/** The count rested in full, as a cautious journey's arrival and a first room count it. */
+function restedFull(/** @type {any} */ L) {
+  if (L.dead) return;
+  L.hp = L.joinCap = L.max;
+  L.credit = Math.max(L.credit, L.max * VIT_PVE.bank);
+  for (const P of [L.m, L.f]) if (P.heard) [P.v, P.credit] = [P.max, Math.max(P.credit, P.max * VIT_PVE.bank)];
+}
+
 /**
  * A room's join of `seat` (seatVitals.js join): its count `L` takes what its character carried, once. Answers whether
  * it did: a seat with no carries, or one whose character left no count, is counted by the room as it always was.
@@ -190,12 +198,22 @@ export function letVitalsGo(/** @type {any} */ seat) {
 export function takeVitals(/** @type {any} */ vitals, /** @type {any} */ seat, /** @type {any} */ L, /** @type {number} */ nowMs) {
   const carry = seat?.events?.carry;
   if (!carry) return false;
-  const wallMs = vitals.room.wallMs?.() ?? Date.now();
+  // A journey (journeyCarry.js) ends in the open world. Its minutes pass on the character's own clock, a magic round
+  // each, as the page's tick walks them on arrival: what lingers and the timed guards run those rounds out, and the
+  // way's regeneration is the trip's. A cautious traveller arrives rested in full, as its page heals it (DFU
+  // DaggerfallTravelPopUp, the cautious journey's nights at inns).
+  const trip = carry.trip && String(seat.roomKey ?? '').startsWith('world:') ? carry.trip : null;
+  if (trip) carry.trip = null;
+  const wallMs = (vitals.room.wallMs?.() ?? Date.now()) + (Number(trip?.min) || 0) * ROUND_MS;
   const [v, timed, holds] = [carry.vit ?? null, carry.timed ?? null, Array.isArray(carry.holds) ? carry.holds : []];
   carry.vit = carry.timed = carry.holds = null;
   holdsArrive(vitals, seat, holds, wallMs, nowMs);
   timedArrive(vitals, seat, L, timed, wallMs, nowMs);
-  if (!v || !Number.isFinite(v.at)) return false;
+  if (!v || !Number.isFinite(v.at)) {
+    if (trip?.cautious) restedFull(L);
+    return false;
+  }
   goOn(vitals, seat, L, v, timed, Math.max(0, wallMs - v.at), wallMs, nowMs);
+  if (trip?.cautious) restedFull(L);
   return true;
 }
