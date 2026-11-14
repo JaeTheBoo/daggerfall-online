@@ -3648,7 +3648,15 @@
    "casual_cloak_hooded_drape",
    "day_gown",
    "loincloth",
-   "sash"
+   "sash",
+   "scabbard_pistolet_l",
+   "sheath_bow_short_steel",
+   "sheath_crossbow_elven_kite",
+   "sheath_crossbow_iron",
+   "sheath_crossbow_iron_round",
+   "sheath_dagger_silver",
+   "sheath_staff_mithril",
+   "slung_shield_buckler_ebony"
   ]
  },
  "charm": {
@@ -4549,7 +4557,11 @@
  "crouch": {},
  "crouch_idle": {
   "3bc6cf8d38e3": [
-   "casual_cloak_hooded_drape"
+   "casual_cloak_hooded_drape",
+   "dagger_daedric_l",
+   "scabbard_dagger_adamantium",
+   "scabbard_pistolet_l",
+   "sheath_dagger_silver"
   ],
   "b7c211ab252a": [
    "anticlere_surcoat",
@@ -4838,7 +4850,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
@@ -4859,7 +4870,6 @@
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
-   "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
    "sheath_axe",
@@ -4929,7 +4939,6 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
-   "sheath_dagger_silver",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
@@ -5366,7 +5375,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
@@ -5387,7 +5395,6 @@
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
-   "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
    "sheath_axe",
@@ -5457,7 +5464,6 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
-   "sheath_dagger_silver",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
@@ -5606,7 +5612,11 @@
    "wrap_plated"
   ],
   "dc5e78406fe3": [
-   "casual_cloak_hooded_drape"
+   "casual_cloak_hooded_drape",
+   "dagger_daedric_l",
+   "scabbard_dagger_adamantium",
+   "scabbard_pistolet_l",
+   "sheath_dagger_silver"
   ]
  },
  "dance": {
@@ -10580,7 +10590,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
@@ -10672,7 +10681,6 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
-   "sheath_dagger_silver",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
@@ -10812,7 +10820,9 @@
    "wrap_plated"
   ],
   "9af2daff6bd5": [
-   "casual_cloak_hooded_drape"
+   "casual_cloak_hooded_drape",
+   "scabbard_dagger_adamantium",
+   "sheath_dagger_silver"
   ]
  },
  "hurt_bow": {
@@ -11103,6 +11113,7 @@
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
+   "sheath_dagger_silver",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
@@ -12317,6 +12328,7 @@
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
+   "sheath_dagger_silver",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
@@ -12764,7 +12776,11 @@
  },
  "jump": {
   "9f690b1c6519": [
-   "casual_cloak_hooded_drape"
+   "casual_cloak_hooded_drape",
+   "dagger_daedric_l",
+   "scabbard_dagger_adamantium",
+   "scabbard_pistolet_l",
+   "sheath_dagger_silver"
   ],
   "eb958f774ad1": [
    "anticlere_surcoat",
@@ -13053,7 +13069,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
@@ -13074,7 +13089,6 @@
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
-   "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
    "sheath_axe",
@@ -13144,7 +13158,6 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
-   "sheath_dagger_silver",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
@@ -17659,7 +17672,11 @@
  },
  "run": {
   "4bbb666f31da": [
-   "casual_cloak_hooded_drape"
+   "casual_cloak_hooded_drape",
+   "dagger_daedric_l",
+   "scabbard_dagger_adamantium",
+   "scabbard_pistolet_l",
+   "sheath_dagger_silver"
   ],
   "738274711a35": [
    "anticlere_surcoat",
@@ -17948,7 +17965,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
@@ -17969,7 +17985,6 @@
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
-   "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
    "sheath_axe",
@@ -18039,7 +18054,6 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
-   "sheath_dagger_silver",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
@@ -20714,7 +20728,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
-   "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
    "mace_elven",
@@ -20768,7 +20781,6 @@
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
-   "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
@@ -20789,7 +20801,6 @@
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
-   "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
    "sheath_dagger_adamantium_l",
@@ -20835,7 +20846,6 @@
    "sword_l",
    "sword_mithril",
    "sword_orcish",
-   "sword_orcish_short",
    "sword_silver",
    "sword_steel",
    "tall_boots",
@@ -20868,9 +20878,14 @@
   ],
   "fe591c07ea2a": [
    "casual_cloak_hooded_drape",
+   "dagger_daedric_l",
    "day_gown",
    "loincloth",
-   "sash"
+   "mace_daedric",
+   "sash",
+   "scabbard_dagger_adamantium",
+   "scabbard_pistolet_l",
+   "sword_orcish_short"
   ]
  },
  "twinmarch": {
@@ -20945,6 +20960,7 @@
    "cuirass_thieves",
    "dagger_adamantium",
    "dagger_daedric",
+   "dagger_daedric_l",
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
@@ -21242,9 +21258,14 @@
  "twinslash": {
   "7e0401a6f902": [
    "casual_cloak_hooded_drape",
+   "dagger_daedric_l",
    "day_gown",
    "loincloth",
-   "sash"
+   "mace_daedric",
+   "sash",
+   "scabbard_dagger_adamantium",
+   "scabbard_pistolet_l",
+   "sword_orcish_short"
   ],
   "a3475be45f7d": [
    "anticlere_surcoat",
@@ -21454,7 +21475,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
-   "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
    "mace_elven",
@@ -21508,7 +21528,6 @@
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
-   "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
@@ -21529,7 +21548,6 @@
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
-   "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
    "sheath_dagger_adamantium_l",
@@ -21575,7 +21593,6 @@
    "sword_l",
    "sword_mithril",
    "sword_orcish",
-   "sword_orcish_short",
    "sword_silver",
    "sword_steel",
    "tall_boots",
@@ -22857,6 +22874,7 @@
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
+   "sheath_dagger_silver",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
