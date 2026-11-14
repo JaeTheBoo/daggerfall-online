@@ -182,6 +182,8 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
     stand(f, pool) {
       // a world event's foe is tagged just after it stands: its ask waits for the next report, and carries the tag
       if (eventTagAwaited(f)) return false;
+      // a marked foe whose grant is still owed waits for it (grantOwed.js): an ask with none would be refused
+      if (f._grantDue && !f._grant) return false;
       // the server places a foe by its asker's body, so no foe is asked for before the body was told
       const p = here() && pool && ledEligible(f) && f._gsAsk == null && bodyTold() && now() >= (waits.get(f)?.at ?? 0) ? inRoom(f.ai.feet) : null;
       if (!p) return false;

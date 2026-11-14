@@ -661,6 +661,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
       // ever. The record's own word is what the record's word is compared to.
       f.builtLevel = builtLevel;
       if (gm) _net?.grants?.stood(gm.gr, gm.i, f);   // GRANT3: its grant's member, on its record from here
+      if (grantAsk && !gm) _net?.grants?.owed?.(f, grantAsk);   // its member is owed it: asked again, and laid on it when it comes
       // AUDIT FOES FOE6: the LAST build to land holds the key, and removePuppet
       // deletes only when the key still names it - so a stale build cannot evict
       // the record that is actually standing.

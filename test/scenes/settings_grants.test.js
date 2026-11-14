@@ -12,6 +12,7 @@ import { ledGrant, readStandGrant } from '../../src/net/standGrant.js';
 import { ledMarks } from '../../src/scenes/gsLedHost.js';
 import { readGsStand } from '../../src/net/gsWire.js';
 import { createSpawnGate } from '../../game-server/src/spawnGrant.js';
+import { createGsLedHost, ledNumberOf } from '../../src/scenes/gsLedHost.js';
 import { setPref } from '../../src/systems/uiPrefs.js';
 import { LOOT_RARITY_KEY } from '../../src/systems/loot/lootRarity.js';
 import { rollStreetChampion, championTraitFor, _resetStreetChampionsForTests } from '../../src/systems/champions.js';
@@ -48,9 +49,13 @@ async function relay() {
   const kp = await subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
   const clock = 1_800_000_000_000;
   let n = 100;
-  const s = { id: OWNER, room: CELL, status: 'open', grantMode: 'measure', asks: [], host: null, silent: false, sendGrant(ask) { s.asks.push(ask); void reply(ask); return true; } };
+  const s = { id: OWNER, room: CELL, status: 'open', grantMode: 'measure', asks: [], host: null, silent: false, late: 0, sendGrant(ask) { s.asks.push(ask); void reply(ask); return true; } };
   async function reply(ask) {
     if (s.silent || ask.k !== 'mint') return;
+    // `late`: the next answer comes after this many milliseconds, past a stand's wait
+    const late = s.late;
+    s.late = 0;
+    if (late > 0) await new Promise((r) => setTimeout(r, late));
     const seed = (n * 2654435761) >>> 0;
     const gr = { g: ++n, o: OWNER, q: CELL, a: `acct-${OWNER}`, k: ask.kind, p: [3, 12], m: 9, l: 9, r: 7, n: ask.n, s: seed, ...grantMarksFor(ask.kind, seed, ask.n, 7), h: -1, x: clock + GRANT_TTL_MS };
     await settle(1);
@@ -70,8 +75,29 @@ async function relay() {
   pool.setNet({ room: () => CELL, selfId: () => OWNER, peers: () => [], now: () => 0, staleMs: 0, onPeerHit: () => true, toWire: (f) => [f[0], f[1], f[2]], toScene: (w) => [w[0], w[1], w[2]], grants: host });
   const key = /** @type {string} */ ((await subtle.exportKey('jwk', kp.publicKey)).x);
   const gate = createSpawnGate({ mode: 'on', key, wallMs: () => clock });
-  return { s, pool, gate };
+  const sign = async (/** @type {any} */ gr) => ({ ...gr, sg: await signGrant(gr, kp.privateKey, { subtle }) });
+  return { s, pool, gate, host, sign, clock };
 }
+
+/** The led host over the relay's cell, the frames it sent, and the server's word on each stand it asked. */
+function led(t, R) {
+  const sent = [];
+  const host = createGsLedHost({ mode: 'exterior' }, { send: (f) => sent.push(f) > 0, selfId: () => OWNER, frameOf: () => ({ at: [0, 0, 0] }), now: () => 0, log: () => {} });
+  t.after(() => host.stop());
+  host.welcome(true, CELL);
+  const judged = (frame) => {
+    const wire = JSON.parse(JSON.stringify(frame));
+    const ask = readGsStand(wire);
+    const grant = readStandGrant(wire);
+    if (grant) ask.grant = grant;
+    return R.gate.refusal({ room: { key: CELL }, refused: 0 }, { account: `acct-${OWNER}`, rid: OWNER, name: 'Owner', roomKey: CELL }, ask)?.refused ?? null;
+  };
+  return { host, pool: { numberOf: ledNumberOf, wild: () => false }, stands: () => sent.filter((f) => f.t === 'stand'), judged };
+}
+const until = async (ok, ms = 2000) => {
+  for (const end = Date.now() + ms; !ok() && Date.now() < end; ) await new Promise((r) => setTimeout(r, 5));
+  return ok();
+};
 
 let asked = 0;
 /** The game server's word on a foe's stand under GS_GRANTS=on: the ask its page sends, read and judged as the server
@@ -102,7 +128,7 @@ test('settings, grants: a street foe whose grant never came stands with no elite
   Math.random = random;
   assert.ok(f, 'it stands while the relay measures');
   assert.ok(championTraitFor(f.entity, trait), 'its own roll would have made it a champion (guard)');
-  assert.equal(R.s.asks.filter((a) => a.k === 'mint').length, 1, 'its grant was asked');
+  assert.deepEqual(R.s.asks.filter((a) => a.k === 'mint').map((a) => [a.kind, a.n]), [['band', 1], ['band', 1]], 'its grant was asked, and asked again when none came');
   assert.deepEqual([f._grant ?? null, !!f.entity.eliteFoe, f.entity.champion ?? null], [null, false, null], 'no grant, so no mark of its own');
   assert.equal(serverSays(R, f), null, 'held under GS_GRANTS=on');
 });
@@ -125,4 +151,40 @@ test('settings, grants: a fallen star’s master asks `kept` and stands as the e
     assert.equal(serverSays(R, star), 'no grant for its mark: marks', 'refused: the grant rolled it plain');
   }
   assert.ok(plain > 0, 'a star grant rolled a plain member (guard)');
+});
+
+test('settings, grants: an elite its caller made, as a searched grave’s, whose grant came too late is owed it: its page asks the server for it only once the grant came, and the server holds it', async (t) => {
+  const R = await relay();
+  const L = led(t, R);
+  R.s.late = 400;
+  const f = await R.pool.spawnFoe(ORC, [100, 0, 100], { eliteFoe: true });
+  assert.deepEqual([f.entity.eliteFoe, f._grant ?? null, f._grantDue], [true, null, true], 'it stood an elite with no grant, which it is owed');
+  assert.equal(L.host.door.stand(f, L.pool), false, 'not asked for while its grant is owed');
+  assert.ok(await until(() => f._grant), 'its member came');
+  assert.deepEqual(R.s.asks.filter((a) => a.k === 'mint').map((a) => a.kind), ['kept', 'kept'], 'asked again as the stand it is');
+  assert.equal(L.host.door.stand(f, L.pool), true);
+  assert.equal(L.judged(L.stands()[0]), null, 'held under GS_GRANTS=on');
+});
+
+test('settings, grants: a marked foe taken over from a player who left waits for its grant and asks one anew at once, so the server never refuses it, and the handed grant that comes after is not laid on it', async (t) => {
+  const R = await relay();
+  const L = led(t, R);
+  const THEM = 'zzz-0009';
+  const theirs = await R.sign({ g: 9, o: THEM, q: CELL, a: 'acct-zzz', k: 'band', p: [3, 12], m: 9, l: 9, r: 7, n: 1, s: 0xfeed, e: 1, c: [-1], h: -1, x: R.clock + GRANT_TTL_MS });
+  R.host.heard(THEM, [theirs]);
+  assert.equal(await R.host.check(THEM, CELL, { i: 4, t: ORC, z: 1, gr: [9, 0] }), null, 'its first owner’s grant read (guard)');
+  const f = await R.pool.spawnFoe(ORC, [100, 0, 100], { puppet: THEM, seq: 4 });
+  f.entity.eliteFoe = true;
+  R.host.adopted(THEM, f, 4);
+  f.puppet = null;
+  assert.equal(f._grantDue, true, 'its grant is owed');
+  assert.equal(L.host.door.stand(f, L.pool), false, 'and it is not asked for meanwhile');
+  assert.ok(await until(() => f._grant), 'one came');
+  assert.deepEqual(R.s.asks.filter((a) => a.k === 'mint').map((a) => a.kind), ['kept']);
+  assert.equal(L.host.door.stand(f, L.pool), true);
+  assert.equal(L.judged(L.stands()[0]), null, 'held under GS_GRANTS=on');
+  // the handed grant comes after: the foe keeps the one it stands on
+  const mine = f._grant;
+  R.host.answer({ k: 'heir', gr: await R.sign({ ...theirs, sg: undefined, o: OWNER, h: 0 }) });
+  assert.equal(f._grant, mine);
 });
