@@ -95,7 +95,7 @@ test('FPL5: a blade and a shield play the shield\'s guard, march and slash and b
 test('FPL6: two blades held as a pair play the twin moves, the left\'s sheath empty; not paired, the left is worn', () => {
   const slots = slotsOf({ [EQUIP_SLOTS.RightHand]: longsword, [EQUIP_SLOTS.LeftHand]: dagger });
   const pair = personDressLook(WARRIOR, slots, { paired: true });
-  assert.equal(pair.off, 'sword_l');
+  assert.match(pair.off, /^dagger_[a-z]+_l$/, 'the left fist holds its own dagger, drawn');
   const anims = new Set(pair.records.map((/** @type {any} */ rec) => rec.anim));
   for (const anim of ['twinguard', 'twinmarch', 'twinslash']) assert.ok(anims.has(anim), anim);
   assert.deepEqual(offAnims(pair).sort(), ['twinguard', 'twinmarch', 'twinslash']);
@@ -226,7 +226,9 @@ test('FPL14: a torch lit in an empty left hand is held up where a shield is with
     ['a second weapon', { [EQUIP_SLOTS.RightHand]: longsword, [EQUIP_SLOTS.LeftHand]: dagger }, {}]]) {
     assert.ok(!personDressLook(WARRIOR, slotsOf(slots), { torch: true, looks, ...how }).gear.includes(TORCH_LAYER), `${why}: the left hand is taken`);
   }
-  assert.ok(!personDressLook(WARRIOR, sword, { torch: true }).gear.includes(TORCH_LAYER), 'not drawn yet: none');
+  const unlit = structuredClone(LOOKS);
+  for (const body of ['male', 'female']) delete unlit.bodies[body].layers[TORCH_LAYER];
+  assert.ok(!personDressLook(WARRIOR, sword, { torch: true, looks: unlit }).gear.includes(TORCH_LAYER), 'not drawn: none');
   assert.ok(!personDressLook(WARRIOR, sword, { torch: true, mounted: true, looks }).gear.includes(TORCH_LAYER), 'in the saddle: the reins');
 });
 

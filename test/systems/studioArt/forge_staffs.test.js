@@ -69,7 +69,7 @@ test('FS3: the mage is forged on both bodies: its staff animations, its robes, t
     for (const layer of Object.keys(look.dyes ?? {})) assert.ok(LOOKS.dye.includes(layer) && look.gear.includes(layer), `${num} dyes ${layer}`);
     for (const layer of Object.keys(look.shade ?? {})) assert.ok(look.dyes?.[layer] != null, `${num} shades ${layer}, a dyed layer`);
     const drawn = LOOKS.bodies[body].layers;
-    assert.deepEqual(drawn.spark, ['spell'], 'the spark in the spell alone');
+    assert.deepEqual([...drawn.spark].sort(), ['cast', 'spell'], 'the spark in the spell and the player\'s cast alone');
     for (const layer of ['staff', ...FORGE_STAFF_LAYERS]) {
       for (const anim of STAFF_ANIMS) assert.ok(drawn[layer]?.includes(anim), `${body} ${layer} ${anim}`);
       assert.ok(!drawn[layer].includes('walk') && !drawn[layer].includes('bow'), `${layer} only where a staff is held`);
