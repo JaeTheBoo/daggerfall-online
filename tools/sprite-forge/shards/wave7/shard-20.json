@@ -1,0 +1,553 @@
+{
+ "runs": [
+  {
+   "body": "male",
+   "set": "wardrobe",
+   "material": null,
+   "layers": [
+    "casual_cloak_short_skirted",
+    "mage_robes",
+    "priest_robes",
+    "tall_boots"
+   ],
+   "anims": [
+    "attack_axe",
+    "attack_staff",
+    "attack_sword",
+    "block",
+    "bow",
+    "braceready",
+    "braceshot",
+    "bracewalk",
+    "breathe",
+    "breathe_bow",
+    "cast",
+    "chop",
+    "climb",
+    "crouch_idle",
+    "crouch_walk",
+    "death",
+    "fallen",
+    "guard",
+    "gunready",
+    "gunreload",
+    "gunshot",
+    "gunwalk",
+    "hang",
+    "horsegallop",
+    "horseidle",
+    "horsewalk",
+    "hurt",
+    "hurt_bow",
+    "hurt_staff",
+    "idle",
+    "idle_bow",
+    "idle_staff",
+    "jump",
+    "mantle",
+    "march",
+    "parry",
+    "parry_bow",
+    "pistolready",
+    "pistolreload",
+    "pistolshot",
+    "pistolwalk",
+    "play_flute",
+    "play_lute",
+    "play_recorder",
+    "play_tambourine",
+    "run",
+    "shimmy",
+    "slash",
+    "spell",
+    "swing2h",
+    "thrust",
+    "twinguard",
+    "twinmarch",
+    "twinslash",
+    "vault",
+    "walk",
+    "walk_bow",
+    "walk_staff",
+    "warcry",
+    "warcry_bow"
+   ],
+   "cost": 4494.25
+  },
+  {
+   "body": "female",
+   "set": "wardrobe",
+   "material": null,
+   "layers": [
+    "breeches",
+    "shirt_short_deep",
+    "wrap_drape",
+    "wrap_plated"
+   ],
+   "anims": [
+    "attack_axe",
+    "attack_staff",
+    "attack_sword",
+    "block",
+    "bow",
+    "braceready",
+    "braceshot",
+    "bracewalk",
+    "breathe",
+    "breathe_bow",
+    "cast",
+    "chop",
+    "climb",
+    "crouch_idle",
+    "crouch_walk",
+    "death",
+    "fallen",
+    "guard",
+    "gunready",
+    "gunreload",
+    "gunshot",
+    "gunwalk",
+    "hang",
+    "horsegallop",
+    "horseidle",
+    "horsewalk",
+    "hurt",
+    "hurt_bow",
+    "hurt_staff",
+    "idle",
+    "idle_bow",
+    "idle_staff",
+    "jump",
+    "mantle",
+    "march",
+    "parry",
+    "parry_bow",
+    "pistolready",
+    "pistolreload",
+    "pistolshot",
+    "pistolwalk",
+    "play_flute",
+    "play_lute",
+    "play_recorder",
+    "play_tambourine",
+    "run",
+    "shimmy",
+    "slash",
+    "spell",
+    "swing2h",
+    "thrust",
+    "twinguard",
+    "twinmarch",
+    "twinslash",
+    "vault",
+    "walk",
+    "walk_bow",
+    "walk_staff",
+    "warcry",
+    "warcry_bow"
+   ],
+   "cost": 4969.5
+  },
+  {
+   "body": "boy",
+   "set": "wardrobe",
+   "material": null,
+   "layers": [
+    "formal_cloak_drape"
+   ],
+   "anims": [
+    "beg",
+    "carry",
+    "charm",
+    "dance",
+    "drink",
+    "gesture",
+    "hold",
+    "horseidle",
+    "idle",
+    "juggle",
+    "kneel",
+    "lean_cane",
+    "play_flute",
+    "play_lute",
+    "play_recorder",
+    "play_tambourine",
+    "pray",
+    "smith",
+    "sweep"
+   ],
+   "cost": 1000.0
+  },
+  {
+   "body": "male",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "coif",
+    "dagger_mithril",
+    "face_hooded",
+    "mace_mithril_l",
+    "scabbard_dagger_steel",
+    "sheath_bow_long_steel",
+    "sheath_sword_l",
+    "sheath_thunderlock",
+    "slung_shield_kite_elven",
+    "slung_shield_round_iron",
+    "slung_shield_tower_adamantium",
+    "sword_adamantium_l"
+   ],
+   "anims": [
+    "attack_axe",
+    "attack_sword",
+    "block",
+    "bow",
+    "braceready",
+    "braceshot",
+    "bracewalk",
+    "breathe",
+    "cast",
+    "chop",
+    "climb",
+    "crouch_idle",
+    "crouch_walk",
+    "death",
+    "fallen",
+    "guard",
+    "hang",
+    "horsegallop",
+    "horseidle",
+    "horsewalk",
+    "hurt",
+    "hurt_bow",
+    "idle",
+    "idle_bow",
+    "jump",
+    "mantle",
+    "march",
+    "parry",
+    "pistolready",
+    "pistolreload",
+    "pistolshot",
+    "pistolwalk",
+    "run",
+    "shimmy",
+    "slash",
+    "spell",
+    "swing2h",
+    "thrust",
+    "twinguard",
+    "twinmarch",
+    "twinslash",
+    "vault",
+    "walk",
+    "walk_bow",
+    "warcry"
+   ],
+   "cost": 758.25
+  },
+  {
+   "body": "female",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "dagger_dwarven_l",
+    "mace_silver",
+    "scabbard_dagger_orcish",
+    "sheath_bow_short_elven",
+    "sheath_crossbow_mithril_kite",
+    "sheath_crossbow_silver",
+    "sheath_crossbow_silver_round",
+    "sheath_dagger_orcish",
+    "sheath_dagger_orcish_l",
+    "sheath_staff_elven",
+    "slung_shield_buckler_daedric",
+    "sword_elven",
+    "top"
+   ],
+   "anims": [
+    "attack_axe",
+    "attack_sword",
+    "block",
+    "bow",
+    "braceready",
+    "braceshot",
+    "bracewalk",
+    "breathe",
+    "cast",
+    "chop",
+    "climb",
+    "crouch_idle",
+    "crouch_walk",
+    "death",
+    "fallen",
+    "guard",
+    "hang",
+    "horsegallop",
+    "horseidle",
+    "horsewalk",
+    "hurt",
+    "hurt_bow",
+    "idle",
+    "idle_bow",
+    "jump",
+    "mantle",
+    "march",
+    "parry",
+    "pistolready",
+    "pistolreload",
+    "pistolshot",
+    "pistolwalk",
+    "run",
+    "shimmy",
+    "slash",
+    "spell",
+    "swing2h",
+    "thrust",
+    "twinguard",
+    "twinmarch",
+    "twinslash",
+    "vault",
+    "walk",
+    "walk_bow",
+    "warcry"
+   ],
+   "cost": 870.75
+  },
+  {
+   "body": "female",
+   "set": "hair",
+   "material": null,
+   "layers": [
+    "hair_long_cloaked"
+   ],
+   "anims": [
+    "cast",
+    "twinguard",
+    "twinslash"
+   ],
+   "cost": 220.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Ebony",
+   "layers": [
+    "gauntlets_ebony"
+   ],
+   "anims": [
+    "cast",
+    "crouch_idle",
+    "crouch_walk",
+    "hurt",
+    "hurt_staff",
+    "jump",
+    "run",
+    "twinguard",
+    "twinslash"
+   ],
+   "cost": 56.25
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Mithril",
+   "layers": [
+    "gauntlets_mithril"
+   ],
+   "anims": [
+    "cast",
+    "crouch_idle",
+    "crouch_walk",
+    "hurt",
+    "hurt_staff",
+    "jump",
+    "run",
+    "twinguard",
+    "twinslash"
+   ],
+   "cost": 56.25
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Iron",
+   "layers": [
+    "pauldrons_iron"
+   ],
+   "anims": [
+    "cast",
+    "twinguard",
+    "twinslash"
+   ],
+   "cost": 24.75
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Elven",
+   "layers": [
+    "cuirass_elven"
+   ],
+   "anims": [
+    "cast",
+    "twinguard",
+    "twinslash"
+   ],
+   "cost": 24.75
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Adamantium",
+   "layers": [
+    "helm_adamantium"
+   ],
+   "anims": [
+    "cast",
+    "twinguard",
+    "twinslash"
+   ],
+   "cost": 24.75
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Orcish",
+   "layers": [
+    "face_orcish"
+   ],
+   "anims": [
+    "cast",
+    "twinguard",
+    "twinslash"
+   ],
+   "cost": 24.75
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Brotherhood",
+   "layers": [
+    "under_brotherhood"
+   ],
+   "anims": [
+    "cast",
+    "twinguard",
+    "twinslash"
+   ],
+   "cost": 24.75
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Knights",
+   "layers": [
+    "boots_knights"
+   ],
+   "anims": [
+    "cast",
+    "twinguard",
+    "twinslash"
+   ],
+   "cost": 24.75
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Leather",
+   "layers": [
+    "helm_leather"
+   ],
+   "anims": [
+    "cast",
+    "twinguard",
+    "twinslash"
+   ],
+   "cost": 24.75
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Steel",
+   "layers": [
+    "helm_steel"
+   ],
+   "anims": [
+    "cast",
+    "twinguard",
+    "twinslash"
+   ],
+   "cost": 24.75
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Elven",
+   "layers": [
+    "face_elven"
+   ],
+   "anims": [
+    "cast",
+    "twinguard",
+    "twinslash"
+   ],
+   "cost": 24.75
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Adamantium",
+   "layers": [
+    "under_adamantium"
+   ],
+   "anims": [
+    "cast",
+    "twinguard",
+    "twinslash"
+   ],
+   "cost": 24.75
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Daedric",
+   "layers": [
+    "boots_daedric"
+   ],
+   "anims": [
+    "cast",
+    "twinguard",
+    "twinslash"
+   ],
+   "cost": 24.75
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Mages",
+   "layers": [
+    "greaves_mages"
+   ],
+   "anims": [
+    "cast",
+    "twinguard",
+    "twinslash"
+   ],
+   "cost": 24.75
+  },
+  {
+   "body": "female",
+   "set": "beast",
+   "material": null,
+   "layers": [
+    "face_argonian"
+   ],
+   "anims": [
+    "cast",
+    "twinguard",
+    "twinslash"
+   ],
+   "cost": 24.75
+  }
+ ]
+}

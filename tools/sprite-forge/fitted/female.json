@@ -3711,6 +3711,9 @@
    "vest"
   ]
  },
+ "cast": {
+  "b02f8c804e0f": []
+ },
  "charm": {
   "36530c59e27e": [
    "belt",
@@ -4624,6 +4627,7 @@
  },
  "crouch": {},
  "crouch_idle": {
+  "2ac9913582e7": [],
   "75f11f77f9fe": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -5691,7 +5695,8 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "a3820ae6be25": []
  },
  "dance": {
   "f05790f01427": [
@@ -10983,7 +10988,8 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "dbe018189fec": []
  },
  "hurt_bow": {
   "3a79c1999eec": [
@@ -11378,6 +11384,7 @@
   ]
  },
  "hurt_staff": {
+  "4615f7e769f2": [],
   "c4515ae81747": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -13497,7 +13504,8 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "c4804f800aa5": []
  },
  "kneel": {
   "e72cb15ce9af": [
@@ -17948,6 +17956,7 @@
   ]
  },
  "run": {
+  "30bc6e933383": [],
   "b904bbde61c4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20838,6 +20847,7 @@
   ]
  },
  "twinguard": {
+  "3e19303bf16f": [],
   "d52bdea9aef3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21582,6 +21592,7 @@
   ]
  },
  "twinslash": {
+  "0b4c697011a1": [],
   "e2d5a5f28a4a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
