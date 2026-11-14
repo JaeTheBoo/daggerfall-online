@@ -13,6 +13,7 @@ import { WEAPONS } from '../../src/characters/weapons.js';
 import { mintCondition } from '../../src/systems/item/itemTemplates.js';
 import { wearAct, wearWelcomed, wornHands, wearPump, WEAR_WAIT_MS, WEAR_REREAD_MS } from '../../game-server/src/seatWear.js';
 import { shotBow } from '../../game-server/src/shots.js';
+import { handWeapon } from '../../game-server/src/seatHand.js';
 
 const S = EQUIP_SLOTS;
 let ids = 0;
@@ -200,4 +201,25 @@ test('wear at the seat: a shot’s bow is the one in the hands once the server h
   assert.equal(shotBow(seat, [WEAPONS.Long_Bow, 1]), null, 'a bow left in the pack shoots nothing');
   wearAct(seat, { q: 2, worn: [[bow.uid, S.RightHand]], keep: [] });
   assert.equal(shotBow(seat, [WEAPONS.Long_Bow, 1]), bow);
+  // a bow in the left beside a blade, as the page's Bow Left Hand With Switching holds them: both are in the hands
+  wearAct(seat, { q: 3, worn: [[sword.uid, S.RightHand], [bow.uid, S.LeftHand]], keep: [] });
+  assert.equal(shotBow(seat, [WEAPONS.Long_Bow, 1]), bow);
+  assert.equal(handWeapon(seat, { w: [WEAPONS.Longsword, 1], u: sword.uid }, null), sword);
+});
+
+test('wear at the seat: a seat no relay’s pass opened for waits, and the room is told nothing of it until one opens', () => {
+  const sword = weapon(WEAPONS.Longsword);
+  const axe = weapon(WEAPONS.War_Axe);
+  const sheet = holding(sword, axe);
+  const sent = [];
+  const other = { rid: 'play0002', sheet: holding(weapon(WEAPONS.Dagger)), sheetFrom: 'record', sent: [], send: (f) => other.sent.push(f) };
+  const seat = { ci: 'r1', rid: 'play0001', name: 'Ada', roomKey: 'dungeon:m1', nonce: '0011223344556677', sheet, sheetFrom: 'record', unpassed: { was: false, at: 0 }, send: (f) => sent.push(f), events: { onEvent: () => {} }, log: () => {} };
+  wearWelcomed(seat, { clock: () => 0, room: { players: new Map([['a', seat], ['b', other]]) } });
+  assert.equal(other.sent.length, 0, 'the room is told nothing of a seat whose id no pass proved');
+  wearAct(seat, { q: 1, worn: [[axe.uid, S.RightHand]], keep: [] });
+  assert.deepEqual([sent.filter((f) => f.t === 'worn').length, equipTableOf(sheet)[S.RightHand]], [0, sword], 'its set waits');
+  seat.unpassed = null;
+  wearPump(seat);
+  assert.deepEqual(sent.at(-1), { t: 'worn', q: 1, ok: 1 });
+  assert.equal(other.sent.at(-1)?.k[0][0], 'play0001', 'and once its pass opens the room is told');
 });

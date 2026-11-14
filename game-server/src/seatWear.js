@@ -1,14 +1,14 @@
 // What a seat's character wears, held by the server (src/systems/wearLaw.js). Its page tells each worn set as it
-// changes (`wear`, src/net/gsWear.js). The server judges it on the sheet it holds, the character's own copy, and lays it
-// there at once, so the next roll in every direction reads it: the blow's weapon, the guard against a foe's blow and
-// spell, the attributes and resistances of what is worn. Its home hears the set through the feed, so the save agrees,
-// and the room's other seats are told what the character wears now, read off the copy. A set that names a piece the
-// sheet does not hold yet (bought or taken a moment ago) waits while the record is read again; past WEAR_WAIT_MS it is
-// refused, and the page lays the server's set back. A slot the page holds a piece with no id in stays as the server
-// holds it, and a seat with no realm character has no copy to wear on: its sets are let go.
+// changes (`wear`, src/net/gsWear.js). The server judges it on its own copy of the character and lays it there at once,
+// so the next roll reads it: the blow's weapon, the guard, the attributes and resistances of what is worn. The home
+// hears the set through the feed, and the room's other seats are told what the character wears, read off the copy. A
+// set naming a piece the copy lacks (bought a moment ago) waits while the record is read again, and past WEAR_WAIT_MS
+// the page lays the server's set back. A slot holding a piece with no id stays as the server holds it. A seat with no
+// realm character has no copy: its sets are let go. A seat no relay's pass opened for (seatPassGate.js) proves no id:
+// its set waits, and the room is told nothing of it.
 import { wearVerdict, wornPieces, layWorn, wornOf } from '../../src/systems/wearLaw.js';
 import { kitOf, GS_WEAR_WHY, GS_KITS_MAX } from '../../src/net/gsWear.js';
-import { EQUIP_SLOTS, equipTableOf } from '../../src/systems/equip.js';
+import { EQUIP_SLOTS } from '../../src/systems/equip.js';
 import { wearLayer } from './seatLayer.js';
 
 /** The hands, whose pieces a swing and a shot are rolled with. */
@@ -20,12 +20,12 @@ export const WEAR_WAIT_MS = 8000;
 export const WEAR_REREAD_MS = 1000;
 
 /**
- * The seat's wear: the set the server laid last (`held`, null until its page told one), the slots its page held a
- * piece with no id in (`keep`), how many it laid (`n`), the set that waits (`wait`), and what a wait reads with: the
- * clock, the record's read again, the room.
+ * The seat's wear: the set the server laid last (`held`, null until its page told one), that set as its page told it
+ * (`told`), the slots its page held a piece with no id in (`keep`), how many it laid (`n`), the set that waits
+ * (`wait`), and what a wait reads with: the clock, the record's read again, the room.
  * @param {any} seat
  */
-const stateOf = (seat) => (seat.wear ??= { n: 0, held: null, keep: [], wait: null, askedAt: -Infinity, laying: false, clock: () => 0, reread: null, room: null });
+const stateOf = (seat) => (seat.wear ??= { n: 0, held: null, told: [], keep: [], wait: null, askedAt: -Infinity, laying: false, clock: () => 0, reread: null, room: null });
 
 /**
  * Opens the seat's wear at its welcome: `clock` the seat's, `reread` its record asked again (seatReread.js), `room` the
@@ -72,15 +72,17 @@ export function wornAgain(seat) {
 
 /**
  * The pieces in the seat's hands, where the server holds what its page wears: a swing and a shot are rolled with one
- * of them. Null where it holds no wear of the seat, or its page holds a piece with no id in a hand, which the server
- * cannot know: the record's pack then stands (seatHand.js, shots.js).
+ * of them. They are the pieces the set judged last put in the hands, read off the sheet by id: a bow in the left
+ * beside a blade, by the page's Bow Left Hand With Switching, is held so though the sheet's own table cannot. Null
+ * where the server holds no wear of the seat, or its page holds a piece with no id in a hand, which the server cannot
+ * know: the record's pack then stands (seatHand.js, shots.js).
  * @param {any} seat @returns {any[] | null}
  */
 export function wornHands(seat) {
   const w = seat?.wear;
   if (!w?.held || seat.sheetFrom !== 'record' || !seat.sheet || w.keep.some((s) => HANDS.includes(s))) return null;
-  const table = equipTableOf(seat.sheet);
-  return [table[EQUIP_SLOTS.RightHand], table[EQUIP_SLOTS.LeftHand]].filter(Boolean);
+  const ids = new Set(w.told.filter(([, s]) => HANDS.includes(s)).map(([u]) => u));
+  return (Array.isArray(seat.sheet.items) ? seat.sheet.items : []).filter((it) => ids.has(it?.uid));
 }
 
 /** The seat left: the others of its room are told the server tells of it no more. @param {any} seat */
@@ -94,7 +96,7 @@ function judge(seat) {
   const w = seat.wear;
   const act = w.wait;
   // a record still being read is waited for: its read lays the sheet, and the set is judged on it (wornAgain)
-  if (seat.sheetFrom !== 'record' || !seat.sheet) return;
+  if (seat.sheetFrom !== 'record' || !seat.sheet || seat.unpassed) return;
   const nowMs = w.clock();
   const v = wearVerdict(seat.sheet, act.worn);
   if (!v.ok && v.why === 'unheld') return waited(seat, act, nowMs);
@@ -102,6 +104,7 @@ function judge(seat) {
   if (!v.ok) return refuse(seat, act, v.why);
   lay(seat, v.bySlot, act.keep);
   w.held = wornOf(seat.sheet);
+  w.told = act.worn;
   w.keep = act.keep;
   w.n++;
   seat.send?.({ t: 'worn', q: act.q, ok: 1 });
@@ -148,7 +151,7 @@ function lay(seat, bySlot, keep = []) {
 /** What `seat` wears, read off its copy, for the others of its room. Only a record's sheet is a character's. @param {any} seat */
 export function kitTold(seat) {
   const room = seat.wear?.room;
-  if (!room || !seat.rid || seat.sheetFrom !== 'record' || !seat.sheet) return;
+  if (!room || !seat.rid || seat.sheetFrom !== 'record' || !seat.sheet || seat.unpassed) return;
   const frame = { t: 'kit', k: [[seat.rid, kitOf(seat.sheet)]] };
   for (const other of room.players?.values() ?? []) if (other !== seat && !other.left) other.send?.(frame);
 }
@@ -158,6 +161,6 @@ function kitsTo(seat) {
   const room = seat.wear?.room;
   if (!room) return;
   const rows = [];
-  for (const other of room.players?.values() ?? []) if (other !== seat && !other.left && other.rid && other.sheetFrom === 'record' && other.sheet) rows.push([other.rid, kitOf(other.sheet)]);
+  for (const other of room.players?.values() ?? []) if (other !== seat && !other.left && other.rid && !other.unpassed && other.sheetFrom === 'record' && other.sheet) rows.push([other.rid, kitOf(other.sheet)]);
   for (let i = 0; i < rows.length; i += GS_KITS_MAX) seat.send?.({ t: 'kit', k: rows.slice(i, i + GS_KITS_MAX) });
 }

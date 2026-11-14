@@ -8,17 +8,18 @@ import { wornOf, wornKey, wornPieces, layWorn, unnamedSlots } from '../systems/w
 import { readGsWorn, readGsKit, GS_WEAR_N_MAX } from '../net/gsWear.js';
 import { CAPE_SLOTS, lookCapesHidden } from '../systems/capeShown.js';
 import { setMidScreenText } from '../ui/midScreenText.js';
+import { t } from '../systems/textManager.js';
 
 /** How often the worn set is looked at with no change told: a piece worn before the home named it is told once named. */
 export const WEAR_LOOK_MS = 500;
 
-/** The line a refused set shows, by the server's reason. */
-export const WEAR_REFUSED_TEXT = Object.freeze({
-  unheld: 'That piece is not in your pack on the server yet. Try again in a moment.',
-  slot: 'That piece cannot be worn there.',
-  hands: 'Your hands are full.',
-  forbidden: 'Your class cannot wear that.',
-});
+/** The line a refused set shows, by the server's reason, in the player's language. @param {string|undefined} why */
+export function wearRefusedLine(why) {
+  if (why === 'unheld') return t('net.wear.unheld', 'That piece is not in your pack on the server yet. Try again in a moment.');
+  if (why === 'hands') return t('net.wear.hands', 'Your hands are full.');
+  if (why === 'forbidden') return t('net.wear.forbidden', 'Your class cannot wear that.');
+  return t('net.wear.slot', 'That piece cannot be worn there.');
+}
 
 /**
  * A peer's look, worn as the server holds it: its rows in place of the look's own. A weapon keeps the glow the look
@@ -103,7 +104,7 @@ export function createGsWearHost({ send, entity, session, now = () => performanc
       if (!a || a.ok || a.q !== q || !a.worn) return;
       layWorn(entity, wornPieces(entity, a.worn));
       sentKey = wornKey(wornOf(entity), unnamedSlots(entity));
-      say(WEAR_REFUSED_TEXT[/** @type {keyof typeof WEAR_REFUSED_TEXT} */ (a.why)] ?? WEAR_REFUSED_TEXT.slot);
+      say(wearRefusedLine(a.why));
     },
     /** What the server holds other players of the room wear. @param {any} frame */
     kit(frame) {

@@ -1025,6 +1025,7 @@ seats are told what the character wears, read off the copy (`kit`), and draw it 
 waits while the record is read again each `WEAR_REREAD_MS`. Its home took the piece into its save when it came, so
 the next read finds it. Past `WEAR_WAIT_MS` the set is refused (`worn`, its reason and the server's set): the page
 lays the server's set back and shows one line. A seat with no realm character has no copy, and its sets are let go.
+A seat no relay's pass opened for (`seatPassGate.js`) waits too, and its room is told nothing of it until one opens.
 
 ## A place's stock
 

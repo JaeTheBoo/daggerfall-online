@@ -135,8 +135,9 @@ bare hand is a fist, or the wraps that hand holds. A pair's off hand rolls with 
 spells, and the off hand's share.
 
 **The worn hand.** Once the server holds what the seat wears (Server-Character.md, What is worn), a named piece is
-looked for in the sheet's hands alone, and the right hand is the one its page last told. A shot's bow is found the
-same way (`shots.js` `shotBow`). While the page holds a piece with no id in a hand, the record's pack stands.
+looked for among the pieces its page last put in the hands, and a shot's bow too (`shots.js` `shotBow`). So a bow
+in the left beside a blade, as Bow Left Hand With Switching holds them, stays in hand. While the page holds a piece
+with no id in a hand, the record's pack stands.
 
 **The swing's terms.** The roll takes the page's own swing options (`game-server/src/seatSwing.js`), each held to
 what the server knows. The `hit` names the swing's way (`sw`, a place in `GS_SWING_WAYS`), a pair's off hand

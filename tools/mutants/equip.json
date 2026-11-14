@@ -259,5 +259,34 @@
     "tests": [
       "test/systems/wearlaw.test.js"
     ]
+  },
+  {
+    "name": "EQUIP-a-seat-with-no-pass-wears",
+    "file": "game-server/src/seatWear.js",
+    "old": "  if (seat.sheetFrom !== 'record' || !seat.sheet || seat.unpassed) return;",
+    "new": "  if (seat.sheetFrom !== 'record' || !seat.sheet) return;",
+    "tests": [
+      "test/systems/wearlaw.test.js",
+      "test/tooling/playtour_passgate.test.js"
+    ]
+  },
+  {
+    "name": "EQUIP-the-hands-from-the-sheet-s-table",
+    "file": "game-server/src/seatWear.js",
+    "old": "  w.told = act.worn;",
+    "new": "",
+    "tests": [
+      "test/systems/wearlaw.test.js",
+      "test/tooling/playwear.test.js"
+    ]
+  },
+  {
+    "name": "EQUIP-a-seat-with-no-pass-told-to-the-room",
+    "file": "game-server/src/seatWear.js",
+    "old": "  if (!room || !seat.rid || seat.sheetFrom !== 'record' || !seat.sheet || seat.unpassed) return;",
+    "new": "  if (!room || !seat.rid || seat.sheetFrom !== 'record' || !seat.sheet) return;",
+    "tests": [
+      "test/systems/wearlaw.test.js"
+    ]
   }
 ]

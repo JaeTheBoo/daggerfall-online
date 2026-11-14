@@ -3,7 +3,7 @@
 // and the shadow host's wiring of it, over a fake socket.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createGsWearHost, dressedLook, WEAR_LOOK_MS, WEAR_REFUSED_TEXT } from '../../src/scenes/gsWearHost.js';
+import { createGsWearHost, dressedLook, wearRefusedLine, WEAR_LOOK_MS } from '../../src/scenes/gsWearHost.js';
 import { equipItem, equipTableOf, EQUIP_SLOTS } from '../../src/systems/equip.js';
 import { GS_WEAR_WHY } from '../../src/net/gsWear.js';
 import { createWeapon } from '../../src/combat/enemyEquipment.js';
@@ -71,7 +71,8 @@ test('wear host: a refusal of the latest set lays the server’s set back and sa
   host.worn({ t: 'worn', q: 2, ok: 0, why: GS_WEAR_WHY.indexOf('unheld'), worn: [[A, S.RightHand]] });
   assert.equal(equipTableOf(entity)[S.RightHand], sword, 'the server’s blade back in the hand');
   assert.equal(axe.equipSlot ?? null, null);
-  assert.deepEqual(said, [WEAR_REFUSED_TEXT.unheld]);
+  assert.deepEqual(said, [wearRefusedLine('unheld')]);
+  assert.match(said[0], /not in your pack/);
   tick(WEAR_LOOK_MS);
   assert.equal(sent.length, 2, 'the set laid back is the server’s: nothing more is told');
   host.worn({ t: 'worn', q: 2, ok: 1 });
