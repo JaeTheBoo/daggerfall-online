@@ -1626,6 +1626,11 @@ believed, as every page believes it. Under `log` nothing is refused: each reason
 counted on its leave line. With no key the setting is `off`, and the start says so. The relay's own buckets
 bound how many grants an account gets only while its law enforces (`grantMode`).
 
+**A stand with no grant.** A page whose grant does not come, or which the relay refuses, stands its street foe
+plain: it rolls no elite and no champion of its own (`exteriorFoes.js` `spawnFoe`), so the server holds it. A
+foe whose elite its caller decided asks `kept`. A fallen star's master is one: its waves ask the star's own kind,
+whose marks the relay rolls, and the master does not (`starfallHost.js` `stand`).
+
 **A foe of the wilds.** The street's build makes a foe of the wilderness tougher by the hour, the place, its kind
 and its player's standing (`exteriorFoes.js` `spawnFoe`). The server works the same scaling out for a foe it holds
 in a cell (`game-server/src/wilds.js`), and wears it between an elite's mark and a champion's, as that build does.

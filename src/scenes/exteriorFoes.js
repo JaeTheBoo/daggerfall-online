@@ -469,6 +469,10 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
       if (grantAsk && !gm && _net?.grants?.enforcing()) return null;   // GRANT6: while the law enforces, a stand stands on its grant or not at all
       if (gm && !revenant && eliteFoe === undefined) eliteFoe = grantElite(gm.gr, gm.i) && !allied && !questBehaviour && !replacing && !team && !inLocation() && elitesAllowed({ onlinePage: isOnlinePage(), inRoom: _net != null });
       if (gm && !revenant && champion === undefined && capped) champion = gm.gr.c[gm.i] >= 0 ? gm.gr.c[gm.i] : null;
+      // a stand whose grant never came rolls no elite or champion of its own: that mark is the relay's roll alone, and
+      // the game server holds no marked foe that shows no grant (net/standGrant.js), so it stands plain and is held
+      if (grantAsk && !gm && !revenant && eliteFoe === undefined) eliteFoe = false;
+      if (grantAsk && !gm && !revenant && champion === undefined) champion = null;
       const entity = makeEnemyEntity(mobileType, basics, await career, builtLevel, Math.random, { exactLevel: !!puppet });   // AUDIT WORLD6b-ii B2: a puppet at its OWNER's foe's level, not mine; AUDIT WATCH1 A5: EXACTLY that level (the City Watch bonus is the owner's roll, already in the word)
       // MT-ii: an ALLIED summon (Sanguine Rose / Skull of Corruption).
       // SetupDemoEnemy.cs:85-86 overwrites the MobileEnemy STRUCT COPY

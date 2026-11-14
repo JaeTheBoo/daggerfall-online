@@ -829,7 +829,9 @@ export function createStarfallHost(host) {
           transient: true,
           eliteFoe: elite,
           eventFoe: site === S.sites.m,
-          grantKind: session()?.starGrantOk ? 'star' : undefined,
+          // the master's elite is the star's word, not a roll: it asks its own shape's kind (`kept`), whose marks the
+          // game server believes, where a `star` grant's rolled marks would refuse it
+          grantKind: session()?.starGrantOk && !elite ? 'star' : undefined,
         }),
       ) // STAR-TUNE: a grant of the star's own kind - a wave of any size its law gives, one ask; AUDIT STAR-TUNE F1: of a relay that mints it (an older one's own kind, its waves nine at most)
         .then(landed, () => landed(null));

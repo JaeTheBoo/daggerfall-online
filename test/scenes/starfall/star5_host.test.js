@@ -1043,6 +1043,7 @@ test('STAR-TUNE THE COVEN STANDS AS AN EVENT\'S (the owner, of the first run: "t
   await w.beat();
   const master = w.foes.stood.find((f) => f && f.site === sites.m);
   assert.equal(master.entity.maxHealth, 100, 'the master as the elite it is - the pool\'s own, never twice');
+  assert.deepEqual([master.opts.eliteFoe, master.opts.grantKind], [true, undefined], 'its own shape\'s kind, `kept`, whose elite the game server believes (test/scenes/settings_grants.test.js)');
   master.entity.health = 100 * STAR_CIRCLE_AT[0];
   await w.beat();
   const circle = w.foes.stood.filter((f) => f && f.site === sites.c);
