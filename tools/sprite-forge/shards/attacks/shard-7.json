@@ -1,0 +1,396 @@
+{
+ "runs": [
+  {
+   "body": "female",
+   "set": "hair",
+   "material": null,
+   "layers": [
+    "hair_short_plated_cloaked"
+   ],
+   "anims": [
+    "swing2h",
+    "thrust"
+   ],
+   "cost": 240.0
+  },
+  {
+   "body": "female",
+   "set": "wardrobe",
+   "material": null,
+   "layers": [
+    "casual_cloak_plated",
+    "dwynnen_surcoat",
+    "eodoric_plated",
+    "formal_cloak_plated",
+    "formal_eodoric",
+    "formal_tunic_plated",
+    "peasant_blouse",
+    "plain_robes_plated",
+    "strapless_dress_plated",
+    "vest"
+   ],
+   "anims": [
+    "swing2h",
+    "thrust"
+   ],
+   "cost": 1548.0
+  },
+  {
+   "body": "male",
+   "set": "hair",
+   "material": null,
+   "layers": [
+    "hair_tied_plated"
+   ],
+   "anims": [
+    "swing2h",
+    "thrust"
+   ],
+   "cost": 240.0
+  },
+  {
+   "body": "male",
+   "set": "wardrobe",
+   "material": null,
+   "layers": [
+    "boots",
+    "casual_cloak_hooded_plated_skirted",
+    "casual_dress",
+    "evening_gown_plated",
+    "formal_cloak_hooded_plated_skirted",
+    "long_skirt_plated",
+    "mage_loincloth_plated",
+    "reversible_tunic",
+    "shirt_short_deep",
+    "straps_disc",
+    "toga_plated"
+   ],
+   "anims": [
+    "swing2h",
+    "thrust"
+   ],
+   "cost": 1575.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Ebony",
+   "layers": [
+    "greaves_ebony"
+   ],
+   "anims": [
+    "swing2h",
+    "thrust"
+   ],
+   "cost": 27.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Fighters",
+   "layers": [
+    "helm_fighters"
+   ],
+   "anims": [
+    "swing2h",
+    "thrust"
+   ],
+   "cost": 27.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Iron",
+   "layers": [
+    "greaves_iron"
+   ],
+   "anims": [
+    "swing2h",
+    "thrust"
+   ],
+   "cost": 27.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Leather",
+   "layers": [
+    "helm_leather"
+   ],
+   "anims": [
+    "swing2h",
+    "thrust"
+   ],
+   "cost": 27.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Mages",
+   "layers": [
+    "greaves_mages"
+   ],
+   "anims": [
+    "swing2h",
+    "thrust"
+   ],
+   "cost": 27.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Orcish",
+   "layers": [
+    "helm_orcish"
+   ],
+   "anims": [
+    "swing2h",
+    "thrust"
+   ],
+   "cost": 27.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Silver",
+   "layers": [
+    "greaves_silver"
+   ],
+   "anims": [
+    "swing2h",
+    "thrust"
+   ],
+   "cost": 27.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Thieves",
+   "layers": [
+    "helm_thieves"
+   ],
+   "anims": [
+    "swing2h",
+    "thrust"
+   ],
+   "cost": 27.0
+  },
+  {
+   "body": "female",
+   "set": "beast",
+   "material": null,
+   "layers": [
+    "body_argonian"
+   ],
+   "anims": [
+    "swing2h",
+    "thrust"
+   ],
+   "cost": 27.0
+  },
+  {
+   "body": "female",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "axe_mithril",
+    "dagger_ebony",
+    "helm",
+    "mace_ebony",
+    "mace_elven",
+    "pistolet",
+    "scabbard_dagger_adamantium_l",
+    "scabbard_dagger_iron",
+    "scabbard_dagger_steel_l",
+    "sheath_crossbow_elven",
+    "staff_silver",
+    "sword_dwarven"
+   ],
+   "anims": [
+    "swing2h",
+    "thrust"
+   ],
+   "cost": 310.5
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Adamantium",
+   "layers": [
+    "helm_adamantium"
+   ],
+   "anims": [
+    "swing2h",
+    "thrust"
+   ],
+   "cost": 27.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Brotherhood",
+   "layers": [
+    "greaves_brotherhood"
+   ],
+   "anims": [
+    "swing2h",
+    "thrust"
+   ],
+   "cost": 27.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Daedric",
+   "layers": [
+    "cuirass_daedric"
+   ],
+   "anims": [
+    "swing2h",
+    "thrust"
+   ],
+   "cost": 27.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Dwarven",
+   "layers": [
+    "boots_dwarven"
+   ],
+   "anims": [
+    "swing2h",
+    "thrust"
+   ],
+   "cost": 27.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Elven",
+   "layers": [
+    "cuirass_elven"
+   ],
+   "anims": [
+    "swing2h",
+    "thrust"
+   ],
+   "cost": 27.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Fighters",
+   "layers": [
+    "boots_fighters"
+   ],
+   "anims": [
+    "swing2h",
+    "thrust"
+   ],
+   "cost": 27.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Knights",
+   "layers": [
+    "cuirass_knights"
+   ],
+   "anims": [
+    "swing2h",
+    "thrust"
+   ],
+   "cost": 27.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Leather",
+   "layers": [
+    "boots_leather"
+   ],
+   "anims": [
+    "swing2h",
+    "thrust"
+   ],
+   "cost": 27.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Mithril",
+   "layers": [
+    "cuirass_mithril"
+   ],
+   "anims": [
+    "swing2h",
+    "thrust"
+   ],
+   "cost": 27.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Orcish",
+   "layers": [
+    "boots_orcish"
+   ],
+   "anims": [
+    "swing2h",
+    "thrust"
+   ],
+   "cost": 27.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Steel",
+   "layers": [
+    "cuirass_steel"
+   ],
+   "anims": [
+    "swing2h",
+    "thrust"
+   ],
+   "cost": 27.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Thieves",
+   "layers": [
+    "boots_thieves"
+   ],
+   "anims": [
+    "swing2h",
+    "thrust"
+   ],
+   "cost": 27.0
+  },
+  {
+   "body": "male",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "bracers",
+    "dagger_steel",
+    "hood",
+    "scabbard_dagger_adamantium",
+    "sheath_crossbow_mithril",
+    "sheath_dagger_daedric_l",
+    "sheath_dagger_elven_l",
+    "staff_ebony",
+    "sword_daedric",
+    "warhammer_dwarven",
+    "warhammer_iron",
+    "warhammer_orcish"
+   ],
+   "anims": [
+    "swing2h",
+    "thrust"
+   ],
+   "cost": 310.5
+  }
+ ]
+}

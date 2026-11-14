@@ -1307,8 +1307,9 @@ turned. The clips are Quaternius's Universal Animation Library (CC0).
 - **War cry** (4, `Yes`, mirrored so the weapon arm makes it): the weapon thrown up and shaken at the foe, and down.
 - **Breathing** (4, `Idle_Loop`): the weight shifting, the chest rising and falling, the weapon carried low.
 - **Thrust, chop and two-handed swing** (6 each, keyed in body space, `attacks.py`): the point drawn back and driven
-  out on a lunge; the weapon raised high over the head and brought straight down; a haft held in both fists, wound
-  back over the right shoulder and swept flat round through the front. Each edge leads its stroke.
+  out on a lunge, rising across the body; the weapon raised high over the head and brought straight down; a haft held
+  in both fists, wound back over the right shoulder and swept down round through the front, past the middle at the
+  blow. Neither points straight at the front view's eye, where no weapon would show. Each edge leads its stroke.
 
 `mocap.py --bake` turns the frames `--pick` names into each joint's turn and the body's travel over the ground, in
 `tools/sprite-forge/specs/moves.json`. Only the turns are kept, never the clip; `--mirror` swaps a clip's sides. A
