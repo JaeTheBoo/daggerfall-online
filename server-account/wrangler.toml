@@ -262,6 +262,8 @@ DISCORD_FEEDBACK_CHANNEL = ""
 DISCORD_MARKET_CHANNEL = "1552395129485000816"
 RANK_ACTIVITY_HOURS = "25,100,300"
 RANK_MARKET_SILVER = "250000,2500000,25000000"
+# Tier-ups posted in the market channel: "on" posts them, anything else keeps them unsaid (the pinned board stays).
+DISCORD_RANK_TOLD = "off"
 # FOUNDER5 (2026-10-07, Mac: "Can we grant every account before sept 25th
 # the founder title"): THE FOUNDERS BY NAME. Founder is held by every
 # registered account that first played by the end of 24 September on any
