@@ -1,0 +1,38 @@
+[
+  {
+    "name": "GSMOVE-a-cells-body-at-the-journeys-multiplier",
+    "file": "game-server/src/fieldBody.js",
+    "old": "    const most = placed ? Infinity : (this.mps(at) * Math.max(0, at - (this.atMs ?? at))) / 1000 + FIELD_SLACK_M;\n",
+    "new": "    const most = placed ? Infinity : (100 * Math.max(0, at - (this.atMs ?? at))) / 1000 + FIELD_SLACK_M;\n",
+    "tests": [
+      "test/tooling/playtour_move.test.js"
+    ]
+  },
+  {
+    "name": "GSMOVE-a-cells-body-without-the-journey-pace",
+    "file": "game-server/src/fieldBody.js",
+    "old": "  return Math.max(top.foot, top.ride, top.wing) * paceCapOf(key);\n",
+    "new": "  return Math.max(top.foot, top.ride, top.wing);\n",
+    "tests": [
+      "test/tooling/playtour_move.test.js"
+    ]
+  },
+  {
+    "name": "GSMOVE-a-cells-body-on-foot-alone",
+    "file": "game-server/src/fieldBody.js",
+    "old": "  return Math.max(top.foot, top.ride, top.wing) * paceCapOf(key);\n",
+    "new": "  return top.foot * paceCapOf(key);\n",
+    "tests": [
+      "test/tooling/playtour_move.test.js"
+    ]
+  },
+  {
+    "name": "GSMOVE-a-cells-body-past-any-pace",
+    "file": "game-server/src/fieldBody.js",
+    "old": "    const k = far > most ? most / far : 1;\n",
+    "new": "    const k = 1;\n",
+    "tests": [
+      "test/tooling/playtour_move.test.js"
+    ]
+  }
+]

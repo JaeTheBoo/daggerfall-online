@@ -1538,7 +1538,10 @@ or it would stand a second puppet of each.
 **A cell.** The page's shadow host joins a cell where the world host gave it the world's frame
 (`gsShadowHost.js`, `toWorld`). The room's frame is the world's own metres: the map's units over
 `STEP_UNITS_PER_M`, the height as it is (`roomFrame`, `worldMetres`). The body is where the page says
-(`fieldBody.js`), no faster than `STEP_PACE_MAX`, and the server puts no body back there. The seat's health is
+(`fieldBody.js`), no faster than its character's own pace allows (`fieldMps`): the relay's ceilings for the
+seat's sheet (`stepCeilings`) at the fastest carrier, since a batch does not say which, times the most a journey's
+pace counts for in a cell (`paceCapOf`). So a journey at x100 is believed whole, and the server puts no body
+back there. The seat's health is
 counted as in a building, and a cast on the caster alone goes up. A server whose reach stops short closes the
 knock (`CLOSE_ROOM_SHUT`), and the page knocks at no cell again until it reloads.
 

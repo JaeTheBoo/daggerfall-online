@@ -95,6 +95,8 @@ export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, lo
     seat.shadow = room.level.field
       ? new FieldBody({ level: room.level, clock, trail: seat.trail })
       : new MovementShadow({ level: room.level, stats, report, enforce, send: seat.send, clock, trail: seat.trail, moved, picked, lot });
+    // a cell's body is held to its character's own pace, on the sheet the seat stands now (fieldBody.js fieldMps)
+    if (seat.shadow instanceof FieldBody) seat.shadow.sheetOf = () => seat.sheet;
     // the server's hold on a paralysed seat (seatMagic.js): past the hold's grace its replayed frames carry no input
     seat.shadow.held = (atMs) => room.foes?.spells?.magic?.stilled(seat, atMs) === true;
     standSheet(seat, { who, hello, read, log });
