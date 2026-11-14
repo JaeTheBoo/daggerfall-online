@@ -22,6 +22,13 @@ import { ONLINE_LEVELING_SYSTEM } from '../../src/systems/oblivionLeveling.js';
 
 /** The class's twelve skills: three primary, three major (Thaumaturgy the third), then six minor. */
 export const BIRTH_SKILLS = Object.freeze([0, 1, 2, 3, 4, SKILLS.Thaumaturgy, 6, 7, 8, 9, 10, 11]);
+/** A fighting class's twelve, for a bot that must land its blows: a long blade, dodging and the critical strike first.
+ *  The class above knows no weapon, and a newborn of it lands one swing in thirty on a bat. */
+export const FIGHTER_SKILLS = Object.freeze([
+  SKILLS.LongBlade, SKILLS.Dodging, SKILLS.CriticalStrike,
+  SKILLS.Running, SKILLS.Medical, SKILLS.Swimming,
+  SKILLS.Jumping, SKILLS.Climbing, SKILLS.Stealth, SKILLS.Streetwise, SKILLS.Etiquette, SKILLS.Mercantile,
+]);
 const CLASS_NAME = 'Wayfarer';
 const HIT_POINTS = 25;
 const PICKS = Object.freeze([{ primary: 'increasedMagery', secondary: 'intInSpellPoints' }]);
@@ -57,15 +64,16 @@ export function birthSkillsOf(career) {
  *  character (server-account/src/realm.js firstSaveRefusal). @param {string} text @param {string} id */
 export const firstSaveFor = (text, id) => JSON.stringify({ ...JSON.parse(text), characterId: id });
 
-/** A fresh newborn's fields, a new object each call: its class, stats, vitals, skills and leveling. */
-export function lawfulBirth() {
+/** A fresh newborn's fields, a new object each call: its class, stats, vitals, skills and leveling. `skills` is the
+ *  class's twelve and `name` its name: the fixtures' class, or a fleet's fighting one. */
+export function lawfulBirth({ skills: twelve = BIRTH_SKILLS, name = CLASS_NAME } = {}) {
   const attributes = Object.fromEntries(STAT_KEYS_ORDER.map((k) => [k, STAT_DEFAULT]));
   const points = difficultyPoints(
     HIT_POINTS,
     PICKS.reduce((n, p) => n + advDisAdjustment(p.primary, p.secondary), 0),
   );
   const career = parseCareerData(
-    buildCustomCareer({ name: CLASS_NAME, hp: HIT_POINTS, skills: [...BIRTH_SKILLS], stats: attributes, points }),
+    buildCustomCareer({ name, hp: HIT_POINTS, skills: [...twelve], stats: attributes, points }),
     PICKS,
   );
   const stats = Object.fromEntries(STAT_KEYS_ORDER.map((k) => [k, attributes[k] + ROLLED[k] + (POOL[k] ?? 0)]));
@@ -74,7 +82,7 @@ export function lawfulBirth() {
   const maxMagicka = spellPoints(stats.intelligence, spellPointMultiplier(career.abilityFlagsAndSpellPointsBitfield));
   return {
     level: 1,
-    careerIndex: classAffinityIndex(BIRTH_SKILLS, STOCK_CAREERS),
+    careerIndex: classAffinityIndex(twelve, STOCK_CAREERS),
     career,
     stats,
     maxHealth,

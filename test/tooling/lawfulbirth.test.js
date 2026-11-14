@@ -7,7 +7,8 @@ import assert from 'node:assert/strict';
 import { birthClassRefusal } from '../../src/net/realm/birthClass.js';
 import { birthBookRefusal } from '../../src/net/realm/birthBook.js';
 import { firstSaveRefusal } from '../../server-account/src/realm.js';
-import { lawfulBirth, BIRTH_SKILLS, firstSaveFor } from '../../tools/lib/lawfulBirth.mjs';
+import { lawfulBirth, BIRTH_SKILLS, FIGHTER_SKILLS, firstSaveFor } from '../../tools/lib/lawfulBirth.mjs';
+import { armFighter } from '../../tools/lib/fightBot.mjs';
 import { BIRTH } from '../../tools/loadHarness.mjs';
 import { freshCharacter, saveOf } from '../../tools/lib/fleetBot.mjs';
 import { kitSave, KIT_MAGICKA, BOOK_SPELL, UNBOOKED_SPELL } from '../../tools/lib/gsCheatScenarios.mjs';
@@ -61,6 +62,15 @@ test("the realm pins' first save (freshSave) is lawful, and a pin's extra fields
 test("the load bots' first save is lawful: the harness's checkpoint and the fleet bot's own save", () => {
   assert.deepEqual(judged(JSON.stringify({ name: bot.name, level: 1, goldPieces: 100, items: [], ...BIRTH })), LAWFUL);
   assert.deepEqual(judged(saveOf(freshCharacter(bot.name), bot, 1, 1000)), LAWFUL);
+});
+
+test("a fighting fleet's first save is lawful: the fighter's class, and its sword in the newborn's hand", () => {
+  const born = lawfulBirth({ skills: FIGHTER_SKILLS, name: 'Sellsword' });
+  assert.equal(birthClassRefusal(born), null);
+  assert.deepEqual(judged(JSON.stringify({ name: bot.name, level: 1, goldPieces: 100, items: [], ...born })), LAWFUL);
+  const entity = freshCharacter(bot.name, born);
+  armFighter(entity);
+  assert.deepEqual(judged(saveOf(entity, bot, 1, 1000)), LAWFUL);
 });
 
 test("the cheat bots' kit is a lawful first save, its magicka the birth's and its spell the one creation hands", () => {

@@ -6,6 +6,7 @@
 //   node tools/loadReport.mjs --fleet fleet.json --box box.jsonl --vps vps.jsonl --journal gs.log [--json out.json]
 //
 // `--journal` is `journalctl -u <the game server> -o short-unix`: a line starts with its time in seconds.
+import { lifeLine } from './lib/botLife.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { isMain } from './lib/isMain.mjs';
 import { readGsLine } from './lib/gsJournal.mjs';
@@ -145,7 +146,7 @@ export function stepOf(row, { journal = [], box = [], vps = [] } = {}) {
   return {
     bots: row.bots,
     played: row.played ?? null,
-    fleet: { relay: row.relay, gs: row.gs, pose: row.pose, account: row.account, cpu: row.cpu, led: row.led ?? null, feel: row.feel ?? null },
+    fleet: { relay: row.relay, gs: row.gs, pose: row.pose, account: row.account, cpu: row.cpu, led: row.led ?? null, life: row.life ?? null, feel: row.feel ?? null },
     gs: timed ? gsOf(journal, from, to) : null,
     box: timed ? hostOf(box, from, to) : null,
     vps: timed ? hostOf(vps, from, to) : null,
@@ -166,6 +167,7 @@ export function stepText(s) {
     const w = f.led.waits ?? {};
     out.push(`  held foes: ${f.led.field} bodies in cells, ${f.led.crossings} crossings; ${f.led.asks} asked, ${f.led.stood} stood, ${f.led.refused} refused; ${f.led.swings} swings (${f.led.landed} landed, ${f.led.blowsRefused} refused by the server), verdict wait p50 ${w.verdict?.p50} ms p99 ${w.verdict?.p99} ms; ${f.led.kills} kills, ${f.led.claims} claims, ${f.led.granted} granted (wait p50 ${w.claim?.p50} ms p99 ${w.claim?.p99} ms); carried ${f.led.carried}: kept ${f.led.carryKept}, lost ${f.led.carryLost}; ${f.led.deaths} deaths`);
   }
+  if (f.life) out.push(`  lives: ${lifeLine(f.life)}`);
   if (s.gs?.main) out.push(`  game server main: ${s.gs.main.seats} seats, loop p99 ${s.gs.main.p99} ms, worst step ${s.gs.main.max} ms, busy ${s.gs.main.busy}%, ${s.gs.main.rssMb} MB`);
   if (s.gs?.workers) {
     const w = s.gs.workers;

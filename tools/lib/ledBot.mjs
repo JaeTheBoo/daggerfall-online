@@ -6,7 +6,7 @@
 // body that crossed a cell's edge does, it asks for the same foe by the same number, and checks the next room stood
 // it at the health it had: the carry (game-server/src/ledCarry.js) is measured as well as loaded.
 import { GS_LED_MAX, readGsLoot } from '../../src/net/gsWire.js';
-import { respawnHealth } from '../../src/systems/deathRespawn.js';
+import { BotLife } from './botLife.mjs';
 
 /** How a led fighter fights: its paces in milliseconds, its reaches in metres, and how often its foe is special. */
 export const LED_FIGHT = Object.freeze({
@@ -41,15 +41,17 @@ const tallyOf = () => ({ asks: 0, stood: 0, refused: 0, reports: 0, swings: 0, v
 
 /**
  * One fighter's mind. `rid` is its relay id, the name the server's stream gives an asker. `wild` marks a foe of the
- * open country, `entity` is the bot's character, whose health the server's blows come off.
+ * open country, `entity` is the bot's character, whose health the server's blows come off: `life` keeps it, the
+ * bot's own where the fleet gives one.
  */
 export class LedBrain {
-  constructor({ rid, wild = false, entity = null, rand = Math.random, fight = LED_FIGHT }) {
+  constructor({ rid, wild = false, entity = null, rand = Math.random, fight = LED_FIGHT, life = null }) {
     this.rid = rid;
     this.wild = wild;
     this.entity = entity;
     this.rand = rand;
     this.fight = fight;
+    this.life = life ?? new BotLife({ entity, riseMs: fight.riseMs });
     this.tally = tallyOf();
     this.served = false;
     this.seq = 0;
@@ -60,7 +62,6 @@ export class LedBrain {
     this.nextSwingAt = 0;
     this.nextFoeSwingAt = 0;
     this.reportedAt = -Infinity;
-    this.deadAt = null;
     /** Each swing's number and when it went, for the verdict's wait. @type {Map<number, number>} */
     this.sentAt = new Map();
     /** The waits it measured, in milliseconds: a swing's verdict, an ask's answer, a claim's verdict. */
@@ -128,14 +129,13 @@ export class LedBrain {
         if (frame.no === 1) this.tally.blowsRefused += 1;
         else if (frame.d > 0) this.tally.landed += 1;
       }
-    } else if (frame.t === 'harm' && frame.xs === 1 && f && frame.i === f.i) {
-      this.tally.harms += 1;
-      const dmg = Math.round((Number(frame.dmg) || 0) * f.scale);
-      if (dmg > 0 && this.entity && this.entity.health > 0) {
-        this.tally.hurt += dmg;
-        // a foe's blow never takes a whole character at one stroke: the page leaves 1, as the server's count does
-        const whole = this.entity.health >= this.entity.maxHealth && dmg >= this.entity.health;
-        this.entity.health = whole ? 1 : Math.max(0, this.entity.health - dmg);
+    } else if (frame.t === 'harm') {
+      // its own foe's blow is counted here; any other foe's (a dungeon's own) comes off its health all the same
+      const own = frame.xs === 1 && !!f && frame.i === f.i;
+      const took = this.life.harm(frame, own ? f.scale : 1);
+      if (own) {
+        this.tally.harms += 1;
+        this.tally.hurt += took;
       }
     } else if (frame.t === 'loot' && f && f.i != null) {
       const read = readGsLoot(frame);
@@ -176,20 +176,11 @@ export class LedBrain {
    */
   act(pos, atMs, { send }) {
     const F = this.fight;
-    const e = this.entity;
     // dead: it lies a while, then rises where it fell, as the starting dungeon's respawn does
-    if (e && !(e.health > 0)) {
-      if (this.deadAt == null) {
-        this.deadAt = atMs;
-        this.tally.deaths += 1;
-      } else if (atMs - this.deadAt >= F.riseMs) {
-        e.health = respawnHealth(e.maxHealth);
-        this.deadAt = null;
-        this.tally.rises += 1;
-      }
-      return;
-    }
-    this.deadAt = null;
+    const lies = this.life.step(atMs);
+    if (lies === 'fell') this.tally.deaths += 1;
+    if (lies === 'rose') this.tally.rises += 1;
+    if (lies) return;
     if (!this.served || !pos) return;
     this.nextStandAt ??= atMs + F.standEveryMs * this.rand();
     let f = this.foe;

@@ -72,6 +72,8 @@ import { startFighter, FightWalker, armFighter, feelOfFighters, mergeFeel, feelL
 import { startFieldBody, pixelOfWire } from './lib/fieldBot.mjs';
 import { LedBrain, ledFigures, resetLed } from './lib/ledBot.mjs';
 import { ledOf, mergeLed, ledLine, fieldHome } from './lib/fleetLed.mjs';
+import { BotLife, lifeFigures, mergeLife, lifeLine } from './lib/botLife.mjs';
+import { lawfulBirth, FIGHTER_SKILLS } from './lib/lawfulBirth.mjs';
 import {
   accountWay,
   freshCharacter,
@@ -132,6 +134,7 @@ export const FLEET_KNOBS = Object.freeze({
   cells: [0, '1: a bot of a town or the open country takes a seat in its cell on the game server too, as a page does where the server reaches the open world'],
   led: [0, '1: a fighter stands foes for the server to hold, leads them, fights them by the server\'s rolls and claims their bodies (outdoors, in buildings, loose in dungeons)'],
   runners: [0.5, 'with --cells: the share of the open country\'s fighters that walk back and forth over the edge of their cell'],
+  reborn: [0, '1: each kept guest is given a new character, born as this run bears one, and that one is kept (an account holds six)'],
 });
 
 const ADDRESS = Object.freeze({
@@ -195,6 +198,8 @@ export const autoThreads = (plan, cores = availableParallelism()) =>
 // ═══ A THREAD OF BOTS ══════════════════════════════════════════════════════════════════════════════════════════════
 
 const LOOK = Object.freeze({ race: 'Nord', gender: 'male', faceIndex: 0, items: [] });
+/** The newborn a fighting fleet's bots are: a class with a long blade, so a blow lands as a new player's does. */
+const FIGHTER_BIRTH = lawfulBirth({ skills: FIGHTER_SKILLS, name: 'Sellsword' });
 const PASSWORD = 'a long load-test password';
 /** Ticks a bot's 50 ms is cut into, each a share of the thread's bots, so their sends do not all land at once. */
 const TICK_SLOTS = 5;
@@ -265,7 +270,7 @@ export class BotThread {
       secret: `loadsecret${n.toString(36)}x${tag}`.padEnd(24, 'q'),
       acct: `aload${n.toString(36).padStart(6, '0')}${tag}`,
       asecret: `loadacct${n.toString(36)}x${tag}`.padEnd(24, 'w'),
-      entity: freshCharacter(`Load Bot ${n}`),
+      entity: freshCharacter(`Load Bot ${n}`, this.o.fight || this.o.led ? FIGHTER_BIRTH : undefined),
       slot: n % TICK_SLOTS,
       account: null,
       realm: null,
@@ -339,22 +344,24 @@ export class BotThread {
     }
     bot.storage = botStorage({ [SESSION_KEY]: JSON.stringify(bot.account), [SERVICE_KEY]: bot.base });
     const io = realmIo({ fetch: bot.fetch, storage: bot.storage });
-    // a kept character boots through its home, as a page boots it: the homes' door refuses a tab's join of it
-    if (rec?.realm && this.o.home === 1) {
-      const home = await homeSessionOf({ io, id: rec.realm, relayUrl: this.targets.relay, WS: this.WS }).catch(
+    // a kept character boots through its home, as a page boots it: the homes' door refuses a tab's join of it.
+    // A run that bears its bots anew keeps the guest and makes it a character of this run's birth
+    const born = this.o.reborn === 1 ? null : (rec?.realm ?? null);
+    if (born && this.o.home === 1) {
+      const home = await homeSessionOf({ io, id: born, relayUrl: this.targets.relay, WS: this.WS }).catch(
         () => null,
       );
       if (home) {
-        bot.realm = { id: rec.realm, session: home, io };
+        bot.realm = { id: born, session: home, io };
         bot.minter = accountTokenMinter({ fetch: bot.fetch, storage: bot.storage, character: () => bot.realm.id });
         return true;
       }
     }
     let seat = null;
-    const joined = rec?.realm && this.o.home !== 1 ? await realmJoin(io, rec.realm) : null;
+    const joined = born && this.o.home !== 1 ? await realmJoin(io, born) : null;
     if (joined?.ok) {
-      seat = { id: rec.realm, ...joined.data, fresh: false };
-      await quietly(() => realmFetch(io, rec.realm));
+      seat = { id: born, ...joined.data, fresh: false };
+      await quietly(() => realmFetch(io, born));
     } else {
       const c = await realmCreate(io, bot.name, null);
       if (!c.ok) throw new Error(`no realm character (${c.error})`);
@@ -433,7 +440,9 @@ export class BotThread {
     // which bots lead foes for the server to hold: outdoors and in a building every fighter, in a dungeon one in
     // three, the rest of a dungeon's fighters keeping to its layout's foes
     const leads = ledOf(bot, this.o);
-    if (leads) bot.led = new LedBrain({ rid: bot.id, wild: bot.kind === 'country', entity: bot.entity });
+    // a body whose health the server counts keeps it as a page does: every blow off it, death and the rise
+    if ((bot.field && !level) || (level && this.o.led)) bot.life = new BotLife({ entity: bot.entity });
+    if (leads) bot.led = new LedBrain({ rid: bot.id, wild: bot.kind === 'country', entity: bot.entity, life: bot.life });
     if (bot.field && !level) {
       const at = fieldHome(bot, this.o);
       bot.body = startFieldBody({
@@ -503,6 +512,10 @@ export class BotThread {
           this.addEventListener('message', (e) => {
             if (typeof e.data === 'string' && !e.data.startsWith('{"t":"fix"')) bot.led.heard(JSON.parse(e.data));
           });
+        else if (bot.life)
+          this.addEventListener('message', (e) => {
+            if (typeof e.data === 'string' && e.data.startsWith('{"t":"harm"')) bot.life.harm(JSON.parse(e.data));
+          });
         if (!bot.fightBot) return;
         bot.fightBot.tap(this);
         this.addEventListener('message', (e) => {
@@ -536,7 +549,8 @@ export class BotThread {
         if (b.led && b.body.field) b.body.walker.goal = b.led.goal;
         b.body.walker.step((now - b.lastStep) / 1000);
         b.lastStep = now;
-        if (!b.led) b.fightBot?.act(b.body.walker.jumpedAt ?? 0);
+        // a bot that lies dead swings at nothing; a led fighter's brain steps its own life
+        if (!b.led && !b.life?.step(now)) b.fightBot?.act(b.body.walker.jumpedAt ?? 0);
         b.led?.act(b.body.field ? b.body.walker.at : b.body.motor.pos, now, { send: (frame) => this.gsSend(b, frame) });
         if (b.body.field) this.cross(b);
       }
@@ -615,6 +629,7 @@ export class BotThread {
     for (const b of this.bots) b.fightBot?.reset();
     for (const b of this.bots) {
       if (b.led) resetLed(b.led);
+      b.life?.reset();
       b.crossings = 0;
     }
     this.mark = { ...this.mark, cpu: process.threadCpuUsage(), heldAt: Date.now() };
@@ -641,6 +656,7 @@ export class BotThread {
       loopP99Ms: this.loop.percentile(99) / 1e6,
       loopMaxMs: this.loop.max / 1e6,
       feel: this.o.feel ? feelOfFighters(this.bots.filter((b) => b.fightBot).map((b) => b.fightBot)) : null,
+      life: this.o.led || this.o.cells ? lifeFigures(this.bots.filter((b) => b.life).map((b) => b.life)) : null,
       led: this.o.led || this.o.cells ? { ...ledFigures(this.bots.filter((b) => b.led).map((b) => b.led)), field: all.filter((b) => b.body?.field).length, crossings: all.reduce((s, b) => s + (b.crossings ?? 0), 0) } : null,
     };
   }
@@ -1001,6 +1017,8 @@ async function main(o) {
       if (o.led || o.cells) {
         row.led = mergeLed(reports.map((r) => r.led));
         say(`  ${ledLine(row.led)}`);
+        row.life = mergeLife(reports.map((r) => r.life));
+        say(`  ${lifeLine(row.life)}`);
       }
       if (o.feel) {
         row.feel = mergeFeel(reports.map((r) => r.feel));

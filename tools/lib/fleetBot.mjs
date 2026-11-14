@@ -102,13 +102,14 @@ export async function signUp(fetch, base, { wait = sleep, now = Date.now, rand =
 
 // ═══ A CHARACTER ════════════════════════════════════════════════════════════════════════════════════════════════════
 
-/** A fresh character as the realm takes one: the client's own entity, born as creation makes one (lawfulBirth.mjs). */
-export function freshCharacter(name) {
+/** A fresh character as the realm takes one: the client's own entity, born as creation makes one (lawfulBirth.mjs).
+ *  `birth` is the newborn it is: the fixtures' by default, a fleet's fighter when it must land blows. */
+export function freshCharacter(name, birth = BIRTH) {
   const entity = Object.assign(
     Object.create(Object.getPrototypeOf(playerEntity)),
     structuredClone({ ...playerEntity }),
   );
-  Object.assign(entity, structuredClone(BIRTH), { name });
+  Object.assign(entity, structuredClone(birth), { name });
   return entity;
 }
 
