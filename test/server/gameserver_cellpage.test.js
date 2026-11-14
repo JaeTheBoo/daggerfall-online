@@ -291,7 +291,9 @@ test('cell, both ends: a foe the page stands in the open world is held by the se
   assert.equal(J.lines.some((l) => /closed:|threw/.test(l)), false, J.lines.join('\n'));
 });
 
-test('cell, both ends: a wounded foe followed across a cell’s edge is asked for again in the next cell, keeps the health the page holds, and still takes the server’s blows', { skip }, async (t) => {
+// The page once kept its own lower health here. Its copy then fell first, while the server's foe stood, so the
+// server had no body for it and the body was empty. A character with carries has one health on both sides.
+test('cell, both ends: a wounded foe followed across a cell’s edge is asked for again in the next cell, takes the health the server holds whole, falls with the server’s foe and leaves the server’s body', { skip }, async (t) => {
   const J = joined(t);
   await J.knock();
   J.frame();
@@ -329,23 +331,25 @@ test('cell, both ends: a wounded foe followed across a cell’s edge is asked fo
   J.frame(50);
   J.frame(150);
   assert.equal(again.entity.health, again.entity.maxHealth, 'the server built it whole');
-  assert.equal(rat.entity.health, wounded, 'and the page’s foe is not healed by it');
-  // my swing: the server rolls it, and it comes off the health the page holds
+  assert.ok(wounded < again.entity.maxHealth);
+  assert.equal(rat.entity.health, again.entity.health, 'and the page’s copy takes the health the server holds, whole');
+  // my swing: the server rolls it, and it comes off the one health both hold
   J.frame(1500);
   swing();
   const verdict = J.server.heard.filter((f) => f.t === 'blow').at(-1);
   assert.ok(verdict && verdict.xs === 1 && verdict.i === rat._gs && verdict.d < 9999, JSON.stringify(verdict));
-  assert.equal(rat.entity.health, Math.max(0, wounded - verdict.d));
-  // it falls on the page when the health the page holds is gone, and the server is told
+  assert.equal(rat.entity.health, Math.max(0, again.entity.health));
+  // it falls on the page with the server's foe
   for (let k = 0; k < 60 && !rat.dead; k++) {
     J.frame(1500);
     swing();
   }
   assert.equal(rat.dead, true);
-  // the server's copy stands, so the body is no roll of the server's: its next record says so, and the page lets it go
-  for (let k = 0; k < 40 && J.rooms.get(NEXT).foes.rest.size; k++) J.frame(250);
-  assert.equal(J.rooms.get(NEXT).foes.rest.size, 0, 'the page’s word took the server’s copy down');
-  assert.deepEqual([rat._gsBody, rat.entity.items.length, rat.corpseDisabled === true], [false, 0, false], 'and the body holds nothing: the server has none for it, and the page rolls none in its place');
+  assert.equal(again.dead, true, 'the server’s foe fell by the same blow');
+  // so the body is the server's: its list is laid on the page's body, and the server keeps it while it lies
+  for (let k = 0; k < 8; k++) J.frame(250);
+  assert.equal(J.rooms.get(NEXT).foes.rest.get(again.i), again, 'the server holds the body');
+  assert.equal(rat._gsBody, `enc:${again.i}`, 'and the page’s body waits on, or shows, the server’s list');
   assert.equal(J.lines.some((l) => /threw/.test(l)), false, J.lines.join('\n'));
 });
 

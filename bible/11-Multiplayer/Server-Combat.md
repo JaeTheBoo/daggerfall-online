@@ -1395,6 +1395,21 @@ what it cannot place yet, and more asks than its rate. The foe is asked for agai
 twice as long each time, to `LED_ASK_AGAIN_MOST_MS`. A foe its character carried in from the last cell is no
 new ask of the room's rate (`restEncounters.js` `_standRefusal`): a fight at a cell's edge crosses it often.
 
+**No foe stays unasked.** An ask with no answer in `LED_ASK_LOST_MS` is taken as refused and waits as a refusal
+does (`gsLedHost.js` `dropLost`); a body's ask is said again at the next report. An answer that comes after that
+names a copy the page no longer waits on, so the page tells the server to let it go (`gone`). A seat out of the
+fight is answered its ask with no number (`game-server/src/seatOut.js` `answerOut`), so the same wait applies; its
+ask for a body is left unanswered, since a page takes a body's refusal as the room's last word.
+
+**How many foes one player has standing.** A walled room holds `ASKED_STANDING_MAX` of one account's asked foes
+at once, a pack round its bounty. A room with no walls holds `LED_ASKED_STANDING_MAX` (`restEncounters.js`
+`askedMost`), since every foe of its page's pools is asked for there: a raid at its most with its leader and a
+wave of the watch beside it. It is one frame's worth, so a seat is told every standing foe of its own.
+
+**A foe held again.** A foe let go and held again (a new room, a join again) takes the health the server holds
+whole (`gsLedHost.js` `letGo`). A copy weaker than the server's would fall first, while the server's foe stood,
+and leave a body with no list. A character's carries bring the health over a cell's edge, so both sides agree.
+
 **The pools.** A pool says it is stepping and is answered the door to the held foes (`src/systems/ledDoor.js`
 `ledDoorOf`). `exteriorFoes.js` and `cityGuards.js` use it, in a building and outdoors alike, so no scene hands a
 pool its door. A dungeon's own pool is `src/scenes/gsDungeonLed.js`.
@@ -1487,7 +1502,8 @@ body that holds one is open at once, and a body let go keeps them.
 answered, or while the game server cannot be reached. While a realm character plays in a room the server holds
 foes in, its body keeps its quest's pieces and nothing else (`unservedBody`). The room is the one the shadow host
 told the server it stands in (`ledDoor.js` `serverHoldsFoesHere`): a building, or a cell unless the server said
-it runs none. A character the page keeps itself is untouched.
+it runs none. A character the page keeps itself is untouched. Such a body says why it is empty the first time
+it is opened (`src/systems/gsWords.js` `GS_UNSERVED_BODY_TEXT`, said by `corpseMarker.js`).
 
 **What a held foe does not close.** The page decides when its foe swings, so a changed page can keep its own foe
 from hitting it. A shaft or a spell on a held foe is the page's number, capped and counted (`ledDeclared`). The

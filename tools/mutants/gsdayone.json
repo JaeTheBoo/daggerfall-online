@@ -117,5 +117,103 @@
     "old": "{ fromPlayer: mine === true, bypassShield: true, peer: byOther === true }",
     "new": "{ fromPlayer: false, bypassShield: true, peer: byOther === true }",
     "tests": ["test/scenes/gsledkills.test.js"]
+  },
+  {
+    "name": "DAYONE-body-a-foe-held-again-keeps-the-pages-health",
+    "file": "src/scenes/gsLedHost.js",
+    "old": "    // while the server's foe stood, and leave a body with no list\n    f._gsHealth = false;",
+    "new": "    // while the server's foe stood, and leave a body with no list",
+    "tests": ["test/scenes/gsledasks.test.js", "test/server/gameserver_cellpage.test.js"]
+  },
+  {
+    "name": "DAYONE-body-a-lost-ask-is-never-let-go",
+    "file": "src/scenes/gsLedHost.js",
+    "old": "      if (nowMs - unanswered.get(n) < LED_ASK_LOST_MS) continue;",
+    "new": "      if (nowMs - unanswered.get(n) < Infinity) continue;",
+    "tests": ["test/scenes/gsledasks.test.js"]
+  },
+  {
+    "name": "DAYONE-body-a-lost-ask-is-said-again-at-once",
+    "file": "src/scenes/gsLedHost.js",
+    "old": "      if (!f.dead) refused(f);",
+    "new": "      if (f.dead) refused(f);",
+    "tests": ["test/scenes/gsledasks.test.js"]
+  },
+  {
+    "name": "DAYONE-body-a-held-foes-ask-is-taken-for-lost",
+    "file": "src/scenes/gsLedHost.js",
+    "old": "      if (f._gs != null) {\n        unanswered.delete(n);\n        continue;\n      }\n",
+    "new": "",
+    "tests": ["test/scenes/gsledasks.test.js"]
+  },
+  {
+    "name": "DAYONE-body-lost-asks-are-not-looked-for",
+    "file": "src/scenes/gsLedHost.js",
+    "old": "      dropLost(nowMs);\n",
+    "new": "",
+    "tests": ["test/scenes/gsledasks.test.js"]
+  },
+  {
+    "name": "DAYONE-body-a-late-answers-copy-stands-unled",
+    "file": "src/scenes/gsLedHost.js",
+    "old": "      if (!f && Number.isInteger(frame?.i) && frame.i > 0 && !held.has(frame.i)) send({ t: 'gone', i: frame.i });\n",
+    "new": "",
+    "tests": ["test/scenes/gsledasks.test.js"]
+  },
+  {
+    "name": "DAYONE-body-an-ask-is-lost-after-minutes",
+    "file": "src/scenes/gsLedHost.js",
+    "old": "export const LED_ASK_LOST_MS = 5_000;",
+    "new": "export const LED_ASK_LOST_MS = 500_000;",
+    "tests": ["test/scenes/gsledasks.test.js"]
+  },
+  {
+    "name": "DAYONE-body-a-dead-seats-ask-is-not-answered",
+    "file": "game-server/src/seats.js",
+    "old": "  if (answerOut(rooms, seat, m)) return undefined;\n",
+    "new": "",
+    "tests": ["test/server/gameserver_dayone.test.js"]
+  },
+  {
+    "name": "DAYONE-body-a-seat-in-the-fight-is-refused-its-ask",
+    "file": "game-server/src/seatOut.js",
+    "old": "  if (foes?.vitals?.out?.(seat) !== true) return false;",
+    "new": "  if (foes?.vitals?.out?.(seat) === true) return false;",
+    "tests": ["test/server/gameserver_dayone.test.js"]
+  },
+  {
+    "name": "DAYONE-body-a-dead-seats-body-ask-is-refused-for-good",
+    "file": "game-server/src/seatOut.js",
+    "old": "    if (!ask || ask.carry) return false;",
+    "new": "    if (!ask) return false;",
+    "tests": ["test/server/gameserver_dayone.test.js"]
+  },
+  {
+    "name": "DAYONE-body-a-cell-holds-a-packs-worth",
+    "file": "game-server/src/restEncounters.js",
+    "old": "this.held(who) >= this.askedMost ?",
+    "new": "this.held(who) >= ASKED_STANDING_MAX ?",
+    "tests": ["test/server/gameserver_dayone.test.js"]
+  },
+  {
+    "name": "DAYONE-body-the-two-rooms-mosts-swapped",
+    "file": "game-server/src/restEncounters.js",
+    "old": "    return this.room.led ? LED_ASKED_STANDING_MAX : ASKED_STANDING_MAX;",
+    "new": "    return this.room.led ? ASKED_STANDING_MAX : LED_ASKED_STANDING_MAX;",
+    "tests": ["test/server/gameserver_dayone.test.js"]
+  },
+  {
+    "name": "DAYONE-body-an-unserved-body-is-not-marked",
+    "file": "src/systems/loot/serverBodies.js",
+    "old": "  entity._gsUnserved = true;",
+    "new": "  entity._gsUnserved = false;",
+    "tests": ["test/scenes/gsledasks.test.js"]
+  },
+  {
+    "name": "DAYONE-body-an-unserved-body-says-the-plain-line",
+    "file": "src/scenes/corpseMarker.js",
+    "old": "    if (entry.entity?._gsUnserved) {\n      say(GS_UNSERVED_BODY_TEXT);",
+    "new": "    if (entry.entity?._gsUnserved === 0) {\n      say(GS_UNSERVED_BODY_TEXT);",
+    "tests": ["test/scenes/gsledasks.test.js"]
   }
 ]

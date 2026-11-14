@@ -28,7 +28,7 @@ export const ASK_FEET_SLACK_M = 2;
  * player has one standing, and a second lets one who ran from it rest again. With more, one player fills the room.
  */
 export const ASKER_STANDING_MAX = 2;
-/** The most of one account's asked foes standing in a room at once: a quest's wave, a pack round its bounty. */
+/** The most of one account's asked foes standing in a walled room at once: a quest's wave, a pack round its bounty. */
 export const ASKED_STANDING_MAX = 8;
 /** The most foes one account asks a room to stand in ASKED_WINDOW_MS. */
 export const ASKED_PER_WINDOW = 12;
@@ -49,6 +49,13 @@ export const REST_SEARCH_TRIES = 256;
  * near its body (recordsBySeat).
  */
 export const LED_ROOM_FOES_MAX = 2048;
+/**
+ * The most of one account's asked foes standing at once in a room with no walls, where every foe of its page's
+ * pools is asked for. The largest group the game stands for one player there is a raid's (MAX_RAID_ENEMIES, 25)
+ * with its leader, and the watch may send a wave of five beside it; a bounty's pack is 8 and a camp 5. It is one
+ * frame's worth, so a seat is told every standing foe of its own (recordsBySeat).
+ */
+export const LED_ASKED_STANDING_MAX = SHARED_FOES_MAX;
 /** How far from a seat's body another seat's held foe is told to it, in metres. */
 export const LED_TOLD_M = 300;
 /** How long a body lies in a room with no walls after the seat that asked for it has left: it may come back. */
@@ -99,6 +106,11 @@ export class RestEncounters {
   /** The most the room holds: one frame's worth where every seat is told every one, more in a room with no walls. */
   get most() {
     return this.room.led ? LED_ROOM_FOES_MAX : SHARED_FOES_MAX;
+  }
+
+  /** The most of one account's asked foes standing at once: a walled room's, or a room's with no walls. */
+  get askedMost() {
+    return this.room.led ? LED_ASKED_STANDING_MAX : ASKED_STANDING_MAX;
   }
 
   get(id) {
@@ -248,7 +260,7 @@ export class RestEncounters {
     const led = this.room.led || ask.led === true;
     const placed = (this.room.led ? null : this._wallsRefusal(ask, basics, led)) ?? (led ? ledStandRefusal(body, ask) : null);
     if (placed) return placed;
-    const most = this.held() >= this.most ? 'the room is full' : this.held(who) >= ASKED_STANDING_MAX ? 'the asker has its most standing' : null;
+    const most = this.held() >= this.most ? 'the room is full' : this.held(who) >= this.askedMost ? 'the asker has its most standing' : null;
     if (most) return most;
     // A foe its character carried in was counted where it was first asked for. A player who fights at a cell's
     // edge crosses it again and again, and each crossing asks for every foe at its heels.

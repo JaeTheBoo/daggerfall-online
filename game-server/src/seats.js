@@ -19,6 +19,7 @@ import { standSheet, sheetLevel } from './sheet.js';
 import { openSeatEvents, tallyMotion, sendUses, seatJoined, seatLeft, carryLetGo } from './seatEvents.js';
 import { mintSeatNonce } from '../../src/net/realm/ownSeats.js';
 import { picksOf, pickCount } from './seatPicks.js';
+import { answerOut } from './seatOut.js';
 
 export const CLOSE_BAD_HELLO = 4001;
 export const CLOSE_BAD_FRAME = 4002;
@@ -203,6 +204,8 @@ function readFrame(rooms, seat, text) {
   if (!m || typeof m !== 'object') return seat.close(CLOSE_BAD_HELLO, 'not a frame');
   if (seat.left) return undefined;
   seat.feel?.arrived(m.t);
+  // a seat out of the fight is answered each kind's own refusal, where the kind has one (seatOut.js)
+  if (answerOut(rooms, seat, m)) return undefined;
   if (m.t === 'act') {
     if (!Array.isArray(m.a) || m.a.length > ACT_RECORDS_MAX) return seat.close(CLOSE_BAD_FRAME, 'bad act');
     return seat.shadow?.act(m.a, rooms.get(seat.roomKey)?.players.size === 1);

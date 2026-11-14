@@ -900,7 +900,7 @@ export class PlayBot {
     this.room = room;
     const s = this.stats;
     const sheet = gsSheetOf(this.entity);
-    return { t: 'hello', tok, room, id: this.rid, stats: { speed: s.speed, running: s.running, swimming: s.swimming, jump: jumpBase(this.motor) }, ...(sheet ? { sheet } : {}), vt: 1 };
+    return { t: 'hello', tok, room, id: this.rid, stats: { speed: s.speed, running: s.running, swimming: s.swimming, jump: jumpBase(this.motor) }, ...(sheet ? { sheet } : {}), ...(this.pass ? { pass: this.pass } : {}), vt: 1 };
   }
 
   /** One tick of `ms`: what was set for later, the scenario's orders, the body, the held foes and the report. */

@@ -25,6 +25,9 @@ export const LED_REPORT_MS = 200;
  *  server refuses an ask it cannot place yet (no body told, too many asks at once), so one refusal is no last word. */
 export const LED_ASK_AGAIN_MS = 2_000;
 export const LED_ASK_AGAIN_MOST_MS = 30_000;
+/** An ask with no answer this long is taken as refused: the frame or its answer was lost, and the foe is asked for
+ *  again after the refusal's wait. No foe stays unasked for good. */
+export const LED_ASK_LOST_MS = 5_000;
 
 /**
  * Whether a foe is of a kind the server holds: an encounter's own, a quest's foe or a watchman, plain or standing
@@ -93,6 +96,8 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
   const asked = new Map();
   const held = new Map();
   let reportedAt = -Infinity;
+  /** When each ask still unanswered was first seen so, by its number. @type {Map<number, number>} */
+  const unanswered = new Map();
   /** Which welcome this is: a body the room had nothing for is asked for again only in another. */
   let welcomes = 0;
   /** The room's numbers that are held foes', as its stream first named them (`ld`): a later record names none. */
@@ -122,6 +127,9 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
     if (f._gsPool?.encId !== false) f._encId = null;
     f._gs = f._gsAsk = f._gsPool = null;
     f._gsOwn = f._gsDead = false;
+    // held again, it takes the health the server holds whole: a copy weaker than the server's would fall first,
+    // while the server's foe stood, and leave a body with no list
+    f._gsHealth = false;
   };
 
   /** What a pool calls (scenes/exteriorFoes.js, scenes/cityGuards.js). */
@@ -211,8 +219,31 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
     f._gsAsk = null;
     return false;
   };
+  /** A foe the server would not hold stays the page's own, and is asked for again after a wait that doubles. */
+  const refused = (f) => {
+    const tries = (waits.get(f)?.tries ?? 0) + 1;
+    waits.set(f, { tries, at: now() + Math.min(LED_ASK_AGAIN_MOST_MS, LED_ASK_AGAIN_MS * 2 ** (tries - 1)) });
+  };
+  /** The asks no answer came to in LED_ASK_LOST_MS are let go: a foe's as a refusal, a body's to be asked again. */
+  const dropLost = (nowMs) => {
+    for (const n of [...unanswered.keys()]) if (!asked.has(n)) unanswered.delete(n);
+    for (const [n, f] of [...asked]) {
+      // an ask that was answered waits no more
+      if (f._gs != null) {
+        unanswered.delete(n);
+        continue;
+      }
+      if (!unanswered.has(n)) unanswered.set(n, nowMs);
+      if (nowMs - unanswered.get(n) < LED_ASK_LOST_MS) continue;
+      unanswered.delete(n);
+      asked.delete(n);
+      f._gsAsk = null;
+      if (!f.dead) refused(f);
+    }
+  };
   const forget = () => {
     bodies.stop();
+    unanswered.clear();
     for (const f of [...held.values(), ...asked.values()]) letGo(f);
     held.clear();
     asked.clear();
@@ -236,6 +267,8 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
     /** The server's answer to an ask: the foe's number among the room's encounters, or none (the foe stays the page's). */
     stood(frame) {
       const f = asked.get(frame?.n);
+      // an answer to an ask this page no longer waits on: the server lets that copy go, or it would stand unled
+      if (!f && Number.isInteger(frame?.i) && frame.i > 0 && !held.has(frame.i)) send({ t: 'gone', i: frame.i });
       if (!f) return false;
       if (Number.isInteger(frame.i) && frame.i > 0) {
         hold(f, frame.i, f._gsPool, true);
@@ -252,8 +285,7 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
         return true;
       }
       // refused: the foe stays the page's own, and is asked for again after a wait that doubles
-      const tries = (waits.get(f)?.tries ?? 0) + 1;
-      waits.set(f, { tries, at: now() + Math.min(LED_ASK_AGAIN_MOST_MS, LED_ASK_AGAIN_MS * 2 ** (tries - 1)) });
+      refused(f);
       return true;
     },
     /**
@@ -338,6 +370,7 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
       if (!here() || !frameOf()) return 0;
       if (nowMs - reportedAt < LED_REPORT_MS) return 0;
       reportedAt = nowMs;
+      dropLost(nowMs);
       for (const pool of pools()) askAll(pool);
       bodies.pump(nowMs);
       const rows = [];
