@@ -55,6 +55,7 @@ import { isFurnishing } from '../../systems/decor/decorFurnish.js';   // DECOR2b
 import { isSummoned, carriedWeight, totalWeight, transferAll, addItem } from '../../systems/inventory.js';   // TransferItem's summoned guard; AUDIT 63 F48: transferAll is ItemCollection.TransferAll (:452), DoSteal's move
 import { shopliftAttempt } from '../../systems/theft.js';   // AUDIT 63 F48: DoSteal's decision (:909-916)
 import { markStolen } from '../../systems/stolenGoods.js';   // STOLEN-GOODS: what the Steal carries off is marked
+import { theftServed, askTheft, theftUnheardText } from '../../systems/stockTheft.js';
 import { entityMaxEncumbrance } from '../../combat/formulas.js';   // PlayerEntity.MaxEncumbrance
 // AUDIT 58: DaggerfallTradeWindow inherits the two target-icon panels
 // and overrides both halves (:630-647, :649-670).
@@ -737,13 +738,15 @@ export class NativeTradeWindow {
    *  already emptied it, so the clear is a no-op; on the caught arm
    *  the still-full basket goes back to the shelf, which is exactly
    *  DFU's OnPop. */
-  _doSteal() {
+  _doSteal(told = null) {
     const { cost } = this.cost();
     if (this.mode !== 'Buy' || !(cost > 0)) return;
     const refused = this.hooks.stealRefusal?.() ?? null;   // AUDIT MERCHANT-YARDS Y1
     if (refused) { this.hooks.say?.(refused, 2); return; }
+    // where the server counts Pickpocket it rolls the theft too (stockTheft.js), and the window acts its answer out
+    if (!told && theftServed(this.basket)) { this._stealAsked(); return; }
     const ctx = this.hooks.priceCtx?.() ?? {};
-    const out = shopliftAttempt({
+    const out = told ?? shopliftAttempt({
       basket: this.basket,
       pickpocketSkill: this.hooks.pickpocketSkill?.() ?? 0,
       shopQuality: ctx.quality ?? 0,
@@ -762,6 +765,18 @@ export class NativeTradeWindow {
       this.hooks.spawnCityGuards?.(true);
     }
     this._close();
+  }
+
+  /** The theft asked of the server once: its answer acted out on the basket it was asked for, or nothing moved. */
+  _stealAsked() {
+    if (this._stealing) return;
+    this._stealing = true;
+    const basket = [...this.basket];
+    void askTheft(basket, 'shop').then((told) => {
+      this._stealing = false;
+      if (!told) { this.hooks.say?.(theftUnheardText(), 2); return; }
+      if (basket.length === this.basket.length && basket.every((it, i) => it === this.basket[i])) this._doSteal(told);
+    });
   }
 
   /** DECOR2b: STOLEN FURNITURE IS DELIVERED, as bought furniture is - never carried (it was staged with no room found

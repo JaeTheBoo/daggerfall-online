@@ -59,6 +59,8 @@ import { questFrameOk, questBookSeeded, questTaken, questEnded, takeRefused } fr
 import { askPace } from './homePace.js';
 import { skillsHeldBy, skillsSaid, relayedUses, renownKills } from './homeSkills.js';
 import { nightUses, boughtUses, saleUses, judgedCredit } from './homeSkills.js';
+import { theftJudged, pickpocketHeld, theftUses, stolenKept, stolenArrivals } from './homeTheft.js';
+import { theftFrameOk } from '../../src/net/realm/theftLaw.js';
 import { sheetFrameOk, sheetApplied, wornApplied } from '../../src/net/realm/sheetSlice.js';
 import { PACE_ASK_MS } from '../../src/net/realm/stepLaw.js';
 import { landFrameOk, portalFrameOk, leapBound, leapFell } from '../../src/net/realm/leapLaw.js';
@@ -537,6 +539,8 @@ export class Character {
     this.late = new Map();
     /** @type {Map<string, number>} the buildings the character left a moment ago, and when (homeLeftRooms.js) */
     this.leftRooms = new Map();
+    /** @type {any[]} a counter's pieces the stock judged stolen, waiting for the pack frame that carries them (homeTheft.js) */
+    this.stolen = [];
     /** Whether this home has logged a rise of wear yet: each is counted, the first is said. */
     this.wearSaid = false;
     /** @type {{ text: string | null, firm: string | null, mps: { foot: number, ride: number, jump?: number } | null, at: number, busy: boolean, wanted: number, firmAt: number, again?: boolean }} the character's own top speeds, the save and the sky they were read off, the last ask of the judge, the last time a room wanted them and the last read of the sky */
@@ -1064,6 +1068,8 @@ export class Character {
       // a quest's piece is proved by its take (questBook.js): the piece the judge minted for it, once
       const quested = questArrivals(questBookHeld(h), m.as ?? []);
       if (quested.proved.size) h.heldClock = clockQuested(h.heldClock, quested.book);
+      // a counter's pieces the stock judged stolen arrive for nothing, once each (homeTheft.js)
+      this.stolen = stolenArrivals(this.stolen, m.as ?? [], quested, Date.now());
       for (const [k, n] of Object.entries(quested.room)) book = pieceBookOf({ ...(book ?? {}), sk: { ...(book?.sk ?? {}), [k]: (book?.sk?.[k] ?? 0) + n } });
       const asks = stockAsksOf((m.as ?? []).filter((/** @type {any} */ a) => !quested.proved.has(a.i)), held, book, this.arrived);
       // a shelf's piece is paid for out of the gold the home holds: where the home only watches, none is refused for gold
@@ -1211,6 +1217,35 @@ export class Character {
       if (moved) await this._arm();
       if (laid && !moved) await this._arm();
       if (takenIn && !moved && !laid) await this._arm();
+    });
+  }
+
+  /**
+   * A theft the page asks judged (theftLaw.js), where the server counts every skill: the stock rolls it on the
+   * character's own copies of the building's lists (game-server/src/stockTheft.js), the home earns its Pickpocket, and
+   * a counter's pieces the stock gave up wait to arrive for nothing (homeTheft.js). Answers `stole`.
+   * @param {any} ws @param {any} m
+   */
+  _steal(ws, m) {
+    return this._serial(async () => {
+      await this._ready();
+      const h = this.held;
+      const q = Number.isSafeInteger(m.q) ? m.q : null;
+      const no = (/** @type {string} */ why) => this._tellOne(ws, { t: 'stole', q, ok: false, why });
+      if (!h?.owned || !saidHello(ws)) return no('hello');
+      if (claimModeNow(this.env) === 'off' || !theftJudged()) return no('off');
+      if (!theftFrameOk(m)) return no('shape');
+      if (h.lent || h.dead || h.going || typeof h.save !== 'string') return no('held');
+      if (!this.gains.take()) return no('busy');
+      const seat = seatFor(h.owned.rooms ?? [], 'building');
+      if (!seat) return no('seat');
+      const out = await askStock(this.env, { id: h.id, seat, theft: m.k, take: m.ps, pp: pickpocketHeld(this._sheetOf(h)) });
+      if (typeof out?.caught !== 'boolean') return no(typeof out?.no === 'string' ? out.no : 'stock');
+      if (m.k === 'shop' && !out.caught) this.stolen = stolenKept(this.stolen, m.ps, Date.now());
+      const credited = judgedCredit(this, h, theftUses(m.k, out.caught));
+      this._tellOne(ws, { t: 'stole', q, ok: true, caught: out.caught });
+      if (credited) this._tell({ t: 'own', ...credited });
+      if (credited) await this._keepOwn();
     });
   }
 
@@ -1401,6 +1436,7 @@ export class Character {
     if (m.t === 'portal') return this._portal(ws, m);
     if (m.t === 'quest') return this._quest(ws, m);
     if (m.t === 'roll') return this._roll(ws, m);
+    if (m.t === 'steal') return this._steal(ws, m);
     // behind a hello, which writes back the attachment it read before its checkout
     if (m.t === 'own') return this._serial(async () => this._ownAsked(ws, m));
     return this._serial(async () => {

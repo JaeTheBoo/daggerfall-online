@@ -60,6 +60,8 @@ export function stockLeft(session) {
 }
 /** Whether the server stocks the places this page enters. */
 export const stockServed = () => !!home && !home.off;
+/** The home's session the building's stock is asked through, while it is: a theft is asked judged through it too. */
+export const stockSession = () => (home && !home.off ? home.session : null);
 /** The type of the building the page stands in, where the server stocks it, else null. */
 export const stockType = () => (at && stockServed() ? at.type : null);
 /** Whether `items` is a list the server stocked, or one handed empty until the server's comes. @param {unknown} items */

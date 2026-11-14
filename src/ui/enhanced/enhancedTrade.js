@@ -72,6 +72,7 @@ import { getBool } from '../../systems/settings/settings.js';   // UXB1-K: Insta
 import { dateFromClassicMinutes, dateString } from '../../systems/gameDate.js';
 import { ownTimeLeftText, ownTimeLeftShort } from '../../systems/worldTick.js';   // UXB1-K: online, the ready time in the player's own terms (LIVED1: their own clock)
 import { shopliftAttempt } from '../../systems/theft.js';
+import { theftServed, askTheft, theftUnheardText } from '../../systems/stockTheft.js';
 import { markStolen } from '../../systems/stolenGoods.js';   // STOLEN-GOODS: what the Steal carries off is marked
 import { entityMaxEncumbrance } from '../../combat/formulas.js';
 import { cannotRemoveItemText } from '../../systems/createItem.js';
@@ -579,11 +580,19 @@ function deliverFurniture(list, one = null) {
   return going.length;
 }
 
-function runSteal() {
+/** Whether two lists hold the same pieces in the same order. @param {any[]} a @param {any[]} b */
+const sameGoods = (a, b) => a.length === b.length && a.every((it, i) => it === b[i]);
+
+function runSteal(told = null) {
   const items = stealTargets();
   if (!items.length || deps.stealRefusal?.()) return;   // AUDIT MERCHANT-YARDS Y1
+  // where the server counts Pickpocket it rolls the theft too (stockTheft.js): its answer is acted out on the same goods
+  if (!told && theftServed(items)) {
+    void askTheft(items, 'shop').then((t) => (!t ? deps.say?.(theftUnheardText(), 2) : sameGoods(items, stealTargets()) && runSteal(t)));
+    return;
+  }
   const ctx = deps.priceCtx?.() ?? {};
-  const out = shopliftAttempt({ basket: items, pickpocketSkill: deps.pickpocketSkill?.() ?? 0, shopQuality: ctx.quality ?? 0 });
+  const out = told ?? shopliftAttempt({ basket: items, pickpocketSkill: deps.pickpocketSkill?.() ?? 0, shopQuality: ctx.quality ?? 0 });
   deps.tallyPickpocket?.(1);
   if (!out.caught) {
     deps.say?.(stealSuccessText(), 2);

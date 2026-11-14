@@ -276,7 +276,8 @@ import { buildingIsUnlocked, buildingLockValue, isBuildingOpen, lockedExteriorDo
 import { peopleAreVisible, updateNpcPresence } from '../characters/interiorPeople.js';   // P1: AddPeople's visibility tail   // ROAD-B B5: OnPop's presence re-roll
 import { lookAtLockText, isActionDoorObject } from '../world/actionSystem.js';   // AUDIT 63 F42: GetComponent<DaggerfallActionDoor>() with a name
 import { tallyCrimeGuildRequirements } from '../systems/crimeGuilds.js';   // CG2: the break-in tally
-import { theftBasket, privatePropertyTheft, shopShelfTheft } from '../systems/theft.js';   // PT1: the two stealing laws
+import { theftBasket, shopShelfTheft } from '../systems/theft.js';   // PT1: the two stealing laws
+import { cupboardTheft } from '../systems/cupboardTheft.js';
 import { buildingGreeting, shopQualityPresentation } from '../systems/buildingGreeting.js';
 import { setUnleveledLootWorld, unleveledLootPreTransition, unleveledLootExteriorTransition } from '../systems/unleveledLoot.js';   // UL1: PlayerEnterExit's world and its transition events   // BG1: the shop quality + the householder's greeting
 import { discoverBuilding, undiscoverBuilding, getDiscoveredBuilding, shownBuildingName } from '../systems/discovery.js';   // H3: selling a house takes its name back off the map
@@ -8945,7 +8946,7 @@ export function createWorldModes(host) {
               loot: { items: () => c.items, storage: !privateProperty, stolenFrom: before },   // SHIP-STORE: an owned house's or ship's cupboard is the player's storage, two-way; STOLEN-GOODS: a stranger's is a theft, each take of theirs marked as it lands
               onClose: () => {
                 if (!privateProperty) return;
-                const out = privatePropertyTheft({
+                const out = cupboardTheft(playerEntity, host, {
                   basket: theftBasket(before, c.items ?? []),
                   pickpocketSkill: skillValue(playerEntity, SKILLS.Pickpocket),
                   shopQuality: b?.quality ?? 0,

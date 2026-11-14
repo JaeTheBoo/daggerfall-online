@@ -120,8 +120,17 @@ is the server's whole: the foe, its reach and its level. A question's tone count
 a conversation, a Not Guilty plea once a court, and a front door's lock Lockpicking once a door, with its snapped
 picks. The person, the court and the door are the page's word, as a `sneak` frame's foe is.
 
+**Thefts the stock judges.** Under `skills:server` a theft at a counter or from a stranger's cupboard goes to the
+home as a `steal` frame (`src/net/realm/theftLaw.js`, `server/src/homeTheft.js`). The stock judges it on the
+character's own copy of each list (`game-server/src/stockTheft.js`), with the shop's quality on the stock's day and the
+Pickpocket of the save the home holds. A counter's basket must still stand on the copy. The stock rolls
+`shopliftAttempt`, and when the thief is not caught it gives the pieces up for nothing: the home lets each in once,
+free, in the next pack frame. A cupboard's theft is the pieces its copy gave up that no theft was judged of, rolled
+by `privatePropertyTheft`. Pickpocket comes as DFU tallies it: at every counter attempt, and for an unseen cupboard
+theft. The windows act out the answer (`src/systems/stockTheft.js`). With none, nothing happens.
+
 **What the server does not see yet.** Under `skills:server` a use only the page sees still counts nothing. Those are
-a theft off a shop's shelf or out of a house's cupboard (Pickpocket), a repair, an identify, a ship's or a cargo's
+a repair, an identify, a ship's or a cargo's
 trade (Mercantile), a bandage of the realism mod's kit (Medical), and a page's own foe (the city watch). So is every use outside a room the game server runs, where no `deed` frame goes.
 `skills:measure` logs where the page's count and the server's part, and keeps the page's.
 
@@ -1055,6 +1064,12 @@ A piece that arrives in a pack is the character's once the stock gives it up (`s
 at the asking character's level and gender (`copiedSource`). Each character is handed its own copy of that roll, as
 each page once stocked its own. A piece bought or taken leaves that character's copy alone; nobody else's shelf
 changes. A copy keeps only its counts beside the roll, so a crowded shop stays light.
+
+**A theft on a copy.** Under `skills:server` the home asks the stock to judge a theft (`theft` with the pieces as
+asks, `game-server/src/stockTheft.js`). A counter's pieces must stand on the character's copy, and an unseen theft
+takes them for nothing. A cupboard's are the pieces its copy gave up, each judged once: the mark lives in memory, so
+a restart forgets which were judged. The quality is `shopQuality`, the stock's own, not the building's that a page
+reads, so a theft's chance can differ by a few points from the one an offline page rolls.
 
 **Over a restart.** Under `GS_MEMORY=on` the stock keeps each list in `GS_FEED_DIR/stock`
 (`game-server/src/stockKeep.js`): a roll whole, and a character's copy as its counts beside the roll it copies. A
