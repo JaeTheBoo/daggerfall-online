@@ -33,7 +33,7 @@ const realArrows = (items) => items.filter((i) => i.templateIndex === ARROW_TEMP
 // ── ARENA-ARROWS ────────────────────────────────────────────────────────────────────────────────────────────────────
 
 test('ARENA-ARROWS law: the quiver is counted as the bout begins and what it LOOSED is handed back - real stacks only, never more than went in or was loosed, a stack spent to nothing stood again (mutants: conjured counted; a refund past the mark; the drop handed back; the tally unread; the empty stack lost)', () => {
-  assert.deepEqual([...QUIVER_TEMPLATES], [ARROW_TEMPLATE, PELLET_TEMPLATE], 'every ammunition inventory.js spendAmmoFor spends');
+  assert.deepEqual([...QUIVER_TEMPLATES], [ARROW_TEMPLATE, PELLET_TEMPLATE, 565], 'every ammunition inventory.js spendAmmoFor spends');   // and the crossbow's bolt
   const items = [arrows(20), arrows(3, { timeForItemToDisappear: 99 }), arrows(4, { questItem: true })];
   const mark = markQuiver(items);
   assert.deepEqual(mark.map((m) => [m.template, m.count]), [[ARROW_TEMPLATE, 20]], 'the twenty real arrows - not the conjured, not the quest\'s');

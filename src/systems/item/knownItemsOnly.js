@@ -4,6 +4,7 @@
 // and test/systems/known_items_only.test.js holds this list to every module that registers one.
 import '../ayleidStones.js';
 import '../comeSailAway/comeSailAwayItems.js';
+import '../crossbow.js';
 import '../deepWater/deepWatersFishItems.js';
 import '../dragon/dragonMount.js';
 import '../eliteGates/weirKey.js';

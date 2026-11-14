@@ -16,6 +16,7 @@ import {
 import { GROUP_TEMPLATE_INDICES } from './itemTemplatesData.js';
 import { HAND_WRAPS_TEMPLATE } from '../../characters/handWrapsIds.js'; // HAND-WRAPS: minted cloth (a leaf)
 import { dollAsk } from '../studioArt/forgeDollAsk.js'; // a leather or chain piece's forge picture, as the doll asks it
+import { CROSSBOW_TEMPLATE, BOLT_TEMPLATE, crossbowMetal } from '../../characters/crossbowIds.js'; // a leaf
 import { WAGON_KINDS, wagonKindOf } from '../wagon/wagonKinds.js'; // WAGONS1: a wagon's picture is Mac's wagon of its kind (read at call time - wagonKinds.js reads this module's TRANSPORT_SMALL_CART)
 import TEMPLATES_JSON from '../../characters/itemTemplates.json' with { type: 'json' };
 import { playerArchiveFor, resolvePaperdollRecord } from '../../characters/paperdoll/paperdollArt.js'; // AUDIT 17f: SetRace, one home; NT3 (F006): the record law too
@@ -187,6 +188,8 @@ export function itemBaseValue(item, lookup = templateByIndex) {
 export function setItemFields(item) {
   const named = { ...item, name: item.name ?? templateByIndex(item.templateIndex)?.name };
   if (named.templateIndex === HAND_WRAPS_TEMPLATE) named.material = 0; // HAND-WRAPS: cloth, no metal (a shelf mints at a random one)
+  if (named.templateIndex === CROSSBOW_TEMPLATE) named.material = crossbowMetal(named.material); // its six metals
+  if (named.templateIndex === BOLT_TEMPLATE) named.material = 0; // ammunition takes no metal, as the arrow's arm writes
   // RRI1: a custom class's CurrentVariant setter runs ONCE at the mint
   // (ApplyArmorSettings -> SetVariant): the name's prefix, and for fur
   // the material folded to Leather with `message` 1. Marked, so a

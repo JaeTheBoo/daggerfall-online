@@ -8,6 +8,7 @@
 // source (scenes/world.js, net/serpent/serpentClaims.js). Design: bible/11-Multiplayer/Sigil-Sets.md section 6c;
 // bible/11-Multiplayer/Sea-Serpent.md section 8. The service's half: test/net/serpent/serpentset_service.test.js.
 import '../modsOff.js';
+import '../../src/systems/crossbow.js';   // the game's registered weapons, whichever module loads first
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -205,9 +206,10 @@ test('SERPENT-SET the hoard: every hoard - a ship that dealt and one that stood 
   // PIN MOVED (AFFIX-LINES, 2026-10-25): every line drawn over the lines moved seed 2's stream - its broadsword takes no
   // last-pass line now and its amulet Strength where carrying capacity ("Porter's Amulet") was - so the pin's shape,
   // a Rare piece's last-pass line and then its technique as the hoard's last draw, is seed 6's
+  // the crossbow is among the registered weapons a hoard's weapon is drawn from, so this seed's weapon is a warhammer
   const h = rollSerpentSpoils(6, 12, 'dealt');
   assert.deepEqual([h.gold, h.pieces.map((p) => [p.item.name, p.tier])], [1940, [
-    ["Warrior's Flail of Skill", 'rare'], ['Torc of Warding', 'magic'],
+    ["Warrior's Warhammer of Skill", 'rare'], ['Torc of Warding', 'magic'],
   ]]);
   // PIN MOVED (TECH1, bible/05-Combat/Weapon-Techniques.md): a weapon's technique is the hoard's very last draw, after the
   // gem arc's - this seed's broadsword rolls Leap Strike there, its line after the last pass's

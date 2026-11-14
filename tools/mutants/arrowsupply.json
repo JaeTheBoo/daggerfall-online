@@ -29,7 +29,7 @@
   {
     "name": "STUCK-ARROWS-no-label",
     "file": "src/combat/arrowFlight.js",
-    "old": "  pile.label = STUCK_ARROW_LABEL;\n",
+    "old": "  pile.label = bolt ? STUCK_BOLT_LABEL : STUCK_ARROW_LABEL;\n",
     "new": "",
     "tests": [
       "test/systems/arrowsupply.test.js"
@@ -38,7 +38,7 @@
   {
     "name": "STUCK-ARROWS-no-noStore",
     "file": "src/combat/arrowFlight.js",
-    "old": "  pile.noStore = STUCK_ARROW_NO_STORE;\n",
+    "old": "  pile.noStore = bolt ? STUCK_BOLT_NO_STORE : STUCK_ARROW_NO_STORE;\n",
     "new": "",
     "tests": [
       "test/systems/arrowsupply.test.js"

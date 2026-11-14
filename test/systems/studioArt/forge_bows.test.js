@@ -14,6 +14,7 @@ import {
 import { forgeLookEntries, forgeLayerFile, heldLayerOf, layerPath, layersOf, AT_REST, LAYER_DIR } from '../../../src/systems/studioArt/forgeLayers.js';
 import { dressedLook } from '../../../src/systems/studioArt/forgeDressed.js';
 import { recordAnims } from '../../../tools/forgeCanvas.mjs';
+import { createCrossbow } from '../../../src/systems/crossbow.js';
 import { EQUIP_SLOTS } from '../../../src/systems/equip.js';
 import { wieldForgedWeapon } from '../../../src/characters/enemy/foeWeapon.js';
 import { WEAPONS, WEAPON_MATERIALS } from '../../../src/characters/weapons.js';
@@ -148,7 +149,7 @@ const restIndex = (/** @type {string[]} */ bowAnims) => {
 
 test('FB7: a bow or a crossbow in hand is held at rest in the left fist: walk, idle, hurt and the own moves play their twins where the body draws it so, it falls with the body, the class weapon keeps its swing and the bow sheathed is not worn', () => {
   const index = restIndex(['bow', 'death', 'fallen', ...REST]);
-  for (const right of [bow(130, 'Ebony')]) {
+  for (const right of [bow(130, 'Ebony'), createCrossbow({ material: 1 })]) {
     const held = right.templateIndex === 130 ? 'bow_long_ebony' : 'crossbow_steel';
     const look = dressedLook(482, Object.assign([], { [EQUIP_SLOTS.RightHand]: right }), { looks: index });
     assert.equal(look.bow, held);

@@ -2,8 +2,8 @@
   {
     "name": "L10N3d2-combat-weaponRig-1153-youHaveNoArrows",
     "file": "src/combat/weapon/weaponRig.js",
-    "old": "    setMidScreenText(type === WEAPON_TYPES.Bow ? localizedText('youHaveNoArrows', 'You have no arrows.') : 'You have no pellets.');",
-    "new": "    setMidScreenText(type === WEAPON_TYPES.Bow ? 'You have no arrows.' : 'You have no pellets.');",
+    "old": "    setMidScreenText(type === WEAPON_TYPES.Bow ? localizedText('youHaveNoArrows', 'You have no arrows.') : noAmmoLine(type));",
+    "new": "    setMidScreenText(type === WEAPON_TYPES.Bow ? 'You have no arrows.' : noAmmoLine(type));",
     "tests": [
       "test/systems/l10n3d_sites.test.js",
       "test/systems/l10n3d_effects.test.js"

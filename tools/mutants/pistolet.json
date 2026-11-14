@@ -130,7 +130,7 @@
   {
     "name": "SE-law-not-moved",
     "file": "src/systems/item/itemLaw.js",
-    "old": "export const ITEM_LAW_VERSION = 16;",
+    "old": "export const ITEM_LAW_VERSION = 17;",
     "new": "export const ITEM_LAW_VERSION = 9;",
     "tests": [
       "test/systems/pistolet.test.js",
@@ -186,8 +186,8 @@
   {
     "name": "HL-enchanted-pistolet-no-pair",
     "file": "src/combat/twoHands/handsLaw.js",
-    "old": "export const DUAL_GUN_TYPES = Object.freeze([19, 20]);",
-    "new": "export const DUAL_GUN_TYPES = Object.freeze([19]);",
+    "old": "export const DUAL_GUN_TYPES = Object.freeze([19, 20, 21, 22]);",
+    "new": "export const DUAL_GUN_TYPES = Object.freeze([19, 21, 22]);",
     "tests": [
       "test/systems/pistolet.test.js",
       "test/combat/twohands.test.js"
@@ -223,8 +223,8 @@
   {
     "name": "WR-pistolet-loads-the-rifle",
     "file": "src/combat/weapon/weaponRig.js",
-    "old": "      (isPistoletType(type)\n        ? loadPistoletArt(",
-    "new": "      (false\n        ? loadPistoletArt(",
+    "old": "        : isPistoletType(type)\n        ? loadPistoletArt(",
+    "new": "        : false\n        ? loadPistoletArt(",
     "tests": [
       "test/combat/weapon/pistoletRig.test.js"
     ]

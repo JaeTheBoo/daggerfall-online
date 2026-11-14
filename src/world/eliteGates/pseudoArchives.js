@@ -65,6 +65,8 @@ export const PSEUDO_ARCHIVES = Object.freeze([
   N(560, 'characters/thunderlockIds.js', 'THUNDERLOCK_ARCHIVE', 'mod', "the Thunderlock's weapon art"),
   N(561, 'characters/thunderlockIds.js', 'PELLET_ARCHIVE', 'mod', "the Thunderlock's pellets"),
   N(562, 'characters/thunderlockIds.js', 'PISTOLET_ARCHIVE', 'mod', "the Dwarven Pistolet's art"),
+  N(564, 'characters/crossbowIds.js', 'CROSSBOW_ARCHIVE', 'mod', "the crossbow's icons and paper-doll pictures"),
+  N(565, 'characters/crossbowIds.js', 'BOLT_ARCHIVE', 'mod', "the crossbow bolt's icon"),
   N(
     1800,
     'characters/dwarvenDragonId.js',
@@ -258,6 +260,14 @@ export const PSEUDO_ARCHIVES = Object.freeze([
   ),
   N(38990, 'tools/abyssLab.js', 'LAB_ARCHIVE', 'port', "the abyss lab's walls and floor"),
   N(56790, 'world/townStandIns.js', 'TOWN_CLUTTER_ARCHIVE', 'data', "the towns' clutter Daggerfall's blocks name"),
+  N(
+    57344,
+    'systems/studioArt/forgeCrossbows.js',
+    'FORGE_CROSSBOWS_ARCHIVE',
+    'port',
+    "the sprite forge's class archives drawn with each crossbow, at 57344 plus 512 a crossbow plus the archive's number",
+    60415,
+  ),
   N(112358, 'systems/handheldTorches.js', 'DROPPED_ARCHIVE', 'mod', 'Handheld Torches: a dropped torch'),
   N(112359, 'systems/handheldTorches.js', 'SPRITE_ARCHIVE', 'mod', 'Handheld Torches: the held torch'),
   N(
