@@ -70,6 +70,8 @@ import { RoomVitals } from './seatVitals.js';
 import { tallySwing, tallyDodge, tellKill, tallyBackstab, seatBehind, noteChallenge } from './seatEvents.js';
 import { swingFloorOf } from './seatHands.js';
 import { seatSwing } from './seatSwing.js';
+import { senseBag } from './seatSenses.js';
+import { unveil } from './seatConceal.js';
 import { senseSeat, sneakSeat, realmMinute } from './seatSenses.js';
 import { revenantDown, revenantRoars, revenantFalls, revenantFate, revenantWire } from './ledRevenant.js';
 import { builtLevel } from '../../src/systems/revenant/revenantSheet.js';
@@ -408,9 +410,11 @@ export class RoomFoes {
       noteSeat(body, nowMs, f);
       // Its eye aims at the seat's own capsule, crouched or standing, as a page's foe aims at its player's.
       f.ai.seatHeight = body.height;
+      // it hunts with the seat's senses: its Stealth, its pace, and what hides it as the server knows it
+      const senses = senseBag(this, f, body, minute, nowMs);
       withBlowRoom(this, () =>
         withTacticsScope(f.scope, () => {
-          f.ai.update(dt, feet, null, held);
+          f.ai.update(dt, feet, senses, held);
           holdWindup(f, body.seat);
           if (held) return;
           f.attack.update(dt, f.ai, feet);
@@ -599,6 +603,8 @@ export class RoomFoes {
     tallySwing(seat, weapon, nowMs);
     // the seat's own blade reached a led foe: the two stand in reach of each other (ledFoes.js ledClock)
     if (f.led) f.ledMeleeMs = nowMs;
+    // a blow that lands ends the seat's normal concealments, as its page's own blow ends them
+    if (dmg > 0) unveil(this, seat, nowMs);
     return this._land(f, seat, Math.max(0, dmg), nowMs, { kind: 'melee', weapon });
   }
 

@@ -21,6 +21,8 @@ import { createPistolet } from '../../src/systems/pistolet.js';
 import { equipItem, EQUIP_SLOTS } from '../../src/systems/equip.js';
 import { OFF_HAND_BLOW } from '../../src/combat/twoHands/handsLaw.js';
 import { playerArrowDamage } from '../../src/combat/arrowFlight.js';
+import { foeUnaware, playerAttackOptions } from '../../src/combat/playerWeapon.js';
+import { backstabChanceOf } from '../../src/scenes/hostCombat.js';
 import { isBackFacing } from '../../src/characters/enemy/enemyMotor.js';
 import { foeGroup } from '../../src/systems/loot/lootPowers.js';
 import { ammoCountFor } from '../../src/systems/inventory.js';
@@ -726,7 +728,10 @@ test('shots: a seat\'s martial path weighs its blows on the server as on its own
       f.entity.health = 500;
       foes.rolls = seeded(seed);
       const served = foes.hit(seat, { i: f.i, kind: 'melee', dmg: 0 }, nowMs);
-      return [served, calculateAttackDamage(viewOf(seat), f.entity, { weapon: weaponOf(seat.sheet), rolls: seeded(seed) })];
+      // the page's resolveHit: a backstab where the foe's back is to the seat, and a foe that has not noticed it
+      const back = backstabChanceOf(viewOf(seat), isBackFacing(f.ai.yaw, f.ai.feet, seat.shadow.motor.pos), f);
+      const opts = playerAttackOptions(weaponOf(seat.sheet), undefined, back, seeded(seed));
+      return [served, calculateAttackDamage(viewOf(seat), f.entity, { ...opts, unaware: foeUnaware(f) })];
     });
     shafts.push(shaft);
     swings.push(swing);

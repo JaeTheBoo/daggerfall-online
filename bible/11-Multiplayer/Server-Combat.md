@@ -43,8 +43,8 @@ picture measured from the file's header or from the classic record it is rebuilt
 **The tick.** Every room tick (`game-server/src/rooms.js` `Room.step`), each seat's movement is replayed first,
 then the foes step, then the doors. Each live foe hunts one seat: the one that struck it in the last
 `STRUCK_BY_MS`, else the nearest. It keeps the seat it hunts unless another stands `TARGET_SWITCH_M` nearer. It
-steps on the client's own `EnemyAI` and `EnemyAttack` with no senses object, so it finds a body by sight or by
-hearing. A room with no placed body holds its foes still.
+steps on the client's own `EnemyAI` and `EnemyAttack` with the hunted seat's senses (`senseBag`), so it finds a body
+by sight, by hearing once found, or by a failed Stealth roll. A room with no placed body holds its foes still.
 
 **A room that throws.** `RoomTable.step` steps or drops each room inside its own guard. A room whose step or drop
 throws is logged once every `ROOM_FAULT_LOG_MS`, with the throws since, and the thread's other rooms step on. A
@@ -1299,18 +1299,28 @@ the page, and the server counts that check (Stealth, below).
 the seat's body, by the page's test (`isBackFacing`). A watchful revenant teaches none
 (`src/systems/skillUses.js` `backstabCounts`).
 
-**What a foe keeps of a seat.** Each foe keeps for each seat what the page's foe keeps of its player
-(`game-server/src/seatSenses.js`, after `enemyMotor.js` `_senses`). It works out the classic spawn band each step,
-and whether it detects the seat. A foe that sees the seat detects it. One that detects it and can hear it keeps it,
-and its ear is asked once a game minute. Otherwise it runs the page's Stealth check. The brain aims its sight at the
-hunted seat's eye, from the replayed body's height, as the page's foe aims at its player's. So a crouched seat behind
-low cover is unseen here too, which changed whom the server's foes see.
+**What a foe keeps of a seat.** A foe's brain hunts with the seat's senses, as the page's foe hunts its player
+(`game-server/src/seatSenses.js` `senseBag`, after `scenes/shared.js` `sensesContext`). The senses are the seat's
+Stealth from its sheet, whether its replayed body moves under half speed, the realm's game minute, the room's dice,
+and what hides the seat (below). The brain keeps its memory of each seat apart: detection, first meeting, its
+Stealth minute and the spawn band. So a seat it turns to is one it has yet to detect. A foe that sees the seat
+detects it. One that detects it and can hear it keeps it. Otherwise it runs the page's Stealth check. The brain aims
+its sight at the hunted seat's eye, from the replayed body's height. A seat on the stock sheet has no senses: a foe
+hears it within its radius.
 
 **Stealth.** A hostile foe that hunts a seat, but neither sees nor hears it, checks once a game minute on the realm's
 clock, in the band and within stealth reach (`_stealthCheck`). It rolls the seat's Stealth on the room's dice, and
 the seat's Stealth counts once that minute across its foes. A slow mover checks on even minutes only
-(`stealthMinute`). A fast mover that a foe has met is found outright and counts nothing. The roll decides only what
-these counts read: the server's own detection stays as it was (Open).
+(`stealthMinute`). A fast mover that a foe has met is found outright and counts nothing. The roll is the brain's
+own, so a failed roll is what finds the seat.
+
+**What hides a seat.** An Invisibility, a Chameleon or a Shadow hides a seat only where the server knows of it
+(`game-server/src/seatConceal.js`). A self cast it judged and a bottle it heard stand on its own target for the seat
+(`seatMagic.js` `selfCast`), and go with the character over a room's edge. A worn piece that casts one while held is
+read from the record; a broken piece casts none. What the record says stands on it counts nothing. A blow the seat
+lands, by blade, shaft, spell or a number its page told, ends the normal powers, as on its page (`unveil`). A cast's
+or a bottle's goes. A worn piece's stands again `WORN_CONCEAL_BACK_ROUNDS` rounds after the last blow. A true power
+stays. A foe that sees through Invisibility is not blinded.
 
 **A foe the page runs.** A quest's foe is its owner's to step, so it checks the owner's Stealth on the page. The page
 counts none in a served room. It sends a `sneak` frame instead, once a game minute (`practiceDoor.js` `servedUse`).
@@ -1886,7 +1896,7 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 | A foe's marks | None: DFO's own champions and elites | **Departure.** The server picks the room's once (`mark`) and streams them. Its own foe wears them by the client's rule (`wearDungeonMarks`). A client built at another level takes them over its own picks. |
 | A boss trait | None: DFO's own elites' traits | Kept from the client's two doors, on the server's foe (`bossStrikeAt`, `bossTakeAt`). **Departure.** A blow's thorns are its striker's client's. |
 | A room left empty | None: a level unloads with its player | **Departure.** A dropped dungeon room keeps its dead and its loot for the respawn time (`roomKeep.js`), and its next build takes them back. |
-| The foe's motor and swing | `EnemyMotor.cs`, `EnemyAttack.cs` `FixedUpdate`, `MeleeAnimation`, `ResetMeleeTimer` | Kept: the same modules, stepped at the server's 20 Hz, each step clamped by `foeFrameDt`. Its sight aims at the hunted seat's replayed height. **Departure** for detection: a foe finds its seat in sight or within 25 m, through walls, with no Stealth roll (Open). |
+| The foe's motor and swing | `EnemyMotor.cs`, `EnemyAttack.cs` `FixedUpdate`, `MeleeAnimation`, `ResetMeleeTimer` | Kept: the same modules, stepped at the server's 20 Hz, each step clamped by `foeFrameDt`. Its sight aims at the hunted seat's replayed height. Detection is the page's, with the seat's senses (`senseBag`). **Departure:** a seat on the stock sheet is found within 25 m, through walls. |
 | Whom a foe hunts | One player | **Departure.** Several seats: the last to strike it within `STRUCK_BY_MS`, else the nearest, held unless another is `TARGET_SWITCH_M` nearer. |
 | Melee reach | `WeaponManager.cs` reach 2.25 (:35) and sphere cast 0.25 (:51) | **Departure.** `WEAPON_REACH` plus `MELEE_SLACK_M` across the ground from the believed body, along the foe's trail, with a clear line. The slack and the trail pay for the time between the client's swing and the server's judgement. |
 | Swing rate | The weapon animation's frames | **Departure.** A bank of `SWING_BANK` swings a foe, refilled every `SWING_FLOOR_S`, or `SWING_PAIR_FLOOR_S` for a pair. |
@@ -1978,12 +1988,18 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - `src/scenes/combatFeelHost.js` - `startCombatFeel`, the page's half: off until `?perf=combat` or the console.
 - `game-server/src/foes.js` - `RoomFoes`: the roster and its marks, the tick, the judgement, the boss traits, a
   foe's blow and the stream.
-- `game-server/src/seatSenses.js` - `senseSeat`: what a foe keeps of each seat, its first contact and language
-  check, and the seat's Stealth each game minute. `sneakSeat`: a `sneak` frame's check, in the same minute. `src/systems/skillUses.js` holds the rules the page counts by as
+- `game-server/src/seatSenses.js` - `senseBag`: the senses a foe's brain hunts a seat with, and its memory of each
+  seat. `senseSeat`: what a foe keeps of each seat, its first contact and language check. `sneakSeat`: a `sneak`
+  frame's check, in the same minute.
+- `game-server/src/seatConceal.js` - `concealOf`, what hides a seat as the server knows it; `unveil`, a landed blow's
+  end of the normal powers; `wornConcealments`. `src/systems/skillUses.js` holds the rules the page counts by as
   well.
 - `src/scenes/gsCalm.js` - the page's half of a calm foe: `calmPuppet` where a record lands, `handBackCalm`, and
   the HUD line (`calmLine`), which the page's own check says too.
 - `test/server/gameserver_seatuses.test.js` - each count the server adds, pinned to the page's own rule.
+- `test/server/gameserver_sensebag.test.js` - the senses and what hides a seat: a judged cast, a heard bottle, a worn
+  piece, never the record's word; a blow's end of them; the carry over a room's edge.
+- `test/tooling/playtour_senses.test.js` - a cast, a bottle and a ring of Invisibility by a dungeon foe, played.
 - `test/server/gameserver_tongue.test.js` - the Comprehend Languages the tongue reads: a judged cast, a gift, a worn
   item, a saved entry held to what the record casts on itself, and a curse held to its own table.
 - `test/server/gameserver_savedward.test.js` - a saved Spell Reflection or Comprehend Languages held to the record's
@@ -2311,21 +2327,19 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 
 ## Open
 
-- **A melee blow from behind** counts Backstabbing, but the server's melee roll leaves out the backstab chance. An
-  arrow's roll has it. A technique's backstab is judged at the press, which the server does not see.
-- **Detection.** A server foe finds the seat it hunts when it sees it or stands within 25 m, through walls, with no
-  Stealth roll (`enemyMotor.js` `_senses` with no senses). The page's foe rolls its player's Stealth once a game
-  minute. The server rolls it only for the uses it counts, so a sneaking seat is found sooner on the server.
+- **A technique's backstab** is judged at its press on the page and at its blow on the server (`seatSwing`). So a
+  foe that turns between the two is struck from behind on one and not on the other.
+- **Detection.** The seat's senses leave out a hidden staff member (`playerUnseen`) and a castle's quiet guards
+  (`insideDungeonCastle`). Under `GS_FOE_SPELLS=page` the server holds no self cast or bottle, so only a worn piece
+  hides a seat from the server's foes.
 - **A quest foe's Stealth is the page's word.** The server runs no quest foe's brain, so a `sneak` names none. A
   page may send one each game minute with no foe near and count what a sneak past one server foe counts.
-- **What the server cannot see of a seat's uses.** An illusion that hides the seat blinds a foe by DFU's rule
-  (`blockedByIllusionEffect`), and a blinded foe checks no Stealth. The server sees no illusion, so it counts Stealth
-  on. The parkour moves and the climb ride free batches. A seat's hand is its own word: a page can say sheathed with a
-  weapon drawn, and gain what sheathing first would give.
+- **What the server cannot see of a seat's uses.** The parkour moves and the climb ride free batches. A seat's
+  hand is its own word: a page can say sheathed with a weapon drawn, and gain what sheathing first would give.
 - **A drawn missile.** A server foe's missile is drawn from its puppet, which trails the server's foe, so the
   drawn one and the server's can part. The `harm` lands when the server's arrives, whatever the drawn one met.
-- **The off hand's strike spells.** A melee `hit` names no hand, and the server rolls each melee blow with the
-  record's right-hand weapon. So a blow from a pair's off hand casts the right hand's strike spells on the server,
+- **The off hand's strike spells.** A melee `hit` names its hand (`oh`), but the server rolls each melee blow with
+  the record's right-hand weapon and the off hand's share. So a blow from a pair's off hand casts the right hand's strike spells on the server,
   not its own.
 - **A strike's or an item's spell reflected.** Neither names a place in the record's book, so one a foe reflects
   goes back to no one.

@@ -89,6 +89,9 @@ test('play bots: a fighter in a dungeon walks, swings, shoots and casts each ran
   assert.deepEqual([bot.served, bot.counted, bot.enforce], [true, true, true]);
   const did = { swing: 0, touch: 0, area: 0, shot: 0, missile: 0, far: 0, heal: 0, recalls: 0 };
   let idle = 0;
+  // a range is cast until one of its spells lands: the bot's own swing may fell the foe before a spell leaves its hands
+  const landed = (range) => [...bot.casts.values()].some((c) => c.range === range && c.blows.length);
+  const wants = (what, range) => did[what] < 2 || (did[what] < 6 && !landed(range));
   bot.brain = (b, now) => {
     const k = b.hostile((key) => b.sees(key))[0];
     if (!k) {
@@ -100,19 +103,18 @@ test('play bots: a fighter in a dungeon walks, swings, shoots and casts each ran
     const far = b.farOf(k);
     b.goal = far > b.play.meleeM - 0.3 ? b.feetOf(k) : null;
     if (b.entity.health < b.entity.maxHealth && did.heal < 2 && b.cast(b.spell(HEAL), null, now)) return void did.heal++;
-    // two casts of each range: enough to see each land
-    const casts = (what, index) => did[what] < 2 && b.cast(b.spell(index), k, now) && ++did[what];
+    const casts = (what, index) => b.cast(b.spell(index), k, now) && ++did[what];
     if (far <= b.play.meleeM) {
       if (b.swingAt(k, now)) did.swing++;
-      if (did.touch <= did.area) casts('touch', SHOCK);
-      else casts('area', FIRE_STORM);
+      if (wants('touch', 1) && (did.touch <= did.area || !wants('area', 3))) casts('touch', SHOCK);
+      else if (wants('area', 3)) casts('area', FIRE_STORM);
     } else if (far > 4) {
       if (b.shootAt(k, now)) did.shot++;
-      if (did.missile <= did.far) casts('missile', WIZARDS_FIRE);
-      else casts('far', FIREBALL);
+      if (wants('missile', 2) && (did.missile <= did.far || !wants('far', 4))) casts('missile', WIZARDS_FIRE);
+      else if (wants('far', 4)) casts('far', FIREBALL);
     }
   };
-  const covered = () => did.swing >= 3 && did.touch >= 1 && did.area >= 1 && did.shot >= 2 && did.missile >= 1 && did.far >= 1 && did.heal >= 1 && bot.harms.some((h) => h.arrow);
+  const covered = () => did.swing >= 3 && did.touch >= 1 && did.area >= 1 && did.shot >= 2 && did.missile >= 1 && did.far >= 1 && did.heal >= 1 && bot.harms.some((h) => h.arrow) && [1, 2, 3, 4].every(landed);
   for (let k = 0; k < 1600 && !covered() && bot.alive; k++) {
     await stage.tick();
     // nothing in sight for two seconds: a Recall to the next foe, a few times, as a player would hunt on
@@ -353,13 +355,20 @@ test('play bots: a foe’s Silence stops a silenced player’s casts until the s
     if (k % 40 === 0 && bot.farOf(caster) < 2.5) foeCasts(stage, bot, caster, HAND_OF_SLEEP);
   }
   assert.ok(bot.linger.has(GS_LINGER.continuousDamageFatigue), `the drain lingers\n${story(stage, bot)}`);
-  await stage.tick(Math.ceil((ROUND_MS * 2) / 50) + 5);
-  assert.ok(bot.heardLog.some((h) => h.f.t === 'fx' && h.f.f > 0) && bot.entity.fatigue < fatigue, 'a round took fatigue');
-  // free again, the bot's cast lands
+  // each round throws its save afresh, so a round may take nothing: the drain is watched for its rounds
+  const took = () => bot.heardLog.some((h) => h.f.t === 'fx' && h.f.f > 0) && bot.entity.fatigue < fatigue;
+  const lingered = stage.clock.now;
+  await stage.until(took, Math.ceil((ROUND_MS * 10) / 50));
+  t.diagnostic(`a round of the drain took fatigue ${stage.clock.now - lingered} ms after it lingered`);
+  assert.ok(took(), 'a round took fatigue');
+  // free again, the bot's cast lands: the caster's own brain may silence it once more meanwhile
   const after = cast;
-  await stage.until(() => cast > after && [...bot.casts.values()].at(-1).verdict, 400);
-  assert.ok(cast > after, 'free, it casts again');
-  assert.deepEqual(refusedCasts(bot), [], `no cast of the bot's that met a foe was refused\n${story(stage, bot)}`);
+  await stage.until(() => cast > after && [...bot.casts.values()].at(-1).verdict, 1600);
+  assert.ok(cast > after, `free, it casts again
+${story(stage, bot)}`);
+  // a cast that left the hands as the Silence landed, before its page heard of it, is the server's to refuse
+  const unheard = (c) => c.sent >= from && c.sent < from + 400;
+  assert.deepEqual(refusedCasts(bot).filter((c) => !unheard(c)), [], `no cast of the bot's that met a foe was refused\n${story(stage, bot)}`);
   assert.deepEqual(stage.linesOf(bot), []);
   honest(t, stage);
 });
