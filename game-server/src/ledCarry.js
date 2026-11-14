@@ -21,6 +21,8 @@ function carriedOf(/** @type {any} */ room, /** @type {any} */ f, /** @type {num
     feet: [f.ai.feet[0], f.ai.feet[1], f.ai.feet[2]],
     yaw: f.ai.yaw ?? 0,
     quest: f.quest === true,
+    // a revenant's last stands, its phase two and whether it is down go with it
+    ...(f.rev ? { rev: { ...f.rev } } : {}),
     box: f.dead ? room.loot.carryOut(`enc:${f.i}`) : null,
     at: wallMs,
   };

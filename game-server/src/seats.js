@@ -4,7 +4,7 @@
 // any frame, `close(code, why)` ends it, and `open()` says whether the socket still stands.
 import { SIM_TICK_HZ } from '../../src/sim/index.js';
 import { isStaff } from '../../src/net/staffCommands.js';
-import { readInputBatch, readStats, readGsHit, readGsAlly, readGsRest, readGsStand, readGsLed, readGsSwing, readGsGone, readGsShot, readGsCast, readGsGift, readGsReflect, readGsClaim, readGsVit, readGsStaff, readGsPick, readGsFilesDiffer, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../../src/net/gsWire.js';
+import { readInputBatch, readStats, readGsHit, readGsAlly, readGsRest, readGsStand, readGsLed, readGsSwing, readGsFate, readGsGone, readGsShot, readGsCast, readGsGift, readGsReflect, readGsClaim, readGsVit, readGsStaff, readGsPick, readGsFilesDiffer, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../../src/net/gsWire.js';
 import { whoIdOf } from '../../src/net/wire.js';
 import { MovementShadow } from './shadow.js';
 import { FieldBody } from './fieldBody.js';
@@ -276,6 +276,12 @@ function readFrame(rooms, seat, text) {
     if (!gone) return seat.close(CLOSE_BAD_FRAME, 'bad gone');
     if (!seat.shadow) return undefined;
     return rooms.get(seat.roomKey)?.foes?.ledGone(seat, gone);
+  }
+  if (m.t === 'fate') {
+    const fate = readGsFate(m);
+    if (!fate) return seat.close(CLOSE_BAD_FRAME, 'bad fate');
+    if (!seat.shadow) return undefined;
+    return rooms.get(seat.roomKey)?.foes?.fate(seat, fate);
   }
   if (m.t === 'swing') {
     const swing = readGsSwing(m);

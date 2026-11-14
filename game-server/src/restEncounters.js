@@ -20,6 +20,7 @@ import { enemyEntityType } from '../../src/characters/enemy/enemyBasics.js';
 import { floorLanding } from '../../src/player/enterExit.js';
 import { ledStandRefusal } from './ledFoes.js';
 import { GS_LOOT_NUMBER_MAX } from '../../src/net/gsWire.js';
+import { streetRevenant, heldRevenant, revenantCarried } from './ledRevenant.js';
 
 /** How far an ask's feet may stand from where the server believes the asker's body: a resting body stands still. */
 export const ASK_FEET_SLACK_M = 2;
@@ -60,6 +61,8 @@ const sameFoe = (/** @type {any} */ carried, /** @type {any} */ ask) => {
   const { mobileType, street } = carried.rec ?? {};
   if (mobileType !== ask.t) return false;
   if (carried.dead) return true;
+  // a revenant is its record's alone: another record's ask, or a plain foe's, is another foe
+  if ((street?.revenant?.id ?? null) !== (ask.revenant?.id ?? null)) return false;
   const special = (street?.leader ?? 0) === (ask.leader ?? 0) && !!street?.boss === !!ask.boss;
   return special && (street?.eliteFoe === true) === (ask.elite === true) && (street?.champion ?? null) === (ask.champion ?? null);
 };
@@ -320,6 +323,7 @@ export class RestEncounters {
     Object.assign(foe, { enc: true, asked: true, asker: who, askSeat: seat, askN: ask.n, led: true, i: this._number(), rec: carried.rec, builtLevel: carried.level });
     if (e.eliteFoe === true || e.champion != null) foe.marks = { elite: e.eliteFoe === true && carried.rec.street?.ownDrop !== true, champion: e.champion != null ? (carried.rec.street?.champion ?? null) : null };
     if (carried.quest) foe.quest = true;
+    if (carried.rev) revenantCarried(foe, carried.rev);
     if (carried.dead) {
       foe.dead = true;
       foe.ai.moving = false;
@@ -348,6 +352,8 @@ export class RestEncounters {
     // A raid's leader, the season's Colossus and a staff event's mini boss are marks too, worn by the same rule.
     const special = { leader: ask.leader ?? 0, boss: ask.boss ?? null, ownDrop: ask.ownDrop === true };
     if (ask.elite || ask.champion != null || wilds || dungeon || ask.boss) record.street = { eliteFoe: ask.elite === true, traits: ask.traits ?? 0, champion: ask.champion ?? null, wilds, dungeon, ...special };
+    // A revenant's terms are a mark too, worn over the rest; a class foe of it is built its rank's levels higher (foes.js _build).
+    if (ask.revenant) record.street = { eliteFoe: ask.elite === true, traits: ask.traits ?? 0, champion: ask.champion ?? null, wilds, dungeon, ...special, revenant: streetRevenant(ask.revenant, ask.t, this.room.loot.clock()) };
     const foe = await this.room._build(record, level, null, led);
     if (!foe) return null;
     if (ask.y != null) foe.ai.yaw = ask.y;
@@ -359,6 +365,8 @@ export class RestEncounters {
     // a hunter's mark is an elite whose body carries its kind's own drop, never an elite's pieces
     if (eliteFoe === true || champion != null) foe.marks = { elite: eliteFoe === true && ask.ownDrop !== true, champion: champion != null ? ask.champion : null };
     if (ask.quest) foe.quest = true;
+    // what the server keeps of a revenant past its sheet: its last stands, and whether it is down (ledRevenant.js)
+    if (record.street?.revenant) foe.rev = heldRevenant(record.street.revenant);
     this.byId.set(foe.i, foe);
     this.stood++;
     return foe;

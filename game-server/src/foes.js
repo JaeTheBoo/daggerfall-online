@@ -67,6 +67,8 @@ import { RoomVitals } from './seatVitals.js';
 import { tallySwing, tallyDodge, tellKill, tallyBackstab, seatBehind, noteChallenge } from './seatEvents.js';
 import { swingFloorOf } from './seatHands.js';
 import { senseSeat, sneakSeat, realmMinute } from './seatSenses.js';
+import { revenantDown, revenantRoars, revenantFalls, revenantFate, revenantWire, revenantWireKey } from './ledRevenant.js';
+import { builtLevel } from '../../src/systems/revenant/revenantSheet.js';
 
 /** A foe hunts the seat that struck it last for this long, whoever stands nearer. */
 export const STRUCK_BY_MS = 5000;
@@ -248,7 +250,8 @@ export class RoomFoes {
     // `asTold`: a room with no walls lands nothing, so a led foe stands on the feet its page named.
     const pos = asTold ? [e.x, e.y, e.z] : flies ? flyerStandFeet(collider, [e.x, e.y, e.z], idleH) : floorLanding(collider, [e.x, e.y + 0.2, e.z]);
     const career = await loadEnemyCareer(e.mobileType, this.level.bytes);
-    const entity = makeEnemyEntity(e.mobileType, basics, career, playerLevel, this.rolls);
+    // a class foe stood as a revenant is built its rank's levels over its player's, as its page builds it
+    const entity = makeEnemyEntity(e.mobileType, basics, career, builtLevel(e.mobileType, playerLevel, e.street?.revenant), this.rolls);
     // Its marks, before its kit, as the client's build puts them on: its health, its traits and its speed.
     if (worn) wearDungeonMarks(entity, worn);
     // A dungeon's foe takes the place's scaling, and a layout's foe its room's player's too, as its page's build
@@ -598,14 +601,23 @@ export class RoomFoes {
       f.byMs = nowMs;
     }
     if (!(dmg > 0) || f.dead) return 0;
+    // a revenant that is down takes no blow: what comes next is its page's to say
+    if (revenantDown(f)) return 0;
     if (seat) noteFighter(f, seat.account ?? seat, nowMs);
     const struck = f.entity.bossTraits ? this._traits(f, seat, dmg, how) : dmg;
     // a staff event's mini boss takes a tenth of a spell and a share of any hit, as its page's own door takes them
     const d = isStaffBoss(f.entity) ? staffBossTaken(struck, f.entity.maxHealth, foeFightersUpTo(f, nowMs, STAFF_BOSS_FIGHTERS_MAX), how.kind === 'spell') : struck;
+    // a roaring revenant's blow is rolled and told, as its page plays it, and takes no health
+    if (revenantRoars(f, nowMs)) return d;
     f.entity.health = Math.max(0, f.entity.health - d);
     if (seat && !f.enc) this.hurt.add(f);
     if (seat) this.vitals.landed(seat, d, nowMs);
     if (f.entity.health > 0) return d;
+    // a revenant does not die here: it is down, with no body, until its page says what it did (ledRevenant.js)
+    if (f.rev) {
+      revenantFalls(f, seat, how);
+      return d;
+    }
     f.dead = true;
     f.ai.moving = false;
     this._unscope(f);
@@ -650,6 +662,13 @@ export class RoomFoes {
 
   swing(seat, swing, nowMs = this.nowMs) {
     return ledSwing(this, seat, swing, nowMs);
+  }
+
+  /** A seat's word of what its held revenant did at no health (ledRevenant.js). A word refused is counted on the seat. */
+  fate(seat, fate, nowMs = this.nowMs) {
+    const taken = revenantFate(this.rest.get(fate.i), seat, fate, nowMs);
+    if (!taken) this._seat(seat, nowMs).refused++;
+    return taken;
   }
 
   /** A seat's page took down a led foe it asked for, or the seat left the room: its led foes go with it. */
@@ -755,9 +774,11 @@ export class RoomFoes {
     // A traited foe's wrath and its ward's share, as a room host streams its own: each client's copy shows them.
     const traited = Array.isArray(e.bossTraits) && e.bossTraits.length > 0;
     if (traited) Object.assign(r, traitWire(e));
+    // a held revenant that is down, and its last stands so far: its page plays what comes next
+    Object.assign(r, revenantWire(f));
     const key = `${r.f},${r.y},${r.h},${r.d},${r.a},${r.m},${r.g},${r.pc ?? ''},${r.v ?? ''},${r.j ?? ''},${r.c ?? ''},${r.fx ?? ''}${traited ? `,${traitWireKey(r)}` : ''}`;
     // Its wind-up, its stagger and its overreach, as a room host streams its own: each client draws them on its puppet.
-    const sent = key + windupWire(f, r);
+    const sent = key + revenantWireKey(f) + windupWire(f, r);
     if (!full && f.sent === sent && f.maxSent) return null;
     if ((full || !f.maxSent) && !f.dead && Number.isFinite(e.maxHealth) && e.maxHealth >= 1) {
       r.k = Math.min(FOE_HEALTH_MAX, e.maxHealth);

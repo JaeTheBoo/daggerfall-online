@@ -2522,7 +2522,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
   const _ledPool = {
     list: () => foes,
     numberOf: ledNumberOf,
-    land: (f, d) => ledLand(f, d),
+    land: (f, d, how) => ledLand(f, d, how),
     blow: (f, harm) => ledBlow(f, harm),
     sync: (f, r) => ledSync(f, r),
     puppetOf: (owner, n, dead = false) => foes.find((f) => f.puppet === owner && !!f.dead === dead && ledNumberOf(f) === n) ?? null,

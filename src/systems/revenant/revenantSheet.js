@@ -76,6 +76,15 @@ export function wearRevenant(entity, r, { night = false, warm = false } = {}) {
   return entity;
 }
 
+/**
+ * Stands a revenant on an entity where no record is at hand, from terms alone: the stamp those terms make, then the
+ * sheet. `terms.night` is the builder's own reading of the sky. This is how the game server wears its copy.
+ */
+export function standRevenant(entity, terms) {
+  entity.revenant = sheetStamp(terms);
+  return wearRevenant(entity, terms, { night: terms.night === true });
+}
+
 /** Whether `entity` was stood as the revenant whose name it carries, by `wearRevenant`. */
 export const stoodRevenant = (entity) => !!entity?.revenant?.id && entity.revStood?.id === entity.revenant.id;
 
@@ -127,9 +136,9 @@ export const woundMask = (wounds) => sanitizeWounds(wounds).reduce((m, w) => m |
 export const maskWounds = (mask) => WOUND_KEYS.filter((_, i) => ((Number(mask) >>> i) & 1) === 1);
 
 /**
- * What an ask says of a body stood as a revenant (net/gsWire.js readGsStand): `rv` 1, `ri` its record's id, `rk` its
- * rank, and what it stood with where it has any: `wr` its wrath, `wd` its wounds, `ad` its lessons, `wq` its
- * weakness, `dr` 1 the Dread. Empty for any other body.
+ * What an ask says of a body stood as a revenant (net/gsWire.js readGsRevenant), under `rv`: `id` its record's id,
+ * `rk` its rank, and what it stood with where it has any: `wr` its wrath, `wd` its wounds, `ad` its lessons, `wq`
+ * its weakness, `dr` 1 the Dread. Empty for any other body.
  */
 export function revenantAsk(entity) {
   if (!stoodRevenant(entity)) return {};
@@ -137,17 +146,17 @@ export function revenantAsk(entity) {
   const wd = woundMask(t.wounds);
   const ad = adaptMask(t.learned);
   const wq = weakIndex(t.weak);
-  return { rv: 1, ri: t.id, rk: t.rank, ...(t.wrath ? { wr: t.wrath } : {}), ...(wd ? { wd } : {}), ...(ad ? { ad } : {}), ...(wq >= 0 ? { wq } : {}), ...(t.dread ? { dr: 1 } : {}) };
+  return { rv: { id: t.id, rk: t.rank, ...(t.wrath ? { wr: t.wrath } : {}), ...(wd ? { wd } : {}), ...(ad ? { ad } : {}), ...(wq >= 0 ? { wq } : {}), ...(t.dread ? { dr: 1 } : {}) } };
 }
 
 /**
  * The terms the game server stands its copy on, from an ask's own (`{ id, rank, wrath, wounds, lessons, weak, dread }`,
- * the masks as sent) for a foe of kind `mobileType`. A weakness its kind cannot have is drawn again from its id, as
- * its record draws one; lessons past its rank's are dropped.
+ * the masks as sent) for a foe of kind `mobileType`. A weakness its kind cannot draw is drawn again from its id, as
+ * its record draws one (`blunt` is the draw's own answer for a kind left with none); lessons past its rank's go.
  */
 export function askTerms(ask, mobileType) {
   const said = weakAt(ask?.weak);
-  const weak = weaknessPool(mobileType).some(([w]) => w === said) ? said : drawWeakness(ask?.id ?? '', mobileType);
+  const weak = said === 'blunt' || weaknessPool(mobileType).some(([w]) => w === said) ? said : drawWeakness(ask?.id ?? '', mobileType);
   return standTerms({ id: ask?.id, rank: ask?.rank, wrath: ask?.wrath, wounds: maskWounds(ask?.wounds ?? 0), learned: maskAdapt(ask?.lessons ?? 0), weak, dread: ask?.dread === true });
 }
 
