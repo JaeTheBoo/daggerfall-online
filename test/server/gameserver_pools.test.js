@@ -1,0 +1,298 @@
+// The game server's own count of a seat's magicka and fatigue (game-server/src/poolCount.js, seatVitals.js): the gifts
+// a record's powers give each pool, read from what the server holds of it, credited where the server sees the act;
+// and GS_VITALS=all, where a rise past what the server can account for is cut and the page applies the cut.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { RoomVitals, VIT_PVE, VIT_CUT_MIN } from '../../game-server/src/seatVitals.js';
+import { poolBookOf, roundGift, crossHeal, shareOf, poolMaxOf, ROUND_S } from '../../game-server/src/poolCount.js';
+import { stockSheet, recordStats } from '../../game-server/src/character.js';
+import { RoomFoes } from '../../game-server/src/foes.js';
+import { loadGameFiles, dungeonLevel } from '../../game-server/src/levels.js';
+import { seatSwing } from '../../game-server/src/seatSwing.js';
+import { readGsVit, readGsVitDown } from '../../src/net/gsWire.js';
+import { createGsVitalsHost } from '../../src/scenes/gsVitalsHost.js';
+import { playerEntity } from '../../src/characters/playerEntity.js';
+import { snapshotPlayer } from '../../src/systems/save/save.js';
+import { SKILLS } from '../../src/systems/skills.js';
+import { createCharacter } from '../../src/systems/chargen.js';
+import { buildCustomCareer } from '../../src/systems/customClass.js';
+import { choosePath, PATH_NUMBERS } from '../../src/systems/arcanePaths.js';
+import { chooseMartialPath, MARTIAL_NUMBERS } from '../../src/systems/martialPaths.js';
+import { legendaryById, applyRarity } from '../../src/systems/loot/lootRarity.js';
+import { lootRound } from '../../src/systems/loot/lootPowers.js';
+import { equipItem, EQUIP_SLOTS } from '../../src/systems/equip.js';
+import { mintCondition } from '../../src/systems/item/itemTemplates.js';
+import { createWeapon } from '../../src/combat/enemyEquipment.js';
+import { computeEnchantmentMods } from '../../src/systems/enchantments.js';
+import { computeEntityMods } from '../../src/systems/entityMods.js';
+import { masterSkill } from '../../src/systems/masterSkills.js';
+import { maxFatigue } from '../../src/systems/statMods.js';
+import { kindEntity } from '../../tools/lib/playKinds.mjs';
+import { WEAPONS } from '../../src/characters/weapons.js';
+
+const ARENA2 = process.env.ARENA2_PATH;
+const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
+const ROUND_MS = ROUND_S * 1000;
+
+const STATS = { strength: 60, intelligence: 70, willpower: 60, agility: 60, endurance: 50, personality: 40, speed: 50, luck: 50 };
+const MAJORS = [SKILLS.BluntWeapon, SKILLS.HandToHand, SKILLS.Mysticism, SKILLS.Thaumaturgy, SKILLS.Restoration, SKILLS.Axe, SKILLS.Archery];
+const MINORS = [SKILLS.Dodging, SKILLS.Medical, SKILLS.Etiquette, SKILLS.Streetwise, SKILLS.Lockpicking, SKILLS.Swimming];
+const lcg = (seed) => () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff), (seed >>> 8) / 0x800000);
+/** A legendary of `id`, identified. */
+function legendary(id) {
+  const rec = legendaryById(id);
+  const t = rec.templates[0];
+  const base = rec.group === 'Weapons' ? createWeapon(t, 3, () => 0.5) : mintCondition({ group: rec.group, templateIndex: t, name: 'X', flags: 0 });
+  return Object.assign(applyRarity(base, 'legendary', lcg(1), [rec]), { isIdentified: true });
+}
+/** The online page's mods, worked out as the page works them. */
+function online(fn) {
+  const had = globalThis.location;
+  globalThis.location = { search: '?online' };
+  try {
+    return fn();
+  } finally {
+    if (had === undefined) delete globalThis.location;
+    else globalThis.location = had;
+  }
+}
+/** A level-20 page entity with its paths, the skills they ask mastered, and `gear`, and the record the server restores of it. */
+async function hero({ martial = null, arcane = null, master = [], gear = [], majors = MAJORS } = {}) {
+  const data = { ...playerEntity };
+  delete data.equip;
+  const p = structuredClone(data);
+  createCharacter(p, buildCustomCareer({ name: 'Knight', hp: 12, stats: STATS, skills: [...majors, ...MINORS] }), -1, { rolls: () => 0.5 });
+  p._online = true;
+  p.level = 20;
+  for (const id of master) {
+    p.skills[id] = 100;
+    masterSkill(p, id);
+    p.skills[id] = 150;
+  }
+  if (arcane) assert.ok(choosePath(p, arcane).ok, arcane);
+  if (martial) assert.ok(chooseMartialPath(p, martial).ok, martial);
+  for (const id of gear) {
+    const it = legendary(id);
+    p.items.push(it);
+    equipItem(p, it);
+  }
+  online(() => {
+    computeEnchantmentMods(p);
+    computeEntityMods(p);
+  });
+  const { sheet } = await recordStats(JSON.stringify(snapshotPlayer(p)), { arena2: ARENA2 });
+  [p.health, p.magicka, p.fatigue] = [p.maxHealth, p.maxMagicka, maxFatigue(p)];
+  return { p, sheet };
+}
+
+/** A room counting `sheet`'s seat under `mode`, with no foe near, the page host of `p` beside it. */
+function table(p, sheet, mode = 'all') {
+  const lines = [];
+  const room = { log: (l) => lines.push(l), key: 'dungeon:test', nowMs: 0, foes: [], rest: new Map(), bodies: [] };
+  room.vitals = new RoomVitals(room, { mode });
+  const down = [];
+  const seat = { account: 'acct-p', ci: 'r1', name: 'Hero', rid: 'relay0001', sheet, sheetFrom: 'record', level: sheet.level, sent: down, send: (f) => down.push(f), shadow: { anchored: true, motor: { pos: [0, 0, 0] } } };
+  room.vitals.join(seat, { vt: true, signed: sheet.level }, 0);
+  let clock = 0;
+  const up = [];
+  const host = createGsVitalsHost({ mode: 'dungeon' }, { live: () => true, send: (f) => up.push(f) > 0, entity: p, now: () => clock, timers: { setTimeout: () => 1, clearTimeout() {} } });
+  host.welcome(true);
+  let seen = 0;
+  /** Sends what the page has to say at `t`, the server reads it, and the page applies what the server answers. */
+  const report = (t) => {
+    clock = t;
+    const before = up.length;
+    host.pump(t);
+    for (const f of up.slice(before)) room.vitals.report(seat, readGsVit(f), t);
+    for (const f of down.slice(seen)) if (f.t === 'vit') host.apply(f);
+    seen = down.length;
+  };
+  const cuts = () => down.filter((f) => f.t === 'vit' && (f.cm || f.cf));
+  return { room, seat, host, lines, down, report, cuts };
+}
+
+test('pools: the book reads each gift from what the server holds of the record: its sky, its worn pieces and its paths', { skip }, async () => {
+  const { BluntWeapon, HandToHand, Mysticism, Thaumaturgy, Axe, Archery, Restoration } = SKILLS;
+  const { sheet } = await hero({ martial: 'brawler', arcane: 'soulbinder', master: [BluntWeapon, HandToHand, Mysticism, Thaumaturgy], gear: ['ring-of-artaeum', 'worms-tooth'] });
+  sheet.servedSky = Object.freeze({ mpRegen: 20, killMana: 5 });
+  const book = poolBookOf(sheet);
+  const M = MARTIAL_NUMBERS;
+  const A = PATH_NUMBERS;
+  assert.deepEqual(book.round.m, { pct: 2 + 1, low: 2 + 2 }, "the sky's two per cent a round and the Wellspring's one, two under half");
+  assert.deepEqual(book.round.f, { pct: M.grit.fatigue, low: M.grit.fatigue }, "Grit's fatigue");
+  assert.deepEqual(book.round.h, { pct: M.grit.health, low: M.grit.health }, "and Grit's health");
+  assert.equal(book.kill.m, 5 + 15 + A.soulWell.trapped, "the sky's killMana, Soul Siphon's and Soul Well's at its most");
+  assert.deepEqual([book.kill.f, book.blow.m, book.press.foes, book.cross.length], [0, 0, 0, 0]);
+  const plain = poolBookOf(stockSheet());
+  assert.deepEqual([plain.round.m.pct, plain.round.f.pct, plain.kill.m, plain.kill.f, plain.blow.m, plain.blow.refund], [0, 0, 0, 0, 0, 0], 'a record with no powers gives nothing');
+  const other = await hero({ martial: 'woodsman', arcane: 'hierophant', master: [Axe, Archery, Restoration, Thaumaturgy], majors: [Restoration, Thaumaturgy, Axe, Archery, BluntWeapon, HandToHand, Mysticism], gear: ['direnni-staff', 'mark-of-the-hist'] });
+  const b2 = poolBookOf(other.sheet);
+  assert.deepEqual([b2.kill.f, b2.blow.m, b2.round.h.pct, b2.round.h.low], [M.tireless.fatigue, 3, 1, 2], "Tireless, the Arcane Conduit's three magicka a blow, Hist-Sap's regeneration");
+  assert.deepEqual(b2.cross, [{ below: A.absolution.below, heal: A.absolution.heal }], "and Absolution's heal under its line");
+});
+
+test('pools: a round gives its share a second, more under half; a line crossed gives its heal once; a share rounds up', () => {
+  const r = { pct: 1, low: 2 };
+  assert.equal(roundGift(r, 80, 100, ROUND_S), 1, 'one round at 80 of 100');
+  assert.equal(roundGift(r, 40, 100, ROUND_S * 3), 6, 'three rounds under half');
+  assert.deepEqual([roundGift(null, 0, 100, 5), roundGift(r, 0, 0, 5), roundGift(r, 0, 100, 0)], [0, 0, 0]);
+  const cross = [{ below: 0.3, heal: 25 }];
+  assert.deepEqual([crossHeal(cross, 40, 20, 100), crossHeal(cross, 25, 20, 100), crossHeal(cross, 40, 0, 100)], [25, 0, 0], 'only a blow that takes the count under the line, and leaves it standing');
+  assert.equal(shareOf(201, 1), 3);
+  const seat = { sheetFrom: 'record', sheet: Object.assign(stockSheet(), { maxMagicka: 120 }) };
+  assert.equal(poolMaxOf(seat, 'm'), 120);
+  assert.equal(poolMaxOf(seat, 'f'), maxFatigue(seat.sheet));
+  assert.equal(poolMaxOf({ ...seat, sheetFrom: 'stock' }, 'm'), null, 'no record, no maximum the server holds');
+});
+
+test('pools: under GS_VITALS=all the Wellspring\'s rounds the page gives itself are the server\'s too, and a rise past them is cut and applied', { skip }, async () => {
+  const { p, sheet } = await hero({ gear: ['ring-of-artaeum'] });
+  const { seat, report, cuts, lines } = table(p, sheet);
+  const max = p.maxMagicka;
+  assert.ok(max > 0 && poolMaxOf(seat, 'm') === max, `the record holds the page's ${max} magicka`);
+  p.magicka = 0;
+  report(10);
+  // the page's own round: two per cent under half, one above, until full: far more than the server's bank
+  let t = 10;
+  for (let k = 0; k < 90 && p.magicka < max; k++) {
+    t += ROUND_MS;
+    online(() => lootRound(p));
+    report(t);
+  }
+  assert.equal(p.magicka, max, 'the page filled its magicka by its own rounds');
+  assert.deepEqual(cuts(), [], `and nothing was cut: ${lines.join(' | ')}`);
+  assert.equal(seat.vitals.m.v, max, 'the server counts it full');
+  // a page that fills itself by more than any round gives
+  p.magicka = 0;
+  report(t + 1000);
+  p.magicka = max;
+  report(t + 2000);
+  const cut = cuts().at(-1);
+  assert.ok(cut?.cm > 0, 'the rise past the credit is cut');
+  assert.ok(p.magicka < max && Math.abs(p.magicka - seat.vitals.m.v) < 1, `and the page shows the server's count: ${p.magicka} and ${seat.vitals.m.v}`);
+  assert.ok(lines.some((l) => l.includes('magicka past what the server can account for: cut')));
+  const n = cuts().length;
+  report(t + 3000);
+  assert.equal(cuts().length, n, 'the next report, which applied the cut, is cut nothing more');
+});
+
+test('pools: GS_VITALS=enforce only logs a rise of magicka or fatigue, as before; all cuts one of fatigue too', () => {
+  for (const mode of ['enforce', 'all']) {
+    const lines = [];
+    const room = { log: (l) => lines.push(l), key: 'dungeon:test', nowMs: 0, foes: [], rest: new Map(), bodies: [] };
+    const vitals = new RoomVitals(room, { mode });
+    const sent = [];
+    const seat = { account: 'a', ci: 'r1', name: 'A', sheet: Object.assign(stockSheet(), { level: 5, maxHealth: 100 }), sheetFrom: 'record', level: 5, sent, send: (f) => sent.push(f), shadow: { anchored: true, motor: { pos: [0, 0, 0] } } };
+    vitals.join(seat, { vt: true, signed: 5 }, 0);
+    const fm = maxFatigue(seat.sheet);
+    const base = { hm: 100, m: null, mm: null, fm, u: [], g: [], cv: null };
+    vitals.report(seat, { n: 1, w: 0, h: 100, f: 0, ...base }, 100);
+    vitals.report(seat, { n: 2, w: 0, h: 100, f: fm, ...base }, 200);
+    const cut = sent.find((f) => f.t === 'vit' && f.cf);
+    if (mode === 'enforce') {
+      assert.equal(cut, undefined, 'enforce cuts no fatigue');
+      assert.equal(seat.vitals.f.v, fm, 'and takes the page\'s word');
+    } else {
+      assert.ok(Math.abs(cut.cf - fm * (1 - VIT_PVE.bank)) < 1, `all cuts the rise past the bank: ${cut.cf}`);
+      assert.deepEqual(readGsVitDown(cut), { w: cut.w, c: 0, d: false, cm: 0, cf: cut.cf }, 'the page reads a cut of fatigue alone');
+      // a report from before the page applied the cut is counted with the cut off it, never cut twice
+      vitals.report(seat, { n: 3, w: cut.w - 1, h: 100, f: fm, ...base }, 300);
+      assert.equal(sent.filter((f) => f.t === 'vit' && f.cf).length, 1);
+      vitals.report(seat, { n: 4, w: cut.w, h: 100, f: fm - cut.cf, ...base }, 400);
+      assert.equal(sent.filter((f) => f.t === 'vit' && f.cf).length, 1, 'nor once it applied it');
+      assert.match(vitals.summary(seat), /1 pool cuts \(0 magicka, \d+ fatigue\)/);
+    }
+    assert.ok(lines.some((l) => l.includes(`rose ${Math.round(fm * (1 - VIT_PVE.bank))} fatigue past what the server can account for`)), lines.join(' | '));
+  }
+  assert.equal(readGsVitDown({ w: 3, cm: -1 }), null, 'a cut of nothing or less is no cut');
+  assert.equal(readGsVitDown({ w: 3, cm: 2, c: 0 }), null, 'nor a health cut of nothing beside it');
+});
+
+test('pools: under all a page\'s shown maximum passes the record\'s by the slack at most, said once; a cut smaller than the least waits', () => {
+  const lines = [];
+  const room = { log: (l) => lines.push(l), key: 'dungeon:test', nowMs: 0, foes: [], rest: new Map(), bodies: [] };
+  const vitals = new RoomVitals(room, { mode: 'all' });
+  const sent = [];
+  const seat = { account: 'a', ci: 'r1', name: 'A', sheet: Object.assign(stockSheet(), { level: 5, maxHealth: 100, maxMagicka: 100 }), sheetFrom: 'record', level: 5, sent, send: (f) => sent.push(f), shadow: { anchored: true, motor: { pos: [0, 0, 0] } } };
+  vitals.join(seat, { vt: true, signed: 5 }, 0);
+  const base = { hm: 100, f: null, fm: null, u: [], g: [], cv: null };
+  vitals.report(seat, { n: 1, w: 0, h: 100, m: 900, mm: 1000, ...base }, 100);
+  assert.equal(seat.vitals.m.max, 100 * VIT_PVE.maxSlack);
+  assert.equal(seat.vitals.m.v, 100 * VIT_PVE.maxSlack, 'the first word held to that');
+  vitals.report(seat, { n: 2, w: 0, h: 100, m: 900, mm: 1000, ...base }, 200);
+  assert.equal(lines.filter((l) => l.includes('shows 1000 magicka at most, past the 100 its record holds')).length, 1);
+  const over = sent.find((f) => f.cm);
+  assert.equal(over?.cm, 900 - 100 * VIT_PVE.maxSlack, 'what the page shows past that most is cut');
+  seat.vitals.m.v = 50;
+  seat.vitals.m.credit = 0;
+  vitals.report(seat, { n: 3, w: over.w, h: 100, m: 50 + VIT_CUT_MIN / 2, mm: 100, ...base }, 300);
+  assert.equal(sent.filter((f) => f.cm).length, 1, 'half the least cut waits');
+  vitals.report(seat, { n: 4, w: over.w, h: 100, m: 50 + VIT_CUT_MIN * 2, mm: 100, ...base }, 400);
+  const late = sent.filter((f) => f.cm).slice(1);
+  assert.ok(late.length === 1 && late[0].cm >= VIT_CUT_MIN, `and goes with the next: ${JSON.stringify(late)}`);
+});
+
+test('pools: a kill, a weapon blow, a press and a magicka spell credit what the record gives, once each', () => {
+  const room = { log: () => {}, key: 'dungeon:test', nowMs: 0, foes: [], rest: new Map(), bodies: [] };
+  const vitals = new RoomVitals(room, { mode: 'all' });
+  const seat = { account: 'a', ci: 'r1', name: 'A', sheet: Object.assign(stockSheet(), { level: 5, maxHealth: 100, maxMagicka: 200 }), sheetFrom: 'record', level: 5, sent: [], send() {}, shadow: { anchored: true, motor: { pos: [0, 0, 0] } } };
+  vitals.join(seat, { vt: true, signed: 5 }, 0);
+  const L = seat.vitals;
+  L.pbook = { ...poolBookOf(seat.sheet), kill: { m: 10, f: 15 }, blow: { m: 3, refund: 10 }, press: { path: 'windrunner', foes: 3, f: 5, h: 4 } };
+  L.pbookOf = seat.sheet;
+  for (const P of [L.m, L.f]) [P.heard, P.max, P.v, P.credit, P.at] = [true, 200, 0, 0, 0];
+  vitals.killed(seat, 0);
+  assert.deepEqual([L.m.credit, L.f.credit], [20, 30], 'a kill: ten per cent of the magicka and fifteen of the fatigue');
+  L.m.credit = 0;
+  vitals.spent(seat, 'm', 40, 0);
+  L.m.credit = 0;
+  vitals.weaponLanded(seat, 0);
+  assert.equal(L.m.credit, 3 + 4, "the Conduit's three, and a tenth of the last cast's forty");
+  [L.f.credit, L.credit] = [0, 0];
+  for (const n of [1, 2, 3, 4]) vitals.pressed(seat, { path: 'windrunner' }, n, 0);
+  assert.equal(L.f.credit, 3 * 10, 'five per cent a foe, three foes at most');
+  assert.ok(Math.abs(L.credit - 3 * 4) < 1e-9, 'and its health');
+  L.f.credit = 0;
+  vitals.pressed(seat, { path: 'vanguard' }, 1, 0);
+  vitals.pressed(seat, {}, 1, 0);
+  assert.equal(L.f.credit, 0, "another path's press, or a line's, gives nothing");
+  L.m.credit = 0;
+  const heal = { effects: [{ key: 'Heal-SpellPoints', magnitudeBaseLow: 10, magnitudeBaseHigh: 10, magnitudeLevelBase: 0, magnitudeLevelHigh: 0, magnitudePerLevel: 1 }] };
+  vitals.healCast(seat, heal, 1, seat, 0);
+  assert.ok(L.m.credit >= 10, `a spell that restores magicka is credited at its most: ${L.m.credit}`);
+});
+
+test('pools: a press credits each foe it strikes by its count, through the swing\'s own judgement', () => {
+  const e = kindEntity({ spellsByIndex: new Map() }, 'ranger', { name: 'Sylvane' });
+  const blade = createWeapon(WEAPONS.Mace, 2, () => 0.5);
+  Object.assign(blade, { rarity: 'rare', affixes: [{ id: 'technique', param: 'slam', value: 1 }] });
+  e.items.push(blade);
+  equipItem(e, blade, EQUIP_SLOTS.RightHand);
+  const clocks = { ready: new Map() };
+  const pressed = [];
+  const room = { key: 'world:12,27', log: () => {}, sees: () => true, shots: { _seat: () => clocks }, vitals: { spent() {}, pressed: (_s, rule, n) => pressed.push([rule.mech, n]) } };
+  const seat = { name: 'Sylvane', sheet: e, shadow: { anchored: true, motor: { pos: [0, 0, 0] } } };
+  const foe = (i) => ({ i, entity: { health: 100, maxHealth: 100 }, ai: { feet: [0, 0, 1.6], yaw: Math.PI, height: 1.8, detected: true }, trailN: 0, trail: new Float32Array(30) });
+  seatSwing(room, seat, foe(1), { tc: 'slam', tu: 1 }, blade, 1000);
+  seatSwing(room, seat, foe(2), { tc: 'slam', tu: 1 }, blade, 1010);
+  assert.deepEqual(pressed.map(([, n]) => n), [1, 2], 'the press opened on its first foe, and its second');
+});
+
+test('pools: the room\'s landing of a weapon blow credits the record\'s blow gifts, a spell\'s none', { skip }, async () => {
+  const files = loadGameFiles(ARENA2);
+  const foes = new RoomFoes({ level: dungeonLevel(files, 'dungeon:m131233'), rolls: () => 0.5, vitals: 'all' });
+  await foes.stand(5);
+  const f = foes.foes.find((x) => !x.dead);
+  const seat = { account: 'a', ci: 'r1', name: 'A', sheet: Object.assign(stockSheet(), { level: 5, maxHealth: 100, maxMagicka: 200 }), sheetFrom: 'record', level: 5, sent: [], send() {}, roomKey: 'dungeon:m131233', close() {}, shadow: { anchored: true, motor: { pos: [f.ai.feet[0] + 1, f.ai.feet[1], f.ai.feet[2]], height: 1.8, eye: [0, 0, 0] } } };
+  foes.vitals.join(seat, { vt: true, signed: 5 }, 0);
+  const L = seat.vitals;
+  L.pbook = { ...poolBookOf(seat.sheet), blow: { m: 3, refund: 0 } };
+  L.pbookOf = seat.sheet;
+  [L.m.heard, L.m.max, L.m.v, L.m.credit, L.m.at] = [true, 200, 0, 0, 0];
+  f.entity.health = 1000;
+  foes._land(f, seat, 3, 0, { kind: 'melee' });
+  foes._land(f, seat, 3, 0, { kind: 'arrow' });
+  foes._land(f, seat, 3, 0, { kind: 'spell' });
+  assert.equal(L.m.credit, 6, 'a blow and a shaft, never a spell');
+});

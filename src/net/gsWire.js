@@ -964,12 +964,15 @@ export function readGsVit(/** @type {any} */ frame) {
 
 /**
  * A `vit` frame as the client takes it: the server cut its count of this player's health by `c` at word `w`, or
- * called this player dead (`d`). Null for anything malformed.
- * @returns {{ w: number, c: number, d: boolean }|null}
+ * called this player dead (`d`). Under GS_VITALS=all a cut may be of its magicka (`cm`) or its fatigue (`cf`).
+ * Null for anything malformed.
+ * @returns {{ w: number, c: number, d: boolean, cm?: number, cf?: number }|null}
  */
 export function readGsVitDown(/** @type {any} */ frame) {
   if (!frame || !(count(frame.w) && frame.w < VIT_WORD_MAX)) return null;
   if (frame.d != null) return frame.d === 1 && frame.c == null ? { w: frame.w, c: 0, d: true } : null;
+  const cut = (/** @type {unknown} */ n) => n == null || (finite(n) && /** @type {number} */ (n) > 0 && /** @type {number} */ (n) < GS_VIT_MOST);
+  if ((frame.cm != null || frame.cf != null) && cut(frame.c) && cut(frame.cm) && cut(frame.cf)) return { w: frame.w, c: frame.c ?? 0, d: false, cm: frame.cm ?? 0, cf: frame.cf ?? 0 };
   return finite(frame.c) && frame.c > 0 && frame.c < GS_VIT_MOST ? { w: frame.w, c: frame.c, d: false } : null;
 }
 

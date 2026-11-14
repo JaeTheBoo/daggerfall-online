@@ -128,6 +128,8 @@ function goOn(/** @type {any} */ vitals, /** @type {any} */ seat, /** @type {any
     const c = v[which];
     if (!c) continue;
     Object.assign(L[which], { v: c.v, max: c.max, heard: c.heard === true, credit: c.credit, creditAt: here(c.creditAt), at: nowMs - away, pre: 0, preAt: -Infinity });
+    // the record's round gifts run through the time between, as its page's rounds do (poolCount.js)
+    L[which].round = vitals._poolBook(L, seat).round[which];
     vitals._poolAccrue(L[which], which, nowMs);
   }
   if (!L.dead && L.hp <= 0) vitals._lethal(L, nowMs);

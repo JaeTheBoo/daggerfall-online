@@ -67,8 +67,11 @@ test('vitals: the dungeon table stands on the numbers it names, and GS_VITALS en
   assert.equal((100 * VIT_PVE.hpRegen) / VITAL_WHOLE, 0.1, 'a tenth of a point a second at 100 health: all a client that keeps no blow off ignores, past its bank');
   assert.equal(VIT_PVE.bank, 0.25);
   assert.ok(1000 / GS_VIT_REPORT_MS < VIT_REPORT_HZ, 'the server takes every report an honest client sends');
-  assert.deepEqual(VITALS_MODES, ['measure', 'enforce']);
-  assert.deepEqual([vitalsFromEnv(undefined), vitalsFromEnv(''), vitalsFromEnv('measure'), vitalsFromEnv('enforce')], ['enforce', 'enforce', 'measure', 'enforce']);
+  assert.deepEqual(VITALS_MODES, ['measure', 'enforce', 'all']);
+  assert.deepEqual([vitalsFromEnv(undefined), vitalsFromEnv(''), vitalsFromEnv('measure'), vitalsFromEnv('enforce'), vitalsFromEnv('all')], ['enforce', 'enforce', 'measure', 'enforce', 'all']);
+  // `all` enforces health and cuts the pools; enforce alone leaves them logged
+  assert.deepEqual([new RoomVitals({}, { mode: 'all' }).enforce, new RoomVitals({}, { mode: 'all' }).cutPools, new RoomVitals({}, { mode: 'enforce' }).cutPools], [true, true, false]);
+  assert.equal(new RoomVitals({}, { mode: 'all', rise: 'refuse' }).refuseRise, true, 'and refuses a rise with no reason as enforce does');
   assert.throws(() => vitalsFromEnv('1'), /GS_VITALS must be one of measure, enforce/, 'anything else stops the start');
   // the server's start hands every room its mode; a room built bare, as the tests build one, only measures
   assert.equal(new RoomVitals({}).enforce, false, 'a room measures unless told');

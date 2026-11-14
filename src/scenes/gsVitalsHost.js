@@ -171,6 +171,9 @@ export function createGsVitalsHost(modes, { live, send, entity, now = () => perf
       w = Math.max(w, down.w);
       if (down.d) return forcePlayerDeath(entity);
       if (!(entity.health > 0)) return false;
+      // the server's count of magicka and fatigue (GS_VITALS=all): what it could not account for comes off, never below none
+      if (down.cm > 0) entity.magicka = Math.max(0, (entity.magicka ?? 0) - down.cm);
+      if (down.cf > 0) entity.fatigue = Math.max(0, (entity.fatigue ?? 0) - down.cf);
       entity.health = Math.max(1, entity.health - down.c);
       surfacePlayer();
       return true;

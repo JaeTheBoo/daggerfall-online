@@ -494,6 +494,10 @@ export class PlayBot {
     }
     this.cuts.push({ at: now, c: down.c, health: this.entity.health, alive: this.alive });
     if (this.entity.health > 0) this.entity.health = Math.max(1, this.entity.health - down.c);
+    // a cut of magicka or fatigue (GS_VITALS=all), as the vitals host applies it
+    if (down.cm || down.cf) Object.assign(this.cuts.at(-1), { cm: down.cm, cf: down.cf });
+    if (this.entity.health > 0 && down.cm > 0) this.entity.magicka = Math.max(0, this.entity.magicka - down.cm);
+    if (this.entity.health > 0 && down.cf > 0) this.entity.fatigue = Math.max(0, this.entity.fatigue - down.cf);
   }
 
   _gain(frame, now) {
