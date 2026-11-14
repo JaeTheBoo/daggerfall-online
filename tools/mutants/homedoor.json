@@ -292,8 +292,8 @@
   {
     "name": "HOMEDOOR-config-measures-unsaid",
     "file": "infra/beta/betaConfigs.mjs",
-    "old": "betaAccountToml(toml, { door = 'refuse', developers = [] } = {})",
-    "new": "betaAccountToml(toml, { door = 'measure', developers = [] } = {})",
+    "old": "betaAccountToml(toml, { door = 'refuse', developers = [], signIn = 'only' } = {})",
+    "new": "betaAccountToml(toml, { door = 'measure', developers = [], signIn = 'only' } = {})",
     "tests": [
       "test/tooling/betastack_env.test.js"
     ]
@@ -341,6 +341,60 @@
     "new": "  const through = door.filter(() => false);",
     "tests": [
       "test/server/gameserver_cheatbots.test.js"
+    ]
+  },
+  {
+    "name": "SIGNIN-the-config-lets-guests-in-unsaid",
+    "file": "infra/beta/betaConfigs.mjs",
+    "old": "betaAccountToml(toml, { door = 'refuse', developers = [], signIn = 'only' } = {})",
+    "new": "betaAccountToml(toml, { door = 'refuse', developers = [], signIn = 'on' } = {})",
+    "tests": [
+      "test/server/discordlogin.test.js"
+    ]
+  },
+  {
+    "name": "SIGNIN-any-word-is-a-mode",
+    "file": "infra/beta/betaConfigs.mjs",
+    "old": "  if (!BETA_SIGN_IN_MODES.includes(signIn)) throw new Error(`DISCORD_LOGIN is ${BETA_SIGN_IN_MODES.join(' or ')}, not ${signIn}`);\n",
+    "new": "",
+    "tests": [
+      "test/server/discordlogin.test.js"
+    ]
+  },
+  {
+    "name": "SIGNIN-the-config-writes-only-whatever-is-said",
+    "file": "infra/beta/betaConfigs.mjs",
+    "old": "...betaDiscordVars(BETA_DISCORD, signIn)].join('\\n'));",
+    "new": "...betaDiscordVars(BETA_DISCORD)].join('\\n'));",
+    "tests": [
+      "test/server/discordlogin.test.js"
+    ]
+  },
+  {
+    "name": "SIGNIN-the-lines-say-only-whatever-the-mode",
+    "file": "infra/beta/betaConfigs.mjs",
+    "old": "  return [`DISCORD_LOGIN = \"${mode}\"`,",
+    "new": "  return ['DISCORD_LOGIN = \"only\"',",
+    "tests": [
+      "test/server/discordlogin.test.js"
+    ]
+  },
+  {
+    "name": "SIGNIN-the-stack-lets-guests-in-unsaid",
+    "file": "infra/beta/vault-stack.sh",
+    "old": "DISCORD_LOGIN=${DISCORD_LOGIN:-only}\n",
+    "new": "DISCORD_LOGIN=${DISCORD_LOGIN:-on}\n",
+    "tests": [
+      "test/tooling/betastack_env.test.js"
+    ]
+  },
+  {
+    "name": "SIGNIN-the-step-is-not-handed-the-mode",
+    "file": "infra/beta/vault-stack.sh",
+    "old": " DISCORD_LOGIN=\"$DISCORD_LOGIN\" bash -euo pipefail <<'AS_DFO'\n",
+    "new": " bash -euo pipefail <<'AS_DFO'\n",
+    "tests": [
+      "test/tooling/betastack_env.test.js"
     ]
   }
 ]
