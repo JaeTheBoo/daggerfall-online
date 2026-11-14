@@ -3644,7 +3644,14 @@
   ]
  },
  "cast": {
-  "3a14bdcde2af": []
+  "3a14bdcde2af": [
+   "casual_dress_drape",
+   "formal_cloak_hooded_plated_skirted",
+   "formal_eodoric",
+   "plain_robes",
+   "strapless_dress",
+   "wrap_drape"
+  ]
  },
  "charm": {
   "0cc864e4da90": [
@@ -4543,7 +4550,11 @@
  },
  "crouch": {},
  "crouch_idle": {
-  "3bc6cf8d38e3": [],
+  "3bc6cf8d38e3": [
+   "casual_dress_drape",
+   "formal_cloak_hooded_plated_skirted",
+   "wrap_drape"
+  ],
   "b7c211ab252a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4597,7 +4608,6 @@
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
-   "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
@@ -4684,7 +4694,6 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
-   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -5068,7 +5077,6 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
-   "wrap_drape",
    "wrap_plated"
   ]
  },
@@ -5126,7 +5134,6 @@
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
-   "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
@@ -5213,7 +5220,6 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
-   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -5597,10 +5603,13 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
-   "wrap_drape",
    "wrap_plated"
   ],
-  "dc5e78406fe3": []
+  "dc5e78406fe3": [
+   "casual_dress_drape",
+   "formal_cloak_hooded_plated_skirted",
+   "wrap_drape"
+  ]
  },
  "dance": {
   "b873871fa881": [
