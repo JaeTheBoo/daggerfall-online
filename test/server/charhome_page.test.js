@@ -742,10 +742,27 @@ test("the home's ready names the service's last move, read again when an act giv
 
 test('skills:server: the page holds every skill slot as the ready and each answer say it, and lets go once an answer does not (mutants: the ready unread; an answer unread)', async (t) => {
   t.after(() => holdAllSkills(false));
-  const { env, player, boot } = await stood();
+  const { env, player, boot, homeFor } = await stood();
   env.OWN_MODE = 'skills:server';
   const a = await player('Aldric', freshSave({ name: 'Aldric' }));
-  const { s } = await boot(a);
+  // the page's list starts each frame opposite to what it says, as a page on its own machine would hold it: the home
+  // here shares the page's module, and its own read of the mode would otherwise set the list for it
+  const at = homeFor(a.character);
+  const Page = at.WS;
+  at.WS = class extends Page {
+    /** @param {any} fn */
+    set onmessage(fn) {
+      this._on = fn;
+    }
+    get onmessage() {
+      return (/** @type {any} */ e) => {
+        const f = JSON.parse(e.data);
+        if (f.t === 'ready' || f.t === 'ckd') holdAllSkills(f.ss !== 1);
+        this._on?.(e);
+      };
+    }
+  };
+  const { s } = await boot(a, at);
   assert.equal(skillsAllHeld(), true, 'the ready said it');
   holdAllSkills(false);
   assert.equal((await s.checkpoint(JSON.stringify(freshSave({ name: 'Aldric' })))).ok, true);
