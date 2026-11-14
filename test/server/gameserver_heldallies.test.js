@@ -17,6 +17,7 @@ import { wearAllyTeam, allyLevelOf } from '../../src/systems/dungeon/foeMarks.js
 import { bossTraitMask } from '../../src/systems/bossTraits.js';
 import { foeFighters } from '../../src/systems/party/partyScale.js';
 import { LED_NUMBERS } from '../../src/systems/ledDoor.js';
+import { openSeatEvents } from '../../game-server/src/seatEvents.js';
 import { caster, castOf, HOLD } from './spellRoom.mjs';
 
 const ARENA2 = process.env.ARENA2_PATH;
@@ -319,6 +320,8 @@ test('held allies: a bow foe’s shaft its page saw meet a held foe is rolled on
   assert.deepEqual(foes.swing(seat, { i: archer.i, at: rat.i, shaft: true }, 5000), { t: 'maul', i: archer.i, at: rat.i, d: 0, far: 1 });
   rat.ai.feet.splice(0, 3, archer.ai.feet[0] + HELD_SHAFT_M - 1, HERE[1], HERE[2]);
   assert.equal(foes.swing(seat, { i: archer.i, at: rat.i, shaft: true }, 6000).d, 6);
+  // a shaft meets no copy of the foe that loosed it
+  assert.equal(foes.swing(seat, { i: archer.i, at: archer.i, shaft: true }, 6500), null);
   // a foe with no bow looses none
   assert.equal(foes.swing(seat, { i: rat.i, at: archer.i, shaft: true }, 7000), null);
   assert.equal(landed.filter((how) => how.kind === 'melee').length, 0);
@@ -343,4 +346,34 @@ test('held allies: a town’s defender is a watchman on his asker’s side: the 
   // turned back by a crime, his page asks for him again as the watch: a foe of the watch's own side
   const watch = await foes.askStand(seat, ask(LED_NUMBERS + 1, beside(2), { t: WATCHMAN }), 3000).stood;
   assert.deepEqual([heldAlly(watch), heldSide(watch)], [false, 'CityWatch']);
+});
+
+test('held allies: an ally followed over a cell’s edge stands again as an ally at the health it had, and only for an ask that names it one', { skip }, async () => {
+  const store = new Map();
+  const realm = (account) => {
+    const seat = Object.assign(seatAt(HERE, account), { ci: 'r0123456789abcdef0123' });
+    openSeatEvents(seat, () => {}, store);
+    return seat;
+  };
+  const first = await room();
+  const seat = realm('acct-1');
+  const ally = await first.askStand(seat, ask(4, beside(0), { ally: true, level: 3 }), 1000).stood;
+  const rat = await first.askStand(seat, ask(5, beside(1)), 1000).stood;
+  const whole = ally.entity.maxHealth;
+  ally.entity.health = 2;
+  rat.entity.health = 1;
+  assert.equal(first.ledLeft(seat, true), 2);
+  const next = await room();
+  const there = realm('acct-1');
+  // the same ask finds the ally it carried: on its asker's side, at its maker's level, at the health it had
+  const again = await next.askStand(there, ask(4, beside(0), { ally: true, level: 3 }), 1000).stood;
+  assert.deepEqual([again.entity.health, again.entity.maxHealth, heldAlly(again), again.rec.allyLevel], [2, whole, true, 3]);
+  // a foe carried under a number is no ally for an ask that calls it one: a new ally stands whole in its place
+  const turned = await next.askStand(there, ask(5, beside(1), { ally: true }), 1000).stood;
+  assert.deepEqual([turned.entity.health === turned.entity.maxHealth, heldAlly(turned)], [true, true]);
+  // and an ally carried is no foe for an ask that names none
+  next.ledLeft(there, true);
+  const third = await room();
+  const plain = await third.askStand(realm('acct-1'), ask(4, beside(0)), 1000).stood;
+  assert.deepEqual([plain.entity.health === plain.entity.maxHealth, heldAlly(plain)], [true, false]);
 });
