@@ -227,6 +227,11 @@ loop has started and said so. An ask that Caddy hands on from the world names it
 any other path. After a restart `beta-stack.sh` waits up to two minutes for a 200 and prints the answer. A stack
 whose workers are not all up by then fails loudly, with exit 1.
 
+**A stop loses no seat's last word** (`gameServer.js` `close`, `pool.js` `close`). On SIGTERM the main thread closes
+every socket, then asks each room worker to drain: it reads the leaves those closes posted and hands back the uses,
+grants, keeps and lines they owe before it is ended. A worker that does not answer within `DRAIN_WAIT_MS`, 3 s, is
+ended as it stands. Then the feeds send what they hold. The beta's unit gives the stop 30 s (`TimeoutStopSec`).
+
 **The judge of the realm acts** runs on threads of its own beside the room workers, when `GS_JUDGE_KEY` is set:
 `GS_JUDGE_WORKERS` of them, 2 unless set (`Server-Character.md`, The judge).
 

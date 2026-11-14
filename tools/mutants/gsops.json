@@ -238,5 +238,32 @@
     "tests": [
       "test/server/gameserver_health.test.js"
     ]
+  },
+  {
+    "name": "OPS-9-a-stop-ends-the-workers-at-once",
+    "file": "game-server/src/pool.js",
+    "old": "      await Promise.all(slots.map(drain));",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_stop.test.js"
+    ]
+  },
+  {
+    "name": "OPS-9-a-drain-waits-for-nothing",
+    "file": "game-server/src/roomWorker.js",
+    "old": "      else if (kind === DRAIN) drained();",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_stop.test.js"
+    ]
+  },
+  {
+    "name": "OPS-9-a-drain-waits-for-ever",
+    "file": "game-server/src/pool.js",
+    "old": "      const timer = setTimeout(resolve, drainMs);",
+    "new": "      const timer = null;",
+    "tests": [
+      "test/server/gameserver_stop.test.js"
+    ]
   }
 ]

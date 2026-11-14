@@ -11,7 +11,7 @@ import { levelSourceFor } from './levels.js';
 import { createSeatSource } from './character.js';
 import { seatPlayer, seatFrame, seatLeave } from './seats.js';
 import { carryJoin, carryLeave } from './seatEvents.js';
-import { JOIN, FRAME, LEAVE, LAG, REREAD, PUPIL_LOST, SENT, LOG_LINES_PER_S } from './pool.js';
+import { JOIN, FRAME, LEAVE, LAG, REREAD, PUPIL_LOST, DRAIN, SENT, LOG_LINES_PER_S } from './pool.js';
 import { rereadSeat } from './seatReread.js';
 import { noteLag } from './seatLag.js';
 import { ThreadFeel } from './seatFeel.js';
@@ -161,6 +161,12 @@ function leave(id) {
   soon();
 }
 
+/** The stop's ask: what the entries before it owe goes back at once, and the main thread is told it may end this thread. */
+function drained() {
+  flush();
+  parentPort.postMessage({ q: [], logs: [], drained: 1 });
+}
+
 const ENTRY_NAMES = { [JOIN]: 'join', [FRAME]: 'frame', [LEAVE]: 'leave', [LAG]: 'lag', [REREAD]: 'reread', [PUPIL_LOST]: 'pupil' };
 
 parentPort.on('message', (q) => {
@@ -177,6 +183,7 @@ parentPort.on('message', (q) => {
       else if (kind === LAG) noteLag(seats.get(id), q[i + 2]);
       else if (kind === REREAD) rereadSeat(seats.get(id), q[i + 2], { seatOf, clock });
       else if (kind === PUPIL_LOST) pupilLost(seats.get(id));
+      else if (kind === DRAIN) drained();
     } catch (e) {
       fault(ENTRY_NAMES[kind] ?? 'entry', `seat ${id}'s ${ENTRY_NAMES[kind] ?? 'entry'}`, e);
     }

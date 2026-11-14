@@ -288,6 +288,8 @@ Environment=GS_FEED_DIR=$BETA/state/gs-feed
 ExecStart=/usr/local/bin/node game-server/src/gameServer.js
 Restart=always
 RestartSec=3
+# a stop drains each room worker (pool.js DRAIN_WAIT_MS) and the feeds (grantFeed.js FEED_DRAIN_MS) in seconds
+TimeoutStopSec=30
 LimitNOFILE=200000
 
 [Install]
