@@ -943,6 +943,12 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   lantern's make (`lanternpics.py`) on an iron bail with a wooden grip; the fist closes on the grip and the lantern
   hangs plumb from it. The candle's flame leans and reaches its own way each frame, and the panes and hand brighten
   or dim with it. The hand holds still.
+- **The crossbow at a run.** `specs/CROSSBOW.json` forges the owner's crossbow carried low across the chest
+  (`tools/sprite-forge/fpcrossbow.py`): six frames of a stride, swayed as the Thunderlock's carry. Each metal is its own
+  model in its own colours, never dyed: its wood matte, its metal lit by the lamps (`dress`). The right fist closes on
+  the tiller behind the lock; the left hand lies open under the stock behind the prod. Its layers are each metal's
+  crossbow (`_CrossbowIron`) and the hands in each set. `tools/gunStrips.mjs` lays a metal's strip in the bare glove
+  (`public/art/crossbow/crossbow-<metal>-sprint.png`).
 - **The shields.** `specs/SHIELD.json` forges Shield Widget's four kinds (TEXTURE.112360 to 112363), their five frames
   each, raised to lowered (`tools/sprite-forge/fpshield.py`). The back of the hand and the forearm lie against the
   shield; the curled fingers face the eye. An arm shield's inside is a plane behind the arm: a strap over the forearm
@@ -1455,6 +1461,11 @@ python -I tools/sprite-forge/fpheldfit.py --spec tools/sprite-forge/specs/SHIELD
 python -I tools/sprite-forge/fpheldfit.py --spec tools/sprite-forge/specs/SHIELD.json --records 1 --upright
 python -I tools/sprite-forge/fpheldforge.py --spec tools/sprite-forge/specs/SHIELD.json \
   --out public/art/studio/forge/held --objects
+python -I tools/sprite-forge/fpcrossbow.py --spec tools/sprite-forge/specs/CROSSBOW.json
+python -I tools/sprite-forge/fpcrossbow.py --spec tools/sprite-forge/specs/CROSSBOW.json --grade
+python -I tools/sprite-forge/fpheldforge.py --spec tools/sprite-forge/specs/CROSSBOW.json \
+  --out public/art/studio/forge/held --objects
+node tools/gunStrips.mjs
 ```
 
 A shield's layers are rendered in every make; `--layers ShieldDaedric,HandsIron` renders only the layers it names.

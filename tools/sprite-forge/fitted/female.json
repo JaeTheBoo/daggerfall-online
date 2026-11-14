@@ -2257,6 +2257,9 @@
    "wrap_plated"
   ]
  },
+ "bracerun": {
+  "ee813d5095cc": []
+ },
  "braceshot": {
   "e87747f68c34": [
    "anticlere_surcoat",
@@ -8558,6 +8561,9 @@
    "wrap_drape",
    "wrap_plated"
   ]
+ },
+ "gunrun": {
+  "dae74c99e4c9": []
  },
  "gunshot": {
   "b4bc1bf069fc": [
@@ -16522,6 +16528,9 @@
    "wrap_drape",
    "wrap_plated"
   ]
+ },
+ "pistolrun": {
+  "c8cb06555b83": []
  },
  "pistolshot": {
   "6fc7b2d3b303": [

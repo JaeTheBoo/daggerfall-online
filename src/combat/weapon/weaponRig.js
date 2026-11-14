@@ -1050,7 +1050,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
     if (!cache.has(atlas)) {
       cache.set(atlas, null);
       (isCrossbowType(type)
-        ? loadCrossbowArt(renderer, { material: item?.material ?? 1, magic: type === WEAPON_TYPES.Crossbow_Magic })   // its metal's own strip, undyed
+        ? loadCrossbowArt(renderer, { material: item?.material ?? 1, magic: type === WEAPON_TYPES.Crossbow_Magic, hand, handDye: gauntlets?.dye ?? null, palette })   // its metal's own strip, undyed; the carry's hands in the gauntlets worn
         : isPistoletType(type)
         ? loadPistoletArt(renderer, { magic: type === WEAPON_TYPES.Pistolet_Magic, gilded, hand, handDye: gauntlets?.dye ?? null, palette })   // PISTOLET: its own strip, the hand in the gauntlets worn
         : thunderlock

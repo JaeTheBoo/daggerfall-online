@@ -30,6 +30,10 @@ everything else is rendered from the owner's `Crossbows.blend`.
   with the crossbow farther off and to the side: about two thirds of one alone's size. Each hand plays its own cycle.
   Through every frame the right crossbow stays right of the middle and the left one is its mirror, so the two never
   meet. A crossbow beside a blade draws the pair's art too.
+- **At a run** (`src/combat/crossbowSprint.js`), with the forge's art on: one crossbow is carried low across the
+  chest in both hands, as the Thunderlock is (`gun/gunSprint.js`), a six-frame stride on the head bob's clock. The
+  hands wear the gauntlets worn. Without the studio's layers the metal's strip in the bare glove stands
+  (`crossbow-<metal>-sprint.png`). A pair keeps its own frames.
 - **The sounds** are Daggerfall's own: the bow's loose for the shot, the bow's equip as the prod is spanned, a short
   blade's equip as the bolt is laid. Drawn, it sounds as a bow.
 - **The bolts.** A shot spends a bolt (`ammoTemplateFor`). A bolt that strikes a foe lodges in its pack as an arrow

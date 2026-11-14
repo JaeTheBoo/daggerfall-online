@@ -147,10 +147,11 @@ export function mountedAnims(body, looks = LOOKS) {
 export const AT_REST = Object.freeze({ walk: 'walk_bow', idle: 'idle_bow', hurt: 'hurt_bow', walk_staff: 'walk_bow',
   idle_staff: 'idle_bow', hurt_staff: 'hurt_bow', parry: 'parry_bow', warcry: 'warcry_bow', breathe: 'breathe_bow' });
 /** Where a look's own bow is in hand outside the bow's frames: at rest, and let fall as any weapon is. */
-const BOW_HELD = new Set([...Object.values(AT_REST), 'death', 'fallen']);
+const BOW_HELD = new Set([...Object.values(AT_REST), 'death', 'fallen', 'gunrun']);   // a crossbow's sprint too
 
 /** The layer a look holds in its hand in `anim`: the instrument in its playing, the bow in the bow's frames (a look's
- *  own bow at rest and in its fall too, where the body draws it there), else its staff or its weapon. */
+ *  own bow at rest, in its fall and a crossbow in its sprint, where the body draws it there), else its staff or its
+ *  weapon. */
 export function heldLayerOf(look, anim, looks = LOOKS) {
   const instrument = playingLayerOf(anim);
   if (instrument) return instrument;

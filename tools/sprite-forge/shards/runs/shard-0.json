@@ -1,0 +1,416 @@
+{
+ "runs": [
+  {
+   "body": "female",
+   "set": "hair",
+   "material": null,
+   "layers": [
+    "hair_long",
+    "hair_tails"
+   ],
+   "anims": [
+    "bracerun",
+    "gunrun",
+    "pistolrun"
+   ],
+   "cost": 480.0
+  },
+  {
+   "body": "female",
+   "set": "wardrobe",
+   "material": null,
+   "layers": [
+    "brassiere",
+    "casual_cloak_hooded_skirted",
+    "evening_gown_drape",
+    "formal_cloak_hooded_skirted",
+    "long_skirt_drape",
+    "long_skirt_slit",
+    "mage_loincloth",
+    "mage_loincloth_drape",
+    "priest_robes",
+    "sash",
+    "toga_drape"
+   ],
+   "anims": [
+    "bracerun",
+    "gunrun",
+    "pistolrun"
+   ],
+   "cost": 1575.0
+  },
+  {
+   "body": "male",
+   "set": "wardrobe",
+   "material": null,
+   "layers": [
+    "casual_cloak_drape",
+    "casual_pants",
+    "champion_straps",
+    "eodoric_drape",
+    "formal_cloak_drape",
+    "formal_tunic_drape",
+    "loincloth",
+    "mage_robes",
+    "plain_robes_drape",
+    "shirt_long_v",
+    "strapless_dress_drape"
+   ],
+   "anims": [
+    "bracerun",
+    "gunrun",
+    "pistolrun"
+   ],
+   "cost": 1575.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Dwarven",
+   "layers": [
+    "boots_dwarven"
+   ],
+   "anims": [
+    "bracerun",
+    "gunrun",
+    "pistolrun"
+   ],
+   "cost": 27.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Elven",
+   "layers": [
+    "cuirass_elven"
+   ],
+   "anims": [
+    "bracerun",
+    "gunrun",
+    "pistolrun"
+   ],
+   "cost": 27.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Fighters",
+   "layers": [
+    "boots_fighters"
+   ],
+   "anims": [
+    "bracerun",
+    "gunrun",
+    "pistolrun"
+   ],
+   "cost": 27.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Knights",
+   "layers": [
+    "cuirass_knights"
+   ],
+   "anims": [
+    "bracerun",
+    "gunrun",
+    "pistolrun"
+   ],
+   "cost": 27.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Leather",
+   "layers": [
+    "boots_leather"
+   ],
+   "anims": [
+    "bracerun",
+    "gunrun",
+    "pistolrun"
+   ],
+   "cost": 27.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Mithril",
+   "layers": [
+    "cuirass_mithril"
+   ],
+   "anims": [
+    "bracerun",
+    "gunrun",
+    "pistolrun"
+   ],
+   "cost": 27.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Orcish",
+   "layers": [
+    "boots_orcish"
+   ],
+   "anims": [
+    "bracerun",
+    "gunrun",
+    "pistolrun"
+   ],
+   "cost": 27.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Steel",
+   "layers": [
+    "cuirass_steel"
+   ],
+   "anims": [
+    "bracerun",
+    "gunrun",
+    "pistolrun"
+   ],
+   "cost": 27.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Thieves",
+   "layers": [
+    "boots_thieves"
+   ],
+   "anims": [
+    "bracerun",
+    "gunrun",
+    "pistolrun"
+   ],
+   "cost": 27.0
+  },
+  {
+   "body": "female",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "back_plate",
+    "crossbow_dwarven",
+    "hood",
+    "sheath_bow_short_steel",
+    "sheath_crossbow_silver",
+    "sheath_crossbow_steel_kite",
+    "sheath_dagger_mithril_l",
+    "sheath_dagger_orcish",
+    "sheath_pistolet_l",
+    "sheath_staff_daedric",
+    "sheath_thunderlock",
+    "slung_shield_buckler_daedric",
+    "slung_shield_kite_plain",
+    "slung_shield_round_dwarven",
+    "slung_shield_tower_adamantium"
+   ],
+   "anims": [
+    "bracerun",
+    "gunrun",
+    "pistolrun"
+   ],
+   "cost": 369.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Brotherhood",
+   "layers": [
+    "pauldrons_brotherhood"
+   ],
+   "anims": [
+    "bracerun",
+    "gunrun",
+    "pistolrun"
+   ],
+   "cost": 27.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Chain",
+   "layers": [
+    "face_chain"
+   ],
+   "anims": [
+    "bracerun",
+    "gunrun",
+    "pistolrun"
+   ],
+   "cost": 27.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Dwarven",
+   "layers": [
+    "gauntlets_dwarven"
+   ],
+   "anims": [
+    "bracerun",
+    "gunrun",
+    "pistolrun"
+   ],
+   "cost": 27.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Ebony",
+   "layers": [
+    "face_ebony"
+   ],
+   "anims": [
+    "bracerun",
+    "gunrun",
+    "pistolrun"
+   ],
+   "cost": 27.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Fighters",
+   "layers": [
+    "gauntlets_fighters"
+   ],
+   "anims": [
+    "bracerun",
+    "gunrun",
+    "pistolrun"
+   ],
+   "cost": 27.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Iron",
+   "layers": [
+    "face_iron"
+   ],
+   "anims": [
+    "bracerun",
+    "gunrun",
+    "pistolrun"
+   ],
+   "cost": 27.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Leather",
+   "layers": [
+    "gauntlets_leather"
+   ],
+   "anims": [
+    "bracerun",
+    "gunrun",
+    "pistolrun"
+   ],
+   "cost": 27.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Mages",
+   "layers": [
+    "face_mages"
+   ],
+   "anims": [
+    "bracerun",
+    "gunrun",
+    "pistolrun"
+   ],
+   "cost": 27.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Orcish",
+   "layers": [
+    "gauntlets_orcish"
+   ],
+   "anims": [
+    "bracerun",
+    "gunrun",
+    "pistolrun"
+   ],
+   "cost": 27.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Silver",
+   "layers": [
+    "face_silver"
+   ],
+   "anims": [
+    "bracerun",
+    "gunrun",
+    "pistolrun"
+   ],
+   "cost": 27.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Thieves",
+   "layers": [
+    "gauntlets_thieves"
+   ],
+   "anims": [
+    "bracerun",
+    "gunrun",
+    "pistolrun"
+   ],
+   "cost": 27.0
+  },
+  {
+   "body": "male",
+   "set": "beast",
+   "material": null,
+   "layers": [
+    "face_hooded_argonian"
+   ],
+   "anims": [
+    "bracerun",
+    "gunrun",
+    "pistolrun"
+   ],
+   "cost": 27.0
+  },
+  {
+   "body": "male",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "crossbow_dwarven",
+    "helm",
+    "sheath_bow_long_daedric",
+    "sheath_crossbow_dwarven_round",
+    "sheath_crossbow_iron",
+    "sheath_dagger_adamantium",
+    "sheath_dagger_daedric_l",
+    "sheath_dagger_elven_l",
+    "sheath_pistolet",
+    "sheath_staff_ebony",
+    "slung_shield_buckler_ebony",
+    "slung_shield_kite_daedric",
+    "slung_shield_round_silver",
+    "slung_shield_tower_dwarven"
+   ],
+   "anims": [
+    "bracerun",
+    "gunrun",
+    "pistolrun"
+   ],
+   "cost": 342.0
+  }
+ ]
+}

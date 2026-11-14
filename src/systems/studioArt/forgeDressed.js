@@ -19,7 +19,7 @@ import { DRESSED_ARCHIVE, DRESSED_KEPT, FORGE_MOVES, FORGE_MOVES_SCALE, isDresse
 import { forgeGunLayerOf, forgeGunHoldOf, gunLook, offAnims } from './forgeGuns.js';
 import { addForgeArchive } from './forgePoints.js';
 import { releaseVendorArchive } from '../textureReplacement.js';
-import { isBodyMove, bodyMovePlays } from './forgeBodyMoves.js';
+import { isBodyMove, bodyMovePlays, bodyMoveDrawn } from './forgeBodyMoves.js';
 
 /** The kinds held as a blade: drawn as the sword is, swung as the sword swings. */
 const BLADES = new Set(['dagger', 'sword', 'greatsword']);
@@ -123,8 +123,9 @@ const RUN_VIEWS = 5;
 export function foeRunLook(look, listed, looks = LOOKS) {
   if (!look || look.own.length !== FORGE_MOVES.run || heldLayerOf(look, 'run', looks) == null ||
     !bodyMovePlays(look, 'run', false, listed, looks)) return look;
-  const frames = looks.bodies[look.body].anims.run.frames;
-  return { ...look, own: [...look.own, ...Array.from({ length: RUN_VIEWS }, (_, view) => ({ anim: 'run', view, frames }))] };
+  const anim = bodyMoveDrawn(look, 'run', false), frames = looks.bodies[look.body].anims[anim].frames;
+  const playedAs = anim !== 'run' ? { as: 'run' } : {};
+  return { ...look, own: [...look.own, ...Array.from({ length: RUN_VIEWS }, (_, view) => ({ anim, view, frames, ...playedAs }))] };
 }
 
 /**

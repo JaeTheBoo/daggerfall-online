@@ -17,8 +17,13 @@ export const GUN_MOVES = Object.freeze({
 });
 
 /** Each move's keyed frames (gunplay.py `GUNPLAY`). */
-export const GUN_MOVE_FRAMES = Object.freeze({ gunready: 1, gunwalk: 4, gunshot: 6, gunreload: 4, pistolready: 1,
-  pistolwalk: 4, pistolshot: 6, pistolreload: 4, braceready: 1, bracewalk: 4, braceshot: 6 });
+export const GUN_MOVE_FRAMES = Object.freeze({ gunready: 1, gunwalk: 4, gunshot: 6, gunreload: 4, gunrun: 4,
+  pistolready: 1, pistolwalk: 4, pistolshot: 6, pistolreload: 4, pistolrun: 4, braceready: 1, bracewalk: 4, braceshot: 6,
+  bracerun: 4 });
+/** The sprint each hold draws for the body's run, the gun carried as it is held ready (gunplay.py `RUNS`); a crossbow
+ *  is carried as the Thunderlock is. */
+export const GUN_RUNS = Object.freeze({ rifle: 'gunrun', pistol: 'pistolrun', brace: 'bracerun' });
+export const CROSSBOW_RUN = GUN_RUNS.rifle;
 
 /** The views a forge move is drawn from, front to back. */
 const VIEWS = 5;

@@ -1,0 +1,47 @@
+[
+  {
+    "name": "CBSPRINT-the-carry-with-the-art-off",
+    "file": "src/combat/crossbowArt.js",
+    "old": "  one.sprint = forge\n",
+    "new": "  one.sprint = true\n",
+    "tests": [
+      "test/combat/crossbowsprint.test.js"
+    ]
+  },
+  {
+    "name": "CBSPRINT-the-gun-s-record",
+    "file": "src/combat/crossbowSprint.js",
+    "old": "    record: spec.record,\n",
+    "new": "    record: 1,\n",
+    "tests": [
+      "test/combat/crossbowsprint.test.js"
+    ]
+  },
+  {
+    "name": "CBSPRINT-the-hands-unasked",
+    "file": "src/combat/crossbowSprint.js",
+    "old": "  let strip = await forgeHeldStrip(spec.archive, crossbowSprintLayer(material), spec, {\n    hand,\n",
+    "new": "  let strip = await forgeHeldStrip(spec.archive, crossbowSprintLayer(material), spec, {\n",
+    "tests": [
+      "test/combat/crossbowsprint.test.js"
+    ]
+  },
+  {
+    "name": "CBSPRINT-the-archive-unlisted",
+    "file": "src/systems/studioArt/studioArt.js",
+    "old": "|THUNDERLOCK|PISTOLET|CROSSBOW)_",
+    "new": "|THUNDERLOCK|PISTOLET)_",
+    "tests": [
+      "test/combat/crossbowsprint.test.js"
+    ]
+  },
+  {
+    "name": "CBSPRINT-the-rig-s-bare-glove",
+    "file": "src/combat/weapon/weaponRig.js",
+    "old": "magic: type === WEAPON_TYPES.Crossbow_Magic, hand, handDye: gauntlets?.dye ?? null, palette })",
+    "new": "magic: type === WEAPON_TYPES.Crossbow_Magic })",
+    "tests": [
+      "test/combat/crossbowsprint.test.js"
+    ]
+  }
+]

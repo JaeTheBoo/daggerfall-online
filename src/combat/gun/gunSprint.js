@@ -125,11 +125,19 @@ export async function loadGunSprint(
       return null; // no sprint drawn yet: the gun keeps its own hold at a run
     }
   }
+  return sprintOfStrip(renderer, strip, spec, `${kind}:sprint${key}`, tint);
+}
+
+/** A sprint strip cut into its frames and uploaded under `key`, its canvas the anchor, flush in the corner at its own
+ *  size; null when the strip is not the spec's size. Any carried thing's: a gun's, the crossbow's (crossbowSprint.js).
+ * @param {any} renderer @param {any} strip @param {{ frames: number, cellW: number, cellH: number }} spec
+ * @param {string} key @param {((img: any) => any) | null} [tint] */
+export function sprintOfStrip(renderer, strip, spec, key, tint = null) {
   if (!strip?.data || strip.width !== spec.frames * spec.cellW || strip.height !== spec.cellH) return null;
   const frames = Array.from({ length: spec.frames }, (_, i) => {
     const cell = cropImage(strip, stripCellRect(i, /** @type {any} */ (spec)));
     hardenAlpha(cell, 128);
-    return renderer.uploadTexture('img', `${kind}:sprint${key}:${i}`, toScreenOrder(tint ? tint(cell) : cell));
+    return renderer.uploadTexture('img', `${key}:${i}`, toScreenOrder(tint ? tint(cell) : cell));
   });
   const canvas = { x: 0, y: 0, w: spec.cellW, h: spec.cellH };
   return {

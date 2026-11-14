@@ -13,6 +13,8 @@ import { decodePng } from '../systems/textureReplacement.js';
 import { toScreenOrder } from '../formats/color32Order.js';
 import { WEAPON_TYPES, getWeaponAnims } from './fpsWeapon.js';
 import { APP_ROOT } from '../systems/appRoot.js';
+import { forgeArtOn } from '../systems/studioArt/studioArt.js'; // the carry at a run is the forge's, with its art on
+import { loadCrossbowSprint } from './crossbowSprint.js';
 
 /** Cell `i` of a decoded strip, copied out and cut to one bit at `cut`. */
 export function cutCrossbowCell(strip, i, cut = CROSSBOW_FEEL.alphaCut) {
@@ -70,11 +72,23 @@ function crossbowArtOf(renderer, strip, { magic, tip, key }) {
 
 /**
  * Load one metal's crossbow: the Pistolet's answer (crossbowArtOf), with `pair` the same answer for a hand of a pair,
- * or null. A pair strip that will not load leaves `pair` null, and a pair draws the one crossbow's art.
+ * or null. A pair strip that will not load leaves `pair` null, and a pair draws the one crossbow's art. With the
+ * forge's art on (`forge`), one crossbow also carries its `sprint` (crossbowSprint.js), the hands in the gauntlets
+ * worn (`hand`, `handDye`, `palette`, as a gun's are).
  */
 export async function loadCrossbowArt(
   renderer,
-  { material = 1, magic = false, fetch: fetchStrip = null, decode = decodePng } = {},
+  {
+    material = 1,
+    magic = false,
+    fetch: fetchStrip = null,
+    decode = decodePng,
+    forge = forgeArtOn(),
+    hand = null,
+    handDye = null,
+    palette = null,
+    ask = undefined,
+  } = {},
 ) {
   const load = async (file) => {
     const bytes = fetchStrip
@@ -91,6 +105,20 @@ export async function loadCrossbowArt(
   const [strip, pairStrip] = await Promise.all([load(file), load(pairFile).catch(() => null)]);
   const one = crossbowArtOf(renderer, strip, { magic, tip: CROSSBOW_FEEL.boltTip, key: `crossbow:${file}${magic ? ':magic' : ''}` });
   if (!one) return null;
+  const look = `${magic ? ':magic' : ''}${hand ? `:hand${hand}` : ''}`;
+  one.sprint = forge
+    ? await loadCrossbowSprint(renderer, {
+        material,
+        tint: magic ? shimmer : null,
+        key: look,
+        hand,
+        handDye,
+        palette,
+        ask,
+        fetch: fetchStrip,
+        decode,
+      })
+    : null;
   const pair = crossbowArtOf(renderer, pairStrip, { magic, tip: CROSSBOW_FEEL.pairBoltTip, key: `crossbow:${pairFile}${magic ? ':magic' : ''}` });
   return { ...one, pair };
 }

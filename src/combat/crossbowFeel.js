@@ -12,11 +12,13 @@ export const CROSSBOW_SFX = Object.freeze({ fire: SOUND.ArrowShoot, open: SOUND.
  *  a slide never shows where the frame was cut. */
 export const CROSSBOW_STRIP = Object.freeze({ frames: 7, cellW: 282, cellH: 204, frameW: 218, frameH: 156, dir: 'art/crossbow' });
 
-/** The strip's file for a metal, by the material ladder's index (the six it is made in). A pair's strip is its own: the
- *  same cycle and cells, the crossbow rendered farther off and across, so each stays in its own half of the screen. */
 const STRIP_METALS = Object.freeze(['iron', 'steel', 'silver', 'elven', 'dwarven', 'mithril']);
+/** A crossbow's metal by the material ladder's index (the six it is made in): steel for one it was never made in. */
+export const crossbowMetalName = (material) => STRIP_METALS[material] ?? STRIP_METALS[1];
+/** The strip's file for a metal. A pair's strip is its own: the same cycle and cells, the crossbow rendered farther off
+ *  and across, so each stays in its own half of the screen. */
 export const crossbowStripFile = (material, pair = false) =>
-  `${CROSSBOW_STRIP.dir}/crossbow-${STRIP_METALS[material] ?? STRIP_METALS[1]}${pair ? '-pair' : ''}.png`;
+  `${CROSSBOW_STRIP.dir}/crossbow-${crossbowMetalName(material)}${pair ? '-pair' : ''}.png`;
 
 export const CROSSBOW_FEEL = Object.freeze({
   scale: 1, // the owner's frames are drawn at Daggerfall's own scale: a design pixel each

@@ -5,7 +5,7 @@ import '../../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import LOOKS from '../../../src/systems/studioArt/forgeLooks.json' with { type: 'json' };
-import { BODY_MOVES, isBodyMove, bodyMoveHeld, bodyMovePlays, bodyMoveEntries } from '../../../src/systems/studioArt/forgeBodyMoves.js';
+import { BODY_MOVES, isBodyMove, bodyMoveHeld, bodyMovePlays, bodyMoveEntries, bodyMoveDrawn } from '../../../src/systems/studioArt/forgeBodyMoves.js';
 import { forgeLayerPaths, forgeLayerFile, layerPath } from '../../../src/systems/studioArt/forgeLayers.js';
 import { dressedWhole, dressedKey, dressedLook, foeRunLook, _resetDressed } from '../../../src/systems/studioArt/forgeDressed.js';
 import { personDressLook, personMove } from '../../../src/systems/studioArt/forgePersonLook.js';
@@ -107,6 +107,37 @@ test('BM6: a bow has no twin at rest here, so it plays worn alone; a rider plays
   assert.equal(bodyMovePlays(lizard, 'hang', true, listed, looks), true);
   const scaleless = tiny({ body_argonian: ['hang'] });
   assert.equal(bodyMovePlays(lizard, 'hang', true, listedOf(scaleless), scaleless), false, 'never a man\'s body under a beast\'s head');
+});
+
+test('BM6b: held, a gun\'s run is its own sprint and a crossbow\'s the Thunderlock\'s carry, played as the run; put away, the run', () => {
+  const RUNS = ['gunrun', 'pistolrun', 'bracerun'];
+  const looks = tiny();
+  for (const anim of RUNS) looks.bodies.male.anims[anim] = cell(4);
+  Object.assign(looks.bodies.male.layers, { thunderlock: ['idle', 'gunrun'], pistolet: ['idle', 'pistolrun', 'bracerun'],
+    pistolet_l: ['bracerun'], crossbow_steel: ['idle', 'gunrun'], sheath_crossbow_steel: ['idle', ...BODY_MOVES] });
+  for (const layer of ['body', 'shirt', 'sheath_sword']) looks.bodies.male.layers[layer].push(...RUNS);
+  const listed = listedOf(looks);
+  const rifle = { ...PERSON, weapon: 'thunderlock', gun: 'rifle' };
+  const pistol = { ...PERSON, weapon: 'pistolet', gun: 'pistol' };
+  const brace = { ...PERSON, weapon: 'pistolet', off: 'pistolet_l', gun: 'brace' };
+  const crossbow = { ...PERSON, bow: 'crossbow_steel', sheath: { gear: ['shirt', 'sheath_crossbow_steel'], dyes: {} } };
+  for (const [look, anim] of [[rifle, 'gunrun'], [pistol, 'pistolrun'], [brace, 'bracerun'], [crossbow, 'gunrun']]) {
+    assert.equal(bodyMoveDrawn(look, 'run', false), anim, `${anim}: held`);
+    assert.equal(bodyMoveDrawn(look, 'run', true), 'run', `${anim}: put away, the run`);
+    assert.equal(bodyMoveDrawn(look, 'jump', false), 'jump', 'only the run');
+    const own = bodyMoveEntries(look, listed, looks);
+    const held = own.filter((rec) => rec.as === 'run');
+    assert.deepEqual(held.map((rec) => [rec.anim, rec.view, rec.frames, rec.worn]), [0, 1, 2, 3, 4].map((v) => [anim, v, 4, undefined]), `${anim}: five views as the run`);
+    const found = personMove({ ...look, own }, 'run', 2, false);
+    assert.equal(own[found].anim, anim, `${anim}: the run asked finds the sprint`);
+    assert.equal(own[personMove({ ...look, own }, 'run', 2, true)].anim, 'run', `${anim}: put away, the run`);
+  }
+  const unlisted = tiny();
+  for (const anim of RUNS) unlisted.bodies.male.anims[anim] = cell(4);
+  Object.assign(unlisted.bodies.male.layers, { thunderlock: ['idle'] });
+  assert.equal(bodyMovePlays(rifle, 'run', false, listedOf(unlisted), unlisted), false, 'no sprint drawn: no held run');
+  assert.deepEqual(plays(bodyMoveEntries({ ...PERSON, bow: 'bow' }, listed, looks)).filter((p) => p.startsWith('run')), ['run:worn'],
+    'a bow still runs put away alone');
 });
 
 test('BM7: the key moves with the moves a look plays; a class look\'s own list never carries one in', () => {

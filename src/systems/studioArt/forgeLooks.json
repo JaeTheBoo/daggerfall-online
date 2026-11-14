@@ -2194,6 +2194,17 @@
       111
      ]
     },
+    "bracerun": {
+     "cell": [
+      89,
+      105
+     ],
+     "frames": 4,
+     "root": [
+      44,
+      99
+     ]
+    },
     "braceshot": {
      "cell": [
       93,
@@ -2412,6 +2423,17 @@
      "root": [
       33,
       110
+     ]
+    },
+    "gunrun": {
+     "cell": [
+      89,
+      105
+     ],
+     "frames": 4,
+     "root": [
+      44,
+      99
      ]
     },
     "gunshot": {
@@ -2676,6 +2698,17 @@
      "root": [
       31,
       111
+     ]
+    },
+    "pistolrun": {
+     "cell": [
+      89,
+      105
+     ],
+     "frames": 4,
+     "root": [
+      44,
+      99
      ]
     },
     "pistolshot": {
@@ -57315,6 +57348,146 @@
       ]
      }
     },
+    "horse_automaton": {
+     "horsegallop": {
+      "cell": [
+       173,
+       156
+      ],
+      "frames": 8,
+      "root": [
+       99,
+       156
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       150,
+       154
+      ],
+      "frames": 1,
+      "root": [
+       96,
+       155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       163,
+       157
+      ],
+      "frames": 8,
+      "root": [
+       97,
+       156
+      ]
+     }
+    },
+    "horse_dawnfire": {
+     "horsegallop": {
+      "cell": [
+       176,
+       157
+      ],
+      "frames": 8,
+      "root": [
+       94,
+       156
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       166,
+       155
+      ],
+      "frames": 1,
+      "root": [
+       90,
+       155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       174,
+       158
+      ],
+      "frames": 8,
+      "root": [
+       90,
+       156
+      ]
+     }
+    },
+    "horse_spectral": {
+     "horsegallop": {
+      "cell": [
+       161,
+       165
+      ],
+      "frames": 8,
+      "root": [
+       71,
+       156
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       136,
+       160
+      ],
+      "frames": 1,
+      "root": [
+       61,
+       155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       148,
+       161
+      ],
+      "frames": 8,
+      "root": [
+       63,
+       156
+      ]
+     }
+    },
+    "horse_warhorse": {
+     "horsegallop": {
+      "cell": [
+       177,
+       157
+      ],
+      "frames": 8,
+      "root": [
+       99,
+       156
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       144,
+       155
+      ],
+      "frames": 1,
+      "root": [
+       96,
+       155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       153,
+       158
+      ],
+      "frames": 8,
+      "root": [
+       97,
+       156
+      ]
+     }
+    },
     "kimono_drape": {
      "attack_sword": {
       "cell": [
@@ -92288,146 +92461,6 @@
        156
       ]
      }
-    },
-    "horse_automaton": {
-     "horsegallop": {
-      "cell": [
-       173,
-       156
-      ],
-      "frames": 8,
-      "root": [
-       99,
-       156
-      ]
-     },
-     "horseidle": {
-      "cell": [
-       150,
-       154
-      ],
-      "frames": 1,
-      "root": [
-       96,
-       155
-      ]
-     },
-     "horsewalk": {
-      "cell": [
-       163,
-       157
-      ],
-      "frames": 8,
-      "root": [
-       97,
-       156
-      ]
-     }
-    },
-    "horse_dawnfire": {
-     "horsegallop": {
-      "cell": [
-       176,
-       157
-      ],
-      "frames": 8,
-      "root": [
-       94,
-       156
-      ]
-     },
-     "horseidle": {
-      "cell": [
-       166,
-       155
-      ],
-      "frames": 1,
-      "root": [
-       90,
-       155
-      ]
-     },
-     "horsewalk": {
-      "cell": [
-       174,
-       158
-      ],
-      "frames": 8,
-      "root": [
-       90,
-       156
-      ]
-     }
-    },
-    "horse_spectral": {
-     "horsegallop": {
-      "cell": [
-       161,
-       165
-      ],
-      "frames": 8,
-      "root": [
-       71,
-       156
-      ]
-     },
-     "horseidle": {
-      "cell": [
-       136,
-       160
-      ],
-      "frames": 1,
-      "root": [
-       61,
-       155
-      ]
-     },
-     "horsewalk": {
-      "cell": [
-       148,
-       161
-      ],
-      "frames": 8,
-      "root": [
-       63,
-       156
-      ]
-     }
-    },
-    "horse_warhorse": {
-     "horsegallop": {
-      "cell": [
-       177,
-       157
-      ],
-      "frames": 8,
-      "root": [
-       99,
-       156
-      ]
-     },
-     "horseidle": {
-      "cell": [
-       144,
-       155
-      ],
-      "frames": 1,
-      "root": [
-       96,
-       155
-      ]
-     },
-     "horsewalk": {
-      "cell": [
-       153,
-       158
-      ],
-      "frames": 8,
-      "root": [
-       97,
-       156
-      ]
-     }
     }
    },
    "layers": {
@@ -93143,13 +93176,16 @@
      "gunwalk",
      "gunshot",
      "gunreload",
+     "gunrun",
      "pistolready",
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
+     "bracerun",
      "run",
      "crouch_idle",
      "crouch_walk",
@@ -105708,6 +105744,26 @@
      "cast"
     ],
     "horse": [
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
+    "horse_automaton": [
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
+    "horse_dawnfire": [
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
+    "horse_spectral": [
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
+    "horse_warhorse": [
      "horseidle",
      "horsewalk",
      "horsegallop"
@@ -118899,26 +118955,6 @@
      "vault",
      "run",
      "cast"
-    ],
-    "horse_automaton": [
-     "horseidle",
-     "horsewalk",
-     "horsegallop"
-    ],
-    "horse_dawnfire": [
-     "horseidle",
-     "horsewalk",
-     "horsegallop"
-    ],
-    "horse_spectral": [
-     "horseidle",
-     "horsewalk",
-     "horsegallop"
-    ],
-    "horse_warhorse": [
-     "horseidle",
-     "horsewalk",
-     "horsegallop"
     ]
    }
   },
@@ -121387,6 +121423,17 @@
       110
      ]
     },
+    "bracerun": {
+     "cell": [
+      91,
+      103
+     ],
+     "frames": 4,
+     "root": [
+      45,
+      97
+     ]
+    },
     "braceshot": {
      "cell": [
       97,
@@ -121605,6 +121652,17 @@
      "root": [
       33,
       108
+     ]
+    },
+    "gunrun": {
+     "cell": [
+      91,
+      103
+     ],
+     "frames": 4,
+     "root": [
+      45,
+      97
      ]
     },
     "gunshot": {
@@ -121869,6 +121927,17 @@
      "root": [
       31,
       110
+     ]
+    },
+    "pistolrun": {
+     "cell": [
+      91,
+      103
+     ],
+     "frames": 4,
+     "root": [
+      45,
+      97
      ]
     },
     "pistolshot": {
@@ -171174,6 +171243,146 @@
       ]
      }
     },
+    "horse_automaton": {
+     "horsegallop": {
+      "cell": [
+       177,
+       156
+      ],
+      "frames": 8,
+      "root": [
+       99,
+       156
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       152,
+       154
+      ],
+      "frames": 1,
+      "root": [
+       97,
+       155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       164,
+       157
+      ],
+      "frames": 8,
+      "root": [
+       97,
+       156
+      ]
+     }
+    },
+    "horse_dawnfire": {
+     "horsegallop": {
+      "cell": [
+       175,
+       157
+      ],
+      "frames": 8,
+      "root": [
+       94,
+       156
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       166,
+       155
+      ],
+      "frames": 1,
+      "root": [
+       90,
+       155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       175,
+       158
+      ],
+      "frames": 8,
+      "root": [
+       91,
+       156
+      ]
+     }
+    },
+    "horse_spectral": {
+     "horsegallop": {
+      "cell": [
+       160,
+       165
+      ],
+      "frames": 8,
+      "root": [
+       72,
+       156
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       138,
+       160
+      ],
+      "frames": 1,
+      "root": [
+       62,
+       155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       151,
+       161
+      ],
+      "frames": 8,
+      "root": [
+       64,
+       156
+      ]
+     }
+    },
+    "horse_warhorse": {
+     "horsegallop": {
+      "cell": [
+       179,
+       157
+      ],
+      "frames": 8,
+      "root": [
+       100,
+       156
+      ]
+     },
+     "horseidle": {
+      "cell": [
+       145,
+       155
+      ],
+      "frames": 1,
+      "root": [
+       97,
+       155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       154,
+       158
+      ],
+      "frames": 8,
+      "root": [
+       97,
+       156
+      ]
+     }
+    },
     "kimono_drape": {
      "attack_sword": {
       "cell": [
@@ -206500,146 +206709,6 @@
        156
       ]
      }
-    },
-    "horse_automaton": {
-     "horsegallop": {
-      "cell": [
-       177,
-       156
-      ],
-      "frames": 8,
-      "root": [
-       99,
-       156
-      ]
-     },
-     "horseidle": {
-      "cell": [
-       152,
-       154
-      ],
-      "frames": 1,
-      "root": [
-       97,
-       155
-      ]
-     },
-     "horsewalk": {
-      "cell": [
-       164,
-       157
-      ],
-      "frames": 8,
-      "root": [
-       97,
-       156
-      ]
-     }
-    },
-    "horse_dawnfire": {
-     "horsegallop": {
-      "cell": [
-       175,
-       157
-      ],
-      "frames": 8,
-      "root": [
-       94,
-       156
-      ]
-     },
-     "horseidle": {
-      "cell": [
-       166,
-       155
-      ],
-      "frames": 1,
-      "root": [
-       90,
-       155
-      ]
-     },
-     "horsewalk": {
-      "cell": [
-       175,
-       158
-      ],
-      "frames": 8,
-      "root": [
-       91,
-       156
-      ]
-     }
-    },
-    "horse_spectral": {
-     "horsegallop": {
-      "cell": [
-       160,
-       165
-      ],
-      "frames": 8,
-      "root": [
-       72,
-       156
-      ]
-     },
-     "horseidle": {
-      "cell": [
-       138,
-       160
-      ],
-      "frames": 1,
-      "root": [
-       62,
-       155
-      ]
-     },
-     "horsewalk": {
-      "cell": [
-       151,
-       161
-      ],
-      "frames": 8,
-      "root": [
-       64,
-       156
-      ]
-     }
-    },
-    "horse_warhorse": {
-     "horsegallop": {
-      "cell": [
-       179,
-       157
-      ],
-      "frames": 8,
-      "root": [
-       100,
-       156
-      ]
-     },
-     "horseidle": {
-      "cell": [
-       145,
-       155
-      ],
-      "frames": 1,
-      "root": [
-       97,
-       155
-      ]
-     },
-     "horsewalk": {
-      "cell": [
-       154,
-       158
-      ],
-      "frames": 8,
-      "root": [
-       97,
-       156
-      ]
-     }
     }
    },
    "layers": {
@@ -207319,13 +207388,16 @@
      "gunwalk",
      "gunshot",
      "gunreload",
+     "gunrun",
      "pistolready",
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
+     "bracerun",
      "run",
      "crouch_idle",
      "crouch_walk",
@@ -219571,6 +219643,26 @@
      "cast"
     ],
     "horse": [
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
+    "horse_automaton": [
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
+    "horse_dawnfire": [
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
+    "horse_spectral": [
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
+    "horse_warhorse": [
      "horseidle",
      "horsewalk",
      "horsegallop"
@@ -232687,26 +232779,6 @@
      "vault",
      "run",
      "cast"
-    ],
-    "horse_automaton": [
-     "horseidle",
-     "horsewalk",
-     "horsegallop"
-    ],
-    "horse_dawnfire": [
-     "horseidle",
-     "horsewalk",
-     "horsegallop"
-    ],
-    "horse_spectral": [
-     "horseidle",
-     "horsewalk",
-     "horsegallop"
-    ],
-    "horse_warhorse": [
-     "horseidle",
-     "horsewalk",
-     "horsegallop"
     ]
    }
   }
@@ -254335,38 +254407,6 @@
     1,
     null
    ],
-   "2": [
-    1,
-    null
-   ],
-   "3": [
-    1,
-    null
-   ],
-   "4": [
-    1,
-    null
-   ],
-   "5": [
-    1,
-    "gesture"
-   ],
-   "6": [
-    1,
-    "gesture"
-   ],
-   "7": [
-    1,
-    null
-   ],
-   "8": [
-    1,
-    "hold"
-   ],
-   "9": [
-    1,
-    null
-   ],
    "10": [
     1,
     null
@@ -254404,6 +254444,10 @@
     null
    ],
    "19": [
+    1,
+    null
+   ],
+   "2": [
     1,
     null
    ],
@@ -254447,6 +254491,10 @@
     1,
     "beg"
    ],
+   "3": [
+    1,
+    null
+   ],
    "30": [
     1,
     "beg"
@@ -254486,6 +254534,10 @@
    "39": [
     1,
     "sweep"
+   ],
+   "4": [
+    1,
+    null
    ],
    "40": [
     1,
@@ -254527,6 +254579,10 @@
     4,
     "juggle"
    ],
+   "5": [
+    1,
+    "gesture"
+   ],
    "50": [
     4,
     "play_flute"
@@ -254566,6 +254622,22 @@
    "59": [
     5,
     "smith"
+   ],
+   "6": [
+    1,
+    "gesture"
+   ],
+   "7": [
+    1,
+    null
+   ],
+   "8": [
+    1,
+    "hold"
+   ],
+   "9": [
+    1,
+    null
    ]
   },
   "183": {
@@ -254574,38 +254646,6 @@
     null
    ],
    "1": [
-    1,
-    null
-   ],
-   "2": [
-    1,
-    null
-   ],
-   "3": [
-    1,
-    null
-   ],
-   "4": [
-    1,
-    null
-   ],
-   "5": [
-    1,
-    null
-   ],
-   "6": [
-    1,
-    null
-   ],
-   "7": [
-    1,
-    null
-   ],
-   "8": [
-    1,
-    null
-   ],
-   "9": [
     1,
     null
    ],
@@ -254649,6 +254689,10 @@
     1,
     null
    ],
+   "2": [
+    1,
+    null
+   ],
    "20": [
     1,
     null
@@ -254656,24 +254700,10 @@
    "21": [
     1,
     null
-   ]
-  },
-  "184": {
-   "0": [
-    1,
-    null
-   ],
-   "1": [
-    1,
-    null
-   ],
-   "2": [
-    1,
-    null
    ],
    "3": [
     1,
-    "play_flute"
+    null
    ],
    "4": [
     1,
@@ -254696,6 +254726,16 @@
     null
    ],
    "9": [
+    1,
+    null
+   ]
+  },
+  "184": {
+   "0": [
+    1,
+    null
+   ],
+   "1": [
     1,
     null
    ],
@@ -254736,6 +254776,10 @@
     null
    ],
    "19": [
+    1,
+    null
+   ],
+   "2": [
     1,
     null
    ],
@@ -254779,6 +254823,10 @@
     1,
     null
    ],
+   "3": [
+    1,
+    "play_flute"
+   ],
    "30": [
     1,
     null
@@ -254798,24 +254846,6 @@
    "34": [
     4,
     "ride"
-   ]
-  },
-  "334": {
-   "0": [
-    1,
-    null
-   ],
-   "1": [
-    1,
-    null
-   ],
-   "2": [
-    1,
-    null
-   ],
-   "3": [
-    1,
-    null
    ],
    "4": [
     1,
@@ -254838,6 +254868,16 @@
     null
    ],
    "9": [
+    1,
+    null
+   ]
+  },
+  "334": {
+   "0": [
+    1,
+    null
+   ],
+   "1": [
     1,
     null
    ],
@@ -254881,11 +254921,43 @@
     1,
     null
    ],
+   "2": [
+    1,
+    null
+   ],
    "20": [
     1,
     null
    ],
    "21": [
+    1,
+    null
+   ],
+   "3": [
+    1,
+    null
+   ],
+   "4": [
+    1,
+    null
+   ],
+   "5": [
+    1,
+    null
+   ],
+   "6": [
+    1,
+    null
+   ],
+   "7": [
+    1,
+    null
+   ],
+   "8": [
+    1,
+    null
+   ],
+   "9": [
     1,
     null
    ]
@@ -254899,38 +254971,6 @@
     1,
     null
    ],
-   "2": [
-    1,
-    null
-   ],
-   "3": [
-    1,
-    null
-   ],
-   "4": [
-    1,
-    null
-   ],
-   "5": [
-    1,
-    null
-   ],
-   "6": [
-    1,
-    null
-   ],
-   "7": [
-    1,
-    null
-   ],
-   "8": [
-    1,
-    null
-   ],
-   "9": [
-    1,
-    null
-   ],
    "10": [
     1,
     null
@@ -254968,6 +255008,10 @@
     null
    ],
    "19": [
+    1,
+    null
+   ],
+   "2": [
     1,
     null
    ],
@@ -254982,6 +255026,34 @@
    "22": [
     1,
     null
+   ],
+   "3": [
+    1,
+    null
+   ],
+   "4": [
+    1,
+    null
+   ],
+   "5": [
+    1,
+    null
+   ],
+   "6": [
+    1,
+    null
+   ],
+   "7": [
+    1,
+    null
+   ],
+   "8": [
+    1,
+    null
+   ],
+   "9": [
+    1,
+    null
    ]
   },
   "357": {
@@ -254990,6 +255062,30 @@
     null
    ],
    "1": [
+    1,
+    null
+   ],
+   "10": [
+    1,
+    null
+   ],
+   "11": [
+    1,
+    null
+   ],
+   "12": [
+    1,
+    null
+   ],
+   "13": [
+    1,
+    null
+   ],
+   "14": [
+    1,
+    null
+   ],
+   "15": [
     1,
     null
    ],
@@ -255023,30 +255119,6 @@
    ],
    "9": [
     4,
-    null
-   ],
-   "10": [
-    1,
-    null
-   ],
-   "11": [
-    1,
-    null
-   ],
-   "12": [
-    1,
-    null
-   ],
-   "13": [
-    1,
-    null
-   ],
-   "14": [
-    1,
-    null
-   ],
-   "15": [
-    1,
     null
    ]
   }

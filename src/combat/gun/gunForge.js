@@ -52,13 +52,22 @@ export function dyedHands(pic, palette, dye) {
  * @param {'thunderlock' | 'pistolet'} kind @param {{ frames: number, cellW: number, cellH: number }} strip
  * @param {{ gilded?: boolean, hand?: string | null, handDye?: number | null, palette?: any, record?: number,
  *   ask?: (archive: any, record: number, frame: number, layer: string) => any }} [opts] `record` 1 the sprint's */
-export async function forgeGunStrip(
-  kind,
+export async function forgeGunStrip(kind, strip, { gilded = false, ...opts } = {}) {
+  return forgeHeldStrip(GUN_ARCHIVE[kind], gilded ? GILDED_LAYER : GUN_LAYER, strip, opts);
+}
+
+/** Any held thing's strip from the forge's layers (`archive`'s record `record`): its own layer `held` with the hands
+ *  over it, as forgeGunStrip lays a gun's. Null when any layer is missing or not the cell's size.
+ * @param {string} archive @param {string} held @param {{ frames: number, cellW: number, cellH: number }} strip
+ * @param {{ hand?: string | null, handDye?: number | null, palette?: any, record?: number,
+ *   ask?: (archive: any, record: number, frame: number, layer: string) => any }} [opts] */
+export async function forgeHeldStrip(
+  archive,
+  held,
   strip,
-  { gilded = false, hand = null, handDye = null, palette = null, record = 0, ask = forgeHeldPicture } = {},
+  { hand = null, handDye = null, palette = null, record = 0, ask = forgeHeldPicture } = {},
 ) {
-  const archive = GUN_ARCHIVE[kind];
-  const layers = [gilded ? GILDED_LAYER : GUN_LAYER, `${HANDS_LAYER}${hand ?? ''}`];
+  const layers = [held, `${HANDS_LAYER}${hand ?? ''}`];
   const pics = await Promise.all(
     Array.from({ length: strip.frames }, (_, frame) =>
       Promise.all(layers.map((layer) => Promise.resolve(ask(archive, record, frame, layer)).catch(() => null))),
