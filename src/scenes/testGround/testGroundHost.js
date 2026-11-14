@@ -177,7 +177,7 @@ export function mountTestGround(params, deps) {
       return import('./testGroundPanel.js');
     })
     .then(({ mountTestGroundPanel }) => mountTestGroundPanel(api, deps.doc));
-  /** @type {any} */ (globalThis).__testGround = api;
+  if (params.has('shot')) /** @type {any} */ (globalThis).__testGround = api;   // the probe's door, behind the shot gate as every host's is
   return {
     api,
     draw(/** @type {any} */ target = renderer) {

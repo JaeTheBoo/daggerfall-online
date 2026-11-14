@@ -27,8 +27,8 @@ facing the course.
 
 **The module the host wires.** `testGroundHost.js` `mountTestGround` is wired by the location host in three lines: it
 is made once, its `draw` runs with the camps' meshes, and its `batches` join the person pass. A link that is not a
-test ground, or an online page, gets a ground that does nothing. It sets `globalThis.__testGround`, the api the panel
-and the probe drive.
+test ground, or an online page, gets a ground that does nothing. The panel drives its api. Behind the shot gate
+(`&shot`, as every host's probe surface is) it is also `globalThis.__testGround`, which the probe drives.
 
 **Dressing.** Every choice is minted by the game's own constructors (`testGroundItems.js`): `createWeapon`, the
 crossbow's, the Thunderlock's and the Pistolet's own, an armour piece as a corpse's is, a garment in its cut and dye.
