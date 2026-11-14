@@ -2258,7 +2258,40 @@
   ]
  },
  "bracerun": {
-  "ee813d5095cc": []
+  "ee813d5095cc": [
+   "anticlere_surcoat_drape",
+   "casual_cloak_hooded_drape",
+   "face_chain",
+   "fancy_armbands",
+   "formal_cloak_hooded_drape",
+   "gauntlets_chain",
+   "hair_braid_cloaked",
+   "helm_horned",
+   "mage_belt",
+   "mage_robes_drape",
+   "pauldrons_adamantium",
+   "pauldrons_brotherhood",
+   "plain_robes",
+   "priest_robes_drape",
+   "scabbard_pistolet",
+   "sheath_bow_long_daedric",
+   "sheath_crossbow_dwarven_round",
+   "sheath_crossbow_iron",
+   "sheath_dagger_adamantium",
+   "sheath_dagger_dwarven_l",
+   "sheath_dagger_iron_l",
+   "sheath_pistolet",
+   "sheath_staff_ebony",
+   "shirt_long_round",
+   "short_skirt_drape",
+   "slung_shield_buckler_ebony",
+   "slung_shield_kite_daedric",
+   "slung_shield_round_silver",
+   "slung_shield_tower_dwarven",
+   "tights",
+   "under_adamantium",
+   "under_brotherhood"
+  ]
  },
  "braceshot": {
   "e87747f68c34": [
@@ -8563,7 +8596,38 @@
   ]
  },
  "gunrun": {
-  "dae74c99e4c9": []
+  "dae74c99e4c9": [
+   "anticlere_surcoat_drape",
+   "casual_cloak_hooded_drape",
+   "crossbow_silver",
+   "face_chain",
+   "fancy_armbands",
+   "formal_cloak_hooded_drape",
+   "gauntlets_chain",
+   "hair_braid_cloaked",
+   "helm_horned",
+   "mage_belt",
+   "mage_robes_drape",
+   "pauldrons_adamantium",
+   "pauldrons_brotherhood",
+   "plain_robes",
+   "priest_robes_drape",
+   "sheath_bow_long_daedric",
+   "sheath_crossbow_dwarven_round",
+   "sheath_crossbow_iron",
+   "sheath_dagger_adamantium",
+   "sheath_pistolet",
+   "sheath_staff_ebony",
+   "shirt_long_round",
+   "short_skirt_drape",
+   "slung_shield_buckler_ebony",
+   "slung_shield_kite_daedric",
+   "slung_shield_round_silver",
+   "slung_shield_tower_dwarven",
+   "tights",
+   "under_adamantium",
+   "under_brotherhood"
+  ]
  },
  "gunshot": {
   "b4bc1bf069fc": [
@@ -16530,7 +16594,34 @@
   ]
  },
  "pistolrun": {
-  "c8cb06555b83": []
+  "c8cb06555b83": [
+   "anticlere_surcoat_drape",
+   "casual_cloak_hooded_drape",
+   "fancy_armbands",
+   "formal_cloak_hooded_drape",
+   "hair_braid_cloaked",
+   "helm_horned",
+   "mage_belt",
+   "mage_robes_drape",
+   "plain_robes",
+   "priest_robes_drape",
+   "scabbard_pistolet",
+   "sheath_bow_long_daedric",
+   "sheath_crossbow_dwarven_round",
+   "sheath_crossbow_iron",
+   "sheath_dagger_adamantium",
+   "sheath_dagger_dwarven_l",
+   "sheath_dagger_iron_l",
+   "sheath_pistolet",
+   "sheath_staff_ebony",
+   "shirt_long_round",
+   "short_skirt_drape",
+   "slung_shield_buckler_ebony",
+   "slung_shield_kite_daedric",
+   "slung_shield_round_silver",
+   "slung_shield_tower_dwarven",
+   "tights"
+  ]
  },
  "pistolshot": {
   "6fc7b2d3b303": [
