@@ -6,7 +6,7 @@
 // is drawn and both its strips are listed. A move half drawn is left out, so the look keeps its whole archive and shows
 // the picture it shows without the move. DFU draws no player in the world, so these are the game's own.
 import LOOKS from './forgeLooks.json' with { type: 'json' };
-import { layerPath, lookAs, beastOf, heldLayerOf, TORCH_LAYER } from './forgeLayers.js';
+import { layerPath, lookAs, beastOf, heldLayerOf, TORCH_LAYER, SPARK_LAYER } from './forgeLayers.js';
 
 /** The views a move is drawn from, front to back. */
 const VIEWS = 5;
@@ -39,7 +39,8 @@ export function bodyMovePlays(look, anim, worn, listed, looks = LOOKS) {
   const stacked = lookAs(look, worn ? { worn: 'sheath' } : {});
   const beast = beastOf(stacked, anim, looks);
   const race = stacked.race && drawn[`body_${stacked.race}`] ? `body_${stacked.race}` : null;
-  const gear = (stacked.gear ?? []).filter((/** @type {string} */ layer) => !(layer === TORCH_LAYER && WORN_ONLY.includes(anim)))
+  // the cast's spark rides the worn look for the cast alone; a torch is out on the wall
+  const gear = (stacked.gear ?? []).filter((/** @type {string} */ layer) => layer !== SPARK_LAYER && !(layer === TORCH_LAYER && WORN_ONLY.includes(anim)))
     .filter((/** @type {string} */ layer) => !beast || beast.face(layer) === layer || drawn[beast.face(layer)])
     .map((/** @type {string} */ layer) => (beast ? beast.face(layer) : layer));
   const held = worn ? [] : [stacked.staff ?? heldLayerOf(stacked, anim, looks), stacked.off];

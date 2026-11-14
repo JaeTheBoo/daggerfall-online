@@ -198,3 +198,15 @@ test('BM10: a dressed foe runs while pursuing where every layer it stacks is dra
   assert.equal(foeRunLook({ ...FOE, weapon: null }, listedOf(looks), looks).own.length, 40, 'nothing in its fist: none');
   assert.equal(foeRunLook(null, listedOf(looks), looks), null);
 });
+
+test('BM11: the cast\'s spark, worn with the weapon put away, never holds a body move back: it is drawn in the cast alone (mutant: the spark weighed as gear in every move)', () => {
+  const looks = tiny();
+  looks.bodies.male.anims.cast = cell(4);
+  looks.bodies.male.layers.spark = ['cast'];
+  const sparked = { ...PERSON, sheath: { gear: [...PERSON.sheath.gear, 'spark'], dyes: {} } };
+  const listed = listedOf(looks);
+  for (const anim of BODY_MOVES) assert.equal(bodyMovePlays(sparked, anim, true, listed, looks), true, `${anim} worn`);
+  const unshirted = tiny({ shirt: ['run'] });
+  unshirted.bodies.male.layers.spark = ['cast'];
+  assert.equal(bodyMovePlays(sparked, 'run', true, listedOf(unshirted), unshirted), false, 'what is worn still weighs');
+});
