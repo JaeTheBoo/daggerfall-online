@@ -959,7 +959,7 @@ export function createCityGuards({ renderer, collider, fetchBytes, getTexture, u
     if (damage > 0 && !peer) markConcealedHit(g, _ecvT);   // ECV1: a hit on an unseen watchman flashes him
     // Damage this page resolved on a watchman the game server holds is told to the server, so the health it holds
     // follows; a blow the server rolled is landed by ledLand and tells nobody.
-    if (_ledLanding !== g && damage > 0) _led?.told(g, kind, damage, striker);
+    if (_ledLanding !== g && damage > 0) _led?.told(g, kind, damage, striker, { fromPlayer, peer, round });
     // ROAD-G G1: HandleAttackFromSource's MOBILE-ENEMY AGGRO BLOCK
     // (DaggerfallEntityBehaviour.cs:250-261), which this door carried
     // none of while both encounter pools carried it whole. The order is

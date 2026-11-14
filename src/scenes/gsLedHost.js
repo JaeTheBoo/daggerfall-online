@@ -5,6 +5,7 @@
 // unrolled (`hit`), asks for a held foe's blow at its player when the blow comes due (`swing`), and lands what comes
 // back (`blow`, `harm`, the stream's health). A foe the server does not hold is the page's own, as it always was.
 import { GS_LED_MAX, GS_HIT_DMG_MAX, GS_STAND_BOSS_HP_MAX, GS_REV_RANK_MAX, readGsBlow, readGsHarm } from '../net/gsWire.js';
+import { gsToldWhyPart } from '../net/gsWire.js';
 import { keepServedSwing, sendServedSwing, landServedBlow } from './gsBlowHost.js';
 import { servedRoll } from './gsFoesHost.js';
 import { ENEMY_BASICS } from '../characters/enemy/enemyBasics.js';
@@ -197,12 +198,13 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
       return sendServedSwing({ t: 'hit', i: f._gs, xs: 1, kind: 'melee', dmg: 0 }, send);
     },
     /** Damage this page resolved on a held foe that is no blow of the server's roll (a shaft, a spell, a fall,
-     *  another foe's maul): the server is told, so the health it holds follows. */
-    told(f, kind, damage, striker = null) {
+     *  another foe's maul): the server is told, so the health it holds follows. `how` is the damage door's word of the
+     *  blow (`fromPlayer`, `peer`, `round`): the frame names why it is told, where it is no shaft or spell of mine. */
+    told(f, kind, damage, striker = null, how = null) {
       // a held foe's own blow on it is the server's roll (scenes/gsMaulHost.js): the page tells no number for it
       if (mauls.rolled(f, striker)) return false;
       const dmg = Math.max(0, Math.min(GS_HIT_DMG_MAX, Math.round(Number(damage) || 0)));
-      return door.held(f) && dmg > 0 && send({ t: 'hit', i: f._gs, xs: 1, kind: kind === 'arrow' ? 'arrow' : 'spell', dmg });
+      return door.held(f) && dmg > 0 && send({ t: 'hit', i: f._gs, xs: 1, kind: kind === 'arrow' ? 'arrow' : 'spell', dmg, ...gsToldWhyPart(kind, how, striker) });
     },
     /** My swing reached a held foe in a dungeon, which keeps the swing itself (gsBlowHost.js servedSwings): the
      *  blow goes up for the server to roll. */

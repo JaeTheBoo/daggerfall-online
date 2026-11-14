@@ -542,8 +542,8 @@
   {
     "name": "GSSF-an-arrived-ward-keeps-its-time",
     "file": "game-server/src/seatMagic.js",
-    "old": "    for (const { at, ...ward } of wards) {\n      const rounds = ward.roundsRemaining - Math.floor(Math.max(0, wallMs - at) / this.roundMs);\n      if (!isWardEntry(ward) || !(rounds > 0)) continue;\n      t.activeEffects.push({ ...ward, roundsRemaining: rounds });",
-    "new": "    for (const { at, ...ward } of wards) {\n      const rounds = ward.roundsRemaining - Math.floor(Math.max(0, wallMs - at) / this.roundMs);\n      if (!isWardEntry(ward) || !(rounds > 0)) continue;\n      t.activeEffects.push({ ...ward, at, roundsRemaining: rounds });",
+    "old": "      if (!isWardEntry(ward) || !(rounds > 0)) continue;\n      t.activeEffects.push({ ...ward, roundsRemaining: rounds });",
+    "new": "      if (!isWardEntry(ward) || !(rounds > 0)) continue;\n      t.activeEffects.push({ ...ward, at, roundsRemaining: rounds });",
     "tests": [
       "test/server/gameserver_wardcarry.test.js"
     ]

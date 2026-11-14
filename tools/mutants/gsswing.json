@@ -1,0 +1,185 @@
+[
+  {
+    "name": "GSSWING-1-no-backstab-on-the-server",
+    "file": "game-server/src/seatSwing.js",
+    "old": "  const opts = playerAttackOptions(weapon, way, sheet ? backstabChanceOf(sheet, behind, f) : 0);",
+    "new": "  const opts = playerAttackOptions(weapon, way, 0);",
+    "tests": [
+      "test/server/gameserver_seatswing.test.js"
+    ]
+  },
+  {
+    "name": "GSSWING-2-the-swing-way-is-ignored",
+    "file": "game-server/src/seatSwing.js",
+    "old": "  const way = blow ? tech.rule.strike : GS_SWING_WAYS[hit.sw ?? -1];",
+    "new": "  const way = blow ? tech.rule.strike : undefined;",
+    "tests": [
+      "test/server/gameserver_seatswing.test.js"
+    ]
+  },
+  {
+    "name": "GSSWING-3-any-seat-has-an-off-hand",
+    "file": "game-server/src/seatSwing.js",
+    "old": "  const pair = !tech && hit.oh === 1 && holdsPair(sheet);",
+    "new": "  const pair = !tech && hit.oh === 1;",
+    "tests": [
+      "test/server/gameserver_seatswing.test.js"
+    ]
+  },
+  {
+    "name": "GSSWING-4-a-press-ignores-its-cooldown",
+    "file": "game-server/src/seatSwing.js",
+    "old": "  if (nowMs < (clocks.ready.get(slot) ?? -Infinity)) return 'a technique before its cooldown';",
+    "new": "  if (false) return 'a technique before its cooldown';",
+    "tests": [
+      "test/server/gameserver_seatswing.test.js"
+    ]
+  },
+  {
+    "name": "GSSWING-5-a-technique-reaches-no-further",
+    "file": "game-server/src/seatSwing.js",
+    "old": "  const far = reach > WEAPON_REACH && reachesAt(room, seat, f, reach);",
+    "new": "  const far = false;",
+    "tests": [
+      "test/server/gameserver_seatswing.test.js"
+    ]
+  },
+  {
+    "name": "GSSENSE-1-the-brain-hunts-with-no-senses",
+    "file": "game-server/src/foes.js",
+    "old": "          f.ai.update(dt, feet, senses, held);",
+    "new": "          f.ai.update(dt, feet, null, held);",
+    "tests": [
+      "test/tooling/playtour_senses.test.js"
+    ]
+  },
+  {
+    "name": "GSSENSE-2-the-bag-carries-no-invisibility",
+    "file": "game-server/src/seatSenses.js",
+    "old": "    playerInvisible: hid.invisible,",
+    "new": "    playerInvisible: false,",
+    "tests": [
+      "test/server/gameserver_sensebag.test.js"
+    ]
+  },
+  {
+    "name": "GSSENSE-3-the-bag-carries-the-record-stealth-of-nobody",
+    "file": "game-server/src/seatSenses.js",
+    "old": "    playerStealth: skillValue(reader(seat), SKILLS.Stealth),",
+    "new": "    playerStealth: 0,",
+    "tests": [
+      "test/server/gameserver_sensebag.test.js"
+    ]
+  },
+  {
+    "name": "GSSENSE-4-one-mind-for-every-seat",
+    "file": "game-server/src/seatSenses.js",
+    "old": "  if (f.mindOf !== key) {",
+    "new": "  if (false) {",
+    "tests": [
+      "test/server/gameserver_sensebag.test.js"
+    ]
+  },
+  {
+    "name": "GSSENSE-5-the-tally-counts-every-foe",
+    "file": "game-server/src/seatSenses.js",
+    "old": "  if (!c || c.stealthMin === minute) return false;",
+    "new": "  if (!c) return false;",
+    "tests": [
+      "test/server/gameserver_sensebag.test.js"
+    ]
+  },
+  {
+    "name": "GSSENSE-6-a-self-cast-hides-nothing",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    mine.push(...all.filter(hides));",
+    "new": "    mine.push();",
+    "tests": [
+      "test/server/gameserver_sensebag.test.js"
+    ]
+  },
+  {
+    "name": "GSSENSE-7-a-blow-unveils-nothing",
+    "file": "game-server/src/seatConceal.js",
+    "old": "  struckAt.set(seat, nowMs);",
+    "new": "  return;",
+    "tests": [
+      "test/server/gameserver_sensebag.test.js"
+    ]
+  },
+  {
+    "name": "GSSENSE-8-a-worn-piece-hides-nothing",
+    "file": "game-server/src/seatConceal.js",
+    "old": "export function wornConcealments(/** @type {any} */ sheet, /** @type {Map<number, any> | null | undefined} */ std) {",
+    "new": "export function wornConcealments(/** @type {any} */ sheet, /** @type {Map<number, any> | null | undefined} */ std) { return [];",
+    "tests": [
+      "test/server/gameserver_sensebag.test.js"
+    ]
+  },
+  {
+    "name": "GSSENSE-9-a-melee-blow-unveils-nothing",
+    "file": "game-server/src/foes.js",
+    "old": "    if (dmg > 0) unveil(this, seat, nowMs);",
+    "new": "    if (false) unveil(this, seat, nowMs);",
+    "tests": [
+      "test/tooling/playtour_senses.test.js"
+    ]
+  },
+  {
+    "name": "GSSENSE-10-a-concealment-stays-in-the-room-it-left",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    carry.wards.push(...t.activeEffects.filter(hidingEntry).map((/** @type {any} */ a) => ({ ...a, at: wallMs })));",
+    "new": "    carry.wards.push();",
+    "tests": [
+      "test/server/gameserver_sensebag.test.js"
+    ]
+  },
+  {
+    "name": "GSDECLARED-1-refuse-refuses-nothing",
+    "file": "game-server/src/ledFoes.js",
+    "old": "  const refused = own && declared === 'refuse';",
+    "new": "  const refused = false;",
+    "tests": [
+      "test/server/gameserver_declared.test.js",
+      "test/tooling/playtour_declared.test.js"
+    ]
+  },
+  {
+    "name": "GSDECLARED-2-a-reason-is-no-reason",
+    "file": "game-server/src/ledFoes.js",
+    "old": "  const own = hit.wy == null;",
+    "new": "  const own = true;",
+    "tests": [
+      "test/server/gameserver_declared.test.js",
+      "test/tooling/playtour_declared.test.js"
+    ]
+  },
+  {
+    "name": "GSDECLARED-3-the-page-names-no-reason",
+    "file": "src/net/gsWire.js",
+    "old": "  if (how?.round) return 'round';",
+    "new": "  if (false) return 'round';",
+    "tests": [
+      "test/server/gameserver_declared.test.js"
+    ]
+  },
+  {
+    "name": "GSDECLARED-4-the-wire-drops-the-reason",
+    "file": "src/net/gsWire.js",
+    "old": "  if (frame.wy != null) Object.assign(number, { wy: GS_TOLD_WHY[frame.wy] });",
+    "new": "  if (false) Object.assign(number, { wy: GS_TOLD_WHY[frame.wy] });",
+    "tests": [
+      "test/server/gameserver_declared.test.js",
+      "test/tooling/playtour_declared.test.js"
+    ]
+  },
+  {
+    "name": "GSDECLARED-5-the-setting-is-always-log",
+    "file": "game-server/src/ledFoes.js",
+    "old": "  declared = mode === 'refuse' ? 'refuse' : 'log';",
+    "new": "  declared = 'log';",
+    "tests": [
+      "test/server/gameserver_declared.test.js"
+    ]
+  }
+]

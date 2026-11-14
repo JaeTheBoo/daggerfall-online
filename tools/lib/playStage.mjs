@@ -202,11 +202,12 @@ class Link {
 }
 
 /**
- * Opens a stage. `heldSwings` and `foeSpells` are the server's settings; movement is corrected and health enforced,
- * as on the beta. `seed` seeds every roll of the process while the stage stands, so a run goes the same way twice.
- * @param {{ arena2: string, heldSwings?: string, foeSpells?: string, seed?: number, files?: any }} opts
+ * Opens a stage. `heldSwings`, `foeSpells` and `declared` are the server's settings; movement is corrected and health
+ * enforced, as on the beta. `seed` seeds every roll of the process while the stage stands, so a run goes the same way
+ * twice.
+ * @param {{ arena2: string, heldSwings?: string, foeSpells?: string, declared?: string, seed?: number, files?: any }} opts
  */
-export async function openStage({ arena2, heldSwings = 'server', foeSpells = 'server', seed = 7, files = loadGameFiles(arena2), passKey = null }) {
+export async function openStage({ arena2, heldSwings = 'server', foeSpells = 'server', declared = 'log', seed = 7, files = loadGameFiles(arena2), passKey = null }) {
   // with the relay's key the server names a seat only by the relay's pass, as the realm's does: the stage seals
   // one for each bot it enters as named, and a bot entered with `named: false` shows none and is named nobody
   const sealer = passKey ? await importGsPassKey(passKey) : null;
@@ -230,7 +231,7 @@ export async function openStage({ arena2, heldSwings = 'server', foeSpells = 'se
   };
   const seatOf = async (_tok, ci) => (ci && saves.has(ci) ? { record: await recordOf(ci), hidden: null } : null);
   const placeOf = createLevelSource(arena2, ROOT, { reach: 'all', loaded: files });
-  const gs = await createGameServer({ port: 0, host: '127.0.0.1', publicKey, clock: () => clock.now, placeOf, seatOf, log, workers: 0, setup: { reach: 'all' }, reportMs: Infinity, enforce: true, foes: true, vitals: 'enforce', foeSpells, heldSwings, passKey, onGrant: (g) => grants.push(g), onEvent: (ev) => events.push(ev) });
+  const gs = await createGameServer({ port: 0, host: '127.0.0.1', publicKey, clock: () => clock.now, placeOf, seatOf, log, workers: 0, setup: { reach: 'all', declared }, reportMs: Infinity, enforce: true, foes: true, vitals: 'enforce', foeSpells, heldSwings, passKey, onGrant: (g) => grants.push(g), onEvent: (ev) => events.push(ev) });
   // the stage steps the rooms itself, on its own clock: the server's own timer finds nothing to step
   gs.rooms.step = () => {};
   // what a dropped room keeps lasts by the wall clock, which on a stage is the stage's own

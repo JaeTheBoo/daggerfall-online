@@ -1487,6 +1487,14 @@ relayed blow of another player's, and any blow by a foe the server does not hold
 ally that is also an elite. The server cannot tell these from a false number, so it takes them all, capped
 and counted (`ledDeclared`). In a dungeon a blow between two of the page's loose stands is told too.
 
+**Why a number is told.** The page names why it tells a number (`wy`, `src/net/gsWire.js` `GS_TOLD_WHY`, from the
+damage door's own word by `gsToldWhy`): a spell's later round, a party mate's relayed blow, another foe's or a
+companion's blow, no one's blow (a fall, a turned spell, a kill the page judged), or the player's own blow of
+another kind. A number that names none is the player's own shaft or spell. The server rolls those itself (`shot`
+`on`, `cast` `on`, `servedShaftHit`), so an honest page sends none, but for an item's missile, which is not in the
+book. `GS_DECLARED` says what such a number meets: `log` (the default) lets it stand, and `refuse` refuses it.
+Each told number is logged with its kind and its reason (`declared:`). The reason is the page's word.
+
 **A leader.** A raid crowns its leader, the season its Colossus and a hunt its mark once the foe stands, so each
 is first held as a plain foe. The page then lets that copy go and asks again by the new marks (`pump`). Until it
 does, the plain copy's record is not the crowned foe's: its health and its death are not taken (`outgrown`), and
@@ -1701,7 +1709,8 @@ it runs none. A character the page keeps itself is untouched. Such a body says w
 it is opened (`src/systems/gsWords.js` `GS_UNSERVED_BODY_TEXT`, said by `corpseMarker.js`).
 
 **What a held foe does not close.** The page decides when its foe swings, so a changed page can keep its own foe
-from hitting it. A shaft or a spell on a held foe is the page's number, capped and counted (`ledDeclared`). The
+from hitting it. A number the page tells on a held foe is taken, capped and counted, unless `GS_DECLARED` is
+`refuse` and it names no reason (`ledDeclared`). The
 server builds the foe from the kind and the marks the page names, with no proof of the spawn behind them, and
 without the open zone's scaling or the zone's watch's. The scale of a foe's blow is the struck page's to apply. A foe of a kind the server does
 not hold carries its page's own roll, read and claimed through the relay. In a shared dungeon a stranger's shaft
@@ -2000,6 +2009,8 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - `test/server/gameserver_sensebag.test.js` - the senses and what hides a seat: a judged cast, a heard bottle, a worn
   piece, never the record's word; a blow's end of them; the carry over a room's edge.
 - `test/tooling/playtour_senses.test.js` - a cast, a bottle and a ring of Invisibility by a dungeon foe, played.
+- `test/server/gameserver_declared.test.js` - why a page tells a number, the wire's reading of it, `GS_DECLARED`'s two
+  modes and the beta stack's writing of it. `test/tooling/playtour_declared.test.js` plays both modes on a held orc.
 - `test/server/gameserver_tongue.test.js` - the Comprehend Languages the tongue reads: a judged cast, a gift, a worn
   item, a saved entry held to what the record casts on itself, and a curse held to its own table.
 - `test/server/gameserver_savedward.test.js` - a saved Spell Reflection or Comprehend Languages held to the record's

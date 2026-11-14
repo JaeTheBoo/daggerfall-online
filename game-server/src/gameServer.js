@@ -30,6 +30,7 @@ import { rereadSeat } from './seatReread.js';
 import { VITALS_MODES, RISE_MODES } from './seatVitals.js';
 import { FOE_SPELL_MODES } from './seatMagic.js';
 import { HELD_SWING_MODES } from './ledFoes.js';
+import { DECLARED_MODES, setDeclared } from './ledFoes.js';
 import { spawnGrantsFromEnv } from './spawnGrant.js';
 import { seatPassOf } from './seatPass.js';
 import { kinAskerOf, pupilLost } from './seatKin.js';
@@ -90,6 +91,8 @@ export async function createGameServer({ port = DEFAULT_PORT, host = undefined, 
   // `passKey` is GS_PASS_KEY, the relay's: with it a seat takes its relay id only from the relay's pass, and a token
   // opens one seat (seatPass.js).
   const pass = await seatPassOf(passKey);
+  // GS_DECLARED rides the setup to each room worker, and is this thread's for the rooms it keeps itself
+  setDeclared(setup.declared);
   const holder = workers > 0 ? createRoomPool({ count: workers, setup: { ...setup, enforce, foes, vitals, foeSpells, heldSwings, rise, passKey: pass ? passKey : null, spawnGrants }, log, reportMs, onGrant, onEvent }) : createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes, vitals, foeSpells, heldSwings, rise, onGrant, onEvent, passOpen: pass?.open ?? null, spawnGrants, kin: onEvent ? await kinAskerOf({ url: setup.homeUrl, secret: pass ? passKey : null, log }) : null });
   const http = createServer((_req, res) => {
     res.writeHead(404).end();
@@ -231,6 +234,13 @@ export function heldSwingsFromEnv(raw) {
   return raw;
 }
 
+/** GS_DECLARED as what a page's own number on a held foe meets (ledFoes.js ledDeclared), `log` when it is unset; another value stops the start. */
+export function declaredFromEnv(raw) {
+  if (raw == null || raw === '') return 'log';
+  if (!DECLARED_MODES.includes(raw)) throw new Error(`GS_DECLARED must be one of ${DECLARED_MODES.join(', ')}: ${raw}`);
+  return raw;
+}
+
 /** GS_FOE_SPELLS as who lands a foe's spell on a seat (seatMagic.js), `page` when it is unset; another value stops the start. */
 export function foeSpellsFromEnv(raw) {
   if (raw == null || raw === '') return 'page';
@@ -263,6 +273,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const foeSpells = foeSpellsFromEnv(process.env.GS_FOE_SPELLS);
   const heldSwings = heldSwingsFromEnv(process.env.GS_HELD_SWINGS);
   const rise = riseFromEnv(process.env.GS_RISE);
+  setup.declared = declaredFromEnv(process.env.GS_DECLARED);
   // GS_GRANTS: whether a marked foe a page asks for must stand on the relay's spawn grant, read with GS_SPAWN_KEY
   const spawnGrants = spawnGrantsFromEnv(process.env.GS_GRANTS, process.env.GS_SPAWN_KEY, console.log);
   // GS_GRANT_KEY signs what the rooms grant for the account service; with none, nothing is sent and saves judge as before
@@ -288,6 +299,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   asked.reread = gs.reread;
   asked.pupilLost = gs.pupilLost;
   const held = workers > 0 ? `${workers} room workers` : 'every room on one thread';
+  if (foes) console.log(`game server: a page's own shaft or spell number on a held foe is ${setup.declared === 'refuse' ? 'refused' : 'logged, and stands'}`);
   console.log(`game server listening on ws://localhost:${gs.port}/play, ${held}${enforce ? ', correcting movement' : ''}${foes ? foesWord({ vitals, foeSpells, heldSwings, rise }) : ''}${foes && spawnGrants.mode !== 'off' ? `, marked foes' spawn grants ${spawnGrants.mode === 'on' ? 'required' : 'logged'}` : ''}${setup.homeUrl ? ', records from the homes first' : ''}${passKey ? ', relay ids on the relay\'s pass' : ''}${judge ? `, judging acts on ${judge.host}:${judge.port}` : ''}${arena2 ? '' : ' - set ARENA2_PATH to build levels from the game files'}`);
   // A stop closes the sockets and the workers and leaves as a process should, so what is owed on exit is written.
   process.once('SIGTERM', () => {

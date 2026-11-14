@@ -990,7 +990,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
       }
       // A puppet of a foe the game server holds - my blow goes to the server, which holds its health, not to
       // its owner's page
-      if (fromPlayer && !peer && _led?.held(f)) { _led.told(f, kind, damage); return; }
+      if (fromPlayer && !peer && _led?.held(f)) { _led.told(f, kind, damage, null, { fromPlayer, peer, round }); return; }
       // AUDIT WORLD6b B1: THE DIVERT HAS THE DUNGEON DOOR'S PROVENANCE GATE - only this PLAYER's own blow goes to the
       // owner; a fall, another foe's maul, a poison round, a blow relayed here are not mine to report (the owner's
       // simulation has its own), and every one went to the owner as MY blow until now (AUDIT WORLD2 B7 re-opened).
@@ -1020,7 +1020,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
     }
     // Damage this page resolved on a foe the game server holds (a shaft, a spell, a fall, a maul) is told to
     // the server, so the health it holds follows; a blow the server rolled is landed by ledLand and tells nobody
-    if (_ledLanding !== f && damage > 0) _led?.told(f, kind, damage, striker);
+    if (_ledLanding !== f && damage > 0) _led?.told(f, kind, damage, striker, { fromPlayer, peer, round });
     if (fromPlayer && f.ai) {
       handleAttackFromPlayer(f, playerFeet, peer, peerId);
     }
