@@ -3,11 +3,13 @@
 // page that asked collects its session (finish). The account is an ordinary one, named after its Discord name.
 // DISCORD_LOGIN = "on" adds it beside the other ways in. "only" makes it the one way in, for a Discord account that
 // holds one of the roles the config names: every other way is refused, and an account acts only while Discord's
-// word on its role is fresh. Discord's token is used once and never kept.
+// word on its role is fresh. Gone stale, the service asks Discord again itself with the refresh token Discord gave,
+// kept sealed under the service's own key; Discord's access token is used once and never kept.
 import { createGuest, openSession, displayName, accountKind, handleRefusal, legalRefusal, overRate } from './accounts.js';
 import { patreonPage } from './patreon.js';
 import { isBanned } from './sanctions.js';
 import { bannedAnswer } from './safety.js';
+import { sealWith, openWith } from './sealed.js';
 
 export const DISCORD_AUTHORIZE = 'https://discord.com/oauth2/authorize';
 export const DISCORD_TOKEN = 'https://discord.com/api/oauth2/token';
@@ -25,6 +27,16 @@ export const DISCORD_LOGIN_LIFE_S = 600;
 export const DISCORD_FRESH_S = 86_400;
 /** How long Discord has to answer one call, ms. */
 const DISCORD_ASK_MS = 10_000;
+/** How long a kept refresh token may lie unused before the player signs in again, s. */
+export const DISCORD_KEEP_S = 30 * 86_400;
+/** How long one renewal holds the link before another request may take it, s: two calls to Discord, and room. */
+export const DISCORD_RENEW_HOLD_S = 30;
+/** How long after Discord did not answer a renewal is tried again, s. */
+export const DISCORD_RENEW_RETRY_S = 60;
+/** How often a request that found a renewal under way looks for its outcome, ms. */
+const DISCORD_RENEW_POLL_MS = 100;
+const KEEP_SALT = 'daggerfall-accounts discord-refresh';
+const KEEP_KIND = 'refresh';
 
 const SNOWFLAKE_RE = /^\d{15,22}$/;
 const STATE_RE = /^[A-Za-z0-9_-]{32}$/;
@@ -60,6 +72,8 @@ export function discordLoginOf(env) {
     // the roles whose holder is an admin of the game here (DISCORD_ADMIN_ROLES, titles.js discordAdmin): none, no one
     admins: rolesOf(env.DISCORD_ADMIN_ROLES),
     freshS: Number.isSafeInteger(fresh) && fresh > 0 ? fresh : DISCORD_FRESH_S,
+    // the key a refresh token is sealed under: the service's own signing key, which outlives a deploy; none, none is kept
+    keepKey: String(env.IDENTITY_PRIVATE_KEY ?? ''),
   };
   const asked = SNOWFLAKE_RE.test(c.clientId) && c.redirect.startsWith('https://');
   return { ...c, only, ready: asked && (!only || (SNOWFLAKE_RE.test(c.guild) && roles.length > 0)) };
@@ -77,22 +91,27 @@ export const DISCORD_PAGES = Object.freeze({
   unset: { heading: 'Sign-in is not set up', lines: ['Discord sign-in is not switched on yet. Ask the developers.'] },
 });
 
+const within = () => ({ signal: AbortSignal.timeout(DISCORD_ASK_MS) });
+/** A refresh token as Discord gives one, or null. */
+const refreshOf = (/** @type {any} */ got) => (typeof got?.refresh_token === 'string' && got.refresh_token && got.refresh_token.length <= 512 ? got.refresh_token : null);
+
 /**
  * What Discord says of the player who came back with `code`: `{ id, name }` (and `admin`, where a role decides and
- * the player holds one of the admins' roles), else `{ error }`: `discord-down` (it
- * refused or did not answer) and, where a role decides, `discord-member` (not on the server) and `discord-role` (no
- * such role). `proof` is the word whose hash went out with the link: Discord spends the code only for who holds it.
+ * the player holds one of the admins' roles, and `refresh`, the refresh token Discord gave, or null), else `{ error }`:
+ * `discord-down` (it refused or did not answer) and, where a role decides, `discord-member` (not on the server) and
+ * `discord-role` (no such role). `proof` is the word whose hash went out with the link: Discord spends the code only
+ * for who holds it.
  * @param {(url: string, init?: any) => Promise<any>} outbound @param {NonNullable<ReturnType<typeof discordLoginOf>>} cfg
  * @param {string} code @param {string} proof
  */
 export async function discordWord(outbound, cfg, code, proof) {
-  const within = () => ({ signal: AbortSignal.timeout(DISCORD_ASK_MS) });
   try {
     const form = new URLSearchParams({ client_id: cfg.clientId, grant_type: 'authorization_code', code, redirect_uri: cfg.redirect, code_verifier: proof });
     if (cfg.secret) form.set('client_secret', cfg.secret);
     const answered = await outbound(DISCORD_TOKEN, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: form.toString(), ...within() });
     if (!answered.ok) return { error: 'discord-down' };
-    const token = (await answered.json())?.access_token;
+    const got = await answered.json();
+    const token = got?.access_token;
     if (typeof token !== 'string' || !token) return { error: 'discord-down' };
     const as = { headers: { authorization: `Bearer ${token}` } };
     if (!cfg.only) {
@@ -101,23 +120,68 @@ export async function discordWord(outbound, cfg, code, proof) {
       if (!SNOWFLAKE_RE.test(String(user?.id ?? ''))) return { error: 'discord-down' };
       return { id: String(user.id), name: String(user.global_name || user.username || 'Player').slice(0, 64) };
     }
-    const asked = await outbound(`${DISCORD_API}/users/@me/guilds/${cfg.guild}/member`, { ...as, ...within() });
-    if (asked.status === 404) return { error: 'discord-member' };
-    if (!asked.ok) return { error: 'discord-down' };
-    const member = await asked.json();
-    let user = member?.user;
-    if (!SNOWFLAKE_RE.test(String(user?.id ?? ''))) {
-      const me = await outbound(`${DISCORD_API}/users/@me`, { ...as, ...within() });
-      user = me.ok ? await me.json() : null;
-    }
-    if (!SNOWFLAKE_RE.test(String(user?.id ?? ''))) return { error: 'discord-down' };
-    const held = Array.isArray(member?.roles) ? member.roles.map(String) : [];
-    if (!held.some((r) => cfg.roles.includes(r))) return { error: 'discord-role' };
-    const admin = held.some((r) => cfg.admins.includes(r));
-    return { id: String(user.id), name: String(member?.nick || user.global_name || user.username || 'Tester').slice(0, 64), admin };
+    const role = await roleWord(outbound, cfg, token);
+    return 'error' in role ? role : { ...role, refresh: refreshOf(got) };
   } catch {
     return { error: 'discord-down' };
   }
+}
+
+/**
+ * Discord's word on the player's role in the server the config names, read with the player's own access token (the
+ * scope `guilds.members.read`): `{ id, name, admin }`, or `{ error }` as discordWord says it.
+ * @param {(url: string, init?: any) => Promise<any>} outbound @param {NonNullable<ReturnType<typeof discordLoginOf>>} cfg
+ * @param {string} token
+ */
+async function roleWord(outbound, cfg, token) {
+  const as = { headers: { authorization: `Bearer ${token}` } };
+  const asked = await outbound(`${DISCORD_API}/users/@me/guilds/${cfg.guild}/member`, { ...as, ...within() });
+  if (asked.status === 404) return { error: 'discord-member' };
+  if (!asked.ok) return { error: 'discord-down' };
+  const member = await asked.json();
+  let user = member?.user;
+  if (!SNOWFLAKE_RE.test(String(user?.id ?? ''))) {
+    const me = await outbound(`${DISCORD_API}/users/@me`, { ...as, ...within() });
+    user = me.ok ? await me.json() : null;
+  }
+  if (!SNOWFLAKE_RE.test(String(user?.id ?? ''))) return { error: 'discord-down' };
+  const held = Array.isArray(member?.roles) ? member.roles.map(String) : [];
+  if (!held.some((r) => cfg.roles.includes(r))) return { error: 'discord-role' };
+  const admin = held.some((r) => cfg.admins.includes(r));
+  return { id: String(user.id), name: String(member?.nick || user.global_name || user.username || 'Tester').slice(0, 64), admin };
+}
+
+/**
+ * Discord's word on the role again, asked with a kept refresh token: `{ id, name, admin, refresh }`, or `{ error,
+ * refresh }`. `discord-declined` where Discord refused the token (its leave taken back, or the token replaced),
+ * `discord-down` where it did not answer, and roleWord's. Discord replaces the token at each use: `refresh` is the one
+ * to keep, null for none.
+ * @param {(url: string, init?: any) => Promise<any>} outbound @param {NonNullable<ReturnType<typeof discordLoginOf>>} cfg
+ * @param {string} refresh
+ */
+export async function discordRenewWord(outbound, cfg, refresh) {
+  let next = null;
+  try {
+    const form = new URLSearchParams({ client_id: cfg.clientId, grant_type: 'refresh_token', refresh_token: refresh });
+    if (cfg.secret) form.set('client_secret', cfg.secret);
+    const answered = await outbound(DISCORD_TOKEN, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: form.toString(), ...within() });
+    // a 4xx is Discord's no to this token, which no later try changes; anything else is Discord not answering
+    if (!answered.ok) return answered.status >= 400 && answered.status < 500 && answered.status !== 429 ? { error: 'discord-declined', refresh: null } : { error: 'discord-down', refresh };
+    const got = await answered.json();
+    next = refreshOf(got);
+    const token = got?.access_token;
+    if (typeof token !== 'string' || !token) return { error: 'discord-down', refresh: next };
+    const role = await roleWord(outbound, cfg, token);
+    return { ...role, refresh: next };
+  } catch {
+    return { error: 'discord-down', refresh: next ?? refresh };
+  }
+}
+
+/** A refresh token sealed for the Discord account it was given for, or null where the service has no key. */
+async function sealRefresh(/** @type {any} */ ctx, /** @type {NonNullable<ReturnType<typeof discordLoginOf>>} */ cfg, /** @type {string} */ discordId, /** @type {string | null | undefined} */ refresh) {
+  if (!refresh || !cfg.keepKey) return null;
+  return sealWith(cfg.keepKey, KEEP_SALT, KEEP_KIND, { p: discordId, x: ctx.nowS + DISCORD_KEEP_S, r: refresh }, ctx);
 }
 
 /** The names to try as a new account's username, from its Discord name: the name's plain letters, then with digits. */
@@ -172,10 +236,10 @@ async function callback(/** @type {any} */ ctx, /** @type {NonNullable<ReturnTyp
     ? await ctx.db.prepare('SELECT proof FROM discord_logins WHERE state = ? AND outcome IS NULL AND created_at >= ?').bind(state, ctx.nowS - DISCORD_LOGIN_LIFE_S).first()
     : null;
   if (!open) return { status: 400, page: DISCORD_PAGES.ran };
-  const settle = (/** @type {string} */ outcome, /** @type {{ id: string, name: string, admin?: boolean } | null} */ who = null) =>
+  const settle = async (/** @type {string} */ outcome, /** @type {{ id: string, name: string, admin?: boolean, refresh?: string | null } | null} */ who = null) =>
     ctx.db
-      .prepare('UPDATE discord_logins SET outcome = ?, discord_id = ?, name = ?, checked_at = ?, admin = ? WHERE state = ? AND outcome IS NULL')
-      .bind(outcome, who?.id ?? null, who?.name ?? null, ctx.nowS, who?.admin ? 1 : 0, state)
+      .prepare('UPDATE discord_logins SET outcome = ?, discord_id = ?, name = ?, checked_at = ?, admin = ?, refresh = ? WHERE state = ? AND outcome IS NULL')
+      .bind(outcome, who?.id ?? null, who?.name ?? null, ctx.nowS, who?.admin ? 1 : 0, who ? await sealRefresh(ctx, cfg, who.id, who.refresh) : null, state)
       .run();
   const code = url.searchParams.get('code');
   if (!code || url.searchParams.has('error')) {
@@ -217,7 +281,7 @@ async function finish(/** @type {any} */ ctx, /** @type {any} */ body) {
     if (!row.terms || !row.privacy) return { status: 403, body: { error: 'discord-terms' } };
     const made = await createGuest(ctx, { deviceLabel: label, legal: { terms: row.terms, privacy: row.privacy } });
     try {
-      await db.prepare('INSERT INTO discord_links (player, discord_id, name, checked_at) VALUES (?, ?, ?, ?)').bind(made.id, row.discord_id, row.name, row.checked_at).run();
+      await db.prepare('INSERT INTO discord_links (player, discord_id, name, checked_at, refresh) VALUES (?, ?, ?, ?, ?)').bind(made.id, row.discord_id, row.name, row.checked_at, row.refresh ?? null).run();
     } catch (e) {
       if (!/UNIQUE|constraint/i.test(String(/** @type {any} */ (e)?.message ?? e))) throw e;
       // the same person finished on another device first: that account is theirs, and this one is nobody's
@@ -234,7 +298,8 @@ async function finish(/** @type {any} */ ctx, /** @type {any} */ body) {
   const player = await db.prepare('SELECT * FROM players WHERE id = ?').bind(link.player).first();
   if (!player) return gone;
   if (isBanned(player, nowS)) return { status: 403, body: bannedAnswer(player) };
-  await db.prepare('UPDATE discord_links SET name = ?, checked_at = ? WHERE player = ?').bind(row.name, row.checked_at, player.id).run();
+  // a sign-in is Discord's word anew: the token it gave replaces any kept, and a renewal under way or held off is let go
+  await db.prepare('UPDATE discord_links SET name = ?, checked_at = ?, refresh = ?, renewing_at = NULL, renew_after = NULL WHERE player = ?').bind(row.name, row.checked_at, row.refresh ?? null, player.id).run();
   await adminSaid(player.id);
   const session = await openSession(ctx, player.id, label);
   return { status: 200, body: { id: player.id, name: displayName(player), kind: accountKind(player), ...session } };
@@ -269,11 +334,75 @@ export async function discordLoginDoor(ctx, env, { path, method, url, ip, readBo
 
 /**
  * Whether an account may act where Discord is the only way in (`cfg.only`): null, or the refusal. `discord-only` for
- * an account no Discord account stands behind, `discord-again` for one whose role was last read too long ago.
- * @param {{ db: any, nowS: number }} ctx @param {NonNullable<ReturnType<typeof discordLoginOf>>} cfg @param {string} playerId
+ * an account no Discord account stands behind, `discord-again` for one whose role was last read too long ago and that
+ * the service could not renew (discordRenew): no token kept, the role gone, or Discord not answering.
+ * @param {{ db: any, primary?: any, nowS: number, subtle: SubtleCrypto, rand: any }} ctx
+ * @param {NonNullable<ReturnType<typeof discordLoginOf>>} cfg @param {string} playerId
+ * @param {(url: string, init?: any) => Promise<any>} [outbound]
  */
-export async function discordGate({ db, nowS }, cfg, playerId) {
+export async function discordGate(ctx, cfg, playerId, outbound = (u, init) => globalThis.fetch(u, init)) {
+  const { db, nowS } = ctx;
   const link = await db.prepare('SELECT checked_at FROM discord_links WHERE player = ?').bind(playerId).first();
   if (!link) return { error: 'discord-only' };
-  return link.checked_at + cfg.freshS < nowS ? { error: 'discord-again' } : null;
+  if (link.checked_at + cfg.freshS >= nowS) return null;
+  return (await discordRenew(ctx, cfg, playerId, outbound)) ? null : { error: 'discord-again' };
+}
+
+/**
+ * Discord's word on a stale link asked again by the service, with the refresh token kept from the last sign-in: true
+ * where Discord says the player still holds a role that gets in (the link is fresh again, its name and admin word
+ * rewritten as a sign-in writes them). One request at a time spends the token, as Discord replaces it at each use; a
+ * request that finds one under way waits for its outcome. A role gone, a member gone or a token refused lets the
+ * token go; Discord not answering keeps it, and holds the next try off a minute.
+ * @param {{ db: any, primary?: any, nowS: number, subtle: SubtleCrypto, rand: any }} ctx
+ * @param {NonNullable<ReturnType<typeof discordLoginOf>>} cfg @param {string} playerId
+ * @param {(url: string, init?: any) => Promise<any>} outbound
+ */
+export async function discordRenew(ctx, cfg, playerId, outbound) {
+  const { nowS } = ctx;
+  const db = ctx.primary ?? ctx.db;   // a replica may not have the renewal another request just wrote
+  const read = () => db.prepare('SELECT discord_id, checked_at, refresh, renewing_at, renew_after FROM discord_links WHERE player = ?').bind(playerId).first();
+  const row = await read();
+  if (!row) return false;
+  if (row.checked_at + cfg.freshS >= nowS) return true;
+  if (!row.refresh || !cfg.keepKey || (row.renew_after ?? 0) > nowS) return false;
+  const took = await db
+    .prepare('UPDATE discord_links SET renewing_at = ? WHERE player = ? AND refresh = ? AND (renewing_at IS NULL OR renewing_at < ?)')
+    .bind(nowS, playerId, row.refresh, nowS - DISCORD_RENEW_HOLD_S)
+    .run();
+  if (!took?.meta?.changes) return renewedMeanwhile(read, cfg, nowS);
+  // the claim's own write: a sign-in that landed meanwhile let the claim go, and its fresher word stands
+  const settle = (/** @type {string} */ set, /** @type {any[]} */ args) =>
+    db.prepare(`UPDATE discord_links SET ${set}, renewing_at = NULL WHERE player = ? AND renewing_at = ?`).bind(...args, playerId, nowS).run();
+  const kept = await openWith(cfg.keepKey, KEEP_SALT, KEEP_KIND, row.refresh, ctx);
+  if (!kept || kept.p !== String(row.discord_id) || typeof kept.r !== 'string') {
+    await settle('refresh = NULL', []);
+    return false;
+  }
+  const word = await discordRenewWord(outbound, cfg, kept.r);
+  if ('error' in word || word.id !== String(row.discord_id)) {
+    const down = 'error' in word && word.error === 'discord-down';
+    const same = down && word.refresh === kept.r;
+    const sealed = same ? row.refresh : down ? await sealRefresh(ctx, cfg, String(row.discord_id), word.refresh) : null;
+    await settle('refresh = ?, renew_after = ?', [sealed, down ? nowS + DISCORD_RENEW_RETRY_S : null]);
+    return false;
+  }
+  const sealed = await sealRefresh(ctx, cfg, word.id, word.refresh);
+  const wrote = await settle('name = ?, checked_at = ?, refresh = ?, renew_after = NULL', [word.name, nowS, sealed]);
+  if (!wrote?.meta?.changes) return renewedMeanwhile(read, cfg, nowS);
+  // Discord's word on the admins' roles, as of this renewal, as a sign-in writes it
+  await db.prepare('UPDATE players SET discord_admin = ? WHERE id = ?').bind(word.admin ? 1 : 0, playerId).run();
+  return true;
+}
+
+/** Whether a renewal another request holds made the link fresh, looked for until it lets the link go or its hold ends. */
+async function renewedMeanwhile(/** @type {() => Promise<any>} */ read, /** @type {NonNullable<ReturnType<typeof discordLoginOf>>} */ cfg, /** @type {number} */ nowS) {
+  const until = Date.now() + DISCORD_RENEW_HOLD_S * 1000;
+  for (;;) {
+    const row = await read();
+    if (!row) return false;
+    if (row.checked_at + cfg.freshS >= nowS) return true;
+    if (row.renewing_at == null || row.renewing_at < nowS - DISCORD_RENEW_HOLD_S || Date.now() >= until) return false;
+    await new Promise((done) => setTimeout(done, DISCORD_RENEW_POLL_MS));
+  }
 }

@@ -523,6 +523,16 @@ export function AccountFlow({
     }
   };
 
+  /**
+   * Discord's word on the role went stale in play and the service could not renew it: the card offers Discord again
+   * and says why. The session stays stored until a sign-in replaces it, so nothing of the game in play is let go first.
+   */
+  self.discordAgain = () => {
+    self.discord = { on: true, only: true };
+    self.account = null;
+    go('out', { error: accountRefusalText('discord-again') });
+  };
+
   self.set = (field, value) => {
     self.values[field] = value;
     // The error belongs to the press, not to the keystroke: it is

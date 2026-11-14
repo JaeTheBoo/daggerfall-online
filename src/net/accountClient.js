@@ -1204,6 +1204,26 @@ function heardHomeOrders(/** @type {any} */ data) {
   }
 }
 
+/** The page's ears for the service's `discord-again` (onDiscordAgain). */
+const _discordAgainEars = new Set();
+/**
+ * THE PAGE'S EAR FOR DISCORD'S WORD GONE STALE: where Discord is the only way in, the account service renews a
+ * player's role itself, and refuses an account `discord-again` only where it could not (the role gone, no token kept,
+ * Discord not answering). Every call's refusal is heard here, whichever door it came from, so the in-play prompt
+ * (ui/discordAgainPrompt.js) offers the sign-in once. Answers the ear's removal. @param {() => void} ear
+ */
+export function onDiscordAgain(ear) { _discordAgainEars.add(ear); return () => { _discordAgainEars.delete(ear); }; }
+function heardDiscordAgain() {
+  for (const ear of [..._discordAgainEars]) { try { ear(); } catch { /* an ear's fault is never the call's */ } }
+}
+/** Whether the in-play prompt is listening yet: armed once a page, by the first token minter made in it. */
+let _discordAgainArmed = false;
+function armDiscordAgainPrompt() {
+  if (_discordAgainArmed || typeof globalThis.document === 'undefined') return;
+  _discordAgainArmed = true;
+  import('../ui/discordAgainPrompt.js').then((m) => { onDiscordAgain(m.discordAgainPrompt().heard); }).catch(() => { _discordAgainArmed = false; });
+}
+
 export async function call({ fetch, base = DEFAULT_ACCOUNT_SERVICE, secret = null, keepalive = false, now = Date.now, rand = Math.random, hold = holdFor }, path, body = null) {
   const headers = { accept: 'application/json' };
   if (body) headers['content-type'] = 'application/json';
@@ -1278,6 +1298,7 @@ export async function call({ fetch, base = DEFAULT_ACCOUNT_SERVICE, secret = nul
 
   if (!res.ok) {
     if (data?.error === 'auth') forgetSessionPass();   // SESSION-SIGN: a session refused is no pass's
+    if (data?.error === 'discord-again') heardDiscordAgain();   // the role's word gone stale, heard by the in-play prompt
     // BUSY-GATE: the service says it is overloaded - its reads stand back, the wait doubling with each such answer in a
     // row, never shorter than the answer's own Retry-After
     if (busyAnswer(res.status, typeof data?.error === 'string' ? data.error : 'server')) {
@@ -1734,6 +1755,7 @@ export const lineHoldMs = (/** @type {unknown} */ wait, rand = Math.random) => {
 export function accountTokenMinter({ fetch, storage, onIssued = null, character = null, now = () => Date.now(), rand = Math.random }) {
   const onPrivate = privateRunMinter();   // a private run signs in at its host (net/privateServer.js), never here
   if (onPrivate) return Object.assign(onPrivate, { lastWhy: null, opened() {}, unopened() {}, coolMs: () => 0, ahead: () => false, forget() {}, holds: () => false });
+  armDiscordAgainPrompt();   // a minter is made in play: from here a stale Discord word opens the sign-in card over the game
   /** @type {{ token: string, secret: string, character: string|null, at: number, sent: number, rooms: Set<string> } | null} */
   let held = null;
   /** @type {Promise<string|null> | null} */

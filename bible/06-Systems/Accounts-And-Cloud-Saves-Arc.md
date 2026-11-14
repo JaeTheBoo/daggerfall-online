@@ -126,7 +126,19 @@ a day old (`discord-again` sends it to ask again). Unset, the service is as it w
 The page keeps a random word and sends its hash to `/v1/auth/discord/start`, which answers Discord's link. Discord
 sends the player back to `/v1/auth/discord/callback`, where the service spends the code, reads who they are and, where
 a role decides, their roles. The page then collects its session at `/v1/auth/discord/finish` with the word. A state
-seen in a link opens nothing without it. Discord's token is used once and never kept.
+seen in a link opens nothing without it. Discord's access token is used once and never kept.
+
+**Renewing the role's word.** Where a role decides, the service keeps the refresh token Discord gives at each sign-in,
+sealed under its own key (`IDENTITY_PRIVATE_KEY`, `src/sealed.js`). When the word goes stale, the next call renews
+it (`discordRenew`): it spends the token, reads the role again with the new access token and keeps the token Discord
+gives in its place. One call at a time spends it; another waits for the outcome. A role or membership gone, or a token
+Discord refuses, lets the token go and refuses `discord-again` as before. Discord not answering keeps the token and
+holds the next try off a minute. A token unused for 30 days is not opened, and the player signs in again.
+
+**In play.** Every refusal `discord-again` is heard in `call` (`net/accountClient.js` `onDiscordAgain`). Once a token
+minter is made in the page, `ui/discordAgainPrompt.js` opens the sign-in card over the game with the line "Sign in with
+Discord again to keep playing." It opens none over the menu's own account card. The session stays stored until the
+card's sign-in replaces it, so the next token mint goes on with the new one.
 
 The account is an ordinary one, named after its Discord name, with no password. A new one is made only after the
 documents are ticked. `discord_links` holds each account's Discord account. The beta's values are in
