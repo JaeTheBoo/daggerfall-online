@@ -774,7 +774,7 @@
   {
     "name": "STAR-TUNE-the-camps-grant",
     "file": "src/scenes/starfall/starfallHost.js",
-    "old": "          grantKind: session()?.starGrantOk ? 'star' : undefined,\n        }),",
+    "old": "          grantKind: session()?.starGrantOk && !elite ? 'star' : undefined,\n        }),",
     "new": "        }),",
     "tests": [
       "test/scenes/starfall/star5_host.test.js"
@@ -794,8 +794,8 @@
   {
     "name": "AUDIT-STAR-TUNE-F1-star-asked-of-any-relay",
     "file": "src/scenes/starfall/starfallHost.js",
-    "old": "          grantKind: session()?.starGrantOk ? 'star' : undefined,",
-    "new": "          grantKind: 'star',",
+    "old": "          grantKind: session()?.starGrantOk && !elite ? 'star' : undefined,",
+    "new": "          grantKind: !elite ? 'star' : undefined,",
     "tests": [
       "test/scenes/starfall/star5_host.test.js"
     ],
