@@ -26458,8 +26458,10 @@
  "xbowrun": {
   "771b02c4e100": [
    "anticlere_surcoat_drape",
+   "back_plate",
    "brassiere",
    "casual_cloak_hooded_drape",
+   "crossbow_silver",
    "face_chain",
    "face_daedric",
    "face_ebony",
@@ -26477,7 +26479,17 @@
    "priest_robes",
    "priest_robes_drape",
    "sash",
+   "sheath_bow_long_ebony",
+   "sheath_bow_short_daedric",
+   "sheath_crossbow_iron_round",
+   "sheath_crossbow_iron_tower",
+   "sheath_crossbow_silver",
+   "sheath_dagger_dwarven",
+   "sheath_staff_mithril",
    "short_skirt_drape",
+   "slung_shield_buckler_daedric",
+   "slung_shield_kite_plain",
+   "slung_shield_tower_iron",
    "under_adamantium",
    "under_brotherhood"
   ]
