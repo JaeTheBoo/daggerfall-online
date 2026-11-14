@@ -3644,7 +3644,15 @@
   ]
  },
  "cast": {
-  "3a14bdcde2af": []
+  "3a14bdcde2af": [
+   "anticlere_surcoat_drape",
+   "anticlere_surcoat_plated",
+   "armbands",
+   "formal_brassiere",
+   "hair_tied_plated_cloaked",
+   "mage_loincloth_plated",
+   "reversible_tunic"
+  ]
  },
  "charm": {
   "0cc864e4da90": [
@@ -4543,11 +4551,13 @@
  },
  "crouch": {},
  "crouch_idle": {
-  "3bc6cf8d38e3": [],
-  "b7c211ab252a": [
-   "anticlere_surcoat",
+  "3bc6cf8d38e3": [
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
+   "mage_loincloth_plated"
+  ],
+  "b7c211ab252a": [
+   "anticlere_surcoat",
    "arm_plate",
    "armbands",
    "axe",
@@ -4789,7 +4799,6 @@
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -5075,8 +5084,6 @@
  "crouch_walk": {
   "5a55a2945f20": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "axe",
@@ -5318,7 +5325,6 @@
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -5600,7 +5606,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "dc5e78406fe3": []
+  "dc5e78406fe3": [
+   "anticlere_surcoat_drape",
+   "anticlere_surcoat_plated",
+   "mage_loincloth_plated"
+  ]
  },
  "dance": {
   "b873871fa881": [
@@ -10286,8 +10296,6 @@
  "hurt": {
   "4236235a86b7": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "axe",
@@ -10529,7 +10537,6 @@
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -10805,7 +10812,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9af2daff6bd5": []
+  "9af2daff6bd5": [
+   "anticlere_surcoat_drape",
+   "anticlere_surcoat_plated",
+   "mage_loincloth_plated"
+  ]
  },
  "hurt_bow": {
   "a29acd541ab9": [
@@ -11196,8 +11207,6 @@
  "hurt_staff": {
   "0f46bda90810": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -11398,7 +11407,6 @@
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -11499,7 +11507,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "61c35fddce1a": []
+  "61c35fddce1a": [
+   "anticlere_surcoat_drape",
+   "anticlere_surcoat_plated",
+   "mage_loincloth_plated"
+  ]
  },
  "idle": {
   "e81f46247c88": [
@@ -12754,11 +12766,13 @@
   ]
  },
  "jump": {
-  "9f690b1c6519": [],
-  "eb958f774ad1": [
-   "anticlere_surcoat",
+  "9f690b1c6519": [
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
+   "mage_loincloth_plated"
+  ],
+  "eb958f774ad1": [
+   "anticlere_surcoat",
    "arm_plate",
    "armbands",
    "axe",
@@ -13000,7 +13014,6 @@
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -17648,11 +17661,13 @@
   ]
  },
  "run": {
-  "4bbb666f31da": [],
-  "738274711a35": [
-   "anticlere_surcoat",
+  "4bbb666f31da": [
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
+   "mage_loincloth_plated"
+  ],
+  "738274711a35": [
+   "anticlere_surcoat",
    "arm_plate",
    "armbands",
    "axe",
@@ -17894,7 +17909,6 @@
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -20497,10 +20511,7 @@
  "twinguard": {
   "fb9f60730852": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
-   "armbands",
    "belt",
    "boots",
    "boots_adamantium",
@@ -20610,7 +20621,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -20667,7 +20677,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -20719,7 +20728,6 @@
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -20756,7 +20764,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
@@ -20859,7 +20866,15 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "fe591c07ea2a": []
+  "fe591c07ea2a": [
+   "anticlere_surcoat_drape",
+   "anticlere_surcoat_plated",
+   "armbands",
+   "formal_brassiere",
+   "hair_tied_plated_cloaked",
+   "mage_loincloth_plated",
+   "reversible_tunic"
+  ]
  },
  "twinmarch": {
   "cc2846b302b9": [
@@ -21228,13 +21243,18 @@
   ]
  },
  "twinslash": {
-  "7e0401a6f902": [],
-  "a3475be45f7d": [
-   "anticlere_surcoat",
+  "7e0401a6f902": [
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "arm_plate",
    "armbands",
+   "formal_brassiere",
+   "hair_tied_plated_cloaked",
+   "mage_loincloth_plated",
+   "reversible_tunic"
+  ],
+  "a3475be45f7d": [
+   "anticlere_surcoat",
+   "arm_plate",
    "belt",
    "boots",
    "boots_adamantium",
@@ -21344,7 +21364,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -21401,7 +21420,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -21453,7 +21471,6 @@
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -21490,7 +21507,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
