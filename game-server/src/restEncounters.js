@@ -19,6 +19,7 @@ import { FOE_LEVEL_MAX } from '../../src/net/wire.js';
 import { enemyEntityType } from '../../src/characters/enemy/enemyBasics.js';
 import { floorLanding } from '../../src/player/enterExit.js';
 import { ledStandRefusal } from './ledFoes.js';
+import { allyRecord } from './heldBlows.js';
 import { GS_LOOT_NUMBER_MAX } from '../../src/net/gsWire.js';
 
 /** How far an ask's feet may stand from where the server believes the asker's body: a resting body stands still. */
@@ -60,6 +61,7 @@ const sameFoe = (/** @type {any} */ carried, /** @type {any} */ ask) => {
   const { mobileType, street } = carried.rec ?? {};
   if (mobileType !== ask.t) return false;
   if (carried.dead) return true;
+  if ((carried.rec?.ally === true) !== (ask.ally === true)) return false;
   const special = (street?.leader ?? 0) === (ask.leader ?? 0) && !!street?.boss === !!ask.boss;
   return special && (street?.eliteFoe === true) === (ask.elite === true) && (street?.champion ?? null) === (ask.champion ?? null);
 };
@@ -348,6 +350,8 @@ export class RestEncounters {
     // A raid's leader, the season's Colossus and a staff event's mini boss are marks too, worn by the same rule.
     const special = { leader: ask.leader ?? 0, boss: ask.boss ?? null, ownDrop: ask.ownDrop === true };
     if (ask.elite || ask.champion != null || wilds || dungeon || ask.boss) record.street = { eliteFoe: ask.elite === true, traits: ask.traits ?? 0, champion: ask.champion ?? null, wilds, dungeon, ...special };
+    // an ally wears no mark and no scaling: its side, and the level its maker named (heldBlows.js)
+    if (ask.ally) allyRecord(record, ask);
     const foe = await this.room._build(record, level, null, led);
     if (!foe) return null;
     if (ask.y != null) foe.ai.yaw = ask.y;

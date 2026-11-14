@@ -45,6 +45,21 @@ export function wearDungeonMarks(entity, e) {
 }
 
 /**
+ * Stands a foe on its asker's side, as a page's own build stands an ally (scenes/exteriorFoes.js spawnFoe): both of
+ * its own teams turn, never its kind's row. An ally wears no other mark: no elite, no champion, no wilds' scaling.
+ * @param {any} entity
+ */
+export function wearAllyTeam(entity) {
+  if (!entity) return;
+  entity.team = 'PlayerAlly';
+  entity.mobileTeam = 'PlayerAlly';
+}
+
+/** The level an ally stands at: the one its maker named where that is lower than its asker's, never higher. */
+export const allyLevelOf = (/** @type {number|null|undefined} */ named, /** @type {number} */ askers) =>
+  Number.isInteger(named) && /** @type {number} */ (named) >= 1 ? Math.min(/** @type {number} */ (named), askers) : askers;
+
+/**
  * Puts the marks of a foe of the street or a building on the foe the game server built for its page's ask, as that
  * page's own build wears them (scenes/exteriorFoes.js spawnFoe): `e.eliteFoe` an elite with the traits its page drew
  * (`e.traits`, a mask), else `e.champion` a champion's trait; `e.scaling` the wilderness's, null on a location's

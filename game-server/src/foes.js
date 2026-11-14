@@ -31,6 +31,7 @@ import { OWNER_TM_MOD } from '../../src/net/ownerClock.js';
 import { GS_FOES_MS } from '../../src/net/gsWire.js';
 import { inflictPoison } from '../../src/systems/poisons.js';
 import { ledMoved, ledSwing, ledReaches, ledDeclared, ledClock } from './ledFoes.js';
+import { heldSwingAt, heldAlly } from './heldBlows.js';
 import { bodySees, swingNear } from './sight.js';
 
 // Ticks are stamped by the clock, so one can land a hair under GS_FOES_MS after the last send. Without
@@ -55,7 +56,7 @@ import { entityIsParalyzed } from '../../src/systems/effects.js';
 import { lingerList } from './seatMagic.js';
 import { RoomShots } from './shots.js';
 import { spellFlight } from './spellFlight.js';
-import { wearDungeonMarks, wearStreetMarks } from '../../src/systems/dungeon/foeMarks.js';
+import { wearDungeonMarks, wearStreetMarks, wearAllyTeam, allyLevelOf } from '../../src/systems/dungeon/foeMarks.js';
 import { wildsScalingOf } from './wilds.js';
 import { buildScaling, roomChallenge, seatScaleOf } from './seatChallenge.js';
 import { parkLed } from './ledCarry.js';
@@ -236,6 +237,8 @@ export class RoomFoes {
   }
 
   async _build(e, playerLevel, worn = null, asTold = false) {
+    // an ally its page asked for stands at the level its maker named, held to its asker's
+    if (e.ally) playerLevel = allyLevelOf(e.allyLevel, playerLevel);
     const basics = ENEMY_BASICS[e.mobileType];
     const kind = basics ? enemyEntityType(e.mobileType) : null;
     if (!basics?.maleTexture || (kind !== 'monster' && kind !== 'class')) return null;
@@ -259,6 +262,7 @@ export class RoomFoes {
     }
     // A foe of the street stood on its page's ask wears the marks that page named, by the street's own rule.
     if (e.street) wearStreetMarks(entity, { ...e.street, scaling: this._ledScaling(entity, basics, e.street) });
+    if (e.ally) wearAllyTeam(entity);
     // Its kit, as the client's build puts it on (spawnEnemyLoot): a class foe's weapon, armour and poison are its
     // blow and its guard. Its body's list is rolled apart (loot.js), and a piece past its kit reached it alive.
     entity.items = [];
@@ -467,9 +471,7 @@ export class RoomFoes {
       seat.sheet ??= stockSheet();
       const weapon = chooseEnemyWeapon(f.entity.weapon, ENEMY_BASICS[f.t]);
       const rolled = rollAtSeat(f.entity, () =>
-        calculateAttackDamage(f.entity, seat.sheet, {
-          weapon,
-          rolls: this.rolls,
+        this.blowRoll(f, seat.sheet, weapon, {
           onMonsterHit: (_attacker, _target, hit) => hits.push(hit),
           onInflictPoison: (_attacker, _target, poison) => (harm.pt = poison),
           onStruckPart: (part) => part >= 0 && (harm.bp = part),
@@ -482,6 +484,12 @@ export class RoomFoes {
     }
     seat.send?.(harm);
     return harm;
+  }
+
+  /** A foe's melee blow rolled on the sheet it strikes, a seat's or another foe's (heldBlows.js): the one roll of
+   *  every blow a foe swings. `hooks` are the roll's riders. Answers the roll. */
+  blowRoll(f, sheet, weapon, hooks) {
+    return calculateAttackDamage(f.entity, sheet, { ...hooks, weapon, rolls: this.rolls });
   }
 
   _seat(seat, nowMs) {
@@ -550,6 +558,8 @@ export class RoomFoes {
     const s = this._seat(seat, nowMs);
     const f = hit.xs ? this.rest.get(hit.i) : this.foes[hit.i];
     if (!f || f.dead) return null;
+    // an ally is its asker's: no other seat's blow reaches it
+    if (heldAlly(f) && f.asker !== (seat.account ?? seat)) return this._refuse(s);
     if (f.led && hit.kind !== 'melee') return ledDeclared(this, f, seat, s, hit, nowMs);
     if (hit.kind !== 'melee') return this._refuse(s);
     if (!take(s.bank, nowMs, HIT_HZ_MAX, HIT_HZ_MAX)) return this._refuse(s);
@@ -649,6 +659,8 @@ export class RoomFoes {
   }
 
   swing(seat, swing, nowMs = this.nowMs) {
+    // a swing that names a held foe is one foe's blow at another, and never a blow at its seat
+    if (swing.at != null) return heldSwingAt(this, seat, swing, nowMs);
     return ledSwing(this, seat, swing, nowMs);
   }
 
