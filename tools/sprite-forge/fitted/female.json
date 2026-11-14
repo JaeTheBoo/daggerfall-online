@@ -2258,7 +2258,42 @@
   ]
  },
  "bracerun": {
-  "ee813d5095cc": []
+  "ee813d5095cc": [
+   "casual_cloak_plated",
+   "challenger_straps",
+   "eodoric_plated",
+   "formal_cloak_plated",
+   "formal_tunic_plated",
+   "greaves_ebony",
+   "greaves_iron",
+   "greaves_mages",
+   "greaves_silver",
+   "hair_short_plated_cloaked",
+   "helm_fighters",
+   "helm_leather",
+   "helm_orcish",
+   "helm_thieves",
+   "plain_robes_plated",
+   "priestess_robes",
+   "sandals",
+   "scabbard_dagger_orcish_l",
+   "scabbard_dagger_silver_l",
+   "scabbard_sword_l",
+   "sheath_bow_long_adamantium",
+   "sheath_bow_short_orcish",
+   "sheath_crossbow_elven_tower",
+   "sheath_crossbow_steel_round",
+   "sheath_dagger_elven",
+   "sheath_staff_dwarven",
+   "shirt_short_long_hem",
+   "slung_shield_buckler_dwarven",
+   "slung_shield_kite_adamantium",
+   "slung_shield_round_plain",
+   "slung_shield_tower_steel",
+   "strapless_dress_plated",
+   "thigh_plates",
+   "toga"
+  ]
  },
  "braceshot": {
   "e87747f68c34": [
@@ -8563,7 +8598,39 @@
   ]
  },
  "gunrun": {
-  "dae74c99e4c9": []
+  "dae74c99e4c9": [
+   "casual_cloak_plated",
+   "challenger_straps",
+   "eodoric_plated",
+   "formal_cloak_plated",
+   "formal_tunic_plated",
+   "greaves_ebony",
+   "greaves_iron",
+   "greaves_mages",
+   "greaves_silver",
+   "hair_short_plated_cloaked",
+   "helm_fighters",
+   "helm_leather",
+   "helm_orcish",
+   "helm_thieves",
+   "plain_robes_plated",
+   "priestess_robes",
+   "sandals",
+   "sheath_bow_long_adamantium",
+   "sheath_bow_short_orcish",
+   "sheath_crossbow_elven_tower",
+   "sheath_crossbow_steel_round",
+   "sheath_dagger_elven",
+   "sheath_staff_dwarven",
+   "shirt_short_long_hem",
+   "slung_shield_buckler_dwarven",
+   "slung_shield_kite_adamantium",
+   "slung_shield_round_plain",
+   "slung_shield_tower_steel",
+   "strapless_dress_plated",
+   "thigh_plates",
+   "toga"
+  ]
  },
  "gunshot": {
   "b4bc1bf069fc": [
@@ -16530,7 +16597,42 @@
   ]
  },
  "pistolrun": {
-  "c8cb06555b83": []
+  "c8cb06555b83": [
+   "casual_cloak_plated",
+   "challenger_straps",
+   "eodoric_plated",
+   "formal_cloak_plated",
+   "formal_tunic_plated",
+   "greaves_ebony",
+   "greaves_iron",
+   "greaves_mages",
+   "greaves_silver",
+   "hair_short_plated_cloaked",
+   "helm_fighters",
+   "helm_leather",
+   "helm_orcish",
+   "helm_thieves",
+   "plain_robes_plated",
+   "priestess_robes",
+   "sandals",
+   "scabbard_dagger_orcish_l",
+   "scabbard_dagger_silver_l",
+   "scabbard_sword_l",
+   "sheath_bow_long_adamantium",
+   "sheath_bow_short_orcish",
+   "sheath_crossbow_elven_tower",
+   "sheath_crossbow_steel_round",
+   "sheath_dagger_elven",
+   "sheath_staff_dwarven",
+   "shirt_short_long_hem",
+   "slung_shield_buckler_dwarven",
+   "slung_shield_kite_adamantium",
+   "slung_shield_round_plain",
+   "slung_shield_tower_steel",
+   "strapless_dress_plated",
+   "thigh_plates",
+   "toga"
+  ]
  },
  "pistolshot": {
   "6fc7b2d3b303": [
