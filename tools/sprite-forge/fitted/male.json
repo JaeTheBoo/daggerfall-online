@@ -3644,7 +3644,10 @@
   ]
  },
  "cast": {
-  "3a14bdcde2af": []
+  "3a14bdcde2af": [
+   "evening_gown_plated",
+   "long_skirt_plated"
+  ]
  },
  "charm": {
   "0cc864e4da90": [
@@ -4543,7 +4546,10 @@
  },
  "crouch": {},
  "crouch_idle": {
-  "3bc6cf8d38e3": [],
+  "3bc6cf8d38e3": [
+   "evening_gown_plated",
+   "long_skirt_plated"
+  ],
   "b7c211ab252a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4645,7 +4651,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -4771,7 +4776,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -5174,7 +5178,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -5300,7 +5303,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -5600,7 +5602,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "dc5e78406fe3": []
+  "dc5e78406fe3": [
+   "evening_gown_plated",
+   "long_skirt_plated"
+  ]
  },
  "dance": {
   "b873871fa881": [
@@ -10385,7 +10390,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -10511,7 +10515,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -10805,7 +10808,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9af2daff6bd5": []
+  "9af2daff6bd5": [
+   "evening_gown_plated",
+   "long_skirt_plated"
+  ]
  },
  "hurt_bow": {
   "a29acd541ab9": [
@@ -11274,7 +11280,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -11390,7 +11395,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -11499,7 +11503,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "61c35fddce1a": []
+  "61c35fddce1a": [
+   "evening_gown_plated",
+   "long_skirt_plated"
+  ]
  },
  "idle": {
   "e81f46247c88": [
@@ -12754,7 +12761,10 @@
   ]
  },
  "jump": {
-  "9f690b1c6519": [],
+  "9f690b1c6519": [
+   "evening_gown_plated",
+   "long_skirt_plated"
+  ],
   "eb958f774ad1": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12856,7 +12866,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -12982,7 +12991,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -17648,7 +17656,10 @@
   ]
  },
  "run": {
-  "4bbb666f31da": [],
+  "4bbb666f31da": [
+   "evening_gown_plated",
+   "long_skirt_plated"
+  ],
   "738274711a35": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17750,7 +17761,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -17876,7 +17886,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -20585,7 +20594,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -20701,7 +20709,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -20859,7 +20866,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "fe591c07ea2a": []
+  "fe591c07ea2a": [
+   "evening_gown_plated",
+   "long_skirt_plated"
+  ]
  },
  "twinmarch": {
   "cc2846b302b9": [
@@ -21228,7 +21238,10 @@
   ]
  },
  "twinslash": {
-  "7e0401a6f902": [],
+  "7e0401a6f902": [
+   "evening_gown_plated",
+   "long_skirt_plated"
+  ],
   "a3475be45f7d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21319,7 +21332,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -21435,7 +21447,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
