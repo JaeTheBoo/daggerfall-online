@@ -5,7 +5,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadGameFiles, fieldLevel } from '../../game-server/src/levels.js';
 import { RoomFoes } from '../../game-server/src/foes.js';
-import { ASKED_STANDING_MAX, LED_OWN_TOLD_MAX } from '../../game-server/src/restEncounters.js';
+import { LED_ASKED_STANDING_MAX, LED_OWN_TOLD_MAX } from '../../game-server/src/restEncounters.js';
+import { openSeatEvents } from '../../game-server/src/seatEvents.js';
 import { readGsStand } from '../../src/net/gsWire.js';
 import { ownEventValid } from '../../src/net/realm/ownedFields.js';
 import { eventKillOf, EVENT_STANDING_MAX, EVENT_ASKS_PER_WINDOW, EVENT_ASKS_WINDOW_MS, EVENT_ROLE_PACK, EVENT_ROLE_CHIEF, EVENT_ROLE_NAMED } from '../../src/net/eventKillLaw.js';
@@ -23,7 +24,9 @@ const RAID = '3:7:600';
 const seatAt = (pos, account) => {
   const sent = [];
   const told = [];
-  return { rid: `rid-${account}`, account, ci: `r${'0a'.repeat(10)}`, roomKey: CELL, name: account, sheet: null, level: 5, shadow: { anchored: true, motor: { pos: [...pos] } }, send: (f) => sent.push(f), sent, told, events: { onEvent: (ev) => told.push(ev) } };
+  const seat = { rid: `rid-${account}`, account, ci: `r${'0a'.repeat(10)}`, roomKey: CELL, name: account, sheet: null, level: 5, shadow: { anchored: true, motor: { pos: [...pos] } }, send: (f) => sent.push(f), sent, told };
+  openSeatEvents(seat, (ev) => told.push(ev), new Map());
+  return seat;
 };
 async function cell() {
   const foes = new RoomFoes({ level: fieldLevel(files, CELL), log: () => {} });
@@ -48,7 +51,7 @@ test('event kills: a held foe keeps its event’s tag, and its kill is told with
   const plain = await room.askStand(me, ask(2), 1000).stood;
   assert.equal(plain.evt, undefined);
   // my mate strikes it, then my blow kills it
-  room.hit(mate, { i: raider.i, kind: 'melee', dmg: 0, xs: true }, 2000);
+  room._land(raider, mate, 1, 2000);
   assert.equal(raider.dead, false);
   kill(room, me, raider);
   const told = kills(me);
@@ -97,26 +100,26 @@ test('event kills: a death no seat’s blow gave is told for the seat that asked
 test('event kills: an event’s pack stands whole beside a full pack of plain foes, each bound its own, and the asker’s frame carries every one', { skip }, async () => {
   const room = await cell();
   const me = seatAt(HERE, 'acct-me');
-  for (let n = 1; n <= ASKED_STANDING_MAX; n++) assert.ok(await room.askStand(me, ask(n), 1000 + n * 2000).stood, `plain ${n}`);
-  assert.equal(room.askStand(me, ask(99), 30_000).refused, 'the asker has its most standing');
+  const PLAIN = LED_ASKED_STANDING_MAX;
+  for (let n = 1; n <= PLAIN; n++) assert.ok(await room.askStand(me, ask(n), 1000 + n * 2000).stood, `plain ${n}`);
+  assert.equal(room.askStand(me, ask(99), 70_000).refused, 'the asker has its most standing');
   // the event's foes are not held to the plain pack's bound, nor to its pace
-  assert.ok(EVENT_STANDING_MAX > ASKED_STANDING_MAX);
-  for (let n = 1; n <= EVENT_STANDING_MAX; n++) assert.ok(await room.askStand(me, ask(100 + n, { ek: RAID }), 30_000).stood, `event foe ${n}`);
-  assert.deepEqual([room.rest.heldOf('acct-me', true), room.rest.heldOf('acct-me', false)], [EVENT_STANDING_MAX, ASKED_STANDING_MAX]);
-  assert.equal(room.askStand(me, ask(200, { ek: RAID }), 30_000).refused, 'the asker has its most standing', 'the event’s own bound');
+  for (let n = 1; n <= EVENT_STANDING_MAX; n++) assert.ok(await room.askStand(me, ask(100 + n, { ek: RAID }), 70_000).stood, `event foe ${n}`);
+  assert.deepEqual([room.rest.eventsOf('acct-me', false), room.rest.held('acct-me')], [EVENT_STANDING_MAX, EVENT_STANDING_MAX + PLAIN]);
+  assert.equal(room.askStand(me, ask(200, { ek: RAID }), 70_000).refused, 'the asker has its most standing', 'the event’s own bound');
+  assert.equal(room.askStand(me, ask(201), 90_000).refused, 'the asker has its most standing', 'and the plain pack’s');
   // another account's pack is its own
   const mate = seatAt(HERE, 'acct-mate');
-  assert.ok(await room.askStand(mate, ask(1, { ek: RAID }), 30_000).stood);
+  assert.ok(await room.askStand(mate, ask(1, { ek: RAID }), 70_000).stood);
   // every one of mine rides my frame, past what one frame carried before
-  assert.ok(LED_OWN_TOLD_MAX >= EVENT_STANDING_MAX + ASKED_STANDING_MAX && EVENT_STANDING_MAX + ASKED_STANDING_MAX > SHARED_FOES_MAX);
-  const data = room.frame(31_000, true);
+  assert.ok(LED_OWN_TOLD_MAX >= EVENT_STANDING_MAX + 2 * PLAIN && EVENT_STANDING_MAX + PLAIN > SHARED_FOES_MAX);
+  const data = room.frame(71_000, true);
   const mine = (room.seatFrame(data, me)?.x ?? []).filter((r) => r.ao === me.rid);
-  assert.equal(mine.length, EVENT_STANDING_MAX + ASKED_STANDING_MAX);
-  // one of the event's falls: its place is free at once
+  assert.equal(mine.length, EVENT_STANDING_MAX + PLAIN);
+  // one of the event's falls: its place is free at once, before any frame tells its body
   const one = [...room.rest.values()].find((f) => f.evt && f.asker === 'acct-me');
-  kill(room, me, one, 40_000);
-  room.frame(110_000, true);
-  assert.ok(await room.askStand(me, ask(300, { ek: RAID }), 110_000).stood);
+  kill(room, me, one, 80_000);
+  assert.ok(await room.askStand(me, ask(300, { ek: RAID }), 150_000).stood, 'a body takes no foe’s place in the pack');
 });
 
 test('event kills: asks for an event’s foes are bounded by a window an event’s pace never meets', { skip }, async () => {

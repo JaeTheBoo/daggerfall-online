@@ -39,7 +39,7 @@ export const EVENT_STRIKERS_MAX = 8;
  */
 export const EVENT_STANDING_MAX = 41;
 /** The most tagged foes one account asks a room to stand in EVENT_ASKS_WINDOW_MS: a full crowd cap three times over. */
-export const EVENT_ASKS_PER_WINDOW = 120;
+export const EVENT_ASKS_PER_WINDOW = 3 * EVENT_STANDING_MAX;
 export const EVENT_ASKS_WINDOW_MS = 10_000;
 
 /** The event a tag names, by its shape: `staff`, `raid`, or null for a tag no ledger reads yet. @param {unknown} tag */

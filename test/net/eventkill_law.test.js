@@ -22,7 +22,7 @@ test('event kills: the setting has three modes, and anything else is the page’
   assert.deepEqual(EVENT_KILL_MODES, ['page', 'log', 'server']);
   for (const [raw, mode] of [['log', 'log'], ['server', 'server'], ['page', 'page'], [undefined, 'page'], ['', 'page'], ['on', 'page'], ['SERVER', 'page'], [1, 'page']]) assert.equal(eventKillsModeOf(raw), mode, String(raw));
   assert.equal(RELAY_CFG_VARS.eventKills, 'EVENT_KILLS');
-  assert.equal(RELAY_CFG_KEY_MIN.eventKills, 336);
+  assert.equal(RELAY_CFG_KEY_MIN.eventKills, 335);
   assert.equal(relayCfgValue({ eventKills: 'log' }, { EVENT_KILLS: 'server' }, 'eventKills'), 'log', 'the hub’s word stands over the var');
   assert.equal(relayCfgValue({}, { EVENT_KILLS: 'server' }, 'eventKills'), 'server');
 });
@@ -88,7 +88,7 @@ test('event kills: a place that disagrees is logged once, after the feed’s lag
 });
 
 test('event kills: an event’s pack is never refused for its size: the bound is the most any event stands on one page', () => {
-  assert.equal(EVENT_STANDING_MAX, STAFF_PACK_CAP_MAX);
+  assert.equal(EVENT_STANDING_MAX, STAFF_PACK_CAP_MAX + 1, 'a crowd cap and its chief');
   assert.ok(EVENT_STANDING_MAX >= MAX_RAID_ENEMIES);
   assert.ok(EVENT_ASKS_PER_WINDOW >= 3 * EVENT_STANDING_MAX);
 });

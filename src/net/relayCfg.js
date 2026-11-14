@@ -65,7 +65,7 @@ export const RELAY_CFG_KEY_MIN = Object.freeze({
   sdCollapse: 275,
   claims: 315,
   moves: 319,
-  eventKills: 336,
+  eventKills: 335,
 }); // KETCH: world255's (world253 on its branch); COST-2 part two: world260's, the fold's one release (world260, world261, then world262, on its branch); LOOT-DOOR: world272's (AUDIT HORIZONTAL B7, re-hashed in place; main's MASTER-THREE world271 knows no such setting)
 /** Does the relay at version `v` take a setting - any (`k` unsaid), or that one? */
 export const relayCfgSupported = (v, k = null) =>

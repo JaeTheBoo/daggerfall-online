@@ -436,7 +436,6 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
         if (eventRetagged(f)) {
           send({ t: 'gone', i });
           letGo(f);
-          f._gsHealth = false;
           continue;
         }
         // a puppet that lies dead by the server's word: its body takes the server's list, as my own foe's did

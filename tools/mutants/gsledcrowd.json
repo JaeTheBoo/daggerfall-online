@@ -47,7 +47,7 @@
   {
     "name": "GSCROWD-its-own-untold",
     "file": "game-server/src/restEncounters.js",
-    "old": "      const out = (own.get(me) ?? []).slice(0, SHARED_FOES_MAX).map((e) => e.r);\n",
+    "old": "      const out = (own.get(me) ?? []).slice(0, LED_OWN_TOLD_MAX).map((e) => e.r);\n",
     "new": "      const out = [];\n",
     "tests": [
       "test/server/gameserver_ledcrowd.test.js"

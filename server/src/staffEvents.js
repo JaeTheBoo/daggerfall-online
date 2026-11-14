@@ -429,8 +429,9 @@ export async function staffEventKills(room, cell, producer, kills, mode, now) {
       t.urgent ||= r.boss;
       continue;
     }
+    // counted as the meter would count them: never past the event's total
     const part = staffKillPart(e, kill);
-    if (part === 'pack') eventTally(led).n++;
+    if (part === 'pack' && eventTally(led).n < e.n) eventTally(led).n++;
     else if (part === 'boss') eventTally(led).c++;
   }
   for (const [led, t] of touched) {

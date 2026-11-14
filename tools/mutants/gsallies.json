@@ -299,8 +299,8 @@
  {
   "name": "ALLIES-the-room-counts-allies-with-foes",
   "file": "game-server/src/restEncounters.js",
-  "old": "heldOnSide(this, who, ask.ally === true) >= this.askedMost ?",
-  "new": "this.held(who) >= this.askedMost ?",
+  "old": "heldOnSide(this, who, ask.ally === true) - apart >= this.askedMost;",
+  "new": "this.held(who) - apart >= this.askedMost;",
   "tests": [
    "test/server/gameserver_heldallies.test.js"
   ]
