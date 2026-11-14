@@ -299,7 +299,7 @@
   {
     "name": "GSHELD-page-the-reach-unsent",
     "file": "src/scenes/gsMagicHost.js",
-    "old": "    const sent = send({ t: 'cast', n, k, h: keyOf(spell), d: [0, 0, 1], on, ...carriedPart(spell) });\n",
+    "old": "    const sent = send({ t: 'cast', n, h: keyOf(spell), d: [0, 0, 1], on, ...(it ? { it } : { k, ...carriedPart(spell) }) });\n",
     "new": "    const sent = false;\n",
     "tests": [
       "test/scenes/gsled.test.js"

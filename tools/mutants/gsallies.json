@@ -731,7 +731,7 @@
  {
   "name": "ALLIES-a-held-foes-blow-is-told",
   "file": "src/scenes/gsLedHost.js",
-  "old": "      if (mauls.rolled(f, striker)) return false;\n",
+  "old": "      if (mauls.rolled(f, striker)) return true;\n",
   "new": "",
   "tests": [
    "test/scenes/gsallies.test.js"
@@ -974,8 +974,8 @@
  {
   "name": "ALLIES-the-encounters-pool-tells-a-held-foes-blow",
   "file": "src/scenes/exteriorFoes.js",
-  "old": "_led?.told(f, kind, damage, striker, { fromPlayer, peer, round });",
-  "new": "_led?.told(f, kind, damage, null, { fromPlayer, peer, round });",
+  "old": "_led?.told(f, kind, damage, striker, { fromPlayer, peer, round }) === true) damage = 0;",
+  "new": "_led?.told(f, kind, damage, null, { fromPlayer, peer, round }) === true) damage = 0;",
   "tests": [
    "test/scenes/gsallies.test.js"
   ]
@@ -1010,8 +1010,8 @@
  {
   "name": "ALLIES-the-watch-tells-a-held-foes-blow",
   "file": "src/scenes/cityGuards.js",
-  "old": "_led?.told(g, kind, damage, striker, { fromPlayer, peer, round });",
-  "new": "_led?.told(g, kind, damage, null, { fromPlayer, peer, round });",
+  "old": "_led?.told(g, kind, damage, striker, { fromPlayer, peer, round }) === true) damage = 0;",
+  "new": "_led?.told(g, kind, damage, null, { fromPlayer, peer, round }) === true) damage = 0;",
   "tests": [
    "test/scenes/gsallies.test.js"
   ]

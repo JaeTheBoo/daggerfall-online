@@ -1552,20 +1552,38 @@ held foe, the pool asks the same door with the shaft, and the `swing` carries `s
 foe with a bow attack alone, no further than `HELD_SHAFT_M`, and rolls it on the bow. A shaft strays into
 whatever it meets, so the struck foe's side is not asked.
 
-**What the page still tells.** A held foe's own blow on a held foe is never told as damage (`gsLedHost.js`
-`told`, `gsMaulHost.js` `rolled`). The page still tells the damage of a fall, a Volley's shafts, a held foe's
-own spell on another foe, the rounds of what such a spell left, a blow reflected back, a quest's kill, a
-relayed blow of another player's, and any blow by a foe the server does not hold: a companion, a revenant, an
-ally that is also an elite. The server cannot tell these from a false number, so it takes them all, capped
-and counted (`ledDeclared`). In a dungeon a blow between two of the page's loose stands is told too.
+**What the page still tells.** A held foe's copy on the page takes none of a number the page resolved on it
+(`src/scenes/gsToldHost.js`): its health is the server's. Where the server rolls the blow, the page sends no
+number. The player's own shaft and spell go up as `shot` and `cast` with `on`, a party mate's blow from the mate's
+own seat, a companion's swing as `ally`, and a held foe's blow on a held foe as `swing` with `at`. The page still
+tells the damage of a fall, a Volley's shafts, a held foe's spell on another foe, the rounds of what such a spell
+left, a quest's kill, a trample, and any blow by a foe the server does not hold: a companion's shaft or spell, a
+revenant, an ally that is also an elite. In a dungeon the same holds for the page's loose stands
+(`gsDungeonLed.js` `kept`).
 
 **Why a number is told.** The page names why it tells a number (`wy`, `src/net/gsWire.js` `GS_TOLD_WHY`, from the
 damage door's own word by `gsToldWhy`): a spell's later round, a party mate's relayed blow, another foe's or a
 companion's blow, no one's blow (a fall, a turned spell, a kill the page judged), or the player's own blow of
-another kind. A number that names none is the player's own shaft or spell. The server rolls those itself (`shot`
-`on`, `cast` `on`, `servedShaftHit`), so an honest page sends none, but for an item's missile, which is not in the
-book. `GS_DECLARED` says what such a number meets: `log` (the default) lets it stand, and `refuse` refuses it.
-Each told number is logged with its kind and its reason (`declared:`). The reason is the page's word.
+another kind. A number that names none is the player's own shaft or spell, which an honest page never tells. A fall
+carries `fl` and a quest's kill `qk`, the proof the server checks it by. Each told number is logged with its kind
+and its reason (`declared:`). The reason is the page's word.
+
+**What a told number meets.** `GS_DECLARED` says (`game-server/src/ledTold.js`). Under `log`, the default, it stands
+as told, capped and counted (`ledDeclared`). Under `refuse` it stands only where the server backs it with what it
+holds itself, whatever reason it names. A fall stands as the drop the server saw in the foe's reported feet over
+`FALL_SEEN_MS`, by the pools' own rule (`FALL_HP_PER_METRE` past `FALL_DAMAGE_THRESHOLD`), and never more than
+told; the drop is then spent. A quest's kill stands on a foe this seat's account asked for as a quest's, and takes
+its whole health. Both are nobody's blow. Any other told number is refused.
+
+**An item's missile.** A wand's or a staff's missile at a held foe in a cell or a building is flown by the page, as
+a book's is. Its `cast` names the piece (`it`) and the held foes it reached (`on`), and no book place
+(`gsMagicHost.js` `land`, `readGsCast`). The server finds the piece in the seat's pack and casts the piece's own
+spell, free of magicka (`spells.js` `_cast`).
+
+**The Ring of Namira.** A held foe's blow at a wearer of the ring is reflected at the roll's tail, by the foe's team
+(`artifactEffects.js` `onPlayerStruckByEnemy`). The page's copy takes none of its own reflection. The server gives
+a held foe a door before its blow (`heldReflect.js` `armHeldReflect`), so the reflection lands through the room's
+one landing as the wearer's blow: its death, its fighters and its kill.
 
 **A leader.** A raid crowns its leader, the season its Colossus and a hunt its mark once the foe stands, so each
 is first held as a plain foe. The page then lets that copy go and asks again by the new marks (`pump`). Until it
@@ -1688,7 +1706,8 @@ carried out of a dungeon or a building: only a cell's are.
 goes up by the door (`sent`). Its verdict lands whole on the page's own foe: no trait, shield or party weight of
 the page's takes a share again. A dungeon sends every shaft and cast up, and the server flies them at its held
 foes too. So the page's own shaft lands nothing on one (`foeShaft.js` `gsLandsShaft`), and its spell takes no
-health (`flown`) while its lasting effects stay the page's. Any other damage the page resolved is told (`told`).
+health (`flown`) while its lasting effects stay the page's. Any other damage the page resolved is told (`told`),
+and the page's copy keeps none of it (`kept`).
 A held stand's blow at the player is asked of the server. The dungeon's own stream names no held foe (`rest`),
 or it would stand a second puppet of each.
 
@@ -1788,12 +1807,16 @@ it runs none. A character the page keeps itself is untouched. Such a body says w
 it is opened (`src/systems/gsWords.js` `GS_UNSERVED_BODY_TEXT`, said by `corpseMarker.js`).
 
 **What a held foe does not close.** The page decides when its foe swings, so a changed page can keep its own foe
-from hitting it. A number the page tells on a held foe is taken, capped and counted, unless `GS_DECLARED` is
-`refuse` and it names no reason (`ledDeclared`). The
+from hitting it. The
 server builds the foe from the kind and the marks the page names, with no proof of the spawn behind them, and
 without the open zone's scaling or the zone's watch's. The scale of a foe's blow is the struck page's to apply. A foe of a kind the server does
 not hold carries its page's own roll, read and claimed through the relay. In a shared dungeon a stranger's shaft
 or spell can meet a held quest foe that stranger's page does not show.
+
+**A told number under each mode.** Under `GS_DECLARED=log` a number the page tells on a held foe is taken, capped
+and counted (`ledDeclared`). Under `refuse` only a fall the server saw and a quest's kill stand. So a number an
+honest page still tells is refused there: a held foe's spell on another and its rounds, a companion's shaft or
+spell, a trample, a blow of a foe the server does not hold.
 
 ## The wire
 
@@ -1805,7 +1828,7 @@ The frames go over the game server's own socket. The relay carries none of them.
 | `welcome` | down | adds `id`, the relay id the seat answers to, or null when it answers to none. Adds `foes: true` when the server runs this room's foes. With it comes `loot`, the dungeon's key (`dungeon:<locationId>`): the server owns this room's loot. `lb` is 1 when the server rolls this seat a bonus there: a realm character whose record's read answered or is still coming. `vt` 1 when the server counts this seat's health. |
 | `stats` | down | `stats`, the motor stats the seat's body runs on from now: a record read after the welcome (Waiting for the record). |
 | `foes` | down | the room host's foes frame (`n`, `k`, `f`, `tm`, and `lc` when full), keyed `dungeon:<locationId>`. `x` carries the rest encounters, and a full frame sets `xf`: `XF_WHOLE`, or `XF_STANDING` once the room has forgotten a body. A caster's record carries `c`, its cast's number, and `s`, the spell's index. Every `GS_FOES_MS` while something changed; a full one after a join and every `FOES_FULL_MS`. A layout foe's first record and each full frame's say the room's marks: `z` 1 for an elite and 0 for none, and `cp` a champion's trait. A traited foe's record carries `bw` 1 in its wrath and `bv` its ward's share. A dead foe's record carries `j`, the relay id of the seat whose Soul Trap it held, and `q`, the trap's chance, for `KILLED_BY_MS`. A foe's record carries its wind-up while it winds up, as a room host's does: `wk` the shape and its flags, `wy` its yaw, `wl` the ms to its landing, `wo` where it was wound up and `wn` its serial, with `wp` a shot's or a leap's point. For `WIRE_LANDED_S` after the landing, `wk` has the landed flag and `wl` is 0. A held wind-up's `wl` runs to its landing unheld, and it has the landed flag through its hold (The hold). `ws` is 2 while the foe overreaches. At any other time the record carries none of them. A live foe that is not hostile carries `pc` 1: a passive one from its build, and one a language check or a spell calmed. |
-| `hit` | up | `i` the layout foe, `kind` melee. With `xs` 1, `i` is a rest encounter's number. `q`, 1 to 65535, is the swing's number, which the verdict says back. `w`, `u` or `bh` name the piece the swing struck with (The hand's piece). `sw`, `oh`, `tc` and `tu` are the swing's terms, and `wy` says why a number is told. The server refuses a `hit` of kind arrow or spell. |
+| `hit` | up | `i` the layout foe, `kind` melee. With `xs` 1, `i` is a rest encounter's number. `q`, 1 to 65535, is the swing's number, which the verdict says back. `w`, `u` or `bh` name the piece the swing struck with (The hand's piece). `sw`, `oh`, `tc` and `tu` are the swing's terms, and `wy` says why a number is told, with `fl` 1 for a fall and `qk` 1 for a quest's kill. The server refuses a `hit` of kind arrow or spell. |
 | `blow` | down | the verdict on a `hit` or on a shot's shaft, to its seat alone: `i` (and `xs`) the foe, `d` the damage that reached its health, `no` 1 for a blow refused, `pz` 1 for a dose spent, and the hit's `q` or the shot's number `sh`. The client leaves a malformed one unplayed (`readGsBlow`). |
 | `files` | down | `gf`, the mark of the server's copy of each game file a dungeon is built from (`GS_MARKED_FILES`), each `[name, mark]`: the first sixteen hex digits of the file's SHA-256 (`fileMarksOf`). Sent after the welcome of a room built from the game's files. |
 | `gfx` | up | `f`, the marked files whose copy on the page is not the server's. The server logs it once a seat and refuses nothing. A malformed one closes the socket. |
@@ -1816,7 +1839,7 @@ The frames go over the game server's own socket. The relay carries none of them.
 | `shot` `on` | up | on a `shot` frame from a cell or a building: the held foe the page's own shaft met. The server flies nothing and rolls the blow on that foe. Never with a Volley's disc (`c`), and always with a Volley's shaft that names its place (`k`). |
 | `cast` `on` | up | on a `cast` frame from a cell or a building: the held foes the release's missile or blast reached, 1 to `GS_CAST_ON_MAX`, each once. Never with `a`, `o` or `it`. The server lands the spell on each by its own roll. |
 | `cast` `rz` | up | on a `cast` frame: 1 where the release is a Resurrect cast at a fallen mate's body. The count raises each dead count that fell beside the caster. Any other value makes the frame malformed. |
-| `cast` | up | a player's release: `n` the cast's number, `k` the spell's place in the record's book, `h` its key (`spellKey`), `e` the eye, `d` the aim. A spell at range flies from the judged eye down `d`, on the server. `o` 1 for a touch that met a body the server does not run. `s` a stock spell's index, or `m` a made spell (`r` its range, `e` its element, `f` each real effect's numbers), for a spell past the record. An item's cast carries `it` in place of `k`, `s` and `m`: `u` the piece's id or `p` its place in the pack, and `s` its spell's index. `a` a party mate's relay id, for a gift the client landed on that mate. |
+| `cast` | up | a player's release: `n` the cast's number, `k` the spell's place in the record's book, `h` its key (`spellKey`), `e` the eye, `d` the aim. A spell at range flies from the judged eye down `d`, on the server. `o` 1 for a touch that met a body the server does not run. `s` a stock spell's index, or `m` a made spell (`r` its range, `e` its element, `f` each real effect's numbers), for a spell past the record. An item's cast carries `it` in place of `k`, `s` and `m`: `u` the piece's id or `p` its place in the pack, and `s` its spell's index. An item's missile that reached held foes carries `it` with `on`. `a` a party mate's relay id, for a gift the client landed on that mate. |
 | `gift` | up | `n` a release's cast number and `as` the relay ids of the party mates it reached, at most `GS_GIFT_MATES_MAX`, none twice. A malformed frame closes the socket (`CLOSE_BAD_FRAME`). |
 | `reflect` | up | `i` the foe (`xs` 1 for a rest encounter) and `sp` the spell of its that the server reflected, once the player's chain reached the reflection. |
 | `rest` | up | `rs`, a rest's ask as the act frame carries it: `t` the species, `lo` and `hi` the band, `v` the sight test, `f` the feet, `y` the yaw and `s` the spot the asker's placement found, which the server does not read. |
@@ -2090,7 +2113,10 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   piece, never the record's word; a blow's end of them; the carry over a room's edge.
 - `test/tooling/playtour_senses.test.js` - a cast, a bottle and a ring of Invisibility by a dungeon foe, played.
 - `test/server/gameserver_declared.test.js` - why a page tells a number, the wire's reading of it, `GS_DECLARED`'s two
-  modes and the beta stack's writing of it. `test/tooling/playtour_declared.test.js` plays both modes on a held orc.
+  modes, what `refuse` backs (`ledTold.js`) and the beta stack's writing of it. `test/tooling/playtour_declared.test.js`
+  plays both modes on a held orc. `test/tooling/playtour_refuse.test.js` plays `refuse`: the three kinds, a party
+  of two, a held ally, a wand's missile and the Ring of Namira fell held orcs, and a page that tells numbers is
+  refused. `test/scenes/gstold.test.js` - what the page sends for a number it resolved on a held foe.
 - `test/server/gameserver_tongue.test.js` - the Comprehend Languages the tongue reads: a judged cast, a gift, a worn
   item, a saved entry held to what the record casts on itself, and a curse held to its own table.
 - `test/server/gameserver_savedward.test.js` - a saved Spell Reflection or Comprehend Languages held to the record's

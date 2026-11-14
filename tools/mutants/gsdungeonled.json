@@ -388,9 +388,9 @@
  },
  {
   "name": "GSDLED-a-flown-spell-takes-health-here",
-  "file": "src/scenes/dungeonContext.js",
-  "old": "    damage = _dled?.flown(foe, fromPlayer, kind) ? 0 : damage;",
-  "new": "    ;",
+  "file": "src/scenes/gsDungeonLed.js",
+  "old": "  const flown = (f, fromPlayer, kind) => !!fromPlayer && (kind === 'arrow' || kind === 'spell') && mine(f);",
+  "new": "  const flown = (f, fromPlayer, kind) => !!fromPlayer && (kind === 'arrow' || kind === 'spell') && false;",
   "tests": [
    "test/scenes/gsdungeonled.test.js",
    "test/net/partyloot_wire.test.js"
@@ -399,7 +399,7 @@
  {
   "name": "GSDLED-damage-on-a-held-stand-is-not-told",
   "file": "src/scenes/dungeonContext.js",
-  "old": "    _dled?.told(foe, healthDamage, kind);",
+  "old": "    damage = _dled?.kept(foe, damage, kind, striker, fromPlayer, peer, round) ?? damage;",
   "new": "    ;",
   "tests": [
    "test/scenes/gsdungeonled.test.js",

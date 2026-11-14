@@ -1,0 +1,237 @@
+[
+ {
+  "name": "DECLARED-refuse-trusts-the-page",
+  "file": "game-server/src/ledFoes.js",
+  "old": "  if (declared === 'refuse') return toldUnderRefuse(room, f, seat, s, hit, nowMs);\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_declared.test.js"
+  ]
+ },
+ {
+  "name": "DECLARED-a-fall-of-any-reason",
+  "file": "game-server/src/ledTold.js",
+  "old": "  if (hit.wy !== 'world') return null;\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_declared.test.js"
+  ]
+ },
+ {
+  "name": "DECLARED-a-fall-as-told",
+  "file": "game-server/src/ledTold.js",
+  "old": "const dmg = Math.min(hit.dmg, fallDamage(ledDropSeen(f, nowMs)));",
+  "new": "const dmg = hit.dmg;",
+  "tests": [
+   "test/server/gameserver_declared.test.js"
+  ]
+ },
+ {
+  "name": "DECLARED-a-drop-never-spent",
+  "file": "game-server/src/ledTold.js",
+  "old": "    f.ledHeights = [];\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_declared.test.js"
+  ]
+ },
+ {
+  "name": "DECLARED-an-old-drop-seen",
+  "file": "game-server/src/ledTold.js",
+  "old": "if (nowMs - seen[k] <= FALL_SEEN_MS) top",
+  "new": "if (true) top",
+  "tests": [
+   "test/server/gameserver_declared.test.js"
+  ]
+ },
+ {
+  "name": "DECLARED-no-heights-kept",
+  "file": "game-server/src/ledFoes.js",
+  "old": "    noteLedHeight(f, nowMs);\n",
+  "new": "",
+  "tests": [
+   "test/tooling/playtour_declared.test.js"
+  ]
+ },
+ {
+  "name": "DECLARED-any-foe-a-quests",
+  "file": "game-server/src/ledTold.js",
+  "old": "hit.qk === 1 && f.quest === true && f.asker",
+  "new": "hit.qk === 1 && f.asker",
+  "tests": [
+   "test/server/gameserver_declared.test.js"
+  ]
+ },
+ {
+  "name": "DECLARED-anothers-quest-kill",
+  "file": "game-server/src/ledTold.js",
+  "old": "f.asker === (seat.account ?? seat)",
+  "new": "true",
+  "tests": [
+   "test/server/gameserver_declared.test.js"
+  ]
+ },
+ {
+  "name": "TOLD-own-spell-told",
+  "file": "src/scenes/gsToldHost.js",
+  "old": "      if (why.wy == null) return null;\n",
+  "new": "",
+  "tests": [
+   "test/scenes/gstold.test.js"
+  ]
+ },
+ {
+  "name": "TOLD-a-mates-blow-told",
+  "file": "src/scenes/gsToldHost.js",
+  "old": "      if (how?.peer) return null;\n",
+  "new": "",
+  "tests": [
+   "test/scenes/gstold.test.js"
+  ]
+ },
+ {
+  "name": "TOLD-a-companions-swing-told",
+  "file": "src/scenes/gsToldHost.js",
+  "old": "if (ownCompanion(striker) && kind === 'melee' && !how?.round) {",
+  "new": "if (false) {",
+  "tests": [
+   "test/scenes/gstold.test.js"
+  ]
+ },
+ {
+  "name": "TOLD-a-fall-unproved",
+  "file": "src/scenes/gsToldHost.js",
+  "old": "const proof = cause === 'fall' ? { fl: 1 }",
+  "new": "const proof = cause === 'none' ? { fl: 1 }",
+  "tests": [
+   "test/scenes/gstold.test.js"
+  ]
+ },
+ {
+  "name": "TOLD-a-quest-kill-unproved",
+  "file": "src/scenes/gsToldHost.js",
+  "old": ": cause === 'quest' ? { qk: 1 } : {};",
+  "new": ": {};",
+  "tests": [
+   "test/scenes/gstold.test.js"
+  ]
+ },
+ {
+  "name": "TOLD-where-it-fell-unsaid",
+  "file": "src/scenes/gsToldHost.js",
+  "old": "      if (down) send({ t: 'led', f: [[f._gs, ...down, f.ai.yaw ?? 0]] });\n",
+  "new": "",
+  "tests": [
+   "test/scenes/gstold.test.js"
+  ]
+ },
+ {
+  "name": "TOLD-the-copy-takes-the-number",
+  "file": "src/scenes/exteriorFoes.js",
+  "old": "_led?.told(f, kind, damage, striker, { fromPlayer, peer, round }) === true) damage = 0;",
+  "new": "_led?.told(f, kind, damage, striker, { fromPlayer, peer, round }) === true) void 0;",
+  "tests": [
+   "test/scenes/gsled.test.js"
+  ]
+ },
+ {
+  "name": "TOLD-a-held-foe-answered-unheld",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "      if (dmg > 0) tells.tell(f, kind, dmg, striker, how, cause);\n      return true;",
+  "new": "      if (dmg > 0) tells.tell(f, kind, dmg, striker, how, cause);\n      return false;",
+  "tests": [
+   "test/scenes/gsled.test.js"
+  ]
+ },
+ {
+  "name": "TOLD-the-pools-cause-unread",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "const cause = how?.cause ?? toldCause(f);",
+  "new": "const cause = how?.cause ?? null;",
+  "tests": [
+   "test/scenes/gsled.test.js"
+  ]
+ },
+ {
+  "name": "TOLD-a-dungeon-copy-keeps-it",
+  "file": "src/scenes/gsDungeonLed.js",
+  "old": "told(f, damage, kind, striker, { fromPlayer, peer, round }) ? 0 : damage",
+  "new": "told(f, damage, kind, striker, { fromPlayer, peer, round }) ? damage : damage",
+  "tests": [
+   "test/scenes/gsdungeonled.test.js"
+  ]
+ },
+ {
+  "name": "ITEM-a-missile-names-no-piece",
+  "file": "src/scenes/gsMagicHost.js",
+  "old": "    const it = usedOf(token, spell);\n",
+  "new": "    const it = null;\n",
+  "tests": [
+   "test/scenes/gsled.test.js"
+  ]
+ },
+ {
+  "name": "ITEM-the-piece-forgotten",
+  "file": "src/scenes/gsMagicHost.js",
+  "old": "      if (token && free && item) items.set(token, item);\n",
+  "new": "",
+  "tests": [
+   "test/scenes/gsled.test.js"
+  ]
+ },
+ {
+  "name": "ITEM-a-piece-not-in-the-book-lands-nothing",
+  "file": "src/scenes/gsMagicHost.js",
+  "old": "(!usedOf(token, spell) && bookPlace(entity.spells, spell) < 0)",
+  "new": "bookPlace(entity.spells, spell) < 0",
+  "tests": [
+   "test/scenes/gsled.test.js"
+  ]
+ },
+ {
+  "name": "ITEM-the-wire-reads-no-reached-piece",
+  "file": "src/net/gsWire.js",
+  "old": "  if (frame?.it != null && frame.on != null) return readItemReached(frame);\n",
+  "new": "",
+  "tests": [
+   "test/scenes/gsled.test.js",
+   "test/tooling/playtour_refuse.test.js"
+  ]
+ },
+ {
+  "name": "ITEM-a-reached-piece-with-a-book-place",
+  "file": "src/net/gsWire.js",
+  "old": "  if (!it || frame.k != null || frame.s != null || frame.m != null) return null;",
+  "new": "  if (!it) return null;",
+  "tests": [
+   "test/scenes/gsled.test.js"
+  ]
+ },
+ {
+  "name": "WIRE-any-proof-read",
+  "file": "src/net/gsWire.js",
+  "old": "  if ([frame.fl, frame.qk].some((v) => v != null && v !== 1)) return null;\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_declared.test.js"
+  ]
+ },
+ {
+  "name": "NAMIRA-no-door-for-a-held-foe",
+  "file": "game-server/src/heldReflect.js",
+  "old": "  if (!f?.led || !f.entity) return;",
+  "new": "  return;",
+  "tests": [
+   "test/tooling/playtour_refuse.test.js"
+  ]
+ },
+ {
+  "name": "NAMIRA-nobodys-reflection",
+  "file": "game-server/src/heldReflect.js",
+  "old": "room._land(f, seat, n, nowMs,",
+  "new": "room._land(f, null, n, nowMs,",
+  "tests": [
+   "test/tooling/playtour_refuse.test.js"
+  ]
+ }
+]
