@@ -26457,19 +26457,29 @@
  },
  "xbowrun": {
   "771b02c4e100": [
+   "boots",
+   "casual_cloak_short_plated",
+   "casual_dress",
    "coif_neck",
+   "day_gown_plated",
+   "dwynnen_surcoat_plated",
    "hair_long_plated_cloaked",
    "hair_tails_plated_cloaked",
+   "loincloth_plated",
+   "long_skirt_slit_plated",
+   "reversible_tunic",
    "sheath_bow_long_iron",
    "sheath_bow_short_silver",
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_dagger_daedric",
    "sheath_thunderlock_gilded",
+   "shirt_short_deep",
    "slung_shield_buckler_silver",
    "slung_shield_kite_dwarven",
    "slung_shield_round_elven",
-   "slung_shield_tower_mithril"
+   "slung_shield_tower_mithril",
+   "straps_disc"
   ]
  }
 }

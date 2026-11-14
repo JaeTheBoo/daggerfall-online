@@ -9118,6 +9118,17 @@
        49,
        111
       ]
+     },
+     "xbowrun": {
+      "cell": [
+       89,
+       106
+      ],
+      "frames": 4,
+      "root": [
+       44,
+       99
+      ]
      }
     },
     "boots_adamantium": {
@@ -25895,6 +25906,17 @@
        48,
        111
       ]
+     },
+     "xbowrun": {
+      "cell": [
+       112,
+       109
+      ],
+      "frames": 4,
+      "root": [
+       57,
+       99
+      ]
      }
     },
     "dwynnen_surcoat_drape": {
@@ -26044,6 +26066,17 @@
       ]
      },
      "pistolrun": {
+      "cell": [
+       100,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       44,
+       99
+      ]
+     },
+     "xbowrun": {
       "cell": [
        100,
        105
@@ -61080,6 +61113,17 @@
       "root": [
        60,
        102
+      ]
+     },
+     "xbowrun": {
+      "cell": [
+       112,
+       105
+      ],
+      "frames": 4,
+      "root": [
+       55,
+       99
       ]
      }
     },
@@ -98577,6 +98621,7 @@
      "bracewalk",
      "braceshot",
      "bracerun",
+     "xbowrun",
      "run",
      "crouch_idle",
      "crouch_walk",
@@ -100776,6 +100821,7 @@
      "bracewalk",
      "braceshot",
      "bracerun",
+     "xbowrun",
      "run",
      "crouch_idle",
      "crouch_walk",
@@ -101049,6 +101095,7 @@
      "bracewalk",
      "braceshot",
      "bracerun",
+     "xbowrun",
      "run",
      "crouch_idle",
      "crouch_walk",
@@ -103266,6 +103313,7 @@
      "bracewalk",
      "braceshot",
      "bracerun",
+     "xbowrun",
      "run",
      "crouch_idle",
      "crouch_walk",
@@ -103461,6 +103509,7 @@
      "bracewalk",
      "braceshot",
      "bracerun",
+     "xbowrun",
      "run",
      "crouch_idle",
      "crouch_walk",
@@ -112119,6 +112168,7 @@
      "bracewalk",
      "braceshot",
      "bracerun",
+     "xbowrun",
      "run",
      "crouch_idle",
      "crouch_walk",
@@ -112535,6 +112585,7 @@
      "bracewalk",
      "braceshot",
      "bracerun",
+     "xbowrun",
      "run",
      "crouch_idle",
      "crouch_walk",
@@ -115761,6 +115812,7 @@
      "bracewalk",
      "braceshot",
      "bracerun",
+     "xbowrun",
      "run",
      "crouch_idle",
      "crouch_walk",
@@ -120106,6 +120158,7 @@
      "bracewalk",
      "braceshot",
      "bracerun",
+     "xbowrun",
      "run",
      "crouch_idle",
      "crouch_walk",
@@ -122776,6 +122829,7 @@
      "bracewalk",
      "braceshot",
      "bracerun",
+     "xbowrun",
      "run",
      "crouch_idle",
      "crouch_walk",
