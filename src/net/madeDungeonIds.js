@@ -1,0 +1,25 @@
+// @ts-check
+// The map ids of the dungeons the port makes that the game server builds as their pages build them
+// (game-server/src/madeDungeons.js). The relay leaves their layout foes to the server, as it leaves a MAPS.BSA
+// dungeon's (server/src/gsDungeons.js). Each test is arithmetic on the id alone, with no world code, so the relay's
+// bundle reads it. The lanes are the world modules' own, held equal by test/server/gameserver_madedungeons.test.js.
+
+/** A spawned dungeon on a Bay pixel: the world's one salt in the id's high 12 bits (world/spawnedDungeons.js WORLD_SALT). */
+export const SPAWN_BAY_LANE = 1;
+/** The Bay's pixel ids, getMapPixelID's ceiling: a spawn on the Bay keeps its pixel's id in the low 20 bits. */
+const BAY_PIXEL_IDS = 500000;
+const LANE = 0x100000;
+
+/** Whether `id` is a spawned dungeon's on a Bay pixel. A MAPS.BSA dungeon may share the lane; the server finds it first. */
+export const isSpawnBayId = (/** @type {number} */ id) =>
+  Number.isSafeInteger(id) && id > 0 && id <= 0xffffffff && Math.floor(id / LANE) === SPAWN_BAY_LANE && id % LANE < BAY_PIXEL_IDS;
+
+/** The Bay pixel a spawn's id names, `[px, py]`, or null for any other id. @param {number} id */
+export function spawnBayPixel(id) {
+  if (!isSpawnBayId(id)) return null;
+  const low = id % LANE;
+  return [low % 1000, Math.floor(low / 1000)];
+}
+
+/** Whether the game server builds the dungeon of map id `id` though MAPS.BSA has no row for it. @param {number} id */
+export const madeDungeonId = (id) => isSpawnBayId(id);

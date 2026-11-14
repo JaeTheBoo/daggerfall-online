@@ -29,8 +29,19 @@ Loot). Each foe then wears its own before its kit, as the client's build puts th
 `wearDungeonMarks` (`src/systems/dungeon/foeMarks.js`), which both sides call. An elite takes its health, its
 damage and its boss traits. A champion takes its trait's health, damage and speed. A foe that stands again, and a
 room built from its keep, wears the same marks. A mark its kind refuses, such as a champion below
-`CHAMPION_MIN_LEVEL`, is no mark: the stream does not say it, and the loot does not roll it. The same rule doubles
-each other foe of an Elite dungeon, but no server room is one (Open).
+`CHAMPION_MIN_LEVEL`, is no mark: the stream does not say it, and the loot does not roll it.
+
+**An Elite dungeon.** It stands three foes at each record before the marks are picked, the record first
+(`game-server/src/eliteStand.js`). The copies are placed by the client's own `expandEliteEnemies` and
+`eliteCopyRays` on the room's walls, so the count at each record is the page's. The same mark rule then doubles
+each other foe of it.
+
+**A spawned dungeon.** A dungeon the world stands on a Bay pixel with no MAPS.BSA row has an id of its own: the
+spawns' lane over the pixel. `game-server/src/madeDungeons.js` builds it as its page does. It reads the same
+location index, picks the same template by the world's roll (`pickTemplate`) and clones it under the pixel's id,
+dressed as where it stands (`synthesizeDungeonLocation`). A curated block it lays comes from the port's own blocks
+on the world-data door (`installCuratedBlocks`), once a thread. The server reads no ground, so it builds a spawn
+wherever the roll stands one and no location stands. The other dungeons the port makes keep their seat (Open).
 
 **The mods.** Every online client installs Daggerfall Enemy Expansion at its boot, and the online lane forces it
 on with Meaner Monsters, so MUDEX loads beside it. `game-server/src/mods.js` `installRoomMods` makes the same
@@ -349,7 +360,8 @@ hostility, the room's level, its own gender and its marks. One sweep starts at m
 a room cleared at once comes back over a few seconds.
 
 `respawnMs` is `dungeonRespawnMsAt` of the room's location, the time a client host gives the same dungeon. The
-server's rooms are MAPS.BSA dungeons, never the zone's, so it is a regular or an elite dungeon's time. The clock is
+server's rooms are MAPS.BSA dungeons and the Bay's spawns, never the zone's, so it is a regular or an elite
+dungeon's time. The clock is
 the tick's. A room built again from its keep (Loot) puts each kept death on its own tick's clock at its first tick.
 
 The new foe has no killer, no trail and no record sent, so the next frame says its index is alive. A client
@@ -1974,12 +1986,15 @@ dungeon, `.m` for medium, `.s` for small. The draw is the client's own (`src/wor
 `onlineSizeOfId`). The id's low 20 bits are under 500,000, its lane is at most `MAPS_LANE_MAX` and not in
 `PORT_LANES`, and it is not in `PORT_DUNGEON_IDS`, which holds the arena's undercroft.
 
-Every other room keeps its seat as before. That includes a building, a Bay spawn, the abyss, a sea vault, a place
-past the Bay and the undercroft. It also includes the whole room of a dungeon drawn smaller, where a lapsed
+A Bay spawn's id is the server's too (`src/net/madeDungeonIds.js`): the spawns' lane over a Bay pixel's id. Its room with a curated
+block's tag (`.c<n>`) is its drawn build, the server's at any size tag. Its room without that tag is its whole
+build, which the server builds at the same size (`levels.js` `dungeonLevel`).
+
+Every other room keeps its seat as before. That includes a building, the abyss, a sea vault, a place past the Bay
+and the undercroft. It also includes the whole room of a dungeon drawn smaller, where a lapsed
 instance or a guest's quest place stands, as the server never builds it. A dungeon too small to shrink, or kept
 whole by a guard, is built whole under a smaller draw, and the relay cannot tell it from those. Of MAPS.BSA's
-4,232 dungeons, 3,086 are the server's. The other 1,146 keep their seat: the 11 in the spawns' lane, and the rest
-built whole under a smaller draw. In a server dungeon:
+4,232 dungeons, 3,095 are the server's. The other 1,137, built whole under a smaller draw, keep their seat. In a server dungeon:
 
 - No client hosts the layout foes. The seat (`_hostOf`) still holds the room's memory, a search's find and its
   shared encounters.
@@ -2378,6 +2393,11 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   and a client host share.
 - `test/server/gameserver_respawn.test.js` - the sweep, a respawn's time, the foe that stands again and its frame,
   the burst, and a client that stands the server's respawn as it stands a room host's.
+- `test/server/gameserver_madedungeons.test.js` - a Bay spawn's id and its lane; the server's spawn as the page's
+  clone; no MAPS.BSA id that names a spawn; an Elite spawn's three foes at each record; a sample of spawns, where
+  each room the relay leaves to the server, at either reach, is one it builds.
+- `test/tooling/playtour_spawned.test.js` - a fighter and a mage in an Elite spawn: the server's blows, grants and
+  skill uses, a told number and a take asked twice.
 - `test/server/gameserver_mixedroom.test.js` - the relay with the switch off and on: the seat, the frame, the blow,
   the memory and the rooms that keep their seat; the rooms' keys; a walk of MAPS.BSA, where each room the relay
   leaves to the server is the one it builds; the address; the session's `gsAt`; the shadow host on the relay's
@@ -2642,8 +2662,10 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - **A game server outage.** While the game server is down, the relay still carries no layout foes in a room it
   leaves to the server. Each client then takes its own copy after `FOES_STALE_MS`, so every such beta dungeon is
   played as solo copies.
-- **The spawns' lane.** MAPS.BSA's 11 dungeons in the Bay spawns' lane keep their seat, since their keys look like
-  a spawn's. The abyss's lane holds one MAPS.BSA id, which is not a dungeon.
+- **The spawns' lane.** The relay takes every id in the Bay spawns' lane under the Bay's pixel ids for a spawn's.
+  The server finds a MAPS.BSA row first, and none of MAPS.BSA's 44 ids there names a pixel the world stands a
+  spawn on. A forged key of a pixel with no spawn has no foes. The abyss's lane holds one MAPS.BSA id, which is
+  not a dungeon.
 - **A game server without the relay's key.** One started without `GS_PASS_KEY` takes a hello's relay id on the
   client's word, so a hello can name another player's id there, and a token can open more than one seat. The beta
   sets the key.
@@ -2681,8 +2703,11 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - **A search's find.** A `srch:` container stays with the relay's seat, as the server runs no search.
 - **A Vampiric heal.** A Vampiric champion on the server heals by half of the roll before its scale. Its
   client's copy heals by half of the scaled blow, but the server's health is the one streamed.
-- **An Elite or Super dungeon.** The server builds only a MAPS.BSA dungeon's roster, never a spawned Elite one or a
-  Super one. `wearDungeonMarks` would double an Elite dungeon's foes, but no server record asks it.
+- **A Super dungeon.** The server builds a MAPS.BSA dungeon's roster and a Bay spawn's, Elite ones among them, but
+  never a Super one.
+- **The other dungeons the port makes.** Spawns past the Bay, lairs past the Bay, the abyss, the capitals' castles
+  and the undercroft keep their seat: the server cannot build them yet. Their fights, loot and skill uses are
+  their page's word. Sea vaults and isle ruins are the open zone's.
 - **A heal the server cannot see.** A power's heal past what the record gives, a companion's heal and a healer
   with no game server are not told to the server. Nor is an item's heal the cast bank refuses (`CAST_BANK`), such
   as a third use of a heal wand inside a cast's recovery. Their rise is paid only from the credit, so under
@@ -2732,5 +2757,5 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - **The grant's id.** `grantUid` is a hash with no key, so anyone can work out a grant's id. It names a grant and
   proves nothing; the feed's signature is the proof.
 - **Past the Bay.** The server lays out only dungeons it finds by their MAPS.BSA map id, the Bay's own data
-  (`bayLocationOf`). A dungeon past the Bay gets foes once the server builds it. A building past the Bay has no
+  (`bayLocationOf`), and the Bay's spawns (`madeDungeonOf`). A dungeon past the Bay gets foes once the server builds it. A building past the Bay has no
   walls on the server (A building past the Bay), so a foe in it can be struck through its page's wall.

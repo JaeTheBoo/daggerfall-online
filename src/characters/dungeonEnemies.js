@@ -288,6 +288,21 @@ export function expandEliteEnemies(
   return out;
 }
 
+/**
+ * The two rays an Elite's copies are placed by, cast on a dungeon's collider by the page's build
+ * (scenes/dungeonContext.js `enemies`) and the game server's (game-server/src/eliteStand.js): the clearance from
+ * chest height, so a step or a floor seam is no wall, and the floor from a metre over the marker, so a copy off a
+ * walkway's edge or onto a crate reads as another floor and turns to the next bearing.
+ * @param {{ raycast: (from: number[], dir: number[], dist: number) => number }} collider
+ */
+export const eliteCopyRays = (collider) => ({
+  clearance: (/** @type {number[]} */ from, /** @type {number[]} */ dir, /** @type {number} */ dist) => collider.raycast([from[0], from[1] + 0.9, from[2]], dir, dist),
+  floor: (/** @type {number[]} */ at) => {
+    const d = collider.raycast([at[0], at[1] + 1, at[2]], [0, -1, 0], 3);
+    return Number.isFinite(d) ? at[1] + 1 - d : null;
+  },
+});
+
 /** AUDIT OH-F C6: a dungeon's enemy pool in DaggerfallDungeon's HIERARCHY order - what GetComponentsInChildren walks:
  *  each block's "Fixed Enemies" node before its "Random Enemies" node (RDBLayout.AddFixedEnemies, then
  *  AddRandomEnemies: GameObjectHelper.cs:632-633), marker order within each, and the spawns - the dungeon's later
