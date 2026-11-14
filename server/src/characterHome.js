@@ -53,6 +53,7 @@ import { askJudge, actFrameOk, ActGate, judgeOn, actArgs } from './homeActs.js';
 import { askStock, stockAsksOf, stockSeatsOf, soldPiece } from './homeStock.js';
 import { roundsLaid } from './homeRounds.js';
 import { roomsLeft, leftSeatsOf, askLeftRooms } from './homeLeftRooms.js';
+import { arrivalsLaid } from './homeArrivals.js';
 import { questBookHeld, clockQuested, questsReady, questAskOf, askQuestRoll, questPrints, questArrivals } from './homeQuests.js';
 import { questFrameOk, questBookSeeded, questTaken, questEnded, takeRefused } from '../../src/net/realm/questBook.js';
 import { askPace } from './homePace.js';
@@ -986,6 +987,7 @@ export class Character {
    * Pieces the page asks for (pieceBook.js): arrivals, and changes of a held piece's power. Each is answered on what
    * the home holds, in memory, with no save written: accepted under an id, held already, or refused. A piece accepted
    * stays in the piece book until a save holds it. A rule that spoke is counted, as a gain's is. Answers `packed`.
+   * The save held takes each piece accepted at once as well (homeArrivals.js), so the record the game server reads holds it.
    * @param {any} ws @param {any} m
    */
   _pack(ws, m) {
@@ -1086,6 +1088,8 @@ export class Character {
       const fromStock = new Map(wants.filter((w) => w.got === true && typeof w.ask.s === 'string').map((w) => [w.i, w.ask.n ?? 0]));
       /** @type {{ it: any, n: number }[]} */
       const rounds = [];
+      /** @type {{ a: any, uid: string | null }[]} every arrival the home takes, with the id it answers: the save's at once */
+      const accepted = [];
       // the stock did not answer: where the rules are held its arrivals stand as they are, and are asked again
       const waits = new Set(log ? [] : wants.filter((w) => w.got === null).map((w) => w.i));
       let bought = 0;
@@ -1104,6 +1108,7 @@ export class Character {
         const v = arrivalVerdict(book, a, { held, granted, stocked, lawful: lawfulItem, mint: mintItemId, log, late });
         book = v.book;
         if (!v.no && fromStock.has(a.i)) rounds.push({ it: a.it, n: /** @type {number} */ (fromStock.get(a.i)) });
+        if (!v.no) accepted.push({ a, uid: v.uid ?? (v.has && typeof a.it?.uid === 'string' ? a.it.uid : null) });
         if (!v.no) this.late.delete(arrivalKeyOf(a));
         // an arrival that waits for its proof is no rule's word yet
         const said = late && v.no === 'wait' ? null : (v.no ?? v.why);
@@ -1157,6 +1162,9 @@ export class Character {
       // rounds off a shelf or a cupboard are the save's at once: the seat that shoots them reads them (homeRounds.js)
       const laid = roundsLaid(h.save, book, rounds);
       if (laid) ({ save: h.save, book } = laid);
+      // every other arrival the home took is the save's at once too, as the home holds it (homeArrivals.js)
+      const takenIn = arrivalsLaid(h.save, book, accepted, this.arrived);
+      if (takenIn) ({ save: h.save, book } = takenIn);
       const moved = !sameValue(flagsOf(h.flags), flags) || !sameValue(was, book) || offeredGold > 0 || soldWorth > 0 || bought > 0;
       this._pieceBookSet(h, book);
       if (offeredGold > 0) {
@@ -1177,12 +1185,18 @@ export class Character {
         h.dirty = true;
         h.due ??= Date.now() + HOME_FLUSH_LATER_MS;
       }
+      // a piece taken in leaves the book as it was: the save it went into is still to keep
+      if (takenIn && !moved) {
+        h.dirty = true;
+        h.due ??= Date.now() + HOME_FLUSH_LATER_MS;
+      }
       // what was put down or sold leaves the save held at once: no act, trade or vault reads it there again
       if (this._handed(h)) this._fold(h);
       await this._keepLight();
       this._tellOne(ws, { t: 'packed', q, ok: true, rs, us, ...(wears.length ? { ws: wears } : {}) });
       if (moved) await this._arm();
       if (laid && !moved) await this._arm();
+      if (takenIn && !moved && !laid) await this._arm();
     });
   }
 

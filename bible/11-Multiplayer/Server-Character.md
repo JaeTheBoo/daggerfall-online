@@ -929,6 +929,13 @@ counts out of the save it holds (`handedOut`). So an act, a trade, the market an
 piece is offered as the page put it down where that only fell from the home's copy: a poison spent since the last
 save.
 
+**What arrives goes into the save at once.** Each arrival the home takes goes into the save it holds in the same
+answer (`server/src/homeArrivals.js`): a bought piece, a body's piece the server granted, a quest's piece, one
+another character gave. So the record the game server reads holds it, and the moved pack asks the seat to read
+again. A single piece goes in under its id, as the home holds it; never the page's word on its power. A stack goes
+in up to the room the home gave its kind, and that room is given back. A piece goes in worn by nothing: what is
+worn is the page's word until a checkpoint. The checkpoint that carries the piece finds it held and counts it once.
+
 Under `log` nothing is taken, and each rule that would have spoken is counted as `log-item-` and its name.
 
 **A piece taken back is told.** When the home's answer takes pieces back out of the lists, the player reads one HUD

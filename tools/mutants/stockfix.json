@@ -238,5 +238,96 @@
       "test/server/charhome_stockleft.test.js"
     ],
     "why": "the gold the frame's takes already spent counted again"
+  },
+  {
+    "name": "STOCKFIX-arrivals-not-laid",
+    "file": "server/src/characterHome.js",
+    "old": "if (takenIn) ({ save: h.save, book } = takenIn);",
+    "new": "if (takenIn && false) ({ save: h.save, book } = takenIn);",
+    "tests": [
+      "test/server/charhome_arrivals.test.js",
+      "test/tooling/playtour_arrivals.test.js"
+    ],
+    "why": "a piece bought or looted reaches the record only at the next checkpoint"
+  },
+  {
+    "name": "STOCKFIX-arrivals-taken-back",
+    "file": "server/src/characterHome.js",
+    "old": "v.uid ?? (v.has && typeof a.it?.uid === 'string' ? a.it.uid : null)",
+    "new": "v.uid ?? null",
+    "tests": [
+      "test/server/charhome_arrivals.test.js"
+    ],
+    "why": "a piece the home held already, granted or taken back, stays out of the record"
+  },
+  {
+    "name": "STOCKFIX-arrivals-page-power",
+    "file": "server/src/homeArrivals.js",
+    "old": "recorded.get(uid) === printOf(x)",
+    "new": "recorded.has(uid)",
+    "tests": [
+      "test/server/charhome_arrivals.test.js"
+    ],
+    "why": "the page's word on a piece's power goes into the record"
+  },
+  {
+    "name": "STOCKFIX-arrivals-worn",
+    "file": "server/src/homeArrivals.js",
+    "old": "delete out.equipSlot;",
+    "new": "",
+    "tests": [
+      "test/server/charhome_arrivals.test.js"
+    ],
+    "why": "a piece taken in is worn in a slot the record holds another in"
+  },
+  {
+    "name": "STOCKFIX-arrivals-given",
+    "file": "server/src/homeArrivals.js",
+    "old": " || given.has(uid)) continue;",
+    "new": ") continue;",
+    "tests": [
+      "test/server/charhome_arrivals.test.js"
+    ],
+    "why": "a piece given away goes back into the record"
+  },
+  {
+    "name": "STOCKFIX-arrivals-held-twice",
+    "file": "server/src/homeArrivals.js",
+    "old": "held.by.has(uid) || given",
+    "new": "given",
+    "tests": [
+      "test/server/charhome_arrivals.test.js"
+    ],
+    "why": "a piece the save holds goes in twice"
+  },
+  {
+    "name": "STOCKFIX-arrivals-past-room",
+    "file": "server/src/homeArrivals.js",
+    "old": "Math.min(past, sk[k] ?? 0)",
+    "new": "past",
+    "tests": [
+      "test/server/charhome_arrivals.test.js"
+    ],
+    "why": "a stack goes in past the room its kind was given"
+  },
+  {
+    "name": "STOCKFIX-arrivals-room-kept",
+    "file": "server/src/homeArrivals.js",
+    "old": "sk[k] -= n;",
+    "new": "sk[k] -= 0;",
+    "tests": [
+      "test/server/charhome_arrivals.test.js"
+    ],
+    "why": "the room a stack took is kept, and the checkpoint counts the stack twice"
+  },
+  {
+    "name": "STOCKFIX-arrivals-past-save",
+    "file": "server/src/homeArrivals.js",
+    "old": " - ((held.counts.get(k) ?? 0) - (b.on?.[k] ?? 0))",
+    "new": "",
+    "tests": [
+      "test/server/charhome_arrivals.test.js"
+    ],
+    "why": "a stack goes in whole though the save held some of it"
   }
 ]
