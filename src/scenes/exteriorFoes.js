@@ -2479,12 +2479,13 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
    *  an enemy shaft contacts a foe. Same shared payload as the melee
    *  foe arm above; the target's own pool owns its death chain
    *  through hurtFromFoe. The arrow is recoverable from the TARGET
-   *  (:146-148 - senses.Target.Entity.Items.AddItem), damage or not. */
+   *  (:146-148 - senses.Target.Entity.Items.AddItem), damage or not.
+   *  A held foe's shaft into a held foe is the server's to roll: asked at the door, nothing lands here. */
   function arrowHitFoe(m, target) {
     const f = m.shooterFoe;
     // AUDIT WORLD6b B8: a foe's shaft into a PUPPET is a ghost hit - nobody's; AUDIT CC-E1: but my companion's into
     // another's foe, or my foe's into another's companion, goes to the puppet's owner as the melee blow does
-    if (!f || f.dead || !target || (target.puppet && f.companion == null && target.companion == null) || _led?.maul(f, target, hitEffects, m)) return;   // and a held foe's shaft into a held foe is the server's to roll
+    if (!f || f.dead || !target || (target.puppet && f.companion == null && target.companion == null) || _led?.maul(f, target, hitEffects, m)) return;
     const dir = [...m.dir];
     applyDamageToNonPlayer(f, target, {
       weapon: m.weapon, direction: dir, bowAttack: true, rolls, calculateAttackDamage,
