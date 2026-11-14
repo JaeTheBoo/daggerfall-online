@@ -47,8 +47,8 @@
   {
     "name": "GSFS-a-death-untold",
     "file": "game-server/src/seatMagic.js",
-    "old": "    M.target.activeEffects = M.target.activeEffects.filter((/** @type {any} */ a) => WARDS.some(([kind]) => kind === a.kind));\n    this._tell(M, { dmg: 0, m: 0, f: 0 }, nowMs);\n",
-    "new": "    M.target.activeEffects = M.target.activeEffects.filter((/** @type {any} */ a) => WARDS.some(([kind]) => kind === a.kind));\n",
+    "old": "    M.target.activeEffects = M.target.activeEffects.filter((/** @type {any} */ a) => WARDS.some(([kind]) => kind === a.kind));\n    wearBuffs(M.sheet, M.target);\n    this._tell(M, { dmg: 0, m: 0, f: 0 }, nowMs);\n",
+    "new": "    M.target.activeEffects = M.target.activeEffects.filter((/** @type {any} */ a) => WARDS.some(([kind]) => kind === a.kind));\n    wearBuffs(M.sheet, M.target);\n",
     "tests": [
       "test/server/gameserver_foespells.test.js"
     ]
