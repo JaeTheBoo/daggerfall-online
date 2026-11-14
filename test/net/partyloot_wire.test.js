@@ -596,24 +596,23 @@ test('gs loot lane: a container\'s bonus is asked again after an open the server
 });
 
 // ---- the loose stands the game server holds (scenes/gsDungeonLed.js): the dungeon's own doors ask their door ----
-test('gs dungeon led: the dungeon’s damage door asks the held stands’ door - a player’s spell it calls flown takes no health here, any other damage is told once the shield took its share, a death is told once its body is made, and the window over the body carries the door’s hooks', async () => {
+test('gs dungeon led: the dungeon’s damage door asks the held stands’ door what this page’s copy keeps of a blow - none of a held stand’s, and the rest less the shield’s share; a death is told once its body is made, and the window over the body carries the door’s hooks', async () => {
   const { H } = await party(4);
   const calls = [];
   const f = H.foes[0];
-  // the door as the module gives it: this one calls a spell the server's to land, and records what it is asked
+  // the door as the module gives it: this one keeps none of a spell, as of a held stand's, and records what it is asked
   H.state._dled = {
-    flown: (foe, fromPlayer, kind) => (calls.push(['flown', H.foes.indexOf(foe), fromPlayer, kind]), kind === 'spell'),
-    told: (foe, taken, kind) => void calls.push(['told', H.foes.indexOf(foe), taken, kind]),
+    kept: (foe, damage, kind, _striker, fromPlayer) => (calls.push(['kept', H.foes.indexOf(foe), damage, kind, fromPlayer]), kind === 'spell' ? 0 : damage),
     fell: (foe) => void calls.push(['fell', H.foes.indexOf(foe), foe.dead, foe.corpse]),
     windowOf: (foe, own) => (calls.push(['window', H.foes.indexOf(foe)]), { ...own, held: true }),
   };
   H.state.damageShieldPool = (e, n) => Math.max(0, n - 3);
   f.entity.health = f.entity.maxHealth = 100;
   H.as(() => H.h.damageFoe(f, 20, null, null, { kind: 'spell' }));
-  assert.equal(f.entity.health, 100, 'the spell the server flies takes no health on this page');
+  assert.equal(f.entity.health, 100, 'a blow the copy keeps none of takes no health on this page');
   H.as(() => H.h.damageFoe(f, 20, null, null, { fromPlayer: false }));
-  assert.equal(f.entity.health, 83, 'any other damage lands, less the shield’s share');
-  assert.deepEqual(calls, [['flown', 0, true, 'spell'], ['told', 0, 0, 'spell'], ['flown', 0, false, 'melee'], ['told', 0, 17, 'melee']]);
+  assert.equal(f.entity.health, 83, 'what it keeps lands, less the shield’s share');
+  assert.deepEqual(calls, [['kept', 0, 20, 'spell', true], ['kept', 0, 20, 'melee', false]]);
   // its death: the door hears of it once the body is made, and the window over the body asks the door for its hooks
   calls.length = 0;
   const i = lootedKill(H);

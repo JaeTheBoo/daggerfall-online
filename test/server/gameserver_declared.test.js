@@ -86,7 +86,8 @@ test('declared: under refuse a fall stands as the drop the server saw, never mor
   noteLedHeight(f, 3100);
   assert.equal(ledDeclared(room, f, seat, s, { kind: 'spell', dmg: 25, wy: 'world', fl: 1 }, 3100 + FALL_SEEN_MS + 1), null, 'a drop past the window is not seen');
   assert.equal(ledDeclared(room, f, seat, s, { kind: 'spell', dmg: 25, wy: 'foe', fl: 1 }, 3200), null, 'a fall is the world’s');
-  assert.equal(ledDeclared(room, f, seat, s, { kind: 'spell', dmg: 40, wy: 'world', qk: 1 }, 3300), null, 'no quest foe');
+  f.asker = 'acct-1';
+  assert.equal(ledDeclared(room, f, seat, s, { kind: 'spell', dmg: 40, wy: 'world', qk: 1 }, 3300), null, 'its own foe, but no quest’s');
   Object.assign(f, { quest: true, asker: 'acct-2' });
   assert.equal(ledDeclared(room, f, seat, s, { kind: 'spell', dmg: 40, wy: 'world', qk: 1 }, 3400), null, 'another account’s quest');
   f.asker = 'acct-1';

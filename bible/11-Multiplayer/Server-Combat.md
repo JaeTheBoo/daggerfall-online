@@ -1556,9 +1556,9 @@ whatever it meets, so the struck foe's side is not asked.
 (`src/scenes/gsToldHost.js`): its health is the server's. Where the server rolls the blow, the page sends no
 number. The player's own shaft and spell go up as `shot` and `cast` with `on`, a party mate's blow from the mate's
 own seat, a companion's swing as `ally`, and a held foe's blow on a held foe as `swing` with `at`. The page still
-tells the damage of a fall, a Volley's shafts, a held foe's spell on another foe, the rounds of what such a spell
-left, a quest's kill, a trample, and any blow by a foe the server does not hold: a companion's shaft or spell, a
-revenant, an ally that is also an elite. In a dungeon the same holds for the page's loose stands
+tells the damage of a fall, a held foe's spell on another foe, the rounds of what such a spell left, a quest's
+kill, a trample, and any blow by a foe the server does not hold: a companion's shaft or spell, a revenant, an ally
+that is also an elite. In a dungeon the same holds for the page's loose stands
 (`gsDungeonLed.js` `kept`).
 
 **Why a number is told.** The page names why it tells a number (`wy`, `src/net/gsWire.js` `GS_TOLD_WHY`, from the

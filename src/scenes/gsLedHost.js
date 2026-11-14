@@ -414,7 +414,7 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
       const f = blow?.xs && here() ? held.get(blow.i) : null;
       if (!f?._gsPool) return false;
       const played = landServedBlow(blow, f._gsPool.list());
-      // a verdict that names no swing, shaft or cast answers a number this page told, which landed here already
+      // a verdict that names no swing, shaft or cast answers a number this page told: the record brings its health
       const told = blow.q == null && blow.sh == null && blow.sp == null;
       if (!told && lands(f, blow.d) > 0 && f._gsOwn && !f.dead) f._gsPool.land(f, lands(f, blow.d));
       return played || told || blow.d > 0;

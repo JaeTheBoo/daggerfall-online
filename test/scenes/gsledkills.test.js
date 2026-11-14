@@ -102,24 +102,28 @@ test('held foes: the server’s record sets a held elite’s ward and turns its 
   assert.equal(angry.entity.damageScale, turned, 'a second record turns it no further');
 });
 
-test('held foes: a mate’s blow first, then mine: the copy takes each number as the server does, and the kill is mine', async (t) => {
+test('held foes: a mate’s blow first, then mine: the copy takes the mate’s from the server’s record, never from the relay, and the kill is mine', async (t) => {
   const R = ledRig(t);
   const rat = await R.heldFoe({ health: 30 });
+  const sent = R.sent.length;
   assert.equal(R.pool.applyHit(MATE, { k: ROOM, i: rat.seq, dmg: 4, kind: 'melee' }), true);
+  assert.deepEqual([rat.entity.health, R.sent.length], [30, sent], 'the mate’s own seat tells the server: this page lands and tells nothing');
+  R.host.foes({ x: [{ i: 1, h: 26, d: 0 }] });
   assert.equal(rat.entity.health, 26, 'two fighters weigh nothing off a blow the server holds the health of');
   R.swing(rat, 26);
   assert.equal(rat.dead, true);
   assert.deepEqual(R.kills, ['melee']);
 });
 
-test('held foes: a mate’s killing blow through my page fells my copy at once, and the mate is told it slew', async (t) => {
+test('held foes: a mate’s killing blow fells my copy by the server’s record, which names the mate', async (t) => {
   const R = ledRig(t);
   const rat = await R.heldFoe({ health: 30 });
   R.swing(rat, 4);
   R.pool.applyHit(MATE, { k: ROOM, i: rat.seq, dmg: 26, kind: 'melee' });
+  assert.equal(rat.dead, false, 'the relayed number lands nothing on a held foe');
+  R.host.foes({ x: [{ i: 1, h: 0, d: 1, v: MATE }] });
   assert.equal(rat.dead, true);
   assert.equal(rat.killedBy, 'peer');
-  assert.deepEqual(R.hits.filter((h) => h.slain === 1).map((h) => h.to), [MATE]);
   assert.deepEqual(R.kills, []);
 });
 
