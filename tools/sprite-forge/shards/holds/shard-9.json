@@ -1,0 +1,566 @@
+{
+ "runs": [
+  {
+   "body": "female",
+   "set": "hair",
+   "material": null,
+   "layers": [
+    "hair_braid_plated"
+   ],
+   "anims": [
+    "braceready",
+    "bracewalk",
+    "pistolready",
+    "pistolwalk",
+    "xbowrun"
+   ],
+   "cost": 280.0
+  },
+  {
+   "body": "female",
+   "set": "wardrobe",
+   "material": null,
+   "layers": [
+    "casual_cloak_plated_skirted",
+    "formal_cloak_plated_skirted",
+    "formal_eodoric_plated",
+    "kimono",
+    "long_skirt",
+    "mage_top",
+    "plain_robes_hooded",
+    "plain_robes_hooded_plated",
+    "priestess_robes_plated",
+    "reversible_tunic_plated",
+    "shirt_long_long_hem"
+   ],
+   "anims": [
+    "braceready",
+    "bracewalk",
+    "pistolready",
+    "pistolwalk",
+    "xbowrun"
+   ],
+   "cost": 1837.5
+  },
+  {
+   "body": "male",
+   "set": "hair",
+   "material": null,
+   "layers": [
+    "hair_tied_plated_cloaked"
+   ],
+   "anims": [
+    "braceready",
+    "bracewalk",
+    "pistolready",
+    "pistolwalk",
+    "xbowrun"
+   ],
+   "cost": 280.0
+  },
+  {
+   "body": "male",
+   "set": "wardrobe",
+   "material": null,
+   "layers": [
+    "armbands",
+    "breeches",
+    "casual_cloak_short_plated",
+    "day_gown_plated",
+    "dwynnen_surcoat_plated",
+    "loincloth_long",
+    "loincloth_plated",
+    "long_skirt_slit_plated",
+    "mage_gloves",
+    "shirt_long_deep"
+   ],
+   "anims": [
+    "braceready",
+    "bracewalk",
+    "pistolready",
+    "pistolwalk",
+    "xbowrun"
+   ],
+   "cost": 1557.5
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Adamantium",
+   "layers": [
+    "boots_adamantium",
+    "cuirass_adamantium"
+   ],
+   "anims": [
+    "braceready",
+    "bracewalk",
+    "pistolready",
+    "pistolwalk",
+    "xbowrun"
+   ],
+   "cost": 63.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Brotherhood",
+   "layers": [
+    "boots_brotherhood",
+    "cuirass_brotherhood"
+   ],
+   "anims": [
+    "braceready",
+    "bracewalk",
+    "pistolready",
+    "pistolwalk",
+    "xbowrun"
+   ],
+   "cost": 63.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Chain",
+   "layers": [
+    "cuirass_chain",
+    "under_chain"
+   ],
+   "anims": [
+    "braceready",
+    "bracewalk",
+    "pistolready",
+    "pistolwalk",
+    "xbowrun"
+   ],
+   "cost": 63.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Daedric",
+   "layers": [
+    "pauldrons_daedric",
+    "under_daedric"
+   ],
+   "anims": [
+    "braceready",
+    "bracewalk",
+    "pistolready",
+    "pistolwalk",
+    "xbowrun"
+   ],
+   "cost": 63.0
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Dwarven",
+   "layers": [
+    "pauldrons_dwarven"
+   ],
+   "anims": [
+    "braceready",
+    "bracewalk",
+    "pistolready",
+    "pistolwalk",
+    "xbowrun"
+   ],
+   "cost": 31.5
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Ebony",
+   "layers": [
+    "under_ebony"
+   ],
+   "anims": [
+    "braceready",
+    "bracewalk",
+    "pistolready",
+    "pistolwalk",
+    "xbowrun"
+   ],
+   "cost": 31.5
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Fighters",
+   "layers": [
+    "pauldrons_fighters"
+   ],
+   "anims": [
+    "braceready",
+    "bracewalk",
+    "pistolready",
+    "pistolwalk",
+    "xbowrun"
+   ],
+   "cost": 31.5
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Iron",
+   "layers": [
+    "under_iron"
+   ],
+   "anims": [
+    "braceready",
+    "bracewalk",
+    "pistolready",
+    "pistolwalk",
+    "xbowrun"
+   ],
+   "cost": 31.5
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Leather",
+   "layers": [
+    "pauldrons_leather"
+   ],
+   "anims": [
+    "braceready",
+    "bracewalk",
+    "pistolready",
+    "pistolwalk",
+    "xbowrun"
+   ],
+   "cost": 31.5
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Mages",
+   "layers": [
+    "under_mages"
+   ],
+   "anims": [
+    "braceready",
+    "bracewalk",
+    "pistolready",
+    "pistolwalk",
+    "xbowrun"
+   ],
+   "cost": 31.5
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Orcish",
+   "layers": [
+    "pauldrons_orcish"
+   ],
+   "anims": [
+    "braceready",
+    "bracewalk",
+    "pistolready",
+    "pistolwalk",
+    "xbowrun"
+   ],
+   "cost": 31.5
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Silver",
+   "layers": [
+    "under_silver"
+   ],
+   "anims": [
+    "braceready",
+    "bracewalk",
+    "pistolready",
+    "pistolwalk",
+    "xbowrun"
+   ],
+   "cost": 31.5
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Thieves",
+   "layers": [
+    "pauldrons_thieves"
+   ],
+   "anims": [
+    "braceready",
+    "bracewalk",
+    "pistolready",
+    "pistolwalk",
+    "xbowrun"
+   ],
+   "cost": 31.5
+  },
+  {
+   "body": "female",
+   "set": "beast",
+   "material": null,
+   "layers": [
+    "face_argonian"
+   ],
+   "anims": [
+    "braceready",
+    "bracewalk",
+    "pistolready",
+    "pistolwalk",
+    "xbowrun"
+   ],
+   "cost": 31.5
+  },
+  {
+   "body": "female",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "crossbow_steel",
+    "pauldrons",
+    "scabbard_dagger_ebony_l",
+    "scabbard_dagger_silver_l",
+    "sheath_bow_long_adamantium",
+    "sheath_bow_short_orcish",
+    "sheath_crossbow_mithril_buckler",
+    "sheath_crossbow_mithril_kite",
+    "sheath_crossbow_steel",
+    "sheath_dagger_elven",
+    "sheath_staff_dwarven",
+    "slung_shield_buckler_orcish",
+    "slung_shield_round_daedric",
+    "slung_shield_tower_plain"
+   ],
+   "anims": [
+    "braceready",
+    "bracewalk",
+    "pistolready",
+    "pistolwalk",
+    "xbowrun"
+   ],
+   "cost": 220.5
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Brotherhood",
+   "layers": [
+    "cuirass_brotherhood"
+   ],
+   "anims": [
+    "braceready",
+    "bracewalk",
+    "pistolready",
+    "pistolwalk",
+    "xbowrun"
+   ],
+   "cost": 31.5
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Chain",
+   "layers": [
+    "under_chain"
+   ],
+   "anims": [
+    "braceready",
+    "bracewalk",
+    "pistolready",
+    "pistolwalk",
+    "xbowrun"
+   ],
+   "cost": 31.5
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Dwarven",
+   "layers": [
+    "pauldrons_dwarven"
+   ],
+   "anims": [
+    "braceready",
+    "bracewalk",
+    "pistolready",
+    "pistolwalk",
+    "xbowrun"
+   ],
+   "cost": 31.5
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Ebony",
+   "layers": [
+    "under_ebony"
+   ],
+   "anims": [
+    "braceready",
+    "bracewalk",
+    "pistolready",
+    "pistolwalk",
+    "xbowrun"
+   ],
+   "cost": 31.5
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Fighters",
+   "layers": [
+    "pauldrons_fighters"
+   ],
+   "anims": [
+    "braceready",
+    "bracewalk",
+    "pistolready",
+    "pistolwalk",
+    "xbowrun"
+   ],
+   "cost": 31.5
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Iron",
+   "layers": [
+    "under_iron"
+   ],
+   "anims": [
+    "braceready",
+    "bracewalk",
+    "pistolready",
+    "pistolwalk",
+    "xbowrun"
+   ],
+   "cost": 31.5
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Leather",
+   "layers": [
+    "pauldrons_leather"
+   ],
+   "anims": [
+    "braceready",
+    "bracewalk",
+    "pistolready",
+    "pistolwalk",
+    "xbowrun"
+   ],
+   "cost": 31.5
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Mages",
+   "layers": [
+    "under_mages"
+   ],
+   "anims": [
+    "braceready",
+    "bracewalk",
+    "pistolready",
+    "pistolwalk",
+    "xbowrun"
+   ],
+   "cost": 31.5
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Orcish",
+   "layers": [
+    "pauldrons_orcish"
+   ],
+   "anims": [
+    "braceready",
+    "bracewalk",
+    "pistolready",
+    "pistolwalk",
+    "xbowrun"
+   ],
+   "cost": 31.5
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Silver",
+   "layers": [
+    "under_silver"
+   ],
+   "anims": [
+    "braceready",
+    "bracewalk",
+    "pistolready",
+    "pistolwalk",
+    "xbowrun"
+   ],
+   "cost": 31.5
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Thieves",
+   "layers": [
+    "pauldrons_thieves"
+   ],
+   "anims": [
+    "braceready",
+    "bracewalk",
+    "pistolready",
+    "pistolwalk",
+    "xbowrun"
+   ],
+   "cost": 31.5
+  },
+  {
+   "body": "male",
+   "set": "beast",
+   "material": null,
+   "layers": [
+    "face_argonian"
+   ],
+   "anims": [
+    "braceready",
+    "bracewalk",
+    "pistolready",
+    "pistolwalk",
+    "xbowrun"
+   ],
+   "cost": 31.5
+  },
+  {
+   "body": "male",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "collar",
+    "crossbow_mithril",
+    "scabbard_dagger_mithril_l",
+    "scabbard_sword_l",
+    "sheath_bow_long_iron",
+    "sheath_bow_short_silver",
+    "sheath_crossbow_mithril_round",
+    "sheath_crossbow_mithril_tower",
+    "sheath_dagger_daedric",
+    "sheath_pistolet_gilded_l",
+    "sheath_thunderlock_gilded",
+    "slung_shield_buckler_adamantium",
+    "slung_shield_kite_orcish",
+    "slung_shield_round_ebony",
+    "slung_shield_tower_daedric"
+   ],
+   "anims": [
+    "braceready",
+    "bracewalk",
+    "pistolready",
+    "pistolwalk",
+    "xbowrun"
+   ],
+   "cost": 243.0
+  }
+ ]
+}

@@ -49,7 +49,8 @@ everything else is rendered from the owner's `Crossbows.blend`.
 - **Third person.** The layered body draws it as its own shape (`xb`, `src/player/eyeOfTheBeholder/layeredWeapon.js`)
   and looses it from the hip, as it does a Pistolet.
 - **The sprite forge.** Each metal's crossbow is a forge layer (`crossbow_iron` .. `crossbow_mithril`), drawn on
-  both bodies in the bow's frames, in its own colours. A forged foe carrying one draws its class archive composed with
+  both bodies in the bow's frames, in its own colours. At a run it is carried at port arms, its butt by the right hip
+  and its prod up by the left shoulder (gunplay.py `xbowrun`). A forged foe carrying one draws its class archive composed with
   it, in an archive of its own from 57344 (`src/systems/studioArt/forgeCrossbows.js`,
   [Sprite Forge](../07-Rendering/Sprite-Forge.md)).
 

@@ -574,7 +574,7 @@ whole after every other record (`bodyMoveEntries`). A move half drawn is left ou
 so the look keeps its whole archive and shows the picture it shows without the move. A class look's own list never
 carries one in (`dressedLook`), and the look's key follows the moves it plays.
 
-Held, a gun's run is its own sprint and a crossbow's the Thunderlock's carry (`bodyMoveDrawn`, gunplay.py `RUNS`).
+Held, a gun's run is its own sprint and a crossbow's its own port arms (`bodyMoveDrawn`, gunplay.py `RUNS`).
 Each plays as the run (`as`), so the player, the others and a running foe ask for it by that name.
 
 Which move shows is one law for my sprite and the others' (`eotbMoves.js` `spriteMoveOf`), read off the motion bag
@@ -1468,16 +1468,18 @@ The moves (`tools/sprite-forge/gunplay.py` `GUNPLAY`) are keyed in body space, t
   (`gunwalk`, 4); the shot (`gunshot`, 6): brought down, the butt set in the right shoulder's pocket, aimed, fired,
   kicked back and up, steadied, lowered; the reload (`gunreload`, 4): across the right hip on the left fist while the
   right winds the coil's crank, as the lore says.
-- **The Pistolet**: up by the right shoulder, its muzzle to the sky (`pistolready`, 1); the walk so (`pistolwalk`, 4);
-  the duellist's shot (`pistolshot`, 6): the right shoulder turned to the foe, aimed straight ahead down the straight
-  arm and a little out past its shoulder (`pistol_aimed`), never across the body, fired, flipped up by the kick, raised
-  again; the reload (`pistolreload`, 4): before the chest while the left fist rams it.
-- **A brace**: both up by the shoulders, the left a little lower and further out (`braceready`, 1; `bracewalk`, 4);
-  the shot (`braceshot`, 6), the right fired and then the left, the chest turning to each.
+- **The Pistolet**: out before the chest at its height, the forearm up, the muzzle up and a little ahead (`HELD`:
+  `pistolready`, 1; the walk so, `pistolwalk`, 4); the duellist's shot (`pistolshot`, 6): the right shoulder turned to
+  the foe, aimed straight ahead down the straight arm and a little out past its shoulder (`pistol_aimed`), never across
+  the body, fired, flipped up by the kick, raised by the shoulder (`HIGH`); the reload (`pistolreload`, 4): before the
+  chest while the left fist rams it.
+- **A brace**: both out before the chest, the left a little lower (`HELD_L`: `braceready`, 1; `bracewalk`, 4); the
+  shot (`braceshot`, 6), the right fired and then the left, the chest turning to each.
 - **The sprints** (4 each, `RUNS`): the captured run with each held as it is at the ready, the hold riding the chest
-  (`_on_chest`): the Thunderlock at port arms (`gunrun`), a Pistolet up with the left arm pumping (`pistolrun`), a brace
-  up by both (`bracerun`). A crossbow is carried in `gunrun` on the left fist (the gear's `xbow`), its stock under the
-  right.
+  (`_on_chest`): the Thunderlock at port arms (`gunrun`), a Pistolet up by the right shoulder with the left arm pumping
+  (`pistolrun`), a brace up by both shoulders (`bracerun`). A crossbow has its own (`xbowrun`, `XPORT`): its stock
+  through the right fist behind the lock, its butt by the right hip, its prod up by the left shoulder over the left
+  fist (the gear's `xbow`).
 
 A key is the grip, the muzzle's way and the top's. The fist is solved onto the grip, closed round it with its knuckles
 along the barrel, and the gun is laid where it holds it, so it never floats off the hand. The left fist holds the
@@ -1687,7 +1689,7 @@ one-handed animations too (`onehand.py` `ONEHAND`), as the class sword is.
 `layers.py` `HELD` says. All thirty take about an hour and a quarter a body.
 
 `--anims gunready,gunwalk,gunshot,gunreload,gunrun,pistolready,pistolwalk,pistolshot,pistolreload,pistolrun,braceready,
-bracewalk,braceshot,bracerun --layers body,face,thunderlock,pistolet,pistolet_l` renders the guns' moves. The first run sets their cells, so it
+bracewalk,braceshot,bracerun,xbowrun --layers body,face,thunderlock,pistolet,pistolet_l` renders the guns' moves. The first run sets their cells, so it
 holds the guns. A worn layer named in `--layers` (`sheath_pistolet_l`) is laid clear alone (`sheaths.py` `build`
 `want`). `python -I tools/sprite-forge/gunpics.py --out public/art` renders the guns' doll and list pictures and
 prints each doll picture's fist. `node tools/gunStrips.mjs` lays the guns' default first-person strips, the shot's and

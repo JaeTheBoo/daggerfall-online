@@ -15,6 +15,7 @@ import { FORGE_CROSSBOW_LAYERS, forgeCrossbowArchive, forgeCrossbowDye } from '.
 import { raceSkinOf } from './forgeRaces.js';
 import { hairRampOf } from './forgeHair.js';
 import { keepHeld } from './forgeHeld.js';   // each built frame's weapon, for the weapon glow
+import { CROSSBOW_RUN } from './forgeGuns.js';
 import { ownArtCovers } from './forgeYields.js';   // the player's own art and a mod's outrank the forge's
 import { keepDepth, forgeDepthByte } from './forgeDepth.js';   // and its body's depth, for what is worn on it
 import { forgePlayingArchive, playingAnim, playingLayerOf, lookPlays, PLAYING_VIEWS } from './forgePlaying.js';
@@ -147,7 +148,7 @@ export function mountedAnims(body, looks = LOOKS) {
 export const AT_REST = Object.freeze({ walk: 'walk_bow', idle: 'idle_bow', hurt: 'hurt_bow', walk_staff: 'walk_bow',
   idle_staff: 'idle_bow', hurt_staff: 'hurt_bow', parry: 'parry_bow', warcry: 'warcry_bow', breathe: 'breathe_bow' });
 /** Where a look's own bow is in hand outside the bow's frames: at rest, and let fall as any weapon is. */
-const BOW_HELD = new Set([...Object.values(AT_REST), 'death', 'fallen', 'gunrun']);   // a crossbow's sprint too
+const BOW_HELD = new Set([...Object.values(AT_REST), 'death', 'fallen', CROSSBOW_RUN]);   // a crossbow's sprint too
 
 /** The layer a look holds in its hand in `anim`: the instrument in its playing, the bow in the bow's frames (a look's
  *  own bow at rest, in its fall and a crossbow in its sprint, where the body draws it there), else its staff or its

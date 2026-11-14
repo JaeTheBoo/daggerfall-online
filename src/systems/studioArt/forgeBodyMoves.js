@@ -27,8 +27,8 @@ export const bodyMoveHeld = (anim) => HELD_AND_WORN.includes(anim);
 const holdsCrossbow = (look) => /^crossbow_/.test(look?.bow ?? '');
 
 /**
- * The animation a look draws for body move `anim`: held, a gun's run is its sprint and a crossbow's the Thunderlock's
- * carry (forgeGuns.js GUN_RUNS), as a blade's run would swing either about; else the move itself.
+ * The animation a look draws for body move `anim`: held, a gun's run is its sprint and a crossbow's its own
+ * (forgeGuns.js GUN_RUNS, CROSSBOW_RUN), as a blade's run would swing either about; else the move itself.
  * @param {any} look @param {string} anim @param {boolean} worn
  */
 export function bodyMoveDrawn(look, anim, worn) {

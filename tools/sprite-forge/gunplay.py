@@ -5,15 +5,17 @@ view.
 - The Thunderlock is carried at port arms, across the body, its muzzle up past the left shoulder (`gunready`,
   `gunwalk`). The shot (`gunshot`) brings it down to the right shoulder, aims, fires, kicks back and up, and settles.
   The reload (`gunreload`) brings it across the hip on the left fist while the right winds the coil, as the lore says.
-- The Pistolet is held up by the right shoulder, its muzzle to the sky (`pistolready`, `pistolwalk`). The shot
-  (`pistolshot`) turns the right shoulder to the foe, aims down the straight arm, fires, flips up and comes back. The
-  reload (`pistolreload`) brings it before the chest while the left fist rams the pellet home.
-- A brace is held up by both shoulders (`braceready`, `bracewalk`) and fired right then left (`braceshot`), the chest
-  turning to each shot.
+- The Pistolet is held out before the chest, the forearm up, the muzzle up and a little ahead (`pistolready`,
+  `pistolwalk`). The shot (`pistolshot`) turns the right shoulder to the foe, aims down the straight arm, fires, flips
+  up to the shoulder and comes back. The reload (`pistolreload`) brings it before the chest while the left fist rams
+  the pellet home.
+- A brace is held out before the chest in both fists (`braceready`, `bracewalk`) and fired right then left
+  (`braceshot`), the chest turning to each shot.
 - At a sprint each is carried as it is held at the ready, on the captured run (poses.py `captured`): the Thunderlock at
   port arms (`gunrun`), a Pistolet up by the right shoulder with the left arm pumping (`pistolrun`), a brace up by both
-  (`bracerun`). The hold rides the chest, the gun taking half its lean and turn. A crossbow is carried as the
-  Thunderlock is, on the left fist (`xbow`).
+  (`bracerun`). The hold rides the chest, the gun taking half its lean and turn. A crossbow is carried at port arms
+  in its own sprint (`xbowrun`): its stock through the right fist behind the lock, its butt by the right hip, its prod
+  up by the left shoulder over the left fist (`xbow`).
 
 A key is where the gun's grip is, the way its muzzle points and the way its top faces. The fist is solved onto the
 grip, closed round it (guns3p.py `RAKE`), and the gun is laid where the fist holds it, so it never floats off
@@ -32,8 +34,9 @@ import rig
 RIFLE = {'gunready': 1, 'gunwalk': 4, 'gunshot': 6, 'gunreload': 4, 'gunrun': 4}
 PISTOL = {'pistolready': 1, 'pistolwalk': 4, 'pistolshot': 6, 'pistolreload': 4, 'pistolrun': 4}
 BRACE = {'braceready': 1, 'bracewalk': 4, 'braceshot': 6, 'bracerun': 4}
-RUNS = ('gunrun', 'pistolrun', 'bracerun')   # the sprints; the crossbow's is the Thunderlock's
-GUNPLAY = {**RIFLE, **PISTOL, **BRACE}
+XBOW = {'xbowrun': 4}   # the crossbow's sprint: a gun's move, so no other weapon is drawn in it
+RUNS = ('gunrun', 'pistolrun', 'bracerun', 'xbowrun')   # the sprints
+GUNPLAY = {**RIFLE, **PISTOL, **BRACE, **XBOW}
 FLASH = {'thunderlock': 2, 'pistolet': 1}   # the flash's size at each gun's muzzle (gear.py SPARKS)
 POLE_R, POLE_L = (-1.0, 0.4, -0.6), (1.0, 0.4, -0.6)
 
@@ -68,8 +71,11 @@ POCKET = (0.05, -0.07, -0.02)   # the butt's place in the chest's frame from the
 RELOAD = ((-0.12, -0.28, 1.04), (0.75, -0.40, 0.52), (0.0, 0.2, 1.0))
 CRANK = [None, (-0.17, -0.06, 0.22), (-0.045, -0.06, 0.245), None]
 RELOAD_LIFT = [0.0, 0.03, 0.03, 0.06]
-# the Pistolet up by the right shoulder, its muzzle to the sky, its hammer toward the face
+# the Pistolet up by the right shoulder, its muzzle to the sky, its hammer toward the face: where a shot and a reload
+# raise it, and its sprint's carry
 HIGH = ((-0.31, -0.16, 1.30), (-0.12, -0.22, 0.97), (0.0, 1.0, 0.1))
+# the Pistolet at rest and walking: out before the chest at its height, the forearm up, the muzzle up and a little ahead
+HELD = ((-0.30, -0.34, 1.20), (-0.06, -0.42, 0.91), (0.0, 1.0, 0.1))
 # the duellist's shot: brought down, aimed down the straight arm (None: the grip at the arm's reach from the shoulder),
 # fired, flipped up by the kick, steadied and raised again. Each: (the key, how far the muzzle is raised, degrees)
 PISTOL_SHOT = [(((-0.30, -0.36, 1.40), (-0.05, -0.62, 0.78), (0.0, 0.8, 0.6)), 0.0), (None, 2.0), (None, 4.0),
@@ -82,6 +88,7 @@ RAM = [0.16, 0.10, 0.02, None]   # the left fist this far over the muzzle, or le
 # a brace: the right up by its shoulder, the left by its own a little lower and further out, so the two are not
 # mirrors; the shot fires the right and then the left, the chest turning to each
 HIGH_L = ((0.33, -0.20, 1.26), (0.16, -0.26, 0.95), (0.0, 1.0, 0.1))
+HELD_L = ((0.32, -0.38, 1.14), (0.12, -0.46, 0.88), (0.0, 1.0, 0.1))   # the left's at rest and walking, as HELD
 BRACE_SHOT = [('aim', 'high', 14), ('fire', 'high', 16), ('kick', 'down', 2), ('high', 'fire', -16),
               ('high', 'kick', -14), ('high', 'high', 0)]
 BRACE_SWAY = (0.03, 0.0, -0.03, 0.0)   # each fist's sway fore (-Y) and aft through the walk, against the stride
@@ -242,25 +249,48 @@ def gunreload(frame, view, yaw):
 
 
 def gunrun(frame, view, yaw):
-    """The sprint at port arms. A crossbow rides the left fist on the same line, its stock under the right."""
+    """The sprint at port arms."""
     p = poses.captured('run', frame, yaw)
-    at, aim, top = _on_chest(p, PORT, yaw)
-    M = gun_at(p, 'R', at, aim, top, POLE_R)
-    fore = _hold_forestock(p, M)
+    M = gun_at(p, 'R', *_on_chest(p, PORT, yaw), POLE_R)
+    _hold_forestock(p, M)
+    return p, {'axe': M, 'fist': dict(FISTS)}
+
+
+# ---- the crossbow
+
+# its port arms: the right fist on the stock's wrist before the right hip (grip, the bolt's way, the top's way, body
+# space), the prod up toward the left shoulder, the top out from the body
+XPORT = ((-0.10, -0.26, 1.26), (0.50, -0.18, 0.85), (0.0, -1.0, 0.1))
+XBOW_GRIP = 0.55   # the right fist this share of the crossbow's length back from the prod's front: behind the lock
+XBOW_FORE = (0.03, -0.03)   # the left fist under the forestock: the model's metres ahead of its origin and up
+
+
+def xbowrun(frame, view, yaw):
+    """The sprint with a crossbow at port arms: its stock through the right fist, its butt by the right hip, its prod
+    up by the left shoulder, the left fist under the forestock."""
+    import gear
+    p = poses.captured('run', frame, yaw)
+    at, aim, top = _on_chest(p, XPORT, yaw)
     rot = poses.root_matrix(p).to_3x3()
-    return p, {'axe': M, 'xbow': (fore, rot @ Vector(aim), rot @ Vector(top)), 'fist': dict(FISTS)}
+    aim_b, top_b = _ways(aim, top)
+    held, _, _ = poses.grip(p, 'R', at, tuple(aim_b), POLE_R, knuckles=tuple(top_b))
+    aim_w, top_w = rot @ aim_b, rot @ top_b
+    X = gear.crossbow_frame(held, aim_w, top_w, hold=XBOW_GRIP, rise=0.0)
+    fore = to_body(p, X @ Vector((XBOW_FORE[0], 0.0, XBOW_FORE[1])))
+    poses.grip(p, 'L', tuple(fore), tuple(aim_b), POLE_L, knuckles=tuple(top_b))
+    return p, {'xbow': (held, aim_w, top_w, XBOW_GRIP, 0.0), 'fist': dict(FISTS)}
 
 
 # ---- the Pistolet
 
 def pistolready(frame, view, yaw):
     p = _stance({**READY, **FREE_L}, yaw)
-    return p, {'axe': gun_at(p, 'R', *HIGH, POLE_R, kind='pistolet'), 'fist': {'L': False, 'R': True}}
+    return p, {'axe': gun_at(p, 'R', *HELD, POLE_R, kind='pistolet'), 'fist': {'L': False, 'R': True}}
 
 
 def pistolwalk(frame, view, yaw):
     p = _stance({**_walk_legs(frame), **_swing_l(frame)}, yaw)
-    (x, y, z), aim, top = HIGH
+    (x, y, z), aim, top = HELD
     lift, sway = (0.0, 0.015, 0.0, 0.015)[frame], BRACE_SWAY[frame]
     return p, {'axe': gun_at(p, 'R', (x, y + sway, z + lift), aim, top, POLE_R, kind='pistolet'),
                'fist': {'L': False, 'R': True}}
@@ -311,15 +341,15 @@ def pistolreload(frame, view, yaw):
 
 def braceready(frame, view, yaw):
     p = _stance(READY, yaw)
-    return p, {'axe': gun_at(p, 'R', *HIGH, POLE_R, kind='pistolet'),
-               'off': gun_at(p, 'L', *HIGH_L, POLE_L, kind='pistolet'), 'fist': dict(FISTS)}
+    return p, {'axe': gun_at(p, 'R', *HELD, POLE_R, kind='pistolet'),
+               'off': gun_at(p, 'L', *HELD_L, POLE_L, kind='pistolet'), 'fist': dict(FISTS)}
 
 
 def bracewalk(frame, view, yaw):
     p = _stance(_walk_legs(frame), yaw)
     lift, sway = (0.0, 0.015, 0.0, 0.015)[frame], BRACE_SWAY[frame]
-    (rx, ry, rz), ra, rt = HIGH
-    (lx, ly, lz), la, lt = HIGH_L
+    (rx, ry, rz), ra, rt = HELD
+    (lx, ly, lz), la, lt = HELD_L
     return p, {'axe': gun_at(p, 'R', (rx, ry + sway, rz + lift), ra, rt, POLE_R, kind='pistolet'),
                'off': gun_at(p, 'L', (lx, ly - sway, lz + lift), la, lt, POLE_L, kind='pistolet'), 'fist': dict(FISTS)}
 
@@ -363,7 +393,7 @@ def bracerun(frame, view, yaw):
 ANIMS = {'gunready': gunready, 'gunwalk': gunwalk, 'gunshot': gunshot, 'gunreload': gunreload, 'gunrun': gunrun,
          'pistolready': pistolready, 'pistolwalk': pistolwalk, 'pistolshot': pistolshot,
          'pistolreload': pistolreload, 'pistolrun': pistolrun, 'braceready': braceready, 'bracewalk': bracewalk,
-         'braceshot': braceshot, 'bracerun': bracerun}
+         'braceshot': braceshot, 'bracerun': bracerun, 'xbowrun': xbowrun}
 assert set(ANIMS) == set(GUNPLAY)
 poses.ANIMS.update(ANIMS)
 poses.FISTS.update({a: 'LR' for a in ANIMS})

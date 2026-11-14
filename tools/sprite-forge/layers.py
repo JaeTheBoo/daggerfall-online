@@ -230,8 +230,8 @@ def weapon_anims(weapon):
         return [*onehand.TWIN, *agility.HELD]
     if weapon == torch3p.LAYER:
         return list(torch3p.ANIMS)
-    if weapon in CROSSBOW_LAYERS:   # and carried at a sprint as the Thunderlock is (gunplay.py `gunrun`)
-        return ['bow', *BOW_REST, 'death', 'fallen', 'gunrun']
+    if weapon in CROSSBOW_LAYERS:   # and carried at port arms in its own sprint (gunplay.py `xbowrun`)
+        return ['bow', *BOW_REST, 'death', 'fallen', 'xbowrun']
     if weapon in BOW_LAYERS:   # in hand at rest too, and let fall as any weapon is
         return ['bow', *BOW_REST, 'death', 'fallen']
     if weapon == 'bow':

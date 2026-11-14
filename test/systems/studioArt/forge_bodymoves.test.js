@@ -109,19 +109,19 @@ test('BM6: a bow has no twin at rest here, so it plays worn alone; a rider plays
   assert.equal(bodyMovePlays(lizard, 'hang', true, listedOf(scaleless), scaleless), false, 'never a man\'s body under a beast\'s head');
 });
 
-test('BM6b: held, a gun\'s run is its own sprint and a crossbow\'s the Thunderlock\'s carry, played as the run; put away, the run', () => {
-  const RUNS = ['gunrun', 'pistolrun', 'bracerun'];
+test('BM6b: held, a gun\'s run is its own sprint and a crossbow\'s its own port arms, played as the run; put away, the run', () => {
+  const RUNS = ['gunrun', 'pistolrun', 'bracerun', 'xbowrun'];
   const looks = tiny();
   for (const anim of RUNS) looks.bodies.male.anims[anim] = cell(4);
   Object.assign(looks.bodies.male.layers, { thunderlock: ['idle', 'gunrun'], pistolet: ['idle', 'pistolrun', 'bracerun'],
-    pistolet_l: ['bracerun'], crossbow_steel: ['idle', 'gunrun'], sheath_crossbow_steel: ['idle', ...BODY_MOVES] });
+    pistolet_l: ['bracerun'], crossbow_steel: ['idle', 'xbowrun'], sheath_crossbow_steel: ['idle', ...BODY_MOVES] });
   for (const layer of ['body', 'shirt', 'sheath_sword']) looks.bodies.male.layers[layer].push(...RUNS);
   const listed = listedOf(looks);
   const rifle = { ...PERSON, weapon: 'thunderlock', gun: 'rifle' };
   const pistol = { ...PERSON, weapon: 'pistolet', gun: 'pistol' };
   const brace = { ...PERSON, weapon: 'pistolet', off: 'pistolet_l', gun: 'brace' };
   const crossbow = { ...PERSON, bow: 'crossbow_steel', sheath: { gear: ['shirt', 'sheath_crossbow_steel'], dyes: {} } };
-  for (const [look, anim] of [[rifle, 'gunrun'], [pistol, 'pistolrun'], [brace, 'bracerun'], [crossbow, 'gunrun']]) {
+  for (const [look, anim] of [[rifle, 'gunrun'], [pistol, 'pistolrun'], [brace, 'bracerun'], [crossbow, 'xbowrun']]) {
     assert.equal(bodyMoveDrawn(look, 'run', false), anim, `${anim}: held`);
     assert.equal(bodyMoveDrawn(look, 'run', true), 'run', `${anim}: put away, the run`);
     assert.equal(bodyMoveDrawn(look, 'jump', false), 'jump', 'only the run');

@@ -2215,7 +2215,8 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "f58e4a2583ed": []
  },
  "bracerun": {
   "cdc212493a0a": [
@@ -2992,6 +2993,7 @@
   ]
  },
  "bracewalk": {
+  "5e73b3fcfe52": [],
   "c7d0c0d445d3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16747,7 +16749,8 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "d7c339c87dec": []
  },
  "pistolreload": {
   "a15e4f0a9d69": [
@@ -18315,7 +18318,8 @@
    "war_belt",
    "wrap_drape",
    "wrap_plated"
-  ]
+  ],
+  "6f6e6797252a": []
  },
  "play_flute": {
   "2ff3d22635b2": [
@@ -26016,5 +26020,8 @@
    "wrap_drape",
    "wrap_plated"
   ]
+ },
+ "xbowrun": {
+  "6b9e8aff8e6a": []
  }
 }
