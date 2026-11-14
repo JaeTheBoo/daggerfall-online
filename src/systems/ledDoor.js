@@ -76,3 +76,15 @@ export function ledPools(now = performance.now(), staleMs = 1000) {
   }
   return out;
 }
+
+/** How a pool lands a number the game server rolled on its copy of a held foe: whole. The server's doors took
+ *  their share of it already, so the pool's own take none (its traits, its ward, its shield, its fighters'
+ *  weighing). */
+export const LED_VERDICT = Object.freeze({ whole: true, bypassShield: true });
+/**
+ * How a pool lands a death the server called on its copy of a held foe. The record names the seat whose blow it
+ * was: this player's (`mine`) is this player's kill, another's (`byOther`) a peer's, and one it names nobody for
+ * is nobody's.
+ * @param {boolean} [byOther] @param {boolean} [mine]
+ */
+export const ledDeathBlow = (byOther = false, mine = false) => ({ bypassShield: true, fromPlayer: mine === true || byOther === true, peer: byOther === true });

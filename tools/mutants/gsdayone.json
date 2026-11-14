@@ -1,0 +1,121 @@
+[
+  {
+    "name": "DAYONE-kill-a-verdict-is-no-whole-number",
+    "file": "src/systems/ledDoor.js",
+    "old": "Object.freeze({ whole: true, bypassShield: true });",
+    "new": "Object.freeze({ whole: false, bypassShield: true });",
+    "tests": ["test/scenes/gsledkills.test.js"]
+  },
+  {
+    "name": "DAYONE-kill-a-verdict-spends-the-copys-shield-and-share",
+    "file": "src/systems/ledDoor.js",
+    "old": "Object.freeze({ whole: true, bypassShield: true });",
+    "new": "Object.freeze({ whole: true, bypassShield: false });",
+    "tests": ["test/scenes/gsledkills.test.js"]
+  },
+  {
+    "name": "DAYONE-kill-a-held-foe-weighed-by-its-fighters-here",
+    "file": "src/scenes/exteriorFoes.js",
+    "old": "_toughFoe(f) && !_led?.held(f) ? partyFoeLoses",
+    "new": "_toughFoe(f) ? partyFoeLoses",
+    "tests": ["test/scenes/gsledkills.test.js"]
+  },
+  {
+    "name": "DAYONE-kill-a-verdict-landed-as-a-blow-of-the-pages",
+    "file": "src/scenes/exteriorFoes.js",
+    "old": "  function ledLand(f, d, how = LED_VERDICT) {",
+    "new": "  function ledLand(f, d, how = {}) {",
+    "tests": ["test/scenes/gsledkills.test.js"]
+  },
+  {
+    "name": "DAYONE-kill-a-records-death-is-nobodys",
+    "file": "src/scenes/exteriorFoes.js",
+    "old": "ledLand(f, Math.max(1, f.entity.health), ledDeathBlow(byOther, mine));",
+    "new": "ledLand(f, Math.max(1, f.entity.health), ledDeathBlow());",
+    "tests": ["test/scenes/gsledkills.test.js"]
+  },
+  {
+    "name": "DAYONE-kill-the-pool-drops-whose-blow-it-was",
+    "file": "src/scenes/exteriorFoes.js",
+    "old": "    sync: (f, r, byOther, mine) => ledSync(f, r, byOther, mine),",
+    "new": "    sync: (f, r) => ledSync(f, r),",
+    "tests": ["test/scenes/gsledkills.test.js"]
+  },
+  {
+    "name": "DAYONE-kill-a-peers-kill-lands-as-no-players",
+    "file": "src/systems/ledDoor.js",
+    "old": "fromPlayer: mine === true || byOther === true, peer",
+    "new": "fromPlayer: mine === true, peer",
+    "tests": ["test/scenes/gsledkills.test.js"]
+  },
+  {
+    "name": "DAYONE-kill-a-peers-kill-lands-as-mine",
+    "file": "src/systems/ledDoor.js",
+    "old": "peer: byOther === true });",
+    "new": "peer: false });",
+    "tests": ["test/scenes/gsledkills.test.js"]
+  },
+  {
+    "name": "DAYONE-kill-the-host-never-says-the-death-is-mine",
+    "file": "src/scenes/gsLedHost.js",
+    "old": "f._gsPool?.sync(f, r, slew && r.v !== me, slew && r.v === me);",
+    "new": "f._gsPool?.sync(f, r, slew && r.v !== me, false);",
+    "tests": ["test/scenes/gsledkills.test.js"]
+  },
+  {
+    "name": "DAYONE-kill-the-host-never-says-the-death-is-anothers",
+    "file": "src/scenes/gsLedHost.js",
+    "old": "sync(f, r, slew && r.v !== me,",
+    "new": "sync(f, r, false,",
+    "tests": ["test/scenes/gsledkills.test.js"]
+  },
+  {
+    "name": "DAYONE-kill-a-puppets-kill-counted-whoever-felled-it",
+    "file": "src/scenes/gsLedHost.js",
+    "old": "if (slew && r.v === me && isPuppet(f)) countServedKill(f, entity);",
+    "new": "if (slew && isPuppet(f)) countServedKill(f, entity);",
+    "tests": ["test/scenes/gsledkills.test.js"]
+  },
+  {
+    "name": "DAYONE-kill-the-servers-traits-not-shown",
+    "file": "src/scenes/gsLedHost.js",
+    "old": "if (!isPuppet(f) && !f.dead) servedTraits(f, r);",
+    "new": "if (isPuppet(f) && !f.dead) servedTraits(f, r);",
+    "tests": ["test/scenes/gsledkills.test.js"]
+  },
+  {
+    "name": "DAYONE-kill-a-puppets-kill-counted-each-record",
+    "file": "src/scenes/gsLedWord.js",
+    "old": "  if (!f?.entity || f._gsSlain) return false;",
+    "new": "  if (!f?.entity) return false;",
+    "tests": ["test/scenes/gsledkills.test.js"]
+  },
+  {
+    "name": "DAYONE-kill-the-servers-wrath-not-turned",
+    "file": "src/scenes/gsLedWord.js",
+    "old": "  if (r.bw === 1 && markBossWrath(e))",
+    "new": "  if (r.bw === 2 && markBossWrath(e))",
+    "tests": ["test/scenes/gsledkills.test.js"]
+  },
+  {
+    "name": "DAYONE-kill-the-servers-ward-not-taken",
+    "file": "src/scenes/gsLedWord.js",
+    "old": "  if (share !== e.bossWard.f) Object.assign(",
+    "new": "  if (share === e.bossWard.f) Object.assign(",
+    "tests": ["test/scenes/gsledkills.test.js"]
+  },
+  {
+    "name": "DAYONE-kill-a-loose-stands-death-is-nobodys",
+    "file": "src/scenes/gsDungeonLed.js",
+    "old": "pool.land(f, Math.max(1, f.entity.health), ledDeathBlow(byOther, mine));",
+    "new": "pool.land(f, Math.max(1, f.entity.health), ledDeathBlow());",
+    "tests": ["test/scenes/gsledkills.test.js"]
+  },
+  {
+    "name": "DAYONE-kill-a-watchmans-death-is-never-mine",
+    "file": "src/scenes/cityGuards.js",
+    "old": "{ fromPlayer: mine === true, bypassShield: true, peer: byOther === true }",
+    "new": "{ fromPlayer: false, bypassShield: true, peer: byOther === true }",
+    "tests": ["test/scenes/gsledkills.test.js"]
+  }
+]

@@ -15,6 +15,7 @@ import { bossTraitMask } from '../systems/bossTraits.js';
 import { championIndex } from '../systems/champions.js';
 import { setMidScreenText } from '../ui/midScreenText.js';
 import { setServedLingering } from '../systems/servedSpell.js';
+import { countServedKill, servedTraits } from './gsLedWord.js';
 
 export { LED_NUMBERS, ledNumberOf, ledWatchNumberOf };
 
@@ -281,8 +282,13 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
         const f = held.get(r?.i);
         // a copy my foe has outgrown is on its way out: its health and its death are not this foe's
         if (!f || outgrown(f)) continue;
-        // a death the server called names the seat whose blow it was: another player's, where it is not mine
-        f._gsPool?.sync(f, r, r.d === 1 && typeof r.v === 'string' && r.v !== '' && r.v !== me);
+        // a death the server called names the seat whose blow it was: mine, another player's, or nobody's
+        const slew = r.d === 1 && typeof r.v === 'string' && r.v !== '';
+        // my own foe shows the server's wrath and ward before the death lands on it
+        if (!isPuppet(f) && !f.dead) servedTraits(f, r);
+        f._gsPool?.sync(f, r, slew && r.v !== me, slew && r.v === me);
+        // my blow felled another page's foe: that page counts no kill of mine, so it is counted here
+        if (slew && r.v === me && isPuppet(f)) countServedKill(f, entity);
         // what the server holds on my own held foe (`fx`): its brain here is held as the list says, and freed by it
         if (!f.puppet && !f.dead && f.entity) setServedLingering(f.entity, Array.isArray(r.fx) ? r.fx : []);
         if (r.d === 1) f._gsDead = true;

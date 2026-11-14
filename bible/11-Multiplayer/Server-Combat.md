@@ -1278,6 +1278,18 @@ held foes stand (`led`, each `LED_REPORT_MS`). A swing that reaches one goes up 
 `blow` is what lands. When a held foe's blow at the player comes due the page asks (`swing`), and the server's
 `harm` is what lands. The server calls the death.
 
+**The server's number on the page's copy.** A verdict's damage passed the server's doors, so the pool lands it
+whole (`src/systems/ledDoor.js` `LED_VERDICT`): the copy's traits, ward, Shield and fighters' weighing take no
+share of it again, and its thorns come once, at the verdict's play. The copy of a held foe is weighed by no
+fighters' count for a blow its page tells either, since the server holds the health. So the copy falls with the
+server's foe, by the blow that felled it. A held elite's wrath and its ward's share are the record's (`bw`, `bv`,
+`src/scenes/gsLedWord.js` `servedTraits`).
+
+**Whose kill.** A death's record names the seat whose blow it was (`v`). A copy still standing takes it as this
+player's kill where it names this player, as a peer's where it names another, and as nobody's where it names
+none (`ledDeathBlow`). On a puppet of another page's foe, a record that names this player counts the kill here
+once (`countServedKill`), since that foe's own page counts none of it.
+
 **What lingers on a held foe.** A held foe's record carries `fx` while the server holds something on it that its
 page must show, since only its page moves it: each `[code, rounds]` by `GS_LINGER` (`seatMagic.js` `lingerList`),
 a paralysis a ward keeps off left out. The record is told again when the list changes. A held foe the server

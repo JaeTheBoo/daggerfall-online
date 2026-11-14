@@ -1948,13 +1948,14 @@ export function createCityGuards({ renderer, collider, fetchBytes, getTexture, u
     if (audio?.play3d) playFoeVoice(audio, g, enemyAttackVoice(g), () => 1);
   }
   /** The health the server holds for a watchman it holds: taken whole once, never raised after, and a death it
-   *  called. `byOther`: the blow that felled him was another player's, so his body carries nothing here. */
-  function ledSync(g, r, byOther = false) {
+   *  called. `byOther`: the blow that felled him was another player's, so his body carries nothing here.
+   *  `mine`: the record names this player, so the kill and its crime are this player's. */
+  function ledSync(g, r, byOther = false, mine = false) {
     if (g.dead || !g.entity) return;
     if (Number.isFinite(r.k) && r.k >= 1) g.entity.maxHealth = r.k;
     if (Number.isFinite(r.h) && (!g._gsHealth || r.h < g.entity.health)) g.entity.health = Math.min(r.h, g.entity.maxHealth);
     g._gsHealth = true;
-    if (r.d === 1) ledLand(g, Math.max(1, g.entity.health), { fromPlayer: false, bypassShield: true, peer: byOther === true });
+    if (r.d === 1) ledLand(g, Math.max(1, g.entity.health), { fromPlayer: mine === true, bypassShield: true, peer: byOther === true });
   }
   /** This pool's handle for the host of the held foes (systems/ledDoor.js, scenes/gsLedHost.js). */
   const _ledPool = { list: () => guards, numberOf: ledWatchNumberOf, land: ledLand, blow: ledBlow, sync: ledSync };
