@@ -1380,9 +1380,9 @@ as the idle and the walk are, the same in every view.
   onto the bent left knee as it cuts down across the body to the left hip; through; back to the guard. The chest turns
   through 60 degrees, and the shield swings out to the left so the blade passes clear of it.
 - **Block** (1): braced on both knees, the shield thrown up before the face, the sword drawn back.
-- **Twin guard, twin march, twin slash** (1, 4, 6): a pair held high and low, the right blade forward and up, the left
-  lower with its point forward and out to the left, so neither is end on from ahead (`TWIN_GUARD`). The march carries them so, each swaying a little
-  against its own foot. The slash is a combination (`TWIN_SLASH`): the right wound back over its shoulder and thrown
+- **Twin guard, twin march, twin slash** (1, 4, 6): a pair held in a light, upright stance, each fist out at its hip
+  and each blade forward, up and out to its own side (`TWIN_GUARD`, `TWIN_LEGS`). The V reads apart from ahead and from
+  behind and never crosses the chest. The march carries them ready, each swaying a little against its own foot. The slash is a combination (`TWIN_SLASH`): the right wound back over its shoulder and thrown
   down across to the left hip while the left winds up over its own, then the left thrown down across to the right hip
   while the right comes back to the guard. The chest turns through each cut, the weight is thrown onto the bent left
   knee, and the feet never change.

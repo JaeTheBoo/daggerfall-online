@@ -58,11 +58,13 @@ SHIELD_BLOCK = ((0.08, -0.50, 1.46), (0.05, -1.0, 0.25), (0.0, 0.25, 1.0))
 SWORD_BLOCK = ((-0.30, -0.06, 1.05), (-0.1, -0.4, 0.9))
 BLOCK_LEGS = {'thigh_L': (-26, -8, -12), 'shin_L': (28, 0, 0), 'thigh_R': (18, 10, 16), 'shin_R': (28, 0, 0)}
 
-# two swords, each (the fist, the blade's line), right then left. The guard is high and low: the right blade forward and
-# up, the left lower, its point forward and out to the left, so neither is end on from ahead and the pair reads apart. The march carries
-# them so, ready, each swinging a little against its own foot
-TWIN_GUARD = (((-0.24, -0.36, 1.08), (0.05, -0.65, 0.76)), ((0.22, -0.34, 0.96), (0.5, -0.65, 0.35)))
+# two swords, each (the fist, the blade's line), right then left. The guard stands light and upright, each fist out at
+# its hip and each blade forward, up and out to its own side, a V that reads apart from ahead and from behind and
+# never crosses the chest; the right a little higher. The march carries them so, ready, each swinging a little against
+# its own foot
+TWIN_GUARD = (((-0.30, -0.26, 1.04), (-0.40, -0.55, 0.73)), ((0.28, -0.34, 0.98), (0.45, -0.62, 0.64)))
 TWIN_MARCH = (((-0.28, -0.30, 1.02), (0.0, -0.7, 0.72)), ((0.26, -0.30, 0.98), (0.3, -0.7, 0.6)))
+TWIN_LEGS = {'thigh_L': (-14, -6, -10), 'shin_L': (12, 0, 0), 'thigh_R': (10, 8, 12), 'shin_R': (14, 0, 0)}   # the knees eased
 TWIN_SWING = (0.04, 0.0, -0.04, 0.0)   # each fist's sway fore (-Y) and aft through the march's keys, against the stride
 
 
@@ -153,7 +155,7 @@ def block(frame, view, yaw):
 
 
 def twinguard(frame, view, yaw):
-    p = _stance({'chest': (4, 0, -6)}, yaw)
+    p = _stance({'chest': (2, 0, -4), **TWIN_LEGS}, yaw)
     return p, {'axe': sword(p, 'R', TWIN_GUARD[0]), 'off': sword(p, 'L', TWIN_GUARD[1]), 'fist': dict(FISTS)}
 
 
