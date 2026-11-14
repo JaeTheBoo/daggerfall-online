@@ -3644,7 +3644,12 @@
   ]
  },
  "cast": {
-  "3a14bdcde2af": []
+  "3a14bdcde2af": [
+   "casual_dress",
+   "eodoric",
+   "formal_cloak_drape",
+   "loincloth_long"
+  ]
  },
  "charm": {
   "0cc864e4da90": [
@@ -4543,7 +4548,9 @@
  },
  "crouch": {},
  "crouch_idle": {
-  "3bc6cf8d38e3": [],
+  "3bc6cf8d38e3": [
+   "formal_cloak_drape"
+  ],
   "b7c211ab252a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4681,7 +4688,6 @@
    "flail_silver",
    "flail_steel",
    "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -5210,7 +5216,6 @@
    "flail_silver",
    "flail_steel",
    "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -5600,7 +5605,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "dc5e78406fe3": []
+  "dc5e78406fe3": [
+   "formal_cloak_drape"
+  ]
  },
  "dance": {
   "b873871fa881": [
@@ -10421,7 +10428,6 @@
    "flail_silver",
    "flail_steel",
    "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -10805,7 +10811,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9af2daff6bd5": []
+  "9af2daff6bd5": [
+   "formal_cloak_drape"
+  ]
  },
  "hurt_bow": {
   "a29acd541ab9": [
@@ -11300,7 +11308,6 @@
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -11499,7 +11506,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "61c35fddce1a": []
+  "61c35fddce1a": [
+   "formal_cloak_drape"
+  ]
  },
  "idle": {
   "e81f46247c88": [
@@ -12754,7 +12763,9 @@
   ]
  },
  "jump": {
-  "9f690b1c6519": [],
+  "9f690b1c6519": [
+   "formal_cloak_drape"
+  ],
   "eb958f774ad1": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12892,7 +12903,6 @@
    "flail_silver",
    "flail_steel",
    "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -17648,7 +17658,9 @@
   ]
  },
  "run": {
-  "4bbb666f31da": [],
+  "4bbb666f31da": [
+   "formal_cloak_drape"
+  ],
   "738274711a35": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17786,7 +17798,6 @@
    "flail_silver",
    "flail_steel",
    "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -20536,7 +20547,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -20580,7 +20590,6 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
-   "eodoric",
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
@@ -20611,7 +20620,6 @@
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -20695,7 +20703,6 @@
    "loin_panels",
    "loincloth",
    "loincloth_drape",
-   "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
@@ -20859,7 +20866,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "fe591c07ea2a": []
+  "fe591c07ea2a": [
+   "casual_dress",
+   "eodoric",
+   "formal_cloak_drape",
+   "loincloth_long"
+  ]
  },
  "twinmarch": {
   "cc2846b302b9": [
@@ -21228,7 +21240,12 @@
   ]
  },
  "twinslash": {
-  "7e0401a6f902": [],
+  "7e0401a6f902": [
+   "casual_dress",
+   "eodoric",
+   "formal_cloak_drape",
+   "loincloth_long"
+  ],
   "a3475be45f7d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21270,7 +21287,6 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
@@ -21314,7 +21330,6 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
-   "eodoric",
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
@@ -21345,7 +21360,6 @@
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -21429,7 +21443,6 @@
    "loin_panels",
    "loincloth",
    "loincloth_drape",
-   "loincloth_long",
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
