@@ -192,3 +192,24 @@ function rawShot(seat) {
   const l = Math.hypot(d[0], d[1], d[2]);
   return { t: 'shot', n: 1, o, d: d.map((v) => v / l), dr: 1000, w: [LONG_BOW, 0] };
 }
+
+test('rounds: a Volley whose shafts its page flies pays every round as its first shaft is told, conjured from their own allowance, on one credit', () => {
+  const room = roomOf();
+  // a held foe's body: a shaft that met it lands nothing, so the room needs no foe to roll on
+  room.rest.set(4, { i: 4, enc: true, led: true, dead: true, ai: { feet: [0, 0, -9] } });
+  const seat = seatAt([0, 0, 0], [volleyBow(), quiverOf(3), quiverOf(2, true)]);
+  const sent = [];
+  seat.send = (f) => sent.push(f);
+  const shaft = (n, k) => readGsShot({ t: 'shot', n, o: [0, 1, -9], d: [0, -1, 0], dr: 0, w: [LONG_BOW, 0], on: 4, tc: { i: 'volley', v: 1, k, n: 6, m: 0b11 } });
+  assert.equal(room.shots.loose(seat, shaft(1, 3), 1000), true);
+  const s = roundsOf(room, seat);
+  assert.deepEqual(s.volley.rounds, ['conjured', 'conjured', 'real', 'real', 'real', null], 'two conjured as named, three real, one past the count');
+  assert.deepEqual([s.spent, s.conjuredSpent], [3, 2]);
+  assert.deepEqual(usesOf(seat), { [SKILLS.Archery]: 5, [SKILLS.CriticalStrike]: 5 }, 'a use for each of the five paid');
+  assert.equal(seat.events.sw, 1, 'on one credit');
+  // the shafts that follow pay nothing more and earn nothing more
+  assert.equal(room.shots.loose(seat, shaft(2, 0), 1100), true);
+  assert.equal(room.shots.loose(seat, shaft(3, 5), 1200), true);
+  assert.deepEqual([s.spent, s.conjuredSpent, seat.events.sw, sent.map((f) => [f.sh, f.d])], [3, 2, 1, [[1, 0], [2, 0], [3, 0]]]);
+  assert.deepEqual(usesOf(seat), { [SKILLS.Archery]: 5, [SKILLS.CriticalStrike]: 5 });
+});

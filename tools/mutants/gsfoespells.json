@@ -299,7 +299,7 @@
   {
     "name": "GSFS-a-held-seat-walks",
     "file": "game-server/src/shadow.js",
-    "old": "const input = this.held?.() ? inputOf(0, 0, 0) : inputOf(forward, strafe, bits);",
+    "old": "const input = this.held?.(b.at ?? nowMs) ? inputOf(0, 0, 0) : inputOf(forward, strafe, bits);",
     "new": "const input = inputOf(forward, strafe, bits);",
     "tests": [
       "test/server/gameserver_shadow.test.js"
@@ -308,7 +308,7 @@
   {
     "name": "GSFS-a-held-seat-drifts-free",
     "file": "game-server/src/shadow.js",
-    "old": "const most = this.held?.() ? AHEAD_FLAG_M : FREE_M_PER_S * (AHEAD_WINDOW_MS / 1000);",
+    "old": "const most = this.held?.(b.at ?? nowMs) ? AHEAD_FLAG_M : FREE_M_PER_S * (AHEAD_WINDOW_MS / 1000);",
     "new": "const most = FREE_M_PER_S * (AHEAD_WINDOW_MS / 1000);",
     "tests": [
       "test/server/gameserver_shadow.test.js"
@@ -317,7 +317,7 @@
   {
     "name": "GSFS-the-body-not-held",
     "file": "game-server/src/seats.js",
-    "old": "    seat.shadow.held = () => room.foes?.spells?.magic?.paralysed(seat) === true;\n",
+    "old": "    seat.shadow.held = (atMs) => room.foes?.spells?.magic?.stilled(seat, atMs) === true;\n",
     "new": "    seat.shadow.held = () => false;\n",
     "tests": [
       "test/server/gameserver_foespells.test.js"
@@ -1113,6 +1113,150 @@
     "new": "      if (!f) return this._refuse(s, 'past reach');\n",
     "tests": [
       "test/server/gameserver_spells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-grace-no-step-is-the-pages-own",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    return this.paralysed(seat) && !(atMs <= this.seats.get(keyOf(seat)).heldAt + holdGraceMs(seat));",
+    "new": "    return this.paralysed(seat);",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-grace-a-held-seat-walks-on",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    return this.paralysed(seat) && !(atMs <= this.seats.get(keyOf(seat)).heldAt + holdGraceMs(seat));",
+    "new": "    return this.paralysed(seat) && atMs <= this.seats.get(keyOf(seat)).heldAt + holdGraceMs(seat);",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-grace-a-moment-short",
+    "file": "game-server/src/seatMagic.js",
+    "old": "!(atMs <= this.seats.get(keyOf(seat)).heldAt + holdGraceMs(seat))",
+    "new": "!(atMs < this.seats.get(keyOf(seat)).heldAt + holdGraceMs(seat))",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-grace-no-bound",
+    "file": "game-server/src/seatMagic.js",
+    "old": "  return Math.min((seat?.lagMs ?? HOLD_GRACE_TRIP_MS) + HOLD_MARGIN_MS, HOLD_GRACE_MAX_MS);",
+    "new": "  return (seat?.lagMs ?? HOLD_GRACE_TRIP_MS) + HOLD_MARGIN_MS;",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-grace-the-measure-unread",
+    "file": "game-server/src/seatMagic.js",
+    "old": "(seat?.lagMs ?? HOLD_GRACE_TRIP_MS) + HOLD_MARGIN_MS",
+    "new": "HOLD_GRACE_TRIP_MS + HOLD_MARGIN_MS",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-grace-a-measure-of-nought-unread",
+    "file": "game-server/src/seatMagic.js",
+    "old": "(seat?.lagMs ?? HOLD_GRACE_TRIP_MS)",
+    "new": "(seat?.lagMs || HOLD_GRACE_TRIP_MS)",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-grace-no-batch-on-its-way",
+    "file": "game-server/src/seatMagic.js",
+    "old": "(seat?.lagMs ?? HOLD_GRACE_TRIP_MS) + HOLD_MARGIN_MS, HOLD_GRACE_MAX_MS",
+    "new": "(seat?.lagMs ?? HOLD_GRACE_TRIP_MS), HOLD_GRACE_MAX_MS",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-grace-the-most-raised",
+    "file": "game-server/src/seatMagic.js",
+    "old": "export const HOLD_GRACE_MAX_MS = 400;",
+    "new": "export const HOLD_GRACE_MAX_MS = 4000;",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-grace-a-held-seat-held-anew",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    if (free && this.paralysed(seat)) M.heldAt = nowMs;\n",
+    "new": "    if (this.paralysed(seat)) M.heldAt = nowMs;\n",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-grace-the-landing-not-noted",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    if (free && this.paralysed(seat)) M.heldAt = nowMs;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-grace-the-body-asks-with-no-time",
+    "file": "game-server/src/seats.js",
+    "old": "    seat.shadow.held = (atMs) => room.foes?.spells?.magic?.stilled(seat, atMs) === true;\n",
+    "new": "    seat.shadow.held = () => room.foes?.spells?.magic?.stilled(seat) === true;\n",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-grace-asked-by-the-step",
+    "file": "game-server/src/shadow.js",
+    "old": "const input = this.held?.(b.at ?? nowMs) ? inputOf(0, 0, 0) : inputOf(forward, strafe, bits);",
+    "new": "const input = this.held?.(nowMs) ? inputOf(0, 0, 0) : inputOf(forward, strafe, bits);",
+    "tests": [
+      "test/server/gameserver_shadow.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-grace-asked-with-no-time",
+    "file": "game-server/src/shadow.js",
+    "old": "const input = this.held?.(b.at ?? nowMs) ? inputOf(0, 0, 0) : inputOf(forward, strafe, bits);",
+    "new": "const input = this.held?.(b.at) ? inputOf(0, 0, 0) : inputOf(forward, strafe, bits);",
+    "tests": [
+      "test/server/gameserver_shadow.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-grace-a-free-batch-asked-by-the-step",
+    "file": "game-server/src/shadow.js",
+    "old": "const most = this.held?.(b.at ?? nowMs) ? AHEAD_FLAG_M : FREE_M_PER_S * (AHEAD_WINDOW_MS / 1000);",
+    "new": "const most = this.held?.(nowMs) ? AHEAD_FLAG_M : FREE_M_PER_S * (AHEAD_WINDOW_MS / 1000);",
+    "tests": [
+      "test/server/gameserver_shadow.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-grace-a-free-batch-asked-with-no-time",
+    "file": "game-server/src/shadow.js",
+    "old": "const most = this.held?.(b.at ?? nowMs) ? AHEAD_FLAG_M : FREE_M_PER_S * (AHEAD_WINDOW_MS / 1000);",
+    "new": "const most = this.held?.(b.at) ? AHEAD_FLAG_M : FREE_M_PER_S * (AHEAD_WINDOW_MS / 1000);",
+    "tests": [
+      "test/server/gameserver_shadow.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-grace-a-slow-line-put-back",
+    "file": "game-server/src/seatMagic.js",
+    "old": "export const HOLD_GRACE_TRIP_MS = 200;",
+    "new": "export const HOLD_GRACE_TRIP_MS = 0;",
+    "tests": [
+      "test/tooling/playbots.test.js"
     ]
   }
 ]

@@ -130,6 +130,68 @@ test('shadow: a seat the server holds moves by no input: a page that walks on is
   assert.deepEqual([[...shadow.motor.pos].map(Math.round), fixes.at(-1)?.t], [[0, 0, 0], 'fix']);
 });
 
+test('shadow: a hold’s grace: the steps that came inside it are replayed with their own input, none that came after it is, and the hook is asked by each batch’s arrival', () => {
+  const still = { ...WALK, forward: 0 };
+  /** A page that walks its first `walkFor` batches and then stands, held from 2000 with `grace` ms of its own steps. */
+  const run = (walkFor, grace, says = null) => {
+    const collider = room();
+    const client = new PlayerMotor(collider, STATS);
+    client.spawn(0, 0, 0);
+    const [flags, fixes, asked, ends] = [[], [], [], []];
+    let arrived = 0;
+    const shadow = new MovementShadow({ level: { collider }, stats: STATS, report: (f) => flags.push(f), enforce: true, send: (f) => fixes.push(f), clock: () => arrived });
+    shadow.held = (at) => asked.push(at) > 0 && at > 2000 + grace;
+    for (let b = 0; b < 60; b++) {
+      const input = b < walkFor ? WALK : still;
+      const frames = [];
+      for (let i = 0; i < 3; i++) {
+        client.update(1 / 60, input, Math.PI);
+        frames.push(encodeFrame(1 / 60, says ?? input, Math.PI, 0));
+      }
+      // the batch comes 20 ms before the step that replays it
+      arrived = (b + 1) * 50 - 20;
+      shadow.push(readInputBatch({ t: 'in', f: frames, p: [...client.pos], w: null, ...(fixes.length ? { n: fixes.length } : {}) }));
+      ends.push([...client.pos]);
+      shadow.step((b + 1) * 50);
+    }
+    return { flags, fixes, asked, ends, shadow };
+  };
+  // an honest page: the hold landed at 2000, it heard 300 ms later and stood. With no grace it is put back
+  const cm = (p) => [Math.round(p[0] * 100), Math.round(p[2] * 100)];
+  assert.equal(run(46, 0).flags[0].why, 'ahead', 'the fault the grace is for');
+  const honest = run(46, 300);
+  assert.deepEqual([honest.flags, honest.fixes], [[], []], 'its own steps, taken before it could know');
+  assert.deepEqual(honest.asked.slice(0, 3), [80, 80, 80], 'asked by when the batch came, not by the step that replays it');
+  // a page that walks on through the hold, saying its keys: put back to where it stood as the grace ended
+  const walked = run(60, 300, WALK);
+  assert.ok(walked.flags.length >= 1 && walked.flags.every((f) => f.why === 'ahead'), JSON.stringify(walked.flags));
+  assert.deepEqual(cm(walked.fixes[0].p), cm(walked.ends[45]), 'no step past the grace is taken: the batch that came at 2280 is the last');
+  // with no clock of its own, the shadow asks by the step's time
+  const collider = room();
+  const asked = [];
+  const plain = new MovementShadow({ level: { collider }, stats: STATS, report: () => {} });
+  plain.held = (at) => asked.push(at) < 0;
+  plain.push(readInputBatch({ f: [], p: [0, 0, 0] }));
+  plain.push(readInputBatch({ f: [encodeFrame(1 / 60, WALK, 0, 0)], p: [0, 0, 0] }));
+  plain.push(readInputBatch({ f: [encodeFrame(1 / 60, WALK, 0, 0)], p: [1, 0, 0], free: true }));
+  plain.step(50);
+  assert.deepEqual(asked, [50, 50]);
+  // a free batch, which the server does not replay: inside the grace it is any free batch, past it the held body's
+  const flags = [];
+  let arrived = 0;
+  const free = new MovementShadow({ level: { collider }, stats: STATS, report: (f) => flags.push(f), clock: () => arrived });
+  free.held = (at) => at > 300;
+  free.push(readInputBatch({ f: [], p: [0, 0, 0] }));
+  arrived = 300;
+  free.push(readInputBatch({ f: [encodeFrame(1 / 60, WALK, 0, 0)], p: [2, 0, 0], free: true }));
+  free.step(350);
+  assert.deepEqual(flags, []);
+  arrived = 301;
+  free.push(readInputBatch({ f: [encodeFrame(1 / 60, WALK, 0, 0)], p: [0, 0, 0], free: true }));
+  free.step(400);
+  assert.deepEqual(flags.map((f) => f.why), ['free']);
+});
+
 test('shadow: a free or anchored batch within its limits moves the server to the client', () => {
   const collider = room();
   const flags = [];

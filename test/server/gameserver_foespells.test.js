@@ -5,7 +5,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { skip, room, caster, castOf, fx } from './spellRoom.mjs';
-import { SeatMagic, savedWards, heldWards, bottlesOf, LINGER_CODE, SPELL_WORD, FOE_SPELL_MODES } from '../../game-server/src/seatMagic.js';
+import { SeatMagic, savedWards, heldWards, bottlesOf, LINGER_CODE, SPELL_WORD, FOE_SPELL_MODES, holdGraceMs, HOLD_GRACE_TRIP_MS, HOLD_GRACE_MAX_MS } from '../../game-server/src/seatMagic.js';
+import { HOLD_MARGIN_MS } from '../../game-server/src/windups.js';
 import { POTION_RECIPES, potionRecipeKey } from '../../src/systems/potionRecipes.js';
 import { overridePotionRecipes } from '../../src/systems/potions.js';
 import { TEMPLATES } from '../../src/systems/item/itemKinds.js';
@@ -140,6 +141,39 @@ test('a foe’s Paralysis: the server holds the seat for the spell’s rounds, r
   foes.rolls = dice(0, 0);
   foes.spells._harm(seat, f, book.get(PARALYSIS));
   assert.deepEqual([last().sv.o, magic.paralysed(seat)], [SPELL_WORD.saved, false]);
+});
+
+test('a hold’s grace: the seat’s steps are its own for its round trip and a batch after the hold lands, never longer than the most, once a hold', { skip }, async () => {
+  // the seat's measured round trip and one batch's margin; a fair line's for a seat with no measure; never past the most
+  assert.equal(holdGraceMs({ lagMs: 120 }), 120 + HOLD_MARGIN_MS);
+  assert.equal(holdGraceMs({ lagMs: 0 }), HOLD_MARGIN_MS, 'a seat beside the server has a measure of nought, and still a batch on its way');
+  assert.equal(holdGraceMs({}), HOLD_GRACE_TRIP_MS + HOLD_MARGIN_MS);
+  assert.deepEqual([holdGraceMs({ lagMs: HOLD_GRACE_MAX_MS }), holdGraceMs({ lagMs: 60_000 })], [HOLD_GRACE_MAX_MS, HOLD_GRACE_MAX_MS], 'all a forged lag buys');
+  assert.ok(HOLD_GRACE_TRIP_MS + HOLD_MARGIN_MS < HOLD_GRACE_MAX_MS && HOLD_GRACE_MAX_MS <= 400);
+  const { foes, f, book, seat, magic } = await served();
+  seat.lagMs = 100;
+  const grace = holdGraceMs(seat);
+  assert.equal(magic.stilled(seat, foes.nowMs), false, 'a seat nothing holds is stilled at no time');
+  const land = (at) => {
+    foes.nowMs = at;
+    foes.rolls = dice(0, 0.99);
+    foes.spells._harm(seat, f, book.get(PARALYSIS));
+    assert.equal(magic.paralysed(seat), true);
+  };
+  const stilledAt = (...times) => times.map((at) => magic.stilled(seat, at));
+  land(5000);
+  assert.deepEqual(stilledAt(4000, 5000, 5000 + grace, 5000 + grace + 1, 60_000), [false, false, false, true, true], 'the steps that came by the grace’s end, and none after');
+  assert.equal(magic.stilled(seat), true, 'a step with no time has no grace');
+  // a second Paralysis on a seat already held begins nothing: the page stands already
+  land(9000);
+  assert.deepEqual(stilledAt(9000, 9000 + grace), [true, true]);
+  // the hold over, the next hold has its own grace, by the round trip measured then
+  let at = 9000;
+  for (let k = 0; k < 400 && magic.paralysed(seat); k++) magic.step((at += ROUND_MS));
+  assert.deepEqual([magic.paralysed(seat), magic.stilled(seat, at + 1)], [false, false]);
+  seat.lagMs = 20;
+  land(at + 10_000);
+  assert.deepEqual(stilledAt(at + 10_000 + 20 + HOLD_MARGIN_MS, at + 10_000 + 20 + HOLD_MARGIN_MS + 1), [false, true]);
 });
 
 test('a foe’s Silence: the seat’s cast is refused while the server holds it silenced', { skip }, async () => {
@@ -282,6 +316,9 @@ test('a seat of a room that lands its foes’ spells: its body is held while the
   room.foes.rolls = dice(0, 0.99);
   room.foes.spells._harm(seat, f, room.foes.spells.book.get(PARALYSIS));
   assert.deepEqual([magic.paralysed(seat), seat.shadow.held()], [true, true]);
+  // the body asks by a step's arrival: inside the hold's grace the step is the page's own
+  const landed = room.foes.nowMs;
+  assert.deepEqual([seat.shadow.held(landed + holdGraceMs(seat)), seat.shadow.held(landed + holdGraceMs(seat) + 1)], [false, true]);
   magic.died(seat, 2000);
   assert.equal(seat.shadow.held(), false);
   seatLeave(rooms, seat, 3000, () => {});

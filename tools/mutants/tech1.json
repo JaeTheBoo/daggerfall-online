@@ -823,8 +823,8 @@
   {
     "name": "TECH1-AUDIT-the-volley-live-weapon",
     "file": "src/combat/techniques.js",
-    "old": "        weapon: a.weapon,\n        technique: { id: a.hand.id, mult: a.mult, pierce: 1, use: a.use, fall: a.fall },",
-    "new": "        technique: { id: a.hand.id, mult: a.mult, pierce: 1, use: a.use, fall: a.fall },",
+    "old": "        weapon: a.weapon,\n        technique: { id: a.hand.id, mult: a.mult, pierce: 1, use: a.use, fall: a.fall, place: q.place },",
+    "new": "        technique: { id: a.hand.id, mult: a.mult, pierce: 1, use: a.use, fall: a.fall, place: q.place },",
     "tests": [
       "test/systems/tech1_audit.test.js"
     ]

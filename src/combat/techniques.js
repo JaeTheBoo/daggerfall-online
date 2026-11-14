@@ -808,7 +808,7 @@ function stepAct(dt, ctx) {
       ctx.door?.fireArrow?.(q.from, q.dir, {
         sky: true,
         weapon: a.weapon,
-        technique: { id: a.hand.id, mult: a.mult, pierce: 1, use: a.use, fall: a.fall },
+        technique: { id: a.hand.id, mult: a.mult, pierce: 1, use: a.use, fall: a.fall, place: q.place },
         summoned: q.summoned,
       }); // AUDIT TECH1: the bow that loosed it, whatever is in hand now
     }
@@ -945,7 +945,7 @@ function loose(a, ctx) {
   // fly the same ones (scenes/gsShots.js)
   const turn = Math.random();
   const fall = volleyShafts(t, c, feet, n, turn, ctx.collider);
-  const queue = fall.shafts.map((shaft, i) => ({ ...shaft, summoned: !!conjured[i] }));
+  const queue = fall.shafts.map((shaft, i) => ({ ...shaft, summoned: !!conjured[i], place: i }));
   _s.act = {
     kind: 'rain',
     hand,
