@@ -198,6 +198,8 @@ test('shadow: a free or anchored batch within its limits moves the server to the
   const shadow = new MovementShadow({ level: { collider }, stats: STATS, report: (f) => flags.push(f) });
   shadow.push(readInputBatch({ f: [], p: [0, 0, 0] }));
   shadow.push(readInputBatch({ f: [encodeFrame(1 / 60, WALK, 0, 0)], p: [2, 0, 0], free: true }));
+  // a long placement where the server knows its cause (placeCause.js): one it ordered
+  shadow.causes.grant([-10, 0, 5], 0);
   shadow.push(readInputBatch({ f: [encodeFrame(1 / 60, WALK, 0, 0)], p: [-10, 0, 5], anchor: true }));
   shadow.step(50);
   assert.deepEqual(flags, []);
@@ -220,7 +222,8 @@ test(`shadow: a jump or the first placement leaves the body unsettled ${SETTLE_M
   assert.equal(at(50 + SETTLE_MS, stand([0, 0, 0])), false, 'stood its time, and checked');
   assert.equal(at(1100, stand([1.5, 0, 0], { anchor: true })), false, 'an anchor no further than a jump is checked');
   assert.equal(at(1150, stand([1.6, 0, 0.2], { free: true })), false, 'and so is a free batch');
-  assert.equal(at(2000, stand([-10, 0, 5], { anchor: true })), true, 'a long anchor is a jump');
+  shadow.causes.grant([-10, 0, 5], 2000);
+  assert.equal(at(2000, stand([-10, 0, 5], { anchor: true })), true, 'a long anchor is a jump, though its cause is known');
   assert.equal(at(2000 + SETTLE_MS + 500), true, 'no checked batch since, however long it stands');
   assert.equal(at(2000 + SETTLE_MS + 550, stand([-10, 0, 5])), false, 'the first checked batch past its time settles it');
   assert.deepEqual(flags, []);
@@ -248,6 +251,8 @@ test('shadow: under enforce, a jump the bank refused puts the body back and leav
       shadow.step(t);
     }
     assert.equal(shadow.unsettled, false, `jump ${k + 1} of the bank, stood its time`);
+    // the next is back to a place the body stood: a cause, which spends nothing
+    shadow.causes.stood.length = 0;
   }
   shadow.push(readInputBatch(stand([-10, 0, 5], { anchor: true })));
   shadow.step((t += 50));

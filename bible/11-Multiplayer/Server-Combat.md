@@ -1149,12 +1149,21 @@ refused `unborn`, and each claim of the frame is told so once (`_unborn`). An op
 of a held foe's body settles every take in flight on that body as not granted, says none of them again, and
 lets the body go (`gsBodyHost.js` `unborn`). So a take is never left to lapse and be said twice.
 
-**The jump bank.** The shadow (`game-server/src/shadow.js`) takes an anchor longer than `JUMP_M` as a jump: a
-load, a teleport, a respawn. It judges a jump by the bank alone, `JUMP_BANK` jumps and one more each
-`JUMP_REFILL_MS`, and checks no wall and no speed on it. So a client could say it stood at a pile and then back
-where it was. The second check stops that. An honest client sends a batch each update, so it can loot about a
-second after it arrives. A seat that jumps to a pile must stand there, in the open, for that second, and spends
-the bank. A jump the bank refuses puts the body back, and it stays trusted where it was.
+**A placement's cause.** The shadow (`game-server/src/shadow.js`) takes an anchor longer than `JUMP_M` as a
+jump: a load, a teleport, a respawn. It checks no wall and no speed on it. It asks what explains it
+(`placeCause.js` `PlaceCauses`): a spot of the room where the game puts a body (a dungeon's enter, start and
+quest markers, each teleporter's far end; a building's door landings, beds and ladders), a place the body stood
+there before (kept in the character's carries), the feet and the anchor its save names, a placement the server
+ordered, or a staff seat. A jump with a cause stands, however many come.
+
+`GS_PLACES` says what a jump with none meets (`PLACE_LAWS`). Under `log`, the default, it spends a bank of
+`JUMP_BANK` jumps, one more each `JUMP_REFILL_MS`, and the log says it (`placed with no cause`). Under `on` it is
+flagged `jump` at once, and so is a seat's first placement in a dungeon away from every cause (`placed`, put
+back at the way in). A building's first placement is held only to its walls: the server lacks the town's frame.
+
+A client could say it stood at a pile and then back where it was. The second check stops that. An honest client
+sends a batch each update, so it can loot about a second after it arrives. A seat that jumps to a pile must stand
+there, in the open, for that second. A refused jump puts the body back, and it stays trusted where it was.
 
 The server refuses a put, a claim on old terms and a claim on a base with another signature. It keys each claim
 by the seat's account and realm character, never by the claim's id, so one seat's ids reach nothing of another's.
@@ -1953,7 +1962,7 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - `game-server/src/loot.js` - `RoomLoot`: the room's marks, the terms, the base, each seat's bonus, the claims, the
   ledger, the rate and the four checks, the words, a fault in them, the grant feed, a pile's new terms and what a
   drop keeps. `standLootSeat` reads a seat's character and its read, and whether its welcome says `lb`.
-- `game-server/src/shadow.js` - `MovementShadow`: the server's body of a seat, its jump bank, and `unsettled`,
+- `game-server/src/shadow.js` - `MovementShadow`: the server's body of a seat, its placements' causes and bank, and `unsettled`,
   whether the loot may trust where the body stands. It keeps the view's yaw at the end of each batch, and stamps
   each batch by the server's clock as it arrives, for the seat's trail.
 - `game-server/src/windups.js` - `noteSeat`, the seat a foe hunts noted as the brain's player, on its trail through

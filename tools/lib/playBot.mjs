@@ -50,9 +50,7 @@ export const PLAY = Object.freeze({
   /** A held foe's blow comes due this often while the bot asks for its swings, and reaches this far. */
   heldSwingMs: 1600,
   heldReachM: 2.25,
-  /** A page's body is placed seldom (a spawn, a Recall): so many long placements at once, one more each so often. */
-  placeBank: 4,
-  placeRefillMs: 15_000,
+  /** A placement longer than this is one the server judges by its cause (game-server/src/placeCause.js). */
   placeLongM: 2,
   /** A refused ask is asked again after this, twice as long each time, to the most. */
   askAgainMs: 2000,
@@ -154,23 +152,12 @@ export class PlayBot {
 
   /**
    * The body is placed, as a spawn, a teleport or a recall places it: the next batch says so. Between walls a long
-   * placement is one of the few a page makes: past them the body stays where it is, and the answer is false.
+   * placement stands where the server knows its cause: `onPlaced` (the stage's) hears each, to give the server one.
    */
   placeAt(p, now = this.lastBatch) {
     const here = this.at();
     const long = !this.cell && Math.hypot(p[0] - here[0], p[1] - here[1], p[2] - here[2]) > this.play.placeLongM;
-    if (long) {
-      const P = this.play;
-      const bank = (this.places ??= { n: P.placeBank, at: null });
-      if (bank.at != null) {
-        const earned = Math.floor((now - bank.at) / P.placeRefillMs);
-        bank.n = Math.min(P.placeBank, bank.n + earned);
-        bank.at += earned * P.placeRefillMs;
-      }
-      bank.at ??= now;
-      if (bank.n < 1) return this._skip('place: too many placements');
-      bank.n--;
-    }
+    if (long) this.onPlaced?.(p, now);
     this.motor.spawn(p[0] - this.home[0], p[1], p[2] - this.home[2]);
     this.anchor = true;
     this.placedAt = now;

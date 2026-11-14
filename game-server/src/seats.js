@@ -9,6 +9,7 @@ import { readStandGrant } from '../../src/net/standGrant.js';
 import { whoIdOf } from '../../src/net/wire.js';
 import { MovementShadow } from './shadow.js';
 import { FieldBody } from './fieldBody.js';
+import { PlaceCauses } from './placeCause.js';
 import { SeatTrail } from './seatLag.js';
 import { interiorKeyParts } from './interiors.js';
 import { boundStats } from './character.js';
@@ -97,6 +98,9 @@ export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, lo
       : new MovementShadow({ level: room.level, stats, report, enforce, send: seat.send, clock, trail: seat.trail, moved, picked, lot });
     // a cell's body is held to its character's own pace, on the sheet the seat stands now (fieldBody.js fieldMps)
     if (seat.shadow instanceof FieldBody) seat.shadow.sheetOf = () => seat.sheet;
+    // what explains a long placement of the body here (placeCause.js): the room's spots, its save, where it stood
+    if (seat.shadow instanceof MovementShadow) seat.shadow.causes = new PlaceCauses({ level: room.level, room: roomKey, carry: seat.events?.carry ?? null, sheet: read?.record?.sheet ?? null, staff: seat.staff });
+    if (seat.shadow instanceof MovementShadow) seat.shadow.said = (line) => log(`shadow: ${seat.name} in ${roomKey} ${line}`);
     // the server's hold on a paralysed seat (seatMagic.js): past the hold's grace its replayed frames carry no input
     seat.shadow.held = (atMs) => room.foes?.spells?.magic?.stilled(seat, atMs) === true;
     standSheet(seat, { who, hello, read, log });

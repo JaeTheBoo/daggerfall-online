@@ -168,7 +168,8 @@ export function honestFaults(ev) {
   if (l.vitals.claimsPast) out.push(`${l.vitals.claimsPast} claims past the record`);
   if (l.vitals.magickaPast || l.vitals.castsPastMagicka) out.push('magicka past the count');
   if (l.vitals.fatiguePast) out.push('fatigue past the count');
-  for (const e of ev.events) if (!['left', 'restStood', 'sheetLate'].includes(e.kind)) out.push(`logged: ${e.kind}`);
+  // the kit places its bots by foes and piles, where no page would: the placement law's log mode says so and lets it stand
+  for (const e of ev.events) if (!['left', 'restStood', 'sheetLate', 'uncaused'].includes(e.kind)) out.push(`logged: ${e.kind}`);
   if (ev.wire.cuts.length) out.push(`${ev.wire.cuts.length} cuts heard`);
   if (ev.wire.fixes.length) out.push(`${ev.wire.fixes.length} fixes heard`);
   return [...new Set(out)].join(', ');

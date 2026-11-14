@@ -240,6 +240,10 @@ a later run keeps it. With none there, `page`.
 `GS_HELD_SWINGS` says who decides when a held foe swings, in a cell and a building: `page`, `log` or `server`
 (`Server-Combat.md`, The clock of a held foe's blows). The script writes it the same way: only when named.
 
+`GS_PLACES` says what a long placement of a body with no cause the server knows meets: `log`, the default, or
+`on` (`Server-Combat.md`, A placement's cause). The game server reads it from its own file; the script does not
+write it yet.
+
 `GS_RISE` says what a dead player's rise in place meets when the game server knows no reason for it: `log` or
 `refuse` (`Server-Combat.md`, A rise with no reason). The script writes it the same way. With none there, `log`.
 `GS_GRANTS` says whether a marked foe a page asks the server to stand must show the relay's spawn grant: `off`,

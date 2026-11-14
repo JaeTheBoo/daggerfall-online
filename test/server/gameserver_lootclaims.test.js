@@ -274,7 +274,7 @@ test('loot: a bonus rolls at the seat\'s level held to the room\'s bounds - past
   }
 });
 
-test(`loot: a seat is judged where the server trusts its body - one just placed or jumped is refused until it has stood ${SETTLE_MS} ms, so a banked jump carries no reach`, { skip }, async () => {
+test(`loot: a seat is judged where the server trusts its body - one just placed or jumped is refused until it has stood ${SETTLE_MS} ms, and under the law a placement with no cause is put back`, { skip }, async () => {
   const grants = [];
   const { foes } = await roomFoes(PARITY, { onGrant: (g) => grants.push(g) });
   const flags = [];
@@ -302,19 +302,29 @@ test(`loot: a seat is judged where the server trusts its body - one just placed 
   const base = foes.loot._base(pile);
   const [first, second] = base.items.flatMap((it, p) => (it ? [p] : []));
   const claim = (p) => foes.loot.claim(seat, claimOf(foes, canon, { q: [take(seat, p, RL.pieceCount(base.items[p]))] }))[0][1];
-  say(at);
-  assert.equal(claim(first), 0, 'its first placement, at the pile: refused');
+  // its first placement at the way in, then one the server ordered at the pile (placeCause.js grant)
+  say(start);
+  stand(start);
+  seat.shadow.causes.grant(at, now);
+  say(at, true);
+  assert.equal(claim(first), 0, 'placed at the pile: refused until it has stood there');
   stand(at);
   assert.ok(claim(first) > 0, 'stood there its time: granted');
   say(start, true);
   stand(start);
   say(at, true);
-  assert.equal(claim(second), 0, 'jumped back to the pile from the way in: refused');
+  assert.equal(claim(second), 0, 'back at the pile, where it stood before: refused');
   say(start, true);
   assert.equal(foes.loot.refused.placed, placed + 2, 'each refusal counted');
   say(at, true);
   stand(at);
   assert.ok(claim(second) > 0, 'a jump that stands its time at the pile, in the open, is trusted');
   assert.equal(grants.length, 2);
-  assert.deepEqual(flags, [], 'none of it is a flag: the bank holds four jumps');
+  assert.deepEqual(flags, [], 'each placement had its cause');
+  // a body whose first word is that it stands at the pile is put back at the way in, and takes nothing
+  seat.shadow = new MovementShadow({ level: foes.level, stats: { speed: 50, running: 30, swimming: 30 }, report: (f) => flags.push(f), enforce: true });
+  seat.shadow.placeLaw = 'on';
+  say(at);
+  assert.deepEqual(flags.map((f) => f.why), ['placed']);
+  assert.ok(foes.loot.refusal(seat, pile), 'refused');
 });

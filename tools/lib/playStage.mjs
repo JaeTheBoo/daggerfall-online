@@ -282,6 +282,9 @@ export async function openStage({ arena2, heldSwings = 'server', foeSpells = 'se
       bot.motor.spawn(start[0], start[1], start[2]);
       // `renown`: the character's Renown as its token signs it, which opens its own bonus on a body
       bot.who = { s: account, n: name, k: 'linked', rc: 1, ci, cl: character.level ?? 10, wa: [armsTop(WEAPONS.Longsword, 2), character.kit?.bow || character.kind === 'ranger' ? 1 : 0], ...(character.renown ? { lv: character.renown } : {}) };
+      // the test's hand on a long placement stands for a cause the server knows (a Recall's anchor, a rise), so the
+      // seat is told it; a scenario that plays a page's own placement takes the hand away (placeCause.js grant)
+      bot.onPlaced = (p) => stage.seat(bot)?.shadow?.causes?.grant(p, clock.now);
       bots.push(bot);
       await stage.knock(bot, room);
       return bot;

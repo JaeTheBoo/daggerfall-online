@@ -16,7 +16,7 @@ export function stripJournal(line) {
 export const BOT_NAME = /^(?:LoadBot|Load Bot |GsBot)/;
 
 /** The reasons a flag names (shadow.js FIX_WHY and the reported-only ones). */
-const FLAG_WHY = 'ahead|up|wall|free|jump|outside|act|turn|unfixed';
+const FLAG_WHY = 'ahead|up|wall|free|jump|outside|placed|act|turn|unfixed';
 
 /** Per-seat lines: [kind, pattern, fields from the match]. The name is group 1 and the room group 2 where it has one. */
 const SEAT_LINES = [
@@ -24,6 +24,11 @@ const SEAT_LINES = [
     'flag',
     new RegExp(`^shadow: (.+) in (\\S+) (${FLAG_WHY}) ([\\d.]+) m at (\\S+)$`),
     (m) => ({ why: m[3], metres: +m[4], at: m[5] }),
+  ],
+  [
+    'uncaused',
+    /^shadow: (.+) in (\S+) placed with no cause the server knows ([\d.]+) m at (\S+)$/,
+    (m) => ({ metres: +m[3], at: m[4] }),
   ],
   ['statsPast', /^stats: (.+) claimed past the record: (.*)$/, (m) => ({ over: m[2] })],
   ['sheetRefused', /^sheet: (.+)'s read was refused, so it stands on the stock sheet$/, () => ({})],

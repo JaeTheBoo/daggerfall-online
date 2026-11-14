@@ -1,7 +1,9 @@
 // The play tour, where a body stands: a fighter on an accelerated journey across a cell of the open world, on a real
 // game server in this process (tools/lib/playStage.mjs). The server's body of a cell is held to the character's own
 // pace at the most a journey's pace counts for there (game-server/src/fieldBody.js fieldMps), so it is where the page
-// is the moment the journey ends, and the foe that ended it is stood, fought and looted at once.
+// is the moment the journey ends, and the foe that ended it is stood, fought and looted at once. Then Mantellan Crux,
+// a maze of teleporters: each ride's far end is a cause the server knows (placeCause.js), so a player who rides many
+// in a quarter minute is never put back, and under the law a warp with none is.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CELL, CELL_M, CELL_HOME } from '../../tools/lib/playStage.mjs';
@@ -10,8 +12,13 @@ import { staged, skip, story, honest, heldFoe, untilFell, lootsHeld, claimLine }
 import { setTimeScale, resetTimeScale } from '../../src/systems/timeScale.js';
 import { FieldBody, FIELD_SLACK_M, fieldMps } from '../../game-server/src/fieldBody.js';
 import { STEP_MPS, STEP_HEADROOM, STEP_PACE_MAX } from '../../src/net/realm/stepLaw.js';
+import { ACTION_FLAGS } from '../../src/world/rdbLayout.js';
+import { JUMP_BANK } from '../../game-server/src/shadow.js';
+import { PlaceCauses } from '../../game-server/src/placeCause.js';
 
 const ORC = 7;
+/** Mantellan Crux. */
+const CRUX = 'dungeon:m1001';
 const apart = (a, b) => Math.hypot(a[0] - b[0], a[2] - b[2]);
 
 /**
@@ -92,3 +99,55 @@ for (const pace of [60, 100]) {
     honest(t, stage, { allow: [/took a held foe's blow its page did not ask for/] });
   });
 }
+
+/** Each teleporter's far end in the bot's dungeon, as the page's ActionSystem resolves one (actionSystem.js _runRelay). */
+function farEnds(level) {
+  const out = [];
+  for (const b of level.dungeon.blocks)
+    for (const link of b.layout.actionLinks.values()) {
+      if (link.action?.actionFlag !== ACTION_FLAGS.Teleport) continue;
+      const e = b.layout.objectPositions.get(link.action.nextObject);
+      if (e) out.push([e.x + b.originX, e.y, e.z + b.originZ]);
+    }
+  return out;
+}
+
+test('play tour: a fighter rides Mantellan Crux’s teleporters, twice the old bank in a quarter minute, and is never put back', { skip, timeout: 240_000 }, async (t) => {
+  const stage = await staged(t, { heldSwings: 'server' });
+  const bot = await stage.enter({ name: 'Brakka', room: CRUX, character: { kind: 'fighter' } });
+  await stage.tick(30);
+  // the page's own teleports: no test hand gives the server a cause
+  bot.onPlaced = null;
+  const ends = farEnds(bot.level).slice(0, 2 * JUMP_BANK);
+  assert.ok(ends.length === 2 * JUMP_BANK, 'a maze (guard)');
+  for (const e of ends) {
+    assert.ok(bot.placeAt(e, stage.clock.now));
+    await stage.tick(30);
+  }
+  const seat = stage.seat(bot);
+  t.diagnostic(`${ends.length} rides in ${(ends.length * 1.5).toFixed(1)} s: ${seat.shadow.summary()}, ${seat.shadow.caused} placed by a cause`);
+  assert.deepEqual(bot.fixes, [], 'never put back');
+  assert.ok(seat.shadow.caused >= ends.length, 'each ride had its cause');
+  assert.equal(seat.shadow.jumps, JUMP_BANK, 'and none spent a banked jump');
+  honest(t, stage);
+});
+
+test('play tour: under the placement law a page that warps its body where nothing explains it is put back where it stood', { skip, timeout: 240_000 }, async (t) => {
+  const stage = await staged(t, { heldSwings: 'server' });
+  const bot = await stage.enter({ name: 'Brakka', room: CRUX, character: { kind: 'fighter' } });
+  const seat = stage.seat(bot);
+  seat.shadow.placeLaw = 'on';
+  await stage.tick(30);
+  const here = bot.at();
+  // a floor by a foe's marker deep in the maze, which no cause explains
+  const causes = new PlaceCauses({ level: bot.level });
+  const marks = bot.level.dungeon.blocks.flatMap((b) => b.layout.markers.filter((m) => m.archive == null && (m.record === 15 || m.record === 16)).map((m) => [m.x + b.originX, m.y, m.z + b.originZ]));
+  const deep = marks.map((m) => stage.spotNear(bot, m, 1)).find((p) => p && causes.of(p, 0, 0) === null && Math.hypot(p[0] - here[0], p[2] - here[2]) > 30);
+  assert.ok(deep, 'a floor no cause explains (guard)');
+  bot.onPlaced = null;
+  bot.placeAt(deep, stage.clock.now);
+  await stage.tick(60);
+  assert.deepEqual(bot.fixes.map((f) => f.why), ['jump'], 'put back');
+  assert.ok(Math.hypot(bot.at()[0] - here[0], bot.at()[2] - here[2]) < 3, `back where it stood: ${bot.at()} against ${here}`);
+  honest(t, stage, { but: ['fix', 'flag'], allow: [/^1 flags/, /^1 fixes/] });
+});
