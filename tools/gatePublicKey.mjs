@@ -7,6 +7,7 @@
 // The private half comes on stdin, never on the command line, and nothing is written to disk. Text that is no
 // Ed25519 private key prints nothing, and the tool still ends well, so a caller's run goes on.
 import { createPrivateKey, createPublicKey } from 'node:crypto';
+import { isMain } from './lib/isMain.mjs';
 
 /** The public half of `pkcs8`, base64 PKCS8 text, as base64url; '' for anything else. @param {unknown} pkcs8 */
 export function gatePublicKeyOf(pkcs8) {
@@ -21,7 +22,7 @@ export function gatePublicKeyOf(pkcs8) {
   }
 }
 
-if (process.argv[1] && import.meta.url === (await import('node:url')).pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   let text = '';
   process.stdin.setEncoding('utf8');
   for await (const chunk of process.stdin) text += chunk;
