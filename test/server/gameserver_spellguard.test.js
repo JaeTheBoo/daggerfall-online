@@ -292,7 +292,7 @@ test('eye: a cast whose eye stands past a wall leaves from the body\'s own eye, 
   const through = [3.4, EYE, 0];
   const at = (spell, n) => ({ ...castOf(seat, spell, f, n), e: through, d: [1, 0, 0] });
   const health = f.entity.health;
-  assert.deepEqual(foes.spells.cast(seat, at(touch, 1), 1000), { refused: 'past reach' }, 'the touch meets the wall');
+  assert.deepEqual(foes.spells.cast(seat, at(touch, 1), 1000), { landed: 0 }, 'the touch meets the wall');
   assert.deepEqual(foes.spells.cast(seat, at(area, 2), 5000), { landed: 0 }, 'the area stays on this side');
   assert.deepEqual(foes.spells.cast(seat, at(bolt, 3), 9000), { flew: true });
   fly(foes);

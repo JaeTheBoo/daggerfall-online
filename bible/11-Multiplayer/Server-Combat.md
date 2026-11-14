@@ -530,10 +530,13 @@ does not. A room forgets a character not heard of for `VITALS_MEMORY_MS` after i
 leave the character in the room, so its seat never joins again. Its client says so: a player whose health comes
 back from nought sends `rz` in each report for `GS_RISE_SAY_MS` (`src/scenes/gsVitalsHost.js`). A dead count that
 hears it, `VIT_RISE_MS` or more after its death, is in the fight again at half its maximum, and its next report
-is held to that half (`_rise`). A report that does not say it leaves the count dead.
+is held to that half (`_rise`). A count a Resurrect raised rises as soon as it says so, inside that wait. A
+report that does not say it leaves the count dead.
 
 **Why it may rise.** The rise's log line ends with the reason the server knows (`riseWord`): `raised`, `the
-starting dungeon`, `in the open`, or `no Resurrect heard`. No rise is refused for its reason. A death records
+starting dungeon`, `in the open`, or `no Resurrect heard`. The starting dungeon is known by its map's id on the
+room's level (`START_MAP_ID`), since a room's foes are keyed by their location. No rise is refused for its
+reason. A death records
 where the count fell (`fellAt`). A Resurrect's cast says so (`rz` on the `cast` frame, sent by
 `gsMagicHost.js` `raise` once the party heard the call), and each dead count that fell within `VIT_RAISE_M` of
 the caster is raised for `VIT_RAISE_MS` (`raised`), whatever comes of the cast itself. A seat out of the fight
@@ -765,7 +768,8 @@ leave line. The server refuses a cast:
   is no record.
 - **too soon**: past a bank of `CAST_BANK` casts, refilled one every `CAST_FLOOR_S`, the cast's recovery at the
   quickest cast speed.
-- **past reach**: a touch that meets no foe.
+
+A touch that meets no foe is no refusal: the cast is spent, as its page spent it, and lands on nothing.
 
 **A path's own spell.** Two paths' signature spells can do the same: Aegis Bolt and Chain Lightning, and Rift Lance,
 Shadow Bolt, Dawnbolt and Siphon Life. A record's one is the caster's own path's, else a known spell that is no
@@ -909,6 +913,10 @@ took and what lingers now (`GS_LINGER`). A paralysed seat's blow and shot are re
 input (`MovementShadow.held`), and its free batch is held to `AHEAD_FLAG_M`. A silenced seat's cast that costs
 magicka is refused. A paralysis a Free Action keeps off is not said. A death ends what lingers and leaves the wards
 (`died`). Nothing is carried to the next room.
+
+**A seat that joins again.** What lingers is its account's, so a seat that joins the room again in a hold is
+still held. Its welcome clears the page's markers, so the server says at once what lingers (`welcomed`, an `fx`
+frame after the welcome), and each round's word follows the seat that is here.
 
 **A reflection.** The server rolls a seat's Spell Reflection as it sends a foe's spell (`_harm`). The chance is
 the best one the server sees on the seat (`_wardChance`): a self cast or a mate's gift it judged, in their rounds;

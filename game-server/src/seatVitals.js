@@ -41,8 +41,9 @@ export const VIT_RISE_MS = 3000;
 export const VIT_RAISE_M = 10;
 /** A raised count's rise names the Resurrect for this long after it was cast. */
 export const VIT_RAISE_MS = 15_000;
-/** The starting dungeon's rooms, where a death's respawn is in the dungeon itself. */
-const START_DUNGEON = /^dungeon:m187853213(?!\d)/;
+/** The starting dungeon by its map's id, where a death's respawn is in the dungeon itself. A room's foes are
+ *  keyed by their location, never by the room's own name, so the place is read off the room's level. */
+export const START_MAP_ID = 187853213;
 /** How far back a death's line looks for the blows that came before it, in milliseconds. */
 export const VIT_FELL_LOOK_MS = 10_000;
 
@@ -388,8 +389,9 @@ export class RoomVitals {
    * seat is in the fight again, and its next report is held to that half.
    */
   _rise(L, seat, nowMs) {
-    if (nowMs - (L.diedMs ?? -Infinity) < VIT_RISE_MS) return;
     const why = this.riseWord(L, nowMs);
+    // a Resurrect the server heard raises at once; any other rise waits out the death
+    if (why !== 'raised' && nowMs - (L.diedMs ?? -Infinity) < VIT_RISE_MS) return;
     L.dead = false;
     L.heard = false;
     L.joinW = L.word;
@@ -422,7 +424,7 @@ export class RoomVitals {
    */
   riseWord(L, nowMs) {
     if (nowMs - (L.raisedMs ?? -Infinity) <= VIT_RAISE_MS) return 'raised';
-    if (START_DUNGEON.test(String(this.room.key ?? ''))) return 'the starting dungeon';
+    if (this.room.level?.location?.mapTableData?.mapId === START_MAP_ID) return 'the starting dungeon';
     return this.room.led ? 'in the open' : 'no Resurrect heard';
   }
 

@@ -1078,5 +1078,41 @@
     "tests": [
       "test/server/gameserver_foespells.test.js"
     ]
+  },
+  {
+    "name": "GSFOESPELLS-a-rejoined-seat-told-nothing",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    if (fx.length) seat.send?.({ t: 'fx', l: fx });\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFOESPELLS-a-rejoined-seats-frames-go-to-the-old",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    // the rounds' words follow the seat that is here\n    M.seat = seat;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFOESPELLS-the-welcome-says-nothing-of-a-hold",
+    "file": "game-server/src/seats.js",
+    "old": "    if (served) room.foes.spells?.magic?.welcomed(seat);\n",
+    "new": "",
+    "tests": [
+      "test/tooling/playbots.test.js"
+    ]
+  },
+  {
+    "name": "GSFOESPELLS-a-touch-at-nobody-refused",
+    "file": "game-server/src/spells.js",
+    "old": "      if (!f) return { landed: 0 };\n",
+    "new": "      if (!f) return this._refuse(s, 'past reach');\n",
+    "tests": [
+      "test/server/gameserver_spells.test.js"
+    ]
   }
 ]

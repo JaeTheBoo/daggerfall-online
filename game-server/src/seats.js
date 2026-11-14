@@ -116,6 +116,7 @@ export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, lo
     const vt = served && hello.vt === 1 ? { vt: 1 } : {};
     seat.send({ t: 'welcome', room: roomKey, id: seat.rid ?? null, hz: SIM_TICK_HZ, tick: room.tick, built: !!(level?.dungeon || level?.interior), stats, rt: 1, ...(level?.field ? { led: 1 } : {}), ...(enforce ? { enforce: true } : {}), ...(served ? { foes: true, loot: room.foes.key, ...(seat.lootServed ? { lb: 1 } : {}), ...vt } : {}) });
     if (served) room.foes.loot?.welcome(seat);
+    if (served) room.foes.spells?.magic?.welcomed(seat);
     // The marks of the files this room was built from: a page whose copies differ says so (`gfx`, below).
     const marks = fileMarksOf(level?.arena2);
     if (marks?.length) seat.send({ t: 'files', gf: marks });

@@ -76,7 +76,7 @@ test('spells: a touch cast lands the server\'s own roll through the save chain, 
   assert.match(foes.summary(seat), /^0 blows, 2 casts, 2 landed, 0 refused/);
 });
 
-test('spells: a cast not in the book, too soon or past reach is refused, and a seat with no record casts nothing', { skip }, async () => {
+test('spells: a cast not in the book or too soon is refused, one past reach is spent and lands on nothing, and a seat with no record casts nothing', { skip }, async () => {
   const { foes, used: [f, far], book } = await room([[1.5, 0, 0], [0, 0, 8]]);
   foes.rolls = () => 0.99;
   const shock = book.get(8);
@@ -90,9 +90,12 @@ test('spells: a cast not in the book, too soon or past reach is refused, and a s
   assert.deepEqual(foes.spells.cast(seat, c, 1000), { refused: 'too soon' }, 'past the bank at once');
   assert.deepEqual(foes.spells.cast(seat, c, 1000 + CAST_FLOOR_S * 1000 + 1), { landed: 1 }, 'one cast floor later');
   const health = far.entity.health;
-  assert.deepEqual(foes.spells.cast(seat, castOf(seat, shock, far), 9000), { refused: 'past reach' });
+  // a touch that meets no foe is a cast: spent as its page spent it, and it lands on nothing
+  const told = {};
+  assert.deepEqual(foes.spells._cast(seat, castOf(seat, shock, far), 9000, told), { landed: 0 });
+  assert.ok(told.c > 0, 'and it cost what a cast costs');
   assert.equal(far.entity.health, health);
-  assert.match(foes.spells.summary(seat), /^4 casts, 3 landed, 3 refused/);
+  assert.match(foes.spells.summary(seat), /^4 casts, 3 landed, 2 refused/);
 });
 
 test('spells: an area around the caster meets only the foes in its sphere with a clear line', { skip }, async () => {

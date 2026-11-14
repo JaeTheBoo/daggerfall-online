@@ -281,7 +281,8 @@ export class RoomSpells {
     if (spell.rangeType === 1 && cast.o) return { landed: 0 };
     if (spell.rangeType === 1) {
       const f = this._touch(eye, cast.d);
-      if (!f) return this._refuse(s, 'past reach');
+      // a touch that meets no foe is a cast all the same: spent, as its page spent it, and it lands on nothing
+      if (!f) return { landed: 0 };
       this._strike(f, seat, spell, level, place, token);
       s.landed++;
       return { landed: 1 };

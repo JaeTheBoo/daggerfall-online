@@ -318,6 +318,18 @@ export class SeatMagic {
    * What a round took and what lingers now, told to the seat when either is news: an `fx` frame with the list (`l`)
    * and the round's fatigue, magicka and health. The pools come off the count; health comes off it as a blow does.
    */
+  /** A seat was welcomed: what still lingers on its count is said at once, so a page that joined again in a hold
+   *  is held from its first frame and not from the next round's word. */
+  welcomed(seat) {
+    const M = this.seats.get(keyOf(seat));
+    if (!M?.target) return;
+    // the rounds' words follow the seat that is here
+    M.seat = seat;
+    const fx = this.lingering(M);
+    M.said = JSON.stringify(fx);
+    if (fx.length) seat.send?.({ t: 'fx', l: fx });
+  }
+
   _tell(M, took, nowMs) {
     const seat = M.seat;
     const fx = this.lingering(M);

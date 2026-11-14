@@ -65,17 +65,17 @@
   {
     "name": "GSDEATH-every-dungeon-the-starting-one",
     "file": "game-server/src/seatVitals.js",
-    "old": "if (START_DUNGEON.test(String(this.room.key ?? ''))) return 'the starting dungeon';",
-    "new": "if (/^dungeon:/.test(String(this.room.key ?? ''))) return 'the starting dungeon';",
+    "old": "    if (this.room.level?.location?.mapTableData?.mapId === START_MAP_ID) return 'the starting dungeon';\n",
+    "new": "    if (this.room.level?.location?.mapTableData?.mapId != null) return 'the starting dungeon';\n",
     "tests": [
       "test/server/gameserver_rise.test.js"
     ]
   },
   {
-    "name": "GSDEATH-a-longer-map-id-the-starting-one",
+    "name": "GSDEATH-the-starting-dungeon-by-its-rooms-name",
     "file": "game-server/src/seatVitals.js",
-    "old": "const START_DUNGEON = /^dungeon:m187853213(?!\\d)/;",
-    "new": "const START_DUNGEON = /^dungeon:m187853213/;",
+    "old": "    if (this.room.level?.location?.mapTableData?.mapId === START_MAP_ID) return 'the starting dungeon';\n",
+    "new": "    if (/^dungeon:m187853213/.test(String(this.room.key ?? ''))) return 'the starting dungeon';\n",
     "tests": [
       "test/server/gameserver_rise.test.js"
     ]
@@ -157,6 +157,33 @@
     "file": "src/scenes/gsMagicHost.js",
     "old": "      if (!here || !eye || !dir || k < 0 || k >= GS_BOOK_MAX) return false;\n      n = (n + 1) % (GS_CAST_N_MAX + 1);\n      return send({ t: 'cast', n, k, h: keyOf(spell), e: eye.map(toCentimetres), d: dir.map(toTenThousandths), o: 1, rz: 1,",
     "new": "      if (!eye || !dir || k < 0 || k >= GS_BOOK_MAX) return false;\n      n = (n + 1) % (GS_CAST_N_MAX + 1);\n      return send({ t: 'cast', n, k, h: keyOf(spell), e: eye.map(toCentimetres), d: dir.map(toTenThousandths), o: 1, rz: 1,",
+    "tests": [
+      "test/server/gameserver_rise.test.js"
+    ]
+  },
+  {
+    "name": "GSDEATH-a-raised-count-waits-out-its-death",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    if (why !== 'raised' && nowMs - (L.diedMs ?? -Infinity) < VIT_RISE_MS) return;\n",
+    "new": "    if (nowMs - (L.diedMs ?? -Infinity) < VIT_RISE_MS) return;\n",
+    "tests": [
+      "test/server/gameserver_rise.test.js"
+    ]
+  },
+  {
+    "name": "GSDEATH-any-count-rises-inside-the-wait",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    if (why !== 'raised' && nowMs - (L.diedMs ?? -Infinity) < VIT_RISE_MS) return;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_rise.test.js"
+    ]
+  },
+  {
+    "name": "GSDEATH-the-wait-a-moment-short",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    if (why !== 'raised' && nowMs - (L.diedMs ?? -Infinity) < VIT_RISE_MS) return;\n",
+    "new": "    if (why !== 'raised' && nowMs - (L.diedMs ?? -Infinity) < VIT_RISE_MS - 1) return;\n",
     "tests": [
       "test/server/gameserver_rise.test.js"
     ]

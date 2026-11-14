@@ -4,7 +4,7 @@
 // good: no foe hunted it, and its blows and takes were refused.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { RoomVitals, VIT_RISE_MS, VIT_ACK_MS, VIT_FELL_LOOK_MS, VIT_RAISE_M, VIT_RAISE_MS, foeWord, fellWord } from '../../game-server/src/seatVitals.js';
+import { RoomVitals, VIT_RISE_MS, VIT_ACK_MS, VIT_FELL_LOOK_MS, VIT_RAISE_M, VIT_RAISE_MS, START_MAP_ID, foeWord, fellWord } from '../../game-server/src/seatVitals.js';
 import { seatFrame } from '../../game-server/src/seats.js';
 import { readGsCast } from '../../src/net/gsWire.js';
 import { skip, room, caster, clientRig, fx } from './spellRoom.mjs';
@@ -197,10 +197,34 @@ test('a Resurrect the server hears: a count that fell beside the caster is raise
   assert.equal(fallen.vitals.raisedMs, -Infinity);
 });
 
+test('a count a Resurrect raised rises at once, where any other waits out its death', () => {
+  const room = { log() {}, key: 'dungeon:m5', nowMs: 0, foes: [], rest: new Map(), bodies: [] };
+  const vitals = new RoomVitals(room, { mode: 'enforce' });
+  const fallen = { ...seatOf(), shadow: { anchored: true, motor: { pos: [4, 0, 3] } } };
+  const alone = { ...seatOf(), account: 'acct-far', name: 'acct-far', shadow: { anchored: true, motor: { pos: [40, 0, 0] } } };
+  const healer = { ...seatOf(), account: 'acct-h', name: 'acct-h', shadow: { anchored: true, motor: { pos: [0, 0, 0] } } };
+  for (const s of [fallen, alone, healer]) {
+    vitals.join(s, { vt: true, signed: 5 }, 0);
+    vitals.report(s, vit(1, 0, 100), 0);
+  }
+  vitals.report(fallen, vit(2, 0, 0), 1000);
+  vitals.report(alone, vit(2, 0, 0), 1000);
+  assert.equal(vitals.raised(healer, [0, 0, 0], 1500), 1);
+  vitals.report(fallen, vit(3, 0, 30, { rz: true }), 1600);
+  vitals.report(alone, vit(3, 0, 30, { rz: true }), 1600);
+  assert.deepEqual([fallen.vitals.dead, alone.vitals.dead], [false, true], 'the Resurrect raises inside the wait');
+  assert.deepEqual([vitals.refuses(fallen, 'hit'), vitals.refuses(alone, 'hit')], [false, true]);
+  vitals.report(alone, vit(4, 0, 30, { rz: true }), 999 + VIT_RISE_MS);
+  assert.equal(alone.vitals.dead, true, 'not a moment before the wait is over');
+  vitals.report(alone, vit(5, 0, 30, { rz: true }), 1000 + VIT_RISE_MS);
+  assert.equal(alone.vitals.dead, false);
+});
+
 test('what lets a count rise is said by its room: the starting dungeon, the open country, or nothing', () => {
-  const word = (key, led = false) => new RoomVitals({ key, led, log() {} }, { mode: 'enforce' }).riseWord({}, 0);
-  assert.deepEqual([word('dungeon:m187853213'), word('dungeon:m187853213:i4'), word('dungeon:m1878532139'), word('dungeon:m5')], ['the starting dungeon', 'the starting dungeon', 'no Resurrect heard', 'no Resurrect heard']);
-  assert.deepEqual([word('world:13,12', true), word('building:9'), word(undefined)], ['in the open', 'no Resurrect heard', 'no Resurrect heard']);
+  // a room's foes are keyed by their location, so the place is read off the room's level: its map's id
+  const word = (mapId, led = false, key = 'dungeon:50050') => new RoomVitals({ key, led, level: mapId === undefined ? undefined : { location: { mapTableData: { mapId } } }, log() {} }, { mode: 'enforce' }).riseWord({}, 0);
+  assert.deepEqual([word(START_MAP_ID), word(START_MAP_ID + 1), word(5), word(undefined, false, 'dungeon:m187853213')], ['the starting dungeon', 'no Resurrect heard', 'no Resurrect heard', 'no Resurrect heard']);
+  assert.deepEqual([word(9, true, 'world:13,12'), word(undefined, false, 'building:9'), word(undefined, false, undefined)], ['in the open', 'no Resurrect heard', 'no Resurrect heard']);
 });
 
 test('a cast may say it is a Resurrect at a fallen mate, by a one and nothing else; and a seat out of the fight claims no loot', () => {

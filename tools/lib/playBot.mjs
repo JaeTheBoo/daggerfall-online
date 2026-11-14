@@ -1,0 +1,917 @@
+// A scripted player for play tests of the game server. It speaks the server's own wire as an honest page does, with
+// none of the page's scene: its body is the client's PlayerMotor, sent in batches as the shadow host sends them
+// (src/scenes/gsShadowHost.js); its health, magicka and fatigue are reported as the vitals host reports them
+// (gsVitalsHost.js); its swings, shots and casts go up unrolled and it shows only what comes back (gsBlowHost.js,
+// gsMagicHost.js); and it stands, leads and fights held foes as the led host does (gsLedHost.js). It keeps every
+// frame it heard and sent. A scenario gives it orders each tick through `brain`; what an honest page would not do
+// (a swing while paralysed, a cast it cannot pay) it skips, and counts the skip.
+import { PlayerMotor, EYE_HEIGHT, CAPSULE_HEIGHT } from '../../src/player/motor.js';
+import { encodeFrame, spellKey, carriedPart, readFix, readGsHarm, readGsFx, readGsVitDown, readGsBlow, readGsSpell, readGsGain, readGsLoot, readGsClaim, GS_VIT_REPORT_MS, GS_RISE_SAY_MS, GS_LINGER, GS_LED_MAX, GS_CAST_N_MAX, GS_SHOT_ID_MAX, GS_CAST_ON_MAX, ACT_RECORDS_MAX } from '../../src/net/gsWire.js';
+import { DECLARE, DECLARES_PER_REPORT } from '../../src/net/wild/pvpVitals.js';
+import { calculateCastCost } from '../../src/systems/spellcost.js';
+import { castingLevel } from '../../src/systems/mentorMode.js';
+import { foeDamageScaled } from '../../src/combat/formulas.js';
+import { maxFatigue } from '../../src/systems/statMods.js';
+import { SWING_FATIGUE_COST } from '../../src/scenes/hostCombat.js';
+import { WEAPON_REACH } from '../../src/combat/playerWeapon.js';
+import { MISSILE_SPEED, ARROW_FLIGHT_SPEED, TOUCH_RANGE, EXPLOSION_RADIUS, rollMagnitude } from '../../src/systems/spellcast.js';
+import { isHealHealth } from '../../src/systems/effects.js';
+import { potionBundle } from '../../src/systems/potions.js';
+import { RESURRECT_HEALTH_PCT } from '../../src/systems/resurrect.js';
+import { unmodelled, jumpBase, SEND_MS, LED_BODY_MS } from '../../src/scenes/gsShadowHost.js';
+import { gsSheetOf } from '../../src/net/gsSheet.js';
+
+/** How the bot plays: its paces in milliseconds and its reaches in metres. Each is inside what an honest page does. */
+export const PLAY = Object.freeze({
+  /** One swing, one shot and one cast follow another no sooner than this. */
+  swingMs: 1000,
+  shotMs: 1200,
+  castMs: 1000,
+  /** A cast's hands: the spell leaves them this long after its magicka was spent. */
+  releaseMs: 300,
+  /** A bow's draw as the shot says it. */
+  drawMs: 600,
+  /** After the body is placed (a spawn, a Recall) no hand acts for this long: none is that quick. */
+  settleMs: 500,
+  /** How near the bot stops by a goal, and how near a foe it swings from: inside its blade's reach. */
+  stopM: 0.3,
+  meleeM: WEAPON_REACH - 0.6,
+  /** How near a foe a touch is cast from, and an area about the caster. */
+  touchM: TOUCH_RANGE - 0.8,
+  areaM: EXPLOSION_RADIUS - 1,
+  /** How often it says where its held foes stand, how fast one walks and how near it comes: the page's own. */
+  ledReportMs: 200,
+  heldSpeed: 3.2,
+  heldNearM: 1.4,
+  /** A held foe's blow comes due this often while the bot asks for its swings, and reaches this far. */
+  heldSwingMs: 1600,
+  heldReachM: 2.25,
+  /** A refused ask is asked again after this, twice as long each time, to the most. */
+  askAgainMs: 2000,
+  askAgainMostMs: 30_000,
+});
+
+const SILENCED = GS_LINGER.silenced;
+const PARALYSED = GS_LINGER.paralyze;
+const STILL = Object.freeze({ forward: 0, strafe: 0, run: false, autoRun: false, back: false, sneak: false, jump: false, up: false, down: false, crouch: false });
+const cm = (v) => Math.round(v * 100) / 100;
+const mm = (v) => Math.round(v * 1000) / 1000;
+const tenThousandth = (v) => Math.round(v * 1e4) / 1e4;
+const whole = (v) => (Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0);
+const unit = (v) => {
+  const l = Math.hypot(v[0], v[1], v[2]) || 1;
+  return [v[0] / l, v[1] / l, v[2] / l];
+};
+const flat = (a, b) => Math.hypot(a[0] - b[0], a[2] - b[2]);
+
+/** A foe's name in the bot's table: a layout foe by its index, a room's encounter (a held foe is one) by its number. */
+export const foeKey = (i, xs) => `${xs ? 'x' : 'l'}${i}`;
+
+/** The same rolls every run. */
+export function seededRolls(seed = 7) {
+  let s = seed >>> 0;
+  return () => {
+    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+    return s / 2 ** 32;
+  };
+}
+
+export class PlayBot {
+  /**
+   * @param {{ name: string, account: string, rid: string, entity: any, ground: { collider: any, waterSurfaceYAt?: ((x: number, z: number) => number|null)|null, actions?: any },
+   *   stats: { speed: number, running: number, swimming: number }, home?: number[], cell?: boolean, rand?: () => number,
+   *   pageCopy?: (key: string) => { height?: number, scale?: number }|null, play?: typeof PLAY }} deps
+   *   `entity` is the bot's character as its page restored it. `ground` is the page's own walls. In a cell `home` is
+   *   where the motor's origin stands in the world's metres. `pageCopy` answers what a page knows of a foe from
+   *   its own copy of it: its height and the scale of its blows.
+   */
+  constructor({ name, account, rid, entity, ground, stats, home = [0, 0, 0], cell = false, rand = seededRolls(), pageCopy = () => null, play = PLAY }) {
+    Object.assign(this, { name, account, rid, entity, ground, stats, home, cell, rand, pageCopy, play });
+    this.motor = new PlayerMotor(ground.collider, stats);
+    this.send = () => false;
+    this.room = null;
+    this.open = false;
+    this.closed = null;
+    /** What the welcome said: the server runs foes here, counts this health, corrects movement. */
+    this.served = false;
+    this.counted = false;
+    this.enforce = false;
+    this.heldStats = null;
+    /** Every frame heard and sent, with the bot's clock. */
+    this.heardLog = [];
+    this.sentLog = [];
+    /** Frames the page's own reader would refuse: a defect of the wire. */
+    this.unread = [];
+    this.brain = null;
+    this._body();
+    this._vitals();
+    this._fight();
+    this._held();
+  }
+
+  // ─── the body ─────────────────────────────────────────────────────────────────────────────────────────────────
+
+  _body() {
+    this.frames = [];
+    this.jumps = [];
+    this.free = false;
+    this.anchor = true;
+    this.fixN = 0;
+    this.fix = null;
+    this.fixes = [];
+    this.flags = [];
+    this.lastBatch = -Infinity;
+    this.bodyAt = null;
+    this.yaw = 0;
+    this.goal = null;
+    this.run = false;
+    this.batches = 0;
+  }
+
+  /** Where the body stands in the room's frame: the dungeon's own, or the world's metres in a cell. */
+  at() {
+    const p = this.motor.pos;
+    return [this.home[0] + p[0], p[1], this.home[2] + p[2]];
+  }
+
+  eye() {
+    const p = this.at();
+    return [p[0], p[1] + EYE_HEIGHT, p[2]];
+  }
+
+  /** The body is placed, as a spawn, a teleport or a recall places it: the next batch says so. */
+  placeAt(p, now = this.lastBatch) {
+    this.motor.spawn(p[0] - this.home[0], p[1], p[2] - this.home[2]);
+    this.anchor = true;
+    this.placedAt = now;
+  }
+
+  /** Whether the body was placed so lately that no hand has had time to act: a swing, a draw and a cast take longer. */
+  _justPlaced(now) {
+    return now - (this.placedAt ?? -Infinity) < this.play.settleMs;
+  }
+
+  /** Whether the body's own input is held: dead, or paralysed by the server's word. */
+  get stuck() {
+    return !this.alive || this.paralysed;
+  }
+
+  /** Three motor updates for a tick of `ms`, each recorded as the shadow host records one, then the batch. */
+  _move(now, ms) {
+    for (let k = 0; k < 3; k++) {
+      if (this.fix) this._obey();
+      const dt = ms / 3000;
+      const input = { ...STILL };
+      const here = this.at();
+      if (this.goal && !this.stuck) {
+        const far = flat(here, this.goal);
+        this.yaw = far > 1e-3 ? Math.atan2(this.goal[0] - here[0], this.goal[2] - here[2]) : this.yaw;
+        if (far > this.play.stopM) {
+          input.forward = 1;
+          input.run = this.run;
+        }
+      }
+      this._water();
+      this.motor.update(dt, input, this.yaw, 0);
+      if (this.motor.jumped) this.jumps.push(this.frames.length);
+      this.frames.push(encodeFrame(dt, input, this.yaw, 0));
+      if (unmodelled(this.motor, this.heldStats)) this.free = true;
+    }
+    // with no socket nothing is kept to send: the next batch a seat hears is a placement
+    if (!this.open) {
+      this.frames = [];
+      this.jumps = [];
+      this.anchor = true;
+      return;
+    }
+    if (now - this.lastBatch < SEND_MS) return;
+    const m = this.motor;
+    const w = this.cell || m.waterSurfaceY == null ? null : m.waterSurfaceY;
+    const a = this.free || this.anchor ? { a: m._acc ?? 0 } : {};
+    this._say({ t: 'in', f: this.frames, j: this.jumps, p: this.at(), w, free: this.free, anchor: this.anchor, ...a, ...(this.fixN ? { n: this.fixN } : {}) }, now);
+    this.frames = [];
+    this.jumps = [];
+    this.free = false;
+    this.anchor = false;
+    this.lastBatch = now;
+    this.bodyAt ??= now;
+    this.batches++;
+  }
+
+  /** The swim test the dungeon host runs before each motor update. */
+  _water() {
+    const m = this.motor;
+    const surfaceAt = this.ground.waterSurfaceYAt;
+    if (!surfaceAt) return;
+    const surf = surfaceAt(m.pos[0], m.pos[2]);
+    m.waterSurfaceY = surf;
+    m.isPlayerSwimming = m.swimming = surf != null && m.pos[1] + m.height / 2 + (50 * 0.025 - 0.95) < surf;
+  }
+
+  /** The server put the body back: it stands where the fix says, and what it had not sent is let go. */
+  _obey() {
+    const { n, p } = this.fix;
+    this.fix = null;
+    if (this.cell) return;
+    this.motor.spawn(p[0], p[1], p[2]);
+    this.fixN = n;
+    this.frames = [];
+    this.jumps = [];
+    this.free = false;
+    this.anchor = false;
+  }
+
+  // ─── health, magicka and fatigue ──────────────────────────────────────────────────────────────────────────────
+
+  _vitals() {
+    this.vit = { n: 0, w: 0, sentAt: -Infinity, last: '', fell: false, roseAt: -Infinity, drunk: [], poured: [], sent: 0 };
+    this.alive = this.entity.health > 0;
+    this.diedAt = null;
+    this.deaths = [];
+    this.cuts = [];
+    /** What a foe's spell left on the bot, as the server last said it: its code and its rounds. */
+    this.linger = new Map();
+    this.lingerLog = [];
+    /** Each time the server's word began or ended a hold on the bot. */
+    this.holds = [];
+    this.harms = [];
+    this.gains = [];
+    this.dropped = 0;
+  }
+
+  get paralysed() {
+    return this.linger.has(PARALYSED);
+  }
+
+  get silenced() {
+    return this.linger.has(SILENCED);
+  }
+
+  /** Damage through the page's door as a bot has it: one blow from full leaves 1, and nothing else stands in it. */
+  _hurt(n, now, why) {
+    const e = this.entity;
+    if (!(n > 0) || !(e.health > 0)) return 0;
+    const spared = e.health >= e.maxHealth && n >= e.health;
+    const took = spared ? e.health - 1 : Math.min(e.health, n);
+    e.health -= took;
+    if (!(e.health > 0)) this._die(now, why);
+    return took;
+  }
+
+  _die(now, why) {
+    this.entity.health = 0;
+    if (!this.alive) return;
+    this.alive = false;
+    this.diedAt = now;
+    this.deaths.push({ at: now, why, where: this.at() });
+  }
+
+  _drain(pool, n) {
+    if (n > 0) this.entity[pool] = Math.max(0, (this.entity[pool] ?? 0) - n);
+  }
+
+  _setLinger(list, now) {
+    const was = this.paralysed;
+    this.linger = new Map(list.map(([code, rounds]) => [code, rounds]));
+    this.lingerLog.push({ at: now, l: list.map((r) => r.slice()) });
+    if (was !== this.paralysed) this.holds.push({ at: now, held: this.paralysed });
+  }
+
+  /** A fallen bot stands again where it fell, at the share of its health a Resurrect gives, and says so a while. */
+  rise(now, pct = RESURRECT_HEALTH_PCT) {
+    if (this.alive) return false;
+    this.entity.health = Math.max(1, Math.floor((this.entity.maxHealth * pct) / 100));
+    this.alive = true;
+    return true;
+  }
+
+  /** A bottle drunk: its kind and its recipe go with the next report, and it leaves the pack. */
+  drink(recipe, kind = 'other') {
+    const bottle = this.entity.items?.find((it) => it?.potionRecipeKey === recipe && (it.stackCount ?? 1) > 0);
+    if (!this.alive || !bottle || this.vit.drunk.length >= DECLARES_PER_REPORT) return this._skip('drink');
+    bottle.stackCount = (bottle.stackCount ?? 1) - 1;
+    if (bottle.stackCount <= 0) this.entity.items.splice(this.entity.items.indexOf(bottle), 1);
+    // what the bottle heals lands on the page; its wards are the server's to hold, by the report's word
+    const bundle = potionBundle(recipe);
+    if (bundle) this._selfLand(bundle);
+    this.vit.drunk.push(kind === 'health' ? DECLARE.hpPotion : kind === 'magicka' ? DECLARE.mpPotion : DECLARE.otherPotion);
+    this.vit.poured.push(recipe);
+    return true;
+  }
+
+  /** The report the vitals host sends: when a vital, the word or the cast seen moved, a bottle was drunk, at its pace. */
+  _report(now) {
+    if (!this.open || !this.counted) return false;
+    const v = this.vit;
+    const say = this._vitNow();
+    if (!(say.h > 0)) v.fell = true;
+    else if (v.fell) [v.fell, v.roseAt, v.last] = [false, now, ''];
+    const rising = now - v.roseAt < GS_RISE_SAY_MS;
+    const key = this._vitKey(say);
+    if (key === v.last && !v.drunk.length && !v.poured.length) return false;
+    if (now - v.sentAt < GS_VIT_REPORT_MS) return false;
+    v.n++;
+    const told = v.drunk.splice(0);
+    const bottles = v.poured.splice(0);
+    this._say({ t: 'vit', n: v.n, w: v.w, ...say, cv: this.castSeen, ...(told.length ? { u: told } : {}), ...(bottles.length ? { p: bottles } : {}), ...(rising ? { rz: 1 } : {}) }, now);
+    v.last = rising ? '' : key;
+    v.sentAt = now;
+    v.sent++;
+    return true;
+  }
+
+  /** The bot's vitals as a report says them: whole numbers. */
+  _vitNow() {
+    const e = this.entity;
+    return { h: whole(e.health), hm: whole(e.maxHealth), m: whole(e.magicka), mm: whole(e.maxMagicka), f: whole(e.fatigue), fm: whole(maxFatigue(e)) };
+  }
+
+  _vitKey(say) {
+    return `${this.vit.w},${say.h},${say.hm},${say.m},${say.mm},${say.f},${say.fm},${this.castSeen}`;
+  }
+
+  /** Whether the last report says the bot as it stands now: nothing waits to be said. */
+  get reported() {
+    return this.vit.last === this._vitKey(this._vitNow()) && !this.vit.drunk.length && !this.vit.poured.length;
+  }
+
+  // ─── what the server says ─────────────────────────────────────────────────────────────────────────────────────
+
+  heard(frame, now) {
+    this.heardLog.push({ at: now, f: frame });
+    const t = frame?.t;
+    if (t === 'welcome') this._welcome(frame, now);
+    else if (t === 'foes') this._foes(frame.data, now);
+    else if (t === 'harm') this._harm(frame, now);
+    else if (t === 'fx') this._round(frame, now);
+    else if (t === 'vit') this._vitDown(frame, now);
+    else if (t === 'blow') this._blow(frame, now);
+    else if (t === 'spell') this._verdict(frame, now);
+    else if (t === 'gain') this._gain(frame, now);
+    else if (t === 'stood') this._stood(frame, now);
+    else if (t === 'loot') this._loot(frame, now);
+    else if (t === 'flag') this.flags.push({ at: now, why: frame.why, metres: frame.metres });
+    else if (t === 'fix' && this.enforce) {
+      const fix = readFix(frame);
+      if (!fix) return void this.unread.push({ at: now, f: frame });
+      this.fix = fix;
+      this.fixes.push({ at: now, why: fix.why, p: fix.p, held: this.paralysed });
+    }
+    this._report(now);
+  }
+
+  _welcome(frame, now) {
+    this.open = true;
+    this.served = frame.foes === true;
+    this.counted = this.served && frame.vt === 1;
+    this.enforce = frame.enforce === true;
+    this.heldStats = frame.stats ?? null;
+    this.room = frame.room;
+    this.anchor = true;
+    this.fixN = 0;
+    this.fix = null;
+    this.bodyAt = null;
+    Object.assign(this.vit, { n: 0, w: 0, sentAt: -Infinity, last: '', fell: false, roseAt: -Infinity });
+    this.vit.drunk.length = this.vit.poured.length = 0;
+    this.linger = new Map();
+    this.costs.clear();
+    this.castSeen = 0;
+    // the doors and platforms of the page's own copy go up at the welcome, as the shadow host sends them
+    const records = this.ground.actions?.collectSaveData?.() ?? [];
+    for (let i = 0; i < records.length; i += ACT_RECORDS_MAX) this._say({ t: 'act', a: records.slice(i, i + ACT_RECORDS_MAX) }, now);
+  }
+
+  /** A blow the server rolled at the bot. Its word is applied whether it landed or was dropped, as on the page. */
+  _harm(frame, now) {
+    const harm = readGsHarm(frame);
+    if (!harm) return void this.unread.push({ at: now, f: frame });
+    const key = foeKey(harm.i, harm.xs);
+    const foe = this.foes.get(key) ?? null;
+    const mine = harm.xs ? this.heldById.get(harm.i) ?? null : null;
+    const before = this.entity.health;
+    let took = 0;
+    let how = 'landed';
+    // the page lands nothing from a foe it does not stand or holds dead, nor on a player who lies dead
+    if (!this.alive || (!foe && !mine) || (mine ? mine.dead : foe.d)) how = 'dropped';
+    else if (harm.sp != null && harm.sv) {
+      took = this._hurt(harm.dmg, now, `a spell of ${key}`);
+      this._drain('magicka', harm.sv.m);
+      this._drain('fatigue', harm.sv.f);
+      this._setLinger(harm.sv.fx, now);
+      how = 'spell';
+    } else if (harm.sp != null) how = 'a spell left to the page';
+    else if (harm.bk != null) how = 'its own spell turned back';
+    else if (harm.far) how = 'far';
+    else took = this._hurt(foeDamageScaled({ damageScale: this.pageCopy(key)?.scale ?? 1 }, harm.dmg), now, `a blow of ${key}`);
+    if (how === 'dropped') this.dropped++;
+    if (Number.isSafeInteger(harm.w) && harm.w > this.vit.w) this.vit.w = harm.w;
+    const asked = mine?.swingAsked != null && now - mine.swingAsked <= 1500;
+    if (mine) mine.swingAsked = null;
+    this.harms.push({ at: now, key, how, dmg: harm.dmg, took, before, after: this.entity.health, w: harm.w ?? null, sv: harm.sv ?? null, sp: harm.sp ?? null, far: harm.far, arrow: !!harm.arrow, held: !!mine, asked: !!asked });
+  }
+
+  /** A round the server ran on what a foe's spell left: what it took, and what lingers now. */
+  _round(frame, now) {
+    const round = readGsFx(frame);
+    if (!round) return void this.unread.push({ at: now, f: frame });
+    if (this.alive) {
+      this._hurt(round.dmg, now, 'a round');
+      this._drain('magicka', round.m);
+      this._drain('fatigue', round.f);
+    }
+    this._setLinger(round.l, now);
+    if (Number.isSafeInteger(round.w) && round.w > this.vit.w) this.vit.w = round.w;
+  }
+
+  /** The server cut the health it could not account for, or called the bot dead. */
+  _vitDown(frame, now) {
+    const down = this.counted ? readGsVitDown(frame) : null;
+    if (!down) return void this.unread.push({ at: now, f: frame });
+    this.vit.w = Math.max(this.vit.w, down.w);
+    if (down.d) {
+      this.cuts.push({ at: now, dead: true, alive: this.alive, health: this.entity.health });
+      return this._die(now, 'the server called it');
+    }
+    this.cuts.push({ at: now, c: down.c, health: this.entity.health });
+    if (this.entity.health > 0) this.entity.health = Math.max(1, this.entity.health - down.c);
+  }
+
+  _gain(frame, now) {
+    const gain = readGsGain(frame);
+    if (!gain) return void this.unread.push({ at: now, f: frame });
+    this.gains.push({ at: now, ...gain });
+    if (!this.alive) return;
+    const e = this.entity;
+    e.health = Math.min(e.maxHealth, e.health + gain.h);
+    e.fatigue = Math.min(maxFatigue(e), e.fatigue + gain.f);
+    e.magicka = Math.min(e.maxMagicka, e.magicka + gain.m);
+  }
+
+  // ─── fights ───────────────────────────────────────────────────────────────────────────────────────────────────
+
+  _fight() {
+    /** Every foe the stream named, by its key: `{ i, xs, t, feet, h, k, d, pc, fx, ld, an, ao, c, s }`. */
+    this.foes = new Map();
+    this.layout = 0;
+    this.swingQ = 0;
+    this.shotN = 0;
+    this.castN = 0;
+    this.castSeen = 0;
+    this.lastSwing = this.lastShot = this.lastCast = -Infinity;
+    /** What waits for its verdict: swings by `q`, shots by `n`, casts by `n`. */
+    this.swings = new Map();
+    this.shots = new Map();
+    this.casts = new Map();
+    this.costs = new Map();
+    this.verdicts = [];
+    this.later = [];
+    this.skips = {};
+    this.claims = [];
+    this.lootWords = new Map();
+    this.lootSaid = [];
+  }
+
+  _skip(why) {
+    this.skips[why] = (this.skips[why] ?? 0) + 1;
+    return false;
+  }
+
+  /** The stream's records laid on the table: a layout foe by its index, an encounter by the room's number. */
+  _foes(data, now) {
+    if (!data || typeof data !== 'object') return;
+    if (Number.isInteger(data.lc)) this.layout = data.lc;
+    const lay = (r, xs) => {
+      if (!Number.isInteger(r?.i)) return;
+      const key = foeKey(r.i, xs);
+      const was = this.foes.get(key) ?? {};
+      const rec = { ...was, i: r.i, xs, t: r.t, feet: r.f, h: r.h, d: r.d === 1, pc: r.pc === 1, fx: Array.isArray(r.fx) ? r.fx : [], c: r.c, s: r.s, g: r.g, at: now };
+      if (Number.isFinite(r.k)) rec.k = r.k;
+      if (r.ld === 1) Object.assign(rec, { ld: true, an: r.an, ao: r.ao });
+      if (r.d === 1 && !was.d) rec.diedAt = now;
+      this.foes.set(key, rec);
+      if (xs) this._heldRecord(rec, now);
+    };
+    for (const r of Array.isArray(data.f) ? data.f : []) lay(r, false);
+    for (const r of Array.isArray(data.x) ? data.x : []) lay(r, true);
+  }
+
+  /** What a page's own copy of a foe says of it, with a player's size where it says nothing. */
+  _copy(key) {
+    const c = this.pageCopy(key) ?? {};
+    return { height: c.height ?? CAPSULE_HEIGHT, scale: c.scale ?? 1 };
+  }
+
+  /** Where a foe's feet are on the bot's page: its own held foe where it leads it, any other where the stream says. */
+  feetOf(key) {
+    return this._heldByKey(key)?.at ?? this.foes.get(key)?.feet ?? null;
+  }
+
+  /** The middle of a foe's body, where a swing, a touch and a shaft are aimed. */
+  middleOf(key) {
+    const feet = this.feetOf(key);
+    return feet ? [feet[0], feet[1] + this._copy(key).height / 2, feet[2]] : null;
+  }
+
+  /** How far the foe stands from the bot across the ground, or Infinity for one it does not know. */
+  farOf(key) {
+    const feet = this.feetOf(key);
+    return feet ? flat(this.at(), feet) : Infinity;
+  }
+
+  aimAt(key) {
+    const mid = this.middleOf(key);
+    const eye = this.eye();
+    return mid ? unit([mid[0] - eye[0], mid[1] - eye[1], mid[2] - eye[2]]) : null;
+  }
+
+  /** Whether no wall of the bot's own stands between its chest and the foe's. A cell has none. */
+  sees(key) {
+    const feet = this.feetOf(key);
+    if (!feet) return false;
+    if (this.cell) return true;
+    const p = this.motor.pos;
+    const from = [p[0], p[1] + 1, p[2]];
+    const to = [feet[0] - from[0], feet[1] + 1 - from[1], feet[2] - from[2]];
+    const len = Math.hypot(to[0], to[1], to[2]);
+    return len < 1e-6 || this.ground.collider.raycast(from, [to[0] / len, to[1] / len, to[2] / len], len) >= len;
+  }
+
+  /** The foes the stream says stand hostile, the nearest first, those `pick` takes. */
+  hostile(pick = () => true) {
+    const out = [];
+    for (const [key, f] of this.foes) if (!f.d && !f.pc && !f.ld && pick(key, f)) out.push(key);
+    return out.sort((a, b) => this.farOf(a) - this.farOf(b));
+  }
+
+  /** The bot faces a foe, as a player looks at what it fights. */
+  face(key) {
+    const feet = this.feetOf(key);
+    const here = this.at();
+    if (feet && flat(here, feet) > 1e-3) this.yaw = Math.atan2(feet[0] - here[0], feet[2] - here[2]);
+  }
+
+  /** A swing that reached a foe goes up unrolled, with its number: the verdict names it. */
+  swingAt(key, now) {
+    const f = this.foes.get(key) ?? this._heldByKey(key);
+    if (!f || f.d || f.dead || f.i == null) return this._skip('swing: no such foe');
+    if (!this.alive) return this._skip('swing: dead');
+    if (this.paralysed) return this._skip('swing: paralysed');
+    if (this._justPlaced(now)) return this._skip('swing: just placed');
+    if (now - this.lastSwing < this.play.swingMs) return this._skip('swing: pace');
+    if (this.farOf(key) > this.play.meleeM) return this._skip('swing: out of reach');
+    this.lastSwing = now;
+    this.face(key);
+    this.entity.fatigue = Math.max(0, this.entity.fatigue - SWING_FATIGUE_COST);
+    const q = (this.swingQ = (this.swingQ % 0xffff) + 1);
+    this.swings.set(q, { key, at: now, verdict: null });
+    return this._say({ t: 'hit', i: f.i, ...(key[0] === 'x' ? { xs: 1 } : {}), kind: 'melee', dmg: 0, q }, now);
+  }
+
+  /** The bow the bot holds and the arrows left in its pack. */
+  get bow() {
+    return this.entity.items?.find((it) => it?.group === 'Weapons' && (it.templateIndex === 129 || it.templateIndex === 130)) ?? null;
+  }
+
+  get quiver() {
+    return this.entity.items?.find((it) => it?.group === 'Weapons' && it.templateIndex === 131 && (it.stackCount ?? 1) > 0) ?? null;
+  }
+
+  /**
+   * A shot at a foe. At one of the server's own the frame says where the shaft left and its aim, and the server
+   * flies it. At a held foe the page flies its own shaft, and says which foe it met once it meets it (`on`).
+   */
+  shootAt(key, now) {
+    const f = this.foes.get(key) ?? this._heldByKey(key);
+    const bow = this.bow;
+    const round = this.quiver;
+    if (!f || f.d || f.dead || f.i == null) return this._skip('shot: no such foe');
+    if (!this.alive) return this._skip('shot: dead');
+    if (this.paralysed) return this._skip('shot: paralysed');
+    if (!bow || !round) return this._skip('shot: no bow or no arrow');
+    if (this._justPlaced(now)) return this._skip('shot: just placed');
+    if (now - this.lastShot < this.play.shotMs) return this._skip('shot: pace');
+    const dir = this.aimAt(key);
+    if (!dir) return this._skip('shot: no aim');
+    this.lastShot = now;
+    this.face(key);
+    round.stackCount = (round.stackCount ?? 1) - 1;
+    const n = (this.shotN = (this.shotN % GS_SHOT_ID_MAX) + 1);
+    const eye = this.eye();
+    const from = [eye[0] + dir[0] * 0.3, eye[1] + dir[1] * 0.3 - 0.1, eye[2] + dir[2] * 0.3];
+    const frame = { t: 'shot', n, o: from.map(mm), d: dir.map(tenThousandth), dr: this.play.drawMs, w: [bow.templateIndex, bow.material ?? 0] };
+    const held = key[0] === 'x' && this._heldByKey(key);
+    this.shots.set(n, { key, at: now, on: !!held, verdict: null, sent: !held });
+    if (!held) return this._say(frame, now);
+    // the page's own shaft flies to the foe; where it meets it, the server is told which, from where the shaft is
+    const mid = this.middleOf(key);
+    const flight = (Math.hypot(mid[0] - eye[0], mid[1] - eye[1], mid[2] - eye[2]) / ARROW_FLIGHT_SPEED) * 1000;
+    this.later.push({ at: now + flight, run: (then) => {
+      const shot = this.shots.get(n);
+      if (held.dead || held.i == null) return void (shot.missed = true);
+      shot.sent = true;
+      shot.sentAt = then;
+      this._say({ ...frame, o: this.middleOf(key).map(mm), on: held.i }, then);
+    } });
+    return true;
+  }
+
+  /** A spell of the bot's book by its stock index or its name. */
+  spell(which) {
+    return this.entity.spells?.find((sp) => sp && (sp.index === which || sp.name === which)) ?? null;
+  }
+
+  costOf(spell) {
+    return calculateCastCost(spell, this.entity, { online: true }).sp;
+  }
+
+  /**
+   * A cast. Its magicka is spent as the cast begins, and the spell leaves the hands a little later: then the frame
+   * goes, naming the spell by its place in the book and its key. `at` is the foe it is cast at, if any.
+   * `opts.whiff` casts a touch at nobody, as a player who misjudged the reach does; `opts.raise` is a Resurrect
+   * at a fallen mate's body.
+   */
+  cast(spell, at, now, opts = {}) {
+    const k = this.entity.spells?.indexOf(spell) ?? -1;
+    if (!spell || k < 0) return this._skip('cast: not in the book');
+    if (!this.alive) return this._skip('cast: dead');
+    if (this._justPlaced(now)) return this._skip('cast: just placed');
+    if (now - this.lastCast < this.play.castMs) return this._skip('cast: pace');
+    const cost = this.costOf(spell);
+    if (cost > 0 && this.silenced) return this._skip('cast: silenced');
+    if (cost > this.entity.magicka) return this._skip('cast: no magicka');
+    const range = spell.rangeType;
+    const f = at ? (this.foes.get(at) ?? this._heldByKey(at)) : null;
+    const held = at && at[0] === 'x' ? this._heldByKey(at) : null;
+    if (at && (!f || f.d || f.dead || f.i == null)) return this._skip('cast: no such foe');
+    if (at && range === 1 && this.farOf(at) > this.play.touchM) return this._skip('cast: out of touch');
+    if (at && range === 3 && this.farOf(at) > this.play.areaM) return this._skip('cast: out of the area');
+    this.lastCast = now;
+    if (at) this.face(at);
+    this.entity.magicka -= cost;
+    const ahead = [Math.sin(this.yaw), 0, Math.cos(this.yaw)];
+    const note = { spell, k, at, range, cost, began: now, sent: null, n: null, verdict: null, blows: [], held: !!held, whiff: !at, self: range === 0 };
+    const go = (then, more = {}, eye = true) => {
+      const n = (this.castN = (this.castN + 1) % (GS_CAST_N_MAX + 1));
+      note.n = n;
+      note.sent = then;
+      this.casts.set(n, note);
+      if (!opts.raise) this.costs.set(n, cost);
+      // the spell leaves along the aim as it is at the release: the foe may have stepped out of a touch by then
+      const gone = at && (f.d || f.dead);
+      const dir = (at && !gone ? this.aimAt(at) : null) ?? ahead;
+      if (at && range === 1 && (gone || this.farOf(at) > TOUCH_RANGE)) note.whiff = true;
+      const frame = { t: 'cast', n, k, h: spellKey(spell), ...(eye ? { e: this.eye().map(cm) } : {}), d: (eye ? dir : [0, 0, 1]).map(tenThousandth), ...more, ...carriedPart(spell) };
+      return this._say(frame, then);
+    };
+    if (opts.raise) return go(now, { o: 1, rz: 1 });
+    const release = now + this.play.releaseMs;
+    if (range === 0) {
+      // a self cast lands on the page: a heal is the page's own roll, and the server credits the spell's most
+      this.later.push({ at: release, run: (then) => {
+        this._selfLand(spell);
+        go(then);
+      } });
+      return true;
+    }
+    if ((range === 2 || range === 4) && (held || this.cell)) {
+      // the page flies its own missile where the server has no ground: it tells which held foes it reached
+      if (!held) return true;
+      const mid = this.middleOf(at);
+      const eye = this.eye();
+      const flight = (Math.hypot(mid[0] - eye[0], mid[1] - eye[1], mid[2] - eye[2]) / MISSILE_SPEED) * 1000;
+      this.later.push({ at: release + flight, run: (then) => {
+        const on = (opts.on ?? [at]).map((key) => this._heldByKey(key)).filter((h) => h && !h.dead && h.i != null).map((h) => h.i).slice(0, GS_CAST_ON_MAX);
+        if (!on.length) return void (note.missed = true);
+        go(then, { on }, false);
+      } });
+      return true;
+    }
+    // a touch that met a body the server does not run says so; a held foe is one the server lands on
+    this.later.push({ at: release, run: (then) => go(then, opts.elsewhere ? { o: 1 } : {}) });
+    return true;
+  }
+
+  /** What a self cast gives the caster on its own page: a heal, by the bot's own roll. */
+  _selfLand(spell) {
+    const e = this.entity;
+    for (const fx of spell.effects ?? []) {
+      if (fx && isHealHealth(fx)) e.health = Math.min(e.maxHealth, e.health + rollMagnitude(fx, castingLevel(e), this.rand));
+    }
+  }
+
+  /** The verdict on a swing, a shaft or a spell's landing. */
+  _blow(frame, now) {
+    const blow = readGsBlow(frame);
+    if (!blow) return void this.unread.push({ at: now, f: frame });
+    const key = foeKey(blow.i, blow.xs);
+    const said = { at: now, key, d: blow.d, no: blow.no };
+    if (blow.sp != null) {
+      const cast = this.casts.get(blow.sp);
+      if (cast) cast.blows.push(said);
+      this.verdicts.push({ ...said, kind: 'spell', n: blow.sp, known: !!cast });
+    } else if (blow.sh != null) {
+      const shot = this.shots.get(blow.sh);
+      if (shot) shot.verdict = said;
+      this.verdicts.push({ ...said, kind: 'shot', n: blow.sh, known: !!shot });
+    } else {
+      const swing = blow.q == null ? null : this.swings.get(blow.q);
+      if (swing) swing.verdict = said;
+      this.verdicts.push({ ...said, kind: 'swing', n: blow.q, known: !!swing });
+    }
+  }
+
+  /** The server's word on a cast: its cost is the server's, and one it refused is given back whole. */
+  _verdict(frame, now) {
+    const v = readGsSpell(frame);
+    if (!v) return void this.unread.push({ at: now, f: frame });
+    this.castSeen = v.n;
+    const paid = this.costs.get(v.n);
+    this.costs.delete(v.n);
+    const e = this.entity;
+    if (paid != null) {
+      const owed = (v.no ? 0 : v.c) - paid;
+      if (owed) e.magicka = Math.max(0, Math.min(e.maxMagicka ?? Infinity, e.magicka - owed));
+    }
+    const cast = this.casts.get(v.n);
+    if (cast) cast.verdict = { at: now, c: v.c, m: v.m, no: v.no, mine: whole(e.magicka), paid: paid ?? null };
+  }
+
+  // ─── held foes ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  _held() {
+    /** The foes this bot stands for the server to hold, by the ask's number, and by the room's number once held. */
+    this.held = new Map();
+    this.heldById = new Map();
+    this.heldSeq = 0;
+    this.ledAt = -Infinity;
+    this.ledReports = 0;
+    this.swingAsks = 0;
+  }
+
+  _heldByKey(key) {
+    return key?.[0] === 'x' ? (this.heldById.get(Number(key.slice(1))) ?? null) : null;
+  }
+
+  /**
+   * The bot stands a foe of its own for the server to hold: species `m` on the feet `at`, in the room's frame.
+   * `leads` says how its page moves it: it walks at the bot (`come`), or stands where it was put. `asks` says
+   * whether the page asks for its swings as they come due.
+   */
+  standHeld({ m, at, wild = this.cell, leads = 'come', asks = true, marks = {} }, now) {
+    const n = ++this.heldSeq;
+    const h = { n, m, at: [...at], i: null, key: null, dead: false, health: null, max: null, fx: [], leads, asks, wild, marks, askAt: now, askedAt: null, tries: 0, movedAt: now, nextSwing: 0, swingAsked: null, refusals: [], word: null, pieces: null, claimed: 0, gone: false };
+    this.held.set(n, h);
+    return h;
+  }
+
+  _stood(frame, now) {
+    const h = this.held.get(frame?.n);
+    if (!h) return;
+    h.askedAt = null;
+    if (Number.isInteger(frame.i) && frame.i > 0) {
+      h.i = frame.i;
+      h.key = foeKey(frame.i, true);
+      h.stoodAt = now;
+      this.heldById.set(frame.i, h);
+      return;
+    }
+    h.tries++;
+    h.refusals.push(now);
+    h.askAt = now + Math.min(this.play.askAgainMostMs, this.play.askAgainMs * 2 ** (h.tries - 1));
+  }
+
+  /** The stream's record of an encounter: a held foe of the bot's takes the health and the death the server says. */
+  _heldRecord(rec, now) {
+    const h = this.heldById.get(rec.i);
+    if (!h) return;
+    if (Number.isFinite(rec.h)) h.health = rec.h;
+    if (Number.isFinite(rec.k)) h.max = rec.k;
+    const was = JSON.stringify(h.fx);
+    h.fx = rec.fx;
+    if (JSON.stringify(h.fx) !== was) (h.fxLog ??= []).push({ at: now, fx: h.fx });
+    if (rec.d && !h.dead) {
+      h.dead = true;
+      h.diedAt = now;
+    }
+  }
+
+  /** Whether the server holds a held foe paralysed, by its record's word. */
+  heldParalysed(h) {
+    return h.fx.some((r) => r[0] === PARALYSED);
+  }
+
+  /** Each tick of the held foes: the asks, their walk, the report of where they stand, and their swings. */
+  _lead(now) {
+    if (!this.served || !this.held.size) return;
+    const body = this.at();
+    const P = this.play;
+    const rows = [];
+    for (const h of this.held.values()) {
+      if (h.gone) continue;
+      if (h.i == null) {
+        // the server places a foe by its asker's body, so none is asked for before the body was told
+        if (h.askedAt != null || now < h.askAt || this.bodyAt == null || now - this.bodyAt < LED_BODY_MS) continue;
+        h.askedAt = now;
+        this._say({ t: 'stand', n: h.n, m: h.m, p: h.at, y: 0, g: 0, ld: 1, ...h.marks, ...(h.wild ? { wl: 1 } : {}) }, now);
+        continue;
+      }
+      if (h.dead) continue;
+      const held = this.heldParalysed(h);
+      const dx = body[0] - h.at[0];
+      const dz = body[2] - h.at[2];
+      const far = Math.hypot(dx, dz);
+      if (h.leads === 'come' && !held) {
+        const step = Math.min(Math.max(0, far - P.heldNearM), (P.heldSpeed * Math.min(500, now - h.movedAt)) / 1000);
+        if (far > 1e-6 && step > 0) {
+          h.at[0] += (dx / far) * step;
+          h.at[2] += (dz / far) * step;
+        }
+        h.at[1] = body[1];
+      }
+      h.movedAt = now;
+      rows.push([h.i, h.at[0], h.at[1], h.at[2], Math.atan2(dx, dz)]);
+      // its blow at the bot comes due: the page asks, unless the scenario has it never ask
+      const near = flat(body, h.at) <= P.heldReachM;
+      if (h.asks && near && this.alive && now >= h.nextSwing && (!held || h.asksHeld)) {
+        h.nextSwing = now + P.heldSwingMs;
+        h.swingAsked = now;
+        (h.asked ??= []).push({ at: now, held });
+        this.swingAsks++;
+        this._say({ t: 'swing', i: h.i }, now);
+      }
+    }
+    if (rows.length && now - this.ledAt >= P.ledReportMs) {
+      this.ledAt = now;
+      for (let k = 0; k < rows.length; k += GS_LED_MAX) this._say({ t: 'led', f: rows.slice(k, k + GS_LED_MAX) }, now);
+      this.ledReports++;
+    }
+  }
+
+  _loot(frame, now) {
+    const read = readGsLoot(frame);
+    if (!read) return void this.unread.push({ at: now, f: frame });
+    this.lootSaid.push({ at: now, l: read.l.length, s: read.s.length, n: read.n, u: read.u });
+    for (const word of read.l) this.lootWords.set(word.k, word);
+    for (const row of read.s) {
+      const h = /^enc:(\d+)$/.exec(row.k) ? this.heldById.get(Number(row.k.slice(4))) : null;
+      if (h) h.pieces = row.pieces.length;
+    }
+    for (const c of this.claims) {
+      if (c.verdict) continue;
+      const no = read.n.find(([id]) => id === c.id);
+      if (no) c.verdict = { at: now, refused: no[1] };
+      for (const word of read.l) {
+        const yes = (Array.isArray(word.y) ? word.y : []).find((v) => v?.[0] === c.id);
+        if (yes) c.verdict = { at: now, granted: yes[1] };
+      }
+    }
+  }
+
+  /** A take of the first piece of a container the room has said a word about, or of place 0 where it has said none. */
+  claim(k, now) {
+    const word = this.lootWords.get(k) ?? { k, g: 0, lv: 1, tm: 0 };
+    const taken = new Set(Array.isArray(word.x) ? word.x : []);
+    let place = 0;
+    while (taken.has(place)) place++;
+    const id = `${this.rid}:${Math.floor(now).toString(36)}:${this.claims.length}`;
+    const w = { k: word.k, g: word.g, lv: word.lv, ...(word.n > 1 ? { n: word.n } : {}), tm: word.tm, ...(word.h !== undefined ? { h: word.h } : {}), q: [{ id, p: place, n: 1, tm: 0 }] };
+    // a claim the wire's own reader would refuse closes the socket: none goes that it does not read
+    if (!readGsClaim({ w })) return this._skip('claim: a word the wire does not read');
+    this.claims.push({ id, k, at: now, alive: this.alive, verdict: null });
+    return this._say({ t: 'claim', w }, now);
+  }
+
+  /** The bot's page took a held foe's body down: the server forgets it. */
+  letGo(h, now) {
+    if (h.i == null || h.gone) return false;
+    h.gone = true;
+    return this._say({ t: 'gone', i: h.i }, now);
+  }
+
+  // ─── the tick ─────────────────────────────────────────────────────────────────────────────────────────────────
+
+  _say(frame, now) {
+    this.sentLog.push({ at: now, f: frame });
+    return this.send(frame) !== false;
+  }
+
+  /** The hello a page sends: its token and room, the stats its motor runs on, its claimed sheet, and that it reports. */
+  hello(room, tok) {
+    this.room = room;
+    const s = this.stats;
+    const sheet = gsSheetOf(this.entity);
+    return { t: 'hello', tok, room, id: this.rid, stats: { speed: s.speed, running: s.running, swimming: s.swimming, jump: jumpBase(this.motor) }, ...(sheet ? { sheet } : {}), vt: 1 };
+  }
+
+  /** One tick of `ms`: what was set for later, the scenario's orders, the body, the held foes and the report. */
+  act(now, ms = SEND_MS) {
+    const due = this.later.filter((x) => x.at <= now);
+    this.later = this.later.filter((x) => x.at > now);
+    for (const x of due) x.run(now);
+    if (this.open) this.brain?.(this, now);
+    this._move(now, ms);
+    if (!this.open) return;
+    this._lead(now);
+    this._report(now);
+  }
+}

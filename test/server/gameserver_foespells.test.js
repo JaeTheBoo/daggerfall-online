@@ -85,6 +85,26 @@ test('a foe’s Shock: the server rolls the save and the damage, takes it off it
   assert.equal(L.hp, before - last().dmg, 'and not again by the count');
 });
 
+test('a seat that joins again in a hold is told at once what lingers on it, and the hold’s end comes to it', { skip }, async () => {
+  const { foes, f, book, seat, magic } = await served();
+  // what lingers is its account's, so a seat that joins again for the account finds it
+  seat.account = 'acct-held';
+  foes.rolls = dice(0, 0.99);
+  foes.spells._harm(seat, f, book.get(PARALYSIS));
+  const [, rounds] = seat.sent.at(-1).sv.fx[0];
+  seat.left = true;
+  const again = { ...seat, left: false, sent: [], send: (m) => again.sent.push(m) };
+  magic.welcomed(again);
+  assert.deepEqual(again.sent, [{ t: 'fx', l: [[LINGER_CODE.paralyze, rounds]] }]);
+  magic.welcomed({ ...again, account: 'acct-none', send: () => assert.fail('nothing lingers on a seat no spell reached') });
+  // the rounds' words follow the seat that is here
+  const before = seat.sent.length;
+  let at = foes.nowMs;
+  for (let k = 0; k <= rounds + 1 && magic.paralysed(again); k++) magic.step((at += ROUND_MS));
+  assert.deepEqual([again.sent.at(-1), seat.sent.length], [{ t: 'fx', l: [] }, before]);
+  magic.welcomed({ ...again, send: () => assert.fail('nothing lingers any more') });
+});
+
 test('a foe’s Paralysis: the server holds the seat for the spell’s rounds, refuses its blow, and tells it when the hold ends', { skip }, async () => {
   const { foes, f, book, seat, magic, last } = await served();
   assert.equal(magic.paralysed(seat), false);
