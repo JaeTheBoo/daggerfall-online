@@ -8,7 +8,7 @@
 // tools/loadReport.mjs turns two hosts' lines and a fleet's steps into one table.
 import { readFileSync, readdirSync, appendFileSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { pathToFileURL } from 'node:url';
+import { isMain } from './lib/isMain.mjs';
 
 /** The ticks a second /proc counts CPU time in. Linux has said 100 since 2.6 on every architecture it runs on here. */
 export const PROC_HZ = 100;
@@ -98,7 +98,7 @@ function sample({ units, groups, threadsOf, port }) {
   return out;
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+if (isMain(import.meta.url)) {
   const arg = (name, fallback) => {
     const k = process.argv.indexOf(`--${name}`);
     return k > 0 ? process.argv[k + 1] : fallback;

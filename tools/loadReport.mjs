@@ -7,7 +7,7 @@
 //
 // `--journal` is `journalctl -u <the game server> -o short-unix`: a line starts with its time in seconds.
 import { readFileSync, writeFileSync } from 'node:fs';
-import { pathToFileURL } from 'node:url';
+import { isMain } from './lib/isMain.mjs';
 import { readGsLine } from './lib/gsJournal.mjs';
 
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : null);
@@ -178,7 +178,7 @@ export function stepText(s) {
   return out;
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+if (isMain(import.meta.url)) {
   const arg = (name) => {
     const k = process.argv.indexOf(`--${name}`);
     return k > 0 ? process.argv[k + 1] : null;
