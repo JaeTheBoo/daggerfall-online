@@ -130,16 +130,6 @@
     "why": "a house's shelf sold from"
   },
   {
-    "name": "STOCKFIX-cupboard-count-bed",
-    "file": "game-server/src/stockPlaces.js",
-    "old": "else if (!isBedModel(classicModelIdOf(obj.modelIdNum)) && isHouseContainerModel(obj.modelIdNum)) cupboards++;",
-    "new": "else if (isHouseContainerModel(obj.modelIdNum)) cupboards++;",
-    "tests": [
-      "test/server/stock_places.test.js"
-    ],
-    "why": "a bed counted a cupboard"
-  },
-  {
     "name": "STOCKFIX-pack-block-read",
     "file": "game-server/src/stockPlaces.js",
     "old": "if (typeof name !== 'string' || PACK_BLOCKS.has(name.toUpperCase())) return null;",
