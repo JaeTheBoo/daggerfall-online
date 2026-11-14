@@ -105,18 +105,7 @@ export function packSold(item, n) {
     offers.push({ uid: item.uid, sold: 1 });
     watch.released.add(item.uid);
   } else return;
-  soldSoon();
-}
-
-let saleRead = false;
-/** A sale's read waits for the rest of its trade, so every piece one confirm sold goes in one frame: one trade. */
-function soldSoon() {
-  if (saleRead) return;
-  saleRead = true;
-  globalThis.queueMicrotask(() => {
-    saleRead = false;
-    void packRead();
-  });
+  void packRead();
 }
 
 /** What a counter was paid for one of `it`, as the counter marked it (tradeModes.js markCounterBought), or 0. @param {any} it */

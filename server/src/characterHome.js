@@ -58,7 +58,7 @@ import { questBookHeld, clockQuested, questsReady, questAskOf, askQuestRoll, que
 import { questFrameOk, questBookSeeded, questTaken, questEnded, takeRefused } from '../../src/net/realm/questBook.js';
 import { askPace } from './homePace.js';
 import { skillsHeldBy, skillsSaid, relayedUses, renownKills } from './homeSkills.js';
-import { nightUses, tradeUses, judgedCredit } from './homeSkills.js';
+import { nightUses, boughtUses, saleUses, judgedCredit } from './homeSkills.js';
 import { sheetFrameOk, sheetApplied } from '../../src/net/realm/sheetSlice.js';
 import { PACE_ASK_MS } from '../../src/net/realm/stepLaw.js';
 import { landFrameOk, portalFrameOk, leapBound, leapFell } from '../../src/net/realm/leapLaw.js';
@@ -1167,8 +1167,8 @@ export class Character {
       if (named.length) console.log(`gains: ${h.id} ${mode} these: ${named.join(', ')} in ${(h.owned.rooms ?? []).at(-1) ?? 'no room'}`);
       // the gold for what was bought comes off the home's count at once: the home's own taking, never the page's word
       if (bought > 0) h.owned.pd = this._paidOut(h) + Math.min(bought, Math.max(0, this._goldHeld(h)));
-      // a trade the home priced is a use it judged: Mercantile folds as the game server's uses do (homeSkills.js)
-      const traded = judgedCredit(this, h, tradeUses(bought, soldWorth));
+      // a buy the home priced is a use it judged: Mercantile folds as the game server's uses do (homeSkills.js)
+      const traded = judgedCredit(this, h, boughtUses(bought));
       // rounds off a shelf or a cupboard are the save's at once: the seat that shoots them reads them (homeRounds.js)
       const laid = roundsLaid(h.save, book, rounds);
       if (laid) ({ save: h.save, book } = laid);
@@ -1331,6 +1331,8 @@ export class Character {
       h.flags = w.flags;
       const told = w.c > 0 ? this._change(o, { c: w.c }) : null;
       o.pc += w.c;
+      // a sale's gold paid out of its pieces' room is a trade the home judged: Mercantile (homeSkills.js)
+      const traded = judgedCredit(this, h, saleUses(m.cs, w.rs));
       if (told || flagged || w.al > 0 || spent > 0) {
         h.dirty = true;
         h.due ??= Date.now() + HOME_FLUSH_LATER_MS;
@@ -1340,6 +1342,8 @@ export class Character {
       const own = told ? { n: told.n, c: told.c } : null;
       this._tellOne(ws, { t: 'gained', q, ok: true, rs: w.rs, ...(own ? { own } : {}) });
       if (own) this._tell({ t: 'own', ...own });
+      if (traded) this._tell({ t: 'own', ...traded });
+      if (traded) await this._keepOwn();
       if (told || flagged) await this._arm();
     });
   }

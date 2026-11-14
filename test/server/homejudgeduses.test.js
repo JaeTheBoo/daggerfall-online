@@ -89,25 +89,31 @@ test('skills:server: a page that writes its Medical high is kept to the home\'s 
   assert.equal(told(A, MED), 0);
 });
 
-test('skills:server: a trade the home prices gives Mercantile once, a buy and a sale alike; a frame with no trade gives none; under page none (mutants: the buy not read; the sale not read)', async (t) => {
+test('skills:server: a trade the home prices gives Mercantile once, a buy and a sale alike; gold with no sale behind it gives none; under page none (mutants: the buy not read; the sale not read; a sale\'s claim of no room counted)', async (t) => {
   t.after(() => holdAllSkills(false));
   for (const mode of ['skills:server', undefined]) {
     const held = mode === 'skills:server';
     const sword = { group: 'Weapons', templateIndex: WEAPONS.Longsword, material: 6, currentCondition: 100, maxCondition: 100, stackCount: 1 };
-    const A = await homeIn(mode, [sword]);
+    const axe = { ...sword, templateIndex: WEAPONS.Battle_Axe };
+    const A = await homeIn(mode, [sword, axe]);
     // a buy off the armorer's shelf: one confirmed trade, two pieces
     await A.send({ t: 'roll', q: 1, s: [SHELF] });
     const singles = A.ws.last('rolled').ls[0].filter((/** @type {any} */ it) => !stacks(it));
     await A.send({ t: 'pack', q: 2, as: [{ i: U(1), k: 'find', it: singles[0], at: 'shelf:1' }, { i: U(2), k: 'find', it: singles[1], at: 'shelf:1' }] });
     assert.ok(A.ws.last('packed').rs.every((/** @type {any} */ r) => r.cost > 0), JSON.stringify(A.ws.last('packed').rs));
     assert.equal(told(A, MERC), held ? 1 : 0, `${mode ?? 'page'}: a buy is one trade`);
-    // a sale at the counter
-    const his = A.kept().items.find((/** @type {any} */ it) => it.templateIndex === WEAPONS.Longsword);
-    await A.send({ t: 'pack', q: 3, of: [{ uid: his.uid, sold: 1 }] });
+    // a sale at the counter of two pieces, which reach the home over two reads, and its gold in one claim
+    const mine = A.kept().items.filter((/** @type {any} */ it) => it.group === 'Weapons' && it.uid && !singles.some((/** @type {any} */ s) => s.uid === it.uid));
+    await A.send({ t: 'pack', q: 3, of: [{ uid: mine[0].uid, sold: 1 }] });
     assert.equal(A.ws.last('packed').ok, true);
-    assert.equal(told(A, MERC), held ? 2 : 0, 'a sale is one more');
-    // a frame that carries no trade: a piece found, nothing paid, nothing sold
-    await A.send({ t: 'pack', q: 4, of: [{ uid: U(77), sold: 1 }] });
-    assert.equal(told(A, MERC), held ? 2 : 0, 'a sale of a piece the home never held is no trade');
+    await A.send({ t: 'pack', q: 4, of: [{ uid: mine[1].uid, sold: 1 }] });
+    assert.equal(told(A, MERC), held ? 1 : 0, 'the pieces alone are no trade yet');
+    await A.send({ t: 'gain', q: 5, cs: [{ i: U(5), k: 'sale', c: 10 }] });
+    assert.equal(A.ws.last('gained').rs[0].c, 10, JSON.stringify(A.ws.last('gained')));
+    assert.equal(told(A, MERC), held ? 2 : 0, 'the sale is one more');
+    // a sale's gold past the room its pieces gave waits, and is no trade; nor is gold of another kind
+    await A.send({ t: 'gain', q: 6, cs: [{ i: U(6), k: 'sale', c: 999_999 }, { i: U(7), k: 'misc', c: 5 }] });
+    assert.equal(A.ws.last('gained').rs.find((/** @type {any} */ r) => r.i === U(6))?.why, 'wait');
+    assert.equal(told(A, MERC), held ? 2 : 0, 'gold with no sale behind it is no trade');
   }
 });

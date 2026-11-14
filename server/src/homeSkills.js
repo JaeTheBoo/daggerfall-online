@@ -51,11 +51,24 @@ export function nightUses(was, now) {
 }
 
 /**
- * The uses a pack frame's trade earns while every slot is held: Mercantile once, as DaggerfallTradeWindow's confirmed
- * trade tallies it, where the home took a piece off a shelf for gold (`bought`) or let one go to a counter (`sold`).
- * The trade window sends one frame a confirmed trade. @param {number} bought @param {number} sold
+ * The uses a buy earns while every slot is held: Mercantile once, as DaggerfallTradeWindow's confirmed trade tallies
+ * it, for a pack frame in which the home took pieces off a shelf for gold (`bought`). A confirmed buy lands every piece
+ * in the pack at once, so one read of the pack carries it. @param {number} bought
  */
-export const tradeUses = (bought, sold) => (skillsAllHeld() && (bought > 0 || sold > 0) ? { [SKILLS.Mercantile]: 1 } : {});
+export const boughtUses = (bought) => (skillsAllHeld() && bought > 0 ? { [SKILLS.Mercantile]: 1 } : {});
+
+/**
+ * The uses a sale earns while every slot is held: Mercantile once for each sale's gold the home paid out of the room
+ * its sold pieces gave (claimBook.js saleRoomed). A confirmed sale pays its gold in one claim, while its pieces may
+ * reach the home over two reads, so the claim is the trade. Gold paid with no such room (`room`) is none.
+ * @param {any[]} cs the gain frame's claims @param {any[]} rs the home's answers to them
+ */
+export function saleUses(cs, rs) {
+  if (!skillsAllHeld()) return {};
+  const paid = new Set(rs.filter((r) => r?.c > 0 && r.why !== 'room').map((r) => r.i));
+  const n = cs.filter((c) => c?.k === 'sale' && paid.has(c.i)).length;
+  return n > 0 ? { [SKILLS.Mercantile]: n } : {};
+}
 
 /**
  * Uses an act the home judged (`uses`, by slot) placed to fold as the game server's are, and the change that tells
