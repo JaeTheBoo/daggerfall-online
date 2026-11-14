@@ -18,6 +18,7 @@ import { ThreadFeel } from './seatFeel.js';
 import { seatPassOf } from './seatPass.js';
 import { kinAskerOf, pupilLost } from './seatKin.js';
 import { faultLines, hearRejections, CLOSE_FAULT } from './threadFaults.js';
+import { budgetedLog } from './logBudget.js';
 
 const { index, arena2 = null, places = null, accountUrl = null, homeUrl = null, enforce = false, foes = false, vitals = 'measure', foeSpells = 'page', heldSwings = 'page', rise = 'log', spawnGrants = null, grants = false, events = false, emptyKeepMs, reportMs, passKey = null, reach = 'bay' } = workerData;
 const clock = () => performance.now();
@@ -67,20 +68,9 @@ const say = (line) => {
   logs.push(line);
   soon();
 };
-// The main thread writes every line, and a write to a pipe holds it: an overloaded worker's flood
-// of flags would stall every worker's sockets. Past the budget a line is only counted.
-let budget = LOG_LINES_PER_S;
-let budgetAt = clock();
-let dropped = 0;
-const log = (line) => {
-  const now = clock();
-  if (now - budgetAt >= 1000) {
-    budget = LOG_LINES_PER_S;
-    budgetAt = now;
-  }
-  if (budget-- > 0) say(line);
-  else dropped++;
-};
+// Past the budget a line is only counted, but for a line that says something threw (logBudget.js).
+const budgeted = budgetedLog(say, clock, LOG_LINES_PER_S);
+const log = budgeted.log;
 
 /** What of this thread's own work threw: said once a while a kind, and the thread goes on. */
 const fault = faultLines(log, clock);
@@ -201,9 +191,8 @@ startTicking(
     say(
       `worker ${index}: rooms ${rooms.size} seats ${seats.size} ticks ${spent.length} p50 ${ms(percentile(spent, 0.5))} ms p99 ${ms(percentile(spent, 0.99))} ms` +
         ` late p99 ${ms(percentile(late, 0.99))} ms busy ${Math.round(busy.utilization * 100)}% heap ${heapMb.toFixed(0)} MB builds waiting ${builds.waiting}` +
-        ` lines dropped ${dropped}`,
+        ` lines dropped ${budgeted.dropped()}`,
     );
-    dropped = 0;
     const felt = feel.line(`worker ${index}`, seats.values(), reportMs);
     if (felt) say(felt);
   },

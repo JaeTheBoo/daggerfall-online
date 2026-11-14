@@ -221,6 +221,11 @@ welcome or a leave that throws closes its socket with 1011, which the page retri
 A room worker goes on past one seat's entry that throws, and a tick past a step that throws. A promise nobody
 waited on is logged, not fatal. Each kind of fault is said once in 10 s with its count.
 
+**A worker's lines.** A room worker hands the main thread at most `LOG_LINES_PER_S`, 50 lines a second, so a flood of
+flags never stalls the sockets; past that a line is only counted, in the worker's report (`lines dropped`). A line
+that says a room, a frame, the tick or a seat's entry threw goes past that budget (`game-server/src/logBudget.js`).
+Each is said once a while where it is made, so a flood of flags never hides a fault.
+
 **Its health** (`game-server/src/health.js`). The game server answers `/health` to its own machine alone:
 `{ ok, up, of }`, its room workers up of how many, 200 once all are and 503 until then. A worker is up once its
 loop has started and said so. An ask that Caddy hands on from the world names its sender, and is answered 404, as

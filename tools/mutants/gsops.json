@@ -265,5 +265,32 @@
     "tests": [
       "test/server/gameserver_stop.test.js"
     ]
+  },
+  {
+    "name": "OPS-6-a-fault-line-waits-for-the-budget",
+    "file": "game-server/src/logBudget.js",
+    "old": "      if (FAULT_LINE.test(line)) return say(line);",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_logbudget.test.js"
+    ]
+  },
+  {
+    "name": "OPS-6-a-players-word-makes-a-fault-line",
+    "file": "game-server/src/logBudget.js",
+    "old": "export const FAULT_LINE = /^(?:room",
+    "new": "export const FAULT_LINE = /(?:room",
+    "tests": [
+      "test/server/gameserver_logbudget.test.js"
+    ]
+  },
+  {
+    "name": "OPS-6-the-budget-never-comes-back",
+    "file": "game-server/src/logBudget.js",
+    "old": "      if (now - at >= 1000) {",
+    "new": "      if (now - at >= Infinity) {",
+    "tests": [
+      "test/server/gameserver_logbudget.test.js"
+    ]
   }
 ]
