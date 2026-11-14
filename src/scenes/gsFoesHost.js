@@ -20,6 +20,7 @@ import { calmLine } from './gsCalm.js';
 import { readGsCalm } from '../net/gsWire.js';
 import { hudText } from '../systems/notify.js';
 import { setPracticeServed } from '../systems/practiceDoor.js';
+import { setDeedLayout } from '../systems/deedDoor.js';
 
 /** The fates a page gives a foe it runs (systems/revenant/revenantFate.js): a foe in one takes no blow of this player's. */
 const FATE_STATES = Object.freeze(['yielded', 'executing', 'sparing', 'leaving', 'roaring']);
@@ -120,6 +121,14 @@ export function createGsFoesHost(session, modes, { send, log = console.info }) {
   // the server counts the motion and Stealth of a room it runs, so the page counts none of them there; a Stealth
   // check by a foe the page runs, as a quest's, goes up for the server to count
   setPracticeServed(() => live && inDungeon(), () => send({ t: 'sneak' }));
+  // a pocket picked off a layout foe the server runs is the server's to roll, by the foe's place (deedDoor.js)
+  setDeedLayout((foe) => {
+    const all = modes?.dungeonCtx?.foes;
+    if (!live || !inDungeon() || !Array.isArray(all) || foe?._ownFrom != null || foe?.companion != null) return null;
+    if (Number.isInteger(foe?._surI)) return foe._surI;
+    const i = all.indexOf(foe);
+    return i >= 0 && i < Math.min(layout, modes.dungeonCtx?._layoutFoes ?? layout) ? i : null;
+  });
 
   if (typeof modes?.setDungeonAuthority === 'function') {
     const own = modes.setDungeonAuthority.bind(modes);

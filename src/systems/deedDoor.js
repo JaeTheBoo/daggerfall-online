@@ -26,6 +26,25 @@ export function setDeedDoor(d) {
 /** Whether the game server runs the room the page stands in, so it rolls and counts these acts. */
 export const deedServed = () => !!door?.live?.();
 
+/** @type {((foe: any) => number | null) | null} the dungeon foes host's word for a layout foe the server runs */
+let layoutOf = null;
+/** The dungeon foes host's namer of a layout foe the server runs (scenes/gsFoesHost.js): its place, or null. */
+export function setDeedLayout(/** @type {((foe: any) => number | null) | null} */ fn) {
+  layoutOf = fn;
+}
+
+/**
+ * The server's name for `foe`, as a served blow names it: a rest's encounter or a held foe by the room's number
+ * (`xs`), a layout foe by its place; null for a foe the server does not hold. @param {any} foe
+ * @returns {{ i: number, xs: boolean } | null}
+ */
+export function deedFoeOf(foe) {
+  const held = foe?._encId ?? foe?._gs;
+  if (Number.isInteger(held)) return { i: held, xs: true };
+  const i = layoutOf?.(foe);
+  return Number.isInteger(i) && /** @type {number} */ (i) >= 0 ? { i: /** @type {number} */ (i), xs: false } : null;
+}
+
 /** A person's mark, the same each time the page names them: their talk seed and the page's own count. @param {any} person */
 export function markOf(person) {
   if (!person || typeof person !== 'object') return deedMarkOf(`p.${++told}`);

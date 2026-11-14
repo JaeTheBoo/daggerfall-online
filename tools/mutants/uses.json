@@ -204,9 +204,30 @@
   },
   {
     "name": "US-held-foe-unnamed",
+    "file": "src/systems/deedDoor.js",
+    "old": "  const held = foe?._encId ?? foe?._gs;",
+    "new": "  const held = foe?._gs;",
+    "tests": ["test/net/gsdeedlaw.test.js"]
+  },
+  {
+    "name": "US-layout-foe-unnamed",
     "file": "src/player/mobileEnemyActivate.js",
-    "old": "  const held = foe._encId ?? foe._gs;",
-    "new": "  const held = foe._gs;",
+    "old": "  const named = deedServed() ? deedFoeOf(foe) : null;",
+    "new": "  const named = deedServed() && Number.isInteger(foe._gs) ? deedFoeOf(foe) : null;",
+    "tests": ["test/net/gsdeedlaw.test.js"]
+  },
+  {
+    "name": "US-layout-past-its-count",
+    "file": "src/scenes/gsFoesHost.js",
+    "old": "    return i >= 0 && i < Math.min(layout, modes.dungeonCtx?._layoutFoes ?? layout) ? i : null;",
+    "new": "    return i >= 0 ? i : null;",
+    "tests": ["test/net/gsdeedlaw.test.js"]
+  },
+  {
+    "name": "US-layout-names-a-companion",
+    "file": "src/scenes/gsFoesHost.js",
+    "old": "foe?._ownFrom != null || foe?.companion != null) return null;",
+    "new": "foe?._ownFrom != null) return null;",
     "tests": ["test/net/gsdeedlaw.test.js"]
   }
 ]

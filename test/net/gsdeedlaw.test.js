@@ -6,7 +6,7 @@ import '../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readGsDeed, readGsDeedAnswer, deedMarkOf, DEED_ANSWER_MS } from '../../src/net/gsDeedLaw.js';
-import { setDeedDoor, deedServed, tellDeed, askPocket, deedHeard, markOf } from '../../src/systems/deedDoor.js';
+import { setDeedDoor, deedServed, tellDeed, askPocket, deedHeard, markOf, setDeedLayout, deedFoeOf } from '../../src/systems/deedDoor.js';
 import { pickpocket } from '../../src/systems/talk/talk.js';
 import { PICKPOCKET_DISTANCE } from '../../src/player/activate.js';
 import { PICKPOCKET_REACH_M, seatDeed, pickPocket } from '../../game-server/src/seatDeeds.js';
@@ -15,6 +15,7 @@ import { SKILLS } from '../../src/systems/skills.js';
 /** A class foe: a thief's mark (enemyBasics.js, 128 and up are classes). */
 const BARD = 129;
 import { activateMobileEnemy } from '../../src/player/mobileEnemyActivate.js';
+import { createGsFoesHost } from '../../src/scenes/gsFoesHost.js';
 
 test('deed law: each kind reads as the server takes it, and a malformed frame is refused (mutants: a tone outside the two; a foe\'s number not whole)', () => {
   assert.deepEqual(readGsDeed({ t: 'deed', k: 'pp', q: 3, m: 'p7.1' }), { k: 'pp', q: 3, m: 'p7.1' });
@@ -102,6 +103,11 @@ test('the server\'s deeds: each act counted once in its unit, a front door in th
   const asked = [1, 2, 3, 3].map((i) => pickPocket(room, seat, { i, xs: true }));
   assert.deepEqual(asked, [null, null, { ok: true, g: 0 }, null]);
   assert.equal(held(SKILLS.Pickpocket), 2, 'the person\'s and the foe\'s');
+  // a dungeon's layout foe by its place, as the server holds it
+  room.foes.foes = [foe(0, 1), foe(BARD, 1)];
+  dice = [0, 0];
+  assert.deepEqual([0, 1].map((i) => pickPocket(room, seat, { i, xs: false })), [null, { ok: true, g: 0 }]);
+  assert.equal(held(SKILLS.Pickpocket), 3, 'and the layout foe\'s');
 });
 
 test('a held class foe\'s pocket, served, is asked of the server by the room\'s number, and its roll is what the player sees (mutants: the encounter\'s number not read)', async () => {
@@ -121,8 +127,32 @@ test('a held class foe\'s pocket, served, is asked of the server by the room\'s 
     await new Promise((r) => setImmediate(r));
     assert.equal(said.length, 1);
     assert.equal(player.goldPieces, 2, 'the server\'s gold, and none of the page\'s');
+    // a layout foe of a served dungeon, by the place the dungeon foes host names
+    const laid = { entity: { isClass: true, level: 3 }, ai: { isHostile: true } };
+    setDeedLayout((f) => (f === laid ? 7 : null));
+    assert.equal(activateMobileEnemy(laid, 1, 'steal', player, { hud: (m) => said.push(m), modal: (m) => said.push(m), rolls: dice }), true);
+    assert.deepEqual([sent.at(-1)?.i, sent.at(-1)?.xs], [7, undefined]);
+    assert.deepEqual(deedFoeOf({ _gs: 2 }), { i: 2, xs: true });
+    assert.equal(deedFoeOf({}), null, 'a foe the server does not hold is the page\'s');
   } finally {
     setDeedDoor(null);
+    setDeedLayout(null);
+  }
+});
+
+test('the dungeon foes host names a layout foe the server runs by its place, and no other (mutants: the layout\'s count not read; a companion named)', () => {
+  const foes = [{ i: 'a' }, { companion: 1 }, { i: 'quest' }, { _surI: 9 }];
+  const modes = { mode: 'dungeon', dungeonCtx: { foes, _layoutFoes: 2 }, applyDungeonFoes: () => true };
+  const host = createGsFoesHost({}, modes, { send: () => true, log: () => {} });
+  try {
+    assert.equal(deedFoeOf(foes[0]), null, 'not before the server runs the room');
+    host.welcome(true);
+    host.apply({ lc: 2, f: [] });
+    assert.deepEqual(foes.map((f) => deedFoeOf(f)?.i ?? null), [0, null, null, 9]);
+    modes.mode = 'interior';
+    assert.equal(deedFoeOf(foes[0]), null, 'and only in the dungeon');
+  } finally {
+    setDeedLayout(null);
   }
 });
 
