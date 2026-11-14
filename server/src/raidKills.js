@@ -4,7 +4,7 @@
 // cell keeps under that key: the day rolls one. Under `server` the kill is the ledger's credit: its count, its
 // killer's deaths, the strike of everyone the server saw strike the raider, and the cleanse at the target. Under
 // `log` it is counted beside the page's credit and the two are compared.
-import { raidLedgerId, foldRaidKill, raidCleansed, raidLedgerState } from '../../src/net/raid/raidLaw.js';
+import { raidLedgerId, foldRaidKill, raidCleansed, raidLedgerState, raidPartyKind, raidDeathCounts } from '../../src/net/raid/raidLaw.js';
 import { eventKillFresh, eventTally, eventDisagreement } from '../../src/net/eventKillLaw.js';
 import { RAID_LEDGER_PREFIX, worldRoom } from './relay.js';
 
@@ -30,6 +30,13 @@ export function raidKillsCompared(led, now) {
   if (line) console.log(`[event kills] raid ${led.key}: ${line}`);
 }
 
+/** Under `log`: one of the party's deaths counted beside the page's credit, by the count's own rule. @param {any} led */
+function logDeath(led) {
+  const sk = eventTally(led);
+  sk.fd = (sk.fd ?? 0) + 1;
+  if (raidDeathCounts(led, sk.fd)) sk.n++;
+}
+
 /**
  * The kills of one batch that fell in `cell`, each once a ledger. Answers how many were taken.
  * @param {any} room the cell's Room (index.js) @param {string} cell @param {string} producer @param {any[]} kills
@@ -47,7 +54,7 @@ export async function raidKills(room, cell, producer, kills, mode, now) {
         if (kill.e !== key || !eventKillFresh(led, producer, kill)) continue;
         fresh++;
         if (mode === 'server') credited += foldRaidKill(led, kill).credited;
-        else if (eventTally(led).n < led.tg) eventTally(led).n++;
+        else if (eventTally(led).n < led.tg && raidPartyKind(led.ty, kill.t)) logDeath(led);
       }
       if (!fresh) continue;
       taken += fresh;
@@ -55,9 +62,10 @@ export async function raidKills(room, cell, producer, kills, mode, now) {
         await room._raidClean(led, now);
         continue;
       }
+      // compared before it is kept, so a wake neither forgets a place that differs nor logs it again
+      if (mode === 'log') raidKillsCompared(led, now);
       await room._raidSave(led, now);
       if (credited > 0) room._raidFan(raidLedgerState(led));
-      if (mode === 'log') raidKillsCompared(led, now);
     }
   }
   return taken;

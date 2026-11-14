@@ -10,8 +10,9 @@ import { ownEventValid, applyOwn } from '../../src/net/realm/ownedFields.js';
 import { gsEvValid } from '../../src/net/gsEvLaw.js';
 import { readGsStand } from '../../src/net/gsWire.js';
 import { newStaffLedger, foldStaffWord, foldStaffKill, staffKillPart, staffWordUnderServer, staffEventKey, staffEventEarned, STAFF_EVENT_EARN_KILLS } from '../../src/net/staffEvent/staffEventLaw.js';
-import { newRaidLedger, foldRaidWord, foldRaidKill, raidWordUnderServer, raidCleansed, raidEarned, RAID_KEY_RE } from '../../src/net/raid/raidLaw.js';
-import { STAFF_PACK_CAP_MAX, MAX_RAID_ENEMIES } from '../../src/systems/raidingParties.js';
+import { newRaidLedger, foldRaidWord, foldRaidKill, raidWordUnderServer, raidCleansed, raidEarned, raidPartyKind, raidKindOfTuple, RAID_KEY_RE, RAID_PARTY_KINDS, RAID_TYPES, RAID_DEFEND_KILLS_X } from '../../src/net/raid/raidLaw.js';
+import { STAFF_PACK_CAP_MAX, MAX_RAID_ENEMIES, chooseRaider } from '../../src/systems/raidingParties.js';
+import { raidLeaderOf, raidKindOf, RAID_BANNER_KILLS_X } from '../../src/systems/raidKinds.js';
 import { RELAY_CFG_VARS, RELAY_CFG_KEY_MIN, relayCfgValue } from '../../src/net/relayCfg.js';
 
 const CI = `r${'0a'.repeat(10)}`;
@@ -126,6 +127,33 @@ test('staff event under the server: a monster’s death is on the meter and its 
   assert.equal(foldStaffKill(led, { ...EV, n: 99 }, pack(), 2700).credited, 0);
 });
 
+test('raid under the server: a party’s kinds are the ones its page stands, its leader with them', () => {
+  for (let ty = 0; ty < RAID_TYPES; ty++) {
+    const stood = new Set([0, 0.55, 0.85, 0.99].map((x) => chooseRaider(ty, () => x)));
+    stood.add(raidLeaderOf(ty));
+    assert.deepEqual([...stood].sort((a, b) => a - b), [...RAID_PARTY_KINDS[ty]].sort((a, b) => a - b), `party ${ty}`);
+    for (const t of stood) assert.ok(raidPartyKind(ty, t));
+  }
+  assert.equal(raidPartyKind(3, 7), false, 'no such party');
+});
+
+test('raid under the server: a Standard’s raid counts every third death, as its pages do, and its kind is the one the pages read', () => {
+  const T = 1_760_000_000_000;
+  const tuple = (st) => ({ key: '3:7:600', st, tg: 2, ty: 2, px: 100, py: 200 });
+  let st = 864000;
+  while (raidKindOfTuple('3:7:600', st, 2, 2) !== 'defend') st++;
+  assert.equal(raidKindOf({ key: '3:7:600', startMinute: st, attackAmount: 2, type: 2 }), 'defend', 'the page reads the same kind');
+  assert.equal(RAID_BANNER_KILLS_X, RAID_DEFEND_KILLS_X);
+  const led = newRaidLedger(tuple(st), T, 'acctA');
+  const got = [];
+  for (let k = 0; k < 7; k++) got.push(foldRaidKill(led, { a: 'acctA', w: [], t: 7 }).credited);
+  assert.deepEqual(got, [0, 0, 1, 0, 0, 1, 0], 'every third, to the target');
+  assert.deepEqual([led.n, led.a.acctA.n, led.a.acctA.s], [2, 2, 1], 'and every death a strike');
+  while (raidKindOfTuple('3:7:600', st, 2, 2) === 'defend') st++;
+  const plain = newRaidLedger(tuple(st), T, 'acctA');
+  assert.deepEqual([0, 1].map(() => foldRaidKill(plain, { a: 'acctA', w: [], t: 7 }).credited), [1, 1], 'any other kind counts each');
+});
+
 test('raid under the server: a raider’s death is on the count, its strikers struck, the cleanse is at the target, and a word credits nothing', () => {
   const T = 1_760_000_000_000;
   const led = newRaidLedger({ key: '3:7:600', st: 864587, tg: 3, ty: 2, px: 100, py: 200 }, T, 'acctA');
@@ -133,15 +161,17 @@ test('raid under the server: a raider’s death is on the count, its strikers st
   assert.deepEqual([w.n, w.s], [0, 0]);
   assert.deepEqual(foldRaidWord(led, 'acctA', 'Ann', w, T + 1000), { credited: 0, known: true });
   assert.equal(led.a.acctA.s, 0, 'a strike is the server’s to see');
-  assert.deepEqual(foldRaidKill(led, { a: 'acctA', w: ['acctB'] }), { credited: 1 });
+  const ORC = 7;
+  assert.deepEqual(foldRaidKill(led, { a: 'acctA', w: ['acctB'], t: ORC }), { credited: 1 });
   assert.deepEqual([led.n, led.a.acctA.n, led.a.acctA.s, led.a.acctB.s, led.a.acctB.n, led.a.acctB.last], [1, 1, 1, 1, 0, 0]);
-  assert.deepEqual(foldRaidKill(led, { a: 'acctC', w: [], nb: 1 }), { credited: 1 });
+  assert.deepEqual(foldRaidKill(led, { a: 'acctA', w: [], t: 145 }), { credited: 0 }, 'a knight is no orc of this party');
+  assert.deepEqual(foldRaidKill(led, { a: 'acctC', w: [], t: 24, nb: 1 }), { credited: 1 }, 'its warlord is');
   assert.equal(led.a.acctC, undefined, 'a death no blow gave names nobody');
   assert.deepEqual(raidEarned(led, T + 2500).map(([a]) => a), ['acctA'], 'one who struck and never said it stands in the town has not earned');
-  assert.deepEqual(foldRaidKill(led, { a: 'acctA', w: [] }), { credited: 1 });
+  assert.deepEqual(foldRaidKill(led, { a: 'acctA', w: [], t: ORC }), { credited: 1 });
   assert.ok(raidCleansed(led));
-  assert.deepEqual(foldRaidKill(led, { a: 'acctA', w: [] }), { credited: 0 }, 'never past the target');
+  assert.deepEqual(foldRaidKill(led, { a: 'acctA', w: [], t: ORC }), { credited: 0 }, 'never past the target');
   led.cl = { at: T + 3000, top: [], n: 1 };
-  assert.deepEqual(foldRaidKill(led, { a: 'acctD', w: [] }), { credited: 0 });
+  assert.deepEqual(foldRaidKill(led, { a: 'acctD', w: [], t: ORC }), { credited: 0 });
   assert.equal(led.a.acctD, undefined, 'nothing after the cleanse');
 });

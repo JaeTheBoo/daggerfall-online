@@ -23,35 +23,18 @@
 // PURE - the raid in, the plan and the words out; systems/raidingParties.js runs it. Not a DFU member, nor Kamer's:
 // Ledger A (RAID1's row, RAID5).
 import { t } from './textManager.js';
+import { RAID_KIND_ORDER, RAID_DEFEND_KILLS_X, raidKindOfTuple } from '../net/raid/raidLaw.js';
 
-/** The kinds, by the order `raidKindOf` draws them in (append only). */
-export const RAID_KIND_ORDER = Object.freeze(['classic', 'waves', 'defend', 'escort']);
+export { RAID_KIND_ORDER };
 /** A staff event's raid (systems/staffEvents.js) is its own - staff set the fight. */
 export const STAFF_KIND = 'staff';
 
-/** FNV-1a over the raid's own tuple - the same on every machine (no game data, no clock). */
-function tupleHash(parts) {
-  let h = 0x811c9dc5;
-  for (const p of parts) {
-    const s = String(p);
-    for (let i = 0; i < s.length; i++) {
-      h ^= s.charCodeAt(i);
-      h = Math.imul(h, 0x01000193) >>> 0;
-    }
-    h ^= 0x7c;
-    h = Math.imul(h, 0x01000193) >>> 0;
-  }
-  return h >>> 0;
-}
-
-/** A raid's kind - read off its key, its start, its target and its party; a staff event's is STAFF_KIND. Pure.
- *  @param {any} raid @returns {string} */
+/** A raid's kind - read off its key, its start, its target and its party, as the relay reads it; a staff event's is
+ *  STAFF_KIND. Pure. @param {any} raid @returns {string} */
 export function raidKindOf(raid) {
   if (!raid || raid.staff) return STAFF_KIND;
   const key = raid.key ?? `${raid.regionIndex}:${raid.locationIndex}:${raid.startDay}`;
-  return RAID_KIND_ORDER[
-    tupleHash(['raid-kind', key, raid.startMinute, raid.attackAmount, raid.type]) % RAID_KIND_ORDER.length
-  ];
+  return raidKindOfTuple(key, raid.startMinute, raid.attackAmount, raid.type);
 }
 
 // ── the assault ─────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -127,7 +110,7 @@ export const RAID_DEFEND_PACK_GAP_S = 4;
 /** RAID-BANNER (2026-10-31: "number ok kills needed need to go up 2-3 times"): a Standard's raid needs this many deaths
  *  for each the town's count holds - each machine says a third of its deaths, so the relay's target (15-25, the day's
  *  roll) stands for 45-75 and nothing at the relay moves. The board and the map show the deaths. */
-export const RAID_BANNER_KILLS_X = 3;
+export const RAID_BANNER_KILLS_X = RAID_DEFEND_KILLS_X;
 /** The deaths each count of a raid's stands for (its kind as the raid's runtime has read it). @param {any} raid */
 export const raidKillsX = (raid) => (raid?.kind === 'defend' ? RAID_BANNER_KILLS_X : 1);
 export const RAID_DEFEND_FROM_M = 40;
