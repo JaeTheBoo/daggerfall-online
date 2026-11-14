@@ -78,7 +78,7 @@ async function hailed(port, privateKey, account, id, room, pass = null) {
   return { ws, welcome: await welcome };
 }
 
-test('game server with the relay’s key: a seat in a cell is named by the relay id its cell’s pass vouches for; a seat that shows none plays, named nobody; another cell’s pass names nobody', async (t) => {
+test('game server with the relay’s key: a seat in a cell is named by the relay id its cell’s pass vouches for; a seat that shows none is welcomed, named nobody and out of the fight; another cell’s pass names nobody', async (t) => {
   const { privateKey, publicKey } = await keys();
   const logs = [];
   const gs = await createGameServer({ port: 0, publicKey, placeOf: () => ({ collider: new Collider(() => -Infinity) }), log: (l) => logs.push(l), passKey: KEY, setup: { reach: 'all' } });
@@ -88,11 +88,13 @@ test('game server with the relay’s key: a seat in a cell is named by the relay
   assert.equal(one.welcome?.id, 'relay0001', 'the welcome names the id the cell’s pass vouches for');
   assert.equal(gs.rooms.get(CELL).players.get('acct-one').rid, 'relay0001', 'and the seat answers to it');
   const bare = await hailed(gs.port, privateKey, 'acct-two', 'relay0002', CELL);
-  assert.equal(bare.welcome?.id, null, 'no pass: the seat plays, named nobody');
+  assert.equal(bare.welcome?.id, null, 'no pass: the seat is welcomed, named nobody');
   assert.equal(gs.rooms.get(CELL).players.get('acct-two').rid, null);
+  assert.equal(gs.rooms.get(CELL).players.get('acct-two').unserved, true, 'and stands out of the cell’s fight until a pass opens');
   const other = await hailed(gs.port, privateKey, 'acct-three', 'relay0003', CELL, await sealed('acct-three', 'relay0003', NEXT));
   assert.equal(other.welcome?.id, null, 'the next cell’s pass is not this cell’s');
-  assert.equal(logs.filter((l) => l.startsWith('pass: ')).length, 1, 'the pass refused is logged');
+  assert.equal(gs.rooms.get(CELL).players.get('acct-three').unserved, true);
+  assert.equal(logs.filter((l) => l.startsWith('pass: ') && l.includes('the relay did not seal for it')).length, 1, 'the pass refused is logged');
   for (const s of [one, bare, other]) s.ws.close();
 });
 

@@ -19,7 +19,7 @@ import { gsReachOf } from '../../src/net/gsReach.js';
 import { createSeatSource } from './character.js';
 import { seatPlayer, seatFrame, seatLeave, CLOSE_BAD_HELLO, CLOSE_BAD_FRAME } from './seats.js';
 import { createRoomPool, defaultWorkers } from './pool.js';
-import { noteLag, pingSeat } from './seatLag.js';
+import { noteLag, pingSeat, PONG_DEAD_MS } from './seatLag.js';
 import { ThreadFeel, roundTripAnswer, ROUND_TRIPS_HZ } from './seatFeel.js';
 import { take } from './bucket.js';
 import { DEFAULT_ACCOUNT_SERVICE } from '../../src/net/accountClient.js';
@@ -37,6 +37,7 @@ import { whoIdOf } from '../../src/net/wire.js';
 import { judgeFromEnv } from './actJudge.js';
 import { socketFaults } from './socketFault.js';
 import { faultLines, hearRejections, CLOSE_FAULT } from './threadFaults.js';
+import { healthAsked, answerHealth } from './health.js';
 
 export { CLOSE_BAD_HELLO, CLOSE_BAD_FRAME };
 export const DEFAULT_PORT = 8790;
@@ -91,7 +92,9 @@ export async function createGameServer({ port = DEFAULT_PORT, host = undefined, 
   // opens one seat (seatPass.js).
   const pass = await seatPassOf(passKey);
   const holder = workers > 0 ? createRoomPool({ count: workers, setup: { ...setup, enforce, foes, vitals, foeSpells, heldSwings, rise, passKey: pass ? passKey : null, spawnGrants }, log, reportMs, onGrant, onEvent }) : createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes, vitals, foeSpells, heldSwings, rise, onGrant, onEvent, passOpen: pass?.open ?? null, spawnGrants, kin: onEvent ? await kinAskerOf({ url: setup.homeUrl, secret: pass ? passKey : null, log }) : null });
-  const http = createServer((_req, res) => {
+  const http = createServer((req, res) => {
+    // this machine's own ask after its room workers (health.js); the world's is answered as any other path
+    if (healthAsked(req)) return answerHealth(holder, res);
     res.writeHead(404).end();
   });
   const wss = new WebSocketServer({ server: http, path: '/play', maxPayload: FRAME_BYTES_MAX });
@@ -136,7 +139,8 @@ export async function createGameServer({ port = DEFAULT_PORT, host = undefined, 
       if (ci && live) live.seat(ci);
       seat = holder.join({ ws, room: m.room, who: r.claims, hello: { ...m, id: id ?? undefined } });
       // The seat's round trip, which holds a foe's landing at it (windups.js).
-      if (seat) stopLag = pingSeat(ws, seat.lag, clock);
+      // a socket that answers no ping for PONG_DEAD_MS is a line that is gone: it is ended, and its seat leaves
+      if (seat) stopLag = pingSeat(ws, seat.lag, clock, undefined, undefined, () => log(`lag: ${named} answered no ping for ${PONG_DEAD_MS / 1000} s, so its socket was ended`));
       return undefined;
     };
 

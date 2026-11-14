@@ -7,6 +7,7 @@ import { WebSocket } from 'ws';
 import { existsSync } from 'node:fs';
 import { recordStats, CLAIM_ALLOWANCE } from '../../game-server/src/character.js';
 import { holdUnread, unreadStats, STOCK_MOTOR, UNREAD_ASKS_MS } from '../../game-server/src/seatUnread.js';
+import { openPassGate, holdUnpassed } from '../../game-server/src/seatPassGate.js';
 import { RoomVitals } from '../../game-server/src/seatVitals.js';
 import { createGameServer } from '../../game-server/src/gameServer.js';
 import { Collider } from '../../src/player/collider.js';
@@ -74,6 +75,29 @@ test('unread: out of the fight and the loot until a record is asked again and co
   assert.equal(seat.shadow.motor.stats.running, 41 + CLAIM_ALLOWANCE.running, "its body runs on the record's stats");
   assert.deepEqual(seat.sent.at(-1), { t: 'stats', stats: { ...seat.shadow.motor.stats } }, 'and its page is told');
   assert.equal(clock.due.length, 0, 'no more asks');
+});
+
+test('unread: a seat held for its record and for its pass stands in the fight only when both came, whichever comes first', async () => {
+  const rec = await record();
+  for (const recordFirst of [true, false]) {
+    const seat = unreadSeat();
+    const clock = timers();
+    seat.passOf = async (pass) => (pass === 'good' ? 'relay0001' : null);
+    openPassGate(seat, () => 0);
+    holdUnread(seat, { read: { record: null }, ci: CI, served: true, again: async () => ({ record: rec }), claim: FAST, rejoin: () => {}, later: clock.later });
+    holdUnpassed(seat, () => 0, () => {});
+    assert.equal(seat.unserved, true);
+    if (recordFirst) {
+      await clock.run();
+      assert.equal(seat.unserved, true, 'its record came: the pass holds it yet');
+      await seat.passOf('good');
+    } else {
+      await seat.passOf('good');
+      assert.equal(seat.unserved, true, 'its pass opened: the record holds it yet');
+      await clock.run();
+    }
+    assert.equal(seat.unserved, false, `in the fight (${recordFirst ? 'record' : 'pass'} first)`);
+  }
 });
 
 test('unread: a late answer of the first read ends the wait; a seat with no realm character, one that left and one past its asks wait on', async () => {

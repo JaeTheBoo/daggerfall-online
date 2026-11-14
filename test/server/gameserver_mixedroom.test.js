@@ -278,13 +278,14 @@ test('mixed room: with GS_PASS_KEY the welcome carries the relay\'s pass for eac
   assert.equal(ofType((await pair(CEMETERY, { GS_PASS_KEY: KEY })).seat, 'welcome')[0].gp, undefined, 'no game server, no pass');
   const who = { subject: 'acct-aaaa-0001', ci: null };
   const env = { ...SWITCH, GS_PASS_KEY: KEY };
-  assert.equal(await openGsPass(key, await gsPassFor(env, who, CEMETERY, 'aaaa-0001', nowS), { s: 'acct-aaaa-0001', room: CEMETERY, nowS: nowS + 86_399 }), 'aaaa-0001', 'a pass stands a day');
+  assert.equal(await openGsPass(key, await gsPassFor(env, who, CEMETERY, 'aaaa-0001', nowS), { s: 'acct-aaaa-0001', room: CEMETERY, nowS: nowS + GS_PASS_TTL_S - 1 }), 'aaaa-0001', 'a pass stands its life');
+  assert.equal(await openGsPass(key, await gsPassFor(env, who, CEMETERY, 'aaaa-0001', nowS), { s: 'acct-aaaa-0001', room: CEMETERY, nowS: nowS + GS_PASS_TTL_S }), null, 'and no longer');
   assert.equal(await gsPassFor(env, who, 'town:m9', 'aaaa-0001'), null, 'a room the game server does not take');
   assert.equal(await gsPassFor({ ...SWITCH, GS_PASS_KEY: 'not hex' }, who, CEMETERY, 'aaaa-0001'), null, 'a key that is no key');
   assert.equal(await gsPassFor(env, { ci: null }, CEMETERY, 'aaaa-0001'), null, 'no account');
 });
 
-test('mixed room: a page asks for its pass again (gp) and is sealed a fresh day for its own id, once in GS_PASS_ASK_MS, and its session takes it', async (t) => {
+test('mixed room: a page asks for its pass again (gp) and is sealed a fresh pass for its own id, once in GS_PASS_ASK_MS, and its session takes it', async (t) => {
   const KEY = 'e5'.repeat(32);
   const key = await importGsPassKey(KEY);
   const { r, seat } = await pair(CEMETERY, { ...SWITCH, GS_PASS_KEY: KEY });
@@ -296,7 +297,7 @@ test('mixed room: a page asks for its pass again (gp) and is sealed a fresh day 
   const nowS = Math.floor(base / 1000);
   assert.equal(await openGsPass(key, fresh, { s: 'acct-aaaa-0001', room: CEMETERY, nowS }), 'aaaa-0001', 'its own account, room and id');
   assert.equal(await openGsPass(key, fresh, { s: 'acct-bbbb-0002', room: CEMETERY, nowS }), null, 'no other account\'s');
-  assert.ok(gsPassExpiry(fresh) >= nowS + GS_PASS_TTL_S, 'a day from the ask');
+  assert.ok(gsPassExpiry(fresh) >= nowS + GS_PASS_TTL_S, 'a pass’s life from the ask');
   const junk = () => r.room._meterOf(seat).junk ?? 0;
   const struck = junk();
   await r.raw(seat, '{"t":"gp"}');

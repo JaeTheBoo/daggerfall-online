@@ -25,8 +25,9 @@ async function staged(t, opts = {}) {
   t.after(() => stage.close());
   return stage;
 }
-/** Each kind of seat the realm has: one the relay's pass names, and one it names nobody. */
-const SEATS = [['named', true], ['named nobody', false]];
+/** The seat that fights: one the relay's pass names. One it names nobody stands out of the fight until a pass opens
+ *  (seatPassGate.js), so it has no foe, blow or body of its own to try here. */
+const SEATS = [['named', true]];
 const lines = (stage) => stage.lines.map((l) => l.line).join('\n');
 /** The server's own copy of a foe a bot holds. */
 const theirsOf = (stage, h) => stage.serverFoe(CELL, h.key);

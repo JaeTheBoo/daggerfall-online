@@ -458,7 +458,7 @@
   {
     "name": "GSSHEET-7-a-record-leaves-it-out",
     "file": "game-server/src/seatUnread.js",
-    "old": "    seat.unserved = false;\n    rejoin();",
+    "old": "    seat.unserved = !!seat.unpassed;\n    rejoin();",
     "new": "    rejoin();",
     "tests": [
       "test/server/gameserver_unread.test.js"

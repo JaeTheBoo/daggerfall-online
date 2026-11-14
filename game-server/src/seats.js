@@ -24,6 +24,7 @@ import { mintSeatNonce } from '../../src/net/realm/ownSeats.js';
 import { picksOf, pickCount } from './seatPicks.js';
 import { welcomeFailed } from './threadFaults.js';
 import { answerOut } from './seatOut.js';
+import { openPassGate, holdUnpassed } from './seatPassGate.js';
 
 export const CLOSE_BAD_HELLO = 4001;
 export const CLOSE_BAD_FRAME = 4002;
@@ -64,6 +65,8 @@ export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, lo
       }
     : conn.send;
   const seat = { account: who.s, name: who.n, staff: isStaff(who.g), send, close: conn.close, shadow: null, roomKey, left: false, rid: whoIdOf(hello), sheet: null, arms: who.wa ?? null, ci: who.rc === 1 ? (who.ci ?? null) : null, signedLevel: sheetLevel(who), log, feel: own, passOf: passOpen ? (pass) => passOpen(pass, who, roomKey) : null, idAsked: 0, nonce: mintSeatNonce() };
+  // with the relay's key the seat is in the fight only once a pass for this room opens (seatPassGate.js)
+  openPassGate(seat, clock);
   // What the seat's character does that the server sees goes to its home, when the table sends events.
   openSeatEvents(seat, rooms.onEvent, rooms.carries);
   const room = rooms.join(roomKey, seat);
@@ -135,6 +138,7 @@ export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, lo
     const ci = who.rc === 1 ? (who.ci ?? null) : null;
     const rejoin = () => room.foes?.vitals?.join(seat, { vt: hello.vt === 1, signed: sheetLevel(who) }, clock());
     if (seatOf) holdUnread(seat, { read, ci, served, again: () => seatOf(hello.tok, ci, home, seat.nonce, who.s), claim: readStats(hello.stats), rejoin, log });
+    holdUnpassed(seat, clock, log);
     // The marks of the files this room was built from: a page whose copies differ says so (`gfx`, below).
     const marks = fileMarksOf(level?.arena2);
     if (marks?.length) seat.send({ t: 'files', gf: marks });

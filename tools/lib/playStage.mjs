@@ -18,8 +18,8 @@ import { colliderOfPlace } from '../../game-server/src/places.js';
 import { recordStats, wearSky } from '../../game-server/src/character.js';
 import { firmamentLayer } from '../../src/systems/firmamentPowers.js';
 import { magicFiles } from '../../game-server/src/magicFiles.js';
-import { mintToken, importPublicKeyB64 } from '../../src/net/identityToken.js';
-import { importGsPassKey, sealGsPass } from '../../src/net/gsPass.js';
+import { mintToken, importPublicKeyB64, MAX_TTL_S } from '../../src/net/identityToken.js';
+import { importGsPassKey, sealGsPass, GS_PASS_TTL_S } from '../../src/net/gsPass.js';
 import { snapshotPlayer } from '../../src/systems/save/save.js';
 import { playerEntity } from '../../src/characters/playerEntity.js';
 import { motorStats } from '../../src/scenes/shared.js';
@@ -147,6 +147,8 @@ class Link {
       this.ws.once('error', reject);
     });
     this.ws.on('message', (data) => this.inbox.push({ at: clock.now, f: JSON.parse(String(data)) }));
+    // each ping is answered by a pong that names no ping, so the line is live (seatLag.js PONG_DEAD_MS) and measures nothing
+    this.ws.on('ping', () => this.live && this.ws.pong('stage'));
     this.ws.on('pong', (data) => {
       const tag = String(data);
       this.waits.get(tag)?.();
@@ -206,7 +208,9 @@ class Link {
 /**
  * Opens a stage. `heldSwings` and `foeSpells` are the server's settings; movement is corrected and health enforced,
  * as on the beta. `seed` seeds every roll of the process while the stage stands, so a run goes the same way twice.
- * @param {{ arena2: string, heldSwings?: string, foeSpells?: string, seed?: number, files?: any }} opts
+ * With `passKey` (GS_PASS_KEY's hex) the server holds the relay's key, and each bot's hello shows the pass its relay
+ * would seal, unless the bot's `passes` is false.
+ * @param {{ arena2: string, heldSwings?: string, foeSpells?: string, seed?: number, files?: any, passKey?: string|null }} opts
  */
 export async function openStage({ arena2, heldSwings = 'server', foeSpells = 'server', seed = 7, files = loadGameFiles(arena2), passKey = null }) {
   // with the relay's key the server names a seat only by the relay's pass, as the realm's does: the stage seals
@@ -275,7 +279,7 @@ export async function openStage({ arena2, heldSwings = 'server', foeSpells = 'se
      * dungeon's way in, on its own copy of the walls; in a cell at `home`, on flat ground. `lag` is its socket's
      * lag each way in milliseconds.
      */
-    async enter({ name, room, character = {}, home = CELL_HOME, lag = {}, named = true }) {
+    async enter({ name, room, character = {}, home = CELL_HOME, lag = {}, named = true, passes = true }) {
       const k = ++n;
       const account = `acct-play-${k}`;
       const ci = `r${String(k).padStart(20, '0')}`;
@@ -302,6 +306,8 @@ export async function openStage({ arena2, heldSwings = 'server', foeSpells = 'se
       bot.named = named;
       bot.level = level;
       bot.lag = { up: lag.up ?? 0, down: lag.down ?? 0 };
+      // false: its hello shows no pass, as a hello that beat its relay's welcome, or a page the relay never let in
+      bot.passes = passes;
       if (cell && cellRoomOfWire(home[0] * UNITS_PER_M, home[2] * UNITS_PER_M) !== room) throw new Error(`${home} is not in ${room}`);
       bot.motor.spawn(start[0], start[1], start[2]);
       // `renown`: the character's Renown as its token signs it, which opens its own bonus on a body
@@ -318,8 +324,8 @@ export async function openStage({ arena2, heldSwings = 'server', foeSpells = 'se
     async knock(bot, room = bot.room) {
       // under the pass reader a token opens one seat, and two minted in one second are one token: each lasts a
       // second less than the last, so a bot that joins again shows a new one
-      const tok = await mintToken(bot.who, keys.privateKey, { subtle, nowS: Math.floor(Date.now() / 1000), ...(sealer ? { ttlS: 300 - (mints++ % 200) } : {}) });
-      bot.pass = sealer && bot.named ? await sealGsPass(sealer, { s: bot.account, ci: bot.ci, room, id: bot.rid, e: Math.floor(Date.now() / 1000) + 3600 }) : null;
+      const tok = await mintToken(bot.who, keys.privateKey, { subtle, nowS: Math.floor(Date.now() / 1000), ...(sealer ? { ttlS: MAX_TTL_S - (mints++ % 200) } : {}) });
+      bot.pass = sealer && bot.named && bot.passes !== false ? await stage.passFor(bot, room) : null;
       const link = new Link(url, clock, bot.lag);
       bot.link = link;
       bot.open = false;
@@ -470,6 +476,9 @@ export async function openStage({ arena2, heldSwings = 'server', foeSpells = 'se
     /** A breach the scenario itself found. */
     flag,
 
+    /** The pass the relay seals for the bot's id in `room`, under the stage's key. */
+    passFor: async (bot, room = bot.room) => sealGsPass(/** @type {CryptoKey} */ (sealer), { s: bot.account, ci: bot.ci, room, id: bot.rid, e: Math.floor(Date.now() / 1000) + GS_PASS_TTL_S }),
+
     /**
      * The scenario's end: what each bot is owed and never heard, and each line of the server's log that names a
      * bot and says it was refused, put out of the fight, past its record, ahead of its body, or that something
@@ -515,6 +524,8 @@ export async function openStage({ arena2, heldSwings = 'server', foeSpells = 'se
     if (room.startsWith('interior:')) {
       const level = await interiorLevel(files, room, ROOT, undefined, { foes: true });
       if (!level) throw new Error(`no building for ${room}`);
+      // a building past the Bay is walled on its page alone: the bot stands on a plain floor, as in a cell
+      if (!level.interior) return { level, ground: { collider: flatGround() }, turn: null, start: [0, 0, 0] };
       return { level, ground: { collider: level.collider, waterSurfaceYAt: null, actions: level.actions }, turn: level.interior.turn, start: Array.from(level.enter[0]) };
     }
     const level = dungeonLevel(files, room, undefined, { reach: 'all' });

@@ -53,6 +53,8 @@ export function onLocationGround(maps, body) {
  * @param {any} level the room's level @param {any} seat @param {{ wild?: boolean }} ask @param {number} wallMs
  */
 export function wildsTermsOf(level, seat, ask, wallMs) {
+  // a building with no walls (interiors.js openBuilding) is no wilderness, whatever its page says
+  if (level?.location?.building) return null;
   const body = level?.field && seat?.shadow?.anchored ? seat.shadow.motor?.pos : null;
   if (!body) return null;
   const ground = onLocationGround(level.maps, body);

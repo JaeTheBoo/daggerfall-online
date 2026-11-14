@@ -21,6 +21,8 @@ export const LEAVE = 3;
 export const LAG = 4;
 export const REREAD = 5;
 export const PUPIL_LOST = 6;
+/** The stop's ask: the worker reads every entry before it, then hands back its whole turn and says it is drained. */
+export const DRAIN = 7;
 /** A worker-to-main entry with this code is a frame to send; any other code closes the socket. */
 export const SENT = 0;
 /** What a seat is closed with when its worker dies: the standard "service restart", which the client retries. */
@@ -44,6 +46,11 @@ export const LOG_LINES_PER_S = 50;
 export const CARRY_WAIT_MS = 2000;
 /** The frames a waiting join holds at most; past them its frames are dropped. */
 export const HELD_FRAMES_MAX = 256;
+/**
+ * How long a stop waits for each worker to drain: its seats' last leaves, and the uses, grants and keeps they owe the
+ * feeds. A worker answers within a turn of its loop; one stuck past this is ended as it stands.
+ */
+export const DRAIN_WAIT_MS = 3000;
 
 const WORKER = new URL('./roomWorker.js', import.meta.url);
 const DELAY_RESOLUTION_MS = 10;
@@ -69,7 +76,7 @@ export const defaultWorkers = (threads = availableParallelism()) => Math.max(1, 
  * seat left off: a join waits until the worker of its character's last seat hands them back, at most `carryWaitMs`.
  * `start` makes a worker of its data.
  */
-export function createRoomPool({ count, setup = {}, log = console.log, reportMs = REPORT_MS, onGrant = null, onEvent = null, carryWaitMs = CARRY_WAIT_MS, start = (/** @type {any} */ workerData) => new Worker(WORKER, { workerData }) }) {
+export function createRoomPool({ count, setup = {}, log = console.log, reportMs = REPORT_MS, onGrant = null, onEvent = null, carryWaitMs = CARRY_WAIT_MS, drainMs = DRAIN_WAIT_MS, start = (/** @type {any} */ workerData) => new Worker(WORKER, { workerData }) }) {
   const slots = Array.from({ length: count }, (_, index) => ({ index, worker: null, queue: [], seats: new Set(), bornAt: 0, wait: 0, timer: null, handed: new Set(), carried: new Map() }));
   const kept = new KeptRooms();
   /** @type {Map<number, { ws: any, slot: any, key: string | null }>} */
@@ -169,7 +176,7 @@ export function createRoomPool({ count, setup = {}, log = console.log, reportMs 
     if (!c.out.size) handOn(key, c);
   };
 
-  const answer = ({ q, logs, keeps, grants, evs, carries: given }, slot) => {
+  const answer = ({ q, logs, keeps, grants, evs, carries: given, drained }, slot) => {
     for (const [key, room] of keeps ?? []) {
       kept.put(key, room);
       slot.handed.delete(key);
@@ -187,6 +194,22 @@ export function createRoomPool({ count, setup = {}, log = console.log, reportMs 
     for (const line of logs) log(line);
     if (grants && onGrant) for (const grant of grants) onGrant(grant);
     if (evs && onEvent) for (const ev of evs) onEvent(ev);
+    if (drained) slot.onDrained?.();
+  };
+
+  /** Worker `slot` has read every entry posted to it and handed back its turn, or `drainMs` went by. */
+  const drain = (slot) => {
+    if (!slot.worker) return null;
+    slot.queue.push(DRAIN, 0, null);
+    slot.worker.postMessage(slot.queue);
+    slot.queue = [];
+    return new Promise((resolve) => {
+      const timer = setTimeout(resolve, drainMs);
+      slot.onDrained = () => {
+        clearTimeout(timer);
+        resolve(undefined);
+      };
+    });
   };
 
   const lost = (slot) => {
@@ -210,7 +233,12 @@ export function createRoomPool({ count, setup = {}, log = console.log, reportMs 
     slot.worker = worker;
     slot.bornAt = performance.now();
     slot.handed.clear();
-    worker.on('message', (m) => answer(m, slot));
+    // a worker is up once its loop stands and it has said so (roomWorker.js), not as soon as it is made
+    slot.heard = false;
+    worker.on('message', (m) => {
+      slot.heard = true;
+      answer(m, slot);
+    });
     worker.on('error', (e) => log(`worker ${slot.index}: ${e?.stack ?? e}`));
     worker.on('exit', (code) => {
       if (slot.worker !== worker) return;
@@ -292,16 +320,20 @@ export function createRoomPool({ count, setup = {}, log = console.log, reportMs 
     },
     /** The carries this thread keeps for a character (carryKeyOf), as its last seat's worker handed them back. */
     carryOf: (/** @type {string} */ key) => carries.get(key)?.data ?? null,
+    /** How many room workers stand and have been heard from since they started, of how many (health.js). */
+    health: () => ({ up: slots.filter((s) => s.worker && s.heard).length, of: count }),
     /** The live workers, a slot each (null while one is starting again). */
     get workers() {
       return slots.map((s) => s.worker);
     },
-    close() {
+    async close() {
       closing = true;
       clearInterval(report);
       delay.disable();
       for (const slot of slots) clearTimeout(slot.timer);
       for (const c of carries.values()) clearTimeout(c.timer);
+      // the seats' last leaves go now, and what they owe the feeds comes back, before any worker is ended
+      await Promise.all(slots.map(drain));
       return Promise.all(slots.map((s) => s.worker?.terminate()));
     },
   };

@@ -38,7 +38,7 @@ test('levels: a key whose size is not the one the online world builds, an unknow
   assert.equal(dungeonLevel(files, 'dungeon:m1'), null);
   const levelOf = createLevelSource(ARENA2);
   assert.equal(levelOf('town:m131233'), null);
-  assert.equal(await levelOf('interior:m1.1'), null, 'a building of no town');
+  assert.equal((await levelOf('interior:m1.1'))?.field, true, 'a building of no Bay town is a room with no walls, as one past the Bay (interiors.js openBuilding)');
   assert.ok(levelOf(CEMETERY));
 });
 

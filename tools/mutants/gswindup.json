@@ -263,7 +263,7 @@
   {
     "name": "GSWINDUP-no-ping",
     "file": "game-server/src/gameServer.js",
-    "old": "      if (seat) stopLag = pingSeat(ws, seat.lag, clock);\n",
+    "old": "      if (seat) stopLag = pingSeat(ws, seat.lag, clock, undefined, undefined, () => log(`lag: ${named} answered no ping for ${PONG_DEAD_MS / 1000} s, so its socket was ended`));\n",
     "new": "",
     "tests": [
       "test/server/gameserver_windup.test.js"

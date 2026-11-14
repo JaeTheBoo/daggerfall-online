@@ -11,13 +11,14 @@ import { levelSourceFor } from './levels.js';
 import { createSeatSource } from './character.js';
 import { seatPlayer, seatFrame, seatLeave } from './seats.js';
 import { carryJoin, carryLeave } from './seatEvents.js';
-import { JOIN, FRAME, LEAVE, LAG, REREAD, PUPIL_LOST, SENT, LOG_LINES_PER_S } from './pool.js';
+import { JOIN, FRAME, LEAVE, LAG, REREAD, PUPIL_LOST, DRAIN, SENT, LOG_LINES_PER_S } from './pool.js';
 import { rereadSeat } from './seatReread.js';
 import { noteLag } from './seatLag.js';
 import { ThreadFeel } from './seatFeel.js';
 import { seatPassOf } from './seatPass.js';
 import { kinAskerOf, pupilLost } from './seatKin.js';
 import { faultLines, hearRejections, CLOSE_FAULT } from './threadFaults.js';
+import { budgetedLog } from './logBudget.js';
 
 const { index, arena2 = null, places = null, accountUrl = null, homeUrl = null, enforce = false, foes = false, vitals = 'measure', foeSpells = 'page', heldSwings = 'page', rise = 'log', spawnGrants = null, grants = false, events = false, emptyKeepMs, reportMs, passKey = null, reach = 'bay' } = workerData;
 const clock = () => performance.now();
@@ -67,20 +68,9 @@ const say = (line) => {
   logs.push(line);
   soon();
 };
-// The main thread writes every line, and a write to a pipe holds it: an overloaded worker's flood
-// of flags would stall every worker's sockets. Past the budget a line is only counted.
-let budget = LOG_LINES_PER_S;
-let budgetAt = clock();
-let dropped = 0;
-const log = (line) => {
-  const now = clock();
-  if (now - budgetAt >= 1000) {
-    budget = LOG_LINES_PER_S;
-    budgetAt = now;
-  }
-  if (budget-- > 0) say(line);
-  else dropped++;
-};
+// Past the budget a line is only counted, but for a line that says something threw (logBudget.js).
+const budgeted = budgetedLog(say, clock, LOG_LINES_PER_S);
+const log = budgeted.log;
 
 /** What of this thread's own work threw: said once a while a kind, and the thread goes on. */
 const fault = faultLines(log, clock);
@@ -161,6 +151,12 @@ function leave(id) {
   soon();
 }
 
+/** The stop's ask: what the entries before it owe goes back at once, and the main thread is told it may end this thread. */
+function drained() {
+  flush();
+  parentPort.postMessage({ q: [], logs: [], drained: 1 });
+}
+
 const ENTRY_NAMES = { [JOIN]: 'join', [FRAME]: 'frame', [LEAVE]: 'leave', [LAG]: 'lag', [REREAD]: 'reread', [PUPIL_LOST]: 'pupil' };
 
 parentPort.on('message', (q) => {
@@ -177,6 +173,7 @@ parentPort.on('message', (q) => {
       else if (kind === LAG) noteLag(seats.get(id), q[i + 2]);
       else if (kind === REREAD) rereadSeat(seats.get(id), q[i + 2], { seatOf, clock });
       else if (kind === PUPIL_LOST) pupilLost(seats.get(id));
+      else if (kind === DRAIN) drained();
     } catch (e) {
       fault(ENTRY_NAMES[kind] ?? 'entry', `seat ${id}'s ${ENTRY_NAMES[kind] ?? 'entry'}`, e);
     }
@@ -194,12 +191,13 @@ startTicking(
     say(
       `worker ${index}: rooms ${rooms.size} seats ${seats.size} ticks ${spent.length} p50 ${ms(percentile(spent, 0.5))} ms p99 ${ms(percentile(spent, 0.99))} ms` +
         ` late p99 ${ms(percentile(late, 0.99))} ms busy ${Math.round(busy.utilization * 100)}% heap ${heapMb.toFixed(0)} MB builds waiting ${builds.waiting}` +
-        ` lines dropped ${dropped}`,
+        ` lines dropped ${budgeted.dropped()}`,
     );
-    dropped = 0;
     const felt = feel.line(`worker ${index}`, seats.values(), reportMs);
     if (felt) say(felt);
   },
   clock,
   { after: builds.after, every: reportMs },
 );
+// an empty turn tells the main thread this loop stands, so it counts the worker up (pool.js health)
+soon();

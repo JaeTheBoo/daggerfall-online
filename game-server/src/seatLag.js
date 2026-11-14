@@ -10,6 +10,12 @@ export const LAG_PING_MS = 1000;
 export const LAG_SAMPLES = 5;
 /** A pong later than this is a stalled socket's, not a measure. */
 export const LAG_MAX_MS = 2000;
+/**
+ * How long a socket may answer no ping before it is ended: twenty pings. A browser answers a ping by itself, even in a
+ * tab out of sight, so only a line that is gone stays silent this long; a slow or stalled one answers late, and any
+ * pong, late or not, counts as an answer.
+ */
+export const PONG_DEAD_MS = 20 * LAG_PING_MS;
 /** The batches a trail keeps: about 0.8 s at the client's 20 batches a second. */
 export const TRAIL_NOTES = 16;
 
@@ -50,17 +56,29 @@ export class LagMeter {
 
 /**
  * Pings `ws` now and every `every` ms, and hands each new measure of its round trip to `onLag`. A pong with no ping
- * out, or not the last one's, measures nothing. Answers the stop.
+ * out, or not the last one's, measures nothing. A socket that answers no ping for `deadMs` is ended, and `onDead` told,
+ * so a line that is gone leaves its seat. Answers the stop.
  * @param {any} ws @param {(ms: number) => void} onLag @param {() => number} clock
+ * @param {number} [every] @param {number} [deadMs] @param {(() => void)|null} [onDead]
  */
-export function pingSeat(ws, onLag, clock = () => performance.now(), every = LAG_PING_MS) {
+export function pingSeat(ws, onLag, clock = () => performance.now(), every = LAG_PING_MS, deadMs = PONG_DEAD_MS, onDead = null) {
   const meter = new LagMeter();
+  // silence is timed on the machine's own clock, as the pings go: a clock a test moves at its own pace says
+  // nothing of the line
+  let heard = performance.now();
   const onPong = (data) => {
+    heard = performance.now();
     const ms = meter.pong(Number(String(data)), clock());
     if (ms != null) onLag(ms);
   };
   const ping = () => {
-    if (ws.readyState === ws.OPEN) ws.ping(String(meter.ping(clock())));
+    if (ws.readyState !== ws.OPEN) return;
+    if (performance.now() - heard >= deadMs) {
+      onDead?.();
+      ws.terminate();
+      return;
+    }
+    ws.ping(String(meter.ping(clock())));
   };
   ws.on('pong', onPong);
   ping();

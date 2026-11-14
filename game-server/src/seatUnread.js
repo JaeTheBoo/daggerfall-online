@@ -41,6 +41,8 @@ export function holdUnread(seat, { read, ci, served, again, claim, rejoin, log =
   seat.unread = true;
   if (served) {
     seat.unserved = true;
+    // which hold this is, so another (the relay's pass, seatPassGate.js) lifts only its own
+    seat.unreadOut = true;
     log(`sheet: ${seat.name} has no record yet, so it stands out of the fight and the loot until it is read`);
   }
   const came = (/** @type {any} */ record, /** @type {boolean} */ asked) => {
@@ -62,7 +64,9 @@ export function holdUnread(seat, { read, ci, served, again, claim, rejoin, log =
     seat.unread = false;
     seat.send?.({ t: 'stats', stats });
     if (!served) return;
-    seat.unserved = false;
+    seat.unreadOut = false;
+    // a pass the relay has still to open holds it out yet
+    seat.unserved = !!seat.unpassed;
     rejoin();
     log(`sheet: ${seat.name}'s record was read after the welcome, so it is in the fight`);
   };

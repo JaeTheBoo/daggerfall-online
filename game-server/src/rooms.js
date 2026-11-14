@@ -8,7 +8,7 @@ import { SIM_TICK_MS } from '../../src/sim/index.js';
 import { tickTactics } from '../../src/ai/tacticsClock.js';
 import { tickBossClock } from '../../src/systems/bossTraits.js';
 import { foeFrameDt } from '../../src/characters/enemy/enemyMotor.js';
-import { sendUses, USES_SEND_MS } from './seatEvents.js';
+import { sendUses, seatLeft, USES_SEND_MS } from './seatEvents.js';
 import { mentorSeats } from './seatKin.js';
 import { relocked } from './seatPicks.js';
 
@@ -17,6 +17,12 @@ export const EMPTY_KEEP_MS = 60_000;
 export const CLOSE_REPLACED = 4100;
 /** The least time between two log lines for one room whose step throws: it throws each tick, and the log is shared. */
 export const ROOM_FAULT_LOG_MS = 10_000;
+/**
+ * A room whose step throws this many ticks in a row, a second's worth, is let go: its seats are closed with
+ * CLOSE_ROOM_FAILED, the standard "service restart", which their pages retry, and the next join builds it anew.
+ */
+export const ROOM_THROWS_MAX = 20;
+export const CLOSE_ROOM_FAILED = 1012;
 
 /** Dungeons and interiors, and the open world's cells where the server's reach holds all (src/net/gsReach.js). */
 export const roomAccepted = (key, reach = 'bay') => isWorldRoom(key) || (isCellRoom(key) && gsReaches(reach, 'all'));
@@ -209,6 +215,9 @@ export class RoomTable {
       try {
         if (room.emptySince !== null && nowMs - room.emptySince >= this.emptyKeepMs) this.drop(key, room);
         else room.step(nowMs);
+        // a step that went through ends a run of throws
+        const fault = this.faults.get(key);
+        if (fault) fault.run = 0;
       } catch (e) {
         this._fault(key, e, nowMs);
       }
@@ -221,11 +230,36 @@ export class RoomTable {
     // A room its drop let go keeps no count, so the table holds faults only for the rooms it holds.
     if (this.rooms.has(key)) this.faults.set(key, fault);
     fault.n++;
+    fault.run = (fault.run ?? 0) + 1;
+    const room = this.rooms.get(key);
+    if (room && fault.run >= ROOM_THROWS_MAX) return this._fail(key, room, e, nowMs);
     if (nowMs - fault.at < ROOM_FAULT_LOG_MS) return;
     const where = String(e?.stack ?? e).split('\n').slice(0, 3).join(' | ');
     this.log(`room: ${key} threw in its step (${fault.n} since it last said): ${where}`);
     fault.at = nowMs;
     fault.n = 0;
+  }
+
+  /**
+   * A room whose step threw ROOM_THROWS_MAX ticks running. Each seat's last uses and its leave go to its home now, as
+   * its leave would send them, and its socket is closed. The room is dropped, keeping what a drop keeps, so its dead
+   * stay dead and its loot taken; the next join builds it anew from its level.
+   */
+  _fail(key, room, e, nowMs) {
+    const where = String(e?.stack ?? e).split('\n').slice(0, 3).join(' | ');
+    this.log(`room: ${key} threw in its step ${ROOM_THROWS_MAX} ticks running: its ${room.players.size} seats closed, the room let go: ${where}`);
+    for (const seat of room.players.values()) {
+      try {
+        sendUses(seat, nowMs, true);
+        seatLeft(seat);
+      } catch {
+        // what the seat owed its home is lost with the room, never the other seats' closes
+      }
+      seat.left = true;
+      seat.close(CLOSE_ROOM_FAILED, 'room failed');
+    }
+    room.players.clear();
+    this.drop(key, room);
   }
 
   /**

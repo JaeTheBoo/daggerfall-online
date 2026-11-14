@@ -651,14 +651,16 @@ test('rooms: a room whose step throws is told of once a while, and the thread\'s
   const player = (account) => ({ account, name: account, send() {}, close() {} });
   table.join(CEMETERY, player('acct-1'));
   table.join(CLASS_ROOM, player('acct-2'));
+  // every other tick, so never the run of throws that lets a room go (gameserver_roomfail.test.js)
+  let n = 0;
   table.get(CEMETERY).step = () => {
-    throw new Error('a broken bow');
+    if (n++ % 2 === 0) throw new Error('a broken bow');
   };
   for (let tick = 1; tick <= 400; tick++) table.step(tick * 50);
   assert.equal(table.get(CLASS_ROOM).tick, 400, 'the other room stepped every tick');
   assert.equal(lines.length, 2, 'once at the first throw, and once ten seconds on');
   assert.match(lines[0], /^room: dungeon:m131233 threw in its step \(1 since it last said\): Error: a broken bow/);
-  assert.match(lines[1], /\(200 since it last said\)/);
+  assert.match(lines[1], /\(100 since it last said\)/);
 });
 
 test('rooms: a room whose drop throws is let go and told of, holds no fault, keeps nothing - nor the keep it was built from - and the thread\'s other rooms step on', () => {

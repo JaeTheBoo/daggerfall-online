@@ -212,8 +212,11 @@ test('game server with the relay\'s key: a hello\'s id stands only on the relay\
   assert.equal((await one.welcome).id, 'relay0001', 'the welcome names the id the pass vouches for');
   assert.equal(players().get('acct-one').rid, 'relay0001');
   const bare = await hailed(gs.port, privateKey, 'acct-two', 'relay0002');
-  assert.equal((await bare.welcome).id, null, 'no pass: the seat plays, named nobody');
+  assert.equal((await bare.welcome).id, null, 'no pass: the seat is welcomed, named nobody');
   assert.equal(players().get('acct-two').rid, null);
+  assert.equal(players().get('acct-two').unserved, true, 'and stands out of the fight and its loot until a pass opens');
+  assert.equal(players().get('acct-one').unserved, undefined, 'a seat whose hello showed its pass is in the fight');
+  assert.ok(logs.some((l) => l.startsWith('pass: acct-two in ') && l.includes('out of the fight')), 'the seat held out is logged');
   const refused = [
     await hailed(gs.port, privateKey, 'acct-three', 'relay0001', await passFor('acct-one', 'relay0001')),
     await hailed(gs.port, privateKey, 'acct-four', 'relay0004', await passFor('acct-four', 'relay0004', 'dungeon:m124')),
@@ -222,7 +225,8 @@ test('game server with the relay\'s key: a hello\'s id stands only on the relay\
   ];
   // another account's pass, another room's, another key's, another character's
   assert.deepEqual(await Promise.all(refused.map(async (s) => (await s.welcome).id)), [null, null, null, null]);
-  assert.equal(logs.filter((l) => l.startsWith('pass: ')).length, 4, 'each pass refused is logged');
+  assert.equal(logs.filter((l) => l.startsWith('pass: ') && l.includes('the relay did not seal for it')).length, 4, 'each pass refused is logged');
+  assert.deepEqual(['acct-three', 'acct-four', 'acct-five', 'acct-six'].map((s) => players().get(s).unserved), [true, true, true, true], 'and none of those seats is in the fight');
   const realm = await hailed(gs.port, privateKey, 'acct-seven', 'relay0007', await passFor('acct-seven', 'relay0007', DUNGEON, 'r0123456789abcdef0007'), { rc: 1, ci: 'r0123456789abcdef0007' });
   assert.equal((await realm.welcome).id, 'relay0007', 'a realm character\'s own pass');
   // Not even a pass the relay sealed names a seat by an id another seat answers to.
@@ -230,6 +234,7 @@ test('game server with the relay\'s key: a hello\'s id stands only on the relay\
   assert.equal((await twice.welcome).id, null);
   assert.equal(players().get('acct-one').rid, 'relay0001', 'the first keeps it');
   assert.ok(logs.some((l) => l.includes('which another seat answers to')));
+  assert.equal(players().get('acct-eight').unserved, undefined, 'a pass that opened lets its seat into the fight, named or not');
   for (const s of [one, bare, ...refused, realm, twice]) s.ws.close();
 });
 
@@ -249,8 +254,13 @@ test('game server with the relay\'s key: an id frame stands only on a pass for t
   // A hello that beat the relay's welcome is named once the pass comes up after it.
   const early = await hailed(gs.port, privateKey, 'acct-two', 'relay0002');
   assert.equal((await early.welcome).id, null);
-  assert.deepEqual(await asked(early, { t: 'id', id: 'relay0002', pass: await passFor('acct-two', 'relay0002') }, 1), { t: 'id', id: 'relay0002', ok: 1 });
-  assert.deepEqual(await asked(early, { t: 'id', id: 'relay0009', pass: await passFor('acct-two', 'relay0009') }, 2), { t: 'id', id: 'relay0002', ok: 0 }, 'nor an id another seat answers to');
+  const held = gs.rooms.get(DUNGEON).players.get('acct-two');
+  assert.equal(held.unserved, true, 'out of the fight until its pass comes up');
+  assert.deepEqual(await asked(early, { t: 'id', id: 'relay0002', pass: await passFor('acct-two', 'relay0002', 'dungeon:m124') }, 1), { t: 'id', id: null, ok: 0 }, 'another room\'s pass');
+  assert.equal(held.unserved, true, 'lets it into no fight here');
+  assert.deepEqual(await asked(early, { t: 'id', id: 'relay0002', pass: await passFor('acct-two', 'relay0002') }, 2), { t: 'id', id: 'relay0002', ok: 1 });
+  assert.equal(held.unserved, false, 'its own room\'s pass lets it in');
+  assert.deepEqual(await asked(early, { t: 'id', id: 'relay0009', pass: await passFor('acct-two', 'relay0009') }, 3), { t: 'id', id: 'relay0002', ok: 0 }, 'nor an id another seat answers to');
   one.ws.close();
   early.ws.close();
 });
@@ -275,6 +285,7 @@ test('game server with the relay\'s key: a seat its run-out pass left unnamed is
   const stretched = `${Buffer.from(JSON.stringify(['acct-one', null, DUNGEON, 'relay0001', nowS + 86_400 * 30])).toString('base64url')}.${sig}`;
   assert.notEqual(stretched.split('.')[0], body);
   assert.deepEqual(await asked({ t: 'id', id: 'relay0001', pass: stretched }, 3), refused, 'a sealed pass given a later end');
+  assert.equal(seat.unserved, true, 'none of those lets the seat into the fight');
   // The relay's answer to the page's ask, sealed from the socket's attachment as its welcome was.
   const env = { GAME_SERVER_FOES: BETA_GS, GS_PASS_KEY: PASS_KEY };
   const asks = new WeakMap();
@@ -284,6 +295,7 @@ test('game server with the relay\'s key: a seat its run-out pass left unnamed is
   assert.deepEqual([reply.early, again.t], [false, 'gp']);
   assert.deepEqual(await asked({ t: 'id', id: 'relay0001', pass: again[GS_PASS_FIELD] }, 4), { t: 'id', id: 'relay0001', ok: 1 });
   assert.equal(seat.rid, 'relay0001', 'the seat answers to its id, and its kills are its own');
+  assert.equal(seat.unserved, false, 'and it is in the fight');
   assert.deepEqual(await gsPassAgain(env, { sub: 'acct-one', ci: null, key: DUNGEON, id: 'relay0001' }, asks, socket), { early: true, frame: null }, 'an ask inside the wait is early, and sealed nothing');
   // A realm character's seat: the pass is sealed for its character, as the welcome's was.
   const REALM = 'r0123456789abcdef0007';

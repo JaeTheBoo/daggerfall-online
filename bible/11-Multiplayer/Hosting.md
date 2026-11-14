@@ -219,7 +219,26 @@ how many, who the last was, and the fault's code.
 **A seat's own work that throws ends with that seat** (`game-server/src/threadFaults.js`). A hello, a join, a
 welcome or a leave that throws closes its socket with 1011, which the page retries, and its room lets the seat go.
 A room worker goes on past one seat's entry that throws, and a tick past a step that throws. A promise nobody
-waited on is logged, not fatal. Each kind of fault is said once in 10 s with its count.
+waited on is logged, not fatal. Each kind of fault is said once in 10 s with its count. A room whose step throws
+`ROOM_THROWS_MAX` ticks running, a second's worth, is let go (`rooms.js`): each seat's last uses and its leave go
+to its home, its socket is closed with 1012, which the page retries, and the room is dropped as an empty one is,
+keeping its dead and its loot. The next join builds it anew. It is said in one line.
+
+**A worker's lines.** A room worker hands the main thread at most `LOG_LINES_PER_S`, 50 lines a second, so a flood of
+flags never stalls the sockets; past that a line is only counted, in the worker's report (`lines dropped`). A line
+that says a room, a frame, the tick or a seat's entry threw goes past that budget (`game-server/src/logBudget.js`).
+Each is said once a while where it is made, so a flood of flags never hides a fault.
+
+**Its health** (`game-server/src/health.js`). The game server answers `/health` to its own machine alone:
+`{ ok, up, of }`, its room workers up of how many, 200 once all are and 503 until then. A worker is up once its
+loop has started and said so. An ask that Caddy hands on from the world names its sender, and is answered 404, as
+any other path. After a restart `beta-stack.sh` waits up to two minutes for a 200 and prints the answer. A stack
+whose workers are not all up by then fails loudly, with exit 1.
+
+**A stop loses no seat's last word** (`gameServer.js` `close`, `pool.js` `close`). On SIGTERM the main thread closes
+every socket, then asks each room worker to drain: it reads the leaves those closes posted and hands back the uses,
+grants, keeps and lines they owe before it is ended. A worker that does not answer within `DRAIN_WAIT_MS`, 3 s, is
+ended as it stands. Then the feeds send what they hold. The beta's unit gives the stop 30 s (`TimeoutStopSec`).
 
 **The judge of the realm acts** runs on threads of its own beside the room workers, when `GS_JUDGE_KEY` is set:
 `GS_JUDGE_WORKERS` of them, 2 unless set (`Server-Character.md`, The judge).
