@@ -3644,7 +3644,10 @@
   ]
  },
  "cast": {
-  "3a14bdcde2af": []
+  "3a14bdcde2af": [
+   "casual_cloak_drape",
+   "strapless_dress_plated"
+  ]
  },
  "charm": {
   "0cc864e4da90": [
@@ -4543,7 +4546,10 @@
  },
  "crouch": {},
  "crouch_idle": {
-  "3bc6cf8d38e3": [],
+  "3bc6cf8d38e3": [
+   "casual_cloak_drape",
+   "strapless_dress_plated"
+  ],
   "b7c211ab252a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4584,7 +4590,6 @@
    "bracers",
    "brassiere",
    "breeches",
-   "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
@@ -5017,7 +5022,6 @@
    "staff_steel",
    "strapless_dress",
    "strapless_dress_drape",
-   "strapless_dress_plated",
    "straps",
    "straps_cross",
    "straps_disc",
@@ -5113,7 +5117,6 @@
    "bracers",
    "brassiere",
    "breeches",
-   "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
@@ -5546,7 +5549,6 @@
    "staff_steel",
    "strapless_dress",
    "strapless_dress_drape",
-   "strapless_dress_plated",
    "straps",
    "straps_cross",
    "straps_disc",
@@ -5600,7 +5602,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "dc5e78406fe3": []
+  "dc5e78406fe3": [
+   "casual_cloak_drape",
+   "strapless_dress_plated"
+  ]
  },
  "dance": {
   "b873871fa881": [
@@ -10324,7 +10329,6 @@
    "bracers",
    "brassiere",
    "breeches",
-   "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
@@ -10749,7 +10753,6 @@
    "slung_shield_tower_steel",
    "strapless_dress",
    "strapless_dress_drape",
-   "strapless_dress_plated",
    "straps",
    "straps_cross",
    "straps_disc",
@@ -10805,7 +10808,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9af2daff6bd5": []
+  "9af2daff6bd5": [
+   "casual_cloak_drape",
+   "strapless_dress_plated"
+  ]
  },
  "hurt_bow": {
   "a29acd541ab9": [
@@ -11223,7 +11229,6 @@
    "bracers",
    "brassiere",
    "breeches",
-   "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
@@ -11467,7 +11472,6 @@
    "staff_steel",
    "strapless_dress",
    "strapless_dress_drape",
-   "strapless_dress_plated",
    "straps",
    "straps_cross",
    "straps_disc",
@@ -11499,7 +11503,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "61c35fddce1a": []
+  "61c35fddce1a": [
+   "casual_cloak_drape",
+   "strapless_dress_plated"
+  ]
  },
  "idle": {
   "e81f46247c88": [
@@ -12754,7 +12761,10 @@
   ]
  },
  "jump": {
-  "9f690b1c6519": [],
+  "9f690b1c6519": [
+   "casual_cloak_drape",
+   "strapless_dress_plated"
+  ],
   "eb958f774ad1": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12795,7 +12805,6 @@
    "bracers",
    "brassiere",
    "breeches",
-   "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
@@ -13228,7 +13237,6 @@
    "staff_steel",
    "strapless_dress",
    "strapless_dress_drape",
-   "strapless_dress_plated",
    "straps",
    "straps_cross",
    "straps_disc",
