@@ -266,6 +266,7 @@ wiring in `src/scenes/`. A feature with one or two modules in a layer keeps them
 | `src/scenes/quest/` | Quests - the hosts' wiring. |
 | `src/scenes/starfall/` | The Starfall (`11-Multiplayer/Starfall.md`) - the hosts' wiring: the stars on a screen, their defense on the camp law, and a held star's rewards. |
 | `src/scenes/superDungeon/` | The Abyss Dungeon, the super dungeons (`11-Multiplayer/Super-Dungeons-Look.md`) - the hosts' wiring. |
+| `src/scenes/testGround/` | The Test Ground (`07-Rendering/Test-Ground.md`) - the location host's `?testground`, offline only: the course, the panel, the figures that loop the forge's sprites. |
 | `src/scenes/wagon/` | Wagons in the hosts (`06-Systems/Wagons.md`): the riders and the warden. |
 
 #### `src/systems/`

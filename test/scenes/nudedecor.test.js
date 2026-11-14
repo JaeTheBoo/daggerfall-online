@@ -229,6 +229,7 @@ const NO_PERSON = Object.freeze({
   'src/scenes/sigilBrokerPool.js': 'the Sigil broker as a mobile unit',
   'src/scenes/witchesHost.js': 'the Hearth Offerings at the homes\' doors (the festival\'s painted bowl, FESTIVAL_ARCHIVE) - never a person; the Wyrd Sisters stand with the street\'s people through drawnFlat (scenes/pixelBuild.js)',   // WITCH1
   'src/scenes/spoilsPool.js': 'a boss\'s spoils',
+  'src/scenes/testGround/testGroundFigures.js': 'the test ground\'s figures (`?testground`, offline only): forged foes and forge-dressed people on trial, the forge\'s own archives - never the table\'s flats',
   'src/scenes/treeHost.js': 'felled trees',
   'src/scenes/treeFall.js': 'a felled tree\'s logs, branches and dust',
   'src/scenes/herbHost.js': 'the Basket\'s finds on the ground',
