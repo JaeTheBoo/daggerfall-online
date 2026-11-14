@@ -112,6 +112,8 @@ import { rankHour } from './ranks.js'; // the ranks: sales counted, tiers found 
  *  each other). The hour's minute is off the hour, where every other Worker's cron lands. */
 export const CRON_MINUTE = '* * * * *';
 export const CRON_HOUR = '41 * * * *';
+/** The ranks' own firing (ranks.js rankHour), each quarter hour and never at minute 41, the hour's firing's. */
+export const CRON_RANKS = '7,22,37,52 * * * *';
 
 /** A rate window's row is dead once its window has closed; the longest window any bucket counts is an hour
  *  (accounts.js overRate's callers - test/server/scale4b.test.js sweeps every one), so a day past its start is two dozen
@@ -545,7 +547,11 @@ export const HOUR_JOBS = Object.freeze([
   // STAFF-PANEL5-FREEZE (staffFreeze.js): a freeze's thread whose freeze ran out closed, and the staff chat's lines past
   // STAFF_LINES_KEEP_S (90 days)
   ['staff-chat', (ctx) => rounds(() => sweepStaffChat(ctx.db, ctx.nowS, SWEEP_ROWS), SWEEP_ROWS, ctx.budget)],
-  // the ranks last, so the share they give roles and keep the board from is what every quieter job left them
+]);
+
+/** The ranks alone, on a schedule of their own: the hour's firing at minute 41 runs thirty jobs against the one database,
+ *  and the ranks' writes and calls to Discord get a firing to themselves. @type {readonly CronJob[]} */
+export const RANK_JOBS = Object.freeze([
   [
     'ranks',
     (ctx, env) => rankHour(ctx, env, /** @type {any} */ (ctx).fetchFn ?? ((url, init) => globalThis.fetch(url, init))),
@@ -557,6 +563,7 @@ export const HOUR_JOBS = Object.freeze([
 export const jobsFor = (/** @type {string} */ cron) => {
   if (cron === CRON_MINUTE) return MINUTE_JOBS;
   if (cron === CRON_HOUR) return HOUR_JOBS;
+  if (cron === CRON_RANKS) return RANK_JOBS;
   console.warn(`[cron] no jobs for the schedule ${JSON.stringify(cron)}`);
   return [];
 };
