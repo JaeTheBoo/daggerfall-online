@@ -107,7 +107,7 @@ import { SOUND } from '../soundClips.js';   // RVN3: the hiss of a weakness foun
 import { revenantSay as sayRevenant } from './revenantVoice.js';   // RVN3: the reveal's card (the re-export below binds no local name)
 import { computeEntityMods } from '../entityMods.js';   // a body's folds, folded again when its stamp changes
 import { REVENANT_HEALTH_PER_RANK, REVENANT_DAMAGE_PER_RANK, REVENANT_LEVEL_PER_RANK, wearRevenant, serveRevenantRules } from './revenantSheet.js';   // its sheet at a stand and what it takes from a blow: one rule with the game server's copy
-import { setFeudGate, setFeudClock, noteFeudHarm, noteFeudBackstab, takeFeud, setFeudWeakTest, feudWeakBlow, elementFeudClass, feudOf } from '../feudLedger.js';
+import { setFeudGate, setFeudClock, noteFeudHarm, noteFeudBackstab, takeFeud, setFeudWeakTest, elementFeudClass, feudOf } from '../feudLedger.js';
 
 // ── the numbers ─────────────────────────────────────────────────────
 /** A revenant is a foe of this level or more (LOOT7's champion floor, ELITE-FLOOR's). */
@@ -714,9 +714,9 @@ function revealWeakness(entity, { peer = false } = {}) {
   persist();
   sayRevenant(revenantWeaknessEvent(r, { found: true }), (l) => door?.say?.(l));
 }
-// What a standing revenant takes from a blow, on the saving throw and from silver: the sheet's own rules, with this
-// page's sky and its weak-blow door, which says a weakness was found
-serveRevenantRules({ isDay: skyIsDay, weakBlow: (target, blow) => feudWeakBlow(target, blow) });
+// What a standing revenant takes from a blow, on the saving throw and from silver: the sheet's own rules, under
+// this page's sky
+serveRevenantRules({ isDay: skyIsDay });
 
 /** FLIGHT-FIRST: a revenant under its will's rank - its flight its one way out (the line and the roll below). */
 const youngRevenant = (entity) => !!entity?.revenant && !willMatters(entity.revenant.rank);

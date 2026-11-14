@@ -119,8 +119,8 @@
   {
     "name": "RVN3-the-class-unweighed",
     "file": "src/systems/revenant/revenantSheet.js",
-    "old": "weakBlow(target, { kind: info?.kind ?? 'melee', weapon, attacker })) return WEAK.STRUCK;",
-    "new": "weakBlow(target, { kind: info?.kind ?? 'melee', weapon, attacker })) return 1;",
+    "old": "ownWeakBlow(target, { kind: info?.kind ?? 'melee', weapon, attacker })) return WEAK.STRUCK;",
+    "new": "ownWeakBlow(target, { kind: info?.kind ?? 'melee', weapon, attacker })) return 1;",
     "tests": [
       "test/systems/rvn3_weak.test.js"
     ]
@@ -146,8 +146,8 @@
   {
     "name": "RVN3-adaptation-takes-from-the-weakness",
     "file": "src/systems/revenant/revenantSheet.js",
-    "old": "  else if (info?.kind !== 'spell' && weakBlow(target, { kind: info?.kind ?? 'melee', weapon, attacker })) return WEAK.STRUCK;",
-    "new": "  else if (info?.kind !== 'spell' && weakBlow(target, { kind: info?.kind ?? 'melee', weapon, attacker })) return WEAK.STRUCK * (edge.taken[adaptBlowClass(attacker, weapon, info?.kind)] ?? 1);",
+    "old": "  else if (info?.kind !== 'spell' && ownWeakBlow(target, { kind: info?.kind ?? 'melee', weapon, attacker })) return WEAK.STRUCK;",
+    "new": "  else if (info?.kind !== 'spell' && ownWeakBlow(target, { kind: info?.kind ?? 'melee', weapon, attacker })) return WEAK.STRUCK * (edge.taken[adaptBlowClass(attacker, weapon, info?.kind)] ?? 1);",
     "tests": [
       "test/systems/rvn3_weak.test.js"
     ]

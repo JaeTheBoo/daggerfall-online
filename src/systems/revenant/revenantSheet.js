@@ -104,17 +104,16 @@ const ownWeakBlow = (target, { kind = 'melee', weapon = null, attacker = null } 
 
 /**
  * Registers what a standing revenant takes from a blow, on the saving throw and from silver, in this process. The
- * page hands in its sky and its own weak-blow door, which also tells the player a weakness was found; the game server
- * hands in its sky alone. `isDay()` answers whether the sky reads day now.
- * @param {{ isDay: () => boolean, weakBlow?: (target: any, blow: any) => boolean }} o
+ * page and the game server each hand in their own sky: `isDay()` answers whether it reads day now.
+ * @param {{ isDay: () => boolean }} o
  */
-export function serveRevenantRules({ isDay, weakBlow = ownWeakBlow }) {
+export function serveRevenantRules({ isDay }) {
   registerBlowTakenMod('revenant', (attacker, target, weapon, info) => {
     const edge = target?.revenant?.edge;
     if (!edge) return 1;
     // its weakness is weighed ahead of every lesson: the daylight's on every blow by day, a class's or a metal's
     if (edge.weak === 'daylight') { if (isDay()) return WEAK.DAYLIGHT; }
-    else if (info?.kind !== 'spell' && weakBlow(target, { kind: info?.kind ?? 'melee', weapon, attacker })) return WEAK.STRUCK;
+    else if (info?.kind !== 'spell' && ownWeakBlow(target, { kind: info?.kind ?? 'melee', weapon, attacker })) return WEAK.STRUCK;
     if (info?.kind === 'spell') return 1;
     return edge.taken[adaptBlowClass(attacker, weapon, info?.kind)] ?? 1;
   });

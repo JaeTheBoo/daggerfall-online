@@ -745,8 +745,8 @@
  {
   "name": "GSREV-server-a-down-one-is-not-told",
   "file": "game-server/src/ledRevenant.js",
-  "old": "...(f.rev.down ? { dn: f.rev.down } : {})",
-  "new": "",
+  "old": "{ ...(f.rev.down ? { dn: f.rev.down } : {}), sn: f.rev.stands }",
+  "new": "{ sn: f.rev.stands }",
   "tests": [
    "test/server/gameserver_revenant.test.js"
   ]
@@ -800,17 +800,8 @@
  {
   "name": "GSREV-the-pages-rules-read-no-sky",
   "file": "src/systems/revenant/revenant.js",
-  "old": "serveRevenantRules({ isDay: skyIsDay,",
-  "new": "serveRevenantRules({ isDay: () => false,",
-  "tests": [
-   "test/systems/rvn3_weak.test.js"
-  ]
- },
- {
-  "name": "GSREV-the-pages-weak-blow-tells-nobody",
-  "file": "src/systems/revenant/revenant.js",
-  "old": ", weakBlow: (target, blow) => feudWeakBlow(target, blow) });",
-  "new": " });",
+  "old": "serveRevenantRules({ isDay: skyIsDay });",
+  "new": "serveRevenantRules({ isDay: () => false });",
   "tests": [
    "test/systems/rvn3_weak.test.js"
   ]

@@ -148,14 +148,12 @@ test('revenant sheet: a last stand’s share and count are one rule: none under 
   assert.equal(N.revenantSpawnOptions(record({ mobileType: M.Mage, rank: 2 }), 10).level, SH.builtLevel(M.Mage, 10, { rank: 2 }), 'as the page stands it');
 });
 
-test('revenant sheet: what a standing revenant takes from a blow reads the sky it is handed, and a weak blow by the door it is handed', () => {
+test('revenant sheet: what a standing revenant takes from a blow reads the sky it is handed, and tells a weak blow by its class and its metal', () => {
   const body = (learned, weak) => ({ revenant: SH.sheetStamp(SH.standTerms({ id: 'b', rank: 3, learned, weak })) });
   const saber = { templateIndex: 120, material: 0 };
   const player = { isPlayer: true };
   let day = false;
-  let asked = 0;
   SH.serveRevenantRules({ isDay: () => day });
-  // with no door handed in, a weak blow is told by its class and its metal alone
   assert.equal(blowTakenScale(player, body([], 'blade'), saber, { kind: 'melee' }), F.WEAK.STRUCK);
   assert.equal(blowTakenScale(player, body([], 'silver'), { ...saber, material: 2 }, { kind: 'melee' }), F.WEAK.STRUCK);
   assert.equal(blowTakenScale(player, body(['mailed'], 'blunt'), saber, { kind: 'melee' }), F.ADAPT.TAKEN.mailed[1]);
@@ -164,7 +162,5 @@ test('revenant sheet: what a standing revenant takes from a blow reads the sky i
   day = true;
   assert.equal(blowTakenScale(player, body([], 'daylight'), saber, { kind: 'spell' }), F.WEAK.DAYLIGHT, 'by day, on a spell too');
   assert.equal(blowTakenScale(player, {}, saber, { kind: 'melee' }), 1, 'and nothing of any other body');
-  // the page hands in its own door, which also tells the player
-  SH.serveRevenantRules({ isDay: () => false, weakBlow: () => (asked++, true) });
-  assert.deepEqual([blowTakenScale(player, body([], 'fire'), saber, { kind: 'melee' }), asked], [F.WEAK.STRUCK, 1]);
+  assert.equal(blowTakenScale(player, body([], 'fire'), saber, { kind: 'melee' }), 1, 'an element’s weakness is the saving throw’s');
 });
