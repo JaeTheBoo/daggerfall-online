@@ -193,5 +193,50 @@
     "tests": [
       "test/server/gameserver_pastbay.test.js"
     ]
+  },
+  {
+    "name": "OPS-4-the-world-is-told-the-health",
+    "file": "game-server/src/health.js",
+    "old": " && req.headers['x-forwarded-for'] === undefined && req.headers.forwarded === undefined;",
+    "new": ";",
+    "tests": [
+      "test/server/gameserver_health.test.js"
+    ]
+  },
+  {
+    "name": "OPS-4-all-up-before-any-is-heard",
+    "file": "game-server/src/pool.js",
+    "old": "    health: () => ({ up: slots.filter((s) => s.worker && s.heard).length, of: count }),",
+    "new": "    health: () => ({ up: slots.filter((s) => s.worker).length, of: count }),",
+    "tests": [
+      "test/server/gameserver_health.test.js"
+    ]
+  },
+  {
+    "name": "OPS-4-up-while-some-are-down",
+    "file": "game-server/src/health.js",
+    "old": "  const ok = up === of;",
+    "new": "  const ok = up > 0 || of === 0;",
+    "tests": [
+      "test/server/gameserver_health.test.js"
+    ]
+  },
+  {
+    "name": "OPS-4-no-health-route",
+    "file": "game-server/src/gameServer.js",
+    "old": "    if (healthAsked(req)) return answerHealth(holder, res);",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_health.test.js"
+    ]
+  },
+  {
+    "name": "OPS-4-a-worker-never-says-it-is-up",
+    "file": "game-server/src/roomWorker.js",
+    "old": "// an empty turn tells the main thread this loop stands, so it counts the worker up (pool.js health)\nsoon();",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_health.test.js"
+    ]
   }
 ]

@@ -203,3 +203,5 @@ startTicking(
   clock,
   { after: builds.after, every: reportMs },
 );
+// an empty turn tells the main thread this loop stands, so it counts the worker up (pool.js health)
+soon();

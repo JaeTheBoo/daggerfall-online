@@ -210,7 +210,12 @@ export function createRoomPool({ count, setup = {}, log = console.log, reportMs 
     slot.worker = worker;
     slot.bornAt = performance.now();
     slot.handed.clear();
-    worker.on('message', (m) => answer(m, slot));
+    // a worker is up once its loop stands and it has said so (roomWorker.js), not as soon as it is made
+    slot.heard = false;
+    worker.on('message', (m) => {
+      slot.heard = true;
+      answer(m, slot);
+    });
     worker.on('error', (e) => log(`worker ${slot.index}: ${e?.stack ?? e}`));
     worker.on('exit', (code) => {
       if (slot.worker !== worker) return;
@@ -292,6 +297,8 @@ export function createRoomPool({ count, setup = {}, log = console.log, reportMs 
     },
     /** The carries this thread keeps for a character (carryKeyOf), as its last seat's worker handed them back. */
     carryOf: (/** @type {string} */ key) => carries.get(key)?.data ?? null,
+    /** How many room workers stand and have been heard from since they started, of how many (health.js). */
+    health: () => ({ up: slots.filter((s) => s.worker && s.heard).length, of: count }),
     /** The live workers, a slot each (null while one is starting again). */
     get workers() {
       return slots.map((s) => s.worker);

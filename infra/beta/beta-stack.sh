@@ -401,5 +401,19 @@ for n in $(seq 0 $((RELAY_PROCS - 1))); do
   [ "$(curl -s -o /dev/null -m 2 -w '%{http_code}' "http://127.0.0.1:$((8400 + n))/health" || true)" = 200 ] && up=$((up + 1))
 done
 echo "accounts $a, relay $r, relay processes up $up of $RELAY_PROCS"
+# The game server says on 127.0.0.1 how many of its room workers are up (game-server/src/health.js), 200 once all are.
+g=000
+gs=
+for i in $(seq 1 60); do
+  gs=$(curl -s -m 2 -w ' %{http_code}' http://127.0.0.1:8790/health || true)
+  g=${gs##* }
+  [ "$g" = 200 ] && break
+  sleep 2
+done
+echo "game server: ${gs:-no answer}"
 systemctl is-active $LOCAL_ACCOUNTS dfo-beta-gs caddy
 journalctl -u dfo-beta-gs -n 3 --no-pager | cut -c1-150
+if [ "$g" != 200 ]; then
+  echo "== FAILED: the game server's room workers were not all up within two minutes: ${gs:-no answer}" >&2
+  exit 1
+fi

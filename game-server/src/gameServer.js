@@ -37,6 +37,7 @@ import { whoIdOf } from '../../src/net/wire.js';
 import { judgeFromEnv } from './actJudge.js';
 import { socketFaults } from './socketFault.js';
 import { faultLines, hearRejections, CLOSE_FAULT } from './threadFaults.js';
+import { healthAsked, answerHealth } from './health.js';
 
 export { CLOSE_BAD_HELLO, CLOSE_BAD_FRAME };
 export const DEFAULT_PORT = 8790;
@@ -91,7 +92,9 @@ export async function createGameServer({ port = DEFAULT_PORT, host = undefined, 
   // opens one seat (seatPass.js).
   const pass = await seatPassOf(passKey);
   const holder = workers > 0 ? createRoomPool({ count: workers, setup: { ...setup, enforce, foes, vitals, foeSpells, heldSwings, rise, passKey: pass ? passKey : null, spawnGrants }, log, reportMs, onGrant, onEvent }) : createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes, vitals, foeSpells, heldSwings, rise, onGrant, onEvent, passOpen: pass?.open ?? null, spawnGrants, kin: onEvent ? await kinAskerOf({ url: setup.homeUrl, secret: pass ? passKey : null, log }) : null });
-  const http = createServer((_req, res) => {
+  const http = createServer((req, res) => {
+    // this machine's own ask after its room workers (health.js); the world's is answered as any other path
+    if (healthAsked(req)) return answerHealth(holder, res);
     res.writeHead(404).end();
   });
   const wss = new WebSocketServer({ server: http, path: '/play', maxPayload: FRAME_BYTES_MAX });
