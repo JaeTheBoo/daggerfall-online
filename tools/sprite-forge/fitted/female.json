@@ -2258,7 +2258,41 @@
   ]
  },
  "bracerun": {
-  "ee813d5095cc": []
+  "ee813d5095cc": [
+   "belt",
+   "casual_cloak_short_plated",
+   "day_gown_plated",
+   "dwynnen_surcoat_plated",
+   "evening_gown",
+   "greaves_elven",
+   "greaves_knights",
+   "greaves_mithril",
+   "greaves_steel",
+   "hair_long_plated_cloaked",
+   "hair_tails_plated_cloaked",
+   "helm_ebony",
+   "helm_iron",
+   "helm_mages",
+   "helm_silver",
+   "loin_panels",
+   "loincloth_plated",
+   "long_skirt_slit_plated",
+   "pistolet_gilded",
+   "scabbard_dagger_adamantium_l",
+   "sheath_bow_long_silver",
+   "sheath_bow_short_dwarven",
+   "sheath_crossbow_dwarven_kite",
+   "sheath_crossbow_mithril",
+   "sheath_crossbow_silver_buckler",
+   "sheath_greatsword",
+   "sheath_staff_iron",
+   "shoes",
+   "short_tunic",
+   "slung_shield_buckler_iron",
+   "slung_shield_kite_silver",
+   "slung_shield_round_ebony",
+   "slung_shield_tower_daedric"
+  ]
  },
  "braceshot": {
   "e87747f68c34": [
@@ -8563,7 +8597,40 @@
   ]
  },
  "gunrun": {
-  "dae74c99e4c9": []
+  "dae74c99e4c9": [
+   "belt",
+   "casual_cloak_short_plated",
+   "day_gown_plated",
+   "dwynnen_surcoat_plated",
+   "evening_gown",
+   "greaves_elven",
+   "greaves_knights",
+   "greaves_mithril",
+   "greaves_steel",
+   "hair_long_plated_cloaked",
+   "hair_tails_plated_cloaked",
+   "helm_ebony",
+   "helm_iron",
+   "helm_mages",
+   "helm_silver",
+   "loin_panels",
+   "loincloth_plated",
+   "long_skirt_slit_plated",
+   "sheath_bow_long_silver",
+   "sheath_bow_short_dwarven",
+   "sheath_crossbow_dwarven_kite",
+   "sheath_crossbow_mithril",
+   "sheath_crossbow_silver_buckler",
+   "sheath_greatsword",
+   "sheath_staff_iron",
+   "shoes",
+   "short_tunic",
+   "slung_shield_buckler_iron",
+   "slung_shield_kite_silver",
+   "slung_shield_round_ebony",
+   "slung_shield_tower_daedric",
+   "thunderlock_gilded"
+  ]
  },
  "gunshot": {
   "b4bc1bf069fc": [
@@ -16530,7 +16597,41 @@
   ]
  },
  "pistolrun": {
-  "c8cb06555b83": []
+  "c8cb06555b83": [
+   "belt",
+   "casual_cloak_short_plated",
+   "day_gown_plated",
+   "dwynnen_surcoat_plated",
+   "evening_gown",
+   "greaves_elven",
+   "greaves_knights",
+   "greaves_mithril",
+   "greaves_steel",
+   "hair_long_plated_cloaked",
+   "hair_tails_plated_cloaked",
+   "helm_ebony",
+   "helm_iron",
+   "helm_mages",
+   "helm_silver",
+   "loin_panels",
+   "loincloth_plated",
+   "long_skirt_slit_plated",
+   "pistolet_gilded",
+   "scabbard_dagger_adamantium_l",
+   "sheath_bow_long_silver",
+   "sheath_bow_short_dwarven",
+   "sheath_crossbow_dwarven_kite",
+   "sheath_crossbow_mithril",
+   "sheath_crossbow_silver_buckler",
+   "sheath_greatsword",
+   "sheath_staff_iron",
+   "shoes",
+   "short_tunic",
+   "slung_shield_buckler_iron",
+   "slung_shield_kite_silver",
+   "slung_shield_round_ebony",
+   "slung_shield_tower_daedric"
+  ]
  },
  "pistolshot": {
   "6fc7b2d3b303": [
