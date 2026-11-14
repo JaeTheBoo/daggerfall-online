@@ -121,6 +121,7 @@ export class GsBot {
    *   sheet: { maxHealth: number, maxMagicka: number, maxFatigue: number }, stats: object, copy?: any,
    *   WebSocketImpl?: any, rid?: string, pass?: ((rid: string) => Promise<string|null>)|null }} o
    *   `pass` seals the relay's pass for the bot's id where the harness holds the relay's key (src/net/gsPass.js).
+   *   `hand` is told each placement of the bot's (`placeAt`), where the harness holds the server: a test's hand.
    */
   constructor({
     name,
@@ -134,11 +135,14 @@ export class GsBot {
     WebSocketImpl = globalThis.WebSocket,
     rid = null,
     pass = null,
+    hand = null,
   }) {
     this.name = name;
     this.url = url.endsWith('/play') ? url : `${url.replace(/\/$/, '')}/play`;
     this.token = token;
     this.passOf = pass;
+    /** @type {((rid: string, pos: number[]) => void) | null} */
+    this.hand = hand;
     /** The hello this bot said, kept so a scenario can say it again. */
     this.said = null;
     this.room = room;
@@ -434,6 +438,8 @@ export class GsBot {
   placeAt(pos) {
     this.motor.spawn(pos[0], pos[1], pos[2]);
     this.anchor = true;
+    // a scenario's setup stands where a page that walked there would: the harness's hand tells the server
+    this.hand?.(this.rid, Array.from(this.motor.pos));
   }
 
   /** The body put at `pos` with no placement: a batch the server replays, which never took it there. */
