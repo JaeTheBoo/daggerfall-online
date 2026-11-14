@@ -21,6 +21,7 @@ import { importGsPassKey } from '../../src/net/gsPass.js';
 import { LYCANTHROPE_SKILLS, LYCANTHROPE_SKILL_MOD, LYCANTHROPE_STATS, LYCANTHROPE_STAT_MOD } from '../../src/systems/lycanthropy.js';
 import { VAMPIRE_SKILLS, VAMPIRE_SKILL_MOD, VAMPIRE_STATS, VAMPIRE_STAT_MOD } from '../../src/systems/vampirism.js';
 import { VAMPIRE_CLANS } from '../../src/systems/infection.js';
+import { noteSavedPlaces } from './placeCause.js';
 
 /** The folds that register themselves on import; the client loads them all before a save is read. */
 const FOLDS = ['arcanePowers', 'eliteGates/spireVestiges', 'firmamentPowers', 'legacy/heirloom', 'loot/lootPowers', 'loot/lootRarity', 'martialPowers', 'revenant/revenant', 'sigil/sigilSetPowers'];
@@ -147,6 +148,8 @@ export async function recordStats(saveText, { arena2 = null } = {}) {
   entity.spells = book;
   entity.peer = true;
   const lootSpent = validBonusRecord(snap?.modData?.[ROOM_BONUS_SAVE_VENDOR]);
+  // where the save says the character stood and laid its anchor, which explains a placement there (placeCause.js)
+  noteSavedPlaces(entity, snap);
   const spells = { dropped, held };
   return { speed: live.speed, running: live.running, swimming: live.swimming, jump, level: entity.level, sheet: entity, spells, lootSpent, companions: recordCompanions(snap) };
 }

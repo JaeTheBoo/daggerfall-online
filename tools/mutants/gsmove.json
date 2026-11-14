@@ -1,0 +1,206 @@
+[
+  {
+    "name": "GSMOVE-a-cells-body-at-the-journeys-multiplier",
+    "file": "game-server/src/fieldBody.js",
+    "old": "    const most = placed ? Infinity : (this.mps(at) * Math.max(0, at - (this.atMs ?? at))) / 1000 + FIELD_SLACK_M;\n",
+    "new": "    const most = placed ? Infinity : (100 * Math.max(0, at - (this.atMs ?? at))) / 1000 + FIELD_SLACK_M;\n",
+    "tests": [
+      "test/tooling/playtour_move.test.js"
+    ]
+  },
+  {
+    "name": "GSMOVE-a-cells-body-without-the-journey-pace",
+    "file": "game-server/src/fieldBody.js",
+    "old": "  return Math.max(top.foot, top.ride, top.wing) * paceCapOf(key);\n",
+    "new": "  return Math.max(top.foot, top.ride, top.wing);\n",
+    "tests": [
+      "test/tooling/playtour_move.test.js"
+    ]
+  },
+  {
+    "name": "GSMOVE-a-cells-body-on-foot-alone",
+    "file": "game-server/src/fieldBody.js",
+    "old": "  return Math.max(top.foot, top.ride, top.wing) * paceCapOf(key);\n",
+    "new": "  return top.foot * paceCapOf(key);\n",
+    "tests": [
+      "test/tooling/playtour_move.test.js"
+    ]
+  },
+  {
+    "name": "GSMOVE-a-cells-body-past-any-pace",
+    "file": "game-server/src/fieldBody.js",
+    "old": "    const k = far > most ? most / far : 1;\n",
+    "new": "    const k = 1;\n",
+    "tests": [
+      "test/tooling/playtour_move.test.js"
+    ]
+  },
+  {
+    "name": "GSMOVE-a-caused-jump-spends-the-bank",
+    "file": "game-server/src/shadow.js",
+    "old": "    if (this._caused(b, nowMs)) return undefined;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_placecause.test.js",
+      "test/tooling/playtour_move.test.js"
+    ]
+  },
+  {
+    "name": "GSMOVE-the-law-lets-a-warp-stand",
+    "file": "game-server/src/shadow.js",
+    "old": "    if (this.placeLaw === 'on') return this._flag('jump', metres, at, from);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_placecause.test.js",
+      "test/tooling/playtour_move.test.js"
+    ]
+  },
+  {
+    "name": "GSMOVE-the-law-lets-a-first-warp-stand",
+    "file": "game-server/src/shadow.js",
+    "old": "    if (this.placeLaw === 'on') this._flag('placed', dist(wayIn, b.pos), b.pos, wayIn);\n",
+    "new": "    if (this.placeLaw === 'never') this._flag('placed', dist(wayIn, b.pos), b.pos, wayIn);\n",
+    "tests": [
+      "test/server/gameserver_placecause.test.js",
+      "test/tooling/playtour_move.test.js"
+    ]
+  },
+  {
+    "name": "GSMOVE-the-stood-places-never-kept",
+    "file": "game-server/src/shadow.js",
+    "old": "      if (this.anchored) this.causes?.stand(this.motor.pos);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_placecause.test.js",
+      "test/tooling/playtour_move.test.js"
+    ]
+  },
+  {
+    "name": "GSMOVE-no-teleporter-far-ends",
+    "file": "game-server/src/placeCause.js",
+    "old": "      if (to) spots.push(at(to));\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_placecause.test.js",
+      "test/tooling/playtour_move.test.js"
+    ]
+  },
+  {
+    "name": "GSMOVE-no-building-markers",
+    "file": "game-server/src/placeCause.js",
+    "old": "  for (const m of level.markers ?? []) if (BUILDING_MARKS.has(m.type)) spots.push([m.x, m.y, m.z]);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_placecause.test.js",
+      "test/tooling/playtour_move.test.js"
+    ]
+  },
+  {
+    "name": "GSMOVE-a-save-of-any-dungeon",
+    "file": "game-server/src/placeCause.js",
+    "old": "    this.feet = saved?.feet && here && saved.key === here ? saved.feet : null;\n",
+    "new": "    this.feet = saved?.feet ?? null;\n",
+    "tests": [
+      "test/server/gameserver_placecause.test.js",
+      "test/tooling/playtour_move.test.js"
+    ]
+  },
+  {
+    "name": "GSMOVE-an-order-lands-twice",
+    "file": "game-server/src/placeCause.js",
+    "old": "      this.grants.splice(g, 1);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_placecause.test.js",
+      "test/tooling/playtour_move.test.js"
+    ]
+  },
+  {
+    "name": "GSMOVE-under-a-marker-any-depth",
+    "file": "game-server/src/placeCause.js",
+    "old": "  Math.hypot(at[0] - p[0], at[2] - p[2]) <= near && at[1] - p[1] <= PLACE_ABOVE_M && p[1] - at[1] <= PLACE_BELOW_M;\n",
+    "new": "  Math.hypot(at[0] - p[0], at[2] - p[2]) <= near && at[1] - p[1] <= PLACE_ABOVE_M;\n",
+    "tests": [
+      "test/server/gameserver_placecause.test.js",
+      "test/tooling/playtour_move.test.js"
+    ]
+  },
+  {
+    "name": "GSMOVE-stood-places-left-on-a-thread",
+    "file": "game-server/src/seatEvents.js",
+    "old": "    stood: c.stood ?? undefined,\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_placecause.test.js",
+      "test/tooling/playtour_move.test.js"
+    ]
+  },
+  {
+    "name": "GSMOVE-no-saved-places",
+    "file": "game-server/src/character.js",
+    "old": "  noteSavedPlaces(entity, snap);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_placecause.test.js"
+    ]
+  },
+  {
+    "name": "GSMOVE-building-markers-not-laid",
+    "file": "game-server/src/interiors.js",
+    "old": "    markers: ctx.markers,\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_placecause.test.js",
+      "test/tooling/playtour_move.test.js"
+    ]
+  },
+  {
+    "name": "GSMOVE-a-cells-placement-never-asked",
+    "file": "game-server/src/fieldBody.js",
+    "old": "    const placed = !this.anchored || (b.anchor && this._caused(b, far, at));\n",
+    "new": "    const placed = !this.anchored || b.anchor;\n",
+    "tests": [
+      "test/server/gameserver_placecause.test.js",
+      "test/tooling/playtour_move.test.js"
+    ]
+  },
+  {
+    "name": "GSMOVE-a-cells-uncaused-placement-stands-under-the-law",
+    "file": "game-server/src/fieldBody.js",
+    "old": "    return this.placeLaw !== 'on';\n",
+    "new": "    return true;\n",
+    "tests": [
+      "test/server/gameserver_placecause.test.js",
+      "test/tooling/playtour_move.test.js"
+    ]
+  },
+  {
+    "name": "GSMOVE-a-cells-short-placement-asked",
+    "file": "game-server/src/fieldBody.js",
+    "old": "    if (far <= FIELD_PLACE_M || !this.causes) return true;\n",
+    "new": "    if (!this.causes) return true;\n",
+    "tests": [
+      "test/server/gameserver_placecause.test.js",
+      "test/tooling/playtour_move.test.js"
+    ]
+  },
+  {
+    "name": "GSMOVE-a-cells-stood-places-not-kept",
+    "file": "game-server/src/fieldBody.js",
+    "old": "    this.causes?.stand(pos);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_placecause.test.js",
+      "test/tooling/playtour_move.test.js"
+    ]
+  },
+  {
+    "name": "GSMOVE-a-cells-body-given-no-causes",
+    "file": "game-server/src/seats.js",
+    "old": "    if (seat.shadow instanceof MovementShadow || seat.shadow instanceof FieldBody) seat.shadow.causes = new PlaceCauses(",
+    "new": "    if (seat.shadow instanceof MovementShadow) seat.shadow.causes = new PlaceCauses(",
+    "tests": [
+      "test/tooling/playtour_move.test.js"
+    ]
+  }
+]

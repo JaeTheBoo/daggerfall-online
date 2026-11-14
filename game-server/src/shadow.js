@@ -4,12 +4,14 @@
 // less in a room than the client (a house's furniture), so a path that only went another way
 // counts for nothing: a client must cover more ground than the server's body could, rise above
 // it, or pass through a fixed wall. A batch the client calls free or anchored cannot be replayed,
-// so it is held to a speed no honest body passes, to the walls, and to a few long jumps. That
-// word is never an exemption.
+// so it is held to a speed no honest body passes and to the walls. A long placement stands where
+// the server knows its cause (placeCause.js); under GS_PLACES=on any other is a warp, and in the
+// log mode it spends one of a few banked jumps. That word is never an exemption.
 import { PlayerMotor, GROUNDED_JUMP_GATE_S, FIXED_DT } from '../../src/player/motor.js';
 import { inputOf, IN_FRAMES_MAX } from '../../src/net/gsWire.js';
 import { SIM_TICK_MS } from '../../src/sim/index.js';
 import { ActGate, stateOf } from './acts.js';
+import { PlaceCauses, PLACE_LAW } from './placeCause.js';
 
 // With `enforce` the server is the authority on where a body stands: a flag that says the body
 // stands where the server says it cannot puts the server's body back where it last believed it,
@@ -41,7 +43,8 @@ export const WALL_EPSILON_M = 0.02;
 export const TURN_EPSILON = 1e-3;
 /** Metres a second, over AHEAD_WINDOW_MS, that free and anchored batches may cover: past a full-speed, full-skill ride. */
 export const FREE_M_PER_S = 25;
-/** An anchor further than this is a jump. Long jumps are banked, a teleport's or a load's. */
+/** An anchor further than this is a jump. One with a cause stands, however many come (placeCause.js); in the log
+ *  mode one with none spends a bank of a few, which refills slowly. */
 export const JUMP_M = 2;
 export const JUMP_BANK = 4;
 export const JUMP_REFILL_MS = 15_000;
@@ -56,7 +59,7 @@ export const AIR_GRACE_MS = 2000;
 /** How far outside everything solid in the room a body may be placed. */
 export const OUTSIDE_M = 10;
 /** The flags that say a body stands where the server says it cannot: under `enforce`, each puts it back. */
-export const FIX_WHY = Object.freeze(['ahead', 'up', 'wall', 'free', 'jump', 'outside']);
+export const FIX_WHY = Object.freeze(['ahead', 'up', 'wall', 'free', 'jump', 'outside', 'placed']);
 /** The least time between two fixes to one seat, so a seat is never put back over and over. */
 export const FIX_MIN_MS = 1000;
 /** How long a fix may go unanswered before the seat is flagged for it: far past any honest round trip. */
@@ -139,6 +142,15 @@ export class MovementShadow {
     this.turnOk = true;
     this.jumps = JUMP_BANK;
     this.jumpAt = null;
+    /** What explains a long placement of the body: the level's own spots until its seat says more (seats.js). */
+    this.causes = new PlaceCauses({ level });
+    /** The law placements are judged by (placeCause.js PLACE_LAWS), and a line for one the log mode lets stand. */
+    this.placeLaw = PLACE_LAW;
+    /** @type {((line: string) => void) | null} */
+    this.said = null;
+    /** Long placements a cause explained, and ones nothing explained. */
+    this.caused = 0;
+    this.uncaused = 0;
     /** When a jump or the first placement last put the body, and whether a checked batch has moved it since. */
     this.placedMs = -Infinity;
     this.checked = true;
@@ -213,6 +225,7 @@ export class MovementShadow {
     for (const b of batches) {
       this._batch(b, nowMs);
       if (this.anchored) this.trail?.note(b.at ?? nowMs, this.motor.pos, this.yaw);
+      if (this.anchored) this.causes?.stand(this.motor.pos);
     }
     // Only a seat that sent nothing may bank past TIME_BANK_MAX_S: one that keeps sending cannot save time up.
     this.waitedS = batches.length ? 0 : Math.min(TIME_WAIT_MAX_S, this.waitedS + gap);
@@ -290,6 +303,7 @@ export class MovementShadow {
       const from = this.anchored ? Array.from(m.pos) : this._wayIn();
       const jumped = !this.anchored || (b.anchor && dist(from, b.pos) > JUMP_M);
       if (this.anchored) this._placed(b, nowMs, from);
+      else this._arrived(b, nowMs, from);
       this._inside(b.pos, from);
       this.anchored = true;
       if (this.due) return;
@@ -365,7 +379,7 @@ export class MovementShadow {
     const moved = dist(from, b.pos);
     if (b.anchor) this.anchors++;
     else this.free++;
-    if (b.anchor && moved > JUMP_M) return this._jump(moved, nowMs, b.pos, from);
+    if (b.anchor && moved > JUMP_M) return this._jump(moved, nowMs, b.pos, from, b);
     if (this._nearMover([from, b.pos])) return undefined;
     if (this._throughWall(from, b.pos)) return this._flag('wall', moved, b.pos, from);
     // a seat the server holds paralysed moves by nothing of its own: its free batch gets the replay's margin
@@ -373,7 +387,11 @@ export class MovementShadow {
     return this._note('free', moved, most, nowMs, b.pos, from);
   }
 
-  _jump(metres, nowMs, at, from) {
+  /** A long placement stands where the server knows its cause. Under the law any other is a warp; in the log mode it spends the bank. */
+  _jump(metres, nowMs, at, from, b) {
+    if (this._caused(b, nowMs)) return undefined;
+    if (this.placeLaw === 'on') return this._flag('jump', metres, at, from);
+    this._uncaused(metres, at);
     if (this.jumpAt !== null) {
       const earned = Math.floor((nowMs - this.jumpAt) / JUMP_REFILL_MS);
       this.jumps = Math.min(JUMP_BANK, this.jumps + earned);
@@ -382,6 +400,33 @@ export class MovementShadow {
     this.jumpAt ??= nowMs;
     if (this.jumps > 0) this.jumps--;
     else this._flag('jump', metres, at, from);
+    return undefined;
+  }
+
+  /**
+   * The first placement of a body in a dungeon stands where the server knows its cause: the way in, where the
+   * character stood or was saved, its anchor. Under the law any other is put back at the way in; the log mode lets
+   * it stand. A building is entered at a door or the spot a save names in the town's frame, which the server does
+   * not have: only its walls hold.
+   */
+  _arrived(b, nowMs, wayIn) {
+    if (!wayIn || !this.level.dungeon?.blocks?.length || this._caused(b, nowMs)) return;
+    if (this.placeLaw === 'on') this._flag('placed', dist(wayIn, b.pos), b.pos, wayIn);
+    else this._uncaused(dist(wayIn, b.pos), b.pos);
+  }
+
+  /** A placement nothing explains, which the log mode lets stand: counted, and said for the log. */
+  _uncaused(metres, at) {
+    this.uncaused++;
+    this.said?.(`placed with no cause the server knows ${Math.round(metres * 100) / 100} m at ${at.map((v) => Math.round(v * 100) / 100).join(',')}`);
+  }
+
+  /** Whether a cause explains the batch's placement, the ground its frames ran after it allowed. */
+  _caused(b, nowMs) {
+    const run = b.frames.reduce((s, f) => s + f[0], 0) * FREE_M_PER_S;
+    if (!this.causes?.of(b.pos, run, b.at ?? nowMs)) return false;
+    this.caused++;
+    return true;
   }
 
   /** Flags a client that says it stands a building otherwise, when it starts to. It is judged all the same. */

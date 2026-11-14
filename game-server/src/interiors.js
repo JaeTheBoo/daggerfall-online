@@ -195,6 +195,7 @@ async function buildRoom(roomKey, parts, files, deps) {
     actions: ctx.actions,
     waterSurfaceYAt: null,
     enter: ctx.enterMarkers,
+    markers: ctx.markers,
     interior: { dfBlock: block, block: block.name, record: parts.record, turn: [turn[0], turn[2], turn[8], turn[10]] },
   };
 }

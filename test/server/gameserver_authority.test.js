@@ -317,7 +317,7 @@ test('authority: off by default - a cheater is flagged, never moved, and its sta
 });
 
 test('authority: the flags that put a body back, and the clocks of a fix', () => {
-  assert.deepEqual([...FIX_WHY], ['ahead', 'up', 'wall', 'free', 'jump', 'outside']);
+  assert.deepEqual([...FIX_WHY], ['ahead', 'up', 'wall', 'free', 'jump', 'outside', 'placed']);
   assert.ok(FIX_MIN_MS >= AHEAD_WINDOW_MS, 'a window refills before the next fix');
   assert.ok(FIX_ACK_MS > 4 * FIX_MIN_MS, 'far past a round trip');
 });

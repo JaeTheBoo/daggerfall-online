@@ -66,12 +66,14 @@ test('exempt: free and anchored movement cannot pass a wall', () => {
 
 test('exempt: long jumps spend a bank that refills slowly; a teleport or a load stands, a stream of them does not', () => {
   const { why, send, wait } = seated();
-  for (let b = 1; b <= JUMP_BANK; b++) send({ p: [b % 2 ? 15 : -15, 0, 0], anchor: true });
+  // each to a place the body never stood: a place it stood before is a cause, which spends nothing (placeCause.js)
+  const spots = [[15, 0, 0], [-15, 0, 0], [15, 0, -12], [-15, 0, -12], [15, 0, 12], [-15, 0, 12]];
+  for (let b = 0; b < JUMP_BANK; b++) send({ p: spots[b], anchor: true });
   assert.deepEqual(why(), [], 'the bank covers a few');
-  send({ p: [15, 0, 5], anchor: true });
+  send({ p: spots[JUMP_BANK], anchor: true });
   assert.deepEqual(why(), ['jump']);
   wait(JUMP_REFILL_MS + 100);
-  send({ p: [-15, 0, 0], anchor: true });
+  send({ p: spots[JUMP_BANK + 1], anchor: true });
   assert.deepEqual(why(), ['jump'], 'a refilled jump stands');
 });
 

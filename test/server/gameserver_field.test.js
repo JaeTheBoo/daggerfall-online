@@ -12,7 +12,6 @@ import { bowFastDamage } from '../../src/combat/bowBloom.js';
 import { ARROW_FLIGHT_SPEED } from '../../src/systems/spellcast.js';
 import { REACHED_WIDTH_M } from '../../game-server/src/spells.js';
 import { fx } from './spellRoom.mjs';
-import { STEP_PACE_MAX } from '../../src/net/realm/stepLaw.js';
 import { createWeapon } from '../../src/combat/enemyEquipment.js';
 import { registerFormulaOverride } from '../../src/combat/formulas.js';
 import { stockSheet } from '../../game-server/src/character.js';
@@ -21,7 +20,7 @@ import { loadGameFiles, createLevelSource, fieldLevel } from '../../game-server/
 import { roomAccepted, RoomTable } from '../../game-server/src/rooms.js';
 import { seatPlayer, seatFrame, seatLeave } from '../../game-server/src/seats.js';
 import { RoomFoes } from '../../game-server/src/foes.js';
-import { FieldBody, FIELD_SLACK_M } from '../../game-server/src/fieldBody.js';
+import { FieldBody, FIELD_SLACK_M, fieldMps } from '../../game-server/src/fieldBody.js';
 import { LED_STAND_M, LED_PACE_MPS, LED_SLACK_M, LED_REACH_M, LED_SWING_S, LED_FIGHT_MS, LED_CLOCK_REACH_M, LED_MELEE_MS, LED_CLOCK_GRACE_MS, HELD_SWING_MODES, ledSlowestMs, ledFights } from '../../game-server/src/ledFoes.js';
 import { heldSwingsFromEnv } from '../../game-server/src/gameServer.js';
 import { resetMeleeTimer } from '../../src/characters/enemy/enemyAttack.js';
@@ -88,10 +87,10 @@ test('field: a body is where its page says, no faster than the open world\'s pac
   body.step(2000);
   assert.equal(body.motor.pos[0], HERE[0] + 30);
   assert.equal(body.far, 0);
-  // a kilometre in a second is believed only as far as the pace goes, and the body catches up at that pace
+  // outside a cell no journey runs: a kilometre in a second is believed only as far as the pace goes
   body.push({ ...batch([HERE[0] + 1030, HERE[1], HERE[2]]), at: 3000 });
   body.step(3000);
-  assert.ok(Math.abs(body.motor.pos[0] - (HERE[0] + 30 + STEP_PACE_MAX + FIELD_SLACK_M)) < 1e-6, String(body.motor.pos[0]));
+  assert.ok(Math.abs(body.motor.pos[0] - (HERE[0] + 30 + fieldMps(null, null) + FIELD_SLACK_M)) < 1e-6, String(body.motor.pos[0]));
   assert.equal(body.far, 1);
   // a body its page placed (a journey's end, a portal) stands where it says: its home judges landings
   body.push({ ...batch([5, 5, 5], { anchor: true, sheathed: true }), at: 3100 });
