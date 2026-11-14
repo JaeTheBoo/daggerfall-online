@@ -986,6 +986,11 @@ at the asking character's level and gender (`copiedSource`). Each character is h
 each page once stocked its own. A piece bought or taken leaves that character's copy alone; nobody else's shelf
 changes. A copy keeps only its counts beside the roll, so a crowded shop stays light.
 
+**Bought at the door.** A piece bought just before the character steps out reaches the home after the relay told
+the leave. Its home keeps the buildings the character left in the last `STOCK_LEFT_MS` (`server/src/homeLeftRooms.js`).
+A shelf's or a cupboard's take that the newest seat cannot give up is asked of those, the newest first, with the gold
+the frame's other takes left. A search's find is never asked there.
+
 **What a place holds.** A page names a list by its place among the building's shelves, cupboards or searchable
 things. The stock reads those from the game's files (`game-server/src/stockPlaces.js`, `stockRolls.js`
 `stockNowhere`): a Bay building's shop shelves and cupboards as its interior build sorts them, and a dungeon's
@@ -1011,8 +1016,8 @@ time the searched thing rests. It is asked at any seat: a dungeon, a building, a
 **A find is its searcher's own.** The room hears nothing of a search the server answered (`searchFound`), so each
 of a party searches for itself, and no partymate's crate is locked by it. A take names its list (`search:<i>`) and
 only that list gives it up. A piece whose list the page lost is asked at the same seat with no name. Where no
-server stocks, the search is the page's own and the room's, as before. The kind of thing searched and its place
-among the room's are the page's word.
+server stocks, the search is the page's own and the room's, as before. In a Bay dungeon the kind of thing searched
+and its place among the room's are held to the dungeon's own (above); elsewhere they are the page's word.
 
 ## Steps
 

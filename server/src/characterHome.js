@@ -52,6 +52,7 @@ import { seatRoomOk, cellSeatOk, seatFor, journeySeat, SEAT_ROOMS_MAX, SEAT_CELL
 import { askJudge, actFrameOk, ActGate, judgeOn, actArgs } from './homeActs.js';
 import { askStock, stockAsksOf, stockSeatsOf, soldPiece } from './homeStock.js';
 import { roundsLaid } from './homeRounds.js';
+import { roomsLeft, leftSeatsOf, askLeftRooms } from './homeLeftRooms.js';
 import { questBookHeld, clockQuested, questsReady, questAskOf, askQuestRoll, questPrints, questArrivals } from './homeQuests.js';
 import { questFrameOk, questBookSeeded, questTaken, questEnded, takeRefused } from '../../src/net/realm/questBook.js';
 import { askPace } from './homePace.js';
@@ -524,6 +525,8 @@ export class Character {
     this.arrived = new Map();
     /** @type {Map<string, number>} when each arrival nothing proved was first asked (arrivalKeyOf): it waits a while for its proof */
     this.late = new Map();
+    /** @type {Map<string, number>} the buildings the character left a moment ago, and when (homeLeftRooms.js) */
+    this.leftRooms = new Map();
     /** Whether this home has logged a rise of wear yet: each is counted, the first is said. */
     this.wearSaid = false;
     /** @type {{ text: string | null, firm: string | null, mps: { foot: number, ride: number, jump?: number } | null, at: number, busy: boolean, wanted: number, firmAt: number, again?: boolean }} the character's own top speeds, the save and the sky they were read off, the last ask of the judge, the last time a room wanted them and the last read of the sky */
@@ -1056,6 +1059,9 @@ export class Character {
         const got = Array.isArray(answer?.got) ? answer.got : null;
         for (const [n, w] of group.entries()) wants.push({ ...w, got: got ? got[n] === true : null, cost: got && Number.isSafeInteger(answer.cost?.[n]) && answer.cost[n] > 0 ? answer.cost[n] : 0 });
       }
+      // a piece bought just before the door is taken off the shelf of the building it was bought in (homeLeftRooms.js)
+      const goldNow = log ? 0 : Math.max(0, this._goldHeld(h));
+      await askLeftRooms(wants, leftSeatsOf(this.leftRooms, seat, Date.now()), (at, take, gold) => askStock(this.env, { id: h.id, seat: at, take, ...(log ? {} : { gold }) }), goldNow);
       /** @type {Set<string>} */
       const stocked = new Set(quested.proved);
       /** @type {Map<string, { cost: number, key?: string, n?: number }>} what each arrival off a shelf costs */
@@ -2348,6 +2354,7 @@ export class Character {
       if (!o) return { ok: true, held: false };
       const rooms = o.rooms.filter((/** @type {string} */ r) => r !== room && r !== was);
       if (on) rooms.push(room);
+      this.leftRooms = roomsLeft(this.leftRooms, room, on, Date.now());
       const cells = rooms.filter(cellSeatOk).slice(-SEAT_CELLS_MAX);
       o.rooms = rooms.filter((/** @type {string} */ r) => !cellSeatOk(r) || cells.includes(r)).slice(-SEAT_ROOMS_MAX);
       await this._keepOwn();
