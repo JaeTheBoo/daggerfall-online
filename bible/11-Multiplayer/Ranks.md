@@ -36,15 +36,17 @@ behind, tiers found are kept quietly and not told, so the first hours do not flo
 
 ## In Discord
 
-Each hour, as the clock's last hourly job (`cron.js` HOUR_JOBS 'ranks', `ranks.js` rankHour), so the roles and the
-board are kept from the share every quieter job left. Tiers are found in one statement a track however many are due
-(`findTiers`), so a backlog never spends that share:
+Each quarter hour, in a firing of their own (`cron.js` CRON_RANKS, RANK_JOBS; `ranks.js` rankHour), never in the
+hour's firing of thirty jobs at minute 41. Tiers are found in one statement a track however many are due
+(`findTiers`); then roles are given, tiers told and the board kept. Each step runs on its own: one the database or
+Discord refuses never keeps the others from running, its words are kept in `discord_state` ('rank_error'), and the
+firing is counted failed in the clock's metrics:
 
 - **Told.** New tiers are posted in the market channel (`DISCORD_MARKET_CHANNEL`), a few to a post: "**Ann**
   reached **Pathfinder** (100 hours played)." No one is pinged. A banned player is not named.
 - **Roles.** A linked player is given the tier role on each track (`rank_roles`), and the lower one the bot gave
-  is taken back, as is one on a track where the account holds no tier now. Up to 25 members an hour
-  (`RANK_ROLES_MAX`); a refusal from Discord, such as a rate limit, waits for the next hour. The bot finds each role
+  is taken back, as is one on a track where the account holds no tier now. Up to 50 members a firing
+  (`RANK_ROLES_MAX`); a refusal from Discord, such as a rate limit, waits for the next firing. The bot finds each role
   by name or makes it (no permissions, never mentionable, the tier's colour). A player not in the server is kept as
   given, so the bot does not ask again; one who unlinks keeps the roles. Only a linked player is given a role: the
   game's account card links Discord with a one-time code (`Discord-PDA.md`, The link).

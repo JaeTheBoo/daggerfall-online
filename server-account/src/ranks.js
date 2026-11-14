@@ -31,7 +31,7 @@ export const RANK_FOUND_MAX = 2000;
 /** Tier-ups told in one post. */
 export const RANK_TOLD_MAX = 10;
 /** Members given a role in an hour: each is one or two calls to Discord, and a refusal (a rate limit) waits an hour. */
-export const RANK_ROLES_MAX = 25;
+export const RANK_ROLES_MAX = 50;
 /** Names each list on the board shows. */
 export const RANK_BOARD_TOP = 10;
 
@@ -367,14 +367,31 @@ export async function keepBoard(ctx, env, fetchFn) {
 }
 
 /**
- * The hour's ranks: sales counted, tiers found, told, roles given and the board kept, each while the firing's share of
- * statements lasts. @param {{ db: any, nowS: number, budget?: () => boolean }} ctx @param {any} env @param {any} fetchFn
+ * The hour's ranks: tiers found, roles given, tiers told and the board kept, each step on its own, so one the database
+ * or Discord refuses never keeps the others from running. Roles come straight after the tiers. A step's failure is kept
+ * in discord_state ('rank_error', its step and words) and the hour still fails, so the clock's metrics count it.
+ * @param {{ db: any, nowS: number, budget?: () => boolean }} ctx @param {any} env @param {any} fetchFn
  */
 export async function rankHour(ctx, env, fetchFn) {
   const more = () => typeof ctx.budget !== 'function' || ctx.budget();
-  let n = await findTiers(ctx, env, await countSales(ctx));
-  if (more()) n += await tellTiers(ctx, env, fetchFn);
-  if (more()) n += await giveRoles(ctx, env, fetchFn);
-  if (more()) n += await keepBoard(ctx, env, fetchFn);
-  return n;
+  /** @type {Array<[string, () => Promise<number>]>} */
+  const steps = [
+    ['tiers', async () => findTiers(ctx, env, await countSales(ctx))],
+    ['roles', () => giveRoles(ctx, env, fetchFn)],
+    ['told', () => tellTiers(ctx, env, fetchFn)],
+    ['board', () => keepBoard(ctx, env, fetchFn)],
+  ];
+  let n = 0;
+  const failed = [];
+  for (const [name, step] of steps) {
+    if (!more()) break;
+    try {
+      n += Number(await step()) || 0;
+    } catch (e) {
+      failed.push(`${name}: ${String(/** @type {any} */ (e)?.message ?? e).slice(0, 240)}`);
+    }
+  }
+  if (!failed.length) return n;
+  await keepState(ctx.db, 'rank_error', failed.join(' | '), ctx.nowS).catch(() => {});
+  throw new Error(`[ranks] ${failed.join(' | ')}`);
 }
