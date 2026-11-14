@@ -85,6 +85,7 @@ const PLAIN_LINES = [/^left: /, /^rooms \d+ ticks /, /^rest: .* asked for an enc
  * schools at `magic`, the spells of SPELLS.STD named by `spells` and a Resurrection in its book, a blade in its
  * hand, and what `kit` names in its pack: `bow` and `arrows`, `potions` by recipe name, `ring` a stock spell's
  * index a worn ring casts while held.
+ * `wand` is a stock spell's index a wand in the pack casts when used.
  */
 export async function characterSave(arena2, { name, kind = null, level = 10, health = kind ? null : 300, skill = 70, magic = kind ? null : 100, spells = [], resurrect = false, kit = {} }) {
   const { spellsByIndex } = await magicFiles({ arena2 });
@@ -96,6 +97,7 @@ export async function characterSave(arena2, { name, kind = null, level = 10, hea
       made.items.push(ring);
       equipItem(made, ring);
     }
+    if (kit.wand != null) made.items.push(wandOf(kit.wand));
     return kindSaveOf(made);
   }
   const blank = { ...playerEntity };
@@ -121,8 +123,12 @@ export async function characterSave(arena2, { name, kind = null, level = 10, hea
     e.items.push(ring);
     equipItem(e, ring);
   }
+  if (kit.wand != null) e.items.push(wandOf(kit.wand));
   return JSON.stringify(snapshotPlayer(e, { classicMinutes: e.classicMinutes }));
 }
+
+/** A wand in the pack that casts the stock spell of index `spell` when used: an item's cast, free of magicka. */
+export const wandOf = (spell) => Object.assign(mintCondition({ group: 'Jewellery', templateIndex: 135, name: 'Wand', flags: 0 }), { enchantments: [{ type: ENCHANTMENT_TYPES.CastWhenUsed, param: spell }] });
 
 /** Flat ground at height 0, `reach` metres round the origin: a cell's ground, where the server has none. */
 function flatGround(reach = 20_000) {

@@ -6,7 +6,7 @@
 // frame it heard and sent. A scenario gives it orders each tick through `brain`; what an honest page would not do
 // (a swing while paralysed, a cast it cannot pay) it skips, and counts the skip.
 import { PlayerMotor, EYE_HEIGHT, CAPSULE_HEIGHT } from '../../src/player/motor.js';
-import { encodeFrame, spellKey, carriedPart, readFix, readGsHarm, readGsFx, readGsVitDown, readGsBlow, readGsSpell, readGsGain, readGsLoot, readGsClaim, readGsCast, readGsShot, GS_VIT_REPORT_MS, GS_RISE_SAY_MS, GS_LINGER, GS_LED_MAX, GS_CAST_N_MAX, GS_SHOT_ID_MAX, GS_CAST_ON_MAX, ACT_RECORDS_MAX } from '../../src/net/gsWire.js';
+import { encodeFrame, spellKey, carriedPart, usedPart, readFix, readGsHarm, readGsFx, readGsVitDown, readGsBlow, readGsSpell, readGsGain, readGsLoot, readGsClaim, readGsCast, readGsShot, GS_VIT_REPORT_MS, GS_RISE_SAY_MS, GS_LINGER, GS_LED_MAX, GS_CAST_N_MAX, GS_SHOT_ID_MAX, GS_CAST_ON_MAX, ACT_RECORDS_MAX } from '../../src/net/gsWire.js';
 import { pieceCount } from '../../src/systems/roomLoot.js';
 import { TECHNIQUES } from '../../src/combat/technique/techniqueRoster.js';
 import { allyCastable } from '../../src/systems/allyCast.js';
@@ -784,6 +784,30 @@ export class PlayBot {
     }
     // a touch that met a body the server does not run says so; a held foe is one the server lands on
     this.later.push({ at: release, run: (then) => go(then, opts.elsewhere ? { o: 1 } : {}) });
+    return true;
+  }
+
+  /**
+   * An item's cast: the bot uses `item`, whose enchantment casts the stock missile `spell`, at its held foe `key`.
+   * It costs no magicka. The page flies the missile where the server has no ground, so the frame names the piece
+   * (`it`) and the held foe it reached (`on`), and the server casts the piece's own spell.
+   */
+  useAt(item, spell, key, now) {
+    const it = usedPart(this.entity.items, item, spell);
+    const held = this._ledFoe(key);
+    if (!it || !held || held.i == null || held.dead) return this._skip('use: no piece or no held foe');
+    if (!this.alive || this.riseOwed) return this._skip('cast: dead');
+    if (now - this.lastCast < this.play.castMs) return this._skip('cast: pace');
+    this.lastCast = now;
+    this.face(key);
+    const note = { spell, k: -1, at: key, range: spell.rangeType, cost: 0, began: now, sent: null, n: null, verdict: null, blows: [], held: true, whiff: false, self: false, item: true };
+    this.later.push({ at: now + this.play.releaseMs, run: (then) => {
+      if (held.dead || held.i == null) return void (note.missed = true);
+      const n = (this.castN = (this.castN + 1) % (GS_CAST_N_MAX + 1));
+      Object.assign(note, { n, sent: then });
+      this.casts.set(n, note);
+      this._say({ t: 'cast', n, h: spellKey(spell), d: [0, 0, 1], on: [held.i], it }, then);
+    } });
     return true;
   }
 
