@@ -170,6 +170,12 @@ journalctl -u 'dfo-beta-relay@*' --since '-1h' -o cat | node tools/ownDigest.mjs
 says otherwise. A run with `OWN_MODE=measure` starts the homes' measure, and its restart drops the players online. A
 developer's `/relay ownMode` at the hub stands over it with no restart.
 
+**The beta's sign-in.** `vault-stack.sh` hands `DISCORD_LOGIN` to `betaConfigs.mjs` the same way: `only` unless
+the caller says `on` (`BETA_SIGN_IN_MODES`). Under `only` Discord is the one way in, and the account service
+refuses a guest, a password and a recovery code (`server-account/src/discordLogin.js`). Under `on` a guest may
+sign in beside Discord. That is for the hours of a load test, whose bots are guests, on the owner's word. No
+file keeps it: the next run that does not name it writes `only` again, and the run says which it wrote.
+
 **The homes' door.** `vault-stack.sh` hands `HOME_DOOR` to `betaConfigs.mjs`, which writes it into the account
 service's config on every run: `refuse` unless the caller says `measure`. Any other word stops the run. The run
 restarts the account service. The service logs each tab's join and save that goes around a home, refused, or let

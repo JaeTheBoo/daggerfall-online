@@ -66,8 +66,11 @@ test("beta stack: the judge's key is minted into the relay's file where it has n
 test("the VPS stack: its config step is handed the homes' door, refuse unless the caller says measure, and the config writes it", () => {
   const vs = readFileSync(new URL('../../infra/beta/vault-stack.sh', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
   assert.ok(vs.split('\n').includes('HOME_DOOR=${HOME_DOOR:-refuse}'), 'refuse unless said');
-  const at = vs.indexOf("sudo -u dfo -H env HOME_DOOR=\"$HOME_DOOR\" BETA_DEVELOPERS=\"$BETA_DEVELOPERS\" bash -euo pipefail <<'AS_DFO'");
-  assert.ok(at > 0, 'the step is handed HOME_DOOR and the beta\'s own developers');
+  const at = vs.indexOf("sudo -u dfo -H env HOME_DOOR=\"$HOME_DOOR\" BETA_DEVELOPERS=\"$BETA_DEVELOPERS\" DISCORD_LOGIN=\"$DISCORD_LOGIN\" bash -euo pipefail <<'AS_DFO'");
+  assert.ok(at > 0, 'the step is handed HOME_DOOR, the beta\'s own developers and how its players sign in');
+  // the sign-in is Discord alone unless a run says otherwise, and no file keeps what a run said
+  assert.ok(vs.split('\n').includes('DISCORD_LOGIN=${DISCORD_LOGIN:-only}'), 'Discord only unless said');
+  assert.equal(/DISCORD_LOGIN.*>|>.*DISCORD_LOGIN|KEPT.*DISCORD_LOGIN/.test(vs.split('\n').filter((l) => !l.startsWith('#')).join('\n')), false, 'never kept for the next run');
   const step = vs.slice(at);
   assert.ok(step.slice(0, step.indexOf('\nAS_DFO\n')).includes('node infra/beta/betaConfigs.mjs'), 'and writes the config with it');
   const toml = '[vars]\nX = "1"\n';

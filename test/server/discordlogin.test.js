@@ -7,7 +7,7 @@ import { standService, T0 } from '../accountDb.mjs';
 import { ACCEPTED } from '../../src/net/legalLaw.js';
 import { DISCORD_TOKEN, DISCORD_API, DISCORD_AUTHORIZE, DISCORD_FRESH_S, discordLoginOf, handlesFrom } from '../../server-account/src/discordLogin.js';
 import { AccountFlow } from '../../src/ui/accountFlow.js';
-import { betaAccountToml, betaDiscordVars, BETA_DISCORD, BETA_DISCORD_REDIRECT } from '../../infra/beta/betaConfigs.mjs';
+import { betaAccountToml, betaDiscordVars, BETA_DISCORD, BETA_DISCORD_REDIRECT, BETA_SIGN_IN_MODES } from '../../infra/beta/betaConfigs.mjs';
 import { varsOf } from '../../infra/accounts/node/settings.mjs';
 import { isDeveloper, discordAdmin } from '../../server-account/src/titles.js';
 import { storedSession } from '../../src/net/accountClient.js';
@@ -307,6 +307,12 @@ test("the beta's config names Discord as its only way in once an application is 
   assert.equal(vars.DISCORD_LOGIN_REDIRECT, BETA_DISCORD_REDIRECT);
   const cfg = discordLoginOf(vars);
   assert.deepEqual([cfg?.only, cfg?.ready, cfg?.roles], [true, true, [QA, STAFF]]);
+  // for a load test's hours a guest may sign in beside Discord: said by name, and nothing else is a mode
+  assert.deepEqual(BETA_SIGN_IN_MODES, ['only', 'on']);
+  const beside = discordLoginOf(varsOf(['[vars]', ...betaDiscordVars({ clientId: ON.DISCORD_CLIENT_ID, guild: GUILD, roles: [QA, STAFF] }, 'on')].join('\n')));
+  assert.deepEqual([beside?.only, beside?.ready, beside?.roles], [false, true, [QA, STAFF]]);
+  assert.equal(varsOf(betaAccountToml('[vars]\nX = "1"\n', { signIn: 'on' })).DISCORD_LOGIN, BETA_DISCORD.clientId ? 'on' : undefined);
+  for (const bad of ['off', '', 'ONLY', 'none']) assert.throws(() => betaAccountToml('[vars]\n', { signIn: bad }), /DISCORD_LOGIN is only or on, not/, bad);
 });
 
 test("a device Discord sign-in knows, for a Discord account the realm does not: the card asks for the ticks, then makes it", async () => {

@@ -11,6 +11,10 @@ LINK_SELF=${LINK_SELF:-10.66.0.2}
 RELAY_AT=${RELAY_AT:-10.66.0.1:8400}
 # The homes' door: refuse refuses what goes around a character's home, measure logs it (src/net/realm/vaultWire.js).
 HOME_DOOR=${HOME_DOOR:-refuse}
+# The beta's sign-in (betaConfigs.mjs BETA_SIGN_IN_MODES). only: Discord is the one way in. on: a guest may sign in
+# beside it, for the hours of a load test, whose bots are guests, on the owner's word alone. It is never kept: a
+# run that does not name it is only again.
+DISCORD_LOGIN=${DISCORD_LOGIN:-only}
 # The beta's own developers: handles the beta's accounts hold, in lower case, named on the owner's word alone
 # (betaConfigs.mjs betaDevelopersOf). No live name is staff here. A named list is kept for later runs; none clears it.
 BETA_DEVELOPERS=${BETA_DEVELOPERS:-}
@@ -39,7 +43,7 @@ echo "== the app and its config"
 chown -R dfo:dfo "$APP" "$BETA"
 chmod 700 "$BETA/secrets"
 chmod 600 "$BETA/secrets/"*
-sudo -u dfo -H env HOME_DOOR="$HOME_DOOR" BETA_DEVELOPERS="$BETA_DEVELOPERS" bash -euo pipefail <<'AS_DFO'
+sudo -u dfo -H env HOME_DOOR="$HOME_DOOR" BETA_DEVELOPERS="$BETA_DEVELOPERS" DISCORD_LOGIN="$DISCORD_LOGIN" bash -euo pipefail <<'AS_DFO'
 cd /srv/dfo/app
 mkdir -p /srv/dfo/beta/state /srv/dfo/beta/run
 # server/'s install holds the wrangler, miniflare and workerd the service runs on; the root's has nothing it needs.

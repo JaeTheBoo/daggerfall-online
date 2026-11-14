@@ -84,8 +84,9 @@ export function betaDevelopersOf(word) {
  * own (betaDevelopersOf): the one staff list the beta holds, and none of its names is the live service's word.
  * @param {string} toml @param {{ door?: string, developers?: string[] }} [opts]
  */
-export function betaAccountToml(toml, { door = 'refuse', developers = [] } = {}) {
+export function betaAccountToml(toml, { door = 'refuse', developers = [], signIn = 'only' } = {}) {
   if (!HOME_DOOR_MODES.includes(door)) throw new Error(`HOME_DOOR is ${HOME_DOOR_MODES.join(' or ')}, not ${door}`);
+  if (!BETA_SIGN_IN_MODES.includes(signIn)) throw new Error(`DISCORD_LOGIN is ${BETA_SIGN_IN_MODES.join(' or ')}, not ${signIn}`);
   let a = toBeta(toml);
   a = blank(a, /^([A-Z_0-9]*(?:HANDLES|OWNER_KEYS)) = ".*"$/gm);
   a = blank(a, /^(DISCORD_(?:MOD_CHANNEL|PUBLIC_KEY|MODERATORS|INVITE_URL)) = ".*"$/gm);
@@ -94,16 +95,21 @@ export function betaAccountToml(toml, { door = 'refuse', developers = [] } = {})
     if (!/^DEVELOPER_HANDLES = ""$/m.test(a)) throw new Error('the account config has no DEVELOPER_HANDLES line to name the beta\'s developers on');
     a = a.replace(/^DEVELOPER_HANDLES = ""$/m, `DEVELOPER_HANDLES = "${developers.join(',')}"`);
   }
-  return a.replace(/^\[vars\]$/m, ['[vars]', 'GS_GRANT_AUDIENCE = "beta"', `HOME_DOOR = "${door}"`, ...betaDiscordVars()].join('\n'));
+  return a.replace(/^\[vars\]$/m, ['[vars]', 'GS_GRANT_AUDIENCE = "beta"', `HOME_DOOR = "${door}"`, ...betaDiscordVars(BETA_DISCORD, signIn)].join('\n'));
 }
 
+/** How the beta's players sign in: `only`, Discord is the one way in; `on`, a guest may sign in beside it. `on`
+ *  is for the hours of a load test, whose bots are guests, and a stack run that does not name it is `only` again. */
+export const BETA_SIGN_IN_MODES = Object.freeze(['only', 'on']);
+
 /**
- * The config lines that make Discord the beta's only way in, or none while no application is named.
- * @param {{ clientId: string, guild: string, roles: readonly string[], admins?: readonly string[] }} [discord]
+ * The config lines that make Discord the beta's way in, the only one unless `mode` is `on`, or none while no
+ * application is named.
+ * @param {{ clientId: string, guild: string, roles: readonly string[], admins?: readonly string[] }} [discord] @param {string} [mode]
  */
-export function betaDiscordVars(discord = BETA_DISCORD) {
+export function betaDiscordVars(discord = BETA_DISCORD, mode = 'only') {
   if (!discord.clientId) return [];
-  return ['DISCORD_LOGIN = "only"', `DISCORD_CLIENT_ID = "${discord.clientId}"`, `DISCORD_LOGIN_GUILD = "${discord.guild}"`, `DISCORD_LOGIN_ROLES = "${discord.roles.join(',')}"`, `DISCORD_LOGIN_REDIRECT = "${BETA_DISCORD_REDIRECT}"`,
+  return [`DISCORD_LOGIN = "${mode}"`, `DISCORD_CLIENT_ID = "${discord.clientId}"`, `DISCORD_LOGIN_GUILD = "${discord.guild}"`, `DISCORD_LOGIN_ROLES = "${discord.roles.join(',')}"`, `DISCORD_LOGIN_REDIRECT = "${BETA_DISCORD_REDIRECT}"`,
     ...(discord.admins?.length ? [`DISCORD_ADMIN_ROLES = "${discord.admins.join(',')}"`] : [])];
 }
 
@@ -144,10 +150,12 @@ if (isMain(import.meta.url) && process.argv.includes('--tide')) {
 } else if (isMain(import.meta.url)) {
   const door = process.env.HOME_DOOR || 'refuse';
   const developers = betaDevelopersOf(process.env.BETA_DEVELOPERS);
-  const a = betaAccountToml(readFileSync('server-account/wrangler.toml', 'utf8'), { door, developers });
+  const signIn = process.env.DISCORD_LOGIN || 'only';
+  const a = betaAccountToml(readFileSync('server-account/wrangler.toml', 'utf8'), { door, developers, signIn });
   writeFileSync('server-account/wrangler.beta.toml', a);
   console.log(`-- the homes' door: ${door}`);
-  console.log(`-- sign-in: ${BETA_DISCORD.clientId ? `Discord only, ${BETA_DISCORD.roles.length} roles get in` : 'as before, no Discord application named'}`);
+  const way = signIn === 'only' ? 'Discord only' : 'Discord, AND ANY GUEST beside it (a load test\'s setting: run the stack again without it)';
+  console.log(`-- sign-in: ${BETA_DISCORD.clientId ? `${way}, ${BETA_DISCORD.roles.length} roles get in` : 'as before, no Discord application named'}`);
   const staff = a.match(/^(?:OWNER_HANDLES|OWNER_KEYS|MODERATOR_HANDLES|DEVELOPER_HANDLES|APPROVER_HANDLES|REPORT_READER_HANDLES|CLAUDE_ORDER_HANDLES|DISCORD_MODERATORS) = (?!""$).*$/gm);
   let left = live(a);
 
