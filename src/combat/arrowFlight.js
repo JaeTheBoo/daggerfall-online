@@ -479,6 +479,16 @@ export function shaftOnRelayBody(m, entity, rolled) {
   return dmg > 0 ? dmg + owed : dmg;
 }
 
+/** @type {((m: any, foe: any, o: any) => number|null)|null} */
+let shaftMetDoor = null;
+/**
+ * The door of a game server that holds foes of this page's own (scenes/gsFoesHost.js), asked as the player's shaft
+ * meets a foe. It answers a number where the server took the shaft, which then lands nothing here, or null.
+ */
+export function setShaftMetDoor(fn) {
+  shaftMetDoor = typeof fn === 'function' ? fn : null;
+}
+
 export function playerArrowHitFoe(m, foe, {
   playerEntity, playerWeapon = null, playerFeet = null, dealDamage = null,
   audio = null, hitEffects = null, say = null, onInflictPoison = null,
@@ -497,6 +507,9 @@ export function playerArrowHitFoe(m, foe, {
   // REVENANT-FATE (the 2026-10-02 audit): one held by its fate (kneeling, burning, gathering into a portal) - the shaft
   // lands nothing: no blow, no poison, no rage, no Archery (the kill door refused the damage; the rest still landed)
   if (foe.yielded || foe.executing || foe.sparing || foe.leaving || foe.roaring) return 0;   // RVN4: nor one roaring its last stand
+  // a foe the game server holds: the page says which foe its shaft met, and the server rolls the blow
+  const served = shaftMetDoor ? shaftMetDoor(m, foe, { playerEntity, playerWeapon, hitEffects, onAttackFromPlayer }) : null;
+  if (served != null) return served;
   const swing = SWING_MODS[playerWeapon?.machine?.state] ?? { damage: 0, toHit: 0 };
   const back = foe.ai && playerFeet ? isBackFacing(foe.ai.yaw, foe.ai.feet, playerFeet) : false;
   // AUDIT PISTOLET A1 (TWO-HANDS DUAL): a pair's OFF-HAND shot strikes less surely and less hard, as the off hand's swing

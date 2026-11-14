@@ -545,7 +545,7 @@ function readShotTechnique(/** @type {any} */ part) {
 }
 
 /**
- * @typedef {{ n: number, from: number[], dir: number[], drawMs: number, weapon: [number, number], summoned: boolean, offHand?: boolean, technique?: GsShotTechnique }} GsShot
+ * @typedef {{ n: number, from: number[], dir: number[], drawMs: number, weapon: [number, number], summoned: boolean, offHand?: boolean, technique?: GsShotTechnique, on?: number }} GsShot
  * A shot a client loosed while the server runs its dungeon's foes: its number `n`, the point it left from, its unit
  * aim, how long the bow was drawn, the bow as `[template, material]`, whether the arrow was conjured, whether it left
  * the off hand of a pair (`oh`), and the technique it is, if any.
@@ -563,10 +563,13 @@ export function readGsShot(/** @type {any} */ frame) {
   if (!Array.isArray(w) || w.length !== 2 || !count(w[0]) || w[0] > SHOT_TEMPLATE_MAX || !count(w[1]) || w[1] > SHOT_MATERIAL_MAX) return null;
   const technique = frame.tc == null ? null : readShotTechnique(frame.tc);
   if (frame.tc != null && !technique) return null;
+  // `on`: the held foe a shaft met, where the server has no ground to fly one over; never a Volley's fall
+  if (frame.on != null && (!count(frame.on) || frame.on > GS_STAND_NUMBER_MAX || technique?.centre)) return null;
   const dir = [frame.d[0] / len, frame.d[1] / len, frame.d[2] / len];
   /** @type {GsShot} */
   const shot = { n: frame.n, from: frame.o.slice(), dir, drawMs: Math.min(GS_SHOT_DRAW_MS_MAX, frame.dr), weapon: /** @type {[number, number]} */ ([w[0], w[1]]), summoned: frame.s === 1 };
   if (frame.oh === 1) shot.offHand = true;
+  if (frame.on != null) shot.on = frame.on;
   return technique ? { ...shot, technique } : shot;
 }
 

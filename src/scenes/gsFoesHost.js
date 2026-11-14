@@ -7,7 +7,9 @@
 // lands both, so the blow a shaft or a spell lands here is dropped. A companion's swing goes up as an `ally` frame,
 // which the server rolls from the companion's species.
 import { GS_FOE_OWNER, GS_HIT_KINDS, GS_HIT_DMG_MAX, readGsHarm, readGsBlow } from '../net/gsWire.js';
-import { sendServedSwing, sendServedShot, landServedBlow } from './gsBlowHost.js';
+import { sendServedSwing, sendServedShot, landServedBlow, servedShaftHit } from './gsBlowHost.js';
+import { setShaftMetDoor } from '../combat/arrowFlight.js';
+import { ledHeld } from '../systems/ledDoor.js';
 import { applyingOwnerTm } from '../net/ownerClock.js';
 import { foeDamageScaled, tellPlayerStruck } from '../combat/formulas.js';
 import { noteSkillChallenge } from '../systems/skillSoftcap.js';
@@ -107,6 +109,14 @@ export function createGsFoesHost(session, modes, { send, log = console.info }) {
   const routed = new WeakSet();
   const inDungeon = () => modes?.mode === 'dungeon';
   setShotDoor((shaft, drawMs, offHand) => live && inDungeon() && (carriedShaft(shaft) || sendServedShot(shaft, gsShotOf(shaft, drawMs, ++shots, offHand), send)));
+  // In a cell and a building the page flies its own shaft, since only the page has the ground it stops on. Where
+  // the shaft meets a foe the server holds, the server is told which and rolls the blow. A Volley's are the page's.
+  setShaftMetDoor((shaft, foe, o) => {
+    const led = live && (modes?.mode === 'interior' || modes?.mode === 'exterior');
+    if (!led || !ledHeld(foe) || !Number.isInteger(foe._gs) || shaft.technique?.fall) return null;
+    const frame = { ...gsShotOf(shaft, o.playerWeapon?.lastDrawMs ?? 0, ++shots, !!o.playerWeapon?.isOffHandItem?.(shaft.weapon)), on: foe._gs };
+    return sendServedShot(shaft, frame, send) ? servedShaftHit(shaft, foe, o) : null;
+  });
   // the server counts the motion and Stealth of a room it runs, so the page counts none of them there; a Stealth
   // check by a foe the page runs, as a quest's, goes up for the server to count
   setPracticeServed(() => live && inDungeon(), () => send({ t: 'sneak' }));

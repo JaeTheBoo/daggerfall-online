@@ -123,7 +123,7 @@
   {
     "name": "GSJUDGE-shot-spends-before-the-cap",
     "file": "game-server/src/shots.js",
-    "old": "    if (this.flights.refuses(seat)) return this._refuse(seat, s, 'a room full of shots');\n",
+    "old": "    if (!met && this.flights.refuses(seat)) return this._refuse(seat, s, 'a room full of shots');\n",
     "new": "",
     "tests": [
       "test/server/gameserver_judge.test.js"

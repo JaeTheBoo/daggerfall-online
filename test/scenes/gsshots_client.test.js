@@ -9,6 +9,8 @@ import * as acorn from 'acorn';
 import { GS_FOE_OWNER, GS_SHOT_ID_MAX, GS_SHOT_DRAW_MS_MAX, readGsShot, readGsHarm } from '../../src/net/gsWire.js';
 import { createGsFoesHost } from '../../src/scenes/gsFoesHost.js';
 import { setShotDoor, tellPlayerShot, gsShotOf, carriedShaft } from '../../src/scenes/gsShots.js';
+import { playerArrowHitFoe, setShaftMetDoor } from '../../src/combat/arrowFlight.js';
+import { setLedHost } from '../../src/systems/ledDoor.js';
 import { foeShaftOnPlayer, gsRollsFoe, drawnShaftStops } from '../../src/scenes/foeShaft.js';
 import { ARROW_FLIGHT_SPEED, missileHitsFoe } from '../../src/systems/spellcast.js';
 import { enemyArrowOrigin } from '../../src/characters/enemy/enemyTargets.js';
@@ -261,4 +263,42 @@ test('gs shots: with no game server, a foe\'s shaft on me rolls here, is weighed
   assert.deepEqual(d.seen, { rolls: 1, weighed: 1, melee: 0, hurt: [18] }, 'my roll, weighed here once');
   assert.equal(dodges(), before + 1);
   assert.equal(arrows(), 1);
+});
+
+test('gs shots: in a cell or a building my shaft that meets a held foe is told to the server and lands nothing here; any other shaft lands as it always did', (t) => {
+  const sent = [];
+  const modes = { mode: 'exterior', setDungeonAuthority() {} };
+  const host = createGsFoesHost(() => ({}), modes, { send: (f) => sent.push(f) > 0, log: () => {} });
+  setLedHost({ doorOf: () => ({ held: (f) => f.heldHere === true }) });
+  t.after(() => {
+    setLedHost(null);
+    setShaftMetDoor(null);
+    host.stop();
+  });
+  host.welcome(true);
+  const foeAt = (more = {}) => ({ dead: false, mobileType: 0, ai: { feet: [0, 0, 5], yaw: 0, height: 1.8 }, entity: { health: 30, maxHealth: 30, skills: new Array(40).fill(1), stats: { agility: 10, luck: 10 }, level: 1, career: {}, armorValues: new Array(7).fill(100) }, ...more });
+  const shaft = (more = {}) => ({ fromPlayer: true, pos: [0, 1.5, 4.5], dir: [0, 0, 1], weapon: { templateIndex: 130, material: 2, group: 'Weapons' }, ...more });
+  const dealt = [];
+  const struck = [];
+  const weapon = { lastDrawMs: 640, isOffHandItem: () => false, machine: { state: 0 } };
+  const opts = { playerEntity, playerWeapon: weapon, playerFeet: [0, 0, 0], dealDamage: (f, d) => dealt.push(d), onAttackFromPlayer: (f, d) => struck.push(d), rolls: () => 0.01 };
+  const shots = () => sent.filter((f) => f.t === 'shot');
+  // a held foe: the server is told which, with the draw and the bow, and nothing is rolled or dealt here
+  const held = foeAt({ heldHere: true, _gs: 12 });
+  assert.equal(playerArrowHitFoe(shaft(), held, opts), 0);
+  assert.deepEqual([shots().length, shots()[0].on, shots()[0].dr, shots()[0].w, dealt, struck], [1, 12, 640, [130, 2], [], [0]]);
+  assert.equal(readGsShot(shots()[0]).on, 12, 'a frame the server reads');
+  // a foe the server does not hold, a Volley's shaft, and a room that is no cell or building: the page's own law
+  playerArrowHitFoe(shaft(), foeAt(), opts);
+  playerArrowHitFoe(shaft({ technique: { id: 'volley', fall: { n: 3 } } }), foeAt({ heldHere: true, _gs: 13 }), opts);
+  playerArrowHitFoe(shaft(), foeAt({ heldHere: true }), opts);
+  playerArrowHitFoe(shaft(), foeAt({ _gs: 16 }), opts);
+  modes.mode = 'dungeon';
+  playerArrowHitFoe(shaft(), foeAt({ heldHere: true, _gs: 14 }), opts);
+  assert.equal(shots().length, 1, 'none of these went up');
+  // a socket that takes no frame, or a server that runs no foes: the page's own law again
+  modes.mode = 'exterior';
+  host.stop();
+  playerArrowHitFoe(shaft(), foeAt({ heldHere: true, _gs: 15 }), opts);
+  assert.equal(shots().length, 1);
 });

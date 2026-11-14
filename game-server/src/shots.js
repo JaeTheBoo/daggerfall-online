@@ -5,7 +5,7 @@
 // and the server rolls the shaft as the client rolls an enemy arrow. The struck seat alone is told, by a `harm` frame.
 // A technique's loose comes once: a Piercing Shot flies through its foes, and a Volley's shafts fall where the client's
 // runner lets them, each judged by the client's own technique rule. A seat's clocks are its character's, not its socket's.
-import { ARROW_FLIGHT_SPEED, MISSILE_SPEED } from '../../src/systems/spellcast.js';
+import { ARROW_FLIGHT_SPEED, MISSILE_SPEED, MISSILE_LIFESPAN_S } from '../../src/systems/spellcast.js';
 import { playerArrowDamage, lodgeShaft, techniquePierces, STUCK_ARROWS_MAX } from '../../src/combat/arrowFlight.js';
 import { TECHNIQUES, techniqueById, techniqueFamily, techniqueMult } from '../../src/combat/technique/techniqueRoster.js';
 import { blowMult, scaleBlowDamage } from '../../src/combat/technique/techniqueBlow.js';
@@ -177,6 +177,14 @@ export class RoomShots {
     this._onShaft = (flight, kind, body) => this._shaftHit(flight, kind, body);
   }
 
+  /** The held foe numbered `i` that a shaft from the body `m` may have met: alive, and within a shaft's whole flight. */
+  _met(m, i) {
+    const f = this.room.rest?.get(i);
+    const at = f?.ai.feet;
+    const near = !!at && Math.hypot(at[0] - m.pos[0], at[1] - m.pos[1], at[2] - m.pos[2]) <= ARROW_FLIGHT_SPEED * MISSILE_LIFESPAN_S;
+    return f?.led && !f.dead && near ? f : null;
+  }
+
   /**
    * The seat's shot clocks, kept by its character, so a socket that joins again finds its cooldowns, bank and stacks
    * as it left them. A room forgets a character it has not heard of for SHOT_MEMORY_MS, when every clock is spent.
@@ -253,10 +261,13 @@ export class RoomShots {
     const technique = shot.technique ? shotTechnique(seat, bow, shot.technique) : null;
     if (shot.technique && !technique) return this._refuse(seat, s, 'a technique its bow does not carry');
     const fall = technique?.rule.mech === 'rain' ? shot.technique : null;
+    // a shaft its page flew, where the server has no ground to fly one over: the held foe it met, in a shaft's flight
+    const met = shot.on != null && !fall ? this._met(m, shot.on) : null;
+    if (shot.on != null && !met) return this._refuse(seat, s, 'a shaft that met no held foe');
     if (fall) {
       if (fall.shafts > technique.rule.arrows) return this._refuse(seat, s, 'more shafts than its technique looses');
       if (!this._fallInReach(m, technique.rule, fall.centre)) return this._refuse(seat, s, 'a volley out of its reach');
-    } else {
+    } else if (!met) {
       const eye = m.eye;
       const d = [shot.from[0] - eye[0], shot.from[1] - eye[1], shot.from[2] - eye[2]];
       const off = Math.hypot(d[0], d[1], d[2]);
@@ -265,7 +276,7 @@ export class RoomShots {
     }
     if (technique && nowMs < (s.ready.get(technique.slot) ?? -Infinity)) return this._refuse(seat, s, 'a technique before its cooldown');
     // A room full of others' flights refuses before anything is spent: the bank, a cooldown, the draw's clock or a round.
-    if (this.flights.refuses(seat)) return this._refuse(seat, s, 'a room full of shots');
+    if (!met && this.flights.refuses(seat)) return this._refuse(seat, s, 'a room full of shots');
     if (!take(s.bank, nowMs, 1 / SHOT_FLOOR_S, SHOT_BANK)) return this._refuse(seat, s, 'shooting too fast');
     if (technique) s.ready.set(technique.slot, nowMs + technique.rule.cooldown * 1000 - SHOT_CLOCK_SLACK_MS);
     const gun = !!orbArchiveFor(bow);
@@ -292,6 +303,11 @@ export class RoomShots {
     const summoned = round !== 'real';
     this._credit(seat, s, bow, round ? 1 : 0, nowMs);
     const pierce = technique ? { technique: { id: technique.id, mult: technique.mult, pierce: technique.rule.through ?? 1 } } : null;
+    if (met) {
+      s.flown++;
+      this._shotHit({ data: { ...data, summoned, ...pierce } }, 'foe', met);
+      return true;
+    }
     const flight = this._launchShot({ seat, from: shot.from, dir: shot.dir, data: { ...data, summoned, ...pierce, speed: speed * (technique?.rule.speed ?? 1) } });
     s.flown++;
     return flight;

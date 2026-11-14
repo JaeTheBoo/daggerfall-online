@@ -512,3 +512,40 @@ test('held swings: a seat whose own blade keeps reaching a foe is in reach of it
   assert.deepEqual(L.lines.filter((l) => /did not ask/.test(l)), [`foes: acct-1 in ${L.foes.key} would have taken a held foe's blow its page did not ask for (1 so far)`]);
   assert.equal(L.foes.ledUnasked.get(L.seat), 2);
 });
+
+test('led foes: a shaft its page flew is rolled by the server on the held foe the page says it met: no flight, no eye, one blow on the seat\'s own bow', { skip }, async (t) => {
+  registerFormulaOverride('calculateAttackDamage', () => 7);
+  t.after(() => registerFormulaOverride('calculateAttackDamage', null));
+  const foes = await room();
+  const seat = seatAt(HERE);
+  const bow = createWeapon(LONG_BOW, 0, () => 0.5);
+  const quiver = createWeapon(ARROWS, 0, () => 0.5);
+  quiver.stackCount = 20;
+  seat.sheet = Object.assign(stockSheet(), { servedPlayer: true, _online: true, items: [bow, quiver] });
+  seat.sheetFrom = 'record';
+  const near = await foes.askStand(seat, ask(1, [HERE[0], HERE[1], HERE[2] - 30]), 1000).stood;
+  const away = await foes.askStand(seat, ask(2, [HERE[0], HERE[1], HERE[2] - 240]), 1000).stood;
+  for (const f of [near, away]) f.entity.health = f.entity.maxHealth = 500;
+  foes.step(1050, new Map([[seat.rid, seat]]));
+  // the frame's point is where the shaft ended, far from the seat's eye: it is not judged for a shaft that met a foe
+  const met = (n, on, more = {}) => readGsShot({ t: 'shot', n, o: [HERE[0], HERE[1] + 1, HERE[2] - 30], d: [0, 0, -1], dr: 1000, w: [LONG_BOW, 0], on, ...more });
+  assert.equal(foes.shots.loose(seat, met(1, near.i), 2000), true);
+  assert.deepEqual([foes.shots.flights.size, near.entity.health < 500, near.by], [0, true, seat], 'struck at once, with no flight of the server\'s');
+  const blow = seat.sent.filter((f) => f.t === 'blow').at(-1);
+  assert.deepEqual([blow.i, blow.xs, blow.sh, blow.d > 0], [near.i, 1, 1, true], 'the verdict names the shot');
+  assert.match(foes.summary(seat), /1 shots flown, 1 landed, 0 refused/);
+  // a foe past a shaft's whole flight, a number no held foe has, and a dead foe: refused, and nothing spent
+  near.entity.health = 500;
+  assert.equal(foes.shots.loose(seat, met(2, away.i), 4000), true, 'within 270 m');
+  away.ai.feet[2] = HERE[2] - 280;
+  assert.equal(foes.shots.loose(seat, met(3, away.i), 6000), null, 'past it');
+  assert.equal(foes.shots.loose(seat, met(4, 999), 8000), null);
+  near.dead = true;
+  assert.equal(foes.shots.loose(seat, met(5, near.i), 10_000), null);
+  assert.match(foes.summary(seat), /2 shots flown, 2 landed, 3 refused \(3 for a shaft that met no held foe\)/);
+  // the wire: a held foe's number, never with a Volley's fall
+  assert.deepEqual([met(1, 7).on, met(1, undefined).on], [7, undefined]);
+  for (const bad of [-1, 1.5, 70000, 'x']) assert.equal(met(1, bad), null, String(bad));
+  assert.equal(met(1, 7, { tc: { i: 'volley', c: [0, 0, 0], n: 3, r: 0, m: 0 } }), null);
+  assert.equal(met(1, 7, { tc: { i: 'piercing' } }).on, 7, 'a technique of one shaft may name the foe it met');
+});
