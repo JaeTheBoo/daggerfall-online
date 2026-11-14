@@ -1886,8 +1886,8 @@ const service = {
           if ('error' in s) return no(s.error, 400, origin);
           await lowerVillainy(ctx, who.player.id, body.character, villainReportDown(body.vd, { credited: renownAsked(body.xp) }));
           const key = s.level > 1 ? await signingKey(env, subtle) : null;
-          const order = key ? await mintRenownOrder({ s: who.player.id, lv: s.level }, key, { subtle, nowS }) : null;
-          return json({ ...s, order }, 200, origin);
+          const signed = key && (await mintRenownOrder({ s: who.player.id, lv: s.level }, key, { subtle, nowS }));
+          return json({ ...s, order: signed || null }, 200, origin);
         }
         const r = await reportRenownXp(ctx, who.player, { character: body.character, xp: body.xp, name: body.name ?? null, rid: body.rid ?? null });
         if (r.error) return no(r.error, r.error === 'renown-full' ? 409 : 400, origin);
