@@ -2258,7 +2258,42 @@
   ]
  },
  "bracerun": {
-  "ee813d5095cc": []
+  "ee813d5095cc": [
+   "boots",
+   "casual_cloak_short_plated_skirted",
+   "casual_dress",
+   "casual_dress_plated",
+   "coif_neck",
+   "face_khajiit",
+   "hair_short_plated",
+   "kimono_plated",
+   "loincloth_long_plated",
+   "pauldrons_ebony",
+   "pauldrons_iron",
+   "pauldrons_mages",
+   "pauldrons_silver",
+   "pistolet_gilded_l",
+   "reversible_tunic",
+   "scabbard_dagger_ebony_l",
+   "sheath_bow_long_dwarven",
+   "sheath_bow_short_adamantium",
+   "sheath_crossbow_dwarven_buckler",
+   "sheath_crossbow_steel_tower",
+   "sheath_dagger_iron",
+   "sheath_staff_silver",
+   "shirt_short_deep",
+   "short_tunic_plated",
+   "slung_shield_buckler_silver",
+   "slung_shield_kite_dwarven",
+   "slung_shield_round_daedric",
+   "slung_shield_tower_plain",
+   "straps_disc",
+   "under_elven",
+   "under_knights",
+   "under_mithril",
+   "under_steel",
+   "wrap_plated"
+  ]
  },
  "braceshot": {
   "e87747f68c34": [
@@ -8563,7 +8598,40 @@
   ]
  },
  "gunrun": {
-  "dae74c99e4c9": []
+  "dae74c99e4c9": [
+   "boots",
+   "casual_cloak_short_plated_skirted",
+   "casual_dress",
+   "casual_dress_plated",
+   "coif_neck",
+   "face_khajiit",
+   "hair_short_plated",
+   "kimono_plated",
+   "loincloth_long_plated",
+   "pauldrons_ebony",
+   "pauldrons_iron",
+   "pauldrons_mages",
+   "pauldrons_silver",
+   "reversible_tunic",
+   "sheath_bow_long_dwarven",
+   "sheath_bow_short_adamantium",
+   "sheath_crossbow_dwarven_buckler",
+   "sheath_crossbow_steel_tower",
+   "sheath_dagger_iron",
+   "sheath_staff_silver",
+   "shirt_short_deep",
+   "short_tunic_plated",
+   "slung_shield_buckler_silver",
+   "slung_shield_kite_dwarven",
+   "slung_shield_round_daedric",
+   "slung_shield_tower_plain",
+   "straps_disc",
+   "under_elven",
+   "under_knights",
+   "under_mithril",
+   "under_steel",
+   "wrap_plated"
+  ]
  },
  "gunshot": {
   "b4bc1bf069fc": [
@@ -16530,7 +16598,41 @@
   ]
  },
  "pistolrun": {
-  "c8cb06555b83": []
+  "c8cb06555b83": [
+   "boots",
+   "casual_cloak_short_plated_skirted",
+   "casual_dress",
+   "casual_dress_plated",
+   "coif_neck",
+   "face_khajiit",
+   "hair_short_plated",
+   "kimono_plated",
+   "loincloth_long_plated",
+   "pauldrons_ebony",
+   "pauldrons_iron",
+   "pauldrons_mages",
+   "pauldrons_silver",
+   "reversible_tunic",
+   "scabbard_dagger_ebony_l",
+   "sheath_bow_long_dwarven",
+   "sheath_bow_short_adamantium",
+   "sheath_crossbow_dwarven_buckler",
+   "sheath_crossbow_steel_tower",
+   "sheath_dagger_iron",
+   "sheath_staff_silver",
+   "shirt_short_deep",
+   "short_tunic_plated",
+   "slung_shield_buckler_silver",
+   "slung_shield_kite_dwarven",
+   "slung_shield_round_daedric",
+   "slung_shield_tower_plain",
+   "straps_disc",
+   "under_elven",
+   "under_knights",
+   "under_mithril",
+   "under_steel",
+   "wrap_plated"
+  ]
  },
  "pistolshot": {
   "6fc7b2d3b303": [
