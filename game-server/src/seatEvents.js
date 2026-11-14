@@ -72,7 +72,7 @@ export const CARRIES_MAX = 4096;
 export const carryKeyOf = (/** @type {string | null | undefined} */ account, /** @type {string} */ ci) => `${account ?? ''}\n${ci}`;
 
 /** A character's first carries: full buckets and nothing left over. */
-const freshCarry = (/** @type {any} */ seat) => ({ tally: new SeatTally(seat), runS: 0, swimMin: 0, stealthMin: null, swing: { n: SWING_CREDIT_BANK, at: 0 }, swungAt: null, jump: { n: JUMP_CREDIT_BANK }, foes: null });
+const freshCarry = (/** @type {any} */ seat) => ({ tally: new SeatTally(seat), runS: 0, swimMin: 0, stealthMin: null, swing: { n: SWING_CREDIT_BANK, at: 0 }, swungAt: null, jump: { n: JUMP_CREDIT_BANK }, foes: null, wards: null });
 
 /**
  * A character's carries: its tally (the fractions, the spam counter, the last challenge), the run's and the swim's
@@ -116,6 +116,8 @@ export function carryOut(/** @type {any} */ c, origin = performance.timeOrigin) 
     jump: { n: c.jump.n },
     // its led foes and their bodies (ledCarry.js): plain data already, timed on the wall clock
     foes: c.foes?.length ? c.foes : undefined,
+    // the wards the server judged on it (seatMagic.js park): plain data, timed on the wall clock
+    wards: c.wards?.length ? c.wards : undefined,
     tally: { skillUseFrac: t.skillUseFrac ? [...t.skillUseFrac] : undefined, _pupilFrac: t._pupilFrac ? [...t._pupilFrac] : undefined, _skillChallenge: ch ? { tier: ch.tier, at: moved(ch.at, origin) } : undefined, _skillSpam: spamMoved(t._skillSpam, origin) },
   };
 }
@@ -130,6 +132,7 @@ export function carryIn(/** @type {any} */ d, origin = performance.timeOrigin) {
   c.swungAt = moved(d.swungAt, -origin) ?? null;
   c.jump = { n: Number(d.jump?.n) || 0 };
   c.foes = Array.isArray(d.foes) ? d.foes : null;
+  c.wards = Array.isArray(d.wards) ? d.wards : null;
   const t = d.tally ?? {};
   if (t.skillUseFrac) c.tally.skillUseFrac = [...t.skillUseFrac];
   if (t._pupilFrac) c.tally._pupilFrac = [...t._pupilFrac];

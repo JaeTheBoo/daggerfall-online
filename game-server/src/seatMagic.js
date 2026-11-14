@@ -32,6 +32,10 @@ const WARDS = Object.freeze([
   ['freeAction', isFreeAction],
 ]);
 const wardOf = (/** @type {any} */ e) => WARDS.some(([, is]) => is(e));
+/** Whether a live entry is a ward, by the kind it is kept under. */
+const isWardEntry = (/** @type {any} */ a) => WARDS.some(([kind]) => kind === a?.kind);
+/** The most wards a character carries to its next room. */
+const WARDS_CARRIED = 16;
 /** A ward's entry as a cast lands one (effects.js): Spell Absorption keeps its effect's own chance numbers, the rest a chance. */
 function wardEntry(kind, e, chance) {
   if (kind === 'spellAbsorption') return { kind, chanceBase: e.chanceBase, chanceMod: e.chanceMod, chancePerLevel: e.chancePerLevel };
@@ -304,6 +308,44 @@ export class SeatMagic {
     }
     if (M.target.activeEffects.length) this._wake(nowMs);
     this._tell(M, { dmg: 0, m: 0, f: 0 }, nowMs);
+  }
+
+  /**
+   * The seat leaves the room. The wards the server judged on it that still run (a self cast, a mate's gift, a
+   * bottle) go with its character, as plain data in its carries with the wall time, and stand here no more. A saved
+   * ward and a worn piece's, which runs no rounds, are the record's, read again where it sits next. Answers how
+   * many went.
+   */
+  park(seat, wallMs) {
+    const carry = seat?.events?.carry;
+    const t = carry ? this.seats.get(keyOf(seat))?.target : null;
+    if (!t) return 0;
+    const goes = (/** @type {any} */ a) => isWardEntry(a) && !a.saved && !a.ended && a.roundsRemaining > 0;
+    carry.wards = t.activeEffects.filter(goes).slice(0, WARDS_CARRIED).map((/** @type {any} */ a) => ({ ...a, at: wallMs }));
+    t.activeEffects = t.activeEffects.filter((/** @type {any} */ a) => !goes(a));
+    return carry.wards.length;
+  }
+
+  /**
+   * The seat arrives. The wards its character carried from the room it left stand on its target here, each once,
+   * less the rounds the way took on the wall clock. So a bottle drunk before a dungeon's door counts inside it.
+   * Answers how many stand.
+   */
+  arrive(seat, wallMs, nowMs) {
+    const carry = seat?.events?.carry;
+    const wards = Array.isArray(carry?.wards) ? carry.wards : [];
+    if (!wards.length) return 0;
+    carry.wards = null;
+    const t = this.of(seat, nowMs).target;
+    let n = 0;
+    for (const { at, ...ward } of wards) {
+      const rounds = ward.roundsRemaining - Math.floor(Math.max(0, wallMs - at) / this.roundMs);
+      if (!isWardEntry(ward) || !(rounds > 0)) continue;
+      t.activeEffects.push({ ...ward, roundsRemaining: rounds });
+      n++;
+    }
+    if (n) this._wake(nowMs);
+    return n;
   }
 
   /** The seat died: what a foe's spell left on it ends with its life, the wards stay, and its page is told. */

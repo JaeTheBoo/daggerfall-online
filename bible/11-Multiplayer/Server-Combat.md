@@ -936,7 +936,14 @@ took and what lingers now (`GS_LINGER`). Health is told in whole points: a round
 (`_tell`), and no frame names a health of nought. A paralysed seat's blow and shot are refused. Its replayed frames carry no
 input (`MovementShadow.held`), and its free batch is held to `AHEAD_FLAG_M`. A silenced seat's cast that costs
 magicka is refused. A paralysis a Free Action keeps off is not said. A death ends what lingers and leaves the wards
-(`died`). Nothing is carried to the next room.
+(`died`). A hold is not carried to the next room.
+
+**A ward goes with its character.** A ward the server judged (a self cast, a mate's gift, a bottle) leaves the
+room with its seat (`SeatMagic.park`, from `seatLeave`) and stands in the room the character sits in next
+(`arrive`, at the welcome), less the rounds the way took on the wall clock. It rides the character's carries
+(`seatEvents.js`), which the room table keeps between seats and the pool hands from thread to thread. So a Free
+Action drunk before a dungeon's door counts inside it. A saved ward and a worn piece's are read from the record
+again. A seat with no carries keeps its wards in the room.
 
 **What a player reads of a silence.** A silence says its line as it begins: the page says it when a landing's
 list first names one (`landServed`), as a rolled landing does, and says nothing again for one that stands. The

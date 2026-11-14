@@ -430,5 +430,176 @@
     "tests": [
       "test/server/gameserver_silencedline.test.js"
     ]
+  },
+  {
+    "name": "GSSF-a-hold-carried-as-a-ward",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    const goes = (/** @type {any} */ a) => isWardEntry(a) && !a.saved && !a.ended && a.roundsRemaining > 0;\n",
+    "new": "    const goes = (/** @type {any} */ a) => !a.saved && !a.ended && a.roundsRemaining > 0;\n",
+    "tests": [
+      "test/server/gameserver_wardcarry.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-the-records-saved-ward-carried",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    const goes = (/** @type {any} */ a) => isWardEntry(a) && !a.saved && !a.ended && a.roundsRemaining > 0;\n",
+    "new": "    const goes = (/** @type {any} */ a) => isWardEntry(a) && !a.ended && a.roundsRemaining > 0;\n",
+    "tests": [
+      "test/server/gameserver_wardcarry.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-an-ended-ward-carried",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    const goes = (/** @type {any} */ a) => isWardEntry(a) && !a.saved && !a.ended && a.roundsRemaining > 0;\n",
+    "new": "    const goes = (/** @type {any} */ a) => isWardEntry(a) && !a.saved && a.roundsRemaining > 0;\n",
+    "tests": [
+      "test/server/gameserver_wardcarry.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-spent-ward-carried",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    const goes = (/** @type {any} */ a) => isWardEntry(a) && !a.saved && !a.ended && a.roundsRemaining > 0;\n",
+    "new": "    const goes = (/** @type {any} */ a) => isWardEntry(a) && !a.saved && !a.ended;\n",
+    "tests": [
+      "test/server/gameserver_wardcarry.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-carried-ward-left-in-its-room-as-well",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    t.activeEffects = t.activeEffects.filter((/** @type {any} */ a) => !goes(a));\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_wardcarry.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-carried-ward-with-no-time-on-it",
+    "file": "game-server/src/seatMagic.js",
+    "old": "({ ...a, at: wallMs }));",
+    "new": "({ ...a, at: 0 }));",
+    "tests": [
+      "test/server/gameserver_wardcarry.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-seat-with-no-carries-loses-its-wards",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    const t = carry ? this.seats.get(keyOf(seat))?.target : null;\n",
+    "new": "    const t = this.seats.get(keyOf(seat))?.target;\n",
+    "tests": [
+      "test/server/gameserver_wardcarry.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-carried-wards-taken-twice",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    if (!wards.length) return 0;\n    carry.wards = null;\n",
+    "new": "    if (!wards.length) return 0;\n",
+    "tests": [
+      "test/server/gameserver_wardcarry.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-the-way-takes-no-rounds",
+    "file": "game-server/src/seatMagic.js",
+    "old": "const rounds = ward.roundsRemaining - Math.floor(Math.max(0, wallMs - at) / this.roundMs);",
+    "new": "const rounds = ward.roundsRemaining;",
+    "tests": [
+      "test/server/gameserver_wardcarry.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-clock-gone-back-adds-rounds",
+    "file": "game-server/src/seatMagic.js",
+    "old": "Math.floor(Math.max(0, wallMs - at) / this.roundMs);",
+    "new": "Math.floor((wallMs - at) / this.roundMs);",
+    "tests": [
+      "test/server/gameserver_wardcarry.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-hold-arrives-from-the-carries",
+    "file": "game-server/src/seatMagic.js",
+    "old": "      if (!isWardEntry(ward) || !(rounds > 0)) continue;\n",
+    "new": "      if (!(rounds > 0)) continue;\n",
+    "tests": [
+      "test/server/gameserver_wardcarry.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-ward-run-out-on-the-way-arrives",
+    "file": "game-server/src/seatMagic.js",
+    "old": "      if (!isWardEntry(ward) || !(rounds > 0)) continue;\n",
+    "new": "      if (!isWardEntry(ward)) continue;\n",
+    "tests": [
+      "test/server/gameserver_wardcarry.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-an-arrived-ward-keeps-its-time",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    for (const { at, ...ward } of wards) {\n      const rounds = ward.roundsRemaining - Math.floor(Math.max(0, wallMs - at) / this.roundMs);\n      if (!isWardEntry(ward) || !(rounds > 0)) continue;\n      t.activeEffects.push({ ...ward, roundsRemaining: rounds });",
+    "new": "    for (const { at, ...ward } of wards) {\n      const rounds = ward.roundsRemaining - Math.floor(Math.max(0, wallMs - at) / this.roundMs);\n      if (!isWardEntry(ward) || !(rounds > 0)) continue;\n      t.activeEffects.push({ ...ward, at, roundsRemaining: rounds });",
+    "tests": [
+      "test/server/gameserver_wardcarry.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-an-arrived-ward-wakes-no-rounds",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    if (n) this._wake(nowMs);\n    return n;\n",
+    "new": "    return n;\n",
+    "tests": [
+      "test/server/gameserver_wardcarry.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-seat-leaves-and-its-wards-stay",
+    "file": "game-server/src/seats.js",
+    "old": "  foes?.spells?.magic?.park(seat, foes.wallMs());\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_wardcarry.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-seat-arrives-and-its-wards-do-not",
+    "file": "game-server/src/seats.js",
+    "old": "    if (served) room.foes.spells?.magic?.arrive(seat, room.foes.wallMs(), clock());\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_wardcarry.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-the-wards-not-handed-to-another-thread",
+    "file": "game-server/src/seatEvents.js",
+    "old": "    wards: c.wards?.length ? c.wards : undefined,\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_wardcarry.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-an-empty-ward-list-handed-on",
+    "file": "game-server/src/seatEvents.js",
+    "old": "    wards: c.wards?.length ? c.wards : undefined,\n",
+    "new": "    wards: c.wards ?? undefined,\n",
+    "tests": [
+      "test/server/gameserver_wardcarry.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-the-wards-not-taken-from-another-thread",
+    "file": "game-server/src/seatEvents.js",
+    "old": "  c.wards = Array.isArray(d.wards) ? d.wards : null;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_wardcarry.test.js"
+    ]
   }
 ]

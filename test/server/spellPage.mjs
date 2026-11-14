@@ -17,13 +17,13 @@ import { maxFatigue } from '../../src/systems/statMods.js';
 /**
  * A player in `room` beside one foe that stands still and does nothing of its own: each spell of a test is one the
  * room is told to land. `character`, `gear` and `edit` make the player (spellSeats.mjs enter); `stage` is a room
- * already open, to seat the player in.
+ * already open, to seat the player in, and `as` the same character's seat in a room it left.
  */
-export async function fight(t, { character = {}, gear = [], edit = null, room = CEMETERY, stage = null, foeLevel = 1 } = {}) {
+export async function fight(t, { character = {}, gear = [], edit = null, room = CEMETERY, stage = null, as = null, foeLevel = 1 } = {}) {
   await magicFiles({ arena2: ARENA2 });
   _resetLootPowersForTests();
   const R = stage ?? (await openRoom(room));
-  const ana = await R.enter('Ana', { character, gear, edit });
+  const ana = await R.enter('Ana', { character, gear, edit, as });
   ana.stand(R.spot(0));
   const page = ana.page;
   const f = R.foes.foes.find((x) => !x.dead);

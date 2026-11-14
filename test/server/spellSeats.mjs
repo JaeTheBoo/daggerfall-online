@@ -38,13 +38,15 @@ function legendary(id) {
 
 /**
  * A room of the server's, by its key, with the settings the beta runs: movement corrected, health enforced, a foe's
- * spell landed by the server. `enter` seats a character; `step` moves the room's clock and steps it.
+ * spell landed by the server. `enter` seats a character; `step` moves the room's clock and steps it. `realm` makes
+ * its table keep each realm character's carries between seats, as the server's does. `beside` is a room already
+ * open, whose table, clock and log this one shares: a character may then leave one and sit in the other.
  */
-export async function openRoom(roomKey, { foeSpells = 'server' } = {}) {
-  const lines = [];
+export async function openRoom(roomKey, { foeSpells = 'server', realm = false, beside = null } = {}) {
+  const lines = beside?.lines ?? [];
   const log = (line) => lines.push(String(line));
-  const clock = { now: 100_000 };
-  const rooms = new RoomTable({ placeOf: createLevelSource(ARENA2, ROOT, { reach: 'all', loaded: files }), log });
+  const clock = beside?.clock ?? { now: 100_000 };
+  const rooms = beside?.rooms ?? new RoomTable({ placeOf: createLevelSource(ARENA2, ROOT, { reach: 'all', loaded: files }), log, ...(realm ? { onEvent: () => {} } : {}) });
   const seats = [];
   let n = 0;
 
@@ -77,17 +79,18 @@ export async function openRoom(roomKey, { foeSpells = 'server' } = {}) {
      * A character of `character` (playStage.mjs characterSave) seated under the relay id `rid`, or under none. Its
      * save may be changed first by `edit`, and it wears the legendary pieces `gear` names. Answers the server's
      * seat, the page's own copy of the sheet, every frame the seat was sent, and `say`, which hands the server a
-     * frame as a socket does.
+     * frame as a socket does. `as` is the same character's seat in a room it left: its save, its token's names and
+     * its page's sheet come with it.
      */
-    async enter(name, { rid = `mate${String(n + 1).padStart(4, '0')}`, character = {}, edit = null, gear = [] } = {}) {
+    async enter(name, { rid = `mate${String(n + 1).padStart(4, '0')}`, character = {}, edit = null, gear = [], as = null } = {}) {
       const k = ++n;
-      let save = await characterSave(ARENA2, { name, ...character });
-      if (edit) {
+      let save = as?.save ?? (await characterSave(ARENA2, { name, ...character }));
+      if (edit && !as) {
         const snap = JSON.parse(save);
         edit(snap);
         save = JSON.stringify(snap);
       }
-      if (gear.length) {
+      if (gear.length && !as) {
         // worn on the character its save restores, and saved again as a page saves it
         const worn = (await recordStats(save, { arena2: ARENA2 })).sheet;
         for (const id of gear) {
@@ -99,16 +102,16 @@ export async function openRoom(roomKey, { foeSpells = 'server' } = {}) {
       }
       const record = await recordStats(save, { arena2: ARENA2 });
       // the page restores the same save into a sheet of its own: its player's, and no record a server rolls from
-      const page = (await recordStats(save, { arena2: ARENA2 })).sheet;
+      const page = as?.page ?? (await recordStats(save, { arena2: ARENA2 })).sheet;
       Object.assign(page, { peer: false, isPlayer: true, servedPlayer: false });
       const heard = [];
       const closed = [];
       const conn = { send: (f) => heard.push(JSON.parse(JSON.stringify(f))), close: (code, why) => closed.push([code, why]), open: () => true };
-      const who = { s: `acct-spell-${k}`, n: name, k: 'linked', rc: 1, ci: `r${String(k).padStart(20, '0')}`, cl: character.level ?? 10, wa: [armsTop(WEAPONS.Longsword, 2), 0] };
+      const who = as?.who ?? { s: `acct-spell-${k}`, n: name, k: 'linked', rc: 1, ci: `r${String(k).padStart(20, '0')}`, cl: character.level ?? 10, wa: [armsTop(WEAPONS.Longsword, 2), 0] };
       const seat = seatPlayer({ rooms, conn, roomKey, who, hello: { tok: 't', vt: 1, ...(rid ? { id: rid } : {}) }, seatOf: async () => ({ record, hidden: null }), log, clock: () => clock.now, enforce: true, foes: true, vitals: 'enforce', foeSpells, heldSwings: 'server' });
       await seat.welcomed;
       await rooms.get(roomKey).foes.ready;
-      const mine = { name, rid, seat, page, heard, closed, say: (frame) => seatFrame(rooms, seat, JSON.stringify(frame)) };
+      const mine = { name, rid, seat, page, heard, closed, who, save, say: (frame) => seatFrame(rooms, seat, JSON.stringify(frame)) };
       /** The page says where its body stands, as a placed body does, and the room steps it. */
       mine.stand = (p) => {
         mine.at = [...p];
@@ -121,6 +124,11 @@ export async function openRoom(roomKey, { foeSpells = 'server' } = {}) {
     step(ms = 50) {
       clock.now += ms;
       rooms.get(roomKey).step(clock.now);
+    },
+
+    /** The character's socket closes: its seat leaves the room, as a page that walks out of it does. */
+    leave(mine) {
+      if (!mine.seat.left) seatLeave(rooms, mine.seat, clock.now, () => {});
     },
 
     close() {
