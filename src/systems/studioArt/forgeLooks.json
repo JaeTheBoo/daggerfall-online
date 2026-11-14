@@ -114761,7 +114761,7 @@
      },
      "carry": {
       "cell": [
-       42,
+       44,
        78
       ],
       "frames": 1,
@@ -114803,10 +114803,21 @@
        77
       ]
      },
+     "juggle": {
+      "cell": [
+       40,
+       77
+      ],
+      "frames": 6,
+      "root": [
+       19,
+       76
+      ]
+     },
      "kneel": {
       "cell": [
        53,
-       62
+       63
       ],
       "frames": 1,
       "root": [
@@ -114816,7 +114827,7 @@
      },
      "lean_cane": {
       "cell": [
-       38,
+       40,
        77
       ],
       "frames": 1,
@@ -114827,7 +114838,7 @@
      },
      "play_recorder": {
       "cell": [
-       40,
+       41,
        78
       ],
       "frames": 4,
@@ -114838,23 +114849,23 @@
      },
      "play_tambourine": {
       "cell": [
-       44,
+       49,
        79
       ],
       "frames": 4,
       "root": [
-       21,
+       26,
        77
       ]
      },
      "pray": {
       "cell": [
-       37,
+       40,
        78
       ],
       "frames": 1,
       "root": [
-       17,
+       19,
        77
       ]
      },
@@ -114865,18 +114876,18 @@
       ],
       "frames": 4,
       "root": [
-       21,
+       23,
        75
       ]
      },
      "sweep": {
       "cell": [
-       47,
+       49,
        77
       ],
       "frames": 4,
       "root": [
-       23,
+       25,
        75
       ]
      }
@@ -115674,6 +115685,7 @@
      "play_flute",
      "play_recorder",
      "play_tambourine",
+     "horseidle",
      "kneel",
      "beg",
      "lean_cane",
@@ -115686,8 +115698,7 @@
      "juggle",
      "smith",
      "sweep",
-     "charm",
-     "horseidle"
+     "charm"
     ],
     "formal_eodoric": [
      "idle",
@@ -131972,14 +131983,25 @@
        138
       ]
      },
-     "play_recorder": {
+     "pistolreload": {
       "cell": [
        64,
+       112
+      ],
+      "frames": 4,
+      "root": [
+       32,
+       110
+      ]
+     },
+     "play_recorder": {
+      "cell": [
+       61,
        114
       ],
       "frames": 4,
       "root": [
-       33,
+       32,
        112
       ]
      }

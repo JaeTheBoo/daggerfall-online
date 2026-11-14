@@ -12763,7 +12763,9 @@
   ]
  },
  "jump": {
-  "9f690b1c6519": [],
+  "9f690b1c6519": [
+   "casual_cloak_short_plated_skirted"
+  ],
   "eb958f774ad1": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12813,7 +12815,6 @@
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
-   "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
@@ -17657,7 +17658,9 @@
   ]
  },
  "run": {
-  "4bbb666f31da": [],
+  "4bbb666f31da": [
+   "casual_cloak_short_plated_skirted"
+  ],
   "738274711a35": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17707,7 +17710,6 @@
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
-   "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
@@ -20511,7 +20513,6 @@
    "arm_plate",
    "armbands",
    "belt",
-   "boots",
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
@@ -20542,7 +20543,6 @@
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
-   "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
@@ -20724,7 +20724,6 @@
    "mace_orcish",
    "mace_silver",
    "mace_steel",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -20734,7 +20733,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -20868,7 +20866,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "fe591c07ea2a": []
+  "fe591c07ea2a": [
+   "boots",
+   "casual_cloak_short_plated_skirted",
+   "mage_belt",
+   "open_tunic"
+  ]
  },
  "twinmarch": {
   "cc2846b302b9": [
@@ -21237,7 +21240,12 @@
   ]
  },
  "twinslash": {
-  "7e0401a6f902": [],
+  "7e0401a6f902": [
+   "boots",
+   "casual_cloak_short_plated_skirted",
+   "mage_belt",
+   "open_tunic"
+  ],
   "a3475be45f7d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21245,7 +21253,6 @@
    "arm_plate",
    "armbands",
    "belt",
-   "boots",
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
@@ -21276,7 +21283,6 @@
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
-   "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
@@ -21458,7 +21464,6 @@
    "mace_orcish",
    "mace_silver",
    "mace_steel",
-   "mage_belt",
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
@@ -21468,7 +21473,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
