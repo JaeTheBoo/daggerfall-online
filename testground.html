@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Test ground</title>
+  <style>
+    html, body { margin: 0; background: #0e1013; color: #e9e4d9; font: 14px system-ui, sans-serif; }
+    main { max-width: 680px; margin: 0 auto; padding: 16px; }
+    h1 { font-size: 18px; } h2 { font-size: 15px; color: #c08a3e; margin-top: 24px; }
+    p, li, td { color: #c9c3b8; line-height: 1.5; } a { color: #c08a3e; }
+    label { display: block; margin: 8px 0 2px; } input, select, button { font: inherit; padding: 4px 6px; max-width: 100%; }
+    table { border-collapse: collapse; } td { padding: 2px 12px 2px 0; vertical-align: top; } kbd { color: #e9e4d9; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Test ground</h1>
+    <p>Test the sprites in the real game. The test ground opens a small place's open ground with a course of blocks.
+      You play it with the game's own controls. A panel dresses you through the game's own equip door. It also stands
+      figures round you, each looping a move.</p>
+    <p><a href="/play/?testground&amp;class=1&amp;novideo">Open the test ground</a> &middot;
+      <a href="/play/?testground&amp;class=1&amp;novideo&amp;view=third">in third person</a></p>
+    <h2>Another place</h2>
+    <form action="/play/" method="get">
+      <input type="hidden" name="testground" value="" />
+      <input type="hidden" name="class" value="1" />
+      <input type="hidden" name="novideo" value="" />
+      <label for="region">Region</label><input id="region" name="region" value="Daggerfall" />
+      <label for="loc">Place: a small one has the most open ground</label><input id="loc" name="loc" value="Jhim Sei Shrine" />
+      <label for="view">View</label>
+      <select id="view" name="view"><option value="first">First person</option><option value="third">Third person</option></select>
+      <label for="art">DFO Online art</label>
+      <select id="art" name="art"><option value="">As my settings have it</option><option value="on">On</option><option value="off">Off</option></select>
+      <p><button type="submit">Open it</button></p>
+    </form>
+    <h2>The course</h2>
+    <p>Steps, a low wall to vault, a crate to mantle, a ledge to climb onto, a tall wall to climb, and stairs up to a
+      platform. Back to the start takes you to the front of it.</p>
+    <h2>Controls</h2>
+    <table>
+      <tr><td><kbd>W A S D</kbd></td><td>Walk. Hold <kbd>Shift</kbd> to run.</td></tr>
+      <tr><td><kbd>Space</kbd></td><td>Jump. At a wall or a ledge, climb or mantle.</td></tr>
+      <tr><td><kbd>C</kbd></td><td>Crouch.</td></tr>
+      <tr><td><kbd>Z</kbd></td><td>Draw or sheathe the weapon.</td></tr>
+      <tr><td>Right mouse</td><td>Swing, shoot or block, as the game is set.</td></tr>
+      <tr><td>Mouse wheel</td><td>Third person and first person.</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td>Free the mouse to use the panel. Click the world to look again.</td></tr>
+    </table>
+    <p>The game's own key settings apply. The game asks for your Daggerfall folder the first time, as it always does.</p>
+  </main>
+</body>
+</html>

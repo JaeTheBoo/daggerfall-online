@@ -171,6 +171,7 @@ import { createHitEffects } from './hitEffects.js';
 import { createTownScratch, createPersonTextureKeys } from './townScratch.js';   // PERF-TOWN1: the town loop's per-frame seats, and the memoised texture key
 import { createDroppedTorches } from './droppedTorches.js';
 import { createMonuments } from './lefayMonumentHost.js'; import { isLefayTown, monumentSpotOf, carveLefay } from '../world/lefayMonument.js';   // LEFAY1: the monuments (GOTHWAY-MONUMENT: Gothway Garden's stands on the bench)
+import { mountTestGround } from './testGround/testGroundHost.js';   // the test ground (`?testground`): its course, figures and panel
 import { createCamps } from './camps.js'; import { PORTAL_TEXT } from '../systems/portalStone.js';   // SURV3: the camps this host stands; PORTAL1: the street's own refusal
 import { drinkAtSource, isWaterSourceFlat, isDrySourceFlat, WATER_SOURCE_MODELS, DRY_SOURCE_TEXT } from '../systems/survival/items.js';   // SURV3: the mod's water sources
 import { survivalOn } from '../systems/survival/switch.js';   // HT1: Handheld Torches' dropped lights, thrown torches and burning foes   // AUDIT 24 (wave 39): EnemyBlood.ShowBloodSplash
@@ -1618,7 +1619,7 @@ export async function bootExterior(canvas, renderer, params, status) {
   let questBridge = null;
   let _questStartPending = false, _questStarted = false;
   const questInitAtGameStart = () => {
-    if (_questStarted) return;
+    if (_questStarted || params.has('testground')) return;   // the test ground starts no story: nothing speaks over the sprites
     if (!questBridge) { _questStartPending = true; return; }
     _questStarted = true;
     questBridge.initAtGameStart(HAND_START_QUEST);   // START2: the bench's town is no start - the commission in hand (systems/starts/starts.js)
@@ -4849,6 +4850,10 @@ export async function bootExterior(canvas, renderer, params, status) {
   // static class in DFU and one module here.
   registerExteriorAutomapConsoleCommands({ isPlayerInside: () => (modes?.mode ?? 'exterior') !== 'exterior' });
   installConsoleProbe();
+  const testGround = mountTestGround(params, { renderer, collider, getTexture, uploadRecord, uploadRecordFrame, player, entity: playerEntity, ground: GROUND_OFFSET * 0.025,
+    extent: { min: [0, 0, 0], max: [loc.width * RMB_SIDE, 0, loc.height * RMB_SIDE] },
+    look: (yaw) => { cam.yaw = yaw; cam.pitch = 0; lookFilter.settle(); }, rig: () => weaponRig, setMount: (mode) => mountRig.setMode(mode),
+    spawnFoe: (type, feet, opts) => exteriorFoes.spawnFoe(type, feet, opts) });   // the test ground (`?testground`): its course, figures and panel
   if (shotMode) {
     window.__frame = window.__frame ?? 0;   // AUDIT 17e F37: the counter is now incremented, so seed it
     window.__renderer = renderer;   // EV2: the probe surface every host carries now (the dungeon's U38 precedent) - draw counts land against renderer.stats
@@ -5900,6 +5905,7 @@ export async function bootExterior(canvas, renderer, params, status) {
     hcc.draw3d(canvas, { eye, proj, view });   // COATS3D: Horse Cart and Cargo's horses, 3D on the Morrowind lane
     mwViewDrawWagon(renderer, texRemap, streetCull);   // EOTB-IL: the cart, when the transport is the cart; PERF-WAGON: by the street's view test
     camps.draw(renderer, texRemap, streetCull);   // SURV3: the tents; PERF-WAGON: by the street's view test
+    testGround.draw(renderer);   // the test ground's course
     hcc.draw(renderer, texRemap, undefined, streetCull);   // HCC: the wagon and its cargo; PERF-WAGON: by the street's view test
     try { lefay.frame(); } catch (e) { console.warn('[lefay] monument', e?.message ?? e); }   // LEFAY1: stood, its flowers in flight and laid
     lefay.draw(renderer);   // LEFAY1: the monuments
@@ -6213,6 +6219,7 @@ export async function bootExterior(canvas, renderer, params, status) {
       camps.tick(dt); personBatches.push(...camps.batches());   // SURV3
       personBatches.push(...lefay.batches());   // LEFAY1: the flowers laid at the monument, and the ones in flight
       if (hcc.enabled) personBatches.push(...hcc.batches());   // HCC: the horse on the flats' axis (the runtime ticked above, hccTick - AUDIT HCC H1)
+      personBatches.push(...testGround.batches(dt, eye));   // the test ground's figures
       if (personBatches.length) renderer.drawBillboards(personBatches, camRight, UP_Y);
       exteriorFoes.drawVeiledBodies();   // MWNPC5c: the concealed foes' bodies, after the person billboards
       cityGuards.drawVeiledBodies();   // MWNPC6: and the watch's

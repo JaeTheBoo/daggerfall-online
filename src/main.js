@@ -136,6 +136,7 @@ async function boot() {
   }
   // Window emission style for every scene. DFU's GetMaterial default is Day.
   renderer.setWindowEmission(windowEmissionRGB(params.get('window') || 'day'));
+  if (params.has('testground')) (await import('./scenes/testGround/testGroundCourse.js')).testGroundPlace(params);   // the test ground: a place's open ground in the location host
   if (params.has('interior')) { await ensureData(); return bootInterior(canvas, renderer, params, status); }
   if (params.has('dungeon')) { await ensureData(); return bootDungeon(canvas, renderer, params, status); }
   if (params.has('world')) { await ensureData(); return bootWorld(canvas, renderer, params, status); }

@@ -312,6 +312,9 @@ export default defineConfig({
         studio: 'studio.html',
         // the forge viewer: every sprite the forge draws, off the studio the site serves (tools/forgeViewer/)
         forgeViewer: 'forge-viewer.html',
+        // the test ground's front page: links into the game's `play/?testground` (src/scenes/testGround/), where every sprite
+        // is tried on in the real game
+        testground: 'testground.html',
         // SKYRIM-FLORA: artist preview — biome ground + one sprite (catalog or uploaded PNG) as crossed cards / hang.
         // Folder entry so Pages serves `/2d-playground/` (floraPlaygroundAlias softens the bare path in dev).
         floraPlayground: '2d-playground/index.html',
