@@ -24,6 +24,10 @@ The older half lives in `src/systems/talk/`: factions, reaction to the player an
 macros (`talkSession.js`, `talkMacros.js`). `src/scenes/townTalk.js` hosts a session: the modes, the tone cycle, the
 Where-is chain and the native talk window. Dungeons and interiors talk through the world host's pipeline.
 
+In a room the game server runs, a pocket picked waits for the server's roll and shows it, and nothing when none comes.
+Each question's tone and a court's Not Guilty plea are told up so the server counts Etiquette or Streetwise
+(`src/systems/deedDoor.js`, `game-server/src/seatDeeds.js`). Elsewhere the page rolls and counts them as before.
+
 Text records read DFU's `Internal_RSC` string table before TEXT.RSC (`src/formats/rscTable.js`, from
 `vendor/dfu-text/Internal_RSC.csv`), as DFU's `TextProvider` does, so directions read as one phrase.
 

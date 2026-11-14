@@ -339,8 +339,7 @@ export function getReactionToPlayer(faction, player) {
  *  FAILURE is a HUD line (`DaggerfallUI.Instance.PopupMessage(
  *  notSuccessfulMessage)` :1650) - the one arm that has to stay out
  *  of the way, because the guards are spawning behind it.
- *  rolls: Math.random-compatible (Random.Range + Dice100). `told` is the game server's
- *  roll, `{ ok, g }`, where it runs the room: no die of the page's is cast then. */
+ *  rolls: Math.random-compatible (Random.Range + Dice100). */
 export function pickpocket(
   player,
   { target = null, rolls = Math.random, nothingText = () => 'You found nothing valuable.', told = null } = {},
@@ -351,7 +350,7 @@ export function pickpocket(
     player.level,
     target ? (target.level ?? 0) : null,
   );
-  // `told`: the game server's roll of this pocket (game-server/src/seatDeeds.js), shown in place of the page's own
+  // `told` `{ ok, g }`: the game server's roll of this pocket (game-server/src/seatDeeds.js), and no die of the page's
   if (told ? told.ok : dice100(chance, rolls())) {
     if (told ? told.g > 0 : !dice100(33, rolls())) {
       // Dice100.FailedRoll(33)

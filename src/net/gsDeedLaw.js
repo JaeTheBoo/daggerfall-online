@@ -1,9 +1,7 @@
 // @ts-check
-// The `deed` frame: an act a page tells the game server of where the server stands no other side of it (a townsperson,
-// a conversation, a court, a building's front door), so the server rolls what the game rolls and counts the skill
-// (game-server/src/seatDeeds.js). Pure: the page writes it, the server reads it, and both read one copy.
-//   pp  a pocket picked: `m` the mark the page names, or `i` (with `xs` a rest's encounter) a foe the server holds;
-//       `q` the page's number for the answer, which carries the server's roll
+// The `deed` frame: an act a page tells the game server of where the server has no other side of it (a person, a
+// conversation, a court, a front door), so it rolls what the game rolls and counts the skill (seatDeeds.js).
+//   pp  a pocket: `m` the page's mark for a person, or `i` a held foe (`xs` a rest's); `q` its answer's number
 //   tk  a question in a tone: `m` the person, `c` the conversation's number, `o` the tone (0 polite, 2 blunt)
 //   pl  a Not Guilty plea: `c` the court's number, `o` 0 debate (Etiquette) or 2 lie (Streetwise)
 //   dr  a front door's lock opened: `m` the door, `sn` the picks that snapped on it

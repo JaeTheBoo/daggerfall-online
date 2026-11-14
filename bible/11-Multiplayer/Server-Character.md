@@ -105,9 +105,24 @@ stands, and a level is owed only on the server's skills (`heldSum` reads the sav
 (`ss`: the ready, each `ckd` and `did`). The page then tallies no skill it does not practise for its home
 (`serverCounts`): it shows what the home tells it.
 
-**What the server does not see yet.** Under `skills:server` a use only the page sees counts nothing. Those are
-Medical (a rested hour), Mercantile (a trade), Pickpocket, and talk in a town (Etiquette, Streetwise). Others are a
-court's plea, a town door's lock, a page's own foe (the city watch), and anywhere outside a room the game server runs.
+**The acts the home judges.** Under `skills:server` the home gives the uses of acts it judges itself
+(`server/src/homeSkills.js`). A night it takes on the held clock earns Medical once for each of its eight hours, as
+DFU's rest window tallies a rested hour (`nightUses`). A buy it prices earns Mercantile once, in the pack frame that
+took the pieces (`boughtUses`). A sale earns it once for the gold claim the home paid out of the room its sold pieces
+gave (`saleUses`), since one sale's pieces can reach the home over two reads. These go to the page as numbered
+changes, as the game server's uses do (`judgedCredit`). With claims `off` no trade reaches the home, so none earns.
+
+**The acts the page sees the other side of.** In a room the game server runs, the page sends a `deed` frame
+(`src/net/gsDeedLaw.js`, `game-server/src/seatDeeds.js`). A pocket waits for the server's roll: the chance on the
+record's Pickpocket and level, as `PlayerActivate.Pickpocket` rolls it, then DFU's gold or nothing. The page shows
+that roll, and nothing when none comes (`src/systems/deedDoor.js`). A person is tried once. A held class foe's purse
+is the server's whole: the foe, its reach and its level. A question's tone counts Etiquette or Streetwise once a tone
+a conversation, a Not Guilty plea once a court, and a front door's lock Lockpicking once a door, with its snapped
+picks. The person, the court and the door are the page's word, as a `sneak` frame's foe is.
+
+**What the server does not see yet.** Under `skills:server` a use only the page sees still counts nothing. Those are
+a theft off a shop's shelf or out of a house's cupboard (Pickpocket), a repair, an identify, a ship's or a cargo's
+trade (Mercantile), a bandage of the realism mod's kit (Medical), and a page's own foe (the city watch). So is every use outside a room the game server runs, where no `deed` frame goes.
 `skills:measure` logs where the page's count and the server's part, and keeps the page's.
 
 **Renown.** Under `skills:server` the home also tells the vault the level of each foe the game server credited its

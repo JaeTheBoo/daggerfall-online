@@ -1829,6 +1829,8 @@ The frames go over the game server's own socket. The relay carries none of them.
 | `vit` | up | the player's vitals: `n` the report's number, `w` the last word of the count it applied, `h` and `hm` health and its maximum, `m` and `mm` magicka, `f` and `fm` fatigue, and `u` the potions drunk since the last report (`DECLARE`: 1 health, 2 magicka, 3 other), at most `DECLARES_PER_REPORT`. `g` the door's claims, at most `GS_VIT_CLAIMS_MAX`, each `[w, code, n]`: the blow's word, a registry (1 to 5) or a step of `GS_DOOR_STEP`, and the points kept, or the registry an evasion or a save names. |
 | `vit` | down | the count's word `w`, with `c` the health cut off the player, or `d` 1: the server called this player dead. |
 | `sneak` | up | no fields: a foe the page runs, as a quest's, checked the player's Stealth this game minute. The server counts it in its own minute. |
+| `deed` | up | an act the page sees the other side of (`readGsDeed`): `k` `pp` a pocket, with `q` its number and `m` the person's mark or `i` a held foe (`xs` 1 a rest encounter); `tk` a question, `m` the person, `c` the conversation, `o` the tone (0 polite, 2 blunt); `pl` a Not Guilty plea, `c` the court, `o` 0 debate or 2 lie; `dr` a front door's lock opened, `m` the door, `sn` the picks that snapped. A malformed frame closes the socket. |
+| `deed` | down | the server's roll of pocket `q` (`readGsDeedAnswer`): `ok` 1 unseen, `g` the gold, 0 to 6; `no` 1 for no attempt, as a pocket tried before or a foe out of reach. |
 | `calm` | down | to the seat whose language check calmed a foe: `i` the foe (`xs` 1 a rest encounter), `m` its kind and `s` the language skill. The page says it on the HUD. |
 | `gain` | down | what the player's spell gave back: `h` health, `f` fatigue and `m` magicka, each at most `GS_GAIN_MAX`. `r` a path in `GS_RIDERS` whose rider lands its bundle on the player, `rn` its magnitude. |
 | `claim` | up | `w`, the room word a client says to the room's host about one container (`claimWord`): `k` the container (`loot:`, `corpse:` or `enc:` and its number, up to five digits), its terms, `h` the base's signature, `q` its takes (each `{ id, p, n, tm }`, `p` a base place, or `sp` in its place for a stored piece's id), `a` its puts, and `bq` its takes of its own bonus, each `{ id, bp, n, tm, bh }` with `bp` the place and `bh` the bonus's signature. A word with no claims is an open, which asks for this seat's bonus. A claim the server refuses, for any reason in `LOOT_REFUSALS` (`placed` among them), is answered 0, and a refused open gets no bonus. A malformed frame closes the socket (`CLOSE_BAD_FRAME`). |
@@ -2080,6 +2082,8 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - `game-server/src/seatSenses.js` - `senseBag`: the senses a foe's brain hunts a seat with, and its memory of each
   seat. `senseSeat`: what a foe keeps of each seat, its first contact and language check. `sneakSeat`: a `sneak`
   frame's check, in the same minute.
+- `game-server/src/seatDeeds.js` - `seatDeed`: a `deed` frame's pocket rolled, and its talk, plea and front door
+  counted; `src/net/gsDeedLaw.js` is the frame's law and `src/systems/deedDoor.js` the page's door to it.
 - `game-server/src/seatConceal.js` - `concealOf`, what hides a seat as the server knows it; `unveil`, a landed blow's
   end of the normal powers; `wornConcealments`. `src/systems/skillUses.js` holds the rules the page counts by as
   well.
