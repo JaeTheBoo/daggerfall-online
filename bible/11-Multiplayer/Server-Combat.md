@@ -938,6 +938,12 @@ input (`MovementShadow.held`), and its free batch is held to `AHEAD_FLAG_M`. A s
 magicka is refused. A paralysis a Free Action keeps off is not said. A death ends what lingers and leaves the wards
 (`died`). Nothing is carried to the next room.
 
+**What a player reads of a silence.** A silence says its line as it begins: the page says it when a landing's
+list first names one (`landServed`), as a rolled landing does, and says nothing again for one that stands. The
+page's own gate then holds each cast and says the line. A cast that reaches the server through a silence its page
+does not show is refused, and the server first says again what lingers (`welcomed`). So the page's word of that
+refusal is the silence's line, not the fizzle's (`gsMagicHost.js` `verdict`), and its gate holds the next cast.
+
 **A seat that joins again.** What lingers is its account's, so a seat that joins the room again in a hold is
 still held. Its welcome clears the page's markers, so the server says at once what lingers (`welcomed`, an `fx`
 frame after the welcome), and each round's word follows the seat that is here.

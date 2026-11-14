@@ -260,7 +260,12 @@ export class RoomSpells {
     // a cast the seat's magicka count cannot pay for is refused where the server holds the count: it lands nothing
     if (!item && !this.room.vitals.affords(seat, 'm', calculateCastCost(spell, seat.sheet, { online: true }).sp, nowMs)) return this._refuse(s, 'no magicka');
     // a seat the server holds silenced casts nothing that costs magicka, as its page's own rule has it
-    if (!item && this.magic?.silenced(seat)) return this._refuse(s, 'silenced');
+    if (!item && this.magic?.silenced(seat)) {
+      // its page cast through a silence it does not show: what lingers is said again before the refusal, so the
+      // page knows why and holds its next cast itself
+      this.magic.welcomed(seat);
+      return this._refuse(s, 'silenced');
+    }
     const worn = s.worn;
     const token = { cost: item ? this._use(seat, s, item) : this._spend(seat, spell, nowMs) };
     // the cast's number rides its token to each landing, for the landing's word to its seat

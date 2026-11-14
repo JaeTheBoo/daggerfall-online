@@ -376,5 +376,59 @@
     "tests": [
       "test/server/gameserver_absorbed.test.js"
     ]
+  },
+  {
+    "name": "GSSF-a-silence-begins-unsaid",
+    "file": "src/systems/servedSpell.js",
+    "old": "  if (!silent && marked(target, 'silenced')) sinks?.say?.(BUFF_START_TEXT.silenced);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_silencedline.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-silence-that-stands-said-again",
+    "file": "src/systems/servedSpell.js",
+    "old": "  if (!silent && marked(target, 'silenced')) sinks?.say?.(",
+    "new": "  if (marked(target, 'silenced')) sinks?.say?.(",
+    "tests": [
+      "test/server/gameserver_silencedline.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-any-marker-read-as-a-silence",
+    "file": "src/systems/servedSpell.js",
+    "old": "isServedEffect(a) && a.kind === kind);",
+    "new": "isServedEffect(a));",
+    "tests": [
+      "test/server/gameserver_silencedline.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-silenced-cast-said-to-fizzle",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "      if (v.no) setMidScreenText(silenceBlocksCast(entity) ? silencedText() : SPELL_REFUSED_TEXT);\n",
+    "new": "      if (v.no) setMidScreenText(SPELL_REFUSED_TEXT);\n",
+    "tests": [
+      "test/server/gameserver_silencedline.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-every-refused-cast-said-silenced",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "      if (v.no) setMidScreenText(silenceBlocksCast(entity) ? silencedText() : SPELL_REFUSED_TEXT);\n",
+    "new": "      if (v.no) setMidScreenText(silencedText());\n",
+    "tests": [
+      "test/server/gameserver_silencedline.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-silenced-refusal-says-nothing-of-what-lingers",
+    "file": "game-server/src/spells.js",
+    "old": "      this.magic.welcomed(seat);\n      return this._refuse(s, 'silenced');\n",
+    "new": "      return this._refuse(s, 'silenced');\n",
+    "tests": [
+      "test/server/gameserver_silencedline.test.js"
+    ]
   }
 ]

@@ -5,7 +5,7 @@
 // as a hurt the server counted (withServedHurt), so what the door's guards kept off it is claimed, as for a blow.
 import { GS_LINGER, GS_SPELL_WORD } from '../net/gsWire.js';
 import { withServedHurt } from '../characters/playerEntity.js';
-import { newBundleId, SPELL_ABSORBED_TEXT } from './effects.js';
+import { newBundleId, SPELL_ABSORBED_TEXT, BUFF_START_TEXT } from './effects.js';
 import { localizedText } from './textManager.js';
 
 const KIND_OF = new Map(Object.entries(GS_LINGER).map(([kind, code]) => [code, kind]));
@@ -39,6 +39,9 @@ export function setServedLingering(target, list, spell = null) {
   return changed;
 }
 
+/** Whether `target` wears the server's marker of `kind`. */
+const marked = (/** @type {any} */ target, /** @type {string} */ kind) => (target?.activeEffects ?? []).some((/** @type {any} */ a) => isServedEffect(a) && a.kind === kind);
+
 /** Every marker taken off `target`: its room is left, or its server went quiet. */
 export const clearServedLingering = (/** @type {any} */ target) => setServedLingering(target, []);
 
@@ -53,7 +56,10 @@ export function landServed(landed, spell, target, sinks) {
   if (landed.dmg > 0) withServedHurt(() => sinks?.hurt?.(landed.dmg, { element: spell?.element ?? null }));
   if (landed.m > 0) sinks?.drainMagicka?.(landed.m);
   if (landed.f > 0) sinks?.drainFatigue?.(landed.f);
+  const silent = marked(target, 'silenced');
   setServedLingering(target, landed.fx, spell);
+  // a silence that begins says so, as a rolled landing does; one already held says nothing again
+  if (!silent && marked(target, 'silenced')) sinks?.say?.(BUFF_START_TEXT.silenced);
   const W = GS_SPELL_WORD;
   // an absorbed spell says its line, as a rolled landing does; its magicka comes in the server's `gain`
   if (said(W.absorbed)) sinks?.say?.(localizedText('spellAbsorbed', SPELL_ABSORBED_TEXT));

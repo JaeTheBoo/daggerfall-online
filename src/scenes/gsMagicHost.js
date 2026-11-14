@@ -13,6 +13,7 @@ import { playerDoor } from '../systems/playerDoor.js';
 import { riderBundle } from '../systems/arcanePowers.js';
 import { clearServedLingering, setServedLingering } from '../systems/servedSpell.js';
 import { ledHeld } from '../systems/ledDoor.js';
+import { silenceBlocksCast, silencedText } from '../systems/mysticism.js';
 import { allyCastable } from '../systems/allyCast.js';
 import { spellKey, carriedPart, usedPart, readGsGain, readGsSpell, readGsFx, GS_BOOK_MAX, GS_CAST_N_MAX, GS_GIFT_MATES_MAX, GS_CAST_ON_MAX } from '../net/gsWire.js';
 import { setMidScreenText } from '../ui/midScreenText.js';
@@ -250,7 +251,8 @@ export function createGsMagicHost(modes, { live, send, entity, frameOf = null })
         const owed = (v.no ? 0 : v.c) - paid;
         if (owed) entity.magicka = Math.max(0, Math.min(entity.maxMagicka ?? Infinity, (entity.magicka ?? 0) - owed));
       }
-      if (v.no) setMidScreenText(SPELL_REFUSED_TEXT);
+      // a cast the server refused for a silence it holds says the silence, as the page's own gate does
+      if (v.no) setMidScreenText(silenceBlocksCast(entity) ? silencedText() : SPELL_REFUSED_TEXT);
       return true;
     },
     /** The last cast whose verdict this page applied, 0 for none. */

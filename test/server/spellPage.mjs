@@ -93,14 +93,20 @@ export async function fight(t, { character = {}, gear = [], edit = null, room = 
     for (let k = 0; k < 3; k++) tick();
     return frame;
   };
-  /** The player releases a spell of its book as its page does: `which` its index among the game's, or its name. */
+  /**
+   * The player releases a spell of its book as its page does, aimed at the foe's middle: `which` its index among
+   * the game's, or its name.
+   */
   const cast = (which) => {
     const eye = [ana.at[0], ana.at[1] + 1.7, ana.at[2]];
-    magic.firePending(eye, [0, 0, 1]);
+    const to = [puppet.ai.feet[0] - eye[0], puppet.ai.feet[1] + 0.9 - eye[1], puppet.ai.feet[2] - eye[2]];
+    const far = Math.hypot(to[0], to[1], to[2]);
+    const aim = [to[0] / far, to[1] / far, to[2] / far];
+    magic.firePending(eye, aim);
     const readied = magic.readySpell(page.spells.find((s) => s.index === which || s.name === which));
-    magic.castInput(eye, [0, 0, 1]);
-    magic.firePending(eye, [0, 0, 1]);
-    for (let s = 0; s < 1; s += 1 / 60) magic.update(1 / 60, ana.at, [0, 0, 1], 1.8, ana.at);
+    magic.castInput(eye, aim);
+    magic.firePending(eye, aim);
+    for (let s = 0; s < 1; s += 1 / 60) magic.update(1 / 60, ana.at, aim, 1.8, ana.at);
     for (let k = 0; k < 3; k++) tick();
     return readied;
   };
