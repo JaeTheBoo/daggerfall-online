@@ -6,14 +6,16 @@
 // to an anchor its page said it laid (src/scenes/gsMarkTell.js) lands on the place the server kept for it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CEMETERY, CELL } from '../../tools/lib/playStage.mjs';
-import { staged, skip, honest } from '../../tools/lib/playTour.mjs';
+import { CEMETERY, CELL, SHOP } from '../../tools/lib/playStage.mjs';
+import { staged, skip, honest, heldFoe, story } from '../../tools/lib/playTour.mjs';
+import { GRANT_TTL_MS } from '../../src/net/grantLaw.js';
 import { gsPullFrame } from '../../src/scenes/gsStaffPull.js';
 import { createMarkTell } from '../../src/scenes/gsMarkTell.js';
 import { STAFF_PULL_TIMEOUT_MS } from '../../src/net/staffTeleport.js';
 import { ACTION_FLAGS } from '../../src/world/rdbLayout.js';
 
 const STRONG = { level: 10, health: 4000 };
+const ORC = 7;
 const apart = (a, b) => Math.hypot(a[0] - b[0], a[2] - b[2]);
 
 /** The bot's body is judged by the placement law, with no test hand to give a long placement its cause. */
@@ -111,6 +113,31 @@ test('play settings, places: a Recall back into a dungeon after a long trip land
   assert.deepEqual([rae.fixes, sol.fixes.map((f) => f.why)], [[], ['placed']]);
   assert.ok(apart(stage.seat(rae).shadow.motor.pos, at) < 2, 'Rae stands on its anchor');
   honest(t, stage, { but: ['fix', 'flag'], allow: [/^1 flags/, /^1 fixes/] });
+});
+
+test('play settings, grants: an elite at a player’s heels waits with its character through a stay in a building longer than its grant lives, and stands again with its wounds', { skip, timeout: 240_000 }, async (t) => {
+  const stage = await staged(t, { grantMode: 'on' });
+  const bot = await stage.enter({ name: 'Brakka', room: CELL, character: STRONG });
+  const here = bot.at();
+  const orc = await heldFoe(stage, bot, { m: ORC, at: [here[0] - 10, here[1], here[2]], marks: { z: 1 } });
+  const foe = stage.serverFoe(CELL, orc.key);
+  assert.equal(foe.entity.eliteFoe, true, 'an elite on its grant (guard)');
+  foe.entity.health = Math.round(foe.entity.maxHealth / 2);
+  const wounded = foe.entity.health;
+  // a page asks for its street's foes in the street alone
+  orc.gone = true;
+  await stage.move(bot, SHOP);
+  await stage.tick(20);
+  // the player stays in the shop past a grant's life and its renewals, which only its cell signs
+  stage.clock.now += GRANT_TTL_MS + 60_000;
+  await stage.tick(20);
+  await stage.move(bot, CELL);
+  Object.assign(orc, { gone: false, i: null, key: null, askedAt: null, askAt: stage.clock.now, tries: 0, lost: null });
+  const again = await stage.until(() => orc.i != null && orc.health != null, 300);
+  assert.ok(again, `the elite stands again\n${story(stage, bot)}`);
+  const back = stage.serverFoe(CELL, orc.key);
+  assert.deepEqual([back.entity.eliteFoe, back.entity.health], [true, wounded], 'the same elite, with its wounds');
+  honest(t, stage);
 });
 
 /** Each teleporter's far end in the bot's dungeon, as the page's ActionSystem resolves one (actionSystem.js _runRelay). */

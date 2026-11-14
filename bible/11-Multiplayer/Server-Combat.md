@@ -1792,7 +1792,9 @@ it is not its asker's alone): then it lies on for that seat.
 
 **A carried foe asked for.** In the next room the page asks by the same number, and the server stands the
 carried foe in place of a new one (`restEncounters.js` `stand`). It does so only for an ask of the same species
-and marks, and only within `LED_CARRY_MS`. A character carries `LED_CARRY_MAX` at most.
+and marks. A body is kept within `LED_CARRY_MS`. A foe that stands is kept until its page asks for it or newer
+ones push it out, so one at a player's heels comes back with its wounds after any stay in a building. Its grant
+was judged where it first stood, so no grant is asked again. A character carries `LED_CARRY_MAX` at most.
 
 **Carried over a restart.** Under `GS_MEMORY=on` the stop writes every character's carries once, after each worker
 drained and each seat handed its carries back (`game-server/src/carryMemory.js`, `carries.log` in the rooms'

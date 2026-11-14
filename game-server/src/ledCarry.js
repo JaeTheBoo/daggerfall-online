@@ -11,7 +11,7 @@ export const LED_CARRY_MAX = 24;
 export const LED_UNHEARD_MS = 2000;
 /** Whether a death `ago` milliseconds before its seat left may be one its page never heard of. */
 const unheardAt = (/** @type {number} */ ago) => ago >= 0 && ago <= LED_UNHEARD_MS;
-/** How long a carried foe or body is kept for its page to ask for, on the wall clock. */
+/** How long a carried body is kept for its page to ask for, on the wall clock. A standing foe is kept until asked. */
 export const LED_CARRY_MS = 10 * 60_000;
 
 /**
@@ -66,6 +66,9 @@ export function parkLed(room, seat, alone, wallMs) {
   }
   const named = new Set(out.map((e) => e.n));
   for (const e of carry.foes ?? []) if (!named.has(e.n) && wallMs - e.at < LED_CARRY_MS) out.push(e);
+  // a foe that stands is kept until its page asks for it or newer ones push it out: it lives on its page that long,
+  // however long its player stays in a building, and its grant was judged where it first stood
+  for (const e of carry.foes ?? []) if (!named.has(e.n) && !e.dead && wallMs - e.at >= LED_CARRY_MS) out.push(e);
   carry.foes = out.slice(0, LED_CARRY_MAX);
   return carry.foes.length;
 }
@@ -76,6 +79,7 @@ export function takeCarried(/** @type {any} */ seat, /** @type {number} */ n, /*
   const at = carry?.foes ? carry.foes.findIndex((/** @type {any} */ e) => e.n === n) : -1;
   if (at < 0) return null;
   const [entry] = carry.foes.splice(at, 1);
+  if (!entry.dead) return entry;
   return wallMs - entry.at < LED_CARRY_MS ? entry : null;
 }
 
