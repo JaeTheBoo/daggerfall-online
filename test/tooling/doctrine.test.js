@@ -145,6 +145,7 @@ const PUBLIC_ALLOWLIST = new Map([
   // pack's own camera; each cell's stock past the frame's edge rendered from the same .blend
   ...['iron', 'steel', 'silver', 'elven', 'dwarven'].map((m) => [`public/art/crossbow/crossbow-${m}.png`, "OURS - the owner's own crossbow frames (Crossbows Pack 1) laid side by side with their pixels unchanged, each stock carried past the frame's edge in a render of the owner's Crossbows.blend; no ARENA2 pixel in it"]),
   ['public/art/crossbow/crossbow-mithril.png', "OURS - the Mithril crossbow of the owner's Crossbows.blend, rendered through the pack's own camera and frames, its stock past each frame's edge; no ARENA2 pixel in it"],
+  ...['iron', 'steel', 'silver', 'elven', 'dwarven', 'mithril'].map((m) => [`public/art/crossbow/crossbow-${m}-sprint.png`, "OURS - the owner's Crossbows.blend carried at a run in the forge's first-person hands (fpcrossbow.py), the bare glove's six frames; no ARENA2 pixel in it"]),
   ...['iron', 'steel', 'silver', 'elven', 'dwarven', 'mithril'].map((m) => [`public/art/crossbow/crossbow-${m}-pair.png`, "OURS - the owner's Crossbows.blend through the pack's own camera, each crossbow set farther off and to the side for a pair, its cycle's seven frames coloured onto the pack's own; no ARENA2 pixel in it"]),
   // the crossbow's pictures, rendered from above out of the owner's Crossbows.blend, a metal apiece
   ...['iron', 'steel', 'silver', 'elven', 'dwarven', 'mithril'].flatMap((m) => [
