@@ -1,0 +1,47 @@
+[
+  {
+    "name": "GSHELD-a-cells-eye-at-its-feet",
+    "file": "game-server/src/fieldBody.js",
+    "old": "        return [this.pos[0], this.pos[1] + EYE_HEIGHT, this.pos[2]];\n",
+    "new": "        return [this.pos[0], this.pos[1], this.pos[2]];\n",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-a-held-foes-hold-unsaid",
+    "file": "game-server/src/foes.js",
+    "old": "    if (fx.length) r.fx = fx;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-a-dead-foe-still-held",
+    "file": "game-server/src/foes.js",
+    "old": "const fx = f.led && !f.dead ? lingerList(e) : [];",
+    "new": "const fx = f.led ? lingerList(e) : [];",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-the-end-of-a-hold-untold",
+    "file": "game-server/src/foes.js",
+    "old": ",${r.fx ?? ''}${traited",
+    "new": "${traited",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-a-held-foe-swings-paralysed",
+    "file": "game-server/src/ledFoes.js",
+    "old": "  if (f.entity.activeEffects?.length > 0 && entityIsParalyzed(f.entity)) return null;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  }
+]

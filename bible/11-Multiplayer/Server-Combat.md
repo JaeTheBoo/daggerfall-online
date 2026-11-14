@@ -1255,6 +1255,12 @@ held foes stand (`led`, each `LED_REPORT_MS`). A swing that reaches one goes up 
 `blow` is what lands. When a held foe's blow at the player comes due the page asks (`swing`), and the server's
 `harm` is what lands. The server calls the death.
 
+**What lingers on a held foe.** A held foe's record carries `fx` while the server holds something on it that its
+page must show, since only its page moves it: each `[code, rounds]` by `GS_LINGER` (`seatMagic.js` `lingerList`),
+a paralysis a ward keeps off left out. The record is told again when the list changes. A held foe the server
+holds paralysed swings at nobody: its page's `swing` is refused (`ledSwing`). A cell's body has an eye, standing
+(`fieldBody.js`), so a shot loosed from it is judged as a walled room's is.
+
 **Which foes.** `ledKind`: an encounter's own foe, a quest's foe or a watchman, plain or standing as an elite or a
 champion. A revenant, a giant of the zone, a raid's leader, a bout's fighter, a staff boss, a villain's hunter, a
 town's defender, an ally and a companion are each the page's own, as they always were: no ask names their terms.

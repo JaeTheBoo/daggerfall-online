@@ -2,7 +2,7 @@
 // streets. The server cannot replay its steps there, so the body is where the page says, no faster than the open
 // world's pace: a report past it moves the believed body only as far as the pace allows, and it catches up at that
 // pace. Whether the character may be there at all is its home's to judge, by the relay's own poses.
-import { CAPSULE_HEIGHT } from '../../src/player/motor.js';
+import { CAPSULE_HEIGHT, EYE_HEIGHT } from '../../src/player/motor.js';
 import { STEP_PACE_MAX } from '../../src/net/realm/stepLaw.js';
 
 /** The slack a report's lag is given, in metres. */
@@ -19,8 +19,15 @@ export class FieldBody {
     this.level = level;
     this.clock = clock;
     this.trail = trail;
-    /** What the room's foes read of a body: where it stands and how tall. */
-    this.motor = { pos: [0, 0, 0], height: CAPSULE_HEIGHT, movingLessThanHalfSpeed: false };
+    /** What the room's foes read of a body: where it stands, how tall, and where its eye is, standing. */
+    this.motor = {
+      pos: [0, 0, 0],
+      height: CAPSULE_HEIGHT,
+      movingLessThanHalfSpeed: false,
+      get eye() {
+        return [this.pos[0], this.pos[1] + EYE_HEIGHT, this.pos[2]];
+      },
+    };
     this.anchored = false;
     this.yaw = 0;
     this.sheathed = false;

@@ -51,6 +51,7 @@ import { RoomSpells } from './spells.js';
 import { strikeCtx } from './itemSpells.js';
 import { take } from './bucket.js';
 import { entityIsParalyzed } from '../../src/systems/effects.js';
+import { lingerList } from './seatMagic.js';
 import { RoomShots } from './shots.js';
 import { spellFlight } from './spellFlight.js';
 import { wearDungeonMarks, wearStreetMarks } from '../../src/systems/dungeon/foeMarks.js';
@@ -714,6 +715,9 @@ export class RoomFoes {
     // A live foe that is not hostile, a passive one from its build or one a language check or a spell calmed: every
     // client's puppet stands down with it.
     if (!f.dead && f.ai.isHostile === false) r.pc = 1;
+    // What the server holds on a led foe, which its page shows, since only its page moves it and swings it.
+    const fx = f.led && !f.dead ? lingerList(e) : [];
+    if (fx.length) r.fx = fx;
     if (f.gender === 'female') r.x = 1;
     // An asked foe names its asker and the ask's number, so each page finds its own foe, or its puppet of it.
     if (f.asked && (full || !f.askSent)) {
@@ -739,7 +743,7 @@ export class RoomFoes {
     // A traited foe's wrath and its ward's share, as a room host streams its own: each client's copy shows them.
     const traited = Array.isArray(e.bossTraits) && e.bossTraits.length > 0;
     if (traited) Object.assign(r, traitWire(e));
-    const key = `${r.f},${r.y},${r.h},${r.d},${r.a},${r.m},${r.g},${r.pc ?? ''},${r.v ?? ''},${r.j ?? ''},${r.c ?? ''}${traited ? `,${traitWireKey(r)}` : ''}`;
+    const key = `${r.f},${r.y},${r.h},${r.d},${r.a},${r.m},${r.g},${r.pc ?? ''},${r.v ?? ''},${r.j ?? ''},${r.c ?? ''},${r.fx ?? ''}${traited ? `,${traitWireKey(r)}` : ''}`;
     // Its wind-up, its stagger and its overreach, as a room host streams its own: each client draws them on its puppet.
     const sent = key + windupWire(f, r);
     if (!full && f.sent === sent && f.maxSent) return null;

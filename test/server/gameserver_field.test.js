@@ -16,6 +16,11 @@ import { seatPlayer, seatFrame, seatLeave } from '../../game-server/src/seats.js
 import { RoomFoes } from '../../game-server/src/foes.js';
 import { FieldBody, FIELD_SLACK_M } from '../../game-server/src/fieldBody.js';
 import { LED_STAND_M, LED_PACE_MPS, LED_SLACK_M, LED_REACH_M, LED_SWING_S } from '../../game-server/src/ledFoes.js';
+import { ROUND_MS } from '../../game-server/src/spells.js';
+import { EYE_HEIGHT } from '../../src/player/motor.js';
+import { GS_LINGER } from '../../src/net/gsWire.js';
+import { HOLD } from './spellRoom.mjs';
+import { lingerList } from '../../game-server/src/seatMagic.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
@@ -255,4 +260,51 @@ test('led foes: a seat\'s touch spell on a led foe is the server\'s own roll thr
   foes.ledMoved(seat, [{ i: 1, p: [HERE[0] + 30, HERE[1], HERE[2]], y: 0 }], 9000);
   const far = foes.spells.cast(seat, castOf(seat, shock, foe, 2), 9000);
   assert.ok(!far?.landed, JSON.stringify(far));
+});
+
+test('led foes: a cell\'s own body has an eye, so a shot from it is judged and flown, and one loosed far from it is refused', { skip }, async () => {
+  const foes = await room();
+  const seat = seatAt(HERE);
+  assert.deepEqual(seat.shadow.motor.eye, [HERE[0], HERE[1] + EYE_HEIGHT, HERE[2]]);
+  const bow = createWeapon(LONG_BOW, 0, () => 0.5);
+  const quiver = createWeapon(ARROWS, 0, () => 0.5);
+  quiver.stackCount = 20;
+  seat.sheet = Object.assign(stockSheet(), { servedPlayer: true, _online: true, items: [bow, quiver] });
+  seat.sheetFrom = 'record';
+  await foes.askStand(seat, ask(1, [HERE[0], HERE[1], HERE[2] - 8]), 1000).stood;
+  foes.step(1050, new Map([[seat.rid, seat]]));
+  const eye = seat.shadow.motor.eye;
+  const shot = (n, o) => readGsShot({ t: 'shot', n, o, d: [0, 0, -1], dr: 1000, w: [LONG_BOW, 0] });
+  assert.ok(foes.shots.loose(seat, shot(1, eye), 2000), 'judged and flown');
+  assert.equal(foes.shots.loose(seat, shot(2, [eye[0] + 9, eye[1], eye[2]]), 9000), null);
+  assert.match(foes.summary(seat), /1 for a loose point away from its eye/);
+});
+
+test('led foes: a held foe the server paralysed says so in its record for its rounds, and swings at nobody while it is held', { skip }, async () => {
+  const foes = await room();
+  const seat = caster(HERE, [HOLD]);
+  seat.level = 7;
+  seat.account = 'acct-mage';
+  const foe = await foes.askStand(seat, ask(1, [HERE[0] + 1.5, HERE[1], HERE[2]]), 1000).stood;
+  foe.entity.health = foe.entity.maxHealth = 500;
+  const record = (at) => foes._record(foe, at, true);
+  assert.equal(record(1500).fx, undefined, 'nothing lingers: no field');
+  assert.equal(foes.swing(seat, { i: foe.i }, 1500)?.t, 'harm', 'free, it swings when its page says');
+  // the seat's touch spell lands by the server's roll, and its paralysis is the server's to hold
+  foes.rolls = () => 0.99;
+  assert.deepEqual(foes.spells.cast(seat, castOf(seat, HOLD, foe), 3000), { landed: 1 });
+  const [code, rounds] = record(3000).fx[0];
+  assert.deepEqual([code, rounds > 0, record(3000).fx.length], [GS_LINGER.paralyze, true, 1]);
+  assert.equal(foes.swing(seat, { i: foe.i }, 4000), null, 'held: its page\'s swing is refused');
+  assert.equal(foes._record(foe, 4000, false), null, 'the same state is not told twice');
+  // the rounds run on the room's clock; the end of the hold is told, though nothing else of the foe moved
+  let at = 4000;
+  for (let k = 0; k < 20 && lingerList(foe.entity).length; k++) foes.spells.step((at += ROUND_MS), 0.05);
+  const freed = foes._record(foe, at, false);
+  assert.ok(freed && freed.fx === undefined, JSON.stringify(freed));
+  assert.equal(foes.swing(seat, { i: foe.i }, at + 1000)?.t, 'harm');
+  // a dead foe says nothing lingers
+  foe.entity.activeEffects = [{ kind: 'paralyze', roundsRemaining: 5 }];
+  foe.dead = true;
+  assert.equal(record(at).fx, undefined);
 });

@@ -20,7 +20,7 @@
   {
     "name": "GSFS-a-warded-hold-is-said",
     "file": "game-server/src/seatMagic.js",
-    "old": "      if (kind === 'paralyze' && !entityIsParalyzed(M.target)) continue;\n",
+    "old": "    if (kind === 'paralyze' && !entityIsParalyzed(entity)) continue;\n",
     "new": "",
     "tests": [
       "test/server/gameserver_foespells.test.js"

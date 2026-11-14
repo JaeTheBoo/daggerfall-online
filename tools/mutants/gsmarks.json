@@ -173,8 +173,8 @@
   {
     "name": "GSMARKS-the-ward-unkeyed",
     "file": "game-server/src/foes.js",
-    "old": "${r.c ?? ''}${traited ? `,${traitWireKey(r)}` : ''}`;",
-    "new": "${r.c ?? ''}`;",
+    "old": "${r.fx ?? ''}${traited ? `,${traitWireKey(r)}` : ''}`;",
+    "new": "${r.fx ?? ''}`;",
     "tests": [
       "test/server/gameserver_marks.test.js"
     ]

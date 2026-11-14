@@ -120,6 +120,23 @@ export function bottlesOf(sheet) {
   return out;
 }
 
+/**
+ * What lingers on `entity` that a page is told of: `[code, rounds]`, the longest of each kind. A paralysis a ward
+ * keeps off holds nothing, so it is not said until the ward ends.
+ */
+export function lingerList(entity) {
+  const out = [];
+  const list = entity?.activeEffects ?? [];
+  for (const [kind, code] of list.length ? Object.entries(LINGER_CODE) : []) {
+    if (kind === 'paralyze' && !entityIsParalyzed(entity)) continue;
+    let rounds = 0;
+    // an entry in its last round still holds, so it is said with one round left
+    for (const a of list) if (a.kind === kind && !a.ended) rounds = Math.max(rounds, 1, a.roundsRemaining ?? 0);
+    if (rounds > 0) out.push([code, rounds]);
+  }
+  return out;
+}
+
 export class SeatMagic {
   /**
    * @param {{ rolls: () => number, std: () => Map<number, any> | null, openedOf: (sheet: any, nowMs: number) => number, vitals: any, roundMs: number, log?: (line: string) => void, room?: string }} deps
@@ -216,20 +233,9 @@ export class SeatMagic {
     return { hurt: add('dmg'), drainMagicka: add('m'), drainFatigue: add('f'), heal() {}, restoreMagicka() {}, restoreFatigue() {}, say() {} };
   }
 
-  /**
-   * What lingers on the seat that its page is told of: `[code, rounds]`, the longest of each kind. A paralysis a ward
-   * keeps off holds nothing, so it is not said until the ward ends.
-   */
+  /** What lingers on the seat that its page is told of (lingerList). */
   lingering(M) {
-    const out = [];
-    for (const [kind, code] of Object.entries(LINGER_CODE)) {
-      if (kind === 'paralyze' && !entityIsParalyzed(M.target)) continue;
-      let rounds = 0;
-      // an entry in its last round still holds, so it is said with one round left
-      for (const a of M.target.activeEffects) if (a.kind === kind && !a.ended) rounds = Math.max(rounds, 1, a.roundsRemaining ?? 0);
-      if (rounds > 0) out.push([code, rounds]);
-    }
-    return out;
+    return lingerList(M.target);
   }
 
   /**

@@ -5,6 +5,7 @@
 import { take } from './bucket.js';
 import { bumpAtkCount } from '../../src/characters/enemy/enemyTargets.js';
 import { HIT_HZ_MAX } from '../../src/net/wire.js';
+import { entityIsParalyzed } from '../../src/systems/effects.js';
 
 /** How far from its asker's body a led foe may be stood, in metres: a camp at the edge of sight. */
 export const LED_STAND_M = 250;
@@ -74,13 +75,15 @@ export function ledReaches(f, feet) {
 /**
  * A seat's word that a led foe's blow at it came due (gsWire.js readGsSwing): the page that draws the foe sees its
  * swing, and the server rolls it on its own sheets (foes.js blow). No quicker than LED_SWING_S a foe and seat.
- * A foe that stood calm and swings has turned, as its page leads it: it is hostile from then on.
+ * A foe that stood calm and swings has turned, as its page leads it: it is hostile from then on. A foe the server
+ * holds paralysed swings at nobody.
  * Answers the `harm` frame the seat was sent, or null for a swing refused.
  * @param {any} room the room's foes @param {any} seat @param {{ i: number }} swing @param {number} nowMs
  */
 export function ledSwing(room, seat, swing, nowMs) {
   const f = room.rest.get(swing.i);
   if (!f?.led || f.dead) return null;
+  if (f.entity.activeEffects?.length > 0 && entityIsParalyzed(f.entity)) return null;
   let bank = (f.ledBanks ??= new WeakMap()).get(seat);
   if (!bank) f.ledBanks.set(seat, (bank = { n: 1, at: nowMs }));
   if (!take(bank, nowMs, 1 / LED_SWING_S, 1)) return null;
