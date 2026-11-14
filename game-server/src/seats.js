@@ -5,6 +5,7 @@
 import { SIM_TICK_HZ } from '../../src/sim/index.js';
 import { isStaff } from '../../src/net/staffCommands.js';
 import { readInputBatch, readStats, readGsHit, readGsAlly, readGsRest, readGsStand, readGsLed, readGsSwing, readGsGone, readGsShot, readGsCast, readGsGift, readGsReflect, readGsClaim, readGsVit, readGsStaff, readGsPick, readGsFilesDiffer, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../../src/net/gsWire.js';
+import { readStandGrant } from '../../src/net/standGrant.js';
 import { whoIdOf } from '../../src/net/wire.js';
 import { MovementShadow } from './shadow.js';
 import { FieldBody } from './fieldBody.js';
@@ -50,7 +51,7 @@ const foesCanStand = (level) => !!(level?.dungeon?.blocks && level.location && l
  *   `feel` is the thread's tally of what its seats feel (seatFeel.js), which sees every frame the seat is sent.
  *   `passOpen` reads an `id` frame's pass (seatPass.js); with none, the frame's id is the client's word.
  */
-export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, log, clock, enforce = false, foes = false, vitals = 'measure', foeSpells = 'page', heldSwings = 'page', rise = 'log', feel = null, passOpen = null }) {
+export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, log, clock, enforce = false, foes = false, vitals = 'measure', foeSpells = 'page', heldSwings = 'page', rise = 'log', spawnGrants = null, feel = null, passOpen = null }) {
   const own = feel?.seat(clock) ?? null;
   const send = own
     ? (frame) => {
@@ -100,7 +101,7 @@ export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, lo
     read?.late?.then(() => seatJoined(seat));
     const level = room.level;
     if (foes && foesCanStand(level)) {
-      room.foes ??= new RoomFoes({ level, log, onGrant: (grant) => rooms.onGrant?.(grant), kept: room.kept, vitals, foeSpells, heldSwings, rise });
+      room.foes ??= new RoomFoes({ level, log, spawnGrants, onGrant: (grant) => rooms.onGrant?.(grant), kept: room.kept, vitals, foeSpells, heldSwings, rise });
       // The seat's level rolls its rest's encounter, as the player's own rest rolls it.
       seat.level = read?.record?.level ?? sheetLevel(who);
       // A Spell Reflection the record saved runs its rounds from the welcome on.
@@ -262,6 +263,9 @@ function readFrame(rooms, seat, text) {
   if (m.t === 'stand') {
     const ask = readGsStand(m);
     if (!ask) return seat.close(CLOSE_BAD_FRAME, 'bad stand');
+    // the relay's grant its foe stands on, where the page showed one (src/net/standGrant.js)
+    const grant = readStandGrant(m);
+    if (grant) ask.grant = grant;
     if (!seat.shadow) return undefined;
     return foesFor(rooms, seat, 'stand')?.askStand(seat, ask);
   }

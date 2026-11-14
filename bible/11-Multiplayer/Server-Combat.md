@@ -1388,6 +1388,22 @@ hundredth of the boss's health, split among the seats fighting it. Paralysis nev
 **The page's word.** That a raid, a posting or a staff event stands behind such an ask is the page's word, as
 the marks are: the server holds no ledger of them. A foe named as one is as hard to fell as the real one.
 
+**A spawn's grant.** `GS_GRANTS` says whether a marked foe's ask must stand on the relay's spawn grant: `off`,
+`log` or `on`. The relay rolls which members of a stand are elite and each one's champion trait, and signs them
+(`src/net/grantLaw.js`). The page shows the grant its foe stands on with the ask (`src/net/standGrant.js`
+`ledGrant`: `gr`, `gi`), and the server reads it with the relay's public key, `GS_SPAWN_KEY`
+(`game-server/src/spawnGrant.js`). An ask that names an elite, a champion, a leader or a mini boss is refused
+when it shows no grant, one the relay did not sign, another account's, another room's, one that ran out, a
+member the grant does not have, a mark the relay did not roll, or a member that stood before. A plain foe, a
+quest's foe and a foe its character carried in need none.
+
+**What a grant proves.** An elite or a champion of the street is the relay's roll. A page sets a leader's and a
+mini boss's marks after the stand, and a dungeon's search sets its elite's. For these a grant proves only that
+the relay counted the stand, and one member stands one foe. A kind whose marks the relay never rolls (`kept`) is
+believed, as every page believes it. Under `log` nothing is refused: each reason is logged once a seat and
+counted on its leave line. With no key the setting is `off`, and the start says so. The relay's own buckets
+bound how many grants an account gets only while its law enforces (`grantMode`).
+
 **A foe of the wilds.** The street's build makes a foe of the wilderness tougher by the hour, the place, its kind
 and its player's standing (`exteriorFoes.js` `spawnFoe`). The server works the same scaling out for a foe it holds
 in a cell (`game-server/src/wilds.js`), and wears it between an elite's mark and a champion's, as that build does.

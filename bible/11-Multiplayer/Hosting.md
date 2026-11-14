@@ -232,6 +232,10 @@ a later run keeps it. With none there, `page`.
 
 `GS_RISE` says what a dead player's rise in place meets when the game server knows no reason for it: `log` or
 `refuse` (`Server-Combat.md`, A rise with no reason). The script writes it the same way. With none there, `log`.
+`GS_GRANTS` says whether a marked foe a page asks the server to stand must show the relay's spawn grant: `off`,
+`log` or `on` (`Server-Combat.md`, A spawn's grant). The script writes it the same way: only when named. It
+writes `GS_SPAWN_KEY`, the public half of the relay's receipt key, into the game server's file on every run
+(`tools/gatePublicKey.mjs`). With no key there the game server asks for no grant.
 
 Under `GS_FOES=1`, as the server reads it, `betaConfigs.mjs` also writes the relay's `GAME_SERVER_FOES`, the
 server's public address (`BETA_GS`). The relay then hands no client the layout foes of a dungeon the server builds,

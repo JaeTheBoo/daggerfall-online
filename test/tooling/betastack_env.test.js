@@ -6,6 +6,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { gatePublicKeyOf } from '../../tools/gatePublicKey.mjs';
+import { spawnGrantsFromEnv } from '../../game-server/src/spawnGrant.js';
 import { betaAccountToml, betaRelayToml, betaDevelopersOf, BETA_DEVELOPERS_MAX, servedRoomsWrong, tideEnv, BETA_GS, TIDE_VARS } from '../../infra/beta/betaConfigs.mjs';
 
 const NAME = '[A-Za-z_][A-Za-z0-9_]*';
@@ -46,6 +48,38 @@ test('beta stack: the config step run as dfo is handed every name it reads from 
   // the claims setting is written only when the caller names one of its three values, so a later run keeps it
   assert.ok(script.split('\n').includes("case \"$CLAIMS\" in '' | log | on | off) ;; *) echo \"CLAIMS is log, on or off, not $CLAIMS\"; exit 1 ;; esac"));
   assert.match(body, /if \[ -n "\$CLAIMS" \]; then\n\s*sed -i '\/\^CLAIMS=\/d' "\$BETA\/secrets\/relay\.env"\n\s*printf 'CLAIMS=%s\\n' "\$CLAIMS" >> "\$BETA\/secrets\/relay\.env"\nfi/);
+});
+
+test('beta stack: whether a marked foe must show the relay’s spawn grant is written only when the caller names it, and the key to read one by is worked out from the relay’s own on every run', () => {
+  const step = /^sudo -u dfo -H env ((?:[A-Z_][A-Z0-9_]*="\$[A-Z_][A-Z0-9_]*" )+)bash -euo pipefail <<'AS_DFO'\n([\s\S]*?)\nAS_DFO$/m.exec(script);
+  assert.ok(step?.[1].includes('GS_GRANTS="$GS_GRANTS" '), 'the step hears GS_GRANTS');
+  const body = step[2].replace(/^\s*#.*$/gm, '');
+  assert.ok(script.split('\n').includes('GS_GRANTS=${GS_GRANTS:-}'), 'unset unless the caller says');
+  assert.ok(script.split('\n').includes("case \"$GS_GRANTS\" in '' | off | log | on) ;; *) echo \"GS_GRANTS is off, log or on, not $GS_GRANTS\"; exit 1 ;; esac"));
+  assert.match(body, /if \[ -n "\$GS_GRANTS" \]; then\n\s*sed -i '\/\^GS_GRANTS=\/d' "\$BETA\/secrets\/gs\.env"\n\s*printf 'GS_GRANTS=%s\\n' "\$GS_GRANTS" >> "\$BETA\/secrets\/gs\.env"\nfi/);
+  // the key: the last run's line goes, and the new one is the public half of the relay's receipt key, piped and never printed
+  const lines = step[2].split('\n');
+  const write = lines.findIndex((l) => l.startsWith("printf 'GS_SPAWN_KEY=%s\\n' "));
+  assert.ok(write > 0, 'the config step writes the key');
+  assert.equal(lines[write], `printf 'GS_SPAWN_KEY=%s\\n' "$(grep '^GATE_SIGNING_KEY=' "$BETA/secrets/relay.env" | cut -d= -f2- | node tools/gatePublicKey.mjs)" >> "$BETA/secrets/gs.env"`);
+  assert.equal(lines[write - 1], `sed -i '/^GS_SPAWN_KEY=/d' "$BETA/secrets/gs.env"`, 'in place of the last run’s');
+  assert.ok(write > lines.findIndex((l) => l.includes('> "$BETA/secrets/gs.env"')), 'after the file is made');
+  assert.equal(script.split('\n').filter((l) => l.includes('GS_SPAWN_KEY') && !l.trim().startsWith('#')).length, 2, 'the key is named nowhere else');
+
+  // the tool gives the public half the mint printed beside the private one, and nothing for text that is no key
+  const root = fileURLToPath(new URL('../../', import.meta.url));
+  const minted = spawnSync(process.execPath, ['tools/mintGateKeys.mjs', '--pipe'], { cwd: root, encoding: 'utf8' });
+  assert.equal(minted.status, 0, minted.stderr);
+  const [priv, pub] = minted.stdout.trim().split('\n');
+  assert.equal(gatePublicKeyOf(priv), pub);
+  assert.equal(gatePublicKeyOf(`${priv}\n`), pub, 'a line’s end is no part of the key');
+  for (const bad of [undefined, null, '', 'not a key', priv.slice(0, -8), pub, 7]) assert.equal(gatePublicKeyOf(bad), '', String(bad));
+  const piped = (input) => spawnSync(process.execPath, ['tools/gatePublicKey.mjs'], { cwd: root, encoding: 'utf8', input });
+  assert.deepEqual([piped(`${priv}\n`).stdout, piped(`${priv}\n`).status], [pub, 0]);
+  assert.deepEqual([piped('').stdout, piped('').status, piped('junk==\n').stdout, piped('junk==\n').status], ['', 0, '', 0], 'no key: nothing printed, and the run goes on');
+  // and the game server takes that half as its key, and an empty one as none
+  assert.deepEqual(spawnGrantsFromEnv('log', pub), { mode: 'log', key: pub });
+  assert.deepEqual(spawnGrantsFromEnv('on', ''), { mode: 'off', key: null });
 });
 
 test("beta stack: the judge's key is minted into the relay's file where it has none, copied to the game server's on every run and never printed; the relay asks the judge at the port the game server listens on", () => {

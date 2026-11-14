@@ -42,6 +42,7 @@ import { XF_WHOLE, XF_STANDING, REST_ASK_GAP_MS } from '../../src/systems/dungeo
 import { stockSheet } from './character.js';
 import { rollAsSeat } from './seatRolls.js';
 import { RestEncounters } from './restEncounters.js';
+import { createSpawnGate } from './spawnGrant.js';
 import { AllyBlows } from './allyBlows.js';
 import { RoomLoot } from './loot.js';
 import { lootBuiltOf } from '../../src/systems/loot/lifeAdds.js';
@@ -114,7 +115,7 @@ export class RoomFoes {
    *   drop (roomKeep.js), which this build takes back. `vitals` is GS_VITALS, the seats' counts' mode (seatVitals.js),
    *   and `rise` GS_RISE, whether they refuse a rise in place that nothing explains.
    */
-  constructor({ level, log = () => {}, rolls = Math.random, onGrant = null, kept = null, vitals = 'measure', foeSpells = 'page', heldSwings = 'page', rise = 'log' }) {
+  constructor({ level, log = () => {}, rolls = Math.random, onGrant = null, kept = null, vitals = 'measure', foeSpells = 'page', heldSwings = 'page', rise = 'log', spawnGrants = null }) {
     installRoomMods({ log });
     this.level = level;
     this.log = log;
@@ -166,6 +167,8 @@ export class RoomFoes {
     this.vitals = new RoomVitals(this, { mode: vitals, rise });
     /** GS_HELD_SWINGS: who says when a led foe swings (ledFoes.js ledClock), and the clock's marks by seat. */
     this.heldSwings = heldSwings;
+    /** GS_GRANTS: the gate on the marks a page's ask names, read by the relay's spawn grant (spawnGrant.js). */
+    this.spawnGrants = createSpawnGate({ ...spawnGrants, log });
     this.ledStruck = new WeakMap();
     this.ledUnasked = new WeakMap();
     // GS_FOE_SPELLS=server: a foe's spell lands on the server's own target for the seat (seatMagic.js)
@@ -687,6 +690,7 @@ export class RoomFoes {
   askStand(seat, ask, nowMs = this.nowMs) {
     const answer = this._asked(seat, this.rest.stand(seat, ask, nowMs), nowMs, 'stand', `a ${ask.t}`);
     const told = (i) => seat.send?.({ t: 'stood', n: ask.n, ...(i ? { i } : { no: 1 }) });
+    this.spawnGrants.stood(ask, answer.stood);
     if (answer.refused) told(0);
     answer.stood?.then(
       (f) => told(f ? f.i : 0),
@@ -707,7 +711,7 @@ export class RoomFoes {
     const vitals = this.vitals.summary(seat);
     const told = s?.declared ? `, ${Math.round(s.declared)} damage on led foes as its page said` : '';
     const blows = s ? `${s.landed} blows landed, ${s.refused} refused${s.asksRefused ? `, ${s.asksRefused} rest asks refused` : ''}${told}` : '0 blows';
-    return `${blows}${this.allies.summary(seat)}${shots}${casts ? `, ${casts}` : ''}${loot ? `, ${loot}` : ''}${vitals ? `, ${vitals}` : ''}`;
+    return `${blows}${this.spawnGrants.summary(seat)}${this.allies.summary(seat)}${shots}${casts ? `, ${casts}` : ''}${loot ? `, ${loot}` : ''}${vitals ? `, ${vitals}` : ''}`;
   }
 
   /** One foe's record, or null when nothing it streams changed since its last (every one when `full`). */
