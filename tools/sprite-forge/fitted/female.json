@@ -21961,7 +21961,7 @@
   ]
  },
  "swing2h": {
-  "0e42dcc351e5": [
+  "c0f7abf9d6f9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
@@ -22375,12 +22375,10 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
-  ],
-  "c0f7abf9d6f9": []
+  ]
  },
  "thrust": {
-  "35eccd3181bf": [],
-  "d5649d68bbcd": [
+  "35eccd3181bf": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",

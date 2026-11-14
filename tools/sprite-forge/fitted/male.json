@@ -21597,8 +21597,7 @@
   ]
  },
  "swing2h": {
-  "b5b68534b7ec": [],
-  "bbb38ff4e5d2": [
+  "b5b68534b7ec": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
@@ -22009,7 +22008,7 @@
   ]
  },
  "thrust": {
-  "06dbe8639c4b": [
+  "f78fd1d6d011": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
@@ -22423,8 +22422,7 @@
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
-  ],
-  "f78fd1d6d011": []
+  ]
  },
  "twinguard": {
   "fe591c07ea2a": [
