@@ -641,17 +641,8 @@
   {
     "name": "GSHELD-shaft-page-at-any-foe",
     "file": "src/scenes/gsFoesHost.js",
-    "old": "if (!led || !ledHeld(foe) || !Number.isInteger(foe._gs) || shaft.technique?.fall) return null;",
-    "new": "if (!led || !Number.isInteger(foe._gs) || shaft.technique?.fall) return null;",
-    "tests": [
-      "test/scenes/gsshots_client.test.js"
-    ]
-  },
-  {
-    "name": "GSHELD-shaft-page-a-volley-told",
-    "file": "src/scenes/gsFoesHost.js",
-    "old": "if (!led || !ledHeld(foe) || !Number.isInteger(foe._gs) || shaft.technique?.fall) return null;",
-    "new": "if (!led || !ledHeld(foe) || !Number.isInteger(foe._gs)) return null;",
+    "old": "if (!led || !ledHeld(foe) || !Number.isInteger(foe._gs)) return null;",
+    "new": "if (!led || !Number.isInteger(foe._gs)) return null;",
     "tests": [
       "test/scenes/gsshots_client.test.js"
     ]
@@ -659,8 +650,8 @@
   {
     "name": "GSHELD-shaft-page-a-foe-with-no-number",
     "file": "src/scenes/gsFoesHost.js",
-    "old": "if (!led || !ledHeld(foe) || !Number.isInteger(foe._gs) || shaft.technique?.fall) return null;",
-    "new": "if (!led || !ledHeld(foe) || shaft.technique?.fall) return null;",
+    "old": "if (!led || !ledHeld(foe) || !Number.isInteger(foe._gs)) return null;",
+    "new": "if (!led || !ledHeld(foe)) return null;",
     "tests": [
       "test/scenes/gsshots_client.test.js"
     ]
@@ -668,8 +659,8 @@
   {
     "name": "GSHELD-shaft-page-the-foe-unnamed",
     "file": "src/scenes/gsFoesHost.js",
-    "old": ", !!o.playerWeapon?.isOffHandItem?.(shaft.weapon)), on: foe._gs };",
-    "new": ", !!o.playerWeapon?.isOffHandItem?.(shaft.weapon)) };",
+    "old": ", !!o.playerWeapon?.isOffHandItem?.(shaft.weapon), foe._gs);",
+    "new": ", !!o.playerWeapon?.isOffHandItem?.(shaft.weapon));",
     "tests": [
       "test/scenes/gsshots_client.test.js"
     ]
@@ -762,6 +753,294 @@
     "new": "    this._verdict(seat, foe, 0, n);\n",
     "tests": [
       "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-wire-a-shaft-with-no-foe",
+    "file": "src/net/gsWire.js",
+    "old": "  if (frame.on == null && technique?.volley != null) return null;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-wire-a-place-past-the-count",
+    "file": "src/net/gsWire.js",
+    "old": "!count(part.k) || part.k >= part.n) return null;",
+    "new": "!count(part.k) || part.k > part.n) return null;",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-wire-a-volley-numbered-nought",
+    "file": "src/net/gsWire.js",
+    "old": "!count(part.v) || part.v < 1 || part.v > GS_SHOT_ID_MAX",
+    "new": "!count(part.v) || part.v > GS_SHOT_ID_MAX",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-wire-any-number",
+    "file": "src/net/gsWire.js",
+    "old": "|| part.v < 1 || part.v > GS_SHOT_ID_MAX || !count(part.k)",
+    "new": "|| part.v < 1 || !count(part.k)",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-wire-a-shaft-with-a-turn",
+    "file": "src/net/gsWire.js",
+    "old": "    if (part.r != null || !count(part.v)",
+    "new": "    if (!count(part.v)",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-wire-a-disc-with-a-place",
+    "file": "src/net/gsWire.js",
+    "old": "  if (part.v != null || part.k != null) return null;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-wire-a-piercing-shot-with-a-place",
+    "file": "src/net/gsWire.js",
+    "old": "part.m == null && part.k == null ? { id: part.i } : null;",
+    "new": "part.m == null ? { id: part.i } : null;",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-page-a-shaft-untold",
+    "file": "src/scenes/gsFoesHost.js",
+    "old": "if (!led || !ledHeld(foe) || !Number.isInteger(foe._gs)) return null;",
+    "new": "if (!led || !ledHeld(foe) || !Number.isInteger(foe._gs) || shaft.technique?.fall) return null;",
+    "tests": [
+      "test/scenes/gsshots_client.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-page-a-met-shaft-carries-the-disc",
+    "file": "src/scenes/gsShots.js",
+    "old": "  if (met) return { i: technique.id, v: fallNumber(fall), k: technique.place, n: fall.n, m: conjured };\n",
+    "new": "",
+    "tests": [
+      "test/scenes/gsshots_client.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-page-every-volley-numbered-one",
+    "file": "src/scenes/gsShots.js",
+    "old": "fallNumbers.set(fall, (fallsTold = (fallsTold % GS_SHOT_ID_MAX) + 1));",
+    "new": "fallNumbers.set(fall, 1);",
+    "tests": [
+      "test/scenes/gsshots_client.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-page-every-shaft-a-volley-of-its-own",
+    "file": "src/scenes/gsShots.js",
+    "old": "  if (!fallNumbers.has(fall)) fallNumbers.set(",
+    "new": "  fallNumbers.set(",
+    "tests": [
+      "test/scenes/gsshots_client.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-page-the-foe-left-off-the-frame",
+    "file": "src/scenes/gsShots.js",
+    "old": "    ...(on != null ? { on } : {}),\n",
+    "new": "",
+    "tests": [
+      "test/scenes/gsshots_client.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-page-a-shaft-with-no-place",
+    "file": "src/combat/techniques.js",
+    "old": "fall: a.fall, place: q.place },",
+    "new": "fall: a.fall },",
+    "tests": [
+      "test/systems/tech1_runner.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-page-every-shaft-the-first",
+    "file": "src/combat/techniques.js",
+    "old": "summoned: !!conjured[i], place: i }));",
+    "new": "summoned: !!conjured[i], place: 0 }));",
+    "tests": [
+      "test/systems/tech1_runner.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-every-shaft-goes-at-once",
+    "file": "src/combat/technique/volleyFall.js",
+    "old": "tech.delay + (n > 1 ? (tech.spread * place) / (n - 1) : 0);",
+    "new": "tech.delay;",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-a-lone-shaft-at-no-time",
+    "file": "src/combat/technique/volleyFall.js",
+    "old": "tech.delay + (n > 1 ? (tech.spread * place) / (n - 1) : 0);",
+    "new": "tech.delay + (tech.spread * place) / (n - 1);",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-age-without-its-fall",
+    "file": "game-server/src/shots.js",
+    "old": "(volleyShaftAt(rule, fall.place, fall.shafts) + rule.height / ARROW_FLIGHT_SPEED) * 1000;",
+    "new": "volleyShaftAt(rule, fall.place, fall.shafts) * 1000;",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-cooldown-from-the-shaft-not-the-loose",
+    "file": "game-server/src/shots.js",
+    "old": "    const loosedMs = fall && met ? nowMs - volleyAgeMs(technique.rule, fall) : nowMs;",
+    "new": "    const loosedMs = nowMs;",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-a-shaft-is-no-technique-of-the-bow",
+    "file": "game-server/src/shots.js",
+    "old": "(claim.centre != null || claim.volley != null)) return null;",
+    "new": "(claim.centre != null)) return null;",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-open-past-its-cooldown",
+    "file": "game-server/src/shots.js",
+    "old": "s.volley?.v === fall.volley && nowMs < s.ready.get(s.volley.slot)) return",
+    "new": "s.volley?.v === fall.volley) return",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-another-volleys-shaft-rolled",
+    "file": "game-server/src/shots.js",
+    "old": "s.volley?.v === fall.volley && nowMs < s.ready.get(s.volley.slot)) return",
+    "new": "s.volley && nowMs < s.ready.get(s.volley.slot)) return",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-judged-by-a-disc-it-has-not",
+    "file": "game-server/src/shots.js",
+    "old": "      if (!met && !this._fallInReach(m, technique.rule, fall.centre))",
+    "new": "      if (!this._fallInReach(m, technique.rule, fall.centre))",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-flown-all-the-same",
+    "file": "game-server/src/shots.js",
+    "old": "    if (fall && met) {\n      this._volley(seat, s, bow, technique, fall, data, nowMs);\n      return this._volleyShaft(seat, s, fall.place, met, shot.n);\n    }\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-a-place-past-its-count",
+    "file": "game-server/src/shots.js",
+    "old": "    if (place >= open.rounds.length || (open.struck >> place) & 1) return",
+    "new": "    if ((open.struck >> place) & 1) return",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-a-place-rolled-twice",
+    "file": "game-server/src/shots.js",
+    "old": "    if (place >= open.rounds.length || (open.struck >> place) & 1) return",
+    "new": "    if (place >= open.rounds.length) return",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-a-place-not-marked",
+    "file": "game-server/src/shots.js",
+    "old": "    open.struck |= 1 << place;\n    s.flown++;\n",
+    "new": "    s.flown++;\n",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-a-shaft-not-counted-flown",
+    "file": "game-server/src/shots.js",
+    "old": "    open.struck |= 1 << place;\n    s.flown++;\n",
+    "new": "    open.struck |= 1 << place;\n",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-every-shaft-named-as-the-first",
+    "file": "game-server/src/shots.js",
+    "old": "summoned: round !== 'real', round, n }, foe);",
+    "new": "summoned: round !== 'real', round }, foe);",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-a-shaft-at-a-whole-shots-weight",
+    "file": "game-server/src/shots.js",
+    "old": "data: { ...data, technique: { id: technique.id, mult: technique.mult, pierce: 1 } } };",
+    "new": "data: { ...data } };",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-no-round-conjured",
+    "file": "game-server/src/shots.js",
+    "old": "rounds.push(this._spend(seat, s, bow, ((fall.conjured >> i) & 1) === 1));",
+    "new": "rounds.push(this._spend(seat, s, bow, false));",
+    "tests": [
+      "test/server/gameserver_rounds.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-no-credit",
+    "file": "game-server/src/shots.js",
+    "old": "    this._credit(seat, s, bow, rounds.filter(Boolean).length, nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_rounds.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-a-use-for-a-round-not-paid",
+    "file": "game-server/src/shots.js",
+    "old": "rounds.filter(Boolean).length, nowMs);",
+    "new": "rounds.length, nowMs);",
+    "tests": [
+      "test/server/gameserver_rounds.test.js"
     ]
   }
 ]

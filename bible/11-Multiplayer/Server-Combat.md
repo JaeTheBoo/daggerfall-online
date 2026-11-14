@@ -1299,10 +1299,20 @@ meets a held foe the arrow's law asks the server's door before it rolls (`arrowF
 set by `gsFoesHost.js`): the page lands nothing and sends a `shot` frame that names the foe (`on`), with the bow
 and the draw. The server judges the bow, the bank and the round as for any shot, flies nothing, and rolls the
 blow on the seat's own bow (`shots.js` `loose`, `_met`, `_strike`) if the foe is held, within a shaft's whole
-flight of the seat's body. Its `blow` is what the page plays. A foe that died while the shaft flew is a body the
-room still holds: the round is spent, nothing is rolled, and the `blow` says a miss (`d` 0), so the shot is no
-refusal. A number no held foe has is refused. A Volley's shafts there are still the page's number (`told`). In
-a dungeon the server flies the shaft itself.
+flight of the seat's body. Its `blow` is what the page plays. In a dungeon the server flies the shaft itself.
+
+**A shaft at a body.** A foe that died while the shaft flew is a body the room still holds. The round is spent,
+nothing is rolled, and the `blow` says a miss (`d` 0), so an honest shot is answered and is no refusal. A number
+no held foe has is refused, and so is a body past a shaft's flight.
+
+**A Volley at held foes.** Each shaft of a Volley that meets a held foe goes up by itself: a `shot` frame with
+`on` whose `tc` names the Volley by the page's number for it (`v`, `gsShots.js`), the Volley's count and conjured
+bits (`n`, `m`) and the shaft's own place (`k`, set by `techniques.js`). The first one told opens the Volley
+(`shots.js` `_volley`): the technique, the count, the cooldown and the bank are judged as for any loose, and
+every round is spent and credited once. The cooldown runs from the loose, which was that shaft's turn and fall
+earlier (`volleyAgeMs`). Each shaft is then rolled on the seat's bow, weighed by the Volley (`_volleyShaft`). A
+place past the count, or told twice, is refused. The Volley stays open while its cooldown runs. The server has
+no ground there, so it does not judge where the disc lay.
 
 **The clock of a held foe's blows.** `GS_HELD_SWINGS` says who decides when a held foe swings
 (`HELD_SWING_MODES`, `heldSwingsFromEnv`): `page`, the default, as above; `log`; or `server`. Under the last two
@@ -1508,8 +1518,8 @@ The frames go over the game server's own socket. The relay carries none of them.
 | `files` | down | `gf`, the mark of the server's copy of each game file a dungeon is built from (`GS_MARKED_FILES`), each `[name, mark]`: the first sixteen hex digits of the file's SHA-256 (`fileMarksOf`). Sent after the welcome of a room built from the game's files. |
 | `gfx` | up | `f`, the marked files whose copy on the page is not the server's. The server logs it once a seat and refuses nothing. A malformed one closes the socket. |
 | `ally` | up | a companion's blow: `i` the layout foe (`xs` 1 for a rest encounter), `n` the companion's number on the player's own lane, 1 to `FOE_SEQ_MAX`, `m` its species, at most `FOE_TYPE_MAX`, and `f` its feet. It carries no damage. The server reads it with `readGsAlly`, and a malformed one closes the socket with 4002. |
-| `shot` | up | `n` the shot's number, 1 to `GS_SHOT_ID_MAX`; `o` the point it leaves; `d` its unit aim; `dr` the bow's draw in ms, at most `GS_SHOT_DRAW_MS_MAX`; `w` the bow as [template, material]; `s` 1 for a conjured arrow. `tc` a technique: `i` its id, and for a Volley `c` the disc's centre, `n` its shafts (at most `GS_SHOT_SHAFTS_MAX`), `r` the turn, 0 to 1, and `m` the conjured rounds, one bit a shaft. |
-| `shot` `on` | up | on a `shot` frame from a cell or a building: the held foe the page's own shaft met. The server flies nothing and rolls the blow on that foe. Never with a Volley's fall. |
+| `shot` | up | `n` the shot's number, 1 to `GS_SHOT_ID_MAX`; `o` the point it leaves; `d` its unit aim; `dr` the bow's draw in ms, at most `GS_SHOT_DRAW_MS_MAX`; `w` the bow as [template, material]; `s` 1 for a conjured arrow. `tc` a technique: `i` its id, and for a Volley `c` the disc's centre, `n` its shafts (at most `GS_SHOT_SHAFTS_MAX`), `r` the turn, 0 to 1, and `m` the conjured rounds, one bit a shaft. A Volley's shaft that met a held foe carries no `c` and no `r`: `v` its Volley's number, 1 to `GS_SHOT_ID_MAX`, and `k` its place, under `n`. |
+| `shot` `on` | up | on a `shot` frame from a cell or a building: the held foe the page's own shaft met. The server flies nothing and rolls the blow on that foe. Never with a Volley's disc (`c`), and always with a Volley's shaft that names its place (`k`). |
 | `cast` `on` | up | on a `cast` frame from a cell or a building: the held foes the release's missile or blast reached, 1 to `GS_CAST_ON_MAX`, each once. Never with `a`, `o` or `it`. The server lands the spell on each by its own roll. |
 | `cast` `rz` | up | on a `cast` frame: 1 where the release is a Resurrect cast at a fallen mate's body. The count raises each dead count that fell beside the caster. Any other value makes the frame malformed. |
 | `cast` | up | a player's release: `n` the cast's number, `k` the spell's place in the record's book, `h` its key (`spellKey`), `e` the eye, `d` the aim. A spell at range flies from the judged eye down `d`, on the server. `o` 1 for a touch that met a body the server does not run. `s` a stock spell's index, or `m` a made spell (`r` its range, `e` its element, `f` each real effect's numbers), for a spell past the record. An item's cast carries `it` in place of `k`, `s` and `m`: `u` the piece's id or `p` its place in the pack, and `s` its spell's index. `a` a party mate's relay id, for a gift the client landed on that mate. |

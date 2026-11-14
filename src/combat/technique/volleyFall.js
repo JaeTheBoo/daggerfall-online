@@ -22,6 +22,9 @@ export function volleyPoints(centre, radius, n, turn = 0) {
   return out;
 }
 
+/** When the shaft at `place` of a rain technique's `n` goes, in seconds after the loose. */
+export const volleyShaftAt = (tech, place, n) => tech.delay + (n > 1 ? (tech.spread * place) / (n - 1) : 0);
+
 /**
  * A rain technique's `n` shafts on `centre`, turned by `turn`, for an archer at `feet`: `{ height, shafts }`, each shaft
  * `{ at, from, dir, to }` with `at` its seconds after the loose. They fall from the technique's height in the open and
@@ -50,7 +53,7 @@ export function volleyShafts(tech, centre, feet, n, turn, collider) {
     const drop = [point[0] - from[0], point[1] - from[1], point[2] - from[2]],
       dropLength = Math.hypot(drop[0], drop[1], drop[2]) || 1;
     return {
-      at: tech.delay + (n > 1 ? (tech.spread * i) / (n - 1) : 0),
+      at: volleyShaftAt(tech, i, n),
       from,
       dir: [drop[0] / dropLength, drop[1] / dropLength, drop[2] / dropLength],
       to: point,

@@ -4,7 +4,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { readGsLed, readGsSwing, readGsShot, readGsCast, spellKey, GS_LED_MAX, GS_CAST_ON_MAX, GS_LOOT_NUMBER_MAX } from '../../src/net/gsWire.js';
+import { readGsLed, readGsSwing, readGsShot, readGsCast, spellKey, GS_LED_MAX, GS_CAST_ON_MAX, GS_LOOT_NUMBER_MAX, GS_SHOT_ID_MAX, GS_SHOT_SHAFTS_MAX } from '../../src/net/gsWire.js';
+import { volleyAgeMs, shotTechnique, SHOT_CLOCK_SLACK_MS } from '../../game-server/src/shots.js';
+import { TECHNIQUES, techniqueMult } from '../../src/combat/technique/techniqueRoster.js';
+import { scaleBlowDamage } from '../../src/combat/technique/techniqueBlow.js';
+import { bowFastDamage } from '../../src/combat/bowBloom.js';
+import { ARROW_FLIGHT_SPEED } from '../../src/systems/spellcast.js';
 import { REACHED_WIDTH_M } from '../../game-server/src/spells.js';
 import { fx } from './spellRoom.mjs';
 import { STEP_PACE_MAX } from '../../src/net/realm/stepLaw.js';
@@ -563,4 +568,78 @@ test('led foes: a shaft its page flew is rolled by the server on the held foe th
   assert.equal(met(1, GS_LOOT_NUMBER_MAX).on, GS_LOOT_NUMBER_MAX, 'the last number a room gives a foe');
   assert.equal(met(1, 7, { tc: { i: 'volley', c: [0, 0, 0], n: 3, r: 0, m: 0 } }), null);
   assert.equal(met(1, 7, { tc: { i: 'piercing' } }).on, 7, 'a technique of one shaft may name the foe it met');
+});
+
+test('led foes: each shaft of a Volley its page flew is the server’s roll on the held foe it met: the Volley judged and paid for once, each place once, its cooldown from the loose', { skip }, async (t) => {
+  registerFormulaOverride('calculateAttackDamage', () => 7);
+  t.after(() => registerFormulaOverride('calculateAttackDamage', null));
+  const foes = await room();
+  const seat = seatAt(HERE);
+  const lined = (id) => Object.assign(createWeapon(LONG_BOW, 0, () => 0.5), { affixes: [{ id: 'technique', param: id, value: 20 }] });
+  const bow = lined('volley');
+  const quiver = createWeapon(ARROWS, 0, () => 0.5);
+  quiver.stackCount = 40;
+  seat.sheet = Object.assign(stockSheet(), { servedPlayer: true, _online: true, items: [bow, quiver] });
+  seat.sheetFrom = 'record';
+  const one = await foes.askStand(seat, ask(1, [HERE[0], HERE[1], HERE[2] - 20]), 1000).stood;
+  const two = await foes.askStand(seat, ask(2, [HERE[0] + 2, HERE[1], HERE[2] - 20]), 1000).stood;
+  for (const f of [one, two]) f.entity.health = f.entity.maxHealth = 5000;
+  foes.step(1050, new Map([[seat.rid, seat]]));
+  const rule = TECHNIQUES.volley;
+  const plain = { t: 'shot', n: 1, o: [HERE[0], HERE[1] + 1, HERE[2] - 20], d: [0, -1, 0], dr: 0, w: [LONG_BOW, 0] };
+  const shaft = (n, on, part = {}) => readGsShot({ ...plain, n, on, tc: { i: 'volley', v: 1, k: 0, n: 6, m: 0, ...part } });
+  const state = () => foes.shots.seats.values().next().value;
+  const blows = () => seat.sent.filter((f) => f.t === 'blow');
+  const weighed = bowFastDamage({ weapon: bow }, scaleBlowDamage(7, techniqueMult(rule.base, 20)));
+  // the first shaft told opens the Volley: all six rounds are spent, and the shaft is rolled, weighed by the Volley
+  assert.equal(foes.shots.loose(seat, shaft(1, one.i, { k: 2 }), 10_000), true);
+  assert.deepEqual([state().spent, foes.shots.flights.size, blows().length], [6, 0, 1], 'no flight of the server’s');
+  assert.deepEqual(blows()[0], { t: 'blow', i: one.i, xs: 1, d: weighed, sh: 1 });
+  // the others are only rolled: inside the cooldown, past the bank of two, and nothing more is spent
+  assert.equal(foes.shots.loose(seat, shaft(2, two.i, { k: 3 }), 10_100), true);
+  assert.equal(foes.shots.loose(seat, shaft(3, one.i, { k: 0 }), 10_150), true);
+  assert.equal(foes.shots.loose(seat, shaft(4, one.i, { k: 5 }), 10_200), true);
+  assert.deepEqual([state().spent, blows().map((b) => [b.i, b.sh, b.d])], [6, [[one.i, 1, weighed], [two.i, 2, weighed], [one.i, 3, weighed], [one.i, 4, weighed]]]);
+  // a place told before, and a place past the count the Volley opened with: refused, nothing rolled
+  assert.equal(foes.shots.loose(seat, shaft(5, one.i, { k: 3 }), 10_250), null);
+  assert.equal(foes.shots.loose(seat, shaft(6, one.i, { k: 7, n: 12 }), 10_300), null);
+  assert.equal(blows().length, 4);
+  // a foe that died while the shaft fell is a body: an answered miss, and its place is told
+  two.dead = true;
+  assert.equal(foes.shots.loose(seat, shaft(7, two.i, { k: 1 }), 10_350), true);
+  assert.deepEqual(seat.sent.at(-1), { t: 'blow', i: two.i, xs: 1, d: 0, sh: 7 });
+  two.dead = false;
+  assert.equal(foes.shots.loose(seat, shaft(8, two.i, { k: 1 }), 10_400), null, 'once');
+  assert.match(foes.summary(seat), /5 shots flown, 4 landed, 3 refused \(3 for a shaft its volley does not hold\)/);
+  // the cooldown runs from the loose, which was the first told shaft's turn and fall before it met its foe
+  const age = (place) => (rule.delay + (rule.spread * place) / 5 + rule.height / ARROW_FLIGHT_SPEED) * 1000;
+  assert.deepEqual([volleyAgeMs(rule, { place: 2, shafts: 6 }), volleyAgeMs(rule, { place: 0, shafts: 1 })], [age(2), age(0)]);
+  const ready = 10_000 - age(2) + rule.cooldown * 1000 - SHOT_CLOCK_SLACK_MS;
+  assert.equal(foes.shots.loose(seat, shaft(9, one.i, { v: 2, k: 4 }), ready - 1), null, 'another Volley inside it');
+  assert.match(foes.summary(seat), /1 for a technique before its cooldown/);
+  assert.deepEqual([state().spent, blows().length], [6, 5]);
+  assert.equal(foes.shots.loose(seat, shaft(10, one.i, { v: 2, k: 4 }), ready), true, 'and at its end');
+  assert.deepEqual([state().spent, blows().at(-1).sh], [12, 10]);
+  assert.equal(foes.shots.loose(seat, shaft(11, one.i, { v: 2, k: 2 }), ready + 50), true, 'place 2 of the new Volley is not the old one’s');
+  // a page that starts again numbers its Volleys from one: the same number past the cooldown is a new Volley
+  const next = ready - age(4) + rule.cooldown * 1000 - SHOT_CLOCK_SLACK_MS;
+  assert.equal(foes.shots.loose(seat, shaft(12, one.i, { v: 2, k: 4 }), next), true);
+  assert.equal(state().spent, 18);
+  // more shafts than the technique looses, and a bow that carries no such technique: no Volley opens
+  const later = next + rule.cooldown * 1000;
+  assert.equal(foes.shots.loose(seat, shaft(13, one.i, { v: 3, n: 7 }), later), null);
+  assert.match(foes.summary(seat), /1 for more shafts than its technique looses/);
+  assert.equal(shotTechnique(seat, bow, { id: 'volley', shafts: 6, conjured: 0, volley: 3, place: 0 }).rule, rule);
+  assert.equal(shotTechnique(seat, lined('pierce'), { id: 'pierce', shafts: 1, conjured: 0, volley: 3, place: 0 }), null, 'a Piercing Shot is no Volley');
+  assert.equal(state().spent, 18);
+  // the wire: the Volley's number, its count and conjured bits, the shaft's place, and always the foe it met
+  assert.deepEqual(shaft(1, 7, { m: 5 }).technique, { id: 'volley', shafts: 6, conjured: 5, volley: 1, place: 0 });
+  assert.deepEqual([shaft(1, 7, { v: GS_SHOT_ID_MAX, k: 5 }).technique.volley, shaft(1, 7, { n: GS_SHOT_SHAFTS_MAX, k: GS_SHOT_SHAFTS_MAX - 1 }).technique.place], [GS_SHOT_ID_MAX, GS_SHOT_SHAFTS_MAX - 1]);
+  for (const bad of [{ k: 6 }, { k: -1 }, { k: 1.5 }, { k: undefined }, { v: 0 }, { v: 1.5 }, { v: GS_SHOT_ID_MAX + 1 }, { n: 0 }, { n: GS_SHOT_SHAFTS_MAX + 1 }, { n: undefined }, { m: 64 }, { m: -1 }, { r: 0.5 }])
+    assert.equal(shaft(1, 7, bad), null, JSON.stringify(bad));
+  assert.equal(shaft(1, undefined), null, 'never without the foe it met');
+  // the two older forms carry neither a Volley's number nor a place
+  const disc = { i: 'volley', c: [0, 0, 0], n: 3, r: 0, m: 0 };
+  assert.deepEqual([readGsShot({ ...plain, tc: disc }).technique.shafts, readGsShot({ ...plain, tc: { i: 'pierce' } }).technique], [3, { id: 'pierce' }]);
+  for (const bad of [{ ...disc, k: 0 }, { ...disc, v: 1 }, { i: 'pierce', k: 0 }]) assert.equal(readGsShot({ ...plain, tc: bad }), null, JSON.stringify(bad));
 });

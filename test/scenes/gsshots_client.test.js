@@ -288,17 +288,33 @@ test('gs shots: in a cell or a building my shaft that meets a held foe is told t
   assert.equal(playerArrowHitFoe(shaft(), held, opts), 0);
   assert.deepEqual([shots().length, shots()[0].on, shots()[0].dr, shots()[0].w, dealt, struck], [1, 12, 640, [130, 2], [], [0]]);
   assert.equal(readGsShot(shots()[0]).on, 12, 'a frame the server reads');
-  // a foe the server does not hold, a Volley's shaft, and a room that is no cell or building: the page's own law
+  // each shaft of a Volley that meets a held foe is told by itself: its Volley's number, the Volley's count and
+  // conjured bits, and its own place. Nothing is rolled or dealt here
+  const fall = { point: [0, 0, 5], n: 3, turn: 0.3, conjured: [false, true, false] };
+  const falling = (place, of = fall) => shaft({ technique: { id: 'volley', mult: 0.5, pierce: 1, fall: of, place }, summoned: !!of.conjured[place] });
+  assert.equal(playerArrowHitFoe(falling(2), foeAt({ heldHere: true, _gs: 13 }), opts), 0);
+  assert.equal(playerArrowHitFoe(falling(1), foeAt({ heldHere: true, _gs: 17 }), opts), 0);
+  const [, a, b] = shots();
+  assert.deepEqual([a.on, a.tc, b.on, b.tc, b.s], [13, { i: 'volley', v: a.tc.v, k: 2, n: 3, m: 0b010 }, 17, { i: 'volley', v: a.tc.v, k: 1, n: 3, m: 0b010 }, 1]);
+  assert.deepEqual(readGsShot(a).technique, { id: 'volley', shafts: 3, conjured: 2, volley: a.tc.v, place: 2 }, 'a frame the server reads');
+  assert.ok(a.n !== b.n && a.tc.v >= 1, 'each shaft has its own shot number, for its own verdict');
+  playerArrowHitFoe(falling(0, { ...fall }), foeAt({ heldHere: true, _gs: 13 }), opts);
+  assert.equal(shots()[3].tc.v, (a.tc.v % GS_SHOT_ID_MAX) + 1, 'the next Volley has the next number');
+  assert.deepEqual([dealt, struck], [[], [0, 0, 0, 0]]);
+  // a Volley the server flies itself (a dungeon's) still goes up once, with its disc
+  assert.deepEqual(gsShotOf(falling(0), 0, 9).tc, { i: 'volley', c: [0, 0, 5], n: 3, r: 0.3, m: 0b010 });
+  assert.equal('on' in gsShotOf(falling(0), 0, 9), false);
+  const told = shots().length;
+  // a foe the server does not hold, and a room that is no cell or building: the page's own law
   playerArrowHitFoe(shaft(), foeAt(), opts);
-  playerArrowHitFoe(shaft({ technique: { id: 'volley', fall: { n: 3 } } }), foeAt({ heldHere: true, _gs: 13 }), opts);
   playerArrowHitFoe(shaft(), foeAt({ heldHere: true }), opts);
   playerArrowHitFoe(shaft(), foeAt({ _gs: 16 }), opts);
   modes.mode = 'dungeon';
   playerArrowHitFoe(shaft(), foeAt({ heldHere: true, _gs: 14 }), opts);
-  assert.equal(shots().length, 1, 'none of these went up');
+  assert.equal(shots().length, told, 'none of these went up');
   // a socket that takes no frame, or a server that runs no foes: the page's own law again
   modes.mode = 'exterior';
   host.stop();
   playerArrowHitFoe(shaft(), foeAt({ heldHere: true, _gs: 15 }), opts);
-  assert.equal(shots().length, 1);
+  assert.equal(shots().length, told);
 });

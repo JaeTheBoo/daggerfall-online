@@ -269,6 +269,7 @@ test('TECH1 THE KEY - A VOLLEY: held, it aims a disc where the look meets the gr
   assert.equal(fired.length, 6);
   const fall = fired[0].o.technique.fall;
   assert.ok(fired.every((f) => f.o.technique.fall === fall), 'every shaft carries the one fall, which the game server flies whole');
+  assert.deepEqual(fired.map((f) => f.o.technique.place), [0, 1, 2, 3, 4, 5], 'and its own place in it, for a shaft the server is told met a held foe');
   assert.deepEqual([fall.n, fall.conjured.length], [6, 6]);
   const shared = volleyShafts(TECHNIQUES.volley, fall.point, ctx(false).cam.feet, fall.n, fall.turn, ctx(false).collider).shafts;
   assert.deepEqual(fired.map((f) => [f.from, f.dir]), shared.map((s) => [s.from, s.dir]), 'the shafts are the shared fall\'s, in its order');

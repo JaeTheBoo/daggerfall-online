@@ -9,7 +9,7 @@ import { ARROW_FLIGHT_SPEED, MISSILE_SPEED, MISSILE_LIFESPAN_S } from '../../src
 import { playerArrowDamage, lodgeShaft, techniquePierces, STUCK_ARROWS_MAX } from '../../src/combat/arrowFlight.js';
 import { TECHNIQUES, techniqueById, techniqueFamily, techniqueMult } from '../../src/combat/technique/techniqueRoster.js';
 import { blowMult, scaleBlowDamage } from '../../src/combat/technique/techniqueBlow.js';
-import { volleyShafts } from '../../src/combat/technique/volleyFall.js';
+import { volleyShafts, volleyShaftAt } from '../../src/combat/technique/volleyFall.js';
 import { techniqueLineOf } from '../../src/systems/loot/lootRarity.js';
 import { SIGNATURE_TECHNIQUES, signatureFor } from '../../src/systems/martialPaths.js';
 import { holdsPair } from './seatHands.js';
@@ -55,6 +55,12 @@ const RESTING_SWING = Object.freeze({ damage: 0, toHit: 0 });
 const ARROW_BLOW = Object.freeze({ kind: 'arrow' });
 /** How far short of a Volley's disc the eye's sight may stop: the client's aim stands a little off the ground it meets. */
 const FALL_SIGHT_SLACK_M = 0.5;
+
+/**
+ * How long ago, at the most, a Volley was loosed whose shaft `fall.place` has just met a foe, in ms: that shaft's
+ * turn to go and a fall from the technique's whole height. The Volley's cooldown runs from then, as its page's does.
+ */
+export const volleyAgeMs = (rule, fall) => (volleyShaftAt(rule, fall.place, fall.shafts) + rule.height / ARROW_FLIGHT_SPEED) * 1000;
 
 /** Whether the eye at `from` sees the point `to`, short of FALL_SIGHT_SLACK_M. */
 function sees(collider, from, to) {
@@ -124,7 +130,7 @@ export function shotTechnique(seat, bow, claim) {
     const signature = family ? signatureFor(seat.sheet, family) : null;
     if (signature?.id === claim.id) rule = signature;
   }
-  if (!rule || (rule.mech !== 'rain' && rule.mech !== 'pierce') || (rule.mech === 'rain') !== (claim.centre != null)) return null;
+  if (!rule || (rule.mech !== 'rain' && rule.mech !== 'pierce') || (rule.mech === 'rain') !== (claim.centre != null || claim.volley != null)) return null;
   return { id: claim.id, rule, mult: techniqueMult(rule.base, value), slot: rule.path ? `sig:${rule.path}` : claim.id };
 }
 
@@ -262,11 +268,15 @@ export class RoomShots {
     if (shot.technique && !technique) return this._refuse(seat, s, 'a technique its bow does not carry');
     const fall = technique?.rule.mech === 'rain' ? shot.technique : null;
     // a shaft its page flew, where the server has no ground to fly one over: the held foe it met, in a shaft's flight
-    const met = shot.on != null && !fall ? this._met(m, shot.on) : null;
+    const met = shot.on != null ? this._met(m, shot.on) : null;
     if (shot.on != null && !met) return this._refuse(seat, s, 'a shaft that met no held foe');
+    // a later shaft of the Volley the seat has open was judged and paid for with the first: it is only rolled.
+    // A Volley is open while its cooldown runs: every shaft of it has landed long before, and a page that starts
+    // again numbers its Volleys from one.
+    if (fall && met && s.volley?.v === fall.volley && nowMs < s.ready.get(s.volley.slot)) return this._volleyShaft(seat, s, fall.place, met, shot.n);
     if (fall) {
       if (fall.shafts > technique.rule.arrows) return this._refuse(seat, s, 'more shafts than its technique looses');
-      if (!this._fallInReach(m, technique.rule, fall.centre)) return this._refuse(seat, s, 'a volley out of its reach');
+      if (!met && !this._fallInReach(m, technique.rule, fall.centre)) return this._refuse(seat, s, 'a volley out of its reach');
     } else if (!met) {
       const eye = m.eye;
       const d = [shot.from[0] - eye[0], shot.from[1] - eye[1], shot.from[2] - eye[2]];
@@ -278,7 +288,8 @@ export class RoomShots {
     // A room full of others' flights refuses before anything is spent: the bank, a cooldown, the draw's clock or a round.
     if (!met && this.flights.refuses(seat)) return this._refuse(seat, s, 'a room full of shots');
     if (!take(s.bank, nowMs, 1 / SHOT_FLOOR_S, SHOT_BANK)) return this._refuse(seat, s, 'shooting too fast');
-    if (technique) s.ready.set(technique.slot, nowMs + technique.rule.cooldown * 1000 - SHOT_CLOCK_SLACK_MS);
+    const loosedMs = fall && met ? nowMs - volleyAgeMs(technique.rule, fall) : nowMs;
+    if (technique) s.ready.set(technique.slot, loosedMs + technique.rule.cooldown * 1000 - SHOT_CLOCK_SLACK_MS);
     const gun = !!orbArchiveFor(bow);
     // A technique has no draw: the client's bow machine is cut for it (playerWeapon.js techniqueStrike). Any other is
     // held to the server's clock since the weapon last loosed, with the seat's slack. Every loose starts that clock again.
@@ -298,6 +309,10 @@ export class RoomShots {
     const off = !!shot.offHand && seat.sheetFrom === 'record' && holdsPair(seat.sheet);
     const data = { seat, weapon: bow, fast, pull, off, summoned: true, drawMs, strikes: s.strikes, n: shot.n };
     const speed = gun ? MISSILE_SPEED : ARROW_FLIGHT_SPEED;
+    if (fall && met) {
+      this._volley(seat, s, bow, technique, fall, data, nowMs);
+      return this._volleyShaft(seat, s, fall.place, met, shot.n);
+    }
     if (fall) return this._rain(seat, s, bow, technique, fall, m.pos, { ...data, speed }, nowMs);
     const round = this._spend(seat, s, bow, shot.summoned);
     const summoned = round !== 'real';
@@ -398,6 +413,32 @@ export class RoomShots {
     }
     this._credit(seat, s, bow, paid, nowMs);
     return first;
+  }
+
+  /**
+   * A Volley whose shafts its page flies, opened by the first of them that met a held foe: judged once, as `loose`
+   * judges any technique. Every shaft's round is spent and counted now, as a falling Volley's are (`_rain`), since
+   * the page spent them all at the loose. The seat keeps it open until its next Volley, for the shafts still to come.
+   */
+  _volley(seat, s, bow, technique, fall, data, nowMs) {
+    const rounds = [];
+    for (let i = 0; i < fall.shafts; i++) rounds.push(this._spend(seat, s, bow, ((fall.conjured >> i) & 1) === 1));
+    this._credit(seat, s, bow, rounds.filter(Boolean).length, nowMs);
+    s.volley = { v: fall.volley, slot: technique.slot, rounds, struck: 0, data: { ...data, technique: { id: technique.id, mult: technique.mult, pierce: 1 } } };
+  }
+
+  /**
+   * The shaft at `place` of the seat's open Volley, which its page says met the held foe `foe`: the server's roll on
+   * the seat's bow, weighed by the Volley, once. A place past the Volley's count, or one told before, is refused.
+   */
+  _volleyShaft(seat, s, place, foe, n) {
+    const open = s.volley;
+    if (place >= open.rounds.length || (open.struck >> place) & 1) return this._refuse(seat, s, 'a shaft its volley does not hold');
+    open.struck |= 1 << place;
+    s.flown++;
+    const round = open.rounds[place];
+    this._strike({ ...open.data, summoned: round !== 'real', round, n }, foe);
+    return true;
   }
 
   /**
