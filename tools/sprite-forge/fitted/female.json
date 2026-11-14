@@ -3712,7 +3712,9 @@
   ]
  },
  "cast": {
-  "b02f8c804e0f": []
+  "b02f8c804e0f": [
+   "anticlere_surcoat_plated"
+  ]
  },
  "charm": {
   "36530c59e27e": [
@@ -4627,11 +4629,12 @@
  },
  "crouch": {},
  "crouch_idle": {
-  "2ac9913582e7": [],
+  "2ac9913582e7": [
+   "anticlere_surcoat_plated"
+  ],
   "75f11f77f9fe": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "armbands",
    "axe",
    "axe_adamantium",
@@ -5166,7 +5169,6 @@
   "036eba199b0e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "armbands",
    "axe",
    "axe_adamantium",
@@ -5696,7 +5698,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a3820ae6be25": []
+  "a3820ae6be25": [
+   "anticlere_surcoat_plated"
+  ]
  },
  "dance": {
   "f05790f01427": [
@@ -10465,7 +10469,6 @@
   "d1e1cf894109": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "armbands",
    "axe",
    "axe_adamantium",
@@ -10989,7 +10992,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "dbe018189fec": []
+  "dbe018189fec": [
+   "anticlere_surcoat_plated"
+  ]
  },
  "hurt_bow": {
   "3a79c1999eec": [
@@ -11384,11 +11389,12 @@
   ]
  },
  "hurt_staff": {
-  "4615f7e769f2": [],
+  "4615f7e769f2": [
+   "anticlere_surcoat_plated"
+  ],
   "c4515ae81747": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "armbands",
    "back_plate",
    "belt",
@@ -12975,7 +12981,6 @@
   "2db7f94644b3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "armbands",
    "axe",
    "axe_adamantium",
@@ -13505,7 +13510,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c4804f800aa5": []
+  "c4804f800aa5": [
+   "anticlere_surcoat_plated"
+  ]
  },
  "kneel": {
   "e72cb15ce9af": [
