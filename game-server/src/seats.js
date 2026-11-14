@@ -30,6 +30,7 @@ import { openPassGate, holdUnpassed } from './seatPassGate.js';
 import { wearAct, wearPump, wearWelcomed, wearLeft, kitTold } from './seatWear.js';
 import { readGsWear } from '../../src/net/gsWear.js';
 import { rereadSeat } from './seatReread.js';
+import { parkVitals, letVitalsGo } from './vitalsCarry.js';
 
 export const CLOSE_BAD_HELLO = 4001;
 export const CLOSE_BAD_FRAME = 4002;
@@ -133,6 +134,8 @@ export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, lo
       if (seat.events) seat.events.out = () => room.foes?.vitals?.out(seat) === true;
     }
     const served = !!room.foes && !seat.unserved;
+    // a room that counts nothing of the seat lets its carried count go: its page is its own there (vitalsCarry.js)
+    if (!served) letVitalsGo(seat);
     const vt = served && hello.vt === 1 ? { vt: 1 } : {};
     seat.send({ t: 'welcome', room: roomKey, id: seat.rid ?? null, hz: SIM_TICK_HZ, tick: room.tick, built: !!(level?.dungeon || level?.interior), stats, rt: 1, ...(level?.field ? { led: 1 } : {}), ...(enforce ? { enforce: true } : {}), ...(served ? { foes: true, loot: room.foes.key, ...(seat.lootServed ? { lb: 1 } : {}), ...vt } : {}) });
     if (served) room.foes.loot?.welcome(seat);
@@ -389,6 +392,8 @@ export function seatLeave(rooms, seat, nowMs, log) {
   foes?.ledLeft(seat, (rooms.get(seat.roomKey)?.players.size ?? 0) <= 1);
   // the wards the server judged on the seat go with its character to the room it sits in next
   foes?.spells?.magic?.park(seat, foes.wallMs());
+  // and so does its count: health, pools, death, what a foe's spell left on it and its timed guards (vitalsCarry.js)
+  if (foes) parkVitals(foes, seat, foes.wallMs(), nowMs);
   rooms.leave(seat.roomKey, seat, nowMs);
   wearLeft(seat);
   sendUses(seat, nowMs, true);

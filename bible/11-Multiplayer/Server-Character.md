@@ -747,7 +747,8 @@ and run on the server's clock.
 A join takes them to its room's worker, and the leave hands them back, so a seat on any worker goes on from its last
 and refills nothing. A join waits for them while a worker still holds them, at most `CARRY_WAIT_MS`. Their times cross
 threads on the wall clock. A seat that left holds none of them, so they keep no seat, shadow or level alive
-(`seatEvents.js` `carryOut`, `carryIn`, `carryLetGo`). With `GS_WORKERS=0` the room table keeps them.
+(`seatEvents.js` `carryOut`, `carryIn`, `carryLetGo`). With `GS_WORKERS=0` the room table keeps them. They hold
+the character's count too: its health, pools, death, holds and timed guards (`Server-Combat.md`, One count across rooms).
 
 **Mentor mode.** A seat's partners are the room's other seats that the relay says share its party on the hub
 (`game-server/src/seatKin.js`, `server/src/gsKin.js`). A dungeon or a building is the bound, as on the page. Both

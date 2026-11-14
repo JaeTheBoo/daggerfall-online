@@ -1,0 +1,323 @@
+[
+  {
+    "name": "VITALS-pending-death-not-called-at-leave",
+    "file": "game-server/src/vitalsCarry.js",
+    "old": "  if (vitals.pending.has(L)) vitals._die(L, nowMs, 'its page left before its word', false);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_vitalscarry.test.js"
+    ]
+  },
+  {
+    "name": "VITALS-older-seat-writes-over-newer",
+    "file": "game-server/src/vitalsCarry.js",
+    "old": "  if (carry.tally && carry.tally.seat !== seat) return false;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_vitalscarry.test.js"
+    ]
+  },
+  {
+    "name": "VITALS-holds-stay-in-the-room-left",
+    "file": "game-server/src/vitalsCarry.js",
+    "old": "    t.activeEffects = t.activeEffects.filter((/** @type {any} */ a) => !lingers(a));\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_vitalscarry.test.js",
+      "test/tooling/playvitals.test.js"
+    ]
+  },
+  {
+    "name": "VITALS-lingers-takes-saved-wards",
+    "file": "game-server/src/vitalsCarry.js",
+    "old": "!!a && !a.saved && !a.held",
+    "new": "!!a && !a.held",
+    "tests": [
+      "test/server/gameserver_vitalscarry.test.js"
+    ]
+  },
+  {
+    "name": "VITALS-lingers-takes-every-permanent",
+    "file": "game-server/src/vitalsCarry.js",
+    "old": "(a.permanent ? DRAINS.includes(a.kind) : a.roundsRemaining > 0)",
+    "new": "(a.permanent ? true : a.roundsRemaining > 0)",
+    "tests": [
+      "test/server/gameserver_vitalscarry.test.js"
+    ]
+  },
+  {
+    "name": "VITALS-no-sky-regen-between",
+    "file": "game-server/src/vitalsCarry.js",
+    "old": "  let n = (away * L.max * sky) / 1000 / ROUND_MS;\n",
+    "new": "  let n = 0;\n",
+    "tests": [
+      "test/server/gameserver_vitalscarry.test.js"
+    ]
+  },
+  {
+    "name": "VITALS-regenerate-past-its-time",
+    "file": "game-server/src/vitalsCarry.js",
+    "old": "Math.max(0, Math.min(wallMs, timed.regenTo) - timed.at)",
+    "new": "Math.max(0, wallMs - timed.at)",
+    "tests": [
+      "test/server/gameserver_vitalscarry.test.js"
+    ]
+  },
+  {
+    "name": "VITALS-career-regen-wrong-flag",
+    "file": "game-server/src/vitalsCarry.js",
+    "old": "seat.sheet?.career?.regeneration === REGENERATION_FLAGS.general",
+    "new": "seat.sheet?.career?.regeneration === REGENERATION_FLAGS.inDarkness",
+    "tests": [
+      "test/server/gameserver_vitalscarry.test.js"
+    ]
+  },
+  {
+    "name": "VITALS-carried-death-alive",
+    "file": "game-server/src/vitalsCarry.js",
+    "old": "  if (v.dead) {\n    L.dead = true;\n",
+    "new": "  if (v.dead) {\n    L.dead = false;\n",
+    "tests": [
+      "test/server/gameserver_vitalscarry.test.js",
+      "test/tooling/playvitals.test.js"
+    ]
+  },
+  {
+    "name": "VITALS-carried-death-no-rejoin-rise",
+    "file": "game-server/src/vitalsCarry.js",
+    "old": "    L.rejoined = true;\n",
+    "new": "    L.rejoined = false;\n",
+    "tests": [
+      "test/server/gameserver_vitalscarry.test.js",
+      "test/tooling/playvitals.test.js"
+    ]
+  },
+  {
+    "name": "VITALS-carried-health-full",
+    "file": "game-server/src/vitalsCarry.js",
+    "old": "    L.hp = Math.min(L.max, v.hp + regenAway(vitals, L, seat, timed, away, wallMs));\n",
+    "new": "    L.hp = L.max;\n",
+    "tests": [
+      "test/server/gameserver_vitalscarry.test.js",
+      "test/tooling/playvitals.test.js"
+    ]
+  },
+  {
+    "name": "VITALS-door-is-a-rest",
+    "file": "game-server/src/vitalsCarry.js",
+    "old": "  L.restAt = v.room === seat.roomKey ? nowMs - away : nowMs;\n",
+    "new": "  L.restAt = nowMs - away;\n",
+    "tests": [
+      "test/server/gameserver_vitalscarry.test.js",
+      "test/tooling/playvitals.test.js"
+    ]
+  },
+  {
+    "name": "VITALS-carried-credit-never-lapses",
+    "file": "game-server/src/vitalsCarry.js",
+    "old": "  if (wallMs - (v.creditAt ?? -Infinity) > PVP_VITALS.creditMs) credit = Math.min(credit, bank);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_vitalscarry.test.js"
+    ]
+  },
+  {
+    "name": "VITALS-pools-not-carried",
+    "file": "game-server/src/vitalsCarry.js",
+    "old": "    Object.assign(L[which], { v: c.v,",
+    "new": "    void ({ v: c.v,",
+    "tests": [
+      "test/server/gameserver_vitalscarry.test.js"
+    ]
+  },
+  {
+    "name": "VITALS-carried-nought-not-lethal",
+    "file": "game-server/src/vitalsCarry.js",
+    "old": "  if (!L.dead && L.hp <= 0) vitals._lethal(L, nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_vitalscarry.test.js"
+    ]
+  },
+  {
+    "name": "VITALS-regenerate-ends-at-door",
+    "file": "game-server/src/vitalsCarry.js",
+    "old": "    L.regenTo = here(timed.regenTo);\n",
+    "new": "    L.regenTo = 0;\n",
+    "tests": [
+      "test/server/gameserver_vitalscarry.test.js",
+      "test/tooling/playvitals.test.js"
+    ]
+  },
+  {
+    "name": "VITALS-guard-times-not-carried",
+    "file": "game-server/src/vitalsCarry.js",
+    "old": "  for (const k of GUARD_TIMES) L.g[k] = here(g[k]);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_vitalscarry.test.js",
+      "test/tooling/playvitals.test.js"
+    ]
+  },
+  {
+    "name": "VITALS-guard-pools-not-carried",
+    "file": "game-server/src/vitalsCarry.js",
+    "old": "  for (const k of GUARD_VALUES) if (g[k] !== undefined) L.g[k] = g[k];\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_vitalscarry.test.js",
+      "test/tooling/playvitals.test.js"
+    ]
+  },
+  {
+    "name": "VITALS-death-saves-on-wrong-clock",
+    "file": "game-server/src/vitalsCarry.js",
+    "old": "Object.entries(g.saved ?? {}).map(([k, t]) => [k, here(/** @type {number} */ (t))])",
+    "new": "Object.entries(g.saved ?? {}).map(([k, t]) => [k, t])",
+    "tests": [
+      "test/server/gameserver_vitalscarry.test.js"
+    ]
+  },
+  {
+    "name": "VITALS-reflections-not-carried",
+    "file": "game-server/src/vitalsCarry.js",
+    "old": "    if (r && r.until > wallMs && here(r.until) > s[k].until) s[k] =",
+    "new": "    if (false) s[k] =",
+    "tests": [
+      "test/server/gameserver_vitalscarry.test.js"
+    ]
+  },
+  {
+    "name": "VITALS-hold-keeps-its-way-rounds",
+    "file": "game-server/src/vitalsCarry.js",
+    "old": "a.roundsRemaining - Math.floor(Math.max(0, wallMs - at) / magic.roundMs)",
+    "new": "a.roundsRemaining",
+    "tests": [
+      "test/server/gameserver_vitalscarry.test.js"
+    ]
+  },
+  {
+    "name": "VITALS-hold-no-welcome-grace",
+    "file": "game-server/src/vitalsCarry.js",
+    "old": "  if (magic.paralysed(seat)) M.heldAt = nowMs;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_vitalscarry.test.js"
+    ]
+  },
+  {
+    "name": "VITALS-carry-taken-twice",
+    "file": "game-server/src/vitalsCarry.js",
+    "old": "  carry.vit = carry.timed = carry.holds = null;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_vitalscarry.test.js"
+    ]
+  },
+  {
+    "name": "VITALS-death-not-written",
+    "file": "game-server/src/vitalsCarry.js",
+    "old": "dead: L.dead === true,",
+    "new": "dead: false,",
+    "tests": [
+      "test/server/gameserver_vitalscarry.test.js",
+      "test/tooling/playvitals.test.js"
+    ]
+  },
+  {
+    "name": "VITALS-join-takes-nothing",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    takeVitals(this, seat, L, nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_vitalscarry.test.js",
+      "test/tooling/playvitals.test.js"
+    ]
+  },
+  {
+    "name": "VITALS-leave-writes-nothing",
+    "file": "game-server/src/seats.js",
+    "old": "  if (foes) parkVitals(foes, seat, foes.wallMs(), nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_vitalscarry.test.js",
+      "test/tooling/playvitals.test.js"
+    ]
+  },
+  {
+    "name": "VITALS-count-not-out-to-thread",
+    "file": "game-server/src/seatEvents.js",
+    "old": "    vit: c.vit ?? undefined,\n",
+    "new": "    vit: undefined,\n",
+    "tests": [
+      "test/server/gameserver_vitalscarry.test.js"
+    ]
+  },
+  {
+    "name": "VITALS-holds-not-out-to-thread",
+    "file": "game-server/src/seatEvents.js",
+    "old": "    holds: c.holds?.length ? c.holds : undefined,\n",
+    "new": "    holds: undefined,\n",
+    "tests": [
+      "test/server/gameserver_vitalscarry.test.js",
+      "test/tooling/playvitals.test.js"
+    ]
+  },
+  {
+    "name": "VITALS-timed-not-out-to-thread",
+    "file": "game-server/src/seatEvents.js",
+    "old": "    timed: c.timed ?? undefined,\n",
+    "new": "    timed: undefined,\n",
+    "tests": [
+      "test/server/gameserver_vitalscarry.test.js",
+      "test/tooling/playvitals.test.js"
+    ]
+  },
+  {
+    "name": "VITALS-count-not-in-from-thread",
+    "file": "game-server/src/seatEvents.js",
+    "old": "  c.vit = d.vit && typeof d.vit === 'object' ? d.vit : null;\n",
+    "new": "  c.vit = null;\n",
+    "tests": [
+      "test/server/gameserver_vitalscarry.test.js"
+    ]
+  },
+  {
+    "name": "VITALS-holds-not-in-from-thread",
+    "file": "game-server/src/seatEvents.js",
+    "old": "  c.holds = Array.isArray(d.holds) ? d.holds : null;\n",
+    "new": "  c.holds = null;\n",
+    "tests": [
+      "test/server/gameserver_vitalscarry.test.js",
+      "test/tooling/playvitals.test.js"
+    ]
+  },
+  {
+    "name": "VITALS-timed-not-in-from-thread",
+    "file": "game-server/src/seatEvents.js",
+    "old": "  c.timed = d.timed && typeof d.timed === 'object' ? d.timed : null;\n",
+    "new": "  c.timed = null;\n",
+    "tests": [
+      "test/server/gameserver_vitalscarry.test.js",
+      "test/tooling/playvitals.test.js"
+    ]
+  },
+  {
+    "name": "VITALS-no-rounds-where-no-foe",
+    "file": "game-server/src/foes.js",
+    "old": "    if (!this.foes.length && !this.rest.size) this.spells.magic?.step(nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/tooling/playvitals.test.js"
+    ]
+  },
+  {
+    "name": "VITALS-uncounted-room-keeps-count",
+    "file": "game-server/src/seats.js",
+    "old": "    if (!served) letVitalsGo(seat);\n",
+    "new": "",
+    "tests": [
+      "test/tooling/playvitals.test.js"
+    ]
+  }
+]
