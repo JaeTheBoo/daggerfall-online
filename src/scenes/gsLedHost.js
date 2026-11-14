@@ -4,7 +4,7 @@
 // plain foe as it stands (`stand` with `ld`), says where its held foes are (`led`), sends a swing that reached one up
 // unrolled (`hit`), asks for a held foe's blow at its player when the blow comes due (`swing`), and lands what comes
 // back (`blow`, `harm`, the stream's health). A foe the server does not hold is the page's own, as it always was.
-import { GS_LED_MAX, GS_HIT_DMG_MAX, GS_STAND_BOSS_HP_MAX, readGsBlow, readGsHarm } from '../net/gsWire.js';
+import { GS_LED_MAX, GS_HIT_DMG_MAX, GS_STAND_BOSS_HP_MAX, GS_REV_RANK_MAX, readGsBlow, readGsHarm } from '../net/gsWire.js';
 import { keepServedSwing, sendServedSwing, landServedBlow } from './gsBlowHost.js';
 import { servedRoll } from './gsFoesHost.js';
 import { ENEMY_BASICS } from '../characters/enemy/enemyBasics.js';
@@ -18,6 +18,7 @@ import { setServedLingering } from '../systems/servedSpell.js';
 import { ledGrant } from '../net/standGrant.js';
 import { isAlly, allyKind, allyMarks } from './gsAllies.js';
 import { createGsMauls } from './gsMaulHost.js';
+import { stoodRevenant, revenantAsk } from '../systems/revenant/revenantSheet.js';
 
 export { LED_NUMBERS, ledNumberOf, ledWatchNumberOf };
 
@@ -41,13 +42,21 @@ export function ledKind(f) {
   if (!f || !e || f.companion != null || f.defender) return false;
   // a team that is not its kind's own is an ally's, or a side a spawner set
   if (e.team != null && e.team !== (ENEMY_BASICS[f.mobileType]?.team ?? 'PlayerEnemy')) return false;
-  if (e.revenant || e.zoneGiant != null || e.wildGiant || e.bout || e.villainHunter) return false;
+  // a revenant is held where it was stood as one, on the street or in a building: one that took the name as it
+  // stood, and a dungeon's, stay the page's own
+  if (e.revenant && !heldRevenantKind(f)) return false;
+  if (e.zoneGiant != null || e.wildGiant || e.bout || e.villainHunter) return false;
   // a leader and a mini boss are elites underneath: one that is no elite is no kind an ask names
   if ((e.raidLeader || e.staffBoss) && e.eliteFoe !== true) return false;
   // a dungeon's stand at a level its page named (a lair's band, a diver): the server builds at its asker's level
   if (f.src?.level != null) return false;
   return e.eliteFoe === true || !(Array.isArray(e.bossTraits) && e.bossTraits.length > 0);
 }
+/** Whether a foe that carries a revenant's name is one the server holds: stood as that revenant, outside a dungeon. */
+const heldRevenantKind = (f) => stoodRevenant(f.entity) && f.src == null;
+/** The fate a held revenant's page tells the server (net/gsWire.js readGsFate): it rose for a last stand, or knelt. */
+const FATE_STAND = 1;
+const FATE_KNEEL = 2;
 /** A foe's marks as one word, to tell when they change after its ask. */
 const markKey = (f) => JSON.stringify(ledMarks(f));
 /** Whether my own held foe is no longer the foe the server built: crowned or taken since its ask, so the
@@ -69,8 +78,9 @@ export function ledMarks(f) {
   return { ...kind, ...(f.isQuestFoe || f._questMarker || f.questBehaviour != null ? { q: 1 } : {}) };
 }
 /** What an ask says beside a foe's marks, read as it is sent and never compared after: the health a mini boss
- *  stands on here. The server's word of it may come back changed, which is no new mark. */
-const ledTerms = (f) => (f.entity.staffBoss ? { hp: Math.max(1, Math.min(GS_STAND_BOSS_HP_MAX, Math.round(f.entity.maxHealth) || 1)) } : {});
+ *  stands on here, and the terms a revenant was stood on. The server's word of a boss's health may come back
+ *  changed, and a revenant may learn as it stands: neither is a new mark. */
+const ledTerms = (f) => ({ ...(f.entity.staffBoss ? { hp: Math.max(1, Math.min(GS_STAND_BOSS_HP_MAX, Math.round(f.entity.maxHealth) || 1)) } : {}), ...revenantAsk(f.entity) });
 
 /** The mode a room's pools step in: a building's room is the interior's, a cell of the open world the exterior's,
  *  a dungeon's the dungeon's. Null for a room no pool's foes are held in. */
@@ -126,6 +136,29 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
     if (f._gsPool?.encId !== false) f._encId = null;
     f._gs = f._gsAsk = f._gsPool = null;
     f._gsOwn = f._gsDead = false;
+    f._gsDown = null;
+  };
+  /** Whether `f` is a revenant of mine the server holds. */
+  const myRevenant = (f) => f?._gsOwn === true && held.get(f._gs) === f && stoodRevenant(f.entity);
+  /** How much of the server's blow `d` lands on `f` here: all of it, but for my revenant's last health, which the
+   *  server's word of its fall takes. The server alone says when it has none. */
+  const lands = (f, d) => (myRevenant(f) ? Math.min(d, Math.max(0, f.entity.health - 1)) : d);
+  /**
+   * The server holds my revenant down (`dn`, with `sn` its last stands so far). The page plays what comes next
+   * through its pool's own door, once for each fall, and tells the server a last stand or a kneel; any other end
+   * takes the foe away, which the report says (`gone`). `dn` 2 is my own whole kill, which passes the stand.
+   * A page that rose where the server never heard it says so again, with no second fall. Answers whether the
+   * record was a fall's: such a record gives the foe no health and no death.
+   */
+  const fallen = (f, r) => {
+    if (!r.dn || !myRevenant(f) || !Number.isInteger(r.sn)) return false;
+    if (f.dead || f._gsDown === r.sn) return true;
+    if ((f._stands | 0) <= r.sn) f._gsPool.land(f, Math.max(1, f.entity.health), { fromPlayer: r.dn === 2, bypassShield: true, whole: r.dn === 2 });
+    const k = (f._stands | 0) > r.sn ? FATE_STAND : f.yielded ? FATE_KNEEL : 0;
+    const rank = Math.max(1, Math.min(GS_REV_RANK_MAX, f.entity.revenant.rank | 0));
+    // a word that did not go is said again at the next record
+    if (!k || send({ t: 'fate', i: f._gs, k, ...(k === FATE_STAND ? { rk: rank } : {}) })) f._gsDown = r.sn;
+    return true;
   };
 
   /** What a pool calls (scenes/exteriorFoes.js, scenes/cityGuards.js). */
@@ -294,6 +327,8 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
         const f = held.get(r?.i);
         // a copy my foe has outgrown is on its way out: its health and its death are not this foe's
         if (!f || outgrown(f)) continue;
+        // my revenant held down gives no health and no death: its page plays its fall
+        if (fallen(f, r)) continue;
         // a death the server called names the seat whose blow it was: another player's, where it is not mine
         f._gsPool?.sync(f, r, r.d === 1 && typeof r.v === 'string' && r.v !== '' && r.v !== me);
         // what the server holds on my own held foe (`fx`): its brain here is held as the list says, and freed by it
@@ -321,7 +356,7 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
       const f = blow?.xs && here() ? held.get(blow.i) : null;
       if (!f?._gsPool) return false;
       const played = landServedBlow(blow, f._gsPool.list());
-      if (blow.d > 0 && f._gsOwn && !f.dead) f._gsPool.land(f, blow.d);
+      if (lands(f, blow.d) > 0 && f._gsOwn && !f.dead) f._gsPool.land(f, lands(f, blow.d));
       return played || blow.d > 0;
     },
     /** One `maul` frame: the server's verdict on my held foe's blow at another held foe, played here. */

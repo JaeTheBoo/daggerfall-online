@@ -7,6 +7,7 @@ import { applyChampion } from '../champions.js';
 import { applyProgressionScaling } from '../../characters/enemy/enemyEntity.js';
 import { scaleSuperFoe } from '../../world/superDungeon/sdDungeon.js';
 import { ELITE_HEALTH_SCALE, ELITE_DAMAGE_SCALE } from '../../world/spawnedDungeons.js';
+import { standRevenant } from '../revenant/revenantSheet.js';
 
 /**
  * Puts a layout record's marks on the foe just built from it, before its loot is rolled, since the loot reads them.
@@ -64,8 +65,8 @@ export const allyLevelOf = (/** @type {number|null|undefined} */ named, /** @typ
  * page's own build wears them (scenes/exteriorFoes.js spawnFoe): `e.eliteFoe` an elite with the traits its page drew
  * (`e.traits`, a mask), else `e.champion` a champion's trait; `e.scaling` the wilderness's, null on a location's
  * ground. `e.leader` 1 crowns a raid's leader and 2 the season's Colossus, on an elite alone; `e.boss` is a staff
- * event's mini boss, on the health its page named, never under its kind's own. No loot is laid on here.
- * @param {any} entity @param {{ eliteFoe?: boolean, traits?: number, champion?: number|null, scaling?: any, leader?: number, boss?: { hp: number }|null }} e
+ * event's mini boss, never under its kind's own health; `e.revenant` a revenant's terms. No loot is laid on here.
+ * @param {any} entity @param {{ eliteFoe?: boolean, traits?: number, champion?: number|null, scaling?: any, leader?: number, boss?: { hp: number }|null, revenant?: any }} e
  */
 export function wearStreetMarks(entity, e) {
   // the page named the mark, so the elite's level floor is not asked again: a kind that never stands as one is refused
@@ -78,4 +79,5 @@ export function wearStreetMarks(entity, e) {
   applyProgressionScaling(entity, e?.scaling ?? null);
   if (!elite) applyChampion(entity, e?.champion);
   if (e?.boss && entity) promoteStaffBoss(entity, { hp: Math.max(Math.round(entity.maxHealth) || 1, e.boss.hp), loot: false });
+  if (e?.revenant && entity) standRevenant(entity, e.revenant);
 }

@@ -7,6 +7,7 @@ import { bumpAtkCount } from '../../src/characters/enemy/enemyTargets.js';
 import { HIT_HZ_MAX } from '../../src/net/wire.js';
 import { entityIsParalyzed } from '../../src/systems/effects.js';
 import { resetMeleeTimer } from '../../src/characters/enemy/enemyAttack.js';
+import { revenantDown } from './ledRevenant.js';
 
 /** How far from its asker's body a led foe may be stood, in metres: a camp at the edge of sight. */
 export const LED_STAND_M = 250;
@@ -95,6 +96,8 @@ export function ledSwing(room, seat, swing, nowMs) {
   const f = room.rest.get(swing.i);
   if (!f?.led || f.dead) return null;
   if (f.entity.activeEffects?.length > 0 && entityIsParalyzed(f.entity)) return null;
+  // a revenant that is down swings at nobody until its page says it rose
+  if (revenantDown(f)) return null;
   let bank = (f.ledBanks ??= new WeakMap()).get(seat);
   if (!bank) f.ledBanks.set(seat, (bank = { n: 1, at: nowMs }));
   if (!take(bank, nowMs, 1 / LED_SWING_S, 1)) return null;
@@ -128,6 +131,8 @@ export function ledFights(f, nowMs) {
  * @param {any} room the room's foes @param {any} f @param {number} nowMs @param {string} mode
  */
 export function ledClock(room, f, nowMs, mode) {
+  // a revenant that is down is in no fight until its page says it rose
+  if (revenantDown(f)) return (f.ledSince = null);
   const seat = mode === 'page' || f.dead || f.caster || f.ai.isHostile === false ? null : ledFights(f, nowMs);
   const m = seat && !seat.left && seat.shadow?.anchored && !room.vitals.out(seat) ? seat.shadow.motor : null;
   const held = f.entity.activeEffects?.length > 0 && entityIsParalyzed(f.entity);

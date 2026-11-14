@@ -399,8 +399,8 @@
  {
   "name": "GSBODY-a-feuds-foe-is-held-as-plain",
   "file": "src/scenes/gsLedHost.js",
-  "old": "  if (e.revenant || e.zoneGiant != null || e.wildGiant || e.bout || e.villainHunter) return false;\n",
-  "new": "  if (e.zoneGiant != null || e.wildGiant || e.bout || e.villainHunter) return false;\n",
+  "old": "  if (e.revenant && !heldRevenantKind(f)) return false;\n",
+  "new": "",
   "tests": [
    "test/scenes/gsled.test.js"
   ]

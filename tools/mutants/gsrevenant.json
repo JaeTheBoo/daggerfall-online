@@ -1,0 +1,809 @@
+[
+ {
+  "name": "GSREV-a-rank-past-the-most-is-worn",
+  "file": "src/systems/revenant/revenantSheet.js",
+  "old": "Math.max(1, Math.min(REVENANT_RANK_MOST, r?.rank | 0))",
+  "new": "Math.max(1, r?.rank | 0)",
+  "tests": [
+   "test/systems/revenant/rvnsheet.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-a-wrath-past-the-most-is-worn",
+  "file": "src/systems/revenant/revenantSheet.js",
+  "old": "wrath: Math.max(0, Math.min(WRATH_MAX, r?.wrath | 0)),",
+  "new": "wrath: Math.max(0, r?.wrath | 0),",
+  "tests": [
+   "test/systems/revenant/rvnsheet.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-more-lessons-than-its-rank",
+  "file": "src/systems/revenant/revenantSheet.js",
+  "old": ".slice(-Math.min(rank, ADAPT_MAX));",
+  "new": ".slice(-ADAPT_MAX);",
+  "tests": [
+   "test/systems/revenant/rvnsheet.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-the-dread-at-any-rank",
+  "file": "src/systems/revenant/revenantSheet.js",
+  "old": "dread: r?.dread === true && rank >= REVENANT_RANK_MOST,",
+  "new": "dread: r?.dread === true,",
+  "tests": [
+   "test/systems/revenant/rvnsheet.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-a-stood-body-keeps-no-terms",
+  "file": "src/systems/revenant/revenantSheet.js",
+  "old": "  entity.revStood = standTerms(r);\n",
+  "new": "",
+  "tests": [
+   "test/systems/revenant/rvnsheet.test.js",
+   "test/scenes/gsrevenant.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-any-stood-body-is-any-revenant",
+  "file": "src/systems/revenant/revenantSheet.js",
+  "old": "entity.revStood?.id === entity.revenant.id;",
+  "new": "!!entity.revStood;",
+  "tests": [
+   "test/systems/revenant/rvnsheet.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-the-servers-stand-reads-no-night",
+  "file": "src/systems/revenant/revenantSheet.js",
+  "old": "{ night: terms.night === true }",
+  "new": "{ night: false }",
+  "tests": [
+   "test/systems/revenant/rvnsheet.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-a-stand-under-its-rank",
+  "file": "src/systems/revenant/revenantSheet.js",
+  "old": "((rank | 0) < LAST_STAND_RANK ? 0 : dread ? DREAD.STANDS : 1)",
+  "new": "(dread ? DREAD.STANDS : 1)",
+  "tests": [
+   "test/systems/revenant/rvnsheet.test.js",
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-the-dread-stands-once",
+  "file": "src/systems/revenant/revenantSheet.js",
+  "old": "? 0 : dread ? DREAD.STANDS : 1)",
+  "new": "? 0 : 1)",
+  "tests": [
+   "test/systems/revenant/rvnsheet.test.js",
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-a-stand-on-no-health",
+  "file": "src/systems/revenant/revenantSheet.js",
+  "old": "Math.max(1, Math.round((maxHealth || 1) * standShare(rank, n, dread)))",
+  "new": "Math.round((maxHealth || 1) * standShare(rank, n, dread))",
+  "tests": [
+   "test/systems/revenant/rvnsheet.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-a-metal-is-no-weakness-on-the-server",
+  "file": "src/systems/revenant/revenantSheet.js",
+  "old": "adaptBlowClass(attacker, weapon, kind), metalOf(weapon), false)",
+  "new": "adaptBlowClass(attacker, weapon, kind), null, false)",
+  "tests": [
+   "test/systems/revenant/rvnsheet.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-an-ask-of-a-body-never-stood",
+  "file": "src/systems/revenant/revenantSheet.js",
+  "old": "  if (!stoodRevenant(entity)) return {};\n",
+  "new": "",
+  "tests": [
+   "test/systems/revenant/rvnsheet.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-an-ask-says-a-wrath-of-none",
+  "file": "src/systems/revenant/revenantSheet.js",
+  "old": "...(t.wrath ? { wr: t.wrath } : {})",
+  "new": "wr: t.wrath",
+  "tests": [
+   "test/systems/revenant/rvnsheet.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-any-weakness-the-ask-says",
+  "file": "src/systems/revenant/revenantSheet.js",
+  "old": "? said : drawWeakness(ask?.id ?? '', mobileType);",
+  "new": "? said : said;",
+  "tests": [
+   "test/systems/revenant/rvnsheet.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-the-draws-own-answer-drawn-again",
+  "file": "src/systems/revenant/revenantSheet.js",
+  "old": "said === 'blunt' || weaknessPool(mobileType)",
+  "new": "weaknessPool(mobileType)",
+  "tests": [
+   "test/systems/revenant/rvnsheet.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-a-monster-built-higher",
+  "file": "src/systems/revenant/revenantSheet.js",
+  "old": "(terms && isClassEnemyId(mobileType) ? revenantLevel(level, terms.rank) : level)",
+  "new": "(terms ? revenantLevel(level, terms.rank) : level)",
+  "tests": [
+   "test/systems/revenant/rvnsheet.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-wire-a-leaders-revenant",
+  "file": "src/net/gsWire.js",
+  "old": "Array.isArray(rv) || frame.rl != null || frame.sb != null) return null;",
+  "new": "Array.isArray(rv) || frame.sb != null) return null;",
+  "tests": [
+   "test/systems/revenant/rvnsheet.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-wire-a-boss-revenant",
+  "file": "src/net/gsWire.js",
+  "old": "Array.isArray(rv) || frame.rl != null || frame.sb != null) return null;",
+  "new": "Array.isArray(rv) || frame.rl != null) return null;",
+  "tests": [
+   "test/systems/revenant/rvnsheet.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-wire-an-id-of-any-length",
+  "file": "src/net/gsWire.js",
+  "old": "|| rv.id.length > GS_REV_ID_MAX ||",
+  "new": "||",
+  "tests": [
+   "test/systems/revenant/rvnsheet.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-wire-an-id-of-any-text",
+  "file": "src/net/gsWire.js",
+  "old": " || /[\\u0000-\\u001f\\u007f]/.test(rv.id)) return null;",
+  "new": ") return null;",
+  "tests": [
+   "test/systems/revenant/rvnsheet.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-wire-a-rank-past-the-most",
+  "file": "src/net/gsWire.js",
+  "old": "|| rv.rk < 1 || rv.rk > GS_REV_RANK_MAX) return null;",
+  "new": "|| rv.rk < 1) return null;",
+  "tests": [
+   "test/systems/revenant/rvnsheet.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-wire-a-rank-of-none",
+  "file": "src/net/gsWire.js",
+  "old": "|| rv.rk < 1 || rv.rk > GS_REV_RANK_MAX) return null;",
+  "new": "|| rv.rk > GS_REV_RANK_MAX) return null;",
+  "tests": [
+   "test/systems/revenant/rvnsheet.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-wire-a-wrath-past-the-most",
+  "file": "src/net/gsWire.js",
+  "old": "rv.wr >= 1 && rv.wr <= GS_REV_WRATH_MAX",
+  "new": "rv.wr >= 1",
+  "tests": [
+   "test/systems/revenant/rvnsheet.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-wire-a-wrath-of-none",
+  "file": "src/net/gsWire.js",
+  "old": "rv.wr >= 1 && rv.wr <= GS_REV_WRATH_MAX",
+  "new": "rv.wr <= GS_REV_WRATH_MAX",
+  "tests": [
+   "test/systems/revenant/rvnsheet.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-wire-more-wounds-than-it-keeps",
+  "file": "src/net/gsWire.js",
+  "old": "maskOf(rv.wd, GS_REV_WOUNDS_MASK, GS_REV_KEPT_MAX)",
+  "new": "maskOf(rv.wd, GS_REV_WOUNDS_MASK, 9)",
+  "tests": [
+   "test/systems/revenant/rvnsheet.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-wire-more-lessons-than-its-rank",
+  "file": "src/net/gsWire.js",
+  "old": "Math.min(rv.rk, GS_REV_KEPT_MAX))",
+  "new": "GS_REV_KEPT_MAX)",
+  "tests": [
+   "test/systems/revenant/rvnsheet.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-wire-a-mask-of-none",
+  "file": "src/net/gsWire.js",
+  "old": "/** @type {number} */ (v) >= 1 && /** @type {number} */ (v) <= most",
+  "new": "/** @type {number} */ (v) <= most",
+  "tests": [
+   "test/systems/revenant/rvnsheet.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-wire-a-mask-past-its-bits",
+  "file": "src/net/gsWire.js",
+  "old": "/** @type {number} */ (v) >= 1 && /** @type {number} */ (v) <= most &&",
+  "new": "/** @type {number} */ (v) >= 1 &&",
+  "tests": [
+   "test/systems/revenant/rvnsheet.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-wire-a-weakness-past-the-last",
+  "file": "src/net/gsWire.js",
+  "old": "(count(rv.wq) && rv.wq <= GS_REV_WEAK_MAX)",
+  "new": "(count(rv.wq))",
+  "tests": [
+   "test/systems/revenant/rvnsheet.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-wire-the-dread-at-any-rank",
+  "file": "src/net/gsWire.js",
+  "old": "(rv.dr === 1 && rv.rk === GS_REV_RANK_MAX)",
+  "new": "(rv.dr === 1)",
+  "tests": [
+   "test/systems/revenant/rvnsheet.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-wire-a-bad-revenant-stands-plain",
+  "file": "src/net/gsWire.js",
+  "old": "  if (revenant === null) return null;\n",
+  "new": "",
+  "tests": [
+   "test/systems/revenant/rvnsheet.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-wire-an-ask-names-no-revenant",
+  "file": "src/net/gsWire.js",
+  "old": "  if (revenant) Object.assign(marks, { revenant });\n",
+  "new": "",
+  "tests": [
+   "test/systems/revenant/rvnsheet.test.js",
+   "test/scenes/gsrevenant.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-wire-any-fate",
+  "file": "src/net/gsWire.js",
+  "old": "|| (frame.k !== 1 && frame.k !== 2)) return null;",
+  "new": ") return null;",
+  "tests": [
+   "test/systems/revenant/rvnsheet.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-wire-a-fate-of-any-rank",
+  "file": "src/net/gsWire.js",
+  "old": "frame.rk >= 1 && frame.rk <= GS_REV_RANK_MAX",
+  "new": "frame.rk >= 1",
+  "tests": [
+   "test/systems/revenant/rvnsheet.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-page-a-dungeons-revenant-is-held",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "stoodRevenant(f.entity) && f.src == null;",
+  "new": "stoodRevenant(f.entity);",
+  "tests": [
+   "test/scenes/gsrevenant.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-page-a-name-taken-is-held",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "stoodRevenant(f.entity) && f.src == null;",
+  "new": "f.src == null;",
+  "tests": [
+   "test/scenes/gsrevenant.test.js",
+   "test/scenes/gsled.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-page-an-ask-names-no-terms",
+  "file": "src/scenes/gsLedHost.js",
+  "old": ", ...revenantAsk(f.entity) });",
+  "new": " });",
+  "tests": [
+   "test/scenes/gsrevenant.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-page-the-servers-blow-takes-its-last-health",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "(myRevenant(f) ? Math.min(d, Math.max(0, f.entity.health - 1)) : d);",
+  "new": "(d);",
+  "tests": [
+   "test/scenes/gsrevenant.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-page-every-foe-keeps-its-last-health",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "(myRevenant(f) ? Math.min(d, Math.max(0, f.entity.health - 1)) : d);",
+  "new": "(Math.min(d, Math.max(0, f.entity.health - 1)));",
+  "tests": [
+   "test/scenes/gsrevenant.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-page-any-record-is-a-fall",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "    if (!r.dn || !myRevenant(f) || !Number.isInteger(r.sn)) return false;",
+  "new": "    if (!myRevenant(f) || !Number.isInteger(r.sn)) return false;",
+  "tests": [
+   "test/scenes/gsrevenant.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-page-a-fall-is-played-again",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "    if (f.dead || f._gsDown === r.sn) return true;",
+  "new": "    if (f.dead) return true;",
+  "tests": [
+   "test/scenes/gsrevenant.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-page-a-page-that-rose-falls-again",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "    if ((f._stands | 0) <= r.sn) f._gsPool.land(",
+  "new": "    f._gsPool.land(",
+  "tests": [
+   "test/scenes/gsrevenant.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-page-my-whole-kill-is-any-fall",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "bypassShield: true, whole: r.dn === 2 });",
+  "new": "bypassShield: true, whole: false });",
+  "tests": [
+   "test/scenes/gsrevenant.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-page-my-whole-kill-is-nobodys",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "{ fromPlayer: r.dn === 2, bypassShield: true,",
+  "new": "{ fromPlayer: false, bypassShield: true,",
+  "tests": [
+   "test/scenes/gsrevenant.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-page-a-kneel-is-not-said",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "? FATE_STAND : f.yielded ? FATE_KNEEL : 0;",
+  "new": "? FATE_STAND : 0;",
+  "tests": [
+   "test/scenes/gsrevenant.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-page-a-stand-says-no-rank",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "Math.min(GS_REV_RANK_MAX, f.entity.revenant.rank | 0));",
+  "new": "Math.min(GS_REV_RANK_MAX, 1));",
+  "tests": [
+   "test/scenes/gsrevenant.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-page-a-word-that-did-not-go-is-lost",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "    if (!k || send({ t: 'fate', i: f._gs, k, ...(k === FATE_STAND ? { rk: rank } : {}) })) f._gsDown = r.sn;",
+  "new": "    if (k) send({ t: 'fate', i: f._gs, k, ...(k === FATE_STAND ? { rk: rank } : {}) });\n    f._gsDown = r.sn;",
+  "tests": [
+   "test/scenes/gsrevenant.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-page-a-new-hold-keeps-the-old-falls",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "    f._gsDown = null;\n",
+  "new": "",
+  "tests": [
+   "test/scenes/gsrevenant.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-page-a-fall-gives-its-health",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "        if (fallen(f, r)) continue;\n",
+  "new": "        fallen(f, r);\n",
+  "tests": [
+   "test/scenes/gsrevenant.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-page-the-pool-lands-the-fall-as-a-blow",
+  "file": "src/scenes/exteriorFoes.js",
+  "old": "    land: ledLand,",
+  "new": "    land: (f, d) => ledLand(f, d),",
+  "tests": [
+   "test/scenes/gsrevenant.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-server-a-down-one-takes-a-blow",
+  "file": "game-server/src/foes.js",
+  "old": "    if (revenantDown(f)) return 0;\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-server-a-roar-takes-health",
+  "file": "game-server/src/foes.js",
+  "old": "    if (revenantRoars(f, nowMs)) return d;\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-server-a-revenant-dies",
+  "file": "game-server/src/foes.js",
+  "old": "    if (f.rev) {\n      revenantFalls(f, seat, how);\n      return d;\n    }\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-server-its-record-says-nothing-of-it",
+  "file": "game-server/src/foes.js",
+  "old": "    Object.assign(r, revenantWire(f));\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-server-a-class-revenant-at-its-askers-level",
+  "file": "game-server/src/foes.js",
+  "old": "builtLevel(e.mobileType, playerLevel, e.street?.revenant)",
+  "new": "playerLevel",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-server-a-fate-refused-is-not-counted",
+  "file": "game-server/src/foes.js",
+  "old": "    if (!taken) this._seat(seat, nowMs).refused++;\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-server-an-ask-wears-no-terms",
+  "file": "game-server/src/restEncounters.js",
+  "old": "    if (ask.revenant) record.street = {",
+  "new": "    if (false) record.street = {",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-server-a-revenant-is-kept-as-plain",
+  "file": "game-server/src/restEncounters.js",
+  "old": "    if (record.street?.revenant) foe.rev = heldRevenant(record.street.revenant);\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-server-another-records-ask-is-the-carried-foe",
+  "file": "game-server/src/restEncounters.js",
+  "old": "  if ((street?.revenant?.id ?? null) !== (ask.revenant?.id ?? null)) return false;\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-server-a-carried-one-forgets-its-falls",
+  "file": "game-server/src/restEncounters.js",
+  "old": "    if (carried.rev) revenantCarried(foe, carried.rev);\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-server-a-carry-keeps-no-state",
+  "file": "game-server/src/ledCarry.js",
+  "old": "    ...(f.rev ? { rev: { ...f.rev } } : {}),\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-server-a-down-one-swings",
+  "file": "game-server/src/ledFoes.js",
+  "old": "  if (revenantDown(f)) return null;\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-server-the-clock-counts-a-down-one",
+  "file": "game-server/src/ledFoes.js",
+  "old": "  if (revenantDown(f)) return (f.ledSince = null);\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-server-a-fate-frame-reaches-nothing",
+  "file": "game-server/src/seats.js",
+  "old": "    return rooms.get(seat.roomKey)?.foes?.fate(seat, fate);",
+  "new": "    return undefined;",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-server-a-bad-fate-is-taken",
+  "file": "game-server/src/seats.js",
+  "old": "    if (!fate) return seat.close(CLOSE_BAD_FRAME, 'bad fate');\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-server-the-marks-wear-no-revenant",
+  "file": "src/systems/dungeon/foeMarks.js",
+  "old": "  if (e?.revenant && entity) standRevenant(entity, e.revenant);\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-server-the-rules-are-not-registered",
+  "file": "game-server/src/ledRevenant.js",
+  "old": "serveRevenantRules({ isDay: () => !nightAt(Date.now()) });",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-server-the-asks-sky",
+  "file": "game-server/src/ledRevenant.js",
+  "old": "{ ...askTerms(ask, mobileType), night: nightAt(wallMs) }",
+  "new": "{ ...askTerms(ask, mobileType), night: false }",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-server-any-whole-kill-is-its-askers",
+  "file": "game-server/src/ledRevenant.js",
+  "old": "how?.whole === true && !!seat && (seat.account ?? seat) === f.asker ? 2 : 1;",
+  "new": "how?.whole === true ? 2 : 1;",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-server-no-whole-kill-is-told",
+  "file": "game-server/src/ledRevenant.js",
+  "old": "how?.whole === true && !!seat && (seat.account ?? seat) === f.asker ? 2 : 1;",
+  "new": "1;",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-server-another-seats-fate",
+  "file": "game-server/src/ledRevenant.js",
+  "old": "f.dead || f.asker !== (seat.account ?? seat) || !rev.down) return false;",
+  "new": "f.dead || !rev.down) return false;",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-server-a-stand-of-one-not-down",
+  "file": "game-server/src/ledRevenant.js",
+  "old": "f.dead || f.asker !== (seat.account ?? seat) || !rev.down) return false;",
+  "new": "f.dead || f.asker !== (seat.account ?? seat)) return false;",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-server-a-kneel-is-a-stand",
+  "file": "game-server/src/ledRevenant.js",
+  "old": "  if (fate.k === FATE_KNEEL) {",
+  "new": "  if (false) {",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-server-a-rank-under-what-it-stood-with",
+  "file": "game-server/src/ledRevenant.js",
+  "old": "Math.max(rev.rank, Math.min(REVENANT_RANK_MOST, fate.rank ?? 0));",
+  "new": "Math.min(REVENANT_RANK_MOST, fate.rank ?? 0);",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-server-the-pages-rank-unread",
+  "file": "game-server/src/ledRevenant.js",
+  "old": "Math.max(rev.rank, Math.min(REVENANT_RANK_MOST, fate.rank ?? 0));",
+  "new": "rev.rank;",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-server-a-stand-past-its-most",
+  "file": "game-server/src/ledRevenant.js",
+  "old": "  if (rev.stands >= standsMost(rank, rev.dread)) return false;\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-server-a-stand-is-not-counted",
+  "file": "game-server/src/ledRevenant.js",
+  "old": "  rev.stands++;\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-server-a-risen-one-stays-down",
+  "file": "game-server/src/ledRevenant.js",
+  "old": "  rev.down = 0;\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-server-a-stand-refills-nothing",
+  "file": "game-server/src/ledRevenant.js",
+  "old": "  e.health = standHealth(e.maxHealth, rank, rev.stands, rev.dread);\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-server-no-roar",
+  "file": "game-server/src/ledRevenant.js",
+  "old": "  rev.roarUntil = nowMs + LAST_STAND_ROAR * 1000;\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-server-phase-two-twice",
+  "file": "game-server/src/ledRevenant.js",
+  "old": "  if (!rev.p2) {",
+  "new": "  if (true) {",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-server-phase-two-strikes-as-before",
+  "file": "game-server/src/ledRevenant.js",
+  "old": ": 1) * PHASE_TWO.BLOWS;\n  }\n  return true;",
+  "new": ": 1);\n  }\n  return true;",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-server-a-down-one-is-not-told",
+  "file": "game-server/src/ledRevenant.js",
+  "old": "{ ...(f.rev.down ? { dn: f.rev.down } : {}), sn: f.rev.stands }",
+  "new": "{ sn: f.rev.stands }",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-server-a-carried-roar",
+  "file": "game-server/src/ledRevenant.js",
+  "old": "foe.rev = { ...rev, roarUntil: -Infinity };",
+  "new": "foe.rev = { ...rev };",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-server-a-carried-one-loses-phase-two",
+  "file": "game-server/src/ledRevenant.js",
+  "old": "  if (rev.p2) foe.entity.damageScale",
+  "new": "  if (false) foe.entity.damageScale",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-the-pages-stand-wears-nothing",
+  "file": "src/systems/revenant/revenant.js",
+  "old": "  wearRevenant(entity, r, { night: skyIsNight(), warm: trailWarm(r, now) });\n",
+  "new": "",
+  "tests": [
+   "test/systems/revenant.test.js",
+   "test/systems/revenant/rvnsheet.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-the-pages-stand-reads-no-night",
+  "file": "src/systems/revenant/revenant.js",
+  "old": "{ night: skyIsNight(), warm: trailWarm(r, now) }",
+  "new": "{ night: false, warm: trailWarm(r, now) }",
+  "tests": [
+   "test/systems/rvn2_adapt.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-the-pages-stand-reads-no-trail",
+  "file": "src/systems/revenant/revenant.js",
+  "old": "{ night: skyIsNight(), warm: trailWarm(r, now) }",
+  "new": "{ night: skyIsNight(), warm: false }",
+  "tests": [
+   "test/systems/revenant/unquiet2_hunt.test.js"
+  ]
+ },
+ {
+  "name": "GSREV-the-pages-rules-read-no-sky",
+  "file": "src/systems/revenant/revenant.js",
+  "old": "serveRevenantRules({ isDay: skyIsDay });",
+  "new": "serveRevenantRules({ isDay: () => false });",
+  "tests": [
+   "test/systems/rvn3_weak.test.js"
+  ]
+ }
+]
