@@ -1274,6 +1274,11 @@ quest's reward, outdoor loot, a skill the page tallied that the game server does
 group, against what the server can see today. Its last lines count the homes' door: the joins and saves made or
 refused around a home, and the device copies played (`Character-Home.md`, The homes' door).
 
+**The skills' three modes.** `skills:page` is the default: the page's skills stand but for the five. `skills:measure`
+is the log: the page's skills still stand, the copy counts the game server's uses and the referees' credits, and
+each place where the two counts part is logged as `skills u<slot>` or `skills v<slot>`. `skills:server` keeps the
+server's count of every slot (The skills the server keeps). The measure is read before `server` is set.
+
 ## The switches
 
 - The game server: `GS_GRANT_KEY` signs, `GS_GRANT_AUDIENCE` names the environment, and `GS_HOME_URL` is the relay's

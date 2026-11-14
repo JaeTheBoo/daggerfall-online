@@ -75,6 +75,34 @@ test('skills:server: the game server\'s uses of every skill fold into the save a
   }
 });
 
+/** The lines `fn` logs. @param {() => Promise<unknown>} fn */
+async function logged(fn) {
+  const lines = [];
+  const was = console.log;
+  console.log = (...a) => lines.push(a.join(' '));
+  try {
+    await fn();
+  } finally {
+    console.log = was;
+  }
+  return lines;
+}
+
+test('skills:measure, the log mode: the page\'s skills still stand, and each use the page counted apart from the server\'s is logged (mutants: ss told under measure)', async (t) => {
+  t.after(() => holdAllSkills(false));
+  const { player, hello, ck, post } = await stood('skills:measure');
+  const a = await player('Aldric');
+  const { home, ws } = await hello(a);
+  assert.equal(ws.all('ready')[0].ss, undefined, 'the page still tallies its own');
+  const base = sheetOf(ws.ready());
+  await post([{ ci: a.character, k: 'use', u: { [LB]: 3 } }]);
+  const page = { ...base, skillUses: [...base.skillUses] };
+  page.skillUses[LB] = usesOf(base, LB) + 5;
+  const lines = await logged(() => ck(home, ws, 1, page, 0));
+  assert.deepEqual(lines.filter((l) => l.startsWith('own:')), [`own: ${a.character} skills u${LB}: the server holds ${usesOf(base, LB) + 3}, the page ${usesOf(base, LB) + 5}`]);
+  assert.equal(usesOf(JSON.parse(home.held.save), LB), usesOf(base, LB) + 5, 'and the page\'s count is kept, as under page');
+});
+
 test('skills:server: a skill, its uses and its progress the page writes never stand, and the home tells it its own; under page they did (mutants: slotsTaken over the five)', async (t) => {
   t.after(() => holdAllSkills(false));
   for (const mode of [undefined, 'skills:server']) {
