@@ -103,8 +103,8 @@ test('led foes: the server builds the foe a page asks for in a cell, holds its h
   for (let t = 1050; t <= 3000; t += 50) foes.step(t, players);
   assert.deepEqual([...foe.ai.feet], spot);
   assert.equal(seat.sent.filter((f) => f.t === 'harm').length, 0);
-  // it rides the room's frame as an encounter, with the health the server holds
-  const frame = foes.frame(3000, true);
+  // it rides the frame its asker hears as an encounter, with the health the server holds
+  const frame = foes.seatFrame(foes.frame(3000, true), seat);
   assert.deepEqual(frame.x.map((r) => [r.i, r.t, r.d, r.h]), [[1, RAT, 0, foe.entity.health]]);
   // a blow on it is the server's roll, whatever number the page sends
   const before = foe.entity.health;
