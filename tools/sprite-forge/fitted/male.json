@@ -21732,13 +21732,15 @@
  },
  "swing2h": {
   "89df409f8c6f": [
+   "anticlere_surcoat_drape",
    "cuffed_boots",
+   "plain_robes",
    "scabbard_dagger_adamantium",
-   "sheath_sword_l"
+   "sheath_sword_l",
+   "wrap_plated"
   ],
   "b5b68534b7ec": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
@@ -22007,7 +22009,6 @@
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -22139,15 +22140,17 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ]
  },
  "thrust": {
-  "88277e6e9dec": [],
+  "88277e6e9dec": [
+   "anticlere_surcoat_drape",
+   "plain_robes",
+   "wrap_plated"
+  ],
   "f78fd1d6d011": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
@@ -22417,7 +22420,6 @@
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -22557,15 +22559,17 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ]
  },
  "twinguard": {
-  "6af05c73da28": [],
+  "6af05c73da28": [
+   "anticlere_surcoat_drape",
+   "plain_robes",
+   "wrap_plated"
+  ],
   "fe591c07ea2a": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
@@ -22832,7 +22836,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -22955,15 +22958,17 @@
    "vest",
    "waist_sash",
    "war_belt",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ]
  },
  "twinmarch": {
-  "45ef831691d3": [],
+  "45ef831691d3": [
+   "anticlere_surcoat_drape",
+   "plain_robes",
+   "wrap_plated"
+  ],
   "cc2846b302b9": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
@@ -23230,7 +23235,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -23353,15 +23357,17 @@
    "vest",
    "waist_sash",
    "war_belt",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ]
  },
  "twinslash": {
-  "2b811a952727": [],
+  "2b811a952727": [
+   "anticlere_surcoat_drape",
+   "plain_robes",
+   "wrap_plated"
+  ],
   "7e0401a6f902": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
@@ -23628,7 +23634,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -23751,15 +23756,17 @@
    "vest",
    "waist_sash",
    "war_belt",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ]
  },
  "vault": {
-  "29441398ea80": [],
+  "29441398ea80": [
+   "anticlere_surcoat_drape",
+   "plain_robes",
+   "wrap_plated"
+  ],
   "57237f5e90d4": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
@@ -23986,7 +23993,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -24195,15 +24201,17 @@
    "vest",
    "waist_sash",
    "war_belt",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ]
  },
  "walk": {
-  "609d37c2adb9": [],
+  "609d37c2adb9": [
+   "anticlere_surcoat_drape",
+   "plain_robes",
+   "wrap_plated"
+  ],
   "d773c7222f5d": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
@@ -24471,7 +24479,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -24715,15 +24722,17 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ]
  },
  "walk_bow": {
-  "a3f4fbd6d31d": [],
+  "a3f4fbd6d31d": [
+   "anticlere_surcoat_drape",
+   "plain_robes",
+   "wrap_plated"
+  ],
   "ff0ce5f749a3": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
@@ -24976,7 +24985,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -25115,15 +25123,17 @@
    "vest",
    "waist_sash",
    "war_belt",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ]
  },
  "walk_staff": {
-  "3fd93f1d2e62": [],
+  "3fd93f1d2e62": [
+   "anticlere_surcoat_drape",
+   "plain_robes",
+   "wrap_plated"
+  ],
   "63302d6fd213": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
@@ -25350,7 +25360,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -25423,15 +25432,17 @@
    "vest",
    "waist_sash",
    "war_belt",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ]
  },
  "warcry": {
-  "0ab63d1e110b": [],
+  "0ab63d1e110b": [
+   "anticlere_surcoat_drape",
+   "plain_robes",
+   "wrap_plated"
+  ],
   "39c1917ff8dc": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
@@ -25701,7 +25712,6 @@
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -25835,8 +25845,7 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ]
  },
  "warcry_bow": {
