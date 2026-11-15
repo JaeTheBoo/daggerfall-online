@@ -695,10 +695,13 @@ cast’s cost. Each foe a path’s press strikes (`seatSwing.js` `judgePress`, `
 Judgement’s health. A blow that takes health under a line: Absolution’s and Stand Firm’s heal. A spell that restores
 magicka is credited as a heal. A gift behind a chance or a clock the server does not run is counted at its most.
 
-**Items.** The page names in its report each tonic, candle kneel and forage food it used (`it`,
-`src/net/gsItemUses.js`, from `useTonic`, `meditate` and `eatForagingFood`). The server credits each by the item’s
-own rule (`itemGift`) while the record holds a use of it the room has not heard (`itemUsesHeld`: each stack, each
-candle’s charges). One past them is logged once and credits nothing.
+**Items.** The page names in its report each tonic, candle kneel, forage food and spent Welkynd Stone it used (`it`,
+`src/net/gsItemUses.js`, from `useTonic`, `meditate`, `eatForagingFood` and `useItem`). The server credits each by
+the item’s own rule (`itemGift`; a Welkynd Stone fills the magicka) while the record holds a use of it the room has
+not heard (`itemUsesHeld`: each stack, each candle’s charges). One past them may be a piece the record gained since
+the room read it: it is credited at once and the record is read again, as a wear’s is (`seatWear.js`). Once the read
+holds it the credit stands. One still unheld after `WEAR_WAIT_MS` is logged once, and its gift is taken back off the
+credit and then cut (`_usedWaits`, run each tick).
 
 **Under all.** A rise of magicka or fatigue past the credit is cut, gathered to `VIT_CUT_MIN`, in a `vit` frame with
 `cm` or `cf` (`_poolsHeld`). The page lowers the pool by it, never below 0, so it shows the server’s count. A report

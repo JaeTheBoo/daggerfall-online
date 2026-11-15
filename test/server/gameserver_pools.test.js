@@ -35,6 +35,9 @@ import { itemUsesHeld, itemGift } from '../../game-server/src/poolCount.js';
 import { GS_VIT_ITEMS } from '../../src/net/gsItemUses.js';
 import { FT, FOODS } from '../../src/systems/foraging/foragingLaw.js';
 import { createForagingItem, eatForagingFood } from '../../src/systems/foraging/foragingInstall.js';
+import { welkyndStone, WELKYND_STONE_TEMPLATE } from '../../src/systems/ayleidStones.js';
+import { useItem } from '../../src/systems/useItem.js';
+import { WEAR_WAIT_MS } from '../../game-server/src/seatWear.js';
 import { VITAL_WHOLE } from '../../src/net/wild/pvpVitals.js';
 import { FATIGUE_MULTIPLIER, FATIGUE_LOSS, FATIGUE_DRAIN_SCALE } from '../../src/systems/statMods.js';
 import { stepDue, exertion, exerted, poolRooms } from '../../game-server/src/poolDue.js';
@@ -344,6 +347,11 @@ test('pools: the room\'s landing of a weapon blow credits the record\'s blow gif
   foes._land(f, seat, 3, 0, { kind: 'arrow' });
   foes._land(f, seat, 3, 0, { kind: 'spell' });
   assert.equal(L.m.credit, 6, 'a blow and a shaft, never a spell');
+  // and the room's tick runs out an item use's wait for its record read again
+  L.usedWait = [{ ti: REST_ITEM.Tonic, at: 0 }];
+  foes.vitals.waiting.add(L);
+  foes.step(WEAR_WAIT_MS + 100, new Map());
+  assert.deepEqual([foes.vitals.waiting.size, L.usedWait.length], [0, 0]);
 });
 
 test('pools: a tonic and a candle’s kneel the page uses by its own rule are named in its report and credited while the record holds them; one it does not hold is cut', { skip }, async () => {
@@ -508,4 +516,58 @@ test('pools: under all a rest the room sees pays magicka and fatigue with health
   const once = L.credit;
   vitals._rested(L, seat, 0, 9000);
   assert.ok(once > 0 && L.credit === once, `credited once: ${once} then ${L.credit}`);
+});
+
+test('pools: a Welkynd Stone the page spends fills the magicka the server counts; a stone at full magicka is no use', { skip }, async () => {
+  const { p, sheet } = await hero();
+  const stone = welkyndStone();
+  p.items.push(stone);
+  sheet.items.push(structuredClone(stone));
+  const { seat, report, cuts, lines, room, host } = table(p, sheet);
+  room.foes.push(near());
+  p.magicka = 0;
+  report(10);
+  useItem(stone, p.items, { entity: p });
+  assert.equal(p.magicka, p.maxMagicka, 'the stone filled it');
+  report(1000);
+  assert.deepEqual(cuts(), [], `nothing cut: ${lines.join(' | ')}`);
+  assert.equal(seat.vitals.m.v, p.maxMagicka, 'the server counts it full');
+  assert.equal(itemGift(WELKYND_STONE_TEMPLATE, 80, 900).m, 80);
+  host.stop();
+});
+
+test('pools: a use of a piece the room’s sheet does not hold yet is credited while the record is read again, and taken back if the read never holds it', { skip }, async () => {
+  const { p, sheet } = await hero();
+  const { seat, report, cuts, lines, room, host } = table(p, sheet);
+  room.foes.push(near());
+  const maxF = maxFatigue(p);
+  // the record gains the tonic after the room read its sheet: the read again holds it
+  const tonic = createRestItem(REST_ITEM.Tonic);
+  p.items.push(tonic);
+  const asked = [];
+  seat.wear = { reread: () => asked.push(1) };
+  p.fatigue = 0;
+  report(10);
+  useTonic(tonic, p.items, p);
+  report(1000);
+  assert.equal(asked.length, 1, 'the record is asked again');
+  seat.sheet = { ...sheet, items: [...sheet.items, structuredClone(tonic)] };
+  report(2000);
+  report(20_000);
+  assert.deepEqual(cuts(), [], `nothing cut: ${lines.join(' | ')}`);
+  assert.equal(seat.vitals.f.v, Math.round(maxF * TONIC_FATIGUE));
+  // one the read never holds gives its credit back once the wait is out
+  const ghost = createRestItem(REST_ITEM.Tonic);
+  p.items.push(ghost);
+  useTonic(ghost, p.items, p);
+  report(21_000);
+  assert.deepEqual(cuts(), [], 'credited while the read is out');
+  // the room's tick runs the wait out though the page says nothing new
+  room.vitals.stepWaits(21_000 + WEAR_WAIT_MS + 1000);
+  assert.equal(room.vitals.waiting.size, 0);
+  report(21_000 + WEAR_WAIT_MS + 1500);
+  assert.ok(cuts().some((f) => f.cf > 0), 'then cut');
+  assert.ok(lines.some((l) => l.includes(`used an item of template ${REST_ITEM.Tonic} its record does not hold`)));
+  assert.ok(Math.abs(p.fatigue - seat.vitals.f.v) < 1, 'and the page shows the server’s count');
+  host.stop();
 });

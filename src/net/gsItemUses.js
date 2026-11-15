@@ -1,12 +1,13 @@
 // The items a page uses that give its pools at once: a tonic (rest/restItems.js useTonic), a candle's kneel (meditate)
-// and a forage food (foraging/foragingInstall.js eatForagingFood). The vitals host hears each and names it in its next
+// a forage food (foraging/foragingInstall.js eatForagingFood) and a Welkynd Stone (useItem.js). The vitals host hears each and names it in its next
 // report (scenes/gsVitalsHost.js), so a game server that counts this player's pools credits the item by the same rule
 // while the record holds it (game-server/src/seatVitals.js).
 import { REST_ITEM } from '../systems/rest/restItemRows.js';
 import { FOODS } from '../systems/foraging/foragingLaw.js';
+import { WELKYND_STONE_TEMPLATE } from '../systems/ayleidStones.js';
 
 /** The templates a report may name as used, each of the 'UselessItems2' group. */
-export const GS_VIT_ITEMS = Object.freeze([REST_ITEM.Tonic, REST_ITEM.Candle, ...Object.keys(FOODS).map(Number)]);
+export const GS_VIT_ITEMS = Object.freeze([REST_ITEM.Tonic, REST_ITEM.Candle, ...Object.keys(FOODS).map(Number), WELKYND_STONE_TEMPLATE]);
 
 /** @type {((templateIndex: number) => void) | null} */
 let heard = null;

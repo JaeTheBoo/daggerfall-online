@@ -15,6 +15,7 @@ import { maxFatigue, FATIGUE_MULTIPLIER } from '../../src/systems/statMods.js';
 import { REST_ITEM, REST_ITEM_GROUP, CANDLE_USES } from '../../src/systems/rest/restItemRows.js';
 import { TONIC_FATIGUE, CANDLE_MAGICKA } from '../../src/systems/rest/restItems.js';
 import { FOODS, FORAGING_GROUP } from '../../src/systems/foraging/foragingLaw.js';
+import { WELKYND_STONE_TEMPLATE } from '../../src/systems/ayleidStones.js';
 import { hasSpecialAbility, SPECIAL_ABILITY } from '../../src/systems/rest/rest.js';
 import { DISH_STAMINA_DIVISOR } from '../../src/systems/cookItems.js';
 import { CLASSIC_MINUTES_PER_SECOND } from '../../src/systems/worldTick.js';
@@ -143,6 +144,8 @@ export function itemUsesHeld(/** @type {any} */ sheet, /** @type {number} */ ti)
 export function itemGift(/** @type {number} */ ti, /** @type {number} */ maxM, /** @type {number} */ maxF) {
   if (ti === REST_ITEM.Tonic) return { h: 0, m: 0, f: Math.round(maxF * TONIC_FATIGUE) };
   if (ti === REST_ITEM.Candle) return { h: 0, m: Math.round(maxM * CANDLE_MAGICKA), f: 0 };
+  // a Welkynd Stone fills the magicka (ayleidStones.js useWelkyndStone)
+  if (ti === WELKYND_STONE_TEMPLATE) return { h: 0, m: maxM, f: 0 };
   const food = FOODS[ti];
   return food ? { h: food.health, m: food.magicka, f: food.fatigue * FATIGUE_MULTIPLIER } : { h: 0, m: 0, f: 0 };
 }

@@ -28,6 +28,7 @@ import { tellDeath } from './seatEvents.js';
 import { takeVitals } from './vitalsCarry.js';
 import { poolBookOf, roundGift, shareOf, crossHeal, poolMaxOf, itemUsesHeld, itemGift, ROUND_S } from './poolCount.js';
 import { poolRooms, exertion, stepDue } from './poolDue.js';
+import { WEAR_REREAD_MS, WEAR_WAIT_MS } from './seatWear.js';
 
 /** GS_VITALS: `measure` counts and logs, `enforce` cuts, calls deaths and seats a client that reports nothing without foes;
  *  `all` is enforce, and cuts magicka and fatigue too. */
@@ -136,6 +137,8 @@ export class RoomVitals {
     this.ledgers = new Map();
     /** The counts at 0 that wait for their client's word. Only they are stepped. */
     this.pending = new Set();
+    /** The counts with item uses that wait for their record read again (_usedWaits), run each tick. */
+    this.waiting = new Set();
   }
 
   /** Whether the room holds a seat out of the fight: dead under enforce, or seated without a count. */
@@ -542,6 +545,7 @@ export class RoomVitals {
     this._cap(L, seat, vit.hm);
     this._accrue(L, nowMs);
     for (const u of vit.u) this._declare(L, seat, u, nowMs);
+    this._usedWaits(L, seat, nowMs);
     for (const ti of vit.it ?? []) this._used(L, seat, ti, nowMs);
     // the seats' magic follows the sheet at each report, and hears each bottle the seat says it drank (seatMagic.js)
     const magic = this.room.spells?.magic;
@@ -719,8 +723,10 @@ export class RoomVitals {
 
   /**
    * An item the page used that gives its pools at once, by its template (gsWire.js readGsVit `it`): a tonic, a
-   * candle's kneel, a forage food. Credited by the item's own rule (poolCount.js itemGift) while the record holds a
-   * use of it the room has not heard; one past them is logged once and credits nothing.
+   * candle's kneel, a forage food, a Welkynd Stone. Credited by the item's own rule (poolCount.js itemGift) while the
+   * record holds a use of it the room has not heard. One past them may be a piece the record gained since the room
+   * read it: it is credited while the record is read again (seatWear.js), and taken back if the read never holds it
+   * (_usedWaits). One no read can answer is logged once and credits nothing.
    */
   _used(L, seat, ti, nowMs) {
     const sheet = seat.sheet ?? null;
@@ -728,14 +734,87 @@ export class RoomVitals {
     const n = (L.used.get(ti) ?? 0) + 1;
     L.used.set(ti, n);
     if (n > itemUsesHeld(sheet, ti)) {
-      L.usedPast = (L.usedPast ?? 0) + 1;
-      if (L.usedPast === 1) this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} used an item of template ${ti} its record does not hold`);
+      L.used.set(ti, n - 1);
+      const ask = seat.sheetFrom === 'record' ? seat.wear?.reread : null;
+      if (typeof ask === 'function') {
+        (L.usedWait ??= []).push({ ti, at: nowMs });
+        this.waiting.add(L);
+        this._usedGive(L, ti, 1, nowMs);
+        if (!(nowMs - (L.usedAskAt ?? -Infinity) < WEAR_REREAD_MS)) {
+          L.usedAskAt = nowMs;
+          Promise.resolve(ask()).catch(() => null);
+        }
+        return;
+      }
+      this._usedUnheld(L, seat, ti);
       return;
     }
+    this._usedGive(L, ti, 1, nowMs);
+  }
+
+  /** An item's gift (poolCount.js itemGift), `k` 1 to give it, -1 to take it back off the credit. */
+  _usedGive(L, ti, k, nowMs) {
     const gift = itemGift(ti, L.m.max, L.f.max);
-    this._credit(L, gift.h, nowMs);
-    this._poolCredit(L.m, gift.m, nowMs);
-    this._poolCredit(L.f, gift.f, nowMs);
+    if (k > 0) {
+      this._credit(L, gift.h, nowMs);
+      this._poolCredit(L.m, gift.m, nowMs);
+      this._poolCredit(L.f, gift.f, nowMs);
+      return;
+    }
+    const back = (/** @type {any} */ P, /** @type {number} */ n) => {
+      const off = Math.min(P.credit, n);
+      P.credit -= off;
+      return n - off;
+    };
+    return { h: back(L, gift.h), m: back(L.m, gift.m), f: back(L.f, gift.f) };
+  }
+
+  /** A use of an item the record does not hold: logged once. */
+  _usedUnheld(L, seat, ti) {
+    L.usedPast = (L.usedPast ?? 0) + 1;
+    if (L.usedPast === 1) this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} used an item of template ${ti} its record does not hold`);
+  }
+
+  /**
+   * The uses that wait for the record read again (_used): one the sheet now holds keeps its credit; one still unheld
+   * past WEAR_WAIT_MS gives it back, off the credit first and then off the count, cut from the page.
+   */
+  _usedWaits(L, seat, nowMs) {
+    if (!L.usedWait?.length) return;
+    const sheet = seat.sheet ?? null;
+    if (L.usedOf !== sheet) [L.used, L.usedOf] = [new Map(), sheet];
+    L.usedWait = L.usedWait.filter((u) => {
+      const n = (L.used.get(u.ti) ?? 0) + 1;
+      if (n <= itemUsesHeld(sheet, u.ti)) {
+        L.used.set(u.ti, n);
+        return false;
+      }
+      if (nowMs - u.at < WEAR_WAIT_MS) return true;
+      this._usedUnheld(L, seat, u.ti);
+      const owed = /** @type {{ h: number, m: number, f: number }} */ (this._usedGive(L, u.ti, -1, nowMs));
+      const h = Math.min(owed.h, Math.max(0, L.hp - 1));
+      if (h > 0) {
+        L.hp -= h;
+        this._past(L, seat, h);
+      }
+      for (const which of /** @type {const} */ (['m', 'f'])) {
+        const P = L[which];
+        const cut = Math.min(owed[which], P.v);
+        if (!(cut > 0) || !this.cutPools) continue;
+        P.v -= cut;
+        this._poolSend(L, seat, which, cut);
+      }
+      return false;
+    });
+    if (!L.usedWait.length) this.waiting.delete(L);
+  }
+
+  /** Each tick: the uses that wait run out their wait though the page reports nothing (foes.js step). */
+  stepWaits(nowMs) {
+    for (const L of this.waiting) {
+      if (L.seat && !L.seat.left && L.seat.vitals === L) this._usedWaits(L, L.seat, nowMs);
+      else this.waiting.delete(L);
+    }
   }
 
   /** Potions the room granted the seat (loot.js _grant): they count among those it may drink. */

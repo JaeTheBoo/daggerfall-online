@@ -905,5 +905,86 @@
     "tests": [
       "test/server/gameserver_pools.test.js"
     ]
+  },
+  {
+    "name": "POOLS-stone-not-told",
+    "file": "src/systems/useItem.js",
+    "old": "    if (isWelkyndStone(item) && handled?.text === STONE_TEXT.welkynd) itemUsed(item);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "POOLS-stone-gives-nothing",
+    "file": "game-server/src/poolCount.js",
+    "old": "  if (ti === WELKYND_STONE_TEMPLATE) return { h: 0, m: maxM, f: 0 };\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "POOLS-wire-refuses-the-stone",
+    "file": "src/net/gsItemUses.js",
+    "old": ", WELKYND_STONE_TEMPLATE]);",
+    "new": "]);",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "POOLS-gained-piece-never-asked",
+    "file": "game-server/src/seatVitals.js",
+    "old": "          Promise.resolve(ask()).catch(() => null);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "POOLS-gained-piece-not-credited-meanwhile",
+    "file": "game-server/src/seatVitals.js",
+    "old": "        this.waiting.add(L);\n        this._usedGive(L, ti, 1, nowMs);\n",
+    "new": "        this.waiting.add(L);\n",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "POOLS-read-holding-it-not-heard",
+    "file": "game-server/src/seatVitals.js",
+    "old": "      if (n <= itemUsesHeld(sheet, u.ti)) {\n",
+    "new": "      if (false) {\n",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "POOLS-unheld-use-never-taken-back",
+    "file": "game-server/src/seatVitals.js",
+    "old": "        this._poolSend(L, seat, which, cut);\n      }\n      return false;\n",
+    "new": "      }\n      return false;\n",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "POOLS-waits-not-run-at-report",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    this._usedWaits(L, seat, nowMs);\n    for (const ti of vit.it ?? [])",
+    "new": "    for (const ti of vit.it ?? [])",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "POOLS-waits-not-run-each-tick",
+    "file": "game-server/src/foes.js",
+    "old": "    if (this.vitals.waiting?.size) this.vitals.stepWaits(nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
   }
 ]
