@@ -250,5 +250,104 @@
     "tests": [
       "test/server/homeheldcrafts.test.js"
     ]
+  },
+  {
+    "name": "AG-CRAFTS-enchant-page-share-dropped",
+    "file": "server/src/homeEnchant.js",
+    "old": "  delete own.d;\n",
+    "new": "\n",
+    "tests": [
+      "test/server/homeenchantshare.test.js"
+    ]
+  },
+  {
+    "name": "AG-CRAFTS-enchant-share-written",
+    "file": "server/src/homeEnchant.js",
+    "old": "  if (share > 0) own.d = share;",
+    "new": "",
+    "tests": [
+      "test/server/homeenchantshare.test.js"
+    ]
+  },
+  {
+    "name": "AG-CRAFTS-enchant-minute",
+    "file": "server/src/homeEnchant.js",
+    "old": "  own.m = sky;",
+    "new": "  own.m ??= sky;",
+    "tests": [
+      "test/server/homeenchantshare.test.js"
+    ]
+  },
+  {
+    "name": "AG-CRAFTS-enchant-args",
+    "file": "server/src/homeActs.js",
+    "old": "  if (k === 'enchant') enchantArgs(own, share, sky);",
+    "new": "",
+    "tests": [
+      "test/server/homeenchantshare.test.js"
+    ]
+  },
+  {
+    "name": "AG-CRAFTS-enchant-unheard",
+    "file": "server/src/characterHome.js",
+    "old": "      if (share === null) return no('again');",
+    "new": "",
+    "tests": [
+      "test/server/homeenchantshare.test.js"
+    ]
+  },
+  {
+    "name": "AG-CRAFTS-enchant-unheard-none",
+    "file": "server/src/homeEnchant.js",
+    "old": "  return SHARES.includes(r?.d) ? r.d : null;",
+    "new": "  return SHARES.includes(r?.d) ? r.d : 0;",
+    "tests": [
+      "test/server/homeenchantshare.test.js"
+    ]
+  },
+  {
+    "name": "AG-CRAFTS-enchant-asked",
+    "file": "server/src/characterHome.js",
+    "old": "      const share = m.k === 'enchant' ? await enchantShareOf(this.env, h) : 0;",
+    "new": "      const share = 0;",
+    "tests": [
+      "test/server/homeenchantshare.test.js"
+    ]
+  },
+  {
+    "name": "AG-CRAFTS-enchant-door-stale",
+    "file": "server-account/src/enchantServed.js",
+    "old": "  if (!row) return { error: 'stale' };",
+    "new": "  if (!row) return { d: 0 };",
+    "tests": [
+      "test/server/homeenchantshare.test.js"
+    ]
+  },
+  {
+    "name": "AG-CRAFTS-enchant-door-lease",
+    "file": "server-account/src/enchantServed.js",
+    "old": "    .prepare('SELECT player FROM realm_characters WHERE id = ?1 AND lease = ?2 AND lease_epoch = ?3 AND lease_home = 1 AND dead_at IS NULL')",
+    "new": "    .prepare('SELECT player FROM realm_characters WHERE id = ?1 AND (lease = ?2 OR 1) AND lease_epoch = ?3 AND lease_home = 1 AND dead_at IS NULL')",
+    "tests": [
+      "test/server/homeenchantshare.test.js"
+    ]
+  },
+  {
+    "name": "AG-CRAFTS-enchant-door-shut",
+    "file": "server-account/src/enchantServed.js",
+    "old": "  if (!player || asks(player, { character: id, needRid: false }) || shut(player, env)) return { d: 0 };",
+    "new": "  if (!player || asks(player, { character: id, needRid: false })) return { d: 0 };",
+    "tests": [
+      "test/server/homeenchantshare.test.js"
+    ]
+  },
+  {
+    "name": "AG-CRAFTS-enchant-door-spec",
+    "file": "server-account/src/enchantServed.js",
+    "old": "  return { d: enchantDiscountPct(t.rank, t.specs[50]) };",
+    "new": "  return { d: enchantDiscountPct(t.rank, null) };",
+    "tests": [
+      "test/server/homeenchantshare.test.js"
+    ]
   }
 ]
