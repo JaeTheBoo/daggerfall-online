@@ -19,6 +19,7 @@ import { SWING_CREDIT_BANK, takeSwingCredit } from '../../src/net/refereeUses.js
 import { swingFloorOf } from './seatHands.js';
 import { foeStrikers } from '../../src/systems/party/partyScale.js';
 import { eventKillFieldsOk, EVENT_STRIKERS_MAX, EVENT_HEALTH_MAX } from '../../src/net/eventKillLaw.js';
+import { exerted } from './poolDue.js';
 
 /** The least time between two use events of one seat. */
 export const USES_SEND_MS = 1000;
@@ -308,6 +309,8 @@ export function tallyCast(/** @type {any} */ seat, /** @type {any} */ spell, now
  * @param {any} seat @param {{ jumped?: boolean, isRunning?: boolean, swimming?: boolean, odometer?: any }} m @param {number} dt
  */
 export function tallyMotion(seat, m, dt) {
+  // the fatigue the step owes, to the room that counts the seat's pools (poolDue.js)
+  exerted(seat, m, dt);
   const e = seat?.events;
   if (!e || !(dt > 0)) return;
   const c = e.carry;

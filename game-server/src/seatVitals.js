@@ -27,6 +27,7 @@ import { guardBookOf, guardState, struck, allow, shieldRaised, wardRaised } from
 import { tellDeath } from './seatEvents.js';
 import { takeVitals } from './vitalsCarry.js';
 import { poolBookOf, roundGift, shareOf, crossHeal, poolMaxOf, itemUsesHeld, itemGift } from './poolCount.js';
+import { poolRooms, exertion, stepDue } from './poolDue.js';
 
 /** GS_VITALS: `measure` counts and logs, `enforce` cuts, calls deaths and seats a client that reports nothing without foes;
  *  `all` is enforce, and cuts magicka and fatigue too. */
@@ -79,6 +80,8 @@ export function fellWord(L, count, nowMs, why) {
   const last = blows.at(-1);
   return `${head}; ${blows.length} ${blows.length === 1 ? 'blow' : 'blows'} in ${VIT_FELL_LOOK_MS / 1000} s took ${Math.round(took)}; the last a ${last.kind} for ${Math.round(last.d)}`;
 }
+/** How long the fatigue a replayed step owes waits for the page's own fall to pay it, and a fall waits for a due. */
+export const VIT_DUE_MS = 10_000;
 /** The least cut a client is sent: smaller ones gather until they reach it, so the health bar does not flicker. */
 export const VIT_CUT_MIN = 2;
 /** Reports a seat may send a second, and the most it may bank. The client sends one every GS_VIT_REPORT_MS at most. */
@@ -215,6 +218,9 @@ export class RoomVitals {
     } else this._restFor(L, seat, nowMs - L.heardMs, nowMs);
     // the count its character carried from the room it left goes on here, whatever this room remembered (vitalsCarry.js)
     takeVitals(this, seat, L, nowMs);
+    // its body's steps owe their fatigue to this room's count, from nothing owed (exerted)
+    poolRooms.set(seat, this);
+    [L.f.dues, L.f.x, L.f.fell] = [[], exertion(), 0];
     L.heardMs = nowMs;
     return true;
   }
@@ -957,9 +963,64 @@ export class RoomVitals {
       } else {
         // a fall: for magicka, the payment of a cast the page has begun, as _pools has it
         if (which === 'm' && want < P.v) [P.pre, P.preAt] = [this._prepaid(P, nowMs) + (P.v - want), nowMs];
+        // for fatigue, what its body's steps owe (exerted)
+        if (which === 'f' && want < P.v) this._paidBy(P, P.v - Math.max(0, want), nowMs);
         P.v = Math.max(0, want);
       }
+      if (which === 'f') this._dueLapse(L, seat, nowMs);
     }
+  }
+
+  /**
+   * One replayed step of the seat's body (poolDue.js, from seatEvents.js tallyMotion). Under GS_VITALS=all the
+   * fatigue the game's own band charges for it is due (DFU PlayerEntity.cs: a minute's loss and a jump's), paid by
+   * the falls the page reports. One no fall paid in VIT_DUE_MS comes off the credit, and what that lacks is cut: a page
+   * that runs and loses nothing shows the loss it owed.
+   */
+  exerted(seat, m, dt, nowMs = this.room.nowMs) {
+    const L = seat.vitals;
+    if (!this.cutPools || !L || L.seat !== seat || L.dead || !L.f.heard) return;
+    const P = L.f;
+    P.x ??= exertion();
+    const n = stepDue(P.x, m, dt, this._poolBook(L, seat).loss);
+    if (n > 0) {
+      // a fall the page reported first pays it
+      if (nowMs - (P.fellAt ?? -Infinity) > VIT_DUE_MS) P.fell = 0;
+      const paid = Math.min(n, P.fell ?? 0);
+      P.fell = (P.fell ?? 0) - paid;
+      if (n > paid) (P.dues ??= []).push(nowMs, n - paid);
+    }
+    this._dueLapse(L, seat, nowMs);
+  }
+
+  /** A fall of `n` fatigue the page reported: it pays the oldest dues, and what is left waits to pay the next. */
+  _paidBy(P, n, nowMs) {
+    const dues = (P.dues ??= []);
+    while (n > 0 && dues.length) {
+      const take = Math.min(n, dues[1]);
+      dues[1] -= take;
+      n -= take;
+      if (dues[1] <= 0) dues.splice(0, 2);
+    }
+    if (n > 0) [P.fell, P.fellAt] = [(nowMs - (P.fellAt ?? -Infinity) > VIT_DUE_MS ? 0 : (P.fell ?? 0)) + n, nowMs];
+  }
+
+  /** The dues no fall paid in VIT_DUE_MS: off the credit, and what it lacks off the count and cut from the page. */
+  _dueLapse(L, seat, nowMs) {
+    const P = L.f;
+    const dues = P.dues ?? [];
+    let n = 0;
+    while (dues.length && nowMs - dues[0] > VIT_DUE_MS) n += dues.splice(0, 2)[1];
+    if (!(n > 0)) return;
+    const paid = Math.min(n, P.credit);
+    P.credit -= paid;
+    const cut = Math.min(n - paid, P.v);
+    if (!(cut > 0)) return;
+    P.v -= cut;
+    P.unpaid = (P.unpaid ?? 0) + cut;
+    P.unpaidN = (P.unpaidN ?? 0) + 1;
+    if (P.unpaidN === 1) this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} moved and lost none of the ${Math.round(cut)} fatigue the game's band charges: cut`);
+    this._poolSend(L, seat, 'f', cut);
   }
 
   /** A pool's rise past what the server can account for: cut once the cuts gather to VIT_CUT_MIN, as health's are. */
@@ -967,6 +1028,12 @@ export class RoomVitals {
     const P = L[which];
     P.past += n;
     if (P.pastN++ === 0) this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} rose ${Math.round(n)} ${which === 'm' ? 'magicka' : 'fatigue'} past what the server can account for: cut`);
+    this._poolSend(L, seat, which, n);
+  }
+
+  /** What a pool's page holds past the count, owed until it gathers to VIT_CUT_MIN and then sent as a cut. */
+  _poolSend(L, seat, which, n) {
+    const P = L[which];
     P.owed = (P.owed ?? 0) + n;
     if (P.owed < VIT_CUT_MIN) return;
     const c = Math.round(P.owed * 100) / 100;
@@ -1001,6 +1068,7 @@ export class RoomVitals {
     if (L.would) parts.push(`${L.would} deaths it would have called`);
     if (L.m.pastN || L.m.short) parts.push(`magicka ${Math.round(L.m.past)} past the count, ${L.m.short} casts past it`);
     if (L.f.pastN) parts.push(`fatigue ${Math.round(L.f.past)} past the count`);
+    if (L.f.unpaidN) parts.push(`fatigue ${Math.round(L.f.unpaid)} the band charged and the page did not lose`);
     if (L.m.cuts || L.f.cuts) parts.push(`${(L.m.cuts ?? 0) + (L.f.cuts ?? 0)} pool cuts (${Math.round(L.m.cut ?? 0)} magicka, ${Math.round(L.f.cut ?? 0)} fatigue)`);
     const refused = Object.entries(L.refused).map(([k, n]) => `${n} ${k}`).join(', ');
     if (refused) parts.push(`refused while out: ${refused}`);

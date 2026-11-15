@@ -34,7 +34,13 @@ import { REST_ITEM } from '../../src/systems/rest/restItemRows.js';
 import { itemUsesHeld, itemGift } from '../../game-server/src/poolCount.js';
 import { GS_VIT_ITEMS } from '../../src/net/gsItemUses.js';
 import { FT, FOODS } from '../../src/systems/foraging/foragingLaw.js';
-import { FATIGUE_MULTIPLIER } from '../../src/systems/statMods.js';
+import { FATIGUE_MULTIPLIER, FATIGUE_LOSS, FATIGUE_DRAIN_SCALE } from '../../src/systems/statMods.js';
+import { stepDue, exertion, exerted, poolRooms } from '../../game-server/src/poolDue.js';
+import { WARDROBE_FATIGUE_MOST } from '../../game-server/src/poolCount.js';
+import { WARDROBE_FATIGUE_MOST as PAGE_WARDROBE_MOST } from '../../src/scenes/shared.js';
+import { DISH_STAMINA_DIVISOR } from '../../src/systems/cookItems.js';
+import { tallyMotion } from '../../game-server/src/seatEvents.js';
+import { VIT_DUE_MS } from '../../game-server/src/seatVitals.js';
 import { WEAPONS } from '../../src/characters/weapons.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
@@ -348,4 +354,79 @@ test('pools: an item use counts each piece’s stack and each candle’s charges
   assert.equal(readGsVit({ ...base, it: [REST_ITEM.Bedroll] }), null, 'never an item that gives no pool at once');
   assert.equal(readGsVit({ ...base, it: 'x' }), null);
   assert.equal(readGsVit(base).it, undefined, 'and a report that names none says none');
+});
+
+/** A motor's flags as the band reads them: running, walking, standing. */
+const RUN = Object.freeze({ isRunning: true, standing: false });
+const WALK = Object.freeze({ isRunning: false, standing: false });
+const STAND = Object.freeze({ isRunning: false, standing: true });
+/** `s` seconds of `m` in sixtieths, as the replay steps a body: what they owe. */
+const owe = (x, m, s, mult = 1) => {
+  let n = 0;
+  for (let k = 0; k < Math.round(s * 60); k++) n += stepDue(x, m, 1 / 60, mult);
+  return n;
+};
+
+test('pools: a replayed body owes the band’s least: a walk’s for each minute of unbroken motion, a run’s more for each of unbroken running, a jump’s, none standing', () => {
+  const at = (loss, mult = 1) => Math.trunc(loss * mult * FATIGUE_DRAIN_SCALE);
+  assert.equal(owe(exertion(), STAND, 30), 0, 'standing on the ground owes nothing');
+  assert.equal(owe(exertion(), { ...STAND, swimming: true }, ROUND_S + 0.1), at(FATIGUE_LOSS.Default), 'treading water owes a walk’s');
+  assert.equal(owe(exertion(), WALK, ROUND_S * 2 + 0.1), 2 * at(FATIGUE_LOSS.Default));
+  assert.equal(owe(exertion(), RUN, ROUND_S * 3 + 0.1), 3 * at(FATIGUE_LOSS.Running), 'a run owes the run’s loss a minute');
+  assert.equal(owe(exertion(), { ...RUN, climb: { isClimbing: true } }, ROUND_S + 0.1), at(FATIGUE_LOSS.Default), 'a climb owes a walk’s, the least the page charges it');
+  const x = exertion();
+  assert.equal(owe(x, RUN, ROUND_S * 0.9) + owe(x, STAND, 1) + owe(x, RUN, ROUND_S * 0.9), 0, 'a stop breaks the stretch: no minute surely ended inside either');
+  assert.equal(stepDue(exertion(), { ...STAND, jumped: true }, 1 / 60, 0.5), at(FATIGUE_LOSS.Jumping, 0.5), 'a jump’s at the multiplier');
+  assert.equal(stepDue(exertion(), RUN, 0, 1), 0);
+  assert.equal(WARDROBE_FATIGUE_MOST, PAGE_WARDROBE_MOST, 'the Long Road’s most is the page’s');
+  assert.equal(poolBookOf(stockSheet()).loss, 1 / DISH_STAMINA_DIVISOR, 'a plain record’s least multiplier: a Tart’s that may be in force');
+});
+
+test('pools: under all the band’s dues are paid by the page’s own falls, early or late; one no fall paid comes off the credit, then is cut', () => {
+  for (const mode of ['enforce', 'all']) {
+    const lines = [];
+    const room = { log: (l) => lines.push(l), key: 'dungeon:test', nowMs: 0, foes: [], rest: new Map(), bodies: [] };
+    const vitals = new RoomVitals(room, { mode });
+    const sent = [];
+    const seat = { account: 'a', ci: 'r1', name: 'A', sheet: Object.assign(stockSheet(), { level: 5, maxHealth: 100 }), sheetFrom: 'record', level: 5, sent, send: (f) => sent.push(f), shadow: { anchored: true, motor: { pos: [0, 0, 0] } } };
+    vitals.join(seat, { vt: true, signed: 5 }, 0);
+    assert.equal(poolRooms.get(seat), vitals, 'the room that counts the seat hears its steps');
+    const fm = maxFatigue(seat.sheet);
+    const base = { hm: 100, m: null, mm: null, fm, u: [], g: [], cv: null };
+    let n = 0;
+    const said = (f, t) => vitals.report(seat, { n: ++n, w: seat.vitals.word, h: 100, f, ...base }, t);
+    said(fm, 0);
+    const L = seat.vitals;
+    const due = Math.trunc(FATIGUE_LOSS.Running * poolBookOf(seat.sheet).loss * FATIGUE_DRAIN_SCALE);
+    const run = (from, s) => {
+      for (let k = 0; k < Math.round(s * 60); k++) {
+        room.nowMs = from + (k * 1000) / 60;
+        // through the replay's own hook, as a step of the seat's shadow tells it (seatEvents.js)
+        tallyMotion(seat, RUN, 1 / 60);
+      }
+    };
+    run(0, ROUND_S + 0.1);
+    if (mode === 'enforce') {
+      assert.equal(L.f.dues.length, 0, 'enforce owes nothing');
+      continue;
+    }
+    assert.deepEqual(L.f.dues.filter((_, i) => i % 2), [due], 'a minute of running owes its loss');
+    said(fm - 70, 5200);
+    assert.equal(L.f.dues.length, 0, 'the page’s fall paid it');
+    said(fm - 140, 6000);
+    run(6000, ROUND_S + 0.1);
+    assert.equal(L.f.dues.length, 0, 'a fall before the due pays it too');
+    L.f.credit = 30;
+    run(20_000, ROUND_S + 0.1);
+    exerted(seat, STAND, 1 / 60);
+    room.nowMs = 20_000 + ROUND_S * 1000 + VIT_DUE_MS + 200;
+    exerted(seat, STAND, 1 / 60);
+    const cut = sent.filter((f) => f.cf);
+    assert.deepEqual(cut.map((f) => f.cf), [due - 30], 'a due no fall paid: off the credit, and the rest cut');
+    assert.equal(L.f.v, fm - 140 - (due - 30), 'off the server’s count');
+    assert.ok(lines.some((l) => l.includes('moved and lost none of the')));
+    assert.match(vitals.summary(seat), /fatigue \d+ the band charged and the page did not lose/);
+    said(fm - 140, 30_000);
+    assert.equal(sent.filter((f) => f.cf).length, 1, 'a report from before the page applied the cut is not cut again');
+  }
 });

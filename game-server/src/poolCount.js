@@ -15,10 +15,15 @@ import { maxFatigue, FATIGUE_MULTIPLIER } from '../../src/systems/statMods.js';
 import { REST_ITEM, REST_ITEM_GROUP, CANDLE_USES } from '../../src/systems/rest/restItemRows.js';
 import { TONIC_FATIGUE, CANDLE_MAGICKA } from '../../src/systems/rest/restItems.js';
 import { FOODS, FORAGING_GROUP } from '../../src/systems/foraging/foragingLaw.js';
+import { hasSpecialAbility, SPECIAL_ABILITY } from '../../src/systems/rest/rest.js';
+import { DISH_STAMINA_DIVISOR } from '../../src/systems/cookItems.js';
 import { CLASSIC_MINUTES_PER_SECOND } from '../../src/systems/worldTick.js';
 
 /** A magic round in seconds, as the page's clock runs it: a classic minute. */
 export const ROUND_S = 1 / CLASSIC_MINUTES_PER_SECOND;
+
+/** The most the wardrobe's Long Road takes off the fatigue a minute costs, in per cent (scenes/shared.js). */
+export const WARDROBE_FATIGUE_MOST = 50;
 
 /** A round's share of a pool's maximum, in per cent: `pct`, or `low` while the pool stands under half. */
 const share = (pct, low) => Object.freeze({ pct, low });
@@ -82,6 +87,9 @@ export function poolBookOf(sheet, renown = null) {
       arcane === 'hierophant' && { below: A.absolution.below, heal: scaled(A.absolution.heal) },
       martial === 'juggernaut' && { below: M.standFirm.below, heal: scaled(M.standFirm.heal) },
     ].filter(Boolean),
+    // the least the fatigue a minute costs is multiplied by (scenes/shared.js fatigueLossMultiplierFor): the career's
+    // Athleticism at its improved share, a Tart the server does not see at its most, and the Long Road the record wears
+    loss: (hasSpecialAbility(sheet?.career, SPECIAL_ABILITY.Athleticism) ? 0.8 : 1) / DISH_STAMINA_DIVISOR * (1 - Math.min(WARDROBE_FATIGUE_MOST, sum('longroad', 'fatigue')) / 100),
   };
 }
 

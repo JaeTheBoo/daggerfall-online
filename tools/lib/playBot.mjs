@@ -15,6 +15,8 @@ import { calculateCastCost } from '../../src/systems/spellcost.js';
 import { castingLevel } from '../../src/systems/mentorMode.js';
 import { foeDamageScaled } from '../../src/combat/formulas.js';
 import { maxFatigue } from '../../src/systems/statMods.js';
+import { FATIGUE_LOSS, FATIGUE_DRAIN_SCALE } from '../../src/systems/statMods.js';
+import { CLASSIC_MINUTES_PER_SECOND } from '../../src/systems/worldTick.js';
 import { SWING_FATIGUE_COST } from '../../src/scenes/hostCombat.js';
 import { WEAPON_REACH } from '../../src/combat/playerWeapon.js';
 import { MISSILE_SPEED, ARROW_FLIGHT_SPEED, TOUCH_RANGE, EXPLOSION_RADIUS, rollMagnitude, pickTouchTarget } from '../../src/systems/spellcast.js';
@@ -178,6 +180,25 @@ export class PlayBot {
     return !this.alive || this.paralysed;
   }
 
+  /**
+   * The page's fatigue band, when a scenario sets `band` (systems/worldTick.js, DFU PlayerEntity.cs): at each game
+   * minute the loss of what the body does then, none standing on the ground, and a jump's at each jump, at the
+   * multiplier 1. Its minute falls `bandS` seconds into the bot's motion, as a page's falls where its clock puts it.
+   */
+  _band(dt) {
+    const m = this.motor;
+    const charge = (/** @type {number} */ loss) => {
+      this.entity.fatigue = Math.max(0, this.entity.fatigue - Math.trunc(loss * FATIGUE_DRAIN_SCALE));
+    };
+    if (m.jumped) charge(FATIGUE_LOSS.Jumping);
+    this.bandS = (this.bandS ?? 0) + dt;
+    for (; this.bandS >= 1 / CLASSIC_MINUTES_PER_SECOND; this.bandS -= 1 / CLASSIC_MINUTES_PER_SECOND) {
+      if (m.climb?.isClimbing) charge(FATIGUE_LOSS.Climbing);
+      else if (m.isRunning && !m.standing) charge(FATIGUE_LOSS.Running);
+      else if (!m.standing || m.swimming) charge(FATIGUE_LOSS.Default);
+    }
+  }
+
   /** Three motor updates for a tick of `ms`, each recorded as the shadow host records one, then the batch. */
   _move(now, ms) {
     for (let k = 0; k < 3; k++) {
@@ -195,6 +216,7 @@ export class PlayBot {
       }
       this._water();
       this.motor.update(dt, input, this.yaw, 0);
+      if (this.band && this.alive) this._band(dt);
       if (this.motor.jumped) this.jumps.push(this.frames.length);
       this.frames.push(encodeFrame(dt, input, this.yaw, 0));
       if (unmodelled(this.motor, this.heldStats)) this.free = true;
