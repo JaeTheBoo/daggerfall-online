@@ -61,6 +61,7 @@ import { legEnd, nearestOnLine, lineUpTo } from './roadLine.js';   // ROAD-FOLLO
 import { flownLeg, AIR_LEG_KIND } from '../dragon/dragonJourney.js';   // DRAGON6: a journey flown on the dragon
 import { setDragonCruise } from '../../player/dragonRide.js';   // DRAGON6: the cruise while it flies
 import { travelRateOf } from '../timeScale.js';   // RATE-LAW: the journey's rate is its ground's
+import { setJourneyAutopilot } from './journeyLine.js';
 
 export const TRAVEL_OPTIONS_VENDOR = 'travel-options';
 
@@ -509,6 +510,8 @@ export function createTravelOptions(deps = {}) {
     rate: 0,
     rateOnRoad: false,
   };
+  // the autopilot's way is the journey the page names to its game server (journeyLine.js)
+  setJourneyAutopilot(() => st.autopilot);
 
   // AUDIT-TO1 F1: :331-336, Init's guild registration. With paid
   // teleportation on, the mod registers MagesGuildTO for the whole

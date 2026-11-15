@@ -121,7 +121,7 @@ export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, lo
     // and its steps owe the fatigue its page's band charges, as a replayed body's do (poolDue.js)
     if (seat.shadow instanceof FieldBody) seat.shadow.exerted = (m, dt) => exerted(seat, m, dt);
     // a journey's pace counts only while one the server let go runs, and another seat of the room may carry it (seatTrip.js)
-    if (seat.shadow instanceof FieldBody) Object.assign(seat.shadow, { tripOf: (atMs) => tripPace(seat, atMs), peersOf: () => room.players.values() });
+    if (seat.shadow instanceof FieldBody) Object.assign(seat.shadow, { tripOf: (atMs, from, to) => tripPace(seat, room, atMs, from, to), peersOf: () => room.players.values() });
     // what explains a long placement of the body here (placeCause.js): the room's spots, its save, where it stood
     if (seat.shadow instanceof MovementShadow || seat.shadow instanceof FieldBody) seat.shadow.causes = new PlaceCauses({ level: room.level, room: roomKey, carry: seat.events?.carry ?? null, sheet: read?.record?.sheet ?? null, staff: seat.staff });
     if (seat.shadow instanceof MovementShadow || seat.shadow instanceof FieldBody) seat.shadow.said = (line) => log(`shadow: ${seat.name} in ${roomKey} ${line}`);
@@ -258,7 +258,7 @@ function readFrame(rooms, seat, text) {
   if (answerOut(rooms, seat, m)) return undefined;
   // a frame of a fight ends the seat's journey, and a journey's word is judged on what the server holds (seatTrip.js)
   tripActed(seat, m.t);
-  if (m.t === 'trip') return tripFrame(rooms, seat, m, seat.shadow?.clock?.() ?? seat.shadow?.nowMs ?? 0) ? undefined : seat.close(CLOSE_BAD_FRAME, 'bad trip');
+  if (m.t === 'trip') return tripFrame(rooms, seat, m) ? undefined : seat.close(CLOSE_BAD_FRAME, 'bad trip');
   if (m.t === 'act') {
     if (!Array.isArray(m.a) || m.a.length > ACT_RECORDS_MAX) return seat.close(CLOSE_BAD_FRAME, 'bad act');
     return seat.shadow?.act(m.a, rooms.get(seat.roomKey)?.players.size === 1);

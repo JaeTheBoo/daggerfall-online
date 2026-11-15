@@ -4,7 +4,7 @@
 // character may be there at all is its home's to judge, by the relay's own poses. A long placement is asked its cause
 // (placeCause.js): one with none is said, and under GS_PLACES=on it is held to the pace as any batch. Which pace is
 // GS_CELL_PACE's (cellPace.js): a journey's top in the room (fieldMps), or the character's own, a journey's pace
-// counted only while one the server let go runs (_ownShare).
+// counted only for a step along the line of one its page named, at the pace the server decides for it (seatTrip.js).
 import { CAPSULE_HEIGHT, EYE_HEIGHT } from '../../src/player/motor.js';
 import { stepCeilings, PACE_ASK_MS, STEP_SLACK_M } from '../../src/net/realm/stepLaw.js';
 import { paceCapOf, CARRY_NEAR_M, CARRY_ALONE_MS } from '../../src/net/realm/paceLaw.js';
@@ -88,10 +88,10 @@ export class FieldBody {
     /** Where each step's fatigue is owed (seats.js sets it: poolDue.js exerted). */
     /** @type {((m: any, dt: number) => void) | null} */
     this.exerted = null;
-    /** The law the body is held by (cellPace.js), the journey's pace the server lets count at a time (seats.js sets
-     *  it: seatTrip.js tripPace), and the room's other seats, one of which may carry this body. */
+    /** The law the body is held by (cellPace.js), the journey's pace the server lets count for a step from one point
+     *  to another (seats.js sets it: seatTrip.js tripPace), and the room's other seats, one of which may carry it. */
     this.cellPace = CELL_PACE;
-    /** @type {((atMs: number) => number) | null} */
+    /** @type {((atMs: number, from: ArrayLike<number>, to: ArrayLike<number>) => number) | null} */
     this.tripOf = null;
     /** @type {(() => Iterable<any>) | null} */
     this.peersOf = null;
@@ -163,16 +163,16 @@ export class FieldBody {
   }
 
   /**
-   * The own law's bound at `at`: the character's own pace on the fastest carrier its record holds (cellPace.js
-   * ownCeiling), read again as `mps` reads it, times the pace of a journey the server lets count then.
-   * @param {number} at @returns {{ mps: number, up: number }}
+   * The own law's bound at `at` for a step to `to`: the character's own pace on the fastest carrier its record holds
+   * (cellPace.js ownCeiling), read again as `mps` reads it, times the pace the server lets a journey's step count at.
+   * @param {number} at @param {ArrayLike<number>} [to] @returns {{ mps: number, up: number }}
    */
-  ownTop(at) {
+  ownTop(at, to = this.motor.pos) {
     const sheet = this.sheetOf?.() ?? null;
     const p = this.ownPaced;
     const top = p && p.sheet === sheet && at - p.at < PACE_ASK_MS ? p.top : ownCeiling(sheet);
     if (top !== p?.top) this.ownPaced = { sheet, at, top };
-    const pace = this.tripOf?.(at) ?? 1;
+    const pace = this.tripOf?.(at, this.motor.pos, to) ?? 1;
     return { mps: top.mps * pace, up: top.up * pace };
   }
 
@@ -234,7 +234,7 @@ export class FieldBody {
    * nothing the body keeps.
    */
   _ownShare(b, d, far, at, got, st, long, cause, dry = false) {
-    const top = this.ownTop(at);
+    const top = this.ownTop(at, b.pos);
     const hold = top.mps * FIELD_HOLD_S + STEP_SLACK_M;
     if (!this.anchored || cause) {
       st.have = hold;

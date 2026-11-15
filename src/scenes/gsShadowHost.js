@@ -169,8 +169,8 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
   setGsPullSay(send);
   // a Recall's anchor laid in a dungeon is told on it too, so the Recall back is a cause the server knows
   const marks = createMarkTell({ entity, motor, toWorld });
-  // and a journey's pace, which the server counts for a cell's body only while the journey it let go runs (gsTripTell.js)
-  const trips = createTripTell({ now });
+  // and the line a journey walks, at the pace the server decides for a cell's body (gsTripTell.js)
+  const trips = createTripTell({ at: () => frameNow()?.to?.(motor.pos) ?? null });
   // a Renown level signed while the player stands in the room goes up on it too, so its seat stands at it (gsRenownUp.js)
   const renownUp = createGsRenownUp();
   const foes = createGsFoesHost(session, modes, { send, log });
