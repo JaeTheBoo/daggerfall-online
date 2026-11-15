@@ -21693,7 +21693,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "belt",
-   "boots",
    "boots_laced",
    "breeches",
    "casual_cloak_hooded_drape",
@@ -21716,7 +21715,6 @@
    "priest_robes_drape",
    "prop_broom",
    "sandals",
-   "shirt_long_deep",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_round",
@@ -21727,15 +21725,20 @@
    "vest"
   ],
   "f6c1057c71b3": [
-   "hair_shoulder"
+   "boots",
+   "hair_shoulder",
+   "shirt_long_deep"
   ]
  },
  "swing2h": {
   "89df409f8c6f": [
    "axe_steel",
+   "boots",
    "coif_neck",
+   "formal_eodoric_drape",
    "hair_shoulder",
-   "mace_orcish"
+   "mace_orcish",
+   "shirt_long_deep"
   ],
   "b5b68534b7ec": [
    "anticlere_surcoat",
@@ -21754,7 +21757,6 @@
    "axe_orcish",
    "axe_silver",
    "belt",
-   "boots",
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
@@ -21881,7 +21883,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -22059,7 +22060,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -22146,9 +22146,12 @@
  "thrust": {
   "88277e6e9dec": [
    "axe_steel",
+   "boots",
    "coif_neck",
+   "formal_eodoric_drape",
    "hair_shoulder",
-   "mace_orcish"
+   "mace_orcish",
+   "shirt_long_deep"
   ],
   "f78fd1d6d011": [
    "anticlere_surcoat",
@@ -22167,7 +22170,6 @@
    "axe_orcish",
    "axe_silver",
    "belt",
-   "boots",
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
@@ -22294,7 +22296,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -22478,7 +22479,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -22564,9 +22564,12 @@
  },
  "twinguard": {
   "6af05c73da28": [
+   "boots",
    "coif_neck",
+   "formal_eodoric_drape",
    "hair_shoulder",
    "mace_orcish",
+   "shirt_long_deep",
    "sword_elven_l"
   ],
   "fe591c07ea2a": [
@@ -22576,7 +22579,6 @@
    "arm_plate",
    "armbands",
    "belt",
-   "boots",
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
@@ -22703,7 +22705,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -22889,7 +22890,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -22963,9 +22963,12 @@
  },
  "twinmarch": {
   "45ef831691d3": [
+   "boots",
    "coif_neck",
+   "formal_eodoric_drape",
    "hair_shoulder",
    "mace_orcish",
+   "shirt_long_deep",
    "sword_elven_l"
   ],
   "cc2846b302b9": [
@@ -22975,7 +22978,6 @@
    "arm_plate",
    "armbands",
    "belt",
-   "boots",
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
@@ -23102,7 +23104,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -23288,7 +23289,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -23362,9 +23362,12 @@
  },
  "twinslash": {
   "2b811a952727": [
+   "boots",
    "coif_neck",
+   "formal_eodoric_drape",
    "hair_shoulder",
    "mace_orcish",
+   "shirt_long_deep",
    "sword_elven_l"
   ],
   "7e0401a6f902": [
@@ -23374,7 +23377,6 @@
    "arm_plate",
    "armbands",
    "belt",
-   "boots",
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
@@ -23501,7 +23503,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -23687,7 +23688,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -23761,9 +23761,12 @@
  },
  "vault": {
   "29441398ea80": [
+   "boots",
    "coif_neck",
+   "formal_eodoric_drape",
    "hair_shoulder",
    "sheath_crossbow_iron_kite",
+   "shirt_long_deep",
    "slung_shield_kite_steel"
   ],
   "57237f5e90d4": [
@@ -23773,7 +23776,6 @@
    "arm_plate",
    "armbands",
    "belt",
-   "boots",
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
@@ -23880,7 +23882,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -24112,7 +24113,6 @@
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -24207,10 +24207,13 @@
  "walk": {
   "609d37c2adb9": [
    "axe_steel",
+   "boots",
    "coif_neck",
+   "formal_eodoric_drape",
    "hair_shoulder",
    "mace_orcish",
    "sheath_crossbow_iron_kite",
+   "shirt_long_deep",
    "slung_shield_kite_steel"
   ],
   "d773c7222f5d": [
@@ -24230,7 +24233,6 @@
    "axe_orcish",
    "axe_silver",
    "belt",
-   "boots",
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
@@ -24357,7 +24359,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -24611,7 +24612,6 @@
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
