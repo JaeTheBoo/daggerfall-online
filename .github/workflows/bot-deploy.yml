@@ -13,6 +13,7 @@ on:
       - "src/bot/**"
       - "server-account/src/discordCommands.js"
       - "server-account/src/discordLaw.js"
+      - "src/net/rankLaw.js"
       - "tools/botSetup.mjs"
       - "tools/discordModCommands.mjs"
       - "tools/lib/isMain.mjs"
@@ -191,6 +192,8 @@ jobs:
           set -euo pipefail
           channel=$(grep -oP '^DISCORD_MOD_CHANNEL\s*=\s*"\K[^"]*' server-account/wrangler.toml || true)
           key=$(grep -oP '^DISCORD_PUBLIC_KEY\s*=\s*"\K[^"]*' server-bot/wrangler.toml || true)
+          terminal=$(grep -oP '^DISCORD_TERMINAL_CHANNEL\s*=\s*"\K[^"]*' server-account/wrangler.toml || true)
+          market=$(grep -oP '^DISCORD_MARKET_CHANNEL\s*=\s*"\K[^"]*' server-account/wrangler.toml || true)
           if [ -z "${DISCORD_BOT_TOKEN}" ] || [ -z "$channel" ] || [ -z "$key" ]; then
             echo "the bot's token, DISCORD_MOD_CHANNEL or DISCORD_PUBLIC_KEY is not set - Discord is left as it is"
             exit 0
@@ -198,7 +201,7 @@ jobs:
           base="${{ steps.deploy.outputs.base }}"
           secret_set=$([ -n "${DISCORD_CLIENT_SECRET}" ] && echo yes || echo no)
           err="$RUNNER_TEMP/bot-setup.err"
-          if out=$(DISCORD_MOD_CHANNEL="$channel" DISCORD_PUBLIC_KEY="$key" DISCORD_INTERACTIONS_URL="$base/v1/discord/interactions" BOT_BASE="$base" CLIENT_SECRET_SET="$secret_set" node tools/botSetup.mjs 2> "$err"); then
+          if out=$(DISCORD_MOD_CHANNEL="$channel" DISCORD_PUBLIC_KEY="$key" DISCORD_TERMINAL_CHANNEL="$terminal" DISCORD_MARKET_CHANNEL="$market" DISCORD_INTERACTIONS_URL="$base/v1/discord/interactions" BOT_BASE="$base" CLIENT_SECRET_SET="$secret_set" node tools/botSetup.mjs 2> "$err"); then
             echo "$out"
             { echo ""; echo "### Discord"; echo ""; echo "$out"; } >> "$GITHUB_STEP_SUMMARY"
           else

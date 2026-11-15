@@ -56,7 +56,8 @@ export async function intentsOn({ token, fetchFn = (u, i) => globalThis.fetch(u,
 /**
  * The whole setup. Answers the report's lines and what stops it.
  * @param {{ token: string, channel: string, publicKey: string, url: string, base: string, secretSet: boolean,
- *   fetchFn?: (url: string, init: any) => Promise<Response>, wait?: (ms: number) => Promise<void> }} o
+ *   terminal?: string, market?: string, fetchFn?: (url: string, init: any) => Promise<Response>,
+ *   wait?: (ms: number) => Promise<void> }} o
  */
 export async function botSetup(o) {
   const done = await discordSetup({
@@ -64,6 +65,8 @@ export async function botSetup(o) {
     channel: o.channel,
     publicKey: o.publicKey,
     url: o.url,
+    terminal: o.terminal ?? '',
+    market: o.market ?? '',
     commands: ALL_COMMANDS,
     ...(o.fetchFn ? { fetchFn: o.fetchFn } : {}),
     ...(o.wait ? { wait: o.wait } : {}),
@@ -90,6 +93,8 @@ async function main() {
       url: env.DISCORD_INTERACTIONS_URL ?? '',
       base: env.BOT_BASE ?? '',
       secretSet: env.CLIENT_SECRET_SET === 'yes',
+      terminal: env.DISCORD_TERMINAL_CHANNEL ?? '',
+      market: env.DISCORD_MARKET_CHANNEL ?? '',
     });
     console.log(out.lines.join('\n'));
     if (out.error) {
