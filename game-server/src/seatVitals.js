@@ -31,6 +31,7 @@ import { poolRooms, exertion, stepDue } from './poolDue.js';
 import { WEAR_REREAD_MS, WEAR_WAIT_MS } from './seatWear.js';
 import { ARTIFACTS, hasArtifactSubtype, isWearingArtifact } from '../../src/systems/artifactEffects.js';
 import { itemEnchantments, ENCHANTMENT_TYPES } from '../../src/systems/enchantments.js';
+import { placeGift } from './placeUses.js';
 
 /** GS_VITALS: `measure` counts and logs, `enforce` cuts, calls deaths and seats a client that reports nothing without foes;
  *  `all` is enforce, and cuts magicka and fatigue too. */
@@ -552,6 +553,7 @@ export class RoomVitals {
     for (const u of vit.u) this._declare(L, seat, u, nowMs);
     this._usedWaits(L, seat, nowMs);
     for (const ti of vit.it ?? []) this._used(L, seat, ti, nowMs);
+    for (const code of vit.pl ?? []) this._placed(L, seat, code, nowMs);
     // the seats' magic follows the sheet at each report, and hears each bottle the seat says it drank (seatMagic.js)
     const magic = this.room.spells?.magic;
     magic?.of(seat, nowMs);
@@ -772,6 +774,25 @@ export class RoomVitals {
       return n - off;
     };
     return { h: back(L, gift.h), m: back(L.m, gift.m), f: back(L.f, gift.f) };
+  }
+
+  /**
+   * A building's service the page used (placeUses.js placeGift): credited where the room is that building and the
+   * record is owed it, with the record's rounds for the minutes it passed. Any other is logged once, and pays nothing.
+   */
+  _placed(L, seat, code, nowMs) {
+    const gift = seat.sheetFrom === 'record' ? placeGift(this.room.level, seat.sheet, code) : null;
+    if (!gift) {
+      L.placePast = (L.placePast ?? 0) + 1;
+      if (L.placePast === 1) this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} used a service its room or its record does not give`);
+      return;
+    }
+    const rounds = gift.minutes;
+    const book = this._poolBook(L, seat);
+    const sky = (rounds * L.max * (this._book(L, seat).sky?.regen ?? 0)) / 1000;
+    this._credit(L, (gift.whole ? L.max : 0) + sky + roundGift(book.round.h, L.hp, L.max, rounds * ROUND_S), nowMs);
+    this._poolCredit(L.m, gift.m + roundGift(book.round.m, L.m.v, L.m.max, rounds * ROUND_S), nowMs);
+    this._poolCredit(L.f, gift.f + roundGift(book.round.f, L.f.v, L.f.max, rounds * ROUND_S), nowMs);
   }
 
   /** A use of an item the record does not hold: logged once. */

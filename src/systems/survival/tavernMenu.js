@@ -51,6 +51,7 @@ import { CLIMATES, REGION_NAMES } from '../../formats/mapsFile.js'; // MENU-CLIM
 import { essentialPrice } from '../shopStock.js'; // ESSENTIALS-HALF: online, the menu costs half
 import { getHolidayId, HOLIDAYS } from '../holidays.js'; // AUDIT C&C I8: Drinks_OnItemPicked's holidays, GetHolidayId's
 import { maxFatigue, FATIGUE_MULTIPLIER } from '../statMods.js'; // AUDIT C&C I6: the drink's fatigue, in the pool's own units
+import { placeUsed, GS_VIT_PLACES } from '../../net/gsPlaceUses.js';
 
 /** AUDIT C&C I8: regionMenuDay's FIRST switch, over PlayerGPS.CurrentRegionIndex - the mod's own six keys by REGION
  *  ("0 = Balfiera, 1 = North, 2 = NorthEast, 3 = South, 4 = SouthEast, 5 = Orisium and Wrothgarian", its comment), read
@@ -544,6 +545,7 @@ export function tavernRefresh(entity, r) {
   if (r?.fatigue > 0)
     entity.fatigue = Math.min(maxFatigue(entity), (entity.fatigue ?? 0) + r.fatigue * FATIGUE_MULTIPLIER);
   if (r?.magicka > 0) entity.magicka = Math.min(entity.maxMagicka ?? Infinity, (entity.magicka ?? 0) + r.magicka);
+  if (r?.fatigue > 0 || r?.magicka > 0) placeUsed(GS_VIT_PLACES.drink);
 }
 /** ShitFaced's morning: the counter down to a hangover's worth, and the night - the minutes to six.
  *  AUDIT C&C I4: SIX ON THE SKY. The night ran to six on the minute the windows handed, the CHARACTER's own clock
