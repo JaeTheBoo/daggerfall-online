@@ -53,7 +53,8 @@ setting; with it off, loot is Daggerfall Unity's. Later loot work is in `bible/0
   (`src/scenes/lootLines.js` `createLootLines`, drawn in every mode).
 - **Online, the server rolls them.** Where acts go through a home, a salvage, a reforge, a hone, an Imbue and a
   curse lifted are realm acts: the judge rolls them on the home's seed and the home lays the pieces at once
-  (`11-Multiplayer/Server-Character.md`, Crafts). A Codex imprint is still the page's.
+  (`11-Multiplayer/Server-Character.md`, Crafts). A Codex imprint is an act too, judged on the codex in the home's
+  save.
 
 ## Rules
 
@@ -86,6 +87,7 @@ keeps a share of what it made.
 - `src/systems/loot/lootDrought.js` - the drought
 - `src/systems/loot/lootLevelGate.js` - the level gate
 - `src/systems/loot/lootCodex.js` - the codex and imprint
+- `src/systems/loot/lootImprint.js` - the imprint's law, which the page and the judge share
 - `src/systems/champions.js` - champion foes
 - `src/systems/foeLootCap.js` - the plain-foe cap and the corpse kit
 - `src/systems/renownLoot.js` - Renown scaling

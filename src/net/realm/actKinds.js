@@ -384,13 +384,15 @@ export const ACT_KINDS = Object.freeze({
   // the classic potion maker's mix, its cauldron; a raw food cooked at a fire, by its template, group, stage and list
   potionMix: craft((a) => cauldronOk(a?.c)),
   cook: craft((a) => whole(a?.t, 0, 0xffff) && typeof a.g === 'string' && /^[A-Za-z0-9]{1,32}$/.test(a.g) && whole(a.s, 0, 9) && (a.w === 'i' || a.w === 'b')),
+  // the Codex's imprint: the Rare by its id, `x` the found Legendary whose power it takes
+  imprint: craft((a) => uidOk(a?.u) && typeof a.x === 'string' && /^[a-z0-9][a-z0-9-]{0,63}$/.test(a.x)),
   // the court where the server holds the legal standing (systems/courtActs.js): the arrest, and the plea `p` (0 guilty,
   // 1 debate, 2 lie); the rest is the home's word
   arrest: money(['legalRep'], (a) => lawSaid(a), ACT_FRAME_MAX),
   plea: money(['legalRep'], (a) => (a?.p === 0 || a?.p === 1 || a?.p === 2) && lawSaid(a), ACT_FRAME_MAX),
 });
 /** The crafts: their pieces move in the judge's answer (`pc`), which the home lays on its save at once. */
-export const CRAFT_KINDS = Object.freeze(['hone', 'reforge', 'imbue', 'gemSet', 'gemUnset', 'gemExtract', 'curseLift', 'salvage', 'fletch', 'enchant', 'potionMix', 'cook']);
+export const CRAFT_KINDS = Object.freeze(['hone', 'reforge', 'imbue', 'gemSet', 'gemUnset', 'gemExtract', 'curseLift', 'salvage', 'fletch', 'enchant', 'potionMix', 'cook', 'imprint']);
 /** Whether act `k` is a craft. @param {string} k */
 export const craftKind = (k) => CRAFT_KINDS.includes(k);
 /** The money acts: their gold goes by the home's numbered change, each asked once by its id. */
@@ -435,6 +437,7 @@ export const SEAT_OF = Object.freeze({
   gemExtract: 'building',
   curseLift: 'building',
   enchant: 'building',
+  imprint: 'building',
 });
 /** The acts whose seat the home checks. */
 export const SEATED_KINDS = Object.freeze(Object.keys(SEAT_OF));
