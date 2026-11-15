@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { DEFAULT_BOT_SERVICE, SERVICE_KEY, TOKEN_KEY, createPanelApi } from '../../src/panel/panelApi.js';
+import { DEFAULT_BOT_SERVICE, BOT_SERVICE_KEY, TOKEN_KEY, createPanelApi } from '../../src/panel/panelApi.js';
 import { bindForm } from '../../src/panel/panelForm.js';
 import { validate } from '../../src/bot/botConfigLaw.js';
 import { moduleOf } from '../../src/bot/botModules.js';
@@ -173,7 +173,7 @@ test('panel api: the ticket becomes a stored session sent as a bearer header; a 
 
 test('panel api: the bot\'s address is the default unless a local panel names another; an unreachable bot is an answer, not a throw', async () => {
   const w = apiWorld();
-  w.store.setItem(SERVICE_KEY, 'http://localhost:8788');
+  w.store.setItem(BOT_SERVICE_KEY, 'http://localhost:8788');
   assert.equal(createPanelApi({ store: w.store, fetchFn: w.fetchFn }).base, DEFAULT_BOT_SERVICE);
   assert.equal(createPanelApi({ store: w.store, fetchFn: w.fetchFn, local: true }).base, 'http://localhost:8788');
   const api = createPanelApi({ store: w.store, fetchFn: async () => { throw new Error('offline'); } });

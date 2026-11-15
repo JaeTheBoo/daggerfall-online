@@ -58,12 +58,11 @@ async function openPage(service, hash = '', storage = memory()) {
   const { doc, app } = fakeDoc();
   const listeners = {};
   const win = {
-    localStorage: storage,
     location: { hash },
     fetch: (url, init) => service.fetch(url, init),
     addEventListener: (type, f) => { (listeners[type] ??= []).push(f); },
   };
-  const flow = await startAccountPage(doc, win);
+  const flow = await startAccountPage(doc, win, storage);
   current = flow;
   await settle();
   return { doc, app, flow, storage, fire: (type, ev) => { for (const f of listeners[type] ?? []) f(ev); } };

@@ -16,6 +16,7 @@ import {
 import { accountTag, STAGE_ACTS, STAGE_COPY } from '../ui/accountStages.js';
 import { discordRow } from '../ui/enhanced/discordRow.js';
 import { serviceBase } from '../net/accountClient.js';
+import { appStorage } from '../systems/appStorage.js';
 import { t } from '../systems/textManager.js';
 
 /** The stage a signed-out visit opens on, by the address's hash: the launcher's and the game's links name one. */
@@ -285,10 +286,10 @@ export function accountPage(doc, flow, { playUrl = '../play/' } = {}) {
   return { root, paint };
 }
 
-/** Local storage, or a map for this visit where the browser refuses it: the page still works, and says nothing. */
-function pageStorage(/** @type {any} */ win) {
+/** The page's storage (the game's own, through its seam), or a map for this visit where the browser refuses it: the
+ *  page still works, and says nothing. */
+function pageStorage(/** @type {any} */ store) {
   try {
-    const store = win.localStorage;
     store.getItem('dagger.account.session');
     return store;
   } catch {
@@ -302,10 +303,10 @@ function pageStorage(/** @type {any} */ win) {
 }
 
 /** Mount the page into #app, sign in with the stored session if there is one, and open the stage the address names. */
-export async function startAccountPage(doc = document, win = /** @type {any} */ (globalThis)) {
+export async function startAccountPage(doc = document, win = /** @type {any} */ (globalThis), store = appStorage()) {
   const host = doc.getElementById('app');
   if (!host) return null;
-  const storage = pageStorage(win);
+  const storage = pageStorage(store);
   /** @type {{ paint: () => void } | null} */
   let page = null;
   const flow = AccountFlow({

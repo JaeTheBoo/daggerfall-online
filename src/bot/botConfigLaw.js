@@ -28,7 +28,7 @@ export const TEXT_HARD_MAX = 4000;
 export const LIST_HARD_MAX = 250;
 
 /** @param {Field} field @returns {any} */
-export function defaultOf(field) {
+export function fieldDefault(field) {
   if (field.type === 'group') return defaults(field.fields);
   if (field.type === 'list') return structuredClone(field.default);
   return field.default;
@@ -38,7 +38,7 @@ export function defaultOf(field) {
 export function defaults(schema) {
   /** @type {Record<string, any>} */
   const out = {};
-  for (const [k, field] of Object.entries(schema)) out[k] = defaultOf(field);
+  for (const [k, field] of Object.entries(schema)) out[k] = fieldDefault(field);
   return out;
 }
 
@@ -67,7 +67,7 @@ function checkGroup(schema, value, at, errors) {
   const given = /** @type {Record<string, unknown>} */ (value ?? {});
   for (const [k, field] of Object.entries(schema)) {
     const path = at ? `${at}.${k}` : k;
-    out[k] = Object.hasOwn(given, k) ? checkField(field, given[k], path, errors) : defaultOf(field);
+    out[k] = Object.hasOwn(given, k) ? checkField(field, given[k], path, errors) : fieldDefault(field);
   }
   return out;
 }
@@ -76,7 +76,7 @@ function checkGroup(schema, value, at, errors) {
 function checkField(field, value, path, errors) {
   const bad = (/** @type {string} */ message) => {
     errors.push({ path, message });
-    return defaultOf(field);
+    return fieldDefault(field);
   };
   switch (field.type) {
     case 'bool':
