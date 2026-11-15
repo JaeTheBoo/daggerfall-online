@@ -14338,7 +14338,6 @@
    "dagger_orcish_l",
    "dagger_silver",
    "dagger_silver_l",
-   "dagger_steel",
    "dagger_steel_l",
    "day_gown",
    "day_gown_drape",
@@ -14590,7 +14589,6 @@
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
-   "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
@@ -14623,10 +14621,8 @@
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
-   "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric",
-   "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony",
@@ -14682,7 +14678,6 @@
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
-   "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
@@ -14727,7 +14722,6 @@
    "staff_ebony",
    "staff_elven",
    "staff_iron",
-   "staff_mithril",
    "staff_orcish",
    "staff_silver",
    "staff_steel",
@@ -14800,7 +14794,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d5223caf139a": []
+  "d5223caf139a": [
+   "dagger_steel",
+   "sheath_bow_short_orcish",
+   "sheath_dagger_adamantium",
+   "sheath_dagger_daedric_l",
+   "slung_shield_buckler_mithril",
+   "staff_mithril"
+  ]
  },
  "kneel": {
   "1ca64fe531f0": [
@@ -15164,7 +15165,6 @@
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
-   "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
@@ -15197,10 +15197,8 @@
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
-   "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric",
-   "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony",
@@ -15256,7 +15254,6 @@
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
-   "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
@@ -15328,7 +15325,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "69c8e4d03a68": []
+  "69c8e4d03a68": [
+   "sheath_bow_short_orcish",
+   "sheath_dagger_adamantium",
+   "sheath_dagger_daedric_l",
+   "slung_shield_buckler_mithril"
+  ]
  },
  "march": {
   "304b3cc1907f": [
