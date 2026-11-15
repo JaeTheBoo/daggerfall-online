@@ -367,5 +367,23 @@
     "tests": [
       "test/server/charhome_cardpacks.test.js"
     ]
+  },
+  {
+    "name": "POTENT-1-the-potent-share-unread",
+    "file": "server/src/homeMade.js",
+    "old": "      ? (o.s === stack && o.pt === pt) ||",
+    "new": "      ? o.s === stack ||",
+    "tests": [
+      "test/server/charhome_made.test.js"
+    ]
+  },
+  {
+    "name": "POTENT-2-the-rise-the-first-stack-of-its-kind",
+    "file": "src/systems/packWatch.js",
+    "old": "      const shown = proof?.k === MADE_KIND && proof.it ? proof.it : it;",
+    "new": "      const shown = it;",
+    "tests": [
+      "test/server/charhome_made.test.js"
+    ]
   }
 ]
