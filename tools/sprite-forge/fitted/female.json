@@ -20293,7 +20293,6 @@
    "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
-   "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
@@ -20359,7 +20358,6 @@
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver",
    "sheath_dagger_silver_l",
-   "sheath_dagger_steel",
    "sheath_dagger_steel_l",
    "sheath_greatsword",
    "sheath_pistolet",
@@ -20563,7 +20561,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b804342195f0": []
+  "b804342195f0": [
+   "sheath_bow_long_dwarven",
+   "sheath_dagger_steel"
+  ]
  },
  "serve": {
   "ce2c633895cb": []
@@ -20836,7 +20837,6 @@
    "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
-   "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
@@ -20902,7 +20902,6 @@
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver",
    "sheath_dagger_silver_l",
-   "sheath_dagger_steel",
    "sheath_dagger_steel_l",
    "sheath_greatsword",
    "sheath_pistolet",
@@ -21016,7 +21015,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f7d58f0aff03": []
+  "f7d58f0aff03": [
+   "sheath_bow_long_dwarven",
+   "sheath_dagger_steel"
+  ]
  },
  "sit": {
   "3ba3ce520935": []
@@ -21785,7 +21787,6 @@
    "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
-   "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
@@ -21851,7 +21852,6 @@
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver",
    "sheath_dagger_silver_l",
-   "sheath_dagger_steel",
    "sheath_dagger_steel_l",
    "sheath_greatsword",
    "sheath_pistolet",
@@ -22001,7 +22001,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a3b92f7534b9": []
+  "a3b92f7534b9": [
+   "sheath_bow_long_dwarven",
+   "sheath_dagger_steel"
+  ]
  },
  "sweep": {
   "0d1be6835250": [
@@ -24103,7 +24106,10 @@
   "ea21ae12d7ba": []
  },
  "vault": {
-  "91eb88113a05": [],
+  "91eb88113a05": [
+   "sheath_bow_long_dwarven",
+   "sheath_dagger_steel"
+  ],
   "b5d1f95a1dd8": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24371,7 +24377,6 @@
    "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
-   "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
@@ -24437,7 +24442,6 @@
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver",
    "sheath_dagger_silver_l",
-   "sheath_dagger_steel",
    "sheath_dagger_steel_l",
    "sheath_greatsword",
    "sheath_pistolet",
@@ -24874,7 +24878,6 @@
    "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
-   "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
@@ -24940,7 +24943,6 @@
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver",
    "sheath_dagger_silver_l",
-   "sheath_dagger_steel",
    "sheath_dagger_steel_l",
    "sheath_greatsword",
    "sheath_pistolet",
@@ -25076,7 +25078,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f0aaa5871baf": []
+  "f0aaa5871baf": [
+   "sheath_bow_long_dwarven",
+   "sheath_dagger_steel"
+  ]
  },
  "walk_bow": {
   "d85ebad5fbbe": [
@@ -25381,7 +25386,6 @@
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver",
    "sheath_dagger_silver_l",
-   "sheath_dagger_steel",
    "sheath_dagger_steel_l",
    "sheath_greatsword",
    "sheath_pistolet_gilded_l",
@@ -25482,7 +25486,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e61815c64dc6": []
+  "e61815c64dc6": [
+   "sheath_dagger_steel"
+  ]
  },
  "walk_staff": {
   "6474815df1d7": [],
@@ -26808,7 +26814,6 @@
    "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
-   "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
@@ -26865,7 +26870,6 @@
    "sheath_dagger_mithril",
    "sheath_dagger_orcish",
    "sheath_dagger_silver",
-   "sheath_dagger_steel",
    "sheath_greatsword",
    "sheath_pistolet",
    "sheath_pistolet_gilded",
@@ -26975,6 +26979,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f8e80bbf79ef": []
+  "f8e80bbf79ef": [
+   "sheath_bow_long_dwarven",
+   "sheath_dagger_steel"
+  ]
  }
 }
