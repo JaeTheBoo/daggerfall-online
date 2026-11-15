@@ -46,9 +46,10 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
   archers (482, 481), and her head is widened a little (`head_w`), to a man's breadth. His are set by hand between
   that fit, which made him squat, and a slim man: a narrower chest and waist, slimmer arms and legs, and shoulders
   that slope a little from his neck over a low trapezius (`anatomy.py` `TORSO`). His torso is about 8% slimmer and
-  his limbs about 10% than that fit. Her legs are slimmed to `leg_r` 1.05, and her hips narrowed by about 20% row by
-  row (`torso_pw`), the waist eased, so waist and hip run in one line. Her seat is drawn in from behind alone, the
-  torso's lowest rows (`torso_pb`) and the thighs' tops (`leg_pb`) about a third flatter there, her front left as it is.
+  his limbs about 10% than that fit.
+- **Her legs and seat.** Her legs are slimmed to `leg_r` 1.05, and her hips narrowed by about 20% row by row
+  (`torso_pw`), the waist eased, so waist and hip run in one line. Her seat is drawn in from behind alone, the torso's
+  lowest rows (`torso_pb`) and the thighs' tops (`leg_pb`) about a third flatter there, her front left as it is.
 - **The bare body's skin.** Its grade maps the skin's light share for share onto the archer's own skin colour at
   that share (`ramp`), so every tone is one of Daggerfall's. It does so a view at a time (`skin@3`), as Daggerfall's
   skin is darker seen from behind.
