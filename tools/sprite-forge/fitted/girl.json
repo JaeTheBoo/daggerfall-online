@@ -335,7 +335,8 @@
  },
  "play_lute": {
   "4394cbfbf1eb": [
-   "casual_dress_drape"
+   "casual_dress_drape",
+   "lute"
   ],
   "84a2467bb699": [
    "belt",
@@ -350,7 +351,6 @@
    "formal_eodoric_drape",
    "long_skirt",
    "long_skirt_drape",
-   "lute",
    "peasant_blouse",
    "shirt_long_round",
    "shirt_short_round",

@@ -101,7 +101,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -123,7 +122,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -398,6 +396,8 @@
   "cb53813e096b": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
+   "flail_steel",
    "formal_tunic",
    "long_skirt_slit_plated",
    "short_tunic_drape"
@@ -494,7 +494,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -707,6 +706,7 @@
   "8475f7f25435": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
    "formal_tunic",
    "long_skirt_slit_plated",
    "short_tunic_drape"
@@ -716,6 +716,7 @@
   "e61effc2884e": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
    "formal_tunic",
    "long_skirt_slit_plated",
    "short_tunic_drape"
@@ -820,7 +821,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -1229,7 +1229,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -1509,6 +1508,7 @@
   "a5001c3ffbd0": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
    "formal_tunic",
    "long_skirt_slit_plated",
    "short_tunic_drape"
@@ -1518,6 +1518,7 @@
   "4b0e95192224": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
    "formal_tunic",
    "long_skirt_slit_plated",
    "short_tunic_drape"
@@ -1639,7 +1640,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -1907,6 +1907,7 @@
   "45b69af8335c": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
    "formal_tunic",
    "long_skirt_slit_plated",
    "short_tunic_drape"
@@ -2001,7 +2002,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -2235,8 +2235,10 @@
   "57a236e1cfc3": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
    "formal_tunic",
    "long_skirt_slit_plated",
+   "sheath_staff_dwarven",
    "short_tunic_drape"
   ],
   "cdc212493a0a": [
@@ -2329,7 +2331,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -2577,7 +2578,6 @@
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
-   "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
    "sheath_staff_iron",
@@ -2685,6 +2685,7 @@
   "09ac727a4bf1": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
    "formal_tunic",
    "long_skirt_slit_plated",
    "short_tunic_drape"
@@ -2779,7 +2780,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -3100,7 +3100,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -3332,6 +3331,7 @@
   "885aa121e547": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
    "formal_tunic",
    "long_skirt_slit_plated",
    "short_tunic_drape"
@@ -3341,6 +3341,8 @@
   "4ca54fa9870f": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
+   "flail_steel",
    "formal_tunic",
    "long_skirt_slit_plated",
    "short_tunic_drape"
@@ -3456,7 +3458,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -3478,7 +3479,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -3867,7 +3867,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -4070,6 +4069,7 @@
   "8489418765b8": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
    "formal_tunic",
    "long_skirt_slit_plated",
    "short_tunic_drape"
@@ -4121,8 +4121,10 @@
   "29446f8315d4": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
    "formal_tunic",
    "long_skirt_slit_plated",
+   "sheath_staff_dwarven",
    "short_tunic_drape"
   ],
   "3a14bdcde2af": [
@@ -4215,7 +4217,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -4458,7 +4459,6 @@
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
-   "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
    "sheath_staff_iron",
@@ -4719,7 +4719,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -4741,7 +4740,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -5015,6 +5013,8 @@
   "c12ecafe74cc": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
+   "flail_steel",
    "formal_tunic",
    "long_skirt_slit_plated",
    "short_tunic_drape"
@@ -5111,7 +5111,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -5354,7 +5353,6 @@
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
-   "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
    "sheath_staff_iron",
@@ -5460,8 +5458,10 @@
   "d11249bc916c": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
    "formal_tunic",
    "long_skirt_slit_plated",
+   "sheath_staff_dwarven",
    "short_tunic_drape"
   ]
  },
@@ -5590,7 +5590,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -5612,7 +5611,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -5875,7 +5873,6 @@
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
-   "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
    "sheath_staff_iron",
@@ -5978,7 +5975,6 @@
    "sword_mithril",
    "sword_mithril_l",
    "sword_orcish",
-   "sword_orcish_l",
    "sword_orcish_short",
    "sword_orcish_short_l",
    "sword_silver",
@@ -6027,18 +6023,26 @@
   "5088905a12a6": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
+   "flail_steel",
    "formal_tunic",
    "long_skirt_slit_plated",
-   "short_tunic_drape"
+   "sheath_staff_dwarven",
+   "short_tunic_drape",
+   "sword_orcish_l"
   ]
  },
  "crouch_walk": {
   "904ebb38b668": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
+   "flail_steel",
    "formal_tunic",
    "long_skirt_slit_plated",
-   "short_tunic_drape"
+   "sheath_staff_dwarven",
+   "short_tunic_drape",
+   "sword_orcish_l"
   ],
   "dc5e78406fe3": [
    "anticlere_surcoat",
@@ -6161,7 +6165,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -6183,7 +6186,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -6446,7 +6448,6 @@
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
-   "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
    "sheath_staff_iron",
@@ -6549,7 +6550,6 @@
    "sword_mithril",
    "sword_mithril_l",
    "sword_orcish",
-   "sword_orcish_l",
    "sword_orcish_short",
    "sword_orcish_short_l",
    "sword_silver",
@@ -6775,7 +6775,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -6797,7 +6796,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -7053,7 +7051,6 @@
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
-   "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
    "sheath_staff_iron",
@@ -7238,8 +7235,11 @@
   "cf86871f0b4a": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
+   "flail_steel",
    "formal_tunic",
    "long_skirt_slit_plated",
+   "sheath_staff_dwarven",
    "short_tunic_drape"
   ]
  },
@@ -7289,8 +7289,11 @@
   "9ef7a7f312f0": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
+   "flail_steel",
    "formal_tunic",
    "long_skirt_slit_plated",
+   "sheath_staff_dwarven",
    "short_tunic_drape"
   ],
   "a805fe4435e4": [
@@ -7430,7 +7433,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -7452,7 +7454,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -7708,7 +7709,6 @@
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
-   "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
    "sheath_staff_iron",
@@ -8033,7 +8033,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -8314,6 +8313,7 @@
   "af84c8638649": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
    "formal_tunic",
    "long_skirt_slit_plated",
    "short_tunic_drape"
@@ -8323,6 +8323,7 @@
   "21f1433630e6": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
    "formal_tunic",
    "long_skirt_slit_plated",
    "short_tunic_drape"
@@ -8417,7 +8418,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -8623,6 +8623,7 @@
   "20c6b6b4d6f8": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
    "formal_tunic",
    "long_skirt_slit_plated",
    "short_tunic_drape"
@@ -8717,7 +8718,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -9010,7 +9010,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -9229,7 +9228,6 @@
    "sheath_pistolet_gilded",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
-   "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
    "sheath_staff_iron",
@@ -9336,8 +9334,10 @@
   "f60ba0107871": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
    "formal_tunic",
    "long_skirt_slit_plated",
+   "sheath_staff_dwarven",
    "short_tunic_drape"
   ]
  },
@@ -9432,7 +9432,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -9636,6 +9635,7 @@
   "72d1b26b5cd3": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
    "formal_tunic",
    "long_skirt_slit_plated",
    "short_tunic_drape"
@@ -9732,7 +9732,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -9936,6 +9935,7 @@
   "582e054ad6dc": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
    "formal_tunic",
    "long_skirt_slit_plated",
    "short_tunic_drape"
@@ -9945,8 +9945,10 @@
   "0a596047685f": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
    "formal_tunic",
    "long_skirt_slit_plated",
+   "sheath_staff_dwarven",
    "short_tunic_drape"
   ],
   "e9e9b4cd5faa": [
@@ -10039,7 +10041,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -10282,7 +10283,6 @@
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
-   "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
    "sheath_staff_iron",
@@ -10432,8 +10432,10 @@
   "312691a9d61e": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
    "formal_tunic",
    "long_skirt_slit_plated",
+   "sheath_staff_dwarven",
    "short_tunic_drape"
   ],
   "634ab4339d1b": [
@@ -10526,7 +10528,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -10762,7 +10763,6 @@
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
-   "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
    "sheath_staff_iron",
@@ -10957,7 +10957,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -11193,7 +11192,6 @@
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
-   "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
    "sheath_staff_iron",
@@ -11299,8 +11297,10 @@
   "203178d76e23": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
    "formal_tunic",
    "long_skirt_slit_plated",
+   "sheath_staff_dwarven",
    "short_tunic_drape"
   ]
  },
@@ -11395,7 +11395,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -11631,7 +11630,6 @@
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
-   "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
    "sheath_staff_iron",
@@ -11737,8 +11735,10 @@
   "ab1365579849": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
    "formal_tunic",
    "long_skirt_slit_plated",
+   "sheath_staff_dwarven",
    "short_tunic_drape"
   ]
  },
@@ -11746,8 +11746,11 @@
   "980b5b2ee452": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
+   "flail_steel",
    "formal_tunic",
    "long_skirt_slit_plated",
+   "sheath_staff_dwarven",
    "short_tunic_drape"
   ],
   "9af2daff6bd5": [
@@ -11861,7 +11864,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -11883,7 +11885,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -12139,7 +12140,6 @@
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
-   "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
    "sheath_staff_iron",
@@ -12272,6 +12272,7 @@
   "2b3ab81cf6d4": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
    "formal_tunic",
    "long_skirt_slit_plated",
    "short_tunic_drape"
@@ -12392,7 +12393,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -12673,6 +12673,7 @@
   "537db983e46c": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
    "formal_tunic",
    "long_skirt_slit_plated",
    "short_tunic_drape"
@@ -12767,7 +12768,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -12982,8 +12982,11 @@
   "87e1f6bba91c": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
+   "flail_steel",
    "formal_tunic",
    "long_skirt_slit_plated",
+   "sheath_staff_dwarven",
    "short_tunic_drape"
   ],
   "e81f46247c88": [
@@ -13097,7 +13100,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -13119,7 +13121,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -13373,7 +13374,6 @@
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
-   "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
    "sheath_staff_iron",
@@ -13616,7 +13616,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -13895,6 +13894,7 @@
   "ce2e2d8384a1": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
    "formal_tunic",
    "long_skirt_slit_plated",
    "short_tunic_drape"
@@ -13991,7 +13991,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -14204,6 +14203,7 @@
   "8579bc792d24": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
    "formal_tunic",
    "long_skirt_slit_plated",
    "short_tunic_drape"
@@ -14373,7 +14373,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -14395,7 +14394,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -14658,7 +14656,6 @@
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
-   "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
    "sheath_staff_iron",
@@ -14761,7 +14758,6 @@
    "sword_mithril",
    "sword_mithril_l",
    "sword_orcish",
-   "sword_orcish_l",
    "sword_orcish_short",
    "sword_orcish_short_l",
    "sword_silver",
@@ -14810,9 +14806,13 @@
   "d5223caf139a": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
+   "flail_steel",
    "formal_tunic",
    "long_skirt_slit_plated",
-   "short_tunic_drape"
+   "sheath_staff_dwarven",
+   "short_tunic_drape",
+   "sword_orcish_l"
   ]
  },
  "kneel": {
@@ -14992,7 +14992,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -15235,7 +15234,6 @@
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
-   "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
    "sheath_staff_iron",
@@ -15341,8 +15339,10 @@
   "69c8e4d03a68": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
    "formal_tunic",
    "long_skirt_slit_plated",
+   "sheath_staff_dwarven",
    "short_tunic_drape"
   ]
  },
@@ -15447,7 +15447,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -15728,6 +15727,7 @@
   "a6cc1b050d80": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
    "formal_tunic",
    "long_skirt_slit_plated",
    "short_tunic_drape"
@@ -15737,6 +15737,8 @@
   "2de141161334": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
+   "flail_steel",
    "formal_tunic",
    "long_skirt_slit_plated",
    "short_tunic_drape"
@@ -15852,7 +15854,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -15874,7 +15875,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -16150,6 +16150,7 @@
   "b3c4e9347098": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
    "formal_tunic",
    "long_skirt_slit_plated",
    "short_tunic_drape"
@@ -16270,7 +16271,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -16475,6 +16475,7 @@
   "1d545656b352": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
    "formal_tunic",
    "long_skirt_slit_plated",
    "short_tunic_drape"
@@ -16569,7 +16570,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -16851,6 +16851,7 @@
   "6d0472c32d03": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
    "formal_tunic",
    "long_skirt_slit_plated",
    "short_tunic_drape"
@@ -16945,7 +16946,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -17314,7 +17314,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -17560,7 +17559,6 @@
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
-   "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
    "sheath_staff_iron",
@@ -17666,8 +17664,10 @@
   "c20c7171abef": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
    "formal_tunic",
    "long_skirt_slit_plated",
+   "sheath_staff_dwarven",
    "short_tunic_drape"
   ]
  },
@@ -17762,7 +17762,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -18042,6 +18041,7 @@
   "76f53b9b1836": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
    "formal_tunic",
    "long_skirt_slit_plated",
    "short_tunic_drape"
@@ -18051,6 +18051,7 @@
   "35fb4c6f8696": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
    "formal_tunic",
    "long_skirt_slit_plated",
    "short_tunic_drape"
@@ -18145,7 +18146,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -18427,6 +18427,7 @@
   "038105065a7c": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
    "formal_tunic",
    "long_skirt_slit_plated",
    "short_tunic_drape"
@@ -18521,7 +18522,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -18813,7 +18813,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -19016,6 +19015,7 @@
   "be984b07b23c": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
    "formal_tunic",
    "long_skirt_slit_plated",
    "short_tunic_drape"
@@ -19112,7 +19112,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -19315,6 +19314,7 @@
   "ef27fd77abbb": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
    "formal_tunic",
    "long_skirt_slit_plated",
    "short_tunic_drape"
@@ -19411,7 +19411,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -19614,6 +19613,7 @@
   "d6e9bcf6edb6": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
    "formal_tunic",
    "long_skirt_slit_plated",
    "short_tunic_drape"
@@ -19782,7 +19782,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -19804,7 +19803,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -20067,7 +20065,6 @@
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
-   "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
    "sheath_staff_iron",
@@ -20214,7 +20211,6 @@
    "sword_mithril",
    "sword_mithril_l",
    "sword_orcish",
-   "sword_orcish_l",
    "sword_orcish_short",
    "sword_orcish_short_l",
    "sword_silver",
@@ -20263,9 +20259,13 @@
   "4bc9bdd78e84": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
+   "flail_steel",
    "formal_tunic",
    "long_skirt_slit_plated",
-   "short_tunic_drape"
+   "sheath_staff_dwarven",
+   "short_tunic_drape",
+   "sword_orcish_l"
   ]
  },
  "serve": {
@@ -20275,8 +20275,10 @@
   "7b84cc294ea3": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
    "formal_tunic",
    "long_skirt_slit_plated",
+   "sheath_staff_dwarven",
    "short_tunic_drape"
   ],
   "fe96252c9358": [
@@ -20369,7 +20371,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -20612,7 +20613,6 @@
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
-   "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
    "sheath_staff_iron",
@@ -20726,6 +20726,7 @@
   "0cbd10c22e0a": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
    "formal_tunic",
    "long_skirt_slit_plated",
    "short_tunic_drape"
@@ -20830,7 +20831,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -21264,7 +21264,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -21286,7 +21285,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -21541,7 +21539,6 @@
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
-   "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
    "sheath_staff_iron",
@@ -21683,8 +21680,11 @@
   "c318dd7d1e8c": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
+   "flail_steel",
    "formal_tunic",
    "long_skirt_slit_plated",
+   "sheath_staff_dwarven",
    "short_tunic_drape"
   ]
  },
@@ -21734,6 +21734,8 @@
   "89df409f8c6f": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
+   "flail_steel",
    "formal_tunic",
    "long_skirt_slit_plated",
    "short_tunic_drape"
@@ -21849,7 +21851,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -21871,7 +21872,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -22147,6 +22147,8 @@
   "88277e6e9dec": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
+   "flail_steel",
    "formal_tunic",
    "long_skirt_slit_plated",
    "short_tunic_drape"
@@ -22262,7 +22264,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -22284,7 +22285,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -22566,9 +22566,11 @@
   "6af05c73da28": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
    "formal_tunic",
    "long_skirt_slit_plated",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "sword_orcish_l"
   ],
   "fe591c07ea2a": [
    "anticlere_surcoat",
@@ -22680,7 +22682,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -22925,7 +22926,6 @@
    "sword_mithril",
    "sword_mithril_l",
    "sword_orcish",
-   "sword_orcish_l",
    "sword_orcish_short",
    "sword_orcish_short_l",
    "sword_silver",
@@ -22965,9 +22965,11 @@
   "45ef831691d3": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
    "formal_tunic",
    "long_skirt_slit_plated",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "sword_orcish_l"
   ],
   "cc2846b302b9": [
    "anticlere_surcoat",
@@ -23079,7 +23081,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -23324,7 +23325,6 @@
    "sword_mithril",
    "sword_mithril_l",
    "sword_orcish",
-   "sword_orcish_l",
    "sword_orcish_short",
    "sword_orcish_short_l",
    "sword_silver",
@@ -23364,9 +23364,11 @@
   "2b811a952727": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
    "formal_tunic",
    "long_skirt_slit_plated",
-   "short_tunic_drape"
+   "short_tunic_drape",
+   "sword_orcish_l"
   ],
   "7e0401a6f902": [
    "anticlere_surcoat",
@@ -23478,7 +23480,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -23723,7 +23724,6 @@
    "sword_mithril",
    "sword_mithril_l",
    "sword_orcish",
-   "sword_orcish_l",
    "sword_orcish_short",
    "sword_orcish_short_l",
    "sword_silver",
@@ -23763,8 +23763,10 @@
   "29441398ea80": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
    "formal_tunic",
    "long_skirt_slit_plated",
+   "sheath_staff_dwarven",
    "short_tunic_drape"
   ],
   "57237f5e90d4": [
@@ -23857,7 +23859,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -24100,7 +24101,6 @@
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
-   "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
    "sheath_staff_iron",
@@ -24208,8 +24208,11 @@
   "609d37c2adb9": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
+   "flail_steel",
    "formal_tunic",
    "long_skirt_slit_plated",
+   "sheath_staff_dwarven",
    "short_tunic_drape"
   ],
   "d773c7222f5d": [
@@ -24323,7 +24326,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -24345,7 +24347,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -24599,7 +24600,6 @@
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
-   "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
    "sheath_staff_iron",
@@ -24729,6 +24729,7 @@
   "a3f4fbd6d31d": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
    "formal_tunic",
    "long_skirt_slit_plated",
    "short_tunic_drape"
@@ -24849,7 +24850,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -25130,6 +25130,7 @@
   "3fd93f1d2e62": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
    "formal_tunic",
    "long_skirt_slit_plated",
    "short_tunic_drape"
@@ -25224,7 +25225,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -25439,6 +25439,8 @@
   "0ab63d1e110b": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
+   "flail_steel",
    "formal_tunic",
    "long_skirt_slit_plated",
    "short_tunic_drape"
@@ -25554,7 +25556,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -25576,7 +25577,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -25965,7 +25965,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -26168,6 +26167,7 @@
   "b763902ca1ec": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
    "formal_tunic",
    "long_skirt_slit_plated",
    "short_tunic_drape"
@@ -26177,8 +26177,10 @@
   "6a030c12be43": [
    "boots_chain",
    "cuirass_leather",
+   "face_hooded_argonian",
    "formal_tunic",
    "long_skirt_slit_plated",
+   "sheath_staff_dwarven",
    "short_tunic_drape"
   ],
   "6b9e8aff8e6a": [
@@ -26277,7 +26279,6 @@
    "face_elven",
    "face_fighters",
    "face_hooded",
-   "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
@@ -26496,7 +26497,6 @@
    "sheath_pistolet_gilded",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
-   "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
    "sheath_staff_iron",
