@@ -29,8 +29,8 @@
   {
     "name": "EVENTS-a-death-no-seats-blow-gave-untold",
     "file": "game-server/src/foes.js",
-    "old": "if (!seat && f.evt && f.askSeat?.left !== true) tellKill(f.askSeat, f, true, nowMs);",
-    "new": "if (false) tellKill(f.askSeat, f, true, nowMs);",
+    "old": "if (!seat && f.evt && f.askSeat?.left !== true) tellKill(f.askSeat, f, true, nowMs, rg);",
+    "new": "if (false) tellKill(f.askSeat, f, true, nowMs, rg);",
     "tests": [
       "test/server/gameserver_eventkills.test.js"
     ]
@@ -199,8 +199,8 @@
   {
     "name": "EVENTS-the-raid-logs-count-takes-a-foe-of-no-party",
     "file": "server/src/raidKills.js",
-    "old": "        else if (eventTally(led).n < led.tg && raidPartyKind(led.ty, kill.t)) logDeath(led);",
-    "new": "        else if (eventTally(led).n < led.tg) logDeath(led);",
+    "old": "  if (!raidPartyKind(led.ty, kill.t)) return;",
+    "new": "  void 0;",
     "tests": [
       "test/server/raidkills_relay.test.js"
     ]
@@ -208,8 +208,8 @@
   {
     "name": "EVENTS-the-raid-logs-count-past-the-target",
     "file": "server/src/raidKills.js",
-    "old": "        else if (eventTally(led).n < led.tg && raidPartyKind",
-    "new": "        else if (raidPartyKind",
+    "old": "  if (sk.n < led.tg) logDeath(led);",
+    "new": "  logDeath(led);",
     "tests": [
       "test/server/raidkills_relay.test.js"
     ]

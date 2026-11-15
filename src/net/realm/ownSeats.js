@@ -5,7 +5,7 @@
 // it keeps the uses it made (`m`) before that read. A copy no seat has read takes the first seat it hears, and a leave
 // frees it. A relay referee's use (`r`) folds as it comes. Joins, leaves and the relay's pupil state move no value;
 // the pupil state is the playing seat's, ended by its leave, a new seat's read, or that seat gone quiet a while.
-import { SWING_SKILLS, REFEREE_CREDITS_MAX } from '../refereeUses.js';
+import { SWING_SKILLS, REFEREE_CREDITS_MAX, REFEREE_SKILLS } from '../refereeUses.js';
 
 /** A seat's nonce: 16 hex digits, minted by the game server for each seat. */
 export const SEAT_NONCE_RE = /^[a-f0-9]{16}$/;
@@ -24,6 +24,8 @@ export const SKILL_WEIGHED_MAX = 200;
 const LEVEL_MAX = 1000;
 /** The skills a relay credit may name beside Critical Strike: a weapon's, or -1 for a weapon it did not know. */
 const CREDIT_SKILLS = new Set([-1, ...Object.values(SWING_SKILLS).filter((s) => s !== SWING_SKILLS.CriticalStrike)]);
+/** The skills a relay's other credits may name: a cast's school, a dodge, a backstab. */
+const OTHER_SKILLS = new Set(Object.values(REFEREE_SKILLS));
 /** The most swings one seat batch may draw. */
 const SWINGS_MAX = 10_000;
 
@@ -40,7 +42,8 @@ export const mintSeatNonce = () =>
 /**
  * Whether a use event's marks hold: its seat's nonce (`n`), or the relay's mark (`r` 1); the time it was sent (`m`,
  * ms on its sender's clock); a seat's swings (`sw`), or the relay's credits (`c`, each `[skill, the target's level]`,
- * sent with `m`); and for each skill it counts at most one `[value, mastered]` it was weighed at (`w`). Its counts
+ * sent with `m`), and its other credits (`x`, each `[skill, level]`); and for each skill it counts at most one
+ * `[value, mastered]` it was weighed at (`w`). Its counts
  * (`u`) are ownedFields.js's to judge.
  * @param {any} ev
  */
@@ -50,6 +53,7 @@ export function useMarksValid(ev) {
   if (ev.r !== undefined && (ev.r !== 1 || ev.n !== undefined)) return false;
   if (ev.sw !== undefined && (ev.n === undefined || !whole(ev.sw, SWINGS_MAX) || ev.sw < 1)) return false;
   if (ev.c !== undefined && !creditsValid(ev)) return false;
+  if (ev.x !== undefined && !creditsValid(ev, 'x', OTHER_SKILLS)) return false;
   if (ev.w === undefined) return true;
   if (!record(ev.w) || !record(ev.u)) return false;
   return Object.entries(ev.w).every(
@@ -58,16 +62,19 @@ export function useMarksValid(ev) {
   );
 }
 
-/** Whether a relay event's credits are some, each a skill it may name and a level, with the time it was sent. @param {any} ev */
-const creditsValid = (ev) =>
+/**
+ * Whether a relay event's credits (`key`) are some, each a skill it may name and a level, with the time it was sent.
+ * @param {any} ev @param {'c' | 'x'} [key] @param {Set<number>} [skills]
+ */
+const creditsValid = (ev, key = 'c', skills = CREDIT_SKILLS) =>
   ev.r === 1 &&
   ev.m !== undefined &&
-  Array.isArray(ev.c) &&
-  ev.c.length >= 1 &&
-  ev.c.length <= REFEREE_CREDITS_MAX &&
-  ev.c.every(
+  Array.isArray(ev[key]) &&
+  ev[key].length >= 1 &&
+  ev[key].length <= REFEREE_CREDITS_MAX &&
+  ev[key].every(
     (/** @type {unknown} */ x) =>
-      Array.isArray(x) && x.length === 2 && CREDIT_SKILLS.has(x[0]) && whole(x[1], LEVEL_MAX),
+      Array.isArray(x) && x.length === 2 && skills.has(x[0]) && whole(x[1], LEVEL_MAX),
   );
 
 /** Whether a join, a leave or a pupil state is one: a seat's nonce, or the levels of the pupil and its mentor (0: none). @param {any} ev */

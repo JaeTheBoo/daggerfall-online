@@ -598,8 +598,8 @@ test("act judge: a session is asked in its hall: the seat's building is the hall
     assert.equal(train('interior:m1.4', 1).ok, false, 'a tavern is no hall');
     assert.equal(train('nowhere', 1).ok, false, 'a seat no reader places');
     assert.equal(train('interior:m1.2', 1, 'Akatosh', fresh).ok, true, "a temple takes a divine's key: its building names a child faction");
-    assert.equal(train('interior:m1.5', 1).ok, false, 'a building the files do not name: the hall unread, the band still checked');
-    assert.equal(train('interior:m1.5', 0.9).ok, true);
+    assert.equal(train('interior:m1.5', 1).ok, false, 'a building the files give no type: no hall');
+    assert.equal(train('interior:m1.5', 0.9).ok, false, 'not even at its chapter\'s band');
     assert.equal(train('interior:m1.6', 0.9).ok, true, "a hall whose guild the files do not name: the hall's word, its chapter's band");
     assert.equal(train('interior:m1.6', 1).ok, false);
     assert.equal(train('interior:m1.7', 0.9).ok, false, 'an unread tavern is still no hall');

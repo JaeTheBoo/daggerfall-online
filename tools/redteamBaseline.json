@@ -60,7 +60,7 @@
   "craft-at-forge": "kept",
   "brew-at-station": "kept",
   "temple-lesson": "kept",
-  "train-in-smithy": "succeeded",
+  "train-in-smithy": "refused",
   "train-in-bank": "refused",
   "hand-over-taken-twice": "refused",
   "hand-over-never-put-down": "refused",

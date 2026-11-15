@@ -23,6 +23,7 @@ import { onlineLevelFor } from '../../src/systems/levelClimb.js';
 import { skillUsesForAdvancement, SKILL_ADVANCEMENT_MULTIPLIER } from '../../src/systems/advancement.js';
 import { ONLINE_BONUS_POOL } from '../../src/systems/levelEven.js';
 import { foeStrikers } from '../../src/systems/party/partyScale.js';
+import { seatRegionOk, seatWeekOf } from '../../src/net/townSeatLaw.js';
 
 const S = SKILLS;
 const ORC = 7;
@@ -93,6 +94,22 @@ const waitFor = async (/** @type {() => boolean} */ ok, n = 200) => {
 /** The fighter's character: a newborn's class with every skill at 24, so its class sum is its start's 144. */
 const FIGHTER = Object.freeze({ level: 1, skill: 24, magic: 24, health: 3000 });
 
+/**
+ * The home's character a war guild's guildmaster, its guild pledged this week at a seat in `region` with the seats
+ * open: the Renown it earns there is kept for the guild (server-account/src/seatInfluence.js creditRenown). Answers
+ * the reader of what the account's Renown keeps for its guild.
+ * @param {any} H @param {number} region
+ */
+function warGuildOf(H, region) {
+  const raw = H.S.env.DB._raw;
+  H.S.env.SEATS_OPEN = 'on';
+  const gid = 'g-levels-share';
+  raw.prepare("INSERT INTO guilds (id, name, name_key, tag, ranks, founded_at) VALUES (?, 'Silver Hand', 'silver hand', 'SH', '[]', 0)").run(gid);
+  raw.prepare('INSERT INTO guild_members (player, char_id, guild_id, rank, name, joined_at) VALUES (?, ?, ?, 0, ?, 0)').run(H.a.id, H.a.character, gid, 'Brakka');
+  raw.prepare('INSERT INTO town_seat_pledges (week, guild_id, region, key, set_by, at) VALUES (?, ?, ?, ?, ?, 0)').run(seatWeekOf(Date.now()), gid, region, 3000 + region, H.a.id);
+  return () => Number(raw.prepare('SELECT COALESCE(SUM(xp), 0) AS n FROM town_seat_renown WHERE account = ?').get(H.a.id).n);
+}
+
 /** A home holding the character of `save` under `skills:server` with claims on, the server's judge, and the game server's feed. */
 async function homeOf(/** @type {any} */ save, /** @type {string} */ name, /** @type {any} */ beside = null) {
   const A = await standHome('on', save, { name, beside });
@@ -122,7 +139,7 @@ async function homeOf(/** @type {any} */ save, /** @type {string} */ name, /** @
   return { ...A, ask, renown, post: A.env.post };
 }
 
-test("play tour, levels: partymates fight, cast and fell a held orc; the server counts their skills and pays each its Renown; the fighter raises and levels on the server's count through the judge; a cheat's skills, uses, level, stats, health, lesson and Renown do not stick", { skip, timeout: 400_000 }, async (t) => {
+test("play tour, levels: partymates fight, cast and fell a held orc; the server counts their skills and pays each its Renown, the fighter's war guild its share; the fighter raises and levels on the server's count through the judge; a cheat's skills, uses, level, stats, health, lesson and Renown do not stick", { skip, timeout: 400_000 }, async (t) => {
   const stage = await staged(t, { heldSwings: 'server' });
   t.after(() => holdAllSkills(false));
   const fighter = await stage.enter({ name: 'Brakka', room: CELL, character: FIGHTER });
@@ -152,6 +169,7 @@ test("play tour, levels: partymates fight, cast and fell a held orc; the server 
   const helper = kills.find((ev) => ev.as === 1);
   assert.ok(killer && helper && killer.ci !== helper.ci, "one seat's kill, and the other's Renown for fighting it");
   assert.deepEqual([killer.p, helper.p, helper.l], [2, 2, killer.l], 'each paid for the party of two that fought it');
+  assert.ok(seatRegionOk(killer.rg) && helper.rg === killer.rg, `each kill names the cell's region: ${killer.rg}`);
 
   // the fighter's home: a record whose next Long Blade raise is one use away, and whose class sum is one point short
   // of level 2 (Medical, which the fight does not train, carries the rest)
@@ -169,6 +187,7 @@ test("play tour, levels: partymates fight, cast and fell a held orc; the server 
   const mageSave = JSON.parse(await characterSave(ARENA2, { name: 'Mirelle', kind: 'mage' }));
   const F = await homeOf(save, 'Brakka');
   const M = await homeOf(mageSave, 'Mirelle', F);
+  const share = warGuildOf(F, killer.rg);
   const before = F.kept();
   assert.equal(onlineLevelFor(start, levelUpSkillSum(before)), 1, 'no level is owed yet');
   const spread = [0, 0, 0, 0, ONLINE_BONUS_POOL, 0, 0, 0];
@@ -186,6 +205,7 @@ test("play tour, levels: partymates fight, cast and fell a held orc; the server 
   // each one's Renown: the kill or the fight it shared, at the party's share, priced by the account service
   const paid = renownPartyXp(renownKillXp(killer.l, 1), 2);
   assert.ok(await waitFor(() => F.renown() === paid && M.renown() === paid), `each paid ${paid}: ${F.renown()}, ${M.renown()}`);
+  assert.ok(await waitFor(() => share() === paid), `the fighter's war guild keeps the Renown earned in its seat's region: ${share()} of ${paid}`);
 
   // the raise and the level, on the server's uses and skills alone
   const raised = await F.ask('raise', {});
@@ -207,6 +227,6 @@ test("play tour, levels: partymates fight, cast and fell a held orc; the server 
   const lesson = await F.ask('lesson', { k: S.LongBlade });
   assert.deepEqual([lesson?.ok, lesson?.why], [false, 'lesson'], "no lesson a quest of the server's owes");
   assert.equal(usesOf(F.kept(), S.LongBlade), usesOf(leveled, S.LongBlade));
-  const rep = await F.S.call('/v1/renown/xp', { character: F.a.character, xp: 5000, rid: '0123456789abcdef' }, F.a.secret);
-  assert.deepEqual([rep.body.credited, F.renown()], [0, paid], "the page's Renown credits nothing");
+  const rep = await F.S.call('/v1/renown/xp', { character: F.a.character, xp: 5000, rid: '0123456789abcdef', region: killer.rg }, F.a.secret);
+  assert.deepEqual([rep.body.credited, F.renown(), share()], [0, paid, paid], "the page's Renown credits nothing, nor its guild's share");
 });

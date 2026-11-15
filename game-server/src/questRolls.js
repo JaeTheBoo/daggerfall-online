@@ -119,7 +119,7 @@ export function questMinted(m, root = ROOT) {
   const gold = {};
   /** @type {Record<string, any>} */
   const items = {};
-  // the kinds of foe the script names: its steps, which the home holds its rewards to (questBook.js questStepsSeen)
+  // the kinds of foe the script names: its steps, which the home holds its rewards to (questBook.js questStepsDone)
   /** @type {Set<number>} */
   const foes = new Set();
   /** @type {Record<string, number>} each Foe symbol's kind, @type {Record<string, 'd' | 'b'>} each Place's kind */

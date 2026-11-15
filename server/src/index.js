@@ -430,6 +430,8 @@ import { signEgCall } from '../../src/net/eliteGates/egCallSig.js';   // EG-F: t
 import { egGate, EG_INTERNAL_OPEN, EG_KEY, egCallKey, validEgOpenTell, EG_BRAIN_MIN } from './relay.js';
 import { egHubGate, EG_HUB_KINDS } from './relay.js';   // AUDIT EG IV (lane3 #5): the hub's own breach words on a bucket of their own
 import { creditBlow, targetLevelOf } from './refereeCredit.js';   // the skill uses a blow the referees believed earns its striker
+import { creditCast, creditDodge, creditBossBlow, BLOW_KINDS } from './refereeCredit.js';   // and a cast's, a dodge's and a backstab's, in the rooms no game server seats
+import { backTurned } from '../../src/net/refereeUses.js';
 import { gsKinDoor, pupilNearInternal } from './gsKin.js';   // the game server's ask about its seats' partners, and a home's about its pupil's
 import { PUPIL_NEAR_PATH } from './pupilNear.js';
 import { JOURNEY_LED_PATH, JOURNEY_RODE_PATH, journeyHubInternal } from './journeyRide.js';
@@ -444,6 +446,7 @@ import { eventKillsInternal, EVENT_KILLS_INTERNAL } from './eventKills.js';   //
 import { eventKillsMode } from './eventKillsMode.js';
 import { raidKillsCompared } from './raidKills.js';
 import { raidKeptFold } from './raidKills.js';   // a raid's kills the game server told before its ledger was made
+import { raidStrikeSeen } from './raidKills.js';   // whose part in a cleanse the game server saw, for its Renown
 import { starWordUnderServer } from '../../src/net/starfall/starfallLaw.js';   // a star's word under the server's count
 import { riteWordUnderServer } from '../../src/net/gate/gateRite.js';   // a rite's word under the server's count
 import { CHAR_HOME_PREFIX, GS_REC_PATH } from '../../src/net/realm/charHome.js';
@@ -7013,6 +7016,7 @@ export class Room {
       ? refereeCast(by, to, { from: by.pose, at: to.pose, d: m.d, heal, el: m.el ?? null }, now)
       : refereeBlow(by, to, { from: by.pose, at: to.pose, held, d: m.d, r: m.r, wa: a.wa ?? null }, now);   // INT7: clipped to the striker's signed arms
     if (res.ok && held) creditBlow(this, a, m.r, held.w, now, targetLevelOf(target, to.lv));
+    if (res.ok && m.k === 'cast') creditCast(this, a, heal, now, targetLevelOf(target, to.lv));
     if (!res.ok || !res.dealt) return;
     if (b?.kind !== 'royal') this._vitSay(target.sub, to);   // SHARED-HEALTH: the blow or the heal on the player's own health
     const frames = [{ k: 'hp', id: m.to, h: to.hp, m: to.max }];
@@ -7077,6 +7081,7 @@ export class Room {
       ? refereeCast(by, n, { from: by.pose, at, d: m.d }, now)
       : refereeBlow(by, n, { from: by.pose, at, held, d: m.d, r: m.r, wa: a.wa ?? null }, now);   // INT7
     if (res.ok && held) creditBlow(this, a, m.r, held.w, now, n.lv);
+    if (res.ok && m.k === 'cast') creditCast(this, a, false, now, n.lv);
     if (!res.ok || !res.dealt) return;
     if (res.fell) {
       siegeNpcFell(b, n, now);
@@ -7161,6 +7166,7 @@ export class Room {
         const sk = this._siegeSocketOf(e.to);
         if (!sk) continue;
         struck.push({ k: 'hp', id: sk[1].id, h: e.h, m: e.m });
+        creditDodge(this, sk[1], (b.npcs ?? []).find((x) => x.id === e.n)?.lv ?? 0);   // a blow in reach: the fighter's Dodging
         this._vitSay(e.to, s.fighters[e.to]);   // SHARED-HEALTH: a relay foe's blow on the player's own health
         if (e.fell) struck.push({ k: 'fell', id: sk[1].id, by: e.n });
       }
@@ -7668,6 +7674,7 @@ export class Room {
         // bodyHealed), at the brain's own reference health (healRef - generous, so the share it reads is the least)
         const got = healer ? applyHeal(f, a.sub, healer, n, pose, now) : 0;
         if (got > 0) bodyHealed(me, got / healRef(me.lv), now, line.body, { enforce: line.enforce });
+        if (got > 0) creditCast(this, this._courtIdFirst(by)?.[1], true, now, me.lv);
       }
       return;
     }
@@ -7680,7 +7687,10 @@ export class Room {
     // health goes out on the beat)
     else if (m.k === 'ahit') await this._gateFanKept(f, applyHostHit(f, a.sub, m.i, m.d, m.r, at, now, m.q, rand01), now);   // WB14e: a Tithe-Imp caught pays here, by the relay's dice
     else {
-      GATE_SEAM.hit(f, a.sub, m.d, m.r, at, now, m.q, m.b === 1 ? { b: 1 } : undefined);   // AUDIT WB11 W3: the blow's sequence - once a blow; WB14d: the half it lands on
+      const landed = GATE_SEAM.hit(f, a.sub, m.d, m.r, at, now, m.q, m.b === 1 ? { b: 1 } : undefined);   // AUDIT WB11 W3: the blow's sequence - once a blow; WB14d: the half it lands on
+      // its striker's uses, and a melee blow on his back its Backstabbing (a sundered half's facing is no body's)
+      const behind = !f.sd && m.r === BLOW_KINDS.Melee && !!at && backTurned(f.yaw, f.pos[0], f.pos[1], at.x, at.z);
+      if (landed > 0) await creditBossBlow(this, a, m.r, now, f.players[a.sub]?.lv ?? 0, behind);
       if (f.fell && !f.said) { await this._gateFall(f, now); return; }
     }
     // AUDIT WBX R6: a blow keeps the beat as an `in` does - a court that emptied slept until its day's end, and a client
@@ -9789,7 +9799,12 @@ export class Room {
     // GATE-HEAL and AUDIT INT11 law). A figure for the round-up: it keeps no beat and wakes nothing.
     // AUDIT EG IV (lane3 #3; section 16.1): a healer's part in the hall only where this room relayed its cast to the member
     if (m.k === 'heal') { egHeal(B, a.sub, m.h.map(([id, n]) => [this._idFirst(id)?.[1]?.sub ?? '', n]), now, this._egLine(), EG_BODY_ENFORCE, (by) => this._egCastSaw(by, a.sub, now)); return; }
-    if (m.k === 'hit') this._egFan(egBlow(B, a.sub, m, pose, now));
+    if (m.k === 'hit') {
+      const out = egBlow(B, a.sub, m, pose, now);
+      this._egFan(out);
+      // a blow the hall landed: its striker's uses, as a gate's
+      if (out.some((o) => o.k === 'eland' && o.to === a.sub && o.d > 0)) await creditBossBlow(this, a, m.r, now, targetLevelOf(a, 0));
+    }
     else {
       // EG-FULL: a member's other words - a Vestige picked, the company's word, a Cantrip, a purchase, a ping, a bequest,
       // forsaking, an Athenaeum's turn (net/eliteGates/egBrain.js egWord)
@@ -10774,10 +10789,12 @@ export class Room {
       const earned = raidEarned(led, now);
       const key = await this._receiptKeyOf();
       const nowS = Math.floor(now / 1000);
+      const mode = await eventKillsMode(this.env, now);
       led.rc = {};
       for (const [acct] of earned) {
         if (acct.startsWith('id:')) continue;
-        try { led.rc[acct] = await mintRaidReceipt({ w: led.key, s: acct, c: rand32(), y: led.ty }, key, { subtle: crypto.subtle, nowS }); }
+        const v = raidStrikeSeen(led, mode, acct) ? { v: 1 } : {};
+        try { led.rc[acct] = await mintRaidReceipt({ w: led.key, s: acct, c: rand32(), y: led.ty, ...v }, key, { subtle: crypto.subtle, nowS }); }
         catch (e) { console.warn('[raid] receipt refused', e?.message ?? e); }
       }
       led.cl = { at: now, top: raidTop(earned), n: earned.length };

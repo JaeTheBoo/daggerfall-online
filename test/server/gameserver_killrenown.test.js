@@ -50,7 +50,7 @@ test('a kill names the partymates who fought the foe, and each other seat that s
     { ci: cid.ci, k: 'kill', t: 7, l: 12, as: 1 },
   ]);
   assert.ok(got.every(ownEventValid), 'each one the home applies');
-  assert.deepEqual(got.map(killRenownOf), [{ l: 12, p: 2 }, { l: 12, p: 2 }, { l: 12, p: 1 }]);
+  assert.deepEqual(got.map(killRenownOf), [{ l: 12, p: 2, g: -1 }, { l: 12, p: 2, g: -1 }, { l: 12, p: 1, g: -1 }]);
 });
 
 test('a party past its most pays for its most, and a foe no seat struck tells nobody', () => {

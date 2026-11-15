@@ -70,6 +70,7 @@ import { askPace } from './homePace.js';
 import { skillsHeldBy, skillsSaid, relayedUses, renownKills } from './homeSkills.js';
 import { nightUses, boughtUses, saleUses, judgedCredit } from './homeSkills.js';
 import { bandageUsed, bandageUses } from './homeSkills.js';
+import { renownQuest } from './homeSkills.js';
 import { serviceUses } from './homeSkills.js';
 import { yardUses } from './homeSkills.js';
 import { lessonUnowed } from './homeSkills.js';
@@ -1942,6 +1943,8 @@ export class Character {
       const kills = [];
       /** @type {number[]} the party each of those kills paid for (killRenown.js) */
       const parties = [];
+      /** @type {number[]} the region each was earned in, where a war guild's seat counts it (killRenown.js) */
+      const regions = [];
       /** @type {number[]} the kinds of foe it killed, a quest's steps where its script names them (questBook.js) */
       const killed = [];
       /** @type {any} the last worn set a room judged, laid on the save once the batch is in */
@@ -1963,6 +1966,7 @@ export class Character {
           // a kill the seat struck no blow of pays no Renown, as its page counts it no kill (ownedFields.js)
           if (ev.k === 'kill' && ev.nb !== 1) kills.push(ev.l);
           if (ev.k === 'kill' && ev.nb !== 1) parties.push(killRenownOf(ev)?.p ?? 1);
+          if (ev.k === 'kill' && ev.nb !== 1) regions.push(killRenownOf(ev)?.g ?? -1);
           if (ev.k === 'kill' && ev.nb !== 1 && Number.isSafeInteger(ev.t)) killed.push(ev.t);
           // a death the server called costs the purse the home holds at once, and a raise it heard gives that back
           if (ev.k === 'death' || ev.k === 'raised') tolls.push(this._deathToll(h, o, ev.k, c));
@@ -1984,7 +1988,7 @@ export class Character {
       const ch = { ...(Object.keys(u).length ? { u } : {}), ...(c ? { c } : {}) };
       const told = Object.keys(ch).length ? this._change(o, ch) : null;
       const asked = !mark || mark[2] === 1 || Object.values(ownModesNow(this.env)).includes('measure');
-      renownKills((path, body) => vaultAsk(this.env, path, body), h, kills, parties);
+      renownKills((path, body) => vaultAsk(this.env, path, body), h, kills, parties, regions);
       const behind = Object.keys(o.at).some((source) => o.at[source] !== this.ownKept.at[source]);
       if (named || (asked && behind)) {
         await this._keepOwn();
@@ -2902,6 +2906,8 @@ export class Character {
         const stood = won ? await questStanding(this.env, h.id, h.save, won) : null;
         if (this.held !== h) return;
         if (stood) h.save = stood;
+        // a won quest's Renown, the server's where it holds every skill (homeSkills.js renownQuest)
+        if (m.ok === 1) renownQuest((path, body) => vaultAsk(this.env, path, body), h, take, this._fieldsOf(h).level);
         await kept(questEnded(book, m.s));
         return this._tellOne(ws, { t: 'quested', q, ok: true, n: book.n });
       }

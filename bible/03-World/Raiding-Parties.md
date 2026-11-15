@@ -36,12 +36,15 @@ board, the held map and in the streets of towns across Tamriel.
   `eventKills` (`11-Multiplayer/Staff-Events.md`) chooses who credits. Under `server` a death counts when the foe is
   of the party's own kind (`raidPartyKind`), by the Standard's every third where the kind is `defend`; it counts for
   its killer, and strikes the killer and each player the server saw strike it. A word says only who is here. Under
-  `log` the words credit and the kills are counted beside them.
+  `log` the words credit and the kills are counted beside them, with each player the server saw strike a raider
+  (`sk.s`). A receipt carries `v` where the server saw its account's part (`raidStrikeSeen`): every earner's under
+  `server`, those players' under `log`, nobody's under `page`.
 - **A kill before the ledger.** A kill told before any player's word from the town has made the raid's ledger is kept
   in the cell (`raidKeptFold`) and counted when the first word makes it; one kept longer than `RAID_KILLS_KEPT_MS` is
   no kill of the raid.
 - **Rewards.** The account service pays Renown for a receipt once a raid and account, at most 6 a game day
-  (`server-account/src/raids.js`, `src/net/raid/raidClaims.js`). The client rolls the town's thanks off the receipt's
+  (`server-account/src/raids.js`, `src/net/raid/raidClaims.js`). Where a realm character's Renown is the server's
+  (`OWN_MODE` `skills:server`), a receipt with no `v` pays no Renown; the rest of the claim stands. The client rolls the town's thanks off the receipt's
   seed (`src/systems/raidSpoils.js` `rollRaidSpoils`): gold by level, one known piece Magic or better, and a quarter of
   the time a piece of the party's own set (the knights' Broken Oath, the bandits' Thief-Taker's Garb, the orcs'
   Orcsbane Harness; `11-Multiplayer/Sigil-Sets.md`).

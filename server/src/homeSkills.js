@@ -11,6 +11,7 @@ import { HELD_NIGHT_MINUTES } from '../../src/net/realm/heldClock.js';
 import { SKILLS } from '../../src/systems/skills.js';
 import { BANDAGE_TEMPLATE } from '../../src/systems/roleplayRealismItems/rriRealism.js';
 import { stackKeyOf, giveVerdict } from '../../src/net/realm/pieceBook.js';
+import { questStepsDone } from '../../src/net/realm/questBook.js';
 
 /** The slots held set by the home's modes (ownedFields.js ownModesOf). Answers whether every slot is held. @param {Record<string, string>} modes */
 export function skillsHeldBy(modes) {
@@ -138,19 +139,47 @@ const ridOf = () => [...crypto.getRandomValues(new Uint8Array(8))].map((x) => x.
 /**
  * The levels of the foes the game server credited the character held with killing, told to the vault while every
  * skill slot is the server's: its Renown is then the server's too (server-account/src/renownServed.js). Each telling
- * keeps its own id, so one the vault took whose answer was lost is not credited again. One telling at a time. Each
- * kill names the party it paid for (`parties`, killRenown.js), a kill the seat fought but did not fell among them.
+ * keeps its own id, so one whose answer was lost is not credited again; one at a time. Each kill names the party it
+ * paid for (`parties`, a kill the seat fought but did not fell among them) and its region (`regions`, -1 for none).
  * @param {(path: string, body: unknown) => Promise<any>} ask the home's vaultAsk @param {any} h the character held
- * @param {number[]} levels @param {number[]} [parties] one for each level, 1 for a kill alone
+ * @param {number[]} levels @param {number[]} [parties] one for each level, 1 for a kill alone @param {number[]} [regions]
  */
-export function renownKills(ask, h, levels, parties = []) {
+export function renownKills(ask, h, levels, parties = [], regions = []) {
   if (!skillsAllHeld() || !h?.id || !h.lease) return;
-  const owed = killsOwed.get(h) ?? { q: /** @type {{ l: number[], p?: number[], rid: string }[]} */ ([]), busy: false };
-  killsOwed.set(h, owed);
+  const owed = owedOf(h);
   for (let at = 0; at < levels.length; at += VAULT_RENOWN_KILLS_MAX) {
     const p = levels.slice(at, at + VAULT_RENOWN_KILLS_MAX).map((_, j) => parties[at + j] ?? 1);
-    owed.q.push({ l: levels.slice(at, at + VAULT_RENOWN_KILLS_MAX), ...(p.some((n) => n > 1) ? { p } : {}), rid: ridOf() });
+    const g = levels.slice(at, at + VAULT_RENOWN_KILLS_MAX).map((_, j) => regions[at + j] ?? -1);
+    owed.q.push({ l: levels.slice(at, at + VAULT_RENOWN_KILLS_MAX), ...(p.some((n) => n > 1) ? { p } : {}), ...(g.some((r) => r >= 0) ? { g } : {}), rid: ridOf() });
   }
+  tellOwed(ask, h, owed);
+}
+
+/** The tellings the vault owes the character held, made the first time. @param {any} h */
+function owedOf(h) {
+  const owed = killsOwed.get(h) ?? { q: /** @type {{ l: number[], p?: number[], g?: number[], qs?: number[], rid: string }[]} */ ([]), busy: false };
+  killsOwed.set(h, owed);
+  return owed;
+}
+
+/**
+ * A quest the character held won (`take`, its take in the quest book), told to the vault while every skill slot is
+ * the server's: its Renown at the character's level `level`, as the page prices a quest done (renownQuestXp), and only
+ * for a take whose steps the server holds, seated where it is now (questStepsDone). Answers whether it was told.
+ * @param {(path: string, body: unknown) => Promise<any>} ask @param {any} h @param {any} take @param {unknown} level
+ */
+export function renownQuest(ask, h, take, level) {
+  if (!skillsAllHeld() || !h?.id || !h.lease || !take) return false;
+  if (!questStepsDone(take, '*', h.owned?.rooms ?? [])) return false;
+  const lv = Number.isSafeInteger(level) && /** @type {number} */ (level) >= 1 ? /** @type {number} */ (level) : 1;
+  const owed = owedOf(h);
+  owed.q.push({ l: [], qs: [lv], rid: ridOf() });
+  tellOwed(ask, h, owed);
+  return true;
+}
+
+/** The tellings owed, one at a time. @param {(path: string, body: unknown) => Promise<any>} ask @param {any} h @param {any} owed */
+function tellOwed(ask, h, owed) {
   if (owed.q.length > KILLS_OWED_MAX) owed.q.splice(0, owed.q.length - KILLS_OWED_MAX);
   if (owed.busy || !owed.q.length) return;
   owed.busy = true;

@@ -61,13 +61,18 @@ export function ownUsesOf(own, ev, nowMs) {
   const t = ownTallyOf(own);
   /** @type {Record<string, number>} */
   const u = {};
-  if (Array.isArray(ev.c)) {
-    const got = drawSwingCredits(t.swing, m, ev.c.length, SWING_PAIR_FLOOR_S, HOME_SWING_BANK);
-    for (const [s, lv] of ev.c.slice(0, got))
+  if (Array.isArray(ev.c) || Array.isArray(ev.x)) {
+    const got = Array.isArray(ev.c) ? drawSwingCredits(t.swing, m, ev.c.length, SWING_PAIR_FLOOR_S, HOME_SWING_BANK) : 0;
+    for (const [s, lv] of (ev.c ?? []).slice(0, got))
       for (const skill of s >= 0 ? [s, SWING_SKILLS.CriticalStrike] : [SWING_SKILLS.CriticalStrike]) {
         const n = weighed(own, t, skill, lv, m);
         if (n > 0) u[skill] = (u[skill] ?? 0) + n;
       }
+    // a cast's, a dodge's and a backstab's credits, each paced by the relay at its own rule (refereeCredit.js)
+    for (const [skill, lv] of ev.x ?? []) {
+      const n = weighed(own, t, skill, lv, m);
+      if (n > 0) u[skill] = (u[skill] ?? 0) + n;
+    }
     return u;
   }
   const sw = Number.isSafeInteger(ev.sw) ? ev.sw : 0;

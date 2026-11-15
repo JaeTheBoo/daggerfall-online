@@ -236,7 +236,9 @@ export class PlayBot {
     const w = this.cell || m.waterSurfaceY == null ? null : m.waterSurfaceY;
     const a = this.free || this.anchor ? { a: m._acc ?? 0 } : {};
     const o = this.anchor && this.turn ? { o: this.turn } : {};
-    this._say({ t: 'in', f: this.frames, j: this.jumps, p: this.at(), w, free: this.free, anchor: this.anchor, ...a, ...o, ...(this.fixN ? { n: this.fixN } : {}) }, now);
+    // a bot that sheathes its weapon says so, as a page does for a language check (gsWire.js `h`)
+    const h = this.sheathed === true ? { h: 1 } : {};
+    this._say({ t: 'in', f: this.frames, j: this.jumps, p: this.at(), w, free: this.free, anchor: this.anchor, ...a, ...o, ...h, ...(this.fixN ? { n: this.fixN } : {}) }, now);
     this.frames = [];
     this.jumps = [];
     this.free = false;

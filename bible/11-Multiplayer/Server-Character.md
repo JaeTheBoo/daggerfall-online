@@ -141,12 +141,14 @@ attempt, and an unseen cupboard theft. The windows act out the answer (`src/syst
 the basket while it waits, so a window shut meanwhile still moves it: into the pack unseen, back on the shelf
 caught or with no answer.
 
-**What the server does not see yet.** Under `skills:server` a use only the page sees still counts nothing. Those are
-a cargo's trade (Mercantile), and a page's own foe, the city watch: its blows, dodges and talk. The hour of a
-collapse from exhaustion trains no Medical. In a room the relay runs (a duel, a siege, the arena, a gate, a raid's
-boss) the referees credit a weapon's blow and its Critical Strike, and no cast, dodge or backstab. So is every use
-outside a room the game server runs, where no `deed` frame goes. `skills:measure` logs where the page's count and the
-server's part, and keeps the page's.
+**What the server does not see yet.** Under `skills:server` a use only the page sees counts nothing. The hour of a
+collapse from exhaustion trains no Medical: the server keeps no record of a collapse. A plain watchman is a held foe,
+so his blows, a dodge of his and his first meeting (`tg`) are the server's. One met before his page hears that hold,
+or one the server refused, stays the page's. In a duel, the Wild Zone and the arena the referees credit a weapon's
+blow and its Critical Strike alone. A gate's and a breach's blows on a player are judged on the player's machine and
+earn no Dodging. So is every use outside a room the game server runs. A cargo's trade at an exchange trains no
+Mercantile on the page either. `skills:measure` logs where the page's count and the server's part, and keeps the
+page's.
 
 **Renown.** Under `skills:server` the home also tells the vault, under the checkout it holds, each kill the game
 server credited its character with: the foe's level and the party it paid for, `p` (`renownKills`,
@@ -155,8 +157,21 @@ server credited its character with: the foe's level and the party it paid for, `
 partymate the relay names who struck the foe then (`partyOfKill`). The account service, when its own `OWN_MODE` says
 `skills:server`, prices each kill with `renownKillXp` and `renownPartyXp` against its track's Renown, with no report's
 or hour's bound. The cap and the telling's id stand (`server-account/src/renownServed.js`). The page's
-`/v1/renown/xp` then credits nothing and answers the track as it stands (`served`). Both settings must say it. A
-quest and a war guild's share earn nothing yet.
+`/v1/renown/xp` then credits nothing and answers the track as it stands (`served`). Both settings must say it.
+
+**A quest's Renown.** A quest won (`quest { k: 'end', ok: 1 }`) whose steps the game server saw
+(`questStepsSeen`) is told to the vault with the character's level (`qs`, `renownQuest`). The account service prices
+it as the page prices a quest done (`renownQuestXp`). A quest never taken, one ended before its steps were seen, and
+an end told again pay nothing: the end closes the take. A quest's guild regard is the judge's where the server holds
+the guilds (`questStanding`); any other faction a quest moves is still the page's word.
+
+**Raids, serpents and the war guild.** Each kill names the region its room stands in, `rg`
+(`game-server/src/killRegion.js`): a cell's by the map at its middle, a place's by its row or its key. The home tells
+the vault each kill's region (`g`), and the account service keeps the Renown it credited there for the character's
+war guild, where that guild pledged a seat in the region (`creditRenown`). A raid's Renown is paid on its receipt.
+Under `skills:server` a realm character is paid it only where the receipt carries `v`: the game server saw that
+account strike one of the raid's party (`raidStrikeSeen`). So it needs `eventKills` at `log` or `server`; under
+`page` no raid pays Renown. A serpent's receipt is the relay's own record of its fight, and pays as before.
 
 **Numbered changes.** What the home does to a server slot goes to the page as a numbered change: `own { n, u }` for
 uses the game server saw, `own { n, d }` for a shift (`src/net/realm/homeChange.js`). The page applies each once and
@@ -795,7 +810,7 @@ uses its referees counted, and the pupil state it verified.
 | --- | --- | --- |
 | `loot { gold }` or `loot { item }` | at once | each take the room grants (`lootEventOf`) |
 | `use { u, w, n, m, sw }` | at most once a second for a seat, and when it leaves | the skill uses below: `u` the count for each skill, `w` the value and mastery it was weighed at, `n` the seat's nonce, `m` the time it went, and `sw` the swings that counted |
-| `use { u, r, m, c }` | from the relay, `REFEREE_SEND_MS` after a believed blow | the blows the relay's referees believed, marked `r` 1: `c` each blow's weapon skill and its target's level (The relay's referees) |
+| `use { u, r, m, c, x }` | from the relay, `REFEREE_SEND_MS` after a believed blow | the blows the relay's referees believed, marked `r` 1: `c` each blow's weapon skill and its target's level, `x` each cast's, dodge's and backstab's skill and level (The relay's referees) |
 | `join { n }` | once, when the seat stands on its record | the seat of nonce `n` plays the character |
 | `leave { n }` | when a seat that joined leaves, after its last uses | that seat plays it no more |
 | `pupil { pl, ml }` | from the relay, when it answers the game server's ask for the seat with a state the home did not take last | the seat's owed level and its mentor's, 0 for none (Mentor mode) |
@@ -913,7 +928,16 @@ in a duel, a siege, the Wild Zone, the arena and the dragon's fight (`server/src
 credit from one bucket a striker across all its targets, refilled at a pair's floor when its look holds a weapon in
 each hand or none. A room gathers the credits by character, each with its target's level, and hands them to each home
 once a `REFEREE_SEND_MS`, marked `r` 1. The home weighs each credit as the page's `skillUseGain` does: whole below
-100, and past 100 by its target's level against the copy's value and mastery. A spell earns none.
+100, and past 100 by its target's level against the copy's value and mastery.
+
+**Casts, dodges and backstabs at the relay.** In the rooms no game server seats, a siege's, a gate's and a breach's,
+the referees credit more, sent beside the swings as `x` (`REFEREE_SKILLS`). A believed damaging cast earns
+Destruction and a believed heal Restoration, as a damage or a heal effect's school counts on the page. They come
+through one bucket a striker at the game server's cast pace (`creditCast`). A siege's own fighter whose blow lands on
+a player earns that player Dodging (`creditDodge`). A melee blow on the Warden's back earns Backstabbing by the page's
+eight-way rule (`backTurned`). A blow on the Warden or on a breach's bodies counts the lead hand's weapon, as the
+dragon's does (`creditBossBlow`). A duel, the Wild Zone and the arena credit no cast; the dragon's cell is the game
+server's, which counts a cast there itself.
 
 **A referee's miss.** A swing that connected and missed earns as a hit does: the page sends it as a blow of 0, which
 the referee judges on the same rate, reach and bucket. A swing that met no one earns nothing, as on the page. In the
@@ -1813,14 +1837,14 @@ so the group stays off.
   offered as the hall's window offers it. Its four days pass on the page's own clock. The held clock counts one
   session's three hours, so the twelve-hour gate opens as after any session.
 - **A temple trains for any divine.** A temple's building names a child faction of its divine, so the judge takes
-  any divine's key at a temple. A hall the game's files cannot name, such as a pack-laid interior, takes the page's
-  word for its hall.
+  any divine's key at a temple. A building the game's files give no type, such as a pack-laid interior, is no hall:
+  a session there trains nothing (`untypedSeat`).
 - **A building the game's files do not name takes the page's word.** Online the town packs lay out most towns, and
-  the judge reads no pack layout and no building past the Bay. There a room, a donation, a named summoning, a session
-  and a spell take the page's word for the building. A classic block gives the type alone: a named building's guild
-  and quality are the town's draw, which the judge does not make. So a summoning at any guild hall or temple names
-  its summoner, and a room is priced at the page's `q`. The judge reads the page's layouts when places move to the
-  server (phase 5).
+  the judge reads no pack layout and no building past the Bay. There a room, a donation, a named summoning and a spell
+  take the page's word for the building, and a session is refused. A classic block gives the type alone: a named
+  building's guild and quality are the town's draw, which the judge does not make. So a summoning at any guild hall
+  or temple names its summoner, and a room is priced at the page's `q`. The judge reads the page's layouts when
+  places move to the server (phase 5).
 - **A summoning reads a clear sky.** The judge's thread reads no weather yet, and the page's own run reads none
   either, so a prince who favours rain or thunder answers as under a clear sky.
 - **A pupil outside a served room** is vouched for by the relay room its page names. That room is the bound, so a
