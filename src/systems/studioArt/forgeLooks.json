@@ -35444,41 +35444,41 @@
      },
      "twinguard": {
       "cell": [
-       67,
+       69,
        116
       ],
       "frames": 1,
       "root": [
-       33,
+       34,
        113
       ]
      },
      "twinmarch": {
       "cell": [
-       71,
+       69,
        119
       ],
       "frames": 4,
       "root": [
-       36,
+       34,
        114
       ]
      },
      "twinslash": {
       "cell": [
-       84,
+       74,
        117
       ],
       "frames": 6,
       "root": [
-       43,
+       36,
        113
       ]
      },
      "vault": {
       "cell": [
        105,
-       113
+       115
       ],
       "frames": 4,
       "root": [
@@ -35488,7 +35488,7 @@
      },
      "walk": {
       "cell": [
-       80,
+       78,
        117
       ],
       "frames": 4,
@@ -146993,19 +146993,6 @@
       "root": [
        32,
        112
-      ]
-     }
-    },
-    "casual_cloak_short_skirted": {
-     "climb": {
-      "cell": [
-       62,
-       140
-      ],
-      "frames": 4,
-      "root": [
-       30,
-       138
       ]
      }
     },
