@@ -24729,9 +24729,11 @@
   "a3f4fbd6d31d": [
    "boots_knights",
    "bow_long_adamantium",
+   "casual_pants",
    "face_khajiit",
    "hair_tied_cloaked",
    "helm_chain",
+   "short_skirt_plated",
    "slung_shield_buckler_daedric"
   ],
   "ff0ce5f749a3": [
@@ -24796,7 +24798,6 @@
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
-   "casual_pants",
    "challenger_straps",
    "champion_straps",
    "coif",
@@ -25043,7 +25044,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -25129,9 +25129,11 @@
  "walk_staff": {
   "3fd93f1d2e62": [
    "boots_knights",
+   "casual_pants",
    "face_khajiit",
    "hair_tied_cloaked",
-   "helm_chain"
+   "helm_chain",
+   "short_skirt_plated"
   ],
   "63302d6fd213": [
    "anticlere_surcoat",
@@ -25176,7 +25178,6 @@
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
-   "casual_pants",
    "challenger_straps",
    "champion_straps",
    "coif",
@@ -25385,7 +25386,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -25438,11 +25438,13 @@
  "warcry": {
   "0ab63d1e110b": [
    "boots_knights",
+   "casual_pants",
    "dagger_elven",
    "face_khajiit",
    "hair_tied_cloaked",
    "helm_chain",
    "scabbard_dagger_daedric_l",
+   "short_skirt_plated",
    "thunderlock"
   ],
   "39c1917ff8dc": [
@@ -25499,7 +25501,6 @@
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
-   "casual_pants",
    "challenger_straps",
    "champion_straps",
    "coif",
@@ -25775,7 +25776,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -25911,7 +25911,6 @@
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
-   "casual_pants",
    "challenger_straps",
    "champion_straps",
    "coif",
@@ -26127,7 +26126,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -26168,18 +26166,22 @@
   "b763902ca1ec": [
    "boots_knights",
    "bow_long_adamantium",
+   "casual_pants",
    "face_khajiit",
    "hair_tied_cloaked",
-   "helm_chain"
+   "helm_chain",
+   "short_skirt_plated"
   ]
  },
  "xbowrun": {
   "6a030c12be43": [
    "boots_knights",
+   "casual_pants",
    "face_khajiit",
    "hair_tied_cloaked",
    "helm_chain",
    "sheath_pistolet_gilded",
+   "short_skirt_plated",
    "slung_shield_buckler_daedric"
   ],
   "6b9e8aff8e6a": [
@@ -26225,7 +26227,6 @@
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
-   "casual_pants",
    "challenger_straps",
    "champion_straps",
    "coif",
@@ -26517,7 +26518,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
