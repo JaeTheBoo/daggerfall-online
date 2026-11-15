@@ -1100,9 +1100,8 @@ claim book in memory, with no judge and no save sent. It answers `gained`, one a
 a set time on the held clock, or for good. Every gain together stays under a ceiling for an hour of held play
 (`hourCeiling`), which drains as the clock runs. A claim over a cap or the ceiling is paid short. A claim asked again
 by its id pays nothing more. A `lone` kind is its own key, whatever the page names. Starting gold (`start`) caps at
-nothing: a character is made on a page with no home (`realmnew`), and creation's purse, its biography's and its kit's
-are in the first save the vault takes under the first save's law. A home holds that purse from its checkout, so a start
-asked of a home has no cause. Gold from a source nobody named (`misc`: the console's and the probes' door) caps at
+nothing: creation's purse is in the first save the vault takes (`realmnew`), so a start asked of a home has no cause.
+Gold from a source nobody named (`misc`: the console's and the probes' door) caps at
 nothing too, so it is paid only where the home watches.
 
 **Load gifts** (`src/net/realm/giftBook.js`, `server/src/homeGifts.js`). A save from before a gift (the wallet, the
@@ -1617,6 +1616,7 @@ another building (`b`) or a dungeon (`d`) sat in since, and a quest piece packed
 (`st`), with the kills told since (`kt`, one kill is one take's) and the seats (`tr`, `sb`, `sd`). A step the server
 cannot see, such as a clock, a foe only hurt, or a `not`, asks nothing. Under `log` gold asked before its steps
 pays and counts `log-quest-steps`.
+A mate's kill the game server saw the character stand beside (`beside`) is a kill of the take's too.
 
 **Gold asked early** (`questKept.js`, `server/src/homeQuestGold.js`). Under `on` gold asked before its steps are held
 answers `kept`, and the page takes its count off and asks nothing again. The home keeps the claim on its take (`kc`:
@@ -1625,6 +1625,13 @@ gold the take still holds. The moment the steps are held (a kill the game server
 home pays the claim through the claim book, as the page's own ask, and tells the coin as a numbered change. There is
 no wait and no count of asks. A take that ends lets its claims go, and a claim asked again by its id answers
 `again`.
+
+**A piece packed early** (`questKeptPieces.js`, `server/src/homeQuestPieces.js`). Under `on` a quest's piece packed
+before its steps are held is answered an id at once, and the page asks nothing again. The home keeps the piece on
+its take (`kq`) only where its print is the one the judge minted, once a symbol, so a second ask gets the same id.
+The save holds none of it yet. The moment the steps are held, before any gold kept, the home spends it from the take,
+lays it in the save under that id, and tells it as a numbered change (`a`) that the page places over its own copy,
+or in its pack. A take that ends lets its pieces go. A stacking piece still answers `wait` until its steps.
 
 **What is not the home's yet.** A step no fact shows is the page's word; so are the questor's faction, the faction's
 power and the region's prices, within the game's bounds. A questline's ending gear, standing and legal reputation

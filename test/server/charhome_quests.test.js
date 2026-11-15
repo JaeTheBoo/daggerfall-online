@@ -54,11 +54,13 @@ test('quests at the home: gold is paid out of the take once, a piece is proved b
   const key = questKeyOf('M0B00Y16', 0, '_gold_');
   const purse = () => H.home._goldHeld(H.home.held);
   const had = purse();
-  // the giant not yet dead: its reward is kept on the take, and the piece it carries waits
+  // the giant not yet dead: its reward is kept on the take, and so is the piece it carries, under the id answered
   await H.send(gain(9, [{ i: id(1), k: 'quest', key, c: gold._gold_ }]));
   assert.deepEqual(H.ws.last('gained').rs.map((r) => [r.c, r.why]), [[0, 'kept']]);
   await H.send({ t: 'pack', q: 19, as: [{ i: id(6), k: 'quest', it: items._magic_ }] });
-  assert.equal(H.ws.last('packed').rs[0].no, 'wait');
+  const proved = H.ws.last('packed').rs[0];
+  assert.ok(proved.uid && !proved.no && !proved.why, JSON.stringify(proved));
+  assert.ok(questBookHeld(H.home.held).t[0].p, 'kept, not yet proved');
   // the game server tells its kill: the script's own foe, and the kept reward is paid with it
   await H.home._events('f'.repeat(16), [{ s: 1, ci: H.a.character, k: 'kill', t: 16, l: 9 }]);
   assert.equal(purse(), had + gold._gold_);
@@ -75,10 +77,8 @@ test('quests at the home: gold is paid out of the take once, a piece is proved b
   await H.send(gain(12, [{ i: id(4), k: 'quest', c: 400 }, { i: id(5), k: 'quest', key: questKeyOf('S0000008', 0, 'totemReward1'), c: 25_000 }]));
   assert.deepEqual(H.ws.last('gained').rs.map((r) => r.c), [0, 0]);
   assert.equal(purse(), had + gold._gold_ + more);
-  // the piece, as the page's pack watch tells it: the judge's own, proved and given an id
-  await H.send({ t: 'pack', q: 20, as: [{ i: id(6), k: 'quest', it: items._magic_ }] });
-  const proved = H.ws.last('packed').rs[0];
-  assert.ok(proved.uid && !proved.no && !proved.why, JSON.stringify(proved));
+  // the piece, laid with the kill: the judge's own, proved under the id it was answered
+  assert.ok(JSON.parse(H.home.held.save).items.some((/** @type {any} */ it) => it.uid === proved.uid));
   assert.equal(questBookHeld(H.home.held).t[0].p, undefined, 'the take holds it no more');
   // a second one under the same key, and one that is not the judge's piece, are the page's word alone
   await H.send({ t: 'pack', q: 21, as: [{ i: id(7), k: 'quest', it: { ...items._magic_, uid: undefined } }, { i: id(8), k: 'quest', it: { ...items._magic_, value: 999_999, questKey: questKeyOf('M0B00Y16', 0, '_magic_') } }] });

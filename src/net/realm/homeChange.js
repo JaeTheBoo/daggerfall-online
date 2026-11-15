@@ -58,6 +58,7 @@ const idOk = (/** @type {unknown} */ u) => typeof u === 'string' && /^[0-9a-f]{1
 export function changeValid(ch) {
   if (!record(ch) || !whole(ch.n) || ch.n < 1) return false;
   if (
+    ch.a === undefined &&
     ch.u === undefined &&
     ch.d === undefined &&
     ch.c === undefined &&
@@ -67,6 +68,8 @@ export function changeValid(ch) {
   )
     return false;
   return (
+    // pieces the home laid on its own word (questKeptPieces.js piecesLaidIn)
+    (ch.a === undefined || piecesPart(ch.a, (it) => record(it) && idOk(it.uid))) &&
     (ch.x === undefined || piecesPart(ch.x, idOk)) &&
     (ch.b === undefined || piecesPart(ch.b, (it) => record(it) && idOk(it.uid))) &&
     (ch.u === undefined || usesValid(ch.u)) &&

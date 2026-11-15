@@ -71,7 +71,8 @@ test('quests, claims on: taken over and over, asked half again and ended with no
     await killed(0);
     assert.deepEqual([(await claim(n, Math.ceil(gold * 1.5))).c, (await claim(n, gold)).why], [0, 'kept']);
     await H.send({ t: 'pack', q: 80 + k, as: [{ i: U(80 + k), k: 'quest', it: magic }] });
-    assert.equal(H.ws.last('packed').rs[0].no, 'wait');
+    // packed before its steps, the piece is kept on the take (claims_questpieces.test.js), and goes with it
+    assert.match(H.ws.last('packed').rs[0].uid, /^[0-9a-f]{16}$/);
     assert.equal((await end()).ok, true);
     // once it is over, its gold is none of the home's to pay, whatever comes after
     await killed(GIANT);
@@ -191,6 +192,18 @@ test('quests, claims on: gold asked before its quest piece is packed is paid as 
   await H.send({ t: 'pack', q: 3, as: [{ i: U(3), k: 'quest', it: took.items._ingredient_ }] });
   assert.match(H.ws.last('packed').rs[0].uid, /^[0-9a-f]{16}$/);
   assert.equal(H.home._goldHeld(H.home.held), 100 + gold);
+  assert.equal(toldCoin(H.ws), gold);
+});
+
+test('quests, claims on: a mate slays the giant while the questor stands beside it: the kept gold is paid; a mate\'s kill of another kind pays nothing (mutants: beside not counted)', async () => {
+  const { H, take, claim, purse } = await stood();
+  const beside = (/** @type {number} */ t, /** @type {number} */ s) => H.home._events(FEED, [{ s, ci: H.a.character, k: 'beside', t, l: 9 }]);
+  const { n, gold } = await take();
+  assert.equal((await claim(n, gold)).why, 'kept');
+  await beside(0, 1);
+  assert.equal(purse(), 100, 'another kind is no step of it');
+  await beside(GIANT, 2);
+  assert.equal(purse(), 100 + gold);
   assert.equal(toldCoin(H.ws), gold);
 });
 
