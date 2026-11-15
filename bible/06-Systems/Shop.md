@@ -9,7 +9,7 @@ accounts and no shop.
 ## How it works
 
 **The window** (`src/ui/enhanced/enhancedShop.js`). Top to bottom: the title; the disclaimer, before any ware, in a
-gold frame ("All proceeds go to the costs of developing DFO Online." and "Every item is cosmetic. It gives no power in
+gold frame ("All proceeds go to the costs of developing Daggerfall Online." and "Every item is cosmetic. It gives no power in
 the game."); a tab a category; a panel a ware; the account's line; and the foot (Stripe takes payment, no card details
 reach the game, the Terms of Service). A panel shows the ware live: a title on its plate over the player's name, a glyph
 moving, an aura on a stand-in figure drawn by the game's own aura pass (`src/render/auraPreview.js`). The press is Buy,

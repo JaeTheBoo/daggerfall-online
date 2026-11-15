@@ -4,7 +4,7 @@ The constitution of the project. Changes to this page need Mac's explicit approv
 
 ## Scope: our own game, DFU the reference (SCOPE1)
 
-DFO Online is its own game (Mac). Parity with Daggerfall Unity is not the goal, and a difference from DFU is not a
+Daggerfall Online is its own game (Mac). Parity with Daggerfall Unity is not the goal, and a difference from DFU is not a
 defect in itself. DFU stays the reference:
 
 - **Look there first.** Before building a system DFU has, read DFU's version and grep the tree for its name and its
@@ -64,7 +64,7 @@ byte-exact. Structure may be simpler; behaviour may not change unless the change
   `.gitignore` cannot recognise a PNG of the same art. Probe galleries are generated locally and gitignored.
   **THE ONE EXCEPTION - VANILLA ENHANCED (Mac: "Approved and yes", "Put it in the codebase").** carademono's repaints of Daggerfall's textures (the Base, Masked Roads, and Snowless Swamps and Jungles) ship under `public/art/vanilla-enhanced/`, written byte for byte by `tools/vanillaEnhancedVendor.mjs` from the mod's repository at a pinned commit. On by default (Mac); Classic is one choice away on the Texture Overhaul card. The exception covers that directory only.
   **THE SECOND EXCEPTION - THE DESERT'S AND THE WINTER'S GROUND (Mac: "We have permission to use and implement everything into the codebase. These should be on by default").** Sands of the Alik'r (TEXTURE.002) ships under `public/art/sands-of-the-alikr/`; demifiend000's Snowfall winter records (TEXTURE.103, .303, .403) ship under `public/art/snowfall/`. `tools/environmentModsExtract.mjs` writes both. On by default, each a switch of its own. Those two directories only.
-  **THE THIRD EXCEPTION - LAYERED GEARING (the owner: "Approve as an exception", credited to DFO).** The armour strips, cloak layer and hood fixes follow Daggerfall's class sprites and enemy frames. They ship under `vendor/layered-armor/`, listed with each file's sha256 by `tools/layered-armor/listing.mjs`. On by default (the owner); the profile's Skin card turns it off. That directory only.
+  **THE THIRD EXCEPTION - LAYERED GEARING (the owner: "Approve as an exception", credited to Daggerfall Online).** The armour strips, cloak layer and hood fixes follow Daggerfall's class sprites and enemy frames. They ship under `vendor/layered-armor/`, listed with each file's sha256 by `tools/layered-armor/listing.mjs`. On by default; the profile's Skin card turns it off. That directory only.
   **THE FOURTH EXCEPTION - THE ENEMIES' AND THE CLASS SKINS' REPAINTED SPRITES (Mac: "Approve 3rd exception", "Yes, cover all of them").** Daggerfall Enemy Expansion's repaints ship under `public/art/daggerfall-enemy-expansion-repainted/`; the class skins stay under `vendor/class-skins/Textures/`. `tools/dexExtract.mjs` refuses any picture that is a TEXTURE record exactly (those are rebuilt from the player's files by `src/formats/derivedTexture.js`) or follows a record's outline outside these directories. Those two directories only.
   `test/tooling/doctrine.test.js` holds every row in each directory to its own exception's mark, so a new pack needs
   its own approval written here.

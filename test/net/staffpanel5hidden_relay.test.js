@@ -1,4 +1,4 @@
-// STAFF-PANEL5-HIDDEN (2026-10-22; design doc "DFO Staff Panel: design", Invisible follow): THE
+// STAFF-PANEL5-HIDDEN (2026-10-22; design doc "Daggerfall Online Staff Panel: design", Invisible follow): THE
 // RELAY'S HALF, OVER THE REAL ROOM (test/fakeRoom.mjs - a real signed token at a real hello, the hub's shards real Rooms on
 // fake objects). The design's own acceptance: a second game and a raw socket that logs every frame stand in the same room,
 // region and hub as a hidden staff socket and receive NOTHING that names it or comes from it, while the staff socket still

@@ -2430,7 +2430,7 @@ ${badgeCss()}
 /* INTRO2: one supplied wordmark, at its natural aspect ratio. BR4: it
    carries its own alpha, so it draws with no blend mode - screen would
    erase its black outlines and the ONLINE lettering. */
-/* BR5: the DFO mark is 526 x 322 (1.63:1) and painted to its edges, where
+/* BR5: the Daggerfall Online mark is 526 x 322 (1.63:1) and painted to its edges, where
    BR4's was 2.48:1 with its last 81 of 850 rows empty. Each box keeps the
    HEIGHT it had, so nothing above or below it moves: the door's old mark
    stood 540 x 769/2112 tall, and the same height at the new ratio is
@@ -2443,7 +2443,7 @@ ${badgeCss()}
 .brand-logo { display: block; width: 100%; height: auto; object-fit: contain;
   image-rendering: auto; transform: translateX(-10%); }   /* LOGO-CENTRE: the letters on the centre line (brandMark.js) */
 /* BR5: the masthead's mark spent 769/2112 of the column's width in height
-   (BR4's file less its empty rows); the DFO mark spends the same height at
+   (BR4's file less its empty rows); the Daggerfall Online mark spends the same height at
    769/2112 x 526/322 = 59.5% of the width, centred. No margin pulls
    anything up any more - the file has no empty rows. BR6: the dragon
    mark's 1.19:1 spends that height at 769/2112 x 1232/1034 = 43.4%. */
@@ -2527,7 +2527,7 @@ ${badgeCss()}
 .px-home.px-title .px-menu:not([data-level="top"]) .px-pagehead,
 .px-home.px-title .px-menu:not([data-level="top"]) .px-pagenote { flex: 0 0 100%; margin: 0; }
 /* the offline level's word and line stand bare on the map, among its own names - a glow of the night under them (Plus's
-   alone: DFO Grimoire writes them on its page) */
+   alone: Daggerfall Online Grimoire writes them on its page) */
 :root:not([data-plus-dress="grimoire"]) .px-home.px-title .px-menu:not([data-level="top"]) .px-pagehead,
 :root:not([data-plus-dress="grimoire"]) .px-home.px-title .px-menu:not([data-level="top"]) .px-pagenote { text-shadow: 1px 1px 0 #000, 0 0 6px #000, 0 0 14px #000; }
 .px-home.px-title .px-menu .doorbtn.door-back { margin-top: 0; min-height: 50px; font-size: 15px; }

@@ -56,16 +56,18 @@ test('TUT1: the catalogue - unique ids, real groups (each one used), the tour\'s
   assert.ok(TUTORIALS.length >= 60, `comprehensive: ${TUTORIALS.length} pages`);
 });
 
-test('TUT1: the game is DFO - no page names the old game, its capital or DFU, and the welcome says DFO', () => {
+test('TUT1: the game is Daggerfall Online - no page names the old game, its capital or DFU, and the welcome says Daggerfall Online', () => {
+  // The product's own name is the one place the word may stand.
+  const ours = (s) => s.replace(/Daggerfall Online/g, '');
   for (const t of TUTORIALS) {
-    assert.doesNotMatch(textOf(t), /daggerfall|\bDFU\b|unity/i, `${t.id} names the old game`);
+    assert.doesNotMatch(ours(textOf(t)), /daggerfall|\bDFU\b|\bDFO\b|unity/i, `${t.id} names the old game`);
   }
-  for (const g of TUTORIAL_GROUPS) assert.doesNotMatch(g.title, /daggerfall/i);
-  assert.match(tutorialById('welcome').title, /\bDFO\b/);
+  for (const g of TUTORIAL_GROUPS) assert.doesNotMatch(ours(g.title), /daggerfall/i);
+  assert.match(tutorialById('welcome').title, /\bDaggerfall Online\b/);
   // and the rows a popup shows carry no more than the page does
   for (const t of TUTORIALS) {
     const rows = tutorialRows(t, { keyName: () => 'K' }).map((r) => (typeof r === 'string' ? r : r.text)).join('\n');
-    assert.doesNotMatch(rows, /daggerfall/i);
+    assert.doesNotMatch(ours(rows), /daggerfall/i);
   }
 });
 
@@ -119,7 +121,7 @@ test('TUT1: the popup\'s rows - the title first (centred, its own face), the wor
   assert.equal(rows.at(-1), 'don\'t need.', 'the last row is the page\'s own last words - no foot (TUT1 audit), and no word alone on it');
   assert.ok(rows.every((r, i) => i === 0 || typeof r === 'string'), 'only the title is a record');
   assert.match(tutorialById('welcome').body.join(' '), /Menu > Tutorials/, 'the welcome page says where every page is read again');
-  assert.equal(tutorialRows(tutorialById('welcome'), { page: 2, pages: 5 })[0].text, 'Welcome to DFO  (2 of 5)');
+  assert.equal(tutorialRows(tutorialById('welcome'), { page: 2, pages: 5 })[0].text, 'Welcome to Daggerfall Online  (2 of 5)');
   // points are dashed, their second lines indented
   const pts = tutorialRows(tutorialById('combat'), { keyName: () => 'K' }).filter((r) => typeof r === 'string' && /^(- | {2})/.test(r));
   assert.ok(pts[0].startsWith('- ') && pts.some((r) => r.startsWith('  ')));
@@ -401,7 +403,7 @@ test('TUT1: the welcome tour is ONE box of its unread pages, numbered, first in 
   assert.equal(startTutorialTour(), false, 'once');
   r.advance(SHOW_DELAY_MS);
   const box = r.mounted[0];
-  assert.equal(box.lines[0].text, 'Welcome to DFO  (1 of 4)', 'the tour goes before the combat page, without the page already read');
+  assert.equal(box.lines[0].text, 'Welcome to Daggerfall Online  (1 of 4)', 'the tour goes before the combat page, without the page already read');
   for (let i = 0; i < 3; i++) { r.read(box); assert.equal(box.done, false); }
   assert.match(box.lines[0].text, /\(4 of 4\)$/);
   assert.equal(isTutorialSeen('welcome'), false);

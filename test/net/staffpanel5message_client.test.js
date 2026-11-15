@@ -1,4 +1,4 @@
-// STAFF-PANEL5-MESSAGE (2026-10-22, chief, 04:14Z: a message in the middle of one player's screen; design doc "DFO Staff
+// STAFF-PANEL5-MESSAGE (2026-10-22, chief, 04:14Z: a message in the middle of one player's screen; design doc "Daggerfall Online Staff
 // Panel: design", Message on screen) - THE RELAY'S AND THE GAME'S HALVES: the order of its own kind ('smsg'), the hub's
 // nudge to one account's own sockets and its count back through the door (server/src/staffMessage.js), the hello's `sm`
 // (a build that shows the box), the session's frame arm, the box (ui/staffMessageBox.js) and the game's half

@@ -1,4 +1,4 @@
-// STAFF-VIEW1 (2026-10-23; design doc "DFO Staff Panel: design", In game: the staff view) -
+// STAFF-VIEW1 (2026-10-23; design doc "Daggerfall Online Staff Panel: design", In game: the staff view) -
 // THE STAFF TAGS, driven headless: scenes/staffViewHost.js over a fake follow (the page's, scenes/staffFollowHost.js
 // staffFollowOnPage's shape) and ui/staffTags.js over a fake document of this file's own - test/net/name1_bubbles.test.js's
 // shape, COPIED rather than shared, with the same write counter, because "one element per player, moved and never

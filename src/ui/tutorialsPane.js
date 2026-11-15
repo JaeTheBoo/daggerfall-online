@@ -37,7 +37,7 @@ const el = (t, cls, txt) => {
 // THE PANE'S OWN DRESS: the journal's classes are the window's, but the book is long - seventy pages - so the rail and
 // the page each scroll inside a pane of fixed height (the window's whole body at pause, the screen less the shell's
 // heading at the front door), and the page never scrolls away under the rail.
-export const TUTORIALS_STYLE_ID = 'dfo-tutorials-pane-style';
+export const TUTORIALS_STYLE_ID = 'daggerfall-online-tutorials-pane-style';
 const TUTORIALS_CSS = `
 .tut-pane { height: min(calc(100dvh - 200px), 780px); min-height: 320px; }
 .px-body > .tut-pane { height: 100%; min-height: 0; }

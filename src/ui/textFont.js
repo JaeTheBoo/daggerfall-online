@@ -1,7 +1,7 @@
 // TEXT-FONT (2026-10-11). A player: "A Sans font, a Monospace font and a Dyslexic compatible font would be nice. But
 // allowing selection from system fonts would be most ideal".
 //
-// THE WORDS. The enhanced skin (Enhanced Plus, and DFO Grimoire over it) writes every word in its own game face - the
+// THE WORDS. The enhanced skin (Enhanced Plus, and Daggerfall Online Grimoire over it) writes every word in its own game face - the
 // pixel stack, or the pack's Alagard. The player may write them instead in a plain sans, a monospace, OpenDyslexic
 // (shipped under public/fonts/opendyslexic/, SIL OFL - it is fetched only when chosen), or any font installed on
 // their own machine, named or picked from the list the browser gives (the Local Font Access API, where there is one).
@@ -11,7 +11,7 @@
 import { getPref, setPref } from '../systems/uiPrefs.js';
 import { APP_ROOT } from '../systems/appRoot.js';
 
-export const TEXT_FONT_STYLE_ID = 'dfo-text-font';
+export const TEXT_FONT_STYLE_ID = 'daggerfall-online-text-font';
 export const TEXT_FONTS = Object.freeze({
   game: 'Game',
   sans: 'Sans',
@@ -63,8 +63,8 @@ export function textFontCss(id = textFont(), system = textFontSystem()) {
 `;
   }
   if (words) {
-    css += `:root { --dfo-text-font: ${words}; }
-body, body *:not(:is(${keep})) { font-family: var(--dfo-text-font) !important; -webkit-font-smoothing: auto !important; font-synthesis: weight style !important; }
+    css += `:root { --daggerfall-online-text-font: ${words}; }
+body, body *:not(:is(${keep})) { font-family: var(--daggerfall-online-text-font) !important; -webkit-font-smoothing: auto !important; font-synthesis: weight style !important; }
 `;
   }
   return css;

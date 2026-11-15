@@ -1,6 +1,6 @@
 // @ts-check
 // ═══════════════════════════════════════════════════════════════════
-// STAFF-PANEL3-REALM (2026-10-22, design doc "DFO Staff Panel: design", build step 3 - "Trade freezes", "Built on the save
+// STAFF-PANEL3-REALM (2026-10-22, design doc "Daggerfall Online Staff Panel: design", build step 3 - "Trade freezes", "Built on the save
 // judge", "Remove items", the profile's Roll back and Fix account, the census's Unexplained line; its weak spots "Freeze
 // and trade holds" and "Items, census and economy") - THE PANEL'S TRADE HOLDS, ROLLBACKS, FIXES, GAINS AND REMOVALS.
 // Admins alone (are the Admin's), every door; offline only, not tried live yet

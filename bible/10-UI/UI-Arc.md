@@ -1,8 +1,8 @@
 # The interface
 
-DFO draws its interface two ways. The **classic skin** reproduces Daggerfall's own windows from the player's ARENA2
-art on Daggerfall Unity's layouts. **Enhanced Plus** (the default) is DFO's own DOM interface over the same game law,
-in one of several color themes or in the DFO Grimoire dress. This page holds how windows, the HUD, text, input and the
+Daggerfall Online draws its interface two ways. The **classic skin** reproduces Daggerfall's own windows from the player's ARENA2
+art on Daggerfall Unity's layouts. **Enhanced Plus** (the default) is Daggerfall Online's own DOM interface over the same game law,
+in one of several color themes or in the Daggerfall Online Grimoire dress. This page holds how windows, the HUD, text, input and the
 brand work across both. The section's other pages hold single systems (see `10-UI/UI.md`).
 
 ## How it works
@@ -66,8 +66,8 @@ module decides whether the device is touch (`src/ui/touch/touchDevice.js` `isTou
 `?touch=` to force). Gamepads (`src/ui/gamepadInput.js`) press real registry keys; Enhanced Plus has its own pad
 layout and cursor (`src/ui/plus/plusPad.js`). Keys are in `10-UI/Controls.md`.
 
-**The brand** (`src/ui/brandMark.js`). The product is **DFO Online**, DFO where a label is short. The logo is the
-dragon mark, `src/assets/branding/dfo-online.png`, drawn by the front door, the masthead, the intro film, the landing
+**The brand** (`src/ui/brandMark.js`). The product is **Daggerfall Online**, Daggerfall Online where a label is short. The logo is the
+dragon mark, `src/assets/branding/daggerfall-online.png`, drawn by the front door, the masthead, the intro film, the landing
 page and the desktop launcher from that one file. Every box that draws it keeps its height; the letters sit right of
 the file's centre, so a centred mark is drawn back by `BRAND_LOGO_OPTICAL_SHIFT`. The intro film lives in
 `src/ui/intro/`.
@@ -79,7 +79,7 @@ the file's centre, so a centred mark is drawn back by `BRAND_LOGO_OPTICAL_SHIFT`
   element; a window redesigned on purpose cites its own design page.
 - The one construction seam (`bible/Home.md`): a thing two hosts build gets one constructor; hosts call it.
 - Notices on the enhanced skin slide in from the right and work for every mod that raises one (Mac).
-- The product is DFO Online, DFO where short (Mac). The original game is named only where it must be: the copy a
+- The product is Daggerfall Online, Daggerfall Online where short (Mac). The original game is named only where it must be: the copy a
   player brings, credits and license, the trademark notice, Daggerfall Unity and mods by their own names, DFU's own
   settings text, and the Iliac Bay's places. Elsewhere a player reads "the original game" or "classic". `test/ui/brand.test.js`
   reads the producers (Features rows, Overhaul cards, mod settings and others) so a new line naming the old game fails.
@@ -93,8 +93,8 @@ the file's centre, so a centred mark is drawn back by `BRAND_LOGO_OPTICAL_SHIFT`
 
 DFU's `UserInterfaceManager` window stack, `DaggerfallMessageBox`, `GameManager.Update` dispatch, native windows and
 HUD are ported for the classic skin. DFU has no enhanced skin, no notice panel, no HUD editor and no theme kit; those
-are DFO's own. DFU shows a message box in the middle of the screen; on Enhanced Plus it is a side panel. DFU's inventory window lists a
-collection in the order `ItemCollection` holds it and offers no sort; the Sort press is DFO's own.
+are Daggerfall Online's own. DFU shows a message box in the middle of the screen; on Enhanced Plus it is a side panel. DFU's inventory window lists a
+collection in the order `ItemCollection` holds it and offers no sort; the Sort press is Daggerfall Online's own.
 
 ## Code and tests
 

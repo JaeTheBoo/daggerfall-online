@@ -34,7 +34,7 @@ export function exportEntryName({ kind = 'texture', archive, record = 0, frame =
 /** The name Export suggests: the game's, and the day. */
 export const exportZipName = (now = new Date()) => {
   const day = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((part) => String(part).padStart(2, '0')).join('-');
-  return `dfo-replacements-${day}.zip`;
+  return `daggerfall-online-replacements-${day}.zip`;
 };
 
 /**

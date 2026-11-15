@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-DFO Online: its own game built on The Elder Scrolls II: Daggerfall's data. Hand-rolled WebGL2, Vite, Node ESM, no
+Daggerfall Online: its own game built on The Elder Scrolls II: Daggerfall's data. Hand-rolled WebGL2, Vite, Node ESM, no
 framework. Docs: `bible/Home.md`. Read `bible/01-Overview/Port-Doctrine.md` before you change code.
 
 ## Commands
@@ -18,7 +18,7 @@ framework. Docs: `bible/Home.md`. Read `bible/01-Overview/Port-Doctrine.md` befo
 
 Each is an owner's decision. A rule's name is its label in the bible.
 
-- **SCOPE1**: DFO Online is its own game, not a 1:1 port. Daggerfall Unity is the reference: read it first, cite it,
+- **SCOPE1**: Daggerfall Online is its own game, not a 1:1 port. Daggerfall Unity is the reference: read it first, cite it,
   and name any departure. Pages that say "1:1" are history.
 - **TAMRIEL-WIDE**: the world is all of Tamriel, not just the Iliac Bay. Key a pixel with `worldPixelKey`, bound it
   with `worldPixelOk`, find places with `worldPlaces`, read regions 0..70. Never MapsFile's `y * 1000 + x` or a

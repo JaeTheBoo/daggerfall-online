@@ -1,6 +1,6 @@
 // @ts-check
 // ═══════════════════════════════════════════════════════════════════
-// STAFF-PANEL4-CENSUS (2026-10-22; design doc "DFO Staff Panel: design", "Item and gold census",
+// STAFF-PANEL4-CENSUS (2026-10-22; design doc "Daggerfall Online Staff Panel: design", "Item and gold census",
 // "Built on the save judge", "Server load" and the weak spots "Copies found misses modded dupes..." and "Census rows ride
 // every save...") - THE ITEM AND GOLD CENSUS, AND THE CONTESTED PIECES. Admin only (a Moderator gets the chat
 // reports, Mute and Ban, and the few things named for them - not this).
