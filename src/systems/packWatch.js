@@ -24,7 +24,7 @@ import { setShotLoosed } from './shotTally.js';
 import { standingPieces } from './standingPieces.js';
 import { tellRefused } from './packRefusals.js';
 import { proofOf, proofDone } from './proofTold.js';
-import { madeSeen } from './madeWords.js';
+import { madeSeen, MADE_KIND } from './madeWords.js';
 import { setMendTeller } from './mendTold.js';
 import { MEND_ON_MAX } from '../net/realm/mendLaw.js';
 
@@ -357,11 +357,13 @@ export async function packRead() {
       }
       asks.set(i, { key: k, n, pay });
       const proof = proofOf(it);
+      // a made rise is the piece its word was told for: a Potent brew among plain potions of its kind (homeMade.js)
+      const shown = proof?.k === MADE_KIND && proof.it ? proof.it : it;
       as.push({
         i,
         k: proof?.k ?? (from ? 'pile' : typeof it.questKey === 'string' ? 'quest' : 'find'),
         ...(proof ? { pf: proof.pf } : {}),
-        it: { ...it, stackCount: 1 },
+        it: { ...shown, stackCount: 1 },
         n,
         ...(from ? { from } : {}),
         ...(pay > 0 ? { pay } : {}),

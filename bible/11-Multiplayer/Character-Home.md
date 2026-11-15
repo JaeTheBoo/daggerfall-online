@@ -108,8 +108,9 @@ the Wild signs, over an internal ask with the vault's key (`server/src/homeSeats
 rooms in the owned copy, for the acts with a place, and files a fall's gold with the vault.
 
 **A station's fee is the home's own act.** `stationFee` and `stationRefund` (`server/src/stationActs.js`) are money
-acts the home works out itself, with no judge (`homeKind`). A fee is asked in a town seat: every station that charges
-stands in a town, at a shop, a Mages Guild hall or a joinery's yard. The home places the coin it heard, then takes the
+acts the home works out itself, with no judge (`homeKind`). Under claims `on` a fee is refused where the newest seat
+holds no such station: a dungeon, or a street for any station but the joinery's workbench
+(`server/src/homeStationSeat.js`). The home places the coin it heard, then takes the
 fee from the save it holds: coin first, then the pack's letters, as a numbered change. It takes one fee a work (`w`)
 and keeps the 16 newest in the held clock (`held.sv`).
 

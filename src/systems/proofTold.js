@@ -15,7 +15,7 @@ const KIND_RE = /^[a-z]{1,16}$/;
 let byPiece = new WeakMap();
 /** @type {Map<string, { k: string, pf: unknown }>} */
 const byUid = new Map();
-/** @type {Map<string, { k: string, pf: unknown }>} */
+/** @type {Map<string, { k: string, pf: unknown, it: any }>} */
 const byStack = new Map();
 
 const kept = (/** @type {Map<string, any>} */ m, /** @type {string} */ key, /** @type {any} */ v) => {
@@ -32,13 +32,15 @@ const uidOf = (/** @type {any} */ it) => (typeof it?.uid === 'string' && PIECE_U
 export function proofTold(it, kind, pf) {
   if (!it || typeof it !== 'object' || !KIND_RE.test(kind) || pf === undefined || !proofValid(pf)) return;
   const p = { k: kind, pf };
-  if (stacks(it)) return kept(byStack, stackKeyOf(it), p);
+  // a stack's proof keeps the piece it was told for: its kind's key is coarser than what the proof made
+  if (stacks(it)) return kept(byStack, stackKeyOf(it), { ...p, it: { ...it } });
   byPiece.set(it, p);
   const uid = uidOf(it);
   if (uid) kept(byUid, uid, p);
 }
 
-/** The proof the page holds for piece `it`, or null. @param {any} it @returns {{ k: string, pf: unknown } | null} */
+/** The proof the page holds for piece `it`, or null; a stack's with the piece it was told for (`it`).
+ *  @param {any} it @returns {{ k: string, pf: unknown, it?: any } | null} */
 export function proofOf(it) {
   if (!it || typeof it !== 'object') return null;
   if (stacks(it)) return byStack.get(stackKeyOf(it)) ?? null;

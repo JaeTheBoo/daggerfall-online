@@ -654,8 +654,8 @@
   {
     "name": "CARDS9-table-pack-press",
     "file": "src/scenes/worldModes.js",
-    "old": "    if (id === 'pack') { const r = buyCardPackHere();",
-    "new": "    if (id === 'pack-never') { const r = buyCardPackHere();",
+    "old": "    if (id === 'pack') { whenPackBought(buyCardPackHere(),",
+    "new": "    if (id === 'pack-never') { whenPackBought(buyCardPackHere(),",
     "tests": [
       "test/systems/auditcards2_host.test.js"
     ]

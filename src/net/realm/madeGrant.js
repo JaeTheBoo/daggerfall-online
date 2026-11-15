@@ -23,8 +23,10 @@ export const MADE_LIFE_S = 30 * 86_400;
 export const MADE_PER_ENTRY = 4;
 /** The works a made word names. */
 export const MADE_WORKS = Object.freeze(['brew', 'stores', 'haul', 'temper', 'reforge']);
-/** The most goods one word names: a harvest's material, its gem and its second find. */
-const GOODS_MAX = 3;
+/** The most goods one word names: a harvest's material, its gem, its second find and its trophy. */
+const GOODS_MAX = 4;
+/** A haul's key (net/nodeLaw.js haulKey): its pixel, its day and its id. */
+const HAUL_KEY = /^haul:-?\d{1,4}:-?\d{1,4}:\d{1,6}:[0-9a-f]{12}$/;
 const CHAR_RE = /^[A-Za-z0-9_-]{4,64}$/;
 const NAME_RE = /^[A-Za-z0-9 '_:.-]{1,48}$/;
 const PROVENANCE = /^[0-9a-f]{16}$/;
@@ -38,13 +40,17 @@ const named = (/** @type {unknown} */ v) => typeof v === 'string' && NAME_RE.tes
 
 /**
  * Whether `g` is one of the goods work `w` names: a brew's `['potion', id, count, potent]`, a withdrawal's or a
- * harvest's `['stuff', material, n]`, a temper's `['temper', recipe, quality, provenance | null]`, a reforge's
- * `['reforge', tier, count, seed]`. @param {string} w @param {unknown} g
+ * harvest's `['stuff', material, n]`, a haul's trophy `['fish', haul, climate]`, a Trophy Hunter's `['mount', hide]`,
+ * a temper's `['temper', recipe, quality, provenance | null]`, a reforge's `['reforge', tier, count, seed]`.
+ * @param {string} w @param {unknown} g
  */
 export function madeGoodOk(w, g) {
   if (!Array.isArray(g)) return false;
   if (w === 'brew') return g.length === 4 && g[0] === 'potion' && named(g[1]) && int(g[2], 1, 3) && int(g[3], 0, 100);
-  if (w === 'stores' || w === 'haul') return g.length === 3 && g[0] === 'stuff' && named(g[1]) && int(g[2], 1, 1000);
+  const stuff = g.length === 3 && g[0] === 'stuff' && named(g[1]) && int(g[2], 1, 1000);
+  if (w === 'stores') return stuff;
+  if (w === 'haul')
+    return stuff || (g.length === 3 && g[0] === 'fish' && typeof g[1] === 'string' && HAUL_KEY.test(g[1]) && int(g[2], 0, 255)) || (g.length === 2 && g[0] === 'mount' && named(g[1]));
   if (w === 'temper')
     return g.length === 4 && g[0] === 'temper' && named(g[1]) && int(g[2], 0, 4) && (g[3] === null || (typeof g[3] === 'string' && PROVENANCE.test(g[3])));
   if (w === 'reforge') return g.length === 4 && g[0] === 'reforge' && named(g[1]) && int(g[2], 0, 64) && int(g[3], 0, 0xffffffff);

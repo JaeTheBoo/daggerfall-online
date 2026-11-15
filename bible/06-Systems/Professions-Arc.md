@@ -81,7 +81,8 @@ before the work (`stationFee`, `src/scenes/stationFeeHost.js`). The home takes i
 pack's letters of credit. It answers a voucher signed for that one work (`src/net/stationLaw.js`). The work carries
 the voucher, and the account service spends it in the work's own batch (`server-account/src/stationVouchers.js`). So
 one fee makes one work, and an ask again by its id pays nothing more. The service checks the voucher on the craft,
-brew, disenchant, temper, reforge, smelt and Master's work.
+brew, disenchant, temper, reforge, smelt and Master's work. Under claims `on` the home refuses a fee asked from a
+dungeon, or from a street at any station but the joinery's workbench (`server/src/homeStationSeat.js`).
 
 **A refused work's fee.** A work the service does not make answers its signed refusal. The page asks the fee back
 with it (`stationRefund`), and the home gives it back once. A voucher a refused work held pays for no later work. A
@@ -195,7 +196,8 @@ This is a departure.
 - `src/net/stationLaw.js`, `server/src/stationActs.js`, `server-account/src/stationVouchers.js`,
   `src/scenes/stationFeeHost.js` - a station's fee, its voucher and its refund
 - `server-account/src/madeWords.js`, `src/net/realm/madeGrant.js`, `server/src/homeMade.js`,
-  `src/systems/madeWords.js`, `test/server/charhome_made.test.js` - the service's word on what a work made
+  `src/systems/madeWords.js`, `test/server/charhome_made.test.js`, `test/server/charhome_trophies.test.js` - the
+  service's word on what a work made, a harvest's trophy among it
 - `test/net/stationlaw.test.js`, `test/server/charhome_stations.test.js`, `test/server/pr7b_stations_service.test.js`,
   `test/scenes/stationfees.test.js` - the fee law, the home's fee, the service's voucher, the page
 - `test/net/prof1_service.test.js` .. `test/net/prof12_service.test.js` - each profession's law and service

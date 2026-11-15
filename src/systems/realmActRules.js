@@ -24,6 +24,7 @@ import { WAGON_MEND_RULES } from './wagon/wagonMendAct.js';
 import { CRAFT_RULES } from './item/itemActs.js';
 import { COURT_RULES } from './courtActs.js';
 import { LAW_RULES } from './lawActs.js';
+import { CARD_PACK_RULES } from './card/cardPackActs.js';
 
 /** @type {Readonly<Record<string, (entity: any, a: any) => { ok: boolean, text: string }>>} */
 export const ACT_RULES = Object.freeze({
@@ -55,6 +56,7 @@ export const ACT_RULES = Object.freeze({
   ...CRAFT_RULES,
   ...COURT_RULES,
   ...LAW_RULES,
+  ...CARD_PACK_RULES,
 });
 
 /** Runs act `k` on `entity`; an act with no rule is refused. @param {any} entity @param {string} k @param {any} a */

@@ -261,7 +261,8 @@ import { gambitPlaces } from '../world/gambitCloth.js';   // KG5: a watched boar
 import { createGambitTableDraw } from '../render/gambitTableDraw.js';   // KG5: and drawn there
 import { readIliacReceipt } from '../net/iliac/iliacReceipt.js';   // AUDIT CARDS-6 C1: a ranked result kept, its game said back to the relay
 import { iliacGrade } from '../systems/iliac/iliacPatrons.js';   // CARDS10: the tavern's grade - its regulars' decks and play
-import { cardPackPrice, buyCardPack } from '../systems/card/cardSources.js';   // CARDS9: the house sells packs at its card table
+import { cardPackPrice } from '../systems/card/cardSources.js';   // CARDS9: the house sells packs at its card table
+import { buyPackAsked, whenPackBought } from '../systems/card/cardPackAsk.js';   // the realm's pack where a home holds the purse
 import { heldMatrices, heldLift, heldFit, blendMatrix, HELD_EASE_S, tablePoint, onStack, onTable, inBetZone, dragBet, PEEK_RATE, DRAG_LIFT, handGesture, squeezeOf, squeezeMatrix } from '../world/card/cardHand.js';   // CARDS3b: the hand held, the chips dragged; CARDS3c: the squeeze, the click, the push
 import { rayDirFromScreen, projectToScreen } from '../player/tapRay.js';   // CARDS3b: the cursor's ray, and the hand on the screen
 import { createCardTableHud, cardHudModel, eventLine, showdownWinners, HOLDEM_REFUSALS } from '../ui/card/cardTableHud.js';   // CARDS4: its panel
@@ -670,7 +671,7 @@ export function createWorldModes(host) {
   /** CARDS9: a pack's price at this house's card table - its quality, the player's haggle (the counter's own law). */
   const cardHaggle = () => ({ mercantile: skillValue(playerEntity, SKILLS.Mercantile), personality: playerEntity.stats?.personality == null ? 50 : liveStat(playerEntity, 'personality') });   // the tavern window's own skills hook
   const cardPackHere = () => cardPackPrice(interiorBuilding?.quality ?? 10, cardHaggle());
-  const buyCardPackHere = () => buyCardPack(playerEntity, { quality: interiorBuilding?.quality ?? 10, skills: cardHaggle() });
+  const buyCardPackHere = () => buyPackAsked(playerEntity, { quality: interiorBuilding?.quality ?? 10, skills: cardHaggle() });
   /** CARDS10: the Iliac game closes (a game under way conceded) - the slot emptied first (THE SLOT IS EMPTIED BEFORE THE
    *  OCCUPANT IS TOLD). */
   function closeIliacGame({ concede = true } = {}) {
@@ -1016,7 +1017,7 @@ export function createWorldModes(host) {
     if (id === 'stand') { standFromCardTable(); return; }
     if (id === 'iliac') { openIliacGame(); return; }   // CARDS10: the other game at this table
     if (id === 'gambit') { openGambitGame(); return; }   // KG3: and the third
-    if (id === 'pack') { const r = buyCardPackHere(); say(r.ok ? `You buy a pack of Iliac Hand cards for ${r.price} gold. Use it from your pack to open it.` : `A pack costs ${r.price} gold. Your purse is short.`); paintCardGame(); return; }   // CARDS9: the house's packs
+    if (id === 'pack') { whenPackBought(buyCardPackHere(), (r) => { say(r.ok ? `You buy a pack of Iliac Hand cards for ${r.price} gold. Use it from your pack to open it.` : r.text ?? `A pack costs ${r.price} gold. Your purse is short.`); paintCardGame(); }); return; }   // CARDS9: the house's packs
     if (game.remote) {
       // CARDS5: the relay's table - an action is a word to it, and the relay answers with the table; alone, the regulars
       if (id === 'regulars') {

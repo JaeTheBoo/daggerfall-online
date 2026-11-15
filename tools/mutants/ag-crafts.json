@@ -227,8 +227,8 @@
   {
     "name": "CRAFTS2-imprint-not-laid-at-the-home",
     "file": "src/net/realm/actKinds.js",
-    "old": "'fletch', 'enchant', 'potionMix', 'cook', 'imprint']);",
-    "new": "'fletch', 'enchant', 'potionMix', 'cook']);",
+    "old": "'potionMix', 'cook', 'imprint', 'cardPackBuy', 'cardPackOpen']);",
+    "new": "'potionMix', 'cook', 'cardPackBuy', 'cardPackOpen']);",
     "tests": [
       "test/server/homeheldcrafts.test.js"
     ]

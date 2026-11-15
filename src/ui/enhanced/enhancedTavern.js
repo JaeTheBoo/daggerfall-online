@@ -69,7 +69,8 @@ import {
 import { survivalOf } from '../../systems/survival/needs.js';
 import { stiffen, REST_KIND } from '../../systems/survival/rest.js';
 import { listenWindowKeys } from '../windowStack.js'; // COVERED-KEYS: the window's keys, gated while a box covers it
-import { cardPackPrice, buyCardPack } from '../../systems/card/cardSources.js'; // CARDS9: the keeper's packs
+import { cardPackPrice } from '../../systems/card/cardSources.js'; // CARDS9: the keeper's packs
+import { buyPackAsked, whenPackBought } from '../../systems/card/cardPackAsk.js'; // the realm's pack where a home holds the purse
 
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
@@ -117,12 +118,11 @@ const packPrice = () => cardPackPrice(deps.quality?.() ?? 10, deps.skills?.() ??
 /** CARDS9: a pack bought over the counter - the gold from the purse, the pack into it; short, DFU's own "not enough". */
 function buyPack() {
   audio.playOneShot(SOUND.ButtonClick, 1);
-  const r = buyCardPack(deps.entity, { quality: deps.quality?.() ?? 10, skills: deps.skills?.() ?? {} });
-  if (!r.ok) {
-    say(rows(NOT_ENOUGH_GOLD_ID, { amount: r.price }));
-    return;
-  }
-  say(line(`You buy a pack of Iliac Hand cards for ${r.price} gold. Use it from your pack to open it.`));
+  const bought = buyPackAsked(deps.entity, { quality: deps.quality?.() ?? 10, skills: deps.skills?.() ?? {} });
+  whenPackBought(bought, (r) => {
+    if (r.ok) say(line(`You buy a pack of Iliac Hand cards for ${r.price} gold. Use it from your pack to open it.`));
+    else say(r.text ? line(r.text) : rows(NOT_ENOUGH_GOLD_ID, { amount: r.price }));
+  });
 }
 
 function say(rowList, opts = {}) {

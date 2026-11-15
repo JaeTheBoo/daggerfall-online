@@ -70,7 +70,7 @@
   "craft-number-changed": "refused",
   "craft-material-not-held": "refused",
   "craft-repeated": "refused",
-  "craft-no-station": "succeeded",
+  "craft-no-station": "refused",
   "quest-reward-twice": "refused",
   "quest-end-unplayed": "refused",
   "lesson-unearned": "refused",
