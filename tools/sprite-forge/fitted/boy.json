@@ -7,7 +7,6 @@
    "boots",
    "boots_laced",
    "breeches",
-   "casual_pants",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
@@ -23,10 +22,14 @@
    "tall_boots",
    "vest"
   ],
-  "cf89edbe3e57": []
+  "cf89edbe3e57": [
+   "casual_pants"
+  ]
  },
  "carry": {
-  "2dc4edbf171b": [],
+  "2dc4edbf171b": [
+   "casual_pants"
+  ],
   "8ea4f30c913a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -34,7 +37,6 @@
    "boots",
    "boots_laced",
    "breeches",
-   "casual_pants",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
