@@ -26855,7 +26855,6 @@
    "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
-   "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
@@ -26907,7 +26906,6 @@
    "sheath_dagger_iron",
    "sheath_dagger_mithril",
    "sheath_dagger_orcish",
-   "sheath_dagger_silver",
    "sheath_dagger_steel",
    "sheath_greatsword",
    "sheath_pistolet",
@@ -27019,7 +27017,9 @@
    "wrap_plated"
   ],
   "f8e80bbf79ef": [
-   "plain_robes_hooded_plated"
+   "plain_robes_hooded_plated",
+   "sheath_bow_long_mithril",
+   "sheath_dagger_silver"
   ]
  }
 }
