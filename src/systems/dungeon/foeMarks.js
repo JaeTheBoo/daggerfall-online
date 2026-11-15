@@ -70,13 +70,11 @@ export const allyLevelOf = (/** @type {number|null|undefined} */ named, /** @typ
   Number.isInteger(named) && /** @type {number} */ (named) >= 1 ? Math.min(/** @type {number} */ (named), askers) : askers;
 
 /**
- * Puts the marks of a foe of the street or a building on the foe the game server built for its page's ask, as that
- * page's own build wears them (scenes/exteriorFoes.js spawnFoe): `e.eliteFoe` an elite with the traits its page drew
- * (`e.traits`, a mask, which a foe that is no elite may carry too, at an elite's most), else `e.champion` a
- * champion's trait; `e.scaling` the wilderness's, null on a location's ground. `e.leader` 1 crowns a raid's leader
- * and 2 the season's Colossus, on an elite alone; `e.boss` is a staff event's mini boss, never under its kind's own
- * health; `e.revenant` a revenant's terms; `e.side` the side a spawner or a quest set, by its index among the teams,
- * its team alone, as the page's own SetEnemyTeam sets it. No loot is laid on here.
+ * Puts a street or building foe's marks, and no loot, on the foe the game server built for its page's ask, as that
+ * page wears them (scenes/exteriorFoes.js spawnFoe): `e.eliteFoe` an elite with its page's `e.traits` (a mask a plain
+ * foe may carry too, at an elite's most), else `e.champion`'s trait; `e.scaling` the wilds', null on a location's
+ * ground; `e.leader` 1 a raid's leader, 2 the Colossus, on an elite alone; `e.boss` a staff event's mini boss, never
+ * under its kind's health; `e.revenant` a revenant's terms; `e.side` a spawner's or quest's side by team index.
  * @param {any} entity @param {{ eliteFoe?: boolean, traits?: number, champion?: number|null, scaling?: any, leader?: number, boss?: { hp: number }|null, revenant?: any, side?: number|null }} e
  */
 export function wearStreetMarks(entity, e) {

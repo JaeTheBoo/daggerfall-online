@@ -11,9 +11,8 @@
 // The door: {
 //   foes()          the live foes MY harm may reach ([{ entity, ai, dead, puppet? }]; the town's defenders left out)
 //   feet()          my feet in that host's frame ([x, y, z]); restore(h, f, m) (optional): health, fatigue, magicka
-//   hurtFoe(f, n)   n damage from ME to foe record f, through its own pool's door (a kill is mine, a puppet's goes to
-//                   its owner as my hit - the sinks every spell of mine already lands through)
-//                   `word` (optional) the power's name the blow is told by
+//   hurtFoe(f, n, word)  n damage from ME to foe record f (`word`, optional: the power it is told by), through its
+//                   own pool's door (a kill is mine, a puppet's goes to its owner as my hit - where my spells land too)
 //   castOnPlayer(b, { power })  a spell bundle on me, no saving throw and no chance roll (a potion's way); `power` (AUDIT
 //                   SCHOOLS): a path's rider - a merge with it takes the larger Shield pool or ward chance (effects.js powerCast)
 //   player()        my entity (a kill's word names the foe, not me); clear(a, b) AUDIT SET M4 (optional): whether
