@@ -64759,13 +64759,13 @@
      },
      "jump": {
       "cell": [
-       170,
-       124
+       157,
+       116
       ],
       "frames": 3,
       "root": [
-       85,
-       121
+       79,
+       113
       ]
      },
      "march": {
@@ -78353,23 +78353,23 @@
      "crouch_idle": {
       "cell": [
        83,
-       86
+       87
       ],
       "frames": 1,
       "root": [
        41,
-       80
+       81
       ]
      },
      "crouch_walk": {
       "cell": [
        85,
-       89
+       90
       ],
       "frames": 4,
       "root": [
        42,
-       83
+       84
       ]
      },
      "death": {
@@ -78407,7 +78407,7 @@
      },
      "hang": {
       "cell": [
-       57,
+       58,
        138
       ],
       "frames": 1,
@@ -78446,6 +78446,17 @@
       "frames": 4,
       "root": [
        45,
+       103
+      ]
+     },
+     "vault": {
+      "cell": [
+       105,
+       109
+      ],
+      "frames": 4,
+      "root": [
+       52,
        103
       ]
      },
@@ -114833,10 +114844,10 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "run",
      "crouch_idle",
      "crouch_walk",
-     "jump",
-     "run"
+     "jump"
     ],
     "mace_silver_l": [
      "twinguard",
@@ -119640,6 +119651,11 @@
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "gunrun",
+     "pistolrun",
+     "bracerun",
+     "xbowrun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -119648,12 +119664,7 @@
      "climb",
      "mantle",
      "vault",
-     "run",
-     "cast",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun"
+     "cast"
     ],
     "sheath_crossbow_iron": [
      "walk",
@@ -123864,23 +123875,25 @@
     ],
     "slung_shield_round_plain": [
      "walk",
+     "attack_axe",
      "hurt",
      "idle",
+     "bow",
      "spell",
      "death",
      "fallen",
      "horseidle",
      "horsewalk",
      "horsegallop",
-     "attack_axe",
-     "bow",
+     "gunrun",
      "pistolready",
      "pistolwalk",
      "pistolshot",
      "pistolreload",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
+     "pistolrun",
+     "bracerun",
+     "xbowrun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -123889,12 +123902,10 @@
      "climb",
      "mantle",
      "vault",
-     "run",
      "cast",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun"
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
     ],
     "slung_shield_round_silver": [
      "walk",
@@ -130792,34 +130803,34 @@
     "anticlere_surcoat_drape": {
      "horsegallop": {
       "cell": [
-       72,
+       73,
        113
       ],
       "frames": 8,
       "root": [
-       36,
+       37,
        156
       ]
      },
      "horseidle": {
       "cell": [
-       72,
+       71,
        104
       ],
       "frames": 1,
       "root": [
-       37,
+       36,
        155
       ]
      },
      "horsewalk": {
       "cell": [
-       73,
+       71,
        105
       ],
       "frames": 8,
       "root": [
-       38,
+       36,
        156
       ]
      }
@@ -222730,23 +222741,23 @@
      },
      "horsegallop": {
       "cell": [
-       75,
+       74,
        113
       ],
       "frames": 8,
       "root": [
-       39,
+       38,
        156
       ]
      },
      "horseidle": {
       "cell": [
-       72,
+       73,
        104
       ],
       "frames": 1,
       "root": [
-       37,
+       38,
        155
       ]
      },
