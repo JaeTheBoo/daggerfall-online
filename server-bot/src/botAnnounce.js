@@ -75,7 +75,7 @@ export function lastDue(item, now) {
 async function minute(ctx) {
   const now = ctx.now();
   const servers = await ctx.db
-    .prepare("SELECT guild_id, config FROM guild_config WHERE module = 'announce' AND enabled = 1")
+    .prepare("SELECT guild_id FROM guild_config WHERE module = 'announce' AND enabled = 1")
     .all();
   for (const row of servers.results ?? []) {
     const guildId = String(row.guild_id);

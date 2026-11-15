@@ -354,6 +354,32 @@ test('panel: a role named in the settings is held to Discord\'s rule for giving 
   }
 });
 
+test('panel: a channel from another server is refused on a save and in an act, and one saved before is never read back', async () => {
+  const bot = await standBot();
+  const THEIRS = '800000000000000031';
+  try {
+    const owner = await signIn(bot, OWNER);
+    const welcome = (await (await bot.call(panel(owner, `/v1/panel/g/${GUILD}/m/welcome`))).json()).config;
+    const save = (config) => bot.call(panel(owner, `/v1/panel/g/${GUILD}/m/welcome`, { method: 'PUT', body: JSON.stringify({ config: { ...welcome, ...config }, rev: 0, enabled: true }) }));
+    const refused = await save({ joinChannel: THEIRS });
+    assert.equal(refused.status, 403);
+    assert.deepEqual([(await refused.clone().json()).error, (await refused.json()).channel], ['channel', THEIRS]);
+    assert.equal((await save({ joinChannel: '900000000000000030' })).status, 200, 'the server\'s own channel is fine');
+    // an act's channel input is held to the same rule
+    const polls = (await (await bot.call(panel(owner, `/v1/panel/g/${GUILD}/m/polls`))).json()).config;
+    await bot.call(panel(owner, `/v1/panel/g/${GUILD}/m/polls`, { method: 'PUT', body: JSON.stringify({ config: polls, rev: 0, enabled: true }) }));
+    const act = await bot.call(panel(owner, `/v1/panel/g/${GUILD}/m/polls/a/start`, { method: 'POST', body: JSON.stringify({ input: { channel: THEIRS, question: 'Which?', answers: 'A\nB', hours: 24, many: false } }) }));
+    assert.equal(act.status, 403);
+    assert.equal((await act.json()).error, 'channel');
+    // a config written straight into the store, as one saved before this rule was: the other server's channel is gone
+    bot.db._raw.prepare("UPDATE guild_config SET config = json_set(config, '$.joinChannel', ?) WHERE guild_id = ? AND module = 'welcome'").run(THEIRS, GUILD);
+    const read = await (await bot.call(panel(owner, `/v1/panel/g/${GUILD}/m/welcome`))).json();
+    assert.equal(read.config.joinChannel, '');
+  } finally {
+    bot.restore();
+  }
+});
+
 test('panel: only the bot\'s owners restart the Gateway, and it is audited', async () => {
   const bot = await standBot();
   try {

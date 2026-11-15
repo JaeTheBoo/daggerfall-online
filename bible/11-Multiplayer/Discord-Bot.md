@@ -169,6 +169,11 @@ as it can be (`salvage`): cut to a lowered limit, brought inside a range, or def
 it: the server's own and givable, and below the highest role of a person who holds Manage Roles. The server's owner and
 `BOT_OWNERS` are held only to the first. So no setting hands out a role its author could not hand out in Discord.
 
+**Channels in settings.** The bot's token reaches every server it is in, so a channel a save or an act names must be
+one of that server's own (`snap.channels`); any other is refused. Every saved config is also read back through
+`channelsWithin` with the server's channels, so no setting, whenever it was saved, makes the bot post in or rename
+another server's channel.
+
 **Tables and acts** (`src/panel/panelParts.js`). A module's tables page with the bot's own cursor; its acts are forms
 drawn from their inputs' shape and checked by the bot against it. An act needs both its panel level and the Discord
 permission it names, so a panel grant never adds a permission. Every save, every act, and every Gateway restart or stop

@@ -132,6 +132,30 @@ function checkField(field, value, path, errors, lenient = false) {
 }
 
 /**
+ * A config with every channel it names that is not one of `known` taken out: a field's id emptied, a list's entry
+ * dropped. The bot reads every saved config through this with the server's own channels, so a setting can only ever
+ * reach that server, whatever was saved.
+ * @param {Schema} schema @param {Record<string, any>} value @param {ReadonlySet<string>} known
+ * @returns {Record<string, any>}
+ */
+export function channelsWithin(schema, value, known) {
+  /** @param {Field} field @param {any} held @returns {any} */
+  const keep = (field, held) => {
+    if (field.type === 'channel') return held && !known.has(held) ? '' : held;
+    if (field.type === 'list' && Array.isArray(held)) {
+      const items = field.of.type === 'channel' ? held.filter((id) => !id || known.has(id)) : held;
+      return items.map((item) => keep(field.of, item));
+    }
+    if (field.type === 'group' && held && typeof held === 'object') return channelsWithin(field.fields, held, known);
+    return held;
+  };
+  /** @type {Record<string, any>} */
+  const out = { ...value };
+  for (const [k, field] of Object.entries(schema)) if (Object.hasOwn(out, k)) out[k] = keep(field, out[k]);
+  return out;
+}
+
+/**
  * Every channel and role id a config names, so the panel can warn when one no longer exists.
  * @param {Schema} schema @param {Record<string, any>} value
  * @returns {{ channels: string[], roles: string[] }}

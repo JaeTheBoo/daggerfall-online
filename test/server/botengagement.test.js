@@ -239,7 +239,7 @@ test('invites: the invite whose count rose is the one a new member used', async 
   try {
     let invites = [{ code: 'abc', uses: 3, inviter: { id: MOD } }, { code: 'xyz', uses: 1, inviter: { id: OWNER } }];
     bot.discord.state.extra = [['GET', /^\/guilds\/\d+\/invites$/, () => new Response(JSON.stringify(invites))]];
-    await bot.send('GUILD_CREATE', { id: GUILD, name: 'DFO Online', owner_id: OWNER, roles: [], channels: [] });
+    await bot.send('GUILD_CREATE', { id: GUILD, name: 'DFO Online', owner_id: OWNER, roles: [], channels: [{ id: REPORTS, name: 'joins', type: 0, position: 0 }] });
     invites = [{ code: 'abc', uses: 4, inviter: { id: MOD } }, { code: 'xyz', uses: 1, inviter: { id: OWNER } }];
     await bot.send('GUILD_MEMBER_ADD', { guild_id: GUILD, user: author(TARGET), roles: [] });
     const row = bot.db._raw.prepare('SELECT * FROM invite_joins').get();

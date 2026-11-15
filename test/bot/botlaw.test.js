@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { LEVELS, PERM, ROLE_REFUSALS, atLeast, basePermissions, levelOf, missing, roleRefusal } from '../../src/bot/botAccessLaw.js';
-import { defaults, referencedIds, salvage, validate } from '../../src/bot/botConfigLaw.js';
+import { channelsWithin, defaults, referencedIds, salvage, validate } from '../../src/bot/botConfigLaw.js';
 import { BOT_MODULES, moduleOf } from '../../src/bot/botModules.js';
 
 const G = '900000000000000001';
@@ -137,4 +137,17 @@ test('config law: a saved config read under a tighter schema keeps all it can - 
   assert.equal(validate(schema, saved).ok, false, 'a save is still refused');
   assert.deepEqual(salvage(schema, saved), { on: true, count: 10, words: 'too m', roles: ['900000000000000001', '900000000000000002'], channel: '' });
   assert.deepEqual(salvage(schema, 'junk'), defaults(schema));
+});
+
+test('config law: a config keeps only the server\'s own channels - a field emptied, a list\'s entry dropped, in groups too', () => {
+  const schema = {
+    log: { type: 'channel', label: 'Log', default: '' },
+    quiet: { type: 'list', label: 'Quiet', max: 5, default: [], of: { type: 'channel', label: 'Channel', default: '' } },
+    items: { type: 'list', label: 'Items', max: 5, default: [], of: { type: 'group', label: 'Item', fields: { channel: { type: 'channel', label: 'Channel', default: '' }, name: { type: 'text', label: 'Name', max: 10, default: '' } } } },
+    on: { type: 'bool', label: 'On', default: true },
+  };
+  const own = '900000000000000001';
+  const theirs = '800000000000000001';
+  const kept = channelsWithin(schema, { log: theirs, quiet: [own, theirs], items: [{ channel: theirs, name: 'a' }, { channel: own, name: 'b' }], on: true }, new Set([own]));
+  assert.deepEqual(kept, { log: '', quiet: [own], items: [{ channel: '', name: 'a' }, { channel: own, name: 'b' }], on: true });
 });

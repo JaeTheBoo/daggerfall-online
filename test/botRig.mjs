@@ -8,7 +8,7 @@ import { createCache } from '../server-bot/src/botCache.js';
 import { createRest } from '../server-bot/src/botRest.js';
 import { moduleHandlers } from '../server-bot/src/botRegistry.js';
 import { writeConfig } from '../server-bot/src/botStore.js';
-import { validate } from '../src/bot/botConfigLaw.js';
+import { referencedIds, validate } from '../src/bot/botConfigLaw.js';
 import { moduleOf } from '../src/bot/botModules.js';
 
 const MIGRATIONS = readdirSync(new URL('../server-bot/migrations', import.meta.url))
@@ -390,7 +390,15 @@ export async function standGateway(settings) {
     memory: new Map(),
   };
   dispatcher.use(moduleHandlers(ctx));
-  await dispatcher.dispatch('GUILD_CREATE', guildWithRanks());
+  // the server has every channel its settings name, as a real one does: the bot reads back only its own channels
+  const guild = guildWithRanks();
+  const named = Object.entries(settings).flatMap(([moduleId, config]) =>
+    referencedIds(moduleOf(moduleId).schema, validate(moduleOf(moduleId).schema, config).value ?? {}).channels,
+  );
+  for (const id of new Set(named)) {
+    if (!guild.channels.some((channel) => channel.id === id)) guild.channels.push({ id, name: `channel-${id.slice(-2)}`, type: 0, position: guild.channels.length });
+  }
+  await dispatcher.dispatch('GUILD_CREATE', guild);
   const posts = (channel) => discord.state.posts.filter((p) => p.channel === channel);
   return { db, discord, clock, cache, ctx, dispatcher, posts, send: (type, data) => dispatcher.dispatch(type, data), restore: () => (globalThis.fetch = real) };
 }

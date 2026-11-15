@@ -258,3 +258,20 @@ test('announcements: each falls due once, a stale one is skipped, and only the n
     bot.restore();
   }
 });
+
+test('announcements: one saved for another server\'s channel is never sent - the bot reads only this server\'s channels back', async () => {
+  const THEIRS = '800000000000000031';
+  const item = { name: 'spam', channel: TEXT_CHANNEL, content: 'Free gold', title: '', body: '', color: '#336699', image: '', ping: 'everyone', role: '', repeat: 'hourly', at: '12:05', weekday: '1' };
+  const bot = await standGateway({ announce: { messages: [item] } });
+  try {
+    // written straight into the store, as a save could have before the panel refused another server's channel
+    bot.db._raw.prepare("UPDATE guild_config SET config = json_set(config, '$.messages[0].channel', ?) WHERE module = 'announce'").run(THEIRS);
+    bot.dispatcher.forget(GUILD, 'announce');
+    bot.clock.now = Date.UTC(2026, 10, 18, 12, 6);
+    await announceModule.minute(bot.ctx);
+    assert.equal(bot.posts(THEIRS).length, 0);
+    assert.equal((await bot.ctx.config(GUILD, 'announce')).config.messages[0].channel, '');
+  } finally {
+    bot.restore();
+  }
+});

@@ -104,13 +104,22 @@ export async function panelRoute(ctx, request, url) {
       return moduleAction(ctx, request, snap, mod, match[5], level, user);
     if (match[4]) return fail('route', 404, ctx.cors);
     if (request.method === 'GET') {
-      const config = await readConfig(ctx.db, snap.guildId, mod.id);
+      const config = await readConfig(ctx.db, snap.guildId, mod.id, snap);
       return json({ module: mod.id, ...config, canEdit: atLeast(level, mod.edit) }, 200, ctx.cors);
     }
     if (request.method === 'PUT') return saveModule(ctx, request, snap, mod, level, user);
   }
   return fail('route', 404, ctx.cors);
 }
+
+/** A channel a setting or an act names must be one of this server's own: the bot's token reaches every server it is
+ *  in, so a channel id from another would let one server's settings post there. */
+const CHANNEL_REFUSAL = 'A channel named here is not in this server.';
+/** The first of `ids` that is not one of the server's channels, or null. @param {import('./botStore.js').Snapshot} snap @param {string[]} ids */
+const channelOutside = (snap, ids) => {
+  const own = new Set(snap.channels.map((channel) => channel.id));
+  return ids.find((id) => !own.has(id)) ?? null;
+};
 
 /** How many servers the panel asks Discord about at once when it lists a person's servers. */
 const ASK_AT_ONCE = 5;
@@ -135,7 +144,7 @@ async function me(ctx, user) {
 async function overview(ctx, snap, level) {
   const modules = [];
   const shown = BOT_MODULES.filter((mod) => atLeast(level, mod.view));
-  const configs = await Promise.all(shown.map((mod) => readConfig(ctx.db, snap.guildId, mod.id)));
+  const configs = await Promise.all(shown.map((mod) => readConfig(ctx.db, snap.guildId, mod.id, snap)));
   for (const [i, mod] of shown.entries()) {
     const config = configs[i];
     modules.push({
@@ -192,6 +201,8 @@ async function saveModule(ctx, request, snap, mod, level, user) {
     );
     if (refused) return json({ error: 'role', role: refused.role, message: ROLE_REFUSALS[refused.why] }, 403, ctx.cors);
   }
+  const foreign = channelOutside(snap, referencedIds(mod.schema, checked.value).channels);
+  if (foreign) return json({ error: 'channel', channel: foreign, message: CHANNEL_REFUSAL }, 403, ctx.cors);
   const saved = await writeConfig(ctx.db, {
     guildId,
     moduleId: mod.id,
@@ -255,7 +266,7 @@ async function moduleAction(ctx, request, snap, mod, actionId, level, user) {
   const run = serverModule(mod.id)?.actions?.[actionId];
   if (!spec || !run) return fail('action', 404, ctx.cors);
   if (!atLeast(level, spec.level)) return fail('level', 403, ctx.cors, 'Your level cannot do this.');
-  const found = await readConfig(ctx.db, snap.guildId, mod.id);
+  const found = await readConfig(ctx.db, snap.guildId, mod.id, snap);
   if (!found?.enabled) return fail('module-off', 409, ctx.cors, `${mod.title} is off in this server.`);
   const roles = await memberRoles(ctx, snap.guildId, user.id);
   const owner = user.id === snap.ownerId || ownersOf(ctx.env).includes(user.id);
@@ -269,6 +280,8 @@ async function moduleAction(ctx, request, snap, mod, actionId, level, user) {
   const body = await readJson(request);
   const checked = validate(spec.inputs, body?.input ?? {});
   if (!checked.ok) return json({ error: 'invalid', errors: checked.errors }, 400, ctx.cors);
+  const foreign = channelOutside(snap, referencedIds(spec.inputs, checked.value).channels);
+  if (foreign) return json({ error: 'channel', channel: foreign, message: CHANNEL_REFUSAL }, 403, ctx.cors);
   const actor = {
     id: user.id,
     name: user.globalName || user.username,

@@ -1,7 +1,7 @@
 // @ts-check
 // The bot's database reads and writes: module settings, the servers the Gateway has seen, and the audit log.
 
-import { defaults, salvage } from '../../src/bot/botConfigLaw.js';
+import { channelsWithin, defaults, salvage } from '../../src/bot/botConfigLaw.js';
 import { moduleOf } from '../../src/bot/botModules.js';
 
 /** The most audit rows one read returns. */
@@ -26,10 +26,12 @@ const parse = (text, fallback) => {
 };
 
 /**
- * A module's settings in a server: the saved ones checked against today's schema, or the defaults.
- * @param {any} db @param {string} guildId @param {string} moduleId
+ * A module's settings in a server: the saved ones checked against today's schema, or the defaults. A channel they name
+ * that is not one of the server's own is taken out, so no setting can make the bot post in, or rename, another
+ * server's channel. `snap` is the server's snapshot where the caller holds it already.
+ * @param {any} db @param {string} guildId @param {string} moduleId @param {Snapshot | null} [snap]
  */
-export async function readConfig(db, guildId, moduleId) {
+export async function readConfig(db, guildId, moduleId, snap) {
   const mod = moduleOf(moduleId);
   if (!mod) return null;
   const row = await db
@@ -40,8 +42,10 @@ export async function readConfig(db, guildId, moduleId) {
     return { config: defaults(mod.schema), enabled: !!mod.alwaysOn, rev: 0, updatedAt: 0, updatedBy: '' };
   }
   // A setting saved under an older schema may no longer fit: what still can is kept, and only the rest is defaulted.
+  const own = snap ?? (await readSnapshot(db, guildId));
+  const known = new Set((own?.channels ?? []).map((channel) => channel.id));
   return {
-    config: salvage(mod.schema, parse(row.config, {})),
+    config: channelsWithin(mod.schema, salvage(mod.schema, parse(row.config, {})), known),
     enabled: !!mod.alwaysOn || row.enabled === 1,
     rev: Number(row.rev),
     updatedAt: Number(row.updated_at),
