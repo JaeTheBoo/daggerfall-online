@@ -4,6 +4,10 @@ name: Site news
 # writes a post, so one is written here: after each desktop release is published, after a release's notes are read
 # again, or by hand for one tag. A release sent twice keeps one row, with its latest words.
 #
+# Which release: the tag given by hand; after a publish, the latest; after release-notes, the release that run wrote
+# again, which is seldom the latest. That run says its tag in its own log, and the tag is read from there. A
+# release-notes run that wrote no release again posts nothing.
+#
 # The website's feed must be on for the post to be read (SITE_FEEDS in server-account/wrangler.toml). The table
 # arrives with migration 0226; before it, this job fails with nothing written.
 
@@ -20,6 +24,7 @@ on:
 
 permissions:
   contents: read
+  actions: read   # the log of the release-notes run that began this one
 
 # One post at a time, in a group of its own: it only writes site_news.
 concurrency:
@@ -60,19 +65,41 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # The line is release-notes.yml's own ("the notes of <tag>, written again:"), printed before any of the notes'
+      # words, so the first match is the run's and never a pull request's text.
+      - name: Find the release that was written again
+        if: github.event_name == 'workflow_run' && github.event.workflow_run.name == 'release-notes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]] || { echo "::error::no run to read"; exit 1; }
+          gh run view "$RUN_ID" --repo "$GITHUB_REPOSITORY" --log > "$RUNNER_TEMP/renotes.log"
+          written=$(grep -oE 'the notes of app-v[0-9]+\.[0-9]+\.[0-9]+, written again' "$RUNNER_TEMP/renotes.log" | head -n 1 | grep -oE 'app-v[0-9]+\.[0-9]+\.[0-9]+' || true)
+          if [ -z "$written" ]; then
+            echo "That run wrote no release's notes again, so there is nothing to post." >> "$GITHUB_STEP_SUMMARY"
+            echo "NOTHING_TO_POST=1" >> "$GITHUB_ENV"
+          else
+            echo "RENOTED=$written" >> "$GITHUB_ENV"
+          fi
+
       - name: Read the release
+        if: env.NOTHING_TO_POST != '1'
         run: |
           set -euo pipefail
           [[ "$RELEASE_REPO" =~ ^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$ ]] || { echo "::error::vars.RELEASE_REPO must be owner/name"; exit 1; }
-          if [ -n "$TAG" ]; then
-            [[ "$TAG" =~ ^app-v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::not a release tag: $TAG"; exit 1; }
-            gh release view "$TAG" --repo "$RELEASE_REPO" --json tagName,name,body,publishedAt > "$RUNNER_TEMP/release.json"
+          tag="${RENOTED:-$TAG}"
+          if [ -n "$tag" ]; then
+            [[ "$tag" =~ ^app-v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::not a release tag: $tag"; exit 1; }
+            gh release view "$tag" --repo "$RELEASE_REPO" --json tagName,name,body,publishedAt > "$RUNNER_TEMP/release.json"
           else
             gh release view --repo "$RELEASE_REPO" --json tagName,name,body,publishedAt > "$RUNNER_TEMP/release.json"
           fi
 
       # The statement is the tested one (test/tooling/sitenews_send.test.js), not one written again here.
       - name: Write the statement
+        if: env.NOTHING_TO_POST != '1'
         run: |
           set -euo pipefail
           node tools/siteNews.mjs --post "$RUNNER_TEMP/release.json" > "$RUNNER_TEMP/post.json"
@@ -81,6 +108,7 @@ jobs:
 
       # The deploy's own resolution (account-deploy.yml), read-only: this job never creates a database.
       - name: Resolve the database id into the runner's copy of the config
+        if: env.NOTHING_TO_POST != '1'
         run: |
           set -euo pipefail
           id=$($WRANGLER d1 list --json | jq -r --arg n "$DB_NAME" 'map(select(.name == $n)) | .[0].uuid // .[0].id // empty')
@@ -99,6 +127,7 @@ jobs:
           fi
 
       - name: Store the post
+        if: env.NOTHING_TO_POST != '1'
         working-directory: server-account
         run: |
           set -euo pipefail

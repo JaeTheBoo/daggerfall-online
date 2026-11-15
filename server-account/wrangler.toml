@@ -374,28 +374,56 @@ PASS_OPEN = "on"
 # "on". Its packs are sold only "on" (and named in SHOP_ON_SALE). Shut, nothing is bought for Aurum or sold as Aurum;
 # what is struck and held is kept.
 AURUM_OPEN = "on"
-# The website's public feeds (src/siteFeeds.js): the news and the servers' status, read with no session. "on" answers
-# them and has the clock write one status row every five minutes; anything else answers 503 and writes nothing.
-# SITE_ONLINE "on" adds the count of registered accounts at play to the status.
+# THE WEBSITE'S SWITCHES. Each is on as the exact word "on" and off as anything else. One that is on while a setting
+# it needs is missing or malformed reads as off, and the service logs one line naming it (src/siteSwitches.js).
+# The site's own schedule (the third of the crons above, src/site.js siteTick) is sized for the Workers Paid plan: with
+# every switch on, one firing asks the database and other services more often than the Free plan lets one invocation.
+# FOUR SECRETS ARE SET BY HAND, once each, with `wrangler secret put <NAME>`; the deploy puts none of them:
+#   PASSWORD_PEPPER, PASSWORD_PEPPER_OLD, DISCORD_CLIENT_SECRET, VAPID_PRIVATE_KEY.
+#
+# The website's public reads, with no session (src/siteFeeds.js, src/siteHalls.js). SITE_FEEDS "on" answers the news and
+# the servers' status, the halls of champions, a character's page where its owner turned it on, and its share card; an
+# account turns a page on or off only while it is on. It has the clock write one status row every five minutes.
+# Anything else answers 503 and writes nothing.
+# SITE_ONLINE "on" shows the count of registered accounts at play in the status. It only shows it: the clock counts
+# them into each status row whichever way this is set.
 SITE_FEEDS = "off"
 SITE_ONLINE = "off"
-# Account security on the website, each "on" or anything else for off.
+# Account security on the website.
 # ADMIT_PROOF: a new account pays a proof of work (src/proofDoor.js). Turn it on once every build in play sends one.
+# ADMIT_PROOF_BITS: the zero bits asked of an address's first account in an hour, 12 to 26; each account it makes adds
+#   one, up to four more. Left out, the service asks 18.
 # PASSWORD_BREACH: a password found in published breaches is refused when it is set (src/breachCheck.js).
 # DEVICE_SIGN_IN: a device is signed in by a code typed on the website (src/deviceSignIn.js).
 # PASSWORD_PEPPER_SEAL: the clock seals old password hashes under the PASSWORD_PEPPER secret, 40 rows a firing.
 ADMIT_PROOF = "off"
+# ADMIT_PROOF_BITS = "18"
 PASSWORD_BREACH = "off"
 DEVICE_SIGN_IN = "off"
 PASSWORD_PEPPER_SEAL = "off"
-# An account's own standing and privacy on the website, each "on" or anything else for off.
+# THE PASSWORD SECRET (src/passwordPepper.js) IS A ONE-WAY DOOR. PASSWORD_PEPPER is "<name>:<secret>": a short
+# lower-case name, and 32 characters or more. From the deploy that first holds it, each account's hash is sealed under
+# it at its next sign-in, whatever PASSWORD_PEPPER_SEAL says, and a sealed hash opens only while the service holds
+# that secret. So, once it is set:
+#   - NEVER UNSET IT. To stop sealing, move the same value to PASSWORD_PEPPER_OLD and leave PASSWORD_PEPPER unset:
+#     every sealed row still opens, and none is sealed or written again.
+#   - NEVER USE A NAME TWICE. To replace the secret, put the new one in PASSWORD_PEPPER under a new name and the old
+#     value in PASSWORD_PEPPER_OLD. An old secret under the new one's name is refused, and its rows open for nobody.
+#   - NEVER DEPLOY A BUILD OLDER THAN acct252. An older build cannot read a sealed row: every sealed account is
+#     locked out until a newer build is back.
+#   - KEEP PASSWORD_PEPPER_OLD UNTIL NO ROW IS SEALED UNDER ITS NAME. This count, with that name for <name>, is 0 then:
+#       SELECT COUNT(*) FROM players WHERE password LIKE 'pbkdf2-sha256-hmac$<name>$%';
+#     (wrangler d1 execute daggerfall-accounts --remote --command "...", the $ signs escaped for the shell)
+# An account's own standing and privacy on the website.
 # APPEALS: a banned or muted account may appeal the sanction once, and staff answer it in the panel (src/appeals.js).
-# APPEALS_DISCORD: each new appeal is named in the moderators' channel, a few a firing.
+# APPEALS_DISCORD: each open appeal is named in the moderators' channel, a few a firing. It needs APPEALS.
 # ACCOUNT_DELETE: an account's owner may ask for it to be deleted; the clock erases it 14 days on (src/accountErase.js).
+# ACCOUNT_EXPORT: an account's owner may take a copy of the account's data as one document (src/accountExport.js).
 APPEALS = "off"
 APPEALS_DISCORD = "off"
 ACCOUNT_DELETE = "off"
-# Discord on the website (src/discordSite.js, src/discordClock.js), each "on" or anything else for off.
+ACCOUNT_EXPORT = "off"
+# Discord on the website (src/discordSite.js, src/discordClock.js).
 # SITE_URL: the website's own address, where a browser is sent back after Discord and where cards link.
 # DISCORD_LINK: an account links a Discord account by Discord's own sign-in. It needs DISCORD_CLIENT_ID (the
 #   application's id, not a secret), the DISCORD_CLIENT_SECRET secret, and SITE_URL. The application's redirect is
@@ -420,7 +448,9 @@ GIFT_CODES = "off"
 WEB_PUSH = "off"
 # VAPID_PUBLIC_KEY = ""
 # Passkeys belong to one site, so they stay off until both are set (src/passkeys.js): the site's domain, and the
-# origins it is served from, comma-separated.
+# origins it is served from, comma-separated. The domain is a bare host. Each origin is https://host or
+# https://host:port with no path and no closing slash (http://localhost alone may be plain); one that is not reads
+# the whole setting as off.
 # PASSKEY_RP_ID = "daggerfallonline.com"
 # PASSKEY_ORIGINS = "https://daggerfallonline.com,https://www.daggerfallonline.com"
 # CHAP4c (Chapters-Arc 6): THE CHAPTERS' TITLES - a seat's Master, officer and Former Master signed on the token - by

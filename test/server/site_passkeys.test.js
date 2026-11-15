@@ -357,7 +357,7 @@ test('PASSKEY a recovery takes every other way in with the old password, in the 
   raw.prepare("INSERT INTO push_subs (endpoint_hash, player_id, endpoint, p256dh, auth, made_at) VALUES ('e', ?, 'https://fcm.googleapis.com/x', 'k', 'a', 1)").run(guest.id);
   await stood.call(PASSKEY_ADD_START_PATH, { password: PASSWORD }, guest.secret);
   const slipped = (await signIn(stood, key)).body;
-  assert.equal((await stood.call('/v1/auth/session', {}, slipped.secret)).status, 200);
+  assert.equal((await stood.call(PASSKEYS_PATH, {}, slipped.secret)).status, 200);
   const ways = ['passkeys', 'passkey_challenges', 'discord_links', 'auth_device_codes', 'push_subs'];
   const held = () => ways.map((table) => raw.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE player_id = ?`).get(guest.id).n);
   assert.deepEqual(held(), [1, 1, 1, 1, 1]);
@@ -388,8 +388,8 @@ test('PASSKEY a recovery takes every other way in with the old password, in the 
   } finally {
     globalThis.fetch = fetchWas;
   }
-  assert.equal((await stood.call('/v1/auth/session', {}, back.secret)).status, 200, 'the owner is in');
-  assert.equal((await stood.call('/v1/auth/session', {}, slipped.secret)).status, 401);
+  assert.equal((await stood.call(PASSKEYS_PATH, {}, back.secret)).status, 200, 'the owner is in');
+  assert.equal((await stood.call(PASSKEYS_PATH, {}, slipped.secret)).status, 401);
   assert.deepEqual(held(), [0, 0, 0, 0, 0], 'every way in went with the old password');
   assert.equal((await signIn(stood, key)).status, 401, 'the passkey its taker added opens nothing');
   assert.deepEqual(role.map(([method, url]) => [method, url.endsWith('/members/313131313131/roles/900000000000000002')]), [['DELETE', true]], 'and the role the link gave is taken back');

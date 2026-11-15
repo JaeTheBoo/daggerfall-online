@@ -5,7 +5,7 @@ import { STAFF_SESSION_KEY } from '../../src/net/staffBridge.js';
 
 // The account service the panel asks: the game's own, and no other. The game lets a device name another service;
 // the panel does not, because whatever that named would be handed a staff sign-in. The page's own policy
-// (index.html) lets it connect to this address alone.
+// (index.html) lets it connect to this address and to the game's relay, and nowhere else.
 export const ACCOUNT_SERVICE = 'https://daggerfall-accounts.mackcothran.workers.dev';
 /** The header a staff session rides in (server-account/src/staff.js STAFF_SESSION_HEADER). */
 export const SESSION_HEADER = 'x-staff-session';

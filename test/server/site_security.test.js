@@ -2,6 +2,7 @@
 // signing a device in with a code, and the clock's pass that seals old password hashes.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { standService } from '../accountDb.mjs';
 import {
   sha256, leadingZeroBits, readChallenge, proofAnswers, solveProof, provenGuest, proofWords,
@@ -497,6 +498,41 @@ test('SWITCH an off door says so before anything is counted: no rate row is writ
   assert.equal(siteConfig({ ...stood.env, ACCOUNT_EXPORT: 'on' }).exportData, true);
 });
 
+test('SWITCH every switch of the site ships off, and the configuration says what the password secret may never have done to it', () => {
+  const toml = readFileSync(new URL('../../server-account/wrangler.toml', import.meta.url), 'utf8');
+  const switches = ['SITE_FEEDS', 'SITE_ONLINE', 'ADMIT_PROOF', 'PASSWORD_BREACH', 'DEVICE_SIGN_IN', 'PASSWORD_PEPPER_SEAL', 'APPEALS', 'APPEALS_DISCORD', 'ACCOUNT_DELETE', 'ACCOUNT_EXPORT',
+    'DISCORD_LINK', 'DISCORD_SIGN_IN', 'DISCORD_NEWS', 'DISCORD_EVENTS', 'GIFT_CODES', 'WEB_PUSH'];
+  for (const name of switches) assert.match(toml, new RegExp(`^${name} = "off"$`, 'm'), name);
+  assert.match(toml, /^# ACCOUNT_EXPORT: .+\(src\/accountExport\.js\)\.$/m, 'the new switch is said in a line, as its neighbours are');
+  assert.match(toml, /^# ADMIT_PROOF_BITS = "18"$/m, 'the figure an owner may set is shown, unset');
+  assert.equal(PROOF_BITS_DEFAULT, 18);
+  // a secret is never a var: the file names the four set by hand, and sets none
+  for (const secret of ['PASSWORD_PEPPER', 'PASSWORD_PEPPER_OLD', 'DISCORD_CLIENT_SECRET', 'VAPID_PRIVATE_KEY']) {
+    assert.ok(toml.includes(secret), secret);
+    assert.doesNotMatch(toml, new RegExp(`^#? ?${secret} = `, 'm'), `${secret} is a secret, never a line of this file`);
+  }
+  assert.match(toml, /wrangler secret put/);
+  for (const law of [/NEVER UNSET IT/, /move the same value to PASSWORD_PEPPER_OLD/, /NEVER USE A NAME TWICE/, /NEVER DEPLOY A BUILD OLDER THAN acct252/, /KEEP PASSWORD_PEPPER_OLD UNTIL NO ROW IS SEALED UNDER ITS NAME/])
+    assert.match(toml, law);
+  // the count the file gives is the sealed form's own
+  const count = /SELECT COUNT\(\*\) FROM players WHERE password LIKE '([^']+)';/.exec(toml);
+  assert.ok(count, 'the count is given');
+  assert.equal(count[1], 'pbkdf2-sha256-hmac$<name>$%');
+});
+
+test('SWITCH the count of rows sealed under a name is the one the configuration gives', async () => {
+  const pepper = `p1:${'s'.repeat(PEPPER_MIN_CHARS)}`;
+  const stood = await standService({ PASSWORD_PEPPER: pepper });
+  const raw = stood.env.DB._raw;
+  await stood.registered('Sealed1');
+  await stood.registered('Sealed2');
+  _resetPeppersForTests();
+  usePeppers({});
+  raw.prepare('INSERT INTO players (id, handle, handle_lc, guest_name, password, created_at, last_seen) VALUES (?, ?, ?, ?, ?, 1, 1)').run('plain', 'Plain', 'plain', 'G', await hashPassword('a good long one', { subtle, rand }, 1000));
+  const sealedUnder = (name) => raw.prepare("SELECT COUNT(*) AS n FROM players WHERE password LIKE 'pbkdf2-sha256-hmac$' || ? || '$%'").get(name).n;
+  assert.deepEqual([sealedUnder('p1'), sealedUnder('p2'), sealedUnder('p')], [2, 0, 0], 'the rows under that name, and no other\'s');
+});
+
 test('SWITCH the doors that only close something stay open with every switch off', async () => {
   const stood = await standService();
   const who = await stood.registered('Closer');
@@ -570,6 +606,11 @@ test('SWITCH passkeys read as off unless the site\'s name is a bare host and eac
   assert.deepEqual(site('Example.Test', 'https://Example.test, https://www.example.test:8443'), { id: 'example.test', origins: ['https://example.test', 'https://www.example.test:8443'] });
   for (const origins of ['https://example.test/', 'https://example.test/account', 'http://example.test', 'example.test', 'https://example.test,https://www.example.test/', 'https://example.test?x=1', 'https://'])
     assert.equal(site('example.test', origins), null, origins);
+  // a browser lets a passkey be used on its own machine's plain address, and on no other plain one
+  assert.deepEqual(site('localhost', 'http://localhost:5199'), { id: 'localhost', origins: ['http://localhost:5199'] });
+  assert.deepEqual(site('localhost', 'http://localhost, https://localhost:8443'), { id: 'localhost', origins: ['http://localhost', 'https://localhost:8443'] });
+  for (const origins of ['http://localhost/', 'http://localhost:5199/account', 'http://localhost.example.test', 'http://127.0.0.1:5199', 'http://example.test:5199', 'http://localhost:5199,http://example.test', 'http://localhost:'])
+    assert.equal(site('localhost', origins), null, origins);
   for (const id of ['https://example.test', 'example.test/', 'example.test:443', 'exa mple.test', '.example.test'])
     assert.equal(site(id, 'https://example.test'), null, id);
   assert.equal(siteConfig({ PASSKEY_RP_ID: 'example.test', PASSKEY_ORIGINS: 'https://example.test/' }).passkeys, false, 'and the features\' list says so');

@@ -48,7 +48,10 @@ export function eyesView({ bridge, hide, hidden }, query, own = false) {
     }),
     bridge.on('hook', (/** @type {any} */ word, /** @type {string} */ tab) => {
       if (!mine.has(tab)) return undefined;
-      if (word.v !== HOOK_VERSION) return say(said, `This game build's staff hook is version ${word.v}; the panel knows version ${HOOK_VERSION}. Update the panel.`, 'bad');
+      if (word.v !== HOOK_VERSION) {
+        ready.delete(tab);
+        return say(said, `This game build's staff hook is version ${word.v}; the panel knows version ${HOOK_VERSION}. Update the panel.`, 'bad');
+      }
       ready.add(tab);
       if (want) {
         bridge.send({ dfoStaff: 'follow', sub: want }, tab);

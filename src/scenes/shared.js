@@ -2395,7 +2395,7 @@ export function exitToTitleMenu() {
   // looking for a death that never happened.
   console.log('[menu] returning to the title menu ->', typeof location !== 'undefined' ? location.pathname : '(no location)');
   // A page the Staff Panel asked for stays one across the reload, so the panel's bridge starts again on the title menu.
-  if (typeof location !== 'undefined' && pageParam('staff') !== null) { location.href = `${location.pathname}?staff=1`; return; }
+  if (pageParam('staff') !== null) { location.href = `${location.pathname}?staff=1`; return; }
   if (typeof location !== 'undefined') location.href = location.pathname;
 }
 

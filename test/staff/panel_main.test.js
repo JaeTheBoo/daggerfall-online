@@ -91,7 +91,18 @@ test('PANEL-MAIN a read tool asks by itself only when a link of the panel led to
   await settle();
   panel.move(`#/tool/v1/staff/strikes?target=${troll}`);
   await settle();
-  assert.equal(reads('/v1/staff/strikes'), strikes, 'the mark is spent by the draw it was made for');
+  assert.equal(reads('/v1/staff/strikes'), strikes);
+  // the same address again, reached from outside this time: the press that once led there vouches for it no more
+  panel.move(`#/case/${troll}`);
+  await settle();
+  panel.follow(panel.linkTo(`#/tool/v1/staff/notes?target=${troll}`));
+  await settle();
+  assert.equal(reads('/v1/staff/notes'), 2);
+  panel.move('#/home');
+  await settle();
+  panel.move(`#/tool/v1/staff/notes?target=${troll}`);
+  await settle();
+  assert.equal(reads('/v1/staff/notes'), 2, 'the mark is spent by the draw it was made for');
 });
 
 test('PANEL-MAIN the eyes follow at once for the panel\'s own link, and wait for a press for any other address', async () => {

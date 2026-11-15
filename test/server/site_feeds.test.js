@@ -1,6 +1,7 @@
 // The website's public feeds on the account service: the news and the servers' status.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { standService } from '../accountDb.mjs';
 import {
   siteNews,
@@ -74,6 +75,60 @@ test('SITE-FEEDS the news: newest first, bounded, kept a window, and a browser m
   assert.equal((await (await get(stood, SITE_NEWS_PATH)).json()).posts[0].id, posts[0].id, 'kept inside its window');
   _resetSiteFeedsForTests();
   assert.equal((await (await get(stood, SITE_NEWS_PATH)).json()).posts[0].id, 'app-v0.1.999', 'a fresh isolate reads again');
+});
+
+test('SITE-FEEDS a cold or expired feed is read once however many ask at once, and a failed refresh serves what was kept', async (t) => {
+  t.mock.method(console, 'warn', () => {});
+  const stood = await standService({ SITE_FEEDS: 'on', SITE_ONLINE: 'on' });
+  const raw = stood.env.DB._raw;
+  post(raw, 'app-v0.1.1', 1_800_000_000);
+  row(raw, Math.floor(Date.now() / 1000 / STATUS_BUCKET_S) - 1);
+  _resetSiteFeedsForTests();
+  const real = stood.env.DB;
+  let asked = 0;
+  const lag = (stmt) => new Proxy(stmt, {
+    get(target, key) {
+      if (key === 'bind') return (...args) => lag(target.bind(...args));
+      if (key === 'first' || key === 'all' || key === 'run') {
+        return async (...args) => {
+          asked += 1;
+          await new Promise((go) => setTimeout(go, 5));
+          return target[key](...args);
+        };
+      }
+      const value = Reflect.get(target, key);
+      return typeof value === 'function' ? value.bind(target) : value;
+    },
+  });
+  stood.env.DB = new Proxy(real, {
+    get(target, key) {
+      if (key === 'prepare') return (sql) => lag(target.prepare(sql));
+      const value = Reflect.get(target, key);
+      return typeof value === 'function' ? value.bind(target) : value;
+    },
+  });
+  const many = (path) => Promise.all(Array.from({ length: 40 }, (_unused, i) => get(stood, path, `192.0.2.${i}`)));
+  // one read of the news is one statement; one read of the status, four
+  for (const [path, one] of [[SITE_NEWS_PATH, 1], [SITE_STATUS_PATH, 4]]) {
+    asked = 0;
+    const answers = await many(path);
+    assert.ok(answers.every((res) => res.status === 200), path);
+    assert.equal(asked, one, `${path}: forty at once on a cold isolate cost one read`);
+    const bodies = await Promise.all(answers.map((res) => res.text()));
+    assert.equal(new Set(bodies).size, 1, 'and every reader is handed the same answer');
+    await many(path);
+    assert.equal(asked, one, 'kept, it costs nothing');
+  }
+  // the news' window runs out while the database is failing: the page is served what the isolate kept
+  stood.env.DB = { prepare: () => { throw new Error('D1_ERROR: no answer'); } };
+  const { siteFeedDoor } = await import('../../server-account/src/siteFeeds.js');
+  const later = { db: stood.env.DB, nowS: Math.floor(Date.now() / 1000) + SITE_NEWS_KEPT_S + 1 };
+  const stale = await siteFeedDoor(later, stood.env, SITE_NEWS_PATH, { method: 'GET', address: '203.0.113.5' });
+  assert.deepEqual(stale.body.posts.map((item) => item.id), ['app-v0.1.1']);
+  // and a fresh isolate with nothing kept has nothing to serve: the failure is the answer
+  _resetSiteFeedsForTests();
+  await assert.rejects(siteFeedDoor(later, stood.env, SITE_NEWS_PATH, { method: 'GET', address: '203.0.113.5' }), /D1_ERROR/);
+  stood.env.DB = real;
 });
 
 test('SITE-FEEDS the relay\'s health: ok, down, or unknown where the service is not told where it is', async () => {
@@ -169,6 +224,32 @@ test('SITE-FEEDS the site has a firing of its own: no minute or hour job is the 
   assert.deepEqual(second.map((job) => [job.name, job.ok, job.changed, job.statements]), [['site', true, 0, 0]], 'the same five minutes, and no sweep inside the hour');
   const later = await runCron(stood.env, { cron: CRON_SITE, nowS: 1_800_000_000 + SITE_SWEEP_EVERY_S });
   assert.equal(later[0].statements, 4, 'a new row and the hour\'s sweep');
+});
+
+test('SITE-FEEDS the workflow that writes a post refreshes the release that was written again, not the latest', () => {
+  const read = (name) => readFileSync(new URL(`../../.github/workflows/${name}.yml`, import.meta.url), 'utf8');
+  const flow = read('site-news');
+  // release-notes says which release it wrote, in its own log; the post is of that one
+  const said = /echo "(the notes of )\$TAG(, written again):"/.exec(read('release-notes'));
+  assert.ok(said, 'release-notes.yml still says its tag');
+  const find = /- name: Find the release that was written again\n([\s\S]*?)\n\n/.exec(flow)?.[1] ?? '';
+  assert.match(find, /if: github\.event_name == 'workflow_run' && github\.event\.workflow_run\.name == 'release-notes'/);
+  assert.match(find, /gh run view "\$RUN_ID" --repo "\$GITHUB_REPOSITORY" --log/);
+  assert.ok(find.includes(`'${said[1]}app-v[0-9]+\\.[0-9]+\\.[0-9]+${said[2]}'`), 'it looks for the line release-notes.yml prints');
+  assert.match(find, /RUN_ID: \$\{\{ github\.event\.workflow_run\.id \}\}/, 'the run is named in the environment, never pasted into the script');
+  assert.match(find, /echo "RENOTED=\$written" >> "\$GITHUB_ENV"/);
+  assert.match(flow, /^ {2}actions: read\b/m, 'the log is read with leave to read it');
+  const readStep = /- name: Read the release\n([\s\S]*?)\n\n/.exec(flow)?.[1] ?? '';
+  assert.match(readStep, /tag="\$\{RENOTED:-\$TAG\}"/, 'the tag written again before the tag typed, before the latest');
+  assert.match(readStep, /gh release view "\$tag" --repo/);
+  // a run that wrote nothing posts nothing: every later step stands on that
+  assert.match(find, /echo "NOTHING_TO_POST=1" >> "\$GITHUB_ENV"/);
+  for (const name of ['Read the release', 'Write the statement', 'Resolve the database id into the runner\'s copy of the config', 'Store the post'])
+    assert.match(flow, new RegExp(`- name: ${name}\\n {8}if: env\\.NOTHING_TO_POST != '1'`), name);
+  // the line as the log holds it, found by the script's own pattern
+  const pattern = new RegExp(/grep -oE '([^']+)' "\$RUNNER_TEMP\/renotes\.log"/.exec(find)[1]);
+  assert.equal(pattern.exec('renotes\tWrite the notes again\t2026-01-01T00:00:00Z the notes of app-v0.1.412, written again:')?.[0], 'the notes of app-v0.1.412, written again');
+  assert.equal(pattern.test('echo "the notes of $TAG, written again:"'), false, 'the script\'s own text in the log is not a tag');
 });
 
 test('SITE-FEEDS off, the site\'s firing asks the database nothing', async () => {

@@ -501,6 +501,8 @@ test('PANEL-EYES a game page the panel asked for is still one after it returns t
     assert.equal(go('?online&preset=3'), '/play/', 'a player\'s page returns to the bare address, as before');
     assert.equal(go(''), '/play/');
     assert.equal(staffBridgeWanted({ location: { search: new URL(go('?staff=1'), 'https://play.example.test').search }, parent: {}, opener: null }), true, 'so the bridge starts again there');
+    delete globalThis.location;
+    assert.doesNotThrow(() => exitToTitleMenu(), 'a host with no address has nowhere to go, and says so');
   } finally {
     console.log = log;
     if (had) Object.defineProperty(globalThis, 'location', had);

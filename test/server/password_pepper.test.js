@@ -25,6 +25,53 @@ test('PEPPER a secret is named and long, or it is not one', () => {
   assert.equal(readPepper(`toolongname:${'a'.repeat(40)}`), null);
   assert.equal(readPepper(undefined), null);
   assert.deepEqual(readPepper(`k:${'x:'.repeat(20)}`), { kid: 'k', secret: 'x:'.repeat(20) }, 'the secret may hold a colon');
+  // white space round the value is not the secret's: a value pasted with its line's end is the same secret
+  for (const pasted of [`${ONE}\n`, `${ONE} `, `  ${ONE}\r\n`, `\t${ONE}`]) assert.deepEqual(readPepper(pasted), readPepper(ONE), JSON.stringify(pasted));
+  assert.equal(readPepper(`p1:${'a'.repeat(PEPPER_MIN_CHARS - 1)} `), null, 'and it does not count toward the length');
+});
+
+test('PEPPER a secret pasted with a trailing space opens the rows the bare secret sealed', async () => {
+  _resetPeppersForTests();
+  usePeppers({ PASSWORD_PEPPER: ONE });
+  const sealed = await sealPassword('correct horse', { subtle, rand }, FAST);
+  _resetPeppersForTests();
+  usePeppers({ PASSWORD_PEPPER: `${ONE} \n` });
+  assert.equal(currentPepperKid(), 'p1');
+  assert.equal(await verifyPassword('correct horse', sealed, { subtle }), true, 'a line\'s end at deploy time locks nobody out');
+  assert.equal(needsRehash(sealed, FAST), false);
+});
+
+test('PEPPER a name is used once: the old secret under the new one\'s name is refused aloud, and never read', async (t) => {
+  const said = [];
+  t.mock.method(console, 'error', (...words) => said.push(words.join(' ')));
+  const again = `p1:${'c'.repeat(PEPPER_MIN_CHARS)}`;
+  _resetPeppersForTests();
+  usePeppers({ PASSWORD_PEPPER: ONE });
+  const old = await sealPassword('correct horse', { subtle, rand }, FAST);
+  // a rotation that kept the name: the rows sealed under the first secret would be checked against the second
+  const reused = { PASSWORD_PEPPER: again, PASSWORD_PEPPER_OLD: ONE };
+  usePeppers(reused);
+  usePeppers(reused);
+  assert.equal(said.length, 1, 'once an isolate');
+  assert.match(said[0], /PASSWORD_PEPPER_OLD has the name of PASSWORD_PEPPER \("p1"\) and another secret/);
+  for (const secret of ['a'.repeat(PEPPER_MIN_CHARS), 'c'.repeat(PEPPER_MIN_CHARS)]) assert.equal(said[0].includes(secret), false, 'neither secret is logged');
+  assert.equal(currentPepperKid(), 'p1');
+  assert.equal(await verifyPassword('correct horse', old, { subtle }), false, 'the old rows are shut, and the log says why');
+  const fresh = await sealPassword('correct horse', { subtle, rand }, FAST);
+  assert.equal(await verifyPassword('correct horse', fresh, { subtle }), true, 'a row sealed since opens');
+  // the same value in both is no fault: the old one is simply the current one
+  _resetPeppersForTests();
+  said.length = 0;
+  usePeppers({ PASSWORD_PEPPER: ONE, PASSWORD_PEPPER_OLD: `${ONE} ` });
+  assert.equal(said.length, 0);
+  assert.equal(await verifyPassword('correct horse', old, { subtle }), true);
+  // the way to stop sealing: the secret moved to the old slot, none current. Every sealed row still opens.
+  _resetPeppersForTests();
+  usePeppers({ PASSWORD_PEPPER_OLD: ONE });
+  assert.equal(currentPepperKid(), null);
+  assert.equal(await verifyPassword('correct horse', old, { subtle }), true);
+  assert.equal(needsRehash(old, FAST), false, 'and none is written again, so none loses its seal');
+  assert.equal(said.length, 0);
 });
 
 test('PEPPER with no secret set a hash is the plain one, and reads as it always did', async () => {

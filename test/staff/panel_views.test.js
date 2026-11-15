@@ -359,9 +359,15 @@ test('PANEL-VIEWS the eyes follow once the game\'s hook answers, on the version 
   game.self.postMessage({ dfoStaff: 'hook', v: 99 }, origin);
   await pages.settle();
   assert.match(view.node.querySelector('.said').textContent, /version 99/);
+  const asks = () => game.spoken.filter((word) => word.dfoStaff === 'hook?').length;
+  game.self.postMessage({ dfoStaff: 'hook', v: STAFF_HOOK_VERSION }, origin);
+  await pages.settle();
+  const answered = asks();
+  t.mock.timers.tick(HOOK_ASK_MS);
+  await pages.settle();
+  assert.equal(asks(), answered, 'a page whose hook answered is asked no more');
   // The game page loads again (a return to the title menu). Its bridge is back at once and its hook only when its
   // world is up, so the first ask goes unanswered: the page is asked until it answers, and told whom to follow again.
-  const asks = () => game.spoken.filter((word) => word.dfoStaff === 'hook?').length;
   stopGame();
   startStaffBridge(game.self);
   await pages.settle();

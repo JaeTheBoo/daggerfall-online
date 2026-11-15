@@ -29,8 +29,11 @@ const CHECKED = FLAG_PRESENT | FLAG_VERIFIED;
 
 /** A site's name as a browser checks it: a bare host, with no scheme, port or path. */
 export const PASSKEY_HOST_RE = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$/;
-/** An origin as a browser says its own: https, a host, perhaps a port, and nothing after. */
-export const PASSKEY_ORIGIN_RE = /^https:\/\/[a-z0-9]([a-z0-9.-]*[a-z0-9])?(:\d{1,5})?$/;
+/**
+ * An origin as a browser says its own: https, a host, perhaps a port, and nothing after. `http://localhost` is the one
+ * plain origin a browser lets a passkey be used on, for a site run on the machine it is being built on.
+ */
+export const PASSKEY_ORIGIN_RE = /^(https:\/\/[a-z0-9]([a-z0-9.-]*[a-z0-9])?|http:\/\/localhost)(:\d{1,5})?$/;
 
 /**
  * The site passkeys belong to: `{ id, origins }`, or null where the service is told none. A name or an origin that
@@ -54,7 +57,7 @@ export function passkeySite(env) {
     return null;
   }
   if (!origins.every((origin) => PASSKEY_ORIGIN_RE.test(origin))) {
-    switchWarning('PASSKEY_ORIGINS', 'each entry is https://host or https://host:port, with no path and no closing slash');
+    switchWarning('PASSKEY_ORIGINS', 'each entry is https://host or https://host:port (or http://localhost), with no path and no closing slash');
     return null;
   }
   return { id, origins };
