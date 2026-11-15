@@ -90,7 +90,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -126,7 +125,6 @@
    "flail_orcish",
    "flail_silver",
    "flail_steel",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -400,7 +398,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cb53813e096b": []
+  "cb53813e096b": [
+   "evening_gown_drape",
+   "formal_brassiere"
+  ]
  },
  "attack_staff": {
   "13b184045a97": [
@@ -482,7 +483,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -508,7 +508,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -708,10 +707,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8475f7f25435": []
+  "8475f7f25435": [
+   "evening_gown_drape",
+   "formal_brassiere"
+  ]
  },
  "attack_sword": {
-  "e61effc2884e": [],
+  "e61effc2884e": [
+   "evening_gown_drape",
+   "formal_brassiere"
+  ],
   "fbd776ce262a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -801,7 +806,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -827,7 +831,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -1214,7 +1217,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -1240,7 +1242,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -1507,10 +1508,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a5001c3ffbd0": []
+  "a5001c3ffbd0": [
+   "evening_gown_drape",
+   "formal_brassiere"
+  ]
  },
  "bow": {
-  "4b0e95192224": [],
+  "4b0e95192224": [
+   "evening_gown_drape",
+   "formal_brassiere"
+  ],
   "5ed550f99b77": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1617,7 +1624,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -1643,7 +1649,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -1898,7 +1903,10 @@
   ]
  },
  "braceready": {
-  "45b69af8335c": [],
+  "45b69af8335c": [
+   "evening_gown_drape",
+   "formal_brassiere"
+  ],
   "f58e4a2583ed": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1978,7 +1986,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -2004,7 +2011,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -2225,7 +2231,10 @@
   ]
  },
  "bracerun": {
-  "57a236e1cfc3": [],
+  "57a236e1cfc3": [
+   "evening_gown_drape",
+   "formal_brassiere"
+  ],
   "cdc212493a0a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2305,7 +2314,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -2331,7 +2339,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -2674,7 +2681,10 @@
   ]
  },
  "braceshot": {
-  "09ac727a4bf1": [],
+  "09ac727a4bf1": [
+   "evening_gown_drape",
+   "formal_brassiere"
+  ],
   "ef9403cf45c8": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2754,7 +2764,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -2780,7 +2789,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -3080,7 +3088,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -3106,7 +3113,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -3325,10 +3331,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "885aa121e547": []
+  "885aa121e547": [
+   "evening_gown_drape",
+   "formal_brassiere"
+  ]
  },
  "breathe": {
-  "4ca54fa9870f": [],
+  "4ca54fa9870f": [
+   "evening_gown_drape",
+   "formal_brassiere"
+  ],
   "b3e62325d2dc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3429,7 +3441,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -3465,7 +3476,6 @@
    "flail_orcish",
    "flail_silver",
    "flail_steel",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -3845,7 +3855,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -3871,7 +3880,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -4061,7 +4069,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8489418765b8": []
+  "8489418765b8": [
+   "evening_gown_drape",
+   "formal_brassiere"
+  ]
  },
  "carry": {
   "147ad2406b1c": [
@@ -4105,7 +4116,10 @@
   "4466782b9d0a": []
  },
  "cast": {
-  "29446f8315d4": [],
+  "29446f8315d4": [
+   "evening_gown_drape",
+   "formal_brassiere"
+  ],
   "3a14bdcde2af": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4185,7 +4199,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -4211,7 +4224,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -4693,7 +4705,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -4729,7 +4740,6 @@
    "flail_orcish",
    "flail_silver",
    "flail_steel",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -5002,7 +5012,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c12ecafe74cc": []
+  "c12ecafe74cc": [
+   "evening_gown_drape",
+   "formal_brassiere"
+  ]
  },
  "climb": {
   "062f152f4ddc": [
@@ -5084,7 +5097,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -5110,7 +5122,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -5446,7 +5457,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d11249bc916c": []
+  "d11249bc916c": [
+   "evening_gown_drape",
+   "formal_brassiere"
+  ]
  },
  "crouch": {
   "d81d788f0c27": []
@@ -5562,7 +5576,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -5598,7 +5611,6 @@
    "flail_orcish",
    "flail_silver",
    "flail_steel",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -6012,10 +6024,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "5088905a12a6": []
+  "5088905a12a6": [
+   "evening_gown_drape",
+   "formal_brassiere"
+  ]
  },
  "crouch_walk": {
-  "904ebb38b668": [],
+  "904ebb38b668": [
+   "evening_gown_drape",
+   "formal_brassiere"
+  ],
   "dc5e78406fe3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -6126,7 +6144,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -6162,7 +6179,6 @@
    "flail_orcish",
    "flail_silver",
    "flail_steel",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -6744,7 +6760,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -6780,7 +6795,6 @@
    "flail_orcish",
    "flail_silver",
    "flail_steel",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -7220,7 +7234,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cf86871f0b4a": []
+  "cf86871f0b4a": [
+   "evening_gown_drape",
+   "formal_brassiere"
+  ]
  },
  "drink": {
   "27a81c1d1043": [
@@ -7264,7 +7281,10 @@
   "43badc39eaa8": []
  },
  "fallen": {
-  "9ef7a7f312f0": [],
+  "9ef7a7f312f0": [
+   "evening_gown_drape",
+   "formal_brassiere"
+  ],
   "a805fe4435e4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -7391,7 +7411,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -7427,7 +7446,6 @@
    "flail_orcish",
    "flail_silver",
    "flail_steel",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -7998,7 +8016,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -8024,7 +8041,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -8292,10 +8308,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "af84c8638649": []
+  "af84c8638649": [
+   "evening_gown_drape",
+   "formal_brassiere"
+  ]
  },
  "gunready": {
-  "21f1433630e6": [],
+  "21f1433630e6": [
+   "evening_gown_drape",
+   "formal_brassiere"
+  ],
   "515a39e48d95": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -8375,7 +8397,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -8401,7 +8422,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -8594,7 +8614,10 @@
   ]
  },
  "gunreload": {
-  "20c6b6b4d6f8": [],
+  "20c6b6b4d6f8": [
+   "evening_gown_drape",
+   "formal_brassiere"
+  ],
   "6c15aa280ea9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -8674,7 +8697,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -8700,7 +8722,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -8972,7 +8993,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -8998,7 +9018,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -9311,7 +9330,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f60ba0107871": []
+  "f60ba0107871": [
+   "evening_gown_drape",
+   "formal_brassiere"
+  ]
  },
  "gunshot": {
   "220a6c226574": [
@@ -9393,7 +9415,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -9419,7 +9440,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -9610,7 +9630,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "72d1b26b5cd3": []
+  "72d1b26b5cd3": [
+   "evening_gown_drape",
+   "formal_brassiere"
+  ]
  },
  "gunwalk": {
   "52383aa33faf": [
@@ -9692,7 +9715,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -9718,7 +9740,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -9909,10 +9930,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "582e054ad6dc": []
+  "582e054ad6dc": [
+   "evening_gown_drape",
+   "formal_brassiere"
+  ]
  },
  "hang": {
-  "0a596047685f": [],
+  "0a596047685f": [
+   "evening_gown_drape",
+   "formal_brassiere"
+  ],
   "e9e9b4cd5faa": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9992,7 +10019,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -10018,7 +10044,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -10397,7 +10422,10 @@
   "a01e5dba24d1": []
  },
  "horsegallop": {
-  "312691a9d61e": [],
+  "312691a9d61e": [
+   "evening_gown_drape",
+   "formal_brassiere"
+  ],
   "634ab4339d1b": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10477,7 +10505,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -10503,7 +10530,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -10913,7 +10939,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -10939,7 +10964,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -11268,7 +11292,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "203178d76e23": []
+  "203178d76e23": [
+   "evening_gown_drape",
+   "formal_brassiere"
+  ]
  },
  "horsewalk": {
   "09c2fffc0d1f": [
@@ -11350,7 +11377,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -11376,7 +11402,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -11705,10 +11730,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ab1365579849": []
+  "ab1365579849": [
+   "evening_gown_drape",
+   "formal_brassiere"
+  ]
  },
  "hurt": {
-  "980b5b2ee452": [],
+  "980b5b2ee452": [
+   "evening_gown_drape",
+   "formal_brassiere"
+  ],
   "9af2daff6bd5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -11809,7 +11840,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -11845,7 +11875,6 @@
    "flail_orcish",
    "flail_silver",
    "flail_steel",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -12233,7 +12262,10 @@
   ]
  },
  "hurt_bow": {
-  "2b3ab81cf6d4": [],
+  "2b3ab81cf6d4": [
+   "evening_gown_drape",
+   "formal_brassiere"
+  ],
   "a29acd541ab9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12339,7 +12371,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -12365,7 +12396,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -12633,7 +12663,10 @@
   ]
  },
  "hurt_staff": {
-  "537db983e46c": [],
+  "537db983e46c": [
+   "evening_gown_drape",
+   "formal_brassiere"
+  ],
   "61c35fddce1a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12713,7 +12746,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -12739,7 +12771,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -12941,7 +12972,10 @@
   ]
  },
  "idle": {
-  "87e1f6bba91c": [],
+  "87e1f6bba91c": [
+   "evening_gown_drape",
+   "formal_brassiere"
+  ],
   "e81f46247c88": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -13042,7 +13076,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -13078,7 +13111,6 @@
    "flail_orcish",
    "flail_silver",
    "flail_steel",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -13566,7 +13598,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -13592,7 +13623,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -13858,7 +13888,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ce2e2d8384a1": []
+  "ce2e2d8384a1": [
+   "evening_gown_drape",
+   "formal_brassiere"
+  ]
  },
  "idle_staff": {
   "06312ab90066": [
@@ -13940,7 +13973,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -13966,7 +13998,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -14166,7 +14197,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8579bc792d24": []
+  "8579bc792d24": [
+   "evening_gown_drape",
+   "formal_brassiere"
+  ]
  },
  "juggle": {
   "277f1971f6cc": [
@@ -14320,7 +14354,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -14356,7 +14389,6 @@
    "flail_orcish",
    "flail_silver",
    "flail_steel",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -14770,7 +14802,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d5223caf139a": []
+  "d5223caf139a": [
+   "evening_gown_drape",
+   "formal_brassiere"
+  ]
  },
  "kneel": {
   "1ca64fe531f0": [
@@ -14936,7 +14971,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -14962,7 +14996,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -15298,7 +15331,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "69c8e4d03a68": []
+  "69c8e4d03a68": [
+   "evening_gown_drape",
+   "formal_brassiere"
+  ]
  },
  "march": {
   "304b3cc1907f": [
@@ -15390,7 +15426,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -15416,7 +15451,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -15684,10 +15718,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a6cc1b050d80": []
+  "a6cc1b050d80": [
+   "evening_gown_drape",
+   "formal_brassiere"
+  ]
  },
  "parry": {
-  "2de141161334": [],
+  "2de141161334": [
+   "evening_gown_drape",
+   "formal_brassiere"
+  ],
   "ced8e4b3d297": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15788,7 +15828,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -15824,7 +15863,6 @@
    "flail_orcish",
    "flail_silver",
    "flail_steel",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -16099,7 +16137,10 @@
   ]
  },
  "parry_bow": {
-  "b3c4e9347098": [],
+  "b3c4e9347098": [
+   "evening_gown_drape",
+   "formal_brassiere"
+  ],
   "e4f9708fad49": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16205,7 +16246,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -16231,7 +16271,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -16423,7 +16462,10 @@
   ]
  },
  "pistolready": {
-  "1d545656b352": [],
+  "1d545656b352": [
+   "evening_gown_drape",
+   "formal_brassiere"
+  ],
   "d7c339c87dec": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16503,7 +16545,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -16529,7 +16570,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -16798,7 +16838,10 @@
   ]
  },
  "pistolreload": {
-  "6d0472c32d03": [],
+  "6d0472c32d03": [
+   "evening_gown_drape",
+   "formal_brassiere"
+  ],
   "a15e4f0a9d69": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16878,7 +16921,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -16904,7 +16946,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -17252,7 +17293,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -17278,7 +17318,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -17617,7 +17656,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c20c7171abef": []
+  "c20c7171abef": [
+   "evening_gown_drape",
+   "formal_brassiere"
+  ]
  },
  "pistolshot": {
   "5992f291949f": [
@@ -17699,7 +17741,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -17725,7 +17766,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -17992,10 +18032,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "76f53b9b1836": []
+  "76f53b9b1836": [
+   "evening_gown_drape",
+   "formal_brassiere"
+  ]
  },
  "pistolwalk": {
-  "35fb4c6f8696": [],
+  "35fb4c6f8696": [
+   "evening_gown_drape",
+   "formal_brassiere"
+  ],
   "6f6e6797252a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18075,7 +18121,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -18101,7 +18146,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -18370,7 +18414,10 @@
   ]
  },
  "play_flute": {
-  "038105065a7c": [],
+  "038105065a7c": [
+   "evening_gown_drape",
+   "formal_brassiere"
+  ],
   "2ff3d22635b2": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18450,7 +18497,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -18477,7 +18523,6 @@
    "face_thieves",
    "fancy_armbands",
    "flute",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -18747,7 +18792,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -18773,7 +18817,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -18963,7 +19006,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "be984b07b23c": []
+  "be984b07b23c": [
+   "evening_gown_drape",
+   "formal_brassiere"
+  ]
  },
  "play_recorder": {
   "40ec395fa8d6": [
@@ -19045,7 +19091,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -19071,7 +19116,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -19261,7 +19305,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ef27fd77abbb": []
+  "ef27fd77abbb": [
+   "evening_gown_drape",
+   "formal_brassiere"
+  ]
  },
  "play_tambourine": {
   "7f628b59edc2": [
@@ -19343,7 +19390,6 @@
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
-   "evening_gown_drape",
    "evening_gown_plated",
    "face",
    "face_adamantium",
@@ -19369,7 +19415,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -19559,7 +19604,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d6e9bcf6edb6": []
+  "d6e9bcf6edb6": [
+   "evening_gown_drape",
+   "formal_brassiere"
+  ]
  },
  "pray": {
   "69b0d2b953e7": [
