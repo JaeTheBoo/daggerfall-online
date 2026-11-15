@@ -65,8 +65,8 @@
   {
     "name": "WB4b-the-sequence-not-advancing",
     "file": "src/scenes/gate/gateCourt.js",
-    "old": "send({ q: blowQ('b'), d: dmg, r })",
-    "new": "send({ q: blowSeq, d: dmg, r })",
+    "old": "send({ q: blowQ('b'), d: dmg, r, ...terms })",
+    "new": "send({ q: blowSeq, d: dmg, r, ...terms })",
     "tests": [
       "test/net/gate/wb4b_gate_blows.test.js"
     ]
@@ -74,8 +74,8 @@
   {
     "name": "WB4b-the-number-unrounded",
     "file": "src/scenes/gate/gateCourt.js",
-    "old": "      if (!fromHisCourt(s, t)) return false;   // AUDIT WB9 (brain F1): the relay takes no blow from outside the court he fights in\n      const dmg = Math.round(d);",
-    "new": "      if (!fromHisCourt(s, t)) return false;   // AUDIT WB9 (brain F1): the relay takes no blow from outside the court he fights in\n      const dmg = d;",
+    "old": "      if (!fromHisCourt(s, t)) return false;   // AUDIT WB9 (brain F1): the relay takes no blow from outside the court he fights in\n      const dmg = Math.max(0, Math.round(d)), terms",
+    "new": "      if (!fromHisCourt(s, t)) return false;   // AUDIT WB9 (brain F1): the relay takes no blow from outside the court he fights in\n      const dmg = Math.max(0, d), terms",
     "tests": [
       "test/net/gate/wb4b_gate_blows.test.js"
     ]

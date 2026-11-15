@@ -2377,6 +2377,55 @@ whole by a guard, is built whole under a smaller draw, and the relay cannot tell
 So a client that leaves the server out gains nothing through the relay. Its own copy of the layout, and the kills
 on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, does as `Multiplayer.md` says.
 
+## A big boss's blows
+
+The relay holds a big boss's fight: his body, his health, his telegraphs and the referee of reach and pace. It holds
+no character's sheet, so it cannot roll a blow. The relay setting `BOSS_BLOWS` (`src/net/relayCfg.js`) says who
+does. `page`, the default, lands the page's number as before. `log` lands the page's number and asks the game server
+for its own roll beside it, and the room logs both sums for each character every 25 blows. `server` lands the game
+server's roll alone. Dagon's Breach is the first fight on it: the Warden, his crystals and his host
+(`server/src/gateBlows.js`).
+
+The bridge is the judge's own door on 127.0.0.1, `/v1/boss`, behind `GS_JUDGE_KEY` (`game-server/src/actJudge.js`).
+The room reaches it as a home reaches the judge: the `JUDGE` binding, or `GS_JUDGE_URL`. The ask and the answer are
+read by one pure module, `src/net/bossBlowLaw.js`. The room's door (`server/src/bossDoor.js`) keeps one ask in
+flight. Blows and counts that come meanwhile go in the next ask, so a full court asks no more often than the server
+answers.
+
+The game server rolls on the character's own record (`game-server/src/bossBlows.js`). The room asks the character's
+home for the record (`rec`, no seat named) and hands its save with the character's first blow. The game server folds
+it as it folds a seat's sheet and keeps the fold by its revision. The room asks the home again every 30 seconds by
+the revision, so a save changed mid-fight is folded. A fold the server let go is answered `need`, and the room hands
+the record with the next blow.
+
+A swing is rolled with the record's right-hand weapon against the body's stand-in, the one the page rolls on
+(`src/world/gate/gateBoss.js`), with the Warden's traits. A blow on his back is a backstab chance, as the relay's
+referee judges the back. A shaft is rolled with the bow in the record's hands, else the best bow its pack holds, its
+draw the time since its last shaft. A spell is the one the frame names, its place and key in the record's book
+(`sp`), counted on the stand-in as the page counts it. Each kind keeps the record's own pace: two swings banked
+against the weapon's floor, the shot bank, the cast bank. A blow past it rolls nothing.
+
+The answer's number then goes through the brain's referee as the page's number went: the fight, the ward, the blow
+rate, the pose the striker stood at when the blow came, the reach, the cap and the bucket. A blow with no answer
+lands nothing and is not asked again: the next blow is asked. A blow from a guest, a blow on a body no longer
+standing, and a spell the frame does not name land nothing under `server`.
+
+Under `server` the court's welcome says `bb`. The page then sends every blow that reached a body, a miss as `d` 0,
+since the game server rolls the to-hit too (`src/scenes/gate/bossBlowTerms.js`). A spell goes out named. A spell from
+an item, and a round of a lasting harm, cannot be named, so they go out not at all.
+
+The boss's blows go the other way. The room's body count (`src/net/bossBody.js`) still judges his blows, the
+fighters' mends and their new lives. Each beat, under `server`, each change it made to a fighter since the last beat
+goes to the game server: a fall of the count a share off, a mend a share back, a new life whole. The game server's
+count of the character takes them (`counts` in `bossBlows.js`). It starts from the count the character's carries hold
+for its next room (`game-server/src/bossCarry.js`, `vitalsCarry.js`), or whole on its record when they hold none,
+and it is written back to them. A character that came in hurt therefore falls sooner than the room's count alone
+would have it.
+
+When the game server's count reaches nothing, the character is dead there once, and the room falls
+the fighter by it and tells its game (`bd`), whether or not its page ever said its body. The dead strike nothing by
+the game server's count. A change with no answer goes with the next beat's.
+
 ## Measuring the feel
 
 `?perf=combat` measures what this player feels of a fight and shows it in a small panel at the top left. Reading

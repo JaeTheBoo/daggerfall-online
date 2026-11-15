@@ -58,6 +58,7 @@ import { EG_MIX, egDbGain } from '../../systems/eliteGates/egMix.js';   // GATE-
 import { setPeerSoundScope, peerSoundScope } from '../../net/peer/peerFx.js';   // GATE-MIX: the peers' sounds' one scope
 import { createPopulationLane } from '../../characters/npcBodies.js'; import { creatureLook } from '../../characters/creatureBodies.js'; import { rosterActor } from '../../characters/rosterBodies.js';   // MWNPC10: the court's creatures in their Morrowind bodies
 import { ENEMY_BASICS } from '../../characters/enemy/enemyBasics.js';
+import { blowTerms, setBossServed } from './bossBlowTerms.js';
 import { mobileBillboardSize, billboardSize } from '../../world/rmbFlats.js';
 
 /** The words a strike says that the hurt itself does not; and the fall's, to a player the receipt never came for.
@@ -276,7 +277,7 @@ export const HEAL_SEND_MS = 1000;
  *   getTexture?: ((archive: number) => Promise<any>)|null,
  *   uploadRecordFrame?: ((archive: number, record: number, frame: number) => void)|null,
  *   audio?: any,
- *   link: { state: () => any, receipt?: (day: number) => string|null, watching?: () => boolean },
+ *   link: { state: () => any, receipt?: (day: number) => string|null, watching?: () => boolean, served?: () => boolean },
  *   spoils?: any,
  *   now: () => number,
  *   door?: () => number|null,
@@ -331,6 +332,7 @@ export function createGateCourt({
   /** COURT-WATCH: whether I watch this court (net/gate/gateLink.js `watching` - it was full when I asked) - its fight
    *  heard and drawn, mine never: no blow of mine sent, none of his landed on me. */
   const watching = () => !!link.watching?.();
+  setBossServed(() => !!link.served?.());   // who rolls my blows here, as the court's welcome says it (bossBlowTerms.js)
   let watchAskedAt = -Infinity;
   const bodiesLane = createPopulationLane({ laneName: 'gate', renderer, ...(wantBodies ? { want: wantBodies } : {}), make: makeBodies });
   const bossRec = {};
@@ -1171,11 +1173,11 @@ export function createGateCourt({
       if (!s || s.day === null || s.fell || s.wrath != null || !Object.values(HIT_KINDS).includes(r)) return false;   // AUDIT WB B6
       if (t < s.shieldUntil || (s.sd && t < s.stunUntil)) return false;   // WB14d: nor a kneeling Blade
       if (!fromHisCourt(s, t)) return false;   // AUDIT WB9 (brain F1): the relay takes no blow from outside the court he fights in
-      const dmg = Math.round(d);
-      if (!(dmg >= 1)) return false;
+      const dmg = Math.max(0, Math.round(d)), terms = blowTerms(r, dmg);   // a miss too, its spell named, where the game server rolls it
+      if (!terms) return false;
       if (watching()) return false;   // COURT-WATCH: a watcher strikes nothing
       hurtAt = t;
-      return !!send({ q: blowQ('b'), d: dmg, r });
+      return !!send({ q: blowQ('b'), d: dmg, r, ...terms });
     },
     /** A blow of mine landed on him: he flinches. */
     struck() { hurtAt = now(); },
@@ -1200,12 +1202,12 @@ export function createGateCourt({
       if (!s || s.day === null || s.fell || s.wrath != null || !rk || rk.ended || !Object.values(HIT_KINDS).includes(r)) return false;
       if (!Number.isInteger(c) || c < 0 || c >= rk.n || rk.brokeAt[c] !== null) return false;
       if ((rk.landAt !== null && t >= rk.landAt - RECKON_CLOSE_MS) || !fromHisCourt(s, t)) return false;   // AUDIT WB9 (brain F1, F2)
-      const dmg = Math.round(d);
-      if (!(dmg >= 1)) return false;
+      const dmg = Math.max(0, Math.round(d)), terms = blowTerms(r, dmg);   // a miss too, its spell named, where the game server rolls it
+      if (!terms) return false;
       if (watching()) return false;   // COURT-WATCH: a watcher breaks nothing
       rk.flashAt[c] = t;
       sound(BOSS_CUES.crystalHit, s, t, null, rk.feet[c]);
-      return !!sendCrystal({ c, q: blowQ(`x${c}`), d: dmg, r });
+      return !!sendCrystal({ c, q: blowQ(`x${c}`), d: dmg, r, ...terms });
     },
     /**
      * WBX7: A SOUL TRAP OF MINE LAID ON HIM (the dungeon context's spell door - scenes/gate/standInSpell.js spellOnBoss): its

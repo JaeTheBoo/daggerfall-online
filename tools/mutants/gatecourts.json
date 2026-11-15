@@ -802,7 +802,7 @@
   {
     "name": "GCA-a-court-carried",
     "file": "src/net/gate/gateLink.js",
-    "old": "        state = GATE_STATE_EMPTY;\n        watching = false;\n        return;",
+    "old": "        state = GATE_STATE_EMPTY;\n        watching = false;\n        served = false;\n        return;",
     "new": "        return;",
     "tests": [
       "test/net/gate/gatecourts.test.js"

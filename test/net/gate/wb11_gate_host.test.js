@@ -411,7 +411,7 @@ test('WB11 the wire: a blow on one of his host (`ahit` - its number, a sequence,
   assert.ok(GATE_KINDS.includes('ahit'));
   for (const k of HOST_WORDS) assert.ok(GATE_OUT_KINDS.includes(k), k);
   assert.deepEqual(validGateIn({ k: 'ahit', i: 4, q: 9, d: 12.5, r: 0, x: 1 }), { k: 'ahit', i: 4, q: 9, d: 12.5, r: 0 });
-  for (const bad of [{ k: 'ahit', i: 0, q: 9, d: 12, r: 0 }, { k: 'ahit', i: 1.5, q: 9, d: 12, r: 0 }, { k: 'ahit', q: 9, d: 12, r: 0 }, { k: 'ahit', i: 2, q: 9, d: 0, r: 0 }, { k: 'ahit', i: 2, q: 9, d: 12, r: 3 }]) assert.equal(validGateIn(bad), null, JSON.stringify(bad));
+  for (const bad of [{ k: 'ahit', i: 0, q: 9, d: 12, r: 0 }, { k: 'ahit', i: 1.5, q: 9, d: 12, r: 0 }, { k: 'ahit', q: 9, d: 12, r: 0 }, { k: 'ahit', i: 2, q: 9, d: -1, r: 0 }, { k: 'ahit', i: 2, q: 9, d: 12, r: 3 }]) assert.equal(validGateIn(bad), null, JSON.stringify(bad));
   assert.deepEqual(validGateOut({ k: 'ad', w: 1, m: 90, a: [[3, 1, 2], [4, -5, 6]], at: 50, z: 1 }), { k: 'ad', w: 1, m: 90, a: [[3, 1, 2], [4, -5, 6]], at: 50 });
   assert.equal(validGateOut({ k: 'ad', w: GATE_HOST_KINDS, m: 90, a: [[3, 1, 2]], at: 50 }), null, 'no kind past the table\'s (WB14c: the Vanguard\'s three after his host\'s)');
   assert.equal(validGateOut({ k: 'ad', w: 0, m: 0, a: [[3, 1, 2]], at: 50 }), null, 'a body of no health');

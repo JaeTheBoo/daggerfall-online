@@ -600,6 +600,7 @@ export function createGateLink({
   const courts = new Map(); // GATE-COURTS: day -> the court the night's book seats me in (its `go`)
   const courtFalls = new Set(); // GATE-COURTS: `<day>.<court>` - each court's kill said once
   let watching = false; // COURT-WATCH: the court full when I asked - I watch it
+  let served = false;
   return {
     /** A word from the court's room or the hub - the hub says a kill (of any day's gate) and a receipt, and the fold
      *  moves the court for a kill of its own day alone. */
@@ -617,7 +618,10 @@ export function createGateLink({
         onRefused(g.m);
         return;
       } // GATE-RELOAD: in what the word means
-      if (g.k === 'st' && g.me === 1) watching = false; // COURT-WATCH: my `in` answered - the seat mine
+      if (g.k === 'st' && g.me === 1) {
+        watching = false; // COURT-WATCH: my `in` answered - the seat mine
+        served = g.bb === 1; // and whether the game server rolls my blows (net/bossBlowLaw.js)
+      }
       if (g.k === 'rcpt') {
         const c = readReceipt(g.r);
         if (c) {
@@ -632,6 +636,7 @@ export function createGateLink({
         courts.set(g.d, g.c);
         state = GATE_STATE_EMPTY;
         watching = false;
+        served = false;
         return;
       }
       // GATE-COURTS: a court's kill, said once - its gate stands for the night's other courts, so it moves no fall
@@ -675,12 +680,15 @@ export function createGateLink({
     receipt: (day) => receipts.get(day) ?? null,
     /** COURT-WATCH: whether I watch this court - it was full when I asked, and no answer has given me a seat since. */
     watching: () => watching,
+    /** Whether the game server rolls my blows here: each blow that reached a body goes out, a miss too, its spell named. */
+    served: () => served,
     /** Out of the court: its state forgotten (the falls and the receipts are kept - they outlive the court). AUDIT GATE-COURTS
      *  C2: and the court the book sent me to - the next way in is the first court's, whose book says my court again (a court
      *  that refused me, its Warden fallen before I came, is never asked again in a loop). */
     leave() {
       state = GATE_STATE_EMPTY;
       watching = false;
+      served = false;
       courts.clear();
     },
   };

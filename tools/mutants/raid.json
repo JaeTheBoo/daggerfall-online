@@ -1,0 +1,107 @@
+[
+  {
+    "name": "RAID-swing-pace-gone",
+    "file": "game-server/src/bossBlows.js",
+    "old": "    if (!take((clocks.swing ??= { n: SWING_BANK, at }), at, 1 / swingFloorOf(sheet), SWING_BANK)) return { d: 0, why: 'a swing quicker than its weapon' };",
+    "new": "    void take;",
+    "tests": ["test/server/bossblows.test.js"]
+  },
+  {
+    "name": "RAID-shot-pace-gone",
+    "file": "game-server/src/bossBlows.js",
+    "old": "    if (!take((clocks.shot ??= { n: SHOT_BANK, at }), at, 1 / SHOT_FLOOR_S, SHOT_BANK)) return { d: 0, why: 'a shaft quicker than its bow' };",
+    "new": "    void SHOT_BANK;",
+    "tests": ["test/server/bossblows.test.js"]
+  },
+  {
+    "name": "RAID-cast-pace-gone",
+    "file": "game-server/src/bossBlows.js",
+    "old": "  if (!take((clocks.cast ??= { n: CAST_BANK, at }), at, 1 / CAST_FLOOR_S, CAST_BANK)) return { d: 0, why: 'a cast quicker than casting allows' };",
+    "new": "  void CAST_BANK;",
+    "tests": ["test/server/bossblows.test.js"]
+  },
+  {
+    "name": "RAID-any-spell-the-first",
+    "file": "game-server/src/bossBlows.js",
+    "old": "  const sp = bookSpell(sheet.spells, blow.sp[0], blow.sp[1]);",
+    "new": "  const sp = sheet.spells[0] ?? bookSpell(sheet.spells, blow.sp[0], blow.sp[1]);",
+    "tests": ["test/server/bossblows.test.js"]
+  },
+  {
+    "name": "RAID-shaft-lands-nothing",
+    "file": "game-server/src/bossBlows.js",
+    "old": "    return { d: bossStrike(e, Math.max(0, bowFastDamage(shaft, rolled)), { kind: 'arrow' }).damage };",
+    "new": "    return { d: 0 * rolled };",
+    "tests": ["test/server/bossblows.test.js"]
+  },
+  {
+    "name": "RAID-the-dead-strike",
+    "file": "game-server/src/bossBlows.js",
+    "old": "        const r = countOf(b.s, b.ci)?.dead ? { d: 0, why: 'a blow from one this server counts dead' } : rollBossBlow(held.sheet, bossBodyOf(bodies, b.t), b, held.clocks, rolls);",
+    "new": "        const r = rollBossBlow(held.sheet, bossBodyOf(bodies, b.t), b, held.clocks, rolls);",
+    "tests": ["test/server/bossblows.test.js"]
+  },
+  {
+    "name": "RAID-a-hurt-takes-nothing",
+    "file": "game-server/src/bossBlows.js",
+    "old": "      c.hp = h.m === 1 ? Math.min(c.max, c.hp + h.h * c.max) : Math.max(0, c.hp - h.h * c.max);",
+    "new": "      c.hp = h.m === 1 ? Math.min(c.max, c.hp + h.h * c.max) : c.hp;",
+    "tests": ["test/server/bossblows.test.js"]
+  },
+  {
+    "name": "RAID-no-death",
+    "file": "game-server/src/bossBlows.js",
+    "old": "      if (c.hp <= 0) c.dead = true;",
+    "new": "      if (c.hp < 0) c.dead = true;",
+    "tests": ["test/server/bossblows.test.js"]
+  },
+  {
+    "name": "RAID-never-asked",
+    "file": "server/src/gateBlows.js",
+    "old": "  if (mode === 'page') return false;",
+    "new": "  if (mode !== '') return false;",
+    "tests": ["test/server/bossblows.test.js"]
+  },
+  {
+    "name": "RAID-the-page-number-lands",
+    "file": "server/src/gateBlows.js",
+    "old": "  if (g && g === f && d > 0) await land(room, g, a, m, d, at, behind);",
+    "new": "  if (g && g === f && d > 0) await land(room, g, a, m, m.d || d, at, behind);",
+    "tests": ["test/server/bossblows.test.js"]
+  },
+  {
+    "name": "RAID-no-reach",
+    "file": "server/src/gateBlows.js",
+    "old": "  const landed = GATE_SEAM.hit(f, a.sub, d, m.r, at, now, m.q, m.b === 1 ? { b: 1 } : undefined);",
+    "new": "  const landed = GATE_SEAM.hit(f, a.sub, d, m.r, at && { x: 0, z: 3 }, now, m.q, m.b === 1 ? { b: 1 } : undefined);",
+    "tests": ["test/server/bossblows.test.js"]
+  },
+  {
+    "name": "RAID-a-fall-untold",
+    "file": "server/src/gateBlows.js",
+    "old": "    else if (dv < -SHARE_EPS) hs.push({ s: sub, ci, h: Math.min(1, -dv) });",
+    "new": "    else if (dv < -SHARE_EPS) void 0;",
+    "tests": ["test/server/bossblows.test.js"]
+  },
+  {
+    "name": "RAID-the-server-death-not-the-fight-s",
+    "file": "server/src/gateBlows.js",
+    "old": "    if (counts.get(h.ci)?.dead && !p.bd.dn && p.bd.dd == null) {",
+    "new": "    if (counts.get(h.ci)?.dead && false) {",
+    "tests": ["test/server/bossblows.test.js"]
+  },
+  {
+    "name": "RAID-a-miss-kept-home",
+    "file": "src/scenes/gate/bossBlowTerms.js",
+    "old": "  if (r !== HIT_KINDS.Spell) return {};",
+    "new": "  if (r !== HIT_KINDS.Spell) return dmg >= 1 ? {} : null;",
+    "tests": ["test/server/bossblows.test.js"]
+  },
+  {
+    "name": "RAID-a-spell-unnamed",
+    "file": "src/scenes/gate/bossBlowTerms.js",
+    "old": "  return named ? { sp: named } : null;",
+    "new": "  return named ? {} : null;",
+    "tests": ["test/server/bossblows.test.js"]
+  }
+]

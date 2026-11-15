@@ -1,0 +1,122 @@
+// @ts-check
+// Dagon's Breach's blows through the game server (bossDoor.js, src/net/bossBlowLaw.js). Under BOSS_BLOWS `server` a blow
+// on the Warden, a crystal or one of his host is rolled there on the striker's own record, then judged by the brain's
+// referee as the page's number was (reach, court, pace, caps), from where the striker stood when it came. Each change the
+// room's body count made to a fighter goes to the game server's count of the character, whose death is the fight's.
+// Under `log` the page's number lands as before and the server's is rolled beside it, their sums said now and then.
+import { applyCrystalHit, applyHostHit, profileOf, HIT_KINDS } from '../../src/net/gate/gateBrain.js';
+import { GATE_SEAM } from '../../src/net/bossSeam.js';
+import { bodyStruck } from '../../src/net/bossBody.js';
+import { backTurned } from '../../src/net/refereeUses.js';
+import { creditBossBlow } from './refereeCredit.js';
+import { createBossDoor, bossModeOf, BOSS_LOG_EVERY } from './bossDoor.js';
+
+/** A change of a count smaller than this is no change: a share's rounding. */
+const SHARE_EPS = 1e-6;
+const rand01 = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
+
+/** The room's door, made once. @param {any} room @param {any} f */
+export const gateDoorOf = (room, f) => (room._bossDoor ??= createBossDoor({ env: room.env, f: `gate:${f.day}.${f.cn ?? 0}` }));
+
+/** What a fighter's welcome says of the mode: `bb` 1 when the game server rolls (or is asked beside), so the page tells
+ *  every blow that reached a body, missed or not, and names its spells. @param {any} room */
+export const gateBlowsSaid = (room) => (bossModeOf(room) === 'page' ? {} : { bb: 1 });
+
+/** The body a gate frame strikes, as the game server names it, or null for none standing. @param {any} f @param {any} m */
+function bodyOf(f, m) {
+  if (m.k === 'hit') return { k: 'b', b: f.boss };
+  if (m.k === 'xhit') return { k: 'x', b: f.boss };
+  const a = f.lg?.ads?.find((/** @type {any} */ o) => o.i === m.i);
+  return a ? { k: 'a', b: f.boss, m: a.k, ap: profileOf(f).aspect?.id ?? 'burning' } : null;
+}
+
+/** The answer's roll landed through the brain, as the page's number was before. */
+async function land(/** @type {any} */ room, /** @type {any} */ f, /** @type {any} */ a, /** @type {any} */ m, /** @type {number} */ d, /** @type {any} */ at, /** @type {boolean} */ behind) {
+  const now = Date.now();
+  if (m.k === 'xhit') return room._gateFan(applyCrystalHit(f, a.sub, m.c, d, m.r, at, now, m.q));
+  if (m.k === 'ahit') return room._gateFanKept(f, applyHostHit(f, a.sub, m.i, d, m.r, at, now, m.q, rand01), now);
+  const landed = GATE_SEAM.hit(f, a.sub, d, m.r, at, now, m.q, m.b === 1 ? { b: 1 } : undefined);
+  if (landed > 0) await creditBossBlow(room, a, m.r, now, f.players[a.sub]?.lv ?? 0, behind);
+  if (f.fell && !f.said) await room._gateFall(f, now);
+}
+
+/** Under `log`, a character's page and server sums, said every BOSS_LOG_EVERY blows. */
+function logged(/** @type {any} */ door, /** @type {string} */ ci, /** @type {number} */ page, /** @type {number} */ server) {
+  const sums = (door.sums ??= new Map());
+  const s = sums.get(ci) ?? { n: 0, page: 0, server: 0 };
+  sums.set(ci, s);
+  s.n++;
+  s.page += page;
+  s.server += server;
+  if (s.n % BOSS_LOG_EVERY === 0) console.log(`[boss] ${door.f}:${ci}: ${s.n} blows, the page's ${Math.round(s.page)}, the game server's ${Math.round(s.server)}`);
+}
+
+/**
+ * A blow frame (`hit`, `xhit`, `ahit`) under the room's mode. Answers true when it was the game server's to roll (`server`):
+ * asked, and landed on the answer; false leaves it to the page's number (`page`, `log`). A blow with no character to roll
+ * on, on a body no longer standing, or a spell it does not name lands nothing under `server`.
+ * @param {any} room @param {any} f @param {any} a the socket's attachment @param {any} m the frame @param {any} at the
+ *   striker's pose in the court's frame, or null @param {number} now
+ */
+export async function gateBlowAsked(room, f, a, m, at, now) {
+  const mode = bossModeOf(room);
+  if (mode === 'page') return false;
+  const server = mode === 'server';
+  const t = bodyOf(f, m);
+  const named = m.r !== HIT_KINDS.Spell || Array.isArray(m.sp);
+  if (!t || typeof a.ci !== 'string' || !a.ci || typeof a.sub !== 'string' || !named) return server;
+  const behind = m.k === 'hit' && !f.sd && m.r === HIT_KINDS.Melee && !!at && backTurned(f.yaw, f.pos[0], f.pos[1], at.x, at.z);
+  const door = gateDoorOf(room, f);
+  const blow = { s: a.sub, ci: a.ci, r: m.r, t, at: now, ...(behind ? { bk: 1 } : {}), ...(m.r === HIT_KINDS.Spell ? { sp: m.sp } : {}) };
+  if (!server) {
+    void door.blow(blow).then((d) => logged(door, a.ci, m.d, d));
+    return false;
+  }
+  const d = await door.blow(blow);
+  const g = room._fight;
+  if (g && g === f && d > 0) await land(room, g, a, m, d, at, behind);
+  return true;
+}
+
+/**
+ * Under `server`, each change the room's body count made to a fighter since the last beat, told to the game server's
+ * count of its character: a fall of the count a share off it, a mend a share back, a new life whole. A character that
+ * count says is dead falls in the fight by it, and its game is told. A change with no answer is told with the next.
+ * @param {any} room @param {any} f @param {number} now
+ */
+export async function gateBodiesTold(room, f, now) {
+  if (bossModeOf(room) !== 'server') return;
+  const door = gateDoorOf(room, f);
+  /** @type {Map<string, { ci: string, v: number, dd: number | null }>} */
+  const kept = (door.bodies ??= new Map());
+  const cis = new Map();
+  for (const [, b] of room._courtSockets()) if (typeof b.sub === 'string' && typeof b.ci === 'string' && b.ci && f.players[b.sub]?.bd) cis.set(b.sub, b.ci);
+  const hs = [];
+  for (const [sub, ci] of cis) {
+    const b = f.players[sub].bd, k = kept.get(sub);
+    if (!k || k.ci !== ci) {
+      kept.set(sub, { ci, v: b.v, dd: b.dd ?? null });
+      continue;
+    }
+    const dv = b.v - k.v;
+    if (k.dd != null && b.dd == null) hs.push({ s: sub, ci, l: 1 });
+    else if (dv < -SHARE_EPS) hs.push({ s: sub, ci, h: Math.min(1, -dv) });
+    else if (dv > SHARE_EPS) hs.push({ s: sub, ci, h: Math.min(1, dv), m: 1 });
+    else k.dd = b.dd ?? null;
+  }
+  if (!hs.length) return;
+  const counts = await door.hurts(hs);
+  if (!counts) return;
+  const line = room._bodyLine();
+  for (const h of hs) {
+    const p = f.players[h.s], k = kept.get(h.s);
+    if (!p?.bd || !k) continue;
+    if (counts.get(h.ci)?.dead && !p.bd.dn && p.bd.dd == null) {
+      bodyStruck(p, 1, now, line.body);
+      p.bd.ta = now;
+      room._bodyWord('gate', h.s);
+    }
+    k.v = p.bd.v;
+    k.dd = p.bd.dd ?? null;
+  }
+}
