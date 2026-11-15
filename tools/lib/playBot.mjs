@@ -29,6 +29,7 @@ import { wornOf, wornKey, wornPieces, layWorn, unnamedSlots } from '../../src/sy
 import { readGsWorn, readGsKit, GS_WEAR_N_MAX } from '../../src/net/gsWear.js';
 import { WEAR_WAIT_MS } from '../../game-server/src/seatWear.js';
 import { gsSheetOf } from '../../src/net/gsSheet.js';
+import { BUILD_TAG } from '../../src/buildTag.js';
 
 /** How the bot plays: its paces in milliseconds and its reaches in metres. Each is inside what an honest page does. */
 export const PLAY = Object.freeze({
@@ -103,6 +104,8 @@ export class PlayBot {
     this.room = null;
     this.open = false;
     this.closed = null;
+    /** The build its page says it is of in its hello, as a built page says its own (net/pageBuild.js). */
+    this.build = BUILD_TAG;
     /** What the welcome said: the server runs foes here, counts this health, corrects movement. */
     this.served = false;
     this.counted = false;
@@ -1309,7 +1312,7 @@ export class PlayBot {
     this.room = room;
     const s = this.stats;
     const sheet = gsSheetOf(this.entity);
-    return { t: 'hello', tok, room, id: this.rid, stats: { speed: s.speed, running: s.running, swimming: s.swimming, jump: jumpBase(this.motor) }, ...(sheet ? { sheet } : {}), ...(this.pass ? { pass: this.pass } : {}), vt: 1 };
+    return { t: 'hello', tok, room, id: this.rid, stats: { speed: s.speed, running: s.running, swimming: s.swimming, jump: jumpBase(this.motor) }, ...(sheet ? { sheet } : {}), ...(this.pass ? { pass: this.pass } : {}), vt: 1, bt: this.build };
   }
 
   /** One tick of `ms`: what was set for later, the scenario's orders, the body, the held foes and the report. */

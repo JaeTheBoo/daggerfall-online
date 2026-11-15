@@ -80,6 +80,11 @@ case "$GS_MEMORY" in '' | off | on) ;; *) echo "GS_MEMORY is off or on, not $GS_
 # log, as it was (it stands, and the log says so), or on. Left unset, the game server's file keeps what it holds.
 GS_PLACES=${GS_PLACES:-}
 case "$GS_PLACES" in '' | log | on) ;; *) echo "GS_PLACES is log or on, not $GS_PLACES"; exit 1 ;; esac
+# Whether the game server seats a page of the build it runs alone (game-server/src/pageGate.js): on names this
+# checkout's commit in GS_BUILD, again on every run while it is on, and off takes the name out, so a page of any build
+# is seated. Left unset, the game server's file keeps what it holds; with none there, off.
+PAGE_GATE=${PAGE_GATE:-}
+case "$PAGE_GATE" in '' | off | on) ;; *) echo "PAGE_GATE is off or on, not $PAGE_GATE"; exit 1 ;; esac
 WORKERD=$APP/server/node_modules/@cloudflare/workerd-linux-64/bin/workerd
 # Keys made here and no account file left: the account service moved across the line, and its data with it.
 if [ -z "$VAULT_AT" ] && [ -f "$BETA/secrets/relay.env" ] && [ ! -f "$BETA/secrets/account.env" ]; then
@@ -203,6 +208,8 @@ fi
 if [ -n "$GS_PLACES" ]; then
   sudo -u dfo -H env GS_PLACES="$GS_PLACES" bash -euo pipefail -c 'sed -i "/^GS_PLACES=/d" /srv/dfo/beta/secrets/gs.env; printf "GS_PLACES=%s\n" "$GS_PLACES" >> /srv/dfo/beta/secrets/gs.env'
 fi
+# GS_BUILD is the game server's alone to read: the commit it runs, said as dfo, which owns the checkout
+sudo -u dfo -H env PAGE_GATE="$PAGE_GATE" bash -euo pipefail -c 'f=/srv/dfo/beta/secrets/gs.env; on=$PAGE_GATE; if [ -z "$on" ]; then if grep -q "^GS_BUILD=" "$f"; then on=on; else on=off; fi; fi; sed -i "/^GS_BUILD=/d" "$f"; if [ "$on" = on ]; then printf "GS_BUILD=%s\n" "$(git -C /srv/dfo/app rev-parse HEAD)" >> "$f"; fi'
 
 echo "== the relay's judge"
 # A relay whose homes are on with no judge to ask refuses every act and boots no record, so the run stops here,

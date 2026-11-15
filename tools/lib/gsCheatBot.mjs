@@ -9,6 +9,7 @@ import { floorLanding } from '../../src/player/enterExit.js';
 import { encodeFrame, readFix, readGsVitDown, GS_VIT_REPORT_MS } from '../../src/net/gsWire.js';
 import { foeDamageScaled } from '../../src/combat/formulas.js';
 import { RoomFoes } from '../../game-server/src/foes.js';
+import { BUILD_TAG } from '../../src/buildTag.js';
 
 /** No key down: a body that stands. */
 export const STILL = Object.freeze({
@@ -228,6 +229,7 @@ export class GsBot {
             id: this.rid,
             stats,
             vt: 1,
+            bt: BUILD_TAG,
             ...(pass ? { pass } : {}),
             ...hello,
           };

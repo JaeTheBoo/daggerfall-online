@@ -30,6 +30,9 @@ import { playerEntity, setStaffListener, staffPowers } from '../characters/playe
 import { askCheckpoint } from '../systems/online/onlineCheckpointClock.js';
 import { setPracticeFree, setPracticeRoom } from '../systems/practiceDoor.js';
 import { setDeedDoor, deedHeard, tellDeed } from '../systems/deedDoor.js';
+import { BUILD_TAG } from '../buildTag.js';
+import { CLOSE_OLD_PAGE } from '../net/pageBuild.js';
+import { pageOutdated } from '../ui/updateScreen.js';
 import { deedMarkOf } from '../net/gsDeedLaw.js';
 import { setGsPullSay } from './gsStaffPull.js';
 import { createMarkTell } from './gsMarkTell.js';
@@ -246,7 +249,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
       // The sheet is read only when the server holds no record for this character, and only where it is weaker.
       const sheet = gsSheetOf(entity);
       sock.onopen = () => {
-        sock.send(JSON.stringify({ t: 'hello', tok, room, ...(named ? { id: named } : {}), ...(passSent ? { pass: passSent } : {}), stats: { speed: stats.speed, running: stats.running, swimming: stats.swimming, jump: jumpBase(motor) }, ...(sheet ? { sheet } : {}), ...vitals.hello() }));
+        sock.send(JSON.stringify({ t: 'hello', tok, room, ...(named ? { id: named } : {}), ...(passSent ? { pass: passSent } : {}), stats: { speed: stats.speed, running: stats.running, swimming: stats.swimming, jump: jumpBase(motor) }, ...(sheet ? { sheet } : {}), ...vitals.hello(), bt: BUILD_TAG }));
         session()?.mintToken?.opened?.(GS_TOKEN_ROOM, tok);
       };
       sock.onmessage = (e) => {
@@ -331,6 +334,8 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
           open = false;
           return;
         }
+        // a server of a newer build seats no page of this one: the site is asked for it, and the knocks go on
+        if (e?.code === CLOSE_OLD_PAGE) pageOutdated();
         // Once a streak: a server that is down would say so every retry.
         if (!failed) log(`[gs] ${open ? 'lost' : 'could not join'} ${playUrl} (close ${e?.code ?? '?'}${e?.reason ? ` ${e.reason}` : ''}) - retrying`);
         failed = true;

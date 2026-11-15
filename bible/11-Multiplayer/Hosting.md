@@ -288,6 +288,17 @@ memory in `GS_FEED_DIR/rooms` (`Server-Combat.md`, The keep, and Carried over a 
 `carry memory` and `stock keep`, with how many it kept and how many lines did not read. Back out with `off`, which
 reads and writes none of it.
 
+**The page's build.** `PAGE_GATE` says whether the game server seats a page of the build it runs alone: `off` or
+`on`. Under `on` the script writes `GS_BUILD`, this checkout's commit, into the game server's file as `dfo` on every
+run, so each deploy names its own. With none there, `off`. A page names its build in its hello (`bt`, from
+`src/buildTag.js`). The game server closes a page of another build with 4005 before it reads the token, and logs
+each refused build once (`game-server/src/pageGate.js`). Back out with `off`.
+
+The refused page asks the site for its build, past the cache. Once the site serves a new build, the page reloads,
+whatever the auto-update switch says (`src/ui/updateScreen.js` `pageOutdated`). `/health` names the game server's
+build, and the deploy checks that it and the page's `build-tag` are both the commit. The tag is the page's own word:
+it keeps out an old page, not a changed one. The server's own rules answer a changed page.
+
 Under `GS_FOES=1`, as the server reads it, `betaConfigs.mjs` also writes the relay's `GAME_SERVER_FOES`, the
 server's public address (`BETA_GS`). The relay then hands no client the layout foes of a dungeon the server builds,
 and names the server in each welcome so every page joins it (`Server-Combat.md`). Live sets no `GAME_SERVER_FOES`.
@@ -493,3 +504,5 @@ character, and a malformed frame's close writes no line.
   about 400 times a second. On a disk whose sync takes milliseconds, such as the VPS's, the relay waits more than it
   works: joins take seconds and poses arrive tens of seconds late, at half a core. The relay needs a disk with fast
   syncs.
+- The desktop client serves the page packed in its own release, so a page gate on live would refuse every client
+  until a client release of the server's build reached it.

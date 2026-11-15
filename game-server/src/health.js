@@ -14,11 +14,13 @@ export function healthAsked(req) {
 
 /**
  * The answer: `{ ok, up, of }`, the room workers up of how many. A server holding its rooms on its own thread has
- * none, and is up while it answers.
+ * none, and is up while it answers. A server that seats one page build names it (`build`), so a deploy can check
+ * that the page it serves is that build.
  * @param {{ health?: () => { up: number, of: number } }} holder @param {import('node:http').ServerResponse} res
+ * @param {string | null} [build]
  */
-export function answerHealth(holder, res) {
+export function answerHealth(holder, res, build = null) {
   const { up, of } = holder.health?.() ?? { up: 0, of: 0 };
   const ok = up === of;
-  res.writeHead(ok ? 200 : 503, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify({ ok, up, of }));
+  res.writeHead(ok ? 200 : 503, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify({ ok, up, of, ...(build ? { build } : {}) }));
 }

@@ -43,6 +43,8 @@ import { openRoomMemory, prepareRoomMemory, memoryFromEnv } from './roomMemory.j
 import { readCarries, writeCarries } from './carryMemory.js';
 import { carryIn, carryOut } from './seatEvents.js';
 import { journeyed } from './journeyCarry.js';
+import { pageGate } from './pageGate.js';
+import { pageBuildOf, CLOSE_OLD_PAGE, OLD_PAGE_WORD } from '../../src/net/pageBuild.js';
 
 export { CLOSE_BAD_HELLO, CLOSE_BAD_FRAME };
 export const DEFAULT_PORT = 8790;
@@ -106,7 +108,7 @@ function createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes
  * (GS_FOES: the server runs each dungeon's foes, foes.js). `vitals` counts health and `rise` judges a rise in place
  * (seatVitals.js). `onGrant` takes each loot grant and `onEvent` each use, kill and death, here. Lines every `reportMs`.
  */
-export async function createGameServer({ port = DEFAULT_PORT, host = undefined, publicKey, nowMs = Date.now, clock = () => performance.now(), placeOf = (key) => loadPlace(PLACES_DIR, key), seatOf = null, log = console.log, workers = 0, setup = {}, reportMs = REPORT_MS, enforce = false, foes = false, vitals = 'measure', foeSpells = 'page', heldSwings = 'page', rise = 'log', spawnGrants = null, onGrant = null, onEvent = null, passKey = null, live = null, wall = Date.now }) {
+export async function createGameServer({ port = DEFAULT_PORT, host = undefined, publicKey, nowMs = Date.now, clock = () => performance.now(), placeOf = (key) => loadPlace(PLACES_DIR, key), seatOf = null, log = console.log, workers = 0, setup = {}, reportMs = REPORT_MS, enforce = false, foes = false, vitals = 'measure', foeSpells = 'page', heldSwings = 'page', rise = 'log', spawnGrants = null, onGrant = null, onEvent = null, passKey = null, live = null, wall = Date.now, build = null }) {
   // `passKey` is GS_PASS_KEY, the relay's: with it a seat takes its relay id only from the relay's pass, and a token
   // opens one seat (seatPass.js).
   const pass = await seatPassOf(passKey);
@@ -115,13 +117,15 @@ export async function createGameServer({ port = DEFAULT_PORT, host = undefined, 
   const holder = workers > 0 ? createRoomPool({ count: workers, setup: { ...setup, enforce, foes, vitals, foeSpells, heldSwings, rise, passKey: pass ? passKey : null, spawnGrants }, log, reportMs, onGrant, onEvent }) : createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes, vitals, foeSpells, heldSwings, rise, onGrant, onEvent, passOpen: pass?.open ?? null, spawnGrants, kin: onEvent ? await kinAskerOf({ url: setup.homeUrl, secret: pass ? passKey : null, log }) : null, memoryDir: setup.memory ?? null, wall });
   const http = createServer((req, res) => {
     // this machine's own ask after its room workers (health.js); the world's is answered as any other path
-    if (healthAsked(req)) return answerHealth(holder, res);
+    if (healthAsked(req)) return answerHealth(holder, res, build);
     res.writeHead(404).end();
   });
   const wss = new WebSocketServer({ server: http, path: '/play', maxPayload: FRAME_BYTES_MAX });
   const characters = new CharacterSeats();
   const hearFaults = socketFaults(log);
   const fault = faultLines(log, clock);
+  // `build` is GS_BUILD: a page of another build is seated nowhere (pageGate.js)
+  const pageOk = pageGate(build, log);
 
   wss.on('connection', (ws) => {
     let seat = null;
@@ -185,6 +189,7 @@ export async function createGameServer({ port = DEFAULT_PORT, host = undefined, 
       }
       if (!m || typeof m !== 'object') return close(CLOSE_BAD_HELLO, 'not a frame');
       if (m.t !== 'hello' || typeof m.tok !== 'string' || typeof m.room !== 'string') return close(CLOSE_BAD_HELLO, 'hello first');
+      if (!pageOk(m)) return close(CLOSE_OLD_PAGE, OLD_PAGE_WORD);
       helloHeard = true;
       clearTimeout(deadline);
       // A hello whose seating throws is that socket's own: unheard, its rejection would end the process.
@@ -327,12 +332,14 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   // GS_CHARACTERS=load: each realm character that joins is held in this server's memory, read from the store
   const live = await charactersFromEnv(process.env);
   hearRejections(process, faultLines(console.log));
-  const gs = await createGameServer({ port: Number(process.env.GS_PORT) || DEFAULT_PORT, host: process.env.GS_HOST || undefined, publicKey, ...local, spawnGrants, workers, setup, enforce, foes, vitals, foeSpells, heldSwings, rise, onGrant, onEvent: homes.on ? homes.push : null, passKey, live });
+  const pageBuild = pageBuildOf(process.env.GS_BUILD);
+  const gs = await createGameServer({ port: Number(process.env.GS_PORT) || DEFAULT_PORT, host: process.env.GS_HOST || undefined, publicKey, ...local, spawnGrants, workers, setup, enforce, foes, vitals, foeSpells, heldSwings, rise, onGrant, onEvent: homes.on ? homes.push : null, passKey, live, build: pageBuild });
   asked.reread = gs.reread;
   asked.pupilLost = gs.pupilLost;
   trips.journeyed = gs.journeyed;
   const held = workers > 0 ? `${workers} room workers` : 'every room on one thread';
   if (foes) console.log(`game server: a page's own shaft or spell number on a held foe is ${setup.declared === 'refuse' ? 'refused' : 'logged, and stands'}`);
+  console.log(`game server: ${pageBuild ? `seats pages of build ${pageBuild} alone` : 'seats a page of any build'}`);
   console.log(`game server listening on ws://localhost:${gs.port}/play, ${held}${enforce ? ', correcting movement' : ''}${foes ? foesWord({ vitals, foeSpells, heldSwings, rise }) : ''}${foes && spawnGrants.mode !== 'off' ? `, marked foes' spawn grants ${spawnGrants.mode === 'on' ? 'required' : 'logged'}` : ''}${setup.homeUrl ? ', records from the homes first' : ''}${passKey ? ', relay ids on the relay\'s pass' : ''}${judge ? `, judging acts on ${judge.host}:${judge.port}` : ''}${arena2 ? '' : ' - set ARENA2_PATH to build levels from the game files'}`);
   // A stop closes the sockets and the workers and leaves as a process should, so what is owed on exit is written.
   process.once('SIGTERM', () => {

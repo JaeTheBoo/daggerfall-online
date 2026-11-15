@@ -158,9 +158,33 @@ export function startForcedUpdate(opts = {}) {
  * @param {any} [shell]  globalThis.daggerShell
  */
 export function pollForUpdate(opts, shell = globalThis.daggerShell) {
+  _pollOpts = opts;
   forceShellUpdates(shell, () => autoUpdatesOn() && startForcedUpdate({ ...opts, app: true, reload: () => shell.restartForUpdate() }));   // AUTO-UPDATE: the switch read when the update is heard
   // `fetchLiveBuildTag` swallows its own throws; the second handler is the belt for a rejection it cannot see
   return fetchLiveBuildTag(globalThis.location?.href ?? '').then((tag) => buildUpdateSeen(tag, BUILD_TAG) === 'changed' && (autoUpdatesOn() ? startForcedUpdate(opts) : opts.notice?.(updateReadyNoticeText())), () => {});
+}
+
+/** How often a page the game server calls old asks the site again: once a refused knock, at most this often. */
+export const OLD_PAGE_ASK_MS = 5_000;
+/** What the world's poll last asked with (its notice, its save, what holds the reload), for an ask between polls. */
+let _pollOpts = /** @type {any} */ (null);
+let _oldAskedAt = -Infinity;
+/**
+ * A game server refused this page as one of another build (net/pageBuild.js): the site is asked now. A new build there
+ * starts the run whatever the auto-update switch says, since no game server seats this page: the switch chooses when
+ * a page that still plays takes the new one. While a deploy has not yet put the new page on the site the answer is
+ * this build, and the page's next refused knock asks again. Answers whether it asked.
+ */
+export function pageOutdated(now = Date.now()) {
+  if (now - _oldAskedAt < OLD_PAGE_ASK_MS) return false;
+  _oldAskedAt = now;
+  fetchLiveBuildTag(globalThis.location?.href ?? '').then((tag) => {
+    if (!tag || tag === BUILD_TAG) return;
+    startForcedUpdate(_pollOpts ?? {});
+    // the world's poll then says nothing of a build already taken
+    buildUpdateSeen(tag, BUILD_TAG);
+  }, () => {});
+  return true;
 }
 
 /** Whether this page is counting down to a reload. */
@@ -170,4 +194,6 @@ export const forcedUpdateRunning = () => !!_run;
 export function resetForcedUpdate() {
   if (_run?.timer != null) globalThis.clearInterval(_run.timer);
   _run = null;
+  _pollOpts = null;
+  _oldAskedAt = -Infinity;
 }

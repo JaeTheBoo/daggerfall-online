@@ -3,7 +3,7 @@
 // The VPS stack's config step hands the homes' door on the same way, to the config it writes.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
@@ -256,4 +256,31 @@ test('beta stack: whether a restart of the game server forgets nothing is writte
   // the game server's unit names the folder its memory goes under, and reads its file for the word
   assert.ok(script.split('\n').includes('Environment=GS_FEED_DIR=$BETA/state/gs-feed'));
   assert.ok(script.split('\n').includes('EnvironmentFile=$BETA/secrets/gs.env'));
+});
+
+test("beta stack: the build a game server seats pages of is this checkout's commit, said again on every run while the gate is on, and kept as the file holds it when the caller names nothing", () => {
+  assert.ok(script.split('\n').includes('PAGE_GATE=${PAGE_GATE:-}'), 'unset unless the caller says');
+  assert.ok(script.split('\n').includes("case \"$PAGE_GATE\" in '' | off | on) ;; *) echo \"PAGE_GATE is off or on, not $PAGE_GATE\"; exit 1 ;; esac"));
+  const line = script.split('\n').filter((l) => l.includes('GS_BUILD') && l.includes('gs.env'));
+  assert.equal(line.length, 1);
+  assert.ok(line[0].startsWith(`sudo -u dfo -H env PAGE_GATE="$PAGE_GATE" bash -euo pipefail -c '`), 'run as dfo on every run, handed the caller’s word');
+  const root = fileURLToPath(new URL('../../', import.meta.url));
+  const head = spawnSync('git', ['-C', root, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).stdout.trim();
+  const dir = mkdtempSync(join(tmpdir(), 'gsbuild-'));
+  try {
+    const file = join(dir, 'gs.env').replace(/\\/g, '/');
+    const body = line[0].slice(line[0].indexOf(" -c '") + 5, -1).replaceAll('/srv/dfo/beta/secrets/gs.env', file).replaceAll('/srv/dfo/app', root.replace(/\\/g, '/'));
+    const run = (named, held) => {
+      writeFileSync(file, held);
+      const r = spawnSync('bash', ['-euo', 'pipefail', '-c', body], { encoding: 'utf8', env: { ...process.env, PAGE_GATE: named } });
+      assert.equal(r.status, 0, r.stderr);
+      return readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+    };
+    assert.equal(run('on', 'GS_PORT=8790\n'), `GS_PORT=8790\nGS_BUILD=${head}\n`, 'named on: the commit');
+    assert.equal(run('', 'GS_BUILD=3737574395aa\nGS_PORT=8790\n'), `GS_PORT=8790\nGS_BUILD=${head}\n`, 'unnamed while on: the commit of this run, not the last one’s');
+    assert.equal(run('', 'GS_PORT=8790\n'), 'GS_PORT=8790\n', 'unnamed while off: still off');
+    assert.equal(run('off', 'GS_BUILD=3737574395aa\nGS_PORT=8790\n'), 'GS_PORT=8790\n', 'named off: a page of any build');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

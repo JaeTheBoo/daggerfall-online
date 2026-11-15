@@ -224,7 +224,7 @@
   {
     "name": "OPS-4-no-health-route",
     "file": "game-server/src/gameServer.js",
-    "old": "    if (healthAsked(req)) return answerHealth(holder, res);",
+    "old": "    if (healthAsked(req)) return answerHealth(holder, res, build);",
     "new": "",
     "tests": [
       "test/server/gameserver_health.test.js"

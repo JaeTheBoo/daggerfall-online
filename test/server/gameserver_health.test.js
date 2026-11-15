@@ -75,3 +75,11 @@ test('health: a pool counts a worker up only once it has heard from it; a server
   const r = await get(local.port, '/health');
   assert.deepEqual([r.status, JSON.parse(r.body)], [200, { ok: true, up: 0, of: 0 }]);
 });
+
+test('health: a server that seats one page build names it, so the deploy can check the page it serves is that build', async (t) => {
+  const build = '92d3b4704e41' + '5bb0'.repeat(7);
+  const gate = await createGameServer({ port: 0, host: '127.0.0.1', publicKey: await publicKey(), placeOf: () => ({ collider: new Collider(() => -Infinity) }), log: () => {}, reportMs: 60_000, build });
+  t.after(() => gate.close());
+  const r = await get(gate.port, '/health');
+  assert.deepEqual([r.status, JSON.parse(r.body)], [200, { ok: true, up: 0, of: 0, build }], 'the whole commit the stack names');
+});
