@@ -3166,7 +3166,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -3332,12 +3331,14 @@
    "wrap_plated"
   ],
   "885aa121e547": [
+   "hair_shoulder_plated",
    "mage_belt",
    "priestess_robes_plated"
   ]
  },
  "breathe": {
   "4ca54fa9870f": [
+   "hair_shoulder_plated",
    "mage_belt",
    "priestess_robes_plated",
    "sword_silver",
@@ -3531,7 +3532,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -3932,7 +3932,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -4070,6 +4069,7 @@
   ],
   "8489418765b8": [
    "bow_short_dwarven",
+   "hair_shoulder_plated",
    "mage_belt",
    "priestess_robes_plated"
   ]
@@ -4117,6 +4117,7 @@
  },
  "cast": {
   "29446f8315d4": [
+   "hair_shoulder_plated",
    "mage_belt",
    "priestess_robes_plated",
    "sheath_bow_long_daedric"
@@ -4278,7 +4279,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -4793,7 +4793,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -5011,6 +5010,7 @@
    "wrap_plated"
   ],
   "c12ecafe74cc": [
+   "hair_shoulder_plated",
    "mage_belt",
    "priestess_robes_plated",
    "sword_silver",
@@ -5175,7 +5175,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -5457,6 +5456,7 @@
    "wrap_plated"
   ],
   "d11249bc916c": [
+   "hair_shoulder_plated",
    "mage_belt",
    "priestess_robes_plated",
    "sheath_bow_long_daedric"
@@ -5664,7 +5664,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -6021,6 +6020,7 @@
    "wrap_plated"
   ],
   "5088905a12a6": [
+   "hair_shoulder_plated",
    "mace_dwarven_l",
    "mage_belt",
    "priestess_robes_plated",
@@ -6031,6 +6031,7 @@
  },
  "crouch_walk": {
   "904ebb38b668": [
+   "hair_shoulder_plated",
    "mace_dwarven_l",
    "mage_belt",
    "priestess_robes_plated",
@@ -6236,7 +6237,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -6847,7 +6847,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -7231,6 +7230,7 @@
   ],
   "cf86871f0b4a": [
    "bow_short_dwarven",
+   "hair_shoulder_plated",
    "mage_belt",
    "priestess_robes_plated",
    "sheath_bow_long_daedric",
@@ -7283,6 +7283,7 @@
  "fallen": {
   "9ef7a7f312f0": [
    "bow_short_dwarven",
+   "hair_shoulder_plated",
    "mage_belt",
    "priestess_robes_plated",
    "sheath_bow_long_daedric",
@@ -7503,7 +7504,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -8094,7 +8094,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -8307,6 +8306,7 @@
    "wrap_plated"
   ],
   "af84c8638649": [
+   "hair_shoulder_plated",
    "mage_belt",
    "priestess_robes_plated",
    "shield_kite_steel",
@@ -8315,6 +8315,7 @@
  },
  "gunready": {
   "21f1433630e6": [
+   "hair_shoulder_plated",
    "mage_belt",
    "priestess_robes_plated"
   ],
@@ -8475,7 +8476,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -8615,6 +8615,7 @@
  },
  "gunreload": {
   "20c6b6b4d6f8": [
+   "hair_shoulder_plated",
    "mage_belt",
    "priestess_robes_plated"
   ],
@@ -8775,7 +8776,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -9071,7 +9071,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -9330,6 +9329,7 @@
    "wrap_plated"
   ],
   "f60ba0107871": [
+   "hair_shoulder_plated",
    "mage_belt",
    "priestess_robes_plated",
    "sheath_bow_long_daedric"
@@ -9493,7 +9493,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -9631,6 +9630,7 @@
    "wrap_plated"
   ],
   "72d1b26b5cd3": [
+   "hair_shoulder_plated",
    "mage_belt",
    "priestess_robes_plated"
   ]
@@ -9793,7 +9793,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -9931,12 +9930,14 @@
    "wrap_plated"
   ],
   "582e054ad6dc": [
+   "hair_shoulder_plated",
    "mage_belt",
    "priestess_robes_plated"
   ]
  },
  "hang": {
   "0a596047685f": [
+   "hair_shoulder_plated",
    "mage_belt",
    "priestess_robes_plated",
    "sheath_bow_long_daedric"
@@ -10098,7 +10099,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -10423,6 +10423,7 @@
  },
  "horsegallop": {
   "312691a9d61e": [
+   "hair_shoulder_plated",
    "mage_belt",
    "priestess_robes_plated",
    "sheath_bow_long_daedric"
@@ -10584,7 +10585,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -11017,7 +11017,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -11292,6 +11291,7 @@
    "wrap_plated"
   ],
   "203178d76e23": [
+   "hair_shoulder_plated",
    "mage_belt",
    "priestess_robes_plated",
    "sheath_bow_long_daedric"
@@ -11455,7 +11455,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -11730,6 +11729,7 @@
    "wrap_plated"
   ],
   "ab1365579849": [
+   "hair_shoulder_plated",
    "mage_belt",
    "priestess_robes_plated",
    "sheath_bow_long_daedric"
@@ -11737,6 +11737,7 @@
  },
  "hurt": {
   "980b5b2ee452": [
+   "hair_shoulder_plated",
    "mage_belt",
    "priestess_robes_plated",
    "sheath_bow_long_daedric",
@@ -11931,7 +11932,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -12264,6 +12264,7 @@
  "hurt_bow": {
   "2b3ab81cf6d4": [
    "bow_short_dwarven",
+   "hair_shoulder_plated",
    "mage_belt",
    "priestess_robes_plated"
   ],
@@ -12449,7 +12450,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -12664,6 +12664,7 @@
  },
  "hurt_staff": {
   "537db983e46c": [
+   "hair_shoulder_plated",
    "mage_belt",
    "priestess_robes_plated"
   ],
@@ -12824,7 +12825,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -12973,6 +12973,7 @@
  },
  "idle": {
   "87e1f6bba91c": [
+   "hair_shoulder_plated",
    "mage_belt",
    "priestess_robes_plated",
    "sheath_bow_long_daedric",
@@ -13167,7 +13168,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -13675,7 +13675,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -13889,6 +13888,7 @@
   ],
   "ce2e2d8384a1": [
    "bow_short_dwarven",
+   "hair_shoulder_plated",
    "mage_belt",
    "priestess_robes_plated"
   ]
@@ -14051,7 +14051,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -14198,6 +14197,7 @@
    "wrap_plated"
   ],
   "8579bc792d24": [
+   "hair_shoulder_plated",
    "mage_belt",
    "priestess_robes_plated"
   ]
@@ -14442,7 +14442,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -14799,6 +14798,7 @@
    "wrap_plated"
   ],
   "d5223caf139a": [
+   "hair_shoulder_plated",
    "mace_dwarven_l",
    "mage_belt",
    "priestess_robes_plated",
@@ -15049,7 +15049,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -15331,6 +15330,7 @@
    "wrap_plated"
   ],
   "69c8e4d03a68": [
+   "hair_shoulder_plated",
    "mage_belt",
    "priestess_robes_plated",
    "sheath_bow_long_daedric"
@@ -15504,7 +15504,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -15717,6 +15716,7 @@
    "wrap_plated"
   ],
   "a6cc1b050d80": [
+   "hair_shoulder_plated",
    "mage_belt",
    "priestess_robes_plated",
    "shield_kite_steel",
@@ -15725,6 +15725,7 @@
  },
  "parry": {
   "2de141161334": [
+   "hair_shoulder_plated",
    "mage_belt",
    "priestess_robes_plated",
    "sword_silver",
@@ -15918,7 +15919,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -16139,6 +16139,7 @@
  "parry_bow": {
   "b3c4e9347098": [
    "bow_short_dwarven",
+   "hair_shoulder_plated",
    "mage_belt",
    "priestess_robes_plated"
   ],
@@ -16324,7 +16325,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -16463,6 +16463,7 @@
  },
  "pistolready": {
   "1d545656b352": [
+   "hair_shoulder_plated",
    "mage_belt",
    "priestess_robes_plated"
   ],
@@ -16623,7 +16624,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -16839,6 +16839,7 @@
  },
  "pistolreload": {
   "6d0472c32d03": [
+   "hair_shoulder_plated",
    "mage_belt",
    "priestess_robes_plated"
   ],
@@ -16999,7 +17000,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -17371,7 +17371,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -17656,6 +17655,7 @@
    "wrap_plated"
   ],
   "c20c7171abef": [
+   "hair_shoulder_plated",
    "mage_belt",
    "priestess_robes_plated",
    "sheath_bow_long_daedric"
@@ -17819,7 +17819,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -18033,12 +18032,14 @@
    "wrap_plated"
   ],
   "76f53b9b1836": [
+   "hair_shoulder_plated",
    "mage_belt",
    "priestess_robes_plated"
   ]
  },
  "pistolwalk": {
   "35fb4c6f8696": [
+   "hair_shoulder_plated",
    "mage_belt",
    "priestess_robes_plated"
   ],
@@ -18199,7 +18200,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -18415,6 +18415,7 @@
  },
  "play_flute": {
   "038105065a7c": [
+   "hair_shoulder_plated",
    "mage_belt",
    "priestess_robes_plated"
   ],
@@ -18576,7 +18577,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -18870,7 +18870,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -19007,6 +19006,7 @@
    "wrap_plated"
   ],
   "be984b07b23c": [
+   "hair_shoulder_plated",
    "mage_belt",
    "priestess_robes_plated"
   ]
@@ -19169,7 +19169,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -19306,6 +19305,7 @@
    "wrap_plated"
   ],
   "ef27fd77abbb": [
+   "hair_shoulder_plated",
    "mage_belt",
    "priestess_robes_plated"
   ]
@@ -19468,7 +19468,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -19605,6 +19604,7 @@
    "wrap_plated"
   ],
   "d6e9bcf6edb6": [
+   "hair_shoulder_plated",
    "mage_belt",
    "priestess_robes_plated"
   ]
@@ -19848,7 +19848,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -20248,6 +20247,7 @@
    "wrap_plated"
   ],
   "4bc9bdd78e84": [
+   "hair_shoulder_plated",
    "mace_dwarven_l",
    "mage_belt",
    "priestess_robes_plated",
@@ -20262,6 +20262,7 @@
  },
  "shimmy": {
   "7b84cc294ea3": [
+   "hair_shoulder_plated",
    "mage_belt",
    "priestess_robes_plated",
    "sheath_bow_long_daedric"
@@ -20423,7 +20424,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -20713,6 +20713,7 @@
  },
  "slash": {
   "0cbd10c22e0a": [
+   "hair_shoulder_plated",
    "mage_belt",
    "priestess_robes_plated",
    "shield_kite_steel",
@@ -20885,7 +20886,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -21329,7 +21329,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -21669,6 +21668,7 @@
    "wrap_plated"
   ],
   "c318dd7d1e8c": [
+   "hair_shoulder_plated",
    "mage_belt",
    "priestess_robes_plated",
    "sheath_bow_long_daedric",
@@ -21719,6 +21719,7 @@
  },
  "swing2h": {
   "89df409f8c6f": [
+   "hair_shoulder_plated",
    "mage_belt",
    "priestess_robes_plated",
    "sword_silver",
@@ -21912,7 +21913,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -22132,6 +22132,7 @@
  },
  "thrust": {
   "88277e6e9dec": [
+   "hair_shoulder_plated",
    "mage_belt",
    "priestess_robes_plated",
    "sword_silver",
@@ -22325,7 +22326,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -22551,6 +22551,7 @@
  },
  "twinguard": {
   "6af05c73da28": [
+   "hair_shoulder_plated",
    "mace_dwarven_l",
    "mage_belt",
    "priestess_robes_plated",
@@ -22733,7 +22734,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -22950,6 +22950,7 @@
  },
  "twinmarch": {
   "45ef831691d3": [
+   "hair_shoulder_plated",
    "mace_dwarven_l",
    "mage_belt",
    "priestess_robes_plated",
@@ -23132,7 +23133,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -23349,6 +23349,7 @@
  },
  "twinslash": {
   "2b811a952727": [
+   "hair_shoulder_plated",
    "mace_dwarven_l",
    "mage_belt",
    "priestess_robes_plated",
@@ -23531,7 +23532,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -23748,6 +23748,7 @@
  },
  "vault": {
   "29441398ea80": [
+   "hair_shoulder_plated",
    "mage_belt",
    "priestess_robes_plated",
    "sheath_bow_long_daedric"
@@ -23909,7 +23910,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -24193,6 +24193,7 @@
  },
  "walk": {
   "609d37c2adb9": [
+   "hair_shoulder_plated",
    "mage_belt",
    "priestess_robes_plated",
    "sheath_bow_long_daedric",
@@ -24387,7 +24388,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -24715,6 +24715,7 @@
  "walk_bow": {
   "a3f4fbd6d31d": [
    "bow_short_dwarven",
+   "hair_shoulder_plated",
    "mage_belt",
    "priestess_robes_plated"
   ],
@@ -24900,7 +24901,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -25115,6 +25115,7 @@
  },
  "walk_staff": {
   "3fd93f1d2e62": [
+   "hair_shoulder_plated",
    "mage_belt",
    "priestess_robes_plated"
   ],
@@ -25275,7 +25276,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -25424,6 +25424,7 @@
  },
  "warcry": {
   "0ab63d1e110b": [
+   "hair_shoulder_plated",
    "mage_belt",
    "priestess_robes_plated",
    "sword_silver",
@@ -25617,7 +25618,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -26018,7 +26018,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
@@ -26156,12 +26155,14 @@
   ],
   "b763902ca1ec": [
    "bow_short_dwarven",
+   "hair_shoulder_plated",
    "mage_belt",
    "priestess_robes_plated"
   ]
  },
  "xbowrun": {
   "6a030c12be43": [
+   "hair_shoulder_plated",
    "mage_belt",
    "priestess_robes_plated",
    "sheath_bow_long_daedric"
@@ -26329,7 +26330,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
