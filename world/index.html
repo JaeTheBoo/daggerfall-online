@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title data-t="world.title"></title>
+  <meta name="description" data-t-content="world.desc" content="" />
+</head>
+<body>
+  <!--site:top-->
+  <main id="main">
+    <header class="mast">
+      <h1 data-t="world.head"></h1>
+      <div class="rule"><i class="gem"></i></div>
+      <p data-t="world.lede"></p>
+    </header>
+    <p class="lede warn" id="clock-off" data-t="world.noScript"></p>
+
+    <section class="win" id="events" aria-labelledby="events-h">
+      <h2 class="win-head" id="events-h" data-t="world.eventsHead"></h2>
+      <ul class="live" id="clock-events" aria-live="off"></ul>
+      <p class="lede note" data-t="world.where"></p>
+    </section>
+
+    <div class="split">
+      <section class="win" id="ketch" aria-labelledby="ketch-h">
+        <h2 class="win-head" id="ketch-h" data-t="world.ketchHead"></h2>
+        <p class="lede" data-t="world.ketchLede"></p>
+        <ul class="live" id="clock-ketch" aria-live="off"></ul>
+      </section>
+      <section class="win" id="chart" aria-labelledby="chart-h">
+        <h2 class="win-head" id="chart-h" data-t="world.chartHead"></h2>
+        <!--site:chart-->
+        <p class="lede note" data-t="world.chartNote"></p>
+      </section>
+    </div>
+
+    <div class="grid c2">
+      <section class="win" id="seat" aria-labelledby="seat-h">
+        <h2 class="win-head" id="seat-h" data-t="world.seatHead"></h2>
+        <p class="lede" data-t="world.seatLede"></p>
+        <ul class="live" id="clock-seat" aria-live="off"></ul>
+      </section>
+      <section class="win" id="reset" aria-labelledby="reset-h">
+        <h2 class="win-head" id="reset-h" data-t="world.resetHead"></h2>
+        <ul class="live" id="clock-reset" aria-live="off"></ul>
+      </section>
+    </div>
+
+    <p class="btns center"><a class="btn primary" data-to="play" data-t="world.play"></a></p>
+  </main>
+  <!--site:foot-->
+  <script type="module" src="../src/site/pages/worldPage.js"></script>
+</body>
+</html>

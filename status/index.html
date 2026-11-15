@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title data-t="status.title"></title>
+  <meta name="description" data-t-content="status.desc" content="" />
+</head>
+<body>
+  <!--site:top-->
+  <main id="main">
+    <header class="mast">
+      <h1 data-t="status.head"></h1>
+      <div class="rule"><i class="gem"></i></div>
+      <p data-t="status.lede"></p>
+    </header>
+    <p class="lede warn" id="status-off" data-t="status.noScript"></p>
+
+    <section class="win" aria-labelledby="now-h">
+      <h2 class="win-head" id="now-h" data-t="status.nowHead"></h2>
+      <p class="lede sum"><span class="state" id="status-line" role="status" data-t="status.checking"></span></p>
+      <dl class="rows">
+        <div class="panel">
+          <dt data-t="status.accounts"></dt>
+          <dd><span class="state" id="status-accounts"></span><span class="sub" data-t="status.accountsText"></span></dd>
+        </div>
+        <div class="panel">
+          <dt data-t="status.relay"></dt>
+          <dd><span class="state" id="status-relay"></span><span class="sub" data-t="status.relayText"></span></dd>
+        </div>
+      </dl>
+      <p class="lede note" id="status-online" hidden></p>
+    </section>
+
+    <section class="win" aria-labelledby="history-h">
+      <h2 class="win-head" id="history-h" data-t="status.historyHead"></h2>
+      <p class="lede" data-t="status.historyText"></p>
+      <ol class="days" id="status-days"></ol>
+      <p class="lede note" id="status-none" data-t="status.historyNone"></p>
+    </section>
+
+    <section class="win" aria-labelledby="help-h">
+      <h2 class="win-head" id="help-h" data-t="status.helpHead"></h2>
+      <p class="lede" data-t="status.helpText"></p>
+      <p class="btns center"><a class="btn small" data-to="support" data-t="status.support"></a></p>
+    </section>
+  </main>
+  <!--site:foot-->
+  <script type="module" src="../src/site/pages/statusPage.js"></script>
+</body>
+</html>

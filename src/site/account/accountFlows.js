@@ -1,0 +1,99 @@
+// @ts-check
+// What the Account page does, apart from drawing it: sign in, make an account, get back in with a recovery code,
+// sign out. Each flow asks the service, keeps or forgets the session, and answers what the page should show.
+import { openGuest, register, login, recover, logout, readAccount } from './accountApi.js';
+import { readSession, keepSession, forgetSession, adoptName } from './siteSession.js';
+import { handleProblem, passwordProblem } from './accountLaw.js';
+
+/**
+ * @typedef {import('./accountApi.js').AccountIo} AccountIo
+ * @typedef {{ ok: boolean, codes?: string[], name?: string, error?: string, until?: number, reason?: string|null }} FlowAnswer
+ */
+
+const failed = (/** @type {any} */ answer) => ({ ok: false, error: String(answer.error), ...(answer.until !== undefined ? { until: answer.until, reason: answer.reason ?? null } : {}) });
+
+/**
+ * Sign in with a username and a password. The session is kept on success.
+ * @param {AccountIo} via @param {any} storage @param {{ handle: string, password: string, label?: string|null }} form @returns {Promise<FlowAnswer>}
+ */
+export async function signIn(via, storage, { handle, password, label = null }) {
+  const answer = await login(via, String(handle ?? '').trim(), String(password ?? ''), label);
+  if (!answer.ok) return failed(answer);
+  keepSession(storage, answer.data);
+  return { ok: true, name: answer.data.name };
+}
+
+/**
+ * Make a registered account. A guest already on this device is the account that is named, so what it has played is
+ * kept; with none, a guest is made first. The form's two ticks and its fields are checked before the service is asked.
+ * Answers the recovery codes, readable this once.
+ * @param {AccountIo} via @param {any} storage
+ * @param {{ handle: string, password: string, again: string, terms: boolean, privacy: boolean, label?: string|null }} form @returns {Promise<FlowAnswer>}
+ */
+export async function createAccount(via, storage, { handle, password, again, terms, privacy, label = null }) {
+  if (!terms || !privacy) return { ok: false, error: 'terms-unaccepted' };
+  const problem = handleProblem(handle) ?? passwordProblem(password, again);
+  if (problem) return { ok: false, error: problem };
+  let session = readSession(storage);
+  if (session && session.kind !== 'guest') return { ok: false, error: 'already-registered' };
+  if (!session) {
+    const guest = await openGuest(via, label);
+    if (!guest.ok) return failed(guest);
+    keepSession(storage, guest.data);
+    session = readSession(storage);
+    if (!session) return { ok: false, error: 'server' };
+  }
+  const named = await register({ ...via, secret: session.secret }, handle.trim(), password);
+  if (!named.ok) {
+    // a guest the service no longer knows is forgotten, so the next press starts from a new one
+    if (named.error === 'auth' || named.error === 'no-account') forgetSession(storage);
+    return failed(named);
+  }
+  adoptName(storage, { name: named.data.name ?? named.data.handle ?? handle.trim(), kind: 'linked' }, session.secret);
+  const codes = Array.isArray(named.data.recoveryCodes) ? named.data.recoveryCodes : typeof named.data.recoveryCode === 'string' ? [named.data.recoveryCode] : [];
+  return { ok: true, codes, name: named.data.name ?? named.data.handle };
+}
+
+/**
+ * Get back in with a recovery code and set a new password. Every other device is signed out by the service; this
+ * one is signed in. Answers the new codes when the service made a new set.
+ * @param {AccountIo} via @param {any} storage @param {{ handle: string, code: string, password: string, again: string, label?: string|null }} form @returns {Promise<FlowAnswer>}
+ */
+export async function recoverAccount(via, storage, { handle, code, password, again }) {
+  const problem = passwordProblem(password, again);
+  if (problem) return { ok: false, error: problem };
+  const answer = await recover(via, String(handle ?? '').trim(), String(code ?? '').trim(), password);
+  if (!answer.ok) return failed(answer);
+  keepSession(storage, { id: answer.data.id, name: answer.data.name, kind: 'linked', sessionId: answer.data.sessionId, secret: answer.data.secret });
+  const codes = Array.isArray(answer.data.recoveryCodes) ? answer.data.recoveryCodes : typeof answer.data.recoveryCode === 'string' ? [answer.data.recoveryCode] : [];
+  return { ok: true, codes, name: answer.data.name };
+}
+
+/**
+ * Sign this device out, or every device. The session is forgotten whatever the service answers: a device that asked
+ * to be signed out is signed out.
+ * @param {AccountIo} via @param {any} storage @param {boolean} [all]
+ */
+export async function signOut(via, storage, all = false) {
+  const session = readSession(storage);
+  const answer = session ? await logout({ ...via, secret: session.secret }, all) : { ok: true, data: {} };
+  forgetSession(storage);
+  return answer.ok ? { ok: true } : { ok: true, unsaid: answer.error };
+}
+
+/**
+ * The account as the service holds it now, for the desk. A session the service no longer knows is forgotten.
+ * @param {AccountIo} via @param {any} storage
+ * @returns {Promise<{ ok: boolean, data?: any, secret?: string, error?: string, until?: number, reason?: string|null }>}
+ */
+export async function loadAccount(via, storage) {
+  const session = readSession(storage);
+  if (!session) return { ok: false, error: 'auth' };
+  const answer = await readAccount({ ...via, secret: session.secret });
+  if (!answer.ok) {
+    if (answer.error === 'auth') forgetSession(storage);
+    return failed(answer);
+  }
+  adoptName(storage, answer.data.account, session.secret);
+  return { ok: true, data: answer.data, secret: session.secret };
+}

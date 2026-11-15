@@ -22,6 +22,7 @@ change that adds a directory adds its row here.
 | `vendor/` | Daggerfall Unity mods' published files, kept as handed over, for reference and for the bakes. |
 | `locales/` | Translations: one folder per language, string tables in DFU's format (`locales/README.md`). |
 | `play/`, `privacy/`, `terms/` | Static pages served beside the game. |
+| `home/`, `game/`, `guide/`, `download/`, `world/`, `news/`, `support/`, `status/`, `credits/` | The website's pages, one folder a page (`src/site/siteMap.js` lists them; `10-UI/Website.md`). |
 | `*.html` at the root | The game's entry (`index.html`) and the labs: one page per prototype or viewer, each registered in `vite.config.js`. |
 
 ### The game client, `src/`
@@ -37,6 +38,7 @@ change that adds a directory adds its row here.
 | `src/player/` | The player's body in the world: motor, camera, first-person views, seats. |
 | `src/poi/` | Points of interest: the editor's document, its import and export, and the feed the game stands. |
 | `src/render/` | The WebGL2 renderer: programs, passes, meshes, textures, sky. |
+| `src/site/` | The website: its page list, shell, words, language, the shared clock and the feeds' views (`10-UI/Website.md`). |
 | `src/scenes/` | The four hosts (`world.js`, `worldModes.js`, `dungeonContext.js`, `exterior.js`), loose, and the modules they wire (`*Host.js` - `Host-Split.md`). |
 | `src/systems/` | Game law that is not combat or online: items, quests, guilds, travel, time, saving, sound. |
 | `src/tools/` | The labs' code: the modules the root `*.html` lab pages load, and two they share. |
@@ -341,6 +343,14 @@ wiring in `src/scenes/`. A feature with one or two modules in a layer keeps them
 | `src/systems/weather/` | Weather: fronts, the field, the sim, the map - the law. |
 | `src/systems/wild/` | The Wrothgarian open zone's law (`11-Multiplayer/Wild-Zone.md`): the zone, its dungeons and giants, the cart, the drop, death and the waypoint home. |
 | `src/systems/wind/` | Wind, its drive and its sound - the law. |
+
+#### `src/site/`
+
+| Folder | What lives there |
+|---|---|
+| `src/site/account/` | The account area: the session shared with the game, the calls, the flows and the desk. |
+| `src/site/pages/` | One entry module a page: what the page does once it is read. |
+| `src/site/words/` | One module a page: every word the page shows, each a `t()` string. |
 
 #### `src/tools/`
 

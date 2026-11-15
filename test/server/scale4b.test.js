@@ -15,7 +15,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { standService, T0 } from '../accountDb.mjs';
 import worker from '../../server-account/src/index.js';
 import {
-  runCron, jobsFor, CRON_MINUTE, CRON_HOUR, MINUTE_JOBS, HOUR_JOBS, RATE_ROW_KEEP_S, SWEEP_ROWS, ROUNDS_MAX, _resetCronForTests,
+  runCron, jobsFor, CRON_MINUTE, CRON_HOUR, CRON_SITE, MINUTE_JOBS, HOUR_JOBS, RATE_ROW_KEEP_S, SWEEP_ROWS, ROUNDS_MAX, _resetCronForTests,
 } from '../../server-account/src/cron.js';
 import { openSession, SESSION_IDLE_S } from '../../server-account/src/accounts.js';
 import { utcDay } from '../../src/net/marksLaw.js';
@@ -87,7 +87,7 @@ test('SCALE4b A: wrangler.toml\'s two crons are cron.js\'s two schedules, the Wo
   const toml = src('server-account/wrangler.toml');
   const crons = /^\[triggers\]\ncrons = \[([^\]]*)\]$/m.exec(toml);
   assert.ok(crons, 'a [triggers] crons line');
-  assert.deepEqual(JSON.parse(`[${crons[1]}]`), [CRON_MINUTE, CRON_HOUR]);
+  assert.deepEqual(JSON.parse(`[${crons[1]}]`), [CRON_MINUTE, CRON_HOUR, CRON_SITE]);   // and the website's own firing
   assert.equal(jobsFor(CRON_MINUTE), MINUTE_JOBS);
   assert.equal(jobsFor(CRON_HOUR), HOUR_JOBS);
   assert.deepEqual(jobsFor('0 0 * * *'), []);

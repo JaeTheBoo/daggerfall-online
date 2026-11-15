@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title data-t="account.title"></title>
+  <meta name="description" data-t-content="account.desc" content="" />
+</head>
+<body>
+  <!--site:top-->
+  <main id="main">
+    <header class="mast">
+      <h1 data-t="account.head"></h1>
+      <div class="rule"><i class="gem"></i></div>
+    </header>
+    <p class="lede warn" id="account-off" data-t="account.noScript"></p>
+
+    <section class="win narrow" id="sign-in" data-view="sign-in" aria-labelledby="sign-in-h" hidden>
+      <h2 class="win-head" id="sign-in-h" data-t="account.signInHead"></h2>
+      <form class="form" id="form-sign-in" novalidate>
+        <label class="field"><span data-t="account.handle"></span>
+          <input class="input" name="handle" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="24" required />
+        </label>
+        <label class="field"><span data-t="account.password"></span>
+          <input class="input" name="password" type="password" autocomplete="current-password" maxlength="200" required />
+        </label>
+        <button class="btn primary" type="submit" data-t="account.signIn"></button>
+        <p class="said" id="said-sign-in" role="alert"></p>
+      </form>
+      <p class="links center">
+        <a href="#create" data-t="account.toCreate"></a>
+        <a href="#recover" data-t="account.toRecover"></a>
+      </p>
+    </section>
+
+    <section class="win narrow" id="create" data-view="create" aria-labelledby="create-h" hidden>
+      <h2 class="win-head" id="create-h" data-t="account.createHead"></h2>
+      <p class="lede" data-t="account.createLede"></p>
+      <p class="lede note" id="create-guest" data-t="account.guestKept" hidden></p>
+      <form class="form" id="form-create" novalidate>
+        <label class="field"><span data-t="account.handle"></span>
+          <input class="input" name="handle" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="24" required />
+        </label>
+        <label class="field"><span data-t="account.password"></span>
+          <input class="input" name="password" type="password" autocomplete="new-password" maxlength="200" required />
+        </label>
+        <label class="field"><span data-t="account.confirm"></span>
+          <input class="input" name="again" type="password" autocomplete="new-password" maxlength="200" required />
+        </label>
+        <div class="check">
+          <input id="tick-terms" name="terms" type="checkbox" />
+          <span><label for="tick-terms" data-t="account.agreeTerms"></label> <a data-to="terms" target="_blank" data-t="account.read"></a></span>
+        </div>
+        <div class="check">
+          <input id="tick-privacy" name="privacy" type="checkbox" />
+          <span><label for="tick-privacy" data-t="account.agreePrivacy"></label> <a data-to="privacy" target="_blank" data-t="account.read"></a></span>
+        </div>
+        <button class="btn primary" type="submit" data-t="account.create"></button>
+        <p class="said" id="said-create" role="alert"></p>
+      </form>
+      <p class="links center"><a href="#sign-in" data-t="account.toSignIn"></a></p>
+    </section>
+
+    <section class="win narrow" id="recover" data-view="recover" aria-labelledby="recover-h" hidden>
+      <h2 class="win-head" id="recover-h" data-t="account.recoverHead"></h2>
+      <p class="lede" data-t="account.recoverLede"></p>
+      <form class="form" id="form-recover" novalidate>
+        <label class="field"><span data-t="account.handle"></span>
+          <input class="input" name="handle" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="24" required />
+        </label>
+        <label class="field"><span data-t="account.code"></span>
+          <input class="input" name="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" required />
+        </label>
+        <label class="field"><span data-t="account.newPassword"></span>
+          <input class="input" name="password" type="password" autocomplete="new-password" maxlength="200" required />
+        </label>
+        <label class="field"><span data-t="account.confirm"></span>
+          <input class="input" name="again" type="password" autocomplete="new-password" maxlength="200" required />
+        </label>
+        <button class="btn primary" type="submit" data-t="account.recover"></button>
+        <p class="said" id="said-recover" role="alert"></p>
+      </form>
+      <p class="links center"><a href="#sign-in" data-t="account.toSignIn"></a></p>
+    </section>
+
+    <section class="win narrow" data-view="codes" aria-labelledby="codes-h" hidden>
+      <h2 class="win-head" id="codes-h" data-t="account.codesHead"></h2>
+      <p class="lede" data-t="account.codesLede"></p>
+      <ol class="codes" id="codes"></ol>
+      <p class="btns center">
+        <button class="btn small" id="codes-copy" type="button" data-t="account.codesCopy"></button>
+        <button class="btn small" id="codes-file" type="button" data-t="account.codesFile"></button>
+      </p>
+      <p class="btns center"><button class="btn primary" id="codes-done" type="button" data-t="account.codesDone"></button></p>
+    </section>
+
+    <div data-view="desk" hidden>
+      <p class="said center" id="said-desk" role="alert"></p>
+      <div class="grid c2">
+        <section class="win" aria-labelledby="profile-h">
+          <h2 class="win-head" id="profile-h" data-t="account.profileHead"></h2>
+          <dl class="facts" id="desk-profile"></dl>
+          <p class="btns center"><a class="btn primary small" data-to="play" data-t="account.play"></a></p>
+        </section>
+        <section class="win" aria-labelledby="chars-h">
+          <h2 class="win-head" id="chars-h" data-t="account.charsHead"></h2>
+          <div class="stack" id="desk-chars"></div>
+        </section>
+      </div>
+
+      <section class="win" data-for="guest" aria-labelledby="register-h" hidden>
+        <h2 class="win-head" id="register-h" data-t="account.registerHead"></h2>
+        <p class="lede" data-t="account.registerText"></p>
+        <p class="btns center"><a class="btn primary" href="#create" data-t="account.register"></a></p>
+      </section>
+
+      <section class="win" data-for="linked" aria-labelledby="security-h" hidden>
+        <h2 class="win-head" id="security-h" data-t="account.securityHead"></h2>
+        <div class="grid c2">
+          <div class="panel">
+            <h3 data-t="account.changeHead"></h3>
+            <form class="form" id="form-password" novalidate>
+              <label class="field"><span data-t="account.oldPassword"></span>
+                <input class="input" name="oldPassword" type="password" autocomplete="current-password" maxlength="200" required />
+              </label>
+              <label class="field"><span data-t="account.newPassword"></span>
+                <input class="input" name="password" type="password" autocomplete="new-password" maxlength="200" required />
+              </label>
+              <label class="field"><span data-t="account.confirm"></span>
+                <input class="input" name="again" type="password" autocomplete="new-password" maxlength="200" required />
+              </label>
+              <button class="btn small" type="submit" data-t="account.change"></button>
+              <p class="said" id="said-password" role="alert"></p>
+            </form>
+          </div>
+          <div class="panel">
+            <h3 data-t="account.newCodesHead"></h3>
+            <p data-t="account.newCodesText"></p>
+            <form class="form" id="form-codes" novalidate>
+              <label class="field"><span data-t="account.password"></span>
+                <input class="input" name="password" type="password" autocomplete="current-password" maxlength="200" required />
+              </label>
+              <label class="field"><span data-t="account.code"></span>
+                <input class="input" name="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" required />
+              </label>
+              <button class="btn small" type="submit" data-t="account.newCodes"></button>
+              <p class="said" id="said-codes" role="alert"></p>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <div class="grid c2">
+        <section class="win" aria-labelledby="devices-h">
+          <h2 class="win-head" id="devices-h" data-t="account.devicesHead"></h2>
+          <p class="lede" data-t="account.devicesText"></p>
+          <ul class="live" id="desk-devices"></ul>
+          <p class="btns center">
+            <button class="btn small" id="sign-out" type="button" data-t="account.signOut"></button>
+            <button class="btn small" id="sign-out-all" type="button" data-t="account.signOutAll"></button>
+          </p>
+        </section>
+        <section class="win" aria-labelledby="links-h">
+          <h2 class="win-head" id="links-h" data-t="account.linksHead"></h2>
+          <ul class="live" id="desk-links"></ul>
+        </section>
+      </div>
+
+      <section class="win" data-for="linked" aria-labelledby="saves-h" hidden>
+        <h2 class="win-head" id="saves-h" data-t="account.savesHead"></h2>
+        <ul class="live" id="desk-saves"></ul>
+      </section>
+    </div>
+  </main>
+  <!--site:foot-->
+  <script type="module" src="../src/site/pages/accountPage.js"></script>
+</body>
+</html>

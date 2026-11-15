@@ -49,6 +49,7 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { seaSweeps } from './seaBounty.js'; // AUDIT SEA VENTURES B5
+import { siteTick } from './site.js';
 import { crewSweep } from './crewSigns.js'; // CREW-SIGNED
 import {
   closeAuctions,
@@ -110,6 +111,8 @@ import { REACT_KEEP_S } from './staffReactions.js'; // STAFF-PANEL5-FEEDS: the b
  *  each other). The hour's minute is off the hour, where every other Worker's cron lands. */
 export const CRON_MINUTE = '* * * * *';
 export const CRON_HOUR = '41 * * * *';
+/** The website's own schedule. Its work runs in a firing of its own, so it never takes from another job's share. */
+export const CRON_SITE = '*/2 * * * *';
 
 /** A rate window's row is dead once its window has closed; the longest window any bucket counts is an hour
  *  (accounts.js overRate's callers - test/server/scale4b.test.js sweeps every one), so a day past its start is two dozen
@@ -541,11 +544,16 @@ export const HOUR_JOBS = Object.freeze([
   ['staff-chat', (ctx) => rounds(() => sweepStaffChat(ctx.db, ctx.nowS, SWEEP_ROWS), SWEEP_ROWS, ctx.budget)],
 ]);
 
+/** The website's firing: one job, which shares the firing's statements among its own parts (site.js).
+ *  @type {readonly CronJob[]} */
+export const SITE_JOBS = Object.freeze([['site', (ctx, env) => siteTick(ctx, env, SWEEP_ROWS)]]);
+
 /** The jobs a schedule runs - none for a schedule this service does not keep (said, so a trigger renamed in
  *  wrangler.toml and not here is seen in the log: AUDIT SCALE A9). */
 export const jobsFor = (/** @type {string} */ cron) => {
   if (cron === CRON_MINUTE) return MINUTE_JOBS;
   if (cron === CRON_HOUR) return HOUR_JOBS;
+  if (cron === CRON_SITE) return SITE_JOBS;
   console.warn(`[cron] no jobs for the schedule ${JSON.stringify(cron)}`);
   return [];
 };

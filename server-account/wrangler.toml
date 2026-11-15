@@ -103,7 +103,7 @@ region = "aws:us-west-1"
 # because a schedule this file names and the module does not runs
 # nothing. `wrangler deploy` publishes them with the Worker.
 [triggers]
-crons = ["* * * * *", "41 * * * *"]
+crons = ["* * * * *", "41 * * * *", "*/2 * * * *"]
 
 [vars]
 # Answered by /health so a deploy that did not happen cannot look like
@@ -374,6 +374,11 @@ PASS_OPEN = "on"
 # "on". Its packs are sold only "on" (and named in SHOP_ON_SALE). Shut, nothing is bought for Aurum or sold as Aurum;
 # what is struck and held is kept.
 AURUM_OPEN = "on"
+# The website's public feeds (src/siteFeeds.js): the news and the servers' status, read with no session. "on" answers
+# them and has the clock write one status row every five minutes; anything else answers 503 and writes nothing.
+# SITE_ONLINE "on" adds the count of registered accounts at play to the status.
+SITE_FEEDS = "off"
+SITE_ONLINE = "off"
 # CHAP4c (Chapters-Arc 6): THE CHAPTERS' TITLES - a seat's Master, officer and Former Master signed on the token - by
 # this switch, "on" or anything else for off. Shipped OFF: the relay must carry the five ids first (RELAY_VERSION
 # world183, which relay-deploy.yml deploys on the merge to main - AUDIT CHAP4 R2; CHAP6e's High Master and Season

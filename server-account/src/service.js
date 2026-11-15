@@ -25,6 +25,7 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { busyRead, BUSY_SHED_MS } from '../../src/net/busyLaw.js'; // BUSY-GATE: the reads an overloaded isolate sheds, one law with the client's gate
+import { SITE_PATHS } from './siteRoutes.js';
 
 /** Bumped with every change to this Worker's law, and answered by
  *  /v1/health - the same discipline RELAY_VERSION keeps, for the same
@@ -1074,6 +1075,8 @@ export const ROUTES = new Set([
   '/v1/arena/team',
   // AUDIT ARENA-LADDER: a ladder attempt's ticket (arena.js arenaAttempt), behind a session
   '/v1/arena/attempt',
+  // the website's doors (site.js)
+  ...SITE_PATHS,
 ]);
 
 /** REALM P1: `/v1/realm/<id>/data` - a realm character's save, PUT as a checkpoint and GET for a join's load or a copy

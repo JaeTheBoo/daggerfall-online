@@ -14,6 +14,8 @@ import { _resetBusyShed } from '../server-account/src/service.js';   // BUSY-GAT
 import { _resetWeeksKept } from '../server-account/src/weekKept.js';   // PRIMARY-FOLD: nor any week read settled
 import { forgetChapters } from '../server-account/src/npcHalls.js';   // AUDIT CHAP3 T4: nor any region's chapters - a test's first read is its own database's
 import { _resetTownEconForTests } from '../server-account/src/townEcon.js';   // TOWN-ECON TE2: nor the towns' shares
+import { _resetSiteFeedsForTests } from '../server-account/src/siteFeeds.js';   // nor any site feed kept
+import { _resetSiteClockForTests } from '../server-account/src/site.js';
 import { renownXpFor } from '../src/net/renown.js';
 import { mintReceipt, importReceiptKey } from '../src/net/gate/gateReceipt.js';
 import { ACCEPTED } from '../src/net/legalLaw.js';   // MERGE 2: TERMS1 - a request that makes an account carries the versions ticked
@@ -106,6 +108,8 @@ export async function standService(extra = {}) {
   forgetChapters();
   _resetWeeksKept();
   _resetTownEconForTests();
+  _resetSiteFeedsForTests();
+  _resetSiteClockForTests();
   const kp = await subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
   const pkcs8 = Buffer.from(new Uint8Array(await subtle.exportKey('pkcs8', kp.privateKey))).toString('base64');
   const gk = await subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);

@@ -1,0 +1,65 @@
+// @ts-check
+// The Guide's words: how to start, and the answers a new player needs.
+import { t } from '../../systems/textManager.js';
+
+export const guideWords = () => ({
+  title: t('site.guide.title', 'Guide - DFO Online'),
+  desc: t('site.guide.desc', 'How to start DFO Online: get the Daggerfall files, pick your ARENA2 folder, choose online or offline, and learn the controls.'),
+  head: t('site.guide.head', 'Guide'),
+  lede: t('site.guide.lede', 'Three steps to start. The first two happen once.'),
+
+  startHead: t('site.guide.startHead', 'Getting started'),
+  files: t('site.guide.files', 'Get Daggerfall'),
+  filesText: t('site.guide.filesText', 'The game reads your own copy of The Elder Scrolls II: Daggerfall. It is free from any of these.'),
+  filesSteam: t('site.guide.filesSteam', 'Steam'),
+  filesGog: t('site.guide.filesGog', 'GOG'),
+  filesZip: t('site.guide.filesZip', 'DaggerfallGameFiles.zip'),
+  folder: t('site.guide.folder', 'Press Play and pick your ARENA2 folder'),
+  folderText: t('site.guide.folderText', 'On Steam it is under DF/DAGGER/ARENA2. Pick the folder or drop it on the page. On a phone, hand over the zip.'),
+  folderKept: t('site.guide.folderKept', 'The files stay on your device. Nothing is uploaded, and you are not asked again.'),
+  door: t('site.guide.door', 'Choose Online or Offline'),
+  doorText: t('site.guide.doorText', 'Online puts you in the shared world. Offline is the same game alone, with Continue, New Game and Load.'),
+  play: t('site.guide.play', 'Play now'),
+
+  accountHead: t('site.guide.accountHead', 'Accounts'),
+  guest: t('site.guide.guest', 'Guests'),
+  guestText: t('site.guide.guestText', 'You can play and chat online as a guest, under a name the game gives you.'),
+  registered: t('site.guide.registered', 'Registered accounts'),
+  registeredText: t('site.guide.registeredText', 'A registered account has a name you choose and can keep saves in the cloud. It needs a username and a password, and never an email address.'),
+  codes: t('site.guide.codes', 'Recovery codes'),
+  codesText: t('site.guide.codesText', 'A new account gets eight recovery codes. Write them down. A code is the way back in if you lose your password.'),
+
+  controlsHead: t('site.guide.controlsHead', 'Controls'),
+  keys: t('site.guide.keys', 'Keyboard and mouse'),
+  keysText: t('site.guide.keysText', 'WASD and the mouse. F6 opens the pack, F9 and F11 quick save and quick load, and Esc opens the menu. Rebind any key in Settings.'),
+  touch: t('site.guide.touch', 'Touch'),
+  touchText: t('site.guide.touchText', 'On a phone or tablet the touch controls appear on their own: a stick to move, swipe to look, tap to act.'),
+  pad: t('site.guide.pad', 'Gamepad'),
+  padText: t('site.guide.padText', 'Plug in a gamepad and it works.'),
+
+  savesHead: t('site.guide.savesHead', 'Saves'),
+  browserSaves: t('site.guide.browserSaves', 'In a browser'),
+  browserSavesText: t('site.guide.browserSavesText', 'Saves are kept in the storage of your browser, for this address only. Clearing site data removes them.'),
+  appSaves: t('site.guide.appSaves', 'In the desktop app'),
+  appSavesText: t('site.guide.appSavesText', 'Saves are real files you can copy and back up.'),
+  cloudSaves: t('site.guide.cloudSaves', 'In the cloud'),
+  cloudSavesText: t('site.guide.cloudSavesText', 'A registered account can copy saves to the cloud and pull them down on another device.'),
+  onlineSaves: t('site.guide.onlineSaves', 'Online characters'),
+  onlineSavesText: t('site.guide.onlineSavesText', 'An online character is kept by the server, so it is on every device you sign in on.'),
+
+  needHead: t('site.guide.needHead', 'What you need'),
+  browsers: t('site.guide.browsers', 'Browsers'),
+  browsersText: t('site.guide.browsersText', 'Any current browser with WebGL2: Chrome, Edge, Firefox or Safari.'),
+  phones: t('site.guide.phones', 'Phones'),
+  phonesText: t('site.guide.phonesText', 'Open the game in your browser, then add it to your home screen from the browser menu.'),
+  app: t('site.guide.app', 'Desktop app'),
+  appText: t('site.guide.appText', 'Optional. It is the same game with saves as files, and it works offline.'),
+  appGet: t('site.guide.appGet', 'Get the app'),
+
+  helpHead: t('site.guide.helpHead', 'If something breaks'),
+  reload: t('site.guide.reload', 'Reload first'),
+  reloadText: t('site.guide.reloadText', 'Most problems clear when you reload the page or restart the app.'),
+  report: t('site.guide.report', 'Then tell us'),
+  reportText: t('site.guide.reportText', 'Type /bug in the game to send a private report, or ask on Discord.'),
+  support: t('site.guide.support', 'More help'),
+});

@@ -389,6 +389,8 @@ import {
   PATREON_PAGES, PATREON_TICKET_S, PATREON_HOOK_MAX_BYTES, PATREON_CALLBACK_PATH,
 } from './patreon.js';   // PATREON-LINK: a patron's own Patreon, linked
 import { SHOP_OPEN_ROUTES, SHOP_WEBHOOK_PATH, SHOP_HOOK_MAX_BYTES, shopDoor, shopCardOf, closeStale } from './shop.js';   // SHOP: the shop's doors, and its card on the account read
+import { SITE_OPEN_ROUTES } from './siteRoutes.js';
+import { siteOpenDoor } from './site.js';
 import { aurumCardOf, buyWare, AURUM_STATUS, aurumOpenFor } from './aurum.js';   // AURUM: the balance, the day's deals and a ware bought
 import { claimCache, AURUM_CACHE_STATUS } from './aurumCache.js';   // AURUM-CACHES: a cache claimed
 import { devGrantItem, DEV_GRANT_PATH, DEV_GRANT_STATUS } from './devToybox.js';   // the toybox's grant, a developer's
@@ -994,6 +996,17 @@ const service = {
           fetch: (u, init) => globalThis.fetch(u, init), limited: () => overRate(ctx, `ip:${request.headers.get('cf-connecting-ip') || 'unknown'}`, 60),
         });
         return r instanceof Response ? r : 'error' in r.json ? no(r.json.error, r.status, origin) : json(r.json, r.status, origin);
+      }
+
+      // The website's doors that take no session (site.js). A read's answer may be kept by a browser for as long as
+      // the service itself keeps it.
+      if (SITE_OPEN_ROUTES.has(path)) {
+        const said = await siteOpenDoor(ctx, env, path, { method: request.method, address: request.headers.get('cf-connecting-ip') || 'unknown' });
+        if ('error' in said) return no(said.error, said.status, origin);
+        return new Response(JSON.stringify(said.body), {
+          status: 200,
+          headers: { 'content-type': 'application/json; charset=utf-8', 'access-control-allow-origin': origin, 'cache-control': `public, max-age=${said.maxAge}` },
+        });
       }
 
       // GRANT2 (bible/11-Multiplayer/Spawn-Grants.md section 12): THE SPAWN GRANTS' MEASURE - a cell's window of asks,

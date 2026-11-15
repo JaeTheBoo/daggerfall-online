@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title data-t="home.title"></title>
+  <meta name="description" data-t-content="home.desc" content="" />
+</head>
+<body>
+  <!--site:top-->
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-h">
+      <img class="hero-mark" src="../src/assets/branding/dfo-online.png" data-t-alt="shell.brand" alt="" width="1232" height="1034" />
+      <div class="rule"><i class="gem"></i></div>
+      <h1 id="hero-h" data-t="home.tagline"></h1>
+      <p class="dek" data-t="home.dek"></p>
+      <div class="btns center">
+        <a class="btn primary" data-to="play" data-t="home.play"></a>
+        <a class="btn" data-to="download" data-t="home.app"></a>
+      </div>
+      <p class="need" data-t="home.need"></p>
+    </section>
+
+    <section class="win" id="now" aria-labelledby="now-h" hidden>
+      <h2 class="win-head" id="now-h" data-t="home.nowHead"></h2>
+      <p class="lede" data-t="home.nowLede"></p>
+      <ul class="live" id="live"></ul>
+      <p class="btns center"><a class="btn small" data-to="world" data-t="home.nowMap"></a></p>
+    </section>
+
+    <section class="win" aria-labelledby="pillars-h">
+      <h2 class="win-head" id="pillars-h" data-t="home.pillarsHead"></h2>
+      <div class="grid c4">
+        <div class="panel">
+          <h3 data-t="home.worldHead"></h3>
+          <p data-t="home.worldText"></p>
+        </div>
+        <div class="panel">
+          <h3 data-t="home.fightHead"></h3>
+          <p data-t="home.fightText"></p>
+        </div>
+        <div class="panel">
+          <h3 data-t="home.landHead"></h3>
+          <p data-t="home.landText"></p>
+        </div>
+        <div class="panel">
+          <h3 data-t="home.tradeHead"></h3>
+          <p data-t="home.tradeText"></p>
+        </div>
+      </div>
+      <p class="btns center"><a class="btn small" data-to="game" data-t="home.more"></a></p>
+    </section>
+
+    <section class="win" aria-labelledby="where-h">
+      <h2 class="win-head" id="where-h" data-t="home.whereHead"></h2>
+      <div class="grid c3">
+        <div class="panel">
+          <h3 data-t="home.browserHead"></h3>
+          <p data-t="home.browserText"></p>
+        </div>
+        <div class="panel">
+          <h3 data-t="home.phoneHead"></h3>
+          <p data-t="home.phoneText"></p>
+        </div>
+        <div class="panel">
+          <h3 data-t="home.desktopHead"></h3>
+          <p data-t="home.desktopText"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="win" id="news" aria-labelledby="news-h" hidden>
+      <h2 class="win-head" id="news-h" data-t="home.newsHead"></h2>
+      <div class="posts" id="posts"></div>
+      <p class="btns center"><a class="btn small" data-to="news" data-t="home.newsAll"></a></p>
+    </section>
+
+    <section class="win" aria-labelledby="start-h">
+      <h2 class="win-head" id="start-h" data-t="home.startHead"></h2>
+      <ol class="steps">
+        <li><div>
+          <h3 data-t="home.stepFiles"></h3>
+          <p data-t="home.stepFilesText"></p>
+        </div></li>
+        <li><div>
+          <h3 data-t="home.stepPlay"></h3>
+          <p data-t="home.stepPlayText"></p>
+        </div></li>
+        <li><div>
+          <h3 data-t="home.stepGo"></h3>
+          <p data-t="home.stepGoText"></p>
+        </div></li>
+      </ol>
+      <p class="btns center"><a class="btn small" data-to="guide" data-t="home.guide"></a></p>
+    </section>
+
+    <section class="win" aria-labelledby="join-h">
+      <h2 class="win-head" id="join-h" data-t="home.joinHead"></h2>
+      <p class="lede" data-t="home.joinText"></p>
+      <p class="btns center"><a class="btn primary" data-to="discord" data-t="home.joinDiscord"></a></p>
+    </section>
+  </main>
+  <!--site:foot-->
+  <script type="module" src="../src/site/pages/homePage.js"></script>
+</body>
+</html>

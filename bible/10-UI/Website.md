@@ -1,0 +1,112 @@
+# The website
+
+The site in front of the game: what DFO Online is, how to start, the shared clock, the news and the servers' status.
+It is a set of static pages built with the game, one folder a page, wearing the game's own look. A player meets it at
+its Home page and reaches the game through Play. It is built unlinked: every page asks search engines not to list it
+until the owner turns `SITE_LIVE` on, and the old landing page (`index.html`) stays the site's front until then. DFU
+has no website.
+
+## How it works
+
+**The pages** (`src/site/siteMap.js` `SITE_PAGES`). Home, The Game, Guide, Download, World, News, Support, Server
+status and Credits. Each is `<dir>/index.html`, one folder deep, so the way between two pages is always up one and
+down one, and the build works under any address. `SITE_NAV` is the top bar's menu, `SITE_FOOT` the foot's four
+columns, `SITE_LINKS` and `DOWNLOADS` every outside address. A page that is not in the list does not build.
+
+**A page names; the build fills** (`scripts/siteHtml.mjs`). A page file holds its layout and no sentence, address or
+colour of its own:
+
+- `data-t="home.title"` on an empty element takes its words; `data-t-<attr>` sets an attribute (`SITE_WORD_ATTRS`).
+- `data-to="guide#saves"` gives a link its address (`siteHref`); `data-dl="windows"` a download's.
+- `<!--site:top-->` and `<!--site:foot-->` take the bar and the foot (`siteTop`, `siteFoot`); `<!--site:chart-->`
+  takes the chart of Tamriel.
+
+`transformSitePage` fills them at serve and at build, adds the page's entry module, and lays the look. A key with no
+words, a name that leads nowhere, or words on an element that is not empty stops the build.
+
+**The look.** The skin's tokens (`src/ui/enhanced/enhancedStyle.js` `ENHANCED_TOKENS`) and its one fonts request, the
+menu's night in CSS (`scripts/landingHtml.mjs` `groundCss`), and the stone-and-brass kit
+(`src/ui/enhanced/enhancedFrame.js` `siteKitCss`) on the site's own selectors (`SITE_KIT_ROLES`: `.win`, `.panel`,
+`.btn`, `.well`). `src/site/site.css` gives each box its edge and room and holds no palette but its own few named
+tones. The one picture is the logo.
+
+**The words** (`src/site/words/`). One module a page; each word is a `t()` string keyed `site.<page>.<name>`, so the
+site's English is in the game's catalog and is drafted in every complete language with the rest. `SITE_WORDS` maps a
+page's name to its words.
+
+**The language** (`src/site/siteText.js`). A page arrives in English. `wantedLocale` picks the language: `?lang=`,
+then the foot's picker (`SITE_LANG_KEY`), then the language chosen in the game (`GAME_PREFS_KEY`), then the browser's
+first language the site offers, then English. `SITE_LOCALES` are the languages drafted whole. The build writes each
+language's site strings as one small file (`site-locale/<code>.json`, `siteLocaleTable`); `loadSiteLocale` fetches it
+and `applySiteWords` lays it over the page. A language that fails to load leaves English.
+
+**The shell** (`src/site/siteShell.js` `startSite`). Every page's entry calls it: it sets the language, folds the
+menu behind a button on a narrow screen, and fills the language picker. Without its script a page still reads whole,
+its menu wrapped under the bar.
+
+**The shared clock** (`src/site/siteClock.js`). The World page and Home's strip count to the next breach, the sea
+serpent, the Sky-Ketch at each of her eight stations, the Reckoning and the Turning, and the two resets. Every row is
+the game's own law asked the time now (`src/net/gate/gateLaw.js`, `src/net/serpent/serpentLaw.js`,
+`src/net/ketch/ketchLaw.js`, `src/net/townSeatLaw.js`), so the site keeps no schedule of its own. `clockText` writes
+a countdown as the game's Timers window does. `src/site/clockView.js` `runClock` reads the rows again each second.
+
+**The chart** (`src/site/tamrielChart.js` `chartSvg`). Tamriel as SVG, drawn from the authored geography alone
+(`src/world/tamriel/tamrielGeography.js`): nine provinces, their capitals and the Bay's three crowns. No picture of
+the game's is read. The World page lights each city the Sky-Ketch is on station over.
+
+**The news** (`server-account/src/siteFeeds.js` `siteNews`, `GET /v1/site/news`). One post a release: its patch notes
+as the release prints them. No route writes a post. `tools/siteNews.mjs` builds the statement from GitHub's answer for
+a release, and the `site-news` workflow runs it after `release-desktop` or `release-notes` finishes, or by hand for
+one tag. A release sent again replaces its own row. `src/site/newsText.js` reads notes into parts and draws them as
+elements; nothing in a note becomes markup or a link.
+
+**The status** (`siteStatus`, `GET /v1/site/status`). Whether the database answers and how fast, whether the relay
+answers its health door, and each of the last `STATUS_DAYS` days as its good five-minute rows over the rows it could
+hold. The site's firing writes one row every `STATUS_BUCKET_S` (`siteStatusMinute`) and sweeps rows past
+`STATUS_KEEP_S` once an hour. The count of registered accounts at play is published only with `SITE_ONLINE` on.
+
+**The service's side.** Both reads take no session, are GET alone, are bounded at `SITE_READS_MAX` a minute an
+address, and are kept in the isolate (`SITE_NEWS_KEPT_S`, `SITE_STATUS_KEPT_S`), with the same time given to the
+browser. `server-account/src/site.js` is the one module the Worker's entry and the clock wire: `siteOpenDoor` and
+`siteTick`.
+
+**The site's firing** (`server-account/src/cron.js` `CRON_SITE`, `SITE_JOBS`). The site's clock work runs on a
+schedule of its own, every two minutes, in an invocation of its own. So it has its own statements and takes nothing
+from the share of a minute's or an hour's job. `siteTick` runs each part in turn inside the firing's budget; a part
+that throws stops no other. Off, it asks the database nothing.
+
+## Rules
+
+- The site is built dark: `SITE_LIVE` false marks every page `noindex`, and nothing outside the site links to it.
+- A page never spells a sentence, an address or a colour; the build fills them from one list each.
+- Every word goes through `t()`.
+- The site shows no picture of the game's data (`01-Overview/Port-Doctrine.md`): the logo, CSS and authored geometry
+  only.
+- The site keeps no schedule: a time on it is a law's answer.
+- `SITE_FEEDS` in `server-account/wrangler.toml` is `off` until the owner turns it on. Off, both reads answer 503
+  `site-closed` and the clock writes nothing.
+- LOOT-GATE holds for every page.
+
+## Code and tests
+
+- `src/site/siteMap.js` - the pages, the menus, the addresses
+- `scripts/siteHtml.mjs` - the build seam; `vite.config.js` takes `siteInputs()` and `siteHtml()`
+- `src/site/siteShell.js`, `src/site/siteText.js`, `src/site/siteLocales.js` - the shell and the language
+- `src/site/words/` - the words; `src/site/pages/` - each page's entry
+- `src/site/siteClock.js`, `src/site/clockView.js`, `src/site/tamrielChart.js`, `src/site/worldChart.js` - the clock
+  and the chart
+- `src/site/siteApi.js`, `src/site/newsText.js`, `src/site/newsView.js`, `src/site/statusView.js` - the feeds' views
+- `server-account/src/site.js`, `server-account/src/siteFeeds.js`, `server-account/src/siteRoutes.js`,
+  `server-account/migrations/0226_site_feeds.sql` - the service
+- `tools/siteNews.mjs` - the operator's news tool
+- `test/site/site_pages.test.js` - the list, the seam, the links, the words
+- `test/site/site_runtime.test.js` - the language, the clock against the game's Timers, the chart, the news, the status
+- `test/server/site_feeds.test.js` - the two reads and the clock's rows, over the real service
+- `test/tooling/sitenews_send.test.js` - the tool's statement and the workflow
+
+## Open
+
+- The site and the game share an address today; the language picker and the service override read the game's own
+  storage. On another address each starts fresh.
+- A breach's and a serpent's place are not shown: only the running world knows them.
+- The status history starts at the first row written; a five minutes the service could not write counts as down.

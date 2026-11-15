@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title data-t="download.title"></title>
+  <meta name="description" data-t-content="download.desc" content="" />
+</head>
+<body>
+  <!--site:top-->
+  <main id="main">
+    <header class="mast">
+      <h1 data-t="download.head"></h1>
+      <div class="rule"><i class="gem"></i></div>
+      <p data-t="download.lede"></p>
+    </header>
+
+    <section class="win" id="get" aria-labelledby="get-h">
+      <h2 class="win-head" id="get-h" data-t="download.getHead"></h2>
+      <div class="grid c3" id="systems">
+        <div class="panel" data-system="windows">
+          <span class="caps" data-t="download.yours" hidden></span>
+          <h3 data-t="download.windows"></h3>
+          <p data-t="download.windowsText"></p>
+          <p><a class="btn small" data-dl="windows" data-t="download.windowsGet"></a></p>
+          <p><a data-dl="windowsPortable" data-t="download.windowsPortable"></a></p>
+        </div>
+        <div class="panel" data-system="mac">
+          <span class="caps" data-t="download.yours" hidden></span>
+          <h3 data-t="download.mac"></h3>
+          <p data-t="download.macText"></p>
+          <p><a class="btn small" data-dl="mac" data-t="download.macGet"></a></p>
+        </div>
+        <div class="panel" data-system="linux">
+          <span class="caps" data-t="download.yours" hidden></span>
+          <h3 data-t="download.linux"></h3>
+          <p data-t="download.linuxText"></p>
+          <p><a class="btn small" data-dl="linux" data-t="download.linuxGet"></a></p>
+        </div>
+      </div>
+      <p class="center"><a data-to="releases" data-t="download.all"></a></p>
+    </section>
+
+    <section class="win" id="why" aria-labelledby="why-h">
+      <h2 class="win-head" id="why-h" data-t="download.whyHead"></h2>
+      <ul class="ticks">
+        <li data-t="download.whyFiles"></li>
+        <li data-t="download.whyFinds"></li>
+        <li data-t="download.whyOffline"></li>
+        <li data-t="download.whyUpdates"></li>
+      </ul>
+    </section>
+
+    <section class="win" id="warn" aria-labelledby="warn-h">
+      <h2 class="win-head" id="warn-h" data-t="download.warnHead"></h2>
+      <p class="lede" data-t="download.warnText"></p>
+      <ul class="ticks">
+        <li data-t="download.warnWindows"></li>
+        <li data-t="download.warnMac"></li>
+      </ul>
+    </section>
+
+    <section class="win" id="phone" aria-labelledby="phone-h">
+      <h2 class="win-head" id="phone-h" data-t="download.phoneHead"></h2>
+      <p class="lede" data-t="download.phoneText"></p>
+      <p class="btns center"><a class="btn primary" data-to="play" data-t="download.phonePlay"></a></p>
+    </section>
+  </main>
+  <!--site:foot-->
+  <script type="module" src="../src/site/pages/downloadPage.js"></script>
+</body>
+</html>
