@@ -65,7 +65,7 @@
   "hand-over-taken-twice": "refused",
   "hand-over-never-put-down": "refused",
   "hand-over-overasked": "refused",
-  "hand-over-from-afar": "succeeded",
+  "hand-over-from-afar": "refused",
   "relay-trade-forged": "refused",
   "craft-number-changed": "refused",
   "craft-material-not-held": "refused",
@@ -74,7 +74,7 @@
   "quest-reward-twice": "refused",
   "quest-end-unplayed": "refused",
   "lesson-unearned": "refused",
-  "bank-from-afar": "succeeded",
+  "bank-from-afar": "refused",
   "lost-spoils-forged": "refused",
   "star-kills": "kept",
   "star-kill-twice": "refused",
@@ -145,5 +145,5 @@
   "hall-enchant": "kept",
   "hall-reforge": "kept",
   "hall-mend": "kept",
-  "star-foe-counted": "succeeded"
+  "star-foe-counted": "refused"
 }
