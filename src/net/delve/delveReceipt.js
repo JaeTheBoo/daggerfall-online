@@ -1,15 +1,11 @@
 // @ts-check
 // A delve's vault receipt: the relay's signature that an account earned its share of a won site's vault, minted
-// when the room lets that account open its share (server/src/delveRoom.js), once a win. Its home verifies it, has
-// the game server roll the vault at the level the home holds (game-server/src/delveVaultRoll.js), and proves the
-// pieces and the gold by that roll, as every receipt's spoils (server/src/homeSpoils.js).
-//
+// when the room lets that account open its share (server/src/delveRoom.js). Its home has the game server roll the
+// vault at the level it holds (game-server/src/delveVaultRoll.js) and proves the pieces and gold by that roll.
 //     dv1.<base64url({ w, h, n, s, c, t, i, e })>.<base64url(64-byte Ed25519 signature)>
-//         w the delve's room   h the plan's hash   n the site   s the account   c the seed (32 bits, the relay's)
-//         t 1 for an elite site, else 0   i issued, epoch seconds   e expires (i + DV_RECEIPT_TTL_S)
-//
-// Pure, and the relay, the home and the page import it. The version rides inside the signed bytes, so no other
-// pool's verifier takes it.
+//     w the room, h the plan's hash, n the site, s the account, c the relay's seed, t 1 for an elite site,
+//     i issued and e expires (epoch seconds). The version rides inside the signed bytes, so no other pool's
+//     verifier takes it. Pure: the relay, the home and the page import it.
 import { _b64url, SIG_BYTES, SKEW_S, ID_RE } from '../identityToken.js';
 import { isWorldRoom } from '../wire.js';
 

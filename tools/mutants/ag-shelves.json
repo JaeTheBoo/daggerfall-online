@@ -74,7 +74,7 @@
   {
     "name": "SHELVES-buy-at-floor",
     "file": "game-server/src/stock.js",
-    "old": "Math.max(floor, t.pay ?? 0, shelfPriceOf(l.entry, t, m.hg))",
+    "old": "Math.max(floor, t.pay ?? 0, shelfPriceOf(l.entry, t, m.hg, skyClassicMinutes(clock())))",
     "new": "Math.max(floor, t.pay ?? 0)",
     "tests": [
       "test/server/counter_played.test.js"

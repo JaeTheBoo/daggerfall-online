@@ -1031,8 +1031,8 @@
   {
     "name": "DLV3-host-share-unrolled",
     "file": "src/scenes/delve/delveHost.js",
-    "old": "      r.vault = myVault(); // my share: the pile's own roll, on my machine (PARTY-LOOT's base)",
-    "new": "      r.vault = []; // my share: the pile's own roll, on my machine (PARTY-LOOT's base)",
+    "old": "        r.vault = items;",
+    "new": "        r.vault = [];",
     "tests": [
       "test/scenes/delve/dlv3_online.test.js"
     ]
@@ -1292,8 +1292,8 @@
   {
     "name": "DLV3-room-share-step-lost",
     "file": "server/src/delveRoom.js",
-    "old": "    if (moved) await settle(room, P, site, rec, ev, true, null, acct, now);\n    await openShare(room, P, ws, site, rec, acct, now);",
-    "new": "    await openShare(room, P, ws, site, rec, acct, now);",
+    "old": "    if (moved) await settle(room, P, site, rec, ev, true, null, acct, now);\n    await openShare(room, P, ws, site, rec, acct, now, a.key);",
+    "new": "    await openShare(room, P, ws, site, rec, acct, now, a.key);",
     "tests": [
       "test/net/delve/dlv3_relay.test.js"
     ]
