@@ -177,7 +177,6 @@
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
-   "hair_shoulder_cloaked",
    "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
@@ -400,7 +399,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cb53813e096b": []
+  "cb53813e096b": [
+   "hair_shoulder_cloaked"
+  ]
  },
  "attack_staff": {
   "13b184045a97": [
@@ -6831,7 +6832,6 @@
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
-   "hair_shoulder_cloaked",
    "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
@@ -7220,7 +7220,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cf86871f0b4a": []
+  "cf86871f0b4a": [
+   "hair_shoulder_cloaked"
+  ]
  },
  "drink": {
   "27a81c1d1043": [
@@ -14017,7 +14019,6 @@
    "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
-   "hair_shoulder_cloaked",
    "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
@@ -14166,7 +14167,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8579bc792d24": []
+  "8579bc792d24": [
+   "hair_shoulder_cloaked"
+  ]
  },
  "juggle": {
   "277f1971f6cc": [
