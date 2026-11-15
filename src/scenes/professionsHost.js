@@ -17,7 +17,7 @@ import { chainStopText, refinedText } from '../net/chainLaw.js';
 import { characterIdOf } from '../systems/characterId.js';
 import { chiselBand, DISH_LEVEL, facetBand, heatBand, panBand, planeBand, QUALITY_NAMES, recipeById, stitchBand } from '../net/recipeLaw.js';
 import { controllerLook } from '../player/lookFilter.js';
-import { craftedText, essenceReforgeRefusal, mintPieces, REFORGE_LOST_TEXT, reforgeItem, storedText, TEMPER_LOST_TEXT, TEMPER_MOVED_TEXT, temperItem } from '../systems/smithItems.js';
+import { craftedText, essenceReforgeRefusal, mintPieces, REFORGE_LOST_TEXT, storedText, TEMPER_LOST_TEXT, TEMPER_MOVED_TEXT } from '../systems/smithItems.js';
 import { craftXpText } from '../ui/craftXpWords.js';
 import { createFishItem } from '../systems/deepWater/deepWatersFishItems.js';
 import { createGatherHost } from './gatherHost.js';
@@ -59,6 +59,7 @@ import { showHaul } from '../ui/pickupFeed.js';
 import { skyMinutes } from '../systems/worldTick.js';
 import { createStationFees, stationRoomOf, workRefusalText } from './stationFeeHost.js';
 import { treeKind } from './treeHost.js';
+import { madeTempered, madeReforged } from '../systems/madeWords.js';
 import { trophyDoor } from '../systems/hunt/trophies.js';
 import { utcDayOfMs } from '../net/nodeLaw.js';
 
@@ -343,7 +344,7 @@ export function createProfessionsHost(host) {
           if (!r?.ok) return { ok: false, text: `${workRefusalText(r)}${movedFirstText(r)}` };
           // the fee for the temper this press made, on the first answer it hears - `repeat` or not (AUDIT 29 C3's law)
           if (f.fee > 0 && !press.home) deductGold(playerEntity, Math.min(f.fee, totalGoldAmount(playerEntity)));
-          const took = pack.includes(it) && temperItem(it, r.data);
+          const took = pack.includes(it) && madeTempered(it, r.data);   // the service's word goes with the change (madeWords.js)
           saveSoon.changed();
           if (!took) return { ok: false, text: TEMPER_LOST_TEXT };
           return { ok: true, text: `${name} is ${QUALITY_NAMES[r.data.quality]} now (+${r.data.xp} ${professionName(r0.profession)} experience)${f.fee > 0 ? `, and paid the ${who} ${f.fee} gold` : ''}.` };
@@ -364,7 +365,7 @@ export function createProfessionsHost(host) {
           if (r?.elsewhere || pack !== playerEntity.items) return { ok: false, text: 'Your character changed while reforging. Check its Stores when you return.' };
           if (!r?.ok) return { ok: false, text: workRefusalText(r) };
           if (f.fee > 0 && !press.home) deductGold(playerEntity, Math.min(f.fee, totalGoldAmount(playerEntity)));
-          const line = pack.includes(it) && r.data?.tier === it.rarity ? reforgeItem(it, index, r.data.seed) : null;
+          const line = pack.includes(it) && r.data?.tier === it.rarity ? madeReforged(it, index, r.data) : null;
           saveSoon.changed();
           if (!line) return { ok: false, text: REFORGE_LOST_TEXT };
           return { ok: true, text: `Reforged: ${affixLine(it, index)}${f.fee > 0 ? `, and paid the enchanter ${f.fee} gold` : ''}.` };

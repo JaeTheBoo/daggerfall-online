@@ -51,6 +51,9 @@ setting; with it off, loot is Daggerfall Unity's. Later loot work is in `bible/0
   found Legendary's power as an imprint and stays Rare.
 - **A line of light** stands over a body or pile holding Rare or better, in its tier's colour
   (`src/scenes/lootLines.js` `createLootLines`, drawn in every mode).
+- **Online, the server rolls them.** Where acts go through a home, a salvage, a reforge, a hone, an Imbue and a
+  curse lifted are realm acts: the judge rolls them on the home's seed and the home lays the pieces at once
+  (`11-Multiplayer/Server-Character.md`, Crafts). A Codex imprint is still the page's.
 
 ## Rules
 

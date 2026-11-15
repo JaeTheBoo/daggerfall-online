@@ -80,6 +80,9 @@ export function createHomeFeed(options) {
       if (ev.hm === 1) rec.hm = 1;
       // and a worn Tribute's gold on it, which the home pays (seatTribute.js)
       if (Number.isSafeInteger(ev.tg) && ev.tg > 0) rec.tg = ev.tg;
+      // the party its Renown pays for, and a kill the seat fought without the last blow (src/net/realm/killRenown.js)
+      if (ev.p !== undefined) rec.p = ev.p;
+      if (ev.as === 1) rec.as = 1;
       // a world event's foe: its tag and what the event's ledger reads of the kill (src/net/eventKillLaw.js)
       if (ev.e !== undefined) Object.assign(rec, { e: ev.e, r: ev.r, q: ev.q, a: ev.a, h: ev.h, w: [...ev.w], ...(ev.nb === 1 ? { nb: 1 } : {}) });
     }

@@ -777,7 +777,8 @@ import { isQualifyingThreatState } from '../systems/horse/horseFollow.js';   // 
 import { totalWeight } from '../systems/inventory.js';   // HCC: PlayerEntity.WagonWeight
 import { planTake, cannotCarryText, keepsQuestItem, makeHeldQuestItemsPermanent, heldQuestRecordIndex } from '../systems/item/itemTransfer.js';   // SET7: the Broker's sale asks the pack's own carry gate; HEART-KEPT: a quest's own record in the pack
 import { createUpkeep, horseWhereOf, upkeepReach, registerUpkeepUses } from '../systems/upkeep/upkeepRuntime.js';   // STEED1/WAGONS4: horse care and wagon upkeep, a frame at a time
-import { mendWagon, wagonWord, WAGON_UPKEEP_TEXT } from '../systems/wagon/wagonUpkeep.js';   // WAGONS4: the Wagon Yard's wright
+import { wagonWord, WAGON_UPKEEP_TEXT } from '../systems/wagon/wagonUpkeep.js';   // WAGONS4: the Wagon Yard's wright
+import { yardMend } from '../systems/wagon/yardMend.js';
 import { horseCareRules, wagonUpkeepRules } from '../systems/upkeep/upkeepSwitch.js';   // STEED1/WAGONS4: their Features switches; HORSE-TIERS: horse care's tier through its one accessor; WAGON-TIERS: and wagon upkeep's through its own
 import { setGallopGate, setRideWalk } from '../systems/transport.js';   // STEED1: horse care's word on a gallop; HORSE-WALK: and on the walk
 import { wagonKgFor, activeWagonItem, activeWagonKind, WAGON_KINDS, horseCountOf, wagonTeamShort } from '../systems/wagon/wagonKinds.js';   // WAGONS1: HCC's ItemHelper.WagonKgLimit, the driven wagon's
@@ -23619,10 +23620,8 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     const rows = [`Mend your ${wagonWord(w)} for ${price} gold?`, ...(away ? ['It is not here. The wright goes out to where it lies.'] : [])];
     townTalk.showOverlay(new YesNoBoxWindow({ rows, onYes: () => {
       if (totalGoldAmount(playerEntity) < price) { townTalk.say(WAGON_UPKEEP_TEXT.poor(price)); return; }
-      deductGold(playerEntity, price);
-      mendWagon(w);
-      _hccDirty = true;
-      townTalk.say(WAGON_UPKEEP_TEXT.mended(wagonWord(w), price));
+      // paid, then mended: through the home the act's yes (systems/wagon/yardMend.js)
+      void yardMend(playerEntity, w, price, () => { _hccDirty = true; }).then((r) => townTalk.say(r.ok ? WAGON_UPKEEP_TEXT.mended(wagonWord(w), price) : r.text));
     } }));
     return true;
   }

@@ -140,8 +140,8 @@
   {
     "name": "SKG-16-the-kills-never-told",
     "file": "server/src/homeSkills.js",
-    "old": "  if (levels.length) owed.q.push({ l: levels.slice(0, VAULT_RENOWN_KILLS_MAX), rid: ridOf() });",
-    "new": "  if (false) owed.q.push({ l: levels.slice(0, VAULT_RENOWN_KILLS_MAX), rid: ridOf() });",
+    "old": "  for (let at = 0; at < levels.length; at += VAULT_RENOWN_KILLS_MAX) {",
+    "new": "  for (let at = 0; at < 0; at += VAULT_RENOWN_KILLS_MAX) {",
     "tests": [
       "test/server/homerenown.test.js"
     ]

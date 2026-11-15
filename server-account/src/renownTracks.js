@@ -113,7 +113,7 @@ export const renownHeldSql = (/** @type {string} */ p) =>
  * now) - or `{ error }`: 'renown-character' (not a character id),
  * 'renown-xp' (not a whole number from 1 to RENOWN_XP_REPORT_MAX, or a
  * report id out of its shape), 'renown-full' (a new character past
- * RENOWN_TRACKS_MAX).
+ * RENOWN_TRACKS_MAX). `hourly` false: kills the game server credited.
  *
  * ═══ AUDIT RENOWN1: ONE TRANSACTION ════════════════════════════════
  *
@@ -141,10 +141,11 @@ export const renownHeldSql = (/** @type {string} */ p) =>
  * everything in SQL, against the rows as they stand inside it, and says
  * what it decided with RETURNING; the rest carry that decision out.
  */
-export async function reportRenownXp({ db, nowS }, player, { character, xp, name = null, rid = null }) {
+export async function reportRenownXp({ db, nowS }, player, { character, xp, name = null, rid = null, hourly = true }) {
   if (!Number.isSafeInteger(nowS)) throw new TypeError('reportRenownXp needs an integer epoch-seconds clock');
   if (!renownCharacterOk(character)) return { error: 'renown-character' };
-  if (!Number.isSafeInteger(xp) || xp < 1 || xp > RENOWN_XP_REPORT_MAX) return { error: 'renown-xp' };
+  // the bounds weigh a page's word; the kills the game server credited (`hourly` false) are paid as the play earned them
+  if (!Number.isSafeInteger(xp) || xp < 1 || (hourly && xp > RENOWN_XP_REPORT_MAX)) return { error: 'renown-xp' };
   if (rid != null && !renownRidOf(rid)) return { error: 'renown-xp' };
   const id = rid ?? null;
   const hour = Math.floor(nowS / HOUR_S);
@@ -160,7 +161,8 @@ export async function reportRenownXp({ db, nowS }, player, { character, xp, name
   const want = `CASE WHEN ${repeat} OR ${refused} THEN 0 ELSE MIN(?3, MAX(0, ?4 - COALESCE((${track}), 0))) END`;
   // WHAT THE HOUR HAS LEFT: the open window's remainder, or a whole window for an hour that has not been counted yet.
   // A report stamped with an hour ALREADY PAST (renown_hour > ?6) is charged to the open window, never given its own.
-  const room = 'CASE WHEN renown_hour >= ?6 THEN MAX(0, ?5 - renown_hour_xp) ELSE ?5 END';
+  // A telling the hour does not bound (?9 0) has all it asks, and spends none of the hour.
+  const room = 'CASE WHEN ?9 = 0 THEN ?3 WHEN renown_hour >= ?6 THEN MAX(0, ?5 - renown_hour_xp) ELSE ?5 END';
   const credit = `MIN(${want}, ${room})`;
   const [decided, , , after] = await db.batch([
     // THE DECISION, and THE HOUR SPENT. Every SET reads the row as it WAS (SQL's own rule), so
@@ -169,12 +171,12 @@ export async function reportRenownXp({ db, nowS }, player, { character, xp, name
       .prepare(
         `UPDATE players SET
          renown_last_credit = ${credit},
-         renown_hour_xp = CASE WHEN renown_hour >= ?6 THEN renown_hour_xp + ${credit} ELSE ${credit} END,
-         renown_hour = MAX(renown_hour, ?6)
+         renown_hour_xp = CASE WHEN ?9 = 0 THEN renown_hour_xp WHEN renown_hour >= ?6 THEN renown_hour_xp + ${credit} ELSE ${credit} END,
+         renown_hour = CASE WHEN ?9 = 0 THEN renown_hour ELSE MAX(renown_hour, ?6) END
        WHERE id = ?1
        RETURNING renown_last_credit AS credit, (${track}) AS before, ${repeat} AS repeat, ${refused} AS refused, renown_hour_xp AS hour_xp`,
       )
-      .bind(player.id, character, xp, RENOWN_XP_MAX, RENOWN_XP_HOUR_MAX, hour, RENOWN_TRACKS_MAX, id),
+      .bind(player.id, character, xp, RENOWN_XP_MAX, RENOWN_XP_HOUR_MAX, hour, RENOWN_TRACKS_MAX, id, hourly ? 1 : 0),
     // A TRACK THAT EXISTS grows by the credit (never past the cap's total) and is the character last played.
     db
       .prepare(

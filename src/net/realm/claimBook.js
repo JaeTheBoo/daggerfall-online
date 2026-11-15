@@ -3,7 +3,8 @@
 // `_gain`). A source names itself by a kind and a key, and a key pays once while it lives. Each kind caps one gain,
 // and every gain shares a ceiling for an hour of held play. The book rides the held clock (heldClock.js `cb`), so it
 // goes where the save goes. Pure: the home, the page and the tests run it.
-import { questBookOf, questGoldLeft, questGoldPaid } from './questBook.js';
+import { questBookOf, questGoldLeft, questGoldPaid, questTakeOf, questStepsSeen } from './questBook.js';
+import { proofValid } from './proofBook.js';
 
 /** The most claims one frame carries. */
 export const CLAIMS_MAX = 16;
@@ -24,6 +25,11 @@ export const FLAG_RE = /^[a-z-]{1,24}$/;
 export const GAINS_PER_MINUTE = 120;
 /** The most the purse's room to rise holds. */
 export const ROOM_MOST = 1_000_000_000_000;
+/**
+ * The most gold creation hands a character: its 100 (startingGear.js STARTING_GOLD), the most a biography's answers add
+ * (its GP lines, at most 1,000 in any of the game's files), and the realism kit's two purses, at most 400 and 100.
+ */
+export const START_GOLD_MOST = 1_600;
 
 /**
  * The kinds of gain. `cap(level, claim)` is the most coin one claim is paid. `life` says how its key is spent: null
@@ -34,8 +40,9 @@ export const ROOM_MOST = 1_000_000_000_000;
  * @type {Readonly<Record<string, { cap: (level: number, claim: any) => number, life: number | null, soft?: boolean, room?: boolean, lone?: boolean }>>}
  */
 export const CLAIM_KINDS = Object.freeze({
-  // a source nobody named: small, and bounded by the hour alone
-  misc: { cap: () => 50, life: null },
+  // a source nobody named: nothing but the page's word stands behind it, so where the home holds the rules it pays
+  // nothing, and where it only watches it is paid whole and flagged
+  misc: { cap: () => 0, life: null },
   // a quest's gold: what its take still holds (questBook.js), which claimsWorked reads off the home's own book
   quest: { cap: (_lv, claim) => (Number.isSafeInteger(claim?.left) && claim.left > 0 ? claim.left : 0), life: null },
   bounty: { cap: (lv) => 2_000 + 1_000 * lv, life: 86_400 },
@@ -52,7 +59,7 @@ export const CLAIM_KINDS = Object.freeze({
   // the sea's sales no home prices yet where the server holds the fleet: a prize, a ship it never sold, crew, plunder
   sea: { cap: (lv) => 100_000 + 50_000 * lv, life: null, soft: true },
   wager: { cap: (lv) => 20_000 + 10_000 * lv, life: null, soft: true },
-  start: { cap: () => 20_000, life: 0, lone: true, soft: true },
+  start: { cap: () => START_GOLD_MOST, life: 0, lone: true, soft: true },
 });
 
 /** The most coin every gain together pays in an hour of held play at `level`. @param {number} level */
@@ -80,8 +87,8 @@ export function keyOf(kind, key) {
  * The book: `pk` the keys paid until a held second, `fv` the keys paid for good, `ri` the newest claims paid (id and
  * coin), and `g` the coin gained in thousandths (`[spent, at]`), which drains at the hour's pace from held second `at`.
  * `rf` is the room the purse has to rise with no change told (purseMoved), `og` the gold put down for others, `sr`
- * the worth of the pieces just sold and the held second it lapses at (saleRoomed).
- * @typedef {{ pk?: [string, number][], fv?: string[], ri?: [string, number][], g?: [number, number], rf?: number, og?: number, sr?: [number, number] }} ClaimBook
+ * the worth of the pieces just sold and when it lapses (saleRoomed), `ov` the gold let past the rules (handOverLaw.js).
+ * @typedef {{ pk?: [string, number][], fv?: string[], ri?: [string, number][], g?: [number, number], rf?: number, og?: number, sr?: [number, number], ov?: number }} ClaimBook
  */
 
 /** `v` as a claim book, a fresh copy, or null when it holds nothing. @param {unknown} v @returns {ClaimBook | null} */
@@ -111,13 +118,15 @@ export function claimBookOf(v) {
   if (Array.isArray(g) && g.length === 2 && count(g[0]) && count(g[1]) && g[0] > 0) out.g = [g[0], g[1]];
   if (count(o.rf) && /** @type {number} */ (o.rf) > 0) out.rf = Math.min(/** @type {number} */ (o.rf), ROOM_MOST);
   if (count(o.og) && /** @type {number} */ (o.og) > 0) out.og = Math.min(/** @type {number} */ (o.og), ROOM_MOST);
+  if (count(o.ov) && /** @type {number} */ (o.ov) > 0) out.ov = Math.min(/** @type {number} */ (o.ov), ROOM_MOST);
   const sr = o.sr;
   if (Array.isArray(sr) && sr.length === 2 && count(sr[0]) && count(sr[1]) && sr[0] > 0)
     out.sr = [Math.min(sr[0], ROOM_MOST), sr[1]];
   return Object.keys(out).length ? out : null;
 }
 
-/** Whether `c` is a claim: its id, its kind, its coin, and a key when it names one. @param {any} c */
+/** Whether `c` is a claim: its id, its kind, its coin, a key when it names one, and a proof when it carries one
+ *  (proofBook.js). @param {any} c */
 export const claimValid = (c) =>
   !!c &&
   typeof c === 'object' &&
@@ -129,7 +138,8 @@ export const claimValid = (c) =>
   Number.isSafeInteger(c.c) &&
   c.c > 0 &&
   c.c <= CLAIM_COIN_MOST &&
-  (c.key === undefined || (typeof c.key === 'string' && c.key.length > 0 && c.key.length <= CLAIM_KEY_MAX));
+  (c.key === undefined || (typeof c.key === 'string' && c.key.length > 0 && c.key.length <= CLAIM_KEY_MAX)) &&
+  proofValid(c.pf);
 
 /** Whether `m` is a gain frame: its number and one to CLAIMS_MAX claims, no id twice. @param {any} m */
 export const gainFrameOk = (m) =>
@@ -199,6 +209,7 @@ export function claimVerdict(book, claim, { level, seconds, log = false, waited 
     rf: was.rf ?? null,
     og: was.og ?? null,
     sr: was.sr ?? null,
+    ov: was.ov ?? null,
   };
   const done = () => claimBookOf(b);
   const before = b.ri.find(([i]) => i === claim.i);
@@ -234,12 +245,15 @@ export function claimVerdict(book, claim, { level, seconds, log = false, waited 
   const spent = Math.max(0, spent0 - Math.floor((Math.max(0, seconds - at0) * ceiling) / 3600));
   most('hour', Math.max(0, Math.floor((ceiling - spent) / 1000)));
   // a sale with no room yet says `wait`; with `log`, one that waited before is paid whole and says `room`
+  let ruled = c;
   if (rule?.room && c > 0) {
     const [room, until] = b.sr ?? [0, 0];
     const live = until > seconds ? room : 0;
     if (c <= live) b.sr = live - c > 0 ? [live - c, until] : null;
-    else if (log && waited.has(claim.i)) why ??= 'room';
-    else return { book: claimBookOf(was), c: 0, why: 'wait' };
+    else if (log && waited.has(claim.i)) {
+      why ??= 'room';
+      ruled = live;
+    } else return { book: claimBookOf(was), c: 0, why: 'wait' };
   }
   // the book moves by what the rules allow, so a relay that only watched starts to hold with a true book
   if (c > 0 && h && !held && rule) {
@@ -248,6 +262,8 @@ export function claimVerdict(book, claim, { level, seconds, log = false, waited 
   }
   b.g = spent + c > 0 ? [spent + c * 1000, seconds] : null;
   const paid = log ? claim.c : c;
+  // what only the watching paid is gold past the home's count
+  if (paid > ruled) b.ov = (b.ov ?? 0) + paid - ruled;
   if (paid > 0) b.ri = [...b.ri, /** @type {[string, number]} */ ([claim.i, paid])].slice(-RECENT_MAX);
   return { book: done(), c: paid, ...(why ? { why } : {}) };
 }
@@ -265,6 +281,17 @@ export function purseMoved(book, d) {
   const left = d > 0 ? room - back : room - d;
   const { rf: _rf, ...rest } = b;
   return { book: claimBookOf(left > 0 ? { ...rest, rf: left } : rest), over: d > 0 ? d - back : 0 };
+}
+
+/**
+ * The book with `over` more gold past the home's count, the whole held to `total`, the gold the save holds: gold
+ * spent is gone, and the mark with it. @param {ClaimBook | null} book @param {number} over @param {number} total
+ */
+export function overKept(book, over, total) {
+  const b = claimBookOf(book) ?? {};
+  const ov = Math.min((b.ov ?? 0) + Math.max(0, over), Math.max(0, total));
+  const { ov: _ov, ...rest } = b;
+  return claimBookOf(ov > 0 ? { ...rest, ov } : rest);
 }
 
 /** `v` as flags, a fresh copy: a count past 0 by name, or null when there is none. @param {unknown} v @returns {Record<string, number> | null} */
@@ -310,6 +337,15 @@ export function claimsWorked(held, flags, claims, { level, log = false, waited =
   let al = 0;
   const rs = [];
   for (const asked of claims) {
+    // a quest's gold waits until the server saw its steps (questBook.js questStepsSeen); a claim paid before is answered
+    const take = asked.k === 'quest' && !book?.ri?.some(([i]) => i === asked.i) ? questTakeOf(quests, asked.key) : null;
+    if (take && !questStepsSeen(take, held?.seconds ?? 0)) {
+      out = flagsWith(out, log ? 'log-quest-steps' : 'quest-steps');
+      if (!log) {
+        rs.push({ i: asked.i, c: 0, why: 'wait' });
+        continue;
+      }
+    }
     // a quest's gold is its take's: the page names the item, and the home's book says what is left of it
     const left = asked.k === 'quest' ? questGoldLeft(quests, asked.key) : null;
     const claim = left == null ? asked : { ...asked, left };

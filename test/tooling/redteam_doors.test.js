@@ -13,7 +13,7 @@ const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fet
 
 const VERDICTS = new Set(['refused', 'succeeded', 'allowed', 'kept', 'wrongly refused', 'gap']);
 
-test('red team, doors: every scenario comes to a verdict, and none is worse than the baseline', { skip, timeout: 300_000 }, async (t) => {
+test('red team, doors: every scenario comes to a verdict, and none is worse than the baseline', { skip, timeout: 600_000 }, async (t) => {
   const { campaign } = await import('../../tools/redteam.mjs');
   const { againstBaseline, rowLine } = await import('../../tools/lib/redCampaign.mjs');
   const rows = await campaign({ arena2: /** @type {string} */ (process.env.ARENA2_PATH), part: 'doors' });

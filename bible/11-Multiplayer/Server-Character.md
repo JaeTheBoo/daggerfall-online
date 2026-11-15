@@ -123,6 +123,14 @@ a conversation, a Not Guilty plea once a court, and a front door's lock Lockpick
 picks. A door must be one the game's files hold in that street (`game-server/src/frontDoors.js`). The person, the
 conversation and the court are the page's word, as a `sneak` frame's foe is: talk and a plea count once a mark.
 
+**A held foe's meeting.** A held foe's brain is its page's, so only the page sees it first detect the player. Under
+`skills:server` the page sends a `deed` `tg` naming the foe and rolls nothing itself (`src/systems/tongueDoor.js`).
+The game server rolls the foe's language check on its own dice and the record's skill, once a body and character, as
+it rolls a meeting with its own foes (`heldTongue`, `seatSenses.js heldMeet`). A foe talked down stands calm on the
+server too, so its swing clock stops. The answer carries the roll, and the page shows it: the foe calmed and the HUD's
+line, or nothing. A meeting told again, of a foe out of a foe's sight (about 110 m), of a foe the server senses itself
+(a dungeon's layout foe), or of no foe, is no roll. Under the five the page rolls as before.
+
 **Thefts the stock judges.** Under `skills:server` a theft at a counter or from a stranger's cupboard goes to the
 home as a `steal` frame (`src/net/realm/theftLaw.js`, `server/src/homeTheft.js`). The stock judges it on the
 character's own copy of each list (`game-server/src/stockTheft.js`), with the shop's quality that day and the saved
@@ -134,18 +142,21 @@ the basket while it waits, so a window shut meanwhile still moves it: into the p
 caught or with no answer.
 
 **What the server does not see yet.** Under `skills:server` a use only the page sees still counts nothing. Those are
-a repair, an identify, a ship's or a cargo's
-trade (Mercantile), and a page's own foe (the city watch). So is every use outside a room the game server runs, where no `deed` frame goes.
-`skills:measure` logs where the page's count and the server's part, and keeps the page's.
+a cargo's trade (Mercantile), and a page's own foe, the city watch: its blows, dodges and talk. The hour of a
+collapse from exhaustion trains no Medical. In a room the relay runs (a duel, a siege, the arena, a gate, a raid's
+boss) the referees credit a weapon's blow and its Critical Strike, and no cast, dodge or backstab. So is every use
+outside a room the game server runs, where no `deed` frame goes. `skills:measure` logs where the page's count and the
+server's part, and keeps the page's.
 
-**Renown.** Under `skills:server` the home also tells the vault the level of each foe the game server credited its
-character with killing (`renownKills`, `VAULT_RENOWN_PATH`). It does this under the checkout it holds. The account
-service, when its own `OWN_MODE` says `skills:server`, prices each kill with `renownKillXp`, read against the Renown
-its track holds. A telling is charged to the hour and the cap as a report is, and its id stops a second credit
-(`server-account/src/renownServed.js`). The page's `/v1/renown/xp` then credits nothing for a realm character. It
-answers the track as it stands (`served`), so the bar and the level show the server's count. Both settings must
-say it: a relay alone, or a service alone, leaves the page's word or no Renown. Only the killing seat earns. A
-partymate's assist, the party bonus, a quest and a war guild's share earn nothing yet.
+**Renown.** Under `skills:server` the home also tells the vault, under the checkout it holds, each kill the game
+server credited its character with: the foe's level and the party it paid for, `p` (`renownKills`,
+`VAULT_RENOWN_PATH`). A seat whose blow struck the foe within 30 seconds but did not fell it is told the kill too
+(`as`), as each page pays every player who fought a foe that fell (`tellAssists`). The party is the seat and each
+partymate the relay names who struck the foe then (`partyOfKill`). The account service, when its own `OWN_MODE` says
+`skills:server`, prices each kill with `renownKillXp` and `renownPartyXp` against its track's Renown, with no report's
+or hour's bound. The cap and the telling's id stand (`server-account/src/renownServed.js`). The page's
+`/v1/renown/xp` then credits nothing and answers the track as it stands (`served`). Both settings must say it. A
+quest and a war guild's share earn nothing yet.
 
 **Numbered changes.** What the home does to a server slot goes to the page as a numbered change: `own { n, u }` for
 uses the game server saw, `own { n, d }` for a shift (`src/net/realm/homeChange.js`). The page applies each once and
@@ -629,8 +640,24 @@ parts that share the price by their cost (`src/systems/counterServiceAsk.js`), a
 the piece book (`rp`) with its whole. The piece's next rise to that whole is the act's own: no rule speaks, and the
 home keeps it even where it holds the item rules. A second rise is no mend paid. Where the home holds every skill, a
 piece left at a counter (`repairData`) rises by that act alone. A rise no act paid for is refused, with the home's
-wear sent back, even where the home only watches the rest of the wear. Other mends, such as a kit, Repairs Objects,
-a Varla Stone, lamp oil or firewood, still follow the wear law of the claims setting.
+wear sent back, even where the home only watches the rest of the wear.
+
+**A mend in the field** (`src/net/realm/mendLaw.js`). A piece used up to mend others is told at once as an offer of
+that piece with `used` 1 and `on`, the pieces it mended (`src/systems/mendTold.js`, the pack watch's `packMended`).
+The home gives the used piece up for nowhere and writes each named piece in `rp`, with the most its cause mends it
+to from the wear the home holds. A repair kit gives its step to one weapon or armour piece, never past its ceiling.
+Lamp oil gives one bottle's fill to a lantern, and firewood three nights to a Campfire. A Wagon Repair Kit gives a
+quarter of the wagon, to 60%. A Varla Stone makes every enchanted piece named whole. A kit not held, used twice or
+named to two pieces mends nothing.
+
+**Repairs Objects.** While the held save wears an unbroken piece that repairs objects, a rise of any piece its tick
+may mend is the ring's, to whole. The tick runs through rests, so it is not paced.
+
+**The Wagon Yard's mend** (`src/systems/wagon/wagonMendAct.js`, `wagonMend`). Where the home holds the purse (claims
+`on` or `log`), the yard's wright is a money act asked in a town. `u` names a wagon in the held pack that is short of
+whole, and `g` is the price. The judge refuses a price under the wright's own for that wagon at the yard (`mendPrice`),
+which reads the wagon alone. It takes the price from the held gold, and the home writes the wagon in `rp` at its whole,
+as a counter's repair. The page mends the wagon as the act's half (`src/systems/wagon/yardMend.js`).
 
 **The page** (`src/systems/serviceAsk.js`, `src/scenes/summonAsk.js`). Online the summoning, donation and tavern
 windows ask the act and pay nothing themselves. The window says "Asking the realm..." and then the realm's answer.
@@ -640,6 +667,52 @@ with the answer. A coven names its prince from the same seed and writes no draw.
 
 **A newborn's services** (`birthMakeup.js` `serviceBirthRefusal`). A first save holds no coven's draw, no rooms and an
 empty book. The refusals are `summon`, `rooms` and `book`, under `realm-birth`.
+
+## Crafts
+
+**The acts** (`src/systems/item/itemActs.js`). Where acts go through a home, the crafts the page once rolled are
+money acts. The Reforge's hone, reforge, imbue and gem extraction, a temple's curse lift and the Item Maker's enchant
+need a seat in a building. A gem set or shattered out, a salvage, a fletching, the classic potion maker's mix that
+makes a potion and a raw food cooked at a fire need none. The home adds its seed `r`. Each rule is the craft's own
+function, run by the judge on the home's copy of the character and rolled on that seed, so no page knows the roll
+ahead.
+
+| Act | Arguments |
+| --- | --- |
+| `hone`, `reforge` | `u`, the piece by its id; `x`, the line |
+| `imbue`, `curseLift` | `u` |
+| `gemSet` | `u`; `g`, the gem; `x`, the socket, or none for the first that fits |
+| `gemUnset`, `gemExtract` | `u`; `x` |
+| `salvage` | `u`, the pieces by their ids, 1 to 16 |
+| `fletch` | `t`, the wood's template; `w`, its list: `i` the pack, `w` the cart, `b` the Materials Bag |
+| `enchant` | `u`, the piece, or `k`, a stack's key; `e`, the picks, each `[effect, setting, list]`; `nm`, a new name; `d`, the rank's share off; `m`, the page's classic minute |
+| `potionMix` | `c`, the cauldron's units, each `[template, group]`, 1 to 8 |
+| `cook` | `t`, `g` and `s`, the raw food's template, group and stage; `w`, `i` or `b` |
+
+**The answer's pieces** (`src/net/realm/craftBook.js`). The judge reads the character's lists before and after the
+rule and answers what moved as `pc`: the single pieces gone (`x`), the ones changed (`b`, whole), the ones made (`n`),
+and each stacking kind's count moved in a list (`s`, with the record that rose). The home lays it on the save it holds
+at once (`server/src/homeCrafts.js` `craftOnSave`). Each new piece goes in under an id the home mints, and a made
+piece must pass the item law. The home lets go of any arrival or change it recorded for those pieces before. A piece
+or a count the answer names that the save no longer holds lays nothing, and the act answers `again`. The `did`
+carries `pc` as laid, and the page lays the same answer. So the next frame and checkpoint find the result held.
+
+**The enchant** takes the window's picks again as its pickers take them (`enchantPicked`). Each must be offered by its
+list's picker over the piece's kept rows and the picks before it, and a bound soul brings its forced rows from a gem
+the pack holds. The price and the piece's room are the window's (`enchantDecision`). The rank's share off is the
+page's word, held to the ladder's values (10, 15, 20 and 25), since the home holds no professions. The page takes the
+piece off the paperdoll, as DFU's enchant does.
+
+**The page** (`src/systems/item/craftAsk.js`). The Reforge's window, the pack's gem and salvage presses, the Item
+Maker, the potion maker and the camp's cooking list ask the realm when acts go through a home. Each asks the craft's
+own refusal first, on what the page holds. They reach the asks through a leaf that the home's host sets
+(`src/systems/item/craftDoor.js`), so loading a window never loads the acts' graph. Offline each runs the craft's own
+function, as before. A mix that no recipe answers spends its units on the page, since a fall is free. A station's brew
+is the account service's.
+
+**Not yet acts.** A soul trapped in a gem, an item a Create Item spell makes and a Codex imprint are still the page's.
+Under `claims` `on` the home puts them back: a filled gem is a change of power, and a conjured piece arrives from
+nothing.
 
 ## The judge
 
@@ -975,7 +1048,9 @@ claim book in memory, with no judge and no save sent. It answers `gained`, one a
 a set time on the held clock, or for good. Every gain together stays under a ceiling for an hour of held play
 (`hourCeiling`), which drains as the clock runs. A claim over a cap or the ceiling is paid short. A claim asked again
 by its id pays nothing more. A `lone` kind is its own key, whatever the page names: starting gold (`start`) pays once
-a character.
+a character, at most what creation can hand anyone (`START_GOLD_MOST`). The page claims a tick's start gold as one
+claim (`src/systems/gainGate.js`), so creation's purse, its biography's and its kit's all pass. Gold from a source nobody named (`misc`: the console's and the probes' door) caps at nothing, so it is
+paid only where the home watches.
 
 **What it writes.** The coin is one numbered change. It waits in the owned copy, as the game server's coin does,
 until a fold writes it into the save. The home stores its record and the copy in one write and leaves the save's
@@ -989,9 +1064,58 @@ the vault files them in `claim_flags` in the same batch that moves the row, by a
 name. On the beta, the stack writes `CLAIMS` into the relay's file when its caller names a value, and a run that
 names none keeps what the file holds (`infra/beta/beta-stack.sh`).
 
+**A proof.** A claim, an arrival or a change of a piece's power may carry the server's proof of it, `pf`, of at
+most 2,048 characters (`src/net/realm/proofBook.js`). Its kind picks its prover (`server/src/homeProofs.js`
+`PROVERS`, one line a kind), which the home asks of every claim, arrival or change of that kind, proved or not.
+The prover answers a proof's id and its coin (`c`), or a stack's count (`n`); a refusal (`no`) and its reason; or
+nothing. A proved claim pays the proof's
+coin, past every cap and the hour's ceiling, and answers `pv: 1`, so the page takes its own count off. A proved
+arrival is the home's as a stock's piece is. Each proof is spent once by its id: the 512 newest of a kind are kept
+in the held clock (`pv`), with the prover's own book (`b`, at most 4,096 characters).
+
+**What the watching let in is marked.** Under `log` the home marks each thing it let in on the page's word alone:
+a piece in the piece book (`un`, the 1,024 newest), a stacking kind's count (`uc`), and gold past what its rules
+pay (`ov`): a claim paid past them, a pile not given up, a purse written higher, a marked piece's sale. The gold
+mark is held to the gold the save holds, its banks and the gold that may come back with no word. Marks ride the
+held clock in the save, and under `on` none is added.
+
+**Nothing marked is handed on.** The setting `HANDOVER` (`on`, `log`, else off), read by the relay's homes and by
+the account service, gates every hand-over to another player (`src/net/realm/handOverLaw.js`). A move that hands
+value on, a trade or any route that takes the record `outbound`, refuses with `piece-unproved` where a marked piece
+leaves or a marked kind falls below its marked count. It refuses with `gold-unproved` where the gold left is below
+the marked gold. A pile another home asks for is refused the same way. Under `log` each is only logged
+(`handover: <id> log <why>`).
+
+**A refusal and nothing.** A prover that has no word on a thing, or throws, leaves it to the rules it had before.
+A refusal, a proof spent before (`spent`) among them, is refused where the home holds the rules and counted under
+its reason. Where the home only watches, it is counted as `log-` and its reason, and judged as before. `wait` says
+the proof may yet come: the page asks again. A prover reads its own setting for how strict it is.
+
+**Adding a proved kind.** A module of its own (`server/src/home<Thing>.js`) exports a prover: `gold(at, claim)`,
+`piece(at, arrival)` or `power(at, change, was)`, each answering a word or null, at once or as a promise. Its one
+line goes in `PROVERS`. `at` holds the environment, the character, its account, its level, the held clock's
+seconds, the rooms it sits in, the claims setting, the save the home holds (`save()`) and the prover's own book. On
+the page, a host gives gold its proof with `gainTold(entity, c, { kind, key, pf })`. It gives a piece its proof with
+`proofTold(piece, kind, pf)` (`src/systems/proofTold.js`) as the piece goes into the lists, and the pack watch sends it.
+
+**Made goods** (`made`, `server/src/homeMade.js`). What the account service makes for the character is proved by
+the service's own signed words (`src/net/realm/madeGrant.js`). A crafted piece's product record is its word. A brew,
+a withdrawal from the Stores, a carried harvest, a temper and a reforge answer `mw`, a word the service signs over
+the work, its goods and the work's time. The page tells the goods, or the changed piece, under kind `made` with the
+words as `pf: { mg }` (`src/systems/madeWords.js`). The prover verifies each word with the service's key, holds it
+to this character, has the judge mint what it names (`game-server/src/madeMints.js`), and matches the piece by its
+print or the stack by its kind and count.
+
+**A made good once.** Each good of a word is spent once, in the prover's own book (`madeBook.js`, the 96 newest).
+One let go raises a floor to its word's time, and a work asked again answers the same word with the same time. A
+change the prover proved goes in the next frame, with the wear it left: a temper keeps the share of wear the piece
+had (`madeWorn`), so that rise is no mend.
+
 | Line | When |
 | --- | --- |
 | `gains: <id> <mode> paid N: <rules>` | A frame in which a rule spoke. |
+| `gains: <id> prover failed: <why>` | A prover threw: the thing is judged as before. |
+| `gains: <id> <mode> pieces: made <why>` | A made word refused: `forged`, `foreign`, `unlike`, `stale` or `spent`. |
 
 ## Pieces
 
@@ -1342,9 +1466,9 @@ port's patches, the mods', the questlines' and the starts', with the questlines'
 each `Item` line with the game's own `Item`, so the same code mints on both sides.
 
 **Gold.** Quest gold is the gain kind `quest` with the item's key. The home pays it out of the take
-(`questGoldLeft`, in `claimsWorked`): what was minted and `QUEST_GOLD_FACTOR` over it, the questlines' best
-outcome, across every claim of that item. A quest's settling claims its gold as a whole (`*`), paid only out of
-an item it began to pay. Gold with no key, or no take, is paid nothing. Both ways gold reaches the purse name the
+(`questGoldLeft`, in `claimsWorked`): what was minted, across every claim of that item (`QUEST_GOLD_FACTOR` is 1).
+A questline outcome's gold over the mint is the page's word, and is not paid. A quest's settling claims its gold as
+a whole (`*`), paid only out of what is left of an item it began to pay. Gold with no key, or no take, is paid nothing. Both ways gold reaches the purse name the
 key: `get item` (`questGold`) and the reward's pile (`coinTaken`, `src/systems/item/itemTransfer.js`).
 
 **Pieces.** A piece that carries a quest's key arrives as kind `quest` (`src/systems/packWatch.js`). It is proved
@@ -1361,8 +1485,14 @@ roll of a script is taken once. A script taken again ends its old take. A book h
 **Quests from before.** The first time a home makes the book ready it takes in the quests the save holds as they
 stand (`questsAdopted`, roll `QUEST_OLD`): each gold item not yet paid and each piece.
 
-**What is not the home's yet.** That a quest's steps were done is the page's word: a take pays whenever its page
-claims it. The questor's faction, the faction's power and the region's prices are the page's word, within the
+**The steps.** A take pays its gold and proves its pieces once the server saw its steps (`questStepsSeen`). The
+judge's mint names the kinds of foe the script names (`foes`), and the take keeps them (`fo`). A take that names
+a foe waits until the game server tells a kill of one of its kinds after the take (`questKilled`, from `_events`):
+one kill is one take's. A take that names none waits `QUEST_STEPS_S` held seconds. Until then its gold answers
+`wait`, which the page asks again, and its piece waits. Under `log` it pays and counts `log-quest-steps`. A
+success's regard waits for the steps too.
+
+**What is not the home's yet.** Which steps of a foe-less quest were done is the page's word. The questor's faction, the faction's power and the region's prices are the page's word, within the
 game's bounds. A questline's ending gear, standing and legal reputation are the page's.
 
 | Line | When |
@@ -1468,6 +1598,24 @@ its end (`standing`, the home's own ask), and a donation's favour is rolled on t
 lines, a questline's outcome, a hall writ's credit and a raid's reward still move only on the page, so the group
 stays off.
 
+**The law held.** Under `law:server` the legal standing (`legalRep`) is the server's. The home keeps a law book on
+the held clock (`lb`, `src/net/realm/lawBook.js`, `server/src/homeLaw.js`): the crime the server saw, with the town
+seat it was done at. A graver crime takes a lighter one's place. A theft the stock caught is the home's own sight. A
+townsperson's pocket that failed, a blow on a watchman the game server holds and his death are the game server's
+`crime` events (`game-server/src/seatCrimes.js`). A crime clears at a release, on a journey, and when the character
+sits down in another place. A crime on the road is none.
+
+**The court held.** The court is two judged money acts (`src/systems/courtActs.js`). `arrest` charges the crime kept,
+or a Criminal Conspiracy for a name below -10, and rolls the court and a guild's rescue on the home's seed. The trial
+is kept in the book. `plea` rolls the plea on the held skills and standing, takes the fine from the home's purse, and
+puts the days and the release's four hours on the held clock. Every exit but an execution refills the live seat (the
+judge's gift `fill`, `game-server/src/judgedGifts.js` `judgedFill`). The page's courtroom asks both and shows the
+answer (`src/scenes/courtHeld.js`). A refusal ends the trial with nothing done, and the page's crime with it.
+
+**What the law held leaves.** A crime only the page sees (a townsperson struck, a door forced, trespass) is not tried.
+Penance, a pardon, the street fine, quests, raids, contracts and the drift still move the standing only on the page,
+so the group stays off.
+
 ## The switches
 
 - The game server: `GS_GRANT_KEY` signs, `GS_GRANT_AUDIENCE` names the environment, and `GS_HOME_URL` is the relay's
@@ -1494,10 +1642,14 @@ stays off.
   page's report answered. `test/server/homeskills.test.js`, `test/server/homerenown.test.js` and
   `test/tooling/playtour_skills.test.js` - a fighter's, a ranger's and a mage's own skill from the server.
 - `server/src/homeActs.js` - the home's ask of the judge, and its gate of acts a minute.
+- `server/src/homeLaw.js`, `src/net/realm/lawBook.js` - the law book; `src/systems/courtActs.js` - the court's acts;
+  `game-server/src/seatCrimes.js` - the crimes the game server sees; `src/scenes/courtHeld.js` - the page's courtroom.
+  `test/server/homecourt.test.js`, `test/scenes/courtheld.test.js`, `test/tooling/playtour_court.test.js`.
 - `src/net/realm/birthMakeup.js` - a newborn's makeup and bank at its first save, which the first save's law asks.
 - `src/systems/bankActs.js` - the bank's and the ship's act rules. `server/src/homeSeats.js` - the seats and falls the
   relay tells a home. `src/net/realm/homeChange.js` - gold as coin and paper (`countGold`, `placeChange`).
 - `test/server/charhome_changes.test.js` - the home's gold changes, money acts by id and the seat check.
+- `test/server/homecrafts.test.js` - the crafts as acts under `claims` `on`: each honest craft kept, each cheat refused, and the windows asking the realm.
   `test/systems/bankacts.test.js` - each bank kind through the judge with no `location`, the cap, the due date, the
   garnish and the call-in. Mutants: `tools/mutants/homechanges.json`, `tools/mutants/bankacts.json`.
 - `src/systems/serviceActs.js` - the summoning's, the donation's and the room's rules. `src/net/realm/rewardBook.js` -
@@ -1734,6 +1886,9 @@ stays off.
   save while the gate is shut, so none is lost.
 - **A quest's lesson stays free.** It is the session's free twin: it asks no hall, pays nothing and has no training
   cap, so a page may ask one each twelve held hours.
+- **Under `skills:server` a lesson is refused** before the judge (`lessonUnowed`, answered `lesson`). Only a quest's
+  word owes one, and the server judges no quest's end yet, so its uses would be the page's own. No quest the game
+  ships names `train pc`, so no honest page asks one.
 - **A loan falls due on the held clock**, 518,400 held minutes after it is taken. DFU counts a year on the sky's clock,
   which a journey or a sentence moves on the page's word.
 - **A ship is bought or sold from any seat in a town or a building.** The home does not match the seat to a port:

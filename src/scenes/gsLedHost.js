@@ -188,6 +188,12 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
   const door = {
     /** Whether the server holds this foe: its blows, and the blows on it, are the server's to roll. */
     held: (f) => live && f?._gs != null && held.get(f._gs) === f,
+    /** The held foe whose brain is `ai`, or null: its first meeting with the player is the server's roll (systems/tongueDoor.js). */
+    ofAi(ai) {
+      if (!live || !ai) return null;
+      for (const f of held.values()) if (f.ai === ai && !f.dead) return f;
+      return null;
+    },
     /** Whether a world event's foe of mine is kept from dying here until the server holds it (gsEventTag.js). */
     eventKept: (f) => eventHoldKept(f, here() && ledEligible(f) && !door.held(f) && !waits.has(f), now()),
     /** An own foe of `pool` just stood: the server is asked to hold it. Answers whether it was asked. */

@@ -40,7 +40,7 @@ import { survivalOn } from '../systems/survival/switch.js';   // AUDIT SURV-TIER
 import {
   TENT_MODEL, FIRE_FLAT, FIRE_LIGHT_RANGE, CAMP_REACH, CAMP_KIND, CAMP_TEXT, CAMPS_PER_OWNER,
   placeCampItem, packCamp, stokeFire, canStoke, fireLit, campExpired, tentNear as tentInReach, tentPos, nearestFire, campInfoText, campMenu, campSpot, campDecision,
-  cookables, cookFood, hasSkillet, campWire, mergeOwnerCamps, BY_FIRE_REACH, FIRE_MINUTES, spendCampNight,
+  cookables, cookFood, hasSkillet, campWire, mergeOwnerCamps, BY_FIRE_REACH, FIRE_MINUTES, spendCampNight, COOK_MINUTES, SKILLET_COOK_MINUTES,
   strikeCamp,   // FIELD BUGS 2026-10-04d CAMP-CAP: a placing at the cap strikes the oldest
   campWorn,
   validDeck, deckYaw, TENT_BEHIND,
@@ -50,7 +50,9 @@ import { isBedroll, isEmberJar, isFirewood, spendCharge, REST_ITEM_TEXT, FIREWOO
 import { REST_KIND } from '../systems/survival/rest.js';   // AUDIT SURV-TIERS (the third pass): a camp's rest tends its tent's fire
 import { hearthNear, hearthAabb } from '../systems/survival/hearth.js';   // HEARTH1: the world's own fires answer the same question this pool does
 import { adoptLight } from '../render/lightId.js';   // LIGHT-ID: a camp's fire named by its camp
+import { mendTold } from '../systems/mendTold.js';   // a stick fed to a kit told to the home, so the kit's rise is its
 import { hasBag } from '../net/bagLaw.js';   // FB1020c BAG-COOK: the Materials Bag's raw food at the fire
+import { craftDoorPresses } from '../systems/item/craftDoor.js';   // where acts go through a home, the cooking is the realm's
 
 /** The light hangs this far over the flame's base. */
 export const FIRE_LIGHT_UP = 0.6;
@@ -348,6 +350,7 @@ export function createCamps({
     }
     if (packed) {
       packed.currentCondition = Math.min(capOf(packed), (packed.currentCondition ?? 0) + FIREWOOD_NIGHTS);
+      mendTold(item, [packed]);
       take();
       say(REST_ITEM_TEXT.firewoodFed(packed.currentCondition));
       return true;
@@ -642,6 +645,16 @@ export function createCamps({
       items: raw.map(([it]) => ((it.stackCount ?? 1) > 1 ? `${it.name} (${it.stackCount})` : it.name)),
       onPick: (i) => {
         const [it, from] = raw[i];
+        const realm = craftDoorPresses({ payer: () => entity, cook: null });
+        if (realm.cook) {
+          const minutes = hasSkillet(items) ? SKILLET_COOK_MINUTES : COOK_MINUTES;
+          const rawName = it.name;
+          realm.cook(it, from === items ? 'i' : 'b').then((/** @type {any} */ out) => {
+            say(out.ok ? CAMP_TEXT.cooked(rawName) : out.text);
+            if (out.ok) advanceMinutes?.(minutes);
+          });
+          return;
+        }
         const r = cookFood(it, from, { skillet: hasSkillet(items), into: items });
         if (!r) return;
         say(r.text);

@@ -144,7 +144,8 @@ test('piece book: what is accepted reaches the save, and what leaves with no wor
   const next = saveOf([sword(U(5)), arrows(50)]);
   const s = packSettled(next, held, book, { on: true, mint });
   assert.deepEqual([s.said, s.dropped, next.items.length], [{}, [], 2], 'the accepted piece and the risen stack stand');
-  assert.deepEqual(s.book, { aw: [[U(1), printOf(sword())]] }, 'the piece that left is gone, and the arrivals are in the save now');
+  // the arrows the watching let in stay marked as the page's word (handOverLaw.js)
+  assert.deepEqual(s.book, { aw: [[U(1), printOf(sword())]], uc: { [stackKeyOf(arrows(1))]: 30 } }, 'the piece that left is gone, and the arrivals are in the save now');
   // arrows spent give no room to rise again
   const later = saveOf([sword(U(5)), arrows(10)]);
   const fell = packSettled(later, next, s.book, { on: true, mint });
@@ -158,7 +159,8 @@ test('piece book: what is accepted reaches the save, and what leaves with no wor
   // counted and kept where the home only watches
   const watched = structuredClone(back);
   const log = packSettled(watched, later, fell.book, { on: false, mint });
-  assert.deepEqual([log.said, watched.items.length, log.book], [{ gone: 1, stack: 1 }, 3, null]);
+  // and marked as the page's word: the piece, and the arrows past the home's count with the ten marked before
+  assert.deepEqual([log.said, watched.items.length, log.book], [{ gone: 1, stack: 1 }, 3, { un: [U(1)], uc: { [K]: 50 } }]);
   // room the home gave and the save has not used yet stands: a grant taken after the save was made
   const granted = packSettled(saveOf([arrows(20)]), saveOf([arrows(20)]), { sk: { [K]: 15 } }, { on: true, mint });
   assert.deepEqual(granted.book, { sk: { [K]: 15 } });

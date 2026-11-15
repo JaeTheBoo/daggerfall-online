@@ -5,8 +5,9 @@
 //   tk  a question in a tone: `m` the person, `c` the conversation's number, `o` the tone (0 polite, 2 blunt)
 //   pl  a Not Guilty plea: `c` the court's number, `o` 0 debate (Etiquette) or 2 lie (Streetwise)
 //   dr  a front door's lock opened: `m` the door, `sn` the picks that snapped on it
+//   tg  a held foe met the player first (only its page sees it detect): `i` the foe (`xs` a rest's), `q` its answer
 
-export const DEED_KINDS = Object.freeze(['pp', 'tk', 'pl', 'dr']);
+export const DEED_KINDS = Object.freeze(['pp', 'tk', 'pl', 'dr', 'tg']);
 /** The tones a question or a plea counts a skill in: 0 polite or debate (Etiquette), 2 blunt or lie (Streetwise). */
 export const DEED_TONES = Object.freeze([0, 2]);
 /** The longest mark a page may name: a person's, a door's. */
@@ -30,6 +31,10 @@ export function readGsDeed(frame) {
   if (!count(q)) return null;
   const mark = frame.m === undefined ? undefined : typeof frame.m === 'string' && MARK.test(frame.m) ? frame.m : null;
   if (mark === null) return null;
+  if (frame.k === 'tg') {
+    if (!count(frame.i) || !(frame.xs === undefined || frame.xs === 1)) return null;
+    return { k: 'tg', q, i: frame.i, xs: frame.xs === 1 };
+  }
   if (frame.k === 'pp') {
     if (frame.i !== undefined) {
       if (!count(frame.i) || (frame.xs !== undefined && frame.xs !== 1)) return null;
@@ -58,6 +63,22 @@ export function readGsDeedAnswer(frame) {
   if (frame.no !== undefined && frame.no !== 1) return null;
   const g = frame.g === undefined ? 0 : frame.g;
   return count(g) && g <= 6 ? { q: frame.q, ok: frame.ok === 1, g, no: frame.no === 1 } : null;
+}
+
+/** The skill slots a tongue's answer may name (skills.js SKILL_COUNT, pinned by test). */
+export const DEED_SKILL_SLOTS = 35;
+
+/**
+ * The server's answer to a held foe's meeting (`tg`), as the page takes it: `ok` 1 the foe was talked down, `s` the
+ * language skill it was rolled in, `no` 1 for no roll at all (a foe met before, one with no tongue, out of sight), or
+ * null for anything malformed. @param {any} frame
+ * @returns {{ q: number, ok: boolean, s: number, no: boolean } | null}
+ */
+export function readGsTongueAnswer(frame) {
+  if (!frame || frame.t !== 'deed' || frame.k !== 'tg' || !count(frame.q)) return null;
+  if ((frame.ok !== 0 && frame.ok !== 1) || (frame.no !== undefined && frame.no !== 1)) return null;
+  if (frame.no === 1) return { q: frame.q, ok: false, s: -1, no: true };
+  return count(frame.s) && frame.s < DEED_SKILL_SLOTS ? { q: frame.q, ok: frame.ok === 1, s: frame.s, no: false } : null;
 }
 
 /** A mark a page names in a frame: `s` held to the frame's law, or null when nothing of it is lawful. @param {unknown} s */

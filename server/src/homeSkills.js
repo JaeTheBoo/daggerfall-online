@@ -82,6 +82,13 @@ export const serviceUses = (k, a) => (skillsAllHeld() && (k === 'repair' || k ==
  *  judge priced while every slot is held. @param {string} k */
 export const yardUses = (k) => (skillsAllHeld() && (k === 'shipyardBuy' || k === 'shipyardSell') ? { [SKILLS.Mercantile]: 1 } : {});
 
+/**
+ * Whether act `k` is a quest's lesson asked under `modes` that hold every slot: refused, since a lesson is owed only
+ * by a quest's word and the server judges no quest's end, so its uses would be the page's own.
+ * @param {Record<string, string>} modes the home's modes now (characterHome.js ownModesNow) @param {string} k
+ */
+export const lessonUnowed = (modes, k) => skillsHeldBy(modes) && k === 'lesson';
+
 /** The realism kit's bandage as a pack frame's offer names its stack kind (rriKits.js useBandage). */
 export const BANDAGE_KEY = stackKeyOf({ group: 'UselessItems2', templateIndex: BANDAGE_TEMPLATE });
 
@@ -131,15 +138,19 @@ const ridOf = () => [...crypto.getRandomValues(new Uint8Array(8))].map((x) => x.
 /**
  * The levels of the foes the game server credited the character held with killing, told to the vault while every
  * skill slot is the server's: its Renown is then the server's too (server-account/src/renownServed.js). Each telling
- * keeps its own id, so one the vault took whose answer was lost is not credited again. One telling at a time.
+ * keeps its own id, so one the vault took whose answer was lost is not credited again. One telling at a time. Each
+ * kill names the party it paid for (`parties`, killRenown.js), a kill the seat fought but did not fell among them.
  * @param {(path: string, body: unknown) => Promise<any>} ask the home's vaultAsk @param {any} h the character held
- * @param {number[]} levels
+ * @param {number[]} levels @param {number[]} [parties] one for each level, 1 for a kill alone
  */
-export function renownKills(ask, h, levels) {
+export function renownKills(ask, h, levels, parties = []) {
   if (!skillsAllHeld() || !h?.id || !h.lease) return;
-  const owed = killsOwed.get(h) ?? { q: /** @type {{ l: number[], rid: string }[]} */ ([]), busy: false };
+  const owed = killsOwed.get(h) ?? { q: /** @type {{ l: number[], p?: number[], rid: string }[]} */ ([]), busy: false };
   killsOwed.set(h, owed);
-  if (levels.length) owed.q.push({ l: levels.slice(0, VAULT_RENOWN_KILLS_MAX), rid: ridOf() });
+  for (let at = 0; at < levels.length; at += VAULT_RENOWN_KILLS_MAX) {
+    const p = levels.slice(at, at + VAULT_RENOWN_KILLS_MAX).map((_, j) => parties[at + j] ?? 1);
+    owed.q.push({ l: levels.slice(at, at + VAULT_RENOWN_KILLS_MAX), ...(p.some((n) => n > 1) ? { p } : {}), rid: ridOf() });
+  }
   if (owed.q.length > KILLS_OWED_MAX) owed.q.splice(0, owed.q.length - KILLS_OWED_MAX);
   if (owed.busy || !owed.q.length) return;
   owed.busy = true;
