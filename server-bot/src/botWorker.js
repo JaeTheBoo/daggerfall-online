@@ -17,7 +17,9 @@ import { corsFor, fail, json } from './botHttp.js';
 import { INTERACTION_PATH, interactionRoute } from './botInteractions.js';
 import { panelRoute } from './botPanel.js';
 import { createRest } from './botRest.js';
-import { sweep } from './botStore.js';
+import { readSnapshot, sweep } from './botStore.js';
+import { createConfigCache } from './botKit.js';
+import { SERVER_MODULES } from './botRegistry.js';
 
 /** Moves on every change to what the Worker answers, so the deploy can tell the new code is live. */
 export const BOT_VERSION = 'bot1';
@@ -29,6 +31,34 @@ function restOf(env) {
   const token = String(env.DISCORD_BOT_TOKEN ?? '');
   if (!restCache || restCache.token !== token) restCache = { token, rest: createRest({ token }) };
   return restCache.rest;
+}
+
+/** A Worker isolate cannot hear the panel's saves, so it trusts a module's settings this long. */
+export const WORKER_CONFIG_TTL_MS = 30_000;
+/** @type {WeakMap<object, ReturnType<typeof createConfigCache>>} */
+const configCaches = new WeakMap();
+
+/**
+ * The context a module runs in on the Worker: interactions, the clock and the panel's acts.
+ * @param {any} env @param {{ waitUntil: (p: Promise<any>) => void }} exec @param {() => number} now
+ * @returns {import('./botKit.js').BotCtx}
+ */
+export function workerCtx(env, exec, now) {
+  let configs = configCaches.get(env.BOT_DB);
+  if (!configs && env.BOT_DB) {
+    configs = createConfigCache(env.BOT_DB, now, WORKER_CONFIG_TTL_MS);
+    configCaches.set(env.BOT_DB, configs);
+  }
+  return {
+    env,
+    db: env.BOT_DB,
+    rest: restOf(env),
+    now,
+    log: (line) => console.warn(line),
+    config: async (guildId, moduleId) => (configs ? configs.get(guildId, moduleId) : null),
+    snapshot: (guildId) => readSnapshot(env.BOT_DB, guildId),
+    later: (work) => exec.waitUntil(work.catch((e) => console.warn(`[bot] later work failed: ${e?.message ?? e}`))),
+  };
 }
 
 /** @param {any} env @param {string} path @param {any} [init] */
@@ -48,7 +78,8 @@ export async function handle(request, env, exec, over = {}) {
   const cors = corsFor(env, request);
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
   if (url.pathname === '/health') return json({ ok: true, version: BOT_VERSION });
-  if (url.pathname === INTERACTION_PATH) return interactionRoute({ env, nowS }, request);
+  const ctx = workerCtx(env, exec, () => over.nowMs ?? Date.now());
+  if (url.pathname === INTERACTION_PATH) return interactionRoute({ ...ctx, nowS }, request);
   if (!env.BOT_DB) return fail('no-database', 503, cors);
 
   const auth = {
@@ -74,6 +105,7 @@ export async function handle(request, env, exec, over = {}) {
       nowMs,
       cors,
       gateway: (path, init) => askGateway(env, path, init),
+      bot: ctx,
     },
     request,
     url,
@@ -81,10 +113,26 @@ export async function handle(request, env, exec, over = {}) {
   return panel ?? fail('route', 404, cors);
 }
 
-/** The minute's clock: the Gateway made sure of, and once an hour the database swept. @param {any} env @param {number} nowMs */
-export async function tick(env, nowMs) {
+/**
+ * The minute's clock: the Gateway made sure of, each module's minute run, and once an hour the database swept. A
+ * module's job that throws is logged and stops no other.
+ * @param {any} env @param {number} nowMs @param {{ waitUntil: (p: Promise<any>) => void }} [exec]
+ */
+export async function tick(env, nowMs, exec = { waitUntil: () => {} }) {
   await askGateway(env, '/ensure').catch((e) => console.warn(`[bot] the Gateway did not answer: ${e?.message ?? e}`));
+  if (env.BOT_DB) {
+    const ctx = workerCtx(env, exec, () => nowMs);
+    for (const mod of SERVER_MODULES) {
+      if (!mod.minute) continue;
+      try {
+        await mod.minute(ctx);
+      } catch (e) {
+        console.warn(`[bot] ${mod.id}'s minute failed: ${/** @type {any} */ (e)?.message ?? e}`);
+      }
+    }
+  }
   if (env.BOT_DB && new Date(nowMs).getUTCMinutes() === 17) {
+    await askGateway(env, '/sweep').catch(() => null);
     await sweep(env.BOT_DB, Math.floor(nowMs / 1000), {
       stateS: STATE_TTL_S,
       ticketS: TICKET_TTL_S,
@@ -100,5 +148,6 @@ export default {
   /** @param {Request} request @param {any} env @param {any} exec */
   fetch: (request, env, exec) => handle(request, env, exec),
   /** @param {any} controller @param {any} env @param {any} exec */
-  scheduled: (controller, env, exec) => exec.waitUntil(tick(env, Number(controller?.scheduledTime) || Date.now())),
+  scheduled: (controller, env, exec) =>
+    exec.waitUntil(tick(env, Number(controller?.scheduledTime) || Date.now(), exec)),
 };

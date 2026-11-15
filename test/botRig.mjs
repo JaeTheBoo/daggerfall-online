@@ -185,3 +185,159 @@ export function exec() {
   const later = [];
   return { later, waitUntil: (p) => later.push(p), settle: () => Promise.all(later) };
 }
+
+export const BOT_ID = '900000000000000098';
+export const ADMIN_ROLE = '900000000000000021';
+export const BOT_ROLE = '900000000000000022';
+export const TARGET = '900000000000000012';
+export const LOG_CHANNEL = '900000000000000031';
+export const TEXT_CHANNEL = '900000000000000030';
+
+/** A server with an owner, an admin role above the bot's, a moderator role below it, and a plain member. */
+export const guildWithRanks = () =>
+  guildCreate({
+    roles: [
+      { id: GUILD, name: '@everyone', color: 0, position: 0, permissions: String(1 << 10), managed: false },
+      { id: MOD_ROLE, name: 'Moderators', color: 0, position: 2, permissions: String((1n << 40n) | (1n << 13n) | (1n << 1n)), managed: false },
+      { id: BOT_ROLE, name: 'DFO Bot', color: 0, position: 4, permissions: String(1n << 3n), managed: true },
+      { id: ADMIN_ROLE, name: 'Admins', color: 0, position: 5, permissions: String(1n << 3n), managed: false },
+    ],
+  });
+
+/**
+ * A Discord that keeps state: members, bans, time-outs, direct messages, posts, channel overwrites and messages. Tests
+ * read what happened from it, not which calls were made.
+ */
+export function guildDiscord() {
+  const state = {
+    members: new Map([
+      [OWNER, { roles: [] }],
+      [MOD, { roles: [MOD_ROLE] }],
+      [MEMBER, { roles: [] }],
+      [TARGET, { roles: [] }],
+      [BOT_ID, { roles: [BOT_ROLE] }],
+    ]),
+    bans: new Map(),
+    timeouts: new Map(),
+    dms: [],
+    posts: [],
+    edits: [],
+    channels: new Map([[TEXT_CHANNEL, { id: TEXT_CHANNEL, permission_overwrites: [{ id: GUILD, type: 0, allow: String(1 << 6), deny: '0' }], rate_limit_per_user: 0 }]]),
+    messages: new Map(),
+    deleted: [],
+    calls: [],
+  };
+  const ok = (json, status = 200) => new Response(json === undefined ? null : JSON.stringify(json), { status, headers: { 'content-type': 'application/json' } });
+  const gone = (code) => ok({ code, message: 'Unknown' }, 404);
+  const routes = [
+    ['GET', /^\/users\/@me$/, () => ok({ id: BOT_ID, username: 'DFO Bot' })],
+    ['GET', /^\/users\/(\d+)$/, (m) => ok({ id: m[1], username: `user${m[1].slice(-2)}` })],
+    ['GET', /^\/guilds\/\d+\/members\/(\d+)$/, (m) => (state.members.has(m[1]) ? ok({ user: { id: m[1] }, roles: state.members.get(m[1]).roles }) : gone(10007))],
+    ['PATCH', /^\/guilds\/\d+\/members\/(\d+)$/, (m, body) => {
+      if (!state.members.has(m[1])) return gone(10007);
+      if ('communication_disabled_until' in body) state.timeouts.set(m[1], body.communication_disabled_until);
+      if (Array.isArray(body.roles)) state.members.get(m[1]).roles = body.roles;
+      return ok({});
+    }],
+    ['PUT', /^\/guilds\/\d+\/members\/(\d+)\/roles\/(\d+)$/, (m) => {
+      const member = state.members.get(m[1]);
+      if (!member) return gone(10007);
+      if (!member.roles.includes(m[2])) member.roles.push(m[2]);
+      return ok(undefined, 204);
+    }],
+    ['DELETE', /^\/guilds\/\d+\/members\/(\d+)\/roles\/(\d+)$/, (m) => {
+      const member = state.members.get(m[1]);
+      if (!member) return gone(10007);
+      member.roles = member.roles.filter((role) => role !== m[2]);
+      return ok(undefined, 204);
+    }],
+    ['DELETE', /^\/guilds\/\d+\/members\/(\d+)$/, (m) => (state.members.delete(m[1]) ? ok(undefined, 204) : gone(10007))],
+    ['PUT', /^\/guilds\/\d+\/bans\/(\d+)$/, (m, body) => {
+      state.bans.set(m[1], body);
+      state.members.delete(m[1]);
+      return ok(undefined, 204);
+    }],
+    ['DELETE', /^\/guilds\/\d+\/bans\/(\d+)$/, (m) => (state.bans.delete(m[1]) ? ok(undefined, 204) : gone(10026))],
+    ['GET', /^\/guilds\/\d+\/bans$/, () => ok([...state.bans.keys()].map((id) => ({ user: { id, username: `user${id.slice(-2)}` }, reason: 'r' })))],
+    ['POST', /^\/users\/@me\/channels$/, (m, body) => ok({ id: `dm${body.recipient_id}` })],
+    ['POST', /^\/channels\/([\w]+)\/messages$/, (m, body) => {
+      const message = { id: String(9_000_000 + state.posts.length), channel: m[1], ...body };
+      if (m[1].startsWith('dm')) state.dms.push({ to: m[1].slice(2), ...body });
+      else state.posts.push(message);
+      return ok(message);
+    }],
+    ['PATCH', /^\/channels\/(\d+)\/messages\/(\d+)$/, (m, body) => {
+      state.edits.push({ channel: m[1], id: m[2], ...body });
+      return ok({ id: m[2], ...body });
+    }],
+    ['PATCH', /^\/webhooks\/\d+\/[^/]+\/messages\/@original$/, (m, body) => {
+      state.edits.push({ original: true, ...body });
+      return ok({});
+    }],
+    ['GET', /^\/channels\/(\d+)$/, (m) => (state.channels.has(m[1]) ? ok(state.channels.get(m[1])) : gone(10003))],
+    ['PATCH', /^\/channels\/(\d+)$/, (m, body) => {
+      const channel = state.channels.get(m[1]);
+      if (!channel) return gone(10003);
+      Object.assign(channel, body);
+      return ok(channel);
+    }],
+    ['PUT', /^\/channels\/(\d+)\/permissions\/(\d+)$/, (m, body) => {
+      const channel = state.channels.get(m[1]);
+      channel.permission_overwrites = [...channel.permission_overwrites.filter((o) => o.id !== m[2]), { id: m[2], ...body }];
+      return ok(undefined, 204);
+    }],
+    ['GET', /^\/channels\/(\d+)\/messages$/, (m) => ok(state.messages.get(m[1]) ?? [])],
+    ['POST', /^\/channels\/(\d+)\/messages\/bulk-delete$/, (m, body) => {
+      state.deleted.push(...body.messages);
+      return ok(undefined, 204);
+    }],
+    ['DELETE', /^\/channels\/(\d+)\/messages\/(\d+)$/, (m) => {
+      state.deleted.push(m[2]);
+      return ok(undefined, 204);
+    }],
+  ];
+  const fetchFn = async (url, init = {}) => {
+    const u = new URL(url);
+    const method = (init.method ?? 'GET').toUpperCase();
+    const path = u.pathname.replace(/^\/api\/v10/, '');
+    const body = typeof init.body === 'string' && init.body ? JSON.parse(init.body) : {};
+    const headers = Object.fromEntries(Object.entries(init.headers ?? {}).map(([k, v]) => [k.toLowerCase(), v]));
+    state.calls.push({ method, path, body, headers, query: u.search });
+    for (const [verb, pattern, handler] of state.extra ?? []) {
+      const m = verb === method && pattern.exec(path);
+      if (m) return handler(m, body, u);
+    }
+    for (const [verb, pattern, handler] of routes) {
+      const m = verb === method && pattern.exec(path);
+      if (m) return handler(m, body, u);
+    }
+    return ok({ message: `no fake route for ${method} ${path}`, code: 0 }, 404);
+  };
+  return { state, fetchFn };
+}
+
+/** The Durable Object's SQL handle over node:sqlite. */
+export function fakeSql() {
+  const db = new DatabaseSync(':memory:');
+  return {
+    exec(query, ...bindings) {
+      const stmt = db.prepare(query);
+      const rows = /^\s*(SELECT|WITH)\b/i.test(query) ? stmt.all(...bindings) : (stmt.run(...bindings), []);
+      return { toArray: () => rows };
+    },
+  };
+}
+
+/** A slash command or a press, as Discord sends it, from `userId` holding `perms` and `roles`. */
+export function interactionFrom(userId, { perms = '0', roles = [], name = '', options = [], customId = '', resolved = {}, type = 2, channelId = TEXT_CHANNEL } = {}) {
+  return {
+    type,
+    id: '900000000000009999',
+    application_id: APP_ID,
+    token: 'interaction-token',
+    guild_id: GUILD,
+    channel_id: channelId,
+    member: { user: { id: userId, username: `user${userId.slice(-2)}` }, roles, permissions: String(perms) },
+    data: type === 2 ? { name, options, resolved } : { custom_id: customId, component_type: 2 },
+  };
+}

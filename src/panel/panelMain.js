@@ -5,6 +5,7 @@
 import { BOT_MODULES, moduleOf } from '../bot/botModules.js';
 import { createPanelApi } from './panelApi.js';
 import { bindForm, element } from './panelForm.js';
+import { moduleParts } from './panelParts.js';
 
 /** The words for a sign-in that came back with an error. */
 const SIGN_IN_ERRORS = Object.freeze({
@@ -237,7 +238,7 @@ async function modulePage(guildId, moduleId) {
     if (result.ok) {
       rev = result.body.rev;
       form.mark([]);
-      status.textContent = 'Saved.';
+      status.textContent = result.body.note ? `Saved. ${result.body.note}` : 'Saved.';
     } else if (result.body?.error === 'invalid') {
       const left = form.mark(result.body.errors ?? []);
       status.textContent = left.length
@@ -248,6 +249,8 @@ async function modulePage(guildId, moduleId) {
     }
   });
   save.disabled = disabled;
+  const lists = { channels: overview.body.channels, roles: overview.body.roles };
+  const parts = moduleParts(api, guildId, mod, overview.body.level, lists);
   show([
     bar(),
     windowOf(mod.title, [
@@ -262,6 +265,8 @@ async function modulePage(guildId, moduleId) {
         saved.updatedAt ? `Last saved ${when(saved.updatedAt)}.` : 'Never saved: these are the defaults.',
       ]),
     ]),
+    ...(parts.actions.length ? [windowOf('Act', [element('div', { class: 'grid' }, parts.actions)])] : []),
+    ...(parts.views.length ? [windowOf('Records', parts.views)] : []),
   ]);
 }
 

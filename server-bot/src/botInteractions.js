@@ -7,14 +7,15 @@ import { BOT_COMMAND_NAMES, BOT_COMPONENT_PREFIX } from './botCommands.js';
 import { discordSigned } from './botCrypto.js';
 import { fail, json, readCapped } from './botHttp.js';
 import { panelUrl } from './botAuth.js';
+import { EPHEMERAL, REPLY, TYPE, privateReply } from './botKit.js';
+import { commandOwner, serverModule } from './botRegistry.js';
+import { moduleOf } from '../../src/bot/botModules.js';
+
+export { EPHEMERAL, REPLY, TYPE, privateReply };
 
 /** Discord's interactions are small; anything past this is not one. */
 export const INTERACTION_MAX = 32 * 1024;
 export const INTERACTION_PATH = '/v1/discord/interactions';
-
-export const TYPE = Object.freeze({ PING: 1, COMMAND: 2, COMPONENT: 3, AUTOCOMPLETE: 4, MODAL: 5 });
-export const REPLY = Object.freeze({ PONG: 1, MESSAGE: 4, DEFERRED: 5, UPDATE: 7 });
-export const EPHEMERAL = 1 << 6;
 
 /** Whether the bot answers this interaction itself. @param {any} i */
 export function ownedByBot(i) {
@@ -27,17 +28,8 @@ export function ownedByBot(i) {
 }
 
 /**
- * A private answer that pings no one.
- * @param {string} content @param {any[]} [components]
- */
-export const privateReply = (content, components = []) => ({
-  type: REPLY.MESSAGE,
-  data: { content, flags: EPHEMERAL, allowed_mentions: { parse: [] }, ...(components.length ? { components } : {}) },
-});
-
-/**
  * POST /v1/discord/interactions.
- * @param {{ env: any, nowS: number }} ctx @param {Request} request
+ * @param {import('./botKit.js').BotCtx & { nowS: number }} ctx @param {Request} request
  */
 export async function interactionRoute(ctx, request) {
   if (request.method !== 'POST') return fail('method', 405);
@@ -60,7 +52,7 @@ export async function interactionRoute(ctx, request) {
   return forward(ctx.env, bytes, /** @type {string} */ (sig), /** @type {string} */ (timestamp));
 }
 
-/** @param {{ env: any }} ctx @param {any} i */
+/** @param {import('./botKit.js').BotCtx} ctx @param {any} i */
 async function answer(ctx, i) {
   if (i.type === TYPE.COMMAND && i.data?.name === 'panel') {
     const panel = panelUrl(ctx.env);
@@ -70,6 +62,22 @@ async function answer(ctx, i) {
       { type: 1, components: [{ type: 2, style: 5, label: 'Open the panel', url: panel.toString() }] },
     ]);
   }
+  const guildId = String(i.guild_id ?? '');
+  const isCommand = i.type === TYPE.COMMAND || i.type === TYPE.AUTOCOMPLETE;
+  const words = isCommand
+    ? []
+    : String(i.data?.custom_id ?? '')
+        .slice(BOT_COMPONENT_PREFIX.length)
+        .split(':');
+  const mod = isCommand ? commandOwner(String(i.data?.name ?? '')) : serverModule(words[0] ?? '');
+  if (!mod || !/^\d{5,25}$/.test(guildId)) return privateReply('That is not something this bot knows yet.');
+  const found = await ctx.config(guildId, mod.id);
+  if (!found?.enabled) {
+    const title = moduleOf(mod.id)?.title ?? mod.id;
+    return privateReply(`${title} is off in this server. A manager can turn it on in the panel.`);
+  }
+  if (isCommand && mod.command) return mod.command(ctx, i, found.config);
+  if (!isCommand && mod.component) return mod.component(ctx, i, words.slice(1), found.config);
   return privateReply('That is not something this bot knows yet.');
 }
 

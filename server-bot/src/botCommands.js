@@ -4,6 +4,7 @@
 // service that answers them; the bot adds its own and forwards the game's.
 
 import { DISCORD_COMMANDS as GAME_COMMANDS } from '../../server-account/src/discordCommands.js';
+import { MODULE_COMMANDS } from './botRegistry.js';
 
 const MANAGE_MESSAGES = String(1 << 13);
 
@@ -18,7 +19,7 @@ export const PANEL_COMMAND = Object.freeze({
 });
 
 /** The bot's own commands. */
-export const BOT_COMMANDS = Object.freeze([PANEL_COMMAND]);
+export const BOT_COMMANDS = Object.freeze([PANEL_COMMAND, ...MODULE_COMMANDS]);
 
 /** The names the bot answers itself; every other command is the game's. */
 export const BOT_COMMAND_NAMES = new Set(BOT_COMMANDS.map((command) => command.name));

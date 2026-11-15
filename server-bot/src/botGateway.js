@@ -5,9 +5,13 @@
 import { GatewayCore } from './botGatewayCore.js';
 import { createDispatcher } from './botDispatch.js';
 import { createRest } from './botRest.js';
+import { createCache } from './botCache.js';
+import { moduleHandlers } from './botRegistry.js';
 
 /** The one instance's name. */
 export const GATEWAY_NAME = 'main';
+/** How long a message's words are kept for the edit and delete logs. */
+export const MESSAGE_KEEP_MS = 7 * 86_400_000;
 
 /** @param {string} url */
 async function openSocket(url) {
@@ -28,7 +32,24 @@ export class BotGateway {
     this.ctx = ctx;
     this.env = env;
     const rest = createRest({ token: env.DISCORD_BOT_TOKEN });
-    this.dispatcher = createDispatcher({ db: env.BOT_DB, now: () => Date.now() });
+    this.cache = createCache(ctx.storage.sql);
+    this.dispatcher = createDispatcher({ db: env.BOT_DB, now: () => Date.now(), cache: this.cache });
+    /** @type {import('./botKit.js').BotCtx} */
+    const botCtx = {
+      env,
+      db: env.BOT_DB,
+      rest,
+      now: () => Date.now(),
+      log: (line) => console.warn(line),
+      config: (guildId, moduleId) => this.dispatcher.config(guildId, moduleId),
+      snapshot: (guildId) => this.dispatcher.snapshot(guildId),
+      later: (work) => {
+        work.catch((e) => console.warn(`[bot] later work failed: ${e?.message ?? e}`));
+      },
+      cache: this.cache,
+      memory: new Map(),
+    };
+    this.dispatcher.use(moduleHandlers(botCtx));
     this.core = new GatewayCore({
       token: String(env.DISCORD_BOT_TOKEN ?? ''),
       storage: ctx.storage,
@@ -64,6 +85,9 @@ export class BotGateway {
       case '/stop':
         await this.core.stop();
         return reply(this.core.status);
+      case '/sweep':
+        this.cache.sweepMessages(Date.now() - MESSAGE_KEEP_MS);
+        return reply({ ok: true });
       case '/config': {
         const body = /** @type {any} */ (await request.json().catch(() => null));
         if (body?.guildId && body?.module) this.dispatcher.forget(String(body.guildId), String(body.module));

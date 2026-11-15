@@ -3,22 +3,22 @@
 // that server from Discord itself (their roles, the server's roles, the owners the deploy names, the panel's grants),
 // so taking a role away in Discord takes the panel away within a minute.
 
-import { atLeast, levelOf } from '../../src/bot/botAccessLaw.js';
+import { PERM, atLeast, basePermissions, levelOf } from '../../src/bot/botAccessLaw.js';
 import { validate } from '../../src/bot/botConfigLaw.js';
 import { BOT_MODULES, moduleOf } from '../../src/bot/botModules.js';
 import { logout, sessionOf } from './botAuth.js';
 import { bearer, fail, json, readJson } from './botHttp.js';
 import { audit, presentGuilds, readAudit, readConfig, readSnapshot, writeConfig } from './botStore.js';
+import { serverModule } from './botRegistry.js';
 
 /** How long a member's roles are trusted before Discord is asked again, ms. */
 export const MEMBER_TTL_MS = 60_000;
 
 /**
- * @typedef {import('./botRest.js').Rest} Rest
  * @typedef {import('./botAuth.js').PanelUser} PanelUser
  * @typedef {import('../../src/bot/botAccessLaw.js').Level} Level
- * @typedef {{ env: any, db: any, rest: Rest, nowS: number, nowMs: number, cors: Record<string, string>,
- *   gateway: (path: string, init?: any) => Promise<any> }} PanelCtx
+ * @typedef {{ env: any, db: any, rest: import('./botRest.js').Rest, nowS: number, nowMs: number,
+ *   cors: Record<string, string>, bot: import('./botKit.js').BotCtx, gateway: (path: string, init?: any) => Promise<any> }} PanelCtx
  */
 
 /** @type {Map<string, { roles: string[] | null, at: number }>} */
@@ -80,7 +80,9 @@ export async function panelRoute(ctx, request, url) {
   if (path === '/v1/panel/me' && request.method === 'GET') return me(ctx, user);
   if (path === '/v1/panel/gateway' && request.method === 'POST') return gatewayAct(ctx, request, user);
 
-  const match = /^\/v1\/panel\/g\/(\d{5,25})(?:\/(m\/([a-z0-9-]{1,32})|audit))?$/.exec(path);
+  const match = /^\/v1\/panel\/g\/(\d{5,25})(?:\/(m\/([a-z0-9-]{1,32})(?:\/([va])\/([a-z0-9-]{1,32}))?|audit))?$/.exec(
+    path,
+  );
   if (!match) return fail('route', 404, ctx.cors);
   const snap = await readSnapshot(ctx.db, match[1]);
   if (!snap || !snap.present) return fail('guild', 404, ctx.cors, 'The bot is not in that server.');
@@ -97,6 +99,10 @@ export async function panelRoute(ctx, request, url) {
     const mod = moduleOf(match[3]);
     if (!mod) return fail('module', 404, ctx.cors);
     if (!atLeast(level, mod.view)) return fail('level', 403, ctx.cors, 'Your level cannot see this module.');
+    if (match[4] === 'v' && request.method === 'GET') return moduleView(ctx, snap.guildId, mod, match[5], level, url);
+    if (match[4] === 'a' && request.method === 'POST')
+      return moduleAction(ctx, request, snap, mod, match[5], level, user);
+    if (match[4]) return fail('route', 404, ctx.cors);
     if (request.method === 'GET') {
       const config = await readConfig(ctx.db, snap.guildId, mod.id);
       return json({ module: mod.id, ...config, canEdit: atLeast(level, mod.edit) }, 200, ctx.cors);
@@ -192,7 +198,72 @@ async function saveModule(ctx, request, guildId, mod, level, user) {
     nowS: ctx.nowS,
   });
   await ctx.gateway('/config', { method: 'POST', body: JSON.stringify({ guildId, module: mod.id }) }).catch(() => null);
-  return json({ rev: saved.rev, config: checked.value, enabled }, 200, ctx.cors);
+  // A module that keeps something in Discord in step with its settings (AutoMod's rules) does it now and says how.
+  const server = serverModule(mod.id);
+  const note = server?.saved
+    ? await server.saved(ctx.bot, guildId, checked.value, enabled).catch(() => 'Discord was not updated.')
+    : '';
+  return json({ rev: saved.rev, config: checked.value, enabled, note }, 200, ctx.cors);
+}
+
+/**
+ * GET .../m/<module>/v/<view>: one of a module's tables.
+ * @param {PanelCtx} ctx @param {string} guildId @param {import('../../src/bot/botModules.js').BotModule} mod
+ * @param {string} viewId @param {Level} level @param {URL} url
+ */
+async function moduleView(ctx, guildId, mod, viewId, level, url) {
+  const spec = (mod.views ?? []).find((view) => view.id === viewId);
+  const read = serverModule(mod.id)?.views?.[viewId];
+  if (!spec || !read) return fail('view', 404, ctx.cors);
+  if (!atLeast(level, spec.level)) return fail('level', 403, ctx.cors, 'Your level cannot see this table.');
+  return json(await read(ctx.bot, guildId, url.searchParams), 200, ctx.cors);
+}
+
+/**
+ * POST .../m/<module>/a/<action>: one of a module's acts. Its input is checked against the shape the panel drew, and
+ * the person must hold both the level and the Discord permission the act names: a panel grant never adds a permission.
+ * @param {PanelCtx} ctx @param {Request} request @param {import('./botStore.js').Snapshot} snap
+ * @param {import('../../src/bot/botModules.js').BotModule} mod @param {string} actionId @param {Level} level
+ * @param {PanelUser} user
+ */
+async function moduleAction(ctx, request, snap, mod, actionId, level, user) {
+  const spec = (mod.actions ?? []).find((action) => action.id === actionId);
+  const run = serverModule(mod.id)?.actions?.[actionId];
+  if (!spec || !run) return fail('action', 404, ctx.cors);
+  if (!atLeast(level, spec.level)) return fail('level', 403, ctx.cors, 'Your level cannot do this.');
+  const found = await readConfig(ctx.db, snap.guildId, mod.id);
+  if (!found?.enabled) return fail('module-off', 409, ctx.cors, `${mod.title} is off in this server.`);
+  const roles = await memberRoles(ctx, snap.guildId, user.id);
+  const owner = user.id === snap.ownerId || ownersOf(ctx.env).includes(user.id);
+  const perms = Array.isArray(roles)
+    ? basePermissions({ id: snap.guildId, owner_id: snap.ownerId, roles: snap.roles }, { user_id: user.id, roles })
+    : 0n;
+  const needed = spec.perm ? PERM[/** @type {keyof typeof PERM} */ (spec.perm)] : 0n;
+  if (!owner && needed && (perms & needed) !== needed) {
+    return fail('permission', 403, ctx.cors, 'You lack the Discord permission for this.');
+  }
+  const body = await readJson(request);
+  const checked = validate(spec.inputs, body?.input ?? {});
+  if (!checked.ok) return json({ error: 'invalid', errors: checked.errors }, 400, ctx.cors);
+  const actor = {
+    id: user.id,
+    name: user.globalName || user.username,
+    roles: Array.isArray(roles) ? roles : [],
+    perms,
+    owner,
+  };
+  const result = await run(ctx.bot, snap.guildId, checked.value, actor, found.config);
+  await audit(ctx.db, {
+    guildId: snap.guildId,
+    actorId: user.id,
+    actorName: actor.name,
+    source: 'panel',
+    action: `${mod.id}.${actionId}`,
+    target: String(checked.value.user ?? checked.value.caseNo ?? ''),
+    detail: { ok: result.ok, message: result.message },
+    nowS: ctx.nowS,
+  });
+  return json(result, result.ok ? 200 : 400, ctx.cors);
 }
 
 /** POST /v1/panel/gateway {action: 'restart' | 'stop'}: the bot's owners only. @param {PanelCtx} ctx @param {Request} request @param {PanelUser} user */

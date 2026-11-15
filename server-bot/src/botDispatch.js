@@ -1,17 +1,24 @@
 // @ts-check
 // What the bot does with each Gateway event. The snapshot of every server (its name, roles and channels) is kept
-// here, so the panel can offer channel and role pickers without asking Discord. Feature modules register their own
-// handlers by event name; one that throws is logged and never stops the others.
+// here, so the panel can offer channel and role pickers without asking Discord. So is the cache of what Discord does
+// not resend: before an update or a deletion reaches the modules, the event carries `previous`, the message, member
+// or voice seat as it was. Modules register handlers by event name; one that throws never stops the others.
 
-import { channelOf, readConfig, readSnapshot, roleOf, snapshotOfGuild, writeSnapshot } from './botStore.js';
+import { channelOf, readSnapshot, roleOf, snapshotOfGuild, writeSnapshot } from './botStore.js';
+import { createConfigCache } from './botKit.js';
 
+/** A member as the cache keeps it. @param {any} member */
+const memberOf = (member) => ({
+  nick: String(member.nick ?? ''),
+  roles: (Array.isArray(member.roles) ? member.roles : []).map(String),
+});
 /** Thread channel types: they come and go constantly and are never a setting's target. */
 const THREADS = new Set([10, 11, 12]);
 /** How long a module's settings are trusted without a save from the panel, ms. */
 export const CONFIG_TTL_MS = 5 * 60_000;
 
 /**
- * @typedef {{ db: any, now: () => number, log?: (line: string) => void }} DispatchDeps
+ * @typedef {{ db: any, now: () => number, log?: (line: string) => void, cache?: import('./botCache.js').Cache }} DispatchDeps
  * @typedef {(type: string, data: any) => Promise<void> | void} Handler
  */
 
@@ -21,8 +28,9 @@ export function createDispatcher(deps, handlers = {}) {
   /** @type {Map<string, import('./botStore.js').Snapshot>} */
   const snaps = new Map();
   const nowS = () => Math.floor(deps.now() / 1000);
-  /** @type {Map<string, { value: any, at: number }>} */
-  const configs = new Map();
+  const configs = createConfigCache(deps.db, deps.now, CONFIG_TTL_MS);
+  /** @type {Record<string, Handler[]>} */
+  const added = { ...handlers };
 
   // After an eviction the memory is empty and a resumed session sends no GUILD_CREATE, so the stored copy is the base.
   /** @param {string} id */
@@ -46,6 +54,14 @@ export function createDispatcher(deps, handlers = {}) {
     async GUILD_CREATE(data) {
       if (data?.unavailable) return;
       await save(snapshotOfGuild(data, nowS()));
+      const guildId = String(data.id);
+      for (const state of Array.isArray(data.voice_states) ? data.voice_states : []) {
+        if (state.channel_id)
+          deps.cache?.putVoice(guildId, String(state.user_id), String(state.channel_id), deps.now());
+      }
+      for (const member of Array.isArray(data.members) ? data.members : []) {
+        if (member.user?.id) deps.cache?.putMember(guildId, String(member.user.id), memberOf(member));
+      }
     },
     async GUILD_UPDATE(data) {
       const snap = await snapshotFor(String(data?.id));
@@ -97,16 +113,69 @@ export function createDispatcher(deps, handlers = {}) {
       await save(snap);
     },
     async GUILD_MEMBER_ADD(data) {
+      if (data?.user?.id) deps.cache?.putMember(String(data.guild_id), String(data.user.id), memberOf(data));
       const snap = await snapshotFor(String(data?.guild_id));
       if (!snap) return;
       snap.memberCount++;
       await save(snap);
     },
+    async GUILD_MEMBER_UPDATE(data) {
+      if (!data?.user?.id) return;
+      data.previous = deps.cache?.getMember(String(data.guild_id), String(data.user.id)) ?? null;
+      deps.cache?.putMember(String(data.guild_id), String(data.user.id), memberOf(data));
+    },
     async GUILD_MEMBER_REMOVE(data) {
+      if (data?.user?.id) {
+        data.previous = deps.cache?.getMember(String(data.guild_id), String(data.user.id)) ?? null;
+        deps.cache?.dropMember(String(data.guild_id), String(data.user.id));
+      }
       const snap = await snapshotFor(String(data?.guild_id));
       if (!snap) return;
       snap.memberCount = Math.max(0, snap.memberCount - 1);
       await save(snap);
+    },
+    async VOICE_STATE_UPDATE(data) {
+      if (!data?.guild_id || !data.user_id) return;
+      const guildId = String(data.guild_id);
+      const userId = String(data.user_id);
+      const before = deps.cache?.getVoice(guildId, userId) ?? null;
+      data.previous = before;
+      if (!data.channel_id) deps.cache?.dropVoice(guildId, userId);
+      else if (before?.channelId !== String(data.channel_id))
+        deps.cache?.putVoice(guildId, userId, String(data.channel_id), deps.now());
+    },
+    // A message's words are kept only where the logs module is on: chat is not stored where no one asked for it.
+    async MESSAGE_CREATE(data) {
+      if (!data?.guild_id || !deps.cache || data.webhook_id) return;
+      const logs = await configs.get(String(data.guild_id), 'logs');
+      if (!logs?.enabled) return;
+      deps.cache.putMessage({
+        id: String(data.id),
+        guildId: String(data.guild_id),
+        channelId: String(data.channel_id),
+        authorId: String(data.author?.id ?? ''),
+        author: String(data.author?.global_name || data.author?.username || ''),
+        content: String(data.content ?? ''),
+        files: (Array.isArray(data.attachments) ? data.attachments : []).map((file) =>
+          String(file.url ?? file.filename ?? ''),
+        ),
+        at: deps.now(),
+      });
+    },
+    async MESSAGE_UPDATE(data) {
+      if (!data?.id || !deps.cache) return;
+      data.previous = deps.cache.getMessage(String(data.id));
+      if (data.previous && typeof data.content === 'string') deps.cache.editMessage(String(data.id), data.content);
+    },
+    async MESSAGE_DELETE(data) {
+      if (!data?.id || !deps.cache) return;
+      data.previous = deps.cache.getMessage(String(data.id));
+      deps.cache.dropMessage(String(data.id));
+    },
+    async MESSAGE_DELETE_BULK(data) {
+      if (!Array.isArray(data?.ids) || !deps.cache) return;
+      data.previous = data.ids.map((/** @type {string} */ id) => deps.cache?.getMessage(String(id))).filter(Boolean);
+      for (const id of data.ids) deps.cache.dropMessage(String(id));
     },
   };
 
@@ -118,7 +187,7 @@ export function createDispatcher(deps, handlers = {}) {
       } catch (e) {
         log(`[bot] keeping the snapshot on ${type} failed: ${/** @type {any} */ (e)?.message ?? e}`);
       }
-      for (const handler of handlers[type] ?? []) {
+      for (const handler of added[type] ?? []) {
         try {
           await handler(type, data);
         } catch (e) {
@@ -131,16 +200,19 @@ export function createDispatcher(deps, handlers = {}) {
      * @param {string} guildId @param {string} moduleId
      */
     async config(guildId, moduleId) {
-      const key = `${guildId}:${moduleId}`;
-      const hit = configs.get(key);
-      if (hit && deps.now() - hit.at < CONFIG_TTL_MS) return hit.value;
-      const value = await readConfig(deps.db, guildId, moduleId);
-      configs.set(key, { value, at: deps.now() });
-      return value;
+      return configs.get(guildId, moduleId);
     },
     /** The panel saved a module: its next read comes from the database. @param {string} guildId @param {string} moduleId */
     forget(guildId, moduleId) {
-      configs.delete(`${guildId}:${moduleId}`);
+      configs.forget(guildId, moduleId);
+    },
+    /** A server's snapshot, from memory when the Gateway has it. @param {string} guildId */
+    snapshot(guildId) {
+      return snapshotFor(guildId);
+    },
+    /** Add handlers by event name, after the ones already there. @param {Record<string, Handler[]>} more */
+    use(more) {
+      for (const [type, list] of Object.entries(more)) added[type] = [...(added[type] ?? []), ...list];
     },
   };
 }

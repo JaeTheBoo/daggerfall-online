@@ -10,6 +10,7 @@
   <!-- The site's skin (tokens, faces, night sky and the stone-and-brass kit) is added by scripts/landingHtml.mjs. -->
   <style>
     * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
     html, body { margin: 0; min-height: 100dvh; }
     body {
       position: relative; color: var(--bone); background: var(--ink);
@@ -29,6 +30,9 @@
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
     .grid > div { border: 2px solid; padding: 14px; display: flex; flex-direction: column; gap: 4px; }
     .grid > div .plaque { margin-top: auto; align-self: flex-start; }
+    .part { display: grid; gap: 8px; }
+    .part > .plaque, .part .acts { justify-self: start; }
+    .grid > .part .plaque { margin-top: 0; }
     .doorplaques { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
     .plaque {
       display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 6px 16px;

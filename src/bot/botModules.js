@@ -4,15 +4,24 @@
 // enforced by the bot together.
 
 import { CHANNEL_KIND } from './botConfigLaw.js';
+import { MODERATION_SHAPE } from './moderationShape.js';
+import { LOGS_SHAPE } from './logsShape.js';
+import { AUTOMOD_SHAPE } from './automodShape.js';
+import { ANTIRAID_SHAPE } from './antiraidShape.js';
 
 /** @typedef {import('./botConfigLaw.js').Schema} Schema */
 /** @typedef {import('./botAccessLaw.js').Level} Level */
 /** `view` and `edit` are the panel levels that may see and change the module; `alwaysOn` has no off switch.
  * @typedef {{ id: string, title: string, blurb: string, group: 'Bot' | 'Moderation' | 'Community' | 'Engagement' | 'Game',
- *   view: Level, edit: Level, alwaysOn?: boolean, schema: Schema }} BotModule */
+ *   view: Level, edit: Level, alwaysOn?: boolean, schema: Schema, views?: ReadonlyArray<ModuleView>,
+ *   actions?: ReadonlyArray<ModuleAction> }} BotModule */
 
 /** @type {ReadonlyArray<BotModule>} */
 export const BOT_MODULES = Object.freeze([
+  MODERATION_SHAPE,
+  LOGS_SHAPE,
+  AUTOMOD_SHAPE,
+  ANTIRAID_SHAPE,
   {
     id: 'core',
     title: 'Bot settings',
@@ -66,5 +75,9 @@ export const BOT_MODULES = Object.freeze([
   },
 ]);
 
+/** A table the panel shows. @typedef {{ id: string, title: string, level: Level,
+ *   columns: ReadonlyArray<{ key: string, label: string }> }} ModuleView */
+/** An act the panel offers: its form's `inputs`, the level and the Discord permission (`perm`, a PERM name) it needs.
+ * @typedef {{ id: string, label: string, level: Level, inputs: Schema, perm?: string, confirm?: string }} ModuleAction */
 /** @param {string} id */
 export const moduleOf = (id) => BOT_MODULES.find((mod) => mod.id === id) ?? null;
