@@ -20640,7 +20640,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -21054,6 +21053,7 @@
   ],
   "f7d58f0aff03": [
    "bodice",
+   "casual_cloak_hooded_drape",
    "sheath_bow_long_orcish",
    "sheath_dagger_daedric",
    "slung_shield_buckler_iron",
@@ -21068,7 +21068,8 @@
  },
  "slash": {
   "33462e2b6e62": [
-   "bodice"
+   "bodice",
+   "casual_cloak_hooded_drape"
   ],
   "ce6e7024c6a1": [
    "anticlere_surcoat",
@@ -21100,7 +21101,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -21464,7 +21464,6 @@
    "belt",
    "boots",
    "boots_laced",
-   "casual_cloak_hooded_drape",
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
@@ -21503,7 +21502,9 @@
    "tights",
    "vest"
   ],
-  "e60b2ecd8366": []
+  "e60b2ecd8366": [
+   "casual_cloak_hooded_drape"
+  ]
  },
  "spell": {
   "59b9623459b2": [
@@ -21547,7 +21548,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -22040,6 +22040,7 @@
   ],
   "a3b92f7534b9": [
    "bodice",
+   "casual_cloak_hooded_drape",
    "flail_elven",
    "sheath_bow_long_orcish",
    "sheath_dagger_daedric",
@@ -22052,7 +22053,6 @@
    "belt",
    "boots",
    "boots_laced",
-   "casual_cloak_hooded_drape",
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
@@ -22090,11 +22090,14 @@
    "tights",
    "vest"
   ],
-  "935fcebc7e47": []
+  "935fcebc7e47": [
+   "casual_cloak_hooded_drape"
+  ]
  },
  "swing2h": {
   "b9a8a6eb15aa": [
    "bodice",
+   "casual_cloak_hooded_drape",
    "flail_elven"
   ],
   "c0f7abf9d6f9": [
@@ -22138,7 +22141,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -22553,7 +22555,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -22933,6 +22934,7 @@
   ],
   "c8137b46c1c6": [
    "bodice",
+   "casual_cloak_hooded_drape",
    "flail_elven"
   ]
  },
@@ -22967,7 +22969,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -23338,12 +23339,14 @@
    "wrap_plated"
   ],
   "df0773cc99f5": [
-   "bodice"
+   "bodice",
+   "casual_cloak_hooded_drape"
   ]
  },
  "twinmarch": {
   "0b7797388405": [
-   "bodice"
+   "bodice",
+   "casual_cloak_hooded_drape"
   ],
   "44a40a4d1720": [
    "anticlere_surcoat",
@@ -23375,7 +23378,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -23777,7 +23779,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -24148,12 +24149,14 @@
    "wrap_plated"
   ],
   "ea21ae12d7ba": [
-   "bodice"
+   "bodice",
+   "casual_cloak_hooded_drape"
   ]
  },
  "vault": {
   "91eb88113a05": [
    "bodice",
+   "casual_cloak_hooded_drape",
    "sheath_bow_long_orcish",
    "sheath_dagger_daedric",
    "slung_shield_buckler_iron",
@@ -24189,7 +24192,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -24644,7 +24646,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -25122,6 +25123,7 @@
   ],
   "f0aaa5871baf": [
    "bodice",
+   "casual_cloak_hooded_drape",
    "flail_elven",
    "sheath_bow_long_orcish",
    "sheath_dagger_daedric",
