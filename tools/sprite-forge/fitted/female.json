@@ -4658,7 +4658,6 @@
    "evening_gown_drape",
    "face_hooded",
    "flute",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "hair_braid",
@@ -4688,7 +4687,9 @@
    "tights",
    "vest"
   ],
-  "f2ceb88f3f6b": []
+  "f2ceb88f3f6b": [
+   "formal_cloak_skirted"
+  ]
  },
  "chop": {
   "22c3e1a03739": [
@@ -9803,6 +9804,7 @@
  },
  "gunwalk": {
   "590a085e4006": [
+   "coif_neck",
    "formal_cloak_skirted"
   ],
   "7730b84702aa": [
@@ -9853,7 +9855,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -10109,7 +10110,11 @@
  },
  "hang": {
   "8c1599982389": [
-   "formal_cloak_skirted"
+   "coif_neck",
+   "formal_cloak_skirted",
+   "sheath_bow_long_daedric",
+   "slung_shield_buckler_steel",
+   "slung_shield_tower_orcish"
   ],
   "965fdb90a374": [
    "anticlere_surcoat",
@@ -10159,7 +10164,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -10376,7 +10380,6 @@
    "scabbard_sword_l",
    "sheath_axe",
    "sheath_bow_long_adamantium",
-   "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
@@ -10488,7 +10491,6 @@
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
-   "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
@@ -10518,7 +10520,6 @@
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
-   "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
@@ -19441,7 +19442,6 @@
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
@@ -19631,7 +19631,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "bb5e40e65380": []
+  "bb5e40e65380": [
+   "formal_cloak_skirted"
+  ]
  },
  "play_tambourine": {
   "0a409ea0181d": [
