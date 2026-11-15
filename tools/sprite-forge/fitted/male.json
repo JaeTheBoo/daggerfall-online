@@ -11364,7 +11364,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
@@ -11399,7 +11398,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -11449,7 +11447,6 @@
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
-   "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
    "hair_crop",
@@ -11732,11 +11729,17 @@
    "wrap_plated"
   ],
   "ab1365579849": [
+   "cuirass_silver",
+   "face_silver",
+   "greaves_silver",
    "under_orcish"
   ]
  },
  "hurt": {
   "980b5b2ee452": [
+   "cuirass_silver",
+   "face_silver",
+   "greaves_silver",
    "under_orcish"
   ],
   "9af2daff6bd5": [
@@ -11816,7 +11819,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
@@ -11861,7 +11863,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -11921,7 +11922,6 @@
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
-   "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
    "hair_crop",
@@ -12263,6 +12263,9 @@
  },
  "hurt_bow": {
   "2b3ab81cf6d4": [
+   "cuirass_silver",
+   "face_silver",
+   "greaves_silver",
    "under_orcish"
   ],
   "a29acd541ab9": [
@@ -12357,7 +12360,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
@@ -12392,7 +12394,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -12442,7 +12443,6 @@
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
-   "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
    "hair_crop",
@@ -12664,6 +12664,9 @@
  },
  "hurt_staff": {
   "537db983e46c": [
+   "cuirass_silver",
+   "face_silver",
+   "greaves_silver",
    "under_orcish"
   ],
   "61c35fddce1a": [
@@ -12732,7 +12735,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
@@ -12767,7 +12769,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -12817,7 +12818,6 @@
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
-   "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
    "hair_crop",
@@ -12973,6 +12973,9 @@
  },
  "idle": {
   "87e1f6bba91c": [
+   "cuirass_silver",
+   "face_silver",
+   "greaves_silver",
    "under_orcish"
   ],
   "e81f46247c88": [
@@ -13052,7 +13055,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
@@ -13097,7 +13099,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -13157,7 +13158,6 @@
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
-   "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
    "hair_crop",
@@ -13585,7 +13585,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
@@ -13620,7 +13619,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -13670,7 +13668,6 @@
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
-   "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
    "hair_crop",
@@ -13890,6 +13887,9 @@
    "wrap_plated"
   ],
   "ce2e2d8384a1": [
+   "cuirass_silver",
+   "face_silver",
+   "greaves_silver",
    "under_orcish"
   ]
  },
@@ -13960,7 +13960,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
@@ -13995,7 +13994,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -14045,7 +14043,6 @@
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
-   "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
    "hair_crop",
@@ -14199,6 +14196,9 @@
    "wrap_plated"
   ],
   "8579bc792d24": [
+   "cuirass_silver",
+   "face_silver",
+   "greaves_silver",
    "under_orcish"
   ]
  },
@@ -14321,7 +14321,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
@@ -14376,7 +14375,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -14436,7 +14434,6 @@
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
-   "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
    "hair_crop",
@@ -14804,6 +14801,9 @@
    "wrap_plated"
   ],
   "d5223caf139a": [
+   "cuirass_silver",
+   "face_silver",
+   "greaves_silver",
    "under_orcish"
   ]
  },
@@ -14958,7 +14958,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
@@ -14993,7 +14992,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -15043,7 +15041,6 @@
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
-   "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
    "hair_crop",
@@ -15333,6 +15330,9 @@
    "wrap_plated"
   ],
   "69c8e4d03a68": [
+   "cuirass_silver",
+   "face_silver",
+   "greaves_silver",
    "under_orcish"
   ]
  },
@@ -15403,7 +15403,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
@@ -15448,7 +15447,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -15498,7 +15496,6 @@
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
-   "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
    "hair_crop",
@@ -15720,11 +15717,17 @@
    "wrap_plated"
   ],
   "a6cc1b050d80": [
+   "cuirass_silver",
+   "face_silver",
+   "greaves_silver",
    "under_orcish"
   ]
  },
  "parry": {
   "2de141161334": [
+   "cuirass_silver",
+   "face_silver",
+   "greaves_silver",
    "under_orcish"
   ],
   "ced8e4b3d297": [
@@ -15804,7 +15807,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
@@ -15849,7 +15851,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -15909,7 +15910,6 @@
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
-   "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
    "hair_crop",
@@ -16138,6 +16138,9 @@
  },
  "parry_bow": {
   "b3c4e9347098": [
+   "cuirass_silver",
+   "face_silver",
+   "greaves_silver",
    "under_orcish"
   ],
   "e4f9708fad49": [
@@ -16232,7 +16235,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
@@ -16267,7 +16269,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -16317,7 +16318,6 @@
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
-   "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
    "hair_crop",
@@ -16463,6 +16463,9 @@
  },
  "pistolready": {
   "1d545656b352": [
+   "cuirass_silver",
+   "face_silver",
+   "greaves_silver",
    "under_orcish"
   ],
   "d7c339c87dec": [
@@ -16531,7 +16534,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
@@ -16566,7 +16568,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -16616,7 +16617,6 @@
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
-   "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
    "hair_crop",
@@ -16839,6 +16839,9 @@
  },
  "pistolreload": {
   "6d0472c32d03": [
+   "cuirass_silver",
+   "face_silver",
+   "greaves_silver",
    "under_orcish"
   ],
   "a15e4f0a9d69": [
@@ -16907,7 +16910,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
@@ -16942,7 +16944,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -16992,7 +16993,6 @@
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
-   "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
    "hair_crop",
@@ -17280,7 +17280,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
@@ -17315,7 +17314,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -17365,7 +17363,6 @@
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
-   "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
    "hair_crop",
@@ -17658,6 +17655,9 @@
    "wrap_plated"
   ],
   "c20c7171abef": [
+   "cuirass_silver",
+   "face_silver",
+   "greaves_silver",
    "under_orcish"
   ]
  },
@@ -17728,7 +17728,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
@@ -17763,7 +17762,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -17813,7 +17811,6 @@
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
-   "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
    "hair_crop",
@@ -18034,11 +18031,17 @@
    "wrap_plated"
   ],
   "76f53b9b1836": [
+   "cuirass_silver",
+   "face_silver",
+   "greaves_silver",
    "under_orcish"
   ]
  },
  "pistolwalk": {
   "35fb4c6f8696": [
+   "cuirass_silver",
+   "face_silver",
+   "greaves_silver",
    "under_orcish"
   ],
   "6f6e6797252a": [
@@ -18107,7 +18110,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
@@ -18142,7 +18144,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -18192,7 +18193,6 @@
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
-   "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
    "hair_crop",

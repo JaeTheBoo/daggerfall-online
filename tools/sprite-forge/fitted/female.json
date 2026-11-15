@@ -19025,6 +19025,8 @@
  "play_lute": {
   "24e817ffc740": [
    "boots_steel",
+   "gauntlets_thieves",
+   "helm_thieves",
    "pauldrons_steel"
   ],
   "4d8a17a2fee4": [
@@ -19160,7 +19162,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -19212,7 +19213,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "helm_thieves",
    "hood",
    "khajiit_suit",
    "kimono",
@@ -19461,7 +19461,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -19513,7 +19512,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "helm_thieves",
    "hood",
    "khajiit_suit",
    "kimono",
@@ -19629,6 +19627,8 @@
   ],
   "bb5e40e65380": [
    "boots_steel",
+   "gauntlets_thieves",
+   "helm_thieves",
    "pauldrons_steel"
   ]
  },
@@ -19658,7 +19658,6 @@
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
-   "boots_steel",
    "boots_thieves",
    "bracers",
    "brassiere",
@@ -19767,7 +19766,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -19819,7 +19817,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "helm_thieves",
    "hood",
    "khajiit_suit",
    "kimono",
@@ -19864,7 +19861,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -19934,7 +19930,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f651f34257c8": []
+  "f651f34257c8": [
+   "boots_steel",
+   "gauntlets_thieves",
+   "helm_thieves",
+   "pauldrons_steel"
+  ]
  },
  "pray": {
   "af52b9f9d4a6": [],
@@ -20017,7 +20018,6 @@
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
-   "boots_steel",
    "boots_thieves",
    "bracers",
    "brassiere",
@@ -20156,7 +20156,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -20208,7 +20207,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "helm_thieves",
    "hood",
    "khajiit_suit",
    "kimono",
@@ -20273,7 +20271,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -20591,7 +20588,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b804342195f0": []
+  "b804342195f0": [
+   "boots_steel",
+   "gauntlets_thieves",
+   "helm_thieves",
+   "pauldrons_steel"
+  ]
  },
  "serve": {
   "ce2c633895cb": []
@@ -20622,7 +20624,6 @@
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
-   "boots_steel",
    "boots_thieves",
    "bracers",
    "brassiere",
@@ -20731,7 +20732,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -20783,7 +20783,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "helm_thieves",
    "hood",
    "khajiit_suit",
    "kimono",
@@ -20828,7 +20827,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -21044,7 +21042,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f7d58f0aff03": []
+  "f7d58f0aff03": [
+   "boots_steel",
+   "gauntlets_thieves",
+   "helm_thieves",
+   "pauldrons_steel"
+  ]
  },
  "sit": {
   "3ba3ce520935": []
@@ -21053,7 +21056,12 @@
   "7c08b8fa3460": []
  },
  "slash": {
-  "33462e2b6e62": [],
+  "33462e2b6e62": [
+   "boots_steel",
+   "gauntlets_thieves",
+   "helm_thieves",
+   "pauldrons_steel"
+  ],
   "ce6e7024c6a1": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21079,7 +21087,6 @@
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
-   "boots_steel",
    "boots_thieves",
    "bracers",
    "brassiere",
@@ -21198,7 +21205,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -21250,7 +21256,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "helm_thieves",
    "hood",
    "khajiit_suit",
    "kimono",
@@ -21305,7 +21310,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -21527,7 +21531,6 @@
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
-   "boots_steel",
    "boots_thieves",
    "bracers",
    "brassiere",
@@ -21656,7 +21659,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -21708,7 +21710,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "helm_thieves",
    "hood",
    "khajiit_suit",
    "kimono",
@@ -21763,7 +21764,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
@@ -22029,7 +22029,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a3b92f7534b9": []
+  "a3b92f7534b9": [
+   "boots_steel",
+   "gauntlets_thieves",
+   "helm_thieves",
+   "pauldrons_steel"
+  ]
  },
  "sweep": {
   "0d1be6835250": [
@@ -22077,7 +22082,12 @@
   "935fcebc7e47": []
  },
  "swing2h": {
-  "b9a8a6eb15aa": [],
+  "b9a8a6eb15aa": [
+   "boots_steel",
+   "gauntlets_thieves",
+   "helm_thieves",
+   "pauldrons_steel"
+  ],
   "c0f7abf9d6f9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22114,7 +22124,6 @@
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
-   "boots_steel",
    "boots_thieves",
    "bracers",
    "brassiere",
@@ -22243,7 +22252,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -22295,7 +22303,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "helm_thieves",
    "hood",
    "khajiit_suit",
    "kimono",
@@ -22350,7 +22357,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
@@ -22531,7 +22537,6 @@
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
-   "boots_steel",
    "boots_thieves",
    "bracers",
    "brassiere",
@@ -22660,7 +22665,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -22712,7 +22716,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "helm_thieves",
    "hood",
    "khajiit_suit",
    "kimono",
@@ -22767,7 +22770,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
@@ -22916,7 +22918,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c8137b46c1c6": []
+  "c8137b46c1c6": [
+   "boots_steel",
+   "gauntlets_thieves",
+   "helm_thieves",
+   "pauldrons_steel"
+  ]
  },
  "twinguard": {
   "3e19303bf16f": [
@@ -22944,7 +22951,6 @@
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
-   "boots_steel",
    "boots_thieves",
    "bracers",
    "brassiere",
@@ -23073,7 +23079,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -23125,7 +23130,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "helm_thieves",
    "hood",
    "khajiit_suit",
    "kimono",
@@ -23190,7 +23194,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -23320,10 +23323,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "df0773cc99f5": []
+  "df0773cc99f5": [
+   "boots_steel",
+   "gauntlets_thieves",
+   "helm_thieves",
+   "pauldrons_steel"
+  ]
  },
  "twinmarch": {
-  "0b7797388405": [],
+  "0b7797388405": [
+   "boots_steel",
+   "gauntlets_thieves",
+   "helm_thieves",
+   "pauldrons_steel"
+  ],
   "44a40a4d1720": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -23349,7 +23362,6 @@
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
-   "boots_steel",
    "boots_thieves",
    "bracers",
    "brassiere",
@@ -23478,7 +23490,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -23530,7 +23541,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "helm_thieves",
    "hood",
    "khajiit_suit",
    "kimono",
@@ -23595,7 +23605,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -23752,7 +23761,6 @@
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
-   "boots_steel",
    "boots_thieves",
    "bracers",
    "brassiere",
@@ -23881,7 +23889,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -23933,7 +23940,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "helm_thieves",
    "hood",
    "khajiit_suit",
    "kimono",
@@ -23998,7 +24004,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -24128,10 +24133,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ea21ae12d7ba": []
+  "ea21ae12d7ba": [
+   "boots_steel",
+   "gauntlets_thieves",
+   "helm_thieves",
+   "pauldrons_steel"
+  ]
  },
  "vault": {
-  "91eb88113a05": [],
+  "91eb88113a05": [
+   "boots_steel",
+   "gauntlets_thieves",
+   "helm_thieves",
+   "pauldrons_steel"
+  ],
   "b5d1f95a1dd8": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24157,7 +24172,6 @@
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
-   "boots_steel",
    "boots_thieves",
    "bracers",
    "brassiere",
@@ -24266,7 +24280,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -24318,7 +24331,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "helm_thieves",
    "hood",
    "khajiit_suit",
    "kimono",
@@ -24363,7 +24375,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -24617,7 +24628,6 @@
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
-   "boots_steel",
    "boots_thieves",
    "bracers",
    "brassiere",
@@ -24746,7 +24756,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -24798,7 +24807,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "helm_thieves",
    "hood",
    "khajiit_suit",
    "kimono",
@@ -24853,7 +24861,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -25104,7 +25111,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f0aaa5871baf": []
+  "f0aaa5871baf": [
+   "boots_steel",
+   "gauntlets_thieves",
+   "helm_thieves",
+   "pauldrons_steel"
+  ]
  },
  "walk_bow": {
   "d85ebad5fbbe": [
@@ -25132,7 +25144,6 @@
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
-   "boots_steel",
    "boots_thieves",
    "bow_long_adamantium",
    "bow_long_daedric",
@@ -25267,7 +25278,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -25319,7 +25329,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "helm_thieves",
    "hood",
    "khajiit_suit",
    "kimono",
@@ -25364,7 +25373,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -25510,10 +25518,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e61815c64dc6": []
+  "e61815c64dc6": [
+   "boots_steel",
+   "gauntlets_thieves",
+   "helm_thieves",
+   "pauldrons_steel"
+  ]
  },
  "walk_staff": {
-  "6474815df1d7": [],
+  "6474815df1d7": [
+   "boots_steel",
+   "gauntlets_thieves",
+   "helm_thieves",
+   "pauldrons_steel"
+  ],
   "eb540caaaabf": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25539,7 +25557,6 @@
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
-   "boots_steel",
    "boots_thieves",
    "bracers",
    "brassiere",
@@ -25648,7 +25665,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -25700,7 +25716,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "helm_thieves",
    "hood",
    "khajiit_suit",
    "kimono",
@@ -25745,7 +25760,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -25863,7 +25877,6 @@
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
-   "boots_steel",
    "boots_thieves",
    "bracers",
    "brassiere",
@@ -25992,7 +26005,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -26044,7 +26056,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "helm_thieves",
    "hood",
    "khajiit_suit",
    "kimono",
@@ -26099,7 +26110,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
@@ -26242,10 +26252,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cc97d6d9a937": []
+  "cc97d6d9a937": [
+   "boots_steel",
+   "gauntlets_thieves",
+   "helm_thieves",
+   "pauldrons_steel"
+  ]
  },
  "warcry_bow": {
-  "37e1f3f5a870": [],
+  "37e1f3f5a870": [
+   "boots_steel",
+   "pauldrons_steel"
+  ],
   "e03bfbaabf09": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26271,7 +26289,6 @@
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
-   "boots_steel",
    "boots_thieves",
    "bow_long_adamantium",
    "bow_long_daedric",
@@ -26503,7 +26520,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -26600,7 +26616,6 @@
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
-   "boots_steel",
    "boots_thieves",
    "bracers",
    "brassiere",
@@ -26812,7 +26827,6 @@
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
-   "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
@@ -27003,6 +27017,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f8e80bbf79ef": []
+  "f8e80bbf79ef": [
+   "boots_steel",
+   "pauldrons_steel"
+  ]
  }
 }
