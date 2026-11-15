@@ -116,15 +116,14 @@ const answerOf = (result, done) => (result === TRANSACTION_RESULT.NONE ? yes(don
 /** A bank's building type in the game's files (DFLocation.BuildingTypes). */
 const BANK_BUILDING = 3;
 /**
- * Whether an account's act stands where the home seated it: a building of the account's region the files read as a
- * bank, or one whose layout they do not read. A page's own run names no seat. @param {any} a
+ * Whether an account's act stands where the home seated it: a building of the account's region that the judge types
+ * as a bank, in the layout its page stood it in (a classic block, a town pack's, a made town's). A building of no type
+ * is no bank. A page's own run names no seat. @param {any} a
  */
 function atBank(a) {
   const place = actPlaceOf(a);
   if (place === null) return true;
-  // a block that names no type (the files' -1) is unread, not another trade's building
-  const type = place !== false ? place.building?.type ?? -1 : -1;
-  return place !== false && place.kind === 'interior' && place.regionIndex === a.r && (type < 0 || type === BANK_BUILDING);
+  return place !== false && place.kind === 'interior' && place.regionIndex === a.r && place.building?.type === BANK_BUILDING;
 }
 /** An account's rule, worked only at its region's bank. @param {(entity: any, a: any) => { ok: boolean, text: string }} rule */
 const banked = (rule) => (/** @type {any} */ entity, /** @type {any} */ a) => (atBank(a) ? rule(entity, a) : no(refusalText(-1)));

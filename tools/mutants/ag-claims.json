@@ -208,5 +208,155 @@
     "tests": [
       "test/net/questbook.test.js"
     ]
+  },
+  {
+    "name": "AGC-24-a-quest-claim-early-is-never-kept",
+    "file": "src/net/realm/claimBook.js",
+    "old": "const kept = log ? null : questClaimKept(quests, asked);",
+    "new": "const kept = null;",
+    "tests": [
+      "test/server/claims_quests.test.js",
+      "test/net/questbook.test.js"
+    ]
+  },
+  {
+    "name": "AGC-25-log-keeps-a-quest-claim",
+    "file": "src/net/realm/claimBook.js",
+    "old": "log ? null : questClaimKept",
+    "new": "questClaimKept",
+    "tests": [
+      "test/server/claims_quests.test.js",
+      "test/net/questbook.test.js"
+    ]
+  },
+  {
+    "name": "AGC-26-a-kill-pays-no-kept-gold",
+    "file": "server/src/characterHome.js",
+    "old": "      if (quested) await questGoldDue(this, h, claimModeNow(this.env));\n",
+    "new": "",
+    "tests": [
+      "test/server/claims_quests.test.js"
+    ]
+  },
+  {
+    "name": "AGC-27-a-seat-pays-no-kept-gold",
+    "file": "server/src/characterHome.js",
+    "old": "      if (on) await questGoldDue(this, this.held, claimModeNow(this.env));\n",
+    "new": "",
+    "tests": [
+      "test/server/claims_quests.test.js"
+    ]
+  },
+  {
+    "name": "AGC-28-a-packed-piece-pays-no-kept-gold",
+    "file": "server/src/characterHome.js",
+    "old": "      if (quested.proved.size) await questGoldDue(this, h, mode);\n",
+    "new": "",
+    "tests": [
+      "test/server/claims_quests.test.js"
+    ]
+  },
+  {
+    "name": "AGC-29-a-reward-kept-twice-under-two-ids",
+    "file": "src/net/realm/questKept.js",
+    "old": " || sym === k.sym",
+    "new": "",
+    "tests": [
+      "test/server/claims_quests.test.js",
+      "test/net/questkept.test.js"
+    ]
+  },
+  {
+    "name": "AGC-30-gold-the-take-lacks-is-kept",
+    "file": "src/net/realm/questKept.js",
+    "old": " || !(questGoldLeft(b, claim.key) > 0)",
+    "new": "",
+    "tests": [
+      "test/server/claims_quests.test.js",
+      "test/net/questkept.test.js"
+    ]
+  },
+  {
+    "name": "AGC-31-a-kept-claim-due-before-its-steps",
+    "file": "src/net/realm/questKept.js",
+    "old": ".filter(([, sym]) => questStepsDone(take, sym, rooms))",
+    "new": ".filter(() => true)",
+    "tests": [
+      "test/server/claims_quests.test.js",
+      "test/net/questkept.test.js"
+    ]
+  },
+  {
+    "name": "AGC-32-the-take-drops-its-kept-claims",
+    "file": "src/net/realm/questBook.js",
+    "old": "    ...(keptOf(o.kc).length ? { kc: keptOf(o.kc) } : {}),\n",
+    "new": "",
+    "tests": [
+      "test/server/claims_quests.test.js",
+      "test/net/questbook.test.js"
+    ]
+  },
+  {
+    "name": "AGC-33-kept-gold-paid-but-the-book-not-stored",
+    "file": "server/src/homeQuestGold.js",
+    "old": "  h.heldClock = w.held;\n",
+    "new": "",
+    "tests": [
+      "test/server/claims_quests.test.js"
+    ]
+  },
+  {
+    "name": "AGC-34-an-untyped-building-banks",
+    "file": "src/systems/bankActs.js",
+    "old": "place.building?.type === BANK_BUILDING",
+    "new": "((place.building?.type ?? -1) < 0 || place.building?.type === BANK_BUILDING)",
+    "tests": [
+      "test/server/claims_bank.test.js"
+    ]
+  },
+  {
+    "name": "AGC-35-a-pack-laid-building-unread",
+    "file": "game-server/src/judgePlaces.js",
+    "old": "return laid?.buildingOf(room, bay) ?? null;",
+    "new": "return null;",
+    "tests": [
+      "test/server/claims_bank.test.js"
+    ]
+  },
+  {
+    "name": "AGC-36-a-capital-or-arena-place-unplaced",
+    "file": "game-server/src/judgePlaces.js",
+    "old": " ?? etherPlacePixelOfId(id) ?? madePlacePixel(id);",
+    "new": " ?? etherPlacePixelOfId(id);",
+    "tests": [
+      "test/server/claims_bank.test.js"
+    ]
+  },
+  {
+    "name": "AGC-37-the-judge-reads-no-made-town",
+    "file": "game-server/src/judgePlaces.js",
+    "old": "return { maps, blocks, factions, bytes };",
+    "new": "return { maps, blocks, factions };",
+    "tests": [
+      "test/server/claims_bank.test.js"
+    ]
+  },
+  {
+    "name": "AGC-38-every-pack-read-whatever-the-tag",
+    "file": "game-server/src/judgeLaidPlaces.js",
+    "old": "const vendors = LAYOUT_ROOM_MODS.filter((_, i) => tag & (1 << i));",
+    "new": "const vendors = [...LAYOUT_ROOM_MODS];",
+    "tests": [
+      "test/server/claims_bank.test.js"
+    ]
+  },
+  {
+    "name": "AGC-39-the-door-left-up-after-a-pack-read",
+    "file": "game-server/src/judgeLaidPlaces.js",
+    "old": "      setWorldDataDoor(null);\n",
+    "new": "",
+    "tests": [
+      "test/server/claims_bank.test.js"
+    ]
   }
 ]

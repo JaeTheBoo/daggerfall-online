@@ -2,7 +2,8 @@
 // The judge's place reader (src/systems/actPlace.js): what stands at the seat the home hands an act, read from the
 // game's files once per thread. A seat is a town, a building, a dungeon or a world cell. A place is found by its map
 // id: the Bay's from MAPS.BSA, and one the port made past the Bay by the pixel its id names (a country place, a lair,
-// a world lane's, an isle). A building's type comes from its classic block. The world's reads a journey prices with
+// a world lane's, an isle, a capital, an Arena place). A building's type comes from its classic block, or from the
+// layout its page stood it in: a town pack's, a made town's (judgeLaidPlaces.js). The world's reads a journey prices with
 // (systems/travel/journeyAct.js) are the page's own: the climate dilated on the Bay's coasts, the continent's past it
 // and the Eltheric Ocean's, the regions likewise, and the realm's Tide on the sea.
 import { readFileSync, existsSync } from 'node:fs';
@@ -30,6 +31,8 @@ import { setStockFiles } from './stockPlaces.js';
 import { yardCapitalsSetup } from './yardCapitals.js';
 import { setGuildFactions } from '../../src/systems/guildActs.js';
 import { earnedGround } from './earnedRolls.js';
+import { madePlacePixel } from './madeBuildings.js';
+import { laidPlaces } from './judgeLaidPlaces.js';
 
 const PLACE_KEY = /^(town|interior|dungeon):(?:m(\d{1,10})|(\d{1,2})\.[a-z0-9-]{1,64})/;
 const CELL_KEY = /^world:(-?\d{1,3}),(-?\d{1,3})$/;
@@ -52,7 +55,8 @@ export function judgePlaceFiles(arena2) {
   blocks.load(bytes('BLOCKS.BSA'));
   const factions = new FactionFile();
   factions.load(bytes('FACTION.TXT'));
-  return { maps, blocks, factions };
+  // the bytes stand the towns made past the Bay as their page stands them (judgeLaidPlaces.js)
+  return { maps, blocks, factions, bytes };
 }
 
 /**
@@ -72,9 +76,11 @@ const regionOk = (r) => (Number.isSafeInteger(r) && /** @type {number} */ (r) >=
 
 /**
  * The reader over `files` (its maps composed already): `placeOf(room)` an ActPlace or null, and the ground a journey
- * reads. @param {{ maps: any, blocks?: any, factions?: any }} files
+ * reads. @param {{ maps: any, blocks?: any, factions?: any, bytes?: (name: string) => Uint8Array }} files
  */
-export function createJudgePlaces({ maps, blocks = null, factions = null }) {
+export function createJudgePlaces({ maps, blocks = null, factions = null, bytes = undefined }) {
+  // a pack-laid building and a made town's are typed as the game server's room types them
+  const laid = blocks && bytes ? laidPlaces({ maps, blocks, bytes }) : null;
   /** @type {Map<number, { region: number, index: number }>} */
   const byId = new Map();
   /** @type {Map<number, number>} */
@@ -101,7 +107,7 @@ export function createJudgePlaces({ maps, blocks = null, factions = null }) {
     }
     // a world lane's pixel comes as [x, y], the others' as { x, y }
     const lane = worldLanePixel(id);
-    const p = countryPixelOfId(id) ?? lairPixelOfId(id) ?? (lane && { x: lane[0], y: lane[1] }) ?? etherPlacePixelOfId(id);
+    const p = countryPixelOfId(id) ?? lairPixelOfId(id) ?? (lane && { x: lane[0], y: lane[1] }) ?? etherPlacePixelOfId(id) ?? madePlacePixel(id);
     if (!p || !worldPixelOk(p.x) || !worldPixelOk(p.y)) return null;
     return { region: regionAt(p.x, p.y), pixel: { x: p.x, y: p.y }, locationType: null, name: null, bay: null };
   }
@@ -113,10 +119,10 @@ export function createJudgePlaces({ maps, blocks = null, factions = null }) {
    */
   function buildingOf(room, bay) {
     const m = INTERIOR_KEY.exec(room);
-    if (!m || !bay || !blocks) return null;
+    if (!m || !blocks) return null;
     const raw = Number(m[1]);
-    // a town pack's layout is not the classic block's: its buildings are not read here
-    if (Math.floor(raw / TAG_UNIT) !== 0) return null;
+    // a town pack's layout is not the classic block's, nor is a made town's: they are read as their page stands them
+    if (!bay || Math.floor(raw / TAG_UNIT) !== 0) return laid?.buildingOf(room, bay) ?? null;
     const location = maps.getLocation(bay.region, bay.index);
     const grid = location?.exterior?.exteriorData;
     const x = (raw >> 16) & 0xff, y = (raw >> 8) & 0xff, record = raw & 0xff;

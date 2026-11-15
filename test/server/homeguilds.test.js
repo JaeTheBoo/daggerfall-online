@@ -33,6 +33,8 @@ const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fet
 const judgeCtx = skip ? null : await judgeSetup({ arena2: ARENA2 });
 const dict = skip ? null : judgePlaceFiles(/** @type {string} */ (ARENA2)).factions.factionDict;
 const HALL = `interior:m233992630.${266 + 3 * 0x1000000}`;
+/** Charing's temple as a page with both town packs keys it: a gift is a temple's. */
+const TEMPLE = `interior:m4326545.${0x1020d + 3 * 0x1000000}`;
 const FIGHTERS = GUILD_FACTION_IDS.FightersGuild;
 const settle = async () => {
   for (let n = 0; n < 40; n++) await new Promise((r) => setImmediate(r));
@@ -223,6 +225,7 @@ test("a donation's favour where the guilds are held: the judge's, on the home's 
   t.after(free);
   const ARKAY = DIVINES.Arkay;
   const X = await homeIn('guilds:server', 30, storedSheet({ [ARKAY]: 0 }));
+  await X.home._seat(TEMPLE, true);
   const entity = storedSheet({ [ARKAY]: 0 });
   pageOn(X, entity, 600);
   /** @type {any} */
