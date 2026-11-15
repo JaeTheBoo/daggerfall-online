@@ -4460,7 +4460,6 @@
    "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
-   "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
@@ -4520,7 +4519,6 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
-   "sheath_dagger_silver",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
@@ -4639,7 +4637,9 @@
    "wrap_plated"
   ],
   "d374dc3b2496": [
-   "plain_robes_hooded_plated"
+   "plain_robes_hooded_plated",
+   "sheath_bow_long_mithril",
+   "sheath_dagger_silver"
   ]
  },
  "charm": {
@@ -5109,7 +5109,9 @@
  },
  "climb": {
   "7853f773f540": [
-   "plain_robes_hooded_plated"
+   "plain_robes_hooded_plated",
+   "sheath_bow_long_mithril",
+   "sheath_dagger_silver"
   ],
   "7f7faf5aac49": [
    "anticlere_surcoat",
@@ -5381,7 +5383,6 @@
    "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
-   "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
@@ -5441,7 +5442,6 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
-   "sheath_dagger_silver",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
@@ -5905,7 +5905,6 @@
    "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
-   "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
@@ -5965,7 +5964,6 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
-   "sheath_dagger_silver",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
@@ -6128,7 +6126,9 @@
    "wrap_plated"
   ],
   "9c9cd1cb3fa1": [
-   "plain_robes_hooded_plated"
+   "plain_robes_hooded_plated",
+   "sheath_bow_long_mithril",
+   "sheath_dagger_silver"
   ]
  },
  "crouch_walk": {
@@ -6475,7 +6475,6 @@
    "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
-   "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
@@ -6535,7 +6534,6 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
-   "sheath_dagger_silver",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
@@ -6698,7 +6696,9 @@
    "wrap_plated"
   ],
   "fcdcfc6301cf": [
-   "plain_robes_hooded_plated"
+   "plain_robes_hooded_plated",
+   "sheath_bow_long_mithril",
+   "sheath_dagger_silver"
   ]
  },
  "dance": {
@@ -6747,7 +6747,10 @@
  },
  "death": {
   "ae38a231f726": [
-   "plain_robes_hooded_plated"
+   "plain_robes_hooded_plated",
+   "scabbard_pistolet",
+   "sheath_bow_long_mithril",
+   "sheath_dagger_silver"
   ],
   "d23254f981fe": [
    "anticlere_surcoat",
@@ -7090,7 +7093,6 @@
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
-   "scabbard_pistolet",
    "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
@@ -7101,7 +7103,6 @@
    "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
-   "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
@@ -7161,7 +7162,6 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
-   "sheath_dagger_silver",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
@@ -7744,7 +7744,6 @@
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
-   "scabbard_pistolet",
    "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
@@ -7755,7 +7754,6 @@
    "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
-   "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
@@ -7815,7 +7813,6 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
-   "sheath_dagger_silver",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
@@ -8011,7 +8008,10 @@
    "wrap_plated"
   ],
   "b5cf31265077": [
-   "plain_robes_hooded_plated"
+   "plain_robes_hooded_plated",
+   "scabbard_pistolet",
+   "sheath_bow_long_mithril",
+   "sheath_dagger_silver"
   ]
  },
  "gesture": {
@@ -9065,7 +9065,9 @@
  },
  "gunrun": {
   "7cbaf511a6cb": [
-   "plain_robes_hooded_plated"
+   "plain_robes_hooded_plated",
+   "sheath_bow_long_mithril",
+   "sheath_dagger_silver"
   ],
   "dae74c99e4c9": [
    "anticlere_surcoat",
@@ -9325,7 +9327,6 @@
    "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
-   "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
@@ -9377,7 +9378,6 @@
    "sheath_dagger_iron",
    "sheath_dagger_mithril",
    "sheath_dagger_orcish",
-   "sheath_dagger_silver",
    "sheath_dagger_steel",
    "sheath_greatsword",
    "sheath_pistolet",
@@ -10105,7 +10105,9 @@
  },
  "hang": {
   "8c1599982389": [
-   "plain_robes_hooded_plated"
+   "plain_robes_hooded_plated",
+   "sheath_bow_long_mithril",
+   "sheath_dagger_silver"
   ],
   "965fdb90a374": [
    "anticlere_surcoat",
@@ -10377,7 +10379,6 @@
    "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
-   "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
@@ -10437,7 +10438,6 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
-   "sheath_dagger_silver",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
@@ -10863,7 +10863,6 @@
    "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
-   "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
@@ -10923,7 +10922,6 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
-   "sheath_dagger_silver",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
@@ -11040,7 +11038,9 @@
    "wrap_plated"
   ],
   "c7f0f8e07691": [
-   "plain_robes_hooded_plated"
+   "plain_robes_hooded_plated",
+   "sheath_bow_long_mithril",
+   "sheath_dagger_silver"
   ]
  },
  "horseidle": {
@@ -11307,7 +11307,6 @@
    "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
-   "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
@@ -11367,7 +11366,6 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
-   "sheath_dagger_silver",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
@@ -11484,12 +11482,16 @@
    "wrap_plated"
   ],
   "4fbcaae78a7c": [
-   "plain_robes_hooded_plated"
+   "plain_robes_hooded_plated",
+   "sheath_bow_long_mithril",
+   "sheath_dagger_silver"
   ]
  },
  "horsewalk": {
   "70b676917710": [
-   "plain_robes_hooded_plated"
+   "plain_robes_hooded_plated",
+   "sheath_bow_long_mithril",
+   "sheath_dagger_silver"
   ],
   "a1f4af4ebaba": [
    "anticlere_surcoat",
@@ -11754,7 +11756,6 @@
    "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
-   "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
@@ -11814,7 +11815,6 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
-   "sheath_dagger_silver",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
@@ -11933,7 +11933,10 @@
  },
  "hurt": {
   "d70800b47753": [
-   "plain_robes_hooded_plated"
+   "plain_robes_hooded_plated",
+   "scabbard_pistolet",
+   "sheath_bow_long_mithril",
+   "sheath_dagger_silver"
   ],
   "dbe018189fec": [
    "anticlere_surcoat",
@@ -12250,7 +12253,6 @@
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
-   "scabbard_pistolet",
    "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
@@ -12261,7 +12263,6 @@
    "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
-   "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
@@ -12321,7 +12322,6 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
-   "sheath_dagger_silver",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
@@ -12763,7 +12763,6 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
-   "sheath_dagger_silver",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
@@ -12867,7 +12866,8 @@
    "wrap_plated"
   ],
   "4fd438e367f5": [
-   "plain_robes_hooded_plated"
+   "plain_robes_hooded_plated",
+   "sheath_dagger_silver"
   ]
  },
  "hurt_staff": {
@@ -13499,7 +13499,6 @@
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
-   "scabbard_pistolet",
    "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
@@ -13510,7 +13509,6 @@
    "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
-   "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
@@ -13570,7 +13568,6 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
-   "sheath_dagger_silver",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
@@ -13709,7 +13706,10 @@
    "wrap_plated"
   ],
   "a218c694ec9c": [
-   "plain_robes_hooded_plated"
+   "plain_robes_hooded_plated",
+   "scabbard_pistolet",
+   "sheath_bow_long_mithril",
+   "sheath_dagger_silver"
   ]
  },
  "idle_bow": {
@@ -14012,7 +14012,6 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
-   "sheath_dagger_silver",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
@@ -14116,7 +14115,8 @@
    "wrap_plated"
   ],
   "6f3eb095c020": [
-   "plain_robes_hooded_plated"
+   "plain_robes_hooded_plated",
+   "sheath_dagger_silver"
   ]
  },
  "idle_staff": {
@@ -14481,7 +14481,9 @@
  },
  "jump": {
   "30c6916ff8c9": [
-   "plain_robes_hooded_plated"
+   "plain_robes_hooded_plated",
+   "sheath_bow_long_mithril",
+   "sheath_dagger_silver"
   ],
   "c4804f800aa5": [
    "anticlere_surcoat",
@@ -14826,7 +14828,6 @@
    "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
-   "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
@@ -14886,7 +14887,6 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
-   "sheath_dagger_silver",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
@@ -15143,7 +15143,9 @@
  },
  "mantle": {
   "550cfaf8ba65": [
-   "plain_robes_hooded_plated"
+   "plain_robes_hooded_plated",
+   "sheath_bow_long_mithril",
+   "sheath_dagger_silver"
   ],
   "a803ad28321b": [
    "anticlere_surcoat",
@@ -15415,7 +15417,6 @@
    "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
-   "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
@@ -15475,7 +15476,6 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
-   "sheath_dagger_silver",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
@@ -16737,7 +16737,8 @@
  },
  "pistolready": {
   "1aeb5b199b81": [
-   "plain_robes_hooded_plated"
+   "plain_robes_hooded_plated",
+   "scabbard_pistolet"
   ],
   "620a57d3ed74": [
    "anticlere_surcoat",
@@ -17001,7 +17002,6 @@
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel_l",
-   "scabbard_pistolet",
    "scabbard_pistolet_l",
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
@@ -17380,7 +17380,6 @@
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel_l",
-   "scabbard_pistolet",
    "scabbard_pistolet_l",
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
@@ -17496,12 +17495,16 @@
    "wrap_plated"
   ],
   "fe5ddaddaca8": [
-   "plain_robes_hooded_plated"
+   "plain_robes_hooded_plated",
+   "scabbard_pistolet"
   ]
  },
  "pistolrun": {
   "bb446894e200": [
-   "plain_robes_hooded_plated"
+   "plain_robes_hooded_plated",
+   "scabbard_pistolet",
+   "sheath_bow_long_mithril",
+   "sheath_dagger_silver"
   ],
   "c8cb06555b83": [
    "anticlere_surcoat",
@@ -17766,7 +17769,6 @@
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel_l",
-   "scabbard_pistolet",
    "scabbard_pistolet_l",
    "scabbard_sword_l",
    "sheath_axe",
@@ -17776,7 +17778,6 @@
    "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
-   "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
@@ -17836,7 +17837,6 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
-   "sheath_dagger_silver",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
@@ -17955,7 +17955,8 @@
  },
  "pistolshot": {
   "05e53c1fd1c9": [
-   "plain_robes_hooded_plated"
+   "plain_robes_hooded_plated",
+   "scabbard_pistolet"
   ],
   "6fc7b2d3b303": [
    "anticlere_surcoat",
@@ -18219,7 +18220,6 @@
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel_l",
-   "scabbard_pistolet",
    "scabbard_pistolet_l",
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
@@ -18598,7 +18598,6 @@
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel_l",
-   "scabbard_pistolet",
    "scabbard_pistolet_l",
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
@@ -18714,7 +18713,8 @@
    "wrap_plated"
   ],
   "bf0647f3b1d7": [
-   "plain_robes_hooded_plated"
+   "plain_robes_hooded_plated",
+   "scabbard_pistolet"
   ]
  },
  "play_flute": {
@@ -20325,7 +20325,6 @@
    "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
-   "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
@@ -20385,7 +20384,6 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
-   "sheath_dagger_silver",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
@@ -20592,7 +20590,9 @@
    "wrap_plated"
   ],
   "b804342195f0": [
-   "plain_robes_hooded_plated"
+   "plain_robes_hooded_plated",
+   "sheath_bow_long_mithril",
+   "sheath_dagger_silver"
   ]
  },
  "serve": {
@@ -20869,7 +20869,6 @@
    "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
-   "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
@@ -20929,7 +20928,6 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
-   "sheath_dagger_silver",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
@@ -21046,7 +21044,9 @@
    "wrap_plated"
   ],
   "f7d58f0aff03": [
-   "plain_robes_hooded_plated"
+   "plain_robes_hooded_plated",
+   "sheath_bow_long_mithril",
+   "sheath_dagger_silver"
   ]
  },
  "sit": {
@@ -21820,7 +21820,6 @@
    "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
-   "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
@@ -21880,7 +21879,6 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
-   "sheath_dagger_silver",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
@@ -22033,7 +22031,9 @@
    "wrap_plated"
   ],
   "a3b92f7534b9": [
-   "plain_robes_hooded_plated"
+   "plain_robes_hooded_plated",
+   "sheath_bow_long_mithril",
+   "sheath_dagger_silver"
   ]
  },
  "sweep": {
@@ -24142,7 +24142,9 @@
  },
  "vault": {
   "91eb88113a05": [
-   "plain_robes_hooded_plated"
+   "plain_robes_hooded_plated",
+   "sheath_bow_long_mithril",
+   "sheath_dagger_silver"
   ],
   "b5d1f95a1dd8": [
    "anticlere_surcoat",
@@ -24414,7 +24416,6 @@
    "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
-   "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
@@ -24474,7 +24475,6 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
-   "sheath_dagger_silver",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
@@ -24905,7 +24905,6 @@
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
-   "scabbard_pistolet",
    "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
@@ -24916,7 +24915,6 @@
    "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
-   "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
@@ -24976,7 +24974,6 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
-   "sheath_dagger_silver",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
@@ -25115,7 +25112,10 @@
    "wrap_plated"
   ],
   "f0aaa5871baf": [
-   "plain_robes_hooded_plated"
+   "plain_robes_hooded_plated",
+   "scabbard_pistolet",
+   "sheath_bow_long_mithril",
+   "sheath_dagger_silver"
   ]
  },
  "walk_bow": {
@@ -25418,7 +25418,6 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
-   "sheath_dagger_silver",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
@@ -25522,7 +25521,8 @@
    "wrap_plated"
   ],
   "e61815c64dc6": [
-   "plain_robes_hooded_plated"
+   "plain_robes_hooded_plated",
+   "sheath_dagger_silver"
   ]
  },
  "walk_staff": {
