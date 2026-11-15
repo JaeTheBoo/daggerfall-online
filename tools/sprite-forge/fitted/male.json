@@ -14219,10 +14219,8 @@
    "breeches",
    "casual_cloak_hooded_drape",
    "casual_pants",
-   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "face_hooded",
-   "formal_cloak_drape",
    "formal_tunic",
    "formal_tunic_drape",
    "hair_crop",
@@ -14248,7 +14246,10 @@
    "tall_boots",
    "vest"
   ],
-  "7f57338682b3": []
+  "7f57338682b3": [
+   "dwynnen_surcoat",
+   "formal_cloak_drape"
+  ]
  },
  "jump": {
   "9f690b1c6519": [
