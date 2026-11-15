@@ -79,7 +79,7 @@ export function ketchRecordText(rec) {
  *   claim: (receipt: string, cid: string) => Promise<any>,
  *   store?: { get: (k: string) => any, set: (k: string, v: any) => void }|null,
  *   nowS?: () => (number|null), nowMs?: () => number, say?: (text: string) => void, me?: () => (string|null),
- *   paid?: (claims: any, answer: any) => void, cid?: () => string,
+ *   paid?: (claims: any, answer: any, receipt: string) => void, cid?: () => string,
  * }} deps `claim` net/accountClient.js accountKetch's - `{ ok, data }` or `{ ok: false, error, why? }`, never a throw; `nowS`
  *   the relay's clock (null unheard); `me` the signed-in account; `paid` the hold's share answered - its spoils to roll
  */
@@ -159,7 +159,7 @@ export function createKetchClaims({
             noteAct('warden-felled');
           } // the act once, kept before it is said
           try {
-            paid(c, d);
+            paid(c, d, r);
           } catch (err) {
             console.warn('[kt] spoils', err?.message ?? err);
           }

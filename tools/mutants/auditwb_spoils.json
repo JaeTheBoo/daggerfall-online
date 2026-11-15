@@ -83,8 +83,8 @@
   {
     "name": "AUDWB-A9-the-burst-by-the-day-alone",
     "file": "src/scenes/gate/gateCourt.js",
-    "old": "at, bearing, acct: claims.s, keep, claims }))",
-    "new": "at, bearing, keep, claims }))",
+    "old": "at, bearing, acct: claims.s, keep, claims, roll }))",
+    "new": "at, bearing, keep, claims, roll }))",
     "tests": [
       "test/net/gate/auditwb_spoils.test.js"
     ]

@@ -1370,6 +1370,38 @@ game's bounds. A questline's ending gear, standing and legal reputation are the 
 | `quests: <id> <mode> took <script> on roll N: gold {...}, pieces N` | The home kept a take. |
 | `quests: <id> <mode> take of <script> on roll N refused: <why>` | `stale`, `held`, `again`, `full` or `seed`. |
 
+## Spoils
+
+The home decides what a boss's or an event's spoils are (`src/net/realm/spoilBook.js`, `server/src/homeSpoils.js`).
+The pools it serves are a gate's, a town's thanks, a staff event's, the dragon's, a serpent's, the Hour's and a
+star's. It keeps a spoils book on the held clock (`sb`).
+
+**A receipt.** Where the home holds the rules (claims `log` or `on`), the page hands its home the relay's receipt in
+a `spoil` frame (`src/systems/spoilHome.js`). The home checks the signature with the relay's own key
+(`GATE_SIGNING_KEY`) and that the receipt names its player. The judge rolls the pool's own list
+(`SPOIL_ROLL_KIND`, `game-server/src/spoilRolls.js`) on the receipt's seed, at the level the home holds and no
+higher than the receipt's. The home books one slot for each thing rolled, and the page shows the list it is given.
+The same receipt asked again answers what is left of that one roll. A receipt spent answers nothing.
+
+**Pieces and gold.** A piece whose print an open slot holds is proved when it arrives, whatever kind the page names,
+and a stacking kind by its count. Spoils gold is the gain kind `spoil` with its slot's key (`spoilGold`), paid no
+more than the slot holds (`left`). Spoils gold with no key is paid nothing under `on`.
+
+**Refusals.** A forged, expired or unsigned receipt is `sign`. Another account's is `acct`, and one spent is
+`spent`. Under `on` the page then shows nothing, never its own roll. Under `log` the home counts the refusal as
+`log-spoil-` and its name, and answers `off`. A home with no receipt key or no judge answers `off`, and the page
+rolls its own. A receipt the home did not answer is asked again, four times at most.
+
+**What is not the home's yet.** One receipt is spent once a character, not once an account. A town's thanks count
+the town held as the page says (`hd`). Spoils kept for another character than the one standing are the page's roll.
+The sky ketch's share is served where its device kept the receipt. An elite gate's spoils, a Tithe-Imp's tithe and a
+legend's purse on the Eltheric Ocean are the page's roll, so under `on` their pieces and gold are paid nothing.
+
+| Line | When |
+| --- | --- |
+| `spoils: <id> <mode> <pool> rolled at level N: N things` | The home booked a receipt's roll. |
+| `spoils: <id> <mode> <pool> receipt refused: <why>` | A forgery, a lapsed receipt or another account's. |
+
 ## The modes
 
 The relay setting `ownMode` (`src/net/relayCfg.js`) sets each group's mode (`ownModesOf`). `page` or `measure` sets

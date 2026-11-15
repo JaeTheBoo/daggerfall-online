@@ -58,6 +58,7 @@ import { roomsLeft, leftSeatsOf, askLeftRooms } from './homeLeftRooms.js';
 import { arrivalsLaid } from './homeArrivals.js';
 import { questBookHeld, clockQuested, questsReady, questAskOf, askQuestRoll, questPrints, questArrivals } from './homeQuests.js';
 import { questStanding } from './homeQuests.js';
+import { spoilAsked, spoilsArrived, spoilsClaimed } from './homeSpoils.js';
 import { questFrameOk, questBookSeeded, questTaken, questEnded, takeRefused } from '../../src/net/realm/questBook.js';
 import { questTakeFaction } from '../../src/net/realm/questBook.js';
 import { askPace } from './homePace.js';
@@ -1112,6 +1113,8 @@ export class Character {
       await askLeftRooms(wants, leftSeatsOf(this.leftRooms, seat, Date.now()), (at, take, gold) => askStock(this.env, { id: h.id, seat: at, take, ...(log ? {} : { gold }) }), goldNow);
       /** @type {Set<string>} */
       const stocked = new Set(quested.proved);
+      // a piece a receipt's roll holds is proved by it, once (homeSpoils.js)
+      ({ book } = spoilsArrived(h, m.as ?? [], held, book, this.arrived, stocked));
       /** @type {Map<string, { cost: number, key?: string, n?: number }>} what each arrival off a shelf costs */
       const costs = new Map();
       /** @type {Set<string>} */
@@ -1361,6 +1364,8 @@ export class Character {
       // them, refused, or paid and counted where the home only watches
       const unsold = groupHeld('fleet') ? m.cs.filter((/** @type {any} */ c) => c.k === 'trade') : [];
       if (unsold.length && mode === 'on') m.cs = m.cs.filter((/** @type {any} */ c) => c.k !== 'trade');
+      // a receipt's gold is paid out of its roll's slot, once (homeSpoils.js)
+      m.cs = spoilsClaimed(h, m.cs, mode);
       const w = claimsWorked(heldOf(h.heldClock) ?? newHeld(), h.flags, m.cs.filter((/** @type {any} */ c) => c.k !== 'pile'), { level, log: mode === 'log', waited: this.saleWaits });
       if (unsold.length && mode === 'on') for (const c of unsold) w.rs.push({ i: c.i, c: 0, why: 'kind' });
       if (unsold.length) w.flags = flagsWith(w.flags, mode === 'on' ? 'trade-held' : 'log-trade-held');
@@ -1475,6 +1480,7 @@ export class Character {
     if (m.t === 'sheet') return this._slice(ws, m);
     if (m.t === 'portal') return this._portal(ws, m);
     if (m.t === 'quest') return this._quest(ws, m);
+    if (m.t === 'spoil') return spoilAsked(this, ws, m, claimModeNow(this.env));
     if (m.t === 'roll') return this._roll(ws, m);
     if (m.t === 'steal') return this._steal(ws, m);
     // behind a hello, which writes back the attachment it read before its checkout

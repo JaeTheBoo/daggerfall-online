@@ -29,6 +29,8 @@ import { PACE_KIND } from '../../src/net/realm/stepLaw.js';
 import { PLACE_KIND } from '../../src/net/realm/leapLaw.js';
 import { QUEST_ROLL_KIND } from '../../src/net/realm/questBook.js';
 import { questRolledBody } from './questRolls.js';
+import { SPOIL_ROLL_KIND } from '../../src/net/realm/spoilBook.js';
+import { spoilRolledBody } from './spoilRolls.js';
 import { actPlaceOf } from '../../src/systems/actPlace.js';
 import { magicFiles } from './magicFiles.js';
 import { storedBook } from './spellBook.js';
@@ -179,6 +181,8 @@ export function judgeBody(bytes, { spellsByIndex = null } = {}) {
   if (record(m) && m.k === PLACE_KIND && m.save === undefined) return placedBody(m);
   // a quest's items minted on a home's seed, which reads no save: the home says the level it holds
   if (record(m) && m.k === QUEST_ROLL_KIND && m.save === undefined) return questRolledBody(m);
+  // a receipt's spoils rolled at the level the home holds, which reads no save either
+  if (record(m) && m.k === SPOIL_ROLL_KIND && m.save === undefined) return spoilRolledBody(m);
   if (!record(m) || !record(m.save)) return { status: 400, body: SHAPE, k: '?', id: '-' };
   // a character's own top speeds, which run no rule and change nothing
   if (m.k === PACE_KIND) return asOnlinePage(() => paced(m.save, idOf(m.id), spellsByIndex, m.firm));

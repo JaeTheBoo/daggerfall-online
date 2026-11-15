@@ -23,6 +23,7 @@ import { setMidScreenText } from '../ui/midScreenText.js';
 import { newDragonMount, isDragonMount, hasDragon, DRAGON_MOUNT_ONLINE } from '../systems/dragon/dragonMount.js'; // DRAGON5: the tame bound
 import { DRAGON_CLAIM_TEXT } from '../systems/dragon/dragonWords.js';
 import { createSpoilsPool, spoilsStore, recoverSpoils, spoilsLevel, spoilsLock } from './spoilsPool.js';
+import { servedGrant } from '../systems/spoilHome.js';
 
 /** The tames the service drew for this device's accounts, not yet bound: `[{ id, look, character, w }]`. */
 export const DRAGON_TAMES_KEY = 'dragon4.tamed';
@@ -69,7 +70,7 @@ export function createDragonRewards(host) {
     if (!c) return undefined;
     const level = spoilsLevel(entry.ch === who() ? (playerEntity.level ?? 1) : Number(entry.lv) || c.l || 1, c.l);
     return spoilsLock(() =>
-      spoils.grant({
+      servedGrant(spoils, 'dragon', entry.r, {
         day: dragonSpoilsDay(c.q, c.p),
         acct: c.s,
         roll: () => dragonSpoilsList(c.c, level, c.x),

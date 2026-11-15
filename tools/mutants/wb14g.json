@@ -75,7 +75,7 @@
   },
   {
     "name": "WB14g-the-claims-p-unread",
-    "file": "src/scenes/spoilsPool.js",
+    "file": "src/systems/gate/gateSpoils.js",
     "old": "rollSpoils(seed, level, claims?.p ?? 0)",
     "new": "rollSpoils(seed, level)",
     "tests": [
@@ -84,7 +84,7 @@
   },
   {
     "name": "WB14g-the-pictures-shifted",
-    "file": "src/scenes/spoilsPool.js",
+    "file": "src/systems/gate/gateSpoils.js",
     "old": "record: p.tier === 'gilded' || i >= firstPortent ? null : flat()",
     "new": "record: p.tier === 'gilded' ? null : flat()",
     "tests": [

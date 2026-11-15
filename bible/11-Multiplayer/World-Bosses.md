@@ -90,7 +90,8 @@ account service's `POST /v1/gate/claim` writes one `gate_kills` row a gate and a
 a Deadlands Ember (`SIGIL_STONE_TEMPLATE`), and last the Dragonfire Oath at `GATE_GILDED_CHANCE`. The pieces burst from
 his body and bounce to rest (`src/world/gate/gateSpew.js`); walking over one takes it. Pieces left on the floor go to
 the mailbox, or into the pack where post cannot go. A receipt that arrives outside the court is paid straight into the
-pack. The Sigil Broker trades in Deadlands Embers.
+pack. The Sigil Broker trades in Deadlands Embers. Where the character's home holds the rules, the server rolls
+them, at the level the home holds (`Server-Character.md`, Spoils), and the burst waits for its answer.
 
 ## Rules
 

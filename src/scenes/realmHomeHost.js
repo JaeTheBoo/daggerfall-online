@@ -25,6 +25,7 @@ import { setPackHome, packTold, packLeft } from '../systems/packWatch.js';
 import { setSheetHome, sheetLeft } from '../systems/sheetWatch.js';
 import { setPortalHome, portalLeft } from '../systems/portalSay.js';
 import { setQuestHome, questLeft } from '../systems/questHome.js';
+import { setSpoilHome, spoilLeft } from '../systems/spoilHome.js';
 import { setStockHome, stockLeft } from '../systems/stockLists.js';
 import { placePieces } from '../net/realm/pieceBook.js';
 import { tellHeldWaits, forgetHeldWaits } from '../systems/heldWaits.js';
@@ -137,6 +138,7 @@ export function createRealmSession(o, { entity = playerEntity, toHome = reloadTh
     setSheetHome(null);
     setPortalHome(null);
     setQuestHome(null);
+    setSpoilHome(null);
     setStockHome(null);
     setPracticeHome(false);
     openCurseBookDoor(null);
@@ -177,6 +179,8 @@ export function createRealmSession(o, { entity = playerEntity, toHome = reloadTh
   setPortalHome(s);
   // a quest's items are minted on the home's seed, and a quest taken or ended is told (questHome.js)
   setQuestHome(boot.claims === 'on' || boot.claims === 'log' ? s : null, boot.qs);
+  // a receipt's spoils are rolled by the server and shown as the home answers them (spoilHome.js)
+  setSpoilHome(boot.claims === 'on' || boot.claims === 'log' ? s : null);
   // a home that holds no rules stocks nothing: the page rolls its shelves as it always did (stockLists.js)
   setStockHome(boot.claims === 'on' || boot.claims === 'log' ? s : null, entity);
   // a home that holds the rules takes a death's toll off the purse it holds, and the page takes none of its own
@@ -184,6 +188,8 @@ export function createRealmSession(o, { entity = playerEntity, toHome = reloadTh
   // the watch and the gate end with their session, once its last save has gone
   const left = s.leave;
   s.leave = (/** @type {any} */ a) => Promise.resolve(left.call(s, a)).finally(() => { gainLeft(s); packLeft(s); sheetLeft(s); portalLeft(s); questLeft(s); stockLeft(s); deathHomeLeft(s); });
+  const leftSpoils = s.leave;
+  s.leave = (/** @type {any} */ a) => Promise.resolve(leftSpoils.call(s, a)).finally(() => spoilLeft(s));
   setPracticeHome(true);
   // a quest's lesson the last session could not take is asked of this one
   askLessons(entity, true);

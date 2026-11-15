@@ -227,7 +227,7 @@ test('gain gate: gold paid out is told to the home as it goes, beside a gain of 
   await settled();
   assert.equal(home._goldHeld(home.held), 70, 'the home\'s count is the purse');
   // a gain and a payment in the same moment: the payment is still seen
-  addGoldPieces(entity, 20, 'spoil');
+  addGoldPieces(entity, 20, 'misc');
   entity.goldPieces -= 15;
   assert.equal(goldRead(), 15);
   await settled();

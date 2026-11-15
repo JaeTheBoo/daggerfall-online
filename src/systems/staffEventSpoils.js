@@ -19,6 +19,7 @@ import { seededRng } from './wind/wind.js';
 import { spoilsBase, magicOrBetter } from './gate/gateSpoils.js';
 import { applyRarity, lastPass, techniquePass } from './loot/lootRarity.js';
 import { t } from './textManager.js';
+import { servedGrant } from './spoilHome.js';
 
 /**
  * THE DROP TABLE - every number the reward pays, here alone.
@@ -95,11 +96,12 @@ export function staffSpoilsList(/** @type {number} */ seed, /** @type {number} *
  * pool) under `lock` (the world's spoils lock), at `level`, once a receipt and account.
  * @param {{ grant: (o: any) => any }} pool @param {(f: () => any) => Promise<any>} lock
  * @param {{ v: string, s: string, c: number, r: number }} c the receipt's claims (readStaffReceipt) @param {number} level
+ * @param {string} [r] the receipt itself, which a home that holds the rules rolls (systems/spoilHome.js)
  */
-export function grantStaffSpoils(pool, lock, c, level) {
+export function grantStaffSpoils(pool, lock, c, level, r = '') {
   const lv = Math.max(1, Math.floor(Number(level) || 1));
   return lock(() =>
-    pool.grant({
+    servedGrant(pool, 'staff', r, {
       day: staffSpoilsDay(c.v),
       acct: c.s,
       roll: () => staffSpoilsList(c.c, lv, c.r),
