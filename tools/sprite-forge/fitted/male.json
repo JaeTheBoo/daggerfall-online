@@ -5533,7 +5533,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
-   "dagger_adamantium_l",
    "dagger_daedric",
    "dagger_daedric_l",
    "dagger_dwarven",
@@ -6012,10 +6011,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "5088905a12a6": []
+  "5088905a12a6": [
+   "dagger_adamantium_l"
+  ]
  },
  "crouch_walk": {
-  "904ebb38b668": [],
+  "904ebb38b668": [
+   "dagger_adamantium_l"
+  ],
   "dc5e78406fe3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -6097,7 +6100,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
-   "dagger_adamantium_l",
    "dagger_daedric",
    "dagger_daedric_l",
    "dagger_dwarven",
@@ -14291,7 +14293,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
-   "dagger_adamantium_l",
    "dagger_daedric",
    "dagger_daedric_l",
    "dagger_dwarven",
@@ -14770,7 +14771,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d5223caf139a": []
+  "d5223caf139a": [
+   "dagger_adamantium_l"
+  ]
  },
  "kneel": {
   "1ca64fe531f0": [
@@ -19683,7 +19686,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
-   "dagger_adamantium_l",
    "dagger_daedric",
    "dagger_daedric_l",
    "dagger_dwarven",
@@ -20206,7 +20208,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "4bc9bdd78e84": []
+  "4bc9bdd78e84": [
+   "dagger_adamantium_l"
+  ]
  },
  "serve": {
   "e19ebd52c8f1": []
@@ -22496,7 +22500,9 @@
   ]
  },
  "twinguard": {
-  "6af05c73da28": [],
+  "6af05c73da28": [
+   "dagger_adamantium_l"
+  ],
   "fe591c07ea2a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22567,7 +22573,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
-   "dagger_adamantium_l",
    "dagger_daedric",
    "dagger_daedric_l",
    "dagger_dwarven",
@@ -22894,7 +22899,9 @@
   ]
  },
  "twinmarch": {
-  "45ef831691d3": [],
+  "45ef831691d3": [
+   "dagger_adamantium_l"
+  ],
   "cc2846b302b9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22965,7 +22972,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
-   "dagger_adamantium_l",
    "dagger_daedric",
    "dagger_daedric_l",
    "dagger_dwarven",
@@ -23292,7 +23298,9 @@
   ]
  },
  "twinslash": {
-  "2b811a952727": [],
+  "2b811a952727": [
+   "dagger_adamantium_l"
+  ],
   "7e0401a6f902": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -23363,7 +23371,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
-   "dagger_adamantium_l",
    "dagger_daedric",
    "dagger_daedric_l",
    "dagger_dwarven",
