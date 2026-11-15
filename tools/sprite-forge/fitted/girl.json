@@ -461,13 +461,14 @@
    "long_skirt",
    "long_skirt_drape",
    "peasant_blouse",
-   "prop_broom",
    "shirt_long_round",
    "shirt_short_round",
    "shoes",
    "tall_boots",
    "vest"
   ],
-  "29b8727c5238": []
+  "29b8727c5238": [
+   "prop_broom"
+  ]
  }
 }
