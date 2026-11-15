@@ -49,6 +49,8 @@ import { REST_WAIT_PER_HOUR } from '../../src/systems/rest/restSession.js';
 import { tallyMotion } from '../../game-server/src/seatEvents.js';
 import { VIT_DUE_MS } from '../../game-server/src/seatVitals.js';
 import { WEAPONS } from '../../src/characters/weapons.js';
+import { ARTIFACTS } from '../../src/systems/artifactEffects.js';
+import { ENCHANTMENT_TYPES } from '../../src/formats/magicDef.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
@@ -347,6 +349,16 @@ test('pools: the room\'s landing of a weapon blow credits the record\'s blow gif
   foes._land(f, seat, 3, 0, { kind: 'arrow' });
   foes._land(f, seat, 3, 0, { kind: 'spell' });
   assert.equal(L.m.credit, 6, 'a blow and a shaft, never a spell');
+  // the Mace of Molag Bal's strike: the foe's magicka up to the blow's damage, a shaft's none
+  const mace = Object.assign(createWeapon(WEAPONS.Mace, 3, () => 0.5), { enchantments: [{ type: ENCHANTMENT_TYPES.SpecialArtifactEffect, param: ARTIFACTS.MaceOfMolagBal }] });
+  [L.m.credit, f.entity.magicka, L.pbook] = [0, 40, { ...L.pbook, blow: { m: 0, refund: 0 } }];
+  foes._land(f, seat, 25, 0, { kind: 'melee', weapon: mace });
+  assert.equal(L.m.credit, 25, 'its damage’s worth');
+  foes._land(f, seat, 60, 0, { kind: 'melee', weapon: mace });
+  assert.equal(L.m.credit, 25 + 40, 'the foe’s magicka at most');
+  foes._land(f, seat, 25, 0, { kind: 'arrow', weapon: null });
+  foes._land(f, seat, 25, 0, { kind: 'melee', weapon: createWeapon(WEAPONS.Mace, 3, () => 0.5) });
+  assert.equal(L.m.credit, 65, 'nor another mace’s');
   // and the room's tick runs out an item use's wait for its record read again
   L.usedWait = [{ ti: REST_ITEM.Tonic, at: 0 }];
   foes.vitals.waiting.add(L);

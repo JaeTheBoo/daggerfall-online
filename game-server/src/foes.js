@@ -651,7 +651,7 @@ export class RoomFoes {
     if (seat && !f.enc) this.hurt.add(f);
     if (seat) this.vitals.landed(seat, d, nowMs);
     // a weapon's blow, a bow's too: what the record's powers give back on one (seatVitals.js weaponLanded)
-    if (seat && how.kind !== 'spell') this.vitals.weaponLanded(seat, nowMs);
+    if (seat && how.kind !== 'spell') this.vitals.weaponLanded(seat, nowMs, f, dmg, how);
     if (f.entity.health > 0) return d;
     // a revenant does not die here: it is down, with no body, until its page says what it did (ledRevenant.js)
     if (f.rev) {

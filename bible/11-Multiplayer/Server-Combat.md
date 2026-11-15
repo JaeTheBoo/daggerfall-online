@@ -700,6 +700,10 @@ cast’s cost. Each foe a path’s press strikes (`seatSwing.js` `judgePress`, `
 Judgement’s health. A blow that takes health under a line: Absolution’s and Stand Firm’s heal. A spell that restores
 magicka is credited as a heal. A gift behind a chance or a clock the server does not run is counted at its most.
 
+**A strike’s drain.** A blow of the Mace of Molag Bal that lands drains the foe’s magicka, up to the blow’s damage,
+into the wielder’s (`weaponLanded`, from the blow’s weapon, or the worn one where the blow names none). The page’s
+save may keep it, so the server credits it at its most. A shaft and another weapon drain nothing.
+
 **Items.** The page names in its report each tonic, candle kneel, forage food and spent Welkynd Stone it used (`it`,
 `src/net/gsItemUses.js`, from `useTonic`, `meditate`, `eatForagingFood` and `useItem`). The server credits each by
 the item’s own rule (`itemGift`; a Welkynd Stone fills the magicka) while the record holds a use of it the room has

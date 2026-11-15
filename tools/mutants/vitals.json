@@ -1031,5 +1031,50 @@
     "tests": [
       "test/server/gameserver_vitalscarry.test.js"
     ]
+  },
+  {
+    "name": "POOLS-mace-drains-nothing",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    if (mace) this._poolCredit(L.m, Math.min(Math.max(0, f?.entity?.magicka ?? 0), dmg), nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "POOLS-mace-past-the-foe",
+    "file": "game-server/src/seatVitals.js",
+    "old": "Math.min(Math.max(0, f?.entity?.magicka ?? 0), dmg)",
+    "new": "dmg",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "POOLS-any-mace-drains",
+    "file": "game-server/src/seatVitals.js",
+    "old": "how.weapon ? hasArtifactSubtype(how.weapon, ARTIFACTS.MaceOfMolagBal) :",
+    "new": "how.weapon ? true :",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "POOLS-shaft-drains",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    const mace = how?.kind === 'melee' && dmg > 0 &&",
+    "new": "    const mace = dmg > 0 &&",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "POOLS-land-names-no-foe",
+    "file": "game-server/src/foes.js",
+    "old": "this.vitals.weaponLanded(seat, nowMs, f, dmg, how);",
+    "new": "this.vitals.weaponLanded(seat, nowMs);",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
   }
 ]
