@@ -61050,7 +61050,7 @@
     "loincloth_long_drape": {
      "bracerun": {
       "cell": [
-       91,
+       90,
        105
       ],
       "frames": 4,
@@ -61061,7 +61061,7 @@
      },
      "gunrun": {
       "cell": [
-       91,
+       90,
        105
       ],
       "frames": 4,
@@ -61094,7 +61094,7 @@
      },
      "pistolrun": {
       "cell": [
-       91,
+       90,
        105
       ],
       "frames": 4,
@@ -61103,20 +61103,9 @@
        99
       ]
      },
-     "run": {
-      "cell": [
-       92,
-       105
-      ],
-      "frames": 4,
-      "root": [
-       45,
-       99
-      ]
-     },
      "xbowrun": {
       "cell": [
-       91,
+       90,
        105
       ],
       "frames": 4,
@@ -113940,26 +113929,25 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
      "gunreload",
+     "gunrun",
      "pistolready",
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
-     "horseidle",
-     "horsewalk",
-     "horsegallop",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
-     "parry_bow",
-     "warcry_bow",
-     "breathe_bow",
+     "bracerun",
+     "xbowrun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -113968,12 +113956,13 @@
      "climb",
      "mantle",
      "vault",
-     "run",
      "cast",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun"
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "loincloth_long_plated": [
      "walk",
