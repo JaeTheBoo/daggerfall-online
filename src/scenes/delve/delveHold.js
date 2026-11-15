@@ -80,6 +80,9 @@ export function createHoldFoes(site, host) {
       return null;
     } // the attempt ended while it stood
     f._delve = stamp;
+    const tag = host.tag?.(stamp);
+    if (tag) f.eventTag = tag; // its kill told the site's room (scenes/gsEventTag.js), the captain named its chief
+    if (tag && stamp.cap) f.eventChief = true;
     host.mark?.(f);
     return f;
   }

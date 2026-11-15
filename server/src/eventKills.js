@@ -15,6 +15,7 @@ import { staffEventKills } from './staffEvents.js';
 import { raidKills } from './raidKills.js';
 import { starKills } from './starKills.js';
 import { riteKills } from './riteKills.js';
+import { delvePlaceOf, isDelvePlace, tellDelvePlace, delveKillsAt } from './delveKills.js';
 
 /** A room's door for the kills the Worker's door hands it. */
 export const EVENT_KILLS_INTERNAL = '/internal/event/kills';
@@ -26,6 +27,7 @@ const json = (/** @type {any} */ o, status = 200) =>
 
 /** One room handed its kills: tried twice, then given up. @param {any} env @param {string} cell @param {object} body */
 async function tellRoom(env, cell, body) {
+  if (!isCellRoom(cell)) return tellDelvePlace(env, cell, body, EVENT_KILLS_INTERNAL);   // a Delve's dungeon, called by its room's name
   let why = 'no answer';
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
@@ -52,6 +54,11 @@ export async function tellEventKills(env, producer, evs, now = Date.now(), untol
   const byCell = new Map();
   for (const ev of evs) {
     const kill = eventKillOf(ev);
+    const place = kill ? delvePlaceOf(ev.q, kill.e) : null;   // a Delve's foe: its dungeon's room, in its page's layer
+    if (place) {
+      byCell.set(place, [...(byCell.get(place) ?? []), kill]);
+      continue;
+    }
     if (!kill || !eventKindOfTag(kill.e) || !isCellRoom(ev.q)) continue;
     byCell.set(ev.q, [...(byCell.get(ev.q) ?? []), kill]);
   }
@@ -74,6 +81,8 @@ export async function eventKillsInternal(room, request) {
     /* refused below */
   }
   const cell = body?.q;
+  const delve = isDelvePlace(cell) ? await delveKillsAt(room, body) : null;   // a Delve's dungeon, not a cell
+  if (delve) return json(delve, delve.ok ? 200 : 400);
   if (typeof body?.p !== 'string' || typeof cell !== 'string' || cell.length > EVENT_ROOM_MAX || !isCellRoom(cell) || !Array.isArray(body.kills)) return json({ ok: false }, 400);
   const now = Date.now();
   const mode = await eventKillsMode(room.env, now);

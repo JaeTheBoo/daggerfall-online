@@ -85,6 +85,8 @@ import {
 } from '../../systems/delve/delveWords.js';
 import { rollVault, vaultSource } from '../../systems/delve/delveVault.js';
 import { delveWireReady, sendDelveWord, attachDelveHearer } from '../../net/delve/delveLink.js';
+import { delveLayer } from '../../net/delve/delveLink.js';
+import { delveKillTag } from '../../net/delve/delveLaw.js';
 import { DELVE_ACTS, DELVE_NO, DELVE_HIT_MAX } from '../../net/wire.js';
 import {
   delvePlanWire,
@@ -331,6 +333,8 @@ export function createDelveHost({
     pick: () =>
       chooseRandomEnemy({ ...place, dungeonType: location?.mapTableData?.dungeonType, playerLevel: lv(), local: true }),
     elites: () => elitesAllowed({ inRoom: online() }),
+    // online, the game server tells the site's room each of its foes it kills (delveKills.js)
+    tag: (stamp) => (linked() ? delveKillTag(hash, stamp.i, stamp.cap ? 0 : stamp.w, delveLayer()) : null),
     alive: () => !dead,
     foes: () => api.foes ?? [],
     now: () => now,

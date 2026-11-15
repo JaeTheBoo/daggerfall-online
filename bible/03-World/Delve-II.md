@@ -37,6 +37,12 @@ the Features row **Dungeon encounters** (`dungeon-encounters`, on by default, fo
   speaker's party owns the site; only that party may work its puzzle. Steps are judged at the pose the room last heard.
   The room names the foes' machine, which stands them under the `delve` grant kind. Won, the ledger names its earners:
   the owning party's members at the site in its last 15 s. A relay older than `DELVE_RELAY_MIN` stands no site online.
+- **The game server's kills** (`server/src/delveKills.js`). Each foe the machine stands carries its plan, site, wave
+  and layer (`delveKillTag`); the captain is named. The game server tells each kill, and the Worker calls that
+  dungeon room's layer by name. Under the relay setting `eventKills` at `server`, a kill of the standing wave counts
+  one of its deaths, and the captain's kill wins the site once it has stood `HOLD_CAPTAIN_MIN_MS`; one killed sooner
+  wins at the machine's next word past that floor (`foldDelveKill`). The machine's word then says neither
+  (`delveWordUnderServer`), but still the wave's clear. Under `log` its word counts, with the kills counted beside it.
 - **Curated blocks** (`src/world/dungeon/curatedBlocks.js`, `src/world/dungeon/curatedSplice.js`). A real BLOCKS.BSA
   interior block as base, with objects dropped by name, Daggerfall's models, flats, markers and lights added, and one
   encounter's anchor. The records are `src/assets/delve/`: `crypt-hall`, `desecrated-chapel`, `mine-gallery`,
@@ -82,6 +88,7 @@ base block rather than a whole World Data JSON, so no block of the game's enters
 - `src/scenes/delve/` - the host, kinds, pieces, bodies, online half and lab
 - `src/systems/delve/delveVault.js` - the vault's roll
 - `server/src/delveRoom.js` - the relay's ledger
+- `server/src/delveKills.js`, `test/server/settings_delvekills.test.js` - the game server's kills of a site's foes
 - `test/net/delve/dlv1_law.test.js`, `test/net/delve/dlv4_law.test.js` - the law, every kind
 - `test/world/dlv1_sites.test.js` - the site law
 - `test/scenes/delve/dlv2_host.test.js`, `test/scenes/delve/dlv4_host.test.js` - the host offline

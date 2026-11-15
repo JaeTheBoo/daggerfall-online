@@ -642,7 +642,7 @@ export function starOfKillTag(tag) {
  * wave `w` it was stood for while that wave stands, as far as the wave's size; the master's fall, which its page
  * names (`chief`), kept (`sm`) and holding the star once the master has stood STAR_MASTER_MIN_MS - the owner's next
  * word holds one that fell sooner. Answers whether the ledger moved. Pure but for the ledger.
- * @param {StarLedger} led @param {any} kill @param {number} w @param {boolean} chief @param {number} nowMs
+ * @param {StarLedger & { sm?: number }} led @param {any} kill @param {number} w @param {boolean} chief @param {number} nowMs
  */
 export function foldStarKill(led, kill, w, chief, nowMs) {
   if (starOver(led)) return false;
