@@ -15719,7 +15719,11 @@
   ]
  },
  "parry": {
-  "2de141161334": [],
+  "2de141161334": [
+   "dagger_silver",
+   "sheath_pistolet_gilded_l",
+   "staff_ebony"
+  ],
   "ced8e4b3d297": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15808,7 +15812,6 @@
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
-   "dagger_silver",
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
@@ -16043,7 +16046,6 @@
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
-   "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
@@ -16064,7 +16066,6 @@
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
-   "staff_ebony",
    "staff_elven",
    "staff_iron",
    "staff_mithril",
@@ -16455,7 +16456,10 @@
   ]
  },
  "pistolready": {
-  "1d545656b352": [],
+  "1d545656b352": [
+   "sheath_pistolet_gilded_l",
+   "slung_shield_buckler_ebony"
+  ],
   "d7c339c87dec": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16733,7 +16737,6 @@
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
-   "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
@@ -16753,7 +16756,6 @@
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
-   "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
@@ -16830,7 +16832,10 @@
   ]
  },
  "pistolreload": {
-  "6d0472c32d03": [],
+  "6d0472c32d03": [
+   "sheath_pistolet_gilded_l",
+   "slung_shield_buckler_ebony"
+  ],
   "a15e4f0a9d69": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17108,7 +17113,6 @@
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
-   "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
@@ -17128,7 +17132,6 @@
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
-   "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
@@ -17532,16 +17535,13 @@
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
    "sheath_dagger_mithril_l",
-   "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
    "sheath_greatsword",
-   "sheath_pistolet",
    "sheath_pistolet_gilded",
-   "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
@@ -17574,7 +17574,6 @@
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
-   "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
@@ -17649,7 +17648,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c20c7171abef": []
+  "c20c7171abef": [
+   "sheath_dagger_orcish",
+   "sheath_pistolet",
+   "sheath_pistolet_gilded_l",
+   "slung_shield_buckler_ebony"
+  ]
  },
  "pistolshot": {
   "5992f291949f": [
@@ -17929,7 +17933,6 @@
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
-   "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
@@ -17949,7 +17952,6 @@
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
-   "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
@@ -18024,10 +18026,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "76f53b9b1836": []
+  "76f53b9b1836": [
+   "sheath_pistolet_gilded_l",
+   "slung_shield_buckler_ebony"
+  ]
  },
  "pistolwalk": {
-  "35fb4c6f8696": [],
+  "35fb4c6f8696": [
+   "sheath_pistolet_gilded_l",
+   "slung_shield_buckler_ebony"
+  ],
   "6f6e6797252a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18305,7 +18313,6 @@
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
-   "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
@@ -18325,7 +18332,6 @@
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
-   "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
@@ -19730,7 +19736,6 @@
    "dagger_mithril_l",
    "dagger_orcish",
    "dagger_orcish_l",
-   "dagger_silver",
    "dagger_silver_l",
    "dagger_steel",
    "dagger_steel_l",
@@ -20031,16 +20036,13 @@
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
    "sheath_dagger_mithril_l",
-   "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
    "sheath_greatsword",
-   "sheath_pistolet",
    "sheath_pistolet_gilded",
-   "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
@@ -20068,7 +20070,6 @@
    "shield_buckler_silver",
    "shield_buckler_steel",
    "shield_kite_adamantium",
-   "shield_kite_daedric",
    "shield_kite_dwarven",
    "shield_kite_ebony",
    "shield_kite_elven",
@@ -20117,7 +20118,6 @@
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
-   "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
@@ -20162,7 +20162,6 @@
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
-   "staff_ebony",
    "staff_elven",
    "staff_iron",
    "staff_mithril",
@@ -20238,13 +20237,26 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "4bc9bdd78e84": []
+  "4bc9bdd78e84": [
+   "dagger_silver",
+   "sheath_dagger_orcish",
+   "sheath_pistolet",
+   "sheath_pistolet_gilded_l",
+   "shield_kite_daedric",
+   "slung_shield_buckler_ebony",
+   "staff_ebony"
+  ]
  },
  "serve": {
   "e19ebd52c8f1": []
  },
  "shimmy": {
-  "7b84cc294ea3": [],
+  "7b84cc294ea3": [
+   "sheath_dagger_orcish",
+   "sheath_pistolet",
+   "sheath_pistolet_gilded_l",
+   "slung_shield_buckler_ebony"
+  ],
   "fe96252c9358": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20569,16 +20581,13 @@
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
    "sheath_dagger_mithril_l",
-   "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
    "sheath_greatsword",
-   "sheath_pistolet",
    "sheath_pistolet_gilded",
-   "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
@@ -20611,7 +20620,6 @@
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
-   "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
@@ -20694,7 +20702,10 @@
   "35d72cf3ec45": []
  },
  "slash": {
-  "0cbd10c22e0a": [],
+  "0cbd10c22e0a": [
+   "dagger_silver",
+   "shield_kite_daedric"
+  ],
   "4486ad844a02": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20772,7 +20783,6 @@
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
-   "dagger_silver",
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
@@ -20985,7 +20995,6 @@
    "shield_buckler_silver",
    "shield_buckler_steel",
    "shield_kite_adamantium",
-   "shield_kite_daedric",
    "shield_kite_dwarven",
    "shield_kite_ebony",
    "shield_kite_elven",
@@ -21210,7 +21219,6 @@
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
-   "dagger_silver",
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
@@ -21501,16 +21509,13 @@
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
    "sheath_dagger_mithril_l",
-   "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
    "sheath_greatsword",
-   "sheath_pistolet",
    "sheath_pistolet_gilded",
-   "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
@@ -21543,7 +21548,6 @@
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
-   "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
@@ -21589,7 +21593,6 @@
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
-   "staff_ebony",
    "staff_elven",
    "staff_iron",
    "staff_mithril",
@@ -21654,7 +21657,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c318dd7d1e8c": []
+  "c318dd7d1e8c": [
+   "dagger_silver",
+   "sheath_dagger_orcish",
+   "sheath_pistolet",
+   "sheath_pistolet_gilded_l",
+   "slung_shield_buckler_ebony",
+   "staff_ebony"
+  ]
  },
  "sweep": {
   "475507c2b3ca": [
@@ -21698,7 +21708,11 @@
   "f6c1057c71b3": []
  },
  "swing2h": {
-  "89df409f8c6f": [],
+  "89df409f8c6f": [
+   "dagger_silver",
+   "sheath_pistolet_gilded_l",
+   "staff_ebony"
+  ],
   "b5b68534b7ec": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21787,7 +21801,6 @@
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
-   "dagger_silver",
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
@@ -22022,7 +22035,6 @@
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
-   "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
@@ -22043,7 +22055,6 @@
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
-   "staff_ebony",
    "staff_elven",
    "staff_iron",
    "staff_mithril",
@@ -22110,7 +22121,11 @@
   ]
  },
  "thrust": {
-  "88277e6e9dec": [],
+  "88277e6e9dec": [
+   "dagger_silver",
+   "sheath_pistolet_gilded_l",
+   "staff_ebony"
+  ],
   "f78fd1d6d011": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22199,7 +22214,6 @@
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
-   "dagger_silver",
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
@@ -22440,7 +22454,6 @@
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
-   "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
@@ -22461,7 +22474,6 @@
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
-   "staff_ebony",
    "staff_elven",
    "staff_iron",
    "staff_mithril",
@@ -22528,7 +22540,10 @@
   ]
  },
  "twinguard": {
-  "6af05c73da28": [],
+  "6af05c73da28": [
+   "dagger_silver",
+   "sheath_pistolet_gilded_l"
+  ],
   "fe591c07ea2a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22614,7 +22629,6 @@
    "dagger_mithril_l",
    "dagger_orcish",
    "dagger_orcish_l",
-   "dagger_silver",
    "dagger_silver_l",
    "dagger_steel",
    "dagger_steel_l",
@@ -22849,7 +22863,6 @@
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
-   "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
@@ -22926,7 +22939,10 @@
   ]
  },
  "twinmarch": {
-  "45ef831691d3": [],
+  "45ef831691d3": [
+   "dagger_silver",
+   "sheath_pistolet_gilded_l"
+  ],
   "cc2846b302b9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -23012,7 +23028,6 @@
    "dagger_mithril_l",
    "dagger_orcish",
    "dagger_orcish_l",
-   "dagger_silver",
    "dagger_silver_l",
    "dagger_steel",
    "dagger_steel_l",
@@ -23247,7 +23262,6 @@
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
-   "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
@@ -23324,7 +23338,10 @@
   ]
  },
  "twinslash": {
-  "2b811a952727": [],
+  "2b811a952727": [
+   "dagger_silver",
+   "sheath_pistolet_gilded_l"
+  ],
   "7e0401a6f902": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -23410,7 +23427,6 @@
    "dagger_mithril_l",
    "dagger_orcish",
    "dagger_orcish_l",
-   "dagger_silver",
    "dagger_silver_l",
    "dagger_steel",
    "dagger_steel_l",
@@ -23645,7 +23661,6 @@
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
-   "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
