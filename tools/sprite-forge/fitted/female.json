@@ -2,8 +2,10 @@
  "attack_axe": {
   "721ec7148ab1": [
    "axe_orcish",
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "scabbard_dagger_mithril_l",
    "short_skirt_plated",
    "slung_shield_round_daedric"
@@ -117,7 +119,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -251,7 +252,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -509,7 +509,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -633,7 +632,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -719,15 +717,19 @@
    "wrap_plated"
   ],
   "94050953c0b3": [
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "short_skirt_plated"
   ]
  },
  "attack_sword": {
   "bd396df9966b": [
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "short_skirt_plated"
@@ -841,7 +843,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -975,7 +976,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -1151,8 +1151,10 @@
  },
  "block": {
   "4bc4bf9eb9a9": [
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "scabbard_dagger_mithril",
    "shield_kite_mithril",
    "short_skirt_plated"
@@ -1266,7 +1268,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -1400,7 +1401,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -1543,8 +1543,10 @@
  },
  "bow": {
   "7ee6c56825c3": [
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "short_skirt_plated",
    "slung_shield_round_daedric"
   ],
@@ -1674,7 +1676,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -1798,7 +1799,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -1938,8 +1938,10 @@
  },
  "braceready": {
   "a5323fbaadd4": [
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "scabbard_dagger_mithril_l",
    "short_skirt_plated"
   ],
@@ -2042,7 +2044,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -2166,7 +2167,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -2272,8 +2272,10 @@
  },
  "bracerun": {
   "d86bc5c5894d": [
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "scabbard_dagger_mithril_l",
    "sheath_bow_long_iron",
    "short_skirt_plated",
@@ -2378,7 +2380,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -2502,7 +2503,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -2728,8 +2728,10 @@
  },
  "braceshot": {
   "34ea586bcbed": [
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "scabbard_dagger_mithril_l",
    "short_skirt_plated"
   ],
@@ -2832,7 +2834,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -2956,7 +2957,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -3062,8 +3062,10 @@
  },
  "bracewalk": {
   "595256e52960": [
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "scabbard_dagger_mithril_l",
    "short_skirt_plated"
   ],
@@ -3166,7 +3168,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -3290,7 +3291,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -3514,7 +3514,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -3658,7 +3657,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -3806,8 +3804,10 @@
   ],
   "f659c465e880": [
    "axe_orcish",
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "short_skirt_plated"
@@ -3815,8 +3815,10 @@
  },
  "breathe_bow": {
   "d6666a1ae54d": [
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "short_skirt_plated"
   ],
   "e2e189d5420a": [
@@ -3944,7 +3946,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -4068,7 +4069,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -4289,7 +4289,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -4413,7 +4412,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -4634,8 +4632,10 @@
    "wrap_plated"
   ],
   "d374dc3b2496": [
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "scabbard_dagger_mithril_l",
    "sheath_bow_long_iron",
    "short_skirt_plated",
@@ -4691,8 +4691,10 @@
  "chop": {
   "22c3e1a03739": [
    "axe_orcish",
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "short_skirt_plated"
@@ -4816,7 +4818,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -4960,7 +4961,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -5109,8 +5109,10 @@
  },
  "climb": {
   "7853f773f540": [
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "scabbard_dagger_mithril_l",
    "sheath_bow_long_iron",
    "short_skirt_plated",
@@ -5215,7 +5217,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -5339,7 +5340,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -5691,7 +5691,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -5845,7 +5844,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -6122,8 +6120,10 @@
   ],
   "9c9cd1cb3fa1": [
    "axe_orcish",
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "sheath_bow_long_iron",
@@ -6261,7 +6261,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -6415,7 +6414,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -6692,8 +6690,10 @@
   ],
   "fcdcfc6301cf": [
    "axe_orcish",
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "sheath_bow_long_iron",
@@ -6748,8 +6748,10 @@
  "death": {
   "ae38a231f726": [
    "axe_orcish",
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "sheath_bow_long_iron",
@@ -6902,7 +6904,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -7046,7 +7047,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -7548,7 +7548,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -7692,7 +7691,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -8004,8 +8002,10 @@
   ],
   "b5cf31265077": [
    "axe_orcish",
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "sheath_bow_long_iron",
@@ -8168,7 +8168,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -8302,7 +8301,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -8444,8 +8442,10 @@
    "wrap_plated"
   ],
   "48698fee878d": [
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "scabbard_dagger_mithril",
    "shield_kite_mithril",
    "short_skirt_plated"
@@ -8551,7 +8551,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -8675,7 +8674,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -8752,15 +8750,19 @@
    "wrap_plated"
   ],
   "73fe240fde53": [
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "short_skirt_plated"
   ]
  },
  "gunreload": {
   "7f7c811c7bc3": [
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "short_skirt_plated"
   ],
   "d7d804a18aaa": [
@@ -8862,7 +8864,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -8986,7 +8987,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -9065,8 +9065,10 @@
  },
  "gunrun": {
   "7cbaf511a6cb": [
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "sheath_bow_long_iron",
    "short_skirt_plated",
    "slung_shield_round_daedric"
@@ -9170,7 +9172,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -9294,7 +9295,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -9493,8 +9493,10 @@
  },
  "gunshot": {
   "07c57a8cc3cd": [
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "short_skirt_plated"
   ],
   "b4bc1bf069fc": [
@@ -9596,7 +9598,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -9720,7 +9721,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -9799,8 +9799,10 @@
  },
  "gunwalk": {
   "590a085e4006": [
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "short_skirt_plated"
   ],
   "7730b84702aa": [
@@ -9902,7 +9904,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -10026,7 +10027,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -10105,8 +10105,10 @@
  },
  "hang": {
   "8c1599982389": [
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "scabbard_dagger_mithril_l",
    "sheath_bow_long_iron",
    "short_skirt_plated",
@@ -10211,7 +10213,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -10335,7 +10336,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -10699,7 +10699,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -10828,7 +10827,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -11036,8 +11034,10 @@
    "wrap_plated"
   ],
   "c7f0f8e07691": [
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "sheath_bow_long_iron",
    "short_skirt_plated",
    "slung_shield_round_daedric"
@@ -11143,7 +11143,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -11272,7 +11271,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -11480,8 +11478,10 @@
    "wrap_plated"
   ],
   "4fbcaae78a7c": [
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "sheath_bow_long_iron",
    "short_skirt_plated",
    "slung_shield_round_daedric"
@@ -11489,8 +11489,10 @@
  },
  "horsewalk": {
   "70b676917710": [
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "sheath_bow_long_iron",
    "short_skirt_plated",
    "slung_shield_round_daedric"
@@ -11594,7 +11596,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -11723,7 +11724,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -11934,8 +11934,10 @@
  "hurt": {
   "d70800b47753": [
    "axe_orcish",
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "sheath_bow_long_iron",
@@ -12061,7 +12063,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -12205,7 +12206,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -12589,7 +12589,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -12713,7 +12712,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -12864,8 +12862,10 @@
    "wrap_plated"
   ],
   "4fd438e367f5": [
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "short_skirt_plated",
    "slung_shield_round_daedric"
   ]
@@ -12970,7 +12970,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -13094,7 +13093,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -13180,8 +13178,10 @@
    "wrap_plated"
   ],
   "ecf0ee16e9ab": [
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "short_skirt_plated"
   ]
  },
@@ -13305,7 +13305,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -13449,7 +13448,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -13703,8 +13701,10 @@
   ],
   "a218c694ec9c": [
    "axe_orcish",
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "sheath_bow_long_iron",
@@ -13838,7 +13838,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -13962,7 +13961,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -14113,16 +14111,20 @@
    "wrap_plated"
   ],
   "6f3eb095c020": [
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "short_skirt_plated",
    "slung_shield_round_daedric"
   ]
  },
  "idle_staff": {
   "2414b0cc63ad": [
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "short_skirt_plated"
   ],
   "977d439dfd97": [
@@ -14224,7 +14226,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -14348,7 +14349,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -14482,8 +14482,10 @@
  "jump": {
   "30c6916ff8c9": [
    "axe_orcish",
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "sheath_bow_long_iron",
@@ -14619,7 +14621,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -14773,7 +14774,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -15143,8 +15143,10 @@
  },
  "mantle": {
   "550cfaf8ba65": [
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "scabbard_dagger_mithril_l",
    "sheath_bow_long_iron",
    "short_skirt_plated",
@@ -15249,7 +15251,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -15373,7 +15374,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -15594,8 +15594,10 @@
  },
  "march": {
   "85f67ae39cb3": [
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "scabbard_dagger_mithril",
    "shield_kite_mithril",
    "short_skirt_plated"
@@ -15709,7 +15711,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -15843,7 +15844,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -16105,7 +16105,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -16249,7 +16248,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -16397,8 +16395,10 @@
   ],
   "d76b7acb77d0": [
    "axe_orcish",
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "short_skirt_plated"
@@ -16530,7 +16530,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -16654,7 +16653,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -16730,15 +16728,19 @@
    "wrap_plated"
   ],
   "4a8723633048": [
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "short_skirt_plated"
   ]
  },
  "pistolready": {
   "1aeb5b199b81": [
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "scabbard_dagger_mithril_l",
    "short_skirt_plated",
    "slung_shield_round_daedric"
@@ -16842,7 +16844,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -16966,7 +16967,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -17217,7 +17217,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -17341,7 +17340,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -17492,8 +17490,10 @@
    "wrap_plated"
   ],
   "fe5ddaddaca8": [
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "scabbard_dagger_mithril_l",
    "short_skirt_plated",
    "slung_shield_round_daedric"
@@ -17501,8 +17501,10 @@
  },
  "pistolrun": {
   "bb446894e200": [
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "scabbard_dagger_mithril_l",
    "sheath_bow_long_iron",
    "short_skirt_plated",
@@ -17607,7 +17609,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -17731,7 +17732,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -17955,8 +17955,10 @@
  },
  "pistolshot": {
   "05e53c1fd1c9": [
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "scabbard_dagger_mithril_l",
    "short_skirt_plated",
    "slung_shield_round_daedric"
@@ -18060,7 +18062,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -18184,7 +18185,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -18435,7 +18435,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -18559,7 +18558,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -18710,8 +18708,10 @@
    "wrap_plated"
   ],
   "bf0647f3b1d7": [
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "scabbard_dagger_mithril_l",
    "short_skirt_plated",
    "slung_shield_round_daedric"
@@ -18719,8 +18719,10 @@
  },
  "play_flute": {
   "72e8db036753": [
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "short_skirt_plated"
   ],
   "d00923ffaee3": [
@@ -18822,7 +18824,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -18947,7 +18948,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -19024,8 +19024,10 @@
  },
  "play_lute": {
   "24e817ffc740": [
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "short_skirt_plated"
   ],
   "4d8a17a2fee4": [
@@ -19127,7 +19129,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -19252,7 +19253,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -19427,7 +19427,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -19551,7 +19550,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -19627,8 +19625,10 @@
    "wrap_plated"
   ],
   "bb5e40e65380": [
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "short_skirt_plated"
   ]
  },
@@ -19732,7 +19732,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -19856,7 +19855,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -19932,8 +19930,10 @@
    "wrap_plated"
   ],
   "f651f34257c8": [
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "short_skirt_plated"
   ]
  },
@@ -20111,7 +20111,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -20265,7 +20264,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -20585,8 +20583,10 @@
   ],
   "b804342195f0": [
    "axe_orcish",
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "sheath_bow_long_iron",
@@ -20698,7 +20698,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -20822,7 +20821,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -21041,8 +21039,10 @@
    "wrap_plated"
   ],
   "f7d58f0aff03": [
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "scabbard_dagger_mithril_l",
    "sheath_bow_long_iron",
    "short_skirt_plated",
@@ -21057,8 +21057,10 @@
  },
  "slash": {
   "33462e2b6e62": [
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "scabbard_dagger_mithril",
    "shield_kite_mithril",
    "short_skirt_plated"
@@ -21172,7 +21174,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -21306,7 +21307,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -21614,7 +21614,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -21758,7 +21757,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -22027,8 +22025,10 @@
   ],
   "a3b92f7534b9": [
    "axe_orcish",
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "sheath_bow_long_iron",
@@ -22084,8 +22084,10 @@
  "swing2h": {
   "b9a8a6eb15aa": [
    "axe_orcish",
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "short_skirt_plated"
@@ -22209,7 +22211,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -22353,7 +22354,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -22620,7 +22620,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -22764,7 +22763,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -22918,8 +22916,10 @@
   ],
   "c8137b46c1c6": [
    "axe_orcish",
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "short_skirt_plated"
@@ -23045,7 +23045,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -23189,7 +23188,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -23323,8 +23321,10 @@
    "wrap_plated"
   ],
   "df0773cc99f5": [
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "short_skirt_plated"
@@ -23332,8 +23332,10 @@
  },
  "twinmarch": {
   "0b7797388405": [
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "short_skirt_plated"
@@ -23457,7 +23459,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -23601,7 +23602,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -23855,7 +23855,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -23999,7 +23998,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -24133,8 +24131,10 @@
    "wrap_plated"
   ],
   "ea21ae12d7ba": [
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "short_skirt_plated"
@@ -24142,6 +24142,7 @@
  },
  "vault": {
   "91eb88113a05": [
+   "face_silver",
    "formal_tunic_plated",
    "open_tunic",
    "scabbard_dagger_mithril_l",
@@ -24248,7 +24249,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
