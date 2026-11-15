@@ -24720,7 +24720,7 @@
      "beg": {
       "cell": [
        93,
-       84
+       91
       ],
       "frames": 1,
       "root": [
@@ -24730,7 +24730,7 @@
      },
      "block": {
       "cell": [
-       86,
+       85,
        112
       ],
       "frames": 1,
@@ -24763,18 +24763,18 @@
      },
      "bracerun": {
       "cell": [
-       106,
+       105,
        109
       ],
       "frames": 4,
       "root": [
-       52,
+       51,
        99
       ]
      },
      "bracewalk": {
       "cell": [
-       94,
+       93,
        115
       ],
       "frames": 4,
@@ -24785,7 +24785,7 @@
      },
      "breathe": {
       "cell": [
-       67,
+       66,
        114
       ],
       "frames": 4,
@@ -24796,7 +24796,7 @@
      },
      "breathe_bow": {
       "cell": [
-       67,
+       66,
        114
       ],
       "frames": 4,
@@ -105032,19 +105032,18 @@
      "gunwalk",
      "gunshot",
      "gunreload",
+     "gunrun",
      "pistolready",
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
-     "parry_bow",
-     "warcry_bow",
-     "breathe_bow",
+     "bracerun",
+     "xbowrun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -105053,12 +105052,13 @@
      "climb",
      "mantle",
      "vault",
-     "run",
      "cast",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun"
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "day_gown_plated": [
      "walk",
@@ -114124,53 +114124,52 @@
      "parry",
      "warcry",
      "breathe",
-     "beg",
-     "block",
-     "braceready",
-     "braceshot",
-     "bracewalk",
-     "carry",
-     "charm",
+     "thrust",
      "chop",
-     "dance",
-     "drink",
-     "gesture",
-     "guard",
-     "gunready",
-     "gunreload",
-     "gunshot",
-     "gunwalk",
-     "hold",
-     "horsegallop",
-     "horseidle",
-     "horsewalk",
-     "juggle",
-     "kneel",
-     "lean_cane",
-     "march",
-     "pistolready",
-     "pistolreload",
-     "pistolshot",
-     "pistolwalk",
-     "play_flute",
+     "swing2h",
      "play_lute",
+     "play_flute",
      "play_recorder",
      "play_tambourine",
-     "pray",
+     "guard",
+     "march",
      "slash",
-     "smith",
-     "sweep",
-     "swing2h",
-     "thrust",
+     "block",
      "twinguard",
      "twinmarch",
      "twinslash",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
-     "parry_bow",
-     "warcry_bow",
-     "breathe_bow",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
+     "kneel",
+     "beg",
+     "lean_cane",
+     "carry",
+     "pray",
+     "gesture",
+     "hold",
+     "drink",
+     "dance",
+     "juggle",
+     "smith",
+     "sweep",
+     "charm",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "gunrun",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "pistolrun",
+     "braceready",
+     "bracewalk",
+     "braceshot",
+     "bracerun",
+     "xbowrun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -114179,12 +114178,13 @@
      "climb",
      "mantle",
      "vault",
-     "run",
      "cast",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun"
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "long_skirt_drape": [
      "walk",
@@ -186228,13 +186228,13 @@
      },
      "jump": {
       "cell": [
-       173,
-       125
+       161,
+       114
       ],
       "frames": 3,
       "root": [
-       87,
-       122
+       79,
+       111
       ]
      },
      "march": {
@@ -217689,12 +217689,12 @@
      },
      "jump": {
       "cell": [
-       207,
+       201,
        114
       ],
       "frames": 3,
       "root": [
-       104,
+       101,
        111
       ]
      },

@@ -13534,7 +13534,6 @@
    "bow_long_mithril",
    "bow_long_orcish",
    "bow_long_silver",
-   "bow_long_steel",
    "bow_short_adamantium",
    "bow_short_daedric",
    "bow_short_dwarven",
@@ -13606,7 +13605,6 @@
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
-   "face",
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
@@ -13839,7 +13837,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -13897,7 +13894,10 @@
   ],
   "ce2e2d8384a1": [
    "belt",
-   "kimono_plated"
+   "bow_long_steel",
+   "face",
+   "kimono_plated",
+   "slung_shield_round_daedric"
   ]
  },
  "idle_staff": {
@@ -13981,7 +13981,6 @@
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
-   "face",
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
@@ -14206,6 +14205,7 @@
   ],
   "8579bc792d24": [
    "belt",
+   "face",
    "kimono_plated"
   ]
  },
@@ -14363,7 +14363,6 @@
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
-   "face",
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
@@ -14503,7 +14502,6 @@
    "mace_elven_l",
    "mace_iron",
    "mace_iron_l",
-   "mace_mithril",
    "mace_mithril_l",
    "mace_orcish",
    "mace_orcish_l",
@@ -14611,7 +14609,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
-   "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
@@ -14709,7 +14706,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -14759,7 +14755,6 @@
    "sword_elven",
    "sword_elven_l",
    "sword_iron",
-   "sword_iron_l",
    "sword_l",
    "sword_mithril",
    "sword_mithril_l",
@@ -14812,7 +14807,12 @@
   ],
   "d5223caf139a": [
    "belt",
-   "kimono_plated"
+   "face",
+   "kimono_plated",
+   "mace_mithril",
+   "sheath_crossbow_elven_round",
+   "slung_shield_round_daedric",
+   "sword_iron_l"
   ]
  },
  "kneel": {
@@ -14982,7 +14982,6 @@
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
-   "face",
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
@@ -15188,7 +15187,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
-   "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
@@ -15286,7 +15284,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -15343,7 +15340,10 @@
   ],
   "69c8e4d03a68": [
    "belt",
-   "kimono_plated"
+   "face",
+   "kimono_plated",
+   "sheath_crossbow_elven_round",
+   "slung_shield_round_daedric"
   ]
  },
  "march": {
@@ -15437,7 +15437,6 @@
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
-   "face",
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
@@ -15561,7 +15560,6 @@
    "mace_ebony",
    "mace_elven",
    "mace_iron",
-   "mace_mithril",
    "mace_orcish",
    "mace_silver",
    "mace_steel",
@@ -15730,13 +15728,17 @@
   ],
   "a6cc1b050d80": [
    "belt",
-   "kimono_plated"
+   "face",
+   "kimono_plated",
+   "mace_mithril"
   ]
  },
  "parry": {
   "2de141161334": [
    "belt",
-   "kimono_plated"
+   "face",
+   "kimono_plated",
+   "mace_mithril"
   ],
   "ced8e4b3d297": [
    "anticlere_surcoat",
@@ -15839,7 +15841,6 @@
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
-   "face",
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
@@ -15973,7 +15974,6 @@
    "mace_ebony",
    "mace_elven",
    "mace_iron",
-   "mace_mithril",
    "mace_orcish",
    "mace_silver",
    "mace_steel",
@@ -16149,6 +16149,8 @@
  "parry_bow": {
   "b3c4e9347098": [
    "belt",
+   "bow_long_steel",
+   "face",
    "kimono_plated"
   ],
   "e4f9708fad49": [
@@ -16185,7 +16187,6 @@
    "bow_long_mithril",
    "bow_long_orcish",
    "bow_long_silver",
-   "bow_long_steel",
    "bow_short_adamantium",
    "bow_short_daedric",
    "bow_short_dwarven",
@@ -16257,7 +16258,6 @@
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
-   "face",
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
@@ -16474,7 +16474,9 @@
  "pistolready": {
   "1d545656b352": [
    "belt",
-   "kimono_plated"
+   "face",
+   "kimono_plated",
+   "slung_shield_round_daedric"
   ],
   "d7c339c87dec": [
    "anticlere_surcoat",
@@ -16556,7 +16558,6 @@
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
-   "face",
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
@@ -16791,7 +16792,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -16850,7 +16850,9 @@
  "pistolreload": {
   "6d0472c32d03": [
    "belt",
-   "kimono_plated"
+   "face",
+   "kimono_plated",
+   "slung_shield_round_daedric"
   ],
   "a15e4f0a9d69": [
    "anticlere_surcoat",
@@ -16932,7 +16934,6 @@
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
-   "face",
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
@@ -17167,7 +17168,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -17304,7 +17304,6 @@
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
-   "face",
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
@@ -17513,7 +17512,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
-   "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
@@ -17611,7 +17609,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -17668,7 +17665,10 @@
   ],
   "c20c7171abef": [
    "belt",
-   "kimono_plated"
+   "face",
+   "kimono_plated",
+   "sheath_crossbow_elven_round",
+   "slung_shield_round_daedric"
   ]
  },
  "pistolshot": {
@@ -17752,7 +17752,6 @@
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
-   "face",
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
@@ -17987,7 +17986,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -18044,13 +18042,17 @@
   ],
   "76f53b9b1836": [
    "belt",
-   "kimono_plated"
+   "face",
+   "kimono_plated",
+   "slung_shield_round_daedric"
   ]
  },
  "pistolwalk": {
   "35fb4c6f8696": [
    "belt",
-   "kimono_plated"
+   "face",
+   "kimono_plated",
+   "slung_shield_round_daedric"
   ],
   "6f6e6797252a": [
    "anticlere_surcoat",
@@ -18132,7 +18134,6 @@
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
-   "face",
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
@@ -18367,7 +18368,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -18426,6 +18426,7 @@
  "play_flute": {
   "038105065a7c": [
    "belt",
+   "face",
    "kimono_plated"
   ],
   "2ff3d22635b2": [
@@ -18508,7 +18509,6 @@
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
-   "face",
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
@@ -18803,7 +18803,6 @@
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
-   "face",
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
@@ -19018,6 +19017,7 @@
   ],
   "be984b07b23c": [
    "belt",
+   "face",
    "kimono_plated"
   ]
  },
@@ -19102,7 +19102,6 @@
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
-   "face",
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
@@ -19317,6 +19316,7 @@
   ],
   "ef27fd77abbb": [
    "belt",
+   "face",
    "kimono_plated"
   ]
  },
@@ -19401,7 +19401,6 @@
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
-   "face",
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
@@ -19616,6 +19615,7 @@
   ],
   "d6e9bcf6edb6": [
    "belt",
+   "face",
    "kimono_plated"
   ]
  },
@@ -19772,7 +19772,6 @@
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
-   "face",
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
@@ -19912,7 +19911,6 @@
    "mace_elven_l",
    "mace_iron",
    "mace_iron_l",
-   "mace_mithril",
    "mace_mithril_l",
    "mace_orcish",
    "mace_orcish_l",
@@ -20020,7 +20018,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
-   "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
@@ -20162,7 +20159,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -20212,7 +20208,6 @@
    "sword_elven",
    "sword_elven_l",
    "sword_iron",
-   "sword_iron_l",
    "sword_l",
    "sword_mithril",
    "sword_mithril_l",
@@ -20265,7 +20260,12 @@
   ],
   "4bc9bdd78e84": [
    "belt",
-   "kimono_plated"
+   "face",
+   "kimono_plated",
+   "mace_mithril",
+   "sheath_crossbow_elven_round",
+   "slung_shield_round_daedric",
+   "sword_iron_l"
   ]
  },
  "serve": {
@@ -20274,7 +20274,10 @@
  "shimmy": {
   "7b84cc294ea3": [
    "belt",
-   "kimono_plated"
+   "face",
+   "kimono_plated",
+   "sheath_crossbow_elven_round",
+   "slung_shield_round_daedric"
   ],
   "fe96252c9358": [
    "anticlere_surcoat",
@@ -20356,7 +20359,6 @@
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
-   "face",
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
@@ -20562,7 +20564,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
-   "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
@@ -20660,7 +20661,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -20725,7 +20725,9 @@
  "slash": {
   "0cbd10c22e0a": [
    "belt",
-   "kimono_plated"
+   "face",
+   "kimono_plated",
+   "mace_mithril"
   ],
   "4486ad844a02": [
    "anticlere_surcoat",
@@ -20817,7 +20819,6 @@
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
-   "face",
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
@@ -20941,7 +20942,6 @@
    "mace_ebony",
    "mace_elven",
    "mace_iron",
-   "mace_mithril",
    "mace_orcish",
    "mace_silver",
    "mace_steel",
@@ -21254,7 +21254,6 @@
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
-   "face",
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
@@ -21388,7 +21387,6 @@
    "mace_ebony",
    "mace_elven",
    "mace_iron",
-   "mace_mithril",
    "mace_orcish",
    "mace_silver",
    "mace_steel",
@@ -21494,7 +21492,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
-   "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
@@ -21592,7 +21589,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -21685,7 +21681,11 @@
   ],
   "c318dd7d1e8c": [
    "belt",
-   "kimono_plated"
+   "face",
+   "kimono_plated",
+   "mace_mithril",
+   "sheath_crossbow_elven_round",
+   "slung_shield_round_daedric"
   ]
  },
  "sweep": {
@@ -21733,7 +21733,9 @@
  "swing2h": {
   "89df409f8c6f": [
    "belt",
-   "kimono_plated"
+   "face",
+   "kimono_plated",
+   "mace_mithril"
   ],
   "b5b68534b7ec": [
    "anticlere_surcoat",
@@ -21836,7 +21838,6 @@
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
-   "face",
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
@@ -21970,7 +21971,6 @@
    "mace_ebony",
    "mace_elven",
    "mace_iron",
-   "mace_mithril",
    "mace_orcish",
    "mace_silver",
    "mace_steel",
@@ -22146,7 +22146,9 @@
  "thrust": {
   "88277e6e9dec": [
    "belt",
-   "kimono_plated"
+   "face",
+   "kimono_plated",
+   "mace_mithril"
   ],
   "f78fd1d6d011": [
    "anticlere_surcoat",
@@ -22249,7 +22251,6 @@
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
-   "face",
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
@@ -22383,7 +22384,6 @@
    "mace_ebony",
    "mace_elven",
    "mace_iron",
-   "mace_mithril",
    "mace_orcish",
    "mace_silver",
    "mace_steel",
@@ -22565,7 +22565,10 @@
  "twinguard": {
   "6af05c73da28": [
    "belt",
-   "kimono_plated"
+   "face",
+   "kimono_plated",
+   "mace_mithril",
+   "sword_iron_l"
   ],
   "fe591c07ea2a": [
    "anticlere_surcoat",
@@ -22667,7 +22670,6 @@
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
-   "face",
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
@@ -22797,7 +22799,6 @@
    "mace_elven_l",
    "mace_iron",
    "mace_iron_l",
-   "mace_mithril",
    "mace_mithril_l",
    "mace_orcish",
    "mace_orcish_l",
@@ -22920,7 +22921,6 @@
    "sword_elven",
    "sword_elven_l",
    "sword_iron",
-   "sword_iron_l",
    "sword_l",
    "sword_mithril",
    "sword_mithril_l",
@@ -22964,7 +22964,10 @@
  "twinmarch": {
   "45ef831691d3": [
    "belt",
-   "kimono_plated"
+   "face",
+   "kimono_plated",
+   "mace_mithril",
+   "sword_iron_l"
   ],
   "cc2846b302b9": [
    "anticlere_surcoat",
@@ -23066,7 +23069,6 @@
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
-   "face",
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
@@ -23196,7 +23198,6 @@
    "mace_elven_l",
    "mace_iron",
    "mace_iron_l",
-   "mace_mithril",
    "mace_mithril_l",
    "mace_orcish",
    "mace_orcish_l",
@@ -23319,7 +23320,6 @@
    "sword_elven",
    "sword_elven_l",
    "sword_iron",
-   "sword_iron_l",
    "sword_l",
    "sword_mithril",
    "sword_mithril_l",
@@ -23363,7 +23363,10 @@
  "twinslash": {
   "2b811a952727": [
    "belt",
-   "kimono_plated"
+   "face",
+   "kimono_plated",
+   "mace_mithril",
+   "sword_iron_l"
   ],
   "7e0401a6f902": [
    "anticlere_surcoat",
@@ -23465,7 +23468,6 @@
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
-   "face",
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
@@ -23595,7 +23597,6 @@
    "mace_elven_l",
    "mace_iron",
    "mace_iron_l",
-   "mace_mithril",
    "mace_mithril_l",
    "mace_orcish",
    "mace_orcish_l",
@@ -23718,7 +23719,6 @@
    "sword_elven",
    "sword_elven_l",
    "sword_iron",
-   "sword_iron_l",
    "sword_l",
    "sword_mithril",
    "sword_mithril_l",
@@ -23762,7 +23762,10 @@
  "vault": {
   "29441398ea80": [
    "belt",
-   "kimono_plated"
+   "face",
+   "kimono_plated",
+   "sheath_crossbow_elven_round",
+   "slung_shield_round_daedric"
   ],
   "57237f5e90d4": [
    "anticlere_surcoat",
@@ -23844,7 +23847,6 @@
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
-   "face",
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
@@ -24050,7 +24052,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
-   "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
@@ -24148,7 +24149,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -24207,7 +24207,11 @@
  "walk": {
   "609d37c2adb9": [
    "belt",
-   "kimono_plated"
+   "face",
+   "kimono_plated",
+   "mace_mithril",
+   "sheath_crossbow_elven_round",
+   "slung_shield_round_daedric"
   ],
   "d773c7222f5d": [
    "anticlere_surcoat",
@@ -24310,7 +24314,6 @@
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
-   "face",
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
@@ -24444,7 +24447,6 @@
    "mace_ebony",
    "mace_elven",
    "mace_iron",
-   "mace_mithril",
    "mace_orcish",
    "mace_silver",
    "mace_steel",
@@ -24549,7 +24551,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
-   "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
@@ -24647,7 +24648,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -24728,7 +24728,10 @@
  "walk_bow": {
   "a3f4fbd6d31d": [
    "belt",
-   "kimono_plated"
+   "bow_long_steel",
+   "face",
+   "kimono_plated",
+   "slung_shield_round_daedric"
   ],
   "ff0ce5f749a3": [
    "anticlere_surcoat",
@@ -24764,7 +24767,6 @@
    "bow_long_mithril",
    "bow_long_orcish",
    "bow_long_silver",
-   "bow_long_steel",
    "bow_short_adamantium",
    "bow_short_daedric",
    "bow_short_dwarven",
@@ -24836,7 +24838,6 @@
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
-   "face",
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
@@ -25069,7 +25070,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
@@ -25129,6 +25129,7 @@
  "walk_staff": {
   "3fd93f1d2e62": [
    "belt",
+   "face",
    "kimono_plated"
   ],
   "63302d6fd213": [
@@ -25211,7 +25212,6 @@
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
-   "face",
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
@@ -25438,7 +25438,9 @@
  "warcry": {
   "0ab63d1e110b": [
    "belt",
-   "kimono_plated"
+   "face",
+   "kimono_plated",
+   "mace_mithril"
   ],
   "39c1917ff8dc": [
    "anticlere_surcoat",
@@ -25541,7 +25543,6 @@
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
-   "face",
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
@@ -25675,7 +25676,6 @@
    "mace_ebony",
    "mace_elven",
    "mace_iron",
-   "mace_mithril",
    "mace_orcish",
    "mace_silver",
    "mace_steel",
@@ -25884,7 +25884,6 @@
    "bow_long_mithril",
    "bow_long_orcish",
    "bow_long_silver",
-   "bow_long_steel",
    "bow_short_adamantium",
    "bow_short_daedric",
    "bow_short_dwarven",
@@ -25956,7 +25955,6 @@
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
-   "face",
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
@@ -26170,10 +26168,17 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b763902ca1ec": []
+  "b763902ca1ec": [
+   "bow_long_steel",
+   "face"
+  ]
  },
  "xbowrun": {
-  "6a030c12be43": [],
+  "6a030c12be43": [
+   "face",
+   "sheath_crossbow_elven_round",
+   "slung_shield_round_daedric"
+  ],
   "6b9e8aff8e6a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26261,7 +26266,6 @@
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
-   "face",
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
@@ -26456,7 +26460,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
-   "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
@@ -26541,7 +26544,6 @@
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
-   "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
