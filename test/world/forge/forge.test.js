@@ -1,0 +1,217 @@
+// The Forge: DFO Online's own blocks - the grid's rooms, ways and stairs, every part one walk apart; the mesh's faces
+// wound as Daggerfall's are, in the swappable archives by role; the block's markers, torches and way out; the dungeon's
+// edge contracts, names and ids, the same on every client.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { Collider } from '../../../src/player/collider.js';
+import { laneRandom } from '../../../src/world/dungeon/plan/seedLanes.js';
+import { RDB_RESOURCE_TYPES } from '../../../src/formats/blocksFile.js';
+import { DOOR_TYPE } from '../../../src/world/meshReader.js';
+import { RDB_SIDE } from '../../../src/world/rdbLayout.js';
+import {
+  FORGE,
+  CELL,
+  SIDES,
+  openingCell,
+  forgeBlockLayout,
+  forgeLayoutError,
+  forgeComponents,
+} from '../../../src/world/forge/forgeGrid.js';
+import { forgeMeshes, ROLE, TILE_M, STAIR_STEPS } from '../../../src/world/forge/forgeMesh.js';
+import { forgeBlockRecord, soundLayout, MARK, TORCH_FLAT, EXIT_TEXTURE } from '../../../src/world/forge/forgeBlock.js';
+import {
+  forgeDungeonSpec,
+  forgeLocation,
+  forgeBlockName,
+  isForgeName,
+  forgeStyleOf,
+  FORGE_MODEL_BASE,
+  FORGE_BLOCK_INDEX,
+  FORGE_VERSION,
+} from '../../../src/world/forge/forgeDungeon.js';
+import { customModelFor } from '../../../src/world/customModels.js';
+import { DUNGEON_TYPES } from '../../../src/formats/mapsFile.js';
+
+const N = FORGE.grid;
+const at = (x, z) => z * N + x;
+const IDENTITY = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+
+/** A random spec on its own lane: 1 to 3 storeys, up to two openings a side. */
+function randomSpec(seed) {
+  const r = laneRandom(seed * 7919);
+  const storeys = r.int(1, 3);
+  const openings = [];
+  for (let side = 0; side < 4; side++) for (let k = r.int(0, 2); k > 0; k--) openings.push({ side, cell: r.int(FORGE.edgeLo, FORGE.edgeHi), storey: r.int(0, storeys - 1) });
+  return { seed, storeys, openings };
+}
+
+test('the grid fits Daggerfall\'s block square: 16 cells of 3.2 m, storeys 6.4 m apart', () => {
+  assert.equal(FORGE.grid * FORGE.cellM, RDB_SIDE);
+  assert.ok(FORGE.storeyM > 5.6 + 0.4, 'the tallest room keeps a slab under the storey over it');
+});
+
+test('every block is one walk: two thousand specs, each room, landing and opening joined; the same spec, the same block', () => {
+  for (let seed = 1; seed <= 2000; seed++) {
+    const spec = randomSpec(seed);
+    const block = forgeBlockLayout(spec);
+    assert.equal(forgeLayoutError(block), null, `seed ${seed}`);
+  }
+  const a = forgeBlockLayout(randomSpec(42)),
+    b = forgeBlockLayout(randomSpec(42));
+  assert.deepEqual(a.rooms, b.rooms);
+  assert.deepEqual([...a.kind[0]], [...b.kind[0]]);
+});
+
+test('a block closes its own edges but where an opening passes; a room keeps rock between it and the edge', () => {
+  const spec = { seed: 9, storeys: 2, openings: [{ side: 0, cell: 5, storey: 0 }, { side: 3, cell: 11, storey: 1 }] };
+  const block = forgeBlockLayout(spec);
+  for (let s = 0; s < block.storeys; s++)
+    for (let k = 0; k < N; k++)
+      for (const [x, z] of [
+        [k, 0],
+        [k, N - 1],
+        [0, k],
+        [N - 1, k],
+      ]) {
+        const open = block.kind[s][at(x, z)] !== CELL.ROCK;
+        const opening = spec.openings.some((o) => o.storey === s && openingCell(o.side, o.cell).join() === [x, z].join());
+        assert.equal(open, opening, `storey ${s} rim ${x},${z}`);
+      }
+  for (const r of block.rooms) assert.ok(r.x >= 1 && r.z >= 1 && r.x + r.w <= N - 1 && r.z + r.d <= N - 1);
+});
+
+test('stairs join the storeys: a landing above and one below, the run between, and the storeys one graph', () => {
+  const block = forgeBlockLayout({ seed: 3, storeys: 3 });
+  assert.equal(block.stairs.length, 2);
+  for (const st of block.stairs) {
+    assert.equal(st.cells.length, FORGE.stairCells);
+    for (const [x, z] of st.cells) {
+      assert.equal(block.kind[st.top][at(x, z)], CELL.STAIR);
+      assert.equal(block.kind[st.top + 1][at(x, z)], CELL.STAIR);
+    }
+    assert.notEqual(block.kind[st.top][at(...st.topLanding)], CELL.ROCK);
+    assert.notEqual(block.kind[st.top + 1][at(...st.bottomLanding)], CELL.ROCK);
+  }
+  assert.equal(forgeComponents(block).count, 1);
+});
+
+test('the mesh: floors face up, ceilings down and walls inward, as the collider reads Daggerfall\'s own faces', () => {
+  const block = forgeBlockLayout({ seed: 7, storeys: 2, openings: [{ side: 0, cell: 5, storey: 0 }] });
+  const col = new Collider(() => -1000);
+  for (const m of forgeMeshes(block)) col.addMesh('dungeon', m.positions, m.indices, IDENTITY);
+  let walls = 0,
+    front = 0;
+  for (let s = 0; s < block.storeys; s++)
+    for (let z = 0; z < N; z++)
+      for (let x = 0; x < N; x++) {
+        const k = block.kind[s][at(x, z)];
+        if (k !== CELL.ROOM && k !== CELL.CORRIDOR) continue;
+        const p = [x * FORGE.cellM + 1.6, -s * FORGE.storeyM + 1, z * FORGE.cellM + 1.6];
+        const down = col.raycastHit(p, [0, -1, 0], 3);
+        assert.ok(down && Math.abs(down.dist - 1) < 1e-3 && !down.back, `a floor under ${s}:${x},${z}`);
+        const up = col.raycastHit(p, [0, 1, 0], 8);
+        assert.ok(up && !up.back, `a ceiling over ${s}:${x},${z}`);
+        for (const [dx, dz] of SIDES) {
+          const hit = col.raycastHit(p, [dx, 0, dz], 60);
+          if (!hit) continue;
+          walls++;
+          if (!hit.back) front++;
+        }
+      }
+  assert.ok(front / walls > 0.97, `walls seen from inside (${front} of ${walls}; a well's side meets a room's wall back to back)`);
+});
+
+test('the mesh: only the swappable archives, each by its role; UVs in world metres, a tile to 3.2 m', () => {
+  const block = forgeBlockLayout({ seed: 11, storeys: 2 });
+  const meshes = forgeMeshes(block, { sets: { room: (id) => (id % 2 ? 123 : 122), corridor: 120 } });
+  for (const m of meshes)
+    for (const sm of m.subMeshes) {
+      assert.ok([120, 122, 123, 124, 168].includes(sm.textureArchive), `${sm.textureArchive}`);
+      assert.ok(Object.values(ROLE).includes(sm.textureRecord));
+    }
+  // a floor's UV is its world place over the tile
+  const m = meshes[0];
+  for (let v = 0; v < m.positions.length / 3; v++)
+    if (m.normals[v * 3 + 1] === 1 && Math.abs(m.positions[v * 3 + 1]) < 1e-6) {
+      assert.ok(Math.abs(m.uvs[v * 2] - m.positions[v * 3] / TILE_M) < 1e-5);
+      assert.ok(Math.abs(m.uvs[v * 2 + 1] - m.positions[v * 3 + 2] / TILE_M) < 1e-5);
+    }
+  assert.ok(STAIR_STEPS > 0 && FORGE.storeyM / STAIR_STEPS <= 0.5, 'a step a body climbs (the collider\'s 0.5 m step)');
+});
+
+test('the block: its storeys\' models, Daggerfall\'s markers on quiet floor, torches and their lights; the way in\'s exit door', () => {
+  const ids = [];
+  const spec = { seed: 21, storeys: 2, openings: [{ side: 1, cell: 7, storey: 0 }], start: true };
+  const rec = forgeBlockRecord(spec, { models: (s) => (ids.push(100 + s), 100 + s), exitModel: 199 });
+  const objects = rec.rdbBlock.objectRootList[0].rdbObjects;
+  assert.equal(new Set(objects.map((o) => o.position)).size, objects.length, 'each object its own position');
+  assert.deepEqual(
+    rec.models.map(([id]) => id),
+    [100, 101, 199],
+  );
+  const exit = rec.models.find(([id]) => id === 199)[1];
+  assert.equal(exit.doors.length, 1);
+  assert.equal(exit.doors[0].type, DOOR_TYPE.DUNGEON_EXIT);
+  assert.deepEqual([exit.subMeshes[0].textureArchive, exit.subMeshes[0].textureRecord], [...EXIT_TEXTURE]);
+  const flats = objects.filter((o) => o.type === RDB_RESOURCE_TYPES.Flat).map((o) => o.resources.flatResource);
+  const count = (archive, record) => flats.filter((f) => f.textureArchive === archive && f.textureRecord === record).length;
+  assert.equal(count(199, MARK.start), 1);
+  assert.equal(count(199, MARK.enter), 1);
+  assert.ok(count(199, MARK.foe) >= rec.layout.rooms.length - 1, 'a foe a room, but the way in\'s');
+  assert.ok(count(199, MARK.questSpawn) >= 1 && count(199, MARK.questItem) >= 1, 'a quest may stand here');
+  const torches = count(...TORCH_FLAT),
+    lights = objects.filter((o) => o.type === RDB_RESOURCE_TYPES.Light).length;
+  assert.ok(torches >= rec.layout.rooms.length && torches === lights, 'a light for every torch');
+  // the same spec is the same block
+  assert.deepEqual(forgeBlockRecord(spec, { models: (s) => 100 + s, exitModel: 199 }).rdbBlock, rec.rdbBlock);
+  assert.equal(forgeLayoutError(soundLayout({ seed: 5, storeys: 3 })), null);
+});
+
+/** A location as MapsFile reads one: interior squares in a cross, two border caps. */
+function location(type = DUNGEON_TYPES.Crypt) {
+  const sq = (x, z, name, start = false) => ({ x, z, blockName: name, isStartingBlock: start, blockNumber: 1, blockIndex: 1 });
+  return {
+    name: 'Test Barrow',
+    hasDungeon: true,
+    mapTableData: { mapId: 4242, dungeonType: type },
+    dungeon: {
+      recordElement: { header: { locationId: 77 } },
+      blocks: [sq(0, 0, 'N0000001.RDB', true), sq(1, 0, 'N0000002.RDB'), sq(0, 1, 'S0000003.RDB'), sq(-1, 0, 'B0000004.RDB'), sq(0, -1, 'B0000005.RDB')],
+    },
+  };
+}
+
+test('the dungeon: its caps gone, every two blocks side by side opening onto each other at the same cell and storey', () => {
+  const spec = forgeDungeonSpec(location());
+  assert.equal(spec.blocks.length, 3);
+  const by = new Map(spec.blocks.map((b) => [`${b.x},${b.z}`, b]));
+  for (const b of spec.blocks)
+    for (const o of b.openings) {
+      const [dx, dz] = SIDES[o.side];
+      const other = by.get(`${b.x + dx},${b.z + dz}`);
+      assert.ok(other, 'an opening only where a block stands');
+      assert.ok(other.openings.some((p) => p.side === (o.side + 2) % 4 && p.cell === o.cell && p.storey === o.storey), 'mirrored');
+      assert.ok(o.storey < Math.min(b.storeys, other.storeys));
+    }
+  assert.ok(by.get('0,0').openings.length >= 2, 'the way-in block meets both its neighbours');
+  assert.deepEqual(forgeDungeonSpec(location()), spec, 'every client the same');
+  assert.notDeepEqual(forgeDungeonSpec({ ...location(), mapTableData: { mapId: 4243, dungeonType: 0 } }).blocks[0].seed, spec.blocks[0].seed);
+  assert.deepEqual(forgeStyleOf(DUNGEON_TYPES.NaturalCave).sets[0], 120);
+});
+
+test('the location as the Forge lays it: names, indices and model ids of its own ranges; each block served with its meshes', async () => {
+  const forged = forgeLocation(location());
+  assert.equal(forged.forge, FORGE_VERSION);
+  assert.equal(forged.dungeon.blocks.length, 3);
+  assert.ok(forged.dungeon.blocks.every((b) => isForgeName(b.blockName) && b.blockIndex >= FORGE_BLOCK_INDEX && b.blockIndex < 2 ** 31));
+  assert.equal(forged.dungeon.blocks.filter((b) => b.isStartingBlock).length, 1);
+  assert.deepEqual(forgeLocation(location()).dungeon.blocks, forged.dungeon.blocks, 'the same names on every client');
+  assert.ok(isForgeName(forgeBlockName(0)) && isForgeName(forgeBlockName(2 ** 32 - 1)));
+  const { getDFBlockReplacementData } = await import('../../../src/formats/worldData/worldDataReplacement.js');
+  const first = forged.dungeon.blocks[0];
+  const block = getDFBlockReplacementData(first.blockIndex, first.blockName);
+  assert.equal(block.name, first.blockName);
+  const refs = block.rdbBlock.modelReferenceList;
+  assert.ok(refs.length >= 2 && refs.every((r) => r.modelIdNum >= FORGE_MODEL_BASE && r.modelIdNum < 2 ** 31));
+  for (const r of refs) assert.ok(customModelFor(r.modelIdNum)?.positions?.length > 0, `model ${r.modelIdNum} registered`);
+});

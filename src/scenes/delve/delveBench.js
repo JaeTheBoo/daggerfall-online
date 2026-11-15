@@ -5,6 +5,7 @@
 // the online world's), so its encounters stand as they will there. `?dungeon=lab`: the lab's draft (delve.html) - a
 // shipped record's (`?lab=<id>`), a kept one (`?draft=<id>`) or the open one - number 0, laid with four borders of a real
 // dungeon of its type round it. Null for any other ask.
+import { forgeLocation } from '../../world/forge/forgeDungeon.js';
 import { synthesizeDungeonLocation, WORLD_SALT } from '../../world/spawnedDungeons.js';
 import { dungeonLocationFor } from '../../world/smallerDungeons.js';
 import { dfMeshToModel } from '../../world/meshReader.js';
@@ -124,6 +125,11 @@ export function benchLocation(params, maps, storage = appStorage(), blocks = nul
     if (!template) throw new Error(`the lab's draft: no dungeon of type ${draft.types[0]} to borrow borders from`);
     installCuratedBlocks([draft]);
     return { location: labLocation(draft, template), draft, spawn: labSpawn(params) };
+  }
+  if (params.has('forge')) {
+    // the Forge's own blocks on a dungeon's squares (world/forge/forgeDungeon.js)
+    const source = maps.getLocationByName(region, name);
+    return source ? { location: forgeLocation(source) } : null;
   }
   if (params.has('spawn')) {
     const [px, py] = String(params.get('spawn')).split(',').map(Number);

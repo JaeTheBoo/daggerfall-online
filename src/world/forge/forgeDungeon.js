@@ -1,0 +1,166 @@
+// THE FORGE'S DUNGEON: a dungeon laid in blocks of DFO Online's own (forgeBlock.js) on the squares its source dungeon's
+// interior blocks stood on. Its border caps go - a Forge block closes its own outer edges - and every two blocks side by
+// side share an edge contract: one or two doorways, each a cell along the edge and a storey both blocks have. Each block
+// is served by name through the world-data door (a block family), and its meshes through the model registry; the names,
+// ids and seeds are a pure function of the dungeon's own identity, so every client lays the same dungeon.
+import { registerPortBlockFamily } from '../../formats/worldData/worldDataReplacement.js';
+import { registerCustomModel } from '../customModels.js';
+import { fnv1a } from '../../formats/fnv1a.js';
+import { utf8 } from '../dungeon/plan/sha256.js';
+import { laneRandom } from '../dungeon/plan/seedLanes.js';
+import { DUNGEON_TYPES } from '../../formats/mapsFile.js';
+import { FORGE, DEFAULT_STYLE, OPPOSITE } from './forgeGrid.js';
+import { forgeBlockRecord, forgeDfBlock } from './forgeBlock.js';
+
+/** The Forge's version: a change to what it lays is a new version, so a save or a room of the old one is told apart. */
+export const FORGE_VERSION = 1;
+/** Ranges no other block or model of the game's or the port's takes. */
+export const FORGE_BLOCK_INDEX = 100_000_000;
+export const FORGE_MODEL_BASE = 1_000_000_000;
+export const FORGE_MODEL_WINDOW = 4096;
+export const FORGE_POSITION = 2 ** 40;
+
+/** Each type's look and rooms: its main archive and its second, how many rooms a storey, their size and height. */
+const STYLES = Object.freeze({
+  crypt: { sets: [123, 124], rooms: [3, 5], roomCells: [2, 4], roomH: [3.2, 4.4] },
+  hall: { sets: [122, 124], rooms: [2, 4], roomCells: [3, 7], roomH: [4.0, 5.6] },
+  cave: { sets: [120, 123], rooms: [2, 4], roomCells: [3, 6], roomH: [4.4, 5.6] },
+  cells: { sets: [122, 123], rooms: [4, 6], roomCells: [2, 3], roomH: [3.2, 3.6] },
+  temple: { sets: [124, 122], rooms: [2, 4], roomCells: [3, 6], roomH: [4.4, 5.6] },
+  mine: { sets: [120, 122], rooms: [2, 3], roomCells: [2, 5], roomH: [3.2, 4.4] },
+});
+const TYPES = DUNGEON_TYPES;
+const STYLE_OF = new Map([
+  [TYPES.Crypt, 'crypt'],
+  [TYPES.Cemetery, 'crypt'],
+  [TYPES.OrcStronghold, 'hall'],
+  [TYPES.HumanStronghold, 'hall'],
+  [TYPES.RuinedCastle, 'hall'],
+  [TYPES.GiantStronghold, 'hall'],
+  [TYPES.BarbarianStronghold, 'hall'],
+  [TYPES.NaturalCave, 'cave'],
+  [TYPES.SpiderNest, 'cave'],
+  [TYPES.HarpyNest, 'cave'],
+  [TYPES.VolcanicCaves, 'cave'],
+  [TYPES.ScorpionNest, 'cave'],
+  [TYPES.DragonsDen, 'cave'],
+  [TYPES.Prison, 'cells'],
+  [TYPES.DesecratedTemple, 'temple'],
+  [TYPES.Coven, 'temple'],
+  [TYPES.VampireHaunt, 'temple'],
+  [TYPES.Laboratory, 'temple'],
+  [TYPES.Mine, 'mine'],
+]);
+/** A dungeon type's style (a type the table does not know builds halls). */
+export const forgeStyleOf = (type) => STYLES[STYLE_OF.get(type) ?? 'hall'];
+
+const seedOf = (text) => fnv1a(utf8(text)) >>> 0;
+const isBorder = (name) => /^B/i.test(String(name ?? ''));
+
+/**
+ * THE DUNGEON'S SPEC, from its source location: its key (the map id, the location id and the squares), and for each
+ * interior block its square, seed, storeys and openings. Pure.
+ */
+export function forgeDungeonSpec(loc) {
+  const src = (loc?.dungeon?.blocks ?? []).filter((b) => !isBorder(b.blockName));
+  const mapId = loc?.mapTableData?.mapId ?? 0,
+    locationId = loc?.dungeon?.recordElement?.header?.locationId ?? 0;
+  const key = `${FORGE_VERSION}:${mapId}:${locationId}:${src.map((b) => `${b.x},${b.z}`).join(';')}`;
+  const style = forgeStyleOf(loc?.mapTableData?.dungeonType);
+  const blocks = src.map((b, i) => {
+    const rng = laneRandom(seedOf(`forge:storeys:${key}:${i}`));
+    return {
+      x: b.x,
+      z: b.z,
+      start: !!b.isStartingBlock,
+      seed: seedOf(`forge:block:${key}:${i}`),
+      storeys: b.isStartingBlock ? rng.int(1, 2) : rng.int(1, FORGE.maxStoreys),
+      openings: [],
+      style: { ...DEFAULT_STYLE, ...style },
+    };
+  });
+  const byCell = new Map(blocks.map((b, i) => [`${b.x},${b.z}`, i]));
+  blocks.forEach((a, i) => {
+    for (const [side, dx, dz] of [
+      [0, 1, 0],
+      [1, 0, 1],
+    ]) {
+      const j = byCell.get(`${a.x + dx},${a.z + dz}`);
+      if (j === undefined) continue;
+      const b = blocks[j];
+      const rng = laneRandom(seedOf(`forge:edge:${key}:${i}:${j}`));
+      const count = rng.int(1, 2);
+      const cells = new Set();
+      for (let k = 0; k < count; k++) {
+        const cell = rng.int(FORGE.edgeLo, FORGE.edgeHi);
+        if (cells.has(cell)) continue;
+        cells.add(cell);
+        const storey = rng.int(0, Math.min(a.storeys, b.storeys) - 1);
+        a.openings.push({ side, cell, storey });
+        b.openings.push({ side: OPPOSITE[side], cell, storey });
+      }
+    }
+  });
+  return { key, hash: seedOf(`forge:dungeon:${key}`), blocks };
+}
+
+const _entries = new Map(); // name -> { spec, index, position, modelBase }
+const _names = new Map(); // index -> name
+let _installed = false;
+
+/** The block a name stands for, made when first read: its meshes registered under its ids, then its record. */
+function makeBlock(name) {
+  const e = _entries.get(name);
+  if (!e) return null;
+  const [main, second] = e.spec.style.sets ?? [122, 124];
+  const rec = forgeBlockRecord(e.spec, {
+    models: (level) => e.modelBase + level,
+    exitModel: e.modelBase + FORGE.maxStoreys,
+    sets: { room: (id) => (id % 3 === 2 ? second : main), corridor: main },
+    alt: (id) => id % 2 === 1,
+  });
+  for (const [id, model] of rec.models) registerCustomModel(id, () => model);
+  return forgeDfBlock(name, e.index, e.position, rec.rdbBlock);
+}
+
+/** Once: the block family the world-data door asks for a Forge block's name and index. */
+export function installForge() {
+  if (_installed) return;
+  _installed = true;
+  registerPortBlockFamily({
+    indexOf: (name) => _entries.get(name)?.index ?? -1,
+    nameOf: (index) => _names.get(index) ?? null,
+    make: (name) => makeBlock(name),
+    keep: 128,
+  });
+}
+
+/** A block's name: NF and six base-36 digits, an N block's shape (formats/blocksFile.js getRdbType). */
+export const forgeBlockName = (nameHash) =>
+  `NF${(nameHash >>> 0).toString(36).padStart(6, '0').slice(-6).toUpperCase()}.RDB`;
+export const isForgeName = (name) => /^NF[0-9A-Z]{6}\.RDB$/.test(String(name ?? ''));
+
+/**
+ * THE LOCATION AS THE FORGE LAYS IT: the source's interior squares, each a Forge block by name, the way-in block kept;
+ * no border cap. Registers each block's spec so the world-data door can make it. Pure but for that registry.
+ */
+export function forgeLocation(loc) {
+  installForge();
+  const spec = forgeDungeonSpec(loc);
+  const window = (spec.hash % Math.floor((2 ** 31 - FORGE_MODEL_BASE) / FORGE_MODEL_WINDOW)) * FORGE_MODEL_WINDOW;
+  const blocks = spec.blocks.map((b, i) => {
+    const nameHash = seedOf(`forge:name:${spec.key}:${i}`);
+    const name = forgeBlockName(nameHash);
+    const index = FORGE_BLOCK_INDEX + (nameHash % 900_000_000);
+    const entry = {
+      spec: b,
+      index,
+      position: FORGE_POSITION + (nameHash % 2 ** 28) * 2 ** 20,
+      modelBase: FORGE_MODEL_BASE + window + i * 8,
+    };
+    _entries.set(name, entry);
+    _names.set(index, name);
+    return { x: b.x, z: b.z, blockNumber: index, blockIndex: index, blockName: name, isStartingBlock: b.start };
+  });
+  return { ...loc, forge: FORGE_VERSION, dungeon: { ...loc.dungeon, blocks } };
+}

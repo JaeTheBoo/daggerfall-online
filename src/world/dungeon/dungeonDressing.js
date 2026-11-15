@@ -89,7 +89,9 @@ export function colliderDressProbe(collider, pieces = collider.bucketBoxes?.({ s
     floor: (point) => {
       const from = [point[0], point[1] + 1, point[2]];
       const hit = collider.raycastHit(from, [0, -1, 0], DRESS.floorM + 1, only);
-      return Number.isFinite(hit?.dist) && hit.normal && !hit.back ? { y: from[1] - hit.dist, ny: hit.normal[1] } : null;
+      return Number.isFinite(hit?.dist) && hit.normal && !hit.back
+        ? { y: from[1] - hit.dist, ny: hit.normal[1] }
+        : null;
     },
     gap: (point, up) => collider.raycast(point, [0, up ? 1 : -1, 0], DRESS.ceilingM, only),
     wall: (point, dx, dz, reach) => collider.raycast([point[0], point[1] + 0.9, point[2]], [dx, 0, dz], reach, only),

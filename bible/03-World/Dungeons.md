@@ -117,6 +117,20 @@ chase are the same as at the door (`src/scenes/world.js` `respawnOnlinePlayer` a
 Privateer's Hold keeps its own rise at the start. A made level, the arena and an Abyss Hollow have no last fire.
 Offline a death still loads the save.
 
+## The Forge
+
+The Forge lays a dungeon in blocks of DFO Online's own (`src/world/forge/`): no block, model or geometry of
+Daggerfall's. Each block is a 16 x 16 grid of 3.2 m cells in the same 51.2 m square, in one to three storeys 6.4 m
+apart. Rooms are carved by a seeded split of the square, joined by corridors through the rock and by stairs between
+storeys. Every two blocks side by side share one or two doorways at the same cell and storey; a block closes its own
+outer edges, so a Forge dungeon has no border caps.
+
+The mesh names the dungeon's swappable texture archives by role (0 and 1 walls, 2 floor, 3 ceiling, 4 trim), so each
+dungeon draws it in its own textures. A block carries Daggerfall's markers on floor away from every doorway: foes,
+treasure, quest places, and in the way-in block the start, the entrance and an exit door. Torches and their lights line
+rooms and corridors. Every block is checked as one walk before it is served, through the world-data door (a block
+family) and the model registry. Today the bench opens one: `?dungeon=<name>&region=<region>&forge`.
+
 ## The navmesh
 
 `src/scenes/dungeonNav.js` bakes the Enhanced AI's navmesh once the player's feet are known, anchored where they came in

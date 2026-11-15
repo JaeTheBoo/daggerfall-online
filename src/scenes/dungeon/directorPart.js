@@ -185,7 +185,7 @@ export function directorPart(engine) {
         const mob = api.foes[foe];
         if (!mine(mob) || walks.has(mob) || !idle(mob) || (rested.get(mob) ?? -Infinity) > clock) continue;
         const at = mob.ai.feet;
-        if (!players.some((p) => Math.hypot(at[0] - p[0], at[2] - p[2]) <= PATROL_AWAKE_M && Math.abs(at[1] - p[1]) <= 8)) continue;
+        if (!players.some((feetAt) => Math.hypot(at[0] - feetAt[0], at[2] - feetAt[2]) <= PATROL_AWAKE_M && Math.abs(at[1] - feetAt[1]) <= 8)) continue;
         if (seesAnyone(mob, players)) rested.set(mob, clock + SEEN_REST_S);
         else walk(mob, route[1], 'patrol', PATROL_PACE, { route, leg: 1 });
       }

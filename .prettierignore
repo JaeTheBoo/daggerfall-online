@@ -2461,6 +2461,12 @@
 !/src/world/flatDistance.js
 !/src/world/flatFields.js
 !/src/world/foeHandover.js
+!/src/world/forge/
+/src/world/forge/*
+!/src/world/forge/forgeBlock.js
+!/src/world/forge/forgeDungeon.js
+!/src/world/forge/forgeGrid.js
+!/src/world/forge/forgeMesh.js
 !/src/world/gambitCloth.js
 !/src/world/gambitMotion.js
 !/src/world/gate/

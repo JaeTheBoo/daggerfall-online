@@ -335,8 +335,8 @@
   {
     "name": "DRESS-live-pieces",
     "file": "src/world/dungeon/dungeonDressing.js",
-    "old": "    pieces,\n  };",
-    "new": "    get pieces() {\n      return collider.bucketBoxes?.({ skip: ['dungeon'] }) ?? [];\n    },\n  };",
+    "old": "    pieces,",
+    "new": "    get pieces() {\n      return collider.bucketBoxes?.({ skip: ['dungeon'] }) ?? [];\n    },",
     "tests": [
       "test/systems/dungeon/dressing.test.js"
     ]

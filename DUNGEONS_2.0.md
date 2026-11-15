@@ -45,7 +45,7 @@ languages.
   switch alone, never the screen's skin. Landmarks, moods and dressing are looks, each player's own.
 - **Words a translation can carry.** A landmark is "the {place} of {word}": nouns, so no language needs agreement.
 
-## 0.3 The Kit is deferred
+## 0.3 The Kit is deferred; the Forge takes its place (section 17)
 
 Section 14's Kit is not built. Measured on the game's own blocks (`tools/kitProbe.mjs`):
 
@@ -1111,3 +1111,83 @@ Phase 0 makes them `tools/dungeonCensus.mjs`. They run in seconds with `ARENA2_P
 | Persistence | `PlayerEnterExit.cs:1056-1065`; `SaveLoadManager.cs:864-1012, 1476`; `SerializableStateManager.cs:248-251, 404-460` |
 | Automap | `Automap.cs:72-73, 168-173, 1125-1199, 1901-1945, 2557-2564` |
 | Settings | `defaults.ini.txt`; `SettingsManager.cs:567` |
+
+# 17. The Forge: DFO Online's own blocks
+
+The Kit failed because Daggerfall's blocks do not compose below the block. The Forge does not cut them. It builds
+blocks of its own: its own layouts, on its own grid, out of its own geometry, drawn with each dungeon's own textures.
+Every system downstream reads a Forge block exactly as it reads one of Daggerfall's, because a Forge block is served
+through the same doors: a block family (`registerPortBlockFamily`) for the block, and a model family
+(`registerCustomModelFamily`) for its meshes.
+
+## 17.1 What it keeps, and what it departs from
+
+- **Kept:** the 51.2 m block square (`RDB_SIDE`), so the layout, landmarks, the director, fires, dressing, the navmesh
+  and quests all work unchanged. Daggerfall's marker vocabulary (archive 199: 10 start, 8 enter, 15 random foe,
+  16 fixed foe, 19 treasure, 11 quest spawn, 18 quest item), its action doors (`DOR`), its lights and light flats.
+  Each dungeon's own texture table (`dungeonTextures.js`): a Forge mesh names the swappable archives 120, 122, 123,
+  124 and 168 by role (0 and 1 walls, 2 floor, 3 ceiling, 4 trim, measured on every dungeon model), so a crypt is
+  drawn in a crypt's stone and a mine in a mine's.
+- **Departs (named):** no geometry, block or model of Daggerfall's stands in a Forge block. Its unit is a 3.2 m cell,
+  16 x 16 to a block, half Daggerfall's 6.4 m cell, in storeys of its own height. A Forge dungeon has no border caps:
+  a block closes its own outer edges. DFU builds every dungeon from `BLOCKS.BSA` (`RDBLayout.cs`); the Forge is
+  DFO Online's own.
+
+## 17.2 The pipeline
+
+1. **Spec.** From the dungeon's plan: its id and type, its block grid (the source's own squares, or its size's), the
+   start block, and the generator version. Each block's seed is `dungeonLaneSeed(plan, 'forge', i)`.
+2. **Edges.** Each shared edge between two blocks gets an opening contract on the shared lane: 1 to 3 doorways, each
+   a cell along the edge and a storey. Both blocks honour it. An outer edge is closed.
+3. **Rooms.** Per storey, rooms are placed on the 16 x 16 grid (BSP split with jitter, then shrink), by the type's
+   room count, size and height ranges: halls, chambers, cells, galleries, caverns.
+4. **Ways.** Rooms and edge openings are joined by a spanning tree plus a share of extra loops, by A* over the cell
+   grid. Corridors are 1 or 2 cells wide. Storeys are joined by stair runs (one storey over 3 to 4 cells), by ramps
+   in caves, and by shafts with a ledge.
+5. **Features.** By type: pillars and arches in halls, niches in crypts, timber frames in mines, uneven rock in
+   caves, flooded lower storeys in water blocks, a balcony over a hall, a pit with a bridge.
+6. **Mesh.** Floors, ceilings and walls from the cell grid, with doorway frames, trims, stair treads and railings.
+   UVs run in world metres (3.2 m to a tile, Daggerfall's floor density), so faces meet without seams. A block's
+   static geometry is merged into a few models (one per storey, sub-meshes by texture); doors and movers stand alone.
+7. **Population.** Markers on reachable floor at the type's densities, never within 2 m of a doorway: foes, treasure,
+   at least two quest spawn and two quest item markers per block. Lights at room centres and along corridors, each
+   with a light flat. Scenery flats by the type's palette.
+8. **Block.** The block becomes an RDB block object (`rdbLayout.js` reads it as it reads Daggerfall's) under a name
+   of the family's (`NF` and six base-36 digits, `.RDB`) and an index past every other range.
+
+## 17.3 Validation
+
+A block is served only when it passes; a failed seed takes the next sub-seed, at most 16 times, and after that the
+block falls back to its simplest form (one room, the edge contract's corridors), which always passes.
+
+| Check | How |
+|---|---|
+| Reachable | The cell graph from the start or any edge opening reaches every room, marker, opening and stair. |
+| Sound | Every floor cell has a ceiling over it and a floor under the player; no doorway opens onto rock. |
+| Fair | No marker within 2 m of a doorway; no foe marker in sight of the start marker. |
+| Budget | Triangles and draw groups under the largest Daggerfall N block's. |
+
+## 17.4 Where it stands
+
+- **Game-made dungeons** (spawned, Elite, the lairs past the Bay, the zone halls): forged by default.
+- **Daggerfall's own dungeons:** a Features row, `dungeon-forge`, a room rule (forced the same for everyone online).
+  Its default is the owner's decision D11.
+- **Never:** main-story dungeons, made levels, the arena, the Abyss.
+
+## 17.5 Identity, saves and online
+
+- The plan's `kit` field carries the Forge version; the print covers the block names, so a save made on another
+  layout moves the player to the entrance, as a size change does.
+- The room key gains `.f<version>` beside `.c<n>` (`wire.js` `WORLD_ROOM`), so a Forge room never meets a classic one.
+- Everything is computed on the player's machine from code: the repository holds the generator and its hand-written
+  style tables, nothing derived from ARENA2.
+
+## 17.6 Phases
+
+1. The grid law, the edge contracts, rooms, ways and storeys (pure, tested).
+2. The mesh: walls, floors, ceilings, doorways, stairs, pillars, trims; the model family.
+3. The block: markers, lights, flats, doors, water; the block family; validation.
+4. The dungeon: the location as built, the plan and print, the bench (`?dungeon=forge`), screenshots.
+5. Game-made dungeons on by default; the Features row; the room tag and relay release.
+6. Variety: more room shapes, set pieces and type features, measured against the census.
+

@@ -30,7 +30,7 @@ export const HEART_CACHE_KEY = 'engine:heart:cache';
 export function markDungeonHeart(enemies, location, blocks, startMarker, { allowed = true, classLevel = Infinity, collider = null } = {}) {
   if (getPref(HEART_PREF) === false || !heartStands(location, blocks)) return -1;   // every client marks the same foe
   const key = location?.dungeon?.recordElement?.header?.locationId ?? location?.name ?? '';
-  const floorOf = collider ? (m) => floorLanding(collider, [m.x, m.y + 0.2, m.z])[1] : null;
+  const floorOf = collider ? (mark) => floorLanding(collider, [mark.x, mark.y + 0.2, mark.z])[1] : null;
   const eliteDungeon = location?.elite === true || location?.superTier === true;
   return markHeartGuardian(enemies, startMarker, { allowed, eliteDungeon, key, blocks, floorOf, classLevel });
 }

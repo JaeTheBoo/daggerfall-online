@@ -111,7 +111,8 @@ export function respawnWatched(marker, players, blocks, sees = () => false) {
   for (const point of players ?? []) {
     const apart = point ? dist(point, marker) : Infinity;
     if (apart > RESPAWN_SIGHT_M) continue;
-    if (apart <= RESPAWN_WATCH_M && blockIndex >= 0 && blockIndexAt(blocks, point[0], point[2]) === blockIndex) return true;
+    if (apart <= RESPAWN_WATCH_M && blockIndex >= 0 && blockIndexAt(blocks, point[0], point[2]) === blockIndex)
+      return true;
     if (sees([point[0], point[1] + 1.6, point[2]], [marker[0], marker[1] + 1, marker[2]])) return true;
   }
   return false;

@@ -158,7 +158,7 @@ function takes(d, o, rdb) {
   const [archive, record] = d.flat ?? [199, CURATED_MARKERS[d.marker]];
   return f?.textureArchive === archive && (record === -1 || f.textureRecord === record);
 }
-const actionNone = () => ({
+export const actionNone = () => ({
   position: 0,
   axis: 0,
   duration: 0,
@@ -168,7 +168,7 @@ const actionNone = () => ({
   previousObjectOffset: 0,
   nextObjectIndex: 0,
 });
-const flatOf = (archive, record, mobile = 0) => ({
+export const flatOf = (archive, record, mobile = 0) => ({
   position: 0,
   textureBitfield: ((archive << 7) | (record & 0x7f)) & 0xffff,
   textureArchive: archive,
@@ -182,7 +182,7 @@ const flatOf = (archive, record, mobile = 0) => ({
   isCustomData: false,
 });
 /** A flat's model resource: DFU's default struct, as formats/worldData's JSON reader leaves one (every object has three). */
-const modelNone = () => ({
+export const modelNone = () => ({
   xRotation: 0,
   yRotation: 0,
   zRotation: 0,
@@ -192,7 +192,7 @@ const modelNone = () => ({
   actionOffset: 0,
   actionResource: actionNone(),
 });
-const lightNone = () => ({ unknown1: 0, unknown2: 0, radius: 0 });
+export const lightNone = () => ({ unknown1: 0, unknown2: 0, radius: 0 });
 
 /**
  * THE BLOCK MADE: the base's copy under the curated name and index, at its own record position - the base's objects
