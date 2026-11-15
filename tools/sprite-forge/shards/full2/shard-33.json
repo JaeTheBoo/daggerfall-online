@@ -1,0 +1,152 @@
+{
+ "runs": [
+  {
+   "body": "female",
+   "set": "wardrobe",
+   "material": null,
+   "layers": [
+    "casual_cloak_short_drape"
+   ],
+   "anims": [
+    "attack_axe",
+    "attack_staff",
+    "attack_sword",
+    "block",
+    "bow",
+    "braceready",
+    "bracerun",
+    "braceshot",
+    "bracewalk",
+    "breathe",
+    "breathe_bow",
+    "cast",
+    "chop",
+    "climb",
+    "crouch_idle",
+    "crouch_walk",
+    "death",
+    "fallen",
+    "guard",
+    "gunready",
+    "gunreload",
+    "gunrun",
+    "gunshot",
+    "gunwalk",
+    "hang",
+    "horsegallop",
+    "horseidle",
+    "horsewalk",
+    "hurt",
+    "hurt_bow",
+    "hurt_staff",
+    "idle",
+    "idle_bow",
+    "idle_staff",
+    "jump",
+    "mantle",
+    "march",
+    "parry",
+    "parry_bow",
+    "pistolready",
+    "pistolreload",
+    "pistolrun",
+    "pistolshot",
+    "pistolwalk",
+    "play_flute",
+    "play_lute",
+    "play_recorder",
+    "play_tambourine",
+    "run",
+    "shimmy",
+    "slash",
+    "spell",
+    "swing2h",
+    "thrust",
+    "twinguard",
+    "twinmarch",
+    "twinslash",
+    "vault",
+    "walk",
+    "walk_bow",
+    "walk_staff",
+    "warcry",
+    "warcry_bow",
+    "xbowrun"
+   ],
+   "cost": 4740.0
+  },
+  {
+   "body": "female",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "dagger_orcish",
+    "scabbard_dagger_ebony"
+   ],
+   "anims": [
+    "attack_sword",
+    "block",
+    "breathe",
+    "chop",
+    "crouch_idle",
+    "crouch_walk",
+    "death",
+    "fallen",
+    "guard",
+    "hurt",
+    "idle",
+    "jump",
+    "march",
+    "parry",
+    "run",
+    "slash",
+    "spell",
+    "swing2h",
+    "thrust",
+    "twinguard",
+    "twinmarch",
+    "twinslash",
+    "walk",
+    "warcry"
+   ],
+   "cost": 391.5
+  },
+  {
+   "body": "male",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "crossbow_dwarven",
+    "prop_bowl"
+   ],
+   "anims": [
+    "beg",
+    "bow",
+    "breathe_bow",
+    "death",
+    "fallen",
+    "hold",
+    "hurt_bow",
+    "idle_bow",
+    "parry_bow",
+    "walk_bow",
+    "warcry_bow",
+    "xbowrun"
+   ],
+   "cost": 76.5
+  },
+  {
+   "body": "girl",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "flute"
+   ],
+   "anims": [
+    "charm",
+    "play_flute"
+   ],
+   "cost": 18.0
+  }
+ ]
+}
