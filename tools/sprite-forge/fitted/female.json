@@ -20290,7 +20290,6 @@
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -20298,7 +20297,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
@@ -20538,7 +20536,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_adamantium_l",
@@ -20603,7 +20600,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b804342195f0": []
+  "b804342195f0": [
+   "plain_robes_hooded",
+   "priestess_robes_drape",
+   "straps_disc"
+  ]
  },
  "serve": {
   "ce2c633895cb": []
@@ -20845,7 +20846,6 @@
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -20853,7 +20853,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
@@ -21026,7 +21025,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -21056,7 +21054,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f7d58f0aff03": []
+  "f7d58f0aff03": [
+   "plain_robes_hooded",
+   "priestess_robes_drape",
+   "straps_disc"
+  ]
  },
  "sit": {
   "3ba3ce520935": []
@@ -21065,7 +21067,11 @@
   "7c08b8fa3460": []
  },
  "slash": {
-  "33462e2b6e62": [],
+  "33462e2b6e62": [
+   "plain_robes_hooded",
+   "priestess_robes_drape",
+   "straps_disc"
+  ],
   "ce6e7024c6a1": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21322,7 +21328,6 @@
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -21330,7 +21335,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -21412,7 +21416,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_daedric",
@@ -21485,10 +21488,8 @@
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "priestess_robes",
-   "priestess_robes_drape",
    "prop_anvil",
    "prop_hammer",
    "sandals",
@@ -21500,7 +21501,10 @@
    "tights",
    "vest"
   ],
-  "e60b2ecd8366": []
+  "e60b2ecd8366": [
+   "plain_robes_hooded",
+   "priestess_robes_drape"
+  ]
  },
  "spell": {
   "59b9623459b2": [
@@ -21782,7 +21786,6 @@
    "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -21790,7 +21793,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
@@ -21987,7 +21989,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_daedric",
@@ -22041,7 +22042,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a3b92f7534b9": []
+  "a3b92f7534b9": [
+   "plain_robes_hooded",
+   "priestess_robes_drape",
+   "straps_disc"
+  ]
  },
  "sweep": {
   "0d1be6835250": [
