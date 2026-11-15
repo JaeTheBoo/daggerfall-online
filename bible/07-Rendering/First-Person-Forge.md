@@ -954,7 +954,8 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   or dim with it. The hand holds still.
 - **The crossbow at a run.** `specs/CROSSBOW.json` forges the owner's crossbow carried low across the chest
   (`tools/sprite-forge/fpcrossbow.py`): six frames of a stride, swayed as the Thunderlock's carry. Each metal is its own
-  model in its own colours, never dyed: its wood matte, its metal lit by the lamps (`dress`). The right fist closes on
+  model in its own colours, never dyed: its wood matte and toned down to the owner's crossbow at rest (`WOOD_TONE`,
+  which the lamps would lift half again and pale), its metal lit by the lamps (`dress`). The right fist closes on
   the tiller behind the lock; the left hand lies open under the stock behind the prod. Its layers are each metal's
   crossbow (`_CrossbowIron`) and the hands in each set. `tools/gunStrips.mjs` lays a metal's strip in the bare glove
   (`public/art/crossbow/crossbow-<metal>-sprint.png`).
