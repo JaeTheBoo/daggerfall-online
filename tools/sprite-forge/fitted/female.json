@@ -26276,6 +26276,8 @@
   "37e1f3f5a870": [
    "boots_laced",
    "bow_short_iron",
+   "cuirass_daedric",
+   "cuirass_ebony",
    "face_hooded",
    "fancy_armbands",
    "helm_brotherhood"
@@ -26357,9 +26359,7 @@
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
-   "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -26662,9 +26662,7 @@
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
-   "cuirass_daedric",
    "cuirass_dwarven",
-   "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
@@ -27028,6 +27026,8 @@
   ],
   "f8e80bbf79ef": [
    "boots_laced",
+   "cuirass_daedric",
+   "cuirass_ebony",
    "face_hooded",
    "fancy_armbands",
    "helm_brotherhood",
