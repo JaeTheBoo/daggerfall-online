@@ -428,9 +428,18 @@ export function overridesOf(prefs) {
   out[SHELF_STAMP] = SHELF_REV;
   return out;
 }
+/** Values held for this page alone: read before the shelf's, never written to it, gone with the page. */
+const _session = new Map();
+/** Hold `k` at `v` for this page alone (undefined lets it go): the stored shelf keeps the player's own word, so no
+ *  crash or killed tab can leave it changed. */
+export function setSessionPref(k, v) {
+  if (v === undefined) _session.delete(k);
+  else _session.set(k, v);
+}
 export function getPref(k) {
   const forced = onlineForcedPref(k); // OL1: online is the enhanced lane, whole - a forced switch reads forced and the shelf is not written
   if (forced !== undefined) return forced;
+  if (_session.has(k)) return _session.get(k);
   if (_prefs === null) loadPrefs();
   return _prefs[k] ?? PREF_DEFAULTS[k];
 }
@@ -453,4 +462,5 @@ export function resetPrefs() {
 }
 export function _resetForTests() {
   _prefs = null;
+  _session.clear();
 }

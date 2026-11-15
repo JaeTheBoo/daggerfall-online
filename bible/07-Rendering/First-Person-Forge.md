@@ -826,7 +826,9 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
 - **Whose ride.** The forged ride and cart stand in only for the game's own riding pictures (`src/systems/riding.js`
   `loadRidingArt`). Where the player painted a riding frame on the Replacements pane, or an attached mod has one, that
   is drawn, and the forge's hands on the reins are not. With the DFO Online art off, the ride, the cart, the bench, the
-  touch and the reins are not drawn.
+  touch and the reins are not drawn. Each forged picture, the hands' too, is uploaded clamped at its edges
+  (`rideForge.js` `RIDE_UPLOAD`). Pictures of a look or gauntlets no longer worn are let go under that same key
+  (`evictRideArt`).
 - **The cart.** `fpride.py --cart` forges the cart's picture (MRED01I0.CFA) the same way. The Small Cart's driver rides
   the horse in its shafts (`06-Systems/Wagons.md`), so the eye, the shots and the canvas are the ride's. The horse wears
   the driving harness over its tack (`tack.py` `blinker_pieces`, `collar_pieces`): blinkers on their stays and a studded

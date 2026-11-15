@@ -186,7 +186,7 @@ test('BENCH THE DRAW: off the bench or the gate shut nothing is drawn and nothin
   assert.equal(view.draw(canvas, { on: true, look: 5 }), false, 'another kind: its own pair loads');
   assert.deepEqual(loads.at(-1), { look: 5, bench: 'openWagon' });
   await flush();
-  assert.deepEqual(evicted, ['img_rec:caravan'], 'the caravan\'s pair let go');
+  assert.deepEqual(evicted, ['img_rec:caravan#clamp'], 'the caravan\'s pair let go, under the clamped key it was uploaded with');
   quads.length = 0;
   assert.equal(view.draw(canvas, { on: true, look: 5, standing: true }), true);
   assert.equal(quads[0].tex, 'openWagon:stand-0');

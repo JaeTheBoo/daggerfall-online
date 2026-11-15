@@ -11,6 +11,7 @@ import {
   BENCH_LINES_CANVAS,
   RIDE_SIDES,
   benchLineFile,
+  evictRideArt,
   loadRideForgeArt,
   ridingFrame,
   rideShotKeys,
@@ -90,9 +91,7 @@ export function createBenchView({ renderer, palette, load = loadRideForgeArt, lo
   let art = null,
     wanted = '',
     asked = 0;
-  const letGo = (old) => {
-    for (const rec of old?.records ?? []) renderer?.evictTexture?.(`img_${rec}`);
-  };
+  const letGo = (old) => evictRideArt(renderer, old);
   function want(kind, look) {
     const key = `${kind}:${look}`;
     if (key === wanted) return;

@@ -199,7 +199,9 @@ test('TOUCH THE POOL: the rows after the mod\'s own over my horse, and a pressed
   assert.match(pool, /if \(key === KEY_HORSE && isTouchRow\(mode\)\) \{[^\n]*\n\s*if \(!\(distance <= ACTIVATION_REACH\)\) \{ tooFar\?\.\(\); return true; \}[^\n]*\n[^\n]*\n\s*return touchHorse\(mode, say,/);
   assert.ok(pool.indexOf('isTouchRow(mode)') < pool.indexOf('if (key === KEY_HORSE) return runtime.handleStationaryHorseActivation'), 'before the mod\'s handler');
   assert.match(rd('src/systems/upkeep/upkeepRuntime.js'), /setHorseTouch\(\{ act: upkeep\.act, reach, care: horseCare \}\);/);
-  assert.match(rd('src/player/mountRig.js'), /touch\.step\(dt, \{ audio, soundsOn, volume: horseVolume \}\);/);
+  const rig = rd('src/player/mountRig.js');
+  assert.match(rig, /const touchSounds = \{ audio, soundsOn, volume: horseVolume \};/);
+  assert.match(rig, /touch\.step\(dt, touchSounds\);/);
 });
 
 test('TOUCH THE 3D HORSE: the bearing from a horse is positive to its right; on the Courser\'s bake a touch turns the head toward the player (right or left, mirrored, held to TOUCH_TURN.most) and a feed lowers it to the hand with the jaw working; the pose eases in from nothing and is gone with no moment; the pool turns my first horse alone (mutants: the turn\'s sign, the lowering, the ease, every horse turned)', () => {
@@ -235,7 +237,7 @@ test('TOUCH THE 3D HORSE: the bearing from a horse is positive to its right; on 
   assert.notDeepEqual(jaw(CHEW.from + 0.1), jaw(CHEW.from + 0.3), 'the jaw works');
   assert.deepEqual(at(touchTurns({ kind: 'pet', t: 0, length: 2.4 }, 1)).map((v) => +v.toFixed(9)), rest.map((v) => +v.toFixed(9)), 'eased in from nothing');
   assert.equal(touchTurns(null, 1), null);
-  assert.match(rd('src/scenes/horseCartPool.js'), /e\.horse\.turns = owner === '' && i === 1 \? touchTurns\(touchMoment\(\), bearingFromHorse\(h\.position, h\.forward, _eye\)\) : null;/);
+  assert.match(rd('src/scenes/horseCartPool.js'), /e\.horse\.turns = owner === '' && i === 1 \? touchTurns\(touchMoment\(\), bearingFromHorse\(h\.position, h\.forward, _eye\), \(e\.turns \?\?= new Map\(\)\)\) : null;/);
   assert.match(rd('src/world/horseRig.js'), /writeHorsePalette\(bake, h\.gait, h\.pal, h\.scratch, turnsOf\(h\)\);/);
 });
 
@@ -447,11 +449,72 @@ test('TOUCH THE CLOSE-UP IN THE GAME: shut, nothing is drawn and nothing stands 
   setTouchClock(() => performance.now() / 1000);
   const rig = rd('src/player/mountRig.js');
   assert.match(rig, /const on = !ridePaused && player\.transportMode === TRANSPORT_MODES\.Foot && mwViewTouchFirstPerson\(\);/);
-  assert.match(rig, /if \(!on \|\| !touchMoment\(\)\) return touch\.draw\(screen, \{ on: false, yaw, pos \}\);/, 'the light read only when it draws');
+  assert.match(rig, /touchState\.on = false;\n\s*touchState\.yaw = lookYaw\?\.\(\) \?\? 0;\n\s*touchState\.pos = player\.pos \?\? null;\n\s*if \(!on \|\| !touchMoment\(\)\) return touch\.draw\(screen, touchState\);/, 'the light read only when it draws');
   assert.match(rig, /if \(drawTouch\(ridePaused\)\) return r;/);
   assert.match(rd('src/player/mwView.js'), /export const mwViewTouchFirstPerson = \(\) =>\n\s*!mwViewThirdPerson\(\) && !mwViewHorseRig\(\) && !\(eotbLane\(\) && eotbBody\.hides\(\)\.horse\);/);
   assert.match(rd('src/combat/weapon/weaponRig.js'), /if \(c && touchShown\(\)\) return;[^\n]*\n\s*const tool = /);
   const pool = rd('src/scenes/horseCartPool.js');
   assert.match(pool, /if \(owner === '' && \(benchShown\(\) \|\| touchShown\(\)\)\) \{ dropTeamBatches\(owner, 0\); return; \}/);
   assert.match(pool, /\(mine && \(benchShown\(\) \|\| touchShown\(\)\)\)\) return \[\];/);
+});
+
+test('TOUCH MAKES NO GARBAGE A FRAME: a touch posed every frame writes its turns into one map, its rows over in place, as a fresh pose would - the jaw gone before the bite - and the rig reads them into the horse\'s own map by bone, its pose a fresh map\'s; the plaque\'s rows are one list over my horse until the tier or the mod\'s own rows change (mutants: a new map or new rows a frame; the jaw kept; the rig\'s map made anew; the plaque\'s list made each ask)', async () => {
+  const out = new Map();
+  const feed = (t) => ({ kind: 'apple', t, length: 3.6, id: 1 });
+  assert.equal(touchTurns(feed(2), 0.4, out), out);
+  const rows = new Map(out);
+  assert.equal(touchTurns(feed(2.1), 0.5, out), out, 'the same map');
+  for (const [bone, r] of out) assert.equal(r, rows.get(bone), `${bone}: its rows written over in place`);
+  assert.deepEqual([...out], [...touchTurns(feed(2.1), 0.5)], 'as a fresh pose');
+  touchTurns(feed(0.5), 0.5, out);
+  assert.equal(out.has('Jaw'), false, 'before the bite, no chewing');
+  assert.deepEqual([...out], [...touchTurns(feed(0.5), 0.5)]);
+  assert.equal(touchTurns(null, 0, out), null, 'no moment, no pose');
+
+  const { createHorseRig } = await import('../../../src/world/horseRig.js');
+  const { PNG } = await import('pngjs');
+  let sent = null;
+  const renderer = {
+    createSkinnedCharacterMesh: () => ({ vao: {}, count: 0, vbo: {}, floats: 0 }), createSkinPalette: () => ({ tex: {} }),
+    releaseCharacterSkin: () => {}, createCharacterTexture: () => ({}), updateSkinPalette: (_mesh, pal) => { sent = pal.slice(); },
+  };
+  const rig = createHorseRig({
+    renderer,
+    fetchJson: async (u) => JSON.parse(readFileSync(new URL(u), 'utf8')),
+    fetchBytes: async (u) => new Uint8Array(readFileSync(new URL(u))),
+    decode: async (b) => { const p = PNG.sync.read(Buffer.from(b)); return { width: p.width, height: p.height, data: new Uint8Array(p.data) }; },
+  });
+  await rig.load();
+  const bake = rig.bake();
+  const idx = (n) => bake.bones.findIndex((b) => b.name === n);
+  const h = rig.horse(1);
+  h.turns = touchTurns(feed(2), 0.4, new Map());
+  rig.step(h, { feet: [0, 0, 0], yaw: 0, dt: 0.016 });
+  const byBone = h.turnsAt;
+  const want = writeHorsePalette(bake, h.gait, new Float32Array(sent.length), horsePoseScratch(bake), new Map([...h.turns].map(([n, R]) => [idx(n), R])));
+  assert.deepEqual([...sent], [...want], 'the pose a fresh map by bone would make');
+  rig.step(h, { feet: [0, 0, 0], yaw: 0, dt: 0.016 });
+  assert.equal(h.turnsAt, byBone, 'the horse\'s own map, written over');
+
+  setHorseTouch(null);
+  assert.equal(horseTouchRows(), horseTouchRows(), 'none: one empty list');
+  let care = null;
+  setHorseTouch({ act: () => ({ ok: true }), reach: () => ({}), care: () => care });
+  const pet = horseTouchRows();
+  assert.equal(horseTouchRows(), pet, 'asked again: the same list');
+  assert.ok(Object.isFrozen(pet) && pet.every(Object.isFrozen), 'and never changed by its reader');
+  care = HARD;
+  assert.notEqual(horseTouchRows(), pet, 'the tier turned: the feeds join');
+  assert.equal(horseTouchRows().length, 3);
+  const { createHorseCartPool, KEY_HORSE } = await import('../../../src/scenes/horseCartPool.js');
+  let modRows = () => [{ id: 1, label: 'Ride' }, { id: 4, label: 'Name' }];
+  const pool = createHorseCartPool({ renderer: { uploadTexture: () => null }, meshes: { getGpuMesh: async () => null, cpuModels: new Map() }, collider: () => null, now: () => 0 });
+  pool.attach({ horseTargetLabel: 'Bess', actionRows: (target) => (target === 'horse' ? modRows() : []), view: () => ({}) });
+  const first = pool.hoverName(KEY_HORSE);
+  assert.deepEqual(first.actions.map((r) => r.label), ['Ride', 'Name', 'Pet', 'Feed oats', 'Give an apple'], 'after the mod\'s own');
+  assert.equal(pool.hoverName(KEY_HORSE).actions, first.actions, 'asked the next frame: the same list');
+  modRows = () => [{ id: 1, label: 'Drive the wagon' }, { id: 4, label: 'Name' }];
+  assert.equal(pool.hoverName(KEY_HORSE).actions[0].label, 'Drive the wagon', 'the mod\'s rows changed: a list of their own');
+  setHorseTouch(null);
+  assert.equal(pool.hoverName(KEY_HORSE).actions.length, 2, 'no care runtime: the mod\'s alone');
 });

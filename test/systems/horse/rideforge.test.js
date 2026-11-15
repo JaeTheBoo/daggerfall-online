@@ -21,6 +21,9 @@ import { horseTexelMap } from '../../../src/world/horseModel.js';
 import { HORSE_TEXTURE, CART_TEXTURE, SCALE_FACTOR_X, loadRidingArt, ridingRect } from '../../../src/systems/riding.js';
 import { TRANSPORT_MODES } from '../../../src/systems/transport.js';
 import { horseLookCode, horseLookOfCode } from '../../../src/systems/horse/horseCoats.js';
+import { RIDE_UPLOAD, RIDE_HANDS_CANVAS, evictRideArt } from '../../../src/systems/horse/rideForge.js';
+import { loadRideHandsArt } from '../../../src/systems/horse/rideHands.js';
+import { Renderer, textureKey } from '../../../src/render/renderer.js';
 
 const root = new URL('../../../', import.meta.url);
 const rd = (p) => readFileSync(new URL(p, root));
@@ -482,4 +485,35 @@ test('RIDE-FORGE the gallop eased: each gait\'s frames sunk toward its lowest-ea
   assert.equal(ridingSink(art, 4, {}), sinks.gallop[0], 'the animator\'s frame, round its strip');
   assert.equal(ridingSink({ frames: [] }, 2, {}), 0, 'the classic picture');
   assert.match(rd('src/player/mountRig.js').toString(), /rect\.y \+= \(ridingSink\(art, r\.frame, gaitNow\(\)\) \* rect\.h\) \/ art\.height;[^\n]*\n\s+\/\/ HORSE-LIT/, 'drawn sunk, the reins with it');
+});
+
+/** The renderer's own texture cache over a GL that hands out a texture and counts the ones deleted. */
+function cacheRenderer() {
+  const deleted = [];
+  const gl = new Proxy({}, { get: (_, k) => (k === 'createTexture' ? () => ({}) : k === 'deleteTexture' ? (tex) => deleted.push(tex) : typeof k === 'string' && /^[A-Z_0-9]+$/.test(k) ? k : () => {}) });
+  const renderer = Object.create(Renderer.prototype);
+  Object.assign(renderer, { gl, textures: new Map(), _texKeysByBase: new Map(), _texGen: 0 });
+  return { renderer, deleted };
+}
+
+test('RIDE-FORGE the pictures let go: the ride\'s, a look\'s and the hands\' pictures are uploaded clamped and let go under that same key, the classic frames under their plain one, through the renderer\'s own cache - nothing is left behind (mutants: the plain key evicted for a clamped picture; the upload unclamped)', async () => {
+  assert.equal(textureKey('img', 'ride:x', RIDE_UPLOAD), 'img_ride:x#clamp', 'a clamped upload keys apart');
+  assert.equal(textureKey('img', 'ride:x'), 'img_ride:x');
+  const { renderer, deleted } = cacheRenderer();
+  const art = await loadRideForgeArt(palette, renderer, BLACK, { ...doors(), coat });
+  assert.ok(art.records.length > 0 && renderer.textures.size === art.records.length);
+  assert.ok([...renderer.textures.keys()].every((key) => key.endsWith('#clamp')), 'each picture clamped at its edges');
+  const pic = { width: RIDE_HANDS_CANVAS.width, height: RIDE_HANDS_CANVAS.height, data: new Uint8Array(RIDE_HANDS_CANVAS.width * RIDE_HANDS_CANVAS.height * 4) };
+  const hands = await loadRideHandsArt(palette, renderer, null, { fetchArt: async (file) => file, decode: async () => pic });
+  assert.equal(renderer.textures.size, art.records.length + hands.records.length);
+  evictRideArt(renderer, art);
+  evictRideArt(renderer, hands);
+  assert.equal(renderer.textures.size, 0, 'every one let go');
+  assert.equal(deleted.length, art.records.length + hands.records.length, 'and its texture deleted');
+  const classic = { records: ['ride:MRED00I0.CFA:0~5'] };
+  renderer.uploadTexture('img', classic.records[0], { width: 1, height: 1, colors: new Uint8ClampedArray(4) });
+  evictRideArt(renderer, classic);
+  assert.equal(renderer.textures.size, 0, 'the classic frames, uploaded plain, under their plain key');
+  for (const file of ['src/systems/horse/touchView.js', 'src/systems/horse/benchView.js', 'src/systems/horse/rideHands.js', 'src/player/mountRig.js'])
+    assert.doesNotMatch(rd(file).toString(), /evictTexture\?\.\(`img_/, `${file}: every eviction through evictRideArt`);
 });

@@ -32,13 +32,25 @@ export function setHorseTouch(doors) {
   _care = doors ?? null;
 }
 
-/** The rows over my horse: a pet always, the food while horse care is on. */
+const NO_ROWS = Object.freeze([]);
+/** The rows last made, and the tier and words they were made in: the plaque asks every frame it is up. */
+let _rows = /** @type {readonly { id: string, label: string }[]} */ (NO_ROWS),
+  _rowsFor = /** @type {any[]} */ ([]);
+/** The rows over my horse: a pet always, the food while horse care is on. The same list until the tier or the words
+ *  change, never to be changed by its reader. */
 export function horseTouchRows() {
-  if (!_care) return [];
-  const rows = /** @type {{ id: string, label: string }[]} */ ([{ id: TOUCH_ROW.pet, label: TOUCH_TEXT.pet }]);
-  if (_care.care?.())
-    rows.push({ id: TOUCH_ROW.oats, label: TOUCH_TEXT.oats }, { id: TOUCH_ROW.apple, label: TOUCH_TEXT.apple });
-  return rows;
+  if (!_care) return NO_ROWS;
+  const fed = !!_care.care?.();
+  const pet = TOUCH_TEXT.pet,
+    oats = fed ? TOUCH_TEXT.oats : '',
+    apple = fed ? TOUCH_TEXT.apple : '';
+  if (_rows === NO_ROWS || _rowsFor[0] !== fed || _rowsFor[1] !== pet || _rowsFor[2] !== oats || _rowsFor[3] !== apple) {
+    const rows = /** @type {{ id: string, label: string }[]} */ ([{ id: TOUCH_ROW.pet, label: pet }]);
+    if (fed) rows.push({ id: TOUCH_ROW.oats, label: oats }, { id: TOUCH_ROW.apple, label: apple });
+    _rows = Object.freeze(rows.map((row) => Object.freeze(row)));
+    _rowsFor = [fed, pet, oats, apple];
+  }
+  return _rows;
 }
 /** Whether a plaque row is one of these. */
 export const isTouchRow = (id) => Object.values(TOUCH_ROW).includes(id);

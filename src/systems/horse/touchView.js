@@ -17,6 +17,7 @@ import {
   TOUCH_HANDS_CANVAS,
   TOUCH_HAND_SHOTS,
   TOUCH_SEQUENCES,
+  evictRideArt,
   loadRideForgeArt,
   touchFoodFile,
   touchHandFile,
@@ -85,12 +86,11 @@ export function createTouchView({
     hands = /** @type {any} */ (null),
     wantLook = /** @type {number | null} */ (null),
     wantHands = /** @type {string | null} */ (null),
+    wantArmour = /** @type {any} */ (undefined),
     askedArt = 0,
     askedHands = 0,
     from = /** @type {{ id: number, yaw: number, pos: number[] | null } | null} */ (null);
-  const letGo = (old) => {
-    for (const rec of old?.records ?? []) renderer?.evictTexture?.(`img_${rec}`);
-  };
+  const letGo = (old) => evictRideArt(renderer, old);
   function wantArt(look) {
     if (look === wantLook) return;
     wantLook = look;
@@ -104,6 +104,8 @@ export function createTouchView({
       .catch((e) => console.warn('[touch] the close-up would not load', e?.message ?? e));
   }
   function wantHandsIn(armour) {
+    if (armour === wantArmour) return; // the frame before's armour: its key is the one wanted
+    wantArmour = armour;
     const key = armour ? `${fistArmourKey(armour)}:${armour.handMaterial ?? '-'}` : '-';
     if (key === wantHands) return;
     wantHands = key;

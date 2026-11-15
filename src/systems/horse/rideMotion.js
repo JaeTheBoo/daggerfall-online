@@ -33,6 +33,10 @@ export function createRideMotion({ rand = Math.random } = {}) {
   const gap = () => FIDGET_GAP[0] + (FIDGET_GAP[1] - FIDGET_GAP[0]) * rand();
   let wait = gap();
   let now = { strip: 'stand', k: 0, turn: '', key: rideShotKey('stand', 0) };
+  /** The shot `strip`'s frame `k` turned `turn`: the one answered last while it is that shot, so a frame that shows
+   *  the shot the frame before showed makes no new one. */
+  const shot = (strip, k, turn) =>
+    now.strip === strip && now.k === k && now.turn === turn ? now : { strip, k, turn, key: rideShotKey(strip, k, turn) };
   return {
     step(dt, { frame = 0, standing = false, walking = false, yaw = null, paused = false, steer = null } = {}) {
       if (paused || !(dt >= 0)) return now;
@@ -57,13 +61,13 @@ export function createRideMotion({ rand = Math.random } = {}) {
       if (fidget) {
         const k = Math.floor(fidget.t / FIDGET_FRAME_TIME);
         if (k < RIDE_FIDGETS[fidget.name])
-          return (now = { strip: fidget.name, k, turn: '', key: rideShotKey(fidget.name, k) });
+          return (now = shot(fidget.name, k, ''));
         fidget = null;
         wait = gap();
       }
       const n = RIDE_GAITS[gait];
       const k = gait === 'stand' ? 0 : (((frame | 0) % n) + n) % n;
-      return (now = { strip: gait, k, turn, key: rideShotKey(gait, k, turn) });
+      return (now = shot(gait, k, turn));
     },
     /** The shot last answered. */
     now: () => now,

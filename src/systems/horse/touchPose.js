@@ -26,33 +26,48 @@ export const CHEW = Object.freeze({ from: 1.4, hz: 1.25, open: Object.freeze([3,
 const EASE = 0.45;
 
 const DEG = Math.PI / 180;
-/** A rotation of `deg` about unit `axis`, rows of three (right-handed). */
-function rotation(axis, deg) {
-  const [x, y, z] = axis;
+const UP = Object.freeze([0, 0, 1]),
+  SIDE = Object.freeze([1, 0, 0]);
+/** The neck's bones and their shares of the turn, read once. */
+const SHARES = Object.freeze(Object.entries(TOUCH_TURN.share));
+/** A rotation of `deg` about unit `axis`, rows of three (right-handed), into `out`. */
+function rotation(axis, deg, out = new Array(9)) {
+  const x = axis[0],
+    y = axis[1],
+    z = axis[2];
   const cos = Math.cos(deg * DEG),
     sin = Math.sin(deg * DEG),
     k = 1 - cos;
-  return [
-    cos + x * x * k,
-    x * y * k - z * sin,
-    x * z * k + y * sin,
-    y * x * k + z * sin,
-    cos + y * y * k,
-    y * z * k - x * sin,
-    z * x * k - y * sin,
-    z * y * k + x * sin,
-    cos + z * z * k,
-  ];
+  out[0] = cos + x * x * k;
+  out[1] = x * y * k - z * sin;
+  out[2] = x * z * k + y * sin;
+  out[3] = y * x * k + z * sin;
+  out[4] = cos + y * y * k;
+  out[5] = y * z * k - x * sin;
+  out[6] = z * x * k - y * sin;
+  out[7] = z * y * k + x * sin;
+  out[8] = cos + z * z * k;
+  return out;
 }
-/** `first` o `then`, rows of three. */
-function times(first, then) {
-  const out = new Array(9);
+/** `first` o `then`, rows of three, into `out` (neither of them). */
+function times(first, then, out = new Array(9)) {
   for (let row = 0; row < 3; row++)
     for (let col = 0; col < 3; col++)
       out[row * 3 + col] =
         first[row * 3] * then[col] + first[row * 3 + 1] * then[3 + col] + first[row * 3 + 2] * then[6 + col];
   return out;
 }
+/** The pose's working rows: the two turns a neck bone's is made of, the head's turn and its own side. */
+const turnScratch = new Array(9),
+  lowerScratch = new Array(9),
+  sideScratch = new Array(9),
+  across = [0, 0, 0];
+/** Bone `bone`'s rotation in `turns`, its rows kept from the last pose when it has them. */
+const rowsOf = (turns, bone) => {
+  let rows = turns.get(bone);
+  if (!rows) turns.set(bone, (rows = new Array(9)));
+  return rows;
+};
 
 /** The player's bearing from a horse, radians, positive to its right: its `feet`, `forward` (x, z) and the `eye`. */
 export function bearingFromHorse(feet, forward, eye) {
@@ -66,29 +81,32 @@ export function bearingFromHorse(feet, forward, eye) {
 
 /**
  * The bone turns for `moment` (horseTouch.js touchMoment's `{ kind, t, length }`) with the player at `bearing`: a Map
- * from bone name to its rotation, or null with no moment.
+ * from bone name to its rotation, or null with no moment. `out` takes them, its rows written over in place, so a pose
+ * stepped every frame into one map makes no new rows.
  */
-export function touchTurns(moment, bearing = 0) {
+export function touchTurns(moment, bearing = 0, out = new Map()) {
   if (!moment || !TOUCH_LOWER[moment.kind]) return null;
   const { t: seconds, length } = moment;
   const e = Math.max(0, Math.min(1, seconds / EASE, (length - seconds) / EASE));
   const ease = e * e * (3 - 2 * e);
   const toward = Math.max(-TOUCH_TURN.most, Math.min(TOUCH_TURN.most, bearing / DEG));
   const lower = TOUCH_LOWER[moment.kind];
-  const turns = new Map();
   let headTurn = 0;
-  for (const [bone, share] of Object.entries(TOUCH_TURN.share)) {
-    const z = -toward * share * ease;
+  for (let i = 0; i < SHARES.length; i++) {
+    const bone = SHARES[i][0],
+      z = -toward * SHARES[i][1] * ease;
     headTurn += z;
-    turns.set(bone, times(rotation([0, 0, 1], z), rotation([1, 0, 0], (lower[bone] ?? 0) * ease)));
+    times(rotation(UP, z, turnScratch), rotation(SIDE, (lower[bone] ?? 0) * ease, lowerScratch), rowsOf(out, bone));
   }
-  const side = rotation([0, 0, 1], headTurn);
-  const across = [side[0], side[3], side[6]]; // the head's own side, turned with it
-  turns.set('Ear.L', rotation(across, TOUCH_EARS[moment.kind] * ease));
-  turns.set('Ear.R', rotation(across, TOUCH_EARS[moment.kind] * ease));
+  const side = rotation(UP, headTurn, sideScratch);
+  across[0] = side[0]; // the head's own side, turned with it
+  across[1] = side[3];
+  across[2] = side[6];
+  rotation(across, TOUCH_EARS[moment.kind] * ease, rowsOf(out, 'Ear.L'));
+  rotation(across, TOUCH_EARS[moment.kind] * ease, rowsOf(out, 'Ear.R'));
   if (moment.kind !== 'pet' && seconds >= CHEW.from) {
     const beat = 0.5 - 0.5 * Math.cos(2 * Math.PI * CHEW.hz * (seconds - CHEW.from));
-    turns.set('Jaw', rotation(across, -(CHEW.open[0] + (CHEW.open[1] - CHEW.open[0]) * beat) * ease));
-  }
-  return turns;
+    rotation(across, -(CHEW.open[0] + (CHEW.open[1] - CHEW.open[0]) * beat) * ease, rowsOf(out, 'Jaw'));
+  } else out.delete('Jaw');
+  return out;
 }

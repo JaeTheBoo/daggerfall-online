@@ -233,6 +233,14 @@ const HORSE_LOCAL_BOX = Object.freeze([
 ]);
 const aabbOf = (box) => ({ min: [box[0], box[1], box[2]], max: [box[3], box[4], box[5]] });
 const NO_SHADOW = Object.freeze({ noShadow: true });   // Renderer.drawMesh's option
+const NO_ROWS = Object.freeze([]);
+/** Whether two lists of plaque rows say the same rows: each row's id, word and state alike. */
+function sameRows(a, b) {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++)
+    if (a[i] !== b[i] && (a[i].id !== b[i].id || a[i].label !== b[i].label || a[i].enabled !== b[i].enabled)) return false;
+  return true;
+}
 const WORLD_MATRIX = mat4FromQuatPos(UNITY_QUAT_IDENTITY, [0, 0, 0]);   // The harness is laid in the scene's own frame
 
 /** The twelve triangles of a local box (the mod's BoxCollider over the model's bounds) for the collider. */
@@ -743,7 +751,7 @@ export function createHorseCartPool({
   // following, parked in harness or pulling - is the owner's 3D horse (world/horseRig.js) in the owner's look, drawn in
   // the body pass (draw3d) in place of its billboard: posed off the same team (teamOf), its gait off how far it went
   // this frame, its heading its `forward`, grown with the rig under the Overworld (`g`).
-  /** @type {Map<string, { horse: any, rig: any, at: number[] | null, speed: number, frame: number, conceal: any, phase: number, out: boolean }>} */
+  /** @type {Map<string, { horse: any, rig: any, at: number[] | null, speed: number, frame: number, conceal: any, phase: number, out: boolean, turns: Map<string, number[]> | null }>} */
   const _h3d = new Map();
   let _dt3d = 0;   // the frame's real seconds (frame's `dt`), the 3D horses' gait step
   let _h3dPhase = 0;   // Each new 3D horse takes the next phase, so horses on one cadence pose on different frames
@@ -764,7 +772,7 @@ export function createHorseCartPool({
       if (!h.drawn) continue;
       const key = teamKey(owner, i++);
       let e = _h3d.get(key);
-      if (!e) { const horse = rig.horse(seedOfKey(key)); if (!horse) continue; e = { horse, rig, at: null, speed: 0, frame: 0, conceal: null, phase: _h3dPhase++, out: false }; _h3d.set(key, e); }
+      if (!e) { const horse = rig.horse(seedOfKey(key)); if (!horse) continue; e = { horse, rig, at: null, speed: 0, frame: 0, conceal: null, phase: _h3dPhase++, out: false, turns: null }; _h3d.set(key, e); }
       const g = h.g ?? 1;
       let v = 0;
       if (e.at && dt > 0) v = Math.hypot(h.position[0] - e.at[0], h.position[2] - e.at[2]) / dt / g;   // the stride the horse's own size covers
@@ -774,7 +782,7 @@ export function createHorseCartPool({
       e.at = [h.position[0], h.position[1], h.position[2]];
       const yaw = Math.atan2(h.forward[0], h.forward[2]);
       rig.step(e.horse, { feet: h.position, yaw, speed: e.speed, dt, look: lookOfOwner(owner, h.position), pose: false });
-      e.horse.turns = owner === '' && i === 1 ? touchTurns(touchMoment(), bearingFromHorse(h.position, h.forward, _eye)) : null;   // my horse touched: its head to my hand
+      e.horse.turns = owner === '' && i === 1 ? touchTurns(touchMoment(), bearingFromHorse(h.position, h.forward, _eye), (e.turns ??= new Map())) : null;   // my horse touched: its head to my hand, in its own map
       if (g !== 1) rig.place(e.horse, h.position, yaw, g);
       e.out = poseWhereSeen(rig, e.horse, h.position, cam, _eye, _frameNo, e.phase, e.out);   // Posed in the last pass's view, on its cadence - and as it comes into it
       e.frame = _frameNo; e.conceal = owner ? conceal : null;
@@ -1441,8 +1449,18 @@ export function createHorseCartPool({
   const withEntryRow = (named, parked = true) => { const label = parked && WAGON_KINDS[myKind()]?.enterable ? caravanEntry?.row?.() ?? null : null; return label ? { ...named, actions: [...(named.actions ?? []), { id: CARAVAN_ENTRY_ROW, label }] } : named; };
   /** WAGONS2-VISIT: "Step inside" over another player's parked caravan whose door is open to me (the host's word). */
   const caravanVisitRows = (owner) => { const t = visit?.may ? visitTarget(owner) : null; return t && visit.may(t) ? [{ id: CARAVAN_VISIT_ROW, label: CARAVAN_TEXT.enter }] : []; };
-  /** My horse's Pet and feeds (systems/horse/horseTouch.js) after the mod's own rows. */
-  const withTouchRows = (named) => { const rows = horseTouchRows(); return rows.length ? { ...named, actions: [...(named.actions ?? []), ...rows] } : named; };
+  /** My horse's Pet and feeds (systems/horse/horseTouch.js) after the mod's own rows. `named` is this ask's own word,
+   *  so the rows go on it; the list is made again only when the mod's rows or these change, as the plaque asks every
+   *  frame it is up. */
+  let _touchList = null, _touchOwn = NO_ROWS, _touchRows = NO_ROWS;
+  const withTouchRows = (named) => {
+    const rows = horseTouchRows();
+    if (!rows.length) return named;
+    const own = named.actions ?? NO_ROWS;
+    if (!_touchList || rows !== _touchRows || !sameRows(own, _touchOwn)) { _touchList = own.length ? own.concat(rows) : rows; _touchOwn = own; _touchRows = rows; }
+    named.actions = _touchList;
+    return named;
+  };
   /** The plaque's word - the horse's name or "Horse" (HorseTargetLabel), "Wagon", and a peer's by whose it is. */
   function hoverName(key) {
     if (typeof key !== 'string') return null;

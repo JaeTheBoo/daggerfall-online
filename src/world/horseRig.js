@@ -57,6 +57,8 @@ export const DYE_ROWS = 32;
 /** AUDIT COATS3D A2: frames a look waits in the queue un-asked before it is dropped undyed - every horse on screen asks
  *  each frame it steps, so only a look nobody draws any more goes stale. */
 export const LOOK_ASK_STALE = 30;
+/** Each mount look's mane key (`mount:<key>`) by its place in HORSE_MOUNTS; none where no mount look is worn. */
+const MOUNT_HAIR_KEYS = Object.freeze(HORSE_MOUNTS.map((mount) => (mount && mount !== 'none' ? `mount:${mount}` : null)));
 /** The horse's Z-up frame into the pass's Y-up one - fpArm.js NIF_TO_PASS, the Morrowind body's own basis change. */
 const Z_UP_TO_PASS = trs(0, 0, 0, -90, 0, 0);
 /** Whether a ball (`c` its centre, `r` its reach) stands wholly out of a camera's view: behind its eye, or past a side
@@ -125,6 +127,12 @@ export function createHorseRig({
   const hairAsked = new Set();
   let hairJob = null; // { key, out, row }
   let frame = 0;
+  // Read off the stream once it is up, so a frame's step and draw read them rather than make them: each range's mount
+  // look (lookOfPart), the ranges a first-person view leaves out (nearRider), and each bone's index by its name.
+  /** @type {(string | null)[]} */ let rangeLooks = [];
+  /** @type {number[]} */ let nearRanges = [];
+  /** @type {Map<string, number>} */ let boneAt = new Map();
+  /** @type {number[]} */ const hidNear = [];
 
   function load() {
     if (loading || !renderer) return loading;
@@ -149,6 +157,12 @@ export function createHorseRig({
       shape = horsePaletteShape(bake);
       stream = horseSkinStream(withBarding(tackPic ? withTack(bake, tack) : bake, bardingPic ? barding : null));
       hide = horseHide(bake);
+      rangeLooks = stream.ranges.map((/** @type {any} */ r) => lookOfPart(r.part));
+      nearRanges = stream.ranges.flatMap((/** @type {any} */ r, /** @type {number} */ i) => (nearRider(r.part) ? [i] : []));
+      boneAt = new Map();
+      bake.bones.forEach((/** @type {any} */ bone, /** @type {number} */ i) => {
+        if (!boneAt.has(bone.name)) boneAt.set(bone.name, i);
+      });
       seatBone = bake.bones.findIndex((x) => x.name === HORSE_SEAT_BONE);
       if (seatBone >= 0) {
         const inv = bake.bones[seatBone].inverseBind; // column-major: the seat in the bone's own frame
@@ -191,10 +205,7 @@ export function createHorseRig({
   }
 
   /** The mane a look wears: its mount look's (`mount:<key>`), else its coat's mane colour (horseTexelDye.js maneOf). */
-  const hairKeyOf = (/** @type {any} */ horseLook) => {
-    const mount = HORSE_MOUNTS[horseLook.mount ?? 0];
-    return mount && mount !== 'none' ? `mount:${mount}` : maneOf(horseLook);
-  };
+  const hairKeyOf = (/** @type {any} */ horseLook) => MOUNT_HAIR_KEYS[horseLook.mount ?? 0] ?? maneOf(horseLook);
   /** The mane and tail's texture a look wears - asked for when it is not up, the art's meanwhile; the art's own for
    *  a black mane, which it is. */
   function hairTexOf(/** @type {any} */ horseLook) {
@@ -323,6 +334,8 @@ export function createHorseRig({
       look: 0,
       posed: false,
       stale: false,
+      turns: null, // a touch's bone turns by name (systems/horse/touchPose.js), and their indexed map
+      turnsAt: null,
     }; // HORSE-VIEW: a pose sent yet; the pose sent behind the gait's clock (a step taken with `pose` false)
   }
 
@@ -359,18 +372,26 @@ export function createHorseRig({
         h.mesh.ranges[i].emitFlat = material && hair !== hairTex ? material.hairGlow : 0;
       }
       if (range.part === 'reins') h.mesh.ranges[i].hidden = !ridden; // the reins run up to a rider's fists
-      const own = lookOfPart(range.part);
+      const own = rangeLooks[i];
       if (own) h.mesh.ranges[i].hidden = own !== mount; // a look's own pieces on that look alone
     }
     return place(h, feet, yaw);
   }
 
+  /** A horse's bone turns by name (`h.turns`, systems/horse/touchPose.js) as the palette takes them, by index: into
+   *  the horse's own map, written over each pose. */
+  let turnsInto = /** @type {Map<number, any>} */ (new Map());
+  const turnByIndex = (/** @type {any} */ turn, /** @type {string} */ name) => {
+    turnsInto.set(boneAt.get(name) ?? -1, turn);
+  };
+  function turnsOf(/** @type {any} */ horse) {
+    if (!horse.turns) return null;
+    turnsInto = horse.turnsAt ??= new Map();
+    turnsInto.clear();
+    horse.turns.forEach(turnByIndex);
+    return turnsInto;
+  }
   /** HORSE-VIEW: a horse's pose written and sent where its gait's clock stands - the palette, its upload. */
-  /** A horse's bone turns by name (`h.turns`, systems/horse/touchPose.js) as the palette takes them, by index. */
-  const turnsOf = (horse) =>
-    horse.turns
-      ? new Map([...horse.turns].map(([name, turn]) => [bake.bones.findIndex((bone) => bone.name === name), turn]))
-      : null;
   function poseNow(h) {
     writeHorsePalette(bake, h.gait, h.pal, h.scratch, turnsOf(h));
     renderer.updateSkinPalette(h.mesh, h.pal);
@@ -469,10 +490,11 @@ export function createHorseRig({
     const pw = Math.max(2, Math.round(wantW * s)),
       ph = Math.max(2, Math.round(wantH * s));
     // a look's flames or wisps that stream back at the eye are left out from the saddle, as the forged ride leaves them
-    const near = h.mesh.ranges.filter((range) => nearRider(range.part) && !range.hidden);
-    for (const range of near) range.hidden = true;
+    hidNear.length = 0;
+    for (let n = 0; n < nearRanges.length; n++) if (!h.mesh.ranges[nearRanges[n]].hidden) hidNear.push(nearRanges[n]);
+    for (let n = 0; n < hidNear.length; n++) h.mesh.ranges[hidNear[n]].hidden = true;
     const tex = renderer.renderCharacterSprite(h.mesh, h.model, proj, view, pw, ph);
-    for (const range of near) range.hidden = false;
+    for (let n = 0; n < hidNear.length; n++) h.mesh.ranges[hidNear[n]].hidden = false;
     renderer.drawScreenOverlayQuad(tex, pw / edge, ph / edge);
     return true;
   }

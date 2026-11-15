@@ -153,3 +153,88 @@ test('the stand is the open spot nearest the middle, where no model stands', () 
   assert.equal(clearStand(() => 1, box, 0), null, 'a place full of models: none');
   assert.equal(clearStand(() => Infinity, { min: [0, 0, 0], max: [10, 0, 10] }, 0), null, 'too small a place: none');
 });
+
+// The quiet switches and the panel's gifts are the player's own again however the page ends: a fake storage stands
+// for the browser's, the uiPrefs module reads it as the game does.
+const shelfStore = new Map();
+const fakeStorage = {
+  getItem: (key) => (shelfStore.has(key) ? shelfStore.get(key) : null),
+  setItem: (key, value) => shelfStore.set(key, String(value)),
+  removeItem: (key) => shelfStore.delete(key),
+};
+const pageOf = () => {
+  const heard = [];
+  return { heard, addEventListener: (type, fn) => heard.push([type, fn]), go: () => { for (const [type, fn] of heard) if (type === 'pagehide') fn(); } };
+};
+
+test('the quiet switches are held for the page alone: off while it stands, the stored shelf never given them, so a crash leaves the player\'s own - and the page going lets them go (mutants: the quiet values stored; the restore unheard)', async () => {
+  const { QUIET_PREFS, quietWhileHere } = await import('../../src/scenes/testGround/testGroundQuiet.js');
+  const prefs = await import('../../src/systems/uiPrefs.js');
+  const had = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', { value: fakeStorage, configurable: true, writable: true });
+  try {
+    shelfStore.clear();
+    shelfStore.set('dagger.ui.v1', JSON.stringify({ survival: 'hard', forgeArt: true, open: {} }));
+    prefs._resetForTests();
+    const stored = () => JSON.parse(shelfStore.get('dagger.ui.v1'));
+    const page = pageOf();
+    quietWhileHere({ target: page });
+    for (const key of Object.keys(QUIET_PREFS)) assert.equal(prefs.getPref(key), false, `${key}: off while it stands`);
+    prefs.setPref('forgeArt', false);
+    assert.deepEqual([stored().survival, stored().forgeArt], ['hard', false], 'a write since keeps the player\'s tier');
+    assert.ok(!('questHerald' in stored()) && !('tutorialPopups' in stored()), 'and stores no word the player never gave');
+    page.go();
+    assert.equal(prefs.getPref('survival'), 'hard', 'the page gone: the player\'s own again');
+    assert.equal(prefs.getPref('questHerald'), prefs.PREF_DEFAULTS.questHerald);
+  } finally {
+    if (had) Object.defineProperty(globalThis, 'localStorage', had);
+    else delete globalThis.localStorage;
+    prefs._resetForTests();
+  }
+});
+
+test('the panel\'s gifts are taken back: a new choice takes the last of its kind out of the pack and off the body, a stack merged into the pack\'s own gives back its count, and leaving takes every one back - the pack and its weight the player\'s own (mutants: the last gift kept; the merged count kept; the light left lit)', async () => {
+  const { createGifts } = await import('../../src/scenes/testGround/testGroundItems.js');
+  const { mountTestGround } = await import('../../src/scenes/testGround/testGroundHost.js');
+  const { carriedWeight, addItem } = await import('../../src/systems/inventory.js');
+  const { EQUIP_SLOTS, equipTableOf } = await import('../../src/systems/equip.js');
+  const bow = WEAPONS_ENUM['Long Bow'], sword = WEAPONS_ENUM.Longsword;
+  const own = mintAmmo(bow);
+  const entity = { items: [], gender: 'male', race: 'Breton' };
+  addItem(entity.items, own);
+  const ownArrows = own.stackCount;
+  const gifts = createGifts(entity);
+  gifts.give('weapon', mintAmmo(bow));
+  assert.equal(entity.items.length, 1, 'arrows join the pack\'s own stack');
+  assert.equal(own.stackCount, ownArrows * 2);
+  gifts.give('weapon', mintWeapon(bow, 0), EQUIP_SLOTS.RightHand);
+  gifts.takeBack('weapon');
+  assert.deepEqual(entity.items, [own], 'the bow and the arrows gone');
+  assert.equal(own.stackCount, ownArrows, 'the stack its own count again');
+  assert.equal(equipTableOf(entity)[EQUIP_SLOTS.RightHand], null, 'and off the hand');
+
+  shelfStore.clear();
+  const page = pageOf();
+  const player = { pos: [0, 0, 0], spawn() {} };
+  const ground = mountTestGround(new URLSearchParams('testground'), {
+    renderer: {}, collider: { raycast: () => Infinity, addMesh() {} }, getTexture: () => new Promise(() => {}), uploadRecord() {},
+    uploadRecordFrame() {}, player, entity, ground: 0, extent: { min: [0, 0, 0], max: [0, 0, 0] }, look() {}, rig: () => null,
+    setMount() {}, spawnFoe: async () => null, target: page, storage: fakeStorage,
+  });
+  const before = carriedWeight(entity);
+  for (let i = 0; i < 5; i++) {
+    assert.equal(ground.api.weapon(i % 2 ? sword : bow, i), true);
+    assert.equal(ground.api.armour(i), true);
+    assert.equal(ground.api.left('torch'), true);
+    ground.api.garment('ChestClothes', TG_CLOTHING.male.ChestClothes[i].templateIndex, 0, 0);
+  }
+  assert.equal(entity.items.length, 1 + 1 + TG_ARMOUR.length + 1 + 1, 'the last of each kind alone: the arrows, the bow, the armour, the torch, the shirt');
+  assert.equal(own.stackCount, ownArrows + 60, 'one choice\'s arrows, not five');
+  assert.ok(entity.lightSource, 'the torch lit');
+  page.go();
+  assert.deepEqual(entity.items, [own], 'the page gone: the pack the player\'s own');
+  assert.equal(own.stackCount, ownArrows);
+  assert.equal(carriedWeight(entity), before, 'its weight too');
+  assert.equal(entity.lightSource, null, 'and the given torch out');
+  assert.ok(equipTableOf(entity).every((slot) => slot == null), 'nothing given still worn');
+});

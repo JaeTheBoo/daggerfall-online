@@ -37,13 +37,14 @@ import { onDragonFlight, setDragonMounter } from './dragonRide.js';   // AUDIT D
 import { dragonKeepDoor } from '../systems/dragon/dragonKeep.js';   // DRAGON5b: the tamed dragon where it waits
 import { ENEMY_BASICS } from '../characters/enemy/enemyBasics.js';
 import { RidingAnimator, loadRidingArt, ridingRect, ridingLook, RIDING_VOLUME_SCALE } from '../systems/riding.js';
-import { ridingFrame, ridingSink } from '../systems/horse/rideForge.js';
+import { ridingFrame, ridingSink, evictRideArt } from '../systems/horse/rideForge.js';   // the forged ride's frame for the gait, or the classic picture's
 import { createRideHands } from '../systems/horse/rideHands.js';   // the rider's hands on the reins, over the forged ride
 import { createRideMotion } from '../systems/horse/rideMotion.js';   // the forged ride's stride, turns and fidgets
 import { createBenchView } from '../systems/horse/benchView.js';   // a bench wagon's pair, its lines and the hands, from the bench
 import { createTouchView } from '../systems/horse/touchView.js';   // a pet's or a feed's moment: its sounds and close-up
 import { touchMoment } from '../systems/horse/horseTouch.js';
-import { fistArmourOf } from '../combat/fistArmour.js';   // the forged ride's frame for the gait, or the classic picture's
+import { fistArmourOf } from '../combat/fistArmour.js';   // the gauntlets the hands on the reins wear
+import { EQUIP_SLOTS } from '../systems/equip.js';
 import { riddenHorseLook } from '../systems/horse/horseCoats.js';   // COATS1: the ridden horse's look, which the sprite wears
 import { ownMountLook } from '../systems/horse/mountLook.js';   // STOREFRONT: and the mount look I wear over it
 import { createMountFx } from '../systems/horse/mountFx.js';   // STOREFRONT: and its beat in the world
@@ -153,35 +154,83 @@ export function createMountRig({
   let art = null;                          // TR2: the four CFA frames of the mount under you, or the forged ride's
   /** The rider's gait, which picks the forged ride's frames: still, walking, or else galloping. */
   const motion = createRideMotion();
+  // Every frame's word to the ride's motion, its views and its frames is one object of its own, filled in place: the
+  // frame's draw makes no garbage of its own.
+  const gait = { standing: false, walking: false, key: '' };
+  const motionStep = { frame: 0, standing: false, yaw: /** @type {number | null} */ (null), paused: false, walking: false };
   /** The rider's gait and the forged ride's shot this frame (rideMotion.js), which pick the frames. */
-  const gaitNow = () => ({ ...motion.now(), standing: !!player.standing, walking: !!player.rideWalking });
+  function gaitNow() {
+    gait.standing = !!player.standing;
+    gait.walking = !!player.rideWalking;
+    gait.key = motion.now().key;
+    return gait;
+  }
+  // The gloves and the boots the fists' armour was last read off, each as [piece, material, set].
+  const worn = new Array(6).fill(undefined);
+  /** Whether `piece`, its material or its set differs from the one `worn` holds at `at`, which then holds it. */
+  function wornChanged(piece, at) {
+    const changed = piece !== worn[at] || piece?.material !== worn[at + 1] || piece?.set !== worn[at + 2];
+    worn[at] = piece;
+    worn[at + 1] = piece?.material;
+    worn[at + 2] = piece?.set;
+    return changed;
+  }
+  let _armour = null;
+  /** The fists' armour (combat/fistArmour.js fistArmourOf), read again only when the gloves or the boots change: the
+   *  same object every frame between, so the hands' loads keyed by it are asked nothing new. */
+  function armourNow() {
+    const slots = playerEntity?.equip?.slots;
+    const gloves = wornChanged(slots?.[EQUIP_SLOTS.Gloves] ?? null, 0);
+    if (wornChanged(slots?.[EQUIP_SLOTS.Feet] ?? null, 3) || gloves || !_armour) _armour = fistArmourOf(slots);
+    return _armour;
+  }
   const reins = createRideHands({ renderer, palette });
   const bench = createBenchView({ renderer, palette });
   const touch = createTouchView({ renderer, palette });
+  const touchSounds = { audio, soundsOn, volume: horseVolume };
+  const touchState = { on: false, look: 0, tint: /** @type {any} */ (undefined), armour: /** @type {any} */ (null), yaw: 0, pos: /** @type {any} */ (null) };
+  const benchState = { dt: 0, on: false, frame: 0, standing: false, yaw: 0, look: 0, tint: /** @type {any} */ (undefined), armour: /** @type {any} */ (null), hudOffset: 0, walking: false };
+  let viewScreen = null, viewDrew = false;
+  const drawTouchNow = () => { viewDrew = touch.draw(viewScreen, touchState); };
+  const drawBenchNow = () => { viewDrew = bench.draw(viewScreen, benchState); };
   /** My horse's close-up in first person on foot (systems/horse/touchView.js), in my horse's look and my gauntlets,
    *  while a pet or a feed plays. Answers whether it drew. */
   function drawTouch(ridePaused) {
     const screen = canvasOf();
     const on = !ridePaused && player.transportMode === TRANSPORT_MODES.Foot && mwViewTouchFirstPerson();
-    const yaw = lookYaw?.() ?? 0, pos = player.pos ?? null;
-    if (!on || !touchMoment()) return touch.draw(screen, { on: false, yaw, pos });   // the room's light read only when it draws
-    const tint = fpLightingOn() ? (renderer?.flatLightAt?.() ?? undefined) : undefined;
-    const state = { on, look: lookNow(TRANSPORT_MODES.Horse), tint, armour: fistArmourOf(playerEntity?.equip?.slots), yaw, pos };
-    let drew = false;
-    onUiScreen(renderer, screen, () => { drew = touch.draw(screen, state); });   // in the pillarbox, as the ride is
-    return drew;
+    touchState.on = false;
+    touchState.yaw = lookYaw?.() ?? 0;
+    touchState.pos = player.pos ?? null;
+    if (!on || !touchMoment()) return touch.draw(screen, touchState);   // the room's light read only when it draws
+    touchState.on = on;
+    touchState.tint = fpLightingOn() ? (renderer?.flatLightAt?.() ?? undefined) : undefined;
+    touchState.look = lookNow(TRANSPORT_MODES.Horse);
+    touchState.armour = armourNow();
+    viewScreen = screen;
+    viewDrew = false;
+    onUiScreen(renderer, screen, drawTouchNow);   // in the pillarbox, as the ride is
+    return viewDrew;
   }
   /** The bench's view in the riding picture's place: on a bench wagon's bench in first person, its pair, its lines and
    *  the hands (systems/horse/benchView.js), in my horses' look. Answers whether it drew. */
   function drawBench(dt, ride, ridePaused) {
     const screen = canvasOf();
     const on = player.transportMode === TRANSPORT_MODES.Cart && !ridePaused && mwViewBenchFirstPerson();
-    if (!on) return bench.draw(screen);
-    const tint = fpLightingOn() ? (renderer?.flatLightAt?.() ?? undefined) : undefined;
-    const state = { dt, on, frame: ride.frame, standing: !!player.standing, yaw: lookYaw?.() ?? 0, look: lookNow(TRANSPORT_MODES.Horse), tint, armour: fistArmourOf(playerEntity?.equip?.slots), hudOffset: horseOffsetHeight(), walking: !!player.rideWalking };
-    let drew = false;
-    onUiScreen(renderer, screen, () => { drew = bench.draw(screen, state); });   // in the pillarbox, as the ride is
-    return drew;
+    benchState.on = on;
+    if (!on) return bench.draw(screen, benchState);
+    benchState.dt = dt;
+    benchState.frame = ride.frame;
+    benchState.standing = !!player.standing;
+    benchState.walking = !!player.rideWalking;
+    benchState.yaw = lookYaw?.() ?? 0;
+    benchState.look = lookNow(TRANSPORT_MODES.Horse);
+    benchState.hudOffset = horseOffsetHeight();
+    benchState.tint = fpLightingOn() ? (renderer?.flatLightAt?.() ?? undefined) : undefined;
+    benchState.armour = armourNow();
+    viewScreen = screen;
+    viewDrew = false;
+    onUiScreen(renderer, screen, drawBenchNow);   // in the pillarbox, as the ride is
+    return viewDrew;
   }
   const saddle = createDragonSaddle({ renderer, look: () => dragonLookOfItem(dragonMountOf(playerEntity?.items ?? [])) });   // DRAGON5: a dragon's rider sees its saddle, never a horse's neck; DRAGON7: in its look's colours
   // AUDIT DRAGON: its takeoff is the dragon's own roar (a Dragonling's bark an octave down, scenes/dragonHost.js's voice),
@@ -220,7 +269,7 @@ export function createMountRig({
   const artKey = (mode) => `${mode}:${lookNow(mode)}`;
   /** COATS1: the dyed frames of a look no longer worn let go (EVERY ALLOCATION HAS AN OWNER) - the bay's as drawn are
    *  the art's own and stay. */
-  const letGo = (a) => { if (a?.look) for (const rec of a.records ?? []) renderer?.evictTexture?.(`img_${rec}`); };
+  const letGo = (a) => { if (a?.look) evictRideArt(renderer, a); };
   let _lastArt = null;   // the last load landed - kept past a dismount, so its look is let go when another lands
   let _req = 0;   // the newest load asked; an older one landing late is let go, never drawn
   function loadArt(mode) {
@@ -295,9 +344,14 @@ export function createMountRig({
         walking: !!player.rideWalking,   // HORSE-WALK: the walk's slow clop and its slower nod
         soundVolume: ridingVolumeScale(),   // AUDIT-TO1 J1: 0 for the length of an accelerated journey
       });
-      motion.step(dt, { frame: r.frame, standing: !!player.standing, yaw: lookYaw?.() ?? null, paused: ridePaused, walking: !!player.rideWalking });
+      motionStep.frame = r.frame;
+      motionStep.standing = !!player.standing;
+      motionStep.walking = !!player.rideWalking;
+      motionStep.yaw = lookYaw?.() ?? null;
+      motionStep.paused = ridePaused;
+      motion.step(dt, motionStep);
       const horse = horseVolume();   // HORSE-VOL: the Audio tab's Horse Volume - the neigh, the voices and the hooves alike
-      touch.step(dt, { audio, soundsOn, volume: horseVolume });   // a pet's nicker, a feed's bite and chewing
+      touch.step(dt, touchSounds);   // a pet's nicker, a feed's bite and chewing
       // HORSE-VOICE: with the port's own sounds on, the neigh's moment says a voice of the horse's mood and the hooves
       // follow the ground - off, DFU's neigh and clop exactly
       const voiced = !!soundsOn() && isHorseRide(player.transportMode);
@@ -356,7 +410,7 @@ export function createMountRig({
         onUiScreen(renderer, ui, () => {   // RETRO-UI: drawn in the pillarbox
           renderer.drawScreenQuad(ridingFrame(art, r.frame, gaitNow()), rect, undefined, tint);
           if (lift) drawNeckBand(lift, rect, art, r, tint);   // RR2: and the gap under it is filled
-          reins.draw(rect, art, motion.now(), tint, fistArmourOf(playerEntity?.equip?.slots));
+          reins.draw(rect, art, motion.now(), tint, armourNow());
         });
       }
       return r;

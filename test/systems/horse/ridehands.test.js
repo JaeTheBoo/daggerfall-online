@@ -187,6 +187,7 @@ test('RIDE-HANDS the wiring: the weapon\'s rig says which hands it takes, and th
   assert.match(rig, /const handsBusyNow = \(\) => handsBusyOf\(\{\n\s*arm: fpArm\.active\(\) \|\| eotbHidesWeapon\(\)[^,\n]*,\n\s*weapon: shown\(\)/, 'the arm in both hands takes both reins');
   assert.match(rig, /bowArrowGuard\(\);\n\s*noteHandsBusy\(handsBusyNow\(\)\);/, 'said at the top of every draw, before any way out of it');
   const mount = rd('src/player/mountRig.js').toString();
-  assert.match(mount, /motion\.step\(dt, \{ frame: r\.frame, standing: !!player\.standing, yaw: lookYaw\?\.\(\) \?\? null, paused: ridePaused, walking: !!player\.rideWalking \}\)/, 'the animator\'s frame, its clock');
-  assert.match(mount, /reins\.draw\(rect, art, motion\.now\(\), tint, fistArmourOf\(playerEntity\?\.equip\?\.slots\)\)/);
+  assert.match(mount, /motionStep\.frame = r\.frame;\n\s*motionStep\.standing = !!player\.standing;\n\s*motionStep\.walking = !!player\.rideWalking;\n\s*motionStep\.yaw = lookYaw\?\.\(\) \?\? null;\n\s*motionStep\.paused = ridePaused;\n\s*motion\.step\(dt, motionStep\);/, 'the animator\'s frame, its clock');
+  assert.match(mount, /reins\.draw\(rect, art, motion\.now\(\), tint, armourNow\(\)\)/);
+  assert.match(mount, /if \(wornChanged\(slots\?\.\[EQUIP_SLOTS\.Feet\] \?\? null, 3\) \|\| gloves \|\| !_armour\) _armour = fistArmourOf\(slots\);/, 'the gauntlets read off the slots, again when they change');
 });

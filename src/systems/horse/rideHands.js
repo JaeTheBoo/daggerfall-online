@@ -17,6 +17,8 @@ import {
   FIST_POSES,
   RIDE_HANDS_CANVAS,
   RIDE_SIDES,
+  RIDE_UPLOAD,
+  evictRideArt,
   fetchRideFrame,
   fistFile,
   fistPoseOf,
@@ -122,7 +124,7 @@ export async function loadRideHandsArt(
         const rec = `reins:${file}:${tint ?? '-'}`;
         records.push(rec);
         const c32 = frameToColor32(snapForgeFrame(pic, palette), palette, tint);
-        return [name, renderer.uploadTexture('img', rec, c32, { clamp: true })];
+        return [name, renderer.uploadTexture('img', rec, c32, RIDE_UPLOAD)];
       }),
     );
   return {
@@ -166,11 +168,12 @@ export function ridePlace(rideRect, ride, hands, _side) {
 export function createRideHands({ renderer, palette, load = loadRideHandsArt, place = ridePlace }) {
   let art = null,
     wanted = null,
+    wantedArmour = undefined,
     asked = 0;
-  const letGo = (old) => {
-    for (const rec of old?.records ?? []) renderer?.evictTexture?.(`img_${rec}`);
-  };
+  const letGo = (old) => evictRideArt(renderer, old);
   function want(armour) {
+    if (armour === wantedArmour) return; // the frame before's armour: its key is the one wanted
+    wantedArmour = armour;
     const key = armour ? `${fistArmourKey(armour)}:${armour.handMaterial ?? '-'}` : '-';
     if (key === wanted) return;
     wanted = key;

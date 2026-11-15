@@ -77,3 +77,14 @@ test('RIDE-MOTION paused: the shot held', () => {
   assert.equal(m.step(1, { frame: 0, yaw: 3, paused: true }), before);
   assert.equal(m.step(Number.NaN, { yaw: 0 }), before);
 });
+
+test('RIDE-MOTION the shot held makes none: a frame on the shot the frame before showed answers that very shot, a new shot a shot of its own, and the one before is left as it was (mutants: a new shot every frame; the last one written over)', () => {
+  const m = createRideMotion({ rand: () => 0.99 });
+  const still = m.step(0.016, { standing: true, yaw: 0 });
+  assert.equal(m.step(0.016, { standing: true, yaw: 0 }), still, 'standing on: the same shot');
+  const stride = m.step(0.016, { frame: 1, yaw: 0 });
+  assert.notEqual(stride, still);
+  assert.deepEqual([still.key, stride.key], ['stand-0', 'gallop-1'], 'each keeps its own');
+  assert.equal(m.step(0.016, { frame: 1, yaw: 0 }), stride);
+  assert.equal(m.step(0.016, { frame: 2, yaw: 0 }).key, 'gallop-2');
+});

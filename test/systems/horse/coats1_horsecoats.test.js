@@ -327,7 +327,7 @@ test('COATS1 the riding sprite: the horse\'s frames dyed under their own record,
   await assert.rejects(loadRidingArt(async () => { throw new Error('no ARENA2'); }, null, { uploadTexture: () => {} }, TRANSPORT_MODES.Horse, look), 'no art, no riding sprite: a refusal the rig logs');
   const rig = readFileSync(new URL('../../../src/player/mountRig.js', import.meta.url), 'utf8');
   assert.match(rig, /riddenHorseLook\(playerEntity\?\.items \?\? \[\]\)/, 'the ridden horse\'s look');
-  assert.match(rig, /renderer\?\.evictTexture\?\.\(`img_\$\{rec\}`\)/, 'a look left behind is let go');
+  assert.match(rig, /const letGo = \(a\) => \{ if \(a\?\.look\) evictRideArt\(renderer, a\); \};/, 'a look left behind is let go, under the keys it was uploaded with (rideforge.test.js)');
   assert.match(rig, /if \(id !== _req\) \{ if \(a\.look !== art\?\.look && a\.look !== _lastArt\?\.look && a\.look !== lookNow\(mode\)\) letGo\(a\); return; \}/, 'and a load overtaken by a newer one is never drawn - its look let go unless worn, or the newest load\'s own (AUDIT COATS3D A10: the same records, one handle a key)');
 });
 

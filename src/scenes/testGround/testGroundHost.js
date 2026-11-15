@@ -2,14 +2,16 @@
 // THE TEST GROUND IN THE LOCATION HOST (scenes/exterior.js, `?testground`): the module the host wires. It lays the
 // course on the place's open ground and stands the player before it, keeps the figures, and opens the panel
 // (testGroundPanel.js). Everything it changes it changes through the game's own doors: the equip table, the mount's
-// one mode door, the weapon rig's sheathe, the view's toggle and the art switch's pref. Offline only: a link that is
-// not a test ground, or an online page, gets a ground that does nothing.
+// one mode door, the weapon rig's sheathe, the view's toggle and the art switch's pref. What the panel gives it takes
+// back, and the quiet switches are held for the page alone (testGroundQuiet.js). Offline only: a link
+// that is not a test ground, or an online page, gets a ground that does nothing.
 import { readTestGround, courseModel, clearStand, COURSE_TEXTURE, COURSE_BUCKET } from './testGroundCourse.js';
 import { createFigures } from './testGroundFigures.js';
 import { personArchive } from '../../systems/studioArt/forgePeople.js';
 import {
-  mintWeapon, mintAmmo, mintArmour, mintGarment, mintTorch, wearItem, bareSlot, wornIn, TG_ARMOUR,
+  mintWeapon, mintAmmo, mintArmour, mintGarment, mintTorch, wearItem, bareSlot, wornIn, createGifts, TG_ARMOUR,
 } from './testGroundItems.js';
+import { quietWhileHere } from './testGroundQuiet.js';
 import { EQUIP_SLOTS, equipTableOf } from '../../systems/equip.js';
 import { setLightSource } from '../../systems/lightSource.js';
 import { TRANSPORT_MODES, hasHorse } from '../../systems/transport.js';
@@ -22,25 +24,14 @@ import { mwViewTogglePerspective, mwViewThirdPerson, mwViewCanTogglePerspective 
 const NO_GROUND = Object.freeze({ draw: () => {}, batches: () => [], api: null });
 const IDENTITY = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 const ARMOUR_SLOTS = Object.freeze(['Head', 'ChestArmor', 'RightArm', 'LeftArm', 'Gloves', 'LegsArmor', 'Feet']);
-/** The game's own switches the test ground turns off while it stands, so nothing speaks over the sprites: survival
- *  (its cold, hunger and thirst, and their messages), the quest herald's cards, and the tutorial's pages. */
-export const QUIET_PREFS = Object.freeze({ survival: false, questHerald: false, tutorialPopups: false });
-
-/** Turn the quiet switches off, and give the player's own values back when the page goes. @param {any} [target] */
-export function quietWhileHere(target = globalThis) {
-  const kept = Object.fromEntries(Object.keys(QUIET_PREFS).map((key) => [key, getPref(key)]));
-  for (const [key, value] of Object.entries(QUIET_PREFS)) setPref(key, value);
-  target?.addEventListener?.('pagehide', () => { for (const [key, value] of Object.entries(kept)) setPref(key, value); });
-  return kept;
-}
 
 /**
  * The test ground for `params`, or a ground that does nothing. `draw(renderer)` draws the course among the opaque
- * meshes; `batches(dt, eye)` poses the figures and hands their billboards to the person pass. @param {URLSearchParams} params
- * @param {{ renderer: any, collider: any, getTexture: (archive: number) => Promise<any>, uploadRecord: Function,
- *   uploadRecordFrame: (archive: number, record: number, frame: number) => void, player: any, entity: any, ground: number,
- *   extent: { min: number[], max: number[] }, look: (yaw: number) => void, rig: () => any, setMount: (mode: string) => void,
- *   spawnFoe: (mobileType: number, feet: number[], opts: any) => Promise<any>, doc?: Document }} deps
+ * meshes; `batches(dt, eye)` poses the figures and hands their billboards to the person pass. `target` hears the page
+ * go; it and `storage` are a test's doors. @param {URLSearchParams} params @param {{ renderer: any, collider: any,
+ *   getTexture: (archive: number) => Promise<any>, uploadRecord: Function, uploadRecordFrame: (archive: number,
+ *   record: number, frame: number) => void, player: any, entity: any, ground: number, extent: any, look: Function,
+ *   rig: () => any, setMount: Function, spawnFoe: Function, doc?: Document, target?: any, storage?: any }} deps
  */
 export function mountTestGround(params, deps) {
   const asked = readTestGround(params);
@@ -52,7 +43,13 @@ export function mountTestGround(params, deps) {
   const ground = deps.ground;
   let stand = [player.pos[0], ground, player.pos[2]];
   if (asked.art != null && (getPref('forgeArt') !== false) !== asked.art) setPref('forgeArt', asked.art);
-  quietWhileHere();
+  const target = deps.target ?? globalThis;
+  quietWhileHere({ target });
+  const gifts = createGifts(entity);
+  target?.addEventListener?.('pagehide', () => {
+    if (gifts.gave(entity.lightSource)) setLightSource(entity, null);
+    gifts.takeBackAll();
+  });
 
   async function layCourse() {
     stand = clearStand((origin, dir, max) => collider.raycast(origin, dir, max), deps.extent, ground) ?? stand;
@@ -79,19 +76,21 @@ export function mountTestGround(params, deps) {
     weapon(/** @type {number} */ template, /** @type {number} */ material) {
       const item = mintWeapon(template, material);
       if (!item) return false;
+      gifts.takeBack('weapon');
       const ammo = mintAmmo(template);
-      if (ammo) wearItem(entity, ammo);
-      return wearItem(entity, item, EQUIP_SLOTS.RightHand);
+      if (ammo) gifts.give('weapon', ammo);
+      return gifts.give('weapon', item, EQUIP_SLOTS.RightHand);
     },
     /** The left hand: nothing, a shield in an armour set, a lit torch, or a one-handed weapon in a metal. */
     left(/** @type {string} */ kind, /** @type {number} */ template = 0, /** @type {number} */ material = 0) {
       setLightSource(entity, null);
       bareSlot(entity, 'LeftHand');
-      if (kind === 'shield') return wearItem(entity, mintArmour(template, material), EQUIP_SLOTS.LeftHand);
-      if (kind === 'weapon') return wearItem(entity, mintWeapon(template, material), EQUIP_SLOTS.LeftHand);
+      gifts.takeBack('left');
+      if (kind === 'shield') return gifts.give('left', mintArmour(template, material), EQUIP_SLOTS.LeftHand);
+      if (kind === 'weapon') return gifts.give('left', mintWeapon(template, material), EQUIP_SLOTS.LeftHand);
       if (kind === 'torch') {
         const torch = mintTorch();
-        entity.items.push(torch);
+        gifts.hold('left', torch);
         setLightSource(entity, torch);
         return true;
       }
@@ -100,13 +99,15 @@ export function mountTestGround(params, deps) {
     /** Every armour piece in one set, or none (material null). */
     armour(/** @type {number | null} */ material) {
       for (const slot of ARMOUR_SLOTS) if (wornIn(entity, /** @type {any} */ (slot))?.group === 'Armor') bareSlot(entity, /** @type {any} */ (slot));
+      gifts.takeBack('armour');
       if (material == null) return true;
-      return TG_ARMOUR.every((piece) => wearItem(entity, mintArmour(piece.templateIndex, material)));
+      return TG_ARMOUR.every((piece) => gifts.give('armour', mintArmour(piece.templateIndex, material)));
     },
     /** A garment in a clothing slot, in a cut and a dye; template null takes it off. */
     garment(/** @type {string} */ slot, /** @type {number | null} */ template, variant = 0, dye = 0) {
       if (wornIn(entity, /** @type {any} */ (slot))?.group !== 'Armor') bareSlot(entity, /** @type {any} */ (slot));
-      return template == null ? true : wearItem(entity, mintGarment(template, variant, dye));
+      gifts.takeBack(`garment:${slot}`);
+      return template == null ? true : gifts.give(`garment:${slot}`, mintGarment(template, variant, dye));
     },
     /** My body: sex, race (the game's name) and face, each left as it is when not given. */
     body(/** @type {{ gender?: string, race?: string, face?: number }} */ change) {
@@ -116,12 +117,14 @@ export function mountTestGround(params, deps) {
     },
     /** On a horse or on foot, through the mount's one door. */
     ride(/** @type {boolean} */ on) {
-      if (on && !hasHorse(entity.items ?? [])) seedTestMount(entity);
+      if (on && !hasHorse(entity.items ?? []) && seedTestMount(entity)) gifts.note('horse', entity.items.at(-1));
       deps.setMount(on ? TRANSPORT_MODES.Horse : TRANSPORT_MODES.Foot);
       return !!player.riding === on;
     },
     /** The DFO Online art on or off: the forge's switch. */
-    art(/** @type {boolean} */ on) { setPref('forgeArt', on); },
+    art(/** @type {boolean} */ on) {
+      setPref('forgeArt', on);
+    },
     artOn: () => getPref('forgeArt') !== false,
     /** Third person or first. */
     third(/** @type {boolean} */ on) {

@@ -2,7 +2,8 @@
 // THE TEST GROUND'S WARDROBE: every weapon in every metal it is made in, the shields, the left hand's other choices,
 // the armour sets, the forge's garments with their cuts and dyes, the races and the faces. Each choice is minted by the
 // game's own constructors and worn through the game's own equip door, so what the test ground shows is what a found
-// piece would show. Pure lists and mints, so node can check them against the game's tables.
+// piece would show; what it gives it takes back (createGifts). Pure lists and mints, so node can check them against the
+// game's tables.
 import { WEAPONS_ENUM, ARROW_TEMPLATE, createWeapon } from '../../combat/enemyEquipment.js';
 import { MATERIAL_NAMES } from '../../systems/item/itemInfo.js';
 import { ARMOR_MATERIAL } from '../../systems/armorMaterials.js';
@@ -18,7 +19,7 @@ import { templateByIndex, mintCondition, setItemFields } from '../../systems/ite
 import { createCrossbow, createBolts } from '../../systems/crossbow.js';
 import { createThunderlock, createPellets } from '../../systems/thunderlock.js';
 import { createPistolet } from '../../systems/pistolet.js';
-import { EQUIP_SLOTS, equipItem, unequipSlot, equipTableOf } from '../../systems/equip.js';
+import { EQUIP_SLOTS, equipItem, unequipItem, unequipSlot, equipTableOf } from '../../systems/equip.js';
 import { addItem } from '../../systems/inventory.js';
 
 /** The torch a left hand carries lit (itemKinds.js Torch). */
@@ -120,3 +121,57 @@ export function wearItem(entity, item, hand = null) {
 export const bareSlot = (entity, slot) => unequipSlot(entity, EQUIP_SLOTS[slot]);
 /** What a slot holds now, or null. @param {any} entity @param {keyof typeof EQUIP_SLOTS} slot */
 export const wornIn = (entity, slot) => equipTableOf(entity)?.[EQUIP_SLOTS[slot]] ?? null;
+
+/**
+ * What the panel puts in the pack, by kind (a weapon and its ammunition, the left hand, the armour, a garment's slot):
+ * `give` puts an item in and wears it as `wearItem` does, `hold` puts one in unworn, and `takeBack` takes a kind's out
+ * again, off the body first - before the next of that kind is given, and every kind as the page goes. A stack merged
+ * into one the pack held gives back its count. So the pack and its weight stay the player's own, however much is
+ * tried on. @param {any} entity
+ */
+export function createGifts(entity) {
+  /** @type {Map<string, Array<{ item: any, held: any, count: number }>>} */
+  const given = new Map();
+  const record = (/** @type {string} */ kind, /** @type {any} */ item, /** @type {any} */ held) => {
+    let list = given.get(kind);
+    if (!list) given.set(kind, (list = []));
+    list.push({ item, held, count: item.stackCount ?? 1 });
+  };
+  /** @param {string} kind */
+  function takeBack(kind) {
+    for (const { item, held, count } of given.get(kind) ?? []) {
+      unequipItem(entity, item);
+      const at = entity.items.indexOf(held);
+      if (at < 0) continue;
+      if (held !== item) held.stackCount = (held.stackCount ?? 1) - count;
+      if (held === item || held.stackCount <= 0) entity.items.splice(at, 1);
+    }
+    given.delete(kind);
+  }
+  return {
+    /** @param {string} kind @param {any} item @param {number | null} [hand] */
+    give(kind, item, hand = null) {
+      if (!entity || !item) return false;
+      record(kind, item, addItem(entity.items, item));
+      equipItem(entity, item, hand);
+      return item.equipSlot != null;
+    },
+    /** In the pack as it is, never stacked and never worn (a lit torch is the light in hand). @param {string} kind @param {any} item */
+    hold(kind, item) {
+      if (!entity || !item) return false;
+      entity.items.push(item);
+      record(kind, item, item);
+      return true;
+    },
+    /** One the game put in the pack for the panel (the Test Room's horse). @param {string} kind @param {any} item */
+    note(kind, item) {
+      if (item) record(kind, item, item);
+    },
+    takeBack,
+    takeBackAll() {
+      for (const kind of [...given.keys()]) takeBack(kind);
+    },
+    /** Whether `item` is one the panel gave. @param {any} item */
+    gave: (item) => [...given.values()].some((list) => list.some((gift) => gift.item === item)),
+  };
+}
