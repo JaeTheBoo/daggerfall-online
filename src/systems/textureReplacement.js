@@ -534,11 +534,23 @@ const measuredOf = (archive, record) => {
  *  one ask at a time; a picture that will not decode is asked no more until the tiers move (tierChanged). */
 const _pending = new Map(); // textureKey -> its placeholder
 const CLEAR_TEXEL = new Uint8ClampedArray(4);
+/** How long (ms) a let-go picture that would not come back waits before it is asked again, first and at most: a
+ *  network that failed once is asked again, never each frame. */
+export const PENDING_RETRY_MS = 2000;
+export const PENDING_RETRY_MAX_MS = 60000;
 function pendingPicture(archive, record, frame) {
   const key = textureKey(archive, record, frame);
   let p = _pending.get(key);
   if (!p) {
-    let asking = false;
+    let asking = false,
+      wait = PENDING_RETRY_MS;
+    const later = () => {
+      const t = setTimeout(() => {
+        asking = false;
+      }, wait);
+      /** @type {any} */ (t)?.unref?.();
+      wait = Math.min(wait * 2, PENDING_RETRY_MAX_MS);
+    };
     p = Object.freeze({
       archive: Number(archive),
       width: 1,
@@ -553,8 +565,10 @@ function pendingPicture(archive, record, frame) {
         lit
           .then(() => preloadTextureRecord(archive, record, frame))
           .then((c32) => {
-            if (c32) asking = false;
-          });
+            if (!c32) return later();
+            asking = false;
+            wait = PENDING_RETRY_MS;
+          }, later);
       },
     });
     _pending.set(key, p);

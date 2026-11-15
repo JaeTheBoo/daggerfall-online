@@ -44,7 +44,13 @@ export function horseTouchRows() {
   const pet = TOUCH_TEXT.pet,
     oats = fed ? TOUCH_TEXT.oats : '',
     apple = fed ? TOUCH_TEXT.apple : '';
-  if (_rows === NO_ROWS || _rowsFor[0] !== fed || _rowsFor[1] !== pet || _rowsFor[2] !== oats || _rowsFor[3] !== apple) {
+  if (
+    _rows === NO_ROWS ||
+    _rowsFor[0] !== fed ||
+    _rowsFor[1] !== pet ||
+    _rowsFor[2] !== oats ||
+    _rowsFor[3] !== apple
+  ) {
     const rows = /** @type {{ id: string, label: string }[]} */ ([{ id: TOUCH_ROW.pet, label: pet }]);
     if (fed) rows.push({ id: TOUCH_ROW.oats, label: oats }, { id: TOUCH_ROW.apple, label: apple });
     _rows = Object.freeze(rows.map((row) => Object.freeze(row)));

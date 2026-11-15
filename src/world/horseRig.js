@@ -58,7 +58,9 @@ export const DYE_ROWS = 32;
  *  each frame it steps, so only a look nobody draws any more goes stale. */
 export const LOOK_ASK_STALE = 30;
 /** Each mount look's mane key (`mount:<key>`) by its place in HORSE_MOUNTS; none where no mount look is worn. */
-const MOUNT_HAIR_KEYS = Object.freeze(HORSE_MOUNTS.map((mount) => (mount && mount !== 'none' ? `mount:${mount}` : null)));
+const MOUNT_HAIR_KEYS = Object.freeze(
+  HORSE_MOUNTS.map((mount) => (mount && mount !== 'none' ? `mount:${mount}` : null)),
+);
 /** The horse's Z-up frame into the pass's Y-up one - fpArm.js NIF_TO_PASS, the Morrowind body's own basis change. */
 const Z_UP_TO_PASS = trs(0, 0, 0, -90, 0, 0);
 /** Whether a ball (`c` its centre, `r` its reach) stands wholly out of a camera's view: behind its eye, or past a side
@@ -158,7 +160,9 @@ export function createHorseRig({
       stream = horseSkinStream(withBarding(tackPic ? withTack(bake, tack) : bake, bardingPic ? barding : null));
       hide = horseHide(bake);
       rangeLooks = stream.ranges.map((/** @type {any} */ r) => lookOfPart(r.part));
-      nearRanges = stream.ranges.flatMap((/** @type {any} */ r, /** @type {number} */ i) => (nearRider(r.part) ? [i] : []));
+      nearRanges = stream.ranges.flatMap((/** @type {any} */ r, /** @type {number} */ i) =>
+        nearRider(r.part) ? [i] : [],
+      );
       boneAt = new Map();
       bake.bones.forEach((/** @type {any} */ bone, /** @type {number} */ i) => {
         if (!boneAt.has(bone.name)) boneAt.set(bone.name, i);

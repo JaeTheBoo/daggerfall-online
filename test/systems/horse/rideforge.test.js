@@ -23,7 +23,7 @@ import { TRANSPORT_MODES } from '../../../src/systems/transport.js';
 import { horseLookCode, horseLookOfCode } from '../../../src/systems/horse/horseCoats.js';
 import { RIDE_UPLOAD, RIDE_HANDS_CANVAS, evictRideArt } from '../../../src/systems/horse/rideForge.js';
 import { loadRideHandsArt } from '../../../src/systems/horse/rideHands.js';
-import { Renderer, textureKey } from '../../../src/render/renderer.js';
+import { Renderer, uploadTextureKey } from '../../../src/render/renderer.js';
 
 const root = new URL('../../../', import.meta.url);
 const rd = (p) => readFileSync(new URL(p, root));
@@ -497,8 +497,8 @@ function cacheRenderer() {
 }
 
 test('RIDE-FORGE the pictures let go: the ride\'s, a look\'s and the hands\' pictures are uploaded clamped and let go under that same key, the classic frames under their plain one, through the renderer\'s own cache - nothing is left behind (mutants: the plain key evicted for a clamped picture; the upload unclamped)', async () => {
-  assert.equal(textureKey('img', 'ride:x', RIDE_UPLOAD), 'img_ride:x#clamp', 'a clamped upload keys apart');
-  assert.equal(textureKey('img', 'ride:x'), 'img_ride:x');
+  assert.equal(uploadTextureKey('img', 'ride:x', RIDE_UPLOAD), 'img_ride:x#clamp', 'a clamped upload keys apart');
+  assert.equal(uploadTextureKey('img', 'ride:x'), 'img_ride:x');
   const { renderer, deleted } = cacheRenderer();
   const art = await loadRideForgeArt(palette, renderer, BLACK, { ...doors(), coat });
   assert.ok(art.records.length > 0 && renderer.textures.size === art.records.length);

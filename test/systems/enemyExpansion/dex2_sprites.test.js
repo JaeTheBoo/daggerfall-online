@@ -10,7 +10,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DEX_ART } from '../../../src/systems/enemyExpansion/dexArt.js';
 import { dexSpriteEntries, dexXmlScales, installDexSprites, _resetDexSprites, DEX_OWN_ART, DEX_REPAINTED_ART } from '../../../src/systems/enemyExpansion/dexSprites.js';
-import { addVendorTextures, clearVendorTextures, vendorTextureStandIn, vendorFrameCount, isVendorArchive, decodedTextureBytes, preloadTextureArchive } from '../../../src/systems/textureReplacement.js';
+import { addVendorTextures, clearVendorTextures, vendorTextureStandIn, vendorFrameCount, isVendorArchive, decodedTextureBytes, preloadTextureArchive, PENDING_RETRY_MS } from '../../../src/systems/textureReplacement.js';
 import { readPng } from '../../../tools/pngIO.mjs';
 import { mobileBillboardSize } from '../../../src/world/rmbFlats.js';
 import { billboardXmlScale, unregisterBillboardXml, registerBillboardXml } from '../../../src/world/billboardXml.js';
@@ -219,7 +219,7 @@ test('DEX2 A MOBILE\'S PICTURES ARE THE GPU\'S ONCE UPLOADED (AUDIT DEX B5): the
   assert.equal(decodedTextureBytes() - before, 0);
 });
 
-test('DEX2 a readOnly picture on its way is asked once at a time, and one that will not decode is asked no more until the tiers move (AUDIT DEX B5; mutant: asked every frame)', async (t) => {
+test('DEX2 a readOnly picture on its way is asked once at a time, and one that will not decode is asked again only once its wait has passed or the tiers move (AUDIT DEX B5; mutants: asked every frame; never asked again)', async (t) => {
   t.after(() => clearVendorTextures());
   clearVendorTextures();
   let loads = 0;
@@ -231,11 +231,15 @@ test('DEX2 a readOnly picture on its way is asked once at a time, and one that w
   assert.equal(typeof p.pending, 'function', 'a picture on its way');
   assert.deepEqual([p.width, p.height, [...p.colors]], [1, 1, [0, 0, 0, 0]], 'clear');
   for (let i = 0; i < 5; i++) { p.pending(); await landed(); }   // five frames, each finding its key empty
-  assert.equal(loads, 2, 'asked once, and not again when it would not decode');
+  assert.equal(loads, 2, 'asked once, and not again while its wait runs');
+  await new Promise((res) => setTimeout(res, PENDING_RETRY_MS + 50));   // its wait passed
+  p.pending();
+  await landed();
+  assert.equal(loads, 3, 'asked again once its wait passed: a fetch that failed once is not the end of it');
   addVendorTextures([{ archive: 9701, record: 1, frame: 0, standIn: true, load: async () => new Uint8Array(0) }]);   // the tiers move
   stand.getColor32(stand.getDFBitmap(0, 0)).pending();
   await landed();
-  assert.equal(loads, 3, 'asked again under the new tiers');
+  assert.equal(loads, 4, 'asked again under the new tiers');
 });
 
 test('DEX2 the install registers the pictures at Start, whatever the switch; a frame\'s emission map rides beside it in the pipeline (by source)', () => {

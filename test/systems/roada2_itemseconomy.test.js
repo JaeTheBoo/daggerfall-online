@@ -30,6 +30,7 @@ import {
 import { BOOK_ID_TITLES } from '../../src/systems/booksData.js';
 import { splitStack, addItem, ARROW_TEMPLATE } from '../../src/systems/inventory.js';
 import { ITEM_TEMPLATES, templateByIndex, customItemsForGroup } from '../../src/systems/item/itemTemplates.js';
+import { BOLT_TEMPLATE } from '../../src/characters/crossbowIds.js';
 import { BUILDING_TYPES } from '../../src/world/buildingNames.js';
 import { PELLET_TEMPLATE } from '../../src/characters/thunderlockIds.js';   // SHOP-PELLETS
 import { BookFile } from '../../src/formats/bookFile.js';
@@ -247,7 +248,8 @@ test('A2: the shelf draws RandomMaterial for an arrow too - C# evaluates the ARG
   //                       +  1 the arrow's Range(1, 20 + 1) stack
   const armorDraws = 11 + 11 + 2;
   const customs = customItemsForGroup('Weapons').filter((t) => templateByIndex(t)).length;   // the custom weapons with a row (the second loop)
-  const weaponDraws = 19 + 19 + 1 + 2 * customs;   // and each one's Dice100 and RandomMaterial
+  const bolt = customItemsForGroup('Weapons').includes(BOLT_TEMPLATE) ? 1 : 0;   // the Crossbow Bolt's stack, as the arrow's
+  const weaponDraws = 19 + 19 + 1 + 2 * customs + bolt;   // and each one's Dice100 and RandomMaterial
   let n = 0;
   const counting = () => { n++; return 0; };
   const shelf = stockShopShelf({ buildingType: BUILDING_TYPES.WeaponSmith, quality: 21 }, { level: 1 }, { rolls: counting });

@@ -186,7 +186,7 @@ export function itemMakerFilter(item, tabPage, selected = null) {
   if (!keptEnchantments(item) || item.group === 'UselessItems2') return false;
   if (itemMakerRefuses(item)) return false; // AETHERIC-MAKER: an Aetheric piece is out of every tab
   if (item.potionRecipe !== undefined && item.potionRecipe !== null) return false;
-  const ammunition =   // DFU's Arrow by its template, and the Crossbow Bolt beside it
+  const ammunition = // DFU's Arrow by its template, and the Crossbow Bolt beside it
     item.group === 'Weapons' && (item.templateIndex === ARROW_TEMPLATE || isBoltTemplate(item.templateIndex));
   const isWeaponOrArmor = (item.group === 'Weapons' || item.group === 'Armor') && !ammunition;
   switch (tabPage) {

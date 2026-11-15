@@ -14,7 +14,7 @@ import { recolorHorse, lookSuffix, horseLookOfCode, horseLookCode, HORSE_MOUNTS 
 import { horseCoatTexels, lookTexels, dyeHidePixel, dyeHairPixel, MOUNT_MATERIALS, DYE_KNEE } from './horseTexelDye.js';
 import { RUN_SETS } from '../../combat/runForge.js';
 import { forgeArtOn } from '../studioArt/studioArt.js';
-import { textureKey } from '../../render/renderer.js';
+import { uploadTextureKey } from '../../render/renderer.js';
 
 /** Where the frames are served from. */
 export const RIDE_FORGE_DIR = 'art/ride/';
@@ -27,7 +27,7 @@ export const RIDE_UPLOAD = Object.freeze({ clamp: true });
  */
 export function evictRideArt(renderer, art) {
   const opts = art?.forged ? RIDE_UPLOAD : undefined;
-  for (const record of art?.records ?? []) renderer?.evictTexture?.(textureKey('img', record, opts));
+  for (const record of art?.records ?? []) renderer?.evictTexture?.(uploadTextureKey('img', record, opts));
 }
 /** Each gait's frames (fpride.py `GAITS`): the stand's one, and the walk's and the gallop's four, the riding animator's
  *  clock's. */

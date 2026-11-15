@@ -78,7 +78,13 @@ const MELEE_ANIMS = getWeaponAnims(WEAPON_TYPES.Melee);
  * effects, its environment cast and the settings both clones read. The right hand's clone is the rig's own. `forgeOn`
  * reads the forge's art switch: a pair stands PAIR_APART only with it on, so off draws the classic pair unmoved.
  */
-export function createTwoHands({ audio = null, envHit = null, missEffect = null, settings, forgeOn = forgeArtOn } = {}) {
+export function createTwoHands({
+  audio = null,
+  envHit = null,
+  missEffect = null,
+  settings,
+  forgeOn = forgeArtOn,
+} = {}) {
   /** The left hand's clone. Never flipped by Handedness: a pair's hand is drawn as a right hand and mirrored whole. */
   const offWidget = createWeaponWidget({ audio, envHit, missEffect, settings, handedness: () => false, hidden: true }); // AUDIT 2: born resting out of sight - single-hand play never steps it
   const st = {
