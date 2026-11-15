@@ -9804,7 +9804,11 @@
   ]
  },
  "gunwalk": {
-  "590a085e4006": [],
+  "590a085e4006": [
+   "casual_dress",
+   "champion_straps",
+   "tall_boots"
+  ],
   "7730b84702aa": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9847,12 +9851,10 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -10076,7 +10078,6 @@
    "straps",
    "straps_cross",
    "straps_disc",
-   "tall_boots",
    "thigh_plates",
    "thunderlock",
    "thunderlock_gilded",
@@ -10109,7 +10110,11 @@
   ]
  },
  "hang": {
-  "8c1599982389": [],
+  "8c1599982389": [
+   "casual_dress",
+   "champion_straps",
+   "tall_boots"
+  ],
   "965fdb90a374": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10152,12 +10157,10 @@
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
-   "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
@@ -10528,7 +10531,6 @@
    "straps",
    "straps_cross",
    "straps_disc",
-   "tall_boots",
    "thigh_plates",
    "tights",
    "toga",
@@ -10559,13 +10561,15 @@
   ]
  },
  "hold": {
-  "80579ff5850c": [],
+  "80579ff5850c": [
+   "casual_dress",
+   "tall_boots"
+  ],
   "b2e42ffc1286": [
    "belt",
    "boots",
    "boots_laced",
    "casual_cloak_hooded_drape",
-   "casual_dress",
    "casual_dress_drape",
    "day_gown",
    "day_gown_drape",
@@ -10598,7 +10602,6 @@
    "shirt_long_round",
    "shirt_short_round",
    "shoes",
-   "tall_boots",
    "tights",
    "vest"
   ]
