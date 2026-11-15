@@ -132,6 +132,12 @@ test("the exchange's rules: a good bought enters the record, a sale needs the re
   assert.equal(YARD_RULES.cargoSell(b, { g: 'grain', n: 1, p: row.sell * 3, k: TOWN_KEY, at: TOWN }).ok, false, 'over the most');
   assert.equal(YARD_RULES.cargoBuy(b, { g: 'grain', n: 1, p: row.sell, k: '500,300', at: TOWN }).ok, false, 'a port not near the seat');
   assert.equal(YARD_RULES.cargoBuy(b, { g: 'grain', n: 1, p: row.sell, k: TOWN_KEY, at: 'dungeon:m233992630' }).ok, false, 'never in a dungeon');
+  // a town's exchange is within the sea's ring of its own pixel, here and past the Bay
+  for (const [x, y] of [[182, 160], [1285, 165]]) {
+    const town = { mapPixel: { x, y }, regionIndex: 0 };
+    assert.equal(portOfPlace(town, `${x + 2},${y - 2}`)?.key, `${x + 2},${y - 2}`);
+    assert.equal(portOfPlace(town, `${x + 3},${y}`), null, 'a port past the ring');
+  }
   // past the Bay, on the road's cell by a port of the world's: its crown the nearest capital's, as the page's list reads it
   const far = { key: '1285,165', crown: /** @type {any} */ (portOfPlace({ room: 'world:80,10', regionIndex: 0 }, '1285,165')).crown };
   const farRow = /** @type {any} */ (rowAt(far, 'iron'));
