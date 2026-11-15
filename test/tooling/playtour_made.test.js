@@ -1,5 +1,6 @@
 // The play tour, the dungeons the port makes, which have no row in MAPS.BSA: an Elite castle the world's roll stands on
-// Bay pixel (193, 60) and Solitude's castle, each built by the game server as its page builds it
+// Bay pixel (193, 60), the ruins it stands on Skyrim's pixel (1428, -234) and Solitude's castle, each built by the
+// game server as its page builds it
 // (game-server/src/madeDungeons.js), on a real server in this process (tools/lib/playStage.mjs). A fighter and a mage
 // (tools/lib/playKinds.mjs) each fight the foes to their kind and take every piece of the bodies they leave: the
 // server rolls each blow and grants each piece.
@@ -19,6 +20,9 @@ const ROOMS = Object.freeze([
   // Elite Castle Ashham, a spawn on Bay pixel (193, 60), at the small size the online world draws it: three foes at
   // each of its layout's thirty records
   { name: 'a spawned dungeon of the Bay', room: 'dungeon:m1108769.s', foes: 3 * 30 },
+  // the Ruins of Rlochke Orchard, a spawn on world pixel (1428, -234) in Skyrim, at the small size the online world
+  // draws it: its thirty-five records, each a class foe
+  { name: 'a spawned dungeon past the Bay', room: 'dungeon:m1200465300.s', foes: 35 },
   // Solitude's castle, a Bay palace's halls laid whole: its guards keep the peace, its border blocks' foes do not
   { name: 'a capital’s castle', room: `dungeon:m${capitalPlaceId(1, 0)}`, foes: 29 },
 ]);
@@ -49,25 +53,32 @@ async function delve(stage, bot, ticks, fell) {
     plays(b, now);
   };
   const dead = () => [...bot.foes.values()].filter((f) => !f.xs && f.d).length;
+  // each hunt is of a foe not hunted before: one the bot sees but cannot walk to holds it no longer than a while
+  const hunted = new Set();
   const hunt = () => {
-    const key = bot.hostile().find((k) => stage.spotBy(bot, k, HUNT_M[kind]));
+    const key = bot.hostile().find((k) => !hunted.has(k) && stage.spotBy(bot, k, HUNT_M[kind]));
+    if (key) hunted.add(key);
     return !!key && recallTo(stage, bot, key, HUNT_M[kind]);
   };
+  let fallen = 0, fellAt = stage.clock.now;
   assert.ok(hunt(), `a foe of the dungeon stands where the ${kind} can be placed by it`);
   const end = stage.clock.now + ticks * 25;
   const near = () => bot.hostile((k) => bot.farOf(k) < 8 && bot.sees(k)).length > 0;
   const bodyNear = () => [...bot.foes].find(([key, f]) => !f.xs && f.d && !tried.has(key) && bot.farOf(key) < 12 && Math.abs(f.feet[1] - bot.at()[1]) < 1.5 && bot.sees(key));
-  // an Elite dungeon's foes stand three to a marker: the bot fights a marker's foes out before it takes their bodies
-  while (stage.clock.now < end && (dead() < fell || near()) && bot.alive) {
+  // an Elite dungeon's foes stand three to a marker: the bot fights a marker's foes out before it takes their bodies,
+  // and fights on while no body it reached held a piece
+  while (stage.clock.now < end && (dead() < fell || near() || !claims.length) && bot.alive) {
     await stage.tick();
     const body = near() ? null : bodyNear();
     if (body) {
       tried.add(body[0]);
       claims.push(...((await loots(stage, bot, `corpse:${body[1].i}`, body[1].feet)) ?? []));
     }
-    if (idle >= 40) {
+    if (dead() > fallen) [fallen, fellAt] = [dead(), stage.clock.now];
+    if (idle >= 40 || stage.clock.now - fellAt > 10_000) {
       hunt();
       idle = 0;
+      fellAt = stage.clock.now;
     }
   }
   bot.brain = null;
@@ -87,7 +98,7 @@ async function delve(stage, bot, ticks, fell) {
  */
 async function toldSwing(stage, bot) {
   let answered = null;
-  for (const key of bot.hostile().filter((k) => (stage.serverFoe(bot.room, k)?.entity.health ?? 0) > 0).slice(0, 4)) {
+  for (const key of bot.hostile().filter((k) => (stage.serverFoe(bot.room, k)?.entity.health ?? 0) > 0).slice(0, 12)) {
     if (!recallTo(stage, bot, key, 1.2)) continue;
     await stage.tick(60);
     const foe = stage.serverFoe(bot.room, key);

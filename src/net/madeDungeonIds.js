@@ -22,6 +22,18 @@ export function spawnBayPixel(id) {
   return [low % 1000, Math.floor(low / 1000)];
 }
 
+/** A spawned dungeon past the Bay: the world's spawn lane, 512 steps of the id's high 12 bits, over the pixel's key
+ *  with the bit no Bay pixel's id carries (world/worldWide/worldLanes.js SPAWN_WORLD_LANE, worldLaneMapId). */
+export const SPAWN_WORLD_STEPS = Object.freeze([0x380, 0x580]);
+const WORLD_FLAG = 0x80000;
+
+/** Whether `id` is a spawned dungeon's past the Bay. No MAPS.BSA id and no other lane the port makes carries it. */
+export const isSpawnWorldId = (/** @type {number} */ id) => {
+  if (!Number.isSafeInteger(id) || id <= 0 || id > 0xffffffff || (id % LANE) < WORLD_FLAG) return false;
+  const step = Math.floor(id / LANE);
+  return step >= SPAWN_WORLD_STEPS[0] && step < SPAWN_WORLD_STEPS[1];
+};
+
 /** A capital's castle is its centre's dungeon: the capitals' lane, 0x80000 and the capital's ordinal (world/tamrielCapitals.js capitalPlaceId). */
 const CAPITAL_FLAG = 0x80000;
 /** The capitals that hold a castle (world/capitalCastles.js CAPITAL_CASTLE_HALLS). */
@@ -35,7 +47,7 @@ export function capitalOfCastleId(id) {
 }
 
 /** Whether the game server builds the dungeon of map id `id` though MAPS.BSA has no row for it. @param {number} id */
-export const madeDungeonId = (id) => isSpawnBayId(id) || capitalOfCastleId(id) != null;
+export const madeDungeonId = (id) => isSpawnBayId(id) || isSpawnWorldId(id) || capitalOfCastleId(id) != null;
 
 /** Whether such a dungeon is laid whole whatever size the world draws for its id: a castle never shrinks
  *  (world/smallerDungeons.js dungeonSizeFor). @param {number} id */

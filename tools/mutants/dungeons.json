@@ -37,15 +37,15 @@
   {
     "name": "DG-spawn-never-elite",
     "file": "game-server/src/madeDungeons.js",
-    "old": "elite: isEliteSpawn(WORLD_SALT, px, py) });",
-    "new": "elite: false });",
+    "old": "politic: maps.getPoliticIndex(px, py), climate: getWorldClimateSettings(maps.getClimateIndex(px, py)) };\n  return synthesizeDungeonLocation(template, { salt: WORLD_SALT, px, py, where, elite: isEliteSpawn(WORLD_SALT, px, py) });",
+    "new": "politic: maps.getPoliticIndex(px, py), climate: getWorldClimateSettings(maps.getClimateIndex(px, py)) };\n  return synthesizeDungeonLocation(template, { salt: WORLD_SALT, px, py, where, elite: false });",
     "tests": ["test/server/gameserver_madedungeons.test.js", "test/tooling/playtour_made.test.js"]
   },
   {
     "name": "DG-spawn-undressed",
     "file": "game-server/src/madeDungeons.js",
-    "old": "{ salt: WORLD_SALT, px, py, where, elite:",
-    "new": "{ salt: WORLD_SALT, px, py, elite:",
+    "old": "politic: maps.getPoliticIndex(px, py), climate: getWorldClimateSettings(maps.getClimateIndex(px, py)) };\n  return synthesizeDungeonLocation(template, { salt: WORLD_SALT, px, py, where, elite: isEliteSpawn(WORLD_SALT, px, py) });",
+    "new": "politic: maps.getPoliticIndex(px, py), climate: getWorldClimateSettings(maps.getClimateIndex(px, py)) };\n  return synthesizeDungeonLocation(template, { salt: WORLD_SALT, px, py, elite: isEliteSpawn(WORLD_SALT, px, py) });",
     "tests": ["test/server/gameserver_madedungeons.test.js"]
   },
   {
@@ -107,8 +107,8 @@
   {
     "name": "DG-ids-castles-unmade",
     "file": "src/net/madeDungeonIds.js",
-    "old": "export const madeDungeonId = (id) => isSpawnBayId(id) || capitalOfCastleId(id) != null;",
-    "new": "export const madeDungeonId = (id) => isSpawnBayId(id);",
+    "old": "export const madeDungeonId = (id) => isSpawnBayId(id) || isSpawnWorldId(id) || capitalOfCastleId(id) != null;",
+    "new": "export const madeDungeonId = (id) => isSpawnBayId(id) || isSpawnWorldId(id);",
     "tests": ["test/server/gameserver_madedungeons.test.js"]
   },
   {
@@ -187,5 +187,117 @@
     "old": "register(c.name, (blocksFile) => castleBlockOf(blocksFile?.getBlockByName(c.from), c), c.index);",
     "new": "register(c.name, (blocksFile) => blocksFile?.getBlockByName(c.from), c.index);",
     "tests": ["test/server/gameserver_madedungeons.test.js"]
+  },
+  {
+    "name": "DG-world-ids-flagless",
+    "file": "src/net/madeDungeonIds.js",
+    "old": "id > 0xffffffff || (id % LANE) < WORLD_FLAG) return false;",
+    "new": "id > 0xffffffff) return false;",
+    "tests": ["test/server/gameserver_madedungeons.test.js"]
+  },
+  {
+    "name": "DG-world-ids-lane-long",
+    "file": "src/net/madeDungeonIds.js",
+    "old": "return step >= SPAWN_WORLD_STEPS[0] && step < SPAWN_WORLD_STEPS[1];",
+    "new": "return step >= SPAWN_WORLD_STEPS[0] && step <= SPAWN_WORLD_STEPS[1];",
+    "tests": ["test/server/gameserver_madedungeons.test.js"]
+  },
+  {
+    "name": "DG-world-ids-unmade",
+    "file": "src/net/madeDungeonIds.js",
+    "old": "isSpawnBayId(id) || isSpawnWorldId(id) || capitalOfCastleId(id) != null;",
+    "new": "isSpawnBayId(id) || capitalOfCastleId(id) != null;",
+    "tests": ["test/server/gameserver_madedungeons.test.js", "test/server/gameserver_mixedroom.test.js"]
+  },
+  {
+    "name": "DG-tamriel-fit-unscaled",
+    "file": "game-server/src/serverTamriel.js",
+    "old": "setTamrielFit({ ox: fit.ox * fit.ppu, oy: fit.oy * fit.ppu, ppu: fit.ppu });",
+    "new": "setTamrielFit({ ox: fit.ox, oy: fit.oy, ppu: fit.ppu });",
+    "tests": ["test/server/gameserver_madedungeons.test.js"]
+  },
+  {
+    "name": "DG-tamriel-untraced",
+    "file": "game-server/src/serverTamriel.js",
+    "old": "    setTamrielTrace(trace);\n",
+    "new": "",
+    "tests": ["test/server/gameserver_madedungeons.test.js"]
+  },
+  {
+    "name": "DG-world-spawn-ungated",
+    "file": "game-server/src/madeDungeons.js",
+    "old": "if (!tamrielInstalled() || inBay(px, py) ||",
+    "new": "if (inBay(px, py) ||",
+    "tests": ["test/server/gameserver_madedungeons.test.js"]
+  },
+  {
+    "name": "DG-world-spawn-bay-pixel",
+    "file": "game-server/src/madeDungeons.js",
+    "old": "if (!tamrielInstalled() || inBay(px, py) || inEther(px, py)",
+    "new": "if (!tamrielInstalled() || inEther(px, py)",
+    "tests": ["test/server/gameserver_madedungeons.test.js"]
+  },
+  {
+    "name": "DG-world-spawn-past-the-veil",
+    "file": "game-server/src/madeDungeons.js",
+    "old": "inBay(px, py) || inEther(px, py) || !spawnsDungeon(WORLD_SALT, px, py)) return null;\n  const view",
+    "new": "inBay(px, py) || !spawnsDungeon(WORLD_SALT, px, py)) return null;\n  const view",
+    "tests": ["test/server/gameserver_madedungeons.test.js"]
+  },
+  {
+    "name": "DG-world-spawn-unrolled",
+    "file": "game-server/src/madeDungeons.js",
+    "old": "inEther(px, py) || !spawnsDungeon(WORLD_SALT, px, py)) return null;\n  const view",
+    "new": "inEther(px, py)) return null;\n  const view",
+    "tests": ["test/server/gameserver_madedungeons.test.js"]
+  },
+  {
+    "name": "DG-world-spawn-at-sea",
+    "file": "game-server/src/madeDungeons.js",
+    "old": "if (view.getClimateIndex(px, py) === CLIMATES.Ocean || (zone && wildInside(zone, px, py))) return null;",
+    "new": "if (zone && wildInside(zone, px, py)) return null;",
+    "tests": ["test/server/gameserver_madedungeons.test.js"]
+  },
+  {
+    "name": "DG-world-spawn-in-the-zone",
+    "file": "game-server/src/madeDungeons.js",
+    "old": "if (view.getClimateIndex(px, py) === CLIMATES.Ocean || (zone && wildInside(zone, px, py))) return null;",
+    "new": "if (view.getClimateIndex(px, py) === CLIMATES.Ocean) return null;",
+    "tests": ["test/server/gameserver_madedungeons.test.js"]
+  },
+  {
+    "name": "DG-world-spawn-bay-region",
+    "file": "game-server/src/madeDungeons.js",
+    "old": "  const regionIndex = view.getRegionIndexAt(px, py);\n  const where = { regionIndex, regionName: REGION_NAMES[regionIndex], politic: view.getPoliticIndex(px, py)",
+    "new": "  const regionIndex = maps.getRegionIndexAt(px, py);\n  const where = { regionIndex, regionName: REGION_NAMES[regionIndex], politic: view.getPoliticIndex(px, py)",
+    "tests": ["test/server/gameserver_madedungeons.test.js"]
+  },
+  {
+    "name": "DG-world-spawn-never-elite",
+    "file": "game-server/src/madeDungeons.js",
+    "old": "return synthesizeDungeonLocation(template, { salt: WORLD_SALT, px, py, where, elite: isEliteSpawn(WORLD_SALT, px, py) });\n}\n\n/**\n * Capital",
+    "new": "return synthesizeDungeonLocation(template, { salt: WORLD_SALT, px, py, where, elite: false });\n}\n\n/**\n * Capital",
+    "tests": ["test/server/gameserver_madedungeons.test.js"]
+  },
+  {
+    "name": "DG-world-spawn-unrouted",
+    "file": "game-server/src/madeDungeons.js",
+    "old": "const world = isSpawnWorldId(mapId) ? worldLanePixel(mapId) : null;",
+    "new": "const world = null;",
+    "tests": ["test/server/gameserver_madedungeons.test.js"]
+  },
+  {
+    "name": "DG-world-room-unseen",
+    "file": "game-server/src/madeDungeons.js",
+    "old": "return !!match && isSpawnWorldId(Number(match[1]));",
+    "new": "return !!match;",
+    "tests": ["test/server/gameserver_madedungeons.test.js"]
+  },
+  {
+    "name": "DG-level-builds-unwaited",
+    "file": "game-server/src/levels.js",
+    "old": "    if (pastTheBayRoom(roomKey)) return tamrielReady(files).then(() => dungeonLevel(files, roomKey, getModel, { reach }));\n",
+    "new": "",
+    "tests": ["test/server/gameserver_madedungeons.test.js", "test/tooling/playtour_made.test.js"]
   }
 ]

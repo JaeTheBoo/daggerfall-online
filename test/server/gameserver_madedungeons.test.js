@@ -6,24 +6,34 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { isSpawnBayId, spawnBayPixel, madeDungeonId, SPAWN_BAY_LANE, CASTLE_CAPITALS, capitalOfCastleId, madeDungeonWhole } from '../../src/net/madeDungeonIds.js';
+import { isSpawnBayId, spawnBayPixel, madeDungeonId, SPAWN_BAY_LANE, CASTLE_CAPITALS, capitalOfCastleId, madeDungeonWhole, isSpawnWorldId, SPAWN_WORLD_STEPS } from '../../src/net/madeDungeonIds.js';
 import { CAPITALS, capitalPlaceId, capitalCentrePixel, capitalSpan, ownBlockOf, synthesizeCapitalLocation } from '../../src/world/tamrielCapitals.js';
 import { CAPITAL_CASTLE_HALLS, CASTLE_BLOCKS, capitalCastleDungeon, castleBlockOf } from '../../src/world/capitalCastles.js';
 import { PROVINCE_CASTLE_MAP_IDS } from '../../src/net/instanceRoom.js';
 import { regionOfTheatre } from '../../src/formats/mapsTables.js';
 import { THEATRE_KEYS } from '../../src/world/worldWide/worldGrid.js';
-import { REGION_NAMES } from '../../src/formats/mapsFile.js';
+import { REGION_NAMES, CLIMATES, getWorldClimateSettings } from '../../src/formats/mapsFile.js';
 import { dungeonRespawnMsAt } from '../../src/systems/dungeon/dungeonRespawn.js';
-import { spawnedMapId, WORLD_SALT, spawnsDungeon, ELITE_FOE_MULTIPLIER } from '../../src/world/spawnedDungeons.js';
+import { spawnedMapId, WORLD_SALT, spawnsDungeon, ELITE_FOE_MULTIPLIER, pickTemplate, synthesizeDungeonLocation, isEliteSpawn } from '../../src/world/spawnedDungeons.js';
 import { lairPlaceId } from '../../src/world/tamrielDungeons.js';
-import { seaVaultRoomMapId } from '../../src/net/wire.js';
+import { seaVaultRoomMapId, spawnedHallMapId } from '../../src/net/wire.js';
 import { UNDERCROFT_MAP_ID } from '../../src/world/arena/arenaCity.js';
 import { gsRunsLayout, gsDungeonRoom } from '../../server/src/gsDungeons.js';
 import { roomKeyFor } from '../../src/net/online.js';
 import { dungeonLocationFor, dungeonRoomSize } from '../../src/world/smallerDungeons.js';
 import { collectDungeonEnemies, dungeonPlace } from '../../src/characters/dungeonEnemies.js';
-import { loadGameFiles, dungeonLevel } from '../../game-server/src/levels.js';
-import { baySpawnAt, madeDungeonOf, spawnIndexOf } from '../../game-server/src/madeDungeons.js';
+import { loadGameFiles, dungeonLevel, createLevelSource } from '../../game-server/src/levels.js';
+import { baySpawnAt, madeDungeonOf, spawnIndexOf, worldSpawnAt, pastTheBayRoom, pastTheBayMaps } from '../../game-server/src/madeDungeons.js';
+import { tamrielTrace } from '../../src/world/tamriel/tamrielLand.js';
+import { reliefStands } from '../../src/world/tamriel/tamrielRelief.js';
+import { tamrielReady } from '../../game-server/src/serverTamriel.js';
+import { judgePlaceFiles, composeMaps } from '../../game-server/src/judgePlaces.js';
+import { SPAWN_WORLD_LANE, ABYSS_WORLD_LANE, WORLD_LANE_RUN, worldLaneMapId, worldLaneOf, worldLanePixel } from '../../src/world/worldWide/worldLanes.js';
+import { countryPlaceId } from '../../src/world/tamrielCountry.js';
+import { tamrielFit, inBay } from '../../src/world/tamriel/tamrielFrame.js';
+import { inEther, ETHER_BOX } from '../../src/world/ethericSea.js';
+import { cyrodiilMask } from '../../src/systems/wild/cyrodiilZone.js';
+import { wildInside } from '../../src/systems/wild/wildZone.js';
 import { standElite } from '../../game-server/src/eliteStand.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
@@ -49,7 +59,7 @@ test('made dungeons: a Bay spawn\'s id is the world\'s spawn lane over its pixel
     assert.deepEqual(spawnBayPixel(id), [px, py], `the id names its pixel ${px},${py}`);
   }
   const abyss = ((0x600 << 20) | 1234) >>> 0;
-  for (const id of [spawnedMapId(WORLD_SALT, 2500, -1200), lairPlaceId(5), abyss, seaVaultRoomMapId(3, 4), UNDERCROFT_MAP_ID, 131233, 1548576, 0, -1, 1.5, 2 ** 40]) {
+  for (const id of [lairPlaceId(5), abyss, seaVaultRoomMapId(3, 4), UNDERCROFT_MAP_ID, 131233, 1548576, 0, -1, 1.5, 2 ** 40]) {
     assert.equal(madeDungeonId(id), false, String(id));
     assert.equal(spawnBayPixel(id), null, String(id));
   }
@@ -187,4 +197,92 @@ test('made dungeons: every Bay spawn room the relay leaves to the server is one 
   const level = dungeonLevel(game(), 'dungeon:m1108650.m.c1');
   assert.equal(level.dungeon.blocks[1].name, 'NDLV0001.RDB', 'a curated block is laid from the port\'s own blocks');
   assert.ok(level.dungeon.blocks[1].layout.markers.length > 0, 'with its markers');
+});
+
+test('made dungeons: a spawn past the Bay\'s id is the world\'s spawn lane over its world pixel, and no other id the port makes is one', () => {
+  assert.deepEqual(SPAWN_WORLD_STEPS, [SPAWN_WORLD_LANE, SPAWN_WORLD_LANE + WORLD_LANE_RUN], 'the lane\'s run is the world\'s');
+  for (const [px, py] of [[2500, -1200], [-1, 0], [1000, 0], [-8191, -8191], [8191, 8191], [1344, -393]]) {
+    const id = spawnedMapId(WORLD_SALT, px, py);
+    assert.deepEqual([isSpawnWorldId(id), madeDungeonId(id), madeDungeonWhole(id), worldLanePixel(id), spawnBayPixel(id)], [true, true, false, [px, py], null], `${px},${py}`);
+    assert.deepEqual([`dungeon:m${id}`, `dungeon:m${id}.m`, `dungeon:m${id}.s.c2`].map(pastTheBayRoom), [true, true, true]);
+  }
+  const others = [worldLaneMapId(ABYSS_WORLD_LANE, 2500, -1200), worldLaneMapId(ABYSS_WORLD_LANE, -8191, -8191), lairPlaceId(5), countryPlaceId(0), countryPlaceId(0x41 * 0x80000),
+    spawnedMapId(WORLD_SALT, 193, 60), capitalPlaceId(1, 0), seaVaultRoomMapId(3, 4), spawnedHallMapId(2500, -1200), UNDERCROFT_MAP_ID, 22417712, 0, -1, 1.5, 2 ** 40];
+  for (const id of others) assert.equal(isSpawnWorldId(id), false, String(id));
+  assert.equal(pastTheBayRoom(`dungeon:m${spawnedMapId(WORLD_SALT, 193, 60)}.s`), false, 'a Bay spawn\'s room is the Bay\'s');
+  // the lane's every id, by the world's own law, at its edges
+  for (const step of [0x37f, 0x380, 0x57f, 0x580]) for (const low of [0x7ffff, 0x80000, 0xfffff]) {
+    const id = step * 0x100000 + low;
+    assert.equal(isSpawnWorldId(id), worldLaneOf(id) === SPAWN_WORLD_LANE, id.toString(16));
+  }
+});
+
+/** World pixels past the Bay the world's roll stands a spawn on and the server builds, in a sweep round the Bay. */
+function pastTheBaySpawns(limit) {
+  const out = [];
+  for (let py = -800; py < 1500 && out.length < limit; py += 37) for (let px = -1200; px < 3500 && out.length < limit; px += 53) {
+    if (!inBay(px, py) && spawnsDungeon(WORLD_SALT, px, py) && worldSpawnAt(game().maps, px, py)) out.push([px, py]);
+  }
+  return out;
+}
+
+test('made dungeons: the server\'s spawn past the Bay is the page\'s clone, dressed off the continent the page traces, and the server builds it', { skip }, async () => {
+  assert.equal(worldSpawnAt(game().maps, 1344, -393), null, 'no continent installed, no spawn past the Bay');
+  // the level source waits for the continent before it builds such a room
+  const asked = 'dungeon:m1200465300.s';
+  assert.equal((await createLevelSource(ARENA2, undefined, { reach: 'all', loaded: game() })(asked))?.roomKey, asked, 'the level source builds it');
+  assert.equal(await tamrielReady(game()), true, 'the continent stands from the game\'s files');
+  assert.deepEqual(tamrielFit(), { ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 }, 'the Bay fitted where the page fits it on the freeware\'s picture');
+  assert.ok(tamrielTrace() && reliefStands(), 'the picture\'s trace installed, its relief on it');
+  // the page's maps, composed as its world host composes them
+  const page = composeMaps(judgePlaceFiles(ARENA2).maps);
+  const { templates } = spawnIndexOf(game().maps);
+  const spawns = pastTheBaySpawns(40);
+  const regions = new Set();
+  for (const [px, py] of spawns) {
+    const ours = worldSpawnAt(game().maps, px, py);
+    const r = page.getRegionIndexAt(px, py);
+    const where = { regionIndex: r, regionName: REGION_NAMES[r], politic: page.getPoliticIndex(px, py), climate: getWorldClimateSettings(page.getClimateIndex(px, py)) };
+    const theirs = synthesizeDungeonLocation(pickTemplate(templates, WORLD_SALT, px, py), { salt: WORLD_SALT, px, py, where, elite: isEliteSpawn(WORLD_SALT, px, py) });
+    assert.deepEqual(ours, theirs, `${px},${py}`);
+    assert.equal(ours.mapTableData.mapId, spawnedMapId(WORLD_SALT, px, py));
+    assert.ok(ours.regionIndex >= 62, `${ours.name} in a province's region: ${ours.regionIndex}`);
+    regions.add(ours.regionIndex);
+    // the room its page enters is the server's at the beta's reach; each room the relay leaves to it, it builds
+    const entered = keyOf(ours);
+    assert.ok(gsRunsLayout(REACH.all, entered), `${entered} is the server's`);
+    for (const [reach, env] of Object.entries(REACH)) {
+      for (const key of new Set([entered, keyOf(ours, { online: true, whole: true })])) {
+        if (gsRunsLayout(env, key)) assert.equal(dungeonLevel(game(), key, undefined, { reach })?.roomKey, key, `${key} at reach ${reach}`);
+      }
+    }
+  }
+  const elites = spawns.filter(([px, py]) => isEliteSpawn(WORLD_SALT, px, py)).length;
+  assert.ok(spawns.length === 40 && regions.size >= 3 && elites > 0, `a sample across the provinces, Elite ones among them: ${[...regions]}, ${elites}`);
+});
+
+test('made dungeons: past the Bay the server stands no spawn where its page stands none: the sea, past the Veil, the open zone, a Bay pixel', { skip }, async () => {
+  await tamrielReady(game());
+  const asked = (px, py) => madeDungeonOf({ maps: game().maps }, worldLaneMapId(SPAWN_WORLD_LANE, px, py));
+  // each pixel of a sweep the roll stands a spawn on is built unless its page refuses it
+  const page = composeMaps(judgePlaceFiles(ARENA2).maps);
+  const zone = cyrodiilMask();
+  const seen = { sea: 0, zone: 0, built: 0 };
+  for (let py = -800; py < 1500; py += 23) for (let px = -1200; px < 3500; px += 29) {
+    if (inBay(px, py) || inEther(px, py) || !spawnsDungeon(WORLD_SALT, px, py)) continue;
+    const sea = page.getClimateIndex(px, py) === CLIMATES.Ocean, inZone = !!zone && wildInside(zone, px, py);
+    assert.equal(!!asked(px, py), !sea && !inZone, `${px},${py}: sea ${sea}, zone ${inZone}`);
+    if (sea) seen.sea++; else if (inZone) seen.zone++; else seen.built++;
+  }
+  assert.ok(seen.sea > 0 && seen.zone > 0 && seen.built > 0, JSON.stringify(seen));
+  // an isle's land past the Veil the roll stands a spawn on, and land past the Bay it stands none on
+  const view = pastTheBayMaps(game().maps);
+  const land = (x, y) => view.getClimateIndex(x, y) !== CLIMATES.Ocean;
+  let isle = null, bare = null;
+  for (let y = ETHER_BOX.y0; y < ETHER_BOX.y1 && !isle; y += 7) for (let x = ETHER_BOX.x0; x < ETHER_BOX.x1 && !isle; x += 7) if (spawnsDungeon(WORLD_SALT, x, y) && land(x, y)) isle = [x, y];
+  for (let x = 1300; x < 1400 && !bare; x++) if (!spawnsDungeon(WORLD_SALT, x, -393) && land(x, -393) && !(zone && wildInside(zone, x, -393))) bare = [x, -393];
+  assert.ok(isle && bare, 'the sweep finds both');
+  assert.equal(worldSpawnAt(game().maps, isle[0], isle[1]), null, `past the Veil: ${isle}`);
+  assert.equal(worldSpawnAt(game().maps, bare[0], bare[1]), null, `where the roll stands none: ${bare}`);
+  assert.equal(madeDungeonOf({ maps: game().maps }, worldLaneMapId(SPAWN_WORLD_LANE, 193, 60)), null, 'a Bay pixel in the world\'s lane');
 });

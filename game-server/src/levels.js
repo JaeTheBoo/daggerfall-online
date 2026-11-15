@@ -25,7 +25,8 @@ import { Collider } from '../../src/player/collider.js';
 import { interiorLevel } from './interiors.js';
 import { loadPlace, PLACES_DIR } from './places.js';
 import { searchableKind, searchLockValue } from '../../src/systems/searchables.js';
-import { madeDungeonOf } from './madeDungeons.js';
+import { madeDungeonOf, pastTheBayRoom } from './madeDungeons.js';
+import { tamrielReady } from './serverTamriel.js';
 
 /** A block's water level that means no water. */
 const DRY = 10000;
@@ -208,6 +209,8 @@ export function createLevelSource(arena2, root = new URL('../../', import.meta.u
     // a building's room holds the foes its pages ask for where the reach holds indoors
     if (!dungeon) return interiorLevel(files, roomKey, root, undefined, { foes: gsReaches(reach, 'indoors') });
     getModel ??= modelReader(files.arch);
+    // a dungeon the port made past the Bay is dressed off the continent, which this thread installs first
+    if (pastTheBayRoom(roomKey)) return tamrielReady(files).then(() => dungeonLevel(files, roomKey, getModel, { reach }));
     return dungeonLevel(files, roomKey, getModel, { reach });
   };
 }

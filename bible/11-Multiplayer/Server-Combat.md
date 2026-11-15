@@ -43,6 +43,14 @@ dressed as where it stands (`synthesizeDungeonLocation`). A curated block it lay
 on the world-data door (`installCuratedBlocks`), once a thread. The server reads no ground, so it builds a spawn
 wherever the roll stands one and no location stands.
 
+**A spawn past the Bay.** A spawn the world stands past the Bay has its id in the world's spawn lane, over the
+world pixel's key. Its page dresses it off the continent it traces at boot, so the server installs the same one for
+its thread first (`game-server/src/serverTamriel.js`): the game's picture of Tamriel traced by the page's own
+`preloadTamrielTrace`, and the Bay fitted on it by `fitBayToPicture`. The level source waits for it before it builds
+such a room. `worldSpawnAt` reads the pixel's region, politic and climate through the maps composed as the page
+composes them, then clones the same template. It refuses a pixel at sea, past the Veil or in the open zone, where
+its page stands no spawn. A folder without the picture builds no spawn past the Bay.
+
 **A capital's castle.** A capital's centre holds its castle: a Bay palace's halls under the port's own names
 (`src/world/capitalCastles.js`). The server builds it under the capital's id with the page's own halls, a castle's
 dungeon type, its province's region and `capital`, which keeps it whole (`capitalCastleAt`). The halls' copies go
@@ -367,7 +375,7 @@ hostility, the room's level, its own gender and its marks. One sweep starts at m
 a room cleared at once comes back over a few seconds.
 
 `respawnMs` is `dungeonRespawnMsAt` of the room's location, the time a client host gives the same dungeon. The
-server's rooms are MAPS.BSA dungeons, the Bay's spawns and the capitals' castles, never the zone's, so it is a
+server's rooms are MAPS.BSA dungeons, the world's spawns and the capitals' castles, never the zone's, so it is a
 regular or an elite dungeon's time. The clock is the tick's. A room built again from its keep (Loot) puts each kept death on its own tick's clock at its first tick.
 
 The new foe has no killer, no trail and no record sent, so the next frame says its index is alive. A client
@@ -1993,12 +2001,13 @@ dungeon, `.m` for medium, `.s` for small. The draw is the client's own (`src/wor
 `PORT_LANES`, and it is not in `PORT_DUNGEON_IDS`, which holds the arena's undercroft.
 
 Two kinds of dungeon the port makes are the server's too (`src/net/madeDungeonIds.js`). A Bay spawn's id is the
-spawns' lane over a Bay pixel's id. Its room with a curated block's tag (`.c<n>`) is its drawn build, the server's
+spawns' lane over a Bay pixel's id. A spawn past the Bay's is in the world's spawn lane, with the bit no Bay pixel's
+id carries (`isSpawnWorldId`). Its room with a curated block's tag (`.c<n>`) is its drawn build, the server's
 at any size tag. Its room without that tag is its whole build, which the server builds at the same size
 (`levels.js` `dungeonLevel`). A capital's castle is its centre's id, the capitals' lane, 0x80000 and the capital's
 ordinal. A castle is laid whole, so its one room has no tag, and a guild's instance of it is its whole room too.
 
-Every other room keeps its seat as before. That includes a building, the abyss, a sea vault, a place past the Bay
+Every other room keeps its seat as before. That includes a building, the abyss, a sea vault, a lair past the Bay
 and the undercroft. It also includes the whole room of a dungeon drawn smaller, where a lapsed
 instance or a guest's quest place stands, as the server never builds it. A dungeon too small to shrink, or kept
 whole by a guard, is built whole under a smaller draw, and the relay cannot tell it from those. Of MAPS.BSA's
@@ -2404,9 +2413,11 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - `test/server/gameserver_madedungeons.test.js` - a Bay spawn's id and its lane; the server's spawn as the page's
   clone; no MAPS.BSA id that names a spawn; an Elite spawn's three foes at each record; a sample of spawns, where
   each room the relay leaves to the server, at either reach, is one it builds; a castle's id and its one room; the
-  server's castle as the page's clone, built for every capital at either reach.
-- `test/tooling/playtour_made.test.js` - a fighter and a mage in an Elite spawn and in Solitude's castle: the
-  server's blows, grants and skill uses, a told number and a take asked twice.
+  server's castle as the page's clone, its halls' court the page's copy, built for every capital at either reach; a
+  spawn past the Bay's id and its lane; the continent installed and the Bay's fit; the server's spawn past the Bay as
+  the page's clone over the page's maps, built at either reach; the sea, past the Veil and the open zone refused.
+- `test/tooling/playtour_made.test.js` - a fighter and a mage in an Elite spawn, in a spawn past the Bay and in
+  Solitude's castle: the server's blows, grants and skill uses, a told number and a take asked twice.
 - `test/server/gameserver_mixedroom.test.js` - the relay with the switch off and on: the seat, the frame, the blow,
   the memory and the rooms that keep their seat; the rooms' keys; a walk of MAPS.BSA, where each room the relay
   leaves to the server is the one it builds; the address; the session's `gsAt`; the shadow host on the relay's
@@ -2712,10 +2723,10 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - **A search's find.** A `srch:` container stays with the relay's seat, as the server runs no search.
 - **A Vampiric heal.** A Vampiric champion on the server heals by half of the roll before its scale. Its
   client's copy heals by half of the scaled blow, but the server's health is the one streamed.
-- **A Super dungeon.** The server builds a MAPS.BSA dungeon's roster and a Bay spawn's, Elite ones among them, but
+- **A Super dungeon.** The server builds a MAPS.BSA dungeon's roster and a spawn's, Elite ones among them, but
   never a Super one.
-- **The other dungeons the port makes.** Spawns past the Bay, lairs past the Bay, the abyss and the undercroft
-  keep their seat: the server cannot build them yet. Their fights, loot and skill uses are
+- **The other dungeons the port makes.** Lairs past the Bay, the abyss and the undercroft keep their seat: the
+  server cannot build them yet. Their fights, loot and skill uses are
   their page's word. Sea vaults and isle ruins are the open zone's.
 - **A heal the server cannot see.** A power's heal past what the record gives, a companion's heal and a healer
   with no game server are not told to the server. Nor is an item's heal the cast bank refuses (`CAST_BANK`), such
@@ -2766,6 +2777,6 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - **The grant's id.** `grantUid` is a hash with no key, so anyone can work out a grant's id. It names a grant and
   proves nothing; the feed's signature is the proof.
 - **Past the Bay.** The server lays out the dungeons it finds by their MAPS.BSA map id, the Bay's own data
-  (`bayLocationOf`), the Bay's spawns and the capitals' castles (`madeDungeonOf`). Any other dungeon past the Bay
+  (`bayLocationOf`), the world's spawns and the capitals' castles (`madeDungeonOf`). Any other dungeon past the Bay
   gets foes once the server builds it. A building past the Bay has no walls on the server (A building past the
   Bay), so a foe in it can be struck through its page's wall.
