@@ -111,8 +111,8 @@ const caveHeight = (rng, tall) => Math.min(5.6, Math.max(FORGE.corridorH, tall +
 
 /**
  * The cells a room takes inside its rectangle, by its style's `shape`: 'rect' all of them; 'mixed' a rectangle or, two
- * times in five, an L (a corner quarter left rock); 'cave' a rough blob - its edge cells kept or left by chance, its
- * corners mostly left. A room cut in two by its own shape is joined as two pieces.
+ * times in five, an L (a corner quarter left rock); 'cave' a rough ellipse inside the rectangle. A room cut in two by
+ * its own shape is joined as two pieces.
  */
 function roomShape(rng, kind = 'rect', w, depth) {
   if (kind === 'cave') {
@@ -322,11 +322,11 @@ export function forgeBlockLayout({ seed, storeys = 1, openings = [], style = DEF
     }),
   );
   for (let level = 0; level + 1 < n; level++)
-    if (!placeStair(block, level, rng, kept)) block.error = `no stair from storey ${level}`;
+    if (!placeStair(block, level, rng, kept)) block.error = `no-stair:${level}`;
   for (let level = 0; level < n; level++) carveRooms(block, level, rng, style);
   for (const opening of openings) {
     if (opening.storey >= block.storeys) {
-      block.error = `an opening on storey ${opening.storey} of ${block.storeys}`;
+      block.error = `opening-storey:${opening.storey}/${block.storeys}`;
       continue;
     }
     const [x, z] = openingCell(opening.side, opening.cell);
@@ -387,17 +387,18 @@ export function forgeComponents(block) {
   return { comp, count: roots.size };
 }
 
-/** What is wrong with a block's layout, or null: every room, landing and opening one walk apart. */
+/** What is wrong with a block's layout, as a short code (for the tests and the lab), or null: every room, landing
+ *  and opening one walk apart. */
 export function forgeLayoutError(block) {
   if (block.error) return block.error;
   const { comp, count } = forgeComponents(block);
-  if (count !== 1) return `${count} parts that no walk joins`;
+  if (count !== 1) return `apart:${count}`;
   for (const area of block.rooms) {
     const cell = roomCell(block, area);
-    if (!cell || comp[area.storey * CELLS * CELLS + at(...cell)] < 0) return `room ${area.id} is rock`;
+    if (!cell || comp[area.storey * CELLS * CELLS + at(...cell)] < 0) return `room-rock:${area.id}`;
   }
   for (const opening of block.openings)
     if (comp[opening.storey * CELLS * CELLS + at(...openingCell(opening.side, opening.cell))] < 0)
-      return 'an opening onto rock';
+      return 'opening-rock';
   return null;
 }
