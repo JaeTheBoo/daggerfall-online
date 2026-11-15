@@ -714,8 +714,10 @@
  },
  "attack_sword": {
   "e61effc2884e": [
+   "casual_cloak_short_plated",
    "dagger_steel",
-   "sheath_dagger_daedric_l"
+   "sheath_dagger_daedric_l",
+   "straps"
   ],
   "fbd776ce262a": [
    "anticlere_surcoat",
@@ -754,7 +756,6 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
@@ -1042,7 +1043,6 @@
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
-   "straps",
    "straps_cross",
    "straps_disc",
    "sword",
@@ -1165,7 +1165,6 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
@@ -1465,7 +1464,6 @@
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
-   "straps",
    "straps_cross",
    "straps_disc",
    "sword",
@@ -1509,14 +1507,18 @@
    "wrap_plated"
   ],
   "a5001c3ffbd0": [
+   "casual_cloak_short_plated",
    "dagger_steel",
-   "shield_buckler_daedric"
+   "shield_buckler_daedric",
+   "straps"
   ]
  },
  "bow": {
   "4b0e95192224": [
+   "casual_cloak_short_plated",
    "sheath_dagger_daedric_l",
-   "slung_shield_buckler_mithril"
+   "slung_shield_buckler_mithril",
+   "straps"
   ],
   "5ed550f99b77": [
    "anticlere_surcoat",
@@ -1576,7 +1578,6 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
@@ -1870,7 +1871,6 @@
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
-   "straps",
    "straps_cross",
    "straps_disc",
    "tall_boots",
@@ -1904,7 +1904,9 @@
  },
  "braceready": {
   "45b69af8335c": [
-   "sheath_dagger_daedric_l"
+   "casual_cloak_short_plated",
+   "sheath_dagger_daedric_l",
+   "straps"
   ],
   "f58e4a2583ed": [
    "anticlere_surcoat",
@@ -1943,7 +1945,6 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
@@ -2198,7 +2199,6 @@
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
-   "straps",
    "straps_cross",
    "straps_disc",
    "tall_boots",
@@ -8614,7 +8614,10 @@
   ]
  },
  "gunreload": {
-  "20c6b6b4d6f8": [],
+  "20c6b6b4d6f8": [
+   "casual_cloak_short_plated",
+   "straps"
+  ],
   "6c15aa280ea9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -8652,7 +8655,6 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
@@ -8878,7 +8880,6 @@
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
-   "straps",
    "straps_cross",
    "straps_disc",
    "tall_boots",
@@ -8950,7 +8951,6 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
@@ -9295,7 +9295,6 @@
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
-   "straps",
    "straps_cross",
    "straps_disc",
    "tall_boots",
@@ -9329,9 +9328,11 @@
    "wrap_plated"
   ],
   "f60ba0107871": [
+   "casual_cloak_short_plated",
    "sheath_bow_short_orcish",
    "sheath_dagger_adamantium",
-   "slung_shield_buckler_mithril"
+   "slung_shield_buckler_mithril",
+   "straps"
   ]
  },
  "gunshot": {
@@ -9372,7 +9373,6 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
@@ -9598,7 +9598,6 @@
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
-   "straps",
    "straps_cross",
    "straps_disc",
    "tall_boots",
@@ -9631,7 +9630,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "72d1b26b5cd3": []
+  "72d1b26b5cd3": [
+   "casual_cloak_short_plated",
+   "straps"
+  ]
  },
  "gunwalk": {
   "52383aa33faf": [
@@ -15722,9 +15724,11 @@
  },
  "parry": {
   "2de141161334": [
+   "casual_cloak_short_plated",
    "dagger_steel",
    "sheath_dagger_daedric_l",
-   "staff_mithril"
+   "staff_mithril",
+   "straps"
   ],
   "ced8e4b3d297": [
    "anticlere_surcoat",
@@ -15774,7 +15778,6 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
@@ -16077,7 +16080,6 @@
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
-   "straps",
    "straps_cross",
    "straps_disc",
    "sword",
@@ -16134,7 +16136,10 @@
   ]
  },
  "parry_bow": {
-  "b3c4e9347098": [],
+  "b3c4e9347098": [
+   "casual_cloak_short_plated",
+   "straps"
+  ],
   "e4f9708fad49": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16192,7 +16197,6 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
@@ -16425,7 +16429,6 @@
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
-   "straps",
    "straps_cross",
    "straps_disc",
    "tall_boots",
@@ -16459,8 +16462,10 @@
  },
  "pistolready": {
   "1d545656b352": [
+   "casual_cloak_short_plated",
    "sheath_dagger_daedric_l",
-   "slung_shield_buckler_mithril"
+   "slung_shield_buckler_mithril",
+   "straps"
   ],
   "d7c339c87dec": [
    "anticlere_surcoat",
@@ -16499,7 +16504,6 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
@@ -16801,7 +16805,6 @@
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
-   "straps",
    "straps_cross",
    "straps_disc",
    "tall_boots",
