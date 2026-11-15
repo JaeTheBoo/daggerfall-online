@@ -138,8 +138,8 @@
   {
     "name": "QUEST-MARKER-ADDRESS-x-only",
     "file": "src/systems/quest/sceneMount.js",
-    "old": "  && Math.round((block?.originX ?? NaN) / RDB_SIDE) === at.dungeonX && Math.round((block?.originZ ?? NaN) / RDB_SIDE) === at.dungeonZ;",
-    "new": "  && Math.round((block?.originX ?? NaN) / RDB_SIDE) === at.dungeonX;",
+    "old": "  Math.round((block?.originX ?? NaN) / RDB_SIDE) === at.dungeonX &&\n  Math.round((block?.originZ ?? NaN) / RDB_SIDE) === at.dungeonZ;",
+    "new": "  Math.round((block?.originX ?? NaN) / RDB_SIDE) === at.dungeonX;",
     "tests": [
       "test/systems/quest/fb1003b_totem.test.js"
     ]

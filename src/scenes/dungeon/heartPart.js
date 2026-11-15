@@ -36,31 +36,31 @@ export function heartPart(engine) {
     chest = null,
     asked = false,
     dead = false;
-  const findGuardian = () => (guardian ??= api.foes.find((f) => f?.src?.heartGuardian) ?? null);
+  const findGuardian = () => (guardian ??= api.foes.find((foe) => foe?.src?.heartGuardian) ?? null);
   const down = () => !!findGuardian()?.dead;
 
   /** The cache beside the guardian's marker, on the first bearing with a body's width of open floor. */
   function standCache() {
     if (asked || !deps?.getGpuMesh) return;
-    const g = findGuardian();
-    if (!g?.src) return;
+    const guard = findGuardian();
+    if (!guard?.src) return;
     asked = true;
     const collider = api.collider;
     const clear = (at, [dx, dz]) => {
-      const from = [g.src.x, g.src.y + 0.9, g.src.z];
+      const from = [guard.src.x, guard.src.y + 0.9, guard.src.z];
       const reach = Math.hypot(at[0] - from[0], at[2] - from[2]) + 0.6;
       return !(collider?.raycast?.(from, [dx, 0, dz], reach) < reach);
     };
-    const spot = heartCacheSpot(g.src, clear);
+    const spot = heartCacheSpot(guard.src, clear);
     void Promise.resolve(deps.getGpuMesh(DELVE_CHEST_MODEL))
       .then((gpu) => {
         const cpu = deps.cpuModels?.get?.(DELVE_CHEST_MODEL);
         if (dead || !gpu || !cpu || !spot) return;
-        const m = chestMatrix(spot.at, spot.yaw, cpu.positions);
-        const entry = { gpu, object: { matrix: m } };
+        const pose = chestMatrix(spot.at, spot.yaw, cpu.positions);
+        const entry = { gpu, object: { matrix: pose } };
         api.dynamicDraws?.push(entry);
-        collider?.addMesh?.(BUCKET, cpu.positions, cpu.indices, m);
-        chest = { entry, aabb: worldAabb(cpu.positions, m) };
+        collider?.addMesh?.(BUCKET, cpu.positions, cpu.indices, pose);
+        chest = { entry, aabb: worldAabb(cpu.positions, pose) };
       })
       .catch(() => {});
   }
@@ -103,8 +103,8 @@ export function heartPart(engine) {
         return 1;
       }
       if (items == null) {
-        const lv = level();
-        items = rollVault(rollPile ?? (() => []), lv, vaultSource(location?.mapTableData?.dungeonType, location?.elite === true, lv));
+        const atLevel = level();
+        items = rollVault(rollPile ?? (() => []), atLevel, vaultSource(location?.mapTableData?.dungeonType, location?.elite === true, atLevel));
       }
       if (items.length) {
         api.openLootList?.(items);

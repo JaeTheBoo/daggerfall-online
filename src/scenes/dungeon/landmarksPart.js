@@ -17,12 +17,12 @@ export function landmarksPart(engine) {
     name: 'landmarks',
     frame(dt, feet) {
       if (!feet || !on()) return;
-      const bi = blockAt(blocks, feet[0], feet[2]);
-      if (bi === at) return;
-      at = bi;
-      if (bi < 0 || !names[bi] || told.has(bi)) return;
-      told.add(bi);
-      engine.ctx.hud?.add?.(landmarkLine(names[bi]));
+      const blockIndex = blockAt(blocks, feet[0], feet[2]);
+      if (blockIndex === at) return;
+      at = blockIndex;
+      if (blockIndex < 0 || !names[blockIndex] || told.has(blockIndex)) return;
+      told.add(blockIndex);
+      engine.ctx.hud?.add?.(landmarkLine(names[blockIndex]));
     },
     /** The name of the block a point stands over, or null. */
     nameAt: (x, z) => names[blockAt(blocks, x, z)] ?? null,

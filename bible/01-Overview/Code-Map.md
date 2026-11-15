@@ -257,6 +257,7 @@ wiring in `src/scenes/`. A feature with one or two modules in a layer keeps them
 | `src/scenes/comeSailAway/` | Come Sail Away's boats (`03-World/Come-Sail-Away.md`) - the hosts' wiring. |
 | `src/scenes/decor/` | Decorating a home in the hosts: the base, the room, the tool. |
 | `src/scenes/delve/` | DELVE II, the dungeons' encounters (`03-World/Delve-II.md`) - the host the dungeon context wires: the plan, the seven kinds' foes, plates, carried pieces and breakable crystals, their props and marks, and the vault; the bench's own places and the curated blocks' lab (`delveBench.js`, `delveLab.js`). |
+| `src/scenes/dungeon/` | The dungeon engine (`03-World/Dungeons.md`): the engine the dungeon context builds, its parts (traps, landmarks, moods, dressing, the heart, the director, the last fire) and their registry. |
 | `src/scenes/deepWater/` | Deep Waters in the hosts: the host, swimming, the player, the fish, encounters, decor and loot. |
 | `src/scenes/eliteGates/` | The Elite Breach (`11-Multiplayer/Elite-Gates.md`, `Elite-Gates-Look.md`, `Elite-Gates-Ascent.md`) - the hosts' wiring: the client, the call and the arch, the fight, the spans, the circle's host and its swap, the look drawn. |
 | `src/scenes/gate/` | The Oblivion Gate, the world boss on the shared clock (`11-Multiplayer/World-Bosses.md`) - the hosts' wiring. |
@@ -282,7 +283,7 @@ wiring in `src/scenes/`. A feature with one or two modules in a layer keeps them
 | `src/systems/delve/` | DELVE II, the dungeons' encounters (`03-World/Delve-II.md`): their words and the vault's roll. |
 | `src/systems/deepWater/` | Deep Waters' law: the swimmer, the fish as items and as rows. |
 | `src/systems/dragon/` | The Dwarven Dragon (`11-Multiplayer/Dwarven-Dragon.md`) - where it comes down, its words, the tamed mount, and a journey flown. |
-| `src/systems/dungeon/` | A dungeon's state: its respawn, tier, echo and sense. |
+| `src/systems/dungeon/` | A dungeon's state: its respawn, tier, echo and sense, and the laws of the dungeon engine's parts (`03-World/Dungeons.md`). |
 | `src/systems/dynamicSkies/` | The Dynamic Skies mod - the law. |
 | `src/systems/eliteGates/` | The Elite Breach's law on this screen (`11-Multiplayer/Elite-Gates.md`, `Elite-Gates-Look.md`, `Elite-Gates-Ascent.md`): the Weir Key and its find, the Spire's kit and Vestiges, the lords' arms, the spoils, the score and its mix and echo. |
 | `src/systems/enemyExpansion/` | Daggerfall Enemy Expansion (Kamer & Kab), the mod's own (`04-Characters/Enemy-Expansion.md`): its CSV reading, its tables and art index as generated text, the tables read as BestiaryMod reads them, its pictures on the texture door, its encounter tables as it picks them, its equipment as its copy of RRI's class arm reads a class (`dexEquipment.js`), and its install - the fifty enemies on DFU's custom-enemy doors. |
@@ -406,6 +407,7 @@ wiring in `src/scenes/`. A feature with one or two modules in a layer keeps them
 | `src/world/city/` | A city's gates, lights and navigation - its models and assembly. |
 | `src/world/deepWater/` | Deep Waters in the world: the sea floor and its bathymetry, the surface, swimming, the look and the bake. |
 | `src/world/dungeon/` | A dungeon's build: its layout, lights, textures, fires, encounter sites, curated blocks (DELVE II's, `curated*.js` - their records in `src/assets/delve/`), label and end. |
+| `src/world/dungeon/plan/` | A dungeon's plan and print, its canonical JSON and SHA-256, and the seed lanes its new draws use (`03-World/Dungeons.md`). |
 | `src/world/eliteGates/` | The Elite Breach in the world (`11-Multiplayer/Elite-Gates.md`, `Elite-Gates-Look.md`, `Elite-Gates-Ascent.md`): the halls, the ground, the ruin, the vista and the underside, the platforms, the rooms, the kit and its art, the air and the lamps - its models and assembly. |
 | `src/world/gate/` | The Oblivion Gate in the world: the arena, the art, the boss, the model, the clearance and the spew. |
 | `src/world/interior/` | Interiors: layout, lights, glass - its models and assembly. |

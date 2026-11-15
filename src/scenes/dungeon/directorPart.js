@@ -41,26 +41,26 @@ export function directorPart(engine) {
   const seen = new WeakMap(); // foe -> { health, dead, detected }
   const heard = []; // [x, y, z, t] recent noises
 
-  const typeOf = (f) => f.retypedTo ?? f.mobileType ?? f.src?.mobileType;
-  const groupOf = (f) => enemyEntityGroup(enemyCareerIndex(typeOf(f)));
+  const typeOf = (mob) => mob.retypedTo ?? mob.mobileType ?? mob.src?.mobileType;
+  const groupOf = (mob) => enemyEntityGroup(enemyCareerIndex(typeOf(mob)));
   /** A foe this part may move: alive, its motor this machine's, of the layout or the room, and nobody else's walk. */
-  const mine = (f) =>
-    !!f?.ai && !f.dead && !api.isPuppetFoe?.(f) && !f.src?.allied && f.src?.reaction !== 'passive' && !f.questBehaviour && !f._delve
-    && !f.entity?.revenant && f.src?.arenaChained == null && !f.src?.heartGuardian;
+  const mine = (mob) =>
+    !!mob?.ai && !mob.dead && !api.isPuppetFoe?.(mob) && !mob.src?.allied && mob.src?.reaction !== 'passive' && !mob.questBehaviour && !mob._delve
+    && !mob.entity?.revenant && mob.src?.arenaChained == null && !mob.src?.heartGuardian;
   /** Idle: hunting nothing, and no walk of anyone's under way. */
-  const idle = (f) => !f.ai.detected && !(f.ai.giveUpTimer > 0) && !f.ai.walkGoal;
-  const walk = (f, to, kind, pace, extra = {}) => {
-    f.ai.walkTo(to, { pace });
-    walks.set(f, { kind, t: clock, leg: 0, ...extra });
+  const idle = (mob) => !mob.ai.detected && !(mob.ai.giveUpTimer > 0) && !mob.ai.walkGoal;
+  const walk = (mob, to, kind, pace, extra = {}) => {
+    mob.ai.walkTo(to, { pace });
+    walks.set(mob, { kind, t: clock, leg: 0, ...extra });
   };
-  const end = (f) => {
-    if (walks.get(f) && f.ai?.walkGoal) f.ai.walkGoal = null;
-    walks.delete(f);
+  const end = (mob) => {
+    if (walks.get(mob) && mob.ai?.walkGoal) mob.ai.walkGoal = null;
+    walks.delete(mob);
   };
-  const sight = (f, feet) => {
-    const d = Math.hypot(f.ai.feet[0] - feet[0], f.ai.feet[2] - feet[2]);
-    if (d <= NEAR_M && Math.abs(f.ai.feet[1] - feet[1]) < 3 && openAir(f.ai.feet, feet)) return true;
-    return d <= MEETS_M && !!canSeeTarget(collider(), f.ai.feet, f.ai.yaw, f.ai.height, feet);
+  const sight = (mob, feet) => {
+    const apart = Math.hypot(mob.ai.feet[0] - feet[0], mob.ai.feet[2] - feet[2]);
+    if (apart <= NEAR_M && Math.abs(mob.ai.feet[1] - feet[1]) < 3 && openAir(mob.ai.feet, feet)) return true;
+    return apart <= MEETS_M && !!canSeeTarget(collider(), mob.ai.feet, mob.ai.yaw, mob.ai.height, feet);
   };
   const pathTo = () => {
     const chf = api.navMesh?.() ?? null;
@@ -68,28 +68,28 @@ export function directorPart(engine) {
   };
   const openAir = (a, b) => {
     const from = [a[0], a[1] + 1, a[2]];
-    const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
-    const len = Math.hypot(...d);
-    return !(len > 0) || !(collider()?.raycast?.(from, d.map((v) => v / len), len, { only: ['dungeon'] }) < len - 0.2);
+    const ray = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+    const len = Math.hypot(...ray);
+    return !(len > 0) || !(collider()?.raycast?.(from, ray.map((axis) => axis / len), len, { only: ['dungeon'] }) < len - 0.2);
   };
 
   /** A noise at `at`: the idle foes it reaches walk there to look. */
   function hear(at, by) {
-    if (heard.some((h) => clock - h[3] < NOISE_QUIET_S && Math.hypot(h[0] - at[0], h[1] - at[1], h[2] - at[2]) < 2)) return;
+    if (heard.some((noise) => clock - noise[3] < NOISE_QUIET_S && Math.hypot(noise[0] - at[0], noise[1] - at[1], noise[2] - at[2]) < 2)) return;
     heard.push([at[0], at[1], at[2], clock]);
     if (heard.length > 16) heard.shift();
     const reach = { pathTo: pathTo(), openAir };
-    for (const g of api.foes) {
-      if (g === by || !mine(g) || !idle(g)) continue;
-      if (noiseReaches(at, g.ai.feet, reach)) walk(g, at, 'wake', 1);
+    for (const other of api.foes) {
+      if (other === by || !mine(other) || !idle(other)) continue;
+      if (noiseReaches(at, other.ai.feet, reach)) walk(other, at, 'wake', 1);
     }
   }
   /** A foe has seen the player: its kin near by come to it. */
-  function rally(f) {
-    const group = groupOf(f);
-    for (const g of api.foes) {
-      if (g === f || !mine(g) || !idle(g) || groupOf(g) !== group) continue;
-      if (Math.hypot(g.ai.feet[0] - f.ai.feet[0], g.ai.feet[2] - f.ai.feet[2]) <= KIN_M) walk(g, f.ai.feet, 'wake', 1);
+  function rally(mob) {
+    const group = groupOf(mob);
+    for (const other of api.foes) {
+      if (other === mob || !mine(other) || !idle(other) || groupOf(other) !== group) continue;
+      if (Math.hypot(other.ai.feet[0] - mob.ai.feet[0], other.ai.feet[2] - mob.ai.feet[2]) <= KIN_M) walk(other, mob.ai.feet, 'wake', 1);
     }
   }
 
@@ -99,67 +99,67 @@ export function directorPart(engine) {
       if (!feet) return;
       lastFeet = feet;
       if (!on() || !runsFoes()) {
-        for (const f of [...walks.keys()]) end(f);
+        for (const mob of [...walks.keys()]) end(mob);
         return;
       }
       clock += dt || 0;
-      routes ??= patrolRoutes(engine.plan, api.foes.map((f) => f?.src ?? null), blocks);
+      routes ??= patrolRoutes(engine.plan, api.foes.map((mob) => mob?.src ?? null), blocks);
       // what happened since the last frame: a blow, a death, a foe that saw the player
       const noises = [];
-      for (const f of api.foes) {
-        if (!f?.entity) continue;
-        const was = seen.get(f);
-        const now = { health: f.entity.health, dead: !!f.dead, detected: !!f.ai?.detected };
-        seen.set(f, now);
-        if (!was || !f.ai) continue;
+      for (const mob of api.foes) {
+        if (!mob?.entity) continue;
+        const was = seen.get(mob);
+        const now = { health: mob.entity.health, dead: !!mob.dead, detected: !!mob.ai?.detected };
+        seen.set(mob, now);
+        if (!was || !mob.ai) continue;
         if (now.health < was.health || (now.dead && !was.dead)) {
-          if (walks.has(f)) end(f);
-          noises.push([f, f.ai.feet]);
-        } else if (now.detected && !was.detected && mine(f)) {
-          noises.push([f, f.ai.feet]);
-          rally(f);
+          if (walks.has(mob)) end(mob);
+          noises.push([mob, mob.ai.feet]);
+        } else if (now.detected && !was.detected && mine(mob)) {
+          noises.push([mob, mob.ai.feet]);
+          rally(mob);
         }
       }
-      for (const [f, at] of noises.slice(0, NOISES_MAX)) hear(at, f);
+      for (const [mob, at] of noises.slice(0, NOISES_MAX)) hear(at, mob);
       // the walks under way: ended on arrival, on sight of the player, or when gone on too long
-      for (const [f, w] of [...walks]) {
-        if (!mine(f)) {
-          walks.delete(f);
+      for (const [mob, w] of [...walks]) {
+        if (!mine(mob)) {
+          walks.delete(mob);
           continue;
         }
-        if (sight(f, feet)) {
-          end(f);
+        if (sight(mob, feet)) {
+          end(mob);
           continue;
         }
-        if (!f.ai.walkGoal) {
-          if (w.kind === 'patrol' && f.ai.walkArrived) {
+        if (!mob.ai.walkGoal) {
+          if (w.kind === 'patrol' && mob.ai.walkArrived) {
             w.leg = (w.leg + 1) % w.route.length;
-            f.ai.walkTo(w.route[w.leg], { pace: PATROL_PACE });
+            mob.ai.walkTo(w.route[w.leg], { pace: PATROL_PACE });
             w.t = clock;
-          } else walks.delete(f);
+          } else walks.delete(mob);
           continue;
         }
-        if (w.kind === 'wake' && clock - w.t > WAKE_WALK_S) end(f);
+        if (w.kind === 'wake' && clock - w.t > WAKE_WALK_S) end(mob);
       }
       // the rounds: a patrol near the player that is idle sets out
       for (const { foe, route } of routes) {
-        const f = api.foes[foe];
-        if (!mine(f) || walks.has(f) || !idle(f)) continue;
-        const at = f.ai.feet;
+        const mob = api.foes[foe];
+        if (!mine(mob) || walks.has(mob) || !idle(mob)) continue;
+        const at = mob.ai.feet;
         if (Math.hypot(at[0] - feet[0], at[2] - feet[2]) > PATROL_AWAKE_M || Math.abs(at[1] - feet[1]) > 8) continue;
-        walk(f, route[1], 'patrol', PATROL_PACE, { route, leg: 1 });
+        walk(mob, route[1], 'patrol', PATROL_PACE, { route, leg: 1 });
       }
     },
     /** Does a player hold this due foe's respawn? This machine's own player, and the room's others where it hears them. */
-    respawnHeld(f) {
-      if (!on() || !f?.src) return false;
-      const players = [lastFeet, ...(engine.ctx.peers?.() ?? []).map((q) => q?.feet)].filter((p) => Array.isArray(p) && p.length === 3);
-      return respawnWatched([f.src.x, f.src.y, f.src.z], players, blocks, (a, b) => openAir([a[0], a[1] - 1, a[2]], b));
+    respawnHeld(mob) {
+      if (!on() || !mob?.src) return false;
+      const players = [lastFeet, ...(engine.ctx.peers?.() ?? []).map((peer) => peer?.feet)].filter((feetAt) => Array.isArray(feetAt) && feetAt.length === 3);
+      return respawnWatched([mob.src.x, mob.src.y, mob.src.z], players, blocks, (a, b) => openAir([a[0], a[1] - 1, a[2]], b));
     },
     /** For a test: the walks under way and the rounds. */
-    state: () => ({ walks: [...walks].map(([f, w]) => [api.foes.indexOf(f), w.kind]), routes }),
+    state: () => ({ walks: [...walks].map(([mob, w]) => [api.foes.indexOf(mob), w.kind]), routes }),
     destroy() {
-      for (const f of [...walks.keys()]) end(f);
+      for (const mob of [...walks.keys()]) end(mob);
     },
   };
 }

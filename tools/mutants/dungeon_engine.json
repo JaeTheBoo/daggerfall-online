@@ -20,8 +20,8 @@
   {
     "name": "ENGINE-torn-down-first-first",
     "file": "src/scenes/dungeon/dungeonEngine.js",
-    "old": "      for (const p of live.splice(0).reverse()) p.destroy?.();",
-    "new": "      for (const p of live.splice(0)) p.destroy?.();",
+    "old": "      for (const piece of live.splice(0).reverse()) piece.destroy?.();",
+    "new": "      for (const piece of live.splice(0)) piece.destroy?.();",
     "tests": [
       "test/scenes/dungeon/engine.test.js"
     ]

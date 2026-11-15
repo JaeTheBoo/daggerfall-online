@@ -212,7 +212,7 @@ test('fair traps: the Features row, the Settings place, the engine runs the part
   const f = FEATURES.find((x) => x.id === 'dungeon-traps');
   assert.deepEqual(f.kinds, ['enhanced']);
   assert.deepEqual({ ...f.control }, { store: 'prefs', key: TRAP_PREF, initial: true, online: true });
-  assert.match(rd('src/ui/settings/settingsMap.js'), /'feat:dungeon-way-out', 'feat:dungeon-traps'/);
+  assert.match(rd('src/ui/settings/settingsMap.js'), /'feat:dungeon-way-out',\s*'feat:dungeon-traps'/);
   assert.match(rd('src/scenes/dungeon/dungeonParts.js'), /DUNGEON_ENGINE_PARTS = Object\.freeze\(\[[^\]]*\btrapsPart\b/);
   for (const h of ['src/scenes/worldModes.js', 'src/scenes/dungeon.js']) assert.match(rd(h), /key\.startsWith\('aurum:'\) \|\| key\.startsWith\('engine:'\)/, h);
   const dc = rd('src/scenes/dungeonContext.js');

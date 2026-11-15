@@ -132,7 +132,7 @@ test('no mood for a palace, a made level or the arena; the Features row, and the
   const f = FEATURES.find((x) => x.id === 'dungeon-moods');
   assert.deepEqual({ ...f.control }, { store: 'prefs', key: MOOD_PREF, initial: true, online: 'player' });
   assert.match(rd('src/scenes/dungeon/dungeonParts.js'), /\bmoodsPart\b/);
-  assert.match(rd('src/scenes/worldModes.js'), /dungeonCtx\.flicker\.ranges, \(l\) => moodColor\(_dgColor, l\), DUNGEON_LIGHT_BLOCK_RANGE\);/);
+  assert.match(rd('src/scenes/worldModes.js'), /dungeonCtx\.flicker\.ranges, \(light\) => moodColor\(_dgColor, light\), DUNGEON_LIGHT_BLOCK_RANGE\);/);
   assert.match(rd('src/scenes/dungeonContext.js'), /get ambient\(\) \{ return dungeonEngine\.ambient\(ambientAt\(lastPlayerFeet\)\); \},/);
   assert.match(rd('src/scenes/dungeonContext.js'), /iilLightFlats\.push\(\{ x: p\[0\], y: cy, z: p\[2\], record \}\);/, 'a placed campfire\'s flat says what it is');
   assert.match(rd('src/scenes/dungeonBlocksHost.js'), /iilLightFlats\.push\(\{ x: f\.x \+ b\.originX, y: f\.y, z: f\.z \+ b\.originZ, record: f\.record \}\);/);

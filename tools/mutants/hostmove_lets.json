@@ -4,13 +4,17 @@
     "file": "tools/hostMove.mjs",
     "old": "    if (m.isLet && m.names.some((n) => exported.has(n)))",
     "new": "    if (m.isLet)",
-    "tests": ["test/tooling/hostmove.test.js"]
+    "tests": [
+      "test/tooling/hostmove.test.js"
+    ]
   },
   {
     "name": "HOSTMOVE-a-read-let-let-through",
     "file": "tools/hostMove.mjs",
     "old": "    if (m.isLet && m.names.some((n) => exported.has(n)))",
     "new": "    if (m.isLet && m.names.some((n) => exported.has(n) && false))",
-    "tests": ["test/tooling/hostmove.test.js"]
+    "tests": [
+      "test/tooling/hostmove.test.js"
+    ]
   }
 ]

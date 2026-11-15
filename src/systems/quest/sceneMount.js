@@ -291,8 +291,10 @@ export function sceneMarkerOf(blocks, markerID, at = null) {
 
 /** Does a laid block stand at a quest marker's block address? A block's origin is its address times its side. */
 const blockAddressIs = (block, at) =>
-  Number.isInteger(at?.dungeonX) && Number.isInteger(at?.dungeonZ)
-  && Math.round((block?.originX ?? NaN) / RDB_SIDE) === at.dungeonX && Math.round((block?.originZ ?? NaN) / RDB_SIDE) === at.dungeonZ;
+  Number.isInteger(at?.dungeonX) &&
+  Number.isInteger(at?.dungeonZ) &&
+  Math.round((block?.originX ?? NaN) / RDB_SIDE) === at.dungeonX &&
+  Math.round((block?.originZ ?? NaN) / RDB_SIDE) === at.dungeonZ;
 
 /** The scene marker's MOTION, which is all the parenting carries: the ActionSystem object the dungeon host registered
  *  for the acting marker (dungeonContext.js registers it under its block instance and object position, the chain's

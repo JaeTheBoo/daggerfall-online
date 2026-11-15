@@ -26,7 +26,8 @@ export const HEART_WITNESS_S = 10;
  */
 export function heartStands(location, blocks) {
   if (!location?.hasDungeon) return false;
-  if (isMainStoryDungeon(location.mapTableData?.mapId) || madeLevelOf(location) != null || isArenaFloor(location)) return false;
+  if (isMainStoryDungeon(location.mapTableData?.mapId) || madeLevelOf(location) != null || isArenaFloor(location))
+    return false;
   if (dungeonTier(location) === 'super') return false;
   return !isPalaceLayout(blocks);
 }
@@ -52,15 +53,16 @@ export function heartGuardianIndex(enemies, startMarker) {
 export function markHeartGuardian(enemies, startMarker, { allowed = true, eliteDungeon = false, key = '' } = {}) {
   const at = heartGuardianIndex(enemies, startMarker);
   if (at < 0) return -1;
-  const g = enemies[at];
-  g.heartGuardian = true;
+  const guard = enemies[at];
+  guard.heartGuardian = true;
   if (!allowed) return at;
-  if (!eliteDungeon) enemies.forEach((e, i) => {
-    if (i !== at && e?.eliteFoe) e.eliteFoe = false;
-  });
-  if (!g.eliteFoe) {
-    g.eliteFoe = true;
-    g.eliteSeed = eliteHash('heart-trait', key, at);
+  if (!eliteDungeon)
+    enemies.forEach((e, i) => {
+      if (i !== at && e?.eliteFoe) e.eliteFoe = false;
+    });
+  if (!guard.eliteFoe) {
+    guard.eliteFoe = true;
+    guard.eliteSeed = eliteHash('heart-trait', key, at);
   }
   return at;
 }
@@ -68,7 +70,12 @@ export function markHeartGuardian(enemies, startMarker, { allowed = true, eliteD
 /** The cache's spot: beside the guardian's marker, `offset` metres along the first of four bearings `clear` allows. */
 export function heartCacheSpot(guardian, clear = () => true, offset = HEART_CACHE_OFFSET_M) {
   if (!guardian) return null;
-  for (const [dx, dz] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) {
+  for (const [dx, dz] of [
+    [1, 0],
+    [0, 1],
+    [-1, 0],
+    [0, -1],
+  ]) {
     const at = [guardian.x + dx * offset, guardian.y, guardian.z + dz * offset];
     if (clear(at, [dx, dz])) return { at, yaw: Math.atan2(-dx, -dz) * (180 / Math.PI) };
   }

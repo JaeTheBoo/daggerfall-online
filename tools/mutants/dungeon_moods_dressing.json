@@ -20,8 +20,8 @@
   {
     "name": "MOOD-hue-changes-the-level",
     "file": "src/systems/dungeon/moodLaw.js",
-    "old": "  return y > 0 ? Float32Array.from(c, (v) => v / y) : Float32Array.of(1, 1, 1);",
-    "new": "  return Float32Array.from(c);",
+    "old": "  return y > 0 ? Float32Array.from(tint, (channel) => channel / y) : Float32Array.of(1, 1, 1);",
+    "new": "  return Float32Array.from(tint);",
     "tests": [
       "test/systems/dungeon/moods.test.js"
     ]
@@ -29,8 +29,8 @@
   {
     "name": "MOOD-farthest-flat",
     "file": "src/systems/dungeon/moodLaw.js",
-    "old": "      if (d > best) continue;\n      best = d;",
-    "new": "      if (d > MOOD_SOURCE_M) continue;",
+    "old": "      if (apart > best) continue;\n      best = apart;",
+    "new": "      if (apart > MOOD_SOURCE_M) continue;",
     "tests": [
       "test/systems/dungeon/moods.test.js"
     ]
@@ -47,8 +47,8 @@
   {
     "name": "MOOD-color-ignores-level",
     "file": "src/systems/dungeon/moodLaw.js",
-    "old": "  const y = luma(base);\n  _out[0] = y * h[0];",
-    "new": "  const y = 1;\n  _out[0] = y * h[0];",
+    "old": "  const y = luma(base);\n  _out[0] = y * lightHue[0];",
+    "new": "  const y = 1;\n  _out[0] = y * lightHue[0];",
     "tests": [
       "test/systems/dungeon/moods.test.js"
     ]
@@ -83,8 +83,8 @@
   {
     "name": "MOOD-part-hues-every-light",
     "file": "src/scenes/dungeon/moodsPart.js",
-    "old": "    for (const [l, h] of hued) l.moodHue = want ? h : null;",
-    "new": "    for (const l of api.lights) l.moodHue = want ? hued.get(l) ?? hues[0] : null;",
+    "old": "    for (const [light, hue] of hued) light.moodHue = want ? hue : null;",
+    "new": "    for (const light of api.lights) light.moodHue = want ? hued.get(light) ?? hues[0] : null;",
     "tests": [
       "test/systems/dungeon/moods.test.js"
     ]
@@ -119,7 +119,7 @@
   {
     "name": "MOOD-mode-machine-white",
     "file": "src/scenes/worldModes.js",
-    "old": "dungeonCtx.flicker.ranges, (l) => moodColor(_dgColor, l), DUNGEON_LIGHT_BLOCK_RANGE);",
+    "old": "dungeonCtx.flicker.ranges, (light) => moodColor(_dgColor, light), DUNGEON_LIGHT_BLOCK_RANGE);",
     "new": "dungeonCtx.flicker.ranges, () => _dgColor, DUNGEON_LIGHT_BLOCK_RANGE);",
     "tests": [
       "test/systems/dungeon/moods.test.js"
@@ -137,8 +137,8 @@
   {
     "name": "DRESS-takes-the-lights",
     "file": "src/world/dungeon/dungeonDressing.js",
-    "old": "export const isDressFlat = (f) => !!f && DRESS_SET.has(f.archive) && !f.action && !f.npc;",
-    "new": "export const isDressFlat = (f) => !!f && f.archive !== 199 && !f.action && !f.npc;",
+    "old": "export const isDressFlat = (flat) => !!flat && DRESS_SET.has(flat.archive) && !flat.action && !flat.npc;",
+    "new": "export const isDressFlat = (flat) => !!flat && flat.archive !== 199 && !flat.action && !flat.npc;",
     "tests": [
       "test/systems/dungeon/dressing.test.js"
     ]
@@ -146,8 +146,8 @@
   {
     "name": "DRESS-takes-acting-flats",
     "file": "src/world/dungeon/dungeonDressing.js",
-    "old": "export const isDressFlat = (f) => !!f && DRESS_SET.has(f.archive) && !f.action && !f.npc;",
-    "new": "export const isDressFlat = (f) => !!f && DRESS_SET.has(f.archive) && !f.npc;",
+    "old": "export const isDressFlat = (flat) => !!flat && DRESS_SET.has(flat.archive) && !flat.action && !flat.npc;",
+    "new": "export const isDressFlat = (flat) => !!flat && DRESS_SET.has(flat.archive) && !flat.npc;",
     "tests": [
       "test/systems/dungeon/dressing.test.js"
     ]
@@ -155,8 +155,8 @@
   {
     "name": "DRESS-stands-hanging-things",
     "file": "src/world/dungeon/dungeonDressing.js",
-    "old": "    .filter((t) => t.stood * 2 > t.n)",
-    "new": "    .filter((t) => t.n > 0)",
+    "old": "    .filter((tallied) => tallied.stood * 2 > tallied.n)",
+    "new": "    .filter((tallied) => tallied.n > 0)",
     "tests": [
       "test/systems/dungeon/dressing.test.js"
     ]
@@ -164,8 +164,8 @@
   {
     "name": "DRESS-in-water",
     "file": "src/world/dungeon/dungeonDressing.js",
-    "old": "  if (pos[1] < water + DRESS.dryM) return null;\n",
-    "new": "",
+    "old": "  if (pos[1] < water + DRESS.dryM) return null;\n  const near = (list, reach) => list.some((option) => dist2(option, pos) < reach * reach);",
+    "new": "  const near = (list, reach) => list.some((option) => dist2(option, pos) < reach * reach);",
     "tests": [
       "test/systems/dungeon/dressing.test.js"
     ]
@@ -191,8 +191,8 @@
   {
     "name": "DRESS-in-the-way-in",
     "file": "src/world/dungeon/dungeonDressing.js",
-    "old": "  if (start && d2(start, pos) < DRESS.startM * DRESS.startM) return null;\n",
-    "new": "",
+    "old": "  if (start && dist2(start, pos) < DRESS.startM * DRESS.startM) return null;\n  if (nearOnStorey(flats, DRESS.flatM) || near(taken, DRESS.spacingM)) return null;",
+    "new": "  if (nearOnStorey(flats, DRESS.flatM) || near(taken, DRESS.spacingM)) return null;",
     "tests": [
       "test/systems/dungeon/dressing.test.js"
     ]
@@ -218,8 +218,8 @@
   {
     "name": "DRESS-on-a-mover",
     "file": "src/world/dungeon/dungeonDressing.js",
-    "old": "  if ((probe.pieces ?? []).some((b) => boxNear(b, pos, DRESS.moverM))) return null;\n",
-    "new": "",
+    "old": "  if ((probe.pieces ?? []).some((b) => boxNear(b, pos, DRESS.moverM))) return null;\n  if (!probe.ceiling(pos)) return null;",
+    "new": "  if (!probe.ceiling(pos)) return null;",
     "tests": [
       "test/systems/dungeon/dressing.test.js"
     ]
@@ -227,8 +227,8 @@
   {
     "name": "DRESS-into-the-rock",
     "file": "src/world/dungeon/dungeonDressing.js",
-    "old": "  if (AXES.some(([dx, dz]) => probe.wall(pos, dx, dz, DRESS.clearM) < DRESS.clearM)) return null;\n",
-    "new": "",
+    "old": "  if (AXES.some(([dx, dz]) => probe.wall(pos, dx, dz, DRESS.clearM) < DRESS.clearM)) return null;\n  // against a wall, with the way past it open",
+    "new": "  // against a wall, with the way past it open",
     "tests": [
       "test/systems/dungeon/dressing.test.js"
     ]
@@ -236,8 +236,8 @@
   {
     "name": "DRESS-in-the-way",
     "file": "src/world/dungeon/dungeonDressing.js",
-    "old": "&& !(probe.wall(pos, -dx, -dz, DRESS.wayM) < DRESS.wayM));",
-    "new": ");",
+    "old": "  const against = AXES.some(\n    ([dx, dz]) =>\n      probe.wall(pos, dx, dz, DRESS.wallM) < DRESS.wallM && !(probe.wall(pos, -dx, -dz, DRESS.wayM) < DRESS.wayM),\n  );",
+    "new": "  const against = AXES.some(([dx, dz]) => probe.wall(pos, dx, dz, DRESS.wallM) < DRESS.wallM);",
     "tests": [
       "test/systems/dungeon/dressing.test.js"
     ]
@@ -254,8 +254,8 @@
   {
     "name": "DRESS-too-many",
     "file": "src/world/dungeon/dungeonDressing.js",
-    "old": "mine.length < DRESS.perBlock; k++) {",
-    "new": "mine.length < 99; k++) {",
+    "old": "    for (let k = 0; k < Math.min(DRESS.tries, cands.length) && mine.length < DRESS.perBlock; k++) {",
+    "new": "    for (let k = 0; k < Math.min(DRESS.tries, cands.length) && mine.length < 99; k++) {",
     "tests": [
       "test/systems/dungeon/dressing.test.js"
     ]
@@ -272,8 +272,8 @@
   {
     "name": "DRESS-same-everywhere",
     "file": "src/world/dungeon/dungeonDressing.js",
-    "old": "    const r = laneRandom(dungeonLaneSeed(plan, 'dressing', bi));",
-    "new": "    const r = laneRandom(dungeonLaneSeed({ id: { mapId: 0, locationId: 0 } }, 'dressing', bi));",
+    "old": "    const radius = laneRandom(dungeonLaneSeed(plan, 'dressing', blockIndex));",
+    "new": "    const radius = laneRandom(dungeonLaneSeed({ id: { mapId: 0, locationId: 0 } }, 'dressing', blockIndex));",
     "tests": [
       "test/systems/dungeon/dressing.test.js"
     ]
@@ -290,7 +290,7 @@
   {
     "name": "DRESS-in-an-encounter",
     "file": "src/scenes/dungeon/dressingPart.js",
-    "old": "    (sites ?? []).every((s) => Math.hypot(at[0] - s.x, at[2] - s.z) >= s.r + SITE_MARGIN_M || Math.abs(at[1] - s.y) > 3),",
+    "old": "    (sites ?? []).every((site) => Math.hypot(at[0] - site.x, at[2] - site.z) >= site.r + SITE_MARGIN_M || Math.abs(at[1] - site.y) > 3),",
     "new": "    true,",
     "tests": [
       "test/systems/dungeon/dressing.test.js"

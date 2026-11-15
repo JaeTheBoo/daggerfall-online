@@ -47,8 +47,8 @@
   {
     "name": "HEART-rolled-twice",
     "file": "src/scenes/dungeon/heartPart.js",
-    "old": "      if (items == null) {\n        const lv = level();",
-    "new": "      if (true) {\n        const lv = level();",
+    "old": "      if (items == null) {\n        const atLevel = level();",
+    "new": "      if (true) {\n        const atLevel = level();",
     "tests": [
       "test/systems/dungeon/heart.test.js"
     ]
@@ -83,8 +83,8 @@
   {
     "name": "HEART-regular-keeps-two-elites",
     "file": "src/systems/dungeon/heartLaw.js",
-    "old": "  if (!eliteDungeon) enemies.forEach(",
-    "new": "  if (false) enemies.forEach(",
+    "old": "  if (!eliteDungeon)",
+    "new": "  if (false)",
     "tests": [
       "test/systems/dungeon/heart.test.js"
     ]
@@ -92,7 +92,7 @@
   {
     "name": "HEART-in-a-main-story-dungeon",
     "file": "src/systems/dungeon/heartLaw.js",
-    "old": "  if (isMainStoryDungeon(location.mapTableData?.mapId) || madeLevelOf(location) != null || isArenaFloor(location)) return false;",
+    "old": "  if (isMainStoryDungeon(location.mapTableData?.mapId) || madeLevelOf(location) != null || isArenaFloor(location))\n    return false;",
     "new": "  if (madeLevelOf(location) != null || isArenaFloor(location)) return false;",
     "tests": [
       "test/systems/dungeon/heart.test.js"
@@ -128,8 +128,8 @@
   {
     "name": "DIRECTOR-respawn-blind-to-block",
     "file": "src/systems/dungeon/directorLaw.js",
-    "old": "    if (bi >= 0 && blockOf(blocks, p[0], p[2]) === bi) return true;\n",
-    "new": "",
+    "old": "    if (blockIndex >= 0 && blockOf(blocks, point[0], point[2]) === blockIndex) return true;\n    if (sees([point[0], point[1] + 1.6, point[2]], [marker[0], marker[1] + 1, marker[2]])) return true;",
+    "new": "    if (sees([point[0], point[1] + 1.6, point[2]], [marker[0], marker[1] + 1, marker[2]])) return true;",
     "tests": [
       "test/systems/dungeon/director.test.js"
     ]
@@ -146,8 +146,8 @@
   {
     "name": "DIRECTOR-fixed-foe-patrols",
     "file": "src/systems/dungeon/directorLaw.js",
-    "old": "  !!e && e.fixed !== true && e.reaction !== 'passive'",
-    "new": "  !!e && e.reaction !== 'passive'",
+    "old": "  !!e && e.fixed !== true && e.reaction !== 'passive' && !e.allied && !e.eliteCopy && !e.heartGuardian && !e.questSpawn;",
+    "new": "  !!e && e.reaction !== 'passive' && !e.allied && !e.eliteCopy && !e.heartGuardian && !e.questSpawn;",
     "tests": [
       "test/systems/dungeon/director.test.js"
     ]
@@ -155,8 +155,8 @@
   {
     "name": "DIRECTOR-moves-puppets",
     "file": "src/scenes/dungeon/directorPart.js",
-    "old": "!!f?.ai && !f.dead && !api.isPuppetFoe?.(f) &&",
-    "new": "!!f?.ai && !f.dead &&",
+    "old": "!!mob?.ai && !mob.dead && !api.isPuppetFoe?.(mob) &&",
+    "new": "!!mob?.ai && !mob.dead &&",
     "tests": [
       "test/systems/dungeon/director.test.js"
     ]
@@ -173,7 +173,7 @@
   {
     "name": "DIRECTOR-walks-forever",
     "file": "src/scenes/dungeon/directorPart.js",
-    "old": "        if (w.kind === 'wake' && clock - w.t > WAKE_WALK_S) end(f);\n",
+    "old": "        if (w.kind === 'wake' && clock - w.t > WAKE_WALK_S) end(mob);\n",
     "new": "",
     "tests": [
       "test/systems/dungeon/director.test.js"
@@ -182,7 +182,7 @@
   {
     "name": "DIRECTOR-struck-keeps-walking",
     "file": "src/scenes/dungeon/directorPart.js",
-    "old": "          if (walks.has(f)) end(f);\n",
+    "old": "          if (walks.has(mob)) end(mob);\n",
     "new": "",
     "tests": [
       "test/systems/dungeon/director.test.js"
@@ -200,7 +200,7 @@
   {
     "name": "DIRECTOR-destroy-leaves-walks",
     "file": "src/scenes/dungeon/directorPart.js",
-    "old": "    destroy() {\n      for (const f of [...walks.keys()]) end(f);",
+    "old": "    destroy() {\n      for (const mob of [...walks.keys()]) end(mob);",
     "new": "    destroy() {\n      walks.clear();",
     "tests": [
       "test/systems/dungeon/director.test.js"
@@ -209,8 +209,8 @@
   {
     "name": "DIRECTOR-busy-foe-woken",
     "file": "src/scenes/dungeon/directorPart.js",
-    "old": "      if (g === by || !mine(g) || !idle(g)) continue;",
-    "new": "      if (g === by || !mine(g)) continue;",
+    "old": "      if (other === by || !mine(other) || !idle(other)) continue;",
+    "new": "      if (other === by || !mine(other)) continue;",
     "tests": [
       "test/systems/dungeon/director.test.js"
     ]
@@ -245,8 +245,8 @@
   {
     "name": "LASTFIRE-wakes-in-the-fire",
     "file": "src/scenes/dungeon/lastFirePart.js",
-    "old": "[f[0] + dx * LAST_FIRE_WAKE_M, f[1] + 1.08, f[2] + dz * LAST_FIRE_WAKE_M]",
-    "new": "[f[0], f[1] + 1.08, f[2]]",
+    "old": "[hearth[0] + dx * LAST_FIRE_WAKE_M, hearth[1] + 1.08, hearth[2] + dz * LAST_FIRE_WAKE_M]",
+    "new": "[hearth[0], hearth[1] + 1.08, hearth[2]]",
     "tests": [
       "test/systems/dungeon/lastfire.test.js"
     ]

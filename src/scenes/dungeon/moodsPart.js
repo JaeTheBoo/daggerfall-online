@@ -21,11 +21,11 @@ export function moodsPart(engine) {
   const type = engine.plan?.type ?? location?.mapTableData?.dungeonType;
   const hued = new Map();
   const hues = moodHues(api.lights, api.iilLightFlats, type);
-  api.lights.forEach((l, i) => hued.set(l, hues[i]));
+  api.lights.forEach((light, i) => hued.set(light, hues[i]));
   const tone = typeHue(type);
   let applied = false;
   const hang = (want) => {
-    for (const [l, h] of hued) l.moodHue = want ? h : null;
+    for (const [light, hue] of hued) light.moodHue = want ? hue : null;
     applied = want;
   };
   return {

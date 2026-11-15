@@ -53,25 +53,34 @@ export function patrolRoutes(plan, records, blocks) {
   const byBlock = new Map();
   (records ?? []).forEach((e, i) => {
     if (!mayPatrol(e)) return;
-    const bi = blockOf(blocks, e.x, e.z);
-    if (bi < 0) return;
-    if (!byBlock.has(bi)) byBlock.set(bi, []);
-    byBlock.get(bi).push(i);
+    const blockIndex = blockOf(blocks, e.x, e.z);
+    if (blockIndex < 0) return;
+    if (!byBlock.has(blockIndex)) byBlock.set(blockIndex, []);
+    byBlock.get(blockIndex).push(i);
   });
   const out = [];
-  for (const bi of [...byBlock.keys()].sort((a, b) => a - b)) {
-    const pool = byBlock.get(bi).slice();
-    const r = laneRandom(dungeonLaneSeed(plan, 'patrol', bi));
+  for (const blockIndex of [...byBlock.keys()].sort((a, b) => a - b)) {
+    const pool = byBlock.get(blockIndex).slice();
+    const lane = laneRandom(dungeonLaneSeed(plan, 'patrol', blockIndex));
     for (let n = 0; n < PATROLS_PER_BLOCK && pool.length; n++) {
-      const i = pool.splice(Math.floor(r.next() * pool.length), 1)[0];
+      const i = pool.splice(Math.floor(lane.next() * pool.length), 1)[0];
       const me = records[i];
       const at = [me.x, me.y, me.z];
       const links = (records ?? [])
-        .map((o, j) => ({ j, o }))
-        .filter(({ j, o }) => j !== i && o && Number.isFinite(o.x) && !o.eliteCopy && Math.abs(o.y - me.y) <= PATROL_FLOOR_M && dist([o.x, o.y, o.z], at) <= PATROL_LINK_M && dist([o.x, o.y, o.z], at) > 2)
+        .map((other, j) => ({ j, o: other }))
+        .filter(
+          ({ j, o: other }) =>
+            j !== i &&
+            other &&
+            Number.isFinite(other.x) &&
+            !other.eliteCopy &&
+            Math.abs(other.y - me.y) <= PATROL_FLOOR_M &&
+            dist([other.x, other.y, other.z], at) <= PATROL_LINK_M &&
+            dist([other.x, other.y, other.z], at) > 2,
+        )
         .sort((a, b) => dist([a.o.x, 0, a.o.z], at) - dist([b.o.x, 0, b.o.z], at) || a.j - b.j)
         .slice(0, 2)
-        .map(({ o }) => [o.x, o.y, o.z]);
+        .map(({ o: other }) => [other.x, other.y, other.z]);
       if (links.length) out.push({ foe: i, route: [at, ...links] });
     }
   }
@@ -83,9 +92,9 @@ export function walkLength(from, points) {
   if (!Array.isArray(points) || !points.length) return Infinity;
   let len = 0,
     at = from;
-  for (const p of points) {
-    len += Math.hypot(p[0] - at[0], p[1] - at[1], p[2] - at[2]);
-    at = p;
+  for (const point of points) {
+    len += Math.hypot(point[0] - at[0], point[1] - at[1], point[2] - at[2]);
+    at = point;
   }
   return len;
 }
@@ -106,11 +115,11 @@ export function noiseReaches(source, feet, { pathTo = null, openAir = () => fals
  * Within RESPAWN_WATCH_M of the marker, a player in its block or with a clear line to it holds it.
  */
 export function respawnWatched(marker, players, blocks, sees = () => false) {
-  const bi = blockOf(blocks, marker[0], marker[2]);
-  for (const p of players ?? []) {
-    if (!p || dist(p, marker) > RESPAWN_WATCH_M) continue;
-    if (bi >= 0 && blockOf(blocks, p[0], p[2]) === bi) return true;
-    if (sees([p[0], p[1] + 1.6, p[2]], [marker[0], marker[1] + 1, marker[2]])) return true;
+  const blockIndex = blockOf(blocks, marker[0], marker[2]);
+  for (const point of players ?? []) {
+    if (!point || dist(point, marker) > RESPAWN_WATCH_M) continue;
+    if (blockIndex >= 0 && blockOf(blocks, point[0], point[2]) === blockIndex) return true;
+    if (sees([point[0], point[1] + 1.6, point[2]], [marker[0], marker[1] + 1, marker[2]])) return true;
   }
   return false;
 }

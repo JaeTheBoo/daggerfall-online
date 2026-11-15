@@ -2,7 +2,7 @@
   {
     "name": "TRAP-a-mover-is-a-trap",
     "file": "src/systems/dungeon/trapLaw.js",
-    "old": "  if (o.kind !== 'effect' && o.kind !== 'door') return null;",
+    "old": "  if (obj.kind !== 'effect' && obj.kind !== 'door') return null;",
     "new": "",
     "tests": [
       "test/systems/dungeon/traps.test.js"
@@ -11,7 +11,7 @@
   {
     "name": "TRAP-poison-is-hurt",
     "file": "src/systems/dungeon/trapLaw.js",
-    "old": "  if (f === ACTION_FLAGS.Poison) return 'poison';",
+    "old": "  if (flag === ACTION_FLAGS.Poison) return 'poison';",
     "new": "",
     "tests": [
       "test/systems/dungeon/traps.test.js"
@@ -20,8 +20,8 @@
   {
     "name": "TRAP-notice-luck-unread",
     "file": "src/systems/dungeon/trapLaw.js",
-    "old": "  const c = Math.round(50 + ((Number(luck) || 0) - 50) + (Number(lockpicking) || 0) / 4);",
-    "new": "  const c = Math.round(50 + (Number(lockpicking) || 0) / 4);",
+    "old": "  const percent = Math.round(50 + ((Number(luck) || 0) - 50) + (Number(lockpicking) || 0) / 4);",
+    "new": "  const percent = Math.round(50 + (Number(lockpicking) || 0) / 4);",
     "tests": [
       "test/systems/dungeon/traps.test.js"
     ]
@@ -29,8 +29,8 @@
   {
     "name": "TRAP-notice-unbounded",
     "file": "src/systems/dungeon/trapLaw.js",
-    "old": "  return Math.max(TRAP_NOTICE_MIN, Math.min(TRAP_NOTICE_MAX, c));",
-    "new": "  return c;",
+    "old": "  return Math.max(TRAP_NOTICE_MIN, Math.min(TRAP_NOTICE_MAX, percent));",
+    "new": "  return percent;",
     "tests": [
       "test/systems/dungeon/traps.test.js"
     ]
@@ -38,8 +38,8 @@
   {
     "name": "TRAP-notice-not-per-trap",
     "file": "src/systems/dungeon/trapLaw.js",
-    "old": "  const r = laneRandom(hash32(visitSeed >>> 0, fnv1a(utf8(String(trapKey))))).next();",
-    "new": "  const r = laneRandom(hash32(visitSeed >>> 0)).next();",
+    "old": "  const roll = laneRandom(hash32(visitSeed >>> 0, fnv1a(utf8(String(trapKey))))).next();",
+    "new": "  const roll = laneRandom(hash32(visitSeed >>> 0)).next();",
     "tests": [
       "test/systems/dungeon/traps.test.js"
     ]
@@ -56,8 +56,8 @@
   {
     "name": "TRAP-poison-any-type",
     "file": "src/systems/dungeon/trapLaw.js",
-    "old": "export const trapPoisonType = (o) => POISON_START_VALUE + (Math.abs(o?.isFlat ? o.magnitude ?? 0 : o?.axisRaw ?? o?.magnitude ?? 0) % 8);",
-    "new": "export const trapPoisonType = (o) => POISON_START_VALUE + Math.abs(o?.isFlat ? o.magnitude ?? 0 : o?.axisRaw ?? o?.magnitude ?? 0);",
+    "old": "  POISON_START_VALUE + (Math.abs(obj?.isFlat ? (obj.magnitude ?? 0) : (obj?.axisRaw ?? obj?.magnitude ?? 0)) % 8);",
+    "new": "  POISON_START_VALUE + Math.abs(obj?.isFlat ? (obj.magnitude ?? 0) : (obj?.axisRaw ?? obj?.magnitude ?? 0));",
     "tests": [
       "test/systems/dungeon/traps.test.js"
     ]
@@ -65,7 +65,7 @@
   {
     "name": "TRAPS-gate-ignores-disarm",
     "file": "src/scenes/dungeon/trapsPart.js",
-    "old": "  actions.effectGate = (o) => !(on() && disarmed.has(o.key));",
+    "old": "  actions.effectGate = (trap) => !(on() && disarmed.has(trap.key));",
     "new": "  actions.effectGate = () => true;",
     "tests": [
       "test/systems/dungeon/traps.test.js"
@@ -74,8 +74,8 @@
   {
     "name": "TRAPS-gate-ignores-the-row",
     "file": "src/scenes/dungeon/trapsPart.js",
-    "old": "  actions.effectGate = (o) => !(on() && disarmed.has(o.key));",
-    "new": "  actions.effectGate = (o) => !disarmed.has(o.key);",
+    "old": "  actions.effectGate = (trap) => !(on() && disarmed.has(trap.key));",
+    "new": "  actions.effectGate = (trap) => !disarmed.has(trap.key);",
     "tests": [
       "test/systems/dungeon/traps.test.js"
     ]
@@ -83,8 +83,8 @@
   {
     "name": "TRAPS-no-look-round",
     "file": "src/scenes/dungeon/trapsPart.js",
-    "old": "        if (lookRound && d <= SENSE_M && seen(o, eye)) notice(o);",
-    "new": "        if (false) notice(o);",
+    "old": "        if (lookRound && apart <= SENSE_M && seen(trap, eye)) notice(trap);",
+    "new": "        if (false) notice(trap);",
     "tests": [
       "test/systems/dungeon/traps.test.js"
     ]
@@ -137,8 +137,8 @@
   {
     "name": "LANDMARK-border-named",
     "file": "src/systems/dungeon/landmarkLaw.js",
-    "old": "    if (isBorder(b.name)) return null;",
-    "new": "",
+    "old": "    if (isBorder(b.name)) return null;\n    if (b.start ?? b.isStartingBlock) return entranceName();",
+    "new": "    if (b.start ?? b.isStartingBlock) return entranceName();",
     "tests": [
       "test/systems/dungeon/landmarks.test.js"
     ]
@@ -155,8 +155,8 @@
   {
     "name": "LANDMARK-one-lane-for-all",
     "file": "src/systems/dungeon/landmarkLaw.js",
-    "old": "    const r = laneRandom(dungeonLaneSeed(plan, 'landmark', bi));",
-    "new": "    const r = laneRandom(dungeonLaneSeed(plan, 'landmark'));",
+    "old": "    const lane = laneRandom(dungeonLaneSeed(plan, 'landmark', blockIndex));",
+    "new": "    const lane = laneRandom(dungeonLaneSeed(plan, 'landmark'));",
     "tests": [
       "test/systems/dungeon/landmarks.test.js"
     ]
@@ -182,8 +182,8 @@
   {
     "name": "LANDMARKS-said-every-time",
     "file": "src/scenes/dungeon/landmarksPart.js",
-    "old": "      if (bi < 0 || !names[bi] || told.has(bi)) return;",
-    "new": "      if (bi < 0 || !names[bi]) return;",
+    "old": "      if (blockIndex < 0 || !names[blockIndex] || told.has(blockIndex)) return;",
+    "new": "      if (blockIndex < 0 || !names[blockIndex]) return;",
     "tests": [
       "test/systems/dungeon/landmarks.test.js"
     ]
@@ -209,8 +209,8 @@
   {
     "name": "TRAPS-passing-unrolled",
     "file": "src/scenes/dungeon/trapsPart.js",
-    "old": "        else if (d <= TRAP_NOTICE_M && trapNoticed(seed, o.key, chance) && seen(o, eye)) notice(o);",
-    "new": "        else if (d <= TRAP_NOTICE_M && seen(o, eye)) notice(o);",
+    "old": "        else if (apart <= TRAP_NOTICE_M && trapNoticed(seed, trap.key, chance) && seen(trap, eye)) notice(trap);",
+    "new": "        else if (apart <= TRAP_NOTICE_M && seen(trap, eye)) notice(trap);",
     "tests": [
       "test/systems/dungeon/traps.test.js"
     ]
@@ -218,8 +218,8 @@
   {
     "name": "TRAPS-passing-reach-unread",
     "file": "src/scenes/dungeon/trapsPart.js",
-    "old": "        else if (d <= TRAP_NOTICE_M && trapNoticed(seed, o.key, chance) && seen(o, eye)) notice(o);",
-    "new": "        else if (trapNoticed(seed, o.key, chance) && seen(o, eye)) notice(o);",
+    "old": "        else if (apart <= TRAP_NOTICE_M && trapNoticed(seed, trap.key, chance) && seen(trap, eye)) notice(trap);",
+    "new": "        else if (trapNoticed(seed, trap.key, chance) && seen(trap, eye)) notice(trap);",
     "tests": [
       "test/systems/dungeon/traps.test.js"
     ]

@@ -41,7 +41,7 @@ export function trapsPart(engine) {
   const traps = trapsOf(actions.objects.values());
   if (!traps.length) return null;
   const on = () => getPref(TRAP_PREF) !== false;   // a rule the room agrees on: its switch alone, never this screen's skin
-  const byKey = new Map(traps.map((o) => [o.key, o]));
+  const byKey = new Map(traps.map((trap) => [trap.key, trap]));
   const noticed = new Set(),
     disarmed = new Set();
   const seed = (visitSeed ?? (Math.random() * 4294967296)) >>> 0;
@@ -50,26 +50,26 @@ export function trapsPart(engine) {
     lookT = -Infinity;
   const marks = [];
   const glow = deps?.renderer ? createNodeGlowPass(deps.renderer) : null;
-  const pc = () => player?.() ?? null;
+  const playerOf = () => player?.() ?? null;
 
   // A disarmed trap does not bite; its chain still plays, so a lever it shares still works.
-  actions.effectGate = (o) => !(on() && disarmed.has(o.key));
+  actions.effectGate = (trap) => !(on() && disarmed.has(trap.key));
   // Poison: one of the weapon poisons, by the trap's own number, through the game's own poison door (resistance and
   // immunity as a poisoned blade's).
-  actions.poisonPlayer = (o) => {
-    const p = pc();
-    if (!p || !on()) return;
-    if (inflictPoison(p, trapPoisonType(o), false, { rolls, currentMinute: Math.floor(minute?.() ?? 0) })) hud?.add?.(TRAP_TEXT.poisoned());
+  actions.poisonPlayer = (trap) => {
+    const who = playerOf();
+    if (!who || !on()) return;
+    if (inflictPoison(who, trapPoisonType(trap), false, { rolls, currentMinute: Math.floor(minute?.() ?? 0) })) hud?.add?.(TRAP_TEXT.poisoned());
   };
 
-  const notice = (o) => {
-    if (noticed.has(o.key)) return;
-    noticed.add(o.key);
-    hud?.add?.(TRAP_TEXT.noticed(trapKindOf(o)));
+  const notice = (trap) => {
+    if (noticed.has(trap.key)) return;
+    noticed.add(trap.key);
+    hud?.add?.(TRAP_TEXT.noticed(trapKindOf(trap)));
   };
-  const seen = (o, eye) => {
-    const box = objectAabb(o);
-    return box && inPlainSight(api.collider, eye, box, { skip: o.key, noSurface: !!o.isFlat }) ? box : null;
+  const seen = (trap, eye) => {
+    const box = objectAabb(trap);
+    return box && inPlainSight(api.collider, eye, box, { skip: trap.key, noSurface: !!trap.isFlat }) ? box : null;
   };
 
   const unTargets = api.addActivationTargets?.(() => {
@@ -80,7 +80,7 @@ export function trapsPart(engine) {
       const box = objectAabb(byKey.get(k));
       if (!box) continue;
       // a hair larger than the trap, so the ray meets the disarm before the trap's own press
-      out.push({ key: KEY + k, aabb: { min: box.min.map((v) => v - 0.05), max: box.max.map((v) => v + 0.05) }, reach: TREASURE_ACTIVATION_DISTANCE });
+      out.push({ key: KEY + k, aabb: { min: box.min.map((coord) => coord - 0.05), max: box.max.map((coord) => coord + 0.05) }, reach: TREASURE_ACTIVATION_DISTANCE });
     }
     return out;
   });
@@ -96,17 +96,17 @@ export function trapsPart(engine) {
       asks = ask;
       if (!lookRound && clock - lookT < LOOK_EVERY_S) return;
       lookT = clock;
-      const p = pc();
-      const chance = trapNoticeChance(liveStat(p, 'luck'), p ? skillValue(p, SKILLS.Lockpicking) : 0);
-      for (const o of traps) {
-        if (noticed.has(o.key) || disarmed.has(o.key)) continue;
-        const box = objectAabb(o);
+      const who = playerOf();
+      const chance = trapNoticeChance(liveStat(who, 'luck'), who ? skillValue(who, SKILLS.Lockpicking) : 0);
+      for (const trap of traps) {
+        if (noticed.has(trap.key) || disarmed.has(trap.key)) continue;
+        const box = objectAabb(trap);
         if (!box) continue;
-        const d = boxDistance(box, feet);
+        const apart = boxDistance(box, feet);
         // a look round reveals every trap in plain sight within its reach; in passing, the trap's one roll this visit
         // (the same answer however often it is asked)
-        if (lookRound && d <= SENSE_M && seen(o, eye)) notice(o);
-        else if (d <= TRAP_NOTICE_M && trapNoticed(seed, o.key, chance) && seen(o, eye)) notice(o);
+        if (lookRound && apart <= SENSE_M && seen(trap, eye)) notice(trap);
+        else if (apart <= TRAP_NOTICE_M && trapNoticed(seed, trap.key, chance) && seen(trap, eye)) notice(trap);
       }
     },
     drawPass(proj, view, eye) {
@@ -123,17 +123,17 @@ export function trapsPart(engine) {
     /** A disarm, in Steal mode: the lockpick at the trap's lock; success turns its bite off for this player. */
     press(key) {
       if (!key.startsWith(KEY)) return null;
-      const o = byKey.get(key.slice(KEY.length));
-      if (!o || disarmed.has(o.key) || !on()) return 0;
-      const p = pc();
-      const lock = trapLock(o);
+      const trap = byKey.get(key.slice(KEY.length));
+      if (!trap || disarmed.has(trap.key) || !on()) return 0;
+      const who = playerOf();
+      const lock = trapLock(trap);
       lockpick?.begin?.({
         lock,
-        chance: trapDisarmChance(p?.level ?? 1, lock, p ? skillValue(p, SKILLS.Lockpicking) : 0),
-        key: `trap:${o.key}`,
+        chance: trapDisarmChance(who?.level ?? 1, lock, who ? skillValue(who, SKILLS.Lockpicking) : 0),
+        key: `trap:${trap.key}`,
         what: TRAP_TEXT.what(),
         onOpen: () => {
-          disarmed.add(o.key);
+          disarmed.add(trap.key);
           hud?.add?.(TRAP_TEXT.disarmed());
         },
       });
@@ -147,7 +147,7 @@ export function trapsPart(engine) {
       for (const k of rec?.disarmed ?? []) if (byKey.has(k)) disarmed.add(k);
     },
     /** For a test: the part's state. */
-    state: () => ({ traps: traps.map((o) => o.key), noticed: [...noticed], disarmed: [...disarmed], seed }),
+    state: () => ({ traps: traps.map((trap) => trap.key), noticed: [...noticed], disarmed: [...disarmed], seed }),
     destroy() {
       if (actions.effectGate) actions.effectGate = null;
       if (actions.poisonPlayer) actions.poisonPlayer = null;

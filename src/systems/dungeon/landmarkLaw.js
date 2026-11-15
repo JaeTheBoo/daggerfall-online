@@ -11,7 +11,8 @@ export const LANDMARK_PREF = 'dungeonLandmarks';
 /** The words of each dungeon type (DUNGEON_TYPES 0..18), in the type's own voice: nouns, so a name needs no agreement in
  *  any language. Each is a getter of the player's language. */
 export const LANDMARK_WORDS = Object.freeze([
-  Object.freeze([ // Crypt
+  Object.freeze([
+    // Crypt
     () => t('dungeon.landmark.crypt.silence', 'Silence'),
     () => t('dungeon.landmark.crypt.ash', 'Ash'),
     () => t('dungeon.landmark.crypt.dust', 'Dust'),
@@ -19,7 +20,8 @@ export const LANDMARK_WORDS = Object.freeze([
     () => t('dungeon.landmark.crypt.shadows', 'Shadows'),
     () => t('dungeon.landmark.crypt.seals', 'Seals'),
   ]),
-  Object.freeze([ // OrcStronghold
+  Object.freeze([
+    // OrcStronghold
     () => t('dungeon.landmark.orcStronghold.tusks', 'Tusks'),
     () => t('dungeon.landmark.orcStronghold.iron', 'Iron'),
     () => t('dungeon.landmark.orcStronghold.smoke', 'Smoke'),
@@ -27,7 +29,8 @@ export const LANDMARK_WORDS = Object.freeze([
     () => t('dungeon.landmark.orcStronghold.blood', 'Blood'),
     () => t('dungeon.landmark.orcStronghold.skulls', 'Skulls'),
   ]),
-  Object.freeze([ // HumanStronghold
+  Object.freeze([
+    // HumanStronghold
     () => t('dungeon.landmark.humanStronghold.guards', 'Guards'),
     () => t('dungeon.landmark.humanStronghold.captains', 'Captains'),
     () => t('dungeon.landmark.humanStronghold.arms', 'Arms'),
@@ -35,7 +38,8 @@ export const LANDMARK_WORDS = Object.freeze([
     () => t('dungeon.landmark.humanStronghold.stone', 'Stone'),
     () => t('dungeon.landmark.humanStronghold.spears', 'Spears'),
   ]),
-  Object.freeze([ // Prison
+  Object.freeze([
+    // Prison
     () => t('dungeon.landmark.prison.chains', 'Chains'),
     () => t('dungeon.landmark.prison.wardens', 'Wardens'),
     () => t('dungeon.landmark.prison.rust', 'Rust'),
@@ -43,7 +47,8 @@ export const LANDMARK_WORDS = Object.freeze([
     () => t('dungeon.landmark.prison.debtors', 'Debtors'),
     () => t('dungeon.landmark.prison.shackles', 'Shackles'),
   ]),
-  Object.freeze([ // DesecratedTemple
+  Object.freeze([
+    // DesecratedTemple
     () => t('dungeon.landmark.desecratedTemple.defilement', 'Defilement'),
     () => t('dungeon.landmark.desecratedTemple.ruin', 'Ruin'),
     () => t('dungeon.landmark.desecratedTemple.shadows', 'Shadows'),
@@ -51,7 +56,8 @@ export const LANDMARK_WORDS = Object.freeze([
     () => t('dungeon.landmark.desecratedTemple.sorrow', 'Sorrow'),
     () => t('dungeon.landmark.desecratedTemple.penance', 'Penance'),
   ]),
-  Object.freeze([ // Mine
+  Object.freeze([
+    // Mine
     () => t('dungeon.landmark.mine.ore', 'Ore'),
     () => t('dungeon.landmark.mine.rubble', 'Rubble'),
     () => t('dungeon.landmark.mine.copper', 'Copper'),
@@ -59,7 +65,8 @@ export const LANDMARK_WORDS = Object.freeze([
     () => t('dungeon.landmark.mine.shafts', 'Shafts'),
     () => t('dungeon.landmark.mine.timbers', 'Timbers'),
   ]),
-  Object.freeze([ // NaturalCave
+  Object.freeze([
+    // NaturalCave
     () => t('dungeon.landmark.naturalCave.dripstone', 'Dripstone'),
     () => t('dungeon.landmark.naturalCave.echoes', 'Echoes'),
     () => t('dungeon.landmark.naturalCave.moss', 'Moss'),
@@ -67,7 +74,8 @@ export const LANDMARK_WORDS = Object.freeze([
     () => t('dungeon.landmark.naturalCave.frost', 'Frost'),
     () => t('dungeon.landmark.naturalCave.bats', 'Bats'),
   ]),
-  Object.freeze([ // Coven
+  Object.freeze([
+    // Coven
     () => t('dungeon.landmark.coven.moonlight', 'Moonlight'),
     () => t('dungeon.landmark.coven.whispers', 'Whispers'),
     () => t('dungeon.landmark.coven.thorns', 'Thorns'),
@@ -75,7 +83,8 @@ export const LANDMARK_WORDS = Object.freeze([
     () => t('dungeon.landmark.coven.hemlock', 'Hemlock'),
     () => t('dungeon.landmark.coven.veils', 'Veils'),
   ]),
-  Object.freeze([ // VampireHaunt
+  Object.freeze([
+    // VampireHaunt
     () => t('dungeon.landmark.vampireHaunt.velvet', 'Velvet'),
     () => t('dungeon.landmark.vampireHaunt.pallor', 'Pallor'),
     () => t('dungeon.landmark.vampireHaunt.midnight', 'Midnight'),
@@ -83,7 +92,8 @@ export const LANDMARK_WORDS = Object.freeze([
     () => t('dungeon.landmark.vampireHaunt.coffins', 'Coffins'),
     () => t('dungeon.landmark.vampireHaunt.blood', 'Blood'),
   ]),
-  Object.freeze([ // Laboratory
+  Object.freeze([
+    // Laboratory
     () => t('dungeon.landmark.laboratory.alchemy', 'Alchemy'),
     () => t('dungeon.landmark.laboratory.glass', 'Glass'),
     () => t('dungeon.landmark.laboratory.fumes', 'Fumes'),
@@ -91,7 +101,8 @@ export const LANDMARK_WORDS = Object.freeze([
     () => t('dungeon.landmark.laboratory.brass', 'Brass'),
     () => t('dungeon.landmark.laboratory.retorts', 'Retorts'),
   ]),
-  Object.freeze([ // HarpyNest
+  Object.freeze([
+    // HarpyNest
     () => t('dungeon.landmark.harpyNest.feathers', 'Feathers'),
     () => t('dungeon.landmark.harpyNest.screeches', 'Screeches'),
     () => t('dungeon.landmark.harpyNest.winds', 'Winds'),
@@ -99,7 +110,8 @@ export const LANDMARK_WORDS = Object.freeze([
     () => t('dungeon.landmark.harpyNest.talons', 'Talons'),
     () => t('dungeon.landmark.harpyNest.nests', 'Nests'),
   ]),
-  Object.freeze([ // RuinedCastle
+  Object.freeze([
+    // RuinedCastle
     () => t('dungeon.landmark.ruinedCastle.lords', 'Lords'),
     () => t('dungeon.landmark.ruinedCastle.ivy', 'Ivy'),
     () => t('dungeon.landmark.ruinedCastle.rubble', 'Rubble'),
@@ -107,7 +119,8 @@ export const LANDMARK_WORDS = Object.freeze([
     () => t('dungeon.landmark.ruinedCastle.ages', 'Ages'),
     () => t('dungeon.landmark.ruinedCastle.pennants', 'Pennants'),
   ]),
-  Object.freeze([ // SpiderNest
+  Object.freeze([
+    // SpiderNest
     () => t('dungeon.landmark.spiderNest.webs', 'Webs'),
     () => t('dungeon.landmark.spiderNest.silk', 'Silk'),
     () => t('dungeon.landmark.spiderNest.venom', 'Venom'),
@@ -115,7 +128,8 @@ export const LANDMARK_WORDS = Object.freeze([
     () => t('dungeon.landmark.spiderNest.husks', 'Husks'),
     () => t('dungeon.landmark.spiderNest.darkness', 'Darkness'),
   ]),
-  Object.freeze([ // GiantStronghold
+  Object.freeze([
+    // GiantStronghold
     () => t('dungeon.landmark.giantStronghold.giants', 'Giants'),
     () => t('dungeon.landmark.giantStronghold.boulders', 'Boulders'),
     () => t('dungeon.landmark.giantStronghold.clubs', 'Clubs'),
@@ -123,7 +137,8 @@ export const LANDMARK_WORDS = Object.freeze([
     () => t('dungeon.landmark.giantStronghold.thunder', 'Thunder'),
     () => t('dungeon.landmark.giantStronghold.hides', 'Hides'),
   ]),
-  Object.freeze([ // DragonsDen
+  Object.freeze([
+    // DragonsDen
     () => t('dungeon.landmark.dragonsDen.embers', 'Embers'),
     () => t('dungeon.landmark.dragonsDen.gold', 'Gold'),
     () => t('dungeon.landmark.dragonsDen.cinders', 'Cinders'),
@@ -131,7 +146,8 @@ export const LANDMARK_WORDS = Object.freeze([
     () => t('dungeon.landmark.dragonsDen.smoke', 'Smoke'),
     () => t('dungeon.landmark.dragonsDen.flame', 'Flame'),
   ]),
-  Object.freeze([ // BarbarianStronghold
+  Object.freeze([
+    // BarbarianStronghold
     () => t('dungeon.landmark.barbarianStronghold.clans', 'Clans'),
     () => t('dungeon.landmark.barbarianStronghold.antlers', 'Antlers'),
     () => t('dungeon.landmark.barbarianStronghold.wolves', 'Wolves'),
@@ -139,7 +155,8 @@ export const LANDMARK_WORDS = Object.freeze([
     () => t('dungeon.landmark.barbarianStronghold.furs', 'Furs'),
     () => t('dungeon.landmark.barbarianStronghold.war', 'War'),
   ]),
-  Object.freeze([ // VolcanicCaves
+  Object.freeze([
+    // VolcanicCaves
     () => t('dungeon.landmark.volcanicCaves.magma', 'Magma'),
     () => t('dungeon.landmark.volcanicCaves.sulphur', 'Sulphur'),
     () => t('dungeon.landmark.volcanicCaves.basalt', 'Basalt'),
@@ -147,7 +164,8 @@ export const LANDMARK_WORDS = Object.freeze([
     () => t('dungeon.landmark.volcanicCaves.obsidian', 'Obsidian'),
     () => t('dungeon.landmark.volcanicCaves.ashfall', 'Ashfall'),
   ]),
-  Object.freeze([ // ScorpionNest
+  Object.freeze([
+    // ScorpionNest
     () => t('dungeon.landmark.scorpionNest.sand', 'Sand'),
     () => t('dungeon.landmark.scorpionNest.stings', 'Stings'),
     () => t('dungeon.landmark.scorpionNest.burrows', 'Burrows'),
@@ -155,7 +173,8 @@ export const LANDMARK_WORDS = Object.freeze([
     () => t('dungeon.landmark.scorpionNest.chitin', 'Chitin'),
     () => t('dungeon.landmark.scorpionNest.dunes', 'Dunes'),
   ]),
-  Object.freeze([ // Cemetery
+  Object.freeze([
+    // Cemetery
     () => t('dungeon.landmark.cemetery.mourners', 'Mourners'),
     () => t('dungeon.landmark.cemetery.lanterns', 'Lanterns'),
     () => t('dungeon.landmark.cemetery.tears', 'Tears'),
@@ -215,14 +234,14 @@ const isBorder = (name) => /^B/i.test(name ?? '');
 export function landmarkNames(plan, blocks) {
   const words = LANDMARK_WORDS[plan?.type] ?? LANDMARK_WORDS[0];
   const used = new Set();
-  return (blocks ?? []).map((b, bi) => {
+  return (blocks ?? []).map((b, blockIndex) => {
     if (isBorder(b.name)) return null;
     if (b.start ?? b.isStartingBlock) return entranceName();
     const places = LANDMARK_PLACES[kindOf(b.name)];
-    const r = laneRandom(dungeonLaneSeed(plan, 'landmark', bi));
+    const lane = laneRandom(dungeonLaneSeed(plan, 'landmark', blockIndex));
     for (let tries = 0; tries < 24; tries++) {
-      const word = Math.floor(r.next() * words.length);
-      const place = Math.floor(r.next() * places.length);
+      const word = Math.floor(lane.next() * words.length);
+      const place = Math.floor(lane.next() * places.length);
       if (!used.has(`${word}.${place}`)) {
         used.add(`${word}.${place}`);
         return t('dungeon.landmark.name', 'the {place} of {word}', { word: words[word](), place: places[place]() });

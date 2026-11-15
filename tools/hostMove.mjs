@@ -375,7 +375,9 @@ export function planMove({ hostFile, fn, names, toFile, ctor, handle = 'host' })
   // still reads would need a live export, which this tool does not write.
   for (const m of group)
     if (m.isLet && m.names.some((n) => exported.has(n)))
-      refuse.push(`${m.names.join(', ')}: a group-declared let the host reads would need a live export - move its readers with it`);
+      refuse.push(
+        `${m.names.join(', ')}: a group-declared let the host reads would need a live export - move its readers with it`,
+      );
 
   // the text: the group's span, with its doc comment above
   let start = first.stmt.start;

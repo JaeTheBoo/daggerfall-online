@@ -10,11 +10,11 @@ export const MOOD_PREF = 'dungeonMoods';
 export const MOOD_SOURCE_M = 2.5;
 
 /** Rec. 709 luma: how bright a colour reads. */
-export const luma = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+export const luma = (tint) => 0.2126 * tint[0] + 0.7152 * tint[1] + 0.0722 * tint[2];
 /** The colour scaled to a luma of one: its hue alone. */
-export function hueOf(c) {
-  const y = luma(c);
-  return y > 0 ? Float32Array.from(c, (v) => v / y) : Float32Array.of(1, 1, 1);
+export function hueOf(tint) {
+  const y = luma(tint);
+  return y > 0 ? Float32Array.from(tint, (channel) => channel / y) : Float32Array.of(1, 1, 1);
 }
 
 /** The records DFU's switch leaves at the prefab's white, read from their art: each takes the colour of the record it
@@ -65,7 +65,7 @@ const TYPE_TONES = [
   [1.08, 1.0, 0.82], // ScorpionNest: sand
   [0.94, 0.99, 1.06], // Cemetery: cold
 ];
-export const TYPE_HUES = Object.freeze(TYPE_TONES.map((c) => hueOf(c)));
+export const TYPE_HUES = Object.freeze(TYPE_TONES.map((tint) => hueOf(tint)));
 /** A type's hue; a type the table does not know is neutral. */
 export const typeHue = (type) => TYPE_HUES[type] ?? Float32Array.of(1, 1, 1);
 
@@ -76,14 +76,14 @@ export const typeHue = (type) => TYPE_HUES[type] ?? Float32Array.of(1, 1, 1);
  */
 export function moodHues(lights, flats, type) {
   const tone = typeHue(type);
-  return (lights ?? []).map((l) => {
+  return (lights ?? []).map((light) => {
     let best = MOOD_SOURCE_M,
       src = null;
-    for (const f of flats ?? []) {
-      const d = Math.hypot(f.x - l.x, f.y - l.y, f.z - l.z);
-      if (d > best) continue;
-      best = d;
-      src = sourceHue(f.record);
+    for (const flat of flats ?? []) {
+      const apart = Math.hypot(flat.x - light.x, flat.y - light.y, flat.z - light.z);
+      if (apart > best) continue;
+      best = apart;
+      src = sourceHue(flat.record);
     }
     return src ? hueOf([src[0] * tone[0], src[1] * tone[1], src[2] * tone[2]]) : tone;
   });
@@ -95,13 +95,13 @@ const _out = new Float32Array(3);
  * unset: moods off, or a light the layout did not hang) keeps the base. The answer is a shared scratch: read it before
  * the next call.
  */
-export function moodColor(base, l) {
-  const h = l?.moodHue;
-  if (!h) return base;
+export function moodColor(base, light) {
+  const lightHue = light?.moodHue;
+  if (!lightHue) return base;
   const y = luma(base);
-  _out[0] = y * h[0];
-  _out[1] = y * h[1];
-  _out[2] = y * h[2];
+  _out[0] = y * lightHue[0];
+  _out[1] = y * lightHue[1];
+  _out[2] = y * lightHue[2];
   return _out;
 }
 

@@ -23,13 +23,13 @@ export function createDungeonEngine(ctx, parts = []) {
     if (part) live.push(part);
   }
   const each = (door, ...args) => {
-    for (const p of live) p[door]?.(...args);
+    for (const piece of live) piece[door]?.(...args);
   };
   const named = (door) => {
     const out = {};
-    for (const p of live) {
-      const v = p[door]?.();
-      if (v != null) out[p.name] = v;
+    for (const piece of live) {
+      const answer = piece[door]?.();
+      if (answer != null) out[piece.name] = answer;
     }
     return Object.keys(out).length ? out : null;
   };
@@ -41,34 +41,34 @@ export function createDungeonEngine(ctx, parts = []) {
     movedText: (sizeMoved) => (sizeMoved ? movedForSizeText() : movedForLayoutText()),
     /** A press on one of the engine's keys (`engine:...`): the first part that owns it answers; 0 for none. */
     press(key, mode) {
-      for (const p of live) {
-        const r = p.press?.(key, mode);
-        if (r != null) return r;
+      for (const piece of live) {
+        const reply = piece.press?.(key, mode);
+        if (reply != null) return reply;
       }
       return 0;
     },
     /** What one of the engine's keys holds, for the hover plaque; null for none. */
     contents(key) {
-      for (const p of live) {
-        const r = p.contents?.(key);
-        if (r != null) return r;
+      for (const piece of live) {
+        const reply = piece.contents?.(key);
+        if (reply != null) return reply;
       }
       return null;
     },
     /** Where an online death in this dungeon wakes the player, or null for the door: the first part with a spot. */
     wakeSpot() {
-      for (const p of live) {
-        const at = p.wakeSpot?.();
+      for (const piece of live) {
+        const at = piece.wakeSpot?.();
         if (at) return at;
       }
       return null;
     },
     /** Is a due foe's respawn held? Any part may hold it (a player watching its marker). */
-    respawnHeld: (f) => live.some((p) => p.respawnHeld?.(f) === true),
+    respawnHeld: (foe) => live.some((piece) => piece.respawnHeld?.(foe) === true),
     /** The dungeon's ambient as the parts would have it: each part may change the colour the last one gave. */
     ambient(rgb) {
       let out = rgb;
-      for (const p of live) out = p.ambient?.(out) ?? out;
+      for (const piece of live) out = piece.ambient?.(out) ?? out;
       return out;
     },
     frame: (dt, feet, eye) => each('frame', dt, feet, eye),
@@ -78,7 +78,7 @@ export function createDungeonEngine(ctx, parts = []) {
     /** A save's record, laid back only under its own print. */
     restore(rec) {
       if (!rec || rec.print !== print) return false;
-      for (const p of live) p.restore?.(rec.parts?.[p.name] ?? null);
+      for (const piece of live) piece.restore?.(rec.parts?.[piece.name] ?? null);
       return true;
     },
     /** The room's memory: the shared half of each part, and the print. */
@@ -86,12 +86,12 @@ export function createDungeonEngine(ctx, parts = []) {
     /** The room's memory, applied only under its own print. */
     applyMemory(mem) {
       if (!mem || mem.print !== print) return false;
-      for (const p of live) p.applyMemory?.(mem.parts?.[p.name] ?? null);
+      for (const piece of live) piece.applyMemory?.(mem.parts?.[piece.name] ?? null);
       return true;
     },
     /** Tears every part down, last built first; a second call finds none left. */
     destroy() {
-      for (const p of live.splice(0).reverse()) p.destroy?.();
+      for (const piece of live.splice(0).reverse()) piece.destroy?.();
     },
   });
 }

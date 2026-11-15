@@ -14,12 +14,12 @@ export const LAST_FIRE_WAKE_M = 1.6;
 export function fireAt(fires, feet) {
   let best = -1,
     bestD = Infinity;
-  (fires ?? []).forEach((f, i) => {
-    if (!Array.isArray(f) || Math.abs(f[1] - feet[1]) > 2.5) return;
-    const d = Math.hypot(f[0] - feet[0], f[2] - feet[2]);
-    if (d <= LAST_FIRE_REACH_M && d < bestD) {
+  (fires ?? []).forEach((fire, i) => {
+    if (!Array.isArray(fire) || Math.abs(fire[1] - feet[1]) > 2.5) return;
+    const apart = Math.hypot(fire[0] - feet[0], fire[2] - feet[2]);
+    if (apart <= LAST_FIRE_REACH_M && apart < bestD) {
       best = i;
-      bestD = d;
+      bestD = apart;
     }
   });
   return best;

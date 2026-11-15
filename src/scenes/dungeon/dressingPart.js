@@ -16,7 +16,7 @@ const SITE_MARGIN_M = 1;
 /** The plan less every dressing inside a site's disc and margin (`sites` the Delve's: x, y, z and r). */
 export function clearOfSites(plan, sites) {
   return plan.filter(({ at }) =>
-    (sites ?? []).every((s) => Math.hypot(at[0] - s.x, at[2] - s.z) >= s.r + SITE_MARGIN_M || Math.abs(at[1] - s.y) > 3),
+    (sites ?? []).every((site) => Math.hypot(at[0] - site.x, at[2] - site.z) >= site.r + SITE_MARGIN_M || Math.abs(at[1] - site.y) > 3),
   );
 }
 
@@ -46,18 +46,18 @@ export function dressingPart(engine) {
   /** One batch for each record the plan stands, once the Delve's sites are known. */
   function mint() {
     const groups = new Map();
-    for (const d of clearOfSites(plan, engine.ctx.delveSites?.())) {
-      const key = `${d.archive}_${d.record}`;
-      if (!groups.has(key)) groups.set(key, { archive: d.archive, record: d.record, feet: [] });
-      groups.get(key).feet.push(d.at);
+    for (const dressing of clearOfSites(plan, engine.ctx.delveSites?.())) {
+      const key = `${dressing.archive}_${dressing.record}`;
+      if (!groups.has(key)) groups.set(key, { archive: dressing.archive, record: dressing.record, feet: [] });
+      groups.get(key).feet.push(dressing.at);
     }
     return Promise.all(
       [...groups.values()].map(async ({ archive, record, feet }) => {
-        const t = await deps.getTexture(archive);
-        if (dead || !t || record >= t.recordCount) return;
+        const tex = await deps.getTexture(archive);
+        if (dead || !tex || record >= tex.recordCount) return;
         deps.uploadRecord?.(archive, record);
-        const batch = renderer.createBillboardBatch(archive, record, billboardSize(t, record), feet.map((p) => [p[0], p[1], p[2]]));
-        armFlatAnim(batch, t, archive, record, api.flatAnims, deps.uploadRecordFrame);
+        const batch = renderer.createBillboardBatch(archive, record, billboardSize(tex, record), feet.map((foot) => [foot[0], foot[1], foot[2]]));
+        armFlatAnim(batch, tex, archive, record, api.flatAnims, deps.uploadRecordFrame);
         batches.push(batch);
         if (shown) api.billboardBatches.push(batch);
       }),

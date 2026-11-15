@@ -24,45 +24,46 @@ export const TRAP_FORM = Object.freeze([1.3, 0.8, 0.7]);
 export const TRAP_LOCK_MAX = 18;
 
 /** What a trap does, by its action flag: hurt, a spell, a magicka drain or poison; null for no trap. */
-export function trapKindOf(o) {
-  const f = o?.actionFlag;
-  if (!EFFECT_ACTION_FLAGS.has(f)) return null;
-  if (o.kind !== 'effect' && o.kind !== 'door') return null;
-  if (f === ACTION_FLAGS.CastSpell) return 'spell';
-  if (f === ACTION_FLAGS.DrainMagicka) return 'drain';
-  if (f === ACTION_FLAGS.Poison) return 'poison';
+export function trapKindOf(obj) {
+  const flag = obj?.actionFlag;
+  if (!EFFECT_ACTION_FLAGS.has(flag)) return null;
+  if (obj.kind !== 'effect' && obj.kind !== 'door') return null;
+  if (flag === ACTION_FLAGS.CastSpell) return 'spell';
+  if (flag === ACTION_FLAGS.DrainMagicka) return 'drain';
+  if (flag === ACTION_FLAGS.Poison) return 'poison';
   return 'hurt';
 }
 
 /** The traps among an action system's objects. */
-export const trapsOf = (objects) => [...(objects ?? [])].filter((o) => trapKindOf(o) != null);
+export const trapsOf = (objects) => [...(objects ?? [])].filter((obj) => trapKindOf(obj) != null);
 
 /** The notice chance (percent) for a player's Luck and Lockpicking: half the time at an average Luck, a point a
  *  point of Luck either way, a quarter of the Lockpicking skill on top, held to its bounds. */
 export function trapNoticeChance(luck, lockpicking) {
-  const c = Math.round(50 + ((Number(luck) || 0) - 50) + (Number(lockpicking) || 0) / 4);
-  return Math.max(TRAP_NOTICE_MIN, Math.min(TRAP_NOTICE_MAX, c));
+  const percent = Math.round(50 + ((Number(luck) || 0) - 50) + (Number(lockpicking) || 0) / 4);
+  return Math.max(TRAP_NOTICE_MIN, Math.min(TRAP_NOTICE_MAX, percent));
 }
 
 /** Is a trap noticed in passing this visit? One roll a trap a visit, the same roll however often the player passes. */
 export function trapNoticed(visitSeed, trapKey, chance) {
-  const r = laneRandom(hash32(visitSeed >>> 0, fnv1a(utf8(String(trapKey))))).next();
-  return r * 100 < chance;
+  const roll = laneRandom(hash32(visitSeed >>> 0, fnv1a(utf8(String(trapKey))))).next();
+  return roll * 100 < chance;
 }
 
 /** The lock a trap is disarmed at: its bite per level for a hurting trap, a fixed lock for the others, held under the
  *  magically held tier so a hand can always try. */
-export function trapLock(o) {
-  const kind = trapKindOf(o);
+export function trapLock(obj) {
+  const kind = trapKindOf(obj);
   if (kind === 'spell') return 12;
   if (kind === 'poison') return 10;
   if (kind === 'drain') return 8;
-  const bite = Math.max(1, o?.isFlat ? o.magnitude ?? 1 : o?.axisRaw ?? o?.magnitude ?? 1);
+  const bite = Math.max(1, obj?.isFlat ? (obj.magnitude ?? 1) : (obj?.axisRaw ?? obj?.magnitude ?? 1));
   return Math.max(2, Math.min(TRAP_LOCK_MAX, Math.round(bite * 2)));
 }
 
 /** The poison a poison trap gives: one of the eight weapon poisons, picked by the trap's own number. */
-export const trapPoisonType = (o) => POISON_START_VALUE + (Math.abs(o?.isFlat ? o.magnitude ?? 0 : o?.axisRaw ?? o?.magnitude ?? 0) % 8);
+export const trapPoisonType = (obj) =>
+  POISON_START_VALUE + (Math.abs(obj?.isFlat ? (obj.magnitude ?? 0) : (obj?.axisRaw ?? obj?.magnitude ?? 0)) % 8);
 
 /** The disarm chance: the lock law's own pick (DFU's interior lockpicking chance) at the trap's lock. */
 export const trapDisarmChance = (level, lock, lockpicking) => interiorLockpickingChance(level, lock, lockpicking);

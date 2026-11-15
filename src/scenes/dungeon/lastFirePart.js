@@ -32,11 +32,11 @@ export function lastFirePart(engine) {
      *  for none - no fire stood by, or it has gone out. */
     wakeSpot() {
       if (!on() || mine < 0 || !Array.isArray(fires[mine])) return null;
-      const f = fires[mine];
+      const hearth = fires[mine];
       for (const [dx, dz] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) {
-        const from = [f[0], f[1] + 0.9, f[2]];
+        const from = [hearth[0], hearth[1] + 0.9, hearth[2]];
         if (api?.collider?.raycast?.(from, [dx, 0, dz], LAST_FIRE_WAKE_M + 0.4) < LAST_FIRE_WAKE_M + 0.4) continue;
-        const at = floorLanding(api?.collider, [f[0] + dx * LAST_FIRE_WAKE_M, f[1] + 1.08, f[2] + dz * LAST_FIRE_WAKE_M]);
+        const at = floorLanding(api?.collider, [hearth[0] + dx * LAST_FIRE_WAKE_M, hearth[1] + 1.08, hearth[2] + dz * LAST_FIRE_WAKE_M]);
         if (at) {
           hud?.add?.(LAST_FIRE_TEXT.woke());
           return at;

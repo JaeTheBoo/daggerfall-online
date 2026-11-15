@@ -37,7 +37,7 @@ export const DRESS = Object.freeze({
   storeyM: 6,
 });
 
-const d2 = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
+const dist2 = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
 const flat2 = (a, b) => (a[0] - b[0]) ** 2 + (a[2] - b[2]) ** 2;
 const AXES = Object.freeze([
   [1, 0],
@@ -47,7 +47,7 @@ const AXES = Object.freeze([
 ]);
 
 /** A scenery flat of the layout's: a decorative archive, no action, not a person. */
-export const isDressFlat = (f) => !!f && DRESS_SET.has(f.archive) && !f.action && !f.npc;
+export const isDressFlat = (flat) => !!flat && DRESS_SET.has(flat.archive) && !flat.action && !flat.npc;
 
 /**
  * The dungeon's dressing set: each decorative record its blocks use, with how often, kept only where most of its flats
@@ -58,19 +58,19 @@ export const isDressFlat = (f) => !!f && DRESS_SET.has(f.archive) && !f.action &
 export function dressPalette(blocks, gap) {
   const tally = new Map();
   for (const b of blocks ?? []) {
-    for (const f of b?.layout?.flats ?? []) {
-      if (!isDressFlat(f)) continue;
-      const key = `${f.archive}_${f.record}`;
-      const t = tally.get(key) ?? { archive: f.archive, record: f.record, n: 0, stood: 0 };
-      t.n++;
-      const at = [f.x + b.originX, f.y, f.z + b.originZ];
+    for (const flat of b?.layout?.flats ?? []) {
+      if (!isDressFlat(flat)) continue;
+      const key = `${flat.archive}_${flat.record}`;
+      const tallied = tally.get(key) ?? { archive: flat.archive, record: flat.record, n: 0, stood: 0 };
+      tallied.n++;
+      const at = [flat.x + b.originX, flat.y, flat.z + b.originZ];
       const down = gap(at, false);
-      if (down <= DRESS.standM && down < gap(at, true)) t.stood++;
-      tally.set(key, t);
+      if (down <= DRESS.standM && down < gap(at, true)) tallied.stood++;
+      tally.set(key, tallied);
     }
   }
   return [...tally.values()]
-    .filter((t) => t.stood * 2 > t.n)
+    .filter((tallied) => tallied.stood * 2 > tallied.n)
     .sort((a, b) => a.archive - b.archive || a.record - b.record)
     .map(({ archive, record, n }) => ({ archive, record, n }));
 }
@@ -82,19 +82,20 @@ export function colliderDressProbe(collider, floor) {
   const only = { only: ['dungeon'] };
   return {
     floor,
-    gap: (p, up) => collider.raycast(p, [0, up ? 1 : -1, 0], DRESS.ceilingM, only),
-    wall: (p, dx, dz, m) => collider.raycast([p[0], p[1] + 0.9, p[2]], [dx, 0, dz], m, only),
-    ceiling: (p) => Number.isFinite(collider.raycast([p[0], p[1] + 0.2, p[2]], [0, 1, 0], DRESS.ceilingM, only)),
+    gap: (point, up) => collider.raycast(point, [0, up ? 1 : -1, 0], DRESS.ceilingM, only),
+    wall: (point, dx, dz, reach) => collider.raycast([point[0], point[1] + 0.9, point[2]], [dx, 0, dz], reach, only),
+    ceiling: (point) =>
+      Number.isFinite(collider.raycast([point[0], point[1] + 0.2, point[2]], [0, 1, 0], DRESS.ceilingM, only)),
     pieces: collider.bucketBoxes?.({ skip: ['dungeon'] }) ?? [],
   };
 }
 
 /** Does a box reach into the disc of `r` round a floor point, up to a body's height over it? */
-const boxNear = (b, p, r) => {
-  if (b.max[1] < p[1] - 0.25 || b.min[1] > p[1] + 2.5) return false;
-  const dx = Math.max(b.min[0] - p[0], 0, p[0] - b.max[0]),
-    dz = Math.max(b.min[2] - p[2], 0, p[2] - b.max[2]);
-  return dx * dx + dz * dz < r * r;
+const boxNear = (b, point, radius) => {
+  if (b.max[1] < point[1] - 0.25 || b.min[1] > point[1] + 2.5) return false;
+  const dx = Math.max(b.min[0] - point[0], 0, point[0] - b.max[0]),
+    dz = Math.max(b.min[2] - point[2], 0, point[2] - b.max[2]);
+  return dx * dx + dz * dz < radius * radius;
 };
 
 /**
@@ -106,62 +107,81 @@ export function dressingPlan({ plan, blocks, palette, probe, doors = [], fires =
   if (!palette?.length || !probe || isPalaceLayout(blocks)) return [];
   const markers = [...enemyMarks(blocks), ...itemMarks(blocks)];
   const start = dungeonStart(blocks);
-  const flats = (blocks ?? []).flatMap((b) => (b?.layout?.flats ?? []).map((f) => [f.x + b.originX, f.y, f.z + b.originZ]));
-  const weight = palette.reduce((s, p) => s + p.n, 0);
+  const flats = (blocks ?? []).flatMap((b) =>
+    (b?.layout?.flats ?? []).map((flat) => [flat.x + b.originX, flat.y, flat.z + b.originZ]),
+  );
+  const weight = palette.reduce((sum, entry) => sum + entry.n, 0);
   const out = [];
-  (blocks ?? []).forEach((b, bi) => {
+  (blocks ?? []).forEach((b, blockIndex) => {
     const lay = b?.layout;
     if (!lay || lay.castleBlock || isBorderBlock(b.name)) return;
     const water = blockWaterY(lay);
     const storeys = [];
-    for (const y of (lay.markers ?? []).map((m) => m.y).sort((a, c) => a - c))
+    for (const y of (lay.markers ?? []).map((mark) => mark.y).sort((a, b) => a - b))
       if (!storeys.length || y - storeys[storeys.length - 1] >= DRESS.storeyM) storeys.push(y);
     if (!storeys.length) storeys.push(0);
     const n = Math.floor(RDB_SIDE / DRESS.gridM),
       pad = (RDB_SIDE - (n - 1) * DRESS.gridM) / 2;
     const cands = [];
     for (const y of storeys)
-      for (let gz = 0; gz < n; gz++)
-        for (let gx = 0; gx < n; gx++) cands.push([b.originX + pad + gx * DRESS.gridM, y, b.originZ + pad + gz * DRESS.gridM]);
-    const r = laneRandom(dungeonLaneSeed(plan, 'dressing', bi));
+      for (let cellZ = 0; cellZ < n; cellZ++)
+        for (let cellX = 0; cellX < n; cellX++)
+          cands.push([b.originX + pad + cellX * DRESS.gridM, y, b.originZ + pad + cellZ * DRESS.gridM]);
+    const radius = laneRandom(dungeonLaneSeed(plan, 'dressing', blockIndex));
     for (let i = cands.length - 1; i > 0; i--) {
-      const j = Math.floor(r.next() * (i + 1));
+      const j = Math.floor(radius.next() * (i + 1));
       [cands[i], cands[j]] = [cands[j], cands[i]];
     }
     const mine = [];
     for (let k = 0; k < Math.min(DRESS.tries, cands.length) && mine.length < DRESS.perBlock; k++) {
-      const pos = dressSpot(cands[k], { probe, water, doors, fires, markers, start, flats, taken: [...out.map((o) => o.at), ...mine] });
+      const pos = dressSpot(cands[k], {
+        probe,
+        water,
+        doors,
+        fires,
+        markers,
+        start,
+        flats,
+        taken: [...out.map((done) => done.at), ...mine],
+      });
       if (pos) mine.push(pos);
     }
     for (const at of mine) {
-      let pick = r.next() * weight,
-        p = palette[0];
-      for (const q of palette) {
-        p = q;
-        pick -= q.n;
+      let pick = radius.next() * weight,
+        point = palette[0];
+      for (const option of palette) {
+        point = option;
+        pick -= option.n;
         if (pick < 0) break;
       }
-      out.push({ block: bi, archive: p.archive, record: p.record, at });
+      out.push({ block: blockIndex, archive: point.archive, record: point.record, at });
     }
   });
   return out;
 }
 
 /** One candidate's floor spot, or null where any rule refuses it. */
-export function dressSpot(at, { probe, water = -Infinity, doors = [], fires = [], markers = [], start = null, flats = [], taken = [] }) {
-  const f = probe.floor(at);
-  if (!f || !Number.isFinite(f.y) || !(f.ny > DRESS.flatNy)) return null;
-  const pos = [at[0], f.y, at[2]];
+export function dressSpot(
+  at,
+  { probe, water = -Infinity, doors = [], fires = [], markers = [], start = null, flats = [], taken = [] },
+) {
+  const flat = probe.floor(at);
+  if (!flat || !Number.isFinite(flat.y) || !(flat.ny > DRESS.flatNy)) return null;
+  const pos = [at[0], flat.y, at[2]];
   if (pos[1] < water + DRESS.dryM) return null;
-  const near = (list, m) => list.some((q) => d2(q, pos) < m * m);
-  const nearOnStorey = (list, m) => list.some((q) => flat2(q, pos) < m * m && Math.abs(q[1] - pos[1]) < DRESS.storeyM);
+  const near = (list, reach) => list.some((option) => dist2(option, pos) < reach * reach);
+  const nearOnStorey = (list, reach) =>
+    list.some((option) => flat2(option, pos) < reach * reach && Math.abs(option[1] - pos[1]) < DRESS.storeyM);
   if (near(doors, DRESS.doorM) || near(fires, DRESS.fireM) || nearOnStorey(markers, DRESS.markerM)) return null;
-  if (start && d2(start, pos) < DRESS.startM * DRESS.startM) return null;
+  if (start && dist2(start, pos) < DRESS.startM * DRESS.startM) return null;
   if (nearOnStorey(flats, DRESS.flatM) || near(taken, DRESS.spacingM)) return null;
   if ((probe.pieces ?? []).some((b) => boxNear(b, pos, DRESS.moverM))) return null;
   if (!probe.ceiling(pos)) return null;
   if (AXES.some(([dx, dz]) => probe.wall(pos, dx, dz, DRESS.clearM) < DRESS.clearM)) return null;
   // against a wall, with the way past it open
-  const against = AXES.some(([dx, dz]) => probe.wall(pos, dx, dz, DRESS.wallM) < DRESS.wallM && !(probe.wall(pos, -dx, -dz, DRESS.wayM) < DRESS.wayM));
+  const against = AXES.some(
+    ([dx, dz]) =>
+      probe.wall(pos, dx, dz, DRESS.wallM) < DRESS.wallM && !(probe.wall(pos, -dx, -dz, DRESS.wayM) < DRESS.wayM),
+  );
   return against ? pos : null;
 }

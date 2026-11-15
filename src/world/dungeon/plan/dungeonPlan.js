@@ -84,8 +84,8 @@ export function planCore(plan) {
 /** The plan's hash: SHA-256 of its core, 64 hex. Cheap - nothing is laid to name it. */
 export const planHash = (plan) => sha256Hex(planJson(planCore(plan)));
 
-const r3 = (v) => Math.round((Number(v) || 0) * 1000);
-const markerRow = (m) => [m.archive ?? 199, m.record, m.position ?? -1, r3(m.x), r3(m.y), r3(m.z), m.flags ?? 0, m.factionOrMobileId ?? 0];
+const milli = (num) => Math.round((Number(num) || 0) * 1000);
+const markerRow = (marker) => [marker.archive ?? 199, marker.record, marker.position ?? -1, milli(marker.x), milli(marker.y), milli(marker.z), marker.flags ?? 0, marker.factionOrMobileId ?? 0];
 
 /**
  * The digest of what a layout laid (dungeonLayout.js layoutDungeon's `blocks`): every block's origin, placed models,
@@ -93,17 +93,17 @@ const markerRow = (m) => [m.archive ?? 199, m.record, m.position ?? -1, r3(m.x),
  */
 export function layoutDigest(blocks) {
   const rows = (blocks ?? []).map((b) => {
-    const l = b.layout ?? {};
+    const lay = b.layout ?? {};
     return [
       b.name,
-      r3(b.originX),
-      r3(b.originZ),
-      l.waterLevel ?? 10000,
-      l.castleBlock ? 1 : 0,
-      (l.placements ?? []).map((p) => [p.modelIdNum, p.position ?? -1, Array.from(p.matrix ?? [], r3), p.action ? p.action.actionFlag ?? 0 : -1]),
-      (l.actionDoors ?? []).map((d) => [d.modelIdNum, d.position ?? -1, d.disabled ? 1 : 0, d.startingLockValue ?? 0, Array.from(d.matrix ?? [], r3)]),
-      (l.flats ?? []).map((f) => [f.archive, f.record, f.position ?? -1, r3(f.x), r3(f.y), r3(f.z)]),
-      (l.markers ?? []).map(markerRow),
+      milli(b.originX),
+      milli(b.originZ),
+      lay.waterLevel ?? 10000,
+      lay.castleBlock ? 1 : 0,
+      (lay.placements ?? []).map((placed) => [placed.modelIdNum, placed.position ?? -1, Array.from(placed.matrix ?? [], milli), placed.action ? placed.action.actionFlag ?? 0 : -1]),
+      (lay.actionDoors ?? []).map((door) => [door.modelIdNum, door.position ?? -1, door.disabled ? 1 : 0, door.startingLockValue ?? 0, Array.from(door.matrix ?? [], milli)]),
+      (lay.flats ?? []).map((flat) => [flat.archive, flat.record, flat.position ?? -1, milli(flat.x), milli(flat.y), milli(flat.z)]),
+      (lay.markers ?? []).map(markerRow),
     ];
   });
   return sha256Hex(planJson(rows));

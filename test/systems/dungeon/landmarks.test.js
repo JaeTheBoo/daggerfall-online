@@ -85,7 +85,7 @@ test('the landmarks part says a block\'s name once a visit as the player first w
 test('dungeon landmarks: the Features row and its Settings place', () => {
   const f = FEATURES.find((x) => x.id === 'dungeon-landmarks');
   assert.deepEqual({ ...f.control }, { store: 'prefs', key: LANDMARK_PREF, initial: true, online: 'player' });
-  assert.match(rd('src/ui/settings/settingsMap.js'), /'feat:dungeon-traps', 'feat:dungeon-landmarks'\]/);
+  assert.match(rd('src/ui/settings/settingsMap.js'), /'feat:dungeon-traps',\s*'feat:dungeon-landmarks',?\s*\]/);
   assert.match(rd('src/scenes/dungeon/dungeonParts.js'), /\blandmarksPart\b/);
 });
 
