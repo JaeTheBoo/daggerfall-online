@@ -3,9 +3,12 @@
   "721ec7148ab1": [
    "belt",
    "challenger_straps",
+   "gauntlets_mithril",
    "sheath_pistolet_l",
    "slung_shield_buckler_orcish",
-   "under_chain"
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ],
   "fb4cc0536e57": [
    "anticlere_surcoat",
@@ -156,7 +159,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -380,9 +382,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -538,7 +538,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -700,9 +699,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -721,7 +718,10 @@
   "94050953c0b3": [
    "belt",
    "challenger_straps",
-   "under_chain"
+   "gauntlets_mithril",
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ]
  },
  "attack_sword": {
@@ -729,8 +729,11 @@
    "belt",
    "challenger_straps",
    "dagger_elven",
+   "gauntlets_mithril",
    "sheath_pistolet_l",
-   "under_chain"
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ],
   "eeef87aae44e": [
    "anticlere_surcoat",
@@ -869,7 +872,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -1085,9 +1087,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -1155,8 +1155,11 @@
    "belt",
    "challenger_straps",
    "dagger_elven",
+   "gauntlets_mithril",
    "shield_tower_silver",
-   "under_chain"
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ],
   "c65eb128e9c3": [
    "anticlere_surcoat",
@@ -1295,7 +1298,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -1523,9 +1525,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -1546,9 +1546,12 @@
   "7ee6c56825c3": [
    "belt",
    "challenger_straps",
+   "gauntlets_mithril",
    "sheath_pistolet_l",
    "slung_shield_buckler_orcish",
-   "under_chain"
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ],
   "f2103e76977f": [
    "anticlere_surcoat",
@@ -1705,7 +1708,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -1918,9 +1920,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -1941,8 +1941,11 @@
   "a5323fbaadd4": [
    "belt",
    "challenger_straps",
+   "gauntlets_mithril",
    "sheath_pistolet_l",
-   "under_chain"
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ],
   "cac0799deecd": [
    "anticlere_surcoat",
@@ -2072,7 +2075,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -2252,9 +2254,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -2275,10 +2275,13 @@
   "d86bc5c5894d": [
    "belt",
    "challenger_straps",
+   "gauntlets_mithril",
    "sheath_crossbow_iron_kite",
    "sheath_pistolet_l",
    "slung_shield_buckler_orcish",
-   "under_chain"
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ],
   "ee813d5095cc": [
    "anticlere_surcoat",
@@ -2408,7 +2411,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -2708,9 +2710,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -2731,8 +2731,11 @@
   "34ea586bcbed": [
    "belt",
    "challenger_straps",
+   "gauntlets_mithril",
    "sheath_pistolet_l",
-   "under_chain"
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ],
   "e87747f68c34": [
    "anticlere_surcoat",
@@ -2862,7 +2865,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -3042,9 +3044,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -3065,8 +3065,11 @@
   "595256e52960": [
    "belt",
    "challenger_straps",
+   "gauntlets_mithril",
    "sheath_pistolet_l",
-   "under_chain"
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ],
   "9c667722981c": [
    "anticlere_surcoat",
@@ -3196,7 +3199,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -3376,9 +3378,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -3554,7 +3554,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -3778,9 +3777,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -3810,15 +3807,21 @@
    "belt",
    "challenger_straps",
    "dagger_elven",
+   "gauntlets_mithril",
    "sheath_pistolet_l",
-   "under_chain"
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ]
  },
  "breathe_bow": {
   "d6666a1ae54d": [
    "belt",
    "challenger_straps",
-   "under_chain"
+   "gauntlets_mithril",
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ],
   "e2e189d5420a": [
    "anticlere_surcoat",
@@ -3974,7 +3977,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -4126,9 +4128,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -4320,7 +4320,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -4617,9 +4616,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -4638,10 +4635,13 @@
   "d374dc3b2496": [
    "belt",
    "challenger_straps",
+   "gauntlets_mithril",
    "sheath_crossbow_iron_kite",
    "sheath_pistolet_l",
    "slung_shield_buckler_orcish",
-   "under_chain"
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ]
  },
  "charm": {
@@ -4696,8 +4696,11 @@
    "belt",
    "challenger_straps",
    "dagger_elven",
+   "gauntlets_mithril",
    "sheath_pistolet_l",
-   "under_chain"
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ],
   "9bffab3d669e": [
    "anticlere_surcoat",
@@ -4857,7 +4860,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -5081,9 +5083,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -5114,10 +5114,13 @@
   "7853f773f540": [
    "belt",
    "challenger_straps",
+   "gauntlets_mithril",
    "sheath_crossbow_iron_kite",
    "sheath_pistolet_l",
    "slung_shield_buckler_orcish",
-   "under_chain"
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ],
   "7f7faf5aac49": [
    "anticlere_surcoat",
@@ -5247,7 +5250,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -5542,9 +5544,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -5732,7 +5732,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -6095,9 +6094,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -6128,10 +6125,13 @@
    "challenger_straps",
    "dagger_daedric_l",
    "dagger_elven",
+   "gauntlets_mithril",
    "sheath_crossbow_iron_kite",
    "sheath_pistolet_l",
    "slung_shield_buckler_orcish",
-   "under_chain"
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ]
  },
  "crouch_walk": {
@@ -6302,7 +6302,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -6665,9 +6664,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -6698,10 +6695,13 @@
    "challenger_straps",
    "dagger_daedric_l",
    "dagger_elven",
+   "gauntlets_mithril",
    "sheath_crossbow_iron_kite",
    "sheath_pistolet_l",
    "slung_shield_buckler_orcish",
-   "under_chain"
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ]
  },
  "dance": {
@@ -6754,11 +6754,14 @@
    "belt",
    "challenger_straps",
    "dagger_elven",
+   "gauntlets_mithril",
    "sheath_crossbow_iron_kite",
    "sheath_pistolet_l",
    "shield_tower_silver",
    "slung_shield_buckler_orcish",
-   "under_chain"
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ],
   "d23254f981fe": [
    "anticlere_surcoat",
@@ -6944,7 +6947,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -7332,9 +7334,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -7592,7 +7592,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -7980,9 +7979,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -8012,11 +8009,14 @@
    "belt",
    "challenger_straps",
    "dagger_elven",
+   "gauntlets_mithril",
    "sheath_crossbow_iron_kite",
    "sheath_pistolet_l",
    "shield_tower_silver",
    "slung_shield_buckler_orcish",
-   "under_chain"
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ]
  },
  "gesture": {
@@ -8202,7 +8202,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -8431,9 +8430,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -8453,8 +8450,11 @@
    "belt",
    "challenger_straps",
    "dagger_elven",
+   "gauntlets_mithril",
    "shield_tower_silver",
-   "under_chain"
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ]
  },
  "gunready": {
@@ -8586,7 +8586,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -8739,9 +8738,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -8760,14 +8757,20 @@
   "73fe240fde53": [
    "belt",
    "challenger_straps",
-   "under_chain"
+   "gauntlets_mithril",
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ]
  },
  "gunreload": {
   "7f7c811c7bc3": [
    "belt",
    "challenger_straps",
-   "under_chain"
+   "gauntlets_mithril",
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ],
   "d7d804a18aaa": [
    "anticlere_surcoat",
@@ -8897,7 +8900,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -9050,9 +9052,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -9073,9 +9073,12 @@
   "7cbaf511a6cb": [
    "belt",
    "challenger_straps",
+   "gauntlets_mithril",
    "sheath_crossbow_iron_kite",
    "slung_shield_buckler_orcish",
-   "under_chain"
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ],
   "dae74c99e4c9": [
    "anticlere_surcoat",
@@ -9205,7 +9208,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -9478,9 +9480,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -9501,7 +9501,10 @@
   "07c57a8cc3cd": [
    "belt",
    "challenger_straps",
-   "under_chain"
+   "gauntlets_mithril",
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ],
   "b4bc1bf069fc": [
    "anticlere_surcoat",
@@ -9631,7 +9634,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -9784,9 +9786,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -9807,7 +9807,10 @@
   "590a085e4006": [
    "belt",
    "challenger_straps",
-   "under_chain"
+   "gauntlets_mithril",
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ],
   "7730b84702aa": [
    "anticlere_surcoat",
@@ -9937,7 +9940,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -10090,9 +10092,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -10113,10 +10113,13 @@
   "8c1599982389": [
    "belt",
    "challenger_straps",
+   "gauntlets_mithril",
    "sheath_crossbow_iron_kite",
    "sheath_pistolet_l",
    "slung_shield_buckler_orcish",
-   "under_chain"
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ],
   "965fdb90a374": [
    "anticlere_surcoat",
@@ -10246,7 +10249,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -10541,9 +10543,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -10735,7 +10735,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -11023,9 +11022,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -11044,10 +11041,13 @@
   "c7f0f8e07691": [
    "belt",
    "challenger_straps",
+   "gauntlets_mithril",
    "sheath_crossbow_iron_kite",
    "sheath_pistolet_l",
    "slung_shield_buckler_orcish",
-   "under_chain"
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ]
  },
  "horseidle": {
@@ -11179,7 +11179,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -11467,9 +11466,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -11488,20 +11485,26 @@
   "4fbcaae78a7c": [
    "belt",
    "challenger_straps",
+   "gauntlets_mithril",
    "sheath_crossbow_iron_kite",
    "sheath_pistolet_l",
    "slung_shield_buckler_orcish",
-   "under_chain"
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ]
  },
  "horsewalk": {
   "70b676917710": [
    "belt",
    "challenger_straps",
+   "gauntlets_mithril",
    "sheath_crossbow_iron_kite",
    "sheath_pistolet_l",
    "slung_shield_buckler_orcish",
-   "under_chain"
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ],
   "a1f4af4ebaba": [
    "anticlere_surcoat",
@@ -11631,7 +11634,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -11919,9 +11921,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -11943,10 +11943,13 @@
    "belt",
    "challenger_straps",
    "dagger_elven",
+   "gauntlets_mithril",
    "sheath_crossbow_iron_kite",
    "sheath_pistolet_l",
    "slung_shield_buckler_orcish",
-   "under_chain"
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ],
   "dbe018189fec": [
    "anticlere_surcoat",
@@ -12106,7 +12109,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -12441,9 +12443,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -12625,7 +12625,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -12851,9 +12850,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -12872,9 +12869,12 @@
   "4fd438e367f5": [
    "belt",
    "challenger_straps",
+   "gauntlets_mithril",
    "sheath_pistolet_l",
    "slung_shield_buckler_orcish",
-   "under_chain"
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ]
  },
  "hurt_staff": {
@@ -13006,7 +13006,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -13168,9 +13167,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -13189,7 +13186,10 @@
   "ecf0ee16e9ab": [
    "belt",
    "challenger_straps",
-   "under_chain"
+   "gauntlets_mithril",
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ]
  },
  "idle": {
@@ -13351,7 +13351,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -13681,9 +13680,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -13713,10 +13710,13 @@
    "belt",
    "challenger_straps",
    "dagger_elven",
+   "gauntlets_mithril",
    "sheath_crossbow_iron_kite",
    "sheath_pistolet_l",
    "slung_shield_buckler_orcish",
-   "under_chain"
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ]
  },
  "idle_bow": {
@@ -13874,7 +13874,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -14100,9 +14099,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -14121,16 +14118,22 @@
   "6f3eb095c020": [
    "belt",
    "challenger_straps",
+   "gauntlets_mithril",
    "sheath_pistolet_l",
    "slung_shield_buckler_orcish",
-   "under_chain"
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ]
  },
  "idle_staff": {
   "2414b0cc63ad": [
    "belt",
    "challenger_straps",
-   "under_chain"
+   "gauntlets_mithril",
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ],
   "977d439dfd97": [
    "anticlere_surcoat",
@@ -14260,7 +14263,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -14422,9 +14424,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -14493,10 +14493,13 @@
    "challenger_straps",
    "dagger_daedric_l",
    "dagger_elven",
+   "gauntlets_mithril",
    "sheath_crossbow_iron_kite",
    "sheath_pistolet_l",
    "slung_shield_buckler_orcish",
-   "under_chain"
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ],
   "c4804f800aa5": [
    "anticlere_surcoat",
@@ -14665,7 +14668,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -15028,9 +15030,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -15155,10 +15155,13 @@
   "550cfaf8ba65": [
    "belt",
    "challenger_straps",
+   "gauntlets_mithril",
    "sheath_crossbow_iron_kite",
    "sheath_pistolet_l",
    "slung_shield_buckler_orcish",
-   "under_chain"
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ],
   "a803ad28321b": [
    "anticlere_surcoat",
@@ -15288,7 +15291,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -15583,9 +15585,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -15607,8 +15607,11 @@
    "belt",
    "challenger_straps",
    "dagger_elven",
+   "gauntlets_mithril",
    "shield_tower_silver",
-   "under_chain"
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ],
   "e1e8732c8dda": [
    "anticlere_surcoat",
@@ -15747,7 +15750,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -15976,9 +15978,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -16154,7 +16154,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -16378,9 +16377,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -16410,8 +16407,11 @@
    "belt",
    "challenger_straps",
    "dagger_elven",
+   "gauntlets_mithril",
    "sheath_pistolet_l",
-   "under_chain"
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ]
  },
  "parry_bow": {
@@ -16569,7 +16569,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -16721,9 +16720,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -16742,16 +16739,22 @@
   "4a8723633048": [
    "belt",
    "challenger_straps",
-   "under_chain"
+   "gauntlets_mithril",
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ]
  },
  "pistolready": {
   "1aeb5b199b81": [
    "belt",
    "challenger_straps",
+   "gauntlets_mithril",
    "sheath_pistolet_l",
    "slung_shield_buckler_orcish",
-   "under_chain"
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ],
   "620a57d3ed74": [
    "anticlere_surcoat",
@@ -16881,7 +16884,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -17108,9 +17110,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -17256,7 +17256,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -17483,9 +17482,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -17504,19 +17501,25 @@
   "fe5ddaddaca8": [
    "belt",
    "challenger_straps",
+   "gauntlets_mithril",
    "sheath_pistolet_l",
    "slung_shield_buckler_orcish",
-   "under_chain"
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ]
  },
  "pistolrun": {
   "bb446894e200": [
    "belt",
    "challenger_straps",
+   "gauntlets_mithril",
    "sheath_crossbow_iron_kite",
    "sheath_pistolet_l",
    "slung_shield_buckler_orcish",
-   "under_chain"
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ],
   "c8cb06555b83": [
    "anticlere_surcoat",
@@ -17646,7 +17649,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -17944,9 +17946,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -17967,9 +17967,12 @@
   "05e53c1fd1c9": [
    "belt",
    "challenger_straps",
+   "gauntlets_mithril",
    "sheath_pistolet_l",
    "slung_shield_buckler_orcish",
-   "under_chain"
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ],
   "6fc7b2d3b303": [
    "anticlere_surcoat",
@@ -18099,7 +18102,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -18326,9 +18328,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -18474,7 +18474,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -18701,9 +18700,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -18722,16 +18719,22 @@
   "bf0647f3b1d7": [
    "belt",
    "challenger_straps",
+   "gauntlets_mithril",
    "sheath_pistolet_l",
    "slung_shield_buckler_orcish",
-   "under_chain"
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ]
  },
  "play_flute": {
   "72e8db036753": [
    "belt",
    "challenger_straps",
-   "under_chain"
+   "gauntlets_mithril",
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ],
   "d00923ffaee3": [
    "anticlere_surcoat",
@@ -18862,7 +18865,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -19013,9 +19015,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -19036,7 +19036,10 @@
   "24e817ffc740": [
    "belt",
    "challenger_straps",
-   "under_chain"
+   "gauntlets_mithril",
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ],
   "4d8a17a2fee4": [
    "anticlere_surcoat",
@@ -19166,7 +19169,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -19318,9 +19320,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -19466,7 +19466,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -19618,9 +19617,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -19639,7 +19636,10 @@
   "bb5e40e65380": [
    "belt",
    "challenger_straps",
-   "under_chain"
+   "gauntlets_mithril",
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ]
  },
  "play_tambourine": {
@@ -19771,7 +19771,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -19922,9 +19921,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -19943,8 +19940,11 @@
   "f651f34257c8": [
    "belt",
    "challenger_straps",
+   "gauntlets_mithril",
    "tambourine",
-   "under_chain"
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ]
  },
  "pray": {
@@ -20160,7 +20160,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -20566,9 +20565,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -20599,11 +20596,14 @@
    "challenger_straps",
    "dagger_daedric_l",
    "dagger_elven",
+   "gauntlets_mithril",
    "sheath_crossbow_iron_kite",
    "sheath_pistolet_l",
    "shield_tower_silver",
    "slung_shield_buckler_orcish",
-   "under_chain"
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ]
  },
  "serve": {
@@ -20738,7 +20738,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -21033,9 +21032,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -21054,10 +21051,13 @@
   "f7d58f0aff03": [
    "belt",
    "challenger_straps",
+   "gauntlets_mithril",
    "sheath_crossbow_iron_kite",
    "sheath_pistolet_l",
    "slung_shield_buckler_orcish",
-   "under_chain"
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ]
  },
  "sit": {
@@ -21071,8 +21071,11 @@
    "belt",
    "challenger_straps",
    "dagger_elven",
+   "gauntlets_mithril",
    "shield_tower_silver",
-   "under_chain"
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ],
   "ce6e7024c6a1": [
    "anticlere_surcoat",
@@ -21211,7 +21214,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -21440,9 +21442,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -21665,7 +21665,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -22010,9 +22009,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -22042,10 +22039,13 @@
    "belt",
    "challenger_straps",
    "dagger_elven",
+   "gauntlets_mithril",
    "sheath_crossbow_iron_kite",
    "sheath_pistolet_l",
    "slung_shield_buckler_orcish",
-   "under_chain"
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ]
  },
  "sweep": {
@@ -22099,8 +22099,11 @@
    "belt",
    "challenger_straps",
    "dagger_elven",
+   "gauntlets_mithril",
    "sheath_pistolet_l",
-   "under_chain"
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ],
   "c0f7abf9d6f9": [
    "anticlere_surcoat",
@@ -22260,7 +22263,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -22484,9 +22486,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -22672,7 +22672,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -22902,9 +22901,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -22934,8 +22931,11 @@
    "belt",
    "challenger_straps",
    "dagger_elven",
+   "gauntlets_mithril",
    "sheath_pistolet_l",
-   "under_chain"
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ]
  },
  "twinguard": {
@@ -23085,7 +23085,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -23316,9 +23315,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -23339,8 +23336,11 @@
    "challenger_straps",
    "dagger_daedric_l",
    "dagger_elven",
+   "gauntlets_mithril",
    "sheath_pistolet_l",
-   "under_chain"
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ]
  },
  "twinmarch": {
@@ -23349,8 +23349,11 @@
    "challenger_straps",
    "dagger_daedric_l",
    "dagger_elven",
+   "gauntlets_mithril",
    "sheath_pistolet_l",
-   "under_chain"
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ],
   "44a40a4d1720": [
    "anticlere_surcoat",
@@ -23498,7 +23501,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -23729,9 +23731,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -23895,7 +23895,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -24126,9 +24125,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -24149,18 +24146,24 @@
    "challenger_straps",
    "dagger_daedric_l",
    "dagger_elven",
+   "gauntlets_mithril",
    "sheath_pistolet_l",
-   "under_chain"
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ]
  },
  "vault": {
   "91eb88113a05": [
    "belt",
    "challenger_straps",
+   "gauntlets_mithril",
    "sheath_crossbow_iron_kite",
    "sheath_pistolet_l",
    "slung_shield_buckler_orcish",
-   "under_chain"
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ],
   "b5d1f95a1dd8": [
    "anticlere_surcoat",
@@ -24290,7 +24293,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -24585,9 +24587,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -24763,7 +24763,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -25125,6 +25124,7 @@
    "belt",
    "challenger_straps",
    "dagger_elven",
+   "gauntlets_mithril",
    "sheath_crossbow_iron_kite",
    "sheath_pistolet_l",
    "slung_shield_buckler_orcish",
@@ -25286,7 +25286,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -25533,6 +25532,7 @@
   "e61815c64dc6": [
    "belt",
    "challenger_straps",
+   "gauntlets_mithril",
    "sheath_pistolet_l",
    "slung_shield_buckler_orcish",
    "under_chain"
@@ -25542,6 +25542,7 @@
   "6474815df1d7": [
    "belt",
    "challenger_straps",
+   "gauntlets_mithril",
    "under_chain"
   ],
   "eb540caaaabf": [
@@ -25672,7 +25673,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -26012,7 +26012,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -26268,6 +26267,7 @@
    "belt",
    "challenger_straps",
    "dagger_elven",
+   "gauntlets_mithril",
    "sheath_pistolet_l",
    "under_chain"
   ]
@@ -26276,6 +26276,7 @@
   "37e1f3f5a870": [
    "belt",
    "challenger_straps",
+   "gauntlets_mithril",
    "under_chain"
   ],
   "e03bfbaabf09": [
@@ -26432,7 +26433,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -26738,7 +26738,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -27030,6 +27029,7 @@
   "f8e80bbf79ef": [
    "belt",
    "challenger_straps",
+   "gauntlets_mithril",
    "sheath_crossbow_iron_kite",
    "slung_shield_buckler_orcish",
    "under_chain"
