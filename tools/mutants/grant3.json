@@ -203,8 +203,8 @@
   {
     "name": "GRANT3-heir-foe-before-grant-dropped",
     "file": "src/scenes/grantHost.js",
-    "old": "    heirWaits.set(k, { f, at: now(), k: m.k });\n  }",
-    "new": "  }",
+    "old": "    heirWaits.set(k, { f, at: now(), k: m.k });",
+    "new": "    void k;",
     "why": "a foe come before its handed grant is never tied",
     "tests": [
       "test/scenes/grant3_pool.test.js"
