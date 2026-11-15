@@ -1,12 +1,12 @@
-// TI2 (2026-09-11): the home-screen icons, drawn here and committed
-// under public/icons/ so the manifest has something to point at. No
-// image library - a PNG is a zlib stream of filtered rows and a CRC,
-// and Node has both. The mark is the landing page's night: the
-// enhanced skin's ink ground, its brass, a pixel star field seeded
-// the way pixelGround seeds its own, and a bone-white 'D' in blocks.
+// The home-screen and desktop icons, drawn here and committed under public/icons/ so the manifest and the installer
+// have something to point at. The ground is the landing page's night - the enhanced skin's ink, its brass, a pixel star
+// field seeded the way pixelGround seeds its own - and on it the owner's monogram (src/assets/branding/
+// daggerfall-online-mark.png), scaled down with its own alpha. A maskable icon keeps the monogram inside the inner
+// circle a launcher may crop to.
 // Re-run: node scripts/makeIcons.mjs
 import { deflateSync } from 'node:zlib';
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
+import { readPng } from '../tools/pngIO.mjs';
 
 const INK = [0x0e, 0x10, 0x13],
   BRASS = [0xc0, 0x8a, 0x3e],
@@ -59,21 +59,58 @@ function png(size, pixel) {
   ]);
 }
 
-// The 'D' on a 12x12 block grid, 1 = bone.
-const D = [
-  '111111110000',
-  '111111111100',
-  '111000001110',
-  '111000000111',
-  '111000000111',
-  '111000000111',
-  '111000000111',
-  '111000000111',
-  '111000000111',
-  '111000001110',
-  '111111111100',
-  '111111110000',
-];
+const MARK = readPng(readFileSync(new URL('../src/assets/branding/daggerfall-online-mark.png', import.meta.url)));
+
+/** The monogram's colour at a point of its own pixels, premultiplied by its alpha (bilinear, clamped at the edges). */
+function markAt(x, y) {
+  const { width: w, height: h, data } = MARK;
+  const cx = Math.min(Math.max(x - 0.5, 0), w - 1),
+    cy = Math.min(Math.max(y - 0.5, 0), h - 1);
+  const x0 = Math.floor(cx),
+    y0 = Math.floor(cy),
+    x1 = Math.min(x0 + 1, w - 1),
+    y1 = Math.min(y0 + 1, h - 1),
+    fx = cx - x0,
+    fy = cy - y0;
+  const out = [0, 0, 0, 0];
+  for (const [px, py, k] of [
+    [x0, y0, (1 - fx) * (1 - fy)],
+    [x1, y0, fx * (1 - fy)],
+    [x0, y1, (1 - fx) * fy],
+    [x1, y1, fx * fy],
+  ]) {
+    const i = (py * w + px) * 4,
+      a = (data[i + 3] / 255) * k;
+    out[0] += data[i] * a;
+    out[1] += data[i + 1] * a;
+    out[2] += data[i + 2] * a;
+    out[3] += a;
+  }
+  return out;
+}
+
+/** The monogram over one icon pixel: 4 x 4 samples averaged, so the scale-down keeps its edges smooth. */
+function markOver(x, y, box, ground) {
+  const n = 4,
+    sx = MARK.width / box.w,
+    sy = MARK.height / box.h;
+  let r = 0,
+    g = 0,
+    b = 0,
+    a = 0;
+  for (let j = 0; j < n; j++) {
+    for (let i = 0; i < n; i++) {
+      const m = markAt((x - box.x + (i + 0.5) / n) * sx, (y - box.y + (j + 0.5) / n) * sy);
+      r += m[0];
+      g += m[1];
+      b += m[2];
+      a += m[3];
+    }
+  }
+  const k = 1 / (n * n);
+  a *= k;
+  return [0, 1, 2].map((c) => Math.round([r, g, b][c] * k + ground[c] * (1 - a)));
+}
 // a small deterministic star field (an LCG, the same shape pixelGround uses)
 let seed = 0x5eed;
 const rnd = () => {
@@ -84,9 +121,11 @@ const stars = [];
 for (let i = 0; i < 90; i++) stars.push([rnd(), rnd() * 0.55, rnd() < 0.2 ? 2 : 1]);
 
 function mark(size, { maskable = false } = {}) {
-  const pad = maskable ? 0.2 : 0.1; // maskable: the safe zone is the inner 80%
-  const inner = size * (1 - 2 * pad),
-    off = size * pad;
+  // an icon: the monogram 84% of the height; maskable: its whole box inside the inner circle (radius 40%)
+  const tall = MARK.height / Math.hypot(MARK.width, MARK.height);
+  const h = maskable ? 0.8 * size * tall : 0.84 * size,
+    w = (h * MARK.width) / MARK.height;
+  const box = { x: (size - w) / 2, y: (size - h) / 2, w, h };
   return png(size, (x, y) => {
     // the ground: ink up top fading to slate at the horizon line
     const t = y / size;
@@ -98,10 +137,7 @@ function mark(size, { maskable = false } = {}) {
     }
     // the brass horizon
     if (y >= size * 0.78 - Math.max(1, size / 96) && y < size * 0.78) c = BRASS;
-    // the D
-    const gx = Math.floor((x - off) / (inner / 12)),
-      gy = Math.floor((y - off) / (inner / 12));
-    if (gx >= 0 && gx < 12 && gy >= 0 && gy < 12 && D[gy][gx] === '1') c = BONE;
+    if (x + 1 > box.x && x < box.x + box.w && y + 1 > box.y && y < box.y + box.h) c = markOver(x, y, box, c);
     return c;
   });
 }
