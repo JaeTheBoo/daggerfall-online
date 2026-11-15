@@ -119,7 +119,6 @@
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
-   "flail_elven",
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
@@ -348,7 +347,6 @@
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
-   "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
@@ -400,7 +398,9 @@
   ],
   "cb53813e096b": [
    "fancy_armbands",
-   "formal_cloak_hooded_drape"
+   "flail_elven",
+   "formal_cloak_hooded_drape",
+   "slung_shield_tower_iron"
   ]
  },
  "attack_staff": {
@@ -1516,7 +1516,8 @@
  "bow": {
   "4b0e95192224": [
    "fancy_armbands",
-   "formal_cloak_hooded_drape"
+   "formal_cloak_hooded_drape",
+   "slung_shield_tower_iron"
   ],
   "5ed550f99b77": [
    "anticlere_surcoat",
@@ -1861,7 +1862,6 @@
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
-   "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
@@ -2233,7 +2233,9 @@
  "bracerun": {
   "57a236e1cfc3": [
    "fancy_armbands",
-   "formal_cloak_hooded_drape"
+   "formal_cloak_hooded_drape",
+   "sheath_staff_orcish",
+   "slung_shield_tower_iron"
   ],
   "cdc212493a0a": [
    "anticlere_surcoat",
@@ -2580,7 +2582,6 @@
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
-   "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
@@ -2639,7 +2640,6 @@
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
-   "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
@@ -3339,6 +3339,7 @@
  "breathe": {
   "4ca54fa9870f": [
    "fancy_armbands",
+   "flail_elven",
    "formal_cloak_hooded_drape"
   ],
   "b3e62325d2dc": [
@@ -3470,7 +3471,6 @@
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
-   "flail_elven",
    "flail_iron",
    "flail_mithril",
    "flail_orcish",

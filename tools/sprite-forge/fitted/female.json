@@ -10105,8 +10105,11 @@
  },
  "hang": {
   "8c1599982389": [
+   "eodoric_plated",
+   "loincloth",
    "scabbard_dagger_silver_l",
    "sheath_staff_ebony",
+   "short_tunic_drape",
    "slung_shield_round_adamantium"
   ],
   "965fdb90a374": [
@@ -10184,7 +10187,6 @@
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
-   "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
@@ -10303,7 +10305,6 @@
    "kimono_plated",
    "leggings",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -10473,7 +10474,6 @@
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
-   "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
@@ -11934,9 +11934,12 @@
  "hurt": {
   "d70800b47753": [
    "axe_mithril",
+   "eodoric_plated",
+   "loincloth",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
    "sheath_staff_ebony",
+   "short_tunic_drape",
    "slung_shield_round_adamantium"
   ],
   "dbe018189fec": [
@@ -12034,7 +12037,6 @@
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
-   "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
@@ -12163,7 +12165,6 @@
    "kimono_plated",
    "leggings",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -12357,7 +12358,6 @@
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
-   "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
@@ -12564,7 +12564,6 @@
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
-   "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
@@ -12683,7 +12682,6 @@
    "kimono_plated",
    "leggings",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -12784,7 +12782,6 @@
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
-   "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
@@ -12867,6 +12864,9 @@
   ],
   "4fd438e367f5": [
    "crossbow_mithril",
+   "eodoric_plated",
+   "loincloth",
+   "short_tunic_drape",
    "slung_shield_round_adamantium"
   ]
  },
@@ -12946,7 +12946,6 @@
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
-   "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
@@ -13065,7 +13064,6 @@
    "kimono_plated",
    "leggings",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -13134,7 +13132,6 @@
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
-   "short_tunic_drape",
    "short_tunic_plated",
    "staff",
    "staff_adamantium",
@@ -13182,7 +13179,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ecf0ee16e9ab": []
+  "ecf0ee16e9ab": [
+   "eodoric_plated",
+   "loincloth",
+   "short_tunic_drape"
+  ]
  },
  "idle": {
   "81c782c62fea": [
@@ -13280,7 +13281,6 @@
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
-   "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
@@ -13409,7 +13409,6 @@
    "kimono_plated",
    "leggings",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -13601,7 +13600,6 @@
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
-   "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
@@ -13705,9 +13703,12 @@
   ],
   "a218c694ec9c": [
    "axe_mithril",
+   "eodoric_plated",
+   "loincloth",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
    "sheath_staff_ebony",
+   "short_tunic_drape",
    "slung_shield_round_adamantium"
   ]
  },
@@ -13812,7 +13813,6 @@
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
-   "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
@@ -13931,7 +13931,6 @@
    "kimono_plated",
    "leggings",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -14032,7 +14031,6 @@
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
-   "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
@@ -14115,11 +14113,18 @@
   ],
   "6f3eb095c020": [
    "crossbow_mithril",
+   "eodoric_plated",
+   "loincloth",
+   "short_tunic_drape",
    "slung_shield_round_adamantium"
   ]
  },
  "idle_staff": {
-  "2414b0cc63ad": [],
+  "2414b0cc63ad": [
+   "eodoric_plated",
+   "loincloth",
+   "short_tunic_drape"
+  ],
   "977d439dfd97": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -14195,7 +14200,6 @@
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
-   "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
@@ -14314,7 +14318,6 @@
    "kimono_plated",
    "leggings",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -14383,7 +14386,6 @@
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
-   "short_tunic_drape",
    "short_tunic_plated",
    "staff",
    "staff_adamantium",
@@ -14480,10 +14482,13 @@
  "jump": {
   "30c6916ff8c9": [
    "axe_mithril",
+   "eodoric_plated",
+   "loincloth",
    "mace_ebony_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
    "sheath_staff_ebony",
+   "short_tunic_drape",
    "slung_shield_round_adamantium"
   ],
   "c4804f800aa5": [
@@ -14591,7 +14596,6 @@
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
-   "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
@@ -14720,7 +14724,6 @@
    "kimono_plated",
    "leggings",
    "loin_panels",
-   "loincloth",
    "loincloth_drape",
    "loincloth_long",
    "loincloth_long_drape",
@@ -14920,7 +14923,6 @@
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
-   "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
