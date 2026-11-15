@@ -5,9 +5,13 @@
 // revenant) that swings, looses a shaft or casts at a held foe goes up as an `ally` frame, at the swing itself, for
 // the server to roll from its stand-in (game-server/src/allyBlows.js): its page's own roll is shown and lands nothing.
 import { GS_FOE_CAST_ON_MAX, GS_SPELL_INDEX_MAX } from '../net/gsWire.js';
+import { isHealHealth } from '../systems/effects.js';
 
 /** How long a companion's swing asked at a held foe answers the number its page's roll then resolves, in milliseconds. */
 export const COMPANION_ASKED_MS = 1000;
+/** How long after a held foe's spell on itself its page takes the server's health for it, a rise too, in milliseconds:
+ *  a record already on its way when the cast went up carries the health from before it. */
+export const SELF_CAST_TAKEN_MS = 1000;
 
 /** Whether `striker` is a companion of this page's own, standing: a crew hand or a sworn revenant. */
 export const ownCompanion = (/** @type {any} */ striker) => !!striker && striker.companion != null && !striker.puppet && striker._ownFrom == null && !striker.dead;
@@ -69,6 +73,17 @@ export function createGsFoeCasts({ send, held, inRoom, now = () => performance.n
         if (cast) send({ t: 'fcast', ...cast });
       });
       return true;
+    },
+    /**
+     * My own held foe `f` cast `spell` on itself: the server lands it on its copy, whose next health this page takes.
+     * Answers whether the page lands nothing of it: a spell that only heals. One that does more lands here too, for
+     * what the page shows of it.
+     */
+    self(/** @type {any} */ f, /** @type {any} */ spell) {
+      const sp = stockIndex(spell);
+      if (sp == null || !leads(f) || !send({ t: 'fcast', i: f._gs, sp, on: [], me: 1 })) return false;
+      f._gsHealed = now() + SELF_CAST_TAKEN_MS;
+      return (spell.effects ?? []).every((e) => e && isHealHealth(e));
     },
     /** My own held foe's spell turned back off my Spell Reflection: the server lands it on its caster. */
     turned(/** @type {any} */ caster, /** @type {any} */ spell) {

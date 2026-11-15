@@ -601,6 +601,9 @@ export function readGsFoeCast(/** @type {any} */ frame) {
   const on = frame.on ?? [];
   if (!Array.isArray(on) || on.length > GS_FOE_CAST_ON_MAX || !on.every((i) => encounterNumber(i) && i !== frame.i) || new Set(on).size !== on.length) return null;
   if (frame.rf === 1 && on.length) return null;
+  // `me` 1: a spell the caster cast on itself, a heal among them, which names no other foe and turned off nobody
+  if (frame.me != null && !(frame.me === 1 && !on.length && frame.rf == null)) return null;
+  if (frame.me === 1) return /** @type {any} */ ({ i: frame.i, sp: frame.sp, on: [], me: true });
   return { i: frame.i, sp: frame.sp, on: on.slice(), ...(frame.rf === 1 ? { rf: /** @type {true} */ (true) } : {}) };
 }
 

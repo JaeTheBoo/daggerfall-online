@@ -402,6 +402,8 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
         const slew = r.d === 1 && typeof r.v === 'string' && r.v !== '';
         // my own foe shows the server's wrath and ward before the death lands on it
         if (!isPuppet(f) && !f.dead) servedTraits(f, r);
+        // a spell my foe cast on itself was landed on the server's copy: its health is taken a while, a rise too
+        if (f._gsHealed > now() && !isPuppet(f) && !f.dead && Number.isFinite(r.h) && r.d !== 1) f.entity.health = Math.min(r.h, f.entity.maxHealth);
         f._gsPool?.sync(f, r, slew && r.v !== me, slew && r.v === me);
         // my blow felled another page's foe: that page counts no kill of mine, so it is counted here
         if (slew && r.v === me && isPuppet(f)) countServedKill(f, entity);

@@ -3,13 +3,16 @@
 // a fighter's swings on it are the server's rolls: no number is told, so nothing is refused, and it falls. A
 // dungeon's plain foe its page stood at a level of its own, as a revenant's band stands, is held at that level.
 // An orc a spawner set on the undead's side, as a treasure's guards stand, strikes a plain orc by the server's roll.
+// A held shaman's Heal on itself is the server's to land on its copy, and the page hears the health it gives.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CELL, CELL_HOME, HOLD } from '../../tools/lib/playStage.mjs';
+import { SPELL } from '../../tools/lib/playKinds.mjs';
 import { staged, skip, story, honest, heldFoe, untilFell, NAMES } from '../../tools/lib/playTour.mjs';
 
 const ORC = 7;
 const WARRIOR = 144;
+const SHAMAN = 21;
 const told = (stage) => stage.lines.map((l) => l.line).filter((l) => l.startsWith('declared: '));
 
 test('play tour: under GS_DECLARED=refuse a plain orc with a boss trait is held wearing it, and falls to a fighter’s swings by the server’s rolls', { skip, timeout: 240_000 }, async (t) => {
@@ -65,6 +68,25 @@ test('play tour: under GS_DECLARED=refuse an orc its spawner set on the undead�
 ${story(stage, bot)}`);
   bot.brain = null;
   assert.ok(bot.heardLog.some((h) => h.f.t === 'maul' && h.f.i === guard.i && h.f.d > 0), 'the server rolled the guard’s blows');
+  assert.deepEqual(told(stage), []);
+  honest(t, stage);
+});
+
+test('play tour: under GS_DECLARED=refuse a held shaman’s Heal on itself lands on the server’s copy from its own spells, and its page hears the health it gives', { skip, timeout: 240_000 }, async (t) => {
+  const stage = await staged(t, { declared: 'refuse' });
+  const bot = await stage.enter({ name: NAMES.fighter, room: CELL, character: { kind: 'fighter', health: 2000 }, home: CELL_HOME });
+  const here = bot.at();
+  const shaman = await heldFoe(stage, bot, { m: SHAMAN, at: [here[0] + 8, here[1], here[2]], leads: 'stay', asks: false });
+  const theirs = stage.serverFoe(CELL, shaman.key);
+  if (!theirs.entity.spells.some((s) => s.index === SPELL.heal)) theirs.entity.spells.push(stage.foes(CELL).spells.book.get(SPELL.heal));
+  theirs.entity.maxHealth = 500;
+  theirs.entity.health = 100;
+  theirs.entity.magicka = theirs.entity.maxMagicka = 10_000;
+  bot._say({ t: 'fcast', i: shaman.i, sp: SPELL.heal, on: [], me: 1 }, stage.clock.now);
+  assert.ok(await stage.until(() => shaman.health > 100, 40), `the page heard the heal\n${story(stage, bot)}`);
+  assert.ok(theirs.entity.health > 100 && theirs.entity.health <= 500, `the server healed its copy: ${theirs.entity.health}`);
+  assert.equal(shaman.health, theirs.entity.health, 'and the page holds the health the server gave');
+  assert.ok(theirs.entity.magicka < 10_000, 'spent off its copy');
   assert.deepEqual(told(stage), []);
   honest(t, stage);
 });

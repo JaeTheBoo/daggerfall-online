@@ -17,7 +17,7 @@ import { setPlayerAttackHook } from '../../src/combat/formulas.js';
 import { SKILLS } from '../../src/systems/skills.js';
 import { GS_LED_MAX, GS_STAND_NUMBER_MAX, GS_LINGER, spellKey, readGsCast } from '../../src/net/gsWire.js';
 import { createGsMagicHost } from '../../src/scenes/gsMagicHost.js';
-import { servedCasts } from '../../src/systems/servedCasts.js';
+import { servedCasts, servedFoeCasts } from '../../src/systems/servedCasts.js';
 import { entityIsParalyzed } from '../../src/systems/effects.js';
 import { isServedEffect } from '../../src/systems/servedSpell.js';
 import { promoteRaidLeader, promoteStaffBoss } from '../../src/systems/eliteFoes.js';
@@ -730,4 +730,27 @@ test('gs led: an item’s missile that reaches a held foe names its piece and no
   // a frame that names a piece and a book place, or a made spell, is malformed
   for (const bad of [{ k: 0 }, { s: 21 }, { m: { r: 2, e: 4, f: [] } }]) assert.equal(readGsCast({ ...sent, ...bad }), null, JSON.stringify(bad));
   assert.equal(readGsCast({ ...sent, it: { u: 'nope', s: 21 } }), null, 'nor a piece the wire cannot read');
+});
+
+test('gs led: my held foe’s heal on itself is the server’s: its page takes the health the server holds a while after, a rise too, and before and after only a fall', async (t) => {
+  const pe = playerEntity();
+  const pool = createExteriorFoes(poolRig({ playerEntity: pe }));
+  const S = served(pool, t, pe);
+  S.host.welcome(true, ROOM);
+  S.step(0);
+  const rat = await pool.spawnFoe(0, [110, 0, 210], { feetGiven: true });
+  S.host.stood({ t: 'stood', n: S.last('stand').n, i: 1 });
+  const record = (h) => S.host.foes({ x: [{ i: 1, ld: 1, an: ledNumberOf(rat), ao: ME, h, k: 30, d: 0 }] });
+  record(10);
+  record(25);
+  assert.equal(rat.entity.health, 10, 'no record raises a held foe’s health');
+  const heal = { index: 64, rangeType: 0, effects: [{ type: 10, subType: 8 }] };
+  assert.equal(servedFoeCasts()?.self?.(rat, heal), true, 'the heal goes up');
+  assert.deepEqual(S.sent.at(-1), { t: 'fcast', i: 1, sp: 64, on: [], me: 1 });
+  record(10);
+  record(25);
+  assert.equal(rat.entity.health, 25, 'the server healed its copy, and its page shows it');
+  S.clock.now = 5000;
+  record(29);
+  assert.equal(rat.entity.health, 25, 'and once its while is past, only a fall again');
 });
