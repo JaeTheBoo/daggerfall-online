@@ -1,9 +1,14 @@
 {
  "attack_axe": {
   "721ec7148ab1": [
+   "axe_adamantium",
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
-   "short_tunic_plated"
+   "scabbard_dagger_elven_l",
+   "short_tunic_plated",
+   "slung_shield_round_ebony"
   ],
   "fb4cc0536e57": [
    "anticlere_surcoat",
@@ -11,7 +16,6 @@
    "anticlere_surcoat_plated",
    "armbands",
    "axe",
-   "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
    "axe_ebony",
@@ -40,7 +44,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -204,7 +207,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -279,7 +281,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish_l",
@@ -344,7 +345,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
@@ -434,7 +434,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -588,7 +587,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -719,15 +717,21 @@
    "wrap_plated"
   ],
   "94050953c0b3": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
    "short_tunic_plated"
   ]
  },
  "attack_sword": {
   "bd396df9966b": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
+   "scabbard_dagger_elven",
+   "scabbard_dagger_elven_l",
    "short_tunic_plated"
   ],
   "eeef87aae44e": [
@@ -754,7 +758,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -918,7 +921,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -1008,8 +1010,6 @@
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
-   "scabbard_dagger_elven",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril",
@@ -1151,8 +1151,12 @@
  },
  "block": {
   "4bc4bf9eb9a9": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
+   "scabbard_dagger_elven",
+   "shield_buckler_mithril",
    "short_tunic_plated"
   ],
   "c65eb128e9c3": [
@@ -1179,7 +1183,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -1343,7 +1346,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -1428,7 +1430,6 @@
    "scabbard_dagger_daedric",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_ebony",
-   "scabbard_dagger_elven",
    "scabbard_dagger_iron",
    "scabbard_dagger_mithril",
    "scabbard_dagger_orcish",
@@ -1442,7 +1443,6 @@
    "shield_buckler_ebony",
    "shield_buckler_elven",
    "shield_buckler_iron",
-   "shield_buckler_mithril",
    "shield_buckler_orcish",
    "shield_buckler_plain",
    "shield_buckler_silver",
@@ -1543,9 +1543,12 @@
  },
  "bow": {
   "7ee6c56825c3": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
-   "short_tunic_plated"
+   "short_tunic_plated",
+   "slung_shield_round_ebony"
   ],
   "f2103e76977f": [
    "anticlere_surcoat",
@@ -1571,7 +1574,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bow",
@@ -1752,7 +1754,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -1881,7 +1882,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
@@ -1938,8 +1938,11 @@
  },
  "braceready": {
   "a5323fbaadd4": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
+   "scabbard_dagger_elven_l",
    "short_tunic_plated"
   ],
   "cac0799deecd": [
@@ -1966,7 +1969,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -2120,7 +2122,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -2199,7 +2200,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish_l",
@@ -2272,9 +2272,14 @@
  },
  "bracerun": {
   "d86bc5c5894d": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
-   "short_tunic_plated"
+   "scabbard_dagger_elven_l",
+   "sheath_staff_orcish",
+   "short_tunic_plated",
+   "slung_shield_round_ebony"
   ],
   "ee813d5095cc": [
    "anticlere_surcoat",
@@ -2300,7 +2305,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -2454,7 +2458,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -2534,7 +2537,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish_l",
@@ -2626,7 +2628,6 @@
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
-   "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
@@ -2671,7 +2672,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
@@ -2728,8 +2728,11 @@
  },
  "braceshot": {
   "34ea586bcbed": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
+   "scabbard_dagger_elven_l",
    "short_tunic_plated"
   ],
   "e87747f68c34": [
@@ -2756,7 +2759,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -2910,7 +2912,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -2989,7 +2990,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish_l",
@@ -3062,8 +3062,11 @@
  },
  "bracewalk": {
   "595256e52960": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
+   "scabbard_dagger_elven_l",
    "short_tunic_plated"
   ],
   "9c667722981c": [
@@ -3090,7 +3093,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -3244,7 +3246,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -3323,7 +3324,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish_l",
@@ -3401,7 +3401,6 @@
    "anticlere_surcoat_plated",
    "armbands",
    "axe",
-   "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
    "axe_ebony",
@@ -3430,7 +3429,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -3604,7 +3602,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -3695,8 +3692,6 @@
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
-   "scabbard_dagger_elven",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril",
@@ -3808,14 +3803,21 @@
    "wrap_plated"
   ],
   "f659c465e880": [
+   "axe_adamantium",
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
+   "scabbard_dagger_elven",
+   "scabbard_dagger_elven_l",
    "short_tunic_plated"
   ]
  },
  "breathe_bow": {
   "d6666a1ae54d": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
    "short_tunic_plated"
   ],
@@ -3843,7 +3845,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bow_long_adamantium",
@@ -4023,7 +4024,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -4214,7 +4214,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -4368,7 +4367,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -4444,7 +4442,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish_l",
@@ -4535,7 +4532,6 @@
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
-   "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
@@ -4580,7 +4576,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
@@ -4637,9 +4632,14 @@
    "wrap_plated"
   ],
   "d374dc3b2496": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
-   "short_tunic_plated"
+   "scabbard_dagger_elven_l",
+   "sheath_staff_orcish",
+   "short_tunic_plated",
+   "slung_shield_round_ebony"
   ]
  },
  "charm": {
@@ -4690,8 +4690,13 @@
  },
  "chop": {
   "22c3e1a03739": [
+   "axe_adamantium",
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
+   "scabbard_dagger_elven",
+   "scabbard_dagger_elven_l",
    "short_tunic_plated"
   ],
   "9bffab3d669e": [
@@ -4700,7 +4705,6 @@
    "anticlere_surcoat_plated",
    "armbands",
    "axe",
-   "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
    "axe_ebony",
@@ -4729,7 +4733,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -4903,7 +4906,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -4994,8 +4996,6 @@
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
-   "scabbard_dagger_elven",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril",
@@ -5109,9 +5109,14 @@
  },
  "climb": {
   "7853f773f540": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
-   "short_tunic_plated"
+   "scabbard_dagger_elven_l",
+   "sheath_staff_orcish",
+   "short_tunic_plated",
+   "slung_shield_round_ebony"
   ],
   "7f7faf5aac49": [
    "anticlere_surcoat",
@@ -5137,7 +5142,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -5291,7 +5295,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -5367,7 +5370,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish_l",
@@ -5458,7 +5460,6 @@
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
-   "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
@@ -5503,7 +5504,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
@@ -5568,7 +5568,6 @@
    "anticlere_surcoat_plated",
    "armbands",
    "axe",
-   "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
    "axe_ebony",
@@ -5597,7 +5596,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -5781,7 +5779,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -5822,7 +5819,6 @@
    "mace_mithril",
    "mace_mithril_l",
    "mace_orcish",
-   "mace_orcish_l",
    "mace_silver",
    "mace_silver_l",
    "mace_steel",
@@ -5881,8 +5877,6 @@
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
-   "scabbard_dagger_elven",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril",
@@ -5980,7 +5974,6 @@
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
-   "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
@@ -6025,7 +6018,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
@@ -6126,9 +6118,17 @@
    "wrap_plated"
   ],
   "9c9cd1cb3fa1": [
+   "axe_adamantium",
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
-   "short_tunic_plated"
+   "mace_orcish_l",
+   "scabbard_dagger_elven",
+   "scabbard_dagger_elven_l",
+   "sheath_staff_orcish",
+   "short_tunic_plated",
+   "slung_shield_round_ebony"
   ]
  },
  "crouch_walk": {
@@ -6138,7 +6138,6 @@
    "anticlere_surcoat_plated",
    "armbands",
    "axe",
-   "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
    "axe_ebony",
@@ -6167,7 +6166,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -6351,7 +6349,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -6392,7 +6389,6 @@
    "mace_mithril",
    "mace_mithril_l",
    "mace_orcish",
-   "mace_orcish_l",
    "mace_silver",
    "mace_silver_l",
    "mace_steel",
@@ -6451,8 +6447,6 @@
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
-   "scabbard_dagger_elven",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril",
@@ -6550,7 +6544,6 @@
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
-   "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
@@ -6595,7 +6588,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
@@ -6696,9 +6688,17 @@
    "wrap_plated"
   ],
   "fcdcfc6301cf": [
+   "axe_adamantium",
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
-   "short_tunic_plated"
+   "mace_orcish_l",
+   "scabbard_dagger_elven",
+   "scabbard_dagger_elven_l",
+   "sheath_staff_orcish",
+   "short_tunic_plated",
+   "slung_shield_round_ebony"
   ]
  },
  "dance": {
@@ -6747,7 +6747,9 @@
  },
  "death": {
   "ae38a231f726": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
    "short_tunic_plated"
   ],
@@ -6786,7 +6788,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bow_long_adamantium",
@@ -6986,7 +6987,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -7438,7 +7438,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bow_long_adamantium",
@@ -7638,7 +7637,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -8009,7 +8007,9 @@
    "wrap_plated"
   ],
   "b5cf31265077": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
    "short_tunic_plated"
   ]
@@ -8083,7 +8083,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -8247,7 +8246,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -8446,7 +8444,9 @@
    "wrap_plated"
   ],
   "48698fee878d": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
    "short_tunic_plated"
   ]
@@ -8476,7 +8476,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -8630,7 +8629,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -8752,14 +8750,18 @@
    "wrap_plated"
   ],
   "73fe240fde53": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
    "short_tunic_plated"
   ]
  },
  "gunreload": {
   "7f7c811c7bc3": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
    "short_tunic_plated"
   ],
@@ -8787,7 +8789,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -8941,7 +8942,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -9065,7 +9065,9 @@
  },
  "gunrun": {
   "7cbaf511a6cb": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
    "short_tunic_plated"
   ],
@@ -9093,7 +9095,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -9247,7 +9248,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -9493,7 +9493,9 @@
  },
  "gunshot": {
   "07c57a8cc3cd": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
    "short_tunic_plated"
   ],
@@ -9521,7 +9523,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -9675,7 +9676,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -9799,7 +9799,9 @@
  },
  "gunwalk": {
   "590a085e4006": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
    "short_tunic_plated"
   ],
@@ -9827,7 +9829,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -9981,7 +9982,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -10105,7 +10105,9 @@
  },
  "hang": {
   "8c1599982389": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
    "short_tunic_plated"
   ],
@@ -10133,7 +10135,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -10287,7 +10288,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -10624,7 +10624,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -10778,7 +10777,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -11038,7 +11036,9 @@
    "wrap_plated"
   ],
   "c7f0f8e07691": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
    "short_tunic_plated"
   ]
@@ -11068,7 +11068,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -11222,7 +11221,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -11482,14 +11480,18 @@
    "wrap_plated"
   ],
   "4fbcaae78a7c": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
    "short_tunic_plated"
   ]
  },
  "horsewalk": {
   "70b676917710": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
    "short_tunic_plated"
   ],
@@ -11517,7 +11519,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -11671,7 +11672,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -11933,7 +11933,9 @@
  },
  "hurt": {
   "d70800b47753": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
    "short_tunic_plated"
   ],
@@ -11972,7 +11974,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -12146,7 +12147,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -12488,7 +12488,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bow_long_adamantium",
@@ -12668,7 +12667,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -12865,7 +12863,9 @@
    "wrap_plated"
   ],
   "4fd438e367f5": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
    "short_tunic_plated"
   ]
@@ -12895,7 +12895,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -13049,7 +13048,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -13180,7 +13178,9 @@
    "wrap_plated"
   ],
   "ecf0ee16e9ab": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
    "short_tunic_plated"
   ]
@@ -13221,7 +13221,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -13395,7 +13394,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -13707,7 +13705,9 @@
    "wrap_plated"
   ],
   "a218c694ec9c": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
    "short_tunic_plated"
   ]
@@ -13737,7 +13737,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bow_long_adamantium",
@@ -13917,7 +13916,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -14114,14 +14112,18 @@
    "wrap_plated"
   ],
   "6f3eb095c020": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
    "short_tunic_plated"
   ]
  },
  "idle_staff": {
   "2414b0cc63ad": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
    "short_tunic_plated"
   ],
@@ -14149,7 +14151,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -14303,7 +14304,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -14481,7 +14481,9 @@
  },
  "jump": {
   "30c6916ff8c9": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
    "short_tunic_plated"
   ],
@@ -14520,7 +14522,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -14704,7 +14705,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -15143,7 +15143,9 @@
  },
  "mantle": {
   "550cfaf8ba65": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
    "short_tunic_plated"
   ],
@@ -15171,7 +15173,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -15325,7 +15326,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -15594,7 +15594,9 @@
  },
  "march": {
   "85f67ae39cb3": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
    "short_tunic_plated"
   ],
@@ -15622,7 +15624,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -15786,7 +15787,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -16021,7 +16021,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -16195,7 +16194,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -16399,7 +16397,9 @@
    "wrap_plated"
   ],
   "d76b7acb77d0": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
    "short_tunic_plated"
   ]
@@ -16429,7 +16429,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bow_long_adamantium",
@@ -16609,7 +16608,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -16730,14 +16728,18 @@
    "wrap_plated"
   ],
   "4a8723633048": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
    "short_tunic_plated"
   ]
  },
  "pistolready": {
   "1aeb5b199b81": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
    "short_tunic_plated"
   ],
@@ -16765,7 +16767,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -16919,7 +16920,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -17142,7 +17142,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -17296,7 +17295,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -17494,14 +17492,18 @@
    "wrap_plated"
   ],
   "fe5ddaddaca8": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
    "short_tunic_plated"
   ]
  },
  "pistolrun": {
   "bb446894e200": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
    "short_tunic_plated"
   ],
@@ -17529,7 +17531,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -17683,7 +17684,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -17955,7 +17955,9 @@
  },
  "pistolshot": {
   "05e53c1fd1c9": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
    "short_tunic_plated"
   ],
@@ -17983,7 +17985,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -18137,7 +18138,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -18360,7 +18360,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -18514,7 +18513,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -18712,14 +18710,18 @@
    "wrap_plated"
   ],
   "bf0647f3b1d7": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
    "short_tunic_plated"
   ]
  },
  "play_flute": {
   "72e8db036753": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
    "short_tunic_plated"
   ],
@@ -18747,7 +18749,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -18902,7 +18903,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -19024,7 +19024,9 @@
  },
  "play_lute": {
   "24e817ffc740": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
    "short_tunic_plated"
   ],
@@ -19052,7 +19054,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -19206,7 +19207,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -19352,7 +19352,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -19506,7 +19505,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -19627,7 +19625,9 @@
    "wrap_plated"
   ],
   "bb5e40e65380": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
    "short_tunic_plated"
   ]
@@ -19657,7 +19657,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -19811,7 +19810,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -19932,7 +19930,9 @@
    "wrap_plated"
   ],
   "f651f34257c8": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
    "short_tunic_plated"
   ]
@@ -20017,7 +20017,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -20201,7 +20200,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -20590,7 +20588,9 @@
    "wrap_plated"
   ],
   "b804342195f0": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
    "short_tunic_plated"
   ]
@@ -20623,7 +20623,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -20777,7 +20776,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -21044,7 +21042,9 @@
    "wrap_plated"
   ],
   "f7d58f0aff03": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
    "short_tunic_plated"
   ]
@@ -21057,7 +21057,9 @@
  },
  "slash": {
   "33462e2b6e62": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
    "short_tunic_plated"
   ],
@@ -21085,7 +21087,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -21249,7 +21250,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -21530,7 +21530,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -21704,7 +21703,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -22031,7 +22029,9 @@
    "wrap_plated"
   ],
   "a3b92f7534b9": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
    "short_tunic_plated"
   ]
@@ -22083,7 +22083,9 @@
  },
  "swing2h": {
   "b9a8a6eb15aa": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
    "short_tunic_plated"
   ],
@@ -22122,7 +22124,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -22296,7 +22297,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -22536,7 +22536,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -22710,7 +22709,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -22920,7 +22918,9 @@
    "wrap_plated"
   ],
   "c8137b46c1c6": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
    "short_tunic_plated"
   ]
@@ -22950,7 +22950,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -23124,7 +23123,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -23325,14 +23323,18 @@
    "wrap_plated"
   ],
   "df0773cc99f5": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
    "short_tunic_plated"
   ]
  },
  "twinmarch": {
   "0b7797388405": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
    "short_tunic_plated"
   ],
@@ -23360,7 +23362,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -23534,7 +23535,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -23760,7 +23760,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -23934,7 +23933,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -24135,14 +24133,18 @@
    "wrap_plated"
   ],
   "ea21ae12d7ba": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
    "short_tunic_plated"
   ]
  },
  "vault": {
   "91eb88113a05": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
    "short_tunic_plated"
   ],
@@ -24170,7 +24172,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -24324,7 +24325,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -24627,7 +24627,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -24801,7 +24800,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -25113,7 +25111,9 @@
    "wrap_plated"
   ],
   "f0aaa5871baf": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
    "short_tunic_plated"
   ]
@@ -25143,7 +25143,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bow_long_adamantium",
@@ -25323,7 +25322,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -25520,14 +25518,18 @@
    "wrap_plated"
   ],
   "e61815c64dc6": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
    "short_tunic_plated"
   ]
  },
  "walk_staff": {
   "6474815df1d7": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
    "short_tunic_plated"
   ],
@@ -25555,7 +25557,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -25709,7 +25710,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -25876,7 +25876,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -26050,7 +26049,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -26254,14 +26252,18 @@
    "wrap_plated"
   ],
   "cc97d6d9a937": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
    "short_tunic_plated"
   ]
  },
  "warcry_bow": {
   "37e1f3f5a870": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
    "short_tunic_plated"
   ],
@@ -26289,7 +26291,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bow_long_adamantium",
@@ -26469,7 +26470,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -26615,7 +26615,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -26775,7 +26774,6 @@
    "helm_fighters",
    "helm_horned",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -27017,7 +27015,9 @@
    "wrap_plated"
   ],
   "f8e80bbf79ef": [
+   "boots_silver",
    "formal_eodoric_plated",
+   "helm_knights",
    "loincloth_long",
    "short_tunic_plated"
   ]

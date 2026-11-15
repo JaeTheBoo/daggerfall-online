@@ -353,7 +353,6 @@
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
-   "slung_shield_tower_steel",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -389,7 +388,6 @@
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
-   "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
@@ -400,7 +398,9 @@
   ],
   "cb53813e096b": [
    "formal_cloak_hooded_plated",
-   "kimono"
+   "kimono",
+   "slung_shield_tower_steel",
+   "warhammer_elven"
   ]
  },
  "attack_staff": {
@@ -1515,8 +1515,10 @@
  },
  "bow": {
   "4b0e95192224": [
+   "crossbow_iron",
    "formal_cloak_hooded_plated",
-   "kimono"
+   "kimono",
+   "slung_shield_tower_steel"
   ],
   "5ed550f99b77": [
    "anticlere_surcoat",
@@ -1591,7 +1593,6 @@
    "collar",
    "crossbow_dwarven",
    "crossbow_elven",
-   "crossbow_iron",
    "crossbow_mithril",
    "crossbow_silver",
    "crossbow_steel",
@@ -1866,7 +1867,6 @@
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
-   "slung_shield_tower_steel",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -2233,7 +2233,9 @@
  "bracerun": {
   "57a236e1cfc3": [
    "formal_cloak_hooded_plated",
-   "kimono"
+   "kimono",
+   "sheath_staff_daedric",
+   "slung_shield_tower_steel"
   ],
   "cdc212493a0a": [
    "anticlere_surcoat",
@@ -2574,7 +2576,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
-   "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
@@ -2644,7 +2645,6 @@
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
-   "slung_shield_tower_steel",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -3339,7 +3339,8 @@
  "breathe": {
   "4ca54fa9870f": [
    "formal_cloak_hooded_plated",
-   "kimono"
+   "kimono",
+   "warhammer_elven"
   ],
   "b3e62325d2dc": [
    "anticlere_surcoat",
@@ -3739,7 +3740,6 @@
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
-   "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
@@ -3822,7 +3822,6 @@
    "collar",
    "crossbow_dwarven",
    "crossbow_elven",
-   "crossbow_iron",
    "crossbow_mithril",
    "crossbow_silver",
    "crossbow_steel",
@@ -4070,6 +4069,7 @@
    "wrap_plated"
   ],
   "8489418765b8": [
+   "crossbow_iron",
    "formal_cloak_hooded_plated",
    "kimono"
   ]
@@ -4118,7 +4118,9 @@
  "cast": {
   "29446f8315d4": [
    "formal_cloak_hooded_plated",
-   "kimono"
+   "kimono",
+   "sheath_staff_daedric",
+   "slung_shield_tower_steel"
   ],
   "3a14bdcde2af": [
    "anticlere_surcoat",
@@ -4454,7 +4456,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
-   "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
@@ -4524,7 +4525,6 @@
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
-   "slung_shield_tower_steel",
    "spark",
    "strapless_dress",
    "strapless_dress_drape",
@@ -5003,7 +5003,6 @@
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
-   "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
@@ -5014,7 +5013,8 @@
   ],
   "c12ecafe74cc": [
    "formal_cloak_hooded_plated",
-   "kimono"
+   "kimono",
+   "warhammer_elven"
   ]
  },
  "climb": {
@@ -5352,7 +5352,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
-   "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
@@ -5422,7 +5421,6 @@
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
-   "slung_shield_tower_steel",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -5459,7 +5457,9 @@
   ],
   "d11249bc916c": [
    "formal_cloak_hooded_plated",
-   "kimono"
+   "kimono",
+   "sheath_staff_daedric",
+   "slung_shield_tower_steel"
   ]
  },
  "crouch": {
@@ -5563,7 +5563,6 @@
    "dagger_orcish",
    "dagger_orcish_l",
    "dagger_silver",
-   "dagger_silver_l",
    "dagger_steel",
    "dagger_steel_l",
    "day_gown",
@@ -5873,7 +5872,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
-   "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
@@ -5943,7 +5941,6 @@
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
-   "slung_shield_tower_steel",
    "staff",
    "staff_adamantium",
    "staff_daedric",
@@ -6015,7 +6012,6 @@
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
-   "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
@@ -6025,14 +6021,22 @@
    "wrap_plated"
   ],
   "5088905a12a6": [
+   "dagger_silver_l",
    "formal_cloak_hooded_plated",
-   "kimono"
+   "kimono",
+   "sheath_staff_daedric",
+   "slung_shield_tower_steel",
+   "warhammer_elven"
   ]
  },
  "crouch_walk": {
   "904ebb38b668": [
+   "dagger_silver_l",
    "formal_cloak_hooded_plated",
-   "kimono"
+   "kimono",
+   "sheath_staff_daedric",
+   "slung_shield_tower_steel",
+   "warhammer_elven"
   ],
   "dc5e78406fe3": [
    "anticlere_surcoat",
@@ -6131,7 +6135,6 @@
    "dagger_orcish",
    "dagger_orcish_l",
    "dagger_silver",
-   "dagger_silver_l",
    "dagger_steel",
    "dagger_steel_l",
    "day_gown",
@@ -6441,7 +6444,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
-   "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
@@ -6511,7 +6513,6 @@
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
-   "slung_shield_tower_steel",
    "staff",
    "staff_adamantium",
    "staff_daedric",
@@ -6583,7 +6584,6 @@
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
-   "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
@@ -6717,7 +6717,6 @@
    "collar",
    "crossbow_dwarven",
    "crossbow_elven",
-   "crossbow_iron",
    "crossbow_mithril",
    "crossbow_silver",
    "crossbow_steel",
@@ -7050,7 +7049,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
-   "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
@@ -7164,7 +7162,6 @@
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
-   "slung_shield_tower_steel",
    "staff",
    "staff_adamantium",
    "staff_daedric",
@@ -7225,7 +7222,6 @@
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
-   "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
@@ -7235,8 +7231,12 @@
    "wrap_plated"
   ],
   "cf86871f0b4a": [
+   "crossbow_iron",
    "formal_cloak_hooded_plated",
-   "kimono"
+   "kimono",
+   "sheath_staff_daedric",
+   "slung_shield_tower_steel",
+   "warhammer_elven"
   ]
  },
  "drink": {
@@ -7282,8 +7282,12 @@
  },
  "fallen": {
   "9ef7a7f312f0": [
+   "crossbow_iron",
    "formal_cloak_hooded_plated",
-   "kimono"
+   "kimono",
+   "sheath_staff_daedric",
+   "slung_shield_tower_steel",
+   "warhammer_elven"
   ],
   "a805fe4435e4": [
    "anticlere_surcoat",
@@ -7368,7 +7372,6 @@
    "collar",
    "crossbow_dwarven",
    "crossbow_elven",
-   "crossbow_iron",
    "crossbow_mithril",
    "crossbow_silver",
    "crossbow_steel",
@@ -7701,7 +7704,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
-   "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
@@ -7815,7 +7817,6 @@
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
-   "slung_shield_tower_steel",
    "staff",
    "staff_adamantium",
    "staff_daedric",
@@ -7876,7 +7877,6 @@
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
-   "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
@@ -9224,7 +9224,6 @@
    "sheath_pistolet",
    "sheath_pistolet_gilded",
    "sheath_staff_adamantium",
-   "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
@@ -9293,7 +9292,6 @@
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
-   "slung_shield_tower_steel",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -9332,7 +9330,9 @@
   ],
   "f60ba0107871": [
    "formal_cloak_hooded_plated",
-   "kimono"
+   "kimono",
+   "sheath_staff_daedric",
+   "slung_shield_tower_steel"
   ]
  },
  "gunshot": {
@@ -9938,7 +9938,9 @@
  "hang": {
   "0a596047685f": [
    "formal_cloak_hooded_plated",
-   "kimono"
+   "kimono",
+   "sheath_staff_daedric",
+   "slung_shield_tower_steel"
   ],
   "e9e9b4cd5faa": [
    "anticlere_surcoat",
@@ -10274,7 +10276,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
-   "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
@@ -10344,7 +10345,6 @@
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
-   "slung_shield_tower_steel",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -10424,7 +10424,9 @@
  "horsegallop": {
   "312691a9d61e": [
    "formal_cloak_hooded_plated",
-   "kimono"
+   "kimono",
+   "sheath_staff_daedric",
+   "slung_shield_tower_steel"
   ],
   "634ab4339d1b": [
    "anticlere_surcoat",
@@ -10753,7 +10755,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
-   "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
@@ -10823,7 +10824,6 @@
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
-   "slung_shield_tower_steel",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -11187,7 +11187,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
-   "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
@@ -11257,7 +11256,6 @@
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
-   "slung_shield_tower_steel",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -11294,7 +11292,9 @@
   ],
   "203178d76e23": [
    "formal_cloak_hooded_plated",
-   "kimono"
+   "kimono",
+   "sheath_staff_daedric",
+   "slung_shield_tower_steel"
   ]
  },
  "horsewalk": {
@@ -11625,7 +11625,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
-   "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
@@ -11695,7 +11694,6 @@
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
-   "slung_shield_tower_steel",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -11732,7 +11730,9 @@
   ],
   "ab1365579849": [
    "formal_cloak_hooded_plated",
-   "kimono"
+   "kimono",
+   "sheath_staff_daedric",
+   "slung_shield_tower_steel"
   ]
  },
  "hurt": {
