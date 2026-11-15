@@ -4118,7 +4118,9 @@
  "cast": {
   "29446f8315d4": [
    "armbands",
-   "formal_cloak_plated_skirted"
+   "formal_cloak_plated_skirted",
+   "sheath_staff_ebony",
+   "slung_shield_tower_plain"
   ],
   "3a14bdcde2af": [
    "anticlere_surcoat",
@@ -4456,7 +4458,6 @@
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
-   "sheath_staff_ebony",
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
@@ -4522,7 +4523,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "spark",
@@ -5007,14 +5007,14 @@
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
-   "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
   ],
   "c12ecafe74cc": [
    "armbands",
-   "formal_cloak_plated_skirted"
+   "formal_cloak_plated_skirted",
+   "warhammer_silver"
   ]
  },
  "climb": {
@@ -5354,7 +5354,6 @@
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
-   "sheath_staff_ebony",
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
@@ -5420,7 +5419,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
@@ -5459,7 +5457,9 @@
   ],
   "d11249bc916c": [
    "armbands",
-   "formal_cloak_plated_skirted"
+   "formal_cloak_plated_skirted",
+   "sheath_staff_ebony",
+   "slung_shield_tower_plain"
   ]
  },
  "crouch": {
@@ -5564,7 +5564,6 @@
    "dagger_silver",
    "dagger_silver_l",
    "dagger_steel",
-   "dagger_steel_l",
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
@@ -5875,7 +5874,6 @@
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
-   "sheath_staff_ebony",
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
@@ -5941,7 +5939,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "staff",
@@ -6019,20 +6016,27 @@
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
-   "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
   ],
   "5088905a12a6": [
    "armbands",
-   "formal_cloak_plated_skirted"
+   "dagger_steel_l",
+   "formal_cloak_plated_skirted",
+   "sheath_staff_ebony",
+   "slung_shield_tower_plain",
+   "warhammer_silver"
   ]
  },
  "crouch_walk": {
   "904ebb38b668": [
    "armbands",
-   "formal_cloak_plated_skirted"
+   "dagger_steel_l",
+   "formal_cloak_plated_skirted",
+   "sheath_staff_ebony",
+   "slung_shield_tower_plain",
+   "warhammer_silver"
   ],
   "dc5e78406fe3": [
    "anticlere_surcoat",
@@ -6132,7 +6136,6 @@
    "dagger_silver",
    "dagger_silver_l",
    "dagger_steel",
-   "dagger_steel_l",
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
@@ -6443,7 +6446,6 @@
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
-   "sheath_staff_ebony",
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
@@ -6509,7 +6511,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "staff",
@@ -6587,7 +6588,6 @@
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
-   "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
@@ -7052,7 +7052,6 @@
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
-   "sheath_staff_ebony",
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
@@ -7162,7 +7161,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "staff",
@@ -7229,14 +7227,16 @@
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
-   "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
   ],
   "cf86871f0b4a": [
    "armbands",
-   "formal_cloak_plated_skirted"
+   "formal_cloak_plated_skirted",
+   "sheath_staff_ebony",
+   "slung_shield_tower_plain",
+   "warhammer_silver"
   ]
  },
  "drink": {
@@ -7283,7 +7283,10 @@
  "fallen": {
   "9ef7a7f312f0": [
    "armbands",
-   "formal_cloak_plated_skirted"
+   "formal_cloak_plated_skirted",
+   "sheath_staff_ebony",
+   "slung_shield_tower_plain",
+   "warhammer_silver"
   ],
   "a805fe4435e4": [
    "anticlere_surcoat",
@@ -7703,7 +7706,6 @@
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
-   "sheath_staff_ebony",
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
@@ -7813,7 +7815,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "staff",
@@ -7880,7 +7881,6 @@
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
-   "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
@@ -9226,7 +9226,6 @@
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
-   "sheath_staff_ebony",
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
@@ -9291,7 +9290,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
@@ -9332,7 +9330,9 @@
   ],
   "f60ba0107871": [
    "armbands",
-   "formal_cloak_plated_skirted"
+   "formal_cloak_plated_skirted",
+   "sheath_staff_ebony",
+   "slung_shield_tower_plain"
   ]
  },
  "gunshot": {
@@ -9938,7 +9938,9 @@
  "hang": {
   "0a596047685f": [
    "armbands",
-   "formal_cloak_plated_skirted"
+   "formal_cloak_plated_skirted",
+   "sheath_staff_ebony",
+   "slung_shield_tower_plain"
   ],
   "e9e9b4cd5faa": [
    "anticlere_surcoat",
@@ -10276,7 +10278,6 @@
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
-   "sheath_staff_ebony",
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
@@ -10342,7 +10343,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
@@ -10424,7 +10424,9 @@
  "horsegallop": {
   "312691a9d61e": [
    "armbands",
-   "formal_cloak_plated_skirted"
+   "formal_cloak_plated_skirted",
+   "sheath_staff_ebony",
+   "slung_shield_tower_plain"
   ],
   "634ab4339d1b": [
    "anticlere_surcoat",
@@ -10755,7 +10757,6 @@
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
-   "sheath_staff_ebony",
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
@@ -10821,7 +10822,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
@@ -11189,7 +11189,6 @@
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
-   "sheath_staff_ebony",
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
@@ -11255,7 +11254,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
@@ -11294,7 +11292,9 @@
   ],
   "203178d76e23": [
    "armbands",
-   "formal_cloak_plated_skirted"
+   "formal_cloak_plated_skirted",
+   "sheath_staff_ebony",
+   "slung_shield_tower_plain"
   ]
  },
  "horsewalk": {
@@ -11627,7 +11627,6 @@
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
-   "sheath_staff_ebony",
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
@@ -11693,7 +11692,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
@@ -11732,13 +11730,18 @@
   ],
   "ab1365579849": [
    "armbands",
-   "formal_cloak_plated_skirted"
+   "formal_cloak_plated_skirted",
+   "sheath_staff_ebony",
+   "slung_shield_tower_plain"
   ]
  },
  "hurt": {
   "980b5b2ee452": [
    "armbands",
-   "formal_cloak_plated_skirted"
+   "formal_cloak_plated_skirted",
+   "sheath_staff_ebony",
+   "slung_shield_tower_plain",
+   "warhammer_silver"
   ],
   "9af2daff6bd5": [
    "anticlere_surcoat",
@@ -12132,7 +12135,6 @@
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
-   "sheath_staff_ebony",
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
@@ -12198,7 +12200,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
@@ -12255,7 +12256,6 @@
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
-   "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
@@ -12264,7 +12264,8 @@
  "hurt_bow": {
   "2b3ab81cf6d4": [
    "armbands",
-   "formal_cloak_plated_skirted"
+   "formal_cloak_plated_skirted",
+   "slung_shield_tower_plain"
   ],
   "a29acd541ab9": [
    "anticlere_surcoat",
@@ -12623,7 +12624,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
@@ -12974,7 +12974,10 @@
  "idle": {
   "87e1f6bba91c": [
    "armbands",
-   "formal_cloak_plated_skirted"
+   "formal_cloak_plated_skirted",
+   "sheath_staff_ebony",
+   "slung_shield_tower_plain",
+   "warhammer_silver"
   ],
   "e81f46247c88": [
    "anticlere_surcoat",
@@ -13366,7 +13369,6 @@
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
-   "sheath_staff_ebony",
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
@@ -13432,7 +13434,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
@@ -13486,7 +13487,6 @@
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
-   "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
@@ -13850,7 +13850,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
@@ -13890,7 +13889,8 @@
   ],
   "ce2e2d8384a1": [
    "armbands",
-   "formal_cloak_plated_skirted"
+   "formal_cloak_plated_skirted",
+   "slung_shield_tower_plain"
   ]
  },
  "idle_staff": {
@@ -14342,7 +14342,6 @@
    "dagger_silver",
    "dagger_silver_l",
    "dagger_steel",
-   "dagger_steel_l",
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
@@ -14653,7 +14652,6 @@
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
-   "sheath_staff_ebony",
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
@@ -14719,7 +14717,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "staff",
@@ -14797,14 +14794,17 @@
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
-   "warhammer_silver",
    "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
   ],
   "d5223caf139a": [
    "armbands",
-   "formal_cloak_plated_skirted"
+   "dagger_steel_l",
+   "formal_cloak_plated_skirted",
+   "sheath_staff_ebony",
+   "slung_shield_tower_plain",
+   "warhammer_silver"
   ]
  },
  "kneel": {
@@ -19316,7 +19316,6 @@
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
-   "armbands",
    "belt",
    "boots",
    "boots_adamantium",
@@ -19423,7 +19422,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -19606,7 +19604,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d6e9bcf6edb6": []
+  "d6e9bcf6edb6": [
+   "armbands",
+   "formal_cloak_plated_skirted"
+  ]
  },
  "pray": {
   "69b0d2b953e7": [
@@ -24712,13 +24713,15 @@
   ]
  },
  "walk_bow": {
-  "a3f4fbd6d31d": [],
+  "a3f4fbd6d31d": [
+   "armbands",
+   "formal_cloak_plated_skirted"
+  ],
   "ff0ce5f749a3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
-   "armbands",
    "belt",
    "boots",
    "boots_adamantium",
@@ -24851,7 +24854,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -25421,13 +25423,15 @@
   ]
  },
  "warcry": {
-  "0ab63d1e110b": [],
+  "0ab63d1e110b": [
+   "armbands",
+   "formal_cloak_plated_skirted"
+  ],
   "39c1917ff8dc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
-   "armbands",
    "axe",
    "axe_adamantium",
    "axe_daedric",
@@ -25565,7 +25569,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -25838,7 +25841,6 @@
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
-   "armbands",
    "belt",
    "boots",
    "boots_adamantium",
@@ -25971,7 +25973,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -26154,16 +26155,21 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b763902ca1ec": []
+  "b763902ca1ec": [
+   "armbands",
+   "formal_cloak_plated_skirted"
+  ]
  },
  "xbowrun": {
-  "6a030c12be43": [],
+  "6a030c12be43": [
+   "armbands",
+   "formal_cloak_plated_skirted"
+  ],
   "6b9e8aff8e6a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
-   "armbands",
    "belt",
    "boots",
    "boots_adamantium",
@@ -26276,7 +26282,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
