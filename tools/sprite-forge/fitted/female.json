@@ -2,6 +2,7 @@
  "attack_axe": {
   "721ec7148ab1": [
    "breeches",
+   "flail_adamantium",
    "formal_cloak_drape",
    "gauntlets_orcish",
    "hair_short_plated",
@@ -120,7 +121,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -1155,6 +1155,7 @@
    "formal_cloak_drape",
    "gauntlets_orcish",
    "hair_short_plated",
+   "shield_tower_plain",
    "under_fighters"
   ],
   "c65eb128e9c3": [
@@ -1477,7 +1478,6 @@
    "shield_tower_iron",
    "shield_tower_mithril",
    "shield_tower_orcish",
-   "shield_tower_plain",
    "shield_tower_silver",
    "shield_tower_steel",
    "shirt_long_deep",
@@ -1543,6 +1543,7 @@
  },
  "bow": {
   "7ee6c56825c3": [
+   "bow_short_elven",
    "breeches",
    "formal_cloak_drape",
    "gauntlets_orcish",
@@ -1591,7 +1592,6 @@
    "bow_short_daedric",
    "bow_short_dwarven",
    "bow_short_ebony",
-   "bow_short_elven",
    "bow_short_iron",
    "bow_short_mithril",
    "bow_short_orcish",
@@ -2276,6 +2276,7 @@
    "formal_cloak_drape",
    "gauntlets_orcish",
    "hair_short_plated",
+   "sheath_bow_short_dwarven",
    "under_fighters"
   ],
   "ee813d5095cc": [
@@ -2556,7 +2557,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -3518,7 +3518,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -3807,6 +3806,7 @@
   ],
   "f659c465e880": [
    "breeches",
+   "flail_adamantium",
    "formal_cloak_drape",
    "gauntlets_orcish",
    "hair_short_plated",
@@ -3815,6 +3815,7 @@
  },
  "breathe_bow": {
   "d6666a1ae54d": [
+   "bow_short_elven",
    "breeches",
    "formal_cloak_drape",
    "gauntlets_orcish",
@@ -3862,7 +3863,6 @@
    "bow_short_daedric",
    "bow_short_dwarven",
    "bow_short_ebony",
-   "bow_short_elven",
    "bow_short_iron",
    "bow_short_mithril",
    "bow_short_orcish",
@@ -4463,7 +4463,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -4639,6 +4638,7 @@
    "formal_cloak_drape",
    "gauntlets_orcish",
    "hair_short_plated",
+   "sheath_bow_short_dwarven",
    "under_fighters"
   ]
  },
@@ -4691,6 +4691,7 @@
  "chop": {
   "22c3e1a03739": [
    "breeches",
+   "flail_adamantium",
    "formal_cloak_drape",
    "gauntlets_orcish",
    "hair_short_plated",
@@ -4819,7 +4820,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -5113,6 +5113,7 @@
    "formal_cloak_drape",
    "gauntlets_orcish",
    "hair_short_plated",
+   "sheath_bow_short_dwarven",
    "under_fighters"
   ],
   "7f7faf5aac49": [
@@ -5388,7 +5389,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -5695,7 +5695,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -5908,7 +5907,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -6077,7 +6075,6 @@
    "sword_mithril",
    "sword_mithril_l",
    "sword_orcish",
-   "sword_orcish_l",
    "sword_orcish_short",
    "sword_orcish_short_l",
    "sword_silver",
@@ -6125,9 +6122,12 @@
   ],
   "9c9cd1cb3fa1": [
    "breeches",
+   "flail_adamantium",
    "formal_cloak_drape",
    "gauntlets_orcish",
    "hair_short_plated",
+   "sheath_bow_short_dwarven",
+   "sword_orcish_l",
    "under_fighters"
   ]
  },
@@ -6265,7 +6265,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -6478,7 +6477,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -6647,7 +6645,6 @@
    "sword_mithril",
    "sword_mithril_l",
    "sword_orcish",
-   "sword_orcish_l",
    "sword_orcish_short",
    "sword_orcish_short_l",
    "sword_silver",
@@ -6695,9 +6692,12 @@
   ],
   "fcdcfc6301cf": [
    "breeches",
+   "flail_adamantium",
    "formal_cloak_drape",
    "gauntlets_orcish",
    "hair_short_plated",
+   "sheath_bow_short_dwarven",
+   "sword_orcish_l",
    "under_fighters"
   ]
  },
@@ -6747,10 +6747,14 @@
  },
  "death": {
   "ae38a231f726": [
+   "bow_short_elven",
    "breeches",
+   "flail_adamantium",
    "formal_cloak_drape",
    "gauntlets_orcish",
    "hair_short_plated",
+   "sheath_bow_short_dwarven",
+   "shield_tower_plain",
    "under_fighters"
   ],
   "d23254f981fe": [
@@ -6805,7 +6809,6 @@
    "bow_short_daedric",
    "bow_short_dwarven",
    "bow_short_ebony",
-   "bow_short_elven",
    "bow_short_iron",
    "bow_short_mithril",
    "bow_short_orcish",
@@ -6902,7 +6905,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -7108,7 +7110,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -7226,7 +7227,6 @@
    "shield_tower_iron",
    "shield_tower_mithril",
    "shield_tower_orcish",
-   "shield_tower_plain",
    "shield_tower_silver",
    "shield_tower_steel",
    "shirt_long_deep",
@@ -7455,7 +7455,6 @@
    "bow_short_daedric",
    "bow_short_dwarven",
    "bow_short_ebony",
-   "bow_short_elven",
    "bow_short_iron",
    "bow_short_mithril",
    "bow_short_orcish",
@@ -7552,7 +7551,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -7758,7 +7756,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -7876,7 +7873,6 @@
    "shield_tower_iron",
    "shield_tower_mithril",
    "shield_tower_orcish",
-   "shield_tower_plain",
    "shield_tower_silver",
    "shield_tower_steel",
    "shirt_long_deep",
@@ -8007,10 +8003,14 @@
    "wrap_plated"
   ],
   "b5cf31265077": [
+   "bow_short_elven",
    "breeches",
+   "flail_adamantium",
    "formal_cloak_drape",
    "gauntlets_orcish",
    "hair_short_plated",
+   "sheath_bow_short_dwarven",
+   "shield_tower_plain",
    "under_fighters"
   ]
  },
@@ -8379,7 +8379,6 @@
    "shield_tower_iron",
    "shield_tower_mithril",
    "shield_tower_orcish",
-   "shield_tower_plain",
    "shield_tower_silver",
    "shield_tower_steel",
    "shirt_long_deep",
@@ -8448,6 +8447,7 @@
    "formal_cloak_drape",
    "gauntlets_orcish",
    "hair_short_plated",
+   "shield_tower_plain",
    "under_fighters"
   ]
  },
@@ -9069,6 +9069,7 @@
    "formal_cloak_drape",
    "gauntlets_orcish",
    "hair_short_plated",
+   "sheath_bow_short_dwarven",
    "under_fighters"
   ],
   "dae74c99e4c9": [
@@ -9332,7 +9333,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -10109,6 +10109,7 @@
    "formal_cloak_drape",
    "gauntlets_orcish",
    "hair_short_plated",
+   "sheath_bow_short_dwarven",
    "under_fighters"
   ],
   "965fdb90a374": [
@@ -10384,7 +10385,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -10866,7 +10866,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -11040,6 +11039,7 @@
    "formal_cloak_drape",
    "gauntlets_orcish",
    "hair_short_plated",
+   "sheath_bow_short_dwarven",
    "under_fighters"
   ]
  },
@@ -11310,7 +11310,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -11484,6 +11483,7 @@
    "formal_cloak_drape",
    "gauntlets_orcish",
    "hair_short_plated",
+   "sheath_bow_short_dwarven",
    "under_fighters"
   ]
  },
@@ -11493,6 +11493,7 @@
    "formal_cloak_drape",
    "gauntlets_orcish",
    "hair_short_plated",
+   "sheath_bow_short_dwarven",
    "under_fighters"
   ],
   "a1f4af4ebaba": [
@@ -11761,7 +11762,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -11934,9 +11934,11 @@
  "hurt": {
   "d70800b47753": [
    "breeches",
+   "flail_adamantium",
    "formal_cloak_drape",
    "gauntlets_orcish",
    "hair_short_plated",
+   "sheath_bow_short_dwarven",
    "under_fighters"
   ],
   "dbe018189fec": [
@@ -12062,7 +12064,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -12268,7 +12269,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -12505,7 +12505,6 @@
    "bow_short_daedric",
    "bow_short_dwarven",
    "bow_short_ebony",
-   "bow_short_elven",
    "bow_short_iron",
    "bow_short_mithril",
    "bow_short_orcish",
@@ -12863,6 +12862,7 @@
    "wrap_plated"
   ],
   "4fd438e367f5": [
+   "bow_short_elven",
    "breeches",
    "formal_cloak_drape",
    "gauntlets_orcish",
@@ -13309,7 +13309,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -13513,7 +13512,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -13706,9 +13704,11 @@
   ],
   "a218c694ec9c": [
    "breeches",
+   "flail_adamantium",
    "formal_cloak_drape",
    "gauntlets_orcish",
    "hair_short_plated",
+   "sheath_bow_short_dwarven",
    "under_fighters"
   ]
  },
@@ -13754,7 +13754,6 @@
    "bow_short_daedric",
    "bow_short_dwarven",
    "bow_short_ebony",
-   "bow_short_elven",
    "bow_short_iron",
    "bow_short_mithril",
    "bow_short_orcish",
@@ -14112,6 +14111,7 @@
    "wrap_plated"
   ],
   "6f3eb095c020": [
+   "bow_short_elven",
    "breeches",
    "formal_cloak_drape",
    "gauntlets_orcish",
@@ -14482,9 +14482,12 @@
  "jump": {
   "30c6916ff8c9": [
    "breeches",
+   "flail_adamantium",
    "formal_cloak_drape",
    "gauntlets_orcish",
    "hair_short_plated",
+   "sheath_bow_short_dwarven",
+   "sword_orcish_l",
    "under_fighters"
   ],
   "c4804f800aa5": [
@@ -14620,7 +14623,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -14833,7 +14835,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -15002,7 +15003,6 @@
    "sword_mithril",
    "sword_mithril_l",
    "sword_orcish",
-   "sword_orcish_l",
    "sword_orcish_short",
    "sword_orcish_short_l",
    "sword_silver",
@@ -15147,6 +15147,7 @@
    "formal_cloak_drape",
    "gauntlets_orcish",
    "hair_short_plated",
+   "sheath_bow_short_dwarven",
    "under_fighters"
   ],
   "a803ad28321b": [
@@ -15422,7 +15423,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -15598,6 +15598,7 @@
    "formal_cloak_drape",
    "gauntlets_orcish",
    "hair_short_plated",
+   "shield_tower_plain",
    "under_fighters"
   ],
   "e1e8732c8dda": [
@@ -15920,7 +15921,6 @@
    "shield_tower_iron",
    "shield_tower_mithril",
    "shield_tower_orcish",
-   "shield_tower_plain",
    "shield_tower_silver",
    "shield_tower_steel",
    "shirt_long_deep",
@@ -16109,7 +16109,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -16398,6 +16397,7 @@
   ],
   "d76b7acb77d0": [
    "breeches",
+   "flail_adamantium",
    "formal_cloak_drape",
    "gauntlets_orcish",
    "hair_short_plated",
@@ -16446,7 +16446,6 @@
    "bow_short_daedric",
    "bow_short_dwarven",
    "bow_short_ebony",
-   "bow_short_elven",
    "bow_short_iron",
    "bow_short_mithril",
    "bow_short_orcish",
@@ -16728,6 +16727,7 @@
    "wrap_plated"
   ],
   "4a8723633048": [
+   "bow_short_elven",
    "breeches",
    "formal_cloak_drape",
    "gauntlets_orcish",
@@ -17505,6 +17505,7 @@
    "formal_cloak_drape",
    "gauntlets_orcish",
    "hair_short_plated",
+   "sheath_bow_short_dwarven",
    "under_fighters"
   ],
   "c8cb06555b83": [
@@ -17783,7 +17784,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -20115,7 +20115,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -20328,7 +20327,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -20446,7 +20444,6 @@
    "shield_tower_iron",
    "shield_tower_mithril",
    "shield_tower_orcish",
-   "shield_tower_plain",
    "shield_tower_silver",
    "shield_tower_steel",
    "shirt_long_deep",
@@ -20541,7 +20538,6 @@
    "sword_mithril",
    "sword_mithril_l",
    "sword_orcish",
-   "sword_orcish_l",
    "sword_orcish_short",
    "sword_orcish_short_l",
    "sword_silver",
@@ -20589,9 +20585,13 @@
   ],
   "b804342195f0": [
    "breeches",
+   "flail_adamantium",
    "formal_cloak_drape",
    "gauntlets_orcish",
    "hair_short_plated",
+   "sheath_bow_short_dwarven",
+   "shield_tower_plain",
+   "sword_orcish_l",
    "under_fighters"
   ]
  },
@@ -20872,7 +20872,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -21046,6 +21045,7 @@
    "formal_cloak_drape",
    "gauntlets_orcish",
    "hair_short_plated",
+   "sheath_bow_short_dwarven",
    "under_fighters"
   ]
  },
@@ -21061,6 +21061,7 @@
    "formal_cloak_drape",
    "gauntlets_orcish",
    "hair_short_plated",
+   "shield_tower_plain",
    "under_fighters"
   ],
   "ce6e7024c6a1": [
@@ -21383,7 +21384,6 @@
    "shield_tower_iron",
    "shield_tower_mithril",
    "shield_tower_orcish",
-   "shield_tower_plain",
    "shield_tower_silver",
    "shield_tower_steel",
    "shirt_long_deep",
@@ -21618,7 +21618,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -21823,7 +21822,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -22030,9 +22028,11 @@
   ],
   "a3b92f7534b9": [
    "breeches",
+   "flail_adamantium",
    "formal_cloak_drape",
    "gauntlets_orcish",
    "hair_short_plated",
+   "sheath_bow_short_dwarven",
    "under_fighters"
   ]
  },
@@ -22084,6 +22084,7 @@
  "swing2h": {
   "b9a8a6eb15aa": [
    "breeches",
+   "flail_adamantium",
    "formal_cloak_drape",
    "gauntlets_orcish",
    "hair_short_plated",
@@ -22212,7 +22213,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -22624,7 +22624,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -22919,6 +22918,7 @@
   ],
   "c8137b46c1c6": [
    "breeches",
+   "flail_adamantium",
    "formal_cloak_drape",
    "gauntlets_orcish",
    "hair_short_plated",
@@ -23287,7 +23287,6 @@
    "sword_mithril",
    "sword_mithril_l",
    "sword_orcish",
-   "sword_orcish_l",
    "sword_orcish_short",
    "sword_orcish_short_l",
    "sword_silver",
@@ -23327,6 +23326,7 @@
    "formal_cloak_drape",
    "gauntlets_orcish",
    "hair_short_plated",
+   "sword_orcish_l",
    "under_fighters"
   ]
  },
@@ -23336,6 +23336,7 @@
    "formal_cloak_drape",
    "gauntlets_orcish",
    "hair_short_plated",
+   "sword_orcish_l",
    "under_fighters"
   ],
   "44a40a4d1720": [
@@ -23699,7 +23700,6 @@
    "sword_mithril",
    "sword_mithril_l",
    "sword_orcish",
-   "sword_orcish_l",
    "sword_orcish_short",
    "sword_orcish_short_l",
    "sword_silver",
@@ -24097,7 +24097,6 @@
    "sword_mithril",
    "sword_mithril_l",
    "sword_orcish",
-   "sword_orcish_l",
    "sword_orcish_short",
    "sword_orcish_short_l",
    "sword_silver",
@@ -24137,6 +24136,7 @@
    "formal_cloak_drape",
    "gauntlets_orcish",
    "hair_short_plated",
+   "sword_orcish_l",
    "under_fighters"
   ]
  },
@@ -24146,6 +24146,7 @@
    "formal_cloak_drape",
    "gauntlets_orcish",
    "hair_short_plated",
+   "sheath_bow_short_dwarven",
    "under_fighters"
   ],
   "b5d1f95a1dd8": [
@@ -24421,7 +24422,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -24715,7 +24715,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -24919,7 +24918,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -25112,9 +25110,11 @@
   ],
   "f0aaa5871baf": [
    "breeches",
+   "flail_adamantium",
    "formal_cloak_drape",
    "gauntlets_orcish",
    "hair_short_plated",
+   "sheath_bow_short_dwarven",
    "under_fighters"
   ]
  },
@@ -25160,7 +25160,6 @@
    "bow_short_daedric",
    "bow_short_dwarven",
    "bow_short_ebony",
-   "bow_short_elven",
    "bow_short_iron",
    "bow_short_mithril",
    "bow_short_orcish",
@@ -25518,6 +25517,7 @@
    "wrap_plated"
   ],
   "e61815c64dc6": [
+   "bow_short_elven",
    "breeches",
    "formal_cloak_drape",
    "gauntlets_orcish",
@@ -25964,7 +25964,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -26253,6 +26252,7 @@
   ],
   "cc97d6d9a937": [
    "breeches",
+   "flail_adamantium",
    "formal_cloak_drape",
    "gauntlets_orcish",
    "hair_short_plated",
@@ -26261,6 +26261,7 @@
  },
  "warcry_bow": {
   "37e1f3f5a870": [
+   "bow_short_elven",
    "breeches",
    "formal_cloak_drape",
    "gauntlets_orcish",
@@ -26308,7 +26309,6 @@
    "bow_short_daedric",
    "bow_short_dwarven",
    "bow_short_ebony",
-   "bow_short_elven",
    "bow_short_iron",
    "bow_short_mithril",
    "bow_short_orcish",
@@ -26858,7 +26858,6 @@
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
-   "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
@@ -27019,6 +27018,7 @@
    "formal_cloak_drape",
    "gauntlets_orcish",
    "hair_short_plated",
+   "sheath_bow_short_dwarven",
    "under_fighters"
   ]
  }

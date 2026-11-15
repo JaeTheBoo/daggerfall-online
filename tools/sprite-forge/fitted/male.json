@@ -373,7 +373,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -400,7 +399,8 @@
    "loin_panels",
    "pauldrons_dwarven",
    "sheath_dagger_adamantium_l",
-   "slung_shield_buckler_silver"
+   "slung_shield_buckler_silver",
+   "under_mages"
   ]
  },
  "attack_staff": {
@@ -693,7 +693,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -709,7 +708,8 @@
    "casual_cloak_hooded_skirted",
    "loin_panels",
    "pauldrons_dwarven",
-   "staff_silver"
+   "staff_silver",
+   "under_mages"
   ]
  },
  "attack_sword": {
@@ -718,7 +718,8 @@
    "loin_panels",
    "pauldrons_dwarven",
    "sheath_dagger_adamantium_l",
-   "sword_orcish"
+   "sword_orcish",
+   "under_mages"
   ],
   "fbd776ce262a": [
    "anticlere_surcoat",
@@ -1073,7 +1074,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -1493,7 +1493,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -1510,7 +1509,8 @@
    "loin_panels",
    "pauldrons_dwarven",
    "shield_round_orcish",
-   "sword_orcish"
+   "sword_orcish",
+   "under_mages"
   ]
  },
  "bow": {
@@ -1519,7 +1519,8 @@
    "loin_panels",
    "pauldrons_dwarven",
    "sheath_dagger_adamantium_l",
-   "slung_shield_buckler_silver"
+   "slung_shield_buckler_silver",
+   "under_mages"
   ],
   "5ed550f99b77": [
    "anticlere_surcoat",
@@ -1889,7 +1890,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -1907,7 +1907,8 @@
    "casual_cloak_hooded_skirted",
    "loin_panels",
    "pauldrons_dwarven",
-   "sheath_dagger_adamantium_l"
+   "sheath_dagger_adamantium_l",
+   "under_mages"
   ],
   "f58e4a2583ed": [
    "anticlere_surcoat",
@@ -2217,7 +2218,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -2238,7 +2238,8 @@
    "sheath_bow_short_mithril",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_elven",
-   "slung_shield_buckler_silver"
+   "slung_shield_buckler_silver",
+   "under_mages"
   ],
   "cdc212493a0a": [
    "anticlere_surcoat",
@@ -2667,7 +2668,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -2685,7 +2685,8 @@
    "casual_cloak_hooded_skirted",
    "loin_panels",
    "pauldrons_dwarven",
-   "sheath_dagger_adamantium_l"
+   "sheath_dagger_adamantium_l",
+   "under_mages"
   ],
   "ef9403cf45c8": [
    "anticlere_surcoat",
@@ -2995,7 +2996,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -3317,7 +3317,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -3333,7 +3332,8 @@
    "casual_cloak_hooded_skirted",
    "loin_panels",
    "pauldrons_dwarven",
-   "sheath_dagger_adamantium_l"
+   "sheath_dagger_adamantium_l",
+   "under_mages"
   ]
  },
  "breathe": {
@@ -3343,7 +3343,8 @@
    "pauldrons_dwarven",
    "sheath_dagger_adamantium_l",
    "staff_silver",
-   "sword_orcish"
+   "sword_orcish",
+   "under_mages"
   ],
   "b3e62325d2dc": [
    "anticlere_surcoat",
@@ -3726,7 +3727,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -4056,7 +4056,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -4071,7 +4070,8 @@
   "8489418765b8": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
-   "pauldrons_dwarven"
+   "pauldrons_dwarven",
+   "under_mages"
   ]
  },
  "carry": {
@@ -4123,7 +4123,8 @@
    "sheath_bow_short_mithril",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_elven",
-   "slung_shield_buckler_silver"
+   "slung_shield_buckler_silver",
+   "under_mages"
   ],
   "3a14bdcde2af": [
    "anticlere_surcoat",
@@ -4549,7 +4550,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -4986,7 +4986,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -5014,7 +5013,8 @@
    "pauldrons_dwarven",
    "sheath_dagger_adamantium_l",
    "staff_silver",
-   "sword_orcish"
+   "sword_orcish",
+   "under_mages"
   ]
  },
  "climb": {
@@ -5440,7 +5440,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -5459,7 +5458,8 @@
    "sheath_bow_short_mithril",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_elven",
-   "slung_shield_buckler_silver"
+   "slung_shield_buckler_silver",
+   "under_mages"
   ]
  },
  "crouch": {
@@ -5995,7 +5995,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -6026,7 +6025,8 @@
    "sheath_dagger_elven",
    "slung_shield_buckler_silver",
    "staff_silver",
-   "sword_orcish"
+   "sword_orcish",
+   "under_mages"
   ]
  },
  "crouch_walk": {
@@ -6039,7 +6039,8 @@
    "sheath_dagger_elven",
    "slung_shield_buckler_silver",
    "staff_silver",
-   "sword_orcish"
+   "sword_orcish",
+   "under_mages"
   ],
   "dc5e78406fe3": [
    "anticlere_surcoat",
@@ -6570,7 +6571,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -7204,7 +7204,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -7236,7 +7235,8 @@
    "shield_round_orcish",
    "slung_shield_buckler_silver",
    "staff_silver",
-   "sword_orcish"
+   "sword_orcish",
+   "under_mages"
   ]
  },
  "drink": {
@@ -7291,7 +7291,8 @@
    "shield_round_orcish",
    "slung_shield_buckler_silver",
    "staff_silver",
-   "sword_orcish"
+   "sword_orcish",
+   "under_mages"
   ],
   "a805fe4435e4": [
    "anticlere_surcoat",
@@ -7863,7 +7864,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -8293,7 +8293,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -8310,14 +8309,16 @@
    "loin_panels",
    "pauldrons_dwarven",
    "shield_round_orcish",
-   "sword_orcish"
+   "sword_orcish",
+   "under_mages"
   ]
  },
  "gunready": {
   "21f1433630e6": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
-   "pauldrons_dwarven"
+   "pauldrons_dwarven",
+   "under_mages"
   ],
   "515a39e48d95": [
    "anticlere_surcoat",
@@ -8600,7 +8601,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -8617,7 +8617,8 @@
   "20c6b6b4d6f8": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
-   "pauldrons_dwarven"
+   "pauldrons_dwarven",
+   "under_mages"
   ],
   "6c15aa280ea9": [
    "anticlere_surcoat",
@@ -8900,7 +8901,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -9314,7 +9314,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -9332,7 +9331,8 @@
    "pauldrons_dwarven",
    "sheath_bow_short_mithril",
    "sheath_dagger_elven",
-   "slung_shield_buckler_silver"
+   "slung_shield_buckler_silver",
+   "under_mages"
   ]
  },
  "gunshot": {
@@ -9617,7 +9617,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -9632,7 +9631,8 @@
   "72d1b26b5cd3": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
-   "pauldrons_dwarven"
+   "pauldrons_dwarven",
+   "under_mages"
   ]
  },
  "gunwalk": {
@@ -9917,7 +9917,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -9932,7 +9931,8 @@
   "582e054ad6dc": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
-   "pauldrons_dwarven"
+   "pauldrons_dwarven",
+   "under_mages"
   ]
  },
  "hang": {
@@ -9943,7 +9943,8 @@
    "sheath_bow_short_mithril",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_elven",
-   "slung_shield_buckler_silver"
+   "slung_shield_buckler_silver",
+   "under_mages"
   ],
   "e9e9b4cd5faa": [
    "anticlere_surcoat",
@@ -10367,7 +10368,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -10429,7 +10429,8 @@
    "sheath_bow_short_mithril",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_elven",
-   "slung_shield_buckler_silver"
+   "slung_shield_buckler_silver",
+   "under_mages"
   ],
   "634ab4339d1b": [
    "anticlere_surcoat",
@@ -10846,7 +10847,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -11275,7 +11275,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -11294,7 +11293,8 @@
    "sheath_bow_short_mithril",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_elven",
-   "slung_shield_buckler_silver"
+   "slung_shield_buckler_silver",
+   "under_mages"
   ]
  },
  "horsewalk": {
@@ -11713,7 +11713,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -11732,7 +11731,8 @@
    "sheath_bow_short_mithril",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_elven",
-   "slung_shield_buckler_silver"
+   "slung_shield_buckler_silver",
+   "under_mages"
   ]
  },
  "hurt": {
@@ -11744,7 +11744,8 @@
    "sheath_dagger_adamantium_l",
    "sheath_dagger_elven",
    "slung_shield_buckler_silver",
-   "sword_orcish"
+   "sword_orcish",
+   "under_mages"
   ],
   "9af2daff6bd5": [
    "anticlere_surcoat",
@@ -12238,7 +12239,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -12268,7 +12268,8 @@
    "pauldrons_dwarven",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_elven",
-   "slung_shield_buckler_silver"
+   "slung_shield_buckler_silver",
+   "under_mages"
   ],
   "a29acd541ab9": [
    "anticlere_surcoat",
@@ -12649,7 +12650,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -12667,7 +12667,8 @@
    "casual_cloak_hooded_skirted",
    "loin_panels",
    "pauldrons_dwarven",
-   "staff_silver"
+   "staff_silver",
+   "under_mages"
   ],
   "61c35fddce1a": [
    "anticlere_surcoat",
@@ -12958,7 +12959,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -12980,7 +12980,8 @@
    "sheath_dagger_adamantium_l",
    "sheath_dagger_elven",
    "slung_shield_buckler_silver",
-   "sword_orcish"
+   "sword_orcish",
+   "under_mages"
   ],
   "e81f46247c88": [
    "anticlere_surcoat",
@@ -13469,7 +13470,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -13872,7 +13872,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -13890,7 +13889,8 @@
    "pauldrons_dwarven",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_elven",
-   "slung_shield_buckler_silver"
+   "slung_shield_buckler_silver",
+   "under_mages"
   ]
  },
  "idle_staff": {
@@ -14183,7 +14183,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -14199,7 +14198,8 @@
    "casual_cloak_hooded_skirted",
    "loin_panels",
    "pauldrons_dwarven",
-   "staff_silver"
+   "staff_silver",
+   "under_mages"
   ]
  },
  "juggle": {
@@ -14774,7 +14774,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -14805,7 +14804,8 @@
    "sheath_dagger_elven",
    "slung_shield_buckler_silver",
    "staff_silver",
-   "sword_orcish"
+   "sword_orcish",
+   "under_mages"
   ]
  },
  "kneel": {
@@ -15315,7 +15315,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -15334,7 +15333,8 @@
    "sheath_bow_short_mithril",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_elven",
-   "slung_shield_buckler_silver"
+   "slung_shield_buckler_silver",
+   "under_mages"
   ]
  },
  "march": {
@@ -15704,7 +15704,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -15721,7 +15720,8 @@
    "loin_panels",
    "pauldrons_dwarven",
    "shield_round_orcish",
-   "sword_orcish"
+   "sword_orcish",
+   "under_mages"
   ]
  },
  "parry": {
@@ -15731,7 +15731,8 @@
    "pauldrons_dwarven",
    "sheath_dagger_adamantium_l",
    "staff_silver",
-   "sword_orcish"
+   "sword_orcish",
+   "under_mages"
   ],
   "ced8e4b3d297": [
    "anticlere_surcoat",
@@ -16114,7 +16115,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -16141,7 +16141,8 @@
   "b3c4e9347098": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
-   "pauldrons_dwarven"
+   "pauldrons_dwarven",
+   "under_mages"
   ],
   "e4f9708fad49": [
    "anticlere_surcoat",
@@ -16449,7 +16450,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -16468,7 +16468,8 @@
    "loin_panels",
    "pauldrons_dwarven",
    "sheath_dagger_adamantium_l",
-   "slung_shield_buckler_silver"
+   "slung_shield_buckler_silver",
+   "under_mages"
   ],
   "d7c339c87dec": [
    "anticlere_surcoat",
@@ -16825,7 +16826,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -16844,7 +16844,8 @@
    "loin_panels",
    "pauldrons_dwarven",
    "sheath_dagger_adamantium_l",
-   "slung_shield_buckler_silver"
+   "slung_shield_buckler_silver",
+   "under_mages"
   ],
   "a15e4f0a9d69": [
    "anticlere_surcoat",
@@ -17201,7 +17202,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -17640,7 +17640,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -17659,7 +17658,8 @@
    "sheath_bow_short_mithril",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_elven",
-   "slung_shield_buckler_silver"
+   "slung_shield_buckler_silver",
+   "under_mages"
   ]
  },
  "pistolshot": {
@@ -18018,7 +18018,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -18035,7 +18034,8 @@
    "loin_panels",
    "pauldrons_dwarven",
    "sheath_dagger_adamantium_l",
-   "slung_shield_buckler_silver"
+   "slung_shield_buckler_silver",
+   "under_mages"
   ]
  },
  "pistolwalk": {
@@ -18044,7 +18044,8 @@
    "loin_panels",
    "pauldrons_dwarven",
    "sheath_dagger_adamantium_l",
-   "slung_shield_buckler_silver"
+   "slung_shield_buckler_silver",
+   "under_mages"
   ],
   "6f6e6797252a": [
    "anticlere_surcoat",
@@ -18401,7 +18402,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -18418,7 +18418,8 @@
   "038105065a7c": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
-   "pauldrons_dwarven"
+   "pauldrons_dwarven",
+   "under_mages"
   ],
   "2ff3d22635b2": [
    "anticlere_surcoat",
@@ -18700,7 +18701,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -18994,7 +18994,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -19009,7 +19008,8 @@
   "be984b07b23c": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
-   "pauldrons_dwarven"
+   "pauldrons_dwarven",
+   "under_mages"
   ]
  },
  "play_recorder": {
@@ -19293,7 +19293,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -19308,7 +19307,8 @@
   "ef27fd77abbb": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
-   "pauldrons_dwarven"
+   "pauldrons_dwarven",
+   "under_mages"
   ]
  },
  "play_tambourine": {
@@ -19592,7 +19592,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -19607,7 +19606,8 @@
   "d6e9bcf6edb6": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
-   "pauldrons_dwarven"
+   "pauldrons_dwarven",
+   "under_mages"
   ]
  },
  "pray": {
@@ -20223,7 +20223,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -20255,7 +20254,8 @@
    "shield_round_orcish",
    "slung_shield_buckler_silver",
    "staff_silver",
-   "sword_orcish"
+   "sword_orcish",
+   "under_mages"
   ]
  },
  "serve": {
@@ -20269,7 +20269,8 @@
    "sheath_bow_short_mithril",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_elven",
-   "slung_shield_buckler_silver"
+   "slung_shield_buckler_silver",
+   "under_mages"
   ],
   "fe96252c9358": [
    "anticlere_surcoat",
@@ -20693,7 +20694,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -20718,7 +20718,8 @@
    "loin_panels",
    "pauldrons_dwarven",
    "shield_round_orcish",
-   "sword_orcish"
+   "sword_orcish",
+   "under_mages"
   ],
   "4486ad844a02": [
    "anticlere_surcoat",
@@ -21086,7 +21087,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -21643,7 +21643,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -21674,7 +21673,8 @@
    "sheath_dagger_elven",
    "slung_shield_buckler_silver",
    "staff_silver",
-   "sword_orcish"
+   "sword_orcish",
+   "under_mages"
   ]
  },
  "sweep": {
@@ -21725,7 +21725,8 @@
    "pauldrons_dwarven",
    "sheath_dagger_adamantium_l",
    "staff_silver",
-   "sword_orcish"
+   "sword_orcish",
+   "under_mages"
   ],
   "b5b68534b7ec": [
    "anticlere_surcoat",
@@ -22108,7 +22109,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -22138,7 +22138,8 @@
    "pauldrons_dwarven",
    "sheath_dagger_adamantium_l",
    "staff_silver",
-   "sword_orcish"
+   "sword_orcish",
+   "under_mages"
   ],
   "f78fd1d6d011": [
    "anticlere_surcoat",
@@ -22527,7 +22528,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -22556,7 +22556,8 @@
    "loin_panels",
    "pauldrons_dwarven",
    "sheath_dagger_adamantium_l",
-   "sword_orcish"
+   "sword_orcish",
+   "under_mages"
   ],
   "fe591c07ea2a": [
    "anticlere_surcoat",
@@ -22936,7 +22937,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -22955,7 +22955,8 @@
    "loin_panels",
    "pauldrons_dwarven",
    "sheath_dagger_adamantium_l",
-   "sword_orcish"
+   "sword_orcish",
+   "under_mages"
   ],
   "cc2846b302b9": [
    "anticlere_surcoat",
@@ -23335,7 +23336,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -23354,7 +23354,8 @@
    "loin_panels",
    "pauldrons_dwarven",
    "sheath_dagger_adamantium_l",
-   "sword_orcish"
+   "sword_orcish",
+   "under_mages"
   ],
   "7e0401a6f902": [
    "anticlere_surcoat",
@@ -23734,7 +23735,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -23755,7 +23755,8 @@
    "sheath_bow_short_mithril",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_elven",
-   "slung_shield_buckler_silver"
+   "slung_shield_buckler_silver",
+   "under_mages"
   ],
   "57237f5e90d4": [
    "anticlere_surcoat",
@@ -24179,7 +24180,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -24201,7 +24201,8 @@
    "sheath_dagger_adamantium_l",
    "sheath_dagger_elven",
    "slung_shield_buckler_silver",
-   "sword_orcish"
+   "sword_orcish",
+   "under_mages"
   ],
   "d773c7222f5d": [
    "anticlere_surcoat",
@@ -24690,7 +24691,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -24720,7 +24720,8 @@
    "pauldrons_dwarven",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_elven",
-   "slung_shield_buckler_silver"
+   "slung_shield_buckler_silver",
+   "under_mages"
   ],
   "ff0ce5f749a3": [
    "anticlere_surcoat",
@@ -25101,7 +25102,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -25119,7 +25119,8 @@
    "casual_cloak_hooded_skirted",
    "loin_panels",
    "pauldrons_dwarven",
-   "staff_silver"
+   "staff_silver",
+   "under_mages"
   ],
   "63302d6fd213": [
    "anticlere_surcoat",
@@ -25410,7 +25411,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -25430,7 +25430,8 @@
    "pauldrons_dwarven",
    "sheath_dagger_adamantium_l",
    "staff_silver",
-   "sword_orcish"
+   "sword_orcish",
+   "under_mages"
   ],
   "39c1917ff8dc": [
    "anticlere_surcoat",
@@ -25813,7 +25814,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -26143,7 +26143,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
@@ -26158,7 +26157,8 @@
   "b763902ca1ec": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
-   "pauldrons_dwarven"
+   "pauldrons_dwarven",
+   "under_mages"
   ]
  },
  "xbowrun": {
@@ -26168,7 +26168,8 @@
    "pauldrons_dwarven",
    "sheath_bow_short_mithril",
    "sheath_dagger_elven",
-   "slung_shield_buckler_silver"
+   "slung_shield_buckler_silver",
+   "under_mages"
   ],
   "6b9e8aff8e6a": [
    "anticlere_surcoat",
@@ -26574,7 +26575,6 @@
    "under_iron",
    "under_knights",
    "under_leather",
-   "under_mages",
    "under_mithril",
    "under_orcish",
    "under_silver",
