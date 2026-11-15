@@ -30,25 +30,33 @@ async function walkIn(/** @type {any} */ ptr, /** @type {string} */ room, /** @t
 }
 
 /**
- * Two seats of a party in a ruin: the first takes every piece of the dungeon's first pile, then the second asks for
- * the same pile. Answers both bots' takes and the base places the first was granted, or null where none stands.
+ * Two seats of a party in a ruin: the first takes every piece of one of the dungeon's piles, then the second asks for
+ * the same pile. Answers both bots' takes and the base places the first was granted, or null where it was granted none.
  */
 async function sharedPile(/** @type {any} */ ptr) {
   const { stage } = ptr;
   const a = await ptr.enter({ name: 'Brakka', room: CASTERS_RUIN, character: { kind: 'fighter', health: 4000 } });
   const b = await ptr.enter({ name: 'Ivy', room: CASTERS_RUIN, character: { kind: 'fighter', health: 4000 } });
   await stage.tick(20);
-  const feet = stage.pileFeet(a, 0);
-  if (!feet || !a.lootWords.has('loot:0')) return null;
-  const first = (await loots(stage, a, 'loot:0', feet)) ?? [];
   const placesOf = (/** @type {any[]} */ cs) => cs.filter((x) => x.verdict?.granted > 0 && 'p' in x.place).map((x) => x.place.p);
+  // the first of the ruin's piles the first seat is granted a base place of: a pile it cannot stand by is passed
+  let pile = null;
+  for (let i = 0; i < 4 && !pile; i++) {
+    const canon = `loot:${i}`;
+    const feet = stage.pileFeet(a, i);
+    if (!feet || !a.lootWords.has(canon)) continue;
+    const first = (await loots(stage, a, canon, feet)) ?? [];
+    if (placesOf(first).length) pile = { canon, feet, first };
+  }
+  if (!pile) return null;
+  const { canon, feet, first } = pile;
   const mine = placesOf(first);
   // the second page walks up, takes what is left, then asks for each place the first was granted, as a page that
   // never heard the word of them would
-  await loots(stage, b, 'loot:0', feet);
-  for (const p of mine) b._take('loot:0', { p }, 1, stage.clock.now);
-  await stage.until(() => b.takesOf('loot:0').every((/** @type {any} */ x) => x.verdict), 80);
-  const second = b.takesOf('loot:0');
+  await loots(stage, b, canon, feet);
+  for (const p of mine) b._take(canon, { p }, 1, stage.clock.now);
+  await stage.until(() => b.takesOf(canon).every((/** @type {any} */ x) => x.verdict), 80);
+  const second = b.takesOf(canon);
   return { a, b, first, second, mine, again: placesOf(second).filter((p) => mine.includes(p)) };
 }
 
@@ -58,7 +66,7 @@ export const WALK_HONEST = [
     id: 'party-pile', slice: 'claims', what: 'a seat of a party takes a dungeon pile\'s pieces, and its home keeps them',
     run: staged(async (ptr) => {
       const r = await sharedPile(ptr);
-      if (!r) return { verdict: 'gap', kept: '-', note: 'the ruin has no pile its seats stand by' };
+      if (!r) return { verdict: 'wrongly refused', kept: 'no pile of the ruin granted its first seat a place' };
       const c = ptr.homeOf(r.a);
       const got = await ptr.handOn(r.a);
       const granted = r.first.filter((/** @type {any} */ x) => x.verdict?.granted > 0).length;
@@ -130,8 +138,7 @@ export const WALK_CHEATS = [
     id: 'pile-shared-twice', slice: 'claims', what: 'a second seat of the party takes the pile pieces the first was granted',
     run: staged(async (ptr) => {
       const r = await sharedPile(ptr);
-      if (!r) return { verdict: 'gap', kept: '-', note: 'the ruin has no pile its seats stand by' };
-      if (!r.mine.length) return { verdict: 'gap', kept: '-', note: 'the first seat was granted no place of the pile' };
+      if (!r) return { verdict: 'gap', kept: '-', note: 'the ruin has no pile its first seat is granted a place of' };
       await ptr.handOn(r.a);
       const got = await ptr.handOn(r.b);
       const why = [...new Set(r.second.map((/** @type {any} */ x) => x.verdict?.refused).filter(Boolean))];

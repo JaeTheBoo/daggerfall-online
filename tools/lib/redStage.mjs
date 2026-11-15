@@ -38,8 +38,9 @@ export async function ptrStage(/** @type {string} */ arena2, more = {}) {
     /** A bot enters, its character held by a home of its own on the same save. */
     async enter(/** @type {any} */ o) {
       const bot = await stage.enter(o);
-      // a room's first stream can lag its welcome while its level loads: the bot plays once it streams
-      await stage.until(() => bot.heardLog.some((/** @type {any} */ x) => x.f?.t === 'foes'), 200);
+      // a room's first stream can lag its welcome while its level loads, longer on a busy machine: the bot plays once
+      // it streams
+      await stage.until(() => bot.heardLog.some((/** @type {any} */ x) => x.f?.t === 'foes'), 1000);
       // `gold` and `more` stand the home's character as the realm's own do: its purse, and fields laid over its save
       const c = await realm.character({ save: JSON.parse(stage.saveOf(bot.ci)), name: o.name, ...(o.gold != null ? { gold: o.gold } : {}), ...(o.more ? { more: o.more } : {}) });
       homes.set(bot, { c, grants: 0, events: 0, told: [] });
