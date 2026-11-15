@@ -18049,8 +18049,11 @@
  },
  "pistolwalk": {
   "35fb4c6f8696": [
+   "boots_laced",
+   "formal_eodoric_plated",
    "hair_shoulder_cloaked",
    "mail",
+   "shirt_long_round",
    "slung_shield_kite_silver"
   ],
   "6f6e6797252a": [
@@ -18071,7 +18074,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -18169,7 +18171,6 @@
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
-   "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
@@ -18333,7 +18334,6 @@
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",

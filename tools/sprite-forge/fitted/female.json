@@ -4198,7 +4198,6 @@
    "anticlere_surcoat_plated",
    "armbands",
    "back_plate",
-   "belt",
    "bodice",
    "boots",
    "boots_adamantium",
@@ -4238,7 +4237,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -4641,11 +4639,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d374dc3b2496": []
+  "d374dc3b2496": [
+   "belt",
+   "challenger_straps"
+  ]
  },
  "charm": {
   "36530c59e27e": [
-   "belt",
    "boots",
    "boots_laced",
    "casual_cloak_hooded_drape",
@@ -4687,10 +4687,15 @@
    "tights",
    "vest"
   ],
-  "f2ceb88f3f6b": []
+  "f2ceb88f3f6b": [
+   "belt"
+  ]
  },
  "chop": {
-  "22c3e1a03739": [],
+  "22c3e1a03739": [
+   "belt",
+   "challenger_straps"
+  ],
   "9bffab3d669e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4708,7 +4713,6 @@
    "axe_silver",
    "axe_steel",
    "back_plate",
-   "belt",
    "bodice",
    "boots",
    "boots_adamantium",
@@ -4748,7 +4752,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
