@@ -26161,7 +26161,10 @@
   ]
  },
  "xbowrun": {
-  "6a030c12be43": [],
+  "6a030c12be43": [
+   "day_gown",
+   "day_gown_plated"
+  ],
   "6b9e8aff8e6a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26237,9 +26240,7 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
