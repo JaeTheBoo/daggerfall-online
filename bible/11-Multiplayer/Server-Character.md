@@ -1753,6 +1753,12 @@ join (`j` in a `standing` ask) only where its quest book holds the take and the 
 tells the page the home's memberships. A temple's or an order's hall is read through its variant
 (`resolveVariantGuild`), so all eight temples and ten orders join and are reviewed.
 
+**A quest's questor.** A take keeps the questor faction the game would hand the script to
+(`game-server/src/questorFaction.js`). A script on a guild's quest list goes only to a questor of that guild group, one
+on a social list to one of that social group, and a prince's summoning to a coven. Any other script has no questor
+whose success may raise the twenty-two. A faction that does not fit is kept as none, and that quest's success gives
+no regard.
+
 **The Roll held.** The account service's Roll keeps the same twenty-two. Under `guilds:server` the home's save is the
 word, because the home holds the character: the judge reads it for a join or a review, and the page is told it. Each
 commit that lands, the home tells the vault its twenty-two (`server/src/homeRoll.js`, `VAULT_ROLL_PATH`), and the Roll

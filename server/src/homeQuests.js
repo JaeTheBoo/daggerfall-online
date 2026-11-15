@@ -53,9 +53,9 @@ export function questAskOf(m, book, save, level) {
 
 /**
  * The judge's mint for `ask`: `{ gold, items }` by symbol, the kinds of foe the script names (`foes`) and each reward's
- * steps (`steps`, questSteps.js), or null
+ * steps (`steps`, questSteps.js), and the questor faction the take keeps (`qf`), or null
  * when it cannot be reached, holds no such script or did not answer well. @param {any} env @param {Record<string, unknown>} ask
- * @returns {Promise<{ gold: Record<string, number>, items: Record<string, any>, foes: number[], steps: unknown } | null>}
+ * @returns {Promise<{ gold: Record<string, number>, items: Record<string, any>, foes: number[], steps: unknown, qf: number } | null>}
  */
 export async function askQuestRoll(env, ask) {
   if (!judgeOn(env)) return null;
@@ -74,7 +74,9 @@ export async function askQuestRoll(env, ask) {
     const out = await res.json().catch(() => null);
     if (out?.ok !== true || !record(out.gold) || !record(out.items)) return null;
     const foes = (Array.isArray(out.foes) ? out.foes : []).filter((t) => Number.isSafeInteger(t) && t >= 0).slice(0, QUEST_FOES_MAX);
-    return { gold: out.gold, items: out.items, foes, steps: out.steps ?? null };
+    // the questor faction the judge let the take keep, none where it named none (game-server/src/questorFaction.js)
+    const qf = Number.isSafeInteger(out.qf) && out.qf >= 0 ? out.qf : 0;
+    return { gold: out.gold, items: out.items, foes, steps: out.steps ?? null, qf };
   } catch {
     return null;
   }

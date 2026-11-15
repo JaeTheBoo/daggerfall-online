@@ -3006,7 +3006,7 @@ export class Character {
       if (this.held !== h) return;
       if (!minted) return no('judge', { n: book.n });
       const seconds = (heldOf(h.heldClock) ?? newHeld()).seconds;
-      const next = questTaken(book, { s: m.s, n: m.n, at: seconds, gold: minted.gold, prints: questPrints(minted.items), f: m.f, foes: minted.foes, steps: minted.steps, room: seatFor(h.owned.rooms ?? [], 'building') ?? seatFor(h.owned.rooms ?? [], 'any') });
+      const next = questTaken(book, { s: m.s, n: m.n, at: seconds, gold: minted.gold, prints: questPrints(minted.items), f: minted.qf, foes: minted.foes, steps: minted.steps, room: seatFor(h.owned.rooms ?? [], 'building') ?? seatFor(h.owned.rooms ?? [], 'any') });
       await kept(next);
       console.log(`quests: ${h.id} ${mode} took ${m.s} on roll ${m.n}: gold ${JSON.stringify(minted.gold)}, pieces ${Object.keys(minted.items).length}`);
       this._tellOne(ws, { t: 'quested', q, ok: true, n: next.n, gold: minted.gold, items: minted.items });

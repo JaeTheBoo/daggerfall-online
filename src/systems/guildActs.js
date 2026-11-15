@@ -23,6 +23,8 @@ let factionDict = null;
 export function setGuildFactions(dict) {
   factionDict = dict ?? null;
 }
+/** The faction book the judge holds, or null. @returns {Map<number, any> | null} */
+export const guildFactionBook = () => factionDict;
 
 const refused = (/** @type {string} */ text) => ({ ok: false, text });
 const notTaken = () => t('guild.act.notTaken', 'The guild will not take you now.');

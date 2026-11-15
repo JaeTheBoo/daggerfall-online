@@ -22,6 +22,8 @@ import {
   questDiceName, QUEST_NAME_RE, QUEST_FOES_MAX,
 } from '../../src/net/realm/questBook.js';
 import { asOnlinePage } from './lootRolls.js';
+import { questorOf } from './questorFaction.js';
+import { guildFactionBook } from '../../src/systems/guildActs.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = (/** @type {string} */ p) => readFileSync(p, 'utf8').replace(/^﻿/, '');
@@ -170,7 +172,9 @@ export function questMinted(m, root = ROOT) {
   }
   // each reward's steps: what the server must hold of the quest's play before it pays it
   const steps = questSteps(lines, { foes: foeKinds, places, questor, rewards: [...Object.keys(gold), ...Object.keys(items)] });
-  return { gold, items, foes: [...foes], ...(steps ? { steps } : {}) };
+  // the questor faction the take keeps: the one the game would hand this script to (questorFaction.js)
+  const qf = questorOf(m.s, m.f, guildFactionBook(), root);
+  return { gold, items, foes: [...foes], ...(steps ? { steps } : {}), qf };
 }
 
 /** The answer to a mint's body, as the judge answers an act: never a save. @param {any} m */

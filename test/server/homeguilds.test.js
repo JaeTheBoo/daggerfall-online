@@ -271,18 +271,20 @@ test("the judge's reading of a script's line of regard and a questline's ending:
 
 test("a script's line of regard where the guilds are held: the page says it ran, and the judge gives what the script names, once a line, for the person's own faction; where the page holds the guilds its own regard stands (mutants: the line not asked; the line given twice; the take's questor not sent; the line's count not kept)", { skip }, async (t) => {
   t.after(free);
-  const X = await homeIn('guilds:server', 30, storedSheet({ [FIGHTERS]: 10 }));
+  // a temple's quest, taken from a temple's questor
+  const ARKAY = DIVINES.Arkay;
+  const X = await homeIn('guilds:server', 30, storedSheet({ [ARKAY]: 10 }));
   const ready = X.ws.last('ready').qs;
-  await X.send({ t: 'quest', q: 1, k: 'take', s: 'C0B10Y15', n: ready.n, f: FIGHTERS, rp: 1000 });
+  await X.send({ t: 'quest', q: 1, k: 'take', s: 'C0B10Y15', n: ready.n, f: ARKAY, rp: 1000 });
   assert.equal(X.ws.last('quested')?.ok, true, JSON.stringify(X.ws.last('quested')));
   await X.send({ t: 'quest', q: 2, k: 'rep', s: 'C0B10Y15', p: '_questgiver_', f: GUILD_FACTION_IDS.MagesGuild, v: 7 });
   assert.equal(X.ws.last('quested')?.why, 'regard', 'a faction the questor never stood in');
-  await X.send({ t: 'quest', q: 3, k: 'rep', s: 'C0B10Y15', p: '_questgiver_', f: FIGHTERS, v: 7 });
+  await X.send({ t: 'quest', q: 3, k: 'rep', s: 'C0B10Y15', p: '_questgiver_', f: ARKAY, v: 7 });
   assert.equal(X.ws.last('quested')?.ok, true, JSON.stringify(X.ws.last('quested')));
-  assert.equal(repOf(X.kept(), FIGHTERS), 17);
-  await X.send({ t: 'quest', q: 4, k: 'rep', s: 'C0B10Y15', p: '_questgiver_', f: FIGHTERS, v: 7 });
+  assert.equal(repOf(X.kept(), ARKAY), 17);
+  await X.send({ t: 'quest', q: 4, k: 'rep', s: 'C0B10Y15', p: '_questgiver_', f: ARKAY, v: 7 });
   assert.equal(X.ws.last('quested')?.why, 'regard', 'the script says it once');
-  assert.equal(repOf(X.kept(), FIGHTERS), 17);
+  assert.equal(repOf(X.kept(), ARKAY), 17);
   await X.send({ t: 'quest', q: 5, k: 'rep', s: 'K0C00Y00', p: '_qgiver_', f: FIGHTERS, v: 10 });
   assert.equal(X.ws.last('quested')?.ok, false, 'a script the home never took');
   holdGroups([]);
