@@ -18040,6 +18040,7 @@
  "pistolwalk": {
   "35fb4c6f8696": [
    "boots_steel",
+   "cuirass_iron",
    "day_gown",
    "day_gown_plated",
    "greaves_adamantium",
@@ -18105,7 +18106,6 @@
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
-   "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
@@ -19335,7 +19335,6 @@
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
-   "boots_steel",
    "boots_thieves",
    "bracers",
    "brassiere",
@@ -19604,6 +19603,7 @@
    "wrap_plated"
   ],
   "d6e9bcf6edb6": [
+   "boots_steel",
    "day_gown",
    "day_gown_plated",
    "greaves_adamantium"
