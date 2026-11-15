@@ -25540,7 +25540,9 @@
  },
  "walk_staff": {
   "6474815df1d7": [
-   "face_hooded"
+   "boots_laced",
+   "face_hooded",
+   "fancy_armbands"
   ],
   "eb540caaaabf": [
    "anticlere_surcoat",
@@ -25561,7 +25563,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -25643,7 +25644,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -25884,7 +25884,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -25976,7 +25975,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
@@ -26268,14 +26266,18 @@
    "wrap_plated"
   ],
   "cc97d6d9a937": [
+   "boots_laced",
    "face_hooded",
+   "fancy_armbands",
    "mace_elven"
   ]
  },
  "warcry_bow": {
   "37e1f3f5a870": [
+   "boots_laced",
    "bow_short_iron",
-   "face_hooded"
+   "face_hooded",
+   "fancy_armbands"
   ],
   "e03bfbaabf09": [
    "anticlere_surcoat",
@@ -26296,7 +26298,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -26403,7 +26404,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -26623,7 +26623,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -26711,7 +26710,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -27030,7 +27028,9 @@
    "wrap_plated"
   ],
   "f8e80bbf79ef": [
+   "boots_laced",
    "face_hooded",
+   "fancy_armbands",
    "sheath_crossbow_dwarven_tower",
    "slung_shield_round_iron"
   ]
