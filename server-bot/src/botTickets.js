@@ -43,16 +43,16 @@ export function ticketOverwrites(guildId, userId, staff, botId) {
 /** @param {import('./botKit.js').BotCtx} ctx @param {string} guildId @param {any} member @param {any} config */
 async function openTicket(ctx, guildId, member, config) {
   const userId = String(member.user?.id ?? '');
-  const open = await ctx.db
-    .prepare('SELECT COUNT(*) AS n FROM tickets WHERE guild_id = ? AND user_id = ? AND closed_at = 0')
-    .bind(guildId, userId)
-    .first();
-  if (Number(open?.n ?? 0) >= config.maxOpen) return 'You have a ticket open already.';
-  const botId = await botUserId(ctx.rest, String(ctx.env.DISCORD_BOT_TOKEN ?? ''));
+  // The count and the claim are one statement, so a double press opens one ticket, not two.
   const row = await ctx.db
-    .prepare('INSERT INTO tickets (guild_id, channel_id, user_id, opened_at) VALUES (?, ?, ?, ?) RETURNING id')
-    .bind(guildId, '', userId, Math.floor(ctx.now() / 1000))
+    .prepare(
+      `INSERT INTO tickets (guild_id, channel_id, user_id, opened_at) SELECT ?, '', ?, ?
+       WHERE (SELECT COUNT(*) FROM tickets WHERE guild_id = ? AND user_id = ? AND closed_at = 0) < ? RETURNING id`,
+    )
+    .bind(guildId, userId, Math.floor(ctx.now() / 1000), guildId, userId, config.maxOpen)
     .first();
+  if (!row) return 'You have a ticket open already.';
+  const botId = await botUserId(ctx.rest, String(ctx.env.DISCORD_BOT_TOKEN ?? ''));
   const made = await ctx.rest.post(
     `/guilds/${guildId}/channels`,
     {

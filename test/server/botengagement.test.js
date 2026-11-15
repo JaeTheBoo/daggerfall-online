@@ -271,3 +271,23 @@ test('feeds: Atom and RSS read; the first read marks the place, later reads post
     bot.restore();
   }
 });
+
+test('races: two draws of one giveaway at once draw once, and a double press opens one ticket', async () => {
+  const bot = await standGateway({ giveaways: { channel: TEXT_CHANNEL }, tickets: { maxOpen: 1 } });
+  try {
+    await startGiveaway(bot.ctx, GUILD, { prize: 'Gold', durationS: 60, winners: 1, channelId: TEXT_CHANNEL, role: '', hostId: OWNER });
+    await enter(bot, 1, TARGET);
+    const both = await Promise.all([endGiveaway(bot.ctx, GUILD, 1, false), endGiveaway(bot.ctx, GUILD, 1, false)]);
+    assert.deepEqual(both.map((r) => r.ok).sort(), [false, true]);
+    assert.equal(bot.posts(TEXT_CHANNEL).filter((p) => /won/.test(p.content ?? '')).length, 1, 'the winners are told once');
+    const config = await configOf(bot, 'tickets');
+    const pending = [];
+    bot.ctx.later = (work) => pending.push(work);
+    const open = () => ticketsModule.component(bot.ctx, interactionFrom(TARGET, { type: 3, customId: 'bot:tickets:open' }), ['open'], config);
+    await Promise.all([open(), open()]);
+    await Promise.all(pending.splice(0));
+    assert.equal(bot.db._raw.prepare('SELECT COUNT(*) AS n FROM tickets').get().n, 1);
+  } finally {
+    bot.restore();
+  }
+});

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { breaks, syncRules, wantedRules } from '../../server-bot/src/botAutomod.js';
-import { antiraidModule } from '../../server-bot/src/botAntiraid.js';
+import { antiraidModule, startRaid } from '../../server-bot/src/botAntiraid.js';
 import { validate } from '../../src/bot/botConfigLaw.js';
 import { moduleOf } from '../../src/bot/botModules.js';
 import { GUILD, LOG_CHANNEL, MOD, MOD_ROLE, TARGET, TEXT_CHANNEL, standGateway } from '../botRig.mjs';
@@ -203,6 +203,21 @@ test('raid guard: a very new account is dealt with as set; the panel starts and 
     assert.match(started.message, /on for 5 minutes/);
     const ended = await antiraidModule.actions.end(bot.ctx, GUILD, {}, { name: 'Owner' }, config);
     assert.equal(ended.message, 'Raid mode is off.');
+  } finally {
+    bot.restore();
+  }
+});
+
+test('raid guard: two starts at once - a press beside a burst of joins - start raid mode once and fail neither', async () => {
+  const ALERTS = '900000000000000061';
+  const bot = await standGateway({ antiraid: { raiseVerification: true, alertChannel: ALERTS } });
+  try {
+    const config = (await bot.ctx.config(GUILD, 'antiraid')).config;
+    const both = await Promise.all([startRaid(bot.ctx, GUILD, config, 10, 'One.'), startRaid(bot.ctx, GUILD, config, 20, 'Two.')]);
+    assert.deepEqual(both.map((r) => r.ok), [true, true]);
+    assert.equal(bot.db._raw.prepare('SELECT COUNT(*) AS n FROM raid_mode').get().n, 1);
+    assert.equal(bot.posts(ALERTS).length, 1, 'said once');
+    assert.equal(bot.discord.state.calls.filter((c) => c.method === 'PATCH' && c.path === `/guilds/${GUILD}`).length <= 1, true, 'the verification level raised at most once');
   } finally {
     bot.restore();
   }

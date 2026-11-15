@@ -24,8 +24,15 @@ async function raidOf(ctx, guildId) {
 export async function startRaid(ctx, guildId, config, minutes, why) {
   const nowS = Math.floor(ctx.now() / 1000);
   const untilS = nowS + minutes * 60;
-  const on = await raidOf(ctx, guildId);
-  if (on) {
+  // The row is claimed first: of two starts at once (a panel press beside a burst of joins), one starts raid mode
+  // and the other lengthens it, and neither fails.
+  const claimed = await ctx.db
+    .prepare(
+      'INSERT INTO raid_mode (guild_id, started_at, until_s, prior_level) VALUES (?, ?, ?, -1) ON CONFLICT(guild_id) DO NOTHING RETURNING guild_id',
+    )
+    .bind(guildId, nowS, untilS)
+    .first();
+  if (!claimed) {
     await ctx.db
       .prepare('UPDATE raid_mode SET until_s = MAX(until_s, ?) WHERE guild_id = ?')
       .bind(untilS, guildId)
@@ -45,10 +52,8 @@ export async function startRaid(ctx, guildId, config, minutes, why) {
       if (raised.ok) prior = level;
     }
   }
-  await ctx.db
-    .prepare('INSERT INTO raid_mode (guild_id, started_at, until_s, prior_level) VALUES (?, ?, ?, ?)')
-    .bind(guildId, nowS, untilS, prior)
-    .run();
+  if (prior >= 0)
+    await ctx.db.prepare('UPDATE raid_mode SET prior_level = ? WHERE guild_id = ?').bind(prior, guildId).run();
   await postTo(ctx.rest, config.alertChannel, {
     embeds: [
       embed({

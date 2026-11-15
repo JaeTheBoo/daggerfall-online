@@ -12,7 +12,7 @@ import {
   parseFrame,
   reconnectDelay,
 } from '../../server-bot/src/botGatewayLaw.js';
-import { BEAT_EARLY, CLOSE_RESUME, GatewayCore, HELLO_WAIT_MS } from '../../server-bot/src/botGatewayCore.js';
+import { BEAT_EARLY, CLOSE_RESUME, DISPATCH_HOLD_MS, GatewayCore, HELLO_WAIT_MS } from '../../server-bot/src/botGatewayCore.js';
 
 test('gateway law: the bot asks for members and message content, and never presences', () => {
   assert.ok(BOT_INTENTS & INTENT.GUILD_MEMBERS);
@@ -307,4 +307,47 @@ test('gateway core: a handler that throws is logged and the connection carries o
   await ws.frame(OPCODE.HELLO, { heartbeat_interval: 40_000 });
   await ws.frame(OPCODE.DISPATCH, { session_id: 's', resume_gateway_url: 'wss://r' }, 'READY', 1);
   assert.equal(core.status.state, 'ready');
+});
+
+test('gateway core: events are handled one after another in Discord\'s order, the sequence only moves forward, and a stuck one does not hold the rest', async () => {
+  const w = world();
+  const log = [];
+  /** @type {Record<string, () => void>} */
+  const release = {};
+  const base = w.deps;
+  w.deps = () => ({
+    ...base(),
+    onDispatch: async (t) => {
+      log.push(`start ${t}`);
+      if (t === 'SLOW') await new Promise((resolve) => { release.slow = resolve; });
+      log.push(`end ${t}`);
+    },
+  });
+  const { core, ws } = await readyCore(w);
+  log.length = 0;
+  const first = ws.frame(OPCODE.DISPATCH, {}, 'SLOW', 5);
+  await ws.frame(OPCODE.DISPATCH, {}, 'FAST', 6);
+  assert.deepEqual(log, ['start SLOW'], 'the second waits for the first');
+  assert.equal(core.session.seq, 6, 'the sequence is the newest frame\'s at once');
+  release.slow();
+  await first;
+  for (let i = 0; i < 5; i++) await new Promise((r) => setImmediate(r));
+  assert.deepEqual(log, ['start SLOW', 'end SLOW', 'start FAST', 'end FAST']);
+  assert.equal(core.session.seq, 6, 'the older frame, handled last, did not move it back');
+  // a handler that never answers is let go after DISPATCH_HOLD_MS, and the queue goes on
+  let timeout = null;
+  const realSetTimeout = globalThis.setTimeout;
+  globalThis.setTimeout = (fn, ms) => (ms === DISPATCH_HOLD_MS ? ((timeout = fn), 0) : realSetTimeout(fn, ms));
+  try {
+    log.length = 0;
+    void ws.frame(OPCODE.DISPATCH, {}, 'SLOW', 7);
+    for (let i = 0; i < 3; i++) await new Promise((r) => setImmediate(r));
+    const after = ws.frame(OPCODE.DISPATCH, {}, 'FAST', 8);
+    timeout();
+    await after;
+    for (let i = 0; i < 5; i++) await new Promise((r) => setImmediate(r));
+    assert.deepEqual(log, ['start SLOW', 'start FAST', 'end FAST']);
+  } finally {
+    globalThis.setTimeout = realSetTimeout;
+  }
 });

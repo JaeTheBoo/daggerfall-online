@@ -35,6 +35,8 @@ export const BEAT_EARLY = 0.9;
 export const GATEWAY_URL_TTL_MS = 24 * 3600_000;
 /** Our own close code for a socket we drop to resume: outside 1000/1001, which would end the session. */
 export const CLOSE_RESUME = 4900;
+/** How long one event's handlers may hold the queue before the next is let through. */
+export const DISPATCH_HOLD_MS = 30_000;
 
 /**
  * @typedef {{ state: 'idle' | 'connecting' | 'identifying' | 'resuming' | 'ready' | 'waiting' | 'fatal',
@@ -87,6 +89,10 @@ export class GatewayCore {
     this.connecting = null;
     /** @type {number | null} */
     this.pendingSeq = null;
+    /** Events are handled one after another, in Discord's order: a handler that reads and then writes is never run
+     *  beside another event's. The heartbeat and the socket's own frames do not wait in it. */
+    /** @type {Promise<void>} */
+    this.queue = Promise.resolve();
   }
 
   async load() {
@@ -237,9 +243,12 @@ export class GatewayCore {
         if (frame.d !== true) await this.clearSession();
         await this.drop(CLOSE_RESUME, 'wait', 1_000 + Math.floor(deps.rand() * 4_000));
         return;
-      case OPCODE.DISPATCH:
-        await this.onDispatch(/** @type {string} */ (frame.t), frame.d, frame.s);
+      case OPCODE.DISPATCH: {
+        const run = () => this.onDispatch(/** @type {string} */ (frame.t), frame.d, frame.s);
+        this.queue = this.queue.then(() => this.held(run(), String(frame.t)));
+        await this.queue;
         return;
+      }
       default:
     }
   }
@@ -261,7 +270,8 @@ export class GatewayCore {
       await this.setState('ready');
     }
     if (this.session) {
-      if (seq !== null) this.session.seq = seq;
+      // only ever forward: a later frame may have moved it while this one waited
+      if (seq !== null && (this.session.seq === null || seq > this.session.seq)) this.session.seq = seq;
       await deps.storage.put('session', this.session);
     }
     this.status.events++;
@@ -270,6 +280,24 @@ export class GatewayCore {
     } catch (e) {
       this.log(`[gateway] ${type} handler failed: ${/** @type {any} */ (e)?.message ?? e}`);
     }
+  }
+
+  /**
+   * One event's work, given at most DISPATCH_HOLD_MS before the queue moves on: a handler waiting on something that
+   * never answers is logged and left to finish alone, and the events after it are not held.
+   * @param {Promise<void>} work @param {string} type
+   */
+  held(work, type) {
+    /** @type {any} */
+    let timer = null;
+    const late = new Promise((resolve) => {
+      timer = setTimeout(() => {
+        this.log(`[gateway] ${type} took over ${DISPATCH_HOLD_MS} ms; the next events go on`);
+        resolve(undefined);
+      }, DISPATCH_HOLD_MS);
+    });
+    const done = work.catch((e) => this.log(`[gateway] ${type} failed: ${e?.message ?? e}`));
+    return Promise.race([done, late]).finally(() => clearTimeout(timer));
   }
 
   /** The object's alarm: the heartbeat, the hello deadline, and the reconnect after a drop or an eviction. */

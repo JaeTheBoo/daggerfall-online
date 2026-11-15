@@ -127,10 +127,14 @@ export async function endGiveaway(ctx, guildId, id, reroll) {
   const fresh = pool.filter((userId) => !before.includes(userId));
   const winners = draw(reroll && fresh.length >= row.winners ? fresh : pool, Number(row.winners));
   const updated = { ...row, ended: 1, winner_ids: JSON.stringify(winners) };
-  await ctx.db
-    .prepare('UPDATE giveaways SET ended = 1, winner_ids = ? WHERE id = ?')
-    .bind(updated.winner_ids, id)
-    .run();
+  // The draw is taken only if nobody drew first: the clock and a manager's End, or two Rerolls, at once draw once.
+  const took = await ctx.db
+    .prepare(
+      'UPDATE giveaways SET ended = 1, winner_ids = ? WHERE id = ? AND ended = ? AND winner_ids = ? RETURNING id',
+    )
+    .bind(updated.winner_ids, id, reroll ? 1 : 0, String(row.winner_ids ?? '[]'))
+    .first();
+  if (!took) return { ok: false, message: 'Someone else drew this giveaway just now.' };
   if (row.message_id)
     await ctx.rest.patch(`/channels/${row.channel_id}/messages/${row.message_id}`, card(updated, pool.length));
   const words = winners.length
