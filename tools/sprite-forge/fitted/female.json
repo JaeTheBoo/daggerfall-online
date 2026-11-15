@@ -23864,14 +23864,12 @@
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
-   "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
-   "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
@@ -24137,10 +24135,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ea21ae12d7ba": []
+  "ea21ae12d7ba": [
+   "formal_cloak_hooded_skirted",
+   "formal_tunic"
+  ]
  },
  "vault": {
-  "91eb88113a05": [],
+  "91eb88113a05": [
+   "formal_cloak_hooded_skirted",
+   "formal_tunic"
+  ],
   "b5d1f95a1dd8": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24249,14 +24253,12 @@
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
-   "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
-   "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
@@ -24729,14 +24731,12 @@
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
-   "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
-   "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
@@ -25113,7 +25113,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f0aaa5871baf": []
+  "f0aaa5871baf": [
+   "formal_cloak_hooded_skirted",
+   "formal_tunic"
+  ]
  },
  "walk_bow": {
   "d85ebad5fbbe": [
@@ -25250,14 +25253,12 @@
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
-   "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
-   "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
@@ -25519,7 +25520,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e61815c64dc6": []
+  "e61815c64dc6": [
+   "formal_cloak_hooded_skirted",
+   "formal_tunic"
+  ]
  },
  "walk_staff": {
   "6474815df1d7": [],

@@ -36757,7 +36757,7 @@
      },
      "twinslash": {
       "cell": [
-       76,
+       73,
        117
       ],
       "frames": 6,
@@ -146953,24 +146953,13 @@
      },
      "hang": {
       "cell": [
-       58,
+       57,
        140
       ],
       "frames": 1,
       "root": [
        29,
        138
-      ]
-     },
-     "pistolreload": {
-      "cell": [
-       64,
-       112
-      ],
-      "frames": 4,
-      "root": [
-       32,
-       110
       ]
      },
      "play_recorder": {
