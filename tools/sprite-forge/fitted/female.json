@@ -3,6 +3,7 @@
   "721ec7148ab1": [
    "axe_steel",
    "boots_adamantium",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain",
@@ -73,7 +74,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -463,7 +463,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -719,6 +718,7 @@
   ],
   "94050953c0b3": [
    "boots_adamantium",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain"
@@ -727,6 +727,7 @@
  "attack_sword": {
   "bd396df9966b": [
    "boots_adamantium",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain",
@@ -787,7 +788,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -1153,6 +1153,7 @@
  "block": {
   "4bc4bf9eb9a9": [
    "boots_adamantium",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain",
@@ -1212,7 +1213,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -1546,6 +1546,7 @@
   "7ee6c56825c3": [
    "boots_adamantium",
    "crossbow_steel",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain",
@@ -1632,7 +1633,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -1940,6 +1940,7 @@
  "braceready": {
   "a5323fbaadd4": [
    "boots_adamantium",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain",
@@ -1998,7 +1999,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -2274,6 +2274,7 @@
  "bracerun": {
   "d86bc5c5894d": [
    "boots_adamantium",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain",
@@ -2336,7 +2337,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -2730,6 +2730,7 @@
  "braceshot": {
   "34ea586bcbed": [
    "boots_adamantium",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain",
@@ -2788,7 +2789,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -3064,6 +3064,7 @@
  "bracewalk": {
   "595256e52960": [
    "boots_adamantium",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain",
@@ -3122,7 +3123,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -3459,7 +3459,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -3807,6 +3806,7 @@
   "f659c465e880": [
    "axe_steel",
    "boots_adamantium",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain",
@@ -3818,6 +3818,7 @@
   "d6666a1ae54d": [
    "boots_adamantium",
    "crossbow_steel",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain"
@@ -3900,7 +3901,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -4245,7 +4245,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -4634,6 +4633,7 @@
   ],
   "d374dc3b2496": [
    "boots_adamantium",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain",
@@ -4695,6 +4695,7 @@
   "22c3e1a03739": [
    "axe_steel",
    "boots_adamantium",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain",
@@ -4764,7 +4765,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -5113,6 +5113,7 @@
  "climb": {
   "7853f773f540": [
    "boots_adamantium",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain",
@@ -5175,7 +5176,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -5628,7 +5628,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -6122,6 +6121,7 @@
   "9c9cd1cb3fa1": [
    "axe_steel",
    "boots_adamantium",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain",
@@ -6198,7 +6198,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -6692,6 +6691,7 @@
   "fcdcfc6301cf": [
    "axe_steel",
    "boots_adamantium",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain",
@@ -6754,6 +6754,7 @@
    "axe_steel",
    "boots_adamantium",
    "crossbow_steel",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain",
@@ -6853,7 +6854,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -7496,7 +7496,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -8007,6 +8006,7 @@
    "axe_steel",
    "boots_adamantium",
    "crossbow_steel",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain",
@@ -8118,7 +8118,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -8450,6 +8449,7 @@
   ],
   "48698fee878d": [
    "boots_adamantium",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain",
@@ -8511,7 +8511,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -8758,6 +8757,7 @@
   ],
   "73fe240fde53": [
    "boots_adamantium",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain"
@@ -8766,6 +8766,7 @@
  "gunreload": {
   "7f7c811c7bc3": [
    "boots_adamantium",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain"
@@ -8823,7 +8824,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -9072,6 +9072,7 @@
  "gunrun": {
   "7cbaf511a6cb": [
    "boots_adamantium",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain",
@@ -9133,7 +9134,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -9500,6 +9500,7 @@
  "gunshot": {
   "07c57a8cc3cd": [
    "boots_adamantium",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain"
@@ -9557,7 +9558,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -9806,6 +9806,7 @@
  "gunwalk": {
   "590a085e4006": [
    "boots_adamantium",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain"
@@ -9863,7 +9864,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -10112,6 +10112,7 @@
  "hang": {
   "8c1599982389": [
    "boots_adamantium",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain",
@@ -10174,7 +10175,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -10660,7 +10660,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -11040,6 +11039,7 @@
   ],
   "c7f0f8e07691": [
    "boots_adamantium",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain",
@@ -11104,7 +11104,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -11484,6 +11483,7 @@
   ],
   "4fbcaae78a7c": [
    "boots_adamantium",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain",
@@ -11497,6 +11497,7 @@
  "horsewalk": {
   "70b676917710": [
    "boots_adamantium",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain",
@@ -11559,7 +11560,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -11942,6 +11942,7 @@
   "d70800b47753": [
    "axe_steel",
    "boots_adamantium",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain",
@@ -12015,7 +12016,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -12549,7 +12549,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -12868,6 +12867,7 @@
   "4fd438e367f5": [
    "boots_adamantium",
    "crossbow_steel",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain",
@@ -12931,7 +12931,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -13187,6 +13186,7 @@
   ],
   "ecf0ee16e9ab": [
    "boots_adamantium",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain"
@@ -13256,7 +13256,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -13708,6 +13707,7 @@
   "a218c694ec9c": [
    "axe_steel",
    "boots_adamantium",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain",
@@ -13798,7 +13798,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -14117,6 +14116,7 @@
   "6f3eb095c020": [
    "boots_adamantium",
    "crossbow_steel",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain",
@@ -14129,6 +14129,7 @@
  "idle_staff": {
   "2414b0cc63ad": [
    "boots_adamantium",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain"
@@ -14186,7 +14187,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -14491,6 +14491,7 @@
   "30c6916ff8c9": [
    "axe_steel",
    "boots_adamantium",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain",
@@ -14565,7 +14566,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -15154,6 +15154,7 @@
  "mantle": {
   "550cfaf8ba65": [
    "boots_adamantium",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain",
@@ -15216,7 +15217,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -15605,6 +15605,7 @@
  "march": {
   "85f67ae39cb3": [
    "boots_adamantium",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain",
@@ -15664,7 +15665,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -16059,7 +16059,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -16407,6 +16406,7 @@
   "d76b7acb77d0": [
    "axe_steel",
    "boots_adamantium",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain",
@@ -16493,7 +16493,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -16740,6 +16739,7 @@
   "4a8723633048": [
    "boots_adamantium",
    "crossbow_steel",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain"
@@ -16748,6 +16748,7 @@
  "pistolready": {
   "1aeb5b199b81": [
    "boots_adamantium",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain",
@@ -16808,7 +16809,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -17181,7 +17181,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -17501,6 +17500,7 @@
   ],
   "fe5ddaddaca8": [
    "boots_adamantium",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain",
@@ -17512,6 +17512,7 @@
  "pistolrun": {
   "bb446894e200": [
    "boots_adamantium",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain",
@@ -17574,7 +17575,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -17966,6 +17966,7 @@
  "pistolshot": {
   "05e53c1fd1c9": [
    "boots_adamantium",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain",
@@ -18026,7 +18027,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -18399,7 +18399,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -18719,6 +18718,7 @@
   ],
   "bf0647f3b1d7": [
    "boots_adamantium",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain",
@@ -18730,6 +18730,7 @@
  "play_flute": {
   "72e8db036753": [
    "boots_adamantium",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain"
@@ -18787,7 +18788,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -19035,6 +19035,7 @@
  "play_lute": {
   "24e817ffc740": [
    "boots_adamantium",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain"
@@ -19092,7 +19093,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -19391,7 +19391,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -19637,6 +19636,7 @@
   ],
   "bb5e40e65380": [
    "boots_adamantium",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain"
@@ -19696,7 +19696,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -19942,6 +19941,7 @@
   ],
   "f651f34257c8": [
    "boots_adamantium",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain"
@@ -20056,7 +20056,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -20593,6 +20592,7 @@
   "b804342195f0": [
    "axe_steel",
    "boots_adamantium",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain",
@@ -20663,7 +20663,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -21050,6 +21049,7 @@
   ],
   "f7d58f0aff03": [
    "boots_adamantium",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain",
@@ -21069,6 +21069,7 @@
  "slash": {
   "33462e2b6e62": [
    "boots_adamantium",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain",
@@ -21128,7 +21129,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -21570,7 +21570,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -22037,6 +22036,7 @@
   "a3b92f7534b9": [
    "axe_steel",
    "boots_adamantium",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain",
@@ -22098,6 +22098,7 @@
   "b9a8a6eb15aa": [
    "axe_steel",
    "boots_adamantium",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain",
@@ -22167,7 +22168,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -22577,7 +22577,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -22930,6 +22929,7 @@
   "c8137b46c1c6": [
    "axe_steel",
    "boots_adamantium",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain",
@@ -22992,7 +22992,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -23335,6 +23334,7 @@
   ],
   "df0773cc99f5": [
    "boots_adamantium",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain",
@@ -23346,6 +23346,7 @@
  "twinmarch": {
   "0b7797388405": [
    "boots_adamantium",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain",
@@ -23406,7 +23407,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -23802,7 +23802,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -24145,6 +24144,7 @@
   ],
   "ea21ae12d7ba": [
    "boots_adamantium",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain",
@@ -24156,6 +24156,7 @@
  "vault": {
   "91eb88113a05": [
    "boots_adamantium",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain",
@@ -24218,7 +24219,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -24668,7 +24668,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -25120,6 +25119,7 @@
   "f0aaa5871baf": [
    "axe_steel",
    "boots_adamantium",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain",
@@ -25210,7 +25210,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -25529,6 +25528,7 @@
   "e61815c64dc6": [
    "boots_adamantium",
    "crossbow_steel",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain",
@@ -25541,6 +25541,7 @@
  "walk_staff": {
   "6474815df1d7": [
    "boots_adamantium",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain"
@@ -25598,7 +25599,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -25917,7 +25917,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -26265,6 +26264,7 @@
   "cc97d6d9a937": [
    "axe_steel",
    "boots_adamantium",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain",
@@ -26276,6 +26276,7 @@
   "37e1f3f5a870": [
    "boots_adamantium",
    "crossbow_steel",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain"
@@ -26358,7 +26359,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -26662,7 +26662,6 @@
    "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
-   "cuirass_dwarven",
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
@@ -27026,6 +27025,7 @@
   "f8e80bbf79ef": [
    "boots_adamantium",
    "crossbow_steel",
+   "cuirass_dwarven",
    "day_gown",
    "helm",
    "helm_chain",
