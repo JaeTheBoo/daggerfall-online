@@ -403,6 +403,10 @@ test('made goods, a Potent brew played under claims on: brewed beside plain poti
   assert.equal(one.rs.find((r) => r.i === sent.i).no, undefined, JSON.stringify(one));
   const kept = c.H.kept().items;
   assert.deepEqual([potentCount(kept, key, 0), potentCount(kept, key, 25)], [plain.data.count, potent.data.count], 'the home keeps the plain and the Potent as made');
+  // a checkpoint of the page's pack keeps each as made: the share held is the home's (pieceBook.js stackPowersKept)
+  const after = await c.H.checkpoint({ ...c.H.kept(), items: c.entity.items });
+  assert.deepEqual([potentCount(after.items, key, 0), potentCount(after.items, key, 25)], [plain.data.count, potent.data.count]);
+  assert.equal((c.H.home.held.flags ?? {})['item-stack-power'], undefined, 'nothing honest flagged');
 });
 
 test('made goods, a cheating bot under claims on: a plain brew\'s word laid on Potent potions of its recipe is refused, and a Potent word on plain ones too; each word proves what it made (mutants: the Potent share unread)', async (t) => {

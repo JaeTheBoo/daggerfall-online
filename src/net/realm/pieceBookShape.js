@@ -85,6 +85,9 @@ export function pieceBookOf(v) {
     const t = tally(o[k]);
     if (t.length) out[k] = Object.fromEntries(t);
   }
+  // a count put down with its record, by the stack's power (pieceBook.js stackPowerOf), until the save gives it up
+  const ot = tally(o.ot);
+  if (ot.length) out.ot = Object.fromEntries(ot);
   // what was bought at a counter: `bt` a piece's id and what it cost, `bk` a stacking kind's count and cost
   const whole = (/** @type {unknown} */ n) => Number.isSafeInteger(n) && /** @type {number} */ (n) >= 0;
   const bt = Array.isArray(o.bt)

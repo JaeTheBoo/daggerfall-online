@@ -1154,7 +1154,8 @@ print or the stack by its kind, its Potent share and count.
 **A Potent stack.** A stack's kind leaves out a potion's Potent share (`potent`), so the prover reads it beside the
 kind: a plain brew's word proves no Potent potions, and a Potent word no plain ones. The page sends a made stack's
 rise as the piece its word was told for (`src/systems/proofTold.js`, `src/systems/packWatch.js`), so a Potent brew
-among plain potions of its recipe arrives as Potent.
+among plain potions of its recipe arrives as Potent. Once held, the share is the home's at each checkpoint too (a
+stack's power, under Pieces).
 
 **A harvest's trophy and a joiner's mark.** A harvest's word names its trophy too, carried or not: a haul's fish by
 the haul's key and the climate it was cast on, and a Trophy Hunter's mount by the hide the service gave. The judge
@@ -1191,6 +1192,15 @@ gains.
 id is kept once, and a stack is cut to the home's count. A piece whose power changed with no word is put back as the
 home holds it. A piece the home holds no copy of must carry the print the home recorded for it, or it is dropped. A
 piece set out in a room is held to the same rules.
+
+**A stack's power is the home's** (`stackPowersKept`). Beyond its kind and count, a stack has a power
+(`stackPowerOf`): a Potent brew's share and a conjured stack's end, which merges and splits keep. At a checkpoint,
+each power's count is at most what the home's save holds of it, past the room the home gave the kind. Each record
+must be one the home holds of its power, or what a split of one mints, so a raised worth is no record of the home's.
+Under `on` a changed record is laid as the home's, and units past their power's count stand as a power of the kind
+the save leaves unused, or are cut (`item-stack-power`). Under `log` the page's copy is kept and counted
+(`log-item-stack-power`). A count put down with its record is noted by its power (`ot`), so the save gives up that
+power first.
 
 **What leaves with no word is gone.** A piece or a count that a save no longer holds, and that the page did not say
 it put down or sold, may not come back. The piece is dropped (`gone`), and the fall gives its stack no room to rise.

@@ -448,5 +448,124 @@
     "tests": [
       "test/server/charhome_trophies.test.js"
     ]
+  },
+  {
+    "name": "STACKPOWER-1-no-power-rule",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "  stackPowersKept(paged, held, b, { on, room, say, out });\n",
+    "new": "",
+    "tests": [
+      "test/server/charhome_stackpower.test.js"
+    ]
+  },
+  {
+    "name": "STACKPOWER-2-a-power-uncounted",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "    const mine = Math.min(n, left.get(r.p) ?? 0);",
+    "new": "    const mine = n;",
+    "tests": [
+      "test/server/charhome_stackpower.test.js"
+    ]
+  },
+  {
+    "name": "STACKPOWER-3-a-make-unheld",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "    if (e && !e.shapes.has(shapeOf(r.it))) {",
+    "new": "    if (false) {",
+    "tests": [
+      "test/server/charhome_stackpower.test.js"
+    ]
+  },
+  {
+    "name": "STACKPOWER-4-a-split-not-the-homes",
+    "file": "src/net/realm/pieceBook.js",
+    "old": ".add(shapeOf(splitOf(it)));",
+    "new": ";",
+    "tests": [
+      "test/server/charhome_stackpower.test.js"
+    ]
+  },
+  {
+    "name": "STACKPOWER-5-the-room-a-powers",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "Math.max(room[k] ?? 0, n - (heldKey",
+    "new": "Math.max(0, n - (heldKey",
+    "tests": [
+      "test/net/piecebook.test.js",
+      "test/server/charhome_stackpower.test.js"
+    ]
+  },
+  {
+    "name": "STACKPOWER-6-a-counted-rise-a-powers",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "n - (heldKey.get(k) ?? 0))]));",
+    "new": "0)]));",
+    "tests": [
+      "test/net/piecebook.test.js",
+      "test/server/charhome_stackpower.test.js"
+    ]
+  },
+  {
+    "name": "STACKPOWER-7-a-changed-make-kept",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "      if (on) heldLaid(r.it, e.recs[0], n);\n      else unprovedCount(b, r.k, n);",
+    "new": "      if (!on) unprovedCount(b, r.k, n);",
+    "tests": [
+      "test/server/charhome_stackpower.test.js"
+    ]
+  },
+  {
+    "name": "STACKPOWER-8-units-past-cut-not-laid",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "    if (laid.length) paged.items.push(...laid);",
+    "new": "",
+    "tests": [
+      "test/server/charhome_stackpower.test.js"
+    ]
+  },
+  {
+    "name": "STACKPOWER-9-a-put-down-by-kind-alone",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "      const take = Math.min(countOf(it), told[stackPowerOf(it)] ?? 0, over[stackKeyOf(it)] ?? 0);",
+    "new": "      const take = 0;",
+    "tests": [
+      "test/server/charhome_stackpower.test.js"
+    ]
+  },
+  {
+    "name": "STACKPOWER-10-the-put-downs-power-unnoted",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "  if (power && n - late > 0) put.ot",
+    "new": "  if (false) put.ot",
+    "tests": [
+      "test/server/charhome_stackpower.test.js"
+    ]
+  },
+  {
+    "name": "STACKPOWER-11-the-book-drops-the-power",
+    "file": "src/net/realm/pieceBookShape.js",
+    "old": "  if (ot.length) out.ot = Object.fromEntries(ot);\n",
+    "new": "",
+    "tests": [
+      "test/server/charhome_stackpower.test.js"
+    ]
+  },
+  {
+    "name": "STACKPOWER-12-the-watch-tells-no-record",
+    "file": "src/systems/packWatch.js",
+    "old": "n: count, it: { ...item, stackCount: 1 } });",
+    "new": "n: count });",
+    "tests": [
+      "test/server/charhome_stackpower.test.js"
+    ]
+  },
+  {
+    "name": "STACKPOWER-13-watched-units-unmarked",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "      unprovedCount(b, k, x);\n      continue;",
+    "new": "      continue;",
+    "tests": [
+      "test/server/charhome_stackpower.test.js"
+    ]
   }
 ]
