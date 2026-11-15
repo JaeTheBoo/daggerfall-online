@@ -27,6 +27,7 @@ import { loadPlace, PLACES_DIR } from './places.js';
 import { searchableKind, searchLockValue } from '../../src/systems/searchables.js';
 import { noteStreetFiles } from './frontDoors.js';
 import { madeDungeonOf, pastTheBayRoom } from './madeDungeons.js';
+import { madeTownRoom } from './madeBuildings.js';
 import { tamrielReady } from './serverTamriel.js';
 
 /** A block's water level that means no water. */
@@ -208,8 +209,11 @@ export function createLevelSource(arena2, root = new URL('../../', import.meta.u
     if (!dungeon && !field && !roomKey.startsWith('interior:')) return null;
     files ??= loadGameFiles(arena2);
     if (field) return fieldLevel(files, roomKey);
-    // a building's room holds the foes its pages ask for where the reach holds indoors
-    if (!dungeon) return interiorLevel(files, roomKey, root, undefined, { foes: gsReaches(reach, 'indoors') });
+    // a building's room holds the foes its pages ask for where the reach holds indoors; one of a town the port made
+    // past the Bay is typed off the continent, which this thread installs first (madeBuildings.js)
+    const foes = { foes: gsReaches(reach, 'indoors') };
+    if (!dungeon && madeTownRoom(roomKey)) return tamrielReady(files).then(() => interiorLevel(files, roomKey, root, undefined, foes));
+    if (!dungeon) return interiorLevel(files, roomKey, root, undefined, foes);
     getModel ??= modelReader(files.arch);
     // a dungeon the port made past the Bay is dressed off the continent, which this thread installs first
     if (pastTheBayRoom(roomKey)) return tamrielReady(files).then(() => dungeonLevel(files, roomKey, getModel, { reach }));

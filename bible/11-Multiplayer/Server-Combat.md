@@ -764,6 +764,13 @@ credit and then cut (`_usedWaits`, run each tick).
 divine’s healing rank (`templeHeals`). A drink gives the strongest pour’s magicka and fatigue, and the record’s
 rounds for its quarter hour. Any other is logged once and pays nothing.
 
+**A building past the Bay.** A town the port made past the Bay, an Arena place’s or a country place’s, has no block
+this server lays out, so its building’s room has no walls (`interiors.js` `openBuilding`). Its type is still read
+as its page stands the town: `game-server/src/madeBuildings.js` `madeBuildingType` asks the page’s own place host
+(`tamrielPlacesHost.js`) for the town, on the page’s composed maps and heights, and reads the type off the block at
+the key’s grid cell. A room source stands the continent in its thread before it builds such a room
+(`levels.js` `createLevelSource`, `madeTownRoom`). A capital’s building and a town pack’s layout are not typed.
+
 **Under all.** A rise of magicka or fatigue past the credit is cut, gathered to `VIT_CUT_MIN`, in a `vit` frame with
 `cm` or `cf` (`_poolsHeld`). The page lowers the pool by it, never below 0, so it shows the server’s count. A report
 made before the page applied a cut is counted with the cut off it. A pool’s most is the record’s (`poolMaxOf`), and
@@ -2547,7 +2554,8 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - `src/net/gsPlaceUses.js`, `game-server/src/placeUses.js` - the services of a building a report names, and what each
   gives there.
 - `test/server/gameserver_placeuses.test.js` - a temple’s heal and a tavern’s drink, played through the page’s own
-  service into a room that counts under `all`.
+  service into a room that counts under `all`, in the Bay and past it.
+- `test/server/gameserver_madebuildings.test.js` - a room source types a made town’s building, standing the continent.
 - `test/server/gameserver_pools.test.js`, `test/tooling/playpools.test.js` - the gifts, the items, the cuts under
   `all`, and the band’s dues, played by a bot that runs.
 - `game-server/src/seatGuards.js` - what a record's powers keep off a blow: each claim held to its bound.

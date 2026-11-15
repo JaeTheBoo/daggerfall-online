@@ -12,10 +12,11 @@ import { FATIGUE_MULTIPLIER } from '../../src/systems/statMods.js';
 /** The strongest pour a tavern serves, of any tier (tavernMenu.js DRINK_ALCOHOL). */
 export const STRONGEST_POUR = Math.max(...Object.values(DRINK_ALCOHOL).flat());
 
-/** The type of the building a room stands in, from its classic block (interiors.js), or null for any other room. */
+/** The type of the building a room stands in, from its classic block, or its made town's past the Bay (interiors.js
+ *  openBuilding), or null for any other room. */
 export function buildingTypeOf(/** @type {any} */ level) {
   const i = level?.interior;
-  const t = i?.dfBlock?.rmbBlock?.fldHeader?.buildingDataList?.[i.record]?.buildingType;
+  const t = i?.dfBlock?.rmbBlock?.fldHeader?.buildingDataList?.[i.record]?.buildingType ?? level?.buildingType;
   return Number.isInteger(t) ? t : null;
 }
 

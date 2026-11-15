@@ -19,6 +19,11 @@ import { onPushEffects } from '../../src/systems/guild/guildServiceFlow.js';
 import { templeOf, TEMPLE_DATA } from '../../src/systems/guild/guildVariants.js';
 import { tavernDrink, tavernRefresh, DRINK_ALCOHOL } from '../../src/systems/survival/tavernMenu.js';
 import { maxFatigue, FATIGUE_MULTIPLIER } from '../../src/systems/statMods.js';
+import { tamrielReady } from '../../game-server/src/serverTamriel.js';
+import { madeTown, madeBuildingType } from '../../game-server/src/madeBuildings.js';
+import { arenaPixels } from '../../src/world/arenaPlaces.js';
+import { arenaPlaceId } from '../../src/world/arenaLocations.js';
+import { countryPlaceId, countryOrdinal } from '../../src/world/tamrielCountry.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
@@ -61,7 +66,7 @@ async function firstOf(/** @type {number} */ type) {
 /** A room of building `key` counting one record's seat under all, and its page's vitals host beside it. */
 async function served(/** @type {string} */ key, /** @type {any} */ sheet, from = 'record') {
   const level = await interiorLevel(files, key, ROOT, undefined, { foes: true });
-  assert.ok(level?.interior, key);
+  assert.ok(level, key);
   const room = new RoomFoes({ level, log: () => {}, vitals: 'all' });
   await room.stand(5);
   const seat = { account: 'acct-p', ci: 'r1', name: 'Pilgrim', rid: 'relay-p', sheet, sheetFrom: from, level: sheet.level, sent: /** @type {any[]} */ ([]), send(/** @type {any} */ f) { this.sent.push(f); }, shadow: { anchored: true, motor: { pos: [0, 0, 0] } } };
@@ -160,4 +165,53 @@ test('places: the page names a service only while the server counts its pools', 
   line.up = true;
   report(1700);
   assert.equal(up.slice(mark).some((f) => f.pl), false, 'one used while the server counted nothing is not said');
+});
+
+/** The first building of each type in the made towns `ids` past the Bay, read as the room's build reads it. */
+function madeOf(/** @type {number[]} */ types, /** @type {number[]} */ ids) {
+  const found = new Map();
+  for (const id of ids) {
+    const grid = madeTown(files, id)?.exterior?.exteriorData;
+    for (let x = 0; grid && x < grid.width; x++)
+      for (let y = 0; y < grid.height; y++)
+        for (let r = 0; r < 32; r++) {
+          const key = `interior:m${id}.${(x << 16) | (y << 8) | r}`;
+          const t = madeBuildingType(files, key);
+          if (types.includes(/** @type {number} */ (t)) && !found.has(t)) found.set(t, key);
+        }
+    if (types.every((t) => found.has(t))) break;
+  }
+  return types.map((t) => found.get(t) ?? null);
+}
+
+test('places: past the Bay a made town’s temple heals its own and its tavern pours, as its page stands the town', { skip, timeout: 300_000 }, async () => {
+  assert.equal(await tamrielReady(files), true, 'the continent stands');
+  const [temple, tavern] = madeOf([BUILDING_TYPES.Temple, BUILDING_TYPES.Tavern], (arenaPixels()?.stood ?? []).map(arenaPlaceId));
+  // a country town's tavern, from the pixels round one its page rolls
+  const near = [];
+  for (let dx = -6; dx <= 6; dx++) for (let dy = -6; dy <= 6; dy++) near.push(countryPlaceId(countryOrdinal(328 + dx, -179 + dy)));
+  const [inn] = madeOf([BUILDING_TYPES.Tavern], near);
+  assert.ok(temple && tavern, `${temple} ${tavern}`);
+  for (const [key, type] of [[temple, BUILDING_TYPES.Temple], [tavern, BUILDING_TYPES.Tavern]]) {
+    const level = await interiorLevel(files, key, ROOT, undefined, { foes: true });
+    assert.deepEqual([level?.field, level?.interior, buildingTypeOf(level), madeBuildingType(files, key)], [true, undefined, type, type], key);
+  }
+  assert.ok(inn, 'a country town’s tavern');
+  assert.equal(madeBuildingType(files, `interior:m${countryPlaceId(123456)}.65792`), null, 'a town no page stands there');
+  const [, id, raw] = /^interior:m(\d+)\.(\d+)$/.exec(temple) ?? [];
+  assert.equal(madeBuildingType(files, `interior:m${id}.${0x1000000 + Number(raw)}`), null, 'nor a town pack’s layout');
+  const healed = await served(temple, arkayOwn());
+  healed.report(1000);
+  healed.entity.health = 10;
+  healed.report(1250);
+  onPushEffects(healed.entity, templeOf('Arkay'), {}, null, 0, { freeHealing: true });
+  healed.report(1500);
+  assert.equal(healed.entity.health, 100, 'the heal is kept');
+  const drunk = await served(tavern, pilgrim());
+  drunk.report(1000);
+  [drunk.entity.magicka, drunk.entity.fatigue] = [0, 0];
+  drunk.report(1250);
+  tavernRefresh(drunk.entity, tavernDrink({ thirst: 0, drunk: 0 }, STRONGEST_POUR, { endurance: 100 }));
+  drunk.report(1500);
+  assert.deepEqual([drunk.entity.magicka, drunk.entity.fatigue], [STRONGEST_POUR, STRONGEST_POUR * FATIGUE_MULTIPLIER], 'the drink is kept');
 });
