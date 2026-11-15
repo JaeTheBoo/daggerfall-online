@@ -580,8 +580,8 @@
   {
     "name": "GSDEATH-page-the-rise-waits-its-turn",
     "file": "src/scenes/gsVitalsHost.js",
-    "old": "    const wait = roseAt > sentAt ? 0 : GS_VIT_REPORT_MS - (nowMs - sentAt);",
-    "new": "    const wait = GS_VIT_REPORT_MS - (nowMs - sentAt);",
+    "old": "    const wait = roseAt > sentAt || outCold ? 0 : GS_VIT_REPORT_MS - (nowMs - sentAt);",
+    "new": "    const wait = outCold ? 0 : GS_VIT_REPORT_MS - (nowMs - sentAt);",
     "tests": [
       "test/server/gameserver_rise.test.js"
     ]
@@ -589,8 +589,8 @@
   {
     "name": "GSDEATH-page-the-rise-said-again-the-same-instant",
     "file": "src/scenes/gsVitalsHost.js",
-    "old": "roseAt > sentAt ? 0",
-    "new": "roseAt >= sentAt ? 0",
+    "old": "roseAt > sentAt || outCold ? 0",
+    "new": "roseAt >= sentAt || outCold ? 0",
     "tests": [
       "test/server/gameserver_rise.test.js"
     ]

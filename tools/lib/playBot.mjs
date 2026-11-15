@@ -16,6 +16,7 @@ import { castingLevel } from '../../src/systems/mentorMode.js';
 import { foeDamageScaled } from '../../src/combat/formulas.js';
 import { maxFatigue } from '../../src/systems/statMods.js';
 import { FATIGUE_LOSS, FATIGUE_DRAIN_SCALE } from '../../src/systems/statMods.js';
+import { healthRecoveryRate, fatigueRecoveryRate, spellPointRecoveryRate } from '../../src/systems/rest/rest.js';
 import { CLASSIC_MINUTES_PER_SECOND } from '../../src/systems/worldTick.js';
 import { SWING_FATIGUE_COST } from '../../src/scenes/hostCombat.js';
 import { WEAPON_REACH } from '../../src/combat/playerWeapon.js';
@@ -339,6 +340,21 @@ export class PlayBot {
     return true;
   }
 
+  /**
+   * The page's collapse from exhaustion, its rest arm (world.js onExhaustedExterior): said at once with `x`, as the
+   * vitals host says it, then the hour's rest raises the vitals as the page's own does (rest.js exhaustionOutcome).
+   */
+  collapse(now, { day = false, inside = true } = {}) {
+    if (!this.alive) return this._skip('collapse');
+    this.outOwed = true;
+    this._report(now);
+    const e = this.entity;
+    e.health = Math.min(e.maxHealth, e.health + healthRecoveryRate(e, { day, inside }));
+    e.fatigue = Math.min(maxFatigue(e), e.fatigue + fatigueRecoveryRate(maxFatigue(e)));
+    e.magicka = Math.min(e.maxMagicka ?? Infinity, (e.magicka ?? 0) + spellPointRecoveryRate(e));
+    return true;
+  }
+
   /** A bottle drunk: its kind and its recipe go with the next report, and it leaves the pack. */
   drink(recipe, kind = 'other') {
     const bottle = this.entity.items?.find((it) => it?.potionRecipeKey === recipe && (it.stackCount ?? 1) > 0);
@@ -362,15 +378,16 @@ export class PlayBot {
     else if (v.fell) [v.fell, v.roseAt, v.last] = [false, now, ''];
     const rising = now - v.roseAt < GS_RISE_SAY_MS;
     const key = this._vitKey(say);
-    if (key === v.last && !v.drunk.length && !v.poured.length) return false;
+    if (key === v.last && !this.outOwed && !v.drunk.length && !v.poured.length) return false;
     // a rise no report has said yet does not wait for the pace (gsVitalsHost.js pump), though the last report went
     // in the same millisecond
-    if (!this.riseOwed && !(v.roseAt > v.sentAt) && now - v.sentAt < GS_VIT_REPORT_MS) return false;
+    if (!this.riseOwed && !this.outOwed && !(v.roseAt > v.sentAt) && now - v.sentAt < GS_VIT_REPORT_MS) return false;
     v.n++;
     const told = v.drunk.splice(0);
     const bottles = v.poured.splice(0);
-    this._say({ t: 'vit', n: v.n, w: v.w, ...say, cv: this.castSeen, ...(told.length ? { u: told } : {}), ...(bottles.length ? { p: bottles } : {}), ...(rising ? { rz: 1 } : {}) }, now);
+    this._say({ t: 'vit', n: v.n, w: v.w, ...say, cv: this.castSeen, ...(told.length ? { u: told } : {}), ...(bottles.length ? { p: bottles } : {}), ...(rising ? { rz: 1 } : {}), ...(this.outOwed ? { x: 1 } : {}) }, now);
     if (rising) this.riseOwed = false;
+    this.outOwed = false;
     v.last = rising ? '' : key;
     v.sentAt = now;
     v.sent++;

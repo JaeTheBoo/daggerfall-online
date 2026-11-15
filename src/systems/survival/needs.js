@@ -866,6 +866,12 @@ export function runSurvivalMinutes(entity, from, to, env, deps) {
   return temp;
 }
 
+/** Who hears a collapse as its host marks its hour: the report the game server counts it by (gsVitalsHost.js). */
+let outColdHeard = /** @type {((entity: any) => void) | null} */ (null);
+/** @param {((entity: any) => void) | null} fn */
+export const setOutColdListener = (fn) => {
+  outColdHeard = typeof fn === 'function' ? fn : null;
+};
 /**
  * AUDIT C&C (2026-10-12, N2): THE COLLAPSE'S HOUR IS A NIGHT ON THE GROUND. DFU's CollapseFromExhaustion raises the clock
  * an hour with the body out cold (RaiseTime), and the four hosts' hour (CAMP-REST: "the forced hour is a rest") reached
@@ -878,6 +884,7 @@ export function runSurvivalMinutes(entity, from, to, env, deps) {
  * does (worldTick.js's walking drain reads isResting, which the collapse never sets).
  */
 export function markOutCold(entity, minutes = 60) {
+  outColdHeard?.(entity);
   const s = entity?.survival;
   const marks = [s?.lastMinute, entity?.lastGameMinutes].filter(Number.isFinite);
   if (!s || typeof s !== 'object' || !marks.length) return false;

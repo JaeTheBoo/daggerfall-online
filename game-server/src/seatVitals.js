@@ -10,7 +10,7 @@ import { VITAL_WHOLE, PVP_VITALS, DECLARE, healthCapAt, potionHealAt } from '../
 import { foeDamageScaled } from '../../src/combat/formulas.js';
 import { enemyDisplayName } from '../../src/characters/enemy/enemyBasics.js';
 import { GS_DOOR_STEP } from '../../src/net/gsWire.js';
-import { healthRecoveryRate, fatigueRecoveryRate } from '../../src/systems/rest/rest.js';
+import { healthRecoveryRate, fatigueRecoveryRate, spellPointRecoveryRate } from '../../src/systems/rest/rest.js';
 import { REST_WAIT_PER_HOUR } from '../../src/systems/rest/restSession.js';
 import { RESTING_DISTANCE } from '../../src/systems/encounters.js';
 import { inPitRing } from '../../src/world/arena/arenaUndercroft.js';
@@ -25,7 +25,10 @@ import { CLASSIC_MINUTES_PER_SECOND } from '../../src/systems/worldTick.js';
 import { ALLY_RANGE_REACH } from '../../src/systems/allyCast.js';
 import { take } from './bucket.js';
 import { guardBookOf, guardState, struck, allow, shieldRaised, wardRaised } from './seatGuards.js';
-import { tellDeath, tellRaised } from './seatEvents.js';
+import { tellDeath, tellRaised, tallyUse } from './seatEvents.js';
+import { SKILLS } from '../../src/systems/skills.js';
+import { sharedClassicMinutes } from '../../src/net/wire.js';
+import { isNight } from '../../src/world/worldClock.js';
 import { isPrivateersHold } from '../../src/systems/startDungeon.js';
 import { PRIVATEERS_HOLD_MAP_ID } from '../../src/world/dungeon/dungeonTextures.js';
 import { takeVitals } from './vitalsCarry.js';
@@ -593,6 +596,7 @@ export class RoomVitals {
     this._healers(L, seat, nowMs);
     this._claims(L, seat, vit.g, nowMs);
     this._pools(L, seat, vit, nowMs);
+    if (vit.x) this._collapsed(L, seat, nowMs);
     const restFrom = L.restAt;
     L.restAt = nowMs;
     const w = Math.max(L.joinW, Math.min(L.word, vit.w));
@@ -735,6 +739,30 @@ export class RoomVitals {
     this._credit(L, (rounds * L.max * (this._book(L, seat).sky?.regen ?? 0)) / 1000 + roundGift(book.round.h, L.hp, L.max, rounds * ROUND_S), nowMs);
     this._poolCredit(L.m, roundGift(book.round.m, L.m.v, L.m.max, rounds * ROUND_S), nowMs);
     this._poolCredit(L.f, roundGift(book.round.f, L.f.v, L.f.max, rounds * ROUND_S), nowMs);
+  }
+
+  /**
+   * A collapse from exhaustion its page reports (`x`): where the server's own count of fatigue stands at none, no
+   * hostile foe stands near and the body is not swimming, the hour's rest is credited as the page's collapse pays it
+   * (rest.js exhaustionOutcome) and its Medical is counted (DFU CollapseFromExhaustion's TallySkill). A collapse the
+   * count does not see, or a second before fatigue rises again, gives nothing and is logged.
+   */
+  _collapsed(L, seat, nowMs) {
+    const P = L.f;
+    const sheet = seat.sheet;
+    const why = !this.cutPools ? 'the pools are not counted' : !P.heard || P.v > 0 ? 'its fatigue stands above none' : P.out ? 'it lies collapsed already' : P.swim ? 'it swims' : !this._calm(seat) ? 'a foe stands near' : !sheet ? 'no record' : null;
+    if (why) {
+      if (this.cutPools && (L.outRefusedN = (L.outRefusedN ?? 0) + 1) === 1) this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} said it collapsed from exhaustion, refused: ${why}`);
+      return;
+    }
+    P.out = true;
+    P.dues = [];
+    const outside = /^(?:world|town):/.test(this.room.key ?? '');
+    const day = !isNight(Math.floor(sharedClassicMinutes(Date.now())));
+    this._credit(L, healthRecoveryRate(sheet, { day: outside && day, inside: !outside }), nowMs);
+    this._poolCredit(L.m, spellPointRecoveryRate(sheet), nowMs);
+    this._poolCredit(P, fatigueRecoveryRate(P.max), nowMs);
+    tallyUse(seat, SKILLS.Medical, 1);
   }
 
   /**
@@ -1154,6 +1182,7 @@ export class RoomVitals {
         const paid = Math.min(rise, P.credit, Math.max(0, P.max - P.v));
         P.credit -= paid;
         P.v += paid;
+        if (P.v > 0) P.out = false;
         if (rise > paid) this._poolPast(L, seat, which, rise - paid);
       } else {
         // a fall: for magicka, the payment of a cast the page has begun, as _pools has it
@@ -1176,6 +1205,7 @@ export class RoomVitals {
     const L = seat.vitals;
     if (!this.cutPools || !L || L.seat !== seat || L.dead || !L.f.heard) return;
     const P = L.f;
+    P.swim = !!m.swimming;
     P.x ??= exertion();
     const n = stepDue(P.x, m, dt, this._poolBook(L, seat).loss);
     if (n > 0) {

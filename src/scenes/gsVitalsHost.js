@@ -14,6 +14,7 @@ import { setDoorRolls } from '../systems/doorRoll.js';
 import { setPotionListener } from '../combat/pvpPotions.js';
 import { setItemUseListener } from '../net/gsItemUses.js';
 import { setPlaceUseListener } from '../net/gsPlaceUses.js';
+import { setOutColdListener } from '../systems/survival/needs.js';
 
 /** A potion's kind as a report declares it. */
 const DECLARED = Object.freeze({ health: DECLARE.hpPotion, magicka: DECLARE.mpPotion, other: DECLARE.otherPotion });
@@ -83,6 +84,14 @@ export function createGsVitalsHost(modes, { live, send, entity, now = () => perf
   setPlaceUseListener((code) => {
     if (served() && placed.length < DECLARES_PER_REPORT) placed.push(code);
   });
+  // a collapse from exhaustion is said at once, before its hour raises the pools: the server counts the hour's rest
+  // and its Medical where its own count of fatigue stands at none (seatVitals.js collapsed)
+  let outCold = false;
+  setOutColdListener((e) => {
+    if (e !== entity || !served()) return;
+    outCold = true;
+    pump(now());
+  });
 
   /** What the player's vitals are now, as a report says them: whole numbers, never more than the player holds. */
   const vitals = () => {
@@ -111,10 +120,10 @@ export function createGsVitalsHost(modes, { live, send, entity, now = () => perf
     const rising = nowMs - roseAt < GS_RISE_SAY_MS;
     const cv = castSeen();
     const key = `${w},${vit.h},${vit.hm},${vit.m},${vit.mm},${vit.f},${vit.fm},${cv}`;
-    if (key === last && !drunk.length && !poured.length && !claims.length && !used.length && !placed.length) return false;
+    if (key === last && !outCold && !drunk.length && !poured.length && !claims.length && !used.length && !placed.length) return false;
     // A rise no report has said yet goes at once, not at the pace's next turn: until the server hears it, it counts
     // this player dead and answers none of its swings.
-    const wait = roseAt > sentAt ? 0 : GS_VIT_REPORT_MS - (nowMs - sentAt);
+    const wait = roseAt > sentAt || outCold ? 0 : GS_VIT_REPORT_MS - (nowMs - sentAt);
     if (wait > 0) {
       // Held by the pace: a timer sends it, in case no frame or motor update comes first.
       timer ??= timers.setTimeout(() => {
@@ -130,7 +139,8 @@ export function createGsVitalsHost(modes, { live, send, entity, now = () => perf
     const items = used.splice(0, used.length);
     const places = placed.splice(0, placed.length);
     if (places.length) Object.assign(vit, { pl: places });
-    if (!send({ t: 'vit', n, w, ...vit, cv, ...(told.length ? { u: told } : {}), ...(bottles.length ? { p: bottles } : {}), ...(said.length ? { g: said } : {}), ...(rising ? { rz: 1 } : {}), ...(items.length ? { it: items } : {}) })) {
+    const fainted = outCold ? { x: 1 } : {};
+    if (!send({ t: 'vit', n, w, ...vit, cv, ...(told.length ? { u: told } : {}), ...(bottles.length ? { p: bottles } : {}), ...(said.length ? { g: said } : {}), ...(rising ? { rz: 1 } : {}), ...(items.length ? { it: items } : {}), ...fainted })) {
       used.unshift(...items);
       placed.unshift(...places);
       drunk.unshift(...told);
@@ -139,6 +149,7 @@ export function createGsVitalsHost(modes, { live, send, entity, now = () => perf
       return false;
     }
     stopTimer();
+    outCold = false;
     last = rising ? '' : key;
     sentAt = nowMs;
     if (claims.length) pump(nowMs);
@@ -162,6 +173,7 @@ export function createGsVitalsHost(modes, { live, send, entity, now = () => perf
       claims.length = 0;
       used.length = 0;
       placed.length = 0;
+      outCold = false;
       stopTimer();
     },
     /**

@@ -145,8 +145,8 @@ attempt, and an unseen cupboard theft. The windows act out the answer (`src/syst
 the basket while it waits, so a window shut meanwhile still moves it: into the pack unseen, back on the shelf
 caught or with no answer.
 
-**What the server does not see yet.** Under `skills:server` a use only the page sees counts nothing. The hour of a
-collapse from exhaustion trains no Medical: the server keeps no record of a collapse. A plain watchman is a held foe,
+**What the server does not see yet.** Under `skills:server` a use only the page sees counts nothing. A collapse
+trains Medical only under `GS_VITALS=all` (Server-Combat's "The collapse"). A plain watchman is a held foe,
 so his blows, a dodge of his and his first meeting (`tg`) are the server's. One met before his page hears that hold,
 or one the server refused, stays the page's. In a duel, the Wild Zone and the arena the referees credit a weapon's
 blow and its Critical Strike alone. A gate's and a breach's blows on a player are judged on the player's machine and
@@ -1366,6 +1366,12 @@ winnings and a sea sale, which no server holds yet, pay nothing; the stake or th
 purse's own room. `buys` and `sales` price a counter (below). Where the home only watches, each bare claim is paid
 and counted (`log-no-proof`); where it holds the rules, it is refused (`no-proof`).
 
+**A realm character's wagers.** A realm character plays a tavern's regulars for fun (Hold'em, Iliac Hand and The
+King's Gambit: `friendly` wherever the realm acts), so no stake leaves its purse and no `wager` is claimed there. Gold
+at a card table is the relay's gold table: the account service holds the stake, the relay deals, and its signed
+cash-out pays the bank account. So `wagers` refuses nothing a realm character wins at cards. It does refuse the
+arena bookmaker's collected winnings, which are claimed as `wager` on the page's own book.
+
 **A counter's price.** A shelf's roll names its counter's terms: the shop's quality that day and the region's
 index on the world's price walk (`stockRolls.js` `counterTerms`). The page lays them on the building, so its trade
 window prices at them. Under `buys` the home names the character's Mercantile and Personality as its save holds
@@ -1745,6 +1751,17 @@ that the line ran (`rep`). The judge gives what the script names, no more often 
 its person may stand in (`game-server/src/questRegard.js`). A questline's ending gives the standing its sheet names,
 and a failure gives none. At a raid's cleanse the relay's town cell tells the home of each earner on the town's pixel
 (`server/src/raidRegard.js`). The judge runs Daggerfall's GrantReputation on the home's save, once a raid.
+
+**Every faction's regard held.** `standing:server` beside `guilds:server` holds the regard of every faction, not
+only the twenty-two (`src/net/realm/standingReps.js`); alone it holds nothing, and it is off by default. A checkpoint
+then takes the page's flags and powers and the home's regard. The judge's answers above are kept whole: a quest's
+success through its questor's allies and tree, a script's lines, an ending, and a raid's People and order. Each week
+of the world's calendar gives a regard below zero a point back, and each 112 days takes a point from one above zero
+(`sd` in the held clock).
+
+**Regard with no server cause yet.** Under `standing:server` these count nothing: a crime's People half and the
+court's return of it, a town held in a raid (RAID5's People bonus), piracy's crown regard at sea, and a Bloodline
+heir's share of the parent's standing. A failed quest costs no regard online, as under the guilds.
 
 **The Roll held.** The account service's Roll keeps the same twenty-two. Under `guilds:server` the home's save is the
 word, because the home holds the character: the judge reads it for a join or a review, and the page is told it. Each

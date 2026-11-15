@@ -1056,7 +1056,7 @@
   {
     "name": "US-guild-store-written-whole",
     "file": "src/systems/heldFieldSetters.js",
-    "old": "    if (entity.factionRep) restoreFactionRep(entity.factionRep, guildRepsOver(snapshotFactionRep(entity.factionRep), v));",
+    "old": "    if (entity.factionRep) restoreFactionRep(entity.factionRep, heldRepsOver(snapshotFactionRep(entity.factionRep), v));",
     "new": "    if (entity.factionRep) restoreFactionRep(entity.factionRep, v);",
     "tests": [
       "test/server/homeguilds.test.js"

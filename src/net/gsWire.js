@@ -1074,7 +1074,7 @@ export function readGsFx(/** @type {any} */ frame) {
 }
 
 /**
- * @typedef {{ n: number, w: number, h: number, hm: number, m: number|null, mm: number|null, f: number|null, fm: number|null, u: number[], p: number[], g: number[][], cv: number|null, it?: number[], pl?: number[] }} GsVit
+ * @typedef {{ n: number, w: number, h: number, hm: number, m: number|null, mm: number|null, f: number|null, fm: number|null, u: number[], p: number[], g: number[][], cv: number|null, it?: number[], pl?: number[], x?: boolean }} GsVit
  * A client's report of its player's vitals: its number `n`, the last word `w` of the server's count it applied,
  * its health `h` and maximum `hm`, its magicka `m` and fatigue `f` with their maximums, `u`, the potions it
  * drank since its last report (net/wild/pvpVitals.js DECLARE: health, magicka, other), `p`, the recipe of each
@@ -1118,6 +1118,9 @@ export function readGsVit(/** @type {any} */ frame) {
   const places = frame.pl ?? [];
   if (!Array.isArray(places) || places.length > DECLARES_PER_REPORT || !places.every(isPlaceCode)) return null;
   if (places.length) Object.assign(used, { pl: places.slice() });
+  // `x`: the page collapsed from exhaustion since its last report, its fatigue at none (seatVitals.js collapsed)
+  if (frame.x != null && frame.x !== 1) return null;
+  if (frame.x === 1) Object.assign(used, { x: true });
   return { n: frame.n, w: frame.w, h: frame.h, hm: frame.hm, m: frame.m ?? null, mm: frame.mm ?? null, f: frame.f ?? null, fm: frame.fm ?? null, u: drunk.slice(), p: poured.slice(), g: claims, cv: frame.cv ?? null, ...rose, ...used };
 }
 

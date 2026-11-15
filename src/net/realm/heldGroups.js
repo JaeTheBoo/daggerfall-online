@@ -5,6 +5,7 @@
 // hands a port deals in go by the home's acts; under `guilds` the memberships and the reputation are the server's.
 import { OWN_HELD_GROUPS } from './ownedFields.js';
 import { holdPageFields } from './saveOwners.js';
+import { holdStanding } from './standingReps.js';
 
 /** @type {Set<string>} */
 const held = new Set();
@@ -14,6 +15,7 @@ export function holdGroups(names) {
   held.clear();
   for (const g of Array.isArray(names) ? names : []) if (typeof g === 'string' && Object.hasOwn(OWN_HELD_GROUPS, g)) held.add(g);
   holdPageFields([...held].flatMap((g) => OWN_HELD_GROUPS[/** @type {keyof typeof OWN_HELD_GROUPS} */ (g)]));
+  holdStanding(held.has('guilds') && held.has('standing'));
 }
 /** Whether group `g` is held now. @param {string} g */
 export const groupHeld = (g) => held.has(g);
