@@ -22,8 +22,8 @@
   {
     "name": "AUDITBR5-an-alias-under-anothers-name",
     "file": "scripts/desktopRelease.mjs",
-    "old": "  OLD_DOWNLOAD_FILES.flatMap((names) => Object.keys(DOWNLOAD_FILES).map((k) => Object.freeze([DOWNLOAD_FILES[k], names[k]]))),",
-    "new": "  OLD_DOWNLOAD_FILES.flatMap((names) => Object.keys(DOWNLOAD_FILES).map((k) => Object.freeze([DOWNLOAD_FILES[k], names.winSetup]))),",
+    "old": "    Object.keys(DOWNLOAD_FILES).map((k) => Object.freeze([DOWNLOAD_FILES[k], names[k]])),",
+    "new": "    Object.keys(DOWNLOAD_FILES).map((k) => Object.freeze([DOWNLOAD_FILES[k], names.winSetup])),",
     "tests": [
       "test/tooling/rel4_release.test.js"
     ],

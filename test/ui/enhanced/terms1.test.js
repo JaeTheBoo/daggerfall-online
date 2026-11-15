@@ -72,7 +72,7 @@ test('TERMS1: the words are held to a hash - editing a document means deciding w
   // this reddens: if the change is material, move the Last Updated date
   // and its version in src/net/legalLaw.js; either way, re-hash.
   const HASH = {
-    // BR5 (2026-10-11): the operator renamed Daggerfall Online in both, and nothing else - not material, so the
+    // BR5 (2026-10-11): the operator's name changed in both, and nothing else - not material, so the
     // version stands and only the words are re-hashed (AUDIT BR5: a new version refuses every older build's sign-up)
     // SAFE (2026-10-17, bible/11-Multiplayer/Chat-Safety-Arc.md): material in both - the Terms name hate by what it
     // attacks and make the in-game Code of Conduct part of them; the Policy says the stamped messages, the reports, the
@@ -81,8 +81,8 @@ test('TERMS1: the words are held to a hash - editing a document means deciding w
     // game too, the reporters' automatic mute named, the names a line's own words carry, the second review before a
     // mute, a letter from a blocked player undelivered, every retention said and the Discord copies deleted with the
     // case's; the Terms' agreement the game asks for, never one it enforces
-    terms: '62fd0b8a5477d53b0d2341ca0d1801743e9ac08b4716d28104704fff077b612f',
-    privacy: '4c152e82901b17a2a05688b7f38d812af56e5795bc6ac05467282d391c6d6a4a',
+    terms: '479ef4a08adba5d2e9ef770db07eb357ebdbf18aba6600c8292a0a8ee7770be4',
+    privacy: '39274386fd3ca11a402707769b06a11fbb5221b70ae7d626490d7c3bf86cb4a1',
   };
   for (const [name, d] of Object.entries(DOCS)) {
     const words = wordsOf(read(d.file));

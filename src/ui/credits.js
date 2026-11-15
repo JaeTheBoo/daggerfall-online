@@ -82,7 +82,9 @@ export const CREDITS = Object.freeze({
       get title() {
         return t('credits.pixelifyGlyphs.title', 'The 2 and the Z');
       },
-      author: 'Daggerfall Online',
+      get author() {
+        return t('menu.brand.alt', 'Daggerfall Online');
+      },
       get what() {
         return t(
           'credits.pixelifyGlyphs.what',
@@ -101,7 +103,9 @@ export const CREDITS = Object.freeze({
       get title() {
         return t('credits.layeredArmor.title', 'Layered Gearing');
       },
-      author: 'Daggerfall Online',
+      get author() {
+        return t('menu.brand.alt', 'Daggerfall Online');
+      },
       get what() {
         return t(
           'credits.layeredArmor.what',

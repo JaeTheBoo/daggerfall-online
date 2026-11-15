@@ -279,8 +279,9 @@ test('no surface still says DFO - whole, short, split across a wordmark, or in a
     assert.equal(e.status, 1, `git grep failed: ${e.stderr || e.message}`);
   }
   // The places the old name stays, each a key: the game channel's two files every installed launcher reads by name,
-  // the four download names a release still carries a copy under, and the glyph font's built-in family name.
-  const KEPT = /DFO-Online-game|DFO Glyphs|^app\/lib\/downloads\.cjs:\d+: {2}(?:winSetup|winPortable|mac|linux): 'DFO-Online-[\w.-]+',$/g;
+  // the four download names a release still carries a copy under, the glyph font's built-in family name, and the
+  // signature of the server posts already sent, frozen in tools/sendServerPost.mjs to their applied migrations.
+  const KEPT = /DFO-Online-game|DFO Glyphs|DFO Team|^app\/lib\/downloads\.cjs:\d+: {2}(?:winSetup|winPortable|mac|linux): 'DFO-Online-[\w.-]+',$/g;
   // The relay's bytes are its version (test/net/relayversion.test.js), so a comment in a file it bundles keeps the old
   // name until the relay's next change of law carries it: no live relay restarts for a word in a comment.
   const relay = new Set(graph('server/src/index.js'));

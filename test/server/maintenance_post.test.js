@@ -24,7 +24,7 @@ test('Maintenance apology: the gifts\' law: `maintenance` gives 500 Aurum, `main
 test('Maintenance apology: migration 0209 is the tool\'s own statement; the apology to everyone, the extra to MarioTheShiba alone', () => {
   const mig = src('server-account/migrations/0209_maintenance_apology.sql');
   assert.ok(mig.trimEnd().endsWith(maintenancePostSql()), 'the tool\'s statement, as it prints it');
-  assert.deepEqual([MAINTENANCE_POST.batch, MAINTENANCE_POST.gift, MAINTENANCE_POST.sender], ['maintenance-apology', 'maintenance', 'The Daggerfall Online Team']);
+  assert.deepEqual([MAINTENANCE_POST.batch, MAINTENANCE_POST.gift, MAINTENANCE_POST.sender], ['maintenance-apology', 'maintenance', 'The DFO Team']);
   assert.deepEqual([MAINTENANCE_PLUS_POST.batch, MAINTENANCE_PLUS_POST.gift, MAINTENANCE_PLUS_POST.handles], ['maintenance-apology-plus', 'maintenanceplus', 'MarioTheShiba']);
   assert.match(MAINTENANCE_POST.body, /sorry for the maintenance/);
   assert.match(MAINTENANCE_POST.body, /500 Aurum is on your account now/);
@@ -53,7 +53,7 @@ test('Maintenance apology: over the accounts that stand: every registered accoun
   const box = async (who) => (await (await s.fetch('https://accounts.invalid/v1/post/box', { headers: { authorization: `Bearer ${who.secret}` } })).json()).post ?? [];
   const mine = await box(mario);
   const apology = mine.find((p) => p.subject === MAINTENANCE_POST.subject), extra = mine.find((p) => p.subject === MAINTENANCE_PLUS_POST.subject);
-  assert.deepEqual([apology?.gift, apology?.item, apology?.from], ['maintenance', null, 'The Daggerfall Online Team'], JSON.stringify(mine));
+  assert.deepEqual([apology?.gift, apology?.item, apology?.from], ['maintenance', null, 'The DFO Team'], JSON.stringify(mine));
   assert.deepEqual([extra?.gift, extra?.item], ['maintenanceplus', null]);
   assert.equal((await box(a)).some((p) => p.subject === MAINTENANCE_PLUS_POST.subject), false, 'the extra is Mario\'s alone');
 });

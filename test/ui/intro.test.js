@@ -24,7 +24,7 @@ test('INTRO2: supplied logo and Mac\u2019s remastered recording are byte-exact; 
   // at his word (the same 56:47; 785 KB where the cut was 1.28 MB).
   assert.equal(createHash('sha256').update(read('src/assets/branding/daggerfall-online.png')).digest('hex'), 'bf7a6bca77b6f29f31738a85545cd7fb51c3e91dce4df985a93c7874804b57a7');
   const track = read('src/assets/intro/theme.mp3');
-  assert.equal(createHash('sha256').update(track).digest('hex'), 'c8eb0eccf3265244c0f4424d26efee835d40cccf4e11a66744ec4b284d8392e3');
+  assert.equal(createHash('sha256').update(track).digest('hex'), '5aab723345ea13b785877bee82c240effad48b840307f8714a68592f1b161b7b');
 
   // BR1 forbids the old name on any shipped surface, and the supplied master
   // carried it in its ID3 title. ONLY that title was rewritten: the tag is
@@ -37,8 +37,8 @@ test('INTRO2: supplied logo and Mac\u2019s remastered recording are byte-exact; 
   const header = track.subarray(0, tag).toString('latin1');
   assert.ok(header.includes('Daggerfall Online Main Theme'), 'the track titles itself by the product\u2019s name');
   // Spelled in parts, so this assertion is not itself a surface BR1 or BR4 must sweep.
-  const gone = ['Daggerfall', 'JS', 'JavaScript', 'Enhanced', 'Online'];
-  for (const name of [`${gone[0]} ${gone[1]}`, `${gone[0]}${gone[1]}`, `${gone[0]} ${gone[2]}`, `${gone[0]} ${gone[3]}`, `${gone[0]} ${gone[4]}`, gone[0]]) {
+  const gone = ['Daggerfall', 'JS', 'JavaScript', 'Enhanced', 'D', 'FO'];
+  for (const name of [`${gone[0]} ${gone[1]}`, `${gone[0]}${gone[1]}`, `${gone[0]} ${gone[2]}`, `${gone[0]} ${gone[3]}`, `${gone[4]}${gone[5]} `]) {
     assert.ok(!header.includes(name), `the old name survives in the ID3 tag: ${name}`);
   }
 });

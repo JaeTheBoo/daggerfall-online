@@ -119,7 +119,9 @@ const {
 /** Each download and every older name it is still asked for by (app/lib/downloads.cjs OLD_DOWNLOAD_FILES) - [from, to]
  *  pairs, copied in the release's folder before the set is checked. */
 export const ALIAS_COPIES = Object.freeze(
-  OLD_DOWNLOAD_FILES.flatMap((names) => Object.keys(DOWNLOAD_FILES).map((k) => Object.freeze([DOWNLOAD_FILES[k], names[k]]))),
+  OLD_DOWNLOAD_FILES.flatMap((names) =>
+    Object.keys(DOWNLOAD_FILES).map((k) => Object.freeze([DOWNLOAD_FILES[k], names[k]])),
+  ),
 );
 
 /** Every file a published release must carry: the four downloads, the
@@ -458,7 +460,8 @@ function releaseEnv({ update = false } = {}) {
   const version = process.env.VERSION ?? '';
   const shell = process.env.DAGGERFALL_ONLINE_SHELL ?? '';
   if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error(`VERSION must be <major>.<minor>.<patch> (${version})`);
-  if (!/^[0-9a-f]{64}$/.test(shell)) throw new Error('DAGGERFALL_ONLINE_SHELL must be the shell id (desktopRelease.mjs shell)');
+  if (!/^[0-9a-f]{64}$/.test(shell))
+    throw new Error('DAGGERFALL_ONLINE_SHELL must be the shell id (desktopRelease.mjs shell)');
   const u = process.env.DAGGERFALL_ONLINE_UPDATE ?? '';
   return { version, shell, update: update && /^\d+\.\d+\.\d+$/.test(u) ? u : null };
 }

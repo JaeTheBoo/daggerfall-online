@@ -57,15 +57,17 @@ test('TUT1: the catalogue - unique ids, real groups (each one used), the tour\'s
 });
 
 test('TUT1: the game is Daggerfall Online - no page names the old game, its capital or DFU, and the welcome says Daggerfall Online', () => {
+  // The product's own name is the one place the word may stand.
+  const ours = (s) => s.replace(/Daggerfall Online/g, '');
   for (const t of TUTORIALS) {
-    assert.doesNotMatch(textOf(t), /daggerfall|\bDFU\b|unity/i, `${t.id} names the old game`);
+    assert.doesNotMatch(ours(textOf(t)), /daggerfall|\bDFU\b|\bDFO\b|unity/i, `${t.id} names the old game`);
   }
-  for (const g of TUTORIAL_GROUPS) assert.doesNotMatch(g.title, /daggerfall/i);
-  assert.match(tutorialById('welcome').title, /\bDFO\b/);
+  for (const g of TUTORIAL_GROUPS) assert.doesNotMatch(ours(g.title), /daggerfall/i);
+  assert.match(tutorialById('welcome').title, /\bDaggerfall Online\b/);
   // and the rows a popup shows carry no more than the page does
   for (const t of TUTORIALS) {
     const rows = tutorialRows(t, { keyName: () => 'K' }).map((r) => (typeof r === 'string' ? r : r.text)).join('\n');
-    assert.doesNotMatch(rows, /daggerfall/i);
+    assert.doesNotMatch(ours(rows), /daggerfall/i);
   }
 });
 

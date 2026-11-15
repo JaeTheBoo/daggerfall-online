@@ -46,10 +46,10 @@ test('THANKS-POST migration 0202: its two columns, then the tool\'s own statemen
   assert.match(mig, /^ALTER TABLE players ADD COLUMN gifts TEXT NOT NULL DEFAULT '';$/m);
   assert.match(mig, /^ALTER TABLE server_post ADD COLUMN gift TEXT;$/m);
   assert.ok(mig.trimEnd().endsWith(thanksPostSql()), 'the tool\'s statement, as it prints it');
-  assert.deepEqual([THANKS_POST.batch, THANKS_POST.gift, THANKS_POST.sender], ['thanks-aurum-spurs', 'thanks', 'The Daggerfall Online Team']);
+  assert.deepEqual([THANKS_POST.batch, THANKS_POST.gift, THANKS_POST.sender], ['thanks-aurum-spurs', 'thanks', 'The DFO Team']);
   assert.match(THANKS_POST.body, /^Through the good times and the bad, thank you for staying with us\. None of this would be possible without your support\./);
   assert.match(THANKS_POST.body, /500 Aurum and the Crystal Spurs are on your account now/);
-  assert.match(THANKS_POST.body, /Let's continue our journey, together\.\n\nWith love,\nThe Daggerfall Online Team$/);
+  assert.match(THANKS_POST.body, /Let's continue our journey, together\.\n\nWith love,\nThe DFO Team$/);
 });
 
 test('THANKS-POST over the accounts that stand: each registered account holds the gift - 500 Aurum on its balance, the Crystal Spurs to wear and signed on its token - and a letter naming it, "On your account"; a guest and an account made after hold none; run again, nothing doubles (mutants: a guest given it; the ledger line twice; the letter without its gift)', async () => {
@@ -72,7 +72,7 @@ test('THANKS-POST over the accounts that stand: each registered account holds th
   const read = { body: await (await s.fetch('https://accounts.invalid/v1/post/box', { headers: { authorization: `Bearer ${a.secret}` } })).json() };
   const letter = read.body.post?.find((p) => p.subject === THANKS_POST.subject);
   assert.ok(letter, JSON.stringify(read.body));
-  assert.deepEqual([letter.gift, letter.item, letter.from], ['thanks', null, 'The Daggerfall Online Team'], 'the gift named, nothing to claim');
+  assert.deepEqual([letter.gift, letter.item, letter.from], ['thanks', null, 'The DFO Team'], 'the gift named, nothing to claim');
   assert.deepEqual(postHead(letter).gift, 'thanks', 'the page reads it back');
   assert.deepEqual(postGiftWords(letter.gift), ['500 Aurum', 'Crystal Spurs'], 'the letter\'s two lines');
   assert.deepEqual(postGiftWords('nope'), []);
