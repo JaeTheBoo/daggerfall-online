@@ -680,7 +680,6 @@
    "staff_ebony",
    "staff_elven",
    "staff_iron",
-   "staff_mithril",
    "staff_orcish",
    "staff_silver",
    "staff_steel",
@@ -721,13 +720,15 @@
   ],
   "94050953c0b3": [
    "hair_braid_cloaked",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "staff_mithril"
   ]
  },
  "attack_sword": {
   "bd396df9966b": [
    "hair_braid_cloaked",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "sword_adamantium"
   ],
   "eeef87aae44e": [
    "anticlere_surcoat",
@@ -1063,7 +1064,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
@@ -1153,7 +1153,9 @@
  "block": {
   "4bc4bf9eb9a9": [
    "hair_braid_cloaked",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "shield_kite_daedric",
+   "sword_adamantium"
   ],
   "c65eb128e9c3": [
    "anticlere_surcoat",
@@ -1448,7 +1450,6 @@
    "shield_buckler_silver",
    "shield_buckler_steel",
    "shield_kite_adamantium",
-   "shield_kite_daedric",
    "shield_kite_dwarven",
    "shield_kite_ebony",
    "shield_kite_elven",
@@ -1501,7 +1502,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
@@ -1940,6 +1940,7 @@
  "braceready": {
   "a5323fbaadd4": [
    "hair_braid_cloaked",
+   "pistolet_l",
    "priestess_robes_plated"
   ],
   "cac0799deecd": [
@@ -2178,7 +2179,6 @@
    "pistolet",
    "pistolet_gilded",
    "pistolet_gilded_l",
-   "pistolet_l",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -2274,7 +2274,9 @@
  "bracerun": {
   "d86bc5c5894d": [
    "hair_braid_cloaked",
-   "priestess_robes_plated"
+   "pistolet_l",
+   "priestess_robes_plated",
+   "sheath_crossbow_dwarven_buckler"
   ],
   "ee813d5095cc": [
    "anticlere_surcoat",
@@ -2512,7 +2514,6 @@
    "pistolet",
    "pistolet_gilded",
    "pistolet_gilded_l",
-   "pistolet_l",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -2565,7 +2566,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -2730,6 +2730,7 @@
  "braceshot": {
   "34ea586bcbed": [
    "hair_braid_cloaked",
+   "pistolet_l",
    "priestess_robes_plated"
   ],
   "e87747f68c34": [
@@ -2968,7 +2969,6 @@
    "pistolet",
    "pistolet_gilded",
    "pistolet_gilded_l",
-   "pistolet_l",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -3064,6 +3064,7 @@
  "bracewalk": {
   "595256e52960": [
    "hair_braid_cloaked",
+   "pistolet_l",
    "priestess_robes_plated"
   ],
   "9c667722981c": [
@@ -3302,7 +3303,6 @@
    "pistolet",
    "pistolet_gilded",
    "pistolet_gilded_l",
-   "pistolet_l",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -3746,7 +3746,6 @@
    "staff_ebony",
    "staff_elven",
    "staff_iron",
-   "staff_mithril",
    "staff_orcish",
    "staff_silver",
    "staff_steel",
@@ -3757,7 +3756,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
@@ -3811,7 +3809,9 @@
   ],
   "f659c465e880": [
    "hair_braid_cloaked",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "staff_mithril",
+   "sword_adamantium"
   ]
  },
  "breathe_bow": {
@@ -4476,7 +4476,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -4641,7 +4640,8 @@
   ],
   "d374dc3b2496": [
    "hair_braid_cloaked",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "sheath_crossbow_dwarven_buckler"
   ]
  },
  "charm": {
@@ -4694,7 +4694,9 @@
  "chop": {
   "22c3e1a03739": [
    "hair_braid_cloaked",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "staff_mithril",
+   "sword_adamantium"
   ],
   "9bffab3d669e": [
    "anticlere_surcoat",
@@ -5046,7 +5048,6 @@
    "staff_ebony",
    "staff_elven",
    "staff_iron",
-   "staff_mithril",
    "staff_orcish",
    "staff_silver",
    "staff_steel",
@@ -5057,7 +5058,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
@@ -5113,7 +5113,8 @@
  "climb": {
   "7853f773f540": [
    "hair_braid_cloaked",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "sheath_crossbow_dwarven_buckler"
   ],
   "7f7faf5aac49": [
    "anticlere_surcoat",
@@ -5399,7 +5400,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -5922,7 +5922,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -6055,7 +6054,6 @@
    "staff_ebony",
    "staff_elven",
    "staff_iron",
-   "staff_mithril",
    "staff_orcish",
    "staff_silver",
    "staff_steel",
@@ -6066,7 +6064,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_adamantium_l",
    "sword_daedric",
    "sword_daedric_l",
@@ -6131,7 +6128,10 @@
   ],
   "9c9cd1cb3fa1": [
    "hair_braid_cloaked",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "sheath_crossbow_dwarven_buckler",
+   "staff_mithril",
+   "sword_adamantium"
   ]
  },
  "crouch_walk": {
@@ -6492,7 +6492,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -6625,7 +6624,6 @@
    "staff_ebony",
    "staff_elven",
    "staff_iron",
-   "staff_mithril",
    "staff_orcish",
    "staff_silver",
    "staff_steel",
@@ -6636,7 +6634,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_adamantium_l",
    "sword_daedric",
    "sword_daedric_l",
@@ -6701,7 +6698,10 @@
   ],
   "fcdcfc6301cf": [
    "hair_braid_cloaked",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "sheath_crossbow_dwarven_buckler",
+   "staff_mithril",
+   "sword_adamantium"
   ]
  },
  "dance": {
@@ -20854,7 +20854,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -21057,7 +21056,8 @@
    "wrap_plated"
   ],
   "f7d58f0aff03": [
-   "hair_braid_cloaked"
+   "hair_braid_cloaked",
+   "priestess_robes_plated"
   ]
  },
  "sit": {
@@ -21068,7 +21068,8 @@
  },
  "slash": {
   "33462e2b6e62": [
-   "hair_braid_cloaked"
+   "hair_braid_cloaked",
+   "priestess_robes_plated"
   ],
   "ce6e7024c6a1": [
    "anticlere_surcoat",
@@ -21334,7 +21335,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -21794,7 +21794,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -22045,7 +22044,8 @@
    "wrap_plated"
   ],
   "a3b92f7534b9": [
-   "hair_braid_cloaked"
+   "hair_braid_cloaked",
+   "priestess_robes_plated"
   ]
  },
  "sweep": {
@@ -22096,7 +22096,8 @@
  },
  "swing2h": {
   "b9a8a6eb15aa": [
-   "hair_braid_cloaked"
+   "hair_braid_cloaked",
+   "priestess_robes_plated"
   ],
   "c0f7abf9d6f9": [
    "anticlere_surcoat",
@@ -22385,7 +22386,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -22801,7 +22801,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -22935,7 +22934,8 @@
    "wrap_plated"
   ],
   "c8137b46c1c6": [
-   "hair_braid_cloaked"
+   "hair_braid_cloaked",
+   "priestess_robes_plated"
   ]
  },
  "twinguard": {
@@ -23223,7 +23223,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -23340,12 +23339,14 @@
    "wrap_plated"
   ],
   "df0773cc99f5": [
-   "hair_braid_cloaked"
+   "hair_braid_cloaked",
+   "priestess_robes_plated"
   ]
  },
  "twinmarch": {
   "0b7797388405": [
-   "hair_braid_cloaked"
+   "hair_braid_cloaked",
+   "priestess_robes_plated"
   ],
   "44a40a4d1720": [
    "anticlere_surcoat",
@@ -23631,7 +23632,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -24033,7 +24033,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -24150,12 +24149,14 @@
    "wrap_plated"
   ],
   "ea21ae12d7ba": [
-   "hair_braid_cloaked"
+   "hair_braid_cloaked",
+   "priestess_robes_plated"
   ]
  },
  "vault": {
   "91eb88113a05": [
-   "hair_braid_cloaked"
+   "hair_braid_cloaked",
+   "priestess_robes_plated"
   ],
   "b5d1f95a1dd8": [
    "anticlere_surcoat",
@@ -24401,7 +24402,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -24890,7 +24890,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -25128,7 +25127,8 @@
    "wrap_plated"
   ],
   "f0aaa5871baf": [
-   "hair_braid_cloaked"
+   "hair_braid_cloaked",
+   "priestess_robes_plated"
   ]
  },
  "walk_bow": {
@@ -25402,7 +25402,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -25535,12 +25534,14 @@
    "wrap_plated"
   ],
   "e61815c64dc6": [
-   "hair_braid_cloaked"
+   "hair_braid_cloaked",
+   "priestess_robes_plated"
   ]
  },
  "walk_staff": {
   "6474815df1d7": [
-   "hair_braid_cloaked"
+   "hair_braid_cloaked",
+   "priestess_robes_plated"
   ],
   "eb540caaaabf": [
    "anticlere_surcoat",
@@ -25786,7 +25787,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -26141,7 +26141,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -26269,12 +26268,14 @@
    "wrap_plated"
   ],
   "cc97d6d9a937": [
-   "hair_braid_cloaked"
+   "hair_braid_cloaked",
+   "priestess_robes_plated"
   ]
  },
  "warcry_bow": {
   "37e1f3f5a870": [
-   "hair_braid_cloaked"
+   "hair_braid_cloaked",
+   "priestess_robes_plated"
   ],
   "e03bfbaabf09": [
    "anticlere_surcoat",
@@ -26546,7 +26547,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -26854,7 +26854,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -27032,7 +27031,8 @@
    "wrap_plated"
   ],
   "f8e80bbf79ef": [
-   "hair_braid_cloaked"
+   "hair_braid_cloaked",
+   "priestess_robes_plated"
   ]
  }
 }
