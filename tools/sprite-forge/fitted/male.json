@@ -183,7 +183,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -224,7 +223,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -385,7 +383,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -400,7 +397,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cb53813e096b": []
+  "cb53813e096b": [
+   "hair_tied_plated_cloaked",
+   "mage_loincloth_drape",
+   "waist_sash"
+  ]
  },
  "attack_staff": {
   "13b184045a97": [
@@ -565,7 +566,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -606,7 +606,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -703,15 +702,22 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
-  "8475f7f25435": []
+  "8475f7f25435": [
+   "hair_tied_plated_cloaked",
+   "mage_loincloth_drape",
+   "waist_sash"
+  ]
  },
  "attack_sword": {
-  "e61effc2884e": [],
+  "e61effc2884e": [
+   "hair_tied_plated_cloaked",
+   "mage_loincloth_drape",
+   "waist_sash"
+  ],
   "fbd776ce262a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -884,7 +890,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -935,7 +940,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -1077,7 +1081,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
@@ -1297,7 +1300,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -1348,7 +1350,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -1502,15 +1503,22 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
-  "a5001c3ffbd0": []
+  "a5001c3ffbd0": [
+   "hair_tied_plated_cloaked",
+   "mage_loincloth_drape",
+   "waist_sash"
+  ]
  },
  "bow": {
-  "4b0e95192224": [],
+  "4b0e95192224": [
+   "hair_tied_plated_cloaked",
+   "mage_loincloth_drape",
+   "waist_sash"
+  ],
   "5ed550f99b77": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1700,7 +1708,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -1741,7 +1748,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -1891,14 +1897,17 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ]
  },
  "braceready": {
-  "45b69af8335c": [],
+  "45b69af8335c": [
+   "hair_tied_plated_cloaked",
+   "mage_loincloth_drape",
+   "waist_sash"
+  ],
   "f58e4a2583ed": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2061,7 +2070,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -2102,7 +2110,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -2218,14 +2225,17 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ]
  },
  "bracerun": {
-  "57a236e1cfc3": [],
+  "57a236e1cfc3": [
+   "hair_tied_plated_cloaked",
+   "mage_loincloth_drape",
+   "waist_sash"
+  ],
   "cdc212493a0a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2388,7 +2398,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -2429,7 +2438,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -2667,14 +2675,17 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ]
  },
  "braceshot": {
-  "09ac727a4bf1": [],
+  "09ac727a4bf1": [
+   "hair_tied_plated_cloaked",
+   "mage_loincloth_drape",
+   "waist_sash"
+  ],
   "ef9403cf45c8": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2837,7 +2848,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -2878,7 +2888,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -2994,7 +3003,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
@@ -3163,7 +3171,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -3204,7 +3211,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -3320,15 +3326,22 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
-  "885aa121e547": []
+  "885aa121e547": [
+   "hair_tied_plated_cloaked",
+   "mage_loincloth_drape",
+   "waist_sash"
+  ]
  },
  "breathe": {
-  "4ca54fa9870f": [],
+  "4ca54fa9870f": [
+   "hair_tied_plated_cloaked",
+   "mage_loincloth_drape",
+   "waist_sash"
+  ],
   "b3e62325d2dc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3522,7 +3535,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -3573,7 +3585,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -3723,7 +3734,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -3928,7 +3938,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -3969,7 +3978,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -4056,12 +4064,15 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
-  "8489418765b8": []
+  "8489418765b8": [
+   "hair_tied_plated_cloaked",
+   "mage_loincloth_drape",
+   "waist_sash"
+  ]
  },
  "carry": {
   "147ad2406b1c": [
@@ -4105,7 +4116,11 @@
   "4466782b9d0a": []
  },
  "cast": {
-  "29446f8315d4": [],
+  "29446f8315d4": [
+   "hair_tied_plated_cloaked",
+   "mage_loincloth_drape",
+   "waist_sash"
+  ],
   "3a14bdcde2af": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4268,7 +4283,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -4309,7 +4323,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -4544,7 +4557,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
@@ -4786,7 +4798,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -4837,7 +4848,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -4987,7 +4997,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -5002,7 +5011,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c12ecafe74cc": []
+  "c12ecafe74cc": [
+   "hair_tied_plated_cloaked",
+   "mage_loincloth_drape",
+   "waist_sash"
+  ]
  },
  "climb": {
   "062f152f4ddc": [
@@ -5167,7 +5180,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -5208,7 +5220,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -5441,12 +5452,15 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
-  "d11249bc916c": []
+  "d11249bc916c": [
+   "hair_tied_plated_cloaked",
+   "mage_loincloth_drape",
+   "waist_sash"
+  ]
  },
  "crouch": {
   "d81d788f0c27": []
@@ -5655,7 +5669,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -5716,7 +5729,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -5997,7 +6009,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -6012,10 +6023,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "5088905a12a6": []
+  "5088905a12a6": [
+   "hair_tied_plated_cloaked",
+   "mage_loincloth_drape",
+   "waist_sash"
+  ]
  },
  "crouch_walk": {
-  "904ebb38b668": [],
+  "904ebb38b668": [
+   "hair_tied_plated_cloaked",
+   "mage_loincloth_drape",
+   "waist_sash"
+  ],
   "dc5e78406fe3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -6219,7 +6238,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -6280,7 +6298,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -6561,7 +6578,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -6837,7 +6853,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -6888,7 +6903,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -7205,7 +7219,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -7220,7 +7233,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cf86871f0b4a": []
+  "cf86871f0b4a": [
+   "hair_tied_plated_cloaked",
+   "mage_loincloth_drape",
+   "waist_sash"
+  ]
  },
  "drink": {
   "27a81c1d1043": [
@@ -7264,7 +7281,11 @@
   "43badc39eaa8": []
  },
  "fallen": {
-  "9ef7a7f312f0": [],
+  "9ef7a7f312f0": [
+   "hair_tied_plated_cloaked",
+   "mage_loincloth_drape",
+   "waist_sash"
+  ],
   "a805fe4435e4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -7484,7 +7505,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -7535,7 +7555,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -7852,7 +7871,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -8081,7 +8099,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -8132,7 +8149,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -8287,15 +8303,22 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
-  "af84c8638649": []
+  "af84c8638649": [
+   "hair_tied_plated_cloaked",
+   "mage_loincloth_drape",
+   "waist_sash"
+  ]
  },
  "gunready": {
-  "21f1433630e6": [],
+  "21f1433630e6": [
+   "hair_tied_plated_cloaked",
+   "mage_loincloth_drape",
+   "waist_sash"
+  ],
   "515a39e48d95": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -8458,7 +8481,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -8499,7 +8521,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -8587,14 +8608,17 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ]
  },
  "gunreload": {
-  "20c6b6b4d6f8": [],
+  "20c6b6b4d6f8": [
+   "hair_tied_plated_cloaked",
+   "mage_loincloth_drape",
+   "waist_sash"
+  ],
   "6c15aa280ea9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -8757,7 +8781,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -8798,7 +8821,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -8886,7 +8908,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
@@ -9055,7 +9076,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -9096,7 +9116,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -9306,12 +9325,15 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
-  "f60ba0107871": []
+  "f60ba0107871": [
+   "hair_tied_plated_cloaked",
+   "mage_loincloth_drape",
+   "waist_sash"
+  ]
  },
  "gunshot": {
   "220a6c226574": [
@@ -9476,7 +9498,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -9517,7 +9538,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -9605,12 +9625,15 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
-  "72d1b26b5cd3": []
+  "72d1b26b5cd3": [
+   "hair_tied_plated_cloaked",
+   "mage_loincloth_drape",
+   "waist_sash"
+  ]
  },
  "gunwalk": {
   "52383aa33faf": [
@@ -9775,7 +9798,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -9816,7 +9838,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -9904,15 +9925,22 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
-  "582e054ad6dc": []
+  "582e054ad6dc": [
+   "hair_tied_plated_cloaked",
+   "mage_loincloth_drape",
+   "waist_sash"
+  ]
  },
  "hang": {
-  "0a596047685f": [],
+  "0a596047685f": [
+   "hair_tied_plated_cloaked",
+   "mage_loincloth_drape",
+   "waist_sash"
+  ],
   "e9e9b4cd5faa": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10075,7 +10103,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -10116,7 +10143,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -10349,7 +10375,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
@@ -10397,7 +10422,11 @@
   "a01e5dba24d1": []
  },
  "horsegallop": {
-  "312691a9d61e": [],
+  "312691a9d61e": [
+   "hair_tied_plated_cloaked",
+   "mage_loincloth_drape",
+   "waist_sash"
+  ],
   "634ab4339d1b": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10560,7 +10589,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -10606,7 +10634,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -10827,7 +10854,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
@@ -10996,7 +11022,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -11042,7 +11067,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -11263,12 +11287,15 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
-  "203178d76e23": []
+  "203178d76e23": [
+   "hair_tied_plated_cloaked",
+   "mage_loincloth_drape",
+   "waist_sash"
+  ]
  },
  "horsewalk": {
   "09c2fffc0d1f": [
@@ -11433,7 +11460,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -11479,7 +11505,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -11700,15 +11725,22 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
-  "ab1365579849": []
+  "ab1365579849": [
+   "hair_tied_plated_cloaked",
+   "mage_loincloth_drape",
+   "waist_sash"
+  ]
  },
  "hurt": {
-  "980b5b2ee452": [],
+  "980b5b2ee452": [
+   "hair_tied_plated_cloaked",
+   "mage_loincloth_drape",
+   "waist_sash"
+  ],
   "9af2daff6bd5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -11902,7 +11934,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -11953,7 +11984,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -12216,7 +12246,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -12233,7 +12262,11 @@
   ]
  },
  "hurt_bow": {
-  "2b3ab81cf6d4": [],
+  "2b3ab81cf6d4": [
+   "hair_tied_plated_cloaked",
+   "mage_loincloth_drape",
+   "waist_sash"
+  ],
   "a29acd541ab9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12422,7 +12455,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -12463,7 +12495,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -12626,14 +12657,17 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ]
  },
  "hurt_staff": {
-  "537db983e46c": [],
+  "537db983e46c": [
+   "hair_tied_plated_cloaked",
+   "mage_loincloth_drape",
+   "waist_sash"
+  ],
   "61c35fddce1a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12796,7 +12830,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -12837,7 +12870,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -12934,14 +12966,17 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ]
  },
  "idle": {
-  "87e1f6bba91c": [],
+  "87e1f6bba91c": [
+   "hair_tied_plated_cloaked",
+   "mage_loincloth_drape",
+   "waist_sash"
+  ],
   "e81f46247c88": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -13135,7 +13170,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -13186,7 +13220,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -13444,7 +13477,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -13649,7 +13681,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -13690,7 +13721,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -13853,12 +13883,15 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
-  "ce2e2d8384a1": []
+  "ce2e2d8384a1": [
+   "hair_tied_plated_cloaked",
+   "mage_loincloth_drape",
+   "waist_sash"
+  ]
  },
  "idle_staff": {
   "06312ab90066": [
@@ -14023,7 +14056,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -14064,7 +14096,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -14161,12 +14192,15 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
-  "8579bc792d24": []
+  "8579bc792d24": [
+   "hair_tied_plated_cloaked",
+   "mage_loincloth_drape",
+   "waist_sash"
+  ]
  },
  "juggle": {
   "277f1971f6cc": [
@@ -14413,7 +14447,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -14474,7 +14507,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -14755,7 +14787,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -14770,7 +14801,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d5223caf139a": []
+  "d5223caf139a": [
+   "hair_tied_plated_cloaked",
+   "mage_loincloth_drape",
+   "waist_sash"
+  ]
  },
  "kneel": {
   "1ca64fe531f0": [
@@ -15019,7 +15054,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -15060,7 +15094,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -15293,12 +15326,15 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
-  "69c8e4d03a68": []
+  "69c8e4d03a68": [
+   "hair_tied_plated_cloaked",
+   "mage_loincloth_drape",
+   "waist_sash"
+  ]
  },
  "march": {
   "304b3cc1907f": [
@@ -15473,7 +15509,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -15524,7 +15559,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -15679,15 +15713,22 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
-  "a6cc1b050d80": []
+  "a6cc1b050d80": [
+   "hair_tied_plated_cloaked",
+   "mage_loincloth_drape",
+   "waist_sash"
+  ]
  },
  "parry": {
-  "2de141161334": [],
+  "2de141161334": [
+   "hair_tied_plated_cloaked",
+   "mage_loincloth_drape",
+   "waist_sash"
+  ],
   "ced8e4b3d297": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15881,7 +15922,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -15932,7 +15972,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -16082,7 +16121,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -16099,7 +16137,11 @@
   ]
  },
  "parry_bow": {
-  "b3c4e9347098": [],
+  "b3c4e9347098": [
+   "hair_tied_plated_cloaked",
+   "mage_loincloth_drape",
+   "waist_sash"
+  ],
   "e4f9708fad49": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16288,7 +16330,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -16329,7 +16370,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -16416,14 +16456,17 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ]
  },
  "pistolready": {
-  "1d545656b352": [],
+  "1d545656b352": [
+   "hair_tied_plated_cloaked",
+   "mage_loincloth_drape",
+   "waist_sash"
+  ],
   "d7c339c87dec": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16586,7 +16629,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -16627,7 +16669,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -16791,14 +16832,17 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ]
  },
  "pistolreload": {
-  "6d0472c32d03": [],
+  "6d0472c32d03": [
+   "hair_tied_plated_cloaked",
+   "mage_loincloth_drape",
+   "waist_sash"
+  ],
   "a15e4f0a9d69": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16961,7 +17005,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -17002,7 +17045,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -17166,7 +17208,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
@@ -17335,7 +17376,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -17376,7 +17416,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -17612,12 +17651,15 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
-  "c20c7171abef": []
+  "c20c7171abef": [
+   "hair_tied_plated_cloaked",
+   "mage_loincloth_drape",
+   "waist_sash"
+  ]
  },
  "pistolshot": {
   "5992f291949f": [
@@ -17782,7 +17824,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -17823,7 +17864,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -17987,15 +18027,22 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
-  "76f53b9b1836": []
+  "76f53b9b1836": [
+   "hair_tied_plated_cloaked",
+   "mage_loincloth_drape",
+   "waist_sash"
+  ]
  },
  "pistolwalk": {
-  "35fb4c6f8696": [],
+  "35fb4c6f8696": [
+   "hair_tied_plated_cloaked",
+   "mage_loincloth_drape",
+   "waist_sash"
+  ],
   "6f6e6797252a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18158,7 +18205,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -18199,7 +18245,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -18363,14 +18408,17 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ]
  },
  "play_flute": {
-  "038105065a7c": [],
+  "038105065a7c": [
+   "hair_tied_plated_cloaked",
+   "mage_loincloth_drape",
+   "waist_sash"
+  ],
   "2ff3d22635b2": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18534,7 +18582,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -18575,7 +18622,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -18661,7 +18707,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
@@ -18830,7 +18875,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -18872,7 +18916,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -18958,12 +19001,15 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
-  "be984b07b23c": []
+  "be984b07b23c": [
+   "hair_tied_plated_cloaked",
+   "mage_loincloth_drape",
+   "waist_sash"
+  ]
  },
  "play_recorder": {
   "40ec395fa8d6": [
@@ -19128,7 +19174,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -19169,7 +19214,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -19256,12 +19300,15 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
-  "ef27fd77abbb": []
+  "ef27fd77abbb": [
+   "hair_tied_plated_cloaked",
+   "mage_loincloth_drape",
+   "waist_sash"
+  ]
  },
  "play_tambourine": {
   "7f628b59edc2": [
@@ -19426,7 +19473,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -19467,7 +19513,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -19554,12 +19599,15 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
-  "d6e9bcf6edb6": []
+  "d6e9bcf6edb6": [
+   "hair_tied_plated_cloaked",
+   "mage_loincloth_drape",
+   "waist_sash"
+  ]
  },
  "pray": {
   "69b0d2b953e7": [
@@ -19805,7 +19853,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -19866,7 +19913,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -20191,7 +20237,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -20206,13 +20251,21 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "4bc9bdd78e84": []
+  "4bc9bdd78e84": [
+   "hair_tied_plated_cloaked",
+   "mage_loincloth_drape",
+   "waist_sash"
+  ]
  },
  "serve": {
   "e19ebd52c8f1": []
  },
  "shimmy": {
-  "7b84cc294ea3": [],
+  "7b84cc294ea3": [
+   "hair_tied_plated_cloaked",
+   "mage_loincloth_drape",
+   "waist_sash"
+  ],
   "fe96252c9358": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20375,7 +20428,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -20416,7 +20468,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -20649,7 +20700,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
@@ -20662,7 +20712,10 @@
   "35d72cf3ec45": []
  },
  "slash": {
-  "0cbd10c22e0a": [],
+  "0cbd10c22e0a": [
+   "mage_loincloth_drape",
+   "waist_sash"
+  ],
   "4486ad844a02": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20886,7 +20939,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -21041,7 +21093,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
@@ -21334,7 +21385,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -21607,7 +21657,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -21622,7 +21671,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c318dd7d1e8c": []
+  "c318dd7d1e8c": [
+   "mage_loincloth_drape",
+   "waist_sash"
+  ]
  },
  "sweep": {
   "475507c2b3ca": [
@@ -21666,7 +21718,10 @@
   "f6c1057c71b3": []
  },
  "swing2h": {
-  "89df409f8c6f": [],
+  "89df409f8c6f": [
+   "mage_loincloth_drape",
+   "waist_sash"
+  ],
   "b5b68534b7ec": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21911,7 +21966,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -22061,7 +22115,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -22078,7 +22131,10 @@
   ]
  },
  "thrust": {
-  "88277e6e9dec": [],
+  "88277e6e9dec": [
+   "mage_loincloth_drape",
+   "waist_sash"
+  ],
   "f78fd1d6d011": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22323,7 +22379,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -22479,7 +22534,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -22496,7 +22550,10 @@
   ]
  },
  "twinguard": {
-  "6af05c73da28": [],
+  "6af05c73da28": [
+   "mage_loincloth_drape",
+   "waist_sash"
+  ],
   "fe591c07ea2a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22740,7 +22797,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -22887,14 +22943,16 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ]
  },
  "twinmarch": {
-  "45ef831691d3": [],
+  "45ef831691d3": [
+   "mage_loincloth_drape",
+   "waist_sash"
+  ],
   "cc2846b302b9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -23138,7 +23196,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -23285,14 +23342,16 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ]
  },
  "twinslash": {
-  "2b811a952727": [],
+  "2b811a952727": [
+   "mage_loincloth_drape",
+   "waist_sash"
+  ],
   "7e0401a6f902": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -23536,7 +23595,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -23683,14 +23741,16 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ]
  },
  "vault": {
-  "29441398ea80": [],
+  "29441398ea80": [
+   "mage_loincloth_drape",
+   "waist_sash"
+  ],
   "57237f5e90d4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -23894,7 +23954,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -24127,14 +24186,16 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ]
  },
  "walk": {
-  "609d37c2adb9": [],
+  "609d37c2adb9": [
+   "mage_loincloth_drape",
+   "waist_sash"
+  ],
   "d773c7222f5d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24379,7 +24440,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -24637,7 +24697,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -24654,7 +24713,10 @@
   ]
  },
  "walk_bow": {
-  "a3f4fbd6d31d": [],
+  "a3f4fbd6d31d": [
+   "mage_loincloth_drape",
+   "waist_sash"
+  ],
   "ff0ce5f749a3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24884,7 +24946,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -25047,14 +25108,16 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ]
  },
  "walk_staff": {
-  "3fd93f1d2e62": [],
+  "3fd93f1d2e62": [
+   "mage_loincloth_drape",
+   "waist_sash"
+  ],
   "63302d6fd213": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25258,7 +25321,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -25355,14 +25417,16 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ]
  },
  "warcry": {
-  "0ab63d1e110b": [],
+  "0ab63d1e110b": [
+   "mage_loincloth_drape",
+   "waist_sash"
+  ],
   "39c1917ff8dc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25607,7 +25671,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -25757,7 +25820,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -26003,7 +26065,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -26090,15 +26151,20 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
-  "b763902ca1ec": []
+  "b763902ca1ec": [
+   "mage_loincloth_drape",
+   "waist_sash"
+  ]
  },
  "xbowrun": {
-  "6a030c12be43": [],
+  "6a030c12be43": [
+   "mage_loincloth_drape",
+   "waist_sash"
+  ],
   "6b9e8aff8e6a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26308,7 +26374,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -26516,7 +26581,6 @@
    "under_steel",
    "under_thieves",
    "vest",
-   "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
