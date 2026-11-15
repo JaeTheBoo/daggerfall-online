@@ -231,9 +231,9 @@ export function exitSpot(block) {
 /** The room a block's people stand in: its greatest by its bounds but the way in's, the first of equals - the way in's
  *  when it is the only one. */
 export function courtRoom(layout, exitRoom) {
-  const others = layout.rooms.filter((r) => r.id !== exitRoom);
+  const others = layout.rooms.filter((room) => room.id !== exitRoom);
   if (!others.length) return layout.rooms[0] ?? null;
-  return others.reduce((best, r) => (r.w * r.d > best.w * best.d ? r : best));
+  return others.reduce((best, room) => (room.w * room.d > best.w * best.d ? room : best));
 }
 
 /**
@@ -335,16 +335,16 @@ export function forgeBlockRecord(spec, { models, exitModel, doorModelId = null, 
   );
   const people = spec.people ?? [];
   const court = people.length ? courtRoom(layout, exit?.room) : null;
-  for (const p of people) {
+  for (const person of people) {
     const found = pickAny(layout.rooms.indexOf(court), true);
     if (!found) continue;
-    flat(p.flat[0], p.flat[1], centre(found.cell[0], found.cell[1], found.area.storey, p.lift), {
-      flags: p.flags,
-      magnitude: p.magnitude,
-      soundIndex: p.sound,
-      factionOrMobileId: p.faction,
-      action: p.action,
-      position: p.seed,
+    flat(person.flat[0], person.flat[1], centre(found.cell[0], found.cell[1], found.area.storey, person.lift), {
+      flags: person.flags,
+      magnitude: person.magnitude,
+      soundIndex: person.sound,
+      factionOrMobileId: person.faction,
+      action: person.action,
+      position: person.seed,
       nextObjectOffset: 0,
     });
   }

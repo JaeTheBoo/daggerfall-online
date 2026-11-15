@@ -216,7 +216,7 @@ export function installForge() {
  *  (formats/blocksFile.js getRdbType). Every client names a block alike, and 64 bits never name two blocks one name. */
 export const forgeBlockName = (high, low) =>
   `NF${[high, low]
-    .map((h) => (h >>> 0).toString(36).padStart(7, '0'))
+    .map((hash) => (hash >>> 0).toString(36).padStart(7, '0'))
     .join('')
     .toUpperCase()}.RDB`;
 export const isForgeName = (name) => /^NF[0-9A-Z]{14}\.RDB$/.test(String(name ?? ''));

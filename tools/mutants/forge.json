@@ -85,8 +85,8 @@
   {
     "name": "FORGE-name-truncated",
     "file": "src/world/forge/forgeDungeon.js",
-    "old": "    .map((h) => (h >>> 0).toString(36).padStart(7, '0'))",
-    "new": "    .map((h) => (h >>> 0).toString(36).padStart(7, '0').slice(-6))",
+    "old": "    .map((hash) => (hash >>> 0).toString(36).padStart(7, '0'))",
+    "new": "    .map((hash) => (hash >>> 0).toString(36).padStart(7, '0').slice(-6))",
     "tests": [
       "test/world/forge/forge.test.js"
     ]
@@ -360,7 +360,7 @@
   {
     "name": "FORGE-PEOPLE-renamed",
     "file": "src/world/forge/forgeBlock.js",
-    "old": "      position: p.seed,\n",
+    "old": "      position: person.seed,\n",
     "new": "",
     "tests": [
       "test/world/forge/forge.test.js"
@@ -370,8 +370,8 @@
   {
     "name": "FORGE-PEOPLE-in-the-floor",
     "file": "src/world/forge/forgeBlock.js",
-    "old": "    flat(p.flat[0], p.flat[1], centre(found.cell[0], found.cell[1], found.area.storey, p.lift), {",
-    "new": "    flat(p.flat[0], p.flat[1], centre(found.cell[0], found.cell[1], found.area.storey, MARK_M), {",
+    "old": "    flat(person.flat[0], person.flat[1], centre(found.cell[0], found.cell[1], found.area.storey, person.lift), {",
+    "new": "    flat(person.flat[0], person.flat[1], centre(found.cell[0], found.cell[1], found.area.storey, MARK_M), {",
     "tests": [
       "test/world/forge/forge.test.js"
     ],
@@ -380,7 +380,7 @@
   {
     "name": "FORGE-PEOPLE-faction-lost",
     "file": "src/world/forge/forgeBlock.js",
-    "old": "      factionOrMobileId: p.faction,\n",
+    "old": "      factionOrMobileId: person.faction,\n",
     "new": "",
     "tests": [
       "test/world/forge/forge.test.js"
@@ -390,7 +390,7 @@
   {
     "name": "FORGE-PEOPLE-court-smallest",
     "file": "src/world/forge/forgeBlock.js",
-    "old": "  return others.reduce((best, r) => (r.w * r.d > best.w * best.d ? r : best));",
+    "old": "  return others.reduce((best, room) => (room.w * room.d > best.w * best.d ? room : best));",
     "new": "  return others[0];",
     "tests": [
       "test/world/forge/forge.test.js"
@@ -400,7 +400,7 @@
   {
     "name": "FORGE-PEOPLE-court-at-the-door",
     "file": "src/world/forge/forgeBlock.js",
-    "old": "  const others = layout.rooms.filter((r) => r.id !== exitRoom);",
+    "old": "  const others = layout.rooms.filter((room) => room.id !== exitRoom);",
     "new": "  const others = layout.rooms;",
     "tests": [
       "test/world/forge/forge.test.js"
