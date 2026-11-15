@@ -157,8 +157,13 @@ server credited its character with: the foe's level and the party it paid for, `
 partymate the relay names who struck the foe then (`partyOfKill`). The account service, when its own `OWN_MODE` says
 `skills:server`, prices each kill with `renownKillXp` and `renownPartyXp` against its track's Renown, with no report's
 or hour's bound. The cap and the telling's id stand (`server-account/src/renownServed.js`). The page's
-`/v1/renown/xp` then credits nothing and answers the track as it stands (`served`). Both settings must say it. A
-quest earns nothing yet.
+`/v1/renown/xp` then credits nothing and answers the track as it stands (`served`). Both settings must say it.
+
+**A quest's Renown.** A quest won (`quest { k: 'end', ok: 1 }`) whose steps the game server saw
+(`questStepsSeen`) is told to the vault with the character's level (`qs`, `renownQuest`). The account service prices
+it as the page prices a quest done (`renownQuestXp`). A quest never taken, one ended before its steps were seen, and
+an end told again pay nothing: the end closes the take. A quest's guild regard is the judge's where the server holds
+the guilds (`questStanding`); any other faction a quest moves is still the page's word.
 
 **Raids, serpents and the war guild.** Each kill names the region its room stands in, `rg`
 (`game-server/src/killRegion.js`): a cell's by the map at its middle, a place's by its row or its key. The home tells

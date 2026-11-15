@@ -7,6 +7,7 @@
 import { VAULT_RENOWN_KILLS_MAX } from '../../src/net/realm/vaultWire.js';
 import { REALM_CHARACTER_RE } from '../../src/net/identityToken.js';
 import { renownKillXp, renownForXp, renownRidOf, renownPartyXp, RENOWN_XP_REPORT_MAX } from '../../src/net/renown.js';
+import { renownQuestXp } from '../../src/net/renown.js';
 import { killPartiesOk, killRegionsOk } from '../../src/net/realm/killRenown.js';
 import { reportRenownXp, renownTrackOf, renownCharacterOk } from './renownTracks.js';
 import { creditRenown } from './seatInfluence.js';
@@ -50,6 +51,11 @@ export async function renownPageReport(ctx, player, character) {
   return { character, xp, level: renownForXp(xp), credited: 0, rose: false, served: true };
 }
 
+/** A telling's quests, each the character's level when it was won: none, or some, each a whole level. @param {unknown} qs */
+const questLevelsOk = (qs) =>
+  qs === undefined ||
+  (Array.isArray(qs) && qs.length >= 1 && qs.length <= VAULT_RENOWN_KILLS_MAX && qs.every((v) => Number.isSafeInteger(v) && v >= 1 && v <= KILL_LEVEL_MAX));
+
 /**
  * What a telling credited, laid on its kills in their order and summed by the region each was earned in: kept for
  * the character's war guild where it pledged a seat there, as a page's report with its region was (creditRenown).
@@ -72,20 +78,20 @@ async function regionShares(ctx, env, account, character, each, regions, credite
 }
 
 /**
- * THE KILLS A HOME TELLS: `{ id, lease, epoch, l, p?, g?, rid }`, `l` the level of each foe the game server credited
- * the character with, `p` the party each paid for (1 alone), `g` the region each was earned in (-1 for none). Each is
- * priced as the page prices it (renownPartyXp), and credited with no bound of a report or an hour, since the server
- * saw every one; the cap and a repeat by `rid` stand. To the account that holds the checkout, its war guild's share
- * by `g`. Answers `{ ok, credited, level, rose }`, or `{ error }`: 'not-found' while the Renown is the page's,
+ * THE KILLS A HOME TELLS: `{ id, lease, epoch, l, p?, g?, qs?, rid }`, `l` the level of each foe the game server
+ * credited the character with, `p` the party each paid for (1 alone), `g` the region each was earned in (-1 for none),
+ * `qs` the character's level at each quest won whose steps the server saw. Each is priced as the page prices it
+ * (renownPartyXp, renownQuestXp), and credited with no bound of a report or an hour; the cap and a repeat by `rid`
+ * stand. To the account that holds the checkout, its war guild's share of the kills by `g`. Answers `{ ok, credited, level, rose }`, or `{ error }`: 'not-found' while the Renown is the page's,
  * 'body', or 'stale' once the checkout no longer stands.
  * @param {any} ctx `{ db, nowS }` @param {any} env @param {any} body
  */
 export async function vaultRenown(ctx, env, body) {
   if (!renownServed(env)) return { error: 'not-found' };
-  const { id, lease, epoch, l, p, g, rid } = body ?? {};
+  const { id, lease, epoch, l, p, g, qs, rid } = body ?? {};
   if (!renownRealmOf(id) || typeof lease !== 'string' || !LEASE_RE.test(lease) || !Number.isSafeInteger(epoch) || epoch < 0)
     return { error: 'body' };
-  if (!Array.isArray(l) || !l.length || l.length > VAULT_RENOWN_KILLS_MAX) return { error: 'body' };
+  if (!questLevelsOk(qs) || !Array.isArray(l) || !(l.length || qs) || l.length > VAULT_RENOWN_KILLS_MAX) return { error: 'body' };
   if (!l.every((v) => Number.isSafeInteger(v) && v >= 0 && v <= KILL_LEVEL_MAX) || !renownRidOf(rid)) return { error: 'body' };
   if (!killPartiesOk(p, l.length) || !killRegionsOk(g, l.length)) return { error: 'body' };
   const row = await ctx.db
@@ -96,7 +102,7 @@ export async function vaultRenown(ctx, env, body) {
   const player = { id: String(row.player) };
   const renown = renownForXp((await renownTrackOf(ctx, player.id, id))?.xp ?? 0);
   const each = l.map((lv, i) => renownPartyXp(renownKillXp(lv, renown), p?.[i] ?? 1));
-  const xp = each.reduce((n, x) => n + x, 0);
+  const xp = each.reduce((n, x) => n + x, 0) + (qs ?? []).reduce((n, lv) => n + renownQuestXp(lv, renown), 0);
   if (xp < 1) return { ok: true, credited: 0 };
   const r = await reportRenownXp(ctx, player, { character: id, xp, rid, hourly: false });
   if ('error' in r) return { ok: true, credited: 0, full: true };

@@ -69,6 +69,7 @@ import { askPace } from './homePace.js';
 import { skillsHeldBy, skillsSaid, relayedUses, renownKills } from './homeSkills.js';
 import { nightUses, boughtUses, saleUses, judgedCredit } from './homeSkills.js';
 import { bandageUsed, bandageUses } from './homeSkills.js';
+import { renownQuest } from './homeSkills.js';
 import { serviceUses } from './homeSkills.js';
 import { yardUses } from './homeSkills.js';
 import { lessonUnowed } from './homeSkills.js';
@@ -2878,6 +2879,8 @@ export class Character {
         const stood = won ? await questStanding(this.env, h.id, h.save, won) : null;
         if (this.held !== h) return;
         if (stood) h.save = stood;
+        // a won quest's Renown, the server's where it holds every skill (homeSkills.js renownQuest)
+        if (m.ok === 1) renownQuest((path, body) => vaultAsk(this.env, path, body), h, take, this._fieldsOf(h).level);
         await kept(questEnded(book, m.s));
         return this._tellOne(ws, { t: 'quested', q, ok: true, n: book.n });
       }
