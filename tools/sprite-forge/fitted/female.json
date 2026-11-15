@@ -13824,7 +13824,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -14123,11 +14122,13 @@
    "wrap_plated"
   ],
   "6f3eb095c020": [
+   "evening_gown_plated",
    "hair_long"
   ]
  },
  "idle_staff": {
   "2414b0cc63ad": [
+   "evening_gown_plated",
    "hair_long"
   ],
   "977d439dfd97": [
@@ -14208,7 +14209,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -14489,6 +14489,7 @@
  },
  "jump": {
   "30c6916ff8c9": [
+   "evening_gown_plated",
    "hair_long"
   ],
   "c4804f800aa5": [
@@ -14600,7 +14601,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -20102,7 +20102,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -20603,6 +20602,7 @@
    "wrap_plated"
   ],
   "b804342195f0": [
+   "evening_gown_plated",
    "hair_long"
   ]
  },
