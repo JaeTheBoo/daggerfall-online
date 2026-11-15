@@ -11341,7 +11341,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -11698,7 +11697,6 @@
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
-   "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
@@ -11732,10 +11730,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ab1365579849": []
+  "ab1365579849": [
+   "casual_dress_plated",
+   "strapless_dress"
+  ]
  },
  "hurt": {
-  "980b5b2ee452": [],
+  "980b5b2ee452": [
+   "casual_dress_plated",
+   "strapless_dress"
+  ],
   "9af2daff6bd5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -11790,7 +11794,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -12199,7 +12202,6 @@
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
-   "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
@@ -12260,7 +12262,10 @@
   ]
  },
  "hurt_bow": {
-  "2b3ab81cf6d4": [],
+  "2b3ab81cf6d4": [
+   "casual_dress_plated",
+   "strapless_dress"
+  ],
   "a29acd541ab9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12324,7 +12329,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -12623,7 +12627,6 @@
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
-   "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
@@ -12660,7 +12663,10 @@
   ]
  },
  "hurt_staff": {
-  "537db983e46c": [],
+  "537db983e46c": [
+   "casual_dress_plated",
+   "strapless_dress"
+  ],
   "61c35fddce1a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12704,7 +12710,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -12932,7 +12937,6 @@
    "staff_orcish",
    "staff_silver",
    "staff_steel",
-   "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
@@ -12968,7 +12972,10 @@
   ]
  },
  "idle": {
-  "87e1f6bba91c": [],
+  "87e1f6bba91c": [
+   "casual_dress_plated",
+   "strapless_dress"
+  ],
   "e81f46247c88": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -13023,7 +13030,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -13430,7 +13436,6 @@
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
-   "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
