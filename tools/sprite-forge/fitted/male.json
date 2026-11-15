@@ -18416,6 +18416,7 @@
  "play_flute": {
   "038105065a7c": [
    "boots_steel",
+   "cuirass_iron",
    "day_gown",
    "day_gown_plated",
    "greaves_adamantium"
@@ -18479,7 +18480,6 @@
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
-   "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
@@ -18772,7 +18772,6 @@
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
-   "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
@@ -19006,6 +19005,7 @@
   ],
   "be984b07b23c": [
    "boots_steel",
+   "cuirass_iron",
    "day_gown",
    "day_gown_plated",
    "greaves_adamantium"
@@ -19071,7 +19071,6 @@
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
-   "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
@@ -19305,6 +19304,7 @@
   ],
   "ef27fd77abbb": [
    "boots_steel",
+   "cuirass_iron",
    "day_gown",
    "day_gown_plated",
    "greaves_adamantium"
@@ -19370,7 +19370,6 @@
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
-   "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
@@ -19604,6 +19603,7 @@
   ],
   "d6e9bcf6edb6": [
    "boots_steel",
+   "cuirass_iron",
    "day_gown",
    "day_gown_plated",
    "greaves_adamantium"
@@ -19685,7 +19685,6 @@
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
-   "boots_steel",
    "boots_thieves",
    "bracers",
    "brassiere",
@@ -19721,7 +19720,6 @@
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
-   "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
@@ -20247,6 +20245,8 @@
    "wrap_plated"
   ],
   "4bc9bdd78e84": [
+   "boots_steel",
+   "cuirass_iron",
    "day_gown",
    "day_gown_plated",
    "greaves_adamantium",
@@ -20262,6 +20262,8 @@
  },
  "shimmy": {
   "7b84cc294ea3": [
+   "boots_steel",
+   "cuirass_iron",
    "day_gown",
    "day_gown_plated",
    "greaves_adamantium",
@@ -20293,7 +20295,6 @@
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
-   "boots_steel",
    "boots_thieves",
    "bracers",
    "brassiere",
@@ -20329,7 +20330,6 @@
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
-   "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
@@ -20713,6 +20713,8 @@
  },
  "slash": {
   "0cbd10c22e0a": [
+   "boots_steel",
+   "cuirass_iron",
    "day_gown",
    "day_gown_plated",
    "greaves_adamantium",
@@ -20743,7 +20745,6 @@
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
-   "boots_steel",
    "boots_thieves",
    "bracers",
    "brassiere",
@@ -20779,7 +20780,6 @@
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
-   "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
@@ -21176,7 +21176,6 @@
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
-   "boots_steel",
    "boots_thieves",
    "bracers",
    "brassiere",
@@ -21212,7 +21211,6 @@
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
-   "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
@@ -21667,6 +21665,8 @@
    "wrap_plated"
   ],
   "c318dd7d1e8c": [
+   "boots_steel",
+   "cuirass_iron",
    "day_gown",
    "day_gown_plated",
    "greaves_adamantium",
@@ -21719,6 +21719,8 @@
  },
  "swing2h": {
   "89df409f8c6f": [
+   "boots_steel",
+   "cuirass_iron",
    "day_gown",
    "day_gown_plated",
    "greaves_adamantium",
@@ -21759,7 +21761,6 @@
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
-   "boots_steel",
    "boots_thieves",
    "bracers",
    "brassiere",
@@ -21795,7 +21796,6 @@
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
-   "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
@@ -22132,6 +22132,8 @@
  },
  "thrust": {
   "88277e6e9dec": [
+   "boots_steel",
+   "cuirass_iron",
    "day_gown",
    "day_gown_plated",
    "greaves_adamantium",
@@ -22173,7 +22175,6 @@
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
-   "boots_steel",
    "boots_thieves",
    "bracers",
    "brassiere",
@@ -22209,7 +22210,6 @@
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
-   "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
@@ -22551,6 +22551,8 @@
  },
  "twinguard": {
   "6af05c73da28": [
+   "boots_steel",
+   "cuirass_iron",
    "day_gown",
    "day_gown_plated",
    "greaves_adamantium",
@@ -22580,7 +22582,6 @@
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
-   "boots_steel",
    "boots_thieves",
    "bracers",
    "brassiere",
@@ -22616,7 +22617,6 @@
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
-   "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
@@ -22950,6 +22950,8 @@
  },
  "twinmarch": {
   "45ef831691d3": [
+   "boots_steel",
+   "cuirass_iron",
    "day_gown",
    "day_gown_plated",
    "greaves_adamantium",
@@ -22979,7 +22981,6 @@
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
-   "boots_steel",
    "boots_thieves",
    "bracers",
    "brassiere",
@@ -23015,7 +23016,6 @@
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
-   "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
@@ -23349,6 +23349,8 @@
  },
  "twinslash": {
   "2b811a952727": [
+   "boots_steel",
+   "cuirass_iron",
    "day_gown",
    "day_gown_plated",
    "greaves_adamantium",
@@ -23378,7 +23380,6 @@
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
-   "boots_steel",
    "boots_thieves",
    "bracers",
    "brassiere",
@@ -23414,7 +23415,6 @@
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
-   "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
@@ -23748,6 +23748,8 @@
  },
  "vault": {
   "29441398ea80": [
+   "boots_steel",
+   "cuirass_iron",
    "day_gown",
    "day_gown_plated",
    "greaves_adamantium",
@@ -23779,7 +23781,6 @@
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
-   "boots_steel",
    "boots_thieves",
    "bracers",
    "brassiere",
@@ -23815,7 +23816,6 @@
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
-   "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
@@ -24193,6 +24193,8 @@
  },
  "walk": {
   "609d37c2adb9": [
+   "boots_steel",
+   "cuirass_iron",
    "day_gown",
    "day_gown_plated",
    "greaves_adamantium",
@@ -24236,7 +24238,6 @@
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
-   "boots_steel",
    "boots_thieves",
    "bracers",
    "brassiere",
@@ -24272,7 +24273,6 @@
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
-   "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
@@ -24714,6 +24714,8 @@
  },
  "walk_bow": {
   "a3f4fbd6d31d": [
+   "boots_steel",
+   "cuirass_iron",
    "day_gown",
    "day_gown_plated",
    "greaves_adamantium",
@@ -24744,7 +24746,6 @@
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
-   "boots_steel",
    "boots_thieves",
    "bow_long_adamantium",
    "bow_long_daedric",
@@ -24806,7 +24807,6 @@
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
-   "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
@@ -25115,6 +25115,8 @@
  },
  "walk_staff": {
   "3fd93f1d2e62": [
+   "boots_steel",
+   "cuirass_iron",
    "day_gown",
    "day_gown_plated",
    "greaves_adamantium"
@@ -25143,7 +25145,6 @@
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
-   "boots_steel",
    "boots_thieves",
    "bracers",
    "brassiere",
@@ -25179,7 +25180,6 @@
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
-   "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
@@ -25424,6 +25424,8 @@
  },
  "warcry": {
   "0ab63d1e110b": [
+   "boots_steel",
+   "cuirass_iron",
    "day_gown",
    "day_gown_plated",
    "greaves_adamantium",
@@ -25464,7 +25466,6 @@
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
-   "boots_steel",
    "boots_thieves",
    "bracers",
    "brassiere",
@@ -25500,7 +25501,6 @@
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
-   "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
@@ -25860,7 +25860,6 @@
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
-   "boots_steel",
    "boots_thieves",
    "bow_long_adamantium",
    "bow_long_daedric",
@@ -25922,7 +25921,6 @@
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
-   "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
@@ -26155,6 +26153,8 @@
    "wrap_plated"
   ],
   "b763902ca1ec": [
+   "boots_steel",
+   "cuirass_iron",
    "day_gown",
    "day_gown_plated",
    "greaves_adamantium"
@@ -26162,6 +26162,8 @@
  },
  "xbowrun": {
   "6a030c12be43": [
+   "boots_steel",
+   "cuirass_iron",
    "day_gown",
    "day_gown_plated",
    "greaves_adamantium",
@@ -26193,7 +26195,6 @@
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
-   "boots_steel",
    "boots_thieves",
    "bracers",
    "brassiere",
@@ -26235,7 +26236,6 @@
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
-   "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
