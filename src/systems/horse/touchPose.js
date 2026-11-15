@@ -96,7 +96,11 @@ export function touchTurns(moment, bearing = 0, out = new Map()) {
     const bone = SHARES[i][0],
       z = -toward * SHARES[i][1] * ease;
     headTurn += z;
-    times(rotation(AXIS_UP, z, turnScratch), rotation(SIDE, (lower[bone] ?? 0) * ease, lowerScratch), rowsOf(out, bone));
+    times(
+      rotation(AXIS_UP, z, turnScratch),
+      rotation(SIDE, (lower[bone] ?? 0) * ease, lowerScratch),
+      rowsOf(out, bone),
+    );
   }
   const side = rotation(AXIS_UP, headTurn, sideScratch);
   across[0] = side[0]; // the head's own side, turned with it
