@@ -662,7 +662,6 @@
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
-   "staff",
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
@@ -709,6 +708,7 @@
   "8475f7f25435": [
    "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
+   "staff",
    "waist_sash"
   ]
  },
@@ -716,6 +716,7 @@
   "e61effc2884e": [
    "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
+   "sword_mithril",
    "waist_sash"
   ],
   "fbd776ce262a": [
@@ -1053,7 +1054,6 @@
    "sword_ebony",
    "sword_elven",
    "sword_iron",
-   "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
@@ -1435,7 +1435,6 @@
    "shield_round_mithril",
    "shield_round_orcish",
    "shield_round_plain",
-   "shield_round_silver",
    "shield_round_steel",
    "shield_tower_adamantium",
    "shield_tower_daedric",
@@ -1475,7 +1474,6 @@
    "sword_ebony",
    "sword_elven",
    "sword_iron",
-   "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
@@ -1510,13 +1508,17 @@
   "a5001c3ffbd0": [
    "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
+   "shield_round_silver",
+   "sword_mithril",
    "waist_sash"
   ]
  },
  "bow": {
   "4b0e95192224": [
+   "bow_short_ebony",
    "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
+   "slung_shield_buckler_plain",
    "waist_sash"
   ],
   "5ed550f99b77": [
@@ -1559,7 +1561,6 @@
    "bow_short_adamantium",
    "bow_short_daedric",
    "bow_short_dwarven",
-   "bow_short_ebony",
    "bow_short_elven",
    "bow_short_iron",
    "bow_short_mithril",
@@ -1832,7 +1833,6 @@
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
-   "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
@@ -2234,6 +2234,9 @@
   "57a236e1cfc3": [
    "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
+   "sheath_bow_short_silver",
+   "sheath_dagger_steel",
+   "slung_shield_buckler_plain",
    "waist_sash"
   ],
   "cdc212493a0a": [
@@ -2517,7 +2520,6 @@
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
-   "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
@@ -2567,7 +2569,6 @@
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver",
    "sheath_dagger_silver_l",
-   "sheath_dagger_steel",
    "sheath_dagger_steel_l",
    "sheath_greatsword",
    "sheath_pistolet",
@@ -2610,7 +2611,6 @@
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
-   "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
@@ -3340,6 +3340,8 @@
   "4ca54fa9870f": [
    "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
+   "staff",
+   "sword_mithril",
    "waist_sash"
   ],
   "b3e62325d2dc": [
@@ -3680,7 +3682,6 @@
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
-   "staff",
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
@@ -3704,7 +3705,6 @@
    "sword_ebony",
    "sword_elven",
    "sword_iron",
-   "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
@@ -3789,7 +3789,6 @@
    "bow_short_adamantium",
    "bow_short_daedric",
    "bow_short_dwarven",
-   "bow_short_ebony",
    "bow_short_elven",
    "bow_short_iron",
    "bow_short_mithril",
@@ -4069,6 +4068,7 @@
    "wrap_plated"
   ],
   "8489418765b8": [
+   "bow_short_ebony",
    "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
    "waist_sash"
@@ -4119,6 +4119,9 @@
   "29446f8315d4": [
    "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
+   "sheath_bow_short_silver",
+   "sheath_dagger_steel",
+   "slung_shield_buckler_plain",
    "waist_sash"
   ],
   "3a14bdcde2af": [
@@ -4397,7 +4400,6 @@
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
-   "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
@@ -4447,7 +4449,6 @@
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver",
    "sheath_dagger_silver_l",
-   "sheath_dagger_steel",
    "sheath_dagger_steel_l",
    "sheath_greatsword",
    "sheath_pistolet",
@@ -4490,7 +4491,6 @@
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
-   "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
@@ -4943,7 +4943,6 @@
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
-   "staff",
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
@@ -4967,7 +4966,6 @@
    "sword_ebony",
    "sword_elven",
    "sword_iron",
-   "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
@@ -5014,6 +5012,8 @@
   "c12ecafe74cc": [
    "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
+   "staff",
+   "sword_mithril",
    "waist_sash"
   ]
  },
@@ -5294,7 +5294,6 @@
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
-   "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
@@ -5344,7 +5343,6 @@
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver",
    "sheath_dagger_silver_l",
-   "sheath_dagger_steel",
    "sheath_dagger_steel_l",
    "sheath_greatsword",
    "sheath_pistolet",
@@ -5387,7 +5385,6 @@
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
-   "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
@@ -5459,6 +5456,9 @@
   "d11249bc916c": [
    "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
+   "sheath_bow_short_silver",
+   "sheath_dagger_steel",
+   "slung_shield_buckler_plain",
    "waist_sash"
   ]
  },
@@ -23349,6 +23349,7 @@
  },
  "twinslash": {
   "2b811a952727": [
+   "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
    "waist_sash"
   ],
@@ -23534,7 +23535,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -23748,6 +23748,7 @@
  },
  "vault": {
   "29441398ea80": [
+   "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
    "waist_sash"
   ],
@@ -23913,7 +23914,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -24193,6 +24193,7 @@
  },
  "walk": {
   "609d37c2adb9": [
+   "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
    "waist_sash"
   ],
@@ -24389,7 +24390,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -24714,6 +24714,7 @@
  },
  "walk_bow": {
   "a3f4fbd6d31d": [
+   "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
    "waist_sash"
   ],
@@ -24905,7 +24906,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -25115,6 +25115,7 @@
  },
  "walk_staff": {
   "3fd93f1d2e62": [
+   "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
    "waist_sash"
   ],
@@ -25280,7 +25281,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -25424,6 +25424,7 @@
  },
  "warcry": {
   "0ab63d1e110b": [
+   "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
    "waist_sash"
   ],
@@ -25620,7 +25621,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -26024,7 +26024,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -26156,12 +26155,14 @@
    "wrap_plated"
   ],
   "b763902ca1ec": [
+   "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
    "waist_sash"
   ]
  },
  "xbowrun": {
   "6a030c12be43": [
+   "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
    "waist_sash"
   ],
@@ -26333,7 +26334,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",

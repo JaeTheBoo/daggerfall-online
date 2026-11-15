@@ -3063,7 +3063,8 @@
  },
  "bracewalk": {
   "595256e52960": [
-   "plain_robes_hooded_drape"
+   "plain_robes_hooded_drape",
+   "thigh_plates"
   ],
   "9c667722981c": [
    "anticlere_surcoat",
@@ -3366,7 +3367,6 @@
    "straps_cross",
    "straps_disc",
    "tall_boots",
-   "thigh_plates",
    "tights",
    "toga",
    "toga_drape",
@@ -3770,7 +3770,6 @@
    "sword_silver",
    "sword_steel",
    "tall_boots",
-   "thigh_plates",
    "thunderlock",
    "thunderlock_gilded",
    "tights",
@@ -3799,7 +3798,6 @@
    "waist_sash",
    "warhammer_adamantium",
    "warhammer_daedric",
-   "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
@@ -3811,12 +3809,16 @@
    "wrap_plated"
   ],
   "f659c465e880": [
-   "plain_robes_hooded_drape"
+   "plain_robes_hooded_drape",
+   "thigh_plates",
+   "warhammer_dwarven"
   ]
  },
  "breathe_bow": {
   "d6666a1ae54d": [
-   "plain_robes_hooded_drape"
+   "bow_long_ebony",
+   "plain_robes_hooded_drape",
+   "thigh_plates"
   ],
   "e2e189d5420a": [
    "anticlere_surcoat",
@@ -3848,7 +3850,6 @@
    "bow_long_adamantium",
    "bow_long_daedric",
    "bow_long_dwarven",
-   "bow_long_ebony",
    "bow_long_elven",
    "bow_long_iron",
    "bow_long_mithril",
@@ -4116,7 +4117,6 @@
    "straps_cross",
    "straps_disc",
    "tall_boots",
-   "thigh_plates",
    "tights",
    "toga",
    "toga_drape",
@@ -4475,7 +4475,6 @@
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
-   "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
@@ -4563,7 +4562,6 @@
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
-   "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
@@ -4611,7 +4609,6 @@
    "straps_cross",
    "straps_disc",
    "tall_boots",
-   "thigh_plates",
    "tights",
    "toga",
    "toga_drape",
@@ -4641,7 +4638,10 @@
    "wrap_plated"
   ],
   "d374dc3b2496": [
-   "plain_robes_hooded_drape"
+   "plain_robes_hooded_drape",
+   "sheath_bow_short_steel",
+   "slung_shield_buckler_elven",
+   "thigh_plates"
   ]
  },
  "charm": {
@@ -4693,7 +4693,9 @@
  },
  "chop": {
   "22c3e1a03739": [
-   "plain_robes_hooded_drape"
+   "plain_robes_hooded_drape",
+   "thigh_plates",
+   "warhammer_dwarven"
   ],
   "9bffab3d669e": [
    "anticlere_surcoat",
@@ -5069,7 +5071,6 @@
    "sword_silver",
    "sword_steel",
    "tall_boots",
-   "thigh_plates",
    "thunderlock",
    "thunderlock_gilded",
    "tights",
@@ -5098,7 +5099,6 @@
    "waist_sash",
    "warhammer_adamantium",
    "warhammer_daedric",
-   "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
@@ -5112,7 +5112,10 @@
  },
  "climb": {
   "7853f773f540": [
-   "plain_robes_hooded_drape"
+   "plain_robes_hooded_drape",
+   "sheath_bow_short_steel",
+   "slung_shield_buckler_elven",
+   "thigh_plates"
   ],
   "7f7faf5aac49": [
    "anticlere_surcoat",
@@ -5397,7 +5400,6 @@
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
-   "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
@@ -5485,7 +5487,6 @@
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
-   "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
@@ -5532,7 +5533,6 @@
    "straps_cross",
    "straps_disc",
    "tall_boots",
-   "thigh_plates",
    "tights",
    "toga",
    "toga_drape",
@@ -5921,7 +5921,6 @@
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
-   "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
@@ -6009,7 +6008,6 @@
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
-   "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
@@ -6091,7 +6089,6 @@
    "sword_steel",
    "sword_steel_l",
    "tall_boots",
-   "thigh_plates",
    "tights",
    "toga",
    "toga_drape",
@@ -6119,7 +6116,6 @@
    "waist_sash",
    "warhammer_adamantium",
    "warhammer_daedric",
-   "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
@@ -6131,7 +6127,11 @@
    "wrap_plated"
   ],
   "9c9cd1cb3fa1": [
-   "plain_robes_hooded_drape"
+   "plain_robes_hooded_drape",
+   "sheath_bow_short_steel",
+   "slung_shield_buckler_elven",
+   "thigh_plates",
+   "warhammer_dwarven"
   ]
  },
  "crouch_walk": {
@@ -6491,7 +6491,6 @@
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
-   "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
@@ -6579,7 +6578,6 @@
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
-   "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
@@ -6661,7 +6659,6 @@
    "sword_steel",
    "sword_steel_l",
    "tall_boots",
-   "thigh_plates",
    "tights",
    "toga",
    "toga_drape",
@@ -6689,7 +6686,6 @@
    "waist_sash",
    "warhammer_adamantium",
    "warhammer_daedric",
-   "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
@@ -6701,7 +6697,11 @@
    "wrap_plated"
   ],
   "fcdcfc6301cf": [
-   "plain_robes_hooded_drape"
+   "plain_robes_hooded_drape",
+   "sheath_bow_short_steel",
+   "slung_shield_buckler_elven",
+   "thigh_plates",
+   "warhammer_dwarven"
   ]
  },
  "dance": {
