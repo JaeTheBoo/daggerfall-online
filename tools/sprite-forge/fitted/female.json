@@ -16449,7 +16449,6 @@
    "bow_short_iron",
    "bow_short_mithril",
    "bow_short_orcish",
-   "bow_short_silver",
    "bow_short_steel",
    "bracers",
    "brassiere",
@@ -16729,6 +16728,7 @@
   ],
   "4a8723633048": [
    "boots_fighters",
+   "bow_short_silver",
    "casual_cloak_short_plated_skirted",
    "casual_pants",
    "hair_long_plated_cloaked",
@@ -17505,7 +17505,8 @@
    "casual_cloak_short_plated_skirted",
    "casual_pants",
    "hair_long_plated_cloaked",
-   "pauldrons_orcish"
+   "pauldrons_orcish",
+   "sheath_bow_short_elven"
   ],
   "c8cb06555b83": [
    "anticlere_surcoat",
@@ -17784,7 +17785,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -20329,7 +20329,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -20423,7 +20422,6 @@
    "shield_kite_iron",
    "shield_kite_mithril",
    "shield_kite_orcish",
-   "shield_kite_plain",
    "shield_kite_silver",
    "shield_kite_steel",
    "shield_round_adamantium",
@@ -20531,7 +20529,6 @@
    "sword_dwarven",
    "sword_dwarven_l",
    "sword_ebony",
-   "sword_ebony_l",
    "sword_elven",
    "sword_elven_l",
    "sword_iron",
@@ -20580,7 +20577,6 @@
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
-   "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
@@ -20592,7 +20588,11 @@
    "casual_cloak_short_plated_skirted",
    "casual_pants",
    "hair_long_plated_cloaked",
-   "pauldrons_orcish"
+   "pauldrons_orcish",
+   "sheath_bow_short_elven",
+   "shield_kite_plain",
+   "sword_ebony_l",
+   "warhammer_mithril"
   ]
  },
  "serve": {
@@ -20873,7 +20873,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -21046,7 +21045,8 @@
    "casual_cloak_short_plated_skirted",
    "casual_pants",
    "hair_long_plated_cloaked",
-   "pauldrons_orcish"
+   "pauldrons_orcish",
+   "sheath_bow_short_elven"
   ]
  },
  "sit": {
@@ -21061,7 +21061,8 @@
    "casual_cloak_short_plated_skirted",
    "casual_pants",
    "hair_long_plated_cloaked",
-   "pauldrons_orcish"
+   "pauldrons_orcish",
+   "shield_kite_plain"
   ],
   "ce6e7024c6a1": [
    "anticlere_surcoat",
@@ -21360,7 +21361,6 @@
    "shield_kite_iron",
    "shield_kite_mithril",
    "shield_kite_orcish",
-   "shield_kite_plain",
    "shield_kite_silver",
    "shield_kite_steel",
    "shield_round_adamantium",
@@ -21824,7 +21824,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -22021,7 +22020,6 @@
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
-   "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
@@ -22033,7 +22031,9 @@
    "casual_cloak_short_plated_skirted",
    "casual_pants",
    "hair_long_plated_cloaked",
-   "pauldrons_orcish"
+   "pauldrons_orcish",
+   "sheath_bow_short_elven",
+   "warhammer_mithril"
   ]
  },
  "sweep": {
@@ -22087,7 +22087,8 @@
    "casual_cloak_short_plated_skirted",
    "casual_pants",
    "hair_long_plated_cloaked",
-   "pauldrons_orcish"
+   "pauldrons_orcish",
+   "warhammer_mithril"
   ],
   "c0f7abf9d6f9": [
    "anticlere_surcoat",
@@ -22492,7 +22493,6 @@
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
-   "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
@@ -22910,7 +22910,6 @@
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
-   "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
@@ -22922,7 +22921,8 @@
    "casual_cloak_short_plated_skirted",
    "casual_pants",
    "hair_long_plated_cloaked",
-   "pauldrons_orcish"
+   "pauldrons_orcish",
+   "warhammer_mithril"
   ]
  },
  "twinguard": {
@@ -23277,7 +23277,6 @@
    "sword_dwarven",
    "sword_dwarven_l",
    "sword_ebony",
-   "sword_ebony_l",
    "sword_elven",
    "sword_elven_l",
    "sword_iron",
@@ -23327,7 +23326,8 @@
    "casual_cloak_short_plated_skirted",
    "casual_pants",
    "hair_long_plated_cloaked",
-   "pauldrons_orcish"
+   "pauldrons_orcish",
+   "sword_ebony_l"
   ]
  },
  "twinmarch": {
@@ -23336,7 +23336,8 @@
    "casual_cloak_short_plated_skirted",
    "casual_pants",
    "hair_long_plated_cloaked",
-   "pauldrons_orcish"
+   "pauldrons_orcish",
+   "sword_ebony_l"
   ],
   "44a40a4d1720": [
    "anticlere_surcoat",
@@ -23689,7 +23690,6 @@
    "sword_dwarven",
    "sword_dwarven_l",
    "sword_ebony",
-   "sword_ebony_l",
    "sword_elven",
    "sword_elven_l",
    "sword_iron",
@@ -24087,7 +24087,6 @@
    "sword_dwarven",
    "sword_dwarven_l",
    "sword_ebony",
-   "sword_ebony_l",
    "sword_elven",
    "sword_elven_l",
    "sword_iron",
@@ -24137,7 +24136,8 @@
    "casual_cloak_short_plated_skirted",
    "casual_pants",
    "hair_long_plated_cloaked",
-   "pauldrons_orcish"
+   "pauldrons_orcish",
+   "sword_ebony_l"
   ]
  },
  "vault": {
@@ -24146,7 +24146,8 @@
    "casual_cloak_short_plated_skirted",
    "casual_pants",
    "hair_long_plated_cloaked",
-   "pauldrons_orcish"
+   "pauldrons_orcish",
+   "sheath_bow_short_elven"
   ],
   "b5d1f95a1dd8": [
    "anticlere_surcoat",
@@ -24422,7 +24423,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -24920,7 +24920,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -25103,7 +25102,6 @@
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
-   "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
@@ -25115,7 +25113,9 @@
    "casual_cloak_short_plated_skirted",
    "casual_pants",
    "hair_long_plated_cloaked",
-   "pauldrons_orcish"
+   "pauldrons_orcish",
+   "sheath_bow_short_elven",
+   "warhammer_mithril"
   ]
  },
  "walk_bow": {
@@ -25163,7 +25163,6 @@
    "bow_short_iron",
    "bow_short_mithril",
    "bow_short_orcish",
-   "bow_short_silver",
    "bow_short_steel",
    "bracers",
    "brassiere",
@@ -25519,6 +25518,7 @@
   ],
   "e61815c64dc6": [
    "boots_fighters",
+   "bow_short_silver",
    "casual_cloak_short_plated_skirted",
    "casual_pants",
    "hair_long_plated_cloaked",
@@ -26244,7 +26244,6 @@
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
-   "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
@@ -26256,12 +26255,14 @@
    "casual_cloak_short_plated_skirted",
    "casual_pants",
    "hair_long_plated_cloaked",
-   "pauldrons_orcish"
+   "pauldrons_orcish",
+   "warhammer_mithril"
   ]
  },
  "warcry_bow": {
   "37e1f3f5a870": [
    "boots_fighters",
+   "bow_short_silver",
    "casual_cloak_short_plated_skirted",
    "casual_pants",
    "hair_long_plated_cloaked",
@@ -26311,7 +26312,6 @@
    "bow_short_iron",
    "bow_short_mithril",
    "bow_short_orcish",
-   "bow_short_silver",
    "bow_short_steel",
    "bracers",
    "brassiere",
@@ -26859,7 +26859,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -27019,7 +27018,8 @@
    "casual_cloak_short_plated_skirted",
    "casual_pants",
    "hair_long_plated_cloaked",
-   "pauldrons_orcish"
+   "pauldrons_orcish",
+   "sheath_bow_short_elven"
   ]
  }
 }
