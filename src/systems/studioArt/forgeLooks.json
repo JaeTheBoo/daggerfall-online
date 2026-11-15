@@ -74790,7 +74790,7 @@
      },
      "climb": {
       "cell": [
-       68,
+       71,
        138
       ],
       "frames": 4,
@@ -74824,7 +74824,7 @@
      "death": {
       "cell": [
        219,
-       135
+       139
       ],
       "frames": 6,
       "root": [
@@ -74835,7 +74835,7 @@
      "fallen": {
       "cell": [
        219,
-       42
+       47
       ],
       "frames": 1,
       "root": [
@@ -74856,7 +74856,7 @@
      },
      "hang": {
       "cell": [
-       68,
+       71,
        138
       ],
       "frames": 1,
@@ -74900,7 +74900,7 @@
      },
      "idle": {
       "cell": [
-       68,
+       69,
        125
       ],
       "frames": 1,
@@ -74951,6 +74951,17 @@
       "root": [
        50,
        113
+      ]
+     },
+     "shimmy": {
+      "cell": [
+       74,
+       141
+      ],
+      "frames": 4,
+      "root": [
+       36,
+       139
       ]
      },
      "spell": {
@@ -119074,14 +119085,19 @@
     ],
     "sheath_bow_long_silver": [
      "walk",
-     "idle",
      "hurt",
+     "idle",
      "spell",
      "death",
      "fallen",
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "gunrun",
+     "pistolrun",
+     "bracerun",
+     "xbowrun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -119090,12 +119106,7 @@
      "climb",
      "mantle",
      "vault",
-     "run",
-     "cast",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun"
+     "cast"
     ],
     "sheath_bow_long_steel": [
      "walk",
@@ -217522,13 +217533,13 @@
      },
      "jump": {
       "cell": [
-       204,
-       135
+       196,
+       114
       ],
       "frames": 3,
       "root": [
-       102,
-       132
+       98,
+       111
       ]
      },
      "march": {
@@ -248324,10 +248335,10 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "run",
      "crouch_idle",
      "crouch_walk",
-     "jump",
-     "run"
+     "jump"
     ],
     "sword_iron_l": [
      "twinguard",

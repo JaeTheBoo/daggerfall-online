@@ -2272,7 +2272,8 @@
  },
  "bracerun": {
   "d86bc5c5894d": [
-   "priest_robes_plated"
+   "priest_robes_plated",
+   "sheath_bow_long_silver"
   ],
   "ee813d5095cc": [
    "anticlere_surcoat",
@@ -2551,7 +2552,6 @@
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
-   "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
@@ -3770,7 +3770,6 @@
    "sword_steel",
    "tall_boots",
    "thigh_plates",
-   "thunderlock",
    "thunderlock_gilded",
    "tights",
    "toga",
@@ -3810,7 +3809,8 @@
    "wrap_plated"
   ],
   "f659c465e880": [
-   "priest_robes_plated"
+   "priest_robes_plated",
+   "thunderlock"
   ]
  },
  "breathe_bow": {
@@ -4462,7 +4462,6 @@
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
-   "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
@@ -4639,7 +4638,8 @@
    "wrap_plated"
   ],
   "d374dc3b2496": [
-   "priest_robes_plated"
+   "priest_robes_plated",
+   "sheath_bow_long_silver"
   ]
  },
  "charm": {
@@ -4690,7 +4690,8 @@
  },
  "chop": {
   "22c3e1a03739": [
-   "priest_robes_plated"
+   "priest_robes_plated",
+   "thunderlock"
   ],
   "9bffab3d669e": [
    "anticlere_surcoat",
@@ -5067,7 +5068,6 @@
    "sword_steel",
    "tall_boots",
    "thigh_plates",
-   "thunderlock",
    "thunderlock_gilded",
    "tights",
    "toga",
@@ -5109,7 +5109,8 @@
  },
  "climb": {
   "7853f773f540": [
-   "priest_robes_plated"
+   "priest_robes_plated",
+   "sheath_bow_long_silver"
   ],
   "7f7faf5aac49": [
    "anticlere_surcoat",
@@ -5383,7 +5384,6 @@
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
-   "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
@@ -5907,7 +5907,6 @@
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
-   "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
@@ -6128,7 +6127,8 @@
    "wrap_plated"
   ],
   "9c9cd1cb3fa1": [
-   "priest_robes_plated"
+   "priest_robes_plated",
+   "sheath_bow_long_silver"
   ]
  },
  "crouch_walk": {
@@ -6477,7 +6477,6 @@
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
-   "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
@@ -6698,7 +6697,8 @@
    "wrap_plated"
   ],
   "fcdcfc6301cf": [
-   "priest_robes_plated"
+   "priest_robes_plated",
+   "sheath_bow_long_silver"
   ]
  },
  "dance": {
@@ -6747,7 +6747,9 @@
  },
  "death": {
   "ae38a231f726": [
-   "priest_robes_plated"
+   "priest_robes_plated",
+   "sheath_bow_long_silver",
+   "thunderlock"
   ],
   "d23254f981fe": [
    "anticlere_surcoat",
@@ -7103,7 +7105,6 @@
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
-   "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
@@ -7317,7 +7318,6 @@
    "sword_steel",
    "tall_boots",
    "thigh_plates",
-   "thunderlock",
    "thunderlock_gilded",
    "tights",
    "toga",
@@ -7757,7 +7757,6 @@
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
-   "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
@@ -7971,7 +7970,6 @@
    "sword_steel",
    "tall_boots",
    "thigh_plates",
-   "thunderlock",
    "thunderlock_gilded",
    "tights",
    "toga",
@@ -8011,7 +8009,9 @@
    "wrap_plated"
   ],
   "b5cf31265077": [
-   "priest_robes_plated"
+   "priest_robes_plated",
+   "sheath_bow_long_silver",
+   "thunderlock"
   ]
  },
  "gesture": {
@@ -8724,7 +8724,6 @@
    "straps_disc",
    "tall_boots",
    "thigh_plates",
-   "thunderlock",
    "thunderlock_gilded",
    "tights",
    "toga",
@@ -8754,12 +8753,14 @@
    "wrap_plated"
   ],
   "73fe240fde53": [
-   "priest_robes_plated"
+   "priest_robes_plated",
+   "thunderlock"
   ]
  },
  "gunreload": {
   "7f7c811c7bc3": [
-   "priest_robes_plated"
+   "priest_robes_plated",
+   "thunderlock"
   ],
   "d7d804a18aaa": [
    "anticlere_surcoat",
@@ -9033,7 +9034,6 @@
    "straps_disc",
    "tall_boots",
    "thigh_plates",
-   "thunderlock",
    "thunderlock_gilded",
    "tights",
    "toga",
@@ -9065,7 +9065,9 @@
  },
  "gunrun": {
   "7cbaf511a6cb": [
-   "priest_robes_plated"
+   "priest_robes_plated",
+   "sheath_bow_long_silver",
+   "thunderlock"
   ],
   "dae74c99e4c9": [
    "anticlere_surcoat",
@@ -9327,7 +9329,6 @@
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
-   "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
@@ -9461,7 +9462,6 @@
    "straps_disc",
    "tall_boots",
    "thigh_plates",
-   "thunderlock",
    "thunderlock_gilded",
    "tights",
    "toga",
@@ -9493,7 +9493,8 @@
  },
  "gunshot": {
   "07c57a8cc3cd": [
-   "priest_robes_plated"
+   "priest_robes_plated",
+   "thunderlock"
   ],
   "b4bc1bf069fc": [
    "anticlere_surcoat",
@@ -9767,7 +9768,6 @@
    "straps_disc",
    "tall_boots",
    "thigh_plates",
-   "thunderlock",
    "thunderlock_gilded",
    "tights",
    "toga",
@@ -9799,7 +9799,8 @@
  },
  "gunwalk": {
   "590a085e4006": [
-   "priest_robes_plated"
+   "priest_robes_plated",
+   "thunderlock"
   ],
   "7730b84702aa": [
    "anticlere_surcoat",
@@ -10073,7 +10074,6 @@
    "straps_disc",
    "tall_boots",
    "thigh_plates",
-   "thunderlock",
    "thunderlock_gilded",
    "tights",
    "toga",
@@ -10105,7 +10105,8 @@
  },
  "hang": {
   "8c1599982389": [
-   "priest_robes_plated"
+   "priest_robes_plated",
+   "sheath_bow_long_silver"
   ],
   "965fdb90a374": [
    "anticlere_surcoat",
@@ -10379,7 +10380,6 @@
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
-   "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
@@ -10865,7 +10865,6 @@
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
-   "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
@@ -11040,7 +11039,8 @@
    "wrap_plated"
   ],
   "c7f0f8e07691": [
-   "priest_robes_plated"
+   "priest_robes_plated",
+   "sheath_bow_long_silver"
   ]
  },
  "horseidle": {
@@ -11309,7 +11309,6 @@
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
-   "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
@@ -11484,12 +11483,14 @@
    "wrap_plated"
   ],
   "4fbcaae78a7c": [
-   "priest_robes_plated"
+   "priest_robes_plated",
+   "sheath_bow_long_silver"
   ]
  },
  "horsewalk": {
   "70b676917710": [
-   "priest_robes_plated"
+   "priest_robes_plated",
+   "sheath_bow_long_silver"
   ],
   "a1f4af4ebaba": [
    "anticlere_surcoat",
@@ -11756,7 +11757,6 @@
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
-   "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
@@ -11933,7 +11933,9 @@
  },
  "hurt": {
   "d70800b47753": [
-   "priest_robes_plated"
+   "priest_robes_plated",
+   "sheath_bow_long_silver",
+   "thunderlock"
   ],
   "dbe018189fec": [
    "anticlere_surcoat",
@@ -12263,7 +12265,6 @@
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
-   "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
@@ -12422,7 +12423,6 @@
    "sword_steel",
    "tall_boots",
    "thigh_plates",
-   "thunderlock",
    "thunderlock_gilded",
    "tights",
    "toga",
@@ -13512,7 +13512,6 @@
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
-   "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
@@ -13709,7 +13708,8 @@
    "wrap_plated"
   ],
   "a218c694ec9c": [
-   "priest_robes_plated"
+   "priest_robes_plated",
+   "sheath_bow_long_silver"
   ]
  },
  "idle_bow": {
@@ -14481,7 +14481,8 @@
  },
  "jump": {
   "30c6916ff8c9": [
-   "priest_robes_plated"
+   "priest_robes_plated",
+   "sheath_bow_long_silver"
   ],
   "c4804f800aa5": [
    "anticlere_surcoat",
@@ -14828,7 +14829,6 @@
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
-   "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
@@ -15143,7 +15143,8 @@
  },
  "mantle": {
   "550cfaf8ba65": [
-   "priest_robes_plated"
+   "priest_robes_plated",
+   "sheath_bow_long_silver"
   ],
   "a803ad28321b": [
    "anticlere_surcoat",
@@ -15417,7 +15418,6 @@
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
-   "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
@@ -16361,7 +16361,6 @@
    "sword_steel",
    "tall_boots",
    "thigh_plates",
-   "thunderlock",
    "thunderlock_gilded",
    "tights",
    "toga",
@@ -16401,7 +16400,8 @@
    "wrap_plated"
   ],
   "d76b7acb77d0": [
-   "priest_robes_plated"
+   "priest_robes_plated",
+   "thunderlock"
   ]
  },
  "parry_bow": {
@@ -17501,7 +17501,8 @@
  },
  "pistolrun": {
   "bb446894e200": [
-   "priest_robes_plated"
+   "priest_robes_plated",
+   "sheath_bow_long_silver"
   ],
   "c8cb06555b83": [
    "anticlere_surcoat",
@@ -17778,7 +17779,6 @@
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
-   "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
@@ -20327,7 +20327,6 @@
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
-   "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
@@ -20592,7 +20591,8 @@
    "wrap_plated"
   ],
   "b804342195f0": [
-   "priest_robes_plated"
+   "priest_robes_plated",
+   "sheath_bow_long_silver"
   ]
  },
  "serve": {
@@ -20871,7 +20871,6 @@
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
-   "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
@@ -21046,7 +21045,8 @@
    "wrap_plated"
   ],
   "f7d58f0aff03": [
-   "priest_robes_plated"
+   "priest_robes_plated",
+   "sheath_bow_long_silver"
   ]
  },
  "sit": {
@@ -21822,7 +21822,6 @@
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
-   "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
@@ -21993,7 +21992,6 @@
    "sword_steel",
    "tall_boots",
    "thigh_plates",
-   "thunderlock",
    "thunderlock_gilded",
    "tights",
    "toga",
@@ -22033,7 +22031,9 @@
    "wrap_plated"
   ],
   "a3b92f7534b9": [
-   "priest_robes_plated"
+   "priest_robes_plated",
+   "sheath_bow_long_silver",
+   "thunderlock"
   ]
  },
  "sweep": {
@@ -22083,7 +22083,8 @@
  },
  "swing2h": {
   "b9a8a6eb15aa": [
-   "priest_robes_plated"
+   "priest_robes_plated",
+   "thunderlock"
   ],
   "c0f7abf9d6f9": [
    "anticlere_surcoat",
@@ -22460,7 +22461,6 @@
    "sword_steel",
    "tall_boots",
    "thigh_plates",
-   "thunderlock",
    "thunderlock_gilded",
    "tights",
    "toga",
@@ -22882,7 +22882,6 @@
    "sword_steel",
    "tall_boots",
    "thigh_plates",
-   "thunderlock",
    "thunderlock_gilded",
    "tights",
    "toga",
@@ -22922,7 +22921,8 @@
    "wrap_plated"
   ],
   "c8137b46c1c6": [
-   "priest_robes_plated"
+   "priest_robes_plated",
+   "thunderlock"
   ]
  },
  "twinguard": {
@@ -24142,7 +24142,8 @@
  },
  "vault": {
   "91eb88113a05": [
-   "priest_robes_plated"
+   "priest_robes_plated",
+   "sheath_bow_long_silver"
   ],
   "b5d1f95a1dd8": [
    "anticlere_surcoat",
@@ -24416,7 +24417,6 @@
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
-   "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
@@ -24918,7 +24918,6 @@
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
-   "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
@@ -25115,7 +25114,8 @@
    "wrap_plated"
   ],
   "f0aaa5871baf": [
-   "priest_robes_plated"
+   "priest_robes_plated",
+   "sheath_bow_long_silver"
   ]
  },
  "walk_bow": {
@@ -26216,7 +26216,6 @@
    "sword_steel",
    "tall_boots",
    "thigh_plates",
-   "thunderlock",
    "thunderlock_gilded",
    "tights",
    "toga",
@@ -26256,7 +26255,8 @@
    "wrap_plated"
   ],
   "cc97d6d9a937": [
-   "priest_robes_plated"
+   "priest_robes_plated",
+   "thunderlock"
   ]
  },
  "warcry_bow": {
@@ -26857,7 +26857,6 @@
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
-   "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
@@ -27019,7 +27018,8 @@
    "wrap_plated"
   ],
   "f8e80bbf79ef": [
-   "priest_robes_plated"
+   "priest_robes_plated",
+   "sheath_bow_long_silver"
   ]
  }
 }

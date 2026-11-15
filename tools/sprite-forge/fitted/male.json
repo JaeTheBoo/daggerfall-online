@@ -711,7 +711,9 @@
   "8475f7f25435": []
  },
  "attack_sword": {
-  "e61effc2884e": [],
+  "e61effc2884e": [
+   "sword_iron"
+  ],
   "fbd776ce262a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1048,7 +1050,6 @@
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
-   "sword_iron",
    "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
@@ -1473,7 +1474,6 @@
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
-   "sword_iron",
    "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
@@ -1507,7 +1507,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a5001c3ffbd0": []
+  "a5001c3ffbd0": [
+   "sword_iron"
+  ]
  },
  "bow": {
   "4b0e95192224": [],
@@ -3328,7 +3330,9 @@
   "885aa121e547": []
  },
  "breathe": {
-  "4ca54fa9870f": [],
+  "4ca54fa9870f": [
+   "sword_iron"
+  ],
   "b3e62325d2dc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3692,7 +3696,6 @@
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
-   "sword_iron",
    "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
@@ -4956,7 +4959,6 @@
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
-   "sword_iron",
    "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
@@ -5002,7 +5004,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c12ecafe74cc": []
+  "c12ecafe74cc": [
+   "sword_iron"
+  ]
  },
  "climb": {
   "062f152f4ddc": [
@@ -5960,7 +5964,6 @@
    "sword_ebony_l",
    "sword_elven",
    "sword_elven_l",
-   "sword_iron",
    "sword_iron_l",
    "sword_l",
    "sword_mithril",
@@ -6012,10 +6015,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "5088905a12a6": []
+  "5088905a12a6": [
+   "sword_iron"
+  ]
  },
  "crouch_walk": {
-  "904ebb38b668": [],
+  "904ebb38b668": [
+   "sword_iron"
+  ],
   "dc5e78406fe3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -6524,7 +6531,6 @@
    "sword_ebony_l",
    "sword_elven",
    "sword_elven_l",
-   "sword_iron",
    "sword_iron_l",
    "sword_l",
    "sword_mithril",
@@ -7174,7 +7180,6 @@
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
-   "sword_iron",
    "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
@@ -7220,7 +7225,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cf86871f0b4a": []
+  "cf86871f0b4a": [
+   "sword_iron"
+  ]
  },
  "drink": {
   "27a81c1d1043": [
@@ -7264,7 +7271,9 @@
   "43badc39eaa8": []
  },
  "fallen": {
-  "9ef7a7f312f0": [],
+  "9ef7a7f312f0": [
+   "sword_iron"
+  ],
   "a805fe4435e4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -7821,7 +7830,6 @@
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
-   "sword_iron",
    "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
@@ -8257,7 +8265,6 @@
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
-   "sword_iron",
    "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
@@ -8292,7 +8299,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "af84c8638649": []
+  "af84c8638649": [
+   "sword_iron"
+  ]
  },
  "gunready": {
   "21f1433630e6": [],
@@ -11708,7 +11717,9 @@
   "ab1365579849": []
  },
  "hurt": {
-  "980b5b2ee452": [],
+  "980b5b2ee452": [
+   "sword_iron"
+  ],
   "9af2daff6bd5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12184,7 +12195,6 @@
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
-   "sword_iron",
    "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
@@ -12941,7 +12951,9 @@
   ]
  },
  "idle": {
-  "87e1f6bba91c": [],
+  "87e1f6bba91c": [
+   "sword_iron"
+  ],
   "e81f46247c88": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -13415,7 +13427,6 @@
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
-   "sword_iron",
    "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
@@ -14718,7 +14729,6 @@
    "sword_ebony_l",
    "sword_elven",
    "sword_elven_l",
-   "sword_iron",
    "sword_iron_l",
    "sword_l",
    "sword_mithril",
@@ -14770,7 +14780,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d5223caf139a": []
+  "d5223caf139a": [
+   "sword_iron"
+  ]
  },
  "kneel": {
   "1ca64fe531f0": [
@@ -15649,7 +15661,6 @@
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
-   "sword_iron",
    "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
@@ -15684,10 +15695,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a6cc1b050d80": []
+  "a6cc1b050d80": [
+   "sword_iron"
+  ]
  },
  "parry": {
-  "2de141161334": [],
+  "2de141161334": [
+   "sword_iron"
+  ],
   "ced8e4b3d297": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16051,7 +16066,6 @@
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
-   "sword_iron",
    "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
@@ -20154,7 +20168,6 @@
    "sword_ebony_l",
    "sword_elven",
    "sword_elven_l",
-   "sword_iron",
    "sword_iron_l",
    "sword_l",
    "sword_mithril",
@@ -20206,7 +20219,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "4bc9bdd78e84": []
+  "4bc9bdd78e84": [
+   "sword_iron"
+  ]
  },
  "serve": {
   "e19ebd52c8f1": []
@@ -20662,7 +20677,9 @@
   "35d72cf3ec45": []
  },
  "slash": {
-  "0cbd10c22e0a": [],
+  "0cbd10c22e0a": [
+   "sword_iron"
+  ],
   "4486ad844a02": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21011,7 +21028,6 @@
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
-   "sword_iron",
    "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
@@ -21576,7 +21592,6 @@
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
-   "sword_iron",
    "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
@@ -21622,7 +21637,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c318dd7d1e8c": []
+  "c318dd7d1e8c": [
+   "sword_iron"
+  ]
  },
  "sweep": {
   "475507c2b3ca": [
@@ -21666,7 +21683,9 @@
   "f6c1057c71b3": []
  },
  "swing2h": {
-  "89df409f8c6f": [],
+  "89df409f8c6f": [
+   "sword_iron"
+  ],
   "b5b68534b7ec": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22030,7 +22049,6 @@
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
-   "sword_iron",
    "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
@@ -22078,7 +22096,9 @@
   ]
  },
  "thrust": {
-  "88277e6e9dec": [],
+  "88277e6e9dec": [
+   "sword_iron"
+  ],
   "f78fd1d6d011": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22448,7 +22468,6 @@
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
-   "sword_iron",
    "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
@@ -22496,7 +22515,9 @@
   ]
  },
  "twinguard": {
-  "6af05c73da28": [],
+  "6af05c73da28": [
+   "sword_iron"
+  ],
   "fe591c07ea2a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22851,7 +22872,6 @@
    "sword_ebony_l",
    "sword_elven",
    "sword_elven_l",
-   "sword_iron",
    "sword_iron_l",
    "sword_l",
    "sword_mithril",
@@ -22894,7 +22914,9 @@
   ]
  },
  "twinmarch": {
-  "45ef831691d3": [],
+  "45ef831691d3": [
+   "sword_iron"
+  ],
   "cc2846b302b9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -23249,7 +23271,6 @@
    "sword_ebony_l",
    "sword_elven",
    "sword_elven_l",
-   "sword_iron",
    "sword_iron_l",
    "sword_l",
    "sword_mithril",
@@ -23292,7 +23313,9 @@
   ]
  },
  "twinslash": {
-  "2b811a952727": [],
+  "2b811a952727": [
+   "sword_iron"
+  ],
   "7e0401a6f902": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -23647,7 +23670,6 @@
    "sword_ebony_l",
    "sword_elven",
    "sword_elven_l",
-   "sword_iron",
    "sword_iron_l",
    "sword_l",
    "sword_mithril",
@@ -24134,7 +24156,9 @@
   ]
  },
  "walk": {
-  "609d37c2adb9": [],
+  "609d37c2adb9": [
+   "sword_iron"
+  ],
   "d773c7222f5d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24608,7 +24632,6 @@
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
-   "sword_iron",
    "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
@@ -25362,7 +25385,9 @@
   ]
  },
  "warcry": {
-  "0ab63d1e110b": [],
+  "0ab63d1e110b": [
+   "sword_iron"
+  ],
   "39c1917ff8dc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25726,7 +25751,6 @@
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
-   "sword_iron",
    "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
