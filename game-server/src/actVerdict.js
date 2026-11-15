@@ -12,7 +12,7 @@ import { TextDecoder } from 'node:util';
 import { SERVER_FIELDS } from '../../src/net/realm/saveOwners.js';
 import { ACT_KINDS, BOOT_KIND, actValid, goldKind } from '../../src/net/realm/actKinds.js';
 import { STANDING_KIND } from '../../src/net/realm/actKinds.js';
-import { questStood, regardGiven } from '../../src/systems/guildActs.js';
+import { questStood, regardGiven, raidStood } from '../../src/systems/guildActs.js';
 import { regardMovesOf } from './questRegard.js';
 import { countGold } from '../../src/net/realm/homeChange.js';
 import { forgiveLoans, foldEmpireAccounts, callInEmpireDebt, settleOverdueLoan, calculateMaxBankLoan, hasLoan } from '../../src/systems/banking.js';
@@ -293,7 +293,9 @@ function stood(m, id, spellsByIndex) {
     // a success's regard to the questor, then what the script's line or the questline's ending names (questRegard.js)
     const won = m.a?.q !== undefined && questStood(entity, m.a.q);
     const given = regardGiven(entity, (dict) => regardMovesOf(m.a, dict));
-    if (!won && !given) return { status: 200, body: { ok: false, why: 'standing' }, k: STANDING_KIND, id, refused: true };
+    // and a raid's cleanse the relay's cell credited, in the region it names (raidRegard.js)
+    const raided = m.a?.rd !== undefined && raidStood(entity, m.a.rd);
+    if (!won && !given && !raided) return { status: 200, body: { ok: false, why: 'standing' }, k: STANDING_KIND, id, refused: true };
     return { status: 200, body: { ok: true, set: actSet(snapshotPlayer(entity, {}), ['factionRep']) }, k: STANDING_KIND, id };
   } catch (e) {
     return { status: 500, body: FAILED, k: STANDING_KIND, id, note: e?.name ?? 'Error' };

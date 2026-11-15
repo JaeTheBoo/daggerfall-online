@@ -104,7 +104,8 @@ export function questArrivals(book, arrivals) {
 /**
  * The home's save `text` with a quest's regard counted where the server holds the guilds: the judge moves it on the
  * save as `a` asks (game-server/src/questRegard.js: a success's to questor faction `q`, script `s`'s ending `o`, or
- * its line `r`), and the guilds' regard is kept from its answer (guildReps.js). Null where it moved nothing.
+ * its line `r`; or a raid's region `rd`, guildActs.js raidStood), and the guilds' regard is kept from its answer
+ * (guildReps.js). Null where it moved nothing.
  * @param {any} env @param {string} id @param {string} text @param {Record<string, unknown>} a
  */
 export async function questStanding(env, id, text, a) {

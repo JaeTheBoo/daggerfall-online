@@ -51,6 +51,7 @@ import {
 } from '../../src/net/realm/homeChange.js';
 import { VAULT_FALL_PATH, fallTotalsOf } from '../../server-account/src/fallSnap.js';
 import { seatRoomOk, cellSeatOk, seatFor, journeySeat, SEAT_ROOMS_MAX, SEAT_CELLS_MAX } from './homeSeats.js';
+import { raidRegionOfKey, RAIDS_KEPT } from './raidRegard.js';
 import { askJudge, actFrameOk, ActGate, judgeOn, actArgs } from './homeActs.js';
 import { askStock, stockAsksOf, stockSeatsOf, soldPiece } from './homeStock.js';
 import { roundsLaid } from './homeRounds.js';
@@ -558,6 +559,8 @@ export class Character {
     this.leftRooms = new Map();
     /** @type {any[]} a counter's pieces the stock judged stolen, waiting for the pack frame that carries them (homeTheft.js) */
     this.stolen = [];
+    /** @type {string[]} the raids whose cleanse the relay told and the judge gave, newest last (raidRegard.js) */
+    this.raided = [];
     /** Whether this home has logged a rise of wear yet: each is counted, the first is said. */
     this.wearSaid = false;
     /** @type {{ text: string | null, firm: string | null, mps: { foot: number, ride: number, jump?: number } | null, at: number, busy: boolean, wanted: number, firmAt: number, again?: boolean }} the character's own top speeds, the save and the sky they were read off, the last ask of the judge, the last time a room wanted them and the last read of the sky */
@@ -1842,6 +1845,10 @@ export class Character {
       if (!Number.isSafeInteger(m.i)) return json({ error: 'body' }, 400);
       return json(await this._fall(m.i));
     }
+    if (m?.t === 'raid') {
+      if (raidRegionOfKey(m.w) < 0) return json({ error: 'body' }, 400);
+      return json(await this._raided(m.w));
+    }
     if (m?.t !== 'letgo' || typeof m.player !== 'string') return json({ error: 'body' }, 400);
     return json(await this._letGo(m.player));
   }
@@ -2864,6 +2871,31 @@ export class Character {
     const r = await vaultAsk(this.env, VAULT_FALL_PATH, body);
     if (r.error) console.log(`wild: ${body.id} fall not filed: ${r.error}`);
     return r.error ? { ok: false, why: r.error } : { ok: true };
+  }
+
+  /**
+   * A raid's cleanse the relay's town cell credited this character with (raidRegard.js). Where the server holds the
+   * guilds the judge gives what GrantReputation gives on the save this home holds, once a raid; where the page holds
+   * them its own grant stands. @param {string} key the raid's key
+   */
+  _raided(key) {
+    return this._serial(async () => {
+      await this._ready();
+      const h = this.held;
+      if (!h || h.lent || h.dead || h.going || typeof h.save !== 'string') return { ok: false, why: 'held' };
+      if (!groupHeld('guilds')) return { ok: true, page: true };
+      if (this.raided.includes(key)) return { ok: true, again: true };
+      const stood = await questStanding(this.env, h.id, h.save, { rd: raidRegionOfKey(key) });
+      if (this.held !== h) return { ok: false, why: 'held' };
+      if (!stood) return { ok: false, why: 'regard' };
+      h.save = stood;
+      this.raided = [...this.raided, key].slice(-RAIDS_KEPT);
+      h.dirty = true;
+      h.due ??= Date.now() + HOME_FLUSH_LATER_MS;
+      await this._keepLight();
+      await this._arm();
+      return { ok: true };
+    });
   }
 
   /**

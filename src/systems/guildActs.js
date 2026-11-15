@@ -12,6 +12,8 @@ import { DIVINES } from './guild/guildFactions.js';
 import { ROLL_BOOK_RANK_MAX } from '../net/npcChapterLaw.js';
 import { dateFromClassicMinutes } from './gameDate.js';
 import { t } from './textManager.js';
+import { grantRaidReputation } from './raidingParties.js';
+import { raidLaneOfRegion } from '../net/raid/raidLaw.js';
 
 /** The game's faction book, which a judge sets from its files (judgePlaces.js). @type {any} */
 let factionDict = null;
@@ -77,6 +79,13 @@ export function regardGiven(entity, movesOf) {
   const moves = store ? movesOf(store.dict) : [];
   for (const [f, v, through] of moves) changeReputation(store, f, v, through);
   return moves.length > 0;
+}
+
+/** A raid's cleanse the relay's town cell credited the character with (server/src/raidRegard.js): what Daggerfall's
+ *  GrantReputation gives in region `region` (raidingParties.js), on the judge's faction book. Answers whether it did. */
+export function raidStood(/** @type {any} */ entity, /** @type {unknown} */ region) {
+  const store = factionDict && raidLaneOfRegion(region) >= 0 ? ensureFactionRep(entity, factionDict) : null;
+  return !!store && grantRaidReputation({ player: entity, store }, region) === true;
 }
 
 /** A donation's favour on the judge, the same roll the page reads (serviceActs.js donate): divine `v`'s regard may
