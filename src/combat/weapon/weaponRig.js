@@ -1428,7 +1428,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
     const { rect } = hand ? pistols.rect(playerWeapon.pistols, hand, art, canvas, handedFlip()) : gunFrameRect({   // PISTOL-PORT: the page's own rect
       canvasW: canvas.width, canvasH: canvas.height,
       anchor: art.anchor, union: art.unionBox, rig: _tlRig, kick: _tlKick, flip,
-      ...(art.pose ? { widthPct: art.pose.widthPct, raise: art.pose.raise, offset: art.pose.offset ?? 0 } : {}),
+      ...(art.pose ? { widthPct: art.pose.widthPct, raise: art.pose.raise, offset: art.pose.offset ?? 0, designScale: !!art.pose.designScale } : {}),
     });
     // FIELD-GUN17: the frame the muzzle is measured against, kept as
     // it is DRAWN - with the bob, the sway and the kick already in it.

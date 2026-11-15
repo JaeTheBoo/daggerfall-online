@@ -151,7 +151,7 @@ export function pistolReloadVoice(hands, machines, cooldownMs, play) {
 export function pistolHandRect(
   hands,
   h,
-  { canvasW, canvasH, anchor, union, widthPct, offset, raise, heightPx, flip = h === 'L' },
+  { canvasW, canvasH, anchor, union, widthPct, offset, raise, heightPx, flip = h === 'L', designScale = false },
 ) {
   const s = hands[h];
   const [, guardY] = guardOffset(s.guard, flip ? 'left' : 'right', { height: heightPx });
@@ -168,6 +168,7 @@ export function pistolHandRect(
       align: ALIGN.Right,
       offset,
       raise,
+      designScale,
     }),
     canvasW,
     canvasH,

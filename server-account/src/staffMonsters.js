@@ -1,6 +1,6 @@
 // @ts-check
 // ═══════════════════════════════════════════════════════════════════
-// STAFF-PANEL5-FEEDS (2026-10-22, design doc "DFO Staff Panel: design": Monster watch, Server load, Weak spots "Monster
+// STAFF-PANEL5-FEEDS (2026-10-22, design doc "Daggerfall Online Staff Panel: design": Monster watch, Server load, Weak spots "Monster
 // watch would flag honest dungeon hosts") - THE PANEL'S MONSTER WATCH, server wide, Admins alone.
 //
 // /v1/staff/monsters { from } - per player: the live monsters it owns outdoors, split regular, elite, boss and sea, and

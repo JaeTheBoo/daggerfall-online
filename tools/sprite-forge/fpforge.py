@@ -1,4 +1,4 @@
-"""DFO first-person forge: render a first-person weapon archive from the forge's own weapon, seen by the player's eye.
+"""Daggerfall Online first-person forge: render a first-person weapon archive from the forge's own weapon, seen by the player's eye.
 
     python -I tools/sprite-forge/fpforge.py --spec tools/sprite-forge/specs/WEAPON04.json --out <dir> [--records 0,6]
 
@@ -152,7 +152,10 @@ def room_of(spec, r):
     frames the widget's bob and inertia move, on a spec drawn on canvases of its own or grown; else none."""
     if not (spec.get('placed') or spec.get('grown')):
         return (0, 0, 0)
-    return ROOM if record_of(spec, r).get('state') == 'Idle' or spec['weapon'] == 'bow' else (0, 0, 0)
+    rec = record_of(spec, r)
+    if rec.get('room'):   # a record the game draws lower than forged needs as much more room above
+        return tuple(rec['room'])
+    return ROOM if rec.get('state') == 'Idle' or spec['weapon'] == 'bow' else (0, 0, 0)
 
 
 def aim(spec, r):

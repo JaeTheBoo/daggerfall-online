@@ -112,20 +112,20 @@ test('GUNFORGE7 the forge\'s art off, the guns are the owner\'s strips at the ow
   const ask = (...a) => { asked.push(a.join('_')); return null; };
   const off = keys();
   const rifle = await loadThunderlockArt(off.renderer, { ...io, ask, forge: false });
-  assert.deepEqual(rifle.pose, { widthPct: 0.44, raise: -11, offset: 0.085 });
+  assert.deepEqual(rifle.pose, { widthPct: 0.44, raise: -11, offset: 0.085, designScale: false }, 'the owner\'s strip keeps its own shape');
   assert.deepEqual(rifle.native, { w: 160, h: 98 });
   assert.equal(rifle.sprint, null);
   const pistol = await loadPistoletArt(off.renderer, { ...io, ask, forge: false });
-  assert.deepEqual([pistol.pose.raise, pistol.pose.offset], [PISTOLET_FEEL.raise, PISTOLET_FEEL.offset]);
+  assert.deepEqual([pistol.pose.raise, pistol.pose.offset, pistol.pose.designScale], [PISTOLET_FEEL.raise, PISTOLET_FEEL.offset, false]);
   assert.equal(pistol.sprint, null);
   assert.deepEqual(asked, [], 'the forge\'s layers never asked');
   const on = keys();
   const forged = await loadThunderlockArt(on.renderer, { ...io, ask, forge: true });
-  assert.deepEqual(forged.pose, { widthPct: FORGE_THUNDERLOCK_STRIP.cellW / 320, raise: -GUN_FEEL.kick, offset: 0 });
+  assert.deepEqual(forged.pose, { widthPct: FORGE_THUNDERLOCK_STRIP.cellW / 320, raise: -GUN_FEEL.kick, offset: 0, designScale: true }, 'the forge\'s strip laid on the 320 x 200 screen');
   assert.deepEqual(forged.native, { w: 200, h: 150 });
   assert.ok(forged.sprint?.record?.frames?.length, 'its carry at a run');
   const forgedPistol = await loadPistoletArt(on.renderer, { ...io, ask, forge: true });
-  assert.deepEqual([forgedPistol.pose.raise, forgedPistol.pose.offset], [PISTOLET_FORGE_POSE.raise, PISTOLET_FORGE_POSE.offset]);
+  assert.deepEqual([forgedPistol.pose.raise, forgedPistol.pose.offset, forgedPistol.pose.designScale], [PISTOLET_FORGE_POSE.raise, PISTOLET_FORGE_POSE.offset, true]);
   assert.ok(forgedPistol.sprint);
   assert.ok(asked.length > 0, 'the forge\'s layers asked first');
   // the forge's strip not in: the owner's, at the owner's place
@@ -168,4 +168,18 @@ test('GUNFORGE-SETS every set the fists wear holds the guns and the crossbow: it
     assert.ok(await forgeGunStrip('pistolet', FORGE_PISTOL_STRIP, { hand: set, ask }), `the Pistolet in ${set}'s gauntlets`);
   }
   assert.ok(existsSync(`${dir}${CROSSBOW_SPRINT.archive}_0-5_HandsThieves.png`), 'the crossbow\'s carry in the thieves\' gauntlets');
+});
+
+test('GUNFORGE12: the forge\'s gun and crossbow art is laid on the 320 x 200 screen as every first-person picture is, stretched with the screen; the owner\'s strips keep their own shape (mutants: the forge\'s art kept square; every strip stretched)', async () => {
+  const { placeSprite } = await import('../../../src/combat/gun/gunPlacement.js');
+  const { unionDrawRect } = await import('../../../src/combat/gun/gunSheet.js');
+  const at = { canvasW: 1280, canvasH: 720, frameW: 200, frameH: 150, widthPct: 200 / 320, align: 2 };
+  const forged = placeSprite({ ...at, designScale: true });
+  assert.deepEqual([forged.w, forged.h], [800, 540], 'a texel 4 wide and 3.6 tall at 1280 x 720, as the sword\'s');
+  assert.equal(forged.y, 720 - 540, 'its foot on the screen\'s');
+  const owner = placeSprite(at);
+  assert.deepEqual([owner.w, owner.h], [800, 600], 'the owner\'s strip square to its own pixels');
+  const anchor = { x: 10, y: 20, w: 200, h: 150 }, union = { x: 0, y: 0, w: 220, h: 170 };
+  assert.deepEqual(unionDrawRect({ x: 100, y: 200, w: 800, h: 540 }, anchor, union, true), { x: 60, y: 128, w: 880, h: 612 });
+  assert.deepEqual(unionDrawRect({ x: 100, y: 200, w: 800, h: 600 }, anchor, union), { x: 60, y: 120, w: 880, h: 680 });
 });

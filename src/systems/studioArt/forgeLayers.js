@@ -22,6 +22,7 @@ import { forgePlayingArchive, playingAnim, playingLayerOf, lookPlays, PLAYING_VI
 import { INSTRUMENT_KINDS } from '../instruments/instrumentIds.js';
 import { recolorHorse, horseLookOfCode, HORSE_MOUNTS } from '../horse/horseCoats.js';   // a rider's horse in its coat
 import { lookTexelsOf, dyeHorsePixel, dissolves } from '../horse/horseTexelDye.js';   // ...dyed on the 3D horse's texels
+import { mirroredLook } from './forgeMirror.js';
 
 /** Where the layers lie under the studio: `forge/layers/<body>/<layer>_<anim>.png` and its depth, `..._z.png`. */
 export const LAYER_DIR = 'forge/layers';
@@ -171,12 +172,13 @@ export function layerCellOf(looks, body, layer, anim) {
 }
 
 /** The look a record is drawn in: a record of the weapon worn (`worn: 'sheath'`, forgePersonLook.js) wears what its look
- *  wears with every weapon put away, nothing in either fist; any other record the look itself.
- *  @param {any} look @param {{ worn?: string }} rec */
-export function lookAs(look, rec) {
-  if (rec?.worn !== 'sheath' || !look.sheath) return look;
-  return { ...look, gear: look.sheath.gear, dyes: look.sheath.dyes, weapon: null, off: undefined, bow: undefined,
-    staff: undefined, gun: undefined, shield: undefined };
+ *  wears with every weapon put away, nothing in either fist; any other record the look itself. A mirrored view's twin
+ *  (`mirror`, forgeMirror.js) wears each hip piece at the other hip, so the mirror lays it back at its own.
+ *  @param {any} look @param {{ worn?: string, mirror?: boolean, anim?: string }} rec */
+export function lookAs(look, rec, looks = LOOKS) {
+  const worn = rec?.worn !== 'sheath' || !look.sheath ? look : { ...look, gear: look.sheath.gear, dyes: look.sheath.dyes,
+    weapon: null, off: undefined, bow: undefined, staff: undefined, gun: undefined, shield: undefined };
+  return rec?.mirror ? mirroredLook(worn, /** @type {string} */ (rec.anim), looks) ?? worn : worn;
 }
 
 /** A person's own record drawn on a class record's canvas (forgePersonLook.js: the weapon worn in the idle, the walk

@@ -121,7 +121,7 @@ export function mountTestGround(params, deps) {
       deps.setMount(on ? TRANSPORT_MODES.Horse : TRANSPORT_MODES.Foot);
       return !!player.riding === on;
     },
-    /** The DFO Online art on or off: the forge's switch. */
+    /** The Daggerfall Online art on or off: the forge's switch. */
     art(/** @type {boolean} */ on) {
       setPref('forgeArt', on);
     },

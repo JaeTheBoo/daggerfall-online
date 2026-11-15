@@ -2,7 +2,7 @@
 // STOREFRONT: A MOUNT LOOK TRIED ON - the forge's horse from the side in the look, its own pieces and materials
 // (systems/horse/horsePortrait.js, the composer the rider's horse is drawn by), on a canvas of its own with the look's
 // beat drawn over it: embers and smoke, light wisping off a ghost, sun motes, sparks and steam. Before the studio's
-// strips are up, the cart's horse's side view (systems/horse/horseArt.js) dyed on the picture stands in. With the DFO
+// strips are up, the cart's horse's side view (systems/horse/horseArt.js) dyed on the picture stands in. With the Daggerfall
 // Online art switch off, or neither of the forge's pictures there, Horse Cart and Cargo's own side view is dyed, as the
 // world draws that horse. For the profile's Mount slot and the shop's panels. Still for less motion. Not a DFU member.
 import { recolorHorse, withMountLook } from '../systems/horse/horseCoats.js';
@@ -32,7 +32,7 @@ let _art = null;
 const ownArt = () => (_art ??= ownHorsePicture(MOUNT_PREVIEW_FILE).catch(() => { _art = null; return null; }));
 /** The forge's horse in a look (horsePortrait.js), read when first asked; none before the studio is up. */
 const forgedArt = (/** @type {number} */ code) => import('../systems/horse/horsePortrait.js').then((portrait) => portrait.forgeHorsePicture(code)).catch(() => null);
-/** Whether the DFO Online art switch is on, read when a look is set: off, neither of the forge's pictures is asked. */
+/** Whether the Daggerfall Online art switch is on, read when a look is set: off, neither of the forge's pictures is asked. */
 const forgeSwitch = () => import('../systems/studioArt/studioArt.js').then((studio) => studio.forgeArtOn(), () => false);
 
 const fileUrl = (/** @type {string} */ file) => new URL(`../../vendor/horse-cart-and-cargo/Textures/${file}`, import.meta.url).href;
@@ -63,7 +63,7 @@ function modArt() {
  * @param {Document} doc @param {{ coat?: number, reduced?: boolean | (() => boolean), picture?: () => Promise<any>, forged?: (code: number) => Promise<any>, modPicture?: () => Promise<any>, forgeOn?: () => boolean | Promise<boolean> }} [o]
  * `coat` the horse's own look's code under it; `reduced` less motion - read each frame, or fixed; `picture` the side
  * view's loader (top row first, as horseArt.js builds it); `forged` the forge's horse in a look (horsePortrait.js), tried
- * first; `modPicture` Horse Cart and Cargo's side view, tried last; `forgeOn` the DFO Online art switch
+ * first; `modPicture` Horse Cart and Cargo's side view, tried last; `forgeOn` the Daggerfall Online art switch
  */
 export function mountPreview(doc, { coat = 0, reduced = () => prefersReducedMotion(), picture = ownArt, forged = forgedArt, modPicture = modArt, forgeOn = forgeSwitch } = {}) {
   // AUDIT-STOREFRONT II (lane C 6): less motion read as each frame is drawn (render/effectStage.js's way), so a player

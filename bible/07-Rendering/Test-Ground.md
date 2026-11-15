@@ -10,7 +10,7 @@ controls and code. A panel dresses you and stands figures round you, each loopin
 **The place.** `main.js` hands a `?testground` link to the location host, its place filled in by
 `src/scenes/testGround/testGroundCourse.js` `testGroundPlace`: the link's `region` and `loc`, else the Jhim Sei
 Shrine's one block in the Daggerfall region. `view=third` opens it in third person. `art=on` or `art=off` sets the
-DFO Online art switch, the player's own pref, and leaves it so. The ground, the sky, the light and the season are the
+Daggerfall Online art switch, the player's own pref, and leaves it so. The ground, the sky, the light and the season are the
 place's own.
 
 **A quiet screen.** While the test ground stands, it turns three of the game's own switches off: survival (its cold,
@@ -71,5 +71,5 @@ slash, a forged foe's thrust and the crossbow's first-person sprint. Where it me
 
 ## Departures
 
-Daggerfall Unity has no test ground and draws no player in the world; this is DFO Online's own. The course is the
+Daggerfall Unity has no test ground and draws no player in the world; this is Daggerfall Online's own. The course is the
 port's own geometry in Daggerfall's texture.

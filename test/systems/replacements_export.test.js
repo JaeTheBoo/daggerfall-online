@@ -59,7 +59,7 @@ test('replacements export: each kept file is named as Import reads it, in Dagger
     'Textures/Img/BODY00I0.IMG.png', 'Textures/Img/ICON00I0.IMG_5.png', 'Port/held-map.png', 'Files/TEST00I0.CIF',
   ]);
   assert.equal(exportEntryName({ kind: 'other' }), null);
-  assert.equal(exportZipName(new Date(2026, 10, 2)), 'dfo-replacements-2026-11-02.zip');
+  assert.equal(exportZipName(new Date(2026, 10, 2)), 'daggerfall-online-replacements-2026-11-02.zip');
 });
 
 test('replacements export: a zip Export writes, Import keeps whole - every picture and file, byte for byte, each CRC true', async () => {
@@ -149,9 +149,9 @@ function linkDocument(log) {
 
 test('replacements export: the system\'s save dialog asked where, the file written whole there or not at all', async () => {
   const log = [];
-  const target = await askSaveTarget('dfo-replacements.zip', { description: 'Zip file' }, dialogWindow(log));
+  const target = await askSaveTarget('daggerfall-online-replacements.zip', { description: 'Zip file' }, dialogWindow(log));
   assert.equal(target.name, 'chosen.zip', 'the name the player chose');
-  assert.deepEqual(log[0], ['ask', { suggestedName: 'dfo-replacements.zip', types: [{ description: 'Zip file', accept: { 'application/zip': ['.zip'] } }] }]);
+  assert.deepEqual(log[0], ['ask', { suggestedName: 'daggerfall-online-replacements.zip', types: [{ description: 'Zip file', accept: { 'application/zip': ['.zip'] } }] }]);
   await target.write(new Blob(['zip']));
   assert.deepEqual(log.slice(1), [['write', 3], ['close']]);
 
@@ -165,13 +165,13 @@ test('replacements export: the system\'s save dialog asked where, the file writt
 
 test('replacements export: where the browser has no save dialog, or will not show it, the file is downloaded', async () => {
   const refused = [];
-  const target = await askSaveTarget('dfo-replacements.zip', {}, dialogWindow(refused, { fail: 'SecurityError' }));
-  assert.equal(target.name, 'dfo-replacements.zip');
+  const target = await askSaveTarget('daggerfall-online-replacements.zip', {}, dialogWindow(refused, { fail: 'SecurityError' }));
+  assert.equal(target.name, 'daggerfall-online-replacements.zip');
   await target.write(new Blob(['zip']));
-  assert.deepEqual(refused.at(-1), ['download', 'dfo-replacements.zip', true]);
+  assert.deepEqual(refused.at(-1), ['download', 'daggerfall-online-replacements.zip', true]);
 
   const none = [];
-  const plain = await askSaveTarget('dfo-replacements.zip', {}, { document: linkDocument(none) });
+  const plain = await askSaveTarget('daggerfall-online-replacements.zip', {}, { document: linkDocument(none) });
   await plain.write(new Blob(['zip']));
-  assert.deepEqual(none, [['download', 'dfo-replacements.zip', true]]);
+  assert.deepEqual(none, [['download', 'daggerfall-online-replacements.zip', true]]);
 });

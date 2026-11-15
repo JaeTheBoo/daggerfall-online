@@ -18,7 +18,7 @@ is tuned in the pistol lab (`Pistol-Lab.md`), which runs the same code.
   (`public/art/pistol-frames.png`, 88 x 113 a frame), placed by `PISTOLET_FEEL` (`src/combat/gun/gunFeel.js`), raised
   -60. A player's own strip (the Replacements pane) is cut and placed the same way. A Pistolet takes the room's light.
   Each frame's forearm is carried past its canvas along the arm's lean so the sprite never shows an unfilled edge.
-- **The forge's frames**, drawn only with the DFO Online art on and no strip of the player's (`specs/PISTOLET.json`):
+- **The forge's frames**, drawn only with the Daggerfall Online art on and no strip of the player's (`specs/PISTOLET.json`):
   the gun in the right hand, high on the grip, its barrel forward to the crosshair, cut from the bottom right of the
   320 x 200 screen, 200 x 150 (`FORGE_PISTOL_STRIP`). The hand wears the gauntlets worn, as the Thunderlock's do
   (`src/combat/gun/gunForge.js`); without the studio's layers the forge's bare-glove strip stands

@@ -142,9 +142,9 @@ export function dressedWhole(look, listed, looks = LOOKS) {
   if (look.race && drawn[`body_${look.race}`] && !forgeLookAnims(look).every((anim) => has(`body_${look.race}`, anim))) return false;
   const seen = new Set();
   return [...look.records, ...look.own].every((rec) => {
-    const stacked = lookAs(look, rec), anim = rec.anim;
-    if (seen.has(`${anim}|${rec.worn ?? ''}`)) return true;
-    seen.add(`${anim}|${rec.worn ?? ''}`);
+    const stacked = lookAs(look, rec, looks), anim = rec.anim, at = `${anim}|${rec.worn ?? ''}|${rec.mirror ? 'mirror' : ''}`;
+    if (seen.has(at)) return true;
+    seen.add(at);
     const beast = beastOf(stacked, anim, looks);
     // a beast's own face where the index draws one; else none, never a man's (layersOf)
     const own = (/** @type {string} */ layer) => (beast && beast.face(layer) !== layer && !drawn[beast.face(layer)]) || has(beast ? beast.face(layer) : layer, anim);
@@ -262,7 +262,7 @@ function dressedEntries(/** @type {any} */ look, /** @type {number} */ archive, 
     }
   });
   look.own.forEach((/** @type {any} */ rec, /** @type {number} */ record) => {
-    const stacked = lookAs(look, rec), batch = `${rec.anim}${rec.worn ? `:${rec.worn}` : ''}`;
+    const stacked = lookAs(look, rec, looks), batch = `${rec.anim}${rec.worn ? `:${rec.worn}` : ''}${rec.mirror ? ':mirror' : ''}`;
     // a move on a class record's canvas (a person's weapon worn) stands as that record does; any other on its own cell
     const onRecord = ownOnRecord(look, rec, looks);
     const { cell, root } = onRecord ? { cell: null, root: null } : lookCell(stacked, rec.anim, looks);

@@ -188,7 +188,8 @@ test('BM8: before the render lands no look changes; after, a person\'s look gain
     assert.ok(personMove(after, anim, 2, true) >= 0, `${anim} worn`);
     assert.equal(personMove(after, anim, 2, false) >= 0, bodyMoveHeld(anim), `${anim} held`);
   }
-  assert.deepEqual(after.own.slice(0, before.own.length).map((rec) => rec.anim), before.own.map((rec) => rec.anim), 'the moves last: every other record keeps its place');
+  const plain = (look) => look.own.filter((rec) => !rec.mirror);   // a mirrored view's twins follow them all (forgeMirror.js)
+  assert.deepEqual(plain(after).slice(0, plain(before).length).map((rec) => rec.anim), plain(before).map((rec) => rec.anim), 'the moves last: every other record keeps its place');
   const half = landed({ [after.weapon]: ['crouch_walk'] });
   const cut = personDressLook(488, kit, { looks: half, listed: new Set(forgeLayerPaths(half)) });
   assert.equal(personMove(cut, 'crouch_walk', 0, false), -1, 'its sword undrawn walking crouched: not held');

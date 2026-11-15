@@ -549,6 +549,13 @@ hand, for my sprite and for the others' (`dressLead`), from what the wire sends:
 last, between blows too (`ah`, the rig's `pairLast`), the right before its first blow; else the hand H leads with
 (`lh`). A bare fist holds nothing and jabs (`thrust`).
 
+The forge draws five views, and the game mirrors three of them for the other side, so a mirrored picture shows a
+left-handed body. A person's worn records seen from a mirrored view are drawn from a twin record of their own
+(`src/systems/studioArt/forgeMirror.js`). The twin wears each hip piece at the other hip (a sword's, a dagger's or a
+Pistolet's `_l`), so the mirror lays it back at its own hip. A record with anything in hand, a torch, or a piece with
+no twin (the quiver, a weapon on the back) keeps the plain mirror. The dress never takes Beholder's Mirror string
+after a swing (`eotbSprite.js` `spriteFor`): that flip turns the mod's own art alone.
+
 A one-handed blade with a shield plays the guard, the march and the slash, and blocks when struck. A one-handed blade
 or a mace alone cuts with the same slash, the free fist up; a claymore or a dai-katana keeps the class's two-handed
 swing (`ONE_HAND_MOVES`). Two blades held as a pair play the twin
@@ -1663,7 +1670,7 @@ It is drawn at the billboard's own scale, 40 pixels a metre, so it stands as big
 length stands on each picture's middle column, and the lowest hoof of a view's frames two rows over the foot. Its
 coat takes the riders' horse's grade; its mane and tail take the riding bay's black (`specs/RIDE-grade.json`), so a
 mount look finds its points. Seen whole, the saddle's leather is matte. Each picture carries its tack's mask in a
-`taCk` chunk, and the coat dye spares it (`src/systems/horse/horseArt.js` `horseDyeOptions`). With the DFO Online art
+`taCk` chunk, and the coat dye spares it (`src/systems/horse/horseArt.js` `horseDyeOptions`). With the Daggerfall Online art
 switch off, or a standing view missing, the game draws the mod's own 45 pictures instead
 (`06-Systems/Horse-Cart-And-Cargo.md`).
 
@@ -1671,7 +1678,7 @@ switch off, or a standing view missing, the game draws the mod's own 45 pictures
 
 The item forge renders pictures of things the game draws in place of a picture painted in code: the dropped torch, the
 quiver and the gathering's debris. The cart's horse and the torch and lantern hands are the forge's too, by their own
-scripts (`carthorse.py`, `fplantern.py`). The quiver's render is worn only with the DFO Online art switch on; off, or
+scripts (`carthorse.py`, `fplantern.py`). The quiver's render is worn only with the Daggerfall Online art switch on; off, or
 while the render will not load, its tube is painted in code with the Arrow's own picture standing in it
 (`src/player/eyeOfTheBeholder/eotbQuiver.js`).
 
@@ -2038,6 +2045,8 @@ and place and nothing it holds is cut. Every size the game reads for play stays 
   first sight of the player and its idle call for.
 - A body seen from one of the three mirrored sides falls as the nearest view draws it, unmirrored: the corpse's
   billboard has no flip.
+- From the three mirrored sides a weapon, a shield or a torch in hand shows in the other fist: the forge draws no
+  views past the back. A foe's and a townsperson's worn pieces have no twins.
 - The keyed poses are typed by hand. `mocap.py` carries a captured walk, chop or sword cut onto the body, but no
   key is seeded from a capture yet.
 - The body has no cloth folds, and no sculpted detail finer than its muscles' blocks: what is finer is painted.

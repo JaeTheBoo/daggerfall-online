@@ -1,10 +1,10 @@
 // GRIM1 (2026-10-09, Discord: CLEM - "Grimoir UI is almost amazing ... the map leaves something to be desired at least
 // in function, i love the artwork. Sadly GrimUI doesn't allow me pick up tents. sounds are missing ... No Hotbar ... the
 // lack of customizability is disappointing ... I want some of the features of enhanced+ just not the overall look of
-// it"; Skibbster - "More support for grimoire and classic UI in general"; Dudey - "Create a DFO Grimoir UI. Keep the
+// it"; Skibbster - "More support for grimoire and classic UI in general"; Dudey - "Create a Daggerfall Online Grimoir UI. Keep the
 // style and soul of Grimoir UI and make it offer everything enhanced plus has (means supports every window and ui
 // ingame) ... healthbar/mana/stamina etc all have to stay true to grimoir ui ... if it looks anything like enhanced plus
-// ppl will hate it") - THE DFO GRIMOIRE DRESS.
+// ppl will hate it") - THE Daggerfall Online GRIMOIRE DRESS.
 //
 // WHAT IT IS. A third look on the UI Overhaul card beside Classic, Enhanced Plus and GrimoireUI: the ENHANCED skin -
 // so every window, every HUD piece and every feature the enhanced skin carries (the hotbar, the camps and their tents,
@@ -41,7 +41,7 @@ export const GRIMOIRE_DRESS = 'grimoire';
 export const G = ':root[data-plus-dress="grimoire"]';
 /** DIAL-PACK: the Tab dial's doors in Daggerfall's own art unless the card's row keeps the pack's paintings. */
 const DIAL_CLASSIC = `${G}:not([data-grim-dial="pack"])`;
-export const GRIMOIRE_FAMILY = 'DFO Alagard';
+export const GRIMOIRE_FAMILY = 'Daggerfall Online Alagard';
 export const GRIMOIRE_STACK = `'${GRIMOIRE_FAMILY}', 'Alagard', Georgia, serif`;
 
 /** The dress in effect: 'grimoire' or 'none' - the URL's `?dress=` for this page load (SKIN-CARRY's law: the card
@@ -51,7 +51,7 @@ export const plusDress = (search) => {
   const id = url === GRIMOIRE_DRESS || url === 'none' ? url : getPref('plusDress');
   return id === GRIMOIRE_DRESS ? GRIMOIRE_DRESS : 'none';
 };
-/** The DFO Grimoire card's own choices - the page the windows are written on and what the front door stands on. */
+/** The Daggerfall Online Grimoire card's own choices - the page the windows are written on and what the front door stands on. */
 export const GRIMOIRE_PAGES = Object.freeze({ cream: 'Cream page', scroll: 'Tan scroll' });
 export const GRIMOIRE_BACKDROPS = Object.freeze({ desk: 'The desk', map: 'The map' });
 /** The vitals: the pack's three vials standing in the corner as Daggerfall stands its bars, or lying in a row under
@@ -60,7 +60,7 @@ export const GRIMOIRE_VITALS = Object.freeze({ upright: 'Upright vials', row: 'V
 /** GRIM3 (a player: "Any chance you could work it in a way that it can (optionallly) rettain the look of the original
  *  GrimoireUI spellbook?"): the spellbook as the dress's book (the desk's painted book, like every other) or as
  *  GrimoireUI's own spellbook picture (SPBK00I0), every press of the enhanced book written on it. */
-export const GRIMOIRE_SPELLBOOKS = Object.freeze({ book: 'DFO book', pack: 'GrimoireUI\'s own' });
+export const GRIMOIRE_SPELLBOOKS = Object.freeze({ book: 'Daggerfall Online book', pack: 'GrimoireUI\'s own' });
 /** DIAL-PACK (2026-10-12, Mac: "add the old Tab selector as optional to the overhaul option"): the Tab dial's doors in
  *  Daggerfall's own art (the face and the HUD bar's icons - ui/dialClassicArt.js, the default) or the pack's paintings
  *  (GRIM4's helm, book, chest and map). */
@@ -843,7 +843,7 @@ export const SMALL_WINDOWS = Object.freeze(['.px-about', '.px-profile', '.px-sup
 export function kitCss() {
   const fb = FRAME_ART.band;
   return `
-/* ── GRIM1: THE DFO GRIMOIRE KIT (ui/grimoireDress.js) ── */
+/* ── GRIM1: THE Daggerfall Online GRIMOIRE KIT (ui/grimoireDress.js) ── */
 /* GRIM3: every picture is drawn pixel for pixel on the one grid - never smoothed (a photo, a video, the world and the
    paper doll's canvas stay as they are drawn) */
 ${G} *:not(img, video, canvas, iframe), ${G} *::before, ${G} *::after { image-rendering: pixelated; }
@@ -2377,8 +2377,8 @@ export const snapCss = (css) => css.replace(/font-size:\s*([\d.]+)px/g, (m, n) =
 export const GRIMOIRE_KIT_CSS = grimoireKitCss();
 
 // ── WEARING IT ───────────────────────────────────────────────────────────────────────────────────────────────────────
-export const GRIM_KIT_ID = 'dfo-grimoire-kit';
-export const GRIM_INK_ID = 'dfo-grimoire-ink';
+export const GRIM_KIT_ID = 'daggerfall-online-grimoire-kit';
+export const GRIM_INK_ID = 'daggerfall-online-grimoire-ink';
 /** A sheet's text as the ink should read it: the kit's own rules (enhancedFrame.js FRAME_CSS) are the dress's to
  *  repaint outright, so they are left out - the ink re-says only what each screen wrote for itself. */
 const readable = (style) => {

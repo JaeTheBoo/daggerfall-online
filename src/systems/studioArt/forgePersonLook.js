@@ -19,6 +19,7 @@ import { forgeBowLayerOf } from './forgeBows.js';
 import { forgeCrossbowLayerOf } from './forgeCrossbows.js';
 import { forgeStaffLayerOf } from './forgeStaffs.js';
 import { bodyMoveEntries } from './forgeBodyMoves.js';
+import { withMirrorTwins } from './forgeMirror.js';
 
 /** The views a move is drawn from, front to back. */
 const VIEWS = 5;
@@ -133,11 +134,11 @@ export function personDressLook(base, slots, { race = null, face = null, paired 
       return viewsOf(anim, framesOf(look, anim, looks), { worn: 'sheath' });
     }) });
     if (coat) out.coat = coat;
-    return out;
+    return twinned(out, looks);
   }
   if (seated) {   // on a bench wagon's bench, both fists on the reins: the weapon worn, and only the bench's moves
-    return Object.assign(out, { seated: true, records: [], own: Object.values(DRIVE_MOVES).flatMap((anim) =>
-      viewsOf(anim, framesOf(look, anim, looks), { worn: 'sheath' })) });
+    return twinned(Object.assign(out, { seated: true, records: [], own: Object.values(DRIVE_MOVES).flatMap((anim) =>
+      viewsOf(anim, framesOf(look, anim, looks), { worn: 'sheath' })) }), looks);
   }
   const bare = !look.gun && !look.bow && !look.staff && !heldWeaponLayer(right, drawn) && !forgeBowLayerOf(right) &&
     !forgeCrossbowLayerOf(right) && !forgeStaffLayerOf(right);
@@ -198,11 +199,14 @@ export function personDressLook(base, slots, { race = null, face = null, paired 
   for (const anim of ['death', 'fallen']) extra.push(...viewsOf(anim, framesOf(look, anim, looks), { worn: 'sheath' }));
   if (out.shield) extra.push(...viewsOf('block', framesOf(look, 'block', looks)));
   out.own = [...out.own, ...extra, ...bodyMoveEntries(out, listed, looks)];   // the body's moves last: the others keep their records
-  return out;
+  return twinned(out, looks);
 }
+
+/** A person's look with its mirrored views' twins (forgeMirror.js), each drawn in its record's look. */
+const twinned = (/** @type {any} */ look, /** @type {any} */ looks) => withMirrorTwins(look, (person, rec) => lookAs(person, rec, looks), looks);
 
 /** The record of a person's own move (`anim`, seen from `view`, worn or not) in its look's own archive, or -1: a record
  *  played as another move (`as`: a torch carried at rest for the idle) answers for that move. */
 export function personMove(/** @type {any} */ look, /** @type {string} */ anim, /** @type {number} */ view, worn = false) {
-  return look?.own?.findIndex((/** @type {any} */ rec) => (rec.as ?? rec.anim) === anim && rec.view === view && !!rec.worn === worn) ?? -1;
+  return look?.own?.findIndex((/** @type {any} */ rec) => (rec.as ?? rec.anim) === anim && rec.view === view && !!rec.worn === worn && !rec.mirror) ?? -1;
 }

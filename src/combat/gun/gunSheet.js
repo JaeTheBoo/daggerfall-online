@@ -153,12 +153,13 @@ export function unionBox(boxes) {
  * re-exports it; the four rounds of "it still isn't the proto" are
  * what a second copy costs.
  */
-export function unionDrawRect(anchorRect, anchor, union) {
+export function unionDrawRect(anchorRect, anchor, union, designScale = false) {
   const scale = anchorRect.w / anchor.w;
+  const scaleY = designScale ? anchorRect.h / anchor.h : scale; // the forge's art: stretched with the screen (placeSprite)
   return {
     x: anchorRect.x - (anchor.x - union.x) * scale,
-    y: anchorRect.y - (anchor.y - union.y) * scale,
+    y: anchorRect.y - (anchor.y - union.y) * scaleY,
     w: union.w * scale,
-    h: union.h * scale,
+    h: union.h * scaleY,
   };
 }

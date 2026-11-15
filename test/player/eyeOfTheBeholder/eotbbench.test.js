@@ -19,6 +19,7 @@ import { noteBenchTeam } from '../../../src/systems/horse/benchView.js';
 import { forgeDriver, noteForgeDriver } from '../../../src/systems/horse/benchDriver.js';
 import { dressedLookOf, _resetDressed } from '../../../src/systems/studioArt/forgeDressed.js';
 import { personMove } from '../../../src/systems/studioArt/forgePersonLook.js';
+import { mirrorTwinOf } from '../../../src/systems/studioArt/forgeMirror.js';
 import { createDressing } from '../../../src/systems/studioArt/forgePeople.js';
 import { MOBILE_TYPES } from '../../../src/characters/mobile/mobileTypes.js';
 import { EQUIP_SLOTS } from '../../../src/systems/equip.js';
@@ -91,7 +92,7 @@ test('BENCHSPRITE3: the seated look draws the bench\'s tables alone, the rolling
     }
     const stopped = spriteFor('Idle', 1, 0, { ...worn, ...benchDressFields({ archive: seated, base: 488 }, { moving: false }, 0) });
     assert.equal(animOf(stopped), 'benchidle');
-    assert.equal(stopped.record, personMove(look, 'benchidle', stopped.view, true), 'its view');
+    assert.equal(stopped.record, mirrorTwinOf(look, personMove(look, 'benchidle', stopped.view, true)), 'its view, a mirrored one from its twin');
     // off the bench, the seated look composed beside: the standing look's own idle, as before
     assert.deepEqual(spriteFor('Idle', 1, 0, { ...worn, dressedBench: seated, dressedBenchBase: 488 }), spriteFor('Idle', 1, 0, worn));
     assert.equal(animOf(spriteFor('Idle', 1, 0, worn)), 'idle');

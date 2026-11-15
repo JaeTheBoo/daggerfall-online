@@ -28,9 +28,12 @@ export function placeSprite({
   offset = 0,
   flip = false,
   offsetHeight = 0,
+  designScale = false,
 }) {
   const w = canvasW * widthPct;
-  const h = w * (frameH / frameW);
+  // the forge's art is laid on the 320 x 200 screen as every other first-person picture is, a texel stretched with the
+  // screen's shape; any other keeps its own shape
+  const h = w * (frameH / frameW) * (designScale ? (canvasH * 320) / (canvasW * 200) : 1);
   const a = flip && align === ALIGN.Right ? ALIGN.Left : align;
   let x;
   if (a === ALIGN.Left) x = canvasW * offset;

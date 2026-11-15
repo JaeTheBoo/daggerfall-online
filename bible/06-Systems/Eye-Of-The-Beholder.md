@@ -38,7 +38,7 @@ views. A blow or a cast turns it to the camera while it plays, so it strikes whe
 `Graphics.TurnToView` at Only When Animating (`src/systems/modSettings.js`); the pane keeps all four options.
 
 **The cart and the lantern.** The mod's wagon follows the player (`eotbWagon.js`). A lit lantern can hang at the
-sprite's right hip, from Handheld Torches' own Lanterns at Waist setting (`eotbLantern.js`). With the DFO Online art
+sprite's right hip, from Handheld Torches' own Lanterns at Waist setting (`eotbLantern.js`). With the Daggerfall Online art
 switch on, its picture is the forge's sheet: the cell for the view and for how far it swings toward or away from the
 eye (`07-Rendering/First-Person-Forge.md`), turned by its sideways swing. The sheet shows from the front, round the
 right side and from behind (`lanternView`, views 0 to 4); from the left the body hides it. With the switch off, or

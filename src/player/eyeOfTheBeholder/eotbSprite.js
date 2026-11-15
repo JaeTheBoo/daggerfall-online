@@ -136,14 +136,14 @@ export function spriteSize(w, h, state, xmlScale = 1) {
  *
  * `mirror` is answered rather than applied because a flipped sprite is
  * a DIFFERENT upload - the renderer's billboard batch has no flip - so
- * the caller uploads the mirrored pixels under their own key. Making
- * that explicit here is what stops a later reader assuming the draw
- * handles it. `flip` is `UpdateBillboard`'s own second flip - the
- * Mirror string's (IL_49b5) and the first-person rider's (IL_4b56) -
- * laid OVER the wheel's: two flips cancel, and the cache key follows
- * the pixels, not the state.
+ * the caller uploads the mirrored pixels under their own key. `flip` is
+ * `UpdateBillboard`'s own second flip - the Mirror string's (IL_49b5)
+ * and the first-person rider's (IL_4b56) - laid OVER the wheel's: two
+ * flips cancel, and the cache key follows the pixels, not the state.
+ * `stringFlip` is the Mirror string's part of `flip`: no mod moves the
+ * forge's dress, so it takes none.
  */
-export function spriteFor(table, orientation, frame, look = {}, { flip = false } = {}) {
+export function spriteFor(table, orientation, frame, look = {}, { flip = false, stringFlip = false } = {}) {
   const st = stateFor(table, orientation);
   if (!st) return null;
   const mirror = st.mirror !== !!flip;
@@ -158,7 +158,7 @@ export function spriteFor(table, orientation, frame, look = {}, { flip = false }
   const own = undressedSprite(table, st, frame, look, mirror);
   if (dressedAs == null || table.endsWith('Lycan') || (!wearsMountLook(own.horse) && hasPlayerReplacement(own.archive, own.record, own.frame))) return own;
   const base = ride ? look.dressedRideBase : bench ? look.dressedBenchBase : look.dressedBase;
-  const dressed = dressedSprite(bench ? look.dressBench : table, st.record - STATE_TABLES[table].base, frame, bench ? 1 : frameCount(table), dressedAs, base, mirror,
+  const dressed = dressedSprite(bench ? look.dressBench : table, st.record - STATE_TABLES[table].base, frame, bench ? 1 : frameCount(table), dressedAs, base, mirror !== !!stringFlip,
     { sheathed: !!look.dressSheathed, dead: !!look.dressDead, deadFor: look.dressDeadFor ?? null, reload: look.dressReload ?? null,
       move: look.dressMove ?? null, moveAt: look.dressMoveAt ?? null, cast: look.dressCast ?? null, benchAt: look.dressBenchAt ?? null });
   return dressed ?? own;

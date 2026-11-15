@@ -1,6 +1,6 @@
 // @ts-check
 // ═══════════════════════════════════════════════════════════════════
-// STAFF-PANEL5-HIDDEN (2026-10-22; design doc "DFO Staff Panel: design", Invisible follow, Flat map's
+// STAFF-PANEL5-HIDDEN (2026-10-22; design doc "Daggerfall Online Staff Panel: design", Invisible follow, Flat map's
 // Hide me, and Weak spots "Invisible follow and the in-game view") - A STAFF MEMBER HIDDEN FROM EVERY PLAYER.
 //
 // NOT THE GAME'S INVISIBILITY. That one (INVIS-NET, INVIS-LOOK, src/net/remotePlayers.js) still sends the player's position

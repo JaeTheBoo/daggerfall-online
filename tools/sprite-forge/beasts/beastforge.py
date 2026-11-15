@@ -1,4 +1,4 @@
-"""DFO Beast Forge: render a creature's sprite archive from the forge's own 3D beast.
+"""Daggerfall Online Beast Forge: render a creature's sprite archive from the forge's own 3D beast.
 
     python -I tools/sprite-forge/beasts/beastforge.py --spec tools/sprite-forge/beasts/specs/255.json --out <dir>
 

@@ -19,7 +19,7 @@ timing are the mod's: `horse1..5.png` standing and `Walk.<view>-<frame>.png` wal
 `forge/horse/`. Each is fetched the first time it is asked for and snapped to the player's palette with no grain. A
 picture carries where its tack lies, so a coat dye moves the hide alone (`horseDyeOptions`).
 
-With the DFO Online art switch off, or when any of the forge's five standing views will not load, the horse is the
+With the Daggerfall Online art switch off, or when any of the forge's five standing views will not load, the horse is the
 mod's own 45 pictures (`vendor/horse-cart-and-cargo/Textures/`), fetched and dyed as the mod's always were: its tack
 told by colour. The pool picks once, by the standing views, and the walk frames are the same horse's
 (`src/scenes/horseCartPool.js`).

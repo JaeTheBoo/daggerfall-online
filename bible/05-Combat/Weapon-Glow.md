@@ -33,7 +33,7 @@ players see a glowing weapon on a Morrowind body as its owner does. It is a Sett
   (`plainWeaponType`).
 - **An enchanted weapon's sheet.** The forge draws no enchanted sheet (WEAPO1xx, `isEnchantedSheet`). So an enchanted
   weapon swings its plain sheet, the forge's, with the glow on or off (`weaponRig.js` `forgeEnchanted`), under the
-  arcane look while the glow is on. It swings its own enchanted set with the DFO Online art off, and wherever that set
+  arcane look while the glow is on. It swings its own enchanted set with the Daggerfall Online art off, and wherever that set
   is the player's own or a mod's (`src/combat/ownWeaponArt.js`): their copy of the file or their pictures of it (the
   Replacements pane), an attached texture mod's frames of it, or a copy of Diverse Weapons they attached.
 - **The Morrowind drawer** (`glowLook` in `drawRigSpriteBox`, `src/render/characterSprite.js`; `src/combat/fpArm.js`):

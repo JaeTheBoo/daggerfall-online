@@ -1,4 +1,4 @@
-"""DFO Sprite Forge: render a class sprite archive from the forge's own 3D fighter.
+"""Daggerfall Online Sprite Forge: render a class sprite archive from the forge's own 3D fighter.
 
     python -I tools/sprite-forge/forge.py --spec tools/sprite-forge/specs/488.json --out <dir> [--records 0,5]
 

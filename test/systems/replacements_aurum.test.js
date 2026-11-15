@@ -1,7 +1,7 @@
 // Anything bought with Aurum cannot be replaced. The shop's wares are drawn in code; the one meeting place is a mount
 // look, which dyes the horse's own pictures - so a horse that wears one is always the game's own, never the player's.
 // The forge's ride stands in for the game's own riding picture alone: the player's frame and an attached mod's outrank
-// it, and the DFO Online art switch off keeps it out.
+// it, and the Daggerfall Online art switch off keeps it out.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';

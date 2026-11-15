@@ -3495,7 +3495,7 @@ export class OnlineSession {
     if (!pose) return false;
     const now = this._now();
     const s = JSON.stringify(pose);
-    // STAFF-PANEL5-FOLLOW (design doc "DFO Staff Panel: design", Invisible follow): OUTSIDE A PARTY (`solo`, the host's word)
+    // STAFF-PANEL5-FOLLOW (design doc "Daggerfall Online Staff Panel: design", Invisible follow): OUTSIDE A PARTY (`solo`, the host's word)
     // the pose is my WHERE NOTE, which the hub keeps for staff alone - a changed one WHERE_NOTE_MOVING_MS after the last,
     // the same one again WHERE_NOTE_STILL_MS after it (net/staffFollow.js whereNoteDue), and none to a relay before the
     // follow (it would write each one at once for nobody)

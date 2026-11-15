@@ -60,7 +60,7 @@ ready at once; a browser without parallel shader compile shows no bar. It never 
 ## Daggerfall Unity
 
 DFU has no loading screen; its loads fade through `FadeBehaviour` (ours: `src/ui/fadeLayer.js`). The loading screen
-and gallery are DFO's own.
+and gallery are Daggerfall Online's own.
 
 ## Code and tests
 

@@ -433,7 +433,7 @@ test('audit24: a NEW CHARACTER starts the two hard-coded quests, main quest incl
   const { loadQuestTables } = await import('../../../src/systems/quest/tables.js');
   const { readFileSync, readdirSync, existsSync } = await import('node:fs');
 
-  // TUT1 (2026-10-11): DFO's own tutorial replaced _TUTOR__; the curse its close started (`start quest 977 977`)
+  // TUT1 (2026-10-11): Daggerfall Online's own tutorial replaced _TUTOR__; the curse its close started (`start quest 977 977`)
   // stands in its place. START1 (2026-10-24): the Bay's start quest stands in _BRISIEN's - its commission, opened,
   // starts the main quest in the city of Daggerfall (test/systems/starts/start1_bay.test.js)
   assert.deepEqual([...GAME_START_QUESTS], ['S0000977', '_STARTIB'],

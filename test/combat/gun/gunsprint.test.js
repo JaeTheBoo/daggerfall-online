@@ -54,7 +54,7 @@ test('GUNSPRINT3 the strip: the forge\'s record 1, else the shipped file; its ca
   assert.ok(asked.length && asked.every((a) => a.startsWith('THUNDERLOCK_1-')), `the sprint's record (${asked[0]})`);
   assert.equal(got.record.frames.length, 6);
   assert.deepEqual(got.anchor, { x: 0, y: 0, w: S.cellW, h: S.cellH });
-  assert.deepEqual(got.pose, { widthPct: S.cellW / 320, raise: SPRINT_RAISE, offset: 0 });
+  assert.deepEqual(got.pose, { widthPct: S.cellW / 320, raise: SPRINT_RAISE, offset: 0, designScale: true }, 'laid on the 320 x 200 screen as the forge\'s art is');
   assert.deepEqual(ups.slice(0, 2), ['thunderlock:sprint:0', 'thunderlock:sprint:1']);
   const none = () => null;
   const missing = async () => { throw new Error('no file'); };

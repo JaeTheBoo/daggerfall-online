@@ -11,7 +11,7 @@
 // _exitstarter_ performed:` block starts the main quest's driver (S0000999) and Lady Brisienna's invitation clock on
 // its first tick (Task.cs:257-262 - "starting player outside of PH ... will cause main quest to start as normal"): the
 // story is on a clock from the first second, and its failure letter comes 51 to 58 days in. A start here is a quest of
-// DFO's own in DFU's text form (systems/starts/quests/<QUEST>.txt, read by the same parser and machine), and every start
+// Daggerfall Online's own in DFU's text form (systems/starts/quests/<QUEST>.txt, read by the same parser and machine), and every start
 // keeps one contract, pinned for each name in START_QUESTS (test/systems/starts/start1_bay.test.js):
 //   - it ends with THE COMMISSION, a quest letter (`Item _commission_ letter used N`) whose `used do` sets `_opened_`;
 //   - opening it is the player's own act, at any time - nothing of the main quest runs before it, so no clock and no

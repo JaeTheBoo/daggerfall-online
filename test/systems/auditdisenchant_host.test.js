@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import path from 'node:path';
 import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
-const root=path.resolve(process.env.DFO_REPO??new URL('../../',import.meta.url).pathname);
+const root=path.resolve(process.env.DAGGERFALL_ONLINE_REPO??new URL('../../',import.meta.url).pathname);
 const require=createRequire(path.join(root,'package.json'));
 const {parse}=require('acorn');
 // PIN MOVED (HOST-SPLIT PROFESSIONS): the callback is scenes/professionsHost.js's, reading the host's live names through `host`

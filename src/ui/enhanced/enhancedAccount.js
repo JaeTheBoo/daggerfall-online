@@ -430,7 +430,7 @@ export function accountCard(doc, flow, { onClose = null, face = null, character 
   function artRow() {
     const on = getPref('forgeArt') !== false;
     const box = el('div', 'acctwear');
-    box.append(el('span', 'fieldlabel', t('account.card.art', 'DFO Online art')));
+    box.append(el('span', 'fieldlabel', t('account.card.art', 'Daggerfall Online art')));
     const row = el('div', 'acctwearrow');
     for (const [want, label] of [[true, t('account.card.artOn', 'On')], [false, t('account.card.artOff', 'Off')]]) {
       const b = keyedAs(el('button', `acttitle${on === want ? ' worn' : ''}`), `art:${want ? 'on' : 'off'}`);

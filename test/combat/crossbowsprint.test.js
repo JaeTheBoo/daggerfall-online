@@ -45,7 +45,7 @@ test('CBSPRINT3 the strip: the forge\'s record 0 in the metal and the hands worn
   assert.ok(asked.every((a) => a.startsWith('CROSSBOW_0-')), 'its one record');
   assert.equal(got.record.frames.length, S.frames);
   assert.deepEqual(got.anchor, { x: 0, y: 0, w: S.cellW, h: S.cellH });
-  assert.deepEqual(got.pose, { widthPct: S.cellW / 320, raise: SPRINT_RAISE, offset: 0 });
+  assert.deepEqual(got.pose, { widthPct: S.cellW / 320, raise: SPRINT_RAISE, offset: 0, designScale: true });
   assert.equal(ups[0], 'crossbow:art/crossbow/crossbow-elven-sprint.png:sprint:0');
   const none = () => null;
   const shipped = await loadCrossbowSprint(renderer, { material: 4, ask: none, ...io });

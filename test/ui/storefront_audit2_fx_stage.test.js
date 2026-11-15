@@ -101,7 +101,7 @@ test('AUDIT-STOREFRONT II C6 the Mount slot\'s horse follows less motion as it c
   }
 });
 
-test('MOUNT PREVIEW the horse drawn: the forge\'s in the look, else the forge\'s side view, else - the DFO Online art switch off, or neither there - Horse Cart and Cargo\'s own side view, its beat struck at that picture\'s own marks (mutants: the switch unread, the mod\'s view dropped, the forge\'s marks on the mod\'s view)', async () => {
+test('MOUNT PREVIEW the horse drawn: the forge\'s in the look, else the forge\'s side view, else - the Daggerfall Online art switch off, or neither there - Horse Cart and Cargo\'s own side view, its beat struck at that picture\'s own marks (mutants: the switch unread, the mod\'s view dropped, the forge\'s marks on the mod\'s view)', async () => {
   const clock = frameClock();
   const g = /** @type {any} */ (globalThis);
   const was = { ImageData: g.ImageData, random: Math.random };
