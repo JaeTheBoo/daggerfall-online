@@ -262,6 +262,7 @@
     "old": "      if (ev.rg !== undefined) rec.rg = ev.rg;",
     "new": "      void 0;",
     "tests": [
+      "test/server/gameserver_homefeed.test.js",
       "test/server/gameserver_eventkills.test.js",
       "test/tooling/playtour_levels.test.js"
     ]

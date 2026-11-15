@@ -55,6 +55,20 @@ test('home feed: each event takes the producer and the next sequence, and the ba
   assert.deepEqual([feed.stats().sent, feed.stats().applied], [3, 3]);
 });
 
+test('home feed: a kill carries the region it was earned in, and one that names none carries none (mutant: the region dropped)', async (t) => {
+  const d = await door();
+  const feed = feedOn(d);
+  t.after(() => feed.close(10));
+  feed.push({ ci: CI, k: 'kill', t: 7, l: 3, rg: 17 });
+  feed.push({ ci: CI, k: 'kill', t: 7, l: 3 });
+  await feed.flush();
+  assert.deepEqual(d.batches[0].evs, [
+    { s: 1, ci: CI, k: 'kill', t: 7, l: 3, rg: 17 },
+    { s: 2, ci: CI, k: 'kill', t: 7, l: 3 },
+  ]);
+  assert.ok(d.batches[0].evs.every(gsEvValid));
+});
+
 test('home feed: a use goes with its seat, its time and what it was weighed at, copied at its push, and a join and a leave with their seat', async (t) => {
   const d = await door();
   const feed = feedOn(d);
