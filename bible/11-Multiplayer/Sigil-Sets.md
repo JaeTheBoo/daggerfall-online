@@ -85,6 +85,9 @@ the account service's counts and go through it (`bible/06-Systems/Witches-Festiv
   while it stands, the same stock for everyone, one of each a player a day (Mac).
 - The Broker's prices were doubled at Mac's word; embers and her wares are bound.
 - The breach's Warden is outside every set power's reach: no reflect, cleave, nova or kill-trigger touches him.
+- Where a game server rolls a blow, it rolls Ruhn's Cleave on a seat's melee blow and Spite of the Spurned on a foe's
+  blow at the seat, from the record's pieces at the seat's own Renown and the same code (`setCleave`, `setSpite`;
+  `bible/11-Multiplayer/Server-Combat.md`).
 
 ## Daggerfall Unity
 

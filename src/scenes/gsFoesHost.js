@@ -12,6 +12,7 @@ import { setShaftMetDoor } from '../combat/arrowFlight.js';
 import { ledHeld } from '../systems/ledDoor.js';
 import { applyingOwnerTm } from '../net/ownerClock.js';
 import { foeDamageScaled, tellPlayerStruck } from '../combat/formulas.js';
+import { servedPlayerBlow } from '../systems/sigil/sigilSetPowers.js';
 import { noteSkillChallenge } from '../systems/skillSoftcap.js';
 import { setShotDoor, gsShotOf, carriedShaft } from './gsShots.js';
 import { gsLootLane } from '../net/gsLootLane.js';
@@ -91,6 +92,8 @@ export const servedRoll = (harm) => ({
     if (harm.pt != null) onInflictPoison?.(attacker, target, harm.pt);
     const damage = foeDamageScaled(attacker, harm.dmg);
     tellPlayerStruck(attacker, target, damage, harm.bp);
+    // the server pays back what answers a blow it rolled, from the same powers
+    servedPlayerBlow(attacker);
     return damage;
   },
 });

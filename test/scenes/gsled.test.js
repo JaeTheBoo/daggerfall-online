@@ -17,7 +17,7 @@ import { setPlayerAttackHook } from '../../src/combat/formulas.js';
 import { SKILLS } from '../../src/systems/skills.js';
 import { GS_LED_MAX, GS_STAND_NUMBER_MAX, GS_LINGER, spellKey, readGsCast } from '../../src/net/gsWire.js';
 import { createGsMagicHost } from '../../src/scenes/gsMagicHost.js';
-import { servedCasts } from '../../src/systems/servedCasts.js';
+import { servedCasts, servedFoeCasts } from '../../src/systems/servedCasts.js';
 import { entityIsParalyzed } from '../../src/systems/effects.js';
 import { isServedEffect } from '../../src/systems/servedSpell.js';
 import { promoteRaidLeader, promoteStaffBoss } from '../../src/systems/eliteFoes.js';
@@ -125,7 +125,9 @@ test('gs led: a foe of the page’s own is the server’s to hold where its kind
   assert.equal(ledEligible(plain()), true);
   // not this page's to ask for, or not standing: its kind may still be one the server holds
   for (const mark of [{ puppet: 'bob-0002' }, { dead: true }]) assert.deepEqual([ledEligible({ ...plain(), ...mark }), ledKind({ ...plain(), ...mark })], [false, true], JSON.stringify(mark));
-  for (const mark of [{ companion: 2 }, { defender: true }]) assert.deepEqual([ledEligible({ ...plain(), ...mark }), ledKind({ ...plain(), ...mark })], [false, false], JSON.stringify(mark));
+  assert.deepEqual([ledEligible({ ...plain(), companion: 2 }), ledKind({ ...plain(), companion: 2 })], [false, false]);
+  // a defender off the player's side is the watch again, held as one; on it, an ally
+  assert.deepEqual([ledEligible({ ...plain(), defender: true }), ledMarks({ ...plain(), defender: true }), ledMarks({ ...plain(), defender: true, entity: { team: 'PlayerAlly' } })], [true, {}, { al: 1 }]);
   // a quest's foe, an elite with the trait it drew, a champion: held, and named in the ask
   assert.deepEqual([ledEligible({ ...plain(), isQuestFoe: true }), ledMarks({ ...plain(), isQuestFoe: true })], [true, { q: 1 }]);
   assert.deepEqual([ledEligible({ ...plain(), _questMarker: true }), ledMarks({ ...plain(), _questMarker: true })], [true, { q: 1 }]);
@@ -133,7 +135,7 @@ test('gs led: a foe of the page’s own is the server’s to hold where its kind
   assert.deepEqual([ledEligible({ ...plain(), entity: { champion: 'stalwart' } }), ledMarks({ ...plain(), entity: { champion: 'stalwart' } })], [true, { cp: 1 }]);
   assert.deepEqual(ledMarks(plain()), {});
   // a kind whose terms no ask names yet stays the page's own
-  for (const mark of [{ team: 'Undead' }, { revenant: { id: 1 } }, { zoneGiant: 0 }, { wildGiant: true }, { raidLeader: true }, { eliteFoe: true, revenant: {}, raidLeader: {} }, { bout: {} }, { eliteFoe: true, bout: {}, staffBoss: {} }, { staffBoss: true }, { villainHunter: true }, { bossTraits: ['warded'] }])
+  for (const mark of [{ team: 'Nobody' }, { revenant: { id: 1 } }, { zoneGiant: 0 }, { wildGiant: true }, { raidLeader: true }, { eliteFoe: true, revenant: {}, raidLeader: {} }, { bout: {} }, { eliteFoe: true, bout: {}, staffBoss: {} }, { staffBoss: true }, { villainHunter: true }, { champion: 'stalwart', bossTraits: ['warded'] }])
     assert.equal(ledEligible({ ...plain(), entity: mark }), false, JSON.stringify(mark));
   // a raid's leader, the season's Colossus and a hunter's mark are elites the ask names as leaders
   const crowned = (more = {}, foe = {}) => ({ ...plain(), ...foe, entity: { eliteFoe: true, bossTraits: ['warded', 'frostproof'], raidLeader: { name: 'the leader' }, ...more } });
@@ -144,6 +146,17 @@ test('gs led: a foe of the page’s own is the server’s to hold where its kind
   const boss = (maxHealth) => ({ ...plain(), entity: { eliteFoe: true, staffBoss: { size: 2 }, maxHealth } });
   assert.deepEqual([ledEligible(boss(900)), ledMarks(boss(900)), ledMarks(boss(40_000))], [true, { sb: 1 }, { sb: 1 }]);
   assert.equal(ledEligible({ ...plain(), entity: { bossTraits: [] } }), true);
+  // an elite is held whatever else it wears: a champion's crown with its traits as well
+  assert.deepEqual([ledEligible({ ...plain(), entity: { eliteFoe: true, champion: 'stalwart', bossTraits: ['warded'] } }), ledMarks({ ...plain(), entity: { eliteFoe: true, champion: 'stalwart', bossTraits: ['warded'] } })], [true, { z: 1, bt: 1 }]);
+  // a side a spawner or a quest set is named by its index among the teams
+  assert.deepEqual([ledEligible({ ...plain(), mobileType: 7, entity: { team: 'Undead' } }), ledMarks({ ...plain(), mobileType: 7, entity: { team: 'Undead' } }), ledMarks({ ...plain(), mobileType: 7, entity: { team: 'Orcs' } })], [true, { sd: 13 }, {}]);
+  // a dungeon's plain stand at a level its page named is held at it; an elite or a champion at one stays the page's
+  assert.deepEqual([ledEligible({ ...plain(), src: { level: 7 } }), ledMarks({ ...plain(), src: { level: 7 } }), ledMarks({ ...plain(), src: { level: 7.6 } })], [true, { lv: 7 }, { lv: 8 }]);
+  assert.deepEqual([ledEligible({ ...plain(), src: { level: 7 }, entity: { eliteFoe: true } }), ledEligible({ ...plain(), src: { level: 7 }, entity: { champion: 'stalwart' } })], [false, false]);
+  // a foe that is no elite but carries boss traits - a hold's captain where no elite stands - is held with them,
+  // and a mini boss names the traits its elite stand drew
+  assert.deepEqual([ledEligible({ ...plain(), entity: { bossTraits: ['warded', 'frostproof'] } }), ledMarks({ ...plain(), entity: { bossTraits: ['warded', 'frostproof'] } })], [true, { bt: 5 }]);
+  assert.deepEqual(ledMarks({ ...plain(), entity: { eliteFoe: true, staffBoss: { size: 2 }, bossTraits: ['warded'] } }), { sb: 1, bt: 1 });
   assert.equal(ledEligible(null), false);
   // an encounter's ask and a watchman's never share a number, and both fit the wire
   assert.equal(LED_NUMBERS, (GS_STAND_NUMBER_MAX - 1) / 2);
@@ -719,4 +732,27 @@ test('gs led: an item’s missile that reaches a held foe names its piece and no
   // a frame that names a piece and a book place, or a made spell, is malformed
   for (const bad of [{ k: 0 }, { s: 21 }, { m: { r: 2, e: 4, f: [] } }]) assert.equal(readGsCast({ ...sent, ...bad }), null, JSON.stringify(bad));
   assert.equal(readGsCast({ ...sent, it: { u: 'nope', s: 21 } }), null, 'nor a piece the wire cannot read');
+});
+
+test('gs led: my held foe’s heal on itself is the server’s: its page takes the health the server holds a while after, a rise too, and before and after only a fall', async (t) => {
+  const pe = playerEntity();
+  const pool = createExteriorFoes(poolRig({ playerEntity: pe }));
+  const S = served(pool, t, pe);
+  S.host.welcome(true, ROOM);
+  S.step(0);
+  const rat = await pool.spawnFoe(0, [110, 0, 210], { feetGiven: true });
+  S.host.stood({ t: 'stood', n: S.last('stand').n, i: 1 });
+  const record = (h) => S.host.foes({ x: [{ i: 1, ld: 1, an: ledNumberOf(rat), ao: ME, h, k: 30, d: 0 }] });
+  record(10);
+  record(25);
+  assert.equal(rat.entity.health, 10, 'no record raises a held foe’s health');
+  const heal = { index: 64, rangeType: 0, effects: [{ type: 10, subType: 8 }] };
+  assert.equal(servedFoeCasts()?.self?.(rat, heal), true, 'the heal goes up');
+  assert.deepEqual(S.sent.at(-1), { t: 'fcast', i: 1, sp: 64, on: [], me: 1 });
+  record(10);
+  record(25);
+  assert.equal(rat.entity.health, 25, 'the server healed its copy, and its page shows it');
+  S.clock.now = 5000;
+  record(29);
+  assert.equal(rat.entity.health, 25, 'and once its while is past, only a fall again');
 });

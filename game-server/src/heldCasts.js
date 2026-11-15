@@ -21,6 +21,8 @@ export const FOE_TURNED_M = 70;
  *  met the seat's body, its lag, and the struck foe's body. */
 export const FOE_BURST_SLACK_M = 4;
 
+/** A spell's range that is its caster alone. */
+const CASTER_ONLY = 0;
 /** A foe's middle, where its own cast leaves from and an area about it goes off (enemyCasting.js castEnemySpell). */
 const middleOf = (f) => [f.ai.feet[0], f.ai.feet[1] + (f.ai.centreOffset ?? (f.ai.height ?? CAPSULE_HEIGHT) / 2), f.ai.feet[2]];
 const apart = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
@@ -31,9 +33,10 @@ const apart = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
  * magicka, no quicker than a seat may cast. An area (`on`) lands on each held foe its sphere meets with nothing
  * between: one about the caster goes off at its middle, one at range where it met the seat it hunts, as a foe's
  * missile hunts its page's player. A spell turned back (`rf`) lands on the caster, while the server sees a Spell
- * Reflection on the seat it was cast at. An ally's spell on a foe is its asker's blow; any other is nobody's. Answers how many it
+ * Reflection on the seat it was cast at. A spell on itself (`me`) is one cast on its caster alone, which lands on it.
+ * An ally's spell on a foe is its asker's blow; any other is nobody's. Answers how many it
  * landed on, or null for a word refused.
- * @param {any} room the room's foes @param {any} seat @param {{ i: number, sp: number, on: number[], rf?: true }} cast @param {number} nowMs
+ * @param {any} room the room's foes @param {any} seat @param {{ i: number, sp: number, on: number[], rf?: true, me?: true }} cast @param {number} nowMs
  */
 export function heldCastAt(room, seat, cast, nowMs) {
   const f = room.rest.get(cast.i);
@@ -41,9 +44,10 @@ export function heldCastAt(room, seat, cast, nowMs) {
   const spell = f.entity.spells?.find((s) => s?.index === cast.sp) ?? null;
   if (!spell || !castable(f)) return null;
   const turned = cast.rf === true;
+  const self = cast.me === true;
   const area = spell.rangeType === 3 || spell.rangeType === 4;
   const body = seat.shadow?.anchored ? seat.shadow.motor : null;
-  if (turned ? !turnsBack(room, seat, f, nowMs) : !area || !cast.on.length || (spell.rangeType === 4 && !body)) return null;
+  if (turned ? !turnsBack(room, seat, f, nowMs) : self ? spell.rangeType !== CASTER_ONLY : !area || !cast.on.length || (spell.rangeType === 4 && !body)) return null;
   let bank = f.castBank;
   if (!bank) bank = f.castBank = { n: CAST_BANK, at: nowMs };
   if (!take(bank, nowMs, 1 / CAST_FLOOR_S, CAST_BANK)) return null;
@@ -51,8 +55,8 @@ export function heldCastAt(room, seat, cast, nowMs) {
   f.entity.magicka = Math.max(0, (f.entity.magicka ?? 0) - calculateCastCost(spell, seat.sheet ?? f.entity, { portMods: false, online: true }).sp);
   const spells = room.spells;
   const caster = { entity: f.entity, sinks: spells._sinks(f, null, f.entity, spell.element ?? null) };
-  if (turned) {
-    applySpell(spell, f.entity.level, f.entity, caster.sinks, room.rolls, caster, { reflectedCount: 1 });
+  if (turned || self) {
+    applySpell(spell, f.entity.level, f.entity, caster.sinks, room.rolls, caster, turned ? { reflectedCount: 1 } : undefined);
     spells._hold(f, null);
     return 1;
   }

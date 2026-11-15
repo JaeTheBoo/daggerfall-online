@@ -9,8 +9,9 @@ import { createGsTold, toldCause } from './gsToldHost.js';
 import { keepServedSwing, sendServedSwing, landServedBlow } from './gsBlowHost.js';
 import { servedRoll } from './gsFoesHost.js';
 import { ENEMY_BASICS } from '../characters/enemy/enemyBasics.js';
+import { MOBILE_TEAMS } from '../characters/enemy/enemyTargets.js';
 import { setLedHost, setDungeonServed, ledPools, LED_NUMBERS, ledNumberOf, ledWatchNumberOf } from '../systems/ledDoor.js';
-import { isCellRoom } from '../net/wire.js';
+import { isCellRoom, FOE_LEVEL_MAX } from '../net/wire.js';
 import { createGsBodies } from './gsBodyHost.js';
 import { bossTraitMask } from '../systems/bossTraits.js';
 import { championIndex } from '../systems/champions.js';
@@ -42,25 +43,27 @@ export const LED_ASK_LOST_MS = 5_000;
  * Whether a foe is of a kind the server holds: an encounter's own, a quest's foe or a watchman, plain or standing
  * as an elite or a champion, and a raid's leader, the season's Colossus, a hunter's mark or a staff event's mini
  * boss. The server builds a held foe from its kind and the marks its ask names (`ledMarks`), so one whose sheet a
- * master, a feud, a bout or a zone has changed stays the page's own until the server is told those terms. Boss
- * traits are an elite's own: on any other foe they are a mark the ask cannot name.
+ * master, a feud, a bout or a zone has changed stays the page's own until the server is told those terms. A foe
+ * with boss traits is held, elite or not, but a champion with them: an ask names a champion's trait or the traits.
  */
 export function ledKind(f) {
   if (isAlly(f)) return allyKind(f);
   const e = f?.entity;
-  if (!f || !e || f.companion != null || f.defender) return false;
-  // a team that is not its kind's own is an ally's, or a side a spawner set
-  if (e.team != null && e.team !== (ENEMY_BASICS[f.mobileType]?.team ?? 'PlayerEnemy')) return false;
+  if (!f || !e || f.companion != null) return false;
+  // a team that is not its kind's own is an ally's (above), or a side a spawner or a quest set, which the ask names
+  if (e.team != null && e.team !== kindTeam(f) && !(MOBILE_TEAMS.indexOf(e.team) >= 0)) return false;
   // a revenant is held where it was stood as one, on the street or in a building: one that took the name as it
   // stood, and a dungeon's, stay the page's own
   if (e.revenant && !heldRevenantKind(f)) return false;
   if (e.zoneGiant != null || e.wildGiant || e.bout || e.villainHunter) return false;
   // a leader and a mini boss are elites underneath: one that is no elite is no kind an ask names
   if ((e.raidLeader || e.staffBoss) && e.eliteFoe !== true) return false;
-  // a dungeon's stand at a level its page named (a lair's band, a diver): the server builds at its asker's level
-  if (f.src?.level != null) return false;
-  return e.eliteFoe === true || !(Array.isArray(e.bossTraits) && e.bossTraits.length > 0);
+  // a dungeon's stand at a level its page named (a revenant's band, a diver) is named by its level, a plain one alone
+  if (f.src?.level != null && (e.eliteFoe || e.champion != null)) return false;
+  return e.eliteFoe === true || e.champion == null || !(Array.isArray(e.bossTraits) && e.bossTraits.length > 0);
 }
+/** The team a foe's kind stands on. */
+const kindTeam = (f) => ENEMY_BASICS[f.mobileType]?.team ?? 'PlayerEnemy';
 /** Whether a foe that carries a revenant's name is one the server holds: stood as that revenant, outside a dungeon. */
 const heldRevenantKind = (f) => stoodRevenant(f.entity) && f.src == null;
 /** The fate a held revenant's page tells the server (net/gsWire.js readGsFate): it rose for a last stand, or knelt. */
@@ -76,15 +79,18 @@ export const ledEligible = (f) => !!f && !isPuppet(f) && !f.dead && ledKind(f);
 /** Whether another page stands this foe: a pool's puppet, or a dungeon's puppet of a party member's own foe. */
 const isPuppet = (f) => !!f.puppet || f._ownFrom != null;
 /** The marks an ask names for a foe (net/gsWire.js readGsStand): an elite and its traits, or a champion's trait,
- *  and whether it is a quest's. A staff event's mini boss is `sb`; a raid's leader is an elite with `rl`, 2 for
- *  the season's Colossus, and `hm` where it is a hunter's mark. */
+ *  the level a dungeon's plain stand was stood at, the side a spawner set, and whether it is a quest's. A staff event's mini boss is `sb`; a raid's leader is an elite with `rl`, 2 for
+ *  the season's Colossus, and `hm` where it is a hunter's mark. A mini boss's traits and a plain foe's are `bt`. */
 export function ledMarks(f) {
   if (isAlly(f)) return allyMarks(f);
   const e = f.entity;
   const cp = e.eliteFoe || e.champion == null ? -1 : championIndex(e.champion);
   const leader = e.raidLeader ? { rl: e.colossus ? 2 : 1, ...(f.huntMark != null ? { hm: 1 } : {}) } : {};
-  const kind = e.staffBoss ? { sb: 1 } : e.eliteFoe ? { z: 1, bt: bossTraitMask(e.bossTraits), ...leader } : cp >= 0 ? { cp } : {};
-  return { ...kind, ...(f.isQuestFoe || f._questMarker || f.questBehaviour != null ? { q: 1 } : {}) };
+  const traits = bossTraitMask(e.bossTraits) > 0 ? { bt: bossTraitMask(e.bossTraits) } : {};
+  const kind = e.staffBoss ? { sb: 1, ...traits } : e.eliteFoe ? { z: 1, bt: bossTraitMask(e.bossTraits), ...leader } : cp >= 0 ? { cp } : traits;
+  const level = f.src?.level != null ? { lv: Math.max(1, Math.min(FOE_LEVEL_MAX, Math.round(f.src.level) || 1)) } : {};
+  const side = e.team != null && e.team !== kindTeam(f) ? { sd: MOBILE_TEAMS.indexOf(e.team) } : {};
+  return { ...kind, ...level, ...side, ...(f.isQuestFoe || f._questMarker || f.questBehaviour != null ? { q: 1 } : {}) };
 }
 /** What an ask says beside a foe's marks, read as it is sent and never compared after: the health a mini boss
  *  stands on here, and the terms a revenant was stood on. The server's word of a boss's health may come back
@@ -195,7 +201,7 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
       if (!p) return false;
       const n = pool.numberOf(f);
       if (asked.has(n)) return false;
-      const frame = { t: 'stand', ...ledGrant(f), n, m: f.mobileType, p, y: f.ai.yaw ?? 0, g: f.gender === 'female' ? 1 : 0, ...(f.ai.isHostile === false ? { pc: 1 } : {}), ld: 1, ...ledMarks(f), ...ledTerms(f), ...(pool.wild?.(f) ? { wl: 1 } : {}) };
+      const frame = { t: 'stand', ...ledGrant(f), n, m: f.mobileType, p, y: f.ai.yaw ?? 0, g: f.gender === 'female' ? 1 : 0, ...(f.ai.isHostile === false ? { pc: 1 } : {}), ld: 1, ...ledMarks(f), ...ledTerms(f), ...(pool.wild?.(f) && !isAlly(f) ? { wl: 1 } : {}) };
       Object.assign(frame, eventAsk(f));
       if (!send(frame)) return false;
       f._gsEvent = eventKey(f);
@@ -402,6 +408,8 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
         const slew = r.d === 1 && typeof r.v === 'string' && r.v !== '';
         // my own foe shows the server's wrath and ward before the death lands on it
         if (!isPuppet(f) && !f.dead) servedTraits(f, r);
+        // a spell my foe cast on itself was landed on the server's copy: its health is taken a while, a rise too
+        if (f._gsHealed > now() && !isPuppet(f) && !f.dead && Number.isFinite(r.h) && r.d !== 1) f.entity.health = Math.min(r.h, f.entity.maxHealth);
         f._gsPool?.sync(f, r, slew && r.v !== me, slew && r.v === me);
         // my blow felled another page's foe: that page counts no kill of mine, so it is counted here
         if (slew && r.v === me && isPuppet(f)) countServedKill(f, entity);

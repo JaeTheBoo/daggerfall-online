@@ -503,5 +503,440 @@
   "tests": [
    "test/scenes/gstold.test.js"
   ]
+ },
+ {
+  "name": "POWERS-a-dungeon-shaft-as-melee",
+  "file": "src/scenes/dungeonContext.js",
+  "old": "tt.hurtFromFoe?.(d, m.dir, m.shooterFoe ?? null, 'arrow'),",
+  "new": "tt.hurtFromFoe?.(d, m.dir, m.shooterFoe ?? null),",
+  "tests": [
+   "test/scenes/gsdungeonled.test.js"
+  ]
+ },
+ {
+  "name": "POWERS-no-thorns-on-a-served-swing",
+  "file": "game-server/src/foes.js",
+  "old": "      seatThorns(this, seat, f, harm, nowMs);\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_seatpowers.test.js"
+  ]
+ },
+ {
+  "name": "POWERS-no-follow-ups-on-a-served-swing",
+  "file": "game-server/src/foes.js",
+  "old": "      seatFollowUps(this, seat, f.entity, dmg, weapon, nowMs);\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_seatpowers.test.js"
+  ]
+ },
+ {
+  "name": "POWERS-no-follow-ups-on-a-served-shaft",
+  "file": "game-server/src/shots.js",
+  "old": "    seatFollowUps(room, seat, foe.entity, rolled, weapon, room.nowMs);\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_shotpowers.test.js"
+  ]
+ },
+ {
+  "name": "POWERS-no-thorns-on-a-served-shaft",
+  "file": "game-server/src/shots.js",
+  "old": "    seatThorns(room, seat, foe, harm, room.nowMs);\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_shotpowers.test.js"
+  ]
+ },
+ {
+  "name": "POWERS-no-cleave-on-a-served-blow",
+  "file": "game-server/src/seatPowers.js",
+  "old": "    asSetSeat(seat.renown, () => setCleave(seat.sheet, target, dmg, wraps ? null : weapon));\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_seatpowers.test.js"
+  ]
+ },
+ {
+  "name": "POWERS-no-spite-on-a-served-blow",
+  "file": "game-server/src/seatPowers.js",
+  "old": "    asSetSeat(seat.renown, () => setSpite(seat.sheet, f.entity, foeDamageScaled(f.entity, harm.dmg)));\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_seatpowers.test.js"
+  ]
+ },
+ {
+  "name": "POWERS-a-door-on-anothers-ally",
+  "file": "game-server/src/seatPowers.js",
+  "old": "    foes: () => room.spells._live().filter((f) => !heldAlly(f) || f.asker === own),",
+  "new": "    foes: () => room.spells._live(),",
+  "tests": [
+   "test/server/gameserver_seatpowers.test.js"
+  ],
+  "equivalent": true,
+  "why": "Every power's own reach already spares an ally (lootPowers.js near, sigilSetPowers.js cleave and nova, by friendlyProtected), and the room refuses a seat's blow on another seat's ally: the door's filter is kept as its own rule for a power that forgets."
+ },
+ {
+  "name": "POWERS-thorns-on-an-uncounted-blow",
+  "file": "game-server/src/seatPowers.js",
+  "old": "  if (!(harm?.dmg > 0) || !harm.w || !seat.sheet",
+  "new": "  if (!(harm?.dmg > 0) || !seat.sheet",
+  "tests": [
+   "test/server/gameserver_seatpowers.test.js"
+  ]
+ },
+ {
+  "name": "POWERS-a-follow-up-untold",
+  "file": "game-server/src/seatPowers.js",
+  "old": "      if (word && d > 0) seat.send?.(",
+  "new": "      if (false) seat.send?.(",
+  "tests": [
+   "test/server/gameserver_seatpowers.test.js"
+  ]
+ },
+ {
+  "name": "POWERS-a-served-set-at-the-pages-renown",
+  "file": "src/systems/sigil/sigilSetPowers.js",
+  "old": "  if (_servedRenown != null && servedRecord(entity)) return tierMap(",
+  "new": "  if (false) return tierMap(",
+  "tests": [
+   "test/server/gameserver_seatpowers.test.js"
+  ]
+ },
+ {
+  "name": "POWERS-page-spite-on-a-served-blow",
+  "file": "src/systems/sigil/sigilSetPowers.js",
+  "old": "  if (blow.served === true) return;\n",
+  "new": "",
+  "tests": [
+   "test/systems/servedpowers.test.js"
+  ]
+ },
+ {
+  "name": "POWERS-page-thorns-on-a-served-blow",
+  "file": "src/systems/loot/lootPowers.js",
+  "old": "  if (!served) lootThorns(entity, attacker);",
+  "new": "  lootThorns(entity, attacker);",
+  "tests": [
+   "test/systems/servedpowers.test.js"
+  ]
+ },
+ {
+  "name": "POWERS-page-a-served-blow-unmarked",
+  "file": "src/scenes/gsFoesHost.js",
+  "old": "    servedPlayerBlow(attacker);\n",
+  "new": "",
+  "tests": [
+   "test/systems/servedpowers.test.js"
+  ]
+ },
+ {
+  "name": "POWERS-wire-any-follow-up-word",
+  "file": "src/net/gsWire.js",
+  "old": "  if (typeof frame.w !== 'string' || !frame.w || frame.w.length > GS_FOLLOW_UP_WORD_MAX) return null;",
+  "new": "  if (typeof frame.w !== 'string') return null;",
+  "tests": [
+   "test/server/gameserver_seatpowers.test.js"
+  ]
+ },
+ {
+  "name": "POWERS-page-a-follow-up-unshown",
+  "file": "src/scenes/gsShadowHost.js",
+  "old": "else if (frame.t === 'fu') showServedFollowUp(readGsFollowUp(frame));",
+  "new": "else if (frame.t === 'fu') void readGsFollowUp(frame);",
+  "tests": [
+   "test/scenes/gsfollowup.test.js"
+  ]
+ },
+ {
+  "name": "UNHELD-wire-any-plain-traits",
+  "file": "src/net/gsWire.js",
+  "old": "  if (plainTraits != null && !(count(plainTraits) && plainTraits <= GS_STAND_MARK_MAX && frame.cp == null)) return null;",
+  "new": "  if (plainTraits != null && !count(plainTraits)) return null;",
+  "tests": [
+   "test/server/gameserver_asked.test.js"
+  ]
+ },
+ {
+  "name": "UNHELD-wire-plain-traits-unread",
+  "file": "src/net/gsWire.js",
+  "old": "  if (plainTraits > 0) Object.assign(marks, { traits: plainTraits });\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_asked.test.js",
+   "test/server/gameserver_plaintraits.test.js"
+  ]
+ },
+ {
+  "name": "UNHELD-plain-traits-unworn",
+  "file": "src/systems/dungeon/foeMarks.js",
+  "old": "  if (elite || e?.traits > 0) giveBossTraits(",
+  "new": "  if (elite) giveBossTraits(",
+  "tests": [
+   "test/server/gameserver_plaintraits.test.js"
+  ]
+ },
+ {
+  "name": "UNHELD-plain-traits-no-street",
+  "file": "game-server/src/restEncounters.js",
+  "old": "if (ask.elite || ask.champion != null || ask.traits || ask.side",
+  "new": "if (ask.elite || ask.champion != null || ask.side",
+  "tests": [
+   "test/server/gameserver_plaintraits.test.js"
+  ]
+ },
+ {
+  "name": "UNHELD-page-a-champion-with-traits-held",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "  return e.eliteFoe === true || e.champion == null || !(Array.isArray(e.bossTraits)",
+  "new": "  return e.eliteFoe === true || !(Array.isArray(e.bossTraits)",
+  "tests": [
+   "test/scenes/gsled.test.js"
+  ]
+ },
+ {
+  "name": "UNHELD-page-plain-traits-unasked",
+  "file": "src/scenes/gsLedHost.js",
+  "old": ": cp >= 0 ? { cp } : traits;",
+  "new": ": cp >= 0 ? { cp } : {};",
+  "tests": [
+   "test/scenes/gsled.test.js"
+  ]
+ },
+ {
+  "name": "UNHELD-wire-a-level-beside-a-crown",
+  "file": "src/net/gsWire.js",
+  "old": "frame.lv <= FOE_LEVEL_MAX && [frame.z, frame.cp, frame.rl, frame.sb, frame.rv].every((v) => v == null))) return null;",
+  "new": "frame.lv <= FOE_LEVEL_MAX)) return null;",
+  "tests": [
+   "test/server/gameserver_namedlevel.test.js"
+  ]
+ },
+ {
+  "name": "UNHELD-wire-a-level-unread",
+  "file": "src/net/gsWire.js",
+  "old": "  if (frame.lv != null) Object.assign(marks, { level: frame.lv });\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_namedlevel.test.js"
+  ]
+ },
+ {
+  "name": "UNHELD-a-named-level-unbounded",
+  "file": "src/systems/dungeon/foeMarks.js",
+  "old": "  Math.max(1, Math.min(askers, Math.max(askers - NAMED_FOE_LEVELS_BELOW, Math.trunc(named) || askers)));",
+  "new": "  Math.max(1, Math.trunc(named) || askers);",
+  "tests": [
+   "test/server/gameserver_namedlevel.test.js"
+  ]
+ },
+ {
+  "name": "UNHELD-a-named-level-unused",
+  "file": "game-server/src/restEncounters.js",
+  "old": "    const level = named ?? asked;",
+  "new": "    const level = asked;",
+  "tests": [
+   "test/server/gameserver_namedlevel.test.js"
+  ]
+ },
+ {
+  "name": "UNHELD-a-named-level-scaled",
+  "file": "game-server/src/restEncounters.js",
+  "old": "    const dungeon = led && named == null && !this.room.led",
+  "new": "    const dungeon = led && !this.room.led",
+  "tests": [
+   "test/server/gameserver_namedlevel.test.js"
+  ]
+ },
+ {
+  "name": "UNHELD-page-a-level-unasked",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "  const level = f.src?.level != null ? { lv: Math.max(1, Math.min(FOE_LEVEL_MAX, Math.round(f.src.level) || 1)) } : {};",
+  "new": "  const level = {};",
+  "tests": [
+   "test/scenes/gsled.test.js"
+  ]
+ },
+ {
+  "name": "UNHELD-wire-the-allys-side",
+  "file": "src/net/gsWire.js",
+  "old": "frame.sd < GS_STAND_SIDES && frame.sd !== GS_STAND_SIDE_ALLY)) return null;",
+  "new": "frame.sd < GS_STAND_SIDES)) return null;",
+  "tests": [
+   "test/server/gameserver_sides.test.js"
+  ]
+ },
+ {
+  "name": "UNHELD-wire-a-side-unread",
+  "file": "src/net/gsWire.js",
+  "old": "  if (frame.sd != null) Object.assign(marks, { side: frame.sd });\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_sides.test.js"
+  ]
+ },
+ {
+  "name": "UNHELD-wire-an-ally-on-a-side",
+  "file": "src/net/gsWire.js",
+  "old": "  if (frame.sd != null) return null;\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_sides.test.js"
+  ]
+ },
+ {
+  "name": "UNHELD-a-side-unworn",
+  "file": "src/systems/dungeon/foeMarks.js",
+  "old": "  if (entity && Number.isInteger(e?.side) && MOBILE_TEAMS[e.side] && MOBILE_TEAMS[e.side] !== 'PlayerAlly') entity.team = MOBILE_TEAMS[e.side];\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_sides.test.js"
+  ]
+ },
+ {
+  "name": "UNHELD-a-side-no-street",
+  "file": "game-server/src/restEncounters.js",
+  "old": "ask.traits || ask.side != null || wilds",
+  "new": "ask.traits || wilds",
+  "tests": [
+   "test/server/gameserver_sides.test.js"
+  ]
+ },
+ {
+  "name": "UNHELD-a-side-off-the-street",
+  "file": "game-server/src/restEncounters.js",
+  "old": ", ownDrop: ask.ownDrop === true, side: ask.side ?? null };",
+  "new": ", ownDrop: ask.ownDrop === true };",
+  "tests": [
+   "test/server/gameserver_sides.test.js"
+  ]
+ },
+ {
+  "name": "UNHELD-page-any-team-unheld",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "  if (e.team != null && e.team !== kindTeam(f) && !(MOBILE_TEAMS.indexOf(e.team) >= 0)) return false;",
+  "new": "  if (e.team != null && e.team !== kindTeam(f)) return false;",
+  "tests": [
+   "test/scenes/gsled.test.js"
+  ]
+ },
+ {
+  "name": "UNHELD-page-a-side-unasked",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "  const side = e.team != null && e.team !== kindTeam(f) ? { sd: MOBILE_TEAMS.indexOf(e.team) } : {};",
+  "new": "  const side = {};",
+  "tests": [
+   "test/scenes/gsled.test.js"
+  ]
+ },
+ {
+  "name": "UNHELD-page-a-companion-held-as-an-ally",
+  "file": "src/scenes/gsAllies.js",
+  "old": "  if (f.companion != null || f._loose != null) return false;\n",
+  "new": "",
+  "tests": [
+   "test/scenes/gsallies.test.js"
+  ]
+ },
+ {
+  "name": "UNHELD-page-an-ally-of-any-kind",
+  "file": "src/scenes/gsAllies.js",
+  "old": "  return !(e.revenant || e.bout || e.zoneGiant != null || e.wildGiant || e.villainHunter);",
+  "new": "  return true;",
+  "tests": [
+   "test/scenes/gsallies.test.js"
+  ]
+ },
+ {
+  "name": "SELF-wire-me-beside-foes",
+  "file": "src/net/gsWire.js",
+  "old": "  if (frame.me != null && !(frame.me === 1 && !on.length && frame.rf == null)) return null;",
+  "new": "  if (frame.me != null && frame.me !== 1) return null;",
+  "tests": [
+   "test/server/gameserver_selfheal.test.js"
+  ]
+ },
+ {
+  "name": "SELF-wire-me-unread",
+  "file": "src/net/gsWire.js",
+  "old": "  if (frame.me === 1) return /** @type {any} */ ({ i: frame.i, sp: frame.sp, on: [], me: true });\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_selfheal.test.js"
+  ]
+ },
+ {
+  "name": "SELF-a-spell-at-others-on-itself",
+  "file": "game-server/src/heldCasts.js",
+  "old": " self ? spell.rangeType !== CASTER_ONLY : ",
+  "new": " self ? false : ",
+  "tests": [
+   "test/server/gameserver_selfheal.test.js"
+  ]
+ },
+ {
+  "name": "SELF-lands-on-nobody",
+  "file": "game-server/src/heldCasts.js",
+  "old": "  if (turned || self) {",
+  "new": "  if (turned) {",
+  "tests": [
+   "test/server/gameserver_selfheal.test.js"
+  ]
+ },
+ {
+  "name": "SELF-page-lands-it-too",
+  "file": "src/characters/enemy/enemyCasting.js",
+  "old": "    if (servedFoeCasts()?.self?.(f, spell)) return true;\n",
+  "new": "",
+  "tests": [
+   "test/scenes/gsselfheal.test.js"
+  ]
+ },
+ {
+  "name": "SELF-page-a-mixed-spell-unlanded",
+  "file": "src/scenes/gsFoeCasts.js",
+  "old": "      return (spell.effects ?? []).every((e) => e && isHealHealth(e));",
+  "new": "      return true;",
+  "tests": [
+   "test/scenes/gsselfheal.test.js"
+  ]
+ },
+ {
+  "name": "SELF-page-anothers-foe-told",
+  "file": "src/scenes/gsFoeCasts.js",
+  "old": "      if (sp == null || !leads(f) || !send({ t: 'fcast', i: f._gs, sp, on: [], me: 1 })) return false;",
+  "new": "      if (sp == null || !send({ t: 'fcast', i: f._gs, sp, on: [], me: 1 })) return false;",
+  "tests": [
+   "test/scenes/gsselfheal.test.js"
+  ]
+ },
+ {
+  "name": "SELF-page-no-while",
+  "file": "src/scenes/gsFoeCasts.js",
+  "old": "      f._gsHealed = now() + SELF_CAST_TAKEN_MS;",
+  "new": "      f._gsHealed = now();",
+  "tests": [
+   "test/scenes/gsselfheal.test.js"
+  ]
+ },
+ {
+  "name": "SELF-page-the-heal-unseen",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "        if (f._gsHealed > now() && !isPuppet(f)",
+  "new": "        if (false && !isPuppet(f)",
+  "tests": [
+   "test/scenes/gsled.test.js"
+  ]
+ },
+ {
+  "name": "SELF-page-every-rise-taken",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "        if (f._gsHealed > now() && !isPuppet(f)",
+  "new": "        if (f._gsHealed && !isPuppet(f)",
+  "tests": [
+   "test/scenes/gsled.test.js"
+  ]
  }
 ]

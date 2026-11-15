@@ -282,6 +282,10 @@ export const GS_STAND_SPECIES_MAX = 0xffff;
 /** The highest champion's trait and the highest mask of an elite's traits an ask names. The server's own rules
  *  (systems/champions.js, systems/bossTraits.js) drop a trait they do not know. */
 export const GS_STAND_MARK_MAX = 0xffff;
+/** How many sides an ask may name a foe on (`sd`), by their index among the teams (enemyTargets.js MOBILE_TEAMS),
+ *  and the index of the players' ally's, which only an ally's ask names (`al`). */
+export const GS_STAND_SIDES = 22;
+export const GS_STAND_SIDE_ALLY = 1;
 /** The most health an ask names for a staff event's mini boss: the most its page stands one on. */
 export const GS_STAND_BOSS_HP_MAX = 1_000_000;
 /**
@@ -305,6 +309,11 @@ export function readGsStand(/** @type {any} */ frame) {
   // page built it as a foe of the wilds, which the server reads only where it holds no map of the ground.
   // `cy` 1: an ask for a body the character carries from the room it left, which stands nothing new.
   if ([frame.z, frame.q, frame.wl, frame.cy].some((v) => v != null && v !== 1)) return null;
+  // `bt` without `z`: the traits a foe that is no elite stood with (a hold's captain, a mini boss), never beside a
+  // champion's trait. They are read here, and the rest of the frame is read as a plain foe's.
+  const plainTraits = frame.z !== 1 && frame.bt != null ? frame.bt : null;
+  if (plainTraits != null && !(count(plainTraits) && plainTraits <= GS_STAND_MARK_MAX && frame.cp == null)) return null;
+  if (plainTraits != null) frame = { ...frame, bt: undefined };
   if ([frame.cp, frame.bt].some((v) => v != null && !(count(v) && v <= GS_STAND_MARK_MAX))) return null;
   if (frame.z === 1 ? frame.cp != null : frame.bt != null) return null;
   // `rl` 1 a raid's leader and 2 the season's Colossus, an elite's alone; `hm` 1 a hunter's mark, a leader whose
@@ -318,12 +327,21 @@ export function readGsStand(/** @type {any} */ frame) {
   if (revenant === null) return null;
   const special = { ...(frame.rl != null ? { leader: frame.rl } : {}), ...(frame.hm === 1 ? { ownDrop: true } : {}), ...(frame.sb === 1 ? { boss: { hp: frame.hp } } : {}) };
   const marks = { ...(frame.z === 1 ? { elite: true, traits: frame.bt ?? 0 } : frame.cp != null ? { champion: frame.cp } : {}), ...special };
+  if (plainTraits > 0) Object.assign(marks, { traits: plainTraits });
   // `ek` the world event the foe is of, by the key its page holds it under, and `er` 1 where its page calls it the
   // event's chief. The server tells the event's ledger each such foe it kills (net/eventKillLaw.js).
   if (frame.ek != null && !eventTagOk(frame.ek)) return null;
   if (frame.er != null && !(frame.er === 1 && frame.ek != null)) return null;
   if (frame.ek != null) Object.assign(marks, { event: { k: frame.ek, r: frame.er === 1 ? EVENT_ROLE_NAMED : EVENT_ROLE_PACK } });
   if (revenant) Object.assign(marks, { revenant });
+  // `lv` the level a dungeon's plain foe was stood at by its page (a revenant's band, a diver): never beside an
+  // elite's, a champion's, a leader's, a boss's or a revenant's mark. The server holds it near its asker's own.
+  if (frame.lv != null && !(count(frame.lv) && frame.lv >= 1 && frame.lv <= FOE_LEVEL_MAX && [frame.z, frame.cp, frame.rl, frame.sb, frame.rv].every((v) => v == null))) return null;
+  if (frame.lv != null) Object.assign(marks, { level: frame.lv });
+  // `sd` the side a spawner or a quest set its foe on, a team that is not its kind's own: never the players' ally's.
+  // It changes whom the foe fights, never what it is worth.
+  if (frame.sd != null && !(count(frame.sd) && frame.sd < GS_STAND_SIDES && frame.sd !== GS_STAND_SIDE_ALLY)) return null;
+  if (frame.sd != null) Object.assign(marks, { side: frame.sd });
   const gender = frame.g === 1 ? 'female' : frame.g === 0 ? 'male' : 'unspecified';
   return { n: frame.n, t: frame.m, p: [frame.p[0], frame.p[1], frame.p[2]], y: frame.y ?? null, gender, passive: frame.pc === 1, led: frame.ld === 1, ...marks, ...(frame.q === 1 ? { quest: true } : {}), ...(frame.wl === 1 ? { wild: true } : {}), ...(frame.cy === 1 ? { carry: true } : {}) };
 }
@@ -338,6 +356,8 @@ const NOT_AN_ALLYS = Object.freeze(['z', 'bt', 'cp', 'rl', 'hm', 'sb', 'hp', 'wl
  */
 function readGsStandAlly(/** @type {any} */ frame) {
   if (frame.al !== 1 || frame.ld !== 1 || NOT_AN_ALLYS.some((mark) => frame[mark] != null)) return null;
+  // an ally's side is its asker's, so it names no other
+  if (frame.sd != null) return null;
   if (frame.q != null && frame.q !== 1) return null;
   if (frame.lv != null && !(count(frame.lv) && frame.lv >= 1 && frame.lv <= FOE_LEVEL_MAX)) return null;
   const gender = frame.g === 1 ? 'female' : frame.g === 0 ? 'male' : 'unspecified';
@@ -484,6 +504,20 @@ export function readGsBlow(/** @type {any} */ frame) {
   return { i: frame.i, d: frame.d, no: frame.no === 1, pz: frame.pz === 1, q: frame.q ?? null, sh: frame.sh ?? null, sp: frame.sp ?? null, ...(frame.xs === 1 ? { xs: /** @type {true} */ (true) } : {}) };
 }
 
+/** The longest power name a follow-up's number is told with. */
+export const GS_FOLLOW_UP_WORD_MAX = 40;
+
+/**
+ * A power's own blow of this player's that the server rolled on its foe `i` (`fu`): `d` what it took, shown as the
+ * page's own follow-up is, tagged with the power's name `w`. Null for anything malformed.
+ * @returns {{ i: number, d: number, w: string, xs?: true }|null}
+ */
+export function readGsFollowUp(/** @type {any} */ frame) {
+  if (!frame || !servedFoe(frame) || !(finite(frame.d) && frame.d > 0 && frame.d <= GS_HIT_DMG_MAX)) return null;
+  if (typeof frame.w !== 'string' || !frame.w || frame.w.length > GS_FOLLOW_UP_WORD_MAX) return null;
+  return { i: frame.i, d: frame.d, w: frame.w, ...(frame.xs === 1 ? { xs: /** @type {true} */ (true) } : {}) };
+}
+
 /**
  * The server's word on this player's cast `n`, as the client takes it: `c` the magicka it took off its count for the
  * cast (0 for an item's, and for one refused), `m` its count after where it keeps one, and `no` a cast it refused,
@@ -582,6 +616,9 @@ export function readGsFoeCast(/** @type {any} */ frame) {
   const on = frame.on ?? [];
   if (!Array.isArray(on) || on.length > GS_FOE_CAST_ON_MAX || !on.every((i) => encounterNumber(i) && i !== frame.i) || new Set(on).size !== on.length) return null;
   if (frame.rf === 1 && on.length) return null;
+  // `me` 1: a spell the caster cast on itself, a heal among them, which names no other foe and turned off nobody
+  if (frame.me != null && !(frame.me === 1 && !on.length && frame.rf == null)) return null;
+  if (frame.me === 1) return /** @type {any} */ ({ i: frame.i, sp: frame.sp, on: [], me: true });
   return { i: frame.i, sp: frame.sp, on: on.slice(), ...(frame.rf === 1 ? { rf: /** @type {true} */ (true) } : {}) };
 }
 

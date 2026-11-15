@@ -73,15 +73,16 @@ function dungeon(t, foes, { mode = 'dungeon' } = {}) {
   return { sent, lane, clock, modes, host, led, hits, blows, step, last };
 }
 
-test('gs dungeon led: the server is asked to hold the dungeon’s loose stands and its quest’s foes by their number on its own lane, and none of the layout’s, a party member’s, an ally, a bout’s fighter or a stand at a level the page named', (t) => {
+test('gs dungeon led: the server is asked to hold the dungeon’s loose stands and its quest’s foes by their number on its own lane, and none of the layout’s, a party member’s, an ally, a bout’s fighter or an elite stood at a level the page named', (t) => {
   const layout = foe({ _loose: undefined });
   const loose = foe({ _loose: true });
   const quests = foe({ _loose: false, questBehaviour: { questUID: 7 } });
   const levelled = foe({ _loose: true, src: { level: 9 } });
+  const crowned = foe({ _loose: true, src: { level: 9 }, entity: { health: 20, maxHealth: 20, items: [], eliteFoe: true } });
   const ally = foe({ _loose: true, entity: { health: 20, maxHealth: 20, items: [], team: 'PlayerAlly' } });
   const bout = foe({ _bout: true, entity: { health: 20, maxHealth: 20, items: [], bout: {} } });
   const theirs = foe({ _ownFrom: BOB, _ownI: 3, _pupLoose: true });
-  const D = dungeon(t, [layout, loose, quests, levelled, ally, bout, theirs]);
+  const D = dungeon(t, [layout, loose, quests, levelled, crowned, ally, bout, theirs]);
   assert.deepEqual([looseStand(layout), looseStand(loose), looseStand(quests), looseStand(theirs), looseStand(bout)], [false, true, true, false, false]);
   assert.equal(looseStand(foe({ _loose: true, _ownFrom: BOB })), false, 'a party member’s stand is its owner’s, whatever mark it carries here');
   assert.equal(serverHoldsFoesIn(ROOM), false, 'before the welcome the dungeon is the page’s');
@@ -92,8 +93,9 @@ test('gs dungeon led: the server is asked to hold the dungeon’s loose stands a
   assert.deepEqual(stands, [
     { t: 'stand', n: dungeonLedNumber(1), m: 0, p: [5, 0, 9], y: 0, g: 0, ld: 1 },
     { t: 'stand', n: dungeonLedNumber(2), m: 0, p: [5, 0, 9], y: 0, g: 0, ld: 1, q: 1 },
+    { t: 'stand', n: dungeonLedNumber(3), m: 0, p: [5, 0, 9], y: 0, g: 0, ld: 1, lv: 9 },
   ]);
-  assert.deepEqual([loose._ownSeq, quests._ownSeq, levelled._ownSeq ?? null], [1, 2, null], 'numbered on the dungeon’s own lane as they are asked for');
+  assert.deepEqual([loose._ownSeq, quests._ownSeq, levelled._ownSeq, crowned._ownSeq ?? null], [1, 2, 3, null], 'numbered on the dungeon’s own lane as they are asked for');
   // the answer: held by the server's number, and never named as a room's encounter
   assert.equal(D.host.stood({ t: 'stood', n: dungeonLedNumber(1), i: 5 }), true);
   assert.deepEqual([D.led.held(loose), ledHeld(loose), loose._gs, loose._encId ?? null, D.led.held(quests), D.led.held(layout)], [true, true, 5, null, false, false]);
@@ -217,7 +219,7 @@ test('gs dungeon led: a held stand’s body takes the server’s list and its wi
   const rolled = { name: 'Page roll', group: 'Weapons', templateIndex: 113 };
   const loose = foe({ _loose: true, entity: { health: 20, maxHealth: 20, items: [{ ...rolled }] } });
   const unheld = foe({ _loose: true, dead: true, corpse: true, entity: { health: 0, maxHealth: 20, items: [{ ...rolled }, { ...letter }] } });
-  const levelled = foe({ _loose: true, dead: true, corpse: true, src: { level: 9 }, entity: { health: 0, maxHealth: 20, items: [{ ...rolled }] } });
+  const levelled = foe({ _loose: true, dead: true, corpse: true, src: { level: 9 }, entity: { health: 0, maxHealth: 20, eliteFoe: true, items: [{ ...rolled }] } });
   const layout = foe({ _loose: undefined, dead: true, corpse: true, entity: { health: 0, maxHealth: 20, items: [{ ...rolled }] } });
   const D = dungeon(t, [loose, unheld, levelled, layout]);
   D.host.welcome(true, ROOM);
@@ -259,6 +261,9 @@ test('gs dungeon led by source: the dungeon wires each of its own doors to the m
     'if (!f.dead) damageFoe(toldQuestKill(f), f.entity.health, null, null, { fromPlayer: false, bypassShield: true });',
     'if (!served && _dled?.swing(f)) return;',
     '_dled?.fell(foe);',
+    // a foe's shaft into a foe comes to the damage door as a shaft, so a companion's goes up as its shaft
+    "rec.hurtFromFoe = (dmg, dir, striker = null, kind = 'melee') => damageFoe(rec, dmg, null, dir ?? null, { fromPlayer: false, striker, kind });",
+    "dealDamage: (tt, d) => tt.hurtFromFoe?.(d, m.dir, m.shooterFoe ?? null, 'arrow'),",
     'lootHooks = _dled?.windowOf(f, lootHooks) ?? lootHooks;',
   ]) {
     assert.equal(D.split(line).length - 1, 1, `the dungeon has, once: ${line}`);

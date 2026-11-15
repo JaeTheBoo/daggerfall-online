@@ -20,6 +20,7 @@ import { enemyEntityType } from '../../src/characters/enemy/enemyBasics.js';
 import { floorLanding } from '../../src/player/enterExit.js';
 import { ledStandRefusal } from './ledFoes.js';
 import { allyRecord, heldOnSide } from './heldBlows.js';
+import { namedFoeLevelOf } from '../../src/systems/dungeon/foeMarks.js';
 import { GS_LOOT_NUMBER_MAX } from '../../src/net/gsWire.js';
 import { EVENT_STANDING_MAX, EVENT_ASKS_PER_WINDOW, EVENT_ASKS_WINDOW_MS, EVENT_ROLE_CHIEF } from '../../src/net/eventKillLaw.js';
 import { streetRevenant, heldRevenant, revenantCarried } from './ledRevenant.js';
@@ -79,7 +80,7 @@ const sameFoe = (/** @type {any} */ carried, /** @type {any} */ ask) => {
   if ((carried.rec?.ally === true) !== (ask.ally === true)) return false;
   // a revenant is its record's alone: another record's ask, or a plain foe's, is another foe
   if ((street?.revenant?.id ?? null) !== (ask.revenant?.id ?? null)) return false;
-  const special = (street?.leader ?? 0) === (ask.leader ?? 0) && !!street?.boss === !!ask.boss;
+  const special = (street?.leader ?? 0) === (ask.leader ?? 0) && !!street?.boss === !!ask.boss && (street?.side ?? null) === (ask.side ?? null);
   return special && (street?.eliteFoe === true) === (ask.elite === true) && (street?.champion ?? null) === (ask.champion ?? null);
 };
 
@@ -396,18 +397,23 @@ export class RestEncounters {
     const record = { mobileType: ask.t, gender: ask.gender, x: ask.p[0], y: ask.p[1], z: ask.p[2], spawnDistanceType: 0, ...(ask.passive ? { reaction: 'passive' } : {}) };
     // A led foe is built at its asker's level, as that page's own spawner draws it; a walled room's at the room's.
     const led = this.room.led === true || ask.led === true;
-    const level = led ? Math.max(1, Math.min(FOE_LEVEL_MAX, Math.trunc(seat.level) || this.room.playerLevel)) : this.room.playerLevel;
+    const asked = led ? Math.max(1, Math.min(FOE_LEVEL_MAX, Math.trunc(seat.level) || this.room.playerLevel)) : this.room.playerLevel;
+    // a dungeon's foe its page stood at a level of its own is built near it, and takes no scaling, as its page's build
+    const named = led && !ask.ally && ask.level != null ? namedFoeLevelOf(ask.level, asked) : null;
+    const level = named ?? asked;
     // What a foe of the street wears (dungeon/foeMarks.js): the marks its page stood it with, an elite and its traits
-    // or a champion's trait, and in a cell the wilderness's scaling by the server's own terms (wilds.js).
+    // (or a plain foe's traits) or a champion's trait, and in a cell the wilderness's scaling by the server's own
+    // terms (wilds.js).
     const wilds = led ? wildsTermsOf(this.room.level, seat, ask, this.room.loot.clock()) : null;
     // In a dungeon a led foe is one its page stood loose: its page's build scales it by the place and by its
     // player (foes.js _build), so the server's copy takes its asker's terms.
     const place = this.room.level?.location;
-    const dungeon = led && !this.room.led && !place?.building && Number.isInteger(place?.mapTableData?.dungeonType) ? seatScaleOf(seat) : null;
+    const dungeon = led && named == null && !this.room.led && !place?.building && Number.isInteger(place?.mapTableData?.dungeonType) ? seatScaleOf(seat) : null;
     if (!led) record.encounter = true;
-    // A raid's leader, the season's Colossus and a staff event's mini boss are marks too, worn by the same rule.
-    const special = { leader: ask.leader ?? 0, boss: ask.boss ?? null, ownDrop: ask.ownDrop === true };
-    if (ask.elite || ask.champion != null || wilds || dungeon || ask.boss) record.street = { eliteFoe: ask.elite === true, traits: ask.traits ?? 0, champion: ask.champion ?? null, wilds, dungeon, ...special };
+    // A raid's leader, the season's Colossus, a staff event's mini boss and a spawner's side are marks too, worn by
+    // the same rule.
+    const special = { leader: ask.leader ?? 0, boss: ask.boss ?? null, ownDrop: ask.ownDrop === true, side: ask.side ?? null };
+    if (ask.elite || ask.champion != null || ask.traits || ask.side != null || wilds || dungeon || ask.boss) record.street = { eliteFoe: ask.elite === true, traits: ask.traits ?? 0, champion: ask.champion ?? null, wilds, dungeon, ...special };
     // an ally wears no mark and no scaling: its side, and the level its maker named (heldBlows.js)
     if (ask.ally) allyRecord(record, ask);
     // A revenant's terms are a mark too, worn over the rest; a class foe of it is built its rank's levels higher (foes.js _build).

@@ -121,7 +121,8 @@ lands nothing. The log says so once each `ALLY_TOLD_MS`, and the seat's leave li
 
 **A companion's shaft and spell.** A shaft that meets a foe carries `sh`. The server takes it from a kind with a
 bow attack alone, from feet within `HELD_SHAFT_M` of the foe with nothing between, and rolls it on the stand-in's
-bow as the seat's shaft. A companion's spell on a held foe carries `sp`, its stock index, and the page lands none
+bow as the seat's shaft. A dungeon's foe shaft reaches the damage door as a shaft (`hurtFromFoe`'s kind), so a
+companion's goes up with `sh` there too. A companion's spell on a held foe carries `sp`, its stock index, and the page lands none
 of it (`hostMagic.js` `applySpellToFoe`). The stand-in is built with its kind's spells (`assignEnemySpells`). The
 server lands the spell from it only where the stand-in casts that spell as an area about itself, and its sphere,
 `EXPLOSION_RADIUS` and `ALLY_REACH_SLACK_M`, meets the foe with nothing between. A companion casts at one foe once a
@@ -1631,28 +1632,52 @@ of the seat's body, and within `REACHED_WIDTH_M` of the first one struck. A spel
 The cast is paid for then, once. In a dungeon the server flies the missile itself, at a held loose stand too.
 
 **Which foes.** `ledKind`: an encounter's own foe, a quest's foe or a watchman, plain or standing as an elite or a
-champion. A raid's leader, the season's Colossus, a hunter's mark and a staff event's mini boss are held too:
-each is an elite underneath. So is an ally: a summon, a raid's refugee, a road fight's ally and a town's defender
-(An ally). A revenant stood from its record on the street or in a building is held (A revenant). A giant of the
-zone, a bout's fighter, a villain's hunter and a companion are each the page's own, as they always were: no ask
-names their terms. So is a dungeon's own ally, and a dungeon's stand at a level its page named (`src.level`),
-since the server builds at its asker's level.
+champion, and a plain foe with boss traits, such as a hold's captain where no elite stands. A raid's leader, the
+season's Colossus, a hunter's mark and a staff event's mini boss are held too: each is an elite underneath. So is an
+ally: a summon, a raid's refugee, a road fight's ally and a town's defender (An ally). A defender turned back by a
+crime is held as the watch. So is a foe a spawner or a quest set on a side that is not its kind's own (A side). A
+revenant stood from its record on the street or in a building is held (A revenant).
+
+**Which foes stay the page's.** A giant of the zone, a bout's fighter, a villain's hunter and a companion are each
+the page's own, as they always were: no ask names their terms. So is a dungeon's own ally, and an elite or a
+champion its page stood at a level of its own.
 
 **The marks.** An ask names what its foe stands as (`ledMarks`, `gsWire.js` `readGsStand`): `z` an elite with `bt`
-the mask of the traits its page drew, or `cp` a champion's trait, and `q` a quest's foe. The server wears them by
-the street's own rule (`src/systems/dungeon/foeMarks.js` `wearStreetMarks`), so its copy has an elite's or a
-champion's health, blows and traits. It rolls the body's list by them (`loot.js` `_base`), as it does a dungeon's
-marked foe. A quest's foe's body is its asker's alone (`only`). `al` names an ally, which carries no other mark
-but `q` and `lv`, its level (An ally). The marks are the page's word.
+the mask of the traits its page drew, or `cp` a champion's trait, and `q` a quest's foe. `bt` without `z` names the
+traits of a foe that is no elite, a mini boss's among them, at an elite's most, and never beside `cp`. Traits harden
+a foe and pay nothing, so no grant is asked for them (`standMark`). The server wears the marks by the street's own
+rule (`src/systems/dungeon/foeMarks.js` `wearStreetMarks`), so its copy has an elite's or a champion's health, blows
+and traits. It rolls the body's list by them (`loot.js` `_base`), as it does a dungeon's marked foe. A quest's foe's
+body is its asker's alone (`only`). `al` names an ally, which carries no other mark but `q` and `lv`, its level (An
+ally). The marks are the page's word.
+
+**A named level.** A dungeon's plain foe its page stood at a level of its own (`src.level`), such as a revenant's
+band or a diver, is asked for with `lv`. The server builds its copy at that level, held between
+`NAMED_FOE_LEVELS_BELOW` under its asker's level and its asker's own (`src/systems/dungeon/foeMarks.js`
+`namedFoeLevelOf`), and with no scaling, as the page's own build takes none. So a page's word makes no foe stronger,
+nor more than two levels weaker. A diver stood far from its player's level is built nearer it.
+
+**A side.** A foe a spawner or a quest set on a side that is not its kind's own, such as a treasure's undead guards
+(`exteriorFoes.js` `spawnFoe`'s team) or a quest's turned foe, is asked for with `sd`: the side's index among the
+teams (`enemyTargets.js` `MOBILE_TEAMS`), never the players' ally's, which is `al`'s. The server's copy stands on
+it, its team alone, as the page's own SetEnemyTeam sets it (`wearStreetMarks`). A side changes whom a held foe
+fights, so a held foe's blow at another of its kind lands (`heldBlows.js` `heldSwingAt`). It changes nothing a foe
+is worth, and no grant is asked for it.
 
 **An ally.** A foe on its player's side (`src/scenes/gsAllies.js` `isAlly`, `allyKind`) is asked for with `al`
 (`allyMarks`). The server builds it with no elite's or champion's mark and no scaling
-(`game-server/src/heldBlows.js` `allyRecord`) and turns both its teams (`foeMarks.js` `wearAllyTeam`). `lv` is
-the level its maker stood it at. The server takes the lower of that and its asker's level (`allyLevelOf`), so
-a false level buys no ally stronger than a summon at the asker's own. No seat but its asker lands a blow on it
-(`foes.js` `_hit`). A town's defender is a watchman asked for with `al`. A crime turns him back on the page,
-so his marks change and the page asks for him again as a watchman (`outgrown`). An ally that is also an elite,
-a champion or a foe of the wilds stays the page's own.
+(`game-server/src/heldBlows.js` `allyRecord`) and turns both its teams (`foeMarks.js` `wearAllyTeam`). `lv` is the
+level its maker stood it at. The server takes the lower of that and its asker's level (`allyLevelOf`), so a false
+level buys no ally stronger than a summon at the asker's own. No seat but its asker lands a blow on it (`foes.js`
+`_hit`). A town's defender is a watchman asked for with `al`. A crime turns him back on the page, so his marks
+change and the page asks for him again as a watchman (`outgrown`).
+
+**A turned ally.** A quest hands its player a bodyguard by its team alone (`quest/actions.js` `ChangeFoeTeam`), so
+its kind's own copy of its team is left. It is held as an ally all the same, with `q`. An ally that stood as an
+elite, a champion, a leader or a mini boss, carried boss traits, or was scaled as a foe of the wilds before it
+turned is held as a plain ally of its kind: its ask names none of those, and never `wl`, so no ask makes an ally
+stronger than a summon at its asker's level. Such an ally is weaker on the server than it stood on its page. A
+revenant, a bout's fighter, a giant and a villain's hunter stay the page's own.
 
 **An asker's most, each side apart.** A room holds at most `ASKED_STANDING_MAX` of one account's asked foes.
 Its allies and its foes are counted apart (`heldBlows.js` `heldOnSide`), each to that most, so a town's
@@ -1694,6 +1719,13 @@ page's copy of the caster (`hostMagic.js` `applySpellToPlayer`). The page sends 
 server lands the spell on its own copy, once reflected, only while it sees a Spell Reflection on the seat
 (`_wardChance`) and the caster stands within `FOE_TURNED_M` of the seat's body.
 
+**A spell on itself.** A held foe's spell on itself alone, a Heal among them, goes up from the page that leads it
+as `fcast` with `me` and no foes (`gsFoeCasts.js` `self`, called from `enemyCasting.js` `castEnemySpell`). The
+server lands it on its own copy, from that copy's spells, paced and spent as any of its casts. A spell that only
+heals lands nothing on the page. For `SELF_CAST_TAKEN_MS` after, the page takes the health the server holds, a rise
+too (`gsLedHost.js`); before and after, a record only lowers it. A spell that does more lands on the page as well,
+for what the page shows of it.
+
 **A rider's charge.** Enhanced Riding's charge into a held foe (`rrRidingHost.js` `chargeFoe`) sends `charge`, the
 foe and no number (`gsToldHost.js` `toldCharge`). The server (`game-server/src/seatCharge.js` `chargeAt`) rolls it
 by the mod's rule (`rrChargeDamage`) from the seat's own sheet: its Hand-to-Hand's range, its agility and its
@@ -1711,8 +1743,22 @@ server's alone. In a dungeon the same holds for the page's loose stands (`gsDung
 `kept`).
 
 **What is still told.** The page still tells the damage of a fall, a quest's kill, a power's own blow of the
-player's (a follow-up, an arc, thorns, a set's: `toldPower`), and any blow, spell or round by a foe the server
+player's that no blow the server rolled set off (`toldPower`), and any blow, spell or round by a foe the server
 does not hold (Which foes).
+
+**A power on a blow the server rolled.** The loot's follow-ups and Ruhn's Cleave ride a seat's swing or shaft
+the server rolled, as the page's strike listener hears its own blow (`game-server/src/seatPowers.js`
+`seatFollowUps`): Many Endings, Open Hand, Chain Lightning, Earthshaker, Dragonfire, Hammerfall, and the Cleave on a
+melee blow. They run the page's own code (`lootPowers.js` `lootFollowUps`, `sigilSetPowers.js` `setCleave`) on the
+seat's record, with the room as the door (`playerDoor.js`): its live foes but another seat's allies, its walls, and a
+hurt that lands as the seat's blow. A set wakes at the seat's own Renown (`asSetSeat`). A loot power's number goes to
+the seat as `fu`, with the power's name, and the page shows it as its own follow-up (`gsShadowHost.js`
+`showServedFollowUp`).
+
+**A power on a foe's blow the server rolled.** A foe's blow or shaft the server rolled and counted pays back the
+thorns the seat wears (`seatThorns`, `lootThorns`) and Spite of the Spurned's share (`setSpite`), never a foe's last
+point. Spite's share is of what the count took, at the foe's own scale. The page marks such a blow
+(`servedPlayerBlow`) and pays neither for it.
 
 **Why a number is told.** The page names why it tells a number (`wy`, `src/net/gsWire.js` `GS_TOLD_WHY`, from the
 damage door's own word by `gsToldWhy`): a spell's later round, a party mate's relayed blow, another foe's or a
@@ -1990,8 +2036,8 @@ or spell can meet a held quest foe that stranger's page does not show.
 
 **A told number under each mode.** Under `GS_DECLARED=log` a number the page tells on a held foe is taken, capped
 and counted (`ledDeclared`). Under `refuse` only a fall the server saw and a quest's kill stand. So a number an
-honest page still tells is refused there: a power's own blow of the player's, and a blow or a spell of a foe the
-server does not hold.
+honest page still tells is refused there: a power's own blow set off by a blow the page resolved (a loot
+follow-up or Ruhn's Cleave off a foe the server does not hold, a path's rider, a revenant's art, the Warden's Nova), and a blow or a spell of a foe the server does not hold.
 
 ## The wire
 
@@ -2008,9 +2054,10 @@ The frames go over the game server's own socket. The relay carries none of them.
 | `files` | down | `gf`, the mark of the server's copy of each game file a dungeon is built from (`GS_MARKED_FILES`), each `[name, mark]`: the first sixteen hex digits of the file's SHA-256 (`fileMarksOf`). Sent after the welcome of a room built from the game's files. |
 | `gfx` | up | `f`, the marked files whose copy on the page is not the server's. The server logs it once a seat and refuses nothing. A malformed one closes the socket. |
 | `swing` `at` | up | on a `swing` frame: the held foe the swinger's blow is at, 1 to `FOE_SEQ_MAX` and never the swinger. `sh` 1 says the blow is a shaft that met it. A malformed one closes the socket with 4002 (`readGsSwing`). |
+| `fu` | down | a power's follow-up the server rolled on a blow it rolled, to its seat alone: `i` (and `xs`) the foe, `d` what it took, `w` the power's name, at most `GS_FOLLOW_UP_WORD_MAX` letters. The client shows it as its own follow-up and lands nothing (`readGsFollowUp`). |
 | `maul` | down | the verdict on a `swing` with `at`, to the seat that asked: `i` the swinger, `at` the struck foe, `d` the damage that reached its health (0 a miss) and `far` 1 for a blow that did not reach. The client leaves a malformed one unplayed (`readGsMaul`). |
 | `ally` | up | a companion's blow: `i` the layout foe (`xs` 1 for a rest encounter), `n` the companion's number on the player's own lane, 1 to `FOE_SEQ_MAX`, `m` its species, at most `FOE_TYPE_MAX`, and `f` its feet. `sh` 1 for a shaft, or `sp` a spell's stock index under `GS_SPELL_INDEX_MAX`, never both. It carries no damage. The server reads it with `readGsAllyBlow`, and a malformed one closes the socket with 4002. |
-| `fcast` | up | a held foe's spell, from the page that leads it: `i` the caster, `sp` the spell's stock index, `on` the held foes its area met, each once, never `i`, at most `GS_FOE_CAST_ON_MAX`. `rf` 1 with no foes for a spell turned back off the player's Spell Reflection. A malformed one closes the socket with 4002 (`readGsFoeCast`). |
+| `fcast` | up | a held foe's spell, from the page that leads it: `i` the caster, `sp` the spell's stock index, `on` the held foes its area met, each once, never `i`, at most `GS_FOE_CAST_ON_MAX`. `rf` 1 with no foes for a spell turned back off the player's Spell Reflection. `me` 1 with no foes and no `rf` for a spell the caster cast on itself. A malformed one closes the socket with 4002 (`readGsFoeCast`). |
 | `charge` | up | a rider's charge: `i` the held foe the mount ran into. A malformed one closes the socket with 4002 (`readGsCharge`). |
 | `shot` | up | `n` the shot's number, 1 to `GS_SHOT_ID_MAX`; `o` the point it leaves; `d` its unit aim; `dr` the bow's draw in ms, at most `GS_SHOT_DRAW_MS_MAX`; `w` the bow as [template, material]; `s` 1 for a conjured arrow. `tc` a technique: `i` its id, and for a Volley `c` the disc's centre, `n` its shafts (at most `GS_SHOT_SHAFTS_MAX`), `r` the turn, 0 to 1, and `m` the conjured rounds, one bit a shaft. A Volley's shaft that met a held foe carries no `c` and no `r`: `v` its Volley's number, 1 to `GS_SHOT_ID_MAX`, and `k` its place, under `n`. |
 | `shot` `on` | up | on a `shot` frame from a cell or a building: the held foe the page's own shaft met. The server flies nothing and rolls the blow on that foe. Never with a Volley's disc (`c`), and always with a Volley's shaft that names its place (`k`). |
@@ -2311,6 +2358,21 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   a charge on foot, far off and twice. `test/scenes/gsfoecasts.test.js` - what the page sends of a blow or a spell
   between foes. `test/tooling/playtour_strict.test.js` plays each under `refuse`: a roster's crew hand, an unlisted
   companion under both modes, a held shaman's Fire Storm, a turned spell and a rider's charge.
+- `test/server/gameserver_selfheal.test.js` - a held shaman's Heal on itself landed on the server's copy, and the
+  words it refuses. `test/scenes/gsselfheal.test.js` - what the page sends of it and what it lands.
+  `test/tooling/playtour_unheld.test.js` plays it under `refuse`.
+- `test/server/gameserver_seatpowers.test.js` - Earthshaker, Open Hand and Ruhn's Cleave on a blow the server
+  rolled, their reach, and the thorns and Spite on a foe's blow it counted.
+  `test/server/gameserver_shotpowers.test.js` - Chain Lightning off a shaft the server flew, and the thorns on a
+  foe's shaft. `test/systems/servedpowers.test.js` - the page pays no thorns or Spite on a blow the server rolled,
+  and its strike's follow-ups are the server's function. `test/scenes/gsfollowup.test.js` - the page shows a `fu` by
+  the power's name.
+  `test/tooling/playtour_powers.test.js` plays a quake, thorns, the Cleave and Spite under `refuse`.
+- `test/server/gameserver_plaintraits.test.js` - a plain foe and a mini boss stood with the traits their ask names.
+  `test/server/gameserver_namedlevel.test.js` - a dungeon's foe built at the level its ask names, near its asker's.
+  `test/server/gameserver_sides.test.js` - a foe stood on the side its ask names, never the players' ally's.
+  `test/scenes/gsturnedallies.test.js` - a quest's bodyguard asked for as a plain ally, whatever it stood as.
+  `test/tooling/playtour_unheld.test.js` plays each foe the server holds now that it once left to its page.
 - `test/server/gameserver_tongue.test.js` - the Comprehend Languages the tongue reads: a judged cast, a gift, a worn
   item, a saved entry held to what the record casts on itself, and a curse held to its own table.
 - `test/server/gameserver_savedward.test.js` - a saved Spell Reflection or Comprehend Languages held to the record's
@@ -2689,10 +2751,14 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 
 ## Open
 
-- **What `refuse` still refuses.** A power's own blow of the player's on a held foe (Many Endings, Open Hand, Chain
-  Lightning, Dragonfire, thorns, a set's) is told, and refused under `refuse`. So is a blow or a spell by a foe the
+- **What `refuse` still refuses.** A power's own blow of the player's on a held foe that no blow the server rolled
+  set off: the Warden's Nova, a martial path's rider, a revenant's art, and a loot follow-up or Ruhn's Cleave off a
+  blow the page resolved. Each is told, and refused under `refuse`. So is a blow or a spell by a foe the
   server does not hold on one it holds: an ally that is also an elite or a champion, a dungeon's own ally, a
-  revenant that took its name as it stood, a foe of a side a spawner set, a foe with boss traits that is no elite.
+  revenant that took its name as it stood, a champion with boss traits.
+- **What a blow the server rolled does not carry.** A set's strike state (Constrict's coils, Bound in Silk's
+  strands, the Discipline's return) and a technique's rider on a blow that landed (`martialLanded`). The page keeps
+  them for its own blows alone.
 - **A knelt revenant.** A kneel lists its species as a companion for the rest of the seat's stay, sworn or not.
 - **A companion's stand-in** is its species at the seat's level: a sworn revenant's rank, star and gear are not on it.
 

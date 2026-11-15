@@ -46,8 +46,12 @@ test('gs wire: an ask may name its foe’s marks: an elite and the mask of its t
   assert.deepEqual(readGsStand({ ...base, q: 1 }), { ...plain, quest: true });
   assert.deepEqual(readGsStand({ ...base, wl: 1 }), { ...plain, wild: true }, 'built by its page as a foe of the wilds');
   assert.deepEqual(readGsStand({ ...base, cy: 1 }), { ...plain, carry: true }, 'an ask for a body its character carries');
-  // a mark is one word, in its own shape: an elite or a champion and never both, traits on an elite alone
-  for (const bad of [{ z: 0 }, { z: 2 }, { q: 0 }, { q: 2 }, { wl: 0 }, { wl: 2 }, { cy: 0 }, { cy: 2 }, { cp: -1 }, { cp: 1.5 }, { cp: 0x10000 }, { bt: 3 }, { z: 1, cp: 1 }, { z: 1, bt: -1 }, { z: 1, bt: 0x10000 }])
+  // a foe that is no elite may carry traits too, a hold's captain's or a mini boss's, but never beside a champion's
+  assert.deepEqual(readGsStand({ ...base, bt: 3 }), { ...plain, traits: 3 });
+  assert.deepEqual(readGsStand({ ...base, bt: 0 }), plain, 'a mask of none is no mark');
+  assert.deepEqual(readGsStand({ ...base, sb: 1, hp: 900, bt: 1 }), { ...plain, boss: { hp: 900 }, traits: 1 });
+  // a mark is one word, in its own shape: an elite or a champion and never both, and a champion carries no traits
+  for (const bad of [{ z: 0 }, { z: 2 }, { q: 0 }, { q: 2 }, { wl: 0 }, { wl: 2 }, { cy: 0 }, { cy: 2 }, { cp: -1 }, { cp: 1.5 }, { cp: 0x10000 }, { bt: 3, cp: 1 }, { bt: -1 }, { bt: 1.5 }, { bt: 0x10000 }, { z: 1, cp: 1 }, { z: 1, bt: -1 }, { z: 1, bt: 0x10000 }])
     assert.equal(readGsStand({ ...base, ...bad }), null, JSON.stringify(bad));
 });
 

@@ -59,6 +59,9 @@ setting; with it off, loot is Daggerfall Unity's. Later loot work is in `bible/0
 - Loot never enters the Stores; the shard is a bound pack item (Mac).
 - A set works online only, never in a duel. Affixes and Legendary powers work offline and online, and never on a player
   (Mac; `bible/11-Multiplayer/Sigil-Sets.md`).
+- Where a game server rolls a blow, it rolls the follow-ups that ride it (Many Endings, Open Hand, Chain Lightning,
+  Earthshaker, Dragonfire, Hammerfall) and the thorns a foe's blow it rolled pays back, from the record's pieces
+  and the same code (`lootFollowUps`, `lootThorns`; `bible/11-Multiplayer/Server-Combat.md`).
 - Off is DFU exactly: with `loot-rarity` off no field is written, no champion stands, no tier line is drawn, no shard is
   minted (Mac).
 - The Aetheric is never rolled; the Exalted is a Legendary's variant, and the ladder keeps its six tiers (Mac).
