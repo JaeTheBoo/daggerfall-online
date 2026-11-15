@@ -5,7 +5,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { readPng } from '../../tools/pngIO.mjs';
-import { CAST_FORGE_DIR, CAST_LAYERS, CAST_LIGHTS, CAST_OUTFIT, CAST_RECORDS, castForgeFiles, castFrameFile, castLayerNames } from '../../src/combat/castForge.js';
+import { CAST_FORGE_DIR, CAST_LAYERS, CAST_LIGHTS, CAST_OUTFIT, CAST_RECORDS, castForgeFiles, castFrameFile, castLayerNames, castSetFiles } from '../../src/combat/castForge.js';
+import { RUN_SETS } from '../../src/combat/runForge.js';
+import { fistRecordLook } from '../../src/combat/fistArmour.js';
+import { snapForgeFrame } from '../../src/combat/forgeFrames.js';
+import { frameToColor32 } from '../../src/combat/fpsWeapon.js';
+import { ARMOR_MATERIAL } from '../../src/systems/armorMaterials.js';
 import { CLIMB_LAYERS, CLIMB_OUTFIT } from '../../src/combat/climbForge.js';
 import { ELEMENT_TYPES, NATIVE_SPELL_W, SMALL_FRAME_ADJUST, RIGHT_HAND_UV, attachCastForgeArt, drawSpellCastHands, loadCastForgeArt, loadSpellCastArt, spellHandRects } from '../../src/combat/fpsSpellCasting.js';
 import { drawSpellHand } from '../../src/combat/twoHands/spellHand.js';
@@ -187,4 +192,89 @@ test('CAST-FORGE the spell hand beside a weapon wears every layer on its own sid
   drawSpellHand(renderer, canvas, art, 2, { side: 'left', offsetHeight: 0, guard: 1 });
   assert.equal(calls.length, 3);
   assert.ok(calls.every((c) => c.src === undefined && c.dst.y > right.y), 'the left hand as painted, lowered by its guard');
+});
+
+// ---- the gauntlets: each armour set's whole arm one layer under the element's light (tools/sprite-forge/fparmset.py)
+
+const iron = { hand: 'Iron', foot: null, handMaterial: ARMOR_MATERIAL.Iron, footMaterial: null };
+
+test('CAST-FORGE-SETS every set the fists wear has its arm: each record its size, edges hard, the hand drawn', () => {
+  assert.deepEqual(castLayerNames(ELEMENT_TYPES.Fire, CAST_OUTFIT, 'Iron'), ['Iron', 'fire'], 'the set\'s arm, then the light');
+  assert.deepEqual(castLayerNames(ELEMENT_TYPES.Fire, CAST_OUTFIT, null), ['linen', 'gauntlet', 'fire'], 'none: the garments');
+  assert.equal(castLayerNames(9, CAST_OUTFIT, 'Iron'), null);
+  for (const set of RUN_SETS) {
+    castSetFiles(set).forEach((file, r) => {
+      const p = readPng(rd(`public/${file}`));
+      assert.deepEqual([p.width, p.height], [CAST_RECORDS[r].width, CAST_RECORDS[r].height], file);
+      let drawn = 0;
+      for (let i = 3; i < p.data.length; i += 4) {
+        assert.ok(p.data[i] === 0 || p.data[i] === 255, `${file}: half clear`);
+        drawn += p.data[i] ? 1 : 0;
+      }
+      assert.ok(drawn > 300, `${file}: the hand drawn (${drawn})`);
+    });
+  }
+});
+
+/** The loader's doors over the build's frames, each upload kept with its picture; `missing` files fail. */
+const setDoors = (missing = () => false) => {
+  const uploads = [];
+  return {
+    uploads,
+    renderer: { uploadTexture: (kind, key, c32) => (uploads.push({ key, c32 }), { key }) },
+    fetchArt: async (file) => { if (missing(file)) throw new Error('404'); return file; },
+    decode: async (file) => readPng(rd(`public/${file}`)),
+  };
+};
+
+test('CAST-FORGE-SETS the loader takes the gauntlets\' set for every record, else the bare garments for every record, never a mix', async () => {
+  const d = setDoors();
+  const art = await loadCastForgeArt(palette, d.renderer, ELEMENT_TYPES.Cold, { ...d, armour: iron });
+  assert.equal(art.set, 'Iron');
+  const dye = fistRecordLook(iron, 0).dye;
+  art.records.forEach((rec, r) => {
+    assert.deepEqual(rec.layers.map((t) => t.key), [`fpsc:forge:${castFrameFile(r, 'Iron')}:${dye}`, `fpsc:forge:${castFrameFile(r, 'frost')}`]);
+  });
+  const gap = setDoors((f) => f === castFrameFile(3, 'Iron'));
+  const bare = await loadCastForgeArt(palette, gap.renderer, ELEMENT_TYPES.Cold, { ...gap, armour: iron });
+  assert.equal(bare.set, null, 'one of the set\'s frames missing: the bare hands');
+  bare.records.forEach((rec, r) => {
+    assert.deepEqual(rec.layers.map((t) => t.key), ['linen', 'gauntlet', 'frost'].map((l) => `fpsc:forge:${castFrameFile(r, l)}`), `record ${r}: never a mix`);
+  });
+  const none = setDoors();
+  assert.equal((await loadCastForgeArt(palette, none.renderer, ELEMENT_TYPES.Cold, { ...none, armour: null })).set, null, 'no gauntlets: the bare hands');
+  const nothing = { hand: null, foot: 'Iron', handMaterial: null, footMaterial: ARMOR_MATERIAL.Iron };
+  assert.equal((await loadCastForgeArt(palette, none.renderer, ELEMENT_TYPES.Cold, { ...none, armour: nothing })).set, null, 'boots alone: the bare hands');
+});
+
+test('CAST-FORGE-SETS only the set\'s layer takes the gauntlets\' dye; the light never', async () => {
+  const d = setDoors();
+  await loadCastForgeArt(palette, d.renderer, ELEMENT_TYPES.Shock, { ...d, armour: iron });
+  const dye = fistRecordLook(iron, 0).dye;
+  assert.notEqual(dye, null, 'iron gauntlets are dyed');
+  const baked = (file, withDye) => frameToColor32(snapForgeFrame(readPng(rd(`public/${file}`)), palette), palette, withDye).colors;
+  const set = d.uploads.find((u) => u.key.startsWith(`fpsc:forge:${castFrameFile(2, 'Iron')}`));
+  const light = d.uploads.find((u) => u.key === `fpsc:forge:${castFrameFile(2, 'shock')}`);
+  assert.deepEqual(set.c32.colors, baked(castFrameFile(2, 'Iron'), dye), 'the set\'s arm dyed');
+  assert.notDeepEqual(set.c32.colors, baked(castFrameFile(2, 'Iron'), null), 'and the dye shows');
+  assert.deepEqual(light.c32.colors, baked(castFrameFile(2, 'shock'), null), 'the light as drawn');
+  const steel = { hand: 'Steel', foot: null, handMaterial: ARMOR_MATERIAL.Steel, footMaterial: null };
+  const s = setDoors();
+  const art = await loadCastForgeArt(palette, s.renderer, ELEMENT_TYPES.Shock, { ...s, armour: steel });
+  assert.equal(art.records[1].layers[0].key, `fpsc:forge:${castFrameFile(1, 'Steel')}`, 'steel\'s band is its own: no dye');
+});
+
+test('CAST-FORGE-SETS the attached art names its set, and both draws wear its two layers', async () => {
+  const d = setDoors();
+  const art = { element: ELEMENT_TYPES.Magic, records: [] };
+  await attachCastForgeArt(art, palette, d.renderer, ELEMENT_TYPES.Magic, { ...d, armour: iron, on: true });
+  assert.equal(art.forged, true);
+  assert.equal(art.set, 'Iron');
+  const calls = [];
+  const renderer = { drawScreenQuad: (tex) => calls.push(tex.key) };
+  drawSpellCastHands(renderer, { width: 600, height: 400 }, art, 3, { offsetHeight: 0 });
+  assert.deepEqual(calls.map((k) => k.split(':')[2]), [castFrameFile(3, 'Iron'), castFrameFile(3, 'Iron'), castFrameFile(3, 'magic'), castFrameFile(3, 'magic')]);
+  calls.length = 0;
+  drawSpellHand(renderer, { width: 600, height: 400 }, art, 3, { side: 'left', offsetHeight: 0 });
+  assert.equal(calls.length, 2, 'the spell hand beside a weapon: the set\'s arm and the light');
 });

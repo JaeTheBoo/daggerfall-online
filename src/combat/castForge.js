@@ -3,8 +3,9 @@
 // to Daggerfall's casting hand record for record, and each element's light drawn round it (tools/sprite-forge/fpspell.py).
 // A record is layers, drawn in order: the arm's garments (the sleeve under the glove, as the climbing arms wear them),
 // then the element's light, already cut where the hand lies in front of it. Every element shares the hand's layers, so
-// armour swaps one garment for all five. Both hands of a cast, and the spell hand beside a weapon, draw them; the
-// classic archives stay the fallback while a frame is not in.
+// armour swaps one garment for all five. In an armour set's gauntlets the whole arm is one layer, the set's
+// (tools/sprite-forge/fparmset.py), under the same light. Both hands of a cast, and the spell hand beside a weapon, draw
+// them; the classic archives stay the fallback while a frame is not in.
 
 import { CLIMB_LAYERS, CLIMB_OUTFIT } from './climbForge.js';
 
@@ -31,15 +32,20 @@ export const CAST_RECORDS = Object.freeze(
   ].map(([width, height]) => Object.freeze({ width, height })),
 );
 
-/** A layer's frame of record `r`, as served: `layer` a garment or an element's light. */
+/** A layer's frame of record `r`, as served: `layer` a garment, an armour set's whole arm or an element's light. */
 export const castFrameFile = (record, layer) => `${CAST_FORGE_DIR}${layer}/cast-${record}.png`;
 
-/** The layers a record of `element` wears in `outfit`, drawn in this order; null for an element with no light. */
-export function castLayerNames(element, outfit = CAST_OUTFIT) {
+/** The layers a record of `element` wears, drawn in this order: in `set`'s gauntlets (fistArmour.js armourSetOf's
+ *  names) the set's arm and the light, else `outfit`'s garments and the light; null for an element with no light. */
+export function castLayerNames(element, outfit = CAST_OUTFIT, set = null) {
   const light = CAST_LIGHTS[element];
   if (!light) return null;
+  if (set) return [set, light];
   return [...CAST_LAYERS.map((layer) => outfit[layer] ?? CAST_OUTFIT[layer]), light];
 }
+
+/** Every frame of an armour set's arm, as served. */
+export const castSetFiles = (set) => CAST_RECORDS.map((_, record) => castFrameFile(record, set));
 
 /** Every forged frame the casting hands wear in `outfit`, every element's, as served. */
 export const castForgeFiles = (outfit = CAST_OUTFIT) => [

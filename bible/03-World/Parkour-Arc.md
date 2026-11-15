@@ -24,7 +24,7 @@ ledge. The player meets it on the enhanced lane anywhere there is a wall: town r
   pair of arms is drawn when a spell is readied.
 - **The hands' frames.** A hand opens as it lets go of a hold and closes on the next, and presses flat on a top. The
   reaching arm's fingers feel for a hold. The frames are the first-person forge's (`07-Rendering/First-Person-Forge.md`,
-  `src/combat/climbForge.js`); the climbing paintings stand in until they load.
+  `src/combat/climbForge.js`), in the gauntlets worn; the climbing paintings stand in until they load.
 - **Seen by others.** The climb rides the wire; peers face the wall and are heard climbing; the player's own third-person
   body faces the wall, the Morrowind body included.
 - **Real geometry.** The sensor handles Daggerfall's eaves and roof pitches, dungeon jambs, seams and cracks, and the

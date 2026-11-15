@@ -67,12 +67,15 @@ import { SETTINGS_DEFAULTS } from '../systems/settings/settingsDefaults.js'; // 
 import {
   CLIMB_FORGE,
   CLIMB_FORGE_DIR,
-  CLIMB_LAYERS,
   CLIMB_OUTFIT,
   climbFrameAt,
   climbFrameBox,
   climbFrameFile,
+  climbGarments,
 } from './climbForge.js';
+import { fistRecordLook } from './fistArmour.js'; // the gauntlets the hands wear
+import { snapForgeFrame } from './forgeFrames.js';
+import { frameToColor32 } from './fpsWeapon.js';
 import { forgeArtOn } from '../systems/studioArt/studioArt.js'; // the forged frames only with the forge's art on
 
 /** DFU's design surface (FPSWeapon's 320x200) - module-local: ui/native/nativePanel.js exports the names (audit24's ratchet). */
@@ -692,15 +695,16 @@ export const climbArtUrl = (file) =>
   new URL(file, APP_ROOT ?? globalThis.document?.baseURI ?? 'https://invalid.invalid/').href;
 
 /**
- * The draw: the law plus its textures, each loaded once on first need (a promise in flight draws nothing). A hand
- * wears its forged frame (combat/climbForge.js), a layer a garment of its `outfit`, once each layer's series is loaded,
- * else its painting; a series that will not load is never asked for again. `wear` changes the outfit (armour). With
- * the forge's art off (`forge`, read as the hands are made) the paintings alone, never a forged frame.
- * `fetchBytes` is the door a test comes through; by default the pictures are fetched from the build beside the page.
- * @param {{ renderer?: any, fetchBytes?: ((file: string) => Promise<any>) | null, decode?: (bytes: any) => Promise<any>, outfit?: Record<string, string>, forge?: boolean }} [opts]
+ * The draw: the law plus its textures, each loaded once on first need. A hand wears its forged frame (climbForge.js),
+ * a layer a garment of its `outfit` (`wear` changes it), once each layer's series is in, else its painting; a series
+ * that will not load is never asked again. In gauntlets (the draw's `armour`) both hands wear the set's arm once all
+ * of it is in, dyed as the fists' gauntlets are, else the outfit's: never a mix. With the forge's art off (`forge`)
+ * the paintings alone. `fetchBytes` is a test's door; by default the pictures are fetched from beside the page.
+ * @param {{ renderer?: any, palette?: () => any, fetchBytes?: ((file: string) => Promise<any>) | null, decode?: (bytes: any) => Promise<any>, outfit?: Record<string, string>, forge?: boolean }} [opts]
  */
 export function createClimbHands({
   renderer,
+  palette = () => null,
   fetchBytes = null,
   decode = decodePng,
   outfit = CLIMB_OUTFIT,
@@ -740,9 +744,12 @@ export function createClimbHands({
   };
   /** @type {Set<string>} the forge's frames that would not load: their series is never asked again */
   const failed = new Set();
-  const loadFrame = (file) => {
-    if (tex.has(file) || !renderer) return tex.get(file) ?? null;
-    tex.set(file, null);
+  /** A frame's texture, loaded on first ask: as painted, or with `look` (fistArmour.js fistRecordLook's) a set's
+   *  frame snapped to the palette and dyed by the gauntlets. */
+  const loadFrame = (file, look = null) => {
+    const key = look ? `${file}#${look.dye ?? '-'}` : file;
+    if (tex.has(key) || !renderer) return tex.get(key) ?? null;
+    tex.set(key, null);
     (async () => {
       const bytes = fetchBytes
         ? await fetchBytes(file)
@@ -753,7 +760,16 @@ export function createClimbHands({
           })();
       const img = await decode(bytes);
       if (!img?.width) throw new Error(`${file}: no picture`);
-      tex.set(file, renderer.uploadTexture('img', `climbhands:${file}`, toScreenOrder(img))); // a PNG's rows are top-first: a screen quad wants them so (HT3)
+      const pal = look ? palette() : null;
+      if (look && !pal) throw new Error(`${file}: no palette to dye it in`);
+      tex.set(
+        key,
+        renderer.uploadTexture(
+          'img',
+          `climbhands:${key}`,
+          look ? frameToColor32(snapForgeFrame(img, pal), pal, look.dye ?? null) : toScreenOrder(img), // a PNG's rows are top-first: a screen quad wants them so (HT3)
+        ),
+      );
     })().catch((e) => {
       const forgedFrame = file.startsWith(CLIMB_FORGE_DIR);
       if (!forgedFrame || ![...failed].some((failedFile) => failedFile.startsWith(CLIMB_FORGE_DIR))) {
@@ -764,15 +780,28 @@ export function createClimbHands({
     return null;
   };
   let wearing = { ...CLIMB_OUTFIT, ...outfit };
-  /** A series' frame at `at` (0..1), a texture a layer, once every frame of each layer is in: a hand never shows half
-   *  a series. */
-  const forged = (series, at) => {
-    const layers = CLIMB_LAYERS.map((layer) =>
-      Array.from({ length: series.count }, (_, k) => climbFrameFile(series, k, wearing[layer])),
+  /** Every frame of `garments`' series, a texture a frame by layer, once each is in; null while one is not, or for
+   *  good where one will not load. */
+  const layersOf = (series, garments, look) => {
+    const layers = garments.map((garment) =>
+      Array.from({ length: series.count }, (_, k) => climbFrameFile(series, k, garment)),
     );
     if (layers.some((files) => files.some((layerFile) => failed.has(layerFile)))) return null;
-    const all = layers.map((files) => files.map(loadFrame));
-    return all.every((t) => t.every(Boolean)) ? all.map((t) => t[climbFrameAt(series, at)]) : null;
+    const all = layers.map((files) => files.map((file) => loadFrame(file, look)));
+    return all.every((t) => t.every(Boolean)) ? all : null;
+  };
+  /** The look both hands wear: the gauntlets' set once every frame of both its series is in, else the outfit's. */
+  const lookOf = (armour) => {
+    const look = armour ? fistRecordLook(armour, 0) : null; // a punch's record: the gauntlets', never the boots'
+    if (!look) return null;
+    const ready = Object.values(CLIMB_FORGE).map((series) => layersOf(series, [look.set], look));
+    return ready.every(Boolean) ? look : null;
+  };
+  /** A series' frame at `at` (0..1), a texture a layer, once every frame of each layer is in: a hand never shows half
+   *  a series. */
+  const forged = (series, at, look) => {
+    const all = layersOf(series, climbGarments(wearing, look?.set ?? null), look);
+    return all ? all.map((t) => t[climbFrameAt(series, at)]) : null;
   };
   return {
     law,
@@ -787,10 +816,13 @@ export function createClimbHands({
     showing() {
       return law.out.present > 0 && (law.out.grips.length > 0 || !!law.out.reach);
     },
-    /** `offsetHeight`: the large HUD's bar the hands stand on, as the classic sprite does (FPSWeapon.cs:146-155). */
-    draw(canvas, { tint = null, offsetHeight = weaponOffsetHeight() } = {}) {
+    /** `offsetHeight`: the large HUD's bar the hands stand on, as the classic sprite does (FPSWeapon.cs:146-155);
+     *  `armour` what the hands wear (fistArmour.js fistArmourOf). */
+    draw(canvas, { tint = null, offsetHeight = weaponOffsetHeight(), armour = null } = {}) {
       const out = law.out;
       if (!canvas || !renderer || out.present <= 0) return false;
+      let look; // the gauntlets' look, read once a draw and only where a forged frame is asked
+      const lookNow = () => (look === undefined ? (look = armour ? lookOf(armour) : null) : look);
       const sx = canvas.width / NATIVE_W,
         sy = canvas.height / NATIVE_H;
       const quad = (t, b) =>
@@ -804,7 +836,7 @@ export function createClimbHands({
       // each sprite its forged frame, its box grown by the frame's pad; else its painting in the painting's box. The
       // player's own painting (the Replacements pane) outranks the forge's frames
       const one = (b, art, series, at) => {
-        const frames = !forge || hasPlayerPicture(art.picture) ? null : forged(series, at);
+        const frames = !forge || hasPlayerPicture(art.picture) ? null : forged(series, at, lookNow());
         if (frames) {
           const box = climbFrameBox(b, art, series);
           for (const layerFrame of frames) quad(layerFrame, box);

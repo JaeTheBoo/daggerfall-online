@@ -454,5 +454,23 @@
       "test/systems/profreticle.test.js",
       "test/systems/gatherfeel.test.js"
     ]
+  },
+  {
+    "name": "TOOLS-SETS-free-hand-bare",
+    "file": "src/combat/toolArt.js",
+    "old": "{ flipAll: flipHorizontal, offsetHeight, view, home: held.point, armour })",
+    "new": "{ flipAll: flipHorizontal, offsetHeight, view, home: held.point })",
+    "tests": [
+      "test/combat/toolforge.test.js"
+    ]
+  },
+  {
+    "name": "TOOLS-SETS-gather-unarmoured",
+    "file": "src/combat/toolForge.js",
+    "old": "export const ARMOURED_TOOLS = Object.freeze(['gather']);",
+    "new": "export const ARMOURED_TOOLS = Object.freeze([]);",
+    "tests": [
+      "test/combat/toolforge.test.js"
+    ]
   }
 ]

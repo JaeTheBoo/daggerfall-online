@@ -2,7 +2,7 @@
   {
     "name": "CASTFORGE-never-laid-over",
     "file": "src/combat/fpsSpellCasting.js",
-    "old": "    if (forged && art && art.element === element) Object.assign(art, { forged: true, records: forged.records });\n",
+    "old": "    if (forged && art && art.element === element)\n      Object.assign(art, { forged: true, set: forged.set, records: forged.records });\n",
     "new": "",
     "tests": [
       "test/combat/castforge.test.js"
@@ -67,6 +67,33 @@
     "file": "src/combat/castForge.js",
     "old": "export const castFrameFile = (record, layer) => `${CAST_FORGE_DIR}${layer}/cast-${record}.png`;",
     "new": "export const castFrameFile = (record, layer) => `${CAST_FORGE_DIR}${layer}/cast-${record}-0.png`;",
+    "tests": [
+      "test/combat/castforge.test.js"
+    ]
+  },
+  {
+    "name": "CASTFORGE-SETS-gauntlets-unread",
+    "file": "src/combat/fpsSpellCasting.js",
+    "old": "  const look = armour ? fistRecordLook(armour, 0) : null;",
+    "new": "  const look = null;",
+    "tests": [
+      "test/combat/castforge.test.js"
+    ]
+  },
+  {
+    "name": "CASTFORGE-SETS-no-bare-fallback",
+    "file": "src/combat/fpsSpellCasting.js",
+    "old": "  for (const set of look ? [look.set, null] : [null]) {",
+    "new": "  for (const set of look ? [look.set] : [null]) {",
+    "tests": [
+      "test/combat/castforge.test.js"
+    ]
+  },
+  {
+    "name": "CASTFORGE-SETS-light-dyed",
+    "file": "src/combat/fpsSpellCasting.js",
+    "old": "            const dye = set && layer === set ? (look?.dye ?? null) : null;",
+    "new": "            const dye = set ? (look?.dye ?? null) : null;",
     "tests": [
       "test/combat/castforge.test.js"
     ]

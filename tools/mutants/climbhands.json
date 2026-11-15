@@ -614,8 +614,8 @@
   {
     "name": "AUDIT-CLIMBHANDS-bar-ignored-by-default",
     "file": "src/combat/climbHands.js",
-    "old": "    draw(canvas, { tint = null, offsetHeight = weaponOffsetHeight() } = {}) {",
-    "new": "    draw(canvas, { tint = null, offsetHeight = 0 } = {}) {",
+    "old": "    draw(canvas, { tint = null, offsetHeight = weaponOffsetHeight(), armour = null } = {}) {",
+    "new": "    draw(canvas, { tint = null, offsetHeight = 0, armour = null } = {}) {",
     "tests": [
       "test/player/climb/climbhands.test.js",
       "test/player/climb/auditclimbhands.test.js"
@@ -664,8 +664,8 @@
   {
     "name": "AUDIT-CLIMBHANDS-drawn-under-the-map",
     "file": "src/combat/weapon/weaponRig.js",
-    "old": "!eotbHidesWeapon() && !sheetWindowUp()) climbHands.draw(c, { tint: fpTint });",
-    "new": "!eotbHidesWeapon()) climbHands.draw(c, { tint: fpTint });",
+    "old": "!eotbHidesWeapon() && !sheetWindowUp()) climbHands.draw(c, { tint: fpTint, armour: fistArmourOf(entity?.equip?.slots) });",
+    "new": "!eotbHidesWeapon()) climbHands.draw(c, { tint: fpTint, armour: fistArmourOf(entity?.equip?.slots) });",
     "tests": [
       "test/player/climb/climbhands.test.js",
       "test/player/climb/auditclimbhands.test.js"
@@ -712,6 +712,33 @@
     "file": "src/combat/climbHands.js",
     "old": "      const openShare = clamp01(Math.max(this.openTo[side], this.letGo[side]));",
     "new": "      const openShare = clamp01(this.openTo[side]);",
+    "tests": [
+      "test/combat/climbforge.test.js"
+    ]
+  },
+  {
+    "name": "CLIMBFORGE-SETS-gauntlets-unread",
+    "file": "src/combat/climbHands.js",
+    "old": "    const look = armour ? fistRecordLook(armour, 0) : null; // a punch's record: the gauntlets', never the boots'",
+    "new": "    const look = null;",
+    "tests": [
+      "test/combat/climbforge.test.js"
+    ]
+  },
+  {
+    "name": "CLIMBFORGE-SETS-half-a-set-worn",
+    "file": "src/combat/climbHands.js",
+    "old": "    return ready.every(Boolean) ? look : null;",
+    "new": "    return ready.some(Boolean) ? look : null;",
+    "tests": [
+      "test/combat/climbforge.test.js"
+    ]
+  },
+  {
+    "name": "CLIMBFORGE-SETS-undyed",
+    "file": "src/combat/climbHands.js",
+    "old": "look ? frameToColor32(snapForgeFrame(img, pal), pal, look.dye ?? null) : toScreenOrder(img)",
+    "new": "look ? frameToColor32(snapForgeFrame(img, pal), pal, null) : toScreenOrder(img)",
     "tests": [
       "test/combat/climbforge.test.js"
     ]

@@ -206,7 +206,7 @@ export function createToolHands({ renderer, palette, fetch = (address) => global
       const held = place(canvas, hand, { flipAll: flipHorizontal, offsetHeight, view, armour });
       if (!held) return false;
       renderer.drawScreenQuad(held.tex, held.quad, held.flip ? { u0: 1, v0: 0, u1: 0, v1: 1 } : undefined, tint ?? undefined);
-      const free = hand?.free ? place(canvas, hand.free, { flipAll: flipHorizontal, offsetHeight, view, home: held.point }) : null;
+      const free = hand?.free ? place(canvas, hand.free, { flipAll: flipHorizontal, offsetHeight, view, home: held.point, armour }) : null;
       if (free) renderer.drawScreenQuad(free.tex, free.quad, free.flip ? { u0: 1, v0: 0, u1: 0, v1: 1 } : undefined, tint ?? undefined);
       if (hand?.line && held.point) drawLine(canvas, hand.line, tipOnCanvas([held.point.x, held.point.y], canvas, { flip: held.flip, offsetHeight }), view, tint);
       return true;

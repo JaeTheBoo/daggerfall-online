@@ -693,7 +693,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
   // is the mod without its textures - there is no classic shield art to
   // fall back to.
   const shield = createShieldWidget({ textures: shieldWidgetTextures, audio });
-  const climbHands = createClimbHands({ renderer });   // CLIMB-HANDS: Mac's two paintings on the wall, the sprite lane's (combat/climbHands.js)
+  const climbHands = createClimbHands({ renderer, palette: () => palette });   // CLIMB-HANDS: Mac's two paintings on the wall, the sprite lane's (combat/climbHands.js)
   const toolHands = createToolHands({ renderer, palette: () => palette });   // the life skills' tools, the forge's own (combat/toolArt.js)
   let _shieldTime = 0;   // SW1: Unity's Time.time, for the bob's phase
   // SW1: the sprite, uploaded once per index and kept. The door answers
@@ -1071,18 +1071,23 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
    * themselves are keyed globally by renderer.uploadTexture, so four
    * rigs holding four maps still upload each archive once.
    */
-  const spellCache = new Map();   // element -> art (null while loading)
+  const spellCache = new Map();   // element and gauntlets -> art (null while loading)
+  const spellShown = new Map();   // element -> the art last landed, drawn while new gauntlets' hands load
 
   function spellArtFor(element) {
     if (!palette || !magicAnimFilename(element)) return null;
-    const key = `${element}:${playerPicturesGeneration()}:${dfmodGeneration()}`;
+    const worn = fistArmourOf(entity?.equip?.slots);   // the hands in the gauntlets worn (combat/castForge.js)
+    const key = `${element}:${playerPicturesGeneration()}:${dfmodGeneration()}:${worn.hand ?? ''}:${worn.handMaterial ?? '-'}`;
     if (!spellCache.has(key)) {
       spellCache.set(key, null);
+      // the first hands draw the classic art at once, the forge's laid over it once in; new gauntlets' hands are drawn
+      // only once whole, the last ones standing meanwhile
       loadSpellCastArt(fetchBytes, palette, renderer, element)
-        .then((art) => { spellCache.set(key, art); if (art) return attachCastForgeArt(art, palette, renderer, element); })   // the forge's hands over the classic ones once in
+        .then((art) => { if (!spellShown.has(element)) spellCache.set(key, art); return art && attachCastForgeArt(art, palette, renderer, element, { armour: worn }); })
+        .then((art) => { spellCache.set(key, art); if (art) spellShown.set(element, art); })
         .catch((e) => console.warn('[weaponRig] spell anim load failed', element, e));
     }
-    return spellCache.get(key);
+    return spellCache.get(key) ?? spellShown.get(element) ?? null;
   }
 
   /** WeaponManager.Update's ShowWeapons legs, verbatim order.
@@ -2455,7 +2460,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
       const forgedTool = !!tool && toolHands.forges(tool), standIn = standInHand(tool);
       if (forgedTool || standIn) {
         const view = tool.line || tool.target || tool.free ? { cam: camera?.(), fov: fieldOfView(), viewport: renderer?.worldViewportRect ?? null, aspect: renderer?.worldProjAspect ?? null } : null;   // the rod's float, and a tool's mark, seen through the world's lens
-        if (forgedTool && toolHands.draw(c, tool, { tint: fpTint, view })) return;
+        if (forgedTool && toolHands.draw(c, tool, { tint: fpTint, view, armour: fistArmourOf(entity?.equip?.slots) })) return;   // a hand in the gauntlets worn
         const toolArt = standIn ? artFor(tool) : null;   // an act never plays under a window (the host's own gate), so no held map is up here
         // PROF2: the act says the frame - the Pick-Axe's StrikeDown on each swing (scenes/mineHost.js pickHandFrame), else
         // the idle frame (the steady hand does not swing)
@@ -2468,7 +2473,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
       // hold the stone whatever is drawn - and under the same vetoes the spell's hands take, and the held map's.
       // SPELL-CLIMB: and never under a spell's hands - a cast in flight has them off the stone (frame(), castTakesHands),
       // and a readied spell's stand down while the fists show (above): one pair of arms on the screen.
-      if (c && !paralyzed && !spellHandsDrawn && !fpArm.active() && !eotbHidesWeapon() && !sheetWindowUp()) climbHands.draw(c, { tint: fpTint });
+      if (c && !paralyzed && !spellHandsDrawn && !fpArm.active() && !eotbHidesWeapon() && !sheetWindowUp()) climbHands.draw(c, { tint: fpTint, armour: fistArmourOf(entity?.equip?.slots) });   // in the gauntlets worn
       // TORCH-VIS (2026-09-18, Mac: "if you only have the torch equipped and no weapon, it doesn't show you
       // holding it in first person (morrowind)"): THE TORCH IS NOT THE WEAPON'S TO HIDE, and a SHEATHED STANCE IS
       // NOT A STOWED LIGHT. `shown()` is the WEAPON's visibility - this file says so itself a few lines up, where

@@ -3,7 +3,8 @@
 // fitted to each climbing painting and rendered with its hand opening in steps - the grip from holding the stone (0)
 // to open (the last), the reach from a closed claw to a spread hand. Each frame is its painting's canvas grown by a
 // pad, so open fingers have room. Each frame is a layer a garment: the arm's (the sleeve) under the hand's (the
-// gauntlet), so armour swaps one without the rest. The paintings stay the fallback while a frame is not in.
+// gauntlet), so armour swaps one without the rest. In an armour set's gauntlets the whole arm is one layer, the set's
+// (tools/sprite-forge/fparmset.py). The paintings stay the fallback while a frame is not in.
 
 /** Where the frames are served from, beside the paintings: a folder a garment. */
 export const CLIMB_FORGE_DIR = 'art/climb/';
@@ -25,6 +26,15 @@ const clamp01 = (x) => Math.min(1, Math.max(0, Number.isFinite(x) ? x : 0));
 
 /** A garment's frame `k` of a series, as served. */
 export const climbFrameFile = (series, k, garment) => `${CLIMB_FORGE_DIR}${garment}/${series.name}-${k}.png`;
+
+/** The garments a hand draws, a layer each in this order: in `set`'s gauntlets (fistArmour.js armourSetOf's names) the
+ *  set's whole arm, else `outfit`'s. */
+export const climbGarments = (outfit = CLIMB_OUTFIT, set = null) =>
+  set ? [set] : CLIMB_LAYERS.map((layer) => outfit[layer] ?? CLIMB_OUTFIT[layer]);
+
+/** Every forged frame of an armour set's arm, both series, as served. */
+export const climbSetFiles = (set) =>
+  Object.values(CLIMB_FORGE).flatMap((series) => Array.from({ length: series.count }, (_, k) => climbFrameFile(series, k, set)));
 
 /** Every forged frame an outfit wears, as served. */
 export const climbForgeFiles = (outfit = CLIMB_OUTFIT) =>

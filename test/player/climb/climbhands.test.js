@@ -180,8 +180,8 @@ test('CLIMB-HANDS by source: the rig steps the law on the frame\'s climb and dra
   // drives it through the rig). PIN MOVED (FIELD BUGS 2026-10-22c SPELL-CLIMB): and no climb while a cast's hands play
   // (test/combat/weapon/fb1022c_spellclimb.test.js drives it)
   assert.match(rig, /_climbLower = climbLowerStep\(_climbLower, climbing \|\| \(handsLane && climbHands\.showing\(\)\), dt\);\n(?:\s*\/\/[^\n]*\n)*\s*const castTakesHands = fpsSpellCasting\.isPlayingAnim && !eotbHidesSpellHands\(\);\n\s*const handsClimb = handsLane && _climbLower >= CLIMB_HANDS_AFTER && !castTakesHands \? \(camNow\?\.climb \?\? null\) : null;\n\s*const handsLens = handsClimb \|\| climbHands\.law\.present > 0 \? climbLens\(cv\(\), \{ fov: fieldOfView\(\), viewport: renderer\?\.worldViewportRect \?\? null, aspect: renderer\?\.worldProjAspect \?\? null, offsetHeight: weaponOffsetHeight\(\) \}\) : null;\n\s*climbHands\.update\(dt, handsClimb, \{ yaw: camNow\?\.yaw, pitch: camNow\?\.pitch, lens: handsLens \}\);/);
-  // PIN MOVED (FIELD BUGS 2026-10-22c SPELL-CLIMB): and never under a spell's hands
-  assert.match(rig, /if \(c && !paralyzed && !spellHandsDrawn && !fpArm\.active\(\) && !eotbHidesWeapon\(\) && !sheetWindowUp\(\)\) climbHands\.draw\(c, \{ tint: fpTint \}\);/);
+  // PIN MOVED (FIELD BUGS 2026-10-22c SPELL-CLIMB): and never under a spell's hands; in the gauntlets worn
+  assert.match(rig, /if \(c && !paralyzed && !spellHandsDrawn && !fpArm\.active\(\) && !eotbHidesWeapon\(\) && !sheetWindowUp\(\)\) climbHands\.draw\(c, \{ tint: fpTint, armour: fistArmourOf\(entity\?\.equip\?\.slots\) \}\);/);
   assert.ok(rig.indexOf('climbHands.draw(c') < rig.indexOf('const torchOnly = !shown()'), 'above the sheathe gates');
   const doctrine = rd('test/tooling/doctrine.test.js');
   assert.match(doctrine, /'public\/art\/climb-grip\.png', "OURS - Mac's own/);

@@ -47,6 +47,7 @@ import {
 import { dfmodCifRciImage, dfmodGeneration } from '../systems/dfmodTextures.js';
 import { snapForgeFrame } from './forgeFrames.js'; // a forge frame read back to the player's palette
 import { CAST_OUTFIT, CAST_RECORDS, castFrameFile, castLayerNames } from './castForge.js';
+import { fistRecordLook } from './fistArmour.js'; // the gauntlets the casting hands wear
 import { decodePng } from '../systems/textureReplacement.js';
 import { APP_ROOT } from '../systems/appRoot.js';
 import { forgeArtOn } from '../systems/studioArt/studioArt.js'; // the forge's hands only with its art on
@@ -192,13 +193,15 @@ export async function loadSpellCastArt(getBytes, palette, renderer, element) {
 
 /**
  * The forge's casting hands laid over the classic ones (`art`, loadSpellCastArt's) once every frame of theirs is in: its
- * records become theirs, a layer a garment and the light. The classic hands stand until then, so a slow or failing
- * fetch never leaves a cast without hands; and for good with the forge's art off (`on`), or over the player's own.
+ * records become theirs, a layer a garment (or the gauntlets' set) and the light. The classic hands stand until then,
+ * so a slow or failing fetch never leaves a cast without hands; and for good with the forge's art off (`on`), or over
+ * the player's own. `armour` (fistArmour.js fistArmourOf) is what the hands wear.
  */
 export function attachCastForgeArt(art, palette, renderer, element, { on = forgeArtOn(), ...doors } = {}) {
   if (!on || art?.own) return Promise.resolve(art);
   return loadCastForgeArt(palette, renderer, element, doors).then((forged) => {
-    if (forged && art && art.element === element) Object.assign(art, { forged: true, records: forged.records });
+    if (forged && art && art.element === element)
+      Object.assign(art, { forged: true, set: forged.set, records: forged.records });
     return art;
   });
 }
@@ -213,22 +216,24 @@ async function fetchCastFrame(file) {
 }
 
 /**
- * The forge's casting hands for `element` (combat/castForge.js): every record's layers in `outfit`, each snapped to the
- * player's palette (forgeFrames.js snapForgeFrame) and baked as the classic art is. All or nothing - null when any frame
- * will not load or is not its record's size, so the hands are never half forged. `fetchArt` and `decode` are the doors a
- * test comes through.
- * @returns {Promise<{element:number, forged:true, records:{width:number,height:number,layers:*[]}[]} | null>}
+ * The forge's casting hands for `element` (combat/castForge.js): every record's layers, snapped to the player's palette
+ * and baked as the classic art is. In gauntlets (`armour`, fistArmour.js fistArmourOf) the set's arm, alone dyed as the
+ * fists' gauntlets are, under the light; else, or where a set's frame will not load, `outfit`'s garments: never a mix.
+ * Null when a bare frame will not load or is not its record's size: never half forged. `fetchArt` and `decode` are a
+ * test's doors.
+ * @returns {Promise<{element:number, forged:true, set:string|null, records:{width:number,height:number,layers:*[]}[]} | null>}
  */
 export async function loadCastForgeArt(
   palette,
   renderer,
   element,
-  { fetchArt = fetchCastFrame, decode = decodePng, outfit = CAST_OUTFIT } = {},
+  { fetchArt = fetchCastFrame, decode = decodePng, outfit = CAST_OUTFIT, armour = null } = {},
 ) {
-  const names = castLayerNames(element, outfit);
-  if (!names || !renderer || !palette) return null;
-  try {
-    const records = await Promise.all(
+  if (!castLayerNames(element, outfit) || !renderer || !palette) return null;
+  const look = armour ? fistRecordLook(armour, 0) : null; // a punch's record: the gauntlets', never the boots'
+  const recordsIn = (set) => {
+    const names = /** @type {string[]} */ (castLayerNames(element, outfit, set));
+    return Promise.all(
       CAST_RECORDS.map(async (size, record) => {
         const layers = await Promise.all(
           names.map(async (layer) => {
@@ -236,18 +241,26 @@ export async function loadCastForgeArt(
             const pic = await decode(await fetchArt(file));
             if (pic?.width !== size.width || pic?.height !== size.height)
               throw new Error(`${file}: not its record's size`);
-            const c32 = frameToColor32(snapForgeFrame(pic, palette), palette, null);
-            return renderer.uploadTexture('img', `fpsc:forge:${file}`, c32, { clamp: true });
+            const dye = set && layer === set ? (look?.dye ?? null) : null;
+            const c32 = frameToColor32(snapForgeFrame(pic, palette), palette, dye);
+            return renderer.uploadTexture('img', `fpsc:forge:${file}${dye == null ? '' : `:${dye}`}`, c32, {
+              clamp: true,
+            });
           }),
         );
         return { width: size.width, height: size.height, layers };
       }),
     );
-    return { element, forged: true, records };
-  } catch (e) {
-    console.warn('[spell hands] the forged hands would not load; the classic art stands in', e?.message ?? e);
-    return null;
+  };
+  for (const set of look ? [look.set, null] : [null]) {
+    try {
+      return { element, forged: true, set, records: await recordsIn(set) };
+    } catch (e) {
+      if (!set)
+        console.warn('[spell hands] the forged hands would not load; the classic art stands in', e?.message ?? e);
+    }
   }
+  return null;
 }
 
 /**

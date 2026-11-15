@@ -4,7 +4,7 @@
 // studio lists the guns' layers among the held ones (systems/studioArt/studioArt.js forgeHeldFile).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { forgeGunStrip, forgeGunFrames, dyedHands, GUN_ARCHIVE, GUN_LAYER, GILDED_LAYER } from '../../../src/combat/gun/gunForge.js';
 import { forgeHeldFile } from '../../../src/systems/studioArt/studioArt.js';
 import { THUNDERLOCK_STRIP, FORGE_THUNDERLOCK_STRIP } from '../../../src/combat/gun/thunderlockStrip.js';
@@ -13,6 +13,8 @@ import { loadThunderlockArt, thunderlockFrames, FORGE_THUNDERLOCK_ART } from '..
 import { loadPistoletArt } from '../../../src/combat/gun/pistoletArt.js';
 import { GUN_FEEL, PISTOLET_FEEL, PISTOLET_FORGE_POSE } from '../../../src/combat/gun/gunFeel.js';
 import { readPng } from '../../../tools/pngIO.mjs';
+import { RUN_SETS } from '../../../src/combat/runForge.js';
+import { CROSSBOW_SPRINT } from '../../../src/combat/crossbowSprint.js';
 
 const STRIP = { frames: 3, cellW: 4, cellH: 2 };
 /** A layer `w` x `h`, every texel `rgba` where `drawn(x, y)`. */
@@ -142,4 +144,28 @@ test('GUNFORGE8 the forge\'s Thunderlock strip as drawn: seven 200 x 150 frames,
   const x = set.muzzle.x * set.union.w, y = set.muzzle.y * set.union.h;
   assert.ok(x > 60.5 && x < 65 && y > 35 && y < 40, `the ball at (${x.toFixed(1)}, ${y.toFixed(1)})`);
   assert.deepEqual([FORGE_THUNDERLOCK_ART.widthPct, FORGE_THUNDERLOCK_ART.scale, FORGE_THUNDERLOCK_ART.offset, FORGE_THUNDERLOCK_ART.raise], [200 / 320, 1, 0, -GUN_FEEL.kick]);
+});
+
+test('GUNFORGE-SETS every set the fists wear holds the guns and the crossbow: its hands at every frame the bare hands are, at their size, and laid in a guild\'s gauntlets', async () => {
+  const dir = 'public/art/studio/forge/held/';
+  const bare = readdirSync(dir).filter((f) => /^(THUNDERLOCK|PISTOLET|CROSSBOW)_\d+-\d+_Hands\.png$/.test(f));
+  assert.ok(bare.length >= 31, `the bare hands' frames (${bare.length})`);
+  for (const file of bare) {
+    const size = readPng(readFileSync(dir + file));
+    for (const set of RUN_SETS) {
+      const worn = dir + file.replace('_Hands.png', `_Hands${set}.png`);
+      assert.ok(existsSync(worn), worn);
+      const p = readPng(readFileSync(worn));
+      assert.deepEqual([p.width, p.height], [size.width, size.height], worn);
+    }
+  }
+  const ask = (archive, record, frame, name) => {
+    const f = `${dir}${archive}_${record}-${frame}_${name}.png`;
+    return existsSync(f) ? readPng(readFileSync(f)) : null;
+  };
+  for (const set of ['Mages', 'Knights']) {
+    assert.ok(await forgeGunStrip('thunderlock', FORGE_THUNDERLOCK_STRIP, { hand: set, ask }), `the Thunderlock in ${set}'s gauntlets`);
+    assert.ok(await forgeGunStrip('pistolet', FORGE_PISTOL_STRIP, { hand: set, ask }), `the Pistolet in ${set}'s gauntlets`);
+  }
+  assert.ok(existsSync(`${dir}${CROSSBOW_SPRINT.archive}_0-5_HandsThieves.png`), 'the crossbow\'s carry in the thieves\' gauntlets');
 });

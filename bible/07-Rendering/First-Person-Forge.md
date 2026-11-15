@@ -55,6 +55,11 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
 - **The casting reference.** It keeps only the glove's texels (`reference.mjs` `castClasses`: the leather's palette
   ramps and the outline beside them). Each element's light crosses the hand in its own places, so the other archives'
   glove fills the gaps one archive's light leaves (`union`).
+- **The hands in armour.** `tools/sprite-forge/fparmset.py` renders the casting hands and the climbing hands again in
+  each armour set's gauntlets, as the fists wear them (`fparmour.py`): the set's outfit and plate on the same arm, at
+  the same poses, light and grade, plate and mail onto the metal band. A set's sleeve, glove and plate are one layer,
+  as the held hands are. An element's light is the bare hand's: drawn round the glove, it may cross a plate's edge by
+  a texel.
 - **The held map.** `specs/HELDMAP.json` forges the enhanced travel map's picture (`10-UI/Held-Map-Arc.md`), fitted to
   Mac's painting (`public/art/held-map.png`): a parchment sheet held up before the eye in both hands
   (`tools/sprite-forge/fpheld.py`). The hands are ours: the climbing and casting hands' own arm, its leather glove
@@ -1142,9 +1147,13 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   enhanced climb's hands wear them (`src/combat/climbForge.js`, `src/combat/climbHands.js`): each hand shows the frame
   for how open it is, 0 holding the stone and 1 reaching for the next or pressed flat on a top, and the reaching arm's
   fingers flex as it feels for a hold. A frame's box is its painting's, grown by the pad. The paintings stand in until a
-  whole series is loaded, and for good if one will not load. They are not palette frames: no snap, no dye. The hands
-  wear an outfit, a garment a layer (`climbForge.js` `CLIMB_OUTFIT`), and `wear` swaps one: the door armour comes
-  through. With the DFO Online art off, or over the player's own painting, the paintings alone are drawn.
+  whole series is loaded, and for good if one will not load. The garments are not palette frames: no snap, no dye.
+  The hands wear an outfit, a garment a layer (`climbForge.js` `CLIMB_OUTFIT`), and `wear` swaps one. With the DFO
+  Online art off, or over the player's own painting, the paintings alone are drawn.
+- **The climbing hands in armour.** In gauntlets (`fistRecordLook`) both hands wear the set's arm,
+  `public/art/climb/<Set>/`, one layer (`climbGarments`), once its every frame of both series is in. Each is snapped to
+  the player's palette and dyed as the fists' gauntlets are. Until then, and for good where one will not load, they
+  wear the bare garments: never a mix.
 - **The casting hands' frames.** Each record goes to `public/art/cast/<garment>/cast-<r>.png`, a layer a garment, and
   each element's light to `public/art/cast/<element>/cast-<r>.png`. The classic archive's hands load and draw at once;
   the forge's are laid over them once every frame of an element is in, never half (`fpsSpellCasting.js`
@@ -1153,6 +1162,11 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   layers in order, the right mirrored; the spell hand beside a weapon draws them on its own side. The records are one
   size for every element, so the classic fire's small fourth record does not apply. With the DFO Online art off, or
   over the player's own hands or a mod's (`art.own`), the classic hands alone are drawn.
+- **The casting hands in armour.** In gauntlets (`fistRecordLook`) each record is the set's arm,
+  `public/art/cast/<Set>/cast-<r>.png`, under the element's light (`castLayerNames`). Only the set's layer takes the
+  gauntlets' dye. Where a frame of the set's will not load, every record is the bare garments, never a mix. The rig
+  keys the hands by the gauntlets, and the last hands stay drawn while new ones load (`weaponRig.js` `spellArtFor`).
+  The two-handed cast, the readied hands and the spell hand beside a weapon all draw them.
 - **The held map's pictures.** `fpheld.py --out public/art` renders two. The sheet alone (`held-map-forge-sheet.png`)
   is rendered with the arms set far off, so they neither show on it nor shade it, at the painting's size. The hands'
   hold (`held-map-forge-hands.png`) is a strip on the painting's grid, its rest and then each hand's stir, each frame
@@ -1171,6 +1185,11 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   the Spade digs once when its Use digs (`playToolClip`). `src/combat/toolArt.js` snaps each frame to the palette, dyes
   it as Iron and draws it at its rect; a left hand mirrors all but the one-way swings. Until a tool's frames are in, a
   tool an act drew as a weapon is drawn as that weapon.
+- **The gathering hand in armour.** The gathering hand is the one tool that is a hand (`fptools.py` `ARMOURED`,
+  `toolForge.js` `ARMOURED_TOOLS`). `fptools.py --armour` renders it in each set, `<state>-<frame>_<Set>.png`, on the
+  bare frames' canvas, the table's rect grown to hold them all. The game draws it in the gauntlets worn, dyed by them,
+  both as the Basket's free hand and alone; the bare hand until the set's frames are in, and for good where one will
+  not load.
 - **The tools without the forge.** With the DFO Online art off, or with the frames of the weapon a tool stands in for
   the player's own or a mod's (`forgesTool`, `src/combat/ownWeaponArt.js`), a tool an act drew as a weapon is that
   weapon for good: the Wood-Axe's and the Pick-Axe's swings, the Sickle and the Knife at rest (`standInHand`). A tool no
@@ -1280,6 +1299,14 @@ with `--out public/art/cast`; then the light:
 ```
 python -I tools/sprite-forge/fpspell.py --spec tools/sprite-forge/specs/CAST.json --ref /tmp/ref-CAST.json --grade
 python -I tools/sprite-forge/fpspell.py --spec tools/sprite-forge/specs/CAST.json --out public/art/cast
+```
+
+Then both in every armour set, and the gathering hand (about 4, 10 and 6 minutes):
+
+```
+python -I tools/sprite-forge/fparmset.py --spec tools/sprite-forge/specs/CAST.json --out public/art/cast
+python -I tools/sprite-forge/fparmset.py --spec tools/sprite-forge/specs/CLIMB.json --out public/art/climb
+python -I tools/sprite-forge/fptools.py --out public/art/tools --tools gather --armour all --sets-only
 ```
 
 The held map's reference is read from the painting, with no ARENA2. Its one pose is fitted, then the sheet's shape and
@@ -1470,6 +1497,14 @@ python -I tools/sprite-forge/fpheldforge.py --spec tools/sprite-forge/specs/CROS
 node tools/gunStrips.mjs
 ```
 
+The held layers' run renders the materials' sets; the guilds' hands for the guns and the crossbow run apart:
+
+```
+for s in THUNDERLOCK PISTOLET CROSSBOW; do python -I tools/sprite-forge/fpheldforge.py \
+  --spec tools/sprite-forge/specs/$s.json --out public/art/studio/forge/held \
+  --hands Thieves,Brotherhood,Mages,Fighters,Knights; done
+```
+
 A shield's layers are rendered in every make; `--layers ShieldDaedric,HandsIron` renders only the layers it names.
 Cycles renders only each record's canvas (`fpheldforge.py` `_border`).
 
@@ -1575,22 +1610,26 @@ the screen with the look's turn from the wagon's heading, where DFU's riding pic
   them); `reference.mjs` reads an archive or a spec's pictures, `dwReference.mjs` the sword's mod
 - `tools/sprite-forge/fpgrow.py` - every picture of a record cut to the rect they all draw in, its place and box
   written in; `fpstage.py` `bleed` and `fpforge.py` `ROOM` - the room past the screen a resting frame is rendered with
+- `tools/sprite-forge/fparmset.py` - the climbing and casting arms in each armour set; `fptools.py --armour` - the
+  gathering hand in each set
 - `public/art/studio/forge/WEAPON01/`, `WEAPON02/`, `WEAPON04/`, `WEAPON05/`, `WEAPON06/`, `WEAPON07/`, `WEAPON08/`,
   `WEAPON09/` and `WEAPON10/` - the frames; `public/art/studio/forge/WEAPON02/layers/` and `WEAPON04/layers/` - the
   dagger's and the sword's layers;
   `public/art/studio/forge/bows/` - the held bows; `public/art/studio/forge/lantern/` - the hip lantern's sheet
   (`tools/sprite-forge/lanternpics.py`; `test/player/eyeOfTheBeholder/forgedlantern.test.js`); `public/art/climb/` -
-  the climbing arms'; `public/art/run/` - the running arms'
+  the climbing arms', a folder a garment and a set; `public/art/cast/` - the casting hands', a folder a garment, a set
+  and an element; `public/art/run/` - the running arms'
 - `tools/sprite-forge/lifetools.py` (the seven tools), `fptools.py` (their frames and points) and
   `specs/PICKAXE.json`, `KNIFE.json`, `SICKLE.json`, `SPADE.json`, `BASKET.json`, `ROD.json` and `GATHER.json` with
   their tables; `public/art/tools/` - the frames and tables; `src/combat/toolForge.js` (the catalogue, each act's frame,
   the float), `src/combat/toolArt.js` (the draw), `src/combat/toolAim.js` (a tool on its mark)
   and `src/combat/fishLine.js` (the line);
   `test/combat/toolforge.test.js`
-- `src/combat/climbForge.js` - the climbing frames' catalogue, a frame by how open a hand is and its box;
-  `src/combat/climbHands.js` - each hand's openness and the draw
-- `src/combat/castForge.js` - the casting frames' catalogue, a record's layers; `src/combat/fpsSpellCasting.js`
-  `loadCastForgeArt`, `drawSpellCastHands`; `src/combat/twoHands/spellHand.js` `drawSpellHand`
+- `src/combat/climbForge.js` - the climbing frames' catalogue, a frame by how open a hand is and its box, a set's
+  garments; `src/combat/climbHands.js` - each hand's openness and the draw, in the gauntlets worn
+- `src/combat/castForge.js` - the casting frames' catalogue, a record's layers, bare or a set's;
+  `src/combat/fpsSpellCasting.js` `loadCastForgeArt`, `drawSpellCastHands`; `src/combat/twoHands/spellHand.js`
+  `drawSpellHand`
 - `src/combat/forgeSway.js` - the swing's catalogue, its frames' door, the pendulum and the wearing;
   `test/combat/forge_sway.test.js` - the catalogue against the spec, the frames for steel and each metal, the pendulum
   through a walk, a run and a stop, the wearing, and (ARENA2) the flail's art carrying the swing
@@ -1631,9 +1670,11 @@ the screen with the look's turn from the wagon's heading, where DFU's riding pic
 - `tools/sprite-forge/fpwear.py` - the wear maps: each frame's channels from its pixels' points at rest
   (`fpforge.py` `Eye.surface`); every weapon file's run; each map cut to its frame; the shares worn
 - `test/combat/climbforge.test.js` - the climbing frames against their catalogue and spec, each hand's openness through
-  holds and moves, and the draw wearing them with the paintings standing in
+  holds and moves, and the draw wearing them with the paintings standing in; every set's arm, the hands taking it
+  whole or the bare garments whole, and its dye
 - `test/combat/castforge.test.js` - the casting frames against their catalogue and spec, the loader taking them all or
-  none, and both draws wearing their layers
+  none, and both draws wearing their layers; every set's arm, the loader taking it or the bare garments for every
+  record, and the dye on the set's layer alone
 - `tools/sprite-forge/fpheld.py` (the held map's sheet and grip, its pictures) and `heldClasses.mjs` (the painting
   read); `src/ui/heldMapForge.js` - the held map's pictures, their loader and the hold (`ForgedHands`);
   `test/ui/heldmapforge.test.js` - the spec against the painting, its classes, the sheet under `PAPER` with no hand

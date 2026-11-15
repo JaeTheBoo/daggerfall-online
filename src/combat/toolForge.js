@@ -23,10 +23,10 @@ export const TOOL_FORGE = Object.freeze({
   gather: Object.freeze({ Reach: 5 }),
 });
 
-/** The tools drawn in the gauntlets worn, rendered again in each armour set beside the bare hands: none. Every tool's
- *  hands are bare. */
+/** The tools drawn in the gauntlets worn, rendered again in each armour set beside the bare hands
+ *  (tools/sprite-forge/fptools.py `ARMOURED`): the gathering hand. The other tools draw no hand. */
 /** @type {readonly string[]} */
-export const ARMOURED_TOOLS = Object.freeze([]);
+export const ARMOURED_TOOLS = Object.freeze(['gather']);
 
 /** How large a tool's frames stand against the canvas its table gives them, where not at its forged size: every tool
  *  stands at its forged size. */

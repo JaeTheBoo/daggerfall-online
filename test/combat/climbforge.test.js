@@ -5,8 +5,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { readPng } from '../../tools/pngIO.mjs';
-import { CLIMB_FORGE, CLIMB_FORGE_DIR, CLIMB_LAYERS, CLIMB_OUTFIT, climbForgeFiles, climbFrameAt, climbFrameBox, climbFrameFile } from '../../src/combat/climbForge.js';
+import { CLIMB_FORGE, CLIMB_FORGE_DIR, CLIMB_LAYERS, CLIMB_OUTFIT, climbForgeFiles, climbFrameAt, climbFrameBox, climbFrameFile, climbGarments, climbSetFiles } from '../../src/combat/climbForge.js';
 import { ClimbHands, createClimbHands, GRIP_ART, REACH_ART } from '../../src/combat/climbHands.js';
+import { RUN_SETS } from '../../src/combat/runForge.js';
+import { fistRecordLook } from '../../src/combat/fistArmour.js';
+import { snapForgeFrame } from '../../src/combat/forgeFrames.js';
+import { frameToColor32 } from '../../src/combat/fpsWeapon.js';
+import { ARMOR_MATERIAL } from '../../src/systems/armorMaterials.js';
 
 const root = new URL('../../', import.meta.url);
 const rd = (p) => readFileSync(new URL(p, root));
@@ -187,4 +192,107 @@ test('CLIMB-FORGE the draw with the forge\'s art off: the paintings alone, no fo
   assert.equal(hands.draw(canvas), true);
   assert.deepEqual(quads.map((q) => q.tex.key), ['climbhands:art/climb-grip.png', 'climbhands:art/climb-grip.png']);
   assert.ok(asked.length && asked.every((f) => !f.startsWith(CLIMB_FORGE_DIR)), `the paintings asked for alone (${asked})`);
+});
+
+// ---- the gauntlets: each armour set's whole arm one layer (tools/sprite-forge/fparmset.py)
+
+const iron = { hand: 'Iron', foot: null, handMaterial: ARMOR_MATERIAL.Iron, footMaterial: null };
+const rgbAt = (i) => (i < 64 ? [i * 3, i * 2, i] : [i, i, i]);
+const palette = { getRed: (i) => rgbAt(i)[0], getGreen: (i) => rgbAt(i)[1], getBlue: (i) => rgbAt(i)[2], get: (i) => ({ r: rgbAt(i)[0], g: rgbAt(i)[1], b: rgbAt(i)[2] }) };
+
+test('CLIMB-FORGE-SETS every set the fists wear has both series of its arm, each frame its series\' canvas, edges hard', () => {
+  assert.deepEqual(climbGarments(CLIMB_OUTFIT, 'Iron'), ['Iron'], 'the set\'s arm, one layer');
+  assert.deepEqual(climbGarments(CLIMB_OUTFIT, null), ['linen', 'gauntlet']);
+  for (const set of RUN_SETS) {
+    const files = climbSetFiles(set);
+    assert.equal(files.length, CLIMB_FORGE.grip.count + CLIMB_FORGE.reach.count);
+    for (const file of files) {
+      const p = readPng(rd(`public/${file}`));
+      const s = file.includes('/grip-') ? CLIMB_FORGE.grip : CLIMB_FORGE.reach;
+      assert.deepEqual([p.width, p.height], [s.w, s.h], file);
+      let drawn = 0;
+      for (let i = 3; i < p.data.length; i += 4) {
+        assert.ok(p.data[i] === 0 || p.data[i] === 255, `${file}: half clear`);
+        drawn += p.data[i] ? 1 : 0;
+      }
+      assert.ok(drawn > 0.1 * s.w * s.h, `${file}: an arm drawn (${drawn})`);
+    }
+  }
+});
+
+/** The hands over the build's frames and paintings; `missing` files fail; every upload kept with its picture. */
+function setRig(missing = () => false, pal = palette) {
+  const quads = [], asked = [], uploads = new Map();
+  const renderer = { uploadTexture: (_k, key, img) => (uploads.set(key, img), { key }), drawScreenQuad: (tex) => quads.push(tex.key) };
+  const hands = createClimbHands({
+    renderer,
+    palette: () => pal,
+    fetchBytes: async (f) => { asked.push(f); if (missing(f)) throw new Error('none'); return f; },
+    decode: async (f) => readPng(rd(`public/${f}`)),
+    forge: true,
+  });
+  for (let i = 0; i < 90; i++) hands.update(DT, hang(0), { yaw: 0, pitch: 0 });
+  return { hands, quads, asked, uploads };
+}
+const settle = async (hands, armour, n = 3) => {
+  for (let i = 0; i < n; i++) {
+    hands.draw({ width: 640, height: 400 }, { armour, offsetHeight: 0 });
+    await new Promise((r) => setTimeout(r, 0));
+  }
+};
+
+test('CLIMB-FORGE-SETS both hands wear the gauntlets\' set once its every frame is in, else the bare garments, never a mix', async () => {
+  const { hands, quads } = setRig();
+  const dye = fistRecordLook(iron, 0).dye;
+  hands.draw({ width: 640, height: 400 }, { armour: iron, offsetHeight: 0 });
+  await settle(hands, iron);
+  quads.length = 0;
+  hands.draw({ width: 640, height: 400 }, { armour: iron, offsetHeight: 0 });
+  assert.deepEqual(quads, [`climbhands:art/climb/Iron/grip-0.png#${dye}`, `climbhands:art/climb/Iron/grip-0.png#${dye}`], 'both closed on the stone, in iron');
+  const gap = setRig((f) => f === `${CLIMB_FORGE_DIR}Iron/reach-2.png`);
+  const warn = console.warn;
+  console.warn = () => {};
+  try {
+    await settle(gap.hands, iron, 4);
+  } finally {
+    console.warn = warn;
+  }
+  gap.quads.length = 0;
+  gap.hands.draw({ width: 640, height: 400 }, { armour: iron, offsetHeight: 0 });
+  assert.deepEqual(gap.quads, ['linen/grip-0', 'gauntlet/grip-0', 'linen/grip-0', 'gauntlet/grip-0'].map((f) => `climbhands:art/climb/${f}.png`),
+    'a frame of the set\'s reach missing: the bare garments, the grip too');
+  const n = gap.asked.length;
+  await settle(gap.hands, iron);
+  assert.equal(gap.asked.length, n, 'never asked for again');
+  const bare = setRig();
+  await settle(bare.hands, null);
+  bare.quads.length = 0;
+  bare.hands.draw({ width: 640, height: 400 }, { offsetHeight: 0 });
+  assert.ok(bare.quads.length === 4 && bare.quads.every((k) => !k.includes('/Iron/')), 'no gauntlets: the bare garments');
+  assert.ok(bare.asked.every((f) => !f.includes('/Iron/')), 'and the set never asked for');
+});
+
+test('CLIMB-FORGE-SETS only the set\'s layer is snapped and dyed; the bare garments drawn as painted; no palette, no set', async () => {
+  const { hands, uploads } = setRig();
+  await settle(hands, iron);
+  const dye = fistRecordLook(iron, 0).dye;
+  const file = `${CLIMB_FORGE_DIR}Iron/grip-0.png`;
+  const want = frameToColor32(snapForgeFrame(readPng(rd(`public/${file}`)), palette), palette, dye);
+  assert.deepEqual(uploads.get(`climbhands:${file}#${dye}`).colors, want.colors, 'the set\'s arm dyed as the fists\' gauntlets');
+  assert.notDeepEqual(want.colors, frameToColor32(snapForgeFrame(readPng(rd(`public/${file}`)), palette), palette, null).colors, 'and the dye shows');
+  const bare = setRig();
+  await settle(bare.hands, null);
+  const linen = readPng(rd(`public/${CLIMB_FORGE_DIR}linen/grip-0.png`));
+  assert.deepEqual([...bare.uploads.get(`climbhands:${CLIMB_FORGE_DIR}linen/grip-0.png`).colors], [...linen.data], 'the bare sleeve as painted');
+  const blind = setRig(() => false, null);
+  const warn = console.warn;
+  console.warn = () => {};
+  try {
+    await settle(blind.hands, iron, 4);
+  } finally {
+    console.warn = warn;
+  }
+  blind.quads.length = 0;
+  blind.hands.draw({ width: 640, height: 400 }, { armour: iron, offsetHeight: 0 });
+  assert.ok(blind.quads.length === 4 && blind.quads.every((k) => !k.includes('/Iron/')), 'no palette to dye in: the bare garments');
 });

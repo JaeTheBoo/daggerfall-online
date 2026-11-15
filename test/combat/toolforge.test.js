@@ -8,7 +8,7 @@ import { readPng } from '../../tools/pngIO.mjs';
 import {
   TOOL_FORGE, toolFrameFile, toolForgeFiles, toolFrameAt, rodHand, basketHand, clipFrame, playToolClip, toolClipHand,
   TOOL_CLIP_FPS, ROD_HAUL_FPS, sickleHandFrame, knifeHandFrame, castPoint, floatOf, FLOAT, toolTableFile, toolTableFiles,
-  GATHER_REACH, plantsCut, REAP_CUT,
+  GATHER_REACH, plantsCut, REAP_CUT, ARMOURED_TOOLS,
 } from '../../src/combat/toolForge.js';
 import { onto, strikeOnto, markOnScreen, lookPoint, TOOL_REACH, BITE, BITE_HOLD } from '../../src/combat/toolAim.js';
 import { faceDeg, onBody, onGround, markAt, SPOTS_ACROSS } from '../../src/scenes/gatherMarks.js';
@@ -26,7 +26,7 @@ import { treeTrunkRadius, TRUNK_R, CHIPS } from '../../src/scenes/treeHost.js';
 import { plantsOf, reapMark, patchFlats, REAP_AT } from '../../src/scenes/herbHost.js';
 import { viewPoint, tipOnCanvas, lineCells, lineSag } from '../../src/combat/fishLine.js';
 import { createToolHands, standInHand, forgesTool } from '../../src/combat/toolArt.js';
-import { WEAPON_FILE, weaponTypeForItem } from '../../src/combat/fpsWeapon.js';
+import { WEAPON_FILE, weaponTypeForItem, frameToColor32 } from '../../src/combat/fpsWeapon.js';
 import { FLY_S, createFishAct } from '../../src/systems/fishAct.js';
 import { SICKLE_HAND } from '../../src/scenes/herbHost.js';
 import { KNIFE_HAND } from '../../src/scenes/huntHost.js';
@@ -40,6 +40,10 @@ import { foragingCustomItemsForGroup, lootTemplate, PROFESSION_TOOL_HOW } from '
 import { FORAGING_GROUP, FT } from '../../src/systems/foraging/foragingLaw.js';
 import { templateByIndex } from '../../src/systems/item/itemTemplates.js';
 import { _resetModSettings, setModSetting } from '../../src/systems/modSettings.js';
+import { RUN_SETS } from '../../src/combat/runForge.js';
+import { fistRecordLook } from '../../src/combat/fistArmour.js';
+import { snapForgeFrame } from '../../src/combat/forgeFrames.js';
+import { ARMOR_MATERIAL } from '../../src/systems/armorMaterials.js';
 
 function online(fn) {
   const had = Object.getOwnPropertyDescriptor(globalThis, 'location');
@@ -454,4 +458,76 @@ test('TOOLS14: a struck tree shudders away from the one who struck it and settle
   assert.ok(treeTrunkRadius({ flat: { jungle: 0, js: 1 } }) > 0.5, 'a banyan\'s is thick');
   assert.equal(treeTrunkRadius({ flat: null }), 0.25);
   assert.deepEqual([CHIPS.archive, CHIPS.record], [GATHER_ART_ARCHIVE, GATHER_ART.chip], 'chips of fresh wood, the gathering\'s own picture');
+});
+
+// ---- the gathering hand in the gauntlets worn (tools/sprite-forge/fptools.py --armour)
+
+test('TOOLS-SETS: the gathering hand is drawn in every set the fists wear, on the bare hand\'s one canvas', () => {
+  assert.deepEqual(ARMOURED_TOOLS, ['gather'], 'the one tool that is a hand');
+  const table = JSON.parse(readFileSync(`public/${toolTableFile('gather')}`, 'utf8'));
+  for (const set of RUN_SETS) {
+    for (const [state, n] of Object.entries(TOOL_FORGE.gather)) {
+      for (let k = 0; k < n; k++) {
+        const f = `public/${toolFrameFile('gather', state, k, set)}`;
+        const { width, height, data } = readPng(readFileSync(f));
+        assert.deepEqual([width, height], table[state].rect.slice(2), `${f}: the table's canvas`);
+        let drawn = 0;
+        for (let i = 3; i < data.length; i += 4) drawn += data[i] ? 1 : 0;
+        assert.ok(drawn > 500, `${f}: the hand drawn (${drawn})`);
+      }
+    }
+  }
+  assert.deepEqual(toolForgeFiles('Iron'), Array.from({ length: TOOL_FORGE.gather.Reach }, (_, k) => toolFrameFile('gather', 'Reach', k, 'Iron')));
+});
+
+/** The tool hands over the build's frames and tables; `missing` paths fail; each upload kept with its picture. */
+function gatherRig(missing = () => false) {
+  const rgbAt = (i) => (i < 64 ? [i * 3, i * 2, i] : [i, i, i]);
+  const pal = { getRed: (i) => rgbAt(i)[0], getGreen: (i) => rgbAt(i)[1], getBlue: (i) => rgbAt(i)[2], get: (i) => ({ r: rgbAt(i)[0], g: rgbAt(i)[1], b: rgbAt(i)[2] }) };
+  const drawn = [], uploads = new Map();
+  const renderer = { uploadTexture: (_k, key, c32) => (uploads.set(key, c32), key), drawScreenQuad: (tex) => drawn.push(tex) };
+  const hands = createToolHands({
+    renderer, palette: () => pal, root: 'http://x/', forge: true,
+    fetch: async (u) => {
+      const path = u.replace('http://x/', '');
+      if (missing(path)) return { ok: false, status: 404 };
+      return { ok: true, arrayBuffer: async () => new TextEncoder().encode(path).buffer, json: async () => JSON.parse(readFileSync(`public/${path}`, 'utf8')) };
+    },
+    decode: (bytes) => readPng(readFileSync(`public/${new TextDecoder().decode(bytes)}`)),
+  });
+  return { hands, drawn, uploads, pal };
+}
+
+test('TOOLS-SETS: the free hand in gauntlets wears the set\'s frames, dyed by them; a set that will not load leaves the bare hand, every frame', async () => {
+  const iron = { hand: 'Iron', foot: null, handMaterial: ARMOR_MATERIAL.Iron, footMaterial: null };
+  const dye = fistRecordLook(iron, 0).dye;
+  const canvas = { width: 640, height: 400 };
+  const basket = (armour) => [canvas, { tool: 'basket', state: 'Idle', frame: 0, free: { tool: 'gather', state: 'Reach', frame: 2 } }, { flipHorizontal: false, offsetHeight: 0, armour }];
+  /** Draw until the hand's frames are in (each a real picture decoded and snapped), then once more. */
+  const settled = async (rig, armour, want) => {
+    for (let i = 0; i < 200 && !rig.drawn.includes(want); i++) {
+      rig.hands.draw(...basket(armour));
+      await new Promise((r) => setTimeout(r, 10));
+    }
+    rig.hands.draw(...basket(armour));
+  };
+  const { hands, drawn, uploads, pal } = gatherRig();
+  await settled({ hands, drawn }, iron, `tool:gather:Iron:${dye}:Reach:2`);
+  assert.deepEqual(drawn.slice(-2), ['tool:basket:Idle:0', `tool:gather:Iron:${dye}:Reach:2`], 'the Basket as ever, the hand in iron');
+  const file = `public/${toolFrameFile('gather', 'Reach', 2, 'Iron')}`;
+  const want = frameToColor32(snapForgeFrame(readPng(readFileSync(file)), pal), pal, dye);
+  assert.deepEqual(uploads.get(`tool:gather:Iron:${dye}:Reach:2`).colors, want.colors, 'dyed as the fists\' gauntlets');
+  const gap = gatherRig((path) => path === toolFrameFile('gather', 'Reach', 4, 'Iron'));
+  const warn = console.warn;
+  console.warn = () => {};
+  try {
+    await settled(gap, iron, 'tool:gather:Reach:2');
+  } finally {
+    console.warn = warn;
+  }
+  assert.equal(gap.drawn.at(-1), 'tool:gather:Reach:2', 'one of the set\'s frames missing: the bare hand');
+  assert.ok(!gap.drawn.some((k) => k.includes(':Iron:')), 'never the set\'s');
+  const bare = gatherRig();
+  await settled(bare, null, 'tool:gather:Reach:2');
+  assert.equal(bare.drawn.at(-1), 'tool:gather:Reach:2', 'no gauntlets: the bare hand');
 });
