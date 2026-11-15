@@ -998,6 +998,19 @@ coin, past every cap and the hour's ceiling, and answers `pv: 1`, so the page ta
 arrival is the home's as a stock's piece is. Each proof is spent once by its id: the 512 newest of a kind are kept
 in the held clock (`pv`), with the prover's own book (`b`, at most 4,096 characters).
 
+**What the watching let in is marked.** Under `log` the home marks each thing it let in on the page's word alone:
+a piece in the piece book (`un`, the 1,024 newest), a stacking kind's count (`uc`), and gold past what its rules
+pay (`ov`): a claim paid past them, a pile not given up, a purse written higher, a marked piece's sale. The gold
+mark is held to the gold the save holds, its banks and the gold that may come back with no word. Marks ride the
+held clock in the save, and under `on` none is added.
+
+**Nothing marked is handed on.** The setting `HANDOVER` (`on`, `log`, else off), read by the relay's homes and by
+the account service, gates every hand-over to another player (`src/net/realm/handOverLaw.js`). A move that hands
+value on, a trade or any route that takes the record `outbound`, refuses with `piece-unproved` where a marked piece
+leaves or a marked kind falls below its marked count. It refuses with `gold-unproved` where the gold left is below
+the marked gold. A pile another home asks for is refused the same way. Under `log` each is only logged
+(`handover: <id> log <why>`).
+
 **A refusal and nothing.** A prover that has no word on a thing, or throws, leaves it to the rules it had before.
 A refusal, a proof spent before (`spent`) among them, is refused where the home holds the rules and counted under
 its reason. Where the home only watches, it is counted as `log-` and its reason, and judged as before. `wait` says

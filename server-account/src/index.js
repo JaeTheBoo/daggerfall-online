@@ -364,6 +364,7 @@ import { SESSION_PASS_HEADER } from '../../src/net/sessionPassLaw.js';   // SESS
 import { PROGRESS_ROUTES, seatRefusalOf, progressConfig, progressRoom, progressSpent } from './progress.js';   // INT16-INT17: a progression claim's seat, and the play that pays for it
 import { isGzip, gzipSizeOf, gunzipText, REALM_TEXT_MAX_BYTES } from '../../src/net/realm/realmSaveCodec.js';   // REALM-GZIP: a save rides packed
 import { tradeRealm, REALM_TRADE_BODY_MAX } from './realmTrade.js';   // REALM P2.1: a trade, settled here
+import { handOverModeOf } from '../../src/net/realm/handOverLaw.js'; // how strict the gate is on what a home took in unproved
 import { wildInsure, wildPolicies } from './wildInsure.js';   // WILD-INSURE (2026-10-26): a policy on a piece of gear, written against its premium off the record
 import { lowerVillainy, villainReportDown } from './villainy.js';   // PVP-VILLAIN-KEEP: the villain meter lowered by a Renown report
 import { renownServed, renownRealmOf, renownPageReport, renownAsked } from './renownServed.js';   // a realm character's Renown from the game server's kills, under OWN_MODE skills:server
@@ -940,7 +941,7 @@ const service = {
     if (shed && !anyReplica) return overloaded(origin);
     const db = anyReplica ? replicaDb(env.DB, REPLICA_ANY) : routeDb(env.DB, path, request.method, d1BookmarkOf(request));
     if (db !== env.DB) held.session = db;
-    const ctx = { db, primary: env.DB, subtle, rand, nowS };   // SCALE4g: `primary` the binding, for a read-then-store a session must not make (board.js)
+    const ctx = { db, primary: env.DB, subtle, rand, nowS, handOver: handOverModeOf(env) };   // SCALE4g: `primary` the binding, for a read-then-store a session must not make (board.js)
 
     try {
       // PATREON-LINK: THE THREE DOORS A BROWSER AND PATREON KNOCK AT. No session: each is proven by what it carries

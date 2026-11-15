@@ -17,6 +17,8 @@ export const BOUGHT_MAX = 512;
 /** The most pieces a home holds told wear for between two folds, and the most wear a piece is told to have. */
 export const WORN_MAX = 128;
 export const WEAR_MOST = 1e7;
+/** The most pieces a home remembers it took in on the page's word alone (`un`): none of them is handed on. */
+export const UNPROVED_MAX = 1024;
 /** The most mends a home holds paid for and not yet risen. */
 export const MENDS_PAID_MAX = 128;
 /** A piece's wear as a frame or a book may say it: a number from nothing to WEAR_MOST. @param {unknown} c */
@@ -31,8 +33,10 @@ const record = (/** @type {unknown} */ v) => !!v && typeof v === 'object' && !Ar
  * save (id and print), `up` the changes of power accepted, `sk` the room each stacking kind was given to rise, `aw`
  * and `uk` the pieces and the counts that left a save with no word and are gone. For what a character puts down for
  * others: `of` the pieces offered, `gv` the ids given since the last save, `os` and `on` each kind's count offered.
+ * What the home took in on the page's word alone, where it only watches: `un` the pieces, `uc` each kind's count.
  * @typedef {{ ar?: [string, string][], up?: [string, string][], aw?: [string, string][], sk?: Record<string, number>,
- *   uk?: Record<string, number>, of?: [string, string][], gv?: string[], os?: Record<string, number>, on?: Record<string, number> } & Bought & Worn} PieceBook
+ *   uk?: Record<string, number>, of?: [string, string][], gv?: string[], os?: Record<string, number>, on?: Record<string, number>,
+ *   un?: string[], uc?: Record<string, number> } & Bought & Worn} PieceBook
  */
 const pairs = (/** @type {unknown} */ v, /** @type {number} */ most) =>
   Array.isArray(v)
@@ -77,7 +81,9 @@ export function pieceBookOf(v) {
     ? o.gv.filter((u) => typeof u === 'string' && PIECE_UID_RE.test(u)).slice(-OFFERED_MAX)
     : [];
   if (gv.length) out.gv = [...gv];
-  for (const k of ['sk', 'uk', 'os', 'on']) {
+  const un = Array.isArray(o.un) ? [...new Set(o.un.filter((u) => typeof u === 'string' && PIECE_UID_RE.test(u)))].slice(-UNPROVED_MAX) : [];
+  if (un.length) out.un = un;
+  for (const k of ['sk', 'uk', 'os', 'on', 'uc']) {
     const t = tally(o[k]);
     if (t.length) out[k] = Object.fromEntries(t);
   }

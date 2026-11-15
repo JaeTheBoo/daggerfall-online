@@ -21,7 +21,7 @@ import {
   wearOk,
   pieceBookOf,
 } from './pieceBookShape.js';
-import { MENDS_PAID_MAX } from './pieceBookShape.js';
+import { MENDS_PAID_MAX, UNPROVED_MAX } from './pieceBookShape.js';
 import { skillsAllHeld } from './saveOwners.js';
 
 export { PIECE_UID_RE, ARRIVALS_MAX, ACCEPTED_MAX, AWAY_MAX, STACK_ROOMS_MAX, pieceBookOf };
@@ -88,6 +88,14 @@ const SPENT_FIELDS = Object.freeze(['trappedSoulType', 'poisonType']);
 const spent = (/** @type {unknown} */ v) => v == null || v === -1;
 
 const record = (/** @type {unknown} */ v) => !!v && typeof v === 'object' && !Array.isArray(v);
+/** Book `b`, in place, with piece `uid` marked taken in on the page's word alone (handOverLaw.js). @param {any} b @param {string} uid */
+const unproved = (b, uid) => {
+  b.un = [...(b.un ?? []).filter((/** @type {string} */ u) => u !== uid), uid].slice(-UNPROVED_MAX);
+};
+/** Book `b`, in place, with `n` more of stacking kind `k` marked so. @param {any} b @param {string} k @param {number} n */
+const unprovedCount = (b, k, n) => {
+  if (n > 0) b.uc = { ...(b.uc ?? {}), [k]: (b.uc?.[k] ?? 0) + n };
+};
 const uidOf = (/** @type {any} */ it) => (typeof it?.uid === 'string' && PIECE_UID_RE.test(it.uid) ? it.uid : null);
 
 /** Coin and letters of credit: the purse's, never a piece. @param {any} it */
@@ -246,6 +254,7 @@ export function arrivalVerdict(book, a, { held, granted = new Set(), stocked = n
     if (!open(false)) return { book: done(), most, no };
     if (back > 0) b.uk = { ...(b.uk ?? {}), [k]: (b.uk?.[k] ?? 0) - back };
     b.sk = { ...(b.sk ?? {}), [k]: (b.sk?.[k] ?? 0) + (n - most) };
+    unprovedCount(b, k, n - most);
     return { book: done(), most: n, why: back > 0 ? 'gone' : kind ? a.k : 'kind' };
   }
   const uid = uidOf(a.it);
@@ -257,6 +266,7 @@ export function arrivalVerdict(book, a, { held, granted = new Set(), stocked = n
     const mine = held.by.get(uid);
     const same = put[1] === print || (!!mine && onlyFell(mine, a.it));
     if (!same && !log) return { book: done(), no: 'changed' };
+    if (!same) unproved(b, uid);
     b.of = (b.of ?? []).filter(([u]) => u !== uid);
     if (!mine) b.ar = [...(b.ar ?? []), /** @type {[string, string]} */ ([uid, print])].slice(-ACCEPTED_MAX);
     return { book: done(), has: true, ...(same ? {} : { why: 'changed' }) };
@@ -268,6 +278,7 @@ export function arrivalVerdict(book, a, { held, granted = new Set(), stocked = n
   if (away) {
     // it left with no word, so it is gone: where the home only watches, it is taken back in and counted
     if (!log) return { book: done(), no: 'gone' };
+    unproved(b, /** @type {string} */ (uid));
     b.aw = (b.aw ?? []).filter(([u]) => u !== uid);
     b.ar = [...(b.ar ?? []), /** @type {[string, string]} */ ([/** @type {string} */ (uid), print])].slice(
       -ACCEPTED_MAX,
@@ -282,6 +293,7 @@ export function arrivalVerdict(book, a, { held, granted = new Set(), stocked = n
   if (proved && uid) b.aw = (b.aw ?? []).filter(([u]) => u !== uid);
   const id = uid ?? mint();
   b.ar = [...(b.ar ?? []), /** @type {[string, string]} */ ([id, print])].slice(-ACCEPTED_MAX);
+  if (!proved) unproved(b, id);
   return { book: done(), uid: id, ...(proved ? {} : { why: kind ? a.k : 'kind' }) };
 }
 
@@ -324,6 +336,21 @@ export function soldRoomOf(book, what, worth) {
   else delete rest[/** @type {string} */ (what.key)];
   b.bk = rest;
   return { book: pieceBookOf(b), room: Math.floor(Math.min(each * m, cost) + each * (sold - m)) };
+}
+
+/**
+ * The part of a sale's room that was the worth of what the home took in on the page's word: a marked piece's whole
+ * room, a marked kind's share, the marked count sold first. Answers the book after and that gold.
+ * @param {PieceBook | null} book @param {{ uid?: string, key?: string, n?: number }} what @param {number} room
+ */
+export function soldUnproved(book, what, room) {
+  const b = pieceBookOf(book) ?? {};
+  if (typeof what.uid === 'string') return { book: pieceBookOf(b), over: (b.un ?? []).includes(what.uid) ? room : 0 };
+  const n = Number.isSafeInteger(what.n) ? /** @type {number} */ (what.n) : 0;
+  const marked = typeof what.key === 'string' ? Math.min(n, b.uc?.[what.key] ?? 0) : 0;
+  if (!(marked > 0)) return { book: pieceBookOf(b), over: 0 };
+  b.uc = { ...b.uc, [/** @type {string} */ (what.key)]: /** @type {number} */ (b.uc?.[/** @type {string} */ (what.key)]) - marked };
+  return { book: pieceBookOf(b), over: Math.floor((room * marked) / n) };
 }
 
 /**
@@ -394,6 +421,7 @@ export function powerVerdict(book, was, it, { lawful, log = false }) {
   const uid = uidOf(it);
   if (!uid || !record(was) || !lawful(it)) return { book: pieceBookOf(b), ok: false, why: 'law' };
   if (!onlyFell(was, it) && !log) return { book: pieceBookOf(b), ok: false, why: 'source' };
+  if (!onlyFell(was, it)) unproved(b, uid);
   b.up = [...(b.up ?? []).filter(([u]) => u !== uid), /** @type {[string, string]} */ ([uid, printOf(it)])].slice(
     -ACCEPTED_MAX,
   );
@@ -528,6 +556,7 @@ export function packSettled(paged, held, book, { on, mint, arrived = new Map(), 
         const n = countOf(it);
         if (have + n > most) {
           say('stack');
+          if (!on) unprovedCount(b, k, have + n - Math.max(most, have));
           if (on) {
             const keep = Math.max(0, most - have);
             if (keep <= 0) out.add(list.splice(i--, 1)[0]);
@@ -551,6 +580,7 @@ export function packSettled(paged, held, book, { on, mint, arrived = new Map(), 
         }
         // where the home only watches, the piece is taken in under an id, so it is counted once
         if (!uid || seen.has(uid)) it.uid = mint();
+        unproved(b, it.uid);
         seen.add(it.uid);
         continue;
       }
@@ -572,7 +602,7 @@ export function packSettled(paged, held, book, { on, mint, arrived = new Map(), 
           out.add(it);
           list.splice(i--, 1);
           continue;
-        }
+        } else unproved(b, id);
       } else if (mine && wearRose(mine, it) && mendSpent(b, id, it.currentCondition)) {
         // a mend a repair act paid for: the counter's own rise
       } else if (mine && wearRose(mine, it) && (counterMend(mine) || counterMend(it))) {
@@ -615,6 +645,9 @@ export function packSettled(paged, held, book, { on, mint, arrived = new Map(), 
   b.sk = Object.fromEntries(Object.entries(sk).slice(-STACK_ROOMS_MAX));
   b.uk = Object.fromEntries(Object.entries(uk).slice(-STACK_ROOMS_MAX));
   b.of = [...offered];
+  // a mark goes with what the save no longer holds and nobody holds offered
+  b.un = (b.un ?? []).filter((u) => seen.has(u) || offered.has(u));
+  b.uc = Object.fromEntries(Object.entries(b.uc ?? {}).map(([k, n]) => [k, Math.min(n, (counts.get(k) ?? 0) + (b.os?.[k] ?? 0))]));
   delete b.wr;
   delete b.ar;
   delete b.up;

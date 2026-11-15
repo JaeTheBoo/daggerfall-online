@@ -29,9 +29,9 @@ import { stationAnswer, stationKeptMark, stationKeptVoucher } from './stationAct
 import { journeyBackAnswer } from './journeyBack.js';
 import { heldOf, newHeld, heldTicked, heldWaits, heldGateOpen, heldActed, heldJourneyed, heldJourneyKept, heldJourneyBack, HELD_GATES, KEPT_ACTS_MAX } from '../../src/net/realm/heldClock.js';
 import { practiceSpent, practiceClaim, practiceRaised, practiceLost, newPractice } from '../../src/net/realm/practicePace.js';
-import { claimsWorked, gainFrameOk, flagsOf, flagsLess, flagsWith, flagsAdded, claimBookOf, purseMoved, roomGiven, goldOffered, saleRoomed, claimKept, spendValid, GAINS_PER_MINUTE } from '../../src/net/realm/claimBook.js';
+import { claimsWorked, gainFrameOk, flagsOf, flagsLess, flagsWith, flagsAdded, claimBookOf, purseMoved, roomGiven, goldOffered, saleRoomed, claimKept, spendValid, overKept, GAINS_PER_MINUTE } from '../../src/net/realm/claimBook.js';
 import { wearVerdict, wearFolded } from '../../src/net/realm/pieceBook.js';
-import { mendsPaid } from '../../src/net/realm/pieceBook.js';
+import { mendsPaid, soldUnproved } from '../../src/net/realm/pieceBook.js';
 import { arrivalVerdict, arrivalKeyOf, arrivalNamed, powerVerdict, packSettled, handedOut, piecesOf, packFrameOk, giveVerdict, offerVerdict, boughtNoted, soldRoomOf, printOf as powerPrint, stacks, stackKeyOf, countOf, stampedPieces, pieceBookOf, PIECE_UID_RE, ACCEPTED_MAX } from '../../src/net/realm/pieceBook.js';
 import { lawfulItem, itemWorth } from '../../src/systems/item/itemLaw.js';
 import { mintItemId } from '../../src/systems/item/itemIds.js';
@@ -57,6 +57,7 @@ import { roundsLaid } from './homeRounds.js';
 import { roomsLeft, leftSeatsOf, askLeftRooms } from './homeLeftRooms.js';
 import { arrivalsLaid } from './homeArrivals.js';
 import { claimsProved, packProved, proofAtOf } from './homeProofs.js';
+import { handOverModeOf, handOverSaid, pileUnproved, goldTotalOf } from '../../src/net/realm/handOverLaw.js';
 import { questBookHeld, clockQuested, questsReady, questAskOf, askQuestRoll, questPrints, questArrivals } from './homeQuests.js';
 import { questStanding } from './homeQuests.js';
 import { questFrameOk, questBookSeeded, questTaken, questEnded, takeRefused } from '../../src/net/realm/questBook.js';
@@ -951,6 +952,11 @@ export class Character {
       await this._ready();
       const h = this.held;
       if (!h?.owned || h.dead || claimModeNow(this.env) === 'off') return { ok: false };
+      // what the home took in on the page's word goes to nobody (handOverLaw.js)
+      const gate = handOverModeOf(this.env);
+      const banks = gate === 'off' ? 0 : goldTotalOf({ bankAccounts: parsed(h.save)?.bankAccounts });
+      const why = gate === 'off' ? null : pileUnproved(h.heldClock, m, this._piecesOf(h).counts, this._goldHeld(h) + banks);
+      if (handOverSaid(why, gate, h.id)) return { ok: false };
       if (m.gold !== undefined) {
         const clock = /** @type {any} */ ({ ...(heldOf(h.heldClock) ?? newHeld()) });
         const g = roomGiven(clock.cb ?? null, m.gold);
@@ -1052,6 +1058,7 @@ export class Character {
       let offeredGold = 0;
       // what the character sold to a counter: its no more at once, its worth the room its sale's gold is paid from
       let soldWorth = 0;
+      let soldOver = 0;
       // the realism kit's bandages used up: gone for nowhere, and each a use of Medical (homeSkills.js)
       let bandaged = 0;
       for (const o of m.of ?? []) {
@@ -1066,8 +1073,11 @@ export class Character {
           book = giveVerdict(book, sold.give).book;
           // a piece bought at a counter fetches no more than the home took for it
           const room = soldRoomOf(book, sold.give, itemWorth(sold.worthOf));
-          book = room.book;
+          // a piece the home took in on the page's word sells for gold marked so
+          const marked = soldUnproved(room.book, sold.give, room.room);
+          book = marked.book;
           soldWorth += room.room;
+          soldOver += marked.over;
         } else {
           const n = Math.min(o.g, Math.max(0, this._goldHeld(h)));
           h.owned.pd = this._paidOut(h) + n;
@@ -1235,7 +1245,7 @@ export class Character {
       }
       if (soldWorth > 0) {
         const clock = /** @type {any} */ ({ ...(heldOf(h.heldClock) ?? newHeld()) });
-        h.heldClock = { ...clock, cb: saleRoomed(clock.cb ?? null, soldWorth, clock.seconds ?? 0) };
+        h.heldClock = { ...clock, cb: overKept(saleRoomed(clock.cb ?? null, soldWorth, clock.seconds ?? 0), soldOver, Infinity) };
       }
       h.flags = flags;
       if (moved) {
@@ -1409,6 +1419,7 @@ export class Character {
           w.c += c.c;
           w.held = { ...w.held, cb: claimKept(w.held.cb ?? null, c.i, c.c) };
           if (!given) w.flags = flagsWith(w.flags, 'log-pile');
+          if (!given) w.held = { ...w.held, cb: overKept(w.held.cb ?? null, c.c, Infinity) };
         }
         w.rs.push({ i: c.i, c: given || mode === 'log' ? c.c : 0, ...(given ? {} : { why: 'wait' }) });
       }
@@ -2160,7 +2171,7 @@ export class Character {
     const kept = heldSave ? countGold(heldSave) : null;
     const had = kept ? kept.c + kept.p + (coinIn(h.owned?.pc) ? h.owned.pc : 0) - this._paidOut(h) : 0;
     const caught = this._caught(h, paged, m.ca);
-    const cut = kept ? this._purse(h, paged, had, mode) : null;
+    const cut = kept ? this._purse(h, paged, had, mode, heldSave) : null;
     if (cut) caught.moved = true;
     // a stone a portal took after the page took this save is still in it: it leaves here, as it left the page's pack
     if (this.stoneSaid && m.n <= this.stoneSaid.n) caught.moved = stonesOut(paged, this.stoneSaid.c) > 0 || caught.moved;
@@ -2211,16 +2222,20 @@ export class Character {
    * and may rise only by what the home paid: `had` is the home's gold before it. Gold that fell before may come back,
    * and a soft kind's claim gives room (purseMoved). Gold past that is counted as a flag. Where the rules are held it comes off the page's save
    * as a numbered change, coin first, which is answered.
-   * @param {any} h @param {any} paged @param {number} had @param {string} mode
+   * @param {any} h @param {any} paged @param {number} had @param {string} mode @param {any} [heldSave]
    */
-  _purse(h, paged, had, mode) {
+  _purse(h, paged, had, mode, heldSave = null) {
     const now = countGold(paged);
     const held = heldOf(h.heldClock) ?? newHeld();
     const moved = purseMoved(held.cb ?? null, now.c + now.p - had);
+    const over = Math.min(moved.over, GOLD_CHANGE_MOST);
+    // gold let stand past the count is marked (handOverLaw.js). The mark is held to the gold the save holds, its
+    // banks as the home holds them, and the gold that may come back with no word: spent, put down, paid out
+    const total = now.c + now.p + goldTotalOf({ bankAccounts: heldSave?.bankAccounts }) + (moved.book?.rf ?? 0);
+    const cb = overKept(moved.book, mode === 'log' && over > 0 ? over : 0, total);
     const clock = { ...held };
     delete clock.cb;
-    h.heldClock = moved.book ? { ...clock, cb: moved.book } : clock;
-    const over = Math.min(moved.over, GOLD_CHANGE_MOST);
+    h.heldClock = cb ? { ...clock, cb } : clock;
     if (!(over > 0)) return null;
     h.flags = flagsWith(h.flags, mode === 'log' ? 'log-purse' : 'purse');
     console.log(`gains: ${h.id} ${mode} purse over by ${over}`);
