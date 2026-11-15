@@ -127713,7 +127713,7 @@
      },
      "carry": {
       "cell": [
-       52,
+       53,
        79
       ],
       "frames": 1,
@@ -127746,7 +127746,7 @@
      },
      "drink": {
       "cell": [
-       51,
+       52,
        78
       ],
       "frames": 1,
@@ -127757,7 +127757,7 @@
      },
      "gesture": {
       "cell": [
-       60,
+       61,
        78
       ],
       "frames": 1,
@@ -127768,7 +127768,7 @@
      },
      "hold": {
       "cell": [
-       50,
+       51,
        79
       ],
       "frames": 1,
@@ -127801,7 +127801,7 @@
      },
      "juggle": {
       "cell": [
-       51,
+       52,
        78
       ],
       "frames": 6,
@@ -127834,7 +127834,7 @@
      },
      "play_flute": {
       "cell": [
-       55,
+       56,
        79
       ],
       "frames": 4,
@@ -127845,7 +127845,7 @@
      },
      "play_lute": {
       "cell": [
-       57,
+       58,
        79
       ],
       "frames": 4,
@@ -127878,7 +127878,7 @@
      },
      "pray": {
       "cell": [
-       47,
+       48,
        79
       ],
       "frames": 1,
@@ -127890,7 +127890,7 @@
      "smith": {
       "cell": [
        54,
-       77
+       78
       ],
       "frames": 4,
       "root": [
@@ -167831,12 +167831,12 @@
     "greaves_knights": {
      "horsegallop": {
       "cell": [
-       73,
+       72,
        113
       ],
       "frames": 8,
       "root": [
-       37,
+       36,
        156
       ]
      },
@@ -223754,19 +223754,18 @@
      "gunwalk",
      "gunshot",
      "gunreload",
+     "gunrun",
      "pistolready",
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
-     "parry_bow",
-     "warcry_bow",
-     "breathe_bow",
+     "bracerun",
+     "xbowrun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -223775,12 +223774,13 @@
      "climb",
      "mantle",
      "vault",
-     "run",
      "cast",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun"
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "boots": [
      "walk",
@@ -233941,9 +233941,9 @@
     "greaves_knights": [
      "walk",
      "attack_axe",
-     "idle",
      "attack_sword",
      "hurt",
+     "idle",
      "bow",
      "walk_staff",
      "attack_staff",
@@ -233976,19 +233976,18 @@
      "gunwalk",
      "gunshot",
      "gunreload",
+     "gunrun",
      "pistolready",
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
-     "parry_bow",
-     "warcry_bow",
-     "breathe_bow",
+     "bracerun",
+     "xbowrun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -233997,12 +233996,13 @@
      "climb",
      "mantle",
      "vault",
-     "run",
      "cast",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun"
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "greaves_leather": [
      "walk",

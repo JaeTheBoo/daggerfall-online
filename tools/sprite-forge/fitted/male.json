@@ -166,7 +166,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -396,6 +395,7 @@
   ],
   "cb53813e096b": [
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "scabbard_dagger_orcish_l",
@@ -549,7 +549,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -707,6 +706,7 @@
   ],
   "8475f7f25435": [
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "short_skirt_drape"
@@ -716,6 +716,7 @@
   "e61effc2884e": [
    "dagger_mithril",
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "scabbard_dagger_orcish_l",
@@ -875,7 +876,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -1283,7 +1283,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -1508,6 +1507,7 @@
   "a5001c3ffbd0": [
    "dagger_mithril",
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "shield_buckler_dwarven",
@@ -1517,6 +1517,7 @@
  "bow": {
   "4b0e95192224": [
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "short_skirt_drape",
@@ -1694,7 +1695,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -1906,6 +1906,7 @@
  "braceready": {
   "45b69af8335c": [
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "scabbard_dagger_orcish_l",
@@ -2056,7 +2057,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -2234,6 +2234,7 @@
  "bracerun": {
   "57a236e1cfc3": [
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "scabbard_dagger_orcish_l",
@@ -2387,7 +2388,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -2684,6 +2684,7 @@
  "braceshot": {
   "09ac727a4bf1": [
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "scabbard_dagger_orcish_l",
@@ -2834,7 +2835,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -3155,7 +3155,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -3331,6 +3330,7 @@
   ],
   "885aa121e547": [
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "scabbard_dagger_orcish_l",
@@ -3341,6 +3341,7 @@
   "4ca54fa9870f": [
    "dagger_mithril",
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "scabbard_dagger_orcish_l",
@@ -3521,7 +3522,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -3922,7 +3922,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -4070,6 +4069,7 @@
   ],
   "8489418765b8": [
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "short_skirt_drape"
@@ -4120,6 +4120,7 @@
  "cast": {
   "29446f8315d4": [
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "scabbard_dagger_orcish_l",
@@ -4273,7 +4274,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -4783,7 +4783,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -5014,6 +5013,7 @@
   "c12ecafe74cc": [
    "dagger_mithril",
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "scabbard_dagger_orcish_l",
@@ -5166,7 +5166,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -5456,6 +5455,7 @@
   ],
   "d11249bc916c": [
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "scabbard_dagger_orcish_l",
@@ -5654,7 +5654,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -6023,6 +6022,7 @@
   "5088905a12a6": [
    "dagger_mithril",
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "scabbard_dagger_orcish_l",
@@ -6036,6 +6036,7 @@
   "904ebb38b668": [
    "dagger_mithril",
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "scabbard_dagger_orcish_l",
@@ -6229,7 +6230,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -6839,7 +6839,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -7233,6 +7232,7 @@
   "cf86871f0b4a": [
    "dagger_mithril",
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "scabbard_dagger_orcish_l",
@@ -7289,6 +7289,7 @@
   "9ef7a7f312f0": [
    "dagger_mithril",
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "scabbard_dagger_orcish_l",
@@ -7499,7 +7500,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -8087,7 +8087,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -8313,6 +8312,7 @@
   "af84c8638649": [
    "dagger_mithril",
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "shield_buckler_dwarven",
@@ -8322,6 +8322,7 @@
  "gunready": {
   "21f1433630e6": [
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "short_skirt_drape"
@@ -8471,7 +8472,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -8622,6 +8622,7 @@
  "gunreload": {
   "20c6b6b4d6f8": [
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "short_skirt_drape"
@@ -8771,7 +8772,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -9065,7 +9065,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -9333,6 +9332,7 @@
   ],
   "f60ba0107871": [
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "sheath_dagger_daedric",
@@ -9487,7 +9487,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -9636,6 +9635,7 @@
   ],
   "72d1b26b5cd3": [
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "short_skirt_drape"
@@ -9787,7 +9787,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -9936,6 +9935,7 @@
   ],
   "582e054ad6dc": [
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "short_skirt_drape"
@@ -9944,6 +9944,7 @@
  "hang": {
   "0a596047685f": [
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "scabbard_dagger_orcish_l",
@@ -10097,7 +10098,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -10431,6 +10431,7 @@
  "horsegallop": {
   "312691a9d61e": [
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "sheath_dagger_daedric",
@@ -10583,7 +10584,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -11012,7 +11012,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -11296,6 +11295,7 @@
   ],
   "203178d76e23": [
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "sheath_dagger_daedric",
@@ -11450,7 +11450,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -11734,6 +11733,7 @@
   ],
   "ab1365579849": [
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "sheath_dagger_daedric",
@@ -11746,6 +11746,7 @@
   "980b5b2ee452": [
    "dagger_mithril",
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "scabbard_dagger_orcish_l",
@@ -11929,7 +11930,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -12271,6 +12271,7 @@
  "hurt_bow": {
   "2b3ab81cf6d4": [
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "sheath_dagger_daedric",
@@ -12448,7 +12449,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -12672,6 +12672,7 @@
  "hurt_staff": {
   "537db983e46c": [
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "short_skirt_drape"
@@ -12821,7 +12822,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -12982,6 +12982,7 @@
   "87e1f6bba91c": [
    "dagger_mithril",
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "scabbard_dagger_orcish_l",
@@ -13165,7 +13166,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -13671,7 +13671,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -13893,6 +13892,7 @@
   ],
   "ce2e2d8384a1": [
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "sheath_dagger_daedric",
@@ -14046,7 +14046,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -14204,6 +14203,7 @@
   ],
   "8579bc792d24": [
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "short_skirt_drape"
@@ -14437,7 +14437,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -14806,6 +14805,7 @@
   "d5223caf139a": [
    "dagger_mithril",
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "scabbard_dagger_orcish_l",
@@ -15047,7 +15047,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -15337,6 +15336,7 @@
   ],
   "69c8e4d03a68": [
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "scabbard_dagger_orcish_l",
@@ -15501,7 +15501,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -15727,6 +15726,7 @@
   "a6cc1b050d80": [
    "dagger_mithril",
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "shield_buckler_dwarven",
@@ -15737,6 +15737,7 @@
   "2de141161334": [
    "dagger_mithril",
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "scabbard_dagger_orcish_l",
@@ -15917,7 +15918,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -16149,6 +16149,7 @@
  "parry_bow": {
   "b3c4e9347098": [
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "short_skirt_drape"
@@ -16324,7 +16325,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -16474,6 +16474,7 @@
  "pistolready": {
   "1d545656b352": [
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "scabbard_dagger_orcish_l",
@@ -16625,7 +16626,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -16850,6 +16850,7 @@
  "pistolreload": {
   "6d0472c32d03": [
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "scabbard_dagger_orcish_l",
@@ -17001,7 +17002,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -17369,7 +17369,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -17662,6 +17661,7 @@
   ],
   "c20c7171abef": [
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "scabbard_dagger_orcish_l",
@@ -17817,7 +17817,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -18040,6 +18039,7 @@
   ],
   "76f53b9b1836": [
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "scabbard_dagger_orcish_l",
@@ -18050,6 +18050,7 @@
  "pistolwalk": {
   "35fb4c6f8696": [
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "scabbard_dagger_orcish_l",
@@ -18201,7 +18202,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -18426,6 +18426,7 @@
  "play_flute": {
   "038105065a7c": [
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "short_skirt_drape"
@@ -18576,7 +18577,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -18868,7 +18868,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -19016,6 +19015,7 @@
   ],
   "be984b07b23c": [
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "short_skirt_drape"
@@ -19167,7 +19167,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -19315,6 +19314,7 @@
   ],
   "ef27fd77abbb": [
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "short_skirt_drape"
@@ -19466,7 +19466,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -19614,6 +19613,7 @@
   ],
   "d6e9bcf6edb6": [
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "short_skirt_drape"
@@ -19846,7 +19846,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -20258,6 +20257,7 @@
   "4bc9bdd78e84": [
    "dagger_mithril",
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "scabbard_dagger_orcish_l",
@@ -20274,6 +20274,7 @@
  "shimmy": {
   "7b84cc294ea3": [
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "scabbard_dagger_orcish_l",
@@ -20427,7 +20428,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -20726,6 +20726,7 @@
   "0cbd10c22e0a": [
    "dagger_mithril",
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "shield_buckler_dwarven",
@@ -20885,7 +20886,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -21328,7 +21328,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -21679,6 +21678,7 @@
   "c318dd7d1e8c": [
    "dagger_mithril",
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "scabbard_dagger_orcish_l",
@@ -21734,6 +21734,7 @@
   "89df409f8c6f": [
    "dagger_mithril",
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "scabbard_dagger_orcish_l",
@@ -21914,7 +21915,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -22147,6 +22147,7 @@
   "88277e6e9dec": [
    "dagger_mithril",
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "scabbard_dagger_orcish_l",
@@ -22327,7 +22328,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -22566,6 +22566,7 @@
   "6af05c73da28": [
    "dagger_mithril",
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "scabbard_dagger_orcish_l",
@@ -22735,7 +22736,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -22965,6 +22965,7 @@
   "45ef831691d3": [
    "dagger_mithril",
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "scabbard_dagger_orcish_l",
@@ -23134,7 +23135,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -23364,6 +23364,7 @@
   "2b811a952727": [
    "dagger_mithril",
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "scabbard_dagger_orcish_l",
@@ -23533,7 +23534,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -23762,6 +23762,7 @@
  "vault": {
   "29441398ea80": [
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "scabbard_dagger_orcish_l",
@@ -23915,7 +23916,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -24208,6 +24208,7 @@
   "609d37c2adb9": [
    "dagger_mithril",
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "scabbard_dagger_orcish_l",
@@ -24391,7 +24392,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -24728,6 +24728,7 @@
  "walk_bow": {
   "a3f4fbd6d31d": [
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "sheath_dagger_daedric",
@@ -24905,7 +24906,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -25129,6 +25129,7 @@
  "walk_staff": {
   "3fd93f1d2e62": [
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "short_skirt_drape"
@@ -25278,7 +25279,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -25439,6 +25439,7 @@
   "0ab63d1e110b": [
    "dagger_mithril",
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "scabbard_dagger_orcish_l",
@@ -25619,7 +25620,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -26020,7 +26020,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -26168,6 +26167,7 @@
   ],
   "b763902ca1ec": [
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "short_skirt_drape"
@@ -26176,6 +26176,7 @@
  "xbowrun": {
   "6a030c12be43": [
    "face_brotherhood",
+   "greaves_knights",
    "hair_tied",
    "sandals",
    "sheath_dagger_daedric",
@@ -26334,7 +26335,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
