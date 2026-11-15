@@ -2,7 +2,10 @@
  "attack_axe": {
   "721ec7148ab1": [
    "belt",
-   "challenger_straps"
+   "challenger_straps",
+   "sheath_pistolet_l",
+   "slung_shield_buckler_orcish",
+   "under_chain"
   ],
   "fb4cc0536e57": [
    "anticlere_surcoat",
@@ -303,7 +306,6 @@
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
-   "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -326,7 +328,6 @@
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
-   "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
@@ -378,7 +379,6 @@
    "top",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -699,7 +699,6 @@
    "top",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -721,13 +720,17 @@
   ],
   "94050953c0b3": [
    "belt",
-   "challenger_straps"
+   "challenger_straps",
+   "under_chain"
   ]
  },
  "attack_sword": {
   "bd396df9966b": [
    "belt",
-   "challenger_straps"
+   "challenger_straps",
+   "dagger_elven",
+   "sheath_pistolet_l",
+   "under_chain"
   ],
   "eeef87aae44e": [
    "anticlere_surcoat",
@@ -798,7 +801,6 @@
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
-   "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
@@ -1040,7 +1042,6 @@
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
-   "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -1083,7 +1084,6 @@
    "top",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -1153,7 +1153,10 @@
  "block": {
   "4bc4bf9eb9a9": [
    "belt",
-   "challenger_straps"
+   "challenger_straps",
+   "dagger_elven",
+   "shield_tower_silver",
+   "under_chain"
   ],
   "c65eb128e9c3": [
    "anticlere_surcoat",
@@ -1224,7 +1227,6 @@
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
-   "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
@@ -1478,7 +1480,6 @@
    "shield_tower_mithril",
    "shield_tower_orcish",
    "shield_tower_plain",
-   "shield_tower_silver",
    "shield_tower_steel",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -1521,7 +1522,6 @@
    "top",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -1545,7 +1545,10 @@
  "bow": {
   "7ee6c56825c3": [
    "belt",
-   "challenger_straps"
+   "challenger_straps",
+   "sheath_pistolet_l",
+   "slung_shield_buckler_orcish",
+   "under_chain"
   ],
   "f2103e76977f": [
    "anticlere_surcoat",
@@ -1841,7 +1844,6 @@
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
-   "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -1864,7 +1866,6 @@
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
-   "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
@@ -1916,7 +1917,6 @@
    "top",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -1940,7 +1940,9 @@
  "braceready": {
   "a5323fbaadd4": [
    "belt",
-   "challenger_straps"
+   "challenger_straps",
+   "sheath_pistolet_l",
+   "under_chain"
   ],
   "cac0799deecd": [
    "anticlere_surcoat",
@@ -2219,7 +2221,6 @@
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
-   "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -2250,7 +2251,6 @@
    "top",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -2274,7 +2274,11 @@
  "bracerun": {
   "d86bc5c5894d": [
    "belt",
-   "challenger_straps"
+   "challenger_straps",
+   "sheath_crossbow_iron_kite",
+   "sheath_pistolet_l",
+   "slung_shield_buckler_orcish",
+   "under_chain"
   ],
   "ee813d5095cc": [
    "anticlere_surcoat",
@@ -2576,7 +2580,6 @@
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
-   "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
@@ -2618,7 +2621,6 @@
    "sheath_pistolet",
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
-   "sheath_pistolet_l",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
@@ -2654,7 +2656,6 @@
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
-   "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
@@ -2706,7 +2707,6 @@
    "top",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -2730,7 +2730,9 @@
  "braceshot": {
   "34ea586bcbed": [
    "belt",
-   "challenger_straps"
+   "challenger_straps",
+   "sheath_pistolet_l",
+   "under_chain"
   ],
   "e87747f68c34": [
    "anticlere_surcoat",
@@ -3009,7 +3011,6 @@
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
-   "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -3040,7 +3041,6 @@
    "top",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -3064,7 +3064,9 @@
  "bracewalk": {
   "595256e52960": [
    "belt",
-   "challenger_straps"
+   "challenger_straps",
+   "sheath_pistolet_l",
+   "under_chain"
   ],
   "9c667722981c": [
    "anticlere_surcoat",
@@ -3343,7 +3345,6 @@
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
-   "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -3374,7 +3375,6 @@
    "top",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -3476,7 +3476,6 @@
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
-   "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
@@ -3723,7 +3722,6 @@
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
-   "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -3779,7 +3777,6 @@
    "top",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -3811,13 +3808,17 @@
   ],
   "f659c465e880": [
    "belt",
-   "challenger_straps"
+   "challenger_straps",
+   "dagger_elven",
+   "sheath_pistolet_l",
+   "under_chain"
   ]
  },
  "breathe_bow": {
   "d6666a1ae54d": [
    "belt",
-   "challenger_straps"
+   "challenger_straps",
+   "under_chain"
   ],
   "e2e189d5420a": [
    "anticlere_surcoat",
@@ -4124,7 +4125,6 @@
    "top",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -4619,7 +4619,6 @@
    "torch_l",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -4641,7 +4640,8 @@
   ],
   "d374dc3b2496": [
    "belt",
-   "challenger_straps"
+   "challenger_straps",
+   "under_chain"
   ]
  },
  "charm": {
@@ -4694,7 +4694,8 @@
  "chop": {
   "22c3e1a03739": [
    "belt",
-   "challenger_straps"
+   "challenger_straps",
+   "under_chain"
   ],
   "9bffab3d669e": [
    "anticlere_surcoat",
@@ -5079,7 +5080,6 @@
    "top",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -5113,7 +5113,8 @@
  "climb": {
   "7853f773f540": [
    "belt",
-   "challenger_straps"
+   "challenger_straps",
+   "under_chain"
   ],
   "7f7faf5aac49": [
    "anticlere_surcoat",
@@ -5540,7 +5541,6 @@
    "top",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -6099,7 +6099,6 @@
    "torch_l",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -6131,7 +6130,8 @@
   ],
   "9c9cd1cb3fa1": [
    "belt",
-   "challenger_straps"
+   "challenger_straps",
+   "under_chain"
   ]
  },
  "crouch_walk": {
@@ -6669,7 +6669,6 @@
    "torch_l",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -6701,7 +6700,8 @@
   ],
   "fcdcfc6301cf": [
    "belt",
-   "challenger_straps"
+   "challenger_straps",
+   "under_chain"
   ]
  },
  "dance": {
@@ -6752,7 +6752,8 @@
  "death": {
   "ae38a231f726": [
    "belt",
-   "challenger_straps"
+   "challenger_straps",
+   "under_chain"
   ],
   "d23254f981fe": [
    "anticlere_surcoat",
@@ -7330,7 +7331,6 @@
    "top",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -7984,7 +7984,6 @@
    "top",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -8016,7 +8015,8 @@
   ],
   "b5cf31265077": [
    "belt",
-   "challenger_straps"
+   "challenger_straps",
+   "under_chain"
   ]
  },
  "gesture": {
@@ -8432,7 +8432,6 @@
    "torch_l",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -8454,7 +8453,8 @@
   ],
   "48698fee878d": [
    "belt",
-   "challenger_straps"
+   "challenger_straps",
+   "under_chain"
   ]
  },
  "gunready": {
@@ -8738,7 +8738,6 @@
    "top",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -8760,13 +8759,15 @@
   ],
   "73fe240fde53": [
    "belt",
-   "challenger_straps"
+   "challenger_straps",
+   "under_chain"
   ]
  },
  "gunreload": {
   "7f7c811c7bc3": [
    "belt",
-   "challenger_straps"
+   "challenger_straps",
+   "under_chain"
   ],
   "d7d804a18aaa": [
    "anticlere_surcoat",
@@ -9048,7 +9049,6 @@
    "top",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -9072,7 +9072,8 @@
  "gunrun": {
   "7cbaf511a6cb": [
    "belt",
-   "challenger_straps"
+   "challenger_straps",
+   "under_chain"
   ],
   "dae74c99e4c9": [
    "anticlere_surcoat",
@@ -9476,7 +9477,6 @@
    "top",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -9500,7 +9500,8 @@
  "gunshot": {
   "07c57a8cc3cd": [
    "belt",
-   "challenger_straps"
+   "challenger_straps",
+   "under_chain"
   ],
   "b4bc1bf069fc": [
    "anticlere_surcoat",
@@ -9782,7 +9783,6 @@
    "top",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -9806,7 +9806,8 @@
  "gunwalk": {
   "590a085e4006": [
    "belt",
-   "challenger_straps"
+   "challenger_straps",
+   "under_chain"
   ],
   "7730b84702aa": [
    "anticlere_surcoat",
@@ -10088,7 +10089,6 @@
    "top",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -10112,7 +10112,8 @@
  "hang": {
   "8c1599982389": [
    "belt",
-   "challenger_straps"
+   "challenger_straps",
+   "under_chain"
   ],
   "965fdb90a374": [
    "anticlere_surcoat",
@@ -10539,7 +10540,6 @@
    "top",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -11025,7 +11025,6 @@
    "top",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -11047,7 +11046,8 @@
   ],
   "c7f0f8e07691": [
    "belt",
-   "challenger_straps"
+   "challenger_straps",
+   "under_chain"
   ]
  },
  "horseidle": {
@@ -11469,7 +11469,6 @@
    "top",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -11491,13 +11490,15 @@
   ],
   "4fbcaae78a7c": [
    "belt",
-   "challenger_straps"
+   "challenger_straps",
+   "under_chain"
   ]
  },
  "horsewalk": {
   "70b676917710": [
    "belt",
-   "challenger_straps"
+   "challenger_straps",
+   "under_chain"
   ],
   "a1f4af4ebaba": [
    "anticlere_surcoat",
@@ -11917,7 +11918,6 @@
    "top",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -11941,7 +11941,8 @@
  "hurt": {
   "d70800b47753": [
    "belt",
-   "challenger_straps"
+   "challenger_straps",
+   "under_chain"
   ],
   "dbe018189fec": [
    "anticlere_surcoat",
@@ -12439,7 +12440,6 @@
    "torch_l",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -12852,7 +12852,6 @@
    "torch_l",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -12874,7 +12873,8 @@
   ],
   "4fd438e367f5": [
    "belt",
-   "challenger_straps"
+   "challenger_straps",
+   "under_chain"
   ]
  },
  "hurt_staff": {
@@ -13167,7 +13167,6 @@
    "top",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -13189,7 +13188,8 @@
   ],
   "ecf0ee16e9ab": [
    "belt",
-   "challenger_straps"
+   "challenger_straps",
+   "under_chain"
   ]
  },
  "idle": {
@@ -13684,7 +13684,6 @@
    "top",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -13716,7 +13715,8 @@
   ],
   "a218c694ec9c": [
    "belt",
-   "challenger_straps"
+   "challenger_straps",
+   "under_chain"
   ]
  },
  "idle_bow": {
@@ -14024,7 +14024,6 @@
    "sheath_dagger_steel_l",
    "sheath_greatsword",
    "sheath_pistolet_gilded_l",
-   "sheath_pistolet_l",
    "sheath_sword",
    "sheath_sword_l",
    "shirt_long_deep",
@@ -14048,7 +14047,6 @@
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
-   "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
@@ -14101,7 +14099,6 @@
    "torch_l",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -14123,7 +14120,10 @@
   ],
   "6f3eb095c020": [
    "belt",
-   "challenger_straps"
+   "challenger_straps",
+   "sheath_pistolet_l",
+   "slung_shield_buckler_orcish",
+   "under_chain"
   ]
  },
  "idle_staff": {
@@ -14490,7 +14490,12 @@
  "jump": {
   "30c6916ff8c9": [
    "belt",
-   "challenger_straps"
+   "challenger_straps",
+   "dagger_daedric_l",
+   "dagger_elven",
+   "sheath_crossbow_iron_kite",
+   "sheath_pistolet_l",
+   "slung_shield_buckler_orcish"
   ],
   "c4804f800aa5": [
    "anticlere_surcoat",
@@ -14571,12 +14576,10 @@
    "dagger_adamantium",
    "dagger_adamantium_l",
    "dagger_daedric",
-   "dagger_daedric_l",
    "dagger_dwarven",
    "dagger_dwarven_l",
    "dagger_ebony",
    "dagger_ebony_l",
-   "dagger_elven",
    "dagger_elven_l",
    "dagger_iron",
    "dagger_iron_l",
@@ -14860,7 +14863,6 @@
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
-   "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
@@ -14902,7 +14904,6 @@
    "sheath_pistolet",
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
-   "sheath_pistolet_l",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
@@ -14938,7 +14939,6 @@
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
-   "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
@@ -15154,7 +15154,10 @@
  "mantle": {
   "550cfaf8ba65": [
    "belt",
-   "challenger_straps"
+   "challenger_straps",
+   "sheath_crossbow_iron_kite",
+   "sheath_pistolet_l",
+   "slung_shield_buckler_orcish"
   ],
   "a803ad28321b": [
    "anticlere_surcoat",
@@ -15451,7 +15454,6 @@
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
-   "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
@@ -15493,7 +15495,6 @@
    "sheath_pistolet",
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
-   "sheath_pistolet_l",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
@@ -15529,7 +15530,6 @@
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
-   "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
@@ -15605,7 +15605,9 @@
  "march": {
   "85f67ae39cb3": [
    "belt",
-   "challenger_straps"
+   "challenger_straps",
+   "dagger_elven",
+   "shield_tower_silver"
   ],
   "e1e8732c8dda": [
    "anticlere_surcoat",
@@ -15676,7 +15678,6 @@
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
-   "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
@@ -15930,7 +15931,6 @@
    "shield_tower_mithril",
    "shield_tower_orcish",
    "shield_tower_plain",
-   "shield_tower_silver",
    "shield_tower_steel",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -16076,7 +16076,6 @@
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
-   "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
@@ -16323,7 +16322,6 @@
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
-   "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -16411,7 +16409,9 @@
   ],
   "d76b7acb77d0": [
    "belt",
-   "challenger_straps"
+   "challenger_straps",
+   "dagger_elven",
+   "sheath_pistolet_l"
   ]
  },
  "parry_bow": {
@@ -16748,7 +16748,9 @@
  "pistolready": {
   "1aeb5b199b81": [
    "belt",
-   "challenger_straps"
+   "challenger_straps",
+   "sheath_pistolet_l",
+   "slung_shield_buckler_orcish"
   ],
   "620a57d3ed74": [
    "anticlere_surcoat",
@@ -17031,7 +17033,6 @@
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
-   "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -17054,7 +17055,6 @@
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
-   "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
@@ -17409,7 +17409,6 @@
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
-   "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -17432,7 +17431,6 @@
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
-   "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
@@ -17506,13 +17504,18 @@
   ],
   "fe5ddaddaca8": [
    "belt",
-   "challenger_straps"
+   "challenger_straps",
+   "sheath_pistolet_l",
+   "slung_shield_buckler_orcish"
   ]
  },
  "pistolrun": {
   "bb446894e200": [
    "belt",
-   "challenger_straps"
+   "challenger_straps",
+   "sheath_crossbow_iron_kite",
+   "sheath_pistolet_l",
+   "slung_shield_buckler_orcish"
   ],
   "c8cb06555b83": [
    "anticlere_surcoat",
@@ -17812,7 +17815,6 @@
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
-   "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
@@ -17854,7 +17856,6 @@
    "sheath_pistolet",
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
-   "sheath_pistolet_l",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
@@ -17890,7 +17891,6 @@
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
-   "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",

@@ -21694,7 +21694,6 @@
    "anticlere_surcoat_drape",
    "belt",
    "boots",
-   "boots_laced",
    "breeches",
    "casual_cloak_hooded_drape",
    "casual_pants",
@@ -21717,7 +21716,6 @@
    "prop_broom",
    "sandals",
    "shirt_long_deep",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_round",
    "shoes",
@@ -21727,15 +21725,20 @@
    "vest"
   ],
   "f6c1057c71b3": [
-   "hair_shoulder_cloaked"
+   "boots_laced",
+   "hair_shoulder_cloaked",
+   "shirt_long_round"
   ]
  },
  "swing2h": {
   "89df409f8c6f": [
    "axe_silver",
+   "boots_laced",
+   "formal_eodoric_plated",
    "hair_shoulder_cloaked",
    "mace_daedric",
-   "mail"
+   "mail",
+   "shirt_long_round"
   ],
   "b5b68534b7ec": [
    "anticlere_surcoat",
@@ -21765,7 +21768,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -21883,7 +21885,6 @@
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
-   "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
@@ -22061,7 +22062,6 @@
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -22146,9 +22146,12 @@
  "thrust": {
   "88277e6e9dec": [
    "axe_silver",
+   "boots_laced",
+   "formal_eodoric_plated",
    "hair_shoulder_cloaked",
    "mace_daedric",
-   "mail"
+   "mail",
+   "shirt_long_round"
   ],
   "f78fd1d6d011": [
    "anticlere_surcoat",
@@ -22178,7 +22181,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -22296,7 +22298,6 @@
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
-   "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
@@ -22480,7 +22481,6 @@
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -22564,9 +22564,12 @@
  },
  "twinguard": {
   "6af05c73da28": [
+   "boots_laced",
+   "formal_eodoric_plated",
    "hair_shoulder_cloaked",
    "mace_daedric",
    "mail",
+   "shirt_long_round",
    "sword_dwarven_l"
   ],
   "fe591c07ea2a": [
@@ -22587,7 +22590,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -22705,7 +22707,6 @@
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
-   "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
@@ -22891,7 +22892,6 @@
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -22963,9 +22963,12 @@
  },
  "twinmarch": {
   "45ef831691d3": [
+   "boots_laced",
+   "formal_eodoric_plated",
    "hair_shoulder_cloaked",
    "mace_daedric",
    "mail",
+   "shirt_long_round",
    "sword_dwarven_l"
   ],
   "cc2846b302b9": [
@@ -22986,7 +22989,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -23104,7 +23106,6 @@
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
-   "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
@@ -23290,7 +23291,6 @@
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -23362,9 +23362,12 @@
  },
  "twinslash": {
   "2b811a952727": [
+   "boots_laced",
+   "formal_eodoric_plated",
    "hair_shoulder_cloaked",
    "mace_daedric",
    "mail",
+   "shirt_long_round",
    "sword_dwarven_l"
   ],
   "7e0401a6f902": [
@@ -23385,7 +23388,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -23503,7 +23505,6 @@
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
-   "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
@@ -23689,7 +23690,6 @@
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -23761,9 +23761,12 @@
  },
  "vault": {
   "29441398ea80": [
+   "boots_laced",
+   "formal_eodoric_plated",
    "hair_shoulder_cloaked",
    "mail",
    "sheath_crossbow_steel_kite",
+   "shirt_long_round",
    "slung_shield_kite_silver"
   ],
   "57237f5e90d4": [
@@ -23784,7 +23787,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -23882,7 +23884,6 @@
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
-   "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
@@ -24114,7 +24115,6 @@
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
