@@ -9,12 +9,12 @@ import { registerCustomModel, unregisterCustomModel } from '../customModels.js';
 import { fnv1a } from '../../formats/fnv1a.js';
 import { utf8 } from '../dungeon/plan/sha256.js';
 import { laneRandom } from '../dungeon/plan/seedLanes.js';
-import { DUNGEON_TYPES, LOCATION_TYPES } from '../../formats/mapsFile.js';
+import { DUNGEON_TYPES } from '../../formats/mapsFile.js';
 import { madeLevelOf } from '../../systems/madeLevel.js';
 import { isArenaFloor } from '../arena/arenaFloor.js';
 import { FORGE, DEFAULT_STYLE, OPPOSITE } from './forgeGrid.js';
 import { forgeBlockRecord, forgeDfBlock, doorModel } from './forgeBlock.js';
-import { forgePeopleOf } from './forgePeople.js';
+import { forgeCastOf } from './forgePeople.js';
 
 /** The Forge's version: a change to what it lays is a new version, so a save or a room of the old one is told apart. */
 export const FORGE_VERSION = 1;
@@ -36,17 +36,14 @@ export const FORGE_KEEP_DUNGEONS = 2;
  *  named again when it is laid again. */
 export const FORGE_KEEP_LOCATED = 64;
 
-/** The town types: a town's dungeon is its palace, whose court stands in its own blocks. */
-const TOWNS = new Set([LOCATION_TYPES.TownCity, LOCATION_TYPES.TownHamlet, LOCATION_TYPES.TownVillage]);
 /**
- * Does the Forge lay this dungeon? Every dungeon, the main story's too, but a town's palace, a made level (the Burning
- * Court, the Hour, the Spire, the ketch), the arena's floor and its undercroft (world/arena/arenaCity.js
- * isArenaUndercroft's flag): their own blocks stand their people, their fights and their ways.
+ * Does the Forge lay this dungeon? Every dungeon Daggerfall's blocks laid: the main story's, the palaces and the
+ * capitals' castles (their courts carried, forgePeople.js), the arena's undercroft. A made level (the Burning Court,
+ * the Hour, the Spire, the ketch) and the arena's floor are laid in blocks of their own already.
  */
 export function forgeTakes(loc) {
   if (!loc?.hasDungeon || !(loc.dungeon?.blocks ?? []).some((b) => !isBorder(b.blockName))) return false;
-  if (TOWNS.has(loc.mapTableData?.locationType)) return false;
-  return madeLevelOf(loc) == null && !isArenaFloor(loc) && !loc.arenaUndercroft;
+  return madeLevelOf(loc) == null && !isArenaFloor(loc);
 }
 
 /** Each type's look and rooms: its main archive and its second, how many rooms a storey, their size, height and
@@ -58,6 +55,8 @@ const STYLES = Object.freeze({
   cells: { sets: [122, 123], rooms: [4, 6], roomCells: [2, 3], roomH: [3.2, 3.6], shape: 'rect', doors: 0.8 },
   temple: { sets: [124, 122], rooms: [2, 4], roomCells: [3, 6], roomH: [4.4, 5.6], shape: 'mixed', doors: 0.5 },
   mine: { sets: [120, 122], rooms: [2, 3], roomCells: [2, 5], roomH: [3.2, 4.4], shape: 'cave', doors: 0.2 },
+  // a castle's block: a court's great rooms, high and square, their pillars standing
+  court: { sets: [122, 124], rooms: [2, 3], roomCells: [5, 7], roomH: [4.8, 5.6], shape: 'rect', doors: 0.6 },
 });
 const TYPES = DUNGEON_TYPES;
 const STYLE_OF = new Map([
@@ -99,15 +98,18 @@ export function forgeDungeonSpec(loc) {
   const style = forgeStyleOf(loc?.mapTableData?.dungeonType);
   const blocks = src.map((b, i) => {
     const rng = laneRandom(seedOf(`forge:storeys:${key}:${i}`));
+    const { people, foes, castle } = forgeCastOf(b.blockName);
     return {
       x: b.x,
       z: b.z,
       start: !!b.isStartingBlock,
-      people: forgePeopleOf(b.blockName),
+      people,
+      foes,
+      castle,
       seed: seedOf(`forge:block:${key}:${i}`),
       storeys: b.isStartingBlock ? rng.int(1, 2) : rng.int(1, FORGE.maxStoreys),
       openings: [],
-      style: { ...DEFAULT_STYLE, ...style },
+      style: { ...DEFAULT_STYLE, ...(castle ? STYLES.court : style) },
     };
   });
   const byCell = new Map(blocks.map((b, i) => [`${b.x},${b.z}`, i]));

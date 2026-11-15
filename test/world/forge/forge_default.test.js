@@ -41,21 +41,21 @@ function dungeon({ mapId = 5150, locationId = 31, n = 3, type = DUNGEON_TYPES.Cr
 }
 const made = (locationId, o) => dungeon({ locationId, ...o });
 
-test('the Forge takes every dungeon, the main story\'s and one past the Bay too, but a palace, a made level and the arena\'s own', () => {
+test('the Forge takes every dungeon Daggerfall\'s blocks laid, the main story\'s, the palaces, the capitals\' castles, the undercroft and one past the Bay - but a made level and the arena\'s floor', () => {
   assert.equal(forgeTakes(dungeon()), true);
   assert.equal(forgeTakes(dungeon({ mapId: PRIVATEERS_HOLD_MAP_ID })), true, 'the main story\'s');
   const far = synthesizeDungeonLocation(dungeon(), { salt: WORLD_SALT, px: 2600, py: 1400 });
   assert.ok(far && far.mapTableData.mapId !== 5150, 'a spawn past the Bay, its own id');
   assert.equal(forgeTakes(far), true, 'past the Bay');
   for (const t of [LOCATION_TYPES.TownCity, LOCATION_TYPES.TownHamlet, LOCATION_TYPES.TownVillage])
-    assert.equal(forgeTakes(dungeon({ locationType: t })), false, `a town's palace (${t})`);
-  assert.equal(forgeTakes(dungeon({ locationType: LOCATION_TYPES.TownCity, capital: { key: 'x', k: 0, s: 0 } })), false, 'a capital\'s castle');
+    assert.equal(forgeTakes(dungeon({ locationType: t })), true, `a town's palace (${t})`);
+  assert.equal(forgeTakes(dungeon({ locationType: LOCATION_TYPES.TownCity, capital: { key: 'x', k: 0, s: 0 } })), true, 'a capital\'s castle');
   assert.equal(forgeTakes(made(GATE_ARENA_LOCATION_ID, { gate: 1 })), false, 'the Burning Court');
   assert.equal(forgeTakes(made(SD_REALM_LOCATION_ID, { sdRealm: 1 })), false, 'the Shattered Hour');
   assert.equal(forgeTakes(made(EG_HALL_LOCATION_ID, { egBreach: 'b', egCircle: 1 })), false, 'the Spire');
   assert.equal(forgeTakes(made(KT_SHIP_LOCATION_ID, { ketch: { key: 'k' } })), false, 'the ketch');
   assert.equal(forgeTakes(made(ARENA_FLOOR_LOCATION_ID, { arenaFloor: 'f' })), false, 'the arena\'s floor');
-  assert.equal(forgeTakes(made(UNDERCROFT_LOCATION_ID, { arenaUndercroft: true })), false, 'the undercroft');
+  assert.equal(forgeTakes(made(UNDERCROFT_LOCATION_ID, { arenaUndercroft: true })), true, 'the undercroft');
   assert.equal(forgeTakes(made(GATE_ARENA_LOCATION_ID)), true, 'an id alone is no made level');
   assert.equal(forgeTakes({ ...dungeon(), hasDungeon: false }), false, 'no dungeon');
   const caps = dungeon();
@@ -64,7 +64,7 @@ test('the Forge takes every dungeon, the main story\'s and one past the Bay too,
   assert.equal(forgeTakes(null), false);
 });
 
-test('the build: forged by default, at its size, whole or not; `forge: false` Daggerfall\'s own; a palace its own', () => {
+test('the build: forged by default, at its size, whole or not; `forge: false` Daggerfall\'s own; a palace forged too', () => {
   const loc = dungeon();
   const built = dungeonLocationFor(loc, CLASSIC);
   assert.deepEqual([built.forge, built.kit], [FORGE_VERSION, FORGE_VERSION]);
@@ -76,7 +76,7 @@ test('the build: forged by default, at its size, whole or not; `forge: false` Da
   assert.equal(dungeonLocationFor(loc, { ...CLASSIC, forge: false }), loc, 'Daggerfall\'s own, untouched');
   assert.equal(loc.forge, undefined, 'the cached location untouched');
   const palace = dungeon({ locationType: LOCATION_TYPES.TownCity });
-  assert.equal(dungeonLocationFor(palace, CLASSIC), palace);
+  assert.ok(dungeonLocationFor(palace, CLASSIC).dungeon.blocks.every((b) => isForgeName(b.blockName)));
   // at a smaller size: the Forge lays the squares the size kept
   const big = dungeon({ mapId: 6100, n: 12 });
   const small = dungeonLocationFor(big, { setting: true, medium: false, world: false });

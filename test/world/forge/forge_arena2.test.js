@@ -58,7 +58,7 @@ test('Forge dungeons on ARENA2: laid by the host\'s own layout, every marker on 
   }
 });
 
-test('the Forge\'s people on ARENA2: the table is the block file\'s, and Medora, Gortwog, Nulfaga and Scourg Barrow\'s court stand on their floors, found by the quests\' own read', needsData, async () => {
+test('the Forge\'s cast on ARENA2: the tables are the block file\'s; the palaces\' courts and guards, Medora, Gortwog, Nulfaga and Scourg Barrow\'s court stand on their floors, castles flagged, found by the quests\' own read', needsData, async () => {
   const { loadData } = await import('../../../tools/climbDungeonProbe.mjs');
   const { measureForgePeople } = await import('../../../tools/forgePeople.mjs');
   const { hostModelReader, hostFireCollider } = await import('../../../tools/dungeonFireProbe.mjs');
@@ -66,28 +66,37 @@ test('the Forge\'s people on ARENA2: the table is the block file\'s, and Medora,
   const { layoutDungeon } = await import('../../../src/world/dungeon/dungeonLayout.js');
   const { colliderFireProbe } = await import('../../../src/world/dungeon/dungeonFires.js');
   const { forgeLocation, isForgeName } = await import('../../../src/world/forge/forgeDungeon.js');
-  const { FORGE_PEOPLE } = await import('../../../src/world/forge/forgePeople.js');
+  const { FORGE_PEOPLE, FORGE_FOES, FORGE_CASTLES, FORGE_SEAT_LIFTS, forgeCastOf } = await import('../../../src/world/forge/forgePeople.js');
   const { dungeonItemMarkerCount } = await import('../../../src/systems/quest/place.js');
-  assert.deepEqual(measureForgePeople(ARENA2), JSON.parse(JSON.stringify(FORGE_PEOPLE)), 'tools/forgePeople.mjs: the table, measured again');
+  const plain = (value) => JSON.parse(JSON.stringify(value));
+  assert.deepEqual(measureForgePeople(ARENA2), plain({ people: FORGE_PEOPLE, foes: FORGE_FOES, castles: FORGE_CASTLES, seatLifts: FORGE_SEAT_LIFTS }), 'tools/forgePeople.mjs: the tables, measured again');
   const data = loadData(ARENA2);
   const arch = hostModelReader(data.arch);
   const getModel = (id) => customModelFor(id) ?? arch(id);
-  for (const [region, name, factions] of [
-    ['Isle of Balfiera', 'Direnni Tower', [363]],
-    ['Orsinium Area', 'Orsinium', [357]],
-    ['Wrothgarian Mountains', 'Shedungent', [303]],
-    ['Dragontail Mountains', 'Scourg Barrow', [305, 306, 306, 306, 306, 306, 306]],
+  const lift = new Map(Object.values(FORGE_PEOPLE).flat().map((p) => [p.seed, p.lift]));
+  for (const [region, name] of [
+    ['Isle of Balfiera', 'Direnni Tower'],
+    ['Orsinium Area', 'Orsinium'],
+    ['Wrothgarian Mountains', 'Shedungent'],
+    ['Dragontail Mountains', 'Scourg Barrow'],
+    ['Daggerfall', 'Daggerfall'],
+    ['Sentinel', 'Sentinel'],
+    ['Wayrest', 'Wayrest'],
   ]) {
-    const forged = forgeLocation(data.maps.getLocationByName(region, name));
+    const source = data.maps.getLocationByName(region, name);
+    const forged = forgeLocation(source);
+    const casts = source.dungeon.blocks.filter((b) => !/^B/.test(b.blockName)).map((b) => forgeCastOf(b.blockName));
     const out = layoutDungeon(forged, data.blocks, getModel);
     const floor = colliderFireProbe(hostFireCollider(out.blocks, getModel)).floor;
-    const lift = new Map(Object.values(FORGE_PEOPLE).flat().map((p) => [p.seed, p.lift]));
     const people = out.blocks.flatMap((b) => b.layout.flats.filter((f) => f.npc).map((f) => [f, b]));
-    assert.deepEqual(people.map(([f]) => f.factionID).sort(), [...factions].sort(), `${name}: its people`);
+    assert.deepEqual(people.map(([f]) => f.factionID).sort(), casts.flatMap((c) => c.people.map((p) => p.faction)).sort(), `${name}: its people`);
     for (const [f, b] of people) {
       const under = floor([f.x + b.originX, f.y, f.z + b.originZ]);
       assert.ok(under && Math.abs(f.y - under.y - lift.get(f.flatPosition)) < 0.05, `${name}: faction ${f.factionID} stands on its floor`);
     }
+    const fixed = out.blocks.flatMap((b) => b.layout.markers.filter((m) => m.archive === undefined && m.record === 16));
+    assert.deepEqual(fixed.map((m) => m.factionOrMobileId).sort(), casts.flatMap((c) => c.foes.map((x) => x[0])).sort(), `${name}: its fixed foes`);
+    assert.deepEqual(out.blocks.map((b) => b.layout.castleBlock), casts.map((c) => c.castle), `${name}: its castle blocks`);
     const read = (n) => data.blocks.getBlockByName(n);
     assert.ok(forged.dungeon.blocks.every((b) => isForgeName(b.blockName) && read(b.blockName)?.name === b.blockName), `${name}: the quests' read finds each Forge block`);
     assert.equal(dungeonItemMarkerCount(read, forged), 2 * forged.dungeon.blocks.length, `${name}: two quest items a block`);

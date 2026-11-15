@@ -1177,11 +1177,13 @@ block falls back to its simplest form (one small room a storey, the edge contrac
 - **Every dungeon** is forged, Daggerfall's own and the game's alike, the main story's and the Abyss's Hollows too
   (decision D12). The world asks one door, `dungeonLocationFor`, so the layout, the quests and the room read one list.
   There is no Features row: every client lays the same dungeon.
-- **Never:** a town's palace (its court stands in its blocks), a made level, and the arena's floor and undercroft
-  (`forgeTakes`). A curated block stands only on Daggerfall's layout, which `forge: false` still builds.
-- **People:** the ten people Daggerfall stood in forged blocks (Medora, Gortwog, Nulfaga, the King of Worms and his
-  necromancers) are measured into `forgePeople.js` and stand in their Forge block's greatest room. The Mantellan Crux's
-  riddle figures are action chains, a puzzle's pieces, and wait on set pieces.
+- **Never:** a made level and the arena's floor, built in blocks of their own already (`forgeTakes`). A curated block
+  stands only on Daggerfall's layout, which `forge: false` still builds.
+- **The cast:** the people, fixed foes and castle blocks Daggerfall's blocks held (81 people, 346 fixed foes in 42
+  blocks, 5 castle blocks) are measured into `forgePeople.js`. People stand in their block's greatest room; fixed foes
+  through its other rooms, a water creature left out; a castle's block takes the court's style and its start marker's
+  flag. A capital's castle takes its Bay palace's court as the capitals' law seats it. The Mantellan Crux's riddle
+  figures are action chains, a puzzle's pieces, and wait on set pieces.
 
 ## 17.5 Identity, saves and online
 

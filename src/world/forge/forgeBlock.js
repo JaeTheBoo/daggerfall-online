@@ -25,7 +25,15 @@ export const MARK_M = 0.8;
 export const TORCH_M = 2.1;
 export const TORCH_REACH_M = 8;
 /** The editor's records (archive 199) a Forge block lays, and the torch flat its walls carry (TEXTURE.210). */
-export const FORGE_MARK = Object.freeze({ start: 10, enter: 8, foe: 15, treasure: 19, questSpawn: 11, questItem: 18 });
+export const FORGE_MARK = Object.freeze({
+  start: 10,
+  enter: 8,
+  foe: 15,
+  fixed: 16,
+  treasure: 19,
+  questSpawn: 11,
+  questItem: 18,
+});
 export const TORCH_FLAT = Object.freeze([210, 16]);
 /** Daggerfall's exit-door picture (TEXTURE.095, world/meshReader.js DUNGEON_EXIT_DOORS) and the door's size (m). */
 export const FORGE_EXIT_TEXTURE = Object.freeze([95, 0]);
@@ -321,15 +329,17 @@ export function forgeBlockRecord(spec, { models, exitModel, doorModelId = null, 
       }
     return null;
   };
-  const markAt = (record, found) =>
-    found && flat(199, record, centre(found.cell[0], found.cell[1], found.area.storey, MARK_M));
+  const markAt = (record, found, extra = {}) =>
+    found && flat(199, record, centre(found.cell[0], found.cell[1], found.area.storey, MARK_M), extra);
+  // a castle's block says so on its start marker, as Daggerfall's palace blocks do (world/rdbLayout.js castleBlock)
+  const startMark = spec.castle ? { magnitude: 1 } : {};
   if (exit) {
     model(exitModel, exitDoorModel(exit.x, exit.z, exit.side, 0));
     const [dx, dz] = FORGE_SIDES[exit.side];
     const inFront = [exit.x * CELL_M + CELL_M / 2 - dx * 0.4, MARK_M, exit.z * CELL_M + CELL_M / 2 - dz * 0.4];
-    flat(199, FORGE_MARK.start, inFront);
+    flat(199, FORGE_MARK.start, inFront, startMark);
     flat(199, FORGE_MARK.enter, inFront);
-  } else markAt(FORGE_MARK.start, pickAny(0));
+  } else markAt(FORGE_MARK.start, pickAny(0), startMark);
   [FORGE_MARK.questSpawn, FORGE_MARK.questSpawn, FORGE_MARK.questItem, FORGE_MARK.questItem].forEach((record, k) =>
     markAt(record, pickAny(k, true)),
   );
@@ -348,6 +358,16 @@ export function forgeBlockRecord(spec, { models, exitModel, doorModelId = null, 
       nextObjectOffset: 0,
     });
   }
+  // the foes the source block named by kind, through its rooms from the one after the court's
+  const first = court ? (layout.rooms.indexOf(court) + 1) % layout.rooms.length : 0;
+  (spec.foes ?? []).forEach(([mobile, flags, sound, action], k) =>
+    markAt(FORGE_MARK.fixed, pickAny((first + k) % layout.rooms.length, true), {
+      factionOrMobileId: mobile,
+      flags,
+      soundIndex: sound,
+      action,
+    }),
+  );
   layout.rooms.forEach((area, k) => {
     const level = area.storey;
     const foes = area.id === exit?.room || area === court ? 0 : Math.max(1, Math.round((area.w * area.d) / 10));

@@ -20,7 +20,7 @@ import {
 } from '../../../src/world/forge/forgeGrid.js';
 import { forgeMeshes, pillarCorners, FORGE_ROLE, FORGE_TILE_M, FORGE_STAIR_STEPS, PILLAR_HALF_M, DOORWAY_HALF_M, JAMB_DEPTH_M, LINTEL_M } from '../../../src/world/forge/forgeMesh.js';
 import { forgeBlockRecord, forgeDfBlock, soundLayout, exitSpot, courtRoom, MARK_M, FORGE_MARK, TORCH_FLAT, FORGE_EXIT_TEXTURE, DOOR } from '../../../src/world/forge/forgeBlock.js';
-import { FORGE_PEOPLE, forgePeopleOf } from '../../../src/world/forge/forgePeople.js';
+import { FORGE_PEOPLE, forgePeopleOf, forgeCastOf } from '../../../src/world/forge/forgePeople.js';
 import { isNpcFlat } from '../../../src/world/npcFlatArchives.js';
 import { layoutRdbBlock } from '../../../src/world/rdbLayout.js';
 import { transformPoint } from '../../../src/world/mat4.js';
@@ -305,8 +305,9 @@ test('a block\'s people stand in its greatest room but the way in\'s, at their l
   assert.deepEqual(forgePeopleOf('N0000001.RDB'), []);
   const tower = location();
   tower.dungeon.blocks[1] = { ...tower.dungeon.blocks[1], blockName: 'S0000180.RDB' };
-  assert.deepEqual(forgeDungeonSpec(tower).blocks.map((b) => b.people.map((p) => p.faction)), [[], [363], []], 'the spec hands each square its block\'s people');
-  assert.equal(Object.values(FORGE_PEOPLE).flat().length, 10);
+  // S0000003.RDB, the fixture's third square, is the Crux's: its hint-giver (1792) shows a text and leads no chain
+  assert.deepEqual(forgeDungeonSpec(tower).blocks.map((b) => b.people.map((p) => p.faction)), [[], [363], [1792]], 'the spec hands each square its block\'s people');
+  assert.ok(Object.keys(FORGE_PEOPLE).every((name) => /^[NSW]\d{7}\.RDB$/.test(name)), 'named by Daggerfall\'s blocks');
   const opts = { models: (s) => 100 + s, exitModel: 199 };
   // 4 and 27: the way-in room is the block's greatest
   for (const seed of [3, 4, 21, 27, 77, 400, 9001]) {
@@ -336,6 +337,51 @@ test('a block\'s people stand in its greatest room but the way in\'s, at their l
     assert.ok(foes.length > 0 || L.rooms.length <= 2);
     assert.ok(foes.every((o) => roomAt(o, MARK_M).id !== court.id || roomAt(o, MARK_M).level !== court.storey), 'no foe in the court');
   }
+});
+
+test('a block\'s fixed foes stand as Daggerfall named them, never in the court while another room stands; a castle\'s block says so on its start marker', () => {
+  const opts = { models: (s) => 100 + s, exitModel: 199 };
+  const foes = [[1425, 0, 0, 99], [529, 2, 3, 0], [145, 0, 0, 0]];
+  const people = forgePeopleOf('S0000180.RDB');
+  for (const seed of [3, 4, 21, 27, 77]) {
+    const spec = { seed, storeys: 2, openings: [{ side: 1, cell: 7, storey: 0 }], start: true };
+    const rec = forgeBlockRecord({ ...spec, people, foes, castle: true }, opts), L = rec.layout;
+    const objects = rec.rdbBlock.objectRootList[0].rdbObjects.filter((o) => o.type === RDB_RESOURCE_TYPES.Flat);
+    const fixed = objects.filter((o) => o.resources.flatResource.textureArchive === 199 && o.resources.flatResource.textureRecord === FORGE_MARK.fixed);
+    assert.deepEqual(fixed.map((o) => { const f = o.resources.flatResource; return [f.factionOrMobileId, f.flags, f.soundIndex, f.action]; }), foes, `seed ${seed}: as named, in order`);
+    const court = courtRoom(L, exitSpot(L).room);
+    const roomOf = (o) => { const level = Math.round(o.yPos * GLOBAL_SCALE / FORGE.storeyM); return [level, L.room[level][at(Math.floor(o.xPos * GLOBAL_SCALE / FORGE.cellM), Math.floor(o.zPos * GLOBAL_SCALE / FORGE.cellM))]]; };
+    if (L.rooms.length > 1) assert.ok(fixed.every((o) => roomOf(o)[1] !== court.id), `seed ${seed}: none in the court`);
+    assert.ok(fixed.every((o) => roomOf(o)[1] >= 0), `seed ${seed}: each on a room's floor`);
+    const layout = layoutRdbBlock({ ...forgeDfBlock('NF0000000000001.RDB', 1, 0, rec.rdbBlock) }, 1, true, (id) => rec.models.find(([m]) => m === id)?.[1] ?? null);
+    assert.equal(layout.castleBlock, true, `seed ${seed}: a castle's`);
+    const plain = forgeBlockRecord(spec, opts);
+    assert.equal(layoutRdbBlock(forgeDfBlock('NF0000000000002.RDB', 2, 0, plain.rdbBlock), 2, true, (id) => plain.models.find(([m]) => m === id)?.[1] ?? null).castleBlock, false, 'any other block: none');
+  }
+  assert.deepEqual(forgeBlockRecord({ seed: 5, storeys: 1, start: false, foes: [] }, opts).rdbBlock, forgeBlockRecord({ seed: 5, storeys: 1, start: false }, opts).rdbBlock, 'no foes: as it was');
+});
+
+test('the cast by its block\'s name: a palace\'s court and castle; a capital\'s copy of it seated by the capitals\' law; a block the tables do not name, none', async () => {
+  const { CASTLE_SEATS, castleBlockName } = await import('../../../src/world/capitalCastles.js');
+  const bay = forgeCastOf('S0000160.RDB');
+  assert.ok(bay.castle && bay.people.length >= 10 && bay.foes.length > 0, 'Castle Daggerfall\'s hall');
+  assert.ok(bay.people.some((p) => p.faction === 364), 'the crown\'s ruler');
+  const copy = forgeCastOf(castleBlockName('S0000160.RDB'));
+  assert.equal(copy.castle, true);
+  assert.deepEqual(copy.foes, bay.foes, 'its guards as the hall\'s');
+  const seats = new Set(Object.values(CASTLE_SEATS).flatMap((seat) => seat.ids));
+  assert.ok(copy.people.length > 0 && copy.people.length < bay.people.length, 'some of the court kept');
+  assert.ok(copy.people.every((p) => !seats.has(p.faction)), 'none under a Bay court\'s own faction');
+  assert.ok(copy.people.some((p) => p.faction === CASTLE_SEATS.ruler.faction), 'the capital\'s ruler on the throne');
+  assert.ok(copy.people.every((p) => p.lift > 0.3 && p.lift < 1.6));
+  assert.deepEqual(forgeCastOf('N0000001.RDB'), { people: [], foes: [], castle: false });
+  const palace = location();
+  palace.dungeon.blocks[0] = { ...palace.dungeon.blocks[0], blockName: 'S0000160.RDB' };
+  const [hall, other] = forgeDungeonSpec(palace).blocks;
+  assert.ok(hall.castle && !other.castle);
+  assert.deepEqual([hall.style.roomCells, hall.style.shape], [[5, 7], 'rect'], 'a castle\'s block: a court\'s great rooms');
+  assert.deepEqual(other.style.roomCells, [2, 4], 'the crypt\'s own beside it');
+  assert.equal(forgeCastOf('s0000040.rdb').castle, true, 'read in any case');
 });
 
 test('every block\'s population, over many specs: a way out in every way-in block, its markers on room floor, every room lit, no torch in a passage or over the door, four quest places', () => {

@@ -141,17 +141,22 @@ A block's name is a 64-bit hash of its dungeon and square, the same on every cli
 model ids are the session's own, handed out in turn, so no two dungeons share a cached mesh. The print names a Forge
 model by its place in its block, so two clients' prints of one dungeon agree.
 
-The world lays every dungeon in the Forge's blocks, the main story's too (`src/world/smallerDungeons.js`
-`dungeonLocationFor`). Three kinds keep Daggerfall's blocks (`forgeTakes`): a town's palace, whose court stands in its
-blocks; a made level; and the arena's floor and undercroft. The Forge lays the squares the size law kept, so a smaller
-dungeon is smaller forged. A curated block stands only on Daggerfall's layout, which `forge: false` still builds. The
-size word online counts Daggerfall's blocks at that size.
+The world lays every dungeon Daggerfall's blocks laid in the Forge's blocks (`src/world/smallerDungeons.js`
+`dungeonLocationFor`, `forgeTakes`): the main story's, the three palaces, the capitals' castles and the arena's
+undercroft. A made level and the arena's floor are built in blocks of their own already. The Forge lays the squares the
+size law kept, so a smaller dungeon is smaller forged. A curated block stands only on Daggerfall's layout, which
+`forge: false` still builds. The size word online counts Daggerfall's blocks at that size.
 
-A source block's people come with it. Medora, Gortwog, Nulfaga, the King of Worms and his necromancers stand in their
-Forge block's greatest room, which no foe shares, with the faction, look and name Daggerfall gave them. They are
-measured once into `src/world/forge/forgePeople.js` by `tools/forgePeople.mjs`, so the game never reads BLOCKS.BSA for
-them. A figure in an action chain, such as the Mantellan Crux's riddles, is a puzzle's piece; the Forge lays no puzzle
-yet.
+A source block's cast comes with it, measured once into `src/world/forge/forgePeople.js` by `tools/forgePeople.mjs`,
+so the game never reads BLOCKS.BSA for it. Its people (the palaces' courts, Medora, Gortwog, Nulfaga, the King of Worms
+and his necromancers) stand in the block's greatest room, which no random foe shares, with the faction, look and name
+Daggerfall gave them. Its fixed foes, the palaces' guards among them, stand through its other rooms; a water creature
+is left out, as a Forge block has no water. A capital's castle borrows a Bay palace's halls, so it takes that court as
+the capitals' law seats it (`src/world/capitalCastles.js`).
+
+A castle's block takes the court's style, great square rooms with their pillars, and says so on its start marker, so a
+palace's music, crime and rest read it as Daggerfall's did. A figure in an action chain, such as the Mantellan Crux's
+riddles, is a puzzle's piece; the Forge lays no puzzle yet.
 
 A forged build's save stamp is its classic stamp plus 16 times the Forge's version, and the plan's kit is that
 version. A save made in Daggerfall's blocks, or before any stamp, loads at the start with the words for a changed
@@ -174,8 +179,7 @@ DFU is the reference. Each departure is named here and in its law:
 - Lights take a hue: DFU's dungeon lights are all white at 0.8 (`RDBLayout.AddLight`).
 - The director's walks, kin and respawn hold, the heart, the landmarks, the dressing and the last fire are DFO Online's
   own. DFU's spawn band still sleeps far foes.
-- Every dungeon but a palace, a made level and the arena's is laid in the Forge's blocks: DFU lays Daggerfall's
-  (`RDBLayout.cs`).
+- Every dungeon Daggerfall's blocks laid is laid in the Forge's blocks: DFU lays Daggerfall's (`RDBLayout.cs`).
 
 ## Code and tests
 

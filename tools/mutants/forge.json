@@ -29,8 +29,8 @@
   {
     "name": "FORGE-start-marker-anywhere",
     "file": "src/world/forge/forgeBlock.js",
-    "old": "  } else markAt(FORGE_MARK.start, pickAny(0));",
-    "new": "  } else\n    flat(\n      199,\n      FORGE_MARK.start,\n      centre(\n        layout.rooms[0].x + Math.floor(layout.rooms[0].w / 2),\n        layout.rooms[0].z + Math.floor(layout.rooms[0].d / 2),\n        layout.rooms[0].storey,\n        MARK_M,\n      ),\n    );",
+    "old": "  } else markAt(FORGE_MARK.start, pickAny(0), startMark);",
+    "new": "  } else\n    flat(\n      199,\n      FORGE_MARK.start,\n      centre(\n        layout.rooms[0].x + Math.floor(layout.rooms[0].w / 2),\n        layout.rooms[0].z + Math.floor(layout.rooms[0].d / 2),\n        layout.rooms[0].storey,\n        MARK_M,\n      ),\n      startMark,\n    );",
     "tests": [
       "test/world/forge/forge.test.js"
     ]
@@ -148,20 +148,10 @@
     ]
   },
   {
-    "name": "FORGE-DEFAULT-palace-forged",
-    "file": "src/world/forge/forgeDungeon.js",
-    "old": "  if (TOWNS.has(loc.mapTableData?.locationType)) return false;\n  return madeLevelOf(loc) == null && !isArenaFloor(loc) && !loc.arenaUndercroft;",
-    "new": "  return madeLevelOf(loc) == null && !isArenaFloor(loc) && !loc.arenaUndercroft;",
-    "tests": [
-      "test/world/forge/forge_default.test.js"
-    ],
-    "why": "a palace's court in Forge blocks"
-  },
-  {
     "name": "FORGE-DEFAULT-made-level-forged",
     "file": "src/world/forge/forgeDungeon.js",
-    "old": "  return madeLevelOf(loc) == null && !isArenaFloor(loc) && !loc.arenaUndercroft;",
-    "new": "  return !isArenaFloor(loc) && !loc.arenaUndercroft;",
+    "old": "  return madeLevelOf(loc) == null && !isArenaFloor(loc);",
+    "new": "  return !isArenaFloor(loc);",
     "tests": [
       "test/world/forge/forge_default.test.js"
     ],
@@ -170,22 +160,12 @@
   {
     "name": "FORGE-DEFAULT-arena-forged",
     "file": "src/world/forge/forgeDungeon.js",
-    "old": "  return madeLevelOf(loc) == null && !isArenaFloor(loc) && !loc.arenaUndercroft;",
-    "new": "  return madeLevelOf(loc) == null && !loc.arenaUndercroft;",
+    "old": "  return madeLevelOf(loc) == null && !isArenaFloor(loc);",
+    "new": "  return madeLevelOf(loc) == null;",
     "tests": [
       "test/world/forge/forge_default.test.js"
     ],
     "why": "the arena's floor in Forge blocks"
-  },
-  {
-    "name": "FORGE-DEFAULT-undercroft-forged",
-    "file": "src/world/forge/forgeDungeon.js",
-    "old": "  return madeLevelOf(loc) == null && !isArenaFloor(loc) && !loc.arenaUndercroft;",
-    "new": "  return madeLevelOf(loc) == null && !isArenaFloor(loc);",
-    "tests": [
-      "test/world/forge/forge_default.test.js"
-    ],
-    "why": "the fighters' hall in Forge blocks"
   },
   {
     "name": "FORGE-DEFAULT-caps-only-forged",
@@ -340,8 +320,8 @@
   {
     "name": "FORGE-PEOPLE-spec-empty",
     "file": "src/world/forge/forgeDungeon.js",
-    "old": "      people: forgePeopleOf(b.blockName),\n      seed: seedOf(`forge:block:${key}:${i}`),",
-    "new": "      seed: seedOf(`forge:block:${key}:${i}`),",
+    "old": "    const { people, foes, castle } = forgeCastOf(b.blockName);",
+    "new": "    const { foes, castle } = forgeCastOf(b.blockName), people = [];",
     "tests": [
       "test/world/forge/forge.test.js"
     ],
@@ -360,8 +340,8 @@
   {
     "name": "FORGE-PEOPLE-renamed",
     "file": "src/world/forge/forgeBlock.js",
-    "old": "      position: person.seed,\n",
-    "new": "",
+    "old": "      position: person.seed,\n      nextObjectOffset: 0,",
+    "new": "      nextObjectOffset: 0,",
     "tests": [
       "test/world/forge/forge.test.js"
     ],
@@ -380,8 +360,8 @@
   {
     "name": "FORGE-PEOPLE-faction-lost",
     "file": "src/world/forge/forgeBlock.js",
-    "old": "      factionOrMobileId: person.faction,\n",
-    "new": "",
+    "old": "      factionOrMobileId: person.faction,\n      action: person.action,",
+    "new": "      action: person.action,",
     "tests": [
       "test/world/forge/forge.test.js"
     ],
@@ -456,5 +436,65 @@
       "test/world/forge/forge.test.js"
     ],
     "why": "half the name's bits thrown away"
+  },
+  {
+    "name": "FORGE-CAST-foes-dropped",
+    "file": "src/world/forge/forgeBlock.js",
+    "old": "  (spec.foes ?? []).forEach(([mobile, flags, sound, action], k) =>",
+    "new": "  [].forEach(([mobile, flags, sound, action], k) =>",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "why": "the source blocks' named foes dropped"
+  },
+  {
+    "name": "FORGE-CAST-foes-in-court",
+    "file": "src/world/forge/forgeBlock.js",
+    "old": "  const first = court ? (layout.rooms.indexOf(court) + 1) % layout.rooms.length : 0;",
+    "new": "  const first = court ? layout.rooms.indexOf(court) : 0;",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "why": "guards and the undead laid among the court"
+  },
+  {
+    "name": "FORGE-CAST-castle-unsaid",
+    "file": "src/world/forge/forgeBlock.js",
+    "old": "  const startMark = spec.castle ? { magnitude: 1 } : {};",
+    "new": "  const startMark = {};",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "why": "a palace's hall no court: its music, its crime, its rest"
+  },
+  {
+    "name": "FORGE-CAST-court-style",
+    "file": "src/world/forge/forgeDungeon.js",
+    "old": "      style: { ...DEFAULT_STYLE, ...(castle ? STYLES.court : style) },",
+    "new": "      style: { ...DEFAULT_STYLE, ...style },",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "why": "a castle's block a dungeon's cramped rooms"
+  },
+  {
+    "name": "FORGE-CAST-copy-unseated",
+    "file": "src/world/forge/forgePeople.js",
+    "old": "    people: from ? people.map(seated).filter((person) => person !== null) : people,",
+    "new": "    people,",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "why": "a capital's court under the Bay's own crowns"
+  },
+  {
+    "name": "FORGE-CAST-copy-uncastled",
+    "file": "src/world/forge/forgePeople.js",
+    "old": "    castle: CASTLES.has(source),",
+    "new": "    castle: CASTLES.has(name),",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "why": "a capital's castle no court"
   }
 ]

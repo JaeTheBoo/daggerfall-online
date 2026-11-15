@@ -3,7 +3,7 @@
 ## Leaving ARENA2: the plan
 
 **Project:** DFO Online
-**Status:** Planned. Phase 1 (the dungeons) is under way: the Forge lays 4,229 of the Bay's 4,232 dungeons.
+**Status:** Planned. Phase 1 (the dungeons) is under way: the Forge lays every dungeon Daggerfall's blocks laid.
 **Measured on:** the freeware ARENA2 (`tools/fetch-data.sh`), with the game's own readers.
 **Label:** OWN1.
 
@@ -71,9 +71,9 @@ comes in as files the bake tools turn into the game's models.
 A phase is done when the game boots and plays with its files gone from the folder, a test holds that, and the
 census of its part (section 5) is zero.
 
-1. **Dungeons.** The Forge lays every dungeon. Left: the three Bay palaces and the capitals' castles (their courts
-   carried, as Medora and Gortwog are), the arena's undercroft, and the Mantellan Crux's riddles as a set piece.
-   Then no RDB block and none of the 914 dungeon-only models is read.
+1. **Dungeons.** The Forge lays every dungeon Daggerfall's blocks laid, its cast carried: the palaces' courts and
+   guards, the capitals' castles, the undercroft. Left: the Mantellan Crux's riddles as a set piece, and the RDB
+   blocks the classic path (`forge: false`) and the curated blocks still read.
 2. **Props by role.** The Prop Forge's families in the order of placements: beds, tables, chairs, benches, shelves,
    barrels, crates, chests, candles, bookcases, cupboards, wardrobes. Each id names its family in a hand-written
    table and its box; the classic model is no longer read where a family stands.

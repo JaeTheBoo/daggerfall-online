@@ -18,7 +18,10 @@ test('ARENA5 the undercroft never shrinks: Smaller Dungeons on, the fighters\' h
   assert.equal(isArenaUndercroft(under), true);
   assert.equal(under.dungeon.blocks.length, 32, 'Kamer\'s 32 blocks');
   assert.equal(useSmallerDungeon(under, { setting: true }), false, 'the setting on, the hall whole');
-  assert.equal(dungeonLocationFor(under, { setting: true }), under, 'the very record the host builds');
+  assert.equal(dungeonLocationFor(under, { setting: true, forge: false }), under, 'the very record, on Daggerfall\'s layout');
+  // the Forge lays the hall on every square of it, whole under the setting too
+  const interior = under.dungeon.blocks.filter((b) => !/^B/i.test(b.blockName)).map((b) => [b.x, b.z]);
+  assert.deepEqual(dungeonLocationFor(under, { setting: true }).dungeon.blocks.map((b) => [b.x, b.z]), interior, 'the forged hall whole');
   // the same record, not the arena's: the setting's own law still runs
   const keep = { ...under, arenaUndercroft: false, mapTableData: { ...under.mapTableData, mapId: 99 } };
   assert.equal(useSmallerDungeon(keep, { setting: true }), true, 'any other keep of its size shrinks');
