@@ -13742,7 +13742,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -13896,6 +13895,7 @@
    "face",
    "hair_crop",
    "kimono_plated",
+   "pauldrons_leather",
    "slung_shield_round_daedric",
    "under_chain"
   ]
@@ -14118,7 +14118,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -14206,6 +14205,7 @@
    "face",
    "hair_crop",
    "kimono_plated",
+   "pauldrons_leather",
    "under_chain"
   ]
  },
@@ -14529,7 +14529,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -14809,6 +14808,7 @@
    "hair_crop",
    "kimono_plated",
    "mace_mithril",
+   "pauldrons_leather",
    "sheath_crossbow_elven_round",
    "slung_shield_round_daedric",
    "sword_iron_l",
@@ -15119,7 +15119,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -15341,6 +15340,7 @@
    "face",
    "hair_crop",
    "kimono_plated",
+   "pauldrons_leather",
    "sheath_crossbow_elven_round",
    "slung_shield_round_daedric",
    "under_chain"
@@ -15583,7 +15583,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -15730,6 +15729,7 @@
    "hair_crop",
    "kimono_plated",
    "mace_mithril",
+   "pauldrons_leather",
    "under_chain"
   ]
  },
@@ -15740,6 +15740,7 @@
    "hair_crop",
    "kimono_plated",
    "mace_mithril",
+   "pauldrons_leather",
    "under_chain"
   ],
   "ced8e4b3d297": [
@@ -15999,7 +16000,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -16153,6 +16153,7 @@
    "face",
    "hair_crop",
    "kimono_plated",
+   "pauldrons_leather",
    "under_chain"
   ],
   "e4f9708fad49": [
@@ -16397,7 +16398,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -16477,6 +16477,7 @@
    "face",
    "hair_crop",
    "kimono_plated",
+   "pauldrons_leather",
    "slung_shield_round_daedric",
    "under_chain"
   ],
@@ -16697,7 +16698,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -16853,6 +16853,7 @@
    "face",
    "hair_crop",
    "kimono_plated",
+   "pauldrons_leather",
    "slung_shield_round_daedric",
    "under_chain"
   ],
@@ -17073,7 +17074,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -17441,7 +17441,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -17666,6 +17665,7 @@
    "face",
    "hair_crop",
    "kimono_plated",
+   "pauldrons_leather",
    "sheath_crossbow_elven_round",
    "slung_shield_round_daedric",
    "under_chain"
@@ -17889,7 +17889,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -18043,6 +18042,7 @@
    "face",
    "hair_crop",
    "kimono_plated",
+   "pauldrons_leather",
    "slung_shield_round_daedric",
    "under_chain"
   ]
@@ -18053,6 +18053,7 @@
    "face",
    "hair_crop",
    "kimono_plated",
+   "pauldrons_leather",
    "slung_shield_round_daedric",
    "under_chain"
   ],
@@ -18273,7 +18274,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -18429,6 +18429,7 @@
    "face",
    "hair_crop",
    "kimono_plated",
+   "pauldrons_leather",
    "under_chain"
   ],
   "2ff3d22635b2": [
@@ -18649,7 +18650,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -18941,7 +18941,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -19018,6 +19017,7 @@
    "face",
    "hair_crop",
    "kimono_plated",
+   "pauldrons_leather",
    "under_chain"
   ]
  },
@@ -19239,7 +19239,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -19317,6 +19316,7 @@
    "face",
    "hair_crop",
    "kimono_plated",
+   "pauldrons_leather",
    "under_chain"
   ]
  },
@@ -19538,7 +19538,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -19616,6 +19615,7 @@
    "face",
    "hair_crop",
    "kimono_plated",
+   "pauldrons_leather",
    "under_chain"
   ]
  },
@@ -19938,7 +19938,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -20262,6 +20261,7 @@
    "hair_crop",
    "kimono_plated",
    "mace_mithril",
+   "pauldrons_leather",
    "sheath_crossbow_elven_round",
    "slung_shield_round_daedric",
    "sword_iron_l",
@@ -20277,6 +20277,7 @@
    "face",
    "hair_crop",
    "kimono_plated",
+   "pauldrons_leather",
    "sheath_crossbow_elven_round",
    "slung_shield_round_daedric",
    "under_chain"
@@ -20498,7 +20499,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -20729,6 +20729,7 @@
    "hair_crop",
    "kimono_plated",
    "mace_mithril",
+   "pauldrons_leather",
    "under_chain"
   ],
   "4486ad844a02": [
@@ -20967,7 +20968,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -21410,7 +21410,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -21683,6 +21682,7 @@
    "hair_crop",
    "kimono_plated",
    "mace_mithril",
+   "pauldrons_leather",
    "sheath_crossbow_elven_round",
    "slung_shield_round_daedric",
    "under_chain"
@@ -21737,6 +21737,7 @@
    "hair_crop",
    "kimono_plated",
    "mace_mithril",
+   "pauldrons_leather",
    "under_chain"
   ],
   "b5b68534b7ec": [
@@ -21996,7 +21997,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -22150,6 +22150,7 @@
    "hair_crop",
    "kimono_plated",
    "mace_mithril",
+   "pauldrons_leather",
    "under_chain"
   ],
   "f78fd1d6d011": [
@@ -22409,7 +22410,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -22569,6 +22569,7 @@
    "hair_crop",
    "kimono_plated",
    "mace_mithril",
+   "pauldrons_leather",
    "sword_iron_l",
    "under_chain"
   ],
@@ -22828,7 +22829,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -22968,6 +22968,7 @@
    "hair_crop",
    "kimono_plated",
    "mace_mithril",
+   "pauldrons_leather",
    "sword_iron_l",
    "under_chain"
   ],
@@ -23227,7 +23228,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -23367,6 +23367,7 @@
    "hair_crop",
    "kimono_plated",
    "mace_mithril",
+   "pauldrons_leather",
    "sword_iron_l",
    "under_chain"
   ],
@@ -23626,7 +23627,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -23765,6 +23765,7 @@
    "face",
    "hair_crop",
    "kimono_plated",
+   "pauldrons_leather",
    "sheath_crossbow_elven_round",
    "slung_shield_round_daedric",
    "under_chain"
@@ -23986,7 +23987,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -24211,6 +24211,7 @@
    "hair_crop",
    "kimono_plated",
    "mace_mithril",
+   "pauldrons_leather",
    "sheath_crossbow_elven_round",
    "slung_shield_round_daedric",
    "under_chain"
@@ -24472,7 +24473,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -24732,6 +24732,7 @@
    "face",
    "hair_crop",
    "kimono_plated",
+   "pauldrons_leather",
    "slung_shield_round_daedric",
    "under_chain"
   ],
@@ -24977,7 +24978,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -25132,6 +25132,7 @@
    "face",
    "hair_crop",
    "kimono_plated",
+   "pauldrons_leather",
    "under_chain"
   ],
   "63302d6fd213": [
@@ -25351,7 +25352,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -25442,6 +25442,7 @@
    "hair_crop",
    "kimono_plated",
    "mace_mithril",
+   "pauldrons_leather",
    "under_chain"
   ],
   "39c1917ff8dc": [
@@ -25701,7 +25702,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -25855,7 +25855,6 @@
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -26058,7 +26057,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -26093,7 +26091,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -26167,16 +26164,22 @@
    "wrap_plated"
   ],
   "b763902ca1ec": [
+   "belt",
    "bow_long_steel",
    "face",
    "hair_crop",
+   "kimono_plated",
+   "pauldrons_leather",
    "under_chain"
   ]
  },
  "xbowrun": {
   "6a030c12be43": [
+   "belt",
    "face",
    "hair_crop",
+   "kimono_plated",
+   "pauldrons_leather",
    "sheath_crossbow_elven_round",
    "slung_shield_round_daedric",
    "under_chain"
@@ -26187,7 +26190,6 @@
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -26371,7 +26373,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -26406,7 +26407,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",

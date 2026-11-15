@@ -404,14 +404,12 @@
   "77cbd218dd2b": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "belt",
    "boots",
    "boots_laced",
    "breeches",
    "casual_pants",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
-   "formal_cloak_drape",
    "formal_tunic",
    "formal_tunic_drape",
    "shirt_long_round",
@@ -424,21 +422,25 @@
    "tambourine",
    "vest"
   ],
-  "ac88417ad751": []
+  "ac88417ad751": [
+   "belt",
+   "formal_cloak_drape"
+  ]
  },
  "pray": {
-  "eaf963158c12": [],
+  "eaf963158c12": [
+   "belt",
+   "formal_cloak_drape"
+  ],
   "eff51717e86f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "belt",
    "boots",
    "boots_laced",
    "breeches",
    "casual_pants",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
-   "formal_cloak_drape",
    "formal_tunic",
    "formal_tunic_drape",
    "shirt_long_round",
@@ -452,18 +454,19 @@
   ]
  },
  "smith": {
-  "5324727179ce": [],
+  "5324727179ce": [
+   "belt",
+   "formal_cloak_drape"
+  ],
   "70d295fd64fb": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "belt",
    "boots",
    "boots_laced",
    "breeches",
    "casual_pants",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
-   "formal_cloak_drape",
    "formal_tunic",
    "formal_tunic_drape",
    "prop_anvil",
@@ -482,14 +485,12 @@
   "1c0468624877": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "belt",
    "boots",
    "boots_laced",
    "breeches",
    "casual_pants",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
-   "formal_cloak_drape",
    "formal_tunic",
    "formal_tunic_drape",
    "prop_broom",
@@ -502,6 +503,9 @@
    "tall_boots",
    "vest"
   ],
-  "3bd4ecf371ce": []
+  "3bd4ecf371ce": [
+   "belt",
+   "formal_cloak_drape"
+  ]
  }
 }
