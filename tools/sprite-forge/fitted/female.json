@@ -19755,7 +19755,6 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -19832,7 +19831,6 @@
    "helm_thieves",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "leggings",
@@ -19892,7 +19890,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
    "sash",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -19944,10 +19941,17 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f651f34257c8": []
+  "f651f34257c8": [
+   "formal_eodoric",
+   "kimono",
+   "sandals"
+  ]
  },
  "pray": {
-  "af52b9f9d4a6": [],
+  "af52b9f9d4a6": [
+   "formal_eodoric",
+   "sandals"
+  ],
   "b736f6dae3b8": [
    "belt",
    "boots",
@@ -19961,7 +19965,6 @@
    "evening_gown_drape",
    "face_hooded",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "hair_braid",
    "hair_braid_cloaked",
@@ -19980,7 +19983,6 @@
    "plain_robes_hooded_drape",
    "priestess_robes",
    "priestess_robes_drape",
-   "sandals",
    "shirt_long_deep",
    "shirt_long_round",
    "shirt_short_round",
@@ -20144,7 +20146,6 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -20221,7 +20222,6 @@
    "helm_thieves",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "leggings",
@@ -20302,7 +20302,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
@@ -20601,7 +20600,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b804342195f0": []
+  "b804342195f0": [
+   "formal_eodoric",
+   "kimono",
+   "sandals"
+  ]
  },
  "serve": {
   "ce2c633895cb": []
@@ -20719,7 +20722,6 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -20796,7 +20798,6 @@
    "helm_thieves",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "leggings",
@@ -20857,7 +20858,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
    "sash",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric_l",
@@ -21054,7 +21054,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f7d58f0aff03": []
+  "f7d58f0aff03": [
+   "formal_eodoric",
+   "kimono",
+   "sandals"
+  ]
  },
  "sit": {
   "3ba3ce520935": []
@@ -21063,7 +21067,11 @@
   "7c08b8fa3460": []
  },
  "slash": {
-  "33462e2b6e62": [],
+  "33462e2b6e62": [
+   "formal_eodoric",
+   "kimono",
+   "sandals"
+  ],
   "ce6e7024c6a1": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21186,7 +21194,6 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -21263,7 +21270,6 @@
    "helm_thieves",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "leggings",
@@ -21333,7 +21339,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_daedric",
@@ -21468,7 +21473,6 @@
    "evening_gown_drape",
    "face_hooded",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "hair_braid",
    "hair_braid_cloaked",
@@ -21489,7 +21493,6 @@
    "priestess_robes_drape",
    "prop_anvil",
    "prop_hammer",
-   "sandals",
    "shirt_long_deep",
    "shirt_long_round",
    "shirt_short_round",
@@ -21498,7 +21501,10 @@
    "tights",
    "vest"
   ],
-  "e60b2ecd8366": []
+  "e60b2ecd8366": [
+   "formal_eodoric",
+   "sandals"
+  ]
  },
  "spell": {
   "59b9623459b2": [
@@ -21644,7 +21650,6 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -21721,7 +21726,6 @@
    "helm_thieves",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "leggings",
@@ -21794,7 +21798,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
@@ -22039,7 +22042,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a3b92f7534b9": []
+  "a3b92f7534b9": [
+   "formal_eodoric",
+   "kimono",
+   "sandals"
+  ]
  },
  "sweep": {
   "0d1be6835250": [
@@ -22055,7 +22062,6 @@
    "evening_gown_drape",
    "face_hooded",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "hair_braid",
    "hair_braid_cloaked",
@@ -22075,7 +22081,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "prop_broom",
-   "sandals",
    "shirt_long_deep",
    "shirt_long_round",
    "shirt_short_round",
@@ -22084,10 +22089,17 @@
    "tights",
    "vest"
   ],
-  "935fcebc7e47": []
+  "935fcebc7e47": [
+   "formal_eodoric",
+   "sandals"
+  ]
  },
  "swing2h": {
-  "b9a8a6eb15aa": [],
+  "b9a8a6eb15aa": [
+   "formal_eodoric",
+   "kimono",
+   "sandals"
+  ],
   "c0f7abf9d6f9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22231,7 +22243,6 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -22308,7 +22319,6 @@
    "helm_thieves",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "leggings",
@@ -22380,7 +22390,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
@@ -22648,7 +22657,6 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -22725,7 +22733,6 @@
    "helm_thieves",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "leggings",
@@ -22797,7 +22804,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
@@ -22926,7 +22932,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c8137b46c1c6": []
+  "c8137b46c1c6": [
+   "formal_eodoric",
+   "kimono",
+   "sandals"
+  ]
  },
  "twinguard": {
   "3e19303bf16f": [
@@ -23061,7 +23071,6 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -23138,7 +23147,6 @@
    "helm_thieves",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "leggings",
@@ -23218,7 +23226,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
@@ -23330,10 +23337,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "df0773cc99f5": []
+  "df0773cc99f5": [
+   "formal_eodoric",
+   "kimono",
+   "sandals"
+  ]
  },
  "twinmarch": {
-  "0b7797388405": [],
+  "0b7797388405": [
+   "formal_eodoric",
+   "kimono",
+   "sandals"
+  ],
   "44a40a4d1720": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -23466,7 +23481,6 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -23543,7 +23557,6 @@
    "helm_thieves",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "leggings",
@@ -23623,7 +23636,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
@@ -23869,7 +23881,6 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -23946,7 +23957,6 @@
    "helm_thieves",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "leggings",
@@ -24026,7 +24036,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
@@ -24138,10 +24147,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ea21ae12d7ba": []
+  "ea21ae12d7ba": [
+   "formal_eodoric",
+   "kimono",
+   "sandals"
+  ]
  },
  "vault": {
-  "91eb88113a05": [],
+  "91eb88113a05": [
+   "formal_eodoric",
+   "kimono",
+   "sandals"
+  ],
   "b5d1f95a1dd8": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24254,7 +24271,6 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -24331,7 +24347,6 @@
    "helm_thieves",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "leggings",
@@ -24392,7 +24407,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
    "sash",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric_l",
@@ -24734,7 +24748,6 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -24811,7 +24824,6 @@
    "helm_thieves",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "leggings",
@@ -24882,7 +24894,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
@@ -25114,7 +25125,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f0aaa5871baf": []
+  "f0aaa5871baf": [
+   "formal_eodoric",
+   "kimono",
+   "sandals"
+  ]
  },
  "walk_bow": {
   "d85ebad5fbbe": [
@@ -25255,7 +25270,6 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -25332,7 +25346,6 @@
    "helm_thieves",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "leggings",
@@ -25393,7 +25406,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
    "sash",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
@@ -25520,10 +25532,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e61815c64dc6": []
+  "e61815c64dc6": [
+   "formal_eodoric",
+   "kimono",
+   "sandals"
+  ]
  },
  "walk_staff": {
-  "6474815df1d7": [],
+  "6474815df1d7": [
+   "formal_eodoric",
+   "kimono",
+   "sandals"
+  ],
   "eb540caaaabf": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25636,7 +25656,6 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -25713,7 +25732,6 @@
    "helm_thieves",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "leggings",
@@ -25773,7 +25791,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
    "sash",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -25980,7 +25997,6 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -26057,7 +26073,6 @@
    "helm_thieves",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "leggings",
@@ -26129,7 +26144,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
@@ -26252,10 +26266,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cc97d6d9a937": []
+  "cc97d6d9a937": [
+   "formal_eodoric",
+   "kimono",
+   "sandals"
+  ]
  },
  "warcry_bow": {
-  "37e1f3f5a870": [],
+  "37e1f3f5a870": [
+   "formal_eodoric",
+   "kimono",
+   "sandals"
+  ],
   "e03bfbaabf09": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26394,7 +26416,6 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -26471,7 +26492,6 @@
    "helm_thieves",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "leggings",
@@ -26532,7 +26552,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
    "sash",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -26703,7 +26722,6 @@
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
-   "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
@@ -26780,7 +26798,6 @@
    "helm_thieves",
    "hood",
    "khajiit_suit",
-   "kimono",
    "kimono_drape",
    "kimono_plated",
    "leggings",
@@ -26841,7 +26858,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
    "sash",
    "sheath_axe",
    "sheath_bow_long_adamantium",
@@ -27013,6 +27029,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f8e80bbf79ef": []
+  "f8e80bbf79ef": [
+   "formal_eodoric",
+   "kimono",
+   "sandals"
+  ]
  }
 }
