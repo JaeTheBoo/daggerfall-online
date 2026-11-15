@@ -21632,7 +21632,6 @@
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
-   "flail_dwarven",
    "flail_ebony",
    "flail_elven",
    "flail_iron",
@@ -21729,7 +21728,6 @@
    "kimono",
    "kimono_drape",
    "kimono_plated",
-   "leggings",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -21841,7 +21839,6 @@
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
-   "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
@@ -21938,7 +21935,6 @@
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
-   "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
@@ -21963,7 +21959,6 @@
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
-   "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
@@ -22044,7 +22039,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a3b92f7534b9": []
+  "a3b92f7534b9": [
+   "flail_dwarven",
+   "leggings",
+   "sheath_bow_short_iron",
+   "slung_shield_buckler_silver",
+   "slung_shield_tower_daedric"
+  ]
  },
  "sweep": {
   "0d1be6835250": [
@@ -22092,7 +22093,10 @@
   "935fcebc7e47": []
  },
  "swing2h": {
-  "b9a8a6eb15aa": [],
+  "b9a8a6eb15aa": [
+   "flail_dwarven",
+   "leggings"
+  ],
   "c0f7abf9d6f9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22219,7 +22223,6 @@
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
-   "flail_dwarven",
    "flail_ebony",
    "flail_elven",
    "flail_iron",
@@ -22316,7 +22319,6 @@
    "kimono",
    "kimono_drape",
    "kimono_plated",
-   "leggings",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -22636,7 +22638,6 @@
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
-   "flail_dwarven",
    "flail_ebony",
    "flail_elven",
    "flail_iron",
@@ -22733,7 +22734,6 @@
    "kimono",
    "kimono_drape",
    "kimono_plated",
-   "leggings",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -22931,7 +22931,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c8137b46c1c6": []
+  "c8137b46c1c6": [
+   "flail_dwarven",
+   "leggings"
+  ]
  },
  "twinguard": {
   "3e19303bf16f": [
@@ -23146,7 +23149,6 @@
    "kimono",
    "kimono_drape",
    "kimono_plated",
-   "leggings",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -23335,10 +23337,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "df0773cc99f5": []
+  "df0773cc99f5": [
+   "leggings"
+  ]
  },
  "twinmarch": {
-  "0b7797388405": [],
+  "0b7797388405": [
+   "leggings"
+  ],
   "44a40a4d1720": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -23551,7 +23557,6 @@
    "kimono",
    "kimono_drape",
    "kimono_plated",
-   "leggings",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -23954,7 +23959,6 @@
    "kimono",
    "kimono_drape",
    "kimono_plated",
-   "leggings",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -24143,10 +24147,17 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ea21ae12d7ba": []
+  "ea21ae12d7ba": [
+   "leggings"
+  ]
  },
  "vault": {
-  "91eb88113a05": [],
+  "91eb88113a05": [
+   "leggings",
+   "sheath_bow_short_iron",
+   "slung_shield_buckler_silver",
+   "slung_shield_tower_daedric"
+  ],
   "b5d1f95a1dd8": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24339,7 +24350,6 @@
    "kimono",
    "kimono_drape",
    "kimono_plated",
-   "leggings",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -24427,7 +24437,6 @@
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
-   "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
@@ -24524,7 +24533,6 @@
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
-   "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
@@ -24549,7 +24557,6 @@
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
-   "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
