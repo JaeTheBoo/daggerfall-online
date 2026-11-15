@@ -15,8 +15,10 @@ of tries, to read its standing and to appeal.
 
 **Staff's answer** (`staffAppeals`). Staff read appeals in the panel and grant or uphold one. Granting lifts the
 sanction through the moderators' one act (`server-account/src/safety.js` `modAct`), so the record, the relay and the
-rule on who may lift an Admin's sanction are the same as for any unban. Whoever made a ban may take it back and may
-not be the one to uphold it. With `APPEALS_DISCORD` on, the moderators' channel is told of a new appeal by name,
+rule on who may lift an Admin's sanction are the same as for any unban. An appeal answers one sanction: a grant
+lifts that one, and lifts nothing where a newer sanction of the same kind stands. The appeal is claimed before
+anything is lifted, so of two answers sent at once one is made. Whoever made the ban appealed may take it back and
+may not be the one to uphold it. With `APPEALS_DISCORD` on, the moderators' channel is told of a new appeal by name,
 with none of its words.
 
 **A copy of the data** (`server-account/src/accountExport.js`). One JSON document: the profile, devices, passkeys,
@@ -24,15 +26,27 @@ characters, saves, purchases, sanctions, appeals, blocks, guilds and letters. No
 another person's but a name. It says what it leaves out.
 
 **Deletion** (`server-account/src/accountErase.js`). The owner asks, with the password, and has `ERASE_GRACE_DAYS`
-to take it back. Then the site's firing erases the account: the saves first, a few a firing, then the name,
-password, recovery codes, sessions, passkeys, links and letters in one batch. The row stays, with no name, so the
-shared world's records still add up. The master of a guild with other members hands the guild on first.
+to take it back. Once those days have run out nothing takes it back. Then the site's firing erases the account,
+the one worked on longest ago first: the saves, a few a firing; then its guilds, left as a member who will never
+act again leaves them (`guildMemberDead`); then the rest in one batch, each statement written only while the
+request stands. The master of a guild with other members hands the guild on before asking.
+
+**What erasure removes.** The sign-in name, the name given to it as a guest, the e-mail, password and recovery
+codes; sessions, staff keys, passkeys, device codes and the Discord and Patreon links; cloud saves; letters it
+received; blocks; appeals; push subscriptions; and its characters' public pages. Letters it sent and notes it
+posted stay with no sender's or author's name.
+
+**What erasure leaves.** The account's row, with no name, and what its characters did in the shared world: the
+boards of champions, a guild's and a town's books, a house's deed. Those keep the names they were written with.
 
 ## Rules
 
-- A frozen account reads its standing, appeals and takes its data. It does not delete itself.
+- A frozen account reads its standing, appeals, takes its data and may take a deletion back. It does not ask to
+  be deleted, and it is not erased while staff hold it.
 - An appeal's words are never copied to the audit log or to Discord.
-- Erasure removes what says who the person is. It does not remove the world's records.
+- Erasure removes what lets anyone sign in and what the account itself holds. It does not rewrite the shared
+  world's records.
+- A save's bytes the store would not delete are named in the log, so a person can remove them.
 
 ## Code and tests
 
@@ -44,4 +58,6 @@ shared world's records still add up. The master of a guild with other members ha
 ## Open
 
 - The Privacy Policy and the Terms do not yet name appeals, the data copy or the 14 days. The owner writes those.
+- A guild's and a town's books write the account's name as it stood, with no id beside it. Erasure does not find
+  those lines. Taking a name out of them is the owner's decision: it means a search of each book by name.
 - A character's name stays in the world's public records after its account is erased.

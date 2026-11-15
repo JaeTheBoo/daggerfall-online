@@ -64,11 +64,10 @@ export async function mintChallenge(ctx, env, address) {
 }
 
 /**
- * Spend the proof a request to make an account carries. Null when the account may be made; else the refusal:
- * `proof-needed` (none sent), `proof-bad` (not this service's, lapsed, another address's or unanswered),
- * `proof-weak` (fewer bits than the address owes now) or `proof-spent`. The address's count is raised first and
- * read back from that one write, so of several proofs sent at once each is weighed against its own place in the
- * line; a proof that is then refused gives its place back.
+ * Spend the proof a request to make an account carries. Null when the account may be made; else `proof-needed`,
+ * `proof-bad` (not this service's, lapsed, another address's or unanswered), `proof-weak` (fewer bits than the
+ * address owes now) or `proof-spent`. The address's count is raised first and read back from that one write, so
+ * proofs sent at once are each weighed against their own place in the line; a refused one gives its place back.
  * @param {{ db: any, nowS: number, subtle: SubtleCrypto }} ctx @param {any} env @param {string} address @param {any} proof
  * @returns {Promise<string|null>}
  */

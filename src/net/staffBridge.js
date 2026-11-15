@@ -8,7 +8,7 @@
 import { pageHas } from '../systems/pageQuery.js';
 
 /** What marks a message as the bridge's own, between the game's page and the panel's. */
-export const BRIDGE_MARK = 'dfoStaffBridge';
+export const STAFF_BRIDGE_MARK = 'dfoStaffBridge';
 /** The words the bridge remembers having spoken, at most, so it never carries its own words back. */
 export const BRIDGE_ECHO_MAX = 64;
 
@@ -43,7 +43,7 @@ export function startStaffBridge(win) {
   const spoken = /** @type {string[]} */ ([]);
   const toPanel = (/** @type {object} */ said) => {
     try {
-      peer.postMessage({ [BRIDGE_MARK]: 1, said }, origin);
+      peer.postMessage({ [STAFF_BRIDGE_MARK]: 1, said }, origin);
     } catch {
       /* a panel that has gone hears nothing */
     }
@@ -53,7 +53,7 @@ export function startStaffBridge(win) {
     const data = event.data;
     if (event.source === peer) {
       // the panel's word, spoken on this window as the hook expects
-      const said = data?.[BRIDGE_MARK] === 1 ? data.said : null;
+      const said = data?.[STAFF_BRIDGE_MARK] === 1 ? data.said : null;
       if (!said || typeof said.dfoStaff !== 'string') return;
       spoken.push(JSON.stringify(said));
       if (spoken.length > BRIDGE_ECHO_MAX) spoken.shift();

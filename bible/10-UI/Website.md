@@ -49,7 +49,7 @@ its menu wrapped under the bar.
 **The shared clock** (`src/site/siteClock.js`). The World page and Home's strip count to the next breach, the sea
 serpent, the Sky-Ketch at each of her eight stations, the Reckoning and the Turning, and the two resets. Every row is
 the game's own law asked the time now (`src/net/gate/gateLaw.js`, `src/net/serpent/serpentLaw.js`,
-`src/net/ketch/ketchLaw.js`, `src/net/townSeatLaw.js`), so the site keeps no schedule of its own. `clockText` writes
+`src/net/ketch/ketchLaw.js`, `src/net/townSeatLaw.js`), so the site keeps no schedule of its own. `siteClockText` writes
 a countdown as the game's Timers window does. `src/site/clockView.js` `runClock` reads the rows again each second.
 
 **The chart** (`src/site/tamrielChart.js` `chartSvg`). Tamriel as SVG, drawn from the authored geography alone

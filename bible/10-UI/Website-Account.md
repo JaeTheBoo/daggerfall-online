@@ -7,14 +7,17 @@ offered only where the service has it on. DFU has no accounts.
 
 ## How it works
 
-**The views** (`ACCOUNT_VIEWS`, `viewFor`). Sign in, create, recover, the recovery codes, a ban and its appeal, and
+**The views** (`ACCOUNT_VIEWS`, `accountViewFor`). Sign in, create, recover, the recovery codes, a ban and its appeal, and
 the desk. A signed-out device is at the door its address's hash names; a signed-in one is at its desk. The codes are
-shown only by the flow that made them. `src/site/account/accountFlows.js` holds each flow, and
-`src/site/account/accountApi.js` each call: a credential rides the Authorization header and nowhere else.
+shown only by the flow that made them, and nothing but their own Done takes the page off them: they are shown this
+once. `src/site/account/accountFlows.js` holds each flow, and `src/site/account/accountApi.js` each call: a
+credential rides the Authorization header and nowhere else.
 
 **The session** (`src/site/account/siteSession.js`). The shape and the key are the game's
-(`src/net/accountClient.js` `SESSION_KEY`). A guest already on the device is the account that is named when its
-player creates one here, so what it has played is kept.
+(`src/net/accountClient.js` `SESSION_KEY`), read through the game's one door to storage. A guest already on the
+device is the account that is named when its player creates one here, so what it has played is kept. The page asks
+the service's own address. Only a page served from a developer's machine reads another address kept on the device
+(`src/site/siteApi.js` `DEV_HOSTS`).
 
 **The desk's tabs** (`DESK_TABS`, `tabFor`). Overview: the profile, the online characters, linked services, the
 store, character pages and cloud saves. Security: the password, recovery codes, passkeys, devices and signing a
@@ -24,7 +27,8 @@ device in by its code. Privacy: the standing, an appeal, notifications, a copy o
 its feature is on and the browser can use it (`data-feature`). Until the answer comes, nothing optional is offered.
 
 **Passkeys** (`src/site/account/passkeyBrowser.js`). The browser is asked for a passkey that lives on the device,
-with no attestation. An account with a password proves it before one is added. Signing in names no account first.
+with no attestation, and for the authenticator to check who holds it. An account with a password proves it before
+one is added. Signing in names no account first.
 
 **A device's code** (`src/site/account/deskSecurity.js`). A link may carry the code (`#device=`), which fills the
 form. The owner checks the code, reads what device it is for, and approves it.
@@ -38,11 +42,14 @@ read's own card, and a Buy leads only to the service's own page. A gift code is 
 a page only after its owner turns it on.
 
 **Notifications** (`src/site/account/pushBrowser.js`, `account/push-sw.js`). One button subscribes this browser and
-unsubscribes it. The worker belongs to the Account page alone, caches nothing, and shows the reader's own words,
-which the page hands it when it subscribes.
+unsubscribes it. Signing out unsubscribes it too, and a browser nobody is signed in on holds no subscription. The
+worker belongs to the Account page alone, caches nothing, opens this site's own addresses only, and shows the
+reader's own words, which the page hands it when it subscribes.
 
-**Discord** (`drawDiscordLink`, `beginDiscordSignIn`). A row links and unlinks. Signing in with Discord asks for a
-device code, keeps its secret in the tab, and takes the session when the browser comes back.
+**Discord** (`drawDiscordLink`, `beginDiscordSignIn`, `discordReturn`). A row links and unlinks; linking asks for
+the password first. Signing in with Discord asks for a device code and keeps its secret in the tab. The browser
+comes back with a ticket in the address's fragment, which the page reads and takes out of the address before it
+draws. The ticket ends the trip only with the tab's secret, or with the session of the account that began a link.
 
 **Refusals** (`src/net/siteRefusals.js`, `src/site/account/refusalWords.js`). The service answers one word; the
 site and the game say it with the same sentence.
@@ -53,6 +60,7 @@ site and the game say it with the same sentence.
 - Every name, label, reason and answer a person wrote is set as text, never as markup.
 - A button leads off the site only to an address the page checks: Patreon's, Discord's, the service's Buy page.
 - A part whose feature is off is not shown.
+- The page does not start inside another page's frame.
 
 ## Code and tests
 

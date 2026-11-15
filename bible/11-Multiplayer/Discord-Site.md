@@ -7,14 +7,21 @@ off until the owner turns it on.
 
 ## How it works
 
-**The link** (`server-account/src/discordSite.js`). A signed-in account is sent to Discord's own sign-in and comes
-back to `/v1/discord/callback`. The trip carries a state the service marks with its own key, for one trip, for ten
-minutes. The service keeps the Discord account's id and name and nothing else. A Discord account another player
-holds is not taken, and the asker keeps its own link.
+**The trip** (`server-account/src/discordSite.js`). A browser is sent to Discord's own sign-in and comes back to
+`/v1/discord/callback`. The trip carries a state the service marks with its own key, good for ten minutes. The
+address that begins a trip can be handed to anyone, so the door a browser comes back to changes nothing. It sends
+the browser on to the Account page with a ticket in the address's fragment, good for two minutes. The trip ends
+only where the ticket is shown with what the browser that began it alone holds.
 
-**Signing in with Discord** (`discordLoginStart`). The page asks for a device code first. The trip to Discord
-approves that code for the linked account, and the page takes its session as any device does
-(`server-account/src/deviceSignIn.js`). A banned account is approved nothing.
+**The link** (`discordLinkStart`, `discordLinkFinish`). A signed-in account begins it, and an account with a
+password proves the password first. It ends when the same account's session shows the ticket. The service keeps
+the Discord account's id and name and nothing else. A Discord account another player holds is not taken, and the
+asker keeps its own link.
+
+**Signing in with Discord** (`discordLoginStart`, `discordLoginFinish`). The page asks for a device code first and
+keeps the code's secret in its tab. It ends when the page shows the ticket and that secret together: the code is
+approved for the linked account and handed over as any device's is (`server-account/src/deviceSignIn.js`). A
+banned account is handed no ticket. A link that went while this ran takes its session with it.
 
 **The linked role** (`setLinkedRole`). The bot gives one role to a member who links and takes it back on unlink. A
 member who is not on the server has no role to give; that is no failure.

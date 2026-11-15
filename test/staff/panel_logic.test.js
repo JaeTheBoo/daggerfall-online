@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { openSession } from '../../staff/app/panelSignIn.js';
 import { readHash, hashFor } from '../../staff/app/panelRouter.js';
 import { createPanelBridge, staffTags, TAGS_KEPT_MS } from '../../staff/app/panelBridge.js';
-import { startStaffBridge, staffBridgeWanted, BRIDGE_MARK, BRIDGE_ECHO_MAX } from '../../src/net/staffBridge.js';
+import { startStaffBridge, staffBridgeWanted, STAFF_BRIDGE_MARK, BRIDGE_ECHO_MAX } from '../../src/net/staffBridge.js';
 import { DEFAULT_ACCOUNT_SERVICE } from '../../src/net/accountClient.js';
 
 const { subtle } = globalThis.crypto;
@@ -201,7 +201,7 @@ test('PANEL-BRIDGE the game\'s staff words reach the panel that framed it, and t
   assert.deepEqual(panel.tabs(), []);
   panel.close();
   assert.ok(BRIDGE_ECHO_MAX > 8);
-  assert.equal(BRIDGE_MARK, 'dfoStaffBridge');
+  assert.equal(STAFF_BRIDGE_MARK, 'dfoStaffBridge');
 });
 
 test('PANEL-BRIDGE a page the panel did not ask for is not heard, and is told nothing', async () => {

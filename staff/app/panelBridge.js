@@ -3,7 +3,7 @@
 // asked for itself: a frame of its own page, or a tab it opened. It answers the words only a staff session can: a
 // follow token for a room, Hide me turned on or off, and the tags over players staff are watching. A message from
 // any other window, of this site or not, is not read.
-import { BRIDGE_MARK } from '../../src/net/staffBridge.js';
+import { STAFF_BRIDGE_MARK } from '../../src/net/staffBridge.js';
 
 /** How long the tags a game asks for are kept before the panel reads them again, ms. */
 export const TAGS_KEPT_MS = 30_000;
@@ -56,7 +56,7 @@ export function createPanelBridge({ call, win = globalThis.window, now = () => D
     if (!peer) return undefined;
     if (peer.closed) return drop(tab);
     try {
-      return peer.postMessage({ [BRIDGE_MARK]: 1, said }, origin);
+      return peer.postMessage({ [STAFF_BRIDGE_MARK]: 1, said }, origin);
     } catch {
       return undefined;
     }
@@ -68,7 +68,7 @@ export function createPanelBridge({ call, win = globalThis.window, now = () => D
   const heard = async (/** @type {any} */ event) => {
     if (event?.origin !== origin || !event.source) return;
     const tab = [...peers.keys()].find((each) => windowOf(each) === event.source);
-    const said = event.data?.[BRIDGE_MARK] === 1 ? event.data.said : null;
+    const said = event.data?.[STAFF_BRIDGE_MARK] === 1 ? event.data.said : null;
     if (!tab || !said || typeof said.dfoStaff !== 'string') return;
     if (said.dfoStaff === 'bridge') {
       if (said.on) live.add(tab);

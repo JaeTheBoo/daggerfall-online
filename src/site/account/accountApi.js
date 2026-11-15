@@ -12,12 +12,6 @@ import {
 } from '../../net/sitePaths.js';
 
 /**
- * @typedef {{ fetch?: typeof fetch, base?: string, secret?: string|null }} AccountIo
- * @typedef {{ ok: boolean, data?: any, error?: string, status?: number, until?: number, reason?: string|null, wait?: number }} AccountAnswer
- */
-
-
-/**
  * Ask the service. A `body` makes it a POST; none, a GET. Answers `{ ok: true, data }`, or `{ ok: false, error }`
  * with the service's own word, `offline` when it could not be reached, `server` when its answer could not be read.
  * @param {AccountIo} via @param {string} path @param {object|null} [body] @param {{ method?: string }} [how]
@@ -47,6 +41,10 @@ export async function accountAsk({ fetch: ask = globalThis.fetch, base = ACCOUNT
   return failed;
 }
 
+/**
+ * @typedef {{ fetch?: typeof fetch, base?: string, secret?: string|null }} AccountIo
+ * @typedef {{ ok: boolean, data?: any, error?: string, status?: number, until?: number, reason?: string|null, wait?: number }} AccountAnswer
+ */
 /** A guest row and the session that owns it. The proof of work a new account pays is found and sent where one is asked. */
 export const askGuest = (/** @type {AccountIo} */ via, /** @type {string|null} */ label) =>
   provenGuest((path, body) => accountAsk(via, path, body), { label, ...ACCEPTED });
