@@ -165,6 +165,7 @@ const CONTEXTS = [
       animalAmbience: 'createAnimalAmbience returns { update } alone - it plays one-shots off the world clock and holds no handle',
       detectFeed: 'createDetectFeed returns { tick } over a plain marker list - no GPU batch, no loop',
       _restDeps: 'a bag of thunks handed to the rest window; it owns nothing',
+      dungeonNav: 'createDungeonNav keeps the bake\'s turn only - the worker it asks is the context\'s own enhancedNav.client, disposed and dropped in destroy(), and it bakes nothing once that client is gone',
       win: 'a window, owned by the window stack that pushed it, not by the context',
       searchRoom: 'GRAVE-PARTY (FIELD BUGS 2026-10-16b): createSearchRoom holds a Map of strangers\' searched-object words (SEARCH_FOREIGN_MAX at most) - no batch, mesh, loop or listener; it goes with the context',
     },
