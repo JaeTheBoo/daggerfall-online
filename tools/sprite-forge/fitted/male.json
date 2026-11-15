@@ -1439,7 +1439,6 @@
    "shield_round_silver",
    "shield_round_steel",
    "shield_tower_adamantium",
-   "shield_tower_daedric",
    "shield_tower_dwarven",
    "shield_tower_ebony",
    "shield_tower_elven",
@@ -1510,7 +1509,8 @@
    "wrap_plated"
   ],
   "a5001c3ffbd0": [
-   "reversible_tunic_plated"
+   "reversible_tunic_plated",
+   "shield_tower_daedric"
   ]
  },
  "bow": {
@@ -7098,7 +7098,6 @@
    "shield_round_silver",
    "shield_round_steel",
    "shield_tower_adamantium",
-   "shield_tower_daedric",
    "shield_tower_dwarven",
    "shield_tower_ebony",
    "shield_tower_elven",
@@ -7236,7 +7235,8 @@
    "wrap_plated"
   ],
   "cf86871f0b4a": [
-   "reversible_tunic_plated"
+   "reversible_tunic_plated",
+   "shield_tower_daedric"
   ]
  },
  "drink": {
@@ -7282,7 +7282,8 @@
  },
  "fallen": {
   "9ef7a7f312f0": [
-   "reversible_tunic_plated"
+   "reversible_tunic_plated",
+   "shield_tower_daedric"
   ],
   "a805fe4435e4": [
    "anticlere_surcoat",
@@ -7748,7 +7749,6 @@
    "shield_round_silver",
    "shield_round_steel",
    "shield_tower_adamantium",
-   "shield_tower_daedric",
    "shield_tower_dwarven",
    "shield_tower_ebony",
    "shield_tower_elven",
@@ -8238,7 +8238,6 @@
    "shield_round_silver",
    "shield_round_steel",
    "shield_tower_adamantium",
-   "shield_tower_daedric",
    "shield_tower_dwarven",
    "shield_tower_ebony",
    "shield_tower_elven",
@@ -8310,7 +8309,8 @@
    "wrap_plated"
   ],
   "af84c8638649": [
-   "reversible_tunic_plated"
+   "reversible_tunic_plated",
+   "shield_tower_daedric"
   ]
  },
  "gunready": {
@@ -15648,7 +15648,6 @@
    "shield_round_silver",
    "shield_round_steel",
    "shield_tower_adamantium",
-   "shield_tower_daedric",
    "shield_tower_dwarven",
    "shield_tower_ebony",
    "shield_tower_elven",
@@ -15720,7 +15719,8 @@
    "wrap_plated"
   ],
   "a6cc1b050d80": [
-   "reversible_tunic_plated"
+   "reversible_tunic_plated",
+   "shield_tower_daedric"
   ]
  },
  "parry": {
@@ -20105,7 +20105,6 @@
    "shield_round_silver",
    "shield_round_steel",
    "shield_tower_adamantium",
-   "shield_tower_daedric",
    "shield_tower_dwarven",
    "shield_tower_ebony",
    "shield_tower_elven",
@@ -20254,7 +20253,8 @@
    "wrap_plated"
   ],
   "4bc9bdd78e84": [
-   "reversible_tunic_plated"
+   "reversible_tunic_plated",
+   "shield_tower_daedric"
   ]
  },
  "serve": {
@@ -20713,7 +20713,8 @@
  },
  "slash": {
   "0cbd10c22e0a": [
-   "reversible_tunic_plated"
+   "reversible_tunic_plated",
+   "shield_tower_daedric"
   ],
   "4486ad844a02": [
    "anticlere_surcoat",
@@ -21026,7 +21027,6 @@
    "shield_round_silver",
    "shield_round_steel",
    "shield_tower_adamantium",
-   "shield_tower_daedric",
    "shield_tower_dwarven",
    "shield_tower_ebony",
    "shield_tower_elven",
@@ -23348,7 +23348,9 @@
   ]
  },
  "twinslash": {
-  "2b811a952727": [],
+  "2b811a952727": [
+   "reversible_tunic_plated"
+  ],
   "7e0401a6f902": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -23632,7 +23634,6 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
@@ -23746,7 +23747,9 @@
   ]
  },
  "vault": {
-  "29441398ea80": [],
+  "29441398ea80": [
+   "reversible_tunic_plated"
+  ],
   "57237f5e90d4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -23991,7 +23994,6 @@
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium_l",
@@ -24190,7 +24192,9 @@
   ]
  },
  "walk": {
-  "609d37c2adb9": [],
+  "609d37c2adb9": [
+   "reversible_tunic_plated"
+  ],
   "d773c7222f5d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24476,7 +24480,6 @@
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
@@ -24710,7 +24713,9 @@
   ]
  },
  "walk_bow": {
-  "a3f4fbd6d31d": [],
+  "a3f4fbd6d31d": [
+   "reversible_tunic_plated"
+  ],
   "ff0ce5f749a3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24981,7 +24986,6 @@
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "sheath_crossbow_dwarven",
@@ -25110,7 +25114,9 @@
   ]
  },
  "walk_staff": {
-  "3fd93f1d2e62": [],
+  "3fd93f1d2e62": [
+   "reversible_tunic_plated"
+  ],
   "63302d6fd213": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25354,7 +25360,6 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "shirt_long_deep",
@@ -25418,7 +25423,9 @@
   ]
  },
  "warcry": {
-  "0ab63d1e110b": [],
+  "0ab63d1e110b": [
+   "reversible_tunic_plated"
+  ],
   "39c1917ff8dc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25705,7 +25712,6 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
@@ -26100,7 +26106,6 @@
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "shirt_long_deep",
@@ -26151,10 +26156,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b763902ca1ec": []
+  "b763902ca1ec": [
+   "reversible_tunic_plated"
+  ]
  },
  "xbowrun": {
-  "6a030c12be43": [],
+  "6a030c12be43": [
+   "reversible_tunic_plated"
+  ],
   "6b9e8aff8e6a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26405,7 +26414,6 @@
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "sheath_axe",
