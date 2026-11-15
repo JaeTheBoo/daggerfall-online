@@ -23749,6 +23749,7 @@
  "vault": {
   "29441398ea80": [
    "gauntlets_brotherhood",
+   "greaves_thieves",
    "hair_shoulder_plated_cloaked",
    "helm_knights",
    "mage_robes_drape",
@@ -23908,7 +23909,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -24195,6 +24195,7 @@
   "609d37c2adb9": [
    "flail_daedric",
    "gauntlets_brotherhood",
+   "greaves_thieves",
    "hair_shoulder_plated_cloaked",
    "helm_knights",
    "mage_robes_drape",
@@ -24385,7 +24386,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -24716,7 +24716,9 @@
   "a3f4fbd6d31d": [
    "bow_short_mithril",
    "gauntlets_brotherhood",
+   "greaves_thieves",
    "hair_shoulder_plated_cloaked",
+   "helm_knights",
    "mage_robes_drape",
    "mage_top",
    "sheath_sword"
@@ -24898,7 +24900,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -24918,7 +24919,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -25116,7 +25116,9 @@
  "walk_staff": {
   "3fd93f1d2e62": [
    "gauntlets_brotherhood",
+   "greaves_thieves",
    "hair_shoulder_plated_cloaked",
+   "helm_knights",
    "mage_robes_drape",
    "mage_top"
   ],
@@ -25272,7 +25274,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -25292,7 +25293,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -25426,7 +25426,9 @@
   "0ab63d1e110b": [
    "flail_daedric",
    "gauntlets_brotherhood",
+   "greaves_thieves",
    "hair_shoulder_plated_cloaked",
+   "helm_knights",
    "mage_robes_drape",
    "mage_top",
    "sword_elven"
@@ -25613,7 +25615,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -25633,7 +25634,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -26013,7 +26013,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -26033,7 +26032,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
@@ -26155,7 +26153,9 @@
   "b763902ca1ec": [
    "bow_short_mithril",
    "gauntlets_brotherhood",
+   "greaves_thieves",
    "hair_shoulder_plated_cloaked",
+   "helm_knights",
    "mage_robes_drape",
    "mage_top"
   ]
@@ -26163,7 +26163,9 @@
  "xbowrun": {
   "6a030c12be43": [
    "gauntlets_brotherhood",
+   "greaves_thieves",
    "hair_shoulder_plated_cloaked",
+   "helm_knights",
    "mage_robes_drape",
    "mage_top",
    "sheath_bow_short_iron",
@@ -26327,7 +26329,6 @@
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
-   "greaves_thieves",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -26347,7 +26348,6 @@
    "helm_elven",
    "helm_fighters",
    "helm_iron",
-   "helm_knights",
    "helm_leather",
    "helm_mages",
    "helm_mithril",
