@@ -72,9 +72,14 @@ export async function createAccount(via, storage, { handle, password, again, ter
     if (named.error === 'auth' || named.error === 'no-account') forgetSiteSession(storage);
     return failed(named);
   }
-  adoptName(storage, { name: named.data.name ?? named.data.handle ?? handle.trim(), kind: 'linked' }, session.secret);
+  // The service gives the named account's session a new secret: one copied off this device while it was a guest's
+  // opens nothing now. The new one is kept in the old one's place, and the name is laid over whichever is kept.
+  const fresh = typeof named.data.secret === 'string' && named.data.secret ? named.data.secret : session.secret;
+  const kept = fresh === session.secret || keepSiteSession(storage, { id: session.id ?? '', name: session.name ?? '', kind: session.kind ?? 'guest', sessionId: session.sessionId ?? '', secret: fresh });
+  adoptName(storage, { name: named.data.name ?? named.data.handle ?? handle.trim(), kind: 'linked' }, fresh);
   const codes = Array.isArray(named.data.recoveryCodes) ? named.data.recoveryCodes : typeof named.data.recoveryCode === 'string' ? [named.data.recoveryCode] : [];
-  return { ok: true, codes, name: named.data.name ?? named.data.handle };
+  // the codes are answered even where the new secret was not kept: they are the only copy there will be
+  return { ok: true, codes, name: named.data.name ?? named.data.handle, unkept: !kept };
 }
 
 /**

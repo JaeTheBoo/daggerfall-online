@@ -53,7 +53,7 @@ export const askGuest = (/** @type {AccountIo} */ via, /** @type {string|null} *
   provenGuest((path, body) => accountAsk(via, path, body), { label, ...ACCEPTED });
 /** Name the account this session belongs to. Answers its recovery codes, readable this once. */
 export const askRegister = (/** @type {AccountIo} */ via, /** @type {string} */ handle, /** @type {string} */ password) =>
-  accountAsk(via, '/v1/auth/register', { handle, password, set: true, ...ACCEPTED }, { waitMs: CODES_ASK_MS });
+  accountAsk(via, '/v1/auth/register', { handle, password, set: true, rotate: true, ...ACCEPTED }, { waitMs: CODES_ASK_MS });
 export const askSignIn = (/** @type {AccountIo} */ via, /** @type {string} */ handle, /** @type {string} */ password, /** @type {string|null} */ label) =>
   accountAsk(via, '/v1/auth/login', { handle, password, label });
 export const askRecover = (/** @type {AccountIo} */ via, /** @type {string} */ handle, /** @type {string} */ code, /** @type {string} */ password) =>
