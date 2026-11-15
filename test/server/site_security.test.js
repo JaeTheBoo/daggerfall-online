@@ -13,9 +13,9 @@ import { openGuest } from '../../src/net/accountClient.js';
 import { proofOn, proofBitsFor, mintChallenge, spendProof, sweepProofs, PROOF_MADE_WINDOW_S } from '../../server-account/src/proofDoor.js';
 import { passwordBreached, breachRefusal, breachOn, BREACH_RANGE_URL, PASSWORD_SET_ROUTES } from '../../server-account/src/breachCheck.js';
 import { deviceCodeOf, sweepDeviceCodes, DEVICE_TTL_S, DEVICE_ALPHABET, DEVICE_POLL_S } from '../../server-account/src/deviceSignIn.js';
-import { SITE_OPEN_ROUTES, SITE_SESSION_ROUTES, SITE_PATHS } from '../../server-account/src/siteRoutes.js';
+import { SITE_OPEN_ROUTES, SITE_SESSION_ROUTES, SITE_PATHS, SITE_STAFF_PATHS } from '../../server-account/src/siteRoutes.js';
 import { DEVICE_TRIES_MAX, SITE_ASKS_MAX, SEAL_STATE, sealStep, _resetSiteClockForTests } from '../../server-account/src/site.js';
-import { ROUTES } from '../../server-account/src/service.js';
+import { ROUTES, STAFF_ROUTES } from '../../server-account/src/service.js';
 import { runCron, CRON_SITE } from '../../server-account/src/cron.js';
 import { parseSealed, PEPPER_MIN_CHARS, SEAL_PAGE, usePeppers, _resetPeppersForTests } from '../../server-account/src/passwordPepper.js';
 import { hashPassword } from '../../server-account/src/password.js';
@@ -35,8 +35,9 @@ const PROVING = { ADMIT_PROOF: 'on', ADMIT_PROOF_BITS: String(PROOF_BITS_MIN) };
 
 test('SITE-SEC every path is a route of the service, behind one door or the other', () => {
   for (const path of Object.values(paths)) assert.ok(ROUTES.has(path), path);
-  assert.deepEqual([...SITE_PATHS].sort(), Object.values(paths).sort());
-  for (const path of SITE_PATHS) assert.notEqual(SITE_OPEN_ROUTES.has(path), SITE_SESSION_ROUTES.has(path), path);
+  assert.deepEqual([...SITE_PATHS].sort(), [...Object.values(paths), ...SITE_STAFF_PATHS].sort());
+  for (const path of Object.values(paths)) assert.notEqual(SITE_OPEN_ROUTES.has(path), SITE_SESSION_ROUTES.has(path), path);
+  for (const path of SITE_STAFF_PATHS) assert.ok(STAFF_ROUTES.has(path), path);
 });
 
 test('PROOF the hash is SHA-256, at every length that pads differently', async () => {

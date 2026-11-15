@@ -63,6 +63,27 @@ export const accountWords = () => ({
   tabs: t('site.account.tabs', 'Your account'),
   tabOverview: t('site.account.tabOverview', 'Overview'),
   tabSecurity: t('site.account.tabSecurity', 'Security'),
+  tabPrivacy: t('site.account.tabPrivacy', 'Privacy'),
+
+  standingHead: t('site.account.standingHead', 'Standing'),
+  appealHint: t('site.account.appealHint', 'Say what happened in your own words. A decision can be appealed once, and another staff member reads it.'),
+  appealLabel: t('site.account.appealLabel', 'Your appeal'),
+  appealSend: t('site.account.appealSend', 'Send appeal'),
+  appealSent: t('site.account.appealSent', 'Your appeal is sent. The answer appears on this page.'),
+  bannedHead: t('site.account.bannedHead', 'This account is banned'),
+  bannedBack: t('site.account.bannedBack', 'Back to sign in'),
+
+  dataHead: t('site.account.dataHead', 'Your data'),
+  dataText: t('site.account.dataText', 'Download a copy of what the game keeps about your account, as one file.'),
+  dataGet: t('site.account.dataGet', 'Download my data'),
+  dataDone: t('site.account.dataDone', 'The file is saved.'),
+
+  deleteHead: t('site.account.deleteHead', 'Delete your account'),
+  deleteText: t('site.account.deleteText', 'Your account is deleted 14 days after you ask. Until then, sign in here to keep it.'),
+  deleteWhat: t('site.account.deleteWhat', 'After that your name, password, devices and cloud saves are erased for good. Records of the shared world stay, with no name on them.'),
+  deleteAsk: t('site.account.deleteAsk', 'Delete my account'),
+  deleteKeep: t('site.account.deleteKeep', 'Keep my account'),
+  deleteKept: t('site.account.deleteKept', 'Your account is kept.'),
 
   passkeySignIn: t('site.account.passkeySignIn', 'Sign in with a passkey'),
   passkeysHead: t('site.account.passkeysHead', 'Passkeys'),

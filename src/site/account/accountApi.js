@@ -6,7 +6,8 @@ import { TERMS_VERSION, PRIVACY_VERSION } from '../../net/legalLaw.js';
 import { provenGuest } from '../../net/admitProof.js';
 import {
   SITE_CONFIG_PATH, SESSION_CLOSE_PATH, DEVICE_LOOK_PATH, DEVICE_APPROVE_PATH, PASSKEYS_PATH, PASSKEY_ADD_START_PATH,
-  PASSKEY_ADD_FINISH_PATH, PASSKEY_REMOVE_PATH, PASSKEY_LOGIN_START_PATH, PASSKEY_LOGIN_FINISH_PATH,
+  PASSKEY_ADD_FINISH_PATH, PASSKEY_REMOVE_PATH, PASSKEY_LOGIN_START_PATH, PASSKEY_LOGIN_FINISH_PATH, STANDING_PATH, APPEAL_PATH, EXPORT_PATH,
+  DELETE_PATH, DELETE_CANCEL_PATH, BANNED_PATH,
 } from '../../net/sitePaths.js';
 
 /**
@@ -85,3 +86,15 @@ export const removePasskey = (/** @type {AccountIo} */ via, /** @type {string} *
 /** The two halves of signing in with a passkey. */
 export const startPasskeyLogin = (/** @type {AccountIo} */ via) => accountAsk(via, PASSKEY_LOGIN_START_PATH, {});
 export const finishPasskeyLogin = (/** @type {AccountIo} */ via, /** @type {object} */ answer) => accountAsk(via, PASSKEY_LOGIN_FINISH_PATH, answer);
+
+/** What stands against the account, its record and its appeal; and the appeal itself. */
+export const readStanding = (/** @type {AccountIo} */ via) => accountAsk(via, STANDING_PATH, {});
+export const sendAppeal = (/** @type {AccountIo} */ via, /** @type {string} */ text) => accountAsk(via, APPEAL_PATH, { text });
+/** A banned account has no session: its username and password read its standing, and with `text` file its appeal. */
+/** @param {AccountIo} via @param {string} handle @param {string} password @param {string} [text] */
+export const bannedStanding = (via, handle, password, text) => accountAsk(via, BANNED_PATH, text === undefined ? { handle, password } : { handle, password, text });
+/** A copy of the account's data. */
+export const exportData = (/** @type {AccountIo} */ via) => accountAsk(via, EXPORT_PATH, {});
+/** Ask for the account to be deleted, with its password or a guest's plain yes; and take the request back. */
+export const askDelete = (/** @type {AccountIo} */ via, /** @type {string} */ password) => accountAsk(via, DELETE_PATH, password ? { password } : { confirm: true });
+export const cancelDelete = (/** @type {AccountIo} */ via) => accountAsk(via, DELETE_CANCEL_PATH, {});

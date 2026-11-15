@@ -4,7 +4,7 @@
 import {
   SITE_NEWS_PATH, SITE_STATUS_PATH, SITE_CONFIG_PATH, PROOF_PATH, DEVICE_START_PATH, DEVICE_POLL_PATH, DEVICE_LOOK_PATH, DEVICE_APPROVE_PATH,
   PASSKEY_LOGIN_START_PATH, PASSKEY_LOGIN_FINISH_PATH, PASSKEYS_PATH, PASSKEY_ADD_START_PATH, PASSKEY_ADD_FINISH_PATH,
-  PASSKEY_REMOVE_PATH, SESSION_CLOSE_PATH,
+  PASSKEY_REMOVE_PATH, SESSION_CLOSE_PATH, STANDING_PATH, APPEAL_PATH, EXPORT_PATH, DELETE_PATH, DELETE_CANCEL_PATH, BANNED_PATH,
 } from '../../src/net/sitePaths.js';
 import { overRate, overAccountRate } from './accounts.js';
 import { siteFeedDoor, siteStatusMinute, sweepSiteStatus } from './siteFeeds.js';
@@ -12,11 +12,14 @@ import { mintChallenge, sweepProofs, proofOn } from './proofDoor.js';
 import { deviceStart, devicePoll, deviceLook, deviceApprove, sweepDeviceCodes, deviceOn } from './deviceSignIn.js';
 import { passkeysOf, passkeyAddStart, passkeyAddFinish, passkeyRemove, passkeyLoginStart, passkeyLoginFinish, sweepPasskeyChallenges, passkeySite } from './passkeys.js';
 import { sealUnsealedRows, currentPepperKid, usePeppers } from './passwordPepper.js';
+import { standingOf, fileAppeal, tellAppeals, appealsOn, bannedDoor } from './appeals.js';
+import { exportAccount } from './accountExport.js';
+import { requestErase, cancelErase, eraseStep, eraseOn } from './accountErase.js';
 
 /** What a refusal word answers as; a word not here is a 400. */
 export const SITE_STATUS = Object.freeze({
   rate: 429, 'bad-login': 401, 'bad-passkey': 401, banned: 403, 'passkeys-off': 404, 'device-off': 404, 'device-code': 404, 'device-gone': 410,
-  'not-found': 404, method: 405,
+  'not-found': 404, method: 405, 'appeals-off': 404, 'delete-off': 404, 'appeal-none': 409, 'appeal-open': 409, 'appeal-answered': 409, 'delete-guild': 409, 'not-banned': 409,
   server: 500,
 });
 
@@ -34,7 +37,7 @@ export const SITE_CONFIG_KEPT_S = 300;
  * configuration alone: it asks the database nothing. @param {any} env
  */
 export function siteConfig(env) {
-  return { passkeys: !!passkeySite(env), device: deviceOn(env) };
+  return { passkeys: !!passkeySite(env), device: deviceOn(env), appeals: appealsOn(env), deletion: eraseOn(env) };
 }
 
 /** @typedef {{ body?: any, maxAge?: number, error?: string, status?: number, said?: any }} SiteAnswer */
@@ -67,6 +70,7 @@ export async function siteOpenDoor(ctx, env, path, req) {
   if (path === DEVICE_START_PATH) return answered(await deviceStart(ctx, body));
   if (path === PASSKEY_LOGIN_START_PATH) return answered(await passkeyLoginStart(ctx, env));
   if (path === PASSKEY_LOGIN_FINISH_PATH) return answered(await passkeyLoginFinish(ctx, env, body));
+  if (path === BANNED_PATH) return answered(await bannedDoor(ctx, env, body));
   return answered({ error: 'not-found' });
 }
 
@@ -88,6 +92,11 @@ export async function siteSessionDoor(ctx, env, path, req) {
     if (await overRate(ctx, `devc:${player.id}`, DEVICE_TRIES_MAX, DEVICE_TRIES_WINDOW_S)) return answered({ error: 'rate' });
     return answered(path === DEVICE_LOOK_PATH ? await deviceLook(ctx, body) : await deviceApprove(ctx, player, body));
   }
+  if (path === STANDING_PATH) return answered(await standingOf(ctx, env, player));
+  if (path === APPEAL_PATH) return answered(await fileAppeal(ctx, env, player, body));
+  if (path === EXPORT_PATH) return answered(await exportAccount(ctx, player));
+  if (path === DELETE_PATH) return answered(await requestErase(ctx, env, req.who, body));
+  if (path === DELETE_CANCEL_PATH) return answered(await cancelErase(ctx, player));
   if (path === SESSION_CLOSE_PATH) {
     if (typeof body.sessionId !== 'string') return answered({ error: 'body' });
     const gone = await ctx.db.prepare('DELETE FROM sessions WHERE id = ? AND player_id = ?').bind(body.sessionId, player.id).run();
@@ -140,7 +149,7 @@ export async function sealStep(ctx, env) {
  */
 export async function siteTick(ctx, env, page) {
   let moved = 0;
-  const parts = [() => siteStatusMinute(ctx, env), () => sealStep(ctx, env)];
+  const parts = [() => siteStatusMinute(ctx, env), () => sealStep(ctx, env), () => tellAppeals(ctx, env), () => eraseStep(ctx, env)];
   if (ctx.nowS - swept >= SITE_SWEEP_EVERY_S) {
     parts.push(() => sweepSiteStatus(ctx.db, ctx.nowS, page, env));
     if (proofOn(env)) parts.push(() => sweepProofs(ctx.db, ctx.nowS, page));

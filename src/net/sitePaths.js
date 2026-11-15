@@ -26,3 +26,12 @@ export const PASSKEY_REMOVE_PATH = '/v1/account/passkeys/remove';
 
 /** Signing one other device out. */
 export const SESSION_CLOSE_PATH = '/v1/auth/sessions/close';
+
+/** An account's own standing and privacy: what stands against it, its appeal, a copy of its data, its deletion. */
+export const STANDING_PATH = '/v1/account/standing';
+export const APPEAL_PATH = '/v1/account/appeal';
+export const EXPORT_PATH = '/v1/account/export';
+export const DELETE_PATH = '/v1/account/delete';
+export const DELETE_CANCEL_PATH = '/v1/account/delete/cancel';
+/** A banned account, which is given no session, proves its password here to read its standing and to appeal. */
+export const BANNED_PATH = '/v1/auth/banned';

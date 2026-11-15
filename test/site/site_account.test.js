@@ -200,7 +200,7 @@ test('SITE-ACCOUNT a banned account is told its ban at the door, and no session 
 });
 
 test('SITE-ACCOUNT the view: a signed-out device at a door, a signed-in one at its desk', () => {
-  assert.deepEqual(ACCOUNT_VIEWS, ['sign-in', 'create', 'recover', 'codes', 'desk']);
+  assert.deepEqual(ACCOUNT_VIEWS, ['sign-in', 'create', 'recover', 'codes', 'banned', 'desk']);
   assert.equal(viewFor('', null), 'sign-in');
   assert.equal(viewFor('#create', null), 'create');
   assert.equal(viewFor('#recover', null), 'recover');
@@ -259,7 +259,7 @@ test('SITE-ACCOUNT the page: create, write the codes down, the desk, a new passw
   assert.equal(devices[0].querySelector('.state').textContent, 'This device');
   assert.match(doc.getElementById('desk-chars').textContent, /No online characters yet/);
   assert.match(doc.getElementById('desk-saves').textContent, /no saves in the cloud/);
-  assert.deepEqual(doc.querySelectorAll('[data-for]').filter((section) => !section.hidden).map((section) => section.getAttribute('data-for')), ['linked', 'linked', 'linked']);
+  assert.deepEqual(doc.querySelectorAll('[data-for]').filter((section) => !section.hidden).map((section) => section.getAttribute('data-for')), ['linked', 'linked', 'linked', 'linked']);
 
   await fill(doc, 'form-password', { oldPassword: 'not it', password: 'another long one', again: 'another long one' });
   assert.equal(doc.getElementById('said-password').textContent, accountRefusalText('bad-login'));

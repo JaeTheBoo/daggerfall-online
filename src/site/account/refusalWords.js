@@ -40,6 +40,15 @@ const REFUSALS = /** @type {Record<string, () => string>} */ ({
   'passkey-taken': () => t('site.account.passkeyTaken', 'That passkey is already on an account.'),
   'device-code': () => t('site.account.deviceCodeBad', 'That code is not waiting. Check it, or get a new code on the device.'),
   'device-off': () => t('site.account.deviceOff', 'Signing in a device with a code is not available right now.'),
+  'appeals-off': () => t('site.account.appealsOff', 'Appeals are not open right now. Write to support.'),
+  'appeal-none': () => t('site.account.appealNone', 'Nothing stands against this account, so there is nothing to appeal.'),
+  'appeal-open': () => t('site.account.appealOpen', 'Your appeal is waiting for an answer.'),
+  'appeal-answered': () => t('site.account.appealAnswered', 'This decision was appealed already.'),
+  'appeal-short': () => t('site.account.appealShort', 'Write a little more, so staff can understand what happened.'),
+  'appeal-long': () => t('site.account.appealLong', 'That is too long. Keep it under 1,500 characters.'),
+  'delete-off': () => t('site.account.deleteOff', 'Accounts cannot be deleted here right now. Write to support.'),
+  'delete-guild': () => t('site.account.deleteGuild', 'You are the master of a guild with other members. Hand the guild to another member in the game first.'),
+  'not-banned': () => t('site.account.notBanned', 'This account is not banned. Sign in.'),
 });
 
 /** A ban as a sentence: its end where it has one, and its reason where one was given. @param {{ until?: number, reason?: string|null }} ban @param {string} locale */

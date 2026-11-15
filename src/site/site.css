@@ -160,6 +160,10 @@ main { max-width: var(--wide); margin: 0 auto; padding: 28px 20px 48px; }
 .tabs a:hover, .tabs a:focus-visible { color: var(--lit); border-color: var(--brass); }
 .tabs a[aria-current='page'] { color: var(--parch); border-color: var(--brass); background: rgba(255, 255, 255, 0.04); }
 .form.narrow { margin-top: 18px; }
+textarea.input { resize: vertical; min-height: 120px; font: inherit; line-height: 1.5; }
+.quote { white-space: pre-wrap; overflow-wrap: anywhere; padding-left: 12px; border-left: 2px solid var(--faint); color: var(--muted); }
+.btn.danger { color: var(--bad); }
+#leaving { text-align: center; }
 .lede.warn { color: var(--warn); margin: 20px auto 0; }
 .lede.fan { margin: 24px auto 0; font-size: 14px; color: var(--faint); }
 .panel[data-yours] { border-color: var(--brass); }

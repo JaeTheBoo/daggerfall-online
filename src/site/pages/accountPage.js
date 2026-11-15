@@ -1,6 +1,6 @@
 // @ts-check
-// The Account page's entry: one page with five views (sign in, create, get back in, the codes, the desk), chosen by
-// whether this device is signed in and by the address's hash.
+// The Account page's entry: one page with six views (sign in, create, get back in, the codes, a ban and its appeal,
+// the desk), chosen by whether this device is signed in and by the address's hash.
 import { startSite } from '../siteShell.js';
 import { accountWords } from '../words/accountPageWords.js';
 import { serviceBase } from '../siteApi.js';
@@ -8,7 +8,9 @@ import { readSession } from '../account/siteSession.js';
 import { signIn, createAccount, recoverAccount, signOut, loadAccount, signInWithPasskey, addPasskey, deviceCode } from '../account/accountFlows.js';
 import {
   readCharacters, readSaves, deleteSave, changePassword, newRecoveryCodes, unlinkPatreon, readSiteConfig, readPasskeys, removePasskey, closeDevice,
+  readStanding, sendAppeal, bannedStanding, exportData, askDelete, cancelDelete,
 } from '../account/accountApi.js';
+import { drawStanding, drawAppeal, deletionText, exportFileName } from '../account/deskPrivacy.js';
 import { passkeysHere } from '../account/passkeyBrowser.js';
 import { drawPasskeys, deviceForText, deviceCodeOfHash } from '../account/deskSecurity.js';
 import { refusalText } from '../account/refusalWords.js';
@@ -16,7 +18,7 @@ import { deviceLabel, passwordProblem } from '../account/accountLaw.js';
 import { drawProfile, drawCharacters, drawDevices, drawSaves, drawLinks, drawCodes, codesFileText } from '../account/accountDesk.js';
 
 /** The page's views, by the hash that asks for each. */
-export const ACCOUNT_VIEWS = Object.freeze(['sign-in', 'create', 'recover', 'codes', 'desk']);
+export const ACCOUNT_VIEWS = Object.freeze(['sign-in', 'create', 'recover', 'codes', 'banned', 'desk']);
 
 /**
  * The view to show. A signed-in device is at its desk, except a guest asking to create (it is naming itself); a
@@ -31,7 +33,7 @@ export function viewFor(hash, session) {
 }
 
 /** The desk's tabs, by the hash that asks for each. */
-export const DESK_TABS = Object.freeze(['overview', 'security']);
+export const DESK_TABS = Object.freeze(['overview', 'security', 'privacy']);
 
 /** The desk's tab for a hash: the one it names, the security tab for a device's code, else the overview. @param {string} hash */
 export function tabFor(hash) {
@@ -70,12 +72,14 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
   let codesFor = '';
   let shownCodes = /** @type {string[]} */ ([]);
   /** What the service has on. Until it answers, nothing optional is offered. */
-  let features = { passkeys: false, device: false };
+  let features = { passkeys: false, device: false, appeals: false, deletion: false };
+  /** The username and password a banned account just proved, held in memory alone, for its appeal. */
+  let banned = /** @type {{ handle: string, password: string }|null} */ (null);
   const mine = () => ({ ...via, secret: readSession(storage)?.secret ?? null });
 
   /** Show the parts of the page that belong to a feature the service has on, and this browser can use. */
   const showFeatures = () => {
-    const on = /** @type {Record<string, boolean>} */ ({ passkeys: features.passkeys && !!credentials, device: features.device });
+    const on = /** @type {Record<string, boolean>} */ ({ passkeys: features.passkeys && !!credentials, device: features.device, deletion: features.deletion });
     for (const part of doc.querySelectorAll('[data-feature]')) part.hidden = !on[part.getAttribute('data-feature')];
   };
 
@@ -87,7 +91,7 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
   };
 
   /** Run a form's flow once at a time: its button held, its line saying what happened. */
-  const submit = (/** @type {string} */ name, /** @type {(form: Record<string, any>) => Promise<any>} */ flow, /** @type {(answer: any) => any} */ then) => {
+  const submit = (/** @type {string} */ name, /** @type {(form: Record<string, any>) => Promise<any>} */ flow, /** @type {(answer: any) => any} */ then, /** @type {((answer: any, form: Record<string, any>) => any)|null} */ refused = null) => {
     const form = doc.getElementById(`form-${name}`);
     if (!form) return;
     form.addEventListener('submit', async (/** @type {any} */ event) => {
@@ -96,11 +100,14 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
       if (button?.hasAttribute('disabled')) return;
       button?.setAttribute('disabled', '');
       say(`said-${name}`, words.busy);
-      const answer = await flow(fields(form));
+      const sent = fields(form);
+      const answer = await flow(sent);
       button?.removeAttribute('disabled');
+      if (!answer.ok && refused && (await refused(answer, sent))) return say(`said-${name}`, '');
       if (!answer.ok) return say(`said-${name}`, refusalText(answer, locale), 'bad');
       say(`said-${name}`, '');
       for (const input of form.querySelectorAll('input')) if (input.getAttribute('type') === 'password') input.value = '';
+      for (const area of form.querySelectorAll('textarea')) area.value = '';
       return then(answer);
     });
   };
@@ -113,11 +120,37 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
     showView(doc, 'codes');
   };
 
+  /** The privacy tab, and the notice over a desk whose account asked to be deleted. */
+  const drawPrivacy = (/** @type {any} */ standing) => {
+    drawStanding(doc, doc.getElementById('desk-standing'), standing, locale);
+    drawAppeal(doc, doc.getElementById('desk-appeal'), standing?.appeal, locale);
+    const form = doc.getElementById('form-appeal');
+    if (form) form.hidden = !standing?.canAppeal;
+    const leaving = doc.getElementById('leaving');
+    const when = doc.getElementById('leaving-when');
+    if (leaving) leaving.hidden = !standing?.deletion;
+    if (when) when.textContent = standing?.deletion ? deletionText(standing.deletion, locale) : '';
+  };
+
+  /** A banned account's own view: what stands, its appeal, and the form while it may still appeal. */
+  const drawBanned = (/** @type {any} */ standing) => {
+    drawStanding(doc, doc.getElementById('banned-standing'), standing, locale);
+    drawAppeal(doc, doc.getElementById('banned-appeal'), standing?.appeal, locale);
+    const form = doc.getElementById('form-banned-appeal');
+    if (form) form.hidden = !standing?.canAppeal;
+    return showView(doc, 'banned');
+  };
+
   const drawDesk = async () => {
     const loaded = await loadAccount(via, storage);
     if (!loaded.ok) {
       if (loaded.error === 'auth') return refresh();
-      return say('said-desk', refusalText(loaded, locale), 'bad');
+      say('said-desk', refusalText(loaded, locale), 'bad');
+      if (loaded.error !== 'banned') return undefined;
+      // a banned account still signed in reads its standing and appeals from its privacy tab
+      showTab(doc, 'privacy');
+      const standing = await readStanding(mine());
+      return drawPrivacy(standing.ok ? standing.data : null);
     }
     say('said-desk', '');
     const session = readSession(storage);
@@ -136,6 +169,8 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
       return drawDesk();
     });
     for (const section of doc.querySelectorAll('[data-for]')) section.hidden = section.getAttribute('data-for') !== (registered ? 'linked' : 'guest');
+    const standing = await readStanding(withSecret);
+    drawPrivacy(standing.ok ? standing.data : null);
     if (features.passkeys && credentials) {
       const held = await readPasskeys(withSecret);
       drawPasskeys(doc, doc.getElementById('desk-passkeys'), held.ok ? held.data.passkeys : [], locale, async (passkey, button) => {
@@ -165,6 +200,9 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
   };
 
   const refresh = () => {
+    // a banned account stays on its own view until it goes back to the door, and its password is then forgotten
+    if (banned && !readSession(storage) && hash() !== '#sign-in') return showView(doc, 'banned');
+    banned = null;
     const view = showView(doc, viewFor(hash(), readSession(storage)));
     const guest = doc.getElementById('create-guest');
     if (guest) guest.hidden = readSession(storage)?.kind !== 'guest';
@@ -175,7 +213,57 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
     return drawDesk();
   };
 
-  submit('sign-in', (form) => signIn(via, storage, { handle: form.handle, password: form.password, label }), () => { go(''); return refresh(); });
+  submit(
+    'sign-in',
+    (form) => signIn(via, storage, { handle: form.handle, password: form.password, label }),
+    () => {
+      go('');
+      return refresh();
+    },
+    async (answer, form) => {
+      if (answer.error !== 'banned' || !features.appeals) return false;
+      const standing = await bannedStanding(via, form.handle.trim(), form.password);
+      if (!standing.ok) return false;
+      banned = { handle: form.handle.trim(), password: form.password };
+      go('banned');
+      drawBanned(standing.data);
+      return true;
+    },
+  );
+  submit(
+    'banned-appeal',
+    (form) => (banned ? bannedStanding(via, banned.handle, banned.password, form.text) : Promise.resolve({ ok: false, error: 'auth' })),
+    (answer) => {
+      drawBanned(answer.data);
+      say('said-banned-appeal', words.appealSent, 'good');
+    },
+  );
+  submit(
+    'appeal',
+    (form) => sendAppeal(mine(), form.text),
+    async () => {
+      await drawDesk();
+      say('said-appeal', words.appealSent, 'good');
+    },
+  );
+  submit(
+    'delete',
+    (form) => askDelete(mine(), form.password),
+    () => drawDesk(),
+  );
+  doc.getElementById('leaving-keep')?.addEventListener('click', async () => {
+    const kept = await cancelDelete(mine());
+    if (!kept.ok) return say('said-desk', refusalText(kept, locale), 'bad');
+    await drawDesk();
+    return say('said-desk', words.deleteKept, 'good');
+  });
+  doc.getElementById('data-get')?.addEventListener('click', async () => {
+    say('said-data', words.busy);
+    const copy = await exportData(mine());
+    if (!copy.ok) return say('said-data', refusalText(copy, locale), 'bad');
+    saveFile(exportFileName(copy.data.export.madeAt), JSON.stringify(copy.data.export, null, 2));
+    return say('said-data', words.dataDone, 'good');
+  });
   submit('create', (form) => createAccount(via, storage, { handle: form.handle, password: form.password, again: form.again, terms: form.terms, privacy: form.privacy, label }), (answer) => { go(''); return showCodes(answer.codes, answer.name); });
   submit('recover', (form) => recoverAccount(via, storage, { handle: form.handle, code: form.code, password: form.password, again: form.again }), (answer) => { go(''); return showCodes(answer.codes, answer.name); });
   submit(
@@ -249,7 +337,7 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
   /** Ask the service what it has on, once, and show what that adds. A service that does not answer adds nothing. */
   const learn = async () => {
     const said = await readSiteConfig(via);
-    if (said.ok) features = { passkeys: said.data.passkeys === true, device: said.data.device === true };
+    if (said.ok) features = { passkeys: said.data.passkeys === true, device: said.data.device === true, appeals: said.data.appeals === true, deletion: said.data.deletion === true };
     showFeatures();
     return features;
   };
@@ -271,7 +359,7 @@ if (typeof document !== 'undefined') {
       copy: (text) => navigator.clipboard?.writeText(text),
       saveFile: (name, text) => {
         const link = doc.createElement('a');
-        link.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+        link.href = URL.createObjectURL(new Blob([text], { type: name.endsWith('.json') ? 'application/json' : 'text/plain' }));
         link.download = name;
         link.click();
         URL.revokeObjectURL(link.href);

@@ -389,7 +389,7 @@ import {
   PATREON_PAGES, PATREON_TICKET_S, PATREON_HOOK_MAX_BYTES, PATREON_CALLBACK_PATH,
 } from './patreon.js';   // PATREON-LINK: a patron's own Patreon, linked
 import { SHOP_OPEN_ROUTES, SHOP_WEBHOOK_PATH, SHOP_HOOK_MAX_BYTES, shopDoor, shopCardOf, closeStale } from './shop.js';   // SHOP: the shop's doors, and its card on the account read
-import { SITE_OPEN_ROUTES, SITE_SESSION_ROUTES, SITE_BIG_ROUTES, SITE_BODY_MAX } from './siteRoutes.js';
+import { SITE_OPEN_ROUTES, SITE_SESSION_ROUTES, SITE_BANNED_ROUTES, SITE_BIG_ROUTES, SITE_BODY_MAX } from './siteRoutes.js';
 import { siteOpenDoor, siteSessionDoor } from './site.js';
 import { spendProof } from './proofDoor.js';
 import { breachRefusal } from './breachCheck.js';
@@ -1208,6 +1208,12 @@ const service = {
       // the freeze, the checkpoint and the beat ask it in their own statements (realm.js, accounts.js creditPlay)
       const frozen = !isBanned(who.player, nowS) && freezeRefusal(path, request.method === 'GET' && !!realmSlot, who.player, nowS);
       if (frozen) return json(frozen, 403, origin);
+      // The website's doors a banned account still opens: its standing, its appeal, a copy of its data, its deletion (site.js)
+      if (SITE_BANNED_ROUTES.has(path)) {
+        if (overAccountRate(who.player.id, nowS, ACCOUNT_MAX, ACCOUNT_WINDOW_S)) return no('rate', 429, origin);
+        const said = await siteSessionDoor(ctx, env, path, { method: request.method, who, body });
+        return said.error ? json(said.said ?? { error: said.error }, said.status, origin) : json(said.body, 200, origin);
+      }
       if (isBanned(who.player, nowS) && path !== '/v1/auth/logout') return json(bannedAnswer(who.player), 403, origin);
       // SESSION-SIGN: the next pass, after the ban (a banned account pays its lookup - AUDIT PLAN-1000 E6) and off the
       // primary's own answer alone (a replica's may stand before a sign-out - E5)

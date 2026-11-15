@@ -95,12 +95,32 @@
       <p class="btns center"><button class="btn primary" id="codes-done" type="button" data-t="account.codesDone"></button></p>
     </section>
 
+    <section class="win narrow" data-view="banned" aria-labelledby="banned-h" hidden>
+      <h2 class="win-head" id="banned-h" data-t="account.bannedHead"></h2>
+      <div id="banned-standing"></div>
+      <div id="banned-appeal"></div>
+      <form class="form" id="form-banned-appeal" novalidate hidden>
+        <p class="note" data-t="account.appealHint"></p>
+        <label class="field"><span data-t="account.appealLabel"></span>
+          <textarea class="input" name="text" rows="6" maxlength="1500" required></textarea>
+        </label>
+        <button class="btn primary" type="submit" data-t="account.appealSend"></button>
+        <p class="said" id="said-banned-appeal" role="alert"></p>
+      </form>
+      <p class="links center"><a href="#sign-in" id="banned-back" data-t="account.bannedBack"></a></p>
+    </section>
+
     <div data-view="desk" hidden>
       <nav class="tabs" data-t-aria-label="account.tabs" aria-label="">
         <a href="#overview" data-tab-link="overview" data-t="account.tabOverview"></a>
         <a href="#security" data-tab-link="security" data-t="account.tabSecurity"></a>
+        <a href="#privacy" data-tab-link="privacy" data-t="account.tabPrivacy"></a>
       </nav>
       <p class="said center" id="said-desk" role="alert"></p>
+      <div class="win narrow" id="leaving" hidden>
+        <p class="lede warn" id="leaving-when"></p>
+        <p class="btns center"><button class="btn primary" id="leaving-keep" type="button" data-t="account.deleteKeep"></button></p>
+      </div>
 
       <div data-tab="overview" id="overview">
         <div class="grid c2">
@@ -210,6 +230,42 @@
             <p class="lede warn" data-t="account.deviceWarn"></p>
             <p class="btns center"><button class="btn primary" id="device-approve" type="button" data-t="account.deviceApprove"></button></p>
           </div>
+        </section>
+      </div>
+
+      <div data-tab="privacy" id="privacy" hidden>
+        <section class="win" aria-labelledby="standing-h">
+          <h2 class="win-head" id="standing-h" data-t="account.standingHead"></h2>
+          <div id="desk-standing"></div>
+          <div id="desk-appeal"></div>
+          <form class="form" id="form-appeal" novalidate hidden>
+            <p class="note" data-t="account.appealHint"></p>
+            <label class="field"><span data-t="account.appealLabel"></span>
+              <textarea class="input" name="text" rows="6" maxlength="1500" required></textarea>
+            </label>
+            <button class="btn small" type="submit" data-t="account.appealSend"></button>
+            <p class="said" id="said-appeal" role="alert"></p>
+          </form>
+        </section>
+
+        <section class="win narrow" aria-labelledby="data-h">
+          <h2 class="win-head" id="data-h" data-t="account.dataHead"></h2>
+          <p class="lede" data-t="account.dataText"></p>
+          <p class="btns center"><button class="btn" id="data-get" type="button" data-t="account.dataGet"></button></p>
+          <p class="said center" id="said-data" role="alert"></p>
+        </section>
+
+        <section class="win narrow" data-feature="deletion" aria-labelledby="delete-h" hidden>
+          <h2 class="win-head" id="delete-h" data-t="account.deleteHead"></h2>
+          <p class="lede" data-t="account.deleteText"></p>
+          <p class="lede" data-t="account.deleteWhat"></p>
+          <form class="form" id="form-delete" novalidate>
+            <label class="field" data-for="linked" hidden><span data-t="account.password"></span>
+              <input class="input" name="password" type="password" autocomplete="current-password" maxlength="200" />
+            </label>
+            <button class="btn small danger" type="submit" data-t="account.deleteAsk"></button>
+            <p class="said" id="said-delete" role="alert"></p>
+          </form>
         </section>
       </div>
     </div>

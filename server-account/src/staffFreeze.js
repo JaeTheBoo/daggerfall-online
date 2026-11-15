@@ -42,6 +42,7 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { displayName, overRate } from './accounts.js';
+import { SITE_FROZEN_PATHS } from './siteRoutes.js';   // its own standing, its appeal and a copy of its data
 import { canModerate } from './titles.js';
 import { findAccount, pushLaw, reasonOf } from './sanctions.js';
 import { signingKey } from './signing.js';
@@ -79,7 +80,7 @@ export const STAFF_CHAT_ROUTES = Object.freeze(['/v1/staff-chat/read', '/v1/staf
  *  (STAFF-PANEL5-MESSAGE: staff talking to them, as the chat is). A realm record's own read (GET) is asked beside these
  *  (`freezeRefusal`). */
 export const FREEZE_ALLOWED = Object.freeze(['/v1/auth/logout', '/v1/auth/token', '/v1/account', '/v1/realm', '/v1/realm/join', '/v1/realm/leave', ...STAFF_CHAT_ROUTES,
-  '/v1/safety/staff-messages', '/v1/safety/staff-message-ok']);
+  '/v1/safety/staff-messages', '/v1/safety/staff-message-ok', ...SITE_FROZEN_PATHS]);
 const ALLOWED = new Set(FREEZE_ALLOWED);
 
 /** The panel's refusal words and their status (staff.js STAFF_STATUS takes them in) - and `frozen`, the gate's own (403). */

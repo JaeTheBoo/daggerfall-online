@@ -388,6 +388,13 @@ ADMIT_PROOF = "off"
 PASSWORD_BREACH = "off"
 DEVICE_SIGN_IN = "off"
 PASSWORD_PEPPER_SEAL = "off"
+# An account's own standing and privacy on the website, each "on" or anything else for off.
+# APPEALS: a banned or muted account may appeal the sanction once, and staff answer it in the panel (src/appeals.js).
+# APPEALS_DISCORD: each new appeal is named in the moderators' channel, a few a firing.
+# ACCOUNT_DELETE: an account's owner may ask for it to be deleted; the clock erases it 14 days on (src/accountErase.js).
+APPEALS = "off"
+APPEALS_DISCORD = "off"
+ACCOUNT_DELETE = "off"
 # Passkeys belong to one site, so they stay off until both are set (src/passkeys.js): the site's domain, and the
 # origins it is served from, comma-separated.
 # PASSKEY_RP_ID = "daggerfallonline.com"

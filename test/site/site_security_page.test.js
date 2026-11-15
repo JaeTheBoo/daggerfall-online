@@ -67,7 +67,7 @@ async function deskOf(stood, { credentials = null, hash = '#security' } = {}) {
 }
 
 test('SITE-SECURITY the desk has tabs, and a device\'s code opens the security tab', () => {
-  assert.deepEqual(DESK_TABS, ['overview', 'security']);
+  assert.deepEqual(DESK_TABS, ['overview', 'security', 'privacy']);
   assert.equal(tabFor(''), 'overview');
   assert.equal(tabFor('#security'), 'security');
   assert.equal(tabFor('#device=ABCD-EFGH'), 'security');
@@ -75,8 +75,8 @@ test('SITE-SECURITY the desk has tabs, and a device\'s code opens the security t
   const doc = pageDoc();
   assert.deepEqual(doc.querySelectorAll('[data-tab]').map((part) => part.getAttribute('data-tab')), DESK_TABS);
   showTab(doc, 'security');
-  assert.deepEqual(doc.querySelectorAll('[data-tab]').map((part) => part.hidden), [true, false]);
-  assert.deepEqual(doc.querySelectorAll('[data-tab-link]').map((link) => link.getAttribute('aria-current')), [null, 'page']);
+  assert.deepEqual(doc.querySelectorAll('[data-tab]').map((part) => part.hidden), [true, false, true]);
+  assert.deepEqual(doc.querySelectorAll('[data-tab-link]').map((link) => link.getAttribute('aria-current')), [null, 'page', null]);
   assert.equal(deviceCodeOfHash('#device=abcd-efgh'), 'ABCD-EFGH');
   assert.equal(deviceCodeOfHash('#device=<script>'), '');
   assert.equal(deviceCodeOfHash('#security'), '');
@@ -84,13 +84,13 @@ test('SITE-SECURITY the desk has tabs, and a device\'s code opens the security t
 
 test('SITE-SECURITY the service says what it has on, and asks its database nothing to say it', async () => {
   const off = await standService();
-  assert.deepEqual((await readSiteConfig(ioOf(off))).data, { passkeys: false, device: false });
+  assert.deepEqual((await readSiteConfig(ioOf(off))).data, { passkeys: false, device: false, appeals: false, deletion: false });
   const on = await standService(ALL_ON);
   const res = await on.fetch(`https://accounts.invalid${SITE_CONFIG_PATH}`);
   assert.equal(res.headers.get('cache-control'), `public, max-age=${SITE_CONFIG_KEPT_S}`);
-  assert.deepEqual(await res.json(), { passkeys: true, device: true });
+  assert.deepEqual(await res.json(), { passkeys: true, device: true, appeals: false, deletion: false });
   assert.equal((await on.call(SITE_CONFIG_PATH, {})).status, 405);
-  assert.deepEqual(siteConfig({ DEVICE_SIGN_IN: 'on' }), { passkeys: false, device: true });
+  assert.deepEqual(siteConfig({ DEVICE_SIGN_IN: 'on', APPEALS: 'on' }), { passkeys: false, device: true, appeals: true, deletion: false });
 });
 
 test('SITE-SECURITY the page offers only what the service has on and the browser can do', async () => {
