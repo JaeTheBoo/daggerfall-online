@@ -285,6 +285,11 @@ test('KEPT a read that never ends holds no later caller, a late answer undoes no
   await assert.rejects(keptRead(held, 60 + KEPT_STALE_S, 60, down), /still down/, 'past it, the failure is the answer');
   await assert.rejects(keptRead(held, 60 + KEPT_STALE_S + 1, 60, down), /still down/);
   assert.equal(await keptRead(held, 60 + KEPT_STALE_S + 2, 60, async () => 'back'), 'back', 'and a read that answers is kept as ever');
+  // a refresh that fails just short of the bound does not carry the old answer past it
+  const edge = keptSlot();
+  await keptRead(edge, 0, 60, async () => 'old');
+  assert.equal(await keptRead(edge, 60 + KEPT_STALE_S - 3, 60, down), 'old');
+  await assert.rejects(keptRead(edge, 60 + KEPT_STALE_S, 60, down), /still down/);
 
   // the Worker's own wait is handed each read begun, and only that: one that fails is no failure of the Worker's
   const waits = [];

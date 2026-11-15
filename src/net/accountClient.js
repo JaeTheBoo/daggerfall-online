@@ -1333,9 +1333,12 @@ export const openGuest = (io, label = null, accepted = null) =>
  *  `{ recoveryCodes, handle }` - RECOVERY-SET: this build asks for the
  *  set (`set: true`; a service before acct131 answers `{ recoveryCode }`
  *  and ignores the ask) - and they are readable exactly once.
- *  TERMS1: with the versions ticked on the form that names it. */
+ *  TERMS1: with the versions ticked on the form that names it.
+ *  It asks for a new session secret too (`rotate: true`), answered as
+ *  `secret`: one copied off this device while the row was a guest's
+ *  opens nothing once the row is named. The caller keeps the new one. */
 export const register = (io, handle, password, accepted = null) =>
-  call(io, '/v1/auth/register', { handle, password, ...legalFields(accepted), set: true });
+  call(io, '/v1/auth/register', { handle, password, ...legalFields(accepted), set: true, rotate: true });
 
 /** `{ id, name, kind, sessionId, secret }` for a new device. */
 export const login = (io, handle, password, label = null) => call(io, '/v1/auth/login', { handle, password, label });

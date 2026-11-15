@@ -165,14 +165,13 @@ const WAYS_IN = Object.freeze([
 ]);
 
 /**
- * WHAT A RECOVERY TAKES WITH THE OLD PASSWORD. A recovery is how an owner takes an account back, so what its taker
- * could have left to come back in by goes: the passkeys, the Discord link, an approved device code, the browsers it
- * is told on. `statements` are for the recovery's own batch (accounts.js `recover`), each written only on the row
- * that batch gave its new password, so the ways in go with the old password or not at all. `took` is handed what
- * they answered, and `discordId` is then the Discord account the link named, for its role.
- * @param {any} db
+ * The statements that take an account's other ways in, for the batch of the write that gave its row the password
+ * `hash`: each is written only on a row that holds that hash, so the ways in go with that write or not at all.
+ * `more` adds the caller's own, guarded the same way. `took` is handed what they answered, and `discordId` is then
+ * the Discord account the link named, for its role.
+ * @param {any} db @param {(id: string, hash: string, stands: string) => any[]} [more]
  */
-export function recoveryClearing(db) {
+function clearing(db, more = () => []) {
   /** @type {string|null} */
   let linked = null;
   const stands = 'EXISTS (SELECT 1 FROM players WHERE id = ?1 AND password = ?2)';
@@ -180,6 +179,7 @@ export function recoveryClearing(db) {
     statements: (/** @type {string} */ id, /** @type {string} */ hash) => [
       db.prepare(`DELETE FROM discord_links WHERE player_id = ?1 AND ${stands} RETURNING discord_id`).bind(id, hash),
       ...WAYS_IN.map(([table, column]) => db.prepare(`DELETE FROM ${table} WHERE ${column} = ?1 AND ${stands}`).bind(id, hash)),
+      ...more(id, hash, stands),
     ],
     took: (/** @type {any[]} */ results) => {
       linked = results?.[0]?.results?.[0]?.discord_id ?? null;
@@ -189,40 +189,42 @@ export function recoveryClearing(db) {
 }
 
 /**
- * AFTER A RECOVERY: the linked member's role is taken back from the Discord account the recovery unlinked. The
- * recovery is done and its answer carries the owner's new codes, so a failure here is logged and never thrown.
- * @param {any} env @param {string|null} discordId @param {any} [fetchFn]
+ * WHAT A RECOVERY TAKES WITH THE OLD PASSWORD. A recovery is how an owner takes an account back, so what its taker
+ * could have left to come back in by goes: the passkeys, the Discord link, an approved device code, the browsers it
+ * is told on. The statements are for the recovery's own batch (accounts.js `recover`).
+ * @param {any} db
  */
-export async function siteAfterRecover(env, discordId, fetchFn = (/** @type {string} */ url, /** @type {any} */ init) => globalThis.fetch(url, init)) {
+export const recoveryClearing = (db) => clearing(db);
+
+/**
+ * WHAT A REGISTRATION TAKES FROM A GUEST'S ROW. The row becomes a named account in place, so nothing made on it
+ * while it was a guest's may open the account: every way in but the new password goes, and every session of the row
+ * but `keep`, the one that registers. The statements are for the registration's own batch (accounts.js `register`),
+ * so the row is named and cleared, or neither. A copy of the registering session's own secret is that same session:
+ * it goes only where the registration asks for a new secret (`rotate`).
+ * @param {any} db @param {string} keep
+ */
+export const registerClearing = (db, keep) =>
+  clearing(db, (id, hash, stands) => [db.prepare(`DELETE FROM sessions WHERE player_id = ?1 AND id != ?3 AND ${stands}`).bind(id, hash, keep)]);
+
+/**
+ * AFTER A RECOVERY OR A REGISTRATION: the linked member's role is taken back from the Discord account the write
+ * unlinked. The write is done and its answer carries the owner's codes, so a failure here is logged and never
+ * thrown. `when` says which write it followed, for the log.
+ * @param {any} env @param {string|null} discordId @param {string} when @param {any} [fetchFn]
+ */
+async function roleTakenBack(env, discordId, when, fetchFn = (/** @type {string} */ url, /** @type {any} */ init) => globalThis.fetch(url, init)) {
   if (!discordId) return;
   try {
     await setLinkedRole(env, fetchFn, discordId, false);
   } catch (err) {
-    console.error('[site] the linked role was not taken back after a recovery', /** @type {any} */ (err)?.message ?? err);
+    console.error(`[site] the linked role was not taken back after a ${when}`, /** @type {any} */ (err)?.message ?? err);
   }
 }
-
-/**
- * AFTER A REGISTRATION. A guest's row becomes a named account in place, so nothing made on the row while it was a
- * guest's may open the account: every way in but the new password goes, and the role of a link that went with them.
- * Every session of the row but the one that registered goes too: a guest's secret copied off its device would
- * otherwise be a session of the named account. Never thrown.
- * @param {{ db: any }} ctx @param {any} env @param {string} id @param {string} keep the session that registered @param {any} [fetchFn]
- */
-export async function siteAfterRegister(ctx, env, id, keep, fetchFn = (/** @type {string} */ url, /** @type {any} */ init) => globalThis.fetch(url, init)) {
-  const { db } = ctx;
-  try {
-    const [link] = await db.batch([
-      db.prepare('DELETE FROM discord_links WHERE player_id = ? RETURNING discord_id').bind(id),
-      db.prepare('DELETE FROM sessions WHERE player_id = ? AND id != ?').bind(id, keep),
-      ...WAYS_IN.map(([table, column]) => db.prepare(`DELETE FROM ${table} WHERE ${column} = ?`).bind(id)),
-    ]);
-    const linked = link?.results?.[0]?.discord_id;
-    if (linked) await setLinkedRole(env, fetchFn, linked, false);
-  } catch (err) {
-    console.error('[site] what a guest\'s row held was not cleared at its registration', /** @type {any} */ (err)?.message ?? err);
-  }
-}
+/** After a recovery. @param {any} env @param {string|null} discordId @param {any} [fetchFn] */
+export const siteAfterRecover = (env, discordId, fetchFn) => roleTakenBack(env, discordId, 'recovery', fetchFn);
+/** After a registration. @param {any} env @param {string|null} discordId @param {any} [fetchFn] */
+export const siteAfterRegister = (env, discordId, fetchFn) => roleTakenBack(env, discordId, 'registration', fetchFn);
 
 /**
  * AFTER SIGNING OUT EVERYWHERE. A browser the account is told on is a device too: its subscription goes with the

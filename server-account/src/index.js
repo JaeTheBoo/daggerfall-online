@@ -391,7 +391,7 @@ import {
 import { SHOP_OPEN_ROUTES, SHOP_WEBHOOK_PATH, SHOP_HOOK_MAX_BYTES, shopDoor, shopCardOf, closeStale } from './shop.js';   // SHOP: the shop's doors, and its card on the account read
 import { SITE_OPEN_ROUTES, SITE_SESSION_ROUTES, SITE_BANNED_ROUTES, SITE_BIG_ROUTES, SITE_BODY_MAX } from './siteRoutes.js';
 import { PUBLIC_CHARS_PATH } from '../../src/net/sitePaths.js';
-import { siteOpenDoor, siteSessionDoor, siteAfterRecover, siteAfterRegister, siteAfterSignOutAll, recoveryClearing } from './site.js';
+import { siteOpenDoor, siteSessionDoor, siteAfterRecover, siteAfterRegister, siteAfterSignOutAll, recoveryClearing, registerClearing } from './site.js';
 import { spendProof } from './proofDoor.js';
 import { breachRefusal } from './breachCheck.js';
 import { usePeppers } from './passwordPepper.js';
@@ -2671,10 +2671,14 @@ const service = {
         // TERMS1: and it asks what the guest route asks. A guest made
         // before the boxes existed has agreed to nothing, and naming it is
         // where it becomes the account the request means.
+        // Nothing made on the row as a guest's opens the named account: it is cleared in the registration's own
+        // write. A caller that asks (`rotate`) is answered a new secret for the session that registers.
+        const clearing = registerClearing(db, who.session.id);
+        const rotate = body.rotate === true ? who.session.id : null;
         const refused = legalRefusal(body);
         if (refused) return no(refused.error, 400, origin);
-        const r = await register(ctx, who.player.id, { handle: body.handle, password: body.password, legal: { terms: body.terms, privacy: body.privacy }, set: body.set === true });   // RECOVERY-SET: a set for a build that asks
-        if (!r.error) await siteAfterRegister(ctx, env, who.player.id, who.session.id);   // nothing made on the row as a guest's opens the named account
+        const r = await register(ctx, who.player.id, { also: clearing, rotate, handle: body.handle, password: body.password, legal: { terms: body.terms, privacy: body.privacy }, set: body.set === true });   // RECOVERY-SET: a set for a build that asks
+        if (!r.error) await siteAfterRegister(env, clearing.discordId());
         return r.error ? no(r.error, 400, origin) : json(r, 200, origin);
       }
 

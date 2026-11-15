@@ -1146,9 +1146,16 @@ export function AccountFlow({ io, storage, onChange = () => {}, now = () => Date
       keepSession(storage, made.data);
     }
 
+    const asked = secret();
     const r = await ask(() => register(door(), v('handle'), pw('password'), ACCEPTED));
     if (!r) return false;
     if (!r.ok) return refuse(accountRefusalText(r.error));
+    // The service gave the session a new secret with the name, and the one that asked opens nothing more. It is kept
+    // in the old one's place, and only there: a device that signed in as another meanwhile keeps what it holds.
+    const kept = storedSession(storage);
+    if (kept && kept.secret === asked && typeof r.data.secret === 'string' && r.data.secret) {
+      keepSession(storage, { ...kept, secret: r.data.secret });
+    }
 
     // THE ONE MOMENT THE CODES ARE READABLE.
     self.recoveryCodes = codesOf(r.data);

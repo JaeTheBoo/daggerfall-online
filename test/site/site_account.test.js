@@ -148,7 +148,12 @@ test('SITE-ACCOUNT a guest the game made on this device is the account that is n
   const made = await createAccount(io, storage, GOOD);
   assert.equal(made.ok, true);
   assert.equal(readSession(storage).id, guest.id);
-  assert.equal(readSession(storage).secret, guest.secret, 'the same session');
+  assert.equal(readSession(storage).sessionId, guest.sessionId, 'the same session');
+  // with a new secret: one copied off the device while the row was a guest's opens nothing on the named account
+  assert.notEqual(readSession(storage).secret, guest.secret);
+  assert.equal((await stood.call('/v1/auth/session', {}, guest.secret)).status, 401, 'the guest\'s old secret is dead');
+  assert.equal((await stood.call('/v1/auth/session', {}, readSession(storage).secret)).status, 200, 'the kept secret is the account\'s');
+  assert.equal(made.unkept, false);
   assert.equal(stood.env.DB._raw.prepare('SELECT COUNT(*) AS n FROM players').get().n, 1);
   assert.equal(storedSession(storage).name, 'Nystul', 'the game reads its new name');
 });

@@ -9,8 +9,8 @@ import {
   COSE_ES256, COSE_EDDSA, COSE_RS256, PASSKEY_ALGS, FLAG_PRESENT, FLAG_ATTESTED,
 } from '../../server-account/src/webauthn.js';
 import { passkeySite, sweepPasskeyChallenges, PASSKEY_MAX, PASSKEY_TTL_S, PASSKEY_RP_NAME } from '../../server-account/src/passkeys.js';
-import { LOGIN_MAX } from '../../server-account/src/accounts.js';
-import { siteAfterRecover, siteAfterRegister, recoveryClearing } from '../../server-account/src/site.js';
+import { LOGIN_MAX, register } from '../../server-account/src/accounts.js';
+import { siteAfterRecover, siteAfterRegister, recoveryClearing, registerClearing } from '../../server-account/src/site.js';
 import { ACCEPTED } from '../../src/net/legalLaw.js';
 import {
   PASSKEYS_PATH, PASSKEY_ADD_START_PATH, PASSKEY_ADD_FINISH_PATH, PASSKEY_REMOVE_PATH, PASSKEY_LOGIN_START_PATH, PASSKEY_LOGIN_FINISH_PATH,
@@ -265,44 +265,127 @@ test('PASSKEY a guest adds none: a key left on a guest\'s row would open the acc
   assert.equal(raw.prepare("SELECT COUNT(*) AS n FROM rate_limits WHERE key LIKE 'pkadd:%'").get().n, 0, 'and a guest\'s asks are not counted as tries');
 });
 
-test('PASSKEY registering a guest\'s row clears every way in the row held: nothing made on it as a guest\'s opens the named account', async (t) => {
+test('PASSKEY registering a guest\'s row clears every way in the row held, in the registration\'s own write: nothing made on it as a guest\'s opens the named account', async (t) => {
   t.mock.method(console, 'error', () => {});
-  const stood = await standService({ ...SITE, DEVICE_SIGN_IN: 'on' });
+  const roles = { DISCORD_GUILD_ID: '900000000000000001', DISCORD_LINKED_ROLE: '900000000000000002', DISCORD_BOT_TOKEN: 'bot-token' };
+  const stood = await standService({ ...SITE, ...roles, DEVICE_SIGN_IN: 'on' });
   const raw = stood.env.DB._raw;
   const guest = await stood.guest();
   const bystander = await stood.registered('Bystander');
   const mine = await softAuthenticator({ rpId: RP });
   assert.equal((await add(stood, bystander.secret, mine)).status, 200);
   // a planter left these on the row before anybody named it: a passkey, a challenge, an approved device code, a push
-  // subscription. The row had no password to ask for.
-  const planted = await softAuthenticator({ rpId: RP });
-  const started = await stood.call(PASSKEY_LOGIN_START_PATH, {});
-  const answer = await planted.assert(started.body.challenge, ORIGIN);
-  const made = await softAuthenticator({ rpId: RP });
+  // subscription, a Discord link. The row had no password to ask for.
   raw.prepare("INSERT INTO passkeys (id, player_id, public_key, alg, created_at) VALUES ('planted', ?, '{}', -7, 1)").run(guest.id);
   raw.prepare("INSERT INTO passkey_challenges (id, kind, player_id, expires_at) VALUES ('ch', 'add', ?, 9999999999)").run(guest.id);
   raw.prepare("INSERT INTO auth_device_codes (code_hash, device_hash, created_at, expires_at, player_id, approved_by, approved_at) VALUES ('c', 'd', 1, 9999999999, ?, 's', 1)").run(guest.id);
   raw.prepare("INSERT INTO push_subs (endpoint_hash, player_id, endpoint, p256dh, auth, made_at) VALUES ('e', ?, 'https://fcm.googleapis.com/x', 'k', 'a', 1)").run(guest.id);
-  assert.ok(answer && made);
+  raw.prepare("INSERT INTO discord_links (discord_id, player_id, discord_name, linked_at) VALUES ('313131313131', ?, 'planter_d', 1)").run(guest.id);
+  const ways = ['passkeys', 'passkey_challenges', 'auth_device_codes', 'push_subs', 'discord_links'];
+  const held = (id = guest.id) => ways.map((table) => raw.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE player_id = ?`).get(id).n);
+  const sessions = (id = guest.id) => raw.prepare('SELECT id FROM sessions WHERE player_id = ? ORDER BY id').all(id).map((row) => row.id);
+  const reads = async (secret) => (await stood.fetch('https://accounts.invalid/v1/account', { headers: { authorization: `Bearer ${secret}` } })).status;
+  // and a second session on the guest's row: another device the row was opened on
+  const second = (await stood.call('/v1/auth/session', { label: 'second device' }, guest.secret)).body;
+  assert.equal(sessions().length, 2);
 
-  // and a second session on the guest's row, as a secret copied off its device would be
-  raw.prepare("INSERT INTO sessions (id, player_id, secret_hash, device_label, created_at, last_seen) SELECT 'copied', player_id, 'copied-hash', device_label, created_at, last_seen FROM sessions WHERE player_id = ?").run(guest.id);
-  assert.equal(raw.prepare('SELECT COUNT(*) AS n FROM sessions WHERE player_id = ?').get(guest.id).n, 2);
+  // a registration whose clean-up cannot be written does not happen: the row is still a guest's, and holds what it held
+  const real = stood.env.DB.prepare.bind(stood.env.DB);
+  stood.env.DB.prepare = (sql) => {
+    if (sql.startsWith('DELETE FROM push_subs')) throw new Error('the write was refused');
+    return real(sql);
+  };
+  assert.equal((await stood.call('/v1/auth/register', { handle: 'Named', password: PASSWORD, ...ACCEPTED }, guest.secret)).status, 500);
+  stood.env.DB.prepare = real;
+  assert.deepEqual({ ...raw.prepare('SELECT handle, password FROM players WHERE id = ?').get(guest.id) }, { handle: null, password: null }, 'not named');
+  assert.deepEqual([held(), sessions().length], [[1, 1, 1, 1, 1], 2], 'and nothing cleared');
 
-  const named = await stood.call('/v1/auth/register', { handle: 'Named', password: PASSWORD, ...ACCEPTED }, guest.secret);
+  const role = [];
+  const fetchWas = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    role.push([init.method, String(url)]);
+    return new Response(null, { status: 204 });
+  };
+  let named;
+  try {
+    named = await stood.call('/v1/auth/register', { handle: 'Named', password: PASSWORD, ...ACCEPTED }, guest.secret);
+  } finally {
+    globalThis.fetch = fetchWas;
+  }
   assert.equal(named.status, 200);
-  assert.deepEqual(raw.prepare('SELECT id FROM sessions WHERE player_id = ?').all(guest.id).map((row) => row.id), [guest.sessionId], 'every session of the row but the one that registered is closed');
-  for (const table of ['passkeys', 'passkey_challenges', 'auth_device_codes', 'push_subs', 'discord_links'])
-    assert.equal(raw.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE player_id = ?`).get(guest.id).n, 0, table);
-  assert.equal(raw.prepare('SELECT COUNT(*) AS n FROM passkeys WHERE player_id = ?').get(bystander.id).n, 1, 'nobody else\'s');
-  assert.equal((await stood.call('/v1/auth/session', {}, guest.secret)).status, 200, 'the session that registered stands');
+  assert.deepEqual(sessions(), [guest.sessionId], 'every session of the row but the one that registered is closed');
+  assert.equal(await reads(second.secret), 401);
+  assert.deepEqual(held(), [0, 0, 0, 0, 0]);
+  assert.deepEqual(held(bystander.id), [1, 0, 0, 0, 0], 'nobody else\'s');
+  assert.deepEqual(role.map(([method, url]) => [method, url.endsWith('/members/313131313131/roles/900000000000000002')]), [['DELETE', true]], 'and the role the link gave is taken back');
+  // a registration that does not ask for a new secret leaves its session as it was: no secret is answered
+  assert.equal('secret' in named.body, false);
+  assert.equal(await reads(guest.secret), 200, 'the session that registered stands, on the secret it had');
   // a registration that is refused clears nothing
   const other = await stood.guest();
   raw.prepare("INSERT INTO passkeys (id, player_id, public_key, alg, created_at) VALUES ('kept', ?, '{}', -7, 1)").run(other.id);
-  assert.equal((await stood.call('/v1/auth/register', { handle: 'Named', password: PASSWORD, ...ACCEPTED }, other.secret)).body.error, 'handle-taken');
+  assert.equal((await stood.call('/v1/auth/register', { handle: 'Named', password: PASSWORD, rotate: true, ...ACCEPTED }, other.secret)).body.error, 'handle-taken');
   assert.equal(raw.prepare("SELECT COUNT(*) AS n FROM passkeys WHERE id = 'kept'").get().n, 1);
-  // and a clean-up that fails is logged, never thrown: the registration is done
-  await siteAfterRegister({ db: { batch: async () => { throw new Error('D1_ERROR'); }, prepare: () => ({ bind: () => ({}) }) } }, stood.env, other.id);
+  assert.equal(await reads(other.secret), 200, 'nor is its secret replaced');
+  // the statements stand on the password the registration wrote: on any other hash they clear nothing
+  const clearing = registerClearing(stood.env.DB, 'no-session');
+  clearing.took(await stood.env.DB.batch(clearing.statements(other.id, 'not-the-hash-the-row-holds')));
+  assert.deepEqual([raw.prepare("SELECT COUNT(*) AS n FROM passkeys WHERE id = 'kept'").get().n, sessions(other.id).length, clearing.discordId()], [1, 1, null]);
+  // a role that cannot be taken back stops nothing, and no link is no call
+  await siteAfterRegister({ ...roles }, '313131313131', async () => { throw new Error('Discord is down'); });
+  await siteAfterRegister({ ...roles }, null, async () => { throw new Error('never asked'); });
+});
+
+test('PASSKEY a registration that asks is given a new session secret: one copied off the device while it was a guest\'s opens nothing', async () => {
+  const stood = await standService(SITE);
+  const raw = stood.env.DB._raw;
+  const guest = await stood.guest();
+  // whoever had the device copied its secret before its owner registered: the same session, not a second one
+  const copied = guest.secret;
+  const before = raw.prepare('SELECT secret_hash FROM sessions WHERE id = ?').get(guest.sessionId).secret_hash;
+  const named = await stood.call('/v1/auth/register', { handle: 'Turned', password: PASSWORD, set: true, rotate: true, ...ACCEPTED }, guest.secret);
+  assert.equal(named.status, 200);
+  assert.deepEqual(Object.keys(named.body).sort(), ['handle', 'recoveryCodes', 'secret']);
+  assert.match(named.body.secret, /^[A-Za-z0-9_-]{20,}$/);
+  assert.notEqual(named.body.secret, copied);
+  const account = (secret) => stood.fetch('https://accounts.invalid/v1/account', { headers: { authorization: `Bearer ${secret}` } });
+  assert.equal((await account(copied)).status, 401, 'the old secret opens nothing');
+  assert.equal((await stood.call('/v1/auth/session', { label: 'kept' }, copied)).status, 401, 'and mints no session of its own');
+  const mine = await account(named.body.secret);
+  assert.deepEqual([mine.status, (await mine.json()).account.handle], [200, 'Turned'], 'the new one is the named account\'s');
+  const row = raw.prepare('SELECT id, secret_hash FROM sessions WHERE player_id = ?').all(guest.id);
+  assert.deepEqual(row.map((each) => each.id), [guest.sessionId], 'the same session, on a new secret');
+  assert.notEqual(row[0].secret_hash, before);
+  // `rotate` is the exact word: anything else is a registration that asks for nothing
+  for (const [handle, rotate] of [['Asked1', 'true'], ['Asked2', 1], ['Asked3', false]]) {
+    const plain = await stood.guest();
+    const made = await stood.call('/v1/auth/register', { handle, password: PASSWORD, rotate, ...ACCEPTED }, plain.secret);
+    assert.deepEqual([made.status, 'secret' in made.body], [200, false], handle);
+    assert.equal((await account(plain.secret)).status, 200, `${handle}: the session is as it was`);
+  }
+  // a registration that loses to another of the same row is given no secret, and its session's is not replaced
+  const twice = await stood.guest();
+  const first = await stood.call('/v1/auth/register', { handle: 'Twice', password: PASSWORD, rotate: true, ...ACCEPTED }, twice.secret);
+  const late = await stood.call('/v1/auth/register', { handle: 'TwiceMore', password: PASSWORD, rotate: true, ...ACCEPTED }, first.body.secret);
+  assert.deepEqual([late.status, late.body], [400, { error: 'already-registered' }]);
+  assert.equal((await account(first.body.secret)).status, 200);
+  // and one that read the row as a guest's and wrote second: its write names nothing, so nothing rides with it
+  const racer = await stood.guest();
+  const asGuest = { ...raw.prepare('SELECT * FROM players WHERE id = ?').get(racer.id) };
+  assert.equal((await stood.call('/v1/auth/register', { handle: 'Racer', password: PASSWORD, ...ACCEPTED }, racer.secret)).status, 200);
+  raw.prepare("INSERT INTO passkeys (id, player_id, public_key, alg, created_at) VALUES ('racers', ?, '{}', -7, 1)").run(racer.id);
+  const behind = new Proxy(stood.env.DB, {
+    get(target, key) {
+      if (key === 'prepare') return (sql) => (sql === 'SELECT * FROM players WHERE id = ?' ? { bind: () => ({ first: async () => asGuest }) } : target.prepare(sql));
+      const value = Reflect.get(target, key);
+      return typeof value === 'function' ? value.bind(target) : value;
+    },
+  });
+  const ctx = { db: behind, subtle, rand: (bytes) => globalThis.crypto.getRandomValues(bytes), nowS: Math.floor(Date.now() / 1000) };
+  const lost = await register(ctx, racer.id, { handle: 'RacerToo', password: PASSWORD, rotate: racer.sessionId, also: registerClearing(behind, 'no-session') });
+  assert.deepEqual(lost, { error: 'already-registered' });
+  assert.equal((await account(racer.secret)).status, 200, 'the session keeps its secret');
+  assert.equal(raw.prepare("SELECT COUNT(*) AS n FROM passkeys WHERE id = 'racers'").get().n, 1, 'and the account keeps what it has added since');
 });
 
 test('PASSKEY a banned account is told its ban', async () => {

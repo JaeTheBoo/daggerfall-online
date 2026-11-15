@@ -927,8 +927,14 @@ export async function clearRate({ db }, key) {
  * the name, so an account made before the boxes existed carries one from
  * the moment it registers. It never ERASES one: a caller that passes
  * none leaves the row's own.
+ *
+ * `rotate` names the session that registers, where its caller asks for a
+ * new secret: the session's secret is replaced in this same write and the
+ * answer carries `secret`. A secret copied off the device while the row
+ * was a guest's is that same session, and opens nothing afterwards.
+ * `also` is the caller's share of the write, as `recover` takes it.
  */
-export async function register({ db, subtle, rand, nowS }, playerId, { handle, password, legal = null, set = false }) {
+export async function register({ db, subtle, rand, nowS }, playerId, { handle, password, legal = null, set = false, rotate = null, also = null }) {
   const hRefusal = handleRefusal(handle);
   if (hRefusal) return { error: `handle-${hRefusal}` };
   const pRefusal = passwordRefusal(password);
@@ -943,16 +949,29 @@ export async function register({ db, subtle, rand, nowS }, playerId, { handle, p
     sealPassword(password, { subtle, rand }),
     set ? hashRecoverySet(codes, { subtle, rand }) : hashPassword(codeForHashing(codes[0]), { subtle, rand }),
   ]);
+  // Whatever rides with the write lands only on the row this write named: the password it wrote is the mark, a
+  // salted hash no other write holds. The new secret first, then the caller's statements.
+  const named = 'EXISTS (SELECT 1 FROM players WHERE id = ?1 AND password = ?2)';
+  const fresh = rotate ? mintSecret(rand) : null;
+  const turned = fresh
+    ? [db.prepare(`UPDATE sessions SET secret_hash = ?3 WHERE id = ?4 AND player_id = ?1 AND ${named}`).bind(playerId, pw, await hashSecret(fresh, { subtle }), rotate)]
+    : [];
+  const riders = [...turned, ...(also ? also.statements(playerId, pw) : [])];
   let wrote;
+  /** @type {any[]} */
+  let rode = [];
   try {
     // AUDIT 68 S01-register-recover-lost-update: and the WRITE is the
     // authority on whether this row is still a guest's, by the same law
     // - two registrations of one guest (two devices) both passed the
     // SELECT above, both answered a recovery code, and the first's was dead.
-    wrote = await db.prepare('UPDATE players SET handle = ?, handle_lc = ?, password = ?, recovery_hash = ?, registered_at = ?, '
+    const write = db.prepare('UPDATE players SET handle = ?, handle_lc = ?, password = ?, recovery_hash = ?, registered_at = ?, '
       + 'terms_version = COALESCE(?, terms_version), privacy_version = COALESCE(?, privacy_version), legal_accepted_at = COALESCE(?, legal_accepted_at) '
       + 'WHERE id = ? AND handle IS NULL')
-      .bind(handle, handle.toLowerCase(), pw, rc, nowS, ...legalColumns(legal, nowS), playerId).run();
+      .bind(handle, handle.toLowerCase(), pw, rc, nowS, ...legalColumns(legal, nowS), playerId);
+    // one batch: the row is named and what rides with it is done, or none of it is
+    if (riders.length) [wrote, ...rode] = await db.batch([write, ...riders]);
+    else wrote = await write.run();
   } catch (e) {
     // THE UNIQUE INDEX IS THE AUTHORITY ON WHETHER A NAME IS TAKEN, not
     // a SELECT before the write - two registrations in the same instant
@@ -963,7 +982,10 @@ export async function register({ db, subtle, rand, nowS }, playerId, { handle, p
     throw e;
   }
   if (!wrote.meta.changes) return { error: 'already-registered' };
-  return set ? { recoveryCodes: codes, handle } : { recoveryCode: codes[0], handle };
+  if (also) also.took(rode.slice(turned.length));
+  // the new secret is answered only where it was written: a session closed meanwhile is given none
+  const secret = fresh && rode[0]?.meta?.changes ? { secret: fresh } : {};
+  return set ? { recoveryCodes: codes, handle, ...secret } : { recoveryCode: codes[0], handle, ...secret };
 }
 
 /** SAFE4: whether the row is banned now - sanctions.js isBanned's law, here where signing in asks it (sanctions.js imports
