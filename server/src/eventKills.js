@@ -13,6 +13,7 @@ import { cellCall } from './cellNodes.js';
 import { ROOM_CALL_MS } from './relayScale.js';
 import { staffEventKills } from './staffEvents.js';
 import { raidKills } from './raidKills.js';
+import { starKills } from './starKills.js';
 
 /** A room's door for the kills the Worker's door hands it. */
 export const EVENT_KILLS_INTERNAL = '/internal/event/kills';
@@ -80,5 +81,6 @@ export async function eventKillsInternal(room, request) {
   const of = (/** @type {string} */ kind) => kills.filter((/** @type {any} */ k) => eventKindOfTag(k.e) === kind);
   const staff = of('staff').length ? await staffEventKills(room, cell, body.p, of('staff'), mode, now) : 0;
   const raid = of('raid').length ? await raidKills(room, cell, body.p, of('raid'), mode, now) : 0;
-  return json({ ok: true, taken: staff + raid });
+  const star = of('star').length ? await starKills(room, cell, body.p, of('star'), mode, now) : 0;
+  return json({ ok: true, taken: staff + raid + star });
 }

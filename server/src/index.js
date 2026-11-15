@@ -444,6 +444,7 @@ import { eventKillsInternal, EVENT_KILLS_INTERNAL } from './eventKills.js';   //
 import { eventKillsMode } from './eventKillsMode.js';
 import { raidKillsCompared } from './raidKills.js';
 import { raidKeptFold } from './raidKills.js';   // a raid's kills the game server told before its ledger was made
+import { starWordUnderServer } from '../../src/net/starfall/starfallLaw.js';   // a star's word under the server's count
 import { CHAR_HOME_PREFIX, GS_REC_PATH } from '../../src/net/realm/charHome.js';
 export { Character, VaultLine } from './characterHome.js';
 
@@ -11198,7 +11199,9 @@ export class Room {
       led = newStarLedger(m, now, acct);
       this._stars.set(id, led);
     }
-    const moved = foldStarWord(led, acct, a.name ?? '', { ...m, lv: starLevelBound(m.lv, a.cl) }, here, now);
+    // where the game server's kills are credited, a word says no wave's deaths and no master's fall (starKills.js)
+    const said = (await eventKillsMode(this.env, now)) === 'server' ? starWordUnderServer(m) : m;
+    const moved = foldStarWord(led, acct, a.name ?? '', { ...said, lv: starLevelBound(m.lv, a.cl) }, here, now);
     if (led.p === P_HELD && !led.said) { await this._starHold(led, now); return; }   // held: said once its receipts are minted - a word that lands mid-mint is said nothing until then
     if (fresh || moved || (!starOver(led) && now - (this._starSavedAt.get(id) ?? 0) >= STAR_SAVE_MS)) await this._starSave(led, now);
     const mine = starLedgerState(led, acct);   // the speaker's: its own account's credited blows ride it (`hm`)
