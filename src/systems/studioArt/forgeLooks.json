@@ -198377,7 +198377,7 @@
      "death": {
       "cell": [
        225,
-       125
+       128
       ],
       "frames": 6,
       "root": [
@@ -198388,7 +198388,7 @@
      "fallen": {
       "cell": [
        225,
-       48
+       51
       ],
       "frames": 1,
       "root": [
@@ -209552,7 +209552,7 @@
      "fallen": {
       "cell": [
        225,
-       48
+       47
       ],
       "frames": 1,
       "root": [
@@ -213493,13 +213493,13 @@
      },
      "jump": {
       "cell": [
-       188,
-       130
+       234,
+       114
       ],
       "frames": 3,
       "root": [
-       94,
-       127
+       117,
+       111
       ]
      },
      "parry": {
@@ -213559,13 +213559,13 @@
      },
      "walk_staff": {
       "cell": [
-       92,
-       148
+       93,
+       144
       ],
       "frames": 4,
       "root": [
-       46,
-       142
+       47,
+       138
       ]
      },
      "warcry": {
@@ -215808,13 +215808,13 @@
      },
      "jump": {
       "cell": [
-       210,
-       137
+       201,
+       114
       ],
       "frames": 3,
       "root": [
-       105,
-       134
+       100,
+       111
       ]
      },
      "march": {
@@ -244911,12 +244911,12 @@
      "run"
     ],
     "shield_tower_ebony": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen",
      "run"
     ],
     "shield_tower_elven": [
@@ -248149,10 +248149,10 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "run",
      "crouch_idle",
      "crouch_walk",
-     "jump",
-     "run"
+     "jump"
     ],
     "sword_adamantium_l": [
      "twinguard",

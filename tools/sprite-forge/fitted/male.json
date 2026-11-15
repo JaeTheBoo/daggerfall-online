@@ -714,7 +714,10 @@
  },
  "attack_sword": {
   "e61effc2884e": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "pauldrons",
+   "sheath_dagger_dwarven_l",
+   "sword_adamantium"
   ],
   "fbd776ce262a": [
    "anticlere_surcoat",
@@ -946,7 +949,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -1014,7 +1016,6 @@
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
-   "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
@@ -1046,7 +1047,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
@@ -1358,7 +1358,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -1441,7 +1440,6 @@
    "shield_tower_adamantium",
    "shield_tower_daedric",
    "shield_tower_dwarven",
-   "shield_tower_ebony",
    "shield_tower_elven",
    "shield_tower_iron",
    "shield_tower_mithril",
@@ -1470,7 +1468,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
@@ -1510,12 +1507,18 @@
    "wrap_plated"
   ],
   "a5001c3ffbd0": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "pauldrons",
+   "shield_tower_ebony",
+   "sword_adamantium"
   ]
  },
  "bow": {
   "4b0e95192224": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "pauldrons",
+   "sheath_dagger_dwarven_l",
+   "slung_shield_buckler_iron"
   ],
   "5ed550f99b77": [
    "anticlere_surcoat",
@@ -1754,7 +1757,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -1798,7 +1800,6 @@
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
-   "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
@@ -1828,7 +1829,6 @@
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
-   "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
@@ -1904,7 +1904,9 @@
  },
  "braceready": {
   "45b69af8335c": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "pauldrons",
+   "sheath_dagger_dwarven_l"
   ],
   "f58e4a2583ed": [
    "anticlere_surcoat",
@@ -2116,7 +2118,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -2170,7 +2171,6 @@
    "scabbard_sword_l",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
-   "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
@@ -2232,7 +2232,12 @@
  },
  "bracerun": {
   "57a236e1cfc3": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "pauldrons",
+   "sheath_bow_short_elven",
+   "sheath_dagger_dwarven_l",
+   "sheath_dagger_iron",
+   "slung_shield_buckler_iron"
   ],
   "cdc212493a0a": [
    "anticlere_surcoat",
@@ -2444,7 +2449,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -2512,7 +2516,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -2553,12 +2556,10 @@
    "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
-   "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
    "sheath_dagger_elven_l",
-   "sheath_dagger_iron",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
    "sheath_dagger_mithril_l",
@@ -2606,7 +2607,6 @@
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
-   "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
@@ -2682,7 +2682,9 @@
  },
  "braceshot": {
   "09ac727a4bf1": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "pauldrons",
+   "sheath_dagger_dwarven_l"
   ],
   "ef9403cf45c8": [
    "anticlere_surcoat",
@@ -2894,7 +2896,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -2948,7 +2949,6 @@
    "scabbard_sword_l",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
-   "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
@@ -3219,7 +3219,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -3273,7 +3272,6 @@
    "scabbard_sword_l",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
-   "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
@@ -3333,12 +3331,18 @@
    "wrap_plated"
   ],
   "885aa121e547": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "pauldrons",
+   "sheath_dagger_dwarven_l"
   ]
  },
  "breathe": {
   "4ca54fa9870f": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "pauldrons",
+   "sheath_dagger_dwarven_l",
+   "staff_iron",
+   "sword_adamantium"
   ],
   "b3e62325d2dc": [
    "anticlere_surcoat",
@@ -3591,7 +3595,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -3654,7 +3657,6 @@
    "scabbard_sword_l",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
-   "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
@@ -3685,7 +3687,6 @@
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
-   "staff_iron",
    "staff_mithril",
    "staff_orcish",
    "staff_silver",
@@ -3697,7 +3698,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
@@ -3986,7 +3986,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -4071,7 +4070,8 @@
    "wrap_plated"
   ],
   "8489418765b8": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "pauldrons"
   ]
  },
  "carry": {
@@ -4117,7 +4117,12 @@
  },
  "cast": {
   "29446f8315d4": [
-   "casual_cloak_plated_skirted"
+   "casual_cloak_plated_skirted",
+   "pauldrons",
+   "sheath_bow_short_elven",
+   "sheath_dagger_dwarven_l",
+   "sheath_dagger_iron",
+   "slung_shield_buckler_iron"
   ],
   "3a14bdcde2af": [
    "anticlere_surcoat",
@@ -4329,7 +4334,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -4392,7 +4396,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -4433,12 +4436,10 @@
    "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
-   "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
    "sheath_dagger_elven_l",
-   "sheath_dagger_iron",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
    "sheath_dagger_mithril_l",
@@ -4486,7 +4487,6 @@
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
-   "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
@@ -4857,7 +4857,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -4920,7 +4919,6 @@
    "scabbard_sword_l",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
-   "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
@@ -4951,7 +4949,6 @@
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
-   "staff_iron",
    "staff_mithril",
    "staff_orcish",
    "staff_silver",
@@ -4963,7 +4960,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
@@ -5014,7 +5010,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c12ecafe74cc": []
+  "c12ecafe74cc": [
+   "pauldrons",
+   "sheath_dagger_dwarven_l",
+   "staff_iron",
+   "sword_adamantium"
+  ]
  },
  "climb": {
   "062f152f4ddc": [
@@ -5228,7 +5229,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -5291,7 +5291,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -5332,12 +5331,10 @@
    "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
-   "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
    "sheath_dagger_elven_l",
-   "sheath_dagger_iron",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
    "sheath_dagger_mithril_l",
@@ -5385,7 +5382,6 @@
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
-   "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
@@ -5458,7 +5454,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d11249bc916c": []
+  "d11249bc916c": [
+   "pauldrons",
+   "sheath_bow_short_elven",
+   "sheath_dagger_dwarven_l",
+   "sheath_dagger_iron",
+   "slung_shield_buckler_iron"
+  ]
  },
  "crouch": {
   "d81d788f0c27": []
@@ -5736,7 +5738,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -5811,7 +5812,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -5852,12 +5852,10 @@
    "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
-   "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
    "sheath_dagger_elven_l",
-   "sheath_dagger_iron",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
    "sheath_dagger_mithril_l",
@@ -5905,7 +5903,6 @@
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
-   "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
@@ -5950,7 +5947,6 @@
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
-   "staff_iron",
    "staff_mithril",
    "staff_orcish",
    "staff_silver",
@@ -5962,7 +5958,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_adamantium_l",
    "sword_daedric",
    "sword_daedric_l",
@@ -6024,10 +6019,26 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "5088905a12a6": []
+  "5088905a12a6": [
+   "pauldrons",
+   "sheath_bow_short_elven",
+   "sheath_dagger_dwarven_l",
+   "sheath_dagger_iron",
+   "slung_shield_buckler_iron",
+   "staff_iron",
+   "sword_adamantium"
+  ]
  },
  "crouch_walk": {
-  "904ebb38b668": [],
+  "904ebb38b668": [
+   "pauldrons",
+   "sheath_bow_short_elven",
+   "sheath_dagger_dwarven_l",
+   "sheath_dagger_iron",
+   "slung_shield_buckler_iron",
+   "staff_iron",
+   "sword_adamantium"
+  ],
   "dc5e78406fe3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -6300,7 +6311,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -6375,7 +6385,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -6416,12 +6425,10 @@
    "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
-   "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
    "sheath_dagger_elven_l",
-   "sheath_dagger_iron",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
    "sheath_dagger_mithril_l",
@@ -6469,7 +6476,6 @@
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
-   "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
@@ -6514,7 +6520,6 @@
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
-   "staff_iron",
    "staff_mithril",
    "staff_orcish",
    "staff_silver",
@@ -6526,7 +6531,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_adamantium_l",
    "sword_daedric",
    "sword_daedric_l",
@@ -6908,7 +6912,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -6986,7 +6989,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -7027,12 +7029,10 @@
    "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
-   "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
    "sheath_dagger_elven_l",
-   "sheath_dagger_iron",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
    "sheath_dagger_mithril_l",
@@ -7097,7 +7097,6 @@
    "shield_tower_adamantium",
    "shield_tower_daedric",
    "shield_tower_dwarven",
-   "shield_tower_ebony",
    "shield_tower_elven",
    "shield_tower_iron",
    "shield_tower_mithril",
@@ -7124,7 +7123,6 @@
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
-   "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
@@ -7169,7 +7167,6 @@
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
-   "staff_iron",
    "staff_mithril",
    "staff_orcish",
    "staff_silver",
@@ -7181,7 +7178,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
@@ -7232,7 +7228,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cf86871f0b4a": []
+  "cf86871f0b4a": [
+   "pauldrons",
+   "sheath_bow_short_elven",
+   "sheath_dagger_dwarven_l",
+   "sheath_dagger_iron",
+   "shield_tower_ebony",
+   "slung_shield_buckler_iron",
+   "staff_iron",
+   "sword_adamantium"
+  ]
  },
  "drink": {
   "27a81c1d1043": [
@@ -7276,7 +7281,16 @@
   "43badc39eaa8": []
  },
  "fallen": {
-  "9ef7a7f312f0": [],
+  "9ef7a7f312f0": [
+   "pauldrons",
+   "sheath_bow_short_elven",
+   "sheath_dagger_dwarven_l",
+   "sheath_dagger_iron",
+   "shield_tower_ebony",
+   "slung_shield_buckler_iron",
+   "staff_iron",
+   "sword_adamantium"
+  ],
   "a805fe4435e4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -7555,7 +7569,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -7633,7 +7646,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -7674,12 +7686,10 @@
    "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
-   "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
    "sheath_dagger_elven_l",
-   "sheath_dagger_iron",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
    "sheath_dagger_mithril_l",
@@ -7744,7 +7754,6 @@
    "shield_tower_adamantium",
    "shield_tower_daedric",
    "shield_tower_dwarven",
-   "shield_tower_ebony",
    "shield_tower_elven",
    "shield_tower_iron",
    "shield_tower_mithril",
@@ -7771,7 +7780,6 @@
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
-   "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
@@ -7816,7 +7824,6 @@
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
-   "staff_iron",
    "staff_mithril",
    "staff_orcish",
    "staff_silver",
@@ -7828,7 +7835,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
@@ -8152,7 +8158,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -8235,7 +8240,6 @@
    "shield_tower_adamantium",
    "shield_tower_daedric",
    "shield_tower_dwarven",
-   "shield_tower_ebony",
    "shield_tower_elven",
    "shield_tower_iron",
    "shield_tower_mithril",
@@ -8264,7 +8268,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
@@ -8304,10 +8307,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "af84c8638649": []
+  "af84c8638649": [
+   "pauldrons",
+   "shield_tower_ebony",
+   "sword_adamantium"
+  ]
  },
  "gunready": {
-  "21f1433630e6": [],
+  "21f1433630e6": [
+   "pauldrons"
+  ],
   "515a39e48d95": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -8519,7 +8528,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -8606,7 +8614,9 @@
   ]
  },
  "gunreload": {
-  "20c6b6b4d6f8": [],
+  "20c6b6b4d6f8": [
+   "pauldrons"
+  ],
   "6c15aa280ea9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -8818,7 +8828,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -9116,7 +9125,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -9167,7 +9175,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -9208,7 +9215,6 @@
    "sheath_dagger_dwarven",
    "sheath_dagger_ebony",
    "sheath_dagger_elven",
-   "sheath_dagger_iron",
    "sheath_dagger_mithril",
    "sheath_dagger_orcish",
    "sheath_dagger_silver",
@@ -9248,7 +9254,6 @@
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
-   "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
@@ -9323,7 +9328,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f60ba0107871": []
+  "f60ba0107871": [
+   "pauldrons",
+   "sheath_bow_short_elven",
+   "sheath_dagger_iron",
+   "slung_shield_buckler_iron"
+  ]
  },
  "gunshot": {
   "220a6c226574": [
@@ -10412,7 +10422,13 @@
   "a01e5dba24d1": []
  },
  "horsegallop": {
-  "312691a9d61e": [],
+  "312691a9d61e": [
+   "pauldrons",
+   "sheath_bow_short_elven",
+   "sheath_dagger_dwarven_l",
+   "sheath_dagger_iron",
+   "slung_shield_buckler_iron"
+  ],
   "634ab4339d1b": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10629,7 +10645,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -10680,7 +10695,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -10721,12 +10735,10 @@
    "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
-   "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
    "sheath_dagger_elven_l",
-   "sheath_dagger_iron",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
    "sheath_dagger_mithril_l",
@@ -10774,7 +10786,6 @@
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
-   "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
@@ -11065,7 +11076,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -11116,7 +11126,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -11157,12 +11166,10 @@
    "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
-   "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
    "sheath_dagger_elven_l",
-   "sheath_dagger_iron",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
    "sheath_dagger_mithril_l",
@@ -11210,7 +11217,6 @@
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
-   "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
@@ -11283,7 +11289,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "203178d76e23": []
+  "203178d76e23": [
+   "pauldrons",
+   "sheath_bow_short_elven",
+   "sheath_dagger_dwarven_l",
+   "sheath_dagger_iron",
+   "slung_shield_buckler_iron"
+  ]
  },
  "horsewalk": {
   "09c2fffc0d1f": [
@@ -11502,7 +11514,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -11553,7 +11564,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -11594,12 +11604,10 @@
    "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
-   "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
    "sheath_dagger_elven_l",
-   "sheath_dagger_iron",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
    "sheath_dagger_mithril_l",
@@ -11647,7 +11655,6 @@
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
-   "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
@@ -11720,10 +11727,23 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ab1365579849": []
+  "ab1365579849": [
+   "pauldrons",
+   "sheath_bow_short_elven",
+   "sheath_dagger_dwarven_l",
+   "sheath_dagger_iron",
+   "slung_shield_buckler_iron"
+  ]
  },
  "hurt": {
-  "980b5b2ee452": [],
+  "980b5b2ee452": [
+   "pauldrons",
+   "sheath_bow_short_elven",
+   "sheath_dagger_dwarven_l",
+   "sheath_dagger_iron",
+   "slung_shield_buckler_iron",
+   "sword_adamantium"
+  ],
   "9af2daff6bd5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -11976,7 +11996,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -12054,7 +12073,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -12095,12 +12113,10 @@
    "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
-   "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
    "sheath_dagger_elven_l",
-   "sheath_dagger_iron",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
    "sheath_dagger_mithril_l",
@@ -12148,7 +12164,6 @@
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
-   "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
@@ -12194,7 +12209,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
@@ -12248,7 +12262,12 @@
   ]
  },
  "hurt_bow": {
-  "2b3ab81cf6d4": [],
+  "2b3ab81cf6d4": [
+   "pauldrons",
+   "sheath_dagger_dwarven_l",
+   "sheath_dagger_iron",
+   "slung_shield_buckler_iron"
+  ],
   "a29acd541ab9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12486,7 +12505,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -12533,12 +12551,10 @@
    "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
-   "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
    "sheath_dagger_elven_l",
-   "sheath_dagger_iron",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
    "sheath_dagger_mithril_l",
@@ -12572,7 +12588,6 @@
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
-   "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
@@ -12648,7 +12663,10 @@
   ]
  },
  "hurt_staff": {
-  "537db983e46c": [],
+  "537db983e46c": [
+   "pauldrons",
+   "staff_iron"
+  ],
   "61c35fddce1a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12860,7 +12878,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -12915,7 +12932,6 @@
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
-   "staff_iron",
    "staff_mithril",
    "staff_orcish",
    "staff_silver",
@@ -12956,7 +12972,14 @@
   ]
  },
  "idle": {
-  "87e1f6bba91c": [],
+  "87e1f6bba91c": [
+   "pauldrons",
+   "sheath_bow_short_elven",
+   "sheath_dagger_dwarven_l",
+   "sheath_dagger_iron",
+   "slung_shield_buckler_iron",
+   "sword_adamantium"
+  ],
   "e81f46247c88": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -13209,7 +13232,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -13285,7 +13307,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -13326,12 +13347,10 @@
    "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
-   "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
    "sheath_dagger_elven_l",
-   "sheath_dagger_iron",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
    "sheath_dagger_mithril_l",
@@ -13379,7 +13398,6 @@
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
-   "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
@@ -13425,7 +13443,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
@@ -13713,7 +13730,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -13760,12 +13776,10 @@
    "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
-   "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
    "sheath_dagger_elven_l",
-   "sheath_dagger_iron",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
    "sheath_dagger_mithril_l",
@@ -13799,7 +13813,6 @@
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
-   "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
@@ -13873,7 +13886,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ce2e2d8384a1": []
+  "ce2e2d8384a1": [
+   "pauldrons",
+   "sheath_dagger_dwarven_l",
+   "sheath_dagger_iron",
+   "slung_shield_buckler_iron"
+  ]
  },
  "idle_staff": {
   "06312ab90066": [
@@ -14087,7 +14105,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -14142,7 +14159,6 @@
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
-   "staff_iron",
    "staff_mithril",
    "staff_orcish",
    "staff_silver",
@@ -14181,7 +14197,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8579bc792d24": []
+  "8579bc792d24": [
+   "pauldrons",
+   "staff_iron"
+  ]
  },
  "juggle": {
   "277f1971f6cc": [
@@ -14497,7 +14516,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -14572,7 +14590,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -14613,12 +14630,10 @@
    "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
-   "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
    "sheath_dagger_elven_l",
-   "sheath_dagger_iron",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
    "sheath_dagger_mithril_l",
@@ -14666,7 +14681,6 @@
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
-   "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
@@ -14711,7 +14725,6 @@
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
-   "staff_iron",
    "staff_mithril",
    "staff_orcish",
    "staff_silver",
@@ -14723,7 +14736,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_adamantium_l",
    "sword_daedric",
    "sword_daedric_l",
@@ -14785,7 +14797,15 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d5223caf139a": []
+  "d5223caf139a": [
+   "pauldrons",
+   "sheath_bow_short_elven",
+   "sheath_dagger_dwarven_l",
+   "sheath_dagger_iron",
+   "slung_shield_buckler_iron",
+   "staff_iron",
+   "sword_adamantium"
+  ]
  },
  "kneel": {
   "1ca64fe531f0": [
@@ -15083,7 +15103,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -15146,7 +15165,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -15187,12 +15205,10 @@
    "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
-   "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
    "sheath_dagger_elven_l",
-   "sheath_dagger_iron",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
    "sheath_dagger_mithril_l",
@@ -15240,7 +15256,6 @@
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
-   "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
@@ -15313,7 +15328,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "69c8e4d03a68": []
+  "69c8e4d03a68": [
+   "pauldrons",
+   "sheath_bow_short_elven",
+   "sheath_dagger_dwarven_l",
+   "sheath_dagger_iron",
+   "slung_shield_buckler_iron"
+  ]
  },
  "march": {
   "304b3cc1907f": [
@@ -15547,7 +15568,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -15630,7 +15650,6 @@
    "shield_tower_adamantium",
    "shield_tower_daedric",
    "shield_tower_dwarven",
-   "shield_tower_ebony",
    "shield_tower_elven",
    "shield_tower_iron",
    "shield_tower_mithril",
@@ -15659,7 +15678,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
@@ -15699,10 +15717,19 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a6cc1b050d80": []
+  "a6cc1b050d80": [
+   "pauldrons",
+   "shield_tower_ebony",
+   "sword_adamantium"
+  ]
  },
  "parry": {
-  "2de141161334": [],
+  "2de141161334": [
+   "pauldrons",
+   "sheath_dagger_dwarven_l",
+   "staff_iron",
+   "sword_adamantium"
+  ],
   "ced8e4b3d297": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15955,7 +15982,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -16018,7 +16044,6 @@
    "scabbard_sword_l",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
-   "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
@@ -16049,7 +16074,6 @@
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
-   "staff_iron",
    "staff_mithril",
    "staff_orcish",
    "staff_silver",
@@ -16061,7 +16085,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
@@ -16114,7 +16137,9 @@
   ]
  },
  "parry_bow": {
-  "b3c4e9347098": [],
+  "b3c4e9347098": [
+   "pauldrons"
+  ],
   "e4f9708fad49": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16352,7 +16377,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -16438,7 +16462,11 @@
   ]
  },
  "pistolready": {
-  "1d545656b352": [],
+  "1d545656b352": [
+   "pauldrons",
+   "sheath_dagger_dwarven_l",
+   "slung_shield_buckler_iron"
+  ],
   "d7c339c87dec": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16650,7 +16678,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -16708,7 +16735,6 @@
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
-   "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
@@ -16738,7 +16764,6 @@
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
-   "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
@@ -16813,7 +16838,11 @@
   ]
  },
  "pistolreload": {
-  "6d0472c32d03": [],
+  "6d0472c32d03": [
+   "pauldrons",
+   "sheath_dagger_dwarven_l",
+   "slung_shield_buckler_iron"
+  ],
   "a15e4f0a9d69": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17025,7 +17054,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -17083,7 +17111,6 @@
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
-   "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
@@ -17113,7 +17140,6 @@
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
-   "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
@@ -17399,7 +17425,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -17465,7 +17490,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -17506,12 +17530,10 @@
    "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
-   "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
    "sheath_dagger_elven_l",
-   "sheath_dagger_iron",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
    "sheath_dagger_mithril_l",
@@ -17559,7 +17581,6 @@
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
-   "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
@@ -17632,7 +17653,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c20c7171abef": []
+  "c20c7171abef": [
+   "pauldrons",
+   "sheath_bow_short_elven",
+   "sheath_dagger_dwarven_l",
+   "sheath_dagger_iron",
+   "slung_shield_buckler_iron"
+  ]
  },
  "pistolshot": {
   "5992f291949f": [
@@ -17846,7 +17873,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -17904,7 +17930,6 @@
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
-   "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
@@ -17934,7 +17959,6 @@
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
-   "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
@@ -18007,10 +18031,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "76f53b9b1836": []
+  "76f53b9b1836": [
+   "pauldrons",
+   "sheath_dagger_dwarven_l",
+   "slung_shield_buckler_iron"
+  ]
  },
  "pistolwalk": {
-  "35fb4c6f8696": [],
+  "35fb4c6f8696": [
+   "pauldrons",
+   "sheath_dagger_dwarven_l",
+   "slung_shield_buckler_iron"
+  ],
   "6f6e6797252a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18222,7 +18254,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -18280,7 +18311,6 @@
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
-   "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
@@ -18310,7 +18340,6 @@
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
-   "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
@@ -19194,7 +19223,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -19278,7 +19306,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ef27fd77abbb": []
+  "ef27fd77abbb": [
+   "pauldrons"
+  ]
  },
  "play_tambourine": {
   "7f628b59edc2": [
@@ -19492,7 +19522,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -19576,7 +19605,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d6e9bcf6edb6": []
+  "d6e9bcf6edb6": [
+   "pauldrons"
+  ]
  },
  "pray": {
   "69b0d2b953e7": [
@@ -19891,7 +19922,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -19966,7 +19996,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -20007,12 +20036,10 @@
    "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
-   "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
    "sheath_dagger_elven_l",
-   "sheath_dagger_iron",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
    "sheath_dagger_mithril_l",
@@ -20077,7 +20104,6 @@
    "shield_tower_adamantium",
    "shield_tower_daedric",
    "shield_tower_dwarven",
-   "shield_tower_ebony",
    "shield_tower_elven",
    "shield_tower_iron",
    "shield_tower_mithril",
@@ -20104,7 +20130,6 @@
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
-   "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
@@ -20149,7 +20174,6 @@
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
-   "staff_iron",
    "staff_mithril",
    "staff_orcish",
    "staff_silver",
@@ -20161,7 +20185,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_adamantium_l",
    "sword_daedric",
    "sword_daedric_l",
@@ -20223,13 +20246,28 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "4bc9bdd78e84": []
+  "4bc9bdd78e84": [
+   "pauldrons",
+   "sheath_bow_short_elven",
+   "sheath_dagger_dwarven_l",
+   "sheath_dagger_iron",
+   "shield_tower_ebony",
+   "slung_shield_buckler_iron",
+   "staff_iron",
+   "sword_adamantium"
+  ]
  },
  "serve": {
   "e19ebd52c8f1": []
  },
  "shimmy": {
-  "7b84cc294ea3": [],
+  "7b84cc294ea3": [
+   "pauldrons",
+   "sheath_bow_short_elven",
+   "sheath_dagger_dwarven_l",
+   "sheath_dagger_iron",
+   "slung_shield_buckler_iron"
+  ],
   "fe96252c9358": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20441,7 +20479,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -20504,7 +20541,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -20545,12 +20581,10 @@
    "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
-   "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
    "sheath_dagger_elven_l",
-   "sheath_dagger_iron",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
    "sheath_dagger_mithril_l",
@@ -20598,7 +20632,6 @@
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
-   "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
@@ -20679,7 +20712,11 @@
   "35d72cf3ec45": []
  },
  "slash": {
-  "0cbd10c22e0a": [],
+  "0cbd10c22e0a": [
+   "pauldrons",
+   "shield_tower_ebony",
+   "sword_adamantium"
+  ],
   "4486ad844a02": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20911,7 +20948,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -20994,7 +21030,6 @@
    "shield_tower_adamantium",
    "shield_tower_daedric",
    "shield_tower_dwarven",
-   "shield_tower_ebony",
    "shield_tower_elven",
    "shield_tower_iron",
    "shield_tower_mithril",
@@ -21023,7 +21058,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
@@ -21359,7 +21393,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -21436,7 +21469,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -21477,12 +21509,10 @@
    "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
-   "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
    "sheath_dagger_elven_l",
-   "sheath_dagger_iron",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
    "sheath_dagger_mithril_l",
@@ -21530,7 +21560,6 @@
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
-   "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
@@ -21576,7 +21605,6 @@
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
-   "staff_iron",
    "staff_mithril",
    "staff_orcish",
    "staff_silver",
@@ -21588,7 +21616,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
@@ -21639,7 +21666,15 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c318dd7d1e8c": []
+  "c318dd7d1e8c": [
+   "pauldrons",
+   "sheath_bow_short_elven",
+   "sheath_dagger_dwarven_l",
+   "sheath_dagger_iron",
+   "slung_shield_buckler_iron",
+   "staff_iron",
+   "sword_adamantium"
+  ]
  },
  "sweep": {
   "475507c2b3ca": [
@@ -21683,7 +21718,12 @@
   "f6c1057c71b3": []
  },
  "swing2h": {
-  "89df409f8c6f": [],
+  "89df409f8c6f": [
+   "pauldrons",
+   "sheath_dagger_dwarven_l",
+   "staff_iron",
+   "sword_adamantium"
+  ],
   "b5b68534b7ec": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21936,7 +21976,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -21999,7 +22038,6 @@
    "scabbard_sword_l",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
-   "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
@@ -22030,7 +22068,6 @@
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
-   "staff_iron",
    "staff_mithril",
    "staff_orcish",
    "staff_silver",
@@ -22042,7 +22079,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
@@ -22095,7 +22131,12 @@
   ]
  },
  "thrust": {
-  "88277e6e9dec": [],
+  "88277e6e9dec": [
+   "pauldrons",
+   "sheath_dagger_dwarven_l",
+   "staff_iron",
+   "sword_adamantium"
+  ],
   "f78fd1d6d011": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22348,7 +22389,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -22417,7 +22457,6 @@
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
-   "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
@@ -22448,7 +22487,6 @@
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
-   "staff_iron",
    "staff_mithril",
    "staff_orcish",
    "staff_silver",
@@ -22460,7 +22498,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
@@ -22513,7 +22550,11 @@
   ]
  },
  "twinguard": {
-  "6af05c73da28": [],
+  "6af05c73da28": [
+   "pauldrons",
+   "sheath_dagger_dwarven_l",
+   "sword_adamantium"
+  ],
   "fe591c07ea2a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22765,7 +22806,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -22826,7 +22866,6 @@
    "scabbard_sword_l",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
-   "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
@@ -22858,7 +22897,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_adamantium_l",
    "sword_daedric",
    "sword_daedric_l",
@@ -22911,7 +22949,11 @@
   ]
  },
  "twinmarch": {
-  "45ef831691d3": [],
+  "45ef831691d3": [
+   "pauldrons",
+   "sheath_dagger_dwarven_l",
+   "sword_adamantium"
+  ],
   "cc2846b302b9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -23163,7 +23205,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -23224,7 +23265,6 @@
    "scabbard_sword_l",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
-   "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
@@ -23256,7 +23296,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_adamantium_l",
    "sword_daedric",
    "sword_daedric_l",
@@ -23309,7 +23348,11 @@
   ]
  },
  "twinslash": {
-  "2b811a952727": [],
+  "2b811a952727": [
+   "pauldrons",
+   "sheath_dagger_dwarven_l",
+   "sword_adamantium"
+  ],
   "7e0401a6f902": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -23561,7 +23604,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -23622,7 +23664,6 @@
    "scabbard_sword_l",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
-   "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
@@ -23654,7 +23695,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_adamantium_l",
    "sword_daedric",
    "sword_daedric_l",
@@ -23707,7 +23747,13 @@
   ]
  },
  "vault": {
-  "29441398ea80": [],
+  "29441398ea80": [
+   "pauldrons",
+   "sheath_bow_short_elven",
+   "sheath_dagger_dwarven_l",
+   "sheath_dagger_iron",
+   "slung_shield_buckler_iron"
+  ],
   "57237f5e90d4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -23919,7 +23965,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -23982,7 +24027,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -24023,12 +24067,10 @@
    "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
-   "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
    "sheath_dagger_elven_l",
-   "sheath_dagger_iron",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
    "sheath_dagger_mithril_l",
@@ -24076,7 +24118,6 @@
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
-   "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
@@ -24151,7 +24192,14 @@
   ]
  },
  "walk": {
-  "609d37c2adb9": [],
+  "609d37c2adb9": [
+   "pauldrons",
+   "sheath_bow_short_elven",
+   "sheath_dagger_dwarven_l",
+   "sheath_dagger_iron",
+   "slung_shield_buckler_iron",
+   "sword_adamantium"
+  ],
   "d773c7222f5d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24404,7 +24452,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -24480,7 +24527,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -24521,12 +24567,10 @@
    "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
-   "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
    "sheath_dagger_elven_l",
-   "sheath_dagger_iron",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
    "sheath_dagger_mithril_l",
@@ -24574,7 +24618,6 @@
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
-   "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
@@ -24620,7 +24663,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
@@ -24671,7 +24713,12 @@
   ]
  },
  "walk_bow": {
-  "a3f4fbd6d31d": [],
+  "a3f4fbd6d31d": [
+   "pauldrons",
+   "sheath_dagger_dwarven_l",
+   "sheath_dagger_iron",
+   "slung_shield_buckler_iron"
+  ],
   "ff0ce5f749a3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24909,7 +24956,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -24956,12 +25002,10 @@
    "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
-   "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
    "sheath_dagger_elven_l",
-   "sheath_dagger_iron",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
    "sheath_dagger_mithril_l",
@@ -24995,7 +25039,6 @@
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
-   "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
@@ -25071,7 +25114,10 @@
   ]
  },
  "walk_staff": {
-  "3fd93f1d2e62": [],
+  "3fd93f1d2e62": [
+   "pauldrons",
+   "staff_iron"
+  ],
   "63302d6fd213": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25283,7 +25329,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -25338,7 +25383,6 @@
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
-   "staff_iron",
    "staff_mithril",
    "staff_orcish",
    "staff_silver",
@@ -25379,7 +25423,12 @@
   ]
  },
  "warcry": {
-  "0ab63d1e110b": [],
+  "0ab63d1e110b": [
+   "pauldrons",
+   "sheath_dagger_dwarven_l",
+   "staff_iron",
+   "sword_adamantium"
+  ],
   "39c1917ff8dc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25632,7 +25681,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -25695,7 +25743,6 @@
    "scabbard_sword_l",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
-   "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
@@ -25726,7 +25773,6 @@
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
-   "staff_iron",
    "staff_mithril",
    "staff_orcish",
    "staff_silver",
@@ -25738,7 +25784,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
@@ -26028,7 +26073,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -26112,10 +26156,17 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b763902ca1ec": []
+  "b763902ca1ec": [
+   "pauldrons"
+  ]
  },
  "xbowrun": {
-  "6a030c12be43": [],
+  "6a030c12be43": [
+   "pauldrons",
+   "sheath_bow_short_elven",
+   "sheath_dagger_iron",
+   "slung_shield_buckler_iron"
+  ],
   "6b9e8aff8e6a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26333,7 +26384,6 @@
    "mage_top",
    "mail",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -26384,7 +26434,6 @@
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
-   "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
@@ -26425,7 +26474,6 @@
    "sheath_dagger_dwarven",
    "sheath_dagger_ebony",
    "sheath_dagger_elven",
-   "sheath_dagger_iron",
    "sheath_dagger_mithril",
    "sheath_dagger_orcish",
    "sheath_dagger_silver",
@@ -26465,7 +26513,6 @@
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
-   "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
