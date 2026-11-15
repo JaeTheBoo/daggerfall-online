@@ -3,7 +3,8 @@
   "721ec7148ab1": [
    "formal_eodoric",
    "kimono",
-   "sandals"
+   "sandals",
+   "slung_shield_round_steel"
   ],
   "fb4cc0536e57": [
    "anticlere_surcoat",
@@ -351,7 +352,6 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
-   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -728,6 +728,7 @@
   "bd396df9966b": [
    "formal_eodoric",
    "kimono",
+   "mace_dwarven",
    "sandals"
   ],
   "eeef87aae44e": [
@@ -946,7 +947,6 @@
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
-   "mace_dwarven",
    "mace_ebony",
    "mace_elven",
    "mace_iron",
@@ -1154,7 +1154,9 @@
   "4bc4bf9eb9a9": [
    "formal_eodoric",
    "kimono",
-   "sandals"
+   "mace_dwarven",
+   "sandals",
+   "shield_buckler_ebony"
   ],
   "c65eb128e9c3": [
    "anticlere_surcoat",
@@ -1372,7 +1374,6 @@
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
-   "mace_dwarven",
    "mace_ebony",
    "mace_elven",
    "mace_iron",
@@ -1439,7 +1440,6 @@
    "shield_buckler_adamantium",
    "shield_buckler_daedric",
    "shield_buckler_dwarven",
-   "shield_buckler_ebony",
    "shield_buckler_elven",
    "shield_buckler_iron",
    "shield_buckler_mithril",
@@ -1546,7 +1546,8 @@
   "7ee6c56825c3": [
    "formal_eodoric",
    "kimono",
-   "sandals"
+   "sandals",
+   "slung_shield_round_steel"
   ],
   "f2103e76977f": [
    "anticlere_surcoat",
@@ -1889,7 +1890,6 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
-   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -1941,6 +1941,7 @@
   "a5323fbaadd4": [
    "formal_eodoric",
    "kimono",
+   "pistolet",
    "sandals"
   ],
   "cac0799deecd": [
@@ -2175,7 +2176,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "pistolet",
    "pistolet_gilded",
    "pistolet_gilded_l",
    "pistolet_l",
@@ -2275,7 +2275,10 @@
   "d86bc5c5894d": [
    "formal_eodoric",
    "kimono",
-   "sandals"
+   "pistolet",
+   "sandals",
+   "sheath_crossbow_mithril_tower",
+   "slung_shield_round_steel"
   ],
   "ee813d5095cc": [
    "anticlere_surcoat",
@@ -2509,7 +2512,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "pistolet",
    "pistolet_gilded",
    "pistolet_gilded_l",
    "pistolet_l",
@@ -2583,7 +2585,6 @@
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
-   "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
@@ -2679,7 +2680,6 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
-   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -2731,6 +2731,7 @@
   "34ea586bcbed": [
    "formal_eodoric",
    "kimono",
+   "pistolet",
    "sandals"
   ],
   "e87747f68c34": [
@@ -2965,7 +2966,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "pistolet",
    "pistolet_gilded",
    "pistolet_gilded_l",
    "pistolet_l",
@@ -3065,6 +3065,7 @@
   "595256e52960": [
    "formal_eodoric",
    "kimono",
+   "pistolet",
    "sandals"
   ],
   "9c667722981c": [
@@ -3299,7 +3300,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "pistolet",
    "pistolet_gilded",
    "pistolet_gilded_l",
    "pistolet_l",
@@ -3633,7 +3633,6 @@
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
-   "mace_dwarven",
    "mace_ebony",
    "mace_elven",
    "mace_iron",
@@ -3669,7 +3668,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "pistolet",
    "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
@@ -3811,6 +3809,8 @@
   "f659c465e880": [
    "formal_eodoric",
    "kimono",
+   "mace_dwarven",
+   "pistolet",
    "sandals"
   ]
  },
@@ -4493,7 +4493,6 @@
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
-   "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
@@ -4589,7 +4588,6 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
-   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -4641,7 +4639,9 @@
   "d374dc3b2496": [
    "formal_eodoric",
    "kimono",
-   "sandals"
+   "sandals",
+   "sheath_crossbow_mithril_tower",
+   "slung_shield_round_steel"
   ]
  },
  "charm": {
@@ -4695,6 +4695,8 @@
   "22c3e1a03739": [
    "formal_eodoric",
    "kimono",
+   "mace_dwarven",
+   "pistolet",
    "sandals"
   ],
   "9bffab3d669e": [
@@ -4934,7 +4936,6 @@
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
-   "mace_dwarven",
    "mace_ebony",
    "mace_elven",
    "mace_iron",
@@ -4970,7 +4971,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "pistolet",
    "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
@@ -5114,7 +5114,9 @@
   "7853f773f540": [
    "formal_eodoric",
    "kimono",
-   "sandals"
+   "sandals",
+   "sheath_crossbow_mithril_tower",
+   "slung_shield_round_steel"
   ],
   "7f7faf5aac49": [
    "anticlere_surcoat",
@@ -5417,7 +5419,6 @@
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
-   "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
@@ -5513,7 +5514,6 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
-   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -5814,7 +5814,6 @@
    "mace_adamantium_l",
    "mace_daedric",
    "mace_daedric_l",
-   "mace_dwarven",
    "mace_dwarven_l",
    "mace_ebony",
    "mace_ebony_l",
@@ -5939,7 +5938,6 @@
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
-   "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
@@ -6035,7 +6033,6 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
-   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -6131,7 +6128,10 @@
   "9c9cd1cb3fa1": [
    "formal_eodoric",
    "kimono",
-   "sandals"
+   "mace_dwarven",
+   "sandals",
+   "sheath_crossbow_mithril_tower",
+   "slung_shield_round_steel"
   ]
  },
  "crouch_walk": {
@@ -6384,7 +6384,6 @@
    "mace_adamantium_l",
    "mace_daedric",
    "mace_daedric_l",
-   "mace_dwarven",
    "mace_dwarven_l",
    "mace_ebony",
    "mace_ebony_l",
@@ -6509,7 +6508,6 @@
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
-   "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
@@ -6605,7 +6603,6 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
-   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -6701,7 +6698,10 @@
   "fcdcfc6301cf": [
    "formal_eodoric",
    "kimono",
-   "sandals"
+   "mace_dwarven",
+   "sandals",
+   "sheath_crossbow_mithril_tower",
+   "slung_shield_round_steel"
   ]
  },
  "dance": {
@@ -6753,7 +6753,12 @@
   "ae38a231f726": [
    "formal_eodoric",
    "kimono",
-   "sandals"
+   "mace_dwarven",
+   "pistolet",
+   "sandals",
+   "sheath_crossbow_mithril_tower",
+   "shield_buckler_ebony",
+   "slung_shield_round_steel"
   ],
   "d23254f981fe": [
    "anticlere_surcoat",
@@ -7018,7 +7023,6 @@
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
-   "mace_dwarven",
    "mace_ebony",
    "mace_elven",
    "mace_iron",
@@ -7054,7 +7058,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "pistolet",
    "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
@@ -7138,7 +7141,6 @@
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
-   "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
@@ -7191,7 +7193,6 @@
    "shield_buckler_adamantium",
    "shield_buckler_daedric",
    "shield_buckler_dwarven",
-   "shield_buckler_ebony",
    "shield_buckler_elven",
    "shield_buckler_iron",
    "shield_buckler_mithril",
@@ -7278,7 +7279,6 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
-   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -7671,7 +7671,6 @@
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
-   "mace_dwarven",
    "mace_ebony",
    "mace_elven",
    "mace_iron",
@@ -7707,7 +7706,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "pistolet",
    "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
@@ -7791,7 +7789,6 @@
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
-   "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
@@ -7844,7 +7841,6 @@
    "shield_buckler_adamantium",
    "shield_buckler_daedric",
    "shield_buckler_dwarven",
-   "shield_buckler_ebony",
    "shield_buckler_elven",
    "shield_buckler_iron",
    "shield_buckler_mithril",
@@ -7931,7 +7927,6 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
-   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -8016,7 +8011,12 @@
   "b5cf31265077": [
    "formal_eodoric",
    "kimono",
-   "sandals"
+   "mace_dwarven",
+   "pistolet",
+   "sandals",
+   "sheath_crossbow_mithril_tower",
+   "shield_buckler_ebony",
+   "slung_shield_round_steel"
   ]
  },
  "gesture": {
@@ -8281,7 +8281,6 @@
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
-   "mace_dwarven",
    "mace_ebony",
    "mace_elven",
    "mace_iron",
@@ -8348,7 +8347,6 @@
    "shield_buckler_adamantium",
    "shield_buckler_daedric",
    "shield_buckler_dwarven",
-   "shield_buckler_ebony",
    "shield_buckler_elven",
    "shield_buckler_iron",
    "shield_buckler_mithril",
@@ -8454,7 +8452,9 @@
   "48698fee878d": [
    "formal_eodoric",
    "kimono",
-   "sandals"
+   "mace_dwarven",
+   "sandals",
+   "shield_buckler_ebony"
   ]
  },
  "gunready": {
@@ -9073,7 +9073,9 @@
   "7cbaf511a6cb": [
    "formal_eodoric",
    "kimono",
-   "sandals"
+   "sandals",
+   "sheath_crossbow_mithril_tower",
+   "slung_shield_round_steel"
   ],
   "dae74c99e4c9": [
    "anticlere_surcoat",
@@ -9364,7 +9366,6 @@
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
-   "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
@@ -9447,7 +9448,6 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
-   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -10113,7 +10113,9 @@
   "8c1599982389": [
    "formal_eodoric",
    "kimono",
-   "sandals"
+   "sandals",
+   "sheath_crossbow_mithril_tower",
+   "slung_shield_round_steel"
   ],
   "965fdb90a374": [
    "anticlere_surcoat",
@@ -10416,7 +10418,6 @@
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
-   "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
@@ -10512,7 +10513,6 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
-   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -10794,7 +10794,6 @@
    "helm_steel",
    "helm_thieves",
    "hood",
-   "horse",
    "horse_automaton",
    "horse_dawnfire",
    "horse_spectral",
@@ -10901,7 +10900,6 @@
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
-   "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
@@ -10997,7 +10995,6 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
-   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -11046,8 +11043,11 @@
   ],
   "c7f0f8e07691": [
    "formal_eodoric",
+   "horse",
    "kimono",
-   "sandals"
+   "sandals",
+   "sheath_crossbow_mithril_tower",
+   "slung_shield_round_steel"
   ]
  },
  "horseidle": {
@@ -11238,7 +11238,6 @@
    "helm_steel",
    "helm_thieves",
    "hood",
-   "horse",
    "horse_automaton",
    "horse_dawnfire",
    "horse_spectral",
@@ -11345,7 +11344,6 @@
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
-   "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
@@ -11441,7 +11439,6 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
-   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -11490,15 +11487,21 @@
   ],
   "4fbcaae78a7c": [
    "formal_eodoric",
+   "horse",
    "kimono",
-   "sandals"
+   "sandals",
+   "sheath_crossbow_mithril_tower",
+   "slung_shield_round_steel"
   ]
  },
  "horsewalk": {
   "70b676917710": [
    "formal_eodoric",
+   "horse",
    "kimono",
-   "sandals"
+   "sandals",
+   "sheath_crossbow_mithril_tower",
+   "slung_shield_round_steel"
   ],
   "a1f4af4ebaba": [
    "anticlere_surcoat",
@@ -11687,7 +11690,6 @@
    "helm_steel",
    "helm_thieves",
    "hood",
-   "horse",
    "horse_automaton",
    "horse_dawnfire",
    "horse_spectral",
@@ -11794,7 +11796,6 @@
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
-   "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
@@ -11890,7 +11891,6 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
-   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -11942,7 +11942,11 @@
   "d70800b47753": [
    "formal_eodoric",
    "kimono",
-   "sandals"
+   "mace_dwarven",
+   "pistolet",
+   "sandals",
+   "sheath_crossbow_mithril_tower",
+   "slung_shield_round_steel"
   ],
   "dbe018189fec": [
    "anticlere_surcoat",
@@ -12181,7 +12185,6 @@
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
-   "mace_dwarven",
    "mace_ebony",
    "mace_elven",
    "mace_iron",
@@ -12217,7 +12220,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "pistolet",
    "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
@@ -12301,7 +12303,6 @@
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
-   "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
@@ -12397,7 +12398,6 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
-   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -12823,7 +12823,6 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
-   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -12874,7 +12873,8 @@
   "4fd438e367f5": [
    "formal_eodoric",
    "kimono",
-   "sandals"
+   "sandals",
+   "slung_shield_round_steel"
   ]
  },
  "hurt_staff": {
@@ -13430,7 +13430,6 @@
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
-   "mace_dwarven",
    "mace_ebony",
    "mace_elven",
    "mace_iron",
@@ -13548,7 +13547,6 @@
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
-   "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
@@ -13644,7 +13642,6 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
-   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -13716,7 +13713,10 @@
   "a218c694ec9c": [
    "formal_eodoric",
    "kimono",
-   "sandals"
+   "mace_dwarven",
+   "sandals",
+   "sheath_crossbow_mithril_tower",
+   "slung_shield_round_steel"
   ]
  },
  "idle_bow": {
@@ -14072,7 +14072,6 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
-   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -14123,7 +14122,8 @@
   "6f3eb095c020": [
    "formal_eodoric",
    "kimono",
-   "sandals"
+   "sandals",
+   "slung_shield_round_steel"
   ]
  },
  "idle_staff": {
@@ -14491,7 +14491,10 @@
   "30c6916ff8c9": [
    "formal_eodoric",
    "kimono",
-   "sandals"
+   "mace_dwarven",
+   "sandals",
+   "sheath_crossbow_mithril_tower",
+   "slung_shield_round_steel"
   ],
   "c4804f800aa5": [
    "anticlere_surcoat",
@@ -14742,7 +14745,6 @@
    "mace_adamantium_l",
    "mace_daedric",
    "mace_daedric_l",
-   "mace_dwarven",
    "mace_dwarven_l",
    "mace_ebony",
    "mace_ebony_l",
@@ -14867,7 +14869,6 @@
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
-   "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
@@ -14963,7 +14964,6 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
-   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -15155,7 +15155,9 @@
   "550cfaf8ba65": [
    "formal_eodoric",
    "kimono",
-   "sandals"
+   "sandals",
+   "sheath_crossbow_mithril_tower",
+   "slung_shield_round_steel"
   ],
   "a803ad28321b": [
    "anticlere_surcoat",
@@ -15458,7 +15460,6 @@
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
-   "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
@@ -15554,7 +15555,6 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
-   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -15606,7 +15606,9 @@
   "85f67ae39cb3": [
    "formal_eodoric",
    "kimono",
-   "sandals"
+   "mace_dwarven",
+   "sandals",
+   "shield_buckler_ebony"
   ],
   "e1e8732c8dda": [
    "anticlere_surcoat",
@@ -15824,7 +15826,6 @@
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
-   "mace_dwarven",
    "mace_ebony",
    "mace_elven",
    "mace_iron",
@@ -15891,7 +15892,6 @@
    "shield_buckler_adamantium",
    "shield_buckler_daedric",
    "shield_buckler_dwarven",
-   "shield_buckler_ebony",
    "shield_buckler_elven",
    "shield_buckler_iron",
    "shield_buckler_mithril",
@@ -16233,7 +16233,6 @@
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
-   "mace_dwarven",
    "mace_ebony",
    "mace_elven",
    "mace_iron",
@@ -16269,7 +16268,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "pistolet",
    "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
@@ -16411,6 +16409,8 @@
   "d76b7acb77d0": [
    "formal_eodoric",
    "kimono",
+   "mace_dwarven",
+   "pistolet",
    "sandals"
   ]
  },
@@ -16749,7 +16749,9 @@
   "1aeb5b199b81": [
    "formal_eodoric",
    "kimono",
-   "sandals"
+   "pistolet",
+   "sandals",
+   "slung_shield_round_steel"
   ],
   "620a57d3ed74": [
    "anticlere_surcoat",
@@ -16983,7 +16985,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "pistolet",
    "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
@@ -17079,7 +17080,6 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
-   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -17360,7 +17360,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "pistolet",
    "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
@@ -17456,7 +17455,6 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
-   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -17506,14 +17504,19 @@
   "fe5ddaddaca8": [
    "formal_eodoric",
    "kimono",
-   "sandals"
+   "pistolet",
+   "sandals",
+   "slung_shield_round_steel"
   ]
  },
  "pistolrun": {
   "bb446894e200": [
    "formal_eodoric",
    "kimono",
-   "sandals"
+   "pistolet",
+   "sandals",
+   "sheath_crossbow_mithril_tower",
+   "slung_shield_round_steel"
   ],
   "c8cb06555b83": [
    "anticlere_surcoat",
@@ -17747,7 +17750,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "pistolet",
    "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
@@ -17819,7 +17821,6 @@
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
-   "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
@@ -17915,7 +17916,6 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
-   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -17967,7 +17967,9 @@
   "05e53c1fd1c9": [
    "formal_eodoric",
    "kimono",
-   "sandals"
+   "pistolet",
+   "sandals",
+   "slung_shield_round_steel"
   ],
   "6fc7b2d3b303": [
    "anticlere_surcoat",
@@ -18201,7 +18203,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "pistolet",
    "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
@@ -18297,7 +18298,6 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
-   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -18578,7 +18578,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "pistolet",
    "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
@@ -18674,7 +18673,6 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
-   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -18724,7 +18722,9 @@
   "bf0647f3b1d7": [
    "formal_eodoric",
    "kimono",
-   "sandals"
+   "pistolet",
+   "sandals",
+   "slung_shield_round_steel"
   ]
  },
  "play_flute": {
@@ -20242,7 +20242,6 @@
    "mace_adamantium_l",
    "mace_daedric",
    "mace_daedric_l",
-   "mace_dwarven",
    "mace_dwarven_l",
    "mace_ebony",
    "mace_ebony_l",
@@ -20367,7 +20366,6 @@
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
-   "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
@@ -20420,7 +20418,6 @@
    "shield_buckler_adamantium",
    "shield_buckler_daedric",
    "shield_buckler_dwarven",
-   "shield_buckler_ebony",
    "shield_buckler_elven",
    "shield_buckler_iron",
    "shield_buckler_mithril",
@@ -20507,7 +20504,6 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
-   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -20603,7 +20599,11 @@
   "b804342195f0": [
    "formal_eodoric",
    "kimono",
-   "sandals"
+   "mace_dwarven",
+   "sandals",
+   "sheath_crossbow_mithril_tower",
+   "shield_buckler_ebony",
+   "slung_shield_round_steel"
   ]
  },
  "serve": {
@@ -20911,7 +20911,6 @@
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
-   "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
@@ -21007,7 +21006,6 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
-   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -21057,7 +21055,9 @@
   "f7d58f0aff03": [
    "formal_eodoric",
    "kimono",
-   "sandals"
+   "sandals",
+   "sheath_crossbow_mithril_tower",
+   "slung_shield_round_steel"
   ]
  },
  "sit": {
@@ -21070,7 +21070,9 @@
   "33462e2b6e62": [
    "formal_eodoric",
    "kimono",
-   "sandals"
+   "mace_dwarven",
+   "sandals",
+   "shield_buckler_ebony"
   ],
   "ce6e7024c6a1": [
    "anticlere_surcoat",
@@ -21288,7 +21290,6 @@
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
-   "mace_dwarven",
    "mace_ebony",
    "mace_elven",
    "mace_iron",
@@ -21355,7 +21356,6 @@
    "shield_buckler_adamantium",
    "shield_buckler_daedric",
    "shield_buckler_dwarven",
-   "shield_buckler_ebony",
    "shield_buckler_elven",
    "shield_buckler_iron",
    "shield_buckler_mithril",
@@ -21744,7 +21744,6 @@
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
-   "mace_dwarven",
    "mace_ebony",
    "mace_elven",
    "mace_iron",
@@ -21780,7 +21779,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "pistolet",
    "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
@@ -21863,7 +21861,6 @@
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
-   "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
@@ -21959,7 +21956,6 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
-   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -22045,7 +22041,11 @@
   "a3b92f7534b9": [
    "formal_eodoric",
    "kimono",
-   "sandals"
+   "mace_dwarven",
+   "pistolet",
+   "sandals",
+   "sheath_crossbow_mithril_tower",
+   "slung_shield_round_steel"
   ]
  },
  "sweep": {
@@ -22098,6 +22098,8 @@
   "b9a8a6eb15aa": [
    "formal_eodoric",
    "kimono",
+   "mace_dwarven",
+   "pistolet",
    "sandals"
   ],
   "c0f7abf9d6f9": [
@@ -22337,7 +22339,6 @@
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
-   "mace_dwarven",
    "mace_ebony",
    "mace_elven",
    "mace_iron",
@@ -22373,7 +22374,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "pistolet",
    "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
@@ -22751,7 +22751,6 @@
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
-   "mace_dwarven",
    "mace_ebony",
    "mace_elven",
    "mace_iron",
@@ -22787,7 +22786,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "pistolet",
    "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
@@ -22935,6 +22933,8 @@
   "c8137b46c1c6": [
    "formal_eodoric",
    "kimono",
+   "mace_dwarven",
+   "pistolet",
    "sandals"
   ]
  },
@@ -23167,7 +23167,6 @@
    "mace_adamantium_l",
    "mace_daedric",
    "mace_daedric_l",
-   "mace_dwarven",
    "mace_dwarven_l",
    "mace_ebony",
    "mace_ebony_l",
@@ -23340,6 +23339,7 @@
   "df0773cc99f5": [
    "formal_eodoric",
    "kimono",
+   "mace_dwarven",
    "sandals"
   ]
  },
@@ -23347,6 +23347,7 @@
   "0b7797388405": [
    "formal_eodoric",
    "kimono",
+   "mace_dwarven",
    "sandals"
   ],
   "44a40a4d1720": [
@@ -23577,7 +23578,6 @@
    "mace_adamantium_l",
    "mace_daedric",
    "mace_daedric_l",
-   "mace_dwarven",
    "mace_dwarven_l",
    "mace_ebony",
    "mace_ebony_l",
@@ -23977,7 +23977,6 @@
    "mace_adamantium_l",
    "mace_daedric",
    "mace_daedric_l",
-   "mace_dwarven",
    "mace_dwarven_l",
    "mace_ebony",
    "mace_ebony_l",
@@ -24150,6 +24149,7 @@
   "ea21ae12d7ba": [
    "formal_eodoric",
    "kimono",
+   "mace_dwarven",
    "sandals"
   ]
  },
@@ -24157,7 +24157,9 @@
   "91eb88113a05": [
    "formal_eodoric",
    "kimono",
-   "sandals"
+   "sandals",
+   "sheath_crossbow_mithril_tower",
+   "slung_shield_round_steel"
   ],
   "b5d1f95a1dd8": [
    "anticlere_surcoat",
@@ -24460,7 +24462,6 @@
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
-   "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
@@ -24556,7 +24557,6 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
-   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -24842,7 +24842,6 @@
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
-   "mace_dwarven",
    "mace_ebony",
    "mace_elven",
    "mace_iron",
@@ -24960,7 +24959,6 @@
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
-   "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
@@ -25056,7 +25054,6 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
-   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -25128,7 +25125,10 @@
   "f0aaa5871baf": [
    "formal_eodoric",
    "kimono",
-   "sandals"
+   "mace_dwarven",
+   "sandals",
+   "sheath_crossbow_mithril_tower",
+   "slung_shield_round_steel"
   ]
  },
  "walk_bow": {
@@ -25484,7 +25484,6 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
-   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -25535,7 +25534,8 @@
   "e61815c64dc6": [
    "formal_eodoric",
    "kimono",
-   "sandals"
+   "sandals",
+   "slung_shield_round_steel"
   ]
  },
  "walk_staff": {
@@ -26091,7 +26091,6 @@
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
-   "mace_dwarven",
    "mace_ebony",
    "mace_elven",
    "mace_iron",
@@ -26127,7 +26126,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "pistolet",
    "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
@@ -26269,6 +26267,8 @@
   "cc97d6d9a937": [
    "formal_eodoric",
    "kimono",
+   "mace_dwarven",
+   "pistolet",
    "sandals"
   ]
  },
@@ -26899,7 +26899,6 @@
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
-   "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
@@ -26982,7 +26981,6 @@
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
-   "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
@@ -27032,7 +27030,9 @@
   "f8e80bbf79ef": [
    "formal_eodoric",
    "kimono",
-   "sandals"
+   "sandals",
+   "sheath_crossbow_mithril_tower",
+   "slung_shield_round_steel"
   ]
  }
 }
