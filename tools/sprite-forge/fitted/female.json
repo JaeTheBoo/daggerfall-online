@@ -1,10 +1,13 @@
 {
  "attack_axe": {
   "721ec7148ab1": [
+   "axe_ebony",
    "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
+   "scabbard_dagger_dwarven_l",
    "short_skirt_drape",
+   "slung_shield_round_orcish",
    "under_silver"
   ],
   "fb4cc0536e57": [
@@ -16,7 +19,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -278,7 +280,6 @@
    "sash",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric_l",
-   "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
@@ -349,7 +350,6 @@
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
-   "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
    "slung_shield_round_steel",
@@ -729,6 +729,8 @@
    "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
+   "scabbard_dagger_dwarven",
+   "scabbard_dagger_dwarven_l",
    "short_skirt_drape",
    "under_silver"
   ],
@@ -1005,8 +1007,6 @@
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
-   "scabbard_dagger_dwarven",
-   "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
@@ -1154,6 +1154,8 @@
    "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
+   "scabbard_dagger_dwarven",
+   "shield_round_mithril",
    "short_skirt_drape",
    "under_silver"
   ],
@@ -1427,7 +1429,6 @@
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_daedric",
-   "scabbard_dagger_dwarven",
    "scabbard_dagger_ebony",
    "scabbard_dagger_elven",
    "scabbard_dagger_iron",
@@ -1465,7 +1466,6 @@
    "shield_round_ebony",
    "shield_round_elven",
    "shield_round_iron",
-   "shield_round_mithril",
    "shield_round_orcish",
    "shield_round_plain",
    "shield_round_silver",
@@ -1543,9 +1543,12 @@
  },
  "bow": {
   "7ee6c56825c3": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "slung_shield_round_orcish",
+   "under_silver"
   ],
   "f2103e76977f": [
    "anticlere_surcoat",
@@ -1633,7 +1636,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -1885,7 +1887,6 @@
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
-   "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
    "slung_shield_round_steel",
@@ -1927,7 +1928,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -1938,9 +1938,12 @@
  },
  "braceready": {
   "a5323fbaadd4": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "scabbard_dagger_dwarven_l",
+   "short_skirt_drape",
+   "under_silver"
   ],
   "cac0799deecd": [
    "anticlere_surcoat",
@@ -2001,7 +2004,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -2197,7 +2199,6 @@
    "sash",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric_l",
-   "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
@@ -2261,7 +2262,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -2272,9 +2272,14 @@
  },
  "bracerun": {
   "d86bc5c5894d": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "scabbard_dagger_dwarven_l",
+   "sheath_staff_daedric",
+   "short_skirt_drape",
+   "slung_shield_round_orcish",
+   "under_silver"
   ],
   "ee813d5095cc": [
    "anticlere_surcoat",
@@ -2335,7 +2340,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -2532,7 +2536,6 @@
    "sash",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric_l",
-   "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
@@ -2620,7 +2623,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
-   "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
@@ -2675,7 +2677,6 @@
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
-   "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
    "slung_shield_round_steel",
@@ -2717,7 +2718,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -2728,9 +2728,12 @@
  },
  "braceshot": {
   "34ea586bcbed": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "scabbard_dagger_dwarven_l",
+   "short_skirt_drape",
+   "under_silver"
   ],
   "e87747f68c34": [
    "anticlere_surcoat",
@@ -2791,7 +2794,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -2987,7 +2989,6 @@
    "sash",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric_l",
-   "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
@@ -3051,7 +3052,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -3062,9 +3062,12 @@
  },
  "bracewalk": {
   "595256e52960": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "scabbard_dagger_dwarven_l",
+   "short_skirt_drape",
+   "under_silver"
   ],
   "9c667722981c": [
    "anticlere_surcoat",
@@ -3125,7 +3128,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -3321,7 +3323,6 @@
    "sash",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric_l",
-   "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
@@ -3385,7 +3386,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -3404,7 +3404,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -3465,7 +3464,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -3691,8 +3689,6 @@
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
-   "scabbard_dagger_dwarven",
-   "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
@@ -3789,7 +3785,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -3808,16 +3803,23 @@
    "wrap_plated"
   ],
   "f659c465e880": [
+   "axe_ebony",
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "scabbard_dagger_dwarven",
+   "scabbard_dagger_dwarven_l",
+   "short_skirt_drape",
+   "under_silver"
   ]
  },
  "breathe_bow": {
   "d6666a1ae54d": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_silver"
   ],
   "e2e189d5420a": [
    "anticlere_surcoat",
@@ -3904,7 +3906,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -4135,7 +4136,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -4249,7 +4249,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -4442,7 +4441,6 @@
    "sash",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric_l",
-   "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
@@ -4529,7 +4527,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
-   "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
@@ -4584,7 +4581,6 @@
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
-   "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
    "slung_shield_round_steel",
@@ -4628,7 +4624,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -4637,9 +4632,14 @@
    "wrap_plated"
   ],
   "d374dc3b2496": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "scabbard_dagger_dwarven_l",
+   "sheath_staff_daedric",
+   "short_skirt_drape",
+   "slung_shield_round_orcish",
+   "under_silver"
   ]
  },
  "charm": {
@@ -4690,9 +4690,14 @@
  },
  "chop": {
   "22c3e1a03739": [
+   "axe_ebony",
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "scabbard_dagger_dwarven",
+   "scabbard_dagger_dwarven_l",
+   "short_skirt_drape",
+   "under_silver"
   ],
   "9bffab3d669e": [
    "anticlere_surcoat",
@@ -4703,7 +4708,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -4764,7 +4768,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -4990,8 +4993,6 @@
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
-   "scabbard_dagger_dwarven",
-   "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
@@ -5088,7 +5089,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -5109,9 +5109,14 @@
  },
  "climb": {
   "7853f773f540": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "scabbard_dagger_dwarven_l",
+   "sheath_staff_daedric",
+   "short_skirt_drape",
+   "slung_shield_round_orcish",
+   "under_silver"
   ],
   "7f7faf5aac49": [
    "anticlere_surcoat",
@@ -5172,7 +5177,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -5365,7 +5369,6 @@
    "sash",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric_l",
-   "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
@@ -5452,7 +5455,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
-   "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
@@ -5507,7 +5509,6 @@
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
-   "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
    "slung_shield_round_steel",
@@ -5549,7 +5550,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -5571,7 +5571,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -5632,7 +5631,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -5811,7 +5809,6 @@
    "mace_adamantium",
    "mace_adamantium_l",
    "mace_daedric",
-   "mace_daedric_l",
    "mace_dwarven",
    "mace_dwarven_l",
    "mace_ebony",
@@ -5877,8 +5874,6 @@
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
-   "scabbard_dagger_dwarven",
-   "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
@@ -5974,7 +5969,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
-   "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
@@ -6029,7 +6023,6 @@
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
-   "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
    "slung_shield_round_steel",
@@ -6107,7 +6100,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -6126,9 +6118,17 @@
    "wrap_plated"
   ],
   "9c9cd1cb3fa1": [
+   "axe_ebony",
+   "cuirass_knights",
    "formal_tunic_drape",
+   "mace_daedric_l",
    "priest_robes",
-   "short_skirt_drape"
+   "scabbard_dagger_dwarven",
+   "scabbard_dagger_dwarven_l",
+   "sheath_staff_daedric",
+   "short_skirt_drape",
+   "slung_shield_round_orcish",
+   "under_silver"
   ]
  },
  "crouch_walk": {
@@ -6141,7 +6141,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -6202,7 +6201,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -6381,7 +6379,6 @@
    "mace_adamantium",
    "mace_adamantium_l",
    "mace_daedric",
-   "mace_daedric_l",
    "mace_dwarven",
    "mace_dwarven_l",
    "mace_ebony",
@@ -6447,8 +6444,6 @@
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
-   "scabbard_dagger_dwarven",
-   "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
@@ -6544,7 +6539,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
-   "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
@@ -6599,7 +6593,6 @@
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
-   "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
    "slung_shield_round_steel",
@@ -6677,7 +6670,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -6696,9 +6688,17 @@
    "wrap_plated"
   ],
   "fcdcfc6301cf": [
+   "axe_ebony",
+   "cuirass_knights",
    "formal_tunic_drape",
+   "mace_daedric_l",
    "priest_robes",
-   "short_skirt_drape"
+   "scabbard_dagger_dwarven",
+   "scabbard_dagger_dwarven_l",
+   "sheath_staff_daedric",
+   "short_skirt_drape",
+   "slung_shield_round_orcish",
+   "under_silver"
   ]
  },
  "dance": {
@@ -6747,9 +6747,17 @@
  },
  "death": {
   "ae38a231f726": [
+   "axe_ebony",
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "scabbard_dagger_dwarven",
+   "scabbard_dagger_dwarven_l",
+   "sheath_staff_daedric",
+   "shield_round_mithril",
+   "short_skirt_drape",
+   "slung_shield_round_orcish",
+   "under_silver"
   ],
   "d23254f981fe": [
    "anticlere_surcoat",
@@ -6760,7 +6768,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -6847,7 +6854,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -7074,8 +7080,6 @@
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
-   "scabbard_dagger_dwarven",
-   "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
@@ -7172,7 +7176,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
-   "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
@@ -7213,7 +7216,6 @@
    "shield_round_ebony",
    "shield_round_elven",
    "shield_round_iron",
-   "shield_round_mithril",
    "shield_round_orcish",
    "shield_round_plain",
    "shield_round_silver",
@@ -7271,7 +7273,6 @@
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
-   "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
    "slung_shield_round_steel",
@@ -7338,7 +7339,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -7412,7 +7412,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -7499,7 +7498,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -7726,8 +7724,6 @@
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
-   "scabbard_dagger_dwarven",
-   "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
@@ -7824,7 +7820,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
-   "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
@@ -7865,7 +7860,6 @@
    "shield_round_ebony",
    "shield_round_elven",
    "shield_round_iron",
-   "shield_round_mithril",
    "shield_round_orcish",
    "shield_round_plain",
    "shield_round_silver",
@@ -7923,7 +7917,6 @@
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
-   "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
    "slung_shield_round_steel",
@@ -7990,7 +7983,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -8009,9 +8001,17 @@
    "wrap_plated"
   ],
   "b5cf31265077": [
+   "axe_ebony",
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "scabbard_dagger_dwarven",
+   "scabbard_dagger_dwarven_l",
+   "sheath_staff_daedric",
+   "shield_round_mithril",
+   "short_skirt_drape",
+   "slung_shield_round_orcish",
+   "under_silver"
   ]
  },
  "gesture": {
@@ -8118,7 +8118,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -8330,7 +8329,6 @@
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_daedric",
-   "scabbard_dagger_dwarven",
    "scabbard_dagger_ebony",
    "scabbard_dagger_elven",
    "scabbard_dagger_iron",
@@ -8368,7 +8366,6 @@
    "shield_round_ebony",
    "shield_round_elven",
    "shield_round_iron",
-   "shield_round_mithril",
    "shield_round_orcish",
    "shield_round_plain",
    "shield_round_silver",
@@ -8437,7 +8434,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -8446,9 +8442,13 @@
    "wrap_plated"
   ],
   "48698fee878d": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "scabbard_dagger_dwarven",
+   "shield_round_mithril",
+   "short_skirt_drape",
+   "under_silver"
   ]
  },
  "gunready": {
@@ -8511,7 +8511,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -8743,7 +8742,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -8752,16 +8750,20 @@
    "wrap_plated"
   ],
   "73fe240fde53": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_silver"
   ]
  },
  "gunreload": {
   "7f7c811c7bc3": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_silver"
   ],
   "d7d804a18aaa": [
    "anticlere_surcoat",
@@ -8822,7 +8824,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -9054,7 +9055,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -9065,9 +9065,13 @@
  },
  "gunrun": {
   "7cbaf511a6cb": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "sheath_staff_daedric",
+   "short_skirt_drape",
+   "slung_shield_round_orcish",
+   "under_silver"
   ],
   "dae74c99e4c9": [
    "anticlere_surcoat",
@@ -9128,7 +9132,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -9384,7 +9387,6 @@
    "sheath_pistolet",
    "sheath_pistolet_gilded",
    "sheath_staff_adamantium",
-   "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
@@ -9438,7 +9440,6 @@
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
-   "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
    "slung_shield_round_steel",
@@ -9482,7 +9483,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -9493,9 +9493,11 @@
  },
  "gunshot": {
   "07c57a8cc3cd": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_silver"
   ],
   "b4bc1bf069fc": [
    "anticlere_surcoat",
@@ -9556,7 +9558,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -9788,7 +9789,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -9799,9 +9799,11 @@
  },
  "gunwalk": {
   "590a085e4006": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_silver"
   ],
   "7730b84702aa": [
    "anticlere_surcoat",
@@ -9862,7 +9864,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -10094,7 +10095,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -10105,9 +10105,14 @@
  },
  "hang": {
   "8c1599982389": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "scabbard_dagger_dwarven_l",
+   "sheath_staff_daedric",
+   "short_skirt_drape",
+   "slung_shield_round_orcish",
+   "under_silver"
   ],
   "965fdb90a374": [
    "anticlere_surcoat",
@@ -10168,7 +10173,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -10361,7 +10365,6 @@
    "sash",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric_l",
-   "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
@@ -10448,7 +10451,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
-   "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
@@ -10503,7 +10505,6 @@
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
-   "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
    "slung_shield_round_steel",
@@ -10545,7 +10546,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -10659,7 +10659,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -11029,7 +11028,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -11038,9 +11036,11 @@
    "wrap_plated"
   ],
   "c7f0f8e07691": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_silver"
   ]
  },
  "horseidle": {
@@ -11103,7 +11103,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -11473,7 +11472,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -11482,16 +11480,20 @@
    "wrap_plated"
   ],
   "4fbcaae78a7c": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_silver"
   ]
  },
  "horsewalk": {
   "70b676917710": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_silver"
   ],
   "a1f4af4ebaba": [
    "anticlere_surcoat",
@@ -11552,7 +11554,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -11922,7 +11923,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -11933,9 +11933,11 @@
  },
  "hurt": {
   "d70800b47753": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_silver"
   ],
   "dbe018189fec": [
    "anticlere_surcoat",
@@ -12007,7 +12009,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -12444,7 +12445,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -12549,7 +12549,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -12856,7 +12855,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -12865,9 +12863,11 @@
    "wrap_plated"
   ],
   "4fd438e367f5": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_silver"
   ]
  },
  "hurt_staff": {
@@ -12930,7 +12930,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -13171,7 +13170,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -13180,9 +13178,11 @@
    "wrap_plated"
   ],
   "ecf0ee16e9ab": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_silver"
   ]
  },
  "idle": {
@@ -13256,7 +13256,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -13688,7 +13687,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -13707,9 +13705,11 @@
    "wrap_plated"
   ],
   "a218c694ec9c": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_silver"
   ]
  },
  "idle_bow": {
@@ -13798,7 +13798,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -14105,7 +14104,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -14114,16 +14112,20 @@
    "wrap_plated"
   ],
   "6f3eb095c020": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_silver"
   ]
  },
  "idle_staff": {
   "2414b0cc63ad": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_silver"
   ],
   "977d439dfd97": [
    "anticlere_surcoat",
@@ -14184,7 +14186,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -14425,7 +14426,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -14481,9 +14481,11 @@
  },
  "jump": {
   "30c6916ff8c9": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_silver"
   ],
   "c4804f800aa5": [
    "anticlere_surcoat",
@@ -14555,7 +14557,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -15030,7 +15031,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -15143,9 +15143,11 @@
  },
  "mantle": {
   "550cfaf8ba65": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_silver"
   ],
   "a803ad28321b": [
    "anticlere_surcoat",
@@ -15206,7 +15208,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -15583,7 +15584,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -15594,9 +15594,11 @@
  },
  "march": {
   "85f67ae39cb3": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_silver"
   ],
   "e1e8732c8dda": [
    "anticlere_surcoat",
@@ -15657,7 +15659,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -15976,7 +15977,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -16056,7 +16056,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -16380,7 +16379,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -16399,9 +16397,11 @@
    "wrap_plated"
   ],
   "d76b7acb77d0": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_silver"
   ]
  },
  "parry_bow": {
@@ -16490,7 +16490,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -16721,7 +16720,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -16730,16 +16728,20 @@
    "wrap_plated"
   ],
   "4a8723633048": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_silver"
   ]
  },
  "pistolready": {
   "1aeb5b199b81": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_silver"
   ],
   "620a57d3ed74": [
    "anticlere_surcoat",
@@ -16800,7 +16802,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -17108,7 +17109,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -17177,7 +17177,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -17485,7 +17484,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -17494,16 +17492,20 @@
    "wrap_plated"
   ],
   "fe5ddaddaca8": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_silver"
   ]
  },
  "pistolrun": {
   "bb446894e200": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_silver"
   ],
   "c8cb06555b83": [
    "anticlere_surcoat",
@@ -17564,7 +17566,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -17944,7 +17945,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -17955,9 +17955,11 @@
  },
  "pistolshot": {
   "05e53c1fd1c9": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_silver"
   ],
   "6fc7b2d3b303": [
    "anticlere_surcoat",
@@ -18018,7 +18020,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -18326,7 +18327,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -18395,7 +18395,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -18703,7 +18702,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -18712,16 +18710,20 @@
    "wrap_plated"
   ],
   "bf0647f3b1d7": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_silver"
   ]
  },
  "play_flute": {
   "72e8db036753": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_silver"
   ],
   "d00923ffaee3": [
    "anticlere_surcoat",
@@ -18782,7 +18784,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -19013,7 +19014,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -19024,9 +19024,11 @@
  },
  "play_lute": {
   "24e817ffc740": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_silver"
   ],
   "4d8a17a2fee4": [
    "anticlere_surcoat",
@@ -19087,7 +19089,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -19318,7 +19319,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -19387,7 +19387,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -19618,7 +19617,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -19627,9 +19625,11 @@
    "wrap_plated"
   ],
   "bb5e40e65380": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_silver"
   ]
  },
  "play_tambourine": {
@@ -19692,7 +19692,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -19923,7 +19922,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -19932,9 +19930,11 @@
    "wrap_plated"
   ],
   "f651f34257c8": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_silver"
   ]
  },
  "pray": {
@@ -20052,7 +20052,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -20571,7 +20570,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -20590,9 +20588,11 @@
    "wrap_plated"
   ],
   "b804342195f0": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_silver"
   ]
  },
  "serve": {
@@ -20658,7 +20658,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -21035,7 +21034,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -21044,9 +21042,11 @@
    "wrap_plated"
   ],
   "f7d58f0aff03": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_silver"
   ]
  },
  "sit": {
@@ -21057,9 +21057,11 @@
  },
  "slash": {
   "33462e2b6e62": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_silver"
   ],
   "ce6e7024c6a1": [
    "anticlere_surcoat",
@@ -21120,7 +21122,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -21439,7 +21440,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -21565,7 +21565,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -22012,7 +22011,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -22031,9 +22029,11 @@
    "wrap_plated"
   ],
   "a3b92f7534b9": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_silver"
   ]
  },
  "sweep": {
@@ -22083,9 +22083,11 @@
  },
  "swing2h": {
   "b9a8a6eb15aa": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_silver"
   ],
   "c0f7abf9d6f9": [
    "anticlere_surcoat",
@@ -22157,7 +22159,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -22481,7 +22482,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -22571,7 +22571,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -22901,7 +22900,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -22920,9 +22918,11 @@
    "wrap_plated"
   ],
   "c8137b46c1c6": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_silver"
   ]
  },
  "twinguard": {
@@ -22985,7 +22985,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -23316,7 +23315,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -23325,16 +23323,20 @@
    "wrap_plated"
   ],
   "df0773cc99f5": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_silver"
   ]
  },
  "twinmarch": {
   "0b7797388405": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_silver"
   ],
   "44a40a4d1720": [
    "anticlere_surcoat",
@@ -23395,7 +23397,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -23726,7 +23727,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -23795,7 +23795,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -24126,7 +24125,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -24135,16 +24133,20 @@
    "wrap_plated"
   ],
   "ea21ae12d7ba": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_silver"
   ]
  },
  "vault": {
   "91eb88113a05": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_silver"
   ],
   "b5d1f95a1dd8": [
    "anticlere_surcoat",
@@ -24205,7 +24207,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -24582,7 +24583,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -24662,7 +24662,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -25094,7 +25093,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -25113,9 +25111,11 @@
    "wrap_plated"
   ],
   "f0aaa5871baf": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_silver"
   ]
  },
  "walk_bow": {
@@ -25204,7 +25204,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -25511,7 +25510,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -25520,16 +25518,20 @@
    "wrap_plated"
   ],
   "e61815c64dc6": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_silver"
   ]
  },
  "walk_staff": {
   "6474815df1d7": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_silver"
   ],
   "eb540caaaabf": [
    "anticlere_surcoat",
@@ -25590,7 +25592,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -25831,7 +25832,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -25911,7 +25911,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -26235,7 +26234,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -26254,16 +26252,20 @@
    "wrap_plated"
   ],
   "cc97d6d9a937": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_silver"
   ]
  },
  "warcry_bow": {
   "37e1f3f5a870": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_silver"
   ],
   "e03bfbaabf09": [
    "anticlere_surcoat",
@@ -26350,7 +26352,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -26581,7 +26582,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -26656,7 +26656,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -27008,7 +27007,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -27017,9 +27015,11 @@
    "wrap_plated"
   ],
   "f8e80bbf79ef": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_silver"
   ]
  }
 }
