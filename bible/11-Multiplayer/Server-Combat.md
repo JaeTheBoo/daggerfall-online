@@ -692,8 +692,10 @@ and its next report is held to that half (`_rise`). A count a Resurrect raised r
 inside that wait. A report that does not say it leaves the count dead.
 
 **Why it may rise.** The rise's log line ends with the reason the server knows (`riseWord`): `raised`, `the
-starting dungeon`, `in the open`, or `no Resurrect heard` (`RISE_UNHEARD`). The starting dungeon is known by its
-map's id on the room's level (`START_MAP_ID`), since a room's foes are keyed by their location. A death records
+starting dungeon`, `in the open`, or `no Resurrect heard` (`RISE_UNHEARD`). The starting dungeon is Privateer's
+Hold, known by its map's id on the room's level (`isPrivateersHold`), since a room's foes are keyed by their
+location. The page reads the same rule online (`systems/startDungeon.js` `risesInStartDungeon`): a start cell a
+player's settings move changes only the offline start, and an online death elsewhere leaves by the door. A death records
 where the count fell (`fellAt`). A Resurrect's cast says so (`rz` on the `cast` frame, sent by
 `gsMagicHost.js` `raise` once the party heard the call), and each dead count that fell within `VIT_RAISE_M` of
 the caster is raised for `VIT_RAISE_MS` (`raised`), whatever comes of the cast itself. A seat out of the fight

@@ -28,5 +28,10 @@ export const isStartDungeon = (loc) => isStartCell(pixelOf(loc));
  *  the classic start and PH1 but never which dungeon is the Hold. */
 export const isPrivateersHold = (loc) => (loc?.mapTableData?.mapId ?? 0) >>> 0 === PRIVATEERS_HOLD_MAP_ID;
 
+/** Where a death rises in place: online the Hold itself by its map id, as the game server reads it
+ *  (game-server/src/seatVitals.js riseWord), so a start cell moved in a player's settings never puts an online rise
+ *  where the server refuses it; offline the classic start's cell, as the classic start reads it. */
+export const risesInStartDungeon = (loc, online) => (online ? isPrivateersHold(loc) : isStartDungeon(loc));
+
 /** HOLD-ONCE: the word at a way back into the Hold, refused online. */
 export const HOLD_ONCE_TEXT = "You cannot go back into Privateer's Hold.";

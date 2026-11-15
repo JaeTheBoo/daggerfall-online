@@ -25,6 +25,8 @@ import { ALLY_RANGE_REACH } from '../../src/systems/allyCast.js';
 import { take } from './bucket.js';
 import { guardBookOf, guardState, struck, allow, shieldRaised, wardRaised } from './seatGuards.js';
 import { tellDeath } from './seatEvents.js';
+import { isPrivateersHold } from '../../src/systems/startDungeon.js';
+import { PRIVATEERS_HOLD_MAP_ID } from '../../src/world/dungeon/dungeonTextures.js';
 import { takeVitals } from './vitalsCarry.js';
 import { poolBookOf, roundGift, shareOf, crossHeal, poolMaxOf, itemUsesHeld, itemGift } from './poolCount.js';
 import { poolRooms, exertion, stepDue } from './poolDue.js';
@@ -47,8 +49,10 @@ export const VIT_RAISE_M = 10;
 /** A raised count's rise names the Resurrect for this long after it was cast. */
 export const VIT_RAISE_MS = 15_000;
 /** The starting dungeon by its map's id, where a death's respawn is in the dungeon itself. A room's foes are
- *  keyed by their location, never by the room's own name, so the place is read off the room's level. */
-export const START_MAP_ID = 187853213;
+ *  keyed by their location, never by the room's own name, so the place is read off the room's level. It is the
+ *  page's own rule online (systems/startDungeon.js isPrivateersHold): a start cell a player's settings move is
+ *  the offline start's alone, so the two never disagree about where a rise in place stands. */
+export const START_MAP_ID = PRIVATEERS_HOLD_MAP_ID;
 /** GS_RISE: `log` lets every rise stand and says its reason; `refuse` keeps a count dead whose rise has none (_unheard). */
 export const RISE_MODES = Object.freeze(['log', 'refuse']);
 /** The reason of a rise nothing the server knows explains (riseWord). */
@@ -515,7 +519,7 @@ export class RoomVitals {
    */
   riseWord(L, nowMs) {
     if (nowMs - (L.raisedMs ?? -Infinity) <= VIT_RAISE_MS) return 'raised';
-    if (this.room.level?.location?.mapTableData?.mapId === START_MAP_ID) return 'the starting dungeon';
+    if (isPrivateersHold(this.room.level?.location)) return 'the starting dungeon';
     return this.room.led ? 'in the open' : RISE_UNHEARD;
   }
 

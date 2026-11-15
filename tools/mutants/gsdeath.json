@@ -65,7 +65,7 @@
   {
     "name": "GSDEATH-every-dungeon-the-starting-one",
     "file": "game-server/src/seatVitals.js",
-    "old": "    if (this.room.level?.location?.mapTableData?.mapId === START_MAP_ID) return 'the starting dungeon';\n",
+    "old": "    if (isPrivateersHold(this.room.level?.location)) return 'the starting dungeon';\n",
     "new": "    if (this.room.level?.location?.mapTableData?.mapId != null) return 'the starting dungeon';\n",
     "tests": [
       "test/server/gameserver_rise.test.js"
@@ -74,7 +74,7 @@
   {
     "name": "GSDEATH-the-starting-dungeon-by-its-rooms-name",
     "file": "game-server/src/seatVitals.js",
-    "old": "    if (this.room.level?.location?.mapTableData?.mapId === START_MAP_ID) return 'the starting dungeon';\n",
+    "old": "    if (isPrivateersHold(this.room.level?.location)) return 'the starting dungeon';\n",
     "new": "    if (/^dungeon:m187853213/.test(String(this.room.key ?? ''))) return 'the starting dungeon';\n",
     "tests": [
       "test/server/gameserver_rise.test.js"

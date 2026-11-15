@@ -299,7 +299,7 @@ import { expandGuildRows } from '../systems/guild/guildServiceActions.js';   // 
 import { hallAccessAnytime } from '../systems/guild/guildServices.js';
 import { resolveVariantGuild } from '../systems/guild/guildVariants.js';
 import { getBool, getInt } from '../systems/settings/settings.js';   // R1: InstantRepairs / AllowMagicRepairs go LIVE
-import { isStartDungeon, isPrivateersHold, HOLD_ONCE_TEXT } from '../systems/startDungeon.js';   // PH1: Privateer's Hold - the classic start's own cell; HOLD-ONCE: the Hold itself, by its map id
+import { isStartDungeon, isPrivateersHold, risesInStartDungeon, HOLD_ONCE_TEXT } from '../systems/startDungeon.js';   // PH1: Privateer's Hold - the classic start's own cell; HOLD-ONCE: the Hold itself, by its map id
 import { reviveForPlay } from '../systems/deathRespawn.js';   // PH1: the in-place respawn's own heal, the SAME fraction world.js's own online respawn uses
 import { reducedRepairCost } from '../systems/guild/guildServices.js';   // R1: FightersGuild.ReducedRepairCost finds its caller
 import {
@@ -9577,7 +9577,7 @@ export function createWorldModes(host) {
           // fell through to host.onlineRespawn.
           legacyWillRise: () => host.legacyWillRise?.() ?? false,   // BAL4: the dungeon's death screen asks it - an offline rise states its loss
           onlineRespawn: () => {
-            const isPrivateersHold = isStartDungeon(dfLocation);
+            const isPrivateersHold = risesInStartDungeon(dfLocation, host.dungeonOnline?.() ?? false);
             // AUDIT LEGACY B5: an offline death Project Legacy will raise is a respawn too - here, at the start marker,
             // never a city or temple a fresh character has not walked to (D-ONLINE2's own reason)
             const legacyRise = host.legacyWillRise?.() ?? false;

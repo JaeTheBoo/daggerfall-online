@@ -49,6 +49,18 @@ test('HOLD-SHARED: the tutorial dungeon is still the location on the classic sta
   assert.deepEqual(['isTutorialHold', 'SHIPPED_START_CELL'].filter((n) => n in startDungeon), [], 'HOLD-SOLO\'s isTutorialHold and SHIPPED_START_CELL gone');
 });
 
+test('HOLD-SHARED: an online death rises in place in the Hold alone, by its map id as the game server reads it; offline the configured start cell still moves it', () => {
+  assert.equal(startDungeon.risesInStartDungeon(locationAt(109, 158), true), true);
+  assert.equal(startDungeon.risesInStartDungeon(locationAt(109, 158), false), true);
+  const elsewhere = locationAt(200, 158, { name: 'Castle Necromoghan', mapId: 12345 });
+  try {
+    setValue('Startup', 'StartCellX', '200');
+    assert.equal(startDungeon.risesInStartDungeon(elsewhere, true), false, 'online a moved start cell puts no rise where the server refuses it');
+    assert.equal(startDungeon.risesInStartDungeon(locationAt(109, 158), true), true, 'and the Hold is still the Hold');
+    assert.equal(startDungeon.risesInStartDungeon(elsewhere, false), true, 'offline the start moves with the setting');
+  } finally { setValue('Startup', 'StartCellX', '109'); }
+});
+
 // worldModes.js's roomIdentity, executed from its source
 const WM = read('src/scenes/worldModes.js');
 const props = new Map();
@@ -89,7 +101,7 @@ test('HOLD-SHARED: Privateer\'s Hold\'s room identity is every dungeon\'s, and t
 });
 
 test('HOLD-SHARED: worldModes\' online death in the Hold (PH1) asks the one helper - one reading of the tutorial dungeon in the mode machine', () => {
-  assert.match(WM, /const isPrivateersHold = isStartDungeon\(dfLocation\);/);
+  assert.match(WM, /const isPrivateersHold = risesInStartDungeon\(dfLocation, host\.dungeonOnline\?\.\(\) \?\? false\);/);
   assert.doesNotMatch(WM, /getInt\('Startup', 'StartCell[XY]'\)/, 'no second reading of the start cell in the mode machine');
 });
 
