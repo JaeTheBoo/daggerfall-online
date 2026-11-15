@@ -1151,6 +1151,7 @@
  },
  "block": {
   "4bc4bf9eb9a9": [
+   "shield_kite_ebony",
    "wrap_drape"
   ],
   "c65eb128e9c3": [
@@ -1450,7 +1451,6 @@
    "shield_kite_adamantium",
    "shield_kite_daedric",
    "shield_kite_dwarven",
-   "shield_kite_ebony",
    "shield_kite_elven",
    "shield_kite_iron",
    "shield_kite_mithril",
@@ -6747,6 +6747,7 @@
  },
  "death": {
   "ae38a231f726": [
+   "shield_kite_ebony",
    "wrap_drape"
   ],
   "d23254f981fe": [
@@ -7199,7 +7200,6 @@
    "shield_kite_adamantium",
    "shield_kite_daedric",
    "shield_kite_dwarven",
-   "shield_kite_ebony",
    "shield_kite_elven",
    "shield_kite_iron",
    "shield_kite_mithril",
@@ -7853,7 +7853,6 @@
    "shield_kite_adamantium",
    "shield_kite_daedric",
    "shield_kite_dwarven",
-   "shield_kite_ebony",
    "shield_kite_elven",
    "shield_kite_iron",
    "shield_kite_mithril",
@@ -8011,6 +8010,7 @@
    "wrap_plated"
   ],
   "b5cf31265077": [
+   "shield_kite_ebony",
    "wrap_drape"
   ]
  },
@@ -8356,7 +8356,6 @@
    "shield_kite_adamantium",
    "shield_kite_daedric",
    "shield_kite_dwarven",
-   "shield_kite_ebony",
    "shield_kite_elven",
    "shield_kite_iron",
    "shield_kite_mithril",
@@ -8448,6 +8447,7 @@
    "wrap_plated"
   ],
   "48698fee878d": [
+   "shield_kite_ebony",
    "wrap_drape"
   ]
  },
@@ -15594,6 +15594,7 @@
  },
  "march": {
   "85f67ae39cb3": [
+   "shield_kite_ebony",
    "wrap_drape"
   ],
   "e1e8732c8dda": [
@@ -15893,7 +15894,6 @@
    "shield_kite_adamantium",
    "shield_kite_daedric",
    "shield_kite_dwarven",
-   "shield_kite_ebony",
    "shield_kite_elven",
    "shield_kite_iron",
    "shield_kite_mithril",
@@ -20423,7 +20423,6 @@
    "shield_kite_adamantium",
    "shield_kite_daedric",
    "shield_kite_dwarven",
-   "shield_kite_ebony",
    "shield_kite_elven",
    "shield_kite_iron",
    "shield_kite_mithril",
@@ -20592,6 +20591,7 @@
    "wrap_plated"
   ],
   "b804342195f0": [
+   "shield_kite_ebony",
    "wrap_drape"
   ]
  },
@@ -21057,6 +21057,7 @@
  },
  "slash": {
   "33462e2b6e62": [
+   "shield_kite_ebony",
    "wrap_drape"
   ],
   "ce6e7024c6a1": [
@@ -21356,7 +21357,6 @@
    "shield_kite_adamantium",
    "shield_kite_daedric",
    "shield_kite_dwarven",
-   "shield_kite_ebony",
    "shield_kite_elven",
    "shield_kite_iron",
    "shield_kite_mithril",
