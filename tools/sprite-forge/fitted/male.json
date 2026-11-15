@@ -2684,7 +2684,8 @@
   "09ac727a4bf1": [
    "armbands",
    "formal_cloak_plated_skirted",
-   "pauldrons_ebony"
+   "pauldrons_ebony",
+   "under_mithril"
   ],
   "ef9403cf45c8": [
    "anticlere_surcoat",
@@ -2996,7 +2997,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -3223,7 +3223,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -3320,7 +3319,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -3333,13 +3331,17 @@
   ],
   "885aa121e547": [
    "armbands",
-   "formal_cloak_plated_skirted"
+   "formal_cloak_plated_skirted",
+   "pauldrons_ebony",
+   "under_mithril"
   ]
  },
  "breathe": {
   "4ca54fa9870f": [
    "armbands",
    "formal_cloak_plated_skirted",
+   "pauldrons_ebony",
+   "under_mithril",
    "warhammer_silver"
   ],
   "b3e62325d2dc": [
@@ -3597,7 +3599,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -3728,7 +3729,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -3990,7 +3990,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -4058,7 +4057,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -4071,7 +4069,9 @@
   ],
   "8489418765b8": [
    "armbands",
-   "formal_cloak_plated_skirted"
+   "formal_cloak_plated_skirted",
+   "pauldrons_ebony",
+   "under_mithril"
   ]
  },
  "carry": {
@@ -4119,8 +4119,10 @@
   "29446f8315d4": [
    "armbands",
    "formal_cloak_plated_skirted",
+   "pauldrons_ebony",
    "sheath_staff_ebony",
-   "slung_shield_tower_plain"
+   "slung_shield_tower_plain",
+   "under_mithril"
   ],
   "3a14bdcde2af": [
    "anticlere_surcoat",
@@ -4336,7 +4338,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -4550,7 +4551,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -4860,7 +4860,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -4991,7 +4990,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -5014,6 +5012,8 @@
   "c12ecafe74cc": [
    "armbands",
    "formal_cloak_plated_skirted",
+   "pauldrons_ebony",
+   "under_mithril",
    "warhammer_silver"
   ]
  },
@@ -5232,7 +5232,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -5444,7 +5443,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -5458,8 +5456,10 @@
   "d11249bc916c": [
    "armbands",
    "formal_cloak_plated_skirted",
+   "pauldrons_ebony",
    "sheath_staff_ebony",
-   "slung_shield_tower_plain"
+   "slung_shield_tower_plain",
+   "under_mithril"
   ]
  },
  "crouch": {
@@ -5740,7 +5740,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -6000,7 +5999,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -6024,8 +6022,10 @@
    "armbands",
    "dagger_steel_l",
    "formal_cloak_plated_skirted",
+   "pauldrons_ebony",
    "sheath_staff_ebony",
    "slung_shield_tower_plain",
+   "under_mithril",
    "warhammer_silver"
   ]
  },
@@ -6034,8 +6034,10 @@
    "armbands",
    "dagger_steel_l",
    "formal_cloak_plated_skirted",
+   "pauldrons_ebony",
    "sheath_staff_ebony",
    "slung_shield_tower_plain",
+   "under_mithril",
    "warhammer_silver"
   ],
   "dc5e78406fe3": [
@@ -6312,7 +6314,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -6572,7 +6573,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -6915,7 +6915,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -7211,7 +7210,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -7234,8 +7232,10 @@
   "cf86871f0b4a": [
    "armbands",
    "formal_cloak_plated_skirted",
+   "pauldrons_ebony",
    "sheath_staff_ebony",
    "slung_shield_tower_plain",
+   "under_mithril",
    "warhammer_silver"
   ]
  },
@@ -7284,8 +7284,10 @@
   "9ef7a7f312f0": [
    "armbands",
    "formal_cloak_plated_skirted",
+   "pauldrons_ebony",
    "sheath_staff_ebony",
    "slung_shield_tower_plain",
+   "under_mithril",
    "warhammer_silver"
   ],
   "a805fe4435e4": [
@@ -7569,7 +7571,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -7865,7 +7866,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -8161,7 +8161,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -8297,7 +8296,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -8310,13 +8308,17 @@
   ],
   "af84c8638649": [
    "armbands",
-   "formal_cloak_plated_skirted"
+   "formal_cloak_plated_skirted",
+   "pauldrons_ebony",
+   "under_mithril"
   ]
  },
  "gunready": {
   "21f1433630e6": [
    "armbands",
-   "formal_cloak_plated_skirted"
+   "formal_cloak_plated_skirted",
+   "pauldrons_ebony",
+   "under_mithril"
   ],
   "515a39e48d95": [
    "anticlere_surcoat",
@@ -8532,7 +8534,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -8601,7 +8602,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -8616,7 +8616,9 @@
  "gunreload": {
   "20c6b6b4d6f8": [
    "armbands",
-   "formal_cloak_plated_skirted"
+   "formal_cloak_plated_skirted",
+   "pauldrons_ebony",
+   "under_mithril"
   ],
   "6c15aa280ea9": [
    "anticlere_surcoat",
@@ -8832,7 +8834,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -8901,7 +8902,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -9128,7 +9128,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -9317,7 +9316,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -9331,8 +9329,10 @@
   "f60ba0107871": [
    "armbands",
    "formal_cloak_plated_skirted",
+   "pauldrons_ebony",
    "sheath_staff_ebony",
-   "slung_shield_tower_plain"
+   "slung_shield_tower_plain",
+   "under_mithril"
   ]
  },
  "gunshot": {
@@ -9550,7 +9550,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -9619,7 +9618,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -9632,7 +9630,9 @@
   ],
   "72d1b26b5cd3": [
    "armbands",
-   "formal_cloak_plated_skirted"
+   "formal_cloak_plated_skirted",
+   "pauldrons_ebony",
+   "under_mithril"
   ]
  },
  "gunwalk": {
@@ -9850,7 +9850,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -9919,7 +9918,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -9932,15 +9930,19 @@
   ],
   "582e054ad6dc": [
    "armbands",
-   "formal_cloak_plated_skirted"
+   "formal_cloak_plated_skirted",
+   "pauldrons_ebony",
+   "under_mithril"
   ]
  },
  "hang": {
   "0a596047685f": [
    "armbands",
    "formal_cloak_plated_skirted",
+   "pauldrons_ebony",
    "sheath_staff_ebony",
-   "slung_shield_tower_plain"
+   "slung_shield_tower_plain",
+   "under_mithril"
   ],
   "e9e9b4cd5faa": [
    "anticlere_surcoat",
@@ -10156,7 +10158,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -10368,7 +10369,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -10425,8 +10425,10 @@
   "312691a9d61e": [
    "armbands",
    "formal_cloak_plated_skirted",
+   "pauldrons_ebony",
    "sheath_staff_ebony",
-   "slung_shield_tower_plain"
+   "slung_shield_tower_plain",
+   "under_mithril"
   ],
   "634ab4339d1b": [
    "anticlere_surcoat",
@@ -10647,7 +10649,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -10847,7 +10848,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -11079,7 +11079,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -11279,7 +11278,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -11293,8 +11291,10 @@
   "203178d76e23": [
    "armbands",
    "formal_cloak_plated_skirted",
+   "pauldrons_ebony",
    "sheath_staff_ebony",
-   "slung_shield_tower_plain"
+   "slung_shield_tower_plain",
+   "under_mithril"
   ]
  },
  "horsewalk": {
@@ -11517,7 +11517,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -11717,7 +11716,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -11731,16 +11729,20 @@
   "ab1365579849": [
    "armbands",
    "formal_cloak_plated_skirted",
+   "pauldrons_ebony",
    "sheath_staff_ebony",
-   "slung_shield_tower_plain"
+   "slung_shield_tower_plain",
+   "under_mithril"
   ]
  },
  "hurt": {
   "980b5b2ee452": [
    "armbands",
    "formal_cloak_plated_skirted",
+   "pauldrons_ebony",
    "sheath_staff_ebony",
    "slung_shield_tower_plain",
+   "under_mithril",
    "warhammer_silver"
   ],
   "9af2daff6bd5": [
@@ -11998,7 +12000,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -12240,7 +12241,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -12265,7 +12265,9 @@
   "2b3ab81cf6d4": [
    "armbands",
    "formal_cloak_plated_skirted",
-   "slung_shield_tower_plain"
+   "pauldrons_ebony",
+   "slung_shield_tower_plain",
+   "under_mithril"
   ],
   "a29acd541ab9": [
    "anticlere_surcoat",
@@ -12507,7 +12509,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -12650,7 +12651,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -12665,7 +12665,9 @@
  "hurt_staff": {
   "537db983e46c": [
    "armbands",
-   "formal_cloak_plated_skirted"
+   "formal_cloak_plated_skirted",
+   "pauldrons_ebony",
+   "under_mithril"
   ],
   "61c35fddce1a": [
    "anticlere_surcoat",
@@ -12881,7 +12883,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -12959,7 +12960,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -12975,8 +12975,10 @@
   "87e1f6bba91c": [
    "armbands",
    "formal_cloak_plated_skirted",
+   "pauldrons_ebony",
    "sheath_staff_ebony",
    "slung_shield_tower_plain",
+   "under_mithril",
    "warhammer_silver"
   ],
   "e81f46247c88": [
@@ -13234,7 +13236,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -13471,7 +13472,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -18041,6 +18041,7 @@
   "35fb4c6f8696": [
    "armbands",
    "formal_cloak_plated_skirted",
+   "pauldrons_ebony",
    "slung_shield_tower_plain"
   ],
   "6f6e6797252a": [
@@ -18257,7 +18258,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -18416,7 +18416,8 @@
  "play_flute": {
   "038105065a7c": [
    "armbands",
-   "formal_cloak_plated_skirted"
+   "formal_cloak_plated_skirted",
+   "pauldrons_ebony"
   ],
   "2ff3d22635b2": [
    "anticlere_surcoat",
@@ -18633,7 +18634,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -18928,7 +18928,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -19008,7 +19007,8 @@
   ],
   "be984b07b23c": [
    "armbands",
-   "formal_cloak_plated_skirted"
+   "formal_cloak_plated_skirted",
+   "pauldrons_ebony"
   ]
  },
  "play_recorder": {
@@ -19226,7 +19226,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -19307,7 +19306,8 @@
   ],
   "ef27fd77abbb": [
    "armbands",
-   "formal_cloak_plated_skirted"
+   "formal_cloak_plated_skirted",
+   "pauldrons_ebony"
   ]
  },
  "play_tambourine": {
@@ -19525,7 +19525,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -19606,7 +19605,8 @@
   ],
   "d6e9bcf6edb6": [
    "armbands",
-   "formal_cloak_plated_skirted"
+   "formal_cloak_plated_skirted",
+   "pauldrons_ebony"
   ]
  },
  "pray": {
@@ -19924,7 +19924,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -20252,6 +20251,7 @@
    "armbands",
    "dagger_steel_l",
    "formal_cloak_plated_skirted",
+   "pauldrons_ebony",
    "sheath_staff_ebony",
    "slung_shield_tower_plain",
    "warhammer_silver"
@@ -20264,6 +20264,7 @@
   "7b84cc294ea3": [
    "armbands",
    "formal_cloak_plated_skirted",
+   "pauldrons_ebony",
    "sheath_staff_ebony",
    "slung_shield_tower_plain"
   ],
@@ -20481,7 +20482,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -20714,7 +20714,8 @@
  "slash": {
   "0cbd10c22e0a": [
    "armbands",
-   "formal_cloak_plated_skirted"
+   "formal_cloak_plated_skirted",
+   "pauldrons_ebony"
   ],
   "4486ad844a02": [
    "anticlere_surcoat",
@@ -20950,7 +20951,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -21396,7 +21396,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -21671,6 +21670,7 @@
   "c318dd7d1e8c": [
    "armbands",
    "formal_cloak_plated_skirted",
+   "pauldrons_ebony",
    "sheath_staff_ebony",
    "slung_shield_tower_plain",
    "warhammer_silver"
@@ -21721,6 +21721,7 @@
   "89df409f8c6f": [
    "armbands",
    "formal_cloak_plated_skirted",
+   "pauldrons_ebony",
    "warhammer_silver"
   ],
   "b5b68534b7ec": [
@@ -21978,7 +21979,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -22134,6 +22134,7 @@
   "88277e6e9dec": [
    "armbands",
    "formal_cloak_plated_skirted",
+   "pauldrons_ebony",
    "warhammer_silver"
   ],
   "f78fd1d6d011": [
@@ -22391,7 +22392,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -22553,7 +22553,8 @@
   "6af05c73da28": [
    "armbands",
    "dagger_steel_l",
-   "formal_cloak_plated_skirted"
+   "formal_cloak_plated_skirted",
+   "pauldrons_ebony"
   ],
   "fe591c07ea2a": [
    "anticlere_surcoat",
@@ -22808,7 +22809,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -22952,7 +22952,8 @@
   "45ef831691d3": [
    "armbands",
    "dagger_steel_l",
-   "formal_cloak_plated_skirted"
+   "formal_cloak_plated_skirted",
+   "pauldrons_ebony"
   ],
   "cc2846b302b9": [
    "anticlere_surcoat",
@@ -23207,7 +23208,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -23351,7 +23351,8 @@
   "2b811a952727": [
    "armbands",
    "dagger_steel_l",
-   "formal_cloak_plated_skirted"
+   "formal_cloak_plated_skirted",
+   "pauldrons_ebony"
   ],
   "7e0401a6f902": [
    "anticlere_surcoat",
@@ -23606,7 +23607,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -23750,6 +23750,7 @@
   "29441398ea80": [
    "armbands",
    "formal_cloak_plated_skirted",
+   "pauldrons_ebony",
    "sheath_staff_ebony",
    "slung_shield_tower_plain"
   ],
@@ -23967,7 +23968,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -24195,6 +24195,7 @@
   "609d37c2adb9": [
    "armbands",
    "formal_cloak_plated_skirted",
+   "pauldrons_ebony",
    "sheath_staff_ebony",
    "slung_shield_tower_plain",
    "warhammer_silver"
@@ -24454,7 +24455,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -24716,6 +24716,7 @@
   "a3f4fbd6d31d": [
    "armbands",
    "formal_cloak_plated_skirted",
+   "pauldrons_ebony",
    "slung_shield_tower_plain"
   ],
   "ff0ce5f749a3": [
@@ -24958,7 +24959,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -25116,7 +25116,8 @@
  "walk_staff": {
   "3fd93f1d2e62": [
    "armbands",
-   "formal_cloak_plated_skirted"
+   "formal_cloak_plated_skirted",
+   "pauldrons_ebony"
   ],
   "63302d6fd213": [
    "anticlere_surcoat",
@@ -25332,7 +25333,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -25426,6 +25426,7 @@
   "0ab63d1e110b": [
    "armbands",
    "formal_cloak_plated_skirted",
+   "pauldrons_ebony",
    "warhammer_silver"
   ],
   "39c1917ff8dc": [
@@ -25683,7 +25684,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -26076,7 +26076,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
@@ -26157,13 +26156,15 @@
   ],
   "b763902ca1ec": [
    "armbands",
-   "formal_cloak_plated_skirted"
+   "formal_cloak_plated_skirted",
+   "pauldrons_ebony"
   ]
  },
  "xbowrun": {
   "6a030c12be43": [
    "armbands",
    "formal_cloak_plated_skirted",
+   "pauldrons_ebony",
    "sheath_staff_ebony",
    "slung_shield_tower_plain"
   ],
@@ -26387,7 +26388,6 @@
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
-   "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
