@@ -3434,7 +3434,6 @@
    "boots_silver",
    "boots_steel",
    "boots_thieves",
-   "bracers",
    "brassiere",
    "breeches",
    "casual_cloak_drape",
@@ -3637,7 +3636,6 @@
    "mace_dwarven",
    "mace_ebony",
    "mace_elven",
-   "mace_iron",
    "mace_mithril",
    "mace_orcish",
    "mace_silver",
@@ -3725,7 +3723,6 @@
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -3811,11 +3808,15 @@
    "wrap_plated"
   ],
   "f659c465e880": [
-   "evening_gown_drape"
+   "bracers",
+   "evening_gown_drape",
+   "mace_iron",
+   "sheath_sword_l"
   ]
  },
  "breathe_bow": {
   "d6666a1ae54d": [
+   "bracers",
    "evening_gown_drape"
   ],
   "e2e189d5420a": [
@@ -3865,7 +3866,6 @@
    "bow_short_orcish",
    "bow_short_silver",
    "bow_short_steel",
-   "bracers",
    "brassiere",
    "breeches",
    "casual_cloak_drape",
@@ -4219,7 +4219,6 @@
    "boots_silver",
    "boots_steel",
    "boots_thieves",
-   "bracers",
    "brassiere",
    "breeches",
    "casual_cloak_drape",
@@ -4505,12 +4504,10 @@
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
-   "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
-   "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
@@ -4542,7 +4539,6 @@
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
-   "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
@@ -4601,7 +4597,6 @@
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
-   "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "spark",
    "strapless_dress",
@@ -4617,7 +4612,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "torch_l",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -4641,7 +4635,13 @@
    "wrap_plated"
   ],
   "d374dc3b2496": [
-   "evening_gown_drape"
+   "bracers",
+   "evening_gown_drape",
+   "sheath_crossbow_steel_tower",
+   "sheath_dagger_dwarven",
+   "sheath_sword_l",
+   "slung_shield_tower_silver",
+   "torch_l"
   ]
  },
  "charm": {
@@ -4693,7 +4693,10 @@
  },
  "chop": {
   "22c3e1a03739": [
-   "evening_gown_drape"
+   "bracers",
+   "evening_gown_drape",
+   "mace_iron",
+   "sheath_sword_l"
   ],
   "9bffab3d669e": [
    "anticlere_surcoat",
@@ -4733,7 +4736,6 @@
    "boots_silver",
    "boots_steel",
    "boots_thieves",
-   "bracers",
    "brassiere",
    "breeches",
    "casual_cloak_drape",
@@ -4936,7 +4938,6 @@
    "mace_dwarven",
    "mace_ebony",
    "mace_elven",
-   "mace_iron",
    "mace_mithril",
    "mace_orcish",
    "mace_silver",
@@ -5024,7 +5025,6 @@
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -5112,7 +5112,12 @@
  },
  "climb": {
   "7853f773f540": [
-   "evening_gown_drape"
+   "bracers",
+   "evening_gown_drape",
+   "sheath_crossbow_steel_tower",
+   "sheath_dagger_dwarven",
+   "sheath_sword_l",
+   "slung_shield_tower_silver"
   ],
   "7f7faf5aac49": [
    "anticlere_surcoat",
@@ -5141,7 +5146,6 @@
    "boots_silver",
    "boots_steel",
    "boots_thieves",
-   "bracers",
    "brassiere",
    "breeches",
    "casual_cloak_drape",
@@ -5427,12 +5431,10 @@
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
-   "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
-   "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
@@ -5464,7 +5466,6 @@
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
-   "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
@@ -5523,7 +5524,6 @@
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
-   "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
    "strapless_dress_drape",
@@ -5603,7 +5603,6 @@
    "boots_silver",
    "boots_steel",
    "boots_thieves",
-   "bracers",
    "brassiere",
    "breeches",
    "casual_cloak_drape",
@@ -5821,7 +5820,6 @@
    "mace_ebony_l",
    "mace_elven",
    "mace_elven_l",
-   "mace_iron",
    "mace_iron_l",
    "mace_mithril",
    "mace_mithril_l",
@@ -5951,12 +5949,10 @@
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
-   "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
-   "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
@@ -5988,7 +5984,6 @@
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
-   "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
@@ -6047,7 +6042,6 @@
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
-   "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "staff",
    "staff_adamantium",
@@ -6097,7 +6091,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "torch_l",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -6131,7 +6124,14 @@
    "wrap_plated"
   ],
   "9c9cd1cb3fa1": [
-   "evening_gown_drape"
+   "bracers",
+   "evening_gown_drape",
+   "mace_iron",
+   "sheath_crossbow_steel_tower",
+   "sheath_dagger_dwarven",
+   "sheath_sword_l",
+   "slung_shield_tower_silver",
+   "torch_l"
   ]
  },
  "crouch_walk": {
@@ -17511,7 +17511,12 @@
  },
  "pistolrun": {
   "bb446894e200": [
-   "evening_gown_drape"
+   "bracers",
+   "evening_gown_drape",
+   "sheath_crossbow_steel_tower",
+   "sheath_dagger_dwarven",
+   "sheath_sword_l",
+   "slung_shield_tower_silver"
   ],
   "c8cb06555b83": [
    "anticlere_surcoat",
@@ -17540,7 +17545,6 @@
    "boots_silver",
    "boots_steel",
    "boots_thieves",
-   "bracers",
    "brassiere",
    "breeches",
    "casual_cloak_drape",
@@ -17829,12 +17833,10 @@
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
-   "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
-   "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
@@ -17866,7 +17868,6 @@
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
-   "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
@@ -17925,7 +17926,6 @@
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
-   "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
    "strapless_dress_drape",
@@ -17965,7 +17965,10 @@
  },
  "pistolshot": {
   "05e53c1fd1c9": [
-   "evening_gown_drape"
+   "bracers",
+   "evening_gown_drape",
+   "sheath_sword_l",
+   "slung_shield_tower_silver"
   ],
   "6fc7b2d3b303": [
    "anticlere_surcoat",
@@ -17994,7 +17997,6 @@
    "boots_silver",
    "boots_steel",
    "boots_thieves",
-   "bracers",
    "brassiere",
    "breeches",
    "casual_cloak_drape",
@@ -18250,7 +18252,6 @@
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -18307,7 +18308,6 @@
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
-   "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
    "strapless_dress_drape",
@@ -18373,7 +18373,6 @@
    "boots_silver",
    "boots_steel",
    "boots_thieves",
-   "bracers",
    "brassiere",
    "breeches",
    "casual_cloak_drape",
@@ -18629,7 +18628,6 @@
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -18686,7 +18684,6 @@
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
-   "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
    "strapless_dress_drape",
@@ -18724,11 +18721,15 @@
    "wrap_plated"
   ],
   "bf0647f3b1d7": [
-   "evening_gown_drape"
+   "bracers",
+   "evening_gown_drape",
+   "sheath_sword_l",
+   "slung_shield_tower_silver"
   ]
  },
  "play_flute": {
   "72e8db036753": [
+   "bracers",
    "evening_gown_drape"
   ],
   "d00923ffaee3": [
@@ -18758,7 +18759,6 @@
    "boots_silver",
    "boots_steel",
    "boots_thieves",
-   "bracers",
    "brassiere",
    "breeches",
    "casual_cloak_drape",
@@ -19034,6 +19034,7 @@
  },
  "play_lute": {
   "24e817ffc740": [
+   "bracers",
    "evening_gown_drape"
   ],
   "4d8a17a2fee4": [
@@ -19063,7 +19064,6 @@
    "boots_silver",
    "boots_steel",
    "boots_thieves",
-   "bracers",
    "brassiere",
    "breeches",
    "casual_cloak_drape",
@@ -19365,7 +19365,6 @@
    "boots_silver",
    "boots_steel",
    "boots_thieves",
-   "bracers",
    "brassiere",
    "breeches",
    "casual_cloak_drape",
@@ -19639,6 +19638,7 @@
    "wrap_plated"
   ],
   "bb5e40e65380": [
+   "bracers",
    "evening_gown_drape"
   ]
  },
@@ -19670,7 +19670,6 @@
    "boots_silver",
    "boots_steel",
    "boots_thieves",
-   "bracers",
    "brassiere",
    "breeches",
    "casual_cloak_drape",
@@ -19944,6 +19943,7 @@
    "wrap_plated"
   ],
   "f651f34257c8": [
+   "bracers",
    "evening_gown_drape"
   ]
  },

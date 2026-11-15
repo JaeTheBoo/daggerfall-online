@@ -113,7 +113,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -396,6 +395,7 @@
   ],
   "cb53813e096b": [
    "axe_daedric",
+   "face_thieves",
    "gauntlets_knights",
    "kimono_drape",
    "mage_loincloth_plated",
@@ -507,7 +507,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -706,6 +705,7 @@
    "wrap_plated"
   ],
   "8475f7f25435": [
+   "face_thieves",
    "gauntlets_knights",
    "kimono_drape",
    "mage_loincloth_plated",
@@ -714,6 +714,7 @@
  },
  "attack_sword": {
   "e61effc2884e": [
+   "face_thieves",
    "gauntlets_knights",
    "kimono_drape",
    "mage_loincloth_plated",
@@ -834,7 +835,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -1241,7 +1241,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -1505,6 +1504,7 @@
    "wrap_plated"
   ],
   "a5001c3ffbd0": [
+   "face_thieves",
    "gauntlets_knights",
    "kimono_drape",
    "mage_loincloth_plated",
@@ -1515,6 +1515,7 @@
  },
  "bow": {
   "4b0e95192224": [
+   "face_thieves",
    "gauntlets_knights",
    "kimono_drape",
    "mage_loincloth_plated",
@@ -1651,7 +1652,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -1904,6 +1904,7 @@
  },
  "braceready": {
   "45b69af8335c": [
+   "face_thieves",
    "gauntlets_knights",
    "kimono_drape",
    "mage_loincloth_plated",
@@ -2013,7 +2014,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -2232,6 +2232,7 @@
  },
  "bracerun": {
   "57a236e1cfc3": [
+   "face_thieves",
    "gauntlets_knights",
    "kimono_drape",
    "mage_loincloth_plated",
@@ -2342,7 +2343,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -2682,6 +2682,7 @@
  },
  "braceshot": {
   "09ac727a4bf1": [
+   "face_thieves",
    "gauntlets_knights",
    "kimono_drape",
    "mage_loincloth_plated",
@@ -2791,7 +2792,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -3112,7 +3112,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -3329,6 +3328,7 @@
    "wrap_plated"
   ],
   "885aa121e547": [
+   "face_thieves",
    "gauntlets_knights",
    "kimono_drape",
    "mage_loincloth_plated",
@@ -3339,6 +3339,7 @@
  "breathe": {
   "4ca54fa9870f": [
    "axe_daedric",
+   "face_thieves",
    "gauntlets_knights",
    "kimono_drape",
    "mage_loincloth_plated",
@@ -3469,7 +3470,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -3879,7 +3879,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -4068,6 +4067,7 @@
    "wrap_plated"
   ],
   "8489418765b8": [
+   "face_thieves",
    "gauntlets_knights",
    "kimono_drape",
    "mage_loincloth_plated",
@@ -4117,6 +4117,7 @@
  },
  "cast": {
   "29446f8315d4": [
+   "face_thieves",
    "gauntlets_knights",
    "kimono_drape",
    "mage_loincloth_plated",
@@ -4227,7 +4228,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -4728,7 +4728,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -5009,6 +5008,7 @@
   ],
   "c12ecafe74cc": [
    "axe_daedric",
+   "face_thieves",
    "gauntlets_knights",
    "kimono_drape",
    "mage_loincloth_plated",
@@ -5121,7 +5121,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -5454,6 +5453,7 @@
    "wrap_plated"
   ],
   "d11249bc916c": [
+   "face_thieves",
    "gauntlets_knights",
    "kimono_drape",
    "mage_loincloth_plated",
@@ -5598,7 +5598,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -6020,6 +6019,7 @@
   "5088905a12a6": [
    "axe_daedric",
    "dagger_orcish_l",
+   "face_thieves",
    "gauntlets_knights",
    "kimono_drape",
    "mage_loincloth_plated",
@@ -6033,6 +6033,7 @@
   "904ebb38b668": [
    "axe_daedric",
    "dagger_orcish_l",
+   "face_thieves",
    "gauntlets_knights",
    "kimono_drape",
    "mage_loincloth_plated",
@@ -6173,7 +6174,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -6783,7 +6783,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -7229,6 +7228,7 @@
   ],
   "cf86871f0b4a": [
    "axe_daedric",
+   "face_thieves",
    "gauntlets_knights",
    "kimono_drape",
    "mage_loincloth_plated",
@@ -7283,6 +7283,7 @@
  "fallen": {
   "9ef7a7f312f0": [
    "axe_daedric",
+   "face_thieves",
    "gauntlets_knights",
    "kimono_drape",
    "mage_loincloth_plated",
@@ -7441,7 +7442,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -8040,7 +8040,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -8305,6 +8304,7 @@
    "wrap_plated"
   ],
   "af84c8638649": [
+   "face_thieves",
    "gauntlets_knights",
    "kimono_drape",
    "mage_loincloth_plated",
@@ -8315,6 +8315,7 @@
  },
  "gunready": {
   "21f1433630e6": [
+   "face_thieves",
    "gauntlets_knights",
    "kimono_drape",
    "mage_loincloth_plated",
@@ -8423,7 +8424,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -8615,6 +8615,7 @@
  },
  "gunreload": {
   "20c6b6b4d6f8": [
+   "face_thieves",
    "gauntlets_knights",
    "kimono_drape",
    "mage_loincloth_plated",
@@ -8723,7 +8724,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -9017,7 +9017,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -9328,6 +9327,7 @@
    "wrap_plated"
   ],
   "f60ba0107871": [
+   "face_thieves",
    "gauntlets_knights",
    "kimono_drape",
    "mage_loincloth_plated",
@@ -9439,7 +9439,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -9629,6 +9628,7 @@
    "wrap_plated"
   ],
   "72d1b26b5cd3": [
+   "face_thieves",
    "gauntlets_knights",
    "kimono_drape",
    "mage_loincloth_plated",
@@ -9739,7 +9739,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -9929,6 +9928,7 @@
    "wrap_plated"
   ],
   "582e054ad6dc": [
+   "face_thieves",
    "gauntlets_knights",
    "kimono_drape",
    "mage_loincloth_plated",
@@ -9937,6 +9937,7 @@
  },
  "hang": {
   "0a596047685f": [
+   "face_thieves",
    "gauntlets_knights",
    "kimono_drape",
    "mage_loincloth_plated",
@@ -10047,7 +10048,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -10423,6 +10423,7 @@
  },
  "horsegallop": {
   "312691a9d61e": [
+   "face_thieves",
    "gauntlets_knights",
    "kimono_drape",
    "mage_loincloth_plated",
@@ -10533,7 +10534,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -10963,7 +10963,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -11289,6 +11288,7 @@
    "wrap_plated"
   ],
   "203178d76e23": [
+   "face_thieves",
    "gauntlets_knights",
    "kimono_drape",
    "mage_loincloth_plated",
@@ -11401,7 +11401,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -11727,6 +11726,7 @@
    "wrap_plated"
   ],
   "ab1365579849": [
+   "face_thieves",
    "gauntlets_knights",
    "kimono_drape",
    "mage_loincloth_plated",
@@ -11738,6 +11738,7 @@
  "hurt": {
   "980b5b2ee452": [
    "axe_daedric",
+   "face_thieves",
    "gauntlets_knights",
    "kimono_drape",
    "mage_loincloth_plated",
@@ -11869,7 +11870,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -12263,6 +12263,7 @@
  },
  "hurt_bow": {
   "2b3ab81cf6d4": [
+   "face_thieves",
    "gauntlets_knights",
    "kimono_drape",
    "mage_loincloth_plated",
@@ -12398,7 +12399,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -12664,6 +12664,7 @@
  },
  "hurt_staff": {
   "537db983e46c": [
+   "face_thieves",
    "gauntlets_knights",
    "kimono_drape",
    "mage_loincloth_plated",
@@ -12772,7 +12773,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -12974,6 +12974,7 @@
  "idle": {
   "87e1f6bba91c": [
    "axe_daedric",
+   "face_thieves",
    "gauntlets_knights",
    "kimono_drape",
    "mage_loincloth_plated",
@@ -13105,7 +13106,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -13622,7 +13622,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -13886,6 +13885,7 @@
    "wrap_plated"
   ],
   "ce2e2d8384a1": [
+   "face_thieves",
    "gauntlets_knights",
    "kimono_drape",
    "mage_loincloth_plated",
@@ -13997,7 +13997,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -14196,6 +14195,7 @@
    "wrap_plated"
   ],
   "8579bc792d24": [
+   "face_thieves",
    "gauntlets_knights",
    "kimono_drape",
    "mage_loincloth_plated",
@@ -14376,7 +14376,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -14798,6 +14797,7 @@
   "d5223caf139a": [
    "axe_daedric",
    "dagger_orcish_l",
+   "face_thieves",
    "gauntlets_knights",
    "kimono_drape",
    "mage_loincloth_plated",
@@ -14995,7 +14995,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -15328,6 +15327,7 @@
    "wrap_plated"
   ],
   "69c8e4d03a68": [
+   "face_thieves",
    "gauntlets_knights",
    "kimono_drape",
    "mage_loincloth_plated",
@@ -15450,7 +15450,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -15715,6 +15714,7 @@
    "wrap_plated"
   ],
   "a6cc1b050d80": [
+   "face_thieves",
    "gauntlets_knights",
    "kimono_drape",
    "mage_loincloth_plated",
@@ -15726,6 +15726,7 @@
  "parry": {
   "2de141161334": [
    "axe_daedric",
+   "face_thieves",
    "gauntlets_knights",
    "kimono_drape",
    "mage_loincloth_plated",
@@ -15856,7 +15857,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -16138,6 +16138,7 @@
  },
  "parry_bow": {
   "b3c4e9347098": [
+   "face_thieves",
    "gauntlets_knights",
    "kimono_drape",
    "mage_loincloth_plated",
@@ -16272,7 +16273,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -16463,6 +16463,7 @@
  },
  "pistolready": {
   "1d545656b352": [
+   "face_thieves",
    "gauntlets_knights",
    "kimono_drape",
    "mage_loincloth_plated",
@@ -16572,7 +16573,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -16839,6 +16839,7 @@
  },
  "pistolreload": {
   "6d0472c32d03": [
+   "face_thieves",
    "gauntlets_knights",
    "kimono_drape",
    "mage_loincloth_plated",
@@ -16948,7 +16949,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -17317,7 +17317,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -17653,6 +17652,7 @@
    "wrap_plated"
   ],
   "c20c7171abef": [
+   "face_thieves",
    "gauntlets_knights",
    "kimono_drape",
    "mage_loincloth_plated",
@@ -17765,7 +17765,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -18030,6 +18029,7 @@
    "wrap_plated"
   ],
   "76f53b9b1836": [
+   "face_thieves",
    "gauntlets_knights",
    "kimono_drape",
    "mage_loincloth_plated",
@@ -18039,6 +18039,7 @@
  },
  "pistolwalk": {
   "35fb4c6f8696": [
+   "face_thieves",
    "gauntlets_knights",
    "kimono_drape",
    "mage_loincloth_plated",
@@ -18148,7 +18149,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -18415,6 +18415,7 @@
  },
  "play_flute": {
   "038105065a7c": [
+   "face_thieves",
    "gauntlets_knights",
    "kimono_drape",
    "mage_loincloth_plated",
@@ -18523,7 +18524,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "flute",
    "formal_brassiere",
@@ -18816,7 +18816,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -19005,6 +19004,7 @@
    "wrap_plated"
   ],
   "be984b07b23c": [
+   "face_thieves",
    "gauntlets_knights",
    "kimono_drape",
    "mage_loincloth_plated",
@@ -20213,7 +20213,6 @@
    "toga_plated",
    "torch_l",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -20254,7 +20253,8 @@
    "scabbard_dagger_dwarven",
    "sheath_crossbow_silver_tower",
    "sheath_dagger_elven_l",
-   "shield_buckler_iron"
+   "shield_buckler_iron",
+   "under_brotherhood"
   ]
  },
  "serve": {
@@ -20266,7 +20266,8 @@
    "kimono_drape",
    "mage_loincloth_plated",
    "sheath_crossbow_silver_tower",
-   "sheath_dagger_elven_l"
+   "sheath_dagger_elven_l",
+   "under_brotherhood"
   ],
   "fe96252c9358": [
    "anticlere_surcoat",
@@ -20682,7 +20683,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -20717,7 +20717,8 @@
    "kimono_drape",
    "mage_loincloth_plated",
    "scabbard_dagger_dwarven",
-   "shield_buckler_iron"
+   "shield_buckler_iron",
+   "under_brotherhood"
   ],
   "4486ad844a02": [
    "anticlere_surcoat",
@@ -21075,7 +21076,6 @@
    "toga_plated",
    "torch_l",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -21634,7 +21634,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -21673,7 +21672,8 @@
    "mage_loincloth_plated",
    "scabbard_dagger_dwarven",
    "sheath_crossbow_silver_tower",
-   "sheath_dagger_elven_l"
+   "sheath_dagger_elven_l",
+   "under_brotherhood"
   ]
  },
  "sweep": {
@@ -21724,7 +21724,8 @@
    "kimono_drape",
    "mage_loincloth_plated",
    "scabbard_dagger_dwarven",
-   "sheath_dagger_elven_l"
+   "sheath_dagger_elven_l",
+   "under_brotherhood"
   ],
   "b5b68534b7ec": [
    "anticlere_surcoat",
@@ -22097,7 +22098,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -22137,7 +22137,8 @@
    "kimono_drape",
    "mage_loincloth_plated",
    "scabbard_dagger_dwarven",
-   "sheath_dagger_elven_l"
+   "sheath_dagger_elven_l",
+   "under_brotherhood"
   ],
   "f78fd1d6d011": [
    "anticlere_surcoat",
@@ -22516,7 +22517,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -22556,7 +22556,8 @@
    "kimono_drape",
    "mage_loincloth_plated",
    "scabbard_dagger_dwarven",
-   "sheath_dagger_elven_l"
+   "sheath_dagger_elven_l",
+   "under_brotherhood"
   ],
   "fe591c07ea2a": [
    "anticlere_surcoat",
@@ -22925,7 +22926,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -22955,7 +22955,8 @@
    "kimono_drape",
    "mage_loincloth_plated",
    "scabbard_dagger_dwarven",
-   "sheath_dagger_elven_l"
+   "sheath_dagger_elven_l",
+   "under_brotherhood"
   ],
   "cc2846b302b9": [
    "anticlere_surcoat",
@@ -23324,7 +23325,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -23354,7 +23354,8 @@
    "kimono_drape",
    "mage_loincloth_plated",
    "scabbard_dagger_dwarven",
-   "sheath_dagger_elven_l"
+   "sheath_dagger_elven_l",
+   "under_brotherhood"
   ],
   "7e0401a6f902": [
    "anticlere_surcoat",
@@ -23723,7 +23724,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -23752,7 +23752,8 @@
    "kimono_drape",
    "mage_loincloth_plated",
    "sheath_crossbow_silver_tower",
-   "sheath_dagger_elven_l"
+   "sheath_dagger_elven_l",
+   "under_brotherhood"
   ],
   "57237f5e90d4": [
    "anticlere_surcoat",
@@ -24168,7 +24169,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -24199,7 +24199,8 @@
    "mage_loincloth_plated",
    "scabbard_dagger_dwarven",
    "sheath_crossbow_silver_tower",
-   "sheath_dagger_elven_l"
+   "sheath_dagger_elven_l",
+   "under_brotherhood"
   ],
   "d773c7222f5d": [
    "anticlere_surcoat",
@@ -24679,7 +24680,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -24714,9 +24714,11 @@
  },
  "walk_bow": {
   "a3f4fbd6d31d": [
+   "gauntlets_knights",
    "kimono_drape",
    "mage_loincloth_plated",
-   "sheath_dagger_elven_l"
+   "sheath_dagger_elven_l",
+   "under_brotherhood"
   ],
   "ff0ce5f749a3": [
    "anticlere_surcoat",
@@ -24873,7 +24875,6 @@
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
-   "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
@@ -25090,7 +25091,6 @@
    "toga_plated",
    "torch_l",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -25115,8 +25115,10 @@
  },
  "walk_staff": {
   "3fd93f1d2e62": [
+   "gauntlets_knights",
    "kimono_drape",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "under_brotherhood"
   ],
   "63302d6fd213": [
    "anticlere_surcoat",
@@ -25247,7 +25249,6 @@
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
-   "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
@@ -25399,7 +25400,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -25425,10 +25425,12 @@
  "warcry": {
   "0ab63d1e110b": [
    "axe_daedric",
+   "gauntlets_knights",
    "kimono_drape",
    "mage_loincloth_plated",
    "scabbard_dagger_dwarven",
-   "sheath_dagger_elven_l"
+   "sheath_dagger_elven_l",
+   "under_brotherhood"
   ],
   "39c1917ff8dc": [
    "anticlere_surcoat",
@@ -25589,7 +25591,6 @@
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
-   "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
@@ -25802,7 +25803,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -25991,7 +25991,6 @@
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
-   "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
@@ -26133,7 +26132,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -26156,15 +26154,19 @@
    "wrap_plated"
   ],
   "b763902ca1ec": [
+   "gauntlets_knights",
    "kimono_drape",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "under_brotherhood"
   ]
  },
  "xbowrun": {
   "6a030c12be43": [
+   "gauntlets_knights",
    "kimono_drape",
    "mage_loincloth_plated",
-   "sheath_crossbow_silver_tower"
+   "sheath_crossbow_silver_tower",
+   "under_brotherhood"
   ],
   "6b9e8aff8e6a": [
    "anticlere_surcoat",
@@ -26301,7 +26303,6 @@
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
-   "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
@@ -26563,7 +26564,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
