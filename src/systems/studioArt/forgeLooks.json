@@ -60633,23 +60633,23 @@
     "horse_spectral": {
      "horsegallop": {
       "cell": [
-       161,
+       162,
        165
       ],
       "frames": 8,
       "root": [
-       71,
+       72,
        156
       ]
      },
      "horseidle": {
       "cell": [
-       136,
+       137,
        160
       ],
       "frames": 1,
       "root": [
-       61,
+       62,
        155
       ]
      },
@@ -123456,23 +123456,25 @@
     ],
     "slung_shield_kite_orcish": [
      "walk",
+     "attack_axe",
      "hurt",
      "idle",
+     "bow",
      "spell",
      "death",
      "fallen",
      "horseidle",
      "horsewalk",
      "horsegallop",
-     "attack_axe",
-     "bow",
+     "gunrun",
      "pistolready",
      "pistolwalk",
      "pistolshot",
      "pistolreload",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
+     "pistolrun",
+     "bracerun",
+     "xbowrun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -123481,12 +123483,10 @@
      "climb",
      "mantle",
      "vault",
-     "run",
      "cast",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun"
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
     ],
     "slung_shield_kite_plain": [
      "walk",
@@ -220693,7 +220693,7 @@
      },
      "breathe": {
       "cell": [
-       60,
+       59,
        112
       ],
       "frames": 4,
@@ -220704,7 +220704,7 @@
      },
      "breathe_bow": {
       "cell": [
-       60,
+       59,
        112
       ],
       "frames": 4,
@@ -220715,12 +220715,12 @@
      },
      "climb": {
       "cell": [
-       69,
+       68,
        140
       ],
       "frames": 4,
       "root": [
-       38,
+       37,
        138
       ]
      },
@@ -220737,12 +220737,12 @@
      },
      "crouch_walk": {
       "cell": [
-       89,
+       90,
        73
       ],
       "frames": 4,
       "root": [
-       45,
+       46,
        67
       ]
      },
@@ -220759,12 +220759,12 @@
      },
      "horsegallop": {
       "cell": [
-       76,
+       74,
        113
       ],
       "frames": 8,
       "root": [
-       40,
+       38,
        156
       ]
      },
@@ -220781,12 +220781,12 @@
      },
      "horsewalk": {
       "cell": [
-       74,
+       75,
        105
       ],
       "frames": 8,
       "root": [
-       39,
+       40,
        156
       ]
      },
@@ -222062,13 +222062,13 @@
      },
      "jump": {
       "cell": [
-       197,
-       133
+       186,
+       114
       ],
       "frames": 3,
       "root": [
-       99,
-       130
+       93,
+       111
       ]
      },
      "parry": {
@@ -248878,26 +248878,25 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
      "gunreload",
+     "gunrun",
      "pistolready",
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
-     "horseidle",
-     "horsewalk",
-     "horsegallop",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
-     "parry_bow",
-     "warcry_bow",
-     "breathe_bow",
+     "bracerun",
+     "xbowrun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -248906,12 +248905,13 @@
      "climb",
      "mantle",
      "vault",
-     "run",
      "cast",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun"
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "torch_l": [
      "hurt",
@@ -250388,10 +250388,10 @@
      "thrust",
      "chop",
      "swing2h",
+     "run",
      "crouch_idle",
      "crouch_walk",
-     "jump",
-     "run"
+     "jump"
     ],
     "warhammer_orcish": [
      "walk",
