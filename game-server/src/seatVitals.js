@@ -30,6 +30,7 @@ import { poolBookOf, roundGift, shareOf, crossHeal, poolMaxOf, itemUsesHeld, ite
 import { poolRooms, exertion, stepDue } from './poolDue.js';
 import { WEAR_REREAD_MS, WEAR_WAIT_MS } from './seatWear.js';
 import { ARTIFACTS, hasArtifactSubtype, isWearingArtifact } from '../../src/systems/artifactEffects.js';
+import { itemEnchantments, ENCHANTMENT_TYPES } from '../../src/systems/enchantments.js';
 
 /** GS_VITALS: `measure` counts and logs, `enforce` cuts, calls deaths and seats a client that reports nothing without foes;
  *  `all` is enforce, and cuts magicka and fatigue too. */
@@ -89,6 +90,9 @@ export const VIT_CUT_MIN = 2;
 /** Reports a seat may send a second, and the most it may bank. The client sends one every GS_VIT_REPORT_MS at most. */
 export const VIT_REPORT_HZ = 8;
 export const VIT_REPORT_BANK = 8;
+/** Whether a piece heals its wielder the damage its strike deals (enchantments.js VampiricEffect, WhenStrikes). */
+const vampiric = (/** @type {any} */ it) => !!itemEnchantments(it)?.some((e) => e.type === ENCHANTMENT_TYPES.VampiricEffect && e.param === 1);
+
 /**
  * The dungeon's table, beside PvP's: unseen regen in parts of the whole a second, for health (PvP's), magicka and
  * fatigue; the bank that regen fills, a share of the maximum; how far a client's shown maximum may pass the server's;
@@ -902,6 +906,10 @@ export class RoomVitals {
     // the save its page rolls may keep it (artifactEffects.js strikes).
     const mace = how?.kind === 'melee' && dmg > 0 && (how.weapon ? hasArtifactSubtype(how.weapon, ARTIFACTS.MaceOfMolagBal) : isWearingArtifact(seat.sheet, ARTIFACTS.MaceOfMolagBal));
     if (mace) this._poolCredit(L.m, Math.min(Math.max(0, f?.entity?.magicka ?? 0), dmg), nowMs);
+    // A vampiric blade's strike heals its wielder the damage it dealt (enchantments.js VampiricEffect, WhenStrikes):
+    // the blow's own piece, or any worn one where the blow names none.
+    const blades = how?.weapon ? [how.weapon] : (seat.sheet?.items ?? []).filter((it) => it?.equipSlot != null);
+    if (how?.kind === 'melee' && dmg > 0 && blades.some(vampiric)) this.heal(seat, dmg, nowMs);
   }
 
   /**

@@ -359,6 +359,19 @@ test('pools: the room\'s landing of a weapon blow credits the record\'s blow gif
   foes._land(f, seat, 25, 0, { kind: 'arrow', weapon: null });
   foes._land(f, seat, 25, 0, { kind: 'melee', weapon: createWeapon(WEAPONS.Mace, 3, () => 0.5) });
   assert.equal(L.m.credit, 65, 'nor another mace’s');
+  // a vampiric blade's strike heals the damage it dealt; a shaft and a plain blade heal none
+  const leech = Object.assign(createWeapon(WEAPONS.Mace, 3, () => 0.5), { enchantments: [{ type: ENCHANTMENT_TYPES.VampiricEffect, param: 1 }] });
+  const ranged = Object.assign(createWeapon(WEAPONS.Mace, 3, () => 0.5), { enchantments: [{ type: ENCHANTMENT_TYPES.VampiricEffect, param: 0 }] });
+  L.credit = 0;
+  foes._land(f, seat, 30, 0, { kind: 'melee', weapon: leech });
+  assert.equal(L.credit, 30, 'the strike’s damage healed');
+  foes._land(f, seat, 30, 0, { kind: 'arrow', weapon: leech });
+  foes._land(f, seat, 30, 0, { kind: 'melee', weapon: ranged });
+  foes._land(f, seat, 30, 0, { kind: 'melee', weapon: mace });
+  assert.equal(L.credit, 30, 'a shaft, the drain at range and another blade heal nothing');
+  seat.sheet.items = [Object.assign(leech, { equipSlot: 0 })];
+  foes._land(f, seat, 12, 0, { kind: 'melee', weapon: null });
+  assert.equal(L.credit, 42, 'a blow that names no piece heals by the worn one');
   // and the room's tick runs out an item use's wait for its record read again
   L.usedWait = [{ ti: REST_ITEM.Tonic, at: 0 }];
   foes.vitals.waiting.add(L);

@@ -702,7 +702,8 @@ magicka is credited as a heal. A gift behind a chance or a clock the server does
 
 **A strike’s drain.** A blow of the Mace of Molag Bal that lands drains the foe’s magicka, up to the blow’s damage,
 into the wielder’s (`weaponLanded`, from the blow’s weapon, or the worn one where the blow names none). The page’s
-save may keep it, so the server credits it at its most. A shaft and another weapon drain nothing.
+save may keep it, so the server credits it at its most. A shaft and another weapon drain nothing. A blade with
+the vampiric enchantment that strikes (`VampiricEffect`, WhenStrikes) heals its wielder the damage the blow dealt.
 
 **A held foe’s spell drunk.** The page lands a held foe’s spell on its own player and rolls the absorption. When its
 Spell Absorption drinks a spell of a held foe it leads, it sends `fcast` with `ab`, and with the held foes the
