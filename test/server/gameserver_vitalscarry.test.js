@@ -400,3 +400,30 @@ test('vitals carry: through two real room workers, a hurt count goes on, a death
   assert.deepEqual(e.cuts(), [], `the journey’s rest is not cut\n${lines.join('\n')}`);
   await e.close();
 });
+
+test('vitals carry: a Renown level gained between rooms raises the counts by the fraction their page kept, never lowers them', () => {
+  const store = new Map();
+  const a = roomOf('dungeon:a');
+  const { seat } = seatIn(store, 'dungeon:a');
+  seat.sheet.maxMagicka = 100;
+  a.vitals.join(seat, {}, 0);
+  a.vitals.report(seat, vit(1, 0, 50, { m: 40, mm: 100, f: 10, fm: 90 }), 0);
+  parkVitals(a.room, seat, a.room.wallMs(), 0);
+  seat.left = true;
+  const parked = structuredClone({ vit: seat.events.carry.vit });
+  // the next room's sheet wears a Renown layer of 20 health and 25 magicka more
+  const next = seatIn(store, 'dungeon:b').seat;
+  Object.assign(next.sheet, { maxHealth: 120, renownHp: 20, maxMagicka: 125, renownMp: 25 });
+  Object.assign(next.events.carry, structuredClone(parked));
+  const b = roomOf('dungeon:b');
+  b.vitals.join(next, {}, 0);
+  assert.deepEqual([next.vitals.hp, next.vitals.m.v, next.vitals.m.max], [60, 50, 125], 'each kept its fraction');
+  assert.deepEqual(b.vitals.report(next, vit(1, 0, 60, { m: 50, mm: 125, f: 10, fm: 90 }), 0), { hp: 60 });
+  assert.deepEqual(next.sent, [], 'and the page that kept it is cut nothing');
+  // a layer that fell leaves the counts where they stand
+  const back = seatIn(store, 'dungeon:c').seat;
+  Object.assign(back.sheet, { maxHealth: 100, renownHp: 0, maxMagicka: 100, renownMp: 0 });
+  Object.assign(back.events.carry, structuredClone({ vit: { ...parked.vit, max: 120, lh: 20, lm: 25, hp: 60, m: { ...parked.vit.m, v: 50, max: 125 } } }));
+  roomOf('dungeon:c').vitals.join(back, {}, 0);
+  assert.deepEqual([back.vitals.hp, back.vitals.m.v], [60, 50]);
+});

@@ -646,6 +646,11 @@ the count as magic rounds, as the page’s tick walks them on arrival: what ling
 the way’s regeneration is the trip’s. A cautious journey rests at inns, so the arrival is counted full, as its page
 heals it (DFU `DaggerfallTravelPopUp`).
 
+**A layer that moved.** The count carries the maximum it stood under and the online layer’s share of it. Where the
+next room’s sheet wears another layer (a Renown level, the sky’s stars, the level’s floor), health and magicka keep
+their fraction of the new maximum, as the page’s `setRenownLayer` keeps them (`vitalsCarry.js` `layerMoved`). They
+only rise by it, never past the new maximum. A layer that moves inside a room waits for the next join.
+
 **A rise where it fell.** The starting dungeon's respawn, an ally's raising and a respawn in the open country
 leave the character in the room, so its seat never joins again. Its client says so: a player whose health comes
 back from nought, in the mode it fell in, sends `rz` in each report for `GS_RISE_SAY_MS`

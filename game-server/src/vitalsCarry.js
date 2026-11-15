@@ -9,6 +9,8 @@ import { REGENERATE_AMOUNT, REGENERATE_PER_ROUNDS } from '../../src/systems/pass
 import { REGENERATION_FLAGS } from '../../src/systems/specialAdvantages.js';
 import { CLASSIC_MINUTES_PER_SECOND } from '../../src/systems/worldTick.js';
 import { VIT_PVE } from './seatVitals.js';
+import { keepFraction } from '../../src/systems/renownLayer.js';
+import { poolMaxOf } from './poolCount.js';
 
 /** The most of what a foe's spell left that a character carries to its next room. */
 export const HOLDS_CARRIED = 16;
@@ -61,6 +63,8 @@ export function parkVitals(foes, seat, wallMs, nowMs) {
   if (vitals.pending.has(L)) vitals._die(L, nowMs, 'its page left before its word', false);
   const pool = (/** @type {any} */ P) => ({ v: P.v, max: P.max, heard: P.heard, credit: P.credit, creditAt: wall(P.creditAt) });
   carry.vit = { at: wallMs, room: seat.roomKey, hp: L.hp, dead: L.dead === true, died: wall(L.diedMs), fell: L.dead && L.fellAt ? [...L.fellAt] : null, credit: L.credit, creditAt: wall(L.creditAt), m: pool(L.m), f: pool(L.f) };
+  // the maximum the count stood under, and the online layer's share of it, for the next room's layer (goOn)
+  Object.assign(carry.vit, { max: L.max, lh: seat.sheet?.renownHp ?? 0, lm: seat.sheet?.renownMp ?? 0 });
   const G = L.g;
   const g = { saved: /** @type {Record<string, number|null>} */ ({}), ...Object.fromEntries(GUARD_TIMES.map((k) => [k, wall(G[k])])), ...Object.fromEntries(GUARD_VALUES.map((k) => [k, G[k]])) };
   for (const [k, t] of Object.entries(G.saved ?? {})) g.saved[k] = wall(/** @type {number} */ (t));
@@ -132,6 +136,7 @@ function goOn(/** @type {any} */ vitals, /** @type {any} */ seat, /** @type {any
     L[which].round = vitals._poolBook(L, seat).round[which];
     vitals._poolAccrue(L[which], which, nowMs);
   }
+  layerMoved(seat, L, v);
   if (!L.dead && L.hp <= 0) vitals._lethal(L, nowMs);
 }
 
@@ -183,6 +188,20 @@ function holdsArrive(/** @type {any} */ vitals, /** @type {any} */ seat, /** @ty
 export function letVitalsGo(/** @type {any} */ seat) {
   const carry = seat?.events?.carry;
   if (carry) carry.vit = carry.timed = carry.holds = null;
+}
+
+/**
+ * The online layer moved between the rooms (a Renown level, the sky's stars, the level's floor): its page kept each
+ * count's fraction of its maximum (renownLayer.js setRenownLayer), so the count does too. It only ever rises by it,
+ * never past the new maximum, so no page that kept its count is cut.
+ */
+function layerMoved(/** @type {any} */ seat, /** @type {any} */ L, /** @type {any} */ v) {
+  const sheet = seat.sheet;
+  if (!sheet || seat.sheetFrom !== 'record') return;
+  if (!L.dead && v.max > 0 && (sheet.renownHp ?? 0) !== (v.lh ?? 0)) L.hp = Math.min(L.max, Math.max(L.hp, keepFraction(L.hp, v.max, L.max)));
+  const most = poolMaxOf(seat, 'm');
+  const P = L.m;
+  if (P.heard && most && P.max > 0 && (sheet.renownMp ?? 0) !== (v.lm ?? 0)) [P.v, P.max] = [Math.min(most, Math.max(P.v, keepFraction(P.v, P.max, most))), most];
 }
 
 /** The count rested in full, as a cautious journey's arrival and a first room count it. */

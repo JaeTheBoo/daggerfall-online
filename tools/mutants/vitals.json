@@ -986,5 +986,50 @@
     "tests": [
       "test/server/gameserver_pools.test.js"
     ]
+  },
+  {
+    "name": "VITALS-layer-not-kept-health",
+    "file": "game-server/src/vitalsCarry.js",
+    "old": "  if (!L.dead && v.max > 0 && (sheet.renownHp ?? 0) !== (v.lh ?? 0)) L.hp =",
+    "new": "  if (false) L.hp =",
+    "tests": [
+      "test/server/gameserver_vitalscarry.test.js"
+    ]
+  },
+  {
+    "name": "VITALS-layer-not-kept-magicka",
+    "file": "game-server/src/vitalsCarry.js",
+    "old": "  if (P.heard && most && P.max > 0 && (sheet.renownMp ?? 0) !== (v.lm ?? 0)) [P.v, P.max] =",
+    "new": "  if (false) [P.v, P.max] =",
+    "tests": [
+      "test/server/gameserver_vitalscarry.test.js"
+    ]
+  },
+  {
+    "name": "VITALS-layer-not-carried",
+    "file": "game-server/src/vitalsCarry.js",
+    "old": "  Object.assign(carry.vit, { max: L.max, lh: seat.sheet?.renownHp ?? 0, lm: seat.sheet?.renownMp ?? 0 });\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_vitalscarry.test.js"
+    ]
+  },
+  {
+    "name": "VITALS-layer-lowers-the-count",
+    "file": "game-server/src/vitalsCarry.js",
+    "old": "Math.max(L.hp, keepFraction(L.hp, v.max, L.max))",
+    "new": "keepFraction(L.hp, v.max, L.max)",
+    "tests": [
+      "test/server/gameserver_vitalscarry.test.js"
+    ]
+  },
+  {
+    "name": "VITALS-layer-not-run-at-join",
+    "file": "game-server/src/vitalsCarry.js",
+    "old": "  layerMoved(seat, L, v);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_vitalscarry.test.js"
+    ]
   }
 ]
