@@ -105,6 +105,7 @@ import { hallWrits, hallWritCountIn, hallWritId, hallHidden, HALL_WRIT_REP, memb
 import { MAX_REPUTATION, GUILD_FACTION_IDS } from '../../src/systems/guild/guildFactions.js';   // CHAP2a: a hall writ's reputation, inside DFU's bound; the hidden two
 import { regionChapters } from './npcHalls.js';   // CHAP2a: the region's chapters, witnessed
 import { chaptersOpenFor } from './npcRoll.js';   // CHAP2a: hall writs while the Roll is open to the account
+import { rollServed, rollGivenStatement } from './rollServed.js';   // a writ's regard, a line for the home that holds the standing
 import { receiptAsks, membersOf } from './npcReceipts.js';   // CHAP2b: a chapter's receipt asks beside its writs; CHAP3a: the reader's guilds
 import { meritStatement, meritOfAct, meritAsks } from './npcMerit.js';   // CHAP3a: a member's own writ's Merit, the board's Merit lines
 import { settleChaptersDue, regionStrengths, regionFocuses, masterSeatsIn, regionEvents, seasonNumberAt, regionBackings, regionPatrons, guildPatronBids } from './npcChapters.js';   // CHAP4d: the week's Focuses, a Master's chapters   // CHAP3b: the Turning before a chapter's writs, its band
@@ -2076,6 +2077,12 @@ export async function deliverWrit(ctx, player, env, { character, id, rid } = {})
         WHERE char_id = ?2 AND player = ?1 AND faction_id = (SELECT faction FROM writs WHERE id = ?5 AND n = ?6)
           AND EXISTS (SELECT 1 FROM npc_roll_heads WHERE char_id = ?2 AND tag = ?6)`)
         .bind(player.id, character, HALL_WRIT_REP, MAX_REPUTATION, id, nonce),
+      // where the home holds the standing, the credit is a line its home takes too (rollServed.js)
+      ...(rollServed(env) ? [rollGivenStatement(db, {
+        source: `SELECT faction AS faction_id, ?6 AS amount FROM writs WHERE id = ?4 AND n = ?5 AND EXISTS (SELECT 1 FROM npc_roll_heads WHERE char_id = ?2 AND tag = ?5)
+          AND EXISTS (SELECT 1 FROM npc_roll WHERE char_id = ?2 AND player = ?1 AND faction_id = writs.faction)`,
+        binds: [player.id, character, nowS, id, nonce, HALL_WRIT_REP],
+      })] : []),
     ] : []),
   ]);
   const now = await db.prepare('SELECT * FROM writs WHERE id = ?').bind(id).first();

@@ -1517,6 +1517,7 @@ export async function deleteRealm(
     db.prepare('DELETE FROM npc_roll_heads WHERE player = ? AND char_id = ?').bind(playerId, id),
     db.prepare('DELETE FROM npc_rep_events WHERE player = ? AND char_id = ?').bind(playerId, id),
     db.prepare('DELETE FROM npc_receipt_credits WHERE player = ? AND char_id = ?').bind(playerId, id), // CHAP2b: and what its receipts gave
+    db.prepare('DELETE FROM npc_roll_given WHERE player = ? AND char_id = ?').bind(playerId, id), // and the credits its home had not taken
     db.prepare('DELETE FROM npc_chapter_seats WHERE account = ? AND char_id = ?').bind(playerId, id), // CHAP4a: and its seats (the Chronicle keeps their story)
     db.prepare('DELETE FROM realm_characters WHERE id = ? AND player = ?').bind(id, playerId),
     ...releaseSteps(db, id, nowS, { deleted: true }), // INT4: its pieces no record's, its claims and copies gone with it

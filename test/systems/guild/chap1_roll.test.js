@@ -263,9 +263,11 @@ test('CHAP1 a realm character deleted takes its Roll with it - the head, the row
   await call(ROLL, { character: R.id, lease: R.lease, seed: { factions: { 40: 5 }, members: [] } }, who.secret);
   await call(CLAIM, { character: R.id, lease: R.lease, rid: 'claim-gone1', deltas: { 40: 5 }, members: [] }, who.secret);
   assert.equal((await rollViewOf(env.DB, R.id)).factions[40], 10, 'a Roll stands to be deleted');
+  // a credit kept for the home that holds the guilds (rollServed.js)
+  raw.prepare('INSERT INTO npc_roll_given (char_id, player, faction_id, amount, at) SELECT id, player, 40, 2, 1 FROM realm_characters WHERE id = ?').run(R.id);
   const del = await call('/v1/realm/delete', { id: R.id }, who.secret);
   assert.equal(del.status, 200);
-  for (const t of ['npc_roll', 'npc_roll_heads', 'npc_rep_events']) assert.equal(raw.prepare(`SELECT COUNT(*) AS n FROM ${t}`).get().n, 0, t);
+  for (const t of ['npc_roll', 'npc_roll_heads', 'npc_rep_events', 'npc_roll_given']) assert.equal(raw.prepare(`SELECT COUNT(*) AS n FROM ${t}`).get().n, 0, t);
 });
 
 // ── THE PLAYING TAB ─────────────────────────────────────────────────

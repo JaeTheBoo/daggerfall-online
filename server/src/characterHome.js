@@ -52,6 +52,7 @@ import {
 import { VAULT_FALL_PATH, fallTotalsOf } from '../../server-account/src/fallSnap.js';
 import { seatRoomOk, cellSeatOk, seatFor, journeySeat, SEAT_ROOMS_MAX, SEAT_CELLS_MAX } from './homeSeats.js';
 import { raidRegionOfKey, RAIDS_KEPT } from './raidRegard.js';
+import { rollTell } from './homeRoll.js';
 import { askJudge, actFrameOk, ActGate, judgeOn, actArgs } from './homeActs.js';
 import { askStock, stockAsksOf, stockSeatsOf, soldPiece } from './homeStock.js';
 import { roundsLaid } from './homeRounds.js';
@@ -3107,6 +3108,8 @@ export class Character {
         h.due ??= Date.now() + HOME_FLUSH_LATER_MS;
       }
       await this._keep();
+      // the Roll follows the guilds' regard this commit holds, where the server holds them (homeRoll.js)
+      rollTell(this, h, entry.save);
       return this._tell({ t: 'saved', seq: h.seq, held: r.tradeHeld ?? null, why: r.tradeHeldWhy ?? null, locked: r.locked ?? [] });
     }
     if (r.error === 'seq' && h.unsure && r.seq === entry.seq) {

@@ -27,6 +27,8 @@ board, the held map and in the streets of towns across Tamriel.
 - **The end.** At the target the town "has been cleansed". A player who fought there gains legal reputation and
   standing with the region's People, its first knightly order and the Fighters Guild. A town whose objective was kept
   is held (`raidHeld`): more reputation, and more in its thanks. A raid that runs out its two hours withdraws.
+  Under `guilds:server` the guilds' and the orders' share is the server's: the town's cell tells the home of each
+  earner on the town's pixel (`server/src/raidRegard.js`), and the judge gives it on the home's save, once a raid.
 - **Online** (`src/world/raidShared.js`). One runner a town by the claim law (`raidRunnerOf`). The relay keeps each
   raid's ledger in the town's cell (`raid:<key>`), counts deaths, holds the cleanse and the participants even if
   everyone leaves, and signs a receipt.

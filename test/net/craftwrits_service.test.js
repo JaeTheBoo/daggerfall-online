@@ -149,6 +149,8 @@ test('CRAFT-WRITS service: a potion writ filled - two Novice brews of Healing (t
   assert.equal((await s.board(mac)).writs[0].brewed, 4);
   s.pack(mac, [bottles('potion:healing', 3, { potent: 25 }), { templateIndex: 1, name: 'Torch' }, bottles('potion:healing', 2)]);
   const xp0 = s.xpOf(mac, 'provisioning');
+  // where the home holds the guilds the guild's credit is also a line its home takes (rollServed.js)
+  s.env.OWN_MODE = 'guilds:server';
   const ok = await s.deliver(mac, w.id);
   assert.equal(ok.status, 200, JSON.stringify(ok.body));
   assert.deepEqual([ok.body.pay, ok.body.xp, ok.body.writ.state, ok.body.today, ok.body.realm, ok.body.renown.credited], [w.pay, w.xp, 'mine', { filled: 1, max: 3 }, { seq: 2 }, renownRate(2 * w.pay)]);
@@ -158,6 +160,7 @@ test('CRAFT-WRITS service: a potion writ filled - two Novice brews of Healing (t
   const rec = s.record(mac);
   assert.deepEqual(rec.items.map((it) => [it.name ?? 'bottle', it.stackCount ?? 1, it.potent ?? 0]), [['bottle', 1, 25], ['Torch', 1, 0]], 'the two plain and two of the Potent three gone');
   assert.equal(Number(s.raw.prepare('SELECT rep FROM npc_roll WHERE char_id = ? AND faction_id = ?').get(mac.character, DIVINES.Stendarr).rep), 10 + HALL_WRIT_REP);
+  assert.deepEqual(s.raw.prepare('SELECT faction_id AS f, amount FROM npc_roll_given WHERE char_id = ?').all(mac.character).map((r) => ({ ...r })), [{ f: DIVINES.Stendarr, amount: HALL_WRIT_REP }]);
   const again = await s.call('/v1/writs/craft', { character: mac.character, id: w.id, rid: `cw-${String(_rid).padStart(8, '0')}`, realm: mac.at() }, mac.secret);
   assert.deepEqual([again.status, again.body.repeat, again.body.pay, s.balance(mac)], [200, true, w.pay, w.pay], 'its row\'s answer, nothing struck twice');
   assert.equal((await s.board(mac)).writs[0].state, 'mine');

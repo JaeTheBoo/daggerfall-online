@@ -85,6 +85,7 @@ import {
 } from './npcChapterLaw.js';
 import { setReputation } from '../systems/faction/factionRep.js';
 import { setStandingOwed } from '../systems/standingOwed.js'; // STANDING-WORDS: the owed, kept for the windows
+import { groupHeld } from './realm/heldGroups.js';
 import { carryInvitationOnly } from '../systems/guild/guilds.js'; // CURSE-CARRY: the underworld guilds read where the curse reads
 import { accountRefusalText } from './accountClient.js';
 import { t } from '../systems/textManager.js';
@@ -162,6 +163,8 @@ export function rollEntityDoors(/** @type {() => any} */ entityOf) {
   return {
     read: () => rollValuesOf(entityOf()?.factionRep),
     write: (/** @type {Record<number, number>} */ values) => {
+      // where the server holds the guilds the home's word lands on the character, and the Roll follows the home
+      if (groupHeld('guilds')) return;
       const store = entityOf()?.factionRep;
       if (store) for (const [f, rep] of Object.entries(values)) setReputation(store, Number(f), rep);
     },

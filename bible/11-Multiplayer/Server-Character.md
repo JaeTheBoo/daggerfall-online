@@ -1419,9 +1419,21 @@ port's least and most for the day. Each moves its gold as the home's change. The
 stays the page's, so a checkpoint takes the page's store with the home's twenty-two laid over it. The judge answers on
 the home's save and clock (`src/systems/guildActs.js`). `guildJoin` runs Daggerfall's own test and writes rank 0.
 `guildReview` is the hall's review, under the online ceiling of rank 7. A quest's success adds its questor's regard at
-its end (`standing`, the home's own ask), and a donation's favour is rolled on the home's seed. A script's own regard
-lines, a questline's outcome, a hall writ's credit and a raid's reward still move only on the page, so the group
-stays off.
+its end (`standing`, the home's own ask), and a donation's favour is rolled on the home's seed.
+
+**The guilds' other regard.** A script's own `change repute with` line is the judge's too. The page tells the home
+that the line ran (`rep`). The judge gives what the script names, no more often than the script says it, to a faction
+its person may stand in (`game-server/src/questRegard.js`). A questline's ending gives the standing its sheet names,
+and a failure gives none. At a raid's cleanse the relay's town cell tells the home of each earner on the town's pixel
+(`server/src/raidRegard.js`). The judge runs Daggerfall's GrantReputation on the home's save, once a raid.
+
+**The Roll held.** The account service's Roll keeps the same twenty-two. Under `guilds:server` the home's save is the
+word, because the home holds the character: the judge reads it for a join or a review, and the page is told it. Each
+commit that lands, the home tells the vault its twenty-two (`server/src/homeRoll.js`, `VAULT_ROLL_PATH`), and the Roll
+is set to them with nothing owed. A page's claim credits no regard (`server-account/src/rollServed.js`), and the page
+does not lay the Roll's word on the character. What the service credits itself (a hall writ, a crafting writ, a
+receipt) is also a line in `npc_roll_given`. The home lays each line on its save once (`rg` in its held clock), and
+the commit that holds it lets it go.
 
 ## The switches
 
@@ -1449,6 +1461,11 @@ stays off.
   page's report answered. `test/server/homeskills.test.js`, `test/server/homerenown.test.js` and
   `test/tooling/playtour_skills.test.js` - a fighter's, a ranger's and a mage's own skill from the server.
 - `server/src/homeActs.js` - the home's ask of the judge, and its gate of acts a minute.
+- `src/systems/guildActs.js` - the guilds' rules on the judge: the join, the review, a success's, a line's, an
+  ending's and a raid's regard. `game-server/src/questRegard.js` - which regard a script's line or an ending gives.
+  `server/src/raidRegard.js` - a raid's cleanse told to its earners' homes. `server/src/homeRoll.js` and
+  `server-account/src/rollServed.js` - the Roll following the home. `test/server/homeguilds.test.js`,
+  `test/server/homeraid.test.js` and `test/server/homeroll.test.js`.
 - `src/net/realm/birthMakeup.js` - a newborn's makeup and bank at its first save, which the first save's law asks.
 - `src/systems/bankActs.js` - the bank's and the ship's act rules. `server/src/homeSeats.js` - the seats and falls the
   relay tells a home. `src/net/realm/homeChange.js` - gold as coin and paper (`countGold`, `placeChange`).

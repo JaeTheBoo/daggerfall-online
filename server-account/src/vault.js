@@ -12,6 +12,7 @@ import {
   VAULT_RELEASE_PATH,
   VAULT_PEEK_PATH,
   VAULT_RENOWN_PATH,
+  VAULT_ROLL_PATH,
   homeCharacterOf,
   VAULT_GROUP_MAX,
   VAULT_GROUP_BYTES_MAX,
@@ -26,6 +27,7 @@ import { countedDb } from './metrics.js';
 import { gsGrantsOn } from './gsGrants.js';
 import { vaultFall, VAULT_FALL_PATH } from './fallSnap.js';
 import { vaultRenown } from './renownServed.js';
+import { vaultRoll } from './rollServed.js';
 import {
   joinRealm,
   realmSaveTextOf,
@@ -110,6 +112,11 @@ export async function vaultDoor(ctx, env, path, request, read) {
   // the kills a home tells while a character's Renown is the server's (renownServed.js)
   if (path === VAULT_RENOWN_PATH) {
     const k = await vaultRenown(ctx, env, body);
+    return 'error' in k ? refuse(/** @type {any} */ (k.error)) : { status: 200, body: k };
+  }
+  // and the guilds' regard its commits hold while the home holds the standing (rollServed.js)
+  if (path === VAULT_ROLL_PATH) {
+    const k = await vaultRoll(ctx, env, body);
     return 'error' in k ? refuse(/** @type {any} */ (k.error)) : { status: 200, body: k };
   }
   const r =

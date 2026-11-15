@@ -1100,18 +1100,18 @@
   },
   {
     "name": "US-guild-success-not-counted",
-    "file": "server/src/characterHome.js",
-    "old": "        const won = m.ok === 1 && groupHeld('guilds') ? questTakeFaction(book, m.s) : 0;",
-    "new": "        const won = 0;",
+    "file": "server/src/homeQuests.js",
+    "old": "  const q = m.ok === 1 && take?.f ? { q: take.f } : {};",
+    "new": "  const q = {};",
     "tests": [
       "test/server/homeguilds.test.js"
     ]
   },
   {
     "name": "US-guild-failure-counted",
-    "file": "server/src/characterHome.js",
-    "old": "const won = m.ok === 1 && groupHeld",
-    "new": "const won = m.ok !== undefined && groupHeld",
+    "file": "server/src/homeQuests.js",
+    "old": "const q = m.ok === 1 && take?.f",
+    "new": "const q = m.ok !== undefined && take?.f",
     "tests": [
       "test/server/homeguilds.test.js"
     ]
@@ -1231,6 +1231,474 @@
     "new": "      const why = saleWhy(s);",
     "tests": [
       "test/server/homefleet.test.js"
+    ]
+  },
+  {
+    "name": "US-regard-comment-read",
+    "file": "game-server/src/questRegard.js",
+    "old": "lines.slice(at + 1).filter((l) => !/^\\s*-/.test(l));",
+    "new": "lines.slice(at + 1);",
+    "tests": [
+      "test/server/homeguilds.test.js"
+    ]
+  },
+  {
+    "name": "US-regard-count-unbound",
+    "file": "game-server/src/questRegard.js",
+    "old": "regardLinesOf(lines, r.p, r.v) > r.c",
+    "new": "regardLinesOf(lines, r.p, r.v) >= 0",
+    "tests": [
+      "test/server/homeguilds.test.js"
+    ]
+  },
+  {
+    "name": "US-regard-amount-not-read",
+    "file": "game-server/src/questRegard.js",
+    "old": "if (g && g.target === t && (g.sign === '-' ? -1 : 1) * questParseInt(g.amount) === v) n++;",
+    "new": "if (g && g.target === t) n++;",
+    "tests": [
+      "test/server/homeguilds.test.js"
+    ]
+  },
+  {
+    "name": "US-regard-kin-not-asked",
+    "file": "game-server/src/questRegard.js",
+    "old": "qf > 0 && (f === qf || dict.get(f)?.parent === qf || dict.get(qf)?.parent === f);",
+    "new": "qf > 0 && f === qf;",
+    "tests": [
+      "test/server/homeguilds.test.js"
+    ]
+  },
+  {
+    "name": "US-regard-named-not-table",
+    "file": "game-server/src/questRegard.js",
+    "old": "  if (p.individualNPCName) return f === getIndividualFactionID(p.individualNPCName);",
+    "new": "  if (p.individualNPCName) return true;",
+    "tests": [
+      "test/server/homeguilds.test.js"
+    ]
+  },
+  {
+    "name": "US-regard-career-not-own",
+    "file": "game-server/src/questRegard.js",
+    "old": " : f === id;\n  }",
+    "new": " : true;\n  }",
+    "tests": [
+      "test/server/homeguilds.test.js"
+    ]
+  },
+  {
+    "name": "US-regard-people-held",
+    "file": "game-server/src/questRegard.js",
+    "old": "dict.get(f)?.type === T.People && !HELD.has(f)",
+    "new": "dict.get(f)?.type === T.People || HELD.has(f)",
+    "tests": [
+      "test/server/homeguilds.test.js"
+    ]
+  },
+  {
+    "name": "US-regard-type-not-read",
+    "file": "game-server/src/questRegard.js",
+    "old": "  if (p.factionTypeName) return typeFits(p.factionTypeName, f, dict);",
+    "new": "  if (p.factionTypeName) return true;",
+    "tests": [
+      "test/server/homeguilds.test.js"
+    ]
+  },
+  {
+    "name": "US-regard-failure-given",
+    "file": "game-server/src/questRegard.js",
+    "old": "    if (ending && !ending.failure) for",
+    "new": "    if (ending) for",
+    "tests": [
+      "test/server/homeguilds.test.js"
+    ]
+  },
+  {
+    "name": "US-regard-line-flat",
+    "file": "game-server/src/questRegard.js",
+    "old": "out.push([r.f, r.v, true]);",
+    "new": "out.push([r.f, r.v, false]);",
+    "tests": [
+      "test/server/homeguilds.test.js"
+    ]
+  },
+  {
+    "name": "US-regard-line-not-asked",
+    "file": "server/src/characterHome.js",
+    "old": "        const ask = groupHeld('guilds') ? questLineAsk(book, m) : null;",
+    "new": "        const ask = null;",
+    "tests": [
+      "test/server/homeguilds.test.js"
+    ]
+  },
+  {
+    "name": "US-regard-line-twice",
+    "file": "server/src/characterHome.js",
+    "old": "        await kept(questRegarded(book, m.s, m.p, m.v));",
+    "new": "        await kept(book);",
+    "tests": [
+      "test/server/homeguilds.test.js"
+    ]
+  },
+  {
+    "name": "US-regard-questor-not-sent",
+    "file": "server/src/homeQuests.js",
+    "old": "qf: take.f ?? 0,",
+    "new": "qf: 0,",
+    "tests": [
+      "test/server/homeguilds.test.js"
+    ]
+  },
+  {
+    "name": "US-regard-ending-not-sent",
+    "file": "server/src/homeQuests.js",
+    "old": "  const o = take && typeof m.o === 'string' ? { s: m.s, o: m.o } : {};",
+    "new": "  const o = {};",
+    "tests": [
+      "test/server/homeguilds.test.js"
+    ]
+  },
+  {
+    "name": "US-regard-ending-page-not-sent",
+    "file": "src/systems/questHome.js",
+    "old": "ok: quest.questSuccess ? 1 : 0, ...o })",
+    "new": "ok: quest.questSuccess ? 1 : 0 })",
+    "tests": [
+      "test/systems/questhome.test.js"
+    ]
+  },
+  {
+    "name": "US-regard-line-page-not-told",
+    "file": "src/systems/questHome.js",
+    "old": "    .then(() => h.session.quest({ k: 'rep', s: quest.questName, p, f, v }))",
+    "new": "    .then(() => null)",
+    "tests": [
+      "test/systems/questhome.test.js"
+    ]
+  },
+  {
+    "name": "US-raid-region-not-read",
+    "file": "src/systems/guildActs.js",
+    "old": "factionDict && raidLaneOfRegion(region) >= 0 ? ensureFactionRep",
+    "new": "factionDict ? ensureFactionRep",
+    "tests": [
+      "test/server/homeraid.test.js"
+    ]
+  },
+  {
+    "name": "US-raid-grant-not-given",
+    "file": "src/systems/guildActs.js",
+    "old": "  return !!store && grantRaidReputation({ player: entity, store }, region) === true;",
+    "new": "  return !!store;",
+    "tests": [
+      "test/server/homeraid.test.js"
+    ]
+  },
+  {
+    "name": "US-raid-judge-not-asked",
+    "file": "game-server/src/actVerdict.js",
+    "old": "    const raided = m.a?.rd !== undefined && raidStood(entity, m.a.rd);",
+    "new": "    const raided = false;",
+    "tests": [
+      "test/server/homeraid.test.js"
+    ]
+  },
+  {
+    "name": "US-raid-pixel-not-read",
+    "file": "server/src/raidRegard.js",
+    "old": "    if (px !== led.px || py !== led.py) continue;\n",
+    "new": "",
+    "tests": [
+      "test/server/homeraid.test.js"
+    ]
+  },
+  {
+    "name": "US-raid-earner-not-read",
+    "file": "server/src/raidRegard.js",
+    "old": " || told.has(b.ci) || !subs.has(b.sub)) continue;",
+    "new": " || told.has(b.ci)) continue;",
+    "tests": [
+      "test/server/homeraid.test.js"
+    ]
+  },
+  {
+    "name": "US-raid-told-twice",
+    "file": "server/src/raidRegard.js",
+    "old": "!REALM_CHARACTER_RE.test(b.ci) || told.has(b.ci) ||",
+    "new": "!REALM_CHARACTER_RE.test(b.ci) ||",
+    "tests": [
+      "test/server/homeraid.test.js"
+    ]
+  },
+  {
+    "name": "US-raid-homes-off-not-read",
+    "file": "server/src/raidRegard.js",
+    "old": "  if (!charHomesOn(env) || !env.CHARACTERS || raidRegionOfKey(led?.key) < 0) return [];",
+    "new": "  if (!env.CHARACTERS || raidRegionOfKey(led?.key) < 0) return [];",
+    "tests": [
+      "test/server/homeraid.test.js"
+    ]
+  },
+  {
+    "name": "US-raid-not-asked",
+    "file": "server/src/characterHome.js",
+    "old": "      const stood = await questStanding(this.env, h.id, h.save, { rd: raidRegionOfKey(key) });",
+    "new": "      const stood = null;",
+    "tests": [
+      "test/server/homeraid.test.js"
+    ]
+  },
+  {
+    "name": "US-raid-given-twice",
+    "file": "server/src/characterHome.js",
+    "old": "      if (this.raided.includes(key)) return { ok: true, again: true };\n",
+    "new": "",
+    "tests": [
+      "test/server/homeraid.test.js"
+    ]
+  },
+  {
+    "name": "US-raid-given-page-held",
+    "file": "server/src/characterHome.js",
+    "old": "      if (!groupHeld('guilds')) return { ok: true, page: true };\n      if (this.raided",
+    "new": "      if (this.raided",
+    "tests": [
+      "test/server/homeraid.test.js"
+    ]
+  },
+  {
+    "name": "US-pick-loot-not-fed",
+    "file": "game-server/src/seatDeeds.js",
+    "old": "if (r?.ok && r.g > 0) seat.events.onEvent({ ci: seat.ci, k: 'loot', gold: r.g });",
+    "new": "if (r?.ok && r.g > 0) void 0;",
+    "tests": [
+      "test/net/gsdeedlaw.test.js"
+    ]
+  },
+  {
+    "name": "US-pick-page-adds-served",
+    "file": "src/systems/talk/talk.js",
+    "old": "if (!told) addGoldPieces(player, gold, 'pick');",
+    "new": "addGoldPieces(player, gold, 'pick');",
+    "tests": [
+      "test/net/gsdeedlaw.test.js"
+    ]
+  },
+  {
+    "name": "US-pick-claim-not-refused",
+    "file": "server/src/characterHome.js",
+    "old": "      if (unpicked.length && mode === 'on') m.cs = m.cs.filter((/** @type {any} */ c) => c.k !== 'pick');\n",
+    "new": "",
+    "tests": [
+      "test/server/homepick.test.js"
+    ]
+  },
+  {
+    "name": "US-pick-refused-page-skills",
+    "file": "server/src/homeTheft.js",
+    "old": "(theftJudged() ? cs.filter((c) => c?.k === 'pick') : [])",
+    "new": "cs.filter((c) => c?.k === 'pick')",
+    "tests": [
+      "test/server/homepick.test.js"
+    ]
+  },
+  {
+    "name": "US-pick-finding-not-counted",
+    "file": "server/src/characterHome.js",
+    "old": "      if (unpicked.length) w.flags = flagsWith(w.flags, mode === 'on' ? 'pick-held' : 'log-pick-held');\n",
+    "new": "",
+    "tests": [
+      "test/server/homepick.test.js"
+    ]
+  },
+  {
+    "name": "US-roll-word-not-read",
+    "file": "server-account/src/rollServed.js",
+    "old": "    .includes('guilds:server');",
+    "new": "    .includes('guilds:page');",
+    "tests": [
+      "test/server/homeroll.test.js"
+    ]
+  },
+  {
+    "name": "US-roll-claim-regard-kept",
+    "file": "server-account/src/rollServed.js",
+    "old": "{ ...body, deltas: {} } : body);",
+    "new": "body : body);",
+    "tests": [
+      "test/server/homeroll.test.js"
+    ]
+  },
+  {
+    "name": "US-roll-claim-not-wired",
+    "file": "server-account/src/index.js",
+    "old": "await claimRoll(ctx, who.player, rollClaimOf(env, body));",
+    "new": "await claimRoll(ctx, who.player, body);",
+    "tests": [
+      "test/server/homeroll.test.js"
+    ]
+  },
+  {
+    "name": "US-roll-commit-not-told",
+    "file": "server/src/characterHome.js",
+    "old": "      rollTell(this, h, entry.save);\n",
+    "new": "",
+    "tests": [
+      "test/server/homeroll.test.js"
+    ]
+  },
+  {
+    "name": "US-roll-lines-not-counted",
+    "file": "server-account/src/rollServed.js",
+    "old": "Math.max(MIN_REPUTATION, v + (due.get(fid) ?? 0))",
+    "new": "Math.max(MIN_REPUTATION, v)",
+    "tests": [
+      "test/server/homeroll.test.js"
+    ]
+  },
+  {
+    "name": "US-roll-lines-never-go",
+    "file": "server-account/src/rollServed.js",
+    "old": "'DELETE FROM npc_roll_given WHERE char_id = ?1 AND seq <= ?2'",
+    "new": "'DELETE FROM npc_roll_given WHERE char_id = ?1 AND seq <= ?2 AND 0'",
+    "tests": [
+      "test/server/homeroll.test.js"
+    ]
+  },
+  {
+    "name": "US-roll-service-mode-not-read",
+    "file": "server-account/src/rollServed.js",
+    "old": "  if (!rollServed(env)) return { error: 'not-found' };\n",
+    "new": "",
+    "tests": [
+      "test/server/homeroll.test.js"
+    ]
+  },
+  {
+    "name": "US-roll-laid-twice",
+    "file": "server/src/homeRoll.js",
+    "old": "!Number.isSafeInteger(seq) || seq <= last ||",
+    "new": "!Number.isSafeInteger(seq) ||",
+    "tests": [
+      "test/server/homeroll.test.js"
+    ]
+  },
+  {
+    "name": "US-roll-bounds-not-kept",
+    "file": "server/src/homeRoll.js",
+    "old": "rep[i] = Math.min(MAX_REPUTATION, Math.max(MIN_REPUTATION, rep[i] + n));",
+    "new": "rep[i] = rep[i] + n;",
+    "tests": [
+      "test/server/homeroll.test.js"
+    ]
+  },
+  {
+    "name": "US-roll-other-faction-laid",
+    "file": "server/src/homeRoll.js",
+    "old": " || !GUILD_REP_FACTIONS.includes(f)) continue;",
+    "new": ") continue;",
+    "tests": [
+      "test/server/homeroll.test.js"
+    ]
+  },
+  {
+    "name": "US-roll-taken-not-kept",
+    "file": "server/src/homeRoll.js",
+    "old": "      h.heldClock = { ...clock, rg: laid.last };",
+    "new": "      h.heldClock = clock;",
+    "tests": [
+      "test/server/homeroll.test.js"
+    ]
+  },
+  {
+    "name": "US-roll-mark-not-held",
+    "file": "src/net/realm/heldClock.js",
+    "old": "  if (count(o.rg) && /** @type {number} */ (o.rg) > 0) /** @type {any} */ (out).rg = /** @type {number} */ (o.rg);\n",
+    "new": "",
+    "tests": [
+      "test/server/homeroll.test.js"
+    ]
+  },
+  {
+    "name": "US-roll-told-page-held",
+    "file": "server/src/homeRoll.js",
+    "old": "  const save = groupHeld('guilds') && h?.id && h.lease ? saveOf(text) : null;",
+    "new": "  const save = h?.id && h.lease ? saveOf(text) : null;",
+    "tests": [
+      "test/server/homeroll.test.js"
+    ]
+  },
+  {
+    "name": "US-roll-page-writes-held",
+    "file": "src/net/npcRollTracker.js",
+    "old": "      if (groupHeld('guilds')) return;\n",
+    "new": "",
+    "tests": [
+      "test/server/homeroll.test.js"
+    ]
+  },
+  {
+    "name": "US-roll-given-hall-none",
+    "file": "server-account/src/professions.js",
+    "old": "      ...(rollServed(env) ? [rollGivenStatement(db, {",
+    "new": "      ...(false ? [rollGivenStatement(db, {",
+    "tests": [
+      "test/net/chap2_halls.test.js"
+    ]
+  },
+  {
+    "name": "US-roll-given-hall-page",
+    "file": "server-account/src/professions.js",
+    "old": "      ...(rollServed(env) ? [rollGivenStatement(db, {",
+    "new": "      ...(true ? [rollGivenStatement(db, {",
+    "tests": [
+      "test/net/chap2_halls.test.js"
+    ]
+  },
+  {
+    "name": "US-roll-given-craft-none",
+    "file": "server-account/src/craftWrits.js",
+    "old": "      ...(rollServed(env) ? [rollGivenStatement(db, {",
+    "new": "      ...(false ? [rollGivenStatement(db, {",
+    "tests": [
+      "test/net/craftwrits_service.test.js"
+    ]
+  },
+  {
+    "name": "US-roll-given-receipt-none",
+    "file": "server-account/src/npcReceipts.js",
+    "old": "      ...(rollServed(env) ? [...new Set(credits.map((c) => c.faction))].map",
+    "new": "      ...(false ? [...new Set(credits.map((c) => c.faction))].map",
+    "tests": [
+      "test/net/chap2b_receipts.test.js"
+    ]
+  },
+  {
+    "name": "US-roll-given-receipt-page",
+    "file": "server-account/src/npcReceipts.js",
+    "old": "      ...(rollServed(env) ? [...new Set(credits.map((c) => c.faction))].map",
+    "new": "      ...(true ? [...new Set(credits.map((c) => c.faction))].map",
+    "tests": [
+      "test/net/chap2b_receipts.test.js"
+    ]
+  },
+  {
+    "name": "US-raid-cell-not-wired",
+    "file": "server/src/index.js",
+    "old": "      tellRaidRegard(this, led, earned);   // each earner's home on the town's pixel, once the cleanse is kept\n",
+    "new": "",
+    "tests": [
+      "test/net/raid3_raidLedger.test.js"
+    ]
+  },
+  {
+    "name": "US-roll-given-not-deleted",
+    "file": "server-account/src/realm.js",
+    "old": "    db.prepare('DELETE FROM npc_roll_given WHERE player = ? AND char_id = ?').bind(playerId, id), // and the credits its home had not taken\n",
+    "new": "",
+    "tests": [
+      "test/systems/guild/chap1_roll.test.js"
     ]
   }
 ]
