@@ -18422,7 +18422,6 @@
    "eodoric",
    "eodoric_drape",
    "eodoric_plated",
-   "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
    "face",
@@ -18481,7 +18480,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -18724,7 +18722,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "bf0647f3b1d7": []
+  "bf0647f3b1d7": [
+   "evening_gown",
+   "greaves_adamantium"
+  ]
  },
  "play_flute": {
   "72e8db036753": [],
