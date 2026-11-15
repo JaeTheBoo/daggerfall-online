@@ -358,8 +358,8 @@
  {
   "name": "STRICT-a-cast-for-free",
   "file": "game-server/src/heldCasts.js",
-  "old": "  f.entity.magicka = Math.max(",
-  "new": "  f.entity.magickaSpent = Math.max(",
+  "old": "  // the cast is spent as its page spent it: priced off the seat it was cast near, as the room's own foe's cast is\n  f.entity.magicka = Math.max(",
+  "new": "  // the cast is spent as its page spent it: priced off the seat it was cast near, as the room's own foe's cast is\n  f.entity.magickaSpent = Math.max(",
   "tests": [
    "test/server/gameserver_foecasts.test.js",
    "test/tooling/playtour_strict.test.js"
