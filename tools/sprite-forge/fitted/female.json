@@ -2,6 +2,7 @@
  "attack_axe": {
   "721ec7148ab1": [
    "formal_cloak_plated_skirted",
+   "hair_braid_plated",
    "khajiit_suit"
   ],
   "fb4cc0536e57": [
@@ -178,7 +179,6 @@
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
-   "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
    "hair_long_cloaked",
@@ -6748,6 +6748,7 @@
  "death": {
   "ae38a231f726": [
    "formal_cloak_plated_skirted",
+   "hair_braid_plated",
    "khajiit_suit"
   ],
   "d23254f981fe": [
@@ -6960,7 +6961,6 @@
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
-   "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
    "hair_long_cloaked",
@@ -7613,7 +7613,6 @@
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
-   "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
    "hair_long_cloaked",
@@ -8011,6 +8010,7 @@
   ],
   "b5cf31265077": [
    "formal_cloak_plated_skirted",
+   "hair_braid_plated",
    "khajiit_suit"
   ]
  },
@@ -13892,7 +13892,6 @@
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
-   "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
    "hair_long_cloaked",
@@ -14116,12 +14115,14 @@
   ],
   "6f3eb095c020": [
    "formal_cloak_plated_skirted",
+   "hair_braid_plated",
    "khajiit_suit"
   ]
  },
  "idle_staff": {
   "2414b0cc63ad": [
    "formal_cloak_plated_skirted",
+   "hair_braid_plated",
    "khajiit_suit"
   ],
   "977d439dfd97": [
@@ -14277,7 +14278,6 @@
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
-   "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
    "hair_long_cloaked",
@@ -14482,6 +14482,7 @@
  "jump": {
   "30c6916ff8c9": [
    "formal_cloak_plated_skirted",
+   "hair_braid_plated",
    "khajiit_suit"
   ],
   "c4804f800aa5": [
@@ -14678,7 +14679,6 @@
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
-   "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
    "hair_long_cloaked",
@@ -20176,7 +20176,6 @@
    "greaves_thieves",
    "hair_braid",
    "hair_braid_cloaked",
-   "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
    "hair_long_cloaked",
@@ -20592,6 +20591,7 @@
   ],
   "b804342195f0": [
    "formal_cloak_plated_skirted",
+   "hair_braid_plated",
    "khajiit_suit"
   ]
  },
