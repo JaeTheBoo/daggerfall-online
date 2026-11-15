@@ -6746,7 +6746,14 @@
   ]
  },
  "death": {
-  "ae38a231f726": [],
+  "ae38a231f726": [
+   "flail_daedric",
+   "helm_horned",
+   "sheath_dagger_iron_l",
+   "sheath_pistolet",
+   "shield_buckler_elven",
+   "sword"
+  ],
   "d23254f981fe": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -6898,7 +6905,6 @@
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
-   "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
@@ -6981,7 +6987,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_horned",
    "helm_iron",
    "helm_knights",
    "helm_leather",
@@ -7155,7 +7160,6 @@
    "sheath_dagger_elven",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron",
-   "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish",
@@ -7165,7 +7169,6 @@
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
    "sheath_greatsword",
-   "sheath_pistolet",
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
@@ -7187,7 +7190,6 @@
    "shield_buckler_daedric",
    "shield_buckler_dwarven",
    "shield_buckler_ebony",
-   "shield_buckler_elven",
    "shield_buckler_iron",
    "shield_buckler_mithril",
    "shield_buckler_orcish",
@@ -7302,7 +7304,6 @@
    "straps",
    "straps_cross",
    "straps_disc",
-   "sword",
    "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
@@ -7553,7 +7554,6 @@
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
-   "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
@@ -7636,7 +7636,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_horned",
    "helm_iron",
    "helm_knights",
    "helm_leather",
@@ -7810,7 +7809,6 @@
    "sheath_dagger_elven",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron",
-   "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish",
@@ -7820,7 +7818,6 @@
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
    "sheath_greatsword",
-   "sheath_pistolet",
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
@@ -7842,7 +7839,6 @@
    "shield_buckler_daedric",
    "shield_buckler_dwarven",
    "shield_buckler_ebony",
-   "shield_buckler_elven",
    "shield_buckler_iron",
    "shield_buckler_mithril",
    "shield_buckler_orcish",
@@ -7957,7 +7953,6 @@
    "straps",
    "straps_cross",
    "straps_disc",
-   "sword",
    "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
@@ -8010,7 +8005,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b5cf31265077": []
+  "b5cf31265077": [
+   "flail_daedric",
+   "helm_horned",
+   "sheath_dagger_iron_l",
+   "sheath_pistolet",
+   "shield_buckler_elven",
+   "sword"
+  ]
  },
  "gesture": {
   "8f9bd71b60ae": [
@@ -8244,7 +8246,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_horned",
    "helm_iron",
    "helm_knights",
    "helm_leather",
@@ -8344,7 +8345,6 @@
    "shield_buckler_daedric",
    "shield_buckler_dwarven",
    "shield_buckler_ebony",
-   "shield_buckler_elven",
    "shield_buckler_iron",
    "shield_buckler_mithril",
    "shield_buckler_orcish",
@@ -8404,7 +8404,6 @@
    "straps",
    "straps_cross",
    "straps_disc",
-   "sword",
    "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
@@ -8446,7 +8445,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "48698fee878d": []
+  "48698fee878d": [
+   "helm_horned",
+   "shield_buckler_elven",
+   "sword"
+  ]
  },
  "gunready": {
   "0338ce357503": [
@@ -8626,7 +8629,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_horned",
    "helm_iron",
    "helm_knights",
    "helm_leather",
@@ -8751,10 +8753,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "73fe240fde53": []
+  "73fe240fde53": [
+   "helm_horned"
+  ]
  },
  "gunreload": {
-  "7f7c811c7bc3": [],
+  "7f7c811c7bc3": [
+   "helm_horned"
+  ],
   "d7d804a18aaa": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -8932,7 +8938,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_horned",
    "helm_iron",
    "helm_knights",
    "helm_leather",
