@@ -13064,7 +13064,6 @@
    "kimono_drape",
    "kimono_plated",
    "leggings",
-   "loin_panels",
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
@@ -13138,7 +13137,6 @@
    "short_tunic_plated",
    "staff",
    "staff_adamantium",
-   "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
@@ -13182,7 +13180,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ecf0ee16e9ab": []
+  "ecf0ee16e9ab": [
+   "loin_panels",
+   "staff_daedric"
+  ]
  },
  "idle": {
   "81c782c62fea": [
