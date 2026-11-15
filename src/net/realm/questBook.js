@@ -268,6 +268,18 @@ export function questStepsDone(take, sym, rooms) {
   const steps = sym === '*' ? Object.values(take.st).flat(1) : take.st[sym];
   return !steps || steps.some((term) => term.every(atom));
 }
+/** The scripts whose success is the only door into the Thieves Guild and the Dark Brotherhood (guilds.js
+ *  guildInitiationQuestEnded reads the same names off its GUILDS). */
+export const GUILD_INITIATIONS = Object.freeze(['O0A0AL00', 'L0A01L00']);
+/**
+ * Whether the server holds the steps of every reward take `take` gives, the character seated in `rooms`: what a guild's
+ * initiation is held to at its end, since one reward of it (a letter in hand) asks no step at all. A take with no take
+ * is none. @param {Take | null} take @param {readonly string[]} rooms
+ */
+export function questStepsAllDone(take, rooms) {
+  if (!take) return false;
+  return take.st ? Object.keys(take.st).every((sym) => questStepsDone(take, sym, rooms)) : questStepsDone(take, '*', rooms);
+}
 /**
  * `book` after the game server told a kill of foe kind `t`: the oldest take that counts a kill of that kind and has
  * not seen one has seen it. One kill is one take's. @param {QuestBook | null} book @param {number} t @returns {QuestBook | null}

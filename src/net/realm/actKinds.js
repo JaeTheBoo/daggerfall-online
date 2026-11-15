@@ -537,6 +537,8 @@ export function actSetOf(k, set) {
 function keptOf(k, s) {
   if (k === BOOT_KIND)
     return Object.fromEntries(Object.entries(s).filter(([key]) => ruleOf(key) === 'act' || ruleOf(key) === 'book'));
+  // an initiation's join the home asks the judge of keeps the memberships beside the faction store (guildActs.js)
+  if (k === STANDING_KIND && heldPageField('guildMemberships') && s.guildMemberships !== undefined) return heldPageField('factionRep') && Object.keys(s).every((key) => key === 'factionRep' || key === 'guildMemberships') ? s : null;
   // a regard the home asks the judge of itself keeps the faction store alone, where the guilds are held
   if (k === STANDING_KIND) return heldPageField('factionRep') && Object.keys(s).every((key) => key === 'factionRep') ? s : null;
   if (!Object.hasOwn(ACT_KINDS, k)) return null;

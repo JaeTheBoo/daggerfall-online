@@ -5,6 +5,8 @@
 // (updateRank), under the online seats' ceiling: ranks 8 and 9 are a chapter's, never a review's. The reputation store
 // is built on the judge from the game's FACTION.TXT. Pure but for that.
 import { guildOfFaction, isEligibleToJoin, activeMemberships, membershipsFor, hasJoinedGroup, joinGuildJudged, INVITATION_ONLY, membershipOf, updateRankJudged } from './guild/guilds.js';
+import { GUILDS } from './guild/guilds.js';
+import { resolveVariantGuild } from './guild/guildVariants.js';
 import { ensureFactionRep, changeReputation } from './faction/factionRep.js';
 import { QUEST_SUCCESS_REP } from './quest/questRepute.js';
 import { donationFavour } from './guild/guildServiceActions.js';
@@ -35,7 +37,7 @@ export const GUILD_RULES = Object.freeze({
   guildJoin: (/** @type {any} */ entity, /** @type {any} */ a) => {
     // the page's own run has no book to read: the hall asked already, and the home's answer is the join
     if (!factionDict) return { ok: true, text: '' };
-    const guild = guildOfFaction(a.f, null, factionDict);
+    const guild = guildOfFaction(a.f, resolveVariantGuild(factionDict), factionDict);
     if (!guild || INVITATION_ONLY.includes(guild.name)) return refused(notTaken());
     const store = ensureFactionRep(entity, factionDict);
     if (!store || !isEligibleToJoin(entity, guild, store)) return refused(notTaken());
@@ -50,7 +52,7 @@ export const GUILD_RULES = Object.freeze({
    *  only renews a probation (guilds.js updateRank). */
   guildReview: (/** @type {any} */ entity, /** @type {any} */ a) => {
     if (!factionDict) return { ok: true, text: '' };
-    const guild = guildOfFaction(a.f, null, factionDict);
+    const guild = guildOfFaction(a.f, resolveVariantGuild(factionDict), factionDict);
     const store = guild ? ensureFactionRep(entity, factionDict) : null;
     if (!guild || !store) return refused(notMember());
     activeMemberships(entity);
@@ -86,6 +88,20 @@ export function regardGiven(entity, movesOf) {
 export function raidStood(/** @type {any} */ entity, /** @type {unknown} */ region) {
   const store = factionDict && raidLaneOfRegion(region) >= 0 ? ensureFactionRep(entity, factionDict) : null;
   return !!store && grantRaidReputation({ player: entity, store }, region) === true;
+}
+
+/** A guild's initiation the home says its character won, and holds the steps of (server/src/homeQuests.js): script
+ *  `s` joins its guild at rank 0 on the save's own date with the underworld floor, as Daggerfall's quest-end listener
+ *  does (guilds.js guildInitiationQuestEnded). A member already keeps the rank held. Answers whether it joined. */
+export function initiationJoined(/** @type {any} */ entity, /** @type {unknown} */ s) {
+  const guild = INVITATION_ONLY.map((name) => GUILDS[name]).find((g) => g.initiationQuest === s);
+  const store = guild && factionDict ? ensureFactionRep(entity, factionDict) : null;
+  if (!guild || !store) return false;
+  activeMemberships(entity);
+  const memberships = membershipsFor(entity.guildMemberships, vampireOf(entity));
+  if (hasJoinedGroup(memberships, guild.guildGroup)) return false;
+  joinGuildJudged(memberships, guild, ownDate(entity), store);
+  return true;
 }
 
 /** A donation's favour on the judge, the same roll the page reads (serviceActs.js donate): divine `v`'s regard may

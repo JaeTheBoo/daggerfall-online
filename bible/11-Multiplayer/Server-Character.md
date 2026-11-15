@@ -1746,6 +1746,13 @@ its person may stand in (`game-server/src/questRegard.js`). A questline's ending
 and a failure gives none. At a raid's cleanse the relay's town cell tells the home of each earner on the town's pixel
 (`server/src/raidRegard.js`). The judge runs Daggerfall's GrantReputation on the home's save, once a raid.
 
+**The two guilds of invitation.** The Thieves Guild and the Dark Brotherhood have no Join at a hall, and the page asks
+none. Their initiation quest's success is the door, as in Daggerfall. At that quest's end the home asks the judge to
+join (`j` in a `standing` ask) only where its quest book holds the take and the steps of every reward the quest gives
+(`questStepsAllDone`). The judge joins at rank 0 on the save's own date and keeps a member's rank. The end's answer
+tells the page the home's memberships. A temple's or an order's hall is read through its variant
+(`resolveVariantGuild`), so all eight temples and ten orders join and are reviewed.
+
 **The Roll held.** The account service's Roll keeps the same twenty-two. Under `guilds:server` the home's save is the
 word, because the home holds the character: the judge reads it for a join or a review, and the page is told it. Each
 commit that lands, the home tells the vault its twenty-two (`server/src/homeRoll.js`, `VAULT_ROLL_PATH`), and the Roll

@@ -68,6 +68,7 @@ import { mendCaused, ringMended, ringWorn } from '../../src/net/realm/mendLaw.js
 import { craftOnSave, craftBooked } from './homeCrafts.js';
 import { questBookHeld, clockQuested, questsReady, questAskOf, askQuestRoll, questPrints, questArrivals, questKillsSeen } from './homeQuests.js';
 import { questStanding, questEndAsk, questLineAsk } from './homeQuests.js';
+import { questJoinTold } from './homeQuests.js';
 import { questGoldDue } from './homeQuestGold.js';
 import { spoilAsked, spoilsArrived, spoilsClaimed, spoilsTribute } from './homeSpoils.js';
 import { spoilKillsTold } from './homeEarned.js';
@@ -2967,14 +2968,14 @@ export class Character {
         // a quest whose steps the server holds
         const take = (book.t ?? []).find((t) => t.s === m.s) ?? null;
         const played = questStepsDone(take, '*', h.owned.rooms ?? []) || mode === 'log';
-        const ask = groupHeld('guilds') && played ? questEndAsk(book, m) : null;
+        const ask = groupHeld('guilds') && played ? questEndAsk(book, m, { rooms: h.owned.rooms ?? [], log: mode === 'log' }) : null;
         const stood = ask ? await questStanding(this.env, h.id, h.save, ask) : null;
         if (this.held !== h) return;
         if (stood) h.save = stood;
         // a won quest's Renown, the server's where it holds every skill (homeSkills.js renownQuest)
         if (m.ok === 1) renownQuest((path, body) => vaultAsk(this.env, path, body), h, take, this._fieldsOf(h).level);
         await kept(questEnded(book, m.s));
-        return this._tellOne(ws, { t: 'quested', q, ok: true, n: book.n });
+        return this._tellOne(ws, { t: 'quested', q, ok: true, n: book.n, ...questJoinTold(take, m, h.save) });
       }
       if (m.k === 'rep') {
         // where the page holds the guilds its own regard stands; where the server does, the judge gives the line's

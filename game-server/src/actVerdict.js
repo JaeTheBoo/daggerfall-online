@@ -14,6 +14,7 @@ import { SERVER_FIELDS } from '../../src/net/realm/saveOwners.js';
 import { ACT_KINDS, BOOT_KIND, actValid, goldKind } from '../../src/net/realm/actKinds.js';
 import { STANDING_KIND } from '../../src/net/realm/actKinds.js';
 import { questStood, regardGiven, raidStood } from '../../src/systems/guildActs.js';
+import { initiationJoined } from '../../src/systems/guildActs.js';
 import { regardMovesOf } from './questRegard.js';
 import { countGold } from '../../src/net/realm/homeChange.js';
 import { forgiveLoans, foldEmpireAccounts, callInEmpireDebt, settleOverdueLoan, calculateMaxBankLoan, hasLoan } from '../../src/systems/banking.js';
@@ -330,6 +331,8 @@ function stood(m, id, spellsByIndex) {
     const given = regardGiven(entity, (dict) => regardMovesOf(m.a, dict));
     // and a raid's cleanse the relay's cell credited, in the region it names (raidRegard.js)
     const raided = m.a?.rd !== undefined && raidStood(entity, m.a.rd);
+    // and a guild's initiation the home holds the steps of, whose success is the only door into its guild
+    if (m.a?.j !== undefined && initiationJoined(entity, m.a.j)) return { status: 200, body: { ok: true, set: actSet(snapshotPlayer(entity, {}), ['factionRep', 'guildMemberships']) }, k: STANDING_KIND, id };
     if (!won && !given && !raided) return { status: 200, body: { ok: false, why: 'standing' }, k: STANDING_KIND, id, refused: true };
     return { status: 200, body: { ok: true, set: actSet(snapshotPlayer(entity, {}), ['factionRep']) }, k: STANDING_KIND, id };
   } catch (e) {
