@@ -19761,7 +19761,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -19939,7 +19938,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -20254,13 +20252,19 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "4bc9bdd78e84": []
+  "4bc9bdd78e84": [
+   "evening_gown_plated",
+   "peasant_blouse"
+  ]
  },
  "serve": {
   "e19ebd52c8f1": []
  },
  "shimmy": {
-  "7b84cc294ea3": [],
+  "7b84cc294ea3": [
+   "evening_gown_plated",
+   "peasant_blouse"
+  ],
   "fe96252c9358": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20341,7 +20345,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -20489,7 +20492,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -20710,7 +20712,10 @@
   "35d72cf3ec45": []
  },
  "slash": {
-  "0cbd10c22e0a": [],
+  "0cbd10c22e0a": [
+   "evening_gown_plated",
+   "peasant_blouse"
+  ],
   "4486ad844a02": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20801,7 +20806,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -20959,7 +20963,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -21239,7 +21242,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -21407,7 +21409,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
    "plain_robes",
@@ -21670,7 +21671,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c318dd7d1e8c": []
+  "c318dd7d1e8c": [
+   "evening_gown_plated",
+   "peasant_blouse"
+  ]
  },
  "sweep": {
   "475507c2b3ca": [

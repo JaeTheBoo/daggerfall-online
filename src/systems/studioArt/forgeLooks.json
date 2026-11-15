@@ -20139,23 +20139,23 @@
      },
      "braceready": {
       "cell": [
-       68,
+       67,
        113
       ],
       "frames": 1,
       "root": [
-       32,
+       31,
        111
       ]
      },
      "bracerun": {
       "cell": [
-       112,
+       110,
        109
       ],
       "frames": 4,
       "root": [
-       56,
+       55,
        99
       ]
      },
@@ -20271,12 +20271,12 @@
      },
      "gunready": {
       "cell": [
-       68,
+       67,
        113
       ],
       "frames": 1,
       "root": [
-       32,
+       31,
        111
       ]
      },
@@ -20293,12 +20293,12 @@
      },
      "gunrun": {
       "cell": [
-       112,
+       110,
        109
       ],
       "frames": 4,
       "root": [
-       56,
+       55,
        99
       ]
      },
@@ -46223,17 +46223,6 @@
       "root": [
        52,
        103
-      ]
-     },
-     "walk_staff": {
-      "cell": [
-       89,
-       118
-      ],
-      "frames": 4,
-      "root": [
-       44,
-       112
       ]
      },
      "xbowrun": {
@@ -102993,26 +102982,25 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
      "gunreload",
+     "gunrun",
      "pistolready",
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
-     "horseidle",
-     "horsewalk",
-     "horsegallop",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
-     "parry_bow",
-     "warcry_bow",
-     "breathe_bow",
+     "bracerun",
+     "xbowrun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -103021,12 +103009,13 @@
      "climb",
      "mantle",
      "vault",
-     "run",
      "cast",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun"
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "casual_pants": [
      "walk",
@@ -154344,7 +154333,7 @@
      },
      "run": {
       "cell": [
-       113,
+       112,
        107
       ],
       "frames": 4,

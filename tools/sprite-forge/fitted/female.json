@@ -1,6 +1,7 @@
 {
  "attack_axe": {
   "721ec7148ab1": [
+   "casual_dress_plated",
    "hair_short"
   ],
   "fb4cc0536e57": [
@@ -58,7 +59,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -454,7 +454,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -721,11 +720,13 @@
    "wrap_plated"
   ],
   "94050953c0b3": [
+   "casual_dress_plated",
    "hair_short"
   ]
  },
  "attack_sword": {
   "bd396df9966b": [
+   "casual_dress_plated",
    "hair_short"
   ],
   "eeef87aae44e": [
@@ -772,7 +773,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -1152,6 +1152,7 @@
  },
  "block": {
   "4bc4bf9eb9a9": [
+   "casual_dress_plated",
    "hair_short"
   ],
   "c65eb128e9c3": [
@@ -1198,7 +1199,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -1544,6 +1544,7 @@
  },
  "bow": {
   "7ee6c56825c3": [
+   "casual_dress_plated",
    "hair_short"
   ],
   "f2103e76977f": [
@@ -1611,7 +1612,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -1939,6 +1939,7 @@
  },
  "braceready": {
   "a5323fbaadd4": [
+   "casual_dress_plated",
    "hair_short"
   ],
   "cac0799deecd": [
@@ -1985,7 +1986,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -2273,6 +2273,7 @@
  },
  "bracerun": {
   "d86bc5c5894d": [
+   "casual_dress_plated",
    "hair_short"
   ],
   "ee813d5095cc": [
@@ -2319,7 +2320,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -6751,6 +6751,7 @@
  },
  "death": {
   "ae38a231f726": [
+   "casual_dress_plated",
    "hair_short"
   ],
   "d23254f981fe": [
@@ -6828,7 +6829,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -7483,7 +7483,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -8016,6 +8015,7 @@
    "wrap_plated"
   ],
   "b5cf31265077": [
+   "casual_dress_plated",
    "hair_short"
   ]
  },
@@ -8109,7 +8109,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -8454,6 +8453,7 @@
    "wrap_plated"
   ],
   "48698fee878d": [
+   "casual_dress_plated",
    "hair_short"
   ]
  },
@@ -8502,7 +8502,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -8760,11 +8759,13 @@
    "wrap_plated"
   ],
   "73fe240fde53": [
+   "casual_dress_plated",
    "hair_short"
   ]
  },
  "gunreload": {
   "7f7c811c7bc3": [
+   "casual_dress_plated",
    "hair_short"
   ],
   "d7d804a18aaa": [
@@ -8811,7 +8812,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -9071,6 +9071,7 @@
  },
  "gunrun": {
   "7cbaf511a6cb": [
+   "casual_dress_plated",
    "hair_short"
   ],
   "dae74c99e4c9": [
@@ -9117,7 +9118,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -9499,6 +9499,7 @@
  },
  "gunshot": {
   "07c57a8cc3cd": [
+   "casual_dress_plated",
    "hair_short"
   ],
   "b4bc1bf069fc": [
@@ -9545,7 +9546,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -9805,6 +9805,7 @@
  },
  "gunwalk": {
   "590a085e4006": [
+   "casual_dress_plated",
    "hair_short"
   ],
   "7730b84702aa": [
@@ -9851,7 +9852,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -10111,6 +10111,7 @@
  },
  "hang": {
   "8c1599982389": [
+   "casual_dress_plated",
    "hair_short"
   ],
   "965fdb90a374": [
@@ -10157,7 +10158,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -20770,7 +20770,6 @@
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
-   "hair_short",
    "hair_short_cloaked",
    "hair_short_plated",
    "hair_short_plated_cloaked",
@@ -21057,7 +21056,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f7d58f0aff03": []
+  "f7d58f0aff03": [
+   "hair_short"
+  ]
  },
  "sit": {
   "3ba3ce520935": []
@@ -21066,7 +21067,9 @@
   "7c08b8fa3460": []
  },
  "slash": {
-  "33462e2b6e62": [],
+  "33462e2b6e62": [
+   "hair_short"
+  ],
   "ce6e7024c6a1": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21237,7 +21240,6 @@
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
-   "hair_short",
    "hair_short_cloaked",
    "hair_short_plated",
    "hair_short_plated_cloaked",
@@ -21477,7 +21479,6 @@
    "hair_braid_cloaked",
    "hair_long",
    "hair_long_cloaked",
-   "hair_short",
    "hair_short_cloaked",
    "hair_tails",
    "hair_tails_cloaked",
@@ -21501,7 +21502,9 @@
    "tights",
    "vest"
   ],
-  "e60b2ecd8366": []
+  "e60b2ecd8366": [
+   "hair_short"
+  ]
  },
  "spell": {
   "59b9623459b2": [
@@ -21695,7 +21698,6 @@
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
-   "hair_short",
    "hair_short_cloaked",
    "hair_short_plated",
    "hair_short_plated_cloaked",
@@ -22042,7 +22044,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a3b92f7534b9": []
+  "a3b92f7534b9": [
+   "hair_short"
+  ]
  },
  "sweep": {
   "0d1be6835250": [
@@ -22064,7 +22068,6 @@
    "hair_braid_cloaked",
    "hair_long",
    "hair_long_cloaked",
-   "hair_short",
    "hair_short_cloaked",
    "hair_tails",
    "hair_tails_cloaked",
@@ -22087,10 +22090,14 @@
    "tights",
    "vest"
   ],
-  "935fcebc7e47": []
+  "935fcebc7e47": [
+   "hair_short"
+  ]
  },
  "swing2h": {
-  "b9a8a6eb15aa": [],
+  "b9a8a6eb15aa": [
+   "hair_short"
+  ],
   "c0f7abf9d6f9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22282,7 +22289,6 @@
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
-   "hair_short",
    "hair_short_cloaked",
    "hair_short_plated",
    "hair_short_plated_cloaked",
@@ -22699,7 +22705,6 @@
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
-   "hair_short",
    "hair_short_cloaked",
    "hair_short_plated",
    "hair_short_plated_cloaked",
@@ -22929,7 +22934,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c8137b46c1c6": []
+  "c8137b46c1c6": [
+   "hair_short"
+  ]
  },
  "twinguard": {
   "3e19303bf16f": [
@@ -23112,7 +23119,6 @@
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
-   "hair_short",
    "hair_short_cloaked",
    "hair_short_plated",
    "hair_short_plated_cloaked",
@@ -23333,10 +23339,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "df0773cc99f5": []
+  "df0773cc99f5": [
+   "hair_short"
+  ]
  },
  "twinmarch": {
-  "0b7797388405": [],
+  "0b7797388405": [
+   "hair_short"
+  ],
   "44a40a4d1720": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -23517,7 +23527,6 @@
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
-   "hair_short",
    "hair_short_cloaked",
    "hair_short_plated",
    "hair_short_plated_cloaked",
@@ -23920,7 +23929,6 @@
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
-   "hair_short",
    "hair_short_cloaked",
    "hair_short_plated",
    "hair_short_plated_cloaked",
@@ -24141,10 +24149,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ea21ae12d7ba": []
+  "ea21ae12d7ba": [
+   "hair_short"
+  ]
  },
  "vault": {
-  "91eb88113a05": [],
+  "91eb88113a05": [
+   "hair_short"
+  ],
   "b5d1f95a1dd8": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24305,7 +24317,6 @@
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
-   "hair_short",
    "hair_short_cloaked",
    "hair_short_plated",
    "hair_short_plated_cloaked",
@@ -24785,7 +24796,6 @@
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
-   "hair_short",
    "hair_short_cloaked",
    "hair_short_plated",
    "hair_short_plated_cloaked",
@@ -25117,7 +25127,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f0aaa5871baf": []
+  "f0aaa5871baf": [
+   "hair_short"
+  ]
  },
  "walk_bow": {
   "d85ebad5fbbe": [
@@ -25306,7 +25318,6 @@
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
-   "hair_short",
    "hair_short_cloaked",
    "hair_short_plated",
    "hair_short_plated_cloaked",
@@ -25523,10 +25534,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e61815c64dc6": []
+  "e61815c64dc6": [
+   "hair_short"
+  ]
  },
  "walk_staff": {
-  "6474815df1d7": [],
+  "6474815df1d7": [
+   "hair_short"
+  ],
   "eb540caaaabf": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25687,7 +25702,6 @@
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
-   "hair_short",
    "hair_short_cloaked",
    "hair_short_plated",
    "hair_short_plated_cloaked",
@@ -26031,7 +26045,6 @@
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
-   "hair_short",
    "hair_short_cloaked",
    "hair_short_plated",
    "hair_short_plated_cloaked",
@@ -26255,10 +26268,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cc97d6d9a937": []
+  "cc97d6d9a937": [
+   "hair_short"
+  ]
  },
  "warcry_bow": {
-  "37e1f3f5a870": [],
+  "37e1f3f5a870": [
+   "hair_short"
+  ],
   "e03bfbaabf09": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26445,7 +26462,6 @@
    "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
-   "hair_short",
    "hair_short_cloaked",
    "hair_short_plated",
    "hair_short_plated_cloaked",
