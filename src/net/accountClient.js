@@ -1334,9 +1334,8 @@ export const openGuest = (io, label = null, accepted = null) =>
  *  set (`set: true`; a service before acct131 answers `{ recoveryCode }`
  *  and ignores the ask) - and they are readable exactly once.
  *  TERMS1: with the versions ticked on the form that names it.
- *  It asks for a new session secret too (`rotate: true`), answered as
- *  `secret`: one copied off this device while the row was a guest's
- *  opens nothing once the row is named. The caller keeps the new one. */
+ *  It asks for a new session secret too (`rotate: true`, answered as
+ *  `secret`): a copy of the guest's old one opens nothing afterwards. */
 export const register = (io, handle, password, accepted = null) =>
   call(io, '/v1/auth/register', { handle, password, ...legalFields(accepted), set: true, rotate: true });
 
@@ -1573,11 +1572,22 @@ export function adoptIdentity(storage, { name, kind, glyphs, glyphsOff, aura, ar
   return keepSession(storage, next);
 }
 
+/** Whether the device holds another secret now than `asked`, the one a
+ *  refused call was sent with. A registration gives its session a new
+ *  secret, so a call sent just before it is refused for a secret already
+ *  replaced: that refusal says nothing of the session held now. */
+export function sessionMoved(storage, asked) {
+  const kept = storedSession(storage)?.secret ?? null;
+  return typeof asked === 'string' && asked !== '' && kept !== null && kept !== asked;
+}
+
 /** Forget it. Called on a deliberate sign-out AND whenever the service
  *  answers `auth`, because a secret the far end has stopped honouring
  *  is not a session - keeping it would make every later call fail the
- *  same way with nothing on screen explaining why. */
-export function forgetSession(storage) {
+ *  same way with nothing on screen explaining why. With `asked`, the
+ *  secret the refused call carried, a session that has moved on is kept. */
+export function forgetSession(storage, asked = null) {
+  if (sessionMoved(storage, asked)) return false;
   forgetSessionPass();   // SESSION-SIGN: the session's pass with it
   forgetRoster(storage, storedSession(storage)?.id);   // and the account's online characters as this device kept them
   try { storage?.removeItem?.(SESSION_KEY); return true; } catch { return false; }
@@ -1893,7 +1903,7 @@ export function accountTokenMinter({ fetch, storage, onIssued = null, character 
     // dropping it. ONLY `auth`: every other refusal is the service
     // having a bad minute, and signing a player out over a 503 or a
     // rate limit would make an outage permanent.
-    if (answer.error === 'auth') forgetSession(storage);
+    if (answer.error === 'auth') forgetSession(storage, session.secret);
     minter.lastWhy = answer.error ?? 'refused';
     // FIELD BUGS 29h (TOKEN-WAIT): the refusal said where a player can read it - without a token the relay refuses the
     // hello as "sign in to play online", which is all the World line can show, whatever the service's own answer was
@@ -2118,7 +2128,7 @@ export function accountLamp({ fetch, storage, waitMs = ACCOUNT_ACT_WAIT_MS }) {
   const post = waitedPost({ fetch, storage }, waitMs);
   return {
     // AUDIT FIVE-ASKS D3: a secret the service stopped honouring is not a session (forgetSession's law)
-    claim: async () => { const r = await post('/v1/lamp/claim', {}); if (r?.error === 'auth') forgetSession(storage); return r; },
+    claim: async () => { const asked = storedSession(storage)?.secret; const r = await post('/v1/lamp/claim', {}); if (r?.error === 'auth') forgetSession(storage, asked); return r; },
     account: () => storedSession(storage)?.id ?? null,   // AUDIT FIVE-ASKS D2: whose the lamp's answer is
   };
 }
@@ -2130,7 +2140,7 @@ export function accountLamp({ fetch, storage, waitMs = ACCOUNT_ACT_WAIT_MS }) {
 export function accountQuestlines({ fetch, storage, waitMs = ACCOUNT_ACT_WAIT_MS }) {
   const post = waitedPost({ fetch, storage }, waitMs);
   return {
-    claim: async (body) => { const a = await post('/v1/ql/claim', body); if (a?.error === 'auth') forgetSession(storage); return a; },
+    claim: async (body) => { const asked = storedSession(storage)?.secret; const a = await post('/v1/ql/claim', body); if (a?.error === 'auth') forgetSession(storage, asked); return a; },
     account: () => storedSession(storage)?.id ?? null,   // whose the line's pay is: none signed in, none asked
     guest: () => (storedSession(storage)?.kind ?? null) === 'guest',   // AUDIT QUESTLINES LINES-2: a guest's witnessed deed is never recorded
   };

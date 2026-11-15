@@ -158,14 +158,39 @@ async function asBot(/** @type {any} */ env, /** @type {any} */ fetchFn, /** @ty
 export { asBot as discordAsBot };
 
 /**
+ * Whether Discord refused the bot itself, whatever it was asked: its token (401), its leave in the channel or the
+ * server (403), or a channel or a server that is not there (404). Nothing it was asked to post is at fault.
+ * @param {number} status
+ */
+export const botRefused = (status) => status === 401 || status === 403 || status === 404;
+
+/**
+ * Say once an isolate that Discord refuses the bot, by the switch whose work it holds up and the status answered.
+ * @param {string} name the switch @param {number} status
+ */
+export function botRefusedSaid(name, status) {
+  switchWarning(name, `Discord refuses the bot (status ${status}): its token, its leave there, or the id it was given is wrong, and nothing is sent until it is put right`);
+}
+
+/**
+ * Ask Discord to give or take the linked member's role. Answers Discord's status: 204 for done, 404 for a member
+ * who is not on the server, 0 where Discord could not be reached. Asked only while `linkedRoleOn`.
+ * @param {any} env @param {any} fetchFn @param {string} discordId @param {boolean} give @returns {Promise<number>}
+ */
+export async function linkedRoleStatus(env, fetchFn, discordId, give) {
+  const said = await asBot(env, fetchFn, give ? 'PUT' : 'DELETE', `/guilds/${env.DISCORD_GUILD_ID}/members/${discordId}/roles/${env.DISCORD_LINKED_ROLE}`);
+  return said.status;
+}
+
+/**
  * Give or take the linked member's role. A member who is not on the server has no role to give; that is no failure.
  * @param {any} env @param {any} fetchFn @param {string} discordId @param {boolean} give
  */
 export async function setLinkedRole(env, fetchFn, discordId, give) {
   if (!linkedRoleOn(env)) return false;
-  const said = await asBot(env, fetchFn, give ? 'PUT' : 'DELETE', `/guilds/${env.DISCORD_GUILD_ID}/members/${discordId}/roles/${env.DISCORD_LINKED_ROLE}`);
-  if (said.status !== 204 && said.status !== 404) console.warn('[discord] the linked role was not set:', said.status);
-  return said.status === 204;
+  const status = await linkedRoleStatus(env, fetchFn, discordId, give);
+  if (status !== 204 && status !== 404) console.warn('[discord] the linked role was not set:', status);
+  return status === 204;
 }
 
 /** Who signed in at Discord: `{ id, name }`, or null. The code is spent with Discord; nothing of its answer is kept. */

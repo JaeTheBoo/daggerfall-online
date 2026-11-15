@@ -7,7 +7,7 @@ import { verifyPassword } from './passwordPepper.js';
 import { modAct } from './safety.js';
 import { isBanned, bannedUntil, HISTORY_MAX, OWN_REASON_SQL } from './sanctions.js';
 import { sendCard, md, discordOn } from './discord.js';
-import { siteUrl } from './discordSite.js';
+import { siteUrl, botRefused, botRefusedSaid } from './discordSite.js';
 import { eraseOn } from './accountErase.js';
 import { switchOn, switchWarning } from './siteSwitches.js';
 import { visibleText } from '../../src/net/wire.js';
@@ -148,10 +148,20 @@ export async function bannedDoor(ctx, env, body) {
 }
 
 /**
- * THE PANEL'S APPEAL DOORS (behind a staff session, staff.js). The list is every member's to read and every read is
- * audited; a tally (`tally`) answers the count that wait and nothing else, so it writes no row. Granting lifts
- * the sanction through the moderators' one act, so who may lift what is asked there. A ban is lifted by the id of the
- * act appealed, in the statement that lifts it. A lift that fails or throws gives the appeal back while it stands.
+ * The place a page of the list starts after: the last appeal of the page before, as the list answered it (`next`).
+ * Anything else is the list's start. @param {any} from @returns {{ open: boolean, at: number, id: string }|null}
+ */
+function appealPlace(from) {
+  if (!from || typeof from !== 'object' || typeof from.open !== 'boolean') return null;
+  if (!Number.isSafeInteger(from.at) || from.at < 0 || typeof from.id !== 'string' || !from.id || from.id.length > 64) return null;
+  return { open: from.open, at: from.at, id: from.id };
+}
+
+/**
+ * THE PANEL'S APPEAL DOORS (behind a staff session, staff.js). Every read of the list is audited; a tally (`tally`)
+ * answers the count alone and writes no row. Granting lifts the sanction through the moderators' one act, where
+ * who may lift what is asked, by the id of the act appealed, in the statement that lifts it; one with no act on
+ * the record, only while none of its kind was made since. A lift that fails or throws gives the appeal back.
  * @param {any} ctx @param {any} env @param {string} path @param {any} body @param {{ player: any, role: string }} who
  * @param {(act: string, target?: string|null, detail?: object|null, how?: object) => any} audit
  */
@@ -164,20 +174,26 @@ export async function staffAppeals(ctx, env, path, body, who, audit) {
       return { total: Number(open?.n ?? 0) };
     }
     const all = body.all === true;
-    const from = Number.isSafeInteger(body.from) && body.from > 0 ? body.from : 0;
+    const after = appealPlace(body.from);
     // The open appeals first, the one that has waited longest at their head; the answered after, the newest first.
+    // A page starts after the last appeal of the page before, by that appeal's own time and id: an appeal answered
+    // or sent between two reads moves no later one out of the next page.
     const [listed, waiting] = await db.batch([
       db
         .prepare(
           `SELECT a.*, p.handle, p.guest_name, p.banned_until, p.ban_reason, p.banned_by, p.muted_until, m.actor AS made_by FROM appeals a JOIN players p ON p.id = a.player_id
            LEFT JOIN mod_actions m ON m.id = a.action_id
            WHERE (?1 = 1 OR a.status = 'open')
-           ORDER BY a.status = 'open' DESC, CASE WHEN a.status = 'open' THEN a.created_at END, a.created_at DESC, a.id LIMIT ?2 OFFSET ?3`,
+             AND (?3 IS NULL
+               OR (?3 = 1 AND (a.status != 'open' OR a.created_at > ?4 OR (a.created_at = ?4 AND a.id > ?5)))
+               OR (?3 = 0 AND a.status != 'open' AND (a.created_at < ?4 OR (a.created_at = ?4 AND a.id > ?5))))
+           ORDER BY a.status = 'open' DESC, CASE WHEN a.status = 'open' THEN a.created_at END, a.created_at DESC, a.id LIMIT ?2`,
         )
-        .bind(all ? 1 : 0, APPEALS_PAGE + 1, from),
+        .bind(all ? 1 : 0, APPEALS_PAGE + 1, after ? (after.open ? 1 : 0) : null, after?.at ?? null, after?.id ?? null),
       db.prepare("SELECT COUNT(*) AS n FROM appeals WHERE status = 'open'"),
     ]);
     const rows = listed?.results ?? [];
+    const last = rows.length > APPEALS_PAGE ? rows[APPEALS_PAGE - 1] : null;
     await audit('appeals-read', null, { all }, { onceIn: 10 * 60 }).run();
     return {
       appeals: rows.slice(0, APPEALS_PAGE).map((/** @type {any} */ row) => ({
@@ -188,7 +204,7 @@ export async function staffAppeals(ctx, env, path, body, who, audit) {
         mine: row.kind === 'ban' && (row.made_by ?? row.banned_by) === me.id,
         answeredBy: row.answered_name ?? null,
       })),
-      next: rows.length > APPEALS_PAGE ? from + APPEALS_PAGE : null,
+      next: last ? { open: last.status === 'open', at: Number(last.created_at), id: String(last.id) } : null,
       total: Number(waiting?.results?.[0]?.n ?? 0),
     };
   }
@@ -200,9 +216,10 @@ export async function staffAppeals(ctx, env, path, body, who, audit) {
     .bind(body.id)
     .first();
   if (!row) return { error: 'no-appeal' };
-  // The appeal answers one sanction. It is still the one in question only while no newer one of its kind stands.
+  // The appeal answers one sanction. It is still the one in question only while no newer one of its kind stands:
+  // the newest act is the one appealed, or, for a sanction with no act on the record, none was made since the appeal.
   const newest = await lastAction(db, row.player_id, row.kind);
-  const same = row.action_id == null || newest?.id === row.action_id;
+  const same = row.action_id == null ? !(newest && newest.at >= row.created_at) : newest?.id === row.action_id;
   // An appeal is a second look: whoever made the sanction may take it back, and may not be the one to uphold it.
   const maker = row.made_by ?? (same ? row.banned_by : null);
   if (!body.grant && row.kind === 'ban' && maker === me.id) return { error: 'appeal-own' };
@@ -226,7 +243,9 @@ export async function staffAppeals(ctx, env, path, body, who, audit) {
         )
         .bind(row.id, nowS, me.id, row.player_id, row.told ? 1 : 0)
         .run();
-    const act = row.kind === 'ban' ? { act: /** @type {'unban'} */ ('unban'), only: row.action_id } : { act: /** @type {'mute'} */ ('mute'), minutes: 0 };
+    // the lift names the sanction appealed, by its act or by the appeal's time, and lands only while that is the newest
+    const names = row.action_id == null ? { since: row.created_at } : { only: row.action_id };
+    const act = row.kind === 'ban' ? { act: /** @type {'unban'} */ ('unban'), ...names } : { act: /** @type {'mute'} */ ('mute'), minutes: 0, ...names };
     /** @type {any} */
     let lifted;
     try {
@@ -240,7 +259,7 @@ export async function staffAppeals(ctx, env, path, body, who, audit) {
       await giveBack();
       return lifted;
     }
-    // a newer ban fell between the read above and the lift: the appeal is answered, and that ban stands
+    // a newer sanction fell between the read above and the lift: the appeal is answered, and that sanction stands
     if (lifted.newer) lifts = false;
   }
   await audit('appeal-answer', row.player_id, { id: row.id, kind: row.kind, grant: body.grant, lifted: lifts }, { okIf: { sql: 'EXISTS (SELECT 1 FROM appeals WHERE id = ? AND answered_at = ? AND answered_by = ?)', args: [row.id, nowS, me.id] } }).run();
@@ -266,8 +285,8 @@ export function appealCard(/** @type {any} */ row, /** @type {string|null} */ si
  * The clock's step: tell the moderators' channel of the open appeals it has not heard of, a few a firing. An appeal
  * answered before the channel heard of it is never told: the switch turned on late tells of what waits, not of what
  * is done. It runs only while `APPEALS_DISCORD` is on. A card Discord could not take waits, and so does every card
- * while Discord refuses the bot itself (401, 403): that is the bot's token or its leave in the channel, and no card
- * is at fault. Any other card Discord refuses is not tried again.
+ * while Discord refuses the bot itself (401, 403, or 404 for a channel that is not there): no card is at fault, the
+ * step stops and says so once, and no appeal is marked told. Any other card Discord refuses is not tried again.
  * @param {any} ctx @param {any} env @param {(url: string, init: any) => Promise<Response>} [fetchFn]
  */
 export async function tellAppeals(ctx, env, fetchFn = (url, init) => globalThis.fetch(url, init)) {
@@ -282,7 +301,11 @@ export async function tellAppeals(ctx, env, fetchFn = (url, init) => globalThis.
   let told = 0;
   for (const row of rows) {
     const sent = await sendCard(env, fetchFn, appealCard(row, siteUrl(env)), null, { nonce: `appeal-${row.id}`.slice(0, 25) });
-    if ('down' in sent || ('refused' in sent && (sent.refused === 401 || sent.refused === 403))) break;
+    if ('down' in sent) break;
+    if ('refused' in sent && botRefused(sent.refused)) {
+      botRefusedSaid('APPEALS_DISCORD', sent.refused);
+      break;
+    }
     await ctx.db.prepare('UPDATE appeals SET told = 1 WHERE id = ?').bind(row.id).run();
     told += 1;
   }

@@ -25,12 +25,15 @@ banned account is handed no ticket. The session is written only while the link s
 that player, so a code left approved opens nothing once the account is recovered, unlinked or erased.
 
 **The linked role** (`setLinkedRole`). The bot gives one role to a member who links, and takes it back on unlink,
-on a recovery and on erasure. A member who is not on the server has no role to give; that is no failure.
+on a recovery, on a registration that found a link on a guest's row, and on erasure. A member who is not on the
+server has no role to give; that is no failure. An erasure takes the role back before it removes the link, and
+waits for a later firing where Discord could not take the ask (`server-account/src/accountErase.js`).
 
 **The news** (`server-account/src/discordClock.js` `discordNewsStep`). About once an hour, for each running copy of
 the service, the site's firing posts the releases the channel has not heard, a few at a time, and marks each told.
-Only news newer than `NEWS_FRESH_S` is posted: older rows are marked told unsent, so a channel switched on late
-hears the newest release and not every one before it.
+Only news newer than `NEWS_FRESH_S` is posted, so a channel switched on late hears the newest release and not
+every one before it. Older rows are marked told unsent only in a step in which Discord answered a post and did not
+refuse the bot. While nobody could hear it, no news is written off.
 
 **The Reckoning** (`discordEventsStep`). The next Reckoning is put on the server's calendar once, from the seat
 week's own law (`src/net/townSeatLaw.js`).
@@ -44,8 +47,9 @@ workflow reads which release that was from the run's own log, and refreshes that
 ## Rules
 
 - The bot never tries again a post Discord refused. What Discord could not take waits for the next step.
-- A refusal of the bot itself (401 or 403: its token, or its leave in the channel or server) is no post's fault. The
-  step stops, marks nothing, and tries again at its next turn.
+- A refusal of the bot itself is no post's fault: its token (401), its leave in the channel or server (403), or a
+  channel or server that is not there (404). The step stops, marks nothing, and tries again at its next turn. It
+  says so once for each running copy of the service, by the switch it holds up and the status (`botRefusedSaid`).
 - The door a browser comes back to is counted in the database by the address's block, so every running copy of the
   service sees the count.
 - Unlinking has no switch: it only closes something.

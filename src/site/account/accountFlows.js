@@ -69,7 +69,7 @@ export async function createAccount(via, storage, { handle, password, again, ter
   const named = await askRegister({ ...via, secret: session.secret }, handle.trim(), password);
   if (!named.ok) {
     // a guest the service no longer knows is forgotten, so the next press starts from a new one
-    if (named.error === 'auth' || named.error === 'no-account') forgetSiteSession(storage);
+    if (named.error === 'auth' || named.error === 'no-account') forgetSiteSession(storage, session.secret);
     return failed(named);
   }
   // The service gives the named account's session a new secret: one copied off this device while it was a guest's
@@ -123,7 +123,7 @@ export async function loadAccount(via, storage) {
   if (!session) return { ok: false, error: 'auth' };
   const answer = await askAccount({ ...via, secret: session.secret });
   if (!answer.ok) {
-    if (answer.error === 'auth') forgetSiteSession(storage);
+    if (answer.error === 'auth') forgetSiteSession(storage, session.secret);
     return failed(answer);
   }
   adoptName(storage, answer.data.account, session.secret);

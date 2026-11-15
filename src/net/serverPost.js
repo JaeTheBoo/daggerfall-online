@@ -10,7 +10,7 @@
 // `needsAnswer` - a claim that landed with its answer lost cannot put the item in the pack, and the checkpoint after it
 // would write the record without it. So a lost answer ends the session (`abandon`), and a join reads the record, which
 // holds it.
-import { call, forgetSession } from './accountClient.js';
+import { call, forgetSession, sessionMoved } from './accountClient.js';
 import { postHead, postWhole, unclaimedOf, POST_POLL_MS, POST_BOX_MAX } from './postLaw.js';
 import { validLootItem } from '../systems/loot/loot.js';
 import { ReportDesk } from './privateReport.js'; // PRIVATE-REPORT: the report form's desk, kept on the box for the sitting
@@ -159,6 +159,11 @@ export class PostBox {
   /** A refusal the whole box answers to: `auth` forgets the session, a guest is a guest. True when it was one. */
   _boxRefusal(io, error) {
     if (error === 'auth') {
+      // refused for a secret the device has since replaced: the box keeps what it holds and looks again
+      if (sessionMoved(io?.storage, io?.secret)) {
+        this.at = 0;
+        return true;
+      }
       forgetSession(io?.storage);
       this.state = 'signed-out';
       this.post = [];

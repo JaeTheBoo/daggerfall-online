@@ -10,13 +10,19 @@ turns it on.
 Arena, of Iliac Hand and of the King's Gambit, and the Elite Breach's champions by bracket. The game names these
 players in its titles. The read is kept in the isolate, so a busy page costs the database one read a window.
 
+**A kept read** (`server-account/src/siteKept.js` `keptRead`). Callers that arrive together share one read. A read
+still out after `KEPT_FLIGHT_S` seconds is given up on, and the next caller starts a new one. When a read fails,
+the last good answer is served for `KEPT_STALE_S` seconds past its own time; after that the failure is answered,
+and the page says the service could not be read.
+
 **A character's page** (`publicCharacter`, `character/index.html`). It exists only where the character's owner
 turned it on (`setPublicChar`). It says the character's name and level, its guild's name and tag, and its race
 and class where those are the game's own (`PUBLIC_RACES`, `PUBLIC_CLASSES`). A class a player made carries a name
 they typed, and the page shows none. A name the law for names read out to everyone refuses is on no page
 (`wornNameRefusal`). Turned off, a page is gone within a minute (`CHAR_KEPT_S`). Its owner can always turn a page
 off, a fallen character's too, and the owner's list names every page that is on. A banned account's pages are not
-served while its ban stands. The account's own list and switch answer only while the feeds are on (`SITE_FEEDS`).
+served while its ban stands, nor a frozen account's while staff hold it frozen. The account's own list and switch
+answer only while the feeds are on (`SITE_FEEDS`).
 
 **The share card** (`shareCardSvg`). A picture of words in a frame, drawn as SVG from the page's own facts. No
 picture of the game is in it.
@@ -27,9 +33,11 @@ line in the Aurum ledger.
 
 **Web push** (`server-account/src/webPush.js`). An account's browsers are told when its appeal is answered. The
 message is encrypted for the one browser that subscribed and sent only to the push services browsers use. A
-subscription its push service says is gone is deleted, and so is one that failed `PUSH_FAILS_MAX` sends in a row.
-An account holds a few subscriptions at most; past that the service keeps none and says so (`push-full`), and the
-page lets the browser's own subscription go. A recovery and a sign-out everywhere forget them all.
+subscription its push service says is gone is deleted. So is one that failed `PUSH_FAILS_MAX` sends in a row by
+the browser's own fault (`pushFailCounts`): a push service that is busy, down or refusing the service's key counts
+against no browser. An account holds a few subscriptions at most; past that the service keeps none and says so
+(`push-full`), and the page lets the browser's own subscription go. A recovery and a sign-out everywhere forget
+them all. The page is offered push only while the service's two key halves are a pair.
 
 ## Rules
 

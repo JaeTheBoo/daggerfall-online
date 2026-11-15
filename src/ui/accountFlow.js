@@ -67,6 +67,7 @@ import {
   storedSession,
   keepSession,
   forgetSession,
+  sessionMoved,
   accountRefusalText,
   handleShapeOk,
   PASSWORD_MIN_LEN,
@@ -377,7 +378,11 @@ export function AccountFlow({ io, storage, onChange = () => {}, now = () => Date
   /** Every call goes through here so `auth` is handled in exactly one
    *  place. A second place is a second chance to forget. */
   async function ask(fn) {
-    const r = await fn();
+    const asked = secret();
+    let r = await fn();
+    // refused for a secret this device has since replaced (a registration in another window gives its session a
+    // new one): nobody is signed out, and the call is asked once more under the secret held now
+    if (!r.ok && r.error === 'auth' && sessionMoved(storage, asked)) r = await fn();
     if (!r.ok && r.error === 'auth') {
       signedOut(accountRefusalText('auth'));
       return null;

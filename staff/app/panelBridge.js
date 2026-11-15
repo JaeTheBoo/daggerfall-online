@@ -3,7 +3,7 @@
 // asked for itself: a frame of its own page, or a tab it opened. It answers the words only a staff session can: a
 // follow token for a room, Hide me turned on or off, and the tags over players staff are watching. A message from
 // any other window, of this site or not, is not read.
-import { STAFF_BRIDGE_MARK } from '../../src/net/staffBridge.js';
+import { STAFF_BRIDGE_MARK, STAFF_SESSION_KEY } from '../../src/net/staffBridge.js';
 
 /** How long the tags a game asks for are kept before the panel reads them again, ms. */
 export const TAGS_KEPT_MS = 30_000;
@@ -128,9 +128,32 @@ export function createPanelBridge({ call, win = globalThis.window, now = () => D
       peers.set(tab, () => element.contentWindow);
       return tab;
     },
-    /** Open the game in a tab of its own, which keeps this page as its opener. Null where the browser opened none. @param {string} url */
+    /**
+     * Open the game in a tab of its own, which keeps this page as its opener. Null where the browser opened none.
+     * A browser hands the new tab a copy of this tab's storage as it stands at the call. So the staff session is out
+     * of the storage for the length of the call, and the tab is born without one.
+     * @param {string} url
+     */
     open(url) {
-      const opened = win.open(url, '_blank');
+      let store = null;
+      let session = null;
+      try {
+        store = win.sessionStorage;
+        session = store.getItem(STAFF_SESSION_KEY);
+        store.removeItem(STAFF_SESSION_KEY);
+      } catch {
+        session = null;
+      }
+      let opened = null;
+      try {
+        opened = win.open(url, '_blank');
+      } finally {
+        try {
+          if (session !== null) store.setItem(STAFF_SESSION_KEY, session);
+        } catch {
+          /* the panel holds its session in memory as well */
+        }
+      }
       if (!opened) return null;
       const tab = `tab-${++minted}`;
       peers.set(tab, () => opened);

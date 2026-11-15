@@ -104,8 +104,8 @@
   {
     "name": "ACC1d-11-a-bad-minute-signs-the-player-out",
     "file": "src/net/accountClient.js",
-    "old": "    if (answer.error === 'auth') forgetSession(storage);",
-    "new": "    forgetSession(storage);",
+    "old": "    if (answer.error === 'auth') forgetSession(storage, session.secret);",
+    "new": "    forgetSession(storage, session.secret);",
     "tests": [
       "test/net/acc1dclient.test.js"
     ],

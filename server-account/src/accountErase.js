@@ -7,8 +7,8 @@
 import { passwordRefused } from './passwordProof.js';
 import { deleteSave } from './saves.js';
 import { saveKey } from './service.js';
-import { switchOn } from './siteSwitches.js';
-import { setLinkedRole, linkedRoleOn } from './discordSite.js';
+import { switchOn, switchWarning } from './siteSwitches.js';
+import { linkedRoleStatus, linkedRoleOn } from './discordSite.js';
 
 /** The days between the request and the erasure. */
 export const ERASE_GRACE_DAYS = 14;
@@ -126,11 +126,25 @@ async function leftGuilds(ctx, id) {
 }
 
 /**
+ * Whether Discord's answer to taking a role back lets the erasure go on. One it could not take (no answer, 429, a
+ * 5xx) does not: the link still says whose role it is, and a later firing asks again. Any other answer does: the
+ * role is gone, the member is not on the server, or the bot itself is refused, which is said once and waits for
+ * nobody. @param {number} status
+ */
+function roleSettled(status) {
+  if (status === 0 || status === 429 || status >= 500) return false;
+  if (status !== 204 && status !== 404) {
+    switchWarning('DISCORD_LINKED_ROLE', `Discord answered ${status} when an erased account's role was taken back, and the erasure went on without it`);
+  }
+  return true;
+}
+
+/**
  * The clock's step: erase one account whose days have run out, the one worked on longest ago first. Its saves go
- * first, a few a firing, so an account with many is finished over several; then its guilds; then everything else
- * in one batch. An account staff hold frozen waits until it is let go. A step that left more for the next firing
- * marks the account ready again; one that failed leaves it tried, to wait ERASE_RETRY_S, so an account that cannot
- * be erased does not spend every firing. Last, a linked member's Discord role is taken back. Answers 1 when finished.
+ * first, a few a firing; then its guilds; then a linked member's Discord role is taken back, while the link still
+ * says whose it is; then everything else in one batch. An account staff hold frozen waits until it is let go. A
+ * step that left more for the next firing marks the account ready again; one that failed, or whose role Discord
+ * could not take back, leaves it tried, to wait ERASE_RETRY_S. Answers 1 when finished.
  * @param {{ db: any, nowS: number }} ctx @param {any} env @param {(url: string, init?: any) => Promise<any>} [fetchFn]
  */
 export async function eraseStep(ctx, env, fetchFn = (url, init) => globalThis.fetch(url, init)) {
@@ -162,8 +176,7 @@ export async function eraseStep(ctx, env, fetchFn = (url, init) => globalThis.fe
     return 0;
   }
   const link = linkedRoleOn(env) ? await db.prepare('SELECT discord_id FROM discord_links WHERE player_id = ?').bind(id).first() : null;
+  if (link?.discord_id && !roleSettled(await linkedRoleStatus(env, fetchFn, link.discord_id, false))) return 0;
   const done = await db.batch(eraseStatements(db, id, nowS));
-  if (!done?.at(-1)?.meta?.changes) return 0;
-  if (link?.discord_id) await setLinkedRole(env, fetchFn, link.discord_id, false).catch(() => false);
-  return 1;
+  return done?.at(-1)?.meta?.changes ? 1 : 0;
 }

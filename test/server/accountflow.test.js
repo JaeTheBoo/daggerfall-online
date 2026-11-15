@@ -415,6 +415,59 @@ test('ACC1e: the code stage is left only by acknowledging it, and the code is go
   assert.equal(flow.codesFor, '', 'and whose it was');
 });
 
+test('a registration asks for a new session secret, and the one answered is kept in the old one\'s place', async () => {
+  const typed = async (flow) => {
+    flow.go('register');
+    flow.set('handle', 'Nystul');
+    flow.set('password', 'correcthorse');
+    flow.set('confirm', 'correcthorse');
+    flow.agree('terms', true);
+    flow.agree('privacy', true);
+    await flow.submit();
+  };
+  const held = { ...GUEST, glyphs: ['fang'], nameAsAt: 7 };
+  const { flow, calls, storage } = flowWith({
+    '/v1/account': { body: VIEW },
+    '/v1/auth/register': { body: { recoveryCodes: ['CODE1-CODE2'], handle: 'Nystul', secret: 'sec-turned' } },
+  }, held);
+  await flow.start();
+  await typed(flow);
+  const asked = calls.find((c) => c.path === '/v1/auth/register');
+  assert.equal(asked.body.rotate, true, 'the game asks');
+  assert.equal(asked.headers.authorization, `Bearer ${GUEST.secret}`);
+  assert.equal(flow.stage, 'code');
+  const kept = JSON.parse(storage.getItem(SESSION_KEY));
+  assert.equal(kept.secret, 'sec-turned', 'the secret the service answered');
+  assert.deepEqual({ ...kept, secret: GUEST.secret }, { ...held, name: kept.name, kind: kept.kind }, 'and nothing else of the session moved');
+  // the next call rides the new secret: the old one opens nothing
+  await flow.acknowledgeCode();
+  assert.equal(calls.at(-1).headers.authorization, 'Bearer sec-turned');
+
+  // a service that answers no secret leaves the session as it was
+  const plain = flowWith({ '/v1/account': { body: VIEW }, '/v1/auth/register': { body: { recoveryCodes: ['CODE1-CODE2'], handle: 'Nystul' } } }, GUEST);
+  await plain.flow.start();
+  await typed(plain.flow);
+  assert.equal(JSON.parse(plain.storage.getItem(SESSION_KEY)).secret, GUEST.secret);
+  // an answer that is no secret is not kept as one
+  const odd = flowWith({ '/v1/account': { body: VIEW }, '/v1/auth/register': { body: { recoveryCodes: ['CODE1-CODE2'], handle: 'Nystul', secret: 7 } } }, GUEST);
+  await odd.flow.start();
+  await typed(odd.flow);
+  assert.equal(JSON.parse(odd.storage.getItem(SESSION_KEY)).secret, GUEST.secret);
+  // a device that signed in as another while the registration ran keeps the session it holds
+  const moved = flowWith({ '/v1/account': { body: VIEW } }, GUEST);
+  const swapping = fakeFetch({
+    '/v1/account': { body: VIEW },
+    '/v1/auth/register': () => {
+      moved.storage.setItem(SESSION_KEY, JSON.stringify(LOGGED));
+      return { body: { recoveryCodes: ['CODE1-CODE2'], handle: 'Nystul', secret: 'sec-turned' } };
+    },
+  });
+  const other = AccountFlow({ io: { fetch: swapping.fetch }, storage: moved.storage });
+  await other.start();
+  await typed(other);
+  assert.equal(JSON.parse(moved.storage.getItem(SESSION_KEY)).secret, LOGGED.secret, 'another account\'s session is never given this one\'s secret');
+});
+
 test('ACC1e: changing a password needs the old one, and says that other devices were signed out', async () => {
   const { flow, calls } = flowWith({
     '/v1/account': { body: VIEW },

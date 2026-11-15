@@ -16,7 +16,7 @@ globalThis.document = doc;
 globalThis.Node = /** @type {any} */ (class { static [Symbol.hasInstance](value) { return value instanceof SiteEl || (!!value && typeof value === 'object' && 'data' in value && 'parentNode' in value); } });
 
 const { reportsView, caseView, recordNode, minutesWord, clickId, MUTE_MINUTES } = await import('../../staff/app/panelReports.js');
-const { appealsView, NOTHING_LIFTED } = await import('../../staff/app/panelAppeals.js');
+const { appealsView, outcomeText, listStands, NOTHING_LIFTED, REREADS_MAX } = await import('../../staff/app/panelAppeals.js');
 const { toolsView, toolView, toolOf, nextPage } = await import('../../staff/app/panelTools.js');
 const { signInView, ENROL_AGAIN_AFTER } = await import('../../staff/app/panelSignIn.js');
 const { playersView, playerView, PROFILE_TABS } = await import('../../staff/app/panelPlayers.js');
@@ -185,6 +185,9 @@ test('PANEL-VIEWS an appeal is granted from its card, after a second press', asy
   await settle();
   assert.equal(stood.raw.prepare('SELECT banned_until FROM players WHERE id = ?').get(stood.sylvia.id).banned_until, null);
   assert.match(view.textContent, /No appeals are waiting/);
+  const told = view.querySelector('[role="status"]');
+  assert.deepEqual([told.textContent, told.className], ['Granted for Sylvia. The ban is lifted.', 'said good'], 'the top of the view says what was done, and for whom');
+  assert.equal(outcomeText({ name: 'Troll', kind: 'mute' }, false, false), 'Upheld for Troll.');
 });
 
 test('PANEL-VIEWS the tools are the catalogue\'s, by role, and a tool is its form and its answer', async (t) => {
@@ -219,7 +222,7 @@ test('PANEL-VIEWS a player\'s card: the summary, the record, and each tab of the
   const stood = await standStaff();
   t.after(stood.restore);
   const ctx = ctxOf(stood, { ...stood.chief, handle: 'SirMcMobdon', role: 'admin', owner: true });
-  const found = playersView(ctx, { q: 'tro' });
+  const found = playersView(ctx, { q: 'tro' }, true);
   await settle();
   assert.equal(found.querySelector('tbody').querySelector('a').getAttribute('href'), `#/player/${stood.troll.id}`);
   const card = playerView(ctx, stood.troll.id);
@@ -330,6 +333,23 @@ test('PANEL-VIEWS the map asks for a game sign-in, then draws the marks its link
   early.leave();
   await settle();
   assert.equal(sessions.length, 1);
+  // The map's code does not arrive. A browser keeps a module that failed as failed while the page stands, so the
+  // view says to load the page again, and its button does.
+  let reloads = 0;
+  const lost = async () => {
+    throw new TypeError('Failed to fetch dynamically imported module');
+  };
+  const failed = mapView({ storage, go: () => {}, hide: async () => true, Session: Link, parts: lost, reload: () => {
+    reloads += 1;
+  } });
+  await until(() => failed.node.querySelector('.said').textContent !== MAP_STATES.loading);
+  assert.deepEqual([failed.node.querySelector('.said').textContent, failed.node.querySelector('.said').className], ['The map could not be loaded. Reload the page.', 'said bad']);
+  assert.equal(MAP_STATES.failed, 'The map could not be loaded. Reload the page.');
+  assert.equal(failed.node.querySelector('select'), null);
+  await press(failed.node, 'Reload the page').fire('click');
+  assert.equal(reloads, 1, 'the button loads the page again');
+  failed.leave();
+  assert.equal(sessions.length, 1, 'and no link was opened');
 });
 
 test('PANEL-VIEWS the eyes follow once the game\'s hook answers, on the version the panel knows, and speak to their own game pages alone', async (t) => {
@@ -478,10 +498,88 @@ test('PANEL-VIEWS the appeals are read a page at a time, the longest wait first'
   assert.deepEqual(names().slice(0, 2), ['Appellant0', 'Appellant1'], 'the service lists the one that waited longest first, so the first page holds it');
   await press(view, 'More').fire('click');
   await settle();
-  assert.deepEqual(sent, [{ all: false }, { all: false, from: APPEALS_PAGE }]);
+  assert.deepEqual(sent[0], { all: false });
+  assert.deepEqual([sent.length, sent[1].all, sent[1].from.open, sent[1].from.id], [2, false, true, `ap-${APPEALS_PAGE - 1}`], 'the second page is asked for after the last appeal of the first');
   assert.equal(names().length, APPEALS_PAGE + extra, 'each appeal once');
   assert.deepEqual(names().slice(0, 2), ['Appellant0', 'Appellant1'], 'the oldest of them all leads once it is read');
   assert.equal(press(view, 'More'), undefined, 'the last page offers no more');
+});
+
+test('PANEL-VIEWS an appeal answered between two pages leaves none unread: the list is read again from its start', async (t) => {
+  const stood = await standStaff({ APPEALS: 'on' });
+  t.after(stood.restore);
+  const extra = 5;
+  for (let i = 0; i < APPEALS_PAGE + extra; i++) {
+    const who = await stood.registered(`Appellant${i}`);
+    stood.raw.prepare('UPDATE players SET banned_until = ? WHERE id = ?').run(nowS() + 86400, who.id);
+    stood.raw.prepare("INSERT INTO appeals (id, player_id, kind, action_id, text, created_at) VALUES (?, ?, 'ban', NULL, 'Please look at this again, I did nothing wrong.', ?)").run(`ap-${i}`, who.id, nowS() - 3600 * (APPEALS_PAGE + extra - i));
+  }
+  const waiting = () => stood.raw.prepare("SELECT p.handle FROM appeals a JOIN players p ON p.id = a.player_id WHERE a.status = 'open' ORDER BY a.created_at").all().map((row) => row.handle);
+  const real = ctxOf(stood, stood.tab);
+  const sent = [];
+  const view = appealsView({ ...real, call: async (path, body) => {
+    sent.push(body);
+    return real.call(path, body);
+  } }, {});
+  await settle();
+  const names = () => view.querySelectorAll('.card').map((card) => card.querySelector('a').textContent);
+  assert.equal(names().length, APPEALS_PAGE);
+  // another member upholds one of the first page while this one reads it, and a new appeal is sent: the count that
+  // waits is what it was. The next page starts after the last appeal read, so none is passed over; the answered one
+  // is still held as waiting, which the count shows, and the list is read again
+  assert.equal((await stood.staff('/v1/staff/appeal/answer', { id: 'ap-3', grant: false }, stood.asy.session)).status, 200);
+  const late = await stood.registered('Latecomer');
+  stood.raw.prepare('UPDATE players SET banned_until = ? WHERE id = ?').run(nowS() + 86400, late.id);
+  stood.raw.prepare("INSERT INTO appeals (id, player_id, kind, action_id, text, created_at) VALUES ('ap-late', ?, 'ban', NULL, 'Please look at this again, I did nothing wrong.', ?)").run(late.id, nowS());
+  await press(view, 'More').fire('click');
+  await settle(12);
+  assert.deepEqual(names(), waiting(), 'every appeal that waits is on the page, and the answered one is gone');
+  assert.equal(names().length, APPEALS_PAGE + extra);
+  assert.equal(names().includes(`Appellant${APPEALS_PAGE}`), true, 'the first appeal of the second page was not passed over');
+  assert.equal(names().includes('Latecomer'), true);
+  assert.equal(new Set(names()).size, names().length, 'each once');
+  assert.deepEqual(sent.map((body) => [body.all, body.from?.id ?? null, body.from?.open ?? null]), [[false, null, null], [false, `ap-${APPEALS_PAGE - 1}`, true], [false, null, null], [false, `ap-${APPEALS_PAGE}`, true]],
+    'the two pages, each after the last appeal read, then the two again from the start');
+  assert.equal(press(view, 'More'), undefined);
+
+  // the rule the view reads by: the count that waits is the same on every page, and is the count of waiting cards
+  const open = (count) => Array.from({ length: count }, (_, i) => ({ id: `a${i}`, status: 'open' }));
+  assert.equal(listStands(open(29), [30, 29]), false, 'the count changed between two pages');
+  assert.equal(listStands(open(30), [30, 29]), false, 'whatever number of cards is held');
+  assert.equal(listStands(open(29), [30, 30]), false, 'a row came twice and was kept once, so one is missing');
+  assert.equal(listStands([...open(30), { id: 'x', status: 'upheld' }], [30, 30]), true);
+  assert.equal(listStands(open(3), []), true);
+  assert.equal(listStands(open(3), [undefined]), true, 'a service that says no count is taken at its word');
+});
+
+test('PANEL-VIEWS an appeal the service lists twice is shown once, and a list that never settles is read a bounded number of times', async () => {
+  const row = (id, status = 'open') => ({ id, player: 'p'.repeat(24), name: id, kind: 'ban', status, text: 'Please look again.', createdAt: nowS() - 600, sanction: null, mine: false, answeredAt: nowS() - 60, answeredBy: 'Staff', answer: null });
+  // "Answered too": the service names the next page however it likes, and the view hands that back as it came. A
+  // row that comes on two pages is one card
+  const pages = { 0: { appeals: [row('w1'), row('w2'), row('a1', 'upheld')], next: 3, total: 2 }, 3: { appeals: [row('a1', 'upheld'), row('a2', 'granted')], next: null, total: 2 } };
+  const sent = [];
+  const view = appealsView({ call: async (_path, body) => {
+    sent.push(body.from ?? 0);
+    return { ok: true, data: pages[body.from ?? 0] };
+  } }, { all: '1' });
+  await settle(2);
+  await press(view, 'More').fire('click');
+  await settle(2);
+  const ids = () => view.querySelectorAll('.card').map((card) => card.getAttribute('data-appeal'));
+  assert.deepEqual(ids(), ['w1', 'w2', 'a1', 'a2'], 'the repeated row is one card');
+  assert.deepEqual(sent, [0, 3], 'and a list that stands is not read again');
+
+  // a service whose list moves under every read: the view stops after its tries, and still shows each appeal once
+  let reads = 0;
+  const moving = appealsView({ call: async (_path, body) => {
+    reads += 1;
+    return { ok: true, data: body.from ? { appeals: [row('w2'), row('w3')], next: null, total: 3 + reads } : { appeals: [row('w1'), row('w2')], next: 2, total: 3 + reads } };
+  } }, {});
+  await settle(2);
+  await press(moving, 'More').fire('click');
+  await settle(4);
+  assert.equal(reads, 2 + 2 * REREADS_MAX, 'the two pages, then the whole list as often as the view tries');
+  assert.deepEqual(moving.querySelectorAll('.card').map((card) => card.getAttribute('data-appeal')), ['w1', 'w2', 'w3']);
 });
 
 test('PANEL-VIEWS a grant that lifted nothing says so, and its card says what the appeal was about and what stands', async (t) => {
@@ -495,20 +593,79 @@ test('PANEL-VIEWS a grant that lifted nothing says so, and its card says what th
   await stood.call('/v1/account/appeal', { text: 'Please look at this again, I did nothing wrong here.' }, stood.sylvia.secret);
   // a newer ban is laid over the one appealed, while the appeal waits
   ban('threats', nowS() + 30 * 86400);
+  // others wait too, sent later: this appeal is the first card until it is answered, and the last one after
+  for (let i = 0; i < 3; i++) {
+    const who = await stood.registered(`Waiting${i}`);
+    stood.raw.prepare('UPDATE players SET banned_until = ? WHERE id = ?').run(nowS() + 86400, who.id);
+    stood.raw.prepare("INSERT INTO appeals (id, player_id, kind, action_id, text, created_at) VALUES (?, ?, 'ban', NULL, 'Please look at this again, I did nothing wrong.', ?)").run(`ap-${i}`, who.id, nowS() + 60 + i);
+  }
   const view = appealsView(ctxOf(stood, stood.tab), {});
   await settle();
+  assert.equal(view.querySelector('.card').querySelector('a').textContent, 'Sylvia');
   assert.match(view.querySelector('.about').textContent, /^About the ban that stood when it was sent, .*\. Stands now: a ban until .* \(threats\)\.$/);
+  const told = view.querySelector('[role="status"]');
+  assert.equal(told.textContent, '', 'nothing is said before an answer');
+  let shown = 0;
+  told.scrollIntoView = () => {
+    shown += 1;
+  };
   await pressTwice(press(view, 'Grant'));
   await settle();
   assert.ok(stood.raw.prepare('SELECT banned_until FROM players WHERE id = ?').get(stood.sylvia.id).banned_until > nowS(), 'the newer ban stands');
-  assert.equal(stood.raw.prepare('SELECT status FROM appeals').get().status, 'granted');
-  const card = view.querySelector('.card');
+  assert.equal(stood.raw.prepare("SELECT status FROM appeals WHERE player_id = ?").get(stood.sylvia.id).status, 'granted');
+  // the top of the view says it, with the player's name, and is brought into sight: the card itself sorts last
+  assert.deepEqual([told.textContent, told.className, shown], ['Granted for Sylvia. Nothing was lifted: a newer sanction stands.', 'said bad', 1]);
+  assert.equal(view.children.indexOf(told), 1, 'right under the heading, above every card');
+  const cards = view.querySelectorAll('.card');
+  assert.deepEqual([cards.length, cards.at(-1).querySelector('a').textContent, cards[0].querySelector('a').textContent], [4, 'Sylvia', 'Waiting0']);
+  const card = cards.at(-1);
   assert.ok(card, 'the card stays on the page');
   assert.equal(card.querySelector('.said').textContent, NOTHING_LIFTED);
   assert.equal(card.querySelector('.chip').textContent, 'granted');
   assert.match(card.querySelector('.about').textContent, /Stands now: a ban until .* \(threats\)\./);
   assert.equal(press(card, 'Grant'), undefined, 'it is answered: nothing is left to press but the record');
   assert.ok(card.querySelectorAll('a').some((link) => link.getAttribute('href') === `#/case/${stood.sylvia.id}`));
+});
+
+test('PANEL-VIEWS an address from outside fills the Players box and waits for a press; the panel\'s own link searches at once', async (t) => {
+  const stood = await standStaff();
+  t.after(stood.restore);
+  const real = ctxOf(stood, { ...stood.chief, handle: 'SirMcMobdon', role: 'admin', owner: true });
+  const sent = [];
+  const went = [];
+  const ctx = { ...real, go: (hash) => went.push(hash), call: async (path, body) => {
+    sent.push([path, body]);
+    return real.call(path, body);
+  } };
+  // a name in an address nobody of the panel made: shown in the box, and not asked for
+  const outside = playersView(ctx, { q: 'tro' });
+  await settle();
+  assert.deepEqual([outside.querySelector('input').value, sent, outside.querySelector('.said').textContent], ['tro', [], 'Press Find to ask.']);
+  assert.equal(outside.querySelector('tbody'), null);
+  await outside.querySelector('form').fire('submit');
+  await settle();
+  assert.deepEqual(sent, [['/v1/staff/players', { q: 'tro' }]], 'the press asks');
+  assert.equal(outside.querySelector('tbody').querySelector('a').getAttribute('href'), `#/player/${stood.troll.id}`);
+  // an account id in such an address opens no card by itself
+  const named = playersView(ctx, { q: stood.troll.id });
+  await settle();
+  assert.deepEqual([named.querySelector('input').value, went], [stood.troll.id, []]);
+  await named.querySelector('form').fire('submit');
+  assert.deepEqual(went, [`#/player/${stood.troll.id}`], 'the press does');
+  // the panel's own link acts at once, on a name and on an id
+  sent.length = 0;
+  went.length = 0;
+  const own = playersView(ctx, { q: 'tro' }, true);
+  await settle();
+  assert.deepEqual(sent, [['/v1/staff/players', { q: 'tro' }]]);
+  assert.ok(own.querySelector('tbody'));
+  playersView(ctx, { q: stood.troll.id }, true);
+  await settle();
+  assert.deepEqual(went, [`#/player/${stood.troll.id}`]);
+  // no name in the address: nothing is said and nothing asked
+  sent.length = 0;
+  assert.equal(playersView(ctx, {}).querySelector('.said').textContent, '');
+  assert.deepEqual(sent, []);
 });
 
 test('PANEL-VIEWS a Moderator\'s player card asks for nothing an Admin alone may read', async (t) => {
@@ -573,6 +730,11 @@ test('PANEL-VIEWS a tool\'s form sends each field as the route takes it, and pag
   assert.deepEqual(nextPage(tool, rows(STAFF_AUDIT_PAGE), {}), { before: 500 - STAFF_AUDIT_PAGE + 1 });
   assert.equal(nextPage(tool, rows(STAFF_AUDIT_PAGE - 1), {}), null, 'a page that is not full is the last');
   assert.equal(nextPage(tool, rows(3), { limit: 5 }), null);
+  assert.deepEqual(nextPage(tool, rows(5), { limit: 5 }), { before: 496 });
+  // a limit above what the route gives: the page that comes back is full at the route's own size
+  assert.equal(tool.page, STAFF_AUDIT_PAGE);
+  assert.deepEqual(nextPage(tool, rows(STAFF_AUDIT_PAGE), { limit: 500 }), { before: 500 - STAFF_AUDIT_PAGE + 1 });
+  assert.equal(nextPage(tool, rows(STAFF_AUDIT_PAGE - 1), { limit: 500 }), null);
   assert.deepEqual(nextPage(toolOf('/v1/staff/cases'), { cases: [], next: 25 }, {}), { from: 25 });
   assert.deepEqual(nextPage(toolOf('/v1/staff/messages'), { messages: [], next: 7 }, {}), { before: 7 });
   assert.equal(nextPage(toolOf('/v1/staff/cases'), { cases: [], next: null }, {}), null);
@@ -604,24 +766,46 @@ test('PANEL-VIEWS an address from outside names the player to watch, and the fol
 });
 
 test('PANEL-VIEWS enrolling again is offered after a refusal that may mean the key, and after no other', async () => {
-  assert.deepEqual([...ENROL_AGAIN_AFTER], ['staff-key']);
+  assert.deepEqual([...ENROL_AGAIN_AFTER], ['staff-key', 'staff-login']);
   const { deviceKey } = await import('../../staff/app/panelKey.js');
   const { REFUSALS } = await import('../../staff/app/panelApi.js');
-  const offered = async (error, status) => {
+  /** A sign-in view on a browser enrolled for Asynian, over a service that refuses with `error`. */
+  const viewOn = async (error, status) => {
     const store = memoryKeyStore();
     const key = deviceKey('asynian', { store, subtle: globalThis.crypto.subtle });
-    await key.make();
-    await key.markEnrolled(0);
-    const view = signInView({ api: { open: async () => ({ ok: false, error, status }) }, store, subtle: globalThis.crypto.subtle }, () => {});
+    await key.markEnrolled(0, await key.make());
+    const asked = [];
+    const view = signInView({ api: { open: async (form) => {
+      asked.push(form.invite ? 'enroll' : 'login');
+      return { ok: false, error, status };
+    } }, store, subtle: globalThis.crypto.subtle }, () => {});
     const fieldOf = (name) => view.querySelectorAll('[name]').find((field) => field.getAttribute('name') === name);
-    fieldOf('handle').value = 'Asynian';
-    fieldOf('password').value = 'a password';
-    await view.querySelector('form').fire('submit');
-    return [!press(view, 'Enrol this browser again').hidden, view.querySelector('.said').textContent];
+    const submit = async (handle = 'Asynian') => {
+      fieldOf('handle').value = handle;
+      fieldOf('password').value = 'a password';
+      await view.querySelector('form').fire('submit');
+      return [!press(view, 'Enrol this browser again').hidden, view.querySelector('.said').textContent];
+    };
+    return { view, fieldOf, submit, asked, inviteShown: () => !fieldOf('invite').parentNode.parentNode.hidden };
   };
+  const offered = async (error, status) => (await viewOn(error, status)).submit();
   assert.deepEqual(await offered('staff-key', 401), [true, REFUSALS['staff-key']], 'the service says the key is no longer taken');
-  assert.deepEqual(await offered('staff-login', 401), [false, REFUSALS['staff-login']], 'a wrong password is no word about the key: the service says a forgotten key by its own word');
-  for (const [error, status] of [['offline', undefined], ['rate', 429], ['server', 500], ['maintenance', 503], ['staff-banned', 409]]) {
+  assert.deepEqual(await offered('staff-login', 401), [true, REFUSALS['staff-login']], 'a refused sign-in may be a key the service does not hold, and the new key is made beside the old');
+  for (const [error, status] of [['offline', undefined], ['rate', 429], ['server', 500], ['maintenance', 503], ['staff-banned', 409], ['key-taken', 409]]) {
     assert.equal((await offered(error, status))[0], false, `${error} is no word about the key`);
   }
+  // The invite box is open already (a slip in the handle opened it), and then the key's own word comes: the offer
+  // shows all the same. An invite typed in the box alone still signs with the old key.
+  const open = await viewOn('staff-key', 401);
+  assert.deepEqual(await open.submit('Asynia'), [false, 'This browser is not enrolled for that handle. Ask an owner for an invite and enter it below.']);
+  assert.equal(open.inviteShown(), true);
+  assert.deepEqual(await open.submit(), [true, REFUSALS['staff-key']], 'offered while the invite box shows');
+  open.fieldOf('invite').value = 'AAAAA-BBBBB-CCCCC-DDDDD';
+  assert.equal((await open.submit())[0], true);
+  assert.deepEqual(open.asked, ['login', 'login'], 'the invite alone changed nothing: each try signed with the old key');
+  // the offer taken: the next try enrols a new key, and the offer is not made a second time
+  await press(open.view, 'Enrol this browser again').fire('click');
+  assert.equal(press(open.view, 'Enrol this browser again').hidden, true);
+  assert.equal((await open.submit())[0], false);
+  assert.deepEqual(open.asked, ['login', 'login', 'enroll']);
 });

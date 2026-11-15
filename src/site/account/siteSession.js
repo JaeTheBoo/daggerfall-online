@@ -53,8 +53,15 @@ export function adoptName(storage, view, secret) {
   }
 }
 
-/** Forget the session: on a sign-out, and whenever the service says it no longer knows it. @param {any} storage */
-export function forgetSiteSession(storage) {
+/**
+ * Forget the session: on a sign-out, and whenever the service says it no longer knows it. With `asked`, the secret a
+ * refused call carried, a device that holds another secret by now keeps it: a registration gives its session a new
+ * one, and a call sent just before it is refused for the old.
+ * @param {any} storage @param {string|null} [asked]
+ */
+export function forgetSiteSession(storage, asked = null) {
+  const kept = readSession(storage)?.secret ?? null;
+  if (typeof asked === 'string' && asked && kept !== null && kept !== asked) return false;
   try {
     storage?.removeItem?.(SITE_SESSION_KEY);
     return true;

@@ -26,7 +26,7 @@
 // 0151) and the last play beat's (players.played_at) - a profile's facts are one batch, a save is opened once a write
 // (`kept`: by its object's key, and every write is a new object, so a kept view never goes stale), the trades read by
 // migration 0151's indexes, and every list pages (`from`, answered `next`).
-import { displayName, devicesOf, closeAllSessions, handleRefusal, wornNameRefusal, isMuted } from './accounts.js';
+import { displayName, devicesOf, closeAllSessions, handleRefusal, wornNameRefusal, isMuted, NAME_HELD_SQL } from './accounts.js';
 import { findAccount, strikesOf, isBanned } from './sanctions.js';
 import { canModerate, handleList } from './titles.js';
 import { REALM_ID_RE, REALM_PLAYING_S, realmSaveTextOf, realmNameOf, mustChange } from './realm.js';
@@ -669,11 +669,11 @@ export async function staffPlayers(ctx, env, path, body, who, audit) {
     if (!c) return fail('no-character', { char: str(body.char, 40) });
     const detail = { char: c.id, from: c.name };
     // a name the realm keeps (realm.js realmNameOf) and the wire carries as it stands (accounts.js wornNameRefusal: the name
-    // filter's law), never another account's handle (wornNameOf's own refusal)
+    // filter's law), never another account's handle nor one an erased account held (wornNameOf's own refusal)
     if (realmNameOf(to) !== to || wornNameRefusal(to)) return fail('rename-bad', detail);
     if (to === c.name) return fail('rename-same', detail);
     if (listed.has(to.toLowerCase())) return fail('rename-listed', detail);
-    if (isHandleShaped(to) && await db.prepare('SELECT 1 AS taken FROM players WHERE handle_lc = ?1 AND id != ?2').bind(to.toLowerCase(), p.id).first()) return fail('rename-taken', detail);
+    if (isHandleShaped(to) && await db.prepare(NAME_HELD_SQL).bind(to.toLowerCase(), p.id).first()) return fail('rename-taken', detail);
     try {
       await db.batch([
         audit('rename', p.id, { ...detail, to }),

@@ -9,7 +9,7 @@ import { STAFF_SESSION_KEY } from '../../src/net/staffBridge.js';
 export const ACCOUNT_SERVICE = 'https://daggerfall-accounts.mackcothran.workers.dev';
 /** The header a staff session rides in (server-account/src/staff.js STAFF_SESSION_HEADER). */
 export const SESSION_HEADER = 'x-staff-session';
-/** Where the panel keeps its session for this tab: the key a game tab the panel opened drops from its own copy. */
+/** Where the panel keeps its session for this tab: the key it takes out while it opens a tab, and that a game tab drops from a copy. */
 export const SESSION_KEY = STAFF_SESSION_KEY;
 /** What a sign-out says when the service was not reached (server-account/src/staff.js STAFF_IDLE_S, in minutes). */
 export const NOT_TOLD = 'The service was not told. This session ends by itself after 30 minutes without use.';

@@ -45,6 +45,8 @@ import { mountFpsCounter } from './ui/fpsCounter.js';   // FPS1: the counter, ov
 import { installFramePacer } from './systems/frameCap.js';   // FPS-VSYNC (AUDIT 28e): the desktop app's lifted wait, paced by the cap
 import { setScreenshotCanvas } from './ui/screenshot.js';   // KB1: the PrintScreen action's canvas - the key itself is routed by the hosts (AUDIT KB1)
 import { getPref } from './systems/uiPrefs.js';   // FPS1: its switch
+import { pageHas } from './systems/pageQuery.js';
+import { tabStorage } from './systems/appStorage.js';
 import { publishBootParams, BOOT_DOOR_KEYS } from './systems/online/onlineLane.js';   // MAC-N3: the boot's params are the URL, or the online lane reads nothing
 // The deployed site is redeployed several times a day and every deploy
 // renames chunks, so a page held open across one is holding a map of a
@@ -54,6 +56,12 @@ import { loseGlContext, onPageGone, releaseGlContexts } from './render/glRelease
 
 async function boot() {
   installFramePacer();   // FPS-VSYNC: first, before any loop asks for a frame - a no-op but in the app with the wait lifted
+  // A tab that a page opened starts with a copy of that page's tab storage, a staff panel's session in it. The game
+  // has no use for one, so the copy goes before anything below can fail. A frame shares the panel's storage, and a
+  // tab the panel named is the panel's own: both keep theirs (net/staffBridge.js holds the same rule, and the names).
+  if (pageHas('staff') && window.opener && window.parent === window && window.name !== 'dfo-staff-panel') {
+    try { tabStorage()?.removeItem('dfo.staff.session'); } catch { /* a tab with no storage holds no copy */ }
+  }
   installCursor();   // CLASSIC-CURSOR: DFU's own arrow on the classic skin, from the first frame - it needs no game data
   const canvas = document.getElementById('c');
   // GPU-TRAIL (render/gpuTrail.js): the desktop shell keeps the GPU's last samples with a crash, so the canvas is counted

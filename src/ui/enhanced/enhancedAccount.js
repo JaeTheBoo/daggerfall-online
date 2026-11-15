@@ -719,7 +719,7 @@ export function accountCard(doc, flow, { onClose = null, face = null, character 
       if (stage === 'login') {
         acts.append(act(t('account.card.act.lostPassword', 'Lost your password?'), () => flow.go('recover'), { disabled: busy, key: 'recover' }));
         // offered only where the service has it on (net/websiteSignIn.js); asked once, here, where the answer adds a button
-        if (!websiteSignInAsked() && flow.io) learnWebsiteSignIn(flow.io).then((on) => { if (on && flow.stage === 'login') paint(); }).catch(() => {});
+        if (!websiteSignInAsked() && flow.io) learnWebsiteSignIn(flow.io).then((on) => { if (on && flow.stage === 'login') flow.redraw(); }).catch(() => {});
         if (websiteSignInOffered() && !flow.websiteBox) acts.append(act(t('account.card.act.website', 'Sign in with the website'), () => openWebsite(), { disabled: busy, key: 'website' }));
       }
     }

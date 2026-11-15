@@ -179,7 +179,7 @@ async function ask(io, path, { method = 'GET', json = null, raw = null } = {}) {
     // accountClient.js's own law, and the same single exception: only
     // `auth`, because signing a player out over a 503 would make an
     // outage permanent.
-    if (error === 'auth') forgetSession(io.storage);
+    if (error === 'auth') forgetSession(io.storage, io.secret);
     return { ok: false, error, status: res.status };
   }
   if (type.includes('json')) {

@@ -37,7 +37,7 @@
 //
 // Not a DFU member: Daggerfall Unity has no letters between players. Ledger A row (ONLINE).
 // ═══════════════════════════════════════════════════════════════════
-import { call, forgetSession, handleShapeOk } from './accountClient.js';
+import { call, forgetSession, sessionMoved, handleShapeOk } from './accountClient.js';
 import { letterWords, LETTER_ID_RE, LETTER_SUBJECT_MAX, LETTER_BODY_MAX, LETTERS_INBOX_MAX } from './letterLaw.js';
 import { GLYPHS_MAX, ID_RE } from './identityToken.js'; // AUDIT B7 (SHADOW-FANG): a letter's glyphs are bounded as a token's; NAME-AS: a friend's account, by its id's own shape
 import { agoLadder } from './social.js'; // AUDIT 68 S14-ago-text-duplicated: the friends list's own ladder, not a copy of it
@@ -187,6 +187,11 @@ export class MailBox {
    *  when it was one of those. */
   _boxRefusal(io, error) {
     if (error === 'auth') {
+      // refused for a secret the device has since replaced: the box keeps what it holds and looks again
+      if (sessionMoved(io?.storage, io?.secret)) {
+        this.at = 0;
+        return true;
+      }
       forgetSession(io?.storage);
       this.state = 'signed-out';
       this.letters = [];
@@ -283,6 +288,8 @@ export class MailBox {
       !this._looking && (this.at === 0 || nowMs - this.at >= MAIL_POLL_MS - early);
     /** @type {((v: any) => void)|null} */
     let settle = null;
+    /** @type {string|null} the secret the look rode under */
+    let rode = null;
     return {
       due: (nowMs) => ready(nowMs, 0),
       soon: (nowMs, early) => ready(nowMs, early),
@@ -290,6 +297,7 @@ export class MailBox {
       body: () => {
         this.at = this.now(); // MAIL1: stamped even when there is no session (`_refresh`'s own rule)
         if (!this._io()) return undefined; // signed out: the box says so, and nothing rides
+        rode = this._io()?.secret ?? null;
         this._looking = new Promise((r) => {
           settle = r;
         });
@@ -299,6 +307,13 @@ export class MailBox {
         const done = settle;
         settle = null;
         this._looking = null;
+        // an answer for a secret the device has since replaced is nobody's: never taken, and looked for again
+        const held = this.ioOf?.()?.secret ?? null;
+        if (rode !== null && held !== null && held !== rode) {
+          this.at = 0;
+          done?.({ ok: false, error: 'stale' });
+          return;
+        }
         const out = this._take(r, undefined, false);
         done?.(out);
       },

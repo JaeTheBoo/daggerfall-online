@@ -27,8 +27,13 @@ export const CARD_TOOLS = Object.freeze([
   ['/v1/staff/item/take', 'Take an item'],
 ]);
 
-/** Find accounts by the start of a name. @param {{ call: (path: string, body?: object) => Promise<any>, go: (hash: string) => void }} ctx @param {Record<string, string>} query */
-export function playersView(ctx, query) {
+/**
+ * Find accounts by the start of a name. The address fills the box. It is searched for, or the card of an account id
+ * it names is opened, by itself only when `own` says a link of the panel led here. Any other way in waits for a press.
+ * @param {{ call: (path: string, body?: object) => Promise<any>, go: (hash: string) => void }} ctx @param {Record<string, string>} query
+ * @param {boolean} [own] whether the panel's own link led here
+ */
+export function playersView(ctx, query, own = false) {
   const out = make('div');
   const said = make('p', { class: 'said' });
   const box = make('input', { class: 'input', type: 'search', value: query.q ?? '', placeholder: 'A name, or an account id', 'aria-label': 'Find a player', autocomplete: 'off', spellcheck: 'false' });
@@ -43,7 +48,8 @@ export function playersView(ctx, query) {
     const table = players.length ? tableNode(players, { open: (row) => `#/player/${row.id ?? row.target}` }) : null;
     return fill(out, table, next ? make('button', { class: 'btn', type: 'button', onclick: () => load(next) }, 'More') : null);
   };
-  if (query.q) load();
+  if (query.q && own) load();
+  else if (query.q) say(said, 'Press Find to ask.');
   return make('div', null, make('h1', null, 'Players'),
     make('form', { class: 'row', onsubmit: (/** @type {Event} */ event) => {
       event.preventDefault();

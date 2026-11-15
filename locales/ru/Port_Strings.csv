@@ -628,6 +628,7 @@ account.refusal.notHeld,"Этот титул вам больше не прина
 account.refusal.notMaster,"Направление отделения задаёт только его Мастер."
 account.refusal.notMember,"Поддержать отделение гильдии может только её активный член."
 account.refusal.notModerator,"Это могут делать только модераторы."
+account.refusal.notMuted,"Эта учётная запись не заглушена."
 account.refusal.notRegistered,"У этой учётной записи ещё нет пароля."
 account.refusal.notReportReader,"Открывать приватные отчёты могут только разработчики, которые их читают."
 account.refusal.notYours,"Этот результат врат принадлежит другой учётной записи."

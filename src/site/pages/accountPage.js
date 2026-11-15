@@ -2,7 +2,6 @@
 // The Account page's entry: one page with six views (sign in, create, get back in, the codes, a ban and its appeal,
 // the desk), chosen by whether this device is signed in and by the address's hash.
 import { tabStorage } from '../../systems/appStorage.js';
-import { pageParam } from '../../systems/pageQuery.js';
 import { startSite, nameAccount } from '../siteShell.js';
 import { accountPageWords } from '../words/accountPageWords.js';
 import { guideWords } from '../words/guidePageWords.js';
@@ -10,8 +9,9 @@ import { siteServiceBase } from '../siteApi.js';
 import { readSession, SITE_SESSION_KEY } from '../account/siteSession.js';
 import {
   signIn, createAccount, recoverAccount, signOut, loadAccount, signInWithPasskey, addPasskey, deviceCode, beginDiscordSignIn, finishDiscordSignIn, discordAddressOk,
-  endDiscordLink, discordReturn,
+  endDiscordLink,
 } from '../account/accountFlows.js';
+import { takeDiscordReturn, fileSaver, guardCodes } from '../account/accountWindow.js';
 import {
   readCharacters, readSaves, askSaveDelete, askPassword, askRecoveryCodes, askPatreonUnlink, readSiteConfig, readPasskeys, removePasskey, closeDevice,
   askStanding, sendAppeal, bannedStanding, exportData, askDelete, cancelDelete, readDiscord, startDiscordLink, unlinkDiscord, readPublicChars,
@@ -27,9 +27,6 @@ import { drawPasskeys, deviceForText, deviceCodeOfHash } from '../account/deskSe
 import { siteRefusalText } from '../account/refusalWords.js';
 import { deviceLabel, passwordProblem } from '../account/accountLaw.js';
 import { drawProfile, drawCharacters, drawDevices, drawSaves, drawLinks, drawCodes, codesFileText, drawDiscordLink } from '../account/accountDesk.js';
-
-/** How long a saved file's link and its address are kept after the press, ms. */
-export const SAVE_LINK_MS = 1000;
 
 /** The page's views, by the hash that asks for each. */
 export const ACCOUNT_VIEWS = Object.freeze(['sign-in', 'create', 'recover', 'codes', 'banned', 'desk']);
@@ -91,6 +88,8 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
   /** The session the desk is drawn for, and the count of its draws: an older draw's late answers are dropped. */
   let deskOf = '';
   let drawing = 0;
+  /** The view last shown, so the focus moves only when the view does. */
+  let shownView = '';
   /** What the service has on. Until it answers, nothing optional is offered. */
   let features = { passkeys: false, device: false, appeals: false, deletion: false, discord: false, discordSignIn: false, gifts: false, push: false, pages: false, exportData: false };
   /** The username and password a banned account just proved, held in memory alone, for its appeal. */
@@ -104,6 +103,14 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
       pages: features.pages, push: features.push && !!scope, exportData: features.exportData, standing: features.appeals || features.deletion,
     });
     for (const part of doc.querySelectorAll('[data-feature]')) part.hidden = !on[part.getAttribute('data-feature')];
+    // a tab every part of which is off is not offered: it would open onto nothing
+    const privacy = doc.querySelector('[data-tab-link="privacy"]');
+    if (privacy) privacy.hidden = !(on.standing || on.push || on.exportData || on.deletion);
+  };
+
+  /** Show what is a registered account's or a guest's, by the kind the device's session is of. */
+  const showFor = (/** @type {string|undefined} */ kind) => {
+    for (const section of doc.querySelectorAll('[data-for]')) section.hidden = section.getAttribute('data-for') !== (kind === 'linked' ? 'linked' : 'guest');
   };
 
   const say = (/** @type {string} */ id, /** @type {string} */ text, cls = '') => {
@@ -163,6 +170,12 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
     drawing += 1;
     for (const id of DESK_PARTS) doc.getElementById(id)?.replaceChildren();
     for (const id of DESK_LINES) say(id, '');
+    // what one account typed and did not send is not left in the fields for the next
+    for (const input of doc.querySelector('[data-view="desk"]')?.querySelectorAll('input, textarea') ?? []) {
+      if (input.getAttribute('type') === 'checkbox') input.checked = false;
+      else input.value = '';
+    }
+    for (const section of doc.querySelectorAll('[data-for]')) section.hidden = true;
     checked = '';
     for (const id of ['device-found', 'leaving', 'form-appeal']) {
       const part = doc.getElementById(id);
@@ -228,7 +241,9 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
       if (loaded.error === 'auth') return refresh();
       say('said-desk', siteRefusalText(loaded, locale), 'bad');
       if (loaded.error !== 'banned') return undefined;
-      // a banned account still signed in reads its standing and appeals from its privacy tab
+      // a banned account still signed in reads its standing and appeals from its privacy tab; the account read was
+      // refused, so what the tab shows of a registered account's goes by the session's own kind
+      showFor(readSession(storage)?.kind);
       showTab(doc, 'privacy');
       const standing = await askStanding(mine());
       return stale() || !standing.ok ? undefined : drawPrivacy(standing.data);
@@ -249,7 +264,7 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
       if (!gone.ok) return say('said-desk', siteRefusalText(gone, locale), 'bad');
       return drawDesk();
     });
-    for (const section of doc.querySelectorAll('[data-for]')) section.hidden = section.getAttribute('data-for') !== (registered ? 'linked' : 'guest');
+    showFor(registered ? 'linked' : 'guest');
     drawStore(doc, doc.getElementById('desk-store'), loaded.data.shop, via.base ?? ACCOUNT_SERVICE, locale);
     if (features.pages) {
       const pages = await read(readPublicChars(withSecret));
@@ -336,8 +351,12 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
     if (shownCodes.length) return undefined;
     // a banned account stays on its own view until it goes back to the door, and its password is then forgotten
     if (banned && !readSession(storage) && hash() !== '#sign-in') return showView(doc, 'banned');
+    if (banned) say('said-banned', '');
     banned = null;
     const view = showView(doc, accountViewFor(hash(), readSession(storage)));
+    // a view that takes another's place takes the focus too: its heading, or the desk's first tab
+    if (shownView && view !== shownView) doc.querySelector(`[data-view="${view}"]`)?.querySelector('[tabindex="-1"], [data-tab-link]')?.focus?.();
+    shownView = view;
     const who = view === 'desk' ? (readSession(storage)?.secret ?? '') : '';
     if (who !== deskOf) clearDesk();
     deskOf = who;
@@ -355,6 +374,8 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
    * forms keep what was typed in them. Anything else is drawn afresh.
    */
   const turnTo = () => {
+    const asked = hash().replace(/^#/, '');
+    if (asked && !ACCOUNT_VIEWS.includes(asked) && !DESK_TABS.includes(asked) && !deviceCodeOfHash(asked)) return undefined;
     const session = readSession(storage);
     if (!deskOf || shownCodes.length || session?.secret !== deskOf || accountViewFor(hash(), session) !== 'desk') return refresh();
     showTab(doc, tabFor(hash()));
@@ -577,16 +598,8 @@ const DESK_LINES = Object.freeze(['said-desk', 'said-password', 'said-codes', 's
 
 // The page does not start inside another page's frame: there, that page could steer a press.
 if (typeof document !== 'undefined' && window.top === window.self) {
-  // Back from Discord, the address carries a word and a ticket. Both are read and taken out of the address before
-  // anything else is waited for, so the ticket is in no history entry and no later address.
-  const word = pageParam('discord');
-  const back = discordReturn(location.hash);
-  if (word || back.ticket) {
-    const clean = new URL(location.href);
-    clean.searchParams.delete('discord');
-    clean.hash = back.view;
-    window.history.replaceState(null, '', `${clean.pathname}${clean.search}${clean.hash}`);
-  }
+  // a return from Discord is taken out of the address before anything else is waited for
+  const back = takeDiscordReturn(window);
   startSite({ words: { account: accountPageWords, guide: guideWords } }).then(({ locale, storage }) => {
     const doc = document;
     doc.getElementById('account-off')?.remove();
@@ -602,33 +615,16 @@ if (typeof document !== 'undefined' && window.top === window.self) {
       hash: () => location.hash,
       go: (next) => window.history.replaceState(null, '', next ? `#${next}` : location.pathname + location.search),
       copy: (text) => (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject(new Error('no clipboard'))),
-      saveFile: (name, text) => {
-        const link = doc.createElement('a');
-        link.href = URL.createObjectURL(new Blob([text], { type: name.endsWith('.json') ? 'application/json' : 'text/plain' }));
-        link.download = name;
-        // the link stands in the page while it is pressed, and its address outlives the press: some browsers need both
-        link.hidden = true;
-        doc.body.append(link);
-        link.click();
-        setTimeout(() => {
-          link.remove();
-          URL.revokeObjectURL(link.href);
-        }, SAVE_LINK_MS);
-      },
+      saveFile: fileSaver(doc, window),
     });
-    // leaving while the recovery codes show would lose them for good, so the browser asks first
-    window.addEventListener('beforeunload', (event) => {
-      if (!page.codesShown()) return;
-      event.preventDefault();
-      event.returnValue = '';
-    });
+    guardCodes(window, page.codesShown);
     window.addEventListener('hashchange', () => page.turnTo());
     // a sign-in or sign-out in the game or another tab moves this page too; nothing else kept there does
     window.addEventListener('storage', (event) => (event.key === null || event.key === SITE_SESSION_KEY ? page.refresh() : undefined));
     page.refresh();
     page.learn().then(async () => {
       await page.refresh();
-      await page.fromDiscord(word, back.ticket);
+      await page.fromDiscord(back.word, back.ticket);
     });
   });
 }

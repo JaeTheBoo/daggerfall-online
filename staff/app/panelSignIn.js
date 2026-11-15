@@ -5,22 +5,19 @@ import { make, say } from './panelDom.js';
 import { refusalText } from './panelApi.js';
 import { deviceKey, keysSupported } from './panelKey.js';
 
-/** The refusals after which a held key may still be one the service took, so a plain sign-in with it is tried. */
-export const KEY_MAY_STAND = Object.freeze(['staff-login', 'key-taken']);
 /**
  * The refusals after which enrolling again is offered. `staff-key` is the service's word for a key an owner has
- * forgotten, said to the browser that holds it. A wrong password is `staff-login`, and offers nothing.
+ * forgotten, said to the browser that holds it. `staff-login` is every other refused sign-in: a wrong password most
+ * often, and also a key the service does not hold though this browser's record says it is enrolled. Enrolling again
+ * makes its key beside the old one, so the offer costs nothing where the password was the fault.
  */
-export const ENROL_AGAIN_AFTER = Object.freeze(['staff-key']);
-
-/** Whether the service answered at all: a call that reached nothing, or a service in trouble, says nothing either way. */
-const answered = (/** @type {any} */ answer) => typeof answer?.status === 'number' && answer.status < 500;
+export const ENROL_AGAIN_AFTER = Object.freeze(['staff-key', 'staff-login']);
 
 /**
- * Open a session for the form. Answers the service's answer, or `{ ok: false, error }` with `need-invite` when
- * this browser has no enrolled key and no invite was given, `no-keys` when the browser cannot make one.
- * `again` with an invite enrols this browser anew, for a key the service has stopped taking: the new key is made
- * beside the old one, which is replaced only once the service has taken the new.
+ * Open a session for the form, in one request. Answers the service's answer, or `{ ok: false, error }` with
+ * `need-invite` when this browser has no enrolled key and no invite was given, `no-keys` when the browser cannot
+ * make one. `again` with an invite enrols this browser anew, for a key the service has stopped taking: the new key
+ * is made beside the old one, which is replaced only once the service has taken the new.
  * @param {{ api: any, store: any, subtle: SubtleCrypto, now?: () => number }} io
  * @param {{ handle: string, password: string, invite?: string, label?: string, again?: boolean }} form
  */
@@ -39,36 +36,22 @@ export async function openSession({ api, store, subtle, now }, form) {
       return { ok: false, error: 'no-keys' };
     }
   }
-  const taken = (/** @type {number} */ second) => (anew ? key.replaceOwn(second) : key.markEnrolled(second));
-  const signIn = async () => {
-    const proof = await key.proof('login');
-    if (!proof) return { ok: false, error: 'no-keys' };
-    const answer = await api.open({ handle, password: form.password }, proof);
-    if (answer.ok) await taken(proof.ts);
-    return answer;
-  };
-  if (enrolled) return signIn();
-  // An enrolment whose answer never came may have been made all the same. The service then holds this key, and every
-  // later enrolment with it is refused. So a refusal after such a try is followed by one plain sign-in with the key.
-  const lost = await key.unanswered();
-  const proof = await key.proof('enroll');
+  // A key not known to be enrolled goes to the enrol door. An enrolment whose answer never came may have been made
+  // all the same: the service then holds the key, and signs it in at that door itself, so no second request follows.
+  const proof = await key.proof(enrolled ? 'login' : 'enroll');
   if (!proof) return { ok: false, error: 'no-keys' };
-  await key.noteSent(true);
-  const answer = await api.open({ handle, password: form.password, invite, label: form.label || 'Web panel' }, proof);
-  if (answer.ok) {
-    await taken(proof.ts);
-    return answer;
-  }
-  if (!answered(answer)) return answer;
-  if (KEY_MAY_STAND.includes(answer.error) && (lost || answer.error === 'key-taken')) {
-    const back = await signIn();
-    if (back.ok) return back;
-  } else if (!lost) await key.noteSent(false);
+  const answer = await api.open(enrolled ? { handle, password: form.password } : { handle, password: form.password, invite, label: form.label || 'Web panel' }, proof);
+  if (answer.ok) await (anew ? key.replaceOwn(proof.ts, proof.pub) : key.markEnrolled(proof.ts, proof.pub));
+  // `key-taken` is the enrol door's word for a key it knows and will never enrol: one an owner forgot after an
+  // enrolment whose answer was lost. Kept, it would be refused with every invite. So it is forgotten, and the next
+  // try makes a new one. The invite was not spent.
+  else if (!enrolled && answer.error === 'key-taken') await key.forget(proof.pub);
   return answer;
 }
 
 const WORDS = /** @type {Record<string, string>} */ ({
   'need-invite': 'This browser is not enrolled for that handle. Ask an owner for an invite and enter it below.',
+  'key-taken': 'The service no longer takes the key this browser made, so it is forgotten. Sign in again with the same invite: a new key is made.',
   'no-keys': 'This browser cannot make the key the panel signs with. Use a current Chrome, Edge, Firefox or Safari.',
 });
 
@@ -87,8 +70,8 @@ export function signInView(io, done) {
     make('label', { class: 'field' }, make('span', null, 'A name for this browser'), label));
   const button = make('button', { class: 'btn primary', type: 'submit' }, 'Sign in');
   let again = false;
-  // A key an owner has forgotten never signs in again. So a refusal that may mean the key offers the way out: enrol
-  // this browser again, with a new invite. The old key stays until the service has taken the new one.
+  // A key the service does not take never signs in again. So a refusal that may mean the key offers the way out:
+  // enrol this browser again, with a new invite. The old key stays until the service has taken the new one.
   const reenrol = make('button', {
     class: 'btn',
     type: 'button',
@@ -97,7 +80,7 @@ export function signInView(io, done) {
       again = true;
       enrol.hidden = false;
       reenrol.hidden = true;
-      say(said, 'Only where an owner has forgotten this browser\'s key: ask an owner for a new invite and enter it below. The old key is kept until the new one is accepted.');
+      say(said, 'Only where the service no longer takes this browser\'s key: ask an owner for a new invite and enter it below. The old key is kept until the new one is accepted.');
     },
   }, 'Enrol this browser again');
   const form = make('form', {
@@ -115,7 +98,8 @@ export function signInView(io, done) {
         return done();
       }
       if (answer.error === 'need-invite') enrol.hidden = false;
-      if (ENROL_AGAIN_AFTER.includes(answer.error) && enrol.hidden) reenrol.hidden = false;
+      // offered whether or not the invite box shows: an invite typed there alone still signs with the old key
+      if (ENROL_AGAIN_AFTER.includes(answer.error) && !again) reenrol.hidden = false;
       return say(said, WORDS[answer.error] ?? refusalText(answer), 'bad');
     },
   },

@@ -1,9 +1,9 @@
 // @ts-check
 // What the bot says by the clock: each release's news in the news channel, once, and the week's Reckoning as a
 // scheduled event of the server. Each step is bounded, runs only while its switch is on, and never tries again a
-// post Discord refused. A refusal of the bot itself (401, 403) is no post's fault: the step stops and tries again.
-// Nothing here reads a player.
-import { discordAsBot, siteUrl } from './discordSite.js';
+// post Discord refused. A refusal of the bot itself (401, 403, or a channel or server that is not there, 404) is no
+// post's fault: the step stops, says so once, marks nothing, and tries again. Nothing here reads a player.
+import { discordAsBot, siteUrl, botRefused, botRefusedSaid } from './discordSite.js';
 import { switchOn, switchWarning, settingSet } from './siteSwitches.js';
 import { seatWeekOf, seatWeekStartMs, SEAT_RECKONING_MS } from '../../src/net/townSeatLaw.js';
 
@@ -17,8 +17,6 @@ export const EVENT_AHEAD_S = 6 * 86400;
 
 const SNOWFLAKE_RE = /^\d{5,25}$/;
 const botOn = (/** @type {any} */ env) => settingSet(env, 'DISCORD_BOT_TOKEN');
-/** Whether Discord refused the bot itself, whatever it was asked: its token, or its leave in the channel or server. */
-const botRefused = (/** @type {number} */ status) => status === 401 || status === 403;
 /** Whether the news is posted: the switch, a channel and the bot. @param {any} env */
 export function discordNewsOn(env) {
   if (!switchOn(env, 'DISCORD_NEWS')) return false;
@@ -46,24 +44,31 @@ export function newsPost(/** @type {any} */ row, /** @type {string|null} */ site
 
 /**
  * Post the news the channel has not been told. Answers how many were posted. Only news newer than NEWS_FRESH_S is
- * posted: older rows are marked told unsent, so a channel switched on late hears the newest release and not every
- * one before it. A post Discord refuses is marked told, so it is not sent again; one Discord could not take waits
- * for the next step, and so does every post while Discord refuses the bot itself.
+ * posted, so a channel switched on late hears the newest release and not every one before it. A post Discord
+ * refuses is marked told, so it is not sent again; one Discord could not take waits for the next step. While
+ * Discord refuses the bot itself the step stops and marks nothing. Older rows are marked told unsent only in a
+ * step in which Discord answered a post and did not refuse the bot: no news is given up while nobody could hear it.
  * @param {{ db: any, nowS: number }} ctx @param {any} env @param {(url: string, init?: any) => Promise<any>} [fetchFn]
  */
 export async function discordNewsStep(ctx, env, fetchFn = (url, init) => globalThis.fetch(url, init)) {
   if (!discordNewsOn(env)) return 0;
   const fresh = ctx.nowS - NEWS_FRESH_S;
-  await ctx.db.prepare('UPDATE site_news SET told = 1 WHERE told = 0 AND at < ?').bind(fresh).run();
   const rows = (await ctx.db.prepare('SELECT id, at, title, notes FROM site_news WHERE told = 0 AND at >= ? ORDER BY at LIMIT ?').bind(fresh, NEWS_A_STEP).all())?.results ?? [];
   let posted = 0;
+  let heard = false;
   for (const row of rows) {
     const said = await discordAsBot(env, fetchFn, 'POST', `/channels/${env.DISCORD_NEWS_CHANNEL}/messages`, newsPost(row, siteUrl(env)));
-    if (said.status === 0 || said.status === 429 || said.status >= 500 || botRefused(said.status)) break;
+    if (botRefused(said.status)) {
+      botRefusedSaid('DISCORD_NEWS', said.status);
+      return posted;
+    }
+    if (said.status === 0 || said.status === 429 || said.status >= 500) break;
+    heard = true;
     await ctx.db.prepare('UPDATE site_news SET told = 1 WHERE id = ?').bind(row.id).run();
     if (said.status < 300) posted += 1;
     else console.warn('[discord] a post of news was refused:', said.status);
   }
+  if (heard) await ctx.db.prepare('UPDATE site_news SET told = 1 WHERE told = 0 AND at < ?').bind(fresh).run();
   return posted;
 }
 
@@ -80,7 +85,8 @@ export function reckoningEvent(nowS) {
 
 /**
  * Put the next Reckoning on the server's calendar, once. Answers 1 when an event was made. An event Discord refuses
- * is kept as refused and not tried again; one it could not take, or refused the bot itself over, is tried next step.
+ * is kept as refused and not tried again; one it could not take is tried next step, and so is one it refused the
+ * bot itself over, which is said once and kept as nothing.
  * @param {{ db: any, nowS: number }} ctx @param {any} env @param {(url: string, init?: any) => Promise<any>} [fetchFn]
  */
 export async function discordEventsStep(ctx, env, fetchFn = (url, init) => globalThis.fetch(url, init)) {
@@ -97,6 +103,7 @@ export async function discordEventsStep(ctx, env, fetchFn = (url, init) => globa
     scheduled_start_time: new Date(event.starts * 1000).toISOString(),
     scheduled_end_time: new Date(event.ends * 1000).toISOString(),
   });
+  if (botRefused(said.status)) botRefusedSaid('DISCORD_EVENTS', said.status);
   if (said.status === 0 || said.status === 429 || said.status >= 500 || botRefused(said.status)) return 0;
   const made = said.status < 300 && typeof said.data?.id === 'string' ? said.data.id : null;
   if (!made) console.warn('[discord] an event was refused:', said.status);

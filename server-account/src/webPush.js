@@ -43,6 +43,31 @@ export function pushOn(env) {
 /** The last pair of halves that was tried, and whether they are one pair. */
 let tried = { halves: '', paired: Promise.resolve(false) };
 
+/** Tests stand fresh isolates. */
+export function _resetPushKeyForTests() {
+  tried = { halves: '', paired: Promise.resolve(false) };
+}
+
+/**
+ * Whether what the private half signs, the public half checks. A runtime may read a private half beside a public
+ * half that is not its own without complaint, so reading the key proves nothing: a signature is made and checked.
+ * @param {any} env @param {SubtleCrypto} subtle @returns {Promise<boolean>}
+ */
+async function halvesPair(env, subtle) {
+  const point = fromBase64Url(env?.VAPID_PUBLIC_KEY, 100);
+  if (point?.length !== 65) return false;
+  try {
+    const curve = { name: 'ECDSA', namedCurve: 'P-256' };
+    const signs = await subtle.importKey('jwk', { ...publicJwk(point), d: String(env.VAPID_PRIVATE_KEY) }, curve, false, ['sign']);
+    const checks = await subtle.importKey('jwk', publicJwk(point), curve, false, ['verify']);
+    const words = utf8('the two halves of one key');
+    const how = { name: 'ECDSA', hash: 'SHA-256' };
+    return await subtle.verify(how, checks, await subtle.sign(how, signs, words), words);
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Whether the two halves of the key are one pair, tried once for the halves an isolate holds. Each half can be well
  * made and still be half of another pair; a token signed with such a key is refused by every push service.
@@ -52,9 +77,9 @@ export function pushKeyPaired(env, subtle) {
   if (!pushOn(env)) return Promise.resolve(false);
   const halves = `${env.VAPID_PUBLIC_KEY}.${env.VAPID_PRIVATE_KEY}`;
   if (tried.halves === halves) return tried.paired;
-  const paired = vapidToken(env, 'https://push.invalid', 0, subtle).then((token) => {
-    if (!token) switchWarning('WEB_PUSH', 'VAPID_PUBLIC_KEY is not the public half of the VAPID_PRIVATE_KEY secret');
-    return !!token;
+  const paired = halvesPair(env, subtle).then((pair) => {
+    if (!pair) switchWarning('WEB_PUSH', 'VAPID_PUBLIC_KEY is not the public half of the VAPID_PRIVATE_KEY secret');
+    return pair;
   });
   tried = { halves, paired };
   return paired;
@@ -124,16 +149,23 @@ export async function vapidToken(env, audience, nowS, subtle) {
   }
 }
 
+/** The status a send answers for a subscription that can never be sent to: counted as the browser's own failure. */
+export const PUSH_UNSENDABLE = 400;
+
 /**
- * Send one message to one subscription. Answers the push service's status: 0 where it could not be sent.
+ * Send one message to one subscription. Answers the push service's status: 0 where it could not be reached, or the
+ * service's own key could not sign, and PUSH_UNSENDABLE for a subscription no send can ever reach (an address that
+ * is no push service's, keys that cannot be read).
  * @param {any} env @param {{ endpoint: string, p256dh: string, auth: string }} sub @param {object} message
  * @param {{ subtle: SubtleCrypto, nowS: number, fetchFn?: (url: string, init?: any) => Promise<any> }} via
  */
 export async function sendPush(env, sub, message, { subtle, nowS, fetchFn = (url, init) => globalThis.fetch(url, init) }) {
-  if (!pushOn(env) || !pushEndpointOk(sub.endpoint)) return 0;
+  if (!pushOn(env)) return 0;
+  if (!pushEndpointOk(sub.endpoint)) return PUSH_UNSENDABLE;
   const body = await encryptPush(sub, utf8(JSON.stringify(message)), subtle);
+  if (!body) return PUSH_UNSENDABLE;
   const token = await vapidToken(env, new URL(sub.endpoint).origin, nowS, subtle);
-  if (!body || !token) return 0;
+  if (!token) return 0;
   try {
     const answer = await fetchFn(sub.endpoint, {
       method: 'POST',
@@ -180,11 +212,15 @@ export async function pushDoor(ctx, env, player, body) {
   return { on: true, key: String(env.VAPID_PUBLIC_KEY), count: Number(held?.n ?? 0) };
 }
 
+/** Whether a send's status is the browser's own failure: a refusal of the request, but not of the service's token
+ *  (401, 403), nor a push service that asks for less (429). One that is down or out of reach says nothing of it. */
+export const pushFailCounts = (/** @type {number} */ status) => status >= 400 && status < 500 && status !== 401 && status !== 403 && status !== 429;
+
 /**
- * Tell one account's browsers. A subscription its push service says is gone is deleted. One a send fails for is
- * counted, and deleted at PUSH_FAILS_MAX fails in a row; a send that gets through starts its count again. A push
- * service that refuses the service's own token (401, 403) says nothing of the browser, and counts against none.
- * Answers how many were told.
+ * Tell one account's browsers. A subscription its push service says is gone is deleted. One a send fails for by
+ * the browser's own fault (`pushFailCounts`) is counted, and deleted at PUSH_FAILS_MAX fails in a row; a send that
+ * gets through starts its count again. A push service that is down, out of reach, busy, or refuses the service's
+ * own token counts against no browser. Answers how many were told.
  * @param {any} ctx @param {any} env @param {string} playerId @param {object} message @param {any} [fetchFn]
  */
 export async function pushToAccount(ctx, env, playerId, message, fetchFn) {
@@ -197,7 +233,7 @@ export async function pushToAccount(ctx, env, playerId, message, fetchFn) {
     const before = Number(sub.fails) || 0;
     let fails = before;
     if (sent) fails = 0;
-    else if (status !== 401 && status !== 403) fails += 1;
+    else if (pushFailCounts(status)) fails += 1;
     if (sent) told += 1;
     if (status === 404 || status === 410 || fails >= PUSH_FAILS_MAX) await db.prepare('DELETE FROM push_subs WHERE endpoint_hash = ?').bind(sub.endpoint_hash).run();
     else if (fails !== before) await db.prepare('UPDATE push_subs SET fails = ? WHERE endpoint_hash = ?').bind(fails, sub.endpoint_hash).run();
@@ -208,16 +244,26 @@ export async function pushToAccount(ctx, env, playerId, message, fetchFn) {
 /**
  * The clock's step: an appeal that was answered is told to its account's browsers, once, a few a firing. Each appeal
  * is claimed before anything is sent, in a write only one firing wins, so a firing that runs long and the next one
- * never both tell of it. @param {any} ctx @param {any} env @param {any} [fetchFn]
+ * never both tell of it. A telling that throws gives its claim back, so the notice is not lost: a later firing
+ * tells it. The rest of the firing's appeals are still told, and the step then throws what it caught.
+ * @param {any} ctx @param {any} env @param {any} [fetchFn]
  */
 export async function pushAppealsStep(ctx, env, fetchFn) {
   if (!(await pushKeyPaired(env, ctx.subtle ?? crypto.subtle))) return 0;
   const rows = (await ctx.db.prepare('SELECT id, player_id FROM appeals WHERE pushed = 0 AND answered_at IS NOT NULL ORDER BY answered_at LIMIT ?').bind(PUSH_A_STEP).all())?.results ?? [];
   let told = 0;
+  /** @type {unknown} */
+  let failed = null;
   for (const row of rows) {
     const claimed = await ctx.db.prepare('UPDATE appeals SET pushed = 1 WHERE id = ? AND pushed = 0').bind(row.id).run();
     if (!claimed?.meta?.changes) continue;
-    told += await pushToAccount(ctx, env, row.player_id, { kind: 'appeal-answered', url: `${siteUrl(env) ?? ''}/account/#privacy` }, fetchFn);
+    try {
+      told += await pushToAccount(ctx, env, row.player_id, { kind: 'appeal-answered', url: `${siteUrl(env) ?? ''}/account/#privacy` }, fetchFn);
+    } catch (err) {
+      failed ??= err;
+      await ctx.db.prepare('UPDATE appeals SET pushed = 0 WHERE id = ?').bind(row.id).run().catch(() => {});
+    }
   }
+  if (failed) throw failed;
   return told;
 }

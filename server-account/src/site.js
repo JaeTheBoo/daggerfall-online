@@ -24,7 +24,7 @@ import { discordNewsStep, discordEventsStep, sweepDiscordEvents, discordEventsOn
 import { siteHalls, publicCharacter, publicCharsOf, setPublicChar, shareCardSvg, HALLS_KEPT_S, CHAR_KEPT_S } from './siteHalls.js';
 import { redeemGift, giftsOn } from './giftCodes.js';
 import { GIFT_STATUS } from './siteRoutes.js';
-import { pushDoor, pushAppealsStep, pushOn } from './webPush.js';
+import { pushDoor, pushAppealsStep, pushOn, pushKeyPaired } from './webPush.js';
 import { switchOn, switchWarning } from './siteSwitches.js';
 
 /** What a refusal word answers as; a word not here is a 400. */
@@ -54,6 +54,15 @@ export function siteConfig(env) {
     passkeys: !!passkeySite(env), device: deviceOn(env), appeals: appealsOn(env), deletion: eraseOn(env), discord: discordLinkOn(env), discordSignIn: discordSignInOn(env),
     gifts: giftsOn(env), push: pushOn(env), pages: siteFeedsOn(env), exportData: exportOn(env),
   };
+}
+
+/**
+ * The features as the config door answers them. Push is said to be on only where the two halves of its key are one
+ * pair, the check the push door itself makes: a page never offers a subscription the door will not keep.
+ * @param {any} env @param {SubtleCrypto} subtle
+ */
+export async function siteConfigAnswer(env, subtle) {
+  return { ...siteConfig(env), push: await pushKeyPaired(env, subtle) };
 }
 
 /** @typedef {{ body?: any, maxAge?: number, error?: string, status?: number, said?: any, redirect?: string, svg?: string }} SiteAnswer */
@@ -94,7 +103,9 @@ export async function siteOpenDoor(ctx, env, path, req) {
     if (overAccountRate(`site:${path}:${block}`, ctx.nowS, SITE_ASKS_MAX, 60) || (await overRate(ctx, `ip:${block}`, 60))) return answered({ error: 'rate' });
     return answered(await discordCallback(ctx, env, req.query ?? {}, req.origin ?? ''));
   }
-  if (path === SITE_CONFIG_PATH) return req.method === 'GET' ? { body: siteConfig(env), maxAge: SITE_CONFIG_KEPT_S } : answered({ error: 'method' });
+  if (path === SITE_CONFIG_PATH) {
+    return req.method === 'GET' ? { body: await siteConfigAnswer(env, ctx.subtle ?? crypto.subtle), maxAge: SITE_CONFIG_KEPT_S } : answered({ error: 'method' });
+  }
   if (req.method !== 'POST') return answered({ error: 'method' });
   const body = req.body ?? {};
   if ((path === DEVICE_START_PATH || path === DEVICE_POLL_PATH) && !deviceOn(env)) return answered({ error: 'device-off' });

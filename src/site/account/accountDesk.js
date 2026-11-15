@@ -27,6 +27,17 @@ const line = (/** @type {any} */ doc, /** @type {string} */ tag, /** @type {stri
   return node;
 };
 
+/** A press on a row's button runs once at a time: the button is held while its act runs, and given back after. */
+const heldPress = (/** @type {any} */ button, /** @type {() => any} */ act) => async () => {
+  if (button.hasAttribute('disabled')) return undefined;
+  button.setAttribute('disabled', '');
+  try {
+    return await act();
+  } finally {
+    button.removeAttribute('disabled');
+  }
+};
+
 /** A term and its value, as one row of a list. */
 const pair = (/** @type {any} */ doc, /** @type {string} */ term, /** @type {string} */ value) => {
   const row = doc.createElement('div');
@@ -152,7 +163,7 @@ export function drawLinks(doc, into, patreon, onUnlink) {
     row.append(line(doc, 'span', t('site.desk.linked', 'Linked'), 'state good'));
     const button = line(doc, 'button', t('site.desk.unlink', 'Unlink'), 'btn small');
     button.setAttribute('type', 'button');
-    button.addEventListener('click', onUnlink);
+    button.addEventListener('click', heldPress(button, onUnlink));
     row.append(button);
   } else if (patreonLinkOk(patreon.link)) {
     const link = line(doc, 'a', t('site.desk.link', 'Link Patreon'), 'btn small');
@@ -194,22 +205,22 @@ export function drawDiscordLink(doc, into, link, { onLink, onUnlink, password = 
   const button = line(doc, 'button', link.linked ? t('site.desk.unlink', 'Unlink') : t('site.desk.discordLink', 'Link Discord'), 'btn small');
   button.setAttribute('type', 'button');
   if (link.linked) {
-    button.addEventListener('click', onUnlink);
+    button.addEventListener('click', heldPress(button, onUnlink));
     row.append(line(doc, 'span', link.linked.name ? t('site.desk.discordLinked', 'Linked as {name}', { name: link.linked.name }) : t('site.desk.linked', 'Linked'), 'state good'));
   } else if (password) {
     const field = doc.createElement('input');
     field.className = 'input';
     for (const [name, value] of [['type', 'password'], ['autocomplete', 'current-password'], ['maxlength', '200'], ['aria-label', t('site.account.password', 'Password')], ['placeholder', t('site.account.password', 'Password')]]) field.setAttribute(name, value);
     field.hidden = true;
-    const send = () => {
+    const send = heldPress(button, () => {
       if (!field.hidden) return onLink(String(field.value ?? ''));
       field.hidden = false;
       return field.focus?.();
-    };
+    });
     button.addEventListener('click', send);
     field.addEventListener('keydown', (/** @type {any} */ event) => (event.key === 'Enter' ? send() : undefined));
     row.append(field);
-  } else button.addEventListener('click', () => onLink(''));
+  } else button.addEventListener('click', heldPress(button, () => onLink('')));
   row.append(button);
   for (const old of into.querySelectorAll('[data-link]')) old.remove();
   into.append(row);

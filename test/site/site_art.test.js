@@ -17,7 +17,8 @@ import { RELIEF_DATA } from '../../src/world/tamriel/tamrielReliefData.js';
 import { makeSheet, box, ink, inkAt, pngOf, grown, seededRandom, ridge, patternOn } from '../../scripts/siteArtCanvas.mjs';
 import { SITE_ART } from '../../scripts/siteArtScenes.mjs';
 import { tamrielChartSheet, chartHeights, CHART_SEA_LEVEL } from '../../scripts/siteArtChart.mjs';
-import { transformSitePage, fillSiteKeys, siteArt, shareTags, SITE_ART_DIR } from '../../scripts/siteHtml.mjs';
+import { transformSitePage, fillSiteKeys, siteArt, shareTags, siteTop, siteFoot, SITE_ART_DIR, SITE_FONTS_URL } from '../../scripts/siteHtml.mjs';
+import { sheetOfPng, shrunk, fewInks, logoSheet, LOGO_FILE } from '../../scripts/siteArtLogo.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = (path) => readFileSync(join(ROOT, path), 'utf8');
@@ -68,18 +69,19 @@ test('SITE-ART the same seed draws the same picture, and the pattern shades by i
 
 test('SITE-ART every picture is drawn the same twice, in its size, and is small', () => {
   const sizes = { hero: [640, 360], mast: [640, 220], view: [320, 200], share: [1280, 720], foot: [640, 44], chart: [RELIEF_DATA.w, RELIEF_DATA.h] };
+  const logos = { 'logo-bar': [120, 101], 'logo-foot': [240, 201], 'logo-mark': [480, 403] };
   let all = 0;
   for (const name of Object.keys(SITE_ART)) {
     const art = siteArt(name);
     assert.ok(art, name);
-    assert.deepEqual([art.width, art.height], sizes[name.split('-')[0]], `${name}: its size`);
+    assert.deepEqual([art.width, art.height], logos[name] ?? sizes[name.split('-')[0]], `${name}: its size`);
     assert.match(art.mark, /^[0-9a-f]{8}$/);
     assert.ok(art.png.length < 64 * 1024, `${name} is ${art.png.length} bytes`);
     const again = pngOf(SITE_ART[name]());
     assert.ok(again.equals(art.png), `${name} is the same at every build`);
     all += art.png.length;
   }
-  assert.ok(all < 320 * 1024, `the pictures together are ${all} bytes`);
+  assert.ok(all < 400 * 1024, `the pictures together are ${all} bytes`);
   assert.equal(siteArt('nothing'), null);
   assert.equal(siteArt('constructor'), null, 'a name is looked up among the pictures alone');
 });
@@ -99,10 +101,10 @@ test('SITE-ART a page names its pictures by name, and the seam gives each its fi
   assert.match(fillSiteKeys('<img data-art="view-sea" alt="A ship" />'), /alt="A ship"/, 'a picture that says something keeps its words');
   assert.throws(() => fillSiteKeys('<img data-art="nothing" />'), /no picture named "nothing"/);
   const used = new Set();
-  for (const page of SITE_PAGES) for (const [, name] of pageHtml(page).matchAll(/\sdata-art="([^"]*)"/g)) used.add(name);
+  for (const source of [...SITE_PAGES.map(pageHtml), siteTop(SITE_PAGES[0]), siteFoot('x')]) for (const [, name] of source.matchAll(/\sdata-art="([^"]*)"/g)) used.add(name);
   for (const name of used) assert.ok(Object.hasOwn(SITE_ART, name), `${name} is a picture`);
   for (const name of Object.keys(SITE_ART)) {
-    if (['share', 'foot-ridge', 'chart-tamriel'].includes(name)) continue;
+    if (['share', 'chart-tamriel'].includes(name)) continue;
     assert.ok(used.has(name), `${name} is shown by some page`);
   }
 });
@@ -195,4 +197,55 @@ test('SITE-ART a live page carries its card for a shared link and its one addres
   assert.match(said['og:image'], new RegExp(`^${SITE_ORIGIN}/${SITE_ART_DIR}/share\\.png\\?v=[0-9a-f]{8}$`));
   assert.deepEqual([said['og:image:width'], said['og:image:height']], ['1280', '720']);
   assert.ok(live.some((tag) => tag.attrs?.rel === 'canonical' && tag.attrs.href === `${SITE_ORIGIN}/world/`));
+});
+
+test('SITE-ART the logo is shown from small copies the build makes: no page carries the whole picture', () => {
+  // the reader, against a sheet this file's own writer wrote in full colour, cell for cell
+  const made = makeSheet(40, 30);
+  for (let at = 0; at < 1200; at++) box(made, at % 40, Math.floor(at / 40), 1, 1, [(at * 7) % 256, (at * 3) % 256, at % 256, 55 + (at % 200)]);
+  const back = sheetOfPng(pngOf(made));
+  assert.deepEqual([back.width, back.height, [...back.data]], [40, 30, [...made.data]]);
+  assert.throws(() => sheetOfPng(pngOf(makeSheet(2, 2))), /with cover, not interlaced/, 'a palette PNG is not what it reads');
+  const half = shrunk(made, 20);
+  assert.deepEqual([half.width, half.height], [20, 15]);
+  const flat = makeSheet(8, 8);
+  box(flat, 0, 0, 8, 8, ink('#804020'));
+  assert.deepEqual(inkAt(shrunk(flat, 2), 1, 1), [128, 64, 32, 255], 'a flat colour stays itself');
+  const few = fewInks(shrunk(made, 20), 16);
+  const inks = new Set();
+  for (let at = 0; at < few.data.length; at += 4) inks.add(few.data.subarray(at, at + 4).join(','));
+  assert.ok(inks.size <= 17, `${inks.size} inks`);
+  const mark = logoSheet(120);
+  assert.deepEqual([mark.width, mark.height], [120, 101]);
+  assert.equal(readPng(pngOf(mark)).kind, 3, 'the small logo is written with a palette');
+  const whole = readFileSync(join(ROOT, LOGO_FILE)).length;
+  for (const name of ['logo-bar', 'logo-foot', 'logo-mark']) assert.ok(siteArt(name).png.length < whole / 12, `${name} is a small part of the whole file's weight`);
+  for (const page of SITE_PAGES) {
+    const built = transformSitePage(pageHtml(page), page).html;
+    assert.equal(built.includes(LOGO_FILE.split('/').at(-1)), false, `${page.dir} does not ask for the whole logo`);
+    assert.match(built, /site-art\/logo-bar\.png\?v=[0-9a-f]{8}" width="120" height="101"/, `${page.dir}: the bar's logo`);
+  }
+  assert.equal(/Cormorant|Barlow/.test(SITE_FONTS_URL), false, 'the site asks only for the faces its sheet sets');
+  assert.match(SITE_FONTS_URL, /Jacquard\+12/);
+  assert.match(SITE_FONTS_URL, /Pixelify\+Sans/);
+});
+
+test('SITE-ART the sheet: a row a script draws keeps its own flow, focus is always shown, and the menu folds with no script', () => {
+  const sheet = read('src/site/site.css');
+  // the clock's grid is for rows that carry a tile; a desk's or a hall's row is laid as a row of words and buttons
+  assert.match(sheet, /\.live li:has\(> \.tile\) \{ display: grid;/);
+  assert.match(sheet, /\.live li\.panel:not\(:has\(> \.tile\)\) \{ display: flex; flex-wrap: wrap;/);
+  assert.equal(/\n\.live li \{[^}]*display: grid/.test(sheet), false, 'no grid on every row');
+  // nothing takes the focus ring off a link or a button, and a primary button's own colour does not outrank its focus
+  assert.equal(/:focus-visible[^{]*\{[^}]*outline: none/.test(sheet), false);
+  assert.ok(sheet.indexOf('.btn.primary { color') < sheet.indexOf('.btn:hover, .btn:focus-visible'), 'the focus rule follows the primary rule');
+  assert.ok(sheet.indexOf(".bar nav a[aria-current='page']") < sheet.indexOf('.bar nav a:hover, .bar nav a:focus-visible'));
+  // the menu folds by a tick box, so it folds before any script runs, and the folded menu holds the way to Account
+  const top = siteTop(SITE_PAGES[0]);
+  assert.match(top, /<input class="bar-check" id="bar-check" type="checkbox"/);
+  assert.match(top, /<label class="btn small bar-toggle" for="bar-check"/);
+  assert.match(top, /<a class="nav-account" data-to="account"/);
+  assert.match(sheet, /\.bar-check:checked ~ nav \{ display: flex; \}/);
+  assert.equal(/data-folds/.test(sheet + top), false);
+  assert.match(sheet, /\.bar nav \.nav-account \{ display: block; \}/, 'shown where the bar\'s own Account link is not');
 });

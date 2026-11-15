@@ -3144,6 +3144,11 @@
   "tr": "42f1796113e8",
   "by": "claude-in-session"
  },
+ "account.refusal.notMuted": {
+  "en": "dee5bd730249",
+  "tr": "7f6e51b6f243",
+  "by": "claude-in-session"
+ },
  "account.refusal.notRegistered": {
   "en": "3f9f30c1e4c4",
   "tr": "becde87152b1",
@@ -46196,7 +46201,7 @@
  },
  "site.home.statStars": {
   "en": "99c719b9d6e3",
-  "tr": "05dcaef33103",
+  "tr": "2e8339571389",
   "by": "claude-in-session"
  },
  "site.home.statsHead": {

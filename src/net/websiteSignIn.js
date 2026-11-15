@@ -26,6 +26,8 @@ export const DEVICE_ASK_MS = 11 * 60 * 1000;
 export async function learnWebsiteSignIn(via) {
   asked = true;
   const said = await call(via, SITE_CONFIG_PATH);
+  // a call that never reached the service is no answer: the next drawing of the window asks again
+  if (!said.ok && (said.error === 'offline' || said.error === 'server')) asked = false;
   offered = said.ok && said.data?.device === true;
   return offered;
 }

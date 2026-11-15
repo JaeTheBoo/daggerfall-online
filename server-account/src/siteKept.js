@@ -23,14 +23,11 @@ export const keptSlot = () => ({ until: 0, good: 0, body: undefined, flight: nul
 
 /**
  * What `slot` holds while it is fresh, else what `read` answers, kept for `life` seconds. One read runs at a time,
- * unless the one running began KEPT_FLIGHT_S ago or more: the request that began it may have been cut off, and its
- * read with it. A failed read answers the older body until KEPT_STALE_S past that body's time, and throws after
- * that or where there is none. `later` is the Worker's own wait: handed the read, it lets the read end after the
- * request that began it.
- * @template T
- * @param {KeptSlot<T>} slot @param {number} nowS @param {number} life @param {() => Promise<T>} read
- * @param {((work: Promise<any>) => void)|null} [later]
- * @returns {Promise<T>}
+ * unless the one running began KEPT_FLIGHT_S ago or more: its request may have been cut off, and the read with it.
+ * A failed read answers the older body until KEPT_STALE_S past that body's time, and throws after that or where
+ * there is none. `later` is the Worker's own wait: handed the read, it lets the read outlive its request.
+ * @template T @param {KeptSlot<T>} slot @param {number} nowS @param {number} life @param {() => Promise<T>} read
+ * @param {((work: Promise<any>) => void)|null} [later] @returns {Promise<T>}
  */
 export function keptRead(slot, nowS, life, read, later = null) {
   if (slot.body !== undefined && slot.until > nowS) return Promise.resolve(slot.body);

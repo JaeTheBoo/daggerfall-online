@@ -87,6 +87,39 @@ test('STAFF-KEYS a forgotten key is told so by its own word, to the browser that
   assert.equal((await login('Troll', STAFF_PASSWORD, stood.asy.key)).body.error, 'staff-login');
 });
 
+test('STAFF-KEYS the enrol door signs a known key in only as a sign-in would: by the key\'s own signature, an account not banned, and a config key the config still names', async (t) => {
+  const stood = await standStaff();
+  t.after(stood.restore);
+  const sessions = () => stood.raw.prepare('SELECT COUNT(*) AS n FROM staff_sessions').get().n;
+  const enrol = (handle, proof) => {
+    stood.raw.prepare('DELETE FROM rate_limits').run();
+    return stood.staff('/v1/staff/enroll', { handle, password: STAFF_PASSWORD, invite: 'AAAA-BBBB-CCCC-DDDD', ...proof });
+  };
+  const refusedAs = { status: 401, body: { error: 'staff-login' } };
+  const before = sessions();
+  // the right password and the key's public half, which is no secret: a newer second, and a signature nobody made
+  const forged = { pub: stood.asy.key.pub, ts: Math.floor(Date.now() / 1000) + 5, sig: 'A'.repeat(86) };
+  assert.deepEqual(await enrol('Asynian', forged), refusedAs);
+  assert.equal(sessions(), before, 'the key\'s holder alone is signed in by it');
+  assert.equal(stood.raw.prepare('SELECT last_ts FROM staff_keys WHERE id = ?').get(stood.asy.keyId).last_ts < forged.ts, true, 'and the forged second is not taken');
+  // a banned member, the password and the key's signature both right
+  stood.raw.prepare('UPDATE players SET banned_until = ? WHERE id = ?').run(Math.floor(Date.now() / 1000) + 3600, stood.idOf('Asynian'));
+  assert.deepEqual(await enrol('Asynian', await stood.asy.key.proof('enroll', 'Asynian')), refusedAs);
+  assert.equal(sessions(), before, 'a banned member opens no session');
+  assert.equal(stood.audits('login-refused').at(-1).detail, '{"why":"banned"}', 'written down');
+  stood.raw.prepare('UPDATE players SET banned_until = NULL WHERE id = ?').run(stood.idOf('Asynian'));
+  assert.equal((await enrol('Asynian', await stood.asy.key.proof('enroll', 'Asynian'))).status, 200, 'the ban lifted, the same key signs in');
+  // an owner's key from the config, once the config names it no more
+  assert.equal(stood.raw.prepare('SELECT cfg FROM staff_keys WHERE player_id = ?').get(stood.idOf('SirMcMobdon')).cfg, 1);
+  const named = stood.env.OWNER_KEYS;
+  const held = sessions();
+  stood.env.OWNER_KEYS = '';
+  assert.deepEqual(await enrol('SirMcMobdon', await stood.chiefKey.proof('enroll', 'SirMcMobdon')), refusedAs);
+  assert.equal(sessions(), held, 'a key the config dropped opens no session');
+  stood.env.OWNER_KEYS = named;
+  assert.equal((await enrol('SirMcMobdon', await stood.chiefKey.proof('enroll', 'SirMcMobdon'))).status, 200, 'named again, it signs in');
+});
+
 test('STAFF-KEYS the panel\'s tally of the reports is a count alone and no read; a list that is answered is audited, poll or not', async (t) => {
   const stood = await standStaff();
   t.after(stood.restore);

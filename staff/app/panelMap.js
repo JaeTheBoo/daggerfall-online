@@ -20,7 +20,7 @@ export const MAP_STATES = Object.freeze({
   closed: 'The link is closed. It tries again by itself.',
   error: 'The link could not be opened. Pick the region again.',
   loading: 'Loading the map.',
-  failed: 'The map could not be loaded. Check the connection and open the map again.',
+  failed: 'The map could not be loaded. Reload the page.',
 });
 
 /**
@@ -60,10 +60,11 @@ export function drawMarks(svg, list, open) {
 }
 
 /**
- * The map view. Answers `{ node, leave }`; `leave` closes the link.
- * @param {{ storage: any, go: (hash: string) => void, hide: (on: boolean) => Promise<boolean>, Session?: any }} ctx
+ * The map view. Answers `{ node, leave }`; `leave` closes the link. `parts` reads the map's code and `reload` loads
+ * the page again: a pin stands in for each.
+ * @param {{ storage: any, go: (hash: string) => void, hide: (on: boolean) => Promise<boolean>, Session?: any, parts?: typeof mapParts, reload?: () => void }} ctx
  */
-export function mapView({ storage, go, hide, Session }) {
+export function mapView({ storage, go, hide, Session, parts = mapParts, reload = () => globalThis.location.reload() }) {
   const said = make('p', { class: 'said' }, MAP_STATES.loading);
   const count = make('span', { class: 'note' });
   const svg = shape('svg', { class: 'map', role: 'img', 'aria-label': 'Players in the region' });
@@ -71,7 +72,7 @@ export function mapView({ storage, go, hide, Session }) {
   let left = false;
   let close = () => {};
   const start = async () => {
-    const { createStaffMap, accountTokenMinter, storedSession, relay } = await mapParts();
+    const { createStaffMap, accountTokenMinter, storedSession, relay } = await parts();
     if (left) return undefined;
     if (!storedSession(storage)) {
       svg.remove();
@@ -102,7 +103,13 @@ export function mapView({ storage, go, hide, Session }) {
     fill(bar, make('div', { class: 'grow' }, pick), hideOn);
     return say(said, MAP_STATES.off);
   };
-  start().catch(() => say(said, MAP_STATES.failed, 'bad'));
+  // A browser keeps a module that failed to load as failed for as long as the page stands: opening the map again
+  // would ask for nothing. Only the page loaded again reads the code anew, so the view offers that.
+  start().catch(() => {
+    if (left) return;
+    say(said, MAP_STATES.failed, 'bad');
+    fill(bar, make('button', { class: 'btn primary', type: 'button', onclick: () => reload() }, 'Reload the page'));
+  });
   return {
     node: make('div', null, make('h1', null, 'Map'), bar, said, svg, fill(make('p'), count)),
     leave() {

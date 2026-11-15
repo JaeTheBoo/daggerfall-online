@@ -75,13 +75,14 @@ function controlOf(field, preset = '') {
 
 /**
  * What the next page of an answer is asked with, or null at its end. A route that names no next page is paged by
- * its last row's id, for as long as a page comes back full.
+ * its last row's id, for as long as a page comes back full. A page is full at the route's own size, whatever larger
+ * `limit` was asked: the route gives no more than that.
  * @param {any} tool @param {any} data @param {Record<string, unknown>} sent the body that was asked
  */
 export function nextPage(tool, data, sent) {
   if (tool.paging === 'before/id') {
     const rows = /** @type {any[]} */ (Object.values(data ?? {}).find((value) => Array.isArray(value)) ?? []);
-    const size = Number(sent.limit) || tool.page;
+    const size = Math.min(Number(sent.limit) || tool.page, tool.page);
     const last = rows.at(-1)?.id;
     return rows.length >= size && last != null ? { before: last } : null;
   }

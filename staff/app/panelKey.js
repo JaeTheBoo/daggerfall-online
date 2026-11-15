@@ -73,6 +73,8 @@ export const SIG_WINDOW_S = 5 * 60;
  * A second signed far ahead of the clock is not counted on from (`SIG_WINDOW_S`).
  * A key made for an enrolment the service refused is kept and used for the next try. `spare` is a second key under a
  * name of its own, for enrolling again: the handle's own key stays until `replaceOwn()` puts the spare in its place.
+ * Two tabs of one browser share the store, so what the service answered about a key is written only to the record
+ * that still holds that key: `markEnrolled`, `replaceOwn` and `forget` each take the public key they speak of.
  * @param {string} handle @param {{ store: KeyStore, subtle: SubtleCrypto, now?: () => number, spare?: boolean }} via
  */
 export function deviceKey(handle, { store, subtle, now = () => Date.now(), spare = false }) {
@@ -90,26 +92,29 @@ export function deviceKey(handle, { store, subtle, now = () => Date.now(), spare
       await store.put(name, { pair, pub, last: 0, enrolled: false });
       return pub;
     },
-    /** The service took this key's proof of `second`: the key is enrolled, and that second is the last one it holds. @param {number} second */
-    markEnrolled: async (second) => {
+    /**
+     * The service took the proof of `second` by the key `pub`: that key is enrolled, and that second is the last one
+     * the service holds. A record that holds another key by now is left as it is.
+     * @param {number} second @param {string} pub
+     */
+    markEnrolled: async (second, pub) => {
       const kept = await store.get(name);
-      if (kept?.pair) await store.put(name, { ...kept, enrolled: true, unanswered: false, took: second });
+      if (kept?.pair && kept.pub === pub) await store.put(name, { ...kept, enrolled: true, took: second });
     },
-    /** Whether an enrolment with this key was sent and never answered: the service may hold the key all the same. */
-    unanswered: async () => (await store.get(name))?.unanswered === true,
-    /** Note that an enrolment with this key is being sent, or that the service answered it with a refusal. @param {boolean} on */
-    noteSent: async (on) => {
+    /**
+     * Put the key `pub` in the place of the handle's own, as one the service has taken by its proof of `second`.
+     * @param {number} second @param {string} pub
+     */
+    replaceOwn: async (second, pub) => {
       const kept = await store.get(name);
-      if (kept?.pair && (kept.unanswered === true) !== on) await store.put(name, { ...kept, unanswered: on });
-    },
-    /** Put this key in the place of the handle's own, as one the service has taken by its proof of `second`. @param {number} second */
-    replaceOwn: async (second) => {
-      const kept = await store.get(name);
-      if (!kept?.pair) return;
-      await store.put(own, { ...kept, enrolled: true, unanswered: false, took: second });
+      if (!kept?.pair || kept.pub !== pub) return;
+      await store.put(own, { ...kept, enrolled: true, took: second });
       if (name !== own) await store.remove(name);
     },
-    forget: () => store.remove(name),
+    /** Forget the key: any the name holds, or only the key `pub` where one is given. @param {string} [pub] */
+    forget: async (pub) => {
+      if (pub === undefined || (await store.get(name))?.pub === pub) await store.remove(name);
+    },
     /** @param {'login'|'enroll'} what */
     proof: async (what) => {
       const kept = await store.get(name);

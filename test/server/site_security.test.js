@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { standService } from '../accountDb.mjs';
 import {
   sha256, leadingZeroBits, readChallenge, proofAnswers, solveProof, provenGuest, proofWords,
-  PROOF_BITS_MIN, PROOF_BITS_MAX, PROOF_BITS_DEFAULT, PROOF_TTL_S, PROOF_REFUSALS, GUEST_PATH,
+  PROOF_BITS_MIN, PROOF_BITS_MAX, PROOF_BITS_DEFAULT, PROOF_TTL_S, PROOF_REFUSALS, GUEST_PATH, PROOF_SLICE, PROOF_SLICE_MS,
 } from '../../src/net/admitProof.js';
 import * as paths from '../../src/net/sitePaths.js';
 import { ACCEPTED } from '../../src/net/legalLaw.js';
@@ -21,7 +21,7 @@ import { passkeySite } from '../../server-account/src/passkeys.js';
 import { discordLinkOn, discordSignInOn } from '../../server-account/src/discordSite.js';
 import { discordNewsOn, discordEventsOn } from '../../server-account/src/discordClock.js';
 import { appealsToldOn } from '../../server-account/src/appeals.js';
-import { pushOn, pushKeyPaired } from '../../server-account/src/webPush.js';
+import { pushOn, pushKeyPaired, _resetPushKeyForTests } from '../../server-account/src/webPush.js';
 import { SITE_READS_MAX } from '../../server-account/src/siteFeeds.js';
 import { LOGIN_MAX } from '../../server-account/src/accounts.js';
 import { ROUTES, STAFF_ROUTES } from '../../server-account/src/service.js';
@@ -85,12 +85,25 @@ test('PROOF a found nonce answers its challenge, and no other', async () => {
   assert.equal(proofAnswers(challenge, 'XYZ'), false);
   assert.equal(proofAnswers(challenge, 7), false);
   assert.equal(await solveProof('not a challenge'), null);
-  // the search ends when the challenge lapses, and when it is cancelled: a device too slow for it does not grind on
-  const unreachable = `${'a'.repeat(16)}.26.${Math.floor(Date.now() / 1000) + 5}.${'m'.repeat(24)}`;
-  let clock = Date.now();
-  const lapsed = await solveProof(unreachable, { tries: 5000, slice: 100, breathe: async () => { clock += 3000; }, now: () => clock });
-  assert.equal(lapsed, null, 'past the challenge\'s life the search gives up');
-  assert.ok(clock - Date.now() < 12_000, 'within a breath or two of the lapse');
+  // The search ends when the challenge's life has run, and when it is cancelled: a device too slow for it does not
+  // grind on. The life is counted from when the search began, by the device's clock for how long has passed and no
+  // more: a clock set a year ahead of the service's, or a year behind it, is given the same five seconds.
+  const serviceNow = Math.floor(Date.now() / 1000);
+  const unreachable = `${'a'.repeat(16)}.26.${serviceNow + 5}.${'m'.repeat(24)}`;
+  const YEAR_MS = 365 * 86400 * 1000;
+  const searched = async (how, startMs = Date.now()) => {
+    let clock = startMs;
+    let breaths = 0;
+    const found = await solveProof(unreachable, { tries: 50_000, slice: 100, breathe: async () => { breaths += 1; clock += 3000; }, now: () => clock, ...how });
+    return [found, breaths];
+  };
+  for (const skew of [0, YEAR_MS, -YEAR_MS, 4000, -4000]) {
+    assert.deepEqual(await searched({ life: 5 }, Date.now() + skew), [null, 2], `a device clock off by ${skew} ms: past the challenge's life the search gives up, a breath after it`);
+  }
+  assert.deepEqual(await searched({ life: 30 }), [null, 11], 'a longer life is a longer search');
+  // with no life told, or one that is none, the search is given the longest life the service gives a challenge
+  const longest = Math.floor((2 * PROOF_TTL_S) / 3) + 1;
+  for (const life of [undefined, null, 0, -5, Number.NaN, '300', 10 * PROOF_TTL_S]) assert.deepEqual(await searched({ life }), [null, longest], `life ${String(life)}`);
   const stop = { aborted: false };
   let breaths = 0;
   const cancelled = await solveProof(unreachable, { tries: 5000, slice: 100, breathe: async () => { breaths += 1; stop.aborted = true; }, signal: stop });
@@ -104,6 +117,17 @@ test('PROOF the search lets the page breathe between slices', async () => {
   const found = await solveProof(challenge, { tries: 250, slice: 100, breathe: async () => void breaths++ });
   assert.equal(found, null, 'a search that runs out of tries says so');
   assert.equal(breaths, 2);
+  // A slow device breathes by time as well: the clock is read each 1024 hashes, and a breath is due once the page
+  // has been held as long as it may be. A device that runs its slice inside that breathes by count alone.
+  const paced = async (stepMs) => {
+    let clock = 0;
+    let taken = 0;
+    await solveProof(challenge, { tries: 4096, slice: 1e9, now: () => (clock += stepMs), breathe: async () => void taken++ });
+    return taken;
+  };
+  assert.equal(PROOF_SLICE_MS, 30);
+  assert.deepEqual([await paced(PROOF_SLICE_MS), await paced(PROOF_SLICE_MS - 1), await paced(1)], [4, 2, 0]);
+  assert.ok(PROOF_SLICE / 1_000_000 < PROOF_SLICE_MS / 1000, 'a device at a million hashes a second runs a whole slice inside it');
 });
 
 test('PROOF the guest ask carries no proof until one is asked, then pays it', async () => {
@@ -115,6 +139,12 @@ test('PROOF the guest ask carries no proof until one is asked, then pays it', as
   };
   const made = await provenGuest(ask, { label: 'x' }, { solve: async (challenge) => `n-${challenge}` });
   assert.deepEqual(made, { ok: true, data: { id: 'made' } });
+  // the life the proof door answers is handed to the search, so the search counts its own deadline
+  const lives = [];
+  const timed = async (path, body) => (path === paths.PROOF_PATH ? { ok: true, data: { challenge: 'c', life: 450 } } : body.proof ? { ok: true, data: {} } : { ok: false, error: 'proof-needed' });
+  await provenGuest(timed, {}, { solve: async (_challenge, how) => (lives.push(how.life), '0') });
+  await provenGuest(async (path, body) => (path === paths.PROOF_PATH ? { ok: true, data: { challenge: 'c' } } : body.proof ? { ok: true, data: {} } : { ok: false, error: 'proof-needed' }), {}, { solve: async (_challenge, how) => (lives.push(how.life), '0') });
+  assert.deepEqual(lives, [450, undefined], 'and a service that answers none leaves the search its longest');
   assert.deepEqual(asks.map(([path]) => path), [GUEST_PATH, paths.PROOF_PATH, GUEST_PATH, paths.PROOF_PATH, GUEST_PATH]);
   assert.equal('proof' in asks[0][1], false);
   assert.deepEqual(asks[4][1], { label: 'x', proof: { challenge: 'c4', nonce: 'n-c4' } });
@@ -142,6 +172,8 @@ test('PROOF on, an account costs one proof, from the address that asked, once', 
   const read = readChallenge(asked.challenge);
   assert.equal(read.bits, PROOF_BITS_MIN);
   assert.ok(asked.expires - Math.floor(Date.now() / 1000) <= PROOF_TTL_S);
+  assert.deepEqual(Object.keys(asked).sort(), ['bits', 'challenge', 'expires', 'life']);
+  assert.equal(asked.life, PROOF_TTL_S, 'the answer says how long the challenge is good for, in seconds');
   const nonce = await solveProof(asked.challenge);
   const proof = { challenge: asked.challenge, nonce };
 
@@ -195,12 +227,13 @@ test('PROOF an address many people share is slowed and never priced out: the ste
   const hard = await mintChallenge(ctx, stood.env, 'a');
   assert.equal(hard.bits, PROOF_BITS_MIN + PROOF_STEP_MAX);
   assert.equal(hard.expires, ctx.nowS + PROOF_TTL_S * 2);
+  assert.equal(hard.life, PROOF_TTL_S * 2, 'and its life is said, for the device to count from when it began');
   const proof = { challenge: hard.challenge, nonce: await solveProof(hard.challenge) };
   // good past the base life, which is when a slow device finishes it
   assert.equal(await spendProof({ ...ctx, nowS: ctx.nowS + PROOF_TTL_S + 60 }, stood.env, 'a', proof), null);
   // a base challenge may not claim the longer life: its mark is over its own end, and a longer end is not this service's
   const easy = await mintChallenge(ctx, stood.env, 'b');
-  assert.equal(easy.expires, ctx.nowS + PROOF_TTL_S);
+  assert.deepEqual([easy.expires, easy.life], [ctx.nowS + PROOF_TTL_S, PROOF_TTL_S]);
   assert.equal(await spendProof({ ...ctx, nowS: ctx.nowS + PROOF_TTL_S }, stood.env, 'b', { challenge: easy.challenge, nonce: await solveProof(easy.challenge) }), 'proof-bad');
 });
 
@@ -597,7 +630,8 @@ test('SWITCH a switch is on as the exact word, and one that is on with its needs
   said.length = 0;
   const half = async () => {
     const pair = await subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
-    return { pub: Buffer.from(await subtle.exportKey('raw', pair.publicKey)).toString('base64url'), priv: (await subtle.exportKey('jwk', pair.privateKey)).d };
+    const jwk = await subtle.exportKey('jwk', pair.privateKey);
+    return { pub: Buffer.from(await subtle.exportKey('raw', pair.publicKey)).toString('base64url'), priv: jwk.d, jwk };
   };
   const [one, two] = [await half(), await half()];
   const crossed = { WEB_PUSH: 'on', VAPID_PUBLIC_KEY: one.pub, VAPID_PRIVATE_KEY: two.priv };
@@ -609,6 +643,22 @@ test('SWITCH a switch is on as the exact word, and one that is on with its needs
   const stood = await standService(crossed);
   const who = await stood.registered('Crossed');
   assert.deepEqual((await stood.call(paths.PUSH_PATH, {}, who.secret)).body, { on: false, key: null, count: 0 }, 'and the account\'s door says push is off');
+  // the features' list says the same: a page offers no subscription the door would not keep
+  assert.equal((await (await stood.fetch(`https://accounts.invalid${paths.SITE_CONFIG_PATH}`)).json()).push, false);
+  const paired = await standService({ WEB_PUSH: 'on', VAPID_PUBLIC_KEY: one.pub, VAPID_PRIVATE_KEY: one.priv });
+  assert.equal((await (await paired.fetch(`https://accounts.invalid${paths.SITE_CONFIG_PATH}`)).json()).push, true);
+  // A runtime may read a private half beside a public half that is not its own and say nothing. The check does not
+  // lean on that read: it signs with the one half and verifies with the other.
+  const lenient = {
+    importKey: (format, key, ...rest) => subtle.importKey(format, format === 'jwk' && key.d === two.priv ? two.jwk : key, ...rest),
+    sign: (...args) => subtle.sign(...args),
+    verify: (...args) => subtle.verify(...args),
+  };
+  _resetPushKeyForTests();
+  assert.equal(await pushKeyPaired(crossed, lenient), false, 'halves of two pairs, read without complaint, are still no pair');
+  _resetPushKeyForTests();
+  assert.equal(await pushKeyPaired({ WEB_PUSH: 'on', VAPID_PUBLIC_KEY: two.pub, VAPID_PRIVATE_KEY: two.priv }, lenient), true);
+  _resetPushKeyForTests();
 });
 
 test('SWITCH passkeys read as off unless the site\'s name is a bare host and each origin is https, a host and perhaps a port', () => {

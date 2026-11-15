@@ -6,6 +6,7 @@ import {
   nearGround, pine, range, road, serpent, signpost, sky, stall, standard, stars, sun, tent, tower, trebuchet, wanderer, water, woods,
 } from './siteArtParts.mjs';
 import { tamrielChartSheet } from './siteArtChart.mjs';
+import { logoSheet } from './siteArtLogo.mjs';
 
 /** The lights a picture can stand in: the sky's hues from its top down, and the tones of what lies under it. */
 export const ART_LIGHTS = Object.freeze({
@@ -503,6 +504,9 @@ export const SITE_ART = Object.freeze({
   'hero-spark-b': () => hero().extras.sparkB,
   'share': () => grown(flat(hero()), 2),
   'foot-ridge': footRidge,
+  'logo-bar': () => logoSheet(120),
+  'logo-foot': () => logoSheet(240),
+  'logo-mark': () => logoSheet(480),
   'chart-tamriel': tamrielChartSheet,
   'mast-game': gameMast,
   'mast-world': worldMast,

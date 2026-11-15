@@ -200,7 +200,7 @@
   {
     "name": "LAMP-KEEPER-II-a-dead-session-kept",
     "file": "src/net/accountClient.js",
-    "old": "if (r?.error === 'auth') forgetSession(storage); return r; }",
+    "old": "if (r?.error === 'auth') forgetSession(storage, asked); return r; }",
     "new": "return r; }",
     "tests": [
       "test/server/lampkeeper2.test.js"

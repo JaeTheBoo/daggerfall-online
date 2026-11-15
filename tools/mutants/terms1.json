@@ -42,8 +42,8 @@
   {
     "name": "TERMS1-register-records-nothing",
     "file": "server-account/src/accounts.js",
-    "old": ".bind(handle, handle.toLowerCase(), pw, rc, nowS, ...legalColumns(legal, nowS), playerId).run();",
-    "new": ".bind(handle, handle.toLowerCase(), pw, rc, nowS, null, null, null, playerId).run();",
+    "old": ".bind(handle, handle.toLowerCase(), pw, rc, nowS, ...legalColumns(legal, nowS), playerId);",
+    "new": ".bind(handle, handle.toLowerCase(), pw, rc, nowS, null, null, null, playerId);",
     "tests": [
       "test/ui/enhanced/terms1.test.js"
     ],

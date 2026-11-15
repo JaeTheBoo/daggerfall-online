@@ -26,6 +26,7 @@ export const SITE_REFUSAL_WORDS = /** @type {Readonly<Record<string, () => strin
   'delete-off': () => t('site.account.deleteOff', 'Accounts cannot be deleted here right now. Write to support.'),
   'delete-guild': () => t('site.account.deleteGuild', 'You are the master of a guild with other members. Hand the guild to another member in the game first.'),
   'not-banned': () => t('site.account.notBanned', 'This account is not banned. Sign in.'),
+  'not-muted': () => t('account.refusal.notMuted', 'That account is not muted.'),
   'gifts-off': () => t('site.account.giftsOff', 'Gift codes are not open right now.'),
   'gift-code': () => t('site.account.giftBad', 'That code is not valid. Check it and try again.'),
   'gift-used': () => t('site.account.giftUsed', 'You have already redeemed that code.'),

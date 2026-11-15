@@ -172,8 +172,8 @@
   {
     "name": "ACC2b-18-a-blip-signs-the-player-out",
     "file": "src/systems/cloudSaves.js",
-    "old": "    if (error === 'auth') forgetSession(io.storage);",
-    "new": "    forgetSession(io.storage);",
+    "old": "    if (error === 'auth') forgetSession(io.storage, io.secret);",
+    "new": "    forgetSession(io.storage, io.secret);",
     "tests": [
       "test/server/cloudsaves.test.js"
     ],

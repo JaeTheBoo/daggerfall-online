@@ -2671,10 +2671,10 @@ const service = {
         // TERMS1: and it asks what the guest route asks. A guest made
         // before the boxes existed has agreed to nothing, and naming it is
         // where it becomes the account the request means.
+        const rotate = body.rotate === true ? who.session.id : null;
         // Nothing made on the row as a guest's opens the named account: it is cleared in the registration's own
         // write. A caller that asks (`rotate`) is answered a new secret for the session that registers.
         const clearing = registerClearing(db, who.session.id);
-        const rotate = body.rotate === true ? who.session.id : null;
         const refused = legalRefusal(body);
         if (refused) return no(refused.error, 400, origin);
         const r = await register(ctx, who.player.id, { also: clearing, rotate, handle: body.handle, password: body.password, legal: { terms: body.terms, privacy: body.privacy }, set: body.set === true });   // RECOVERY-SET: a set for a build that asks

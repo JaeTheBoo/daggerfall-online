@@ -1,15 +1,16 @@
 // Signing the game in from the website: the code the game shows, the session it is handed once its player approves
 // the code on the website, and the button the account window gains only where the service has this on.
 import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { standService } from '../accountDb.mjs';
 import { websiteSignIn, DEVICE_ASK_MS, learnWebsiteSignIn, websiteSignInOffered, websiteSignInAsked, websiteDeviceUrl, _resetWebsiteSignInForTests } from '../../src/net/websiteSignIn.js';
 import { websiteSignInBox } from '../../src/ui/enhanced/websiteSignInBox.js';
 import { accountCard } from '../../src/ui/enhanced/enhancedAccount.js';
 import { AccountFlow } from '../../src/ui/accountFlow.js';
-import { storedSession } from '../../src/net/accountClient.js';
+import { storedSession, accountRefusalText } from '../../src/net/accountClient.js';
 import { TERMS_URL } from '../../src/net/legalLaw.js';
-import { DEVICE_APPROVE_PATH } from '../../src/net/sitePaths.js';
+import { DEVICE_APPROVE_PATH, SITE_CONFIG_PATH } from '../../src/net/sitePaths.js';
 
 const ioOf = (stood) => ({ fetch: (url, init) => stood.fetch(url, init), base: 'https://accounts.invalid' });
 const tick = () => new Promise((go) => setTimeout(go, 5));
@@ -116,13 +117,16 @@ test('WEBSITE-SIGNIN the account window gains its button only where the service 
   const owner = await stood.registered('Owner');
   _resetWebsiteSignInForTests();
   const storage = memory();
-  const flow = AccountFlow({ io: ioOf(stood), storage });
+  // the window is drawn again whenever its flow says it changed, as the menu draws it: each drawing is a new card
+  let card = null;
+  const flow = AccountFlow({ io: ioOf(stood), storage, onChange: () => { card = accountCard(fakeDoc(), flow); } });
   await flow.start();
   flow.go('login');
-  const card = accountCard(fakeDoc(), flow);
+  const first = card;
   assert.equal(buttonOf(card.root, 'Sign in with the website'), undefined, 'not offered before the service is asked');
   for (let i = 0; i < 10 && !websiteSignInOffered(); i++) await tick();
   await tick();
+  assert.notEqual(card, first, 'the answer asks the window to be drawn again, whichever card is on screen by then');
   const press = buttonOf(card.root, 'Sign in with the website');
   assert.ok(press, 'the login form gains the button');
   press.onclick();
@@ -140,6 +144,38 @@ test('WEBSITE-SIGNIN the account window gains its button only where the service 
   assert.equal(flow.stage, 'in');
   assert.equal(storedSession(storage).id, owner.id);
   flow.websiteBox?.cancel();
+});
+
+test('WEBSITE-SIGNIN a box that fails says why on the window that is on screen, and the button comes back', async () => {
+  const stood = await standService({ DEVICE_SIGN_IN: 'on' });
+  _resetWebsiteSignInForTests();
+  let down = false;
+  const io = { base: 'https://accounts.invalid', fetch: (url, init) => (down && String(url).includes('/v1/auth/device/') ? Promise.reject(new Error('no network')) : stood.fetch(url, init)) };
+  let card = null;
+  const flow = AccountFlow({ io, storage: memory(), onChange: () => { card = accountCard(fakeDoc(), flow); } });
+  await flow.start();
+  flow.go('login');
+  for (let i = 0; i < 10 && !websiteSignInOffered(); i++) await tick();
+  await tick();
+  down = true;
+  buttonOf(card.root, 'Sign in with the website').onclick();
+  for (let i = 0; i < 20 && flow.websiteBox; i++) await tick();
+  assert.equal(flow.websiteBox, null, 'the box is gone');
+  assert.equal(flow.error, accountRefusalText('offline'), 'and the flow holds why, where the sign-in form says it');
+  assert.ok(card.root.text.includes(accountRefusalText('offline')), 'the card on screen shows it');
+  assert.ok(buttonOf(card.root, 'Sign in with the website'), 'and offers the button again');
+});
+
+test('WEBSITE-SIGNIN a first ask that never reached the service is asked again; an answer is asked for once', async () => {
+  const stood = await standService();
+  _resetWebsiteSignInForTests();
+  assert.equal(await learnWebsiteSignIn({ fetch: async () => Promise.reject(new Error('down')), base: 'https://x.invalid' }), false);
+  assert.equal(websiteSignInAsked(), false, 'a blip is no answer: the next drawing asks again');
+  assert.equal(await learnWebsiteSignIn(ioOf(stood)), false);
+  assert.equal(websiteSignInAsked(), true, 'the service said it is off: that is an answer, and it is not asked again');
+  // the menu gives a code up with its window, on each of the three ways the window goes away
+  const menu = readFileSync(new URL('../../src/ui/enhanced/enhancedMenu.js', import.meta.url), 'utf8');
+  assert.equal((menu.match(/acctFlow\?\.websiteBox\?\.cancel\(\)/g) ?? []).length, 3, 'closed, mounted afresh, and unmounted');
 });
 
 test('WEBSITE-SIGNIN the box says why it failed on the sign-in form, and leaving the form or the window ends it', async () => {
@@ -161,4 +197,36 @@ test('WEBSITE-SIGNIN the box says why it failed on the sign-in form, and leaving
   assert.equal(websiteSignInAsked(), false);
   await learnWebsiteSignIn(ioOf(stood));
   assert.equal(websiteSignInAsked(), true, 'the service is asked once a page, however often the window is drawn');
+});
+
+test('WEBSITE-SIGNIN the window asks the service once, however often it is drawn, and draws itself again through its flow', async () => {
+  const stood = await standService();
+  _resetWebsiteSignInForTests();
+  let asks = 0;
+  const io = { base: 'https://accounts.invalid', fetch: (url, init) => { if (String(url).endsWith(SITE_CONFIG_PATH)) asks += 1; return stood.fetch(url, init); } };
+  const flow = AccountFlow({ io, storage: memory() });
+  await flow.start();
+  flow.go('login');
+  accountCard(fakeDoc(), flow);
+  for (let i = 0; i < 10; i++) await tick();
+  for (let i = 0; i < 5; i++) accountCard(fakeDoc(), flow);
+  for (let i = 0; i < 5; i++) await tick();
+  assert.equal(asks, 1, 'the service said it is off: no later drawing asks again');
+
+  // where the service has it on, the answer draws the window again by the flow's own redraw: the card that asked
+  // may be off the screen by then, and it paints nothing itself
+  const on = await standService({ DEVICE_SIGN_IN: 'on' });
+  _resetWebsiteSignInForTests();
+  let redraws = 0;
+  const shown = AccountFlow({ io: ioOf(on), storage: memory() });
+  await shown.start();
+  shown.go('login');
+  const real = shown.redraw;
+  shown.redraw = () => { redraws += 1; return real(); };
+  const asking = accountCard(fakeDoc(), shown);
+  const before = asking.root.all.length;
+  for (let i = 0; i < 10 && !websiteSignInOffered(); i++) await tick();
+  await tick();
+  assert.equal(redraws, 1);
+  assert.equal(asking.root.all.length, before, 'the card that asked is left as it was');
 });

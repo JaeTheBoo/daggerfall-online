@@ -11,6 +11,7 @@ import { reportsView, caseView } from './panelReports.js';
 import { playersView, playerView } from './panelPlayers.js';
 import { appealsView } from './panelAppeals.js';
 import { createPanelBridge } from './panelBridge.js';
+import { STAFF_PANEL_TAB } from '../../src/net/staffBridge.js';
 import { mapView } from './panelMap.js';
 import { eyesView } from './panelEyes.js';
 
@@ -54,7 +55,7 @@ function homeView(ctx) {
 
 /**
  * The view for an address. `own` says a link of the panel itself led here: only then does a view act by itself on
- * what the address names (a read tool asked at once, a player followed).
+ * what the address names (a read tool asked at once, a player followed, a name searched for).
  * @param {any} ctx @param {ReturnType<typeof readHash> & { own?: boolean }} at
  */
 export function viewFor(ctx, at) {
@@ -62,7 +63,7 @@ export function viewFor(ctx, at) {
   if (head === 'home') return homeView(ctx);
   if (head === 'reports') return reportsView(ctx, at.query);
   if (head === 'case' && rest[0]) return caseView(ctx, rest[0]);
-  if (head === 'players') return playersView(ctx, at.query);
+  if (head === 'players') return playersView(ctx, at.query, at.own === true);
   if (head === 'player' && rest[0]) return playerView(ctx, rest[0]);
   if (head === 'appeals') return appealsView(ctx, at.query);
   if (head === 'map') return mapView(ctx);
@@ -77,6 +78,9 @@ export function startPanel(doc, win) {
   const view = /** @type {HTMLElement} */ (doc.getElementById('view'));
   // The panel frames the game and is framed by nothing: inside another page, a press could be steered by that page.
   if (win.top !== win.self) return fill(view, make('p', { class: 'said bad' }, 'The Staff Panel does not open inside another page. Open it in a tab of its own.'));
+  // The tab is named as the panel's own. The game drops a staff session from a tab that a page opened, as a copy the
+  // browser made; a tab so named is this one, taken to the game by its address, and keeps its session.
+  win.name = STAFF_PANEL_TAB;
   const banner = /** @type {HTMLElement} */ (doc.getElementById('banner'));
   const top = /** @type {HTMLElement} */ (doc.getElementById('top'));
   const nav = /** @type {HTMLElement} */ (doc.getElementById('nav'));
@@ -88,10 +92,13 @@ export function startPanel(doc, win) {
   let counted = /** @type {Record<string, string>} */ ({});
   // The address the panel itself is going to: set when a link of the panel is pressed or a view moves the panel,
   // and held in memory alone. An address that arrives any other way (typed, kept, or set by another page) is not it.
+  // Only a press that moves this tab sets it: one with a modifier key or another button opens the link elsewhere,
+  // and a link to the address the tab is at moves nothing. Either would leave a mark for a later address to match.
   let going = /** @type {string|null} */ (null);
   doc.addEventListener('click', (/** @type {any} */ event) => {
     const href = linkOf(event.target)?.getAttribute('href');
-    if (typeof href === 'string' && href.startsWith('#')) going = href;
+    const plain = event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey;
+    if (plain && typeof href === 'string' && href.startsWith('#') && href !== win.location.hash) going = href;
   }, true);
 
   const api = createStaffApi({ storage: win.sessionStorage, onEnded: () => draw() });

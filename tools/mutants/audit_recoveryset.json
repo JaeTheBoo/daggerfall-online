@@ -149,8 +149,8 @@
   {
     "name": "A2-this-build-never-asks-at-register",
     "file": "src/net/accountClient.js",
-    "old": "{ handle, password, ...legalFields(accepted), set: true });",
-    "new": "{ handle, password, ...legalFields(accepted) });",
+    "old": "{ handle, password, ...legalFields(accepted), set: true, rotate: true });",
+    "new": "{ handle, password, ...legalFields(accepted), rotate: true });",
     "tests": [
       "test/server/audit_recoveryset.test.js"
     ]

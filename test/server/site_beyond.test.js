@@ -12,7 +12,7 @@ import { RACES } from '../../src/systems/races.js';
 import { readFileSync } from 'node:fs';
 import { giftCodeOf, giftsOn, GIFT_AURUM_MAX, GIFT_TRIES_MAX, GIFT_ROUTES } from '../../server-account/src/giftCodes.js';
 import {
-  encryptPush, vapidToken, sendPush, pushOn, pushEndpointOk, pushAppealsStep, pushToAccount, PUSH_SUBS_MAX, PUSH_HOSTS, VAPID_TOKEN_S, PUSH_FAILS_MAX, PUSH_A_STEP,
+  encryptPush, vapidToken, sendPush, pushOn, pushEndpointOk, pushAppealsStep, pushToAccount, pushFailCounts, PUSH_SUBS_MAX, PUSH_HOSTS, VAPID_TOKEN_S, PUSH_FAILS_MAX, PUSH_A_STEP, PUSH_UNSENDABLE,
 } from '../../server-account/src/webPush.js';
 import { keptRead, keptSlot, KEPT_RETRY_S, KEPT_FLIGHT_S, KEPT_STALE_S } from '../../server-account/src/siteKept.js';
 import worker from '../../server-account/src/index.js';
@@ -135,6 +135,31 @@ test('CHARACTER a banned account\'s pages are not served while its ban stands', 
   // the ban ends, or is lifted: the page its owner left on is served again
   assert.equal((await publicCharacter({ db: stood.env.DB, nowS: nowS() + 3601 + CHAR_KEPT_S }, id)).name, 'Vex the Loud');
   raw.prepare('UPDATE players SET banned_until = NULL WHERE id = ?').run(who.id);
+  _resetSiteHallsForTests();
+  assert.equal((await get(stood, `${SITE_CHARACTER_PATH}?id=${id}`)).status, 200);
+});
+
+test('CHARACTER a frozen account\'s pages are not served while the freeze stands', async () => {
+  const stood = await standService({ SITE_FEEDS: 'on' });
+  _resetSiteHallsForTests();
+  const raw = stood.env.DB._raw;
+  const who = await stood.registered('Held');
+  const id = `r${'d'.repeat(20)}`;
+  character(raw, who.id, id, 'Under Review');
+  assert.equal((await stood.call(PUBLIC_CHARS_PATH, { character: id, open: true }, who.secret)).status, 200);
+  assert.equal((await get(stood, `${SITE_CHARACTER_PATH}?id=${id}`)).status, 200);
+  // staff freeze the account: its owner can turn nothing off while it is held, so the page is not shown
+  raw.prepare('UPDATE players SET frozen_until = ? WHERE id = ?').run(nowS() + 3600, who.id);
+  _resetSiteHallsForTests();
+  assert.equal((await stood.call(PUBLIC_CHARS_PATH, { character: id, open: false }, who.secret)).body.error, 'frozen');
+  for (const path of [SITE_CHARACTER_PATH, SITE_CARD_PATH]) {
+    const res = await get(stood, `${path}?id=${id}`);
+    assert.deepEqual([res.status, await res.json()], [404, { error: 'no-page' }], `${path}: as for a page that is off`);
+  }
+  assert.equal(raw.prepare('SELECT COUNT(*) AS n FROM site_public_chars').get().n, 1, 'the choice is kept');
+  // the freeze runs out, or is lifted: the page its owner left on is served again
+  assert.equal((await publicCharacter({ db: stood.env.DB, nowS: nowS() + 3601 + CHAR_KEPT_S }, id)).name, 'Under Review');
+  raw.prepare('UPDATE players SET frozen_until = NULL WHERE id = ?').run(who.id);
   _resetSiteHallsForTests();
   assert.equal((await get(stood, `${SITE_CHARACTER_PATH}?id=${id}`)).status, 200);
 });
@@ -481,23 +506,26 @@ test('PUSH an account subscribes its browsers, an answered appeal is told once, 
   assert.equal(await sendPush({}, { endpoint: sub(1).endpoint, ...keysOf }, {}, { subtle, nowS: 1 }), 0);
 });
 
-test('PUSH a browser its push service keeps failing for is forgotten after a few sends, and one that gets through starts again', async () => {
+test('PUSH a browser a push service keeps refusing is forgotten after a few sends; a push service that is down, busy or out of reach counts against none', async () => {
   const keys = await vapidKeys();
   const stood = await standService({ WEB_PUSH: 'on', SITE_URL: 'https://site.example', VAPID_PUBLIC_KEY: keys.VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY: keys.VAPID_PRIVATE_KEY });
   const who = await stood.registered('Flaky');
   const raw = stood.env.DB._raw;
   const browser = await subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
   const keysOf = { p256dh: Buffer.from(await subtle.exportKey('raw', browser.publicKey)).toString('base64url'), auth: Buffer.from(globalThis.crypto.getRandomValues(new Uint8Array(16))).toString('base64url') };
-  for (const name of ['dead', 'well', 'unsure', 'ours']) await stood.call(PUSH_PATH, { sub: { endpoint: `https://fcm.googleapis.com/fcm/send/${name}`, keys: keysOf } }, who.secret);
+  for (const name of ['dead', 'well', 'unsure', 'ours', 'away']) await stood.call(PUSH_PATH, { sub: { endpoint: `https://fcm.googleapis.com/fcm/send/${name}`, keys: keysOf } }, who.secret);
   const fails = () => Object.fromEntries(raw.prepare('SELECT endpoint, fails FROM push_subs').all().map((row) => [row.endpoint.split('/').pop(), row.fails]));
   const ctx = { db: stood.env.DB, nowS: nowS(), subtle };
   let round = 0;
-  // one endpoint errs every time, one fails twice and then gets through, one is refused the service's own token
+  // one endpoint is refused every time, one twice and then gets through, one is refused the service's own token, and
+  // one's push service is busy, then down, then out of reach, round after round
   const service = async (url) => {
     const name = url.split('/').pop();
-    if (name === 'dead') return new Response(null, { status: 500 });
-    if (name === 'unsure') return new Response(null, { status: round < 2 ? 503 : 201 });
-    if (name === 'ours') return new Response(null, { status: 403 });
+    if (name === 'dead') return new Response(null, { status: 400 });
+    if (name === 'unsure') return new Response(null, { status: round < 2 ? 413 : 201 });
+    if (name === 'ours') return new Response(null, { status: round % 2 ? 401 : 403 });
+    if (name === 'away' && round % 3 === 2) throw new Error('no route');
+    if (name === 'away') return new Response(null, { status: round % 3 ? 503 : 429 });
     return new Response(null, { status: 201 });
   };
   const send = async () => {
@@ -506,17 +534,77 @@ test('PUSH a browser its push service keeps failing for is forgotten after a few
     return told;
   };
   assert.equal(await send(), 1);
-  assert.deepEqual(fails(), { dead: 1, well: 0, unsure: 1, ours: 0 }, 'a refusal of the service\'s own token counts against no browser');
+  assert.deepEqual(fails(), { dead: 1, well: 0, unsure: 1, ours: 0, away: 0 }, 'only a refusal of the request itself is the browser\'s');
   assert.equal(await send(), 1);
   assert.equal(await send(), 2);
-  assert.deepEqual(fails(), { dead: 3, well: 0, unsure: 0, ours: 0 }, 'a send that gets through starts the count again');
+  assert.deepEqual(fails(), { dead: 3, well: 0, unsure: 0, ours: 0, away: 0 }, 'a send that gets through starts the count again');
   for (let i = 3; i < PUSH_FAILS_MAX - 1; i++) await send();
   assert.equal(fails().dead, PUSH_FAILS_MAX - 1);
   await send();
-  assert.deepEqual(fails(), { well: 0, unsure: 0, ours: 0 }, `forgotten at ${PUSH_FAILS_MAX} fails in a row`);
-  // and a push service that cannot be reached at all counts as a fail
-  await pushToAccount(ctx, stood.env, who.id, { kind: 'test' }, async () => { throw new Error('no route'); });
-  assert.deepEqual(fails(), { well: 1, unsure: 1, ours: 1 });
+  assert.deepEqual(fails(), { well: 0, unsure: 0, ours: 0, away: 0 }, `forgotten at ${PUSH_FAILS_MAX} fails in a row`);
+  // a push service that is down for every browser, however long, forgets none of them
+  for (const outage of [async () => new Response(null, { status: 503 }), async () => new Response(null, { status: 429 }), async () => { throw new Error('no route'); }]) {
+    for (let i = 0; i < PUSH_FAILS_MAX + 1; i++) assert.equal(await pushToAccount(ctx, stood.env, who.id, { kind: 'test' }, outage), 0);
+    assert.deepEqual(fails(), { well: 0, unsure: 0, ours: 0, away: 0 });
+  }
+  assert.deepEqual([400, 404, 410, 413, 401, 403, 429, 500, 503, 0, 201].map(pushFailCounts), [true, true, true, true, false, false, false, false, false, false, false]);
+  // a subscription no send can ever reach is the browser's own to lose: keys that cannot be read, an address that is
+  // no push service's any more. Nothing is posted for it.
+  const asked = [];
+  const quiet = async (url) => {
+    asked.push(url.split('/').pop());
+    return new Response(null, { status: 201 });
+  };
+  raw.prepare('DELETE FROM push_subs').run();
+  const point = new Uint8Array(65);
+  point[0] = 4;
+  raw.prepare("INSERT INTO push_subs (endpoint_hash, player_id, endpoint, p256dh, auth, made_at) VALUES ('unread', ?, 'https://fcm.googleapis.com/fcm/send/unread', ?, ?, 1)").run(who.id, Buffer.from(point).toString('base64url'), keysOf.auth);
+  raw.prepare("INSERT INTO push_subs (endpoint_hash, player_id, endpoint, p256dh, auth, made_at) VALUES ('moved', ?, 'https://push.example/moved', ?, ?, 1)").run(who.id, keysOf.p256dh, keysOf.auth);
+  assert.equal(await sendPush(stood.env, { endpoint: 'https://push.example/moved', ...keysOf }, {}, { subtle, nowS: 1, fetchFn: quiet }), PUSH_UNSENDABLE);
+  for (let i = 0; i < PUSH_FAILS_MAX - 1; i++) await pushToAccount(ctx, stood.env, who.id, { kind: 'test' }, quiet);
+  assert.deepEqual(fails(), { unread: PUSH_FAILS_MAX - 1, moved: PUSH_FAILS_MAX - 1 });
+  await pushToAccount(ctx, stood.env, who.id, { kind: 'test' }, quiet);
+  assert.deepEqual([fails(), asked], [{}, []]);
+});
+
+test('PUSH a telling that throws gives its claim back: a later firing tells it, and the firing\'s other appeals are still told', async () => {
+  const keys = await vapidKeys();
+  const stood = await standService({ WEB_PUSH: 'on', APPEALS: 'on', SITE_URL: 'https://site.example', VAPID_PUBLIC_KEY: keys.VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY: keys.VAPID_PRIVATE_KEY });
+  const raw = stood.env.DB._raw;
+  const browser = await subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+  const keysOf = { p256dh: Buffer.from(await subtle.exportKey('raw', browser.publicKey)).toString('base64url'), auth: Buffer.from(globalThis.crypto.getRandomValues(new Uint8Array(16))).toString('base64url') };
+  for (let i = 0; i < PUSH_A_STEP; i++) {
+    const who = await stood.registered(`Kept${i}`);
+    await stood.call(PUSH_PATH, { sub: { endpoint: `https://fcm.googleapis.com/fcm/send/k${i}`, keys: keysOf } }, who.secret);
+    raw.prepare("INSERT INTO appeals (id, player_id, kind, text, status, created_at, answered_at) VALUES (?, ?, 'ban', 'words words words words', 'upheld', 1, ?)").run(`k${i}`, who.id, 10 + i);
+  }
+  const pushed = () => raw.prepare('SELECT id FROM appeals WHERE pushed = 1 ORDER BY id').all().map((row) => row.id);
+  const sent = [];
+  const service = async (url) => {
+    sent.push(url.split('/').pop());
+    return new Response(null, { status: 201 });
+  };
+  // the database does not answer the first telling's own read, once: its appeal is claimed by then
+  const real = stood.env.DB;
+  let armed = true;
+  const db = new Proxy(real, {
+    get(target, key) {
+      if (key !== 'prepare') return typeof target[key] === 'function' ? target[key].bind(target) : target[key];
+      return (sql) => {
+        if (armed && sql.startsWith('SELECT endpoint_hash, endpoint')) {
+          armed = false;
+          throw new Error('D1_ERROR: the database did not answer');
+        }
+        return target.prepare(sql);
+      };
+    },
+  });
+  const ctx = { db, nowS: nowS(), subtle };
+  await assert.rejects(pushAppealsStep(ctx, stood.env, service), /did not answer/, 'the firing is recorded as one that failed');
+  assert.deepEqual([pushed(), [...sent].sort()], [['k1', 'k2'], ['k1', 'k2']], 'the claim is given back, and the rest were told');
+  assert.equal(await pushAppealsStep(ctx, stood.env, service), 1, 'the next firing tells the one that was not');
+  assert.deepEqual([pushed(), [...sent].sort()], [['k0', 'k1', 'k2'], ['k0', 'k1', 'k2']]);
+  assert.equal(await pushAppealsStep(ctx, stood.env, service), 0, 'and each is told once');
 });
 
 test('PUSH an appeal is claimed before it is told, so a firing that runs long and the next never both tell of it', async () => {

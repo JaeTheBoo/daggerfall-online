@@ -628,6 +628,7 @@ account.refusal.notHeld,"Вече нямате право да носите та
 account.refusal.notMaster,"Само Майсторът на клона определя неговия Фокус."
 account.refusal.notMember,"Само активен член на гилдията може да подкрепя нейния клон."
 account.refusal.notModerator,"Само модератори могат да направят това."
+account.refusal.notMuted,"Този акаунт не е заглушен."
 account.refusal.notRegistered,"Този акаунт още няма парола."
 account.refusal.notReportReader,"Само разработчиците, които четат поверителните сигнали, могат да ги отварят."
 account.refusal.notYours,"Този резултат от портал принадлежи на друг акаунт."

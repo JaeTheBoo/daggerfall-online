@@ -13,6 +13,8 @@ export const STAFF_BRIDGE_MARK = 'dfoStaffBridge';
 export const BRIDGE_ECHO_MAX = 64;
 /** Where the panel keeps its staff session in its own tab's storage. The game reads it nowhere. */
 export const STAFF_SESSION_KEY = 'dfo.staff.session';
+/** The name the panel gives its own tab. A tab keeps its name when its address changes, and a tab it opens has none. */
+export const STAFF_PANEL_TAB = 'dfo-staff-panel';
 
 /** The window that asked for this page: the one that frames it, else the one that opened it, else null. @param {any} win */
 export function bridgePeer(win) {
@@ -34,15 +36,29 @@ export function staffBridgeWanted(win) {
 }
 
 /**
- * A tab the panel opened starts with a copy of the panel's tab storage, the staff session in it. The game has no use
- * for it and would hold it after the panel is closed, so the copy is dropped. A framed page shares the panel's own
- * storage, which is left alone.
+ * Whether a game page holds a copy of another tab's staff session. A browser hands a tab that a page opened a copy of
+ * that page's tab storage, so a tab opened from a panel's tab, by any page, starts with the panel's session. A frame
+ * shares the panel's own storage, and a tab the panel named is the panel's own tab, taken to the game by its address:
+ * neither holds a copy. The game's entry asks the same of its own window before it loads anything.
+ * @param {any} win
+ */
+export function holdsCopiedSession(win) {
+  try {
+    const framed = !!win?.parent && win.parent !== win;
+    return pageHas('staff', win?.location?.search ?? '') && !framed && !!win?.opener && win.name !== STAFF_PANEL_TAB;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Drop the copy of the staff session from a game tab that holds one. The game has no use for it and would hold it
+ * after the panel is closed. The panel opens its tabs without a copy, so this is the second line.
  * @param {any} win
  */
 export function dropCopiedSession(win) {
   try {
-    const framed = !!win?.parent && win.parent !== win;
-    if (!framed && win?.opener) win.sessionStorage?.removeItem?.(STAFF_SESSION_KEY);
+    if (holdsCopiedSession(win)) win.sessionStorage?.removeItem?.(STAFF_SESSION_KEY);
   } catch {
     /* a tab with no storage holds no copy */
   }

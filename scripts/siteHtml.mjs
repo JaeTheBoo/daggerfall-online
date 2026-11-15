@@ -9,7 +9,8 @@ import { PIXELIFY_FIVE_FACE } from '../src/ui/pixelifyFive.js';
 import { siteKitCss } from '../src/ui/enhanced/enhancedFrame.js';
 import { SUPPORT_MARKS_CSS } from '../src/ui/supportAsks.js';
 import { parseStringTableCsv } from '../src/systems/textManager.js';
-import { LANDING_FONTS_URL, groundCss, iconTag, readBuildSha } from './landingHtml.mjs';
+import { fontsUrl, FONT_PIXEL_BRAND, FONT_PIXEL_DATA } from '../src/ui/enhanced/enhancedStyle.js';
+import { groundCss, iconTag, readBuildSha } from './landingHtml.mjs';
 import {
   SITE_PAGES,
   SITE_NAV,
@@ -55,6 +56,9 @@ export const SITE_CONTENT_POLICY = [
   "base-uri 'none'",
   "form-action 'self'",
 ].join('; ');
+
+/** The one fonts request a site page makes: the two faces its sheet sets, and no other. */
+export const SITE_FONTS_URL = fontsUrl([FONT_PIXEL_BRAND, FONT_PIXEL_DATA]);
 
 /** The site's one stylesheet, as a page one folder deep asks for it. */
 export const SITE_CSS_HREF = '../src/site/site.css';
@@ -182,18 +186,24 @@ const NAV_WORDS = Object.freeze({
 });
 const FOOT_HEADS = Object.freeze({ play: 'footPlay', game: 'footGame', help: 'footHelp', about: 'footAbout' });
 
-/** The top of every page: the night behind it, the skip link, and the bar with the logo, the menu, Account and Play. */
+/**
+ * The top of every page: the night behind it, the skip link, and the bar with the logo, the menu, Account and Play.
+ * On a narrow screen the menu folds behind a tick box and its label, so it folds with no script and nothing jumps
+ * when one arrives; there the menu also holds the way to Account, which the bar has no room for.
+ */
 export function siteTop(page) {
   const links = SITE_NAV.map((id) => menuLink(id, NAV_WORDS[id], { current: id === page.id })).join('\n      ');
   return `<div class="night" aria-hidden="true"></div>
   <a class="skip" href="#main" data-t="shell.skip"></a>
   <header class="bar" id="bar">
     <a class="bar-brand" data-to="home" data-t-aria-label="shell.brand">
-      <img src="../src/assets/branding/dfo-online.png" alt="" width="1232" height="1034" />
+      <img data-art="logo-bar" />
     </a>
-    <button class="btn small bar-toggle" id="bar-toggle" type="button" aria-expanded="false" aria-controls="bar-nav" data-t="shell.menu"></button>
+    <input class="bar-check" id="bar-check" type="checkbox" aria-controls="bar-nav" data-t-aria-label="shell.menu" />
+    <label class="btn small bar-toggle" for="bar-check" aria-hidden="true" data-t="shell.menu"></label>
     <nav id="bar-nav" data-t-aria-label="shell.navLabel">
       ${links}
+      ${menuLink('account', 'navAccount', { cls: 'nav-account' })}
     </nav>
     <div class="bar-acts">
 ${menuLink('account', 'navAccount', { cls: 'btn small bar-account' })}
@@ -221,7 +231,7 @@ export function siteFoot(sha = '') {
     <div class="foot-in">
       <div class="foot-top">
         <div class="foot-brand">
-          <img src="../src/assets/branding/dfo-online.png" alt="" width="1232" height="1034" loading="lazy" />
+          <img data-art="logo-foot" loading="lazy" />
           <p data-t="shell.footAbout2"></p>
           <div class="foot-asks">
             <a class="btn small" href="${SITE_LINKS.discord}" rel="noopener" data-glyph="talk"><span data-t="shell.navDiscord"></span></a>
@@ -275,7 +285,7 @@ export function shareTags(page) {
  * @param {string} html @param {import('../src/site/siteMap.js').SitePage} page
  * @param {{ sha?: string, tokens?: string, fonts?: string, live?: boolean }} [opts]
  */
-export function transformSitePage(html, page, { sha = '', tokens = ENHANCED_TOKENS, fonts = LANDING_FONTS_URL, live = SITE_LIVE } = {}) {
+export function transformSitePage(html, page, { sha = '', tokens = ENHANCED_TOKENS, fonts = SITE_FONTS_URL, live = SITE_LIVE } = {}) {
   for (const mark of ['<!--site:top-->', '<!--site:foot-->'])
     if (!html.includes(mark)) throw new Error(`site page ${page.dir}: no ${mark}`);
   // a page loads one module, the entry the map names for it: the page says so itself, so a reader of the file sees it

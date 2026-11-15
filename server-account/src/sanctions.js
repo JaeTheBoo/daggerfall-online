@@ -27,7 +27,7 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { canModerate, isDeveloper } from './titles.js';
-import { displayName, isMuted } from './accounts.js';
+import { displayName, isMuted, stillNewestSql } from './accounts.js';
 import { signingKey } from './signing.js';
 import { mintOrder, mintBanOrder, mintStaffCutOrder, ID_RE } from '../../src/net/identityToken.js';
 import {
@@ -67,17 +67,33 @@ export const reasonOf = (r) =>
 
 /**
  * ONE ACT, RECORDED. `actor` an account id or an automatic actor's word; `actorName` what a moderator reads. `click`
- * (STAFF-PANEL2-FIX) the one-time id of the press that made it, where one did (safety.js modAct).
+ * (STAFF-PANEL2-FIX) the one-time id of the press that made it, where one did (safety.js modAct). `ifLanded` records
+ * it only where the statement before it in the batch changed a row: a lift that found a newer sanction leaves no act.
  * @param {any} db
- * @param {{ target: string, kind: string, until?: number|null, reason?: string|null, actor: string, actorName?: string|null, caseId?: string|null, click?: string|null, at: number }} act
+ * @param {{ target: string, kind: string, until?: number|null, reason?: string|null, actor: string, actorName?: string|null, caseId?: string|null, click?: string|null, at: number, ifLanded?: boolean }} act
  */
 export const actionStatement = (
   db,
-  { target, kind, until = null, reason = null, actor, actorName = null, caseId = null, click = null, at },
+  {
+    target,
+    kind,
+    until = null,
+    reason = null,
+    actor,
+    actorName = null,
+    caseId = null,
+    click = null,
+    at,
+    ifLanded = false,
+  },
 ) =>
   db
     .prepare(
-      'INSERT INTO mod_actions (target, kind, until, reason, actor, actor_name, case_id, at, click) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)',
+      `INSERT INTO mod_actions (target, kind, until, reason, actor, actor_name, case_id, at, click) ${
+        ifLanded
+          ? 'SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9 WHERE changes() > 0'
+          : 'VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)'
+      }`,
     )
     .bind(target, kind, until, reason, actor, actorName, caseId, at, click);
 
@@ -248,21 +264,28 @@ export async function banAccount(
 /** UNBAN, a moderator's - the ban lifted, the record kept; an account not banned is told so, and nothing is written
  *  (AUDIT SAFE SERVICE-11). `only` names one ban by its act's id: the ban is lifted only while that act is still the
  *  account's newest ban, asked in the statement that lifts it, and a newer ban answers `not-banned` with `newer`.
- *  @param {{ db: any, nowS: number }} ctx @param {any} actor @param {any} env @param {{ target?: unknown, name?: unknown, actorName?: string|null, only?: number|null }} ask */
-export async function unbanAccount({ db, nowS }, actor, env, { target, name, actorName = null, only = null }) {
+ *  `since` is for a ban with no act on the record: it is lifted only while no ban was recorded from that time on.
+ *  @param {{ db: any, nowS: number }} ctx @param {any} actor @param {any} env
+ *  @param {{ target?: unknown, name?: unknown, actorName?: string|null, only?: number|null, since?: number|null }} ask */
+export async function unbanAccount(
+  { db, nowS },
+  actor,
+  env,
+  { target, name, actorName = null, only = null, since = null },
+) {
   if (!canModerate(actor, env)) return { error: 'not-moderator' };
   const row = await findAccount(db, { target, name });
   if ('error' in row) return row;
   if (!isBanned(row, nowS)) return { error: 'not-banned' };
   if (row.ban_admin === 1 && !isDeveloper(actor, env)) return { error: 'admin-sanction' }; // STAFF-PANEL2-FIX: an Admin's ban, an Admin's to lift
-  if (only != null) {
+  if (only != null || since != null) {
     const [lifted] = await db.batch([
       db
         .prepare(
           `UPDATE players SET banned_until = NULL, ban_reason = NULL, banned_by = NULL, ban_admin = NULL WHERE id = ?1
-           AND (SELECT id FROM mod_actions WHERE target = ?1 AND kind = 'ban' AND void_at IS NULL ORDER BY id DESC LIMIT 1) = ?2`,
+           AND ${stillNewestSql('ban', only != null, 1, 2)}`,
         )
-        .bind(row.id, only),
+        .bind(row.id, only ?? since),
       db
         .prepare(
           "INSERT INTO mod_actions (target, kind, actor, actor_name, at) SELECT ?1, 'unban', ?2, ?3, ?4 WHERE changes() > 0",

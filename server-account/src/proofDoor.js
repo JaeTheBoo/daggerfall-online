@@ -70,17 +70,20 @@ async function madeBy(db, address, nowS) {
 const markedText = (/** @type {string} */ signed, /** @type {string} */ address) => new TextEncoder().encode(`${signed}|${addressBlock(address)}`);
 
 /**
- * A challenge for `address`: `{ challenge, bits, expires }`, or `{ off: true }` where the service asks none.
+ * A challenge for `address`: `{ challenge, bits, expires, life }`, or `{ off: true }` where the service asks none.
+ * `life` is how long the challenge is good for, in whole seconds: a device counts it from when it began, and so
+ * never has to agree with the service about what the time is.
  * @param {{ db: any, nowS: number, subtle: SubtleCrypto, rand: (bytes: Uint8Array) => Uint8Array }} ctx @param {any} env @param {string} address
  */
 export async function mintChallenge(ctx, env, address) {
   const key = proofOn(env) ? await siteKey(env, ctx.subtle, PROOF_KEY_INFO) : null;
   if (!key) return { off: true };
   const bits = proofBitsFor(env, await madeBy(ctx.db, address, ctx.nowS));
-  const expires = ctx.nowS + proofLifeFor(env, bits);
+  const life = proofLifeFor(env, bits);
+  const expires = ctx.nowS + life;
   const signed = `${toBase64Url(ctx.rand(new Uint8Array(16)))}.${bits}.${expires}`;
   const mark = new Uint8Array(await ctx.subtle.sign('HMAC', key, markedText(signed, address)));
-  return { challenge: `${signed}.${toBase64Url(mark)}`, bits, expires };
+  return { challenge: `${signed}.${toBase64Url(mark)}`, bits, expires, life };
 }
 
 /**

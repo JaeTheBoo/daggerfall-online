@@ -10,7 +10,9 @@ no accounts.
 **The switches** (`server-account/src/siteSwitches.js`). A switch is on as the exact word `on` and off as anything
 else. A switch that is on while a setting it needs is missing or malformed reads as off, and the service logs one
 line that names it, once for each running copy of the service. A line names a setting and never what it holds.
-`/v1/site/config` tells a page which features are on (`siteConfig`), so a page offers only what will answer.
+`/v1/site/config` tells a page which features are on (`siteConfigAnswer`), so a page offers only what will answer.
+Push is listed as on only where the two halves of its key are one pair, which the service proves by signing with
+one half and checking with the other.
 
 **The secret over password hashes** (`server-account/src/passwordPepper.js`). A stored hash is sealed with HMAC under
 a secret that lives only in the Worker's configuration (`PASSWORD_PEPPER`, named `<kid>:<secret>`). A copy of the
@@ -38,6 +40,12 @@ have lapsed. Each account an address made in the hour adds one bit, up to `PROOF
 people share is slowed and never priced out. A harder challenge is good for longer, twice as long at the most bits
 (`proofLifeFor`). The count is raised and read in one write, so proofs sent together are each weighed against their
 own place; a refused proof gives its place back.
+
+**The search** (`solveProof`). The proof door answers the challenge's life in whole seconds (`life`) beside the
+challenge. The search ends when that life has run, counted from the moment the search began. The device's clock
+says only how long has passed, so a clock set wrong costs the device nothing. With no life told, the search is
+given the longest life the service gives a challenge. The search lets the page breathe each `PROOF_SLICE` hashes.
+A device too slow to run a slice in `PROOF_SLICE_MS` breathes by time as well.
 
 **Addresses.** An IPv6 address is counted, and its challenge marked, by its /64 (`addressBlock`), so a host that
 takes a new address inside its block keeps its challenge. The game's and the site's guest call find the proof by
@@ -76,8 +84,22 @@ allowance.
 
 **A guest adds no way in.** A guest has no password to prove, so it adds no passkey, links no Discord account and
 approves no device code (`not-registered`). A way in left on a guest's row would open the account that somebody
-later registers on it. A registration also clears whatever ways in its row holds, and closes every session of the
-row but the one that registered (`siteAfterRegister`).
+later registers on it.
+
+**A registration** (`registerClearing`). A registration clears whatever ways in its row holds, and closes every
+session of the row but the one that registers. The statements ride in the registration's own batch, each written
+only on the row that batch named, so the row is named and cleared, or neither. A registration whose clean-up
+cannot be written does not happen. The linked role is taken back afterwards (`siteAfterRegister`).
+
+**A new secret at registration.** A copy of a guest's secret is the registering session itself, so the clean-up
+keeps it. A registration that sends `rotate: true` is given a new secret for its session in the same write,
+answered as `secret`, and the old secret opens nothing. The game and the site both ask, and keep the new secret in
+the old one's place. A registration that does not ask leaves its session as it was.
+
+**A call sent just before** (`src/net/accountClient.js` `sessionMoved`, `forgetSession`). A call already on its way
+with the old secret is refused as signed out. The game and the site forget a session only when the refused secret
+is the one the device still holds, so that refusal signs nobody out. The game's account window asks once more
+under the new secret; its letterbox and post look again.
 
 **A recovery** (`recoveryClearing`). A recovery takes the account's passkeys, its Discord link, its approved device
 codes and its push subscriptions with the old password. They are deleted in the batch that spends the recovery
@@ -113,3 +135,6 @@ happen. The linked role is taken back afterwards (`siteAfterRecover`).
 
 - A session is a bearer secret in the browser's storage, as the game's is. A cookie session waits for the site's
   own domain.
+- A registration's new secret keeps the session's row. A pass minted for the old secret
+  (`server-account/src/sessionPass.js`) is still believed on the busiest routes until it lapses, a few minutes
+  at most.

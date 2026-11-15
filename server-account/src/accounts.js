@@ -163,6 +163,12 @@ export function wornNameRefusal(name) {
 }
 
 /**
+ * Whether a name is held as a sign-in name by anyone but the asker: another account's, or one an erased account
+ * held, which is retired and nobody's to wear. One read. `?1` is the name in lower case, `?2` the asker's id.
+ */
+export const NAME_HELD_SQL = 'SELECT 1 AS taken FROM players WHERE handle_lc = ?1 AND id != ?2 UNION ALL SELECT 1 FROM retired_handles WHERE handle_lc = ?1 LIMIT 1';
+
+/**
  * NAME-AS: THE NAME THE MINT SIGNS (the token's `n`) - `{ name }`, and `why` (with `word`, for the filter's) where the row
  * chose its character's and that name cannot be worn, so the account's stands in its place and the mint's answer says
  * why (`nameWhy` - the player is told once, scenes/world.js adoptIssued).
@@ -187,7 +193,7 @@ export async function wornNameOf({ db }, player, character) {
   const refused = wornNameRefusal(character);
   if (refused) return { name: account, ...refused };
   if (isHandleShaped(character)) {
-    const other = await db.prepare('SELECT 1 AS taken FROM players WHERE handle_lc = ? AND id != ?').bind(character.toLowerCase(), player.id).first();
+    const other = await db.prepare(NAME_HELD_SQL).bind(character.toLowerCase(), player.id).first();
     if (other) return { name: account, why: 'taken' };
   }
   return { name: character };
@@ -444,6 +450,17 @@ export async function devicesOf({ db }, playerId) {
 export const mutedUntil = (row) => (Number.isSafeInteger(row?.muted_until) ? row.muted_until : 0);
 export const isMuted = (row, nowS) => mutedUntil(row) > nowS;
 
+/**
+ * SQL true while the sanction an appeal answered is still the account's newest of `kind`. The appeal names its act
+ * (`byAct`), or, where the sanction has no act on the record, the time it was filed: no act of that kind made
+ * since. `whose` is the parameter holding the account's id, `mark` the one holding the act's id or the time.
+ * @param {'ban'|'mute'} kind @param {boolean} byAct @param {number} whose @param {number} mark
+ */
+export const stillNewestSql = (kind, byAct, whose, mark) =>
+  byAct
+    ? `(SELECT id FROM mod_actions WHERE target = ?${whose} AND kind = '${kind}' AND void_at IS NULL ORDER BY id DESC LIMIT 1) = ?${mark}`
+    : `NOT EXISTS (SELECT 1 FROM mod_actions WHERE target = ?${whose} AND kind = '${kind}' AND void_at IS NULL AND at >= ?${mark})`;
+
 
 /**
  * MOD1 - MUTE (or, at `minutes` 0, UNMUTE) ONE ACCOUNT.
@@ -461,7 +478,7 @@ export const isMuted = (row, nowS) => mutedUntil(row) > nowS;
  * `muted_by` is written beside it, so a mute always says who did it -
  * a power with no record is a power nobody can review.
  */
-export async function muteAccount({ db, nowS }, actor, env, { target, minutes, also = null }) {
+export async function muteAccount({ db, nowS }, actor, env, { target, minutes, also = null, only = null, since = null }) {
   if (!canModerate(actor, env)) return { error: 'not-moderator' };
   if (typeof target !== 'string' || !ID_RE.test(target)) return { error: 'no-player' };
   if (!Number.isSafeInteger(minutes) || minutes < 0 || minutes > MUTE_MAX_MIN) return { error: 'bad-minutes' };
@@ -479,6 +496,15 @@ export async function muteAccount({ db, nowS }, actor, env, { target, minutes, a
   const write = db.prepare('UPDATE players SET muted_until = ?, muted_by = ?, mute_admin = ? WHERE id = ?')
     .bind(until, until ? actor.id : null, until ? (admin || adminHeld ? 1 : 0) : null, target);
   const done = { ok: true, target, name: displayName(row), until: until ?? 0 };
+  // A lift that answers one mute (an appeal's) lands only while that mute is still the account's newest: `only` its
+  // act's id, or `since` the appeal's time where it has no act on the record. Asked in the write itself, so a mute
+  // set meanwhile stands, and the answer says `not-muted` with `newer`.
+  if (!until && (only != null || since != null)) {
+    const lift = db.prepare(`UPDATE players SET muted_until = NULL, muted_by = NULL, mute_admin = NULL WHERE id = ?1 AND ${stillNewestSql('mute', only != null, 1, 2)}`)
+      .bind(target, only ?? since);
+    const [lifted] = await db.batch([lift, ...(also ? also(done) : [])]);
+    return lifted?.meta?.changes ? done : { error: 'not-muted', newer: true };
+  }
   // STAFF-PANEL2-FIX: `also(answer)`, the caller's own statements for this write's batch (safety.js modAct: the act's
   // record and its case closed, so they land with the mute or none does); without it the one write, as before
   await (also ? db.batch([write, ...also(done)]) : write.run());
@@ -927,12 +953,6 @@ export async function clearRate({ db }, key) {
  * the name, so an account made before the boxes existed carries one from
  * the moment it registers. It never ERASES one: a caller that passes
  * none leaves the row's own.
- *
- * `rotate` names the session that registers, where its caller asks for a
- * new secret: the session's secret is replaced in this same write and the
- * answer carries `secret`. A secret copied off the device while the row
- * was a guest's is that same session, and opens nothing afterwards.
- * `also` is the caller's share of the write, as `recover` takes it.
  */
 export async function register({ db, subtle, rand, nowS }, playerId, { handle, password, legal = null, set = false, rotate = null, also = null }) {
   const hRefusal = handleRefusal(handle);
@@ -949,8 +969,11 @@ export async function register({ db, subtle, rand, nowS }, playerId, { handle, p
     sealPassword(password, { subtle, rand }),
     set ? hashRecoverySet(codes, { subtle, rand }) : hashPassword(codeForHashing(codes[0]), { subtle, rand }),
   ]);
-  // Whatever rides with the write lands only on the row this write named: the password it wrote is the mark, a
-  // salted hash no other write holds. The new secret first, then the caller's statements.
+  // `rotate` names the session that registers, where its caller asks for a new secret: the secret is replaced in
+  // this same write and the answer carries `secret`. A secret copied off the device while the row was a guest's is
+  // that same session, and opens nothing afterwards. `also` is the caller's share of the write, as `recover` takes
+  // it. Whatever rides with the write lands only on the row this write named: the password it wrote is the mark,
+  // a salted hash no other write holds. The new secret first, then the caller's statements.
   const named = 'EXISTS (SELECT 1 FROM players WHERE id = ?1 AND password = ?2)';
   const fresh = rotate ? mintSecret(rand) : null;
   const turned = fresh
@@ -984,8 +1007,8 @@ export async function register({ db, subtle, rand, nowS }, playerId, { handle, p
   if (!wrote.meta.changes) return { error: 'already-registered' };
   if (also) also.took(rode.slice(turned.length));
   // the new secret is answered only where it was written: a session closed meanwhile is given none
-  const secret = fresh && rode[0]?.meta?.changes ? { secret: fresh } : {};
-  return set ? { recoveryCodes: codes, handle, ...secret } : { recoveryCode: codes[0], handle, ...secret };
+  if (fresh && rode[0]?.meta?.changes) return { ...(set ? { recoveryCodes: codes } : { recoveryCode: codes[0] }), handle, secret: fresh };
+  return set ? { recoveryCodes: codes, handle } : { recoveryCode: codes[0], handle };
 }
 
 /** SAFE4: whether the row is banned now - sanctions.js isBanned's law, here where signing in asks it (sanctions.js imports

@@ -47,7 +47,7 @@
   {
     "name": "REALM2-auth-kept",
     "file": "src/systems/realmSaves.js",
-    "old": "    if (error === 'auth') forgetSession(io.storage);",
+    "old": "    if (error === 'auth') forgetSession(io.storage, io.secret);",
     "new": "    void forgetSession;",
     "tests": [
       "test/server/realm2.test.js"

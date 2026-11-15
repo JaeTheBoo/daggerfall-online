@@ -3144,6 +3144,11 @@
   "tr": "7a56c209cc62",
   "by": "claude-in-session"
  },
+ "account.refusal.notMuted": {
+  "en": "dee5bd730249",
+  "tr": "f00ada02a992",
+  "by": "claude-in-session"
+ },
  "account.refusal.notRegistered": {
   "en": "3f9f30c1e4c4",
   "tr": "c364d01c3ea9",

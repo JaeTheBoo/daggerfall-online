@@ -13,10 +13,11 @@ import { SITE_ASKS_MAX } from '../../server-account/src/site.js';
 import { ACCEPTED } from '../../src/net/legalLaw.js';
 import { readFileSync, readdirSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
-import { appealCard } from '../../server-account/src/appeals.js';
+import { appealCard, tellAppeals } from '../../server-account/src/appeals.js';
 import {
-  DISCORD_LINK_PATH, DISCORD_LINK_START_PATH, DISCORD_UNLINK_PATH, DISCORD_CALLBACK_PATH, DISCORD_LOGIN_START_PATH, DEVICE_START_PATH, DEVICE_POLL_PATH, SITE_CONFIG_PATH,
+  DISCORD_LINK_PATH, DISCORD_LINK_START_PATH, DISCORD_UNLINK_PATH, DISCORD_CALLBACK_PATH, DISCORD_LOGIN_START_PATH, DEVICE_START_PATH, DEVICE_POLL_PATH, SITE_CONFIG_PATH, DELETE_PATH,
 } from '../../src/net/sitePaths.js';
+import { eraseStep, ERASE_GRACE_DAYS } from '../../server-account/src/accountErase.js';
 import { seatWeekOf, seatWeekStartMs, SEAT_RECKONING_MS } from '../../src/net/townSeatLaw.js';
 import { runCron, CRON_SITE } from '../../server-account/src/cron.js';
 import { _resetSiteClockForTests } from '../../server-account/src/site.js';
@@ -227,6 +228,17 @@ test('DISCORD a device code approved through Discord stands on the link: it open
   const fourth = await armed();
   const opened = await stood.call(DEVICE_POLL_PATH, { device: fourth });
   assert.deepEqual([opened.status, opened.body.id], [200, guest.id]);
+
+  // erased: the owner asks for the account to be deleted with a code armed, and its days run out. The link and the
+  // code go with the person, and the code opens nothing: no session, on a row that is nobody's now
+  const fifth = await armed();
+  assert.equal((await stood.call(DELETE_PATH, { password: 'the owner has it back' }, back.body.secret)).status, 200);
+  assert.equal(raw.prepare('SELECT COUNT(*) AS n FROM auth_device_codes WHERE player_id = ?').get(guest.id).n, 1, 'the armed code waits out the days');
+  assert.equal(await eraseStep({ db: stood.env.DB, nowS: nowS() + ERASE_GRACE_DAYS * 86400 + 1 }, stood.env), 1);
+  assert.deepEqual({ ...raw.prepare('SELECT handle, password FROM players WHERE id = ?').get(guest.id) }, { handle: null, password: null }, 'the account is erased');
+  assert.equal(raw.prepare('SELECT COUNT(*) AS n FROM discord_links').get().n + raw.prepare('SELECT COUNT(*) AS n FROM auth_device_codes WHERE player_id IS NOT NULL').get().n, 0);
+  assert.deepEqual(await stood.call(DEVICE_POLL_PATH, { device: fifth }), { status: 410, body: { error: 'device-gone' } });
+  assert.equal(sessions(), 0, 'and the erased row has no session');
 });
 
 test('DISCORD the door a browser comes back to is counted where every isolate sees it', async () => {
@@ -378,9 +390,10 @@ test('DISCORD each release\'s news is posted once, a few a step', async () => {
   raw.prepare("INSERT INTO site_news (id, at, title, notes) VALUES ('late', 1800000100, 'Late', 'n')").run();
   assert.equal(await discordNewsStep(ctx, stood.env, async () => new Response('{}', { status: 503 })), 0);
   assert.equal(raw.prepare("SELECT told FROM site_news WHERE id = 'late'").get().told, 0, 'one Discord could not take waits');
-  // Discord refuses the bot itself (its token, its leave in the channel): no post is at fault, and none is given up
+  // Discord refuses the bot itself (its token, its leave in the channel, a channel that is not there): no post is at
+  // fault, and none is given up
   raw.prepare("INSERT INTO site_news (id, at, title, notes) VALUES ('later', 1800000200, 'Later', 'n')").run();
-  for (const status of [401, 403]) {
+  for (const status of [401, 403, 404]) {
     let asked = 0;
     const refused = async () => {
       asked += 1;
@@ -415,6 +428,80 @@ test('DISCORD the news switched on late posts the newest release, not every rele
   assert.equal(raw.prepare("SELECT told FROM site_news WHERE id = 'waits'").get().told, 0);
 });
 
+test('DISCORD while Discord refuses the bot nothing is given up: the step says so once by its switch, and no news is marked told unsent', async (t) => {
+  const warned = [];
+  t.mock.method(console, 'warn', (...words) => warned.push(words.join(' ')));
+  const env = {
+    DISCORD_NEWS: 'on', DISCORD_NEWS_CHANNEL: '800000000000000001', DISCORD_EVENTS: 'on', DISCORD_GUILD_ID: '900000000000000001', DISCORD_BOT_TOKEN: 'bot-token-kept-quiet',
+    APPEALS: 'on', APPEALS_DISCORD: 'on', DISCORD_MOD_CHANNEL: '800000000000000003',
+  };
+  const stood = await standService(env);
+  const raw = stood.env.DB._raw;
+  const at = 1_800_000_000;
+  const answers = (...statuses) => {
+    const calls = [];
+    const fetchFn = async (url) => {
+      calls.push(String(url));
+      const status = statuses[Math.min(calls.length, statuses.length) - 1];
+      return status < 300 ? Response.json({ id: '777000111' }) : new Response('{}', { status });
+    };
+    return { calls, fetchFn };
+  };
+  const untold = () => raw.prepare('SELECT id FROM site_news WHERE told = 0 ORDER BY at').all().map((row) => row.id);
+  raw.prepare("INSERT INTO site_news (id, at, title, notes) VALUES ('n1', ?, 'One', 'n'), ('n2', ?, 'Two', 'n')").run(at - 60, at - 30);
+  // an hour after an hour of refusals: each step asks once, marks nothing, and the log is told once
+  for (const status of [403, 401, 404]) {
+    const shut = answers(status);
+    for (let hour = 0; hour < 5; hour++) assert.equal(await discordNewsStep(ctxOf(stood, at + hour * 3600), stood.env, shut.fetchFn), 0);
+    assert.deepEqual([shut.calls.length, untold()], [5, ['n1', 'n2']], String(status));
+  }
+  const said = warned.filter((line) => line.includes('DISCORD_NEWS'));
+  assert.equal(said.length, 1, 'once an isolate');
+  assert.match(said[0], /^\[site\] DISCORD_NEWS .*status 403/, 'by the switch held up, with the status');
+  assert.equal(warned.some((line) => line.includes('bot-token-kept-quiet') || line.includes('800000000000000001')), false, 'and nothing a setting holds');
+
+  // two days on and still refused: the news is older than the channel is told of, and it is not written off unsent
+  const late = at + NEWS_FRESH_S + 120;
+  const still = answers(403);
+  assert.equal(await discordNewsStep(ctxOf(stood, late), stood.env, still.fetchFn), 0);
+  assert.deepEqual(untold(), ['n1', 'n2'], 'nothing is marked told while nobody could hear it');
+  // a new release while refused: it waits too, and the refused step ages nothing
+  raw.prepare("INSERT INTO site_news (id, at, title, notes) VALUES ('n3', ?, 'Three', 'n'), ('n4', ?, 'Four', 'n')").run(late - 20, late - 10);
+  assert.equal(await discordNewsStep(ctxOf(stood, late), stood.env, still.fetchFn), 0);
+  assert.deepEqual(untold(), ['n1', 'n2', 'n3', 'n4']);
+  // a step whose first post is taken and whose second is refused: the one is told, and still nothing is aged
+  const half = answers(200, 403);
+  assert.equal(await discordNewsStep(ctxOf(stood, late), stood.env, half.fetchFn), 1);
+  assert.deepEqual([half.calls.length, untold()], [2, ['n1', 'n2', 'n4']]);
+  // a Discord that cannot be reached is no answer either
+  assert.equal(await discordNewsStep(ctxOf(stood, late), stood.env, answers(503).fetchFn), 0);
+  assert.deepEqual(untold(), ['n1', 'n2', 'n4']);
+  // the bot let back in: the release still fresh is posted, and only then is the older news marked told, unsent
+  const open = answers(200);
+  assert.equal(await discordNewsStep(ctxOf(stood, late), stood.env, open.fetchFn), 1);
+  assert.deepEqual([open.calls.length, untold()], [1, []]);
+
+  // the calendar: a server that is not there keeps no row, and says so once by its own switch
+  const week = seatWeekOf(Date.now());
+  const starts = Math.floor(seatWeekStartMs(week + 1) / 1000) - Math.floor(SEAT_RECKONING_MS / 1000);
+  for (let step = 0; step < 3; step++) assert.equal(await discordEventsStep(ctxOf(stood, starts - 3600), stood.env, answers(404).fetchFn), 0);
+  assert.equal(raw.prepare('SELECT COUNT(*) AS n FROM discord_events').get().n, 0);
+  assert.equal(warned.filter((line) => line.includes('DISCORD_EVENTS')).length, 1);
+
+  // the moderators' channel: an appeal waits through a refusal and through a channel that is not there
+  const who = await stood.registered('Appellant');
+  raw.prepare("INSERT INTO appeals (id, player_id, kind, text, created_at) VALUES ('a1', ?, 'ban', 'words words words', ?)").run(who.id, at);
+  const told = () => raw.prepare("SELECT told FROM appeals WHERE id = 'a1'").get().told;
+  for (const status of [404, 403, 404]) {
+    assert.equal(await tellAppeals(ctxOf(stood, at), stood.env, answers(status).fetchFn), 0);
+    assert.equal(told(), 0, `${status}: nobody was told, and the appeal is not marked as told`);
+  }
+  const mods = warned.filter((line) => line.includes('APPEALS_DISCORD'));
+  assert.equal(mods.length, 1);
+  assert.match(mods[0], /status 404/);
+  assert.deepEqual([await tellAppeals(ctxOf(stood, at), stood.env, answers(200).fetchFn), told()], [1, 1], 'the channel put right, it is told');
+});
+
 test('DISCORD the week\'s Reckoning is put on the server\'s calendar once', async () => {
   const env = { DISCORD_EVENTS: 'on', DISCORD_GUILD_ID: '900000000000000001', DISCORD_BOT_TOKEN: 'bot-token' };
   const stood = await standService(env);
@@ -440,9 +527,10 @@ test('DISCORD the week\'s Reckoning is put on the server\'s calendar once', asyn
   assert.equal(await discordEventsStep(ctxOf(refused, at), refused.env, async () => new Response('{}', { status: 400 })), 0);
   assert.equal(refused.env.DB._raw.prepare('SELECT discord_id FROM discord_events').get().discord_id, null, 'one Discord refused is kept, and not tried again');
   assert.equal(await discordEventsStep(ctxOf(refused, at), refused.env, discord.fetchFn), 0);
-  // Discord refuses the bot itself: nothing is kept, and the event is made once the bot is let in
+  // Discord refuses the bot itself, or the server it was given is not there: nothing is kept, and the event is made
+  // once the bot is let in
   const shut = await standService(env);
-  for (const status of [401, 403]) assert.equal(await discordEventsStep(ctxOf(shut, at), shut.env, async () => new Response('{}', { status })), 0);
+  for (const status of [401, 403, 404]) assert.equal(await discordEventsStep(ctxOf(shut, at), shut.env, async () => new Response('{}', { status })), 0);
   assert.equal(shut.env.DB._raw.prepare('SELECT COUNT(*) AS n FROM discord_events').get().n, 0);
   assert.equal(await discordEventsStep(ctxOf(shut, at), shut.env, discord.fetchFn), 1);
 });

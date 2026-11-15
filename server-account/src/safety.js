@@ -536,7 +536,7 @@ const utcMinute = (until) => new Date(until * 1000).toISOString().slice(0, 16).r
  * game's /v1/mod doors are every player's to knock at, and the audit log is staff's.
  * @param {{ db: any, nowS: number, subtle: SubtleCrypto, rand: (b: Uint8Array) => void }} ctx @param {any} actor @param {any} env
  * @param {{ act: 'mute'|'ban'|'unban'|'dismiss', target?: unknown, name?: unknown, row?: any, caseId?: unknown, click?: unknown, minutes?: any, days?: any,
- *   reason?: unknown, actorName?: string, from?: string, keepLonger?: boolean, resolution?: (r: any) => string, only?: number|null }} ask
+ *   reason?: unknown, actorName?: string, from?: string, keepLonger?: boolean, resolution?: (r: any) => string, only?: number|null, since?: number|null }} ask
  * @param {{ push?: (order: string) => unknown, audit?: (act: string, target?: string|null, detail?: object|null, how?: object) => any }} [io]
  */
 export async function modAct(ctx, actor, env, ask, { push, audit } = {}) {
@@ -739,9 +739,13 @@ async function actOnce(ctx, actor, env, ask, push, at) {
         at.landed = true;
       }
     } else {
+      // an appeal's lift names the mute it answered: it and its record land only while that mute is the newest
+      const named = minutes === 0 && (ask.only != null || ask.since != null);
       r = await muteAccount(ctx, actor, env, {
         target: row.id,
         minutes,
+        only: ask.only ?? null,
+        since: ask.since ?? null,
         also: (/** @type {any} */ x) => [
           actionStatement(db, {
             target: row.id,
@@ -753,6 +757,7 @@ async function actOnce(ctx, actor, env, ask, push, at) {
             caseId,
             click,
             at: nowS,
+            ifLanded: named,
           }),
           ...closing(x, mutedTill(x)),
         ],
@@ -775,7 +780,12 @@ async function actOnce(ctx, actor, env, ask, push, at) {
             keepLonger: !!ask.keepLonger,
             also: (x) => closing(x, 'banned'),
           })
-        : await unbanAccount(ctx, actor, env, { target: row.id, actorName: by, only: ask.only ?? null });
+        : await unbanAccount(ctx, actor, env, {
+            target: row.id,
+            actorName: by,
+            only: ask.only ?? null,
+            since: ask.since ?? null,
+          });
     at.landed = !r.error; // the row, its record and the case's close in one batch (sanctions.js)
     if (!r.error) order = await lawOrder(env, subtle, nowS, { s: row.id, bn: r.until });
   } else if (ask.act === 'dismiss') {

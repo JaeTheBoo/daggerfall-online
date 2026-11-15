@@ -15,6 +15,14 @@ each say what came of them. `src/site/account/accountFlows.js` holds each flow, 
 `src/site/account/accountApi.js` each call: a credential rides the Authorization header and nowhere else. A call
 whose answer carries codes waits far longer than any other (`CODES_ASK_MS`).
 
+**Moving between views** (`refresh`, `turnTo`). A view that takes another's place takes the focus: its heading, or
+the desk's first tab. An address that names no view, tab or device code moves nothing, so the skip link leaves the
+page where it is.
+
+**The page's window** (`src/site/account/accountWindow.js`). A return from Discord is taken out of the address
+before the page waits for anything (`takeDiscordReturn`). A file is handed over by a link that stays in the page
+through its press (`fileSaver`). Leaving while the codes show asks first (`guardCodes`).
+
 **The door's picture.** Beside the three signed-out views stand what a registered account gives, in the Guide's own
 words, and a picture. They leave with the last signed-out view.
 
@@ -25,6 +33,10 @@ the service's own address. Only a page served from a developer's machine reads a
 (`src/site/siteApi.js` `DEV_HOSTS`). A browser that will not keep a session is told so (`not-kept`), and no guest is
 made for it.
 
+**A secret that was replaced** (`forgetSiteSession`). A registration gives its session a new secret, here or in the
+game. A call sent just before it is refused for the old one. That refusal signs nobody out: the session is
+forgotten only when the refused secret is the one the device still holds, and the desk is read again.
+
 **Signing out** (`signOut`). This device is signed out whatever the service answers, and the page says when the
 service was not told. Signing out everywhere is the service's act: where it was not reached nobody is signed out,
 the session stays and the refusal is said.
@@ -34,13 +46,15 @@ store, character pages and cloud saves. Security: the password, recovery codes, 
 device in by its code. Privacy: the standing, an appeal, notifications, a copy of the data and deletion.
 
 **Drawing the desk** (`drawDesk`, `clearDesk`, `turnTo`). The desk is emptied whenever the page leaves it or
-another session takes it, so one account's rows are never left for the next. A read that failed is said and draws
-nothing: no part says "none" for an answer that never came. An older draw's late answers are dropped. The address
-turning to another tab asks the service nothing and keeps what was typed. A press runs once at a time, and a
-row's button is given back when its act was refused.
+another session takes it: its rows, its lines, what was typed in its fields and what it offered that account. A
+read that failed is said and draws nothing: no part says "none" for an answer that never came. An older draw's late
+answers are dropped. The address turning to another tab asks the service nothing and keeps what was typed. Every
+press runs once at a time, a row's button too (`press`, `heldPress`), and a button is given back when its act was
+refused. A banned account's desk goes by the kind its session holds, so it can still ask to be deleted.
 
 **What the service has on** (`readSiteConfig`, `GET /v1/site/config`). The page asks once and shows a part only where
 its feature is on and the browser can use it (`data-feature`). Until the answer comes, nothing optional is offered.
+The Privacy tab is offered only while one of its parts is on.
 
 **Passkeys** (`src/site/account/passkeyBrowser.js`). The browser is asked for a passkey that lives on the device,
 with no attestation, and for the authenticator to check who holds it. The account proves its password before one
@@ -92,6 +106,8 @@ site and the game say it with the same sentence.
 - `src/site/account/` - the session, the calls, the flows, the desk's drawers, the browser glue
 - `src/net/sitePaths.js` - every path the site adds to the service
 - `test/site/site_account.test.js` - the session, the forms and each flow over the real service
+- `test/site/site_account_proof.test.js` - each guard by the case it is for: a late answer, a held press, the codes,
+  a ban, the window, one account's desk after another's, a replaced secret
 - `test/site/site_security_page.test.js`, `test/site/site_privacy_page.test.js` - the two tabs
 - `test/site/site_discord_page.test.js`, `test/site/site_beyond_page.test.js` - Discord, the store, gifts, pages, push
 

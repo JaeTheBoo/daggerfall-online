@@ -13,18 +13,22 @@ import { followRoll } from './siteMotion.js';
 /** The site's storage: the game's own, through the game's one door to it, or null where it is switched off. */
 export const siteStorage = () => appStorage();
 
-/** The menu behind its button on a narrow screen. Without this script the menu wraps under the bar instead. */
-function foldMenu(doc) {
-  const bar = doc.querySelector('.bar');
-  const toggle = doc.getElementById('bar-toggle');
-  if (!bar || !toggle) return;
-  bar.setAttribute('data-folds', '');
-  const set = (/** @type {boolean} */ open) => {
-    bar.toggleAttribute('data-open', open);
-    toggle.setAttribute('aria-expanded', String(open));
-  };
-  toggle.addEventListener('click', () => set(!bar.hasAttribute('data-open')));
-  bar.querySelector('nav')?.addEventListener('click', () => set(false));
+/**
+ * The folded menu's manners. The menu folds and opens by its tick box with no script; this closes it once a link in
+ * it is pressed, and on Escape, giving the focus back to the box.
+ */
+export function foldMenu(doc) {
+  const check = /** @type {any} */ (doc.getElementById('bar-check'));
+  if (!check) return false;
+  doc.getElementById('bar-nav')?.addEventListener('click', () => {
+    check.checked = false;
+  });
+  doc.addEventListener?.('keydown', (/** @type {any} */ event) => {
+    if (event.key !== 'Escape' || !check.checked) return;
+    check.checked = false;
+    check.focus?.();
+  });
+  return true;
 }
 
 /** The bar's account link says who is signed in on this device, where somebody is. @param {any} doc @param {any} storage */

@@ -111,7 +111,7 @@ async function realmAsk(io, path, { method = 'GET', json = null, raw = null, hea
     let data = null;
     try { data = await res.json(); } catch { data = null; }
     const error = typeof data?.error === 'string' ? data.error : 'server';
-    if (error === 'auth') forgetSession(io.storage);   // accountClient.js's law: only `auth` signs out
+    if (error === 'auth') forgetSession(io.storage, io.secret);   // accountClient.js's law: only `auth` signs out
     return { ok: false, error, status: res.status, ...(Number.isSafeInteger(data?.seq) ? { seq: data.seq } : {}), ...(error === 'lineage-stale' && data ? { data } : {}) };   // LEGACY7: a stale line's stored record, to merge into
   }
   if (type.includes('json')) {

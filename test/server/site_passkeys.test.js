@@ -289,11 +289,17 @@ test('PASSKEY registering a guest\'s row clears every way in the row held, in th
   const second = (await stood.call('/v1/auth/session', { label: 'second device' }, guest.secret)).body;
   assert.equal(sessions().length, 2);
 
-  // a registration whose clean-up cannot be written does not happen: the row is still a guest's, and holds what it held
+  // a registration whose clean-up cannot be written does not happen: the row is still a guest's, and holds what it held.
+  // The statement fails as it runs, inside the write, after the row's own statement has run.
   const real = stood.env.DB.prepare.bind(stood.env.DB);
   stood.env.DB.prepare = (sql) => {
-    if (sql.startsWith('DELETE FROM push_subs')) throw new Error('the write was refused');
-    return real(sql);
+    const made = real(sql);
+    if (sql.startsWith('DELETE FROM push_subs')) {
+      made._result = () => {
+        throw new Error('the write was refused');
+      };
+    }
+    return made;
   };
   assert.equal((await stood.call('/v1/auth/register', { handle: 'Named', password: PASSWORD, ...ACCEPTED }, guest.secret)).status, 500);
   stood.env.DB.prepare = real;
@@ -386,6 +392,11 @@ test('PASSKEY a registration that asks is given a new session secret: one copied
   assert.deepEqual(lost, { error: 'already-registered' });
   assert.equal((await account(racer.secret)).status, 200, 'the session keeps its secret');
   assert.equal(raw.prepare("SELECT COUNT(*) AS n FROM passkeys WHERE id = 'racers'").get().n, 1, 'and the account keeps what it has added since');
+  // a session that is closed by the time the row is named is given no secret: none was written
+  const closed = await stood.guest();
+  const unturned = await register({ ...ctx, db: stood.env.DB }, closed.id, { handle: 'Closed', password: PASSWORD, rotate: 'a-session-that-is-gone' });
+  assert.deepEqual(Object.keys(unturned).sort(), ['handle', 'recoveryCode']);
+  assert.equal((await account(closed.secret)).status, 200, 'and the row\'s other session is as it was');
 });
 
 test('PASSKEY a banned account is told its ban', async () => {

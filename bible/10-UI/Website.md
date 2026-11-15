@@ -39,7 +39,8 @@ clock's rows.
 menu's night in CSS (`scripts/landingHtml.mjs` `groundCss`), and the stone-and-brass kit
 (`src/ui/enhanced/enhancedFrame.js` `siteKitCss`) on the site's own selectors (`SITE_KIT_ROLES`: `.win`, `.panel`,
 `.btn`, `.well`). `src/site/site.css` gives each box its edge and room and holds no palette but its own few named
-tones. Headings are set in the skin's pixel blackletter, text in its pixel face.
+tones. Headings are set in the skin's pixel blackletter, text in its pixel face. The site asks for those two faces
+alone (`SITE_FONTS_URL`), not the skin's whole request.
 
 **The pictures** (`scripts/siteArtCanvas.mjs`, `scripts/siteArtParts.mjs`, `scripts/siteArtScenes.mjs`). Every
 picture but the logo is drawn by code at build time, cell by cell, and written as a PNG: a sheet of inks, the parts
@@ -49,6 +50,10 @@ a scene is made of (sky, moons, ranges, woods, water, a walled city, ships, figu
 tree. An address carries a mark of the picture's bytes, so a browser asks again only when it changed. Home's hero is
 eight layers (`heroLayers`): the sky, two sheets of stars that twinkle, the far ranges, an airship that drifts, the
 bay and its city, a glow that pulses, and the near ground.
+
+**The logo** (`scripts/siteArtLogo.mjs`). The logo is the game's own file. The build reads it, makes it smaller and
+writes three copies with few inks: the bar's, the foot's and Home's (`logo-bar`, `logo-foot`, `logo-mark`). No page
+asks for the whole file.
 
 **The glyphs** (`src/site/siteGlyphs.js`). A 12 by 12 glyph typed as rows, drawn in the text's own colour as a mask,
 the way the game types its menu glyphs (`src/ui/menu/menuGlyphs.js`); where the game has the picture the site shows
@@ -71,9 +76,10 @@ language's site strings as one small file (`site-locale/<code>.json`, `siteLocal
 `SITE_KEY_PREFIXES`); `loadSiteLocale` fetches it
 and `applySiteWords` lays it over the page. A language that fails to load leaves English.
 
-**The shell** (`src/site/siteShell.js` `startSite`). Every page's entry calls it: it sets the language, folds the
-menu behind a button on a narrow screen, and fills the language picker. Without its script a page still reads whole,
-its menu wrapped under the bar.
+**The shell** (`src/site/siteShell.js` `startSite`). Every page's entry calls it: it sets the language and fills
+the language picker. On a narrow screen the menu folds behind a tick box and its label, with no script, so the bar
+keeps one height from the first paint. The folded menu holds the way to Account. The shell closes it when a link in
+it is pressed and on Escape (`foldMenu`). Without its script a page still reads whole.
 
 **The shared clock** (`src/site/siteClock.js`). The World page and Home's strip count to the next breach, the sea
 serpent, the Sky-Ketch at each of her eight stations, the Reckoning and the Turning, and the two resets. Every row is
@@ -118,6 +124,7 @@ that throws stops no other. Off, it asks the database nothing.
 - The site shows no picture of the game's data (`01-Overview/Port-Doctrine.md`): the logo, pictures its own code
   draws, the shipped relief and authored geometry only. A site picture is never a file in the tree.
 - A page stays light: its markup and every sheet laid into it stay under 96 KB, and each picture under 64 KB.
+- Every link and button shows where the focus is.
 - The site keeps no schedule: a time on it is a law's answer.
 - `SITE_FEEDS` in `server-account/wrangler.toml` is `off` until the owner turns it on. Off, both reads answer 503
   `site-closed` and the clock writes nothing.
@@ -131,16 +138,16 @@ that throws stops no other. Off, it asks the database nothing.
 - `src/site/words/` - the words; `src/site/pages/` - each page's entry
 - `src/site/siteClock.js`, `src/site/clockView.js`, `src/site/tamrielChart.js`, `src/site/worldChart.js` - the clock
   and the chart
-- `scripts/siteArtCanvas.mjs`, `scripts/siteArtParts.mjs`, `scripts/siteArtScenes.mjs`, `scripts/siteArtChart.mjs` -
-  the pictures; `src/site/siteGlyphs.js` - the glyphs; `src/site/siteMotion.js` - what moves
+- `scripts/siteArtCanvas.mjs`, `scripts/siteArtParts.mjs`, `scripts/siteArtScenes.mjs`, `scripts/siteArtChart.mjs`,
+  `scripts/siteArtLogo.mjs` - the pictures; `src/site/siteGlyphs.js` - the glyphs; `src/site/siteMotion.js` - what moves
 - `src/site/siteApi.js`, `src/site/newsText.js`, `src/site/newsView.js`, `src/site/statusView.js` - the feeds' views
 - `server-account/src/site.js`, `server-account/src/siteFeeds.js`, `server-account/src/siteRoutes.js`,
   `server-account/migrations/0226_site_feeds.sql` - the service
 - `tools/siteNews.mjs` - the operator's news tool
 - `test/site/site_pages.test.js` - the list, the seam, the links, the words
 - `test/site/site_runtime.test.js` - the language, the clock against the game's Timers, the chart, the news, the status
-- `test/site/site_art.test.js` - the sheet and its PNG, every picture's size and weight, the glyphs, the relief
-  chart, a page's weight, what moves
+- `test/site/site_art.test.js` - the sheet and its PNG, every picture's size and weight, the logo's copies, the
+  glyphs, the relief chart, a page's weight, what moves, the folded menu and the focus rules
 - `test/server/site_feeds.test.js` - the two reads and the clock's rows, over the real service
 - `test/tooling/sitenews_send.test.js` - the tool's statement and the workflow
 - `11-Multiplayer/Account-Security.md`, `11-Multiplayer/Account-Privacy.md`, `11-Multiplayer/Discord-Site.md`,

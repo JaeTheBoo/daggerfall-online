@@ -25,14 +25,20 @@ rule on who may lift an Admin's sanction are the same as for any unban. Whoever 
 back and may not be the one to uphold it. Every read of the list is audited. The panel's bar asks for the count
 alone (`tally: true`), which carries nothing of any appeal and writes no row.
 
-**One appeal, one sanction.** A grant lifts the sanction that was appealed and no newer one. A ban is lifted by
-the id of the act that was appealed, in the statement that lifts it (`unbanAccount` `only`), so a ban that falls
-while the answer is being made stands. The appeal is claimed before anything is lifted, so of two answers sent at
-once one is made. A lift that is refused or throws gives the appeal back while the sanction still stands. An
-appeal is never left granted with its ban standing.
+**One appeal, one sanction.** A grant lifts the sanction that was appealed and no newer one. A ban or a mute is
+lifted by the id of the act that was appealed, in the statement that lifts it (`unbanAccount` and `muteAccount`,
+`only`), so a sanction that falls while the answer is being made stands. A sanction with no act on the record is
+lifted only while no act of its kind was recorded since the appeal (`since`). A lift that finds a newer sanction
+writes no act and tells the relay nothing; the appeal is answered `lifted: false`.
+
+**An answer is made once.** The appeal is claimed before anything is lifted, so of two answers sent at once one
+is made. A lift that is refused or throws gives the appeal back while the sanction still stands. An appeal is
+never left granted with its sanction standing.
 
 **The moderators' channel** (`tellAppeals`). With `APPEALS_DISCORD` on, the channel is told of an open appeal by
-name, with none of its words. An appeal answered before the channel heard of it is never told.
+name, with none of its words. An appeal answered before the channel heard of it is never told. While Discord
+refuses the bot, or the channel it was given is not there, the step stops, marks no appeal told, and says so once
+in the log.
 
 **A copy of the data** (`server-account/src/accountExport.js`). One JSON document, behind `ACCOUNT_EXPORT`: the
 profile, devices, passkeys, characters, saves, purchases, sanctions, appeals, blocks, guilds and letters. It also
@@ -47,6 +53,11 @@ act again leaves them (`guildMemberDead`); then the rest in one batch, each stat
 request stands. The master of a guild with other members hands the guild on before asking. An account whose step
 fails waits `ERASE_RETRY_S` before it is tried again, and holds up no other.
 
+**The linked role at erasure.** A linked member's Discord role is taken back before the last batch, while the link
+still says whose it is. Where Discord could not take the ask (no answer, 429 or a 5xx), nothing is erased and the
+account waits `ERASE_RETRY_S` for a later firing. A refusal of the bot itself is logged once and holds no erasure
+up; nor does a member who is not on the server.
+
 **What erasure removes.** The sign-in name, the name given to it as a guest, the e-mail, password and recovery
 codes; sessions, staff keys, passkeys, device codes and the Discord and Patreon links, with the role a Discord link
 gave; cloud saves; letters and the service's post it received; blocks; appeals; push subscriptions; its feedback;
@@ -59,7 +70,8 @@ chat report it filed still counts toward its case, with no note.
 **The name is retired** (`retired_handles`). An erased account's sign-in name is never given again: a registration
 or a staff rename that asks for it is refused as a taken name is. A role, a title, a letter or an invitation
 addressed to that name therefore never reaches a stranger. A trigger on the table of accounts is the authority, as
-the unique index is for a name still held.
+the unique index is for a name still held. No character wears it either: the rooms read such a character by its
+account's name (`wornNameOf`), and staff cannot rename a character to it.
 
 **What erasure leaves.** The account's row, with no name, and what its characters did in the shared world: the
 boards of champions, a guild's and a town's books, a house's deed. Those keep the names they were written with.
@@ -69,7 +81,8 @@ posted in Discord stays in Discord.
 ## Rules
 
 - A frozen account reads its standing, appeals, takes its data and may take a deletion back. It does not ask to
-  be deleted, and it is not erased while staff hold it.
+  be deleted, and it is not erased while staff hold it. Its characters' public pages are not served while the
+  freeze stands, as a banned account's are not.
 - An appeal's words are never copied to the audit log or to Discord.
 - Erasure removes what lets anyone sign in and what the account itself holds. It does not rewrite the shared
   world's records.
@@ -90,5 +103,5 @@ posted in Discord stays in Discord.
 - A guild's and a town's books write the account's name as it stood, with no id beside it. Erasure does not find
   those lines. Taking a name out of them is the owner's decision: it means a search of each book by name.
 - A character's name stays in the world's public records after its account is erased.
-- A mute's appeal is lifted by the account alone, after a read that the appealed mute is the newest. A mute that
-  falls between that read and the lift is lifted with it.
+- While Discord cannot take back a linked role, that account's erasure waits. An outage of days holds the erasure
+  for as long.
