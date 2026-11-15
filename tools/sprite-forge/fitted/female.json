@@ -1,6 +1,10 @@
 {
  "attack_axe": {
-  "721ec7148ab1": [],
+  "721ec7148ab1": [
+   "axe_silver",
+   "scabbard_sword_l",
+   "slung_shield_round_elven"
+  ],
   "fb4cc0536e57": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15,7 +19,6 @@
    "axe_iron",
    "axe_mithril",
    "axe_orcish",
-   "axe_silver",
    "axe_steel",
    "back_plate",
    "belt",
@@ -284,7 +287,6 @@
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel_l",
    "scabbard_pistolet_l",
-   "scabbard_sword_l",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
@@ -344,7 +346,6 @@
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
-   "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
@@ -3053,7 +3054,11 @@
   ]
  },
  "bracewalk": {
-  "595256e52960": [],
+  "595256e52960": [
+   "formal_cloak_hooded_plated_skirted",
+   "kimono_drape",
+   "reversible_tunic"
+  ],
   "9c667722981c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3161,7 +3166,6 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
-   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -3244,7 +3248,6 @@
    "hood",
    "khajiit_suit",
    "kimono",
-   "kimono_drape",
    "kimono_plated",
    "leggings",
    "loin_panels",
@@ -3304,7 +3307,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
