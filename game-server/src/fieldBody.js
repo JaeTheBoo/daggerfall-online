@@ -4,7 +4,7 @@
 // character may be there at all is its home's to judge, by the relay's own poses. A long placement is asked its cause
 // (placeCause.js): one with none is said, and under GS_PLACES=on it is held to the pace as any batch. Which pace is
 // GS_CELL_PACE's (cellPace.js): a journey's top in the room (fieldMps), or the character's own, a journey's pace
-// counted only while one the server let go runs (ownShare).
+// counted only while one the server let go runs (_ownShare).
 import { CAPSULE_HEIGHT, EYE_HEIGHT } from '../../src/player/motor.js';
 import { stepCeilings, PACE_ASK_MS, STEP_SLACK_M } from '../../src/net/realm/stepLaw.js';
 import { paceCapOf, CARRY_NEAR_M, CARRY_ALONE_MS } from '../../src/net/realm/paceLaw.js';
@@ -96,20 +96,19 @@ export class FieldBody {
     /** @type {(() => Iterable<any>) | null} */
     this.peersOf = null;
     /** Under the own law: the seconds of frames the clock allows, the metres the body may still cover, the bound
-     *  last read off the sheet, the last report and when, when another body last carried it, whether it stands
-     *  short of its report, and the batches it was held. The log law judges its own allowance (`dry`) alike. */
+     *  last read off the sheet, the last report and when, when another body last carried it, and whether it stands
+     *  short of its report. The log law judges its own allowance (`dry`) alike, and counts what it would hold. */
     this.bank = TIME_SLACK_S;
     this.waitedS = 0;
     this.lastMs = null;
     this.have = 0;
-    this.dry = { have: 0, saidAt: -Infinity, held: 0, over: 0 };
+    this.dry = { have: 0, saidAt: -Infinity, held: 0 };
     /** @type {{ sheet: any, at: number, top: { mps: number, up: number } } | null} */
     this.ownPaced = null;
     /** @type {{ pos: number[], at: number } | null} */
     this.told = null;
     this.rodeAt = -Infinity;
     this.lagging = false;
-    this.ownHeld = 0;
   }
 
   /** A body that has not said where it stands is not yet one to take loot by. */

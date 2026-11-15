@@ -167,7 +167,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
   // a staff member's pull goes up on this socket before its ask to the relay (gsStaffPull.js)
   setGsPullSay(send);
   // a Recall's anchor laid in a dungeon is told on it too, so the Recall back is a cause the server knows
-  const marks = createMarkTell({ entity, motor });
+  const marks = createMarkTell({ entity, motor, toWorld });
   // and a journey's pace, which the server counts for a cell's body only while the journey it let go runs (gsTripTell.js)
   const trips = createTripTell({ now });
   // a Renown level signed while the player stands in the room goes up on it too, so its seat stands at it (gsRenownUp.js)
