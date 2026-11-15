@@ -329,6 +329,10 @@ export function readGsStand(/** @type {any} */ frame) {
   if (frame.er != null && !(frame.er === 1 && frame.ek != null)) return null;
   if (frame.ek != null) Object.assign(marks, { event: { k: frame.ek, r: frame.er === 1 ? EVENT_ROLE_NAMED : EVENT_ROLE_PACK } });
   if (revenant) Object.assign(marks, { revenant });
+  // `lv` the level a dungeon's plain foe was stood at by its page (a revenant's band, a diver): never beside an
+  // elite's, a champion's, a leader's, a boss's or a revenant's mark. The server holds it near its asker's own.
+  if (frame.lv != null && !(count(frame.lv) && frame.lv >= 1 && frame.lv <= FOE_LEVEL_MAX && [frame.z, frame.cp, frame.rl, frame.sb, frame.rv].every((v) => v == null))) return null;
+  if (frame.lv != null) Object.assign(marks, { level: frame.lv });
   const gender = frame.g === 1 ? 'female' : frame.g === 0 ? 'male' : 'unspecified';
   return { n: frame.n, t: frame.m, p: [frame.p[0], frame.p[1], frame.p[2]], y: frame.y ?? null, gender, passive: frame.pc === 1, led: frame.ld === 1, ...marks, ...(frame.q === 1 ? { quest: true } : {}), ...(frame.wl === 1 ? { wild: true } : {}), ...(frame.cy === 1 ? { carry: true } : {}) };
 }

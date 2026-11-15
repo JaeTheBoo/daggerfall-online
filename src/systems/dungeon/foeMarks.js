@@ -56,6 +56,14 @@ export function wearAllyTeam(entity) {
   entity.mobileTeam = 'PlayerAlly';
 }
 
+/** How far under its asker's level a dungeon's foe stood at a level its page named may stand: a revenant's band
+ *  stands two under its player (revenantFeud.js bandMembers). */
+export const NAMED_FOE_LEVELS_BELOW = 2;
+/** The level a dungeon's foe stood at a named level stands at: the named one, held between NAMED_FOE_LEVELS_BELOW
+ *  under its asker's and its asker's own, so a page's word makes no foe much weaker or any stronger. */
+export const namedFoeLevelOf = (/** @type {number} */ named, /** @type {number} */ askers) =>
+  Math.max(1, Math.min(askers, Math.max(askers - NAMED_FOE_LEVELS_BELOW, Math.trunc(named) || askers)));
+
 /** The level an ally stands at: the one its maker named where that is lower than its asker's, never higher. */
 export const allyLevelOf = (/** @type {number|null|undefined} */ named, /** @type {number} */ askers) =>
   Number.isInteger(named) && /** @type {number} */ (named) >= 1 ? Math.min(/** @type {number} */ (named), askers) : askers;

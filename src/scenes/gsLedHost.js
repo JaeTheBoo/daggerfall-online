@@ -10,7 +10,7 @@ import { keepServedSwing, sendServedSwing, landServedBlow } from './gsBlowHost.j
 import { servedRoll } from './gsFoesHost.js';
 import { ENEMY_BASICS } from '../characters/enemy/enemyBasics.js';
 import { setLedHost, setDungeonServed, ledPools, LED_NUMBERS, ledNumberOf, ledWatchNumberOf } from '../systems/ledDoor.js';
-import { isCellRoom } from '../net/wire.js';
+import { isCellRoom, FOE_LEVEL_MAX } from '../net/wire.js';
 import { createGsBodies } from './gsBodyHost.js';
 import { bossTraitMask } from '../systems/bossTraits.js';
 import { championIndex } from '../systems/champions.js';
@@ -56,8 +56,8 @@ export function ledKind(f) {
   if (e.zoneGiant != null || e.wildGiant || e.bout || e.villainHunter) return false;
   // a leader and a mini boss are elites underneath: one that is no elite is no kind an ask names
   if ((e.raidLeader || e.staffBoss) && e.eliteFoe !== true) return false;
-  // a dungeon's stand at a level its page named (a lair's band, a diver): the server builds at its asker's level
-  if (f.src?.level != null) return false;
+  // a dungeon's stand at a level its page named (a revenant's band, a diver) is named by its level, a plain one alone
+  if (f.src?.level != null && (e.eliteFoe || e.champion != null)) return false;
   return e.eliteFoe === true || e.champion == null || !(Array.isArray(e.bossTraits) && e.bossTraits.length > 0);
 }
 /** Whether a foe that carries a revenant's name is one the server holds: stood as that revenant, outside a dungeon. */
@@ -75,7 +75,7 @@ export const ledEligible = (f) => !!f && !isPuppet(f) && !f.dead && ledKind(f);
 /** Whether another page stands this foe: a pool's puppet, or a dungeon's puppet of a party member's own foe. */
 const isPuppet = (f) => !!f.puppet || f._ownFrom != null;
 /** The marks an ask names for a foe (net/gsWire.js readGsStand): an elite and its traits, or a champion's trait,
- *  and whether it is a quest's. A staff event's mini boss is `sb`; a raid's leader is an elite with `rl`, 2 for
+ *  the level a dungeon's plain stand was stood at, and whether it is a quest's. A staff event's mini boss is `sb`; a raid's leader is an elite with `rl`, 2 for
  *  the season's Colossus, and `hm` where it is a hunter's mark. A mini boss's traits and a plain foe's are `bt`. */
 export function ledMarks(f) {
   if (isAlly(f)) return allyMarks(f);
@@ -84,7 +84,8 @@ export function ledMarks(f) {
   const leader = e.raidLeader ? { rl: e.colossus ? 2 : 1, ...(f.huntMark != null ? { hm: 1 } : {}) } : {};
   const traits = bossTraitMask(e.bossTraits) > 0 ? { bt: bossTraitMask(e.bossTraits) } : {};
   const kind = e.staffBoss ? { sb: 1, ...traits } : e.eliteFoe ? { z: 1, bt: bossTraitMask(e.bossTraits), ...leader } : cp >= 0 ? { cp } : traits;
-  return { ...kind, ...(f.isQuestFoe || f._questMarker || f.questBehaviour != null ? { q: 1 } : {}) };
+  const level = f.src?.level != null ? { lv: Math.max(1, Math.min(FOE_LEVEL_MAX, Math.round(f.src.level) || 1)) } : {};
+  return { ...kind, ...level, ...(f.isQuestFoe || f._questMarker || f.questBehaviour != null ? { q: 1 } : {}) };
 }
 /** What an ask says beside a foe's marks, read as it is sent and never compared after: the health a mini boss
  *  stands on here, and the terms a revenant was stood on. The server's word of a boss's health may come back

@@ -144,6 +144,9 @@ test('gs led: a foe of the page’s own is the server’s to hold where its kind
   const boss = (maxHealth) => ({ ...plain(), entity: { eliteFoe: true, staffBoss: { size: 2 }, maxHealth } });
   assert.deepEqual([ledEligible(boss(900)), ledMarks(boss(900)), ledMarks(boss(40_000))], [true, { sb: 1 }, { sb: 1 }]);
   assert.equal(ledEligible({ ...plain(), entity: { bossTraits: [] } }), true);
+  // a dungeon's plain stand at a level its page named is held at it; an elite or a champion at one stays the page's
+  assert.deepEqual([ledEligible({ ...plain(), src: { level: 7 } }), ledMarks({ ...plain(), src: { level: 7 } }), ledMarks({ ...plain(), src: { level: 7.6 } })], [true, { lv: 7 }, { lv: 8 }]);
+  assert.deepEqual([ledEligible({ ...plain(), src: { level: 7 }, entity: { eliteFoe: true } }), ledEligible({ ...plain(), src: { level: 7 }, entity: { champion: 'stalwart' } })], [false, false]);
   // a foe that is no elite but carries boss traits - a hold's captain where no elite stands - is held with them,
   // and a mini boss names the traits its elite stand drew
   assert.deepEqual([ledEligible({ ...plain(), entity: { bossTraits: ['warded', 'frostproof'] } }), ledMarks({ ...plain(), entity: { bossTraits: ['warded', 'frostproof'] } })], [true, { bt: 5 }]);

@@ -1529,8 +1529,8 @@ ally: a summon, a raid's refugee, a road fight's ally and a town's defender (An 
 record on the street or in a building is held (A revenant).
 
 **Which foes stay the page's.** A giant of the zone, a bout's fighter, a villain's hunter and a companion are each
-the page's own, as they always were: no ask names their terms. So is a dungeon's own ally, and a dungeon's stand at
-a level its page named (`src.level`), since the server builds at its asker's level.
+the page's own, as they always were: no ask names their terms. So is a dungeon's own ally, and an elite or a
+champion its page stood at a level of its own.
 
 **The marks.** An ask names what its foe stands as (`ledMarks`, `gsWire.js` `readGsStand`): `z` an elite with `bt`
 the mask of the traits its page drew, or `cp` a champion's trait, and `q` a quest's foe. `bt` without `z` names the
@@ -1540,6 +1540,12 @@ rule (`src/systems/dungeon/foeMarks.js` `wearStreetMarks`), so its copy has an e
 and traits. It rolls the body's list by them (`loot.js` `_base`), as it does a dungeon's marked foe. A quest's foe's
 body is its asker's alone (`only`). `al` names an ally, which carries no other mark but `q` and `lv`, its level (An
 ally). The marks are the page's word.
+
+**A named level.** A dungeon's plain foe its page stood at a level of its own (`src.level`), such as a revenant's
+band or a diver, is asked for with `lv`. The server builds its copy at that level, held between
+`NAMED_FOE_LEVELS_BELOW` under its asker's level and its asker's own (`src/systems/dungeon/foeMarks.js`
+`namedFoeLevelOf`), and with no scaling, as the page's own build takes none. So a page's word makes no foe stronger,
+nor more than two levels weaker. A diver stood far from its player's level is built nearer it.
 
 **An ally.** A foe on its player's side (`src/scenes/gsAllies.js` `isAlly`, `allyKind`) is asked for with `al`
 (`allyMarks`). The server builds it with no elite's or champion's mark and no scaling
@@ -2193,6 +2199,7 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   page pays no thorns or Spite on a blow the server rolled, and its strike's follow-ups are the server's function.
   `test/tooling/playtour_powers.test.js` plays a quake, thorns, the Cleave and Spite under `refuse`.
 - `test/server/gameserver_plaintraits.test.js` - a plain foe and a mini boss stood with the traits their ask names.
+  `test/server/gameserver_namedlevel.test.js` - a dungeon's foe built at the level its ask names, near its asker's.
   `test/tooling/playtour_unheld.test.js` plays each foe the server holds now that it once left to its page.
 - `test/server/gameserver_tongue.test.js` - the Comprehend Languages the tongue reads: a judged cast, a gift, a worn
   item, a saved entry held to what the record casts on itself, and a curse held to its own table.
