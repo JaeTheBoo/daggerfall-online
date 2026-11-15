@@ -39,6 +39,8 @@ import { setShopSky } from '../../src/systems/spell/spellPrices.js';
 import { skyClassicMinutes } from '../../src/net/skyLaw.js';
 import { judgePlacesSetup } from './judgePlaces.js';
 import { setChapterSheet } from '../../src/systems/chapterAct.js';
+import { TRAINING_HOURS } from '../../src/systems/guild/guildServiceActions.js';
+import { RR_INTENSIVE_DAYS } from '../../src/systems/roleplayRealism/rrRealism.js';
 
 const SERVER_KEYS = Object.freeze(Object.keys(SERVER_FIELDS));
 const SHAPE = Object.freeze({ ok: false, why: 'shape' });
@@ -229,6 +231,17 @@ function paced(save, id, spellsByIndex, firm = null) {
   }
 }
 
+/**
+ * The minutes an act of kind `k` spends on its character's clock, whose magic rounds its seat is credited (judgedGifts.js):
+ * a hall's session its three hours and an intensive one its four days more (trainAct.js), a quest's lesson TrainPc's three
+ * hours (DFU TrainPc.cs, RaiseTime of SecondsPerHour * 3). Any other act spends none. @param {unknown} k @param {any} a
+ */
+export function sessionMinutes(k, a) {
+  if (k === 'lesson') return TRAINING_HOURS * 60;
+  if (k === 'train') return TRAINING_HOURS * 60 + (a?.x === 1 ? RR_INTENSIVE_DAYS * 24 * 60 : 0);
+  return 0;
+}
+
 /** One request judged as an online page. @param {any} m @param {string} k @param {string} id @param {boolean} boot @param {Map<number, any>|null} spellsByIndex */
 function judged(m, k, id, boot, spellsByIndex) {
   let entity = null;
@@ -261,7 +274,10 @@ function judged(m, k, id, boot, spellsByIndex) {
     const hm = m.k === 'journey' && Number.isSafeInteger(r.minutes) ? { hm: r.minutes } : {};
     // and the journey the rooms hear of beside the answer: its minutes, and whether it rested at inns (actJudge.js)
     const trip = hm.hm !== undefined ? { trip: { minutes: hm.hm, cautious: m.a?.sp === 1 } } : {};
-    return { status: 200, body: { ok: true, set, ...(Object.keys(own).length ? { own } : {}), ...hm }, k, id, ...trip };
+    // and a session's hours, whose rounds its character's seat is given beside the answer (actJudge.js onGift)
+    const minutes = sessionMinutes(m.k, m.a);
+    const gift = minutes > 0 ? { gift: { minutes } } : {};
+    return { status: 200, body: { ok: true, set, ...(Object.keys(own).length ? { own } : {}), ...hm }, k, id, ...trip, ...gift };
   } catch (e) {
     return { status: 500, body: FAILED, k, id, note: e?.name ?? 'Error' };
   }
