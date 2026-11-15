@@ -15,7 +15,8 @@ export const HALLS = Object.freeze([
   ['arena', () => t('site.halls.arena', 'The Arena')],
   ['hand', () => t('site.halls.hand', 'Iliac Hand')],
   ['gambit', () => t('site.halls.gambit', "The King's Gambit")],
-  ['gates', () => t('site.halls.gates', 'The Elite Gates')],
+  // the game's own name for it, read from the game's own string
+  ['gates', () => t('coll.src.spire', 'The Elite Breach')],
 ]);
 
 /**

@@ -740,7 +740,7 @@ export function accountCard(doc, flow, { onClose = null, face = null, character 
   function openWebsite() {
     website = websiteSignInBox(doc, {
       io: flow.io,
-      label: globalThis.daggerShell ? 'Desktop app' : 'Game',
+      label: globalThis.daggerShell ? 'Desktop' : 'Browser',
       open: (url) => globalThis.open?.(url, '_blank', 'noopener'),
       onSay: (sentence, bad) => flow.say(sentence, bad),
       onDone: (session) => {

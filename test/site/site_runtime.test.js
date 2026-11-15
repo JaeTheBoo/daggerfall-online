@@ -65,7 +65,7 @@ test('SITE-RUN the languages offered are the ones drafted whole, each under its 
 test('SITE-RUN a language\'s site words are cut from its table by their key, and laid over a built page', async () => {
   const csv = 'Key,Value\nsite.home.play,"Jouer"\nsite.shell.navGame,"Le jeu"\naccount.agree.terms,"Conditions"\naccount.refusal.badLogin,"Non"\n';
   assert.deepEqual(siteLocaleTable(csv), { 'site.home.play': 'Jouer', 'site.shell.navGame': 'Le jeu', 'account.refusal.badLogin': 'Non' });
-  assert.deepEqual(SITE_KEY_PREFIXES, ['site.', 'account.refusal.']);
+  assert.deepEqual(SITE_KEY_PREFIXES, ['site.', 'account.refusal.', 'coll.src.spire']);
   assert.deepEqual(readSiteLocale('fr', () => { throw new Error('no file'); }), {});
   const asked = [];
   const fetch = async (url) => {

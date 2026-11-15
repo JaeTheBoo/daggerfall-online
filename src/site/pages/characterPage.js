@@ -2,6 +2,7 @@
 // The Character page's entry: the character its address names, where its player chose to show it.
 import { startSite } from '../siteShell.js';
 import { characterWords } from '../words/characterPageWords.js';
+import { shellWords } from '../words/shellWords.js';
 import { siteGet, serviceBase } from '../siteApi.js';
 import { characterLine, guildLine, characterIdOf } from '../hallsView.js';
 import { SITE_CHARACTER_PATH, SITE_CARD_PATH } from '../../net/sitePaths.js';
@@ -38,7 +39,7 @@ if (typeof document !== 'undefined') {
     const id = characterIdOf(location.search);
     const base = serviceBase(storage);
     const answer = id ? await siteGet(`${SITE_CHARACTER_PATH}?id=${id}`, { base }) : { ok: false };
-    if (showCharacter(doc, answer.ok ? answer.data : null, `${base}${SITE_CARD_PATH}?id=${id}`)) doc.title = `${answer.data.name} - DFO Online`;
+    if (showCharacter(doc, answer.ok ? answer.data : null, `${base}${SITE_CARD_PATH}?id=${id}`)) doc.title = `${answer.data.name} - ${shellWords().brand}`;
     doc.getElementById('character-card')?.addEventListener('click', (event) => {
       const card = /** @type {any} */ (event.currentTarget)?.getAttribute('data-card');
       if (card?.startsWith(`${base}${SITE_CARD_PATH}?id=`)) window.open(card, '_blank', 'noopener');

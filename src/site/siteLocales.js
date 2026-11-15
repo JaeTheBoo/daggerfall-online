@@ -4,9 +4,10 @@ import { LOCALE_CATALOG } from '../systems/localeCatalog.js';
 
 /**
  * The keys the site reads start with one of these, so a language's site words can be cut from its whole table: the
- * site's own, and the game's sentences for the account service's refusals, which the Account page says too.
+ * site's own, the game's sentences for the account service's refusals, which the Account page says too, and the
+ * game's name for the Elite Breach, which the Halls page says.
  */
-export const SITE_KEY_PREFIXES = Object.freeze(['site.', 'account.refusal.']);
+export const SITE_KEY_PREFIXES = Object.freeze(['site.', 'account.refusal.', 'coll.src.spire']);
 
 /** The folder of a build that holds one small file of site words a language (`site-locale/fr.json`). */
 export const SITE_LOCALE_DIR = 'site-locale';

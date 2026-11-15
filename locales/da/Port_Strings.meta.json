@@ -124,6 +124,11 @@
   "tr": "09a0f58bb600",
   "by": "claude-in-session"
  },
+ "account.card.act.website": {
+  "en": "aaf8bd8eaa29",
+  "tr": "23ebe5a35d7b",
+  "by": "claude-in-session"
+ },
  "account.card.act.working": {
   "en": "13b7bfcac438",
   "tr": "20912d69e35b",
@@ -3254,6 +3259,11 @@
   "tr": "b7a53a239195",
   "by": "claude-in-session"
  },
+ "account.refusal.passwordBreached": {
+  "en": "bd1edca40e4e",
+  "tr": "75ffab189385",
+  "by": "claude-in-session"
+ },
  "account.refusal.passwordLong": {
   "en": "55aecd3cb014",
   "tr": "bce7e021da25",
@@ -4562,6 +4572,31 @@
  "account.wear.worn": {
   "en": "109ed08cf9d2",
   "tr": "18319f9bacd3",
+  "by": "claude-in-session"
+ },
+ "account.website.cancel": {
+  "en": "77dfd2135f4d",
+  "tr": "23925dcced90",
+  "by": "claude-in-session"
+ },
+ "account.website.gone": {
+  "en": "044e3ee8c012",
+  "tr": "cf9d6d2bc31a",
+  "by": "claude-in-session"
+ },
+ "account.website.off": {
+  "en": "8072518f87e1",
+  "tr": "76a22fd33ed3",
+  "by": "claude-in-session"
+ },
+ "account.website.open": {
+  "en": "899b7058af13",
+  "tr": "c62f82f66abc",
+  "by": "claude-in-session"
+ },
+ "account.website.text": {
+  "en": "4a94c48d3f42",
+  "tr": "75a35635df91",
   "by": "claude-in-session"
  },
  "armory.line.crystal": {
@@ -43659,6 +43694,81 @@
   "tr": "faf3edd706a5",
   "by": "claude-in-session"
  },
+ "site.account.appealAnswered": {
+  "en": "1acb5b489fc3",
+  "tr": "c4d742cf578e",
+  "by": "claude-in-session"
+ },
+ "site.account.appealHint": {
+  "en": "e13abf668130",
+  "tr": "3b72ab9af73c",
+  "by": "claude-in-session"
+ },
+ "site.account.appealLabel": {
+  "en": "fad3240bbfb7",
+  "tr": "1bd5808ef5df",
+  "by": "claude-in-session"
+ },
+ "site.account.appealLong": {
+  "en": "d108356e7c6c",
+  "tr": "0f40be260348",
+  "by": "claude-in-session"
+ },
+ "site.account.appealNone": {
+  "en": "afb0167ca281",
+  "tr": "773dc22ceaff",
+  "by": "claude-in-session"
+ },
+ "site.account.appealOpen": {
+  "en": "37582e82ed5d",
+  "tr": "356adb81a6a3",
+  "by": "claude-in-session"
+ },
+ "site.account.appealOwn": {
+  "en": "ce069971a853",
+  "tr": "04cc04061560",
+  "by": "claude-in-session"
+ },
+ "site.account.appealSend": {
+  "en": "5e381b17bf19",
+  "tr": "5409a5550b07",
+  "by": "claude-in-session"
+ },
+ "site.account.appealSent": {
+  "en": "3a029905efe8",
+  "tr": "1f4c79667e89",
+  "by": "claude-in-session"
+ },
+ "site.account.appealShort": {
+  "en": "c27b603411f5",
+  "tr": "56cc0ffc7cc2",
+  "by": "claude-in-session"
+ },
+ "site.account.appealsOff": {
+  "en": "4a247662e82c",
+  "tr": "83c42992cd1e",
+  "by": "claude-in-session"
+ },
+ "site.account.aurumClosed": {
+  "en": "9a81f6c2dd16",
+  "tr": "9fbaa5b66bda",
+  "by": "claude-in-session"
+ },
+ "site.account.badPasskey": {
+  "en": "9dc7caf4618e",
+  "tr": "0eceb7f43a8a",
+  "by": "claude-in-session"
+ },
+ "site.account.bannedBack": {
+  "en": "4da821676b2f",
+  "tr": "8585167b8bc4",
+  "by": "claude-in-session"
+ },
+ "site.account.bannedHead": {
+  "en": "f23272ef2996",
+  "tr": "5ae796b12762",
+  "by": "claude-in-session"
+ },
  "site.account.bannedReason": {
   "en": "f147508d2864",
   "tr": "a78d51204049",
@@ -43744,9 +43854,119 @@
   "tr": "27e65bf642c6",
   "by": "claude-in-session"
  },
+ "site.account.dataDone": {
+  "en": "94790a35f42a",
+  "tr": "a062a153b939",
+  "by": "claude-in-session"
+ },
+ "site.account.dataGet": {
+  "en": "af53dade8377",
+  "tr": "a95e76c8c32f",
+  "by": "claude-in-session"
+ },
+ "site.account.dataHead": {
+  "en": "48cd18dabc14",
+  "tr": "8bae65f78c86",
+  "by": "claude-in-session"
+ },
+ "site.account.dataText": {
+  "en": "08c13badd29b",
+  "tr": "6fde661ce835",
+  "by": "claude-in-session"
+ },
+ "site.account.deleteAsk": {
+  "en": "2ae3a019040b",
+  "tr": "bac1cfaf5124",
+  "by": "claude-in-session"
+ },
+ "site.account.deleteGuild": {
+  "en": "073c0b0ce983",
+  "tr": "3515ced96ae6",
+  "by": "claude-in-session"
+ },
+ "site.account.deleteHead": {
+  "en": "a0b7ba674a79",
+  "tr": "05be5f1382e2",
+  "by": "claude-in-session"
+ },
+ "site.account.deleteKeep": {
+  "en": "fb7eddb5fd9c",
+  "tr": "c444effa6267",
+  "by": "claude-in-session"
+ },
+ "site.account.deleteKept": {
+  "en": "72358facad7d",
+  "tr": "c859a386ebe2",
+  "by": "claude-in-session"
+ },
+ "site.account.deleteOff": {
+  "en": "f77fd82e8a30",
+  "tr": "24e1fd4645c6",
+  "by": "claude-in-session"
+ },
+ "site.account.deleteText": {
+  "en": "abfb4ef6d118",
+  "tr": "54f9b39b9730",
+  "by": "claude-in-session"
+ },
+ "site.account.deleteWhat": {
+  "en": "540cfdc3505b",
+  "tr": "e89405b666ff",
+  "by": "claude-in-session"
+ },
  "site.account.desc": {
   "en": "ba58b084d3d7",
   "tr": "285af068d820",
+  "by": "claude-in-session"
+ },
+ "site.account.deviceApprove": {
+  "en": "7b2c7f146aba",
+  "tr": "3c6af58e0871",
+  "by": "claude-in-session"
+ },
+ "site.account.deviceApproved": {
+  "en": "eeeb5b00898d",
+  "tr": "1da4320be3ee",
+  "by": "claude-in-session"
+ },
+ "site.account.deviceCheck": {
+  "en": "df69289b41c7",
+  "tr": "e88853c2237c",
+  "by": "claude-in-session"
+ },
+ "site.account.deviceCode": {
+  "en": "adac69379a62",
+  "tr": "3e25d43ab0d0",
+  "by": "claude-in-session"
+ },
+ "site.account.deviceCodeBad": {
+  "en": "561f880d216d",
+  "tr": "768197042e52",
+  "by": "claude-in-session"
+ },
+ "site.account.deviceGone": {
+  "en": "e8a1f5d29f8c",
+  "tr": "fbd0f8e5d6f8",
+  "by": "claude-in-session"
+ },
+ "site.account.deviceHead": {
+  "en": "3cecd64e8993",
+  "tr": "e74caa706862",
+  "by": "claude-in-session"
+ },
+ "site.account.deviceOff": {
+  "en": "84d4f343b636",
+  "tr": "52a4c88a3b9b",
+  "by": "claude-in-session"
+ },
+ "site.account.deviceText": {
+  "en": "594320159301",
+  "tr": "2543d2a8a093",
+  "by": "claude-in-session"
+ },
+ "site.account.deviceWarn": {
+  "en": "16d443fa3e89",
+  "tr": "3f9ef4c1d8f0",
   "by": "claude-in-session"
  },
  "site.account.devicesHead": {
@@ -43757,6 +43977,61 @@
  "site.account.devicesText": {
   "en": "d45ba4851fbc",
   "tr": "0cdc804be153",
+  "by": "claude-in-session"
+ },
+ "site.account.discordFailed": {
+  "en": "f0340e50d236",
+  "tr": "890695270bf9",
+  "by": "claude-in-session"
+ },
+ "site.account.discordLinked": {
+  "en": "470cc693f59e",
+  "tr": "51396cc768d6",
+  "by": "claude-in-session"
+ },
+ "site.account.discordOff": {
+  "en": "1d0e61ad0e3e",
+  "tr": "b77f2e96ae69",
+  "by": "claude-in-session"
+ },
+ "site.account.discordSignIn": {
+  "en": "f53d128960b0",
+  "tr": "a2a288378f2c",
+  "by": "claude-in-session"
+ },
+ "site.account.discordTaken": {
+  "en": "0aa9745f1a35",
+  "tr": "2b72a963202b",
+  "by": "claude-in-session"
+ },
+ "site.account.giftBad": {
+  "en": "045276244707",
+  "tr": "20601938436c",
+  "by": "claude-in-session"
+ },
+ "site.account.giftCode": {
+  "en": "00ada0c55d94",
+  "tr": "87e1934bf310",
+  "by": "claude-in-session"
+ },
+ "site.account.giftGuest": {
+  "en": "0132c43520ac",
+  "tr": "25c1c4cada92",
+  "by": "claude-in-session"
+ },
+ "site.account.giftRedeem": {
+  "en": "db3f81436889",
+  "tr": "53637474a1e0",
+  "by": "claude-in-session"
+ },
+ "site.account.giftUsed": {
+  "en": "696a9fa25575",
+  "tr": "a528e68bcf48",
+  "by": "claude-in-session"
+ },
+ "site.account.giftsOff": {
+  "en": "544088d454b9",
+  "tr": "f5f4bc3e9eee",
   "by": "claude-in-session"
  },
  "site.account.guestKept": {
@@ -43809,14 +44084,94 @@
   "tr": "0303f9ae93c4",
   "by": "claude-in-session"
  },
+ "site.account.noAppeal": {
+  "en": "526879a5d17a",
+  "tr": "6190da7d49f6",
+  "by": "claude-in-session"
+ },
+ "site.account.noCharacter": {
+  "en": "07520bc3f8e6",
+  "tr": "5b29d638cd0a",
+  "by": "claude-in-session"
+ },
+ "site.account.noGift": {
+  "en": "902b2fda7b98",
+  "tr": "27b1d7f679ec",
+  "by": "claude-in-session"
+ },
  "site.account.noScript": {
   "en": "6d4c0ecb3393",
   "tr": "3d38fadd299e",
   "by": "claude-in-session"
  },
+ "site.account.notBanned": {
+  "en": "232c98b0d764",
+  "tr": "6e7517dc95fe",
+  "by": "claude-in-session"
+ },
  "site.account.oldPassword": {
   "en": "19dff4dad0a7",
   "tr": "ed59f6832c79",
+  "by": "claude-in-session"
+ },
+ "site.account.pagesHead": {
+  "en": "2f4d07565a82",
+  "tr": "33eed8a9d4e3",
+  "by": "claude-in-session"
+ },
+ "site.account.pagesText": {
+  "en": "8b16aedd0ccf",
+  "tr": "6888221836c5",
+  "by": "claude-in-session"
+ },
+ "site.account.passkeyAdd": {
+  "en": "0daca495b5f9",
+  "tr": "ea824bc4a307",
+  "by": "claude-in-session"
+ },
+ "site.account.passkeyAdded": {
+  "en": "84ddf612ee58",
+  "tr": "5daff5caa166",
+  "by": "claude-in-session"
+ },
+ "site.account.passkeyCancelled": {
+  "en": "9835be74cd2c",
+  "tr": "efa21fe2b652",
+  "by": "claude-in-session"
+ },
+ "site.account.passkeyLabel": {
+  "en": "e8bb1454cdc7",
+  "tr": "f3ccf02f0596",
+  "by": "claude-in-session"
+ },
+ "site.account.passkeySignIn": {
+  "en": "cf1c72632eb7",
+  "tr": "9730fd0ea5cb",
+  "by": "claude-in-session"
+ },
+ "site.account.passkeyTaken": {
+  "en": "bc3cdf00fd1c",
+  "tr": "54c5fcff1261",
+  "by": "claude-in-session"
+ },
+ "site.account.passkeysFull": {
+  "en": "b6b94bf67bfe",
+  "tr": "83b255169ca6",
+  "by": "claude-in-session"
+ },
+ "site.account.passkeysHead": {
+  "en": "caab7827ab32",
+  "tr": "8d14250cab4c",
+  "by": "claude-in-session"
+ },
+ "site.account.passkeysOff": {
+  "en": "1fb4b6fa0d5c",
+  "tr": "153da370ff7d",
+  "by": "claude-in-session"
+ },
+ "site.account.passkeysText": {
+  "en": "0fdf158f77e7",
+  "tr": "c78b773a3e9f",
   "by": "claude-in-session"
  },
  "site.account.password": {
@@ -43832,6 +44187,36 @@
  "site.account.profileHead": {
   "en": "ff4fc0276e96",
   "tr": "669fe25a324e",
+  "by": "claude-in-session"
+ },
+ "site.account.proof": {
+  "en": "265faa0d94ce",
+  "tr": "8148d5cdd202",
+  "by": "claude-in-session"
+ },
+ "site.account.pushDenied": {
+  "en": "17956b171bf9",
+  "tr": "b25ccfe80f8b",
+  "by": "claude-in-session"
+ },
+ "site.account.pushHead": {
+  "en": "753a22b2eb61",
+  "tr": "b88ec662ae20",
+  "by": "claude-in-session"
+ },
+ "site.account.pushOff": {
+  "en": "c263984900a1",
+  "tr": "b67dabdb86cf",
+  "by": "claude-in-session"
+ },
+ "site.account.pushOn": {
+  "en": "3ca0af2daaa3",
+  "tr": "6caf00b227ae",
+  "by": "claude-in-session"
+ },
+ "site.account.pushText": {
+  "en": "caa068b4685d",
+  "tr": "6c322534bfeb",
   "by": "claude-in-session"
  },
  "site.account.read": {
@@ -43899,6 +44284,46 @@
   "tr": "1b91500c04e6",
   "by": "claude-in-session"
  },
+ "site.account.siteClosed": {
+  "en": "93a10213c88a",
+  "tr": "620dace1c741",
+  "by": "claude-in-session"
+ },
+ "site.account.standingHead": {
+  "en": "742f03c37a89",
+  "tr": "928d36f75f52",
+  "by": "claude-in-session"
+ },
+ "site.account.storeHead": {
+  "en": "0d8a7046c8d3",
+  "tr": "a1fa8134a57a",
+  "by": "claude-in-session"
+ },
+ "site.account.storeText": {
+  "en": "5404bb9fc263",
+  "tr": "c981a8c827e1",
+  "by": "claude-in-session"
+ },
+ "site.account.tabOverview": {
+  "en": "0efc2e6be4c2",
+  "tr": "3ccdccabf8ea",
+  "by": "claude-in-session"
+ },
+ "site.account.tabPrivacy": {
+  "en": "cf01481f626d",
+  "tr": "1d79b4137781",
+  "by": "claude-in-session"
+ },
+ "site.account.tabSecurity": {
+  "en": "f25ce1b8a399",
+  "tr": "ce50486b3441",
+  "by": "claude-in-session"
+ },
+ "site.account.tabs": {
+  "en": "4ab291020939",
+  "tr": "a5ee129431e4",
+  "by": "claude-in-session"
+ },
  "site.account.termsStale": {
   "en": "0ec3dd0c13b5",
   "tr": "c09a1f6991a5",
@@ -43922,6 +44347,51 @@
  "site.account.toSignIn": {
   "en": "017e9c8066c4",
   "tr": "132363e354ec",
+  "by": "claude-in-session"
+ },
+ "site.character.card": {
+  "en": "0581988dceda",
+  "tr": "db559b731fc4",
+  "by": "claude-in-session"
+ },
+ "site.character.copied": {
+  "en": "a616a0e6cdf8",
+  "tr": "59af2bf33d9e",
+  "by": "claude-in-session"
+ },
+ "site.character.copy": {
+  "en": "ad85b6e9bb33",
+  "tr": "a4326e665316",
+  "by": "claude-in-session"
+ },
+ "site.character.desc": {
+  "en": "032fd4ae761a",
+  "tr": "856e0fbfcb75",
+  "by": "claude-in-session"
+ },
+ "site.character.fallen": {
+  "en": "5075c2ea61f5",
+  "tr": "d1e4418af459",
+  "by": "claude-in-session"
+ },
+ "site.character.noScript": {
+  "en": "c4e19473db74",
+  "tr": "cd4b2e4c0137",
+  "by": "claude-in-session"
+ },
+ "site.character.none": {
+  "en": "1d727c0f414e",
+  "tr": "234bfd74836a",
+  "by": "claude-in-session"
+ },
+ "site.character.play": {
+  "en": "d26ae080b6b7",
+  "tr": "a9fc5309ee4c",
+  "by": "claude-in-session"
+ },
+ "site.character.title": {
+  "en": "77208437ac79",
+  "tr": "103db1833cd7",
   "by": "claude-in-session"
  },
  "site.clock.day": {
@@ -44159,9 +44629,69 @@
   "tr": "bda77ed9f939",
   "by": "claude-in-session"
  },
+ "site.desk.actBan": {
+  "en": "c8cd83f62e9d",
+  "tr": "56d8cbb34422",
+  "by": "claude-in-session"
+ },
+ "site.desk.actMute": {
+  "en": "b9e78ced88a4",
+  "tr": "9b80819399ac",
+  "by": "claude-in-session"
+ },
+ "site.desk.actUnban": {
+  "en": "f649c96ea9fd",
+  "tr": "f8890bc4d907",
+  "by": "claude-in-session"
+ },
+ "site.desk.actUnmute": {
+  "en": "1f7a3bc502a2",
+  "tr": "864b18716f07",
+  "by": "claude-in-session"
+ },
+ "site.desk.appealAnswer": {
+  "en": "96b93154c1f9",
+  "tr": "d372b9c092c6",
+  "by": "claude-in-session"
+ },
+ "site.desk.appealGranted": {
+  "en": "43b11ec486dd",
+  "tr": "3f3ea341e109",
+  "by": "claude-in-session"
+ },
+ "site.desk.appealOpen": {
+  "en": "9283e3625d38",
+  "tr": "b63bd127fc8c",
+  "by": "claude-in-session"
+ },
+ "site.desk.appealSent": {
+  "en": "b01b1a24f026",
+  "tr": "eb83c151fce1",
+  "by": "claude-in-session"
+ },
+ "site.desk.appealUpheld": {
+  "en": "53e9d819b2c6",
+  "tr": "493a33ee3b4a",
+  "by": "claude-in-session"
+ },
  "site.desk.aurum": {
   "en": "b66575378229",
   "tr": "b66575378229",
+  "by": "claude-in-session"
+ },
+ "site.desk.banned": {
+  "en": "4720f727c1d5",
+  "tr": "92876912ea26",
+  "by": "claude-in-session"
+ },
+ "site.desk.bannedForGood": {
+  "en": "28cf0ac6617b",
+  "tr": "5c75e1972ca5",
+  "by": "claude-in-session"
+ },
+ "site.desk.buy": {
+  "en": "7ceca51fcafe",
+  "tr": "f95306a77856",
   "by": "claude-in-session"
  },
  "site.desk.charsNone": {
@@ -44184,9 +44714,29 @@
   "tr": "1f0e7c766011",
   "by": "claude-in-session"
  },
+ "site.desk.deleteDue": {
+  "en": "8d9b71d7924e",
+  "tr": "37707d82fd5e",
+  "by": "claude-in-session"
+ },
+ "site.desk.deviceFor": {
+  "en": "0029bdf06627",
+  "tr": "41d7ee9ac14b",
+  "by": "claude-in-session"
+ },
+ "site.desk.deviceForUnnamed": {
+  "en": "b59c57e57a3d",
+  "tr": "4489fe893135",
+  "by": "claude-in-session"
+ },
  "site.desk.deviceSeen": {
   "en": "510bb6283a30",
   "tr": "d5d7ac3b8ac7",
+  "by": "claude-in-session"
+ },
+ "site.desk.deviceSignOut": {
+  "en": "dc1649a16c14",
+  "tr": "a6276cee99ab",
   "by": "claude-in-session"
  },
  "site.desk.deviceThis": {
@@ -44197,6 +44747,26 @@
  "site.desk.deviceUnnamed": {
   "en": "f1da6ab77a83",
   "tr": "da6c95a03e45",
+  "by": "claude-in-session"
+ },
+ "site.desk.discord": {
+  "en": "bccc14ee7da1",
+  "tr": "bccc14ee7da1",
+  "by": "claude-in-session"
+ },
+ "site.desk.discordLink": {
+  "en": "efcea7fc25e2",
+  "tr": "380aa47934ab",
+  "by": "claude-in-session"
+ },
+ "site.desk.discordLinked": {
+  "en": "83f371807217",
+  "tr": "5120e0b8671c",
+  "by": "claude-in-session"
+ },
+ "site.desk.giftDone": {
+  "en": "953ea5d5a8d7",
+  "tr": "e30c8ee5583d",
   "by": "claude-in-session"
  },
  "site.desk.hours": {
@@ -44244,9 +44814,59 @@
   "tr": "957b997f28c7",
   "by": "claude-in-session"
  },
+ "site.desk.muted": {
+  "en": "8484e6b4fc2a",
+  "tr": "1418d465eb1d",
+  "by": "claude-in-session"
+ },
  "site.desk.name": {
   "en": "709a23220f2c",
   "tr": "32dae7e1dc4d",
+  "by": "claude-in-session"
+ },
+ "site.desk.pageHide": {
+  "en": "34d8b60fe253",
+  "tr": "44f4c691c5e2",
+  "by": "claude-in-session"
+ },
+ "site.desk.pageOpen": {
+  "en": "a5f1f8bf41cb",
+  "tr": "3cddb0250827",
+  "by": "claude-in-session"
+ },
+ "site.desk.pageShow": {
+  "en": "b1fb164d1272",
+  "tr": "3d86daa9cc45",
+  "by": "claude-in-session"
+ },
+ "site.desk.pagesNone": {
+  "en": "294bb08ce9e1",
+  "tr": "e63ce5a34f0a",
+  "by": "claude-in-session"
+ },
+ "site.desk.passkeyNever": {
+  "en": "962b7bbdde4f",
+  "tr": "a2c5ad9b0889",
+  "by": "claude-in-session"
+ },
+ "site.desk.passkeyNone": {
+  "en": "6dc4fe0fffdf",
+  "tr": "e3acf47d32fe",
+  "by": "claude-in-session"
+ },
+ "site.desk.passkeyRemove": {
+  "en": "e963907dac5c",
+  "tr": "6bd76c9c4db9",
+  "by": "claude-in-session"
+ },
+ "site.desk.passkeyUnnamed": {
+  "en": "e35828da748d",
+  "tr": "501941b31047",
+  "by": "claude-in-session"
+ },
+ "site.desk.passkeyUsed": {
+  "en": "c05491d60c46",
+  "tr": "66c9d924f714",
   "by": "claude-in-session"
  },
  "site.desk.patreon": {
@@ -44262,6 +44882,16 @@
  "site.desk.playing": {
   "en": "885700fa9854",
   "tr": "9887f3a4fa7b",
+  "by": "claude-in-session"
+ },
+ "site.desk.reason": {
+  "en": "f147508d2864",
+  "tr": "a78d51204049",
+  "by": "claude-in-session"
+ },
+ "site.desk.removeSure": {
+  "en": "d08c58329e83",
+  "tr": "85f3db8962c6",
   "by": "claude-in-session"
  },
  "site.desk.saveDelete": {
@@ -44282,6 +44912,16 @@
  "site.desk.since": {
   "en": "a844fcf834e7",
   "tr": "a5c614361b01",
+  "by": "claude-in-session"
+ },
+ "site.desk.standingGood": {
+  "en": "9c3598ee4d67",
+  "tr": "86df49a0f2da",
+  "by": "claude-in-session"
+ },
+ "site.desk.storeNone": {
+  "en": "ab24a4028008",
+  "tr": "a20f0489aaba",
   "by": "claude-in-session"
  },
  "site.desk.unlink": {
@@ -45239,6 +45879,66 @@
   "tr": "953e30ad5ddd",
   "by": "claude-in-session"
  },
+ "site.halls.arena": {
+  "en": "f718846620df",
+  "tr": "0a356992585c",
+  "by": "claude-in-session"
+ },
+ "site.halls.desc": {
+  "en": "ecce64efce3c",
+  "tr": "ef8d04ea9b1b",
+  "by": "claude-in-session"
+ },
+ "site.halls.gambit": {
+  "en": "0a39bd57d669",
+  "tr": "0a39bd57d669",
+  "by": "claude-in-session"
+ },
+ "site.halls.hand": {
+  "en": "bf584a4ab6ff",
+  "tr": "bf584a4ab6ff",
+  "by": "claude-in-session"
+ },
+ "site.halls.head": {
+  "en": "4b82f9fbfbcd",
+  "tr": "3d9aefeaba60",
+  "by": "claude-in-session"
+ },
+ "site.halls.lede": {
+  "en": "a819141aaeb7",
+  "tr": "928ba39e65d7",
+  "by": "claude-in-session"
+ },
+ "site.halls.nameless": {
+  "en": "d4c203039ba0",
+  "tr": "eb146858074b",
+  "by": "claude-in-session"
+ },
+ "site.halls.noScript": {
+  "en": "83a2fe6a71e4",
+  "tr": "6da512f8e846",
+  "by": "claude-in-session"
+ },
+ "site.halls.none": {
+  "en": "d05087ec3810",
+  "tr": "5e3b443bb4c2",
+  "by": "claude-in-session"
+ },
+ "site.halls.season": {
+  "en": "a96e490d6360",
+  "tr": "b7357fb53bd7",
+  "by": "claude-in-session"
+ },
+ "site.halls.title": {
+  "en": "482eb97f6111",
+  "tr": "3c3b8e2cfbbe",
+  "by": "claude-in-session"
+ },
+ "site.halls.unread": {
+  "en": "05848be61cd5",
+  "tr": "f40736caee07",
+  "by": "claude-in-session"
+ },
  "site.home.app": {
   "en": "f35342163459",
   "tr": "a60bf66aea10",
@@ -45489,6 +46189,16 @@
   "tr": "6274d9a09e1c",
   "by": "claude-in-session"
  },
+ "site.push.appealAnswered": {
+  "en": "601c2217b423",
+  "tr": "5ac805597132",
+  "by": "claude-in-session"
+ },
+ "site.push.title": {
+  "en": "2c59b884ccf1",
+  "tr": "2c59b884ccf1",
+  "by": "claude-in-session"
+ },
  "site.shell.brand": {
   "en": "2c59b884ccf1",
   "tr": "2c59b884ccf1",
@@ -45567,6 +46277,11 @@
  "site.shell.navGuide": {
   "en": "bf073fae640d",
   "tr": "bf073fae640d",
+  "by": "claude-in-session"
+ },
+ "site.shell.navHalls": {
+  "en": "4b82f9fbfbcd",
+  "tr": "3d9aefeaba60",
   "by": "claude-in-session"
  },
  "site.shell.navLabel": {

@@ -79,7 +79,7 @@ test('SITE-BEYOND the halls draw each season\'s champion by name, and say so whe
   const answer = await (await stood.fetch(`${BASE}${SITE_HALLS_PATH}`)).json();
   assert.equal(showHalls(doc, { ok: true, data: answer }), 2);
   const wins = doc.getElementById('halls').children;
-  assert.deepEqual(wins.map((win) => win.querySelector('h2').textContent), ['The Arena', 'Iliac Hand', "The King's Gambit", 'The Elite Gates']);
+  assert.deepEqual(wins.map((win) => win.querySelector('h2').textContent), ['The Arena', 'Iliac Hand', "The King's Gambit", 'The Elite Breach']);
   assert.equal(wins[0].querySelector('.name').textContent, 'Champion');
   assert.equal(wins[0].querySelector('.place').textContent, 'Season 3');
   assert.equal(wins[3].querySelector('.place').textContent, 'Season 2, solo');

@@ -7,7 +7,7 @@ turns it on.
 ## How it works
 
 **The halls** (`server-account/src/siteHalls.js` `siteHalls`, `halls/index.html`). Each season's champion of the
-Arena, of Iliac Hand and of the King's Gambit, and the Elite Gates' champions by bracket. The game names these
+Arena, of Iliac Hand and of the King's Gambit, and the Elite Breach's champions by bracket. The game names these
 players in its titles. The read is kept in the isolate, so a busy page costs the database one read a window.
 
 **A character's page** (`publicCharacter`, `character/index.html`). It exists only where the character's owner
