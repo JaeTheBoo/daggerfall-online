@@ -111,7 +111,14 @@ export function questOver(quest) {
   const o = typeof quest.ql?.outcome === 'string' && QUEST_OUTCOME_RE.test(quest.ql.outcome) ? { o: quest.ql.outcome } : {};
   void Promise.resolve()
     .then(() => h.session.quest({ k: 'end', s: quest.questName, ok: quest.questSuccess ? 1 : 0, ...o }))
+    .then((r) => endHeard?.(r))
     .catch(() => null);
+}
+/** Who hears the home's answer to a quest's end (guildHeld.js: an initiation's memberships). @type {((r: any) => void) | null} */
+let endHeard = null;
+/** @param {unknown} fn */
+export function setQuestEndHeard(fn) {
+  endHeard = typeof fn === 'function' ? /** @type {any} */ (fn) : null;
 }
 
 /**

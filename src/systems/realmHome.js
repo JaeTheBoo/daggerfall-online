@@ -19,6 +19,7 @@ import { groupsHeard } from '../net/realm/heldGroups.js';
 import { installGuildJoinAsk } from './guildHeld.js';
 import { changeValid, TOLD_MAX } from '../net/realm/homeChange.js';
 import { readTheftAnswer } from '../net/realm/theftLaw.js';
+import { readPocketAnswer } from '../net/realm/pocketLaw.js';
 import {
   realmDie, realmRaise, realmWedHalf, REALM_LOST, REALM_ID_SHAPE, REALM_HELD_FIELD, LEDGER_KEY_RE,
   REALM_UNSENT_GRACE_MS, REALM_UNSENT_PACK_OVER, REALM_IDLE_CHECKPOINT_MS,
@@ -1038,6 +1039,14 @@ export function createHomeSession({
       link.send({ t: 'steal', q, k, ps });
       const f = await waitFor((r) => r.t === 'stole' && r.q === q, HOME_ANSWER_MS, true);
       return readTheftAnswer(f) ?? { ok: false, why: lost || !link ? 'offline' : 'timeout' };
+    },
+    /** A pocket for the home to roll (net/realm/pocketLaw.js): `m` the page's mark, `lv` a foe's level. */
+    async pocket(/** @type {string} */ m, /** @type {number | undefined} */ lv) {
+      if (lost || !link) return { ok: false, why: 'offline' };
+      const q = ++gainN;
+      link.send({ t: 'pocket', q, m, ...(lv !== undefined ? { lv } : {}) });
+      const f = await waitFor((r) => r.t === 'pocketed' && r.q === q, HOME_ANSWER_MS, true);
+      return readPocketAnswer(f) ?? { ok: false, why: lost || !link ? 'offline' : 'timeout' };
     },
     get lost() { return lost; },
     get waiting() { return !!pending; },

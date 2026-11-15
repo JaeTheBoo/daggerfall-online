@@ -6,6 +6,8 @@ import { JUDGE_KEY_HEADER, JUDGE_PATH, JUDGE_WAIT_MS } from '../../src/net/realm
 import { heldOf, newHeld } from '../../src/net/realm/heldClock.js';
 import { QUEST_ROLL_KIND, questBookOf, questBookSeeded, questsAdopted, questPieceProved, guildRankHeld, questTakeByScript, questRegardGiven } from '../../src/net/realm/questBook.js';
 import { questKeyParts, questStepsDone, questKilled, QUEST_FOES_MAX } from '../../src/net/realm/questBook.js';
+import { questStepsAllDone, GUILD_INITIATIONS } from '../../src/net/realm/questBook.js';
+import { groupHeld } from '../../src/net/realm/heldGroups.js';
 import { printOf, stacks, stackKeyOf, countOf } from '../../src/net/realm/pieceBook.js';
 import { judgeOn, askJudge } from './homeActs.js';
 import { STANDING_KIND } from '../../src/net/realm/actKinds.js';
@@ -51,9 +53,9 @@ export function questAskOf(m, book, save, level) {
 
 /**
  * The judge's mint for `ask`: `{ gold, items }` by symbol, the kinds of foe the script names (`foes`) and each reward's
- * steps (`steps`, questSteps.js), or null
+ * steps (`steps`, questSteps.js), and the questor faction the take keeps (`qf`), or null
  * when it cannot be reached, holds no such script or did not answer well. @param {any} env @param {Record<string, unknown>} ask
- * @returns {Promise<{ gold: Record<string, number>, items: Record<string, any>, foes: number[], steps: unknown } | null>}
+ * @returns {Promise<{ gold: Record<string, number>, items: Record<string, any>, foes: number[], steps: unknown, qf: number } | null>}
  */
 export async function askQuestRoll(env, ask) {
   if (!judgeOn(env)) return null;
@@ -72,7 +74,9 @@ export async function askQuestRoll(env, ask) {
     const out = await res.json().catch(() => null);
     if (out?.ok !== true || !record(out.gold) || !record(out.items)) return null;
     const foes = (Array.isArray(out.foes) ? out.foes : []).filter((t) => Number.isSafeInteger(t) && t >= 0).slice(0, QUEST_FOES_MAX);
-    return { gold: out.gold, items: out.items, foes, steps: out.steps ?? null };
+    // the questor faction the judge let the take keep, none where it named none (game-server/src/questorFaction.js)
+    const qf = Number.isSafeInteger(out.qf) && out.qf >= 0 ? out.qf : 0;
+    return { gold: out.gold, items: out.items, foes, steps: out.steps ?? null, qf };
   } catch {
     return null;
   }
@@ -129,19 +133,31 @@ export async function questStanding(env, id, text, a) {
   const r = await askJudge(env, id, STANDING_KIND, a, text);
   const save = r.ok ? JSON.parse(text) : null;
   if (!save || !r.set?.factionRep) return null;
-  return JSON.stringify(withServerSet(save, { factionRep: heldRepsOver(save.factionRep, r.set.factionRep) }));
+  // an initiation's join answers the memberships beside the regard (guildActs.js initiationJoined)
+  const joined = r.set.guildMemberships ? { guildMemberships: r.set.guildMemberships } : {};
+  return JSON.stringify(withServerSet(save, { factionRep: heldRepsOver(save.factionRep, r.set.factionRep), ...joined }));
 }
 
 /**
  * The judge's ask for what a quest's end gives where the server holds the guilds, or null for none: a success's regard
- * to its take's questor, and the ending its questline's sheet names. A script the home took no part in gives nothing.
- * @param {QuestBook | null} book @param {any} m the page's end
+ * to its take's questor, the ending its questline's sheet names, and for a guild's initiation (`j`) the join, once
+ * the server holds the steps of every reward it gives with the character seated in `rooms` (or the home only watches,
+ * `log`). A script the home took no part in gives nothing.
+ * @param {QuestBook | null} book @param {any} m the page's end @param {{ rooms?: readonly string[], log?: boolean }} [at]
  */
-export function questEndAsk(book, m) {
+export function questEndAsk(book, m, { rooms = [], log = false } = {}) {
   const take = questTakeByScript(book, m.s);
   const q = m.ok === 1 && take?.f ? { q: take.f } : {};
   const o = take && typeof m.o === 'string' ? { s: m.s, o: m.o } : {};
-  return q.q || o.o ? { ...q, ...o } : null;
+  const j = m.ok === 1 && take && GUILD_INITIATIONS.includes(take.s) && (log || questStepsAllDone(take, rooms)) ? { j: take.s } : {};
+  return q.q || o.o || j.j ? { ...q, ...o, ...j } : null;
+}
+
+/** What a won initiation's end tells its page where the server holds the guilds: the memberships of the home's save
+ *  `text`, joined or not, so the page's own join is the home's. @param {any} take @param {any} m @param {string} text */
+export function questJoinTold(take, m, text) {
+  const save = groupHeld('guilds') && m.ok === 1 && GUILD_INITIATIONS.includes(take?.s) ? JSON.parse(text) : null;
+  return save?.guildMemberships ? { set: { guildMemberships: save.guildMemberships } } : {};
 }
 
 /**

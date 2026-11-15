@@ -44,6 +44,7 @@ import { hudScale } from '../ui/hud/hud.js';
 import { hudRenderEnabled } from '../ui/hud/hudShortcuts.js';   // AUDIT 64 F37: DaggerfallHUD's Draw override covers popupText too
 import { setMidScreenText, midScreenText } from '../ui/midScreenText.js';   // AUDIT 64 F34: the HUD's OTHER text surface, and its notebook tail
 import { deedServed, askPocket, tellDeed } from '../systems/deedDoor.js';
+import { pocketHeld, askHomePocket } from '../systems/pocketHome.js';
 import { deedMarkOf } from '../net/gsDeedLaw.js';
 import { overlayAction, actionsOf, isTextEntryTarget, isDomControlTarget, isDomFocusWalk } from '../ui/input.js';   // AUDIT 58: the mode keys read the registry, not e.code; CG2: a DOM field's key is the field's
 import { makeWindowStack, pauseWhileOpen, hidesHud } from '../ui/windowStack.js';   // ROAD-B B1: UserInterfaceManager's stack, under this host's one slot; ROAD-tail: and its PAUSE
@@ -833,6 +834,11 @@ export function createTownTalk({ renderer, canvas, fetchBytes, playerEntity, reg
       // page shows its roll, and shows nothing when no roll comes
       if (deedServed()) {
         void askPocket({ person: target.person }).then((told) => told && pocketShown(target, told));
+        return;
+      }
+      // where the server counts Pickpocket and the game server does not run the street, the home rolls it (pocketHome.js)
+      if (pocketHeld()) {
+        void askHomePocket({ person: target.person }).then((told) => told && pocketShown(target, told));
         return;
       }
       pocketShown(target, null);

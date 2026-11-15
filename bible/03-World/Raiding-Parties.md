@@ -29,6 +29,8 @@ board, the held map and in the streets of towns across Tamriel.
   is held (`raidHeld`): more reputation, and more in its thanks. A raid that runs out its two hours withdraws.
   Under `guilds:server` the guilds' and the orders' share is the server's: the town's cell tells the home of each
   earner on the town's pixel (`server/src/raidRegard.js`), and the judge gives it on the home's save, once a raid.
+  The home keeps the raids it gave on its held clock (`rd`), so a restart gives none again. A home that did not keep
+  the tell stays owed on the cleansed ledger (`ho`) and is told again at the cell's next word on that raid.
 - **Online** (`src/world/raidShared.js`). One runner a town by the claim law (`raidRunnerOf`). The relay keeps each
   raid's ledger in the town's cell (`raid:<key>`), counts deaths, holds the cleanse and the participants even if
   everyone leaves, and signs a receipt.

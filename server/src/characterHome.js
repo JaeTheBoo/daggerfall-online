@@ -52,7 +52,7 @@ import {
 } from '../../src/net/realm/homeChange.js';
 import { VAULT_FALL_PATH, fallTotalsOf } from '../../server-account/src/fallSnap.js';
 import { seatRoomOk, cellSeatOk, seatFor, journeySeat, SEAT_ROOMS_MAX, SEAT_CELLS_MAX } from './homeSeats.js';
-import { raidRegionOfKey, RAIDS_KEPT } from './raidRegard.js';
+import { raidRegionOfKey, raidsGiven, clockRaided } from './raidRegard.js';
 import { rollTell } from './homeRoll.js';
 import { askJudge, actFrameOk, ActGate, judgeOn, actArgs } from './homeActs.js';
 import { enchantShareOf } from './homeEnchant.js';
@@ -68,6 +68,7 @@ import { mendCaused, ringMended, ringWorn } from '../../src/net/realm/mendLaw.js
 import { craftOnSave, craftBooked } from './homeCrafts.js';
 import { questBookHeld, clockQuested, questsReady, questAskOf, askQuestRoll, questPrints, questArrivals, questKillsSeen } from './homeQuests.js';
 import { questStanding, questEndAsk, questLineAsk } from './homeQuests.js';
+import { questJoinTold } from './homeQuests.js';
 import { questGoldDue } from './homeQuestGold.js';
 import { questPiecesKeptIn } from './homeQuestPieces.js';
 import { giftsStamped } from './homeGifts.js';
@@ -89,6 +90,7 @@ import { killRenownOf } from '../../src/net/realm/killRenown.js';
 import { holdGroups, groupHeld, groupsSaid } from '../../src/net/realm/heldGroups.js';
 import { heldGroupsOf } from '../../src/net/realm/ownedFields.js';
 import { theftJudged, pickpocketHeld, theftUses, stolenKept, stolenArrivals, picksUnjudged } from './homeTheft.js';
+import { pocketAsked } from './homePocket.js';
 import { lawOf, lawKind, lawCaught, lawEventsKept, lawSeated, lawJourneyed, lawKept, lawDrifted } from './homeLaw.js';
 import { standingDrifted } from '../../src/net/realm/standingReps.js';
 import { lawNow } from './homeLaw.js';
@@ -591,8 +593,6 @@ export class Character {
     this.stolen = [];
     /** @type {Map<string, string>} the arrivals answered `wait` after their proof held, by ask, each with its print (homeProofs.js) */
     this.proofWaits = new Map();
-    /** @type {string[]} the raids whose cleanse the relay told and the judge gave, newest last (raidRegard.js) */
-    this.raided = [];
     /** Whether this home has logged a rise of wear yet: each is counted, the first is said. */
     this.wearSaid = false;
     /** @type {{ text: string | null, firm: string | null, mps: { foot: number, ride: number, jump?: number } | null, at: number, busy: boolean, wanted: number, firmAt: number, again?: boolean }} the character's own top speeds, the save and the sky they were read off, the last ask of the judge, the last time a room wanted them and the last read of the sky */
@@ -1599,6 +1599,7 @@ export class Character {
     if (m.t === 'lost') return lostAsked(this, ws, m, claimModeNow(this.env));
     if (m.t === 'roll') return this._roll(ws, m);
     if (m.t === 'steal') return this._steal(ws, m);
+    if (m.t === 'pocket') return pocketAsked(this, ws, m);
     // behind a hello, which writes back the attachment it read before its checkout
     if (m.t === 'own') return this._serial(async () => this._ownAsked(ws, m));
     return this._serial(async () => {
@@ -2987,14 +2988,14 @@ export class Character {
         // a quest whose steps the server holds
         const take = (book.t ?? []).find((t) => t.s === m.s) ?? null;
         const played = questStepsDone(take, '*', h.owned.rooms ?? []) || mode === 'log';
-        const ask = groupHeld('guilds') && played ? questEndAsk(book, m) : null;
+        const ask = groupHeld('guilds') && played ? questEndAsk(book, m, { rooms: h.owned.rooms ?? [], log: mode === 'log' }) : null;
         const stood = ask ? await questStanding(this.env, h.id, h.save, ask) : null;
         if (this.held !== h) return;
         if (stood) h.save = stood;
         // a won quest's Renown, the server's where it holds every skill (homeSkills.js renownQuest)
         if (m.ok === 1) renownQuest((path, body) => vaultAsk(this.env, path, body), h, take, this._fieldsOf(h).level);
         await kept(questEnded(book, m.s));
-        return this._tellOne(ws, { t: 'quested', q, ok: true, n: book.n });
+        return this._tellOne(ws, { t: 'quested', q, ok: true, n: book.n, ...questJoinTold(take, m, h.save) });
       }
       if (m.k === 'rep') {
         // where the page holds the guilds its own regard stands; where the server does, the judge gives the line's
@@ -3025,7 +3026,7 @@ export class Character {
       if (this.held !== h) return;
       if (!minted) return no('judge', { n: book.n });
       const seconds = (heldOf(h.heldClock) ?? newHeld()).seconds;
-      const next = questTaken(book, { s: m.s, n: m.n, at: seconds, gold: minted.gold, prints: questPrints(minted.items), f: m.f, foes: minted.foes, steps: minted.steps, room: seatFor(h.owned.rooms ?? [], 'building') ?? seatFor(h.owned.rooms ?? [], 'any') });
+      const next = questTaken(book, { s: m.s, n: m.n, at: seconds, gold: minted.gold, prints: questPrints(minted.items), f: minted.qf, foes: minted.foes, steps: minted.steps, room: seatFor(h.owned.rooms ?? [], 'building') ?? seatFor(h.owned.rooms ?? [], 'any') });
       await kept(next);
       console.log(`quests: ${h.id} ${mode} took ${m.s} on roll ${m.n}: gold ${JSON.stringify(minted.gold)}, pieces ${Object.keys(minted.items).length}`);
       this._tellOne(ws, { t: 'quested', q, ok: true, n: next.n, gold: minted.gold, items: minted.items });
@@ -3083,12 +3084,12 @@ export class Character {
       const h = this.held;
       if (!h || h.lent || h.dead || h.going || typeof h.save !== 'string') return { ok: false, why: 'held' };
       if (!groupHeld('guilds')) return { ok: true, page: true };
-      if (this.raided.includes(key)) return { ok: true, again: true };
+      if (raidsGiven(h).includes(key)) return { ok: true, again: true };
       const stood = await questStanding(this.env, h.id, h.save, { rd: raidRegionOfKey(key) });
       if (this.held !== h) return { ok: false, why: 'held' };
       if (!stood) return { ok: false, why: 'regard' };
       h.save = stood;
-      this.raided = [...this.raided, key].slice(-RAIDS_KEPT);
+      h.heldClock = clockRaided(h.heldClock, key);
       h.dirty = true;
       h.due ??= Date.now() + HOME_FLUSH_LATER_MS;
       await this._keepLight();

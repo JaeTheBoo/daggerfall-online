@@ -122,6 +122,13 @@ rooms' loot does, and the page adds none. Where the server counts every skill, t
 nothing under claims `on` (`picksUnjudged`). A person is tried once. A held class foe's purse
 is the server's whole: the foe, its reach and its level.
 
+**A pocket the home rolls.** Under `skills:server` the page rolls no pocket of its own. Where the game server rolls
+none (its socket not open, a room it does not run, a foe it does not hold), the page sends the home a `pocket` frame:
+its mark for the person or the foe, and a foe's level (`src/net/realm/pocketLaw.js`, `server/src/homePocket.js`). The
+home tallies Pickpocket, rolls on the save's Pickpocket and level as `PlayerActivate.Pickpocket` does, and pays the
+coin into the copy. A person's failed pocket is Pickpocketing where the home holds the law. A mark is tried once
+while the home holds the character. The page shows the answer, and nothing when none comes (`src/systems/pocketHome.js`).
+
 A question's tone counts Etiquette or Streetwise once a tone
 a conversation, a Not Guilty plea once a court, and a front door's lock Lockpicking once a door, with its snapped
 picks. A door must be one the game's files hold in that street (`game-server/src/frontDoors.js`). The person, the
@@ -1828,6 +1835,19 @@ of the world's calendar gives a regard below zero a point back, and each 112 day
 **Regard with no server cause yet.** Under `standing:server` these count nothing: a crime's People half and the
 court's return of it, a town held in a raid (RAID5's People bonus), piracy's crown regard at sea, and a Bloodline
 heir's share of the parent's standing. A failed quest costs no regard online, as under the guilds.
+
+**The two guilds of invitation.** The Thieves Guild and the Dark Brotherhood have no Join at a hall, and the page asks
+none. Their initiation quest's success is the door, as in Daggerfall. At that quest's end the home asks the judge to
+join (`j` in a `standing` ask) only where its quest book holds the take and the steps of every reward the quest gives
+(`questStepsAllDone`). The judge joins at rank 0 on the save's own date and keeps a member's rank. The end's answer
+tells the page the home's memberships. A temple's or an order's hall is read through its variant
+(`resolveVariantGuild`), so all eight temples and ten orders join and are reviewed.
+
+**A quest's questor.** A take keeps the questor faction the game would hand the script to
+(`game-server/src/questorFaction.js`). A script on a guild's quest list goes only to a questor of that guild group, one
+on a social list to one of that social group. Any other script, a prince's summoning among them, keeps a questor
+only where its success raises none of the twenty-two; no coven's does. A faction that does not fit is kept as none, and that quest's success gives
+no regard.
 
 **The Roll held.** The account service's Roll keeps the same twenty-two. Under `guilds:server` the home's save is the
 word, because the home holds the character: the judge reads it for a join or a review, and the page is told it. Each
