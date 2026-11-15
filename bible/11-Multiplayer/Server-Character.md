@@ -709,7 +709,7 @@ ahead.
 | `gemUnset`, `gemExtract` | `u`; `x` |
 | `salvage` | `u`, the pieces by their ids, 1 to 16 |
 | `fletch` | `t`, the wood's template; `w`, its list: `i` the pack, `w` the cart, `b` the Materials Bag |
-| `enchant` | `u`, the piece, or `k`, a stack's key; `e`, the picks, each `[effect, setting, list]`; `nm`, a new name; `d`, the rank's share off; `m`, the page's classic minute |
+| `enchant` | `u`, the piece, or `k`, a stack's key; `e`, the picks, each `[effect, setting, list]`; `nm`, a new name. The home writes `d`, the rank's share off, and `m`, the classic minute |
 | `potionMix` | `c`, the cauldron's units, each `[template, group]`, 1 to 8 |
 | `cook` | `t`, `g` and `s`, the raw food's template, group and stage; `w`, `i` or `b` |
 | `imprint` | `u`, the Rare; `x`, the found Legendary whose power it takes |
@@ -724,9 +724,16 @@ carries `pc` as laid, and the page lays the same answer. So the next frame and c
 
 **The enchant** takes the window's picks again as its pickers take them (`enchantPicked`). Each must be offered by its
 list's picker over the piece's kept rows and the picks before it, and a bound soul brings its forced rows from a gem
-the pack holds. The price and the piece's room are the window's (`enchantDecision`). The rank's share off is the
-page's word, held to the ladder's values (10, 15, 20 and 25), since the home holds no professions. The page takes the
-piece off the paperdoll, as DFU's enchant does.
+the pack holds. The price and the piece's room are the window's (`enchantDecision`). The page takes the piece off the
+paperdoll, as DFU's enchant does.
+
+**The enchant's share and minute** are the home's (`server/src/homeEnchant.js`). At each enchant the home asks the
+account service for the share its Enchanting track gives (`VAULT_ENCHANT_PATH`,
+`server-account/src/enchantServed.js`): 10 at Journeyman, 20 at Master, 5 more as an Efficient. The ask carries the
+home's lease and epoch, so it names only the character the home holds. The share is none while the professions are shut
+for the account. The page's `d` is dropped. If the service does not answer, the enchant answers `again` and nothing is
+taken. The page still shows its own price, and the home's price is the one paid. The minute the rows are laid at is
+the save's classic minutes, never the page's `m`.
 
 **The imprint** asks which Legendaries are found of the codex in the save the home sent
 (`game-server/src/craftHeld.js` `craftHeld`, `src/systems/loot/lootImprint.js` `codexFoundIn`). A codex the page puts
@@ -1781,6 +1788,8 @@ default and the court's confiscation of stolen goods still move only on the page
   relay tells a home. `src/net/realm/homeChange.js` - gold as coin and paper (`countGold`, `placeChange`).
 - `test/server/charhome_changes.test.js` - the home's gold changes, money acts by id and the seat check.
 - `test/server/homecrafts.test.js` - the crafts as acts under `claims` `on`: each honest craft kept, each cheat refused, and the windows asking the realm.
+  `server/src/homeEnchant.js` and `server-account/src/enchantServed.js` - an enchant's share and minute, the home's.
+  `test/server/homeenchantshare.test.js` - each rank's share paid, a forged share or minute not read, the service away.
   `test/systems/bankacts.test.js` - each bank kind through the judge with no `location`, the cap, the due date, the
   garnish and the call-in. Mutants: `tools/mutants/homechanges.json`, `tools/mutants/bankacts.json`.
 - `src/systems/serviceActs.js` - the summoning's, the donation's and the room's rules. `src/net/realm/rewardBook.js` -

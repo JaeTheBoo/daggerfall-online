@@ -30,6 +30,8 @@ import { vaultRenown } from './renownServed.js';
 import { vaultRoll } from './rollServed.js';
 import { vaultLost } from './lostSpoils.js';
 import { VAULT_LOST_PATH } from '../../src/net/realm/vaultWire.js';
+import { VAULT_ENCHANT_PATH } from '../../src/net/realm/vaultWire.js';
+import { vaultEnchant } from './enchantServed.js';
 import {
   joinRealm,
   realmSaveTextOf,
@@ -121,6 +123,11 @@ export async function vaultDoor(ctx, env, path, request, read) {
   // and the guilds' regard its commits hold while the home holds the standing (rollServed.js)
   if (path === VAULT_ROLL_PATH) {
     const k = await vaultRoll(ctx, env, body);
+    return 'error' in k ? refuse(/** @type {any} */ (k.error)) : { status: 200, body: k };
+  }
+  // and the guild share an enchant at that home is priced with (enchantServed.js)
+  if (path === VAULT_ENCHANT_PATH) {
+    const k = await vaultEnchant(ctx, env, body);
     return 'error' in k ? refuse(/** @type {any} */ (k.error)) : { status: 200, body: k };
   }
   const r =

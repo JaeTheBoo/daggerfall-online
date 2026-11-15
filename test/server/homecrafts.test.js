@@ -35,6 +35,7 @@ import { mintGem } from '../../src/systems/gems.js';
 import { setActHome } from '../../src/systems/realmActs.js';
 import { craftPresses, craftServed } from '../../src/systems/item/craftAsk.js';
 import { setCraftDoor, craftDoorPresses } from '../../src/systems/item/craftDoor.js';
+import { xpForRank } from '../../src/net/professionLaw.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
@@ -362,10 +363,12 @@ test("enchant: the Item Maker's picks taken again at the home, the price and the
     assert.ok(held.goldPieces < 10_000, 'the gold spent at the home');
   });
   assert.ok(did.own.c < 0);
-  // the rank's share off: a fifth less gold for a Master
+  // the rank's share off: a fifth less gold for a Master, whose Enchanting the account service holds
   const Y = await homeIn([structuredClone(blade)]);
   const full = 10_000 - (await Y.ask('enchant', { u: U(1), e: PICKS }), Y.kept().goldPieces);
   const Z = await homeIn([structuredClone(blade)]);
+  Z.S.env.PROFESSIONS_OPEN = 'on';
+  Z.S.env.DB._raw.prepare('INSERT INTO prof_tracks (player, char_id, profession, xp, updated_at) VALUES (?, ?, ?, ?, 1)').run(Z.a.id, Z.a.character, 'enchanting', xpForRank(100));
   await Z.ask('enchant', { u: U(1), e: PICKS, d: 20 });
   assert.equal(10_000 - Z.kept().goldPieces, Math.ceil((full * 80) / 100));
 });

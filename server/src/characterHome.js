@@ -55,6 +55,7 @@ import { seatRoomOk, cellSeatOk, seatFor, journeySeat, SEAT_ROOMS_MAX, SEAT_CELL
 import { raidRegionOfKey, RAIDS_KEPT } from './raidRegard.js';
 import { rollTell } from './homeRoll.js';
 import { askJudge, actFrameOk, ActGate, judgeOn, actArgs } from './homeActs.js';
+import { enchantShareOf } from './homeEnchant.js';
 import { askStock, stockAsksOf, stockSeatsOf, soldPiece } from './homeStock.js';
 import { roundsLaid } from './homeRounds.js';
 import { roomsLeft, leftSeatsOf, askLeftRooms } from './homeLeftRooms.js';
@@ -2478,6 +2479,9 @@ export class Character {
       const sky = this._fieldsOf(h).classicMinutes;
       await nearAsked(this.env, h, m);
       const rode = await journeyRode(this.env, h, m);
+      // an enchant's guild share is the account service's word on the character's Enchanting; unheard, it asks again
+      const share = m.k === 'enchant' ? await enchantShareOf(this.env, h) : 0;
+      if (share === null) return no('again');
       const a = await actArgs(this.env, h.id, m.k, m.a, {
         ts: held.ts ?? 0,
         owed: held.ro ?? null,
@@ -2488,6 +2492,7 @@ export class Character {
         book: this._fieldsOf(h).rewardBook,
         rode,
         law: lawOf(h),
+        share,
       });
       this.acting = { n, m: mark, at };
       this.actDone = new Promise((resolve) => {

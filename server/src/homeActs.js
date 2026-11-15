@@ -7,6 +7,7 @@ import { GOLD_CHANGE_MOST } from '../../src/net/realm/homeChange.js';
 import { craftKind } from '../../src/net/realm/actKinds.js';
 import { craftAnswerOk } from '../../src/net/realm/craftBook.js';
 import { lawArgs, lawKind, lawAnswerOf } from './homeLaw.js';
+import { enchantArgs } from './homeEnchant.js';
 
 /** Whether the relay can reach a judge: its binding (or address) and its key. @param {any} env */
 export const judgeOn = (env) =>
@@ -116,9 +117,9 @@ const shipNumberNow = () => Date.now() * 1000 + Math.floor(Math.random() * 1000)
  * (`m`) and sky (`c`), a room the held minutes (`h`), a placed act its seat (`at`), a journey the hub's free ride (`rp`).
  * A service's seed counts its kept asks in the save's `rewardBook`, so each paid ask rolls anew.
  * @param {any} env @param {string} id @param {string} k @param {any} a
- * @param {{ ts: number, owed?: number[] | null, mentor?: number, minutes?: number, sky?: number, at?: string | null, book?: any, rode?: boolean }} home
+ * @param {{ ts: number, owed?: number[] | null, mentor?: number, minutes?: number, sky?: number, at?: string | null, book?: any, rode?: boolean, law?: any, share?: number }} home
  */
-export async function actArgs(env, id, k, a, { ts, owed = null, mentor = 0, minutes = 0, sky = 0, at = null, book = null, rode = false, law = null }) {
+export async function actArgs(env, id, k, a, { ts, owed = null, mentor = 0, minutes = 0, sky = 0, at = null, book = null, rode = false, law = null, share = 0 }) {
   const own = { ...(a ?? {}) };
   delete own.at;
   if (typeof at === 'string') own.at = at;
@@ -147,6 +148,8 @@ export async function actArgs(env, id, k, a, { ts, owed = null, mentor = 0, minu
   if (k === 'shipyardBuy') own.u = shipNumberNow();
   // a craft rolls on a seed the home draws for it alone, so no page knows its roll ahead or rolls it again
   if (craftKind(k)) own.r = craftSeed();
+  // an enchant's share and minute are the home's: the account service's Enchanting and the save's sky
+  if (k === 'enchant') enchantArgs(own, share, sky);
   return seededArgs(env, id, k, own, Object.hasOwn(BOOK_SEEDED, k) ? bookCountOf(k, book) : ts);
 }
 
