@@ -10,6 +10,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { gatePublicKeyOf } from '../../tools/gatePublicKey.mjs';
 import { spawnGrantsFromEnv } from '../../game-server/src/spawnGrant.js';
+import { CELL_PACE_LAWS, cellPaceFromEnv } from '../../game-server/src/cellPace.js';
 import { betaAccountToml, betaRelayToml, betaDevelopersOf, BETA_DEVELOPERS_MAX, servedRoomsWrong, tideEnv, BETA_GS, TIDE_VARS } from '../../infra/beta/betaConfigs.mjs';
 
 const NAME = '[A-Za-z_][A-Za-z0-9_]*';
@@ -99,6 +100,18 @@ test('beta stack: the placement law is the game server’s alone to read, unset 
   const gs = readFileSync(new URL('../../game-server/src/gameServer.js', import.meta.url), 'utf8');
   assert.ok(gs.includes('places: process.env.GS_PLACE_FILES || null'));
   assert.equal(/process\.env\.GS_PLACES\b/.test(gs), false, 'the law is never read as a folder');
+});
+
+test('beta stack: the cell pace law is the game server’s alone to read, unset unless said and written as dfo only when the caller names journey, log or own', () => {
+  assert.ok(script.split('\n').includes('GS_CELL_PACE=${GS_CELL_PACE:-}'), 'unset unless the caller says');
+  assert.ok(script.split('\n').includes("case \"$GS_CELL_PACE\" in '' | journey | log | own) ;; *) echo \"GS_CELL_PACE is journey, log or own, not $GS_CELL_PACE\"; exit 1 ;; esac"));
+  const write = script.split('\n').filter((l) => l.includes('GS_CELL_PACE') && l.includes('gs.env'));
+  assert.deepEqual(write, [`  sudo -u dfo -H env GS_CELL_PACE="$GS_CELL_PACE" bash -euo pipefail -c 'sed -i "/^GS_CELL_PACE=/d" /srv/dfo/beta/secrets/gs.env; printf "GS_CELL_PACE=%s\\n" "$GS_CELL_PACE" >> /srv/dfo/beta/secrets/gs.env'`]);
+  assert.ok(script.includes(`if [ -n "$GS_CELL_PACE" ]; then\n${write[0]}\nfi`), 'only when named');
+  // the script names the game server's own laws, and the default stays journey
+  assert.deepEqual([...CELL_PACE_LAWS], ['journey', 'log', 'own']);
+  assert.deepEqual([cellPaceFromEnv(undefined), cellPaceFromEnv(''), cellPaceFromEnv('own')], ['journey', 'journey', 'own']);
+  assert.throws(() => cellPaceFromEnv('fast'), /GS_CELL_PACE must be one of journey, log, own/);
 });
 
 test("beta stack: the judge's key is minted into the relay's file where it has none, copied to the game server's on every run and never printed; the relay asks the judge at the port the game server listens on", () => {
