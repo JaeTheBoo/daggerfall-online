@@ -59,10 +59,10 @@ test('law:server: a theft the stock caught is a Theft kept with the shop it was 
   const A = await homeIn('skills:server,law:server');
   const piece = await shelfPiece(A);
   assert.ok(piece, 'an armorer\'s shelf holds a single piece');
-  assert.deepEqual([(await steal(A, 2, piece, 0.99)).caught, lawOf(A.home.held)], [false, null], 'unseen, no crime');
+  assert.deepEqual([(await steal(A, 2, piece, 0.99)).caught, lawOf(A.home.held)?.c], [false, undefined], 'unseen, no crime');
   const seen = await steal(A, 3, (await shelfPiece(A)) ?? piece, 0);
   assert.equal(seen.caught, true, JSON.stringify(seen));
-  assert.deepEqual(lawOf(A.home.held), { c: CRIMES.Theft, s: SHOP });
+  assert.deepEqual([lawOf(A.home.held)?.c, lawOf(A.home.held)?.s], [CRIMES.Theft, SHOP]);
 });
 
 test('where the page holds the legal standing a caught theft keeps nothing on the home (the setting\'s default)', async (t) => {

@@ -6,12 +6,15 @@
 // down out of the place it was done in. The court's words in an act are the home's alone: the page's are dropped.
 import { groupHeld } from '../../src/net/realm/heldGroups.js';
 import { heldOf, newHeld, heldJourneyed } from '../../src/net/realm/heldClock.js';
-import { lawBookOf, lawCrimeSeen, lawSeatLeaves, lawCleared, lawTrialOpen, lawTrialOf, lawCrimeOk } from '../../src/net/realm/lawBook.js';
+import { lawBookOf, lawCrimeSeen, lawSeatLeaves, lawCleared, lawTrialOpen, lawTrialOf, lawCrimeOk, LAW_MAPS, lawDrift } from '../../src/net/realm/lawBook.js';
+import { sharedClassicMinutes } from '../../src/net/wire.js';
 import { CRIMES } from '../../src/systems/crimes.js';
 import { seatFor } from './homeSeats.js';
 
-/** The court's acts. */
-export const LAW_KINDS = Object.freeze(['arrest', 'plea']);
+/** The law's acts: the court's, and the fine, the penance and the pardon (systems/lawActs.js). */
+export const LAW_KINDS = Object.freeze(['arrest', 'plea', 'lawFine', 'penance', 'pardon']);
+/** The world's minute now, as the page's shared clock reads it (wire.js). */
+export const lawNow = () => Math.floor(sharedClassicMinutes(Date.now()));
 /** Whether act `k` is the court's. @param {string} k */
 export const lawKind = (k) => LAW_KINDS.includes(k);
 /** Whether the home holds the legal standing now. */
@@ -67,16 +70,19 @@ export function lawJourneyed(h) {
 }
 
 /**
- * The court's words for a court act `k`'s arguments `own` (a copy of the page's), the home's alone: the page's are
- * dropped, and where the home holds the standing it writes `lh`, the crime kept and its seat, the chase's fallen
- * watchman and the trial open. Another act's arguments are its own. Answers the count the act's seed is drawn on. @param {string} k @param {any} own @param {any} book
+ * The law's words for a law act `k`'s arguments `own` (a copy of the page's), the home's alone: the page's are
+ * dropped, and where the home holds the standing it writes `lh`, the world's minute, the book's maps, the crime kept
+ * and its seat, the chase's fallen watchman and the trial open. Another act's arguments are its own. Answers the count the act's seed is drawn on. @param {string} k @param {any} own @param {any} book
  */
 export function lawArgs(k, own, book) {
   if (!lawKind(k)) return 0;
-  for (const key of ['lh', 'c', 'cs', 'w', 't']) delete own[key];
+  for (const key of ['lh', 'c', 'cs', 'w', 't', 'wn', ...LAW_MAPS]) delete own[key];
   if (!lawHeld()) return 0;
   own.lh = 1;
+  own.wn = lawNow();
   const b = lawBookOf(book);
+  // the book's banishments, pardons, penances and warnings, which the rule lays on the save (lawActs.js bookOnSheet)
+  for (const key of LAW_MAPS) if (/** @type {any} */ (b)?.[key]) own[key] = /** @type {any} */ (b)[key];
   if (b?.t) own.t = b.t;
   else if (k === 'arrest' && b?.c) Object.assign(own, { c: b.c, cs: b.s }, b.w ? { w: 1 } : {});
   return k === 'plea' ? (b?.t?.n ?? 0) : (b?.n ?? 0);
@@ -97,15 +103,56 @@ export function lawAnswerOf(out) {
  * as a journey's are put there. Answers the held clock after. @param {any} h @param {string} k @param {any} cr @param {any} tr
  */
 export function lawKept(h, k, cr, tr) {
+  if (k !== 'arrest' && k !== 'plea') return lawStood(h, cr);
   const book = lawOf(h);
   const n = k === 'plea' ? (book?.t?.n ?? 0) : (book?.n ?? 0);
+  // a first offence warned: the crime goes, and the region's warning is kept
+  if (k === 'arrest' && cr?.o === 'warned') return lawSet(h, counted(lawCleared(book), 'wr', cr.rg));
   if (k === 'arrest' && tr && !book?.t) lawSet(h, lawTrialOpen(book, { ...tr, n }));
   const released = k === 'plea' || cr?.o === 'rescued';
   if (!released) return h.heldClock;
-  lawSet(h, { ...lawCleared(book), n: Math.max(book?.n ?? 0, n + 1) });
+  const after = { ...lawCleared(book), n: Math.max(book?.n ?? 0, n + 1) };
+  lawSet(h, cr?.o === 'banished' && Number.isSafeInteger(cr.bu) ? marked(after, 'bn', cr.rg, cr.bu) : after);
   const minutes = Number.isSafeInteger(cr?.m) && cr.m > 0 ? cr.m : 0;
   if (minutes) h.heldClock = heldJourneyed(heldOf(h.heldClock) ?? newHeld(), minutes);
   return h.heldClock;
+}
+
+/** Book `b` with region `rg` of map `key` set to `v`, or taken out when `v` is 0. @param {any} b @param {string} key @param {unknown} rg @param {number} v */
+function marked(b, key, rg, v) {
+  if (!Number.isInteger(rg)) return b;
+  const m = { ...(b?.[key] ?? {}) };
+  if (v > 0) m[String(rg)] = v;
+  else delete m[String(rg)];
+  return { ...b, [key]: m };
+}
+/** Book `b` with region `rg` of map `key` counted once more. @param {any} b @param {string} key @param {unknown} rg */
+const counted = (b, key, rg) => marked(b, key, rg, (b?.[key]?.[String(rg)] ?? 0) + 1);
+
+/** A fine, a penance or a pardon kept: a penance's step and a pardon's step counted, and a pardon's banishment lifted.
+ *  Answers the held clock after. @param {any} h @param {any} cr */
+function lawStood(h, cr) {
+  const book = lawOf(h) ?? {};
+  if (cr?.o === 'penance') return lawSet(h, counted(book, 'pn', cr.rg));
+  if (cr?.o === 'pardoned') return lawSet(h, counted(marked(book, 'bn', cr.rg, 0), 'pd', cr.rg));
+  return h.heldClock;
+}
+
+/**
+ * A fold's save and held clock (`f`) with the drift paid where the home holds the standing: each week of the world's
+ * calendar since the last fold gives a standing below zero a point back, as the page's own clock does across an
+ * absence. The first fold only marks the minute. Answers whether the standing moved. @param {{ save: any, held: any }} f
+ */
+export function lawDrifted(f) {
+  if (!lawHeld() || !f?.held || !f.save || typeof f.save !== 'object') return false;
+  const book = lawBookOf(f.held.lb) ?? {};
+  const now = lawNow();
+  const rep = f.save.legalRep && typeof f.save.legalRep === 'object' ? f.save.legalRep : {};
+  const after = book.dm === undefined ? rep : lawDrift(rep, book.dm, now);
+  f.held = { ...f.held, lb: { ...book, dm: now } };
+  if (after === rep) return false;
+  f.save = { ...f.save, legalRep: after };
+  return true;
 }
 
 /** A theft the stock caught: Theft, at the building the character sits in. @param {any} h @param {boolean} caught */

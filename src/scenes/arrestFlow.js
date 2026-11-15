@@ -44,13 +44,14 @@ import { isTransformedLycanthrope, frightenChance, frightenRoar } from '../syste
 import { guildOfFaction, membershipOf, activeMemberships } from '../systems/guild/guilds.js';   // CR1: the rescue arms' member reads
 import { resolveVariantGuild } from '../systems/guild/guildVariants.js';
 import { advanceOwnMinutes, MINUTES_PER_DAY, ownMinutes, trustedWorldMinutes } from '../systems/worldTick.js';   // LIVED1: a sentence is served on the prisoner's own clock, online too
-import { banish, grantGrace, warningDue, noteWarning, sentenceMends } from '../systems/standing.js';   // REP3: a banishment's term; REP1: the grace an answered law gives; WATCH-KNOWS: a first offence warned
+import { banish, grantGrace, warningDue, noteWarning, sentenceMends, WARNABLE_CRIMES } from '../systems/standing.js';   // REP3: a banishment's term; REP1: the grace an answered law gives; WATCH-KNOWS: a first offence warned
 import { setSyntheticTimeIncrease } from '../systems/effectBroker.js';   // AUDIT 63 F13: DaggerfallCourtWindow_OnEndPrisonTime (EntityEffectBroker.cs:841-842)
 import { fillVitalSigns } from '../systems/statMods.js';
 import { alignSurvival } from '../systems/survival/needs.js';   // AUDIT C&C N3/H2: the prison feeds, waters and rests its prisoner
 import { registerPlayerDamageVeto } from '../characters/playerEntity.js';   // ARREST-SHIELD: the one damage door consults this flow while a trial is up online
 import { SEVERE_PUNISHMENT_EXECUTED } from '../systems/encounters.js';   // F99: the court's own two bits
 import { courtHeld, runHeldCourt, heldStandingBack } from './courtHeld.js';   // the court where the server holds the legal standing
+import { lawAskHeld, heldWarning } from '../systems/lawHeld.js';   // and its warning
 import { PrisonScreenWindow, CourtScreenWindow } from '../ui/prisonScreen.js';   // the serving-time presentation (SwitchToPrisonScreen + UpdatePrisonScreen)   // ROAD-B B5: Setup's courtPanel, the backdrop the trial stands on
 
 /** ReleaseFromPrison (DaggerfallCourtWindow.cs:482-491) opens with
@@ -222,6 +223,9 @@ export function createArrestFlow({
    *  every guard swing that landed WHILE the box was up is simply
    *  never delivered, not queued for later. */
   let awaitingSurrenderAnswer = false;
+  // where the home holds the legal standing: its warning asked (the blows withheld), or answered no for this crime
+  let warnAsking = false;
+  let warnRefused = 0;
   /** DISC28-B: the surrender box while it stands unanswered, so a cleared crime can withdraw it. */
   let surrenderBox = null;
 
@@ -279,6 +283,20 @@ export function createArrestFlow({
     return [`Hold! ${CRIME_NAMES[crime] ?? 'That'} is against the law of ${name}.`, 'This once, you have a warning. The next time, it is the court.'];
   }
 
+  /** The warning the home gives (lawHeld.js): charged as the box would charge, and its words on a yes; on a no the
+   *  watch's box comes at the next blow. */
+  function heldWarn() {
+    const crime = crimeId();
+    chargeOnce();
+    warnAsking = true;
+    heldWarning(playerEntity, region(), {
+      ownNow: ownMinutes,
+      warned: () => { warnAsking = false; setCrimeCommitted(playerEntity, 0); townTalk.showOverlay(new ChoiceWindow({ lines: warningLines(crime, regionName(region())) })); },
+      tried: () => { warnAsking = false; warnRefused = crime; },
+    });
+    return true;
+  }
+
   function onGuardHit(dmg, applyDamage, { guardLevel = null } = {}) {
     if (crimeId() === 0) return false;
     if (inCourt()) return true;
@@ -290,7 +308,9 @@ export function createArrestFlow({
     // never been warned for in this region (no known criminal), halts them with a word instead of the box: the crime
     // charged as the box would (chargeOnce), the warning noted, the crime let go - and the watch walks off with it
     // (cityGuards.js's crime-clear law). The next minor offence there is the box's. The blow is withheld.
-    if (!beast && !playerEntity.haveShownSurrenderDialogue && warnsFirst() && warningDue(playerEntity, region(), crimeId(), { ownNow: ownMinutes(), worldNow: worldNow() })) {
+    if (warnAsking) return true;
+    if (lawAskHeld() && !beast && !playerEntity.haveShownSurrenderDialogue && warnsFirst() && warnRefused !== crimeId() && WARNABLE_CRIMES.includes(crimeId())) return heldWarn();
+    if (!beast && !playerEntity.haveShownSurrenderDialogue && warnsFirst() && warningDue(playerEntity, region(), crimeId(), { ownNow: ownMinutes(), worldNow: worldNow() }) && !lawAskHeld()) {
       const crime = crimeId();
       chargeOnce();
       noteWarning(playerEntity, region(), ownMinutes());
@@ -300,6 +320,7 @@ export function createArrestFlow({
     }
     if (!playerEntity.haveShownSurrenderDialogue) {
       playerEntity.haveShownSurrenderDialogue = true;
+      warnRefused = 0;
       chargeOnce();
       awaitingSurrenderAnswer = true;
       // DISC28-B: the question is about THIS crime. Online the world runs under the box (WORLD5), so the crime can

@@ -21,6 +21,11 @@ const P = '8899aabbccddeeff';
 const settle = async () => {
   for (let n = 0; n < 40; n++) await new Promise((r) => setImmediate(r));
 };
+/** Gothway's region, once the judge has read the game's files the places are read from. */
+export async function courtRegion() {
+  judgeCtx ??= await judgeSetup({ arena2: /** @type {string} */ (ARENA2) });
+  return /** @type {any} */ (actPlaceOf({ at: TOWN })).regionIndex;
+}
 /** A character whose every skill stands at `v`, with `gold` in its purse and a clean name. */
 export const sheetOf = (/** @type {number} */ v, gold = 1000) =>
   Object.assign(Object.create(Object.getPrototypeOf(playerEntity)), structuredClone({ ...playerEntity }), {
