@@ -5649,7 +5649,6 @@
    "dagger_ebony",
    "dagger_ebony_l",
    "dagger_elven",
-   "dagger_elven_l",
    "dagger_iron",
    "dagger_iron_l",
    "dagger_mithril",
@@ -6128,6 +6127,7 @@
    "wrap_plated"
   ],
   "9c9cd1cb3fa1": [
+   "dagger_elven_l",
    "toga_drape"
   ]
  },
@@ -6219,7 +6219,6 @@
    "dagger_ebony",
    "dagger_ebony_l",
    "dagger_elven",
-   "dagger_elven_l",
    "dagger_iron",
    "dagger_iron_l",
    "dagger_mithril",
@@ -6698,6 +6697,7 @@
    "wrap_plated"
   ],
   "fcdcfc6301cf": [
+   "dagger_elven_l",
    "toga_drape"
   ]
  },
@@ -14481,6 +14481,7 @@
  },
  "jump": {
   "30c6916ff8c9": [
+   "dagger_elven_l",
    "toga_drape"
   ],
   "c4804f800aa5": [
@@ -14570,7 +14571,6 @@
    "dagger_ebony",
    "dagger_ebony_l",
    "dagger_elven",
-   "dagger_elven_l",
    "dagger_iron",
    "dagger_iron_l",
    "dagger_mithril",
@@ -20069,7 +20069,6 @@
    "dagger_ebony",
    "dagger_ebony_l",
    "dagger_elven",
-   "dagger_elven_l",
    "dagger_iron",
    "dagger_iron_l",
    "dagger_mithril",
@@ -20592,6 +20591,7 @@
    "wrap_plated"
   ],
   "b804342195f0": [
+   "dagger_elven_l",
    "toga_drape"
   ]
  },
@@ -23002,7 +23002,6 @@
    "dagger_ebony",
    "dagger_ebony_l",
    "dagger_elven",
-   "dagger_elven_l",
    "dagger_iron",
    "dagger_iron_l",
    "dagger_mithril",
@@ -23327,11 +23326,13 @@
    "wrap_plated"
   ],
   "df0773cc99f5": [
+   "dagger_elven_l",
    "toga_drape"
   ]
  },
  "twinmarch": {
   "0b7797388405": [
+   "dagger_elven_l",
    "toga_drape"
   ],
   "44a40a4d1720": [
@@ -23410,7 +23411,6 @@
    "dagger_ebony",
    "dagger_ebony_l",
    "dagger_elven",
-   "dagger_elven_l",
    "dagger_iron",
    "dagger_iron_l",
    "dagger_mithril",
@@ -23812,7 +23812,6 @@
    "dagger_ebony",
    "dagger_ebony_l",
    "dagger_elven",
-   "dagger_elven_l",
    "dagger_iron",
    "dagger_iron_l",
    "dagger_mithril",
@@ -24137,6 +24136,7 @@
    "wrap_plated"
   ],
   "ea21ae12d7ba": [
+   "dagger_elven_l",
    "toga_drape"
   ]
  },
