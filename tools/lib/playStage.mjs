@@ -12,6 +12,8 @@ import { readGsStand } from '../../src/net/gsWire.js';
 import { createGameServer } from '../../game-server/src/gameServer.js';
 import { RoomTable } from '../../game-server/src/rooms.js';
 import { loadGameFiles, createLevelSource, dungeonLevel } from '../../game-server/src/levels.js';
+import { pastTheBayRoom } from '../../game-server/src/madeDungeons.js';
+import { tamrielReady } from '../../game-server/src/serverTamriel.js';
 import { interiorLevel } from '../../game-server/src/interiors.js';
 import { REST_ARM } from '../../game-server/src/restEncounters.js';
 import { encounterTable } from '../../src/characters/encounterTableDoor.js';
@@ -605,6 +607,8 @@ export async function openStage({ arena2, heldSwings = 'server', foeSpells = 'se
       if (!level.interior) return { level, ground: { collider: flatGround() }, turn: null, start: [0, 0, 0] };
       return { level, ground: { collider: level.collider, waterSurfaceYAt: null, actions: level.actions }, turn: level.interior.turn, start: Array.from(level.enter[0]) };
     }
+    // a dungeon the port made past the Bay is dressed off the continent, as the server's own build waits for it
+    if (pastTheBayRoom(room)) await tamrielReady(files);
     const level = dungeonLevel(files, room, undefined, { reach: 'all' });
     if (!level) throw new Error(`no dungeon for ${room}`);
     const at = level.dungeon.startMarker;

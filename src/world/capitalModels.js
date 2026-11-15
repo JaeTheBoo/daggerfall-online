@@ -11,7 +11,7 @@
 import { registerCustomModel, customModelFor, registerCustomModelFamily } from './customModels.js';
 import { MeshBuilder } from './detStandIns.js';
 import { registerPortBlock, registerPortBlockOf, installWorldDataReplacement, registerPortBlockFamily } from '../formats/worldData/worldDataReplacement.js';
-import { CASTLE_BLOCKS, castleBlockOf } from './capitalCastles.js';   // WW7-4
+import { registerCastleBlocks } from './capitalCastles.js';   // WW7-4
 import { capitalGateThings } from './capitalCarriages.js';   // CAPITAL-CARRIAGES: Immersive Travel's carriages at the capitals' gates
 import { addVendorTextures } from '../systems/textureReplacement.js';
 import { CAPITALS, CAPITAL_MODELS, capitalPortBlocks, BLOCK_M, portBlockJson, miscModelAt, startMarkerAt, inCapitalRim, CAPITAL_NO_GROUND } from './tamrielCapitals.js';
@@ -394,7 +394,7 @@ export function installCapitals({ addTextures = addVendorTextures } = {}) {
   // AUDIT-TESA A6-2: each block built when first read, its capital's footprint with it - the models it stands under
   for (const b of capitalPortBlocks({ footprint: (cap) => capitalFootprint(cap), gateThings: capitalCarriagesOf })) registerPortBlock(b.name, b.make ?? (() => b.json), b.index);   // AUDIT TESA II C8: built from `make`, no JSON kept beside its block
   // WW7-4: every capital's castle's halls, a Bay palace block's copy each, its court stood down (world/capitalCastles.js)
-  for (const c of CASTLE_BLOCKS) registerPortBlockOf(c.name, (blocksFile) => castleBlockOf(blocksFile?.getBlockByName(c.from), c), c.index);
+  registerCastleBlocks(registerPortBlockOf);
   const builds = {
     [CAPITAL_MODELS.whiteGoldTower]: () => buildImperialTower(),   // TESA11: the Imperial City's twelve
     [CAPITAL_MODELS.palaceWall]: () => buildPalaceWall(),
