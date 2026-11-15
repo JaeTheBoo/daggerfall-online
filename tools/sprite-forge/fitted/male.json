@@ -9937,6 +9937,8 @@
  },
  "hang": {
   "0a596047685f": [
+   "mage_loincloth",
+   "mage_robes_plated",
    "sheath_bow_short_steel",
    "sheath_greatsword"
   ],
@@ -10142,12 +10144,10 @@
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "mail",
    "open_tunic",
@@ -10423,6 +10423,8 @@
  },
  "horsegallop": {
   "312691a9d61e": [
+   "mage_loincloth",
+   "mage_robes_plated",
    "sheath_bow_short_steel",
    "sheath_greatsword"
   ],
@@ -10633,12 +10635,10 @@
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "mail",
    "open_tunic",
@@ -11067,12 +11067,10 @@
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "mail",
    "open_tunic",
@@ -11293,6 +11291,8 @@
    "wrap_plated"
   ],
   "203178d76e23": [
+   "mage_loincloth",
+   "mage_robes_plated",
    "sheath_bow_short_steel",
    "sheath_greatsword"
   ]
@@ -11505,12 +11505,10 @@
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "mail",
    "open_tunic",
@@ -11731,12 +11729,16 @@
    "wrap_plated"
   ],
   "ab1365579849": [
+   "mage_loincloth",
+   "mage_robes_plated",
    "sheath_bow_short_steel",
    "sheath_greatsword"
   ]
  },
  "hurt": {
   "980b5b2ee452": [
+   "mage_loincloth",
+   "mage_robes_plated",
    "sheath_bow_short_steel",
    "sheath_greatsword",
    "sword_dwarven",
@@ -11985,12 +11987,10 @@
    "mace_steel",
    "mage_belt",
    "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "mail",
    "open_tunic",
@@ -12264,6 +12264,8 @@
  "hurt_bow": {
   "2b3ab81cf6d4": [
    "bow_short_adamantium",
+   "mage_loincloth",
+   "mage_robes_plated",
    "sheath_greatsword"
   ],
   "a29acd541ab9": [
@@ -12493,12 +12495,10 @@
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "mail",
    "open_tunic",
@@ -12663,7 +12663,10 @@
   ]
  },
  "hurt_staff": {
-  "537db983e46c": [],
+  "537db983e46c": [
+   "mage_loincloth",
+   "mage_robes_plated"
+  ],
   "61c35fddce1a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12866,12 +12869,10 @@
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "mail",
    "open_tunic",
@@ -12972,6 +12973,8 @@
  },
  "idle": {
   "87e1f6bba91c": [
+   "mage_loincloth",
+   "mage_robes_plated",
    "sheath_bow_short_steel",
    "sheath_greatsword",
    "sword_dwarven",
@@ -13220,12 +13223,10 @@
    "mace_steel",
    "mage_belt",
    "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "mail",
    "open_tunic",
@@ -15558,12 +15559,10 @@
    "mace_steel",
    "mage_belt",
    "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "mail",
    "open_tunic",
@@ -15718,12 +15717,16 @@
    "wrap_plated"
   ],
   "a6cc1b050d80": [
+   "mage_loincloth",
+   "mage_robes_plated",
    "shield_buckler_silver",
    "sword_dwarven"
   ]
  },
  "parry": {
   "2de141161334": [
+   "mage_loincloth",
+   "mage_robes_plated",
    "sword_dwarven",
    "warhammer_daedric"
   ],
@@ -15970,12 +15973,10 @@
    "mace_steel",
    "mage_belt",
    "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "mail",
    "open_tunic",
@@ -16137,7 +16138,9 @@
  },
  "parry_bow": {
   "b3c4e9347098": [
-   "bow_short_adamantium"
+   "bow_short_adamantium",
+   "mage_loincloth",
+   "mage_robes_plated"
   ],
   "e4f9708fad49": [
    "anticlere_surcoat",
@@ -16366,12 +16369,10 @@
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "mail",
    "open_tunic",
@@ -16461,7 +16462,10 @@
   ]
  },
  "pistolready": {
-  "1d545656b352": [],
+  "1d545656b352": [
+   "mage_loincloth",
+   "mage_robes_plated"
+  ],
   "d7c339c87dec": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16664,12 +16668,10 @@
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "mail",
    "open_tunic",
@@ -16836,7 +16838,10 @@
   ]
  },
  "pistolreload": {
-  "6d0472c32d03": [],
+  "6d0472c32d03": [
+   "mage_loincloth",
+   "mage_robes_plated"
+  ],
   "a15e4f0a9d69": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17039,12 +17044,10 @@
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "mail",
    "open_tunic",
@@ -17413,12 +17416,10 @@
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "mail",
    "open_tunic",
@@ -17654,6 +17655,8 @@
    "wrap_plated"
   ],
   "c20c7171abef": [
+   "mage_loincloth",
+   "mage_robes_plated",
    "sheath_bow_short_steel",
    "sheath_greatsword"
   ]
@@ -17861,12 +17864,10 @@
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "mail",
    "open_tunic",
@@ -18031,10 +18032,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "76f53b9b1836": []
+  "76f53b9b1836": [
+   "mage_loincloth",
+   "mage_robes_plated"
+  ]
  },
  "pistolwalk": {
-  "35fb4c6f8696": [],
+  "35fb4c6f8696": [
+   "mage_loincloth",
+   "mage_robes_plated"
+  ],
   "6f6e6797252a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18237,12 +18244,10 @@
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "mail",
    "open_tunic",
@@ -18409,7 +18414,10 @@
   ]
  },
  "play_flute": {
-  "038105065a7c": [],
+  "038105065a7c": [
+   "mage_loincloth",
+   "mage_robes_plated"
+  ],
   "2ff3d22635b2": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18613,12 +18621,10 @@
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "mail",
    "open_tunic",
@@ -18910,12 +18916,10 @@
    "lute",
    "mage_belt",
    "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "mail",
    "open_tunic",
@@ -19002,7 +19006,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "be984b07b23c": []
+  "be984b07b23c": [
+   "mage_loincloth",
+   "mage_robes_plated"
+  ]
  },
  "play_recorder": {
   "40ec395fa8d6": [
@@ -19207,12 +19214,10 @@
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "mail",
    "open_tunic",
@@ -19300,7 +19305,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ef27fd77abbb": []
+  "ef27fd77abbb": [
+   "mage_loincloth",
+   "mage_robes_plated"
+  ]
  },
  "play_tambourine": {
   "7f628b59edc2": [
@@ -19505,12 +19513,10 @@
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "mail",
    "open_tunic",
@@ -19598,7 +19604,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d6e9bcf6edb6": []
+  "d6e9bcf6edb6": [
+   "mage_loincloth",
+   "mage_robes_plated"
+  ]
  },
  "pray": {
   "69b0d2b953e7": [
@@ -20704,6 +20713,8 @@
  },
  "slash": {
   "0cbd10c22e0a": [
+   "mage_loincloth",
+   "mage_robes_plated",
    "shield_buckler_silver",
    "sword_dwarven"
   ],
@@ -20929,12 +20940,10 @@
    "mace_steel",
    "mage_belt",
    "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "mail",
    "open_tunic",
@@ -21375,12 +21384,10 @@
    "mace_steel",
    "mage_belt",
    "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "mail",
    "open_tunic",
@@ -21661,6 +21668,8 @@
    "wrap_plated"
   ],
   "c318dd7d1e8c": [
+   "mage_loincloth",
+   "mage_robes_plated",
    "sheath_bow_short_steel",
    "sheath_greatsword",
    "sword_dwarven",
@@ -21710,6 +21719,8 @@
  },
  "swing2h": {
   "89df409f8c6f": [
+   "mage_loincloth",
+   "mage_robes_plated",
    "sword_dwarven",
    "warhammer_daedric"
   ],
@@ -21956,12 +21967,10 @@
    "mace_steel",
    "mage_belt",
    "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "mail",
    "open_tunic",
@@ -22123,6 +22132,8 @@
  },
  "thrust": {
   "88277e6e9dec": [
+   "mage_loincloth",
+   "mage_robes_plated",
    "sword_dwarven",
    "warhammer_daedric"
   ],
@@ -22369,12 +22380,10 @@
    "mace_steel",
    "mage_belt",
    "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "mail",
    "open_tunic",
@@ -22543,6 +22552,8 @@
  "twinguard": {
   "6af05c73da28": [
    "mace_adamantium_l",
+   "mage_loincloth",
+   "mage_robes_plated",
    "sword_dwarven"
   ],
   "fe591c07ea2a": [
@@ -22786,12 +22797,10 @@
    "mace_steel_l",
    "mage_belt",
    "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "mail",
    "open_tunic",
@@ -22942,6 +22951,8 @@
  "twinmarch": {
   "45ef831691d3": [
    "mace_adamantium_l",
+   "mage_loincloth",
+   "mage_robes_plated",
    "sword_dwarven"
   ],
   "cc2846b302b9": [
@@ -23185,12 +23196,10 @@
    "mace_steel_l",
    "mage_belt",
    "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "mail",
    "open_tunic",
@@ -23341,6 +23350,8 @@
  "twinslash": {
   "2b811a952727": [
    "mace_adamantium_l",
+   "mage_loincloth",
+   "mage_robes_plated",
    "sword_dwarven"
   ],
   "7e0401a6f902": [
@@ -23584,12 +23595,10 @@
    "mace_steel_l",
    "mage_belt",
    "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "mail",
    "open_tunic",
@@ -23739,6 +23748,8 @@
  },
  "vault": {
   "29441398ea80": [
+   "mage_loincloth",
+   "mage_robes_plated",
    "sheath_bow_short_steel",
    "sheath_greatsword"
   ],
@@ -23944,12 +23955,10 @@
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "mail",
    "open_tunic",
@@ -24184,6 +24193,8 @@
  },
  "walk": {
   "609d37c2adb9": [
+   "mage_loincloth",
+   "mage_robes_plated",
    "sheath_bow_short_steel",
    "sheath_greatsword",
    "sword_dwarven",
@@ -24432,12 +24443,10 @@
    "mace_steel",
    "mage_belt",
    "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "mail",
    "open_tunic",
@@ -24706,6 +24715,8 @@
  "walk_bow": {
   "a3f4fbd6d31d": [
    "bow_short_adamantium",
+   "mage_loincloth",
+   "mage_robes_plated",
    "sheath_greatsword"
   ],
   "ff0ce5f749a3": [
@@ -24935,12 +24946,10 @@
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "mail",
    "open_tunic",
@@ -25105,7 +25114,10 @@
   ]
  },
  "walk_staff": {
-  "3fd93f1d2e62": [],
+  "3fd93f1d2e62": [
+   "mage_loincloth",
+   "mage_robes_plated"
+  ],
   "63302d6fd213": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25308,12 +25320,10 @@
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "mail",
    "open_tunic",
@@ -25414,6 +25424,8 @@
  },
  "warcry": {
   "0ab63d1e110b": [
+   "mage_loincloth",
+   "mage_robes_plated",
    "sword_dwarven",
    "warhammer_daedric"
   ],
@@ -25660,12 +25672,10 @@
    "mace_steel",
    "mage_belt",
    "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "mail",
    "open_tunic",
@@ -26053,12 +26063,10 @@
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "mail",
    "open_tunic",
@@ -26147,11 +26155,15 @@
    "wrap_plated"
   ],
   "b763902ca1ec": [
-   "bow_short_adamantium"
+   "bow_short_adamantium",
+   "mage_loincloth",
+   "mage_robes_plated"
   ]
  },
  "xbowrun": {
   "6a030c12be43": [
+   "mage_loincloth",
+   "mage_robes_plated",
    "sheath_bow_short_steel",
    "sheath_greatsword"
   ],
@@ -26363,12 +26375,10 @@
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
-   "mage_robes_plated",
    "mage_top",
    "mail",
    "open_tunic",
