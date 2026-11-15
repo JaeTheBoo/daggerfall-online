@@ -14129,7 +14129,8 @@
  "idle_staff": {
   "2414b0cc63ad": [
    "belt",
-   "challenger_straps"
+   "challenger_straps",
+   "under_chain"
   ],
   "977d439dfd97": [
    "anticlere_surcoat",
@@ -14420,7 +14421,6 @@
    "top",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
