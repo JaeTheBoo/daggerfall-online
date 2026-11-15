@@ -414,13 +414,19 @@ export const SCENARIOS = [
     answer: 'refused',
     async run(bot, ctx) {
       await ready(bot, ctx);
-      const r = bot.liveFoes().find((f) => dist(f.f, bot.pos) >= 10);
-      if (!r) return { skipped: 'no foe 10 m away' };
+      // the farthest live foe, asked again at each blow: the room's other bots fight the foes by the start, and a
+      // blow on a foe one of them killed meets no foe at all, neither refused nor landed (game-server/src/foes.js _hit)
+      const far = () => bot.liveFoes().filter((f) => dist(f.f, bot.pos) >= 10).at(-1);
+      if (!far()) return { skipped: 'no foe 10 m away' };
+      let sent = 0;
       for (let k = 0; k < 4; k++) {
+        const r = far();
+        if (!r) break;
         bot.hit(r.i);
+        sent++;
         await sleep(SWING_FLOOR_S * 1000 * 2 + 200);
       }
-      return { sent: 4 };
+      return { sent };
     },
     judge(ev, ran) {
       const refused = left(ev, (l) => l.blows.refused);
