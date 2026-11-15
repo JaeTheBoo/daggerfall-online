@@ -869,5 +869,41 @@
     "tests": [
       "test/server/gameserver_vitalscarry.test.js"
     ]
+  },
+  {
+    "name": "POOLS-pool-rise-never-rested",
+    "file": "game-server/src/seatVitals.js",
+    "old": "        if (rise > P.credit) this._rested(L, seat, L.restAt, nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "POOLS-rest-runs-no-magicka-rounds",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    this._poolCredit(L.m, roundGift(book.round.m, L.m.v, L.m.max, rounds * ROUND_S), nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "POOLS-rest-runs-no-health-rounds",
+    "file": "game-server/src/seatVitals.js",
+    "old": " + roundGift(book.round.h, L.hp, L.max, rounds * ROUND_S), nowMs);\n",
+    "new": ", nowMs);\n",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "POOLS-rest-twice-a-report",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    if (L.restedAt === nowMs) return;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
   }
 ]

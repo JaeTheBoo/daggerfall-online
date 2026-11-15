@@ -41,7 +41,8 @@ import { stepDue, exertion, exerted, poolRooms } from '../../game-server/src/poo
 import { WARDROBE_FATIGUE_MOST } from '../../game-server/src/poolCount.js';
 import { WARDROBE_FATIGUE_MOST as PAGE_WARDROBE_MOST } from '../../src/scenes/shared.js';
 import { DISH_STAMINA_DIVISOR } from '../../src/systems/cookItems.js';
-import { SPECIAL_ABILITY } from '../../src/systems/rest/rest.js';
+import { SPECIAL_ABILITY, fatigueRecoveryRate, healthRecoveryRate } from '../../src/systems/rest/rest.js';
+import { REST_WAIT_PER_HOUR } from '../../src/systems/rest/restSession.js';
 import { tallyMotion } from '../../game-server/src/seatEvents.js';
 import { VIT_DUE_MS } from '../../game-server/src/seatVitals.js';
 import { WEAPONS } from '../../src/characters/weapons.js';
@@ -103,6 +104,8 @@ async function hero({ martial = null, arcane = null, master = [], gear = [], maj
   return { p, sheet };
 }
 
+/** A hostile foe beside the seat: the room is no place to rest, so a rise its credit cannot pay is no rest's. */
+const near = () => ({ dead: false, ai: { isHostile: true, feet: [1, 0, 1] } });
 /** A room counting `sheet`'s seat under `mode`, with no foe near, the page host of `p` beside it. */
 function table(p, sheet, mode = 'all') {
   const lines = [];
@@ -172,7 +175,7 @@ test('pools: a round gives its share a second, more under half; a line crossed g
 
 test('pools: under GS_VITALS=all the Wellspring\'s rounds the page gives itself are the server\'s too, and a rise past them is cut and applied', { skip }, async () => {
   const { p, sheet } = await hero({ gear: ['ring-of-artaeum'] });
-  const { seat, report, cuts, lines } = table(p, sheet);
+  const { room, seat, report, cuts, lines } = table(p, sheet);
   const max = p.maxMagicka;
   assert.ok(max > 0 && poolMaxOf(seat, 'm') === max, `the record holds the page's ${max} magicka`);
   p.magicka = 0;
@@ -187,7 +190,8 @@ test('pools: under GS_VITALS=all the Wellspring\'s rounds the page gives itself 
   assert.equal(p.magicka, max, 'the page filled its magicka by its own rounds');
   assert.deepEqual(cuts(), [], `and nothing was cut: ${lines.join(' | ')}`);
   assert.equal(seat.vitals.m.v, max, 'the server counts it full');
-  // a page that fills itself by more than any round gives
+  // a page that fills itself by more than any round gives, with a foe beside it
+  room.foes.push(near());
   p.magicka = 0;
   report(t + 1000);
   p.magicka = max;
@@ -209,6 +213,7 @@ test('pools: GS_VITALS=enforce only logs a rise of magicka or fatigue, as before
     const sent = [];
     const seat = { account: 'a', ci: 'r1', name: 'A', sheet: Object.assign(stockSheet(), { level: 5, maxHealth: 100 }), sheetFrom: 'record', level: 5, sent, send: (f) => sent.push(f), shadow: { anchored: true, motor: { pos: [0, 0, 0] } } };
     vitals.join(seat, { vt: true, signed: 5 }, 0);
+    room.foes.push(near());
     const fm = maxFatigue(seat.sheet);
     const base = { hm: 100, m: null, mm: null, fm, u: [], g: [], cv: null };
     vitals.report(seat, { n: 1, w: 0, h: 100, f: 0, ...base }, 100);
@@ -240,6 +245,7 @@ test('pools: under all a page\'s shown maximum passes the record\'s by the slack
   const sent = [];
   const seat = { account: 'a', ci: 'r1', name: 'A', sheet: Object.assign(stockSheet(), { level: 5, maxHealth: 100, maxMagicka: 100 }), sheetFrom: 'record', level: 5, sent, send: (f) => sent.push(f), shadow: { anchored: true, motor: { pos: [0, 0, 0] } } };
   vitals.join(seat, { vt: true, signed: 5 }, 0);
+  room.foes.push(near());
   const base = { hm: 100, f: null, fm: null, u: [], g: [], cv: null };
   vitals.report(seat, { n: 1, w: 0, h: 100, m: 900, mm: 1000, ...base }, 100);
   assert.equal(seat.vitals.m.max, 100 * VIT_PVE.maxSlack);
@@ -347,7 +353,7 @@ test('pools: a tonic and a candle’s kneel the page uses by its own rule are na
   p.items.push(tonic, candle);
   // the record the server holds has the tonic and the candle the page carries
   sheet.items.push(structuredClone(tonic), structuredClone(candle));
-  const { seat, report, cuts, lines, host } = table(p, sheet);
+  const { room, seat, report, cuts, lines, host } = table(p, sheet);
   const maxF = maxFatigue(p);
   p.fatigue = 0;
   p.magicka = 0;
@@ -368,7 +374,8 @@ test('pools: a tonic and a candle’s kneel the page uses by its own rule are na
   assert.equal(seat.vitals.used?.get(FT.Mushroom), 1, 'the meal is heard');
   assert.deepEqual(cuts(), [], `nothing cut: ${lines.join(' | ')}`);
   assert.deepEqual([seat.vitals.f.v, seat.vitals.m.v], [p.fatigue, p.magicka], 'the server counts both');
-  // a second tonic the record never held: the page's word alone
+  // a second tonic the record never held, a foe beside it: the page's word alone
+  room.foes.push(near());
   const more = createRestItem(REST_ITEM.Tonic);
   p.items.push(more);
   useTonic(more, p.items, p);
@@ -466,4 +473,39 @@ test('pools: under all the band’s dues are paid by the page’s own falls, ear
     said(fm - 140, 30_000);
     assert.equal(sent.filter((f) => f.cf).length, 1, 'a report from before the page applied the cut is not cut again');
   }
+});
+
+test('pools: under all a rest the room sees pays magicka and fatigue with health standing full, and the record’s rounds of its minutes', () => {
+  const lines = [];
+  const room = { log: (l) => lines.push(l), key: 'dungeon:test', nowMs: 0, foes: [], rest: new Map(), bodies: [] };
+  const vitals = new RoomVitals(room, { mode: 'all' });
+  const sent = [];
+  const seat = { account: 'a', ci: 'r1', name: 'A', sheet: Object.assign(stockSheet(), { level: 5, maxHealth: 100, maxMagicka: 200 }), sheetFrom: 'record', level: 5, sent, send: (f) => sent.push(f), shadow: { anchored: true, motor: { pos: [0, 0, 0] } } };
+  vitals.join(seat, { vt: true, signed: 5 }, 0);
+  const L = seat.vitals;
+  // a Wellspring's two per cent a round under half, one above, and a Hist-Sap's one per cent of health
+  L.pbook = { ...poolBookOf(seat.sheet), round: { m: { pct: 1, low: 2 }, f: { pct: 0, low: 0 }, h: { pct: 1, low: 1 } } };
+  L.pbookOf = seat.sheet;
+  const fm = maxFatigue(seat.sheet);
+  const base = { hm: 100, mm: 200, fm, u: [], g: [], cv: null };
+  vitals.report(seat, { n: 1, w: 0, h: 30, m: 0, f: 0, ...base }, 1000);
+  // an hour's rest: its page's rest law and its sixty rounds fill the magicka and the health, and the rest's fatigue
+  // comes back; the rest's own health is far less than the rounds'
+  const hour = REST_WAIT_PER_HOUR * 1000;
+  assert.ok(healthRecoveryRate(seat.sheet, { inside: true }) * VIT_PVE.restSlack < 30);
+  vitals.report(seat, { n: 2, w: 0, h: 100, m: 200, f: fatigueRecoveryRate(fm), ...base }, 1000 + hour);
+  assert.deepEqual(sent.filter((f) => f.t === 'vit'), [], `nothing cut: ${lines.join(' | ')}`);
+  assert.deepEqual([L.hp, L.m.v, L.f.v], [100, 200, fatigueRecoveryRate(fm)]);
+  // a foe beside it: no rest, and the same rise is the page's word
+  room.foes.push({ dead: false, ai: { isHostile: true, feet: [1, 0, 1] } });
+  vitals.report(seat, { n: 3, w: 0, h: 100, m: 0, f: 0, ...base }, 2000 + hour);
+  vitals.report(seat, { n: 4, w: 0, h: 100, m: 200, f: 0, ...base }, 2000 + 2 * hour);
+  assert.ok(sent.some((f) => f.cm > 0), 'cut');
+  // one rest a report, however many of its checks ask
+  room.foes.length = 0;
+  L.credit = 0;
+  vitals._rested(L, seat, 0, 9000);
+  const once = L.credit;
+  vitals._rested(L, seat, 0, 9000);
+  assert.ok(once > 0 && L.credit === once, `credited once: ${once} then ${L.credit}`);
 });

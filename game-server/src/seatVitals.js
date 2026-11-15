@@ -26,7 +26,7 @@ import { take } from './bucket.js';
 import { guardBookOf, guardState, struck, allow, shieldRaised, wardRaised } from './seatGuards.js';
 import { tellDeath } from './seatEvents.js';
 import { takeVitals } from './vitalsCarry.js';
-import { poolBookOf, roundGift, shareOf, crossHeal, poolMaxOf, itemUsesHeld, itemGift } from './poolCount.js';
+import { poolBookOf, roundGift, shareOf, crossHeal, poolMaxOf, itemUsesHeld, itemGift, ROUND_S } from './poolCount.js';
 import { poolRooms, exertion, stepDue } from './poolDue.js';
 
 /** GS_VITALS: `measure` counts and logs, `enforce` cuts, calls deaths and seats a client that reports nothing without foes;
@@ -666,7 +666,10 @@ export class RoomVitals {
    * credit could not pay.
    */
   _rested(L, seat, from, nowMs) {
+    // one rest a report: the pools' check (_poolsHeld) and health's read the same window
+    if (L.restedAt === nowMs) return;
     if (!(nowMs > from) || L.harmedAt > from || !this._calm(seat)) return;
+    L.restedAt = nowMs;
     this._restFor(L, seat, nowMs - from, nowMs);
   }
 
@@ -679,6 +682,13 @@ export class RoomVitals {
     // Online a rest pays every career its magicka (rest.js spellPointRecoveryRate's online rule).
     this._poolCredit(L.m, Math.max(Math.floor(L.m.max / 8), 1) * VIT_PVE.restSlack * hours, nowMs);
     this._poolCredit(L.f, fatigueRecoveryRate(L.f.max) * VIT_PVE.restSlack * hours, nowMs);
+    // Each rested minute is a magic round its page runs (worldTick.js runMagicRoundsFor): the sky's heal and the
+    // record's round gifts (poolCount.js) run through them too.
+    const rounds = hours * 60;
+    const book = this._poolBook(L, seat);
+    this._credit(L, (rounds * L.max * (this._book(L, seat).sky?.regen ?? 0)) / 1000 + roundGift(book.round.h, L.hp, L.max, rounds * ROUND_S), nowMs);
+    this._poolCredit(L.m, roundGift(book.round.m, L.m.v, L.m.max, rounds * ROUND_S), nowMs);
+    this._poolCredit(L.f, roundGift(book.round.f, L.f.v, L.f.max, rounds * ROUND_S), nowMs);
   }
 
   /** Whether no hostile foe stands within RESTING_DISTANCE of the seat. */
@@ -956,6 +966,8 @@ export class RoomVitals {
         P.v = Math.max(0, Math.min(want, P.max));
       } else if (want > P.v) {
         const rise = want - P.v;
+        // a rise the credit cannot pay may be a rest's, as health's may (_rested), with health standing full
+        if (rise > P.credit) this._rested(L, seat, L.restAt, nowMs);
         const paid = Math.min(rise, P.credit, Math.max(0, P.max - P.v));
         P.credit -= paid;
         P.v += paid;
