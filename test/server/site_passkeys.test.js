@@ -285,8 +285,13 @@ test('PASSKEY registering a guest\'s row clears every way in the row held: nothi
   raw.prepare("INSERT INTO push_subs (endpoint_hash, player_id, endpoint, p256dh, auth, made_at) VALUES ('e', ?, 'https://fcm.googleapis.com/x', 'k', 'a', 1)").run(guest.id);
   assert.ok(answer && made);
 
+  // and a second session on the guest's row, as a secret copied off its device would be
+  raw.prepare("INSERT INTO sessions (id, player_id, secret_hash, device_label, created_at, last_seen) SELECT 'copied', player_id, 'copied-hash', device_label, created_at, last_seen FROM sessions WHERE player_id = ?").run(guest.id);
+  assert.equal(raw.prepare('SELECT COUNT(*) AS n FROM sessions WHERE player_id = ?').get(guest.id).n, 2);
+
   const named = await stood.call('/v1/auth/register', { handle: 'Named', password: PASSWORD, ...ACCEPTED }, guest.secret);
   assert.equal(named.status, 200);
+  assert.deepEqual(raw.prepare('SELECT id FROM sessions WHERE player_id = ?').all(guest.id).map((row) => row.id), [guest.sessionId], 'every session of the row but the one that registered is closed');
   for (const table of ['passkeys', 'passkey_challenges', 'auth_device_codes', 'push_subs', 'discord_links'])
     assert.equal(raw.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE player_id = ?`).get(guest.id).n, 0, table);
   assert.equal(raw.prepare('SELECT COUNT(*) AS n FROM passkeys WHERE player_id = ?').get(bystander.id).n, 1, 'nobody else\'s');

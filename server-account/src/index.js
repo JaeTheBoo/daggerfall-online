@@ -2671,7 +2671,7 @@ const service = {
         const refused = legalRefusal(body);
         if (refused) return no(refused.error, 400, origin);
         const r = await register(ctx, who.player.id, { handle: body.handle, password: body.password, legal: { terms: body.terms, privacy: body.privacy }, set: body.set === true });   // RECOVERY-SET: a set for a build that asks
-        if (!r.error) await siteAfterRegister(ctx, env, who.player.id);   // nothing made on the row as a guest's opens the named account
+        if (!r.error) await siteAfterRegister(ctx, env, who.player.id, who.session.id);   // nothing made on the row as a guest's opens the named account
         return r.error ? no(r.error, 400, origin) : json(r, 200, origin);
       }
 

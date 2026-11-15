@@ -148,10 +148,10 @@ export async function bannedDoor(ctx, env, body) {
 }
 
 /**
- * THE PANEL'S APPEAL DOORS (behind a staff session, staff.js). The list is every member's to read, and a read is
- * written to the audit log unless it is the panel's own poll. An answer grants or upholds: granting lifts the sanction
- * through the moderators' one act, so who may lift what is asked there. A ban is lifted by the id of the act that was
- * appealed, in the statement that lifts it. A lift that fails or throws gives the appeal back while the sanction stands.
+ * THE PANEL'S APPEAL DOORS (behind a staff session, staff.js). The list is every member's to read, with `total`, the
+ * count that wait; a read is audited unless it is the panel's own poll. An answer grants or upholds: granting lifts
+ * the sanction through the moderators' one act, so who may lift what is asked there. A ban is lifted by the id of the
+ * act appealed, in the statement that lifts it. A lift that fails or throws gives the appeal back while it stands.
  * @param {any} ctx @param {any} env @param {string} path @param {any} body @param {{ player: any, role: string }} who
  * @param {(act: string, target?: string|null, detail?: object|null, how?: object) => any} audit
  */
@@ -161,17 +161,19 @@ export async function staffAppeals(ctx, env, path, body, who, audit) {
   if (path === '/v1/staff/appeals') {
     const all = body.all === true;
     const from = Number.isSafeInteger(body.from) && body.from > 0 ? body.from : 0;
-    const rows =
-      (
-        await db
-          .prepare(
-            `SELECT a.*, p.handle, p.guest_name, p.banned_until, p.ban_reason, p.banned_by, p.muted_until, m.actor AS made_by FROM appeals a JOIN players p ON p.id = a.player_id
-             LEFT JOIN mod_actions m ON m.id = a.action_id
-             WHERE (?1 = 1 OR a.status = 'open') ORDER BY a.status = 'open' DESC, a.created_at DESC LIMIT ?2 OFFSET ?3`,
-          )
-          .bind(all ? 1 : 0, APPEALS_PAGE + 1, from)
-          .all()
-      )?.results ?? [];
+    // The open appeals first, the one that has waited longest at their head; the answered after, the newest first.
+    const [listed, waiting] = await db.batch([
+      db
+        .prepare(
+          `SELECT a.*, p.handle, p.guest_name, p.banned_until, p.ban_reason, p.banned_by, p.muted_until, m.actor AS made_by FROM appeals a JOIN players p ON p.id = a.player_id
+           LEFT JOIN mod_actions m ON m.id = a.action_id
+           WHERE (?1 = 1 OR a.status = 'open')
+           ORDER BY a.status = 'open' DESC, CASE WHEN a.status = 'open' THEN a.created_at END, a.created_at DESC, a.id LIMIT ?2 OFFSET ?3`,
+        )
+        .bind(all ? 1 : 0, APPEALS_PAGE + 1, from),
+      db.prepare("SELECT COUNT(*) AS n FROM appeals WHERE status = 'open'"),
+    ]);
+    const rows = listed?.results ?? [];
     // The panel asks once a minute for its count (`poll`). That is the page keeping itself up, not a person reading.
     if (body.poll !== true) await audit('appeals-read', null, { all }, { onceIn: 10 * 60 }).run();
     return {
@@ -184,6 +186,7 @@ export async function staffAppeals(ctx, env, path, body, who, audit) {
         answeredBy: row.answered_name ?? null,
       })),
       next: rows.length > APPEALS_PAGE ? from + APPEALS_PAGE : null,
+      total: Number(waiting?.results?.[0]?.n ?? 0),
     };
   }
   if (path !== '/v1/staff/appeal/answer') return { error: 'not-found' };

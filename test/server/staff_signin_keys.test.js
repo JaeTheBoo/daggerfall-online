@@ -1,0 +1,105 @@
+// The staff panel's sign-in and its keys, where an answer can be lost or a key forgotten: an enrolment sent again
+// burns no invite, a key that is somebody else's is said to be taken, a forgotten key is told so by its own word, and
+// the panel's own polls of its lists are not reads in the audit log.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { standStaff, staffDeviceKey, STAFF_PASSWORD } from '../staffRig.mjs';
+import { STAFF_STATUS } from '../../server-account/src/staff.js';
+
+const invitesOf = (stood, handle) => stood.raw.prepare('SELECT COUNT(*) AS n FROM staff_invites WHERE player_id = ?').get(stood.idOf(handle)).n;
+const keysOf = (stood, handle) => stood.raw.prepare('SELECT id, revoked_at FROM staff_keys WHERE player_id = ? ORDER BY created_at, id').all(stood.idOf(handle));
+const inviteFor = async (stood, handle) => (await stood.staff('/v1/staff/invite', { handle }, stood.chief.session)).body.invite;
+
+test('STAFF-KEYS an enrolment whose answer was lost, sent again, opens its session on the key it made and burns no invite', async (t) => {
+  const stood = await standStaff();
+  t.after(stood.restore);
+  // Asynian enrolled, and the answer never reached the browser. The key is the account's; the invite is spent.
+  assert.equal(keysOf(stood, 'Asynian').length, 1);
+  assert.equal(invitesOf(stood, 'Asynian'), 0);
+  const spent = 'AAAA-BBBB-CCCC-DDDD';
+  const again = await stood.staff('/v1/staff/enroll', { handle: 'Asynian', password: STAFF_PASSWORD, invite: spent, ...(await stood.asy.key.proof('enroll', 'Asynian')) });
+  assert.equal(again.status, 200, 'the same browser, the same key, the invite long spent');
+  assert.equal(again.body.keyId, stood.asy.keyId, 'the session is on the key the first enrolment made');
+  assert.equal((await stood.staff('/v1/staff/me', {}, again.body.session)).status, 200);
+  assert.equal(keysOf(stood, 'Asynian').length, 1, 'no second key');
+  // an owner made a new invite meanwhile: the enrolment sent again leaves it whole
+  const fresh = await inviteFor(stood, 'Asynian');
+  const third = await stood.staff('/v1/staff/enroll', { handle: 'Asynian', password: STAFF_PASSWORD, invite: fresh, ...(await stood.asy.key.proof('enroll', 'Asynian')) });
+  assert.equal(third.status, 200);
+  assert.equal(invitesOf(stood, 'Asynian'), 1, 'the invite is not spent');
+  assert.deepEqual(stood.audits('login').slice(-1).map((row) => [row.actor, row.key_id, row.detail]), [[stood.idOf('Asynian'), stood.asy.keyId, '{"door":"enroll"}']], 'written down as the sign-in it is');
+  // it is a sign-in in every other way: the password, the key's signature, and a signature used once
+  const proof = await stood.asy.key.proof('enroll', 'Asynian');
+  assert.equal((await stood.staff('/v1/staff/enroll', { handle: 'Asynian', password: 'not the password', invite: fresh, ...proof })).body.error, 'staff-login');
+  const stale = { ...proof, ts: proof.ts - 1000 };
+  assert.equal((await stood.staff('/v1/staff/enroll', { handle: 'Asynian', password: STAFF_PASSWORD, invite: fresh, ...stale })).body.error, 'staff-login', 'a signature over another second');
+  assert.equal((await stood.staff('/v1/staff/enroll', { handle: 'Asynian', password: STAFF_PASSWORD, invite: fresh, ...proof })).status, 200);
+  assert.deepEqual(await stood.staff('/v1/staff/enroll', { handle: 'Asynian', password: STAFF_PASSWORD, invite: fresh, ...proof }), { status: 401, body: { error: 'staff-login' } }, 'the same signature twice');
+  assert.equal(invitesOf(stood, 'Asynian'), 1);
+});
+
+test('STAFF-KEYS a key that is another account\'s, or one an owner has forgotten, enrols nobody: it is said to be taken, and the invite is kept', async (t) => {
+  const stood = await standStaff();
+  t.after(stood.restore);
+  assert.deepEqual([STAFF_STATUS['key-taken'], STAFF_STATUS['staff-key']], [409, 401]);
+  // Tabbyvish's browser sends Asynian's key: the signature is the key's own, over Tabbyvish's handle
+  const invite = await inviteFor(stood, 'Tabbyvish');
+  const theirs = await stood.staff('/v1/staff/enroll', { handle: 'Tabbyvish', password: STAFF_PASSWORD, invite, ...(await stood.asy.key.proof('enroll', 'Tabbyvish')) });
+  assert.deepEqual(theirs, { status: 409, body: { error: 'key-taken' } });
+  assert.equal(invitesOf(stood, 'Tabbyvish'), 1, 'the invite still stands');
+  assert.equal(keysOf(stood, 'Tabbyvish').length, 1, 'and no key was made');
+  assert.equal(stood.audits('login-refused').some((row) => row.detail === '{"why":"key-taken"}'), true, 'written down');
+  // a forgotten key is taken too: it never comes back by the door it first came in
+  stood.raw.prepare('UPDATE staff_keys SET revoked_at = 1 WHERE id = ?').run(stood.tab.keyId);
+  const forgotten = await stood.staff('/v1/staff/enroll', { handle: 'Tabbyvish', password: STAFF_PASSWORD, invite, ...(await stood.tab.key.proof('enroll', 'Tabbyvish')) });
+  assert.deepEqual(forgotten, { status: 409, body: { error: 'key-taken' } });
+  assert.equal(invitesOf(stood, 'Tabbyvish'), 1);
+  // the word is said only to one who has shown the password, the invite and the key's signature
+  const proof = await stood.asy.key.proof('enroll', 'Tabbyvish');
+  assert.equal((await stood.staff('/v1/staff/enroll', { handle: 'Tabbyvish', password: 'not the password', invite, ...proof })).body.error, 'staff-login');
+  assert.equal((await stood.staff('/v1/staff/enroll', { handle: 'Tabbyvish', password: STAFF_PASSWORD, invite: 'AAAA-BBBB-CCCC-DDDD', ...(await stood.asy.key.proof('enroll', 'Tabbyvish')) })).body.error, 'staff-login', 'no invite, no word about the key');
+  // and with a key of its own, the invite enrols the browser as ever
+  const own = await staffDeviceKey();
+  const made = await stood.staff('/v1/staff/enroll', { handle: 'Tabbyvish', password: STAFF_PASSWORD, invite, ...(await own.proof('enroll', 'Tabbyvish')) });
+  assert.equal(made.status, 200);
+  assert.equal(invitesOf(stood, 'Tabbyvish'), 0);
+});
+
+test('STAFF-KEYS a forgotten key is told so by its own word, to the browser that holds it, whatever the password', async (t) => {
+  const stood = await standStaff();
+  t.after(stood.restore);
+  const login = async (handle, password, key) => stood.staff('/v1/staff/login', { handle, password, ...(await key.proof('login', handle)) });
+  assert.equal((await login('Asynian', STAFF_PASSWORD, stood.asy.key)).status, 200, 'a key in good standing signs in');
+  stood.raw.prepare('UPDATE staff_keys SET revoked_at = 1 WHERE id = ?').run(stood.asy.keyId);
+  const before = stood.audits('login-refused').length;
+  // the right password and the wrong one get the same word: the word says nothing of the password
+  assert.deepEqual(await login('Asynian', STAFF_PASSWORD, stood.asy.key), { status: 401, body: { error: 'staff-key' } });
+  assert.deepEqual(await login('Asynian', 'not the password', stood.asy.key), { status: 401, body: { error: 'staff-key' } });
+  assert.deepEqual(stood.audits('login-refused').slice(before).map((row) => row.detail), ['{"why":"key"}'], 'the try with the right password is written down, as any key refused');
+  // it is said to the key's holder alone: no signature, no word
+  const forged = { ...(await stood.asy.key.proof('login', 'Asynian')), sig: 'A'.repeat(86) };
+  assert.deepEqual(await stood.staff('/v1/staff/login', { handle: 'Asynian', password: STAFF_PASSWORD, ...forged }), { status: 401, body: { error: 'staff-login' } });
+  // a key the service never held, and another account's forgotten key, are the one word for every other refusal
+  assert.equal((await login('Tabbyvish', STAFF_PASSWORD, await staffDeviceKey())).body.error, 'staff-login');
+  assert.equal((await login('Tabbyvish', STAFF_PASSWORD, stood.asy.key)).body.error, 'staff-login', 'the forgotten key was never this account\'s');
+  assert.equal((await login('Tabbyvish', STAFF_PASSWORD, stood.tab.key)).status, 200, 'and a key in good standing is untouched');
+  // one who is no staff member learns nothing
+  assert.equal((await login('Troll', STAFF_PASSWORD, stood.asy.key)).body.error, 'staff-login');
+});
+
+test('STAFF-KEYS the panel\'s own poll of the reports and of the watchlist is no read in the audit log; a person\'s read is', async (t) => {
+  const stood = await standStaff();
+  t.after(stood.restore);
+  for (const [path, act] of [['/v1/staff/cases', 'cases-read'], ['/v1/staff/watch', 'watch-read']]) {
+    for (let i = 0; i < 3; i++) assert.equal((await stood.staff(path, { poll: true }, stood.asy.session)).status, 200, `${path}: the poll is answered as any read`);
+    assert.equal(stood.audits(act).length, 0, `${path}: and writes no row`);
+    for (const body of [{}, { poll: false }, { poll: 'true' }]) assert.equal((await stood.staff(path, body, stood.asy.session)).status, 200);
+    assert.equal(stood.audits(act).length, 1, `${path}: a read without the mark is written, once in its ten minutes`);
+    assert.equal(stood.audits(act)[0].actor, stood.idOf('Asynian'));
+    assert.equal((await stood.staff(path, {}, stood.tab.session)).status, 200);
+    assert.equal(stood.audits(act).length, 2, `${path}: another member's read is its own row`);
+  }
+  // the poll's answer is the read's own
+  const [polled, read] = [await stood.staff('/v1/staff/cases', { poll: true }, stood.chief.session), await stood.staff('/v1/staff/cases', {}, stood.chief.session)];
+  assert.deepEqual(polled.body, read.body);
+});

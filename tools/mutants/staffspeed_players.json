@@ -122,8 +122,8 @@
   {
     "name": "STAFF-SPEED-DESK-watch-row-after",
     "file": "server-account/src/staffDesk.js",
-    "old": "      audit('watch-read', null, null, { onceIn: READ_ROW_S }),\n    ]); // STAFF-PANEL-SPEED: one trip",
-    "new": "    ]);\n    await audit('watch-read', null, null, { onceIn: READ_ROW_S }).run(); // STAFF-PANEL-SPEED: one trip",
+    "old": "      ...(body.poll === true ? [] : [audit('watch-read', null, null, { onceIn: READ_ROW_S })]),\n    ]); // STAFF-PANEL-SPEED: one trip",
+    "new": "    ]);\n    if (body.poll !== true) await audit('watch-read', null, null, { onceIn: READ_ROW_S }).run(); // STAFF-PANEL-SPEED: one trip",
     "why": "the watchlist's audit row a trip after its read",
     "tests": [
       "test/server/staffspeed_players.test.js"

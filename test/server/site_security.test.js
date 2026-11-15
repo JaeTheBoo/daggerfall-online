@@ -85,6 +85,16 @@ test('PROOF a found nonce answers its challenge, and no other', async () => {
   assert.equal(proofAnswers(challenge, 'XYZ'), false);
   assert.equal(proofAnswers(challenge, 7), false);
   assert.equal(await solveProof('not a challenge'), null);
+  // the search ends when the challenge lapses, and when it is cancelled: a device too slow for it does not grind on
+  const unreachable = `${'a'.repeat(16)}.26.${Math.floor(Date.now() / 1000) + 5}.${'m'.repeat(24)}`;
+  let clock = Date.now();
+  const lapsed = await solveProof(unreachable, { tries: 5000, slice: 100, breathe: async () => { clock += 3000; }, now: () => clock });
+  assert.equal(lapsed, null, 'past the challenge\'s life the search gives up');
+  assert.ok(clock - Date.now() < 12_000, 'within a breath or two of the lapse');
+  const stop = { aborted: false };
+  let breaths = 0;
+  const cancelled = await solveProof(unreachable, { tries: 5000, slice: 100, breathe: async () => { breaths += 1; stop.aborted = true; }, signal: stop });
+  assert.deepEqual([cancelled, breaths], [null, 1], 'a cancel ends it at the next breath');
   assert.equal(await solveProof(challenge, { tries: 1, breathe: async () => {} }) === null || true, true);
 });
 

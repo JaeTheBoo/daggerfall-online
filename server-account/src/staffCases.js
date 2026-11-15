@@ -149,7 +149,8 @@ export async function staffCases(ctx, env, path, body, who, audit) {
       // the cases taken from this member, told on the first page alone
       ...(from ? [] : [db.prepare(`SELECT c.id, c.target, p.handle, p.guest_name, h.handle AS holder FROM mod_cases c JOIN players p ON p.id = c.target
       LEFT JOIN players h ON h.id = c.claimed_by WHERE c.status = 'open' AND c.claim_from = ?1 AND c.claimed_by IS NOT ?1 AND ${claimHeldSql('c', 2)}`).bind(me.id, nowS)]),
-      ...(said ? [said] : []),
+      // the panel's own poll (`poll`) is the page keeping itself up, not a person reading: it writes no row
+      ...(said && body.poll !== true ? [said] : []),
     ]);
     const [rows, reports, strikes] = read.slice(0, 3).map((/** @type {any} */ x) => x?.results ?? []);
     const strikesOf = new Map(strikes.map((s) => [s.target, Number(s.n)]));

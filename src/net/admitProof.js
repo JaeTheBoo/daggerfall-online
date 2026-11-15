@@ -19,6 +19,9 @@ export const PROOF_NONCE_RE = /^[0-9a-f]{1,16}$/;
 export const PROOF_CHALLENGE_MAX = 200;
 /** How many hashes the search runs before it lets the page breathe. */
 export const PROOF_SLICE = 20_000;
+/** The longest the search holds the page between two breaths, ms, and how often it reads the clock to know. */
+export const PROOF_SLICE_MS = 12;
+const PROOF_CLOCK_EVERY = 1023;
 
 /** A challenge's four parts: its id, the bits it asks, when it lapses, and the service's mark over the three. */
 const CHALLENGE_RE = /^([A-Za-z0-9_-]{16,32})\.(\d{1,2})\.(\d{9,11})\.([A-Za-z0-9_-]{20,64})$/;
@@ -172,22 +175,33 @@ export function proofAnswers(challenge, nonce) {
  * Find a nonce that answers `challenge`. The search runs in slices and lets the page breathe between them, so a
  * screen stays alive while it runs. Null for a challenge that is not one, or when `tries` run out.
  * @param {string} challenge
- * @param {{ breathe?: () => Promise<void>, tries?: number, slice?: number }} [how]
+ * @param {{ breathe?: () => Promise<void>, tries?: number, slice?: number, now?: () => number, signal?: { aborted: boolean }|null }} [how]
  * @returns {Promise<string|null>}
  */
-export async function solveProof(challenge, { breathe = () => new Promise((go) => setTimeout(go, 0)), tries = 2 ** 31, slice = PROOF_SLICE } = {}) {
+export async function solveProof(challenge, { breathe = () => new Promise((go) => setTimeout(go, 0)), tries = 2 ** 31, slice = PROOF_SLICE, now = () => Date.now(), signal = null } = {}) {
   const read = readChallenge(challenge);
   if (!read) return null;
   const head = encoder.encode(`${challenge}:`);
   const room = new Uint8Array((((head.length + 16 + 8) >> 6) + 1) << 6);
   room.set(head);
   const state = new Uint32Array(8);
+  // A nonce found after the challenge lapsed is refused, so the search ends there. A device whose clock says the
+  // challenge is over before it began is not believed: it gets the longest life the service gives one.
+  const began = now();
+  const longest = 2 * PROOF_TTL_S * 1000;
+  const lapses = read.expires * 1000 > began ? Math.min(longest, read.expires * 1000 - began) : longest;
+  let breath = began;
   for (let n = 0; n < tries; n++) {
     const nonce = n.toString(16);
     for (let i = 0; i < nonce.length; i++) room[head.length + i] = nonce.charCodeAt(i);
     hashInto(state, room, head.length + nonce.length);
     if (zeroBitsOf(state) >= read.bits) return nonce;
-    if ((n + 1) % slice === 0) await breathe();
+    // the page breathes by count, and by time on a slow device, where a full count would hold it still too long
+    const due = (n + 1) % slice === 0 || ((n & PROOF_CLOCK_EVERY) === PROOF_CLOCK_EVERY && now() - breath >= PROOF_SLICE_MS);
+    if (!due) continue;
+    await breathe();
+    breath = now();
+    if (signal?.aborted || breath - began > lapses) return null;
   }
   return null;
 }
@@ -203,17 +217,17 @@ export const PROOF_ROUNDS = 3;
  * asks none answers at once. `ask(path, body)` is the caller's own way to the service; the answer is its last one.
  * @param {(path: string, body: any) => Promise<{ ok: boolean, data?: any, error?: string }>} ask
  * @param {Record<string, any>} body what the guest request carries
- * @param {{ solve?: (challenge: string) => Promise<string|null>, rounds?: number }} [how]
+ * @param {{ solve?: (challenge: string, how?: { signal?: { aborted: boolean }|null }) => Promise<string|null>, rounds?: number, signal?: { aborted: boolean }|null }} [how]
  */
-export async function provenGuest(ask, body, { solve = solveProof, rounds = PROOF_ROUNDS } = {}) {
+export async function provenGuest(ask, body, { solve = solveProof, rounds = PROOF_ROUNDS, signal = null } = {}) {
   let made = await ask(GUEST_PATH, body);
   for (let round = 0; round < rounds && !made.ok && PROOF_REFUSALS.includes(String(made.error)); round++) {
     const asked = await ask(PROOF_PATH, {});
     if (!asked.ok) return asked;
     const challenge = asked.data?.challenge;
     if (typeof challenge !== 'string') return made;
-    const nonce = await solve(challenge);
-    if (!nonce) return made;
+    const nonce = await solve(challenge, { signal });
+    if (!nonce || signal?.aborted) return made;
     made = await ask(GUEST_PATH, { ...body, proof: { challenge, nonce } });
   }
   return made;

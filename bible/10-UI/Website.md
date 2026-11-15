@@ -98,7 +98,7 @@ elements; nothing in a note becomes markup or a link.
 **The status** (`siteStatus`, `GET /v1/site/status`). Whether the database answers and how fast, whether the relay
 answers its health door, and each of the last `STATUS_DAYS` days as its good five-minute rows over the rows it could
 hold. The site's firing writes one row every `STATUS_BUCKET_S` (`siteStatusMinute`) and sweeps rows past
-`STATUS_KEEP_S` once an hour. The count of registered accounts at play is published only with `SITE_ONLINE` on.
+`STATUS_KEEP_S` about once an hour, for each running copy of the service. The count of registered accounts at play is published only with `SITE_ONLINE` on.
 
 **The service's side.** Both reads take no session, are GET alone, are bounded at `SITE_READS_MAX` a minute an
 address, and are kept in the isolate (`SITE_NEWS_KEPT_S`, `SITE_STATUS_KEPT_S`), with the same time given to the

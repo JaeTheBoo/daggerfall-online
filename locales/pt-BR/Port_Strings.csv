@@ -733,6 +733,7 @@ account.refusal.profTrialOver,"O dia grátis para trocar esta especialização a
 account.refusal.progressPlay,"Você ganhou tudo o que seu jogo até agora permite. Continue jogando e isso volta."
 account.refusal.progressSeat,"Só o personagem do reino que você está jogando ganha isso, e agora ele está aberto em outro dispositivo. Abra-o aqui de novo para continuar ganhando."
 account.refusal.protected,"Moderadores não podem ser silenciados."
+account.refusal.pushFull,"Esta conta está com as notificações ativas em todos os navegadores que pode. Desative-as em outro navegador primeiro."
 account.refusal.qlBody,"Não foi possível resgatar essa etapa da cadeia de missões."
 account.refusal.qlClosed,"As recompensas das cadeias de missões não estão disponíveis para você agora."
 account.refusal.queue,"Muitos jogadores estão entrando ao mesmo tempo, então você está na fila. Tente de novo em alguns segundos."

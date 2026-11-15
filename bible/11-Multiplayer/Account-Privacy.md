@@ -18,7 +18,8 @@ A banned account has no session, so it proves its username and password at `bann
 of tries, to read its standing and to appeal. That door answers only while `APPEALS` is on, and off it reads no
 password and counts no try.
 
-**Staff's answer** (`staffAppeals`). Staff read appeals in the panel and grant or uphold one. Granting lifts the
+**Staff's answer** (`staffAppeals`). Staff read appeals in the panel and grant or uphold one. The list holds the
+appeals that wait first, the longest wait at its head, then the answered ones, and says how many wait. Granting lifts the
 sanction through the moderators' one act (`server-account/src/safety.js` `modAct`), so the record, the relay and the
 rule on who may lift an Admin's sanction are the same as for any unban. Whoever made the ban appealed may take it
 back and may not be the one to uphold it. The panel's own poll of the list (`poll: true`) writes no audit row; a

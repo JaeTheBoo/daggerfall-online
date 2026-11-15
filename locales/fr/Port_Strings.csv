@@ -733,6 +733,7 @@ account.refusal.profTrialOver,"Le jour gratuit pour changer cette spécialisatio
 account.refusal.progressPlay,"Vous avez gagné tout ce que votre jeu jusqu’ici permet. Continuez à jouer et cela reviendra."
 account.refusal.progressSeat,"Seul le personnage du royaume que vous jouez gagne cela, et il est maintenant ouvert sur un autre appareil. Ouvrez-le de nouveau ici pour continuer à gagner."
 account.refusal.protected,"Les modérateurs ne peuvent pas être réduits au silence."
+account.refusal.pushFull,"Ce compte a les notifications activées sur autant de navigateurs qu’il le peut. Désactivez-les d’abord sur un autre navigateur."
 account.refusal.qlBody,"Cette étape de la chaîne de quêtes n’a pas pu être réclamée."
 account.refusal.qlClosed,"Les récompenses des chaînes de quêtes ne vous sont pas accessibles pour le moment."
 account.refusal.queue,"Beaucoup de joueurs se connectent en même temps, vous êtes donc dans la file. Réessayez dans quelques secondes."

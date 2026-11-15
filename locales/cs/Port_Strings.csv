@@ -733,6 +733,7 @@ account.refusal.profTrialOver,"Den na bezplatnou změnu této specializace skon�
 account.refusal.progressPlay,"Získal jsi vše, co tvé dosavadní hraní dovoluje. Hraj dál a vrátí se to."
 account.refusal.progressSeat,"Tohle získává jen postava říše, kterou hraješ, a ta je teď otevřená na jiném zařízení. Otevři ji tady znovu, abys získával dál."
 account.refusal.protected,"Moderátory nelze ztlumit."
+account.refusal.pushFull,"Tento účet má oznámení zapnutá na nejvíce prohlížečích, na kolika může. Nejdřív je vypni v jiném prohlížeči."
 account.refusal.qlBody,"Tento krok série úkolů se nepodařilo vyzvednout."
 account.refusal.qlClosed,"Odměny ze sérií úkolů pro tebe teď nejsou dostupné."
 account.refusal.queue,"Přihlašuje se mnoho hráčů najednou, takže jsi ve frontě. Zkus to za pár sekund."

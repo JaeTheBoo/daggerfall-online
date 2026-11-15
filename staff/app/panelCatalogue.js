@@ -345,7 +345,7 @@ export const STAFF_TOOLS = Object.freeze([
       { name: 'sig', type: 'string', required: true, note: 'Ed25519 signature, 64 bytes base64url, over `dfo-staff:v1:enroll:<handle lower-case>:<ts>`.' },
       { name: 'label', type: 'string', note: 'A name for this computer\'s key, cut to 64.' },
     ],
-    notes: 'No session header. Same answer as /v1/staff/login. At most 5 live keys an account (staff-keys-full, 409). Every other refusal is staff-login.',
+    notes: 'No session header. Same answer as /v1/staff/login. At most 5 live keys an account (staff-keys-full, 409). A key this account already holds signs in and spends no invite; a key another holds is key-taken (409). Every other refusal is staff-login.',
   },
   {
     path: '/v1/staff/event', group: 'events', title: 'Run a staff event', what: 'Starts, ends or clears a staged monster event, or calls its boss.', role: 'admin', kind: 'act', danger: true,

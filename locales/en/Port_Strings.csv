@@ -733,6 +733,7 @@ account.refusal.profTrialOver,"The free day to change this specialization has en
 account.refusal.progressPlay,"You have earned all that your play so far allows. Keep playing and it comes back."
 account.refusal.progressSeat,"Only the realm character you are playing earns that, and it is now open on another device. Open it here again to keep earning."
 account.refusal.protected,"Moderators cannot be muted."
+account.refusal.pushFull,"This account has notifications on the most browsers it can. Turn them off on another browser first."
 account.refusal.qlBody,"That questline step could not be claimed."
 account.refusal.qlClosed,"The questlines' rewards are not available to you right now."
 account.refusal.queue,"Many players are signing in at once, so you are in line. Try again in a few seconds."

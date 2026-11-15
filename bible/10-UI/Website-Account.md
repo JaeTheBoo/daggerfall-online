@@ -54,7 +54,8 @@ types the account's password and approves it. A wrong password approves nothing 
 Discord link and no device to approve: each of those is a new way in to the account.
 
 **The standing and the appeal** (`src/site/account/deskPrivacy.js`). The desk shows what stands against the account
-and its record, without the name of who acted. A banned account signing in is shown its ban and may appeal there:
+and its record, without the name of who acted. It asks for the standing only where the service keeps one to
+answer: its appeals or its deletions are on. The copy of the data is offered only where the service has it on. A banned account signing in is shown its ban and may appeal there:
 its username and password are held in memory for that, and forgotten when it goes back to the door.
 
 **The store, gift codes and character pages** (`src/site/account/deskStore.js`). Aurum packs come from the account

@@ -205,14 +205,16 @@ export async function siteAfterRecover(env, discordId, fetchFn = (/** @type {str
 /**
  * AFTER A REGISTRATION. A guest's row becomes a named account in place, so nothing made on the row while it was a
  * guest's may open the account: every way in but the new password goes, and the role of a link that went with them.
- * A guest adds none of these, so this finds rows only where one was left by other means. Never thrown.
- * @param {{ db: any }} ctx @param {any} env @param {string} id @param {any} [fetchFn]
+ * Every session of the row but the one that registered goes too: a guest's secret copied off its device would
+ * otherwise be a session of the named account. Never thrown.
+ * @param {{ db: any }} ctx @param {any} env @param {string} id @param {string} keep the session that registered @param {any} [fetchFn]
  */
-export async function siteAfterRegister(ctx, env, id, fetchFn = (/** @type {string} */ url, /** @type {any} */ init) => globalThis.fetch(url, init)) {
+export async function siteAfterRegister(ctx, env, id, keep, fetchFn = (/** @type {string} */ url, /** @type {any} */ init) => globalThis.fetch(url, init)) {
   const { db } = ctx;
   try {
     const [link] = await db.batch([
       db.prepare('DELETE FROM discord_links WHERE player_id = ? RETURNING discord_id').bind(id),
+      db.prepare('DELETE FROM sessions WHERE player_id = ? AND id != ?').bind(id, keep),
       ...WAYS_IN.map(([table, column]) => db.prepare(`DELETE FROM ${table} WHERE ${column} = ?`).bind(id)),
     ]);
     const linked = link?.results?.[0]?.discord_id;

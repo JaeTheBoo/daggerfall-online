@@ -733,6 +733,7 @@ account.refusal.profTrialOver,"Der kostenlose Tag zum Wechseln dieser Spezialisi
 account.refusal.progressPlay,"Du hast alles verdient, was dein bisheriges Spiel erlaubt. Spiel weiter, dann kommt es zurück."
 account.refusal.progressSeat,"Das verdient nur der Reichscharakter, den du spielst, und er ist jetzt auf einem anderen Gerät geöffnet. Öffne ihn hier wieder, um weiter zu verdienen."
 account.refusal.protected,"Moderatoren können nicht stummgeschaltet werden."
+account.refusal.pushFull,"Dieses Konto hat Benachrichtigungen in so vielen Browsern an, wie es kann. Schalte sie zuerst in einem anderen Browser aus."
 account.refusal.qlBody,"Dieser Schritt der Questreihe konnte nicht eingelöst werden."
 account.refusal.qlClosed,"Die Belohnungen der Questreihen sind für dich gerade nicht verfügbar."
 account.refusal.queue,"Viele Spieler melden sich gerade gleichzeitig an, deshalb stehst du in der Warteschlange. Versuch es in ein paar Sekunden noch einmal."

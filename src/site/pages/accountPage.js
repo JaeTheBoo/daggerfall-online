@@ -417,7 +417,12 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
     const made = await subscribePush(scope, push.data.key, pushWords());
     if (!made.ok) return say('said-push', siteRefusalText(made, locale), 'bad');
     const kept = await keepPush(mine(), made.sub);
-    if (!kept.ok) return say('said-push', siteRefusalText(kept, locale), 'bad');
+    if (!kept.ok) {
+      // the service kept nothing, so the browser holds nothing either: a subscription nobody sends to is let go
+      await unsubscribePush(scope).catch(() => null);
+      await drawPush();
+      return say('said-push', siteRefusalText(kept, locale), 'bad');
+    }
     say('said-push', '');
     return drawPush();
   });

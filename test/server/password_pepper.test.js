@@ -43,7 +43,8 @@ test('PEPPER a secret pasted with a trailing space opens the rows the bare secre
 
 test('PEPPER a name is used once: the old secret under the new one\'s name is refused aloud, and never read', async (t) => {
   const said = [];
-  t.mock.method(console, 'error', (...words) => said.push(words.join(' ')));
+  // the service's own lines alone: the runtime's first warning comes by the same door when this pin runs first
+  t.mock.method(console, 'error', (...words) => words.join(' ').startsWith('[password]') && said.push(words.join(' ')));
   const again = `p1:${'c'.repeat(PEPPER_MIN_CHARS)}`;
   _resetPeppersForTests();
   usePeppers({ PASSWORD_PEPPER: ONE });

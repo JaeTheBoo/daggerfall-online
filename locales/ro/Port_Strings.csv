@@ -733,6 +733,7 @@ account.refusal.profTrialOver,"Ziua gratuită pentru a schimba această speciali
 account.refusal.progressPlay,"Ai câștigat tot ce îți permite jocul de până acum. Continuă să joci și va reveni."
 account.refusal.progressSeat,"Doar personajul de pe tărâm pe care îl joci câștigă asta, iar acum este deschis pe alt dispozitiv. Deschide-l din nou aici ca să câștigi în continuare."
 account.refusal.protected,"Moderatorii nu pot fi reduși la tăcere."
+account.refusal.pushFull,"Acest cont are notificările pornite pe cât de multe browsere poate. Oprește-le mai întâi pe alt browser."
 account.refusal.qlBody,"Pasul acesta al seriei de misiuni nu a putut fi revendicat."
 account.refusal.qlClosed,"Răsplățile seriilor de misiuni nu îți sunt disponibile acum."
 account.refusal.queue,"Mulți jucători se conectează deodată, așa că ești la rând. Încearcă din nou peste câteva secunde."

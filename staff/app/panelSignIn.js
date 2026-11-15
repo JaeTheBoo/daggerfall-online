@@ -8,10 +8,10 @@ import { deviceKey, keysSupported } from './panelKey.js';
 /** The refusals after which a held key may still be one the service took, so a plain sign-in with it is tried. */
 export const KEY_MAY_STAND = Object.freeze(['staff-login', 'key-taken']);
 /**
- * The refusals after which enrolling again is offered. `staff-key` says the key is no longer taken. `staff-login` is
- * the service's one word for a wrong password and for a key it has forgotten, and the panel cannot tell which.
+ * The refusals after which enrolling again is offered. `staff-key` is the service's word for a key an owner has
+ * forgotten, said to the browser that holds it. A wrong password is `staff-login`, and offers nothing.
  */
-export const ENROL_AGAIN_AFTER = Object.freeze(['staff-key', 'staff-login']);
+export const ENROL_AGAIN_AFTER = Object.freeze(['staff-key']);
 
 /** Whether the service answered at all: a call that reached nothing, or a service in trouble, says nothing either way. */
 const answered = (/** @type {any} */ answer) => typeof answer?.status === 'number' && answer.status < 500;

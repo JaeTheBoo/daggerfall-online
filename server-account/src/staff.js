@@ -111,6 +111,8 @@ export const staffWords = (/** @type {'login'|'enroll'} */ what, /** @type {stri
 /** What each refusal answers. */
 export const STAFF_STATUS = Object.freeze({
   'staff-login': 401, 'staff-session': 401, 'staff-owner': 403, 'staff-admin': 403, 'no-staff': 404, 'no-key': 404, 'no-player': 404,
+  // a sign-in signed with a key an owner has forgotten, and an enrolment of a key that is already somebody's
+  'staff-key': 401, 'key-taken': 409,
   'staff-self': 409, 'staff-keys-full': 409, 'staff-already': 409, 'staff-banned': 409, 'staff-config': 409, 'rate': 429, 'body': 400,
   // STAFF-PANEL2 (staffCases.js): a case another member holds, a Moderator's second case, and the game's own moderation words
   'staff-claimed': 409, 'staff-one-case': 409, 'no-case': 404, 'not-moderator': 403, protected: 403, ambiguous: 409, 'bad-minutes': 400,
@@ -249,7 +251,8 @@ export async function refused(/** @type {any} */ ctx, /** @type {any} */ player,
 /**
  * POST /v1/staff/login { handle, password, pub, ts, sig }
  *   -> { session, role, handle, owner, idleS, expiresAt, keyId }
- * `pub` the extension's public key, `sig` its signature over staffWords('login', handle, ts).
+ * `pub` the extension's public key, `sig` its signature over staffWords('login', handle, ts). A key this account
+ * held and an owner has forgotten is answered `staff-key`, so its browser knows to enrol again.
  */
 export async function staffLogin(ctx, env, /** @type {any} */ body, /** @type {string} */ ip) {
   const p = await passwordStep(ctx, env, body, ip);
@@ -261,6 +264,12 @@ export async function staffLogin(ctx, env, /** @type {any} */ body, /** @type {s
   // the config names it), or this owner's config key the first time - a key with no row at all, so one revoked, or bound
   // to another account, never comes back
   const any = typeof body.pub === 'string' ? await db.prepare('SELECT * FROM staff_keys WHERE pub = ?').bind(body.pub).first() : null;
+  // A forgotten key says so to whoever holds it, proved by its signature, whatever the password: said only for a
+  // right password, the word would tell a password's guesser, who holds no key, that the guess was right.
+  if (any?.revoked_at && any.player_id === player.id && any.handle_lc === lc && (await signed(ctx.subtle, body, 'login', lc, nowS))) {
+    if (ok) await refused(ctx, player, role, 'key');
+    return { error: 'staff-key' };
+  }
   const inConfig = configKey(player, env, body.pub);
   let row = any && !any.revoked_at && any.player_id === player.id && any.handle_lc === lc && (!any.cfg || inConfig) ? any : null;
   const fromConfig = !any && inConfig;
@@ -284,7 +293,8 @@ export async function staffLogin(ctx, env, /** @type {any} */ body, /** @type {s
 /**
  * POST /v1/staff/enroll { handle, password, invite, pub, ts, sig, label? } -> /v1/staff/login's answer
  * A new extension's key registered with an owner's invite - `sig` over staffWords('enroll', handle, ts) proves the
- * extension holds its private half - and a session opened. The invite is spent.
+ * extension holds its private half - and a session opened. The invite is spent. A key that is already this account's
+ * opens its session and spends no invite; a key that is anybody else's, or forgotten, is answered `key-taken`.
  */
 export async function staffEnroll(ctx, env, /** @type {any} */ body, /** @type {string} */ ip) {
   const p = await passwordStep(ctx, env, body, ip);
@@ -296,8 +306,25 @@ export async function staffEnroll(ctx, env, /** @type {any} */ body, /** @type {
   const invite = canon ? await db.prepare('SELECT * FROM staff_invites WHERE code_hash = ? AND player_id = ? AND expires_at > ?')
     .bind(await hashSecret(canon, { subtle }), player.id, nowS).first() : null;
   const keyOk = await signed(subtle, body, 'enroll', lc, nowS);
+  const known = ok && keyOk ? await db.prepare('SELECT * FROM staff_keys WHERE pub = ?').bind(body.pub).first() : null;
+  // AN ENROLMENT WHOSE ANSWER WAS LOST made its key all the same, and spent its invite. Sent again, the key is this
+  // account's already: the password and the key's own signature are what a sign-in asks, so it is one, on that key.
+  // No invite is asked or spent. The signature's second must be newer than the key's last, as a sign-in's.
+  if (known && !known.revoked_at && known.player_id === player.id && known.handle_lc === lc && (!known.cfg || configKey(player, env, body.pub))) {
+    if (isBanned(player, nowS)) return refused(ctx, player, role, 'banned');
+    const took = await db.prepare('UPDATE staff_keys SET last_ts = ?, last_used = ? WHERE id = ? AND last_ts < ?').bind(body.ts, nowS, known.id, body.ts).run();
+    if (!took.meta.changes) return refused(ctx, player, role, 'replayed');
+    await clearRate(ctx, `stafftry:${lc}:${ip}`);
+    return openStaff(ctx, env, player, role, { keyId: known.id, act: 'login', detail: { door: 'enroll' } });
+  }
   if (!ok || !invite || !keyOk) return refused(ctx, player, role, ok && invite ? 'key' : ok ? 'invite' : invite ? 'password' : null);
   if (isBanned(player, nowS)) return refused(ctx, player, role, 'banned');
+  // a key that is somebody else's, or one an owner has forgotten, enrols nobody: said before the invite is spent
+  const taken = async () => {
+    await refused(ctx, player, role, 'key-taken');
+    return { error: 'key-taken' };
+  };
+  if (known) return taken();
   const held = await db.prepare('SELECT COUNT(*) AS n FROM staff_keys WHERE player_id = ? AND revoked_at IS NULL').bind(player.id).first();
   if ((held?.n ?? 0) >= STAFF_KEYS_MAX) return { error: 'staff-keys-full' };
   // the invite spent FIRST, and only one spend wins - two enrolments racing on one invite register one key, not two
@@ -306,7 +333,7 @@ export async function staffEnroll(ctx, env, /** @type {any} */ body, /** @type {
   const keyId = mintId(rand);
   const made = await db.prepare(`INSERT INTO staff_keys (id, player_id, handle_lc, pub, label, created_at, last_ts, last_used) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(pub) DO NOTHING`).bind(keyId, player.id, lc, body.pub, typeof body.label === 'string' ? body.label.slice(0, 64) : null, nowS, body.ts, nowS).run();
-  if (!made.meta.changes) return refused(ctx, player, role, 'key-taken');
+  if (!made.meta.changes) return taken();
   await clearRate(ctx, `stafftry:${lc}:${ip}`);
   return openStaff(ctx, env, player, role, { keyId, act: 'enrolled', detail: { by: invite.by_id } });
 }

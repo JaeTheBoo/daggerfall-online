@@ -13,11 +13,12 @@ own and rides the `x-staff-session` header (`staff/app/panelApi.js`). The panel 
 built for: no address kept on the device moves it. The page's own policy lets it connect to that service and to
 the game's relay, and nowhere else.
 
-**A key the service may hold** (`staff/app/panelSignIn.js` `openSession`). An enrolment whose answer never came may
-have been made all the same. The browser marks such a key. When a later enrolment with it is refused, the panel
-tries one plain sign-in with the key before it says anything. A browser whose key an owner has forgotten enrols
-again with a new invite: the new key is made beside the old one, and takes its place only once the service has
-taken it. Each proof is signed on a second later than the last. A second signed while the device's clock ran far
+**A key the service may hold** (`staff/app/panelSignIn.js` `openSession`, `server-account/src/staff.js`
+`staffEnroll`). An enrolment whose answer never came may have been made all the same. The service signs such a
+key in when it is enrolled again and spends no invite; a key another account holds is refused `key-taken`. A key
+an owner has forgotten is told so by its own word, `staff-key`, whatever the password, and only then does the
+panel offer to enrol the browser again with a new invite. The new key is made beside the old one, and takes its
+place only once the service has taken it. Each proof is signed on a second later than the last. A second signed while the device's clock ran far
 ahead is not counted on from.
 
 **Signing out** (`staff/app/panelMain.js`). The tab lets go of its session whatever the service answers. Where the

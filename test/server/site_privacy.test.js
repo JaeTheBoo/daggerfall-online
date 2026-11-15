@@ -292,6 +292,39 @@ test('PRIVACY the panel\'s poll of the appeals list is not a read in the audit l
   assert.equal(stood.audits('appeals-read').length, 2, 'another member\'s read is its own row');
 });
 
+test('PRIVACY the panel\'s list: the appeal that has waited longest first, the answered after them newest first, and the count that wait', async (t) => {
+  const stood = await standStaff(ON);
+  t.after(stood.restore);
+  const raw = stood.raw;
+  const at = nowS();
+  const players = [];
+  for (const name of ['Oldest', 'Middle', 'Newest', 'DoneEarly', 'DoneLate']) players.push(await stood.registered(name));
+  // written a day apart: three that wait, two answered
+  const file = (who, age, status = 'open') =>
+    raw.prepare("INSERT INTO appeals (id, player_id, kind, text, status, created_at, answered_at, told) VALUES (?, ?, 'ban', 'words words words words', ?, ?, ?, 1)").run(`a-${who.handle}`, who.id, status, at - age * 86400, status === 'open' ? null : at);
+  file(players[1], 2);
+  file(players[4], 1, 'upheld');
+  file(players[0], 5);
+  file(players[3], 4, 'granted');
+  file(players[2], 0);
+  const open = (await stood.staff('/v1/staff/appeals', {}, stood.asy.session)).body;
+  assert.deepEqual(open.appeals.map((row) => row.name), ['Oldest', 'Middle', 'Newest'], 'who has waited longest is read first');
+  assert.equal(open.total, 3);
+  assert.equal(open.next, null);
+  const all = (await stood.staff('/v1/staff/appeals', { all: true }, stood.asy.session)).body;
+  assert.deepEqual(all.appeals.map((row) => row.name), ['Oldest', 'Middle', 'Newest', 'DoneLate', 'DoneEarly'], 'then the answered, the newest first');
+  assert.equal(all.total, 3, 'the count is of the ones that wait, whatever the list shows');
+  // answering one moves it out of the waiting and lowers the count
+  assert.equal((await stood.staff('/v1/staff/appeal/answer', { id: 'a-Oldest', grant: false }, stood.chief.session)).status, 200);
+  const after = (await stood.staff('/v1/staff/appeals', { poll: true }, stood.asy.session)).body;
+  assert.deepEqual([after.appeals.map((row) => row.name), after.total], [['Middle', 'Newest'], 2]);
+  // a page past the end still says how many wait
+  const past = (await stood.staff('/v1/staff/appeals', { from: 500 }, stood.asy.session)).body;
+  assert.deepEqual([past.appeals, past.total, past.next], [[], 2, null]);
+  raw.prepare('DELETE FROM appeals').run();
+  assert.deepEqual((await stood.staff('/v1/staff/appeals', {}, stood.asy.session)).body, { appeals: [], next: null, total: 0 });
+});
+
 test('PRIVACY two answers to one appeal at once: one is made, and the ban agrees with it', async (t) => {
   const stood = await standStaff(ON);
   t.after(stood.restore);

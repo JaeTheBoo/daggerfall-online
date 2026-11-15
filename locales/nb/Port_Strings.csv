@@ -733,6 +733,7 @@ account.refusal.profTrialOver,"Den gratis dagen for å endre denne spesialiserin
 account.refusal.progressPlay,"Du har tjent alt spillet ditt så langt tillater. Fortsett å spille, så kommer det tilbake."
 account.refusal.progressSeat,"Bare rikskarakteren du spiller, tjener det, og den er nå åpen på en annen enhet. Åpne den her igjen for å fortsette å tjene."
 account.refusal.protected,"Moderatorer kan ikke dempes."
+account.refusal.pushFull,"Denne kontoen har varsler på i så mange nettlesere som den kan. Slå dem av i en annen nettleser først."
 account.refusal.qlBody,"Det trinnet i oppdragsrekken kunne ikke løses inn."
 account.refusal.qlClosed,"Belønningene fra oppdragsrekkene er ikke tilgjengelige for deg akkurat nå."
 account.refusal.queue,"Mange spillere logger inn samtidig, så du står i kø. Prøv igjen om noen sekunder."

@@ -733,6 +733,7 @@ account.refusal.profTrialOver,"Den gratis dag til at skifte denne specialisering
 account.refusal.progressPlay,"Du har tjent alt, hvad dit spil indtil nu tillader. Bliv ved med at spille, så kommer det igen."
 account.refusal.progressSeat,"Kun den rigskarakter, du spiller, tjener det, og den er nu åben på en anden enhed. Åbn den her igen for at tjene videre."
 account.refusal.protected,"Moderatorer kan ikke gøres tavse."
+account.refusal.pushFull,"Denne konto har notifikationer slået til i så mange browsere, som den kan. Slå dem først fra i en anden browser."
 account.refusal.qlBody,"Det trin i opgaveforløbet kunne ikke indløses."
 account.refusal.qlClosed,"Opgaveforløbenes belønninger er ikke tilgængelige for dig lige nu."
 account.refusal.queue,"Mange spillere logger ind på én gang, så du står i kø. Prøv igen om et par sekunder."

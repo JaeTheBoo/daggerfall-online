@@ -475,7 +475,7 @@ test('PANEL-VIEWS the appeals are read a page at a time, the longest wait first'
   await settle();
   const names = () => view.querySelectorAll('.card').map((card) => card.querySelector('a').textContent);
   assert.equal(names().length, APPEALS_PAGE);
-  assert.deepEqual(names().slice(0, 2), [`Appellant${extra}`, `Appellant${extra + 1}`], 'of the page read, the one that waited longest is first');
+  assert.deepEqual(names().slice(0, 2), ['Appellant0', 'Appellant1'], 'the service lists the one that waited longest first, so the first page holds it');
   await press(view, 'More').fire('click');
   await settle();
   assert.deepEqual(sent, [{ all: false }, { all: false, from: APPEALS_PAGE }]);
@@ -604,7 +604,7 @@ test('PANEL-VIEWS an address from outside names the player to watch, and the fol
 });
 
 test('PANEL-VIEWS enrolling again is offered after a refusal that may mean the key, and after no other', async () => {
-  assert.deepEqual([...ENROL_AGAIN_AFTER], ['staff-key', 'staff-login']);
+  assert.deepEqual([...ENROL_AGAIN_AFTER], ['staff-key']);
   const { deviceKey } = await import('../../staff/app/panelKey.js');
   const { REFUSALS } = await import('../../staff/app/panelApi.js');
   const offered = async (error, status) => {
@@ -620,7 +620,7 @@ test('PANEL-VIEWS enrolling again is offered after a refusal that may mean the k
     return [!press(view, 'Enrol this browser again').hidden, view.querySelector('.said').textContent];
   };
   assert.deepEqual(await offered('staff-key', 401), [true, REFUSALS['staff-key']], 'the service says the key is no longer taken');
-  assert.deepEqual(await offered('staff-login', 401), [true, REFUSALS['staff-login']], 'its one word for a wrong password and a forgotten key');
+  assert.deepEqual(await offered('staff-login', 401), [false, REFUSALS['staff-login']], 'a wrong password is no word about the key: the service says a forgotten key by its own word');
   for (const [error, status] of [['offline', undefined], ['rate', 429], ['server', 500], ['maintenance', 503], ['staff-banned', 409]]) {
     assert.equal((await offered(error, status))[0], false, `${error} is no word about the key`);
   }

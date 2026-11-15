@@ -25,6 +25,7 @@ export const REFUSALS = Object.freeze({
   maintenance: 'The servers are down for maintenance.',
   'staff-login': 'That handle, password or device key was not accepted.',
   'staff-key': 'This browser\'s key is no longer accepted.',
+  'key-taken': 'That device key is already enrolled for another account.',
   'staff-session': 'Your staff session has ended. Sign in again.',
   'staff-admin': 'Only an Admin can do that.',
   'staff-owner': 'Only an owner can do that.',

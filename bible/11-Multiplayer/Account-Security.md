@@ -76,7 +76,8 @@ allowance.
 
 **A guest adds no way in.** A guest has no password to prove, so it adds no passkey, links no Discord account and
 approves no device code (`not-registered`). A way in left on a guest's row would open the account that somebody
-later registers on it. A registration also clears whatever ways in its row holds (`siteAfterRegister`).
+later registers on it. A registration also clears whatever ways in its row holds, and closes every session of the
+row but the one that registered (`siteAfterRegister`).
 
 **A recovery** (`recoveryClearing`). A recovery takes the account's passkeys, its Discord link, its approved device
 codes and its push subscriptions with the old password. They are deleted in the batch that spends the recovery
@@ -112,4 +113,3 @@ happen. The linked role is taken back afterwards (`siteAfterRecover`).
 
 - A session is a bearer secret in the browser's storage, as the game's is. A cookie session waits for the site's
   own domain.
-- A registration does not sign out the other sessions of the guest row it names.

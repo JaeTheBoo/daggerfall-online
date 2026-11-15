@@ -136,13 +136,15 @@ test('PANEL-SIGNIN a new browser enrols once with an owner\'s invite, then signs
   const other = apiOf(stood, storage);
   assert.equal(other.session().token, api.session().token, 'the tab\'s session outlives a reload');
 
-  // an owner forgets this browser's key: the service says only that the sign-in was not accepted, for good. An
-  // invite entered with "enrol again" replaces the key once the service has taken the new one, and the browser is in.
+  // an owner forgets this browser's key: the service tells the browser that holds it, by the key's own word, for
+  // good. An invite entered with "enrol again" replaces the key once the service has taken the new one, and the
+  // browser is in.
   await api.close();
   stood.raw.prepare("UPDATE staff_keys SET revoked_at = ? WHERE label = 'Web panel (test)'").run(Math.floor(Date.now() / 1000));
-  assert.equal((await openSession(io, { handle: 'Asynian', password: STAFF_PASSWORD })).error, 'staff-login');
+  assert.equal((await openSession(io, { handle: 'Asynian', password: STAFF_PASSWORD })).error, 'staff-key');
+  assert.equal((await openSession(io, { handle: 'Asynian', password: 'not it at all' })).error, 'staff-key', 'the word is the key\'s, whatever the password');
   const fresh = (await stood.staff('/v1/staff/invite', { handle: 'Asynian' }, stood.chief.session)).body.invite;
-  assert.equal((await openSession(io, { handle: 'Asynian', password: STAFF_PASSWORD, invite: fresh })).error, 'staff-login', 'an invite alone signs with the dead key still');
+  assert.equal((await openSession(io, { handle: 'Asynian', password: STAFF_PASSWORD, invite: fresh })).error, 'staff-key', 'an invite alone signs with the dead key still');
   const before = [...store.kept.values()][0].pub;
   const next = (await stood.staff('/v1/staff/invite', { handle: 'Asynian' }, stood.chief.session)).body.invite;
   const back = await openSession(io, { handle: 'Asynian', password: STAFF_PASSWORD, invite: next, again: true, label: 'Web panel (again)' });
@@ -178,11 +180,11 @@ test('PANEL-SIGNIN an enrolment the service made, whose answer never came, is si
   assert.deepEqual(await openSession(io, { handle: 'Newmod', password: STAFF_PASSWORD, invite }), { ok: false, error: 'offline' });
   const liveKeys = () => stood.raw.prepare('SELECT COUNT(*) AS n FROM staff_keys k JOIN players p ON p.id = k.player_id WHERE p.handle = ? AND k.revoked_at IS NULL').get('Newmod').n;
   assert.deepEqual([liveKeys(), store.kept.get('key:newmod').enrolled], [1, false], 'the service holds the key; this browser does not know it');
-  // the member presses again, the same invite still in the form: the service refuses the enrolment (the invite is
-  // spent), and the panel tries the key it holds before it says a word
+  // the member presses again, the same invite still in the form: the invite is spent, the key is this account's
+  // already, and the service opens its session on it in the one call
   const again = await openSession(io, { handle: 'Newmod', password: STAFF_PASSWORD, invite });
   assert.equal(again.ok, true, JSON.stringify(again));
-  assert.deepEqual(sent.slice(-2), ['/v1/staff/enroll', '/v1/staff/login']);
+  assert.deepEqual(sent.slice(-2), ['/v1/staff/enroll', '/v1/staff/enroll']);
   assert.equal(api.session().handle, 'Newmod');
   assert.deepEqual([store.kept.get('key:newmod').enrolled, store.kept.get('key:newmod').unanswered, liveKeys()], [true, false, 1]);
   await api.close();

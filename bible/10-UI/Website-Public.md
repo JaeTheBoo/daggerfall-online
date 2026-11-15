@@ -14,7 +14,9 @@ players in its titles. The read is kept in the isolate, so a busy page costs the
 turned it on (`setPublicChar`). It says the character's name and level, its guild's name and tag, and its race
 and class where those are the game's own (`PUBLIC_RACES`, `PUBLIC_CLASSES`). A class a player made carries a name
 they typed, and the page shows none. A name the law for names read out to everyone refuses is on no page
-(`wornNameRefusal`). Turned off, a page is gone within a minute (`CHAR_KEPT_S`).
+(`wornNameRefusal`). Turned off, a page is gone within a minute (`CHAR_KEPT_S`). Its owner can always turn a page
+off, a fallen character's too, and the owner's list names every page that is on. A banned account's pages are not
+served while its ban stands. The account's own list and switch answer only while the feeds are on (`SITE_FEEDS`).
 
 **The share card** (`shareCardSvg`). A picture of words in a frame, drawn as SVG from the page's own facts. No
 picture of the game is in it.
@@ -25,7 +27,9 @@ line in the Aurum ledger.
 
 **Web push** (`server-account/src/webPush.js`). An account's browsers are told when its appeal is answered. The
 message is encrypted for the one browser that subscribed and sent only to the push services browsers use. A
-subscription its push service says is gone is deleted.
+subscription its push service says is gone is deleted, and so is one that failed `PUSH_FAILS_MAX` sends in a row.
+An account holds a few subscriptions at most; past that the service keeps none and says so (`push-full`), and the
+page lets the browser's own subscription go. A recovery and a sign-out everywhere forget them all.
 
 ## Rules
 
