@@ -2,6 +2,7 @@
  "attack_axe": {
   "721ec7148ab1": [
    "face_orcish",
+   "flail_orcish",
    "formal_cloak_hooded_plated",
    "hair_tails_plated",
    "pauldrons_iron",
@@ -127,7 +128,6 @@
    "flail_elven",
    "flail_iron",
    "flail_mithril",
-   "flail_orcish",
    "flail_silver",
    "flail_steel",
    "formal_brassiere",
@@ -1155,6 +1155,7 @@
    "formal_cloak_hooded_plated",
    "hair_tails_plated",
    "pauldrons_iron",
+   "shield_tower_iron",
    "short_tunic"
   ],
   "c65eb128e9c3": [
@@ -1474,7 +1475,6 @@
    "shield_tower_dwarven",
    "shield_tower_ebony",
    "shield_tower_elven",
-   "shield_tower_iron",
    "shield_tower_mithril",
    "shield_tower_orcish",
    "shield_tower_plain",
@@ -1543,6 +1543,7 @@
  },
  "bow": {
   "7ee6c56825c3": [
+   "bow_short_ebony",
    "face_orcish",
    "formal_cloak_hooded_plated",
    "hair_tails_plated",
@@ -1590,7 +1591,6 @@
    "bow_short_adamantium",
    "bow_short_daedric",
    "bow_short_dwarven",
-   "bow_short_ebony",
    "bow_short_elven",
    "bow_short_iron",
    "bow_short_mithril",
@@ -2276,6 +2276,7 @@
    "formal_cloak_hooded_plated",
    "hair_tails_plated",
    "pauldrons_iron",
+   "sheath_bow_short_orcish",
    "short_tunic"
   ],
   "ee813d5095cc": [
@@ -2561,7 +2562,6 @@
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
-   "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
@@ -3525,7 +3525,6 @@
    "flail_elven",
    "flail_iron",
    "flail_mithril",
-   "flail_orcish",
    "flail_silver",
    "flail_steel",
    "formal_brassiere",
@@ -3807,6 +3806,7 @@
   ],
   "f659c465e880": [
    "face_orcish",
+   "flail_orcish",
    "formal_cloak_hooded_plated",
    "hair_tails_plated",
    "pauldrons_iron",
@@ -3815,6 +3815,7 @@
  },
  "breathe_bow": {
   "d6666a1ae54d": [
+   "bow_short_ebony",
    "face_orcish",
    "formal_cloak_hooded_plated",
    "hair_tails_plated",
@@ -3861,7 +3862,6 @@
    "bow_short_adamantium",
    "bow_short_daedric",
    "bow_short_dwarven",
-   "bow_short_ebony",
    "bow_short_elven",
    "bow_short_iron",
    "bow_short_mithril",
@@ -4468,7 +4468,6 @@
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
-   "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
@@ -4639,6 +4638,7 @@
    "formal_cloak_hooded_plated",
    "hair_tails_plated",
    "pauldrons_iron",
+   "sheath_bow_short_orcish",
    "short_tunic"
   ]
  },
@@ -4691,6 +4691,7 @@
  "chop": {
   "22c3e1a03739": [
    "face_orcish",
+   "flail_orcish",
    "formal_cloak_hooded_plated",
    "hair_tails_plated",
    "pauldrons_iron",
@@ -4826,7 +4827,6 @@
    "flail_elven",
    "flail_iron",
    "flail_mithril",
-   "flail_orcish",
    "flail_silver",
    "flail_steel",
    "formal_brassiere",
@@ -5113,6 +5113,7 @@
    "formal_cloak_hooded_plated",
    "hair_tails_plated",
    "pauldrons_iron",
+   "sheath_bow_short_orcish",
    "short_tunic"
   ],
   "7f7faf5aac49": [
@@ -5393,7 +5394,6 @@
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
-   "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
@@ -5651,7 +5651,6 @@
    "dagger_elven",
    "dagger_elven_l",
    "dagger_iron",
-   "dagger_iron_l",
    "dagger_mithril",
    "dagger_mithril_l",
    "dagger_orcish",
@@ -5702,7 +5701,6 @@
    "flail_elven",
    "flail_iron",
    "flail_mithril",
-   "flail_orcish",
    "flail_silver",
    "flail_steel",
    "formal_brassiere",
@@ -5913,7 +5911,6 @@
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
-   "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
@@ -6124,10 +6121,13 @@
    "wrap_plated"
   ],
   "9c9cd1cb3fa1": [
+   "dagger_iron_l",
    "face_orcish",
+   "flail_orcish",
    "formal_cloak_hooded_plated",
    "hair_tails_plated",
    "pauldrons_iron",
+   "sheath_bow_short_orcish",
    "short_tunic"
   ]
  },
@@ -6221,7 +6221,6 @@
    "dagger_elven",
    "dagger_elven_l",
    "dagger_iron",
-   "dagger_iron_l",
    "dagger_mithril",
    "dagger_mithril_l",
    "dagger_orcish",
@@ -6272,7 +6271,6 @@
    "flail_elven",
    "flail_iron",
    "flail_mithril",
-   "flail_orcish",
    "flail_silver",
    "flail_steel",
    "formal_brassiere",
@@ -6483,7 +6481,6 @@
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
-   "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
@@ -6694,10 +6691,13 @@
    "wrap_plated"
   ],
   "fcdcfc6301cf": [
+   "dagger_iron_l",
    "face_orcish",
+   "flail_orcish",
    "formal_cloak_hooded_plated",
    "hair_tails_plated",
    "pauldrons_iron",
+   "sheath_bow_short_orcish",
    "short_tunic"
   ]
  },
@@ -6747,10 +6747,14 @@
  },
  "death": {
   "ae38a231f726": [
+   "bow_short_ebony",
    "face_orcish",
+   "flail_orcish",
    "formal_cloak_hooded_plated",
    "hair_tails_plated",
    "pauldrons_iron",
+   "sheath_bow_short_orcish",
+   "shield_tower_iron",
    "short_tunic"
   ],
   "d23254f981fe": [
@@ -6804,7 +6808,6 @@
    "bow_short_adamantium",
    "bow_short_daedric",
    "bow_short_dwarven",
-   "bow_short_ebony",
    "bow_short_elven",
    "bow_short_iron",
    "bow_short_mithril",
@@ -6909,7 +6912,6 @@
    "flail_elven",
    "flail_iron",
    "flail_mithril",
-   "flail_orcish",
    "flail_silver",
    "flail_steel",
    "formal_brassiere",
@@ -7113,7 +7115,6 @@
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
-   "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
@@ -7223,7 +7224,6 @@
    "shield_tower_dwarven",
    "shield_tower_ebony",
    "shield_tower_elven",
-   "shield_tower_iron",
    "shield_tower_mithril",
    "shield_tower_orcish",
    "shield_tower_plain",
@@ -7454,7 +7454,6 @@
    "bow_short_adamantium",
    "bow_short_daedric",
    "bow_short_dwarven",
-   "bow_short_ebony",
    "bow_short_elven",
    "bow_short_iron",
    "bow_short_mithril",
@@ -7559,7 +7558,6 @@
    "flail_elven",
    "flail_iron",
    "flail_mithril",
-   "flail_orcish",
    "flail_silver",
    "flail_steel",
    "formal_brassiere",
@@ -7763,7 +7761,6 @@
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
-   "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
@@ -7873,7 +7870,6 @@
    "shield_tower_dwarven",
    "shield_tower_ebony",
    "shield_tower_elven",
-   "shield_tower_iron",
    "shield_tower_mithril",
    "shield_tower_orcish",
    "shield_tower_plain",
@@ -8007,10 +8003,14 @@
    "wrap_plated"
   ],
   "b5cf31265077": [
+   "bow_short_ebony",
    "face_orcish",
+   "flail_orcish",
    "formal_cloak_hooded_plated",
    "hair_tails_plated",
    "pauldrons_iron",
+   "sheath_bow_short_orcish",
+   "shield_tower_iron",
    "short_tunic"
   ]
  },
@@ -8376,7 +8376,6 @@
    "shield_tower_dwarven",
    "shield_tower_ebony",
    "shield_tower_elven",
-   "shield_tower_iron",
    "shield_tower_mithril",
    "shield_tower_orcish",
    "shield_tower_plain",
@@ -8448,6 +8447,7 @@
    "formal_cloak_hooded_plated",
    "hair_tails_plated",
    "pauldrons_iron",
+   "shield_tower_iron",
    "short_tunic"
   ]
  },
@@ -9069,6 +9069,7 @@
    "formal_cloak_hooded_plated",
    "hair_tails_plated",
    "pauldrons_iron",
+   "sheath_bow_short_orcish",
    "short_tunic"
   ],
   "dae74c99e4c9": [
@@ -9337,7 +9338,6 @@
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
-   "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
@@ -10109,6 +10109,7 @@
    "formal_cloak_hooded_plated",
    "hair_tails_plated",
    "pauldrons_iron",
+   "sheath_bow_short_orcish",
    "short_tunic"
   ],
   "965fdb90a374": [
@@ -10389,7 +10390,6 @@
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
-   "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
@@ -10871,7 +10871,6 @@
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
-   "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
@@ -11040,6 +11039,7 @@
    "formal_cloak_hooded_plated",
    "hair_tails_plated",
    "pauldrons_iron",
+   "sheath_bow_short_orcish",
    "short_tunic"
   ]
  },
@@ -11315,7 +11315,6 @@
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
-   "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
@@ -11484,6 +11483,7 @@
    "formal_cloak_hooded_plated",
    "hair_tails_plated",
    "pauldrons_iron",
+   "sheath_bow_short_orcish",
    "short_tunic"
   ]
  },
@@ -11493,6 +11493,7 @@
    "formal_cloak_hooded_plated",
    "hair_tails_plated",
    "pauldrons_iron",
+   "sheath_bow_short_orcish",
    "short_tunic"
   ],
   "a1f4af4ebaba": [
@@ -11766,7 +11767,6 @@
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
-   "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
@@ -11934,9 +11934,11 @@
  "hurt": {
   "d70800b47753": [
    "face_orcish",
+   "flail_orcish",
    "formal_cloak_hooded_plated",
    "hair_tails_plated",
    "pauldrons_iron",
+   "sheath_bow_short_orcish",
    "short_tunic"
   ],
   "dbe018189fec": [
@@ -12069,7 +12071,6 @@
    "flail_elven",
    "flail_iron",
    "flail_mithril",
-   "flail_orcish",
    "flail_silver",
    "flail_steel",
    "formal_brassiere",
@@ -12273,7 +12274,6 @@
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
-   "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
@@ -12504,7 +12504,6 @@
    "bow_short_adamantium",
    "bow_short_daedric",
    "bow_short_dwarven",
-   "bow_short_ebony",
    "bow_short_elven",
    "bow_short_iron",
    "bow_short_mithril",
@@ -12863,6 +12862,7 @@
    "wrap_plated"
   ],
   "4fd438e367f5": [
+   "bow_short_ebony",
    "face_orcish",
    "formal_cloak_hooded_plated",
    "hair_tails_plated",
@@ -13316,7 +13316,6 @@
    "flail_elven",
    "flail_iron",
    "flail_mithril",
-   "flail_orcish",
    "flail_silver",
    "flail_steel",
    "formal_brassiere",
@@ -13518,7 +13517,6 @@
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
-   "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
@@ -13706,9 +13704,11 @@
   ],
   "a218c694ec9c": [
    "face_orcish",
+   "flail_orcish",
    "formal_cloak_hooded_plated",
    "hair_tails_plated",
    "pauldrons_iron",
+   "sheath_bow_short_orcish",
    "short_tunic"
   ]
  },
@@ -13753,7 +13753,6 @@
    "bow_short_adamantium",
    "bow_short_daedric",
    "bow_short_dwarven",
-   "bow_short_ebony",
    "bow_short_elven",
    "bow_short_iron",
    "bow_short_mithril",
@@ -14112,6 +14111,7 @@
    "wrap_plated"
   ],
   "6f3eb095c020": [
+   "bow_short_ebony",
    "face_orcish",
    "formal_cloak_hooded_plated",
    "hair_tails_plated",
@@ -14481,10 +14481,13 @@
  },
  "jump": {
   "30c6916ff8c9": [
+   "dagger_iron_l",
    "face_orcish",
+   "flail_orcish",
    "formal_cloak_hooded_plated",
    "hair_tails_plated",
    "pauldrons_iron",
+   "sheath_bow_short_orcish",
    "short_tunic"
   ],
   "c4804f800aa5": [
@@ -14576,7 +14579,6 @@
    "dagger_elven",
    "dagger_elven_l",
    "dagger_iron",
-   "dagger_iron_l",
    "dagger_mithril",
    "dagger_mithril_l",
    "dagger_orcish",
@@ -14627,7 +14629,6 @@
    "flail_elven",
    "flail_iron",
    "flail_mithril",
-   "flail_orcish",
    "flail_silver",
    "flail_steel",
    "formal_brassiere",
@@ -14838,7 +14839,6 @@
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
-   "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
@@ -15147,6 +15147,7 @@
    "formal_cloak_hooded_plated",
    "hair_tails_plated",
    "pauldrons_iron",
+   "sheath_bow_short_orcish",
    "short_tunic"
   ],
   "a803ad28321b": [
@@ -15427,7 +15428,6 @@
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
-   "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
@@ -15598,6 +15598,7 @@
    "formal_cloak_hooded_plated",
    "hair_tails_plated",
    "pauldrons_iron",
+   "shield_tower_iron",
    "short_tunic"
   ],
   "e1e8732c8dda": [
@@ -15917,7 +15918,6 @@
    "shield_tower_dwarven",
    "shield_tower_ebony",
    "shield_tower_elven",
-   "shield_tower_iron",
    "shield_tower_mithril",
    "shield_tower_orcish",
    "shield_tower_plain",
@@ -16116,7 +16116,6 @@
    "flail_elven",
    "flail_iron",
    "flail_mithril",
-   "flail_orcish",
    "flail_silver",
    "flail_steel",
    "formal_brassiere",
@@ -16398,6 +16397,7 @@
   ],
   "d76b7acb77d0": [
    "face_orcish",
+   "flail_orcish",
    "formal_cloak_hooded_plated",
    "hair_tails_plated",
    "pauldrons_iron",
@@ -16445,7 +16445,6 @@
    "bow_short_adamantium",
    "bow_short_daedric",
    "bow_short_dwarven",
-   "bow_short_ebony",
    "bow_short_elven",
    "bow_short_iron",
    "bow_short_mithril",
@@ -16728,6 +16727,7 @@
    "wrap_plated"
   ],
   "4a8723633048": [
+   "bow_short_ebony",
    "face_orcish",
    "formal_cloak_hooded_plated",
    "hair_tails_plated",
@@ -17505,6 +17505,7 @@
    "formal_cloak_hooded_plated",
    "hair_tails_plated",
    "pauldrons_iron",
+   "sheath_bow_short_orcish",
    "short_tunic"
   ],
   "c8cb06555b83": [
@@ -17788,7 +17789,6 @@
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
-   "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
@@ -20071,7 +20071,6 @@
    "dagger_elven",
    "dagger_elven_l",
    "dagger_iron",
-   "dagger_iron_l",
    "dagger_mithril",
    "dagger_mithril_l",
    "dagger_orcish",
@@ -20122,7 +20121,6 @@
    "flail_elven",
    "flail_iron",
    "flail_mithril",
-   "flail_orcish",
    "flail_silver",
    "flail_steel",
    "formal_brassiere",
@@ -20333,7 +20331,6 @@
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
-   "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
@@ -20443,7 +20440,6 @@
    "shield_tower_dwarven",
    "shield_tower_ebony",
    "shield_tower_elven",
-   "shield_tower_iron",
    "shield_tower_mithril",
    "shield_tower_orcish",
    "shield_tower_plain",
@@ -20588,10 +20584,14 @@
    "wrap_plated"
   ],
   "b804342195f0": [
+   "dagger_iron_l",
    "face_orcish",
+   "flail_orcish",
    "formal_cloak_hooded_plated",
    "hair_tails_plated",
    "pauldrons_iron",
+   "sheath_bow_short_orcish",
+   "shield_tower_iron",
    "short_tunic"
   ]
  },
@@ -20877,7 +20877,6 @@
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
-   "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
@@ -21046,6 +21045,7 @@
    "formal_cloak_hooded_plated",
    "hair_tails_plated",
    "pauldrons_iron",
+   "sheath_bow_short_orcish",
    "short_tunic"
   ]
  },
@@ -21061,6 +21061,7 @@
    "formal_cloak_hooded_plated",
    "hair_tails_plated",
    "pauldrons_iron",
+   "shield_tower_iron",
    "short_tunic"
   ],
   "ce6e7024c6a1": [
@@ -21380,7 +21381,6 @@
    "shield_tower_dwarven",
    "shield_tower_ebony",
    "shield_tower_elven",
-   "shield_tower_iron",
    "shield_tower_mithril",
    "shield_tower_orcish",
    "shield_tower_plain",
@@ -21625,7 +21625,6 @@
    "flail_elven",
    "flail_iron",
    "flail_mithril",
-   "flail_orcish",
    "flail_silver",
    "flail_steel",
    "formal_brassiere",
@@ -21828,7 +21827,6 @@
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
-   "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
@@ -22030,9 +22028,11 @@
   ],
   "a3b92f7534b9": [
    "face_orcish",
+   "flail_orcish",
    "formal_cloak_hooded_plated",
    "hair_tails_plated",
    "pauldrons_iron",
+   "sheath_bow_short_orcish",
    "short_tunic"
   ]
  },
@@ -22084,6 +22084,7 @@
  "swing2h": {
   "b9a8a6eb15aa": [
    "face_orcish",
+   "flail_orcish",
    "formal_cloak_hooded_plated",
    "hair_tails_plated",
    "pauldrons_iron",
@@ -22219,7 +22220,6 @@
    "flail_elven",
    "flail_iron",
    "flail_mithril",
-   "flail_orcish",
    "flail_silver",
    "flail_steel",
    "formal_brassiere",
@@ -22631,7 +22631,6 @@
    "flail_elven",
    "flail_iron",
    "flail_mithril",
-   "flail_orcish",
    "flail_silver",
    "flail_steel",
    "formal_brassiere",
@@ -22919,6 +22918,7 @@
   ],
   "c8137b46c1c6": [
    "face_orcish",
+   "flail_orcish",
    "formal_cloak_hooded_plated",
    "hair_tails_plated",
    "pauldrons_iron",
@@ -23004,7 +23004,6 @@
    "dagger_elven",
    "dagger_elven_l",
    "dagger_iron",
-   "dagger_iron_l",
    "dagger_mithril",
    "dagger_mithril_l",
    "dagger_orcish",
@@ -23323,6 +23322,7 @@
    "wrap_plated"
   ],
   "df0773cc99f5": [
+   "dagger_iron_l",
    "face_orcish",
    "formal_cloak_hooded_plated",
    "hair_tails_plated",
@@ -23332,6 +23332,7 @@
  },
  "twinmarch": {
   "0b7797388405": [
+   "dagger_iron_l",
    "face_orcish",
    "formal_cloak_hooded_plated",
    "hair_tails_plated",
@@ -23416,7 +23417,6 @@
    "dagger_elven",
    "dagger_elven_l",
    "dagger_iron",
-   "dagger_iron_l",
    "dagger_mithril",
    "dagger_mithril_l",
    "dagger_orcish",
@@ -23814,7 +23814,6 @@
    "dagger_elven",
    "dagger_elven_l",
    "dagger_iron",
-   "dagger_iron_l",
    "dagger_mithril",
    "dagger_mithril_l",
    "dagger_orcish",
@@ -24133,6 +24132,7 @@
    "wrap_plated"
   ],
   "ea21ae12d7ba": [
+   "dagger_iron_l",
    "face_orcish",
    "formal_cloak_hooded_plated",
    "hair_tails_plated",
@@ -24146,6 +24146,7 @@
    "formal_cloak_hooded_plated",
    "hair_tails_plated",
    "pauldrons_iron",
+   "sheath_bow_short_orcish",
    "short_tunic"
   ],
   "b5d1f95a1dd8": [
@@ -24426,7 +24427,6 @@
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
-   "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
@@ -24722,7 +24722,6 @@
    "flail_elven",
    "flail_iron",
    "flail_mithril",
-   "flail_orcish",
    "flail_silver",
    "flail_steel",
    "formal_brassiere",
@@ -24924,7 +24923,6 @@
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
-   "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
@@ -25112,9 +25110,11 @@
   ],
   "f0aaa5871baf": [
    "face_orcish",
+   "flail_orcish",
    "formal_cloak_hooded_plated",
    "hair_tails_plated",
    "pauldrons_iron",
+   "sheath_bow_short_orcish",
    "short_tunic"
   ]
  },
@@ -25159,7 +25159,6 @@
    "bow_short_adamantium",
    "bow_short_daedric",
    "bow_short_dwarven",
-   "bow_short_ebony",
    "bow_short_elven",
    "bow_short_iron",
    "bow_short_mithril",
@@ -25518,6 +25517,7 @@
    "wrap_plated"
   ],
   "e61815c64dc6": [
+   "bow_short_ebony",
    "face_orcish",
    "formal_cloak_hooded_plated",
    "hair_tails_plated",
@@ -25971,7 +25971,6 @@
    "flail_elven",
    "flail_iron",
    "flail_mithril",
-   "flail_orcish",
    "flail_silver",
    "flail_steel",
    "formal_brassiere",
@@ -26253,6 +26252,7 @@
   ],
   "cc97d6d9a937": [
    "face_orcish",
+   "flail_orcish",
    "formal_cloak_hooded_plated",
    "hair_tails_plated",
    "pauldrons_iron",
@@ -26261,6 +26261,7 @@
  },
  "warcry_bow": {
   "37e1f3f5a870": [
+   "bow_short_ebony",
    "face_orcish",
    "formal_cloak_hooded_plated",
    "hair_tails_plated",
@@ -26307,7 +26308,6 @@
    "bow_short_adamantium",
    "bow_short_daedric",
    "bow_short_dwarven",
-   "bow_short_ebony",
    "bow_short_elven",
    "bow_short_iron",
    "bow_short_mithril",
@@ -26863,7 +26863,6 @@
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
-   "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
@@ -27019,6 +27018,7 @@
    "formal_cloak_hooded_plated",
    "hair_tails_plated",
    "pauldrons_iron",
+   "sheath_bow_short_orcish",
    "short_tunic"
   ]
  }
