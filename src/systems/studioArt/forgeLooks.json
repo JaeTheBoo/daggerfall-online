@@ -209306,47 +209306,25 @@
      }
     },
     "short_tunic_plated": {
-     "breathe": {
-      "cell": [
-       56,
-       112
-      ],
-      "frames": 4,
-      "root": [
-       28,
-       108
-      ]
-     },
-     "horsegallop": {
-      "cell": [
-       73,
-       113
-      ],
-      "frames": 8,
-      "root": [
-       37,
-       156
-      ]
-     },
      "horseidle": {
       "cell": [
-       71,
+       70,
        104
       ],
       "frames": 1,
       "root": [
-       36,
+       35,
        155
       ]
      },
      "horsewalk": {
       "cell": [
-       71,
+       70,
        105
       ],
       "frames": 8,
       "root": [
-       36,
+       35,
        156
       ]
      }
@@ -245959,40 +245937,39 @@
      "parry",
      "warcry",
      "breathe",
-     "block",
-     "braceready",
-     "braceshot",
-     "bracewalk",
+     "thrust",
      "chop",
-     "guard",
-     "gunready",
-     "gunreload",
-     "gunshot",
-     "gunwalk",
-     "march",
-     "pistolready",
-     "pistolreload",
-     "pistolshot",
-     "pistolwalk",
-     "play_flute",
+     "swing2h",
      "play_lute",
+     "play_flute",
      "play_recorder",
      "play_tambourine",
+     "guard",
+     "march",
      "slash",
-     "swing2h",
-     "thrust",
+     "block",
      "twinguard",
      "twinmarch",
      "twinslash",
      "horseidle",
      "horsewalk",
      "horsegallop",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
-     "parry_bow",
-     "warcry_bow",
-     "breathe_bow",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "gunrun",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "pistolrun",
+     "braceready",
+     "bracewalk",
+     "braceshot",
+     "bracerun",
+     "xbowrun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -246001,12 +245978,13 @@
      "climb",
      "mantle",
      "vault",
-     "run",
      "cast",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun"
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "slung_shield_buckler_adamantium": [
      "walk",
