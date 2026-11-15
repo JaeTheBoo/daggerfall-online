@@ -25,6 +25,8 @@ import { standingPieces } from './standingPieces.js';
 import { tellRefused } from './packRefusals.js';
 import { proofOf, proofDone } from './proofTold.js';
 import { madeSeen } from './madeWords.js';
+import { setMendTeller } from './mendTold.js';
+import { MEND_ON_MAX } from '../net/realm/mendLaw.js';
 
 /** How often the lists are read, and how many reads apart the held pieces' power is read. */
 export const PACK_WATCH_MS = 1_000;
@@ -109,6 +111,25 @@ export function packUsed(item, single) {
   else return;
   void packRead();
 }
+
+/**
+ * One of `item` used up mending the pieces `on` (mendTold.js): told to the home at once, which lets it go for nowhere
+ * and lets each piece it mended rise (net/realm/mendLaw.js). A stacking kind is told by its key, with its piece for
+ * the home to know the cause by; any other piece by its id.
+ * @param {any} item @param {any[]} on
+ */
+export function packMended(item, on) {
+  if (!watch || watch.off || !item || typeof item !== 'object') return;
+  const ids = [...new Set((Array.isArray(on) ? on : []).map(uidOf).filter((u) => u !== null))].slice(0, MEND_ON_MAX);
+  if (!ids.length) return;
+  if (stacks(item)) offers.push(/** @type {any} */ ({ key: stackKeyOf(item), n: 1, used: 1, on: ids, it: { ...item, stackCount: 1 } }));
+  else if (uidOf(item)) {
+    offers.push(/** @type {any} */ ({ uid: item.uid, it: item, used: 1, on: ids }));
+    watch.released.add(item.uid);
+  } else return;
+  void packRead();
+}
+setMendTeller(packMended);
 
 /**
  * `n` of `item` just sold to a counter: told to the home at once, which lets the piece go and gives the sale's

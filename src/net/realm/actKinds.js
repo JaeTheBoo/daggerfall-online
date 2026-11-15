@@ -310,6 +310,8 @@ export const ACT_KINDS = Object.freeze({
   // `x` 1 for a lot's later part, which earns no use of its own
   repair: money([], (a) => pieceIds(a?.u) && whole(a.g, 0, BANK_GOLD_MOST) && flag(a.x), ACT_FRAME_MAX),
   identify: money([], (a) => pieceIds(a?.u) && whole(a.g, 0, BANK_GOLD_MOST) && flag(a.x), ACT_FRAME_MAX),
+  // the Wagon Yard's mend (systems/wagon/wagonMendAct.js): `u` the wagon's id, `g` the price the yard asked
+  wagonMend: money([], (a) => pieceIds([a?.u]) && whole(a.g, 1, BANK_GOLD_MOST)),
   // the yard's and the exchange's where the server holds the fleet (systems/yardActs.js): `h` a hull, `u` a ship's
   // number (the home's on a purchase), `s` her hull's share in thousandths, `l` a refit line; `g` a good, `n` its count,
   // `p` its price a unit and `k` the port's key
@@ -351,6 +353,7 @@ export const SEAT_OF = Object.freeze({
   donate: 'building',
   repair: 'building',
   identify: 'building',
+  wagonMend: 'town',
   shipyardBuy: 'any',
   shipRefit: 'any',
   shipyardSell: 'any',
