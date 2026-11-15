@@ -21504,7 +21504,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -21791,8 +21790,6 @@
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
-   "scabbard_dagger_dwarven",
-   "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
@@ -21888,7 +21885,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
-   "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
@@ -21943,7 +21939,6 @@
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
-   "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
    "slung_shield_round_steel",
@@ -22029,10 +22024,15 @@
    "wrap_plated"
   ],
   "a3b92f7534b9": [
+   "axe_ebony",
    "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
+   "scabbard_dagger_dwarven",
+   "scabbard_dagger_dwarven_l",
+   "sheath_staff_daedric",
    "short_skirt_drape",
+   "slung_shield_round_orcish",
    "under_silver"
   ]
  },
@@ -22083,9 +22083,12 @@
  },
  "swing2h": {
   "b9a8a6eb15aa": [
+   "axe_ebony",
    "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
+   "scabbard_dagger_dwarven",
+   "scabbard_dagger_dwarven_l",
    "short_skirt_drape",
    "under_silver"
   ],
@@ -22098,7 +22101,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -22384,8 +22386,6 @@
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
-   "scabbard_dagger_dwarven",
-   "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
@@ -22510,7 +22510,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -22796,8 +22795,6 @@
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
-   "scabbard_dagger_dwarven",
-   "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
@@ -22918,9 +22915,12 @@
    "wrap_plated"
   ],
   "c8137b46c1c6": [
+   "axe_ebony",
    "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
+   "scabbard_dagger_dwarven",
+   "scabbard_dagger_dwarven_l",
    "short_skirt_drape",
    "under_silver"
   ]
@@ -23153,7 +23153,6 @@
    "mace_adamantium",
    "mace_adamantium_l",
    "mace_daedric",
-   "mace_daedric_l",
    "mace_dwarven",
    "mace_dwarven_l",
    "mace_ebony",
@@ -23218,8 +23217,6 @@
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
-   "scabbard_dagger_dwarven",
-   "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
@@ -23325,7 +23322,10 @@
   "df0773cc99f5": [
    "cuirass_knights",
    "formal_tunic_drape",
+   "mace_daedric_l",
    "priest_robes",
+   "scabbard_dagger_dwarven",
+   "scabbard_dagger_dwarven_l",
    "short_skirt_drape",
    "under_silver"
   ]
@@ -23334,7 +23334,10 @@
   "0b7797388405": [
    "cuirass_knights",
    "formal_tunic_drape",
+   "mace_daedric_l",
    "priest_robes",
+   "scabbard_dagger_dwarven",
+   "scabbard_dagger_dwarven_l",
    "short_skirt_drape",
    "under_silver"
   ],
@@ -23565,7 +23568,6 @@
    "mace_adamantium",
    "mace_adamantium_l",
    "mace_daedric",
-   "mace_daedric_l",
    "mace_dwarven",
    "mace_dwarven_l",
    "mace_ebony",
@@ -23630,8 +23632,6 @@
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
-   "scabbard_dagger_dwarven",
-   "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
@@ -23963,7 +23963,6 @@
    "mace_adamantium",
    "mace_adamantium_l",
    "mace_daedric",
-   "mace_daedric_l",
    "mace_dwarven",
    "mace_dwarven_l",
    "mace_ebony",
@@ -24028,8 +24027,6 @@
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
-   "scabbard_dagger_dwarven",
-   "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
@@ -24135,7 +24132,10 @@
   "ea21ae12d7ba": [
    "cuirass_knights",
    "formal_tunic_drape",
+   "mace_daedric_l",
    "priest_robes",
+   "scabbard_dagger_dwarven",
+   "scabbard_dagger_dwarven_l",
    "short_skirt_drape",
    "under_silver"
   ]
@@ -24145,7 +24145,10 @@
    "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
+   "scabbard_dagger_dwarven_l",
+   "sheath_staff_daedric",
    "short_skirt_drape",
+   "slung_shield_round_orcish",
    "under_silver"
   ],
   "b5d1f95a1dd8": [
@@ -24399,7 +24402,6 @@
    "sash",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric_l",
-   "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
@@ -24486,7 +24488,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
-   "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
@@ -24541,7 +24542,6 @@
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
-   "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
    "slung_shield_round_steel",
@@ -24601,7 +24601,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -24886,8 +24885,6 @@
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
-   "scabbard_dagger_dwarven",
-   "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
@@ -24984,7 +24981,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
-   "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
@@ -25039,7 +25035,6 @@
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
-   "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
    "slung_shield_round_steel",
@@ -25111,10 +25106,15 @@
    "wrap_plated"
   ],
   "f0aaa5871baf": [
+   "axe_ebony",
    "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
+   "scabbard_dagger_dwarven",
+   "scabbard_dagger_dwarven_l",
+   "sheath_staff_daedric",
    "short_skirt_drape",
+   "slung_shield_round_orcish",
    "under_silver"
   ]
  },
@@ -25467,7 +25467,6 @@
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
-   "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
    "slung_shield_round_steel",
@@ -25522,6 +25521,7 @@
    "formal_tunic_drape",
    "priest_robes",
    "short_skirt_drape",
+   "slung_shield_round_orcish",
    "under_silver"
   ]
  },
@@ -25850,7 +25850,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -26136,8 +26135,6 @@
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
-   "scabbard_dagger_dwarven",
-   "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
@@ -26252,9 +26249,12 @@
    "wrap_plated"
   ],
   "cc97d6d9a937": [
+   "axe_ebony",
    "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
+   "scabbard_dagger_dwarven",
+   "scabbard_dagger_dwarven_l",
    "short_skirt_drape",
    "under_silver"
   ]
@@ -26911,7 +26911,6 @@
    "sheath_pistolet",
    "sheath_pistolet_gilded",
    "sheath_staff_adamantium",
-   "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
@@ -26965,7 +26964,6 @@
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
-   "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
    "slung_shield_round_steel",
@@ -27018,7 +27016,9 @@
    "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
+   "sheath_staff_daedric",
    "short_skirt_drape",
+   "slung_shield_round_orcish",
    "under_silver"
   ]
  }
