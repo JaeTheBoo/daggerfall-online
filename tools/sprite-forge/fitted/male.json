@@ -141,7 +141,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -398,6 +397,7 @@
   ],
   "cb53813e096b": [
    "flail_daedric",
+   "gauntlets_brotherhood",
    "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top"
@@ -525,7 +525,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -707,6 +706,7 @@
    "wrap_plated"
   ],
   "8475f7f25435": [
+   "gauntlets_brotherhood",
    "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top"
@@ -714,6 +714,7 @@
  },
  "attack_sword": {
   "e61effc2884e": [
+   "gauntlets_brotherhood",
    "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top",
@@ -850,7 +851,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -1259,7 +1259,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -1506,6 +1505,7 @@
    "wrap_plated"
   ],
   "a5001c3ffbd0": [
+   "gauntlets_brotherhood",
    "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top",
@@ -1516,6 +1516,7 @@
  "bow": {
   "4b0e95192224": [
    "bow_short_mithril",
+   "gauntlets_brotherhood",
    "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top"
@@ -1667,7 +1668,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -1904,6 +1904,7 @@
  },
  "braceready": {
   "45b69af8335c": [
+   "gauntlets_brotherhood",
    "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top"
@@ -2029,7 +2030,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -2232,6 +2232,7 @@
  },
  "bracerun": {
   "57a236e1cfc3": [
+   "gauntlets_brotherhood",
    "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top",
@@ -2359,7 +2360,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -2682,6 +2682,7 @@
  },
  "braceshot": {
   "09ac727a4bf1": [
+   "gauntlets_brotherhood",
    "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top"
@@ -2807,7 +2808,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -3130,7 +3130,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -3167,7 +3166,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -3332,6 +3330,8 @@
    "wrap_plated"
   ],
   "885aa121e547": [
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top"
   ]
@@ -3339,6 +3339,8 @@
  "breathe": {
   "4ca54fa9870f": [
    "flail_daedric",
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top",
    "sword_elven"
@@ -3494,7 +3496,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -3531,7 +3532,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -3896,7 +3896,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -3933,7 +3932,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -4070,6 +4068,8 @@
   ],
   "8489418765b8": [
    "bow_short_mithril",
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top"
   ]
@@ -4117,6 +4117,8 @@
  },
  "cast": {
   "29446f8315d4": [
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top",
    "sheath_bow_short_iron",
@@ -4243,7 +4245,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -4280,7 +4281,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -4756,7 +4756,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -4793,7 +4792,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -5012,6 +5010,8 @@
   ],
   "c12ecafe74cc": [
    "flail_daedric",
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top",
    "sword_elven"
@@ -5139,7 +5139,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -5176,7 +5175,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -5456,6 +5454,8 @@
    "wrap_plated"
   ],
   "d11249bc916c": [
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top",
    "sheath_bow_short_iron",
@@ -5627,7 +5627,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -5664,7 +5663,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -6021,6 +6019,8 @@
   ],
   "5088905a12a6": [
    "flail_daedric",
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mace_mithril_l",
    "mage_robes_drape",
    "mage_top",
@@ -6032,6 +6032,8 @@
  "crouch_walk": {
   "904ebb38b668": [
    "flail_daedric",
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mace_mithril_l",
    "mage_robes_drape",
    "mage_top",
@@ -6200,7 +6202,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -6237,7 +6238,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -6810,7 +6810,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -6847,7 +6846,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -7231,6 +7229,8 @@
   "cf86871f0b4a": [
    "bow_short_mithril",
    "flail_daedric",
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top",
    "sheath_bow_short_iron",
@@ -7284,6 +7284,8 @@
   "9ef7a7f312f0": [
    "bow_short_mithril",
    "flail_daedric",
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top",
    "sheath_bow_short_iron",
@@ -7467,7 +7469,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -7504,7 +7505,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -8058,7 +8058,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -8095,7 +8094,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -8307,6 +8305,8 @@
    "wrap_plated"
   ],
   "af84c8638649": [
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top",
    "shield_tower_steel",
@@ -8315,6 +8315,8 @@
  },
  "gunready": {
   "21f1433630e6": [
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top"
   ],
@@ -8439,7 +8441,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -8476,7 +8477,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -8615,6 +8615,8 @@
  },
  "gunreload": {
   "20c6b6b4d6f8": [
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top"
   ],
@@ -8739,7 +8741,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -8776,7 +8777,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -9035,7 +9035,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -9072,7 +9071,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -9329,6 +9327,8 @@
    "wrap_plated"
   ],
   "f60ba0107871": [
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top",
    "sheath_bow_short_iron",
@@ -9457,7 +9457,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -9494,7 +9493,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -9631,6 +9629,8 @@
    "wrap_plated"
   ],
   "72d1b26b5cd3": [
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top"
   ]
@@ -9757,7 +9757,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -9794,7 +9793,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -9931,12 +9929,16 @@
    "wrap_plated"
   ],
   "582e054ad6dc": [
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top"
   ]
  },
  "hang": {
   "0a596047685f": [
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top",
    "sheath_bow_short_iron",
@@ -10063,7 +10065,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -10100,7 +10101,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -10423,6 +10423,8 @@
  },
  "horsegallop": {
   "312691a9d61e": [
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top",
    "sheath_bow_short_iron",
@@ -10549,7 +10551,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -10586,7 +10587,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -10981,7 +10981,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -11018,7 +11017,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -11291,6 +11289,8 @@
    "wrap_plated"
   ],
   "203178d76e23": [
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top",
    "sheath_bow_short_iron",
@@ -11419,7 +11419,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -11456,7 +11455,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -11729,6 +11727,8 @@
    "wrap_plated"
   ],
   "ab1365579849": [
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top",
    "sheath_bow_short_iron",
@@ -11738,6 +11738,8 @@
  "hurt": {
   "980b5b2ee452": [
    "flail_daedric",
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top",
    "sheath_bow_short_iron",
@@ -11895,7 +11897,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -11932,7 +11933,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -12264,6 +12264,8 @@
  "hurt_bow": {
   "2b3ab81cf6d4": [
    "bow_short_mithril",
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top",
    "sheath_sword"
@@ -12414,7 +12416,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -12451,7 +12452,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -12664,6 +12664,8 @@
  },
  "hurt_staff": {
   "537db983e46c": [
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top"
   ],
@@ -12788,7 +12790,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -12825,7 +12826,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -12974,6 +12974,8 @@
  "idle": {
   "87e1f6bba91c": [
    "flail_daedric",
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top",
    "sheath_bow_short_iron",
@@ -13131,7 +13133,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -13168,7 +13169,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -13639,7 +13639,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -13676,7 +13675,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -13888,6 +13886,8 @@
   ],
   "ce2e2d8384a1": [
    "bow_short_mithril",
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top",
    "sheath_sword"
@@ -14015,7 +14015,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -14052,7 +14051,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -14198,6 +14196,8 @@
    "wrap_plated"
   ],
   "8579bc792d24": [
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top"
   ]
@@ -14405,7 +14405,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -14442,7 +14441,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -14799,6 +14797,8 @@
   ],
   "d5223caf139a": [
    "flail_daedric",
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mace_mithril_l",
    "mage_robes_drape",
    "mage_top",
@@ -15013,7 +15013,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -15050,7 +15049,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -15330,6 +15328,8 @@
    "wrap_plated"
   ],
   "69c8e4d03a68": [
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top",
    "sheath_bow_short_iron",
@@ -15468,7 +15468,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -15505,7 +15504,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -15717,6 +15715,8 @@
    "wrap_plated"
   ],
   "a6cc1b050d80": [
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top",
    "shield_tower_steel",
@@ -15726,6 +15726,8 @@
  "parry": {
   "2de141161334": [
    "flail_daedric",
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top",
    "sword_elven"
@@ -15881,7 +15883,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -15918,7 +15919,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -16139,6 +16139,8 @@
  "parry_bow": {
   "b3c4e9347098": [
    "bow_short_mithril",
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top"
   ],
@@ -16288,7 +16290,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -16325,7 +16326,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -16463,6 +16463,8 @@
  },
  "pistolready": {
   "1d545656b352": [
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top"
   ],
@@ -16587,7 +16589,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -16624,7 +16625,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -16839,6 +16839,8 @@
  },
  "pistolreload": {
   "6d0472c32d03": [
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top"
   ],
@@ -16963,7 +16965,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -17000,7 +17001,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -17335,7 +17335,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -17372,7 +17371,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -17655,6 +17653,8 @@
    "wrap_plated"
   ],
   "c20c7171abef": [
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top",
    "sheath_bow_short_iron",
@@ -17783,7 +17783,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -17820,7 +17819,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -18033,12 +18031,16 @@
    "wrap_plated"
   ],
   "76f53b9b1836": [
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top"
   ]
  },
  "pistolwalk": {
   "35fb4c6f8696": [
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top"
   ],
@@ -18163,7 +18165,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -18200,7 +18201,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -18415,6 +18415,8 @@
  },
  "play_flute": {
   "038105065a7c": [
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top"
   ],
@@ -18540,7 +18542,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -18577,7 +18578,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -18834,7 +18834,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -18871,7 +18870,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -19007,6 +19005,8 @@
    "wrap_plated"
   ],
   "be984b07b23c": [
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top"
   ]
@@ -19133,7 +19133,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -19170,7 +19169,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -19306,6 +19304,8 @@
    "wrap_plated"
   ],
   "ef27fd77abbb": [
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top"
   ]
@@ -19432,7 +19432,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -19469,7 +19468,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -19605,6 +19603,8 @@
    "wrap_plated"
   ],
   "d6e9bcf6edb6": [
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top"
   ]
@@ -19811,7 +19811,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -19848,7 +19847,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -20248,6 +20246,8 @@
   ],
   "4bc9bdd78e84": [
    "flail_daedric",
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mace_mithril_l",
    "mage_robes_drape",
    "mage_top",
@@ -20262,6 +20262,8 @@
  },
  "shimmy": {
   "7b84cc294ea3": [
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top",
    "sheath_bow_short_iron",
@@ -20388,7 +20390,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -20425,7 +20426,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -20713,6 +20713,8 @@
  },
  "slash": {
   "0cbd10c22e0a": [
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top",
    "shield_tower_steel",
@@ -20849,7 +20851,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -20886,7 +20887,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -21292,7 +21292,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -21329,7 +21328,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -21669,6 +21667,8 @@
   ],
   "c318dd7d1e8c": [
    "flail_daedric",
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top",
    "sheath_bow_short_iron",
@@ -21720,6 +21720,8 @@
  "swing2h": {
   "89df409f8c6f": [
    "flail_daedric",
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top",
    "sword_elven"
@@ -21875,7 +21877,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -21912,7 +21913,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -22133,6 +22133,8 @@
  "thrust": {
   "88277e6e9dec": [
    "flail_daedric",
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top",
    "sword_elven"
@@ -22288,7 +22290,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -22325,7 +22326,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -22551,6 +22551,8 @@
  },
  "twinguard": {
   "6af05c73da28": [
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mace_mithril_l",
    "mage_robes_drape",
    "mage_top",
@@ -22697,7 +22699,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -22734,7 +22735,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -22950,6 +22950,8 @@
  },
  "twinmarch": {
   "45ef831691d3": [
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mace_mithril_l",
    "mage_robes_drape",
    "mage_top",
@@ -23096,7 +23098,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -23133,7 +23134,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -23349,6 +23349,8 @@
  },
  "twinslash": {
   "2b811a952727": [
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mace_mithril_l",
    "mage_robes_drape",
    "mage_top",
@@ -23495,7 +23497,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -23532,7 +23533,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -23748,6 +23748,8 @@
  },
  "vault": {
   "29441398ea80": [
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top",
    "sheath_bow_short_iron",
@@ -23874,7 +23876,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -23911,7 +23912,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -24194,6 +24194,8 @@
  "walk": {
   "609d37c2adb9": [
    "flail_daedric",
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top",
    "sheath_bow_short_iron",
@@ -24351,7 +24353,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -24388,7 +24389,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -24715,6 +24715,8 @@
  "walk_bow": {
   "a3f4fbd6d31d": [
    "bow_short_mithril",
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top",
    "sheath_sword"
@@ -24865,7 +24867,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -24902,7 +24903,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -25115,6 +25115,8 @@
  },
  "walk_staff": {
   "3fd93f1d2e62": [
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top"
   ],
@@ -25239,7 +25241,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -25276,7 +25277,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -25425,6 +25425,8 @@
  "warcry": {
   "0ab63d1e110b": [
    "flail_daedric",
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top",
    "sword_elven"
@@ -25580,7 +25582,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -25617,7 +25618,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -25982,7 +25982,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -26019,7 +26018,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -26156,12 +26154,16 @@
   ],
   "b763902ca1ec": [
    "bow_short_mithril",
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top"
   ]
  },
  "xbowrun": {
   "6a030c12be43": [
+   "gauntlets_brotherhood",
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top",
    "sheath_bow_short_iron",
@@ -26294,7 +26296,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -26331,7 +26332,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
