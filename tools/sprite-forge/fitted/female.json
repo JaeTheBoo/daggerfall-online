@@ -3814,7 +3814,10 @@
   ]
  },
  "breathe_bow": {
-  "d6666a1ae54d": [],
+  "d6666a1ae54d": [
+   "dwynnen_surcoat",
+   "formal_cloak_hooded_drape"
+  ],
   "e2e189d5420a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3911,7 +3914,6 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
-   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -3946,7 +3948,6 @@
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
-   "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
@@ -19012,7 +19013,10 @@
   ]
  },
  "play_lute": {
-  "24e817ffc740": [],
+  "24e817ffc740": [
+   "dwynnen_surcoat",
+   "formal_cloak_hooded_drape"
+  ],
   "4d8a17a2fee4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19083,7 +19087,6 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
-   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -19118,7 +19121,6 @@
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
-   "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",

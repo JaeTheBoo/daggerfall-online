@@ -9177,7 +9177,6 @@
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
-   "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
@@ -9210,7 +9209,6 @@
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
-   "sheath_dagger_adamantium",
    "sheath_dagger_daedric",
    "sheath_dagger_dwarven",
    "sheath_dagger_ebony",
@@ -9256,7 +9254,6 @@
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
-   "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
@@ -9330,7 +9327,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f60ba0107871": []
+  "f60ba0107871": [
+   "sheath_bow_short_orcish",
+   "sheath_dagger_adamantium",
+   "slung_shield_buckler_mithril"
+  ]
  },
  "gunshot": {
   "220a6c226574": [
@@ -9931,7 +9932,12 @@
   "582e054ad6dc": []
  },
  "hang": {
-  "0a596047685f": [],
+  "0a596047685f": [
+   "sheath_bow_short_orcish",
+   "sheath_dagger_adamantium",
+   "sheath_dagger_daedric_l",
+   "slung_shield_buckler_mithril"
+  ],
   "e9e9b4cd5faa": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10209,7 +10215,6 @@
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
-   "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
@@ -10242,10 +10247,8 @@
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
-   "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric",
-   "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony",
@@ -10301,7 +10304,6 @@
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
-   "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
