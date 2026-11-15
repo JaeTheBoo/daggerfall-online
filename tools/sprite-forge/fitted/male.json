@@ -1521,7 +1521,8 @@
    "casual_cloak_hooded_drape",
    "cuirass_chain",
    "long_skirt_drape",
-   "slung_shield_round_plain"
+   "slung_shield_round_plain",
+   "under_knights"
   ],
   "5ed550f99b77": [
    "anticlere_surcoat",
@@ -1888,7 +1889,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -1909,7 +1909,8 @@
    "casual_cloak_hooded_drape",
    "cuirass_chain",
    "long_skirt_drape",
-   "scabbard_pistolet_l"
+   "scabbard_pistolet_l",
+   "under_knights"
   ],
   "f58e4a2583ed": [
    "anticlere_surcoat",
@@ -2216,7 +2217,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -2235,6 +2235,7 @@
   "57a236e1cfc3": [
    "breeches",
    "casual_cloak_hooded_drape",
+   "cuirass_chain",
    "long_skirt_drape",
    "scabbard_pistolet_l",
    "sheath_thunderlock",
@@ -2292,7 +2293,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",

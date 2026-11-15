@@ -1550,7 +1550,8 @@
    "pauldrons_adamantium",
    "sheath_dagger_silver_l",
    "shirt_long_round",
-   "under_daedric"
+   "under_daedric",
+   "under_ebony"
   ],
   "f2103e76977f": [
    "anticlere_surcoat",
@@ -1919,7 +1920,6 @@
    "under_brotherhood",
    "under_chain",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -1945,7 +1945,8 @@
    "pauldrons_adamantium",
    "sheath_dagger_silver_l",
    "shirt_long_round",
-   "under_daedric"
+   "under_daedric",
+   "under_ebony"
   ],
   "cac0799deecd": [
    "anticlere_surcoat",
@@ -2253,7 +2254,6 @@
    "under_brotherhood",
    "under_chain",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -2730,6 +2730,7 @@
  "braceshot": {
   "34ea586bcbed": [
    "boots_brotherhood",
+   "gauntlets_mages",
    "pauldrons",
    "pauldrons_adamantium",
    "sheath_dagger_silver_l",
@@ -2864,7 +2865,6 @@
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
-   "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
