@@ -6265,7 +6265,8 @@ export function validDelveOut(m) {
   if (m.k === 'pl?') return { k: 'pl?' };
   if (m.k === 'no') return intIn(m.m, 0, 3) && (m.i === undefined || siteIOk(m.i)) ? { k: 'no', m: m.m, ...(m.i === undefined ? {} : { i: m.i }) } : null;
   if (!siteIOk(m.i) || !hashOk(m.ph)) return null;
-  if (m.k === 'v') return flag(m.ok) ? { k: 'v', ph: m.ph, i: m.i, ok: m.ok } : null;
+  // a share opened carries its receipt (delve/delveReceipt.js), for the page's home to have the vault rolled
+  if (m.k === 'v') return flag(m.ok) ? { k: 'v', ph: m.ph, i: m.i, ok: m.ok, ...(typeof m.r === 'string' && m.r.length <= 640 ? { r: m.r } : {}) } : null;
   if (m.k === 'ev') {
     if (!Array.isArray(m.ev) || m.ev.length > 16 || !m.ev.every((e) => e && typeof e === 'object' && typeof e.k === 'string' && e.k.length <= 12)) return null;
     return { k: 'ev', ph: m.ph, i: m.i, ev: m.ev.map((e) => delveEventWire(e)).filter(Boolean) };

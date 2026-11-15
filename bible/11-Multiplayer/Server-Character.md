@@ -1372,11 +1372,20 @@ at a card table is the relay's gold table: the account service holds the stake, 
 cash-out pays the bank account. So `wagers` refuses nothing a realm character wins at cards. It does refuse the
 arena bookmaker's collected winnings, which are claimed as `wager` on the page's own book.
 
+**The character's own storage.** A cupboard of the character's own house, a placed chest, a ship's store or a
+companion's pack is no stock kind. The home counts the coin in it with the purse (`homeChange.js` `countGold`).
+The window that opens such a list marks it (`src/systems/ownStorage.js`), and coin taken out of it is told as moved,
+claimed of nobody. A checkpoint weighs the purse and the storage together against the home's count. A page that
+marks a stranger's pile as its storage is cut to that count and flagged (`purse`).
+
 **A counter's price.** A shelf's roll names its counter's terms: the shop's quality that day and the region's
 index on the world's price walk (`stockRolls.js` `counterTerms`). The page lays them on the building, so its trade
 window prices at them. Under `buys` the home names the character's Mercantile and Personality as its save holds
 them, and the stock charges a shelf's piece what the window asks at them (`src/systems/counterPrice.js`), or what
-the page paid past it. Under `sales` the home asks the stock what the building's counter pays for each piece sold
+the page paid past it. The roll also names the region and a guild's hall (`rg`, `gf`), so the stock reads the
+holiday that region keeps on the sky's day and halves a piece where the window halves it (`stock.js` `holidayAt`).
+
+**A counter's sale.** Under `sales` the home asks the stock what the building's counter pays for each piece sold
 there, at the newest terms or the middle ones where none came (`game-server/src/stockSale.js`). The sale gets that
 room, and a sale claimed past it is paid that (`server/src/homeCounter.js`). The relay never prices a lot itself.
 A piece the stock did not price gives its worth.
@@ -1630,8 +1639,8 @@ are the page's.
 ## Spoils
 
 The home decides what a boss's or an event's spoils are (`src/net/realm/spoilBook.js`, `server/src/homeSpoils.js`).
-The pools it serves are a gate's, a town's thanks, a staff event's, the dragon's, a serpent's, the Hour's and a
-star's. It keeps a spoils book on the held clock (`sb`).
+The pools it serves are a gate's, a town's thanks, a staff event's, the dragon's, a serpent's, the Hour's, a
+star's and a delve's vault share. It keeps a spoils book on the held clock (`sb`).
 
 **A receipt.** Where the home holds the rules (claims `log` or `on`), the page hands its home the relay's receipt in
 a `spoil` frame (`src/systems/spoilHome.js`). The home checks the signature with the relay's own key
@@ -1639,6 +1648,12 @@ a `spoil` frame (`src/systems/spoilHome.js`). The home checks the signature with
 (`SPOIL_ROLL_KIND`, `game-server/src/spoilRolls.js`) on the receipt's seed, at the level the home holds and no
 higher than the receipt's. The home books one slot for each thing rolled, and the page shows the list it is given.
 The same receipt asked again answers what is left of that one roll. A receipt spent answers nothing.
+
+**A delve's vault.** The relay mints a share's receipt (`src/net/delve/delveReceipt.js`, `dv1`) as it lets an
+earner open its share, once a win. It names the room, the plan, the site, the account, a seed and whether the site
+is an elite's. The judge rolls the vault over the pile of the dungeon the files name for that room
+(`game-server/src/delveVaultRoll.js`). The page pays the share's gold as it is told and lays the pieces in the vault
+(`src/scenes/delve/delveVaultServed.js`). Under a home, a share with no receipt shows nothing.
 
 **Pieces and gold.** A piece whose print an open slot holds is proved when it arrives, whatever kind the page names,
 and a stacking kind by its count. Spoils gold is the gain kind `spoil` with its slot's key (`spoilGold`), paid no

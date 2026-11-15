@@ -28,7 +28,8 @@ the Features row **Dungeon encounters** (`dungeon-encounters`, on by default, fo
   route floor. No puzzle hurts a player for a wrong answer.
 - **The vault** (`src/systems/delve/delveVault.js`). A sealed chest (model 41811) opens when the encounter is won. It
   holds the dungeon's own pile (`rollPileItems`), one known piece Magic or better laddered at the dungeon's pile source,
-  and gold at 40 a level (`DELVE_VAULT_GOLD_PER_LEVEL`, 0.8 to 1.2 of it). Online each earner rolls its own share.
+  and gold at 40 a level (`DELVE_VAULT_GOLD_PER_LEVEL`, 0.8 to 1.2 of it). Online each earner's share is the
+  server's roll off the relay's receipt, at the level its home holds (Server-Character.md, Spoils).
 - **In the game.** `src/scenes/delve/delveHost.js` makes the plan as the dungeon is built and runs the encounters;
   `src/scenes/dungeonContext.js` wires it in a few lines. The HUD's words are `src/systems/delve/delveWords.js`.
 - **Online** (`server/src/delveRoom.js`, `src/net/delve/delveLink.js`, `src/scenes/delve/delveOnline.js`). A page says

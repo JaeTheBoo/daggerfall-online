@@ -74,7 +74,7 @@
   {
     "name": "SHELVES-buy-at-floor",
     "file": "game-server/src/stock.js",
-    "old": "Math.max(floor, t.pay ?? 0, shelfPriceOf(l.entry, t, m.hg))",
+    "old": "Math.max(floor, t.pay ?? 0, shelfPriceOf(l.entry, t, m.hg, skyClassicMinutes(clock())))",
     "new": "Math.max(floor, t.pay ?? 0)",
     "tests": [
       "test/server/counter_played.test.js"
@@ -141,6 +141,88 @@
     "new": "",
     "tests": [
       "test/server/counter_played.test.js"
+    ]
+  },
+  {
+    "name": "SHELVES-own-storage-coin-gained",
+    "file": "src/systems/item/itemTransfer.js",
+    "old": "fromLocal || isOwnStorage(from) ? 'told' : coinTaken(coin, item)",
+    "new": "fromLocal ? 'told' : coinTaken(coin, item)",
+    "tests": [
+      "test/server/ownstorage_played.test.js"
+    ]
+  },
+  {
+    "name": "SHELVES-own-storage-any-window",
+    "file": "src/systems/ownStorage.js",
+    "old": "if (loot?.storage !== true || typeof loot.items !== 'function'",
+    "new": "if (typeof loot?.items !== 'function'",
+    "tests": [
+      "test/server/ownstorage_played.test.js"
+    ]
+  },
+  {
+    "name": "SHELVES-holiday-unread",
+    "file": "game-server/src/stock.js",
+    "old": "personality, ...holidayAt(e.terms, minutes) });",
+    "new": "personality });",
+    "tests": [
+      "test/server/counter_holiday.test.js"
+    ]
+  },
+  {
+    "name": "SHELVES-holiday-region-unkept",
+    "file": "game-server/src/stockRolls.js",
+    "old": "...(region == null ? {} : { rg: region }), ...hall };",
+    "new": "...hall };",
+    "tests": [
+      "test/server/counter_holiday.test.js"
+    ]
+  },
+  {
+    "name": "SHELVES-delve-receipt-unsigned-read",
+    "file": "src/net/delve/delveReceipt.js",
+    "old": "  if (!good) return { ok: false, why: 'signature' };",
+    "new": "  good = true;",
+    "tests": [
+      "test/server/delve_vault_played.test.js"
+    ]
+  },
+  {
+    "name": "SHELVES-delve-roll-page-level",
+    "file": "game-server/src/spoilRolls.js",
+    "old": "roll: (seed, lv, t) => delveVaultList(seed, lv, {",
+    "new": "roll: (seed, lv, t) => delveVaultList(seed, 30, {",
+    "tests": [
+      "test/server/delve_vault_played.test.js"
+    ]
+  },
+  {
+    "name": "SHELVES-delve-receipt-dropped",
+    "file": "src/net/wire.js",
+    "old": "ok: m.ok, ...(typeof m.r === 'string' && m.r.length <= 640 ? { r: m.r } : {}) }",
+    "new": "ok: m.ok }",
+    "tests": [
+      "test/server/delve_vault_played.test.js",
+      "test/net/delve/dlv3_relay.test.js"
+    ]
+  },
+  {
+    "name": "SHELVES-delve-receipt-unminted",
+    "file": "server/src/delveRoom.js",
+    "old": "const r = ok ? await shareReceipt(room, P, site, acct, now, w) : null;",
+    "new": "const r = null;",
+    "tests": [
+      "test/net/delve/dlv3_relay.test.js"
+    ]
+  },
+  {
+    "name": "SHELVES-delve-no-receipt-page-roll",
+    "file": "src/scenes/delve/delveVaultServed.js",
+    "old": "if (!receipt) return void show([]);",
+    "new": "if (!receipt) return void show(own());",
+    "tests": [
+      "test/server/delve_vault_played.test.js"
     ]
   }
 ]

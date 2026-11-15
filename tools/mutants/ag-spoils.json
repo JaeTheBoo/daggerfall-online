@@ -761,8 +761,8 @@
   {
     "name": "TITHE-3-the-tithe-is-no-pool",
     "file": "src/net/realm/spoilBookShape.js",
-    "old": "'mark', 'eg', 'tithe']);",
-    "new": "'mark', 'eg']);",
+    "old": "'mark', 'eg', 'tithe', 'delve']);",
+    "new": "'mark', 'eg', 'delve']);",
     "tests": [
       "test/tooling/playtour_spoils_tithe.test.js"
     ],

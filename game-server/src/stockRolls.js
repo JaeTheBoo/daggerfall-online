@@ -163,7 +163,9 @@ export function rollStock(m) {
 export function counterTerms(m, quality, place) {
   if (m.s.k !== 'shelf' && m.s.k !== 'guild') return {};
   const region = Number.isSafeInteger(place?.regionIndex) ? place.regionIndex : null;
-  return { qy: quality, pa: region == null ? COUNTER_INDEX_MID : worldRegionPrice(region, m.day * DAY_MINUTES) };
+  // the region whose calendar names the day's holiday, and a guild's shelf its hall's guild, for the price's halving
+  const hall = m.s.k === 'guild' && Number.isSafeInteger(place?.building?.factionId) && place.building.factionId > 0 ? { gf: place.building.factionId } : {};
+  return { qy: quality, pa: region == null ? COUNTER_INDEX_MID : worldRegionPrice(region, m.day * DAY_MINUTES), ...(region == null ? {} : { rg: region }), ...hall };
 }
 
 /**

@@ -39,6 +39,7 @@ import {
 import { instanceOwnerOf } from '../../src/net/instanceRoom.js';
 import { delveWordUnderServer } from '../../src/net/delve/delveLaw.js';
 import { eventKillsMode } from './eventKillsMode.js';
+import { mintDelveReceipt } from '../../src/net/delve/delveReceipt.js';
 
 /** A word that moves nothing but its speaker's moment is written at most this often (the Starfall's STAR_SAVE_MS). */
 export const DELVE_SAVE_MS = 5_000;
@@ -232,7 +233,7 @@ export async function delveFrame(room, ws, a, m, now) {
   // what the step moved is said and kept before a word returns early - a share's ask here, a silent hub below (AUDIT DLV3 5)
   if (m.k === 'v') {
     if (moved) await settle(room, P, site, rec, ev, true, null, acct, now);
-    await openShare(room, P, ws, site, rec, acct, now);
+    await openShare(room, P, ws, site, rec, acct, now, a.key);
     return;
   }
   const here = !!pose && inWard(site, pose[0], pose[1], pose[2]);
@@ -346,15 +347,27 @@ async function forgetPlan(room, dv, P) {
   await room.state.storage.delete([delvePlanKey(P.h), ...[...P.recs.keys()].map((i) => delveLedgerKey(P.h, i))]);
 }
 /** An earner's ask to open its share of a won site's vault: yes once, and kept - the room remembers who has. */
-async function openShare(room, P, ws, site, rec, acct, now) {
+async function openShare(room, P, ws, site, rec, acct, now, w) {
   const ok = rec.led?.p === DP.won && rec.led.earned.includes(acct) && !rec.op.includes(acct);
   if (ok) {
     rec.op.push(acct);
     P.savedAt.set(site.i, now);
     await writeRec(room, P, site.i, rec);
   }
-  room._send(ws, JSON.stringify({ t: 'dv', k: 'v', ph: P.h, i: site.i, ok: ok ? 1 : 0 }));
+  // the share's receipt: what its home has the game server roll, so the vault is the server's
+  const r = ok ? await shareReceipt(room, P, site, acct, now, w) : null;
+  room._send(ws, JSON.stringify({ t: 'dv', k: 'v', ph: P.h, i: site.i, ok: ok ? 1 : 0, ...(r ? { r } : {}) }));
   if (ok) room._send(ws, JSON.stringify(delveWordFor(P, site, rec, acct, now)));
+}
+/** A share's receipt (delveReceipt.js), signed with the relay's key, or null where it cannot be minted. */
+async function shareReceipt(room, P, site, acct, now, w) {
+  try {
+    const key = typeof room._receiptKeyOf === 'function' ? await room._receiptKeyOf() : null;
+    return await mintDelveReceipt({ w, h: P.h, n: site.i, s: acct, c: seedOf(), t: site.tier === 'elite' ? 1 : 0 }, key, { subtle: crypto.subtle, nowS: Math.floor(now / 1000) });
+  } catch (e) {
+    console.warn('[dv] vault receipt refused', /** @type {any} */ (e)?.message ?? e);
+    return null;
+  }
 }
 /** A ledger's own seed (the Litany's order, the sources' count): the relay's, so no client chooses it. */
 const seedOf = () => crypto.getRandomValues(new Uint32Array(1))[0];

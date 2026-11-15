@@ -7,6 +7,7 @@
 import { TextEncoder } from 'node:util';
 import { skyClassicMinutes } from '../../src/net/skyLaw.js';
 import { counterPriceOf } from '../../src/systems/counterPrice.js';
+import { getHolidayId } from '../../src/systems/holidays.js';
 import { openStockKeep } from './stockKeep.js';
 import { judgeTheft } from './stockTheft.js';
 import { shopQuality } from './stockRolls.js';
@@ -24,15 +25,26 @@ const termsOf = (found) => {
 };
 /**
  * What a shelf's counter asks the character whose haggle `hg` names (`[mercantile, personality]`) for take `t`, at
- * the list's terms: 0 where either is missing or the list has no such piece left.
- * @param {any} e @param {any} t @param {unknown} hg
+ * the list's terms at sky minute `minutes`: 0 where either is missing or the list has no such piece left.
+ * @param {any} e @param {any} t @param {unknown} hg @param {number} minutes
  */
-function shelfPriceOf(e, t, hg) {
+function shelfPriceOf(e, t, hg, minutes) {
   if (!haggleOk(hg) || !Array.isArray(e.terms)) return 0;
   const it = stockPieceOf(e, t);
   if (!it) return 0;
   const [mercantile, personality] = /** @type {number[]} */ (hg);
-  return counterPriceOf('Buy', it, { quality: e.terms[0], priceAdjustment: e.terms[1], mercantile, personality });
+  return counterPriceOf('Buy', it, { quality: e.terms[0], priceAdjustment: e.terms[1], mercantile, personality, ...holidayAt(e.terms, minutes) });
+}
+/** The roll's region and hall guild, kept beside its quality and index: `[rg, gf]`, each null where it named none. @param {any} b */
+const holidayTerms = (b) => (Number.isSafeInteger(b.rg) ? [b.rg, Number.isSafeInteger(b.gf) ? b.gf : null] : []);
+/**
+ * What a purchase off a list with `terms` reads beside them at sky minute `minutes`, as the trade window reads it: the
+ * holiday its region keeps that day (holidays.js getHolidayId) and the guild whose hall sells it.
+ * @param {any[]} terms @param {number} minutes
+ */
+export function holidayAt(terms, minutes) {
+  if (!Number.isSafeInteger(terms[2])) return {};
+  return { holidayId: getHolidayId(Math.floor(minutes), terms[2]), guildFactionId: terms[3] ?? null };
 }
 /** A building's seat, or a town's, as the relay keys it (server/src/homeSeats.js). A search is asked at any place
  *  the character sits: a dungeon and a cell of the road too. */
@@ -91,7 +103,7 @@ export function createStock({ run, clock = Date.now, seatsMax = STOCK_SEATS_MAX,
         // what the search came to rides the list, for the page to act it out
         if (entry && typeof a.body.o === 'string') /** @type {any} */ (entry).o = a.body.o;
         // a shelf's counter terms ride it too: its pieces are priced at them (counterPrice.js)
-        if (entry && Number.isSafeInteger(a.body.qy) && Number.isSafeInteger(a.body.pa)) /** @type {any} */ (entry).terms = [a.body.qy, a.body.pa];
+        if (entry && Number.isSafeInteger(a.body.qy) && Number.isSafeInteger(a.body.pa)) /** @type {any} */ (entry).terms = [a.body.qy, a.body.pa, ...holidayTerms(a.body)];
         if (entry) lists.set(at, { day, entry, ...kept });
         if (entry) keep?.put(kept.seat ?? m.seat, at, lists.get(at));
         else lists.delete(at);
@@ -177,7 +189,7 @@ export function createStock({ run, clock = Date.now, seatsMax = STOCK_SEATS_MAX,
             if (floor < 0) continue;
             // a cupboard's piece is taken for nothing; a counter's costs its floor at least, and what the page paid past it
             // or, where the home names the character's haggle, what the counter asks this character
-            const due = l.paid ? Math.max(floor, t.pay ?? 0, shelfPriceOf(l.entry, t, m.hg)) : 0;
+            const due = l.paid ? Math.max(floor, t.pay ?? 0, shelfPriceOf(l.entry, t, m.hg, skyClassicMinutes(clock()))) : 0;
             cost.push(due);
             // short of gold: nothing is taken, and the cost says why
             if (due > gold || !stockTake(l.entry, t)) return false;

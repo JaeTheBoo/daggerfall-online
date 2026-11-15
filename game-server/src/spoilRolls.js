@@ -12,6 +12,7 @@ import { sdSpoilsList } from '../../src/systems/superDungeon/sdSpoils.js';
 import { starSpoilsList } from '../../src/systems/starfall/starSpoils.js';
 import { egSpoilsList, egReliquaryList, EG_EMBERS_MAX, EG_RELIQUARIES_MAX } from '../../src/systems/eliteGates/egSpoils.js';
 import { egSpoilsPasses } from '../../src/net/eliteGates/egPay.js';
+import { delveVaultList, vaultDungeonType } from './delveVaultRoll.js';
 import { starOk } from '../../src/net/starfall/starfallLaw.js';
 import { RAID_TYPES } from '../../src/net/raid/raidLaw.js';
 import { STAFF_EVENT_BOARD_MAX } from '../../src/net/staffEvent/staffEventLaw.js';
@@ -40,6 +41,8 @@ const ROLLS = {
   tithe: { ok: () => true, roll: (seed, lv) => titheList(seed, lv) },
   star: { ok: (t) => starOk(t.n, t.k), roll: (seed, lv, t) => starSpoilsList(seed, lv, t.n, t.k) },
   eg: { ok: (t) => egTermsOk(t), roll: (seed, lv, t) => (t.q === 'x' ? egReliquaryList(seed, lv, t.rl) : egSpoilsList(seed, lv, t.w, { lord: t.lk, pity: t.pi, goldOnly: t.go === 1, embers: t.em })) },
+  // a delve's vault, over the pile of the dungeon the files name for its room
+  delve: { ok: (t) => typeof t.w === 'string' && (t.t === 0 || t.t === 1), roll: (seed, lv, t) => delveVaultList(seed, lv, { dungeonType: vaultDungeonType(t.w), elite: t.t === 1 }) },
 };
 
 /** An Elite Breach's terms, as the home reads them off the account service's claim (server/src/homeEgSpoils.js): a

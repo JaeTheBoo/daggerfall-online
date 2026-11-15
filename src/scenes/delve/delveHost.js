@@ -84,6 +84,7 @@ import {
   DELVE_SAY_LONG_S,
 } from '../../systems/delve/delveWords.js';
 import { rollVault, vaultSource } from '../../systems/delve/delveVault.js';
+import { openVaultShare } from './delveVaultServed.js';
 import { delveWireReady, sendDelveWord, attachDelveHearer } from '../../net/delve/delveLink.js';
 import { delveLayer } from '../../net/delve/delveLink.js';
 import { delveKillTag } from '../../net/delve/delveLaw.js';
@@ -949,13 +950,17 @@ export function createDelveHost({
         api.hudSay?.(DELVE_VAULT_TEXT.notYours());
         return;
       }
-      r.vault = myVault(); // my share: the pile's own roll, on my machine (PARTY-LOOT's base)
-      if (
-        !quickLootTake(`${DELVE_KEY}vault:${r.site.i}`, { items: () => r.vault }, player(), setMidScreenText, {
-          took: showPickups,
-        })
-      )
-        api.openLootList?.(r.vault);
+      // my share: the server's roll off the share's receipt, where my home holds the rules (delveVaultServed.js)
+      openVaultShare(typeof w.r === 'string' ? w.r : '', myVault, player(), (items) => {
+        if (!items) return void api.hudSay?.(DELVE_VAULT_TEXT.notYours());
+        r.vault = items;
+        if (
+          !quickLootTake(`${DELVE_KEY}vault:${r.site.i}`, { items: () => r.vault }, player(), setMidScreenText, {
+            took: showPickups,
+          })
+        )
+          api.openLootList?.(r.vault);
+      });
     }
   }
   /** A refusal: no room yet for my plan (every site stands down here, and the plan is said again in DELVE_PLAN_AGAIN_MS
