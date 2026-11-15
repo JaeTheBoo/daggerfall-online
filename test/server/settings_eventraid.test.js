@@ -108,7 +108,8 @@ test('settings, event kills: a town raid under the server’s count is cleansed 
     const f = await foes.askStand(seat, readGsStand({ t: 'stand', n, p: [...at], ld: 1, ek: raid.key, ...more }), 1000 + n).stood;
     assert.ok(f, `raider ${n} is held`);
     f.entity.health = 0.001;
-    for (let k = 0; !f.dead && k < 60; k++) foes.hit(seat, { i: f.i, kind: 'melee', dmg: 0, xs: true }, 4000 + n * 100_000 + k * 1000);
+    // the server rolls each blow, and a seat with no sheet seldom lands one on the raid's leader: tries enough for it
+    for (let k = 0; !f.dead && k < 2000; k++) foes.hit(seat, { i: f.i, kind: 'melee', dmg: 0, xs: true }, 4000 + n * 10_000_000 + k * 1000);
     assert.equal(f.dead, true, `raider ${n} fell to Ann’s blow`);
   };
   await fell(1, { m: ORC });

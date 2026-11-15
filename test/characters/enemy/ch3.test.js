@@ -67,7 +67,8 @@ test('ch3 characters-8: both pools bill the landing through their damage doors w
     const arm = braceBlock(t, i);
     assert.ok(arm.includes('FALL_HP_PER_METRE * (f.ai.landedFall - FALL_DAMAGE_THRESHOLD)'), `${f}: the shared formula`);
     assert.ok(arm.includes('SOUND.FallDamage'), `${f}: the landing rings`);
-    assert.ok(arm.includes('damageFoe(f, '), `${f}: through the pool's damage door`);
+    // a held foe's fall goes to the server as a fall (toldFall), still through the pool's own door
+    assert.match(arm, /damageFoe\((?:toldFall\(f\)|f), /, `${f}: through the pool's damage door`);
   }
 });
 

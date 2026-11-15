@@ -1,3 +1,4 @@
+// @ts-check
 // The items a page uses that give its pools at once: a tonic (rest/restItems.js useTonic), a candle's kneel (meditate)
 // and a forage food (foraging/foragingInstall.js eatForagingFood). The vitals host hears each and names it in its next
 // report (scenes/gsVitalsHost.js), so a game server that counts this player's pools credits the item by the same rule

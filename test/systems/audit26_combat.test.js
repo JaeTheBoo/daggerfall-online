@@ -136,7 +136,8 @@ test('F035/F041: the FALL arms - and MT-ii\'s foe-source door - pass fromPlayer 
     falseCalls += hits.length;
     // every one of them is either the FALL arm or the foe-source door
     for (const h of hits) {
-      const before = s.slice(Math.max(0, h.index - 700), h.index);
+      // a held foe's fall is told to the server as a fall, and the arm says so above the call
+      const before = s.slice(Math.max(0, h.index - 1000), h.index);
       const line = s.slice(s.lastIndexOf('\n', h.index), h.index);
       assert.ok(before.includes('landedFall') || before.includes('hurtFromFoe') || line.includes('registerFoeDoor(entity'),
         `${f}: a sourceless call is the FALL arm, the foe-source door or the reflection's door`);
