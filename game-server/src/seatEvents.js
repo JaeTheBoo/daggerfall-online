@@ -131,8 +131,8 @@ export function carryOut(/** @type {any} */ c, origin = performance.timeOrigin) 
     holds: c.holds?.length ? c.holds : undefined,
     timed: c.timed ?? undefined,
     trip: c.trip ?? undefined,
-    // a journey the server lets count (seatTrip.js), on the wall clock
-    walk: c.walk ? { r: c.walk.r, until: moved(c.walk.until, origin) } : undefined,
+    // the journey its page named (seatTrip.js): its line, in the world's metres, and its near-enemies pace
+    walk: c.walk ? { line: c.walk.line, f: c.walk.f } : undefined,
     tally: { skillUseFrac: t.skillUseFrac ? [...t.skillUseFrac] : undefined, _pupilFrac: t._pupilFrac ? [...t._pupilFrac] : undefined, _skillChallenge: ch ? { tier: ch.tier, at: moved(ch.at, origin) } : undefined, _skillSpam: spamMoved(t._skillSpam, origin) },
   };
 }
@@ -154,7 +154,7 @@ export function carryIn(/** @type {any} */ d, origin = performance.timeOrigin) {
   c.holds = Array.isArray(d.holds) ? d.holds : null;
   c.timed = d.timed && typeof d.timed === 'object' ? d.timed : null;
   c.trip = d.trip && typeof d.trip === 'object' ? d.trip : null;
-  c.walk = Number.isInteger(d.walk?.r) && Number.isFinite(d.walk?.until) ? { r: d.walk.r, until: moved(d.walk.until, -origin) } : null;
+  c.walk = Array.isArray(d.walk?.line) && Number.isInteger(d.walk?.f) ? { line: d.walk.line, f: d.walk.f } : null;
   const t = d.tally ?? {};
   if (t.skillUseFrac) c.tally.skillUseFrac = [...t.skillUseFrac];
   if (t._pupilFrac) c.tally._pupilFrac = [...t._pupilFrac];

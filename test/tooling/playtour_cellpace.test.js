@@ -1,10 +1,11 @@
 // The play tour under GS_CELL_PACE=own and GS_PLACES=on (game-server/src/cellPace.js, fieldBody.js): scripted players
 // on a real game server in this process (tools/lib/playStage.mjs), the body of a cell held to its character's own
-// pace on what its record holds to carry it. A journey's pace counts while one the server let go runs: the page says
-// its pace (src/scenes/gsTripTell.js, the bots run the page's own), or the judge let one go to a far pixel; a wagon's
-// rider is carried by the body beside it; a fall is the ground's; a Recall's anchor, a journey's end and a respawn
-// are causes. The cheats are each held: a fast motor, a warp, a pace said by nobody's journey or kept after one ends,
-// and a mate's journey taken from afar. Under the default law the body is held as it was.
+// pace on what its record holds to carry it. A journey's pace counts along the line its page names (src/scenes/
+// gsTripTell.js, the bots run the page's own), at the pace the server decides from the ground (a road's, the open
+// ground's), or the judge let one go to a far pixel; a wagon's rider is carried by the body beside it; a fall is the
+// ground's; a Recall's anchor, a journey's end and a respawn are causes. The cheats are each held: a fast motor, a
+// warp, a journey's clock with no journey named or kept after one ends, a road's pace off the road, a body gone off
+// its line, and a mate's journey taken from afar. Under the default law the body is held as it was.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
@@ -36,10 +37,12 @@ const m = (v) => `${v.toFixed(1)} m`;
 
 /**
  * The bot's page on a journey at `pace`, as the world's frame runs one: the clock is the journey's while the motor
- * steps (systems/timeScale.js), and the page's own trip tell says the pace on its socket unless `tell` is false, a
- * page that keeps it to itself. `end` brings the clock back to 1, `stop` takes the journey off the motor.
+ * steps (systems/timeScale.js), and the page's own trip tell names the journey on its socket unless `tell` is false,
+ * a page that keeps it to itself. Its autopilot's way is the bot's goal, or `to` (a point of the cell's frame) where
+ * one is given, or none with `to` null: the heading its body moves along, as the helm's and the keys' journeys name.
+ * `end` brings the clock back to 1, `stop` takes the journey off the motor.
  */
-function journey(stage, bot, pace, { tell = true } = {}) {
+function journey(stage, bot, pace, { tell = true, to = undefined } = {}) {
   const st = { pace };
   const update = bot.motor.update.bind(bot.motor);
   bot.motor.update = (dt, input, yaw, pitch) => {
@@ -51,7 +54,9 @@ function journey(stage, bot, pace, { tell = true } = {}) {
       if (st.pace > 1) bot.free = true;
     }
   };
-  const trips = createTripTell({ now: () => stage.clock.now, scale: () => st.pace });
+  const aim = () => (to === undefined ? bot.goal : to);
+  const way = () => (aim() ? [[aim()[0] * UNITS_PER_M, aim()[2] * UNITS_PER_M]] : null);
+  const trips = createTripTell({ at: () => bot.at(), scale: () => st.pace, line: way, foe: () => 5 });
   const move = Object.getPrototypeOf(bot)._move;
   if (tell) bot._move = (now, ms) => (bot.open && trips.pump((f) => (bot.send(f), true)), move.call(bot, now, ms));
   return {
@@ -155,6 +160,56 @@ test('cell pace, honest: a horse’s gallop and a cart’s drive on a Travel Opt
   trip.stop();
   assert.ok(apart(rider.at(), from) > 1500 && drove <= 60 && gap(stage, rider) <= FIELD_SLACK_M, `the cart kept up: ${m(drove)} at most`);
   assert.deepEqual(rider.fixes, []);
+});
+
+test('cell pace, honest and cheat: the server decides a journey’s pace: x100 along a road and a helm’s heading keep up; x100 off the road is held to x60, and a body gone off its line to its own', { skip, timeout: 240_000 }, async (t) => {
+  const stage = await staged(t, { heldSwings: 'server' });
+  // a straight road three map pixels long in this cell (vendor/roads-hazelnut), and the open ground 200 m off it
+  const road = [(203 * PIXEL_UNITS + PIXEL_UNITS / 2) / UNITS_PER_M, 0, ((499 - 442) * PIXEL_UNITS + PIXEL_UNITS / 2) / UNITS_PER_M];
+  const end = [road[0] + 1600, 0, road[2]];
+  assert.equal(cellRoomOfWire(end[0] * UNITS_PER_M, end[2] * UNITS_PER_M), CELL, 'the road is in this cell (guard)');
+  const bot = await stage.enter({ name: 'Brakka', room: CELL, character: { kind: 'fighter' }, home: road });
+  const off = await stage.enter({ name: 'Rhea', room: CELL, character: { kind: 'fighter' }, home: [road[0], 0, road[2] + 300] });
+  await stage.tick(20);
+  // honest: x100 along the road, the autopilot's way its end
+  const trip = journey(stage, bot, 100);
+  const kept = await goes(stage, bot, end, 60);
+  trip.end();
+  await stage.tick(5);
+  trip.stop();
+  assert.ok(apart(bot.at(), road) > 1200, `the journey ran: ${m(apart(bot.at(), road))}`);
+  assert.ok(kept <= 40 && gap(stage, bot) <= FIELD_SLACK_M, `kept up at x100 on the road: trailed ${m(kept)} at most`);
+  // the cheat: the same x100 on the open ground, its way named: the server counts the open ground's x60
+  const fast = journey(stage, off, 100);
+  const from = bodyOf(stage, off).slice();
+  const page = off.at();
+  await goes(stage, off, [page[0] + 3000, 0, page[2]], 40);
+  fast.stop();
+  const ran = { page: apart(off.at(), page), body: apart(bodyOf(stage, off), from) };
+  t.diagnostic(`x100 on the road trailed ${m(kept)}; x100 off it: body ${m(ran.body)} of the page's ${m(ran.page)}`);
+  assert.ok(ran.page - ran.body > 300 && ran.body < ran.page * 0.75, 'held to the open ground’s pace');
+  off.placeAt(bodyOf(stage, off).slice(), stage.clock.now);
+  await stage.tick(5);
+  // the cheat: a journey named east, its body gone north at x60: off its line is the character's own
+  const east = off.at();
+  const astray = journey(stage, off, 60, { to: [east[0] + 3000, 0, east[2]] });
+  const top = ownCeiling(stage.seat(off).sheet).mps;
+  const north = bodyOf(stage, off).slice();
+  await goes(stage, off, [east[0], 0, east[2] + 3000], 40);
+  astray.stop();
+  const went = apart(bodyOf(stage, off), north);
+  t.diagnostic(`astray: body ${m(went)} of the page's ${m(apart(off.at(), east))}`);
+  assert.ok(apart(off.at(), east) > 500 && went <= top * 2 + 64 + top * 0.5 + 10, 'held to its own pace');
+  // honest: a helm's heading, no autopilot, x30 straight on
+  const helm = journey(stage, bot, 30, { to: null });
+  const sail = bot.at();
+  const sailed = await goes(stage, bot, [sail[0] - 1500, 0, sail[2]], 60);
+  helm.end();
+  await stage.tick(5);
+  helm.stop();
+  t.diagnostic(`the heading at x30 trailed ${m(sailed)} at most, went ${m(apart(bot.at(), sail))}`);
+  assert.ok(apart(bot.at(), sail) > 500 && sailed <= 30 && gap(stage, bot) <= FIELD_SLACK_M, 'a heading kept up');
+  assert.deepEqual(bot.fixes, []);
 });
 
 test('cell pace, honest and cheat: a paid journey’s landing in its far pixel stands, a carriage’s to the next cell, and a Recall back; a warp with no cause is held', { skip, timeout: 240_000 }, async (t) => {
