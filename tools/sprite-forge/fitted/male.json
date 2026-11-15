@@ -123,7 +123,6 @@
    "flail_elven",
    "flail_iron",
    "flail_mithril",
-   "flail_orcish",
    "flail_silver",
    "flail_steel",
    "formal_brassiere",
@@ -399,6 +398,7 @@
    "wrap_plated"
   ],
   "cb53813e096b": [
+   "flail_orcish",
    "mage_gloves",
    "priestess_robes_drape"
   ]
@@ -715,7 +715,8 @@
  "attack_sword": {
   "e61effc2884e": [
    "mage_gloves",
-   "priestess_robes_drape"
+   "priestess_robes_drape",
+   "sword_steel"
   ],
   "fbd776ce262a": [
    "anticlere_surcoat",
@@ -1056,7 +1057,6 @@
    "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
-   "sword_steel",
    "tall_boots",
    "tights",
    "toga",
@@ -1436,7 +1436,6 @@
    "shield_round_orcish",
    "shield_round_plain",
    "shield_round_silver",
-   "shield_round_steel",
    "shield_tower_adamantium",
    "shield_tower_daedric",
    "shield_tower_dwarven",
@@ -1479,7 +1478,6 @@
    "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
-   "sword_steel",
    "tall_boots",
    "tights",
    "toga",
@@ -1510,11 +1508,14 @@
   ],
   "a5001c3ffbd0": [
    "mage_gloves",
-   "priestess_robes_drape"
+   "priestess_robes_drape",
+   "shield_round_steel",
+   "sword_steel"
   ]
  },
  "bow": {
   "4b0e95192224": [
+   "bow_short_elven",
    "mage_gloves",
    "priestess_robes_drape"
   ],
@@ -1559,7 +1560,6 @@
    "bow_short_daedric",
    "bow_short_dwarven",
    "bow_short_ebony",
-   "bow_short_elven",
    "bow_short_iron",
    "bow_short_mithril",
    "bow_short_orcish",
@@ -2233,7 +2233,8 @@
  "bracerun": {
   "57a236e1cfc3": [
    "mage_gloves",
-   "priestess_robes_drape"
+   "priestess_robes_drape",
+   "sheath_bow_long_orcish"
   ],
   "cdc212493a0a": [
    "anticlere_surcoat",
@@ -2505,7 +2506,6 @@
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
-   "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
@@ -3338,8 +3338,10 @@
  },
  "breathe": {
   "4ca54fa9870f": [
+   "flail_orcish",
    "mage_gloves",
-   "priestess_robes_drape"
+   "priestess_robes_drape",
+   "sword_steel"
   ],
   "b3e62325d2dc": [
    "anticlere_surcoat",
@@ -3474,7 +3476,6 @@
    "flail_elven",
    "flail_iron",
    "flail_mithril",
-   "flail_orcish",
    "flail_silver",
    "flail_steel",
    "formal_brassiere",
@@ -3707,7 +3708,6 @@
    "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
-   "sword_steel",
    "tall_boots",
    "thunderlock",
    "thunderlock_gilded",
@@ -3790,7 +3790,6 @@
    "bow_short_daedric",
    "bow_short_dwarven",
    "bow_short_ebony",
-   "bow_short_elven",
    "bow_short_iron",
    "bow_short_mithril",
    "bow_short_orcish",
@@ -4070,6 +4069,7 @@
    "wrap_plated"
   ],
   "8489418765b8": [
+   "bow_short_elven",
    "mage_gloves",
    "priestess_robes_drape"
   ]
@@ -4118,7 +4118,8 @@
  "cast": {
   "29446f8315d4": [
    "mage_gloves",
-   "priestess_robes_drape"
+   "priestess_robes_drape",
+   "sheath_bow_long_orcish"
   ],
   "3a14bdcde2af": [
    "anticlere_surcoat",
@@ -4385,7 +4386,6 @@
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
-   "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
@@ -4738,7 +4738,6 @@
    "flail_elven",
    "flail_iron",
    "flail_mithril",
-   "flail_orcish",
    "flail_silver",
    "flail_steel",
    "formal_brassiere",
@@ -4971,7 +4970,6 @@
    "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
-   "sword_steel",
    "tall_boots",
    "thunderlock",
    "thunderlock_gilded",
@@ -5013,8 +5011,10 @@
    "wrap_plated"
   ],
   "c12ecafe74cc": [
+   "flail_orcish",
    "mage_gloves",
-   "priestess_robes_drape"
+   "priestess_robes_drape",
+   "sword_steel"
   ]
  },
  "climb": {
@@ -5283,7 +5283,6 @@
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
-   "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
@@ -5459,7 +5458,8 @@
   ],
   "d11249bc916c": [
    "mage_gloves",
-   "priestess_robes_drape"
+   "priestess_robes_drape",
+   "sheath_bow_long_orcish"
   ]
  },
  "crouch": {
@@ -5609,7 +5609,6 @@
    "flail_elven",
    "flail_iron",
    "flail_mithril",
-   "flail_orcish",
    "flail_silver",
    "flail_steel",
    "formal_brassiere",
@@ -5716,7 +5715,6 @@
    "mace_ebony",
    "mace_ebony_l",
    "mace_elven",
-   "mace_elven_l",
    "mace_iron",
    "mace_iron_l",
    "mace_mithril",
@@ -5804,7 +5802,6 @@
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
-   "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
@@ -5983,7 +5980,6 @@
    "sword_orcish_short_l",
    "sword_silver",
    "sword_silver_l",
-   "sword_steel",
    "sword_steel_l",
    "tall_boots",
    "tights",
@@ -6025,14 +6021,22 @@
    "wrap_plated"
   ],
   "5088905a12a6": [
+   "flail_orcish",
+   "mace_elven_l",
    "mage_gloves",
-   "priestess_robes_drape"
+   "priestess_robes_drape",
+   "sheath_bow_long_orcish",
+   "sword_steel"
   ]
  },
  "crouch_walk": {
   "904ebb38b668": [
+   "flail_orcish",
+   "mace_elven_l",
    "mage_gloves",
-   "priestess_robes_drape"
+   "priestess_robes_drape",
+   "sheath_bow_long_orcish",
+   "sword_steel"
   ],
   "dc5e78406fe3": [
    "anticlere_surcoat",
@@ -6177,7 +6181,6 @@
    "flail_elven",
    "flail_iron",
    "flail_mithril",
-   "flail_orcish",
    "flail_silver",
    "flail_steel",
    "formal_brassiere",
@@ -6284,7 +6287,6 @@
    "mace_ebony",
    "mace_ebony_l",
    "mace_elven",
-   "mace_elven_l",
    "mace_iron",
    "mace_iron_l",
    "mace_mithril",
@@ -6372,7 +6374,6 @@
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
-   "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
@@ -6551,7 +6552,6 @@
    "sword_orcish_short_l",
    "sword_silver",
    "sword_silver_l",
-   "sword_steel",
    "sword_steel_l",
    "tall_boots",
    "tights",
@@ -6685,7 +6685,6 @@
    "bow_short_daedric",
    "bow_short_dwarven",
    "bow_short_ebony",
-   "bow_short_elven",
    "bow_short_iron",
    "bow_short_mithril",
    "bow_short_orcish",
@@ -6793,7 +6792,6 @@
    "flail_elven",
    "flail_iron",
    "flail_mithril",
-   "flail_orcish",
    "flail_silver",
    "flail_steel",
    "formal_brassiere",
@@ -6981,7 +6979,6 @@
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
-   "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
@@ -7095,7 +7092,6 @@
    "shield_round_orcish",
    "shield_round_plain",
    "shield_round_silver",
-   "shield_round_steel",
    "shield_tower_adamantium",
    "shield_tower_daedric",
    "shield_tower_dwarven",
@@ -7193,7 +7189,6 @@
    "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
-   "sword_steel",
    "tall_boots",
    "thunderlock",
    "thunderlock_gilded",
@@ -7235,8 +7230,13 @@
    "wrap_plated"
   ],
   "cf86871f0b4a": [
+   "bow_short_elven",
+   "flail_orcish",
    "mage_gloves",
-   "priestess_robes_drape"
+   "priestess_robes_drape",
+   "sheath_bow_long_orcish",
+   "shield_round_steel",
+   "sword_steel"
   ]
  },
  "drink": {
@@ -7282,8 +7282,13 @@
  },
  "fallen": {
   "9ef7a7f312f0": [
+   "bow_short_elven",
+   "flail_orcish",
    "mage_gloves",
-   "priestess_robes_drape"
+   "priestess_robes_drape",
+   "sheath_bow_long_orcish",
+   "shield_round_steel",
+   "sword_steel"
   ],
   "a805fe4435e4": [
    "anticlere_surcoat",
@@ -7336,7 +7341,6 @@
    "bow_short_daedric",
    "bow_short_dwarven",
    "bow_short_ebony",
-   "bow_short_elven",
    "bow_short_iron",
    "bow_short_mithril",
    "bow_short_orcish",
@@ -7444,7 +7448,6 @@
    "flail_elven",
    "flail_iron",
    "flail_mithril",
-   "flail_orcish",
    "flail_silver",
    "flail_steel",
    "formal_brassiere",
@@ -7632,7 +7635,6 @@
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
-   "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
@@ -7746,7 +7748,6 @@
    "shield_round_orcish",
    "shield_round_plain",
    "shield_round_silver",
-   "shield_round_steel",
    "shield_tower_adamantium",
    "shield_tower_daedric",
    "shield_tower_dwarven",
@@ -7844,7 +7845,6 @@
    "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
-   "sword_steel",
    "tall_boots",
    "thunderlock",
    "thunderlock_gilded",
@@ -8235,7 +8235,6 @@
    "shield_round_orcish",
    "shield_round_plain",
    "shield_round_silver",
-   "shield_round_steel",
    "shield_tower_adamantium",
    "shield_tower_daedric",
    "shield_tower_dwarven",
@@ -8278,7 +8277,6 @@
    "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
-   "sword_steel",
    "tall_boots",
    "tights",
    "toga",
@@ -8310,7 +8308,9 @@
   ],
   "af84c8638649": [
    "mage_gloves",
-   "priestess_robes_drape"
+   "priestess_robes_drape",
+   "shield_round_steel",
+   "sword_steel"
   ]
  },
  "gunready": {
@@ -9167,7 +9167,6 @@
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
-   "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
@@ -9332,7 +9331,8 @@
   ],
   "f60ba0107871": [
    "mage_gloves",
-   "priestess_robes_drape"
+   "priestess_robes_drape",
+   "sheath_bow_long_orcish"
   ]
  },
  "gunshot": {
@@ -9938,7 +9938,8 @@
  "hang": {
   "0a596047685f": [
    "mage_gloves",
-   "priestess_robes_drape"
+   "priestess_robes_drape",
+   "sheath_bow_long_orcish"
   ],
   "e9e9b4cd5faa": [
    "anticlere_surcoat",
@@ -10205,7 +10206,6 @@
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
-   "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
@@ -10424,7 +10424,8 @@
  "horsegallop": {
   "312691a9d61e": [
    "mage_gloves",
-   "priestess_robes_drape"
+   "priestess_robes_drape",
+   "sheath_bow_long_orcish"
   ],
   "634ab4339d1b": [
    "anticlere_surcoat",
@@ -10684,7 +10685,6 @@
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
-   "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
@@ -11118,7 +11118,6 @@
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
-   "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
@@ -11294,7 +11293,8 @@
   ],
   "203178d76e23": [
    "mage_gloves",
-   "priestess_robes_drape"
+   "priestess_robes_drape",
+   "sheath_bow_long_orcish"
   ]
  },
  "horsewalk": {
@@ -11556,7 +11556,6 @@
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
-   "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
@@ -11732,13 +11731,17 @@
   ],
   "ab1365579849": [
    "mage_gloves",
-   "priestess_robes_drape"
+   "priestess_robes_drape",
+   "sheath_bow_long_orcish"
   ]
  },
  "hurt": {
   "980b5b2ee452": [
+   "flail_orcish",
    "mage_gloves",
-   "priestess_robes_drape"
+   "priestess_robes_drape",
+   "sheath_bow_long_orcish",
+   "sword_steel"
   ],
   "9af2daff6bd5": [
    "anticlere_surcoat",
@@ -11873,7 +11876,6 @@
    "flail_elven",
    "flail_iron",
    "flail_mithril",
-   "flail_orcish",
    "flail_silver",
    "flail_steel",
    "formal_brassiere",
@@ -12061,7 +12063,6 @@
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
-   "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
@@ -12218,7 +12219,6 @@
    "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
-   "sword_steel",
    "tall_boots",
    "thunderlock",
    "thunderlock_gilded",
@@ -12263,6 +12263,7 @@
  },
  "hurt_bow": {
   "2b3ab81cf6d4": [
+   "bow_short_elven",
    "mage_gloves",
    "priestess_robes_drape"
   ],
@@ -12306,7 +12307,6 @@
    "bow_short_daedric",
    "bow_short_dwarven",
    "bow_short_ebony",
-   "bow_short_elven",
    "bow_short_iron",
    "bow_short_mithril",
    "bow_short_orcish",
@@ -12973,8 +12973,11 @@
  },
  "idle": {
   "87e1f6bba91c": [
+   "flail_orcish",
    "mage_gloves",
-   "priestess_robes_drape"
+   "priestess_robes_drape",
+   "sheath_bow_long_orcish",
+   "sword_steel"
   ],
   "e81f46247c88": [
    "anticlere_surcoat",
@@ -13109,7 +13112,6 @@
    "flail_elven",
    "flail_iron",
    "flail_mithril",
-   "flail_orcish",
    "flail_silver",
    "flail_steel",
    "formal_brassiere",
@@ -13295,7 +13297,6 @@
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
-   "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
@@ -13452,7 +13453,6 @@
    "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
-   "sword_steel",
    "tall_boots",
    "tights",
    "toga",
@@ -13533,7 +13533,6 @@
    "bow_short_daedric",
    "bow_short_dwarven",
    "bow_short_ebony",
-   "bow_short_elven",
    "bow_short_iron",
    "bow_short_mithril",
    "bow_short_orcish",
@@ -13889,6 +13888,7 @@
    "wrap_plated"
   ],
   "ce2e2d8384a1": [
+   "bow_short_elven",
    "mage_gloves",
    "priestess_robes_drape"
   ]
@@ -14387,7 +14387,6 @@
    "flail_elven",
    "flail_iron",
    "flail_mithril",
-   "flail_orcish",
    "flail_silver",
    "flail_steel",
    "formal_brassiere",
@@ -14494,7 +14493,6 @@
    "mace_ebony",
    "mace_ebony_l",
    "mace_elven",
-   "mace_elven_l",
    "mace_iron",
    "mace_iron_l",
    "mace_mithril",
@@ -14582,7 +14580,6 @@
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
-   "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
@@ -14761,7 +14758,6 @@
    "sword_orcish_short_l",
    "sword_silver",
    "sword_silver_l",
-   "sword_steel",
    "sword_steel_l",
    "tall_boots",
    "tights",
@@ -14803,8 +14799,12 @@
    "wrap_plated"
   ],
   "d5223caf139a": [
+   "flail_orcish",
+   "mace_elven_l",
    "mage_gloves",
-   "priestess_robes_drape"
+   "priestess_robes_drape",
+   "sheath_bow_long_orcish",
+   "sword_steel"
   ]
  },
  "kneel": {
@@ -15157,7 +15157,6 @@
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
-   "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
@@ -15333,7 +15332,8 @@
   ],
   "69c8e4d03a68": [
    "mage_gloves",
-   "priestess_robes_drape"
+   "priestess_robes_drape",
+   "sheath_bow_long_orcish"
   ]
  },
  "march": {
@@ -15645,7 +15645,6 @@
    "shield_round_orcish",
    "shield_round_plain",
    "shield_round_silver",
-   "shield_round_steel",
    "shield_tower_adamantium",
    "shield_tower_daedric",
    "shield_tower_dwarven",
@@ -15688,7 +15687,6 @@
    "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
-   "sword_steel",
    "tall_boots",
    "tights",
    "toga",
@@ -15720,13 +15718,17 @@
   ],
   "a6cc1b050d80": [
    "mage_gloves",
-   "priestess_robes_drape"
+   "priestess_robes_drape",
+   "shield_round_steel",
+   "sword_steel"
   ]
  },
  "parry": {
   "2de141161334": [
+   "flail_orcish",
    "mage_gloves",
-   "priestess_robes_drape"
+   "priestess_robes_drape",
+   "sword_steel"
   ],
   "ced8e4b3d297": [
    "anticlere_surcoat",
@@ -15861,7 +15863,6 @@
    "flail_elven",
    "flail_iron",
    "flail_mithril",
-   "flail_orcish",
    "flail_silver",
    "flail_steel",
    "formal_brassiere",
@@ -16094,7 +16095,6 @@
    "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
-   "sword_steel",
    "tall_boots",
    "thunderlock",
    "thunderlock_gilded",
@@ -16138,6 +16138,7 @@
  },
  "parry_bow": {
   "b3c4e9347098": [
+   "bow_short_elven",
    "mage_gloves",
    "priestess_robes_drape"
   ],
@@ -16181,7 +16182,6 @@
    "bow_short_daedric",
    "bow_short_dwarven",
    "bow_short_ebony",
-   "bow_short_elven",
    "bow_short_iron",
    "bow_short_mithril",
    "bow_short_orcish",
@@ -17482,7 +17482,6 @@
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
-   "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
@@ -17658,7 +17657,8 @@
   ],
   "c20c7171abef": [
    "mage_gloves",
-   "priestess_robes_drape"
+   "priestess_robes_drape",
+   "sheath_bow_long_orcish"
   ]
  },
  "pistolshot": {
@@ -19793,7 +19793,6 @@
    "flail_elven",
    "flail_iron",
    "flail_mithril",
-   "flail_orcish",
    "flail_silver",
    "flail_steel",
    "formal_brassiere",
@@ -19900,7 +19899,6 @@
    "mace_ebony",
    "mace_ebony_l",
    "mace_elven",
-   "mace_elven_l",
    "mace_iron",
    "mace_iron_l",
    "mace_mithril",
@@ -19988,7 +19986,6 @@
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
-   "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
@@ -20102,7 +20099,6 @@
    "shield_round_orcish",
    "shield_round_plain",
    "shield_round_silver",
-   "shield_round_steel",
    "shield_tower_adamantium",
    "shield_tower_daedric",
    "shield_tower_dwarven",
@@ -20211,7 +20207,6 @@
    "sword_orcish_short_l",
    "sword_silver",
    "sword_silver_l",
-   "sword_steel",
    "sword_steel_l",
    "tall_boots",
    "tights",
@@ -20253,8 +20248,13 @@
    "wrap_plated"
   ],
   "4bc9bdd78e84": [
+   "flail_orcish",
+   "mace_elven_l",
    "mage_gloves",
-   "priestess_robes_drape"
+   "priestess_robes_drape",
+   "sheath_bow_long_orcish",
+   "shield_round_steel",
+   "sword_steel"
   ]
  },
  "serve": {
@@ -20263,7 +20263,8 @@
  "shimmy": {
   "7b84cc294ea3": [
    "mage_gloves",
-   "priestess_robes_drape"
+   "priestess_robes_drape",
+   "sheath_bow_long_orcish"
   ],
   "fe96252c9358": [
    "anticlere_surcoat",
@@ -20530,7 +20531,6 @@
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
-   "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
@@ -20714,7 +20714,9 @@
  "slash": {
   "0cbd10c22e0a": [
    "mage_gloves",
-   "priestess_robes_drape"
+   "priestess_robes_drape",
+   "shield_round_steel",
+   "sword_steel"
   ],
   "4486ad844a02": [
    "anticlere_surcoat",
@@ -21024,7 +21026,6 @@
    "shield_round_orcish",
    "shield_round_plain",
    "shield_round_silver",
-   "shield_round_steel",
    "shield_tower_adamantium",
    "shield_tower_daedric",
    "shield_tower_dwarven",
@@ -21067,7 +21068,6 @@
    "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
-   "sword_steel",
    "tall_boots",
    "tights",
    "toga",
@@ -21274,7 +21274,6 @@
    "flail_elven",
    "flail_iron",
    "flail_mithril",
-   "flail_orcish",
    "flail_silver",
    "flail_steel",
    "formal_brassiere",
@@ -21461,7 +21460,6 @@
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
-   "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
@@ -21630,7 +21628,6 @@
    "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
-   "sword_steel",
    "tall_boots",
    "thunderlock",
    "thunderlock_gilded",
@@ -21672,8 +21669,11 @@
    "wrap_plated"
   ],
   "c318dd7d1e8c": [
+   "flail_orcish",
    "mage_gloves",
-   "priestess_robes_drape"
+   "priestess_robes_drape",
+   "sheath_bow_long_orcish",
+   "sword_steel"
   ]
  },
  "sweep": {
@@ -21719,8 +21719,10 @@
  },
  "swing2h": {
   "89df409f8c6f": [
+   "flail_orcish",
    "mage_gloves",
-   "priestess_robes_drape"
+   "priestess_robes_drape",
+   "sword_steel"
   ],
   "b5b68534b7ec": [
    "anticlere_surcoat",
@@ -21855,7 +21857,6 @@
    "flail_elven",
    "flail_iron",
    "flail_mithril",
-   "flail_orcish",
    "flail_silver",
    "flail_steel",
    "formal_brassiere",
@@ -22088,7 +22089,6 @@
    "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
-   "sword_steel",
    "tall_boots",
    "thunderlock",
    "thunderlock_gilded",
@@ -22132,8 +22132,10 @@
  },
  "thrust": {
   "88277e6e9dec": [
+   "flail_orcish",
    "mage_gloves",
-   "priestess_robes_drape"
+   "priestess_robes_drape",
+   "sword_steel"
   ],
   "f78fd1d6d011": [
    "anticlere_surcoat",
@@ -22268,7 +22270,6 @@
    "flail_elven",
    "flail_iron",
    "flail_mithril",
-   "flail_orcish",
    "flail_silver",
    "flail_steel",
    "formal_brassiere",
@@ -22507,7 +22508,6 @@
    "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
-   "sword_steel",
    "tall_boots",
    "thunderlock",
    "thunderlock_gilded",
@@ -22551,8 +22551,10 @@
  },
  "twinguard": {
   "6af05c73da28": [
+   "mace_elven_l",
    "mage_gloves",
-   "priestess_robes_drape"
+   "priestess_robes_drape",
+   "sword_steel"
   ],
   "fe591c07ea2a": [
    "anticlere_surcoat",
@@ -22783,7 +22785,6 @@
    "mace_ebony",
    "mace_ebony_l",
    "mace_elven",
-   "mace_elven_l",
    "mace_iron",
    "mace_iron_l",
    "mace_mithril",
@@ -22917,7 +22918,6 @@
    "sword_orcish_short_l",
    "sword_silver",
    "sword_silver_l",
-   "sword_steel",
    "sword_steel_l",
    "tall_boots",
    "tights",
@@ -22950,8 +22950,10 @@
  },
  "twinmarch": {
   "45ef831691d3": [
+   "mace_elven_l",
    "mage_gloves",
-   "priestess_robes_drape"
+   "priestess_robes_drape",
+   "sword_steel"
   ],
   "cc2846b302b9": [
    "anticlere_surcoat",
@@ -23182,7 +23184,6 @@
    "mace_ebony",
    "mace_ebony_l",
    "mace_elven",
-   "mace_elven_l",
    "mace_iron",
    "mace_iron_l",
    "mace_mithril",
@@ -23316,7 +23317,6 @@
    "sword_orcish_short_l",
    "sword_silver",
    "sword_silver_l",
-   "sword_steel",
    "sword_steel_l",
    "tall_boots",
    "tights",
@@ -23349,8 +23349,10 @@
  },
  "twinslash": {
   "2b811a952727": [
+   "mace_elven_l",
    "mage_gloves",
-   "priestess_robes_drape"
+   "priestess_robes_drape",
+   "sword_steel"
   ],
   "7e0401a6f902": [
    "anticlere_surcoat",
@@ -23581,7 +23583,6 @@
    "mace_ebony",
    "mace_ebony_l",
    "mace_elven",
-   "mace_elven_l",
    "mace_iron",
    "mace_iron_l",
    "mace_mithril",
@@ -23715,7 +23716,6 @@
    "sword_orcish_short_l",
    "sword_silver",
    "sword_silver_l",
-   "sword_steel",
    "sword_steel_l",
    "tall_boots",
    "tights",
@@ -23749,7 +23749,8 @@
  "vault": {
   "29441398ea80": [
    "mage_gloves",
-   "priestess_robes_drape"
+   "priestess_robes_drape",
+   "sheath_bow_long_orcish"
   ],
   "57237f5e90d4": [
    "anticlere_surcoat",
@@ -24016,7 +24017,6 @@
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
-   "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
@@ -24193,8 +24193,11 @@
  },
  "walk": {
   "609d37c2adb9": [
+   "flail_orcish",
    "mage_gloves",
-   "priestess_robes_drape"
+   "priestess_robes_drape",
+   "sheath_bow_long_orcish",
+   "sword_steel"
   ],
   "d773c7222f5d": [
    "anticlere_surcoat",
@@ -24329,7 +24332,6 @@
    "flail_elven",
    "flail_iron",
    "flail_mithril",
-   "flail_orcish",
    "flail_silver",
    "flail_steel",
    "formal_brassiere",
@@ -24515,7 +24517,6 @@
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
-   "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
@@ -24672,7 +24673,6 @@
    "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
-   "sword_steel",
    "tall_boots",
    "tights",
    "toga",
@@ -24714,6 +24714,7 @@
  },
  "walk_bow": {
   "a3f4fbd6d31d": [
+   "bow_short_elven",
    "mage_gloves",
    "priestess_robes_drape"
   ],
@@ -24757,7 +24758,6 @@
    "bow_short_daedric",
    "bow_short_dwarven",
    "bow_short_ebony",
-   "bow_short_elven",
    "bow_short_iron",
    "bow_short_mithril",
    "bow_short_orcish",
@@ -25424,8 +25424,10 @@
  },
  "warcry": {
   "0ab63d1e110b": [
+   "flail_orcish",
    "mage_gloves",
-   "priestess_robes_drape"
+   "priestess_robes_drape",
+   "sword_steel"
   ],
   "39c1917ff8dc": [
    "anticlere_surcoat",
@@ -25560,7 +25562,6 @@
    "flail_elven",
    "flail_iron",
    "flail_mithril",
-   "flail_orcish",
    "flail_silver",
    "flail_steel",
    "formal_brassiere",
@@ -25793,7 +25794,6 @@
    "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
-   "sword_steel",
    "tall_boots",
    "thunderlock",
    "thunderlock_gilded",
@@ -25876,7 +25876,6 @@
    "bow_short_daedric",
    "bow_short_dwarven",
    "bow_short_ebony",
-   "bow_short_elven",
    "bow_short_iron",
    "bow_short_mithril",
    "bow_short_orcish",
@@ -26156,6 +26155,7 @@
    "wrap_plated"
   ],
   "b763902ca1ec": [
+   "bow_short_elven",
    "mage_gloves",
    "priestess_robes_drape"
   ]
@@ -26163,7 +26163,8 @@
  "xbowrun": {
   "6a030c12be43": [
    "mage_gloves",
-   "priestess_robes_drape"
+   "priestess_robes_drape",
+   "sheath_bow_long_orcish"
   ],
   "6b9e8aff8e6a": [
    "anticlere_surcoat",
@@ -26424,7 +26425,6 @@
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
-   "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
