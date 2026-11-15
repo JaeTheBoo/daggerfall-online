@@ -2,7 +2,8 @@
  "attack_axe": {
   "721ec7148ab1": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "hair_tails_plated_cloaked"
   ],
   "fb4cc0536e57": [
    "anticlere_surcoat",
@@ -190,7 +191,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -575,7 +575,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -721,13 +720,15 @@
   ],
   "94050953c0b3": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "hair_tails_plated_cloaked"
   ]
  },
  "attack_sword": {
   "bd396df9966b": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "hair_tails_plated_cloaked"
   ],
   "eeef87aae44e": [
    "anticlere_surcoat",
@@ -904,7 +905,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -1152,7 +1152,8 @@
  "block": {
   "4bc4bf9eb9a9": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "hair_tails_plated_cloaked"
   ],
   "c65eb128e9c3": [
    "anticlere_surcoat",
@@ -1329,7 +1330,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -1544,7 +1544,8 @@
  "bow": {
   "7ee6c56825c3": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "hair_tails_plated_cloaked"
   ],
   "f2103e76977f": [
    "anticlere_surcoat",
@@ -1738,7 +1739,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -1939,7 +1939,8 @@
  "braceready": {
   "a5323fbaadd4": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "hair_tails_plated_cloaked"
   ],
   "cac0799deecd": [
    "anticlere_surcoat",
@@ -2106,7 +2107,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -2273,7 +2273,8 @@
  "bracerun": {
   "d86bc5c5894d": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "hair_tails_plated_cloaked"
   ],
   "ee813d5095cc": [
    "anticlere_surcoat",
@@ -2440,7 +2441,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -2729,7 +2729,8 @@
  "braceshot": {
   "34ea586bcbed": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "hair_tails_plated_cloaked"
   ],
   "e87747f68c34": [
    "anticlere_surcoat",
@@ -2896,7 +2897,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -3063,7 +3063,8 @@
  "bracewalk": {
   "595256e52960": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "hair_tails_plated_cloaked"
   ],
   "9c667722981c": [
    "anticlere_surcoat",
@@ -3230,7 +3231,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -3591,7 +3591,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -3810,13 +3809,15 @@
   ],
   "f659c465e880": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "hair_tails_plated_cloaked"
   ]
  },
  "breathe_bow": {
   "d6666a1ae54d": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "hair_tails_plated_cloaked"
   ],
   "e2e189d5420a": [
    "anticlere_surcoat",
@@ -4009,7 +4010,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -4355,7 +4355,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -4639,7 +4638,8 @@
   ],
   "d374dc3b2496": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "hair_tails_plated_cloaked"
   ]
  },
  "charm": {
@@ -4691,7 +4691,8 @@
  "chop": {
   "22c3e1a03739": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "hair_tails_plated_cloaked"
   ],
   "9bffab3d669e": [
    "anticlere_surcoat",
@@ -4889,7 +4890,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -5110,7 +5110,8 @@
  "climb": {
   "7853f773f540": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "hair_tails_plated_cloaked"
   ],
   "7f7faf5aac49": [
    "anticlere_surcoat",
@@ -5277,7 +5278,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -5768,7 +5768,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -6128,7 +6127,8 @@
   ],
   "9c9cd1cb3fa1": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "hair_tails_plated_cloaked"
   ]
  },
  "crouch_walk": {
@@ -6338,7 +6338,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -6698,7 +6697,8 @@
   ],
   "fcdcfc6301cf": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "hair_tails_plated_cloaked"
   ]
  },
  "dance": {
