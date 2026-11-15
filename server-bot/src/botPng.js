@@ -6,11 +6,33 @@
 /** The most pixels a picture may hold before it is refused, so a hostile file cannot fill the Worker's memory. */
 export const PNG_PIXELS_MAX = 1024 * 1024;
 
-/** @param {Uint8Array} bytes @returns {Promise<Uint8Array>} */
-async function inflate(bytes) {
+/**
+ * The zlib stream inflated, but never past `max` bytes: a small file may inflate to gigabytes, and is stopped at the
+ * size its header promised. Null past it.
+ * @param {Uint8Array} bytes @param {number} max @returns {Promise<Uint8Array | null>}
+ */
+async function inflate(bytes, max) {
   const { Blob, DecompressionStream } = /** @type {any} */ (globalThis);
-  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'));
-  return new Uint8Array(await new Response(stream).arrayBuffer());
+  const reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate')).getReader();
+  const parts = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.length;
+    if (size > max) {
+      await reader.cancel().catch(() => {});
+      return null;
+    }
+    parts.push(value);
+  }
+  const out = new Uint8Array(size);
+  let at = 0;
+  for (const part of parts) {
+    out.set(part, at);
+    at += part.length;
+  }
+  return out;
 }
 
 /** The samples a pixel holds, by colour type. */
@@ -58,9 +80,9 @@ export async function decodePng(bytes) {
     joined.set(part, put);
     put += part.length;
   }
-  const raw = await inflate(joined).catch(() => null);
   const per = CHANNELS[/** @type {0 | 2 | 3 | 4 | 6} */ (type)];
   const stride = width * per;
+  const raw = await inflate(joined, height * (stride + 1)).catch(() => null);
   if (!raw || raw.length < height * (stride + 1)) return null;
   const rows = new Uint8Array(height * stride);
   for (let y = 0; y < height; y++) {

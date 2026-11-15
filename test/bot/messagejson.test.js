@@ -6,9 +6,9 @@ import assert from 'node:assert/strict';
 import { messageFromJson, messageToJson } from '../../src/bot/messageJson.js';
 import { blankEmbed } from '../../src/bot/messageLaw.js';
 import { salvage, validate } from '../../src/bot/botConfigLaw.js';
-import { messageField } from '../../src/bot/messageLaw.js';
+import { LINK_SLOTS, messageField } from '../../src/bot/messageLaw.js';
 
-const schema = { m: messageField('Message') };
+const schema = { m: messageField('Message', { vars: [...LINK_SLOTS] }) };
 const full = {
   content: 'Hello {user}',
   embeds: [

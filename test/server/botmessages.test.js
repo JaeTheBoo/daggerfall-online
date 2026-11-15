@@ -12,6 +12,7 @@ import { NO_RANK, resetGames, slotsFor } from '../../server-bot/src/botSlots.js'
 import { TESTS_A_MINUTE } from '../../server-bot/src/botPanelMessages.js';
 import { announceModule } from '../../server-bot/src/botAnnounce.js';
 import { welcomeModule } from '../../server-bot/src/botWelcome.js';
+import { workerCtx } from '../../server-bot/src/botWorker.js';
 import { canvas, encodeRgba } from '../../server-account/src/journalArt.js';
 import { blankEmbed } from '../../src/bot/messageLaw.js';
 import { decode as decodeForTest } from '../pngDecode.mjs';
@@ -126,7 +127,8 @@ test('pictures: a manager uploads a real picture, sniffed by its bytes; it is se
     assert.equal(served.headers.get('content-type'), 'image/png');
     assert.equal(served.headers.get('x-content-type-options'), 'nosniff');
     assert.deepEqual(new Uint8Array(await served.arrayBuffer()), png);
-    assert.equal((await upload(new TextEncoder().encode('<svg onload=alert(1)></svg>'), owner, 'image/png')).status, 415, 'a claimed type is not believed');
+    const svg = await upload(new TextEncoder().encode('<svg onload=alert(1)></svg>'), owner, 'image/png');
+    assert.deepEqual([svg.status, (await svg.json()).message], [415, 'Only PNG, JPEG, GIF and WebP pictures are kept.'], 'a claimed type is not believed');
     assert.equal((await upload(new Uint8Array(8 * 1024 * 1024 + 1))).status, 413);
     const listed = await (await bot.call(panelRequest(owner, `/v1/panel/g/${GUILD}/media`))).json();
     assert.deepEqual(listed.files.map((file) => file.url), [url]);
@@ -274,6 +276,166 @@ test('announcements: set to edit, the second send changes the first post in plac
     assert.equal(kept, bot.posts(TEXT_CHANNEL)[1].id, 'the new post is the one edited next');
     assert.deepEqual(await send({ messages: [{ ...item, mode: 'new' }] }), { ok: true, message: 'Sent.' });
     assert.equal(bot.posts(TEXT_CHANNEL).length, 3, 'set to post, it posts');
+  } finally {
+    bot.restore();
+  }
+});
+
+test('announcements: an edit refused by an outage posts no second copy; only a post Discord says is gone is posted afresh', async () => {
+  const item = { name: 'rules', channels: [TEXT_CHANNEL], message: words('Rule one'), ping: 'none', role: '', repeat: 'once', at: '', weekday: '1', mode: 'edit' };
+  const bot = await standGateway({ announce: { messages: [item] } });
+  try {
+    const send = () => announceModule.actions.send(bot.ctx, GUILD, { name: 'rules' }, {}, { messages: [item] });
+    await send();
+    bot.discord.state.editsDown = true;
+    assert.deepEqual(await send(), { ok: false, message: 'The bot could not post in those channels.' });
+    assert.equal(bot.posts(TEXT_CHANNEL).length, 1, 'no second copy while Discord is down');
+    bot.discord.state.editsDown = false;
+    assert.deepEqual(await send(), { ok: true, message: 'Updated.' });
+  } finally {
+    bot.restore();
+  }
+});
+
+test('announcements: a save forgets the posts of announcements renamed, no longer edited, or taken off a channel', async () => {
+  const item = { name: 'rules', channels: [TEXT_CHANNEL], message: words('Rule one'), ping: 'none', role: '', repeat: 'once', at: '', weekday: '1', mode: 'edit' };
+  const bot = await standGateway({ announce: { messages: [item] } });
+  try {
+    await announceModule.actions.send(bot.ctx, GUILD, { name: 'rules' }, {}, { messages: [item] });
+    const rows = () => bot.db._raw.prepare('SELECT name FROM announce_posts').all().map((row) => row.name);
+    assert.deepEqual(rows(), ['rules']);
+    await announceModule.saved(bot.ctx, GUILD, { messages: [item] }, true);
+    assert.deepEqual(rows(), ['rules'], 'kept while it still edits there');
+    await announceModule.saved(bot.ctx, GUILD, { messages: [{ ...item, name: 'server-rules' }] }, true);
+    assert.deepEqual(rows(), [], 'a rename forgets the old name\'s post');
+  } finally {
+    bot.restore();
+  }
+});
+
+test('emoji: a button may show only this server\'s own emoji - another server\'s is refused on save and in a test; one the server lost is dropped when read', async () => {
+  const bot = await standWorker({ routes: posting() });
+  try {
+    await bot.dispatcher.dispatch('GUILD_CREATE', guildCreate({ emojis: [{ id: '900000000000000077', name: 'dfo' }] }));
+    const token = await signInPanel(bot, OWNER);
+    const got = await (await bot.call(panelRequest(token, `/v1/panel/g/${GUILD}/m/welcome`))).json();
+    const withEmoji = (id) => ({ ...got.config, joinMessage: { content: 'Hi', embeds: [], buttons: [{ label: 'Play', emoji: `<:dfo:${id}>`, url: 'https://daggerfalljs.dev/' }] } });
+    const save = (config, rev) => bot.call(panelRequest(token, `/v1/panel/g/${GUILD}/m/welcome`, { method: 'PUT', body: JSON.stringify({ config, rev, enabled: true }) }));
+    const foreign = await save(withEmoji('800000000000000077'), got.rev);
+    assert.deepEqual([foreign.status, (await foreign.json()).error], [403, 'emoji']);
+    const own = await save(withEmoji('900000000000000077'), got.rev);
+    assert.equal(own.status, 200);
+    const test = await bot.call(panelRequest(token, `/v1/panel/g/${GUILD}/test-message`, { method: 'POST', body: JSON.stringify({ module: 'welcome', message: withEmoji('800000000000000077').joinMessage, to: 'me' }) }));
+    assert.equal(test.status, 403);
+    await bot.dispatcher.dispatch('GUILD_EMOJIS_UPDATE', { guild_id: GUILD, emojis: [] });
+    const read = await (await bot.call(panelRequest(token, `/v1/panel/g/${GUILD}/m/welcome`))).json();
+    assert.deepEqual(read.config.joinMessage.buttons[0], { label: 'Play', emoji: '', url: 'https://daggerfalljs.dev/' }, 'the button stays, its lost emoji gone');
+    await bot.dispatcher.dispatch('GUILD_UPDATE', { id: GUILD, name: 'DFO Online', emojis: [{ id: '900000000000000079', name: 'new' }] });
+    const overview = await (await bot.call(panelRequest(token, `/v1/panel/g/${GUILD}`))).json();
+    assert.deepEqual(overview.emojis.map((emoji) => emoji.id), ['900000000000000079'], 'a server update carries its emoji too');
+  } finally {
+    bot.restore();
+  }
+});
+
+test('cards: the preview handed back by a save is drawn in the settings just saved, not those the isolate held', async () => {
+  const bot = await standWorker({ routes: posting() });
+  try {
+    const token = await signInPanel(bot, OWNER);
+    const got = await (await bot.call(panelRequest(token, `/v1/panel/g/${GUILD}/m/welcome`))).json();
+    const accentOf = (url) => {
+      const address = new URL(url);
+      return cardWords(bot.env, address.searchParams.get('p'), address.searchParams.get('s')).c;
+    };
+    assert.equal(accentOf(got.preview.cardUrl), '#d9a33c');
+    // the isolate holds the settings as they were, as it does once any interaction has read them
+    await workerCtx(bot.env, { waitUntil: () => {} }, () => Date.now()).config(GUILD, 'welcome');
+    const config = { ...got.config, card: { ...got.config.card, accent: '#336699' } };
+    const saved = await (await bot.call(panelRequest(token, `/v1/panel/g/${GUILD}/m/welcome`, { method: 'PUT', body: JSON.stringify({ config, rev: got.rev, enabled: true }) }))).json();
+    assert.equal(accentOf(saved.preview.cardUrl), '#336699');
+  } finally {
+    bot.restore();
+  }
+});
+
+test('cards: signed with the deploy\'s own key where it is set, so a rotated bot token breaks no card already posted', () => {
+  const words = { t: 'Welcome', n: 'Ann', u: '', a: '', c: '#d9a33c', b: '#1b1d22' };
+  const before = { BOT_URL: 'https://bot.example', DISCORD_BOT_TOKEN: 'token-a', CARD_SIGNING_KEY: 'k'.repeat(64) };
+  const url = new URL(cardUrl(before, words));
+  const after = { ...before, DISCORD_BOT_TOKEN: 'token-b' };
+  assert.equal(cardWords(after, url.searchParams.get('p'), url.searchParams.get('s')).n, 'Ann');
+});
+
+test('cards: a PNG that inflates past the size its header promises is refused before it fills memory', async () => {
+  const { deflateSync } = await import('node:zlib');
+  const chunk = (kind, body) => {
+    const out = Buffer.alloc(12 + body.length);
+    out.writeUInt32BE(body.length, 0);
+    out.write(kind, 4, 'ascii');
+    Buffer.from(body).copy(out, 8);
+    return out;
+  };
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(2, 0);
+  header.writeUInt32BE(2, 4);
+  header.set([8, 6, 0, 0, 0], 8);
+  const bomb = Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    chunk('IHDR', header),
+    chunk('IDAT', deflateSync(Buffer.alloc(4 * 1024 * 1024))),
+    chunk('IEND', Buffer.alloc(0)),
+  ]);
+  assert.equal(await decodePng(new Uint8Array(bomb)), null);
+});
+
+test('pictures: uploads at once cannot pass the server\'s share; a file the bucket refuses leaves no row behind', async () => {
+  const bucket = fakeBucket();
+  const bot = await standWorker({ routes: posting(), env: { BOT_MEDIA: bucket } });
+  try {
+    const owner = await signInPanel(bot, OWNER);
+    for (let i = 0; i < MEDIA_FILES_MAX - 1; i++)
+      bot.db._raw.prepare('INSERT INTO media (id, guild_id, type, bytes, by_user, at) VALUES (?, ?, ?, ?, ?, ?)').run(String(i).padStart(32, '0'), GUILD, 'image/png', 10, OWNER, 1);
+    const png = await tinyPng();
+    const upload = () => bot.call(panelRequest(owner, `/v1/panel/g/${GUILD}/media`, { method: 'POST', body: png, headers: { 'content-type': 'image/png' } }));
+    const answers = await Promise.all([upload(), upload(), upload()]);
+    assert.deepEqual(answers.map((answer) => answer.status).sort(), [200, 409, 409]);
+    assert.equal(bot.db._raw.prepare('SELECT COUNT(*) AS n FROM media').get().n, MEDIA_FILES_MAX);
+    bot.db._raw.prepare("DELETE FROM media WHERE id LIKE '0%'").run();
+    bucket.put = async () => {
+      throw new Error('bucket down');
+    };
+    const before = bot.db._raw.prepare('SELECT COUNT(*) AS n FROM media').get().n;
+    assert.equal((await upload()).status, 503);
+    assert.equal(bot.db._raw.prepare('SELECT COUNT(*) AS n FROM media').get().n, before, 'the row taken back');
+  } finally {
+    bot.restore();
+  }
+});
+
+test('test send: tests pressed together cannot pass the limit', async () => {
+  const bot = await standWorker({ routes: posting() });
+  try {
+    const token = await signInPanel(bot, OWNER);
+    const send = () => bot.call(panelRequest(token, `/v1/panel/g/${GUILD}/test-message`, { method: 'POST', body: JSON.stringify({ module: 'welcome', message: words('again'), to: 'me' }) }));
+    const answers = await Promise.all(Array.from({ length: TESTS_A_MINUTE + 4 }, send));
+    assert.equal(answers.filter((answer) => answer.status === 200).length, TESTS_A_MINUTE);
+    const kept = bot.db._raw.prepare("SELECT detail FROM audit_log WHERE action = 'message.test'").all();
+    assert.ok(kept.every((row) => JSON.parse(row.detail).ok === true), 'each sent test is recorded as sent');
+  } finally {
+    bot.restore();
+  }
+});
+
+test('welcome: a join fills its members\' values once for its welcome and its direct message', async () => {
+  const bot = await standGateway({ welcome: { joinChannel: TEXT_CHANNEL, joinMessage: words('Hi {name}'), dmMessage: words('Psst {name}') } });
+  try {
+    let reads = 0;
+    const counting = { ...bot.ctx, snapshot: (guildId) => (reads++, bot.ctx.snapshot(guildId)) };
+    bot.discord.state.members.set(TARGET, { roles: [] });
+    await welcomeModule.events.GUILD_MEMBER_ADD(counting, { guild_id: GUILD, user: { id: TARGET, username: 'ann' }, roles: [] }, (await bot.ctx.config(GUILD, 'welcome')).config);
+    assert.equal(reads, 1);
+    assert.equal(bot.posts(TEXT_CHANNEL)[0].content, 'Hi ann');
+    assert.equal(bot.discord.state.dms[0].content, 'Psst ann');
   } finally {
     bot.restore();
   }

@@ -191,6 +191,21 @@ test('gateway core: an evicted object wakes on its alarm, finds no socket, and r
   assert.equal(next.sent.at(-1).d.session_id, 'sess1');
 });
 
+test('gateway core: a session saved under other intents is not resumed - a deploy that changes them identifies afresh', async () => {
+  const w = world();
+  await readyCore(w);
+  const saved = await w.storage.get('session');
+  assert.equal(saved.intents, BOT_INTENTS, 'the session keeps the intents it was identified with');
+  await w.storage.put('session', { ...saved, intents: BOT_INTENTS & ~INTENT.GUILD_EXPRESSIONS });
+  const fresh = new GatewayCore(w.deps());
+  w.t += 45_000;
+  await fresh.alarm();
+  const next = w.sockets.at(-1);
+  await next.frame(OPCODE.HELLO, { heartbeat_interval: 40_000 });
+  assert.equal(next.sent.at(-1).op, OPCODE.IDENTIFY);
+  assert.equal(next.sent.at(-1).d.intents, BOT_INTENTS);
+});
+
 test('gateway core: a fatal close stops for good and names the cause; force starts again', async () => {
   const w = world();
   const { core, ws } = await readyCore(w);

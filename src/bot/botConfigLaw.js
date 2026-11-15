@@ -3,7 +3,7 @@
 // draws its forms from it. One description per field means a setting cannot be valid in the panel and refused by the
 // bot, or the other way round.
 
-import { LIMITS, MESSAGE_SCHEMA, messageSize } from './messageLaw.js';
+import { LIMITS, LINK_PARTS, MESSAGE_SCHEMA, emojiOf, messageSize } from './messageLaw.js';
 
 /** Discord's channel types a picker may offer. */
 export const CHANNEL_KIND = Object.freeze({ TEXT: 0, VOICE: 2, CATEGORY: 4, ANNOUNCEMENT: 5, STAGE: 13, FORUM: 15 });
@@ -135,7 +135,21 @@ function checkField(field, value, path, errors, lenient = false) {
       const readable = value === undefined || (value !== null && typeof value === 'object' && !Array.isArray(value));
       if (lenient && !readable) return fieldDefault(field);
       const message = checkGroup(MESSAGE_SCHEMA, value, path, errors, lenient);
-      if (!lenient && messageSize(message) > LIMITS.total)
+      if (lenient) return message;
+      // a link this message cannot fill would vanish when sent, so it is refused where it was typed
+      const fills = new Set(field.vars);
+      /** @param {unknown} text @param {string} at */
+      const linkFits = (text, at) => {
+        const strange = [...String(text ?? '').matchAll(/\{([a-z_]+)\}/g)].find((found) => !fills.has(found[1]));
+        if (strange) errors.push({ path: at, message: `This message cannot fill {${strange[1]}}.` });
+      };
+      message.embeds.forEach((/** @type {any} */ embed, /** @type {number} */ i) =>
+        LINK_PARTS.forEach((part) => linkFits(embed[part], `${path}.embeds[${i}].${part}`)),
+      );
+      message.buttons.forEach((/** @type {any} */ button, /** @type {number} */ i) =>
+        linkFits(button.url, `${path}.buttons[${i}].url`),
+      );
+      if (messageSize(message) > LIMITS.total)
         return bad(`The embeds hold at most ${LIMITS.total} characters together.`);
       return message;
     }
@@ -168,23 +182,56 @@ export function channelsWithin(schema, value, known) {
   return out;
 }
 
+/** A message's buttons, each with the id of the server emoji it shows, if it shows one. @param {any} message */
+const buttonEmojis = (message) =>
+  (Array.isArray(message?.buttons) ? message.buttons : []).map((/** @type {any} */ button) => ({
+    button,
+    id: emojiOf(button?.emoji)?.id ?? null,
+  }));
+
 /**
- * Every channel and role id a config names, so the panel can warn when one no longer exists.
+ * Every channel, role and server emoji id a config names: the bot holds each to the server's own.
  * @param {Schema} schema @param {Record<string, any>} value
- * @returns {{ channels: string[], roles: string[] }}
+ * @returns {{ channels: string[], roles: string[], emojis: string[] }}
  */
 export function referencedIds(schema, value) {
   /** @type {Set<string>} */
   const channels = new Set();
   /** @type {Set<string>} */
   const roles = new Set();
+  /** @type {Set<string>} */
+  const emojis = new Set();
   /** @param {Field} field @param {any} held */
   const walk = (field, held) => {
     if (field.type === 'channel' && held) channels.add(held);
     else if (field.type === 'role' && held) roles.add(held);
+    else if (field.type === 'message') buttonEmojis(held).forEach(({ id }) => id && emojis.add(id));
     else if (field.type === 'list' && Array.isArray(held)) held.forEach((item) => walk(field.of, item));
     else if (field.type === 'group' && held) for (const [k, sub] of Object.entries(field.fields)) walk(sub, held[k]);
   };
   for (const [k, field] of Object.entries(schema)) walk(field, value?.[k]);
-  return { channels: [...channels], roles: [...roles] };
+  return { channels: [...channels], roles: [...roles], emojis: [...emojis] };
+}
+
+/**
+ * A config with each button's server emoji kept only while the server has it: Discord refuses a whole message for a
+ * button whose emoji it cannot show.
+ * @param {Schema} schema @param {Record<string, any>} value @param {Set<string>} known the server's emoji ids
+ */
+export function emojisWithin(schema, value, known) {
+  /** @param {Field} field @param {any} held @returns {any} */
+  const keep = (field, held) => {
+    if (field.type === 'message' && held && typeof held === 'object')
+      return {
+        ...held,
+        buttons: buttonEmojis(held).map(({ button, id }) => (id && !known.has(id) ? { ...button, emoji: '' } : button)),
+      };
+    if (field.type === 'list' && Array.isArray(held)) return held.map((item) => keep(field.of, item));
+    if (field.type === 'group' && held && typeof held === 'object') return emojisWithin(field.fields, held, known);
+    return held;
+  };
+  /** @type {Record<string, any>} */
+  const out = { ...value };
+  for (const [k, field] of Object.entries(schema)) if (Object.hasOwn(out, k)) out[k] = keep(field, out[k]);
+  return out;
 }

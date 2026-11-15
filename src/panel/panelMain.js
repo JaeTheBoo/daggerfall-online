@@ -72,10 +72,14 @@ function bar() {
     element('a', { class: 'wordmark', href: '#' }, ['DFO Bot']),
     element('span', { class: 'who' }, [name ? `Signed in as ${name}` : '']),
     button('Sign out', async () => {
+      // changes not saved are asked about before anything is undone; then the address change routes, once
+      if (mayLeave && !mayLeave()) return;
+      mayLeave = null;
+      unsaved = null;
       await api.signOut();
       me = null;
-      location.hash = '';
-      route();
+      if (location.hash) location.hash = '';
+      else route();
     }),
   ]);
 }

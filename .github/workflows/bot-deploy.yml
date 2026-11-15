@@ -186,6 +186,23 @@ jobs:
             echo "- the OAuth2 client secret: $([ -n "${DISCORD_CLIENT_SECRET}" ] && echo put || echo 'not among the repository secrets - the panel cannot sign anyone in')"
           } >> "$GITHUB_STEP_SUMMARY"
 
+      # The welcome cards' signing key is the Worker's own: made once and never replaced, since a new one would break
+      # every card already posted. Its value goes from openssl through jq into `secret bulk`, never echoed.
+      - name: Give the welcome cards a signing key, once
+        working-directory: server-bot
+        run: |
+          set -uo pipefail
+          if ! list=$($WRANGLER secret list 2>/dev/null); then
+            echo "::warning::the Worker's secrets could not be listed - the cards' key is left as it is"
+            exit 0
+          fi
+          if echo "$list" | jq -e 'any(.[]; .name == "CARD_SIGNING_KEY")' >/dev/null; then
+            echo "the cards' key is already set"
+            exit 0
+          fi
+          CARD_SIGNING_KEY=$(openssl rand -hex 32) jq -n 'env | {CARD_SIGNING_KEY}' | $WRANGLER secret bulk
+          echo "made the cards' signing key"
+
       - name: Verify /health names this deploy
         run: |
           set -euo pipefail

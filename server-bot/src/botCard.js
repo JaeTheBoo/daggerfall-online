@@ -35,9 +35,14 @@ export const CARDS_KEPT = 16;
 const utf8 = (/** @type {string} */ text) => new TextEncoder().encode(text);
 /** @type {Map<string, Uint8Array>} */
 const keys = new Map();
-/** The key card addresses are signed with, drawn from the bot's own token and nothing else. @param {any} env */
+/**
+ * The key card addresses are signed with: the deploy's own CARD_SIGNING_KEY, kept for good so a token rotated never
+ * breaks a card already posted; drawn from the bot's token only where that key is not set yet.
+ * @param {any} env
+ */
 function cardKey(env) {
-  const root = String(env?.DISCORD_BOT_TOKEN ?? '');
+  const own = String(env?.CARD_SIGNING_KEY ?? '');
+  const root = own.length >= 32 ? `key\n${own}` : String(env?.DISCORD_BOT_TOKEN ?? '');
   if (!root) return null;
   if (!keys.has(root)) keys.set(root, sha256(utf8(`dfo-bot-card1\n${root}`)));
   return keys.get(root) ?? null;

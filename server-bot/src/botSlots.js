@@ -66,11 +66,13 @@ export async function gameOf(ctx, guildId, userId) {
 }
 
 /**
- * The address of a member's welcome card, in the server's card settings.
+ * The address of a member's welcome card, in the server's card settings: `given`, where the caller has just read or
+ * saved them, else the module's settings as the context holds them.
  * @param {import('./botKit.js').BotCtx} ctx @param {string} guildId @param {any} user @param {Record<string, string>} vars
+ * @param {any} [given]
  */
-async function welcomeCard(ctx, guildId, user, vars) {
-  const saved = (await ctx.config(guildId, 'welcome'))?.config?.card;
+async function welcomeCard(ctx, guildId, user, vars, given) {
+  const saved = given ?? (await ctx.config(guildId, 'welcome'))?.config?.card;
   const card = { ...defaults(/** @type {any} */ (WELCOME_SHAPE.schema.card).fields), ...(saved ?? {}) };
   return cardUrl(ctx.env, {
     t: fillSlots(card.title, vars),
@@ -84,11 +86,12 @@ async function welcomeCard(ctx, guildId, user, vars) {
 
 /**
  * Every value `message` names, for this member in this server, with `extra` (a level, say) over the member's own.
+ * `card` is the welcome card's settings where the caller holds them fresh (the panel, which caches settings a while).
  * @param {import('./botKit.js').BotCtx} ctx @param {string} guildId @param {any} user @param {any} message
- * @param {Record<string, string>} [extra]
+ * @param {Record<string, string>} [extra] @param {any} [card]
  * @returns {Promise<Record<string, string>>}
  */
-export async function slotsFor(ctx, guildId, user, message, extra = {}) {
+export async function slotsFor(ctx, guildId, user, message, extra = {}, card = undefined) {
   const vars = { ...memberVars(await ctx.snapshot(guildId), user), ...extra };
   const used = slotsUsed(message);
   if (used.has('rank') || used.has('character')) {
@@ -96,6 +99,6 @@ export async function slotsFor(ctx, guildId, user, message, extra = {}) {
     vars.character = game?.character || vars.name;
     vars.rank = game?.rank || NO_RANK;
   }
-  if (used.has('welcome_card')) vars.welcome_card = await welcomeCard(ctx, guildId, user, vars);
+  if (used.has('welcome_card')) vars.welcome_card = await welcomeCard(ctx, guildId, user, vars, card);
   return vars;
 }

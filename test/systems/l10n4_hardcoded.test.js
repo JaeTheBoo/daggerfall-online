@@ -878,13 +878,13 @@ const HARDCODED = {
   'src/bot/antiraidShape.js': 18,
   'src/bot/botAccessLaw.js': 4,   // why a role cannot be named in the settings, said on the panel
   'src/bot/automodShape.js': 29,
-  'src/bot/botConfigLaw.js': 13,
+  'src/bot/botConfigLaw.js': 14,
   'src/bot/botModules.js': 12,
   'src/bot/communityShape.js': 81,
   'src/bot/engagementShape.js': 68,
   'src/bot/logsShape.js': 7,
   'src/bot/messageJson.js': 2,    // what a pasted message left out
-  'src/bot/messageLaw.js': 9,     // an embed's part names, drawn on the panel from the shared shape
+  'src/bot/messageLaw.js': 10,    // an embed's part names, drawn on the panel from the shared shape
   'src/bot/moderationShape.js': 23,
   'src/panel/panelApi.js': 1,
   'src/panel/panelForm.js': 1,

@@ -25,9 +25,11 @@ Events are handled one after another, in Discord's order, so no module's read an
 The heartbeat and the socket's own frames never wait behind them. An event held past `DISPATCH_HOLD_MS` (thirty
 seconds) is logged and the next ones go on. The stored sequence only moves forward.
 
-**Intents.** `BOT_INTENTS`: servers, members, moderation, invites, voice, messages and reactions, message content,
-scheduled events and AutoMod actions. Presences are left out. The deploy turns on the two privileged intents (Server
-Members, Message Content) through Discord's API, which allows it for a bot in fewer than 100 servers.
+**Intents.** `BOT_INTENTS`: servers, members, moderation, server emoji, invites, voice, messages and reactions, message
+content, scheduled events and AutoMod actions. Presences are left out. The deploy turns on the two privileged intents
+(Server Members, Message Content) through Discord's API, which allows it for a bot in fewer than 100 servers. A session
+keeps the intents it was identified with, and one saved with others is never resumed, so a deploy that changes them
+takes effect at once.
 
 **What it keeps.** `server-bot/src/botDispatch.js` keeps each server's snapshot (name, owner, roles, channels, member
 count) in `guild_snapshot` from the Gateway's events, so the panel's pickers never ask Discord. The Gateway object's
@@ -90,7 +92,9 @@ or until a member passes Discord's rules screening, since Discord refuses roles 
 their avatar in a ring, their name, and two lines the settings set, in the server's colours and Jacquard 12. The bot
 draws it with the account service's kit (`server-account/src/journalArt.js`) and reads the avatar with
 `server-bot/src/botPng.js`. Its address carries its words, signed with a key drawn from the bot's token, so the bot
-draws only cards it handed out and fetches avatars only from Discord. Discord keeps each card once fetched.
+draws only cards it handed out and fetches avatars only from Discord. The key is `CARD_SIGNING_KEY`, which the deploy
+makes once and never replaces, so rotating the bot's token breaks no card already posted. Discord keeps each card once
+fetched.
 
 **Levels** (`server-bot/src/botLevels.js`). Experience for one message a cooldown, a random amount in a set range,
 and for each minute in voice (counted when a member leaves or moves, at most six hours a stay). Each level needs
@@ -115,8 +119,9 @@ Discord offers as they are typed; a tag can be kept to some roles. A tag with an
 now, or once, hourly, daily or weekly at a time in UTC. Each is sent once a time it falls due (`announce_sent`); a
 missed minute is caught up, but one more than a quarter hour late is skipped. It mentions only the role or everyone its
 settings name, put before its words. Send now says how many of its channels took it. Set to edit, an announcement
-changes the post it made last in each channel (`announce_posts`) instead of posting again; a post deleted in Discord
-is posted afresh. A mention pings only a new post.
+changes the post it made last in each channel (`announce_posts`) instead of posting again. Only a post Discord says
+is gone is posted afresh; an edit refused for any other reason leaves that channel untold, so no second copy appears.
+A save forgets the posts of announcements renamed or no longer edited. A mention pings only a new post.
 
 **Giveaways** (`server-bot/src/botGiveaways.js`). `/giveaway start | end | reroll`, or the panel: a card with an Enter
 button (pressed again to leave), an optional role required to enter, ended by the clock or by hand. Winners are drawn
@@ -190,8 +195,11 @@ thumbnail, image, up to 25 fields, footer, time). The welcome, goodbye and direc
 and announcements all use it. Placeholders such as `{user}`, `{name}`, `{server}` and `{avatar}` are filled when it
 is sent (`fillSlots`, which every module's placeholders use); an unknown one stays as typed, so a typo shows.
 
-A message may also carry up to 25 link buttons, five to a row, each with a link and words or an emoji. The values come
-from `server-bot/src/botSlots.js`, which asks the account service and signs a card only when the message names them.
+A message may also carry up to 25 link buttons, five to a row, each with a link and words or an emoji. A button's emoji
+is a real emoji or one of the server's own: another server's is refused on save, and one the server has lost is dropped
+when the settings are read, since Discord refuses a whole message for an emoji it cannot show. A link may hold only the
+placeholders its message can fill; any other is refused where it was typed. The values come from
+`server-bot/src/botSlots.js`, which asks the account service and signs a card only when the message names them.
 
 `messagePayload` builds what Discord is sent, and the bot and the panel both call it. It holds Discord's limits: 2000
 characters of words, 6000 across the embeds, and no empty embed, field or button. A save is held to 6000, but filled
@@ -220,8 +228,10 @@ the module, goes to the audit log, and a person may send six a minute.
 
 **Pictures** (`server-bot/src/botMedia.js`, `src/panel/panelPictures.js`). Managers upload PNG, JPEG, GIF or WebP
 pictures, up to 8 MB, from an image link's Upload button or the Pictures page. The bot knows a picture's kind by its
-first bytes, keeps it in the `BOT_MEDIA` bucket under 128 random bits, and serves it to anyone with the address, as
-Discord needs. A server keeps at most 100 pictures and 200 MB; each upload and removal is audited.
+first bytes, takes out what it says about where and by whom it was taken (`server-bot/src/botScrub.js`: EXIF with any
+GPS position, XMP, IPTC, comments; a photo's orientation is kept), keeps it in the `BOT_MEDIA` bucket under 128 random
+bits, and serves it to anyone with the address, as Discord needs. A server keeps at most 100 pictures and 200 MB, held in
+one statement so uploads at once cannot pass it; each upload and removal is audited.
 
 **Tables and acts** (`src/panel/panelParts.js`). A module's tables page with the bot's own cursor; its acts are forms
 drawn from their inputs' shape and checked by the bot against it. An act needs both its panel level and the Discord
@@ -284,9 +294,10 @@ Daggerfall Unity has no Discord bot and no online service; none of this is a DFU
   `src/panel/panelComposerTools.js`, `src/panel/panelTemplates.js` - messages, embeds, buttons, the composer and its
   preview; `test/bot/messagelaw.test.js`, `test/bot/messagejson.test.js`, `test/panel/composer.test.js`
 - `server-bot/src/botSlots.js`, `server-bot/src/botCard.js`, `server-bot/src/botPng.js`,
-  `server-bot/src/botPanelMessages.js`, `server-bot/src/botMedia.js`, `src/panel/panelPictures.js`,
+  `server-bot/src/botPanelMessages.js`, `server-bot/src/botMedia.js`, `server-bot/src/botScrub.js`, `src/panel/panelPictures.js`,
   `server-bot/migrations/0007_messages.sql`, `server-account/src/discordMember.js` - placeholders, welcome cards, test
-  sends and pictures; `test/server/botmessages.test.js`, `test/server/discord_member.test.js`
+  sends and pictures; `test/server/botmessages.test.js`, `test/server/botscrub.test.js`,
+  `test/server/discord_member.test.js`
 - `server-bot/src/botKit.js`, `server-bot/src/botRegistry.js`, `server-bot/src/botCache.js` - the modules' context, their
   list and the Gateway's cache
 - `server-bot/src/botModeration.js`, `server-bot/migrations/0002_moderation.sql` - moderation;

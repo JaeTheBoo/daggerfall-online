@@ -23,6 +23,8 @@ export const LIMITS = Object.freeze({
 
 /** The placeholders a link setting may hold: each is filled with an https address. */
 export const LINK_SLOTS = Object.freeze(['avatar', 'server_icon', 'welcome_card']);
+/** An embed's parts that are links. */
+export const LINK_PARTS = Object.freeze(['authorUrl', 'authorIcon', 'url', 'thumbnail', 'image', 'footerIcon']);
 
 /** A link setting: an https address, or a placeholder the bot fills with one. */
 const LINK = `(https://\\S+|${LINK_SLOTS.map((slot) => `\\{${slot}\\}`).join('|')})`;
@@ -82,10 +84,21 @@ export const EMBED_SCHEMA = Object.freeze({
   timestamp: { type: 'bool', label: 'Show the time it was sent', default: false },
 });
 
+/**
+ * An emoji Discord takes on a button: a server's own as `<:name:id>`, or a picture character (with its joiners and
+ * keycaps). Anything else - `:sword:`, a word - makes Discord refuse the whole message.
+ */
+export const EMOJI_PATTERN =
+  '<a?:\\w{2,32}:\\d{5,25}>|(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[\\u00A9\\u00AE\\u203C-\\u3299\\uFE0F\\u200D\\u20E3]|[#*0-9](?=\\uFE0F?\\u20E3)){1,16}';
+
 /** A link button under a message: its words or emoji, and where it leads. @type {import('./botConfigLaw.js').Schema} */
 export const BUTTON_SCHEMA = Object.freeze({
   label: words('Label', LIMITS.buttonLabel),
-  emoji: words('Emoji', 64),
+  emoji: {
+    ...words('Emoji', 64),
+    pattern: EMOJI_PATTERN,
+    patternHelp: "One emoji, or one of this server's own as <:name:id>.",
+  },
   url: link('Link'),
 });
 

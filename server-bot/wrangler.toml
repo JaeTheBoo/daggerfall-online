@@ -29,7 +29,8 @@ DISCORD_PUBLIC_KEY = "36e74945022f94ec7955a84ccccb270e63780100e558d30777742337b6
 # restart or stop the Gateway.
 BOT_OWNERS = "128705730965536768"
 # DISCORD_APPLICATION_ID is read from Discord by the deploy and passed to `wrangler deploy` as a var.
-# Secrets, put by the deploy from the repository's secrets: DISCORD_BOT_TOKEN, DISCORD_CLIENT_SECRET.
+# Secrets, put by the deploy from the repository's secrets: DISCORD_BOT_TOKEN, DISCORD_CLIENT_SECRET. The deploy also
+# makes CARD_SIGNING_KEY once, the welcome cards' own key.
 
 [[d1_databases]]
 binding = "BOT_DB"

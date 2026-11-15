@@ -219,12 +219,15 @@ export class GatewayCore {
         this.intervalMs = Number(frame.d?.heartbeat_interval) || 41_250;
         this.helloAt = deps.now();
         await deps.setAlarm(deps.now() + firstBeatDelay(this.intervalMs * BEAT_EARLY, deps.rand()));
+        // a session identified with other intents (a deploy changed them) would never carry the new ones: begin afresh
+        const intents = deps.intents ?? BOT_INTENTS;
+        if (this.session?.id && this.session.intents !== intents) this.session = null;
         if (this.session?.id) {
           await this.setState('resuming');
           this.sendJson(resumePayload(deps.token, this.session.id, this.session.seq));
         } else {
           await this.setState('identifying');
-          this.sendJson(identifyPayload(deps.token, deps.intents ?? BOT_INTENTS));
+          this.sendJson(identifyPayload(deps.token, intents));
         }
         return;
       }
@@ -257,7 +260,12 @@ export class GatewayCore {
   async onDispatch(type, data, seq) {
     const { deps } = this;
     if (type === 'READY') {
-      this.session = { id: String(data?.session_id ?? ''), resumeUrl: String(data?.resume_gateway_url ?? ''), seq };
+      this.session = {
+        id: String(data?.session_id ?? ''),
+        resumeUrl: String(data?.resume_gateway_url ?? ''),
+        seq,
+        intents: deps.intents ?? BOT_INTENTS,
+      };
       this.status.user = data?.user ? { id: String(data.user.id), username: String(data.user.username) } : null;
       this.status.guilds = Array.isArray(data?.guilds) ? data.guilds.length : 0;
       this.status.readyAt = deps.now();

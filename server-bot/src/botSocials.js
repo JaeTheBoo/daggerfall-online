@@ -3,7 +3,7 @@
 // marks where it stands, so turning it on never floods a channel with the past; after that each new item is posted,
 // oldest first, a few at most a read.
 
-import { fillSlots, postTo } from './botKit.js';
+import { escapeText, fillSlots, postTo } from './botKit.js';
 import { USER_AGENT } from './botRest.js';
 
 export const FEEDS_MINUTE = 7;
@@ -84,7 +84,9 @@ async function readFeed(ctx, guildId, feed) {
   const at = items.findIndex((item) => item.id === seen.last_id);
   const fresh = (at < 0 ? items.slice(0, 1) : items.slice(0, at)).slice(0, NEW_A_READ).reverse();
   for (const item of fresh) {
-    const words = fillSlots(feed.message, { title: item.title, link: item.link }).slice(0, 1900);
+    // a feed's title is someone else's words: its markdown is shown as typed, never read as links or headings
+    const link = String(item.link ?? '').replace(/\s+/g, '');
+    const words = fillSlots(feed.message, { title: escapeText(item.title), link }).slice(0, 1900);
     await postTo(ctx.rest, feed.channel, {
       content: feed.role ? `<@&${feed.role}> ${words}` : words,
       allowed_mentions: feed.role ? { roles: [feed.role] } : { parse: [] },

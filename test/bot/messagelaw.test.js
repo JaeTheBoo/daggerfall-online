@@ -92,7 +92,7 @@ test('message law: ten embeds at most, and the 6000 across them held by cutting 
 });
 
 test('message law: a message setting checks every part to its bound, refuses past 6000 on a save, and reads back leniently', () => {
-  const schema = { welcome: messageField('Welcome', { vars: ['user'], content: 'Hi {user}' }) };
+  const schema = { welcome: messageField('Welcome', { vars: ['user', 'avatar'], content: 'Hi {user}' }) };
   assert.deepEqual(defaults(schema), { welcome: { content: 'Hi {user}', embeds: [], buttons: [] } });
   const badLink = validate(schema, { welcome: { content: '', embeds: [embed({ image: 'http://x' })] } });
   assert.deepEqual(badLink.ok ? [] : badLink.errors.map((e) => e.path), ['welcome.embeds[0].image']);
@@ -105,6 +105,13 @@ test('message law: a message setting checks every part to its bound, refuses pas
   assert.equal(salvage(schema, { welcome: big }).welcome.embeds.length, 2, 'read back as it was, and cut when it is sent');
   const ok = validate(schema, { welcome: { content: 'Hi', embeds: [embed({ title: 'T', thumbnail: '{avatar}' })] } });
   assert.equal(ok.ok, true);
+  const cannot = validate(schema, { welcome: { content: '{nmae}', embeds: [embed({ image: '{welcome_card}' })], buttons: [{ label: 'x', emoji: '', url: '{server_icon}' }] } });
+  assert.deepEqual(cannot.ok ? [] : cannot.errors.map((e) => [e.path, e.message]), [
+    ['welcome.embeds[0].image', 'This message cannot fill {welcome_card}.'],
+    ['welcome.buttons[0].url', 'This message cannot fill {server_icon}.'],
+  ], 'a link it cannot fill is refused where it was typed; words keep a typo as written');
+  const emoji = validate(schema, { welcome: { content: 'x', embeds: [], buttons: [{ label: 'x', emoji: ':sword:', url: 'https://x.example/' }] } });
+  assert.deepEqual(emoji.ok ? [] : emoji.errors.map((e) => e.path), ['welcome.buttons[0].emoji']);
 });
 
 test('message law: names escaped where Discord reads markdown and kept as typed where it does not; mentions and links as they are', () => {

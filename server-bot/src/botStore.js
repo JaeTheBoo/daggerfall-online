@@ -1,7 +1,7 @@
 // @ts-check
 // The bot's database reads and writes: module settings, the servers the Gateway has seen, and the audit log.
 
-import { channelsWithin, defaults, salvage } from '../../src/bot/botConfigLaw.js';
+import { channelsWithin, defaults, emojisWithin, salvage } from '../../src/bot/botConfigLaw.js';
 import { moduleOf } from '../../src/bot/botModules.js';
 
 /** The most audit rows one read returns. */
@@ -47,8 +47,9 @@ export async function readConfig(db, guildId, moduleId, snap) {
   // A setting saved under an older schema may no longer fit: what still can is kept, and only the rest is defaulted.
   const own = snap ?? (await readSnapshot(db, guildId));
   const known = new Set((own?.channels ?? []).map((channel) => channel.id));
+  const within = channelsWithin(mod.schema, salvage(mod.schema, parse(row.config, {})), known);
   return {
-    config: channelsWithin(mod.schema, salvage(mod.schema, parse(row.config, {})), known),
+    config: own ? emojisWithin(mod.schema, within, new Set((own.emojis ?? []).map((emoji) => emoji.id))) : within,
     enabled: !!mod.alwaysOn || row.enabled === 1,
     rev: Number(row.rev),
     updatedAt: Number(row.updated_at),

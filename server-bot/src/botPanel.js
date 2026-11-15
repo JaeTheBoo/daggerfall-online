@@ -11,7 +11,7 @@ import { bearer, fail, json, readJson } from './botHttp.js';
 import { audit, presentGuilds, readAudit, readConfig, readSnapshot, writeConfig } from './botStore.js';
 import { serverModule } from './botRegistry.js';
 import { mediaRoute } from './botMedia.js';
-import { messagePreview, testMessage } from './botPanelMessages.js';
+import { EMOJI_REFUSAL, emojiOutside, messagePreview, testMessage } from './botPanelMessages.js';
 
 /** How long a member's roles are trusted before Discord is asked again, ms. */
 export const MEMBER_TTL_MS = 60_000;
@@ -110,7 +110,7 @@ export async function panelRoute(ctx, request, url) {
     if (match[4]) return fail('route', 404, ctx.cors);
     if (request.method === 'GET') {
       const config = await readConfig(ctx.db, snap.guildId, mod.id, snap);
-      const preview = await messagePreview(ctx, snap, mod, user);
+      const preview = await messagePreview(ctx, snap, mod, user, config?.config);
       return json({ module: mod.id, ...config, canEdit: atLeast(level, mod.edit), preview }, 200, ctx.cors);
     }
     if (request.method === 'PUT') return saveModule(ctx, request, snap, mod, level, user);
@@ -208,8 +208,11 @@ async function saveModule(ctx, request, snap, mod, level, user) {
     );
     if (refused) return json({ error: 'role', role: refused.role, message: ROLE_REFUSALS[refused.why] }, 403, ctx.cors);
   }
-  const foreign = channelOutside(snap, referencedIds(mod.schema, checked.value).channels);
+  const named = referencedIds(mod.schema, checked.value);
+  const foreign = channelOutside(snap, named.channels);
   if (foreign) return json({ error: 'channel', channel: foreign, message: CHANNEL_REFUSAL }, 403, ctx.cors);
+  const strange = emojiOutside(snap, named.emojis);
+  if (strange) return json({ error: 'emoji', emoji: strange, message: EMOJI_REFUSAL }, 403, ctx.cors);
   const saved = await writeConfig(ctx.db, {
     guildId,
     moduleId: mod.id,
@@ -245,7 +248,7 @@ async function saveModule(ctx, request, snap, mod, level, user) {
   const note = server?.saved
     ? await server.saved(ctx.bot, guildId, checked.value, enabled).catch(() => 'Discord was not updated.')
     : '';
-  const preview = await messagePreview(ctx, snap, mod, user);
+  const preview = await messagePreview(ctx, snap, mod, user, checked.value);
   return json({ rev: saved.rev, config: checked.value, enabled, note, preview }, 200, ctx.cors);
 }
 

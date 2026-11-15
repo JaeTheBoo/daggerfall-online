@@ -304,6 +304,10 @@ test('feeds: Atom and RSS read; the first read marks the place, later reads post
     assert.deepEqual(post.allowed_mentions, { roles: [MOD_ROLE] });
     await socialsModule.minute(bot.ctx);
     assert.equal(bot.posts(NEWS).length, 1, 'told once');
+    xml = xml.replace('<feed>', '<feed><entry><id>yt:video:5</id><title>[Free](https://phish.example) # now</title><link href="https://www.youtube.com/watch?v=5"/></entry>');
+    bot.clock.now = Date.UTC(2026, 10, 18, 12, 27);
+    await socialsModule.minute(bot.ctx);
+    assert.equal(bot.posts(NEWS).at(-1).content, `<@&${MOD_ROLE}> New: \\[Free\\]\\(https://phish.example\\) \\# now\nhttps://www.youtube.com/watch?v=5`, 'a feed\'s title is shown as typed, never as a link');
   } finally {
     bot.restore();
   }

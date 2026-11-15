@@ -83,7 +83,7 @@ test('config: a list checks each entry; ids found are reported', () => {
   assert.equal(r.ok, false);
   assert.equal(r.errors[0].path, 'list[1]');
   const ok = validate(schema, { ch: '900000000000000030', list: ['900000000000000020'] });
-  assert.deepEqual(referencedIds(schema, ok.value), { channels: ['900000000000000030'], roles: ['900000000000000020'] });
+  assert.deepEqual(referencedIds(schema, ok.value), { channels: ['900000000000000030'], roles: ['900000000000000020'], emojis: [] });
 });
 
 test('modules: each module has a unique id, valid defaults, and levels that exist', () => {

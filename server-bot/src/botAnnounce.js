@@ -34,9 +34,14 @@ export function announcement(item, snap, nowMs) {
 /** The channels an announcement is posted in, each once. @param {any} item @returns {string[]} */
 export const channelsOf = (item) => [...new Set((Array.isArray(item.channels) ? item.channels : []).filter(Boolean))];
 
+/** Discord's answer for a message that is no longer there: the only refusal of an edit that posts afresh. */
+const GONE = 404;
+
 /**
  * Put an announcement in each of its channels: a new post, or, set to edit, the post it made there last changed in
- * place (a post deleted in Discord is posted afresh). Answers how many channels took it, and how many by an edit.
+ * place. Only a post Discord says is gone is posted afresh; an edit refused for any other reason (an outage, a rate
+ * limit) leaves that channel untold, so no second copy appears. Answers how many channels took it, and how many by
+ * an edit.
  * @param {import('./botKit.js').BotCtx} ctx @param {string} guildId @param {any} item @param {string[]} channels
  * @param {any} message
  */
@@ -50,10 +55,14 @@ async function postAll(ctx, guildId, item, channels, message) {
         .prepare('SELECT message_id FROM announce_posts WHERE guild_id = ? AND name = ? AND channel_id = ?')
         .bind(guildId, item.name, channel)
         .first();
-      if (kept && (await ctx.rest.patch(`/channels/${channel}/messages/${kept.message_id}`, asEdit(message))).ok) {
-        posted++;
-        edited++;
-        continue;
+      if (kept) {
+        const change = await ctx.rest.patch(`/channels/${channel}/messages/${kept.message_id}`, asEdit(message));
+        if (change.ok) {
+          posted++;
+          edited++;
+          continue;
+        }
+        if (change.status !== GONE) continue;
       }
     }
     const sent = await postTo(ctx.rest, channel, message);
@@ -137,10 +146,35 @@ async function minute(ctx) {
   }
 }
 
+/**
+ * After a save: forget the posts of announcements no longer set to edit, renamed or gone, and of channels taken off
+ * one, so a name used again later posts afresh instead of editing an old post.
+ * @type {import('./botRegistry.js').SaveStep}
+ */
+async function saved(ctx, guildId, config) {
+  const keep = new Set(
+    (config.messages ?? [])
+      .filter((/** @type {any} */ item) => item.mode === 'edit')
+      .flatMap((/** @type {any} */ item) => channelsOf(item).map((channel) => `${item.name}\n${channel}`)),
+  );
+  const held = await ctx.db
+    .prepare('SELECT name, channel_id FROM announce_posts WHERE guild_id = ?')
+    .bind(guildId)
+    .all();
+  const stale = (held.results ?? []).filter((/** @type {any} */ row) => !keep.has(`${row.name}\n${row.channel_id}`));
+  for (const row of stale)
+    await ctx.db
+      .prepare('DELETE FROM announce_posts WHERE guild_id = ? AND name = ? AND channel_id = ?')
+      .bind(guildId, row.name, row.channel_id)
+      .run();
+  return '';
+}
+
 /** @type {import('./botRegistry.js').ServerModule} */
 export const announceModule = {
   id: 'announce',
   minute,
+  saved,
   actions: {
     async send(ctx, guildId, input, actor, config) {
       const item = (config.messages ?? []).find((/** @type {any} */ candidate) => candidate.name === input.name);

@@ -54,7 +54,7 @@
   {
     "name": "EMB-7-a-save-past-6000-is-taken",
     "file": "src/bot/botConfigLaw.js",
-    "old": "      if (!lenient && messageSize(message) > LIMITS.total)",
+    "old": "      if (messageSize(message) > LIMITS.total)",
     "new": "      if (false)",
     "tests": [
       "test/bot/messagelaw.test.js",
@@ -244,16 +244,6 @@
     "note": "An SVG or HTML upload served from the bot's own address would run in a browser that opens it."
   },
   {
-    "name": "EMB-26-a-server-keeps-pictures-without-end",
-    "file": "server-bot/src/botMedia.js",
-    "old": "  if (Number(held?.n ?? 0) >= MEDIA_FILES_MAX)",
-    "new": "  if (false)",
-    "tests": [
-      "test/server/botmessages.test.js"
-    ],
-    "note": "One server could fill the bucket for every other."
-  },
-  {
     "name": "EMB-27-a-moderator-uploads",
     "file": "server-bot/src/botMedia.js",
     "old": "  if (!atLeast(level, 'manager')) return fail('level', 403, ctx.cors, 'Managers upload and remove pictures.');",
@@ -272,16 +262,6 @@
       "test/server/botmessages.test.js"
     ],
     "note": "The bot's token reaches every server it is in: a test may post only in this server's own channels."
-  },
-  {
-    "name": "EMB-29-tests-without-end",
-    "file": "server-bot/src/botPanelMessages.js",
-    "old": "  if (Number(recent?.n ?? 0) >= TESTS_A_MINUTE)",
-    "new": "  if (false)",
-    "tests": [
-      "test/server/botmessages.test.js"
-    ],
-    "note": "The test button would be a way to flood a channel or someone's direct messages."
   },
   {
     "name": "EMB-30-the-game-is-asked-for-every-message",
@@ -316,8 +296,8 @@
   {
     "name": "EMB-33-an-edit-keeps-old-parts",
     "file": "server-bot/src/botAnnounce.js",
-    "old": "asEdit(message))).ok) {",
-    "new": "message)).ok) {",
+    "old": "`/channels/${channel}/messages/${kept.message_id}`, asEdit(message));",
+    "new": "`/channels/${channel}/messages/${kept.message_id}`, message);",
     "tests": [
       "test/server/botmessages.test.js"
     ],
@@ -352,5 +332,195 @@
       "test/server/discord_member.test.js"
     ],
     "note": "Anyone could ask which character a Discord user plays; only the bot, through its binding, may."
+  },
+  {
+    "name": "EMB-37-an-edit-refused-by-an-outage-posts-again",
+    "file": "server-bot/src/botAnnounce.js",
+    "old": "        if (change.status !== GONE) continue;",
+    "new": "",
+    "tests": [
+      "test/server/botmessages.test.js"
+    ],
+    "note": "A rules post would be copied every time Discord is briefly down."
+  },
+  {
+    "name": "EMB-38-a-session-resumes-under-old-intents",
+    "file": "server-bot/src/botGatewayCore.js",
+    "old": "        if (this.session?.id && this.session.intents !== intents) this.session = null;",
+    "new": "",
+    "tests": [
+      "test/server/botgateway.test.js"
+    ],
+    "note": "A deploy that adds an intent would never get its events while Discord resumes the old session."
+  },
+  {
+    "name": "EMB-39-any-text-is-an-emoji",
+    "file": "src/bot/messageLaw.js",
+    "old": "    pattern: EMOJI_PATTERN,",
+    "new": "",
+    "tests": [
+      "test/bot/messagelaw.test.js"
+    ],
+    "note": "A button emoji typed as :sword: makes Discord refuse the whole message."
+  },
+  {
+    "name": "EMB-40-another-servers-emoji-is-saved",
+    "file": "server-bot/src/botPanel.js",
+    "old": "  if (strange) return json({ error: 'emoji', emoji: strange, message: EMOJI_REFUSAL }, 403, ctx.cors);",
+    "new": "",
+    "tests": [
+      "test/server/botmessages.test.js"
+    ],
+    "note": "A button showing an emoji the bot cannot use makes Discord refuse the message."
+  },
+  {
+    "name": "EMB-41-another-servers-emoji-is-tested",
+    "file": "server-bot/src/botPanelMessages.js",
+    "old": "  if (strange) return json({ error: 'emoji', emoji: strange, message: EMOJI_REFUSAL }, 403, ctx.cors);",
+    "new": "",
+    "tests": [
+      "test/server/botmessages.test.js"
+    ],
+    "note": "A test would go to Discord only to be refused."
+  },
+  {
+    "name": "EMB-42-a-lost-emoji-is-kept",
+    "file": "server-bot/src/botStore.js",
+    "old": "    config: own ? emojisWithin(mod.schema, within, new Set((own.emojis ?? []).map((emoji) => emoji.id))) : within,",
+    "new": "    config: within,",
+    "tests": [
+      "test/server/botmessages.test.js"
+    ],
+    "note": "An emoji the server deleted would silence every message whose button shows it."
+  },
+  {
+    "name": "EMB-43-a-saved-card-previews-from-the-cache",
+    "file": "server-bot/src/botPanel.js",
+    "old": "  const preview = await messagePreview(ctx, snap, mod, user, checked.value);",
+    "new": "  const preview = await messagePreview(ctx, snap, mod, user, undefined);",
+    "tests": [
+      "test/server/botmessages.test.js"
+    ],
+    "note": "The preview after a save would show the card as it was."
+  },
+  {
+    "name": "EMB-44-a-png-inflates-without-end",
+    "file": "server-bot/src/botPng.js",
+    "old": "    if (size > max) {",
+    "new": "    if (false) {",
+    "tests": [
+      "test/server/botmessages.test.js"
+    ],
+    "note": "A small file could inflate to gigabytes in the Worker."
+  },
+  {
+    "name": "EMB-45-a-feed-title-is-read-as-markdown",
+    "file": "server-bot/src/botSocials.js",
+    "old": "{ title: escapeText(item.title), link }",
+    "new": "{ title: item.title, link }",
+    "tests": [
+      "test/server/botengagement.test.js"
+    ],
+    "note": "A feed's author could post masked links and headings in the server."
+  },
+  {
+    "name": "EMB-46-a-link-names-what-it-cannot-fill",
+    "file": "src/bot/botConfigLaw.js",
+    "old": "        if (strange) errors.push({ path: at, message: `This message cannot fill {${strange[1]}}.` });",
+    "new": "",
+    "tests": [
+      "test/bot/messagelaw.test.js"
+    ],
+    "note": "The picture would vanish on every send, with nothing said."
+  },
+  {
+    "name": "EMB-47-uploads-at-once-pass-the-share",
+    "file": "server-bot/src/botMedia.js",
+    "old": "       WHERE (SELECT COUNT(*) FROM media WHERE guild_id = ?) < ?\n         AND (SELECT COALESCE(SUM(bytes), 0) FROM media WHERE guild_id = ?) + ? <= ?`,",
+    "new": "       WHERE (? IS NOT NULL) AND (? > 0) AND (? IS NOT NULL) AND (? > 0) AND (? > 0)`,",
+    "tests": [
+      "test/server/botmessages.test.js"
+    ],
+    "note": "Uploads pressed together would each see room."
+  },
+  {
+    "name": "EMB-48-a-refused-file-keeps-its-row",
+    "file": "server-bot/src/botMedia.js",
+    "old": "    await ctx.db.prepare('DELETE FROM media WHERE id = ?').bind(fresh).run();",
+    "new": "",
+    "tests": [
+      "test/server/botmessages.test.js"
+    ],
+    "note": "A row with no file would hold the server's share and list a picture that is not there."
+  },
+  {
+    "name": "EMB-49-tests-at-once-pass-the-limit",
+    "file": "server-bot/src/botPanelMessages.js",
+    "old": "       WHERE (SELECT COUNT(*) FROM audit_log WHERE guild_id = ? AND actor_id = ? AND action = 'message.test' AND at > ?) < ?`,",
+    "new": "       WHERE (? IS NOT NULL) AND (? IS NOT NULL) AND (? > 0) AND (? > 0)`,",
+    "tests": [
+      "test/server/botmessages.test.js"
+    ],
+    "note": "Tests pressed together would flood a channel past the limit."
+  },
+  {
+    "name": "EMB-50-cards-are-signed-with-the-token",
+    "file": "server-bot/src/botCard.js",
+    "old": "  const root = own.length >= 32 ? `key\\n${own}` : String(env?.DISCORD_BOT_TOKEN ?? '');",
+    "new": "  const root = String(env?.DISCORD_BOT_TOKEN ?? '');",
+    "tests": [
+      "test/server/botmessages.test.js"
+    ],
+    "note": "Rotating the bot's token would blank every card already posted."
+  },
+  {
+    "name": "EMB-51-a-join-fills-twice",
+    "file": "server-bot/src/botWelcome.js",
+    "old": "      const payload = await built(ctx, guildId, user, config.dmMessage, vars);",
+    "new": "      const payload = await built(ctx, guildId, user, config.dmMessage);",
+    "tests": [
+      "test/server/botmessages.test.js"
+    ],
+    "note": "A raid of joins would double the Gateway object's reads."
+  },
+  {
+    "name": "EMB-52-old-posts-are-never-forgotten",
+    "file": "server-bot/src/botAnnounce.js",
+    "old": "  saved,",
+    "new": "",
+    "tests": [
+      "test/server/botmessages.test.js"
+    ],
+    "note": "A name used again would edit a months-old post instead of posting."
+  },
+  {
+    "name": "EMB-53-a-jpeg-keeps-its-gps",
+    "file": "server-bot/src/botScrub.js",
+    "old": "  if (type === 'image/jpeg') return scrubJpeg(bytes);",
+    "new": "  if (type === 'image/jpeg') return bytes;",
+    "tests": [
+      "test/server/botscrub.test.js"
+    ],
+    "note": "A photo taken at home would publish where home is."
+  },
+  {
+    "name": "EMB-54-a-photo-loses-its-orientation",
+    "file": "server-bot/src/botScrub.js",
+    "old": "      if (orientation > 1) parts.splice(place, 0, orientationSegment(orientation));",
+    "new": "",
+    "tests": [
+      "test/server/botscrub.test.js"
+    ],
+    "note": "A phone photo would show on its side."
+  },
+  {
+    "name": "EMB-55-a-server-update-drops-its-emoji",
+    "file": "server-bot/src/botDispatch.js",
+    "old": "      if (Array.isArray(data.emojis)) snap.emojis = emojisOf(data.emojis);",
+    "new": "",
+    "tests": [
+      "test/server/botmessages.test.js"
+    ],
+    "note": "A server update carries its emoji; keeping them keeps the picker true."
   }
 ]

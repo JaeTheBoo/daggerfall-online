@@ -6,6 +6,7 @@
 import { atLeast } from '../../src/bot/botAccessLaw.js';
 import { fail, json, readCapped } from './botHttp.js';
 import { audit } from './botStore.js';
+import { scrubPicture } from './botScrub.js';
 
 /** Where pictures are served: `/v1/media/<id>.<ext>`. */
 export const MEDIA_PATH = '/v1/media/';
@@ -109,21 +110,47 @@ export async function mediaRoute(ctx, request, snap, level, user, id) {
   if (!bytes) return fail('too-big', 413, ctx.cors, 'A picture may be at most 8 MB.');
   const kind = kindOf(bytes);
   if (!kind) return fail('kind', 415, ctx.cors, 'Only PNG, JPEG, GIF and WebP pictures are kept.');
-  const held = await ctx.db
-    .prepare('SELECT COUNT(*) AS n, COALESCE(SUM(bytes), 0) AS size FROM media WHERE guild_id = ?')
-    .bind(snap.guildId)
-    .first();
-  if (Number(held?.n ?? 0) >= MEDIA_FILES_MAX)
-    return fail('full', 409, ctx.cors, `This server keeps ${MEDIA_FILES_MAX} pictures at most. Remove one first.`);
-  if (Number(held?.size ?? 0) + bytes.length > MEDIA_GUILD_BYTES_MAX)
-    return fail('full', 409, ctx.cors, 'This server has no room left for pictures. Remove one first.');
+  const clean = scrubPicture(bytes, kind.type);
+  if (!clean) return fail('kind', 415, ctx.cors, 'That picture could not be read.');
   const fresh = newId();
-  await bucket.put(`media/${fresh}`, bytes, { httpMetadata: { contentType: kind.type } });
-  await ctx.db
-    .prepare('INSERT INTO media (id, guild_id, type, bytes, by_user, at) VALUES (?, ?, ?, ?, ?, ?)')
-    .bind(fresh, snap.guildId, kind.type, bytes.length, user.id, ctx.nowS)
+  // the row is the picture's place in the server's share: written only while there is room, in one statement, so
+  // uploads pressed together cannot all see room; the file follows it, and a file that is not kept takes it back
+  const placed = await ctx.db
+    .prepare(
+      `INSERT INTO media (id, guild_id, type, bytes, by_user, at)
+       SELECT ?, ?, ?, ?, ?, ?
+       WHERE (SELECT COUNT(*) FROM media WHERE guild_id = ?) < ?
+         AND (SELECT COALESCE(SUM(bytes), 0) FROM media WHERE guild_id = ?) + ? <= ?`,
+    )
+    .bind(
+      fresh,
+      snap.guildId,
+      kind.type,
+      clean.length,
+      user.id,
+      ctx.nowS,
+      snap.guildId,
+      MEDIA_FILES_MAX,
+      snap.guildId,
+      clean.length,
+      MEDIA_GUILD_BYTES_MAX,
+    )
     .run();
-  await record('media.upload', fresh, { type: kind.type, bytes: bytes.length });
+  if (placed.meta?.changes !== 1)
+    return fail(
+      'full',
+      409,
+      ctx.cors,
+      `This server has no room left: ${MEDIA_FILES_MAX} pictures or 200 MB. Remove one first.`,
+    );
+  try {
+    await bucket.put(`media/${fresh}`, clean, { httpMetadata: { contentType: kind.type } });
+  } catch (e) {
+    await ctx.db.prepare('DELETE FROM media WHERE id = ?').bind(fresh).run();
+    ctx.bot?.log?.(`[bot] a picture was not kept: ${/** @type {any} */ (e)?.message ?? e}`);
+    return fail('media-down', 503, ctx.cors, 'The picture could not be kept. Try again.');
+  }
+  await record('media.upload', fresh, { type: kind.type, bytes: clean.length });
   return json({ ok: true, url: mediaUrl(ctx.env, origin, fresh, kind.type), message: 'Uploaded.' }, 200, ctx.cors);
 }
 

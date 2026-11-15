@@ -92,6 +92,7 @@ export function createDispatcher(deps, handlers = {}) {
       snap.icon = data.icon ? String(data.icon) : null;
       snap.ownerId = String(data.owner_id ?? snap.ownerId);
       if (Array.isArray(data.roles)) snap.roles = data.roles.map(roleOf);
+      if (Array.isArray(data.emojis)) snap.emojis = emojisOf(data.emojis);
       await save(snap);
     },
     async GUILD_DELETE(data) {

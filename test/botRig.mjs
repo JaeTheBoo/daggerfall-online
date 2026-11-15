@@ -37,7 +37,7 @@ export function botDb() {
       },
       async run() {
         const r = stmt.run(...args);
-        return { meta: { changes: Number(r.changes) } };
+        return { meta: { changes: Number(r.changes), last_row_id: Number(r.lastInsertRowid) } };
       },
       _run() {
         return { results: stmt.all(...args) };
@@ -299,6 +299,7 @@ export function guildDiscord() {
     }],
     ['PATCH', /^\/channels\/(\d+)\/messages\/(\d+)$/, (m, body) => {
       if (state.deleted.includes(m[2])) return gone(10008);
+      if (state.editsDown) return ok({ message: 'Service unavailable' }, 503);
       state.edits.push({ channel: m[1], id: m[2], ...body });
       return ok({ id: m[2], ...body });
     }],

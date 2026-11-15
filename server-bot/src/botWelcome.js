@@ -10,11 +10,13 @@ import { slotsFor } from './botSlots.js';
 export const GIVES_A_TICK = 50;
 
 /**
- * One of the welcome's messages as Discord is sent it, for this member.
+ * One of the welcome's messages as Discord is sent it, for this member: with the values a join already filled for
+ * both its messages, or filled for this one alone.
  * @param {import('./botKit.js').BotCtx} ctx @param {string} guildId @param {any} user @param {any} message
+ * @param {Record<string, string>} [vars]
  */
-async function built(ctx, guildId, user, message) {
-  return messagePayload(message, await slotsFor(ctx, guildId, user, message), ctx.now());
+async function built(ctx, guildId, user, message, vars) {
+  return messagePayload(message, vars ?? (await slotsFor(ctx, guildId, user, message)), ctx.now());
 }
 
 /** Give a member each of the roles. @param {import('./botKit.js').BotCtx} ctx @param {string} guildId @param {string} userId @param {string[]} roleIds */
@@ -30,9 +32,10 @@ const rolesFor = (config, user) => (user?.bot ? config.botRoles : config.joinRol
 /**
  * Post the welcome for one member: whether there was anything to post, and what Discord made of it (null if refused).
  * @param {import('./botKit.js').BotCtx} ctx @param {string} guildId @param {any} user @param {any} config
+ * @param {Record<string, string>} [vars]
  */
-async function welcome(ctx, guildId, user, config) {
-  const payload = await built(ctx, guildId, user, config.joinMessage);
+async function welcome(ctx, guildId, user, config, vars) {
+  const payload = await built(ctx, guildId, user, config.joinMessage, vars);
   if (payloadEmpty(payload)) return { empty: true, posted: null };
   const posted = await postTo(ctx.rest, config.joinChannel, {
     ...payload,
@@ -46,9 +49,16 @@ const events = {
   async GUILD_MEMBER_ADD(ctx, data, config) {
     const guildId = String(data.guild_id);
     const user = data.user;
-    await welcome(ctx, guildId, user, config);
+    // one fill for both messages: one snapshot read, and one ask of the game when either names it
+    const vars = await slotsFor(
+      ctx,
+      guildId,
+      user,
+      user.bot ? config.joinMessage : [config.joinMessage, config.dmMessage],
+    );
+    await welcome(ctx, guildId, user, config, vars);
     if (!user.bot) {
-      const payload = await built(ctx, guildId, user, config.dmMessage);
+      const payload = await built(ctx, guildId, user, config.dmMessage, vars);
       if (!payloadEmpty(payload)) await directMessage(ctx.rest, String(user.id), payload);
     }
     const roles = rolesFor(config, user);
