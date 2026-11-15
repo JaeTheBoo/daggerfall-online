@@ -22083,7 +22083,12 @@
   "935fcebc7e47": []
  },
  "swing2h": {
-  "b9a8a6eb15aa": [],
+  "b9a8a6eb15aa": [
+   "pauldrons",
+   "sheath_dagger_silver_l",
+   "sword_iron",
+   "warhammer_daedric"
+  ],
   "c0f7abf9d6f9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22341,7 +22346,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -22410,7 +22414,6 @@
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
-   "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
@@ -22452,7 +22455,6 @@
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
-   "sword_iron",
    "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
@@ -22487,7 +22489,6 @@
    "vest",
    "waist_sash",
    "warhammer_adamantium",
-   "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
@@ -22758,7 +22759,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -22833,7 +22833,6 @@
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
-   "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
@@ -22875,7 +22874,6 @@
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
-   "sword_iron",
    "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
@@ -22910,7 +22908,6 @@
    "vest",
    "waist_sash",
    "warhammer_adamantium",
-   "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
@@ -22922,7 +22919,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c8137b46c1c6": []
+  "c8137b46c1c6": [
+   "pauldrons",
+   "sheath_dagger_silver_l",
+   "sword_iron",
+   "warhammer_daedric"
+  ]
  },
  "twinguard": {
   "3e19303bf16f": [
@@ -23170,7 +23172,6 @@
    "mace_silver",
    "mace_silver_l",
    "mace_steel",
-   "mace_steel_l",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
@@ -23181,7 +23182,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -23248,7 +23248,6 @@
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
-   "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
@@ -23284,7 +23283,6 @@
    "sword_ebony_l",
    "sword_elven",
    "sword_elven_l",
-   "sword_iron",
    "sword_iron_l",
    "sword_l",
    "sword_mithril",
@@ -23326,10 +23324,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "df0773cc99f5": []
+  "df0773cc99f5": [
+   "mace_steel_l",
+   "pauldrons",
+   "sheath_dagger_silver_l",
+   "sword_iron"
+  ]
  },
  "twinmarch": {
-  "0b7797388405": [],
+  "0b7797388405": [
+   "mace_steel_l",
+   "pauldrons",
+   "sheath_dagger_silver_l",
+   "sword_iron"
+  ],
   "44a40a4d1720": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -23575,7 +23583,6 @@
    "mace_silver",
    "mace_silver_l",
    "mace_steel",
-   "mace_steel_l",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
@@ -23586,7 +23593,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -23653,7 +23659,6 @@
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
-   "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
@@ -23689,7 +23694,6 @@
    "sword_ebony_l",
    "sword_elven",
    "sword_elven_l",
-   "sword_iron",
    "sword_iron_l",
    "sword_l",
    "sword_mithril",
@@ -23978,7 +23982,6 @@
    "mace_silver",
    "mace_silver_l",
    "mace_steel",
-   "mace_steel_l",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
@@ -23989,7 +23992,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -24056,7 +24058,6 @@
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
-   "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
@@ -24092,7 +24093,6 @@
    "sword_ebony_l",
    "sword_elven",
    "sword_elven_l",
-   "sword_iron",
    "sword_iron_l",
    "sword_l",
    "sword_mithril",
@@ -24134,10 +24134,19 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ea21ae12d7ba": []
+  "ea21ae12d7ba": [
+   "mace_steel_l",
+   "pauldrons",
+   "sheath_dagger_silver_l",
+   "sword_iron"
+  ]
  },
  "vault": {
-  "91eb88113a05": [],
+  "91eb88113a05": [
+   "pauldrons",
+   "sheath_dagger_silver_l",
+   "sheath_pistolet_gilded"
+  ],
   "b5d1f95a1dd8": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24354,7 +24363,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -24470,12 +24478,10 @@
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver",
-   "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
    "sheath_greatsword",
    "sheath_pistolet",
-   "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
@@ -24844,7 +24850,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -24973,12 +24978,10 @@
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver",
-   "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
    "sheath_greatsword",
    "sheath_pistolet",
-   "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
@@ -25065,7 +25068,6 @@
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
-   "sword_iron",
    "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
@@ -25098,7 +25100,6 @@
    "vest",
    "waist_sash",
    "warhammer_adamantium",
-   "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
@@ -25110,7 +25111,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f0aaa5871baf": []
+  "f0aaa5871baf": [
+   "pauldrons",
+   "sheath_dagger_silver_l",
+   "sheath_pistolet_gilded",
+   "sword_iron",
+   "warhammer_daedric"
+  ]
  },
  "walk_bow": {
   "d85ebad5fbbe": [
@@ -25355,7 +25362,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -25414,7 +25420,6 @@
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver",
-   "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
    "sheath_greatsword",
@@ -25516,10 +25521,15 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e61815c64dc6": []
+  "e61815c64dc6": [
+   "pauldrons",
+   "sheath_dagger_silver_l"
+  ]
  },
  "walk_staff": {
-  "6474815df1d7": [],
+  "6474815df1d7": [
+   "pauldrons"
+  ],
   "eb540caaaabf": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25736,7 +25746,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -26090,7 +26099,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -26159,7 +26167,6 @@
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
-   "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
@@ -26201,7 +26208,6 @@
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
-   "sword_iron",
    "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
@@ -26236,7 +26242,6 @@
    "vest",
    "waist_sash",
    "warhammer_adamantium",
-   "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
@@ -26248,10 +26253,17 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cc97d6d9a937": []
+  "cc97d6d9a937": [
+   "pauldrons",
+   "sheath_dagger_silver_l",
+   "sword_iron",
+   "warhammer_daedric"
+  ]
  },
  "warcry_bow": {
-  "37e1f3f5a870": [],
+  "37e1f3f5a870": [
+   "pauldrons"
+  ],
   "e03bfbaabf09": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26494,7 +26506,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -26803,7 +26814,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -26902,7 +26912,6 @@
    "sheath_dagger_steel",
    "sheath_greatsword",
    "sheath_pistolet",
-   "sheath_pistolet_gilded",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
@@ -27009,6 +27018,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f8e80bbf79ef": []
+  "f8e80bbf79ef": [
+   "pauldrons",
+   "sheath_pistolet_gilded"
+  ]
  }
 }
