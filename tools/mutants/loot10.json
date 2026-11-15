@@ -181,9 +181,9 @@
   },
   {
     "name": "LOOT10-imprint-any-group",
-    "file": "src/systems/loot/lootCodex.js",
-    "old": "    ? allLegendaries().filter(\n        (r) => recordFitsGroup(r, item) && foundDay('legendary', r.id) != null && powerFits(item, powerOf(r.id)),\n      )",
-    "new": "    ? allLegendaries().filter((r) => foundDay('legendary', r.id) != null && powerFits(item, powerOf(r.id)))",
+    "file": "src/systems/loot/lootImprint.js",
+    "old": "    ? allLegendaries().filter((r) => recordFitsGroup(r, item) && found(r.id) && powerFits(item, powerOf(r.id)))",
+    "new": "    ? allLegendaries().filter((r) => found(r.id) && powerFits(item, powerOf(r.id)))",
     "tests": [
       "test/systems/loot10_codex.test.js"
     ],
@@ -191,8 +191,8 @@
   },
   {
     "name": "LOOT10-imprint-unfound",
-    "file": "src/systems/loot/lootCodex.js",
-    "old": "    ? allLegendaries().filter(\n        (r) => recordFitsGroup(r, item) && foundDay('legendary', r.id) != null && powerFits(item, powerOf(r.id)),\n      )",
+    "file": "src/systems/loot/lootImprint.js",
+    "old": "    ? allLegendaries().filter((r) => recordFitsGroup(r, item) && found(r.id) && powerFits(item, powerOf(r.id)))",
     "new": "    ? allLegendaries().filter((r) => recordFitsGroup(r, item) && powerFits(item, powerOf(r.id)))",
     "tests": [
       "test/systems/loot10_codex.test.js"
@@ -201,7 +201,7 @@
   },
   {
     "name": "LOOT10-imprint-unknown",
-    "file": "src/systems/loot/lootCodex.js",
+    "file": "src/systems/loot/lootImprint.js",
     "old": "  if (!itemIsIdentified(item)) return 'unknown';\n  if (isEquipped(item)) return 'worn';",
     "new": "  if (isEquipped(item)) return 'worn';",
     "tests": [
@@ -210,7 +210,7 @@
   },
   {
     "name": "LOOT10-imprint-worn",
-    "file": "src/systems/loot/lootCodex.js",
+    "file": "src/systems/loot/lootImprint.js",
     "old": "  if (isEquipped(item)) return 'worn';\n  if (typeof item.imprint === 'string') return 'imprinted';",
     "new": "  if (typeof item.imprint === 'string') return 'imprinted';",
     "tests": [
@@ -219,7 +219,7 @@
   },
   {
     "name": "LOOT10-imprint-twice",
-    "file": "src/systems/loot/lootCodex.js",
+    "file": "src/systems/loot/lootImprint.js",
     "old": "  if (typeof item.imprint === 'string') return 'imprinted';",
     "new": "",
     "tests": [
@@ -228,7 +228,7 @@
   },
   {
     "name": "LOOT10-imprint-short-of-shards",
-    "file": "src/systems/loot/lootCodex.js",
+    "file": "src/systems/loot/lootImprint.js",
     "old": "  if (shardsHeld(player?.items) < IMPRINT_PRICE.shards) return 'shards';",
     "new": "",
     "tests": [
@@ -237,7 +237,7 @@
   },
   {
     "name": "LOOT10-imprint-short-of-gold",
-    "file": "src/systems/loot/lootCodex.js",
+    "file": "src/systems/loot/lootImprint.js",
     "old": "  if (totalGoldAmount(player) < IMPRINT_PRICE.gold) return 'gold';",
     "new": "",
     "tests": [
@@ -246,7 +246,7 @@
   },
   {
     "name": "LOOT10-imprint-unpaid-shards",
-    "file": "src/systems/loot/lootCodex.js",
+    "file": "src/systems/loot/lootImprint.js",
     "old": "  spendShards(player.items, IMPRINT_PRICE.shards);\n  deductGold(player, IMPRINT_PRICE.gold);",
     "new": "  deductGold(player, IMPRINT_PRICE.gold);",
     "tests": [
@@ -255,7 +255,7 @@
   },
   {
     "name": "LOOT10-imprint-cheap",
-    "file": "src/systems/loot/lootCodex.js",
+    "file": "src/systems/loot/lootImprint.js",
     "old": "export const IMPRINT_PRICE = Object.freeze({ shards: 20, gold: 5000 });",
     "new": "export const IMPRINT_PRICE = Object.freeze({ shards: 10, gold: 5000 });",
     "tests": [
@@ -264,7 +264,7 @@
   },
   {
     "name": "LOOT10-imprint-a-magic",
-    "file": "src/systems/loot/lootCodex.js",
+    "file": "src/systems/loot/lootImprint.js",
     "old": "  if (item?.rarity !== 'rare') return 'not';",
     "new": "",
     "tests": [
@@ -273,7 +273,7 @@
   },
   {
     "name": "LOOT10-imprint-off",
-    "file": "src/systems/loot/lootCodex.js",
+    "file": "src/systems/loot/lootImprint.js",
     "old": "  if (!lootRarityOn()) return 'off';\n  if (item?.rarity !== 'rare') return 'not';",
     "new": "  if (item?.rarity !== 'rare') return 'not';",
     "tests": [

@@ -27,6 +27,7 @@ import {
 } from '../reforge.js';
 import { socketGem } from '../loot/lootRarity.js';
 import { liftRefusal, liftPrice } from '../loot/lootCurse.js';
+import { imprintRefusal } from '../loot/lootCodex.js';
 import { foodStage } from '../survival/food.js';
 import { t } from '../textManager.js';
 import { audio } from '../audio.js';
@@ -159,6 +160,9 @@ export function craftPresses(deps) {
             });
           },
         }
+      : {}),
+    ...(deps.imprint
+      ? { imprint: (/** @type {any} */ item, /** @type {string} */ id) => pressedBy('imprint', item, { x: id }, imprintRefusal(item, id, who())) }
       : {}),
     salvage: (/** @type {any} */ item) =>
       salvageAsk(who(), [item]).then((r) => (r.ok ? { ok: true, shards: r.shards } : { ok: false, reason: r.refused[0]?.reason === 'realm' ? undefined : r.refused[0]?.reason, text: r.text })),

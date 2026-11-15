@@ -17,6 +17,7 @@ import {
   salvageMany,
 } from '../reforge.js';
 import { liftCurse } from '../loot/lootCurse.js';
+import { imprintPieceOf, codexFoundIn } from '../loot/lootImprint.js';
 import { fletch, fletchYield } from '../fletching.js';
 import { CRAFT_LISTS } from '../../net/realm/craftBook.js';
 import { stacks, stackKeyOf } from '../../net/realm/pieceBook.js';
@@ -177,6 +178,8 @@ export const CRAFT_RULES = Object.freeze({
   gemUnset: onPiece('gemUnset', false, (entity, it, a) => unsetGemPiece(it, entity, a.x ?? null)),
   gemExtract: onPiece('gemExtract', true, (entity, it, a) => extractGemPiece(it, entity, a.x ?? null)),
   curseLift: onPiece('curseLift', true, (entity, it) => liftCurse(it, entity)),
+  // the codex asked is the one in the save the home holds, which the judge hands the rule (game-server/src/craftHeld.js)
+  imprint: onPiece('imprint', true, (entity, it, a) => imprintPieceOf(it, a.x, entity, codexFoundIn(a.cx))),
   salvage: salvageRule,
   fletch: fletchRule,
   enchant: enchantRule,

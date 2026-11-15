@@ -862,10 +862,11 @@ export function mountReforgeWindow(host, deps) {
       ); // AUDIT LOOT F6: said, as the Reforge's press is
       btn.onclick = (e) => {
         e.stopPropagation();
-        const done = deps.imprint?.(it, rec.id) ?? { ok: false, reason: 'not' };
-        if (done.ok) say(true, IMPRINTED(nameOf(it), rec.name, p?.name ?? ''));
-        else say(false, REFORGE_REFUSALS[done.reason ?? ''] ?? 'The Reforge will not take that.');
-        render();
+        craftSettled(deps.imprint?.(it, rec.id) ?? { ok: false, reason: 'not' }, (done) => {
+          if (done.ok) say(true, IMPRINTED(nameOf(it), rec.name, p?.name ?? ''));
+          else say(false, REFORGE_REFUSALS[done.reason ?? ''] ?? done.text ?? 'The Reforge will not take that.');
+          render();
+        });
       };
       if (why) refusePress(btn, REFORGE_REFUSALS[why] ?? '', refused); // MENU-ORDER: pressed, it says why
       li.append(btn);
