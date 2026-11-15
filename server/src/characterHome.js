@@ -30,6 +30,7 @@ import { heldOf, newHeld, heldTicked, heldWaits, heldGateOpen, heldActed, heldJo
 import { practiceSpent, practiceClaim, practiceRaised, practiceLost, newPractice } from '../../src/net/realm/practicePace.js';
 import { claimsWorked, gainFrameOk, flagsOf, flagsLess, flagsWith, flagsAdded, claimBookOf, purseMoved, roomGiven, goldOffered, saleRoomed, claimKept, spendValid, GAINS_PER_MINUTE } from '../../src/net/realm/claimBook.js';
 import { wearVerdict, wearFolded } from '../../src/net/realm/pieceBook.js';
+import { mendsPaid } from '../../src/net/realm/pieceBook.js';
 import { arrivalVerdict, arrivalKeyOf, arrivalNamed, powerVerdict, packSettled, handedOut, piecesOf, packFrameOk, giveVerdict, offerVerdict, boughtNoted, soldRoomOf, printOf as powerPrint, stacks, stackKeyOf, countOf, stampedPieces, pieceBookOf, PIECE_UID_RE, ACCEPTED_MAX } from '../../src/net/realm/pieceBook.js';
 import { lawfulItem, itemWorth } from '../../src/systems/item/itemLaw.js';
 import { mintItemId } from '../../src/systems/item/itemIds.js';
@@ -1301,6 +1302,12 @@ export class Character {
     if (!names.length) return s.laid ? { cut: null } : null;
     for (const k of names) h.flags = flagsWith(h.flags, mode === 'log' ? `log-item-${k}` : `item-${k}`);
     console.log(`gains: ${h.id} ${mode} save: ${names.map((k) => `${k} ${s.said[k]}`).join(', ')}`);
+    // where it only watches, what it set back is a counter's mend no act paid for (pieceBook.js packSettled)
+    if (mode === 'log' && h.owned && s.back.length) {
+      const cut = this._change(h.owned, { b: s.back.slice(0, 32) });
+      h.heldClock = clockOf(h.heldClock, h.owned);
+      return { cut };
+    }
     if (mode !== 'on' || !h.owned || (!s.dropped.length && !s.back.length)) return { cut: null };
     const cut = this._change(h.owned, {
       ...(s.dropped.length ? { x: s.dropped.slice(0, 32) } : {}),
@@ -2333,6 +2340,9 @@ export class Character {
         if (homeKind(m.k) && !own) return tell({ t: 'did', n, ...said, ...id, ok: false, why: 'again' });
         if (Object.hasOwn(HELD_GATES, m.k) || slotted) next.held = this._heldMarked(h, m.k, judged, r.set);
         if (goldKind(m.k)) next.held = this._keptMark(h, m.a.i, own);
+        // a repair the judge priced is a mend paid: each piece it named may rise to its whole once (pieceBook.js)
+        if (m.k === 'repair') this._pieceBookSet(h, mendsPaid(this._pieceBook(h), save, m.a.u));
+        if (m.k === 'repair') next.held = h.heldClock;
         // a journey's minutes pass on the held clock, as the trip's days pass on the traveller's own; it is kept as the
         // last journey, which a failed arrival asks back
         if (m.k === 'journey' && Number.isSafeInteger(r.hm)) next.held = h.heldClock = heldJourneyKept(heldJourneyed(next.held, /** @type {number} */ (r.hm)), m.a.i, gold, /** @type {number} */ (r.hm), String(job.at), Date.now());

@@ -20,6 +20,8 @@ import {
   wearOk,
   pieceBookOf,
 } from './pieceBookShape.js';
+import { MENDS_PAID_MAX } from './pieceBookShape.js';
+import { skillsAllHeld } from './saveOwners.js';
 
 export { PIECE_UID_RE, ARRIVALS_MAX, ACCEPTED_MAX, AWAY_MAX, STACK_ROOMS_MAX, pieceBookOf };
 /** The most pieces one frame tells the wear of. */
@@ -408,6 +410,12 @@ export function wearVerdict(book, was, [uid, c], n, { log = false } = {}) {
   const told = (b.wr ?? []).find(([u]) => u === uid);
   const have = told ? told[1] : wearOk(was.currentCondition) ? was.currentCondition : null;
   const rose = have != null && c > have;
+  // a mend a repair act paid for explains one rise; a piece left at a counter rises by no other, where skills are held
+  if (rose && mendSpent(b, uid, c)) {
+    b.wr = [...(b.wr ?? []).filter(([u]) => u !== uid), /** @type {[string, number, number]} */ ([uid, c, n])].slice(-WORN_MAX);
+    return { book: pieceBookOf(b), ok: true };
+  }
+  if (rose && counterMend(was)) return { book: pieceBookOf(b), ok: false, have: /** @type {number} */ (have), why: 'mend' };
   if (rose && !log) return { book: pieceBookOf(b), ok: false, have: /** @type {number} */ (have) };
   b.wr = [...(b.wr ?? []).filter(([u]) => u !== uid), /** @type {[string, number, number]} */ ([uid, c, n])].slice(-WORN_MAX);
   return { book: pieceBookOf(b), ok: true, ...(rose ? { why: 'wear' } : {}) };
@@ -439,6 +447,35 @@ export function wearFolded(save, book) {
   delete b.wr;
   return pieceBookOf(b);
 }
+/** The mends book `b` holds paid for. @param {any} b @returns {[string, number][]} */
+const mendsOf = (b) => (Array.isArray(b?.rp) ? b.rp : []);
+/**
+ * A repair the judge priced (systems/tradeActs.js), kept in the book: each piece it named that the save holds may rise
+ * once, to its whole, as the counter mends it. A mend asked again for a piece replaces its first.
+ * @param {PieceBook | null} book @param {any} save @param {unknown} uids @returns {PieceBook | null}
+ */
+export function mendsPaid(book, save, uids) {
+  const b = /** @type {any} */ (pieceBookOf(book) ?? {});
+  const named = new Set(Array.isArray(uids) ? uids.filter((u) => typeof u === 'string' && PIECE_UID_RE.test(u)) : []);
+  const held = piecesOf(save).by;
+  const kept = mendsOf(b).filter(([u]) => !named.has(u));
+  for (const u of named) {
+    const whole = held.get(u)?.maxCondition;
+    if (wearOk(whole)) kept.push([u, whole]);
+  }
+  b.rp = kept.slice(-MENDS_PAID_MAX);
+  return pieceBookOf(b);
+}
+/** Whether a mend paid for explains piece `uid` risen to wear `c`, in place: the mend is spent. @param {any} b @param {string} uid @param {number} c */
+function mendSpent(b, uid, c) {
+  const i = mendsOf(b).findIndex(([u, whole]) => u === uid && c <= whole);
+  if (i < 0) return false;
+  b.rp = mendsOf(b).filter((_, j) => j !== i);
+  return true;
+}
+/** Whether a piece stands left at a counter (repairService.js isBeingRepaired) while the home holds every skill: then
+ *  the repair act is how it mends, and a rise no act paid for is the page's word. @param {any} piece */
+const counterMend = (piece) => skillsAllHeld() && record(piece) && piece.repairData != null;
 /** Whether `now` has more wear left than `was`: a rise, which only the home's own word explains. @param {any} was @param {any} now */
 const wearRose = (was, now) => wearOk(was?.currentCondition) && wearOk(now?.currentCondition) && now.currentCondition > was.currentCondition;
 
@@ -533,6 +570,13 @@ export function packSettled(paged, held, book, { on, mint, arrived = new Map(), 
           list.splice(i--, 1);
           continue;
         }
+      } else if (mine && wearRose(mine, it) && mendSpent(b, id, it.currentCondition)) {
+        // a mend a repair act paid for: the counter's own rise
+      } else if (mine && wearRose(mine, it) && (counterMend(mine) || counterMend(it))) {
+        // a counter's mend no act paid for is set back where it only watches too: in log, `back` holds these alone
+        say('mend');
+        it.currentCondition = mine.currentCondition;
+        back.push({ ...it });
       } else if (mine && wearRose(mine, it)) {
         // wear the home was not told the cause of: the page's word
         say('wear');

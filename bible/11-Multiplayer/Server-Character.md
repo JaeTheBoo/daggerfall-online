@@ -607,6 +607,13 @@ haggler, times `SERVICE_FLOOR_SHARE` (0.15). An identification on the Witches Fe
 as its own change and gives Mercantile once a deal (`homeSkills.js` `serviceUses`). A lot past 16 pieces goes in
 parts that share the price by their cost (`src/systems/counterServiceAsk.js`), and only the first part earns the use.
 
+**A counter's mend** (`src/net/realm/pieceBook.js` `mendsPaid`). A repair the home kept writes each named piece in
+the piece book (`rp`) with its whole. The piece's next rise to that whole is the act's own: no rule speaks, and the
+home keeps it even where it holds the item rules. A second rise is no mend paid. Where the home holds every skill, a
+piece left at a counter (`repairData`) rises by that act alone. A rise no act paid for is refused, with the home's
+wear sent back, even where the home only watches the rest of the wear. Other mends, such as a kit, Repairs Objects,
+a Varla Stone, lamp oil or firewood, still follow the wear law of the claims setting.
+
 **The page** (`src/systems/serviceAsk.js`, `src/scenes/summonAsk.js`). Online the summoning, donation and tavern
 windows ask the act and pay nothing themselves. The window says "Asking the realm..." and then the realm's answer.
 The gold it names is the home's change, and the prince who answered and the favour's roll come from the book. A

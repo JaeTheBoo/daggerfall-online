@@ -17,6 +17,8 @@ export const BOUGHT_MAX = 512;
 /** The most pieces a home holds told wear for between two folds, and the most wear a piece is told to have. */
 export const WORN_MAX = 128;
 export const WEAR_MOST = 1e7;
+/** The most mends a home holds paid for and not yet risen. */
+export const MENDS_PAID_MAX = 128;
 /** A piece's wear as a frame or a book may say it: a number from nothing to WEAR_MOST. @param {unknown} c */
 export const wearOk = (c) => typeof c === 'number' && Number.isFinite(c) && c >= 0 && c <= WEAR_MOST;
 /** @typedef {{ wr?: [string, number, number][] }} Worn the wear told of a piece and not yet in the save: id, wear, the page's count of saves then */
@@ -109,5 +111,10 @@ export function pieceBookOf(v) {
     wr.set(e[0], [e[0], e[1], e[2]]);
   }
   if (wr.size) out.wr = [...wr.values()].slice(-WORN_MAX);
+  // the mends a repair act paid for (pieceBook.js mendsPaid): a piece's id and the wear it may rise to, once
+  const rp = Array.isArray(o.rp)
+    ? o.rp.filter((e) => Array.isArray(e) && e.length === 2 && typeof e[0] === 'string' && PIECE_UID_RE.test(e[0]) && wearOk(e[1])).slice(-MENDS_PAID_MAX)
+    : [];
+  if (rp.length) out.rp = rp.map((e) => [e[0], e[1]]);
   return Object.keys(out).length ? out : null;
 }

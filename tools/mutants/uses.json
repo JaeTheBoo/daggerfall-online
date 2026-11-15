@@ -700,5 +700,77 @@
     "tests": [
       "test/systems/counterserviceask.test.js"
     ]
+  },
+  {
+    "name": "US-mend-not-kept",
+    "file": "server/src/characterHome.js",
+    "old": "        if (m.k === 'repair') this._pieceBookSet(h, mendsPaid(this._pieceBook(h), save, m.a.u));",
+    "new": "        if (m.k === 'repair') void mendsPaid;",
+    "tests": [
+      "test/server/homemends.test.js"
+    ]
+  },
+  {
+    "name": "US-mend-not-spent",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "  b.rp = mendsOf(b).filter((_, j) => j !== i);",
+    "new": "  b.rp = mendsOf(b);",
+    "tests": [
+      "test/server/homemends.test.js"
+    ]
+  },
+  {
+    "name": "US-mend-told-not-read",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "  if (rose && mendSpent(b, uid, c)) {",
+    "new": "  if (rose && false) {",
+    "tests": [
+      "test/server/homemends.test.js"
+    ]
+  },
+  {
+    "name": "US-mend-checkpoint-not-read",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "      } else if (mine && wearRose(mine, it) && mendSpent(b, id, it.currentCondition)) {",
+    "new": "      } else if (mine && wearRose(mine, it) && false) {",
+    "tests": [
+      "test/server/homemends.test.js"
+    ]
+  },
+  {
+    "name": "US-counter-told-not-read",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "  if (rose && counterMend(was)) return",
+    "new": "  if (rose && false) return",
+    "tests": [
+      "test/server/homemends.test.js"
+    ]
+  },
+  {
+    "name": "US-counter-checkpoint-not-read",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "      } else if (mine && wearRose(mine, it) && (counterMend(mine) || counterMend(it))) {",
+    "new": "      } else if (mine && wearRose(mine, it) && false) {",
+    "tests": [
+      "test/server/homemends.test.js"
+    ]
+  },
+  {
+    "name": "US-counter-any-mode",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "const counterMend = (piece) => skillsAllHeld() && record(piece)",
+    "new": "const counterMend = (piece) => record(piece)",
+    "tests": [
+      "test/server/homemends.test.js"
+    ]
+  },
+  {
+    "name": "US-counter-set-back-not-told",
+    "file": "server/src/characterHome.js",
+    "old": "    if (mode === 'log' && h.owned && s.back.length) {",
+    "new": "    if (false) {",
+    "tests": [
+      "test/server/homemends.test.js"
+    ]
   }
 ]
