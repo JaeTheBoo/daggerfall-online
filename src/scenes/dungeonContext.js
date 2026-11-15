@@ -373,7 +373,7 @@ import { takeOwed } from '../systems/playerDoor.js';   // FIELD BUGS 2026-10-12g
 import { createRoomLoot } from './roomLootHost.js';   // HOST-SPLIT
 import { createSearchRoom } from './searchRoom.js';   // GRAVE-PARTY: whose a searched object's word is - the searcher's party's, never a stranger's
 import { monsterVolume } from '../systems/monsterVolume.js';   // MONSTER-VOL: a monster's pain cry rides the Audio tab's Monster Volume
-import { isAbyssMapId } from '../world/oceanHoles.js';   // PITS-WORLD: an Ocean Hole's abyss, the Bay's or one past it - never a hall's or an Abyss Dungeon's id
+import { isAbyssMapId, boundsTopY } from '../world/oceanHoles.js';   // PITS-WORLD: an Ocean Hole's abyss, the Bay's or one past it - never a hall's or an Abyss Dungeon's id
 import { dungeonIdentity } from './dungeonIdentity.js';   // AUDIT TAMRIEL-WIDE C3: the professions' name for a dungeon, past the Bay too
 import { standAurumCache } from './aurumCacheHost.js';   // AURUM-CACHES: today's Aurum coffer, where this dungeon holds one
 import { bowShotAim, bowShotExtra } from '../ui/bowBloomRing.js';   // BOW-BLOOM: the player's bow shot inside its circle; BOW-FAST: its stacks
@@ -433,26 +433,6 @@ const showsText = (pn) => pn?.action?.actionFlag === ACTION_FLAGS.ShowText || pn
  *  (AUDIT WATER-NEXT m6 retired WATER_OPACITY, the 0.94 this once
  *  agreed with by taste, not by law). */
 export const DUNGEON_WATER_COLOR = Object.freeze([1, 1, 1, 0.82]);
-
-/**
- * OH-D: Renderer.bounds.max.y of one placed model - the mesh's own local
- * box (Mesh.bounds, the vertices' extent), its eight corners through the
- * placement matrix, the highest (a MeshRenderer's world bounds are the
- * transformed box's, not the transformed vertices').
- */
-export function boundsTopY(positions, m) {
-  let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
-  for (let i = 0; i + 2 < positions.length; i += 3) {
-    const x = positions[i], y = positions[i + 1], z = positions[i + 2];
-    if (x < x0) x0 = x; if (x > x1) x1 = x;
-    if (y < y0) y0 = y; if (y > y1) y1 = y;
-    if (z < z0) z0 = z; if (z > z1) z1 = z;
-  }
-  if (!(x1 >= x0)) return -Infinity;
-  let top = -Infinity;
-  for (const x of [x0, x1]) for (const y of [y0, y1]) for (const z of [z0, z1]) top = Math.max(top, m[1] * x + m[5] * y + m[9] * z + m[13]);
-  return top;
-}
 
 /**
  * AUDIT PRE-MERGE 1003 W4: THE TABLE A LEVEL'S MODEL IS DRAWN BY. The level's own texture table (`remap`) is laid into its

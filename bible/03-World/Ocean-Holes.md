@@ -32,8 +32,11 @@ flooded to its ceiling, stripped of its lights and filled with the deep's own fo
   the abyss instead. The Recall binding and the save carry the abyss.
 - **Past the Bay.** The pit's hold is the world's grid (`pitPixelOk`), so pits stand in the Topal Bay, the Sea of
   Ghosts and the Eltheric Ocean. A Bay pit's abyss keeps the mod's own id; one past the Bay is named in the world's
-  abyss lane (`src/world/worldWide/worldLanes.js` `ABYSS_WORLD_LANE`). Readers know an abyss by `isAbyssMapId` only.
-  The template is still a Bay dungeon.
+  abyss lane (`src/world/worldWide/worldLanes.js` `ABYSS_WORLD_LANE`). Readers know an abyss by `isAbyssMapId` only,
+  and `abyssPitOfId` reads the pit back. The template is still a Bay dungeon.
+- **Online, one template** (`onlineAbyssTemplate`). Everyone who dives a pit shares one room, so the template is the
+  world's: the walk reads each region's own rows, so a location a mod adds moves nothing, and no player's quest site
+  passes a dungeon over. The clone drops the borrowed quest's things as before.
 
 ## Rules
 
@@ -58,17 +61,19 @@ The mod's assembly is the reference. The port's departures, among them:
 - The GPS move into the template is a teleport, and the descent is one world move.
 - A load inside an abyss rebuilds it; the destroyed foes ride the save.
 - A pit past the Bay, an abyss id of its own there, and no pit in the open zone online.
+- Online the template walk asks no quest and reads only the game's own rows.
 
 ## Code and tests
 
-- `src/world/oceanHoles.js` - hash, placement, names, roster, loot law
+- `src/world/oceanHoles.js` - hash, placement, names, template, roster, foe swap and quota, loot law
 - `src/scenes/oceanHolesHost.js` - settings, the tile queue, the cut
-- `src/scenes/oceanHolesAbyss.js` - template, clone, flood, way down and up, save
+- `src/scenes/oceanHolesAbyss.js` - the page's way down and up, flood and save
 - `src/render/oceanHolesRender.js`, `src/world/oceanHolesMiasma.js` - the look
 - `test/world/oh_placement.test.js` - the pure law against the assembly
 - `test/scenes/oh_host.test.js` - the tile host and its gates
 - `test/scenes/oh_abyss.test.js` - the abyss over a fake world, contents and loot
 - `test/world/pitsworld.test.js` - pits past the Bay, none in the open zone online
+- `test/server/gameserver_abyss.test.js` - an abyss's pit and its online template
 
 ## Open
 
