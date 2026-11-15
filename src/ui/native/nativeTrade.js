@@ -56,6 +56,7 @@ import { isSummoned, carriedWeight, totalWeight, transferAll, addItem } from '..
 import { shopliftAttempt } from '../../systems/theft.js';   // AUDIT 63 F48: DoSteal's decision (:909-916)
 import { markStolen } from '../../systems/stolenGoods.js';   // STOLEN-GOODS: what the Steal carries off is marked
 import { theftServed, askTheft, theftUnheardText } from '../../systems/stockTheft.js';
+import { serviceServed, askService } from '../../systems/counterServiceAsk.js';
 import { entityMaxEncumbrance } from '../../combat/formulas.js';   // PlayerEntity.MaxEncumbrance
 // AUDIT 58: DaggerfallTradeWindow inherits the two target-icon panels
 // and overrides both halves (:630-647, :649-670).
@@ -847,8 +848,29 @@ export class NativeTradeWindow {
     this.remoteScroll = 0;
   }
 
+  /** A paid repair or identification the realm judges (counterServiceAsk.js): the deal is the acts' page half, run
+   *  on each yes, and the coins clink once the last is kept. @param {number} price */
+  _serviceAsked(price) {
+    if (this._serving) return;
+    this._serving = true;
+    const mode = this.mode;
+    const ctx = this.hooks.priceCtx?.() ?? {};
+    void askService(this.hooks.entity, mode, [...this.stagedForCost], price, ctx, (lot, g) => this.hooks.commit?.(mode, lot, g, null)).then((out) => {
+      this._serving = false;
+      if (!out.ok) {
+        if (out.text) this.hooks.say?.(out.text, 2);
+        return;
+      }
+      this.lastPrice = price;
+      audio.playOneShot(SOUND.GoldPieces, 1);
+      this.localScroll = 0;
+      this.remoteScroll = 0;
+    });
+  }
+
   /** ConfirmTrade_OnButtonClick's Yes arm (:1027-1092). */
   _confirm(price) {
+    if (serviceServed(this.mode)) return this._serviceAsked(price);
     const selling = this.mode === 'Sell' || this.mode === 'SellMagic';
     const proceeds = selling
       ? sellProceeds(price, this.hooks.weight?.() ?? {})

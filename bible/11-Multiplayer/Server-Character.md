@@ -567,6 +567,7 @@ room's held minutes `h`.
 | `summon` | `t`, the summoner's faction; `d`, the prince asked for; `q`, the quests the page can make: 1 the prince's, 2 Sheogorath's; `i` | `daedraSummonDay`, `daedraSummonIndex`, `rewardBook` |
 | `donate` | `g`, the gold; `i` | `rewardBook` |
 | `rentRoom` | `m` and `b`, the tavern's map and room key; `d`, the days; `q`, the tavern's quality the window priced at, 0 to 255; `k`, the page's word that the order's region frees a knight's room, which a judge that reads the game's files leaves unread; `i` | `rentedRooms`, `rewardBook` |
+| `repair`, `identify` | `u`, the pieces by their ids, 1 to 16; `g`, the price the counter asked; `x` 1 for a lot's later part; `i` | none: the gold alone |
 
 **The reward book** (`src/net/realm/rewardBook.js`). `rewardBook` is an `act` field. `n` counts each service's paid
 asks: `s` summonings, `d` donations, `r` rooms. The home seeds a service's roll on its count (`server/src/homeActs.js`
@@ -596,6 +597,15 @@ either end is gone when the act reads the rooms.
 **A knight's room.** A knight of the fourth rank or more rents free. So does a knight seated in his order's own
 region: the judge reads the order's region from FACTION.TXT and weighs it against the seat's region. The page's `k`
 stands only where no reader is set, which is the page's own run.
+
+**A counter's repair and identification** (`src/systems/tradeActs.js`). Where the home holds every skill, the trade
+window's paid repair or identification is a money act seated in a building. Each piece it names must stand in
+the save, damaged and not left at a shop for a repair, unknown for an identification. The price `g` is the page's
+counter law, which reads the region's index, the town's and the seat's factors and a guild's discount. The judge holds
+it to a floor read off the pieces themselves: each piece's work at the files' shop quality, haggled by the best
+haggler, times `SERVICE_FLOOR_SHARE` (0.15). An identification on the Witches Festival has none. The home takes `g`
+as its own change and gives Mercantile once a deal (`homeSkills.js` `serviceUses`). A lot past 16 pieces goes in
+parts that share the price by their cost (`src/systems/counterServiceAsk.js`), and only the first part earns the use.
 
 **The page** (`src/systems/serviceAsk.js`, `src/scenes/summonAsk.js`). Online the summoning, donation and tavern
 windows ask the act and pay nothing themselves. The window says "Asking the realm..." and then the realm's answer.

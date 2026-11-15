@@ -60,6 +60,7 @@ import { askPace } from './homePace.js';
 import { skillsHeldBy, skillsSaid, relayedUses, renownKills } from './homeSkills.js';
 import { nightUses, boughtUses, saleUses, judgedCredit } from './homeSkills.js';
 import { bandageUsed, bandageUses } from './homeSkills.js';
+import { serviceUses } from './homeSkills.js';
 import { theftJudged, pickpocketHeld, theftUses, stolenKept, stolenArrivals } from './homeTheft.js';
 import { theftFrameOk } from '../../src/net/realm/theftLaw.js';
 import { sheetFrameOk, sheetApplied, wornApplied } from '../../src/net/realm/sheetSlice.js';
@@ -2356,6 +2357,10 @@ export class Character {
         // a leader's riders ride free: the hub hears the journey before the page tells them to set out
         if (m.k === 'journey') await journeyLed(this.env, h, job.a);
         console.log(`acts: ${h.id} ${m.k} done`);
+        // a counter's service the judge priced is a trade the home judged: Mercantile (homeSkills.js)
+        const served = judgedCredit(this, h, serviceUses(m.k, m.a));
+        if (served) this._tell({ t: 'own', ...served });
+        if (served) await this._keepOwn();
         tell({ t: 'did', n, ...said, ...id, ok: true, ...told });
         await this._arm();
       } finally {

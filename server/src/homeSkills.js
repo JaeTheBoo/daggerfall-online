@@ -72,6 +72,13 @@ export function saleUses(cs, rs) {
   return n > 0 ? { [SKILLS.Mercantile]: n } : {};
 }
 
+/**
+ * The uses a counter's paid service earns while every slot is held: Mercantile once, as DaggerfallTradeWindow's
+ * confirmed repair and identification tally it, for an act the judge priced. A lot asked in parts earns it on its
+ * first part alone (`x`). @param {string} k @param {any} a
+ */
+export const serviceUses = (k, a) => (skillsAllHeld() && (k === 'repair' || k === 'identify') && a?.x !== 1 ? { [SKILLS.Mercantile]: 1 } : {});
+
 /** The realism kit's bandage as a pack frame's offer names its stack kind (rriKits.js useBandage). */
 export const BANDAGE_KEY = stackKeyOf({ group: 'UselessItems2', templateIndex: BANDAGE_TEMPLATE });
 

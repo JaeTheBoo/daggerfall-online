@@ -592,5 +592,113 @@
     "tests": [
       "test/server/frontdoors.test.js"
     ]
+  },
+  {
+    "name": "US-svc-pieces-not-read",
+    "file": "src/systems/tradeActs.js",
+    "old": "  return out.every(Boolean) ? out : null;",
+    "new": "  return out.filter(Boolean);",
+    "tests": [
+      "test/server/homeservices.test.js"
+    ]
+  },
+  {
+    "name": "US-svc-open-not-read",
+    "file": "src/systems/tradeActs.js",
+    "old": "  if (!pieces.every(open)) return refused();",
+    "new": "",
+    "tests": [
+      "test/server/homeservices.test.js"
+    ]
+  },
+  {
+    "name": "US-svc-floor-not-read",
+    "file": "src/systems/tradeActs.js",
+    "old": "  if (a.g < serviceFloor(k, pieces, quality, place?.regionIndex ?? 0, shopMinutes())) return no(cheapText());",
+    "new": "",
+    "tests": [
+      "test/server/homeservices.test.js"
+    ]
+  },
+  {
+    "name": "US-svc-poor-not-read",
+    "file": "src/systems/tradeActs.js",
+    "old": "  if (totalGoldAmount(entity) < a.g) return no(poorText());",
+    "new": "",
+    "tests": [
+      "test/server/homeservices.test.js"
+    ]
+  },
+  {
+    "name": "US-svc-gold-not-taken",
+    "file": "src/systems/tradeActs.js",
+    "old": "  if (a.g > 0) deductGold(entity, a.g);",
+    "new": "",
+    "tests": [
+      "test/server/homeservices.test.js"
+    ]
+  },
+  {
+    "name": "US-svc-use-not-given",
+    "file": "server/src/homeSkills.js",
+    "old": "(k === 'repair' || k === 'identify') && a?.x !== 1",
+    "new": "(k === 'repairs' || k === 'identifies') && a?.x !== 1",
+    "tests": [
+      "test/server/homeservices.test.js"
+    ]
+  },
+  {
+    "name": "US-svc-later-part-earns",
+    "file": "server/src/homeSkills.js",
+    "old": "(k === 'repair' || k === 'identify') && a?.x !== 1 ?",
+    "new": "(k === 'repair' || k === 'identify') ?",
+    "tests": [
+      "test/server/homeservices.test.js"
+    ]
+  },
+  {
+    "name": "US-svc-window-not-asking",
+    "file": "src/ui/native/nativeTrade.js",
+    "old": "    if (serviceServed(this.mode)) return this._serviceAsked(price);",
+    "new": "",
+    "tests": [
+      "test/server/homeservices.test.js"
+    ]
+  },
+  {
+    "name": "US-svc-skills-not-read",
+    "file": "src/systems/counterServiceAsk.js",
+    "old": "Object.hasOwn(SERVICE_ACTS, mode) && actThroughHome() && skillsAllHeld();",
+    "new": "Object.hasOwn(SERVICE_ACTS, mode) && actThroughHome();",
+    "tests": [
+      "test/systems/counterserviceask.test.js"
+    ]
+  },
+  {
+    "name": "US-svc-parts-share",
+    "file": "src/systems/counterServiceAsk.js",
+    "old": "Math.floor((price * costs[i]) / whole)",
+    "new": "Math.floor(price / parts.length)",
+    "tests": [
+      "test/systems/counterserviceask.test.js"
+    ]
+  },
+  {
+    "name": "US-svc-part-mark",
+    "file": "src/systems/counterServiceAsk.js",
+    "old": "...(i ? { x: 1 } : {})",
+    "new": "...{}",
+    "tests": [
+      "test/systems/counterserviceask.test.js"
+    ]
+  },
+  {
+    "name": "US-svc-booked-dropped",
+    "file": "src/systems/counterServiceAsk.js",
+    "old": "commit([...(i ? [] : booked), ...part.lot], part.g)",
+    "new": "commit(part.lot, part.g)",
+    "tests": [
+      "test/systems/counterserviceask.test.js"
+    ]
   }
 ]

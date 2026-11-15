@@ -7,6 +7,7 @@ import { SERVER_FIELDS, serverSetOf, ruleOf, lawfulSet, slotField, DECOR_PAID_MO
 import { REALM_TEXT_MAX_BYTES } from './realmSaveCodec.js';
 import { worldPixelOk } from '../wire.js';
 import { STATION_SIG_RE, WORK_ID_RE, stationOk } from '../stationLaw.js';
+import { PIECE_UID_RE } from './pieceBookShape.js';
 
 /** A skill's slot in the save. @param {unknown} v */
 const skillSlot = (v) => Number.isSafeInteger(v) && /** @type {number} */ (v) >= 0 && /** @type {number} */ (v) < 35;
@@ -63,6 +64,10 @@ const BANK_FRAME_MAX = 160;
 /** A bank act's region and amount. @param {any} a */
 const regionOk = (a) => whole(a?.r, 0, BANK_REGIONS - 1);
 const goldOk = (/** @type {unknown} */ v) => whole(v, 1, BANK_GOLD_MOST);
+/** The most pieces one paid service names (systems/tradeActs.js): what fits a frame. */
+export const SERVICE_PIECES_MOST = 16;
+/** A service's pieces: 1 to SERVICE_PIECES_MOST ids, as the home writes them. @param {unknown} v */
+const pieceIds = (v) => Array.isArray(v) && v.length >= 1 && v.length <= SERVICE_PIECES_MOST && v.every((u) => typeof u === 'string' && PIECE_UID_RE.test(u));
 /** A port flag: 1 a port town, 0 or none not. @param {unknown} v */
 const flag = (v) => v === undefined || v === 0 || v === 1;
 /** The most minutes a journey's answer may put on the held clock: the longest walk over the world (two bounds of
@@ -291,6 +296,10 @@ export const ACT_KINDS = Object.freeze({
   ),
   // a journey that never arrived asks its fare back (server/src/journeyBack.js): the home's last journey, by its seat
   journeyBack: homeWorked(() => true),
+  // a counter's paid repair or identification (systems/tradeActs.js): `u` the pieces, `g` the price the counter asked,
+  // `x` 1 for a lot's later part, which earns no use of its own
+  repair: money([], (a) => pieceIds(a?.u) && whole(a.g, 0, BANK_GOLD_MOST) && flag(a.x), ACT_FRAME_MAX),
+  identify: money([], (a) => pieceIds(a?.u) && whole(a.g, 0, BANK_GOLD_MOST) && flag(a.x), ACT_FRAME_MAX),
 });
 /** The money acts: their gold goes by the home's numbered change, each asked once by its id. */
 export const MONEY_KINDS = Object.freeze(Object.keys(ACT_KINDS).filter((k) => ACT_KINDS[k].gold === true));
@@ -315,6 +324,8 @@ export const SEAT_OF = Object.freeze({
   summon: 'indoors',
   donate: 'building',
   rentRoom: 'building',
+  repair: 'building',
+  identify: 'building',
 });
 /** The acts whose seat the home checks. */
 export const SEATED_KINDS = Object.freeze(Object.keys(SEAT_OF));

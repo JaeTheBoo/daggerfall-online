@@ -74,6 +74,9 @@ export const ACT_REFUSALS = /** @type {Readonly<Record<string, (entity: any, a: 
     rentRoom: () => null,
     stationFee: (entity, a) => stationFeeRefusal(entity, a),
     stationRefund: () => null,
+    // a counter's service: the window checked its purse and its lot already
+    repair: () => null,
+    identify: () => null,
   })
 );
 

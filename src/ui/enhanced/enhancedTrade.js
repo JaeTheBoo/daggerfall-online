@@ -73,6 +73,7 @@ import { dateFromClassicMinutes, dateString } from '../../systems/gameDate.js';
 import { ownTimeLeftText, ownTimeLeftShort } from '../../systems/worldTick.js';   // UXB1-K: online, the ready time in the player's own terms (LIVED1: their own clock)
 import { shopliftAttempt } from '../../systems/theft.js';
 import { theftServed, askTheft, theftUnheardText } from '../../systems/stockTheft.js';
+import { serviceServed, askService } from '../../systems/counterServiceAsk.js';
 import { markStolen } from '../../systems/stolenGoods.js';   // STOLEN-GOODS: what the Steal carries off is marked
 import { entityMaxEncumbrance } from '../../combat/formulas.js';
 import { cannotRemoveItemText } from '../../systems/createItem.js';
@@ -649,7 +650,25 @@ function castIdentifySpell() {
   render();
 }
 
+/**
+ * A paid repair or identification the realm judges (counterServiceAsk.js): the deal is the acts' page half, run with
+ * the hooks of the window that asked on each yes, and the coins clink once the last is kept. @param {number} price
+ */
+function askedService(price) {
+  const d = deps;
+  const m = mode;
+  void askService(d.entity, m, [...stagedForCost()], price, d.priceCtx?.() ?? {}, (lot, g) => d.commit?.(m, lot, g, null)).then((out) => {
+    if (!out.ok) {
+      if (out.text) d.say?.(out.text, 2);
+      return;
+    }
+    audio.playOneShot(SOUND.GoldPieces, 1);
+    if (deps === d) render();
+  });
+}
+
 function confirmTrade(price) {
+  if (serviceServed(mode)) return askedService(price);
   const isSelling = selling();
   const proceeds = isSelling ? sellProceeds(price, deps.weight?.() ?? {}) : null;
   const refused = deps.commit?.(mode, [...stagedForCost()], price, proceeds) === false;
