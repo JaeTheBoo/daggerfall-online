@@ -1606,15 +1606,19 @@ server's alone. In a dungeon the same holds for the page's loose stands (`gsDung
 player's that no blow the server rolled set off (`toldPower`), and any blow, spell or round by a foe the server
 does not hold (Which foes).
 
-**A power on a blow the server rolled.** The loot's follow-ups ride a seat's swing or shaft the server rolled, as
-the page's strike listener hears its own blow (`game-server/src/seatPowers.js` `seatFollowUps`): Many Endings,
-Open Hand, Chain Lightning, Earthshaker, Dragonfire and Hammerfall. They run the page's own code
-(`lootPowers.js` `lootFollowUps`) on the seat's record, with the room as the door (`playerDoor.js`): its live foes
-but another seat's allies, its walls, and a hurt that lands as the seat's blow. Each number goes to the seat as
-`fu`, with the power's name, and the page shows it as its own follow-up (`gsShadowHost.js`
-`showServedFollowUp`). A foe's blow or shaft the server rolled and counted pays back the thorns the seat wears
-(`seatThorns`, `lootThorns`), never a foe's last point. The page marks such a blow (`servedPlayerBlow`) and pays
-no thorns for it.
+**A power on a blow the server rolled.** The loot's follow-ups and Ruhn's Cleave ride a seat's swing or shaft
+the server rolled, as the page's strike listener hears its own blow (`game-server/src/seatPowers.js`
+`seatFollowUps`): Many Endings, Open Hand, Chain Lightning, Earthshaker, Dragonfire, Hammerfall, and the Cleave on a
+melee blow. They run the page's own code (`lootPowers.js` `lootFollowUps`, `sigilSetPowers.js` `setCleave`) on the
+seat's record, with the room as the door (`playerDoor.js`): its live foes but another seat's allies, its walls, and a
+hurt that lands as the seat's blow. A set wakes at the seat's own Renown (`asSetSeat`). A loot power's number goes to
+the seat as `fu`, with the power's name, and the page shows it as its own follow-up (`gsShadowHost.js`
+`showServedFollowUp`).
+
+**A power on a foe's blow the server rolled.** A foe's blow or shaft the server rolled and counted pays back the
+thorns the seat wears (`seatThorns`, `lootThorns`) and Spite of the Spurned's share (`setSpite`), never a foe's last
+point. Spite's share is of what the count took, at the foe's own scale. The page marks such a blow
+(`servedPlayerBlow`) and pays neither for it.
 
 **Why a number is told.** The page names why it tells a number (`wy`, `src/net/gsWire.js` `GS_TOLD_WHY`, from the
 damage door's own word by `gsToldWhy`): a spell's later round, a party mate's relayed blow, another foe's or a
@@ -1870,8 +1874,8 @@ or spell can meet a held quest foe that stranger's page does not show.
 
 **A told number under each mode.** Under `GS_DECLARED=log` a number the page tells on a held foe is taken, capped
 and counted (`ledDeclared`). Under `refuse` only a fall the server saw and a quest's kill stand. So a number an
-honest page still tells is refused there: a power's own blow set off by a blow the page resolved (a set's, a
-path's, a revenant's art, Spite, the Warden's Nova), and a blow or a spell of a foe the server does not hold.
+honest page still tells is refused there: a power's own blow set off by a blow the page resolved (a loot
+follow-up or Ruhn's Cleave off a foe the server does not hold, a path's rider, a revenant's art, the Warden's Nova), and a blow or a spell of a foe the server does not hold.
 
 ## The wire
 
@@ -2537,10 +2541,13 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 ## Open
 
 - **What `refuse` still refuses.** A power's own blow of the player's on a held foe that no blow the server rolled
-  set off: a set's (Ruhn's Cleave, Spite, the Warden's Nova), a martial path's rider, a revenant's art, and a
-  loot follow-up off a blow the page resolved. Each is told, and refused under `refuse`. So is a blow or a spell by a foe the
+  set off: the Warden's Nova, a martial path's rider, a revenant's art, and a loot follow-up or Ruhn's Cleave off a
+  blow the page resolved. Each is told, and refused under `refuse`. So is a blow or a spell by a foe the
   server does not hold on one it holds: an ally that is also an elite or a champion, a dungeon's own ally, a
   revenant that took its name as it stood, a foe of a side a spawner set, a foe with boss traits that is no elite.
+- **What a blow the server rolled does not carry.** A set's strike state (Constrict's coils, Bound in Silk's
+  strands, the Discipline's return) and a technique's rider on a blow that landed (`martialLanded`). The page keeps
+  them for its own blows alone.
 - **A knelt revenant.** A kneel lists its species as a companion for the rest of the seat's stay, sworn or not.
 - **A companion's stand-in** is its species at the seat's level: a sworn revenant's rank, star and gear are not on it.
 

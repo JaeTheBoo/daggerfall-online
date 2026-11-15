@@ -1,10 +1,13 @@
 // A seat's powers that answer a blow the server rolled, from the seat's own record and the page's own power code
-// (src/systems/loot/lootPowers.js): the loot's follow-ups on a blow the seat landed (Many Endings' echo, Open Hand's
-// second, Chain Lightning's arc, Earthshaker's quake, Dragonfire's burst, Hammerfall's ring), and the thorns it wears
-// on a foe's blow that took its health. The page lands neither on a blow the server rolled. The room is the powers'
-// door while they run: its live foes, its walls, and a hurt that lands as the seat's blow, its number told to the seat.
+// (src/systems/loot/lootPowers.js, sigil/sigilSetPowers.js): the loot's follow-ups and Ruhn's Cleave on a blow the
+// seat landed (Many Endings, Open Hand, Chain Lightning, Earthshaker, Dragonfire, Hammerfall), and the thorns and
+// Spite it wears on a foe's blow that took its health. The page lands none on a blow the server rolled. The room is
+// the powers' door while they run: its live foes, its walls, and a hurt that lands as the seat's blow, its number
+// told to the seat. A set wakes at the seat's own Renown.
 import { playerDoor, setPlayerDoor } from '../../src/systems/playerDoor.js';
 import { lootFollowUps, lootThorns } from '../../src/systems/loot/lootPowers.js';
+import { asSetSeat, setCleave, setSpite } from '../../src/systems/sigil/sigilSetPowers.js';
+import { foeDamageScaled } from '../../src/combat/formulas.js';
 import { isHandWraps } from '../../src/characters/handWrapsIds.js';
 import { heldAlly } from './heldBlows.js';
 
@@ -42,22 +45,29 @@ function throughRoom(room, seat, nowMs, fn) {
 }
 
 /**
- * The seat's blow, rolled at `dmg` on foe entity `target` with `weapon`, landed: the loot's follow-ups ride it, as
- * the page's strike listener hears its own blow (formulas.js), before the blow comes off the foe. A fist's wraps are
- * no weapon to them, and carry their own powers.
+ * The seat's blow, rolled at `dmg` on foe entity `target` with `weapon`, landed: the loot's follow-ups and the
+ * Cleave ride it, as the page's strike listener hears its own blow (formulas.js), before the blow comes off the
+ * foe. A fist's wraps are no weapon to them, and carry their own powers.
  */
 export function seatFollowUps(room, seat, target, dmg, weapon, nowMs) {
   if (!(dmg > 0) || !seat.sheet || !target) return;
   const wraps = isHandWraps(weapon) ? weapon : null;
-  throughRoom(room, seat, nowMs, () => lootFollowUps(seat.sheet, target, dmg, wraps ? null : weapon, { wraps, blow: true }));
+  throughRoom(room, seat, nowMs, () => {
+    lootFollowUps(seat.sheet, target, dmg, wraps ? null : weapon, { wraps, blow: true });
+    asSetSeat(seat.renown, () => setCleave(seat.sheet, target, dmg, wraps ? null : weapon));
+  });
 }
 
 /**
  * Foe `f`'s blow or shaft at the seat, as the server rolled and counted it (`harm`, its count's word `w`): the thorns
- * the seat wears go back to the foe. A blow the count did not take, of a staff member's /god or a seat out of the
- * fight, took no health, and is paid nothing.
+ * the seat wears go back to the foe, then Spite's share. A blow the count did not take, of a staff member's /god or
+ * a seat out of the fight, took no health, and is paid nothing.
  */
 export function seatThorns(room, seat, f, harm, nowMs) {
   if (!(harm?.dmg > 0) || !harm.w || !seat.sheet || !f || f.dead) return;
-  throughRoom(room, seat, nowMs, () => lootThorns(seat.sheet, f.entity));
+  throughRoom(room, seat, nowMs, () => {
+    lootThorns(seat.sheet, f.entity);
+    // what the blow took, at the foe's own scale, as the seat's count took it
+    asSetSeat(seat.renown, () => setSpite(seat.sheet, f.entity, foeDamageScaled(f.entity, harm.dmg)));
+  });
 }

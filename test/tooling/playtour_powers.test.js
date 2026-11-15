@@ -1,7 +1,8 @@
 // The play tour under GS_DECLARED=refuse, for the powers a worn piece answers a blow with (game-server/src/
 // seatPowers.js). A fighter who swings Earthshaker at a held orc shakes the orc beside it by the server's quake,
-// and one in thorned plate wears down the held orc that strikes it by the server's thorns. Neither page tells a
-// number, so nothing is refused, and the struck foes fall or wear down as they did when the page landed the powers.
+// and one in thorned plate wears down the held orc that strikes it by the server's thorns; Ruhn's Cleave and Spite
+// of the Spurned do the same from a set worn at the seat's Renown. No page tells a number, so nothing is refused,
+// and the struck foes fall or wear down as they did when the page landed the powers.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CELL, CELL_HOME } from '../../tools/lib/playStage.mjs';
@@ -56,6 +57,44 @@ test('play tour: under GS_DECLARED=refuse a held orc that strikes a fighter in t
   assert.ok(theirs.entity.health < 25, `the thorns wore it down: ${theirs.entity.health}`);
   assert.ok(theirs.entity.health >= 1 && !theirs.dead, 'but never killed it');
   assert.equal(theirs.by, stage.seat(bot), 'the thorns are the fighter’s');
+  assert.deepEqual(told(stage), []);
+  honest(t, stage);
+});
+
+const setPiece = (t, set) => Object.assign(mintCondition({ group: 'Armor', templateIndex: t, material: ARMOR_MATERIAL.Ebony, flags: 0 }), { sigil: { set, party: 1, xp: 0 }, isIdentified: true });
+const fourOf = (set) => [107, 106, 105, 102].map((t) => setPiece(t, set));
+
+test('play tour: under GS_DECLARED=refuse Ruhn’s Cleave shares a fighter’s sword blow at a held orc with the held orc beside it by the server’s roll', { skip, timeout: 240_000 }, async (t) => {
+  const stage = await staged(t, { declared: 'refuse' });
+  const bot = await stage.enter({ name: NAMES.fighter, room: CELL, character: { kind: 'fighter', health: 2000, renown: 1, kit: { worn: fourOf('ruhn') } }, home: CELL_HOME });
+  const here = bot.at();
+  const struck = await heldFoe(stage, bot, { m: ORC, at: [here[0] + 1.5, here[1], here[2]], leads: 'stay' });
+  const beside = await heldFoe(stage, bot, { m: ORC, at: [here[0] + 1.5, here[1], here[2] + 1.5], leads: 'stay' });
+  const theirs = stage.serverFoe(CELL, struck.key);
+  const next = stage.serverFoe(CELL, beside.key);
+  theirs.entity.maxHealth = theirs.entity.health = 120;
+  next.entity.maxHealth = next.entity.health = 5000;
+  bot.brain = (b, now) => b.swingAt(struck.key, now);
+  assert.ok(await untilFell(stage, struck, 3000), `the struck orc fell\n${story(stage, bot)}`);
+  bot.brain = null;
+  assert.ok(next.entity.health < 5000, 'the orc beside it took the Cleave’s share, struck by no swing');
+  assert.equal(next.by, stage.seat(bot), 'and the share is the fighter’s blow');
+  assert.deepEqual(told(stage), []);
+  honest(t, stage);
+});
+
+test('play tour: under GS_DECLARED=refuse a held orc that strikes a fighter in Malacath’s Bulwark is paid Spite’s share by the server, and never killed by it', { skip, timeout: 240_000 }, async (t) => {
+  const stage = await staged(t, { declared: 'refuse' });
+  const bot = await stage.enter({ name: NAMES.fighter, room: CELL, character: { kind: 'fighter', health: 4000, renown: 1, kit: { worn: fourOf('malacath') } }, home: CELL_HOME });
+  const here = bot.at();
+  const orc = await heldFoe(stage, bot, { m: ORC, at: [here[0] + 1.2, here[1], here[2]], leads: 'stay', asks: true });
+  const theirs = stage.serverFoe(CELL, orc.key);
+  theirs.entity.maxHealth = theirs.entity.health = 25;
+  const hurt = () => bot.heardLog.filter((h) => h.f?.t === 'harm' && h.f.dmg > 0 && h.f.w).length;
+  assert.ok(await stage.until(() => hurt() >= 4, 3000), `the orc struck the fighter\n${story(stage, bot)}`);
+  assert.ok(theirs.entity.health < 25, `Spite wore it down: ${theirs.entity.health}`);
+  assert.ok(theirs.entity.health >= 1 && !theirs.dead, 'but never killed it');
+  assert.equal(theirs.by, stage.seat(bot), 'Spite is the fighter’s');
   assert.deepEqual(told(stage), []);
   honest(t, stage);
 });

@@ -116,6 +116,36 @@ test('seat powers: a blow the count did not take pays no thorns back - a staff m
   assert.equal(f.entity.health, 500);
 });
 
+const setPiece = (t, set) => Object.assign(mintCondition({ group: 'Armor', templateIndex: t, material: ARMOR_MATERIAL.Ebony, flags: 0 }), { sigil: { set, party: 1, xp: 0 }, isIdentified: true });
+const fourOf = (set) => [107, 106, 105, 102].map((t) => setPiece(t, set));
+
+test('seat powers: Ruhn\'s Cleave shares a sword\'s blow the server rolled with the nearest other foe, at the seat\'s own Renown, and sleeps with none', { skip }, async (t) => {
+  const { foes, used: [f, g, h] } = await room([[1.5, 0, 0], [1.5, 0, 1.5], [1.5, 0, -2.5]]);
+  rolls(t, 20);
+  const seat = Object.assign(wearer(...fourOf('ruhn'), createWeapon(120, 3, () => 0.5)), { renown: 1 });
+  foes.hit(seat, readGsHit({ t: 'hit', i: 0, kind: 'melee', q: 1 }), 1000);
+  assert.equal(f.entity.health, 480);
+  assert.ok(g.entity.health < 500, `the nearest other took its share: ${g.entity.health}`);
+  assert.equal(h.entity.health, 500, 'and only the nearest');
+  assert.equal(g.by, seat);
+  const asleep = wearer(...fourOf('ruhn'), createWeapon(120, 3, () => 0.5));
+  const before = g.entity.health;
+  foes.hit(asleep, readGsHit({ t: 'hit', i: 0, kind: 'melee', q: 2 }), 1000);
+  assert.equal(g.entity.health, before, 'a seat with no Renown wears no awake set');
+});
+
+test('seat powers: Spite of the Spurned pays back its share of a foe\'s blow the server counted, never the kill', { skip }, async (t) => {
+  const { foes, used: [f] } = await room([[1.5, 0, 0]]);
+  inReach(f);
+  rolls(t, 80);
+  const seat = Object.assign(wearer(...fourOf('malacath')), { renown: 1 });
+  foes.blow(f, seat, 1000);
+  assert.ok(f.entity.health < 500, `Spite's share went back: ${f.entity.health}`);
+  f.entity.health = 3;
+  foes.blow(f, seat, 2000);
+  assert.equal(f.entity.health, 1, 'never its last point');
+});
+
 test('seat powers: a power\'s name rides the frame no longer than the page reads, and the page refuses a malformed one', () => {
   assert.equal(FOLLOW_UP_WORD_MAX, GS_FOLLOW_UP_WORD_MAX);
   assert.equal(readGsFollowUp({ t: 'fu', i: 2, xs: 1, d: 4, w: 'Many Endings' }).xs, true);

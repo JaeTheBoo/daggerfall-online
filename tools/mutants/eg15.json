@@ -492,8 +492,8 @@
   {
     "name": "EG15-return-unread",
     "file": "src/systems/sigil/sigilSetPowers.js",
-    "old": "  if (info?.blow !== false) returned(attacker); // EG15: the Discipline's return - a bow's blow too (a weapon blow); TWO-HANDS (AUDIT 2): a per-blow charge, so a blow that counts whole alone\n  if (ranged(weapon)) return;",
-    "new": "  if (ranged(weapon)) return;",
+    "old": "  if (info?.blow !== false) returned(attacker); // EG15: the Discipline's return - a bow's blow too (a weapon blow); TWO-HANDS (AUDIT 2): a per-blow charge, so a blow that counts whole alone\n  setCleave(attacker, target, damage, weapon);",
+    "new": "  setCleave(attacker, target, damage, weapon);",
     "why": "no blow returns anything",
     "tests": [
       "test/systems/eliteGates/eg15_panoply.test.js"

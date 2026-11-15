@@ -14,6 +14,8 @@ import { equipItem } from '../../src/systems/equip.js';
 import { mintCondition } from '../../src/systems/item/itemTemplates.js';
 import { ARMOR_MATERIAL } from '../../src/systems/armorMaterials.js';
 import { servedRoll } from '../../src/scenes/gsFoesHost.js';
+import { setSigilOnline, setSigilRenown, _resetSigilForTests } from '../../src/systems/sigil/sigil.js';
+import { _resetSigilSetsForTests } from '../../src/systems/sigil/sigilSets.js';
 
 _setSetPowersClockForTests(() => 0);
 const fresh = () => {
@@ -21,6 +23,8 @@ const fresh = () => {
   setPref('lootRarity', true);
   LP._resetLootPowersForTests();
   _resetSetPowersForTests();
+  _resetSigilForTests();
+  _resetSigilSetsForTests();
   setPlayerDoor(null);
 };
 const stats = () => ({ strength: 50, intelligence: 50, willpower: 50, agility: 50, endurance: 50, personality: 50, speed: 50, luck: 50 });
@@ -66,4 +70,21 @@ test('served powers: the page\'s strike rolls the loot\'s follow-ups through the
   assert.deepEqual(hurts, viaStrike, 'the strike\'s follow-ups are the function\'s');
   LP.lootFollowUps({ ...me, isPlayer: false }, f.entity, 20, null, null);
   assert.deepEqual(hurts, viaStrike, 'none for a body that is no player\'s own');
+});
+
+test('served powers: Spite of the Spurned pays nothing back on the page for a blow the server rolled, and its share for the page\'s own foe\'s', () => {
+  fresh();
+  setSigilOnline(true);
+  setSigilRenown(1);
+  const me = player();
+  for (const t of [107, 106, 105, 102]) wear(me, Object.assign(mintCondition({ group: 'Armor', templateIndex: t, material: ARMOR_MATERIAL.Ebony, flags: 0 }), { sigil: { set: 'malacath', party: 1, xp: 0 } }));
+  const f = foe();
+  const hurts = door([f]);
+  me.health = me.maxHealth;
+  hurtPlayer(me, servedRoll({ dmg: 80, mh: [], pt: null, bp: -1 }).calculateAttackDamage(f.entity, me));
+  assert.deepEqual(hurts, [], 'the server pays it');
+  me.health = me.maxHealth;
+  setStruck(f.entity, me, 80);
+  hurtPlayer(me, 80);
+  assert.deepEqual(hurts, [8], 'a tenth of the page\'s own foe\'s blow');
 });
