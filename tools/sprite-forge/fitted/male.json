@@ -20273,9 +20273,11 @@
  },
  "shimmy": {
   "7b84cc294ea3": [
+   "casual_pants",
    "hair_tied_cloaked",
    "scabbard_dagger_daedric_l",
    "sheath_pistolet_gilded",
+   "short_skirt_plated",
    "slung_shield_buckler_daedric"
   ],
   "fe96252c9358": [
@@ -20322,7 +20324,6 @@
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
-   "casual_pants",
    "challenger_straps",
    "champion_straps",
    "coif",
@@ -20634,7 +20635,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -20724,8 +20724,10 @@
  },
  "slash": {
   "0cbd10c22e0a": [
+   "casual_pants",
    "dagger_elven",
-   "hair_tied_cloaked"
+   "hair_tied_cloaked",
+   "short_skirt_plated"
   ],
   "4486ad844a02": [
    "anticlere_surcoat",
@@ -20771,7 +20773,6 @@
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
-   "casual_pants",
    "challenger_straps",
    "champion_straps",
    "coif",
@@ -21057,7 +21058,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -21118,7 +21118,6 @@
    "boots_laced",
    "breeches",
    "casual_cloak_hooded_drape",
-   "casual_pants",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "face_hooded",
@@ -21149,6 +21148,7 @@
    "vest"
   ],
   "8b66a6f39ab9": [
+   "casual_pants",
    "hair_tied_cloaked"
   ]
  },
@@ -21208,7 +21208,6 @@
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
-   "casual_pants",
    "challenger_straps",
    "champion_straps",
    "coif",
@@ -21563,7 +21562,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -21680,10 +21678,12 @@
    "wrap_plated"
   ],
   "c318dd7d1e8c": [
+   "casual_pants",
    "dagger_elven",
    "hair_tied_cloaked",
    "scabbard_dagger_daedric_l",
    "sheath_pistolet_gilded",
+   "short_skirt_plated",
    "slung_shield_buckler_daedric",
    "thunderlock"
   ]
@@ -21697,7 +21697,6 @@
    "boots_laced",
    "breeches",
    "casual_cloak_hooded_drape",
-   "casual_pants",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "face_hooded",
@@ -21727,14 +21726,17 @@
    "vest"
   ],
   "f6c1057c71b3": [
+   "casual_pants",
    "hair_tied_cloaked"
   ]
  },
  "swing2h": {
   "89df409f8c6f": [
+   "casual_pants",
    "dagger_elven",
    "hair_tied_cloaked",
    "scabbard_dagger_daedric_l",
+   "short_skirt_plated",
    "thunderlock"
   ],
   "b5b68534b7ec": [
@@ -21792,7 +21794,6 @@
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
-   "casual_pants",
    "challenger_straps",
    "champion_straps",
    "coif",
@@ -22070,7 +22071,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -22145,9 +22145,11 @@
  },
  "thrust": {
   "88277e6e9dec": [
+   "casual_pants",
    "dagger_elven",
    "hair_tied_cloaked",
    "scabbard_dagger_daedric_l",
+   "short_skirt_plated",
    "thunderlock"
   ],
   "f78fd1d6d011": [
@@ -22205,7 +22207,6 @@
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
-   "casual_pants",
    "challenger_straps",
    "champion_straps",
    "coif",
@@ -22489,7 +22490,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -22564,9 +22564,11 @@
  },
  "twinguard": {
   "6af05c73da28": [
+   "casual_pants",
    "dagger_elven",
    "hair_tied_cloaked",
    "scabbard_dagger_daedric_l",
+   "short_skirt_plated",
    "sword_mithril_l"
   ],
   "fe591c07ea2a": [
@@ -22613,7 +22615,6 @@
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
-   "casual_pants",
    "challenger_straps",
    "champion_straps",
    "coif",
@@ -22899,7 +22900,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -22963,9 +22963,11 @@
  },
  "twinmarch": {
   "45ef831691d3": [
+   "casual_pants",
    "dagger_elven",
    "hair_tied_cloaked",
    "scabbard_dagger_daedric_l",
+   "short_skirt_plated",
    "sword_mithril_l"
   ],
   "cc2846b302b9": [
@@ -23012,7 +23014,6 @@
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
-   "casual_pants",
    "challenger_straps",
    "champion_straps",
    "coif",
@@ -23298,7 +23299,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -23362,9 +23362,11 @@
  },
  "twinslash": {
   "2b811a952727": [
+   "casual_pants",
    "dagger_elven",
    "hair_tied_cloaked",
    "scabbard_dagger_daedric_l",
+   "short_skirt_plated",
    "sword_mithril_l"
   ],
   "7e0401a6f902": [
@@ -23411,7 +23413,6 @@
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
-   "casual_pants",
    "challenger_straps",
    "champion_straps",
    "coif",
@@ -23697,7 +23698,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -23761,9 +23761,11 @@
  },
  "vault": {
   "29441398ea80": [
+   "casual_pants",
    "hair_tied_cloaked",
    "scabbard_dagger_daedric_l",
    "sheath_pistolet_gilded",
+   "short_skirt_plated",
    "slung_shield_buckler_daedric"
   ],
   "57237f5e90d4": [
@@ -23810,7 +23812,6 @@
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
-   "casual_pants",
    "challenger_straps",
    "champion_straps",
    "coif",
@@ -24122,7 +24123,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -24206,10 +24206,12 @@
  },
  "walk": {
   "609d37c2adb9": [
+   "casual_pants",
    "dagger_elven",
    "hair_tied_cloaked",
    "scabbard_dagger_daedric_l",
    "sheath_pistolet_gilded",
+   "short_skirt_plated",
    "slung_shield_buckler_daedric"
   ],
   "d773c7222f5d": [
@@ -24267,7 +24269,6 @@
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
-   "casual_pants",
    "challenger_straps",
    "champion_straps",
    "coif",
@@ -24621,7 +24622,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",

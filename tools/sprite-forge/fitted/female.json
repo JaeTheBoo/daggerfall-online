@@ -3,7 +3,8 @@
   "721ec7148ab1": [
    "flail_daedric",
    "helm_horned",
-   "sheath_dagger_iron_l"
+   "sheath_dagger_iron_l",
+   "shirt_long_deep"
   ],
   "fb4cc0536e57": [
    "anticlere_surcoat",
@@ -305,7 +306,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -660,7 +660,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -721,13 +720,15 @@
    "wrap_plated"
   ],
   "94050953c0b3": [
-   "helm_horned"
+   "helm_horned",
+   "shirt_long_deep"
   ]
  },
  "attack_sword": {
   "bd396df9966b": [
    "helm_horned",
    "sheath_dagger_iron_l",
+   "shirt_long_deep",
    "sword"
   ],
   "eeef87aae44e": [
@@ -1043,7 +1044,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -1105,7 +1105,9 @@
   ]
  },
  "beg": {
-  "0c5a2a4d71d6": [],
+  "0c5a2a4d71d6": [
+   "shirt_long_deep"
+  ],
   "c600a45f11ad": [
    "belt",
    "boots",
@@ -1140,7 +1142,6 @@
    "priestess_robes_drape",
    "prop_bowl",
    "sandals",
-   "shirt_long_deep",
    "shirt_long_round",
    "shirt_short_round",
    "shoes",
@@ -1153,6 +1154,7 @@
   "4bc4bf9eb9a9": [
    "helm_horned",
    "shield_buckler_elven",
+   "shirt_long_deep",
    "sword"
   ],
   "c65eb128e9c3": [
@@ -1480,7 +1482,6 @@
    "shield_tower_plain",
    "shield_tower_silver",
    "shield_tower_steel",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -1544,7 +1545,8 @@
  "bow": {
   "7ee6c56825c3": [
    "helm_horned",
-   "sheath_dagger_iron_l"
+   "sheath_dagger_iron_l",
+   "shirt_long_deep"
   ],
   "f2103e76977f": [
    "anticlere_surcoat",
@@ -1842,7 +1844,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -1939,7 +1940,8 @@
  "braceready": {
   "a5323fbaadd4": [
    "helm_horned",
-   "sheath_dagger_iron_l"
+   "sheath_dagger_iron_l",
+   "shirt_long_deep"
   ],
   "cac0799deecd": [
    "anticlere_surcoat",
@@ -2220,7 +2222,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -2274,7 +2275,8 @@
   "d86bc5c5894d": [
    "helm_horned",
    "sheath_dagger_iron_l",
-   "sheath_pistolet"
+   "sheath_pistolet",
+   "shirt_long_deep"
   ],
   "ee813d5095cc": [
    "anticlere_surcoat",
@@ -2632,7 +2634,6 @@
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -2729,7 +2730,8 @@
  "braceshot": {
   "34ea586bcbed": [
    "helm_horned",
-   "sheath_dagger_iron_l"
+   "sheath_dagger_iron_l",
+   "shirt_long_deep"
   ],
   "e87747f68c34": [
    "anticlere_surcoat",
@@ -3010,7 +3012,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -3063,7 +3064,8 @@
  "bracewalk": {
   "595256e52960": [
    "helm_horned",
-   "sheath_dagger_iron_l"
+   "sheath_dagger_iron_l",
+   "shirt_long_deep"
   ],
   "9c667722981c": [
    "anticlere_surcoat",
@@ -3344,7 +3346,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -3723,7 +3724,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -3810,12 +3810,14 @@
    "flail_daedric",
    "helm_horned",
    "sheath_dagger_iron_l",
+   "shirt_long_deep",
    "sword"
   ]
  },
  "breathe_bow": {
   "d6666a1ae54d": [
-   "helm_horned"
+   "helm_horned",
+   "shirt_long_deep"
   ],
   "e2e189d5420a": [
    "anticlere_surcoat",
@@ -4094,7 +4096,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -4145,7 +4146,9 @@
   ]
  },
  "carry": {
-  "1ac93e583748": [],
+  "1ac93e583748": [
+   "shirt_long_deep"
+  ],
   "2e2d3136d68f": [
    "belt",
    "boots",
@@ -4180,7 +4183,6 @@
    "priestess_robes_drape",
    "prop_yoke",
    "sandals",
-   "shirt_long_deep",
    "shirt_long_round",
    "shirt_short_round",
    "shoes",
@@ -4541,7 +4543,6 @@
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -4639,7 +4640,8 @@
   "d374dc3b2496": [
    "helm_horned",
    "sheath_dagger_iron_l",
-   "sheath_pistolet"
+   "sheath_pistolet",
+   "shirt_long_deep"
   ]
  },
  "charm": {
@@ -4678,7 +4680,6 @@
    "priestess_robes_drape",
    "prop_snake_basket",
    "sandals",
-   "shirt_long_deep",
    "shirt_long_round",
    "shirt_short_round",
    "shoes",
@@ -4686,13 +4687,16 @@
    "tights",
    "vest"
   ],
-  "f2ceb88f3f6b": []
+  "f2ceb88f3f6b": [
+   "shirt_long_deep"
+  ]
  },
  "chop": {
   "22c3e1a03739": [
    "flail_daedric",
    "helm_horned",
    "sheath_dagger_iron_l",
+   "shirt_long_deep",
    "sword"
   ],
   "9bffab3d669e": [
@@ -5023,7 +5027,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -5111,7 +5114,8 @@
   "7853f773f540": [
    "helm_horned",
    "sheath_dagger_iron_l",
-   "sheath_pistolet"
+   "sheath_pistolet",
+   "shirt_long_deep"
   ],
   "7f7faf5aac49": [
    "anticlere_surcoat",
@@ -5464,7 +5468,6 @@
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -5984,7 +5987,6 @@
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -6128,6 +6130,7 @@
    "mace_iron_l",
    "sheath_dagger_iron_l",
    "sheath_pistolet",
+   "shirt_long_deep",
    "sword"
   ]
  },
@@ -6554,7 +6557,6 @@
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -6698,11 +6700,14 @@
    "mace_iron_l",
    "sheath_dagger_iron_l",
    "sheath_pistolet",
+   "shirt_long_deep",
    "sword"
   ]
  },
  "dance": {
-  "194280081d0e": [],
+  "194280081d0e": [
+   "shirt_long_deep"
+  ],
   "f05790f01427": [
    "belt",
    "boots",
@@ -6736,7 +6741,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "sandals",
-   "shirt_long_deep",
    "shirt_long_round",
    "shirt_short_round",
    "shoes",
@@ -6752,6 +6756,7 @@
    "sheath_dagger_iron_l",
    "sheath_pistolet",
    "shield_buckler_elven",
+   "shirt_long_deep",
    "sword"
   ],
   "d23254f981fe": [
@@ -7229,7 +7234,6 @@
    "shield_tower_plain",
    "shield_tower_silver",
    "shield_tower_steel",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -7358,7 +7362,9 @@
   ]
  },
  "drink": {
-  "c2b3569358ad": [],
+  "c2b3569358ad": [
+   "shirt_long_deep"
+  ],
   "cfb1951fe70d": [
    "belt",
    "boots",
@@ -7393,7 +7399,6 @@
    "priestess_robes_drape",
    "prop_bottle",
    "sandals",
-   "shirt_long_deep",
    "shirt_long_round",
    "shirt_short_round",
    "shoes",
@@ -7878,7 +7883,6 @@
    "shield_tower_plain",
    "shield_tower_silver",
    "shield_tower_steel",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -8011,6 +8015,7 @@
    "sheath_dagger_iron_l",
    "sheath_pistolet",
    "shield_buckler_elven",
+   "shirt_long_deep",
    "sword"
   ]
  },
@@ -8048,7 +8053,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "sandals",
-   "shirt_long_deep",
    "shirt_long_round",
    "shirt_short_round",
    "shoes",
@@ -8056,7 +8060,9 @@
    "tights",
    "vest"
   ],
-  "a7dd9e873ceb": []
+  "a7dd9e873ceb": [
+   "shirt_long_deep"
+  ]
  },
  "guard": {
   "3392db89e4ae": [
@@ -8384,7 +8390,6 @@
    "shield_tower_plain",
    "shield_tower_silver",
    "shield_tower_steel",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -8448,6 +8453,7 @@
   "48698fee878d": [
    "helm_horned",
    "shield_buckler_elven",
+   "shirt_long_deep",
    "sword"
   ]
  },
@@ -8702,7 +8708,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -8754,12 +8759,14 @@
    "wrap_plated"
   ],
   "73fe240fde53": [
-   "helm_horned"
+   "helm_horned",
+   "shirt_long_deep"
   ]
  },
  "gunreload": {
   "7f7c811c7bc3": [
-   "helm_horned"
+   "helm_horned",
+   "shirt_long_deep"
   ],
   "d7d804a18aaa": [
    "anticlere_surcoat",
@@ -9011,7 +9018,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -9066,7 +9072,8 @@
  "gunrun": {
   "7cbaf511a6cb": [
    "helm_horned",
-   "sheath_pistolet"
+   "sheath_pistolet",
+   "shirt_long_deep"
   ],
   "dae74c99e4c9": [
    "anticlere_surcoat",
@@ -9395,7 +9402,6 @@
    "sheath_sword",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -9493,7 +9499,8 @@
  },
  "gunshot": {
   "07c57a8cc3cd": [
-   "helm_horned"
+   "helm_horned",
+   "shirt_long_deep"
   ],
   "b4bc1bf069fc": [
    "anticlere_surcoat",
@@ -9745,7 +9752,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -9799,7 +9805,8 @@
  },
  "gunwalk": {
   "590a085e4006": [
-   "helm_horned"
+   "helm_horned",
+   "shirt_long_deep"
   ],
   "7730b84702aa": [
    "anticlere_surcoat",
@@ -10051,7 +10058,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -10107,7 +10113,8 @@
   "8c1599982389": [
    "helm_horned",
    "sheath_dagger_iron_l",
-   "sheath_pistolet"
+   "sheath_pistolet",
+   "shirt_long_deep"
   ],
   "965fdb90a374": [
    "anticlere_surcoat",
@@ -10460,7 +10467,6 @@
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -10555,7 +10561,9 @@
   ]
  },
  "hold": {
-  "80579ff5850c": [],
+  "80579ff5850c": [
+   "shirt_long_deep"
+  ],
   "b2e42ffc1286": [
    "belt",
    "boots",
@@ -10590,7 +10598,6 @@
    "priestess_robes_drape",
    "prop_bowl",
    "sandals",
-   "shirt_long_deep",
    "shirt_long_round",
    "shirt_short_round",
    "shoes",
@@ -10944,7 +10951,6 @@
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -11040,7 +11046,8 @@
   "c7f0f8e07691": [
    "helm_horned",
    "sheath_dagger_iron_l",
-   "sheath_pistolet"
+   "sheath_pistolet",
+   "shirt_long_deep"
   ]
  },
  "horseidle": {
@@ -11388,7 +11395,6 @@
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -11484,14 +11490,16 @@
   "4fbcaae78a7c": [
    "helm_horned",
    "sheath_dagger_iron_l",
-   "sheath_pistolet"
+   "sheath_pistolet",
+   "shirt_long_deep"
   ]
  },
  "horsewalk": {
   "70b676917710": [
    "helm_horned",
    "sheath_dagger_iron_l",
-   "sheath_pistolet"
+   "sheath_pistolet",
+   "shirt_long_deep"
   ],
   "a1f4af4ebaba": [
    "anticlere_surcoat",
@@ -11837,7 +11845,6 @@
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -11937,6 +11944,7 @@
    "helm_horned",
    "sheath_dagger_iron_l",
    "sheath_pistolet",
+   "shirt_long_deep",
    "sword"
   ],
   "dbe018189fec": [
@@ -12345,7 +12353,6 @@
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -12771,7 +12778,6 @@
    "sheath_pistolet_l",
    "sheath_sword",
    "sheath_sword_l",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -12867,7 +12873,8 @@
   ],
   "4fd438e367f5": [
    "helm_horned",
-   "sheath_dagger_iron_l"
+   "sheath_dagger_iron_l",
+   "shirt_long_deep"
   ]
  },
  "hurt_staff": {
@@ -13121,7 +13128,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -13182,7 +13188,8 @@
    "wrap_plated"
   ],
   "ecf0ee16e9ab": [
-   "helm_horned"
+   "helm_horned",
+   "shirt_long_deep"
   ]
  },
  "idle": {
@@ -13590,7 +13597,6 @@
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -13709,6 +13715,7 @@
    "helm_horned",
    "sheath_dagger_iron_l",
    "sheath_pistolet",
+   "shirt_long_deep",
    "sword"
   ]
  },
@@ -14020,7 +14027,6 @@
    "sheath_pistolet_l",
    "sheath_sword",
    "sheath_sword_l",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -14116,12 +14122,14 @@
   ],
   "6f3eb095c020": [
    "helm_horned",
-   "sheath_dagger_iron_l"
+   "sheath_dagger_iron_l",
+   "shirt_long_deep"
   ]
  },
  "idle_staff": {
   "2414b0cc63ad": [
-   "helm_horned"
+   "helm_horned",
+   "shirt_long_deep"
   ],
   "977d439dfd97": [
    "anticlere_surcoat",
@@ -14373,7 +14381,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -14469,7 +14476,6 @@
    "priestess_robes_drape",
    "prop_balls",
    "sandals",
-   "shirt_long_deep",
    "shirt_long_round",
    "shirt_short_round",
    "shoes",
@@ -14477,7 +14483,9 @@
    "tights",
    "vest"
   ],
-  "dbfe10da5e71": []
+  "dbfe10da5e71": [
+   "shirt_long_deep"
+  ]
  },
  "jump": {
   "30c6916ff8c9": [
@@ -14486,6 +14494,7 @@
    "mace_iron_l",
    "sheath_dagger_iron_l",
    "sheath_pistolet",
+   "shirt_long_deep",
    "sword"
   ],
   "c4804f800aa5": [
@@ -14910,7 +14919,6 @@
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -15083,7 +15091,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "sandals",
-   "shirt_long_deep",
    "shirt_long_round",
    "shirt_short_round",
    "shoes",
@@ -15091,10 +15098,14 @@
    "tights",
    "vest"
   ],
-  "fac77681811a": []
+  "fac77681811a": [
+   "shirt_long_deep"
+  ]
  },
  "lean_cane": {
-  "0bbe3e9b965e": [],
+  "0bbe3e9b965e": [
+   "shirt_long_deep"
+  ],
   "be63c05ff1ac": [
    "belt",
    "boots",
@@ -15129,7 +15140,6 @@
    "priestess_robes_drape",
    "prop_cane",
    "sandals",
-   "shirt_long_deep",
    "shirt_long_round",
    "shirt_short_round",
    "shoes",
@@ -15145,7 +15155,8 @@
   "550cfaf8ba65": [
    "helm_horned",
    "sheath_dagger_iron_l",
-   "sheath_pistolet"
+   "sheath_pistolet",
+   "shirt_long_deep"
   ],
   "a803ad28321b": [
    "anticlere_surcoat",
@@ -15498,7 +15509,6 @@
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -15596,6 +15606,7 @@
   "85f67ae39cb3": [
    "helm_horned",
    "shield_buckler_elven",
+   "shirt_long_deep",
    "sword"
   ],
   "e1e8732c8dda": [
@@ -15923,7 +15934,6 @@
    "shield_tower_plain",
    "shield_tower_silver",
    "shield_tower_steel",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -16314,7 +16324,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -16401,6 +16410,7 @@
    "flail_daedric",
    "helm_horned",
    "sheath_dagger_iron_l",
+   "shirt_long_deep",
    "sword"
   ]
  },
@@ -16682,7 +16692,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -16732,13 +16741,15 @@
    "wrap_plated"
   ],
   "4a8723633048": [
-   "helm_horned"
+   "helm_horned",
+   "shirt_long_deep"
   ]
  },
  "pistolready": {
   "1aeb5b199b81": [
    "helm_horned",
-   "sheath_dagger_iron_l"
+   "sheath_dagger_iron_l",
+   "shirt_long_deep"
   ],
   "620a57d3ed74": [
    "anticlere_surcoat",
@@ -17023,7 +17034,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -17401,7 +17411,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -17496,14 +17505,16 @@
   ],
   "fe5ddaddaca8": [
    "helm_horned",
-   "sheath_dagger_iron_l"
+   "sheath_dagger_iron_l",
+   "shirt_long_deep"
   ]
  },
  "pistolrun": {
   "bb446894e200": [
    "helm_horned",
    "sheath_dagger_iron_l",
-   "sheath_pistolet"
+   "sheath_pistolet",
+   "shirt_long_deep"
   ],
   "c8cb06555b83": [
    "anticlere_surcoat",
@@ -17859,7 +17870,6 @@
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -17956,7 +17966,8 @@
  "pistolshot": {
   "05e53c1fd1c9": [
    "helm_horned",
-   "sheath_dagger_iron_l"
+   "sheath_dagger_iron_l",
+   "shirt_long_deep"
   ],
   "6fc7b2d3b303": [
    "anticlere_surcoat",
@@ -18241,7 +18252,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -18619,7 +18629,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -18714,12 +18723,14 @@
   ],
   "bf0647f3b1d7": [
    "helm_horned",
-   "sheath_dagger_iron_l"
+   "sheath_dagger_iron_l",
+   "shirt_long_deep"
   ]
  },
  "play_flute": {
   "72e8db036753": [
-   "helm_horned"
+   "helm_horned",
+   "shirt_long_deep"
   ],
   "d00923ffaee3": [
    "anticlere_surcoat",
@@ -18972,7 +18983,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -19024,7 +19034,8 @@
  },
  "play_lute": {
   "24e817ffc740": [
-   "helm_horned"
+   "helm_horned",
+   "shirt_long_deep"
   ],
   "4d8a17a2fee4": [
    "anticlere_surcoat",
@@ -19277,7 +19288,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -19579,7 +19589,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -19629,7 +19638,8 @@
    "wrap_plated"
   ],
   "bb5e40e65380": [
-   "helm_horned"
+   "helm_horned",
+   "shirt_long_deep"
   ]
  },
  "play_tambourine": {
@@ -19883,7 +19893,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -19934,11 +19943,14 @@
    "wrap_plated"
   ],
   "f651f34257c8": [
-   "helm_horned"
+   "helm_horned",
+   "shirt_long_deep"
   ]
  },
  "pray": {
-  "af52b9f9d4a6": [],
+  "af52b9f9d4a6": [
+   "shirt_long_deep"
+  ],
   "b736f6dae3b8": [
    "belt",
    "boots",
@@ -19972,7 +19984,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "sandals",
-   "shirt_long_deep",
    "shirt_long_round",
    "shirt_short_round",
    "shoes",
@@ -20447,7 +20458,6 @@
    "shield_tower_plain",
    "shield_tower_silver",
    "shield_tower_steel",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -20592,6 +20602,7 @@
    "sheath_dagger_iron_l",
    "sheath_pistolet",
    "shield_buckler_elven",
+   "shirt_long_deep",
    "sword"
   ]
  },
@@ -20950,7 +20961,6 @@
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -21046,7 +21056,8 @@
   "f7d58f0aff03": [
    "helm_horned",
    "sheath_dagger_iron_l",
-   "sheath_pistolet"
+   "sheath_pistolet",
+   "shirt_long_deep"
   ]
  },
  "sit": {
@@ -21059,6 +21070,7 @@
   "33462e2b6e62": [
    "helm_horned",
    "shield_buckler_elven",
+   "shirt_long_deep",
    "sword"
   ],
   "ce6e7024c6a1": [
@@ -21386,7 +21398,6 @@
    "shield_tower_plain",
    "shield_tower_silver",
    "shield_tower_steel",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -21483,7 +21494,6 @@
    "priestess_robes_drape",
    "prop_hammer",
    "sandals",
-   "shirt_long_deep",
    "shirt_long_round",
    "shirt_short_round",
    "shoes",
@@ -21492,7 +21502,8 @@
    "vest"
   ],
   "e60b2ecd8366": [
-   "prop_anvil"
+   "prop_anvil",
+   "shirt_long_deep"
   ]
  },
  "spell": {
@@ -21901,7 +21912,6 @@
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -22034,6 +22044,7 @@
    "helm_horned",
    "sheath_dagger_iron_l",
    "sheath_pistolet",
+   "shirt_long_deep",
    "sword"
   ]
  },
@@ -22072,7 +22083,6 @@
    "priestess_robes_drape",
    "prop_broom",
    "sandals",
-   "shirt_long_deep",
    "shirt_long_round",
    "shirt_short_round",
    "shoes",
@@ -22080,13 +22090,16 @@
    "tights",
    "vest"
   ],
-  "935fcebc7e47": []
+  "935fcebc7e47": [
+   "shirt_long_deep"
+  ]
  },
  "swing2h": {
   "b9a8a6eb15aa": [
    "flail_daedric",
    "helm_horned",
    "sheath_dagger_iron_l",
+   "shirt_long_deep",
    "sword"
   ],
   "c0f7abf9d6f9": [
@@ -22417,7 +22430,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -22836,7 +22848,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -22923,6 +22934,7 @@
    "flail_daedric",
    "helm_horned",
    "sheath_dagger_iron_l",
+   "shirt_long_deep",
    "sword"
   ]
  },
@@ -23252,7 +23264,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -23328,6 +23339,7 @@
    "helm_horned",
    "mace_iron_l",
    "sheath_dagger_iron_l",
+   "shirt_long_deep",
    "sword"
   ]
  },
@@ -23336,6 +23348,7 @@
    "helm_horned",
    "mace_iron_l",
    "sheath_dagger_iron_l",
+   "shirt_long_deep",
    "sword"
   ],
   "44a40a4d1720": [
@@ -23663,7 +23676,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -24062,7 +24074,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -24138,6 +24149,7 @@
    "helm_horned",
    "mace_iron_l",
    "sheath_dagger_iron_l",
+   "shirt_long_deep",
    "sword"
   ]
  },
@@ -24145,7 +24157,8 @@
   "91eb88113a05": [
    "helm_horned",
    "sheath_dagger_iron_l",
-   "sheath_pistolet"
+   "sheath_pistolet",
+   "shirt_long_deep"
   ],
   "b5d1f95a1dd8": [
    "anticlere_surcoat",
@@ -24498,7 +24511,6 @@
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -24997,7 +25009,6 @@
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -25116,6 +25127,7 @@
    "helm_horned",
    "sheath_dagger_iron_l",
    "sheath_pistolet",
+   "shirt_long_deep",
    "sword"
   ]
  },
@@ -25427,7 +25439,6 @@
    "sheath_pistolet_l",
    "sheath_sword",
    "sheath_sword_l",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -25523,12 +25534,14 @@
   ],
   "e61815c64dc6": [
    "helm_horned",
-   "sheath_dagger_iron_l"
+   "sheath_dagger_iron_l",
+   "shirt_long_deep"
   ]
  },
  "walk_staff": {
   "6474815df1d7": [
-   "helm_horned"
+   "helm_horned",
+   "shirt_long_deep"
   ],
   "eb540caaaabf": [
    "anticlere_surcoat",
@@ -25780,7 +25793,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -26170,7 +26182,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -26257,12 +26268,14 @@
    "flail_daedric",
    "helm_horned",
    "sheath_dagger_iron_l",
+   "shirt_long_deep",
    "sword"
   ]
  },
  "warcry_bow": {
   "37e1f3f5a870": [
-   "helm_horned"
+   "helm_horned",
+   "shirt_long_deep"
   ],
   "e03bfbaabf09": [
    "anticlere_surcoat",
@@ -26541,7 +26554,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -26925,7 +26937,6 @@
    "sheath_sword",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -27020,7 +27031,8 @@
   ],
   "f8e80bbf79ef": [
    "helm_horned",
-   "sheath_pistolet"
+   "sheath_pistolet",
+   "shirt_long_deep"
   ]
  }
 }
