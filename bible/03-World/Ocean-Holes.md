@@ -32,8 +32,17 @@ flooded to its ceiling, stripped of its lights and filled with the deep's own fo
   the abyss instead. The Recall binding and the save carry the abyss.
 - **Past the Bay.** The pit's hold is the world's grid (`pitPixelOk`), so pits stand in the Topal Bay, the Sea of
   Ghosts and the Eltheric Ocean. A Bay pit's abyss keeps the mod's own id; one past the Bay is named in the world's
-  abyss lane (`src/world/worldWide/worldLanes.js` `ABYSS_WORLD_LANE`). Readers know an abyss by `isAbyssMapId` only.
-  The template is still a Bay dungeon.
+  abyss lane (`src/world/worldWide/worldLanes.js` `ABYSS_WORLD_LANE`). Readers know an abyss by `isAbyssMapId` only,
+  and `abyssPitOfId` reads the pit back. The template is still a Bay dungeon.
+- **Online, one template** (`onlineAbyssTemplate`). Everyone who dives a pit shares one room, so the template is the
+  world's: the walk reads each region's own rows, so a location a mod adds moves nothing, and no player's quest site
+  passes a dungeon over. The clone drops the borrowed quest's things as before.
+- **Online, the server's room** (`game-server/src/madeDungeons.js` `abyssAt`). The game server builds the abyss as
+  its page does: the world's template laid out at the size its own id draws, renamed and flooded (`levels.js`
+  `drownAbyss`). Its foes are drawn by the dry layout's water, then the shared law destroys and swaps them and keeps
+  the quota (`game-server/src/abyssFoes.js`). A destroyed foe is dead from the build, with no body, and never rises.
+  A rest's roll passes the same verdict, and the abyss puts the fires out. Each container's list takes the abyss's
+  upgrade (`src/systems/loot/abyssLoot.js`) at the draw its page takes it, so every page shows the server's list.
 
 ## Rules
 
@@ -43,7 +52,7 @@ flooded to its ceiling, stripped of its lights and filled with the deep's own fo
 - Online, the open PvP zone stands no pit (`src/scenes/oceanHolesHost.js`, `rejected:open-zone`): a pit is a dungeon's
   door, and the zone stands only its tier's halls (the owner's call on site-bound things in the open zone). Offline a
   pit is cut anywhere.
-- Online the abyss processes only the foes this player runs, and its room is a world room.
+- Online the abyss's room is the game server's: its foes, their deaths and its loot are the server's word.
 - Every place a pit stands answers for the whole world (TAMRIEL-WIDE): no 0..999 bound.
 
 ## Daggerfall Unity
@@ -58,17 +67,23 @@ The mod's assembly is the reference. The port's departures, among them:
 - The GPS move into the template is a teleport, and the descent is one world move.
 - A load inside an abyss rebuilds it; the destroyed foes ride the save.
 - A pit past the Bay, an abyss id of its own there, and no pit in the open zone online.
+- Online the template walk asks no quest and reads only the game's own rows.
+- Online the quota is kept at the build alone: a rest's spawn never turns a living foe of the deep's.
 
 ## Code and tests
 
-- `src/world/oceanHoles.js` - hash, placement, names, roster, loot law
+- `src/world/oceanHoles.js` - hash, placement, names, template, roster, foe swap and quota, loot law
 - `src/scenes/oceanHolesHost.js` - settings, the tile queue, the cut
-- `src/scenes/oceanHolesAbyss.js` - template, clone, flood, way down and up, save
+- `src/scenes/oceanHolesAbyss.js` - the page's way down and up, flood and save
+- `src/systems/loot/abyssLoot.js` - the loot upgrade, the page's and the server's
+- `game-server/src/abyssFoes.js`, `game-server/src/abyssLoot.js` - the server's abyss: its foes, fires and loot
 - `src/render/oceanHolesRender.js`, `src/world/oceanHolesMiasma.js` - the look
 - `test/world/oh_placement.test.js` - the pure law against the assembly
 - `test/scenes/oh_host.test.js` - the tile host and its gates
 - `test/scenes/oh_abyss.test.js` - the abyss over a fake world, contents and loot
 - `test/world/pitsworld.test.js` - pits past the Bay, none in the open zone online
+- `test/server/gameserver_abyss.test.js` - an abyss's pit and its online template; the relay's ids; the server's
+  room, foes, destroyed foes, rest rolls, fires and loot against the page's own
 
 ## Open
 

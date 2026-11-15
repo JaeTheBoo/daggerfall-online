@@ -1,6 +1,6 @@
 // The play tour, the dungeons the port makes, which have no row in MAPS.BSA: an Elite castle the world's roll stands on
-// Bay pixel (193, 60), the ruins it stands on Skyrim's pixel (1428, -234), a lair in Skyrim and Solitude's castle, each built by the
-// game server as its page builds it
+// Bay pixel (193, 60), the ruins it stands on Skyrim's pixel (1428, -234), a lair in Skyrim, Solitude's castle and the
+// arena's undercroft, each built by the game server as its page builds it
 // (game-server/src/madeDungeons.js), on a real server in this process (tools/lib/playStage.mjs). A fighter and a mage
 // (tools/lib/playKinds.mjs) each fight the foes to their kind and take every piece of the bodies they leave: the
 // server rolls each blow and grants each piece.
@@ -14,6 +14,7 @@ import { SKILLS } from '../../src/systems/skills.js';
 import { holdAllSkills } from '../../src/net/realm/saveOwners.js';
 import { stood, usesOf, valueOf, sheetOf } from '../skillHome.mjs';
 import { capitalPlaceId } from '../../src/world/tamrielCapitals.js';
+import { UNDERCROFT_MAP_ID } from '../../src/world/arena/arenaCity.js';
 
 /** Each room and the foes its page stands in it. */
 const ROOMS = Object.freeze([
@@ -28,6 +29,9 @@ const ROOMS = Object.freeze([
   { name: 'a lair past the Bay', room: 'dungeon:m873021754.s', foes: 32 },
   // Solitude's castle, a Bay palace's halls laid whole: its guards keep the peace, its border blocks' foes do not
   { name: 'a capital’s castle', room: `dungeon:m${capitalPlaceId(1, 0)}`, foes: 29 },
+  // the arena's undercroft under Daggerfall city, laid whole: the hall's four chained beasts, and past its reach the
+  // keep's own foes at its deep markers
+  { name: 'the arena’s undercroft', room: `dungeon:m${UNDERCROFT_MAP_ID}`, foes: 4 + 273 },
 ]);
 const KINDS = Object.freeze({
   fighter: { skill: SKILLS.LongBlade, did: ['swing'] },

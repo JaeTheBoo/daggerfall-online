@@ -22,7 +22,8 @@ import { loadGameFiles, dungeonLevel, bayLocationOf } from '../../game-server/sr
 import { createGameServer } from '../../game-server/src/gameServer.js';
 import { startGsShadowHost } from '../../src/scenes/gsShadowHost.js';
 import { gsAddressOf, GS_ADDRESS_MAX } from '../../src/net/gsAddress.js';
-import { gsDungeonRoom, gsRunsLayout, gsFoesAddress, layoutBlow, withoutLayout, memoryWithoutLayout, gsPassFor, MAPS_LANE_MAX, PORT_LANES, PORT_DUNGEON_IDS } from '../../server/src/gsDungeons.js';
+import { gsDungeonRoom, gsRunsLayout, gsFoesAddress, layoutBlow, withoutLayout, memoryWithoutLayout, gsPassFor, MAPS_LANE_MAX } from '../../server/src/gsDungeons.js';
+import { SPAWN_BAY_LANE, ABYSS_BAY_LANE } from '../../src/net/madeDungeonIds.js';
 import { importGsPassKey, openGsPass, gsPassExpiry, GS_PASS_ASK_MS, GS_PASS_TTL_S } from '../../src/net/gsPass.js';
 import { betaRelayToml, BETA_GS } from '../../infra/beta/betaConfigs.mjs';
 import { wranglerConfig } from '../../infra/relay/relayConfig.mjs';
@@ -44,7 +45,7 @@ const SERVED = 'dungeon:m22417712';
 const MEDIUM = 'dungeon:m2484750.m';
 const SMALL = 'dungeon:m6681069.s';
 const WHOLE_OF_MEDIUM = 'dungeon:m2484750';
-/** The arena's undercroft, with no MAPS.BSA row. */
+/** The arena's undercroft, with no MAPS.BSA row: the server builds it as its page builds it, laid whole. */
 const UNDERCROFT = `dungeon:m${UNDERCROFT_MAP_ID}`;
 const SWITCH = { GAME_SERVER_FOES: BETA_GS };
 const STILL = { forward: 0, strafe: 0, run: false, autoRun: false, back: false, sneak: false, jump: false, up: false, down: false, crouch: false };
@@ -110,7 +111,7 @@ test('mixed room: switch on, a building and every dungeon room the server does n
   const pastId = spawnedMapId(WORLD_SALT, 2500, -1200);
   const past = `dungeon:m${pastId}${onlineSizeOfId(pastId) === 'small' ? '.m' : '.s'}`;
   const lair = `dungeon:m${lairPlaceId(5)}${onlineSizeOfId(lairPlaceId(5)) === 'small' ? '.m' : '.s'}`;
-  for (const key of ['interior:m131233.4', past, lair, WHOLE_OF_MEDIUM, UNDERCROFT, CEMETERY]) {
+  for (const key of ['interior:m131233.4', past, lair, WHOLE_OF_MEDIUM, `${UNDERCROFT}.m`, CEMETERY]) {
     const { r, seat, joiner } = await pair(key, SWITCH);
     assert.equal(ofType(seat, 'welcome')[0].gs, BETA_GS, `${key}: the welcome names the server all the same`);
     assert.equal(r.room._layoutHostOf(key), 'aaaa-0001', key);
@@ -127,14 +128,14 @@ test('mixed room: the server\'s rooms are public dungeons whose tag names the si
   assert.equal(onlineDungeonSize({ mapTableData: { mapId: 2484750 } }), 'medium', 'the client\'s size is the same draw');
   for (const key of [SERVED, MEDIUM, SMALL, `${MEDIUM}.c2`]) assert.equal(gsDungeonRoom(key), true, key);
   const instance = `${SERVED}.i0123456789abcdef.01234567`;
-  const abyss = ((PORT_LANES[1] << 20) | 1234) >>> 0;
+  const abyss = ((ABYSS_BAY_LANE << 20) | 1234) >>> 0;
   const pastLanes = (MAPS_LANE_MAX + 1) * 0x100000 + 1234;
-  for (const key of [instance, 'interior:m131233.4', 'world:3,12', 'town:m131233', 'dungeon:m0', 'dungeon:m99999999999', `dungeon:m${abyss}`,
+  for (const key of [instance, 'interior:m131233.4', 'world:3,12', 'town:m131233', 'dungeon:m0', 'dungeon:m99999999999', `dungeon:m${abyss}.c2`,
     `dungeon:m${seaVaultRoomMapId(3, 4)}`, `dungeon:m${pastLanes}`, null,
     WHOLE_OF_MEDIUM, 'dungeon:m6681069', `${SERVED}.m`, `${SERVED}.s`, 'dungeon:m2484750.s', CEMETERY,
-    UNDERCROFT, `${UNDERCROFT}.m`, `${UNDERCROFT}.s`]) assert.equal(gsDungeonRoom(key), false, String(key));
-  assert.ok(PORT_DUNGEON_IDS.includes(UNDERCROFT_MAP_ID), 'the undercroft is the port\'s own');
-  assert.equal(spawnedMapId(WORLD_SALT, 300, 200) >>> 20, PORT_LANES[0], 'the Bay\'s spawns\' lane is the first port lane');
+    `${UNDERCROFT}.m`, `${UNDERCROFT}.s`]) assert.equal(gsDungeonRoom(key), false, String(key));
+  assert.equal(gsDungeonRoom(UNDERCROFT), true, 'the undercroft\'s one room is the server\'s');
+  assert.equal(spawnedMapId(WORLD_SALT, 300, 200) >>> 20, SPAWN_BAY_LANE, 'the Bay\'s spawns\' lane is their own');
   // a spawn on a Bay pixel is built as its page builds it (game-server/src/madeDungeons.js): its room at the size the
   // world draws is the server's, and so is a room with a curated block's tag, which only a spawn's drawn build takes
   const spawn = spawnedMapId(WORLD_SALT, 300, 200);
@@ -146,7 +147,9 @@ test('mixed room: the server\'s rooms are public dungeons whose tag names the si
   const world = spawnedMapId(WORLD_SALT, 2500, -1200);
   const worldTag = { full: '', medium: '.m', small: '.s' }[onlineSizeOfId(world)];
   assert.deepEqual([gsDungeonRoom(`dungeon:m${world}${worldTag}`), gsDungeonRoom(`dungeon:m${world}${worldTag}.c3`)], [true, true]);
-  assert.equal(isAbyssMapId(abyss), true, 'and the Bay\'s abyss the second');
+  assert.equal(isAbyssMapId(abyss), true, 'the Bay\'s abyss is in the mod\'s own lane');
+  // an abyss borrows its template's size, which the relay cannot read: its room at any size is the server's
+  assert.deepEqual(['', '.m', '.s'].map((t) => gsDungeonRoom(`dungeon:m${abyss}${t}`)), [true, true, true]);
   assert.equal(gsRunsLayout({}, SERVED), false, 'switch off: no room is the server\'s');
   assert.equal(gsRunsLayout(SWITCH, SERVED), true);
 });
@@ -184,8 +187,8 @@ test('mixed room: walking MAPS.BSA, every room the relay leaves to the server is
   assert.equal(wholeApart, 2005, 'dungeons with a whole room the server never builds');
   assert.equal(served, 3095, 'dungeons the relay leaves to the server, the spawns\' lane\'s among them; the rest keep their seat');
   assert.deepEqual(lanes, { 1: [33, 11], [0x600]: [1, 0] }, 'MAPS.BSA has 11 dungeons (and 33 other places) in the spawns\' lane, and one id, no dungeon, in the abyss\'s');
-  for (const key of [SERVED, MEDIUM, SMALL, CEMETERY]) assert.ok(dungeonLevel(files, key), `the server builds ${key}`);
-  for (const key of [WHOLE_OF_MEDIUM, UNDERCROFT]) assert.equal(dungeonLevel(files, key), null, `the server refuses ${key}`);
+  for (const key of [SERVED, MEDIUM, SMALL, CEMETERY, UNDERCROFT]) assert.ok(dungeonLevel(files, key), `the server builds ${key}`);
+  for (const key of [WHOLE_OF_MEDIUM, `${UNDERCROFT}.m`]) assert.equal(dungeonLevel(files, key), null, `the server refuses ${key}`);
   const undercroft = undercroftLocation(files.maps.getLocation(ARENA_REGION, ARENA_LOCATION));
   assert.equal(keyOf(undercroft, { online: true }), UNDERCROFT, 'the undercroft\'s room');
   assert.equal(bayLocationOf(files.maps, undercroft.mapTableData.mapId), null, 'has no MAPS.BSA row');

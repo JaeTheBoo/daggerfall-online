@@ -11,22 +11,15 @@ import { importGsPassKey, sealGsPass, GS_PASS_FIELD, GS_PASS_TTL_S, GS_PASS_ASK_
 import { onlineSizeOfId } from '../../src/world/dungeonSizeDraw.js';
 import { instanceOf } from '../../src/net/instanceRoom.js';
 import { gsReaches } from '../../src/net/gsReach.js';
-import { madeDungeonId, madeDungeonWhole } from '../../src/net/madeDungeonIds.js';
+import { madeDungeonId, madeDungeonWhole, madeDungeonBorrowed } from '../../src/net/madeDungeonIds.js';
 
 /** A public dungeon's room, at any size or block, never an instance: the map id is its first group, the size's tag
  *  its second. */
 const DUNGEON_ROOM = /^dungeon:m([1-9]\d{0,9})(\.[ms])?(\.c[1-9]\d{0,2})?$/;
 /** The size a room's tag names (net/wire.js dungeonRoomTag): no tag is the whole dungeon. */
 const SIZE_OF_TAG = Object.freeze({ '': 'full', '.m': 'medium', '.s': 'small' });
-/** The port's own dungeons on an id MAPS.BSA could hold, with no MAPS.BSA row: the arena's undercroft
- *  (world/arena/arenaCity.js UNDERCROFT_MAP_ID). The server builds none of them. */
-export const PORT_DUNGEON_IDS = Object.freeze([211207]);
 /** MAPS.BSA's highest lane: its ids' high 12 bits reach this (world/worldWide/worldLanes.js). */
 export const MAPS_LANE_MAX = 0x728;
-/** The lanes MAPS.BSA shares with places the port stands on a Bay pixel. The server builds the Bay's spawned dungeons
- *  (world/spawnedDungeons.js WORLD_SALT, src/net/madeDungeonIds.js) and every MAPS.BSA dungeon in that lane, but not
- *  its Ocean Holes' abyss (world/oceanHoles.js isAbyssMapId): the few MAPS.BSA dungeons there are left to their host. */
-export const PORT_LANES = Object.freeze([1, 0x600]);
 /** An id whose low 20 bits reach this is a sea vault's, which the server cannot build. */
 const BAY_PIXEL_IDS = 500000;
 
@@ -35,22 +28,24 @@ const BAY_PIXEL_IDS = 500000;
  * draws, which its tag must name. A whole room of a dungeon drawn smaller is a lapsed instance's or a guest's quest
  * place, never built. A dungeon too small to shrink, or kept whole by a guard, stays with its seat: the relay cannot
  * tell it from those. A curated block's tag is a made dungeon at its drawn size (world/smallerDungeons.js
- * dungeonLocationFor); a capital's castle is laid whole, so its one room has no tag.
+ * dungeonLocationFor); a capital's castle is laid whole, so its one room has no tag. An abyss takes its template's
+ * size, which the relay cannot read, so any size's room is the server's, and the server builds only the drawn one.
  */
 export function gsDungeonRoom(key) {
   const match = DUNGEON_ROOM.exec(String(key ?? ''));
   if (!match || !bayDungeonId(Number(match[1]))) return false;
   if (madeDungeonWhole(Number(match[1]))) return !match[2] && !match[3];
+  if (madeDungeonBorrowed(Number(match[1]))) return !match[3];
   return (!!match[3] && madeDungeonId(Number(match[1]))) || onlineSizeOfId(Number(match[1])) === SIZE_OF_TAG[match[2] ?? ''];
 }
-/** Whether `id` can be a MAPS.BSA dungeon's: none of the port's own, and its lane and pixel the Bay's. A dungeon the
- *  port made that the server builds as its page builds it (src/net/madeDungeonIds.js) is laid out there too. */
+/** Whether `id` can be a MAPS.BSA dungeon's: its lane and pixel the Bay's. A dungeon the port made that the server
+ *  builds as its page builds it (src/net/madeDungeonIds.js), the arena's undercroft and an Ocean Hole's abyss among
+ *  them, is laid out there too: every id in the lanes MAPS.BSA shares with the port's places is one of those. */
 function bayDungeonId(id) {
   if (madeDungeonId(id)) return true;
-  if (id > 0xffffffff || PORT_DUNGEON_IDS.includes(id)) return false;
-  const lane = Math.floor(id / 0x100000);
+  if (id > 0xffffffff) return false;
   // BAY-OWN: the server lays out MAPS.BSA's dungeons alone, and their ids' low 20 bits are a Bay pixel's id.
-  return !(id % 0x100000 >= BAY_PIXEL_IDS || lane > MAPS_LANE_MAX || PORT_LANES.includes(lane));
+  return !(id % 0x100000 >= BAY_PIXEL_IDS || Math.floor(id / 0x100000) > MAPS_LANE_MAX);
 }
 /** A whole dungeon's public room, which an instance stands beside: its map id is the group. */
 const WHOLE_ROOM = /^dungeon:m([1-9]\d{0,9})$/;

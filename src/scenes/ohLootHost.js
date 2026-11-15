@@ -1,15 +1,11 @@
 // @ts-check
 // OH-E (Ocean Holes): OnTableLootSpawned / OnEnemyLootSpawned - a pile or a corpse rolled while the abyss is being built,
-// is the player's bound abyss, or is the Recall back to it: AddBonusMagicLoot off the key's MI, then UpgradeLoot. Out of
-// scenes/world.js bootWorld whole (HOST-SPLIT, EVENT-RULES 2026-10-25 - the host's room for SD-REZ's wiring); the host
-// calls it once per world and keeps the off it answers.
-import { addBonusMagicLoot, upgradeLoot } from '../world/oceanHoles.js';
-import { createRegularMagicItem, getMagicItemTemplates, lootMatrix, tableLootSpawned } from '../systems/loot/loot.js';   // OH-E: CreateRandomMagicItem, GetMatrix, LootTables.OnLootSpawned
+// is the player's bound abyss, or is the Recall back to it: the abyss's upgrade (systems/loot/abyssLoot.js), which the
+// game server's rolls take too. Out of scenes/world.js bootWorld whole (HOST-SPLIT, EVENT-RULES 2026-10-25 - the
+// host's room for SD-REZ's wiring); the host calls it once per world and keeps the off it answers.
+import { tableLootSpawned } from '../systems/loot/loot.js';   // OH-E: LootTables.OnLootSpawned
 import { enemyLootSpawned } from '../characters/enemy/enemyEntity.js';   // OH-E: EnemyEntity.OnLootSpawned
-import { customItemClass } from '../systems/roleplayRealismItems/rriItems.js';   // OH-E: UpgradeLoot's `GetType() != typeof(DaggerfallUnityItem)`
-import { setItemFields, mintCondition } from '../systems/item/itemTemplates.js';
-import { weaponOfMaterial, armorOfMaterial } from '../combat/enemyEquipment.js';   // OH-E: UpgradeLoot's SetItem + ApplyWeaponMaterial / ApplyArmorSettings
-import { isEnchanted } from '../systems/inventory.js';
+import { upgradeAbyssLoot } from '../systems/loot/abyssLoot.js';
 
 /**
  * The abyss's two loot listeners, installed - and the one call that removes both.
@@ -23,16 +19,7 @@ import { isEnchanted } from '../systems/inventory.js';
 export function ohLootUpgrades(ohAbyss, player) {
   const ohUpgrade = (key, items, worn = [], where = null, rolls = Math.random, roller = player()) => {
     if (where !== 'dungeon' || !ohAbyss.shouldUpgradeLoot()) return;
-    addBonusMagicLoot(lootMatrix(key).MI, items, () => {   // ItemBuilder.CreateRandomMagicItem(Level, Gender, Race)
-      const t = getMagicItemTemplates();
-      return t ? mintCondition(setItemFields(createRegularMagicItem(t, roller.level, roller.gender, rolls))) : null;
-    }, rolls);
-    upgradeLoot(worn.length ? [...new Set([...items, ...worn])] : items, {   // the bonus in: UpgradeLoot walks the whole of Items after it
-      remintWeapon: (ti, m) => weaponOfMaterial(ti, m),
-      remintArmor: (ti, m, v) => armorOfMaterial(ti, m, v),   // ApplyArmorSettings(the player's gender and race, the variant kept)
-      isCustom: (/** @type {any} */ it) => !!customItemClass(it.templateIndex),
-      isEnchanted,
-    });
+    upgradeAbyssLoot(key, items, worn, rolls, roller);
   };
   const offTable = tableLootSpawned.add((e) => ohUpgrade(e.key, e.items, [], e.where, e.rolls ?? Math.random, e.roller ?? player()));
   const offEnemy = enemyLootSpawned.add((e) => ohUpgrade(e.lootTableKey, e.items, e.worn, e.where, e.rolls ?? Math.random, e.roller ?? player()));

@@ -1,13 +1,12 @@
 // @ts-check
 // The dungeons the port makes on map ids of its own (src/net/madeDungeonIds.js), each built as its page builds it:
-// the same shared rule on the same seed, so the server lays out the page's blocks and stands the page's foes at the
-// page's indices. A spawned dungeon on a Bay pixel is the template the world's roll picks for that pixel, cloned
-// under the pixel's id and dressed as where it stands (scenes/spawnGroundHost.js _spawnCloneAt). The server does not
-// read the ground, so it never refuses a spawn its page stands; it refuses one where a location stands or the roll
-// stands none. Past the Bay the pixel is dressed off the continent this thread installs (serverTamriel.js), and the
-// server refuses one where the page stands none whatever its ground: the sea, past the Veil and the open zone. A lair
-// past the Bay is its page's place host's own (pastTheBayLairs.js). A capital's castle is its Bay palace's halls under
-// the capital's id, laid whole.
+// the same shared rule on the same seed, so the server lays out the page's blocks and stands its foes at its indices.
+// A Bay spawn is the template the world's roll picks for its pixel, cloned under the pixel's id and dressed as where
+// it stands (scenes/spawnGroundHost.js _spawnCloneAt). The server reads no ground, so it refuses one only where a
+// location stands or the roll stands none. Past the Bay the pixel is dressed off the continent (serverTamriel.js), and
+// one is refused where the page stands none: the sea, past the Veil and the open zone. A lair past the Bay is its
+// page's place host's (pastTheBayLairs.js). A castle is its Bay palace's halls under the capital's id and the
+// undercroft its stair's record under Daggerfall city, both laid whole. An abyss is its pit's world template, renamed.
 import { longitudeLatitudeToMapPixel, REGION_NAMES, getWorldClimateSettings, LOCATION_TYPES, CLIMATES } from '../../src/formats/mapsFile.js';
 import { regionOfTheatre } from '../../src/formats/mapsTables.js';
 import { THEATRE_KEYS } from '../../src/world/worldWide/worldGrid.js';
@@ -15,7 +14,9 @@ import { spawnTemplates, pickTemplate, synthesizeDungeonLocation, spawnsDungeon,
 import { isMainStoryDungeon } from '../../src/world/dungeon/dungeonTextures.js';
 import { CAPITALS, capitalPlaceId, capitalCentre, capitalCentrePixel } from '../../src/world/tamrielCapitals.js';
 import { capitalCastleDungeon, registerCastleBlocks, CASTLE_DUNGEON_TYPE } from '../../src/world/capitalCastles.js';
-import { spawnBayPixel, capitalOfCastleId, isSpawnWorldId, lairCellOfId } from '../../src/net/madeDungeonIds.js';
+import { spawnBayPixel, capitalOfCastleId, isSpawnWorldId, lairCellOfId, UNDERCROFT_ID, isAbyssId } from '../../src/net/madeDungeonIds.js';
+import { abyssPitOfId, onlineAbyssTemplate, cloneDungeon, buildDungeonName } from '../../src/world/oceanHoles.js';
+import { undercroftLocation, ARENA_REGION, ARENA_LOCATION } from '../../src/world/arena/arenaCity.js';
 import { lairAt } from './pastTheBayLairs.js';
 import { worldLanePixel } from '../../src/world/worldWide/worldLanes.js';
 import { inBay } from '../../src/world/tamriel/tamrielFrame.js';
@@ -130,6 +131,31 @@ export function capitalCastleAt(maps, k) {
   };
 }
 
+/**
+ * The arena's undercroft as its stair's page builds it (scenes/world.js arenaDoorTarget): its own record under
+ * Daggerfall city's. The Imperial City's arena shares its room; its blocks, its type and its ids are the undercroft's
+ * own, so its layout and its foes are the same under either city. Null with no city row. @param {any} maps
+ */
+export function undercroftAt(maps) {
+  // BAY-OWN: Daggerfall city is a MAPS.BSA row
+  const city = maps.getLocation(ARENA_REGION, ARENA_LOCATION);
+  return city ? undercroftLocation(city) : null;
+}
+
+/**
+ * The abyss whose map id is `mapId`, as its page borrows it (scenes/oceanHolesAbyss.js tryEnterPit): the world's
+ * template for its pit cloned under the abyss's name. It keeps its template's map table, which its page lays it out
+ * and sizes it by; `abyss` names the id it is renamed to and its pit. Null for no pit or no template.
+ * @param {any} maps @param {number} mapId
+ */
+export function abyssAt(maps, mapId) {
+  const pit = abyssPitOfId(mapId);
+  const rows = { regionCount: maps.regionCount, baseLocationCount: (r) => maps.baseLocationCount(r), location: (r, i) => maps.getLocation(r, i) };
+  const found = pit ? onlineAbyssTemplate(pit[0], pit[1], rows) : null;
+  if (!found) return null;
+  return { ...cloneDungeon(found.template, buildDungeonName(pit[0], pit[1])), abyss: Object.freeze({ id: mapId, pit }) };
+}
+
 /** Whether a dungeon room, an instance's too, is of a dungeon the port made past the Bay. @param {string} key */
 export function pastTheBayRoom(key) {
   const match = /^dungeon:m(\d{1,10})/.exec(String(key ?? ''));
@@ -168,7 +194,8 @@ export function madeDungeonOf(files, mapId) {
   const lair = lairCellOfId(mapId);
   const k = capitalOfCastleId(mapId);
   const location = bay ? baySpawnAt(files.maps, bay[0], bay[1]) : world ? worldSpawnAt(files.maps, world[0], world[1])
-    : lair != null ? lairAt(files, lair) : k != null ? capitalCastleAt(files.maps, k) : null;
+    : lair != null ? lairAt(files, lair) : k != null ? capitalCastleAt(files.maps, k) : mapId === UNDERCROFT_ID ? undercroftAt(files.maps)
+      : isAbyssId(mapId) ? abyssAt(files.maps, mapId) : null;
   if (location && files.blocks) madeBlocks(files);
   return location;
 }

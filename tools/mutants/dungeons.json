@@ -107,8 +107,8 @@
   {
     "name": "DG-ids-castles-unmade",
     "file": "src/net/madeDungeonIds.js",
-    "old": "export const madeDungeonId = (id) => isSpawnBayId(id) || isSpawnWorldId(id) || lairCellOfId(id) != null || capitalOfCastleId(id) != null;",
-    "new": "export const madeDungeonId = (id) => isSpawnBayId(id) || isSpawnWorldId(id) || lairCellOfId(id) != null;",
+    "old": "export const madeDungeonId = (id) => isSpawnBayId(id) || isSpawnWorldId(id) || lairCellOfId(id) != null || capitalOfCastleId(id) != null || id === UNDERCROFT_ID || isAbyssId(id);",
+    "new": "export const madeDungeonId = (id) => isSpawnBayId(id) || isSpawnWorldId(id) || lairCellOfId(id) != null || id === UNDERCROFT_ID || isAbyssId(id);",
     "tests": ["test/server/gameserver_madedungeons.test.js"]
   },
   {
@@ -205,8 +205,8 @@
   {
     "name": "DG-world-ids-unmade",
     "file": "src/net/madeDungeonIds.js",
-    "old": "export const madeDungeonId = (id) => isSpawnBayId(id) || isSpawnWorldId(id) || lairCellOfId(id) != null || capitalOfCastleId(id) != null;",
-    "new": "export const madeDungeonId = (id) => isSpawnBayId(id) || lairCellOfId(id) != null || capitalOfCastleId(id) != null;",
+    "old": "export const madeDungeonId = (id) => isSpawnBayId(id) || isSpawnWorldId(id) || lairCellOfId(id) != null || capitalOfCastleId(id) != null || id === UNDERCROFT_ID || isAbyssId(id);",
+    "new": "export const madeDungeonId = (id) => isSpawnBayId(id) || lairCellOfId(id) != null || capitalOfCastleId(id) != null || id === UNDERCROFT_ID || isAbyssId(id);",
     "tests": ["test/server/gameserver_madedungeons.test.js", "test/server/gameserver_mixedroom.test.js"]
   },
   {
@@ -310,8 +310,8 @@
   {
     "name": "DG-lair-ids-unmade",
     "file": "src/net/madeDungeonIds.js",
-    "old": "isSpawnBayId(id) || isSpawnWorldId(id) || lairCellOfId(id) != null || capitalOfCastleId(id) != null;",
-    "new": "isSpawnBayId(id) || isSpawnWorldId(id) || capitalOfCastleId(id) != null;",
+    "old": "export const madeDungeonId = (id) => isSpawnBayId(id) || isSpawnWorldId(id) || lairCellOfId(id) != null || capitalOfCastleId(id) != null || id === UNDERCROFT_ID || isAbyssId(id);",
+    "new": "export const madeDungeonId = (id) => isSpawnBayId(id) || isSpawnWorldId(id) || capitalOfCastleId(id) != null || id === UNDERCROFT_ID || isAbyssId(id);",
     "tests": ["test/server/gameserver_lairs.test.js", "test/server/gameserver_mixedroom.test.js"]
   },
   {
@@ -364,5 +364,348 @@
     "tests": ["test/server/gameserver_lairs.test.js"],
     "equivalent": true,
     "why": "Both readers of these rows, countryTemplates and lairTemplates, keep only a row with an exterior themselves, so a row without one changes no template, count or pool. The filter is kept because it is the world host's own rule for its rows, and a later reader of them may not filter."
+  },
+  {
+    "name": "DG-undercroft-ids-unmade",
+    "file": "src/net/madeDungeonIds.js",
+    "old": "export const madeDungeonId = (id) => isSpawnBayId(id) || isSpawnWorldId(id) || lairCellOfId(id) != null || capitalOfCastleId(id) != null || id === UNDERCROFT_ID || isAbyssId(id);",
+    "new": "export const madeDungeonId = (id) => isSpawnBayId(id) || isSpawnWorldId(id) || lairCellOfId(id) != null || capitalOfCastleId(id) != null || isAbyssId(id);",
+    "tests": ["test/server/gameserver_undercroft.test.js", "test/server/gameserver_mixedroom.test.js"]
+  },
+  {
+    "name": "DG-undercroft-shrinks",
+    "file": "src/net/madeDungeonIds.js",
+    "old": "export const madeDungeonWhole = (id) => capitalOfCastleId(id) != null || id === UNDERCROFT_ID;",
+    "new": "export const madeDungeonWhole = (id) => capitalOfCastleId(id) != null;",
+    "tests": ["test/server/gameserver_undercroft.test.js"]
+  },
+  {
+    "name": "DG-undercroft-unrouted",
+    "file": "game-server/src/madeDungeons.js",
+    "old": ": mapId === UNDERCROFT_ID ? undercroftAt(files.maps)\n      : isAbyssId(mapId)",
+    "new": ": false ? undercroftAt(files.maps)\n      : isAbyssId(mapId)",
+    "tests": ["test/server/gameserver_undercroft.test.js"]
+  },
+  {
+    "name": "DG-undercroft-another-row",
+    "file": "game-server/src/madeDungeons.js",
+    "old": "  const city = maps.getLocation(ARENA_REGION, ARENA_LOCATION);",
+    "new": "  const city = maps.getLocation(ARENA_REGION, 0);",
+    "tests": ["test/server/gameserver_undercroft.test.js"]
+  },
+  {
+    "name": "DG-undercroft-no-hall",
+    "file": "game-server/src/foes.js",
+    "old": "    this.hall = isArenaUndercroft(location) ? undercroftPopulation(dungeon.blocks) : null;",
+    "new": "    this.hall = null;",
+    "tests": ["test/server/gameserver_undercroft.test.js"]
+  },
+  {
+    "name": "DG-undercroft-random-foes",
+    "file": "game-server/src/foes.js",
+    "old": "    const list = this.hall ? undercroftFoes(this.hall, laid) : laid;",
+    "new": "    const list = laid;",
+    "tests": ["test/server/gameserver_undercroft.test.js"]
+  },
+  {
+    "name": "DG-undercroft-champions",
+    "file": "game-server/src/loot.js",
+    "old": "    if (!isArenaUndercroft(location)) markDungeonChampions(marked, id);",
+    "new": "    markDungeonChampions(marked, id);",
+    "tests": ["test/server/gameserver_undercroft.test.js"]
+  },
+  {
+    "name": "DG-chained-unmarked",
+    "file": "game-server/src/foes.js",
+    "old": "chained: e.arenaChained != null,",
+    "new": "chained: false,",
+    "tests": ["test/server/gameserver_undercroft.test.js"]
+  },
+  {
+    "name": "DG-chained-hunts",
+    "file": "game-server/src/foes.js",
+    "old": "const body = bodies.length && !f.chained ? this._targetOf(f, bodies, nowMs) : null;",
+    "new": "const body = bodies.length ? this._targetOf(f, bodies, nowMs) : null;",
+    "tests": ["test/server/gameserver_undercroft.test.js"]
+  },
+  {
+    "name": "DG-chained-wakes",
+    "file": "game-server/src/foes.js",
+    "old": "    if (seat && !f.chained) {",
+    "new": "    if (seat) {",
+    "tests": ["test/server/gameserver_undercroft.test.js"]
+  },
+  {
+    "name": "DG-chained-falls",
+    "file": "game-server/src/foes.js",
+    "old": "    f.entity.health = left > 0 || !f.chained ? Math.max(0, left) : 1;",
+    "new": "    f.entity.health = Math.max(0, left);",
+    "tests": ["test/server/gameserver_undercroft.test.js"]
+  },
+  {
+    "name": "DG-chained-floor-early",
+    "file": "game-server/src/foes.js",
+    "old": "    f.entity.health = left > 0 || !f.chained ? Math.max(0, left) : 1;",
+    "new": "    f.entity.health = !f.chained ? Math.max(0, left) : Math.max(1, left);",
+    "tests": ["test/server/gameserver_undercroft.test.js"]
+  },
+  {
+    "name": "DG-chained-stands-up",
+    "file": "game-server/src/foes.js",
+    "old": "    if (!f.dead && (f.ai.isHostile === false || f.chained)) r.pc = 1;",
+    "new": "    if (!f.dead && f.ai.isHostile === false) r.pc = 1;",
+    "tests": ["test/server/gameserver_undercroft.test.js"]
+  },
+  {
+    "name": "DG-undercroft-rest-in-hall",
+    "file": "game-server/src/restEncounters.js",
+    "old": "    if (undercroftHallNear(this.room.hall, body)) return \"in the fighters' hall\";\n",
+    "new": "",
+    "tests": ["test/server/gameserver_undercroft.test.js"]
+  },
+  {
+    "name": "DG-healers-unpaid",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    this._healers(L, seat, nowMs);\n",
+    "new": "",
+    "tests": ["test/server/gameserver_undercroft.test.js"]
+  },
+  {
+    "name": "DG-healers-anywhere",
+    "file": "game-server/src/seatVitals.js",
+    "old": "if (!inPitRing(this.room.hall, seat.shadow?.motor?.pos ?? null) || L.harmedAt > L.restAt || !this._calm(seat)) return;",
+    "new": "if (L.harmedAt > L.restAt || !this._calm(seat)) return;",
+    "tests": ["test/server/gameserver_undercroft.test.js"]
+  },
+  {
+    "name": "DG-healers-after-a-blow",
+    "file": "game-server/src/seatVitals.js",
+    "old": "if (!inPitRing(this.room.hall, seat.shadow?.motor?.pos ?? null) || L.harmedAt > L.restAt || !this._calm(seat)) return;",
+    "new": "if (!inPitRing(this.room.hall, seat.shadow?.motor?.pos ?? null) || !this._calm(seat)) return;",
+    "tests": ["test/server/gameserver_undercroft.test.js"]
+  },
+  {
+    "name": "DG-healers-near-a-foe",
+    "file": "game-server/src/seatVitals.js",
+    "old": "if (!inPitRing(this.room.hall, seat.shadow?.motor?.pos ?? null) || L.harmedAt > L.restAt || !this._calm(seat)) return;",
+    "new": "if (!inPitRing(this.room.hall, seat.shadow?.motor?.pos ?? null) || L.harmedAt > L.restAt) return;",
+    "tests": ["test/server/gameserver_undercroft.test.js"]
+  },
+  {
+    "name": "DG-calm-fears-chains",
+    "file": "game-server/src/seatVitals.js",
+    "old": "const near = (f) => !f.dead && !f.chained && f.ai?.isHostile !== false",
+    "new": "const near = (f) => !f.dead && f.ai?.isHostile !== false",
+    "tests": ["test/server/gameserver_undercroft.test.js"]
+  },
+  {
+    "name": "DG-pit-ring-no-slack",
+    "file": "src/world/arena/arenaUndercroft.js",
+    "old": "<= PIT_RING_R + PIT_RING_SLACK_M &&",
+    "new": "<= PIT_RING_R &&",
+    "tests": ["test/server/gameserver_undercroft.test.js"]
+  },
+  {
+    "name": "DG-undercroft-deep-unstood",
+    "file": "src/world/arena/arenaUndercroft.js",
+    "old": "  return [...beasts, ...deepFoesOf(layoutEnemies, hall.deep)];",
+    "new": "  return [...beasts, ...layoutEnemies];",
+    "tests": ["test/server/gameserver_undercroft.test.js"]
+  },
+  {
+    "name": "DG-undercroft-beasts-hostile",
+    "file": "src/world/arena/arenaUndercroft.js",
+    "old": "fixed: true, reaction: 'passive', gender: 'unspecified', spawnDistanceType: 0, loadID: CHAINED_LOAD_ID + i,",
+    "new": "fixed: true, reaction: 'hostile', gender: 'unspecified', spawnDistanceType: 0, loadID: CHAINED_LOAD_ID + i,",
+    "tests": ["test/server/gameserver_undercroft.test.js"]
+  },
+  {
+    "name": "DG-abyss-relay-whole-only",
+    "file": "server/src/gsDungeons.js",
+    "old": "  if (madeDungeonBorrowed(Number(match[1]))) return !match[3];",
+    "new": "  if (madeDungeonBorrowed(Number(match[1]))) return !match[2] && !match[3];",
+    "tests": ["test/server/gameserver_abyss.test.js", "test/server/gameserver_mixedroom.test.js"]
+  },
+  {
+    "name": "DG-abyss-relay-blocks",
+    "file": "server/src/gsDungeons.js",
+    "old": "  if (madeDungeonBorrowed(Number(match[1]))) return !match[3];",
+    "new": "  if (madeDungeonBorrowed(Number(match[1]))) return true;",
+    "tests": ["test/server/gameserver_abyss.test.js"]
+  },
+  {
+    "name": "DG-abyss-id-world-lane-end",
+    "file": "src/net/madeDungeonIds.js",
+    "old": "step >= ABYSS_WORLD_STEPS[0] && step < ABYSS_WORLD_STEPS[1]);",
+    "new": "step >= ABYSS_WORLD_STEPS[0] && step <= ABYSS_WORLD_STEPS[1]);",
+    "tests": ["test/server/gameserver_abyss.test.js"]
+  },
+  {
+    "name": "DG-abyss-id-bay-pixels",
+    "file": "src/net/madeDungeonIds.js",
+    "old": "(step === ABYSS_BAY_LANE && low < BAY_PIXEL_IDS)",
+    "new": "(step === ABYSS_BAY_LANE)",
+    "tests": ["test/server/gameserver_abyss.test.js"]
+  },
+  {
+    "name": "DG-abyss-unbuilt",
+    "file": "game-server/src/madeDungeons.js",
+    "old": ": isAbyssId(mapId) ? abyssAt(files.maps, mapId) : null;",
+    "new": ": null;",
+    "tests": ["test/server/gameserver_abyss.test.js"]
+  },
+  {
+    "name": "DG-abyss-template-name",
+    "file": "game-server/src/madeDungeons.js",
+    "old": "cloneDungeon(found.template, buildDungeonName(pit[0], pit[1]))",
+    "new": "cloneDungeon(found.template, found.template.name)",
+    "tests": ["test/server/gameserver_abyss.test.js"]
+  },
+  {
+    "name": "DG-abyss-key-template-id",
+    "file": "game-server/src/levels.js",
+    "old": "mapId: location.abyss?.id ?? location.mapTableData.mapId,",
+    "new": "mapId: location.mapTableData.mapId,",
+    "tests": ["test/server/gameserver_abyss.test.js"]
+  },
+  {
+    "name": "DG-abyss-dry",
+    "file": "game-server/src/levels.js",
+    "old": "  if (location.abyss) built = drownAbyss(built, dungeon, top);",
+    "new": "  if (location.abyss) built = { ...built, mapTableData: { ...built.mapTableData, mapId: built.abyss.id } };",
+    "tests": ["test/server/gameserver_abyss.test.js"]
+  },
+  {
+    "name": "DG-abyss-flood-unmeasured",
+    "file": "game-server/src/levels.js",
+    "old": "      measure(model, matrix);\n",
+    "new": "",
+    "tests": ["test/server/gameserver_abyss.test.js"]
+  },
+  {
+    "name": "DG-abyss-laid-water-lost",
+    "file": "game-server/src/levels.js",
+    "old": "    b.laidWaterLevel = b.layout.waterLevel;\n",
+    "new": "",
+    "tests": ["test/server/gameserver_abyss.test.js"]
+  },
+  {
+    "name": "DG-abyss-foes-flooded",
+    "file": "game-server/src/foes.js",
+    "old": "waterLevel: b.laidWaterLevel ?? b.layout.waterLevel,",
+    "new": "waterLevel: b.layout.waterLevel,",
+    "tests": ["test/server/gameserver_abyss.test.js"]
+  },
+  {
+    "name": "DG-abyss-foes-undrowned",
+    "file": "game-server/src/foes.js",
+    "old": "    if (this.level.abyss) drownFoes(list, this.level.abyss.pit);\n",
+    "new": "",
+    "tests": ["test/server/gameserver_abyss.test.js"]
+  },
+  {
+    "name": "DG-abyss-destroyed-alive",
+    "file": "game-server/src/foes.js",
+    "old": "    for (const f of built) if (f.src.abyssGone) Object.assign(f, { dead: true, killedMs: -Infinity, killedBy: null }).entity.health = 0;\n",
+    "new": "",
+    "tests": ["test/server/gameserver_abyss.test.js"]
+  },
+  {
+    "name": "DG-abyss-destroyed-rises",
+    "file": "game-server/src/foes.js",
+    "old": "Object.assign(f, { dead: true, killedMs: -Infinity, killedBy: null })",
+    "new": "Object.assign(f, { dead: true, killedMs: 0, killedBy: null })",
+    "tests": ["test/server/gameserver_abyss.test.js"]
+  },
+  {
+    "name": "DG-abyss-destroyed-kept",
+    "file": "game-server/src/roomKeep.js",
+    "old": ".filter((f) => f.dead && !f.src?.abyssGone)",
+    "new": ".filter((f) => f.dead)",
+    "tests": ["test/server/gameserver_abyss.test.js"]
+  },
+  {
+    "name": "DG-abyss-no-quota",
+    "file": "game-server/src/abyssFoes.js",
+    "old": "  ensureAbyssAquaticQuota(() => ordered, x, y, roster, retype);\n",
+    "new": "",
+    "tests": ["test/server/gameserver_abyss.test.js"]
+  },
+  {
+    "name": "DG-abyss-quota-pool-order",
+    "file": "game-server/src/abyssFoes.js",
+    "old": "  const ordered = enemyHierarchyOrder(views, views.length);",
+    "new": "  const ordered = views;",
+    "tests": ["test/server/gameserver_abyss.test.js"]
+  },
+  {
+    "name": "DG-abyss-unbuilt-kinds-drowned",
+    "file": "game-server/src/abyssFoes.js",
+    "old": "  const views = records.filter((e) => standsAs(e.mobileType)).map(viewOf);",
+    "new": "  const views = records.map(viewOf);",
+    "tests": ["test/server/gameserver_abyss.test.js"]
+  },
+  {
+    "name": "DG-abyss-spawn-flame-stands",
+    "file": "game-server/src/abyssFoes.js",
+    "old": "  return to === ABYSS_DESTROY ? null : to ? to.type : type;",
+    "new": "  return to === ABYSS_DESTROY ? type : to ? to.type : type;",
+    "tests": ["test/server/gameserver_abyss.test.js"]
+  },
+  {
+    "name": "DG-abyss-rest-undrowned",
+    "file": "game-server/src/restEncounters.js",
+    "old": "    return abyss ? drownedSpawn(t, abyss.pit, ++this.abyssSpawns) : t;",
+    "new": "    return t;",
+    "tests": ["test/server/gameserver_abyss.test.js"]
+  },
+  {
+    "name": "DG-abyss-fires-kept",
+    "file": "game-server/src/restEncounters.js",
+    "old": "    if (this.room.level.abyss) this.fires = abyssFires(dungeon.blocks, this.fires, plan.fires.length);\n",
+    "new": "",
+    "tests": ["test/server/gameserver_abyss.test.js"]
+  },
+  {
+    "name": "DG-abyss-placed-fires-kept",
+    "file": "game-server/src/abyssFoes.js",
+    "old": "(placed > 0 && isDungeonLightFixture(archive, record)) || ",
+    "new": "",
+    "tests": ["test/server/gameserver_abyss.test.js"]
+  },
+  {
+    "name": "DG-abyss-loot-plain",
+    "file": "game-server/src/loot.js",
+    "old": "inAbyss(!!this.foes.level?.abyss, () =>",
+    "new": "inAbyss(false, () =>",
+    "tests": ["test/server/gameserver_abyss.test.js"]
+  },
+  {
+    "name": "DG-abyss-loot-everywhere",
+    "file": "game-server/src/loot.js",
+    "old": "inAbyss(!!this.foes.level?.abyss, () =>",
+    "new": "inAbyss(true, () =>",
+    "tests": ["test/server/gameserver_abyss.test.js"]
+  },
+  {
+    "name": "DG-abyss-loot-rolling-stuck",
+    "file": "game-server/src/abyssLoot.js",
+    "old": "    rolling = was;",
+    "new": "    rolling = true;",
+    "tests": ["test/server/gameserver_abyss.test.js"]
+  },
+  {
+    "name": "DG-abyss-pile-roller-lost",
+    "file": "src/scenes/roomBaseRoll.js",
+    "old": ", roller: roomRoller(terms.lv, gender) };",
+    "new": " };",
+    "tests": ["test/server/gameserver_abyss.test.js"]
+  },
+  {
+    "name": "DG-abyss-pile-roller-unraised",
+    "file": "src/systems/loot/loot.js",
+    "old": "luck, where, quarters, roller });",
+    "new": "luck, where, quarters });",
+    "tests": ["test/server/gameserver_abyss.test.js"]
   }
 ]

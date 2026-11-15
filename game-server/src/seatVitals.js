@@ -13,6 +13,7 @@ import { GS_DOOR_STEP } from '../../src/net/gsWire.js';
 import { healthRecoveryRate, fatigueRecoveryRate } from '../../src/systems/rest/rest.js';
 import { REST_WAIT_PER_HOUR } from '../../src/systems/rest/restSession.js';
 import { RESTING_DISTANCE } from '../../src/systems/encounters.js';
+import { inPitRing } from '../../src/world/arena/arenaUndercroft.js';
 import { respawnHealth } from '../../src/systems/deathRespawn.js';
 import { isHealHealth, isRegenerate, isHealFatigue, isShieldEffect, rollDuration } from '../../src/systems/effects.js';
 import { isHealSpellPoints } from '../../src/systems/effects.js';
@@ -571,6 +572,7 @@ export class RoomVitals {
     const magic = this.room.spells?.magic;
     magic?.of(seat, nowMs);
     for (const key of magic ? (vit.p ?? []) : []) magic.drank(seat, key, nowMs);
+    this._healers(L, seat, nowMs);
     this._claims(L, seat, vit.g, nowMs);
     this._pools(L, seat, vit, nowMs);
     const restFrom = L.restAt;
@@ -715,11 +717,23 @@ export class RoomVitals {
     this._poolCredit(L.f, roundGift(book.round.f, L.f.v, L.f.max, rounds * ROUND_S), nowMs);
   }
 
-  /** Whether no hostile foe stands within RESTING_DISTANCE of the seat. */
+  /**
+   * A practice bout in the arena's undercroft is its page's, fought in the training pit's ring, and its healers make
+   * the fighter whole there. So a seat in the ring with no foe of the server's near and no blow of the server's since
+   * its last report is credited whole: health, magicka and fatigue.
+   */
+  _healers(L, seat, nowMs) {
+    if (!inPitRing(this.room.hall, seat.shadow?.motor?.pos ?? null) || L.harmedAt > L.restAt || !this._calm(seat)) return;
+    this._credit(L, L.max, nowMs);
+    this._poolCredit(L.m, L.m.max, nowMs);
+    this._poolCredit(L.f, L.f.max, nowMs);
+  }
+
+  /** Whether no hostile foe stands within RESTING_DISTANCE of the seat. A chained beast hunts nobody. */
   _calm(seat) {
     const p = seat.shadow?.motor?.pos;
     if (!p) return false;
-    const near = (f) => !f.dead && f.ai?.isHostile !== false && Math.hypot(f.ai.feet[0] - p[0], f.ai.feet[1] - p[1], f.ai.feet[2] - p[2]) < RESTING_DISTANCE;
+    const near = (f) => !f.dead && !f.chained && f.ai?.isHostile !== false && Math.hypot(f.ai.feet[0] - p[0], f.ai.feet[1] - p[1], f.ai.feet[2] - p[2]) < RESTING_DISTANCE;
     if (this.room.foes.some(near)) return false;
     for (const f of this.room.rest?.values?.() ?? []) if (near(f)) return false;
     return true;

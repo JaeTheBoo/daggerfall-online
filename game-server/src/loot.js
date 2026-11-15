@@ -29,6 +29,7 @@ import { isPotion } from '../../src/systems/item/itemKinds.js';
 import { foeFighters } from '../../src/systems/party/partyScale.js';
 import { markDungeonChampions } from '../../src/systems/champions.js';
 import { pickDungeonElites } from '../../src/systems/eliteFoes.js';
+import { isArenaUndercroft } from '../../src/world/arena/arenaCity.js';
 import { withRollerLevel } from '../../src/systems/loot/lootLevelGate.js';
 import { grantUid } from '../../src/systems/loot/grantUid.js';
 import { lifeAddsOf } from '../../src/systems/loot/lifeAdds.js';
@@ -40,6 +41,7 @@ import { LOOT_LIST_MAX } from '../../src/systems/loot/loot.js';
 import { REALM_CHARACTER_RE } from '../../src/net/identityToken.js';
 import { pieceWealth } from '../../server-account/src/judge.js';
 import { asOnlinePage, lootReady } from './lootRolls.js';
+import { inAbyss } from './abyssLoot.js';
 import { stockSheet } from './character.js';
 import { isRealRound } from './shots.js';
 import { castsOnUse } from './itemSpells.js';
@@ -177,7 +179,8 @@ export class RoomLoot {
     const { location } = this.foes.level;
     const marked = records.map((record) => ({ ...record }));
     const id = this.foes.place.locationId;
-    markDungeonChampions(marked, id);
+    // no champion among the arena's undercroft's foes, as its page marks none there
+    if (!isArenaUndercroft(location)) markDungeonChampions(marked, id);
     pickDungeonElites(marked, id, { elite: location.elite === true, count: null, classLevel: Infinity });
     records.forEach((record, i) => {
       const { champion, eliteFoe, eliteSeed } = marked[i];
@@ -314,7 +317,8 @@ export class RoomLoot {
       const src = mark ? { ...foe.src, champion: mark.champion ?? undefined, eliteFoe: mark.elite } : foe.src;
       holder = { foe: { entity: foe.entity, mobileType: foe.t, src, eliteFoe: !!mark?.elite } };
     }
-    box.base = asOnlinePage(() => rollContainerBase(/** @type {any} */ (this.place), holder, name, box.terms));
+    // an Ocean Hole's abyss's lists take its upgrade, as its page's do
+    box.base = asOnlinePage(() => inAbyss(!!this.foes.level?.abyss, () => rollContainerBase(/** @type {any} */ (this.place), holder, name, box.terms)));
     this.rolled++;
     // a bare body's list is rolled as any other's, and every place of it is gone
     if (box.bare) box.base.items.forEach((_, p) => box.state.taken.add(p));
