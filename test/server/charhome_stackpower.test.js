@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { standHome } from '../homeHarness.mjs';
 import { brewItems } from '../../src/systems/alchemyItems.js';
 import { splitStack, addItem, ARROW_TEMPLATE } from '../../src/systems/inventory.js';
-import { stackKeyOf, stacks } from '../../src/net/realm/pieceBook.js';
+import { stackKeyOf, stacks, packSettled } from '../../src/net/realm/pieceBook.js';
 import { setPackHome, packPut } from '../../src/systems/packWatch.js';
 
 /** `n` Potions of Healing as a brew mints them, Potent at `potent`. */
@@ -135,6 +135,19 @@ test('stack power, a put-down under claims on: plain potions put down for others
   Object.assign(p, { stackCount: 2, potent: 25 });
   assert.deepEqual(shares(await H.checkpoint(page)), [2, 3, 0]);
   assert.equal(flag(H, 'item-stack-power'), 1);
+});
+
+test('stack power, room the home gave: a Potent grant not yet in the save stands beside plain ones drunk, and room is no more than it gave (mutants: the room a power\'s)', () => {
+  const saveOf = (items) => ({ items, wagonItems: [] });
+  const mint = () => 'f'.repeat(16);
+  // three plain drunk and three Potent granted, the grant not yet laid in the save the home holds
+  const page = saveOf([potion(2), potion(3, 25)]);
+  const s = packSettled(page, saveOf([potion(5)]), { sk: { [KEY]: 3 } }, { on: true, mint });
+  assert.deepEqual([s.said, shares(page)], [{}, [2, 3, 0]]);
+  // four Potent on room for three: the one past it is plain again
+  const over = saveOf([potion(1), potion(4, 25)]);
+  const t = packSettled(over, saveOf([potion(5)]), { sk: { [KEY]: 3 } }, { on: true, mint });
+  assert.deepEqual([t.said, shares(over)], [{ 'stack-power': 1 }, [2, 3, 0]]);
 });
 
 test('stack power, watched under claims log: the page\'s copy is kept and the finding counted', async () => {
