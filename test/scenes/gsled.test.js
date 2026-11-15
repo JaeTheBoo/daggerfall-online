@@ -133,7 +133,7 @@ test('gs led: a foe of the page’s own is the server’s to hold where its kind
   assert.deepEqual([ledEligible({ ...plain(), entity: { champion: 'stalwart' } }), ledMarks({ ...plain(), entity: { champion: 'stalwart' } })], [true, { cp: 1 }]);
   assert.deepEqual(ledMarks(plain()), {});
   // a kind whose terms no ask names yet stays the page's own
-  for (const mark of [{ team: 'Undead' }, { revenant: { id: 1 } }, { zoneGiant: 0 }, { wildGiant: true }, { raidLeader: true }, { eliteFoe: true, revenant: {}, raidLeader: {} }, { bout: {} }, { eliteFoe: true, bout: {}, staffBoss: {} }, { staffBoss: true }, { villainHunter: true }, { bossTraits: ['warded'] }])
+  for (const mark of [{ team: 'Undead' }, { revenant: { id: 1 } }, { zoneGiant: 0 }, { wildGiant: true }, { raidLeader: true }, { eliteFoe: true, revenant: {}, raidLeader: {} }, { bout: {} }, { eliteFoe: true, bout: {}, staffBoss: {} }, { staffBoss: true }, { villainHunter: true }, { champion: 'stalwart', bossTraits: ['warded'] }])
     assert.equal(ledEligible({ ...plain(), entity: mark }), false, JSON.stringify(mark));
   // a raid's leader, the season's Colossus and a hunter's mark are elites the ask names as leaders
   const crowned = (more = {}, foe = {}) => ({ ...plain(), ...foe, entity: { eliteFoe: true, bossTraits: ['warded', 'frostproof'], raidLeader: { name: 'the leader' }, ...more } });
@@ -144,6 +144,10 @@ test('gs led: a foe of the page’s own is the server’s to hold where its kind
   const boss = (maxHealth) => ({ ...plain(), entity: { eliteFoe: true, staffBoss: { size: 2 }, maxHealth } });
   assert.deepEqual([ledEligible(boss(900)), ledMarks(boss(900)), ledMarks(boss(40_000))], [true, { sb: 1 }, { sb: 1 }]);
   assert.equal(ledEligible({ ...plain(), entity: { bossTraits: [] } }), true);
+  // a foe that is no elite but carries boss traits - a hold's captain where no elite stands - is held with them,
+  // and a mini boss names the traits its elite stand drew
+  assert.deepEqual([ledEligible({ ...plain(), entity: { bossTraits: ['warded', 'frostproof'] } }), ledMarks({ ...plain(), entity: { bossTraits: ['warded', 'frostproof'] } })], [true, { bt: 5 }]);
+  assert.deepEqual(ledMarks({ ...plain(), entity: { eliteFoe: true, staffBoss: { size: 2 }, bossTraits: ['warded'] } }), { sb: 1, bt: 1 });
   assert.equal(ledEligible(null), false);
   // an encounter's ask and a watchman's never share a number, and both fit the wire
   assert.equal(LED_NUMBERS, (GS_STAND_NUMBER_MAX - 1) / 2);

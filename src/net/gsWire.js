@@ -304,6 +304,11 @@ export function readGsStand(/** @type {any} */ frame) {
   // page built it as a foe of the wilds, which the server reads only where it holds no map of the ground.
   // `cy` 1: an ask for a body the character carries from the room it left, which stands nothing new.
   if ([frame.z, frame.q, frame.wl, frame.cy].some((v) => v != null && v !== 1)) return null;
+  // `bt` without `z`: the traits a foe that is no elite stood with (a hold's captain, a mini boss), never beside a
+  // champion's trait. They are read here, and the rest of the frame is read as a plain foe's.
+  const plainTraits = frame.z !== 1 && frame.bt != null ? frame.bt : null;
+  if (plainTraits != null && !(count(plainTraits) && plainTraits <= GS_STAND_MARK_MAX && frame.cp == null)) return null;
+  if (plainTraits != null) frame = { ...frame, bt: undefined };
   if ([frame.cp, frame.bt].some((v) => v != null && !(count(v) && v <= GS_STAND_MARK_MAX))) return null;
   if (frame.z === 1 ? frame.cp != null : frame.bt != null) return null;
   // `rl` 1 a raid's leader and 2 the season's Colossus, an elite's alone; `hm` 1 a hunter's mark, a leader whose
@@ -317,6 +322,7 @@ export function readGsStand(/** @type {any} */ frame) {
   if (revenant === null) return null;
   const special = { ...(frame.rl != null ? { leader: frame.rl } : {}), ...(frame.hm === 1 ? { ownDrop: true } : {}), ...(frame.sb === 1 ? { boss: { hp: frame.hp } } : {}) };
   const marks = { ...(frame.z === 1 ? { elite: true, traits: frame.bt ?? 0 } : frame.cp != null ? { champion: frame.cp } : {}), ...special };
+  if (plainTraits > 0) Object.assign(marks, { traits: plainTraits });
   // `ek` the world event the foe is of, by the key its page holds it under, and `er` 1 where its page calls it the
   // event's chief. The server tells the event's ledger each such foe it kills (net/eventKillLaw.js).
   if (frame.ek != null && !eventTagOk(frame.ek)) return null;

@@ -63,9 +63,10 @@ export const allyLevelOf = (/** @type {number|null|undefined} */ named, /** @typ
 /**
  * Puts the marks of a foe of the street or a building on the foe the game server built for its page's ask, as that
  * page's own build wears them (scenes/exteriorFoes.js spawnFoe): `e.eliteFoe` an elite with the traits its page drew
- * (`e.traits`, a mask), else `e.champion` a champion's trait; `e.scaling` the wilderness's, null on a location's
- * ground. `e.leader` 1 crowns a raid's leader and 2 the season's Colossus, on an elite alone; `e.boss` is a staff
- * event's mini boss, never under its kind's own health; `e.revenant` a revenant's terms. No loot is laid on here.
+ * (`e.traits`, a mask, which a foe that is no elite may carry too, at an elite's most), else `e.champion` a
+ * champion's trait; `e.scaling` the wilderness's, null on a location's ground. `e.leader` 1 crowns a raid's leader
+ * and 2 the season's Colossus, on an elite alone; `e.boss` is a staff event's mini boss, never under its kind's own
+ * health; `e.revenant` a revenant's terms. No loot is laid on here.
  * @param {any} entity @param {{ eliteFoe?: boolean, traits?: number, champion?: number|null, scaling?: any, leader?: number, boss?: { hp: number }|null, revenant?: any }} e
  */
 export function wearStreetMarks(entity, e) {
@@ -74,7 +75,7 @@ export function wearStreetMarks(entity, e) {
   const leader = elite && (e.leader === 1 || e.leader === 2) ? e.leader : 0;
   if (leader === 2) promoteColossus(entity, { loot: false });
   else if (leader) promoteRaidLeader(entity, { loot: false });
-  if (elite) giveBossTraits(entity, bossTraitsOfMask(e.traits ?? 0, bossTraitsMost(leader > 0, leader === 2)));
+  if (elite || e?.traits > 0) giveBossTraits(entity, bossTraitsOfMask(e.traits ?? 0, bossTraitsMost(leader > 0, leader === 2)));
   // the wilds' scaling stands between an elite's mark and a champion's, as the street's build has it
   applyProgressionScaling(entity, e?.scaling ?? null);
   if (!elite) applyChampion(entity, e?.champion);

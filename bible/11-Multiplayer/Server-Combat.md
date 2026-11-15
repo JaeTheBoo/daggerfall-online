@@ -1523,19 +1523,23 @@ of the seat's body, and within `REACHED_WIDTH_M` of the first one struck. A spel
 The cast is paid for then, once. In a dungeon the server flies the missile itself, at a held loose stand too.
 
 **Which foes.** `ledKind`: an encounter's own foe, a quest's foe or a watchman, plain or standing as an elite or a
-champion. A raid's leader, the season's Colossus, a hunter's mark and a staff event's mini boss are held too:
-each is an elite underneath. So is an ally: a summon, a raid's refugee, a road fight's ally and a town's defender
-(An ally). A revenant stood from its record on the street or in a building is held (A revenant). A giant of the
-zone, a bout's fighter, a villain's hunter and a companion are each the page's own, as they always were: no ask
-names their terms. So is a dungeon's own ally, and a dungeon's stand at a level its page named (`src.level`),
-since the server builds at its asker's level.
+champion, and a plain foe with boss traits, such as a hold's captain where no elite stands. A raid's leader, the
+season's Colossus, a hunter's mark and a staff event's mini boss are held too: each is an elite underneath. So is an
+ally: a summon, a raid's refugee, a road fight's ally and a town's defender (An ally). A revenant stood from its
+record on the street or in a building is held (A revenant).
+
+**Which foes stay the page's.** A giant of the zone, a bout's fighter, a villain's hunter and a companion are each
+the page's own, as they always were: no ask names their terms. So is a dungeon's own ally, and a dungeon's stand at
+a level its page named (`src.level`), since the server builds at its asker's level.
 
 **The marks.** An ask names what its foe stands as (`ledMarks`, `gsWire.js` `readGsStand`): `z` an elite with `bt`
-the mask of the traits its page drew, or `cp` a champion's trait, and `q` a quest's foe. The server wears them by
-the street's own rule (`src/systems/dungeon/foeMarks.js` `wearStreetMarks`), so its copy has an elite's or a
-champion's health, blows and traits. It rolls the body's list by them (`loot.js` `_base`), as it does a dungeon's
-marked foe. A quest's foe's body is its asker's alone (`only`). `al` names an ally, which carries no other mark
-but `q` and `lv`, its level (An ally). The marks are the page's word.
+the mask of the traits its page drew, or `cp` a champion's trait, and `q` a quest's foe. `bt` without `z` names the
+traits of a foe that is no elite, a mini boss's among them, at an elite's most, and never beside `cp`. Traits harden
+a foe and pay nothing, so no grant is asked for them (`standMark`). The server wears the marks by the street's own
+rule (`src/systems/dungeon/foeMarks.js` `wearStreetMarks`), so its copy has an elite's or a champion's health, blows
+and traits. It rolls the body's list by them (`loot.js` `_base`), as it does a dungeon's marked foe. A quest's foe's
+body is its asker's alone (`only`). `al` names an ally, which carries no other mark but `q` and `lv`, its level (An
+ally). The marks are the page's word.
 
 **An ally.** A foe on its player's side (`src/scenes/gsAllies.js` `isAlly`, `allyKind`) is asked for with `al`
 (`allyMarks`). The server builds it with no elite's or champion's mark and no scaling
@@ -2184,10 +2188,12 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   a charge on foot, far off and twice. `test/scenes/gsfoecasts.test.js` - what the page sends of a blow or a spell
   between foes. `test/tooling/playtour_strict.test.js` plays each under `refuse`: a roster's crew hand, an unlisted
   companion under both modes, a held shaman's Fire Storm, a turned spell and a rider's charge.
-- `test/server/gameserver_seatpowers.test.js` - Earthshaker and Open Hand on a blow the server rolled, their reach,
-  and the thorns on a foe's blow it counted. `test/systems/servedpowers.test.js` - the page pays no thorns on a blow
-  the server rolled, and its strike's follow-ups are the server's function. `test/tooling/playtour_powers.test.js`
-  plays a quake and thorns under `refuse`.
+- `test/server/gameserver_seatpowers.test.js` - Earthshaker, Open Hand and Ruhn's Cleave on a blow the server
+  rolled, their reach, and the thorns and Spite on a foe's blow it counted. `test/systems/servedpowers.test.js` - the
+  page pays no thorns or Spite on a blow the server rolled, and its strike's follow-ups are the server's function.
+  `test/tooling/playtour_powers.test.js` plays a quake, thorns, the Cleave and Spite under `refuse`.
+- `test/server/gameserver_plaintraits.test.js` - a plain foe and a mini boss stood with the traits their ask names.
+  `test/tooling/playtour_unheld.test.js` plays each foe the server holds now that it once left to its page.
 - `test/server/gameserver_tongue.test.js` - the Comprehend Languages the tongue reads: a judged cast, a gift, a worn
   item, a saved entry held to what the record casts on itself, and a curse held to its own table.
 - `test/server/gameserver_savedward.test.js` - a saved Spell Reflection or Comprehend Languages held to the record's
@@ -2544,7 +2550,7 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   set off: the Warden's Nova, a martial path's rider, a revenant's art, and a loot follow-up or Ruhn's Cleave off a
   blow the page resolved. Each is told, and refused under `refuse`. So is a blow or a spell by a foe the
   server does not hold on one it holds: an ally that is also an elite or a champion, a dungeon's own ally, a
-  revenant that took its name as it stood, a foe of a side a spawner set, a foe with boss traits that is no elite.
+  revenant that took its name as it stood, a foe of a side a spawner set, a champion with boss traits.
 - **What a blow the server rolled does not carry.** A set's strike state (Constrict's coils, Bound in Silk's
   strands, the Discipline's return) and a technique's rider on a blow that landed (`martialLanded`). The page keeps
   them for its own blows alone.

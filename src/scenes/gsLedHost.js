@@ -41,8 +41,8 @@ export const LED_ASK_LOST_MS = 5_000;
  * Whether a foe is of a kind the server holds: an encounter's own, a quest's foe or a watchman, plain or standing
  * as an elite or a champion, and a raid's leader, the season's Colossus, a hunter's mark or a staff event's mini
  * boss. The server builds a held foe from its kind and the marks its ask names (`ledMarks`), so one whose sheet a
- * master, a feud, a bout or a zone has changed stays the page's own until the server is told those terms. Boss
- * traits are an elite's own: on any other foe they are a mark the ask cannot name.
+ * master, a feud, a bout or a zone has changed stays the page's own until the server is told those terms. A foe
+ * with boss traits is held, elite or not, but a champion with them: an ask names a champion's trait or the traits.
  */
 export function ledKind(f) {
   if (isAlly(f)) return allyKind(f);
@@ -58,7 +58,7 @@ export function ledKind(f) {
   if ((e.raidLeader || e.staffBoss) && e.eliteFoe !== true) return false;
   // a dungeon's stand at a level its page named (a lair's band, a diver): the server builds at its asker's level
   if (f.src?.level != null) return false;
-  return e.eliteFoe === true || !(Array.isArray(e.bossTraits) && e.bossTraits.length > 0);
+  return e.eliteFoe === true || e.champion == null || !(Array.isArray(e.bossTraits) && e.bossTraits.length > 0);
 }
 /** Whether a foe that carries a revenant's name is one the server holds: stood as that revenant, outside a dungeon. */
 const heldRevenantKind = (f) => stoodRevenant(f.entity) && f.src == null;
@@ -76,13 +76,14 @@ export const ledEligible = (f) => !!f && !isPuppet(f) && !f.dead && ledKind(f);
 const isPuppet = (f) => !!f.puppet || f._ownFrom != null;
 /** The marks an ask names for a foe (net/gsWire.js readGsStand): an elite and its traits, or a champion's trait,
  *  and whether it is a quest's. A staff event's mini boss is `sb`; a raid's leader is an elite with `rl`, 2 for
- *  the season's Colossus, and `hm` where it is a hunter's mark. */
+ *  the season's Colossus, and `hm` where it is a hunter's mark. A mini boss's traits and a plain foe's are `bt`. */
 export function ledMarks(f) {
   if (isAlly(f)) return allyMarks(f);
   const e = f.entity;
   const cp = e.eliteFoe || e.champion == null ? -1 : championIndex(e.champion);
   const leader = e.raidLeader ? { rl: e.colossus ? 2 : 1, ...(f.huntMark != null ? { hm: 1 } : {}) } : {};
-  const kind = e.staffBoss ? { sb: 1 } : e.eliteFoe ? { z: 1, bt: bossTraitMask(e.bossTraits), ...leader } : cp >= 0 ? { cp } : {};
+  const traits = bossTraitMask(e.bossTraits) > 0 ? { bt: bossTraitMask(e.bossTraits) } : {};
+  const kind = e.staffBoss ? { sb: 1, ...traits } : e.eliteFoe ? { z: 1, bt: bossTraitMask(e.bossTraits), ...leader } : cp >= 0 ? { cp } : traits;
   return { ...kind, ...(f.isQuestFoe || f._questMarker || f.questBehaviour != null ? { q: 1 } : {}) };
 }
 /** What an ask says beside a foe's marks, read as it is sent and never compared after: the health a mini boss
