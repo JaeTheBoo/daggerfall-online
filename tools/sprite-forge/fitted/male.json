@@ -22122,7 +22122,11 @@
   ]
  },
  "thrust": {
-  "88277e6e9dec": [],
+  "88277e6e9dec": [
+   "dagger_steel",
+   "sheath_dagger_daedric_l",
+   "staff_mithril"
+  ],
   "f78fd1d6d011": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22212,7 +22216,6 @@
    "dagger_mithril",
    "dagger_orcish",
    "dagger_silver",
-   "dagger_steel",
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
@@ -22443,7 +22446,6 @@
    "sheath_crossbow_silver",
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
-   "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
@@ -22476,7 +22478,6 @@
    "staff_ebony",
    "staff_elven",
    "staff_iron",
-   "staff_mithril",
    "staff_orcish",
    "staff_silver",
    "staff_steel",
@@ -22540,7 +22541,10 @@
   ]
  },
  "twinguard": {
-  "6af05c73da28": [],
+  "6af05c73da28": [
+   "dagger_steel",
+   "sheath_dagger_daedric_l"
+  ],
   "fe591c07ea2a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22628,7 +22632,6 @@
    "dagger_orcish_l",
    "dagger_silver",
    "dagger_silver_l",
-   "dagger_steel",
    "dagger_steel_l",
    "day_gown",
    "day_gown_drape",
@@ -22852,7 +22855,6 @@
    "scabbard_sword",
    "scabbard_sword_l",
    "sheath_dagger_adamantium_l",
-   "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
@@ -22938,7 +22940,10 @@
   ]
  },
  "twinmarch": {
-  "45ef831691d3": [],
+  "45ef831691d3": [
+   "dagger_steel",
+   "sheath_dagger_daedric_l"
+  ],
   "cc2846b302b9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -23026,7 +23031,6 @@
    "dagger_orcish_l",
    "dagger_silver",
    "dagger_silver_l",
-   "dagger_steel",
    "dagger_steel_l",
    "day_gown",
    "day_gown_drape",
@@ -23250,7 +23254,6 @@
    "scabbard_sword",
    "scabbard_sword_l",
    "sheath_dagger_adamantium_l",
-   "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
