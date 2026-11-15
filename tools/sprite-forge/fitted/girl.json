@@ -66,14 +66,15 @@
    "long_skirt",
    "long_skirt_drape",
    "peasant_blouse",
-   "prop_snake_basket",
    "shirt_long_round",
    "shirt_short_round",
    "shoes",
    "tall_boots",
    "vest"
   ],
-  "f7f758153b4d": []
+  "f7f758153b4d": [
+   "prop_snake_basket"
+  ]
  },
  "dance": {
   "23d19b81e568": [
