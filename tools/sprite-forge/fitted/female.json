@@ -25542,6 +25542,7 @@
   "6474815df1d7": [
    "face_hooded_khajiit",
    "hair_braid",
+   "staff_dwarven",
    "strapless_dress_plated"
   ],
   "eb540caaaabf": [
@@ -25810,7 +25811,6 @@
    "staff",
    "staff_adamantium",
    "staff_daedric",
-   "staff_dwarven",
    "staff_ebony",
    "staff_elven",
    "staff_iron",
@@ -26200,7 +26200,6 @@
    "staff",
    "staff_adamantium",
    "staff_daedric",
-   "staff_dwarven",
    "staff_ebony",
    "staff_elven",
    "staff_iron",
@@ -26220,7 +26219,6 @@
    "sword_ebony",
    "sword_elven",
    "sword_iron",
-   "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
@@ -26269,7 +26267,9 @@
   "cc97d6d9a937": [
    "face_hooded_khajiit",
    "hair_braid",
-   "strapless_dress_plated"
+   "staff_dwarven",
+   "strapless_dress_plated",
+   "sword_mithril"
   ]
  },
  "warcry_bow": {
@@ -26887,7 +26887,6 @@
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
-   "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
    "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
@@ -27032,6 +27031,7 @@
   "f8e80bbf79ef": [
    "face_hooded_khajiit",
    "hair_braid",
+   "sheath_crossbow_elven_buckler",
    "strapless_dress_plated"
   ]
  }
