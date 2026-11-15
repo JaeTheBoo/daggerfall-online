@@ -54,16 +54,17 @@ test('quests at the home: gold is paid out of the take once, a piece is proved b
   const key = questKeyOf('M0B00Y16', 0, '_gold_');
   const purse = () => H.home._goldHeld(H.home.held);
   const had = purse();
-  // the giant not yet dead: its reward waits, and so does the piece it carries
+  // the giant not yet dead: its reward is kept on the take, and the piece it carries waits
   await H.send(gain(9, [{ i: id(1), k: 'quest', key, c: gold._gold_ }]));
-  assert.deepEqual(H.ws.last('gained').rs.map((r) => [r.c, r.why]), [[0, 'wait']]);
+  assert.deepEqual(H.ws.last('gained').rs.map((r) => [r.c, r.why]), [[0, 'kept']]);
   await H.send({ t: 'pack', q: 19, as: [{ i: id(6), k: 'quest', it: items._magic_ }] });
   assert.equal(H.ws.last('packed').rs[0].no, 'wait');
-  // the game server tells its kill: the script's own foe
+  // the game server tells its kill: the script's own foe, and the kept reward is paid with it
   await H.home._events('f'.repeat(16), [{ s: 1, ci: H.a.character, k: 'kill', t: 16, l: 9 }]);
-  // the reward, as the page claims it off its pile
+  assert.equal(purse(), had + gold._gold_);
+  // the same claim asked again off the pile says what it paid, and pays nothing more
   await H.send(gain(10, [{ i: id(1), k: 'quest', key, c: gold._gold_ }]));
-  assert.deepEqual(H.ws.last('gained').rs.map((r) => [r.c, r.why]), [[gold._gold_, undefined]]);
+  assert.deepEqual(H.ws.last('gained').rs.map((r) => [r.c, r.again, r.was]), [[0, true, gold._gold_]]);
   assert.equal(purse(), had + gold._gold_);
   // asked again under another claim, or for half again: nothing past what the script minted
   await H.send(gain(11, [{ i: id(2), k: 'quest', key, c: Math.ceil(gold._gold_ * 1.5) }, { i: id(3), k: 'quest', key, c: 5 }]));
