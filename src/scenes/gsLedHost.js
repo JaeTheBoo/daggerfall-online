@@ -195,7 +195,7 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
       if (!p) return false;
       const n = pool.numberOf(f);
       if (asked.has(n)) return false;
-      const frame = { t: 'stand', ...ledGrant(f), n, m: f.mobileType, p, y: f.ai.yaw ?? 0, g: f.gender === 'female' ? 1 : 0, ...(f.ai.isHostile === false ? { pc: 1 } : {}), ld: 1, ...ledMarks(f), ...ledTerms(f), ...(pool.wild?.(f) ? { wl: 1 } : {}) };
+      const frame = { t: 'stand', ...ledGrant(f), n, m: f.mobileType, p, y: f.ai.yaw ?? 0, g: f.gender === 'female' ? 1 : 0, ...(f.ai.isHostile === false ? { pc: 1 } : {}), ld: 1, ...ledMarks(f), ...ledTerms(f), ...(pool.wild?.(f) && !isAlly(f) ? { wl: 1 } : {}) };
       Object.assign(frame, eventAsk(f));
       if (!send(frame)) return false;
       f._gsEvent = eventKey(f);

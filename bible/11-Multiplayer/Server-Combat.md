@@ -1557,12 +1557,18 @@ is worth, and no grant is asked for it.
 
 **An ally.** A foe on its player's side (`src/scenes/gsAllies.js` `isAlly`, `allyKind`) is asked for with `al`
 (`allyMarks`). The server builds it with no elite's or champion's mark and no scaling
-(`game-server/src/heldBlows.js` `allyRecord`) and turns both its teams (`foeMarks.js` `wearAllyTeam`). `lv` is
-the level its maker stood it at. The server takes the lower of that and its asker's level (`allyLevelOf`), so
-a false level buys no ally stronger than a summon at the asker's own. No seat but its asker lands a blow on it
-(`foes.js` `_hit`). A town's defender is a watchman asked for with `al`. A crime turns him back on the page,
-so his marks change and the page asks for him again as a watchman (`outgrown`). An ally that is also an elite,
-a champion or a foe of the wilds stays the page's own.
+(`game-server/src/heldBlows.js` `allyRecord`) and turns both its teams (`foeMarks.js` `wearAllyTeam`). `lv` is the
+level its maker stood it at. The server takes the lower of that and its asker's level (`allyLevelOf`), so a false
+level buys no ally stronger than a summon at the asker's own. No seat but its asker lands a blow on it (`foes.js`
+`_hit`). A town's defender is a watchman asked for with `al`. A crime turns him back on the page, so his marks
+change and the page asks for him again as a watchman (`outgrown`).
+
+**A turned ally.** A quest hands its player a bodyguard by its team alone (`quest/actions.js` `ChangeFoeTeam`), so
+its kind's own copy of its team is left. It is held as an ally all the same, with `q`. An ally that stood as an
+elite, a champion, a leader or a mini boss, carried boss traits, or was scaled as a foe of the wilds before it
+turned is held as a plain ally of its kind: its ask names none of those, and never `wl`, so no ask makes an ally
+stronger than a summon at its asker's level. Such an ally is weaker on the server than it stood on its page. A
+revenant, a bout's fighter, a giant and a villain's hunter stay the page's own.
 
 **An asker's most, each side apart.** A room holds at most `ASKED_STANDING_MAX` of one account's asked foes.
 Its allies and its foes are counted apart (`heldBlows.js` `heldOnSide`), each to that most, so a town's
@@ -2209,6 +2215,7 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - `test/server/gameserver_plaintraits.test.js` - a plain foe and a mini boss stood with the traits their ask names.
   `test/server/gameserver_namedlevel.test.js` - a dungeon's foe built at the level its ask names, near its asker's.
   `test/server/gameserver_sides.test.js` - a foe stood on the side its ask names, never the players' ally's.
+  `test/scenes/gsturnedallies.test.js` - a quest's bodyguard asked for as a plain ally, whatever it stood as.
   `test/tooling/playtour_unheld.test.js` plays each foe the server holds now that it once left to its page.
 - `test/server/gameserver_tongue.test.js` - the Comprehend Languages the tongue reads: a judged cast, a gift, a worn
   item, a saved entry held to what the record casts on itself, and a curse held to its own table.
