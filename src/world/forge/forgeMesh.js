@@ -114,13 +114,13 @@ function wallFace(mesh, set, wallRec, x, z, side, y0, y1, { foot = false, head =
     rightZ = edgeZ - (dx * CELL_M) / 2;
   const along = (atX, atZ) => (dx !== 0 ? atZ : atX) / TILE_M;
   const n = [-dx, 0, -dz];
-  const band = (lo, hi, rec) => {
-    if (!(hi - lo > 1e-4)) return;
+  const band = (low, high, rec) => {
+    if (!(high - low > 1e-4)) return;
     const corners = [
-      [leftX, lo, leftZ],
-      [rightX, lo, rightZ],
-      [rightX, hi, rightZ],
-      [leftX, hi, leftZ],
+      [leftX, low, leftZ],
+      [rightX, low, rightZ],
+      [rightX, high, rightZ],
+      [leftX, high, leftZ],
     ];
     mesh.quad(
       [set, rec],
@@ -129,11 +129,11 @@ function wallFace(mesh, set, wallRec, x, z, side, y0, y1, { foot = false, head =
       corners.map(([atX, atY, atZ]) => [along(atX, atZ), -(top - atY) / TILE_M]),
     );
   };
-  const lo = foot ? Math.min(y1, y0 + BASE_M) : y0,
-    hi = head ? Math.max(lo, y1 - HEAD_M) : y1;
-  if (foot) band(y0, lo, ROLE.trim);
-  band(lo, hi, wallRec);
-  if (head) band(hi, y1, ROLE.trim);
+  const low = foot ? Math.min(y1, y0 + BASE_M) : y0,
+    high = head ? Math.max(low, y1 - HEAD_M) : y1;
+  if (foot) band(y0, low, ROLE.trim);
+  band(low, high, wallRec);
+  if (head) band(high, y1, ROLE.trim);
 }
 
 /** A pillar's half width (m), and the room size (cells, each way) that takes a row of them. */
@@ -152,13 +152,13 @@ function pillarFaces(mesh, set, wallRec, cornerX, cornerZ, y0, y1) {
       rightX = faceX - faceDz * half,
       rightZ = faceZ + faceDx * half;
     const along = (atX, atZ) => (faceDx !== 0 ? atZ : atX) / TILE_M;
-    const band = (lo, hi, rec) => {
-      if (!(hi - lo > 1e-4)) return;
+    const band = (low, high, rec) => {
+      if (!(high - low > 1e-4)) return;
       const corners = [
-        [leftX, lo, leftZ],
-        [rightX, lo, rightZ],
-        [rightX, hi, rightZ],
-        [leftX, hi, leftZ],
+        [leftX, low, leftZ],
+        [rightX, low, rightZ],
+        [rightX, high, rightZ],
+        [leftX, high, leftZ],
       ];
       mesh.quad(
         [set, rec],
@@ -215,10 +215,21 @@ function doorFrame(mesh, set, wallRec, x, z, side, y, height) {
     atY,
     edgeZ + acrossZ * along + dz * depth,
   ];
-  const slab = (from, to, lo, hi, rec) => {
+  const slab = (from, to, low, high, rec) => {
     const tex = [set, rec];
-    const face = (a0, d0, a1, d1, normal) =>
-      solidFace(mesh, tex, [point(a0, d0, lo), point(a1, d1, lo), point(a1, d1, hi), point(a0, d0, hi)], normal, top);
+    const face = (fromA, fromDepth, toA, toDepth, normal) =>
+      solidFace(
+        mesh,
+        tex,
+        [
+          point(fromA, fromDepth, low),
+          point(toA, toDepth, low),
+          point(toA, toDepth, high),
+          point(fromA, fromDepth, high),
+        ],
+        normal,
+        top,
+      );
     face(from, 0, to, 0, [-dx, 0, -dz]); // the room's side
     face(from, JAMB_DEPTH_M, to, JAMB_DEPTH_M, [dx, 0, dz]); // the corridor's side
     face(from, 0, from, JAMB_DEPTH_M, [-acrossX, 0, -acrossZ]);
