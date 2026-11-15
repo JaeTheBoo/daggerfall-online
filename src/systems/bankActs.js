@@ -32,6 +32,7 @@ import { entityMaxEncumbrance } from '../combat/formulas.js';
 import { addPermanentScene, removePermanentScene, createSceneCache, interiorSceneName, worldSceneName } from './sceneCache.js';
 import { BUILDING_KEY_0 } from './talk/talkTopics.js';
 import { t } from './textManager.js';
+import { actPlaceOf } from './actPlace.js';
 
 /** The account table, a row for every region, made where the character has none. @param {any} entity */
 export function accountsOf(entity) {
@@ -112,19 +113,35 @@ function refusalText(result) {
 /** A transaction's result as a rule's answer. @param {number} result @param {string} done */
 const answerOf = (result, done) => (result === TRANSACTION_RESULT.NONE ? yes(done) : no(refusalText(result)));
 
+/** A bank's building type in the game's files (DFLocation.BuildingTypes). */
+const BANK_BUILDING = 3;
+/**
+ * Whether an account's act stands where the home seated it: a building of the account's region the files read as a
+ * bank, or one whose layout they do not read. A page's own run names no seat. @param {any} a
+ */
+function atBank(a) {
+  const place = actPlaceOf(a);
+  if (place === null) return true;
+  // a block that names no type (the files' -1) is unread, not another trade's building
+  const type = place !== false ? place.building?.type ?? -1 : -1;
+  return place !== false && place.kind === 'interior' && place.regionIndex === a.r && (type < 0 || type === BANK_BUILDING);
+}
+/** An account's rule, worked only at its region's bank. @param {(entity: any, a: any) => { ok: boolean, text: string }} rule */
+const banked = (rule) => (/** @type {any} */ entity, /** @type {any} */ a) => (atBank(a) ? rule(entity, a) : no(refusalText(-1)));
+
 /** @type {Readonly<Record<string, (entity: any, a: any) => { ok: boolean, text: string }>>} */
 export const BANK_RULES = Object.freeze({
-  deposit: (entity, a) =>
+  deposit: banked((entity, a) =>
     answerOf(
       depositGold(accountsOf(entity), a.r, a.g, bankPurseOf(entity)),
       t('bank.act.deposited', 'You deposited {g, number} gold.', { g: a.g }),
-    ),
-  withdraw: (entity, a) =>
+    )),
+  withdraw: banked((entity, a) =>
     answerOf(
       withdrawGold(accountsOf(entity), a.r, a.g, bankPurseOf(entity)),
       t('bank.act.withdrew', 'You withdrew {g, number} gold.', { g: a.g }),
-    ),
-  depositLetters: (entity, a) => {
+    )),
+  depositLetters: banked((entity, a) => {
     const purse = bankPurseOf(entity);
     if (!(entity.items ?? []).some((/** @type {any} */ it) => it?.templateIndex === LETTER_OF_CREDIT_TEMPLATE))
       return no(t('bank.act.noLetters', 'You carry no letters of credit.'));
@@ -132,28 +149,28 @@ export const BANK_RULES = Object.freeze({
       depositAllLetters(accountsOf(entity), a.r, purse),
       t('bank.act.lettersIn', 'You deposited your letters of credit.'),
     );
-  },
-  letter: (entity, a) =>
+  }),
+  letter: banked((entity, a) =>
     answerOf(
       withdrawLetter(accountsOf(entity), a.r, a.g, bankPurseOf(entity)),
       t('bank.act.letterOut', 'The bank wrote you a letter of credit for {g, number} gold.', { g: a.g }),
-    ),
+    )),
   // an overpayment pays the loan off, and is a yes (banking.js repayLoan clamps it)
-  repay: (entity, a) => {
+  repay: banked((entity, a) => {
     const accounts = accountsOf(entity);
     if (!hasLoan(accounts, a.r)) return no(t('bank.act.noLoan', 'You have no loan to repay.'));
     const r = /** @type {{ result: number, amount: number }} */ (repayLoan(accounts, a.r, a.g, bankPurseOf(entity)));
     if (r.result === TRANSACTION_RESULT.OVERPAID_LOAN) r.result = TRANSACTION_RESULT.NONE;
     if (!hasLoan(accounts, a.r)) delete entity.loanHeldDue;
     return answerOf(r.result, t('bank.act.repaid', 'You repaid {g, number} gold of your loan.', { g: r.amount }));
-  },
-  borrow: (entity, a) => {
+  }),
+  borrow: banked((entity, a) => {
     const accounts = accountsOf(entity);
     const now = Number.isSafeInteger(a.c) ? a.c : 0;
     const result = borrowLoan(accounts, a.r, a.g, { level: entity.level ?? 1, nowMinutes: now });
     if (result === TRANSACTION_RESULT.NONE && Number.isSafeInteger(a.m)) entity.loanHeldDue = a.m + LOAN_REPAY_MINUTES;
     return answerOf(result, t('bank.act.lent', 'The bank lent you {g, number} gold. Repay it within a year.', { g: a.g }));
-  },
+  }),
   shipBuy: (entity, a) => {
     const d = buyShipDecision({ ownsShip: ownedShipType(entity) !== SHIP_TYPES.None, isPortTown: a.p === 1 });
     if (d.kind === 'refuse') return no(refusalText(d.result));
