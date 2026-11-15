@@ -87,6 +87,8 @@ import { holdGroups, groupHeld, groupsSaid } from '../../src/net/realm/heldGroup
 import { heldGroupsOf } from '../../src/net/realm/ownedFields.js';
 import { theftJudged, pickpocketHeld, theftUses, stolenKept, stolenArrivals, picksUnjudged } from './homeTheft.js';
 import { lawOf, lawKind, lawCaught, lawEventsKept, lawSeated, lawJourneyed, lawKept, lawDrifted } from './homeLaw.js';
+import { lawSeized } from './homeLaw.js';
+import { CHANGE_PIECES_MOST } from '../../src/net/realm/homeChange.js';
 import { lawSentenceDue, lawSentenced } from './homeSentence.js';
 import { lawRaided, questLawAsked, questLawDue, lawDefaulted } from './homeLegal.js';
 import { theftFrameOk } from '../../src/net/realm/theftLaw.js';
@@ -751,6 +753,20 @@ export class Character {
     h.dirty = true;
     h.due ??= Date.now() + HOME_FLUSH_LATER_MS;
     return true;
+  }
+  /**
+   * A court's record `cr` on save `next`: where it finds guilty, the stolen goods taken (homeLaw.js lawSeized) and the
+   * ids dropped numbered as changes, the held clock and the save's with them. Answers the changes. @param {any} h
+   * @param {any} next @param {any} cr
+   */
+  _seized(h, next, cr) {
+    const ids = lawSeized(next, cr);
+    if (!ids?.length || !h.owned) return [];
+    const out = [];
+    for (let i = 0; i < ids.length; i += CHANGE_PIECES_MOST) out.push(this._change(h.owned, { x: ids.slice(i, i + CHANGE_PIECES_MOST) }));
+    next.held = h.heldClock = clockOf(h.heldClock, h.owned);
+    console.log(`law: ${h.id} the court took ${ids.length} stolen piece(s)`);
+    return out;
   }
   /** A fold, kept: the save first, then the copy. @param {any} h */
   async _foldKept(h) {
@@ -2575,6 +2591,8 @@ export class Character {
         // a journey clears the crime, and a court's act opens its trial or releases (homeLaw.js)
         if (m.k === 'journey' && lawJourneyed(h)) next.held = h.heldClock;
         if (lawKind(m.k)) next.held = lawKept(h, m.k, r.cr, r.tr);
+        // a guilty verdict takes the stolen goods the save holds, told the page as numbered changes (homeLaw.js)
+        const seized = lawKind(m.k) ? this._seized(h, next, r.cr) : [];
         h.save = JSON.stringify(next);
         this.fields = { text: h.save, fields: serverFieldsOf(next) };
         this._sheetSet(h.save, next);
@@ -2592,6 +2610,7 @@ export class Character {
         if (mark) h.did = { n, m: mark, ...id, ...told };
         await this._keep(true);
         if (folded || own) await this._keepOwn();
+        for (const ch of seized) this._tell({ t: 'own', ...ch });
         // a leader's riders ride free: the hub hears the journey before the page tells them to set out
         if (m.k === 'journey') await journeyLed(this.env, h, job.a);
         console.log(`acts: ${h.id} ${m.k} done`);

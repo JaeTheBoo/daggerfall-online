@@ -62,6 +62,8 @@ export function stolenArrivals(kept, arrivals, proofs, now) {
     const at = live.findIndex((s) => s.p === print);
     if (at < 0) continue;
     proofs.proved.add(a.i);
+    // a piece the stock judged stolen carries the theft's mark the home holds, whatever the page sent
+    a.it.stolen = true;
     live.splice(at, 1);
   }
   return live;

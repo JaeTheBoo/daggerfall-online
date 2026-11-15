@@ -1794,9 +1794,17 @@ the newest seat. A penalty is charged at once. A gain waits on the take until th
 given (`src/net/realm/questLegal.js`). A bounty the game server's kills earned gives its board's region two points,
 once. A raid's cleanse the town cell credited gives +5, once a raid. A loan the boot defaults is charged once.
 
+**The court's confiscation.** A guilty exit, the court's or the home's own sentence, takes every stolen piece of
+the home's save, pack and Materials Bag, by the page's own rule (`src/net/realm/stolenSeized.js`,
+`server/src/homeLaw.js` `lawSeized`). A worn piece goes with its slot. The lit light stays on its own record, and the
+bag's goods go in the pack when no bag is left. The page is told the ids dropped as numbered changes. The theft's
+mark the home holds stays through a checkpoint: a page may mark a piece stolen, never clear it. A counter's piece the
+stock judged stolen is marked at the home whatever the page sent.
+
 **What the law held leaves.** A crime only the page sees (a townsperson struck, a door forced) is not tried, as the
-game server holds no townsfolk and rolls no bash. A town held in a raid (+3 more), road reports at sea and the
-court's confiscation of stolen goods still move only on the page, so the group stays off.
+game server holds no townsfolk and rolls no bash. A town held in a raid (+3 more) and road reports at sea still move
+only on the page, so the group stays off. A cupboard's, a caravan's or a ship's stolen piece is marked by the page
+alone, and a stack carries no id, so its mark is the page's word.
 
 ## The switches
 

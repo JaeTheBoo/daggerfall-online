@@ -11,6 +11,7 @@ import { lawBookOf, lawCrimeSeen, lawSeatLeaves, lawCleared, lawLeft, lawTrialOp
 import { sharedClassicMinutes } from '../../src/net/wire.js';
 import { CRIMES } from '../../src/systems/crimes.js';
 import { seatFor } from './homeSeats.js';
+import { stolenSeized } from '../../src/net/realm/stolenSeized.js';
 
 /** The law's acts: the court's, and the fine, the penance and the pardon (systems/lawActs.js). */
 export const LAW_KINDS = Object.freeze(['arrest', 'plea', 'lawFine', 'penance', 'pardon']);
@@ -156,6 +157,19 @@ export function lawDrifted(f) {
   if (after === rep) return false;
   f.save = { ...f.save, legalRep: after };
   return true;
+}
+
+/** The court's exits that find the prisoner guilty (courtActs.js courtPlea): each takes the stolen goods. */
+const GUILTY_EXITS = Object.freeze(['prison', 'released', 'banished', 'executed']);
+/**
+ * A court's record `cr` that finds guilty, where the home holds the law: save `save`, in place, with the stolen goods
+ * taken as the court takes them (stolenSeized.js). Answers the ids taken, or null where nothing is.
+ * @param {any} save @param {any} cr
+ */
+export function lawSeized(save, cr) {
+  if (!lawHeld() || !GUILTY_EXITS.includes(cr?.o)) return null;
+  const { ids, n } = stolenSeized(save);
+  return n ? ids : null;
 }
 
 /** A theft the stock caught: Theft, at the building the character sits in. @param {any} h @param {boolean} caught */

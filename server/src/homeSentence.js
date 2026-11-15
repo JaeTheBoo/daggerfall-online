@@ -41,6 +41,8 @@ export async function lawSentenced(home, h) {
   const save = JSON.parse(h.save);
   const { next, set, own } = home._actWrite(h, save, null, r.set, r.own ?? null);
   next.held = lawKept(h, 'plea', r.cr, r.tr);
+  // the guilty plea takes the stolen goods, as the court's does (characterHome.js _seized)
+  const seized = home._seized(h, next, r.cr);
   h.save = JSON.stringify(next);
   home.fields = { text: h.save, fields: serverFieldsOf(next) };
   home._sheetSet(h.save, next);
@@ -56,6 +58,7 @@ export async function lawSentenced(home, h) {
   // the court's exit gives
   home._tell({ t: 'sentenced', cr: { ...r.cr, c: t.c, fr: t.fr }, set });
   if (own) home._tell({ t: 'own', ...own });
+  for (const ch of seized) home._tell({ t: 'own', ...ch });
   await home._arm();
   return true;
 }
