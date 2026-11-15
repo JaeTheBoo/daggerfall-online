@@ -1,6 +1,11 @@
 {
  "attack_axe": {
-  "721ec7148ab1": [],
+  "721ec7148ab1": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ],
   "fb4cc0536e57": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -32,7 +37,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -106,7 +110,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -166,7 +169,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -248,7 +250,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -429,7 +430,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -503,7 +503,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -553,7 +552,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -635,7 +633,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -720,10 +717,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "94050953c0b3": []
+  "94050953c0b3": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ]
  },
  "attack_sword": {
-  "bd396df9966b": [],
+  "bd396df9966b": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ],
   "eeef87aae44e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -744,7 +751,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -828,7 +834,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -878,7 +883,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -970,7 +974,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -1147,7 +1150,12 @@
   ]
  },
  "block": {
-  "4bc4bf9eb9a9": [],
+  "4bc4bf9eb9a9": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ],
   "c65eb128e9c3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1168,7 +1176,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -1252,7 +1259,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -1302,7 +1308,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -1394,7 +1399,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -1538,7 +1542,12 @@
   ]
  },
  "bow": {
-  "7ee6c56825c3": [],
+  "7ee6c56825c3": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ],
   "f2103e76977f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1559,7 +1568,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -1660,7 +1668,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -1710,7 +1717,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -1792,7 +1798,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -1932,7 +1937,12 @@
   ]
  },
  "braceready": {
-  "a5323fbaadd4": [],
+  "a5323fbaadd4": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ],
   "cac0799deecd": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1953,7 +1963,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -2027,7 +2036,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -2077,7 +2085,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -2159,7 +2166,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -2265,7 +2271,12 @@
   ]
  },
  "bracerun": {
-  "d86bc5c5894d": [],
+  "d86bc5c5894d": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ],
   "ee813d5095cc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2286,7 +2297,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -2360,7 +2370,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -2410,7 +2419,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -2492,7 +2500,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -2720,7 +2727,12 @@
   ]
  },
  "braceshot": {
-  "34ea586bcbed": [],
+  "34ea586bcbed": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ],
   "e87747f68c34": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2741,7 +2753,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -2815,7 +2826,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -2865,7 +2875,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -2947,7 +2956,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -3053,7 +3061,12 @@
   ]
  },
  "bracewalk": {
-  "595256e52960": [],
+  "595256e52960": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ],
   "9c667722981c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3074,7 +3087,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -3148,7 +3160,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -3198,7 +3209,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -3280,7 +3290,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -3417,7 +3426,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -3501,7 +3509,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -3561,7 +3568,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -3653,7 +3659,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -3801,10 +3806,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f659c465e880": []
+  "f659c465e880": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ]
  },
  "breathe_bow": {
-  "d6666a1ae54d": [],
+  "d6666a1ae54d": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ],
   "e2e189d5420a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3825,7 +3840,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -3925,7 +3939,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -3975,7 +3988,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -4057,7 +4069,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -4199,7 +4210,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -4273,7 +4283,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -4323,7 +4332,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -4405,7 +4413,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -4628,7 +4635,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d374dc3b2496": []
+  "d374dc3b2496": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ]
  },
  "charm": {
   "36530c59e27e": [
@@ -4677,7 +4689,12 @@
   "f2ceb88f3f6b": []
  },
  "chop": {
-  "22c3e1a03739": [],
+  "22c3e1a03739": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ],
   "9bffab3d669e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4709,7 +4726,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -4793,7 +4809,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -4853,7 +4868,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -4945,7 +4959,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -5095,7 +5108,12 @@
   ]
  },
  "climb": {
-  "7853f773f540": [],
+  "7853f773f540": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ],
   "7f7faf5aac49": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -5116,7 +5134,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -5190,7 +5207,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -5240,7 +5256,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -5322,7 +5337,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -5579,7 +5593,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -5673,7 +5686,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -5733,7 +5745,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -5835,7 +5846,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -6114,7 +6124,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9c9cd1cb3fa1": []
+  "9c9cd1cb3fa1": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ]
  },
  "crouch_walk": {
   "a3820ae6be25": [
@@ -6148,7 +6163,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -6242,7 +6256,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -6302,7 +6315,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -6404,7 +6416,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -6683,7 +6694,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "fcdcfc6301cf": []
+  "fcdcfc6301cf": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ]
  },
  "dance": {
   "194280081d0e": [],
@@ -6730,7 +6746,12 @@
   ]
  },
  "death": {
-  "ae38a231f726": [],
+  "ae38a231f726": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ],
   "d23254f981fe": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -6762,7 +6783,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -6872,7 +6892,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -6932,7 +6951,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -7024,7 +7042,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -7417,7 +7434,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -7527,7 +7543,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -7587,7 +7602,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -7679,7 +7693,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -7994,7 +8007,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b5cf31265077": []
+  "b5cf31265077": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ]
  },
  "gesture": {
   "8f9bd71b60ae": [
@@ -8061,7 +8079,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -8145,7 +8162,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -8195,7 +8211,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -8287,7 +8302,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -8430,7 +8444,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "48698fee878d": []
+  "48698fee878d": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ]
  },
  "gunready": {
   "0338ce357503": [
@@ -8453,7 +8472,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -8527,7 +8545,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -8577,7 +8594,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -8659,7 +8675,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -8735,10 +8750,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "73fe240fde53": []
+  "73fe240fde53": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ]
  },
  "gunreload": {
-  "7f7c811c7bc3": [],
+  "7f7c811c7bc3": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ],
   "d7d804a18aaa": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -8759,7 +8784,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -8833,7 +8857,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -8883,7 +8906,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -8965,7 +8987,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -9043,7 +9064,12 @@
   ]
  },
  "gunrun": {
-  "7cbaf511a6cb": [],
+  "7cbaf511a6cb": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ],
   "dae74c99e4c9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9064,7 +9090,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -9138,7 +9163,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -9188,7 +9212,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -9270,7 +9293,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -9470,7 +9492,12 @@
   ]
  },
  "gunshot": {
-  "07c57a8cc3cd": [],
+  "07c57a8cc3cd": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ],
   "b4bc1bf069fc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9491,7 +9518,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -9565,7 +9591,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -9615,7 +9640,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -9697,7 +9721,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -9775,7 +9798,12 @@
   ]
  },
  "gunwalk": {
-  "590a085e4006": [],
+  "590a085e4006": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ],
   "7730b84702aa": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9796,7 +9824,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -9870,7 +9897,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -9920,7 +9946,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -10002,7 +10027,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -10080,7 +10104,12 @@
   ]
  },
  "hang": {
-  "8c1599982389": [],
+  "8c1599982389": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ],
   "965fdb90a374": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10101,7 +10130,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -10175,7 +10203,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -10225,7 +10252,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -10307,7 +10333,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -10595,7 +10620,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -10669,7 +10693,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -10719,7 +10742,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -10806,7 +10828,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -11015,7 +11036,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c7f0f8e07691": []
+  "c7f0f8e07691": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ]
  },
  "horseidle": {
   "1666cee2b5a8": [
@@ -11038,7 +11064,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -11112,7 +11137,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -11162,7 +11186,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -11249,7 +11272,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -11458,10 +11480,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "4fbcaae78a7c": []
+  "4fbcaae78a7c": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ]
  },
  "horsewalk": {
-  "70b676917710": [],
+  "70b676917710": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ],
   "a1f4af4ebaba": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -11482,7 +11514,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -11556,7 +11587,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -11606,7 +11636,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -11693,7 +11722,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -11904,7 +11932,12 @@
   ]
  },
  "hurt": {
-  "d70800b47753": [],
+  "d70800b47753": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ],
   "dbe018189fec": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -11936,7 +11969,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -12020,7 +12052,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -12080,7 +12111,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -12172,7 +12202,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -12455,7 +12484,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -12555,7 +12583,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -12605,7 +12632,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -12687,7 +12713,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -12838,7 +12863,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "4fd438e367f5": []
+  "4fd438e367f5": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ]
  },
  "hurt_staff": {
   "4615f7e769f2": [
@@ -12861,7 +12891,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -12935,7 +12964,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -12985,7 +13013,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -13067,7 +13094,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -13152,7 +13178,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ecf0ee16e9ab": []
+  "ecf0ee16e9ab": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ]
  },
  "idle": {
   "81c782c62fea": [
@@ -13186,7 +13217,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -13270,7 +13300,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -13330,7 +13359,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -13422,7 +13450,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -13678,7 +13705,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a218c694ec9c": []
+  "a218c694ec9c": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ]
  },
  "idle_bow": {
   "1cfb45cffc0f": [
@@ -13701,7 +13733,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -13801,7 +13832,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -13851,7 +13881,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -13933,7 +13962,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -14084,10 +14112,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "6f3eb095c020": []
+  "6f3eb095c020": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ]
  },
  "idle_staff": {
-  "2414b0cc63ad": [],
+  "2414b0cc63ad": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ],
   "977d439dfd97": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -14108,7 +14146,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -14182,7 +14219,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -14232,7 +14268,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -14314,7 +14349,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -14446,7 +14480,12 @@
   "dbfe10da5e71": []
  },
  "jump": {
-  "30c6916ff8c9": [],
+  "30c6916ff8c9": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ],
   "c4804f800aa5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -14478,7 +14517,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -14572,7 +14610,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -14632,7 +14669,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -14734,7 +14770,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -15107,7 +15142,12 @@
   "138b8d4a9a80": []
  },
  "mantle": {
-  "550cfaf8ba65": [],
+  "550cfaf8ba65": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ],
   "a803ad28321b": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15128,7 +15168,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -15202,7 +15241,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -15252,7 +15290,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -15334,7 +15371,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -15557,7 +15593,12 @@
   ]
  },
  "march": {
-  "85f67ae39cb3": [],
+  "85f67ae39cb3": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ],
   "e1e8732c8dda": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15578,7 +15619,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -15662,7 +15702,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -15712,7 +15751,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -15804,7 +15842,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -15980,7 +16017,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -16064,7 +16100,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -16124,7 +16159,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -16216,7 +16250,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -16364,7 +16397,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d76b7acb77d0": []
+  "d76b7acb77d0": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ]
  },
  "parry_bow": {
   "3d48d4252cc3": [
@@ -16387,7 +16425,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -16487,7 +16524,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -16537,7 +16573,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -16619,7 +16654,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -16694,10 +16728,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "4a8723633048": []
+  "4a8723633048": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ]
  },
  "pistolready": {
-  "1aeb5b199b81": [],
+  "1aeb5b199b81": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ],
   "620a57d3ed74": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16718,7 +16762,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -16792,7 +16835,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -16842,7 +16884,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -16924,7 +16965,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -17098,7 +17138,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -17172,7 +17211,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -17222,7 +17260,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -17304,7 +17341,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -17456,10 +17492,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "fe5ddaddaca8": []
+  "fe5ddaddaca8": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ]
  },
  "pistolrun": {
-  "bb446894e200": [],
+  "bb446894e200": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ],
   "c8cb06555b83": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17480,7 +17526,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -17554,7 +17599,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -17604,7 +17648,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -17686,7 +17729,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -17912,7 +17954,12 @@
   ]
  },
  "pistolshot": {
-  "05e53c1fd1c9": [],
+  "05e53c1fd1c9": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ],
   "6fc7b2d3b303": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17933,7 +17980,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -18007,7 +18053,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -18057,7 +18102,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -18139,7 +18183,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -18313,7 +18356,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -18387,7 +18429,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -18437,7 +18478,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -18519,7 +18559,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -18671,10 +18710,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "bf0647f3b1d7": []
+  "bf0647f3b1d7": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ]
  },
  "play_flute": {
-  "72e8db036753": [],
+  "72e8db036753": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ],
   "d00923ffaee3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18695,7 +18744,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -18769,7 +18817,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -18820,7 +18867,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -18902,7 +18948,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -18978,7 +19023,12 @@
   ]
  },
  "play_lute": {
-  "24e817ffc740": [],
+  "24e817ffc740": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ],
   "4d8a17a2fee4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18999,7 +19049,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -19073,7 +19122,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -19123,7 +19171,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -19206,7 +19253,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -19302,7 +19348,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -19376,7 +19421,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -19426,7 +19470,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -19508,7 +19551,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -19583,7 +19625,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "bb5e40e65380": []
+  "bb5e40e65380": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ]
  },
  "play_tambourine": {
   "0a409ea0181d": [
@@ -19606,7 +19653,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -19680,7 +19726,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -19730,7 +19775,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -19812,7 +19856,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -19887,7 +19930,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f651f34257c8": []
+  "f651f34257c8": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ]
  },
  "pray": {
   "af52b9f9d4a6": [],
@@ -19965,7 +20013,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -20059,7 +20106,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -20119,7 +20165,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -20221,7 +20266,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -20544,7 +20588,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b804342195f0": []
+  "b804342195f0": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ]
  },
  "serve": {
   "ce2c633895cb": []
@@ -20570,7 +20619,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -20644,7 +20692,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -20694,7 +20741,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -20776,7 +20822,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -20997,7 +21042,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f7d58f0aff03": []
+  "f7d58f0aff03": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ]
  },
  "sit": {
   "3ba3ce520935": []
@@ -21006,7 +21056,12 @@
   "7c08b8fa3460": []
  },
  "slash": {
-  "33462e2b6e62": [],
+  "33462e2b6e62": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ],
   "ce6e7024c6a1": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21027,7 +21082,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -21111,7 +21165,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -21161,7 +21214,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -21253,7 +21305,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -21475,7 +21526,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -21559,7 +21609,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -21619,7 +21668,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -21711,7 +21759,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -21982,7 +22029,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a3b92f7534b9": []
+  "a3b92f7534b9": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ]
  },
  "sweep": {
   "0d1be6835250": [
@@ -22030,7 +22082,12 @@
   "935fcebc7e47": []
  },
  "swing2h": {
-  "b9a8a6eb15aa": [],
+  "b9a8a6eb15aa": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ],
   "c0f7abf9d6f9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22062,7 +22119,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -22146,7 +22202,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -22206,7 +22261,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -22298,7 +22352,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -22479,7 +22532,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -22563,7 +22615,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -22623,7 +22674,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -22715,7 +22765,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -22869,7 +22918,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c8137b46c1c6": []
+  "c8137b46c1c6": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ]
  },
  "twinguard": {
   "3e19303bf16f": [
@@ -22892,7 +22946,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -22986,7 +23039,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -23036,7 +23088,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -23138,7 +23189,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -23273,10 +23323,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "df0773cc99f5": []
+  "df0773cc99f5": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ]
  },
  "twinmarch": {
-  "0b7797388405": [],
+  "0b7797388405": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ],
   "44a40a4d1720": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -23297,7 +23357,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -23391,7 +23450,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -23441,7 +23499,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -23543,7 +23600,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -23700,7 +23756,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -23794,7 +23849,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -23844,7 +23898,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -23946,7 +23999,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -24081,10 +24133,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ea21ae12d7ba": []
+  "ea21ae12d7ba": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ]
  },
  "vault": {
-  "91eb88113a05": [],
+  "91eb88113a05": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ],
   "b5d1f95a1dd8": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24105,7 +24167,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -24179,7 +24240,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -24229,7 +24289,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -24311,7 +24370,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -24565,7 +24623,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -24649,7 +24706,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -24709,7 +24765,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -24801,7 +24856,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -25057,7 +25111,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f0aaa5871baf": []
+  "f0aaa5871baf": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ]
  },
  "walk_bow": {
   "d85ebad5fbbe": [
@@ -25080,7 +25139,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -25180,7 +25238,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -25230,7 +25287,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -25312,7 +25368,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -25463,10 +25518,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e61815c64dc6": []
+  "e61815c64dc6": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ]
  },
  "walk_staff": {
-  "6474815df1d7": [],
+  "6474815df1d7": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ],
   "eb540caaaabf": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25487,7 +25552,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -25561,7 +25625,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -25611,7 +25674,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -25693,7 +25755,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -25811,7 +25872,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -25895,7 +25955,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -25955,7 +26014,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -26047,7 +26105,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -26195,10 +26252,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cc97d6d9a937": []
+  "cc97d6d9a937": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ]
  },
  "warcry_bow": {
-  "37e1f3f5a870": [],
+  "37e1f3f5a870": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ],
   "e03bfbaabf09": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26219,7 +26286,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -26319,7 +26385,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -26369,7 +26434,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -26451,7 +26515,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -26548,7 +26611,6 @@
    "boots_iron",
    "boots_knights",
    "boots_laced",
-   "boots_leather",
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
@@ -26628,7 +26690,6 @@
    "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
-   "face_knights",
    "face_leather",
    "face_mages",
    "face_mithril",
@@ -26678,7 +26739,6 @@
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
-   "greaves_knights",
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
@@ -26760,7 +26820,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -26956,6 +27015,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f8e80bbf79ef": []
+  "f8e80bbf79ef": [
+   "boots_leather",
+   "face_knights",
+   "greaves_knights",
+   "pauldrons_leather"
+  ]
  }
 }

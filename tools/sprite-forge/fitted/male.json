@@ -69,7 +69,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -100,7 +99,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -164,7 +162,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -239,7 +236,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -400,7 +396,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cb53813e096b": []
+  "cb53813e096b": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ]
  },
  "attack_staff": {
   "13b184045a97": [
@@ -461,7 +462,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -492,7 +492,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -546,7 +545,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -621,7 +619,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -708,10 +705,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8475f7f25435": []
+  "8475f7f25435": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ]
  },
  "attack_sword": {
-  "e61effc2884e": [],
+  "e61effc2884e": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ],
   "fbd776ce262a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -770,7 +777,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -811,7 +817,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -865,7 +870,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -950,7 +954,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -1183,7 +1186,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -1224,7 +1226,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -1278,7 +1279,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -1363,7 +1363,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -1507,10 +1506,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a5001c3ffbd0": []
+  "a5001c3ffbd0": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ]
  },
  "bow": {
-  "4b0e95192224": [],
+  "4b0e95192224": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ],
   "5ed550f99b77": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1596,7 +1605,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -1627,7 +1635,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -1681,7 +1688,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -1756,7 +1762,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -1898,7 +1903,12 @@
   ]
  },
  "braceready": {
-  "45b69af8335c": [],
+  "45b69af8335c": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ],
   "f58e4a2583ed": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1957,7 +1967,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -1988,7 +1997,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -2042,7 +2050,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -2117,7 +2124,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -2225,7 +2231,12 @@
   ]
  },
  "bracerun": {
-  "57a236e1cfc3": [],
+  "57a236e1cfc3": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ],
   "cdc212493a0a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2284,7 +2295,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -2315,7 +2325,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -2369,7 +2378,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -2444,7 +2452,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -2674,7 +2681,12 @@
   ]
  },
  "braceshot": {
-  "09ac727a4bf1": [],
+  "09ac727a4bf1": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ],
   "ef9403cf45c8": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2733,7 +2745,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -2764,7 +2775,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -2818,7 +2828,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -2893,7 +2902,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -3059,7 +3067,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -3090,7 +3097,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -3144,7 +3150,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -3219,7 +3224,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -3325,10 +3329,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "885aa121e547": []
+  "885aa121e547": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ]
  },
  "breathe": {
-  "4ca54fa9870f": [],
+  "4ca54fa9870f": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ],
   "b3e62325d2dc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3398,7 +3412,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -3439,7 +3452,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -3503,7 +3515,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -3588,7 +3599,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -3824,7 +3834,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -3855,7 +3864,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -3909,7 +3917,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -3984,7 +3991,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -4061,7 +4067,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8489418765b8": []
+  "8489418765b8": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ]
  },
  "carry": {
   "147ad2406b1c": [
@@ -4105,7 +4116,12 @@
   "4466782b9d0a": []
  },
  "cast": {
-  "29446f8315d4": [],
+  "29446f8315d4": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ],
   "3a14bdcde2af": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4164,7 +4180,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -4195,7 +4210,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -4249,7 +4263,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -4324,7 +4337,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -4662,7 +4674,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -4703,7 +4714,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -4767,7 +4777,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -4852,7 +4861,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -5002,7 +5010,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c12ecafe74cc": []
+  "c12ecafe74cc": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ]
  },
  "climb": {
   "062f152f4ddc": [
@@ -5063,7 +5076,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -5094,7 +5106,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -5148,7 +5159,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -5223,7 +5233,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -5446,7 +5455,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d11249bc916c": []
+  "d11249bc916c": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ]
  },
  "crouch": {
   "d81d788f0c27": []
@@ -5521,7 +5535,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -5572,7 +5585,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -5636,7 +5648,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -5731,7 +5742,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -6012,10 +6022,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "5088905a12a6": []
+  "5088905a12a6": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ]
  },
  "crouch_walk": {
-  "904ebb38b668": [],
+  "904ebb38b668": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ],
   "dc5e78406fe3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -6085,7 +6105,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -6136,7 +6155,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -6200,7 +6218,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -6295,7 +6312,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -6713,7 +6729,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -6754,7 +6769,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -6818,7 +6832,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -6903,7 +6916,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -7220,7 +7232,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cf86871f0b4a": []
+  "cf86871f0b4a": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ]
  },
  "drink": {
   "27a81c1d1043": [
@@ -7264,7 +7281,12 @@
   "43badc39eaa8": []
  },
  "fallen": {
-  "9ef7a7f312f0": [],
+  "9ef7a7f312f0": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ],
   "a805fe4435e4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -7360,7 +7382,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -7401,7 +7422,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -7465,7 +7485,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -7550,7 +7569,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -7967,7 +7985,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -8008,7 +8025,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -8062,7 +8078,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -8147,7 +8162,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -8292,10 +8306,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "af84c8638649": []
+  "af84c8638649": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ]
  },
  "gunready": {
-  "21f1433630e6": [],
+  "21f1433630e6": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ],
   "515a39e48d95": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -8354,7 +8378,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -8385,7 +8408,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -8439,7 +8461,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -8514,7 +8535,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -8594,7 +8614,12 @@
   ]
  },
  "gunreload": {
-  "20c6b6b4d6f8": [],
+  "20c6b6b4d6f8": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ],
   "6c15aa280ea9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -8653,7 +8678,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -8684,7 +8708,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -8738,7 +8761,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -8813,7 +8835,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -8951,7 +8972,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -8982,7 +9002,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -9036,7 +9055,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -9111,7 +9129,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -9311,7 +9328,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f60ba0107871": []
+  "f60ba0107871": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ]
  },
  "gunshot": {
   "220a6c226574": [
@@ -9372,7 +9394,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -9403,7 +9424,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -9457,7 +9477,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -9532,7 +9551,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -9610,7 +9628,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "72d1b26b5cd3": []
+  "72d1b26b5cd3": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ]
  },
  "gunwalk": {
   "52383aa33faf": [
@@ -9671,7 +9694,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -9702,7 +9724,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -9756,7 +9777,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -9831,7 +9851,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -9909,10 +9928,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "582e054ad6dc": []
+  "582e054ad6dc": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ]
  },
  "hang": {
-  "0a596047685f": [],
+  "0a596047685f": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ],
   "e9e9b4cd5faa": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9971,7 +10000,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -10002,7 +10030,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -10056,7 +10083,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -10131,7 +10157,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -10397,7 +10422,12 @@
   "a01e5dba24d1": []
  },
  "horsegallop": {
-  "312691a9d61e": [],
+  "312691a9d61e": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ],
   "634ab4339d1b": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10456,7 +10486,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -10487,7 +10516,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -10541,7 +10569,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -10621,7 +10648,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -10892,7 +10918,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -10923,7 +10948,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -10977,7 +11001,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -11057,7 +11080,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -11268,7 +11290,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "203178d76e23": []
+  "203178d76e23": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ]
  },
  "horsewalk": {
   "09c2fffc0d1f": [
@@ -11329,7 +11356,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -11360,7 +11386,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -11414,7 +11439,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -11494,7 +11518,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -11705,10 +11728,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ab1365579849": []
+  "ab1365579849": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ]
  },
  "hurt": {
-  "980b5b2ee452": [],
+  "980b5b2ee452": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ],
   "9af2daff6bd5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -11778,7 +11811,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -11819,7 +11851,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -11883,7 +11914,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -11968,7 +11998,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -12233,7 +12262,12 @@
   ]
  },
  "hurt_bow": {
-  "2b3ab81cf6d4": [],
+  "2b3ab81cf6d4": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ],
   "a29acd541ab9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12318,7 +12352,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -12349,7 +12382,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -12403,7 +12435,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -12478,7 +12509,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -12633,7 +12663,12 @@
   ]
  },
  "hurt_staff": {
-  "537db983e46c": [],
+  "537db983e46c": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ],
   "61c35fddce1a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12692,7 +12727,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -12723,7 +12757,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -12777,7 +12810,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -12852,7 +12884,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -12941,7 +12972,12 @@
   ]
  },
  "idle": {
-  "87e1f6bba91c": [],
+  "87e1f6bba91c": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ],
   "e81f46247c88": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -13011,7 +13047,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -13052,7 +13087,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -13116,7 +13150,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -13201,7 +13234,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -13545,7 +13577,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -13576,7 +13607,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -13630,7 +13660,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -13705,7 +13734,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -13858,7 +13886,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ce2e2d8384a1": []
+  "ce2e2d8384a1": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ]
  },
  "idle_staff": {
   "06312ab90066": [
@@ -13919,7 +13952,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -13950,7 +13982,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -14004,7 +14035,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -14079,7 +14109,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -14166,7 +14195,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8579bc792d24": []
+  "8579bc792d24": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ]
  },
  "juggle": {
   "277f1971f6cc": [
@@ -14279,7 +14313,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -14330,7 +14363,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -14394,7 +14426,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -14489,7 +14520,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -14770,7 +14800,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d5223caf139a": []
+  "d5223caf139a": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ]
  },
  "kneel": {
   "1ca64fe531f0": [
@@ -14915,7 +14950,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -14946,7 +14980,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -15000,7 +15033,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -15075,7 +15107,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -15298,7 +15329,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "69c8e4d03a68": []
+  "69c8e4d03a68": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ]
  },
  "march": {
   "304b3cc1907f": [
@@ -15359,7 +15395,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -15400,7 +15435,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -15454,7 +15488,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -15539,7 +15572,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -15684,10 +15716,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a6cc1b050d80": []
+  "a6cc1b050d80": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ]
  },
  "parry": {
-  "2de141161334": [],
+  "2de141161334": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ],
   "ced8e4b3d297": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15757,7 +15799,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -15798,7 +15839,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -15862,7 +15902,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -15947,7 +15986,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -16099,7 +16137,12 @@
   ]
  },
  "parry_bow": {
-  "b3c4e9347098": [],
+  "b3c4e9347098": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ],
   "e4f9708fad49": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16184,7 +16227,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -16215,7 +16257,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -16269,7 +16310,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -16344,7 +16384,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -16423,7 +16462,12 @@
   ]
  },
  "pistolready": {
-  "1d545656b352": [],
+  "1d545656b352": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ],
   "d7c339c87dec": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16482,7 +16526,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -16513,7 +16556,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -16567,7 +16609,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -16642,7 +16683,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -16798,7 +16838,12 @@
   ]
  },
  "pistolreload": {
-  "6d0472c32d03": [],
+  "6d0472c32d03": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ],
   "a15e4f0a9d69": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16857,7 +16902,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -16888,7 +16932,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -16942,7 +16985,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -17017,7 +17059,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -17231,7 +17272,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -17262,7 +17302,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -17316,7 +17355,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -17391,7 +17429,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -17617,7 +17654,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c20c7171abef": []
+  "c20c7171abef": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ]
  },
  "pistolshot": {
   "5992f291949f": [
@@ -17678,7 +17720,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -17709,7 +17750,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -17763,7 +17803,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -17838,7 +17877,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -17992,10 +18030,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "76f53b9b1836": []
+  "76f53b9b1836": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ]
  },
  "pistolwalk": {
-  "35fb4c6f8696": [],
+  "35fb4c6f8696": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ],
   "6f6e6797252a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18054,7 +18102,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -18085,7 +18132,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -18139,7 +18185,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -18214,7 +18259,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -18370,7 +18414,12 @@
   ]
  },
  "play_flute": {
-  "038105065a7c": [],
+  "038105065a7c": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ],
   "2ff3d22635b2": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18429,7 +18478,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -18460,7 +18508,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -18515,7 +18562,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -18590,7 +18636,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -18726,7 +18771,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -18757,7 +18801,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -18811,7 +18854,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -18887,7 +18929,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -18963,7 +19004,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "be984b07b23c": []
+  "be984b07b23c": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ]
  },
  "play_recorder": {
   "40ec395fa8d6": [
@@ -19024,7 +19070,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -19055,7 +19100,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -19109,7 +19153,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -19184,7 +19227,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -19261,7 +19303,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ef27fd77abbb": []
+  "ef27fd77abbb": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ]
  },
  "play_tambourine": {
   "7f628b59edc2": [
@@ -19322,7 +19369,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -19353,7 +19399,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -19407,7 +19452,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -19482,7 +19526,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -19559,7 +19602,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d6e9bcf6edb6": []
+  "d6e9bcf6edb6": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ]
  },
  "pray": {
   "69b0d2b953e7": [
@@ -19671,7 +19719,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -19722,7 +19769,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -19786,7 +19832,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -19881,7 +19926,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -20206,13 +20250,23 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "4bc9bdd78e84": []
+  "4bc9bdd78e84": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ]
  },
  "serve": {
   "e19ebd52c8f1": []
  },
  "shimmy": {
-  "7b84cc294ea3": [],
+  "7b84cc294ea3": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ],
   "fe96252c9358": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20271,7 +20325,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -20302,7 +20355,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -20356,7 +20408,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -20431,7 +20482,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -20662,7 +20712,12 @@
   "35d72cf3ec45": []
  },
  "slash": {
-  "0cbd10c22e0a": [],
+  "0cbd10c22e0a": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ],
   "4486ad844a02": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20721,7 +20776,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -20762,7 +20816,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -20816,7 +20869,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -20901,7 +20953,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -21159,7 +21210,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -21200,7 +21250,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -21264,7 +21313,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -21349,7 +21397,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -21622,7 +21669,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c318dd7d1e8c": []
+  "c318dd7d1e8c": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ]
  },
  "sweep": {
   "475507c2b3ca": [
@@ -21666,7 +21718,12 @@
   "f6c1057c71b3": []
  },
  "swing2h": {
-  "89df409f8c6f": [],
+  "89df409f8c6f": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ],
   "b5b68534b7ec": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21736,7 +21793,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -21777,7 +21833,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -21841,7 +21896,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -21926,7 +21980,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -22078,7 +22131,12 @@
   ]
  },
  "thrust": {
-  "88277e6e9dec": [],
+  "88277e6e9dec": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ],
   "f78fd1d6d011": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22148,7 +22206,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -22189,7 +22246,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -22253,7 +22309,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -22338,7 +22393,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -22496,7 +22550,12 @@
   ]
  },
  "twinguard": {
-  "6af05c73da28": [],
+  "6af05c73da28": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ],
   "fe591c07ea2a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22555,7 +22614,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -22606,7 +22664,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -22660,7 +22717,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -22755,7 +22811,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -22894,7 +22949,12 @@
   ]
  },
  "twinmarch": {
-  "45ef831691d3": [],
+  "45ef831691d3": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ],
   "cc2846b302b9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22953,7 +23013,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -23004,7 +23063,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -23058,7 +23116,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -23153,7 +23210,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -23292,7 +23348,12 @@
   ]
  },
  "twinslash": {
-  "2b811a952727": [],
+  "2b811a952727": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ],
   "7e0401a6f902": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -23351,7 +23412,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -23402,7 +23462,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -23456,7 +23515,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -23551,7 +23609,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -23690,7 +23747,12 @@
   ]
  },
  "vault": {
-  "29441398ea80": [],
+  "29441398ea80": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ],
   "57237f5e90d4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -23749,7 +23811,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -23780,7 +23841,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -23834,7 +23894,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -23909,7 +23968,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -24134,7 +24192,12 @@
   ]
  },
  "walk": {
-  "609d37c2adb9": [],
+  "609d37c2adb9": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ],
   "d773c7222f5d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24204,7 +24267,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -24245,7 +24307,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -24309,7 +24370,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -24394,7 +24454,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -24654,7 +24713,12 @@
   ]
  },
  "walk_bow": {
-  "a3f4fbd6d31d": [],
+  "a3f4fbd6d31d": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ],
   "ff0ce5f749a3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24739,7 +24803,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -24770,7 +24833,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -24824,7 +24886,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -24899,7 +24960,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -25054,7 +25114,12 @@
   ]
  },
  "walk_staff": {
-  "3fd93f1d2e62": [],
+  "3fd93f1d2e62": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ],
   "63302d6fd213": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25113,7 +25178,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -25144,7 +25208,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -25198,7 +25261,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -25273,7 +25335,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -25362,7 +25423,12 @@
   ]
  },
  "warcry": {
-  "0ab63d1e110b": [],
+  "0ab63d1e110b": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ],
   "39c1917ff8dc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25432,7 +25498,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -25473,7 +25538,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -25537,7 +25601,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -25622,7 +25685,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -25858,7 +25920,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -25889,7 +25950,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -25943,7 +26003,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -26018,7 +26077,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
@@ -26095,10 +26153,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b763902ca1ec": []
+  "b763902ca1ec": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ]
  },
  "xbowrun": {
-  "6a030c12be43": [],
+  "6a030c12be43": [
+   "cuirass_elven",
+   "face_elven",
+   "greaves_elven",
+   "pauldrons_fighters"
+  ],
   "6b9e8aff8e6a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26163,7 +26231,6 @@
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
-   "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
@@ -26194,7 +26261,6 @@
    "face_daedric",
    "face_dwarven",
    "face_ebony",
-   "face_elven",
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
@@ -26248,7 +26314,6 @@
    "greaves_daedric",
    "greaves_dwarven",
    "greaves_ebony",
-   "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
@@ -26323,7 +26388,6 @@
    "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
-   "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
