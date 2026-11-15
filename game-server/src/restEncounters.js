@@ -23,6 +23,7 @@ import { allyRecord, heldOnSide } from './heldBlows.js';
 import { GS_LOOT_NUMBER_MAX } from '../../src/net/gsWire.js';
 import { EVENT_STANDING_MAX, EVENT_ASKS_PER_WINDOW, EVENT_ASKS_WINDOW_MS, EVENT_ROLE_CHIEF } from '../../src/net/eventKillLaw.js';
 import { streetRevenant, heldRevenant, revenantCarried } from './ledRevenant.js';
+import { undercroftHallNear } from '../../src/world/arena/arenaUndercroft.js';
 
 /** How far an ask's feet may stand from where the server believes the asker's body: a resting body stands still. */
 export const ASK_FEET_SLACK_M = 2;
@@ -230,6 +231,8 @@ export class RestEncounters {
   _refusal(body, ask, who, nowMs) {
     const closed = this._closed(body);
     if (closed) return closed;
+    // the arena's undercroft breaks no rest in its hall's reach, where its page asks for none
+    if (undercroftHallNear(this.room.hall, body)) return "in the fighters' hall";
     if (ask.lo !== REST_ARM.minDistance || ask.hi !== REST_ARM.maxDistance || ask.v !== REST_ARM.lineOfSightCheck) return "not a rest's band";
     if (!this._table().includes(ask.t)) return 'a species the table cannot give';
     if (Math.hypot(ask.f[0] - body[0], ask.f[1] - body[1], ask.f[2] - body[2]) > ASK_FEET_SLACK_M) return 'feet away from the body';

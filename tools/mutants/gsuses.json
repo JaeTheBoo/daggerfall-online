@@ -263,7 +263,7 @@
   {
     "name": "GSUSES-calm-unrecorded",
     "file": "game-server/src/foes.js",
-    "old": "    if (!f.dead && f.ai.isHostile === false) r.pc = 1;",
+    "old": "    if (!f.dead && (f.ai.isHostile === false || f.chained)) r.pc = 1;",
     "new": "",
     "tests": [
       "test/server/gameserver_seatuses.test.js"

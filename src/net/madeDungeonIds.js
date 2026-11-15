@@ -57,9 +57,13 @@ export function capitalOfCastleId(id) {
   return k >= 0 && k < CASTLE_CAPITALS ? k : null;
 }
 
-/** Whether the game server builds the dungeon of map id `id` though MAPS.BSA has no row for it. @param {number} id */
-export const madeDungeonId = (id) => isSpawnBayId(id) || isSpawnWorldId(id) || lairCellOfId(id) != null || capitalOfCastleId(id) != null;
+/** The arena's undercroft, the fighters' hall under the colosseum: an id MAPS.BSA could hold, with no row
+ *  (world/arena/arenaCity.js UNDERCROFT_MAP_ID). */
+export const UNDERCROFT_ID = 211207;
 
-/** Whether such a dungeon is laid whole whatever size the world draws for its id: a castle never shrinks
- *  (world/smallerDungeons.js dungeonSizeFor). @param {number} id */
-export const madeDungeonWhole = (id) => capitalOfCastleId(id) != null;
+/** Whether the game server builds the dungeon of map id `id` though MAPS.BSA has no row for it. @param {number} id */
+export const madeDungeonId = (id) => isSpawnBayId(id) || isSpawnWorldId(id) || lairCellOfId(id) != null || capitalOfCastleId(id) != null || id === UNDERCROFT_ID;
+
+/** Whether such a dungeon is laid whole whatever size the world draws for its id: a castle and the undercroft never
+ *  shrink (world/smallerDungeons.js dungeonSizeFor). @param {number} id */
+export const madeDungeonWhole = (id) => capitalOfCastleId(id) != null || id === UNDERCROFT_ID;

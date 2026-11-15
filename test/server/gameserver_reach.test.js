@@ -77,11 +77,12 @@ test('reach: the relay leaves an instance\'s layout foes to the server only wher
   const wholeKey = `dungeon:m${MEDIUM_ID}`;
   assert.deepEqual([gsDungeonRoom(wholeKey), gsWholeRoom(wholeKey), gsWholeRoom(`${wholeKey}.m`), gsWholeRoom(key)], [false, true, false, false]);
   assert.deepEqual([gsRunsLayout(on, wholeKey), gsRunsLayout({ ...on, GS_REACH: 'dungeons' }, wholeKey)], [false, true]);
-  for (const base of ['dungeon:m211207', 'dungeon:m1548576', 'dungeon:m700000']) assert.equal(gsWholeRoom(base), false, base);
+  for (const base of ['dungeon:m1548576', 'dungeon:m700000']) assert.equal(gsWholeRoom(base), false, base);
+  assert.equal(gsWholeRoom('dungeon:m211207'), true, 'the arena\'s undercroft, which the server builds whole');
   // a public room is the server's at any reach, as it was
   assert.equal(gsRunsLayout(on, `dungeon:m${MEDIUM_ID}.m`), true);
   // the port's own dungeons are no MAPS.BSA dungeon, in an instance as in public
-  for (const base of ['dungeon:m211207', 'dungeon:m1548576', `dungeon:m${0x600 * 0x100000 + 5}`, `dungeon:m${0x729 * 0x100000 + 5}`, 'dungeon:m700000'])
+  for (const base of ['dungeon:m1548576', `dungeon:m${0x600 * 0x100000 + 5}`, `dungeon:m${0x729 * 0x100000 + 5}`, 'dungeon:m700000'])
     assert.equal(gsInstanceRoom(inst(base)), false, base);
   for (const none of [`interior:m9.2.i${OWNER}.${EPOCH}`, `dungeon:m${MEDIUM_ID}`, '', null]) assert.equal(gsInstanceRoom(none), false, String(none));
 });

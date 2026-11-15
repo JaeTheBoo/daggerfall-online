@@ -66,6 +66,14 @@ on the world-data door by the page's own rule (`registerCastleBlocks`). The cast
 border blocks' foes fight. Its climate only picks the page's textures, which the server does not draw. The other
 dungeons the port makes keep their seat (Open).
 
+**The arena's undercroft.** The fighters' hall under the colosseum is the stair's own record under Daggerfall city
+(`undercroftAt`), laid whole. The server stands the page's own list (`undercroftFoes`,
+`src/world/arena/arenaUndercroft.js`): the hall's chained beasts first, then the keep's foes at the markers past
+the hall's reach. A chained beast hunts nobody. A blow on it wakes nobody, and the yield floor holds it at 1, so it
+leaves no body. The undercroft has no champions. The Imperial City's arena shares the room. The record's blocks,
+type and ids are the undercroft's own, so the foes are the same under either city. A practice bout in the training
+pit stays its page's own (Open).
+
 **The mods.** Every online client installs Daggerfall Enemy Expansion at its boot, and the online lane forces it
 on with Meaner Monsters, so MUDEX loads beside it. `game-server/src/mods.js` `installRoomMods` makes the same
 install at the lane's switches, once a thread, when a room's foes are first made. The roster and a rest's roll
@@ -429,6 +437,8 @@ from `src/systems/dungeon/roomEncounters.js`, the one module both sides import:
 - **The asker.** Fewer than `ASKER_STANDING_MAX` (2) of the account's own are held. A rest breaks at its first
   encounter, so an honest player has one standing, and a second lets one who ran from it rest again.
 - **The gap.** One ask a `REST_ASK_GAP_MS` for each account (`restAskDue`). A refused ask spends no gap.
+- **The fighters' hall.** In the arena's undercroft, no ask is taken in the hall's reach (`undercroftHallNear`),
+  where the page asks for none.
 
 A refused ask is counted for the seat's leave line, as a refused blow is, and logged once a gap.
 
@@ -631,6 +641,11 @@ ones the room granted (Loot) pay at once. Past them, one each `PVP_VITALS.potion
 encounter may stand within `RESTING_DISTANCE`, and no blow may have come. It pays DFU's rested hour
 (`healthRecoveryRate`) for each `REST_WAIT_PER_HOUR`, with `VIT_PVE.restSlack`. A seat with no carries that joins
 again within `VITALS_MEMORY_MS` goes on from the room's count, with a rest's worth for the time it was away.
+
+**The pit's healers.** A practice bout in the arena's undercroft is its page's own, and its healers make the fighter
+whole at its end. So a seat in the training pit's ring (`inPitRing`, with `PIT_RING_SLACK_M`) is credited whole:
+health, magicka and fatigue. It needs no hostile foe within `RESTING_DISTANCE` and no blow since the last report, as
+a rest does. A chained beast is no foe near.
 
 **A cut.** Under `enforce` a rise past the credit is cut, and so is what a claim past the record kept. Cuts gather
 until they reach `VIT_CUT_MIN`, so the bar does not flicker. The server sends `{ t: 'vit', w, c }`, and the client
@@ -2117,18 +2132,19 @@ the Ring of Namira, and the Shield Widget with the part `bp` names.
 layout foes to the server (`server/src/gsDungeons.js` `gsRunsLayout`), but only in a room the server builds. That
 is a room keyed `dungeon:m<id>` whose tag names the size the online world draws for the id: no tag for the whole
 dungeon, `.m` for medium, `.s` for small. The draw is the client's own (`src/world/dungeonSizeDraw.js`
-`onlineSizeOfId`). The id's low 20 bits are under 500,000, its lane is at most `MAPS_LANE_MAX` and not in
-`PORT_LANES`, and it is not in `PORT_DUNGEON_IDS`, which holds the arena's undercroft.
+`onlineSizeOfId`). The id's low 20 bits are under 500,000, and its lane is at most `MAPS_LANE_MAX` and not in
+`PORT_LANES`.
 
-Three kinds of dungeon the port makes are the server's too (`src/net/madeDungeonIds.js`). A Bay spawn's id is the
+Four kinds of dungeon the port makes are the server's too (`src/net/madeDungeonIds.js`). A Bay spawn's id is the
 spawns' lane over a Bay pixel's id. A spawn past the Bay's is in the world's spawn lane, with the bit no Bay pixel's
 id carries (`isSpawnWorldId`). A lair's is the lairs' lane, that bit and its cell (`lairCellOfId`). A spawn's or a lair's room with a curated block's tag (`.c<n>`) is its drawn build, the server's
 at any size tag. Its room without that tag is its whole build, which the server builds at the same size
 (`levels.js` `dungeonLevel`). A capital's castle is its centre's id, the capitals' lane, 0x80000 and the capital's
 ordinal. A castle is laid whole, so its one room has no tag, and a guild's instance of it is its whole room too.
+The arena's undercroft is `UNDERCROFT_ID`, also laid whole.
 
-Every other room keeps its seat as before. That includes a building, the abyss, a sea vault, a place past the Bay
-that is no spawn or lair, and the undercroft. It also includes the whole room of a dungeon drawn smaller, where a lapsed
+Every other room keeps its seat as before. That includes a building, the abyss, a sea vault and a place past the
+Bay that is no spawn or lair. It also includes the whole room of a dungeon drawn smaller, where a lapsed
 instance or a guest's quest place stands, as the server never builds it. A dungeon too small to shrink, or kept
 whole by a guard, is built whole under a smaller draw, and the relay cannot tell it from those. Of MAPS.BSA's
 4,232 dungeons, 3,095 are the server's. The other 1,137, built whole under a smaller draw, keep their seat. In a server dungeon:
@@ -2555,8 +2571,10 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - `test/server/gameserver_lairs.test.js` - a lair's id and its lane; the server's maps and heights as the page's
   boot composes them, the world host's order pinned; the server's lair as the page's place host stands it, cell for
   cell, by its id, and built at either reach; the level source waiting for the continent.
+- `test/server/gameserver_undercroft.test.js` - the undercroft's id and its one room; the server's record and the
+  page's list by index; a chained beast held at 1, waking nobody; no rest in the hall's reach; the pit's healers.
 - `test/tooling/playtour_made.test.js` - a fighter and a mage in an Elite spawn, in a spawn past the Bay, in a lair
-  past the Bay and in Solitude's castle: the server's blows, grants and skill uses, a told number and a take asked twice.
+  past the Bay, in Solitude's castle and in the arena's undercroft: the server's blows, grants and skill uses, a told number and a take asked twice.
 - `test/server/gameserver_mixedroom.test.js` - the relay with the switch off and on: the seat, the frame, the blow,
   the memory and the rooms that keep their seat; the rooms' keys; a walk of MAPS.BSA, where each room the relay
   leaves to the server is the one it builds; the address; the session's `gsAt`; the shadow host on the relay's
@@ -2871,9 +2889,11 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   client's copy heals by half of the scaled blow, but the server's health is the one streamed.
 - **A Super dungeon.** The server builds a MAPS.BSA dungeon's roster and a spawn's, Elite ones among them, but
   never a Super one.
-- **The other dungeons the port makes.** The abyss and the undercroft keep their seat: the server cannot build
-  them yet. Their fights, loot and skill uses are
-  their page's word. Sea vaults and isle ruins are the open zone's.
+- **The other dungeons the port makes.** The abyss keeps its seat: the server cannot build it yet. Its fights,
+  loot and skill uses are its page's word. Sea vaults and isle ruins are the open zone's.
+- **A practice bout in the undercroft.** The sparring fighter is its page's own loose stand, never asked of the
+  server, so its blows and the bout are the page's. The healers' heal is paid in the pit's ring on the page's word,
+  so a page that lies is made whole there too.
 - **A heal the server cannot see.** A power's heal past what the record gives, a companion's heal and a healer
   with no game server are not told to the server. Nor is an item's heal the cast bank refuses (`CAST_BANK`), such
   as a third use of a heal wand inside a cast's recovery. Their rise is paid only from the credit, so under

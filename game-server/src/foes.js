@@ -80,6 +80,8 @@ import { armHeldReflect } from './heldReflect.js';
 import { heldCastAt } from './heldCasts.js';
 import { chargeAt } from './seatCharge.js';
 import { standElite } from './eliteStand.js';
+import { isArenaUndercroft } from '../../src/world/arena/arenaCity.js';
+import { undercroftPopulation, undercroftFoes } from '../../src/world/arena/arenaUndercroft.js';
 
 /** A foe hunts the seat that struck it last for this long, whoever stands nearer. */
 export const STRUCK_BY_MS = 5000;
@@ -139,6 +141,8 @@ export class RoomFoes {
     this.led = level.field === true;
     /** @type {any[]} */
     this.foes = [];
+    /** The arena's undercroft's hall (arenaUndercroft.js undercroftPopulation), or null in any other room. */
+    this.hall = null;
     /** The level the roster was drawn at: the first seat's. */
     this.playerLevel = 1;
     this.ready = null;
@@ -203,7 +207,10 @@ export class RoomFoes {
     const { dungeon, location } = this.level;
     const blocks = dungeon.blocks.map((b) => ({ markers: b.layout.markers, waterLevel: b.layout.waterLevel, originX: b.originX, originZ: b.originZ }));
     // A building has no blocks and lays out none: every foe in it is one a page asked for.
-    const list = blocks.length ? collectDungeonEnemies(blocks, { ...this.place, dungeonType: location.mapTableData.dungeonType, playerLevel, alternate: false }) : [];
+    const laid = blocks.length ? collectDungeonEnemies(blocks, { ...this.place, dungeonType: location.mapTableData.dungeonType, playerLevel, alternate: false }) : [];
+    // the arena's undercroft stands its hall's chained beasts and, past the hall's reach, the layout's own foes
+    this.hall = isArenaUndercroft(location) ? undercroftPopulation(dungeon.blocks) : null;
+    const list = this.hall ? undercroftFoes(this.hall, laid) : laid;
     // an Elite dungeon's copies at every marker, as its page stands them, before the marks are picked over them
     standElite(list, location, this.level.collider);
     this.spells.book = (await magicFiles({ arena2: this.level.arena2 ?? null, log: this.log }))?.spellsByIndex ?? null;
@@ -304,7 +311,8 @@ export class RoomFoes {
     attack.rangedAttack = hasBowAttack(basics);
     // The sprite the client draws: its damage frame is the moment a melee blow lands, as on the client.
     const mobile = new MobileUnit(e.mobileType, basics, (rec) => tex.getFrameCount(rec), this.rolls, gender);
-    foe = { i: -1, t: e.mobileType, gender, entity, ai, attack, mobile, dead: false, a: 0, swings: 0, target: null, scope: null, by: null, byMs: -Infinity, killedBy: null, killedMs: -Infinity, sent: null, maxSent: false, trail: new Float64Array(TRAIL_TICKS * 3), trailN: 0, banks: new WeakMap(), _lootBuilt: built };
+    // a chained beast of the arena's undercroft hunts nobody and never falls (arenaUndercroft.js chainTag)
+    foe = { i: -1, t: e.mobileType, gender, entity, ai, attack, mobile, dead: false, chained: e.arenaChained != null, a: 0, swings: 0, target: null, scope: null, by: null, byMs: -Infinity, killedBy: null, killedMs: -Infinity, sent: null, maxSent: false, trail: new Float64Array(TRAIL_TICKS * 3), trailN: 0, banks: new WeakMap(), _lootBuilt: built };
     this.spells.arm(foe);
     return foe;
   }
@@ -401,7 +409,7 @@ export class RoomFoes {
         ledClock(this, f, nowMs, this.heldSwings);
         continue;
       }
-      const body = bodies.length ? this._targetOf(f, bodies, nowMs) : null;
+      const body = bodies.length && !f.chained ? this._targetOf(f, bodies, nowMs) : null;
       f.target = body?.seat ?? null;
       if (f.scope !== f.target) this._unscope(f);
       if (!body) {
@@ -634,7 +642,8 @@ export class RoomFoes {
    * Answers the damage that reached the foe's health.
    */
   _land(f, seat, dmg, nowMs, how = PLAIN_BLOW) {
-    if (seat) {
+    // a chained beast wakes nobody and turns on nobody: its page's bout gate answers such a blow
+    if (seat && !f.chained) {
       if (!f.ai.isHostile) makeEnemiesHostile(this.foes);
       f.ai.makeEnemyHostileToAttacker(PLAYER_TARGET, seat.shadow?.motor?.pos ?? null);
       f.by = seat;
@@ -649,7 +658,9 @@ export class RoomFoes {
     const d = isStaffBoss(f.entity) ? staffBossTaken(struck, f.entity.maxHealth, foeFightersUpTo(f, nowMs, STAFF_BOSS_FIGHTERS_MAX), how.kind === 'spell') : struck;
     // a roaring revenant's blow is rolled and told, as its page plays it, and takes no health
     if (revenantRoars(f, nowMs)) return d;
-    f.entity.health = Math.max(0, f.entity.health - d);
+    // a chained beast is held at 1 by the yield floor, as its page holds a bout's fighter: no death, no body
+    const left = f.entity.health - d;
+    f.entity.health = left > 0 || !f.chained ? Math.max(0, left) : 1;
     if (seat && !f.enc) this.hurt.add(f);
     if (seat) this.vitals.landed(seat, d, nowMs);
     // a weapon's blow, a bow's too: what the record's powers give back on one (seatVitals.js weaponLanded)
@@ -807,8 +818,8 @@ export class RoomFoes {
       g: f.dead || f.ai.isHostile === false ? '' : (f.target?.rid ?? ''),
     };
     // A live foe that is not hostile, a passive one from its build or one a language check or a spell calmed: every
-    // client's puppet stands down with it.
-    if (!f.dead && f.ai.isHostile === false) r.pc = 1;
+    // client's puppet stands down with it. A chained beast hunts nobody, woken or not.
+    if (!f.dead && (f.ai.isHostile === false || f.chained)) r.pc = 1;
     // What the server holds on a led foe, which its page shows, since only its page moves it and swings it.
     const fx = f.led && !f.dead ? lingerList(e) : [];
     if (fx.length) r.fx = fx;

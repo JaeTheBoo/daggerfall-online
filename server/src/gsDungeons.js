@@ -18,9 +18,6 @@ import { madeDungeonId, madeDungeonWhole } from '../../src/net/madeDungeonIds.js
 const DUNGEON_ROOM = /^dungeon:m([1-9]\d{0,9})(\.[ms])?(\.c[1-9]\d{0,2})?$/;
 /** The size a room's tag names (net/wire.js dungeonRoomTag): no tag is the whole dungeon. */
 const SIZE_OF_TAG = Object.freeze({ '': 'full', '.m': 'medium', '.s': 'small' });
-/** The port's own dungeons on an id MAPS.BSA could hold, with no MAPS.BSA row: the arena's undercroft
- *  (world/arena/arenaCity.js UNDERCROFT_MAP_ID). The server builds none of them. */
-export const PORT_DUNGEON_IDS = Object.freeze([211207]);
 /** MAPS.BSA's highest lane: its ids' high 12 bits reach this (world/worldWide/worldLanes.js). */
 export const MAPS_LANE_MAX = 0x728;
 /** The lanes MAPS.BSA shares with places the port stands on a Bay pixel. The server builds the Bay's spawned dungeons
@@ -43,11 +40,11 @@ export function gsDungeonRoom(key) {
   if (madeDungeonWhole(Number(match[1]))) return !match[2] && !match[3];
   return (!!match[3] && madeDungeonId(Number(match[1]))) || onlineSizeOfId(Number(match[1])) === SIZE_OF_TAG[match[2] ?? ''];
 }
-/** Whether `id` can be a MAPS.BSA dungeon's: none of the port's own, and its lane and pixel the Bay's. A dungeon the
- *  port made that the server builds as its page builds it (src/net/madeDungeonIds.js) is laid out there too. */
+/** Whether `id` can be a MAPS.BSA dungeon's: its lane and pixel the Bay's. A dungeon the port made that the server
+ *  builds as its page builds it (src/net/madeDungeonIds.js), the arena's undercroft among them, is laid out there too. */
 function bayDungeonId(id) {
   if (madeDungeonId(id)) return true;
-  if (id > 0xffffffff || PORT_DUNGEON_IDS.includes(id)) return false;
+  if (id > 0xffffffff) return false;
   const lane = Math.floor(id / 0x100000);
   // BAY-OWN: the server lays out MAPS.BSA's dungeons alone, and their ids' low 20 bits are a Bay pixel's id.
   return !(id % 0x100000 >= BAY_PIXEL_IDS || lane > MAPS_LANE_MAX || PORT_LANES.includes(lane));

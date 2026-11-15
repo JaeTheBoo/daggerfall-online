@@ -7,7 +7,7 @@
 // stands none. Past the Bay the pixel is dressed off the continent this thread installs (serverTamriel.js), and the
 // server refuses one where the page stands none whatever its ground: the sea, past the Veil and the open zone. A lair
 // past the Bay is its page's place host's own (pastTheBayLairs.js). A capital's castle is its Bay palace's halls under
-// the capital's id, laid whole.
+// the capital's id, laid whole. The arena's undercroft is its stair's record under Daggerfall city, laid whole.
 import { longitudeLatitudeToMapPixel, REGION_NAMES, getWorldClimateSettings, LOCATION_TYPES, CLIMATES } from '../../src/formats/mapsFile.js';
 import { regionOfTheatre } from '../../src/formats/mapsTables.js';
 import { THEATRE_KEYS } from '../../src/world/worldWide/worldGrid.js';
@@ -15,7 +15,8 @@ import { spawnTemplates, pickTemplate, synthesizeDungeonLocation, spawnsDungeon,
 import { isMainStoryDungeon } from '../../src/world/dungeon/dungeonTextures.js';
 import { CAPITALS, capitalPlaceId, capitalCentre, capitalCentrePixel } from '../../src/world/tamrielCapitals.js';
 import { capitalCastleDungeon, registerCastleBlocks, CASTLE_DUNGEON_TYPE } from '../../src/world/capitalCastles.js';
-import { spawnBayPixel, capitalOfCastleId, isSpawnWorldId, lairCellOfId } from '../../src/net/madeDungeonIds.js';
+import { spawnBayPixel, capitalOfCastleId, isSpawnWorldId, lairCellOfId, UNDERCROFT_ID } from '../../src/net/madeDungeonIds.js';
+import { undercroftLocation, ARENA_REGION, ARENA_LOCATION } from '../../src/world/arena/arenaCity.js';
 import { lairAt } from './pastTheBayLairs.js';
 import { worldLanePixel } from '../../src/world/worldWide/worldLanes.js';
 import { inBay } from '../../src/world/tamriel/tamrielFrame.js';
@@ -130,6 +131,17 @@ export function capitalCastleAt(maps, k) {
   };
 }
 
+/**
+ * The arena's undercroft as its stair's page builds it (scenes/world.js arenaDoorTarget): its own record under
+ * Daggerfall city's. The Imperial City's arena shares its room; its blocks, its type and its ids are the undercroft's
+ * own, so its layout and its foes are the same under either city. Null with no city row. @param {any} maps
+ */
+export function undercroftAt(maps) {
+  // BAY-OWN: Daggerfall city is a MAPS.BSA row
+  const city = maps.getLocation(ARENA_REGION, ARENA_LOCATION);
+  return city ? undercroftLocation(city) : null;
+}
+
 /** Whether a dungeon room, an instance's too, is of a dungeon the port made past the Bay. @param {string} key */
 export function pastTheBayRoom(key) {
   const match = /^dungeon:m(\d{1,10})/.exec(String(key ?? ''));
@@ -168,7 +180,7 @@ export function madeDungeonOf(files, mapId) {
   const lair = lairCellOfId(mapId);
   const k = capitalOfCastleId(mapId);
   const location = bay ? baySpawnAt(files.maps, bay[0], bay[1]) : world ? worldSpawnAt(files.maps, world[0], world[1])
-    : lair != null ? lairAt(files, lair) : k != null ? capitalCastleAt(files.maps, k) : null;
+    : lair != null ? lairAt(files, lair) : k != null ? capitalCastleAt(files.maps, k) : mapId === UNDERCROFT_ID ? undercroftAt(files.maps) : null;
   if (location && files.blocks) madeBlocks(files);
   return location;
 }

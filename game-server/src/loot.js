@@ -29,6 +29,7 @@ import { isPotion } from '../../src/systems/item/itemKinds.js';
 import { foeFighters } from '../../src/systems/party/partyScale.js';
 import { markDungeonChampions } from '../../src/systems/champions.js';
 import { pickDungeonElites } from '../../src/systems/eliteFoes.js';
+import { isArenaUndercroft } from '../../src/world/arena/arenaCity.js';
 import { withRollerLevel } from '../../src/systems/loot/lootLevelGate.js';
 import { grantUid } from '../../src/systems/loot/grantUid.js';
 import { lifeAddsOf } from '../../src/systems/loot/lifeAdds.js';
@@ -177,7 +178,8 @@ export class RoomLoot {
     const { location } = this.foes.level;
     const marked = records.map((record) => ({ ...record }));
     const id = this.foes.place.locationId;
-    markDungeonChampions(marked, id);
+    // no champion among the arena's undercroft's foes, as its page marks none there
+    if (!isArenaUndercroft(location)) markDungeonChampions(marked, id);
     pickDungeonElites(marked, id, { elite: location.elite === true, count: null, classLevel: Infinity });
     records.forEach((record, i) => {
       const { champion, eliteFoe, eliteSeed } = marked[i];
