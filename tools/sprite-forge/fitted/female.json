@@ -1,6 +1,9 @@
 {
  "attack_axe": {
-  "721ec7148ab1": [],
+  "721ec7148ab1": [
+   "belt",
+   "challenger_straps"
+  ],
   "fb4cc0536e57": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18,7 +21,6 @@
    "axe_silver",
    "axe_steel",
    "back_plate",
-   "belt",
    "bodice",
    "boots",
    "boots_adamantium",
@@ -58,7 +60,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -415,7 +416,6 @@
    "anticlere_surcoat_plated",
    "armbands",
    "back_plate",
-   "belt",
    "bodice",
    "boots",
    "boots_adamantium",
@@ -455,7 +455,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -720,17 +719,22 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "94050953c0b3": []
+  "94050953c0b3": [
+   "belt",
+   "challenger_straps"
+  ]
  },
  "attack_sword": {
-  "bd396df9966b": [],
+  "bd396df9966b": [
+   "belt",
+   "challenger_straps"
+  ],
   "eeef87aae44e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
    "back_plate",
-   "belt",
    "bodice",
    "boots",
    "boots_adamantium",
@@ -770,7 +774,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -1102,9 +1105,10 @@
   ]
  },
  "beg": {
-  "0c5a2a4d71d6": [],
+  "0c5a2a4d71d6": [
+   "belt"
+  ],
   "c600a45f11ad": [
-   "belt",
    "boots",
    "boots_laced",
    "casual_cloak_hooded_drape",
@@ -1147,14 +1151,16 @@
   ]
  },
  "block": {
-  "4bc4bf9eb9a9": [],
+  "4bc4bf9eb9a9": [
+   "belt",
+   "challenger_straps"
+  ],
   "c65eb128e9c3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
    "back_plate",
-   "belt",
    "bodice",
    "boots",
    "boots_adamantium",
@@ -1194,7 +1200,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -1538,14 +1543,16 @@
   ]
  },
  "bow": {
-  "7ee6c56825c3": [],
+  "7ee6c56825c3": [
+   "belt",
+   "challenger_straps"
+  ],
   "f2103e76977f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
    "back_plate",
-   "belt",
    "bodice",
    "boots",
    "boots_adamantium",
@@ -1606,7 +1613,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "crossbow_dwarven",
@@ -1932,14 +1938,16 @@
   ]
  },
  "braceready": {
-  "a5323fbaadd4": [],
+  "a5323fbaadd4": [
+   "belt",
+   "challenger_straps"
+  ],
   "cac0799deecd": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
    "back_plate",
-   "belt",
    "bodice",
    "boots",
    "boots_adamantium",
@@ -1979,7 +1987,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -2265,14 +2272,16 @@
   ]
  },
  "bracerun": {
-  "d86bc5c5894d": [],
+  "d86bc5c5894d": [
+   "belt",
+   "challenger_straps"
+  ],
   "ee813d5095cc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
    "back_plate",
-   "belt",
    "bodice",
    "boots",
    "boots_adamantium",
@@ -2312,7 +2321,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -2720,14 +2728,16 @@
   ]
  },
  "braceshot": {
-  "34ea586bcbed": [],
+  "34ea586bcbed": [
+   "belt",
+   "challenger_straps"
+  ],
   "e87747f68c34": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
    "back_plate",
-   "belt",
    "bodice",
    "boots",
    "boots_adamantium",
@@ -2767,7 +2777,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -3053,14 +3062,16 @@
   ]
  },
  "bracewalk": {
-  "595256e52960": [],
+  "595256e52960": [
+   "belt",
+   "challenger_straps"
+  ],
   "9c667722981c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
    "back_plate",
-   "belt",
    "bodice",
    "boots",
    "boots_adamantium",
@@ -3100,7 +3111,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -3403,7 +3413,6 @@
    "axe_silver",
    "axe_steel",
    "back_plate",
-   "belt",
    "bodice",
    "boots",
    "boots_adamantium",
@@ -3443,7 +3452,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -3801,17 +3809,22 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f659c465e880": []
+  "f659c465e880": [
+   "belt",
+   "challenger_straps"
+  ]
  },
  "breathe_bow": {
-  "d6666a1ae54d": [],
+  "d6666a1ae54d": [
+   "belt",
+   "challenger_straps"
+  ],
   "e2e189d5420a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
    "back_plate",
-   "belt",
    "bodice",
    "boots",
    "boots_adamantium",
@@ -3871,7 +3884,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "crossbow_dwarven",
@@ -4134,9 +4146,10 @@
   ]
  },
  "carry": {
-  "1ac93e583748": [],
+  "1ac93e583748": [
+   "belt"
+  ],
   "2e2d3136d68f": [
-   "belt",
    "boots",
    "boots_laced",
    "casual_cloak_hooded_drape",
