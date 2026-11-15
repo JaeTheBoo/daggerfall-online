@@ -727,6 +727,7 @@
  "attack_sword": {
   "bd396df9966b": [
    "cuirass_leather",
+   "dagger_mithril",
    "face_leather",
    "greaves_leather",
    "under_knights"
@@ -803,7 +804,6 @@
    "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
-   "dagger_mithril",
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
@@ -1152,6 +1152,7 @@
  "block": {
   "4bc4bf9eb9a9": [
    "cuirass_leather",
+   "dagger_mithril",
    "face_leather",
    "greaves_leather",
    "under_knights"
@@ -1228,7 +1229,6 @@
    "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
-   "dagger_mithril",
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
@@ -3478,7 +3478,6 @@
    "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
-   "dagger_mithril",
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
@@ -3808,6 +3807,7 @@
   ],
   "f659c465e880": [
    "cuirass_leather",
+   "dagger_mithril",
    "face_leather",
    "greaves_leather",
    "under_knights"
@@ -4691,6 +4691,7 @@
  "chop": {
   "22c3e1a03739": [
    "cuirass_leather",
+   "dagger_mithril",
    "face_leather",
    "greaves_leather",
    "under_knights"
@@ -4778,7 +4779,6 @@
    "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
-   "dagger_mithril",
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
@@ -5651,7 +5651,6 @@
    "dagger_elven_l",
    "dagger_iron",
    "dagger_iron_l",
-   "dagger_mithril",
    "dagger_mithril_l",
    "dagger_orcish",
    "dagger_orcish_l",
@@ -6126,6 +6125,7 @@
   ],
   "9c9cd1cb3fa1": [
    "cuirass_leather",
+   "dagger_mithril",
    "face_leather",
    "greaves_leather",
    "under_knights"
@@ -6221,7 +6221,6 @@
    "dagger_elven_l",
    "dagger_iron",
    "dagger_iron_l",
-   "dagger_mithril",
    "dagger_mithril_l",
    "dagger_orcish",
    "dagger_orcish_l",
@@ -6696,6 +6695,7 @@
   ],
   "fcdcfc6301cf": [
    "cuirass_leather",
+   "dagger_mithril",
    "face_leather",
    "greaves_leather",
    "under_knights"
@@ -6748,6 +6748,7 @@
  "death": {
   "ae38a231f726": [
    "cuirass_leather",
+   "dagger_mithril",
    "face_leather",
    "greaves_leather",
    "under_knights"
@@ -6861,7 +6862,6 @@
    "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
-   "dagger_mithril",
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
@@ -7512,7 +7512,6 @@
    "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
-   "dagger_mithril",
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
@@ -8009,6 +8008,7 @@
   ],
   "b5cf31265077": [
    "cuirass_leather",
+   "dagger_mithril",
    "face_leather",
    "greaves_leather",
    "under_knights"
@@ -8131,7 +8131,6 @@
    "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
-   "dagger_mithril",
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
@@ -8446,6 +8445,7 @@
   ],
   "48698fee878d": [
    "cuirass_leather",
+   "dagger_mithril",
    "face_leather",
    "greaves_leather",
    "under_knights"
@@ -11934,6 +11934,7 @@
  "hurt": {
   "d70800b47753": [
    "cuirass_leather",
+   "dagger_mithril",
    "face_leather",
    "greaves_leather",
    "under_knights"
@@ -12021,7 +12022,6 @@
    "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
-   "dagger_mithril",
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
@@ -13269,7 +13269,6 @@
    "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
-   "dagger_mithril",
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
@@ -13707,6 +13706,7 @@
   ],
   "a218c694ec9c": [
    "cuirass_leather",
+   "dagger_mithril",
    "face_leather",
    "greaves_leather",
    "under_knights"
@@ -14482,6 +14482,7 @@
  "jump": {
   "30c6916ff8c9": [
    "cuirass_leather",
+   "dagger_mithril",
    "face_leather",
    "greaves_leather",
    "under_knights"
@@ -14575,7 +14576,6 @@
    "dagger_elven_l",
    "dagger_iron",
    "dagger_iron_l",
-   "dagger_mithril",
    "dagger_mithril_l",
    "dagger_orcish",
    "dagger_orcish_l",
@@ -15595,6 +15595,7 @@
  "march": {
   "85f67ae39cb3": [
    "cuirass_leather",
+   "dagger_mithril",
    "face_leather",
    "greaves_leather",
    "under_knights"
@@ -15671,7 +15672,6 @@
    "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
-   "dagger_mithril",
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
@@ -16069,7 +16069,6 @@
    "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
-   "dagger_mithril",
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
@@ -16399,6 +16398,7 @@
   ],
   "d76b7acb77d0": [
    "cuirass_leather",
+   "dagger_mithril",
    "face_leather",
    "greaves_leather",
    "under_knights"
@@ -18719,6 +18719,9 @@
  },
  "play_flute": {
   "72e8db036753": [
+   "cuirass_leather",
+   "face_leather",
+   "greaves_leather",
    "under_knights"
   ],
   "d00923ffaee3": [
@@ -18781,7 +18784,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -18816,7 +18818,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -18867,7 +18868,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -19024,6 +19024,9 @@
  },
  "play_lute": {
   "24e817ffc740": [
+   "cuirass_leather",
+   "face_leather",
+   "greaves_leather",
    "under_knights"
   ],
   "4d8a17a2fee4": [
@@ -19086,7 +19089,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -19121,7 +19123,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -19171,7 +19172,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -19388,7 +19388,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -19423,7 +19422,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -19473,7 +19471,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -19629,6 +19626,9 @@
    "wrap_plated"
   ],
   "bb5e40e65380": [
+   "cuirass_leather",
+   "face_leather",
+   "greaves_leather",
    "under_knights"
   ]
  },
@@ -19693,7 +19693,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -19728,7 +19727,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -19778,7 +19776,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -19934,6 +19931,9 @@
    "wrap_plated"
   ],
   "f651f34257c8": [
+   "cuirass_leather",
+   "face_leather",
+   "greaves_leather",
    "under_knights"
   ]
  },
@@ -20053,7 +20053,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -20072,7 +20071,6 @@
    "dagger_elven_l",
    "dagger_iron",
    "dagger_iron_l",
-   "dagger_mithril",
    "dagger_mithril_l",
    "dagger_orcish",
    "dagger_orcish_l",
@@ -20108,7 +20106,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -20168,7 +20165,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -20592,6 +20588,10 @@
    "wrap_plated"
   ],
   "b804342195f0": [
+   "cuirass_leather",
+   "dagger_mithril",
+   "face_leather",
+   "greaves_leather",
    "under_knights"
   ]
  },
@@ -20659,7 +20659,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -20694,7 +20693,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -20744,7 +20742,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -21046,6 +21043,9 @@
    "wrap_plated"
   ],
   "f7d58f0aff03": [
+   "cuirass_leather",
+   "face_leather",
+   "greaves_leather",
    "under_knights"
   ]
  },
@@ -21057,6 +21057,10 @@
  },
  "slash": {
   "33462e2b6e62": [
+   "cuirass_leather",
+   "dagger_mithril",
+   "face_leather",
+   "greaves_leather",
    "under_knights"
   ],
   "ce6e7024c6a1": [
@@ -21119,7 +21123,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -21132,7 +21135,6 @@
    "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
-   "dagger_mithril",
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
@@ -21164,7 +21166,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -21214,7 +21215,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -21566,7 +21566,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -21579,7 +21578,6 @@
    "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
-   "dagger_mithril",
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
@@ -21611,7 +21609,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -21671,7 +21668,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -22033,6 +22029,10 @@
    "wrap_plated"
   ],
   "a3b92f7534b9": [
+   "cuirass_leather",
+   "dagger_mithril",
+   "face_leather",
+   "greaves_leather",
    "under_knights"
   ]
  },
@@ -22083,6 +22083,10 @@
  },
  "swing2h": {
   "b9a8a6eb15aa": [
+   "cuirass_leather",
+   "dagger_mithril",
+   "face_leather",
+   "greaves_leather",
    "under_knights"
   ],
   "c0f7abf9d6f9": [
@@ -22156,7 +22160,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -22169,7 +22172,6 @@
    "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
-   "dagger_mithril",
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
@@ -22201,7 +22203,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -22261,7 +22262,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -22572,7 +22572,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -22585,7 +22584,6 @@
    "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
-   "dagger_mithril",
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
@@ -22617,7 +22615,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -22677,7 +22674,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -22922,6 +22918,10 @@
    "wrap_plated"
   ],
   "c8137b46c1c6": [
+   "cuirass_leather",
+   "dagger_mithril",
+   "face_leather",
+   "greaves_leather",
    "under_knights"
   ]
  },
@@ -22986,7 +22986,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -23005,7 +23004,6 @@
    "dagger_elven_l",
    "dagger_iron",
    "dagger_iron_l",
-   "dagger_mithril",
    "dagger_mithril_l",
    "dagger_orcish",
    "dagger_orcish_l",
@@ -23041,7 +23039,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -23091,7 +23088,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -23327,11 +23323,19 @@
    "wrap_plated"
   ],
   "df0773cc99f5": [
+   "cuirass_leather",
+   "dagger_mithril",
+   "face_leather",
+   "greaves_leather",
    "under_knights"
   ]
  },
  "twinmarch": {
   "0b7797388405": [
+   "cuirass_leather",
+   "dagger_mithril",
+   "face_leather",
+   "greaves_leather",
    "under_knights"
   ],
   "44a40a4d1720": [
@@ -23394,7 +23398,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -23413,7 +23416,6 @@
    "dagger_elven_l",
    "dagger_iron",
    "dagger_iron_l",
-   "dagger_mithril",
    "dagger_mithril_l",
    "dagger_orcish",
    "dagger_orcish_l",
@@ -23449,7 +23451,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -23499,7 +23500,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -23796,7 +23796,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -23815,7 +23814,6 @@
    "dagger_elven_l",
    "dagger_iron",
    "dagger_iron_l",
-   "dagger_mithril",
    "dagger_mithril_l",
    "dagger_orcish",
    "dagger_orcish_l",
@@ -23851,7 +23849,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -23901,7 +23898,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -24137,11 +24133,18 @@
    "wrap_plated"
   ],
   "ea21ae12d7ba": [
+   "cuirass_leather",
+   "dagger_mithril",
+   "face_leather",
+   "greaves_leather",
    "under_knights"
   ]
  },
  "vault": {
   "91eb88113a05": [
+   "cuirass_leather",
+   "face_leather",
+   "greaves_leather",
    "under_knights"
   ],
   "b5d1f95a1dd8": [
@@ -24204,7 +24207,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -24239,7 +24241,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -24289,7 +24290,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -24663,7 +24663,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -24676,7 +24675,6 @@
    "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
-   "dagger_mithril",
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
@@ -24708,7 +24706,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -24768,7 +24765,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -25115,6 +25111,10 @@
    "wrap_plated"
   ],
   "f0aaa5871baf": [
+   "cuirass_leather",
+   "dagger_mithril",
+   "face_leather",
+   "greaves_leather",
    "under_knights"
   ]
  },
@@ -25205,7 +25205,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -25240,7 +25239,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -25290,7 +25288,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -25522,11 +25519,17 @@
    "wrap_plated"
   ],
   "e61815c64dc6": [
+   "cuirass_leather",
+   "face_leather",
+   "greaves_leather",
    "under_knights"
   ]
  },
  "walk_staff": {
   "6474815df1d7": [
+   "cuirass_leather",
+   "face_leather",
+   "greaves_leather",
    "under_knights"
   ],
   "eb540caaaabf": [
@@ -25589,7 +25592,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -25624,7 +25626,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -25674,7 +25675,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -25912,7 +25912,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -25925,7 +25924,6 @@
    "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
-   "dagger_mithril",
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
@@ -25957,7 +25955,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -26017,7 +26014,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -26256,11 +26252,18 @@
    "wrap_plated"
   ],
   "cc97d6d9a937": [
+   "cuirass_leather",
+   "dagger_mithril",
+   "face_leather",
+   "greaves_leather",
    "under_knights"
   ]
  },
  "warcry_bow": {
   "37e1f3f5a870": [
+   "cuirass_leather",
+   "face_leather",
+   "greaves_leather",
    "under_knights"
   ],
   "e03bfbaabf09": [
@@ -26349,7 +26352,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -26384,7 +26386,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -26434,7 +26435,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -26657,7 +26657,6 @@
    "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
-   "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
@@ -26692,7 +26691,6 @@
    "face_iron",
    "face_khajiit",
    "face_knights",
-   "face_leather",
    "face_mages",
    "face_mithril",
    "face_orcish",
@@ -26742,7 +26740,6 @@
    "greaves_fighters",
    "greaves_iron",
    "greaves_knights",
-   "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
@@ -27019,6 +27016,9 @@
    "wrap_plated"
   ],
   "f8e80bbf79ef": [
+   "cuirass_leather",
+   "face_leather",
+   "greaves_leather",
    "under_knights"
   ]
  }

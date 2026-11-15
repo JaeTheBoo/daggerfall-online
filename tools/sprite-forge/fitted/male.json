@@ -2236,6 +2236,7 @@
    "gauntlets_elven",
    "greaves_fighters",
    "helm_elven",
+   "sheath_staff_steel",
    "under_elven"
   ],
   "cdc212493a0a": [
@@ -2583,7 +2584,6 @@
    "sheath_staff_mithril",
    "sheath_staff_orcish",
    "sheath_staff_silver",
-   "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
@@ -4121,6 +4121,7 @@
    "gauntlets_elven",
    "greaves_fighters",
    "helm_elven",
+   "sheath_staff_steel",
    "under_elven"
   ],
   "3a14bdcde2af": [
@@ -4463,7 +4464,6 @@
    "sheath_staff_mithril",
    "sheath_staff_orcish",
    "sheath_staff_silver",
-   "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
@@ -5358,7 +5358,6 @@
    "sheath_staff_mithril",
    "sheath_staff_orcish",
    "sheath_staff_silver",
-   "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
@@ -5459,6 +5458,7 @@
    "gauntlets_elven",
    "greaves_fighters",
    "helm_elven",
+   "sheath_staff_steel",
    "under_elven"
   ]
  },
@@ -5548,7 +5548,6 @@
    "dagger_adamantium",
    "dagger_adamantium_l",
    "dagger_daedric",
-   "dagger_daedric_l",
    "dagger_dwarven",
    "dagger_dwarven_l",
    "dagger_ebony",
@@ -5879,7 +5878,6 @@
    "sheath_staff_mithril",
    "sheath_staff_orcish",
    "sheath_staff_silver",
-   "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
@@ -6023,18 +6021,22 @@
   ],
   "5088905a12a6": [
    "cuirass_fighters",
+   "dagger_daedric_l",
    "gauntlets_elven",
    "greaves_fighters",
    "helm_elven",
+   "sheath_staff_steel",
    "under_elven"
   ]
  },
  "crouch_walk": {
   "904ebb38b668": [
    "cuirass_fighters",
+   "dagger_daedric_l",
    "gauntlets_elven",
    "greaves_fighters",
    "helm_elven",
+   "sheath_staff_steel",
    "under_elven"
   ],
   "dc5e78406fe3": [
@@ -6119,7 +6121,6 @@
    "dagger_adamantium",
    "dagger_adamantium_l",
    "dagger_daedric",
-   "dagger_daedric_l",
    "dagger_dwarven",
    "dagger_dwarven_l",
    "dagger_ebony",
@@ -6450,7 +6451,6 @@
    "sheath_staff_mithril",
    "sheath_staff_orcish",
    "sheath_staff_silver",
-   "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
@@ -7056,7 +7056,6 @@
    "sheath_staff_mithril",
    "sheath_staff_orcish",
    "sheath_staff_silver",
-   "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
@@ -7236,6 +7235,7 @@
    "gauntlets_elven",
    "greaves_fighters",
    "helm_elven",
+   "sheath_staff_steel",
    "under_elven"
   ]
  },
@@ -7286,6 +7286,7 @@
    "gauntlets_elven",
    "greaves_fighters",
    "helm_elven",
+   "sheath_staff_steel",
    "under_elven"
   ],
   "a805fe4435e4": [
@@ -7710,7 +7711,6 @@
    "sheath_staff_mithril",
    "sheath_staff_orcish",
    "sheath_staff_silver",
-   "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
@@ -9230,7 +9230,6 @@
    "sheath_staff_mithril",
    "sheath_staff_orcish",
    "sheath_staff_silver",
-   "sheath_staff_steel",
    "sheath_sword",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -9332,6 +9331,7 @@
    "gauntlets_elven",
    "greaves_fighters",
    "helm_elven",
+   "sheath_staff_steel",
    "under_elven"
   ]
  },
@@ -9941,6 +9941,7 @@
    "gauntlets_elven",
    "greaves_fighters",
    "helm_elven",
+   "sheath_staff_steel",
    "under_elven"
   ],
   "e9e9b4cd5faa": [
@@ -10283,7 +10284,6 @@
    "sheath_staff_mithril",
    "sheath_staff_orcish",
    "sheath_staff_silver",
-   "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
@@ -10427,6 +10427,7 @@
    "gauntlets_elven",
    "greaves_fighters",
    "helm_elven",
+   "sheath_staff_steel",
    "under_elven"
   ],
   "634ab4339d1b": [
@@ -10762,7 +10763,6 @@
    "sheath_staff_mithril",
    "sheath_staff_orcish",
    "sheath_staff_silver",
-   "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
@@ -11193,7 +11193,6 @@
    "sheath_staff_mithril",
    "sheath_staff_orcish",
    "sheath_staff_silver",
-   "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
@@ -11294,6 +11293,7 @@
    "gauntlets_elven",
    "greaves_fighters",
    "helm_elven",
+   "sheath_staff_steel",
    "under_elven"
   ]
  },
@@ -11631,7 +11631,6 @@
    "sheath_staff_mithril",
    "sheath_staff_orcish",
    "sheath_staff_silver",
-   "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
@@ -11732,6 +11731,7 @@
    "gauntlets_elven",
    "greaves_fighters",
    "helm_elven",
+   "sheath_staff_steel",
    "under_elven"
   ]
  },
@@ -11741,6 +11741,7 @@
    "gauntlets_elven",
    "greaves_fighters",
    "helm_elven",
+   "sheath_staff_steel",
    "under_elven"
   ],
   "9af2daff6bd5": [
@@ -12139,7 +12140,6 @@
    "sheath_staff_mithril",
    "sheath_staff_orcish",
    "sheath_staff_silver",
-   "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
@@ -12977,6 +12977,7 @@
    "gauntlets_elven",
    "greaves_fighters",
    "helm_elven",
+   "sheath_staff_steel",
    "under_elven"
   ],
   "e81f46247c88": [
@@ -13373,7 +13374,6 @@
    "sheath_staff_mithril",
    "sheath_staff_orcish",
    "sheath_staff_silver",
-   "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
@@ -14326,7 +14326,6 @@
    "dagger_adamantium",
    "dagger_adamantium_l",
    "dagger_daedric",
-   "dagger_daedric_l",
    "dagger_dwarven",
    "dagger_dwarven_l",
    "dagger_ebony",
@@ -14657,7 +14656,6 @@
    "sheath_staff_mithril",
    "sheath_staff_orcish",
    "sheath_staff_silver",
-   "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
@@ -14801,9 +14799,11 @@
   ],
   "d5223caf139a": [
    "cuirass_fighters",
+   "dagger_daedric_l",
    "gauntlets_elven",
    "greaves_fighters",
    "helm_elven",
+   "sheath_staff_steel",
    "under_elven"
   ]
  },
@@ -15232,7 +15232,6 @@
    "sheath_staff_mithril",
    "sheath_staff_orcish",
    "sheath_staff_silver",
-   "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
@@ -15333,6 +15332,7 @@
    "gauntlets_elven",
    "greaves_fighters",
    "helm_elven",
+   "sheath_staff_steel",
    "under_elven"
   ]
  },
@@ -17557,7 +17557,6 @@
    "sheath_staff_mithril",
    "sheath_staff_orcish",
    "sheath_staff_silver",
-   "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
@@ -17658,6 +17657,7 @@
    "gauntlets_elven",
    "greaves_fighters",
    "helm_elven",
+   "sheath_staff_steel",
    "under_elven"
   ]
  },
@@ -19732,7 +19732,6 @@
    "dagger_adamantium",
    "dagger_adamantium_l",
    "dagger_daedric",
-   "dagger_daedric_l",
    "dagger_dwarven",
    "dagger_dwarven_l",
    "dagger_ebony",
@@ -20063,7 +20062,6 @@
    "sheath_staff_mithril",
    "sheath_staff_orcish",
    "sheath_staff_silver",
-   "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
@@ -20251,9 +20249,11 @@
   ],
   "4bc9bdd78e84": [
    "cuirass_fighters",
+   "dagger_daedric_l",
    "gauntlets_elven",
    "greaves_fighters",
    "helm_elven",
+   "sheath_staff_steel",
    "under_elven"
   ]
  },
@@ -20266,6 +20266,7 @@
    "gauntlets_elven",
    "greaves_fighters",
    "helm_elven",
+   "sheath_staff_steel",
    "under_elven"
   ],
   "fe96252c9358": [
@@ -20608,7 +20609,6 @@
    "sheath_staff_mithril",
    "sheath_staff_orcish",
    "sheath_staff_silver",
-   "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
@@ -21536,7 +21536,6 @@
    "sheath_staff_mithril",
    "sheath_staff_orcish",
    "sheath_staff_silver",
-   "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
@@ -21673,6 +21672,7 @@
    "gauntlets_elven",
    "greaves_fighters",
    "helm_elven",
+   "sheath_staff_steel",
    "under_elven"
   ]
  },
@@ -22552,6 +22552,7 @@
  "twinguard": {
   "6af05c73da28": [
    "cuirass_fighters",
+   "dagger_daedric_l",
    "gauntlets_elven",
    "greaves_fighters",
    "helm_elven",
@@ -22628,7 +22629,6 @@
    "dagger_adamantium",
    "dagger_adamantium_l",
    "dagger_daedric",
-   "dagger_daedric_l",
    "dagger_dwarven",
    "dagger_dwarven_l",
    "dagger_ebony",
@@ -22951,6 +22951,7 @@
  "twinmarch": {
   "45ef831691d3": [
    "cuirass_fighters",
+   "dagger_daedric_l",
    "gauntlets_elven",
    "greaves_fighters",
    "helm_elven",
@@ -23027,7 +23028,6 @@
    "dagger_adamantium",
    "dagger_adamantium_l",
    "dagger_daedric",
-   "dagger_daedric_l",
    "dagger_dwarven",
    "dagger_dwarven_l",
    "dagger_ebony",
@@ -23350,6 +23350,7 @@
  "twinslash": {
   "2b811a952727": [
    "cuirass_fighters",
+   "dagger_daedric_l",
    "gauntlets_elven",
    "greaves_fighters",
    "helm_elven",
@@ -23426,7 +23427,6 @@
    "dagger_adamantium",
    "dagger_adamantium_l",
    "dagger_daedric",
-   "dagger_daedric_l",
    "dagger_dwarven",
    "dagger_dwarven_l",
    "dagger_ebony",
@@ -23752,6 +23752,7 @@
    "gauntlets_elven",
    "greaves_fighters",
    "helm_elven",
+   "sheath_staff_steel",
    "under_elven"
   ],
   "57237f5e90d4": [
@@ -24094,7 +24095,6 @@
    "sheath_staff_mithril",
    "sheath_staff_orcish",
    "sheath_staff_silver",
-   "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
@@ -24197,6 +24197,7 @@
    "gauntlets_elven",
    "greaves_fighters",
    "helm_elven",
+   "sheath_staff_steel",
    "under_elven"
   ],
   "d773c7222f5d": [
@@ -24593,7 +24594,6 @@
    "sheath_staff_mithril",
    "sheath_staff_orcish",
    "sheath_staff_silver",
-   "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
@@ -26166,6 +26166,7 @@
    "gauntlets_elven",
    "greaves_fighters",
    "helm_elven",
+   "sheath_staff_steel",
    "under_elven"
   ],
   "6b9e8aff8e6a": [
@@ -26490,7 +26491,6 @@
    "sheath_staff_mithril",
    "sheath_staff_orcish",
    "sheath_staff_silver",
-   "sheath_staff_steel",
    "sheath_sword",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
