@@ -2,7 +2,7 @@
 // The site's calls to the account service that carry a session. One door sends a credential, and only in the
 // Authorization header; every answer has the same shape, and a failure is an answer, never a throw.
 import { ACCOUNT_SERVICE, SITE_ASK_MS } from '../siteApi.js';
-import { TERMS_VERSION, PRIVACY_VERSION } from '../../net/legalLaw.js';
+import { ACCEPTED } from '../../net/legalLaw.js';
 import { provenGuest } from '../../net/admitProof.js';
 import {
   SITE_CONFIG_PATH, SESSION_CLOSE_PATH, DEVICE_LOOK_PATH, DEVICE_APPROVE_PATH, PASSKEYS_PATH, PASSKEY_ADD_START_PATH,
@@ -16,8 +16,6 @@ import {
  * @typedef {{ ok: boolean, data?: any, error?: string, status?: number, until?: number, reason?: string|null, wait?: number }} AccountAnswer
  */
 
-/** What a request that makes an account carries: the versions of the two documents its player ticked. */
-export const ACCEPTED = Object.freeze({ terms: TERMS_VERSION, privacy: PRIVACY_VERSION });
 
 /**
  * Ask the service. A `body` makes it a POST; none, a GET. Answers `{ ok: true, data }`, or `{ ok: false, error }`
@@ -50,26 +48,26 @@ export async function accountAsk({ fetch: ask = globalThis.fetch, base = ACCOUNT
 }
 
 /** A guest row and the session that owns it. The proof of work a new account pays is found and sent where one is asked. */
-export const openGuest = (/** @type {AccountIo} */ via, /** @type {string|null} */ label) =>
+export const askGuest = (/** @type {AccountIo} */ via, /** @type {string|null} */ label) =>
   provenGuest((path, body) => accountAsk(via, path, body), { label, ...ACCEPTED });
 /** Name the account this session belongs to. Answers its recovery codes, readable this once. */
-export const register = (/** @type {AccountIo} */ via, /** @type {string} */ handle, /** @type {string} */ password) =>
+export const askRegister = (/** @type {AccountIo} */ via, /** @type {string} */ handle, /** @type {string} */ password) =>
   accountAsk(via, '/v1/auth/register', { handle, password, set: true, ...ACCEPTED });
-export const login = (/** @type {AccountIo} */ via, /** @type {string} */ handle, /** @type {string} */ password, /** @type {string|null} */ label) =>
+export const askSignIn = (/** @type {AccountIo} */ via, /** @type {string} */ handle, /** @type {string} */ password, /** @type {string|null} */ label) =>
   accountAsk(via, '/v1/auth/login', { handle, password, label });
-export const recover = (/** @type {AccountIo} */ via, /** @type {string} */ handle, /** @type {string} */ code, /** @type {string} */ password) =>
+export const askRecover = (/** @type {AccountIo} */ via, /** @type {string} */ handle, /** @type {string} */ code, /** @type {string} */ password) =>
   accountAsk(via, '/v1/auth/recover', { handle, code, password, set: true });
-export const readAccount = (/** @type {AccountIo} */ via) => accountAsk(via, '/v1/account');
+export const askAccount = (/** @type {AccountIo} */ via) => accountAsk(via, '/v1/account');
 export const readCharacters = (/** @type {AccountIo} */ via) => accountAsk(via, '/v1/realm');
 export const readSaves = (/** @type {AccountIo} */ via) => accountAsk(via, '/v1/saves');
-export const changePassword = (/** @type {AccountIo} */ via, /** @type {string} */ oldPassword, /** @type {string} */ password) =>
+export const askPassword = (/** @type {AccountIo} */ via, /** @type {string} */ oldPassword, /** @type {string} */ password) =>
   accountAsk(via, '/v1/account/password', { oldPassword, password });
-export const newRecoveryCodes = (/** @type {AccountIo} */ via, /** @type {string} */ password, /** @type {string} */ code) =>
+export const askRecoveryCodes = (/** @type {AccountIo} */ via, /** @type {string} */ password, /** @type {string} */ code) =>
   accountAsk(via, '/v1/account/recovery-codes', { password, code });
-export const logout = (/** @type {AccountIo} */ via, all = false) => accountAsk(via, '/v1/auth/logout', { all });
-export const unlinkPatreon = (/** @type {AccountIo} */ via) => accountAsk(via, '/v1/patreon/unlink', {});
+export const askSignOut = (/** @type {AccountIo} */ via, all = false) => accountAsk(via, '/v1/auth/logout', { all });
+export const askPatreonUnlink = (/** @type {AccountIo} */ via) => accountAsk(via, '/v1/patreon/unlink', {});
 /** Take one save out of the cloud. The slot is named in the path, each part escaped. */
-export const deleteSave = (/** @type {AccountIo} */ via, /** @type {string} */ characterId, /** @type {string} */ saveName) =>
+export const askSaveDelete = (/** @type {AccountIo} */ via, /** @type {string} */ characterId, /** @type {string} */ saveName) =>
   accountAsk(via, `/v1/saves/${encodeURIComponent(characterId)}/${encodeURIComponent(saveName)}`, null, { method: 'DELETE' });
 
 /** Which of the site's features the service has on. */
@@ -89,7 +87,7 @@ export const startPasskeyLogin = (/** @type {AccountIo} */ via) => accountAsk(vi
 export const finishPasskeyLogin = (/** @type {AccountIo} */ via, /** @type {object} */ answer) => accountAsk(via, PASSKEY_LOGIN_FINISH_PATH, answer);
 
 /** What stands against the account, its record and its appeal; and the appeal itself. */
-export const readStanding = (/** @type {AccountIo} */ via) => accountAsk(via, STANDING_PATH, {});
+export const askStanding = (/** @type {AccountIo} */ via) => accountAsk(via, STANDING_PATH, {});
 export const sendAppeal = (/** @type {AccountIo} */ via, /** @type {string} */ text) => accountAsk(via, APPEAL_PATH, { text });
 /** A banned account has no session: its username and password read its standing, and with `text` file its appeal. */
 /** @param {AccountIo} via @param {string} handle @param {string} password @param {string} [text] */
@@ -100,14 +98,18 @@ export const exportData = (/** @type {AccountIo} */ via) => accountAsk(via, EXPO
 export const askDelete = (/** @type {AccountIo} */ via, /** @type {string} */ password) => accountAsk(via, DELETE_PATH, password ? { password } : { confirm: true });
 export const cancelDelete = (/** @type {AccountIo} */ via) => accountAsk(via, DELETE_CANCEL_PATH, {});
 
-/** The account's Discord link, the address that begins linking, and unlinking. */
+/** The account's Discord link; the address that begins linking, asked with the account's password; and unlinking. */
 export const readDiscord = (/** @type {AccountIo} */ via) => accountAsk(via, DISCORD_LINK_PATH, {});
-export const startDiscordLink = (/** @type {AccountIo} */ via) => accountAsk(via, DISCORD_LINK_START_PATH, {});
+export const startDiscordLink = (/** @type {AccountIo} */ via, /** @type {string} */ password) => accountAsk(via, DISCORD_LINK_START_PATH, { password });
 export const unlinkDiscord = (/** @type {AccountIo} */ via) => accountAsk(via, DISCORD_UNLINK_PATH, {});
+/** The end of a link: the ticket the trip to Discord came back with, shown by the account that began it. */
+export const finishDiscordLink = (/** @type {AccountIo} */ via, /** @type {string} */ ticket) => accountAsk(via, DISCORD_LINK_PATH, { ticket });
 /** A device code for this page, the address that signs in with Discord for it, and the ask for its session. */
 export const startDevice = (/** @type {AccountIo} */ via, /** @type {string|null} */ label) => accountAsk(via, DEVICE_START_PATH, { label });
 export const startDiscordLogin = (/** @type {AccountIo} */ via, /** @type {string} */ code) => accountAsk(via, DISCORD_LOGIN_START_PATH, { code });
-export const pollDevice = (/** @type {AccountIo} */ via, /** @type {string} */ device) => accountAsk(via, DEVICE_POLL_PATH, { device });
+/** With a `ticket`, the ask ends a sign-in with Discord: the ticket and the device's secret together open the session. */
+/** @param {AccountIo} via @param {string} device @param {string} [ticket] */
+export const pollDevice = (via, device, ticket) => accountAsk(via, DEVICE_POLL_PATH, ticket === undefined ? { device } : { device, ticket });
 
 /** The account's characters with whether each has a page; and one turned on or off. */
 export const readPublicChars = (/** @type {AccountIo} */ via) => accountAsk(via, PUBLIC_CHARS_PATH, {});

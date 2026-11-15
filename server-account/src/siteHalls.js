@@ -2,16 +2,31 @@
 // What the website shows of players, all of it public by a choice: the halls of champions, which the game itself
 // names in its titles, and a character's page, which exists only where its owner turned it on. Each read is kept in
 // the isolate a while, so a page many people open costs the database one read a window.
-import { displayName } from './accounts.js';
+import { displayName, wornNameRefusal } from './accounts.js';
 
 /** The seasons each hall answers, and how long an isolate keeps the halls and one character, seconds. */
 export const HALL_SEASONS = 12;
 export const HALLS_KEPT_S = 600;
-export const CHAR_KEPT_S = 300;
+export const CHAR_KEPT_S = 60;
 /** The characters an isolate keeps at once. */
 export const CHARS_KEPT_MAX = 500;
 /** A character's id as the realm mints it. */
 export const CHAR_ID_RE = /^r[0-9a-f]{20}$/;
+
+// A page is public and on the service's own name. A character's record holds words its player's own game sent, and
+// nobody has read them: a page says a race or a class only where it is one of the game's own, and a name only
+// where the law for names read out to everyone lets it be worn.
+/** The eight races as a page reads them, by the form a character's record holds. */
+export const PUBLIC_RACES = Object.freeze({ Breton: 'Breton', Redguard: 'Redguard', Nord: 'Nord', DarkElf: 'Dark Elf', HighElf: 'High Elf', WoodElf: 'Wood Elf', Khajiit: 'Khajiit', Argonian: 'Argonian' });
+/** The stock classes. A class a player made carries a name they typed, and a page shows none for it. */
+export const PUBLIC_CLASSES = Object.freeze(['Mage', 'Spellsword', 'Battlemage', 'Sorcerer', 'Healer', 'Nightblade', 'Bard', 'Burglar', 'Rogue', 'Acrobat', 'Thief', 'Assassin', 'Monk', 'Archer', 'Ranger', 'Barbarian', 'Warrior', 'Knight']);
+/** A record's race as a page says it, or null. @param {unknown} race */
+export const publicRace = (race) => {
+  const key = typeof race === 'string' ? race.replace(/\s+/g, '') : '';
+  return Object.hasOwn(PUBLIC_RACES, key) ? PUBLIC_RACES[/** @type {keyof typeof PUBLIC_RACES} */ (key)] : null;
+};
+/** A record's class as a page says it, or null. @param {unknown} name */
+export const publicClass = (name) => (typeof name === 'string' && PUBLIC_CLASSES.includes(name) ? name : null);
 
 let halls = /** @type {{ at: number, body: any }|null} */ (null);
 /** @type {Map<string, { at: number, body: any }>} */
@@ -74,13 +89,14 @@ export async function publicCharacter({ db, nowS }, id) {
   } catch {
     summary = {};
   }
-  const body = row
+  const body =
+    row && !wornNameRefusal(row.name)
     ? {
         id: row.id,
         name: String(row.name),
-        level: Number.isSafeInteger(summary.level) ? summary.level : null,
-        race: text(summary.race, 24),
-        className: text(summary.className, 40),
+        level: Number.isSafeInteger(summary.level) && summary.level >= 1 ? summary.level : null,
+        race: publicRace(summary.race),
+        className: publicClass(summary.className),
         guild: row.guild ? { name: String(row.guild), tag: text(row.tag, 8) } : null,
         fallen: row.dead_at != null,
         since: row.created_at,
@@ -100,7 +116,8 @@ export async function publicCharsOf({ db }, player) {
 }
 
 /**
- * Turn a character's page on or off. Only its own account does, and only for a character that lives.
+ * Turn a character's page on or off. Only its own account does, and only for a character that lives and whose name
+ * may be read out to everyone.
  * @param {{ db: any, nowS: number }} ctx @param {any} player @param {{ character?: unknown, open?: unknown }} body
  */
 export async function setPublicChar({ db, nowS }, player, body) {
@@ -108,12 +125,14 @@ export async function setPublicChar({ db, nowS }, player, body) {
   if (!body.open) {
     await db.prepare('DELETE FROM site_public_chars WHERE char_id = ? AND player_id = ?').bind(body.character, player.id).run();
   } else {
+    const named = await db.prepare('SELECT name FROM realm_characters WHERE id = ? AND player = ? AND dead_at IS NULL').bind(body.character, player.id).first();
+    if (!named || wornNameRefusal(named.name)) return { error: 'no-page' };
     const put = await db
       .prepare('INSERT OR IGNORE INTO site_public_chars (char_id, player_id, opened_at) SELECT id, player, ?3 FROM realm_characters WHERE id = ?1 AND player = ?2 AND dead_at IS NULL')
       .bind(body.character, player.id, nowS)
       .run();
     const there = put?.meta?.changes || (await db.prepare('SELECT 1 AS one FROM site_public_chars WHERE char_id = ? AND player_id = ?').bind(body.character, player.id).first());
-    if (!there) return { error: 'no-character' };
+    if (!there) return { error: 'no-page' };
   }
   chars.delete(body.character);
   return publicCharsOf({ db }, player);

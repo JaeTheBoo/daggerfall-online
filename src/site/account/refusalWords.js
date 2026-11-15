@@ -2,17 +2,17 @@
 // What the account service's refusals mean, in the reader's language. The service answers one machine word; these
 // are the sentences the game already says for the same words, read from the same catalog keys.
 import { t } from '../../systems/textManager.js';
-import { HANDLE_MAX_LEN, PASSWORD_MIN_LEN, PASSWORD_MAX_LEN } from './accountLaw.js';
+import { SITE_HANDLE_MAX, SITE_PASSWORD_MIN, SITE_PASSWORD_MAX } from './accountLaw.js';
 import { SITE_REFUSAL_WORDS } from '../../net/siteRefusals.js';
 
 const REFUSALS = /** @type {Record<string, () => string>} */ ({
-  'handle-shape': () => t('account.refusal.handleShape', 'A username is one word, 3 to {max} characters, starting with a letter, and no spaces.', { max: HANDLE_MAX_LEN }),
+  'handle-shape': () => t('account.refusal.handleShape', 'A username is one word, 3 to {max} characters, starting with a letter, and no spaces.', { max: SITE_HANDLE_MAX }),
   'handle-refused': () => t('account.refusal.handleRefused', 'That username is not allowed. Pick another.'),
   'handle-email': () => t('account.refusal.handleEmail', 'A username cannot be an email address, because other players see it. Pick another name.'),
   'handle-taken': () => t('account.refusal.handleTaken', 'Somebody already has that username. Pick another.'),
   'password-shape': () => t('account.refusal.passwordShape', 'That password cannot be used. Choose another.'),
-  'password-short': () => t('account.refusal.passwordShort', 'A password is at least {min} characters.', { min: PASSWORD_MIN_LEN }),
-  'password-long': () => t('account.refusal.passwordLong', 'A password is at most {max} characters.', { max: PASSWORD_MAX_LEN }),
+  'password-short': () => t('account.refusal.passwordShort', 'A password is at least {min} characters.', { min: SITE_PASSWORD_MIN }),
+  'password-long': () => t('account.refusal.passwordLong', 'A password is at most {max} characters.', { max: SITE_PASSWORD_MAX }),
   'already-registered': () => t('account.refusal.alreadyRegistered', 'This account already has a username.'),
   'not-registered': () => t('account.refusal.notRegistered', 'This account has no password yet.'),
   'terms-unaccepted': () => t('account.refusal.termsUnaccepted', 'Tick both boxes to agree to the Terms of Service and the Privacy Policy.'),
@@ -34,7 +34,7 @@ const REFUSALS = /** @type {Record<string, () => string>} */ ({
 });
 
 /** A ban as a sentence: its end where it has one, and its reason where one was given. @param {{ until?: number, reason?: string|null }} ban @param {string} locale */
-export function bannedText(ban, locale = 'en') {
+export function siteBannedText(ban, locale = 'en') {
   const until = Number.isSafeInteger(ban?.until) && /** @type {number} */ (ban.until) > 0 ? /** @type {number} */ (ban.until) : 0;
   let day = '';
   if (until) {
@@ -52,9 +52,9 @@ export function bannedText(ban, locale = 'en') {
  * The sentence for a refused answer. A word this table does not hold is said as a problem at the service.
  * @param {{ error?: string, until?: number, reason?: string|null }|string} refused @param {string} [locale]
  */
-export function refusalText(refused, locale = 'en') {
+export function siteRefusalText(refused, locale = 'en') {
   const error = typeof refused === 'string' ? refused : refused?.error;
-  if (error === 'banned') return bannedText(typeof refused === 'string' ? {} : refused, locale);
+  if (error === 'banned') return siteBannedText(typeof refused === 'string' ? {} : refused, locale);
   return (REFUSALS[error] ?? REFUSALS.server)();
 }
 

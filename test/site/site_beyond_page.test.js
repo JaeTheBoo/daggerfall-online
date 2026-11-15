@@ -8,14 +8,14 @@ import { standStaff } from '../staffRig.mjs';
 import { siteDocument, siteStorageFake } from '../siteDom.mjs';
 import { sitePage } from '../../src/site/siteMap.js';
 import { transformSitePage, PUSH_WORKER_FILE } from '../../scripts/siteHtml.mjs';
-import { keepSession } from '../../src/site/account/siteSession.js';
+import { keepSiteSession } from '../../src/site/account/siteSession.js';
 import { mountAccount } from '../../src/site/pages/accountPage.js';
 import { showHalls } from '../../src/site/pages/hallsPage.js';
 import { showCharacter } from '../../src/site/pages/characterPage.js';
-import { drawHalls, characterLine, guildLine, characterIdOf, HALLS } from '../../src/site/hallsView.js';
-import { drawStore, drawPublicChars, priceText, buyAddressOk, pushWords } from '../../src/site/account/deskStore.js';
+import { drawHalls, pageCharacterLine, guildLine, pageCharacterId, HALLS } from '../../src/site/hallsView.js';
+import { drawStore, drawPublicChars, packPriceText, buyAddressOk, pushWords } from '../../src/site/account/deskStore.js';
 import { pushHere, subscribePush, unsubscribePush, pushSubscription, PUSH_WORKER, PUSH_WORDS_KEY } from '../../src/site/account/pushBrowser.js';
-import { refusalText } from '../../src/site/account/refusalWords.js';
+import { siteRefusalText } from '../../src/site/account/refusalWords.js';
 import { _resetSiteHallsForTests } from '../../server-account/src/siteHalls.js';
 import { SITE_HALLS_PATH } from '../../src/net/sitePaths.js';
 
@@ -60,7 +60,7 @@ function pushScope({ permission = 'granted' } = {}) {
 async function deskOf(stood, { hash = '', ...extra } = {}) {
   const who = await stood.registered('Nystul');
   const storage = siteStorageFake();
-  keepSession(storage, { id: who.id, name: 'Nystul', kind: 'linked', sessionId: 's', secret: who.secret });
+  keepSiteSession(storage, { id: who.id, name: 'Nystul', kind: 'linked', sessionId: 's', secret: who.secret });
   const doc = pageDoc('account');
   const at = { hash };
   const page = mountAccount(doc, { via: ioOf(stood), storage, ...extra, hash: () => at.hash, go: () => {} });
@@ -107,10 +107,10 @@ test('SITE-BEYOND a character\'s page says what its record says, or that it is n
   assert.equal(doc.getElementById('character-guild').textContent, '[TST] The Test');
   assert.equal(doc.getElementById('character-fallen').hidden, true);
   assert.equal(doc.getElementById('character-card').getAttribute('data-card'), `${BASE}/v1/site/card?id=r1`);
-  assert.equal(characterLine({ level: null, race: 'Nord' }), 'Nord');
+  assert.equal(pageCharacterLine({ level: null, race: 'Nord' }), 'Nord');
   assert.equal(guildLine(null), '');
-  assert.equal(characterIdOf(`?id=r${'a'.repeat(20)}`), `r${'a'.repeat(20)}`);
-  assert.equal(characterIdOf('?id=<script>'), '');
+  assert.equal(pageCharacterId(`?id=r${'a'.repeat(20)}`), `r${'a'.repeat(20)}`);
+  assert.equal(pageCharacterId('?id=<script>'), '');
 });
 
 test('SITE-BEYOND the store lists the Aurum packs on sale, each with the service\'s own Buy page', () => {
@@ -126,7 +126,7 @@ test('SITE-BEYOND the store lists the Aurum packs on sale, each with the service
   assert.equal(into.textContent, 'Nothing is on sale right now.');
   assert.equal(buyAddressOk(`${BASE}/v1/shop/buy?t=1`, BASE), true);
   assert.equal(buyAddressOk(`${BASE}.evil/v1/shop/buy?t=1`, BASE), false);
-  assert.match(priceText(1050, 'en'), /10\.50/);
+  assert.match(packPriceText(1050, 'en'), /10\.50/);
 });
 
 test('SITE-BEYOND a gift code is redeemed from the Account page, once', async (t) => {
@@ -136,12 +136,12 @@ test('SITE-BEYOND a gift code is redeemed from the Account page, once', async (t
   const { doc } = await deskOf(stood);
   assert.equal(doc.getElementById('form-gift').parentNode.hidden, false);
   await fill(doc, 'form-gift', { code: 'AAAAA-BBBBB-CCCCC' });
-  assert.equal(doc.getElementById('said-gift').textContent, refusalText('gift-code'));
+  assert.equal(doc.getElementById('said-gift').textContent, siteRefusalText('gift-code'));
   await fill(doc, 'form-gift', { code: made.code });
   assert.equal(doc.getElementById('said-gift').textContent, 'You received 250 Aurum.');
   assert.equal(doc.getElementById('form-gift').querySelector('[name]').value, made.code, 'a code is not a password: the field is left as typed');
   await fill(doc, 'form-gift', { code: made.code });
-  assert.equal(doc.getElementById('said-gift').textContent, refusalText('gift-used'));
+  assert.equal(doc.getElementById('said-gift').textContent, siteRefusalText('gift-used'));
   const off = await deskOf(await standService());
   assert.equal(off.doc.getElementById('form-gift').parentNode.hidden, true);
 });
@@ -169,7 +169,7 @@ test('SITE-BEYOND a character is shown on the website by its owner\'s own switch
 
 async function deskOf2(stood, who) {
   const storage = siteStorageFake();
-  keepSession(storage, { id: who.id, name: 'Nystul', kind: 'linked', sessionId: 's', secret: who.secret });
+  keepSiteSession(storage, { id: who.id, name: 'Nystul', kind: 'linked', sessionId: 's', secret: who.secret });
   const doc = pageDoc('account');
   const page = mountAccount(doc, { via: ioOf(stood), storage, hash: () => '' });
   await page.learn();
@@ -200,6 +200,13 @@ test('SITE-BEYOND this browser is subscribed to notifications and unsubscribed, 
   assert.equal(button.textContent, 'Turn notifications on');
   assert.equal(stood.env.DB._raw.prepare('SELECT COUNT(*) AS n FROM push_subs').get().n, 0);
 
+  // signing out takes the subscription with it: the next person at this browser is shown nothing of this account's
+  await button.fire('click');
+  assert.equal(stood.env.DB._raw.prepare('SELECT COUNT(*) AS n FROM push_subs').get().n, 1);
+  await doc.getElementById('sign-out').fire('click');
+  assert.equal(scope.state.sub, null, 'the browser is unsubscribed');
+  assert.equal(stood.env.DB._raw.prepare('SELECT COUNT(*) AS n FROM push_subs').get().n, 0, 'and the service forgot it while the session still stood');
+
   const denied = pushScope({ permission: 'denied' });
   assert.deepEqual(await subscribePush(denied, env.VAPID_PUBLIC_KEY, {}), { ok: false, error: 'push-denied' });
   assert.equal(await unsubscribePush(denied), null);
@@ -214,6 +221,15 @@ test('SITE-BEYOND the push worker is a plain file beside the Account page, and s
   assert.equal(PUSH_WORKER_FILE, 'account/push-sw.js');
   const source = readFileSync(new URL(`../../${PUSH_WORKER_FILE}`, import.meta.url), 'utf8');
   assert.equal(/\bimport\b|importScripts|fetch\(/.test(source), false, 'it loads nothing and asks nothing');
-  assert.match(source, /url\.startsWith\(self\.location\.origin\)/, 'a press opens this site alone');
+  assert.match(source, /new URL\(event\.notification\.data\?\.url\)\.origin === self\.location\.origin/, 'a press opens this site alone, by its whole origin');
+  assert.equal(/startsWith\(self\.location\.origin\)/.test(source), false, 'an address that only begins like the site\'s is not the site\'s');
+  // the worker's own check, run: this site's addresses and nobody else's
+  const opened = [];
+  const ears = {};
+  const self = { location: { origin: 'https://daggerfallonline.com' }, addEventListener: (type, fn) => { ears[type] = fn; }, clients: { openWindow: (url) => opened.push(url) }, registration: {} };
+  new Function('self', 'caches', source)(self, {});
+  for (const url of ['https://daggerfallonline.com/account/#privacy', 'https://daggerfallonline.com.evil.example/', 'https://daggerfallonline.com@evil.example/', 'javascript:alert(1)', undefined, 7])
+    ears.notificationclick({ notification: { close() {}, data: { url } }, waitUntil() {} });
+  assert.deepEqual(opened, ['https://daggerfallonline.com/account/#privacy']);
   for (const key of Object.keys(pushWords())) assert.ok(source.includes(`'${key}'`) || source.includes(`${key}:`), `the worker has English for ${key}`);
 });

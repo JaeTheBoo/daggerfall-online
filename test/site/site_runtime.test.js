@@ -10,7 +10,7 @@ import { SITE_LOCALES, SITE_LOCALE_DIR, SITE_KEY_PREFIXES, siteLocaleName } from
 import { wantedLocale, gameLanguage, keepLocale, loadSiteLocale, applySiteWords, SITE_LANG_KEY, GAME_PREFS_KEY } from '../../src/site/siteText.js';
 import { setLocale, BASE_LOCALE, clearLocaleTables, t } from '../../src/systems/textManager.js';
 import { LOCALE_CATALOG } from '../../src/systems/localeCatalog.js';
-import { worldClock, clockHeadlines, clockText, gateRows, serpentRows, ketchRows, seatRows, resetRows, KETCH_EVERY_HOURS } from '../../src/site/siteClock.js';
+import { worldClock, clockHeadlines, siteClockText, gateRows, serpentRows, ketchRows, seatRows, resetRows, KETCH_EVERY_HOURS } from '../../src/site/siteClock.js';
 import { timerText, eventTimerRows } from '../../src/systems/eventTimers.js';
 import { gateAt } from '../../src/net/gate/gateLaw.js';
 import { serpentAt } from '../../src/net/serpent/serpentLaw.js';
@@ -19,14 +19,14 @@ import { seatWeekOf, seatWeekStartMs } from '../../src/net/townSeatLaw.js';
 import { drawClock, runClock, clockItem, CLOCK_TICK_MS } from '../../src/site/clockView.js';
 import { newsParts, newsRuns, drawNews } from '../../src/site/newsText.js';
 import { newsCard, drawPosts, newsTitle, newsDay } from '../../src/site/newsView.js';
-import { stateWord, statusLine, onlineLine, dayShare, dayLabel, drawDays } from '../../src/site/statusView.js';
+import { statusWord, statusLine, onlineLine, dayShare, dayLabel, drawDays } from '../../src/site/statusView.js';
 import { showStatus } from '../../src/site/pages/statusPage.js';
 import { systemOf, markSystem } from '../../src/site/pages/downloadPage.js';
 import { lightStations, nameProvinces } from '../../src/site/pages/worldPage.js';
 import { chartSvg, chartCities, chartBox, BAY_CITIES } from '../../src/site/tamrielChart.js';
 import { provinceNames } from '../../src/site/worldChart.js';
 import { PROVINCES, provinceAt } from '../../src/world/tamriel/tamrielGeography.js';
-import { siteGet, serviceBase, ACCOUNT_SERVICE, SERVICE_KEY } from '../../src/site/siteApi.js';
+import { siteGet, siteServiceBase, DEV_HOSTS, ACCOUNT_SERVICE, SITE_SERVICE_KEY } from '../../src/site/siteApi.js';
 import { DEFAULT_ACCOUNT_SERVICE, SERVICE_KEY as GAME_SERVICE_KEY, serviceBase as gameServiceBase } from '../../src/net/accountClient.js';
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
@@ -46,8 +46,8 @@ test('SITE-RUN the language: the address first, then the site\'s choice, the gam
   assert.ok(keepLocale(storage, 'es'));
   assert.equal(storage.getItem(SITE_LANG_KEY), 'es');
   assert.equal(wantedLocale({ storage, languages: ['fr'] }), 'es', 'the site\'s own choice over the game\'s');
-  assert.equal(wantedLocale({ params: new URLSearchParams('lang=it'), storage }), 'it', 'the address over all');
-  assert.equal(wantedLocale({ params: new URLSearchParams('lang=xx'), storage }), 'es', 'an unknown language asked for is passed over');
+  assert.equal(wantedLocale({ asked: 'it', storage }), 'it', 'the address over all');
+  assert.equal(wantedLocale({ asked: 'xx', storage }), 'es', 'an unknown language asked for is passed over');
   assert.equal(keepLocale(storage, 'qps-ploc'), false);
   assert.equal(gameLanguage(siteStorageFake({ [GAME_PREFS_KEY]: 'not json' })), null);
   assert.equal(gameLanguage({ getItem() { throw new Error('private window'); } }), null);
@@ -93,7 +93,7 @@ test('SITE-RUN a language\'s site words are cut from its table by their key, and
 
 test('SITE-RUN the clock\'s countdown is the game\'s own, to the second', () => {
   for (const ms of [0, 1, 999, 1000, 59_999, 60_000, 3_599_000, 3_600_000, 86_399_000, 86_400_000, 200_000_000, -5])
-    assert.equal(clockText(ms), timerText(ms), `${ms} ms`);
+    assert.equal(siteClockText(ms), timerText(ms), `${ms} ms`);
 });
 
 test('SITE-RUN the clock\'s moments are the laws\' own, and agree with the game\'s Timers', () => {
@@ -253,7 +253,7 @@ test('SITE-RUN a post is a card with its day and title; bad rows are passed over
 });
 
 test('SITE-RUN the status in words: each state, the one line, the count, and each day\'s bar', () => {
-  assert.deepEqual([stateWord('ok'), stateWord('slow'), stateWord('down'), stateWord('else')], [
+  assert.deepEqual([statusWord('ok'), statusWord('slow'), statusWord('down'), statusWord('else')], [
     { text: 'Up', cls: 'good' }, { text: 'Slow', cls: 'warn' }, { text: 'Down', cls: 'bad' }, { text: 'Not known', cls: '' },
   ]);
   assert.equal(statusLine({ accounts: 'ok', relay: 'ok' }).cls, 'good');
@@ -322,12 +322,17 @@ test('SITE-RUN the download page marks the reader\'s own system, and none on a p
 
 test('SITE-RUN the site asks the account service the game asks, and never throws', async () => {
   assert.equal(ACCOUNT_SERVICE, DEFAULT_ACCOUNT_SERVICE);
-  assert.equal(SERVICE_KEY, GAME_SERVICE_KEY);
-  const storage = siteStorageFake({ [SERVICE_KEY]: 'https://other.invalid' });
-  assert.equal(serviceBase(storage), 'https://other.invalid');
-  assert.equal(serviceBase(storage), gameServiceBase(storage));
-  assert.equal(serviceBase(siteStorageFake({ [SERVICE_KEY]: 'http://plain.invalid' })), ACCOUNT_SERVICE);
-  assert.equal(serviceBase(null), ACCOUNT_SERVICE);
+  assert.equal(SITE_SERVICE_KEY, GAME_SERVICE_KEY);
+  const storage = siteStorageFake({ [SITE_SERVICE_KEY]: 'https://other.invalid' });
+  // a page of the site reads no address kept on the device: whatever it named would be handed a player's password
+  assert.equal(siteServiceBase(storage), ACCOUNT_SERVICE);
+  assert.equal(siteServiceBase(storage, 'daggerfallonline.com'), ACCOUNT_SERVICE);
+  assert.equal(siteServiceBase(storage, 'localhost.evil.example'), ACCOUNT_SERVICE);
+  // a page served from a developer's own machine does, as the game does
+  for (const host of DEV_HOSTS) assert.equal(siteServiceBase(storage, host), 'https://other.invalid', host);
+  assert.equal(siteServiceBase(storage, 'localhost'), gameServiceBase(storage));
+  assert.equal(siteServiceBase(siteStorageFake({ [SITE_SERVICE_KEY]: 'http://plain.invalid' }), 'localhost'), ACCOUNT_SERVICE);
+  assert.equal(siteServiceBase(null, 'localhost'), ACCOUNT_SERVICE);
   const asked = [];
   const ok = await siteGet('/v1/site/news', { fetch: async (url) => { asked.push(url); return { ok: true, status: 200, json: async () => ({ posts: [] }) }; } });
   assert.deepEqual(ok, { ok: true, data: { posts: [] } });

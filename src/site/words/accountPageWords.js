@@ -2,7 +2,7 @@
 // The Account page's words: signing in, making an account, getting back in, and the account's own desk.
 import { t } from '../../systems/textManager.js';
 
-export const accountWords = () => ({
+export const accountPageWords = () => ({
   title: t('site.account.title', 'Account - DFO Online'),
   desc: t('site.account.desc', 'Sign in to DFO Online, create an account, or manage yours: password, recovery codes, devices and cloud saves.'),
   head: t('site.account.head', 'Account'),
@@ -91,7 +91,7 @@ export const accountWords = () => ({
 
   deleteHead: t('site.account.deleteHead', 'Delete your account'),
   deleteText: t('site.account.deleteText', 'Your account is deleted 14 days after you ask. Until then, sign in here to keep it.'),
-  deleteWhat: t('site.account.deleteWhat', 'After that your name, password, devices and cloud saves are erased for good. Records of the shared world stay, with no name on them.'),
+  deleteWhat: t('site.account.deleteWhat', 'After that your sign-in name, password, devices and cloud saves are erased for good, and you leave your guild. What your characters did in the shared world stays as it was written.'),
   deleteAsk: t('site.account.deleteAsk', 'Delete my account'),
   deleteKeep: t('site.account.deleteKeep', 'Keep my account'),
   deleteKept: t('site.account.deleteKept', 'Your account is kept.'),

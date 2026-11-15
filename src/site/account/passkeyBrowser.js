@@ -28,7 +28,7 @@ export function creationOptions(started) {
       user: { id: fromBase64Url(started.user.id), name: started.user.name, displayName: started.user.name },
       pubKeyCredParams: started.algs.map((/** @type {number} */ alg) => ({ type: 'public-key', alg })),
       excludeCredentials: started.exclude.map((/** @type {string} */ id) => ({ type: 'public-key', id: fromBase64Url(id) })),
-      authenticatorSelection: { residentKey: 'required', userVerification: 'preferred' },
+      authenticatorSelection: { residentKey: 'required', userVerification: 'required' },
       attestation: 'none',
       timeout: started.timeout,
     },
@@ -37,7 +37,7 @@ export function creationOptions(started) {
 
 /** What the browser is asked when a passkey signs in. @param {any} started the service's answer to the start */
 export function requestOptions(started) {
-  return { publicKey: { challenge: fromBase64Url(started.challenge), rpId: started.rpId, userVerification: 'preferred', timeout: started.timeout } };
+  return { publicKey: { challenge: fromBase64Url(started.challenge), rpId: started.rpId, userVerification: 'required', timeout: started.timeout } };
 }
 
 /**

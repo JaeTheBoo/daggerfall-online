@@ -1340,6 +1340,12 @@
    "has": "const cofferWeekNow = () => aurumWeekOf(Math.floor((sharedClockOn() ? wallMsForClassicMinutes(worldMinutes()) : Date.now()) / 1000));",
    "clock": "event",
    "why": "the coffer's UTC week, on the relay's instant, so every device fills an emptied coffer again at the Monday the service pays it again"
+  },
+  {
+   "file": "src/site/siteClock.js",
+   "has": "at: Math.round(wallMsForClassicMinutes(eventDay * GATE_DAY_MINUTES)),",
+   "clock": "event",
+   "why": "the website's clock: the wall time at which the next event day begins"
   }
  ]
 }

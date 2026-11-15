@@ -10,9 +10,9 @@ import {
 import * as paths from '../../src/net/sitePaths.js';
 import { ACCEPTED } from '../../src/net/legalLaw.js';
 import { openGuest } from '../../src/net/accountClient.js';
-import { proofOn, proofBitsFor, mintChallenge, spendProof, sweepProofs, PROOF_MADE_WINDOW_S } from '../../server-account/src/proofDoor.js';
+import { proofOn, proofBitsFor, mintChallenge, spendProof, sweepProofs, addressBlock, PROOF_MADE_WINDOW_S } from '../../server-account/src/proofDoor.js';
 import { passwordBreached, breachRefusal, breachOn, BREACH_RANGE_URL, PASSWORD_SET_ROUTES } from '../../server-account/src/breachCheck.js';
-import { deviceCodeOf, sweepDeviceCodes, DEVICE_TTL_S, DEVICE_ALPHABET, DEVICE_POLL_S } from '../../server-account/src/deviceSignIn.js';
+import { deviceCodeOf, sweepDeviceCodes, DEVICE_TTL_S, DEVICE_ALPHABET, DEVICE_POLL_S, DEVICE_SWEEP_A_START } from '../../server-account/src/deviceSignIn.js';
 import { SITE_OPEN_ROUTES, SITE_SESSION_ROUTES, SITE_PATHS, SITE_STAFF_PATHS } from '../../server-account/src/siteRoutes.js';
 import { DEVICE_TRIES_MAX, SITE_ASKS_MAX, SEAL_STATE, sealStep, _resetSiteClockForTests } from '../../server-account/src/site.js';
 import { ROUTES, STAFF_ROUTES } from '../../server-account/src/service.js';
@@ -160,6 +160,34 @@ test('PROOF each account an address makes in the hour raises the next one\'s bit
   assert.equal(proofBitsFor({}, 100), PROOF_BITS_MAX);
 });
 
+test('PROOF proofs sent at once are each weighed against their own place in the line', async () => {
+  const stood = await standService(PROVING);
+  const ctx = { db: stood.env.DB, nowS: 1_800_000_000, subtle, rand };
+  // five challenges at the base, saved up, then spent together: one account's worth of work makes one account
+  const saved = [];
+  for (let i = 0; i < 5; i++) saved.push((await mintChallenge(ctx, stood.env, 'r')).challenge);
+  const solved = await Promise.all(saved.map(async (challenge) => ({ challenge, nonce: await solveProof(challenge) })));
+  const said = await Promise.all(solved.map((proof) => spendProof(ctx, stood.env, 'r', proof)));
+  assert.deepEqual(said.filter((word) => word === null).length, 1);
+  assert.deepEqual(said.filter((word) => word === 'proof-weak').length, 4);
+  assert.equal((await mintChallenge(ctx, stood.env, 'r')).bits, PROOF_BITS_MIN + 1, 'a refused proof gives its place back: one account was made');
+});
+
+test('PROOF an IPv6 host is counted by the block it may roam, an IPv4 one by its address', async () => {
+  assert.equal(addressBlock('203.0.113.7'), '203.0.113.7');
+  assert.equal(addressBlock('2001:db8:12:34:aaaa:bbbb:cccc:dddd'), '2001:db8:12:34::/64');
+  assert.equal(addressBlock('2001:0DB8:0012:0034::1'), '2001:db8:12:34::/64');
+  assert.equal(addressBlock('2001:db8::1'), '2001:db8:0:0::/64');
+  assert.equal(addressBlock('::ffff:203.0.113.7'), '::ffff:203.0.113.7', 'an IPv4 address in IPv6 dress is itself');
+  assert.equal(addressBlock(undefined), '');
+  const stood = await standService(PROVING);
+  const ctx = { db: stood.env.DB, nowS: 1_800_000_000, subtle, rand };
+  const first = await mintChallenge(ctx, stood.env, '2001:db8:12:34::1');
+  assert.equal(await spendProof(ctx, stood.env, '2001:db8:12:34::1', { challenge: first.challenge, nonce: await solveProof(first.challenge) }), null);
+  assert.equal((await mintChallenge(ctx, stood.env, '2001:db8:12:34:ffff::2')).bits, PROOF_BITS_MIN + 1, 'another address of the same block owes more');
+  assert.equal((await mintChallenge(ctx, stood.env, '2001:db8:12:35::1')).bits, PROOF_BITS_MIN, 'another block starts at the base');
+});
+
 test('PROOF a spent proof makes no second account', async () => {
   const stood = await standService(PROVING);
   const ctx = { db: stood.env.DB, nowS: 1_800_000_000, subtle, rand };
@@ -210,6 +238,17 @@ test('BREACH a password on the list is found by its hash\'s first five character
   assert.equal(asked[0][0], `${BREACH_RANGE_URL}${hex.slice(0, 5)}`);
   assert.equal(asked[0][0].includes(hex.slice(5)), false, 'the rest of the hash is never sent');
   assert.equal(asked[0][1].headers['add-padding'], 'true');
+});
+
+test('BREACH the password is checked in the form it is kept, not as it was typed', async () => {
+  const asked = [];
+  const fetch = async (url) => {
+    asked.push(url);
+    return breachList(['Password123', 12])(url);
+  };
+  // full-width letters: kept as the plain ones, which then sign in
+  assert.equal(await passwordBreached('\uFF30\uFF41\uFF53\uFF53\uFF57\uFF4F\uFF52\uFF44\uFF11\uFF12\uFF13', { subtle, fetch }), true);
+  assert.equal(asked[0], `${BREACH_RANGE_URL}${(await sha1Hex('Password123')).slice(0, 5)}`);
 });
 
 test('BREACH a list that fails refuses nothing', async () => {
@@ -296,6 +335,43 @@ test('DEVICE a device is signed in by the account that types its code', async ()
   assert.deepEqual(await from(stood, paths.DEVICE_POLL_PATH, { device: started.device }), { status: 410, body: { error: 'device-gone' } }, 'handed out once');
   assert.equal((await from(stood, paths.DEVICE_POLL_PATH, { device: 'nope' })).status, 410);
   assert.equal(stood.env.DB._raw.prepare('SELECT COUNT(*) AS n FROM auth_device_codes').get().n, 0);
+});
+
+test('DEVICE a code a session approved opens nothing once that session is signed out', async () => {
+  const stood = await standService(DEVICES);
+  const owner = await stood.registered('Outlived');
+  const approved = async (secret) => {
+    const started = (await from(stood, paths.DEVICE_START_PATH, {})).body;
+    assert.equal((await stood.call(paths.DEVICE_APPROVE_PATH, { code: started.code }, secret)).status, 200);
+    return started.device;
+  };
+  const sessionsOf = () => stood.env.DB._raw.prepare('SELECT COUNT(*) AS n FROM sessions WHERE player_id = ?').get(owner.id).n;
+  // whoever held the session keeps an approved code by; the owner signs every device out; the code is worth nothing
+  const kept = await approved(owner.secret);
+  assert.equal((await stood.call('/v1/auth/logout', { all: true }, owner.secret)).status, 200);
+  assert.deepEqual(await from(stood, paths.DEVICE_POLL_PATH, { device: kept }), { status: 410, body: { error: 'device-gone' } });
+  assert.equal(sessionsOf(), 0, 'no session was opened by it');
+  // the same when the owner closes that one device from another
+  const mine = (await stood.call('/v1/auth/login', { handle: 'Outlived', password: 'a good long one' })).body;
+  const theirs = (await stood.call('/v1/auth/login', { handle: 'Outlived', password: 'a good long one' })).body;
+  const held = await approved(theirs.secret);
+  assert.equal((await stood.call(paths.SESSION_CLOSE_PATH, { sessionId: theirs.sessionId }, mine.secret)).body.revoked, 1);
+  assert.equal((await from(stood, paths.DEVICE_POLL_PATH, { device: held })).status, 410);
+  // and when the password is changed, which signs every other device out
+  const other = (await stood.call('/v1/auth/login', { handle: 'Outlived', password: 'a good long one' })).body;
+  const waiting = await approved(other.secret);
+  assert.equal((await stood.call('/v1/account/password', { oldPassword: 'a good long one', password: 'another long one' }, mine.secret)).status, 200);
+  assert.equal((await from(stood, paths.DEVICE_POLL_PATH, { device: waiting })).status, 410);
+  assert.equal(sessionsOf(), 1, 'the one that changed the password');
+  assert.equal(stood.env.DB._raw.prepare('SELECT approved_by FROM auth_device_codes').all().length, 0, 'each code went with its try');
+});
+
+test('DEVICE a new code forgets a few that lapsed, so the table holds little but the codes still good', async () => {
+  const stood = await standService(DEVICES);
+  for (let i = 0; i < DEVICE_SWEEP_A_START + 3; i++) await from(stood, paths.DEVICE_START_PATH, {});
+  stood.env.DB._raw.prepare('UPDATE auth_device_codes SET expires_at = expires_at - ?').run(DEVICE_TTL_S + 1);
+  await from(stood, paths.DEVICE_START_PATH, {});
+  assert.equal(stood.env.DB._raw.prepare('SELECT COUNT(*) AS n FROM auth_device_codes').get().n, 3 + 1);
 });
 
 test('DEVICE a lapsed code opens nothing and is swept', async () => {

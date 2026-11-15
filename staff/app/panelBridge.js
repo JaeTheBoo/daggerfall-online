@@ -1,8 +1,9 @@
 // @ts-check
-// The panel's end of the bridge to game pages (src/net/staffBridge.js). A game page on this device, in a frame of
-// the panel or a tab of its own, carries its staff hook's words here. The panel answers the ones only a staff
-// session can: a follow token for a room, Hide me turned on or off, and the tags over players staff are watching.
-import { STAFF_CHANNEL, STAFF_BRIDGE_KEY } from '../../src/net/staffBridge.js';
+// The panel's end of the bridge to game pages (src/net/staffBridge.js). The panel speaks only with game pages it
+// asked for itself: a frame of its own page, or a tab it opened. It answers the words only a staff session can: a
+// follow token for a room, Hide me turned on or off, and the tags over players staff are watching. A message from
+// any other window, of this site or not, is not read.
+import { BRIDGE_MARK } from '../../src/net/staffBridge.js';
 
 /** How long the tags a game asks for are kept before the panel reads them again, ms. */
 export const TAGS_KEPT_MS = 30_000;
@@ -21,44 +22,71 @@ export async function staffTags(call) {
 }
 
 /**
- * Open the bridge. `call` asks a staff route on the panel's session. Answers `send(said, tab)` to speak to game
- * pages (every one, or one tab), `on(word, fn)` to hear a word, `tabs()` the game pages now bridged, and `close()`.
- * @param {{ call: (path: string, body?: object) => Promise<any>, Channel?: any, storage?: any, now?: () => number }} io
+ * Open the bridge on the panel's window. `call` asks a staff route on the panel's session. Answers `frame(element)`
+ * and `open(url)`, which each make a game page this panel asked for and answer the name it is spoken to by;
+ * `send(said, tab)` to speak to those pages (every one that has answered, or one); `on(word, fn)` to hear a word;
+ * `tabs()` the pages that have answered; `drop(tab)`; and `close()`.
+ * @param {{ call: (path: string, body?: object) => Promise<any>, win?: any, now?: () => number }} io
  */
-export function createPanelBridge({ call, Channel = globalThis.BroadcastChannel, storage = null, now = () => Date.now() }) {
-  if (typeof Channel !== 'function') return null;
-  const channel = new Channel(STAFF_CHANNEL);
+export function createPanelBridge({ call, win = globalThis.window, now = () => Date.now() }) {
+  const origin = win?.location?.origin;
+  if (typeof win?.addEventListener !== 'function' || typeof origin !== 'string' || !origin || origin === 'null') return null;
   /** @type {Map<string, Set<(said: any, tab: string) => void>>} */
   const ears = new Map();
-  const tabs = new Set();
+  /** The game pages this panel asked for, each by the way its window is found. */
+  const peers = /** @type {Map<string, () => any>} */ (new Map());
+  const live = /** @type {Set<string>} */ (new Set());
+  let minted = 0;
   let tags = /** @type {{ at: number, said: any }|null} */ (null);
-  const send = (/** @type {object} */ said, /** @type {string|null} */ tab = null) => channel.postMessage({ to: 'game', tab, said });
-  try {
-    storage?.setItem?.(STAFF_BRIDGE_KEY, '1');
-  } catch {
-    /* a game page then starts its bridge only where its address asks */
-  }
+  const windowOf = (/** @type {string} */ tab) => {
+    try {
+      return peers.get(tab)?.() ?? null;
+    } catch {
+      return null;
+    }
+  };
+  const drop = (/** @type {string} */ tab) => {
+    peers.delete(tab);
+    live.delete(tab);
+  };
+  // A frame has no window until it is on the page, and has none again once it is off: a word for it then is not
+  // sent, and the frame is kept. A tab that was closed is forgotten.
+  const post = (/** @type {string} */ tab, /** @type {object} */ said) => {
+    const peer = windowOf(tab);
+    if (!peer) return undefined;
+    if (peer.closed) return drop(tab);
+    try {
+      return peer.postMessage({ [BRIDGE_MARK]: 1, said }, origin);
+    } catch {
+      return undefined;
+    }
+  };
+  const send = (/** @type {object} */ said, /** @type {string|null} */ tab = null) => {
+    for (const each of tab == null ? [...live] : [tab]) post(each, said);
+  };
 
-  channel.onmessage = async (/** @type {any} */ event) => {
-    const word = event?.data;
-    const said = word?.said;
-    if (word?.to !== 'panel' || !said || typeof said.dfoStaff !== 'string') return;
+  const heard = async (/** @type {any} */ event) => {
+    if (event?.origin !== origin || !event.source) return;
+    const tab = [...peers.keys()].find((each) => windowOf(each) === event.source);
+    const said = event.data?.[BRIDGE_MARK] === 1 ? event.data.said : null;
+    if (!tab || !said || typeof said.dfoStaff !== 'string') return;
     if (said.dfoStaff === 'bridge') {
-      if (said.on) tabs.add(word.tab);
-      else tabs.delete(word.tab);
+      if (said.on) live.add(tab);
+      else live.delete(tab);
     } else if (said.dfoStaff === 'token' && !('tok' in said)) {
-      const minted = await call('/v1/staff/follow', { sub: said.sub, room: said.room ?? null });
-      send({ dfoStaff: 'token', sub: said.sub, room: said.room, tok: minted.ok ? minted.data.token : null }, word.tab);
+      const made = await call('/v1/staff/follow', { sub: said.sub, room: said.room ?? null });
+      send({ dfoStaff: 'token', sub: said.sub, room: said.room, tok: made.ok ? made.data.token : null }, tab);
     } else if (said.dfoStaff === 'hide' && !('ok' in said)) {
       const done = await call('/v1/staff/hide', { on: said.on === true });
-      send({ dfoStaff: 'hide', on: said.on === true, ok: done.ok }, word.tab);
+      send({ dfoStaff: 'hide', on: said.on === true, ok: done.ok }, tab);
       if (done.ok) send({ dfoStaff: 'relink' });
     } else if (said.dfoStaff === 'tags?') {
       if (!tags || now() - tags.at > TAGS_KEPT_MS) tags = { at: now(), said: await staffTags(call) };
-      send({ dfoStaff: 'tags', ...tags.said }, word.tab);
+      send({ dfoStaff: 'tags', ...tags.said }, tab);
     }
-    for (const fn of ears.get(said.dfoStaff) ?? []) fn(said, word.tab);
+    for (const fn of ears.get(said.dfoStaff) ?? []) fn(said, tab);
   };
+  win.addEventListener('message', heard);
 
   return {
     send,
@@ -68,14 +96,26 @@ export function createPanelBridge({ call, Channel = globalThis.BroadcastChannel,
       ears.get(word)?.add(fn);
       return () => ears.get(word)?.delete(fn);
     },
-    tabs: () => [...tabs],
+    tabs: () => [...live],
+    /** A frame of this page that shows the game. @param {{ contentWindow: any }} element */
+    frame(element) {
+      const tab = `frame-${++minted}`;
+      peers.set(tab, () => element.contentWindow);
+      return tab;
+    },
+    /** Open the game in a tab of its own, which keeps this page as its opener. Null where the browser opened none. @param {string} url */
+    open(url) {
+      const opened = win.open(url, '_blank');
+      if (!opened) return null;
+      const tab = `tab-${++minted}`;
+      peers.set(tab, () => opened);
+      return tab;
+    },
+    drop,
     close() {
-      try {
-        storage?.removeItem?.(STAFF_BRIDGE_KEY);
-      } catch {
-        /* nothing was kept */
-      }
-      channel.close();
+      win.removeEventListener('message', heard);
+      peers.clear();
+      live.clear();
     },
   };
 }

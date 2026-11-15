@@ -17,7 +17,9 @@ import { sealUnsealedRows, currentPepperKid, usePeppers } from './passwordPepper
 import { standingOf, fileAppeal, tellAppeals, appealsOn, bannedDoor } from './appeals.js';
 import { exportAccount } from './accountExport.js';
 import { requestErase, cancelErase, eraseStep, eraseOn } from './accountErase.js';
-import { discordLinkOf, discordLinkStart, discordLoginStart, discordCallback, discordUnlink, discordLinkOn, discordSignInOn } from './discordSite.js';
+import {
+  discordLinkOf, discordLinkStart, discordLinkFinish, discordLoginStart, discordLoginFinish, discordCallback, discordUnlink, discordLinkOn, discordSignInOn, setLinkedRole,
+} from './discordSite.js';
 import { discordNewsStep, discordEventsStep, sweepDiscordEvents, discordEventsOn } from './discordClock.js';
 import { siteHalls, publicCharacter, publicCharsOf, setPublicChar, shareCardSvg, HALLS_KEPT_S, CHAR_KEPT_S } from './siteHalls.js';
 import { redeemGift, giftsOn } from './giftCodes.js';
@@ -27,7 +29,7 @@ import { pushDoor, pushAppealsStep, pushOn } from './webPush.js';
 /** What a refusal word answers as; a word not here is a 400. */
 export const SITE_STATUS = Object.freeze({
   rate: 429, 'bad-login': 401, 'bad-passkey': 401, banned: 403, 'passkeys-off': 404, 'device-off': 404, 'device-code': 404, 'device-gone': 410,
-  'not-found': 404, method: 405, 'appeals-off': 404, 'delete-off': 404, 'appeal-none': 409, 'appeal-open': 409, 'appeal-answered': 409, 'delete-guild': 409, 'not-banned': 409, 'discord-off': 404, 'no-character': 404, 'site-closed': 503, 'aurum-closed': 409,
+  'not-found': 404, method: 405, frozen: 403, 'appeals-off': 404, 'delete-off': 404, 'appeal-none': 409, 'appeal-open': 409, 'appeal-answered': 409, 'delete-guild': 409, 'not-banned': 409, 'discord-off': 404, 'discord-taken': 409, 'no-page': 404, 'site-closed': 503, 'aurum-closed': 409,
   ...GIFT_STATUS,
   server: 500,
 });
@@ -75,7 +77,7 @@ export async function siteOpenDoor(ctx, env, path, req) {
     if (overAccountRate(`site:read:${req.address}`, ctx.nowS, SITE_READS_MAX, 60)) return answered({ error: 'rate' });
     if (path === SITE_HALLS_PATH) return { body: await siteHalls(ctx), maxAge: HALLS_KEPT_S };
     const who = await publicCharacter(ctx, req.query?.id);
-    if (!who) return answered({ error: 'no-character' });
+    if (!who) return answered({ error: 'no-page' });
     return path === SITE_CARD_PATH ? { svg: shareCardSvg(who), maxAge: CHAR_KEPT_S } : { body: who, maxAge: CHAR_KEPT_S };
   }
   if (path === DISCORD_CALLBACK_PATH) {
@@ -89,7 +91,9 @@ export async function siteOpenDoor(ctx, env, path, req) {
   if ((path === DEVICE_START_PATH || path === DEVICE_POLL_PATH) && !deviceOn(env)) return answered({ error: 'device-off' });
   if (path === PROOF_PATH || path === DEVICE_POLL_PATH) {
     if (overAccountRate(`site:${path}:${req.address}`, ctx.nowS, SITE_ASKS_MAX, 60)) return answered({ error: 'rate' });
-    return answered(path === PROOF_PATH ? await mintChallenge(ctx, env, req.address) : await devicePoll(ctx, body));
+    if (path === PROOF_PATH) return answered(await mintChallenge(ctx, env, req.address));
+    // a poll that carries a ticket is the end of a sign-in with Discord
+    return answered(body.ticket === undefined ? await devicePoll(ctx, body) : await discordLoginFinish(ctx, env, body));
   }
   if (await overRate(ctx, `ip:${req.address}`, 60)) return answered({ error: 'rate' });
   if (path === DEVICE_START_PATH) return answered(await deviceStart(ctx, body));
@@ -116,13 +120,13 @@ export async function siteSessionDoor(ctx, env, path, req) {
   if (path === DEVICE_LOOK_PATH || path === DEVICE_APPROVE_PATH) {
     if (!deviceOn(env)) return answered({ error: 'device-off' });
     if (await overRate(ctx, `devc:${player.id}`, DEVICE_TRIES_MAX, DEVICE_TRIES_WINDOW_S)) return answered({ error: 'rate' });
-    return answered(path === DEVICE_LOOK_PATH ? await deviceLook(ctx, body) : await deviceApprove(ctx, player, body));
+    return answered(path === DEVICE_LOOK_PATH ? await deviceLook(ctx, body) : await deviceApprove(ctx, req.who, body));
   }
   if (path === PUBLIC_CHARS_PATH) return answered(body.character === undefined ? await publicCharsOf(ctx, player) : await setPublicChar(ctx, player, body));
   if (path === GIFT_PATH) return answered(await redeemGift(ctx, env, player, body));
   if (path === PUSH_PATH) return answered(await pushDoor(ctx, env, player, body));
-  if (path === DISCORD_LINK_PATH) return answered(await discordLinkOf(ctx, env, player));
-  if (path === DISCORD_LINK_START_PATH) return answered(await discordLinkStart(ctx, env, player, req.origin ?? ''));
+  if (path === DISCORD_LINK_PATH) return answered(body.ticket === undefined ? await discordLinkOf(ctx, env, player) : await discordLinkFinish(ctx, env, player, body));
+  if (path === DISCORD_LINK_START_PATH) return answered(await discordLinkStart(ctx, env, player, body, req.origin ?? ''));
   if (path === DISCORD_UNLINK_PATH) return answered(await discordUnlink(ctx, env, player));
   if (path === STANDING_PATH) return answered(await standingOf(ctx, env, player));
   if (path === APPEAL_PATH) return answered(await fileAppeal(ctx, env, player, body));
@@ -137,8 +141,32 @@ export async function siteSessionDoor(ctx, env, path, req) {
   return answered({ error: 'not-found' });
 }
 
-/** The seconds between two runs of the site's sweeps. */
+/**
+ * AFTER A RECOVERY. A recovery is how an owner takes an account back, so what its taker could have left to come
+ * back in by goes: the passkeys and the Discord link. Then every session but the recovery's own is closed once
+ * more, for one that slipped in while those went. The second sign-out runs only while the recovery's session stands.
+ * @param {any} ctx @param {any} env @param {{ id: string, sessionId: string }} recovered @param {any} [fetchFn]
+ */
+export async function siteAfterRecover(ctx, env, recovered, fetchFn = (/** @type {string} */ url, /** @type {any} */ init) => globalThis.fetch(url, init)) {
+  const { db } = ctx;
+  // The recovery itself is done and its answer carries the owner's new codes: a failure here is logged, never thrown.
+  try {
+    const link = await db.prepare('SELECT discord_id FROM discord_links WHERE player_id = ?').bind(recovered.id).first();
+    await db.batch([
+      db.prepare('DELETE FROM passkeys WHERE player_id = ?').bind(recovered.id),
+      db.prepare('DELETE FROM passkey_challenges WHERE player_id = ?').bind(recovered.id),
+      db.prepare('DELETE FROM discord_links WHERE player_id = ?').bind(recovered.id),
+      db.prepare('DELETE FROM sessions WHERE player_id = ?1 AND id != ?2 AND EXISTS (SELECT 1 FROM sessions WHERE id = ?2 AND player_id = ?1)').bind(recovered.id, recovered.sessionId),
+    ]);
+    if (link?.discord_id) await setLinkedRole(env, fetchFn, link.discord_id, false);
+  } catch (err) {
+    console.error('[site] what a recovery leaves behind was not cleared', /** @type {any} */ (err)?.message ?? err);
+  }
+}
+
+/** The seconds between two runs of the site's sweeps, and the most pages one run takes from a table. */
 export const SITE_SWEEP_EVERY_S = 3600;
+export const SITE_SWEEP_ROUNDS = 20;
 /** The fact the clock keeps of the pass that seals old password hashes: where it stopped, and under which secret. */
 export const SEAL_STATE = 'password-seal';
 let swept = 0;
@@ -175,6 +203,17 @@ export async function sealStep(ctx, env) {
   return pass.sealed;
 }
 
+/** A sweep run until it finds less than a page, the firing's budget ends, or it has gone round enough. */
+async function sweepAll(/** @type {() => Promise<number>} */ sweep, /** @type {number} */ page, /** @type {() => boolean} */ budget) {
+  let gone = 0;
+  for (let round = 0; round < SITE_SWEEP_ROUNDS && budget(); round++) {
+    const took = Number(await sweep()) || 0;
+    gone += took;
+    if (took < page) break;
+  }
+  return gone;
+}
+
 /**
  * ONE FIRING OF THE SITE'S SCHEDULE: each part bounded, none stopping the next, and the sweeps once an hour.
  * Answers what moved. @param {{ db: any, nowS: number, budget: () => boolean, subtle?: SubtleCrypto }} ctx @param {any} env @param {number} page
@@ -184,9 +223,9 @@ export async function siteTick(ctx, env, page) {
   const parts = [() => siteStatusMinute(ctx, env), () => sealStep(ctx, env), () => tellAppeals(ctx, env), () => eraseStep(ctx, env), () => pushAppealsStep(ctx, env)];
   if (ctx.nowS - swept >= SITE_SWEEP_EVERY_S) {
     parts.push(() => sweepSiteStatus(ctx.db, ctx.nowS, page, env));
-    if (proofOn(env)) parts.push(() => sweepProofs(ctx.db, ctx.nowS, page));
-    if (passkeySite(env)) parts.push(() => sweepPasskeyChallenges(ctx.db, ctx.nowS, page));
-    if (deviceOn(env)) parts.push(() => sweepDeviceCodes(ctx.db, ctx.nowS, page));
+    if (proofOn(env)) parts.push(() => sweepAll(() => sweepProofs(ctx.db, ctx.nowS, page), page, ctx.budget));
+    if (passkeySite(env)) parts.push(() => sweepAll(() => sweepPasskeyChallenges(ctx.db, ctx.nowS, page), page, ctx.budget));
+    if (deviceOn(env)) parts.push(() => sweepAll(() => sweepDeviceCodes(ctx.db, ctx.nowS, page), page, ctx.budget));
     // the bot's hour: the news the channel has not heard, and the week's event on the server's calendar
     parts.push(() => discordNewsStep(ctx, env), () => discordEventsStep(ctx, env));
     if (discordEventsOn(env)) parts.push(() => sweepDiscordEvents(ctx.db, ctx.nowS, page));

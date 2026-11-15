@@ -4,7 +4,7 @@ import { startSite } from '../siteShell.js';
 import { homeWords } from '../words/homePageWords.js';
 import { clockHeadlines } from '../siteClock.js';
 import { runClock } from '../clockView.js';
-import { siteGet, serviceBase } from '../siteApi.js';
+import { siteGet, siteServiceBase } from '../siteApi.js';
 import { drawPosts } from '../newsView.js';
 
 /** The posts the home page shows, and how many lines of each. */
@@ -21,7 +21,7 @@ if (typeof document !== 'undefined') {
     }
     const posts = doc.getElementById('posts');
     if (!posts) return;
-    const answer = await siteGet('/v1/site/news', { base: serviceBase(storage) });
+    const answer = await siteGet('/v1/site/news', { base: siteServiceBase(storage) });
     if (answer.ok && drawPosts(doc, posts, answer.data.posts, { locale, most: HOME_POSTS, limit: HOME_POST_LINES, headingTag: 'h3' }))
       doc.getElementById('news')?.removeAttribute('hidden');
   });

@@ -23,7 +23,21 @@ export function proofBitsFor(env, made) {
   return Math.min(PROOF_BITS_MAX, base + Math.max(0, Math.floor(made) || 0));
 }
 
-const madeKey = (/** @type {string} */ address) => `made:${address}`;
+/**
+ * The block an address's accounts are counted in: the address itself, or for an IPv6 address the /64 it sits in,
+ * every address of which one host may use. @param {unknown} address
+ */
+export function addressBlock(address) {
+  const text = String(address ?? '').toLowerCase();
+  if (!text.includes(':') || text.includes('.')) return text;
+  const [head, tail] = text.split('::');
+  const left = head ? head.split(':') : [];
+  const right = tail ? tail.split(':') : [];
+  const groups = tail === undefined ? left : [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill('0'), ...right];
+  return `${groups.slice(0, 4).map((group) => group.replace(/^0+(?=.)/, '')).join(':')}::/64`;
+}
+
+const madeKey = (/** @type {string} */ address) => `made:${addressBlock(address)}`;
 const windowStart = (/** @type {number} */ nowS) => Math.floor(nowS / PROOF_MADE_WINDOW_S) * PROOF_MADE_WINDOW_S;
 
 /** The accounts `address` has made in the hour that is open. @param {any} db @param {string} address @param {number} nowS */
@@ -52,7 +66,9 @@ export async function mintChallenge(ctx, env, address) {
 /**
  * Spend the proof a request to make an account carries. Null when the account may be made; else the refusal:
  * `proof-needed` (none sent), `proof-bad` (not this service's, lapsed, another address's or unanswered),
- * `proof-weak` (fewer bits than the address owes now) or `proof-spent`.
+ * `proof-weak` (fewer bits than the address owes now) or `proof-spent`. The address's count is raised first and
+ * read back from that one write, so of several proofs sent at once each is weighed against its own place in the
+ * line; a proof that is then refused gives its place back.
  * @param {{ db: any, nowS: number, subtle: SubtleCrypto }} ctx @param {any} env @param {string} address @param {any} proof
  * @returns {Promise<string|null>}
  */
@@ -66,19 +82,24 @@ export async function spendProof(ctx, env, address, proof) {
   const mark = fromBase64Url(read.mark, 64);
   if (!mark || !(await ctx.subtle.verify('HMAC', key, mark, markedText(read.signed, address)))) return 'proof-bad';
   if (!proofAnswers(proof.challenge, proof.nonce)) return 'proof-bad';
-  if (read.bits < proofBitsFor(env, await madeBy(ctx.db, address, ctx.nowS))) return 'proof-weak';
-  const spent = await ctx.db.prepare('INSERT OR IGNORE INTO auth_proofs (id, expires_at) VALUES (?, ?)').bind(read.id, read.expires).run();
-  if (!spent?.meta?.changes) return 'proof-spent';
-  await ctx.db
+  const placed = await ctx.db
     .prepare(
       `INSERT INTO rate_limits (key, window_start, count) VALUES (?, ?, 1)
        ON CONFLICT(key) DO UPDATE SET
          count = CASE WHEN rate_limits.window_start >= excluded.window_start THEN rate_limits.count + 1 ELSE 1 END,
-         window_start = MAX(rate_limits.window_start, excluded.window_start)`,
+         window_start = MAX(rate_limits.window_start, excluded.window_start)
+       RETURNING count`,
     )
     .bind(madeKey(address), windowStart(ctx.nowS))
-    .run();
-  return null;
+    .first();
+  const before = Math.max(0, (Number(placed?.count) || 1) - 1);
+  const refused = async (/** @type {string} */ word) => {
+    await ctx.db.prepare('UPDATE rate_limits SET count = count - 1 WHERE key = ? AND window_start = ? AND count > 0').bind(madeKey(address), windowStart(ctx.nowS)).run();
+    return word;
+  };
+  if (read.bits < proofBitsFor(env, before)) return refused('proof-weak');
+  const spent = await ctx.db.prepare('INSERT OR IGNORE INTO auth_proofs (id, expires_at) VALUES (?, ?)').bind(read.id, read.expires).run();
+  return spent?.meta?.changes ? null : refused('proof-spent');
 }
 
 /** Forget the spent proofs whose challenges have lapsed, a page at a time. Answers how many went. @param {any} db @param {number} nowS @param {number} page */

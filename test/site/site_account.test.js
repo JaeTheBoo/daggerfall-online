@@ -7,16 +7,15 @@ import { standService } from '../accountDb.mjs';
 import { siteDocument, siteStorageFake } from '../siteDom.mjs';
 import { sitePage, SITE_PAGES } from '../../src/site/siteMap.js';
 import { transformSitePage, SITE_CONTENT_POLICY } from '../../scripts/siteHtml.mjs';
-import { SESSION_KEY, readSession, keepSession, adoptName, forgetSession } from '../../src/site/account/siteSession.js';
+import { SITE_SESSION_KEY, readSession, keepSiteSession, adoptName, forgetSiteSession } from '../../src/site/account/siteSession.js';
 import { SESSION_KEY as GAME_SESSION_KEY, storedSession, keepSession as gameKeepSession, accountRefusalText, PASSWORD_MIN_LEN as GAME_PASSWORD_MIN, PASSWORD_MAX_LEN as GAME_PASSWORD_MAX, HANDLE_MAX_LEN as GAME_HANDLE_MAX } from '../../src/net/accountClient.js';
-import { handleProblem, passwordProblem, deviceLabel, PASSWORD_MIN_LEN, PASSWORD_MAX_LEN, HANDLE_MAX_LEN } from '../../src/site/account/accountLaw.js';
+import { handleProblem, passwordProblem, deviceLabel, SITE_PASSWORD_MIN, SITE_PASSWORD_MAX, SITE_HANDLE_MAX } from '../../src/site/account/accountLaw.js';
 import { PASSWORD_MIN, PASSWORD_MAX } from '../../server-account/src/password.js';
 import { handleRefusal } from '../../server-account/src/accounts.js';
-import { refusalText, bannedText, REFUSAL_WORDS } from '../../src/site/account/refusalWords.js';
-import { accountAsk, ACCEPTED, readAccount, deleteSave } from '../../src/site/account/accountApi.js';
-import { ACCEPTED as GAME_ACCEPTED } from '../../src/net/legalLaw.js';
+import { siteRefusalText, siteBannedText, REFUSAL_WORDS } from '../../src/site/account/refusalWords.js';
+import { accountAsk, askAccount, askSaveDelete } from '../../src/site/account/accountApi.js';
 import { signIn, createAccount, recoverAccount, signOut, loadAccount } from '../../src/site/account/accountFlows.js';
-import { viewFor, showView, mountAccount, ACCOUNT_VIEWS } from '../../src/site/pages/accountPage.js';
+import { accountViewFor, showView, mountAccount, ACCOUNT_VIEWS } from '../../src/site/pages/accountPage.js';
 import { drawProfile, drawCharacters, drawDevices, drawSaves, drawLinks, drawCodes, codesFileText, deskDay, deskSize, patreonLinkOk } from '../../src/site/account/accountDesk.js';
 import { nameAccount } from '../../src/site/siteShell.js';
 
@@ -38,32 +37,31 @@ const shown = (doc) => doc.querySelectorAll('[data-view]').filter((section) => !
 const GOOD = { handle: 'Nystul', password: 'a good long one', again: 'a good long one', terms: true, privacy: true };
 
 test('SITE-ACCOUNT the site keeps its session where the game keeps it, in the game\'s shape', () => {
-  assert.equal(SESSION_KEY, GAME_SESSION_KEY);
+  assert.equal(SITE_SESSION_KEY, GAME_SESSION_KEY);
   const storage = siteStorageFake();
   assert.equal(readSession(storage), null);
-  assert.ok(keepSession(storage, { id: 'p1', name: 'Nystul', kind: 'linked', sessionId: 's1', secret: 'x'.repeat(43) }));
+  assert.ok(keepSiteSession(storage, { id: 'p1', name: 'Nystul', kind: 'linked', sessionId: 's1', secret: 'x'.repeat(43) }));
   assert.deepEqual(storedSession(storage), { id: 'p1', name: 'Nystul', kind: 'linked', sessionId: 's1', secret: 'x'.repeat(43) }, 'the game reads what the site wrote');
   gameKeepSession(storage, { id: 'p1', name: 'Nystul', kind: 'linked', sessionId: 's1', secret: 'y'.repeat(43), glyphs: ['founder'], aura: null });
   assert.equal(readSession(storage).secret, 'y'.repeat(43), 'the site reads what the game wrote');
-  keepSession(storage, { id: 'p1', name: 'Nystul', kind: 'linked', sessionId: 's2', secret: 'z'.repeat(43) });
+  keepSiteSession(storage, { id: 'p1', name: 'Nystul', kind: 'linked', sessionId: 's2', secret: 'z'.repeat(43) });
   assert.deepEqual(readSession(storage).glyphs, ['founder'], 'the same account keeps what the game adopted');
-  keepSession(storage, { id: 'p2', name: 'Other', kind: 'linked', sessionId: 's3', secret: 'w'.repeat(43) });
+  keepSiteSession(storage, { id: 'p2', name: 'Other', kind: 'linked', sessionId: 's3', secret: 'w'.repeat(43) });
   assert.equal(readSession(storage).glyphs, undefined, 'another account starts fresh');
-  assert.equal(keepSession(storage, { id: 'p3', name: 'x', kind: 'guest', sessionId: 's', secret: '' }), false);
+  assert.equal(keepSiteSession(storage, { id: 'p3', name: 'x', kind: 'guest', sessionId: 's', secret: '' }), false);
   assert.equal(adoptName(storage, { name: 'Renamed', kind: 'linked' }, 'w'.repeat(43)), true);
   assert.equal(readSession(storage).name, 'Renamed');
   assert.equal(adoptName(storage, { name: 'Thief' }, 'not the secret'), false, 'only into the session that asked');
   assert.equal(adoptName(storage, { name: 'Renamed', kind: 'linked' }, 'w'.repeat(43)), false, 'nothing to write');
-  forgetSession(storage);
+  forgetSiteSession(storage);
   assert.equal(readSession(storage), null);
-  assert.equal(readSession(siteStorageFake({ [SESSION_KEY]: '{bad' })), null);
+  assert.equal(readSession(siteStorageFake({ [SITE_SESSION_KEY]: '{bad' })), null);
   assert.equal(readSession({ getItem() { throw new Error('private window'); } }), null);
 });
 
 test('SITE-ACCOUNT the forms\' own checks are the service\'s bounds', () => {
-  assert.deepEqual([PASSWORD_MIN_LEN, PASSWORD_MAX_LEN, HANDLE_MAX_LEN], [PASSWORD_MIN, PASSWORD_MAX, GAME_HANDLE_MAX]);
-  assert.deepEqual([PASSWORD_MIN_LEN, PASSWORD_MAX_LEN], [GAME_PASSWORD_MIN, GAME_PASSWORD_MAX]);
-  assert.deepEqual(ACCEPTED, GAME_ACCEPTED);
+  assert.deepEqual([SITE_PASSWORD_MIN, SITE_PASSWORD_MAX, SITE_HANDLE_MAX], [PASSWORD_MIN, PASSWORD_MAX, GAME_HANDLE_MAX]);
+  assert.deepEqual([SITE_PASSWORD_MIN, SITE_PASSWORD_MAX], [GAME_PASSWORD_MIN, GAME_PASSWORD_MAX]);
   for (const name of ['Nystul', 'ab', 'a b c', '1abc', 'x'.repeat(25), 'me@example.com', 'Karolis', 'Zo-e_9']) {
     const said = handleProblem(name);
     const service = handleRefusal(name);
@@ -83,12 +81,12 @@ test('SITE-ACCOUNT the forms\' own checks are the service\'s bounds', () => {
 
 test('SITE-ACCOUNT a refusal is said in the game\'s own sentences, and an unknown word as a problem at the service', () => {
   for (const word of ['handle-shape', 'handle-taken', 'handle-email', 'password-short', 'password-long', 'bad-login', 'bad-code', 'codes-moved', 'rate', 'auth', 'queue', 'server', 'offline', 'already-registered', 'terms-unaccepted', 'no-storage'])
-    assert.equal(refusalText(word), accountRefusalText(word), word);
-  assert.equal(refusalText('a word nobody knows'), accountRefusalText('server'));
-  assert.equal(refusalText({ error: 'mismatch' }), 'The two passwords are not the same.');
-  assert.equal(bannedText({}), 'This account is banned.');
-  assert.match(bannedText({ until: 1_800_000_000, reason: 'botting' }, 'en'), /^This account is banned until .*2027.*\. Reason: botting$/);
-  assert.equal(refusalText({ error: 'banned', until: 0, reason: null }), 'This account is banned.');
+    assert.equal(siteRefusalText(word), accountRefusalText(word), word);
+  assert.equal(siteRefusalText('a word nobody knows'), accountRefusalText('server'));
+  assert.equal(siteRefusalText({ error: 'mismatch' }), 'The two passwords are not the same.');
+  assert.equal(siteBannedText({}), 'This account is banned.');
+  assert.match(siteBannedText({ until: 1_800_000_000, reason: 'botting' }, 'en'), /^This account is banned until .*2027.*\. Reason: botting$/);
+  assert.equal(siteRefusalText({ error: 'banned', until: 0, reason: null }), 'This account is banned.');
   assert.ok(REFUSAL_WORDS.includes('maintenance'));
 });
 
@@ -106,7 +104,7 @@ test('SITE-ACCOUNT an ask carries the credential in its header alone, and every 
   await accountAsk({ fetch, base: 'https://a.invalid', secret: 'the-secret' }, '/v1/account/password', { oldPassword: 'a', password: 'b' });
   assert.equal(asked[1].init.method, 'POST');
   assert.ok(!asked[1].url.includes('the-secret') && !asked[1].init.body.includes('the-secret'), 'never in the address or the body');
-  await deleteSave({ fetch, base: 'https://a.invalid', secret: 'the-secret' }, 'char-1', 'my save/../x');
+  await askSaveDelete({ fetch, base: 'https://a.invalid', secret: 'the-secret' }, 'char-1', 'my save/../x');
   assert.equal(asked[2].url, 'https://a.invalid/v1/saves/char-1/my%20save%2F..%2Fx');
   assert.equal(asked[2].init.method, 'DELETE');
   assert.deepEqual(await accountAsk({ fetch: async () => { throw new Error('down'); } }, '/v1/account'), { ok: false, error: 'offline' });
@@ -195,20 +193,20 @@ test('SITE-ACCOUNT a banned account is told its ban at the door, and no session 
   assert.equal(answer.ok, false);
   assert.equal(answer.error, 'banned');
   assert.equal(answer.reason, 'botting');
-  assert.match(refusalText(answer, 'en'), /^This account is banned until .+\. Reason: botting$/);
+  assert.match(siteRefusalText(answer, 'en'), /^This account is banned until .+\. Reason: botting$/);
   assert.equal(readSession(storage), null);
 });
 
 test('SITE-ACCOUNT the view: a signed-out device at a door, a signed-in one at its desk', () => {
   assert.deepEqual(ACCOUNT_VIEWS, ['sign-in', 'create', 'recover', 'codes', 'banned', 'desk']);
-  assert.equal(viewFor('', null), 'sign-in');
-  assert.equal(viewFor('#create', null), 'create');
-  assert.equal(viewFor('#recover', null), 'recover');
-  assert.equal(viewFor('#codes', null), 'sign-in', 'the codes are never shown by an address');
-  assert.equal(viewFor('#desk', null), 'sign-in');
-  assert.equal(viewFor('#create', { kind: 'linked' }), 'desk');
-  assert.equal(viewFor('#create', { kind: 'guest' }), 'create', 'a guest may name itself');
-  assert.equal(viewFor('', { kind: 'guest' }), 'desk');
+  assert.equal(accountViewFor('', null), 'sign-in');
+  assert.equal(accountViewFor('#create', null), 'create');
+  assert.equal(accountViewFor('#recover', null), 'recover');
+  assert.equal(accountViewFor('#codes', null), 'sign-in', 'the codes are never shown by an address');
+  assert.equal(accountViewFor('#desk', null), 'sign-in');
+  assert.equal(accountViewFor('#create', { kind: 'linked' }), 'desk');
+  assert.equal(accountViewFor('#create', { kind: 'guest' }), 'create', 'a guest may name itself');
+  assert.equal(accountViewFor('', { kind: 'guest' }), 'desk');
   const doc = pageDoc('account');
   assert.deepEqual(doc.querySelectorAll('[data-view]').map((section) => section.getAttribute('data-view')), ACCOUNT_VIEWS);
   assert.deepEqual(shown(doc), [], 'every view starts hidden: a page with no script shows its notice alone');
@@ -244,6 +242,10 @@ test('SITE-ACCOUNT the page: create, write the codes down, the desk, a new passw
   doc.getElementById('codes-file').dispatch('click');
   assert.equal(files[0][0], 'dfo-online-recovery-codes.txt');
   assert.ok(files[0][1].includes('Nystul') && files[0][1].includes(codes[7]));
+  // the codes are shown this once: the game saving in another tab, or a moved address, does not take them away
+  await page.refresh();
+  assert.deepEqual(shown(doc), ['codes'], 'nothing but their own Done leaves the codes');
+  assert.equal(doc.getElementById('codes').children.length, 8);
   doc.getElementById('codes-done').dispatch('click');
   await page.refresh();
   assert.deepEqual(shown(doc), ['desk']);
@@ -364,7 +366,7 @@ test('SITE-ACCOUNT every page carries the content policy: its own scripts only, 
 test('SITE-ACCOUNT the account read the page asks is the service\'s, for the session it holds', async () => {
   const stood = await standService();
   const who = await stood.registered('Karolis');
-  const answer = await readAccount({ ...ioOf(stood), secret: who.secret });
+  const answer = await askAccount({ ...ioOf(stood), secret: who.secret });
   assert.equal(answer.ok, true);
   assert.deepEqual(Object.keys(answer.data).sort(), ['account', 'aurum', 'devices', 'pass', 'patreon', 'shop', 'wardrobe']);
 });

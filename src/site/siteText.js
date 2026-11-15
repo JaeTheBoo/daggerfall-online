@@ -36,16 +36,16 @@ export function gameLanguage(storage) {
 /**
  * The language a visit is read in: the address's `?lang=`, then the site's own picker, then the game's choice, then
  * the browser's first language the site offers, then English.
- * @param {{ params?: URLSearchParams|null, storage?: any, languages?: readonly string[] }} [from]
+ * `asked` is what the address said, read by its caller. @param {{ asked?: string|null, storage?: any, languages?: readonly string[] }} [from]
  */
-export function wantedLocale({ params = null, storage = null, languages = [] } = {}) {
+export function wantedLocale({ asked = null, storage = null, languages = [] } = {}) {
   let kept = null;
   try {
     kept = storage?.getItem?.(SITE_LANG_KEY) ?? null;
   } catch {
     kept = null;
   }
-  for (const code of [params?.get?.('lang'), kept, gameLanguage(storage)]) if (offered(code)) return /** @type {string} */ (code);
+  for (const code of [asked, kept, gameLanguage(storage)]) if (offered(code)) return /** @type {string} */ (code);
   const has = /** @type {any} */ ((/** @type {string} */ code) => SITE_LOCALES.includes(code));
   return localeForBrowser(languages, has) ?? BASE_LOCALE;
 }

@@ -1,7 +1,7 @@
 // @ts-check
 // The shared clock drawn on a page: a list of rows, each counting to its moment, kept in step once a second.
 import { t } from '../systems/textManager.js';
-import { clockText } from './siteClock.js';
+import { siteClockText } from './siteClock.js';
 
 /** How often a drawn clock is read again, ms. */
 export const CLOCK_TICK_MS = 1000;
@@ -33,7 +33,7 @@ export function clockItem(doc, row, now) {
   label.textContent = row.live ? t('site.clock.endsIn', 'Ends in') : t('site.clock.startsIn', 'Starts in');
   const time = doc.createElement('span');
   time.className = 'when-time';
-  time.textContent = clockText(row.at - now);
+  time.textContent = siteClockText(row.at - now);
   when.append(label, time);
   item.append(dot, body, when);
   return item;

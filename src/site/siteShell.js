@@ -1,20 +1,16 @@
 // @ts-check
 // What every page of the site does once it is read: speak the reader's language, fold the menu on a narrow screen,
 // and offer the other languages. A page's own module calls `startSite` first and builds on what it answers.
+import { appStorage } from '../systems/appStorage.js';
+import { pageParam } from '../systems/pageQuery.js';
 import { BASE_LOCALE } from '../systems/textManager.js';
 import { shellWords } from './words/shellWords.js';
 import { SITE_LOCALES, siteLocaleName } from './siteLocales.js';
 import { wantedLocale, loadSiteLocale, applySiteWords, keepLocale } from './siteText.js';
 import { readSession } from './account/siteSession.js';
 
-/** The browser's storage, or null where it is switched off: touching it throws in some private windows. */
-export function siteStorage() {
-  try {
-    return globalThis.localStorage ?? null;
-  } catch {
-    return null;
-  }
-}
+/** The site's storage: the game's own, through the game's one door to it, or null where it is switched off. */
+export const siteStorage = () => appStorage();
 
 /** The menu behind its button on a narrow screen. Without this script the menu wraps under the bar instead. */
 function foldMenu(doc) {
@@ -77,7 +73,7 @@ export async function startSite({ words = {} } = {}) {
   const all = { shell: shellWords, ...words };
   foldMenu(doc);
   const wanted = wantedLocale({
-    params: new URLSearchParams(location.search),
+    asked: pageParam('lang'),
     storage,
     languages: navigator.languages ?? [],
   });

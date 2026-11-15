@@ -3,11 +3,11 @@
 // session; signing in names no account first, because the credential says whose it is. A passkey belongs to one site,
 // so the service takes none until it is told the site's name (`PASSKEY_RP_ID`) and the origins it is served from
 // (`PASSKEY_ORIGINS`, comma-separated).
-import { openSession, displayName, accountKind } from './accounts.js';
-import { verifyPassword } from './passwordPepper.js';
+import { openSession, displayName, accountKind, overRate } from './accounts.js';
+import { passwordRefused } from './passwordProof.js';
 import { isBanned } from './sanctions.js';
 import { toBase64Url, fromBase64Url } from './siteKeys.js';
-import { PASSKEY_ALGS, FLAG_PRESENT, readAuthData, attestedAuthData, readClientData, coseToJwk, verifyAssertion } from './webauthn.js';
+import { PASSKEY_ALGS, FLAG_PRESENT, FLAG_VERIFIED, readAuthData, attestedAuthData, readClientData, coseToJwk, verifyAssertion } from './webauthn.js';
 
 /** The most passkeys one account holds. */
 export const PASSKEY_MAX = 10;
@@ -17,6 +17,14 @@ export const PASSKEY_TTL_S = 300;
 export const PASSKEY_LABEL_MAX = 64;
 /** The name an authenticator shows for the site. */
 export const PASSKEY_RP_NAME = 'DFO Online';
+/** The times one account may begin adding a passkey in a window. */
+export const PASSKEY_ADDS_MAX = 20;
+export const PASSKEY_ADDS_WINDOW_S = 600;
+/** Challenges that lapsed, forgotten each time a new one is made, so the table holds little but the ones still good. */
+export const PASSKEY_SWEEP_A_START = 5;
+// A passkey is the only thing a sign-in with it asks for, so the authenticator must have checked who holds it (a
+// PIN, a fingerprint, a face) as well as that somebody is there.
+const CHECKED = FLAG_PRESENT | FLAG_VERIFIED;
 
 /**
  * The site passkeys belong to: `{ id, origins }`, or null where the service is told none.
@@ -41,6 +49,7 @@ async function mintChallenge(ctx, kind, playerId) {
   const challenge = ctx.rand(new Uint8Array(32));
   const id = toBase64Url(await sha256(ctx.subtle, challenge));
   await ctx.db.prepare('INSERT INTO passkey_challenges (id, kind, player_id, expires_at) VALUES (?, ?, ?, ?)').bind(id, kind, playerId, ctx.nowS + PASSKEY_TTL_S).run();
+  await sweepPasskeyChallenges(ctx.db, ctx.nowS, PASSKEY_SWEEP_A_START);
   return toBase64Url(challenge);
 }
 
@@ -76,13 +85,17 @@ export async function passkeysOf(ctx, env, player) {
 
 /**
  * Begin adding a passkey. An account with a password proves it first, so a borrowed session adds no key of its own.
- * Answers what the browser's ceremony needs, or `passkeys-off`, `bad-login`, `passkeys-full`.
+ * An account holds one unanswered challenge: a new one takes the place of the last.
+ * Answers what the browser's ceremony needs, or `passkeys-off`, `rate`, `bad-login`, `passkeys-full`.
  * @param {any} ctx @param {any} env @param {any} player @param {{ password?: unknown }} body
  */
 export async function passkeyAddStart(ctx, env, player, body) {
   const site = passkeySite(env);
   if (!site) return { error: 'passkeys-off' };
-  if (player.password && !(await verifyPassword(body?.password, player.password, { subtle: ctx.subtle }))) return { error: 'bad-login' };
+  if (await overRate(ctx, `pkadd:${player.id}`, PASSKEY_ADDS_MAX, PASSKEY_ADDS_WINDOW_S)) return { error: 'rate' };
+  const refused = await passwordRefused(ctx, player, body?.password);
+  if (refused) return { error: refused };
+  await ctx.db.prepare("DELETE FROM passkey_challenges WHERE kind = 'add' AND player_id = ?").bind(player.id).run();
   const held = await ctx.db.prepare('SELECT id FROM passkeys WHERE player_id = ? LIMIT ?').bind(player.id, PASSKEY_MAX).all();
   const ids = (held?.results ?? []).map((/** @type {any} */ row) => row.id);
   if (ids.length >= PASSKEY_MAX) return { error: 'passkeys-full' };
@@ -109,7 +122,7 @@ export async function passkeyAddFinish(ctx, env, player, body) {
   const authData = client && attestation ? attestedAuthData(attestation) : null;
   const read = authData ? readAuthData(authData) : null;
   const key = read?.credentialId ? coseToJwk(read.cose) : null;
-  if (!read || !read.credentialId || !key || !(read.flags & FLAG_PRESENT)) return { error: 'bad-passkey' };
+  if (!read || !read.credentialId || !key || (read.flags & CHECKED) !== CHECKED) return { error: 'bad-passkey' };
   if (!sameBytes(read.rpIdHash, await sha256(ctx.subtle, utf8(site.id)))) return { error: 'bad-passkey' };
   const id = toBase64Url(read.credentialId);
   const label = labelOf(body?.label);
@@ -152,7 +165,7 @@ export async function passkeyLoginFinish(ctx, env, body) {
   const authData = fromBase64Url(body?.authData, 2048);
   const signature = fromBase64Url(body?.signature, 2048);
   const read = authData ? readAuthData(authData) : null;
-  if (!client || !authData || !signature || !read || typeof body?.id !== 'string' || !(read.flags & FLAG_PRESENT)) return refused;
+  if (!client || !authData || !signature || !read || typeof body?.id !== 'string' || (read.flags & CHECKED) !== CHECKED) return refused;
   if (!sameBytes(read.rpIdHash, await sha256(ctx.subtle, utf8(site.id)))) return refused;
   const row = await ctx.db.prepare('SELECT id, player_id, public_key, alg, sign_count FROM passkeys WHERE id = ?').bind(body.id).first();
   if (!row) return refused;
@@ -170,8 +183,16 @@ export async function passkeyLoginFinish(ctx, env, body) {
   const player = await ctx.db.prepare('SELECT * FROM players WHERE id = ?').bind(row.player_id).first();
   if (!player) return refused;
   if (isBanned(player, ctx.nowS)) return { error: 'banned', until: player.banned_until, reason: player.ban_reason ?? null };
-  await ctx.db.prepare('UPDATE passkeys SET sign_count = ?, last_used = ? WHERE id = ?').bind(read.signCount, ctx.nowS, row.id).run();
+  // The count moves only from the one this answer was checked against, and the passkey must still be the account's
+  // when its session stands: one removed while this ran opens nothing.
+  const stands = ctx.db.prepare('SELECT 1 AS one FROM passkeys WHERE id = ? AND player_id = ?').bind(row.id, player.id);
+  const counted = await ctx.db.prepare('UPDATE passkeys SET sign_count = ?, last_used = ? WHERE id = ? AND player_id = ? AND sign_count = ?').bind(read.signCount, ctx.nowS, row.id, player.id, row.sign_count).run();
+  if (!counted?.meta?.changes) return refused;
   const session = await openSession(ctx, player.id, typeof body.label === 'string' ? body.label : null);
+  if (!(await stands.first())) {
+    await ctx.db.prepare('DELETE FROM sessions WHERE id = ?').bind(session.sessionId).run();
+    return refused;
+  }
   return { id: player.id, name: displayName(player), kind: accountKind(player), ...session };
 }
 

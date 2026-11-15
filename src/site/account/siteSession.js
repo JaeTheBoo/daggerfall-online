@@ -1,9 +1,9 @@
 // @ts-check
 // The session this device signed in with, kept where the game keeps it: the site and the game share an address, so
-// signing in on one is signing in on the other. The shape is the game's own (net/accountClient.js keepSession).
+// signing in on one is signing in on the other. The shape is the game's own (net/accountClient.js keepSiteSession).
 
-/** Where the session is kept (net/accountClient.js SESSION_KEY). */
-export const SESSION_KEY = 'dagger.account.session';
+/** Where the session is kept (net/accountClient.js SITE_SESSION_KEY). */
+export const SITE_SESSION_KEY = 'dagger.account.session';
 
 /**
  * The stored session, or null. A shape, not a truth: only a call says whether the service still honours it.
@@ -11,7 +11,7 @@ export const SESSION_KEY = 'dagger.account.session';
  */
 export function readSession(storage) {
   try {
-    const raw = storage?.getItem?.(SESSION_KEY);
+    const raw = storage?.getItem?.(SITE_SESSION_KEY);
     if (!raw) return null;
     const kept = JSON.parse(raw);
     return typeof kept?.secret === 'string' && kept.secret ? kept : null;
@@ -25,12 +25,12 @@ export function readSession(storage) {
  * same account's; another account's is written fresh. Recovery codes are never part of this.
  * @param {any} storage @param {{ id: string, name: string, kind: string, sessionId: string, secret: string }} session
  */
-export function keepSession(storage, { id, name, kind, sessionId, secret }) {
+export function keepSiteSession(storage, { id, name, kind, sessionId, secret }) {
   if (typeof secret !== 'string' || !secret) return false;
   const was = readSession(storage);
   const base = was && was.id === id ? was : {};
   try {
-    storage?.setItem?.(SESSION_KEY, JSON.stringify({ ...base, id, name, kind, sessionId, secret }));
+    storage?.setItem?.(SITE_SESSION_KEY, JSON.stringify({ ...base, id, name, kind, sessionId, secret }));
     return true;
   } catch {
     return false;
@@ -46,7 +46,7 @@ export function adoptName(storage, view, secret) {
   if (view?.kind === 'guest' || view?.kind === 'linked') next.kind = view.kind;
   if (next.name === was.name && next.kind === was.kind) return false;
   try {
-    storage?.setItem?.(SESSION_KEY, JSON.stringify(next));
+    storage?.setItem?.(SITE_SESSION_KEY, JSON.stringify(next));
     return true;
   } catch {
     return false;
@@ -54,9 +54,9 @@ export function adoptName(storage, view, secret) {
 }
 
 /** Forget the session: on a sign-out, and whenever the service says it no longer knows it. @param {any} storage */
-export function forgetSession(storage) {
+export function forgetSiteSession(storage) {
   try {
-    storage?.removeItem?.(SESSION_KEY);
+    storage?.removeItem?.(SITE_SESSION_KEY);
     return true;
   } catch {
     return false;

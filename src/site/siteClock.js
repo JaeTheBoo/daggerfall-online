@@ -141,7 +141,7 @@ export const KETCH_EVERY_HOURS = KT_EVERY_MS / 3_600_000;
  * Seconds round up, so a row never reads 0:00 before its moment.
  * @param {number} span the time left, ms
  */
-export function clockText(span) {
+export function siteClockText(span) {
   const total = Math.max(0, Math.ceil(span / 1000));
   const days = Math.floor(total / 86400);
   const hours = Math.floor((total % 86400) / 3600);

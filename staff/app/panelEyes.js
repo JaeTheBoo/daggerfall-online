@@ -1,7 +1,7 @@
 // @ts-check
-// Eyes: watch the game through one player's camera. The game runs in a frame of this page (or a tab of its own) with
-// the bridge on; the panel tells its staff hook whom to follow, and mints each room's follow token on the staff
-// session. The player and everyone near them see nothing.
+// Eyes: watch the game through one player's camera. The game runs in a frame of this page, or in a tab this page
+// opened, with the bridge on; the panel tells its staff hook whom to follow, and mints each room's follow token on
+// the staff session. The player and everyone near them see nothing.
 import { make, say } from './panelDom.js';
 import { ID_RE } from './panelRender.js';
 
@@ -26,25 +26,31 @@ export function eyesView({ bridge, hide, hidden }, query) {
     if (!ID_RE.test(target.value.trim())) return say(said, 'That is not an account id.', 'bad');
     want = target.value.trim();
     if (!ready) return say(said, 'Waiting for the game to load. The follow starts when it answers.');
-    bridge.send({ dfoStaff: 'follow', sub: want });
+    toMine({ dfoStaff: 'follow', sub: want });
     return say(said, 'Following. Their camera shows once the hub says where they are.', 'good');
+  };
+  const frame = make('iframe', { class: 'eyes', src: GAME_URL, title: 'The game, followed', allow: 'fullscreen; autoplay' });
+  /** The game pages this view asked for: its frame, and any tab it opened. It speaks to these and no other. */
+  const mine = new Set([bridge.frame(frame)]);
+  const toMine = (/** @type {object} */ word) => {
+    for (const tab of mine) bridge.send(word, tab);
   };
   const off = [
     bridge.on('bridge', (/** @type {any} */ word, /** @type {string} */ tab) => {
-      if (word.on) bridge.send({ dfoStaff: 'hook?' }, tab);
+      if (word.on && mine.has(tab)) bridge.send({ dfoStaff: 'hook?' }, tab);
     }),
-    bridge.on('hook', (/** @type {any} */ word) => {
+    bridge.on('hook', (/** @type {any} */ word, /** @type {string} */ tab) => {
+      if (!mine.has(tab)) return undefined;
       if (word.v !== HOOK_VERSION) return say(said, `This game build's staff hook is version ${word.v}; the panel knows version ${HOOK_VERSION}. Update the panel.`, 'bad');
       ready = true;
       if (want) follow();
       else say(said, 'The game is ready. Enter an account id, or pick Eyes on a player\'s card.');
       return undefined;
     }),
-    bridge.on('act', (/** @type {any} */ word) => {
-      if (word.act === 'follow' && ID_RE.test(String(word.sub))) target.value = word.sub;
+    bridge.on('act', (/** @type {any} */ word, /** @type {string} */ tab) => {
+      if (mine.has(tab) && word.act === 'follow' && ID_RE.test(String(word.sub))) target.value = word.sub;
     }),
   ];
-  const frame = make('iframe', { class: 'eyes', src: GAME_URL, title: 'The game, followed', allow: 'fullscreen; autoplay' });
   const hideButton = make('button', { class: 'btn', type: 'button' }, 'Hide me');
   const drawHide = async () => {
     const on = await hidden();
@@ -58,7 +64,7 @@ export function eyesView({ bridge, hide, hidden }, query) {
   say(said, 'Loading the game. It needs its game files on this browser, as any play does.');
   // the game's hook answers only once its world is up, so it is asked until it does
   const ask = () => {
-    if (!ready) for (const tab of bridge.tabs()) bridge.send({ dfoStaff: 'hook?' }, tab);
+    if (!ready) toMine({ dfoStaff: 'hook?' });
   };
   const asking = setInterval(ask, HOOK_ASK_MS);
   ask();
@@ -70,16 +76,21 @@ export function eyesView({ bridge, hide, hidden }, query) {
         make('button', { class: 'btn primary', type: 'button', onclick: follow }, 'Follow'),
         make('button', { class: 'btn', type: 'button', onclick: () => {
           want = '';
-          bridge.send({ dfoStaff: 'unlock' });
+          toMine({ dfoStaff: 'unlock' });
           say(said, 'Let go.');
         } }, 'Let go'),
         hideButton,
-        make('a', { class: 'btn', href: GAME_URL, target: '_blank', rel: 'noopener' }, 'Open the game in a tab')),
+        make('button', { class: 'btn', type: 'button', onclick: () => {
+          const tab = bridge.open(GAME_URL);
+          if (tab) mine.add(tab);
+          else say(said, 'The browser did not open a tab. Allow pop-ups for this site.', 'bad');
+        } }, 'Open the game in a tab')),
       said, frame),
     leave() {
       clearInterval(asking);
       for (const stop of off) stop();
-      bridge.send({ dfoStaff: 'unlock' });
+      toMine({ dfoStaff: 'unlock' });
+      for (const tab of mine) if (tab.startsWith('frame-')) bridge.drop(tab);
     },
   };
 }

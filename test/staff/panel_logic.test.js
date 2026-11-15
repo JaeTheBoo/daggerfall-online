@@ -3,15 +3,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { standStaff, STAFF_PASSWORD } from '../staffRig.mjs';
-import { memoryKeyStore, memoryStorage, channelHub, gameWindow } from '../panelRig.mjs';
+import { memoryKeyStore, memoryStorage, pagesFake } from '../panelRig.mjs';
 import { staffWords as serverWords, STAFF_SESSION_HEADER, STAFF_KEYS_MAX } from '../../server-account/src/staff.js';
 import { staffWords, deviceKey, keysSupported } from '../../staff/app/panelKey.js';
-import { createStaffApi, refusalText, serviceBase, SESSION_HEADER, SESSION_KEY, ACCOUNT_SERVICE, SERVICE_KEY, REFUSALS } from '../../staff/app/panelApi.js';
+import { createStaffApi, refusalText, SESSION_HEADER, SESSION_KEY, ACCOUNT_SERVICE, REFUSALS } from '../../staff/app/panelApi.js';
+import * as panelApi from '../../staff/app/panelApi.js';
+import { readFileSync } from 'node:fs';
 import { openSession } from '../../staff/app/panelSignIn.js';
 import { readHash, hashFor } from '../../staff/app/panelRouter.js';
 import { createPanelBridge, staffTags, TAGS_KEPT_MS } from '../../staff/app/panelBridge.js';
-import { startStaffBridge, staffBridgeWanted, STAFF_CHANNEL, STAFF_BRIDGE_KEY, BRIDGE_ECHO_MAX } from '../../src/net/staffBridge.js';
-import { DEFAULT_ACCOUNT_SERVICE, SERVICE_KEY as GAME_SERVICE_KEY } from '../../src/net/accountClient.js';
+import { startStaffBridge, staffBridgeWanted, BRIDGE_MARK, BRIDGE_ECHO_MAX } from '../../src/net/staffBridge.js';
+import { DEFAULT_ACCOUNT_SERVICE } from '../../src/net/accountClient.js';
 
 const { subtle } = globalThis.crypto;
 const apiOf = (stood, storage = memoryStorage(), onEnded = () => {}) =>
@@ -88,6 +90,20 @@ test('PANEL-SIGNIN a new browser enrols once with an owner\'s invite, then signs
 
   const other = apiOf(stood, storage);
   assert.equal(other.session().token, api.session().token, 'the tab\'s session outlives a reload');
+
+  // an owner forgets this browser's key: the service says only that the sign-in was not accepted, for good. An
+  // invite entered with "enrol again" replaces the key, and the browser is in once more.
+  await api.close();
+  stood.raw.prepare("UPDATE staff_keys SET revoked_at = ? WHERE label = 'Web panel (test)'").run(Math.floor(Date.now() / 1000));
+  assert.equal((await openSession(io, { handle: 'Asynian', password: STAFF_PASSWORD })).error, 'staff-login');
+  const fresh = (await stood.staff('/v1/staff/invite', { handle: 'Asynian' }, stood.chief.session)).body.invite;
+  assert.equal((await openSession(io, { handle: 'Asynian', password: STAFF_PASSWORD, invite: fresh })).error, 'staff-login', 'an invite alone signs with the dead key still');
+  const before = [...store.kept.values()][0].pub;
+  const next = (await stood.staff('/v1/staff/invite', { handle: 'Asynian' }, stood.chief.session)).body.invite;
+  const back = await openSession(io, { handle: 'Asynian', password: STAFF_PASSWORD, invite: next, again: true, label: 'Web panel (again)' });
+  assert.equal(back.ok, true, JSON.stringify(back));
+  assert.notEqual([...store.kept.values()][0].pub, before, 'a new key, made on this browser');
+  assert.equal((await openSession(io, { handle: 'Asynian', password: STAFF_PASSWORD, again: true })).ok, true, '"again" with no invite forgets nothing');
 });
 
 test('PANEL-API a session the service ends is dropped, and a refusal is a sentence', async (t) => {
@@ -111,9 +127,11 @@ test('PANEL-API a session the service ends is dropped, and a refusal is a senten
   assert.equal(refusalText('staff-claimed'), REFUSALS['staff-claimed']);
   assert.equal(refusalText({ error: 'something-new' }), 'Refused: something-new.');
   assert.equal(ACCOUNT_SERVICE, DEFAULT_ACCOUNT_SERVICE);
-  assert.equal(SERVICE_KEY, GAME_SERVICE_KEY);
-  assert.equal(serviceBase(memoryStorage({ [SERVICE_KEY]: 'https://other.example' })), 'https://other.example');
-  assert.equal(serviceBase(memoryStorage({ [SERVICE_KEY]: 'javascript:alert(1)' })), ACCOUNT_SERVICE);
+  // the panel asks one service: no address kept on the device moves it, and the page lets it connect nowhere else
+  assert.deepEqual(['serviceBase', 'SERVICE_KEY'].filter((name) => name in panelApi), []);
+  assert.equal(createStaffApi({ storage: memoryStorage({ 'dagger.account.service': 'https://other.example' }) }).base, ACCOUNT_SERVICE);
+  const page = readFileSync(new URL('../../staff/index.html', import.meta.url), 'utf8');
+  assert.match(page, new RegExp(`connect-src 'self' ${ACCOUNT_SERVICE.replace(/[.]/g, '[.]')};`));
 });
 
 test('PANEL-ROUTER an address is a path and its own query, and back', () => {
@@ -125,9 +143,11 @@ test('PANEL-ROUTER an address is a path and its own query, and back', () => {
   assert.equal(hashFor('/home'), '#/home');
 });
 
-test('PANEL-BRIDGE the game\'s staff words reach the panel, and the panel\'s are spoken on the game\'s own window', async () => {
-  const hub = channelHub();
-  const win = gameWindow();
+test('PANEL-BRIDGE the game\'s staff words reach the panel that framed it, and the panel\'s are spoken on the game\'s own window', async () => {
+  const pages = pagesFake();
+  const panelPage = pages.page();
+  const game = pages.page({ search: '?staff=1', parent: panelPage });
+  const origin = game.self.location.origin;
   const asked = [];
   const call = async (path, body) => {
     asked.push([path, body]);
@@ -137,76 +157,120 @@ test('PANEL-BRIDGE the game\'s staff words reach the panel, and the panel\'s are
     if (path === '/v1/staff/watch') return { ok: true, data: { watch: [{ target: 'b'.repeat(24) }] } };
     return { ok: false, error: 'server' };
   };
-  const storage = memoryStorage();
-  const panel = createPanelBridge({ call, Channel: hub.Channel, storage });
-  assert.equal(storage.getItem(STAFF_BRIDGE_KEY), '1', 'game pages on this device are told to start their bridge');
+  const panel = createPanelBridge({ call, win: panelPage.self });
+  const tab = panel.frame({ contentWindow: pages.view(game, panelPage) });
   const hooks = [];
-  panel.on('hook', (said, tab) => hooks.push([said.v, tab]));
-  const stop = startStaffBridge(win, { Channel: hub.Channel, tab: 'tab-1' });
-  await hub.settle();
-  assert.deepEqual(panel.tabs(), ['tab-1']);
+  panel.on('hook', (said, from) => hooks.push([said.v, from]));
+  assert.equal(staffBridgeWanted(game.self), true);
+  const stop = startStaffBridge(game.self);
+  await pages.settle();
+  assert.deepEqual(panel.tabs(), [tab]);
 
   panel.send({ dfoStaff: 'hook?' });
-  await hub.settle();
-  assert.deepEqual(win.heard.at(-1), { dfoStaff: 'hook?' }, 'spoken on the game\'s window, to its own origin');
-  win.postMessage({ dfoStaff: 'hook', v: 1 }, win.location.origin);
-  await hub.settle();
-  assert.deepEqual(hooks, [[1, 'tab-1']]);
+  await pages.settle();
+  assert.deepEqual(game.spoken.at(-1), { dfoStaff: 'hook?' }, 'spoken on the game\'s window, to its own origin');
+  game.self.postMessage({ dfoStaff: 'hook', v: 1 }, origin);
+  await pages.settle();
+  assert.deepEqual(hooks, [[1, tab]]);
 
-  win.postMessage({ dfoStaff: 'token', sub: 's'.repeat(24), room: 'cell:1,2' }, win.location.origin);
-  await hub.settle();
+  game.self.postMessage({ dfoStaff: 'token', sub: 's'.repeat(24), room: 'cell:1,2' }, origin);
+  await pages.settle();
   assert.deepEqual(asked.at(-1), ['/v1/staff/follow', { sub: 's'.repeat(24), room: 'cell:1,2' }], 'minted on the staff session, by the panel');
-  assert.deepEqual(win.heard.at(-1), { dfoStaff: 'token', sub: 's'.repeat(24), room: 'cell:1,2', tok: 'tok-1' });
+  assert.deepEqual(game.spoken.at(-1), { dfoStaff: 'token', sub: 's'.repeat(24), room: 'cell:1,2', tok: 'tok-1' });
   assert.equal(asked.filter(([path]) => path === '/v1/staff/follow').length, 1, 'the answer is not carried back as a new ask');
 
-  win.postMessage({ dfoStaff: 'hide', on: true }, win.location.origin);
-  await hub.settle();
+  game.self.postMessage({ dfoStaff: 'hide', on: true }, origin);
+  await pages.settle();
   assert.deepEqual(asked.at(-1), ['/v1/staff/hide', { on: true }]);
-  assert.deepEqual(win.heard.slice(-2), [{ dfoStaff: 'hide', on: true, ok: true }, { dfoStaff: 'relink' }]);
+  assert.deepEqual(game.spoken.slice(-2), [{ dfoStaff: 'hide', on: true, ok: true }, { dfoStaff: 'relink' }]);
 
-  win.postMessage({ dfoStaff: 'tags?' }, win.location.origin);
-  await hub.settle();
-  const tags = win.heard.at(-1);
+  game.self.postMessage({ dfoStaff: 'tags?' }, origin);
+  await pages.settle();
+  const tags = game.spoken.at(-1);
   assert.equal(tags.dfoStaff, 'tags');
   assert.deepEqual(tags.list, [{ sub: 'a'.repeat(24), level: 'high', why: 'threat,wave', watch: false }, { sub: 'b'.repeat(24), level: null, why: '', watch: true }]);
   const before = asked.length;
-  win.postMessage({ dfoStaff: 'tags?' }, win.location.origin);
-  await hub.settle();
+  game.self.postMessage({ dfoStaff: 'tags?' }, origin);
+  await pages.settle();
   assert.equal(asked.length, before, `the tags are kept ${TAGS_KEPT_MS / 1000} s`);
 
-  win.postMessage({ other: 'word' }, win.location.origin);
-  win.postMessage({ dfoStaff: 'act', act: 'follow', sub: 'x' }, 'https://evil.example');
-  await hub.settle();
+  game.self.postMessage({ other: 'word' }, origin);
+  await pages.settle();
   stop();
-  await hub.settle();
+  await pages.settle();
   assert.deepEqual(panel.tabs(), []);
   panel.close();
-  assert.equal(storage.getItem(STAFF_BRIDGE_KEY), null);
   assert.ok(BRIDGE_ECHO_MAX > 8);
-  assert.equal(STAFF_CHANNEL, 'dfo-staff');
+  assert.equal(BRIDGE_MARK, 'dfoStaffBridge');
 });
 
-test('PANEL-BRIDGE one game tab is spoken to alone, and a page starts its bridge only where asked', async () => {
-  const hub = channelHub();
-  const one = gameWindow();
-  const two = gameWindow();
-  const panel = createPanelBridge({ call: async () => ({ ok: false }), Channel: hub.Channel });
-  startStaffBridge(one, { Channel: hub.Channel, tab: 'one' });
-  startStaffBridge(two, { Channel: hub.Channel, tab: 'two' });
-  await hub.settle();
-  panel.send({ dfoStaff: 'unlock' }, 'two');
-  await hub.settle();
-  assert.deepEqual([one.heard.length, two.heard.at(-1)], [0, { dfoStaff: 'unlock' }]);
-  panel.send({ dfoStaff: 'relink' });
-  await hub.settle();
-  assert.deepEqual([one.heard.at(-1), two.heard.at(-1)], [{ dfoStaff: 'relink' }, { dfoStaff: 'relink' }]);
+test('PANEL-BRIDGE a page the panel did not ask for is not heard, and is told nothing', async () => {
+  const pages = pagesFake();
+  const panelPage = pages.page();
+  const game = pages.page({ search: '?staff=1', parent: panelPage });
+  const origin = game.self.location.origin;
+  const asked = [];
+  const panel = createPanelBridge({ call: async (path, body) => (asked.push([path, body]), { ok: true, data: { token: 'tok', hidden: true } }), win: panelPage.self });
+  panel.frame({ contentWindow: pages.view(game, panelPage) });
+  startStaffBridge(game.self);
+  await pages.settle();
+  const spokenBefore = game.spoken.length;
+  // another page of the same site, in a tab of its own: it asks the panel for a follow token and to unhide the staff
+  // member, and it tells the game to let go, each in the bridge's own words
+  const stranger = pages.page();
+  const toPanel = pages.view(panelPage, stranger);
+  toPanel.postMessage({ dfoStaffBridge: 1, said: { dfoStaff: 'token', sub: 'v'.repeat(24), room: 'cell:9,9' } }, origin);
+  toPanel.postMessage({ dfoStaffBridge: 1, said: { dfoStaff: 'hide', on: false } }, origin);
+  toPanel.postMessage({ dfoStaffBridge: 1, said: { dfoStaff: 'tags?' } }, origin);
+  toPanel.postMessage({ dfoStaffBridge: 1, said: { dfoStaff: 'bridge', on: true } }, origin);
+  pages.view(game, stranger).postMessage({ dfoStaffBridge: 1, said: { dfoStaff: 'unlock' } }, origin);
+  pages.view(game, stranger).postMessage({ dfoStaff: 'unlock' }, origin);
+  await pages.settle();
+  assert.deepEqual(asked, [], 'the panel asks the service nothing for it');
+  assert.equal(panel.tabs().length, 1, 'and it is no game page of the panel\'s');
+  assert.equal(game.spoken.length, spokenBefore, 'the game speaks none of its words on its own window');
+  // a page of another site that frames the game is its parent, and still learns nothing: its origin is not the game's
+  const elsewhere = pages.page({ at: 'https://evil.example' });
+  const framed = pages.page({ search: '?staff=1', parent: elsewhere });
+  const heard = [];
+  elsewhere.self.addEventListener('message', (event) => heard.push(event.data));
+  startStaffBridge(framed.self);
+  framed.self.postMessage({ dfoStaff: 'hook', v: 1 }, origin);
+  await pages.settle();
+  assert.deepEqual(heard, [], 'every word is posted to the game\'s own origin only');
+});
 
-  assert.equal(staffBridgeWanted(gameWindow()), false);
-  assert.equal(staffBridgeWanted(gameWindow({ search: '?staff=1' })), true);
-  assert.equal(staffBridgeWanted(gameWindow({ storage: memoryStorage({ [STAFF_BRIDGE_KEY]: '1' }) })), true);
-  assert.equal(staffBridgeWanted({ location: { search: '' }, get localStorage() { throw new Error('private'); } }), false);
-  assert.equal(startStaffBridge(gameWindow({ origin: 'null' }), { Channel: hub.Channel }), null);
-  assert.equal(startStaffBridge(gameWindow(), { Channel: null }), null);
-  assert.equal(createPanelBridge({ call: async () => ({}), Channel: null }), null);
+test('PANEL-BRIDGE a tab the panel opened is spoken to alone, and a page nobody asked for starts no bridge', async () => {
+  const pages = pagesFake();
+  const panelPage = pages.page();
+  const panel = createPanelBridge({ call: async () => ({ ok: false }), win: panelPage.self });
+  const one = panel.open('../play/?staff=1');
+  const two = panel.open('../play/?staff=1');
+  const [first, second] = panelPage.opened;
+  assert.deepEqual([first.self.location.search, staffBridgeWanted(first.self)], ['?staff=1', true]);
+  startStaffBridge(first.self);
+  startStaffBridge(second.self);
+  await pages.settle();
+  assert.deepEqual(panel.tabs(), [one, two]);
+  panel.send({ dfoStaff: 'unlock' }, two);
+  await pages.settle();
+  assert.deepEqual([first.spoken.length, second.spoken.at(-1)], [0, { dfoStaff: 'unlock' }]);
+  panel.send({ dfoStaff: 'relink' });
+  await pages.settle();
+  assert.deepEqual([first.spoken.at(-1), second.spoken.at(-1)], [{ dfoStaff: 'relink' }, { dfoStaff: 'relink' }]);
+  second.self.closed = true;
+  panel.send({ dfoStaff: 'relink' });
+  assert.deepEqual(panel.tabs(), [one], 'a tab that was closed is forgotten');
+  panel.drop(one);
+  assert.deepEqual(panel.tabs(), []);
+
+  assert.equal(staffBridgeWanted(pages.page().self), false);
+  assert.equal(staffBridgeWanted(pages.page({ search: '?staff=1' }).self), false, 'the address alone starts nothing: a window must have asked for the page');
+  assert.equal(staffBridgeWanted(pages.page({ parent: panelPage }).self), false, 'nor does a frame whose address does not ask');
+  assert.equal(startStaffBridge(pages.page({ search: '?staff=1' }).self), null);
+  assert.equal(startStaffBridge(pages.page({ search: '?staff=1', parent: panelPage, at: 'null' }).self), null);
+  assert.equal(createPanelBridge({ call: async () => ({}), win: null }), null);
+  panelPage.self.open = () => null;
+  assert.equal(panel.open('../play/?staff=1'), null, 'a tab the browser would not open is no game page');
   assert.deepEqual((await staffTags(async () => ({ ok: false }))).list, []);
 });

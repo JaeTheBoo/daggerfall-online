@@ -1,5 +1,6 @@
 // @ts-check
 // The Game page's words: what a player can do, section by section.
+import { ETHER_WORD } from '../../world/ethericSea.js';
 import { t } from '../../systems/textManager.js';
 
 export const gameWords = () => ({
@@ -77,7 +78,7 @@ export const gameWords = () => ({
   arena: t('site.game.arena', 'The Arena'),
   arenaText: t('site.game.arenaText', 'A ladder against arena fighters, and refereed bouts against other players.'),
   pvp: t('site.game.pvp', 'Open PvP'),
-  pvpText: t('site.game.pvpText', 'In Cyrodiil and on the Eltheric Ocean you raise a flag to fight other players. Settlements are safe.'),
+  pvpText: t('site.game.pvpText', 'In Cyrodiil and on the {name} Ocean you raise a flag to fight other players. Settlements are safe.', { name: ETHER_WORD }),
 
   guildHead: t('site.game.guildHead', 'Guilds and territory'),
   guilds: t('site.game.guilds', 'Player guilds'),

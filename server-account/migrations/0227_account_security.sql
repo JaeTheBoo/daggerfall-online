@@ -17,7 +17,8 @@ CREATE INDEX IF NOT EXISTS idx_auth_proofs_expires ON auth_proofs (expires_at);
 
 -- auth_device_codes: a device asking to be signed in from the website. `code_hash` is the short code a person
 -- types, `device_hash` the secret the device polls with; both are kept only as hashes. `player_id` is set by the
--- signed-in account that approves it, and the row is deleted when the device takes its session.
+-- signed-in account that approves it, and the row is deleted when the device takes its session. `approved_by` is
+-- the session that approved it: a code it approved opens nothing once that session is signed out.
 CREATE TABLE IF NOT EXISTS auth_device_codes (
   code_hash   TEXT PRIMARY KEY,
   device_hash TEXT NOT NULL UNIQUE,
@@ -25,6 +26,7 @@ CREATE TABLE IF NOT EXISTS auth_device_codes (
   created_at  INTEGER NOT NULL,
   expires_at  INTEGER NOT NULL,
   player_id   TEXT,
+  approved_by TEXT,
   approved_at INTEGER,
   FOREIGN KEY (player_id) REFERENCES players(id) ON DELETE CASCADE
 );

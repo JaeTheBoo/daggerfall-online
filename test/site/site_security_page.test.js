@@ -8,13 +8,13 @@ import { siteDocument, siteStorageFake } from '../siteDom.mjs';
 import { softAuthenticator, b64u, unb64u } from '../passkeyRig.mjs';
 import { sitePage } from '../../src/site/siteMap.js';
 import { transformSitePage } from '../../scripts/siteHtml.mjs';
-import { readSession, keepSession } from '../../src/site/account/siteSession.js';
+import { readSession, keepSiteSession } from '../../src/site/account/siteSession.js';
 import { createAccount } from '../../src/site/account/accountFlows.js';
 import { readSiteConfig } from '../../src/site/account/accountApi.js';
 import { mountAccount, tabFor, showTab, DESK_TABS } from '../../src/site/pages/accountPage.js';
 import { drawPasskeys, deviceForText, deviceCodeOfHash, sureButton } from '../../src/site/account/deskSecurity.js';
 import { passkeysHere, creationOptions, requestOptions, makePasskey, usePasskey } from '../../src/site/account/passkeyBrowser.js';
-import { refusalText } from '../../src/site/account/refusalWords.js';
+import { siteRefusalText } from '../../src/site/account/refusalWords.js';
 import { accountRefusalText } from '../../src/net/accountClient.js';
 import { SITE_CONFIG_PATH, DEVICE_START_PATH, DEVICE_POLL_PATH } from '../../src/net/sitePaths.js';
 import { SITE_CONFIG_KEPT_S, siteConfig } from '../../server-account/src/site.js';
@@ -57,7 +57,7 @@ async function deskOf(stood, { credentials = null, hash = '#security' } = {}) {
   const who = await stood.registered('Nystul');
   const storage = siteStorageFake();
   const session = stood.env.DB._raw.prepare('SELECT id FROM sessions WHERE player_id = ?').get(who.id);
-  keepSession(storage, { id: who.id, name: 'Nystul', kind: 'linked', sessionId: session.id, secret: who.secret });
+  keepSiteSession(storage, { id: who.id, name: 'Nystul', kind: 'linked', sessionId: session.id, secret: who.secret });
   const doc = pageDoc();
   const at = { hash };
   const page = mountAccount(doc, { via: ioOf(stood), storage, label: 'Website (Test)', hash: () => at.hash, go: (next) => { at.hash = next ? `#${next}` : ''; }, credentials });
@@ -139,7 +139,7 @@ test('SITE-SECURITY a passkey is added from the page, signs the account in, and 
 
   await doc.getElementById('sign-out').fire('click');
   await doc.getElementById('sign-in-passkey').fire('click');
-  assert.equal(doc.getElementById('said-sign-in').textContent, refusalText('bad-passkey'));
+  assert.equal(doc.getElementById('said-sign-in').textContent, siteRefusalText('bad-passkey'));
   assert.deepEqual(shown(doc), ['sign-in']);
 });
 
@@ -148,7 +148,7 @@ test('SITE-SECURITY a prompt the person closes is said, and nothing is kept', as
   const closing = { create: async () => Promise.reject(new Error('NotAllowedError')), get: async () => null };
   const { doc } = await deskOf(stood, { credentials: closing });
   await fill(doc, 'form-passkey', { password: PASSWORD, label: '' });
-  assert.equal(doc.getElementById('said-passkey').textContent, refusalText('passkey-cancelled'));
+  assert.equal(doc.getElementById('said-passkey').textContent, siteRefusalText('passkey-cancelled'));
   assert.deepEqual(await makePasskey(closing, { challenge: 'YQ', rp: { id: RP, name: 'x' }, user: { id: 'YQ', name: 'n' }, algs: [-7], exclude: [], timeout: 1 }, null), { ok: false, error: 'passkey-cancelled' });
   assert.deepEqual(await usePasskey(closing, { challenge: 'YQ', rpId: RP, timeout: 1 }, null), { ok: false, error: 'passkey-cancelled' });
   assert.equal(stood.env.DB._raw.prepare('SELECT COUNT(*) AS n FROM passkeys').get().n, 0);
@@ -161,10 +161,10 @@ test('SITE-SECURITY the browser is asked for a passkey that lives on the device,
   assert.equal(new TextDecoder().decode(made.user.id), 'p1');
   assert.deepEqual(made.pubKeyCredParams, [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -8 }]);
   assert.deepEqual([...made.excludeCredentials[0].id], [4, 5, 6]);
-  assert.deepEqual(made.authenticatorSelection, { residentKey: 'required', userVerification: 'preferred' });
+  assert.deepEqual(made.authenticatorSelection, { residentKey: 'required', userVerification: 'required' });
   assert.equal(made.attestation, 'none');
   const asked = requestOptions({ challenge: 'AQID', rpId: RP, timeout: 9 }).publicKey;
-  assert.deepEqual([asked.rpId, asked.userVerification, asked.timeout], [RP, 'preferred', 9]);
+  assert.deepEqual([asked.rpId, asked.userVerification, asked.timeout], [RP, 'required', 9]);
   assert.equal('allowCredentials' in asked, false, 'the passkey says whose it is');
 });
 
@@ -177,7 +177,7 @@ test('SITE-SECURITY a device is approved by the code its link carries, after its
   assert.equal(doc.getElementById('device-found').hidden, true);
 
   await fill(doc, 'form-device', { code: 'ABCD-EFGH' });
-  assert.equal(doc.getElementById('said-device').textContent, refusalText('device-code'));
+  assert.equal(doc.getElementById('said-device').textContent, siteRefusalText('device-code'));
   assert.equal(doc.getElementById('device-found').hidden, true);
   await fill(doc, 'form-device', { code: started.code });
   assert.equal(doc.getElementById('device-found').hidden, false);
@@ -233,8 +233,8 @@ test('SITE-SECURITY the site\'s own sign-up pays the proof a new account costs',
 });
 
 test('SITE-SECURITY every new refusal has a sentence of its own', () => {
-  const server = refusalText('server');
+  const server = siteRefusalText('server');
   for (const word of ['password-breached', 'proof-needed', 'proof-bad', 'proof-weak', 'proof-spent', 'bad-passkey', 'passkey-cancelled', 'passkeys-off', 'passkeys-full', 'passkey-taken', 'device-code', 'device-off'])
-    assert.notEqual(refusalText(word), server, word);
-  assert.equal(accountRefusalText('password-breached'), refusalText('password-breached'), 'the game says the same');
+    assert.notEqual(siteRefusalText(word), server, word);
+  assert.equal(accountRefusalText('password-breached'), siteRefusalText('password-breached'), 'the game says the same');
 });

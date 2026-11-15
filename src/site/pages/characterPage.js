@@ -3,8 +3,8 @@
 import { startSite } from '../siteShell.js';
 import { characterWords } from '../words/characterPageWords.js';
 import { shellWords } from '../words/shellWords.js';
-import { siteGet, serviceBase } from '../siteApi.js';
-import { characterLine, guildLine, characterIdOf } from '../hallsView.js';
+import { siteGet, siteServiceBase } from '../siteApi.js';
+import { pageCharacterLine, guildLine, pageCharacterId } from '../hallsView.js';
 import { SITE_CHARACTER_PATH, SITE_CARD_PATH } from '../../net/sitePaths.js';
 import { t } from '../../systems/textManager.js';
 
@@ -23,7 +23,7 @@ export function showCharacter(doc, who, card) {
   win.hidden = !who;
   if (!who) return false;
   doc.getElementById('character-name').textContent = String(who.name);
-  doc.getElementById('character-what').textContent = characterLine(who);
+  doc.getElementById('character-what').textContent = pageCharacterLine(who);
   const guild = doc.getElementById('character-guild');
   guild.textContent = guildLine(who.guild);
   guild.hidden = !who.guild;
@@ -36,8 +36,8 @@ if (typeof document !== 'undefined') {
   startSite({ words: { character: characterWords } }).then(async ({ storage }) => {
     const doc = document;
     doc.getElementById('character-off')?.remove();
-    const id = characterIdOf(location.search);
-    const base = serviceBase(storage);
+    const id = pageCharacterId(location.search);
+    const base = siteServiceBase(storage);
     const answer = id ? await siteGet(`${SITE_CHARACTER_PATH}?id=${id}`, { base }) : { ok: false };
     if (showCharacter(doc, answer.ok ? answer.data : null, `${base}${SITE_CARD_PATH}?id=${id}`)) doc.title = `${answer.data.name} - ${shellWords().brand}`;
     doc.getElementById('character-card')?.addEventListener('click', (event) => {

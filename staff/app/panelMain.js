@@ -2,7 +2,7 @@
 // The Staff Panel's entry: the session this tab holds, the bar, and the view its address names. A view is a
 // function of the panel's context that answers a node, or `{ node, leave }` where it holds something to let go of.
 import { make, fill, say } from './panelDom.js';
-import { createStaffApi, serviceBase, refusalText } from './panelApi.js';
+import { createStaffApi, refusalText } from './panelApi.js';
 import { browserKeyStore } from './panelKey.js';
 import { readHash } from './panelRouter.js';
 import { signInView } from './panelSignIn.js';
@@ -65,6 +65,8 @@ export function viewFor(ctx, at) {
 /** Start the panel on a page. @param {Document} doc @param {Window} win */
 export function startPanel(doc, win) {
   const view = /** @type {HTMLElement} */ (doc.getElementById('view'));
+  // The panel frames the game and is framed by nothing: inside another page, a press could be steered by that page.
+  if (win.top !== win.self) return fill(view, make('p', { class: 'said bad' }, 'The Staff Panel does not open inside another page. Open it in a tab of its own.'));
   const banner = /** @type {HTMLElement} */ (doc.getElementById('banner'));
   const top = /** @type {HTMLElement} */ (doc.getElementById('top'));
   const nav = /** @type {HTMLElement} */ (doc.getElementById('nav'));
@@ -73,7 +75,7 @@ export function startPanel(doc, win) {
   let bridge = /** @type {any} */ (null);
   let counts = 0;
 
-  const api = createStaffApi({ base: serviceBase(win.localStorage), storage: win.sessionStorage, onEnded: () => draw() });
+  const api = createStaffApi({ storage: win.sessionStorage, onEnded: () => draw() });
   const io = { api, store: browserKeyStore(win.indexedDB), subtle: win.crypto.subtle };
 
   const hidden = async () => {
@@ -133,7 +135,7 @@ export function startPanel(doc, win) {
       return fill(view, signInView(io, () => draw()));
     }
     if (!bridge) {
-      bridge = createPanelBridge({ call: api.call, storage: win.localStorage });
+      bridge = createPanelBridge({ call: api.call, win });
       drawHide();
       drawCounts();
       counts = win.setInterval(drawCounts, COUNTS_EVERY_MS);

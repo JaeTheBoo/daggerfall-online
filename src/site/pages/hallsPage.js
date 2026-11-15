@@ -2,7 +2,7 @@
 // The Halls page's entry: it asks the service once and draws each hall.
 import { startSite } from '../siteShell.js';
 import { hallsWords } from '../words/hallsPageWords.js';
-import { siteGet, serviceBase } from '../siteApi.js';
+import { siteGet, siteServiceBase } from '../siteApi.js';
 import { drawHalls } from '../hallsView.js';
 import { SITE_HALLS_PATH } from '../../net/sitePaths.js';
 import { t } from '../../systems/textManager.js';
@@ -20,6 +20,6 @@ export function showHalls(doc, answer) {
 if (typeof document !== 'undefined') {
   startSite({ words: { halls: hallsWords } }).then(async ({ storage }) => {
     document.getElementById('halls-off')?.remove();
-    showHalls(document, await siteGet(SITE_HALLS_PATH, { base: serviceBase(storage) }));
+    showHalls(document, await siteGet(SITE_HALLS_PATH, { base: siteServiceBase(storage) }));
   });
 }

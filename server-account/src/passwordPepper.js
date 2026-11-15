@@ -48,6 +48,7 @@ let held = { current: /** @type {{ kid: string, secret: string }|null} */ (null)
 /** @type {Map<string, Promise<CryptoKey>>} */
 const keys = new Map();
 let warned = '';
+let unread = '';
 
 /**
  * Take the service's secrets from its configuration. Called at the top of every request and firing: the
@@ -57,6 +58,12 @@ let warned = '';
 export function usePeppers(env) {
   const current = readPepper(env?.PASSWORD_PEPPER);
   const old = readPepper(env?.PASSWORD_PEPPER_OLD);
+  // A secret that is set and cannot be read seals nothing. That is said once, loudly: silence reads as sealed.
+  for (const [name, read] of /** @type {Array<[string, any]>} */ ([['PASSWORD_PEPPER', current], ['PASSWORD_PEPPER_OLD', old]])) {
+    if (!env?.[name] || read || unread.includes(name)) continue;
+    unread += ` ${name}`;
+    console.error(`[password] ${name} is set and cannot be read: it is <name>:<secret>, the name lower case, the secret ${PEPPER_MIN_CHARS} characters or more. Nothing is sealed under it.`);
+  }
   const byKid = new Map();
   if (old) byKid.set(old.kid, old.secret);
   if (current) byKid.set(current.kid, current.secret);
@@ -72,6 +79,7 @@ export function _resetPeppersForTests() {
   held = { current: null, byKid: new Map() };
   keys.clear();
   warned = '';
+  unread = '';
 }
 
 /** The HMAC key of the secret named `kid`, or null where the service does not hold it. */
@@ -143,12 +151,13 @@ export async function verifyPassword(password, stored, { subtle }, throwawayIter
 
 /**
  * Should this row be written again on its owner's next correct sign-in? Yes for an older cost, for an unsealed row
- * while a secret is set, and for a row sealed under any secret but the current one.
+ * while a secret is set, and for a row sealed under any secret but the current one. A sealed row is left as it is
+ * while the service holds no current secret: written again then, it would lose its seal.
  * @param {unknown} stored @param {number} [iters]
  */
 export function needsRehash(stored, iters = PBKDF2_ITERS) {
   const sealed = parseSealed(stored);
-  if (sealed) return sealed.kid !== held.current?.kid || sealed.iters < iters;
+  if (sealed) return !!held.current && (sealed.kid !== held.current.kid || sealed.iters < iters);
   return !!held.current || plainStale(stored, iters);
 }
 

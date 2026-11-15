@@ -15,6 +15,9 @@ export function _resetWebsiteSignInForTests() {
   offered = false;
 }
 
+/** The longest this side goes on asking after one code, ms: a little past the life the service gives a code. */
+export const DEVICE_ASK_MS = 11 * 60 * 1000;
+
 /** Ask the service whether a device may be signed in from the website. @param {any} via how the service is asked */
 export async function learnWebsiteSignIn(via) {
   const said = await call(via, SITE_CONFIG_PATH);
@@ -32,20 +35,22 @@ export const websiteDeviceUrl = (code) => new URL(`../account/#device=${encodeUR
  * @param {{ io: any, label?: string|null, wait?: (span: number) => Promise<void>, now?: () => number }} how
  */
 export function websiteSignIn({ io: via, label = null, wait = (span) => new Promise((go) => setTimeout(go, span)), now = () => Date.now() }) {
-  let held = /** @type {{ device: string, every: number, expires: number }|null} */ (null);
+  let held = /** @type {{ device: string, every: number, expires: number, until: number }|null} */ (null);
   let stopped = false;
   return {
     async start() {
       const said = await call(via, DEVICE_START_PATH, { label });
       if (!said.ok) return said;
-      held = { device: said.data.device, every: Math.max(2, Number(said.data.every) || 4), expires: Number(said.data.expires) || 0 };
+      // The code's end is the service's time, and this device's clock may be far from it. The service says when the
+      // code has lapsed; this side only stops asking a while after any code could have, by its own clock's count.
+      held = { device: said.data.device, every: Math.max(2, Number(said.data.every) || 4), expires: Number(said.data.expires) || 0, until: now() + DEVICE_ASK_MS };
       return { ok: true, code: String(said.data.code), url: websiteDeviceUrl(String(said.data.code)), expires: held.expires };
     },
     async until() {
       while (held && !stopped) {
         await wait(held.every * 1000);
         if (stopped) break;
-        if (now() / 1000 >= held.expires) return { ok: false, error: 'device-gone' };
+        if (now() >= held.until) return { ok: false, error: 'device-gone' };
         const said = await call(via, DEVICE_POLL_PATH, { device: held.device });
         if (said.ok && said.data?.secret) return { ok: true, data: said.data };
         if (!said.ok && said.error !== 'offline' && said.error !== 'server' && said.error !== 'rate') return said;

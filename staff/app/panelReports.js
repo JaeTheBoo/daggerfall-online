@@ -1,7 +1,7 @@
 // @ts-check
 // Reports: the open cases most urgent first, and one case with its chat lines, the account's record and the acts.
 // Every act is the service's own (Mute, Ban, Dismiss, the claim); the panel only asks.
-import { make, fill, say, when, ago, sureButton } from './panelDom.js';
+import { make, fill, say, when, ago, sureButton, clickId, NOTHING_DONE } from './panelDom.js';
 import { tableNode } from './panelRender.js';
 import { refusalText } from './panelApi.js';
 import { toolLink } from './panelTools.js';
@@ -14,13 +14,7 @@ export const BAN_DAYS = Object.freeze([1, 7, 30, 0]);
 /** Minutes as staff say them. @param {number} minutes */
 export const minutesWord = (minutes) => (minutes % 1440 === 0 ? `${minutes / 1440} d` : minutes % 60 === 0 ? `${minutes / 60} h` : `${minutes} min`);
 
-/** A one-time id for a press, so a press sent twice is one strike. */
-export const clickId = () => {
-  const bytes = crypto.getRandomValues(new Uint8Array(12));
-  let text = '';
-  for (const byte of bytes) text += byte.toString(16).padStart(2, '0');
-  return text;
-};
+export { clickId };
 
 /** A case's row in the list. @param {any} each */
 function caseRow(each) {
@@ -79,12 +73,20 @@ export function recordNode(record) {
 export function caseView(ctx, target) {
   const root = make('div');
   const said = make('p', { class: 'said', role: 'alert' });
+  // One act at a time: a press while the service is being asked is not sent. The one-time id is made when the acts
+  // are drawn and made again after each answered act, so one press can never be two acts.
+  let busy = false;
+  let click = clickId();
   const act = async (/** @type {string} */ path, /** @type {object} */ body, /** @type {string} */ done) => {
+    if (busy) return undefined;
+    busy = true;
     say(said, 'Asking.');
     const answer = await ctx.call(path, { target, ...body });
+    busy = false;
     if (!answer.ok) return say(said, refusalText(answer), 'bad');
+    click = clickId();
     await load();
-    return say(said, done, 'good');
+    return answer.data?.repeat === true ? say(said, NOTHING_DONE, 'bad') : say(said, done, 'good');
   };
   const load = async () => {
     let answer = await ctx.call('/v1/staff/case', { target });
@@ -97,11 +99,11 @@ export function caseView(ctx, target) {
     const acts = make('div', { class: 'card' },
       make('h2', null, 'Act'),
       make('div', { class: 'row' },
-        ...MUTE_MINUTES.map((minutes) => make('button', { class: 'btn', type: 'button', onclick: () => act('/v1/staff/mute', { case: open?.id ?? null, click: clickId(), minutes }, `Muted for ${minutesWord(minutes)}.`) }, `Mute ${minutesWord(minutes)}`)),
-        record.mutedUntil ? make('button', { class: 'btn', type: 'button', onclick: () => act('/v1/staff/mute', { case: open?.id ?? null, click: clickId(), minutes: 0 }, 'The mute is lifted.') }, 'Lift mute') : null),
+        ...MUTE_MINUTES.map((minutes) => make('button', { class: 'btn', type: 'button', onclick: () => act('/v1/staff/mute', { case: open?.id ?? null, click, minutes }, `Muted for ${minutesWord(minutes)}.`) }, `Mute ${minutesWord(minutes)}`)),
+        record.mutedUntil ? make('button', { class: 'btn', type: 'button', onclick: () => act('/v1/staff/mute', { case: open?.id ?? null, click, minutes: 0 }, 'The mute is lifted.') }, 'Lift mute') : null),
       reason,
       make('div', { class: 'row' },
-        ...BAN_DAYS.map((days) => sureButton(days ? `Ban ${days} d` : 'Ban for good', () => act('/v1/staff/ban', { case: open?.id ?? null, click: clickId(), days, reason: reason.value.trim() || undefined }, 'Banned.'))),
+        ...BAN_DAYS.map((days) => sureButton(days ? `Ban ${days} d` : 'Ban for good', () => act('/v1/staff/ban', { case: open?.id ?? null, click, days, reason: reason.value.trim() || undefined }, 'Banned.'))),
         record.bannedUntil ? sureButton('Unban', () => act('/v1/staff/unban', {}, 'The ban is lifted.'), { cls: 'btn' }) : null),
       open ? make('div', { class: 'row' },
         claim?.mine

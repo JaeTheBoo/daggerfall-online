@@ -27,6 +27,12 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const url = event.notification.data?.url;
-  if (typeof url === 'string' && url.startsWith(self.location.origin)) event.waitUntil(self.clients.openWindow(url));
+  // An address that only begins like this site's is another site's: the origins are compared whole.
+  let own = false;
+  try {
+    own = new URL(event.notification.data?.url).origin === self.location.origin;
+  } catch {
+    own = false;
+  }
+  if (own) event.waitUntil(self.clients.openWindow(event.notification.data.url));
 });

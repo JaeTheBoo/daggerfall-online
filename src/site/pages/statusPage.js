@@ -2,8 +2,8 @@
 // The Server status page's entry: it asks the service now, and again each minute.
 import { startSite } from '../siteShell.js';
 import { statusWords } from '../words/statusPageWords.js';
-import { siteGet, serviceBase } from '../siteApi.js';
-import { stateWord, statusLine, onlineLine, drawDays } from '../statusView.js';
+import { siteGet, siteServiceBase } from '../siteApi.js';
+import { statusWord, statusLine, onlineLine, drawDays } from '../statusView.js';
 
 /** How often the page asks again, ms. */
 export const STATUS_ASK_EVERY_MS = 60_000;
@@ -19,7 +19,7 @@ export function showStatus(doc, status, error) {
   for (const [id, state] of [['status-accounts', status ? status.accounts : status === null && error === 'offline' ? 'down' : 'unknown'], ['status-relay', status ? status.relay : 'unknown']]) {
     const cell = doc.getElementById(id);
     if (!cell) continue;
-    const word = stateWord(String(state));
+    const word = statusWord(String(state));
     cell.textContent = word.text;
     cell.className = `state ${word.cls}`.trim();
   }
@@ -39,7 +39,7 @@ if (typeof document !== 'undefined') {
     const doc = document;
     doc.getElementById('status-off')?.remove();
     const ask = async () => {
-      const answer = await siteGet('/v1/site/status', { base: serviceBase(storage) });
+      const answer = await siteGet('/v1/site/status', { base: siteServiceBase(storage) });
       showStatus(doc, answer.ok ? answer.data : null, answer.ok ? null : (answer.error ?? null));
     };
     ask();

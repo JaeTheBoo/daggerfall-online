@@ -2,6 +2,7 @@
 // A password already published in a breach is refused before it is set. The check asks a public list for every hash
 // that starts with the same five characters as this password's, and looks for the rest among the answers: the
 // password never leaves the service, and neither does its whole hash. A list that does not answer refuses nothing.
+import { normalise } from './password.js';
 
 /** The list, asked by a hash's first five characters. */
 export const BREACH_RANGE_URL = 'https://api.pwnedpasswords.com/range/';
@@ -14,13 +15,14 @@ export const PASSWORD_SET_ROUTES = new Set(['/v1/auth/register', '/v1/account/pa
 export const breachOn = (env) => String(env?.PASSWORD_BREACH ?? '').toLowerCase() === 'on';
 
 /**
- * Whether `password` is on the list. False where the list cannot be asked or does not answer in time.
+ * Whether `password` is on the list, in the form the service keeps it: the letters as they are stored, not as they
+ * were typed. False where the list cannot be asked or does not answer in time.
  * @param {string} password
  * @param {{ subtle: SubtleCrypto, fetch: (url: string, init?: any) => Promise<any>, waitMs?: number }} via
  */
 export async function passwordBreached(password, { subtle, fetch, waitMs = BREACH_WAIT_MS }) {
   try {
-    const hash = new Uint8Array(await subtle.digest('SHA-1', new TextEncoder().encode(password)));
+    const hash = new Uint8Array(await subtle.digest('SHA-1', new TextEncoder().encode(normalise(password))));
     let hex = '';
     for (const byte of hash) hex += byte.toString(16).padStart(2, '0');
     hex = hex.toUpperCase();

@@ -7,11 +7,11 @@ import { standService } from '../accountDb.mjs';
 import { siteDocument, siteStorageFake } from '../siteDom.mjs';
 import { sitePage } from '../../src/site/siteMap.js';
 import { transformSitePage } from '../../scripts/siteHtml.mjs';
-import { readSession, keepSession } from '../../src/site/account/siteSession.js';
+import { readSession, keepSiteSession } from '../../src/site/account/siteSession.js';
 import { mountAccount, tabFor } from '../../src/site/pages/accountPage.js';
 import { sanctionText, drawStanding, drawAppeal, deletionText, exportFileName, FOREVER } from '../../src/site/account/deskPrivacy.js';
-import { refusalText } from '../../src/site/account/refusalWords.js';
-import { accountWords } from '../../src/site/words/accountPageWords.js';
+import { siteRefusalText } from '../../src/site/account/refusalWords.js';
+import { accountPageWords } from '../../src/site/words/accountPageWords.js';
 import { BAN_FOREVER } from '../../src/net/safety/safetyLaw.js';
 import { ERASE_GRACE_DAYS } from '../../server-account/src/accountErase.js';
 import { APPEAL_MAX } from '../../server-account/src/appeals.js';
@@ -42,7 +42,7 @@ async function pageOf(stood, { signedIn = true } = {}) {
   const storage = siteStorageFake();
   if (signedIn) {
     const session = stood.env.DB._raw.prepare('SELECT id FROM sessions WHERE player_id = ?').get(who.id);
-    keepSession(storage, { id: who.id, name: 'Nystul', kind: 'linked', sessionId: session.id, secret: who.secret });
+    keepSiteSession(storage, { id: who.id, name: 'Nystul', kind: 'linked', sessionId: session.id, secret: who.secret });
   }
   const doc = pageDoc();
   const at = { hash: signedIn ? '#privacy' : '' };
@@ -80,7 +80,7 @@ test('SITE-PRIVACY deletion: asked with the password, said over the desk, and ta
   const { doc, at, page } = await pageOf(stood);
   assert.equal(doc.querySelectorAll('[data-feature="deletion"]')[0].hidden, false);
   await fill(doc, 'form-delete', { password: 'not it at all' });
-  assert.equal(doc.getElementById('said-delete').textContent, refusalText('bad-login'));
+  assert.equal(doc.getElementById('said-delete').textContent, siteRefusalText('bad-login'));
   assert.equal(doc.getElementById('leaving').hidden, true);
   await fill(doc, 'form-delete', { password: PASSWORD });
   assert.equal(doc.getElementById('leaving').hidden, false);
@@ -92,8 +92,8 @@ test('SITE-PRIVACY deletion: asked with the password, said over the desk, and ta
   assert.equal(doc.getElementById('leaving').hidden, true);
   assert.equal(doc.getElementById('said-desk').textContent, 'Your account is kept.');
   assert.equal(stood.env.DB._raw.prepare('SELECT COUNT(*) AS n FROM account_deletions').get().n, 0);
-  assert.ok(accountWords().deleteText.includes(`${ERASE_GRACE_DAYS} days`), 'the page says the service\'s own count of days');
-  assert.ok(refusalText('appeal-long').includes(APPEAL_MAX.toLocaleString('en')));
+  assert.ok(accountPageWords().deleteText.includes(`${ERASE_GRACE_DAYS} days`), 'the page says the service\'s own count of days');
+  assert.ok(siteRefusalText('appeal-long').includes(APPEAL_MAX.toLocaleString('en')));
 });
 
 test('SITE-PRIVACY deletion is not offered where the service has it off', async () => {
@@ -107,7 +107,7 @@ test('SITE-PRIVACY a banned account still signed in reads its standing and appea
   ban(stood.env.DB._raw, who.id, 'spam in the market');
   const again = pageDoc();
   const storage = siteStorageFake();
-  keepSession(storage, { id: who.id, name: 'Nystul', kind: 'linked', sessionId: 'x', secret: who.secret });
+  keepSiteSession(storage, { id: who.id, name: 'Nystul', kind: 'linked', sessionId: 'x', secret: who.secret });
   const page = mountAccount(again, { via: ioOf(stood), storage, hash: () => '' });
   await page.learn();
   await page.refresh();
@@ -116,7 +116,7 @@ test('SITE-PRIVACY a banned account still signed in reads its standing and appea
   assert.match(again.getElementById('desk-standing').textContent, /^Banned until .+\.Reason: spam in the market/);
   assert.equal(again.getElementById('form-appeal').hidden, false);
   await fill(again, 'form-appeal', { text: 'short' });
-  assert.equal(again.getElementById('said-appeal').textContent, refusalText('appeal-short'));
+  assert.equal(again.getElementById('said-appeal').textContent, siteRefusalText('appeal-short'));
   await fill(again, 'form-appeal', { text: WORDS });
   assert.equal(again.getElementById('said-appeal').textContent, 'Your appeal is sent. The answer appears on this page.');
   assert.equal(again.getElementById('form-appeal').hidden, true);

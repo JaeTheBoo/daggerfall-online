@@ -390,7 +390,7 @@ import {
 } from './patreon.js';   // PATREON-LINK: a patron's own Patreon, linked
 import { SHOP_OPEN_ROUTES, SHOP_WEBHOOK_PATH, SHOP_HOOK_MAX_BYTES, shopDoor, shopCardOf, closeStale } from './shop.js';   // SHOP: the shop's doors, and its card on the account read
 import { SITE_OPEN_ROUTES, SITE_SESSION_ROUTES, SITE_BANNED_ROUTES, SITE_BIG_ROUTES, SITE_BODY_MAX } from './siteRoutes.js';
-import { siteOpenDoor, siteSessionDoor } from './site.js';
+import { siteOpenDoor, siteSessionDoor, siteAfterRecover } from './site.js';
 import { spendProof } from './proofDoor.js';
 import { breachRefusal } from './breachCheck.js';
 import { usePeppers } from './passwordPepper.js';
@@ -1118,6 +1118,7 @@ const service = {
         if (breached) return no(breached, 400, origin);
         const r = await recover(ctx, { handle: body.handle, code: body.code, password: body.password, set: body.set === true });   // RECOVERY-SET: a set for a build that asks
         if (r.error === 'banned') return json(r, 403, origin);   // AUDIT SAFE SERVICE-7: the code unspent, no session
+        if (!r.error) await siteAfterRecover(ctx, env, { id: r.id, sessionId: r.sessionId });   // the passkeys and the Discord link go with the old password
         return r.error ? no(r.error, r.error === 'rate' ? 429 : r.error === 'codes-moved' ? 409 : 401, origin) : json(r, 200, origin);   // AUDIT RECOVERY-SET A4
       }
 

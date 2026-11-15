@@ -18,8 +18,8 @@ export const SITE_OPEN_ROUTES = new Set([
 
 /** The doors a banned account still opens: they are how it is heard, and how it takes its data or leaves. */
 export const SITE_BANNED_ROUTES = new Set([STANDING_PATH, APPEAL_PATH, EXPORT_PATH, DELETE_PATH, DELETE_CANCEL_PATH]);
-/** Of those, the ones a frozen account opens too. A frozen account does not delete itself. */
-export const SITE_FROZEN_PATHS = Object.freeze([STANDING_PATH, APPEAL_PATH, EXPORT_PATH]);
+/** Of those, the ones a frozen account opens too. A frozen account does not ask to be deleted; it may take a request back. */
+export const SITE_FROZEN_PATHS = Object.freeze([STANDING_PATH, APPEAL_PATH, EXPORT_PATH, DELETE_CANCEL_PATH]);
 
 /** The site's doors behind a session. */
 export const SITE_SESSION_ROUTES = new Set([

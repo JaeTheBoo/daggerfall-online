@@ -1,6 +1,7 @@
 // @ts-check
 // The halls and a character's page, drawn from the service's answers. Every name is a player's own word, and is set
 // as text, never as markup.
+import { pageParam } from '../systems/pageQuery.js';
 import { t } from '../systems/textManager.js';
 
 const line = (/** @type {any} */ doc, /** @type {string} */ tag, /** @type {string} */ text, cls = '') => {
@@ -54,7 +55,7 @@ export function drawHalls(doc, into, halls) {
 }
 
 /** What a character is, in one line: its level, race and class, each where its record says it. @param {any} who */
-export function characterLine(who) {
+export function pageCharacterLine(who) {
   const parts = [];
   if (Number.isSafeInteger(who?.level)) parts.push(t('site.desk.level', 'Level {level}', { level: who.level }));
   for (const part of [who?.race, who?.className]) if (typeof part === 'string' && part) parts.push(part);
@@ -65,7 +66,7 @@ export function characterLine(who) {
 export const guildLine = (guild) => (guild?.name ? `${guild.tag ? `[${guild.tag}] ` : ''}${guild.name}` : '');
 
 /** A character's id as the address carries it (`?id=r...`), or an empty string. @param {string} search */
-export function characterIdOf(search) {
-  const id = new URLSearchParams(String(search ?? '')).get('id') ?? '';
+export function pageCharacterId(search) {
+  const id = pageParam('id', String(search ?? '')) ?? '';
   return /^r[0-9a-f]{20}$/.test(id) ? id : '';
 }

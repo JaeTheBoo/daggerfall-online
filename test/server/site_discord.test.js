@@ -4,7 +4,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { standService } from '../accountDb.mjs';
 import {
-  discordLinkOn, discordSignInOn, linkedRoleOn, siteUrl, mintState, readState, discordCallback, setLinkedRole, DISCORD_AUTHORIZE, DISCORD_STATE_S, DISCORD_RESULTS,
+  discordLinkOn, discordSignInOn, linkedRoleOn, siteUrl, mintState, readState, mintTicket, readTicket, discordCallback, discordLinkFinish, discordLoginFinish, setLinkedRole,
+  DISCORD_AUTHORIZE, DISCORD_STATE_S, DISCORD_TICKET_S, DISCORD_RESULTS,
 } from '../../server-account/src/discordSite.js';
 import { discordNewsStep, discordEventsStep, reckoningEvent, newsPost, sweepDiscordEvents, discordNewsOn, discordEventsOn, NEWS_A_STEP, NEWS_TEXT_MAX, EVENT_AHEAD_S } from '../../server-account/src/discordClock.js';
 import { appealCard } from '../../server-account/src/appeals.js';
@@ -40,6 +41,10 @@ function discordFake(users = {}) {
 }
 const ctxOf = (stood, at = nowS()) => ({ db: stood.env.DB, nowS: at, subtle, rand: (bytes) => globalThis.crypto.getRandomValues(bytes) });
 const stateOf = (url) => new URL(url).searchParams.get('state');
+/** The ticket in the fragment of the address a browser is sent back to. */
+const ticketOf = (back) => back.redirect.split('&ticket=')[1] ?? null;
+const playerOf = (stood, who) => stood.env.DB._raw.prepare('SELECT * FROM players WHERE id = ?').get(who.id);
+const PASSWORD = 'a good long one';
 
 test('DISCORD off, nothing is offered and no door answers', async () => {
   const stood = await standService();
@@ -72,10 +77,11 @@ test('DISCORD a state is the service\'s own, for one trip, for a while', async (
   assert.equal(await readState(ctxOf(other, 1_800_000_000), other.env, state), null, 'another service\'s key');
 });
 
-test('DISCORD an account is linked by a trip to Discord, given its role, and unlinked', async () => {
+test('DISCORD an account is linked by a trip to Discord and the ticket it comes back with, given its role, and unlinked', async () => {
   const stood = await standService({ ...ON, ...ROLES });
   const who = await stood.registered('Linker');
-  const started = (await stood.call(DISCORD_LINK_START_PATH, {}, who.secret)).body;
+  assert.deepEqual(await stood.call(DISCORD_LINK_START_PATH, {}, who.secret), { status: 401, body: { error: 'bad-login' } }, 'a link is a way in, so the password is asked');
+  const started = (await stood.call(DISCORD_LINK_START_PATH, { password: PASSWORD }, who.secret)).body;
   const url = new URL(started.url);
   assert.equal(`${url.origin}${url.pathname}`, DISCORD_AUTHORIZE);
   assert.deepEqual([url.searchParams.get('client_id'), url.searchParams.get('scope'), url.searchParams.get('redirect_uri')], [ON.DISCORD_CLIENT_ID, 'identify', `${ORIGIN}${DISCORD_CALLBACK_PATH}`]);
@@ -84,9 +90,14 @@ test('DISCORD an account is linked by a trip to Discord, given its role, and unl
   const discord = discordFake({ good: { id: '424242424242', username: 'linker_d', global_name: 'Linker D' } });
   const ctx = ctxOf(stood);
   const back = await discordCallback(ctx, stood.env, { code: 'good', state: stateOf(started.url) }, ORIGIN, discord.fetchFn);
-  assert.deepEqual(back, { redirect: 'https://site.example/account/?discord=linked#overview' });
+  assert.match(back.redirect, /^https:\/\/site\.example\/account\/\?discord=linked#overview&ticket=[\w-]+\.[\w-]+$/);
   const token = discord.calls.find(([, at]) => at.endsWith('/oauth2/token'));
   assert.equal(new URLSearchParams(token[2]).get('client_secret'), 'secret');
+  assert.equal(stood.env.DB._raw.prepare('SELECT COUNT(*) AS n FROM discord_links').get().n, 0, 'the door a browser comes back to links nothing');
+  assert.equal(discord.calls.some(([, at]) => at.includes('/roles/')), false, 'and gives no role');
+
+  const linked = await discordLinkFinish(ctx, stood.env, playerOf(stood, who), { ticket: ticketOf(back) }, discord.fetchFn);
+  assert.deepEqual([linked.on, linked.linked.name], [true, 'Linker D']);
   const role = discord.calls.find(([, at]) => at.includes('/roles/'));
   assert.deepEqual([role[0], role[1].endsWith(`/guilds/${ROLES.DISCORD_GUILD_ID}/members/424242424242/roles/${ROLES.DISCORD_LINKED_ROLE}`), role[3].authorization], ['PUT', true, 'Bot bot-token']);
   const link = (await stood.call(DISCORD_LINK_PATH, {}, who.secret)).body;
@@ -98,26 +109,53 @@ test('DISCORD an account is linked by a trip to Discord, given its role, and unl
   for (const word of ['linked', 'failed']) assert.ok(DISCORD_RESULTS.includes(word));
 });
 
+test('DISCORD a link begun by one account and finished at Discord by another person links nothing of theirs', async () => {
+  const stood = await standService(ON);
+  const taker = await stood.registered('Taker');
+  const victim = await stood.registered('Victim');
+  const discord = discordFake({ theirs: { id: '777777777777', username: 'victim_d' } });
+  const ctx = ctxOf(stood);
+  // the taker hands the address of its own trip to the victim, who signs in at Discord
+  const started = (await stood.call(DISCORD_LINK_START_PATH, { password: PASSWORD }, taker.secret)).body;
+  const back = await discordCallback(ctx, stood.env, { code: 'theirs', state: stateOf(started.url) }, ORIGIN, discord.fetchFn);
+  const ticket = ticketOf(back);
+  assert.ok(ticket, 'the victim\'s browser is handed the ticket; the taker never sees it');
+  assert.deepEqual(await stood.call(DISCORD_LINK_PATH, { ticket }, victim.secret), { status: 400, body: { error: 'discord-failed' } }, 'the victim\'s own session cannot end the taker\'s trip');
+  assert.equal(stood.env.DB._raw.prepare('SELECT COUNT(*) AS n FROM discord_links').get().n, 0);
+  // a ticket is not a state, a state not a ticket, and a changed or lapsed ticket is nobody's
+  assert.equal(await readTicket(ctx, stood.env, stateOf(started.url)), null);
+  assert.equal(await readState(ctx, stood.env, ticket), null);
+  assert.equal(await readTicket({ ...ctx, nowS: ctx.nowS + DISCORD_TICKET_S }, stood.env, ticket), null, 'lapsed');
+  const [said, mark] = ticket.split('.');
+  assert.equal((await stood.call(DISCORD_LINK_PATH, { ticket: `${said}x.${mark}` }, taker.secret)).body.error, 'discord-failed');
+  const login = await mintTicket(ctx, stood.env, { kind: 'login', player: taker.id, discord: '777777777777', code: 'ABCDEFGH' });
+  assert.equal((await stood.call(DISCORD_LINK_PATH, { ticket: login }, taker.secret)).body.error, 'discord-failed', 'a sign-in\'s ticket links nothing');
+  // and the account that began it, on its own browser, is the one it links
+  assert.equal((await stood.call(DISCORD_LINK_PATH, { ticket }, taker.secret)).body.linked.name, 'victim_d');
+});
+
 test('DISCORD a Discord account another player holds is not taken, and the asker keeps its own link', async () => {
   const stood = await standService(ON);
   const first = await stood.registered('Holder');
   const second = await stood.registered('Asker');
-  const discord = discordFake({ one: { id: '111111111111', username: 'one' }, two: { id: '222222222222', username: 'two' } });
+  const discord = discordFake({ one: { id: '111111111111', username: 'one' }, two: { id: '222222222222', username: 'two' }, three: { id: '333333333333', username: 'three' } });
   const ctx = ctxOf(stood);
-  const trip = async (who, code) => discordCallback(ctx, stood.env, { code, state: await mintState(ctx, stood.env, { kind: 'link', player: who.id }) }, ORIGIN, discord.fetchFn);
-  assert.match((await trip(first, 'one')).redirect, /discord=linked/);
-  assert.match((await trip(second, 'two')).redirect, /discord=linked/);
-  assert.match((await trip(second, 'one')).redirect, /discord=taken/);
+  const trip = async (who, code) => {
+    const back = await discordCallback(ctx, stood.env, { code, state: await mintState(ctx, stood.env, { kind: 'link', player: who.id }) }, ORIGIN, discord.fetchFn);
+    return stood.call(DISCORD_LINK_PATH, { ticket: ticketOf(back) }, who.secret);
+  };
+  assert.equal((await trip(first, 'one')).body.linked.name, 'one');
+  assert.equal((await trip(second, 'two')).body.linked.name, 'two');
+  assert.deepEqual(await trip(second, 'one'), { status: 409, body: { error: 'discord-taken' } });
   const rows = stood.env.DB._raw.prepare('SELECT discord_id, player_id FROM discord_links ORDER BY discord_id').all();
   assert.deepEqual(rows.map((row) => [row.discord_id, row.player_id]), [['111111111111', first.id], ['222222222222', second.id]]);
-  const three = discordFake({ three: { id: '333333333333', username: 'three' } });
-  assert.match((await discordCallback(ctx, stood.env, { code: 'three', state: await mintState(ctx, stood.env, { kind: 'link', player: second.id }) }, ORIGIN, three.fetchFn)).redirect, /discord=linked/);
+  assert.equal((await trip(second, 'three')).body.linked.name, 'three');
   assert.equal(stood.env.DB._raw.prepare('SELECT discord_id FROM discord_links WHERE player_id = ?').get(second.id).discord_id, '333333333333', 'linking another Discord account moves the link');
   assert.deepEqual((await stood.call(DISCORD_UNLINK_PATH, {}, second.secret)).body.unlinked, 1);
   assert.deepEqual((await stood.call(DISCORD_UNLINK_PATH, {}, second.secret)).body, { unlinked: 0 });
 });
 
-test('DISCORD a linked account signs in with Discord: the trip approves a device code, and the page takes its session', async () => {
+test('DISCORD a linked account signs in with Discord: the trip comes back with a ticket, and the page that began ends it with its secret', async () => {
   const stood = await standService({ ...ON, DISCORD_SIGN_IN: 'on', DEVICE_SIGN_IN: 'on' });
   const who = await stood.registered('Signer');
   stood.env.DB._raw.prepare("INSERT INTO discord_links (discord_id, player_id, discord_name, linked_at) VALUES ('565656565656', ?, 'signer_d', 1)").run(who.id);
@@ -131,18 +169,44 @@ test('DISCORD a linked account signs in with Discord: the trip approves a device
   const started = (await stood.call(DISCORD_LOGIN_START_PATH, { code: device.code })).body;
   assert.match(started.url, /^https:\/\/discord\.com\/oauth2\/authorize\?/);
   assert.deepEqual(await discordCallback(ctx, stood.env, { code: 'stranger', state: stateOf(started.url) }, ORIGIN, discord.fetchFn), { redirect: 'https://site.example/account/?discord=failed#sign-in' }, 'a Discord account no player linked');
-  assert.deepEqual((await stood.call(DEVICE_POLL_PATH, { device: device.device })).body, { pending: true });
-  assert.deepEqual(await discordCallback(ctx, stood.env, { code: 'mine', state: stateOf(started.url) }, ORIGIN, discord.fetchFn), { redirect: 'https://site.example/account/?discord=signed#sign-in' });
-  const session = (await stood.call(DEVICE_POLL_PATH, { device: device.device })).body;
+  const back = await discordCallback(ctx, stood.env, { code: 'mine', state: stateOf(started.url) }, ORIGIN, discord.fetchFn);
+  assert.match(back.redirect, /^https:\/\/site\.example\/account\/\?discord=signed#sign-in&ticket=[\w-]+\.[\w-]+$/);
+  assert.deepEqual((await stood.call(DEVICE_POLL_PATH, { device: device.device })).body, { pending: true }, 'the door a browser comes back to approves nothing');
+  const session = (await stood.call(DEVICE_POLL_PATH, { device: device.device, ticket: ticketOf(back) })).body;
   assert.deepEqual([session.id, session.kind], [who.id, 'linked']);
   assert.equal((await stood.call('/v1/auth/session', {}, session.secret)).status, 200);
-  assert.match((await discordCallback(ctx, stood.env, { code: 'mine', state: stateOf(started.url) }, ORIGIN, discord.fetchFn)).redirect, /discord=failed/, 'a code is approved once');
+  assert.deepEqual(await stood.call(DEVICE_POLL_PATH, { device: device.device, ticket: ticketOf(back) }), { status: 400, body: { error: 'discord-failed' } }, 'a ticket opens one session');
 
   stood.env.DB._raw.prepare('UPDATE players SET banned_until = ? WHERE id = ?').run(nowS() + 3600, who.id);
   const again = (await stood.call(DEVICE_START_PATH, {})).body;
   const next = (await stood.call(DISCORD_LOGIN_START_PATH, { code: again.code })).body;
   assert.match((await discordCallback(ctx, stood.env, { code: 'mine', state: stateOf(next.url) }, ORIGIN, discord.fetchFn)).redirect, /discord=banned#sign-in$/);
-  assert.deepEqual((await stood.call(DEVICE_POLL_PATH, { device: again.device })).body, { pending: true }, 'a banned account is approved nothing');
+  assert.deepEqual((await stood.call(DEVICE_POLL_PATH, { device: again.device })).body, { pending: true }, 'a banned account is handed no ticket');
+});
+
+test('DISCORD a sign-in begun by one person and finished at Discord by another opens nothing for the one who began', async () => {
+  const stood = await standService({ ...ON, DISCORD_SIGN_IN: 'on', DEVICE_SIGN_IN: 'on' });
+  const victim = await stood.registered('Mark');
+  stood.env.DB._raw.prepare("INSERT INTO discord_links (discord_id, player_id, discord_name, linked_at) VALUES ('818181818181', ?, 'mark_d', 1)").run(victim.id);
+  const discord = discordFake({ theirs: { id: '818181818181', username: 'mark_d' } });
+  const ctx = ctxOf(stood);
+  // the taker asks for a device code and the address of a trip for it, and hands that address to the victim
+  const taker = (await stood.call(DEVICE_START_PATH, { label: 'Taker' })).body;
+  const started = (await stood.call(DISCORD_LOGIN_START_PATH, { code: taker.code })).body;
+  const back = await discordCallback(ctx, stood.env, { code: 'theirs', state: stateOf(started.url) }, ORIGIN, discord.fetchFn);
+  const ticket = ticketOf(back);
+  assert.ok(ticket, 'the victim signed in at Discord, and the victim\'s browser holds the ticket');
+  assert.deepEqual((await stood.call(DEVICE_POLL_PATH, { device: taker.device })).body, { pending: true }, 'the taker, who holds the secret and no ticket, is handed nothing');
+  // the victim's browser holds a ticket and no secret of that code: with a secret of its own it opens nothing either
+  const own = (await stood.call(DEVICE_START_PATH, {})).body;
+  assert.deepEqual(await stood.call(DEVICE_POLL_PATH, { device: own.device, ticket }), { status: 400, body: { error: 'discord-failed' } });
+  assert.equal((await stood.call(DEVICE_POLL_PATH, { ticket })).body.error, 'discord-failed');
+  assert.equal(stood.env.DB._raw.prepare('SELECT COUNT(*) AS n FROM auth_device_codes WHERE player_id IS NOT NULL').get().n, 0);
+  // a link's ticket signs nobody in, and a link that went before the trip ended opens nothing
+  const linkTicket = await mintTicket(ctx, stood.env, { kind: 'link', player: victim.id, discord: '818181818181', name: 'mark_d' });
+  assert.equal((await stood.call(DEVICE_POLL_PATH, { device: taker.device, ticket: linkTicket })).body.error, 'discord-failed');
+  stood.env.DB._raw.prepare('DELETE FROM discord_links WHERE player_id = ?').run(victim.id);
+  assert.deepEqual(await discordLoginFinish(ctx, stood.env, { device: taker.device, ticket }), { error: 'discord-failed' });
 });
 
 test('DISCORD the service sends the browser back with a redirect, and a member off the server is no failure', async () => {

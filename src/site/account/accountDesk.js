@@ -180,10 +180,11 @@ export function codesFileText(codes, name) {
 
 /**
  * Discord's row under the linked services: linked and to whom, with its Unlink, or the button that begins linking.
- * It is added below what `drawLinks` drew. @param {any} doc @param {any} into @param {any} link the service's answer
- * @param {{ onLink: () => void, onUnlink: () => void }} act
+ * It is added below what `drawLinks` drew. A link is a way in, so an account with a password types it first: the
+ * first press shows the field, the second sends it. @param {any} doc @param {any} into @param {any} link the service's answer
+ * @param {{ onLink: (password: string) => void, onUnlink: () => void, password?: boolean }} act
  */
-export function drawDiscordLink(doc, into, link, { onLink, onUnlink }) {
+export function drawDiscordLink(doc, into, link, { onLink, onUnlink, password = false }) {
   if (!link?.on) return 0;
   const row = doc.createElement('li');
   row.className = 'panel';
@@ -191,8 +192,23 @@ export function drawDiscordLink(doc, into, link, { onLink, onUnlink }) {
   row.append(line(doc, 'span', t('site.desk.discord', 'Discord'), 'name'));
   const button = line(doc, 'button', link.linked ? t('site.desk.unlink', 'Unlink') : t('site.desk.discordLink', 'Link Discord'), 'btn small');
   button.setAttribute('type', 'button');
-  button.addEventListener('click', link.linked ? onUnlink : onLink);
-  if (link.linked) row.append(line(doc, 'span', link.linked.name ? t('site.desk.discordLinked', 'Linked as {name}', { name: link.linked.name }) : t('site.desk.linked', 'Linked'), 'state good'));
+  if (link.linked) {
+    button.addEventListener('click', onUnlink);
+    row.append(line(doc, 'span', link.linked.name ? t('site.desk.discordLinked', 'Linked as {name}', { name: link.linked.name }) : t('site.desk.linked', 'Linked'), 'state good'));
+  } else if (password) {
+    const field = doc.createElement('input');
+    field.className = 'input';
+    for (const [name, value] of [['type', 'password'], ['autocomplete', 'current-password'], ['maxlength', '200'], ['aria-label', t('site.account.password', 'Password')], ['placeholder', t('site.account.password', 'Password')]]) field.setAttribute(name, value);
+    field.hidden = true;
+    const send = () => {
+      if (!field.hidden) return onLink(String(field.value ?? ''));
+      field.hidden = false;
+      return field.focus?.();
+    };
+    button.addEventListener('click', send);
+    field.addEventListener('keydown', (/** @type {any} */ event) => (event.key === 'Enter' ? send() : undefined));
+    row.append(field);
+  } else button.addEventListener('click', () => onLink(''));
   row.append(button);
   for (const old of into.querySelectorAll('[data-link]')) old.remove();
   into.append(row);

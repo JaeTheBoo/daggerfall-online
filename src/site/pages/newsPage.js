@@ -2,7 +2,7 @@
 // The News page's entry: every post the service holds, newest first.
 import { startSite } from '../siteShell.js';
 import { newsWords } from '../words/newsPageWords.js';
-import { siteGet, serviceBase } from '../siteApi.js';
+import { siteGet, siteServiceBase } from '../siteApi.js';
 import { drawPosts } from '../newsView.js';
 
 if (typeof document !== 'undefined') {
@@ -13,7 +13,7 @@ if (typeof document !== 'undefined') {
     const list = doc.getElementById('posts');
     if (!said || !list) return;
     said.textContent = words.loading;
-    const answer = await siteGet('/v1/site/news', { base: serviceBase(storage) });
+    const answer = await siteGet('/v1/site/news', { base: siteServiceBase(storage) });
     if (!answer.ok) {
       said.textContent = words.failed;
       return;

@@ -1,16 +1,19 @@
 // @ts-check
 // The Account page's entry: one page with six views (sign in, create, get back in, the codes, a ban and its appeal,
 // the desk), chosen by whether this device is signed in and by the address's hash.
+import { tabStorage } from '../../systems/appStorage.js';
+import { pageParam } from '../../systems/pageQuery.js';
 import { startSite, nameAccount } from '../siteShell.js';
-import { accountWords } from '../words/accountPageWords.js';
-import { serviceBase } from '../siteApi.js';
-import { readSession } from '../account/siteSession.js';
+import { accountPageWords } from '../words/accountPageWords.js';
+import { siteServiceBase } from '../siteApi.js';
+import { readSession, SITE_SESSION_KEY } from '../account/siteSession.js';
 import {
   signIn, createAccount, recoverAccount, signOut, loadAccount, signInWithPasskey, addPasskey, deviceCode, beginDiscordSignIn, finishDiscordSignIn, discordAddressOk,
+  endDiscordLink, discordReturn,
 } from '../account/accountFlows.js';
 import {
-  readCharacters, readSaves, deleteSave, changePassword, newRecoveryCodes, unlinkPatreon, readSiteConfig, readPasskeys, removePasskey, closeDevice,
-  readStanding, sendAppeal, bannedStanding, exportData, askDelete, cancelDelete, readDiscord, startDiscordLink, unlinkDiscord, readPublicChars,
+  readCharacters, readSaves, askSaveDelete, askPassword, askRecoveryCodes, askPatreonUnlink, readSiteConfig, readPasskeys, removePasskey, closeDevice,
+  askStanding, sendAppeal, bannedStanding, exportData, askDelete, cancelDelete, readDiscord, startDiscordLink, unlinkDiscord, readPublicChars,
   setPublicChar, redeemGift, readPush, keepPush, forgetPush,
 } from '../account/accountApi.js';
 import { drawStore, drawPublicChars, pushWords } from '../account/deskStore.js';
@@ -20,7 +23,7 @@ import { t } from '../../systems/textManager.js';
 import { drawStanding, drawAppeal, deletionText, exportFileName } from '../account/deskPrivacy.js';
 import { passkeysHere } from '../account/passkeyBrowser.js';
 import { drawPasskeys, deviceForText, deviceCodeOfHash } from '../account/deskSecurity.js';
-import { refusalText } from '../account/refusalWords.js';
+import { siteRefusalText } from '../account/refusalWords.js';
 import { deviceLabel, passwordProblem } from '../account/accountLaw.js';
 import { drawProfile, drawCharacters, drawDevices, drawSaves, drawLinks, drawCodes, codesFileText, drawDiscordLink } from '../account/accountDesk.js';
 
@@ -33,7 +36,7 @@ export const ACCOUNT_VIEWS = Object.freeze(['sign-in', 'create', 'recover', 'cod
  * made them.
  * @param {string} hash @param {{ kind?: string }|null} session
  */
-export function viewFor(hash, session) {
+export function accountViewFor(hash, session) {
   const asked = String(hash ?? '').replace(/^#/, '');
   if (session) return session.kind === 'guest' && asked === 'create' ? 'create' : 'desk';
   return asked === 'create' || asked === 'recover' ? asked : 'sign-in';
@@ -76,7 +79,7 @@ const fields = (form) => Object.fromEntries([...form.querySelectorAll('[name]')]
  * @param {any} doc @param {{ via: import('../account/accountApi.js').AccountIo, storage: any, locale?: string, label?: string, hash?: () => string, go?: (hash: string) => void, copy?: (text: string) => any, saveFile?: (name: string, text: string) => void, credentials?: any, leaveTo?: (url: string) => void, tab?: any, scope?: any }} env
  */
 export function mountAccount(doc, { via, storage, locale = 'en', label = 'Website', hash = () => '', go = () => {}, copy = () => {}, saveFile = () => {}, credentials = null, leaveTo = () => {}, tab = null, scope = null }) {
-  const words = accountWords();
+  const words = accountPageWords();
   let codesFor = '';
   let shownCodes = /** @type {string[]} */ ([]);
   /** What the service has on. Until it answers, nothing optional is offered. */
@@ -115,7 +118,7 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
       const answer = await flow(sent);
       button?.removeAttribute('disabled');
       if (!answer.ok && refused && (await refused(answer, sent))) return say(`said-${name}`, '');
-      if (!answer.ok) return say(`said-${name}`, refusalText(answer, locale), 'bad');
+      if (!answer.ok) return say(`said-${name}`, siteRefusalText(answer, locale), 'bad');
       say(`said-${name}`, '');
       for (const input of form.querySelectorAll('input')) if (input.getAttribute('type') === 'password') input.value = '';
       for (const area of form.querySelectorAll('textarea')) area.value = '';
@@ -165,11 +168,11 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
     const loaded = await loadAccount(via, storage);
     if (!loaded.ok) {
       if (loaded.error === 'auth') return refresh();
-      say('said-desk', refusalText(loaded, locale), 'bad');
+      say('said-desk', siteRefusalText(loaded, locale), 'bad');
       if (loaded.error !== 'banned') return undefined;
       // a banned account still signed in reads its standing and appeals from its privacy tab
       showTab(doc, 'privacy');
-      const standing = await readStanding(mine());
+      const standing = await askStanding(mine());
       return drawPrivacy(standing.ok ? standing.data : null);
     }
     say('said-desk', '');
@@ -180,12 +183,12 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
     drawDevices(doc, doc.getElementById('desk-devices'), loaded.data.devices, session?.sessionId ?? null, locale, async (device, button) => {
       button.setAttribute('disabled', '');
       const gone = await closeDevice(withSecret, device.sessionId);
-      if (!gone.ok) return say('said-desk', refusalText(gone, locale), 'bad');
+      if (!gone.ok) return say('said-desk', siteRefusalText(gone, locale), 'bad');
       return drawDesk();
     });
     drawLinks(doc, doc.getElementById('desk-links'), loaded.data.patreon, async () => {
-      const gone = await unlinkPatreon(withSecret);
-      if (!gone.ok) return say('said-desk', refusalText(gone, locale), 'bad');
+      const gone = await askPatreonUnlink(withSecret);
+      if (!gone.ok) return say('said-desk', siteRefusalText(gone, locale), 'bad');
       return drawDesk();
     });
     for (const section of doc.querySelectorAll('[data-for]')) section.hidden = section.getAttribute('data-for') !== (registered ? 'linked' : 'guest');
@@ -196,7 +199,7 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
         drawPublicChars(doc, doc.getElementById('desk-pages'), list, async (character, button) => {
           button.setAttribute('disabled', '');
           const set = await setPublicChar(withSecret, character.id, !character.open);
-          if (!set.ok) return say('said-desk', refusalText(set, locale), 'bad');
+          if (!set.ok) return say('said-desk', siteRefusalText(set, locale), 'bad');
           return drawPages(set.data.characters);
         });
       drawPages(pages.ok ? pages.data.characters : []);
@@ -205,26 +208,27 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
     if (features.discord) {
       const link = await readDiscord(withSecret);
       drawDiscordLink(doc, doc.getElementById('desk-links'), link.ok ? link.data : null, {
-        onLink: async () => {
-          const trip = await startDiscordLink(withSecret);
-          if (!trip.ok || !discordAddressOk(trip.data.url)) return say('said-desk', refusalText(trip.ok ? 'server' : trip, locale), 'bad');
+        password: readSession(storage)?.kind !== 'guest',
+        onLink: async (password) => {
+          const trip = await startDiscordLink(withSecret, password);
+          if (!trip.ok || !discordAddressOk(trip.data.url)) return say('said-desk', siteRefusalText(trip.ok ? 'server' : trip, locale), 'bad');
           return leaveTo(trip.data.url);
         },
         onUnlink: async () => {
           const gone = await unlinkDiscord(withSecret);
-          if (!gone.ok) return say('said-desk', refusalText(gone, locale), 'bad');
+          if (!gone.ok) return say('said-desk', siteRefusalText(gone, locale), 'bad');
           return drawDesk();
         },
       });
     }
-    const standing = await readStanding(withSecret);
+    const standing = await askStanding(withSecret);
     drawPrivacy(standing.ok ? standing.data : null);
     if (features.passkeys && credentials) {
       const held = await readPasskeys(withSecret);
       drawPasskeys(doc, doc.getElementById('desk-passkeys'), held.ok ? held.data.passkeys : [], locale, async (passkey, button) => {
         button.setAttribute('disabled', '');
         const gone = await removePasskey(withSecret, passkey.id);
-        if (!gone.ok) return say('said-passkey', refusalText(gone, locale), 'bad');
+        if (!gone.ok) return say('said-passkey', siteRefusalText(gone, locale), 'bad');
         return drawDesk();
       });
     }
@@ -234,8 +238,8 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
     const saves = await readSaves(withSecret);
     return drawSaves(doc, doc.getElementById('desk-saves'), saves.ok ? saves.data.saves : [], locale, async (save, button) => {
       button.setAttribute('disabled', '');
-      const gone = await deleteSave(withSecret, save.characterId, save.saveName);
-      if (!gone.ok) return say('said-desk', refusalText(gone, locale), 'bad');
+      const gone = await askSaveDelete(withSecret, save.characterId, save.saveName);
+      if (!gone.ok) return say('said-desk', siteRefusalText(gone, locale), 'bad');
       return drawDesk();
     });
   };
@@ -249,10 +253,16 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
 
   const refresh = () => {
     nameAccount(doc, storage);
+    // A browser nobody is signed in on is told nothing: a notice for the account that was here would show to
+    // whoever sits down next. The service forgets the subscription the first time its push finds it gone.
+    if (scope && !readSession(storage)) unsubscribePush(scope).catch(() => {});
+    // the recovery codes are shown once: nothing but their own Done takes the page off them
+    if (shownCodes.length && readSession(storage)) return undefined;
+    shownCodes = [];
     // a banned account stays on its own view until it goes back to the door, and its password is then forgotten
     if (banned && !readSession(storage) && hash() !== '#sign-in') return showView(doc, 'banned');
     banned = null;
-    const view = showView(doc, viewFor(hash(), readSession(storage)));
+    const view = showView(doc, accountViewFor(hash(), readSession(storage)));
     const guest = doc.getElementById('create-guest');
     if (guest) guest.hidden = readSession(storage)?.kind !== 'guest';
     showFeatures();
@@ -317,24 +327,24 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
       return drawPush();
     }
     const push = await readPush(mine());
-    if (!push.ok || !push.data.on) return say('said-push', refusalText(push.ok ? 'push-denied' : push, locale), 'bad');
+    if (!push.ok || !push.data.on) return say('said-push', siteRefusalText(push.ok ? 'push-denied' : push, locale), 'bad');
     const made = await subscribePush(scope, push.data.key, pushWords());
-    if (!made.ok) return say('said-push', refusalText(made, locale), 'bad');
+    if (!made.ok) return say('said-push', siteRefusalText(made, locale), 'bad');
     const kept = await keepPush(mine(), made.sub);
-    if (!kept.ok) return say('said-push', refusalText(kept, locale), 'bad');
+    if (!kept.ok) return say('said-push', siteRefusalText(kept, locale), 'bad');
     say('said-push', '');
     return drawPush();
   });
   doc.getElementById('leaving-keep')?.addEventListener('click', async () => {
     const kept = await cancelDelete(mine());
-    if (!kept.ok) return say('said-desk', refusalText(kept, locale), 'bad');
+    if (!kept.ok) return say('said-desk', siteRefusalText(kept, locale), 'bad');
     await drawDesk();
     return say('said-desk', words.deleteKept, 'good');
   });
   doc.getElementById('data-get')?.addEventListener('click', async () => {
     say('said-data', words.busy);
     const copy = await exportData(mine());
-    if (!copy.ok) return say('said-data', refusalText(copy, locale), 'bad');
+    if (!copy.ok) return say('said-data', siteRefusalText(copy, locale), 'bad');
     saveFile(exportFileName(copy.data.export.madeAt), JSON.stringify(copy.data.export, null, 2));
     return say('said-data', words.dataDone, 'good');
   });
@@ -345,13 +355,13 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
     async (form) => {
       const problem = passwordProblem(form.password, form.again);
       if (problem) return { ok: false, error: problem };
-      return changePassword({ ...via, secret: readSession(storage)?.secret ?? null }, form.oldPassword, form.password);
+      return askPassword({ ...via, secret: readSession(storage)?.secret ?? null }, form.oldPassword, form.password);
     },
     () => say('said-password', words.changed, 'good'),
   );
   submit(
     'codes',
-    (form) => newRecoveryCodes({ ...via, secret: readSession(storage)?.secret ?? null }, form.password, form.code.trim()),
+    (form) => askRecoveryCodes({ ...via, secret: readSession(storage)?.secret ?? null }, form.password, form.code.trim()),
     (answer) => showCodes(answer.data.recoveryCodes ?? [], readSession(storage)?.name ?? ''),
   );
 
@@ -380,7 +390,7 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
     const found = doc.getElementById('device-found');
     if (found) found.hidden = true;
     checked = '';
-    if (!answer.ok) return say('said-device', refusalText(answer, locale), 'bad');
+    if (!answer.ok) return say('said-device', siteRefusalText(answer, locale), 'bad');
     const input = doc.getElementById('form-device')?.querySelector('[name]');
     if (input) input.value = '';
     say('said-device', words.deviceApproved, 'good');
@@ -389,13 +399,13 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
   doc.getElementById('sign-in-discord')?.addEventListener('click', async () => {
     say('said-sign-in', words.busy);
     const trip = await beginDiscordSignIn(via, tab, label);
-    if (!trip.ok) return say('said-sign-in', refusalText(trip, locale), 'bad');
+    if (!trip.ok) return say('said-sign-in', siteRefusalText(trip, locale), 'bad');
     return leaveTo(String(trip.url));
   });
   doc.getElementById('sign-in-passkey')?.addEventListener('click', async () => {
     say('said-sign-in', words.busy);
     const answer = await signInWithPasskey(via, storage, credentials, label);
-    if (!answer.ok) return say('said-sign-in', refusalText(answer, locale), 'bad');
+    if (!answer.ok) return say('said-sign-in', siteRefusalText(answer, locale), 'bad');
     say('said-sign-in', '');
     go('');
     return refresh();
@@ -410,6 +420,9 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
   });
   for (const [id, all] of /** @type {Array<[string, boolean]>} */ ([['sign-out', false], ['sign-out-all', true]]))
     doc.getElementById(id)?.addEventListener('click', async () => {
+      // while the session still stands, the service is told to forget this browser's subscription
+      const endpoint = scope ? await unsubscribePush(scope).catch(() => null) : null;
+      if (endpoint) await forgetPush(mine(), endpoint);
       await signOut(via, storage, all);
       go('');
       refresh();
@@ -428,36 +441,43 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
     return features;
   };
   /**
-   * Back from Discord: the address says what came of the trip. A sign-in takes its session; a link says so on the
-   * desk; anything else is said as the refusal it is. @param {string|null} word
+   * Back from Discord: the address says what came of the trip and carries its ticket. A sign-in ends with the ticket
+   * and this tab's secret; a link, with the ticket and this account's session; anything else is said as the refusal
+   * it is. @param {string|null} word @param {string|null} [ticket]
    */
-  const fromDiscord = async (word) => {
+  const fromDiscord = async (word, ticket = null) => {
     if (!word) return undefined;
     if (word === 'signed') {
-      const answer = await finishDiscordSignIn(via, storage, tab);
-      if (!answer.ok) return say('said-sign-in', refusalText(answer, locale), 'bad');
+      const answer = await finishDiscordSignIn(via, storage, tab, ticket);
+      if (!answer.ok) return say('said-sign-in', siteRefusalText(answer, locale), 'bad');
       go('');
       return refresh();
     }
-    if (word === 'linked') return say('said-desk', words.discordLinked, 'good');
-    const refused = word === 'banned' ? 'banned' : word === 'taken' ? 'discord-taken' : 'discord-failed';
-    return say(readSession(storage) ? 'said-desk' : 'said-sign-in', refusalText(refused, locale), 'bad');
+    if (word === 'linked') {
+      const kept = await endDiscordLink(via, storage, ticket);
+      if (!kept.ok) return say(readSession(storage) ? 'said-desk' : 'said-sign-in', siteRefusalText(kept, locale), 'bad');
+      await refresh();
+      return say('said-desk', words.discordLinked, 'good');
+    }
+    const refused = word === 'banned' ? 'banned' : 'discord-failed';
+    return say(readSession(storage) ? 'said-desk' : 'said-sign-in', siteRefusalText(refused, locale), 'bad');
   };
   return { refresh, learn, fromDiscord };
 }
 
-if (typeof document !== 'undefined') {
-  startSite({ words: { account: accountWords } }).then(({ locale, storage }) => {
+// The page does not start inside another page's frame: there, that page could steer a press.
+if (typeof document !== 'undefined' && window.top === window.self) {
+  startSite({ words: { account: accountPageWords } }).then(({ locale, storage }) => {
     const doc = document;
     doc.getElementById('account-off')?.remove();
     const page = mountAccount(doc, {
-      via: { base: serviceBase(storage) },
+      via: { base: siteServiceBase(storage) },
       storage,
       locale,
       label: deviceLabel(navigator),
       credentials: passkeysHere(window) ? navigator.credentials : null,
       leaveTo: (url) => location.assign(url),
-      tab: window.sessionStorage,
+      tab: tabStorage(),
       scope: pushHere(window) ? window : null,
       hash: () => location.hash,
       go: (next) => window.history.replaceState(null, '', next ? `#${next}` : location.pathname + location.search),
@@ -470,20 +490,23 @@ if (typeof document !== 'undefined') {
         URL.revokeObjectURL(link.href);
       },
     });
-    window.addEventListener('hashchange', () => page.refresh());
-    // a sign-in or sign-out in the game or another tab moves this page too
-    window.addEventListener('storage', () => page.refresh());
-    page.refresh();
-    const asked = new URLSearchParams(location.search);
-    const word = asked.get('discord');
-    if (word) {
-      asked.delete('discord');
-      const rest = asked.toString();
-      window.history.replaceState(null, '', `${location.pathname}${rest ? `?${rest}` : ''}${location.hash}`);
+    // Back from Discord, the address carries a word and a ticket. Both are read and taken out of the address before
+    // anything is drawn, so the ticket is in no history entry and no later address.
+    const word = pageParam('discord');
+    const back = discordReturn(location.hash);
+    if (word || back.ticket) {
+      const clean = new URL(location.href);
+      clean.searchParams.delete('discord');
+      clean.hash = back.view;
+      window.history.replaceState(null, '', `${clean.pathname}${clean.search}${clean.hash}`);
     }
+    window.addEventListener('hashchange', () => page.refresh());
+    // a sign-in or sign-out in the game or another tab moves this page too; nothing else kept there does
+    window.addEventListener('storage', (event) => (event.key === null || event.key === SITE_SESSION_KEY ? page.refresh() : undefined));
+    page.refresh();
     page.learn().then(async () => {
       await page.refresh();
-      await page.fromDiscord(word);
+      await page.fromDiscord(word, back.ticket);
     });
   });
 }

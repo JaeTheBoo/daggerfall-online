@@ -3,4 +3,4 @@
 import { startSite } from '../siteShell.js';
 import { SITE_WORDS } from '../words/siteWords.js';
 
-startSite({ words: SITE_WORDS });
+if (typeof document !== 'undefined') startSite({ words: SITE_WORDS });

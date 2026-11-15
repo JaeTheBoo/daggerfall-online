@@ -87,6 +87,30 @@ test('PEPPER a secret can be replaced: the old one still opens its rows, and the
   assert.equal(await verifyPassword('correct horse', fresh, { subtle }), true);
 });
 
+test('PEPPER a secret that is set and cannot be read is said aloud once, and takes no seal off a row', async (t) => {
+  _resetPeppersForTests();
+  usePeppers({ PASSWORD_PEPPER: ONE });
+  const sealed = await sealPassword('correct horse', { subtle, rand }, FAST);
+  const said = [];
+  t.mock.method(console, 'error', (...words) => said.push(words.join(' ')));
+  // a rotation gone wrong: the new secret too short to read, the old one still held
+  const broken = { PASSWORD_PEPPER: 'p2:too-short', PASSWORD_PEPPER_OLD: ONE };
+  usePeppers(broken);
+  usePeppers(broken);
+  assert.equal(said.length, 1, 'once an isolate');
+  assert.match(said[0], /PASSWORD_PEPPER is set and cannot be read/);
+  assert.equal(said[0].includes('too-short'), false, 'the secret itself is never logged');
+  assert.equal(currentPepperKid(), null);
+  assert.equal(await verifyPassword('correct horse', sealed, { subtle }), true, 'the old secret still opens its rows');
+  assert.equal(needsRehash(sealed, FAST), false, 'written again now, the row would lose its seal');
+  assert.equal(needsRehash(sealed, FAST * 2), false);
+  usePeppers({ PASSWORD_PEPPER: 'P2:' + 'c'.repeat(PEPPER_MIN_CHARS) });
+  assert.equal(said.length, 1, 'said once');
+  _resetPeppersForTests();
+  usePeppers({});
+  assert.equal(said.length, 1, 'no secret set is no fault');
+});
+
 test('PEPPER the service: an account made under a secret is sealed, and every door that asks for the password opens', async () => {
   const stood = await standService({ PASSWORD_PEPPER: ONE });
   const raw = stood.env.DB._raw;

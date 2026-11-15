@@ -3,7 +3,7 @@
 import { t } from '../systems/textManager.js';
 
 /** A service's state as the page shows it: its word and its class. @param {string} state */
-export function stateWord(state) {
+export function statusWord(state) {
   if (state === 'ok') return { text: t('site.status.up', 'Up'), cls: 'good' };
   if (state === 'slow') return { text: t('site.status.slow', 'Slow'), cls: 'warn' };
   if (state === 'down') return { text: t('site.status.down', 'Down'), cls: 'bad' };

@@ -718,7 +718,11 @@ export function accountCard(doc, flow, { onClose = null, face = null, character 
       acts.append(act(t('account.card.act.back', 'Back'), () => flow.go(spec.back), { disabled: busy, key: 'back' }));
       if (stage === 'login') {
         acts.append(act(t('account.card.act.lostPassword', 'Lost your password?'), () => flow.go('recover'), { disabled: busy, key: 'recover' }));
-        // offered only where the service has it on (net/websiteSignIn.js)
+        // offered only where the service has it on (net/websiteSignIn.js); asked once, here, where the answer adds a button
+        if (!websiteAsked && flow.io && !websiteSignInOffered()) {
+          websiteAsked = true;
+          learnWebsiteSignIn(flow.io).then((on) => { if (on && flow.stage === 'login') paint(); }).catch(() => {});
+        }
         if (websiteSignInOffered() && !website) acts.append(act(t('account.card.act.website', 'Sign in with the website'), () => openWebsite(), { disabled: busy, key: 'website' }));
       }
     }
@@ -737,6 +741,7 @@ export function accountCard(doc, flow, { onClose = null, face = null, character 
 
   /** The box that signs this device in from the website (websiteSignInBox.js), while one is open. */
   let website = /** @type {ReturnType<typeof websiteSignInBox>|null} */ (null);
+  let websiteAsked = false;
   function openWebsite() {
     website = websiteSignInBox(doc, {
       io: flow.io,
@@ -778,7 +783,5 @@ export function accountCard(doc, flow, { onClose = null, face = null, character 
   }
 
   paint();
-  // whether a device may be signed in from the website is asked once; the login form gains its button when it may
-  if (flow.io && !websiteSignInOffered()) learnWebsiteSignIn(flow.io).then((on) => { if (on && flow.stage === 'login') paint(); }).catch(() => {});
   return { root, paint, off };
 }

@@ -5,7 +5,11 @@ import assert from 'node:assert/strict';
 import { standService } from '../accountDb.mjs';
 import { standStaff } from '../staffRig.mjs';
 import { SITE_HALLS_PATH, SITE_CHARACTER_PATH, SITE_CARD_PATH, PUBLIC_CHARS_PATH, GIFT_PATH, PUSH_PATH, SITE_CONFIG_PATH, APPEAL_PATH } from '../../src/net/sitePaths.js';
-import { siteHalls, publicCharacter, shareCardSvg, HALL_SEASONS, CHAR_ID_RE, _resetSiteHallsForTests } from '../../server-account/src/siteHalls.js';
+import {
+  siteHalls, publicCharacter, shareCardSvg, publicRace, publicClass, PUBLIC_RACES, PUBLIC_CLASSES, HALL_SEASONS, CHAR_ID_RE, CHAR_KEPT_S, _resetSiteHallsForTests,
+} from '../../server-account/src/siteHalls.js';
+import { RACES } from '../../src/systems/races.js';
+import { readFileSync } from 'node:fs';
 import { giftCodeOf, giftsOn, GIFT_AURUM_MAX, GIFT_TRIES_MAX, GIFT_ROUTES } from '../../server-account/src/giftCodes.js';
 import {
   encryptPush, vapidToken, sendPush, pushOn, pushEndpointOk, pushAppealsStep, PUSH_SUBS_MAX, PUSH_HOSTS, VAPID_TOKEN_S,
@@ -51,33 +55,68 @@ test('CHARACTER a page exists only where its owner turned it on, and says what t
   const who = await stood.registered('Owner');
   const other = await stood.registered('Other');
   const id = `r${'a'.repeat(20)}`;
-  character(raw, who.id, id, 'Zoe <b>the</b> Bold');
+  character(raw, who.id, id, 'Zoe the Bold', { level: 12, race: 'DarkElf', className: 'Mage' });
   raw.prepare("INSERT INTO guilds (id, name, name_key, tag, ranks, treasury, founded_at) VALUES ('g1', 'The Test', 'the test', 'TST', '[]', 0, 1)").run();
   raw.prepare("INSERT INTO guild_members (player, char_id, guild_id, rank, name, joined_at) VALUES (?, ?, 'g1', 2, 'Zoe', 1)").run(who.id, id);
   assert.ok(CHAR_ID_RE.test(id));
 
   assert.equal((await get(stood, `${SITE_CHARACTER_PATH}?id=${id}`)).status, 404, 'no page until it is turned on');
-  assert.deepEqual((await stood.call(PUBLIC_CHARS_PATH, {}, who.secret)).body, { characters: [{ id, name: 'Zoe <b>the</b> Bold', open: false }] });
+  assert.deepEqual((await stood.call(PUBLIC_CHARS_PATH, {}, who.secret)).body, { characters: [{ id, name: 'Zoe the Bold', open: false }] });
   assert.equal((await stood.call(PUBLIC_CHARS_PATH, { character: id, open: true }, other.secret)).status, 404, 'not another account\'s character');
   assert.equal((await stood.call(PUBLIC_CHARS_PATH, { character: 'nope', open: true }, who.secret)).status, 400);
   assert.equal((await stood.call(PUBLIC_CHARS_PATH, { character: id, open: true }, who.secret)).body.characters[0].open, true);
 
   const page = await (await get(stood, `${SITE_CHARACTER_PATH}?id=${id}`)).json();
-  assert.deepEqual(page, { id, name: 'Zoe <b>the</b> Bold', level: 12, race: 'Breton', className: 'Mage', guild: { name: 'The Test', tag: 'TST' }, fallen: false, since: 1800000000 });
+  assert.deepEqual(page, { id, name: 'Zoe the Bold', level: 12, race: 'Dark Elf', className: 'Mage', guild: { name: 'The Test', tag: 'TST' }, fallen: false, since: 1800000000 });
   const card = await get(stood, `${SITE_CARD_PATH}?id=${id}`);
   assert.equal(card.headers.get('content-type'), 'image/svg+xml; charset=utf-8');
   assert.equal(card.headers.get('content-security-policy'), "default-src 'none'");
   const svg = await card.text();
   assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
-  assert.equal(svg.includes('<b>'), false, 'a name is text in the picture, never markup');
-  assert.match(svg, /Level 12 Breton Mage/);
+  assert.match(svg, /Level 12 Dark Elf Mage/);
   assert.match(svg, /\[TST\] The Test/);
   assert.equal(/<image|href=|<script/.test(svg), false, 'words and a frame: nothing else is in it');
 
   assert.equal((await stood.call(PUBLIC_CHARS_PATH, { character: id, open: false }, who.secret)).body.characters[0].open, false);
-  assert.equal((await get(stood, `${SITE_CHARACTER_PATH}?id=${id}`)).status, 404, 'turned off, the page is gone at once');
+  assert.equal((await get(stood, `${SITE_CHARACTER_PATH}?id=${id}`)).status, 404, 'turned off, the page is gone from the isolate that heard it');
   assert.equal(await publicCharacter({ db: stood.env.DB, nowS: nowS() }, 'r123'), null);
-  assert.match(shareCardSvg({ id, name: 'A & B', level: null, race: null, className: null, guild: null, fallen: false, since: 1 }), /A &#38; B/);
+  const drawn = shareCardSvg({ id, name: 'A & <b>B</b>', level: null, race: null, className: null, guild: null, fallen: false, since: 1 });
+  assert.match(drawn, /A &#38; &#60;b&#62;B&#60;\/b&#62;/);
+  assert.equal(drawn.includes('<b>'), false, 'a name is text in the picture, never markup');
+});
+
+test('CHARACTER a page says nothing a player typed that nobody has read', async () => {
+  const stood = await standService({ SITE_FEEDS: 'on' });
+  _resetSiteHallsForTests();
+  const raw = stood.env.DB._raw;
+  const who = await stood.registered('Typist');
+  const ctx = { db: stood.env.DB, nowS: nowS() };
+  // a class the player made and named, a race that is none of the game's, a level below the first
+  const made = `r${'b'.repeat(20)}`;
+  character(raw, who.id, made, 'Plain Name', { level: 0, race: 'Elfish', className: 'Buy gold at example dot com' });
+  assert.equal((await stood.call(PUBLIC_CHARS_PATH, { character: made, open: true }, who.secret)).status, 200);
+  const page = await publicCharacter(ctx, made);
+  assert.deepEqual([page.name, page.level, page.race, page.className], ['Plain Name', null, null, null]);
+  assert.equal(JSON.stringify(page).includes('example'), false);
+  assert.equal(shareCardSvg(page).includes('example'), false);
+  // a name the law for names read out to everyone refuses is on no page, however it got on the record
+  for (const [index, name] of ['someone@example.com', 'x'.repeat(40)].entries()) {
+    const id = `r${String(index).repeat(20)}`;
+    character(raw, who.id, id, name);
+    assert.deepEqual(await stood.call(PUBLIC_CHARS_PATH, { character: id, open: true }, who.secret), { status: 404, body: { error: 'no-page' } }, name);
+    raw.prepare('INSERT INTO site_public_chars (char_id, player_id, opened_at) VALUES (?, ?, 1)').run(id, who.id);
+    assert.equal(await publicCharacter(ctx, id), null, 'nor is one that was on a page before its name changed');
+  }
+  // the lists are the game's own
+  assert.deepEqual(Object.keys(PUBLIC_RACES), Object.keys(RACES));
+  for (const [key, name] of Object.entries(PUBLIC_RACES)) assert.equal(publicRace(name), name, key);
+  const chargen = readFileSync(new URL('../../src/ui/enhanced/enhancedChargen.js', import.meta.url), 'utf8');
+  const ways = chargen.slice(chargen.indexOf('export const CLASS_WAYS'), chargen.indexOf(']);', chargen.indexOf('export const CLASS_WAYS')));
+  const classes = [...ways.matchAll(/Object\.freeze\(\[((?:'[A-Za-z]+',? ?)+)\]\)/g)].flatMap((found) => found[1].split(',').map((name) => name.trim().replace(/'/g, '')).filter(Boolean));
+  assert.deepEqual([...PUBLIC_CLASSES], classes);
+  assert.equal(PUBLIC_CLASSES.length, 18);
+  assert.deepEqual([publicClass('Knight'), publicClass('knight'), publicClass(7), publicRace('Dark Elf'), publicRace('Orc'), publicRace(null)], ['Knight', null, null, 'Dark Elf', null, null]);
+  assert.equal(CHAR_KEPT_S <= 60, true, 'a page turned off is gone everywhere within a minute');
 });
 
 test('GIFT an owner makes a code, an account redeems it once, and a spent or void code gives nothing', async (t) => {

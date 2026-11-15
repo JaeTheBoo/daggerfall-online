@@ -7,11 +7,11 @@ import { standService } from '../accountDb.mjs';
 import { siteDocument, siteStorageFake } from '../siteDom.mjs';
 import { sitePage } from '../../src/site/siteMap.js';
 import { transformSitePage } from '../../scripts/siteHtml.mjs';
-import { readSession, keepSession } from '../../src/site/account/siteSession.js';
+import { readSession, keepSiteSession } from '../../src/site/account/siteSession.js';
 import { mountAccount } from '../../src/site/pages/accountPage.js';
-import { discordAddressOk, DISCORD_DEVICE_KEY, finishDiscordSignIn } from '../../src/site/account/accountFlows.js';
+import { discordAddressOk, DISCORD_DEVICE_KEY, finishDiscordSignIn, discordReturn } from '../../src/site/account/accountFlows.js';
 import { drawDiscordLink } from '../../src/site/account/accountDesk.js';
-import { refusalText } from '../../src/site/account/refusalWords.js';
+import { siteRefusalText } from '../../src/site/account/refusalWords.js';
 import { DISCORD_CALLBACK_PATH } from '../../src/net/sitePaths.js';
 import { DISCORD_RESULTS } from '../../server-account/src/discordSite.js';
 
@@ -41,7 +41,7 @@ async function pageOf(stood, { signedIn = true } = {}) {
   const who = await stood.registered('Nystul');
   const storage = siteStorageFake();
   const tab = siteStorageFake();
-  if (signedIn) keepSession(storage, { id: who.id, name: 'Nystul', kind: 'linked', sessionId: 's', secret: who.secret });
+  if (signedIn) keepSiteSession(storage, { id: who.id, name: 'Nystul', kind: 'linked', sessionId: 's', secret: who.secret });
   const doc = pageDoc();
   const left = [];
   const at = { hash: '' };
@@ -58,20 +58,34 @@ test('SITE-DISCORD the row links an account by a trip to Discord, and unlinks it
   const row = () => doc.getElementById('desk-links').querySelector('[data-link]');
   assert.equal(row().querySelector('button').textContent, 'Link Discord');
   await row().querySelector('button').fire('click');
+  assert.deepEqual([left.length, row().querySelector('input').hidden], [0, false], 'a link is a way in: the first press asks for the password');
+  await row().querySelector('button').fire('click');
+  assert.equal(doc.getElementById('said-desk').textContent, siteRefusalText('bad-login'), 'and a wrong one begins nothing');
+  row().querySelector('input').value = 'a good long one';
+  await row().querySelector('button').fire('click');
   assert.equal(left.length, 1);
   assert.ok(discordAddressOk(left[0]), 'the browser is sent to Discord\'s own address and nowhere else');
 
   const back = await stood.fetch(`${BASE}${DISCORD_CALLBACK_PATH}?code=good&state=${encodeURIComponent(new URL(left[0]).searchParams.get('state'))}`, { redirect: 'manual' });
-  assert.equal(back.headers.get('location'), 'https://site.example/account/?discord=linked#overview');
-  await page.refresh();
-  await page.fromDiscord('linked');
+  const came = discordReturn(new URL(back.headers.get('location')).hash);
+  assert.match(back.headers.get('location'), /^https:\/\/site\.example\/account\/\?discord=linked#overview&ticket=/);
+  assert.equal(came.view, 'overview');
+  await page.fromDiscord('linked', null);
+  assert.equal(doc.getElementById('said-desk').textContent, siteRefusalText('discord-failed'), 'the word alone links nothing: the ticket does');
+  assert.equal(row().querySelector('button').textContent, 'Link Discord');
+  await page.fromDiscord('linked', came.ticket);
   assert.equal(doc.getElementById('said-desk').textContent, 'Your Discord account is linked.');
   assert.equal(row().querySelector('.state').textContent, 'Linked as Nystul D');
   assert.equal(doc.getElementById('desk-links').querySelectorAll('[data-link]').length, 1, 'the row is drawn once');
   await row().querySelector('button').fire('click');
   assert.equal(row().querySelector('button').textContent, 'Link Discord', 'unlinked');
-  await page.fromDiscord('taken');
-  assert.equal(doc.getElementById('said-desk').textContent, refusalText('discord-taken'));
+  const guest = siteDocument();
+  const list = guest.createElement('ul');
+  const sent = [];
+  drawDiscordLink(guest, list, { on: true, linked: null }, { onLink: (password) => sent.push(password), onUnlink() {} });
+  assert.equal(list.querySelector('input'), null, 'an account with no password is asked for none');
+  await list.querySelector('button').fire('click');
+  assert.deepEqual(sent, ['']);
 });
 
 test('SITE-DISCORD a linked account signs in with Discord, and the page takes its session on the way back', async (t) => {
@@ -86,18 +100,24 @@ test('SITE-DISCORD a linked account signs in with Discord, and the page takes it
   assert.equal(left[0].includes(tab.getItem(DISCORD_DEVICE_KEY)), false, 'and never rides the address');
 
   await page.fromDiscord('signed');
-  assert.equal(doc.getElementById('said-sign-in').textContent, refusalText('discord-failed'), 'a trip that never came back signs nobody in');
+  assert.equal(doc.getElementById('said-sign-in').textContent, siteRefusalText('discord-failed'), 'a trip that never came back signs nobody in');
   assert.equal(readSession(storage), null);
 
   await doc.getElementById('sign-in-discord').fire('click');
   const state = new URL(left[1]).searchParams.get('state');
   const back = await stood.fetch(`${BASE}${DISCORD_CALLBACK_PATH}?code=mine&state=${encodeURIComponent(state)}`, { redirect: 'manual' });
-  assert.equal(back.headers.get('location'), 'https://site.example/account/?discord=signed#sign-in');
-  await page.fromDiscord('signed');
+  const came = discordReturn(new URL(back.headers.get('location')).hash);
+  assert.match(back.headers.get('location'), /^https:\/\/site\.example\/account\/\?discord=signed#sign-in&ticket=/);
+  assert.equal(came.view, 'sign-in');
+  // another browser handed the same address holds the ticket and no secret: it is signed in to nothing
+  const other = siteStorageFake();
+  assert.deepEqual(await finishDiscordSignIn(ioOf(stood), other, siteStorageFake(), came.ticket), { ok: false, error: 'discord-failed' });
+  assert.equal(readSession(other), null);
+  await page.fromDiscord('signed', came.ticket);
   assert.deepEqual(shown(doc), ['desk']);
   assert.equal(readSession(storage).id, who.id);
   assert.equal(tab.getItem(DISCORD_DEVICE_KEY), null, 'the secret is spent');
-  assert.deepEqual(await finishDiscordSignIn(ioOf(stood), storage, tab), { ok: false, error: 'discord-failed' });
+  assert.deepEqual(await finishDiscordSignIn(ioOf(stood), storage, tab, came.ticket), { ok: false, error: 'discord-failed' });
 });
 
 test('SITE-DISCORD the page offers Discord only where the service has it on, and says each way back', async () => {
@@ -106,11 +126,15 @@ test('SITE-DISCORD the page offers Discord only where the service has it on, and
   const desk = await pageOf(await standService());
   assert.equal(desk.doc.getElementById('desk-links').querySelector('[data-link]'), null);
   await off.page.fromDiscord('failed');
-  assert.equal(off.doc.getElementById('said-sign-in').textContent, refusalText('discord-failed'));
+  assert.equal(off.doc.getElementById('said-sign-in').textContent, siteRefusalText('discord-failed'));
   await off.page.fromDiscord('banned');
   assert.equal(off.doc.getElementById('said-sign-in').textContent, 'This account is banned.');
   assert.equal(await off.page.fromDiscord(null), undefined);
-  for (const word of DISCORD_RESULTS) assert.ok(['linked', 'signed', 'taken', 'banned', 'failed'].includes(word));
+  for (const word of DISCORD_RESULTS) assert.ok(['linked', 'signed', 'banned', 'failed'].includes(word));
+  assert.deepEqual(discordReturn('#sign-in&ticket=abc-1.def_2'), { view: 'sign-in', ticket: 'abc-1.def_2' });
+  assert.deepEqual(discordReturn('#overview'), { view: 'overview', ticket: null });
+  assert.deepEqual(discordReturn('#sign-in&ticket=<b>'), { view: 'sign-in', ticket: null }, 'a ticket is its own letters or it is none');
+  assert.deepEqual(discordReturn(''), { view: '', ticket: null });
   assert.equal(discordAddressOk('https://discord.com.evil.example/oauth2/authorize?x'), false);
   assert.equal(discordAddressOk('javascript:alert(1)'), false);
   const doc = siteDocument();

@@ -8,14 +8,17 @@ import { deviceKey, keysSupported } from './panelKey.js';
 /**
  * Open a session for the form. Answers the service's answer, or `{ ok: false, error }` with `need-invite` when
  * this browser has no enrolled key and no invite was given, `no-keys` when the browser cannot make one.
+ * `again` with an invite enrols this browser anew, for a key the service has stopped taking.
  * @param {{ api: any, store: any, subtle: SubtleCrypto, now?: () => number }} io
- * @param {{ handle: string, password: string, invite?: string, label?: string }} form
+ * @param {{ handle: string, password: string, invite?: string, label?: string, again?: boolean }} form
  */
 export async function openSession({ api, store, subtle, now }, form) {
   const handle = String(form.handle ?? '').trim();
   if (!handle || !form.password) return { ok: false, error: 'staff-login' };
   const key = deviceKey(handle, { store, subtle, now });
   const invite = String(form.invite ?? '').trim();
+  // an invite typed over an enrolled key means that key is no longer taken: it is forgotten, and a new one enrolled
+  if (form.again && invite) await key.forget();
   const enrolled = (await key.held()) && (await key.enrolled());
   if (!enrolled && !invite) return { ok: false, error: 'need-invite' };
   if (!(await key.held())) {
@@ -51,6 +54,20 @@ export function signInView(io, done) {
     make('label', { class: 'field' }, make('span', null, 'Invite'), invite, make('small', null, 'An owner makes one under Team. It works once, for a day.')),
     make('label', { class: 'field' }, make('span', null, 'A name for this browser'), label));
   const button = make('button', { class: 'btn primary', type: 'submit' }, 'Sign in');
+  let again = false;
+  // A key an owner has forgotten never signs in again, and the service says only that the sign-in was not accepted.
+  // So a refused sign-in offers the way out: enrol this browser again, with a new invite.
+  const reenrol = make('button', {
+    class: 'btn',
+    type: 'button',
+    hidden: true,
+    onclick: () => {
+      again = true;
+      enrol.hidden = false;
+      reenrol.hidden = true;
+      say(said, 'Ask an owner for a new invite and enter it below. This browser\'s old key is replaced.');
+    },
+  }, 'Enrol this browser again');
   const form = make('form', {
     class: 'form',
     onsubmit: async (/** @type {Event} */ event) => {
@@ -58,7 +75,7 @@ export function signInView(io, done) {
       if (button.disabled) return;
       button.disabled = true;
       say(said, 'Signing in.');
-      const answer = await openSession(io, { handle: handle.value, password: password.value, invite: invite.value, label: label.value });
+      const answer = await openSession(io, { handle: handle.value, password: password.value, invite: invite.value, label: label.value, again });
       button.disabled = false;
       if (answer.ok) {
         password.value = '';
@@ -66,12 +83,13 @@ export function signInView(io, done) {
         return done();
       }
       if (answer.error === 'need-invite') enrol.hidden = false;
+      if (answer.error === 'staff-login' && enrol.hidden) reenrol.hidden = false;
       return say(said, WORDS[answer.error] ?? refusalText(answer), 'bad');
     },
   },
   make('label', { class: 'field' }, make('span', null, 'Staff handle'), handle),
   make('label', { class: 'field' }, make('span', null, 'Password'), password),
-  enrol, button, said);
+  enrol, make('div', { class: 'row' }, button, reenrol), said);
   keysSupported(io.subtle).then((can) => {
     if (!can) say(said, WORDS['no-keys'], 'bad');
   });

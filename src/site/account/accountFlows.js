@@ -2,11 +2,11 @@
 // What the Account page does, apart from drawing it: sign in, make an account, get back in with a recovery code,
 // sign out. Each flow asks the service, keeps or forgets the session, and answers what the page should show.
 import {
-  openGuest, register, login, recover, logout, readAccount, startPasskey, finishPasskey, startPasskeyLogin, finishPasskeyLogin, lookDevice,
-  approveDevice, startDevice, startDiscordLogin, pollDevice,
+  askGuest, askRegister, askSignIn, askRecover, askSignOut, askAccount, startPasskey, finishPasskey, startPasskeyLogin, finishPasskeyLogin, lookDevice,
+  approveDevice, startDevice, startDiscordLogin, pollDevice, finishDiscordLink,
 } from './accountApi.js';
 import { makePasskey, usePasskey } from './passkeyBrowser.js';
-import { readSession, keepSession, forgetSession, adoptName } from './siteSession.js';
+import { readSession, keepSiteSession, forgetSiteSession, adoptName } from './siteSession.js';
 import { handleProblem, passwordProblem } from './accountLaw.js';
 
 /**
@@ -21,9 +21,9 @@ const failed = (/** @type {any} */ answer) => ({ ok: false, error: String(answer
  * @param {AccountIo} via @param {any} storage @param {{ handle: string, password: string, label?: string|null }} form @returns {Promise<FlowAnswer>}
  */
 export async function signIn(via, storage, { handle, password, label = null }) {
-  const answer = await login(via, String(handle ?? '').trim(), String(password ?? ''), label);
+  const answer = await askSignIn(via, String(handle ?? '').trim(), String(password ?? ''), label);
   if (!answer.ok) return failed(answer);
-  keepSession(storage, answer.data);
+  keepSiteSession(storage, answer.data);
   return { ok: true, name: answer.data.name };
 }
 
@@ -41,16 +41,16 @@ export async function createAccount(via, storage, { handle, password, again, ter
   let session = readSession(storage);
   if (session && session.kind !== 'guest') return { ok: false, error: 'already-registered' };
   if (!session) {
-    const guest = await openGuest(via, label);
+    const guest = await askGuest(via, label);
     if (!guest.ok) return failed(guest);
-    keepSession(storage, guest.data);
+    keepSiteSession(storage, guest.data);
     session = readSession(storage);
     if (!session) return { ok: false, error: 'server' };
   }
-  const named = await register({ ...via, secret: session.secret }, handle.trim(), password);
+  const named = await askRegister({ ...via, secret: session.secret }, handle.trim(), password);
   if (!named.ok) {
     // a guest the service no longer knows is forgotten, so the next press starts from a new one
-    if (named.error === 'auth' || named.error === 'no-account') forgetSession(storage);
+    if (named.error === 'auth' || named.error === 'no-account') forgetSiteSession(storage);
     return failed(named);
   }
   adoptName(storage, { name: named.data.name ?? named.data.handle ?? handle.trim(), kind: 'linked' }, session.secret);
@@ -66,9 +66,9 @@ export async function createAccount(via, storage, { handle, password, again, ter
 export async function recoverAccount(via, storage, { handle, code, password, again }) {
   const problem = passwordProblem(password, again);
   if (problem) return { ok: false, error: problem };
-  const answer = await recover(via, String(handle ?? '').trim(), String(code ?? '').trim(), password);
+  const answer = await askRecover(via, String(handle ?? '').trim(), String(code ?? '').trim(), password);
   if (!answer.ok) return failed(answer);
-  keepSession(storage, { id: answer.data.id, name: answer.data.name, kind: 'linked', sessionId: answer.data.sessionId, secret: answer.data.secret });
+  keepSiteSession(storage, { id: answer.data.id, name: answer.data.name, kind: 'linked', sessionId: answer.data.sessionId, secret: answer.data.secret });
   const codes = Array.isArray(answer.data.recoveryCodes) ? answer.data.recoveryCodes : typeof answer.data.recoveryCode === 'string' ? [answer.data.recoveryCode] : [];
   return { ok: true, codes, name: answer.data.name };
 }
@@ -80,8 +80,8 @@ export async function recoverAccount(via, storage, { handle, code, password, aga
  */
 export async function signOut(via, storage, all = false) {
   const session = readSession(storage);
-  const answer = session ? await logout({ ...via, secret: session.secret }, all) : { ok: true, data: {} };
-  forgetSession(storage);
+  const answer = session ? await askSignOut({ ...via, secret: session.secret }, all) : { ok: true, data: {} };
+  forgetSiteSession(storage);
   return answer.ok ? { ok: true } : { ok: true, unsaid: answer.error };
 }
 
@@ -93,9 +93,9 @@ export async function signOut(via, storage, all = false) {
 export async function loadAccount(via, storage) {
   const session = readSession(storage);
   if (!session) return { ok: false, error: 'auth' };
-  const answer = await readAccount({ ...via, secret: session.secret });
+  const answer = await askAccount({ ...via, secret: session.secret });
   if (!answer.ok) {
-    if (answer.error === 'auth') forgetSession(storage);
+    if (answer.error === 'auth') forgetSiteSession(storage);
     return failed(answer);
   }
   adoptName(storage, answer.data.account, session.secret);
@@ -114,7 +114,7 @@ export async function signInWithPasskey(via, storage, credentials, label = null)
   if (!used.ok) return { ok: false, error: String(used.error) };
   const answer = await finishPasskeyLogin(via, used.body);
   if (!answer.ok) return failed(answer);
-  keepSession(storage, answer.data);
+  keepSiteSession(storage, answer.data);
   return { ok: true, name: answer.data.name };
 }
 
@@ -173,10 +173,11 @@ export async function beginDiscordSignIn(via, tab, label = null) {
 }
 
 /**
- * Back from Discord: take the session the trip approved for this tab's device code.
- * @param {AccountIo} via @param {any} storage @param {any} tab @returns {Promise<FlowAnswer>}
+ * Back from Discord: the ticket the trip came back with and the secret this tab kept open the session together.
+ * A tab that did not begin the trip holds no secret, and a ticket alone opens nothing.
+ * @param {AccountIo} via @param {any} storage @param {any} tab @param {string|null} ticket @returns {Promise<FlowAnswer>}
  */
-export async function finishDiscordSignIn(via, storage, tab) {
+export async function finishDiscordSignIn(via, storage, tab, ticket) {
   let device = null;
   try {
     device = tab?.getItem?.(DISCORD_DEVICE_KEY) ?? null;
@@ -184,10 +185,28 @@ export async function finishDiscordSignIn(via, storage, tab) {
   } catch {
     device = null;
   }
-  if (!device) return { ok: false, error: 'discord-failed' };
-  const answer = await pollDevice(via, device);
+  if (!device || !ticket) return { ok: false, error: 'discord-failed' };
+  const answer = await pollDevice(via, device, ticket);
   if (!answer.ok) return failed(answer);
   if (!answer.data.secret) return { ok: false, error: 'discord-failed' };
-  keepSession(storage, answer.data);
+  keepSiteSession(storage, answer.data);
   return { ok: true, name: answer.data.name };
+}
+
+/**
+ * Back from Discord with a link: the signed-in account shows the ticket. Answers the link as the service holds it.
+ * @param {AccountIo} via @param {any} storage @param {string|null} ticket
+ * @returns {Promise<{ ok: boolean, error?: string }>}
+ */
+export async function endDiscordLink(via, storage, ticket) {
+  const session = readSession(storage);
+  if (!session || !ticket) return { ok: false, error: 'discord-failed' };
+  const answer = await finishDiscordLink({ ...via, secret: session.secret }, ticket);
+  return answer.ok ? { ok: true } : failed(answer);
+}
+
+/** The view and the ticket an address's fragment carries back from Discord. @param {string} hash */
+export function discordReturn(hash) {
+  const [view, ticket] = String(hash ?? '').replace(/^#/, '').split('&ticket=');
+  return { view: view ?? '', ticket: ticket && /^[\w.-]{1,900}$/.test(ticket) ? ticket : null };
 }

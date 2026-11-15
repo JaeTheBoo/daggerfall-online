@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { standStaff } from '../staffRig.mjs';
 import { siteDocument, SiteEl } from '../siteDom.mjs';
-import { memoryStorage, channelHub, gameWindow } from '../panelRig.mjs';
+import { memoryStorage, pagesFake } from '../panelRig.mjs';
 
 // The panel makes its nodes on the page's own document. The stand-in is set before its modules are read.
 const doc = siteDocument();
@@ -21,7 +21,12 @@ const { mapView, boxOf, MAP_STATES } = await import('../../staff/app/panelMap.js
 const { eyesView, HOOK_VERSION } = await import('../../staff/app/panelEyes.js');
 const { createPanelBridge } = await import('../../staff/app/panelBridge.js');
 const { startStaffBridge } = await import('../../src/net/staffBridge.js');
-const { make, when, ago, sureButton } = await import('../../staff/app/panelDom.js');
+const { make, when, ago, sureButton, panelClock, SURE_AFTER_MS, SURE_FOR_MS, NOTHING_DONE } = await import('../../staff/app/panelDom.js');
+/** Let the time between two presses pass, so the second is a second press and not the end of a double-click. */
+const pause = (span = SURE_AFTER_MS + 1) => {
+  const at = panelClock.now() + span;
+  panelClock.now = () => at;
+};
 const { STAFF_HOOK_VERSION } = await import('../../src/net/staffHook.js');
 const { LADDER_MIN } = await import('../../src/net/safety/safetyLaw.js');
 const { SESSION_KEY: GAME_SESSION_KEY } = await import('../../src/net/accountClient.js');
@@ -79,6 +84,67 @@ test('PANEL-VIEWS the queue lists a case, and its page mutes the account through
   assert.notEqual(clickId(), clickId());
 });
 
+test('PANEL-VIEWS one press is one act: a second press while the service is asked is not sent, and a press it had answered says so', async (t) => {
+  const stood = await standStaff();
+  t.after(stood.restore);
+  const real = ctxOf(stood, stood.asy);
+  const sent = [];
+  const ctx = { ...real, call: async (path, body) => (sent.push([path, body]), real.call(path, body)) };
+  // a case page with no open case, reached from a player's card: nothing but the one-time id stands between two presses
+  const page = caseView(ctx, stood.troll.id);
+  await settle();
+  const mute = press(page, 'Mute 30 min');
+  await Promise.all([mute.fire('click'), mute.fire('click')]);
+  await settle();
+  const mutes = sent.filter(([path]) => path === '/v1/staff/mute');
+  assert.equal(mutes.length, 1, 'the second press of a double-click is not sent');
+  assert.equal(stood.raw.prepare("SELECT COUNT(*) AS n FROM mod_actions WHERE target = ? AND kind = 'mute'").get(stood.troll.id).n, 1);
+  // the id is made again once an act is answered: the next press is a new act, not a repeat of the last
+  await press(page, 'Mute 1 d').fire('click');
+  await settle();
+  const ids = sent.filter(([path]) => path === '/v1/staff/mute').map(([, body]) => body.click);
+  assert.equal(new Set(ids).size, 2);
+  assert.equal(stood.raw.prepare("SELECT COUNT(*) AS n FROM mod_actions WHERE target = ? AND kind = 'mute'").get(stood.troll.id).n, 2);
+  // a press the service had already answered is said as nothing done, never as done
+  const stale = caseView({ ...real, call: async (path, body) => (path === '/v1/staff/mute' ? { ok: true, data: { ok: true, repeat: true, target: body.target } } : real.call(path, body)) }, stood.troll.id);
+  await settle();
+  await press(stale, 'Mute 30 min').fire('click');
+  await settle();
+  assert.equal(stale.querySelector('.said').textContent, NOTHING_DONE);
+});
+
+test('PANEL-VIEWS a tool makes its own one-time id, new for every act, and nobody types one', async (t) => {
+  const stood = await standStaff();
+  t.after(stood.restore);
+  const sent = [];
+  let repeat = false;
+  const ctx = { ...ctxOf(stood, stood.asy), call: async (path, body) => (sent.push(body), { ok: true, data: repeat ? { ok: true, repeat: true } : { ok: true } }) };
+  const tool = toolView(ctx, '/v1/staff/mute', { target: stood.troll.id, minutes: '30', click: 'typed-in-the-address' });
+  const names = tool.querySelectorAll('[name]').map((field) => field.getAttribute('name'));
+  assert.equal(names.includes('click'), false, 'the id is no field of the form');
+  const run = async () => {
+    const button = tool.querySelectorAll('button').find((each) => each.getAttribute('type') === 'submit') ?? tool.querySelector('button');
+    if (button.getAttribute('type') === 'submit') await tool.querySelector('form').fire('submit');
+    else {
+      await button.fire('click');
+      pause();
+      await button.fire('click');
+    }
+    await settle(2);
+  };
+  await run();
+  tool.querySelectorAll('[name]').find((field) => field.getAttribute('name') === 'target').value = stood.sylvia.id;
+  await run();
+  assert.equal(sent.length, 2);
+  assert.match(sent[0].click, /^[0-9a-f]{24}$/);
+  assert.notEqual(sent[0].click, sent[1].click, 'the same act again, on another player, is a new press to the service');
+  assert.deepEqual([sent[0].target, sent[1].target], [stood.troll.id, stood.sylvia.id]);
+  assert.equal(tool.querySelector('.said').textContent, 'Done.');
+  repeat = true;
+  await run();
+  assert.equal(tool.querySelector('.said').textContent, NOTHING_DONE);
+});
+
 test('PANEL-VIEWS an appeal is granted from its card, after a second press', async (t) => {
   const stood = await standStaff({ APPEALS: 'on' });
   t.after(stood.restore);
@@ -92,6 +158,10 @@ test('PANEL-VIEWS an appeal is granted from its card, after a second press', asy
   await grant.fire('click');
   assert.ok(stood.raw.prepare('SELECT banned_until FROM players WHERE id = ?').get(stood.sylvia.id).banned_until > 0, 'one press lifts nothing');
   assert.equal(grant.textContent, 'Press again to confirm');
+  await grant.fire('click');
+  await settle();
+  assert.ok(stood.raw.prepare('SELECT banned_until FROM players WHERE id = ?').get(stood.sylvia.id).banned_until > 0, 'the second press of a double-click is no yes');
+  pause();
   await grant.fire('click');
   await settle();
   assert.equal(stood.raw.prepare('SELECT banned_until FROM players WHERE id = ?').get(stood.sylvia.id).banned_until, null);
@@ -171,9 +241,15 @@ test('PANEL-VIEWS an answer is drawn by its shape: facts, tables, moments and li
   let acted = 0;
   const button = sureButton('Ban', () => { acted += 1; });
   button.dispatch('click');
-  assert.equal(acted, 0);
   button.dispatch('click');
-  assert.equal(acted, 1);
+  assert.deepEqual([acted, button.textContent], [0, 'Press again to confirm'], 'a double-click is one press');
+  pause();
+  button.dispatch('click');
+  assert.deepEqual([acted, button.textContent], [1, 'Ban']);
+  button.dispatch('click');
+  pause(SURE_FOR_MS + 1);
+  button.dispatch('click');
+  assert.equal(acted, 1, 'a first press is forgotten after a few seconds: the next is a first press again');
   assert.ok(make('p', { class: 'x', hidden: true }, 'a', null, 5).hidden);
 });
 
@@ -215,27 +291,45 @@ test('PANEL-VIEWS the map asks for a game sign-in, then draws the marks its link
   assert.equal(sessions[0].left, true, 'leaving the view closes the link');
 });
 
-test('PANEL-VIEWS the eyes follow once the game\'s hook answers, on the version the panel knows', async () => {
+test('PANEL-VIEWS the eyes follow once the game\'s hook answers, on the version the panel knows, and speak to their own game pages alone', async (t) => {
   assert.equal(HOOK_VERSION, STAFF_HOOK_VERSION);
-  const hub = channelHub();
-  const win = gameWindow();
-  const bridge = createPanelBridge({ call: async () => ({ ok: true, data: { hidden: false } }), Channel: hub.Channel });
+  const pages = pagesFake();
+  const panelPage = pages.page();
+  const game = pages.page({ search: '?staff=1', parent: panelPage });
+  const origin = game.self.location.origin;
+  const bridge = createPanelBridge({ call: async () => ({ ok: true, data: { hidden: false } }), win: panelPage.self });
+  // a tab the staff member plays in, opened from the panel before this view: it is no part of the eyes
+  const playing = bridge.open('../play/?staff=1');
+  const own = panelPage.opened[0];
+  startStaffBridge(own.self);
   const target = 'b'.repeat(24);
   const view = eyesView({ bridge, hide: async () => true, hidden: async () => false }, { sub: target });
-  startStaffBridge(win, { Channel: hub.Channel, tab: 'game' });
-  await hub.settle();
-  assert.deepEqual(win.heard.at(-1), { dfoStaff: 'hook?' }, 'a game page that arrives is asked for its hook');
-  assert.equal(view.node.querySelector('iframe').getAttribute('src'), '../play/?staff=1');
-  win.postMessage({ dfoStaff: 'hook', v: STAFF_HOOK_VERSION }, win.location.origin);
-  await hub.settle();
-  assert.deepEqual(win.heard.at(-1), { dfoStaff: 'follow', sub: target });
+  t.after(() => view.leave());
+  const frame = view.node.querySelector('iframe');
+  assert.equal(frame.getAttribute('src'), '../play/?staff=1');
+  frame.contentWindow = pages.view(game, panelPage);
+  startStaffBridge(game.self);
+  await pages.settle();
+  assert.deepEqual(game.spoken.at(-1), { dfoStaff: 'hook?' }, 'a game page that arrives is asked for its hook');
+  game.self.postMessage({ dfoStaff: 'hook', v: STAFF_HOOK_VERSION }, origin);
+  await pages.settle();
+  assert.deepEqual(game.spoken.at(-1), { dfoStaff: 'follow', sub: target });
   assert.match(view.node.querySelector('.said').textContent, /^Following/);
-  win.postMessage({ dfoStaff: 'hook', v: 99 }, win.location.origin);
-  await hub.settle();
+  assert.deepEqual(own.spoken, [], 'the tab they play in is told to follow nobody');
+  game.self.postMessage({ dfoStaff: 'hook', v: 99 }, origin);
+  await pages.settle();
   assert.match(view.node.querySelector('.said').textContent, /version 99/);
+  // a tab opened from the view is one of its own
+  await press(view.node, 'Open the game in a tab').fire('click');
+  const extra = panelPage.opened[1];
+  startStaffBridge(extra.self);
+  await pages.settle();
+  assert.deepEqual(extra.spoken.at(-1), { dfoStaff: 'hook?' });
   view.leave();
-  await hub.settle();
-  assert.deepEqual(win.heard.at(-1), { dfoStaff: 'unlock' }, 'leaving lets go');
+  await pages.settle();
+  assert.deepEqual([game.spoken.at(-1), extra.spoken.at(-1)], [{ dfoStaff: 'unlock' }, { dfoStaff: 'unlock' }], 'leaving lets go');
+  assert.deepEqual(own.spoken, []);
+  assert.equal(bridge.tabs().includes(playing), true);
   bridge.close();
   assert.equal(eyesView({ bridge: null, hide: async () => true, hidden: async () => null }, {}).node.querySelector('.said').textContent.includes('no channel'), true);
 });

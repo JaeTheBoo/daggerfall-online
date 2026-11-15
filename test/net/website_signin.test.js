@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { standService } from '../accountDb.mjs';
-import { websiteSignIn, learnWebsiteSignIn, websiteSignInOffered, websiteDeviceUrl, _resetWebsiteSignInForTests } from '../../src/net/websiteSignIn.js';
+import { websiteSignIn, DEVICE_ASK_MS, learnWebsiteSignIn, websiteSignInOffered, websiteDeviceUrl, _resetWebsiteSignInForTests } from '../../src/net/websiteSignIn.js';
 import { websiteSignInBox } from '../../src/ui/enhanced/websiteSignInBox.js';
 import { accountCard } from '../../src/ui/enhanced/enhancedAccount.js';
 import { AccountFlow } from '../../src/ui/accountFlow.js';
@@ -56,6 +56,16 @@ test('WEBSITE-SIGNIN the game is handed a session once its code is approved on t
   assert.deepEqual([answer.data.id, answer.data.kind], [owner.id, 'linked']);
   assert.ok(waits.every((ms) => ms === 4000), 'it asks as often as the service says');
   assert.equal(stood.env.DB._raw.prepare('SELECT device_label FROM sessions WHERE id = ?').get(answer.data.sessionId).device_label, 'Desktop app');
+
+  // a device whose clock runs an hour ahead of the service's still asks: the code's end is the service's to say
+  const ahead = Date.now() + 3600_000;
+  const fast = websiteSignIn({ io: ioOf(stood), wait: tick, now: () => ahead });
+  const code = (await fast.start()).code;
+  const asking = fast.until();
+  await tick();
+  assert.equal((await stood.call(DEVICE_APPROVE_PATH, { code }, owner.secret)).status, 200);
+  assert.equal((await asking).ok, true);
+  assert.ok(DEVICE_ASK_MS > 600_000, 'this side stops asking only after any code has lapsed');
 });
 
 test('WEBSITE-SIGNIN a code that lapses, a press of Cancel and a service with this off each end it plainly', async () => {

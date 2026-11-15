@@ -149,7 +149,8 @@ export async function staffAppeals(ctx, env, path, body, who, audit) {
       (
         await db
           .prepare(
-            `SELECT a.*, p.handle, p.guest_name, p.banned_until, p.ban_reason, p.banned_by, p.muted_until FROM appeals a JOIN players p ON p.id = a.player_id
+            `SELECT a.*, p.handle, p.guest_name, p.banned_until, p.ban_reason, p.banned_by, p.muted_until, m.actor AS made_by FROM appeals a JOIN players p ON p.id = a.player_id
+             LEFT JOIN mod_actions m ON m.id = a.action_id
              WHERE (?1 = 1 OR a.status = 'open') ORDER BY a.status = 'open' DESC, a.created_at DESC LIMIT ?2 OFFSET ?3`,
           )
           .bind(all ? 1 : 0, APPEALS_PAGE + 1, from)
@@ -162,7 +163,7 @@ export async function staffAppeals(ctx, env, path, body, who, audit) {
         player: row.player_id,
         name: displayName(row),
         sanction: standingSanction(row, nowS),
-        mine: row.banned_by === me.id,
+        mine: row.kind === 'ban' && (row.made_by ?? row.banned_by) === me.id,
         answeredBy: row.answered_name ?? null,
       })),
       next: rows.length > APPEALS_PAGE ? from + APPEALS_PAGE : null,
@@ -171,24 +172,39 @@ export async function staffAppeals(ctx, env, path, body, who, audit) {
   if (path !== '/v1/staff/appeal/answer') return { error: 'not-found' };
   if (typeof body.id !== 'string' || typeof body.grant !== 'boolean') return { error: 'body' };
   const answer = appealText(body.answer).slice(0, APPEAL_ANSWER_MAX);
-  const row = await db.prepare("SELECT a.*, p.banned_by FROM appeals a JOIN players p ON p.id = a.player_id WHERE a.id = ? AND a.status = 'open'").bind(body.id).first();
+  const row = await db
+    .prepare("SELECT a.*, p.banned_by, m.actor AS made_by FROM appeals a JOIN players p ON p.id = a.player_id LEFT JOIN mod_actions m ON m.id = a.action_id WHERE a.id = ? AND a.status = 'open'")
+    .bind(body.id)
+    .first();
   if (!row) return { error: 'no-appeal' };
+  // The appeal answers one sanction. It is still the one in question only while no newer one of its kind stands.
+  const newest = await lastAction(db, row.player_id, row.kind);
+  const same = row.action_id == null || newest?.id === row.action_id;
   // An appeal is a second look: whoever made the sanction may take it back, and may not be the one to uphold it.
-  if (!body.grant && row.kind === 'ban' && row.banned_by === me.id) return { error: 'appeal-own' };
-  if (body.grant) {
+  const maker = row.made_by ?? (same ? row.banned_by : null);
+  if (!body.grant && row.kind === 'ban' && maker === me.id) return { error: 'appeal-own' };
+  const status = body.grant ? 'granted' : 'upheld';
+  // The appeal is claimed before anything is lifted, so of two answers sent at once one is made and one finds none.
+  const claimed = await db
+    .prepare("UPDATE appeals SET status = ?2, answered_at = ?3, answered_by = ?4, answered_name = ?5, answer = ?6 WHERE id = ?1 AND status = 'open'")
+    .bind(row.id, status, nowS, me.id, displayName(me), answer || null)
+    .run();
+  if (!claimed?.meta?.changes) return { error: 'no-appeal' };
+  const lifts = body.grant && same;
+  if (lifts) {
     const act = row.kind === 'ban' ? { act: /** @type {'unban'} */ ('unban') } : { act: /** @type {'mute'} */ ('mute'), minutes: 0 };
     const lifted = await modAct(ctx, me, env, { ...act, target: row.player_id, actorName: `${displayName(me)} (appeal)`, from: 'staff panel' }, { audit });
-    // A sanction that ran out while the appeal waited is lifted already.
-    if ('error' in lifted && lifted.error !== 'not-banned' && lifted.error !== 'not-muted') return lifted;
+    // A sanction that ran out while the appeal waited is lifted already. Any other refusal gives the appeal back.
+    if ('error' in lifted && lifted.error !== 'not-banned' && lifted.error !== 'not-muted') {
+      await db
+        .prepare("UPDATE appeals SET status = 'open', answered_at = NULL, answered_by = NULL, answered_name = NULL, answer = NULL WHERE id = ? AND answered_at = ? AND answered_by = ?")
+        .bind(row.id, nowS, me.id)
+        .run();
+      return lifted;
+    }
   }
-  const status = body.grant ? 'granted' : 'upheld';
-  const [done] = await db.batch([
-    db
-      .prepare("UPDATE appeals SET status = ?2, answered_at = ?3, answered_by = ?4, answered_name = ?5, answer = ?6 WHERE id = ?1 AND status = 'open'")
-      .bind(row.id, status, nowS, me.id, displayName(me), answer || null),
-    audit('appeal-answer', row.player_id, { id: row.id, kind: row.kind, grant: body.grant }, { okIf: { sql: 'EXISTS (SELECT 1 FROM appeals WHERE id = ? AND answered_at = ? AND answered_by = ?)', args: [row.id, nowS, me.id] } }),
-  ]);
-  return done?.meta?.changes ? { ok: true, id: row.id, status } : { error: 'no-appeal' };
+  await audit('appeal-answer', row.player_id, { id: row.id, kind: row.kind, grant: body.grant, lifted: lifts }, { okIf: { sql: 'EXISTS (SELECT 1 FROM appeals WHERE id = ? AND answered_at = ? AND answered_by = ?)', args: [row.id, nowS, me.id] } }).run();
+  return { ok: true, id: row.id, status, lifted: lifts };
 }
 
 /** An appeal as the moderators' channel reads it: who, against what, and where to answer. No word of the appeal's own. */

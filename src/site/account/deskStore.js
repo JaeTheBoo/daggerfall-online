@@ -12,7 +12,7 @@ const line = (/** @type {any} */ doc, /** @type {string} */ tag, /** @type {stri
 };
 
 /** A price as its reader writes one. @param {number} cents @param {string} locale */
-export function priceText(cents, locale) {
+export function packPriceText(cents, locale) {
   try {
     return new Intl.NumberFormat(locale, { style: 'currency', currency: SHOP_CURRENCY.toUpperCase() }).format(cents / 100);
   } catch {
@@ -38,7 +38,7 @@ export function drawStore(doc, into, shop, base, locale) {
       const row = doc.createElement('li');
       row.className = 'panel';
       row.append(line(doc, 'span', /** @type {Record<string, string>} */ (SHOP_WARE_NAME)[ware.id] ?? String(ware.id), 'name'));
-      row.append(line(doc, 'span', priceText(ware.cents, locale), 'place'));
+      row.append(line(doc, 'span', packPriceText(ware.cents, locale), 'place'));
       if (buyAddressOk(ware.buy, base)) {
         const buy = line(doc, 'a', t('site.desk.buy', 'Buy'), 'btn small');
         buy.setAttribute('href', ware.buy);

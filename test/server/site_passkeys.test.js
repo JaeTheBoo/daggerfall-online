@@ -9,6 +9,9 @@ import {
   COSE_ES256, COSE_EDDSA, COSE_RS256, PASSKEY_ALGS, FLAG_PRESENT, FLAG_ATTESTED,
 } from '../../server-account/src/webauthn.js';
 import { passkeySite, sweepPasskeyChallenges, PASSKEY_MAX, PASSKEY_TTL_S, PASSKEY_RP_NAME } from '../../server-account/src/passkeys.js';
+import { LOGIN_MAX } from '../../server-account/src/accounts.js';
+import { siteAfterRecover } from '../../server-account/src/site.js';
+import { ACCEPTED } from '../../src/net/legalLaw.js';
 import {
   PASSKEYS_PATH, PASSKEY_ADD_START_PATH, PASSKEY_ADD_FINISH_PATH, PASSKEY_REMOVE_PATH, PASSKEY_LOGIN_START_PATH, PASSKEY_LOGIN_FINISH_PATH,
 } from '../../src/net/sitePaths.js';
@@ -261,6 +264,72 @@ test('PASSKEY a guest holds one without a password, and a banned account is told
   assert.equal(banned.body.error, 'banned');
   assert.equal(banned.body.reason, 'testing');
   assert.ok(banned.body.until > 0);
+});
+
+test('PASSKEY the authenticator must have checked who holds it, as well as that somebody is there', async () => {
+  const stood = await standService(SITE);
+  const who = await stood.registered('Verified');
+  const key = await softAuthenticator({ rpId: RP });
+  const started = await stood.call(PASSKEY_ADD_START_PATH, { password: PASSWORD }, who.secret);
+  const touched = await key.attest(started.body.challenge, ORIGIN, { flags: FLAG_PRESENT | FLAG_ATTESTED });
+  assert.deepEqual(await stood.call(PASSKEY_ADD_FINISH_PATH, touched, who.secret), { status: 401, body: { error: 'bad-passkey' } }, 'a touch alone adds no passkey');
+  assert.equal((await add(stood, who.secret, key)).status, 200);
+  assert.equal((await signIn(stood, key, { flags: FLAG_PRESENT })).status, 401, 'and a touch alone signs nobody in');
+  assert.equal((await signIn(stood, key)).status, 200);
+});
+
+test('PASSKEY the password asked to add one is the sign-in\'s own allowance, and one challenge stands an account', async () => {
+  const stood = await standService(SITE);
+  const who = await stood.registered('Guessed');
+  const first = await stood.call(PASSKEY_ADD_START_PATH, { password: PASSWORD }, who.secret);
+  const second = await stood.call(PASSKEY_ADD_START_PATH, { password: PASSWORD }, who.secret);
+  assert.equal(stood.env.DB._raw.prepare("SELECT COUNT(*) AS n FROM passkey_challenges WHERE kind = 'add' AND player_id = ?").get(who.id).n, 1, 'a new challenge takes the place of the last');
+  const key = await softAuthenticator({ rpId: RP });
+  assert.equal((await stood.call(PASSKEY_ADD_FINISH_PATH, await key.attest(first.body.challenge, ORIGIN), who.secret)).status, 401, 'the one it replaced adds nothing');
+  assert.equal((await stood.call(PASSKEY_ADD_FINISH_PATH, await key.attest(second.body.challenge, ORIGIN), who.secret)).status, 200);
+  for (let i = 0; i < LOGIN_MAX; i++) assert.equal((await stood.call(PASSKEY_ADD_START_PATH, { password: `guess ${i} at it` }, who.secret)).status, 401);
+  assert.deepEqual(await stood.call(PASSKEY_ADD_START_PATH, { password: PASSWORD }, who.secret), { status: 429, body: { error: 'rate' } }, 'a session that guesses is stopped where a sign-in is');
+  assert.equal((await stood.call('/v1/auth/login', { handle: 'Guessed', password: PASSWORD })).status, 429, 'one password, one allowance, whichever door');
+});
+
+test('PASSKEY a recovery takes the passkeys and the Discord link with the old password, and what slipped in while it ran', async () => {
+  const stood = await standService(SITE);
+  const guest = await stood.guest();
+  const made = (await stood.call('/v1/auth/register', { handle: 'Retaken', password: PASSWORD, set: true, ...ACCEPTED }, guest.secret)).body;
+  const key = await softAuthenticator({ rpId: RP });
+  assert.equal((await add(stood, guest.secret, key)).status, 200);
+  stood.env.DB._raw.prepare("INSERT INTO discord_links (discord_id, player_id, discord_name, linked_at) VALUES ('313131313131', ?, 'taker_d', 1)").run(guest.id);
+  const slipped = (await signIn(stood, key)).body;
+  assert.equal((await stood.call('/v1/auth/session', {}, slipped.secret)).status, 200);
+
+  const back = (await stood.call('/v1/auth/recover', { handle: 'Retaken', code: made.recoveryCodes[0], password: 'the owner has it back', set: true })).body;
+  assert.equal((await stood.call('/v1/auth/session', {}, back.secret)).status, 200, 'the owner is in');
+  assert.equal((await stood.call('/v1/auth/session', {}, slipped.secret)).status, 401);
+  for (const table of ['passkeys', 'discord_links']) assert.equal(stood.env.DB._raw.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE player_id = ?`).get(guest.id).n, 0, table);
+  assert.equal((await signIn(stood, key)).status, 401, 'the passkey its taker added opens nothing');
+  // one session of the account's that is not the recovery's own is closed by the second sign-out, and only while the recovery's stands
+  stood.env.DB._raw.prepare("INSERT INTO sessions (id, player_id, secret_hash, created_at, last_seen) VALUES ('late', ?, 'x', 1, 1)").run(guest.id);
+  await siteAfterRecover({ db: stood.env.DB }, stood.env, { id: guest.id, sessionId: 'not-standing' });
+  assert.equal(stood.env.DB._raw.prepare("SELECT COUNT(*) AS n FROM sessions WHERE id = 'late'").get().n, 1, 'a recovery whose own session is gone closes nothing');
+  await siteAfterRecover({ db: stood.env.DB }, stood.env, { id: guest.id, sessionId: back.sessionId });
+  assert.deepEqual(stood.env.DB._raw.prepare('SELECT id FROM sessions WHERE player_id = ?').all(guest.id).map((row) => row.id), [back.sessionId]);
+});
+
+test('PASSKEY one removed while its sign-in ran opens nothing', async () => {
+  const stood = await standService(SITE);
+  const who = await stood.registered('Removed');
+  const key = await softAuthenticator({ rpId: RP });
+  await add(stood, who.secret, key);
+  const before = stood.env.DB._raw.prepare('SELECT COUNT(*) AS n FROM sessions').get().n;
+  const prepare = stood.env.DB.prepare.bind(stood.env.DB);
+  // the passkey goes between the check of its answer and the session it would open
+  stood.env.DB.prepare = (sql) => {
+    if (sql.startsWith('INSERT INTO sessions')) stood.env.DB._raw.prepare('DELETE FROM passkeys WHERE id = ?').run(key.id);
+    return prepare(sql);
+  };
+  assert.equal((await signIn(stood, key)).status, 401);
+  stood.env.DB.prepare = prepare;
+  assert.equal(stood.env.DB._raw.prepare('SELECT COUNT(*) AS n FROM sessions').get().n, before, 'the session it opened is taken back');
 });
 
 test('PASSKEY an account removes its own, and holds no more than its share', async () => {

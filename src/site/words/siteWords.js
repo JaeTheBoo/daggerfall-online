@@ -10,7 +10,7 @@ import { creditsWords } from './creditsPageWords.js';
 import { worldWords } from './worldPageWords.js';
 import { newsWords } from './newsPageWords.js';
 import { statusWords } from './statusPageWords.js';
-import { accountWords } from './accountPageWords.js';
+import { accountPageWords } from './accountPageWords.js';
 import { hallsWords } from './hallsPageWords.js';
 import { characterWords } from './characterPageWords.js';
 
@@ -26,7 +26,7 @@ export const SITE_WORDS = Object.freeze({
   world: worldWords,
   news: newsWords,
   status: statusWords,
-  account: accountWords,
+  account: accountPageWords,
   halls: hallsWords,
   character: characterWords,
 });

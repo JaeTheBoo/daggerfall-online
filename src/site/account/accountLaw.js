@@ -4,10 +4,10 @@
 import { HANDLE_RE, handleLooksLikeEmail } from '../../net/handleShape.js';
 
 /** A password's bounds, as the service holds them (server-account/src/password.js PASSWORD_MIN, PASSWORD_MAX). */
-export const PASSWORD_MIN_LEN = 8;
-export const PASSWORD_MAX_LEN = 200;
-/** A username's longest (net/accountClient.js HANDLE_MAX_LEN). */
-export const HANDLE_MAX_LEN = 24;
+export const SITE_PASSWORD_MIN = 8;
+export const SITE_PASSWORD_MAX = 200;
+/** A username's longest (net/accountClient.js SITE_HANDLE_MAX). */
+export const SITE_HANDLE_MAX = 24;
 
 /** What is wrong with a username, as the service's own refusal word, or null. @param {unknown} handle */
 export function handleProblem(handle) {
@@ -19,8 +19,8 @@ export function handleProblem(handle) {
 /** What is wrong with a password, or with its second typing, as a refusal word, or null. @param {unknown} password @param {unknown} [again] */
 export function passwordProblem(password, again = password) {
   const text = typeof password === 'string' ? password.normalize('NFKC') : '';
-  if (text.length < PASSWORD_MIN_LEN) return 'password-short';
-  if (text.length > PASSWORD_MAX_LEN) return 'password-long';
+  if (text.length < SITE_PASSWORD_MIN) return 'password-short';
+  if (text.length > SITE_PASSWORD_MAX) return 'password-long';
   return password === again ? null : 'mismatch';
 }
 

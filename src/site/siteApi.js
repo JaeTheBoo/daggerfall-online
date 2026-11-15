@@ -3,15 +3,23 @@
 
 /** The account service the site asks: the one the game asks (net/accountClient.js DEFAULT_ACCOUNT_SERVICE). */
 export const ACCOUNT_SERVICE = 'https://daggerfall-accounts.mackcothran.workers.dev';
-/** Where a device keeps another service's address, as the game keeps it (net/accountClient.js SERVICE_KEY). */
-export const SERVICE_KEY = 'dagger.account.service';
+/** Where a device keeps another service's address, as the game keeps it (net/accountClient.js SITE_SERVICE_KEY). */
+export const SITE_SERVICE_KEY = 'dagger.account.service';
 /** How long a public read is given, ms. */
 export const SITE_ASK_MS = 10_000;
 
-/** The service this device asks: the address it was told to use, where it holds one, else the service's own. @param {any} storage */
-export function serviceBase(storage) {
+/** The hosts a developer serves the site from. Only there may a device name another service. */
+export const DEV_HOSTS = Object.freeze(['localhost', '127.0.0.1', '[::1]']);
+
+/**
+ * The service this page asks: the service's own. A page served from a developer's own machine asks the address
+ * the device was told to use, where it holds one. Anywhere else that address is not read: whatever it named would
+ * be handed a player's password. @param {any} storage @param {string} [host] the page's own host
+ */
+export function siteServiceBase(storage, host = globalThis.location?.hostname ?? '') {
+  if (!DEV_HOSTS.includes(host)) return ACCOUNT_SERVICE;
   try {
-    const kept = storage?.getItem?.(SERVICE_KEY);
+    const kept = storage?.getItem?.(SITE_SERVICE_KEY);
     return typeof kept === 'string' && /^https:\/\/\S+$/.test(kept) ? kept : ACCOUNT_SERVICE;
   } catch {
     return ACCOUNT_SERVICE;

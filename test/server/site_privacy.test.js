@@ -10,7 +10,9 @@ import {
   appealText, standingSanction, appealCard, tellAppeals, appealsOn, APPEAL_MIN, APPEAL_MAX, APPEAL_ANSWER_MAX, APPEALS_A_WINDOW, APPEALS_TOLD_A_FIRING, APPEAL_ROUTES,
 } from '../../server-account/src/appeals.js';
 import { EXPORT_VERSION, EXPORTS_A_WINDOW, EXPORT_NOT_INCLUDED } from '../../server-account/src/accountExport.js';
-import { eraseStep, eraseOn, ERASE_GRACE_DAYS, ERASE_SAVES_A_FIRING } from '../../server-account/src/accountErase.js';
+import { eraseStep, cancelErase, eraseOn, ERASE_GRACE_DAYS, ERASE_SAVES_A_FIRING } from '../../server-account/src/accountErase.js';
+import { LOGIN_MAX } from '../../server-account/src/accounts.js';
+import { saveKey } from '../../server-account/src/service.js';
 import { FREEZE_ALLOWED } from '../../server-account/src/staffFreeze.js';
 import { runCron, CRON_SITE } from '../../server-account/src/cron.js';
 import { _resetSiteClockForTests } from '../../server-account/src/site.js';
@@ -23,9 +25,9 @@ const ban = (raw, id, { hours = 24, reason = 'spam', by = null } = {}) => {
   return raw.prepare("INSERT INTO mod_actions (target, kind, until, reason, actor, actor_name, at) VALUES (?, 'ban', ?, ?, ?, 'A moderator', ?)").run(id, nowS() + hours * 3600, reason, by ?? 'staff', nowS()).lastInsertRowid;
 };
 
-test('PRIVACY the doors: a banned account opens all five, a frozen one all but its deletion', () => {
+test('PRIVACY the doors: a banned account opens all five, a frozen one all but asking to be deleted', () => {
   assert.deepEqual([...SITE_BANNED_ROUTES], [STANDING_PATH, APPEAL_PATH, EXPORT_PATH, DELETE_PATH, DELETE_CANCEL_PATH]);
-  assert.deepEqual([...SITE_FROZEN_PATHS], [STANDING_PATH, APPEAL_PATH, EXPORT_PATH]);
+  assert.deepEqual([...SITE_FROZEN_PATHS], [STANDING_PATH, APPEAL_PATH, EXPORT_PATH, DELETE_CANCEL_PATH]);
   for (const path of SITE_BANNED_ROUTES) assert.ok(SITE_SESSION_ROUTES.has(path), path);
   for (const path of SITE_FROZEN_PATHS) assert.ok(FREEZE_ALLOWED.includes(path), path);
   assert.equal(FREEZE_ALLOWED.includes(DELETE_PATH), false);
@@ -119,7 +121,7 @@ test('PRIVACY staff read the appeals and answer one: granting lifts the ban thro
   assert.deepEqual(await stood.staff('/v1/staff/appeal/answer', { id: filed.id, grant: false, answer: 'No.' }, stood.asy.session), { status: 409, body: { error: 'appeal-own' } }, 'whoever banned does not uphold it');
 
   const granted = await stood.staff('/v1/staff/appeal/answer', { id: filed.id, grant: true, answer: `A second look. ${'x'.repeat(APPEAL_ANSWER_MAX)}` }, stood.tab.session);
-  assert.deepEqual(granted, { status: 200, body: { ok: true, id: filed.id, status: 'granted' } });
+  assert.deepEqual(granted, { status: 200, body: { ok: true, id: filed.id, status: 'granted', lifted: true } });
   assert.equal(stood.raw.prepare('SELECT banned_until FROM players WHERE id = ?').get(stood.troll.id).banned_until, null, 'the ban is lifted');
   assert.equal(stood.raw.prepare("SELECT COUNT(*) AS n FROM mod_actions WHERE target = ? AND kind = 'unban'").get(stood.troll.id).n, 1, 'on the record, as any unban');
   assert.equal(stood.door.pushed.length, 1, 'and the relay is told');
@@ -149,6 +151,38 @@ test('PRIVACY an upheld appeal leaves the ban standing, and an Admin\'s ban is a
   assert.equal(upheld.body.status, 'upheld');
   assert.ok(stood.raw.prepare('SELECT banned_until FROM players WHERE id = ?').get(stood.sylvia.id).banned_until > nowS());
   assert.equal((await stood.call(STANDING_PATH, {}, stood.sylvia.secret)).body.appeal.answer, 'The record stands.');
+});
+
+test('PRIVACY a grant lifts the sanction that was appealed, and no newer one', async (t) => {
+  const stood = await standStaff(ON);
+  t.after(stood.restore);
+  ban(stood.raw, stood.troll.id, { by: stood.idOf('Asynian') });
+  const filed = (await stood.call(APPEAL_PATH, { text: WORDS }, stood.troll.secret)).body.appeal;
+  // the appeal waits; the first ban ends and a second falls, made by somebody else, for something new
+  ban(stood.raw, stood.troll.id, { by: stood.idOf('Tabbyvish'), reason: 'again' });
+  assert.deepEqual(await stood.staff('/v1/staff/appeal/answer', { id: filed.id, grant: false }, stood.asy.session), { status: 409, body: { error: 'appeal-own' } }, 'the maker of the ban appealed still may not uphold it');
+  const granted = (await stood.staff('/v1/staff/appeal/answer', { id: filed.id, grant: true }, stood.chief.session)).body;
+  assert.deepEqual([granted.status, granted.lifted], ['granted', false]);
+  assert.ok(stood.raw.prepare('SELECT banned_until FROM players WHERE id = ?').get(stood.troll.id).banned_until > nowS(), 'the newer ban stands');
+  assert.equal(stood.raw.prepare("SELECT COUNT(*) AS n FROM mod_actions WHERE target = ? AND kind = 'unban'").get(stood.troll.id).n, 0);
+  assert.equal(stood.audits('appeal-answer')[0].detail.includes('"lifted":false'), true);
+  assert.equal((await stood.call(STANDING_PATH, {}, stood.troll.secret)).body.canAppeal, true, 'and the newer one may be appealed in its turn');
+});
+
+test('PRIVACY two answers to one appeal at once: one is made, and the ban agrees with it', async (t) => {
+  const stood = await standStaff(ON);
+  t.after(stood.restore);
+  ban(stood.raw, stood.troll.id, { by: stood.idOf('Asynian') });
+  const filed = (await stood.call(APPEAL_PATH, { text: WORDS }, stood.troll.secret)).body.appeal;
+  const said = await Promise.all([
+    stood.staff('/v1/staff/appeal/answer', { id: filed.id, grant: true }, stood.tab.session),
+    stood.staff('/v1/staff/appeal/answer', { id: filed.id, grant: false }, stood.chief.session),
+  ]);
+  assert.deepEqual(said.map((answer) => answer.status).sort(), [200, 404]);
+  const status = stood.raw.prepare('SELECT status FROM appeals WHERE id = ?').get(filed.id).status;
+  const banned = stood.raw.prepare('SELECT banned_until FROM players WHERE id = ?').get(stood.troll.id).banned_until;
+  assert.equal(status === 'granted', banned === null, 'granted and lifted, or upheld and standing: never one without the other');
+  assert.equal(stood.audits('appeal-answer').length, 1);
 });
 
 test('PRIVACY the moderators\' channel is told of an appeal once, by name, with none of its words', async () => {
@@ -231,6 +265,10 @@ test('PRIVACY deletion: asked with the password, taken back, and off when the sw
   assert.equal((await stood.call(STANDING_PATH, {}, who.secret)).body.deletion, null);
   assert.deepEqual((await stood.call(DELETE_CANCEL_PATH, {}, who.secret)).body, { cancelled: 0 });
 
+  // a guess at the password here is a guess at the password: it spends the sign-in's own allowance
+  for (let i = 0; i < LOGIN_MAX; i++) assert.equal((await stood.call(DELETE_PATH, { password: `guess number ${i}` }, who.secret)).status, 401);
+  assert.deepEqual(await stood.call(DELETE_PATH, { password: 'a good long one' }, who.secret), { status: 429, body: { error: 'rate' } });
+
   const guest = await stood.guest();
   assert.equal((await stood.call(DELETE_PATH, {}, guest.secret)).status, 400);
   assert.equal((await stood.call(DELETE_PATH, { confirm: true }, guest.secret)).status, 200, 'a guest has no password to prove');
@@ -244,7 +282,7 @@ test('PRIVACY deletion: the master of a guild with members hands it on first', a
   raw.prepare("INSERT INTO guilds (id, name, name_key, tag, ranks, treasury, founded_at) VALUES ('g1', 'The Test', 'the test', 'TST', '[]', 0, 1)").run();
   const join = (id, rank) => raw.prepare("INSERT INTO guild_members (player, char_id, guild_id, rank, name, joined_at) VALUES (?, ?, 'g1', ?, 'x', 1)").run(id, `c-${id}`, rank);
   join(who.id, 0);
-  assert.equal((await stood.call(DELETE_PATH, { password: 'a good long one' }, who.secret)).status, 200, 'a guild of one goes with its master');
+  assert.equal((await stood.call(DELETE_PATH, { password: 'a good long one' }, who.secret)).status, 200, 'the master of a guild of one may ask');
   await stood.call(DELETE_CANCEL_PATH, {}, who.secret);
   join(member.id, 3);
   assert.deepEqual(await stood.call(DELETE_PATH, { password: 'a good long one' }, who.secret), { status: 409, body: { error: 'delete-guild' } });
@@ -260,9 +298,12 @@ test('PRIVACY erasure: past its days the clock takes the person out of the accou
   await stood.call('/v1/safety/block', { target: who.id }, stays.secret);
   raw.prepare("INSERT INTO passkeys (id, player_id, public_key, alg, created_at) VALUES ('k1', ?, '{}', -7, 1)").run(who.id);
   raw.prepare("INSERT INTO letters (id, to_id, from_id, from_name, subject, body, sent_at) VALUES ('l1', ?, ?, 'Stays', 's', 'b', 1)").run(who.id, stays.id);
+  raw.prepare("INSERT INTO letters (id, to_id, from_id, from_name, subject, body, sent_at) VALUES ('l2', ?, ?, 'Eraser', 's', 'b', 1)").run(stays.id, who.id);
+  raw.prepare("INSERT INTO board_notes (id, map_id, author, author_name, subject, body, at, expires_at, hidden, rid) VALUES ('n1', 1, ?, 'Eraser', 's', 'b', 1, 9999999999, 0, 'r1')").run(who.id);
+  raw.prepare("INSERT INTO board_notes (id, map_id, author, author_name, subject, body, at, expires_at, hidden, rid) VALUES ('n2', 1, ?, 'Stays', 's', 'b', 1, 9999999999, 0, 'r2')").run(stays.id);
   for (let i = 0; i < ERASE_SAVES_A_FIRING + 2; i++) {
     raw.prepare("INSERT INTO saves (player_id, character_id, save_name, character_name, bytes, shot_bytes, created_at, updated_at) VALUES (?, 'c1', ?, 'Zoe', 10, 0, 1, 1)").run(who.id, `save ${i}`);
-    await stood.env.SAVES.put(`saves/${who.id}/c1/save ${i}/data`, 'bytes');
+    await stood.env.SAVES.put(saveKey(who.id, 'c1', `save ${i}`, 'data'), 'bytes');
   }
   await stood.call(DELETE_PATH, { password: 'a good long one' }, who.secret);
   const ctx = (at) => ({ db: stood.env.DB, nowS: at });
@@ -273,11 +314,17 @@ test('PRIVACY erasure: past its days the clock takes the person out of the accou
   assert.equal(await eraseStep(ctx(due), stood.env), 0, 'the saves first, a few a firing');
   assert.equal(raw.prepare('SELECT COUNT(*) AS n FROM saves WHERE player_id = ?').get(who.id).n, 2);
   assert.equal(raw.prepare('SELECT handle FROM players WHERE id = ?').get(who.id).handle, 'Eraser', 'the account stands until its saves are gone');
+  // its days have run out and its saves have begun to go: nothing takes the request back now
+  assert.deepEqual(await cancelErase(ctx(due), { id: who.id }), { cancelled: 0 });
   assert.equal(await eraseStep(ctx(due), stood.env), 1);
+  for (let i = 0; i < ERASE_SAVES_A_FIRING + 2; i++) assert.equal(await stood.env.SAVES.get(saveKey(who.id, 'c1', `save ${i}`, 'data')), null, 'the bytes went with the rows');
 
   const row = raw.prepare('SELECT * FROM players WHERE id = ?').get(who.id);
   assert.ok(row, 'the row stays, so the world\'s records still add up');
   for (const column of ['handle', 'handle_lc', 'password', 'recovery_hash', 'email']) assert.equal(row[column], null, column);
+  assert.equal(row.guest_name, '', 'and the name it was given as a guest: a record that joins the row names nobody');
+  assert.equal(raw.prepare("SELECT from_name FROM letters WHERE id = 'l2'").get().from_name, '', 'a letter it sent is its reader\'s still, with no sender\'s name');
+  assert.deepEqual(raw.prepare('SELECT id, author_name FROM board_notes ORDER BY id').all().map((note) => note.author_name), ['', 'Stays'], 'and a note it posted has no author\'s name; another\'s is untouched');
   for (const [table, where] of [['sessions', 'player_id'], ['passkeys', 'player_id'], ['saves', 'player_id'], ['letters', 'to_id'], ['appeals', 'player_id']])
     assert.equal(raw.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE ${where} = ?`).get(who.id).n, 0, table);
   assert.equal(raw.prepare('SELECT COUNT(*) AS n FROM blocks').get().n, 0, 'both ways');
@@ -288,6 +335,57 @@ test('PRIVACY erasure: past its days the clock takes the person out of the accou
   assert.equal(raw.prepare('SELECT handle FROM players WHERE id = ?').get(stays.id).handle, 'Stays');
   const next = await stood.registered('Eraser');
   assert.notEqual(next.id, who.id, 'the name is free for another account');
+});
+
+test('PRIVACY erasure: an account leaves its guilds as one who will never act again, and one that must wait holds up no other', async () => {
+  const stood = await standService(ON);
+  const raw = stood.env.DB._raw;
+  const guildOf = (id, rank, guild) => raw.prepare('INSERT INTO guild_members (player, char_id, guild_id, rank, name, joined_at) VALUES (?, ?, ?, ?, ?, ?)').run(id, `c-${id}`.slice(0, 24), guild, rank, 'x', rank + 1);
+  for (const [guild, key] of [['g1', 'one'], ['g2', 'two'], ['g3', 'three']]) raw.prepare("INSERT INTO guilds (id, name, name_key, tag, ranks, treasury, founded_at) VALUES (?, ?, ?, ?, '[]', 0, 1)").run(guild, `The ${key}`, `the ${key}`, key.slice(0, 3).toUpperCase());
+  const alone = await stood.registered('Alone');
+  const member = await stood.registered('Member');
+  const keeper = await stood.registered('Keeper');
+  const master = await stood.registered('Master');
+  const joiner = await stood.registered('Joiner');
+  const frozen = await stood.registered('Held');
+  guildOf(alone.id, 0, 'g1');
+  guildOf(keeper.id, 0, 'g2');
+  guildOf(member.id, 3, 'g2');
+  guildOf(master.id, 0, 'g3');
+  for (const who of [frozen, master, alone, member]) assert.equal((await stood.call(DELETE_PATH, { password: 'a good long one' }, who.secret)).status, 200, who.handle);
+  // a member joins the master's guild after the request, and staff freeze the account first in line, before the days run out
+  guildOf(joiner.id, 3, 'g3');
+  const due = nowS() + ERASE_GRACE_DAYS * 86400 + 1;
+  raw.prepare('UPDATE players SET frozen_until = ? WHERE id = ?').run(due + 3600, frozen.id);
+  raw.prepare('UPDATE account_deletions SET due_at = due_at - 10 WHERE player_id = ?').run(frozen.id);
+  const ctx = { db: stood.env.DB, nowS: due };
+  const handleOf = (who) => raw.prepare('SELECT handle FROM players WHERE id = ?').get(who.id).handle;
+
+  let finished = 0;
+  for (let i = 0; i < 4; i++) finished += await eraseStep(ctx, stood.env);
+  assert.equal(finished, 3, 'the frozen account, first in line, waits and holds up nobody');
+  assert.deepEqual([handleOf(alone), handleOf(member), handleOf(master), handleOf(frozen)], [null, null, null, 'Held']);
+  assert.equal(raw.prepare("SELECT COUNT(*) AS n FROM guilds WHERE id = 'g1'").get().n, 0, 'a guild of one, keeping nothing, goes with its master');
+  assert.deepEqual(raw.prepare("SELECT player FROM guild_members WHERE guild_id = 'g2'").all().map((row) => row.player), [keeper.id], 'a member is off the roll');
+  assert.deepEqual(raw.prepare("SELECT player, rank FROM guild_members WHERE guild_id = 'g3'").all().map((row) => [row.player, row.rank]), [[joiner.id, 0]], 'a guild that gained a member passes to them');
+  // staff let the frozen account go
+  assert.equal(await eraseStep({ ...ctx, nowS: due + 7200 }, stood.env), 1);
+  assert.equal(handleOf(frozen), null);
+});
+
+test('PRIVACY a frozen account does not ask to be deleted, and may take a request back', async () => {
+  const stood = await standService(ON);
+  const who = await stood.registered('Icebound');
+  const raw = stood.env.DB._raw;
+  assert.equal((await stood.call(DELETE_PATH, { password: 'a good long one' }, who.secret)).status, 200);
+  raw.prepare('UPDATE players SET frozen_until = ? WHERE id = ?').run(nowS() + 3600, who.id);
+  const shut = await stood.call(DELETE_PATH, { password: 'a good long one' }, who.secret);
+  assert.deepEqual([shut.status, shut.body.error], [403, 'frozen']);
+  assert.deepEqual((await stood.call(DELETE_CANCEL_PATH, {}, who.secret)).body, { cancelled: 1 }, 'the freeze does not keep it from staying');
+  // frozen and banned: the ban's doors are open to it, and the one that deletes is still shut
+  ban(raw, who.id);
+  assert.deepEqual(await stood.call(DELETE_PATH, { password: 'a good long one' }, who.secret), { status: 403, body: { error: 'frozen' } });
+  assert.equal(raw.prepare('SELECT COUNT(*) AS n FROM account_deletions').get().n, 0);
 });
 
 test('PRIVACY the clock: each step asks one read while on, and nothing while off', async () => {

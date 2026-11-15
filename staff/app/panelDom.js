@@ -53,9 +53,26 @@ export function say(node, text, tone = '') {
   node.className = `said ${tone}`.trim();
 }
 
+/** The panel's clock, which a test may set. */
+export const panelClock = { now: () => Date.now() };
+/** A second press sooner than this after the first is the same hand still pressing, and is no yes; ms. */
+export const SURE_AFTER_MS = 500;
+/** How long a first press waits for its second, ms. */
+export const SURE_FOR_MS = 4000;
+
+/** A one-time id for a press, so a press the service hears twice is one act. */
+export const clickId = () => {
+  const bytes = crypto.getRandomValues(new Uint8Array(12));
+  let text = '';
+  for (const byte of bytes) text += byte.toString(16).padStart(2, '0');
+  return text;
+};
+/** What a press says when the service had already answered it. */
+export const NOTHING_DONE = 'Nothing was done: the service had already answered this press.';
+
 /**
- * A button that asks once more before it acts: the first press changes its words, the second calls `act`. It
- * forgets the first press after a few seconds.
+ * A button that asks once more before it acts: the first press changes its words, the second calls `act`. The
+ * second press of a double-click is not a second press, and the first is forgotten after a few seconds.
  * @param {string} text @param {(button: HTMLButtonElement) => any} act @param {{ cls?: string, sure?: string }} [how]
  */
 export function sureButton(text, act, { cls = 'btn danger', sure = 'Press again to confirm' } = {}) {
@@ -64,19 +81,21 @@ export function sureButton(text, act, { cls = 'btn danger', sure = 'Press again 
     class: cls,
     type: 'button',
     onclick: () => {
-      if (Date.now() - armed < 4000) {
+      const since = panelClock.now() - armed;
+      if (armed && since < SURE_AFTER_MS) return undefined;
+      if (armed && since < SURE_FOR_MS) {
         armed = 0;
         button.textContent = text;
         return act(button);
       }
-      armed = Date.now();
+      armed = panelClock.now();
       button.textContent = sure;
       setTimeout(() => {
-        if (armed && Date.now() - armed >= 4000) {
+        if (armed && panelClock.now() - armed >= SURE_FOR_MS) {
           armed = 0;
           button.textContent = text;
         }
-      }, 4100);
+      }, SURE_FOR_MS + 100);
       return undefined;
     },
   }, text);

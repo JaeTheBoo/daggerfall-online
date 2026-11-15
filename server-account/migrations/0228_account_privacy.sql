@@ -22,12 +22,14 @@ CREATE INDEX IF NOT EXISTS idx_appeals_player ON appeals (player_id, created_at)
 CREATE INDEX IF NOT EXISTS idx_appeals_untold ON appeals (told, created_at) WHERE told = 0;
 
 -- account_deletions: an account its owner asked to delete. Until `due_at` the owner may take the request back; past
--- it the clock erases the account, and `erased_at` says when that finished. The row outlives the erasure, so the
--- service can say an account was erased without keeping anything of whose it was.
+-- it the clock erases the account, and `erased_at` says when that finished. `tried_at` is when the clock last worked
+-- on it: the one tried longest ago is next, so an account that must wait holds up no other. The row outlives the
+-- erasure, so the service can say an account was erased without keeping anything of whose it was.
 CREATE TABLE IF NOT EXISTS account_deletions (
   player_id    TEXT PRIMARY KEY,
   requested_at INTEGER NOT NULL,
   due_at       INTEGER NOT NULL,
-  erased_at    INTEGER
+  erased_at    INTEGER,
+  tried_at     INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS idx_account_deletions_due ON account_deletions (due_at) WHERE erased_at IS NULL;

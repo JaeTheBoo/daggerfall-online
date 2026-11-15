@@ -2,10 +2,10 @@
 // The panel's calls to the account service. Every staff route is a POST of JSON, with the staff session in a header
 // of its own; an answer is `{ ok, data }` or `{ ok: false, error, status }`, and a failure is never a throw.
 
-/** The account service the panel asks: the game's own. */
+// The account service the panel asks: the game's own, and no other. The game lets a device name another service;
+// the panel does not, because whatever that named would be handed a staff sign-in. The page's own policy
+// (index.html) lets it connect to this address alone.
 export const ACCOUNT_SERVICE = 'https://daggerfall-accounts.mackcothran.workers.dev';
-/** Where the game keeps another service's address on this device; the panel reads the same. */
-export const SERVICE_KEY = 'dagger.account.service';
 /** The header a staff session rides in (server-account/src/staff.js STAFF_SESSION_HEADER). */
 export const SESSION_HEADER = 'x-staff-session';
 /** Where the panel keeps its session for this tab. */
@@ -46,16 +46,6 @@ export const refusalText = (refused) => {
   const word = typeof refused === 'string' ? refused : (refused?.error ?? 'server');
   return /** @type {Record<string, string>} */ (REFUSALS)[word] ?? `Refused: ${word}.`;
 };
-
-/** The service this device asks. @param {any} storage */
-export function serviceBase(storage) {
-  try {
-    const kept = storage?.getItem?.(SERVICE_KEY);
-    return typeof kept === 'string' && /^https:\/\/\S+$/.test(kept) ? kept : ACCOUNT_SERVICE;
-  } catch {
-    return ACCOUNT_SERVICE;
-  }
-}
 
 /**
  * @typedef {{ ok: boolean, data?: any, error?: string, status?: number }} StaffAnswer

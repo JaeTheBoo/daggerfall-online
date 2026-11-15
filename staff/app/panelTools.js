@@ -1,11 +1,14 @@
 // @ts-check
 // Every staff route as a tool: a form made from the route's own fields, and its answer shown as tables and facts.
 // The catalogue (panelCatalogue.js) lists each route once, so a route the service has is a tool the panel has.
-import { make, fill, say, sureButton } from './panelDom.js';
+import { make, fill, say, sureButton, clickId, NOTHING_DONE } from './panelDom.js';
 import { answerNode, labelOf, ID_RE } from './panelRender.js';
 import { refusalText } from './panelApi.js';
 import { hashFor } from './panelRouter.js';
 import { STAFF_TOOLS, TOOL_GROUPS } from './panelCatalogue.js';
+
+/** The fields that are a press's one-time id. The panel makes each itself, new for every act: nobody types one. */
+export const ONE_TIME_FIELDS = Object.freeze(['click', 'rid']);
 
 /** The routes the panel reaches by a view of its own, never as a tool: opening and closing a session. */
 export const NOT_TOOLS = Object.freeze(['/v1/staff/login', '/v1/staff/enroll', '/v1/staff/logout', '/v1/staff/order']);
@@ -94,9 +97,13 @@ export function toolView(ctx, path, query) {
   if (!mayUse(tool, ctx.session())) return make('p', { class: 'said bad' }, refusalText(tool.role === 'owner' ? 'staff-owner' : 'staff-admin'));
   const said = make('p', { class: 'said', role: 'alert' });
   const out = make('div');
-  const controls = tool.body.map((/** @type {any} */ field) => ({ field, node: controlOf(field, query[field.name]) }));
+  const controls = tool.body.filter((/** @type {any} */ field) => !ONE_TIME_FIELDS.includes(field.name)).map((/** @type {any} */ field) => ({ field, node: controlOf(field, query[field.name]) }));
+  const oneTime = tool.body.filter((/** @type {any} */ field) => ONE_TIME_FIELDS.includes(field.name)).map((/** @type {any} */ field) => field.name);
+  let busy = false;
+  let once = clickId();
 
   const run = async (/** @type {Record<string, unknown>} */ extra = {}) => {
+    if (busy) return undefined;
     /** @type {Record<string, unknown>} */
     const body = {};
     for (const { field, node } of controls) {
@@ -104,13 +111,19 @@ export function toolView(ctx, path, query) {
       if ('error' in read) return say(said, String(read.error), 'bad');
       if ('value' in read) body[field.name] = read.value;
     }
+    for (const name of oneTime) body[name] = once;
+    busy = true;
     say(said, 'Asking.');
     const answer = await ctx.call(path, { ...body, ...extra });
+    busy = false;
     if (!answer.ok) {
       fill(out);
       return say(said, refusalText(answer), 'bad');
     }
-    say(said, tool.kind === 'act' ? 'Done.' : '', 'good');
+    // an answered act spends its one-time id: the next press, whatever its fields, is a new act
+    once = clickId();
+    if (answer.data?.repeat === true) say(said, NOTHING_DONE, 'bad');
+    else say(said, tool.kind === 'act' ? 'Done.' : '', 'good');
     const more = answer.data?.next != null ? make('button', { class: 'btn', type: 'button', onclick: () => run(tool.paging === 'before/next' ? { before: answer.data.next } : { from: answer.data.next }) }, 'Next page') : null;
     return fill(out, answerNode(answer.data), more);
   };
