@@ -1,7 +1,8 @@
 {
  "attack_axe": {
   "721ec7148ab1": [
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "slung_shield_tower_plain"
   ],
   "fb4cc0536e57": [
    "anticlere_surcoat",
@@ -360,7 +361,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
@@ -1543,7 +1543,8 @@
  },
  "bow": {
   "7ee6c56825c3": [
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "slung_shield_tower_plain"
   ],
   "f2103e76977f": [
    "anticlere_surcoat",
@@ -1897,7 +1898,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
@@ -2272,7 +2272,8 @@
  },
  "bracerun": {
   "d86bc5c5894d": [
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "slung_shield_tower_plain"
   ],
   "ee813d5095cc": [
    "anticlere_surcoat",
@@ -2687,7 +2688,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
@@ -4598,7 +4598,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "spark",
@@ -4639,7 +4638,8 @@
    "wrap_plated"
   ],
   "d374dc3b2496": [
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "slung_shield_tower_plain"
   ]
  },
  "charm": {
@@ -5109,7 +5109,8 @@
  },
  "climb": {
   "7853f773f540": [
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "slung_shield_tower_plain"
   ],
   "7f7faf5aac49": [
    "anticlere_surcoat",
@@ -5519,7 +5520,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
@@ -6043,7 +6043,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "staff",
@@ -6128,7 +6127,8 @@
    "wrap_plated"
   ],
   "9c9cd1cb3fa1": [
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "slung_shield_tower_plain"
   ]
  },
  "crouch_walk": {
@@ -6613,7 +6613,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "staff",
@@ -6698,7 +6697,8 @@
    "wrap_plated"
   ],
   "fcdcfc6301cf": [
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "slung_shield_tower_plain"
   ]
  },
  "dance": {
@@ -6747,7 +6747,8 @@
  },
  "death": {
   "ae38a231f726": [
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "slung_shield_tower_plain"
   ],
   "d23254f981fe": [
    "anticlere_surcoat",
@@ -7283,7 +7284,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "staff",
@@ -7937,7 +7937,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "staff",
@@ -8011,7 +8010,8 @@
    "wrap_plated"
   ],
   "b5cf31265077": [
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "slung_shield_tower_plain"
   ]
  },
  "gesture": {
@@ -9065,7 +9065,8 @@
  },
  "gunrun": {
   "7cbaf511a6cb": [
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "slung_shield_tower_plain"
   ],
   "dae74c99e4c9": [
    "anticlere_surcoat",
@@ -9450,7 +9451,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
@@ -10105,7 +10105,8 @@
  },
  "hang": {
   "8c1599982389": [
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "slung_shield_tower_plain"
   ],
   "965fdb90a374": [
    "anticlere_surcoat",
@@ -10515,7 +10516,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
@@ -11001,7 +11001,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
@@ -11040,7 +11039,8 @@
    "wrap_plated"
   ],
   "c7f0f8e07691": [
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "slung_shield_tower_plain"
   ]
  },
  "horseidle": {
@@ -11445,7 +11445,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
@@ -11484,12 +11483,14 @@
    "wrap_plated"
   ],
   "4fbcaae78a7c": [
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "slung_shield_tower_plain"
   ]
  },
  "horsewalk": {
   "70b676917710": [
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "slung_shield_tower_plain"
   ],
   "a1f4af4ebaba": [
    "anticlere_surcoat",
@@ -11892,7 +11893,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
@@ -11933,7 +11933,8 @@
  },
  "hurt": {
   "d70800b47753": [
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "slung_shield_tower_plain"
   ],
   "dbe018189fec": [
    "anticlere_surcoat",
@@ -12399,7 +12400,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
@@ -12827,7 +12827,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
@@ -12867,7 +12866,8 @@
    "wrap_plated"
   ],
   "4fd438e367f5": [
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "slung_shield_tower_plain"
   ]
  },
  "hurt_staff": {
@@ -13648,7 +13648,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
@@ -13709,7 +13708,8 @@
    "wrap_plated"
   ],
   "a218c694ec9c": [
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "slung_shield_tower_plain"
   ]
  },
  "idle_bow": {
@@ -14076,7 +14076,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
@@ -14116,7 +14115,8 @@
    "wrap_plated"
   ],
   "6f3eb095c020": [
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "slung_shield_tower_plain"
   ]
  },
  "idle_staff": {
@@ -14481,7 +14481,8 @@
  },
  "jump": {
   "30c6916ff8c9": [
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "slung_shield_tower_plain"
   ],
   "c4804f800aa5": [
    "anticlere_surcoat",
@@ -14964,7 +14965,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "staff",
@@ -15143,7 +15143,8 @@
  },
  "mantle": {
   "550cfaf8ba65": [
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "slung_shield_tower_plain"
   ],
   "a803ad28321b": [
    "anticlere_surcoat",
@@ -15553,7 +15554,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
@@ -16737,7 +16737,8 @@
  },
  "pistolready": {
   "1aeb5b199b81": [
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "slung_shield_tower_plain"
   ],
   "620a57d3ed74": [
    "anticlere_surcoat",
@@ -17078,7 +17079,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
@@ -17457,7 +17457,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
@@ -17496,12 +17495,14 @@
    "wrap_plated"
   ],
   "fe5ddaddaca8": [
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "slung_shield_tower_plain"
   ]
  },
  "pistolrun": {
   "bb446894e200": [
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "slung_shield_tower_plain"
   ],
   "c8cb06555b83": [
    "anticlere_surcoat",
@@ -17914,7 +17915,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
@@ -17955,7 +17955,8 @@
  },
  "pistolshot": {
   "05e53c1fd1c9": [
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "slung_shield_tower_plain"
   ],
   "6fc7b2d3b303": [
    "anticlere_surcoat",
@@ -18296,7 +18297,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
@@ -18675,7 +18675,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
@@ -18714,7 +18713,8 @@
    "wrap_plated"
   ],
   "bf0647f3b1d7": [
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "slung_shield_tower_plain"
   ]
  },
  "play_flute": {
@@ -20507,7 +20507,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "staff",
@@ -20592,7 +20591,8 @@
    "wrap_plated"
   ],
   "b804342195f0": [
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "slung_shield_tower_plain"
   ]
  },
  "serve": {
@@ -21007,7 +21007,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
@@ -21046,7 +21045,8 @@
    "wrap_plated"
   ],
   "f7d58f0aff03": [
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "slung_shield_tower_plain"
   ]
  },
  "sit": {
@@ -21958,7 +21958,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "spark",
@@ -22033,7 +22032,8 @@
    "wrap_plated"
   ],
   "a3b92f7534b9": [
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "slung_shield_tower_plain"
   ]
  },
  "sweep": {
@@ -24142,7 +24142,8 @@
  },
  "vault": {
   "91eb88113a05": [
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "slung_shield_tower_plain"
   ],
   "b5d1f95a1dd8": [
    "anticlere_surcoat",
@@ -24552,7 +24553,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
@@ -25054,7 +25054,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
@@ -25115,7 +25114,8 @@
    "wrap_plated"
   ],
   "f0aaa5871baf": [
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "slung_shield_tower_plain"
   ]
  },
  "walk_bow": {
@@ -25482,7 +25482,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
@@ -25522,7 +25521,8 @@
    "wrap_plated"
   ],
   "e61815c64dc6": [
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "slung_shield_tower_plain"
   ]
  },
  "walk_staff": {
@@ -26980,7 +26980,6 @@
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
-   "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
@@ -27019,7 +27018,8 @@
    "wrap_plated"
   ],
   "f8e80bbf79ef": [
-   "loincloth_long_drape"
+   "loincloth_long_drape",
+   "slung_shield_tower_plain"
   ]
  }
 }

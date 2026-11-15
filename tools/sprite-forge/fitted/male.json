@@ -116,7 +116,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -400,7 +399,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cb53813e096b": []
+  "cb53813e096b": [
+   "flail_adamantium"
+  ]
  },
  "attack_staff": {
   "13b184045a97": [
@@ -1510,7 +1511,9 @@
   "a5001c3ffbd0": []
  },
  "bow": {
-  "4b0e95192224": [],
+  "4b0e95192224": [
+   "bow_short_silver"
+  ],
   "5ed550f99b77": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1556,7 +1559,6 @@
    "bow_short_iron",
    "bow_short_mithril",
    "bow_short_orcish",
-   "bow_short_silver",
    "bow_short_steel",
    "bracers",
    "brassiere",
@@ -3328,7 +3330,9 @@
   "885aa121e547": []
  },
  "breathe": {
-  "4ca54fa9870f": [],
+  "4ca54fa9870f": [
+   "flail_adamantium"
+  ],
   "b3e62325d2dc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3455,7 +3459,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -3784,7 +3787,6 @@
    "bow_short_iron",
    "bow_short_mithril",
    "bow_short_orcish",
-   "bow_short_silver",
    "bow_short_steel",
    "bracers",
    "brassiere",
@@ -4061,7 +4063,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8489418765b8": []
+  "8489418765b8": [
+   "bow_short_silver"
+  ]
  },
  "carry": {
   "147ad2406b1c": [
@@ -4719,7 +4723,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -5002,7 +5005,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c12ecafe74cc": []
+  "c12ecafe74cc": [
+   "flail_adamantium"
+  ]
  },
  "climb": {
   "062f152f4ddc": [
@@ -5588,7 +5593,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -6012,10 +6016,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "5088905a12a6": []
+  "5088905a12a6": [
+   "flail_adamantium"
+  ]
  },
  "crouch_walk": {
-  "904ebb38b668": [],
+  "904ebb38b668": [
+   "flail_adamantium"
+  ],
   "dc5e78406fe3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -6152,7 +6160,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -6673,7 +6680,6 @@
    "bow_short_iron",
    "bow_short_mithril",
    "bow_short_orcish",
-   "bow_short_silver",
    "bow_short_steel",
    "bracers",
    "brassiere",
@@ -6770,7 +6776,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -7220,7 +7225,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cf86871f0b4a": []
+  "cf86871f0b4a": [
+   "bow_short_silver",
+   "flail_adamantium"
+  ]
  },
  "drink": {
   "27a81c1d1043": [
@@ -7264,7 +7272,10 @@
   "43badc39eaa8": []
  },
  "fallen": {
-  "9ef7a7f312f0": [],
+  "9ef7a7f312f0": [
+   "bow_short_silver",
+   "flail_adamantium"
+  ],
   "a805fe4435e4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -7320,7 +7331,6 @@
    "bow_short_iron",
    "bow_short_mithril",
    "bow_short_orcish",
-   "bow_short_silver",
    "bow_short_steel",
    "bracers",
    "brassiere",
@@ -7417,7 +7427,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -11708,7 +11717,9 @@
   "ab1365579849": []
  },
  "hurt": {
-  "980b5b2ee452": [],
+  "980b5b2ee452": [
+   "flail_adamantium"
+  ],
   "9af2daff6bd5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -11835,7 +11846,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -12233,7 +12243,9 @@
   ]
  },
  "hurt_bow": {
-  "2b3ab81cf6d4": [],
+  "2b3ab81cf6d4": [
+   "bow_short_silver"
+  ],
   "a29acd541ab9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12278,7 +12290,6 @@
    "bow_short_iron",
    "bow_short_mithril",
    "bow_short_orcish",
-   "bow_short_silver",
    "bow_short_steel",
    "bracers",
    "brassiere",
@@ -12941,7 +12952,9 @@
   ]
  },
  "idle": {
-  "87e1f6bba91c": [],
+  "87e1f6bba91c": [
+   "flail_adamantium"
+  ],
   "e81f46247c88": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -13068,7 +13081,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -13505,7 +13517,6 @@
    "bow_short_iron",
    "bow_short_mithril",
    "bow_short_orcish",
-   "bow_short_silver",
    "bow_short_steel",
    "bracers",
    "brassiere",
@@ -13858,7 +13869,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ce2e2d8384a1": []
+  "ce2e2d8384a1": [
+   "bow_short_silver"
+  ]
  },
  "idle_staff": {
   "06312ab90066": [
@@ -14346,7 +14359,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -14770,7 +14782,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d5223caf139a": []
+  "d5223caf139a": [
+   "flail_adamantium"
+  ]
  },
  "kneel": {
   "1ca64fe531f0": [
@@ -15687,7 +15701,9 @@
   "a6cc1b050d80": []
  },
  "parry": {
-  "2de141161334": [],
+  "2de141161334": [
+   "flail_adamantium"
+  ],
   "ced8e4b3d297": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15814,7 +15830,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -16099,7 +16114,9 @@
   ]
  },
  "parry_bow": {
-  "b3c4e9347098": [],
+  "b3c4e9347098": [
+   "bow_short_silver"
+  ],
   "e4f9708fad49": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16144,7 +16161,6 @@
    "bow_short_iron",
    "bow_short_mithril",
    "bow_short_orcish",
-   "bow_short_silver",
    "bow_short_steel",
    "bracers",
    "brassiere",
@@ -19738,7 +19754,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -20206,7 +20221,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "4bc9bdd78e84": []
+  "4bc9bdd78e84": [
+   "flail_adamantium"
+  ]
  },
  "serve": {
   "e19ebd52c8f1": []
@@ -21216,7 +21233,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -21622,7 +21638,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c318dd7d1e8c": []
+  "c318dd7d1e8c": [
+   "flail_adamantium"
+  ]
  },
  "sweep": {
   "475507c2b3ca": [
@@ -21666,7 +21684,9 @@
   "f6c1057c71b3": []
  },
  "swing2h": {
-  "89df409f8c6f": [],
+  "89df409f8c6f": [
+   "flail_adamantium"
+  ],
   "b5b68534b7ec": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21793,7 +21813,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -22078,7 +22097,9 @@
   ]
  },
  "thrust": {
-  "88277e6e9dec": [],
+  "88277e6e9dec": [
+   "flail_adamantium"
+  ],
   "f78fd1d6d011": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22205,7 +22226,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -24134,7 +24154,9 @@
   ]
  },
  "walk": {
-  "609d37c2adb9": [],
+  "609d37c2adb9": [
+   "flail_adamantium"
+  ],
   "d773c7222f5d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24261,7 +24283,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -24654,7 +24675,9 @@
   ]
  },
  "walk_bow": {
-  "a3f4fbd6d31d": [],
+  "a3f4fbd6d31d": [
+   "bow_short_silver"
+  ],
   "ff0ce5f749a3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24699,7 +24722,6 @@
    "bow_short_iron",
    "bow_short_mithril",
    "bow_short_orcish",
-   "bow_short_silver",
    "bow_short_steel",
    "bracers",
    "brassiere",
@@ -25362,7 +25384,9 @@
   ]
  },
  "warcry": {
-  "0ab63d1e110b": [],
+  "0ab63d1e110b": [
+   "flail_adamantium"
+  ],
   "39c1917ff8dc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25489,7 +25513,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
@@ -25818,7 +25841,6 @@
    "bow_short_iron",
    "bow_short_mithril",
    "bow_short_orcish",
-   "bow_short_silver",
    "bow_short_steel",
    "bracers",
    "brassiere",
@@ -26095,7 +26117,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b763902ca1ec": []
+  "b763902ca1ec": [
+   "bow_short_silver"
+  ]
  },
  "xbowrun": {
   "6a030c12be43": [],
