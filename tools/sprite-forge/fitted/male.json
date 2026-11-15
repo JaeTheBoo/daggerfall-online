@@ -272,7 +272,6 @@
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel_l",
    "scabbard_pistolet_l",
@@ -316,7 +315,6 @@
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
-   "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
@@ -400,7 +398,9 @@
   "cb53813e096b": [
    "hair_tied",
    "sandals",
-   "short_skirt_drape"
+   "scabbard_dagger_orcish_l",
+   "short_skirt_drape",
+   "slung_shield_buckler_orcish"
   ]
  },
  "attack_staff": {
@@ -714,8 +714,10 @@
  },
  "attack_sword": {
   "e61effc2884e": [
+   "dagger_mithril",
    "hair_tied",
    "sandals",
+   "scabbard_dagger_orcish_l",
    "short_skirt_drape"
   ],
   "fbd776ce262a": [
@@ -793,7 +795,6 @@
    "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
-   "dagger_mithril",
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
@@ -998,7 +999,6 @@
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
@@ -1204,7 +1204,6 @@
    "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
-   "dagger_mithril",
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
@@ -1407,7 +1406,6 @@
    "scabbard_sword",
    "shield_buckler_adamantium",
    "shield_buckler_daedric",
-   "shield_buckler_dwarven",
    "shield_buckler_ebony",
    "shield_buckler_elven",
    "shield_buckler_iron",
@@ -1509,8 +1507,10 @@
    "wrap_plated"
   ],
   "a5001c3ffbd0": [
+   "dagger_mithril",
    "hair_tied",
    "sandals",
+   "shield_buckler_dwarven",
    "short_skirt_drape"
   ]
  },
@@ -1518,7 +1518,8 @@
   "4b0e95192224": [
    "hair_tied",
    "sandals",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "slung_shield_buckler_orcish"
   ],
   "5ed550f99b77": [
    "anticlere_surcoat",
@@ -1831,7 +1832,6 @@
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
-   "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
@@ -1907,6 +1907,7 @@
   "45b69af8335c": [
    "hair_tied",
    "sandals",
+   "scabbard_dagger_orcish_l",
    "short_skirt_drape"
   ],
   "f58e4a2583ed": [
@@ -2164,7 +2165,6 @@
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel_l",
    "scabbard_pistolet",
@@ -2235,7 +2235,11 @@
   "57a236e1cfc3": [
    "hair_tied",
    "sandals",
-   "short_skirt_drape"
+   "scabbard_dagger_orcish_l",
+   "sheath_dagger_daedric",
+   "sheath_thunderlock_gilded",
+   "short_skirt_drape",
+   "slung_shield_buckler_orcish"
   ],
   "cdc212493a0a": [
    "anticlere_surcoat",
@@ -2493,7 +2497,6 @@
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel_l",
    "scabbard_pistolet",
@@ -2552,7 +2555,6 @@
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
-   "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
@@ -2588,7 +2590,6 @@
    "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
-   "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -2609,7 +2610,6 @@
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
-   "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
@@ -2685,6 +2685,7 @@
   "09ac727a4bf1": [
    "hair_tied",
    "sandals",
+   "scabbard_dagger_orcish_l",
    "short_skirt_drape"
   ],
   "ef9403cf45c8": [
@@ -2942,7 +2943,6 @@
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel_l",
    "scabbard_pistolet",
@@ -3265,7 +3265,6 @@
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel_l",
    "scabbard_pistolet",
@@ -3334,13 +3333,16 @@
   "885aa121e547": [
    "hair_tied",
    "sandals",
+   "scabbard_dagger_orcish_l",
    "short_skirt_drape"
   ]
  },
  "breathe": {
   "4ca54fa9870f": [
+   "dagger_mithril",
    "hair_tied",
    "sandals",
+   "scabbard_dagger_orcish_l",
    "short_skirt_drape"
   ],
   "b3e62325d2dc": [
@@ -3429,7 +3431,6 @@
    "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
-   "dagger_mithril",
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
@@ -3645,7 +3646,6 @@
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
@@ -4121,7 +4121,11 @@
   "29446f8315d4": [
    "hair_tied",
    "sandals",
-   "short_skirt_drape"
+   "scabbard_dagger_orcish_l",
+   "sheath_dagger_daedric",
+   "sheath_thunderlock_gilded",
+   "short_skirt_drape",
+   "slung_shield_buckler_orcish"
   ],
   "3a14bdcde2af": [
    "anticlere_surcoat",
@@ -4375,7 +4379,6 @@
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel_l",
    "scabbard_pistolet_l",
@@ -4433,7 +4436,6 @@
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
-   "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
@@ -4469,7 +4471,6 @@
    "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
-   "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -4490,7 +4491,6 @@
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
-   "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
@@ -4694,7 +4694,6 @@
    "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
-   "dagger_mithril",
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
@@ -4910,7 +4909,6 @@
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
@@ -5015,8 +5013,10 @@
    "wrap_plated"
   ],
   "c12ecafe74cc": [
+   "dagger_mithril",
    "hair_tied",
    "sandals",
+   "scabbard_dagger_orcish_l",
    "short_skirt_drape"
   ]
  },
@@ -5273,7 +5273,6 @@
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel_l",
    "scabbard_pistolet_l",
@@ -5331,7 +5330,6 @@
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
-   "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
@@ -5367,7 +5365,6 @@
    "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
-   "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -5388,7 +5385,6 @@
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
-   "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
@@ -5462,7 +5458,11 @@
   "d11249bc916c": [
    "hair_tied",
    "sandals",
-   "short_skirt_drape"
+   "scabbard_dagger_orcish_l",
+   "sheath_dagger_daedric",
+   "sheath_thunderlock_gilded",
+   "short_skirt_drape",
+   "slung_shield_buckler_orcish"
   ]
  },
  "crouch": {
@@ -5561,7 +5561,6 @@
    "dagger_elven_l",
    "dagger_iron",
    "dagger_iron_l",
-   "dagger_mithril",
    "dagger_mithril_l",
    "dagger_orcish",
    "dagger_orcish_l",
@@ -5790,7 +5789,6 @@
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
@@ -5852,7 +5850,6 @@
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
-   "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
@@ -5888,7 +5885,6 @@
    "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
-   "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -5909,7 +5905,6 @@
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
-   "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
@@ -6027,16 +6022,26 @@
    "wrap_plated"
   ],
   "5088905a12a6": [
+   "dagger_mithril",
    "hair_tied",
    "sandals",
-   "short_skirt_drape"
+   "scabbard_dagger_orcish_l",
+   "sheath_dagger_daedric",
+   "sheath_thunderlock_gilded",
+   "short_skirt_drape",
+   "slung_shield_buckler_orcish"
   ]
  },
  "crouch_walk": {
   "904ebb38b668": [
+   "dagger_mithril",
    "hair_tied",
    "sandals",
-   "short_skirt_drape"
+   "scabbard_dagger_orcish_l",
+   "sheath_dagger_daedric",
+   "sheath_thunderlock_gilded",
+   "short_skirt_drape",
+   "slung_shield_buckler_orcish"
   ],
   "dc5e78406fe3": [
    "anticlere_surcoat",
@@ -6130,7 +6135,6 @@
    "dagger_elven_l",
    "dagger_iron",
    "dagger_iron_l",
-   "dagger_mithril",
    "dagger_mithril_l",
    "dagger_orcish",
    "dagger_orcish_l",
@@ -6359,7 +6363,6 @@
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
@@ -6421,7 +6424,6 @@
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
-   "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
@@ -6457,7 +6459,6 @@
    "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
-   "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -6478,7 +6479,6 @@
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
-   "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
@@ -6750,7 +6750,6 @@
    "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
-   "dagger_mithril",
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
@@ -6967,7 +6966,6 @@
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
@@ -7030,7 +7028,6 @@
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
-   "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
@@ -7066,10 +7063,8 @@
    "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
-   "sheath_thunderlock_gilded",
    "shield_buckler_adamantium",
    "shield_buckler_daedric",
-   "shield_buckler_dwarven",
    "shield_buckler_ebony",
    "shield_buckler_elven",
    "shield_buckler_iron",
@@ -7131,7 +7126,6 @@
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
-   "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
@@ -7238,9 +7232,15 @@
    "wrap_plated"
   ],
   "cf86871f0b4a": [
+   "dagger_mithril",
    "hair_tied",
    "sandals",
-   "short_skirt_drape"
+   "scabbard_dagger_orcish_l",
+   "sheath_dagger_daedric",
+   "sheath_thunderlock_gilded",
+   "shield_buckler_dwarven",
+   "short_skirt_drape",
+   "slung_shield_buckler_orcish"
   ]
  },
  "drink": {
@@ -7287,9 +7287,15 @@
  },
  "fallen": {
   "9ef7a7f312f0": [
+   "dagger_mithril",
    "hair_tied",
    "sandals",
-   "short_skirt_drape"
+   "scabbard_dagger_orcish_l",
+   "sheath_dagger_daedric",
+   "sheath_thunderlock_gilded",
+   "shield_buckler_dwarven",
+   "short_skirt_drape",
+   "slung_shield_buckler_orcish"
   ],
   "a805fe4435e4": [
    "anticlere_surcoat",
@@ -7403,7 +7409,6 @@
    "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
-   "dagger_mithril",
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
@@ -7620,7 +7625,6 @@
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
@@ -7683,7 +7687,6 @@
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
-   "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
@@ -7719,10 +7722,8 @@
    "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
-   "sheath_thunderlock_gilded",
    "shield_buckler_adamantium",
    "shield_buckler_daedric",
-   "shield_buckler_dwarven",
    "shield_buckler_ebony",
    "shield_buckler_elven",
    "shield_buckler_iron",
@@ -7784,7 +7785,6 @@
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
-   "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
@@ -8008,7 +8008,6 @@
    "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
-   "dagger_mithril",
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
@@ -8211,7 +8210,6 @@
    "scabbard_sword",
    "shield_buckler_adamantium",
    "shield_buckler_daedric",
-   "shield_buckler_dwarven",
    "shield_buckler_ebony",
    "shield_buckler_elven",
    "shield_buckler_iron",
@@ -8314,8 +8312,10 @@
    "wrap_plated"
   ],
   "af84c8638649": [
+   "dagger_mithril",
    "hair_tied",
    "sandals",
+   "shield_buckler_dwarven",
    "short_skirt_drape"
   ]
  },
@@ -9217,7 +9217,6 @@
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
-   "sheath_dagger_daedric",
    "sheath_dagger_dwarven",
    "sheath_dagger_ebony",
    "sheath_dagger_elven",
@@ -9241,7 +9240,6 @@
    "sheath_staff_steel",
    "sheath_sword",
    "sheath_thunderlock",
-   "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -9262,7 +9260,6 @@
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
-   "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
@@ -9338,7 +9335,10 @@
   "f60ba0107871": [
    "hair_tied",
    "sandals",
-   "short_skirt_drape"
+   "sheath_dagger_daedric",
+   "sheath_thunderlock_gilded",
+   "short_skirt_drape",
+   "slung_shield_buckler_orcish"
   ]
  },
  "gunshot": {
@@ -9945,7 +9945,11 @@
   "0a596047685f": [
    "hair_tied",
    "sandals",
-   "short_skirt_drape"
+   "scabbard_dagger_orcish_l",
+   "sheath_dagger_daedric",
+   "sheath_thunderlock_gilded",
+   "short_skirt_drape",
+   "slung_shield_buckler_orcish"
   ],
   "e9e9b4cd5faa": [
    "anticlere_surcoat",
@@ -10199,7 +10203,6 @@
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel_l",
    "scabbard_pistolet_l",
@@ -10257,7 +10260,6 @@
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
-   "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
@@ -10293,7 +10295,6 @@
    "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
-   "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -10314,7 +10315,6 @@
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
-   "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
@@ -20724,7 +20724,9 @@
  },
  "slash": {
   "0cbd10c22e0a": [
-   "hair_tied"
+   "hair_tied",
+   "sandals",
+   "short_skirt_drape"
   ],
   "4486ad844a02": [
    "anticlere_surcoat",
@@ -20989,7 +20991,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_daedric",
@@ -21056,7 +21057,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -21137,7 +21137,6 @@
    "priest_robes_drape",
    "prop_anvil",
    "prop_hammer",
-   "sandals",
    "shirt_long_deep",
    "shirt_long_round",
    "shirt_long_v",
@@ -21149,7 +21148,8 @@
    "vest"
   ],
   "8b66a6f39ab9": [
-   "hair_tied"
+   "hair_tied",
+   "sandals"
   ]
  },
  "spell": {
@@ -21440,7 +21440,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
@@ -21565,7 +21564,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -21685,7 +21683,9 @@
    "wrap_plated"
   ],
   "c318dd7d1e8c": [
-   "hair_tied"
+   "hair_tied",
+   "sandals",
+   "short_skirt_drape"
   ]
  },
  "sweep": {
@@ -21707,7 +21707,6 @@
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
-   "hair_tied",
    "hair_tied_cloaked",
    "plain_robes",
    "plain_robes_drape",
@@ -21716,7 +21715,6 @@
    "priest_robes",
    "priest_robes_drape",
    "prop_broom",
-   "sandals",
    "shirt_long_deep",
    "shirt_long_round",
    "shirt_long_v",
@@ -21727,10 +21725,17 @@
    "tall_boots",
    "vest"
   ],
-  "f6c1057c71b3": []
+  "f6c1057c71b3": [
+   "hair_tied",
+   "sandals"
+  ]
  },
  "swing2h": {
-  "89df409f8c6f": [],
+  "89df409f8c6f": [
+   "hair_tied",
+   "sandals",
+   "short_skirt_drape"
+  ],
   "b5b68534b7ec": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21921,7 +21926,6 @@
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
-   "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
@@ -22018,7 +22022,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
@@ -22066,7 +22069,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -22142,7 +22144,11 @@
   ]
  },
  "thrust": {
-  "88277e6e9dec": [],
+  "88277e6e9dec": [
+   "hair_tied",
+   "sandals",
+   "short_skirt_drape"
+  ],
   "f78fd1d6d011": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22333,7 +22339,6 @@
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
-   "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
@@ -22430,7 +22435,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
@@ -22484,7 +22488,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -22560,7 +22563,11 @@
   ]
  },
  "twinguard": {
-  "6af05c73da28": [],
+  "6af05c73da28": [
+   "hair_tied",
+   "sandals",
+   "short_skirt_drape"
+  ],
   "fe591c07ea2a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22740,7 +22747,6 @@
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
-   "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
@@ -22845,7 +22851,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
@@ -22893,7 +22898,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -22958,7 +22962,11 @@
   ]
  },
  "twinmarch": {
-  "45ef831691d3": [],
+  "45ef831691d3": [
+   "hair_tied",
+   "sandals",
+   "short_skirt_drape"
+  ],
   "cc2846b302b9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -23138,7 +23146,6 @@
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
-   "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
@@ -23243,7 +23250,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
@@ -23291,7 +23297,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -23356,7 +23361,11 @@
   ]
  },
  "twinslash": {
-  "2b811a952727": [],
+  "2b811a952727": [
+   "hair_tied",
+   "sandals",
+   "short_skirt_drape"
+  ],
   "7e0401a6f902": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -23536,7 +23545,6 @@
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
-   "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
@@ -23641,7 +23649,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
@@ -23689,7 +23696,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -23754,7 +23760,11 @@
   ]
  },
  "vault": {
-  "29441398ea80": [],
+  "29441398ea80": [
+   "hair_tied",
+   "sandals",
+   "short_skirt_drape"
+  ],
   "57237f5e90d4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -23914,7 +23924,6 @@
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
-   "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
@@ -24000,7 +24009,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
    "sash",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric_l",
@@ -24113,7 +24121,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -24198,7 +24205,11 @@
   ]
  },
  "walk": {
-  "609d37c2adb9": [],
+  "609d37c2adb9": [
+   "hair_tied",
+   "sandals",
+   "short_skirt_drape"
+  ],
   "d773c7222f5d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24389,7 +24400,6 @@
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
-   "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
@@ -24485,7 +24495,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
@@ -24611,7 +24620,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -24718,7 +24726,11 @@
   ]
  },
  "walk_bow": {
-  "a3f4fbd6d31d": [],
+  "a3f4fbd6d31d": [
+   "hair_tied",
+   "sandals",
+   "short_skirt_drape"
+  ],
   "ff0ce5f749a3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24904,7 +24916,6 @@
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
-   "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
@@ -24990,7 +25001,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
    "sash",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
@@ -25032,7 +25042,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -25118,7 +25127,11 @@
   ]
  },
  "walk_staff": {
-  "3fd93f1d2e62": [],
+  "3fd93f1d2e62": [
+   "hair_tied",
+   "sandals",
+   "short_skirt_drape"
+  ],
   "63302d6fd213": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25278,7 +25291,6 @@
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
-   "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
@@ -25363,7 +25375,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
    "sash",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -25374,7 +25385,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -25426,7 +25436,11 @@
   ]
  },
  "warcry": {
-  "0ab63d1e110b": [],
+  "0ab63d1e110b": [
+   "hair_tied",
+   "sandals",
+   "short_skirt_drape"
+  ],
   "39c1917ff8dc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25617,7 +25631,6 @@
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
-   "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
@@ -25714,7 +25727,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
@@ -25762,7 +25774,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -26023,7 +26034,6 @@
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
-   "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
@@ -26109,7 +26119,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
    "sash",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -26120,7 +26129,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
@@ -26159,10 +26167,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b763902ca1ec": []
+  "b763902ca1ec": [
+   "hair_tied",
+   "sandals",
+   "short_skirt_drape"
+  ]
  },
  "xbowrun": {
-  "6a030c12be43": [],
+  "6a030c12be43": [
+   "hair_tied",
+   "sandals",
+   "short_skirt_drape"
+  ],
   "6b9e8aff8e6a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26328,7 +26344,6 @@
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
-   "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
@@ -26414,7 +26429,6 @@
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
-   "sandals",
    "sash",
    "sheath_axe",
    "sheath_bow_long_adamantium",
@@ -26502,7 +26516,6 @@
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
-   "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",

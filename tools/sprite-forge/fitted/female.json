@@ -2,7 +2,9 @@
  "attack_axe": {
   "721ec7148ab1": [
    "cuffed_boots",
-   "sheath_dagger_steel_l"
+   "helm_adamantium",
+   "sheath_dagger_steel_l",
+   "shirt_short_round"
   ],
   "fb4cc0536e57": [
    "anticlere_surcoat",
@@ -193,7 +195,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -311,7 +312,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -578,7 +578,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -666,7 +665,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -721,13 +719,17 @@
   ],
   "94050953c0b3": [
    "cuffed_boots",
+   "helm_adamantium",
+   "shirt_short_round",
    "staff"
   ]
  },
  "attack_sword": {
   "bd396df9966b": [
    "cuffed_boots",
-   "sheath_dagger_steel_l"
+   "helm_adamantium",
+   "sheath_dagger_steel_l",
+   "shirt_short_round"
   ],
   "eeef87aae44e": [
    "anticlere_surcoat",
@@ -907,7 +909,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -1048,7 +1049,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -1105,7 +1105,9 @@
   ]
  },
  "beg": {
-  "0c5a2a4d71d6": [],
+  "0c5a2a4d71d6": [
+   "shirt_short_round"
+  ],
   "c600a45f11ad": [
    "belt",
    "boots",
@@ -1142,7 +1144,6 @@
    "sandals",
    "shirt_long_deep",
    "shirt_long_round",
-   "shirt_short_round",
    "shoes",
    "tall_boots",
    "tights",
@@ -1152,7 +1153,9 @@
  "block": {
   "4bc4bf9eb9a9": [
    "cuffed_boots",
-   "shield_buckler_orcish"
+   "helm_adamantium",
+   "shield_buckler_orcish",
+   "shirt_short_round"
   ],
   "c65eb128e9c3": [
    "anticlere_surcoat",
@@ -1332,7 +1335,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -1485,7 +1487,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -1544,7 +1545,9 @@
  "bow": {
   "7ee6c56825c3": [
    "cuffed_boots",
-   "sheath_dagger_steel_l"
+   "helm_adamantium",
+   "sheath_dagger_steel_l",
+   "shirt_short_round"
   ],
   "f2103e76977f": [
    "anticlere_surcoat",
@@ -1741,7 +1744,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -1848,7 +1850,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -1939,7 +1940,9 @@
  "braceready": {
   "a5323fbaadd4": [
    "cuffed_boots",
-   "sheath_dagger_steel_l"
+   "helm_adamantium",
+   "sheath_dagger_steel_l",
+   "shirt_short_round"
   ],
   "cac0799deecd": [
    "anticlere_surcoat",
@@ -2109,7 +2112,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -2226,7 +2228,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -2273,8 +2274,10 @@
  "bracerun": {
   "d86bc5c5894d": [
    "cuffed_boots",
+   "helm_adamantium",
    "sheath_dagger_steel_l",
-   "sheath_thunderlock"
+   "sheath_thunderlock",
+   "shirt_short_round"
   ],
   "ee813d5095cc": [
    "anticlere_surcoat",
@@ -2444,7 +2447,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -2638,7 +2640,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -2729,7 +2730,9 @@
  "braceshot": {
   "34ea586bcbed": [
    "cuffed_boots",
-   "sheath_dagger_steel_l"
+   "helm_adamantium",
+   "sheath_dagger_steel_l",
+   "shirt_short_round"
   ],
   "e87747f68c34": [
    "anticlere_surcoat",
@@ -2899,7 +2902,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -3016,7 +3018,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -3063,7 +3064,9 @@
  "bracewalk": {
   "595256e52960": [
    "cuffed_boots",
-   "sheath_dagger_steel_l"
+   "helm_adamantium",
+   "sheath_dagger_steel_l",
+   "shirt_short_round"
   ],
   "9c667722981c": [
    "anticlere_surcoat",
@@ -3233,7 +3236,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -3350,7 +3352,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -3594,7 +3595,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -3730,7 +3730,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -3809,13 +3808,17 @@
   ],
   "f659c465e880": [
    "cuffed_boots",
+   "helm_adamantium",
    "sheath_dagger_steel_l",
+   "shirt_short_round",
    "staff"
   ]
  },
  "breathe_bow": {
   "d6666a1ae54d": [
-   "cuffed_boots"
+   "cuffed_boots",
+   "helm_adamantium",
+   "shirt_short_round"
   ],
   "e2e189d5420a": [
    "anticlere_surcoat",
@@ -4011,7 +4014,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -4100,7 +4102,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -4145,7 +4146,9 @@
   ]
  },
  "carry": {
-  "1ac93e583748": [],
+  "1ac93e583748": [
+   "shirt_short_round"
+  ],
   "2e2d3136d68f": [
    "belt",
    "boots",
@@ -4182,7 +4185,6 @@
    "sandals",
    "shirt_long_deep",
    "shirt_long_round",
-   "shirt_short_round",
    "shoes",
    "tall_boots",
    "tights",
@@ -4358,7 +4360,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -4547,7 +4548,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -4638,8 +4638,10 @@
   ],
   "d374dc3b2496": [
    "cuffed_boots",
+   "helm_adamantium",
    "sheath_dagger_steel_l",
-   "sheath_thunderlock"
+   "sheath_thunderlock",
+   "shirt_short_round"
   ]
  },
  "charm": {
@@ -4680,18 +4682,21 @@
    "sandals",
    "shirt_long_deep",
    "shirt_long_round",
-   "shirt_short_round",
    "shoes",
    "tall_boots",
    "tights",
    "vest"
   ],
-  "f2ceb88f3f6b": []
+  "f2ceb88f3f6b": [
+   "shirt_short_round"
+  ]
  },
  "chop": {
   "22c3e1a03739": [
    "cuffed_boots",
+   "helm_adamantium",
    "sheath_dagger_steel_l",
+   "shirt_short_round",
    "staff"
   ],
   "9bffab3d669e": [
@@ -4893,7 +4898,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -5029,7 +5033,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -5110,8 +5113,10 @@
  "climb": {
   "7853f773f540": [
    "cuffed_boots",
+   "helm_adamantium",
    "sheath_dagger_steel_l",
-   "sheath_thunderlock"
+   "sheath_thunderlock",
+   "shirt_short_round"
   ],
   "7f7faf5aac49": [
    "anticlere_surcoat",
@@ -5281,7 +5286,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -5470,7 +5474,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -5771,7 +5774,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -5992,7 +5994,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -6126,8 +6127,10 @@
   ],
   "9c9cd1cb3fa1": [
    "cuffed_boots",
+   "helm_adamantium",
    "sheath_dagger_steel_l",
    "sheath_thunderlock",
+   "shirt_short_round",
    "staff"
   ]
  },
@@ -6341,7 +6344,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -6562,7 +6564,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -6696,13 +6697,17 @@
   ],
   "fcdcfc6301cf": [
    "cuffed_boots",
+   "helm_adamantium",
    "sheath_dagger_steel_l",
    "sheath_thunderlock",
+   "shirt_short_round",
    "staff"
   ]
  },
  "dance": {
-  "194280081d0e": [],
+  "194280081d0e": [
+   "shirt_short_round"
+  ],
   "f05790f01427": [
    "belt",
    "boots",
@@ -6738,7 +6743,6 @@
    "sandals",
    "shirt_long_deep",
    "shirt_long_round",
-   "shirt_short_round",
    "shoes",
    "tall_boots",
    "tights",
@@ -6748,9 +6752,11 @@
  "death": {
   "ae38a231f726": [
    "cuffed_boots",
+   "helm_adamantium",
    "sheath_dagger_steel_l",
    "sheath_thunderlock",
    "shield_buckler_orcish",
+   "shirt_short_round",
    "staff"
   ],
   "d23254f981fe": [
@@ -6978,7 +6984,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -7235,7 +7240,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -7358,7 +7362,9 @@
   ]
  },
  "drink": {
-  "c2b3569358ad": [],
+  "c2b3569358ad": [
+   "shirt_short_round"
+  ],
   "cfb1951fe70d": [
    "belt",
    "boots",
@@ -7395,7 +7401,6 @@
    "sandals",
    "shirt_long_deep",
    "shirt_long_round",
-   "shirt_short_round",
    "shoes",
    "tall_boots",
    "tights",
@@ -7628,7 +7633,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -7885,7 +7889,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -8008,9 +8011,11 @@
   ],
   "b5cf31265077": [
    "cuffed_boots",
+   "helm_adamantium",
    "sheath_dagger_steel_l",
    "sheath_thunderlock",
    "shield_buckler_orcish",
+   "shirt_short_round",
    "staff"
   ]
  },
@@ -8050,13 +8055,14 @@
    "sandals",
    "shirt_long_deep",
    "shirt_long_round",
-   "shirt_short_round",
    "shoes",
    "tall_boots",
    "tights",
    "vest"
   ],
-  "a7dd9e873ceb": []
+  "a7dd9e873ceb": [
+   "shirt_short_round"
+  ]
  },
  "guard": {
   "3392db89e4ae": [
@@ -8237,7 +8243,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -8390,7 +8395,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -8448,7 +8452,9 @@
   ],
   "48698fee878d": [
    "cuffed_boots",
-   "shield_buckler_orcish"
+   "helm_adamantium",
+   "shield_buckler_orcish",
+   "shirt_short_round"
   ]
  },
  "gunready": {
@@ -8620,7 +8626,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -8708,7 +8713,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -8754,12 +8758,16 @@
    "wrap_plated"
   ],
   "73fe240fde53": [
-   "cuffed_boots"
+   "cuffed_boots",
+   "helm_adamantium",
+   "shirt_short_round"
   ]
  },
  "gunreload": {
   "7f7c811c7bc3": [
-   "cuffed_boots"
+   "cuffed_boots",
+   "helm_adamantium",
+   "shirt_short_round"
   ],
   "d7d804a18aaa": [
    "anticlere_surcoat",
@@ -8929,7 +8937,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -9017,7 +9024,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -9066,7 +9072,9 @@
  "gunrun": {
   "7cbaf511a6cb": [
    "cuffed_boots",
-   "sheath_thunderlock"
+   "helm_adamantium",
+   "sheath_thunderlock",
+   "shirt_short_round"
   ],
   "dae74c99e4c9": [
    "anticlere_surcoat",
@@ -9236,7 +9244,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -9401,7 +9408,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -9493,7 +9499,9 @@
  },
  "gunshot": {
   "07c57a8cc3cd": [
-   "cuffed_boots"
+   "cuffed_boots",
+   "helm_adamantium",
+   "shirt_short_round"
   ],
   "b4bc1bf069fc": [
    "anticlere_surcoat",
@@ -9663,7 +9671,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -9751,7 +9758,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -9799,7 +9805,9 @@
  },
  "gunwalk": {
   "590a085e4006": [
-   "cuffed_boots"
+   "cuffed_boots",
+   "helm_adamantium",
+   "shirt_short_round"
   ],
   "7730b84702aa": [
    "anticlere_surcoat",
@@ -9969,7 +9977,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -10057,7 +10064,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -10106,8 +10112,10 @@
  "hang": {
   "8c1599982389": [
    "cuffed_boots",
+   "helm_adamantium",
    "sheath_dagger_steel_l",
-   "sheath_thunderlock"
+   "sheath_thunderlock",
+   "shirt_short_round"
   ],
   "965fdb90a374": [
    "anticlere_surcoat",
@@ -10277,7 +10285,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -10466,7 +10473,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -10555,7 +10561,9 @@
   ]
  },
  "hold": {
-  "80579ff5850c": [],
+  "80579ff5850c": [
+   "shirt_short_round"
+  ],
   "b2e42ffc1286": [
    "belt",
    "boots",
@@ -10592,7 +10600,6 @@
    "sandals",
    "shirt_long_deep",
    "shirt_long_round",
-   "shirt_short_round",
    "shoes",
    "tall_boots",
    "tights",
@@ -10768,7 +10775,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -10949,7 +10955,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -11038,9 +11043,11 @@
   ],
   "c7f0f8e07691": [
    "cuffed_boots",
+   "helm_adamantium",
    "horse_automaton",
    "sheath_dagger_steel_l",
-   "sheath_thunderlock"
+   "sheath_thunderlock",
+   "shirt_short_round"
   ]
  },
  "horseidle": {
@@ -11212,7 +11219,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -11393,7 +11399,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -11482,17 +11487,21 @@
   ],
   "4fbcaae78a7c": [
    "cuffed_boots",
+   "helm_adamantium",
    "horse_automaton",
    "sheath_dagger_steel_l",
-   "sheath_thunderlock"
+   "sheath_thunderlock",
+   "shirt_short_round"
   ]
  },
  "horsewalk": {
   "70b676917710": [
    "cuffed_boots",
+   "helm_adamantium",
    "horse_automaton",
    "sheath_dagger_steel_l",
-   "sheath_thunderlock"
+   "sheath_thunderlock",
+   "shirt_short_round"
   ],
   "a1f4af4ebaba": [
    "anticlere_surcoat",
@@ -11662,7 +11671,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -11843,7 +11851,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -11934,8 +11941,10 @@
  "hurt": {
   "d70800b47753": [
    "cuffed_boots",
+   "helm_adamantium",
    "sheath_dagger_steel_l",
-   "sheath_thunderlock"
+   "sheath_thunderlock",
+   "shirt_short_round"
   ],
   "dbe018189fec": [
    "anticlere_surcoat",
@@ -12136,7 +12145,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -12350,7 +12358,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -12658,7 +12665,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -12777,7 +12783,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -12867,7 +12872,9 @@
   ],
   "4fd438e367f5": [
    "cuffed_boots",
-   "sheath_dagger_steel_l"
+   "helm_adamantium",
+   "sheath_dagger_steel_l",
+   "shirt_short_round"
   ]
  },
  "hurt_staff": {
@@ -13039,7 +13046,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -13127,7 +13133,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -13182,6 +13187,8 @@
   ],
   "ecf0ee16e9ab": [
    "cuffed_boots",
+   "helm_adamantium",
+   "shirt_short_round",
    "staff"
   ]
  },
@@ -13385,7 +13392,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -13597,7 +13603,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -13708,8 +13713,10 @@
   ],
   "a218c694ec9c": [
    "cuffed_boots",
+   "helm_adamantium",
    "sheath_dagger_steel_l",
-   "sheath_thunderlock"
+   "sheath_thunderlock",
+   "shirt_short_round"
   ]
  },
  "idle_bow": {
@@ -13907,7 +13914,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -14026,7 +14032,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -14116,12 +14121,16 @@
   ],
   "6f3eb095c020": [
    "cuffed_boots",
-   "sheath_dagger_steel_l"
+   "helm_adamantium",
+   "sheath_dagger_steel_l",
+   "shirt_short_round"
   ]
  },
  "idle_staff": {
   "2414b0cc63ad": [
    "cuffed_boots",
+   "helm_adamantium",
+   "shirt_short_round",
    "staff"
   ],
   "977d439dfd97": [
@@ -14292,7 +14301,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -14380,7 +14388,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -14471,19 +14478,22 @@
    "sandals",
    "shirt_long_deep",
    "shirt_long_round",
-   "shirt_short_round",
    "shoes",
    "tall_boots",
    "tights",
    "vest"
   ],
-  "dbfe10da5e71": []
+  "dbfe10da5e71": [
+   "shirt_short_round"
+  ]
  },
  "jump": {
   "30c6916ff8c9": [
    "cuffed_boots",
+   "helm_adamantium",
    "sheath_dagger_steel_l",
    "sheath_thunderlock",
+   "shirt_short_round",
    "staff"
   ],
   "c4804f800aa5": [
@@ -14695,7 +14705,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -14916,7 +14925,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -15085,16 +15093,19 @@
    "sandals",
    "shirt_long_deep",
    "shirt_long_round",
-   "shirt_short_round",
    "shoes",
    "tall_boots",
    "tights",
    "vest"
   ],
-  "fac77681811a": []
+  "fac77681811a": [
+   "shirt_short_round"
+  ]
  },
  "lean_cane": {
-  "0bbe3e9b965e": [],
+  "0bbe3e9b965e": [
+   "shirt_short_round"
+  ],
   "be63c05ff1ac": [
    "belt",
    "boots",
@@ -15131,7 +15142,6 @@
    "sandals",
    "shirt_long_deep",
    "shirt_long_round",
-   "shirt_short_round",
    "shoes",
    "tall_boots",
    "tights",
@@ -15144,8 +15154,10 @@
  "mantle": {
   "550cfaf8ba65": [
    "cuffed_boots",
+   "helm_adamantium",
    "sheath_dagger_steel_l",
-   "sheath_thunderlock"
+   "sheath_thunderlock",
+   "shirt_short_round"
   ],
   "a803ad28321b": [
    "anticlere_surcoat",
@@ -15315,7 +15327,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -15504,7 +15515,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -15595,7 +15605,9 @@
  "march": {
   "85f67ae39cb3": [
    "cuffed_boots",
-   "shield_buckler_orcish"
+   "helm_adamantium",
+   "shield_buckler_orcish",
+   "shirt_short_round"
   ],
   "e1e8732c8dda": [
    "anticlere_surcoat",
@@ -15775,7 +15787,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -15928,7 +15939,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -16185,7 +16195,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -16321,7 +16330,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -16400,7 +16408,9 @@
   ],
   "d76b7acb77d0": [
    "cuffed_boots",
+   "helm_adamantium",
    "sheath_dagger_steel_l",
+   "shirt_short_round",
    "staff"
   ]
  },
@@ -16599,7 +16609,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -16688,7 +16697,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -16732,13 +16740,17 @@
    "wrap_plated"
   ],
   "4a8723633048": [
-   "cuffed_boots"
+   "cuffed_boots",
+   "helm_adamantium",
+   "shirt_short_round"
   ]
  },
  "pistolready": {
   "1aeb5b199b81": [
    "cuffed_boots",
-   "sheath_dagger_steel_l"
+   "helm_adamantium",
+   "sheath_dagger_steel_l",
+   "shirt_short_round"
   ],
   "620a57d3ed74": [
    "anticlere_surcoat",
@@ -16908,7 +16920,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -17029,7 +17040,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -17286,7 +17296,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -17407,7 +17416,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -17496,14 +17504,18 @@
   ],
   "fe5ddaddaca8": [
    "cuffed_boots",
-   "sheath_dagger_steel_l"
+   "helm_adamantium",
+   "sheath_dagger_steel_l",
+   "shirt_short_round"
   ]
  },
  "pistolrun": {
   "bb446894e200": [
    "cuffed_boots",
+   "helm_adamantium",
    "sheath_dagger_steel_l",
-   "sheath_thunderlock"
+   "sheath_thunderlock",
+   "shirt_short_round"
   ],
   "c8cb06555b83": [
    "anticlere_surcoat",
@@ -17673,7 +17685,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -17865,7 +17876,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -17956,7 +17966,9 @@
  "pistolshot": {
   "05e53c1fd1c9": [
    "cuffed_boots",
-   "sheath_dagger_steel_l"
+   "helm_adamantium",
+   "sheath_dagger_steel_l",
+   "shirt_short_round"
   ],
   "6fc7b2d3b303": [
    "anticlere_surcoat",
@@ -18126,7 +18138,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -18247,7 +18258,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -18504,7 +18514,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -18625,7 +18634,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -18714,12 +18722,16 @@
   ],
   "bf0647f3b1d7": [
    "cuffed_boots",
-   "sheath_dagger_steel_l"
+   "helm_adamantium",
+   "sheath_dagger_steel_l",
+   "shirt_short_round"
   ]
  },
  "play_flute": {
   "72e8db036753": [
-   "cuffed_boots"
+   "cuffed_boots",
+   "helm_adamantium",
+   "shirt_short_round"
   ],
   "d00923ffaee3": [
    "anticlere_surcoat",
@@ -18890,7 +18902,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -18978,7 +18989,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -19024,7 +19034,9 @@
  },
  "play_lute": {
   "24e817ffc740": [
-   "cuffed_boots"
+   "cuffed_boots",
+   "helm_adamantium",
+   "shirt_short_round"
   ],
   "4d8a17a2fee4": [
    "anticlere_surcoat",
@@ -19194,7 +19206,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -19283,7 +19294,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -19496,7 +19506,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -19585,7 +19594,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -19629,7 +19637,9 @@
    "wrap_plated"
   ],
   "bb5e40e65380": [
-   "cuffed_boots"
+   "cuffed_boots",
+   "helm_adamantium",
+   "shirt_short_round"
   ]
  },
  "play_tambourine": {
@@ -19801,7 +19811,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -19889,7 +19898,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -19934,11 +19942,15 @@
    "wrap_plated"
   ],
   "f651f34257c8": [
-   "cuffed_boots"
+   "cuffed_boots",
+   "helm_adamantium",
+   "shirt_short_round"
   ]
  },
  "pray": {
-  "af52b9f9d4a6": [],
+  "af52b9f9d4a6": [
+   "shirt_short_round"
+  ],
   "b736f6dae3b8": [
    "belt",
    "boots",
@@ -19974,7 +19986,6 @@
    "sandals",
    "shirt_long_deep",
    "shirt_long_round",
-   "shirt_short_round",
    "shoes",
    "tall_boots",
    "tights",
@@ -20191,7 +20202,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -20455,7 +20465,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -20589,9 +20598,11 @@
   ],
   "b804342195f0": [
    "cuffed_boots",
+   "helm_adamantium",
    "sheath_dagger_steel_l",
    "sheath_thunderlock",
    "shield_buckler_orcish",
+   "shirt_short_round",
    "staff"
   ]
  },
@@ -20767,7 +20778,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -20956,7 +20966,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -21045,8 +21054,10 @@
   ],
   "f7d58f0aff03": [
    "cuffed_boots",
+   "helm_adamantium",
    "sheath_dagger_steel_l",
-   "sheath_thunderlock"
+   "sheath_thunderlock",
+   "shirt_short_round"
   ]
  },
  "sit": {
@@ -21058,7 +21069,9 @@
  "slash": {
   "33462e2b6e62": [
    "cuffed_boots",
-   "shield_buckler_orcish"
+   "helm_adamantium",
+   "shield_buckler_orcish",
+   "shirt_short_round"
   ],
   "ce6e7024c6a1": [
    "anticlere_surcoat",
@@ -21238,7 +21251,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -21391,7 +21403,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -21486,13 +21497,14 @@
    "sandals",
    "shirt_long_deep",
    "shirt_long_round",
-   "shirt_short_round",
    "shoes",
    "tall_boots",
    "tights",
    "vest"
   ],
-  "e60b2ecd8366": []
+  "e60b2ecd8366": [
+   "shirt_short_round"
+  ]
  },
  "spell": {
   "59b9623459b2": [
@@ -21694,7 +21706,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -21907,7 +21918,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -22031,8 +22041,10 @@
   ],
   "a3b92f7534b9": [
    "cuffed_boots",
+   "helm_adamantium",
    "sheath_dagger_steel_l",
    "sheath_thunderlock",
+   "shirt_short_round",
    "staff"
   ]
  },
@@ -22084,6 +22096,7 @@
  "swing2h": {
   "b9a8a6eb15aa": [
    "cuffed_boots",
+   "helm_adamantium",
    "sheath_dagger_steel_l",
    "staff"
   ],
@@ -22286,7 +22299,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -22700,7 +22712,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -22921,6 +22932,7 @@
   ],
   "c8137b46c1c6": [
    "cuffed_boots",
+   "helm_adamantium",
    "sheath_dagger_steel_l",
    "staff"
   ]
@@ -23114,7 +23126,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -23327,12 +23338,14 @@
   ],
   "df0773cc99f5": [
    "cuffed_boots",
+   "helm_adamantium",
    "sheath_dagger_steel_l"
   ]
  },
  "twinmarch": {
   "0b7797388405": [
    "cuffed_boots",
+   "helm_adamantium",
    "sheath_dagger_steel_l"
   ],
   "44a40a4d1720": [
@@ -23523,7 +23536,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -23924,7 +23936,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -24137,12 +24148,14 @@
   ],
   "ea21ae12d7ba": [
    "cuffed_boots",
+   "helm_adamantium",
    "sheath_dagger_steel_l"
   ]
  },
  "vault": {
   "91eb88113a05": [
    "cuffed_boots",
+   "helm_adamantium",
    "sheath_dagger_steel_l",
    "sheath_thunderlock"
   ],
@@ -24314,7 +24327,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -24791,7 +24803,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -25114,6 +25125,7 @@
   ],
   "f0aaa5871baf": [
    "cuffed_boots",
+   "helm_adamantium",
    "sheath_dagger_steel_l",
    "sheath_thunderlock"
   ]
@@ -25313,7 +25325,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -25522,12 +25533,14 @@
   ],
   "e61815c64dc6": [
    "cuffed_boots",
+   "helm_adamantium",
    "sheath_dagger_steel_l"
   ]
  },
  "walk_staff": {
   "6474815df1d7": [
    "cuffed_boots",
+   "helm_adamantium",
    "staff"
   ],
   "eb540caaaabf": [
@@ -25698,7 +25711,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -26040,7 +26052,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -26255,13 +26266,15 @@
   ],
   "cc97d6d9a937": [
    "cuffed_boots",
+   "helm_adamantium",
    "sheath_dagger_steel_l",
    "staff"
   ]
  },
  "warcry_bow": {
   "37e1f3f5a870": [
-   "cuffed_boots"
+   "cuffed_boots",
+   "helm_adamantium"
   ],
   "e03bfbaabf09": [
    "anticlere_surcoat",
@@ -26457,7 +26470,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -26765,7 +26777,6 @@
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -27019,6 +27030,7 @@
   ],
   "f8e80bbf79ef": [
    "cuffed_boots",
+   "helm_adamantium",
    "sheath_thunderlock"
   ]
  }
