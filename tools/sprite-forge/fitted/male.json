@@ -8621,7 +8621,10 @@
  },
  "gunreload": {
   "20c6b6b4d6f8": [
-   "coif"
+   "casual_cloak_drape",
+   "coif",
+   "plain_robes_drape",
+   "plain_robes_hooded"
   ],
   "6c15aa280ea9": [
    "anticlere_surcoat",
@@ -8652,7 +8655,6 @@
    "bracers",
    "brassiere",
    "breeches",
-   "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
@@ -8852,8 +8854,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
-   "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -10430,7 +10430,10 @@
  },
  "horsegallop": {
   "312691a9d61e": [
+   "casual_cloak_drape",
    "coif",
+   "plain_robes_drape",
+   "plain_robes_hooded",
    "sheath_crossbow_mithril_tower",
    "sheath_dagger_steel_l",
    "slung_shield_kite_mithril"
@@ -10464,7 +10467,6 @@
    "bracers",
    "brassiere",
    "breeches",
-   "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
@@ -10669,8 +10671,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
-   "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -10896,7 +10896,6 @@
    "bracers",
    "brassiere",
    "breeches",
-   "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
@@ -11101,8 +11100,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
-   "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -11298,7 +11295,10 @@
    "wrap_plated"
   ],
   "203178d76e23": [
+   "casual_cloak_drape",
    "coif",
+   "plain_robes_drape",
+   "plain_robes_hooded",
    "sheath_crossbow_mithril_tower",
    "sheath_dagger_steel_l",
    "slung_shield_kite_mithril"
@@ -16849,7 +16849,10 @@
  },
  "pistolreload": {
   "6d0472c32d03": [
+   "casual_cloak_drape",
    "coif",
+   "plain_robes_drape",
+   "plain_robes_hooded",
    "sheath_dagger_steel_l",
    "slung_shield_kite_mithril"
   ],
@@ -16882,7 +16885,6 @@
    "bracers",
    "brassiere",
    "breeches",
-   "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
@@ -17084,8 +17086,6 @@
    "pistolet",
    "pistolet_gilded",
    "plain_robes",
-   "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -17253,7 +17253,6 @@
    "bracers",
    "brassiere",
    "breeches",
-   "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
@@ -17455,8 +17454,6 @@
    "pistolet",
    "pistolet_gilded",
    "plain_robes",
-   "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -17665,7 +17662,10 @@
    "wrap_plated"
   ],
   "c20c7171abef": [
+   "casual_cloak_drape",
    "coif",
+   "plain_robes_drape",
+   "plain_robes_hooded",
    "sheath_crossbow_mithril_tower",
    "sheath_dagger_steel_l",
    "slung_shield_kite_mithril"
@@ -17701,7 +17701,6 @@
    "bracers",
    "brassiere",
    "breeches",
-   "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
@@ -17903,8 +17902,6 @@
    "pistolet",
    "pistolet_gilded",
    "plain_robes",
-   "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -18042,7 +18039,10 @@
    "wrap_plated"
   ],
   "76f53b9b1836": [
+   "casual_cloak_drape",
    "coif",
+   "plain_robes_drape",
+   "plain_robes_hooded",
    "sheath_dagger_steel_l",
    "slung_shield_kite_mithril"
   ]
