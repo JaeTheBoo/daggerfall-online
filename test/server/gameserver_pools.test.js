@@ -186,6 +186,8 @@ test('pools: under GS_VITALS=all the Wellspring\'s rounds the page gives itself 
   const { room, seat, report, cuts, lines } = table(p, sheet);
   const max = p.maxMagicka;
   assert.ok(max > 0 && poolMaxOf(seat, 'm') === max, `the record holds the page's ${max} magicka`);
+  // a foe beside it throughout, so no rest pays any of it
+  room.foes.push(near());
   p.magicka = 0;
   report(10);
   // the page's own round: two per cent under half, one above, until full: far more than the server's bank
@@ -198,8 +200,7 @@ test('pools: under GS_VITALS=all the Wellspring\'s rounds the page gives itself 
   assert.equal(p.magicka, max, 'the page filled its magicka by its own rounds');
   assert.deepEqual(cuts(), [], `and nothing was cut: ${lines.join(' | ')}`);
   assert.equal(seat.vitals.m.v, max, 'the server counts it full');
-  // a page that fills itself by more than any round gives, with a foe beside it
-  room.foes.push(near());
+  // a page that fills itself by more than any round gives
   p.magicka = 0;
   report(t + 1000);
   p.magicka = max;
@@ -264,9 +265,10 @@ test('pools: under all a page\'s shown maximum passes the record\'s by the slack
   assert.equal(over?.cm, 900 - 100 * VIT_PVE.maxSlack, 'what the page shows past that most is cut');
   seat.vitals.m.v = 50;
   seat.vitals.m.credit = 0;
-  vitals.report(seat, { n: 3, w: over.w, h: 100, m: 50 + VIT_CUT_MIN / 2, mm: 100, ...base }, 300);
-  assert.equal(sent.filter((f) => f.cm).length, 1, 'half the least cut waits');
-  vitals.report(seat, { n: 4, w: over.w, h: 100, m: 50 + VIT_CUT_MIN / 2, mm: 100, ...base }, 350);
+  // more than half the least: owed twice, it would be one
+  vitals.report(seat, { n: 3, w: over.w, h: 100, m: 50 + VIT_CUT_MIN * 0.7, mm: 100, ...base }, 300);
+  assert.equal(sent.filter((f) => f.cm).length, 1, 'a cut under the least waits');
+  vitals.report(seat, { n: 4, w: over.w, h: 100, m: 50 + VIT_CUT_MIN * 0.7, mm: 100, ...base }, 350);
   assert.equal(sent.filter((f) => f.cm).length, 1, 'and the same word again owes it once, not twice');
   vitals.report(seat, { n: 5, w: over.w, h: 100, m: 50 + VIT_CUT_MIN * 2, mm: 100, ...base }, 400);
   const late = sent.filter((f) => f.cm).slice(1);
@@ -359,9 +361,15 @@ test('pools: the room\'s landing of a weapon blow credits the record\'s blow gif
   assert.equal(L.m.credit, 25, 'its damage’s worth');
   foes._land(f, seat, 60, 0, { kind: 'melee', weapon: mace });
   assert.equal(L.m.credit, 25 + 40, 'the foe’s magicka at most');
+  // worn: a shaft drains nothing, and a blow that names no piece drains by the worn one
+  seat.sheet.equip = { slots: { right: mace } };
   foes._land(f, seat, 25, 0, { kind: 'arrow', weapon: null });
+  assert.equal(L.m.credit, 65, 'a shaft drains nothing');
+  foes._land(f, seat, 5, 0, { kind: 'melee' });
+  assert.equal(L.m.credit, 70, 'the worn mace drains');
+  delete seat.sheet.equip;
   foes._land(f, seat, 25, 0, { kind: 'melee', weapon: createWeapon(WEAPONS.Mace, 3, () => 0.5) });
-  assert.equal(L.m.credit, 65, 'nor another mace’s');
+  assert.equal(L.m.credit, 70, 'nor another mace’s');
   // a vampiric blade's strike heals the damage it dealt; a shaft and a plain blade heal none
   const leech = Object.assign(createWeapon(WEAPONS.Mace, 3, () => 0.5), { enchantments: [{ type: ENCHANTMENT_TYPES.VampiricEffect, param: 1 }] });
   const ranged = Object.assign(createWeapon(WEAPONS.Mace, 3, () => 0.5), { enchantments: [{ type: ENCHANTMENT_TYPES.VampiricEffect, param: 0 }] });
@@ -540,9 +548,9 @@ test('pools: under all a rest the room sees pays magicka and fatigue with health
   // one rest a report, however many of its checks ask
   room.foes.length = 0;
   L.credit = 0;
-  vitals._rested(L, seat, 0, 9000);
+  vitals._rested(L, seat, 9000 - hour / 4, 9000);
   const once = L.credit;
-  vitals._rested(L, seat, 0, 9000);
+  vitals._rested(L, seat, 9000 - hour / 4, 9000);
   assert.ok(once > 0 && L.credit === once, `credited once: ${once} then ${L.credit}`);
 });
 
@@ -597,6 +605,19 @@ test('pools: a use of a piece the room’s sheet does not hold yet is credited w
   assert.ok(cuts().some((f) => f.cf > 0), 'then cut');
   assert.ok(lines.some((l) => l.includes(`used an item of template ${REST_ITEM.Tonic} its record does not hold`)));
   assert.ok(Math.abs(p.fatigue - seat.vitals.f.v) < 1, 'and the page shows the server’s count');
+  // a report past the wait runs it out itself, where no tick came between
+  p.fatigue = 0;
+  const t0 = 21_000 + WEAR_WAIT_MS + 2000;
+  report(t0);
+  const late = createRestItem(REST_ITEM.Tonic);
+  p.items.push(late);
+  useTonic(late, p.items, p);
+  report(t0 + 500);
+  const n = cuts().length;
+  // the page has a fall to say, so it reports
+  p.fatigue -= 10;
+  report(t0 + 1000 + WEAR_WAIT_MS);
+  assert.ok(cuts().length > n && cuts().at(-1).cf > 0, 'a report past the wait cuts it at once');
   host.stop();
 });
 
@@ -638,10 +659,13 @@ test('pools: in a cell under all a body walked and run on the page’s own feet 
   const owed = () => L.f.dues.filter((_, i) => i % 2).reduce((x, y) => x + y, 0);
   assert.equal(owed(), at(FATIGUE_LOSS.Running), 'a minute’s run owes the run’s');
   report(fm - at(FATIGUE_LOSS.Default) - at(FATIGUE_LOSS.Running));
-  go(2 * ROUND_S, { more: { free: true } });
+  // each read inside VIT_DUE_MS of the minute it would owe, before the credit could pay it
+  go(ROUND_S + 0.5, { more: { free: true } });
+  assert.equal(L.f.dues.length, 0, 'a free batch owes nothing');
   go(2 * ROUND_S, { fwd: 0, mps: 0 });
-  go(1, { more: { anchor: true } });
-  assert.equal(L.f.dues.length, 0, 'a free batch, a body standing and a placed one owe nothing');
+  assert.equal(L.f.dues.length, 0, 'nor a body standing');
+  go(ROUND_S + 0.5, { more: { anchor: true } });
+  assert.equal(L.f.dues.length, 0, 'nor a placed one');
   // a walk the page never pays: past the wait, off the credit and cut
   L.f.credit = 0;
   go(ROUND_S + 0.5);

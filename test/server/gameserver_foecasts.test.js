@@ -164,6 +164,8 @@ test('gs foe cast: a held foe’s spell my Spell Absorption drank keeps what it 
   let n = 0;
   const said = (m, t) => foes.vitals.report(seat, { n: ++n, w: seat.vitals.word, h: 100, m, ...base }, t);
   said(20, 1100);
+  // the bank pays none of it
+  seat.vitals.m.credit = 0;
   const r = applySpell(storm, shaman.entity.level, me, {}, () => 0.5, { entity: shaman.entity, sinks: {} }, { inside: false, day: true });
   assert.ok(r.absorbed > 0 && me.magicka > 20, `the page drank it: ${JSON.stringify({ r, m: me.magicka, mm: me.maxMagicka, most })}`);
   assert.equal(casts.absorbed({ _gs: shaman.i, _gsOwn: true }, storm), true);
