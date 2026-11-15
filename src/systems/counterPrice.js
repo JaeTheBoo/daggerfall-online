@@ -5,19 +5,21 @@
 // as the home holds them, so the price a page is charged or paid is the server's.
 import { tradeCost, getTradePrice } from './tradeModes.js';
 import { isOnlinePage } from './online/onlineLane.js';
+import { HOLIDAYS } from './holidayTables.js';
 
 /** The terms a counter trades at where the stock names none: a shop's middle quality, and Daggerfall's middle index. */
 export const COUNTER_QUALITY_MID = 10;
 export const COUNTER_INDEX_MID = 1000;
 
 /**
- * What a counter asks for `it` (`Buy`) or pays for it (`Sell`), its whole stack, at `terms`.
+ * What a counter asks for `it` (`Buy`) or pays for it (`Sell`), its whole stack, at `terms`: the holiday the region
+ * keeps that day and the guild whose hall the counter stands in are read as the window reads them.
  * @param {'Buy' | 'Sell'} mode @param {any} it
- * @param {{ quality: number, priceAdjustment?: number, mercantile: number, personality: number }} terms
+ * @param {{ quality: number, priceAdjustment?: number, mercantile: number, personality: number, holidayId?: number, guildFactionId?: number | null }} terms
  */
-export function counterPriceOf(mode, it, { quality, priceAdjustment = COUNTER_INDEX_MID, mercantile, personality }) {
+export function counterPriceOf(mode, it, { quality, priceAdjustment = COUNTER_INDEX_MID, mercantile, personality, holidayId = HOLIDAYS.None, guildFactionId = null }) {
   return asOnline(() => {
-    const lot = tradeCost(mode, [it], { quality, priceAdjustment, online: true });
+    const lot = tradeCost(mode, [it], { quality, priceAdjustment, holidayId, guildFactionId, online: true });
     return getTradePrice(mode, lot.cost, quality, { mercantile, personality }, lot.pieces, lot.resale);
   });
 }
