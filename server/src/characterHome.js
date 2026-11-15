@@ -65,6 +65,7 @@ import { questBookHeld, clockQuested, questsReady, questAskOf, askQuestRoll, que
 import { questStanding } from './homeQuests.js';
 import { spoilAsked, spoilsArrived, spoilsClaimed, spoilsWaiting } from './homeSpoils.js';
 import { spoilKillsTold } from './homeEarned.js';
+import { lostAsked } from './homeLost.js';
 import { questFrameOk, questBookSeeded, questTaken, questEnded, takeRefused } from '../../src/net/realm/questBook.js';
 import { questTakeFaction, questStepsSeen, questBookOf } from '../../src/net/realm/questBook.js';
 import { askPace } from './homePace.js';
@@ -1533,6 +1534,7 @@ export class Character {
     if (m.t === 'portal') return this._portal(ws, m);
     if (m.t === 'quest') return this._quest(ws, m);
     if (m.t === 'spoil') return spoilAsked(this, ws, m, claimModeNow(this.env));
+    if (m.t === 'lost') return lostAsked(this, ws, m, claimModeNow(this.env));
     if (m.t === 'roll') return this._roll(ws, m);
     if (m.t === 'steal') return this._steal(ws, m);
     // behind a hello, which writes back the attachment it read before its checkout

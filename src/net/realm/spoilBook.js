@@ -158,16 +158,17 @@ export function spoilGoldAsked(book, key) {
 /**
  * A piece arriving answered on `book`: the open slot its print answers, spent now. A stacking kind is answered by
  * as many slots of its key as `need`, its rise past what the home already allows. Answers the book after and how
- * many the slots gave (0 for none). @param {SpoilBook | null} book @param {any} it @param {number} [need]
+ * many the slots gave (0 for none). `only` keeps the answer to one receipt's roll.
+ * @param {SpoilBook | null} book @param {any} it @param {number} [need] @param {string} [only]
  */
-export function spoilPieceAsked(book, it, need = 1) {
+export function spoilPieceAsked(book, it, need = 1, only = undefined) {
   const b = spoilBookOf(book);
   if (!b || !record(it) || !(need > 0)) return { book: b, n: 0 };
   const key = stacks(it) ? `s:${stackKeyOf(it)}` : `p:${printOf(it)}`;
   let n = 0;
   for (const e of b.o ?? [])
     for (const [i, s] of e[3].entries()) {
-      if (n >= need || s === 0 || s[0] !== key) continue;
+      if (n >= need || s === 0 || s[0] !== key || (only !== undefined && e[0] !== only)) continue;
       n += s[1];
       e[3][i] = 0;
       if (!stacks(it)) return { book: spoilBookOf(b), n: 1 };

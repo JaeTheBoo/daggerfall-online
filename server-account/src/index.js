@@ -264,7 +264,7 @@ import { arenaSeasonOf } from '../../src/net/arena/arenaLaw.js';
 import { BUSY_RETRY_AFTER_S } from '../../src/net/busyLaw.js';   // BUSY-GATE: how long an overload answer tells a client to stand back
 import { sendLetter, inboxOf, readLetter, deleteLetter } from './letters.js';   // MAIL1: the letters' routes
 import { postBoxOf, readPost, claimPost, deletePost } from './post.js';   // SERVER-POST: the server's post
-import { mailLostSpoils } from './lostSpoils.js';   // LOST-SPOILS: a boss's floor's leftovers into the post
+import { mailLostSpoils, lostByHome } from './lostSpoils.js';   // LOST-SPOILS: a boss's floor's leftovers into the post
 import { LOST_BODY_MAX } from '../../src/net/lostLaw.js';
 import { sendReport, myReports, reportInbox, readReport, closeReport } from './reports.js';   // PRIVATE-REPORT: a player's private report
 import { REPORT_BODY_BYTES } from '../../src/net/reportLaw.js';
@@ -400,7 +400,7 @@ import { GS_GRANT_PATH, GS_GRANT_SIG_HEADER, GS_GRANT_MAX_BYTES } from '../../sr
 import { gsChapterSheet, GS_CHAPTERS_STATUS } from './gsChapters.js';
 import { GS_CHAPTERS_PATH, GS_CHAPTERS_SIG_HEADER, GS_CHAPTERS_MAX_BYTES } from '../../src/net/gsChaptersLaw.js';
 import { vaultDoor, homeDoorOf } from './vault.js';   // the vault: the relay's character homes check characters out and commit them
-import { VAULT_PATHS, VAULT_BODY_MAX } from '../../src/net/realm/vaultWire.js';
+import { VAULT_PATHS, VAULT_BODY_MAX, VAULT_LOST_PATH } from '../../src/net/realm/vaultWire.js';
 import { VAULT_FALL_PATH } from './fallSnap.js';   // and file a fall's snapshot
 import { SHOP_OPEN_ROUTES, SHOP_WEBHOOK_PATH, SHOP_HOOK_MAX_BYTES, shopDoor, shopCardOf, closeStale } from './shop.js';   // SHOP: the shop's doors, and its card on the account read
 import { aurumCardOf, buyWare, AURUM_STATUS, aurumOpenFor } from './aurum.js';   // AURUM: the balance, the day's deals and a ware bought
@@ -1100,6 +1100,11 @@ const service = {
 
       // The vault (vault.js): a relay's character homes check characters out, commit them and give them back. Its key
       // is asked before a byte of the body is read.
+      // and a floor's leftovers a home proved, by the same key (lostSpoils.js vaultLost)
+      if (path === VAULT_LOST_PATH) {
+        const r = await vaultDoor({ ...ctx, bucket: env.SAVES }, env, path, request, () => readCapped(request, VAULT_BODY_MAX));
+        return json(r.body, r.status, origin);
+      }
       if (VAULT_PATHS.includes(path) || path === VAULT_FALL_PATH) {
         const r = await vaultDoor({ ...ctx, bucket: env.SAVES, customsOpen: customsOpenOf(env) }, env, path, request, () => readCapped(request, VAULT_BODY_MAX));
         return json(r.body, r.status, origin);
@@ -2757,7 +2762,7 @@ const service = {
           '/v1/post/read': () => readPost(ctx, who.player, body.id),
           '/v1/post/claim': () => claimPost({ ...ctx, bucket: env.SAVES }, who.player, { id: body.id, character: body.character, realm: body.realm }),   // the realm record is in R2
           '/v1/post/delete': () => deletePost(ctx, who.player, body.id),
-          '/v1/post/lost': () => mailLostSpoils(ctx, who.player, { day: body.day, pieces: body.pieces }),   // LOST-SPOILS: the Lost and Found's (lostSpoils.js)
+          '/v1/post/lost': () => (lostByHome(env) ? { error: 'lost-home' } : mailLostSpoils(ctx, who.player, { day: body.day, pieces: body.pieces })),   // LOST-SPOILS: the Lost and Found's (lostSpoils.js)
         }[path];
         if (!act) return no('not-found', 404, origin);
         const r = await act();

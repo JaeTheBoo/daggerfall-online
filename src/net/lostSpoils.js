@@ -11,6 +11,7 @@
 // looked at - sends nothing, and the pool gives the floor to the pack, as it always did.
 import { call } from './accountClient.js';
 import { LOST_FINAL } from './lostLaw.js';
+import { lostServed } from '../systems/spoilHome.js';
 
 /** Send a floor's leftovers: `{ day, pieces: [{ i, item }] }` - `{ ok, sent, kept }`. */
 export const lostCall = (io, { day, pieces }) => call(io, '/v1/post/lost', { day, pieces });
@@ -30,6 +31,9 @@ export function lostSpoilsMail({ box, say = () => {} }) {
     ready: () => box()?.state === 'ready',
     /** @param {{ day: any, pieces: Array<{ i: number, item: any }> }} o */
     async send(o) {
+      // through the home where it holds the floor's receipt: it mails only the pieces the server rolled
+      const served = await lostServed(o.day, o.pieces);
+      if (served) return served;
       const io = box()?.ioOf?.() ?? null;
       if (!io?.secret) return /** @type {'later'} */ ('later');
       return lostAnswerOf(await lostCall(io, o));

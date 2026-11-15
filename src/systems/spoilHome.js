@@ -4,6 +4,7 @@
 // the home holds. The pieces and the gold then arrive and are claimed as any others, and the home proves them by
 // that roll. A receipt the home refuses gives nothing. With no home that holds the rules, the page rolls its own.
 import { SPOIL_POOLS, SPOIL_TRIES } from '../net/realm/spoilBook.js';
+import { LOST_FINAL } from '../net/lostLaw.js';
 
 /** How many times a receipt is asked when no answer came, and the first wait between. */
 export { SPOIL_TRIES };
@@ -16,6 +17,19 @@ let home = null;
 /** @type {Map<string, { roll?: (() => any[]) | null, asking?: Promise<any> }>} a receipt's answer, by its text */
 const answers = new Map();
 const ANSWERS_KEPT = 64;
+/** The key a floor's leftovers go by (net/lostLaw.js lostKillOf), for the pools whose floors leave pieces. */
+const FLOOR_OF = Object.freeze({ gate: (/** @type {number} */ d) => d, sd: (/** @type {number} */ d) => `sd:${d}` });
+/** @type {Map<string, { p: string, r: string }>} a floor's receipt, by the floor's key */
+const floors = new Map();
+/** The day a receipt's claims name, read off the page's own receipt with no key: it only says which floor is whose. */
+function dayOf(/** @type {string} */ receipt) {
+  try {
+    const d = JSON.parse(globalThis.atob(String(receipt.split('.')[1]).replace(/-/g, '+').replace(/_/g, '/')))?.d;
+    return Number.isSafeInteger(d) ? d : null;
+  } catch {
+    return null;
+  }
+}
 
 const waitMs = (/** @type {number} */ ms) => new Promise((done) => {
   const t = /** @type {any} */ (setTimeout(done, ms));
@@ -44,6 +58,9 @@ export const spoilsServed = () => !!home;
 export function servedSpoils(pool, receipt, local, page = {}) {
   const h = home;
   if (!h || !SPOIL_POOLS.includes(pool) || typeof receipt !== 'string' || !receipt) return Promise.resolve(local);
+  const d = Object.hasOwn(FLOOR_OF, pool) ? dayOf(receipt) : null;
+  if (d != null) floors.set(String(/** @type {any} */ (FLOOR_OF)[pool](d)), { p: pool, r: receipt });
+  if (floors.size > ANSWERS_KEPT) floors.delete(floors.keys().next().value ?? '');
   const had = answers.get(receipt);
   if (had?.asking) return had.asking;
   if (had && had.roll !== undefined) return Promise.resolve(had.roll);
@@ -109,6 +126,31 @@ export async function servedGrant(pool, name, receipt, o, held = false) {
   const roll = mine ? await servedSpoils(name, receipt, local, { hd: held ? 1 : 0 }) : local;
   if (!roll) return false;
   return pool.grant(roll === POOL_OWN ? o : { ...o, roll });
+}
+
+/** The home's refusals of a floor's send that no later send changes: its pieces go to the pack. */
+const LOST_REFUSED = ['sign', 'acct', 'day', 'source', 'shape'];
+
+/**
+ * A floor's leftovers sent through the home, which mails only pieces the server rolled for the floor's receipt
+ * (server/src/homeLost.js): `ok`, `refused` (never to be taken: the pieces go to the pack), `later`, or null where
+ * no home holds the floor's receipt or its rules, and the page sends them itself (net/lostSpoils.js).
+ * @param {unknown} day @param {any[]} pieces @returns {Promise<'ok' | 'refused' | 'later' | null>}
+ */
+export async function lostServed(day, pieces) {
+  const h = home;
+  const f = floors.get(String(day));
+  if (!h || !f || typeof h.session.leftovers !== 'function') return null;
+  /** @type {any} */
+  let r = null;
+  try {
+    r = await h.session.leftovers({ p: f.p, r: f.r, day, pieces });
+  } catch {
+    r = null;
+  }
+  if (r?.ok === true) return 'ok';
+  if (r?.why === 'off') return null;
+  return LOST_REFUSED.includes(r?.why) || LOST_FINAL.includes(r?.why) ? 'refused' : 'later';
 }
 
 /** The source a spoil's gold is claimed by: the receipt's slot it was rolled in, where the home rolled it.

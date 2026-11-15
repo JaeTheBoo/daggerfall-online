@@ -76,6 +76,8 @@ with no numbers.
 **The server's post** (`server-account/src/post.js`, `/v1/post/*`). A mailbox beside the hourglass: letters from the
 team and gifts, written by the operator's workflow (`tools/sendServerPost.mjs`). The **Lost and Found**
 (`server-account/src/lostSpoils.js`, `/v1/post/lost`) holds what a boss's floor still held when the player left.
+With `LOST_SPOILS=home` the page's own send is refused (`lost-home`), and only the character's home sends a
+floor's pieces, by the vault (`/v1/vault/lost`, Server-Character.md, Spoils). The default, `page`, takes both.
 Player letters are `06-Systems/Community-Arc.md`; private reports `06-Systems/Private-Reports.md`.
 
 **Operator tools.** A developer can issue a new recovery code (`tools/reissueRecoveryCode.mjs`), grant a customs pass

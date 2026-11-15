@@ -34,6 +34,8 @@ const VERIFIERS = Object.freeze({
   sd: verifySdReceipt,
   star: verifyStarReceipt,
 });
+/** The same, for the Lost and Found's door (homeLost.js). */
+export const SPOIL_VERIFIERS = VERIFIERS;
 
 const record = (/** @type {unknown} */ v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const saidHello = (/** @type {any} */ ws) => Boolean(ws?.deserializeAttachment?.()?.hello);

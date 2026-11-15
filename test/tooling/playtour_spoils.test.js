@@ -25,7 +25,11 @@ import { dragonSpoilsList } from '../../src/systems/dragon/dragonSpoils.js';
 import { serpentSpoilsList } from '../../src/systems/serpent/serpentSpoils.js';
 import { sdSpoilsList } from '../../src/systems/superDungeon/sdSpoils.js';
 import { starSpoilsList } from '../../src/systems/starfall/starSpoils.js';
-import { setSpoilHome, servedGrant, spoilGold, spoilsNow } from '../../src/systems/spoilHome.js';
+import { setSpoilHome, servedGrant, servedSpoils, spoilGold, spoilsNow } from '../../src/systems/spoilHome.js';
+import { lostSpoilsMail } from '../../src/net/lostSpoils.js';
+import worker from '../../server-account/src/index.js';
+import { WEAPONS } from '../../src/characters/weapons.js';
+import { createWeapon } from '../../src/combat/enemyEquipment.js';
 import { setPackHome, packRead } from '../../src/systems/packWatch.js';
 import { setGainHome } from '../../src/systems/gainGate.js';
 import { addGoldPieces, addItem } from '../../src/systems/inventory.js';
@@ -107,6 +111,10 @@ async function stand(claims = 'on', save = {}) {
     spoil: async (/** @type {any} */ word) => {
       const f = await ask({ t: 'spoil', ...word }, 'spoiled');
       return f?.ok ? { ok: true, s: f.s, ls: f.ls } : { ok: false, why: f?.why ?? 'timeout' };
+    },
+    leftovers: async (/** @type {any} */ word) => {
+      const f = await ask({ t: 'lost', ...word }, 'losted');
+      return f?.ok ? { ok: true, sent: f.sent, kept: f.kept } : { ok: false, why: f?.why ?? 'timeout' };
     },
   };
   setPackHome(session, entity, { later: () => {} });
@@ -587,4 +595,96 @@ test("a Tribute played under claims on: the game server says what a worn Tribute
   assert.deepEqual((await L.session.gain([{ i: id(70), k: 'deed', c: 60 }])).rs.map((/** @type {any} */ x) => x.c), [60]);
   assert.equal(L.purse(), was + 60);
   assert.equal(L.H.home.held.flags?.['log-deed-left'], 1);
+});
+
+/**
+ * The Lost and Found as the PTR runs it (LOST_SPOILS=home): the page's mailbox door (net/lostSpoils.js) over a box
+ * that takes post, and the post's rows for the account. `day` and `slot` are the floors whose kills the service has.
+ */
+function lostStage(/** @type {any} */ P) {
+  P.H.S.env.LOST_SPOILS = 'home';
+  const raw = P.H.S.env.DB._raw;
+  const io = { fetch: (/** @type {any} */ url, /** @type {any} */ init) => worker.fetch(new Request(url, init), P.H.S.env), base: 'https://accounts.invalid', secret: P.H.a.secret };
+  const mail = lostSpoilsMail({ box: () => ({ state: 'ready', ioOf: () => io }) });
+  const killed = (/** @type {number} */ day) => raw.prepare('INSERT OR IGNORE INTO gate_kills (day, account, boss, earned, at) VALUES (?, ?, ?, ?, ?)').run(day, P.player, 'tithe', 'dealt', nowS());
+  const post = () => raw.prepare('SELECT item FROM server_post WHERE to_id = ?').all(P.player).map((/** @type {any} */ r) => JSON.parse(r.item));
+  return { mail, killed, post };
+}
+/** A roll's items as a floor leaves them: each its place in the roll. */
+const leftOf = (/** @type {any[]} */ ls) => ls.map((p, i) => ({ i, p })).filter((x) => x.p.kind === 'item').map((x) => ({ i: x.i, item: x.p.item }));
+
+test("the Lost and Found played under claims on: a floor's leftovers reach the post through the home, the server's own pieces, once, and none of them reaches the pack as well (mutants: the home's send is not heard; the pieces are not spent from the roll; a repeat is refused)", async (t) => {
+  t.after(after);
+  const P = await stand('on');
+  const L = lostStage(P);
+  L.killed(41);
+  const r = await MINT.gate(P.player);
+  // the court's burst asks the home for its roll; what is left on the floor as the player goes is mailed
+  const roll = await servedSpoils('gate', r, () => []);
+  assert.ok(roll);
+  const left = leftOf(roll());
+  assert.ok(left.length >= 1, 'the roll has pieces');
+  assert.equal(await L.mail.send({ day: 41, pieces: left }), 'ok');
+  assert.deepEqual(L.post().map(printOf).sort(), left.map((x) => printOf(x.item)).sort(), 'the post holds the server\'s pieces');
+  // spent from the roll: the same pieces are never taken into the pack as well
+  const one = left.find((x) => !x.item.stackable) ?? left[0];
+  assert.equal((await P.session.pack({ as: [{ i: id(90), k: 'find', it: one.item }] })).rs[0].no, 'source');
+  // the same send again, as when its answer was lost: a yes, and nothing new in the post
+  assert.equal(await L.mail.send({ day: 41, pieces: left }), 'ok');
+  assert.equal(L.post().length, left.length);
+  // an Hour's floor by its own key, `sd:<slot>`
+  P.H.S.env.DB._raw.prepare('INSERT INTO sd_kills (slot, account, boss, earned, lv, nonce, at) VALUES (?, ?, ?, ?, ?, ?, ?)').run(7, P.player, 'remnant', 'dealt', 30, 'n7', nowS());
+  const hour = leftOf((await servedSpoils('sd', await MINT.sd(P.player), () => []))());
+  assert.ok(hour.length >= 1, "the Hour's roll has pieces");
+  assert.equal(await L.mail.send({ day: 'sd:7', pieces: hour }), 'ok');
+  assert.equal(L.post().length, left.length + hour.length);
+  assert.ok(!Object.keys(P.H.home.held.flags ?? {}).some((k) => k.startsWith('lost-')), JSON.stringify(P.H.home.held.flags));
+});
+
+test("the Lost and Found played under claims on: a cheating page is refused a piece the server never rolled, another fight's floor, another account's receipt, a forged one and its own send to the post (mutants: the source, the day, the account and the signature are not read; the post takes the page's own send)", async (t) => {
+  t.after(after);
+  const P = await stand('on');
+  const L = lostStage(P);
+  L.killed(41);
+  L.killed(42);
+  const r = await MINT.gate(P.player);
+  const served = leftOf((await servedSpoils('gate', r, () => []))());
+  const prints = new Set(served.map((x) => printOf(x.item)));
+  // a Daedric longsword the floor never rolled, and a piece of the page's own roll: refused, and back to the pack
+  const blade = createWeapon(WEAPONS.Longsword, 9, () => 0.5);
+  const own = gateSpoilsList(0x0badf00d, 30, { x: 'dealt' }).find((p) => p.kind === 'item' && !p.item.stackable && !prints.has(printOf(p.item))).item;
+  assert.equal(await L.mail.send({ day: 41, pieces: [{ i: 0, item: blade }] }), 'refused');
+  assert.equal(await L.mail.send({ day: 41, pieces: [served[0], { i: served.at(-1).i + 1, item: own }] }), 'refused');
+  assert.equal(P.H.home.held.flags?.['lost-source'], 2, 'both refused by the home, for their source');
+  // the server's pieces sent as another fight's floor: no receipt of the page's is that floor's
+  assert.equal(await L.mail.send({ day: 42, pieces: served }), 'refused');
+  assert.equal((await P.session.leftovers({ p: 'gate', r, day: 42, pieces: served })).why, 'day');
+  // another account's receipt, a receipt signed by another key, one with its seed changed
+  assert.equal((await P.session.leftovers({ p: 'gate', r: await MINT.gate('someone-else-entirely'), day: 41, pieces: served })).why, 'acct');
+  assert.equal((await P.session.leftovers({ p: 'gate', r: await MINT.gate(P.player, { key: stranger.privateKey }), day: 41, pieces: served })).why, 'sign');
+  const [v, body, sig] = r.split('.');
+  const seeded = Buffer.from(JSON.stringify({ ...JSON.parse(Buffer.from(body, 'base64url').toString()), c: 7 })).toString('base64url');
+  assert.equal((await P.session.leftovers({ p: 'gate', r: `${v}.${seeded}.${sig}`, day: 41, pieces: served })).why, 'sign');
+  // the page's own send to the post, the longsword as left on the floor: refused
+  const direct = await P.H.S.call('/v1/post/lost', { day: 41, pieces: [{ i: 0, item: blade }] }, P.H.a.secret);
+  assert.equal(direct.body?.error, 'lost-home', JSON.stringify(direct.body));
+  assert.equal(L.post().length, 0, 'nothing reached the post');
+  for (const why of ['source', 'day', 'acct', 'sign']) assert.ok(P.H.home.held.flags?.[`lost-${why}`] >= 1, why);
+  // and the honest send of the same floor still goes
+  assert.equal(await L.mail.send({ day: 41, pieces: served }), 'ok');
+  assert.equal(L.post().length, served.length);
+});
+
+test("the Lost and Found under claims log: a refusal is counted and the page's own send goes to the post as before (mutant: log refuses)", async (t) => {
+  t.after(after);
+  const P = await stand('log');
+  const L = lostStage(P);
+  P.H.S.env.LOST_SPOILS = 'page';
+  L.killed(41);
+  const r = await MINT.gate(P.player);
+  const served = leftOf((await servedSpoils('gate', r, () => []))());
+  assert.equal((await P.session.leftovers({ p: 'gate', r, day: 41, pieces: [{ i: 0, item: createWeapon(WEAPONS.Longsword, 9, () => 0.5) }] })).why, 'off');
+  assert.equal(P.H.home.held.flags?.['log-lost-source'], 1);
+  assert.equal(await L.mail.send({ day: 41, pieces: served }), 'ok');
+  assert.equal(L.post().length, served.length);
 });

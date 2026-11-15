@@ -91,6 +91,8 @@ export async function openRealm({ arena2, settings = PTR }) {
         realm.env = H.env;
         Object.assign(H.env, { OWN_MODE: settings.ownMode, MOVES: settings.moves, EVENT_KILLS: settings.eventKills, GS_JUDGE_KEY: 'k'.repeat(40) });
         Object.assign(H.S.env, { OWN_MODE: settings.ownMode, EVENT_KILLS: settings.eventKills });
+        // the Lost and Found takes a floor's leftovers only from the home (server-account/src/lostSpoils.js lostByHome)
+        H.S.env.LOST_SPOILS = 'home';
         H.env.JUDGE = {
           fetch: async (/** @type {Request} */ req) => {
             if (req.url.endsWith(STOCK_PATH)) {

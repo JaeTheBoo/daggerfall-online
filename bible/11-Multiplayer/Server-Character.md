@@ -1533,6 +1533,14 @@ board's own law what the named id is worth and which kills earn it (`game-server
 them and books the roll by the notice slot or the mark's week (`server/src/homeEarned.js`, Bounty-Boards.md). No
 kill yet answers `wait`, and the page asks again; its last try is refused `earned`.
 
+**A floor's leftovers.** What a gate's court or an Hour's floor still holds as the player leaves goes to the Lost
+and Found through the home (`lost` frame, `server/src/homeLost.js`). The page sends the floor's receipt with the
+pieces. The home checks the receipt (`sign`, `acct`), that the floor is the receipt's own (`day`), and that each
+piece is an open slot of its roll (`source`). It sends them by the vault and spends them from the book, so none
+also comes to the pack. A repeat of a send that landed is answered from the post alone. Under `log` a refusal is
+counted as `log-lost-` and its name and answers `off`, and the page sends its own. A Redoubt's floor and a floor
+kept from an earlier sitting are not the home's: with `LOST_SPOILS=home` their pieces go to the pack.
+
 **Refusals.** A forged, expired or unsigned receipt is `sign`. Another account's is `acct`, and one spent is
 `spent`. Under `on` the page then shows nothing, never its own roll. Under `log` the home counts the refusal as
 `log-spoil-` and its name, and answers `off`. A home with no receipt key or no judge answers `off`, and the page
@@ -1548,6 +1556,8 @@ legend's purse on the Eltheric Ocean are the page's roll, so under `on` their pi
 | `spoils: <id> <mode> <pool> rolled at level N: N things` | The home booked a receipt's roll. |
 | `spoils: <id> <mode> <pool> receipt refused: <why>` | A forgery, a lapsed receipt or another account's. |
 | `spoils: <id> <mode> <pool> <reward> refused: <why>` | A bounty or a mark no kill earned, spent, or out of its law. |
+| `spoils: <id> <mode> <pool> lost: N pieces to the post, N new` | The home sent a floor's leftovers. |
+| `spoils: <id> <mode> <pool> lost refused: <why>` | A floor's send with a piece the roll does not hold, or not its receipt's. |
 
 ## The modes
 
