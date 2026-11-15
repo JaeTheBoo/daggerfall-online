@@ -14,6 +14,7 @@ import { holdAllSkills } from '../../src/net/realm/saveOwners.js';
 import { holdGroups } from '../../src/net/realm/heldGroups.js';
 import { countGold } from '../../src/net/realm/homeChange.js';
 import { characterSave } from './playStage.mjs';
+import { setChapterSheet, chapterSheetWire } from '../../src/systems/chapterAct.js';
 
 /** The settings a PTR with every switch on runs: the home's, the relay's and the account service's. */
 export const PTR = Object.freeze({ claims: 'on', ownMode: 'skills:server,fleet:server,guilds:server', moves: 'on', eventKills: 'server' });
@@ -63,6 +64,8 @@ const NAMES = 'Ada Bryn Cael Dara Eryk Fenn Gale Hale Isla Jory Kell Lira Mael N
 export async function openRealm({ arena2, settings = PTR }) {
   listen();
   const judgeCtx = await judgeSetup({ arena2 });
+  // the judge's thread holds the sheet the game server pulled: the Chapters shut, every hall at its classic price
+  setChapterSheet(chapterSheetWire({ error: 'chapters-closed' }, 1));
   const stock = createStock({ run: async (bytes) => stockRolledBody(JSON.parse(Buffer.from(bytes).toString('utf8'))) });
   /** @type {any} the first home: every later one stands beside it */
   let first = null;
@@ -112,6 +115,7 @@ export async function openRealm({ arena2, settings = PTR }) {
     release() {
       holdAllSkills(false);
       holdGroups([]);
+      setChapterSheet(null);
     },
   };
   return /** @type {any} */ (realm);
