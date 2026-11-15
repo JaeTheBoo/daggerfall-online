@@ -112,7 +112,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
@@ -396,6 +395,7 @@
   ],
   "cb53813e096b": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "sheath_crossbow_elven",
    "slung_shield_round_adamantium",
@@ -505,7 +505,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -707,6 +706,7 @@
   ],
   "8475f7f25435": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "strapless_dress",
    "under_adamantium"
@@ -715,6 +715,7 @@
  "attack_sword": {
   "e61effc2884e": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "mace_silver",
    "sheath_crossbow_elven",
@@ -832,7 +833,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -1239,7 +1239,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -1506,6 +1505,7 @@
   ],
   "a5001c3ffbd0": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "mace_silver",
    "shield_tower_mithril",
@@ -1516,6 +1516,7 @@
  "bow": {
   "4b0e95192224": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "sheath_crossbow_elven",
    "slung_shield_round_adamantium",
@@ -1650,7 +1651,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -1905,6 +1905,7 @@
  "braceready": {
   "45b69af8335c": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "strapless_dress",
    "under_adamantium"
@@ -2010,7 +2011,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -2233,6 +2233,7 @@
  "bracerun": {
   "57a236e1cfc3": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron_round",
@@ -2341,7 +2342,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -2683,6 +2683,7 @@
  "braceshot": {
   "09ac727a4bf1": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "strapless_dress",
    "under_adamantium"
@@ -2788,7 +2789,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -3110,7 +3110,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -3331,6 +3330,7 @@
   ],
   "885aa121e547": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "strapless_dress",
    "under_adamantium"
@@ -3339,6 +3339,7 @@
  "breathe": {
   "4ca54fa9870f": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "mace_silver",
    "strapless_dress",
@@ -3466,7 +3467,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
@@ -3877,7 +3877,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -4069,6 +4068,7 @@
   ],
   "8489418765b8": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "strapless_dress",
    "under_adamantium"
@@ -4118,6 +4118,7 @@
  "cast": {
   "29446f8315d4": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron_round",
@@ -4226,7 +4227,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -4727,7 +4727,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
@@ -5011,6 +5010,7 @@
   ],
   "c12ecafe74cc": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "mace_silver",
    "strapless_dress",
@@ -5119,7 +5119,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -5454,6 +5453,7 @@
   ],
   "d11249bc916c": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron_round",
@@ -5598,7 +5598,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
@@ -6020,6 +6019,7 @@
   ],
   "5088905a12a6": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "mace_silver",
    "sheath_crossbow_elven",
@@ -6032,6 +6032,7 @@
  "crouch_walk": {
   "904ebb38b668": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "mace_silver",
    "sheath_crossbow_elven",
@@ -6172,7 +6173,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
@@ -6782,7 +6782,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
@@ -7229,6 +7228,7 @@
   ],
   "cf86871f0b4a": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "mace_silver",
    "sheath_crossbow_elven",
@@ -7283,6 +7283,7 @@
  "fallen": {
   "9ef7a7f312f0": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "mace_silver",
    "sheath_crossbow_elven",
@@ -7440,7 +7441,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
@@ -8038,7 +8038,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -8306,6 +8305,7 @@
   ],
   "af84c8638649": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "mace_silver",
    "shield_tower_mithril",
@@ -8316,6 +8316,7 @@
  "gunready": {
   "21f1433630e6": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "strapless_dress",
    "under_adamantium"
@@ -8421,7 +8422,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -8616,6 +8616,7 @@
  "gunreload": {
   "20c6b6b4d6f8": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "strapless_dress",
    "under_adamantium"
@@ -8721,7 +8722,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -9015,7 +9015,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -9327,6 +9326,7 @@
   ],
   "f60ba0107871": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron_round",
@@ -9437,7 +9437,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -9630,6 +9629,7 @@
   ],
   "72d1b26b5cd3": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "strapless_dress",
    "under_adamantium"
@@ -9737,7 +9737,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -9930,6 +9929,7 @@
   ],
   "582e054ad6dc": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "strapless_dress",
    "under_adamantium"
@@ -9938,6 +9938,7 @@
  "hang": {
   "0a596047685f": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron_round",
@@ -10046,7 +10047,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -10424,6 +10424,7 @@
  "horsegallop": {
   "312691a9d61e": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron_round",
@@ -10532,7 +10533,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -10961,7 +10961,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -11289,6 +11288,7 @@
   ],
   "203178d76e23": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron_round",
@@ -11399,7 +11399,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -11727,6 +11726,7 @@
   ],
   "ab1365579849": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron_round",
@@ -11738,6 +11738,7 @@
  "hurt": {
   "980b5b2ee452": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "mace_silver",
    "sheath_crossbow_elven",
@@ -11868,7 +11869,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
@@ -12264,6 +12264,7 @@
  "hurt_bow": {
   "2b3ab81cf6d4": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "sheath_crossbow_elven",
    "slung_shield_round_adamantium",
@@ -12397,7 +12398,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -12665,6 +12665,7 @@
  "hurt_staff": {
   "537db983e46c": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "strapless_dress",
    "under_adamantium"
@@ -12770,7 +12771,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -12974,6 +12974,7 @@
  "idle": {
   "87e1f6bba91c": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "mace_silver",
    "sheath_crossbow_elven",
@@ -13104,7 +13105,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
@@ -13620,7 +13620,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -13886,6 +13885,7 @@
   ],
   "ce2e2d8384a1": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "sheath_crossbow_elven",
    "slung_shield_round_adamantium",
@@ -13995,7 +13995,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -14197,6 +14196,7 @@
   ],
   "8579bc792d24": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "strapless_dress",
    "under_adamantium"
@@ -14376,7 +14376,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
@@ -14798,6 +14797,7 @@
   ],
   "d5223caf139a": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "mace_silver",
    "sheath_crossbow_elven",
@@ -14993,7 +14993,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -15328,6 +15327,7 @@
   ],
   "69c8e4d03a68": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron_round",
@@ -15448,7 +15448,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -15716,6 +15715,7 @@
   ],
   "a6cc1b050d80": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "mace_silver",
    "shield_tower_mithril",
@@ -15726,6 +15726,7 @@
  "parry": {
   "2de141161334": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "mace_silver",
    "strapless_dress",
@@ -15853,7 +15854,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
@@ -16139,6 +16139,7 @@
  "parry_bow": {
   "b3c4e9347098": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "strapless_dress",
    "under_adamantium"
@@ -16270,7 +16271,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -16464,6 +16464,7 @@
  "pistolready": {
   "1d545656b352": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "sheath_crossbow_elven",
    "slung_shield_round_adamantium",
@@ -16571,7 +16572,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -16840,6 +16840,7 @@
  "pistolreload": {
   "6d0472c32d03": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "sheath_crossbow_elven",
    "slung_shield_round_adamantium",
@@ -16947,7 +16948,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -17315,7 +17315,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -17653,6 +17652,7 @@
   ],
   "c20c7171abef": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron_round",
@@ -17763,7 +17763,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -18030,6 +18029,7 @@
   ],
   "76f53b9b1836": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "sheath_crossbow_elven",
    "slung_shield_round_adamantium",
@@ -18040,6 +18040,7 @@
  "pistolwalk": {
   "35fb4c6f8696": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "sheath_crossbow_elven",
    "slung_shield_round_adamantium",
@@ -18147,7 +18148,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -18416,6 +18416,7 @@
  "play_flute": {
   "038105065a7c": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "strapless_dress",
    "under_adamantium"
@@ -18521,7 +18522,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "flute",
@@ -18814,7 +18814,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -19006,6 +19005,7 @@
   ],
   "be984b07b23c": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "strapless_dress",
    "under_adamantium"
@@ -19113,7 +19113,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -19305,6 +19304,7 @@
   ],
   "ef27fd77abbb": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "strapless_dress",
    "under_adamantium"
@@ -19412,7 +19412,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -19604,6 +19603,7 @@
   ],
   "d6e9bcf6edb6": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "strapless_dress",
    "under_adamantium"
@@ -19782,7 +19782,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
@@ -20247,6 +20246,7 @@
   ],
   "4bc9bdd78e84": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "mace_silver",
    "sheath_crossbow_elven",
@@ -20263,6 +20263,7 @@
  "shimmy": {
   "7b84cc294ea3": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron_round",
@@ -20371,7 +20372,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -20714,6 +20714,7 @@
  "slash": {
   "0cbd10c22e0a": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "mace_silver",
    "shield_tower_mithril",
@@ -20831,7 +20832,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -21263,7 +21263,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
@@ -21667,6 +21666,7 @@
   ],
   "c318dd7d1e8c": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "mace_silver",
    "sheath_crossbow_elven",
@@ -21720,6 +21720,7 @@
  "swing2h": {
   "89df409f8c6f": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "mace_silver",
    "strapless_dress",
@@ -21847,7 +21848,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
@@ -22133,6 +22133,7 @@
  "thrust": {
   "88277e6e9dec": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "mace_silver",
    "sheath_crossbow_elven",
@@ -22261,7 +22262,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
@@ -22552,6 +22552,7 @@
  "twinguard": {
   "6af05c73da28": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "mace_silver",
    "strapless_dress",
@@ -22678,7 +22679,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -22951,6 +22951,7 @@
  "twinmarch": {
   "45ef831691d3": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "mace_silver",
    "strapless_dress",
@@ -23077,7 +23078,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -23350,6 +23350,7 @@
  "twinslash": {
   "2b811a952727": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "mace_silver",
    "strapless_dress",
@@ -23476,7 +23477,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -23749,6 +23749,7 @@
  "vault": {
   "29441398ea80": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron_round",
@@ -23857,7 +23858,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -24194,6 +24194,7 @@
  "walk": {
   "609d37c2adb9": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "mace_silver",
    "sheath_crossbow_elven",
@@ -24324,7 +24325,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
@@ -24715,6 +24715,7 @@
  "walk_bow": {
   "a3f4fbd6d31d": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "sheath_crossbow_elven",
    "slung_shield_round_adamantium",
@@ -24848,7 +24849,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -25116,6 +25116,7 @@
  "walk_staff": {
   "3fd93f1d2e62": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "strapless_dress",
    "under_adamantium"
@@ -25221,7 +25222,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -25425,6 +25425,7 @@
  "warcry": {
   "0ab63d1e110b": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "mace_silver",
    "strapless_dress",
@@ -25552,7 +25553,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
@@ -25963,7 +25963,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
@@ -26155,6 +26154,7 @@
   ],
   "b763902ca1ec": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "strapless_dress",
    "under_adamantium"
@@ -26163,6 +26163,7 @@
  "xbowrun": {
   "6a030c12be43": [
    "casual_dress_plated",
+   "face_steel",
    "gauntlets_iron",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron_round",
@@ -26277,7 +26278,6 @@
    "face_mithril",
    "face_orcish",
    "face_silver",
-   "face_steel",
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
