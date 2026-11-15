@@ -5112,7 +5112,8 @@
  },
  "climb": {
   "7853f773f540": [
-   "hair_tails"
+   "hair_tails",
+   "mage_robes_drape"
   ],
   "7f7faf5aac49": [
    "anticlere_surcoat",
@@ -5325,7 +5326,6 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
@@ -5837,7 +5837,6 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
@@ -6131,7 +6130,8 @@
    "wrap_plated"
   ],
   "9c9cd1cb3fa1": [
-   "hair_tails"
+   "hair_tails",
+   "mage_robes_drape"
   ]
  },
  "crouch_walk": {
@@ -6407,7 +6407,6 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
@@ -6701,7 +6700,8 @@
    "wrap_plated"
   ],
   "fcdcfc6301cf": [
-   "hair_tails"
+   "hair_tails",
+   "mage_robes_drape"
   ]
  },
  "dance": {
