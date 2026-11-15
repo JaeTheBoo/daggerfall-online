@@ -1677,8 +1677,22 @@ and Found through the home (`lost` frame, `server/src/homeLost.js`). The page se
 pieces. The home checks the receipt (`sign`, `acct`), that the floor is the receipt's own (`day`), and that each
 piece is an open slot of its roll (`source`). It sends them by the vault and spends them from the book, so none
 also comes to the pack. A repeat of a send that landed is answered from the post alone. Under `log` a refusal is
-counted as `log-lost-` and its name and answers `off`, and the page sends its own. A Redoubt's floor and a floor
-kept from an earlier sitting are not the home's: with `LOST_SPOILS=home` their pieces go to the pack.
+counted as `log-lost-` and its name and answers `off`, and the page sends its own. A Redoubt's floor goes by its key
+`eg:<breach>:<number>`, which must be the receipt's own. A floor kept from an earlier sitting is not the home's: with
+`LOST_SPOILS=home` its pieces go to the pack.
+
+**An Elite Breach.** A Redoubt's spoils (`eg`, a `w` receipt) and an end's Reliquaries (an `x` receipt) roll on what
+the account service's claim decided, not on the receipt alone. The home reads the claim's rows by the vault
+(`/v1/vault/eg`, `server-account/src/egServed.js`, read by `server/src/homeEgSpoils.js`): the seed the claim drew,
+the passes the Panoply's pity forced, whether the week had paid that Redoubt already (then its gold alone), the
+embers it paid, and an end's circles opened in the account's name. A receipt no claim recorded, and a Rehearsal's,
+is refused `terms`. A guest's Redoubt is its gold alone on the receipt's own seed.
+
+**A Tithe-Imp's tithe.** The relay gives each `tithe` word its own signed receipt as it says it (`tithe`, a `u1`
+receipt, `src/net/gate/titheReceipt.js`, minted by `server/src/gateTithe.js`): the gate's day, the account, the
+relay's seed and the level the fight admitted. The court hands it to the home, and the game server rolls the gold
+and the gem (`titheList`) at the level the home holds. A kill's receipt is never read as a tithe's, nor a tithe's as
+a kill's.
 
 **Refusals.** A forged, expired or unsigned receipt is `sign`. Another account's is `acct`, and one spent is
 `spent`. Under `on` the page then shows nothing, never its own roll. Under `log` the home counts the refusal as
@@ -1688,8 +1702,8 @@ seconds to a minute.
 
 **What is not the home's yet.** One receipt is spent once a character, not once an account. A town's thanks count
 the town held as the page says (`hd`). Spoils kept for another character than the one standing are the page's roll.
-The sky ketch's share is served where its device kept the receipt. An elite gate's spoils, a Tithe-Imp's tithe and a
-legend's purse on the Eltheric Ocean are the page's roll, so under `on` their pieces and gold are paid nothing.
+The sky ketch's share is served where its device kept the receipt. A legend's purse on the
+Eltheric Ocean is the page's word, so under `on` its gold is paid nothing.
 
 | Line | When |
 | --- | --- |

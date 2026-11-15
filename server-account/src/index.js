@@ -404,6 +404,7 @@ import { vaultDoor, homeDoorOf } from './vault.js';   // the vault: the relay's 
 import { VAULT_PATHS, VAULT_BODY_MAX, VAULT_LOST_PATH } from '../../src/net/realm/vaultWire.js';
 import { VAULT_FALL_PATH } from './fallSnap.js';   // and file a fall's snapshot
 import { VAULT_ENCHANT_PATH } from '../../src/net/realm/vaultWire.js';   // and price an enchant's guild share
+import { VAULT_EG_PATH } from '../../src/net/realm/vaultWire.js';   // and read an Elite Breach claim's rows
 import { SHOP_OPEN_ROUTES, SHOP_WEBHOOK_PATH, SHOP_HOOK_MAX_BYTES, shopDoor, shopCardOf, closeStale } from './shop.js';   // SHOP: the shop's doors, and its card on the account read
 import { aurumCardOf, buyWare, AURUM_STATUS, aurumOpenFor } from './aurum.js';   // AURUM: the balance, the day's deals and a ware bought
 import { claimCache, AURUM_CACHE_STATUS } from './aurumCache.js';   // AURUM-CACHES: a cache claimed
@@ -1104,6 +1105,11 @@ const service = {
       // is asked before a byte of the body is read.
       // and a floor's leftovers a home proved, by the same key (lostSpoils.js vaultLost)
       if (path === VAULT_LOST_PATH) {
+        const r = await vaultDoor({ ...ctx, bucket: env.SAVES }, env, path, request, () => readCapped(request, VAULT_BODY_MAX));
+        return json(r.body, r.status, origin);
+      }
+      // and an Elite Breach claim's rows, which a home rolls its spoils by (egServed.js vaultEg)
+      if (path === VAULT_EG_PATH) {
         const r = await vaultDoor({ ...ctx, bucket: env.SAVES }, env, path, request, () => readCapped(request, VAULT_BODY_MAX));
         return json(r.body, r.status, origin);
       }

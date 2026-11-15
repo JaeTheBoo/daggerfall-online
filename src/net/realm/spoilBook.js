@@ -54,6 +54,7 @@ export function spoilTermsOf(pool, c, page = {}) {
   if (pool === 'dragon' || pool === 'serpent') return { seed, cap, terms: { x: c.x } };
   if (pool === 'star') return Array.isArray(c.sf) ? { seed, cap, terms: { n: c.sf[0], k: c.sf[1] } } : null;
   if (pool === 'ketch' || pool === 'sd') return { seed, cap, terms: {} };
+  if (pool === 'tithe') return Number.isSafeInteger(c.td) ? { seed, cap, terms: {} } : null;
   return null;
 }
 

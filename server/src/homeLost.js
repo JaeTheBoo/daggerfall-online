@@ -10,20 +10,29 @@ import { spoilIdOf, spoilPieceAsked, SPOIL_RECEIPT_MAX } from '../../src/net/rea
 import { VAULT_LOST_PATH } from '../../src/net/realm/vaultWire.js';
 import { relayVerifyKey, spoilBookHeld, spoilBookSet, SPOIL_VERIFIERS } from './homeSpoils.js';
 import { vaultAsk } from './characterHome.js';
+import { egSpoilsOf } from '../../src/systems/eliteGates/egSpoils.js';
 
 /** The pools whose floors leave pieces to the Lost and Found, and the most pieces one send carries (lostLaw.js). */
-export const LOST_POOLS = Object.freeze(['gate', 'sd']);
+export const LOST_POOLS = Object.freeze(['gate', 'sd', 'eg']);
 const LOST_PIECES_MOST = 32;
 
 const saidHello = (/** @type {any} */ ws) => Boolean(ws?.deserializeAttachment?.()?.hello);
 const record = (/** @type {unknown} */ v) => !!v && typeof v === 'object' && !Array.isArray(v);
 
-/** The receipt's day a floor's key names (lostLaw.js lostKillOf): a gate's day, an Hour's `sd:<slot>`; or null. */
+/** The receipt's day a floor's key names (lostLaw.js lostKillOf): a gate's day, an Hour's `sd:<slot>`, a Redoubt's
+ *  `eg:<breach>:<w>` as its breach and number; or null. */
 export function lostDayOf(/** @type {string} */ pool, /** @type {unknown} */ day) {
+  if (pool === 'eg') return egSpoilsOf(day);
   if (pool === 'gate') return Number.isSafeInteger(day) && /** @type {number} */ (day) >= 1 ? /** @type {number} */ (day) : null;
   const m = pool === 'sd' && typeof day === 'string' ? /^sd:(\d{1,9})$/.exec(day) : null;
   return m && Number(m[1]) >= 1 ? Number(m[1]) : null;
 }
+
+/** Whether floor key `day` is Redoubt receipt `c`'s own: its breach and its number. @param {any} c @param {unknown} day */
+const egFloorOf = (c, day) => {
+  const f = egSpoilsOf(day);
+  return !!f && c?.q === 'w' && c.b === f.b && c.w === f.w;
+};
 
 /** Whether `m` asks a send: its pool, receipt, the floor's key and its pieces, each a place and an item. @param {any} m */
 export const lostFrameOk = (m) =>
@@ -78,7 +87,8 @@ export function lostAsked(home, ws, m, mode) {
     };
     if (!v.ok) return refused('sign');
     if (v.claims.s !== h.player) return refused('acct');
-    if (v.claims.d !== lostDayOf(m.p, m.day)) return refused('day');
+    if (m.p !== 'eg' && v.claims.d !== lostDayOf(m.p, m.day)) return refused('day');
+    if (m.p === 'eg' && !egFloorOf(v.claims, m.day)) return refused('day');
     const id = spoilIdOf(m.p, m.r);
     const open = spent(spoilBookHeld(h), id, m.pieces);
     // pieces no longer open may be a send that landed with its answer lost: the post's yes for those alone

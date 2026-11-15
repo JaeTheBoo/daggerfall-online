@@ -115,7 +115,8 @@ for new depth. The Battlemage's Panoply - nine Aetheric pieces (`EG_PANOPLY_KEYS
 (`src/systems/eliteGates/egLordArms.js`), a tavern card and three feats. Titles and auras by depth
 (`server-account/src/egHonours.js`): Spirewalker, Beacon-Lighter, Kynbane (with its aura), Battlemage, Wellhead-Walker
 (with its aura), The Unfallen, The Lone Beacon, each band's Master, Spire Champion, and First of the Spire with its
-aura. No Gilded piece.
+aura. No Gilded piece. Where a character home holds the character, the game server rolls a Redoubt's spoils and an
+end's Reliquaries from the claim the service recorded (Server-Character.md, "An Elite Breach").
 
 **The boards** (`/v1/eg/board`, the arena's eight-week season). The Descent - the deepest hall cleared in one unwagered
 breach begun at Hall 1, in three brackets (Alone, the Few, the Company); the Depths - the deepest hall from any start;

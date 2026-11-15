@@ -786,17 +786,21 @@ export function createGateCourt({
   }
 
   /** WB14e: A TITHE-IMP I STRUCK WAS CAUGHT (the relay's `tithe`, its seed - to me alone): its gold and its gem into my
-   *  pack once, its gold burst where it fell, and what it was said. */
+   *  pack once, its gold burst where it fell, and what it was said. Under a home that holds the spoils, the tithe is
+   *  the game server's roll on the relay's receipt (`r`), waited for frame by frame; a refused one gives nothing. */
   function titheFrame(s, t) {
     const T = s.tithe;
     if (!T || T.c === titheTaken || watching()) return;
+    const roll = spoilsNow('tithe', T.r ?? '', () => titheList(T.c, player()?.level ?? 1));
+    if (roll === undefined) return;
     titheTaken = T.c;
-    const list = titheList(T.c, player()?.level ?? 1);
+    const list = roll?.() ?? [];
+    if (!list.length) return;
     for (const piece of list) takeSpoil(piece);
     const g = s.lg?.gone?.find((x) => x.k === HOST.tithe && x.w === HOST_GONE.slain), f = feet();
     const at = g ? courtToDungeon(g.x, 1, g.z) : f;
     if (at && t - T.at <= FED_LATE_MS) addBurst(at, t, FX_KINDS.spoils, TITHE_GOLD);
-    say(COURT_TITHE_TEXT.mine(list[0].gold, list[1].item?.name ?? ''));
+    say(COURT_TITHE_TEXT.mine(list[0]?.gold ?? 0, list[1]?.item?.name ?? ''));
   }
   /** WB9e: THE BURSTS A LANDING THROWS (render/gate/gateFx.js fxBurstOf) - at his feet for his own (the slam, the nova,
    *  Dagon's), where it lands for a leap, a bound or a meteor, under each mark for Hellfire - from its moment on the
