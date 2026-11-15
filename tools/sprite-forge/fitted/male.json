@@ -26,7 +26,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -184,7 +183,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -337,7 +335,6 @@
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
-   "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
@@ -399,8 +396,11 @@
    "wrap_plated"
   ],
   "cb53813e096b": [
+   "boots_fighters",
    "brassiere",
-   "priest_robes_plated"
+   "helm_adamantium",
+   "priest_robes_plated",
+   "slung_shield_round_iron"
   ]
  },
  "attack_staff": {
@@ -419,7 +419,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -567,7 +566,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -708,13 +706,18 @@
    "wrap_plated"
   ],
   "8475f7f25435": [
+   "boots_fighters",
    "brassiere",
+   "helm_adamantium",
    "priest_robes_plated"
   ]
  },
  "attack_sword": {
   "e61effc2884e": [
+   "boots_fighters",
    "brassiere",
+   "dagger_adamantium",
+   "helm_adamantium",
    "priest_robes_plated"
   ],
   "fbd776ce262a": [
@@ -732,7 +735,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -785,7 +787,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
@@ -890,7 +891,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -1143,7 +1143,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -1196,7 +1195,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
@@ -1301,7 +1299,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -1428,7 +1425,6 @@
    "shield_kite_steel",
    "shield_round_adamantium",
    "shield_round_daedric",
-   "shield_round_dwarven",
    "shield_round_ebony",
    "shield_round_elven",
    "shield_round_iron",
@@ -1509,14 +1505,21 @@
    "wrap_plated"
   ],
   "a5001c3ffbd0": [
+   "boots_fighters",
    "brassiere",
-   "priest_robes_plated"
+   "dagger_adamantium",
+   "helm_adamantium",
+   "priest_robes_plated",
+   "shield_round_dwarven"
   ]
  },
  "bow": {
   "4b0e95192224": [
+   "boots_fighters",
    "brassiere",
-   "priest_robes_plated"
+   "helm_adamantium",
+   "priest_robes_plated",
+   "slung_shield_round_iron"
   ],
   "5ed550f99b77": [
    "anticlere_surcoat",
@@ -1533,7 +1536,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -1708,7 +1710,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -1850,7 +1851,6 @@
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
-   "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
@@ -1904,7 +1904,9 @@
  },
  "braceready": {
   "45b69af8335c": [
+   "boots_fighters",
    "brassiere",
+   "helm_adamantium",
    "priest_robes_plated"
   ],
   "f58e4a2583ed": [
@@ -1922,7 +1924,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -2070,7 +2071,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -2232,7 +2232,9 @@
  },
  "bracerun": {
   "57a236e1cfc3": [
+   "boots_fighters",
    "brassiere",
+   "helm_adamantium",
    "priest_robes_plated"
   ],
   "cdc212493a0a": [
@@ -2250,7 +2252,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -2398,7 +2399,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -2682,7 +2682,9 @@
  },
  "braceshot": {
   "09ac727a4bf1": [
+   "boots_fighters",
    "brassiere",
+   "helm_adamantium",
    "priest_robes_plated"
   ],
   "ef9403cf45c8": [
@@ -2700,7 +2702,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -2848,7 +2849,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -3024,7 +3024,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -3172,7 +3171,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -3332,13 +3330,17 @@
    "wrap_plated"
   ],
   "885aa121e547": [
+   "boots_fighters",
    "brassiere",
+   "helm_adamantium",
    "priest_robes_plated"
   ]
  },
  "breathe": {
   "4ca54fa9870f": [
+   "boots_fighters",
    "brassiere",
+   "helm_adamantium",
    "priest_robes_plated"
   ],
   "b3e62325d2dc": [
@@ -3367,7 +3369,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -3535,7 +3536,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -3765,7 +3765,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -3939,7 +3938,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -4070,7 +4068,9 @@
    "wrap_plated"
   ],
   "8489418765b8": [
+   "boots_fighters",
    "brassiere",
+   "helm_adamantium",
    "priest_robes_plated"
   ]
  },
@@ -4117,7 +4117,9 @@
  },
  "cast": {
   "29446f8315d4": [
+   "boots_fighters",
    "brassiere",
+   "helm_adamantium",
    "priest_robes_plated"
   ],
   "3a14bdcde2af": [
@@ -4135,7 +4137,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -4283,7 +4284,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -4631,7 +4631,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -4799,7 +4798,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -5013,7 +5011,9 @@
    "wrap_plated"
   ],
   "c12ecafe74cc": [
+   "boots_fighters",
    "brassiere",
+   "helm_adamantium",
    "priest_robes_plated"
   ]
  },
@@ -5033,7 +5033,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -5181,7 +5180,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -5458,7 +5456,9 @@
    "wrap_plated"
   ],
   "d11249bc916c": [
+   "boots_fighters",
    "brassiere",
+   "helm_adamantium",
    "priest_robes_plated"
   ]
  },
@@ -5492,7 +5492,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -5670,7 +5669,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
@@ -6025,13 +6023,17 @@
    "wrap_plated"
   ],
   "5088905a12a6": [
+   "boots_fighters",
    "brassiere",
+   "helm_adamantium",
    "priest_robes_plated"
   ]
  },
  "crouch_walk": {
   "904ebb38b668": [
+   "boots_fighters",
    "brassiere",
+   "helm_adamantium",
    "priest_robes_plated"
   ],
   "dc5e78406fe3": [
@@ -6060,7 +6062,6 @@
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
-   "boots_fighters",
    "boots_iron",
    "boots_knights",
    "boots_laced",
@@ -6238,7 +6239,6 @@
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
-   "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
