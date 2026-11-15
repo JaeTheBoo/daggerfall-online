@@ -7,6 +7,7 @@ import { existsSync } from 'node:fs';
 import { composeMaps, createJudgePlaces, judgePlaceFiles, judgePlacesSetup, judgeSeaTide } from '../../game-server/src/judgePlaces.js';
 import { mapPixelToLongitudeLatitude } from '../../src/formats/mapsFile.js';
 import { countryOrdinal, countryPlaceId } from '../../src/world/tamrielCountry.js';
+import { worldLaneMapId, SPAWN_WORLD_LANE } from '../../src/world/worldWide/worldLanes.js';
 import { actPlaceOf, setActPlaces } from '../../src/systems/actPlace.js';
 import { setJourneyGround } from '../../src/systems/travel/journeyAct.js';
 import { setSeaTide } from '../../src/systems/travel/travel.js';
@@ -97,6 +98,8 @@ test("JUDGE-PLACES a seat's town, building and dungeon are read from the Bay's m
   const crypt = placeOf('dungeon:m1003');
   assert.deepEqual([crypt.kind, crypt.mapPixel, crypt.locationType, crypt.name], ['dungeon', { x: 401, y: 300 }, 7, 'Old Crypt']);
   assert.equal(placeOf('town:m4242'), null, 'an id no table holds and none made');
+  const spawn = placeOf(`dungeon:m${worldLaneMapId(SPAWN_WORLD_LANE, 1500, 320)}`);
+  assert.deepEqual([spawn?.kind, spawn?.mapPixel], ['dungeon', { x: 1500, y: 320 }], "a spawned dungeon past the Bay is read off its world lane's pixel");
   assert.equal(placeOf('tavern:m1001'), null);
 });
 

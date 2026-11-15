@@ -96,7 +96,9 @@ export function createJudgePlaces({ maps, blocks = null, factions = null }) {
       const name = maps.getRegion(bay.region).mapNames?.[bay.index] ?? null;
       return { region: bay.region, pixel: p, locationType: row.locationType ?? null, dungeonType: row.dungeonType ?? null, name, bay };
     }
-    const p = countryPixelOfId(id) ?? lairPixelOfId(id) ?? worldLanePixel(id) ?? etherPlacePixelOfId(id);
+    // a world lane's pixel comes as [x, y], the others' as { x, y }
+    const lane = worldLanePixel(id);
+    const p = countryPixelOfId(id) ?? lairPixelOfId(id) ?? (lane && { x: lane[0], y: lane[1] }) ?? etherPlacePixelOfId(id);
     if (!p || !worldPixelOk(p.x) || !worldPixelOk(p.y)) return null;
     return { region: regionAt(p.x, p.y), pixel: { x: p.x, y: p.y }, locationType: null, name: null, bay: null };
   }
