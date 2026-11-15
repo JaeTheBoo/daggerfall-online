@@ -180,9 +180,11 @@ the bot checks every save against the same shape (`server-bot/src/botPanel.js`).
 a newer one wins and the person is told to reload. A saved setting that no longer fits a changed shape is kept as far
 as it can be (`salvage`): cut to a lowered limit, brought inside a range, or defaulted alone.
 
-**Roles in settings** (`roleRefusal`). A role a save names for the first time is held to Discord's own rule for giving
-it: the server's own and givable, and below the highest role of a person who holds Manage Roles. The server's owner and
-`BOT_OWNERS` are held only to the first. So no setting hands out a role its author could not hand out in Discord.
+**Roles in settings** (`roleRefusal`). A role a save names where it was not named before is held to Discord's own rule
+for giving it: the server's own and givable, and below the highest role of a person who holds Manage Roles. Where is
+the setting (`roleSpots`), so a role the owner only named, in no-experience roles say, is new when moved into a reward
+or a welcome's roles. The server's owner and `BOT_OWNERS` are held only to the first. So no setting hands out a role its
+author could not hand out in Discord.
 
 **Channels in settings.** The bot's token reaches every server it is in, so a channel a save or an act names must be
 one of that server's own (`snap.channels`); any other is refused. Every saved config is also read back through

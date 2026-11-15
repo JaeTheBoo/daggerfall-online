@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { LEVELS, PERM, ROLE_REFUSALS, atLeast, basePermissions, levelOf, missing, roleRefusal } from '../../src/bot/botAccessLaw.js';
-import { channelsWithin, defaults, referencedIds, salvage, validate } from '../../src/bot/botConfigLaw.js';
+import { channelsWithin, defaults, referencedIds, roleSpots, salvage, validate } from '../../src/bot/botConfigLaw.js';
 import { BOT_MODULES, moduleOf } from '../../src/bot/botModules.js';
 
 const G = '900000000000000001';
@@ -84,6 +84,13 @@ test('config: a list checks each entry; ids found are reported', () => {
   assert.equal(r.errors[0].path, 'list[1]');
   const ok = validate(schema, { ch: '900000000000000030', list: ['900000000000000020'] });
   assert.deepEqual(referencedIds(schema, ok.value), { channels: ['900000000000000030'], roles: ['900000000000000020'], emojis: [] });
+});
+
+test('config: a role is placed by the setting that names it, a named entry by its name', () => {
+  const menus = moduleOf('rolemenus');
+  const value = { menus: [{ name: 'staff', options: [{ role: '900000000000000020' }] }, { name: 'colours', options: [{ role: '900000000000000021' }] }] };
+  assert.deepEqual(roleSpots({ menus: menus.schema.menus }, value), ['menus[name:staff].options[].role=900000000000000020', 'menus[name:colours].options[].role=900000000000000021']);
+  assert.deepEqual(roleSpots(moduleOf('levels').schema, { noXpRoles: ['900000000000000020'], rewards: [{ level: 1, role: '900000000000000020' }] }), ['noXpRoles[]=900000000000000020', 'rewards[].role=900000000000000020']);
 });
 
 test('modules: each module has a unique id, valid defaults, and levels that exist', () => {

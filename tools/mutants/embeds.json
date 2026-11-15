@@ -522,5 +522,15 @@
       "test/server/botmessages.test.js"
     ],
     "note": "A server update carries its emoji; keeping them keeps the picker true."
+  },
+  {
+    "name": "EMB-56-a-role-is-held-per-module",
+    "file": "server-bot/src/botPanel.js",
+    "old": "  const fresh = roleSpots(mod.schema, checked.value).filter((spot) => !held.has(spot));",
+    "new": "  const fresh = roleSpots(mod.schema, checked.value).filter((spot) => ![...held].some((was) => was.endsWith(spot.slice(spot.lastIndexOf('=')))));",
+    "tests": [
+      "test/server/botworker.test.js"
+    ],
+    "note": "A manager could move a role the owner only named into a reward or a welcome and hand it out without Manage Roles."
   }
 ]

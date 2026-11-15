@@ -4,7 +4,7 @@
 // so taking a role away in Discord takes the panel away within a minute.
 
 import { PERM, ROLE_REFUSALS, atLeast, basePermissions, levelOf, roleRefusal } from '../../src/bot/botAccessLaw.js';
-import { referencedIds, validate } from '../../src/bot/botConfigLaw.js';
+import { referencedIds, roleSpots, validate } from '../../src/bot/botConfigLaw.js';
 import { BOT_MODULES, moduleOf } from '../../src/bot/botModules.js';
 import { logout, sessionOf } from './botAuth.js';
 import { bearer, fail, json, readJson } from './botHttp.js';
@@ -193,10 +193,12 @@ async function saveModule(ctx, request, snap, mod, level, user) {
   if (rev < 0) return fail('body', 400, ctx.cors);
   const enabled = mod.alwaysOn ? true : body.enabled === true;
   const before = await readConfig(ctx.db, guildId, mod.id);
-  // A role the save names that the settings did not name before is held to Discord's own rule for giving it, so the
-  // panel never lets anyone hand out a role they could not hand out in Discord.
-  const held = new Set(before ? referencedIds(mod.schema, before.config).roles : []);
-  const added = referencedIds(mod.schema, checked.value).roles.filter((id) => !held.has(id));
+  // A role the save names where the settings did not name it before is held to Discord's own rule for giving it, so
+  // the panel never lets anyone hand out a role they could not hand out in Discord - nor move one the owner only named
+  // (no experience, say) into a setting that gives it out (a reward, a welcome).
+  const held = new Set(before ? roleSpots(mod.schema, before.config) : []);
+  const fresh = roleSpots(mod.schema, checked.value).filter((spot) => !held.has(spot));
+  const added = [...new Set(fresh.map((spot) => spot.slice(spot.lastIndexOf('=') + 1)))];
   if (added.length) {
     const roles = await memberRoles(ctx, guildId, user.id);
     const owner = level === 'owner';

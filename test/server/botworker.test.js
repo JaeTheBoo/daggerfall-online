@@ -296,6 +296,16 @@ test('panel: a role named in the settings is held to Discord\'s rule for giving 
     assert.equal((await save(owner, [ADMIN_ROLE], 0)).status, 200);
     const kept = await save(mod, [ADMIN_ROLE], 1, { delayMinutes: 5 });
     assert.equal(kept.status, 200, 'a role already named is not asked about again');
+    // moved from where it was only named to where it is given out, a role is new there and asked about
+    const moved = await save(mod, [], 2, { botRoles: [ADMIN_ROLE] });
+    assert.deepEqual([moved.status, (await moved.json()).role], [403, ADMIN_ROLE], 'from new members to new bots: asked');
+    const levels = (await (await bot.call(panel(owner, `/v1/panel/g/${GUILD}/m/levels`))).json()).config;
+    const saveLevels = (who, change, rev) =>
+      bot.call(panel(who, `/v1/panel/g/${GUILD}/m/levels`, { method: 'PUT', body: JSON.stringify({ config: { ...levels, ...change }, rev, enabled: true }) }));
+    assert.equal((await saveLevels(owner, { noXpRoles: [ADMIN_ROLE] }, 0)).status, 200);
+    const reward = await saveLevels(mod, { noXpRoles: [ADMIN_ROLE], rewards: [{ level: 1, role: ADMIN_ROLE }] }, 1);
+    assert.deepEqual([reward.status, (await reward.json()).role], [403, ADMIN_ROLE], 'a role kept from experience is not made a reward by a manager');
+    assert.equal((await saveLevels(mod, { noXpRoles: [ADMIN_ROLE], cooldownSeconds: 90 }, 1)).status, 200, 'left where it was, it is not asked about');
   } finally {
     bot.restore();
   }
