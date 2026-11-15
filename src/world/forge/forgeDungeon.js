@@ -20,14 +20,15 @@ export const FORGE_MODEL_BASE = 1_000_000_000;
 export const FORGE_MODEL_WINDOW = 4096;
 export const FORGE_POSITION = 2 ** 40;
 
-/** Each type's look and rooms: its main archive and its second, how many rooms a storey, their size, height and shape. */
+/** Each type's look and rooms: its main archive and its second, how many rooms a storey, their size, height and
+ *  shape, and the share of its doorways a door stands in. */
 const STYLES = Object.freeze({
-  crypt: { sets: [123, 124], rooms: [3, 5], roomCells: [2, 4], roomH: [3.2, 4.4], shape: 'rect' },
-  hall: { sets: [122, 124], rooms: [2, 4], roomCells: [3, 7], roomH: [4.0, 5.6], shape: 'mixed' },
-  cave: { sets: [120, 123], rooms: [2, 4], roomCells: [3, 6], roomH: [4.4, 5.6], shape: 'cave' },
-  cells: { sets: [122, 123], rooms: [4, 6], roomCells: [2, 3], roomH: [3.2, 3.6], shape: 'rect' },
-  temple: { sets: [124, 122], rooms: [2, 4], roomCells: [3, 6], roomH: [4.4, 5.6], shape: 'mixed' },
-  mine: { sets: [120, 122], rooms: [2, 3], roomCells: [2, 5], roomH: [3.2, 4.4], shape: 'cave' },
+  crypt: { sets: [123, 124], rooms: [3, 5], roomCells: [2, 4], roomH: [3.2, 4.4], shape: 'rect', doors: 0.6 },
+  hall: { sets: [122, 124], rooms: [2, 4], roomCells: [3, 7], roomH: [4.0, 5.6], shape: 'mixed', doors: 0.5 },
+  cave: { sets: [120, 123], rooms: [2, 4], roomCells: [3, 6], roomH: [4.4, 5.6], shape: 'cave', doors: 0.1 },
+  cells: { sets: [122, 123], rooms: [4, 6], roomCells: [2, 3], roomH: [3.2, 3.6], shape: 'rect', doors: 0.8 },
+  temple: { sets: [124, 122], rooms: [2, 4], roomCells: [3, 6], roomH: [4.4, 5.6], shape: 'mixed', doors: 0.5 },
+  mine: { sets: [120, 122], rooms: [2, 3], roomCells: [2, 5], roomH: [3.2, 4.4], shape: 'cave', doors: 0.2 },
 });
 const TYPES = DUNGEON_TYPES;
 const STYLE_OF = new Map([
@@ -116,6 +117,7 @@ function makeBlock(name) {
   const rec = forgeBlockRecord(e.spec, {
     models: (level) => e.modelBase + level,
     exitModel: e.modelBase + FORGE.maxStoreys,
+    doorModelId: e.modelBase + FORGE.maxStoreys + 1,
     sets: { room: (id) => (id % 3 === 2 ? second : main), corridor: main },
     alt: (id) => id % 2 === 1,
   });

@@ -19,7 +19,9 @@ import {
   forgeComponents,
 } from '../../../src/world/forge/forgeGrid.js';
 import { forgeMeshes, pillarCorners, ROLE, TILE_M, STAIR_STEPS, PILLAR_HALF_M, DOORWAY_HALF_M, JAMB_DEPTH_M, LINTEL_M } from '../../../src/world/forge/forgeMesh.js';
-import { forgeBlockRecord, soundLayout, MARK, TORCH_FLAT, EXIT_TEXTURE } from '../../../src/world/forge/forgeBlock.js';
+import { forgeBlockRecord, forgeDfBlock, soundLayout, MARK, TORCH_FLAT, EXIT_TEXTURE, DOOR } from '../../../src/world/forge/forgeBlock.js';
+import { layoutRdbBlock } from '../../../src/world/rdbLayout.js';
+import { transformPoint } from '../../../src/world/mat4.js';
 import { GLOBAL_SCALE } from '../../../src/world/meshReader.js';
 import {
   forgeDungeonSpec,
@@ -220,6 +222,38 @@ test('a great room stands pillars at its inner corners, faced outward, and no ma
     }
   }
   assert.ok(pillars > 20, `pillars stood (${pillars})`);
+});
+
+test('doors: Daggerfall\'s action doors to the layout, hinged at a jamb and closing the doorway, one to a corridor cell, low locks', () => {
+  let doors = 0,
+    locked = 0;
+  for (let seed = 1; seed <= 30; seed++) {
+    const spec = { seed, storeys: 2, style: { ...DEFAULT_STYLE, doors: 1 }, start: seed % 3 === 0 };
+    const rec = forgeBlockRecord(spec, { models: (level) => 10 + level, exitModel: 19, doorModelId: 20 });
+    const models = new Map(rec.models);
+    const refs = rec.rdbBlock.modelReferenceList;
+    if (refs.some((ref) => ref.modelIdNum === 20)) assert.equal(refs.find((ref) => ref.modelIdNum === 20).description, 'DOR');
+    const lay = layoutRdbBlock(forgeDfBlock('NFTEST01.RDB', 1, 0, rec.rdbBlock), 0, false, (id) => models.get(id));
+    const swept = new Set();
+    for (const door of lay.actionDoors) {
+      doors++;
+      if (door.startingLockValue) locked++;
+      assert.ok([0, 2, 4, 6].includes(door.startingLockValue));
+      const hinge = transformPoint(door.matrix, 0, 1, 0),
+        far = transformPoint(door.matrix, DOOR.w, 1, 0);
+      // both ends on one cell edge's line, DOOR.w apart, the doorway between them
+      assert.ok(Math.abs(Math.hypot(far[0] - hinge[0], far[2] - hinge[2]) - DOOR.w) < 1e-4);
+      const mid = [(hinge[0] + far[0]) / 2, (hinge[2] + far[2]) / 2];
+      const along = Math.abs(far[0] - hinge[0]) > 1e-3 ? 0 : 2;
+      const cellMid = (Math.floor(mid[along === 0 ? 0 : 1] / FORGE.cellM) + 0.5) * FORGE.cellM;
+      assert.ok(Math.abs(mid[along === 0 ? 0 : 1] - cellMid) < 1e-4, 'centred on its cell\'s edge');
+      const key = `${Math.round(mid[0] * 10)}:${Math.round(mid[1] * 10)}:${Math.round(hinge[1])}`;
+      assert.ok(!swept.has(key), 'one door to a doorway');
+      swept.add(key);
+    }
+  }
+  assert.ok(doors > 30, `${doors} doors`);
+  assert.ok(locked > 0 && locked < doors * 0.4, `${locked} locked`);
 });
 
 test('the block: its storeys\' models, Daggerfall\'s markers on quiet floor, torches and their lights; the way in\'s exit door', () => {
