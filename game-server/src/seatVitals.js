@@ -929,7 +929,7 @@ export class RoomVitals {
     this._poolCredit(L.m, blow.m + ((L.m.lastCost ?? 0) * blow.refund) / 100, nowMs);
     // The Mace of Molag Bal's strike drains the foe's magicka up to the blow's damage into the wielder's, at its most:
     // the save its page rolls may keep it (artifactEffects.js strikes).
-    const mace = how?.kind === 'melee' && dmg > 0 && (how.weapon ? hasArtifactSubtype(how.weapon, ARTIFACTS.MaceOfMolagBal) : isWearingArtifact(seat.sheet, ARTIFACTS.MaceOfMolagBal));
+    const mace = how?.kind === 'melee' && dmg > 0 && (how.weapon ? hasArtifactSubtype(how.weapon, ARTIFACTS.MaceOfMolagBal) : !!seat.sheet && isWearingArtifact(seat.sheet, ARTIFACTS.MaceOfMolagBal));
     if (mace) this._poolCredit(L.m, Math.min(Math.max(0, f?.entity?.magicka ?? 0), dmg), nowMs);
     // A vampiric blade's strike heals its wielder the damage it dealt (enchantments.js VampiricEffect, WhenStrikes):
     // the blow's own piece, or any worn one where the blow names none.

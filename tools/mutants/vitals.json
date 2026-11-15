@@ -1427,5 +1427,14 @@
     "tests": [
       "test/server/gameserver_placeuses.test.js"
     ]
+  },
+  {
+    "name": "POOLS-mace-asks-a-null-sheet",
+    "file": "game-server/src/seatVitals.js",
+    "old": ": !!seat.sheet && isWearingArtifact(seat.sheet, ARTIFACTS.MaceOfMolagBal));",
+    "new": ": isWearingArtifact(seat.sheet, ARTIFACTS.MaceOfMolagBal));",
+    "tests": [
+      "test/server/gameserver_special.test.js"
+    ]
   }
 ]
