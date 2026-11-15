@@ -5,6 +5,7 @@
 // goes where the save goes. Pure: the home, the page and the tests run it.
 import { questBookOf, questGoldLeft, questGoldPaid, questTakeOf, questStepsDone, questKeyParts } from './questBook.js';
 import { proofValid } from './proofBook.js';
+import { questClaimKept } from './questKept.js';
 
 /** The most claims one frame carries. */
 export const CLAIMS_MAX = 16;
@@ -338,12 +339,15 @@ export function claimsWorked(held, flags, claims, { level, log = false, waited =
   const rs = [];
   for (const asked of claims) {
     // a quest's gold is paid once the server holds the steps its script asks for it, the character seated in `rooms`
-    // (questBook.js questStepsDone): until then the page asks again; a claim paid before is answered
+    // (questBook.js questStepsDone): until then the home keeps the claim and pays it as they come (questKept.js); a
+    // claim paid before is answered
     const take = asked.k === 'quest' && !book?.ri?.some(([i]) => i === asked.i) ? questTakeOf(quests, asked.key) : null;
     if (take && !questStepsDone(take, questKeyParts(asked.key)?.sym ?? '*', rooms)) {
       out = flagsWith(out, log ? 'log-quest-steps' : 'quest-steps');
-      if (!log) {
-        rs.push({ i: asked.i, c: 0, why: 'wait' });
+      const kept = log ? null : questClaimKept(quests, asked);
+      if (kept?.kept) {
+        quests = kept.book;
+        rs.push({ i: asked.i, c: 0, why: 'kept' });
         continue;
       }
     }

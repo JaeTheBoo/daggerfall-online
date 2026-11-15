@@ -75,8 +75,8 @@ export function questKeyParts(key) {
 /**
  * A take: script `s`, roll `n`, held second `at`, gold `g` (symbol, minted, paid), pieces not yet packed `p` (symbol,
  * print, count), foe kinds `fo`, regard lines given `r`; of its play, each reward's steps `st`, the kinds slain `kt`,
- * its seat `tr`, `sb` and `sd` once sat in another building or a dungeon. The book: seed `sd`, next roll `n`, takes `t`, ended keys `dn`, `ad`.
- * @typedef {{ s: string, n: number, at: number, g?: [string, number, number][], p?: [string, string, number][], f?: number, fo?: number[], st?: Record<string, string[][]>, kt?: number[], tr?: string, sb?: 1, sd?: 1, r?: [string, number, number][] }} Take
+ * its seat `tr`, `sb` and `sd` once sat in another building or a dungeon, gold claims kept for its steps `kc`. The book: seed `sd`, next roll `n`, takes `t`, ended keys `dn`, `ad`.
+ * @typedef {{ s: string, n: number, at: number, g?: [string, number, number][], p?: [string, string, number][], f?: number, fo?: number[], st?: Record<string, string[][]>, kt?: number[], tr?: string, sb?: 1, sd?: 1, r?: [string, number, number][], kc?: [string, string, number][] }} Take
  * @typedef {{ sd?: string, n?: number, ad?: 1, t?: Take[], dn?: string[] }} QuestBook
  */
 /** @param {unknown} v @returns {Take | null} */
@@ -118,8 +118,16 @@ function takeOf(v) {
     ...(o.sd === 1 ? { sd: /** @type {1} */ (1) } : {}),
     // each script line of regard the server gave, by its person and amount, and how many times
     ...(r.length ? { r: r.map((e) => /** @type {[string, number, number]} */ ([e[0], e[1], e[2]])) } : {}),
+    ...(keptOf(o.kc).length ? { kc: keptOf(o.kc) } : {}),
   };
 }
+/** `v` as the gold claims a take keeps for its steps (questKept.js): id, reward, coin. @param {unknown} v @returns {[string, string, number][]} */
+const keptOf = (v) =>
+  (Array.isArray(v) ? v : [])
+    .filter((e) => Array.isArray(e) && e.length === 3 && KEPT_ID_RE.test(e[0]) && (e[1] === '*' || NAME_RE.test(e[1])) && within(e[2], 1_000_000_000) && e[2] > 0)
+    .slice(0, QUEST_ITEMS_MAX + 1)
+    .map((e) => /** @type {[string, string, number]} */ ([e[0], e[1], e[2]]));
+const KEPT_ID_RE = /^[0-9a-f]{16}$/;
 /** `v` as a reward's steps the home keeps, or null where it is none. @param {unknown} v @returns {string[][] | null} */
 export function stepsOf(v) {
   if (!Array.isArray(v) || v.length === 0 || v.length > STEPS_TERMS_MAX) return null;

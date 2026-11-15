@@ -68,6 +68,7 @@ import { mendCaused, ringMended, ringWorn } from '../../src/net/realm/mendLaw.js
 import { craftOnSave, craftBooked } from './homeCrafts.js';
 import { questBookHeld, clockQuested, questsReady, questAskOf, askQuestRoll, questPrints, questArrivals, questKillsSeen } from './homeQuests.js';
 import { questStanding, questEndAsk, questLineAsk } from './homeQuests.js';
+import { questGoldDue } from './homeQuestGold.js';
 import { spoilAsked, spoilsArrived, spoilsClaimed, spoilsTribute } from './homeSpoils.js';
 import { spoilKillsTold } from './homeEarned.js';
 import { lostAsked } from './homeLost.js';
@@ -1324,6 +1325,7 @@ export class Character {
       if (this._handed(h)) this._fold(h);
       await this._keepLight();
       this._tellOne(ws, { t: 'packed', q, ok: true, rs, us, ...(wears.length ? { ws: wears } : {}) });
+      if (quested.proved.size) await questGoldDue(this, h, mode);
       if (traded) this._tell({ t: 'own', ...traded });
       if (traded) await this._keepOwn();
       if (mended) this._tell({ t: 'own', ...mended });
@@ -2031,6 +2033,7 @@ export class Character {
         h.dirty = true;
         h.due ??= Date.now() + HOME_FLUSH_LATER_MS;
       }
+      if (quested) await questGoldDue(this, h, claimModeNow(this.env));
       // a crime the game server saw goes in the law book (homeLaw.js)
       if (lawEventsKept(h, fresh)) await this._keep();
       if (wear) this._wornLaid(h, wear.worn);
@@ -2718,6 +2721,7 @@ export class Character {
         this.held.heldClock = clockQuested(this.held.heldClock, seated);
         await this._keepLight();
       }
+      if (on) await questGoldDue(this, this.held, claimModeNow(this.env));
       return { ok: true };
     });
   }

@@ -1594,8 +1594,16 @@ stand (`questsAdopted`, roll `QUEST_OLD`): each gold item not yet paid and each 
 for each reward, the facts the server holds: a kill of a foe kind (`k16`), the seat the quest was taken at (`q`),
 another building (`b`) or a dungeon (`d`) sat in since, and a quest piece packed (`i:_sym_`). The take keeps them
 (`st`), with the kills told since (`kt`, one kill is one take's) and the seats (`tr`, `sb`, `sd`). A step the server
-cannot see, such as a clock, a foe only hurt, or a `not`, asks nothing. Until the steps are held, the gold answers
-`wait` and the page asks again. Under `log` it pays and counts `log-quest-steps`.
+cannot see, such as a clock, a foe only hurt, or a `not`, asks nothing. Under `log` gold asked before its steps
+pays and counts `log-quest-steps`.
+
+**Gold asked early** (`questKept.js`, `server/src/homeQuestGold.js`). Under `on` gold asked before its steps are held
+answers `kept`, and the page takes its count off and asks nothing again. The home keeps the claim on its take (`kc`:
+the claim's id, the reward and the coin), in the held clock, so a restart keeps it. A reward is kept once, and only
+gold the take still holds. The moment the steps are held (a kill the game server tells, a seat, the piece packed) the
+home pays the claim through the claim book, as the page's own ask, and tells the coin as a numbered change. There is
+no wait and no count of asks. A take that ends lets its claims go, and a claim asked again by its id answers
+`again`.
 
 **What is not the home's yet.** A step no fact shows is the page's word; so are the questor's faction, the faction's
 power and the region's prices, within the game's bounds. A questline's ending gear, standing and legal reputation
