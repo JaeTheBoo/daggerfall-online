@@ -7,6 +7,7 @@
 import { CLAIMS_MAX, CLAIM_KEY_MAX, CLAIM_KIND_RE, CLAIM_KINDS } from '../net/realm/claimBook.js';
 import { countGold } from '../net/realm/homeChange.js';
 import { questWholeKey } from '../net/realm/questBook.js';
+import { stockCoinOf } from './stockOrigin.js';
 
 /** How long before claims that did not go are sent again, doubling to the most. */
 export const GAIN_RETRY_MS = 2_000;
@@ -26,8 +27,10 @@ export const questGold = (_amount, from) => {
   const key = typeof from === 'string' ? from : questWholeKey(from);
   return key ? { kind: 'quest', key } : 'quest';
 };
-/** The source of coin taken off a pile: a quest's reward by its key, any other coin a take. @param {any} coin */
-export const coinTaken = (coin) => (typeof coin?.questKey === 'string' ? { kind: 'quest', key: coin.questKey } : 'take');
+/** The source of coin taken off a pile: a quest's reward by its key, coin off one of the server's lists by that list
+ *  (`from`, the piece the coin was split off), any other coin a take. @param {any} coin @param {any} [from] */
+export const coinTaken = (coin, from = coin) =>
+  typeof coin?.questKey === 'string' ? { kind: 'quest', key: coin.questKey } : (stockCoinOf(from) ?? stockCoinOf(coin) ?? 'take');
 
 /** The home's refusals of a whole frame that no later try clears: the gold stands as the page wrote it. */
 const FINAL = ['off', 'shape', 'hello'];

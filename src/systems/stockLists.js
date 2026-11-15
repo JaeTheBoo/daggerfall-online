@@ -7,6 +7,7 @@
 // rolls as it always did.
 import { printOf, stacks, stackKeyOf, countOf } from '../net/realm/pieceBook.js';
 import { STOCK_ASKS_MAX, stockSourceOk } from '../net/realm/stockBook.js';
+import { stockOriginOf, stockOriginSet } from './stockOrigin.js';
 
 /** How long until a list is asked again when the home has not been told the building yet, or could not answer, and
  *  how often at most. */
@@ -36,16 +37,14 @@ const waitFor = (/** @type {() => void} */ fn, /** @type {number} */ ms) => {
   return t;
 };
 const nameOf = (/** @type {any} */ s) => `${s.k}:${s.i}`;
-/** The list each of the server's pieces was handed in, by its source's name. @type {WeakMap<object, string>} */
-const origins = new WeakMap();
 const copyOf = (/** @type {any} */ it, /** @type {string} */ name) => {
   const own = structuredClone(it);
   pieces.add(own);
-  origins.set(own, name);
+  stockOriginSet(own, name);
   return own;
 };
-/** The list a piece of the server's came off (`shelf:1`), or null: the home tells the stock to look there first. @param {unknown} it */
-export const stockOriginOf = (it) => (it && typeof it === 'object' ? (origins.get(it) ?? null) : null);
+/** The list a piece of the server's came off (`shelf:1`), or null: the home tells the stock to look there first. */
+export { stockOriginOf };
 
 /** The home's session the lists are asked through, for `entity`, or null for none. @param {any} session @param {any} [entity] @param {{ later?: (fn: () => void, ms: number) => unknown }} [o] */
 export function setStockHome(session, entity = null, { later = waitFor } = {}) {
@@ -268,4 +267,42 @@ export function stockStale(container) {
   // a plaque reads this every frame it shows: the list is asked for again only so often
   if (Date.now() - (a.askedAt.get(name) ?? 0) >= STOCK_FRESH_MS) ask([name]);
   return false;
+}
+
+/**
+ * The server's list for a container the page lays as a scene's own (a treasure pile, a camp's pile, a rite's chest):
+ * `into`, emptied and filled with the server's pieces once its word comes, the pieces named by the list they came
+ * off. Null where the server stocks nothing, and `into` is left as it is: the page rolls. `own` is the page's own
+ * roll, for a home that turns out to keep no rules. A word that never comes leaves the container empty.
+ * @param {any} source @param {any[]} [into] @param {(() => any[]) | null} [own]
+ */
+export function stockPile(source, into = [], own = null) {
+  const h = home;
+  if (!h || h.off || !stockSourceOk(source)) return null;
+  const name = nameOf(source);
+  into.length = 0;
+  waiting.add(into);
+  const ask = (/** @type {number} */ tries) => {
+    const again = () => {
+      if (home === h && tries + 1 < STOCK_TRIES) h.later(() => ask(tries + 1), STOCK_AGAIN_MS);
+    };
+    Promise.resolve(h.session.roll([source], h.entity?.gender === 'female' ? 'female' : 'male')).then((r) => {
+      if (home !== h) return;
+      // the home keeps no rules after all: the page's own roll, as before
+      if (r?.why === 'off') {
+        h.off = true;
+        waiting.delete(into);
+        if (own) into.push(...own());
+        return;
+      }
+      const list = r?.ok && Array.isArray(r.ls) ? r.ls[0] : null;
+      if (!Array.isArray(list)) return again();
+      waiting.delete(into);
+      served.add(into);
+      into.length = 0;
+      for (const it of list) into.push(copyOf(it, name));
+    }, again);
+  };
+  ask(0);
+  return into;
 }

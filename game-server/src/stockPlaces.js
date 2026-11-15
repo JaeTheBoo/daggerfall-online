@@ -9,7 +9,8 @@ import { isHouseContainerModel } from '../../src/systems/containers.js';
 import { isBedModel } from '../../src/systems/roleplayRealism/rrRealism.js';
 import { classicModelIdOf } from '../../src/world/customModels.js';
 import { isBulletinBoard } from '../../src/world/rmbLayout.js';
-import { isBadInteriorModel, PROP_MODEL_TYPE } from '../../src/world/interior/interiorLayout.js';
+import { isBadInteriorModel, PROP_MODEL_TYPE, INTERIOR_MARKER } from '../../src/world/interior/interiorLayout.js';
+import { EDITOR_FLATS_ARCHIVE } from '../../src/world/rmbFlats.js';
 import { searchableKind } from '../../src/systems/searchables.js';
 import { layoutDungeon } from '../../src/world/dungeon/dungeonLayout.js';
 import { dungeonLocationFor, dungeonRoomSize } from '../../src/world/smallerDungeons.js';
@@ -71,7 +72,10 @@ function buildingHolds(seat) {
     if (isShopShelfModel(obj.modelIdNum)) shelves++;
     else if (!isBedModel(classicModelIdOf(obj.modelIdNum)) && isHouseContainerModel(obj.modelIdNum)) cupboards++;
   }
-  return { shelves, cupboards };
+  // a marker the editor flats mark as treasure, where a tavern or a hall stands a pile (interiorContext.js)
+  const flats = block?.rmbBlock?.subRecords?.[record]?.interior?.blockFlatObjectRecords;
+  const treasures = Array.isArray(flats) ? flats.filter((f) => f.textureArchive === EDITOR_FLATS_ARCHIVE && f.textureRecord === INTERIOR_MARKER.TREASURE).length : null;
+  return { shelves, cupboards, treasures };
 }
 
 /** A Bay dungeon's searchable things, each by its kind, in its build's order, or null. @param {string} seat */
@@ -97,7 +101,7 @@ function dungeonHolds(seat) {
 }
 
 /**
- * What the files say the place at `seat` holds: `{ shelves, cupboards }` for a building, `{ finds }` for a dungeon,
+ * What the files say the place at `seat` holds: `{ shelves, cupboards, treasures }` for a building, `{ finds }` for a dungeon,
  * null where they say nothing. @param {string} seat
  */
 export function stockPlaceOf(seat) {

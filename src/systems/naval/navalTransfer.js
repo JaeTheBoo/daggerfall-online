@@ -1,6 +1,7 @@
 import { addItem, isGoldPieces, addGoldPieces } from '../inventory.js';
 import { itemValueOf } from '../item/itemTemplates.js';
 import { planTake, applyTransfer } from '../item/itemTransfer.js';
+import { coinTaken } from '../gainGate.js';
 
 /** Plunder and returning crew use the same carry rules; forced returns keep every item. */
 export function giveNavalItems(items, boat, entity, { force = false } = {}) {
@@ -13,7 +14,7 @@ export function giveNavalItems(items, boat, entity, { force = false } = {}) {
   let over = 0;
   for (const item of items) {
     if (isGoldPieces(item)) {
-      addGoldPieces(entity, item.stackCount ?? 1, 'take');
+      addGoldPieces(entity, item.stackCount ?? 1, coinTaken(item));
       continue;
     }
     const plan = planTake(item, { bag: entity.items, entity, dryRun: true });

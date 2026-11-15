@@ -3,7 +3,7 @@
 // lists of the building its character stands in, and the pieces of them that arrived in its pack. It goes by the
 // judge's door and key (homeActs.js), and carries no save.
 import { JUDGE_KEY_HEADER } from '../../src/net/realm/actKinds.js';
-import { STOCK_PATH, STOCK_WAIT_MS, STOCK_AT_RE, stockAskOf } from '../../src/net/realm/stockBook.js';
+import { STOCK_PATH, STOCK_WAIT_MS, stockAtOk, stockAtWide, stockAskOf } from '../../src/net/realm/stockBook.js';
 import { stacks, stackKeyOf, countOf, printOf, PIECE_UID_RE } from '../../src/net/realm/pieceBook.js';
 import { judgeOn } from './homeActs.js';
 
@@ -44,7 +44,7 @@ export function stockAsksOf(arrivals, held, book, arrived) {
   // what the page says it paid a counter for the arrival
   const paid = (/** @type {any} */ a) => (Number.isSafeInteger(a.pay) && a.pay > 0 ? { pay: a.pay } : {});
   // the list the page says the arrival came off, for the stock to look in first
-  const named = (/** @type {any} */ a) => (typeof a.at === 'string' && STOCK_AT_RE.test(a.at) ? { at: a.at } : {});
+  const named = (/** @type {any} */ a) => (stockAtOk(a.at) ? { at: a.at } : {});
   /** @type {Map<string, number>} what earlier arrivals of this frame already ask of each stack kind */
   const asked = new Map();
   for (const a of arrivals) {
@@ -69,15 +69,15 @@ export function stockAsksOf(arrivals, held, book, arrived) {
 }
 
 /**
- * The asks of a frame by the seat each is asked at: what a search turned up (its `at` names a search) at `wide`,
- * the newest place the character sits, and the rest at `seat`, its building or town. Where it sits in neither,
- * the rest are asked at `wide` too: a find's piece whose list the page lost. Each group says whether it is asked
- * widely. A group with no seat is left out: nothing there can give its pieces up.
+ * The asks of a frame by the seat each is asked at: what came off a list asked anywhere (a search's find, a camp's
+ * pile, a rite's chest) at `wide`, the newest place the character sits, and the rest at `seat`, its building or
+ * town. Where it sits in neither, the rest are asked at `wide` too: a find's piece whose list the page lost. Each
+ * group says whether it is asked widely. A group with no seat is left out: nothing there can give its pieces up.
  * @template {{ ask: { at?: string } }} W @param {W[]} asks @param {string | null} seat @param {string | null} wide
  * @returns {[W[], string, boolean][]}
  */
 export function stockSeatsOf(asks, seat, wide) {
-  const searched = (/** @type {W} */ w) => typeof w.ask.at === 'string' && w.ask.at.startsWith('search:');
+  const searched = (/** @type {W} */ w) => typeof w.ask.at === 'string' && stockAtWide(w.ask.at);
   /** @type {[W[], string | null, boolean][]} */
   const groups = [
     [asks.filter((w) => !searched(w)), seat ?? wide, !seat],

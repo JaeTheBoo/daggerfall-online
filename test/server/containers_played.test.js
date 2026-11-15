@@ -1,0 +1,263 @@
+// A scene's own containers played through, with the home's claims held: a tavern's treasure pile, a camp's pile on
+// the road and a rite's chest. The page's own modules ask a real home, the home asks the real stock, and the stock
+// rolls each list with the game's own chain. An honest player keeps what the server rolled, its coin too; a page
+// that takes a piece or a coin no roll made, takes twice, or takes from afar is refused.
+import '../modsOff.js';
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { seedInteriorTreasure } from '../../src/scenes/interiorContext.js';
+import { setStockHome, stockLeft, stockOriginOf, stockPile } from '../../src/systems/stockLists.js';
+import { setGainHome, gainLeft } from '../../src/systems/gainGate.js';
+import { applyTransfer, planTake } from '../../src/systems/item/itemTransfer.js';
+import { takeOneInto, isGoldPieces } from '../../src/systems/inventory.js';
+import { stacks, countOf } from '../../src/net/realm/pieceBook.js';
+import { STOCK_PATH } from '../../src/net/realm/stockBook.js';
+import { createStock } from '../../game-server/src/stock.js';
+import { stockRolledBody } from '../../game-server/src/stockRolls.js';
+import { stockReady } from '../../game-server/src/lootRolls.js';
+import { judgePlacesSetup } from '../../game-server/src/judgePlaces.js';
+import { loadGameFiles } from '../../game-server/src/levels.js';
+import { interiorLevel } from '../../game-server/src/interiors.js';
+import { stockPlaceOf } from '../../game-server/src/stockPlaces.js';
+import { BUILDING_TYPES } from '../../src/world/buildingNames.js';
+import { STOCK_LEFT_MS } from '../../server/src/homeLeftRooms.js';
+import { standHome } from '../homeHarness.mjs';
+
+const ARENA2 = process.env.ARENA2_PATH;
+const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
+const U = (/** @type {number} */ n) => n.toString(16).padStart(16, '0');
+/** A tavern of the Bay whose files stand one treasure marker, in a town (location type 0). */
+const TAVERN = 'interior:m106241831.132619';
+/** A house in the same town that the files give a treasure marker: no tavern and no hall. */
+const OTHER = 'interior:m106241831.773';
+const OTHER_TYPE = BUILDING_TYPES.House2;
+const CELL = 'world:10,20';
+const FAR_CELL = 'world:40,20';
+const settle = async () => {
+  for (let n = 0; n < 40; n++) await new Promise((r) => setImmediate(r));
+};
+if (!skip) {
+  await stockReady({ arena2: ARENA2 });
+  judgePlacesSetup({ arena2: ARENA2 });
+  // the server reads a building's files as a character enters it
+  for (const at of [TAVERN, OTHER]) await interiorLevel(loadGameFiles(ARENA2), at, new URL('../../', import.meta.url));
+}
+
+/** A character whose home asks a real stock, seated at `seat`, and the page's session to that home. */
+async function seated(claims, seat, { law = null, gold = 100 } = {}) {
+  const H = await standHome(claims, { items: [], goldPieces: gold });
+  const stock = createStock({ run: async (bytes) => stockRolledBody(JSON.parse(Buffer.from(bytes).toString('utf8'))) });
+  H.env.GS_JUDGE_KEY = 'k'.repeat(32);
+  if (law) H.env.STOCK_LAW = law;
+  H.env.JUDGE = {
+    fetch: async (/** @type {Request} */ req) => {
+      if (!req.url.endsWith(STOCK_PATH)) return new Response('{}', { status: 503 });
+      const a = await stock.ask(await req.json());
+      return new Response(JSON.stringify(a.body), { status: a.status });
+    },
+  };
+  if (seat) await H.home._seat(seat, true);
+  let q = 0;
+  /** @type {any[]} */
+  const claims_ = [];
+  const session = {
+    roll: async (/** @type {any[]} */ s, /** @type {string} */ g) => {
+      await H.send({ t: 'roll', q: ++q, s, g });
+      return H.ws.last('rolled');
+    },
+    gain: async (/** @type {any[]} */ cs, /** @type {number} */ sp) => {
+      claims_.push(...cs);
+      await H.send({ t: 'gain', q: ++q, cs, ...(sp > 0 ? { sp } : {}) });
+      return H.ws.last('gained');
+    },
+  };
+  const entity = { gender: 'male', level: 5, goldPieces: gold, items: [] };
+  const gained = async (/** @type {any[]} */ cs) => {
+    await H.send({ t: 'gain', q: ++q, cs });
+    return H.ws.last('gained');
+  };
+  const packed = async (/** @type {any[]} */ as) => {
+    await H.send({ t: 'pack', q: ++q, as });
+    return H.ws.last('packed');
+  };
+  return { H, session, entity, claims: claims_, gained, packed, coin: () => H.home.held.owned.pc };
+}
+/** A dropped-loot pool as a host's, holding what is seeded. */
+const pool = () => {
+  /** @type {any[]} */
+  const piles = [];
+  return {
+    _piles: piles,
+    containerSeeded: (/** @type {string} */ key) => piles.some((p) => p.containerKey === key),
+    seedPile: (/** @type {any[]} */ items, /** @type {any} */ pos, /** @type {any} */ _icon, /** @type {string} */ key) => {
+      const p = { items, pos, containerKey: key, container: true };
+      piles.push(p);
+      return p;
+    },
+  };
+};
+/** An arrival of `it` as the pack watch tells it, the list it came off named. */
+const arrival = (/** @type {number} */ i, /** @type {any} */ it, at = stockOriginOf(it)) => ({
+  i: U(i),
+  k: 'find',
+  it: { ...it },
+  ...(at ? { at } : {}),
+  ...(stacks(it) ? { n: countOf(it) } : {}),
+});
+const proved = (/** @type {any} */ r) => !r.no && (/^[0-9a-f]{16}$/.test(r.uid ?? '') || Number.isSafeInteger(r.most));
+
+test('a tavern\'s treasure pile: the files stand its marker, and the page shows the server\'s own roll for this character', { skip }, async () => {
+  assert.deepEqual(stockPlaceOf(TAVERN), { shelves: 0, cupboards: 1, treasures: 1 }, 'the files hold one treasure marker (guard)');
+  const { H, session, entity } = await seated('on', TAVERN);
+  setStockHome(session, entity, { later: (fn) => fn() });
+  try {
+    const P = pool();
+    const [pile] = seedInteriorTreasure({ markers: [[0, 0, 0]], building: { buildingType: BUILDING_TYPES.Tavern }, locationType: 0, pool: P, level: 5, gender: 'male' });
+    assert.deepEqual(pile.items, [], 'handed empty until the server says');
+    await settle();
+    const told = H.ws.last('rolled');
+    assert.deepEqual(told.ls[0].map((it) => JSON.stringify(it)), pile.items.map((it) => JSON.stringify(it)), 'the pile is the server\'s list');
+    assert.ok(pile.items.length > 0 && pile.items.every((it) => stockOriginOf(it) === 'treasure:0'), 'each piece names its list');
+    // the same marker seeded again from the scene cache: brought to the server's list, not the cache's
+    pile.items.splice(0, pile.items.length, { group: 'Weapons', templateIndex: 0, name: 'cached' });
+    seedInteriorTreasure({ markers: [[0, 0, 0]], building: { buildingType: BUILDING_TYPES.Tavern }, locationType: 0, pool: P, level: 5, gender: 'male' });
+    await settle();
+    assert.deepEqual(pile.items.map((it) => JSON.stringify(it)), told.ls[0].map((it) => JSON.stringify(it)), 'the cache\'s word is replaced');
+    // another character's pile at the same marker is another roll
+    const B = await seated('on', TAVERN);
+    await B.H.send({ t: 'roll', q: 1, s: [{ k: 'treasure', i: 0, bt: BUILDING_TYPES.Tavern }] });
+    assert.notDeepEqual(B.H.ws.last('rolled').ls[0], told.ls[0]);
+  } finally {
+    stockLeft(session);
+  }
+});
+
+test('a tavern\'s treasure pile: the honest take of a piece and of its coin is kept, and the cheats are refused', { skip }, async () => {
+  const A = await seated('on', TAVERN, { law: 'takes' });
+  setStockHome(A.session, A.entity, { later: (fn) => fn() });
+  setGainHome(A.session, A.entity, { later: (fn) => fn() });
+  try {
+    const [pile] = seedInteriorTreasure({ markers: [[0, 0, 0]], building: { buildingType: BUILDING_TYPES.Tavern }, locationType: 0, pool: pool(), level: 5, gender: 'male' });
+    await settle();
+    const piece = pile.items.find((it) => !isGoldPieces(it));
+    const gold = pile.items.find(isGoldPieces);
+    assert.ok(piece && gold, 'a piece and a coin in the pile (guard)');
+    // the piece taken into the pack: the stock gives it up, once
+    const got = (await A.packed([arrival(1, piece)])).rs[0];
+    assert.ok(proved(got), JSON.stringify(got));
+    const twice = (await A.packed([arrival(2, piece)])).rs[0];
+    assert.equal(twice.no, 'source', 'the same piece again: no roll left to give it');
+    // the coin taken through the loot window's own gold arm: claimed by its list, paid what the stock gives
+    const before = A.coin();
+    const n = countOf(gold);
+    // the whole handful: a page whose pack has the room for it
+    applyTransfer(gold, { ...planTake(gold, { bag: A.entity.items, entity: A.entity }), amount: n }, pile.items, A.entity.items, { entity: A.entity, toPlayer: true });
+    await settle();
+    assert.deepEqual(A.claims.map((c) => [c.k, c.key, c.c]), [['stock', 'treasure:0', n]], 'claimed by the list it came off');
+    assert.deepEqual(A.H.ws.last('gained').rs.map((r) => r.c), [n]);
+    assert.equal(A.coin(), before + n, 'the home paid the coin the server rolled');
+    // a changed page: the same coin claimed again, a coin off a marker the files do not hold, a bare take
+    const again = await A.gained([{ i: U(10), k: 'stock', key: 'treasure:0', c: n }]);
+    assert.deepEqual([again.rs[0].c, again.rs[0].why], [0, 'stock'], 'taken twice');
+    const past = await A.gained([{ i: U(11), k: 'stock', key: 'treasure:5', c: 500 }]);
+    assert.deepEqual([past.rs[0].c, past.rs[0].why], [0, 'stock'], 'a pile the tavern has not');
+    const bare = await A.gained([{ i: U(12), k: 'take', c: 500 }]);
+    assert.deepEqual([bare.rs[0].c, bare.rs[0].why], [0, 'proof'], 'coin off no list under the law');
+    assert.equal(A.coin(), before + n, 'nothing more paid');
+    // a piece no roll made, named as the pile's
+    const forged = { ...piece, name: 'Forged', value: 99999, templateIndex: (piece.templateIndex ?? 0) + 1 };
+    assert.equal((await A.packed([arrival(3, forged, 'treasure:0')])).rs[0].no, 'source');
+    // the same claim id asked again says what it paid, and pays no more
+    const replay = await A.gained([{ ...A.claims[0] }]);
+    assert.deepEqual([replay.rs[0].c, replay.rs[0].again, replay.rs[0].was], [0, true, n]);
+    assert.equal(A.coin(), before + n);
+  } finally {
+    stockLeft(A.session);
+    gainLeft(A.session);
+  }
+});
+
+test('a tavern\'s treasure pile: a take from afar, a hall that stands none, and another\'s pile are refused', { skip }, async () => {
+  const A = await seated('on', TAVERN);
+  await A.H.send({ t: 'roll', q: 50, s: [{ k: 'treasure', i: 0, bt: BUILDING_TYPES.Tavern }] });
+  const list = A.H.ws.last('rolled').ls[0];
+  const piece = list.find((it) => !stacks(it));
+  // he walks out to another building: a take made just before the door is still his, as a shelf's purchase is
+  await A.H.home._seat(TAVERN, false);
+  await A.H.home._seat(OTHER, true);
+  assert.equal((await A.gained([{ i: U(19), k: 'stock', key: 'treasure:0', c: 1 }])).rs[0].c, 1, 'a coin taken at the door');
+  // and past that moment, the pile's coin and piece are not his to take from there
+  for (const k of A.H.home.leftRooms.keys()) A.H.home.leftRooms.set(k, Date.now() - STOCK_LEFT_MS - 1000);
+  assert.equal((await A.gained([{ i: U(20), k: 'stock', key: 'treasure:0', c: 1 }])).rs[0].c, 0, 'coin from afar');
+  assert.equal((await A.packed([arrival(21, piece, 'treasure:0')])).rs[0].no, 'source', 'a piece from afar');
+  // a house that is no tavern and names no guild: no pile stands at its marker
+  await A.H.send({ t: 'roll', q: 51, s: [{ k: 'treasure', i: 0, bt: BUILDING_TYPES.Tavern }, { k: 'treasure', i: 0, bt: OTHER_TYPE }] });
+  assert.deepEqual(A.H.ws.last('rolled').ls, [[], []], 'the files say this is a house');
+  // a second character in the tavern cannot take the first one's pile
+  const B = await seated('on', TAVERN);
+  await B.H.send({ t: 'roll', q: 52, s: [{ k: 'treasure', i: 0, bt: BUILDING_TYPES.Tavern }] });
+  assert.equal((await B.gained([{ i: U(22), k: 'stock', key: 'treasure:0', c: 1 }])).rs[0].c, 1, 'her own pile has its own coin');
+  assert.equal((await B.packed([arrival(23, piece, 'treasure:0')])).rs[0].no, 'source', 'his piece is not in her pile');
+});
+
+test('coin off a server list where the home only watches: paid as before, and a refusal counted', { skip }, async () => {
+  const A = await seated('log', TAVERN, { law: 'takes' });
+  const forged = await A.gained([{ i: U(30), k: 'stock', key: 'treasure:0', c: 1_000_000 }]);
+  assert.equal(forged.rs[0].c, 1_000_000, 'log pays');
+  assert.equal(A.H.home.held.flags['log-stock-coin'], 1, 'and counts the stock\'s word');
+  const bare = await A.gained([{ i: U(31), k: 'take', c: 50 }]);
+  assert.equal(bare.rs[0].c, 50);
+  assert.equal(A.H.home.held.flags['log-take-proof'], 1, 'a bare take is counted under the law');
+  // without the law, a bare take is the soft claim it was
+  const C = await seated('on', TAVERN);
+  const soft = await C.gained([{ i: U(32), k: 'take', c: 50 }]);
+  assert.equal(soft.rs[0].c, 50, 'no law: the bare take stands as before');
+});
+
+test('coin off a body\'s bulk take and a search\'s find is claimed by its list', { skip }, async () => {
+  const A = await seated('on', CELL);
+  setStockHome(A.session, A.entity, { later: (fn) => fn() });
+  setGainHome(A.session, A.entity, { later: (fn) => fn() });
+  try {
+    const items = stockPile({ k: 'rite', i: 0 });
+    await settle();
+    const gold = items.find(isGoldPieces);
+    assert.ok(gold, 'a rite chest holds its gold first (guard)');
+    takeOneInto(A.entity, items, gold);
+    await settle();
+    assert.deepEqual(A.claims.map((c) => [c.k, c.key]), [['stock', 'rite:0']]);
+    assert.equal(A.H.ws.last('gained').rs[0].c, countOf(gold));
+  } finally {
+    stockLeft(A.session);
+    gainLeft(A.session);
+  }
+});
+
+test('a rite\'s chest is one a day for each character, wherever the circle stands; a camp\'s pile is its marker\'s own', { skip }, async () => {
+  const A = await seated('on', CELL);
+  await A.H.send({ t: 'roll', q: 60, s: [{ k: 'rite', i: 0 }] });
+  const chest = A.H.ws.last('rolled').ls[0];
+  assert.ok(chest.length >= 3, 'gold and the reagents');
+  const gold = chest.find(isGoldPieces);
+  assert.ok((await A.gained([{ i: U(40), k: 'stock', key: 'rite:0', c: countOf(gold) }])).rs[0].c > 0);
+  // the next cell's circle: the same chest, its gold already taken
+  await A.H.home._seat(FAR_CELL, true);
+  await A.H.send({ t: 'roll', q: 61, s: [{ k: 'rite', i: 0 }] });
+  assert.equal(A.H.ws.last('rolled').ls[0].some(isGoldPieces), false, 'one chest a day, wherever it is opened');
+  assert.equal((await A.gained([{ i: U(41), k: 'stock', key: 'rite:0', c: countOf(gold) }])).rs[0].c, 0, 'its gold taken once');
+  // a rite stands on the road: no chest is asked in a building
+  const B = await seated('on', TAVERN);
+  await B.H.send({ t: 'roll', q: 1, s: [{ k: 'rite', i: 0 }] });
+  assert.deepEqual(B.H.ws.last('rolled').ls, [[]], 'asked anywhere: the newest seat is the tavern, and stands none');
+  // a camp: each marker its own list, the same each time it is asked; a Bounty's doubles the matrix
+  await A.H.send({ t: 'roll', q: 62, s: [{ k: 'camp', i: 3 }, { k: 'camp', i: 3 }, { k: 'camp', i: 4 }] });
+  const camps = A.H.ws.last('rolled').ls;
+  assert.deepEqual(camps[0], camps[1]);
+  assert.notDeepEqual(camps[0], camps[2]);
+  const piece = camps[0].find((it) => !stacks(it));
+  assert.ok(piece, 'a piece in the camp (guard)');
+  assert.ok(proved((await A.packed([arrival(42, piece, 'camp:3')])).rs[0]), 'taken where the camp stands');
+  assert.equal((await A.packed([arrival(43, piece, 'camp:3')])).rs[0].no, 'source', 'and once');
+  assert.equal((await A.packed([arrival(44, piece, 'camp:4')])).rs[0].no, 'source', 'never off another camp\'s list');
+});

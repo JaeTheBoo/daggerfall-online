@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { skyClassicMinutes } from '../../src/net/skyLaw.js';
 import { SEARCH_COOLDOWN_MINUTES, SEARCH_KINDS, SEARCH_LOOT_MAX } from '../../src/systems/searchables.js';
-import { SEARCH_PERIOD_MINUTES, STOCK_KINDS, STOCK_AT_RE, stockAskOf, stockFrameOk, stockSourceOk } from '../../src/net/realm/stockBook.js';
+import { SEARCH_PERIOD_MINUTES, STOCK_KINDS, stockAtOk, stockAskOf, stockFrameOk, stockSourceOk } from '../../src/net/realm/stockBook.js';
 import { createStock } from '../../game-server/src/stock.js';
 import { stockRolledBody } from '../../game-server/src/stockRolls.js';
 import { stockReady } from '../../game-server/src/lootRolls.js';
@@ -40,8 +40,8 @@ test('search stock: the law - a search names a thing the game searches and no bu
   const frame = (s) => ({ t: 'roll', q: 1, s });
   assert.equal(stockFrameOk(frame([crate(1), crate(2)])), true);
   assert.equal(stockFrameOk(frame([crate(1), { k: 'shelf', i: 0, bt: 5 }])), false, 'a search and a shelf read different seats');
-  assert.deepEqual(['search:0', 'search:999', 'shelf:23'].map((at) => STOCK_AT_RE.test(at)), [true, true, true]);
-  assert.deepEqual(['search:1000', 'search:01', 'shelf:100', 'search:'].map((at) => STOCK_AT_RE.test(at)), [false, false, false, false]);
+  assert.deepEqual(['search:0', 'search:999', 'shelf:23'].map(stockAtOk), [true, true, true]);
+  assert.deepEqual(['search:1000', 'search:01', 'shelf:100', 'shelf:24', 'search:'].map(stockAtOk), [false, false, false, false, false]);
 });
 
 test('search stock: each character has its own find of a crate, the same each time it asks, with what the search came to', async () => {

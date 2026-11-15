@@ -75,7 +75,8 @@ import { PACE_ASK_MS } from '../../src/net/realm/stepLaw.js';
 import { landFrameOk, portalFrameOk, leapBound, leapFell } from '../../src/net/realm/leapLaw.js';
 import { leapBookHeld, clockLeapt, clockJourneyed, landingPixel, landed, anchorLooked, stonesOut } from './homeLeap.js';
 import { portalOpened } from './portalRing.js';
-import { stockFrameOk, searchSource } from '../../src/net/realm/stockBook.js';
+import { stockFrameOk, searchSource, stockLawOf } from '../../src/net/realm/stockBook.js';
+import { stockCoinClaims, stockCoinsPaid } from './homeStockCoin.js';
 import { nearAsked, nearMentor } from './pupilNear.js';
 import { journeyLed, journeyRode } from './journeyRide.js';
 import { openGsEvs, gsEvValid, gsEvMarkValid, GS_EV_SIG_HEADER, GS_EV_MAX_BYTES, GS_EV_PRODUCER_RE } from '../../src/net/gsEvLaw.js';
@@ -309,6 +310,11 @@ export function movesModeNow(env) {
   ownModesNow(env);
   const v = relayCfgValue(cfgHeld.cfg, env, 'moves');
   return v === 'log' || v === 'on' ? v : 'off';
+}
+/** The words of the stock's law the homes hold (stockBook.js stockLawOf), read as the modes are. @param {any} env */
+export function stockLawNow(env) {
+  ownModesNow(env);
+  return stockLawOf(relayCfgValue(cfgHeld.cfg, env, 'stockLaw'));
 }
 /** How long after a room asked a character's pace its checkpoints still send the judge the new save. */
 const PACE_WANTED_MS = 120_000;
@@ -1361,6 +1367,8 @@ export class Character {
       // them, refused, or paid and counted where the home only watches
       const unsold = groupHeld('fleet') ? m.cs.filter((/** @type {any} */ c) => c.k === 'trade') : [];
       if (unsold.length && mode === 'on') m.cs = m.cs.filter((/** @type {any} */ c) => c.k !== 'trade');
+      // coin off one of the server's lists is the stock's to give up (homeStockCoin.js)
+      const coins = stockCoinClaims(m, mode, stockLawNow(this.env));
       const w = claimsWorked(heldOf(h.heldClock) ?? newHeld(), h.flags, m.cs.filter((/** @type {any} */ c) => c.k !== 'pile'), { level, log: mode === 'log', waited: this.saleWaits });
       if (unsold.length && mode === 'on') for (const c of unsold) w.rs.push({ i: c.i, c: 0, why: 'kind' });
       if (unsold.length) w.flags = flagsWith(w.flags, mode === 'on' ? 'trade-held' : 'log-trade-held');
@@ -1390,6 +1398,7 @@ export class Character {
         }
         w.rs.push({ i: c.i, c: given || mode === 'log' ? c.c : 0, ...(given ? {} : { why: 'wait' }) });
       }
+      await stockCoinsPaid(this, h, w, coins, mode);
       // gold the page paid out: off the home's count at once, and room for it to come back (purseMoved)
       const spent = spendValid(m.sp) ? Math.min(m.sp, Math.max(0, this._goldHeld(h))) : 0;
       if (spent > 0) {

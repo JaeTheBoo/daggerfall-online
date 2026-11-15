@@ -17,6 +17,9 @@ import { rollSearchOutcome, mintSearchFind, SEARCH_KINDS, SEARCH_LOOT_MAX } from
 import { dungeonRarityTier, dungeonFamily } from '../../src/systems/loot/lootRarity.js';
 import { stockSourceOk, STOCK_LIST_MAX, STOCK_ROLL_KIND } from '../../src/net/realm/stockBook.js';
 import { asOnlinePage } from './lootRolls.js';
+import { treasurePileItems, campPileItems, treasureHall } from '../../src/systems/loot/pileRolls.js';
+import { riteChestItems } from '../../src/systems/riteChest.js';
+import { isCellRoom } from '../../src/net/wire.js';
 
 const STOCK_LUCK = 50;
 const GRAVEYARD_TYPE = 18;
@@ -91,6 +94,20 @@ function searchFind(m, rolls, sheet, place) {
 }
 
 /**
+ * The pieces of a container the page lays as a scene's own, by the chain the page rolls it with (pileRolls.js,
+ * riteChest.js) on the list's dice, or null for another kind. A treasure pile reads the location's type from the
+ * files, where they name the place. @param {any} m @param {{ level: number, gender: string }} sheet @param {any} place
+ * @param {() => number} rolls
+ */
+function scenePile(m, sheet, place, rolls) {
+  const who = { ...sheet, luck: STOCK_LUCK, rolls };
+  if (m.s.k === 'treasure') return asOnlinePage(() => withDice(rolls, () => treasurePileItems(place?.locationType ?? m.s.lt ?? -1, who)));
+  if (m.s.k === 'camp') return asOnlinePage(() => withDice(rolls, () => campPileItems({ ...who, bounty: m.s.b === 1 })));
+  if (m.s.k === 'rite') return asOnlinePage(() => withDice(rolls, () => riteChestItems(sheet.level, rolls)));
+  return null;
+}
+
+/**
  * The list `m` names: `{ key, seat, day, s, lv, g }`, the source `s` as the page named it, the character's level and
  * gender as its home holds them. Answers the pieces, which of them never sell out, and the least each costs.
  * @param {any} m
@@ -106,6 +123,9 @@ export function rollStock(m) {
   // a list the place does not hold is an empty one, kept as any list is: it is never rolled again that day
   const no = stockNowhere(m.seat, m.s, place);
   if (no) return { items: [], endless: [], floors: [], no };
+  // a scene's own container: a treasure pile, a camp's pile, a rite's chest, each taken for nothing
+  const pile = scenePile(m, sheet, place, dice);
+  if (pile) return { items: pile.slice(0, STOCK_LIST_MAX), endless: pile.map(() => false), floors: pile.map(() => 0) };
   if (m.s.k === 'search') {
     // a kind the game does not search is no list; a find is taken, never bought, and its outcome rides beside it
     if (!Object.hasOwn(SEARCH_KINDS, m.s.sk)) throw new RangeError('search kind');
@@ -142,10 +162,18 @@ export function stockNowhere(seat, s, place) {
   const holds = stockPlaceOf(seat);
   // a building's type is the files' word only where they hold its block as the page stands it (stockPlaces.js)
   const type = holds && Number.isSafeInteger(holds.shelves) ? (place?.building?.type ?? null) : null;
-  if ((s.k === 'shelf' || s.k === 'house' || s.k === 'guild') && type != null) {
+  if ((s.k === 'shelf' || s.k === 'house' || s.k === 'guild' || s.k === 'treasure') && type != null) {
     if (s.bt !== type) return 'type';
     if (s.k === 'shelf' && !isShop(type)) return 'shop';
   }
+  // a treasure pile stands in a tavern or a hall of the two guilds, at a marker the building's files hold
+  if (s.k === 'treasure') {
+    if (!seat.startsWith('interior:')) return 'seat';
+    if (!treasureHall(type ?? s.bt, s.f)) return 'hall';
+    if (Number.isSafeInteger(holds?.treasures) && s.i >= holds.treasures) return 'index';
+  }
+  // a camp's pile and a rite's chest stand on the road
+  if ((s.k === 'camp' || s.k === 'rite') && !isCellRoom(seat)) return 'seat';
   if (s.k === 'search') {
     if (s.gy === 1) return s.sk === 'tombstone' ? null : 'kind';
     // the game searches nothing above ground but a graveyard's stones

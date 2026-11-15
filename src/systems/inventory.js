@@ -30,7 +30,7 @@ import { cardWorth } from '../net/card/cardWorthLaw.js';   // AUDIT CARDS-6 A6: 
 import { PATRON_COUNTER_MARK, COUNTER_PAID_MARK, COUNTER_VALUE_MARK } from '../net/patronLaw.js';   // AUDIT LW-II-2 S1: a stack keeps the counter's mark (the law imports nothing)
 import { isStolen, markStolen } from './stolenGoods.js';   // STOLEN-GOODS: a stolen piece stacks with stolen kin alone, and a split keeps the mark (a leaf)
 import { sameFoundMark, carryFoundMark } from './item/foundMark.js';
-import { gainTold } from './gainGate.js';   // gold in is claimed of the character's home
+import { gainTold, coinTaken } from './gainGate.js';   // gold in is claimed of the character's home
 
 /** A letter of credit for `value` put at the front of `entity`'s pack, and claimed of the home as coin is, by its
  *  source (gainGate.js). @param {any} entity @param {number} value @param {string | null} [source] */
@@ -580,7 +580,7 @@ export function takeOneInto(entity, fromList, item) {
   const at = fromList.indexOf(item);
   if (at < 0) return null;
   fromList.splice(at, 1);
-  if (isGoldPieces(item)) addGoldPieces(entity, item.stackCount ?? 1, 'take');
+  if (isGoldPieces(item)) addGoldPieces(entity, item.stackCount ?? 1, coinTaken(item));
   else {
     entity.items = entity.items || [];
     addItem(entity.items, item); tellTaken(item);   // LOOT8: a piece taken into the pack - a body's bulk take, a peer's grant
