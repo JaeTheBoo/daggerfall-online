@@ -753,9 +753,11 @@ own refusal first, on what the page holds. They reach the asks through a leaf th
 function, as before. A mix that no recipe answers spends its units on the page, since a fall is free. A station's brew
 is the account service's.
 
-**Not yet acts.** A soul trapped in a gem and an item a Create Item spell makes are still the page's.
-Under `claims` `on` the home puts them back: a filled gem is a change of power, and a conjured piece arrives from
-nothing.
+**Served pieces.** A soul trapped on a held foe and an item a Create Item spell makes are the game server's, laid by
+the home (`server/src/homeServedPieces.js`, Server-Combat's Soul Trap and Create Item). Where the home holds the rules,
+a gem the page fills itself is a change of power, and a piece it conjures itself arrives from nothing: both are put
+back. A numbered change may add a piece (`m`), which the page lays (`src/net/realm/servedPieceLaw.js`
+`servedPiecesAdded`).
 
 ## The judge
 

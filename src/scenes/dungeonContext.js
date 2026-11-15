@@ -193,7 +193,8 @@ import { getNearbyObjects } from '../systems/nearbyObjects.js';   // X9: the dis
 import { preloadBookArt } from '../ui/bookReader.js'; import { makeOpenBookHook } from '../ui/bookDoor.js';   // B1; EB1: the reader's ONE door
 import { worldMinutes, skyMinutes, ownMinutes, setOwnMinutes, advanceOwnMinutes, sharedClockOn } from '../systems/worldTick.js';   // WORLD8: the relay's clock stamps a death and a take
 import { ListPickerWindow, listPickerArtLoaded, preloadListPickerArt } from '../ui/listPicker.js';   // X11b: the Create Item picker
-import { createItemLabels, grantCreatedItem, lastCreateItemIndex, setLastCreateItemIndex } from '../systems/createItem.js';   // X11b
+import { createItemLabels, lastCreateItemIndex, setLastCreateItemIndex } from '../systems/createItem.js';   // X11b
+import { conjurePicked } from '../systems/createItemAsk.js';   // a pick the game server's cast owes: the home mints it
 import {
   missileArchive, MISSILE_SPEED, ARROW_FLIGHT_SPEED, missileReach,   // ROAD-H tail: the reach along the normalised direction; BAL-ARCHERY: a shaft's speed
   MISSILE_LIFESPAN_S, sweepFrom,   // AUDIT WALL-SHAFT W1
@@ -3558,7 +3559,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
         selectedIndex: lastCreateItemIndex(),   // the static (:29)
         onPick: (i) => {
           setLastCreateItemIndex(i);
-          const made = grantCreatedItem(playerEntity, i, {
+          const made = conjurePicked(playerEntity, i, {
             gender: playerEntity.gender ?? 'male',
             nowMinutes: Math.floor(classicMinutesRef.value),
             rounds: rounds ?? 0,

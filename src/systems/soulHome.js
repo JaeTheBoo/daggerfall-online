@@ -13,6 +13,9 @@ export function setSoulHome(on) {
   held = !!on;
 }
 
+/** Whether the home lays what the game server rolled or saw: a soul, a conjured piece. */
+export const homeLaysServed = () => held;
+
 /** Whether the page leaves the soul of a foe that fell to the home: a foe the game server holds (`served`), while the
  *  home holds the rules. @param {boolean} served */
 export const soulLeftToHome = (served) => held && !!served;

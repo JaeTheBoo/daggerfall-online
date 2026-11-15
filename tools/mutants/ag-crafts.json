@@ -457,5 +457,104 @@
     "tests": [
       "test/server/homeservedsouls.test.js"
     ]
+  },
+  {
+    "name": "CRAFTS5-conj-owed",
+    "file": "game-server/src/spells.js",
+    "old": "      if (e && isCreateItem(e)) (s.conj ??= []).push(Math.max(0, rollDuration(e, level) - 1));",
+    "new": "",
+    "tests": [
+      "test/server/homeconjured.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-conj-spent",
+    "file": "game-server/src/spells.js",
+    "old": "    return conj?.length ? conj.shift() : null;",
+    "new": "    return conj?.length ? conj[0] : null;",
+    "tests": [
+      "test/server/homeconjured.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-conj-no-cast",
+    "file": "game-server/src/seatDeeds.js",
+    "old": "    const r = room.foes.spells?.conjureTaken?.(seat) ?? null;",
+    "new": "    const r = room.foes.spells?.conjureTaken?.(seat) ?? 20;",
+    "tests": [
+      "test/server/homeconjured.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-conj-deed-row",
+    "file": "src/net/gsDeedLaw.js",
+    "old": "  if (frame?.k === DEED_CONJURE) return count(frame.x) && frame.x < CREATE_ITEM_ROWS.length ? { k: DEED_CONJURE, q: 0, x: frame.x } : null;",
+    "new": "  if (frame?.k === DEED_CONJURE) return count(frame.x) ? { k: DEED_CONJURE, q: 0, x: frame.x } : null;",
+    "tests": [
+      "test/server/homeconjured.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-conj-law-row",
+    "file": "src/net/realm/servedPieceLaw.js",
+    "old": "  if (ev.k === 'conj') return whole(ev.x) && ev.x < CREATE_ITEM_ROWS.length && whole(ev.r);",
+    "new": "  if (ev.k === 'conj') return whole(ev.x) && whole(ev.r);",
+    "tests": [
+      "test/server/homeconjured.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-conj-minted-id",
+    "file": "server/src/homeServedPieces.js",
+    "old": "    it.uid = mintItemId();",
+    "new": "",
+    "tests": [
+      "test/server/homeconjured.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-conj-caught",
+    "file": "server/src/homeServedPieces.js",
+    "old": "  for (const c of after) if (c?.[SERVED_MARK] === 1) servedPiecesAdded(paged, c);",
+    "new": "",
+    "tests": [
+      "test/server/homeconjured.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-conj-change-adds",
+    "file": "src/net/realm/homeChange.js",
+    "old": "    (ch.m === undefined || piecesPart(ch.m, (it) => record(it) && idOk(it.uid))) &&",
+    "new": "    ch.m === undefined &&",
+    "tests": [
+      "test/server/homeconjured.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-conj-once",
+    "file": "src/net/realm/servedPieceLaw.js",
+    "old": "    if (items.some((x) => x?.uid === it.uid)) continue;",
+    "new": "",
+    "tests": [
+      "test/server/homeconjured.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-conj-page-tells",
+    "file": "src/systems/createItemAsk.js",
+    "old": "  if (!conjureServed()) return grantCreatedItem(entity, i, opts);",
+    "new": "  return grantCreatedItem(entity, i, opts);",
+    "tests": [
+      "test/server/homeconjured.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-conj-page-lays",
+    "file": "src/scenes/realmHomeHost.js",
+    "old": "    if (ch?.m && servedPiecesAdded(entity, ch)) packTold();",
+    "new": "",
+    "tests": [
+      "test/server/homeconjured.test.js"
+    ]
   }
 ]

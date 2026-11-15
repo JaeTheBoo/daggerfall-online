@@ -54,7 +54,7 @@ export const CHANGE_PIECES_MOST = 32;
 const piecesPart = (v, each) => Array.isArray(v) && v.length > 0 && v.length <= CHANGE_PIECES_MOST && v.every(each);
 const idOk = (/** @type {unknown} */ u) => typeof u === 'string' && /^[0-9a-f]{16}$/.test(u);
 
-/** Whether `ch` is a told change: its number, and uses, shifts, gold or pieces. @param {any} ch */
+/** Whether `ch` is a told change: its number, and uses, shifts, gold, or pieces dropped, put back or added (`m`). @param {any} ch */
 export function changeValid(ch) {
   if (!record(ch) || !whole(ch.n) || ch.n < 1) return false;
   if (
@@ -63,12 +63,14 @@ export function changeValid(ch) {
     ch.c === undefined &&
     ch.p === undefined &&
     ch.x === undefined &&
-    ch.b === undefined
+    ch.b === undefined &&
+    ch.m === undefined
   )
     return false;
   return (
     (ch.x === undefined || piecesPart(ch.x, idOk)) &&
     (ch.b === undefined || piecesPart(ch.b, (it) => record(it) && idOk(it.uid))) &&
+    (ch.m === undefined || piecesPart(ch.m, (it) => record(it) && idOk(it.uid))) &&
     (ch.u === undefined || usesValid(ch.u)) &&
     (ch.d === undefined || shiftsValid(ch.d)) &&
     (ch.c === undefined || goldMove(ch.c)) &&

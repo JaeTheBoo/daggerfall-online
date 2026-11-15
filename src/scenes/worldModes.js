@@ -213,7 +213,8 @@ import { identifySpellPass, identifiedTallyText, notEnoughSpellPointsText, trade
 import { liveBundles, dispelBundle, dispellableBundles, DISPEL_MAGIC_TEXT } from '../systems/mysticism.js';   // X10: the Dispel Magic picker
 import { ListPickerWindow, listPickerArtLoaded } from '../ui/listPicker.js';   // X10
 import { chapterRollWindow } from '../ui/chapterRoll.js';   // CHAP5a: the hall's roll, the shelf's first book
-import { createItemLabels, grantCreatedItem, lastCreateItemIndex, setLastCreateItemIndex } from '../systems/createItem.js';   // X11b
+import { createItemLabels, lastCreateItemIndex, setLastCreateItemIndex } from '../systems/createItem.js';   // X11b
+import { conjurePicked } from '../systems/createItemAsk.js';   // a pick the game server's cast owes: the home mints it
 import { announceLevelUp, levelOwed } from '../ui/levelUp/levelNotice.js';   // LV2: the level-up notification, and the skin fork over whether the window opens itself
 import { createCharSheetWindow } from '../ui/charSheetDoor.js';   // AUDIT 21 hosts F3: levelling in a building; LV1: through the ONE seam, so this host wears the skin's face like the other three
 import { NativeTradeWindow, preloadTradeArt, TRADE_RECTS } from '../ui/native/nativeTrade.js';   // U8c
@@ -13124,7 +13125,7 @@ export function createWorldModes(host) {
         selectedIndex: lastCreateItemIndex(),
         onPick: (i) => {
           setLastCreateItemIndex(i);   // the static, updated in ItemPicker_OnItemPicked (:113)
-          const made = grantCreatedItem(playerEntity, i, {
+          const made = conjurePicked(playerEntity, i, {
             gender: playerEntity.gender ?? 'male',
             nowMinutes: Math.floor(ownMinutes()),
             rounds: rounds ?? 0,

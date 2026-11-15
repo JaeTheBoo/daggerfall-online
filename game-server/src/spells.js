@@ -4,6 +4,7 @@
 // A missile flies on the room's flight core (spellFlight.js), which hands each landing back here (`landAt`, `foeLandAt`).
 import { calculateCastCost, castSchool } from '../../src/systems/spellcost.js';
 import { applySpell, isSpellReflectionEffect, isComprehendLanguages, rollDuration, chanceValue } from '../../src/systems/effects.js';
+import { isCreateItem } from '../../src/systems/effects.js';
 import { tellSpellLanded, schoolMult } from '../../src/systems/spell/spellPower.js';
 import { dice100 } from '../../src/combat/formulas.js';
 import { near } from '../../src/systems/loot/lootPowers.js';
@@ -315,6 +316,8 @@ export class RoomSpells {
    */
   _self(seat, s, spell, level, nowMs) {
     for (const e of spell.effects ?? []) {
+      // a Create Item the server saw land is one piece its seat may pick, for the rounds its page's picker reads
+      if (e && isCreateItem(e)) (s.conj ??= []).push(Math.max(0, rollDuration(e, level) - 1));
       if (e && isComprehendLanguages(e)) this._tongue(seat, s, e, level, nowMs);
       if (!e || !isSpellReflectionEffect(e)) continue;
       const rounds = rollDuration(e, level);
@@ -322,6 +325,15 @@ export class RoomSpells {
       renew(s.mirror, rounds, nowMs, () => savedEntry(seat.sheet, 'spellReflection', nowMs, this.book, true) ?? { chance: ownWardChance(seat.sheet, spell, e, level), until: -Infinity });
     }
     return { landed: 0 };
+  }
+
+  /**
+   * One Create Item the seat cast and has not picked yet (`_self`), taken: its rounds, or null for none.
+   * @param {any} seat @returns {number | null}
+   */
+  conjureTaken(seat) {
+    const conj = this.seats.get(casterKeyOf(seat))?.conj;
+    return conj?.length ? conj.shift() : null;
   }
 
   /**

@@ -1315,6 +1315,13 @@ before it heard the change is read with the gem laid. The page fills no gem of i
 (`src/systems/soulHome.js`), and a gem it fills is a change of power, put back. With no such home, the client `j`
 names fills its own gem by the settled roll (`attemptSoulTrap`), or says it has none. No other client fills a gem.
 
+**Create Item.** A self cast of Create Item that lands on the server owes its seat one piece, for the rounds the
+server rolled (`RoomSpells.conjureTaken`). The page's picker sends its row as a `ci` deed (`src/systems/createItemAsk.js`
+`conjurePicked`), which spends one owed piece and tells the seat's home a `conj` event. A deed with nothing owed does
+nothing. The home mints the piece as the picker mints it (`createTempItem`), at the save's classic minute, under an id
+of its own. It tells the piece as a numbered change that adds it, and the page lays it and says it. Where no game
+server runs the room, or the home holds no rules, the page mints the piece itself.
+
 **The client.** `src/scenes/gsMagicHost.js` is wired by `gsShadowHost.js`, so no host grows. While the server runs
 the room's foes, it opens `src/systems/servedCasts.js` to the cast engine (`src/scenes/hostMagic.js`):
 

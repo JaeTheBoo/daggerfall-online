@@ -4,8 +4,12 @@
 // Azura's Star first, as the page's kill door fills it (mysticism.js fillEmptyTrap). The gem is laid on the save at
 // once and told as a numbered change, so a page that missed the frame is told it again; a checkpoint the page took
 // before it heard the change carries it too (servedPiecesCaught), so the empty gem it sent is no soul spent. The page
-// fills no gem of its own for such a foe, and one it fills is a change of power the piece book puts back.
+// fills no gem of its own for such a foe. A Create Item's piece is minted here, under an id of the home's, for the row
+// the page picked, and told as a change that adds it (`m`). A gem or a piece the page makes itself is put back.
 import { fillEmptyTrap } from '../../src/systems/mysticism.js';
+import { createTempItem } from '../../src/systems/createItem.js';
+import { mintItemId } from '../../src/systems/item/itemIds.js';
+import { servedPiecesAdded } from '../../src/net/realm/servedPieceLaw.js';
 import { lawfulItem } from '../../src/systems/item/itemLaw.js';
 import { DWARVEN_DRAGON_ID } from '../../src/characters/dwarvenDragonId.js';
 import { placePieces } from '../../src/net/realm/pieceBook.js';
@@ -53,9 +57,29 @@ export function soulsLaid(save, evs) {
 }
 
 /**
+ * Conjured pieces for the `conj` events of `evs`, put in save `save`'s pack (parsed, in place), each minted as the
+ * page's picker mints it (createItem.js createTempItem) at the save's classic minute `minutes`, under a new id.
+ * Answers the pieces, as the save now holds them.
+ * @param {any} save @param {any[]} evs @param {number} minutes
+ */
+export function conjuredLaid(save, evs, minutes) {
+  /** @type {any[]} */
+  const m = [];
+  for (const ev of evs) {
+    if (ev?.k !== 'conj') continue;
+    const it = createTempItem(ev.x, { gender: save.gender === 'female' ? 'female' : 'male', nowMinutes: minutes, rounds: ev.r });
+    if (!it || !lawfulItem(it)) continue;
+    it.uid = mintItemId();
+    (Array.isArray(save.items) ? save.items : (save.items = [])).push(it);
+    m.push(JSON.parse(JSON.stringify(it)));
+  }
+  return m;
+}
+
+/**
  * The served-piece events a batch brought for character `h` of home `home`, laid where the home holds the rules
- * (`mode` not `off`; there the page fills its own gem by the server's roll on the foe's record). The gems filled are
- * one numbered change, and each event's word goes to the page to say.
+ * (`mode` not `off`; there the page fills its own gem by the server's roll on the foe's record). The gems filled and
+ * the pieces conjured are one numbered change, and each event's word goes to the page to say.
  * @param {any} home @param {any} h @param {any[]} evs @param {string} mode
  */
 export async function servedPiecesLaid(home, h, evs, mode) {
@@ -64,19 +88,23 @@ export async function servedPiecesLaid(home, h, evs, mode) {
   const save = saveOf(h.save);
   if (!save) return;
   const { b, words } = soulsLaid(save, evs);
-  if (b.length) {
+  const sky = home._fieldsOf(h).classicMinutes;
+  const m = conjuredLaid(save, evs, Number.isFinite(sky) ? Math.floor(sky) : 0);
+  if (b.length || m.length) {
     // any older word for the gem goes: the save's copy, with its soul, is the one the next checkpoint is held to
     home._pieceBookSet(h, craftBooked(home._pieceBook(h), { b }, home.arrived));
     h.save = JSON.stringify(save);
     const due = Date.now() + HOME_FLUSH_SOON_MS;
     h.due = h.dirty && h.due != null ? Math.min(h.due, due) : due;
     h.dirty = true;
-    const told = home._change(o, { b: b.slice(0, 32), [SERVED_MARK]: 1 });
-    console.log(`made: ${h.id} ${mode} soul laid in ${b.map((it) => it.uid).join(' ')}`);
+    const told = home._change(o, { ...(b.length ? { b: b.slice(0, 32) } : {}), ...(m.length ? { m: m.slice(0, 32) } : {}), [SERVED_MARK]: 1 });
+    if (b.length) console.log(`made: ${h.id} ${mode} soul laid in ${b.map((it) => it.uid).join(' ')}`);
+    if (m.length) console.log(`made: ${h.id} ${mode} conjured ${m.map((it) => it.uid).join(' ')}`);
     await home._keepLight();
     home._tell({ t: 'own', ...told });
   }
   for (const a of words) home._tell({ t: 'served', w: 'soul', a });
+  for (const it of m) home._tell({ t: 'served', w: 'conj', u: it.uid });
 }
 
 /**
@@ -86,4 +114,5 @@ export async function servedPiecesLaid(home, h, evs, mode) {
  */
 export function servedPiecesCaught(paged, after) {
   for (const c of after) if (c?.[SERVED_MARK] === 1) placePieces(paged, c);
+  for (const c of after) if (c?.[SERVED_MARK] === 1) servedPiecesAdded(paged, c);
 }
