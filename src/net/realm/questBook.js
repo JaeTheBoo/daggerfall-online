@@ -29,6 +29,11 @@ export const QUEST_SEED_RE = /^[0-9a-f]{16}$/;
 /** A script's name and an item's symbol, as a key carries them. */
 export const QUEST_NAME_RE = /^[\w$-]{1,48}$/;
 const NAME_RE = QUEST_NAME_RE;
+/** A person's symbol as a script's `change repute with` line names it, and the most such a line moves. */
+export const QUEST_SYMBOL_RE = /^[\w.-]{1,48}$/;
+export const QUEST_REGARD_MOST = 100;
+/** A questline's ending, as its sheet names it (systems/questlines/qlSheets.js). */
+export const QUEST_OUTCOME_RE = /^[\w-]{1,48}$/;
 const KEY_RE = /^([\w$-]{1,48})\|(-?\d{1,9})\|([\w$*-]{1,48})$/;
 
 const count = (/** @type {unknown} */ v) => Number.isSafeInteger(v) && /** @type {number} */ (v) >= 0;
@@ -62,7 +67,7 @@ export function questKeyParts(key) {
  * A take: script `s`, roll `n`, held second `at`, its gold (`g`: symbol, coin minted, coin paid) and its pieces not
  * yet in the pack (`p`: symbol, print, how many). The book: the seed `sd`, the next roll's number `n`, the takes
  * `t`, the keys of ended takes `dn`, and `ad` once the quests of the save it started from were taken in.
- * @typedef {{ s: string, n: number, at: number, g?: [string, number, number][], p?: [string, string, number][], f?: number }} Take
+ * @typedef {{ s: string, n: number, at: number, g?: [string, number, number][], p?: [string, string, number][], f?: number, r?: [string, number, number][] }} Take
  * @typedef {{ sd?: string, n?: number, ad?: 1, t?: Take[], dn?: string[] }} QuestBook
  */
 /** @param {unknown} v @returns {Take | null} */
@@ -85,6 +90,9 @@ function takeOf(v) {
         within(e[2], 65_535),
     )
     .slice(0, QUEST_ITEMS_MAX);
+  const r = (Array.isArray(o.r) ? o.r : [])
+    .filter((e) => Array.isArray(e) && e.length === 3 && QUEST_SYMBOL_RE.test(e[0]) && regardOk(e[1]) && within(e[2], 1000))
+    .slice(0, QUEST_ITEMS_MAX);
   return {
     s: o.s,
     n: o.n,
@@ -93,6 +101,8 @@ function takeOf(v) {
     ...(p.length ? { p: p.map((e) => /** @type {[string, string, number]} */ ([e[0], e[1], e[2]])) } : {}),
     // the questor's faction, which a success's regard goes to where the server holds the guilds
     ...(within(o.f, 1_000_000) && o.f > 0 ? { f: o.f } : {}),
+    // each script line of regard the server gave, by its person and amount, and how many times
+    ...(r.length ? { r: r.map((e) => /** @type {[string, number, number]} */ ([e[0], e[1], e[2]])) } : {}),
   };
 }
 /** `v` as a quest book, a fresh copy, or null when it holds nothing. @param {unknown} v @returns {QuestBook | null} */
@@ -119,17 +129,22 @@ export const questBookSeeded = (book, mint) => {
 };
 
 /** What a page says of the questor's guild: its group, the character's rank in it and its power. @param {any} g */
+/** A script line's amount of regard: whole, never nothing. @param {unknown} v */
+const regardOk = (v) => Number.isSafeInteger(v) && v !== 0 && Math.abs(/** @type {number} */ (v)) <= QUEST_REGARD_MOST;
 const guildOk = (g) =>
   record(g) && within(g.gg, 1_000_000) && within(g.rk, QUEST_RANK_MOST) && within(g.pw, QUEST_POWER_MOST);
 /**
  * Whether `m` is a quest frame: its number and `take` (script `s`, roll `n`, the questor's faction `f`, its guild `g`
- * where the character is a member, the region's prices `rp`) or `end` (script `s`). @param {any} m
+ * where the character is a member, the region's prices `rp`), `end` (script `s`, its success `ok`, a questline's
+ * ending `o`) or `rep` (a `change repute with` line of script `s` that ran: person `p`, amount `v`, the faction `f` the
+ * page's person stands in). @param {any} m
  */
 export const questFrameOk = (m) =>
   record(m) &&
   count(m.q) &&
   NAME_RE.test(m.s) &&
-  ((m.k === 'end' && (m.ok === undefined || m.ok === 0 || m.ok === 1)) ||
+  ((m.k === 'end' && (m.ok === undefined || m.ok === 0 || m.ok === 1) && (m.o === undefined || QUEST_OUTCOME_RE.test(m.o))) ||
+    (m.k === 'rep' && QUEST_SYMBOL_RE.test(m.p) && regardOk(m.v) && within(m.f, 1_000_000) && m.f > 0) ||
     (m.k === 'take' &&
       count(m.n) &&
       within(m.f, 1_000_000) &&
@@ -232,10 +247,20 @@ export function questPieceProved(book, key, print) {
   return { book: questBookOf({ ...b, t }), ok: true, many };
 }
 
-/** The questor's faction of script `s`'s take, or 0. @param {QuestBook | null} book @param {string} s */
-export function questTakeFaction(book, s) {
-  const take = (questBookOf(book)?.t ?? []).find((t) => t.s === s);
-  return Number.isSafeInteger(take?.f) ? /** @type {number} */ (take?.f) : 0;
+/** The take of script `s`, or null. @param {QuestBook | null} book @param {string} s @returns {Take | null} */
+export const questTakeOf = (book, s) => (questBookOf(book)?.t ?? []).find((t) => t.s === s) ?? null;
+/** How many times the take of script `s` was given its line of regard to person `t` by `v`: 0 for a take that never
+ *  was. @param {Take | null} take @param {string} t @param {number} v */
+export const questRegardGiven = (take, t, v) => (take?.r ?? []).find((e) => e[0] === t && e[1] === v)?.[2] ?? 0;
+/** `book` with that line of the take of script `s` given once more. @param {QuestBook | null} book @param {string} s
+ *  @param {string} t @param {number} v @returns {QuestBook | null} */
+export function questRegarded(book, s, t, v) {
+  const b = questBookOf(book);
+  const take = (b?.t ?? []).find((x) => x.s === s);
+  if (!b || !take) return b;
+  const n = questRegardGiven(take, t, v) + 1;
+  const r = [...(take.r ?? []).filter((e) => e[0] !== t || e[1] !== v), /** @type {[string, number, number]} */ ([t, v, n])];
+  return questBookOf({ ...b, t: (b.t ?? []).map((x) => (x === take ? { ...take, r } : x)) });
 }
 /** `book` with the take of script `s` ended: what it had not paid is gone, and its roll is taken no more.
  *  @param {QuestBook | null} book @param {string} s @returns {QuestBook | null} */

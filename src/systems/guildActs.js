@@ -67,6 +67,18 @@ export function questStood(/** @type {any} */ entity, /** @type {unknown} */ f) 
   return !!store && changeReputation(store, /** @type {number} */ (f), QUEST_SUCCESS_REP, true) !== false;
 }
 
+/**
+ * Regard the server gives on the judge's faction book: `movesOf(dict)` names each move, a faction, by how much and
+ * whether through its allies and tree (game-server/src/questRegard.js). Answers whether any was given.
+ * @param {any} entity @param {(dict: Map<number, any>) => [number, number, boolean][]} movesOf
+ */
+export function regardGiven(entity, movesOf) {
+  const store = factionDict ? ensureFactionRep(entity, factionDict) : null;
+  const moves = store ? movesOf(store.dict) : [];
+  for (const [f, v, through] of moves) changeReputation(store, f, v, through);
+  return moves.length > 0;
+}
+
 /** A donation's favour on the judge, the same roll the page reads (serviceActs.js donate): divine `v`'s regard may
  *  rise by one where the judge holds the faction book. The page's own run leaves it to the page. */
 export function donatedFavour(/** @type {any} */ entity, /** @type {unknown} */ v, /** @type {number} */ amount, /** @type {number} */ roll) {

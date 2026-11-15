@@ -47,6 +47,7 @@ import { SKILL_ADVANCEMENT_MULTIPLIER } from '../advancement.js';   // Q5: Train
 import { liveStat, FATIGUE_LOSS } from '../statMods.js';   // Q5: WhenAttributeLevel/TrainPc
 import { CRIMES } from '../court.js';   // Q5: SetPlayerCrime's enum
 import { makeItemPermanent } from './item.js';
+import { questRegardTold } from '../questHome.js'; // a line of regard told to the character's home, which gives it
 import { isGoldPieces } from '../inventory.js';   // E4: GetItem's IsOfTemplate(Currency, Gold_pieces) test, one spelling
 import { QUEST_MESSAGES } from './quest.js';
 import { customParseInt, isPlayerAtBuildingType, isPlayerAtDungeonType, MARKER_PREFERENCE } from './place.js';
@@ -2193,6 +2194,7 @@ export class ChangeReputeWith extends ActionTemplate {
     const person = this.parentQuest.getPerson(this.target);
     if (!person) { this.setComplete(); return; }
     this.parentQuest.hooks?.changeReputation?.(person.factionId, this.amount, true);
+    questRegardTold(this.parentQuest, this.target?.original, person.factionId, this.amount);
     this.setComplete();
   }
 }

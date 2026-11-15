@@ -12,7 +12,8 @@ import { TextDecoder } from 'node:util';
 import { SERVER_FIELDS } from '../../src/net/realm/saveOwners.js';
 import { ACT_KINDS, BOOT_KIND, actValid, goldKind } from '../../src/net/realm/actKinds.js';
 import { STANDING_KIND } from '../../src/net/realm/actKinds.js';
-import { questStood } from '../../src/systems/guildActs.js';
+import { questStood, regardGiven } from '../../src/systems/guildActs.js';
+import { regardMovesOf } from './questRegard.js';
 import { countGold } from '../../src/net/realm/homeChange.js';
 import { forgiveLoans, foldEmpireAccounts, callInEmpireDebt, settleOverdueLoan, calculateMaxBankLoan, hasLoan } from '../../src/systems/banking.js';
 import { accountsOf, bankPurseOf } from '../../src/systems/bankActs.js';
@@ -273,7 +274,10 @@ function stood(m, id, spellsByIndex) {
   }
   if (!entity) return { status: 400, body: UNREAD, k: STANDING_KIND, id };
   try {
-    if (!questStood(entity, m.a?.q)) return { status: 200, body: { ok: false, why: 'standing' }, k: STANDING_KIND, id, refused: true };
+    // a success's regard to the questor, then what the script's line or the questline's ending names (questRegard.js)
+    const won = m.a?.q !== undefined && questStood(entity, m.a.q);
+    const given = regardGiven(entity, (dict) => regardMovesOf(m.a, dict));
+    if (!won && !given) return { status: 200, body: { ok: false, why: 'standing' }, k: STANDING_KIND, id, refused: true };
     return { status: 200, body: { ok: true, set: actSet(snapshotPlayer(entity, {}), ['factionRep']) }, k: STANDING_KIND, id };
   } catch (e) {
     return { status: 500, body: FAILED, k: STANDING_KIND, id, note: e?.name ?? 'Error' };

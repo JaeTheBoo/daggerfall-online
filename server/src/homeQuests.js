@@ -4,7 +4,7 @@
 // methods call these, hold its queue and write its flags and its log; nothing here writes a store.
 import { JUDGE_KEY_HEADER, JUDGE_PATH, JUDGE_WAIT_MS } from '../../src/net/realm/actKinds.js';
 import { heldOf, newHeld } from '../../src/net/realm/heldClock.js';
-import { QUEST_ROLL_KIND, questBookOf, questBookSeeded, questsAdopted, questPieceProved, guildRankHeld } from '../../src/net/realm/questBook.js';
+import { QUEST_ROLL_KIND, questBookOf, questBookSeeded, questsAdopted, questPieceProved, guildRankHeld, questTakeOf, questRegardGiven } from '../../src/net/realm/questBook.js';
 import { printOf, stacks, stackKeyOf, countOf } from '../../src/net/realm/pieceBook.js';
 import { judgeOn, askJudge } from './homeActs.js';
 import { STANDING_KIND } from '../../src/net/realm/actKinds.js';
@@ -102,13 +102,36 @@ export function questArrivals(book, arrivals) {
 }
 
 /**
- * The home's save `text` with a quest's success counted where the server holds the guilds: the judge moves the regard
- * of questor faction `f` on it, and the guilds' regard is kept from its answer (guildReps.js). Null where it did not.
- * @param {any} env @param {string} id @param {string} text @param {number} f
+ * The home's save `text` with a quest's regard counted where the server holds the guilds: the judge moves it on the
+ * save as `a` asks (game-server/src/questRegard.js: a success's to questor faction `q`, script `s`'s ending `o`, or
+ * its line `r`), and the guilds' regard is kept from its answer (guildReps.js). Null where it moved nothing.
+ * @param {any} env @param {string} id @param {string} text @param {Record<string, unknown>} a
  */
-export async function questStanding(env, id, text, f) {
-  const r = await askJudge(env, id, STANDING_KIND, { q: f }, text);
+export async function questStanding(env, id, text, a) {
+  const r = await askJudge(env, id, STANDING_KIND, a, text);
   const save = r.ok ? JSON.parse(text) : null;
   if (!save || !r.set?.factionRep) return null;
   return JSON.stringify(withServerSet(save, { factionRep: guildRepsOver(save.factionRep, r.set.factionRep) }));
+}
+
+/**
+ * The judge's ask for what a quest's end gives where the server holds the guilds, or null for none: a success's regard
+ * to its take's questor, and the ending its questline's sheet names. A script the home took no part in gives nothing.
+ * @param {QuestBook | null} book @param {any} m the page's end
+ */
+export function questEndAsk(book, m) {
+  const take = questTakeOf(book, m.s);
+  const q = m.ok === 1 && take?.f ? { q: take.f } : {};
+  const o = take && typeof m.o === 'string' ? { s: m.s, o: m.o } : {};
+  return q.q || o.o ? { ...q, ...o } : null;
+}
+
+/**
+ * The judge's ask for a `change repute with` line the page says ran (questBook.js `rep`), or null where the home took
+ * no part in its script: the line's person, amount and faction, the take's questor and how often the line was given.
+ * @param {QuestBook | null} book @param {any} m
+ */
+export function questLineAsk(book, m) {
+  const take = questTakeOf(book, m.s);
+  return take ? { s: m.s, r: { p: m.p, v: m.v, f: m.f, qf: take.f ?? 0, c: questRegardGiven(take, m.p, m.v) } } : null;
 }

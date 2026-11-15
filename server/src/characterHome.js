@@ -57,9 +57,9 @@ import { roundsLaid } from './homeRounds.js';
 import { roomsLeft, leftSeatsOf, askLeftRooms } from './homeLeftRooms.js';
 import { arrivalsLaid } from './homeArrivals.js';
 import { questBookHeld, clockQuested, questsReady, questAskOf, askQuestRoll, questPrints, questArrivals } from './homeQuests.js';
-import { questStanding } from './homeQuests.js';
+import { questStanding, questEndAsk, questLineAsk } from './homeQuests.js';
 import { questFrameOk, questBookSeeded, questTaken, questEnded, takeRefused } from '../../src/net/realm/questBook.js';
-import { questTakeFaction } from '../../src/net/realm/questBook.js';
+import { questRegarded } from '../../src/net/realm/questBook.js';
 import { askPace } from './homePace.js';
 import { skillsHeldBy, skillsSaid, relayedUses, renownKills } from './homeSkills.js';
 import { nightUses, boughtUses, saleUses, judgedCredit } from './homeSkills.js';
@@ -2777,12 +2777,23 @@ export class Character {
         await this._arm();
       };
       if (m.k === 'end') {
-        // a success's regard is the judge's where the server holds the guilds (homeQuests.js questStanding)
-        const won = m.ok === 1 && groupHeld('guilds') ? questTakeFaction(book, m.s) : 0;
-        const stood = won ? await questStanding(this.env, h.id, h.save, won) : null;
+        // a success's regard and an ending's are the judge's where the server holds the guilds (homeQuests.js)
+        const ask = groupHeld('guilds') ? questEndAsk(book, m) : null;
+        const stood = ask ? await questStanding(this.env, h.id, h.save, ask) : null;
         if (this.held !== h) return;
         if (stood) h.save = stood;
         await kept(questEnded(book, m.s));
+        return this._tellOne(ws, { t: 'quested', q, ok: true, n: book.n });
+      }
+      if (m.k === 'rep') {
+        // where the page holds the guilds its own regard stands; where the server does, the judge gives the line's
+        const ask = groupHeld('guilds') ? questLineAsk(book, m) : null;
+        if (!ask) return this._tellOne(ws, { t: 'quested', q, ok: !groupHeld('guilds'), n: book.n });
+        const stood = await questStanding(this.env, h.id, h.save, ask);
+        if (this.held !== h) return;
+        if (!stood) return no('regard', { n: book.n });
+        h.save = stood;
+        await kept(questRegarded(book, m.s, m.p, m.v));
         return this._tellOne(ws, { t: 'quested', q, ok: true, n: book.n });
       }
       let why = takeRefused(book, m.s, m.n);
