@@ -1,6 +1,12 @@
 {
  "attack_axe": {
-  "721ec7148ab1": [],
+  "721ec7148ab1": [
+   "bodice",
+   "casual_cloak_hooded_drape",
+   "flail_elven",
+   "slung_shield_buckler_iron",
+   "slung_shield_tower_ebony"
+  ],
   "fb4cc0536e57": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19,7 +25,6 @@
    "axe_steel",
    "back_plate",
    "belt",
-   "bodice",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -43,7 +48,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -119,7 +123,6 @@
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
-   "flail_elven",
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
@@ -323,7 +326,6 @@
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
-   "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
@@ -354,7 +356,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -416,7 +417,6 @@
    "armbands",
    "back_plate",
    "belt",
-   "bodice",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -440,7 +440,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -720,10 +719,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "94050953c0b3": []
+  "94050953c0b3": [
+   "bodice",
+   "casual_cloak_hooded_drape"
+  ]
  },
  "attack_sword": {
-  "bd396df9966b": [],
+  "bd396df9966b": [
+   "bodice",
+   "casual_cloak_hooded_drape"
+  ],
   "eeef87aae44e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -731,7 +736,6 @@
    "armbands",
    "back_plate",
    "belt",
-   "bodice",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -755,7 +759,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -1102,12 +1105,13 @@
   ]
  },
  "beg": {
-  "0c5a2a4d71d6": [],
+  "0c5a2a4d71d6": [
+   "casual_cloak_hooded_drape"
+  ],
   "c600a45f11ad": [
    "belt",
    "boots",
    "boots_laced",
-   "casual_cloak_hooded_drape",
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
@@ -1147,7 +1151,10 @@
   ]
  },
  "block": {
-  "4bc4bf9eb9a9": [],
+  "4bc4bf9eb9a9": [
+   "bodice",
+   "casual_cloak_hooded_drape"
+  ],
   "c65eb128e9c3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1155,7 +1162,6 @@
    "armbands",
    "back_plate",
    "belt",
-   "bodice",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -1179,7 +1185,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -1538,7 +1543,13 @@
   ]
  },
  "bow": {
-  "7ee6c56825c3": [],
+  "7ee6c56825c3": [
+   "bodice",
+   "bow_long_dwarven",
+   "casual_cloak_hooded_drape",
+   "slung_shield_buckler_iron",
+   "slung_shield_tower_ebony"
+  ],
   "f2103e76977f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1546,7 +1557,6 @@
    "armbands",
    "back_plate",
    "belt",
-   "bodice",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -1569,7 +1579,6 @@
    "bow",
    "bow_long_adamantium",
    "bow_long_daedric",
-   "bow_long_dwarven",
    "bow_long_ebony",
    "bow_long_elven",
    "bow_long_iron",
@@ -1591,7 +1600,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -1856,7 +1864,6 @@
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
-   "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
@@ -1887,7 +1894,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -1932,7 +1938,10 @@
   ]
  },
  "braceready": {
-  "a5323fbaadd4": [],
+  "a5323fbaadd4": [
+   "bodice",
+   "casual_cloak_hooded_drape"
+  ],
   "cac0799deecd": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1940,7 +1949,6 @@
    "armbands",
    "back_plate",
    "belt",
-   "bodice",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -1964,7 +1972,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -2265,7 +2272,14 @@
   ]
  },
  "bracerun": {
-  "d86bc5c5894d": [],
+  "d86bc5c5894d": [
+   "bodice",
+   "casual_cloak_hooded_drape",
+   "sheath_bow_long_orcish",
+   "sheath_dagger_daedric",
+   "slung_shield_buckler_iron",
+   "slung_shield_tower_ebony"
+  ],
   "ee813d5095cc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2273,7 +2287,6 @@
    "armbands",
    "back_plate",
    "belt",
-   "bodice",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -2297,7 +2310,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -2543,7 +2555,6 @@
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
-   "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
@@ -2588,7 +2599,6 @@
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
-   "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
@@ -2644,7 +2654,6 @@
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
-   "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
@@ -2675,7 +2684,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -2720,7 +2728,10 @@
   ]
  },
  "braceshot": {
-  "34ea586bcbed": [],
+  "34ea586bcbed": [
+   "bodice",
+   "casual_cloak_hooded_drape"
+  ],
   "e87747f68c34": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2728,7 +2739,6 @@
    "armbands",
    "back_plate",
    "belt",
-   "bodice",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -2752,7 +2762,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -3053,7 +3062,10 @@
   ]
  },
  "bracewalk": {
-  "595256e52960": [],
+  "595256e52960": [
+   "bodice",
+   "casual_cloak_hooded_drape"
+  ],
   "9c667722981c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3061,7 +3073,6 @@
    "armbands",
    "back_plate",
    "belt",
-   "bodice",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -3085,7 +3096,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -3404,7 +3414,6 @@
    "axe_steel",
    "back_plate",
    "belt",
-   "bodice",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -3514,7 +3523,6 @@
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
-   "flail_elven",
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
@@ -3801,10 +3809,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f659c465e880": []
+  "f659c465e880": [
+   "bodice",
+   "flail_elven"
+  ]
  },
  "breathe_bow": {
-  "d6666a1ae54d": [],
+  "d6666a1ae54d": [
+   "bodice",
+   "bow_long_dwarven"
+  ],
   "e2e189d5420a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3812,7 +3826,6 @@
    "armbands",
    "back_plate",
    "belt",
-   "bodice",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -3834,7 +3847,6 @@
    "boots_thieves",
    "bow_long_adamantium",
    "bow_long_daedric",
-   "bow_long_dwarven",
    "bow_long_ebony",
    "bow_long_elven",
    "bow_long_iron",
@@ -4186,7 +4198,6 @@
    "armbands",
    "back_plate",
    "belt",
-   "bodice",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -4451,7 +4462,6 @@
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
-   "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
@@ -4496,7 +4506,6 @@
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
-   "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
@@ -4552,7 +4561,6 @@
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
-   "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
@@ -4583,7 +4591,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -4628,7 +4635,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d374dc3b2496": []
+  "d374dc3b2496": [
+   "bodice",
+   "sheath_bow_long_orcish",
+   "sheath_dagger_daedric",
+   "slung_shield_buckler_iron",
+   "slung_shield_tower_ebony"
+  ]
  },
  "charm": {
   "36530c59e27e": [
@@ -4677,7 +4690,10 @@
   "f2ceb88f3f6b": []
  },
  "chop": {
-  "22c3e1a03739": [],
+  "22c3e1a03739": [
+   "bodice",
+   "flail_elven"
+  ],
   "9bffab3d669e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4696,7 +4712,6 @@
    "axe_steel",
    "back_plate",
    "belt",
-   "bodice",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -4806,7 +4821,6 @@
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
-   "flail_elven",
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
@@ -5095,7 +5109,13 @@
   ]
  },
  "climb": {
-  "7853f773f540": [],
+  "7853f773f540": [
+   "bodice",
+   "sheath_bow_long_orcish",
+   "sheath_dagger_daedric",
+   "slung_shield_buckler_iron",
+   "slung_shield_tower_ebony"
+  ],
   "7f7faf5aac49": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -5103,7 +5123,6 @@
    "armbands",
    "back_plate",
    "belt",
-   "bodice",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -5368,7 +5387,6 @@
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
-   "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
@@ -5413,7 +5431,6 @@
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
-   "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
@@ -5469,7 +5486,6 @@
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
-   "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
@@ -5500,7 +5516,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -5566,7 +5581,6 @@
    "axe_steel",
    "back_plate",
    "belt",
-   "bodice",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -5686,7 +5700,6 @@
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
-   "flail_elven",
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
@@ -5893,7 +5906,6 @@
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
-   "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
@@ -5938,7 +5950,6 @@
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
-   "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
@@ -5994,7 +6005,6 @@
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
-   "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
@@ -6025,7 +6035,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -6114,7 +6123,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9c9cd1cb3fa1": []
+  "9c9cd1cb3fa1": [
+   "bodice",
+   "flail_elven",
+   "sheath_bow_long_orcish",
+   "sheath_dagger_daedric",
+   "slung_shield_buckler_iron",
+   "slung_shield_tower_ebony"
+  ]
  },
  "crouch_walk": {
   "a3820ae6be25": [
@@ -6730,7 +6746,9 @@
   ]
  },
  "death": {
-  "ae38a231f726": [],
+  "ae38a231f726": [
+   "casual_cloak_hooded_drape"
+  ],
   "d23254f981fe": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -6793,7 +6811,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -7341,12 +7358,13 @@
   ]
  },
  "drink": {
-  "c2b3569358ad": [],
+  "c2b3569358ad": [
+   "casual_cloak_hooded_drape"
+  ],
   "cfb1951fe70d": [
    "belt",
    "boots",
    "boots_laced",
-   "casual_cloak_hooded_drape",
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
@@ -7448,7 +7466,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -7994,14 +8011,15 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b5cf31265077": []
+  "b5cf31265077": [
+   "casual_cloak_hooded_drape"
+  ]
  },
  "gesture": {
   "8f9bd71b60ae": [
    "belt",
    "boots",
    "boots_laced",
-   "casual_cloak_hooded_drape",
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
@@ -8038,7 +8056,9 @@
    "tights",
    "vest"
   ],
-  "a7dd9e873ceb": []
+  "a7dd9e873ceb": [
+   "casual_cloak_hooded_drape"
+  ]
  },
  "guard": {
   "3392db89e4ae": [
@@ -8072,7 +8092,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -8430,7 +8449,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "48698fee878d": []
+  "48698fee878d": [
+   "casual_cloak_hooded_drape"
+  ]
  },
  "gunready": {
   "0338ce357503": [
@@ -8464,7 +8485,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -8735,10 +8755,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "73fe240fde53": []
+  "73fe240fde53": [
+   "casual_cloak_hooded_drape"
+  ]
  },
  "gunreload": {
-  "7f7c811c7bc3": [],
+  "7f7c811c7bc3": [
+   "casual_cloak_hooded_drape"
+  ],
   "d7d804a18aaa": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -8770,7 +8794,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -9043,7 +9066,9 @@
   ]
  },
  "gunrun": {
-  "7cbaf511a6cb": [],
+  "7cbaf511a6cb": [
+   "casual_cloak_hooded_drape"
+  ],
   "dae74c99e4c9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9075,7 +9100,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -9470,7 +9494,9 @@
   ]
  },
  "gunshot": {
-  "07c57a8cc3cd": [],
+  "07c57a8cc3cd": [
+   "casual_cloak_hooded_drape"
+  ],
   "b4bc1bf069fc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9502,7 +9528,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -9775,7 +9800,9 @@
   ]
  },
  "gunwalk": {
-  "590a085e4006": [],
+  "590a085e4006": [
+   "casual_cloak_hooded_drape"
+  ],
   "7730b84702aa": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9807,7 +9834,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -10080,7 +10106,9 @@
   ]
  },
  "hang": {
-  "8c1599982389": [],
+  "8c1599982389": [
+   "casual_cloak_hooded_drape"
+  ],
   "965fdb90a374": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10112,7 +10140,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -10530,12 +10557,13 @@
   ]
  },
  "hold": {
-  "80579ff5850c": [],
+  "80579ff5850c": [
+   "casual_cloak_hooded_drape"
+  ],
   "b2e42ffc1286": [
    "belt",
    "boots",
    "boots_laced",
-   "casual_cloak_hooded_drape",
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
@@ -14087,7 +14115,9 @@
   "6f3eb095c020": []
  },
  "idle_staff": {
-  "2414b0cc63ad": [],
+  "2414b0cc63ad": [
+   "casual_cloak_hooded_drape"
+  ],
   "977d439dfd97": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -14119,7 +14149,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -14405,7 +14434,6 @@
    "belt",
    "boots",
    "boots_laced",
-   "casual_cloak_hooded_drape",
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
@@ -14443,10 +14471,14 @@
    "tights",
    "vest"
   ],
-  "dbfe10da5e71": []
+  "dbfe10da5e71": [
+   "casual_cloak_hooded_drape"
+  ]
  },
  "jump": {
-  "30c6916ff8c9": [],
+  "30c6916ff8c9": [
+   "casual_cloak_hooded_drape"
+  ],
   "c4804f800aa5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -14489,7 +14521,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -15019,7 +15050,6 @@
    "belt",
    "boots",
    "boots_laced",
-   "casual_cloak_hooded_drape",
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
@@ -15056,15 +15086,18 @@
    "tights",
    "vest"
   ],
-  "fac77681811a": []
+  "fac77681811a": [
+   "casual_cloak_hooded_drape"
+  ]
  },
  "lean_cane": {
-  "0bbe3e9b965e": [],
+  "0bbe3e9b965e": [
+   "casual_cloak_hooded_drape"
+  ],
   "be63c05ff1ac": [
    "belt",
    "boots",
    "boots_laced",
-   "casual_cloak_hooded_drape",
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
@@ -15107,7 +15140,9 @@
   "138b8d4a9a80": []
  },
  "mantle": {
-  "550cfaf8ba65": [],
+  "550cfaf8ba65": [
+   "casual_cloak_hooded_drape"
+  ],
   "a803ad28321b": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15139,7 +15174,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -15557,7 +15591,9 @@
   ]
  },
  "march": {
-  "85f67ae39cb3": [],
+  "85f67ae39cb3": [
+   "casual_cloak_hooded_drape"
+  ],
   "e1e8732c8dda": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15589,7 +15625,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -15991,7 +16026,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -16364,7 +16398,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d76b7acb77d0": []
+  "d76b7acb77d0": [
+   "casual_cloak_hooded_drape"
+  ]
  },
  "parry_bow": {
   "3d48d4252cc3": [
@@ -16418,7 +16454,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -16694,10 +16729,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "4a8723633048": []
+  "4a8723633048": [
+   "casual_cloak_hooded_drape"
+  ]
  },
  "pistolready": {
-  "1aeb5b199b81": [],
+  "1aeb5b199b81": [
+   "casual_cloak_hooded_drape"
+  ],
   "620a57d3ed74": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16729,7 +16768,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -17109,7 +17147,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -17456,10 +17493,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "fe5ddaddaca8": []
+  "fe5ddaddaca8": [
+   "casual_cloak_hooded_drape"
+  ]
  },
  "pistolrun": {
-  "bb446894e200": [],
+  "bb446894e200": [
+   "casual_cloak_hooded_drape"
+  ],
   "c8cb06555b83": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17491,7 +17532,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
