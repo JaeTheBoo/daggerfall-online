@@ -15,6 +15,8 @@ import { ACT_KINDS, BOOT_KIND, actValid, goldKind } from '../../src/net/realm/ac
 import { STANDING_KIND } from '../../src/net/realm/actKinds.js';
 import { questStood, regardGiven, raidStood } from '../../src/systems/guildActs.js';
 import { regardMovesOf } from './questRegard.js';
+import { LEGAL_KIND } from '../../src/net/realm/actKinds.js';
+import { legalStood } from './legalStood.js';
 import { countGold } from '../../src/net/realm/homeChange.js';
 import { forgiveLoans, foldEmpireAccounts, callInEmpireDebt, settleOverdueLoan, calculateMaxBankLoan, hasLoan } from '../../src/systems/banking.js';
 import { accountsOf, bankPurseOf } from '../../src/systems/bankActs.js';
@@ -205,6 +207,8 @@ export function judgeBody(bytes, { spellsByIndex = null } = {}) {
   const boot = m.k === BOOT_KIND;
   // a regard the home heard, which no page asks
   if (m.k === STANDING_KIND) return asOnlinePage(() => stood(m, id, spellsByIndex));
+  // and the legal standing a cause the home heard moves (legalStood.js)
+  if (m.k === LEGAL_KIND) return asOnlinePage(() => legalStood(m, id));
   if (!boot && !actValid({ k: m.k, a: m.a })) return { status: 400, body: SHAPE, k, id };
   // a book read without the records would lose its stock spells' places
   if (!boot && !spellsByIndex && ACT_KINDS[m.k].keys.includes('spells')) return { status: 503, body: NO_FILES, k, id };

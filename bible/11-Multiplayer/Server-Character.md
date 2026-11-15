@@ -1787,9 +1787,16 @@ court's banishment ends on the world's calendar. The watch's fine, a temple's pe
 banishment the save carries stands beside the book's. Each week of the world's calendar gives a standing below zero
 a point back at the home's fold, as an absence does.
 
+**The law's other movers.** Each is a cause the server knows, and the judge moves the standing by the page's own
+rule on the home's save (`server/src/homeLegal.js`, `game-server/src/legalStood.js`). A quest script's `legal repute`
+line the page says ran is given for a take the home holds, no more often than the script says it, in the region of
+the newest seat. A penalty is charged at once. A gain waits on the take until the server holds its steps, then is
+given (`src/net/realm/questLegal.js`). A bounty the game server's kills earned gives its board's region two points,
+once. A raid's cleanse the town cell credited gives +5, once a raid. A loan the boot defaults is charged once.
+
 **What the law held leaves.** A crime only the page sees (a townsperson struck, a door forced) is not tried, as the
-game server holds no townsfolk and rolls no bash. A quest's legal repute, raids, contracts, road reports, a loan's
-default and the court's confiscation of stolen goods still move only on the page, so the group stays off.
+game server holds no townsfolk and rolls no bash. A town held in a raid (+3 more), road reports at sea and the
+court's confiscation of stolen goods still move only on the page, so the group stays off.
 
 ## The switches
 

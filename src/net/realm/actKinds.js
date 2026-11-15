@@ -473,6 +473,9 @@ export const PUPIL_ACTS = Object.freeze(['train', 'lesson']);
 export const BOOT_KIND = 'boot';
 /** The home's ask of a regard it heard, never the page's: a quest's success, as `{ q }` its questor's faction. */
 export const STANDING_KIND = 'standing';
+/** The home's ask of the legal standing a cause the server knows moves, never the page's: a quest's line, a bounty
+ *  contract, a raid's cleanse, a loan's default (game-server/src/legalStood.js). */
+export const LEGAL_KIND = 'legal';
 /** Acts a character may ask in a minute; past it the home answers `busy`. */
 export const ACTS_PER_MINUTE = 30;
 /** The home's short answers that say an act was not kept: nothing changed, and the page may ask again. A judge's own
@@ -539,6 +542,8 @@ function keptOf(k, s) {
     return Object.fromEntries(Object.entries(s).filter(([key]) => ruleOf(key) === 'act' || ruleOf(key) === 'book'));
   // a regard the home asks the judge of itself keeps the faction store alone, where the guilds are held
   if (k === STANDING_KIND) return heldPageField('factionRep') && Object.keys(s).every((key) => key === 'factionRep') ? s : null;
+  // and one of the legal standing keeps it alone, where the law is held
+  if (k === LEGAL_KIND) return heldPageField('legalRep') && Object.keys(s).every((key) => key === 'legalRep') ? s : null;
   if (!Object.hasOwn(ACT_KINDS, k)) return null;
   const keys = ACT_KINDS[k].keys;
   // a held group's page fields are the server's while it holds them (saveOwners.js holdPageFields)

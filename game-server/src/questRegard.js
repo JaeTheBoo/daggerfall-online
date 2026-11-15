@@ -5,6 +5,7 @@
 // names (questlines/qlRewards.js). The page says which line ran and which ending settled; nothing else is its word.
 import { questLines } from './questRolls.js';
 import { Quest } from '../../src/systems/quest/quest.js';
+import { LegalRepute } from '../../src/systems/quest/actions.js';
 import { Person, getIndividualFactionID } from '../../src/systems/quest/person.js';
 import { factionsTable } from '../../src/systems/quest/tables.js';
 import { parseInt as questParseInt } from '../../src/systems/quest/parseUtils.js';
@@ -32,6 +33,18 @@ export function regardLinesOf(lines, t, v) {
   for (const l of tasksOf(lines)) {
     const g = LINE.exec(l)?.groups;
     if (g && g.target === t && (g.sign === '-' ? -1 : 1) * questParseInt(g.amount) === v) n++;
+  }
+  return n;
+}
+
+/** The quest action's own reader of a `legal repute` line (quest/actions.js LegalRepute), its amount signed. */
+const LEGAL_LINE = new LegalRepute(null).pattern;
+/** How many lines of `lines` move the legal standing by `v`. @param {string[]} lines @param {number} v */
+export function legalLinesOf(lines, v) {
+  let n = 0;
+  for (const l of tasksOf(lines)) {
+    const g = LEGAL_LINE.exec(l)?.groups;
+    if (g && questParseInt(g.amount) === v) n++;
   }
   return n;
 }

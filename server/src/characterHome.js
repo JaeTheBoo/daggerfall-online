@@ -88,6 +88,7 @@ import { heldGroupsOf } from '../../src/net/realm/ownedFields.js';
 import { theftJudged, pickpocketHeld, theftUses, stolenKept, stolenArrivals, picksUnjudged } from './homeTheft.js';
 import { lawOf, lawKind, lawCaught, lawEventsKept, lawSeated, lawJourneyed, lawKept, lawDrifted } from './homeLaw.js';
 import { lawSentenceDue, lawSentenced } from './homeSentence.js';
+import { lawRaided, questLawAsked, questLawDue, lawDefaulted } from './homeLegal.js';
 import { theftFrameOk } from '../../src/net/realm/theftLaw.js';
 import { sheetFrameOk, sheetApplied, wornApplied } from '../../src/net/realm/sheetSlice.js';
 import { PACE_ASK_MS } from '../../src/net/realm/stepLaw.js';
@@ -1326,6 +1327,7 @@ export class Character {
       await this._keepLight();
       this._tellOne(ws, { t: 'packed', q, ok: true, rs, us, ...(wears.length ? { ws: wears } : {}) });
       if (quested.proved.size) await questGoldDue(this, h, mode);
+      if (quested.proved.size) await questLawDue(this, h);
       if (traded) this._tell({ t: 'own', ...traded });
       if (traded) await this._keepOwn();
       if (mended) this._tell({ t: 'own', ...mended });
@@ -1871,6 +1873,8 @@ export class Character {
     const next = withServerSet(save, r.set);
     // the boot's gold, the call-in's draw on the purse and its letters, goes into the save the page is handed
     const out = r.own ? applyChange(next, r.own).save : next;
+    // a loan the boot defaulted is charged on the legal standing where the home holds it (homeLegal.js)
+    await lawDefaulted(this.env, id, save, out);
     // a newborn's first boot starts the held clock with the mark, so a deed it buys later is never crossed
     if (!crossed) out.held = { ...(held ?? newHeld()), dx: 1 };
     return JSON.stringify(out);
@@ -2034,6 +2038,7 @@ export class Character {
         h.due ??= Date.now() + HOME_FLUSH_LATER_MS;
       }
       if (quested) await questGoldDue(this, h, claimModeNow(this.env));
+      if (quested) await questLawDue(this, h);
       // a crime the game server saw goes in the law book (homeLaw.js)
       if (lawEventsKept(h, fresh)) await this._keep();
       if (wear) this._wornLaid(h, wear.worn);
@@ -2722,6 +2727,7 @@ export class Character {
         await this._keepLight();
       }
       if (on) await questGoldDue(this, this.held, claimModeNow(this.env));
+      if (on) await questLawDue(this, this.held);
       return { ok: true };
     });
   }
@@ -2976,6 +2982,13 @@ export class Character {
         await kept(questEnded(book, m.s));
         return this._tellOne(ws, { t: 'quested', q, ok: true, n: book.n });
       }
+      if (m.k === 'law') {
+        // a script's `legal repute` line: the judge gives it where the home holds the standing (homeLegal.js)
+        const r = await questLawAsked(this, h, book, m);
+        if (!r) return;
+        await kept(r.book);
+        return this._tellOne(ws, { t: 'quested', q, ok: !r.why, ...(r.why ? { why: r.why } : {}), n: book.n });
+      }
       if (m.k === 'rep') {
         // where the page holds the guilds its own regard stands; where the server does, the judge gives the line's
         const ask = groupHeld('guilds') ? questLineAsk(book, m) : null;
@@ -3062,6 +3075,9 @@ export class Character {
       await this._ready();
       const h = this.held;
       if (!h || h.lent || h.dead || h.going || typeof h.save !== 'string') return { ok: false, why: 'held' };
+      // the legal standing's +5 where the home holds it, once a raid (homeLegal.js)
+      if (!(await lawRaided(this, h, key, raidRegionOfKey(key)))) return { ok: false, why: 'law' };
+      if (this.held !== h) return { ok: false, why: 'held' };
       if (!groupHeld('guilds')) return { ok: true, page: true };
       if (this.raided.includes(key)) return { ok: true, again: true };
       const stood = await questStanding(this.env, h.id, h.save, { rd: raidRegionOfKey(key) });

@@ -48,6 +48,9 @@ function rollsOf(seed) {
 let wildAt = null;
 /** @type {{ arena2: string, climate: (x: number, y: number) => number } | null} */
 let ground = null;
+/** The region a board's town pixel stands in, as the page's board reads it (world.js regionAt), or unset with no maps.
+ *  @type {((px: number, py: number) => number) | null} */
+let regionAt = null;
 /**
  * The thread's maps for a board's beasts, handed over before they are composed: read composed later, as the page
  * reads them, and their own climate kept for the continent's fit (serverTamriel.js).
@@ -55,6 +58,7 @@ let ground = null;
  */
 export function earnedGround(files, arena2) {
   ground = { arena2, climate: files.maps.getClimateIndex.bind(files.maps) };
+  regionAt = (x, y) => files.maps.getRegionIndexAt(x, y);
   wildAt = bountyLandWild({ getClimateIndex: (x, y) => files.maps.getClimateIndex(x, y), getFaunaBand: faunaBandAt });
 }
 /** The continent past the Bay installed for this thread, so a board there names the page's beasts. */
@@ -110,6 +114,8 @@ function bountyEarned(m) {
   return {
     ok: true,
     s: `b.${bountySlotKey(b.day, b.px, b.py, b.slot)}`,
+    // the board's region, whose law a contract finished betters (standing.js rewardContract)
+    ...(regionAt ? { rg: regionAt(b.px, b.py) } : {}),
     e: m.t.now + EARNED_OPEN_S,
     sp: spent,
     ls: [{ kind: 'gold', gold }, ...(item ? [{ kind: 'item', item }] : [])],
