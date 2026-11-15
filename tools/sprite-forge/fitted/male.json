@@ -139,7 +139,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -399,6 +398,7 @@
   "cb53813e096b": [
    "day_gown_drape",
    "evening_gown",
+   "gauntlets_adamantium",
    "sheath_crossbow_iron",
    "slung_shield_round_elven"
   ]
@@ -522,7 +522,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -709,7 +708,8 @@
   ],
   "8475f7f25435": [
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "gauntlets_adamantium"
   ]
  },
  "attack_sword": {
@@ -717,6 +717,7 @@
    "dagger_daedric",
    "day_gown_drape",
    "evening_gown",
+   "gauntlets_adamantium",
    "sheath_crossbow_iron"
   ],
   "fbd776ce262a": [
@@ -846,7 +847,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -1255,7 +1255,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -1510,6 +1509,7 @@
    "dagger_daedric",
    "day_gown_drape",
    "evening_gown",
+   "gauntlets_adamantium",
    "shield_buckler_mithril"
   ]
  },
@@ -1517,6 +1517,7 @@
   "4b0e95192224": [
    "day_gown_drape",
    "evening_gown",
+   "gauntlets_adamantium",
    "sheath_crossbow_iron",
    "slung_shield_round_elven"
   ],
@@ -1665,7 +1666,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -1905,7 +1905,8 @@
  "braceready": {
   "45b69af8335c": [
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "gauntlets_adamantium"
   ],
   "f58e4a2583ed": [
    "anticlere_surcoat",
@@ -2025,7 +2026,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -2234,6 +2234,7 @@
   "57a236e1cfc3": [
    "day_gown_drape",
    "evening_gown",
+   "gauntlets_adamantium",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_iron",
    "slung_shield_round_elven"
@@ -2356,7 +2357,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -2683,7 +2683,8 @@
  "braceshot": {
   "09ac727a4bf1": [
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "gauntlets_adamantium"
   ],
   "ef9403cf45c8": [
    "anticlere_surcoat",
@@ -2803,7 +2804,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -3127,7 +3127,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -3333,14 +3332,16 @@
   ],
   "885aa121e547": [
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "gauntlets_adamantium"
   ]
  },
  "breathe": {
   "4ca54fa9870f": [
    "dagger_daedric",
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "gauntlets_adamantium"
   ],
   "b3e62325d2dc": [
    "anticlere_surcoat",
@@ -3490,7 +3491,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -3894,7 +3894,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -4071,7 +4070,8 @@
   ],
   "8489418765b8": [
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "gauntlets_adamantium"
   ]
  },
  "carry": {
@@ -4119,6 +4119,7 @@
   "29446f8315d4": [
    "day_gown_drape",
    "evening_gown",
+   "gauntlets_adamantium",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_iron",
    "slung_shield_round_elven"
@@ -4241,7 +4242,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -4753,7 +4753,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -5014,7 +5013,8 @@
   "c12ecafe74cc": [
    "dagger_daedric",
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "gauntlets_adamantium"
   ]
  },
  "climb": {
@@ -5136,7 +5136,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -5457,6 +5456,7 @@
   "d11249bc916c": [
    "day_gown_drape",
    "evening_gown",
+   "gauntlets_adamantium",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_iron",
    "slung_shield_round_elven"
@@ -5624,7 +5624,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -6024,6 +6023,7 @@
    "dagger_daedric",
    "day_gown_drape",
    "evening_gown",
+   "gauntlets_adamantium",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_iron",
    "slung_shield_round_elven"
@@ -6034,6 +6034,7 @@
    "dagger_daedric",
    "day_gown_drape",
    "evening_gown",
+   "gauntlets_adamantium",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_iron",
    "slung_shield_round_elven"
@@ -6196,7 +6197,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -6808,7 +6808,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -7233,6 +7232,7 @@
    "dagger_daedric",
    "day_gown_drape",
    "evening_gown",
+   "gauntlets_adamantium",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_iron",
    "shield_buckler_mithril",
@@ -7285,6 +7285,7 @@
    "dagger_daedric",
    "day_gown_drape",
    "evening_gown",
+   "gauntlets_adamantium",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_iron",
    "shield_buckler_mithril",
@@ -7464,7 +7465,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -8054,7 +8054,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -8310,13 +8309,15 @@
    "dagger_daedric",
    "day_gown_drape",
    "evening_gown",
+   "gauntlets_adamantium",
    "shield_buckler_mithril"
   ]
  },
  "gunready": {
   "21f1433630e6": [
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "gauntlets_adamantium"
   ],
   "515a39e48d95": [
    "anticlere_surcoat",
@@ -8436,7 +8437,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -8616,7 +8616,8 @@
  "gunreload": {
   "20c6b6b4d6f8": [
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "gauntlets_adamantium"
   ],
   "6c15aa280ea9": [
    "anticlere_surcoat",
@@ -8736,7 +8737,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -9032,7 +9032,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -9330,6 +9329,7 @@
   "f60ba0107871": [
    "day_gown_drape",
    "evening_gown",
+   "gauntlets_adamantium",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_iron",
    "slung_shield_round_elven"
@@ -9454,7 +9454,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -9632,7 +9631,8 @@
   ],
   "72d1b26b5cd3": [
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "gauntlets_adamantium"
   ]
  },
  "gunwalk": {
@@ -9754,7 +9754,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -9932,13 +9931,15 @@
   ],
   "582e054ad6dc": [
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "gauntlets_adamantium"
   ]
  },
  "hang": {
   "0a596047685f": [
    "day_gown_drape",
    "evening_gown",
+   "gauntlets_adamantium",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_iron",
    "slung_shield_round_elven"
@@ -10061,7 +10062,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -10425,6 +10425,7 @@
   "312691a9d61e": [
    "day_gown_drape",
    "evening_gown",
+   "gauntlets_adamantium",
    "horse_dawnfire",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_iron",
@@ -10548,7 +10549,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -10978,7 +10978,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -11291,6 +11290,7 @@
   "203178d76e23": [
    "day_gown_drape",
    "evening_gown",
+   "gauntlets_adamantium",
    "horse_dawnfire",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_iron",
@@ -11416,7 +11416,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -11729,6 +11728,7 @@
   "ab1365579849": [
    "day_gown_drape",
    "evening_gown",
+   "gauntlets_adamantium",
    "horse_dawnfire",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_iron",
@@ -11740,6 +11740,7 @@
    "dagger_daedric",
    "day_gown_drape",
    "evening_gown",
+   "gauntlets_adamantium",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_iron",
    "slung_shield_round_elven"
@@ -11892,7 +11893,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -12265,6 +12265,7 @@
   "2b3ab81cf6d4": [
    "day_gown_drape",
    "evening_gown",
+   "gauntlets_adamantium",
    "sheath_crossbow_iron",
    "slung_shield_round_elven"
   ],
@@ -12412,7 +12413,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -12665,7 +12665,8 @@
  "hurt_staff": {
   "537db983e46c": [
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "gauntlets_adamantium"
   ],
   "61c35fddce1a": [
    "anticlere_surcoat",
@@ -12785,7 +12786,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -12976,6 +12976,7 @@
    "dagger_daedric",
    "day_gown_drape",
    "evening_gown",
+   "gauntlets_adamantium",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_iron",
    "slung_shield_round_elven"
@@ -13128,7 +13129,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -13637,7 +13637,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -13889,6 +13888,7 @@
   "ce2e2d8384a1": [
    "day_gown_drape",
    "evening_gown",
+   "gauntlets_adamantium",
    "sheath_crossbow_iron",
    "slung_shield_round_elven"
   ]
@@ -14012,7 +14012,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -14199,7 +14198,8 @@
   ],
   "8579bc792d24": [
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "gauntlets_adamantium"
   ]
  },
  "juggle": {
@@ -14402,7 +14402,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -14802,6 +14801,7 @@
    "dagger_daedric",
    "day_gown_drape",
    "evening_gown",
+   "gauntlets_adamantium",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_iron",
    "slung_shield_round_elven"
@@ -20263,7 +20263,10 @@
  "shimmy": {
   "7b84cc294ea3": [
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "sheath_crossbow_elven_buckler",
+   "sheath_crossbow_iron",
+   "slung_shield_round_elven"
   ],
   "fe96252c9358": [
    "anticlere_surcoat",
@@ -20549,11 +20552,9 @@
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
-   "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
    "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
-   "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
@@ -20652,7 +20653,6 @@
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
-   "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
@@ -20713,8 +20713,10 @@
  },
  "slash": {
   "0cbd10c22e0a": [
+   "dagger_daedric",
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "shield_buckler_mithril"
   ],
   "4486ad844a02": [
    "anticlere_surcoat",
@@ -20786,7 +20788,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
-   "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
@@ -20998,7 +20999,6 @@
    "shield_buckler_ebony",
    "shield_buckler_elven",
    "shield_buckler_iron",
-   "shield_buckler_mithril",
    "shield_buckler_orcish",
    "shield_buckler_plain",
    "shield_buckler_silver",
@@ -21222,7 +21222,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
-   "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
@@ -21480,11 +21479,9 @@
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
-   "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
    "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
-   "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
@@ -21583,7 +21580,6 @@
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
-   "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
@@ -21672,8 +21668,12 @@
    "wrap_plated"
   ],
   "c318dd7d1e8c": [
+   "dagger_daedric",
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "sheath_crossbow_elven_buckler",
+   "sheath_crossbow_iron",
+   "slung_shield_round_elven"
   ]
  },
  "sweep": {
@@ -21719,6 +21719,7 @@
  },
  "swing2h": {
   "89df409f8c6f": [
+   "dagger_daedric",
    "day_gown_drape",
    "evening_gown"
   ],
@@ -21803,7 +21804,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
-   "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
@@ -22132,8 +22132,10 @@
  },
  "thrust": {
   "88277e6e9dec": [
+   "dagger_daedric",
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "sheath_crossbow_iron"
   ],
   "f78fd1d6d011": [
    "anticlere_surcoat",
@@ -22216,7 +22218,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
-   "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
@@ -22448,7 +22449,6 @@
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
-   "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
    "sheath_crossbow_steel",
@@ -22551,6 +22551,7 @@
  },
  "twinguard": {
   "6af05c73da28": [
+   "dagger_daedric",
    "day_gown_drape",
    "evening_gown"
   ],
@@ -22625,7 +22626,6 @@
    "cuirass_thieves",
    "dagger_adamantium",
    "dagger_adamantium_l",
-   "dagger_daedric",
    "dagger_daedric_l",
    "dagger_dwarven",
    "dagger_dwarven_l",
@@ -22950,6 +22950,7 @@
  },
  "twinmarch": {
   "45ef831691d3": [
+   "dagger_daedric",
    "day_gown_drape",
    "evening_gown"
   ],
@@ -23024,7 +23025,6 @@
    "cuirass_thieves",
    "dagger_adamantium",
    "dagger_adamantium_l",
-   "dagger_daedric",
    "dagger_daedric_l",
    "dagger_dwarven",
    "dagger_dwarven_l",
