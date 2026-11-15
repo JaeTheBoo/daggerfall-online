@@ -57,13 +57,13 @@ test('event kills: a held foe keeps its event’s tag, and its kill is told with
   const told = kills(me);
   assert.equal(told.length, 1);
   const h = Math.round(raider.entity.maxHealth);
-  assert.deepEqual(told[0], { ci: me.ci, k: 'kill', t: RAT, l: told[0].l, e: RAID, r: EVENT_ROLE_PACK, q: CELL, a: 'acct-me', h, w: ['acct-mate'] });
+  assert.deepEqual(told[0], { ci: me.ci, k: 'kill', t: RAT, l: told[0].l, rg: told[0].rg, e: RAID, r: EVENT_ROLE_PACK, q: CELL, a: 'acct-me', h, w: ['acct-mate'] });
   assert.ok(ownEventValid({ s: 1, ...told[0] }), 'the feed and the door take it');
   assert.deepEqual(eventKillOf({ s: 1, ...told[0] }), { s: 1, ci: me.ci, a: 'acct-me', e: RAID, r: EVENT_ROLE_PACK, t: RAT, h, w: ['acct-mate'] });
   assert.equal(kills(mate).length, 0, 'the kill is its killer’s');
   // a foe of no event is told as it always was
   kill(room, me, plain, 70_000);
-  assert.deepEqual(Object.keys(kills(me)[1]).sort(), ['ci', 'k', 'l', 't']);
+  assert.deepEqual(Object.keys(kills(me)[1]).sort(), ['ci', 'k', 'l', 'rg', 't']);
 });
 
 test('event kills: the chief’s role is the server’s own mark where it holds one, and its page’s word where it holds none', { skip }, async () => {

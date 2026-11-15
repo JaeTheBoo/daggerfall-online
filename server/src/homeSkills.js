@@ -139,17 +139,19 @@ const ridOf = () => [...crypto.getRandomValues(new Uint8Array(8))].map((x) => x.
  * The levels of the foes the game server credited the character held with killing, told to the vault while every
  * skill slot is the server's: its Renown is then the server's too (server-account/src/renownServed.js). Each telling
  * keeps its own id, so one the vault took whose answer was lost is not credited again. One telling at a time. Each
- * kill names the party it paid for (`parties`, killRenown.js), a kill the seat fought but did not fell among them.
+ * kill names the party it paid for (`parties`, killRenown.js), a kill the seat fought but did not fell among them,
+ * and the region it was earned in (`regions`, -1 for none).
  * @param {(path: string, body: unknown) => Promise<any>} ask the home's vaultAsk @param {any} h the character held
- * @param {number[]} levels @param {number[]} [parties] one for each level, 1 for a kill alone
+ * @param {number[]} levels @param {number[]} [parties] one for each level, 1 for a kill alone @param {number[]} [regions]
  */
-export function renownKills(ask, h, levels, parties = []) {
+export function renownKills(ask, h, levels, parties = [], regions = []) {
   if (!skillsAllHeld() || !h?.id || !h.lease) return;
-  const owed = killsOwed.get(h) ?? { q: /** @type {{ l: number[], p?: number[], rid: string }[]} */ ([]), busy: false };
+  const owed = killsOwed.get(h) ?? { q: /** @type {{ l: number[], p?: number[], g?: number[], rid: string }[]} */ ([]), busy: false };
   killsOwed.set(h, owed);
   for (let at = 0; at < levels.length; at += VAULT_RENOWN_KILLS_MAX) {
     const p = levels.slice(at, at + VAULT_RENOWN_KILLS_MAX).map((_, j) => parties[at + j] ?? 1);
-    owed.q.push({ l: levels.slice(at, at + VAULT_RENOWN_KILLS_MAX), ...(p.some((n) => n > 1) ? { p } : {}), rid: ridOf() });
+    const g = levels.slice(at, at + VAULT_RENOWN_KILLS_MAX).map((_, j) => regions[at + j] ?? -1);
+    owed.q.push({ l: levels.slice(at, at + VAULT_RENOWN_KILLS_MAX), ...(p.some((n) => n > 1) ? { p } : {}), ...(g.some((r) => r >= 0) ? { g } : {}), rid: ridOf() });
   }
   if (owed.q.length > KILLS_OWED_MAX) owed.q.splice(0, owed.q.length - KILLS_OWED_MAX);
   if (owed.busy || !owed.q.length) return;

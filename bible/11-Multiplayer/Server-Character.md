@@ -156,7 +156,15 @@ partymate the relay names who struck the foe then (`partyOfKill`). The account s
 `skills:server`, prices each kill with `renownKillXp` and `renownPartyXp` against its track's Renown, with no report's
 or hour's bound. The cap and the telling's id stand (`server-account/src/renownServed.js`). The page's
 `/v1/renown/xp` then credits nothing and answers the track as it stands (`served`). Both settings must say it. A
-quest and a war guild's share earn nothing yet.
+quest earns nothing yet.
+
+**Raids, serpents and the war guild.** Each kill names the region its room stands in, `rg`
+(`game-server/src/killRegion.js`): a cell's by the map at its middle, a place's by its row or its key. The home tells
+the vault each kill's region (`g`), and the account service keeps the Renown it credited there for the character's
+war guild, where that guild pledged a seat in the region (`creditRenown`). A raid's Renown is paid on its receipt.
+Under `skills:server` a realm character is paid it only where the receipt carries `v`: the game server saw that
+account strike one of the raid's party (`raidStrikeSeen`). So it needs `eventKills` at `log` or `server`; under
+`page` no raid pays Renown. A serpent's receipt is the relay's own record of its fight, and pays as before.
 
 **Numbered changes.** What the home does to a server slot goes to the page as a numbered change: `own { n, u }` for
 uses the game server saw, `own { n, d }` for a shift (`src/net/realm/homeChange.js`). The page applies each once and

@@ -1650,6 +1650,7 @@ const service = {
           deeds: (key, nonce, character) => deedStatements(ctx, who.player, env, { kind: 'raid', event: deedEvent('raid', key), character, guard: [key, nonce] }),
           contracts: (key, nonce) => contractPayStatements(ctx, who.player, env, { key, nonce }),
           econ: (key, nonce) => raidActStatements(ctx.db, who.player, nowS, key, nonce),   // TOWN-ECON TE2: the town driven clear of it
+          served: renownServed(env) && renownRealmOf(body.character),   // the Renown the game server's: paid where it saw the account's part
         });
         if (r.error) return json({ error: r.error, ...(r.why ? { why: r.why } : {}) }, r.error === 'no-gate-key' ? 503 : r.error === 'not-yours' ? 403 : 400, origin);
         if (r.recorded === true) await grantSpoils(ctx.db, who.player.id);   // INT5: a signed win's spoils, the budget's fill

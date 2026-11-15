@@ -1874,6 +1874,8 @@ export class Character {
       const kills = [];
       /** @type {number[]} the party each of those kills paid for (killRenown.js) */
       const parties = [];
+      /** @type {number[]} the region each was earned in, where a war guild's seat counts it (killRenown.js) */
+      const regions = [];
       /** @type {any} the last worn set a room judged, laid on the save once the batch is in */
       let wear = null;
       /** @type {any[]} each death's toll and each Resurrect's give-back, a change of its own */
@@ -1893,6 +1895,7 @@ export class Character {
           // a kill the seat struck no blow of pays no Renown, as its page counts it no kill (ownedFields.js)
           if (ev.k === 'kill' && ev.nb !== 1) kills.push(ev.l);
           if (ev.k === 'kill' && ev.nb !== 1) parties.push(killRenownOf(ev)?.p ?? 1);
+          if (ev.k === 'kill' && ev.nb !== 1) regions.push(killRenownOf(ev)?.g ?? -1);
           // a death the server called costs the purse the home holds at once, and a raise it heard gives that back
           if (ev.k === 'death' || ev.k === 'raised') tolls.push(this._deathToll(h, o, ev.k, c));
         }
@@ -1904,7 +1907,7 @@ export class Character {
       const ch = { ...(Object.keys(u).length ? { u } : {}), ...(c ? { c } : {}) };
       const told = Object.keys(ch).length ? this._change(o, ch) : null;
       const asked = !mark || mark[2] === 1 || Object.values(ownModesNow(this.env)).includes('measure');
-      renownKills((path, body) => vaultAsk(this.env, path, body), h, kills, parties);
+      renownKills((path, body) => vaultAsk(this.env, path, body), h, kills, parties, regions);
       const behind = Object.keys(o.at).some((source) => o.at[source] !== this.ownKept.at[source]);
       if (named || (asked && behind)) {
         await this._keepOwn();

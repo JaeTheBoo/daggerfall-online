@@ -444,6 +444,7 @@ import { eventKillsInternal, EVENT_KILLS_INTERNAL } from './eventKills.js';   //
 import { eventKillsMode } from './eventKillsMode.js';
 import { raidKillsCompared } from './raidKills.js';
 import { raidKeptFold } from './raidKills.js';   // a raid's kills the game server told before its ledger was made
+import { raidStrikeSeen } from './raidKills.js';   // whose part in a cleanse the game server saw, for its Renown
 import { starWordUnderServer } from '../../src/net/starfall/starfallLaw.js';   // a star's word under the server's count
 import { riteWordUnderServer } from '../../src/net/gate/gateRite.js';   // a rite's word under the server's count
 import { CHAR_HOME_PREFIX, GS_REC_PATH } from '../../src/net/realm/charHome.js';
@@ -10774,10 +10775,12 @@ export class Room {
       const earned = raidEarned(led, now);
       const key = await this._receiptKeyOf();
       const nowS = Math.floor(now / 1000);
+      const mode = await eventKillsMode(this.env, now);
       led.rc = {};
       for (const [acct] of earned) {
         if (acct.startsWith('id:')) continue;
-        try { led.rc[acct] = await mintRaidReceipt({ w: led.key, s: acct, c: rand32(), y: led.ty }, key, { subtle: crypto.subtle, nowS }); }
+        const v = raidStrikeSeen(led, mode, acct) ? { v: 1 } : {};
+        try { led.rc[acct] = await mintRaidReceipt({ w: led.key, s: acct, c: rand32(), y: led.ty, ...v }, key, { subtle: crypto.subtle, nowS }); }
         catch (e) { console.warn('[raid] receipt refused', e?.message ?? e); }
       }
       led.cl = { at: now, top: raidTop(earned), n: earned.length };

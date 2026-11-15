@@ -4,7 +4,7 @@
 // cell keeps under that key: the day rolls one. Under `server` the kill is the ledger's credit: its count, its
 // killer's deaths, the strike of everyone the server saw strike the raider, and the cleanse at the target. Under
 // `log` it is counted beside the page's credit and the two are compared.
-import { raidLedgerId, foldRaidKill, raidCleansed, raidLedgerState, raidPartyKind, raidDeathCounts } from '../../src/net/raid/raidLaw.js';
+import { raidLedgerId, foldRaidKill, raidCleansed, raidLedgerState, raidPartyKind, raidDeathCounts, RAID_ACCOUNTS_MAX } from '../../src/net/raid/raidLaw.js';
 import { eventKillFresh, eventTally, eventDisagreement } from '../../src/net/eventKillLaw.js';
 import { RAID_LEDGER_PREFIX, worldRoom } from './relay.js';
 import { eventKillsMode } from './eventKillsMode.js';
@@ -50,7 +50,7 @@ export async function raidKeptFold(room, led, now) {
   for (const { p, at: told, kill } of kept) {
     if (now - told >= RAID_KILLS_KEPT_MS || mode === 'page' || !eventKillFresh(led, p, kill)) continue;
     if (mode === 'server') credited += foldRaidKill(led, kill).credited;
-    else if (eventTally(led).n < led.tg && raidPartyKind(led.ty, kill.t)) logDeath(led);
+    else logKill(led, kill);
   }
   return credited;
 }
@@ -85,6 +85,27 @@ function logDeath(led) {
 }
 
 /**
+ * Under `log`: a kill of one of the party counted beside the page's credit, and each account the game server saw
+ * strike it kept (`sk.s`), as `server` marks them (foldRaidKill), so a cleanse knows whose part the server saw.
+ * @param {any} led @param {any} kill
+ */
+function logKill(led, kill) {
+  if (!raidPartyKind(led.ty, kill.t)) return;
+  const sk = eventTally(led);
+  sk.s ??= {};
+  if (!led.cl) for (const acct of [...(kill.nb === 1 ? [] : [kill.a]), ...kill.w]) if (sk.s[acct] || Object.keys(sk.s).length < RAID_ACCOUNTS_MAX) sk.s[acct] = 1;
+  if (sk.n < led.tg) logDeath(led);
+}
+
+/**
+ * Whether the game server saw `acct` strike one of the raid's party: every earner's part under `server`, where the
+ * ledger's strikes are the server's alone, and the ones logKill kept under `log`. A skills:server realm pays a raid's
+ * Renown on such a part alone (server-account/src/raids.js).
+ * @param {any} led @param {string} mode @param {string} acct
+ */
+export const raidStrikeSeen = (led, mode, acct) => mode === 'server' || (mode === 'log' && led.sk?.s?.[acct] === 1);
+
+/**
  * The kills of one batch that fell in `cell`, each once a ledger. Answers how many were taken.
  * @param {any} room the cell's Room (index.js) @param {string} cell @param {string} producer @param {any[]} kills
  * @param {string} mode `log` or `server` @param {number} now
@@ -106,7 +127,7 @@ export async function raidKills(room, cell, producer, kills, mode, now) {
         if (kill.e !== key || !eventKillFresh(led, producer, kill)) continue;
         fresh++;
         if (mode === 'server') credited += foldRaidKill(led, kill).credited;
-        else if (eventTally(led).n < led.tg && raidPartyKind(led.ty, kill.t)) logDeath(led);
+        else logKill(led, kill);
       }
       if (!fresh) continue;
       taken += fresh;

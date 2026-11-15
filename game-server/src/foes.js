@@ -70,6 +70,7 @@ import { holdWindup, noteSeat, windupWire } from './windups.js';
 import { RoomVitals } from './seatVitals.js';
 import { tallySwing, tallyDodge, tellKill, tallyBackstab, seatBehind, noteChallenge } from './seatEvents.js';
 import { tellAssists } from './seatEvents.js';
+import { regionOfLevel } from './killRegion.js';
 import { swingFloorOf } from './seatHands.js';
 import { handWeapon } from './seatHand.js';
 import { seatSwing } from './seatSwing.js';
@@ -689,11 +690,12 @@ export class RoomFoes {
     f.killedMs = nowMs;
     this.spells.fell(f);
     if (seat) this.vitals.killed(seat, nowMs);
-    tellKill(seat, f, false, nowMs);
+    const rg = regionOfLevel(this.level);
+    tellKill(seat, f, false, nowMs, rg);
     // a world event's foe that no seat's blow felled is still one of the event's dead
-    if (!seat && f.evt && f.askSeat?.left !== true) tellKill(f.askSeat, f, true, nowMs);
+    if (!seat && f.evt && f.askSeat?.left !== true) tellKill(f.askSeat, f, true, nowMs, rg);
     // every other seat that fought it lately earns its Renown, as each page pays its own player who fought it
-    tellAssists(this.bodies ?? [], seat, f, nowMs);
+    tellAssists(this.bodies ?? [], seat, f, nowMs, rg);
     this.loot.fell(f, nowMs);
     return d;
   }

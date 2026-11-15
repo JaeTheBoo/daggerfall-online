@@ -418,15 +418,16 @@ function eventOfKill(/** @type {any} */ seat, /** @type {any} */ f, /** @type {b
 
 /**
  * The seat's blow killed foe `f`: its kind and its level. With `unstruck`, the foe is a world event's and fell to
- * no seat's blow: its death is told for the seat that asked for it, so the event's count does not miss it.
+ * no seat's blow: its death is told for the seat that asked for it, so the event's count does not miss it. `rg` the
+ * room's region (killRegion.js), where a war guild's seat counts its Renown.
  */
-export function tellKill(/** @type {any} */ seat, /** @type {any} */ f, unstruck = false, nowMs = performance.now()) {
+export function tellKill(/** @type {any} */ seat, /** @type {any} */ f, unstruck = false, nowMs = performance.now(), /** @type {number|null} */ rg = null) {
   const e = seat?.events;
   if (!e) return;
   const t = Number.isInteger(f?.t) && f.t >= 0 ? f.t : 0;
   const l = Math.max(0, Math.trunc(Number(f?.entity?.level) || 0));
   const p = unstruck ? 1 : partyOfKill(seat, f, nowMs);
-  e.onEvent({ ci: seat.ci, k: 'kill', t, l, ...(p > 1 ? { p } : {}), ...eventOfKill(seat, f, unstruck, nowMs) });
+  e.onEvent({ ci: seat.ci, k: 'kill', t, l, ...(p > 1 ? { p } : {}), ...(rg != null ? { rg } : {}), ...eventOfKill(seat, f, unstruck, nowMs) });
 }
 
 /**
@@ -449,8 +450,9 @@ export const KILL_STRIKERS_MAX = 64;
  * is told the kill for its Renown alone (`as`), as its page pays every player who fought a foe that fell (net/
  * renownTracker.js renownFoeDied). It carries no world event's tag, so no ledger counts it, and no blow's kill.
  * @param {{ seat: any }[]} bodies the room's seats in the fight @param {any} killer @param {any} f @param {number} nowMs
+ * @param {number|null} [rg] the room's region, as tellKill's
  */
-export function tellAssists(bodies, killer, f, nowMs) {
+export function tellAssists(bodies, killer, f, nowMs, rg = null) {
   const strikers = foeStrikers(f, nowMs, KILL_STRIKERS_MAX);
   if (!strikers.length) return;
   const t = Number.isInteger(f?.t) && f.t >= 0 ? f.t : 0;
@@ -458,7 +460,7 @@ export function tellAssists(bodies, killer, f, nowMs) {
   for (const { seat } of bodies) {
     if (seat === killer || !seat?.events || !strikers.includes(seat.account)) continue;
     const p = partyOfKill(seat, f, nowMs);
-    seat.events.onEvent({ ci: seat.ci, k: 'kill', t, l, as: 1, ...(p > 1 ? { p } : {}) });
+    seat.events.onEvent({ ci: seat.ci, k: 'kill', t, l, as: 1, ...(p > 1 ? { p } : {}), ...(rg != null ? { rg } : {}) });
   }
 }
 

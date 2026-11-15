@@ -7,8 +7,9 @@
 import { VAULT_RENOWN_KILLS_MAX } from '../../src/net/realm/vaultWire.js';
 import { REALM_CHARACTER_RE } from '../../src/net/identityToken.js';
 import { renownKillXp, renownForXp, renownRidOf, renownPartyXp, RENOWN_XP_REPORT_MAX } from '../../src/net/renown.js';
-import { killPartiesOk } from '../../src/net/realm/killRenown.js';
+import { killPartiesOk, killRegionsOk } from '../../src/net/realm/killRenown.js';
 import { reportRenownXp, renownTrackOf, renownCharacterOk } from './renownTracks.js';
+import { creditRenown } from './seatInfluence.js';
 
 // realm.js's lease shape, as fallSnap.js restates it
 const LEASE_RE = /^[0-9a-f]{32}$/;
@@ -50,21 +51,43 @@ export async function renownPageReport(ctx, player, character) {
 }
 
 /**
- * THE KILLS A HOME TELLS: `{ id, lease, epoch, l, p?, rid }`, `l` the level of each foe the game server credited the
- * character with, `p` the party each paid for (1 alone). Each is priced as the page prices it (renownPartyXp), and
- * credited with no bound of a report or an hour, since the server saw every one; the cap and a repeat by `rid` stand.
- * To the account that holds the checkout. Answers `{ ok, credited, level, rose }`, or `{ error }`: 'not-found' while the Renown is the page's,
+ * What a telling credited, laid on its kills in their order and summed by the region each was earned in: kept for
+ * the character's war guild where it pledged a seat there, as a page's report with its region was (creditRenown).
+ * @param {any} ctx @param {any} env @param {string} account @param {string} character @param {number[]} each
+ * @param {number[]} regions @param {number} credited
+ */
+async function regionShares(ctx, env, account, character, each, regions, credited) {
+  /** @type {Map<number, number>} */
+  const by = new Map();
+  let left = credited;
+  each.forEach((x, i) => {
+    const take = Math.min(x, left);
+    left -= take;
+    if (take > 0 && regions[i] >= 0) by.set(regions[i], (by.get(regions[i]) ?? 0) + take);
+  });
+  if (!by.size) return;
+  const player = await ctx.db.prepare('SELECT * FROM players WHERE id = ?1').bind(account).first();
+  if (!player) return;
+  for (const [region, xp] of by) await creditRenown(ctx, player, env, { character, region, xp: Math.min(xp, RENOWN_XP_REPORT_MAX) });
+}
+
+/**
+ * THE KILLS A HOME TELLS: `{ id, lease, epoch, l, p?, g?, rid }`, `l` the level of each foe the game server credited
+ * the character with, `p` the party each paid for (1 alone), `g` the region each was earned in (-1 for none). Each is
+ * priced as the page prices it (renownPartyXp), and credited with no bound of a report or an hour, since the server
+ * saw every one; the cap and a repeat by `rid` stand. To the account that holds the checkout, its war guild's share
+ * by `g`. Answers `{ ok, credited, level, rose }`, or `{ error }`: 'not-found' while the Renown is the page's,
  * 'body', or 'stale' once the checkout no longer stands.
  * @param {any} ctx `{ db, nowS }` @param {any} env @param {any} body
  */
 export async function vaultRenown(ctx, env, body) {
   if (!renownServed(env)) return { error: 'not-found' };
-  const { id, lease, epoch, l, p, rid } = body ?? {};
+  const { id, lease, epoch, l, p, g, rid } = body ?? {};
   if (!renownRealmOf(id) || typeof lease !== 'string' || !LEASE_RE.test(lease) || !Number.isSafeInteger(epoch) || epoch < 0)
     return { error: 'body' };
   if (!Array.isArray(l) || !l.length || l.length > VAULT_RENOWN_KILLS_MAX) return { error: 'body' };
   if (!l.every((v) => Number.isSafeInteger(v) && v >= 0 && v <= KILL_LEVEL_MAX) || !renownRidOf(rid)) return { error: 'body' };
-  if (!killPartiesOk(p, l.length)) return { error: 'body' };
+  if (!killPartiesOk(p, l.length) || !killRegionsOk(g, l.length)) return { error: 'body' };
   const row = await ctx.db
     .prepare('SELECT player FROM realm_characters WHERE id = ?1 AND lease = ?2 AND lease_epoch = ?3 AND lease_home = 1 AND dead_at IS NULL')
     .bind(id, lease, epoch)
@@ -72,9 +95,11 @@ export async function vaultRenown(ctx, env, body) {
   if (!row) return { error: 'stale' };
   const player = { id: String(row.player) };
   const renown = renownForXp((await renownTrackOf(ctx, player.id, id))?.xp ?? 0);
-  const xp = l.reduce((n, lv, i) => n + renownPartyXp(renownKillXp(lv, renown), p?.[i] ?? 1), 0);
+  const each = l.map((lv, i) => renownPartyXp(renownKillXp(lv, renown), p?.[i] ?? 1));
+  const xp = each.reduce((n, x) => n + x, 0);
   if (xp < 1) return { ok: true, credited: 0 };
   const r = await reportRenownXp(ctx, player, { character: id, xp, rid, hourly: false });
   if ('error' in r) return { ok: true, credited: 0, full: true };
+  if (g && r.credited > 0 && !r.repeat) await regionShares(ctx, env, player.id, id, each, g, r.credited);
   return { ok: true, credited: r.credited, level: r.level, rose: r.rose };
 }
