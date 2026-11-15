@@ -82,7 +82,7 @@ export function remakeMasks(archive, record, frame, now = Date.now()) {
   if (!make) return;
   const key = heldKey(archive, record, frame);
   if (now - (_remaking.get(key)?.at ?? -Infinity) < REMAKE_MS) return;
-  if (_remaking.size > 256) for (const [k, r] of _remaking) if (now - r.at >= REMAKE_MS) _remaking.delete(k);
+  if (_remaking.size > 256) for (const [k, asked] of _remaking) if (now - asked.at >= REMAKE_MS) _remaking.delete(k);
   const done = Promise.resolve().then(() => make(record, frame)).catch(() => null);
   _remaking.set(key, { at: now, done });
 }

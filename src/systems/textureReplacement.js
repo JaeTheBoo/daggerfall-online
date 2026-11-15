@@ -545,10 +545,10 @@ function pendingPicture(archive, record, frame) {
     let asking = false,
       wait = PENDING_RETRY_MS;
     const later = () => {
-      const t = setTimeout(() => {
+      const timer = setTimeout(() => {
         asking = false;
       }, wait);
-      /** @type {any} */ (t)?.unref?.();
+      /** @type {any} */ (timer)?.unref?.();
       wait = Math.min(wait * 2, PENDING_RETRY_MAX_MS);
     };
     p = Object.freeze({

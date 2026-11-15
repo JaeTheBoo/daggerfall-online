@@ -26,7 +26,7 @@ export const CHEW = Object.freeze({ from: 1.4, hz: 1.25, open: Object.freeze([3,
 const EASE = 0.45;
 
 const DEG = Math.PI / 180;
-const UP = Object.freeze([0, 0, 1]),
+const AXIS_UP = Object.freeze([0, 0, 1]),
   SIDE = Object.freeze([1, 0, 0]);
 /** The neck's bones and their shares of the turn, read once. */
 const SHARES = Object.freeze(Object.entries(TOUCH_TURN.share));
@@ -96,9 +96,9 @@ export function touchTurns(moment, bearing = 0, out = new Map()) {
     const bone = SHARES[i][0],
       z = -toward * SHARES[i][1] * ease;
     headTurn += z;
-    times(rotation(UP, z, turnScratch), rotation(SIDE, (lower[bone] ?? 0) * ease, lowerScratch), rowsOf(out, bone));
+    times(rotation(AXIS_UP, z, turnScratch), rotation(SIDE, (lower[bone] ?? 0) * ease, lowerScratch), rowsOf(out, bone));
   }
-  const side = rotation(UP, headTurn, sideScratch);
+  const side = rotation(AXIS_UP, headTurn, sideScratch);
   across[0] = side[0]; // the head's own side, turned with it
   across[1] = side[3];
   across[2] = side[6];

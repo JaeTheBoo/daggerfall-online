@@ -159,9 +159,9 @@ export function createHorseRig({
       shape = horsePaletteShape(bake);
       stream = horseSkinStream(withBarding(tackPic ? withTack(bake, tack) : bake, bardingPic ? barding : null));
       hide = horseHide(bake);
-      rangeLooks = stream.ranges.map((/** @type {any} */ r) => lookOfPart(r.part));
-      nearRanges = stream.ranges.flatMap((/** @type {any} */ r, /** @type {number} */ i) =>
-        nearRider(r.part) ? [i] : [],
+      rangeLooks = stream.ranges.map((/** @type {any} */ range) => lookOfPart(range.part));
+      nearRanges = stream.ranges.flatMap((/** @type {any} */ range, /** @type {number} */ i) =>
+        nearRider(range.part) ? [i] : [],
       );
       boneAt = new Map();
       bake.bones.forEach((/** @type {any} */ bone, /** @type {number} */ i) => {

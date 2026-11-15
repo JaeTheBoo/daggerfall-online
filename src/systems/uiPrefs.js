@@ -432,9 +432,9 @@ export function overridesOf(prefs) {
 const _session = new Map();
 /** Hold `k` at `v` for this page alone (undefined lets it go): the stored shelf keeps the player's own word, so no
  *  crash or killed tab can leave it changed. */
-export function setSessionPref(k, v) {
-  if (v === undefined) _session.delete(k);
-  else _session.set(k, v);
+export function setSessionPref(k, value) {
+  if (value === undefined) _session.delete(k);
+  else _session.set(k, value);
 }
 export function getPref(k) {
   const forced = onlineForcedPref(k); // OL1: online is the enhanced lane, whole - a forced switch reads forced and the shelf is not written
