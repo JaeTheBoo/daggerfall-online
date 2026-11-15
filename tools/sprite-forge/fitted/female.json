@@ -2728,7 +2728,8 @@
  },
  "braceshot": {
   "34ea586bcbed": [
-   "plain_robes_hooded_plated"
+   "plain_robes_hooded_plated",
+   "scabbard_pistolet"
   ],
   "e87747f68c34": [
    "anticlere_surcoat",
@@ -2994,7 +2995,6 @@
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel_l",
-   "scabbard_pistolet",
    "scabbard_pistolet_l",
    "scabbard_sword_l",
    "sheath_dagger_adamantium_l",
@@ -3062,7 +3062,8 @@
  },
  "bracewalk": {
   "595256e52960": [
-   "plain_robes_hooded_plated"
+   "plain_robes_hooded_plated",
+   "scabbard_pistolet"
   ],
   "9c667722981c": [
    "anticlere_surcoat",
@@ -3328,7 +3329,6 @@
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel_l",
-   "scabbard_pistolet",
    "scabbard_pistolet_l",
    "scabbard_sword_l",
    "sheath_dagger_adamantium_l",
