@@ -3,8 +3,10 @@
   "721ec7148ab1": [
    "anticlere_surcoat",
    "axe_elven",
+   "boots_iron",
    "dwynnen_surcoat_drape",
    "kimono_plated",
+   "pauldrons_silver",
    "scabbard_dagger_steel_l",
    "slung_shield_round_dwarven"
   ],
@@ -34,7 +36,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -255,7 +256,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -426,7 +426,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -637,7 +636,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -720,15 +718,19 @@
   ],
   "94050953c0b3": [
    "anticlere_surcoat",
+   "boots_iron",
    "dwynnen_surcoat_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "pauldrons_silver"
   ]
  },
  "attack_sword": {
   "bd396df9966b": [
    "anticlere_surcoat",
+   "boots_iron",
    "dwynnen_surcoat_drape",
    "kimono_plated",
+   "pauldrons_silver",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l"
   ],
@@ -748,7 +750,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -979,7 +980,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -1152,8 +1152,10 @@
  "block": {
   "4bc4bf9eb9a9": [
    "anticlere_surcoat",
+   "boots_iron",
    "dwynnen_surcoat_drape",
    "kimono_plated",
+   "pauldrons_silver",
    "scabbard_dagger_steel",
    "shield_round_dwarven"
   ],
@@ -1173,7 +1175,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -1404,7 +1405,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -1544,9 +1544,11 @@
  "bow": {
   "7ee6c56825c3": [
    "anticlere_surcoat",
+   "boots_iron",
    "crossbow_elven",
    "dwynnen_surcoat_drape",
    "kimono_plated",
+   "pauldrons_silver",
    "slung_shield_round_dwarven"
   ],
   "f2103e76977f": [
@@ -1565,7 +1567,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -1802,7 +1803,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -1939,8 +1939,10 @@
  "braceready": {
   "a5323fbaadd4": [
    "anticlere_surcoat",
+   "boots_iron",
    "dwynnen_surcoat_drape",
    "kimono_plated",
+   "pauldrons_silver",
    "scabbard_dagger_steel_l"
   ],
   "cac0799deecd": [
@@ -1959,7 +1961,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -2170,7 +2171,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -2273,8 +2273,10 @@
  "bracerun": {
   "d86bc5c5894d": [
    "anticlere_surcoat",
+   "boots_iron",
    "dwynnen_surcoat_drape",
    "kimono_plated",
+   "pauldrons_silver",
    "scabbard_dagger_steel_l",
    "sheath_staff_mithril",
    "slung_shield_round_dwarven"
@@ -2295,7 +2297,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -2506,7 +2507,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -2729,8 +2729,10 @@
  "braceshot": {
   "34ea586bcbed": [
    "anticlere_surcoat",
+   "boots_iron",
    "dwynnen_surcoat_drape",
    "kimono_plated",
+   "pauldrons_silver",
    "scabbard_dagger_steel_l"
   ],
   "e87747f68c34": [
@@ -2749,7 +2751,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -2960,7 +2961,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -3063,8 +3063,10 @@
  "bracewalk": {
   "595256e52960": [
    "anticlere_surcoat",
+   "boots_iron",
    "dwynnen_surcoat_drape",
    "kimono_plated",
+   "pauldrons_silver",
    "scabbard_dagger_steel_l"
   ],
   "9c667722981c": [
@@ -3083,7 +3085,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -3294,7 +3295,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -3421,7 +3421,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -3662,7 +3661,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -3807,8 +3805,10 @@
   "f659c465e880": [
    "anticlere_surcoat",
    "axe_elven",
+   "boots_iron",
    "dwynnen_surcoat_drape",
    "kimono_plated",
+   "pauldrons_silver",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l"
   ]
@@ -3816,9 +3816,11 @@
  "breathe_bow": {
   "d6666a1ae54d": [
    "anticlere_surcoat",
+   "boots_iron",
    "crossbow_elven",
    "dwynnen_surcoat_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "pauldrons_silver"
   ],
   "e2e189d5420a": [
    "anticlere_surcoat_drape",
@@ -3836,7 +3838,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -4072,7 +4073,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -4206,7 +4206,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -4417,7 +4416,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -4635,8 +4633,10 @@
   ],
   "d374dc3b2496": [
    "anticlere_surcoat",
+   "boots_iron",
    "dwynnen_surcoat_drape",
    "kimono_plated",
+   "pauldrons_silver",
    "scabbard_dagger_steel_l",
    "sheath_staff_mithril",
    "slung_shield_round_dwarven"
@@ -4692,8 +4692,10 @@
   "22c3e1a03739": [
    "anticlere_surcoat",
    "axe_elven",
+   "boots_iron",
    "dwynnen_surcoat_drape",
    "kimono_plated",
+   "pauldrons_silver",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l"
   ],
@@ -4723,7 +4725,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -4964,7 +4965,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -5110,8 +5110,10 @@
  "climb": {
   "7853f773f540": [
    "anticlere_surcoat",
+   "boots_iron",
    "dwynnen_surcoat_drape",
    "kimono_plated",
+   "pauldrons_silver",
    "scabbard_dagger_steel_l",
    "sheath_staff_mithril",
    "slung_shield_round_dwarven"
@@ -5132,7 +5134,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -5343,7 +5344,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -5588,7 +5588,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -5848,7 +5847,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -6122,9 +6120,11 @@
   "9c9cd1cb3fa1": [
    "anticlere_surcoat",
    "axe_elven",
+   "boots_iron",
    "dwynnen_surcoat_drape",
    "kimono_plated",
    "mace_mithril_l",
+   "pauldrons_silver",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "sheath_staff_mithril",
@@ -6158,7 +6158,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -6418,7 +6417,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -6692,9 +6690,11 @@
   "fcdcfc6301cf": [
    "anticlere_surcoat",
    "axe_elven",
+   "boots_iron",
    "dwynnen_surcoat_drape",
    "kimono_plated",
    "mace_mithril_l",
+   "pauldrons_silver",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "sheath_staff_mithril",
@@ -6749,9 +6749,11 @@
   "ae38a231f726": [
    "anticlere_surcoat",
    "axe_elven",
+   "boots_iron",
    "crossbow_elven",
    "dwynnen_surcoat_drape",
    "kimono_plated",
+   "pauldrons_silver",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "sheath_staff_mithril",
@@ -6784,7 +6786,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -7050,7 +7051,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -7429,7 +7429,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -7695,7 +7694,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -8004,9 +8002,11 @@
   "b5cf31265077": [
    "anticlere_surcoat",
    "axe_elven",
+   "boots_iron",
    "crossbow_elven",
    "dwynnen_surcoat_drape",
    "kimono_plated",
+   "pauldrons_silver",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "sheath_staff_mithril",
@@ -8075,7 +8075,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -8306,7 +8305,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -8445,8 +8443,10 @@
   ],
   "48698fee878d": [
    "anticlere_surcoat",
+   "boots_iron",
    "dwynnen_surcoat_drape",
    "kimono_plated",
+   "pauldrons_silver",
    "scabbard_dagger_steel",
    "shield_round_dwarven"
   ]
@@ -8468,7 +8468,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -8679,7 +8678,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -8753,15 +8751,19 @@
   ],
   "73fe240fde53": [
    "anticlere_surcoat",
+   "boots_iron",
    "dwynnen_surcoat_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "pauldrons_silver"
   ]
  },
  "gunreload": {
   "7f7c811c7bc3": [
    "anticlere_surcoat",
+   "boots_iron",
    "dwynnen_surcoat_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "pauldrons_silver"
   ],
   "d7d804a18aaa": [
    "anticlere_surcoat_drape",
@@ -8779,7 +8781,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -8990,7 +8991,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -9066,8 +9066,10 @@
  "gunrun": {
   "7cbaf511a6cb": [
    "anticlere_surcoat",
+   "boots_iron",
    "dwynnen_surcoat_drape",
    "kimono_plated",
+   "pauldrons_silver",
    "sheath_staff_mithril",
    "slung_shield_round_dwarven"
   ],
@@ -9087,7 +9089,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -9298,7 +9299,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -9494,8 +9494,10 @@
  "gunshot": {
   "07c57a8cc3cd": [
    "anticlere_surcoat",
+   "boots_iron",
    "dwynnen_surcoat_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "pauldrons_silver"
   ],
   "b4bc1bf069fc": [
    "anticlere_surcoat_drape",
@@ -9513,7 +9515,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -9724,7 +9725,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -9800,8 +9800,10 @@
  "gunwalk": {
   "590a085e4006": [
    "anticlere_surcoat",
+   "boots_iron",
    "dwynnen_surcoat_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "pauldrons_silver"
   ],
   "7730b84702aa": [
    "anticlere_surcoat_drape",
@@ -9819,7 +9821,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -10030,7 +10031,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -10106,8 +10106,10 @@
  "hang": {
   "8c1599982389": [
    "anticlere_surcoat",
+   "boots_iron",
    "dwynnen_surcoat_drape",
    "kimono_plated",
+   "pauldrons_silver",
    "scabbard_dagger_steel_l",
    "sheath_staff_mithril",
    "slung_shield_round_dwarven"
@@ -10128,7 +10130,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -10339,7 +10340,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -10616,7 +10616,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -10832,7 +10831,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -11037,8 +11035,10 @@
   ],
   "c7f0f8e07691": [
    "anticlere_surcoat",
+   "boots_iron",
    "dwynnen_surcoat_drape",
    "kimono_plated",
+   "pauldrons_silver",
    "sheath_staff_mithril",
    "slung_shield_round_dwarven"
   ]
@@ -11060,7 +11060,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -11276,7 +11275,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -11481,8 +11479,10 @@
   ],
   "4fbcaae78a7c": [
    "anticlere_surcoat",
+   "boots_iron",
    "dwynnen_surcoat_drape",
    "kimono_plated",
+   "pauldrons_silver",
    "sheath_staff_mithril",
    "slung_shield_round_dwarven"
   ]
@@ -11490,8 +11490,10 @@
  "horsewalk": {
   "70b676917710": [
    "anticlere_surcoat",
+   "boots_iron",
    "dwynnen_surcoat_drape",
    "kimono_plated",
+   "pauldrons_silver",
    "sheath_staff_mithril",
    "slung_shield_round_dwarven"
   ],
@@ -11511,7 +11513,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -11727,7 +11728,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -11935,8 +11935,10 @@
   "d70800b47753": [
    "anticlere_surcoat",
    "axe_elven",
+   "boots_iron",
    "dwynnen_surcoat_drape",
    "kimono_plated",
+   "pauldrons_silver",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "sheath_staff_mithril",
@@ -11968,7 +11970,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -12209,7 +12210,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -12480,7 +12480,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -12716,7 +12715,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -12864,9 +12862,11 @@
   ],
   "4fd438e367f5": [
    "anticlere_surcoat",
+   "boots_iron",
    "crossbow_elven",
    "dwynnen_surcoat_drape",
    "kimono_plated",
+   "pauldrons_silver",
    "slung_shield_round_dwarven"
   ]
  },
@@ -12887,7 +12887,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -13098,7 +13097,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -13181,8 +13179,10 @@
   ],
   "ecf0ee16e9ab": [
    "anticlere_surcoat",
+   "boots_iron",
    "dwynnen_surcoat_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "pauldrons_silver"
   ]
  },
  "idle": {
@@ -13212,7 +13212,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -13453,7 +13452,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -13704,8 +13702,10 @@
   "a218c694ec9c": [
    "anticlere_surcoat",
    "axe_elven",
+   "boots_iron",
    "dwynnen_surcoat_drape",
    "kimono_plated",
+   "pauldrons_silver",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "sheath_staff_mithril",
@@ -13729,7 +13729,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -13965,7 +13964,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -14113,17 +14111,21 @@
   ],
   "6f3eb095c020": [
    "anticlere_surcoat",
+   "boots_iron",
    "crossbow_elven",
    "dwynnen_surcoat_drape",
    "kimono_plated",
+   "pauldrons_silver",
    "slung_shield_round_dwarven"
   ]
  },
  "idle_staff": {
   "2414b0cc63ad": [
    "anticlere_surcoat",
+   "boots_iron",
    "dwynnen_surcoat_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "pauldrons_silver"
   ],
   "977d439dfd97": [
    "anticlere_surcoat_drape",
@@ -14141,7 +14143,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -14352,7 +14353,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -14483,9 +14483,11 @@
   "30c6916ff8c9": [
    "anticlere_surcoat",
    "axe_elven",
+   "boots_iron",
    "dwynnen_surcoat_drape",
    "kimono_plated",
    "mace_mithril_l",
+   "pauldrons_silver",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "sheath_staff_mithril",
@@ -14517,7 +14519,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -14777,7 +14778,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -15144,8 +15144,10 @@
  "mantle": {
   "550cfaf8ba65": [
    "anticlere_surcoat",
+   "boots_iron",
    "dwynnen_surcoat_drape",
    "kimono_plated",
+   "pauldrons_silver",
    "scabbard_dagger_steel_l",
    "sheath_staff_mithril",
    "slung_shield_round_dwarven"
@@ -15166,7 +15168,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -15377,7 +15378,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -15595,8 +15595,10 @@
  "march": {
   "85f67ae39cb3": [
    "anticlere_surcoat",
+   "boots_iron",
    "dwynnen_surcoat_drape",
    "kimono_plated",
+   "pauldrons_silver",
    "scabbard_dagger_steel",
    "shield_round_dwarven"
   ],
@@ -15616,7 +15618,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -15847,7 +15848,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -16012,7 +16012,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -16253,7 +16252,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -16398,8 +16396,10 @@
   "d76b7acb77d0": [
    "anticlere_surcoat",
    "axe_elven",
+   "boots_iron",
    "dwynnen_surcoat_drape",
    "kimono_plated",
+   "pauldrons_silver",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l"
   ]
@@ -16421,7 +16421,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -16657,7 +16656,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -16730,16 +16728,20 @@
   ],
   "4a8723633048": [
    "anticlere_surcoat",
+   "boots_iron",
    "crossbow_elven",
    "dwynnen_surcoat_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "pauldrons_silver"
   ]
  },
  "pistolready": {
   "1aeb5b199b81": [
    "anticlere_surcoat",
+   "boots_iron",
    "dwynnen_surcoat_drape",
    "kimono_plated",
+   "pauldrons_silver",
    "scabbard_dagger_steel_l",
    "slung_shield_round_dwarven"
   ],
@@ -16759,7 +16761,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -16970,7 +16971,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -17134,7 +17134,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -17345,7 +17344,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -17493,8 +17491,10 @@
   ],
   "fe5ddaddaca8": [
    "anticlere_surcoat",
+   "boots_iron",
    "dwynnen_surcoat_drape",
    "kimono_plated",
+   "pauldrons_silver",
    "scabbard_dagger_steel_l",
    "slung_shield_round_dwarven"
   ]
@@ -17502,8 +17502,10 @@
  "pistolrun": {
   "bb446894e200": [
    "anticlere_surcoat",
+   "boots_iron",
    "dwynnen_surcoat_drape",
    "kimono_plated",
+   "pauldrons_silver",
    "scabbard_dagger_steel_l",
    "sheath_staff_mithril",
    "slung_shield_round_dwarven"
@@ -17524,7 +17526,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -17735,7 +17736,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -17956,8 +17956,10 @@
  "pistolshot": {
   "05e53c1fd1c9": [
    "anticlere_surcoat",
+   "boots_iron",
    "dwynnen_surcoat_drape",
    "kimono_plated",
+   "pauldrons_silver",
    "scabbard_dagger_steel_l",
    "slung_shield_round_dwarven"
   ],
@@ -17977,7 +17979,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -18188,7 +18189,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -18352,7 +18352,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -18563,7 +18562,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -18711,8 +18709,10 @@
   ],
   "bf0647f3b1d7": [
    "anticlere_surcoat",
+   "boots_iron",
    "dwynnen_surcoat_drape",
    "kimono_plated",
+   "pauldrons_silver",
    "scabbard_dagger_steel_l",
    "slung_shield_round_dwarven"
   ]
@@ -18720,8 +18720,10 @@
  "play_flute": {
   "72e8db036753": [
    "anticlere_surcoat",
+   "boots_iron",
    "dwynnen_surcoat_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "pauldrons_silver"
   ],
   "d00923ffaee3": [
    "anticlere_surcoat_drape",
@@ -18739,7 +18741,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -18951,7 +18952,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -19025,8 +19025,10 @@
  "play_lute": {
   "24e817ffc740": [
    "anticlere_surcoat",
+   "boots_iron",
    "dwynnen_surcoat_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "pauldrons_silver"
   ],
   "4d8a17a2fee4": [
    "anticlere_surcoat_drape",
@@ -19044,7 +19046,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -19256,7 +19257,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -19344,7 +19344,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -19555,7 +19554,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -19628,8 +19626,10 @@
   ],
   "bb5e40e65380": [
    "anticlere_surcoat",
+   "boots_iron",
    "dwynnen_surcoat_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "pauldrons_silver"
   ]
  },
  "play_tambourine": {
@@ -19649,7 +19649,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -19860,7 +19859,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -19933,8 +19931,10 @@
   ],
   "f651f34257c8": [
    "anticlere_surcoat",
+   "boots_iron",
    "dwynnen_surcoat_drape",
-   "kimono_plated"
+   "kimono_plated",
+   "pauldrons_silver"
   ]
  },
  "pray": {
@@ -20008,7 +20008,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -20268,7 +20267,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -20585,9 +20583,11 @@
   "b804342195f0": [
    "anticlere_surcoat",
    "axe_elven",
+   "boots_iron",
    "dwynnen_surcoat_drape",
    "kimono_plated",
    "mace_mithril_l",
+   "pauldrons_silver",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "sheath_staff_mithril",
@@ -20615,7 +20615,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -20826,7 +20825,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -21042,8 +21040,10 @@
   ],
   "f7d58f0aff03": [
    "anticlere_surcoat",
+   "boots_iron",
    "dwynnen_surcoat_drape",
    "kimono_plated",
+   "pauldrons_silver",
    "scabbard_dagger_steel_l",
    "sheath_staff_mithril",
    "slung_shield_round_dwarven"
@@ -21058,8 +21058,10 @@
  "slash": {
   "33462e2b6e62": [
    "anticlere_surcoat",
+   "boots_iron",
    "dwynnen_surcoat_drape",
    "kimono_plated",
+   "pauldrons_silver",
    "scabbard_dagger_steel",
    "shield_round_dwarven"
   ],
@@ -21079,7 +21081,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -21310,7 +21311,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -21521,7 +21521,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -21762,7 +21761,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -22028,8 +22026,10 @@
   "a3b92f7534b9": [
    "anticlere_surcoat",
    "axe_elven",
+   "boots_iron",
    "dwynnen_surcoat_drape",
    "kimono_plated",
+   "pauldrons_silver",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "sheath_staff_mithril",
@@ -22085,8 +22085,10 @@
   "b9a8a6eb15aa": [
    "anticlere_surcoat",
    "axe_elven",
+   "boots_iron",
    "dwynnen_surcoat_drape",
    "kimono_plated",
+   "pauldrons_silver",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l"
   ],
@@ -22116,7 +22118,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -22357,7 +22358,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -22527,7 +22527,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -22768,7 +22767,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -22919,8 +22917,10 @@
   "c8137b46c1c6": [
    "anticlere_surcoat",
    "axe_elven",
+   "boots_iron",
    "dwynnen_surcoat_drape",
    "kimono_plated",
+   "pauldrons_silver",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l"
   ]
@@ -22942,7 +22942,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -23192,7 +23191,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -23323,9 +23321,11 @@
   ],
   "df0773cc99f5": [
    "anticlere_surcoat",
+   "boots_iron",
    "dwynnen_surcoat_drape",
    "kimono_plated",
    "mace_mithril_l",
+   "pauldrons_silver",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l"
   ]
@@ -23333,9 +23333,11 @@
  "twinmarch": {
   "0b7797388405": [
    "anticlere_surcoat",
+   "boots_iron",
    "dwynnen_surcoat_drape",
    "kimono_plated",
    "mace_mithril_l",
+   "pauldrons_silver",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l"
   ],
@@ -23355,7 +23357,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -23605,7 +23606,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -23737,7 +23737,6 @@
  },
  "twinslash": {
   "0b4c697011a1": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -23753,7 +23752,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -23827,7 +23825,6 @@
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
-   "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
@@ -23947,7 +23944,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "leggings",
    "loin_panels",
    "loincloth",
@@ -24005,7 +24001,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -24135,19 +24130,28 @@
    "wrap_plated"
   ],
   "ea21ae12d7ba": [
+   "anticlere_surcoat",
+   "boots_iron",
+   "dwynnen_surcoat_drape",
+   "kimono_plated",
    "mace_mithril_l",
+   "pauldrons_silver",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l"
   ]
  },
  "vault": {
   "91eb88113a05": [
+   "anticlere_surcoat",
+   "boots_iron",
+   "dwynnen_surcoat_drape",
+   "kimono_plated",
+   "pauldrons_silver",
    "scabbard_dagger_steel_l",
    "sheath_staff_mithril",
    "slung_shield_round_dwarven"
   ],
   "b5d1f95a1dd8": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -24163,7 +24167,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -24217,7 +24220,6 @@
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
-   "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
@@ -24337,7 +24339,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "leggings",
    "loin_panels",
    "loincloth",
@@ -24376,7 +24377,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -24593,7 +24593,6 @@
  },
  "walk": {
   "57391e4e9c5f": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -24619,7 +24618,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -24683,7 +24681,6 @@
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
-   "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
@@ -24813,7 +24810,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "leggings",
    "loin_panels",
    "loincloth",
@@ -24862,7 +24858,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -25111,7 +25106,12 @@
    "wrap_plated"
   ],
   "f0aaa5871baf": [
+   "anticlere_surcoat",
    "axe_elven",
+   "boots_iron",
+   "dwynnen_surcoat_drape",
+   "kimono_plated",
+   "pauldrons_silver",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "sheath_staff_mithril",
@@ -25120,7 +25120,6 @@
  },
  "walk_bow": {
   "d85ebad5fbbe": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -25136,7 +25135,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -25215,7 +25213,6 @@
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
-   "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
@@ -25335,7 +25332,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "leggings",
    "loin_panels",
    "loincloth",
@@ -25374,7 +25370,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -25521,14 +25516,24 @@
    "wrap_plated"
   ],
   "e61815c64dc6": [
+   "anticlere_surcoat",
+   "boots_iron",
    "crossbow_elven",
+   "dwynnen_surcoat_drape",
+   "kimono_plated",
+   "pauldrons_silver",
    "slung_shield_round_dwarven"
   ]
  },
  "walk_staff": {
-  "6474815df1d7": [],
-  "eb540caaaabf": [
+  "6474815df1d7": [
    "anticlere_surcoat",
+   "boots_iron",
+   "dwynnen_surcoat_drape",
+   "kimono_plated",
+   "pauldrons_silver"
+  ],
+  "eb540caaaabf": [
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -25544,7 +25549,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -25598,7 +25602,6 @@
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
-   "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
@@ -25718,7 +25721,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "leggings",
    "loin_panels",
    "loincloth",
@@ -25757,7 +25759,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -25841,7 +25842,6 @@
  },
  "warcry": {
   "065d2b482f7f": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -25867,7 +25867,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -25931,7 +25930,6 @@
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
-   "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
@@ -26061,7 +26059,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "leggings",
    "loin_panels",
    "loincloth",
@@ -26110,7 +26107,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -26253,17 +26249,26 @@
    "wrap_plated"
   ],
   "cc97d6d9a937": [
+   "anticlere_surcoat",
    "axe_elven",
+   "boots_iron",
+   "dwynnen_surcoat_drape",
+   "kimono_plated",
+   "pauldrons_silver",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l"
   ]
  },
  "warcry_bow": {
   "37e1f3f5a870": [
-   "crossbow_elven"
+   "anticlere_surcoat",
+   "boots_iron",
+   "crossbow_elven",
+   "dwynnen_surcoat_drape",
+   "kimono_plated",
+   "pauldrons_silver"
   ],
   "e03bfbaabf09": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -26279,7 +26284,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -26358,7 +26362,6 @@
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
-   "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
@@ -26478,7 +26481,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "leggings",
    "loin_panels",
    "loincloth",
@@ -26517,7 +26519,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -26591,7 +26592,6 @@
  },
  "xbowrun": {
   "771b02c4e100": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -26607,7 +26607,6 @@
    "boots_ebony",
    "boots_elven",
    "boots_fighters",
-   "boots_iron",
    "boots_knights",
    "boots_laced",
    "boots_leather",
@@ -26666,7 +26665,6 @@
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
-   "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
@@ -26786,7 +26784,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "leggings",
    "loin_panels",
    "loincloth",
@@ -26825,7 +26822,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -27016,7 +27012,12 @@
    "wrap_plated"
   ],
   "f8e80bbf79ef": [
+   "anticlere_surcoat",
+   "boots_iron",
    "crossbow_elven",
+   "dwynnen_surcoat_drape",
+   "kimono_plated",
+   "pauldrons_silver",
    "sheath_staff_mithril",
    "slung_shield_round_dwarven"
   ]
