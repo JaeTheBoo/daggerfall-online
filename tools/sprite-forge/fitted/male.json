@@ -1110,7 +1110,6 @@
    "plain_robes_hooded_drape",
    "priest_robes",
    "priest_robes_drape",
-   "prop_bowl",
    "sandals",
    "shirt_long_deep",
    "shirt_long_round",
@@ -1122,7 +1121,9 @@
    "tall_boots",
    "vest"
   ],
-  "8ff50b7fa01e": []
+  "8ff50b7fa01e": [
+   "prop_bowl"
+  ]
  },
  "block": {
   "7947dca87ddc": [
@@ -1510,7 +1511,9 @@
   "a5001c3ffbd0": []
  },
  "bow": {
-  "4b0e95192224": [],
+  "4b0e95192224": [
+   "crossbow_dwarven"
+  ],
   "5ed550f99b77": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1582,7 +1585,6 @@
    "coif",
    "coif_neck",
    "collar",
-   "crossbow_dwarven",
    "crossbow_elven",
    "crossbow_iron",
    "crossbow_mithril",
@@ -3810,7 +3812,6 @@
    "coif",
    "coif_neck",
    "collar",
-   "crossbow_dwarven",
    "crossbow_elven",
    "crossbow_iron",
    "crossbow_mithril",
@@ -4061,7 +4062,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8489418765b8": []
+  "8489418765b8": [
+   "crossbow_dwarven"
+  ]
  },
  "carry": {
   "147ad2406b1c": [
@@ -6699,7 +6702,6 @@
    "coif",
    "coif_neck",
    "collar",
-   "crossbow_dwarven",
    "crossbow_elven",
    "crossbow_iron",
    "crossbow_mithril",
@@ -7220,7 +7222,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cf86871f0b4a": []
+  "cf86871f0b4a": [
+   "crossbow_dwarven"
+  ]
  },
  "drink": {
   "27a81c1d1043": [
@@ -7264,7 +7268,9 @@
   "43badc39eaa8": []
  },
  "fallen": {
-  "9ef7a7f312f0": [],
+  "9ef7a7f312f0": [
+   "crossbow_dwarven"
+  ],
   "a805fe4435e4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -7346,7 +7352,6 @@
    "coif",
    "coif_neck",
    "collar",
-   "crossbow_dwarven",
    "crossbow_elven",
    "crossbow_iron",
    "crossbow_mithril",
@@ -10382,7 +10387,6 @@
    "plain_robes_hooded_drape",
    "priest_robes",
    "priest_robes_drape",
-   "prop_bowl",
    "sandals",
    "shirt_long_deep",
    "shirt_long_round",
@@ -10394,7 +10398,9 @@
    "tall_boots",
    "vest"
   ],
-  "a01e5dba24d1": []
+  "a01e5dba24d1": [
+   "prop_bowl"
+  ]
  },
  "horsegallop": {
   "312691a9d61e": [],
@@ -12233,7 +12239,9 @@
   ]
  },
  "hurt_bow": {
-  "2b3ab81cf6d4": [],
+  "2b3ab81cf6d4": [
+   "crossbow_dwarven"
+  ],
   "a29acd541ab9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12304,7 +12312,6 @@
    "coif",
    "coif_neck",
    "collar",
-   "crossbow_dwarven",
    "crossbow_elven",
    "crossbow_iron",
    "crossbow_mithril",
@@ -13531,7 +13538,6 @@
    "coif",
    "coif_neck",
    "collar",
-   "crossbow_dwarven",
    "crossbow_elven",
    "crossbow_iron",
    "crossbow_mithril",
@@ -13858,7 +13864,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ce2e2d8384a1": []
+  "ce2e2d8384a1": [
+   "crossbow_dwarven"
+  ]
  },
  "idle_staff": {
   "06312ab90066": [
@@ -16099,7 +16107,9 @@
   ]
  },
  "parry_bow": {
-  "b3c4e9347098": [],
+  "b3c4e9347098": [
+   "crossbow_dwarven"
+  ],
   "e4f9708fad49": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16170,7 +16180,6 @@
    "coif",
    "coif_neck",
    "collar",
-   "crossbow_dwarven",
    "crossbow_elven",
    "crossbow_iron",
    "crossbow_mithril",
@@ -24654,7 +24663,9 @@
   ]
  },
  "walk_bow": {
-  "a3f4fbd6d31d": [],
+  "a3f4fbd6d31d": [
+   "crossbow_dwarven"
+  ],
   "ff0ce5f749a3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24725,7 +24736,6 @@
    "coif",
    "coif_neck",
    "collar",
-   "crossbow_dwarven",
    "crossbow_elven",
    "crossbow_iron",
    "crossbow_mithril",
@@ -25844,7 +25854,6 @@
    "coif",
    "coif_neck",
    "collar",
-   "crossbow_dwarven",
    "crossbow_elven",
    "crossbow_iron",
    "crossbow_mithril",
@@ -26095,10 +26104,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b763902ca1ec": []
+  "b763902ca1ec": [
+   "crossbow_dwarven"
+  ]
  },
  "xbowrun": {
-  "6a030c12be43": [],
+  "6a030c12be43": [
+   "crossbow_dwarven"
+  ],
   "6b9e8aff8e6a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26149,7 +26162,6 @@
    "coif",
    "coif_neck",
    "collar",
-   "crossbow_dwarven",
    "crossbow_elven",
    "crossbow_iron",
    "crossbow_mithril",
