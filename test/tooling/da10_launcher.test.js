@@ -188,7 +188,9 @@ test('DA10: the shell - Play is the only way in, the news is the check\'s own re
   // the actions the page can name, and no others
   const acts = main.slice(main.indexOf("ipcMain.on('launcher:act'"), main.indexOf('// THE NAVIGATION FENCES'));
   assert.deepEqual([...acts.matchAll(/case '([\w-]+)':/g)].map((m) => m[1]).sort(),
-    ['choose-folder', 'download', 'open', 'open-saves', 'play', 'play-now', 'private-host', 'private-join', 'private-stop', 'reinstall', 'restart', 'retry-saved', 'set-backend', 'set-update-check', 'skip-setup', 'use-found']);
+    ['account-check', 'account-link-discord', 'account-sign-in', 'account-sign-out', 'choose-folder', 'download', 'open', 'open-saves', 'play', 'play-now', 'private-host', 'private-join', 'private-stop', 'reinstall', 'restart', 'retry-saved', 'set-backend', 'set-update-check', 'skip-setup', 'use-found']);
+  // the account's: the sign-in's two fields only as an object, and the rest by name (app/lib/launcherAccount.cjs)
+  assert.match(acts, /case 'account-sign-in': if \(arg && typeof arg === 'object'\) await accountOf\(\)\.signIn\(arg\.handle, arg\.password\); break;/);
   assert.match(acts, /case 'set-update-check': setCheckOnLaunch\(arg === true\); break;/, 'only a real true turns it on');
   assert.match(acts, /const f = Number\.isInteger\(arg\) \? st\.setup\.found\[arg\] : null;/, 'a found folder by its index, and nothing else');
   assert.match(acts, /const r = await judgeForLauncher\(\{ op: 'judge', dir: f\.dir \}, JUDGE_DEADLINE_MS\);/, 'judged again when it is taken - a drive can go away while the window sits open (AUDIT INSTALL L5-21) - in a process of its own (R2-D1)');

@@ -189,10 +189,10 @@
     ]
   },
   {
-    "name": "L10N1b-account-over-offer",
+    "name": "L10N1b-account-opens-unasked",
     "file": "src/ui/enhanced/enhancedMenu.js",
-    "old": "if (!offer && !accountOpen && !accountOffered && !signedIn())",
-    "new": "if (!accountOpen && !accountOffered && !signedIn())",
+    "old": "  // ...and the account window, when the profile mark opened it.\n  if (accountOpen) {",
+    "new": "  // ...and the account window, when the profile mark opened it.\n  if (!offer && !accountOpen) { accountOpen = true; }\n  if (accountOpen) {",
     "tests": [
       "test/systems/l10n1b.test.js"
     ]

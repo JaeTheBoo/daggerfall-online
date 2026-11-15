@@ -429,3 +429,96 @@ test('LAUNCHER-FACE: the trail draws at most 60 frames a second and leaves the p
   assert.match(scene, /W = Math\.max\(1, Math\.ceil\(/);
   assert.ok(scene.indexOf("window.addEventListener('resize', redraw);") < scene.search(/^ {2}redraw\(\);$/m), 'the listeners before the first draw: a draw that fails is not left deaf');
 });
+
+// ---- the account ---------------------------------------------------------------------------------------------------
+
+test('LAUNCHER-FACE: the account opens over the page; signed out it is a form whose two fields go to the shell, and its links are the website\'s by name', () => {
+  const p = bootLauncher();
+  const out = { status: 'out', busy: false, name: '', error: '', note: '', discord: null, linkOpened: false };
+  p.show({ ...view(ready()), account: out });
+  assert.equal(p.$('account-label').textContent, 'Sign in');
+  p.$('account-open').click();
+  assert.equal(p.$('account').hidden, false);
+  assert.equal(behind(p), true, 'the page under it is out of reach');
+  assert.equal(p.doc.activeElement.id, 'account-handle', 'the focus goes to the first field');
+  p.$('account-handle').value = 'Avel';
+  p.$('account-password').value = 'a good long one';
+  p.$('account-form').dispatchEvent({ type: 'submit', preventDefault() {} });
+  assert.deepEqual(JSON.parse(JSON.stringify(p.sent)), [['account-sign-in', { handle: 'Avel', password: 'a good long one' }]], 'the page\'s own objects, compared by what they hold');
+  p.show({ ...view(ready()), account: { ...out, busy: true } });
+  assert.equal(p.$('account-sign-in').disabled, true, 'one press is one sign-in');
+  assert.equal(p.$('account-sign-in').textContent, 'Signing in...');
+  p.show({ ...view(ready()), account: { ...out, error: 'That username and password do not match.' } });
+  assert.equal(p.$('account-error').textContent, 'That username and password do not match.');
+  assert.equal(p.$('account-password').value, 'a good long one', 'a refusal leaves the fields to fix');
+  p.sent.length = 0;
+  p.doc.querySelector('[data-open="account-register"]').click();
+  p.doc.querySelector('[data-open="account-recover"]').click();
+  assert.deepEqual(p.sent, [['open', 'account-register'], ['open', 'account-recover']]);
+  p.doc.body.dispatchEvent({ type: 'keydown', key: 'Escape', preventDefault() {} });
+  assert.equal(p.$('account').hidden, true);
+  assert.equal(p.doc.activeElement.id, 'account-open', 'and the focus comes back to the button that opened it');
+  // the account is the player's whatever the files say: it stays open over the first run's card
+  p.$('account-open').click();
+  p.show({ ...view(run(fresh({ arena2Dir: null }), { type: 'found', found: [] }, { type: 'detect-done' })), account: out });
+  assert.equal(p.$('account').hidden, false);
+  p.show({ ...view(run(ready(), { type: 'play' })), account: out });
+  assert.equal(p.$('account').hidden, true, 'but nothing stays over the game starting');
+});
+
+test('LAUNCHER-FACE: signed in, the account says who, offers Discord as the service allows, and signs out by name; the password field is emptied', () => {
+  const p = bootLauncher();
+  const signedIn = { status: 'in', busy: false, name: 'Avel', error: '', note: '', discord: { linked: false, name: '', canLink: true }, linkOpened: false };
+  p.show({ ...view(ready()), account: { ...signedIn, status: 'out' } });
+  p.$('account-password').value = 'a good long one';
+  p.show({ ...view(ready()), account: signedIn });
+  assert.equal(p.$('account-password').value, '', 'the password is not kept on the page once used');
+  assert.equal(p.$('account-label').textContent, 'Avel');
+  assert.equal(p.$('account-open').getAttribute('aria-label'), 'Account: Avel');
+  p.$('account-open').click();
+  assert.deepEqual([p.$('account-form').hidden, p.$('account-in').hidden], [true, false]);
+  assert.equal(p.$('account-who').textContent, 'Signed in as Avel.');
+  assert.equal(p.$('account-link').hidden, false);
+  p.$('account-link').click();
+  assert.deepEqual(p.sent.at(-1), ['account-link-discord']);
+  p.show({ ...view(ready()), account: { ...signedIn, linkOpened: true } });
+  assert.match(p.$('account-discord').textContent, /in your browser/);
+  assert.equal(p.$('account-check').hidden, false);
+  p.$('account-check').click();
+  assert.deepEqual(p.sent.at(-1), ['account-check']);
+  p.show({ ...view(ready()), account: { ...signedIn, discord: { linked: true, name: 'avel', canLink: true } } });
+  assert.equal(p.$('account-discord').textContent, 'Linked as avel.');
+  assert.deepEqual([p.$('account-link').hidden, p.$('account-check').hidden], [true, true]);
+  p.show({ ...view(ready()), account: { ...signedIn, discord: { linked: false, name: '', canLink: false } } });
+  assert.equal(p.$('account-link').hidden, true, 'no Discord sign-in at the service: the game\'s card links it');
+  p.show({ ...view(ready()), account: { ...signedIn, discord: null } });
+  assert.equal(p.$('account-discord-box').hidden, true, 'a service before the link says nothing of it');
+  p.$('account-sign-out').click();
+  assert.deepEqual(p.sent.at(-1), ['account-sign-out']);
+  p.show({ ...view(ready()), account: { ...signedIn, status: 'checking' } });
+  assert.equal(p.$('account-note').textContent, 'Checking your account...');
+  assert.deepEqual([p.$('account-form').hidden, p.$('account-in').hidden], [true, true]);
+});
+
+test('LAUNCHER-FACE: Tab stays inside the window over the page, both ways round, and the account button says whether its window is open', () => {
+  const p = bootLauncher();
+  p.show({ ...view(ready()), account: { status: 'out', busy: false, name: '', error: '', note: '', discord: null, linkOpened: false } });
+  assert.equal(p.$('account-open').getAttribute('aria-expanded'), 'false');
+  p.$('account-open').click();
+  assert.equal(p.$('account-open').getAttribute('aria-expanded'), 'true');
+  const tab = (shiftKey = false) => {
+    let held = false;
+    p.doc.body.dispatchEvent({ type: 'keydown', key: 'Tab', shiftKey, preventDefault() { held = true; } });
+    return held;
+  };
+  const last = p.doc.querySelector('#account .back');
+  last.focus();
+  assert.equal(tab(), true);
+  assert.equal(p.doc.activeElement.id, 'account-handle', 'past the last control, the first');
+  assert.equal(tab(true), true);
+  assert.equal(p.doc.activeElement, last, 'and before the first, the last');
+  p.$('account-password').focus();
+  assert.equal(tab(), false, 'inside the window, Tab is the browser\'s');
+  p.doc.body.dispatchEvent({ type: 'keydown', key: 'Escape', preventDefault() {} });
+  assert.equal(tab(), false, 'with nothing over the page, Tab is the browser\'s');
+});

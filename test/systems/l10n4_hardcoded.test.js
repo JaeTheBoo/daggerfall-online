@@ -873,6 +873,21 @@ const HARDCODED = {
   'src/world/road/cyrodiilRoads.js': 8,   // VOYAGER-CYRODIIL: the named roads (the Red Ring Road, the Gold Road...)
   'src/world/tamriel/tamrielWaters.js': 20,   // CYRODIIL-WATERS: the rivers', lakes' and named waters' names, and the reference's credit (WATERS_SOURCE)
   'src/world/urban/townLook.js': 15,   // URBANIZER U1: why each province's towns wear their building set - the table's own notes, read by no screen
+  // The DFO bot's settings and the website's panel that draws them: a Discord server's owners' and moderators' tool, in
+  // English as Discord's own server settings are, and never a screen of the game's.
+  'src/bot/antiraidShape.js': 18,
+  'src/bot/automodShape.js': 29,
+  'src/bot/botConfigLaw.js': 12,
+  'src/bot/botModules.js': 12,
+  'src/bot/communityShape.js': 80,
+  'src/bot/engagementShape.js': 66,
+  'src/bot/logsShape.js': 7,
+  'src/bot/moderationShape.js': 23,
+  'src/panel/panelApi.js': 1,
+  'src/panel/panelForm.js': 1,
+  'src/panel/panelMain.js': 32,
+  'src/panel/panelParts.js': 4,
+  'src/net/rankLaw.js': 2,   // the Discord ranks' titles, proper names, worn in the journal's cards in Discord
 };
 
 test('L10N4 the ratchet: no file holds more hard-coded English than it did - route a new sentence through t(key, en, args); when a count falls, write the map down again', () => {

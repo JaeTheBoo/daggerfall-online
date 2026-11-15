@@ -20,6 +20,7 @@
       <nav class="links" aria-label="Links">
         <button class="link" type="button" data-open="site"><i class="icon" data-icon="globe"></i>daggerfalljs.dev</button>
         <button class="link" type="button" data-open="discord"><i class="icon" data-icon="chat"></i>Discord</button>
+        <button id="account-open" class="plaque small" type="button" aria-controls="account" aria-haspopup="dialog"><i class="icon" data-icon="person"></i><span id="account-label">Sign in</span></button>
         <button id="settings-open" class="plaque small" type="button" aria-controls="settings" aria-expanded="false" aria-haspopup="dialog"><i class="icon" data-icon="gear"></i>Settings</button>
       </nav>
     </header>
@@ -99,6 +100,41 @@
       <button id="private-stop" class="plaque small" type="button" data-act="private-stop" hidden>Stop</button>
     </div>
     <p class="files hint">Once you host or join, press PLAY to load a character there.</p>
+    <button class="link back" type="button">Back</button>
+  </section>
+
+  <!-- The player's account. The shell signs in and keeps the session where the game reads it (app/lib/launcherAccount.cjs);
+       the page sends the two fields and keeps nothing. Making an account and a lost password are the website's. -->
+  <section id="account" class="dialog narrow" role="dialog" aria-modal="true" aria-labelledby="account-title" hidden>
+    <h2 id="account-title" class="caps"><i class="icon" data-icon="person"></i>Account</h2>
+    <p id="account-note" class="account-note" hidden></p>
+    <form id="account-form" class="account-form" novalidate>
+      <p class="files">Sign in to play online as yourself. The game signs in with you.</p>
+      <label class="files" for="account-handle">Username</label>
+      <input id="account-handle" class="address" type="text" maxlength="64" autocomplete="username" autocapitalize="off" spellcheck="false">
+      <label class="files" for="account-password">Password</label>
+      <input id="account-password" class="address" type="password" maxlength="1024" autocomplete="current-password">
+      <p id="account-error" class="account-error" role="alert"></p>
+      <button id="account-sign-in" class="plaque primary" type="submit">Sign in</button>
+      <p class="account-more">
+        <button class="link" type="button" data-open="account-register">Create an account</button>
+        <button class="link" type="button" data-open="account-recover">Forgot your password?</button>
+      </p>
+    </form>
+    <div id="account-in" class="account-in" hidden>
+      <p id="account-who" class="account-who"></p>
+      <section id="account-discord-box" class="opt">
+        <h3 class="caps"><i class="icon" data-icon="chat"></i>Discord</h3>
+        <p id="account-discord" class="files"></p>
+        <p id="account-link-error" class="account-error" role="alert"></p>
+        <button id="account-link" class="plaque small" type="button">Link Discord</button>
+        <button id="account-check" class="link" type="button" hidden>I have linked it</button>
+      </section>
+      <div class="account-acts">
+        <button class="link" type="button" data-open="account-manage">Manage on the website</button>
+        <button id="account-sign-out" class="plaque small" type="button">Sign out</button>
+      </div>
+    </div>
     <button class="link back" type="button">Back</button>
   </section>
 

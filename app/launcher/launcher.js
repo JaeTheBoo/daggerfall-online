@@ -3,8 +3,8 @@
 // GitHub - through textContent and fresh elements, never markup.
 //
 // The regions: the headline and the patch notes (or the first run's card), the dock with the update and PLAY, and over
-// them Settings, PLAY's question and the Private server. A button says WHICH action it is (data-act, or its view
-// entry); the shell decides what that does.
+// them Settings, PLAY's question, the Private server and the account. A button says WHICH action it is (data-act, or
+// its view entry); the shell decides what that does.
 'use strict';
 
 (() => {
@@ -149,7 +149,7 @@
     return `${perSecond} - ${secs < 60 ? `${secs} s left` : `${Math.ceil(secs / 60)} min left`}`;
   }
 
-  let screen = null;   // PLAY's question ('choose') or the Private server screen ('private') over the news: the page's own
+  let screen = null;   // PLAY's question ('choose'), the Private server ('private') or the account ('account'): the page's own
   let privateOn = false;   // hosting or joined: PLAY loads the game there, with no question
   let drawer = false;   // Settings, open over the page
   let lastView = null;
@@ -164,14 +164,16 @@
     for (const region of document.querySelectorAll('[data-behind]')) region.toggleAttribute('inert', !!over);
     $('settings').toggleAttribute('inert', !drawer);
     $('settings-open').setAttribute('aria-expanded', String(drawer));
+    $('account-open').setAttribute('aria-expanded', String(screen === 'account'));
   }
   /** A control the player can reach in `root`: drawn, enabled and not under a hidden region. */
   const firstAnswer = (root) => [...root.querySelectorAll('button, input')].find((b) => !b.disabled && b.checkVisibility());
   const lost = (at) => !at || at === document.body || at.disabled || !at.isConnected || !at.checkVisibility() || !!at.closest('[inert]');
   function render(v) {
     lastView = v;
-    // nothing stays over the first run's card as it comes up, or over the game starting
-    if (v.panel !== 'news' || v.launching) screen = null;
+    // nothing stays over the first run's card as it comes up, or over the game starting - but the account, which is
+    // the player's whatever the files say
+    if (v.launching || (v.panel !== 'news' && screen !== 'account')) screen = null;
     if (drawer && ((v.panel === 'setup' && lastPanel !== 'setup') || v.launching)) settings(false);
     lastPanel = v.panel;
     document.body.toggleAttribute('data-busy', !!v.busy);
@@ -207,6 +209,8 @@
     $('hero').hidden = v.panel !== 'news' || !v.news.items.length;
     $('choose').hidden = v.panel !== 'news' || screen !== 'choose';
     $('private').hidden = v.panel !== 'news' || screen !== 'private';
+    $('account').hidden = screen !== 'account';
+    drawAccount(v.account);
     $('play-main').disabled = !v.play.enabled;
     $('setup').hidden = v.panel !== 'setup';
     if (v.setup && changed('setup', v.setup)) {
@@ -282,6 +286,41 @@
     if ((screen || drawer) && lost(document.activeElement)) firstAnswer(drawer ? $('settings') : $(screen))?.focus({ preventScroll: true });
   }
 
+  /** The account: the form signed out; who it is, Discord and Sign out signed in. The shell holds the session, and
+   *  the password field is emptied once it has done its work. */
+  function drawAccount(a) {
+    const account = a ?? { status: 'out', busy: false, name: '', error: '', note: '', discord: null, linkOpened: false };
+    const signedIn = account.status === 'in';
+    const held = account.busy || account.status === 'checking';
+    setText($('account-label'), signedIn ? account.name || 'Account' : 'Sign in');
+    $('account-open').setAttribute('aria-label', signedIn ? `Account: ${account.name}` : 'Sign in');
+    $('account-form').hidden = account.status !== 'out';
+    $('account-in').hidden = !signedIn;
+    const note = account.status === 'checking' ? 'Checking your account...' : account.note;
+    setText($('account-note'), note);
+    $('account-note').hidden = !note;
+    setText($('account-error'), signedIn ? '' : account.error);
+    setText($('account-link-error'), signedIn ? account.error : '');
+    for (const id of ['account-handle', 'account-password', 'account-sign-in', 'account-link', 'account-check', 'account-sign-out']) $(id).disabled = held;
+    setText($('account-sign-in'), account.busy && !signedIn ? 'Signing in...' : 'Sign in');
+    if (signedIn && $('account-password').value) $('account-password').value = '';
+    setText($('account-who'), signedIn ? `Signed in as ${account.name}.` : '');
+    const discord = account.discord;
+    $('account-discord-box').hidden = !discord;
+    if (!discord) return;
+    const line = discord.linked
+      ? `Linked as ${discord.name}.`
+      : !discord.canLink
+        ? 'Link Discord from the account card in the game.'
+        : account.linkOpened
+          ? 'Sign in to Discord in your browser and press Link. Then come back here.'
+          : 'Link Discord to keep your journal there: letters, guild, market and more.';
+    setText($('account-discord'), line);
+    $('account-link').hidden = discord.linked || !discord.canLink;
+    setText($('account-link'), account.linkOpened ? 'Open it again' : 'Link Discord');
+    $('account-check').hidden = discord.linked || !account.linkOpened;
+  }
+
   document.addEventListener('click', (e) => {
     const act = e.target.closest('[data-act]');
     // PLAY asks first - the main servers or a private server - unless a private server is already on
@@ -296,7 +335,7 @@
     screen = next;
     if (lastView) render(lastView);
     // back from the Private server, the focus is on the answer that opened it
-    const into = !next ? $('play') : from === 'private' && !$('private-open').disabled ? $('private-open') : firstAnswer($(next));
+    const into = !next ? (from === 'account' ? $('account-open') : $('play')) : from === 'private' && !$('private-open').disabled ? $('private-open') : firstAnswer($(next));
     into?.focus({ preventScroll: true });
   };
   /** One window back: the Private server steps back to PLAY's question - unless a server is on, when PLAY no longer
@@ -316,6 +355,17 @@
   };
   // a key that finishes a composed character is the input method's, not the page's
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.isComposing && back()) e.preventDefault(); });
+  // Tab stays inside the window over the page: everything under it is inert, so a Tab past its last control landed on
+  // nothing at all
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab' || !(screen || drawer)) return;
+    const answers = [...(drawer ? $('settings') : $(screen)).querySelectorAll('button, input')].filter((b) => !b.disabled && b.checkVisibility());
+    const at = answers.indexOf(document.activeElement);
+    const wrap = e.shiftKey ? at <= 0 && answers.at(-1) : (at < 0 || at === answers.length - 1) && answers[0];
+    if (!wrap) return;
+    e.preventDefault();
+    wrap.focus({ preventScroll: true });
+  });
   $('scrim').addEventListener('click', back);
   $('settings-open').addEventListener('click', () => settings(true));
   $('settings-close').addEventListener('click', () => settings(false));
@@ -331,6 +381,14 @@
     first.focus({ preventScroll: true });
   });
   $('private-open').addEventListener('click', () => show('private'));
+  $('account-open').addEventListener('click', () => show('account'));
+  $('account-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    bridge.act('account-sign-in', { handle: $('account-handle').value, password: $('account-password').value });
+  });
+  $('account-link').addEventListener('click', () => bridge.act('account-link-discord'));
+  $('account-check').addEventListener('click', () => bridge.act('account-check'));
+  $('account-sign-out').addEventListener('click', () => bridge.act('account-sign-out'));
   $('private-chip').addEventListener('click', () => show('private'));
   for (const b of document.querySelectorAll('.dialog .back')) b.addEventListener('click', stepBack);
   $('private-address').addEventListener('keydown', (e) => {

@@ -1,0 +1,155 @@
+// The launcher's account (app/lib/launcherAccount.cjs) against the real account service and the app's real file store:
+// a sign-in there is the game's sign-in, the page's view never carries a secret, and a session the service refuses is
+// let go.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { standService } from '../accountDb.mjs';
+import { DEFAULT_ACCOUNT_SERVICE, SERVICE_KEY, SESSION_KEY, storedSession } from '../../src/net/accountClient.js';
+
+const require = createRequire(import.meta.url);
+const launcherAccount = require('../../app/lib/launcherAccount.cjs');
+const { createFileStorage } = require('../../app/lib/fileStorage.cjs');
+
+/** The service, a fresh userData folder, and the launcher's account over both. */
+async function standLauncher(vars = {}) {
+  const service = await standService(vars);
+  const root = mkdtempSync(join(tmpdir(), 'launcher-account-'));
+  const opened = [];
+  const asked = [];
+  const account = launcherAccount.createLauncherAccount({
+    storage: createFileStorage(root),
+    fetchFn: (url, init) => {
+      asked.push(url);
+      return service.fetch(url, init);
+    },
+    openExternal: (url) => opened.push(url),
+    sleep: async () => {},
+  });
+  /** The account read, as the game asks it: a GET with the session in its header. */
+  const read = async (secret) => {
+    const res = await service.fetch('https://accounts.invalid/v1/account', { headers: { authorization: `Bearer ${secret}` } });
+    return { status: res.status, body: await res.json().catch(() => null) };
+  };
+  return { service, root, account, opened, asked, read, done: () => rmSync(root, { recursive: true, force: true }) };
+}
+
+test('launcher account: the constants it restates are the game\'s own', () => {
+  assert.equal(launcherAccount.SESSION_KEY, SESSION_KEY);
+  assert.equal(launcherAccount.SERVICE_KEY, SERVICE_KEY);
+  assert.equal(launcherAccount.DEFAULT_ACCOUNT_SERVICE, DEFAULT_ACCOUNT_SERVICE);
+  for (const url of Object.values(launcherAccount.ACCOUNT_LINKS)) assert.match(url, /^https:\/\/daggerfalljs\.dev\/account\//);
+});
+
+test('launcher account: a sign-in writes the session the game reads, says who, and never shows the secret', async () => {
+  const stand = await standLauncher();
+  try {
+    await stand.service.registered('Avel');
+    await stand.account.check();
+    assert.equal(stand.account.view().status, 'out');
+    await stand.account.signIn('Avel', 'not the password');
+    assert.equal(stand.account.view().status, 'out');
+    assert.match(stand.account.view().error, /do not match/);
+    await stand.account.signIn('  Avel ', 'a good long one');
+    const view = stand.account.view();
+    assert.equal(view.status, 'in');
+    assert.equal(view.name, 'Avel');
+    assert.equal(view.error, '');
+    // the game's own reader, over a store of its own on the same folder, finds the session
+    const session = storedSession(createFileStorage(stand.root));
+    assert.ok(session?.secret);
+    assert.equal(session.kind, 'linked');
+    assert.ok(!JSON.stringify(view).includes(session.secret), 'the page never holds the session');
+    assert.ok(!JSON.stringify(view).includes('a good long one'));
+    const devices = await stand.read(session.secret);
+    assert.ok(devices.body.devices.some((d) => d.label === launcherAccount.DEVICE_LABEL), 'the device list names the app');
+  } finally {
+    stand.done();
+  }
+});
+
+test('launcher account: Link Discord opens the bot\'s address in the browser, only where the service offers it', async () => {
+  const off = await standLauncher();
+  try {
+    await off.service.registered('Avel');
+    await off.account.signIn('Avel', 'a good long one');
+    assert.equal(off.account.view().discord.canLink, false, 'no BOT_URL: the launcher offers no link');
+    await off.account.linkDiscord();
+    assert.deepEqual(off.opened, []);
+    assert.match(off.account.view().error, /not ready yet/);
+  } finally {
+    off.done();
+  }
+  const on = await standLauncher({ BOT_URL: 'https://bot.test' });
+  try {
+    await on.service.registered('Avel');
+    await on.account.signIn('Avel', 'a good long one');
+    assert.equal(on.account.view().discord.canLink, true);
+    await on.account.linkDiscord();
+    assert.equal(on.opened.length, 1);
+    assert.match(on.opened[0], /^https:\/\/bot\.test\/v1\/link\/discord\?state=/);
+    assert.equal(on.account.view().linkOpened, true);
+    assert.ok(!JSON.stringify(on.account.view()).includes('state='), 'the address is the browser\'s alone');
+  } finally {
+    on.done();
+  }
+});
+
+test('launcher account: sign-out tells the service and forgets the session; a refused session is let go', async () => {
+  const stand = await standLauncher();
+  try {
+    await stand.service.registered('Avel');
+    await stand.account.signIn('Avel', 'a good long one');
+    const secret = storedSession(createFileStorage(stand.root)).secret;
+    await stand.account.signOut();
+    assert.equal(stand.account.view().status, 'out');
+    assert.equal(storedSession(createFileStorage(stand.root)), null);
+    assert.equal((await stand.read(secret)).status, 401, 'the service ended the session');
+
+    await stand.account.signIn('Avel', 'a good long one');
+    const kept = storedSession(createFileStorage(stand.root)).secret;
+    await stand.service.call('/v1/auth/logout', { all: true }, kept);   // signed out everywhere, from another device
+    await stand.account.check();
+    assert.equal(stand.account.view().status, 'out');
+    assert.match(stand.account.view().note, /signed out/);
+    assert.equal(storedSession(createFileStorage(stand.root)), null);
+  } finally {
+    stand.done();
+  }
+});
+
+test('launcher account: the sign-in line is waited out; a service that does not answer keeps the session', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'launcher-account-'));
+  try {
+    const storage = createFileStorage(root);
+    const waits = [];
+    let busy = 2;
+    const answer = (status, body) => ({ ok: status < 300, status, json: async () => body });
+    let down = false;
+    const account = launcherAccount.createLauncherAccount({
+      storage,
+      fetchFn: async (url) => {
+        if (down) throw new TypeError('fetch failed');
+        if (url.endsWith('/v1/auth/login')) return busy-- > 0 ? answer(503, { error: 'queue', position: 4, wait: 2500 }) : answer(200, { id: 'a', name: 'Avel', kind: 'linked', sessionId: 's', secret: 'sec' });
+        if (url.endsWith('/v1/account')) return answer(200, { account: { kind: 'linked', handle: 'Avel' }, discord: null });
+        return answer(404, { error: 'not-found' });
+      },
+      openExternal: () => {},
+      sleep: async (ms) => { waits.push(ms); },
+    });
+    await account.signIn('Avel', 'pw');
+    assert.deepEqual(waits, [2500, 2500]);
+    assert.equal(account.view().status, 'in');
+    down = true;
+    await account.check();
+    assert.equal(account.view().status, 'in', 'the game still holds the session');
+    assert.match(account.view().note, /did not answer/);
+    assert.ok(storedSession(storage));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});

@@ -548,6 +548,7 @@ const {
 } = require('./lib/launcherState.cjs');
 const { launcherBounds } = require('./lib/launcherWindow.cjs');
 const { POINTER_FILES, pointerFiles } = require('./lib/launcherPointer.cjs');
+const { ACCOUNT_LINKS, createLauncherAccount } = require('./lib/launcherAccount.cjs');
 
 /** Which transport THIS copy updates by - lib/autoUpdate.cjs's table
  *  over the live facts: packaged or not, the platform, and the portable
@@ -1620,6 +1621,7 @@ const LAUNCHER_LINKS = Object.freeze({
   discord: 'https://discord.gg/jM2JdwSM8w',
   // the landing page's own link for the game files a Mac player can get (L5-3)
   zip: 'https://forums.dfworkshop.net/viewtopic.php?t=2360',
+  ...ACCOUNT_LINKS,
 });
 
 /** The open launcher: its window, its state, and how many of its dialogs
@@ -1657,6 +1659,8 @@ function openLauncherWindow() {
     },
   });
   launcherContents.add(win.webContents);
+  // back from Discord's sign-in in the browser: the account is read again, so the link shows
+  win.on('focus', () => { if (accountOf().view().linkOpened) accountOf().check().catch(() => {}); });
   if (process.platform !== 'darwin') win.removeMenu();
   win.once('ready-to-show', () => { if (!win.isDestroyed()) win.show(); });
   win.once('ready-to-show', () => backendGuard.windowShown('launcher', win));   // VULKAN-BLANK: asked over the launcher once it shows
@@ -1674,9 +1678,20 @@ function openLauncherWindow() {
   return win;
 }
 
+/** The launcher's account (app/lib/launcherAccount.cjs): its session in the game's own Prefs, so a sign-in here is the
+ *  game's. Made at the first look, once the app knows where its files are. */
+let launcherAccount = null;
+const accountOf = () =>
+  (launcherAccount ??= createLauncherAccount({
+    storage: require('./lib/fileStorage.cjs').createFileStorage(app.getPath('userData')),
+    fetchFn: (url, init) => net.fetch(url, init),
+    openExternal: (url) => shell.openExternal(url),
+    onChange: () => renderLauncher(),
+  }));
+
 function renderLauncher() {
   const w = launcher?.win;
-  if (w && !w.isDestroyed()) w.webContents.send('launcher:view', viewOf(launcher.state));
+  if (w && !w.isDestroyed()) w.webContents.send('launcher:view', { ...viewOf(launcher.state), account: accountOf().view() });
 }
 
 /** One event into the launcher; the state moves, the window redraws, and
@@ -1983,7 +1998,11 @@ async function runDirect(dir) {
 
 // The launcher's two words. Only ITS window is heard, and only these
 // actions; a link is a name from LAUNCHER_LINKS, never a URL from the page.
-ipcMain.on('launcher:ready', (e) => { if (fromLauncher(e)) renderLauncher(); });
+ipcMain.on('launcher:ready', (e) => {
+  if (!fromLauncher(e)) return;
+  renderLauncher();
+  accountOf().check().catch(() => {});
+});
 ipcMain.on('launcher:act', async (e, msg) => {
   if (!fromLauncher(e)) return;
   const { action, arg } = msg ?? {};
@@ -2028,6 +2047,10 @@ ipcMain.on('launcher:act', async (e, msg) => {
     case 'set-backend': setBackendFromLauncher(arg); break;
     case 'restart': restartFromLauncher(); break;
     case 'open': if (Object.hasOwn(LAUNCHER_LINKS, arg)) shell.openExternal(LAUNCHER_LINKS[arg]); break;
+    case 'account-sign-in': if (arg && typeof arg === 'object') await accountOf().signIn(arg.handle, arg.password); break;
+    case 'account-sign-out': await accountOf().signOut(); break;
+    case 'account-link-discord': await accountOf().linkDiscord(); break;
+    case 'account-check': await accountOf().check(); break;
     case 'private-host': case 'private-join': case 'private-stop': await privateAct(action, arg); break;
     default: break;
   }

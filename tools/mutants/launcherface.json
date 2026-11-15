@@ -146,7 +146,7 @@
   {
     "name": "LAUNCHER-FACE-17-a-window-stays-over-the-first-run-card",
     "file": "app/launcher/launcher.js",
-    "old": "    if (v.panel !== 'news' || v.launching) screen = null;\n",
+    "old": "    if (v.launching || (v.panel !== 'news' && screen !== 'account')) screen = null;\n",
     "new": "    if (v.launching) screen = null;\n",
     "tests": [
       "test/tooling/launcher_face.test.js"
@@ -488,8 +488,8 @@
   {
     "name": "LAUNCHER-FACE-55-the-question-over-the-game-starting",
     "file": "app/launcher/launcher.js",
-    "old": "    if (v.panel !== 'news' || v.launching) screen = null;\n",
-    "new": "    if (v.panel !== 'news') screen = null;\n",
+    "old": "    if (v.launching || (v.panel !== 'news' && screen !== 'account')) screen = null;\n",
+    "new": "    if (v.panel !== 'news' && screen !== 'account') screen = null;\n",
     "tests": [
       "test/tooling/launcher_face.test.js"
     ]

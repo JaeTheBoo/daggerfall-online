@@ -1132,6 +1132,10 @@
 !/src/scenes/yardBlockMerge.js
 !/src/scenes/yardCellSync.js
 !/src/scenes/yardNature.js
+!/src/site/
+/src/site/*
+!/src/site/*.js
+!/src/site/*.mjs
 !/src/systems/
 /src/systems/*
 !/src/systems/absorption.js
@@ -1995,6 +1999,7 @@
 !/src/ui/
 /src/ui/*
 !/src/ui/accountFlow.js
+!/src/ui/accountStages.js
 !/src/ui/actionText.js
 !/src/ui/arena/
 /src/ui/arena/*
@@ -2090,6 +2095,7 @@
 !/src/ui/enhanced/enhancedTimers.js
 !/src/ui/enhanced/enhancedTravelControl.js
 !/src/ui/enhanced/landingTiles.js
+!/src/ui/enhanced/signInElsewhere.js
 !/src/ui/enhanced/strandedNotice.js
 !/src/ui/eventBoard.js
 !/src/ui/eventMapMarks.js

@@ -418,9 +418,18 @@ export function AccountFlow({ io, storage, onChange = () => {}, now = () => Date
     }
   };
 
-  self.go = (stage) => {
+  /** A stage chosen by the player, or by a page that moves the flow's word with it (the website's sign-in form). */
+  self.go = (stage, said = {}) => {
     if (self.busy) return; // a cancel mid-flight would strand the call
-    go(stage);
+    go(stage, said);
+  };
+
+  /** A session another page made - the website's account page, which shares this page's storage, or the launcher -
+   *  is taken up by a card signed out. Asks nothing when there is none. */
+  self.pickUp = async () => {
+    if (self.stage !== 'out' || self.busy || !secret()) return false;
+    await self.start();
+    return /** @type {string} */ (self.stage) === 'in'; // the read moved it
   };
 
   /** Boot: if this device has a session, say who it belongs to. A

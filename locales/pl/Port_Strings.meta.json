@@ -99,6 +99,16 @@
   "tr": "e877202094b8",
   "by": "claude-in-session"
  },
+ "account.card.blurb.outApp": {
+  "en": "8d919246bddd",
+  "tr": "ab2f315948fa",
+  "by": "claude-in-session"
+ },
+ "account.card.blurb.outWeb": {
+  "en": "90fdd3d3061e",
+  "tr": "5ed1f46e6bb9",
+  "by": "claude-in-session"
+ },
  "account.card.blurb.password": {
   "en": "10e05214b2b9",
   "tr": "2b51cc996190",
@@ -309,9 +319,29 @@
   "tr": "8a9b47683011",
   "by": "claude-in-session"
  },
+ "account.discord.open": {
+  "en": "bc291b0463a0",
+  "tr": "9c2ad3be2d45",
+  "by": "claude-in-session"
+ },
+ "account.discord.signIn": {
+  "en": "f53d128960b0",
+  "tr": "e0711afb6b56",
+  "by": "claude-in-session"
+ },
+ "account.discord.signInHow": {
+  "en": "19e6e480eae7",
+  "tr": "7be7269ac210",
+  "by": "claude-in-session"
+ },
  "account.discord.unlink": {
   "en": "0dc2913c6ee9",
   "tr": "a2b2dc1e9b38",
+  "by": "claude-in-session"
+ },
+ "account.discord.useCode": {
+  "en": "b88727178389",
+  "tr": "7729d6a5773e",
   "by": "claude-in-session"
  },
  "account.discord.why": {
@@ -582,6 +612,11 @@
  "account.local.termsUnticked": {
   "en": "9160eb62d9f1",
   "tr": "9aec24583d41",
+  "by": "claude-in-session"
+ },
+ "account.page.play": {
+  "en": "5d12bd53552c",
+  "tr": "ce7771089929",
   "by": "claude-in-session"
  },
  "account.patreon.link": {
@@ -1267,6 +1302,11 @@
  "account.refusal.discordRate": {
   "en": "86f65c4d639c",
   "tr": "b6166833ade7",
+  "by": "claude-in-session"
+ },
+ "account.refusal.discordSignInOff": {
+  "en": "434426cf29d4",
+  "tr": "cf92b0074ab5",
   "by": "claude-in-session"
  },
  "account.refusal.edictTier": {

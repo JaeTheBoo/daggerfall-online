@@ -3,8 +3,9 @@
 The account service: who a player is online, the name the world reads, cloud copies of saves, and everything an
 account holds (titles, glyphs, auras, Renown, letters, the server's post). It is a Cloudflare Worker of its own
 (`server-account/`, D1 for records and R2 for save blobs), apart from the relay, so an account deploy never drops a
-connected player. The player meets it at the front door (sign in, register, guest), the profile card on the pause menu,
-the Online pane's character tiles, and the cloud line on save tiles. DFU has no accounts.
+connected player. A player signs in in the desktop app's launcher or on the website's account page, and meets the account
+in the game at the profile card, the Online pane's character tiles and the cloud line on save tiles. DFU has no
+accounts.
 
 ## How it works
 
@@ -44,9 +45,15 @@ live in R2 (`SAVE_MAX_BYTES` 4 MiB, `SHOT_MAX_BYTES` 256 KiB), the card (name, c
 (`src/systems/cloudSaves.js`). A save only in the cloud appears on the Load screen and can be pulled down. Online
 characters are the realm's, where the service holds the truth (`06-Systems/Realm-Arc.md`).
 
-**The front door and the Online pane.** Sign-in sits at the front door; online play needs a token, which a guest also
-holds under its generated name. The Online pane is the account's realm characters as tiles, with one card above them
-only while nobody is signed in.
+**Where a player signs in.** Not in the game. The launcher signs in (`app/lib/launcherAccount.cjs`) and keeps the
+session in the game's own Prefs. On the web, the account page (`account/index.html`, `src/site/accountPage.js`) runs
+the game's own account flow on the game's origin, so the session it keeps is the one `/play/` reads; its words are the
+card's (`src/ui/accountStages.js`). Signed out, the game's card says where to sign in and opens that page
+(`src/ui/enhanced/signInElsewhere.js`). It takes up a session made there when the window has the focus back, or at once
+from another tab. A guest gives its account a username from its profile.
+
+**The Online pane.** Online play needs a token, which a guest also holds under its generated name. The pane is the
+account's realm characters as tiles, with one card above them only while nobody is signed in.
 
 **The profile card** shows the portrait, registered date, time played, titles and glyphs to wear, the name choice, the
 recovery codes, the duel record and Renown.
@@ -77,6 +84,7 @@ Player letters are `06-Systems/Community-Arc.md`; private reports `06-Systems/Pr
 - No typing a name and entering: the name over a head is the token's (Mac).
 - The account's name is used online (Mac), or the character's by the player's choice (Mac).
 - Usernames are never email addresses (the owner).
+- The game signs no one in: the launcher and the website's account page do (Mac).
 - Recovery: a set of codes in the profile; a new set needs the password and one code (Mac).
 - Terms and Privacy are ticked before an account exists; existing accounts are not asked (Mac).
 - Renown sits on top of Daggerfall's level, each character's own; every source pays three quarters (Mac).
@@ -94,6 +102,9 @@ Player letters are `06-Systems/Community-Arc.md`; private reports `06-Systems/Pr
 - `server-account/src/titles.js`, `server-account/src/patreon.js` - titles and the Patreon link
 - `server-account/src/post.js`, `server-account/src/lostSpoils.js` - the server's post and the Lost and Found
 - `src/net/accountClient.js`, `src/net/identityToken.js`, `src/net/handleShape.js` - the client and the shared laws
+- `src/site/accountPage.js`, `src/ui/accountStages.js`, `src/ui/enhanced/signInElsewhere.js`, `app/lib/launcherAccount.cjs`
+  - where a player signs in; `test/site/accountpage.test.js`, `test/ui/enhanced/signinelsewhere.test.js`,
+  `test/tooling/launcheraccount.test.js`
 - `test/server/accountflow.test.js`, `test/server/accountworker.test.js`, `test/net/identitytoken.test.js` - accounts,
   the Worker and the token
 - `test/server/cloudsaves.test.js` - cloud saves

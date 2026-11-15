@@ -31,6 +31,8 @@ import { profileIconNode, ICON_TEXT } from '../profileIcons.js';   // WITCH1: th
 import { TITLE_TEXT, glyphBadges, glyphArtNode, badgeClass } from '../playerBadge.js';
 import { characterSlots } from '../characterSlots.js';   // PROFILE-SLOTS: the character on its stage between its slots - the wardrobe's picker now
 import { discordRow, DISCORD_WATCH_MS } from './discordRow.js';   // the Discord PDA's link row
+import { openAccountPage, signedOutCard } from './signInElsewhere.js';   // signed out: the launcher or the website signs in
+import { accountTag, STAGE_ACTS, STAGE_COPY } from '../accountStages.js';   // each stage's words, shared with the website's account page
 import { setTitleFlame } from '../titleFlame.js';   // SHOP: a flame title's plate - a class, as every colour here is   // ACC3c: the SAME table the name over a head reads, so the picker shows what a player will actually wear - the COLOUR is the skin's (this card may not style itself, and a pin holds that)
 import { duelRecordText } from '../../net/duel/duelRecord.js';   // DUEL1: the account card's K/D row
 import { renownText, renownProgressText, renownProgress } from '../../net/renown.js';   // RENOWN1: Renown, left of the name and in its rows
@@ -43,6 +45,8 @@ import { dragonRecordText } from '../../net/dragon/dragonClaims.js';   // AUDIT 
 import { sdRecordText } from '../../net/superDungeon/sdClaims.js';   // SD9b: and its Hours-broken row
 import { ketchRecordText } from '../../net/ketch/ketchClaims.js';   // KETCH: and its voyages-sailed row
 import { starRecordText } from '../../net/starfall/starClaims.js';   // STAR7: and its stars-held row
+
+export { STAGE_ACTS, STAGE_COPY };
 
 /** RENOWN-CHAR (Mac: "Can we make renown per character again"): the card's Renown tracks as the service sends them -
  *  its characters', the most recently played first - or none: none earned yet, or a service from RENOWN-ACCOUNT's day
@@ -129,64 +133,6 @@ export function playedText(s) {
   return h ? t('account.card.playedHours', '{h}h {m}m', { h, m: m % 60 }) : t('account.card.playedMinutes', '{m}m', { m });
 }
 
-/** The tag most stages wear - the card draws a stage's tag only where it is not this one (L10N4: compared as the player
- *  reads it, so it holds in every language). */
-const ACCOUNT_TAG = 'Account';
-const accountTag = () => t('account.card.tag', ACCOUNT_TAG);
-
-export const STAGE_COPY = Object.freeze({   // L10N4: the words are getters, read when the card is drawn
-  // THE BLURBS WERE CUT (Mac: "there's uneeded text explaining what an
-  // account is"). A sign-in window is not a place to be taught what an
-  // account is - the two buttons say it. What survives is only what a
-  // player CANNOT guess and would be hurt by not knowing: that recovery
-  // signs every device out, and that the codes are shown once.
-  loading: { get tag() { return accountTag(); }, get title() { return t('account.card.title.loading', 'One moment'); }, blurb: '' },
-  out: { get tag() { return accountTag(); }, get title() { return t('account.card.title.out', 'Your account'); }, blurb: '' },
-  register: { get tag() { return accountTag(); }, get title() { return t('account.card.title.register', 'Create an account'); }, blurb: '' },
-  login: { get tag() { return accountTag(); }, get title() { return t('account.card.title.login', 'Sign in'); }, blurb: '' },
-  recover: {
-    get tag() { return accountTag(); },
-    get title() { return t('account.card.title.recover', 'Use your recovery code'); },
-    // KEPT: this signs every device out, including the one being used.
-    // A player who did not expect that has lost their other sessions.
-    get blurb() { return t('account.card.blurb.recover', 'This signs every device out, including this one.'); },
-  },
-  code: {
-    get tag() { return t('account.card.tag.code', 'Write these down'); },
-    get title() { return t('account.card.title.code', 'Your recovery codes'); },
-    // KEPT, and it is the only long line left on the card. Email is
-    // optional, so these codes ARE the reset - a player who closes this
-    // without writing them down has a forgotten password away from
-    // losing the account. RECOVERY-SET: and the way to more is named,
-    // because "only time" is no longer the whole truth.
-    get blurb() { return t('account.card.blurb.code', 'These codes are shown only now. Each works once if you forget your password. You can make new ones from your profile.'); },
-  },
-  in: { get tag() { return accountTag(); }, get title() { return t('account.card.title.in', 'Signed in'); }, blurb: '' },
-  password: {
-    get tag() { return accountTag(); },
-    get title() { return t('account.card.title.password', 'Change your password'); },
-    // KEPT: same reason as recovery - an unexpected sign-out elsewhere.
-    get blurb() { return t('account.card.blurb.password', 'Every other device will be signed out.'); },
-  },
-  // RECOVERY-SET: a new set from the profile - the one thing a player must know before pressing it
-  codes: {
-    get tag() { return accountTag(); },
-    get title() { return t('account.card.title.codes', 'New recovery codes'); },
-    // AUDIT RECOVERY-SET A1: a code the new set replaces is asked for too, and the card says so before the box does
-    get blurb() { return t('account.card.blurb.codes', 'Type your password and one of your current recovery codes. Those codes will stop working.'); },
-  },
-});
-
-/** The button each stage submits with, and what the card offers beside
- *  it. Derived per stage rather than written at the call site, so a
- *  stage cannot end up with two primary buttons or none. */
-export const STAGE_ACTS = Object.freeze({   // L10N4: the button's word a getter, read when it is drawn
-  register: { get submit() { return t('account.card.act.createAccount', 'Create account'); }, back: 'out' },
-  login: { get submit() { return t('account.card.act.signIn', 'Sign in'); }, back: 'out' },
-  recover: { get submit() { return t('account.card.act.setPassword', 'Set a new password'); }, back: 'login' },
-  password: { get submit() { return t('account.card.act.changePassword', 'Change password'); }, back: 'in' },
-  codes: { get submit() { return t('account.card.act.makeCodes', 'Make new codes'); }, back: 'in' },   // RECOVERY-SET
-});
 
 /**
  * Build the card. Returns the element; call `paint()` to redraw it.
@@ -478,13 +424,17 @@ export function accountCard(doc, flow, { onClose = null, face = null, character 
     const onFocus = () => {
       if (!root.isConnected) { win.removeEventListener('focus', onFocus); return; }
       if (flow.stage === 'in' && (flow.patreon?.on || flow.discordCode || flow.discordSignIn) && typeof flow.refresh === 'function') Promise.resolve(flow.refresh()).catch(() => {});
+      if (flow.stage === 'out' && typeof flow.pickUp === 'function') Promise.resolve(flow.pickUp()).catch(() => {});   // signed in on the account page
     };
     win.addEventListener('focus', onFocus);
+    // the account page in another tab writes the session this page reads: taken up as it lands
+    const onStorage = (/** @type {any} */ e) => { if (root.isConnected && e?.key === 'dagger.account.session') onFocus(); };
+    win.addEventListener('storage', onStorage);
     // A Discord code is typed on another screen, often another device: while one lives, the card asks now and then.
     const watch = typeof win.setInterval === 'function'
       ? win.setInterval(() => { if (root.isConnected && flow.stage === 'in' && flow.discordCode?.expiresAt * 1000 > Date.now() && !flow.busy) Promise.resolve(flow.refresh()).catch(() => {}); }, DISCORD_WATCH_MS)
       : null;
-    off = () => { win.removeEventListener('focus', onFocus); if (watch != null) win.clearInterval(watch); charSlots.dispose(); };
+    off = () => { win.removeEventListener('focus', onFocus); win.removeEventListener('storage', onStorage); if (watch != null) win.clearInterval(watch); charSlots.dispose(); };
   }
 
   function build(stage) {
@@ -534,6 +484,8 @@ export function accountCard(doc, flow, { onClose = null, face = null, character 
     } else head.append(el('h3', null, heading));
     if (signedIn) plateFacts(head);
     if (copy.blurb) root.append(el('p', 'meta', copy.blurb));
+    const elsewhere = stage === 'out' ? signedOutCard() : null;   // the game signs no one in: where to
+    if (elsewhere) root.append(el('p', 'meta', elsewhere.blurb));
 
     // ── THE SIGNED-IN PROFILE ───────────────────────────────────────
     if (signedIn) {
@@ -693,9 +645,9 @@ export function accountCard(doc, flow, { onClose = null, face = null, character 
     // ── THE ACTIONS ─────────────────────────────────────────────────
     const acts = el('div', 'acts');
     const busy = flow.busy;
-    if (stage === 'out') {
-      acts.append(act(t('account.card.act.createAccount', 'Create account'), () => flow.go('register'), { primary: true, disabled: busy, key: 'register' }));   // L10N4: the key is the act's name, not its word - the focus's memory holds in every language
-      acts.append(act(t('account.card.act.signIn', 'Sign in'), () => flow.go('login'), { disabled: busy, key: 'login' }));
+    if (elsewhere) {
+      // L10N4: the key is the act's name, not its word - the focus's memory holds in every language
+      for (const a of elsewhere.acts) acts.append(act(a.label, () => openAccountPage(a.href), { primary: a.primary, disabled: busy, key: a.key }));
     } else if (stage === 'in') {
       if (flow.account?.handle) {
         acts.append(act(t('account.card.act.changePassword', 'Change password'), () => flow.go('password'), { disabled: busy, key: 'password' }));

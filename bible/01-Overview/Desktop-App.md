@@ -173,6 +173,12 @@ GitHub's notes included, reaches the page as text.
   `steps()` on a property the page paints, never opacity or transform, which the compositor runs every frame. All of
   them pause while the game starts. The trail draws at most 60 frames a second and leaves the page at rest, and the
   night draws 30.
+- **The account.** The account button in the top bar opens a window. Signed out, it asks for a username and a
+  password; Create an account and Forgot your password open the website's account page. The shell makes every call
+  (`app/lib/launcherAccount.cjs`) and keeps the session where the game reads it (`dagger.account.session` in Prefs), so
+  the game starts signed in. The page holds no session and empties the password field once it is used. Signed in, the
+  window says who, links Discord through Discord's own sign-in in the browser, and signs out. The account is read again
+  when the window has the focus back. Tab stays inside whatever window is open.
 - **`--play`** goes straight into the game (`runDirect`), for game managers and Steam shortcuts. With no game files, or
   a saved folder that is not whole, the launcher opens instead.
 - **A controller** drives it: `app/launcher/pad.js` runs the game's own `src/ui/menu/menuPad.js` over the page.
@@ -261,7 +267,8 @@ All Chromium switches go on before the app is ready.
 - `test/tooling/updatecheck.test.js`, `test/tooling/autoupdate.test.js`, `test/tooling/selfswap.test.js`,
   `test/tooling/da13_gamechannel.test.js` - updating
 - `test/tooling/da10_launcher.test.js`, `test/tooling/da12_directplay.test.js`, `test/tooling/da9_arena2detect.test.js`
-  - the launcher, `--play`, detection; `test/tooling/launcher_face.test.js` - its window, scene, pointer, headline and layers
+  - the launcher, `--play`, detection; `test/tooling/launcher_face.test.js` - its window, scene, pointer, headline, layers
+  and account window; `test/tooling/launcheraccount.test.js` - its sign-in against the account service
 - `test/tooling/gpubackend.test.js`, `test/tooling/shaderease_cacheturn.test.js`, `test/tooling/boot_hidden.test.js`,
   `test/render/gputrail.test.js` - graphics and boot
 
