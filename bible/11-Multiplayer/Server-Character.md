@@ -1419,6 +1419,24 @@ its end (`standing`, the home's own ask), and a donation's favour is rolled on t
 lines, a questline's outcome, a hall writ's credit and a raid's reward still move only on the page, so the group
 stays off.
 
+**The law held.** Under `law:server` the legal standing (`legalRep`) is the server's. The home keeps a law book on
+the held clock (`lb`, `src/net/realm/lawBook.js`, `server/src/homeLaw.js`): the crime the server saw, with the town
+seat it was done at. A graver crime takes a lighter one's place. A theft the stock caught is the home's own sight. A
+townsperson's pocket that failed, a blow on a watchman the game server holds and his death are the game server's
+`crime` events (`game-server/src/seatCrimes.js`). A crime clears at a release, on a journey, and when the character
+sits down in another place. A crime on the road is none.
+
+**The court held.** The court is two judged money acts (`src/systems/courtActs.js`). `arrest` charges the crime kept,
+or a Criminal Conspiracy for a name below -10, and rolls the court and a guild's rescue on the home's seed. The trial
+is kept in the book. `plea` rolls the plea on the held skills and standing, takes the fine from the home's purse, and
+puts the days and the release's four hours on the held clock. Every exit but an execution refills the live seat (the
+judge's gift `fill`, `game-server/src/judgedGifts.js` `judgedFill`). The page's courtroom asks both and shows the
+answer (`src/scenes/courtHeld.js`). A refusal ends the trial with nothing done, and the page's crime with it.
+
+**What the law held leaves.** A crime only the page sees (a townsperson struck, a door forced, trespass) is not tried.
+Penance, a pardon, the street fine, quests, raids, contracts and the drift still move the standing only on the page,
+so the group stays off.
+
 ## The switches
 
 - The game server: `GS_GRANT_KEY` signs, `GS_GRANT_AUDIENCE` names the environment, and `GS_HOME_URL` is the relay's
@@ -1445,6 +1463,9 @@ stays off.
   page's report answered. `test/server/homeskills.test.js`, `test/server/homerenown.test.js` and
   `test/tooling/playtour_skills.test.js` - a fighter's, a ranger's and a mage's own skill from the server.
 - `server/src/homeActs.js` - the home's ask of the judge, and its gate of acts a minute.
+- `server/src/homeLaw.js`, `src/net/realm/lawBook.js` - the law book; `src/systems/courtActs.js` - the court's acts;
+  `game-server/src/seatCrimes.js` - the crimes the game server sees; `src/scenes/courtHeld.js` - the page's courtroom.
+  `test/server/homecourt.test.js`, `test/scenes/courtheld.test.js`, `test/tooling/playtour_court.test.js`.
 - `src/net/realm/birthMakeup.js` - a newborn's makeup and bank at its first save, which the first save's law asks.
 - `src/systems/bankActs.js` - the bank's and the ship's act rules. `server/src/homeSeats.js` - the seats and falls the
   relay tells a home. `src/net/realm/homeChange.js` - gold as coin and paper (`countGold`, `placeChange`).

@@ -50,6 +50,7 @@ import { fillVitalSigns } from '../systems/statMods.js';
 import { alignSurvival } from '../systems/survival/needs.js';   // AUDIT C&C N3/H2: the prison feeds, waters and rests its prisoner
 import { registerPlayerDamageVeto } from '../characters/playerEntity.js';   // ARREST-SHIELD: the one damage door consults this flow while a trial is up online
 import { SEVERE_PUNISHMENT_EXECUTED } from '../systems/encounters.js';   // F99: the court's own two bits
+import { courtHeld, runHeldCourt, heldStandingBack } from './courtHeld.js';   // the court where the server holds the legal standing
 import { PrisonScreenWindow, CourtScreenWindow } from '../ui/prisonScreen.js';   // the serving-time presentation (SwitchToPrisonScreen + UpdatePrisonScreen)   // ROAD-B B5: Setup's courtPanel, the backdrop the trial stands on
 
 /** ReleaseFromPrison (DaggerfallCourtWindow.cs:482-491) opens with
@@ -320,7 +321,7 @@ export function createArrestFlow({
             // WERE-FRIGHT: the question was a man's, and the answer is the beast's - a change while it stood (online
             // the moon's round runs under it) cannot walk into court; it fights, as a beast must
             if (isTransformedLycanthrope(playerEntity)) { applyDamage(); return; }
-            if (surrenderToCityGuards(playerEntity, region(), true, { setHealth1: () => { playerEntity.health = 1; } })) startCourtFlow();
+            if (surrenderToCityGuards(playerEntity, region(), true, { setHealth1: () => { playerEntity.health = 1; } })) startCourtFlow(true);
           } },
           { code: 'KeyN', label: 'N - fight on', action: () => { if (surrenderBox !== box) return; awaitingSurrenderAnswer = false; if (crimeId() !== 0) applyDamage(); } },
         ],
@@ -420,7 +421,7 @@ export function createArrestFlow({
     });
   }
 
-  function startCourtFlow() {
+  function startCourtFlow(voluntary = false) {
     // JAIL-HIT: one trial at a time - DFU's court is a modal window, so nothing reaches a second surrender while one
     // stands; a nested court here would replace the first's screen and drop its release
     if (playerEntity.arrested) return;
@@ -435,6 +436,7 @@ export function createArrestFlow({
     // OnPop (:432-438) clears Arrested - so a court over no crime is no court at all. The port set `arrested`, opened
     // the modal courtroom and THEN asked startCourt, whose null was dereferenced by the plead box: the throw left a
     // courtroom with no box and `arrested` standing, which is every damage veto on and nothing that can close it.
+    if (courtHeld()) return heldCourt(voluntary);
     const court = startCourt(playerEntity, region(), crimeId(), { rolls });
     if (!court) return;
     court.factor = playerEntity.chargedFactor ?? 1;   // CURFEW-REFUND (FIELD BUGS 2026-10-21d): the charge as it was laid
@@ -480,6 +482,18 @@ export function createArrestFlow({
         { code: 'KeyN', label: 'N - not guilty', action: step(() => notGuilty(court)) },
       ],
     }));
+  }
+
+  /** The same courtroom on the home's rolls and answers (courtHeld.js), where the server holds the legal standing. */
+  function heldCourt(voluntary) {
+    trial = { windows: new Set() };
+    playerEntity.arrested = true;
+    onCourtScreen();
+    openCourtScreen();
+    const drop = () => { abandon(); setCrimeCommitted(playerEntity, 0); playerEntity.haveShownSurrenderDialogue = false; };
+    runHeldCourt({
+      entity: playerEntity, region, voluntary, step, box: courtBox, lines: courtLines, text, macros: courtMacros, finish, release, say, drop,
+    });
   }
 
   function notGuilty(court) {
@@ -581,6 +595,8 @@ export function createArrestFlow({
       // that it is.
       raiseRepForSentence(playerEntity, court);
       const days = result.days;
+      // a court the home holds answered the standing: its People's half is the page's, its law the home's (courtHeld.js)
+      heldStandingBack(playerEntity, court);
       // SwitchToPrisonScreen (:511-524). DFU swaps the background on
       // the court window itself; the port lays the prison panel at the
       // SAME stack level (showOverlay's one-level replacement), so the
@@ -632,6 +648,7 @@ export function createArrestFlow({
           // SENTENCE-MENDS (FIELD BUGS 2026-10-21d): and the name it was priced by - AUDIT FB1021d SM-1: once the days are
           // served, never at the sentence: a save under the prison screen (a tab closed) kept a mend no day had paid for
           sentenceMends(playerEntity, court.regionIndex, { from: court.from, ownNow: ownMinutes() });
+          heldStandingBack(playerEntity, court);
           // AUDIT C&C (2026-10-12, N3/H2): AND THE NEEDS LEAVE PRISON FED, WATERED AND RESTED. The days above are a bare
           // move of the clock, so the first frame out walked the sentence's last two days (the needs' catch-up) AFTER this
           // refill, awake and unfed, in the street's weather: a Hard ten-day sentence let out into snow left 5 health, no
@@ -662,6 +679,7 @@ export function createArrestFlow({
     sentenceMends(playerEntity, court.regionIndex, { from: court.from, ownNow: ownMinutes() });   // SENTENCE-MENDS: the court's fine paid with no days answers the name too
     fillVitalSigns(playerEntity);
     release();
+    heldStandingBack(playerEntity, court);
   }
 
   /** DaggerfallCourtWindow's two severe-punishment writes: state 4
@@ -822,7 +840,7 @@ export function createArrestFlow({
     playerEntity.haveShownSurrenderDialogue = true;
     chargeOnce();
     if (!surrenderToCityGuards(playerEntity, region(), true, { setHealth1: () => { playerEntity.health = 1; } })) return false;
-    startCourtFlow();
+    startCourtFlow(true);
     return !!playerEntity.arrested;
   }
 
