@@ -347,6 +347,11 @@ const familyIndex = (name) => {
   }
   return -1;
 };
+/** A family's block made and kept, let go: its next read makes it again (world/forge/forgeDungeon.js, a name its maker
+ *  now gives another block, or a dungeon it has let go of). @param {string} name */
+export function forgetPortBlock(name) {
+  for (const family of _blockFamilies) family.cache.delete(name);
+}
 /** IC-STUTTER (bible/03-World/Arena-Provinces.md IC-STUTTER): whether a family's block is made and kept - a read of it
  *  makes nothing (scenes/capitalPrebuild.js asks before a build). @param {string} name */
 export const portBlockFamilyHas = (name) => _blockFamilies.some((f) => f.cache.has(name)); // a family's cache holds its own names alone

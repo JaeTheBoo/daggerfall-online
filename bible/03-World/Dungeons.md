@@ -132,8 +132,9 @@ action door law, hinged at a jamb, a fifth of them on a low lock, never the way-
 
 The mesh names the dungeon's swappable texture archives by role (0 and 1 walls, 2 floor, 3 ceiling, 4 trim), so each
 dungeon draws it in its own textures. A block carries Daggerfall's markers on floor away from every doorway: foes,
-treasure, quest places, and in the way-in block the start, the entrance and an exit door. Torches and their lights line
-rooms and corridors. Every block is checked as one walk before it is served, through the world-data door (a block
+treasure, quest places, and in the way-in block the start, the entrance and an exit door. The four quest places come
+first, so foes never crowd them out. Every room carries a torch and its light, as do corridors, never in a passage out
+or over the exit door. Every block is checked as one walk before it is served, through the world-data door (a block
 family) and the model registry. Today the bench opens one: `?dungeon=<name>&region=<region>&forge`.
 
 ## The navmesh

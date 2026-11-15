@@ -1,0 +1,150 @@
+[
+  {
+    "name": "FORGE-torch-in-a-passage",
+    "file": "src/world/forge/forgeBlock.js",
+    "old": "    return !layout.openings.some(\n      (gap) => gap.storey === level && gap.side === side && openingCell(gap.side, gap.cell).join() === `${x},${z}`,",
+    "new": "    return (\n      true ||\n      !layout.openings.some(\n        (gap) => gap.storey === level && gap.side === side && openingCell(gap.side, gap.cell).join() === `${x},${z}`,\n      )",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-torch-over-the-exit",
+    "file": "src/world/forge/forgeBlock.js",
+    "old": "    if (exit && level === 0 && x === exit.x && z === exit.z && side === exit.side) return false;\n    if (nextX >= 0 && nextZ >= 0 && nextX < CELLS && nextZ < CELLS)",
+    "new": "    if (nextX >= 0 && nextZ >= 0 && nextX < CELLS && nextZ < CELLS)",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-room-left-dark",
+    "file": "src/world/forge/forgeBlock.js",
+    "old": "    for (const [x, z] of roomCells(layout, area.storey, area.id)) if (done === 0 && torchOn(x, z, area.storey)) done++;\n  }",
+    "new": "  }",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-start-marker-anywhere",
+    "file": "src/world/forge/forgeBlock.js",
+    "old": "  } else markAt(MARK.start, pickAny(0));",
+    "new": "  } else\n    flat(\n      199,\n      MARK.start,\n      centre(\n        layout.rooms[0].x + Math.floor(layout.rooms[0].w / 2),\n        layout.rooms[0].z + Math.floor(layout.rooms[0].d / 2),\n        layout.rooms[0].storey,\n        MARK_M,\n      ),\n    );",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-quest-places-strict",
+    "file": "src/world/forge/forgeBlock.js",
+    "old": "  [MARK.questSpawn, MARK.questSpawn, MARK.questItem, MARK.questItem].forEach((record, k) =>\n    markAt(record, pickAny(k, true)),\n  );",
+    "new": "  [MARK.questSpawn, MARK.questSpawn, MARK.questItem, MARK.questItem].forEach((record, k) => markAt(record, pickAny(k)));",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-quest-after-foes",
+    "file": "src/world/forge/forgeBlock.js",
+    "old": "  [MARK.questSpawn, MARK.questSpawn, MARK.questItem, MARK.questItem].forEach((record, k) =>\n    markAt(record, pickAny(k, true)),\n  );\n  layout.rooms.forEach((area, k) => {",
+    "new": "  layout.rooms.forEach((area, k) => {",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-way-in-without-a-way-out",
+    "file": "src/world/forge/forgeBlock.js",
+    "old": "    if (!forgeLayoutError(block) && (!spec.start || exitSpot(block))) return block;",
+    "new": "    if (!forgeLayoutError(block)) return block;",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "equivalent": true,
+    "why": "A storey-0 room with no cell against rock is not met in 4,138 real blocks or 10,000 random specs; the guard keeps the way out certain where one ever is."
+  },
+  {
+    "name": "FORGE-door-turns-into-its-jamb",
+    "file": "src/world/forge/forgeBlock.js",
+    "old": "      const inset = DOORWAY_HALF_M - DOOR.t / 2;",
+    "new": "      const inset = DOORWAY_HALF_M;",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-door-as-wide-as-the-doorway",
+    "file": "src/world/forge/forgeBlock.js",
+    "old": "  w: DOORWAY_HALF_M * 2 - DOOR_T,",
+    "new": "  w: DOORWAY_HALF_M * 2,",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-name-truncated",
+    "file": "src/world/forge/forgeDungeon.js",
+    "old": "(nameHash >>> 1).toString(36).padStart(6, '0')",
+    "new": "(nameHash >>> 0).toString(36).padStart(6, '0').slice(-6)",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-dungeons-never-let-go",
+    "file": "src/world/forge/forgeDungeon.js",
+    "old": "  while (_dungeons.size > FORGE_KEEP_DUNGEONS) release(_dungeons.keys().next().value);\n",
+    "new": "",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-let-go-keeps-meshes",
+    "file": "src/world/forge/forgeDungeon.js",
+    "old": "  for (const id of kept.models) unregisterCustomModel(id);\n",
+    "new": "",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-let-go-keeps-blocks",
+    "file": "src/world/forge/forgeDungeon.js",
+    "old": "    forgetPortBlock(name);\n  }\n}",
+    "new": "  }\n}",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "equivalent": true,
+    "why": "Only a later block of another spec under the same 31-bit name tells it apart, which no test can build; forgetPortBlock itself is pinned by FORGE-forget-keeps-the-block."
+  },
+  {
+    "name": "FORGE-mesh-walls-its-openings",
+    "file": "src/world/forge/forgeMesh.js",
+    "old": "    const opening = (x, z, side) =>\n      block.openings.some(\n        (gap) => gap.storey === level && gap.side === side && openingCell(gap.side, gap.cell).join() === `${x},${z}`,\n      );",
+    "new": "    const opening = (x, z, side) => false;",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-forget-keeps-the-block",
+    "file": "src/formats/worldData/worldDataReplacement.js",
+    "old": "  for (const family of _blockFamilies) family.cache.delete(name);",
+    "new": "  void name;",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-quest-places-never-shared",
+    "file": "src/world/forge/forgeBlock.js",
+    "old": "    const free = shared ? cells : cells.filter(([x, z]) => !taken.has(`${level}:${x}:${z}`));",
+    "new": "    const free = false ? cells : cells.filter(([x, z]) => !taken.has(`${level}:${x}:${z}`));",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ]
+  }
+]

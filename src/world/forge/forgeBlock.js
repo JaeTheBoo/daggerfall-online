@@ -8,8 +8,8 @@ import { trs } from '../mat4.js';
 import { GLOBAL_SCALE, DOOR_TYPE } from '../meshReader.js';
 import { modelNone, flatOf, lightNone, lightRadiusOf } from '../dungeon/curatedBlocks.js';
 import { laneRandom } from '../dungeon/plan/seedLanes.js';
-import { FORGE, CELL, SIDES, DEFAULT_STYLE, forgeBlockLayout, forgeLayoutError } from './forgeGrid.js';
-import { forgeMeshes, ROLE, TILE_M, DOORWAY_HALF_M, JAMB_DEPTH_M, LINTEL_M } from './forgeMesh.js';
+import { FORGE, CELL, SIDES, DEFAULT_STYLE, forgeBlockLayout, forgeLayoutError, openingCell } from './forgeGrid.js';
+import { forgeMeshes, meshBuilder, DOORWAY_HALF_M, JAMB_DEPTH_M, LINTEL_M } from './forgeMesh.js';
 
 /** A marker's height over its floor (m), a torch's, and its reach. */
 export const MARK_M = 0.8;
@@ -24,95 +24,85 @@ export const EXIT_W = 1.4;
 export const EXIT_H = 2.4;
 /** A block's tries at a sound layout before its simplest form stands. */
 export const FORGE_TRIES = 16;
-/** A doorway's door: as wide as the doorway, under its lintel, its hinge at a jamb (the model's origin, as Daggerfall's
- *  doors swing round theirs); its faces Daggerfall's door picture (TEXTURE.074) and plank edge (TEXTURE.000). */
-export const DOOR = Object.freeze({ w: DOORWAY_HALF_M * 2, h: LINTEL_M - 0.05, t: 0.12, face: [74, 2], edge: [0, 45] });
+/** A doorway's door: under its lintel, its hinge (the model's origin, as Daggerfall's doors swing round theirs) half its
+ *  thickness off the jamb so it never turns into it, as wide as the gap left; its faces Daggerfall's door picture
+ *  (TEXTURE.074) and plank edge (TEXTURE.000). */
+const DOOR_T = 0.1; // its hinge's inset then a whole number of the layout's 2.5 cm units
+export const DOOR = Object.freeze({
+  w: DOORWAY_HALF_M * 2 - DOOR_T,
+  h: LINTEL_M - 0.05,
+  t: DOOR_T,
+  face: [74, 2],
+  edge: [0, 45],
+});
 /** The share of a type's doorways a door stands in, and of those the share locked (low locks, picked or bashed). */
 export const DOOR_SHARE = 0.5;
 export const LOCKED_SHARE = 0.2;
+/** A picture laid once over a whole face, bottom left first, as Daggerfall's own door faces are. */
+const WHOLE = Object.freeze([
+  [0, -1],
+  [1, -1],
+  [1, 0],
+  [0, 0],
+]);
 
 /** The door's model, in its own frame: x across from the hinge, y up, its thickness about z = 0. */
 export function doorModel() {
-  const pos = [],
-    nrm = [],
-    texCoords = [],
-    idx = [];
-  const subMeshes = [];
+  const mesh = meshBuilder();
   const { w, h: high, t: thick } = DOOR;
   const half = thick / 2;
-  const groups = [
+  const face = (tex, normal, corners) => mesh.quad(tex, corners, normal, WHOLE);
+  face(
+    DOOR.face,
+    [0, 0, 1],
     [
-      DOOR.face,
-      [
-        [
-          [0, 0, half],
-          [w, 0, half],
-          [w, high, half],
-          [0, high, half],
-          [0, 0, 1],
-        ],
-        [
-          [w, 0, -half],
-          [0, 0, -half],
-          [0, high, -half],
-          [w, high, -half],
-          [0, 0, -1],
-        ],
-      ],
+      [0, 0, half],
+      [w, 0, half],
+      [w, high, half],
+      [0, high, half],
     ],
+  );
+  face(
+    DOOR.face,
+    [0, 0, -1],
     [
-      DOOR.edge,
-      [
-        [
-          [0, 0, -half],
-          [0, 0, half],
-          [0, high, half],
-          [0, high, -half],
-          [-1, 0, 0],
-        ],
-        [
-          [w, 0, half],
-          [w, 0, -half],
-          [w, high, -half],
-          [w, high, half],
-          [1, 0, 0],
-        ],
-        [
-          [0, high, half],
-          [w, high, half],
-          [w, high, -half],
-          [0, high, -half],
-          [0, 1, 0],
-        ],
-      ],
+      [w, 0, -half],
+      [0, 0, -half],
+      [0, high, -half],
+      [w, high, -half],
     ],
-  ];
-  for (const [[archive, record], faces] of groups) {
-    const startIndex = idx.length;
-    for (const [cornerA, cornerB, cornerC, cornerD, normal] of faces) {
-      const base = pos.length / 3;
-      for (const [k, corner] of [cornerA, cornerB, cornerC, cornerD].entries()) {
-        pos.push(...corner);
-        nrm.push(...normal);
-        texCoords.push(k === 1 || k === 2 ? 1 : 0, k < 2 ? -1 : 0);
-      }
-      idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
-    }
-    subMeshes.push({
-      textureArchive: archive,
-      textureRecord: record,
-      startIndex,
-      primitiveCount: (idx.length - startIndex) / 3,
-    });
-  }
-  return {
-    positions: new Float32Array(pos),
-    normals: new Float32Array(nrm),
-    uvs: new Float32Array(texCoords),
-    indices: new Uint32Array(idx),
-    subMeshes,
-    doors: [],
-  };
+  );
+  face(
+    DOOR.edge,
+    [-1, 0, 0],
+    [
+      [0, 0, -half],
+      [0, 0, half],
+      [0, high, half],
+      [0, high, -half],
+    ],
+  );
+  face(
+    DOOR.edge,
+    [1, 0, 0],
+    [
+      [w, 0, half],
+      [w, 0, -half],
+      [w, high, -half],
+      [w, high, half],
+    ],
+  );
+  face(
+    DOOR.edge,
+    [0, 1, 0],
+    [
+      [0, high, half],
+      [w, high, half],
+      [w, high, -half],
+      [0, high, -half],
+    ],
+  );
+  return mesh.model();
 }
 
 /** The model rotation (the layout's units: world/rdbLayout.js getModelMatrix) that turns a model's +x onto a bearing:
@@ -136,13 +126,23 @@ const units = (spot) => [
 ];
 const floorY = (level) => -level * FORGE.storeyM;
 
-/** The layout for a spec: its own seed, then sub-seeds, then the simplest form - one small room a storey. */
+/** The layout for a spec: its own seed, then sub-seeds, then the simplest form - one small room a storey. A sound
+ *  layout is one walk, and a way-in block's has a place for its exit door. */
 export function soundLayout(spec) {
   for (let k = 0; k < FORGE_TRIES; k++) {
     const block = forgeBlockLayout({ ...spec, seed: (spec.seed + k * 0x9e3779b1) >>> 0 });
-    if (!forgeLayoutError(block)) return block;
+    if (!forgeLayoutError(block) && (!spec.start || exitSpot(block))) return block;
   }
   return forgeBlockLayout({ ...spec, style: { ...DEFAULT_STYLE, rooms: [1, 1], roomCells: [3, 3] } });
+}
+
+/** A room's own cells on a storey. */
+function roomCells(block, level, roomId) {
+  const out = [];
+  const area = block.rooms[roomId];
+  for (let z = area.z; z < area.z + area.d; z++)
+    for (let x = area.x; x < area.x + area.w; x++) if (block.room[level][at(x, z)] === roomId) out.push([x, z]);
+  return out;
 }
 
 /** Room cells of a storey a marker may take: inside a room, no side meeting a corridor or a stair. */
@@ -170,49 +170,52 @@ function exitDoorModel(x, z, side, level) {
   const half = EXIT_W / 2;
   const a = [centreX - dz * half, y, centreZ + dx * half],
     b = [centreX + dz * half, y, centreZ - dx * half];
-  const spot = [a, b, [b[0], y + EXIT_H, b[2]], [a[0], y + EXIT_H, a[2]]];
-  const n = [-dx, 0, -dz];
-  const positions = new Float32Array(spot.flat());
-  const normals = new Float32Array([...n, ...n, ...n, ...n]);
-  const uvs = new Float32Array([0, -1, 1, -1, 1, 0, 0, 0]);
-  // (b - a) x (c - a) for the quad's first triangle is EXIT_H (b - a) x up: (-(b - a).z, 0, (b - a).x) times the height
-  const edgeX = spot[1][0] - spot[0][0],
-    edgeZ = spot[1][2] - spot[0][2];
-  const front = -edgeZ * n[0] + edgeX * n[2] >= 0;
-  const indices = new Uint32Array(front ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]);
+  const corners = [a, b, [b[0], y + EXIT_H, b[2]], [a[0], y + EXIT_H, a[2]]];
+  const normal = [-dx, 0, -dz];
+  const mesh = meshBuilder();
+  mesh.quad(EXIT_TEXTURE, corners, normal, WHOLE);
   const toXyz = (point) => ({ x: point[0], y: point[1], z: point[2] });
   return {
-    positions,
-    normals,
-    uvs,
-    indices,
-    subMeshes: [{ textureArchive: EXIT_TEXTURE[0], textureRecord: EXIT_TEXTURE[1], startIndex: 0, primitiveCount: 2 }],
+    ...mesh.model(),
     doors: [
       {
         index: 0,
         type: DOOR_TYPE.DUNGEON_EXIT,
-        vert0: toXyz(spot[0]),
-        vert1: toXyz(spot[1]),
-        vert2: toXyz(spot[2]),
-        normal: { x: n[0], y: 0, z: n[2] },
+        vert0: toXyz(corners[0]),
+        vert1: toXyz(corners[1]),
+        vert2: toXyz(corners[2]),
+        normal: { x: normal[0], y: 0, z: normal[2] },
       },
     ],
   };
 }
 
-/** The way-in room's cell and side for the exit door: its quietest cell with rock behind it, nearest the room's middle. */
-function exitSpot(block) {
-  for (const area of block.rooms) {
-    if (area.storey !== 0) continue;
-    const cells = quietCells(block, 0, area.id);
-    for (const [x, z] of cells)
-      for (let side = 0; side < 4; side++) {
-        const nextX = x + SIDES[side][0],
-          nextZ = z + SIDES[side][1];
-        if (nextX < 0 || nextZ < 0 || nextX >= CELLS || nextZ >= CELLS || block.kind[0][at(nextX, nextZ)] === CELL.ROCK)
-          return { x, z, side, room: area.id };
-      }
-  }
+/** The way-in's exit door: on a storey-0 room's cell with rock behind it, the quiet cells first and the room's own cells
+ *  after, each nearest its room's middle; null where no room cell meets rock (soundLayout tries the next seed). */
+export function exitSpot(block) {
+  for (const quiet of [true, false])
+    for (const area of block.rooms) {
+      if (area.storey !== 0) continue;
+      const midX = area.x + (area.w - 1) / 2,
+        midZ = area.z + (area.d - 1) / 2;
+      const cells = quiet ? quietCells(block, 0, area.id) : roomCells(block, 0, area.id);
+      cells.sort(
+        (a, b) => Math.abs(a[0] - midX) + Math.abs(a[1] - midZ) - (Math.abs(b[0] - midX) + Math.abs(b[1] - midZ)),
+      );
+      for (const [x, z] of cells)
+        for (let side = 0; side < 4; side++) {
+          const nextX = x + SIDES[side][0],
+            nextZ = z + SIDES[side][1];
+          if (
+            nextX >= 0 &&
+            nextZ >= 0 &&
+            nextX < CELLS &&
+            nextZ < CELLS &&
+            block.kind[0][at(nextX, nextZ)] === CELL.ROCK
+          )
+            return { x, z, side, room: area.id };
+        }
+    }
   return null;
 }
 
@@ -270,33 +273,48 @@ export function forgeBlockRecord(spec, { models, exitModel, doorModelId = null, 
     z * CELL_M + CELL_M / 2 + (rng.next() - 0.5) * 1.2,
   ];
 
-  // the way in, or this block's own start marker (its water level rides the first one, rdbLayout.js)
+  // the way in, or this block's own start marker (its water level rides the first one, rdbLayout.js); every marker on
+  // quiet floor, the quest places first so the foes never crowd them out
   const exit = spec.start ? exitSpot(layout) : null;
+  const taken = new Set(exit ? [`0:${exit.x}:${exit.z}`] : []);
+  const pick = (level, roomId, loose = false, shared = false) => {
+    const cells = loose ? roomCells(layout, level, roomId) : quietCells(layout, level, roomId);
+    const free = shared ? cells : cells.filter(([x, z]) => !taken.has(`${level}:${x}:${z}`));
+    if (!free.length) return null;
+    const [x, z] = free[Math.floor(rng.next() * free.length)];
+    taken.add(`${level}:${x}:${z}`);
+    return [x, z];
+  };
+  /** A free quiet cell of the first room from `from` on that has one, and its room; `loose`, then any free room cell,
+   *  and last any room cell at all, shared with another marker (a cramped block keeps its quest places). */
+  const pickAny = (from, loose = false) => {
+    const passes = loose
+      ? [
+          [false, false],
+          [true, false],
+          [true, true],
+        ]
+      : [[false, false]];
+    for (const [anyCell, shared] of passes)
+      for (let k = 0; k < layout.rooms.length; k++) {
+        const area = layout.rooms[(from + k) % layout.rooms.length];
+        const cell = pick(area.storey, area.id, anyCell, shared);
+        if (cell) return { cell, area };
+      }
+    return null;
+  };
+  const markAt = (record, found) =>
+    found && flat(199, record, centre(found.cell[0], found.cell[1], found.area.storey, MARK_M));
   if (exit) {
     model(exitModel, exitDoorModel(exit.x, exit.z, exit.side, 0));
     const [dx, dz] = SIDES[exit.side];
     const inFront = [exit.x * CELL_M + CELL_M / 2 - dx * 0.4, MARK_M, exit.z * CELL_M + CELL_M / 2 - dz * 0.4];
     flat(199, MARK.start, inFront);
     flat(199, MARK.enter, inFront);
-  } else {
-    const area = layout.rooms[0];
-    flat(
-      199,
-      MARK.start,
-      centre(area.x + Math.floor(area.w / 2), area.z + Math.floor(area.d / 2), area.storey, MARK_M),
-    );
-  }
-
-  // the rooms' foes, treasure and quest places
-  const taken = new Set(exit ? [`0:${exit.x}:${exit.z}`] : []);
-  const pick = (level, roomId) => {
-    const free = quietCells(layout, level, roomId).filter(([x, z]) => !taken.has(`${level}:${x}:${z}`));
-    if (!free.length) return null;
-    const [x, z] = free[Math.floor(rng.next() * free.length)];
-    taken.add(`${level}:${x}:${z}`);
-    return [x, z];
-  };
-  const quest = [MARK.questSpawn, MARK.questSpawn, MARK.questItem, MARK.questItem];
+  } else markAt(MARK.start, pickAny(0));
+  [MARK.questSpawn, MARK.questSpawn, MARK.questItem, MARK.questItem].forEach((record, k) =>
+    markAt(record, pickAny(k, true)),
+  );
   layout.rooms.forEach((area, k) => {
     const level = area.storey;
     const foes = area.id === exit?.room ? 0 : Math.max(1, Math.round((area.w * area.d) / 10));
@@ -308,11 +326,6 @@ export function forgeBlockRecord(spec, { models, exitModel, doorModelId = null, 
       const cell = pick(level, area.id);
       if (cell) flat(199, MARK.treasure, centre(cell[0], cell[1], level, MARK_M));
     }
-  });
-  quest.forEach((record, k) => {
-    const area = layout.rooms[k % layout.rooms.length];
-    const cell = pick(area.storey, area.id);
-    if (cell) flat(199, record, centre(cell[0], cell[1], area.storey, MARK_M));
   });
 
   // doors in a share of the doorways: one to a corridor cell, so two never sweep the same floor; some locked, never
@@ -349,10 +362,11 @@ export function forgeBlockRecord(spec, { models, exitModel, doorModelId = null, 
         acrossZ = dx;
       const edgeX = way.x * CELL_M + CELL_M / 2 + (dx * CELL_M) / 2,
         edgeZ = way.z * CELL_M + CELL_M / 2 + (dz * CELL_M) / 2;
+      const inset = DOORWAY_HALF_M - DOOR.t / 2;
       const hinge = [
-        edgeX - acrossX * DOORWAY_HALF_M + (dx * JAMB_DEPTH_M) / 2,
+        edgeX - acrossX * inset + (dx * JAMB_DEPTH_M) / 2,
         floorY(way.area.storey),
-        edgeZ - acrossZ * DOORWAY_HALF_M + (dz * JAMB_DEPTH_M) / 2,
+        edgeZ - acrossZ * inset + (dz * JAMB_DEPTH_M) / 2,
       ];
       object(RDB_RESOURCE_TYPES.Model, units(hinge), {
         modelResource: {
@@ -367,19 +381,21 @@ export function forgeBlockRecord(spec, { models, exitModel, doorModelId = null, 
     }
   }
 
-  // a torch and its light on a wall of each room, and every fourth corridor cell
+  // a torch and its light on a wall of each room - its quiet cells first, any of its cells if none will do - and of every
+  // fourth corridor cell; never on a block's open edge (an opening's way through) or over the exit door
+  const isWall = (x, z, level, side) => {
+    const nextX = x + SIDES[side][0],
+      nextZ = z + SIDES[side][1];
+    if (exit && level === 0 && x === exit.x && z === exit.z && side === exit.side) return false;
+    if (nextX >= 0 && nextZ >= 0 && nextX < CELLS && nextZ < CELLS)
+      return layout.kind[level][at(nextX, nextZ)] === CELL.ROCK;
+    return !layout.openings.some(
+      (gap) => gap.storey === level && gap.side === side && openingCell(gap.side, gap.cell).join() === `${x},${z}`,
+    );
+  };
   const torchOn = (x, z, level) => {
     for (let side = 0; side < 4; side++) {
-      const nextX = x + SIDES[side][0],
-        nextZ = z + SIDES[side][1];
-      if (
-        nextX >= 0 &&
-        nextZ >= 0 &&
-        nextX < CELLS &&
-        nextZ < CELLS &&
-        layout.kind[level][at(nextX, nextZ)] !== CELL.ROCK
-      )
-        continue;
+      if (!isWall(x, z, level, side)) continue;
       const [dx, dz] = SIDES[side];
       const spot = [
         x * CELL_M + CELL_M / 2 + dx * (CELL_M / 2 - 0.35),
@@ -397,6 +413,7 @@ export function forgeBlockRecord(spec, { models, exitModel, doorModelId = null, 
     let done = 0;
     for (const [x, z] of quietCells(layout, area.storey, area.id))
       if (done < lit && (x + z) % 3 === 0 && torchOn(x, z, area.storey)) done++;
+    for (const [x, z] of roomCells(layout, area.storey, area.id)) if (done === 0 && torchOn(x, z, area.storey)) done++;
   }
   for (let level = 0; level < layout.storeys; level++) {
     let k = 0;
@@ -432,7 +449,3 @@ export const forgeDfBlock = (name, index, position, rdbBlock) => ({
   rdbBlock,
   rdiBlock: null,
 });
-
-/** What a face's texture is, by its role, in a set (for a test and the lab). */
-export const roleTexture = (set, role) => [set, ROLE[role]];
-export { TILE_M };

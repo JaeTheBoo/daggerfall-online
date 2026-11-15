@@ -1157,15 +1157,17 @@ through the same doors: a block family (`registerPortBlockFamily`) for the block
 
 ## 17.3 Validation
 
-A block is served only when it passes; a failed seed takes the next sub-seed, at most 16 times, and after that the
-block falls back to its simplest form (one room, the edge contract's corridors), which always passes.
+A layout is used only when it passes; a failed seed takes the next sub-seed, at most 16 times, and after that the
+block falls back to its simplest form (one small room a storey, the edge contract's corridors).
 
 | Check | How |
 |---|---|
-| Reachable | The cell graph from the start or any edge opening reaches every room, marker, opening and stair. |
-| Sound | Every floor cell has a ceiling over it and a floor under the player; no doorway opens onto rock. |
-| Fair | No marker within 2 m of a doorway; no foe marker in sight of the start marker. |
-| Budget | Triangles and draw groups under the largest Daggerfall N block's. |
+| Reachable | In the layout: the cell graph from any edge opening reaches every room piece, landing and opening. |
+| Way out | In the layout: a way-in block has a storey-0 room cell with rock behind it for the exit door. |
+| Placed | By construction: every marker on a room's floor, never on a cell beside a doorway or a stair; quest places first. |
+| Lit | By construction: every room carries a torch and its light; no torch in a passage out or over the exit door. |
+| Fair | By construction: no foe marker in the way-in room. |
+| Budget | In the tests: a Forge block's triangles under the largest Daggerfall N block's. |
 
 ## 17.4 Where it stands
 

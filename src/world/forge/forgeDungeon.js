@@ -3,14 +3,14 @@
 // side share an edge contract: one or two doorways, each a cell along the edge and a storey both blocks have. Each block
 // is served by name through the world-data door (a block family), and its meshes through the model registry; the names,
 // ids and seeds are a pure function of the dungeon's own identity, so every client lays the same dungeon.
-import { registerPortBlockFamily } from '../../formats/worldData/worldDataReplacement.js';
-import { registerCustomModel } from '../customModels.js';
+import { registerPortBlockFamily, forgetPortBlock } from '../../formats/worldData/worldDataReplacement.js';
+import { registerCustomModel, unregisterCustomModel } from '../customModels.js';
 import { fnv1a } from '../../formats/fnv1a.js';
 import { utf8 } from '../dungeon/plan/sha256.js';
 import { laneRandom } from '../dungeon/plan/seedLanes.js';
 import { DUNGEON_TYPES } from '../../formats/mapsFile.js';
 import { FORGE, DEFAULT_STYLE, OPPOSITE } from './forgeGrid.js';
-import { forgeBlockRecord, forgeDfBlock } from './forgeBlock.js';
+import { forgeBlockRecord, forgeDfBlock, doorModel } from './forgeBlock.js';
 
 /** The Forge's version: a change to what it lays is a new version, so a save or a room of the old one is told apart. */
 export const FORGE_VERSION = 1;
@@ -19,6 +19,11 @@ export const FORGE_BLOCK_INDEX = 100_000_000;
 export const FORGE_MODEL_BASE = 1_000_000_000;
 export const FORGE_MODEL_WINDOW = 4096;
 export const FORGE_POSITION = 2 ** 40;
+/** The one door model every Forge block's doors stand (one mesh, not one a block), under the model window's range. */
+export const FORGE_DOOR_MODEL = FORGE_MODEL_BASE - 1;
+/** The dungeons whose blocks and meshes are kept: the one stood in and the one before it. An older one's are let go -
+ *  its meshes unregistered, its blocks forgotten - and made again if it is laid again. */
+export const FORGE_KEEP_DUNGEONS = 2;
 
 /** Each type's look and rooms: its main archive and its second, how many rooms a storey, their size, height and
  *  shape, and the share of its doorways a door stands in. */
@@ -105,30 +110,53 @@ export function forgeDungeonSpec(loc) {
   return { key, hash: seedOf(`forge:dungeon:${key}`), blocks };
 }
 
-const _entries = new Map(); // name -> { spec, index, position, modelBase }
+const _entries = new Map(); // name -> { key, spec, index, position, modelBase }
 const _names = new Map(); // index -> name
+const _dungeons = new Map(); // key -> { names, models }, the latest laid last
 let _installed = false;
 
 /** The block a name stands for, made when first read: its meshes registered under its ids, then its record. */
 function makeBlock(name) {
-  const e = _entries.get(name);
-  if (!e) return null;
-  const [main, second] = e.spec.style.sets ?? [122, 124];
-  const rec = forgeBlockRecord(e.spec, {
-    models: (level) => e.modelBase + level,
-    exitModel: e.modelBase + FORGE.maxStoreys,
-    doorModelId: e.modelBase + FORGE.maxStoreys + 1,
+  const entry = _entries.get(name);
+  if (!entry) return null;
+  const [main, second] = entry.spec.style.sets ?? [122, 124];
+  const rec = forgeBlockRecord(entry.spec, {
+    models: (level) => entry.modelBase + level,
+    exitModel: entry.modelBase + FORGE.maxStoreys,
+    doorModelId: FORGE_DOOR_MODEL,
     sets: { room: (id) => (id % 3 === 2 ? second : main), corridor: main },
     alt: (id) => id % 2 === 1,
   });
-  for (const [id, model] of rec.models) registerCustomModel(id, () => model);
-  return forgeDfBlock(name, e.index, e.position, rec.rdbBlock);
+  const kept = _dungeons.get(entry.key);
+  for (const [id, model] of rec.models) {
+    if (id === FORGE_DOOR_MODEL) continue;
+    registerCustomModel(id, () => model);
+    kept?.models.add(id);
+  }
+  return forgeDfBlock(name, entry.index, entry.position, rec.rdbBlock);
 }
 
-/** Once: the block family the world-data door asks for a Forge block's name and index. */
+/** Lets a dungeon go: its meshes unregistered, and its blocks forgotten where no later dungeon took their names. */
+function release(key) {
+  const kept = _dungeons.get(key);
+  if (!kept) return;
+  _dungeons.delete(key);
+  for (const id of kept.models) unregisterCustomModel(id);
+  for (const name of kept.names) {
+    const entry = _entries.get(name);
+    if (entry?.key !== key) continue;
+    _entries.delete(name);
+    if (_names.get(entry.index) === name) _names.delete(entry.index);
+    forgetPortBlock(name);
+  }
+}
+
+/** Once: the block family the world-data door asks for a Forge block's name and index, and the shared door. */
 export function installForge() {
   if (_installed) return;
   _installed = true;
+  let door = null;
+  registerCustomModel(FORGE_DOOR_MODEL, () => (door ??= doorModel()));
   registerPortBlockFamily({
     indexOf: (name) => _entries.get(name)?.index ?? -1,
     nameOf: (index) => _names.get(index) ?? null,
@@ -137,9 +165,9 @@ export function installForge() {
   });
 }
 
-/** A block's name: NF and six base-36 digits, an N block's shape (formats/blocksFile.js getRdbType). */
-export const forgeBlockName = (nameHash) =>
-  `NF${(nameHash >>> 0).toString(36).padStart(6, '0').slice(-6).toUpperCase()}.RDB`;
+/** A block's name: NF and six base-36 digits, an N block's shape (formats/blocksFile.js getRdbType) - 31 bits of its
+ *  hash, every one kept (36 ^ 6 is past 2 ^ 31). */
+export const forgeBlockName = (nameHash) => `NF${(nameHash >>> 1).toString(36).padStart(6, '0').toUpperCase()}.RDB`;
 export const isForgeName = (name) => /^NF[0-9A-Z]{6}\.RDB$/.test(String(name ?? ''));
 
 /**
@@ -149,19 +177,27 @@ export const isForgeName = (name) => /^NF[0-9A-Z]{6}\.RDB$/.test(String(name ?? 
 export function forgeLocation(loc) {
   installForge();
   const spec = forgeDungeonSpec(loc);
+  const kept = _dungeons.get(spec.key) ?? { names: new Set(), models: new Set() };
+  _dungeons.delete(spec.key);
+  _dungeons.set(spec.key, kept);
+  while (_dungeons.size > FORGE_KEEP_DUNGEONS) release(_dungeons.keys().next().value);
   const window = (spec.hash % Math.floor((2 ** 31 - FORGE_MODEL_BASE) / FORGE_MODEL_WINDOW)) * FORGE_MODEL_WINDOW;
   const blocks = spec.blocks.map((b, i) => {
     const nameHash = seedOf(`forge:name:${spec.key}:${i}`);
     const name = forgeBlockName(nameHash);
     const index = FORGE_BLOCK_INDEX + (nameHash % 900_000_000);
     const entry = {
+      key: spec.key,
       spec: b,
       index,
       position: FORGE_POSITION + (nameHash % 2 ** 28) * 2 ** 20,
       modelBase: FORGE_MODEL_BASE + window + i * 8,
     };
+    // a name another dungeon's block held: its made block is let go, so the next read makes this one
+    if (_entries.has(name) && _entries.get(name).key !== spec.key) forgetPortBlock(name);
     _entries.set(name, entry);
     _names.set(index, name);
+    kept.names.add(name);
     return { x: b.x, z: b.z, blockNumber: index, blockIndex: index, blockName: name, isStartingBlock: b.start };
   });
   return { ...loc, forge: FORGE_VERSION, dungeon: { ...loc.dungeon, blocks } };

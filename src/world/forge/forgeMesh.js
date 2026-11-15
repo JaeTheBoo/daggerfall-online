@@ -5,7 +5,7 @@
 // model does (0 and 1 walls, 2 floor, 3 ceiling, 4 trim). UVs run in world metres, so neighbouring faces meet without a
 // seam. The answer is world/meshReader.js dfMeshToModel's shape, in the block's own frame (metres, y up), one model a
 // storey. A face is front where (b - a) x (c - a) faces the viewer, as Daggerfall's own models are wound.
-import { FORGE, CELL, SIDES } from './forgeGrid.js';
+import { FORGE, CELL, SIDES, openingCell } from './forgeGrid.js';
 
 /** The texture roles, by record, in every swappable dungeon archive. */
 export const ROLE = Object.freeze({ wall: 0, wallAlt: 1, floor: 2, ceiling: 3, trim: 4 });
@@ -22,8 +22,8 @@ const at = (x, z) => z * CELLS + x;
 const inGrid = (x, z) => x >= 0 && x < CELLS && z >= 0 && z < CELLS;
 const floorY = (level) => -level * FORGE.storeyM;
 
-/** A growing mesh: its faces in buckets by texture. */
-function meshBuilder() {
+/** A growing mesh: its faces in buckets by texture, each wound to face its normal (the block's doors are built by it too). */
+export function meshBuilder() {
   const buckets = new Map();
   const bucket = (archive, record) => {
     const key = `${archive}/${record}`;
@@ -330,28 +330,16 @@ function stairFaces(mesh, block, stair, set) {
  */
 export function forgeMeshes(block, { sets = { room: () => 122, corridor: 122 }, alt = () => false } = {}) {
   const out = [];
-  const openOn = (level) => new Set(block.openings.filter((gap) => gap.storey === level).map((gap) => `${gap.side}`));
   for (let level = 0; level < block.storeys; level++) {
     const mesh = meshBuilder();
     const kind = block.kind[level],
       heights = block.height[level],
       room = block.room[level];
     const y = floorY(level);
-    const openSides = openOn(level);
     const opening = (x, z, side) =>
-      openSides.has(`${side}`) &&
-      block.openings.some((gap) => {
-        if (gap.storey !== level || gap.side !== side) return false;
-        const [openX, openZ] =
-          side === 0
-            ? [CELLS - 1, gap.cell]
-            : side === 1
-              ? [gap.cell, CELLS - 1]
-              : side === 2
-                ? [0, gap.cell]
-                : [gap.cell, 0];
-        return openX === x && openZ === z;
-      });
+      block.openings.some(
+        (gap) => gap.storey === level && gap.side === side && openingCell(gap.side, gap.cell).join() === `${x},${z}`,
+      );
     for (let z = 0; z < CELLS; z++)
       for (let x = 0; x < CELLS; x++) {
         const k = kind[at(x, z)];

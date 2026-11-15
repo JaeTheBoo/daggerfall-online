@@ -20,6 +20,16 @@ test('Forge dungeons on ARENA2: laid by the host\'s own layout, every marker on 
   bindWorldDataBlocks(data.blocks);
   const arch = hostModelReader(data.arch);
   const getModel = (id) => customModelFor(id) ?? arch(id);
+  const trisOf = (blocks) => (blocks ?? []).map((b) => b.layout.placements.reduce((n, p) => n + (getModel(p.modelIdNum)?.indices.length ?? 0) / 3, 0));
+  // the budget: the largest of Daggerfall's own N blocks, as the host draws it
+  let budget = 0;
+  for (let i = 0; i < data.blocks.count; i++) {
+    const name = data.blocks.getBlockName(i);
+    if (!/^N.*\.RDB$/i.test(name)) continue;
+    const { layoutRdbBlock } = await import('../../../src/world/rdbLayout.js');
+    budget = Math.max(budget, ...trisOf([{ layout: layoutRdbBlock(data.blocks.getBlock(i), i, false, arch) }]));
+  }
+  assert.ok(budget > 0);
   for (const [region, name] of [
     ['Daggerfall', 'Castle Necromoghan'],
     ['Daggerfall', 'Privateer\'s Hold'],
@@ -44,5 +54,6 @@ test('Forge dungeons on ARENA2: laid by the host\'s own layout, every marker on 
     assert.ok(start && floor([start.x, start.y, start.z]), `${name}: the way in on a floor`);
     const exits = out.blocks.flatMap((b) => b.layout.exitDoors.filter(isDungeonExitDoor).map((d) => [d, b]));
     assert.equal(exits.length, 1, `${name}: one way out`);
+    for (const tris of trisOf(out.blocks)) assert.ok(tris < budget, `${name}: a block of ${tris} triangles, under Daggerfall's largest N block (${budget})`);
   }
 });

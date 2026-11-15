@@ -32,6 +32,7 @@ import {
   FORGE_MODEL_BASE,
   FORGE_BLOCK_INDEX,
   FORGE_VERSION,
+  FORGE_DOOR_MODEL,
 } from '../../../src/world/forge/forgeDungeon.js';
 import { customModelFor } from '../../../src/world/customModels.js';
 import { DUNGEON_TYPES } from '../../../src/formats/mapsFile.js';
@@ -82,6 +83,15 @@ test('a block closes its own edges but where an opening passes; a room keeps roc
         assert.equal(open, opening, `storey ${s} rim ${x},${z}`);
       }
   for (const r of block.rooms) assert.ok(r.x >= 1 && r.z >= 1 && r.x + r.w <= N - 1 && r.z + r.d <= N - 1);
+  // and the mesh agrees: no wall across an opening, a wall on every other rim edge it meets
+  const col = new Collider(() => -1000);
+  for (const m of forgeMeshes(block)) col.addMesh('dungeon', m.positions, m.indices, IDENTITY);
+  for (const o of spec.openings) {
+    const [x, z] = openingCell(o.side, o.cell);
+    const [dx, dz] = SIDES[o.side];
+    const out = col.raycastHit([x * FORGE.cellM + 1.6, -o.storey * FORGE.storeyM + 1, z * FORGE.cellM + 1.6], [dx, 0, dz], 3);
+    assert.ok(!Number.isFinite(out?.dist), `the way out at ${x},${z} is open`);
+  }
 });
 
 test('rooms take their type\'s shapes: halls an L two times in five, caves a rough ellipse with an uneven roof', () => {
@@ -284,6 +294,75 @@ test('the block: its storeys\' models, Daggerfall\'s markers on quiet floor, tor
   assert.equal(forgeLayoutError(soundLayout({ seed: 5, storeys: 3 })), null);
 });
 
+test('every block\'s population, over many specs: a way out in every way-in block, its markers on room floor, every room lit, no torch in a passage or over the door, four quest places', () => {
+  const styles = [
+    { ...DEFAULT_STYLE },
+    { ...DEFAULT_STYLE, shape: 'cave', roomCells: [3, 6] },
+    { ...DEFAULT_STYLE, shape: 'mixed', roomCells: [3, 7] },
+    { ...DEFAULT_STYLE, rooms: [4, 6], roomCells: [2, 3] },
+  ];
+  for (let seed = 1; seed <= 240; seed++) {
+    const spec = { ...randomSpec(seed), style: styles[seed % styles.length], start: seed % 2 === 0 };
+    const rec = forgeBlockRecord(spec, { models: (level) => 10 + level, exitModel: 19, doorModelId: 20 });
+    const lay = rec.layout;
+    const objects = rec.rdbBlock.objectRootList[0].rdbObjects;
+    const where = (o) => [o.xPos * GLOBAL_SCALE, -o.yPos * GLOBAL_SCALE, o.zPos * GLOBAL_SCALE];
+    const flatsOf = (archive, record) =>
+      objects.filter((o) => o.type === RDB_RESOURCE_TYPES.Flat && o.resources.flatResource.textureArchive === archive && o.resources.flatResource.textureRecord === record);
+    const cellOf = (o) => {
+      const [x, y, z] = where(o);
+      const level = Math.round(-(y - 0.8) / FORGE.storeyM);
+      return { level, x: Math.floor(x / FORGE.cellM), z: Math.floor(z / FORGE.cellM) };
+    };
+    const exit = rec.models.find(([id]) => id === 19);
+    if (spec.start) assert.ok(exit, `seed ${seed}: the way-in block has its exit door`);
+    for (const o of flatsOf(199, MARK.start)) {
+      const c = cellOf(o);
+      assert.equal(lay.kind[c.level][at(c.x, c.z)], CELL.ROOM, `seed ${seed}: the start marker on a room's floor`);
+    }
+    assert.equal(flatsOf(199, MARK.questSpawn).length, 2, `seed ${seed}: two quest spawns`);
+    assert.equal(flatsOf(199, MARK.questItem).length, 2, `seed ${seed}: two quest items`);
+    const torches = flatsOf(...TORCH_FLAT);
+    for (const area of lay.rooms)
+      assert.ok(
+        torches.some((o) => {
+          const c = cellOf(o);
+          return c.level === area.storey && lay.room[area.storey][at(c.x, c.z)] === area.id;
+        }),
+        `seed ${seed}: room ${area.id} lit`,
+      );
+    for (const o of torches) {
+      const [x, y, z] = where(o);
+      // only a rim cell lies within a cell of the edge, and its one side there is an opening: a torch nearer is in the way out
+      assert.ok(x > 0.5 && z > 0.5 && x < RDB_SIDE - 0.5 && z < RDB_SIDE - 0.5, `seed ${seed}: a torch inside its block, never in a passage out`);
+      if (exit && y > 0) {
+        const door = exit[1].doors[0];
+        const doorMid = [(door.vert0.x + door.vert2.x) / 2, (door.vert0.z + door.vert2.z) / 2];
+        assert.ok(Math.hypot(x - doorMid[0], z - doorMid[1]) > 0.6, `seed ${seed}: no torch over the exit door`);
+      }
+    }
+  }
+});
+
+test('a cramped block still keeps its four quest places: when quiet floor runs out, any free floor of a room', () => {
+  for (let seed = 1; seed <= 60; seed++) {
+    const openings = [0, 1, 2, 3].flatMap((side) => [{ side, cell: 4, storey: 0 }, { side, cell: 11, storey: 0 }]);
+    const spec = { seed, storeys: 1, openings, style: { ...DEFAULT_STYLE, rooms: [1, 2], roomCells: [2, 2] } };
+    const rec = forgeBlockRecord(spec, { models: (level) => 10 + level, exitModel: 19 });
+    const flats = rec.rdbBlock.objectRootList[0].rdbObjects.filter((o) => o.type === RDB_RESOURCE_TYPES.Flat).map((o) => o.resources.flatResource);
+    const count = (record) => flats.filter((f) => f.textureArchive === 199 && f.textureRecord === record).length;
+    assert.equal(count(MARK.questSpawn) + count(MARK.questItem), 4, `seed ${seed}`);
+  }
+});
+
+test('the door turns clear of its jamb: hinged half its thickness off the jamb\'s face, a whole number of the layout\'s units', () => {
+  assert.ok(Math.abs(DOOR.w - (2 * DOORWAY_HALF_M - DOOR.t)) < 1e-9, 'as wide as the gap the inset leaves');
+  const inset = DOORWAY_HALF_M - DOOR.t / 2;
+  assert.ok(Math.abs(inset / GLOBAL_SCALE - Math.round(inset / GLOBAL_SCALE)) < 1e-9, 'the hinge lands on the layout\'s grid');
+  // opened a quarter turn, the slab spans the hinge line +- half its thickness: its outer face on the jamb's, no further
+  assert.ok(inset + DOOR.t / 2 <= DOORWAY_HALF_M + 1e-9);
+});
+
 /** A location as MapsFile reads one: interior squares in a cross, two border caps. */
 function location(type = DUNGEON_TYPES.Crypt) {
   const sq = (x, z, name, start = false) => ({ x, z, blockName: name, isStartingBlock: start, blockNumber: 1, blockIndex: 1 });
@@ -316,6 +395,39 @@ test('the dungeon: its caps gone, every two blocks side by side opening onto eac
   assert.deepEqual(forgeStyleOf(DUNGEON_TYPES.NaturalCave).sets[0], 120);
 });
 
+test('a name keeps every bit of its 31-bit hash, and a dungeon let go gives its meshes and blocks back', async () => {
+  for (const nameHash of [0, 1, 2 ** 31, 2 ** 32 - 1, 123456789]) {
+    const name = forgeBlockName(nameHash);
+    assert.ok(isForgeName(name));
+    assert.equal(parseInt(name.slice(2, 8), 36), nameHash >>> 1);
+  }
+  const { getDFBlockReplacementData } = await import('../../../src/formats/worldData/worldDataReplacement.js');
+  const at = (mapId) => ({ ...location(), mapTableData: { mapId, dungeonType: 0 } });
+  const first = forgeLocation(at(7001));
+  const firstBlock = first.dungeon.blocks[0];
+  const firstModels = getDFBlockReplacementData(firstBlock.blockIndex, firstBlock.blockName).rdbBlock.modelReferenceList.map((ref) => ref.modelIdNum);
+  forgeLocation(at(7002));
+  assert.ok(getDFBlockReplacementData(firstBlock.blockIndex, firstBlock.blockName), 'the dungeon before is kept');
+  forgeLocation(at(7003));
+  assert.equal(getDFBlockReplacementData(firstBlock.blockIndex, firstBlock.blockName), null, 'the oldest let go');
+  assert.ok(firstModels.filter((id) => id !== FORGE_DOOR_MODEL).every((id) => customModelFor(id) == null), 'its meshes unregistered');
+  assert.ok(customModelFor(FORGE_DOOR_MODEL), 'the shared door stays');
+  const again = forgeLocation(at(7001));
+  assert.ok(getDFBlockReplacementData(again.dungeon.blocks[0].blockIndex, again.dungeon.blocks[0].blockName), 'laid again, made again');
+});
+
+test('a family\'s block let go is made again at its next read', async () => {
+  const { registerPortBlockFamily, forgetPortBlock, getDFBlockReplacementData } = await import('../../../src/formats/worldData/worldDataReplacement.js');
+  let made = 0;
+  registerPortBlockFamily({ indexOf: (name) => (name === 'NFTESTZZ.RDB' ? 999_000_001 : -1), nameOf: () => null, make: (name) => (made++, forgeDfBlock(name, 999_000_001, 0, { modelReferenceList: [], objectRootList: [] })) });
+  getDFBlockReplacementData(999_000_001, 'NFTESTZZ.RDB');
+  getDFBlockReplacementData(999_000_001, 'NFTESTZZ.RDB');
+  assert.equal(made, 1, 'kept');
+  forgetPortBlock('NFTESTZZ.RDB');
+  getDFBlockReplacementData(999_000_001, 'NFTESTZZ.RDB');
+  assert.equal(made, 2, 'let go, made again');
+});
+
 test('the location as the Forge lays it: names, indices and model ids of its own ranges; each block served with its meshes', async () => {
   const forged = forgeLocation(location());
   assert.equal(forged.forge, FORGE_VERSION);
@@ -329,6 +441,6 @@ test('the location as the Forge lays it: names, indices and model ids of its own
   const block = getDFBlockReplacementData(first.blockIndex, first.blockName);
   assert.equal(block.name, first.blockName);
   const refs = block.rdbBlock.modelReferenceList;
-  assert.ok(refs.length >= 2 && refs.every((r) => r.modelIdNum >= FORGE_MODEL_BASE && r.modelIdNum < 2 ** 31));
+  assert.ok(refs.length >= 2 && refs.every((r) => r.modelIdNum === FORGE_DOOR_MODEL || (r.modelIdNum >= FORGE_MODEL_BASE && r.modelIdNum < 2 ** 31)));
   for (const r of refs) assert.ok(customModelFor(r.modelIdNum)?.positions?.length > 0, `model ${r.modelIdNum} registered`);
 });
