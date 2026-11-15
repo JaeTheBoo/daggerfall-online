@@ -70301,6 +70301,17 @@
        109
       ]
      },
+     "jump": {
+      "cell": [
+       113,
+       119
+      ],
+      "frames": 3,
+      "root": [
+       56,
+       113
+      ]
+     },
      "march": {
       "cell": [
        71,
@@ -70314,18 +70325,18 @@
      },
      "pistolrun": {
       "cell": [
-       100,
+       98,
        105
       ],
       "frames": 4,
       "root": [
-       45,
+       44,
        99
       ]
      },
      "run": {
       "cell": [
-       100,
+       99,
        105
       ],
       "frames": 4,
@@ -70369,7 +70380,7 @@
      },
      "twinslash": {
       "cell": [
-       76,
+       75,
        113
       ],
       "frames": 6,
@@ -70391,12 +70402,12 @@
      },
      "xbowrun": {
       "cell": [
-       100,
+       98,
        105
       ],
       "frames": 4,
       "root": [
-       45,
+       44,
        99
       ]
      }
@@ -120931,14 +120942,19 @@
     ],
     "sheath_greatsword": [
      "walk",
-     "idle",
      "hurt",
+     "idle",
      "spell",
      "death",
      "fallen",
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "gunrun",
+     "pistolrun",
+     "bracerun",
+     "xbowrun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -120947,15 +120963,10 @@
      "climb",
      "mantle",
      "vault",
-     "run",
      "cast",
      "walk_bow",
      "idle_bow",
-     "hurt_bow",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun"
+     "hurt_bow"
     ],
     "sheath_pistolet": [
      "walk",
