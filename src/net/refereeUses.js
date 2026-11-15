@@ -83,3 +83,28 @@ export function drawSwingCredits(bank, now, want, floorS = SWING_FLOOR_S, cap = 
  * @param {{ n: number, at: number }} bank @param {number} now
  */
 export const takeSwingCredit = (bank, now, floorS = SWING_FLOOR_S) => drawSwingCredits(bank, now, 1, floorS) === 1;
+
+/**
+ * The skills a referee credits beside a swing's, as src/systems/skills.js SKILLS numbers them (pinned by test): a
+ * damaging cast's Destruction and a heal's Restoration, as a damage or a heal effect's school counts (hostMagic.js
+ * tallyCastSkills); a relay foe's blow in reach of a player, Dodging; a melee blow on a foe facing away, Backstabbing.
+ */
+export const REFEREE_SKILLS = Object.freeze({ Backstabbing: 19, Dodging: 20, Destruction: 22, Restoration: 23 });
+/** The quickest one cast follows another, as the game server paces a seat's casts (game-server/src/spells.js
+ *  CAST_FLOOR_S, pinned by test), and the casts a striker banks. */
+export const CAST_CREDIT_FLOOR_S = 0.35;
+export const CAST_CREDIT_BANK = 2;
+
+/**
+ * Whether a foe facing `yaw` (radians, `atan2(dx, dz)` toward where it looks) at (`fx`, `fz`) has its back to a
+ * striker at (`sx`, `sz`): the page's eight-way rule (characters/enemy/enemyMotor.js isBackFacing, pinned by test).
+ * @param {number} yaw @param {number} fx @param {number} fz @param {number} sx @param {number} sz
+ */
+export function backTurned(yaw, fx, fz, sx, sz) {
+  const a = Math.atan2(sx - fx, sz - fz) - yaw;
+  const r = Math.abs((((a * 180) / Math.PI + 540) % 360) - 180) / 45;
+  const base = Math.floor(r);
+  const frac = r - base;
+  const o = frac > 0.5 ? base + 1 : frac < 0.5 ? base : base % 2 === 0 ? base : base + 1;
+  return (o > 4 ? 8 - o : o) % 5 > 2;
+}

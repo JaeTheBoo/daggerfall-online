@@ -143,9 +143,9 @@ caught or with no answer.
 
 **What the server does not see yet.** Under `skills:server` a use only the page sees still counts nothing. Those are
 a cargo's trade (Mercantile), and a page's own foe, the city watch: its blows, dodges and talk. The hour of a
-collapse from exhaustion trains no Medical. In a room the relay runs (a duel, a siege, the arena, a gate, a raid's
-boss) the referees credit a weapon's blow and its Critical Strike, and no cast, dodge or backstab. So is every use
-outside a room the game server runs, where no `deed` frame goes. `skills:measure` logs where the page's count and the
+collapse from exhaustion trains no Medical. In a duel, the Wild Zone and the arena the referees credit a weapon's
+blow and its Critical Strike alone. A gate's and a breach's blows on a player are judged on the player's machine and
+earn no Dodging. So is every use outside a room the game server runs, where no `deed` frame goes. `skills:measure` logs where the page's count and the
 server's part, and keeps the page's.
 
 **Renown.** Under `skills:server` the home also tells the vault, under the checkout it holds, each kill the game
@@ -741,7 +741,7 @@ uses its referees counted, and the pupil state it verified.
 | --- | --- | --- |
 | `loot { gold }` or `loot { item }` | at once | each take the room grants (`lootEventOf`) |
 | `use { u, w, n, m, sw }` | at most once a second for a seat, and when it leaves | the skill uses below: `u` the count for each skill, `w` the value and mastery it was weighed at, `n` the seat's nonce, `m` the time it went, and `sw` the swings that counted |
-| `use { u, r, m, c }` | from the relay, `REFEREE_SEND_MS` after a believed blow | the blows the relay's referees believed, marked `r` 1: `c` each blow's weapon skill and its target's level (The relay's referees) |
+| `use { u, r, m, c, x }` | from the relay, `REFEREE_SEND_MS` after a believed blow | the blows the relay's referees believed, marked `r` 1: `c` each blow's weapon skill and its target's level, `x` each cast's, dodge's and backstab's skill and level (The relay's referees) |
 | `join { n }` | once, when the seat stands on its record | the seat of nonce `n` plays the character |
 | `leave { n }` | when a seat that joined leaves, after its last uses | that seat plays it no more |
 | `pupil { pl, ml }` | from the relay, when it answers the game server's ask for the seat with a state the home did not take last | the seat's owed level and its mentor's, 0 for none (Mentor mode) |
@@ -859,7 +859,16 @@ in a duel, a siege, the Wild Zone, the arena and the dragon's fight (`server/src
 credit from one bucket a striker across all its targets, refilled at a pair's floor when its look holds a weapon in
 each hand or none. A room gathers the credits by character, each with its target's level, and hands them to each home
 once a `REFEREE_SEND_MS`, marked `r` 1. The home weighs each credit as the page's `skillUseGain` does: whole below
-100, and past 100 by its target's level against the copy's value and mastery. A spell earns none.
+100, and past 100 by its target's level against the copy's value and mastery.
+
+**Casts, dodges and backstabs at the relay.** In the rooms no game server seats, a siege's, a gate's and a breach's,
+the referees credit more, sent beside the swings as `x` (`REFEREE_SKILLS`). A believed damaging cast earns
+Destruction and a believed heal Restoration, as a damage or a heal effect's school counts on the page. They come
+through one bucket a striker at the game server's cast pace (`creditCast`). A siege's own fighter whose blow lands on
+a player earns that player Dodging (`creditDodge`). A melee blow on the Warden's back earns Backstabbing by the page's
+eight-way rule (`backTurned`). A blow on the Warden or on a breach's bodies counts the lead hand's weapon, as the
+dragon's does (`creditBossBlow`). A duel, the Wild Zone and the arena credit no cast; the dragon's cell is the game
+server's, which counts a cast there itself.
 
 **A referee's miss.** A swing that connected and missed earns as a hit does: the page sends it as a blow of 0, which
 the referee judges on the same rate, reach and bucket. A swing that met no one earns nothing, as on the page. In the
