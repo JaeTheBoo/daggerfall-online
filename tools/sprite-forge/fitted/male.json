@@ -3,7 +3,6 @@
   "c7d3834230ce": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "axe",
@@ -352,7 +351,6 @@
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
-   "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
@@ -400,13 +398,15 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cb53813e096b": []
+  "cb53813e096b": [
+   "anticlere_surcoat_plated",
+   "slung_shield_tower_orcish"
+  ]
  },
  "attack_staff": {
   "13b184045a97": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -708,14 +708,17 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8475f7f25435": []
+  "8475f7f25435": [
+   "anticlere_surcoat_plated"
+  ]
  },
  "attack_sword": {
-  "e61effc2884e": [],
+  "e61effc2884e": [
+   "anticlere_surcoat_plated"
+  ],
   "fbd776ce262a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -1128,7 +1131,6 @@
   "7947dca87ddc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -1507,14 +1509,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a5001c3ffbd0": []
+  "a5001c3ffbd0": [
+   "anticlere_surcoat_plated"
+  ]
  },
  "bow": {
-  "4b0e95192224": [],
+  "4b0e95192224": [
+   "anticlere_surcoat_plated",
+   "slung_shield_tower_orcish"
+  ],
   "5ed550f99b77": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -1858,7 +1864,6 @@
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
-   "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
@@ -1898,11 +1903,12 @@
   ]
  },
  "braceready": {
-  "45b69af8335c": [],
+  "45b69af8335c": [
+   "anticlere_surcoat_plated"
+  ],
   "f58e4a2583ed": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -2225,11 +2231,14 @@
   ]
  },
  "bracerun": {
-  "57a236e1cfc3": [],
+  "57a236e1cfc3": [
+   "anticlere_surcoat_plated",
+   "sheath_crossbow_iron_tower",
+   "slung_shield_tower_orcish"
+  ],
   "cdc212493a0a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -2525,7 +2534,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -2634,7 +2642,6 @@
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
-   "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
@@ -2674,11 +2681,12 @@
   ]
  },
  "braceshot": {
-  "09ac727a4bf1": [],
+  "09ac727a4bf1": [
+   "anticlere_surcoat_plated"
+  ],
   "ef9403cf45c8": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -3004,7 +3012,6 @@
   "5e73b3fcfe52": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -3325,14 +3332,17 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "885aa121e547": []
+  "885aa121e547": [
+   "anticlere_surcoat_plated"
+  ]
  },
  "breathe": {
-  "4ca54fa9870f": [],
+  "4ca54fa9870f": [
+   "anticlere_surcoat_plated"
+  ],
   "b3e62325d2dc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "axe",
@@ -3743,7 +3753,6 @@
   "0bc7e0b99b6d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -4061,7 +4070,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8489418765b8": []
+  "8489418765b8": [
+   "anticlere_surcoat_plated"
+  ]
  },
  "carry": {
   "147ad2406b1c": [
@@ -4105,11 +4116,14 @@
   "4466782b9d0a": []
  },
  "cast": {
-  "29446f8315d4": [],
+  "29446f8315d4": [
+   "anticlere_surcoat_plated",
+   "sheath_crossbow_iron_tower",
+   "slung_shield_tower_orcish"
+  ],
   "3a14bdcde2af": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -4400,7 +4414,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -4509,7 +4522,6 @@
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
-   "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
@@ -4596,7 +4608,6 @@
   "58ff42c82443": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "axe",
@@ -5002,13 +5013,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c12ecafe74cc": []
+  "c12ecafe74cc": [
+   "anticlere_surcoat_plated"
+  ]
  },
  "climb": {
   "062f152f4ddc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -5299,7 +5311,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -5408,7 +5419,6 @@
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
-   "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
@@ -5446,7 +5456,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d11249bc916c": []
+  "d11249bc916c": [
+   "anticlere_surcoat_plated",
+   "sheath_crossbow_iron_tower",
+   "slung_shield_tower_orcish"
+  ]
  },
  "crouch": {
   "d81d788f0c27": []
@@ -5455,7 +5469,6 @@
   "3bc6cf8d38e3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "axe",
@@ -5819,7 +5832,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -5928,7 +5940,6 @@
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
-   "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
@@ -5962,7 +5973,6 @@
    "sword_elven_l",
    "sword_iron",
    "sword_iron_l",
-   "sword_l",
    "sword_mithril",
    "sword_mithril_l",
    "sword_orcish",
@@ -6012,14 +6022,23 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "5088905a12a6": []
+  "5088905a12a6": [
+   "anticlere_surcoat_plated",
+   "sheath_crossbow_iron_tower",
+   "slung_shield_tower_orcish",
+   "sword_l"
+  ]
  },
  "crouch_walk": {
-  "904ebb38b668": [],
+  "904ebb38b668": [
+   "anticlere_surcoat_plated",
+   "sheath_crossbow_iron_tower",
+   "slung_shield_tower_orcish",
+   "sword_l"
+  ],
   "dc5e78406fe3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "axe",
@@ -6383,7 +6402,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -6492,7 +6510,6 @@
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
-   "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
@@ -6526,7 +6543,6 @@
    "sword_elven_l",
    "sword_iron",
    "sword_iron_l",
-   "sword_l",
    "sword_mithril",
    "sword_mithril_l",
    "sword_orcish",
@@ -6621,7 +6637,6 @@
   "c62497600e33": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "axe",
@@ -6994,7 +7009,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -7147,7 +7161,6 @@
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
-   "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
@@ -7220,7 +7233,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cf86871f0b4a": []
+  "cf86871f0b4a": [
+   "anticlere_surcoat_plated",
+   "sheath_crossbow_iron_tower",
+   "slung_shield_tower_orcish"
+  ]
  },
  "drink": {
   "27a81c1d1043": [
@@ -7264,11 +7281,14 @@
   "43badc39eaa8": []
  },
  "fallen": {
-  "9ef7a7f312f0": [],
+  "9ef7a7f312f0": [
+   "anticlere_surcoat_plated",
+   "sheath_crossbow_iron_tower",
+   "slung_shield_tower_orcish"
+  ],
   "a805fe4435e4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "axe",
@@ -7641,7 +7661,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -7794,7 +7813,6 @@
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
-   "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
@@ -7912,7 +7930,6 @@
   "0b254215e0f8": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -8292,14 +8309,17 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "af84c8638649": []
+  "af84c8638649": [
+   "anticlere_surcoat_plated"
+  ]
  },
  "gunready": {
-  "21f1433630e6": [],
+  "21f1433630e6": [
+   "anticlere_surcoat_plated"
+  ],
   "515a39e48d95": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -8594,11 +8614,12 @@
   ]
  },
  "gunreload": {
-  "20c6b6b4d6f8": [],
+  "20c6b6b4d6f8": [
+   "anticlere_surcoat_plated"
+  ],
   "6c15aa280ea9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -8896,7 +8917,6 @@
   "a6e75af7622a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -9175,7 +9195,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -9271,7 +9290,6 @@
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
-   "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
@@ -9311,13 +9329,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f60ba0107871": []
+  "f60ba0107871": [
+   "anticlere_surcoat_plated",
+   "sheath_crossbow_iron_tower",
+   "slung_shield_tower_orcish"
+  ]
  },
  "gunshot": {
   "220a6c226574": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -9610,13 +9631,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "72d1b26b5cd3": []
+  "72d1b26b5cd3": [
+   "anticlere_surcoat_plated"
+  ]
  },
  "gunwalk": {
   "52383aa33faf": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -9909,14 +9931,19 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "582e054ad6dc": []
+  "582e054ad6dc": [
+   "anticlere_surcoat_plated"
+  ]
  },
  "hang": {
-  "0a596047685f": [],
+  "0a596047685f": [
+   "anticlere_surcoat_plated",
+   "sheath_crossbow_iron_tower",
+   "slung_shield_tower_orcish"
+  ],
   "e9e9b4cd5faa": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -10207,7 +10234,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -10316,7 +10342,6 @@
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
-   "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
@@ -10397,11 +10422,14 @@
   "a01e5dba24d1": []
  },
  "horsegallop": {
-  "312691a9d61e": [],
+  "312691a9d61e": [
+   "anticlere_surcoat_plated",
+   "sheath_crossbow_iron_tower",
+   "slung_shield_tower_orcish"
+  ],
   "634ab4339d1b": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -10685,7 +10713,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -10794,7 +10821,6 @@
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
-   "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
@@ -10837,7 +10863,6 @@
   "069e2e2be066": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -11121,7 +11146,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -11230,7 +11254,6 @@
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
-   "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
@@ -11268,13 +11291,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "203178d76e23": []
+  "203178d76e23": [
+   "anticlere_surcoat_plated",
+   "sheath_crossbow_iron_tower",
+   "slung_shield_tower_orcish"
+  ]
  },
  "horsewalk": {
   "09c2fffc0d1f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -11558,7 +11584,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -11667,7 +11692,6 @@
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
-   "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
@@ -11705,14 +11729,21 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ab1365579849": []
+  "ab1365579849": [
+   "anticlere_surcoat_plated",
+   "sheath_crossbow_iron_tower",
+   "slung_shield_tower_orcish"
+  ]
  },
  "hurt": {
-  "980b5b2ee452": [],
+  "980b5b2ee452": [
+   "anticlere_surcoat_plated",
+   "sheath_crossbow_iron_tower",
+   "slung_shield_tower_orcish"
+  ],
   "9af2daff6bd5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "axe",
@@ -12059,7 +12090,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -12168,7 +12198,6 @@
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
-   "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
@@ -12233,11 +12262,13 @@
   ]
  },
  "hurt_bow": {
-  "2b3ab81cf6d4": [],
+  "2b3ab81cf6d4": [
+   "anticlere_surcoat_plated",
+   "slung_shield_tower_orcish"
+  ],
   "a29acd541ab9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -12592,7 +12623,6 @@
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
-   "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
@@ -12633,11 +12663,12 @@
   ]
  },
  "hurt_staff": {
-  "537db983e46c": [],
+  "537db983e46c": [
+   "anticlere_surcoat_plated"
+  ],
   "61c35fddce1a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -12941,11 +12972,14 @@
   ]
  },
  "idle": {
-  "87e1f6bba91c": [],
+  "87e1f6bba91c": [
+   "anticlere_surcoat_plated",
+   "sheath_crossbow_iron_tower",
+   "slung_shield_tower_orcish"
+  ],
   "e81f46247c88": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "axe",
@@ -13290,7 +13324,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -13399,7 +13432,6 @@
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
-   "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
@@ -13464,7 +13496,6 @@
   "4459a1a4b1b9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -13819,7 +13850,6 @@
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
-   "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
@@ -13858,13 +13888,15 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ce2e2d8384a1": []
+  "ce2e2d8384a1": [
+   "anticlere_surcoat_plated",
+   "slung_shield_tower_orcish"
+  ]
  },
  "idle_staff": {
   "06312ab90066": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -14166,7 +14198,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8579bc792d24": []
+  "8579bc792d24": [
+   "anticlere_surcoat_plated"
+  ]
  },
  "juggle": {
   "277f1971f6cc": [
@@ -14213,7 +14247,6 @@
   "9f690b1c6519": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "axe",
@@ -14577,7 +14610,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -14686,7 +14718,6 @@
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
-   "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
@@ -14720,7 +14751,6 @@
    "sword_elven_l",
    "sword_iron",
    "sword_iron_l",
-   "sword_l",
    "sword_mithril",
    "sword_mithril_l",
    "sword_orcish",
@@ -14770,7 +14800,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d5223caf139a": []
+  "d5223caf139a": [
+   "anticlere_surcoat_plated",
+   "sheath_crossbow_iron_tower",
+   "slung_shield_tower_orcish",
+   "sword_l"
+  ]
  },
  "kneel": {
   "1ca64fe531f0": [
@@ -14860,7 +14895,6 @@
   "087e42b7556c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -15151,7 +15185,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -15260,7 +15293,6 @@
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
-   "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
@@ -15298,13 +15330,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "69c8e4d03a68": []
+  "69c8e4d03a68": [
+   "anticlere_surcoat_plated",
+   "sheath_crossbow_iron_tower",
+   "slung_shield_tower_orcish"
+  ]
  },
  "march": {
   "304b3cc1907f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -15684,14 +15719,17 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a6cc1b050d80": []
+  "a6cc1b050d80": [
+   "anticlere_surcoat_plated"
+  ]
  },
  "parry": {
-  "2de141161334": [],
+  "2de141161334": [
+   "anticlere_surcoat_plated"
+  ],
   "ced8e4b3d297": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "axe",
@@ -16099,11 +16137,12 @@
   ]
  },
  "parry_bow": {
-  "b3c4e9347098": [],
+  "b3c4e9347098": [
+   "anticlere_surcoat_plated"
+  ],
   "e4f9708fad49": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -16423,11 +16462,13 @@
   ]
  },
  "pistolready": {
-  "1d545656b352": [],
+  "1d545656b352": [
+   "anticlere_surcoat_plated",
+   "slung_shield_tower_orcish"
+  ],
   "d7c339c87dec": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -16758,7 +16799,6 @@
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
-   "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
@@ -16798,11 +16838,13 @@
   ]
  },
  "pistolreload": {
-  "6d0472c32d03": [],
+  "6d0472c32d03": [
+   "anticlere_surcoat_plated",
+   "slung_shield_tower_orcish"
+  ],
   "a15e4f0a9d69": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -17133,7 +17175,6 @@
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
-   "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
@@ -17176,7 +17217,6 @@
   "02a96a42c8e5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -17470,7 +17510,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -17579,7 +17618,6 @@
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
-   "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
@@ -17617,13 +17655,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c20c7171abef": []
+  "c20c7171abef": [
+   "anticlere_surcoat_plated",
+   "sheath_crossbow_iron_tower",
+   "slung_shield_tower_orcish"
+  ]
  },
  "pistolshot": {
   "5992f291949f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -17954,7 +17995,6 @@
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
-   "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
@@ -17992,14 +18032,19 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "76f53b9b1836": []
+  "76f53b9b1836": [
+   "anticlere_surcoat_plated",
+   "slung_shield_tower_orcish"
+  ]
  },
  "pistolwalk": {
-  "35fb4c6f8696": [],
+  "35fb4c6f8696": [
+   "anticlere_surcoat_plated",
+   "slung_shield_tower_orcish"
+  ],
   "6f6e6797252a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -18330,7 +18375,6 @@
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
-   "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
@@ -18370,11 +18414,12 @@
   ]
  },
  "play_flute": {
-  "038105065a7c": [],
+  "038105065a7c": [
+   "anticlere_surcoat_plated"
+  ],
   "2ff3d22635b2": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -18671,7 +18716,6 @@
   "94256228bb88": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -18963,13 +19007,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "be984b07b23c": []
+  "be984b07b23c": [
+   "anticlere_surcoat_plated"
+  ]
  },
  "play_recorder": {
   "40ec395fa8d6": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -19261,13 +19306,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ef27fd77abbb": []
+  "ef27fd77abbb": [
+   "anticlere_surcoat_plated"
+  ]
  },
  "play_tambourine": {
   "7f628b59edc2": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -19559,7 +19605,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d6e9bcf6edb6": []
+  "d6e9bcf6edb6": [
+   "anticlere_surcoat_plated"
+  ]
  },
  "pray": {
   "69b0d2b953e7": [
@@ -19605,7 +19653,6 @@
   "4bbb666f31da": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "axe",
@@ -19969,7 +20016,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -20122,7 +20168,6 @@
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
-   "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
@@ -20156,7 +20201,6 @@
    "sword_elven_l",
    "sword_iron",
    "sword_iron_l",
-   "sword_l",
    "sword_mithril",
    "sword_mithril_l",
    "sword_orcish",
@@ -20206,17 +20250,25 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "4bc9bdd78e84": []
+  "4bc9bdd78e84": [
+   "anticlere_surcoat_plated",
+   "sheath_crossbow_iron_tower",
+   "slung_shield_tower_orcish",
+   "sword_l"
+  ]
  },
  "serve": {
   "e19ebd52c8f1": []
  },
  "shimmy": {
-  "7b84cc294ea3": [],
+  "7b84cc294ea3": [
+   "anticlere_surcoat_plated",
+   "sheath_crossbow_iron_tower",
+   "slung_shield_tower_orcish"
+  ],
   "fe96252c9358": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -20507,7 +20559,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -20616,7 +20667,6 @@
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
-   "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
@@ -20662,11 +20712,12 @@
   "35d72cf3ec45": []
  },
  "slash": {
-  "0cbd10c22e0a": [],
+  "0cbd10c22e0a": [
+   "anticlere_surcoat_plated"
+  ],
   "4486ad844a02": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -21093,7 +21144,6 @@
   "b4ae8d3437d1": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "axe",
@@ -21439,7 +21489,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -21548,7 +21597,6 @@
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
-   "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
@@ -21622,7 +21670,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c318dd7d1e8c": []
+  "c318dd7d1e8c": [
+   "anticlere_surcoat_plated",
+   "sheath_crossbow_iron_tower",
+   "slung_shield_tower_orcish"
+  ]
  },
  "sweep": {
   "475507c2b3ca": [
@@ -21666,11 +21718,12 @@
   "f6c1057c71b3": []
  },
  "swing2h": {
-  "89df409f8c6f": [],
+  "89df409f8c6f": [
+   "anticlere_surcoat_plated"
+  ],
   "b5b68534b7ec": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "axe",
@@ -22078,11 +22131,12 @@
   ]
  },
  "thrust": {
-  "88277e6e9dec": [],
+  "88277e6e9dec": [
+   "anticlere_surcoat_plated"
+  ],
   "f78fd1d6d011": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "axe",
@@ -22496,11 +22550,13 @@
   ]
  },
  "twinguard": {
-  "6af05c73da28": [],
+  "6af05c73da28": [
+   "anticlere_surcoat_plated",
+   "sword_l"
+  ],
   "fe591c07ea2a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -22853,7 +22909,6 @@
    "sword_elven_l",
    "sword_iron",
    "sword_iron_l",
-   "sword_l",
    "sword_mithril",
    "sword_mithril_l",
    "sword_orcish",
@@ -22894,11 +22949,13 @@
   ]
  },
  "twinmarch": {
-  "45ef831691d3": [],
+  "45ef831691d3": [
+   "anticlere_surcoat_plated",
+   "sword_l"
+  ],
   "cc2846b302b9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -23251,7 +23308,6 @@
    "sword_elven_l",
    "sword_iron",
    "sword_iron_l",
-   "sword_l",
    "sword_mithril",
    "sword_mithril_l",
    "sword_orcish",
@@ -23292,11 +23348,13 @@
   ]
  },
  "twinslash": {
-  "2b811a952727": [],
+  "2b811a952727": [
+   "anticlere_surcoat_plated",
+   "sword_l"
+  ],
   "7e0401a6f902": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -23649,7 +23707,6 @@
    "sword_elven_l",
    "sword_iron",
    "sword_iron_l",
-   "sword_l",
    "sword_mithril",
    "sword_mithril_l",
    "sword_orcish",
@@ -23690,11 +23747,14 @@
   ]
  },
  "vault": {
-  "29441398ea80": [],
+  "29441398ea80": [
+   "anticlere_surcoat_plated",
+   "sheath_crossbow_iron_tower",
+   "slung_shield_tower_orcish"
+  ],
   "57237f5e90d4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -23985,7 +24045,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -24094,7 +24153,6 @@
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
-   "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
@@ -24134,11 +24192,14 @@
   ]
  },
  "walk": {
-  "609d37c2adb9": [],
+  "609d37c2adb9": [
+   "anticlere_surcoat_plated",
+   "sheath_crossbow_iron_tower",
+   "slung_shield_tower_orcish"
+  ],
   "d773c7222f5d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "axe",
@@ -24483,7 +24544,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -24592,7 +24652,6 @@
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
-   "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
@@ -24654,11 +24713,13 @@
   ]
  },
  "walk_bow": {
-  "a3f4fbd6d31d": [],
+  "a3f4fbd6d31d": [
+   "anticlere_surcoat_plated",
+   "slung_shield_tower_orcish"
+  ],
   "ff0ce5f749a3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -25013,7 +25074,6 @@
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
-   "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
@@ -25054,11 +25114,12 @@
   ]
  },
  "walk_staff": {
-  "3fd93f1d2e62": [],
+  "3fd93f1d2e62": [
+   "anticlere_surcoat_plated"
+  ],
   "63302d6fd213": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -25362,11 +25423,12 @@
   ]
  },
  "warcry": {
-  "0ab63d1e110b": [],
+  "0ab63d1e110b": [
+   "anticlere_surcoat_plated"
+  ],
   "39c1917ff8dc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "axe",
@@ -25777,7 +25839,6 @@
   "44733f87586c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -26095,14 +26156,19 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b763902ca1ec": []
+  "b763902ca1ec": [
+   "anticlere_surcoat_plated"
+  ]
  },
  "xbowrun": {
-  "6a030c12be43": [],
+  "6a030c12be43": [
+   "anticlere_surcoat_plated",
+   "sheath_crossbow_iron_tower",
+   "slung_shield_tower_orcish"
+  ],
   "6b9e8aff8e6a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
    "belt",
@@ -26387,7 +26453,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -26483,7 +26548,6 @@
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
-   "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
