@@ -443,6 +443,7 @@ import { GS_EV_PATH } from '../../src/net/gsEvLaw.js';
 import { eventKillsInternal, EVENT_KILLS_INTERNAL } from './eventKills.js';   // a world event's kills, told by the game server
 import { eventKillsMode } from './eventKillsMode.js';
 import { raidKillsCompared } from './raidKills.js';
+import { raidKeptFold } from './raidKills.js';   // a raid's kills the game server told before its ledger was made
 import { CHAR_HOME_PREFIX, GS_REC_PATH } from '../../src/net/realm/charHome.js';
 export { Character, VaultLine } from './characterHome.js';
 
@@ -10738,6 +10739,7 @@ export class Room {
       if (!(await this._raidMakeRoom(now, acct))) return;   // AUDIT RAID R3: no place for it now
       led = newRaidLedger(m, now, acct);
       this._raidKeep(id, led);
+      await raidKeptFold(this, led, now);   // the kills told before it was made are its own
     }
     const struckBefore = led.a[acct]?.s === 1;
     // where the game server's kills are credited, a word says who is here and no death (server/src/raidKills.js)

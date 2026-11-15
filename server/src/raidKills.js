@@ -7,6 +7,53 @@
 import { raidLedgerId, foldRaidKill, raidCleansed, raidLedgerState, raidPartyKind, raidDeathCounts } from '../../src/net/raid/raidLaw.js';
 import { eventKillFresh, eventTally, eventDisagreement } from '../../src/net/eventKillLaw.js';
 import { RAID_LEDGER_PREFIX, worldRoom } from './relay.js';
+import { eventKillsMode } from './eventKillsMode.js';
+
+/** Where a cell keeps the kills of a raid no ledger here has been made for yet, by the raid's key. */
+const KEPT_PREFIX = 'raidkills:';
+/** The most kills kept for one raid, and how long each waits for its ledger: a raid's first word comes within a
+ *  moment of its first raider, and a raid lasts less than this. */
+export const RAID_KILLS_KEPT_MAX = 256;
+export const RAID_KILLS_KEPT_MS = 2 * 3_600_000;
+
+/** Whether this cell keeps any ledger of raid `key` in cell `cell`, live or over. @param {any} room @param {string} key @param {string} cell */
+async function ledgerMade(room, key, cell) {
+  for (const [, v] of await room.state.storage.list({ prefix: RAID_LEDGER_PREFIX })) if (v?.key === key && worldRoom(v.px, v.py) === cell) return true;
+  return false;
+}
+
+/**
+ * The kills of raid `key` told before any player's word made its ledger here: kept, each with its batch's producer,
+ * until the ledger is made (raidKeptFold). Answers how many were kept.
+ * @param {any} room @param {string} key @param {string} producer @param {any[]} kills @param {number} now
+ */
+async function keepKills(room, key, producer, kills, now) {
+  const at = `${KEPT_PREFIX}${key}`;
+  const kept = ((await room.state.storage.get(at)) ?? []).filter((/** @type {any} */ e) => now - e.at < RAID_KILLS_KEPT_MS);
+  for (const kill of kills) if (!kept.some((/** @type {any} */ e) => e.p === producer && e.kill.ci === kill.ci && e.kill.s === kill.s)) kept.push({ p: producer, at: now, kill });
+  await room.state.storage.put(at, kept.slice(-RAID_KILLS_KEPT_MAX));
+  return kills.length;
+}
+
+/**
+ * A raid's ledger just made by a word from its town (index.js): the kills told before it are folded into it by the
+ * setting, as raidKills folds them, and forgotten. Answers how many were credited.
+ * @param {any} room the cell's Room @param {any} led @param {number} now
+ */
+export async function raidKeptFold(room, led, now) {
+  const at = `${KEPT_PREFIX}${led.key}`;
+  const kept = await room.state.storage.get(at);
+  if (!Array.isArray(kept) || !kept.length) return 0;
+  await room.state.storage.delete(at);
+  const mode = await eventKillsMode(room.env, now);
+  let credited = 0;
+  for (const { p, at: told, kill } of kept) {
+    if (now - told >= RAID_KILLS_KEPT_MS || mode === 'page' || !eventKillFresh(led, p, kill)) continue;
+    if (mode === 'server') credited += foldRaidKill(led, kill).credited;
+    else if (eventTally(led).n < led.tg && raidPartyKind(led.ty, kill.t)) logDeath(led);
+  }
+  return credited;
+}
 
 /** The live ledgers this cell keeps for raid `key` in cell `cell`: the instance's copy of each, kept from here.
  *  @param {any} room @param {string} key @param {string} cell @param {number} now */
@@ -45,6 +92,11 @@ function logDeath(led) {
 export async function raidKills(room, cell, producer, kills, mode, now) {
   let taken = 0;
   for (const key of new Set(kills.map((k) => k.e))) {
+    // a raid no word from its town has made a ledger for yet: its kills wait here for it, never dropped
+    if (!(await ledgerMade(room, key, cell))) {
+      taken += await keepKills(room, key, producer, kills.filter((k) => k.e === key), now);
+      continue;
+    }
     for (const led of await ledgersOf(room, key, cell, now)) {
       // a cleanse being minted is said in a moment: the raid needs no more deaths
       if (room._raidCleaning.has(raidLedgerId(led))) continue;
