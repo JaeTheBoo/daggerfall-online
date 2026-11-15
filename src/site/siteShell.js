@@ -34,7 +34,14 @@ function foldMenu(doc) {
 export function nameAccount(doc, storage) {
   const link = doc.querySelector('.bar-account');
   const name = readSession(storage)?.name;
-  if (!link || typeof name !== 'string' || !name) return false;
+  if (!link) return false;
+  // the bar's own word is kept, to put back when the device signs out
+  if (!link.hasAttribute('data-word')) link.setAttribute('data-word', link.textContent ?? '');
+  if (typeof name !== 'string' || !name) {
+    link.textContent = link.getAttribute('data-word') ?? '';
+    link.removeAttribute('data-signed-in');
+    return false;
+  }
   link.textContent = name;
   link.setAttribute('data-signed-in', '');
   return true;

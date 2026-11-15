@@ -1,7 +1,7 @@
 // @ts-check
 // The Account page's entry: one page with six views (sign in, create, get back in, the codes, a ban and its appeal,
 // the desk), chosen by whether this device is signed in and by the address's hash.
-import { startSite } from '../siteShell.js';
+import { startSite, nameAccount } from '../siteShell.js';
 import { accountWords } from '../words/accountPageWords.js';
 import { serviceBase } from '../siteApi.js';
 import { readSession } from '../account/siteSession.js';
@@ -66,7 +66,7 @@ export function showView(doc, view) {
 }
 
 /** A form's fields by name. @param {any} form */
-const fields = (form) => Object.fromEntries(form.querySelectorAll('[name]').map((/** @type {any} */ input) => [input.getAttribute('name'), input.type === 'checkbox' ? !!input.checked : String(input.value ?? '')]));
+const fields = (form) => Object.fromEntries([...form.querySelectorAll('[name]')].map((/** @type {any} */ input) => [input.getAttribute('name'), input.type === 'checkbox' ? !!input.checked : String(input.value ?? '')]));
 
 /**
  * Wire the page. `via` is how the service is asked; `go` moves the address's hash; `saveFile` hands the player a
@@ -248,6 +248,7 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
   };
 
   const refresh = () => {
+    nameAccount(doc, storage);
     // a banned account stays on its own view until it goes back to the door, and its password is then forgotten
     if (banned && !readSession(storage) && hash() !== '#sign-in') return showView(doc, 'banned');
     banned = null;

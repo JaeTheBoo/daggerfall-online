@@ -183,3 +183,13 @@ test('SITE every word a page defines is read by some page, and every page reads 
     }
   }
 });
+
+test('SITE a browser\'s list of elements is not an array: no page script maps or filters one without spreading it', () => {
+  // a browser answers querySelectorAll with a NodeList and children with an HTMLCollection; neither has map or filter
+  const scripts = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', 'src/site', 'staff/app', 'account/push-sw.js'], { cwd: ROOT, encoding: 'utf8' }).split('\n').filter((file) => file.endsWith('.js'));
+  assert.ok(scripts.length > 40, `${scripts.length} scripts read`);
+  for (const file of scripts) {
+    const found = read(file).match(/(querySelectorAll\([^)]*\)|\.children|\.childNodes)\.(map|filter|some|find|every|reduce|slice|at|flatMap)\(/g);
+    assert.equal(found, null, `${file}: ${found?.[0]} - spread it first`);
+  }
+});
