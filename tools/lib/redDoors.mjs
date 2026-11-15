@@ -626,6 +626,8 @@ export const DOOR_HONEST = [
       const took = await x.quest({ k: 'take', s: QUEST, n: questBookHeld(x.H.home.held)?.n ?? 0, f: 0, rp: 1000 });
       if (!took?.ok) return honestRow(false, `the take was refused: ${took?.why}`, { gains: x.gains() });
       const gold = took.gold?._gold_ ?? 0;
+      // the quest's own step: the giant its script names is slain, and the game server tells the kill
+      await x.H.home._events('e'.repeat(16), [{ s: 1, ci: x.H.a.character, k: 'kill', t: 16, l: 9 }]);
       await x.gain([{ k: 'quest', key: questKeyOf(QUEST, 0, '_gold_'), c: gold }]);
       const a = await x.pack({ as: [{ i: x.nextId(), k: 'quest', it: took.items._magic_ }] });
       const end = await x.quest({ k: 'end', s: QUEST });

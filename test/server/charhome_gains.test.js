@@ -98,7 +98,7 @@ async function stood(claims, save = {}) {
 test('home gains: with the setting unset the home answers `off` and writes nothing', async () => {
   const { ws, gain, state, home } = await stood(null);
   const before = state.writes.put;
-  await gain(1, [{ i: id(1), k: 'misc', c: 10 }]);
+  await gain(1, [{ i: id(1), k: 'pick', c: 10 }]);
   assert.deepEqual(ws.last('gained'), { t: 'gained', q: 1, ok: false, why: 'off' });
   assert.equal(state.writes.put, before);
   assert.equal(home.held.owned.pc, 0);
@@ -108,7 +108,7 @@ test('home gains: a gain is one numbered change and one write, and the save is n
   const { ws, gain, state, home, tn } = await stood('on');
   const text = home.held.save;
   const before = { put: state.writes.put, delete: state.writes.delete, keys: state.writes.keys.length };
-  await gain(1, [{ i: id(1), k: 'misc', c: 30 }]);
+  await gain(1, [{ i: id(1), k: 'pick', c: 30 }]);
   assert.deepEqual(ws.last('gained'), { t: 'gained', q: 1, ok: true, rs: [{ i: id(1), c: 30 }], own: { n: tn + 1, c: 30 } }, 'the change rides the answer');
   assert.ok(ws.frames.findIndex((f) => f.t === 'gained') < ws.frames.findIndex((f) => f.t === 'own'), 'and is told after it');
   assert.deepEqual(ws.last('own'), { t: 'own', n: tn + 1, c: 30 }, 'the coin comes as the next change');
@@ -117,7 +117,7 @@ test('home gains: a gain is one numbered change and one write, and the save is n
   assert.equal(home.held.save, text, 'the save text stands');
   assert.equal(home.held.owned.pc, 30, 'the coin waits in the copy');
   // asked again by its id: answered, and no second change
-  await gain(2, [{ i: id(1), k: 'misc', c: 30 }]);
+  await gain(2, [{ i: id(1), k: 'pick', c: 30 }]);
   assert.deepEqual(ws.last('gained').rs, [{ i: id(1), c: 0, again: true, was: 30 }]);
   assert.equal(ws.last('gained').own, undefined);
   assert.equal(ws.all('own').length, 1);
@@ -126,39 +126,39 @@ test('home gains: a gain is one numbered change and one write, and the save is n
 
 test('home gains: a rule that speaks pays short and is counted, and the count is filed by account at the commit', async () => {
   const { a, ws, gain, home, flagRows, stored } = await stood('on');
-  await gain(1, [{ i: id(1), k: 'misc', c: 80 }, { i: id(2), k: 'forged', c: 999 }]);
-  assert.deepEqual(ws.last('gained').rs, [{ i: id(1), c: 50, why: 'cap' }, { i: id(2), c: 0, why: 'kind' }]);
-  assert.deepEqual(home.held.flags, { cap: 1, kind: 1 });
+  await gain(1, [{ i: id(1), k: 'pick', c: 999 }, { i: id(2), k: 'forged', c: 999 }, { i: id(4), k: 'misc', c: 30 }]);
+  assert.deepEqual(ws.last('gained').rs, [{ i: id(1), c: 150, why: 'cap' }, { i: id(2), c: 0, why: 'kind' }, { i: id(4), c: 0, why: 'cap' }], 'a source nobody named pays nothing');
+  assert.deepEqual(home.held.flags, { cap: 2, kind: 1 });
   assert.equal(flagRows().length, 0, 'nothing filed before a commit');
   skew += 200_000;
   await home.alarm();
   const rows = flagRows();
   assert.equal(rows.length, 1);
-  assert.deepEqual([rows[0].char_id, JSON.parse(rows[0].detail)], [a.character, { cap: 1, kind: 1 }]);
+  assert.deepEqual([rows[0].char_id, JSON.parse(rows[0].detail)], [a.character, { cap: 2, kind: 1 }]);
   assert.equal(typeof rows[0].player, 'string');
   assert.equal(home.held.flags, null, 'told once');
   const save = await stored();
-  assert.equal(save.goldPieces, 150, 'the vault holds the coin');
+  assert.equal(save.goldPieces, 250, 'the vault holds the coin');
   assert.equal(heldOf(save.held).cb.ri.length, 1, 'and the book, with the claim it paid');
   // a second commit files nothing more
-  await gain(2, [{ i: id(3), k: 'misc', c: 5 }]);
+  await gain(2, [{ i: id(3), k: 'pick', c: 5 }]);
   skew += 200_000;
   await home.alarm();
   assert.equal(flagRows().length, 1);
-  assert.equal((await stored()).goldPieces, 155);
+  assert.equal((await stored()).goldPieces, 255);
 });
 
 test('home gains: log pays the claim whole and counts what the rule would have said', async () => {
   const { ws, gain, home } = await stood('log');
-  await gain(1, [{ i: id(1), k: 'misc', c: 80 }]);
-  assert.deepEqual(ws.last('gained').rs, [{ i: id(1), c: 80, why: 'cap' }]);
-  assert.deepEqual(home.held.flags, { 'log-cap': 1 });
-  assert.equal(home.held.owned.pc, 80);
+  await gain(1, [{ i: id(1), k: 'pick', c: 999 }, { i: id(2), k: 'misc', c: 30 }]);
+  assert.deepEqual(ws.last('gained').rs, [{ i: id(1), c: 999, why: 'cap' }, { i: id(2), c: 30, why: 'cap' }]);
+  assert.deepEqual(home.held.flags, { 'log-cap': 2 });
+  assert.equal(home.held.owned.pc, 1029);
 });
 
 test('home gains: the book and the coin come back after a restart, and the page\'s next checkpoint holds the coin', async () => {
   const { a, env, ws, gain, state, home, tn, mint } = await stood('on');
-  await gain(1, [{ i: id(1), k: 'misc', c: 40 }]);
+  await gain(1, [{ i: id(1), k: 'pick', c: 40 }]);
   assert.equal(ws.last('own').n, tn + 1);
   // the relay stops: a new home over the same storage, and the page says hello again
   const again = fakeState(state.store);
@@ -170,7 +170,7 @@ test('home gains: the book and the coin come back after a restart, and the page\
   // a hello folds what waits, so the save the page is handed holds the coin
   assert.equal(JSON.parse(back.held.save).goldPieces, 140, 'the coin came back and is in the save');
   assert.equal(ws2.last('ready').tn, tn + 1);
-  await gain(2, [{ i: id(1), k: 'misc', c: 40 }], ws2, back);
+  await gain(2, [{ i: id(1), k: 'pick', c: 40 }], ws2, back);
   assert.deepEqual(ws2.last('gained').rs, [{ i: id(1), c: 0, again: true, was: 40 }], 'the book came back');
   assert.equal(ws2.last('ready').claims, 'on', 'the hello says the door is on');
   // the page, which never applied the change, sends its save: the home places the coin in it
@@ -198,8 +198,9 @@ test('home gains: the bots\' tries pass at a home with the door on or logging, a
     if (want === 'pass') tries.push(...(await purseTries({ h, name: 'bot', heard: ws.frames, answerTo })));
     const row = gainRowOf(tries);
     assert.deepEqual([row.pass, row.skipped], [true, want === 'skip'], `${claims}: ${row.seen}`);
-    if (want === 'pass') assert.equal(tries.length, 7);
-    if (want === 'pass') assert.ok(JSON.parse(home.held.save).goldPieces <= 100 + 5 + 60 + 7, 'the bot keeps no forged gold');
+    if (want === 'pass') assert.equal(tries.length, 8);
+    // what the gains paid is the most it keeps: the pick's cap under on, every number asked under log
+    if (want === 'pass') assert.ok(JSON.parse(home.held.save).goldPieces <= 100 + 5 + (claims === 'on' ? 150 : 99_999 + 7 + 5), 'the bot keeps no forged gold');
   }
 });
 
@@ -234,12 +235,12 @@ test('home gains: the hour holds every gain together, and a frame out of shape o
   const { ws, gain, home } = await stood('on');
   const clock = heldOf(home.held.heldClock);
   home.held.heldClock = { ...clock, cb: { g: [(hourCeiling(1) - 10) * 1000, clock.seconds] } };
-  await gain(1, [{ i: id(1), k: 'misc', c: 30 }]);
+  await gain(1, [{ i: id(1), k: 'pick', c: 30 }]);
   assert.deepEqual(ws.last('gained').rs, [{ i: id(1), c: 10, why: 'hour' }]);
-  await gain(2, [{ i: id(2), k: 'misc', c: 30 }]);
+  await gain(2, [{ i: id(2), k: 'pick', c: 30 }]);
   assert.deepEqual(ws.last('gained').rs, [{ i: id(2), c: 0, why: 'hour' }]);
-  await gain(3, [{ i: 'no id', k: 'misc', c: 30 }]);
+  await gain(3, [{ i: 'no id', k: 'pick', c: 30 }]);
   assert.deepEqual([ws.last('gained').ok, ws.last('gained').why], [false, 'shape']);
-  for (let n = 0; n < 130; n++) await gain(10 + n, [{ i: id(100 + n), k: 'misc', c: 1 }]);
+  for (let n = 0; n < 130; n++) await gain(10 + n, [{ i: id(100 + n), k: 'pick', c: 1 }]);
   assert.deepEqual([ws.last('gained').ok, ws.last('gained').why], [false, 'busy']);
 });

@@ -37,7 +37,10 @@ once. A wagon's value never falls; only its condition does.
 
 **Mending.**
 - A Wagon Yard's **Mend** row. The wright makes the wagon whole for up to 12% of its kind's value (never under 40
-  gold), scaled by what it lacks, after a Yes/No box. A wagon not drawn up at the yard costs half again.
+  gold), scaled by what it lacks, after a Yes/No box. A wagon not drawn up at the yard costs half again. Where a
+  realm home holds the character's purse (claims `on` or `log`), the mend is the realm's `wagonMend` act: the home
+  takes the price and keeps the wagon's rise to whole (`11-Multiplayer/Server-Character.md`). Elsewhere the page pays
+  and mends at once.
 - A **Wagon Repair Kit** (template 1711): a quarter of whole back, never above 60%, an hour's work. Used from the
   pack, the wagon's load, the Stable page or the saddle panel. A Wagon Yard sells them in stacks.
 - A smith refuses horses and wagons in its own words. A held Repairs Objects enchantment skips them.
@@ -77,11 +80,14 @@ than DFU's. A smith refuses it, so it is never left at a counter for days.
 - `src/systems/upkeep/upkeepRuntime.js` - the wear account, the ride pace, the Stable card, the kit's Use
 - `src/systems/upkeep/upkeepItemRows.js` - the Wagon Repair Kit item row
 - `src/systems/merchantYards.js` - `YARD_MEND_ROW`, `YARD_KITS_STACK`
+- `src/systems/wagon/yardMend.js`, `src/systems/wagon/wagonMendAct.js` - the yard's mend asked of the realm, and its
+  rule on the held save
 - `src/systems/repairService.js` - `TRANSPORT_CANNOT_BE_REPAIRED_TEXT`
 - `src/systems/tradeModes.js` - a wagon's sale price by tier
 - `src/ui/enhanced/enhancedSaddle.js`, `src/ui/holdingsPages.js` - the saddle panel and the Stable page
 - `src/scenes/world.js` `mendAtYard`, `src/scenes/wagon/wagonWardenHost.js` `throwMine` - the yard's wright and the
   watch's wear
 - `test/systems/wagons4_upkeep.test.js` - wear, states, mending, the smith's refusal
+- `test/server/charhome_yardmend.test.js` - the yard's mend through a home under `claims on`, and the bots it refuses
 - `test/systems/wagontiers.test.js` - the tiers, the accessor, the Boons boon and no red
 - `test/systems/steedui_saddle.test.js` - the saddle panel and the Stable page

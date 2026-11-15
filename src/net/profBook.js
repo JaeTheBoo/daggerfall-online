@@ -69,6 +69,7 @@ import { ASK_AGAIN_NOW, jittered } from './backoff.js';   // SCALE1: asks again 
 import { t } from '../systems/textManager.js';   // L10N4: the Stores' words in the player's language
 import { noteAct } from '../systems/questlines/qlActs.js';   // QL11: the features' acts, heard by the running quests
 import { turnedDayOf } from './dayTurn.js';   // DAY-TURN: a page's day turns at its own moment past midnight
+import { madeAnswered } from '../systems/madeWords.js';   // a professions answer's made word, kept for the pack watch
 
 /** Where this device keeps the acts whose answers did not come: { [account|character]: { harvests, withdrawals } }. */
 export const PROF_KEPT_KEY = 'prof1.kept';
@@ -1356,6 +1357,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
       drop(h.rid, key);
       if (r.data?.carry === true) {
         applyCarried(r.data.carried); applyCarried(r.data.gemCarried); applyCarried(r.data.extraCarried);
+        if (had && carry) madeAnswered(r.data);   // the service's word goes with what it put in the pack (madeWords.js)
         if (had && carry) r.data.put = mintHarvest(r.data);
       }
       state.taken.add(`${h.node}|${h.kind}`);
@@ -1459,6 +1461,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
       // AUDIT CRAFT-WRITS C7: a brew, a dish or a kit moves what a crafting writ's card holds (its `brewed`, its `pieces`)
       const made = w.brew === true ? null : recipeById(w.recipe);
       if (w.brew === true || made?.kind === 'dish' || made?.product === 'kit') { writCache.clear(); writGen++; }
+      if (had) madeAnswered(r.data);   // the service's word goes with what it made (madeWords.js)
       if (!had) return { ok: true, data: r.data, elsewhere: true };
       try { mint(r.data, w); } catch (e) { console.warn('[prof] a craft would not mint', e); }   // AUDIT 30 C4: the kept craft its fee
       // AUDIT QUESTLINES ACTS-4: nor a dish - Cooking's recipes are crafts too (recipeLaw.js dishRecipe, kind 'dish'), and a
@@ -1585,6 +1588,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
       applyStore(r.data?.store);
       applyCarried(r.data?.carried);   // BAG1
       if (!had) return { ok: true, text: '', material: w.material, qty: 0, elsewhere: true };
+      madeAnswered(r.data);
       try { mint(r.data?.material ?? w.material, Number.isSafeInteger(r.data?.qty) ? r.data.qty : w.qty); } catch (e) { console.warn('[prof] a withdrawal would not mint', e); }
       return { ok: true, text: '', material: w.material, qty: r.data?.qty ?? w.qty };
     }

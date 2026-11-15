@@ -23,6 +23,10 @@ import { stockOriginOf } from './stockLists.js';
 import { setShotLoosed } from './shotTally.js';
 import { standingPieces } from './standingPieces.js';
 import { tellRefused } from './packRefusals.js';
+import { proofOf, proofDone } from './proofTold.js';
+import { madeSeen } from './madeWords.js';
+import { setMendTeller } from './mendTold.js';
+import { MEND_ON_MAX } from '../net/realm/mendLaw.js';
 
 /** How often the lists are read, and how many reads apart the held pieces' power is read. */
 export const PACK_WATCH_MS = 1_000;
@@ -107,6 +111,25 @@ export function packUsed(item, single) {
   else return;
   void packRead();
 }
+
+/**
+ * One of `item` used up mending the pieces `on` (mendTold.js): told to the home at once, which lets it go for nowhere
+ * and lets each piece it mended rise (net/realm/mendLaw.js). A stacking kind is told by its key, with its piece for
+ * the home to know the cause by; any other piece by its id.
+ * @param {any} item @param {any[]} on
+ */
+export function packMended(item, on) {
+  if (!watch || watch.off || !item || typeof item !== 'object') return;
+  const ids = [...new Set((Array.isArray(on) ? on : []).map(uidOf).filter((u) => u !== null))].slice(0, MEND_ON_MAX);
+  if (!ids.length) return;
+  if (stacks(item)) offers.push(/** @type {any} */ ({ key: stackKeyOf(item), n: 1, used: 1, on: ids, it: { ...item, stackCount: 1 } }));
+  else if (uidOf(item)) {
+    offers.push(/** @type {any} */ ({ uid: item.uid, it: item, used: 1, on: ids }));
+    watch.released.add(item.uid);
+  } else return;
+  void packRead();
+}
+setMendTeller(packMended);
 
 /**
  * `n` of `item` just sold to a counter: told to the home at once, which lets the piece go and gives the sale's
@@ -266,9 +289,9 @@ export async function packRead() {
   if (!w || w.busy || w.off) return 0;
   w.reads += 1;
   const power = w.reads % PACK_POWER_EVERY === 0;
-  /** @type {{ i: string, k: string, it: any, n?: number, from?: string }[]} */
+  /** @type {{ i: string, k: string, it: any, n?: number, from?: string, pf?: unknown }[]} */
   const as = [];
-  /** @type {{ i: string, it: any }[]} */
+  /** @type {{ i: string, it: any, k?: string, pf?: unknown }[]} */
   const us = [];
   /** @type {Map<string, { obj?: any, key?: string, n?: number, pay?: number }>} */
   const asks = new Map();
@@ -299,20 +322,25 @@ export async function packRead() {
         const from = pileFromOf(it);
         w.asked.add(it);
         asks.set(i, { obj: it, pay });
-        // a piece off a shelf the server stocked names the shelf (stockLists.js)
+        // a piece off a shelf the server stocked names the shelf (stockLists.js); one the server proved, its proof
         const at = stockOriginOf(it);
+        madeSeen(it);
+        const proof = proofOf(it);
         as.push({
           i,
-          k: from ? 'pile' : typeof it.questKey === 'string' ? 'quest' : 'find',
+          k: proof?.k ?? (from ? 'pile' : typeof it.questKey === 'string' ? 'quest' : 'find'),
+          ...(proof ? { pf: proof.pf } : {}),
           it,
           ...(from ? { from } : {}),
           ...(at ? { at } : {}),
           ...(pay > 0 ? { pay } : {}),
         });
-      } else if (power && us.length < ARRIVALS_MAX && w.prints.get(uid) !== printOf(it)) {
+      } else if ((power || proofOf(it) !== null) && us.length < ARRIVALS_MAX && w.prints.get(uid) !== printOf(it)) {
+        // a change the server proved goes at once, in the frame that tells the wear it left
         const i = idOf(w.rand);
         asks.set(i, { obj: it });
-        us.push({ i, it });
+        const proof = proofOf(it);
+        us.push({ i, it, ...(proof ? { k: proof.k, pf: proof.pf } : {}) });
       }
     }
   for (const [k, { n, it }] of now) {
@@ -328,9 +356,11 @@ export async function packRead() {
         goldPlaced(-pay);
       }
       asks.set(i, { key: k, n, pay });
+      const proof = proofOf(it);
       as.push({
         i,
-        k: from ? 'pile' : typeof it.questKey === 'string' ? 'quest' : 'find',
+        k: proof?.k ?? (from ? 'pile' : typeof it.questKey === 'string' ? 'quest' : 'find'),
+        ...(proof ? { pf: proof.pf } : {}),
         it: { ...it, stackCount: 1 },
         n,
         ...(from ? { from } : {}),
@@ -400,6 +430,8 @@ export async function packRead() {
   for (const a of Array.isArray(r.rs) ? r.rs : []) {
     const ask = asks.get(a?.i);
     if (!ask) continue;
+    // the home answered the proof the ask carried: it is spent, or it proves nothing
+    if (a.no !== 'wait') proofDone(ask.key ?? ask.obj);
     if (ask.key) {
       // a stack: the home's count is the most it may be; one its giver has not let go yet waits as it stands
       const waited = w.stackWaits.get(ask.key)?.tries ?? 0;
@@ -461,6 +493,7 @@ export async function packRead() {
     const ask = asks.get(u?.i);
     const uid = uidOf(ask?.obj);
     if (!ask || !uid) continue;
+    proofDone(ask.obj);
     if (u.ok) w.prints.set(uid, printOf(ask.obj));
     else if (u.it && uidOf(u.it) === uid) {
       taken += placePieces(w.entity, { b: [u.it] });

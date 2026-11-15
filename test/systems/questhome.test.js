@@ -70,7 +70,7 @@ test('quest home: the wiring - every start and end tells the home, and quest gol
   assert.match(read('src/scenes/world.js'), /addGold: \(n, q\) => addGold\(playerEntity, n, questGold\(n, q\)\),/, 'the host hands the key on as it stood');
   assert.match(read('src/systems/item/itemTransfer.js'), /addGoldPieces\(entity, coin\.stackCount \?\? 1, fromLocal \? 'told' : coinTaken\(coin\)\);/);
   const watch = read('src/systems/packWatch.js');
-  assert.equal(watch.split("k: from ? 'pile' : typeof it.questKey === 'string' ? 'quest' : 'find',").length, 3, 'a single piece and a stack');
+  assert.equal(watch.split("k: proof?.k ?? (from ? 'pile' : typeof it.questKey === 'string' ? 'quest' : 'find'),").length, 3, 'a single piece and a stack, where no proof names its kind');
   const host = read('src/scenes/realmHomeHost.js');
   assert.match(host, /setQuestHome\(boot\.claims === 'on' \|\| boot\.claims === 'log' \? s : null, boot\.qs\);/);
   assert.match(host, /questLeft\(s\);/);

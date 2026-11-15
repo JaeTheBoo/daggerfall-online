@@ -54,14 +54,21 @@ test('quests at the home: gold is paid out of the take once, a piece is proved b
   const key = questKeyOf('M0B00Y16', 0, '_gold_');
   const purse = () => H.home._goldHeld(H.home.held);
   const had = purse();
+  // the giant not yet dead: its reward waits, and so does the piece it carries
+  await H.send(gain(9, [{ i: id(1), k: 'quest', key, c: gold._gold_ }]));
+  assert.deepEqual(H.ws.last('gained').rs.map((r) => [r.c, r.why]), [[0, 'wait']]);
+  await H.send({ t: 'pack', q: 19, as: [{ i: id(6), k: 'quest', it: items._magic_ }] });
+  assert.equal(H.ws.last('packed').rs[0].no, 'wait');
+  // the game server tells its kill: the script's own foe
+  await H.home._events('f'.repeat(16), [{ s: 1, ci: H.a.character, k: 'kill', t: 16, l: 9 }]);
   // the reward, as the page claims it off its pile
   await H.send(gain(10, [{ i: id(1), k: 'quest', key, c: gold._gold_ }]));
   assert.deepEqual(H.ws.last('gained').rs.map((r) => [r.c, r.why]), [[gold._gold_, undefined]]);
   assert.equal(purse(), had + gold._gold_);
-  // asked again under another claim: only what the best outcome leaves, then nothing
-  await H.send(gain(11, [{ i: id(2), k: 'quest', key, c: gold._gold_ }, { i: id(3), k: 'quest', key, c: 5 }]));
-  const more = Math.ceil(gold._gold_ * 1.5) - gold._gold_;
-  assert.deepEqual(H.ws.last('gained').rs.map((r) => [r.c, r.why]), [[more, 'cap'], [0, 'cap']]);
+  // asked again under another claim, or for half again: nothing past what the script minted
+  await H.send(gain(11, [{ i: id(2), k: 'quest', key, c: Math.ceil(gold._gold_ * 1.5) }, { i: id(3), k: 'quest', key, c: 5 }]));
+  const more = 0;
+  assert.deepEqual(H.ws.last('gained').rs.map((r) => [r.c, r.why]), [[0, 'cap'], [0, 'cap']]);
   assert.equal(purse(), had + gold._gold_ + more);
   // gold that names no quest, or a quest never taken, is paid nothing
   await H.send(gain(12, [{ i: id(4), k: 'quest', c: 400 }, { i: id(5), k: 'quest', key: questKeyOf('S0000008', 0, 'totemReward1'), c: 25_000 }]));
@@ -136,7 +143,7 @@ test('quests at the home: a quest the save held before the home kept quests stil
   };
   const H = await standHome('on', { quest });
   const key = questKeyOf('K0C00Y00', QUEST_OLD, '_gold_');
-  assert.equal(questGoldLeft(questBookHeld(H.home.held), key), 720);
+  assert.equal(questGoldLeft(questBookHeld(H.home.held), key), 480);
   const had = H.home._goldHeld(H.home.held);
   await H.send(gain(10, [{ i: id(1), k: 'quest', key, c: 480 }]));
   assert.equal(H.home._goldHeld(H.home.held), had + 480);

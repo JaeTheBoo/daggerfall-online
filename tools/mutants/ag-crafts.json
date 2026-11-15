@@ -1,0 +1,170 @@
+[
+  {
+    "name": "AG-CRAFTS-home-lays",
+    "file": "server/src/homeCrafts.js",
+    "old": "  const laid = craftLaid(save, pc, { mint: () => mintItemId(), strict: true });",
+    "new": "  const laid = structuredClone(pc);",
+    "tests": ["test/server/homecrafts.test.js"]
+  },
+  {
+    "name": "AG-CRAFTS-home-seed",
+    "file": "server/src/homeActs.js",
+    "old": "  if (craftKind(k)) own.r = craftSeed();",
+    "new": "  if (craftKind(k) && own.r === undefined) own.r = craftSeed();",
+    "tests": ["test/server/homecrafts.test.js"]
+  },
+  {
+    "name": "AG-CRAFTS-did-pieces",
+    "file": "server/src/characterHome.js",
+    "old": "        if (crafted.pc) Object.assign(told, { pc: crafted.pc });",
+    "new": "",
+    "tests": ["test/server/homecrafts.test.js"]
+  },
+  {
+    "name": "AG-CRAFTS-judge-pieces",
+    "file": "game-server/src/actVerdict.js",
+    "old": "    const pc = pieces ? craftMoved(pieces, entity) : null;",
+    "new": "    const pc = null;",
+    "tests": ["test/server/homecrafts.test.js"]
+  },
+  {
+    "name": "AG-CRAFTS-pieces-out",
+    "file": "src/net/realm/craftBook.js",
+    "old": "  const x = [...before.by.keys()].filter((u) => !now.by.has(u));",
+    "new": "  const x = [];",
+    "tests": ["test/server/homecrafts.test.js"]
+  },
+  {
+    "name": "AG-CRAFTS-stack-rise",
+    "file": "src/net/realm/craftBook.js",
+    "old": "    if (d < 0) s.push([key, d, at]);",
+    "new": "    if (d > 0) continue;\n    if (d < 0) s.push([key, d, at]);",
+    "tests": ["test/server/homecrafts.test.js"]
+  },
+  {
+    "name": "AG-CRAFTS-refusal-yes",
+    "file": "src/systems/item/itemActs.js",
+    "old": "const ruled = (r) => (r.ok ? DONE : r.reason === 'gold' ? poor() : refused());",
+    "new": "const ruled = (r) => (r.ok || true ? DONE : r.reason === 'gold' ? poor() : refused());",
+    "tests": ["test/server/homecrafts.test.js"]
+  },
+  {
+    "name": "AG-CRAFTS-reforge-home",
+    "file": "src/systems/item/itemActs.js",
+    "old": "  reforge: onPiece('reforge', true, (entity, it, a, rolls) => reforgePiece(it, a.x, entity, rolls)),",
+    "new": "  reforge: onPiece('reforge', true, () => ({ ok: true })),",
+    "tests": ["test/server/homecrafts.test.js"]
+  },
+  {
+    "name": "AG-CRAFTS-imbue-home",
+    "file": "src/systems/item/itemActs.js",
+    "old": "  imbue: onPiece('imbue', true, (entity, it, a, rolls) => imbuePiece(it, entity, rolls)),",
+    "new": "  imbue: onPiece('imbue', true, () => ({ ok: true })),",
+    "tests": ["test/server/homecrafts.test.js"]
+  },
+  {
+    "name": "AG-CRAFTS-gem-taken",
+    "file": "src/systems/item/itemActs.js",
+    "old": "  gemSet: onPiece('gemSet', false, (entity, it, a) => setGemPiece(it, a.g, entity, a.x ?? null)),",
+    "new": "  gemSet: onPiece('gemSet', false, (entity, it, a) => setGemPiece(it, a.g, { ...entity, items: [...entity.items] }, a.x ?? null)),",
+    "tests": ["test/server/homecrafts.test.js"]
+  },
+  {
+    "name": "AG-CRAFTS-gem-extracted",
+    "file": "src/systems/item/itemActs.js",
+    "old": "  gemExtract: onPiece('gemExtract', true, (entity, it, a) => extractGemPiece(it, entity, a.x ?? null)),",
+    "new": "  gemExtract: onPiece('gemExtract', true, (entity, it, a) => extractGemPiece(it, { ...entity, items: [...entity.items] }, a.x ?? null)),",
+    "tests": ["test/server/homecrafts.test.js"]
+  },
+  {
+    "name": "AG-CRAFTS-curse-home",
+    "file": "src/systems/item/itemActs.js",
+    "old": "  curseLift: onPiece('curseLift', true, (entity, it) => liftCurse(it, entity)),",
+    "new": "  curseLift: onPiece('curseLift', true, () => ({ ok: true })),",
+    "tests": ["test/server/homecrafts.test.js"]
+  },
+  {
+    "name": "AG-CRAFTS-fletch-home",
+    "file": "src/systems/item/itemActs.js",
+    "old": "  return fletch(wood, list, { localItems: entity.items }) ? DONE : refused();",
+    "new": "  return fletch(structuredClone(wood), [], { localItems: [] }) ? DONE : refused();",
+    "tests": ["test/server/homecrafts.test.js"]
+  },
+  {
+    "name": "AG-CRAFTS-cook-home",
+    "file": "src/systems/item/itemActs.js",
+    "old": "  return cookFood(raw, list, { into: pack }) ? DONE : refused();",
+    "new": "  return cookFood(structuredClone(raw), null, { into: [] }) ? DONE : refused();",
+    "tests": ["test/server/homecrafts.test.js"]
+  },
+  {
+    "name": "AG-CRAFTS-enchant-picks",
+    "file": "src/systems/item/itemActs.js",
+    "old": "    if (!primaryPickerList(selectingPowers, { item, ...all, souls }).includes(type)) return null;",
+    "new": "",
+    "tests": ["test/server/homecrafts.test.js"]
+  },
+  {
+    "name": "AG-CRAFTS-enchant-price",
+    "file": "src/systems/item/itemActs.js",
+    "old": "  const d = enchantDecision(held, picked.powers, picked.sideEffects, { gold: totalGoldAmount(entity), discountPct: a.d ?? 0, souls });",
+    "new": "  const d = enchantDecision(held, picked.powers, picked.sideEffects, { gold: Infinity, discountPct: a.d ?? 0, souls });",
+    "tests": ["test/server/homecrafts.test.js"]
+  },
+  {
+    "name": "AG-CRAFTS-enchant-soul",
+    "file": "src/systems/item/itemActs.js",
+    "old": "  const souls = enumerateFilledTraps(items);",
+    "new": "  const souls = null;",
+    "tests": ["test/server/homecrafts.test.js"]
+  },
+  {
+    "name": "AG-CRAFTS-enchant-gold",
+    "file": "src/systems/item/itemActs.js",
+    "old": "  deductGold(entity, d.goldCost);",
+    "new": "",
+    "tests": ["test/server/homecrafts.test.js"]
+  },
+  {
+    "name": "AG-CRAFTS-enchant-split",
+    "file": "src/systems/item/itemActs.js",
+    "old": "  const it = (held.stackCount ?? 1) > 1 ? (splitStack(items, held, 1) ?? held) : held;",
+    "new": "  const it = held;",
+    "tests": ["test/server/homecrafts.test.js"]
+  },
+  {
+    "name": "AG-CRAFTS-potion-units",
+    "file": "src/systems/item/itemActs.js",
+    "old": "  for (const [t, g] of a.c) if (!took(pack, t, g) && !took(entity.wagonItems, t, g) && !took(entity.bagItems, t, g)) return unheld();",
+    "new": "",
+    "tests": ["test/server/homecrafts.test.js"]
+  },
+  {
+    "name": "AG-CRAFTS-potion-made",
+    "file": "src/systems/item/itemActs.js",
+    "old": "  addItem(pack, bottle);",
+    "new": "",
+    "tests": ["test/server/homecrafts.test.js"]
+  },
+  {
+    "name": "AG-CRAFTS-door-presses",
+    "file": "src/systems/item/craftDoor.js",
+    "old": "export const craftDoorPresses = (deps) => (_door && _door.served() ? _door.presses(deps) : deps);",
+    "new": "export const craftDoorPresses = (deps) => deps;",
+    "tests": ["test/server/homecrafts.test.js"]
+  },
+  {
+    "name": "AG-CRAFTS-maker-asks",
+    "file": "src/ui/item/itemMakerWindow.js",
+    "old": "    if (realm.enchant) return void this._enchantAsked(realm, d);",
+    "new": "",
+    "tests": ["test/server/homecrafts.test.js"]
+  },
+  {
+    "name": "AG-CRAFTS-mix-asks",
+    "file": "src/ui/potionMakerWindow.js",
+    "old": "    if (asked) return void this._throughDoor(asked);",
+    "new": "",
+    "tests": ["test/server/homecrafts.test.js"]
+  }
+]
