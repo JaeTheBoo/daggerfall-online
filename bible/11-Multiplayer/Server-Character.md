@@ -1366,6 +1366,12 @@ winnings and a sea sale, which no server holds yet, pay nothing; the stake or th
 purse's own room. `buys` and `sales` price a counter (below). Where the home only watches, each bare claim is paid
 and counted (`log-no-proof`); where it holds the rules, it is refused (`no-proof`).
 
+**A realm character's wagers.** A realm character plays a tavern's regulars for fun (Hold'em, Iliac Hand and The
+King's Gambit: `friendly` wherever the realm acts), so no stake leaves its purse and no `wager` is claimed there. Gold
+at a card table is the relay's gold table: the account service holds the stake, the relay deals, and its signed
+cash-out pays the bank account. So `wagers` refuses nothing a realm character wins at cards. It does refuse the
+arena bookmaker's collected winnings, which are claimed as `wager` on the page's own book.
+
 **A counter's price.** A shelf's roll names its counter's terms: the shop's quality that day and the region's
 index on the world's price walk (`stockRolls.js` `counterTerms`). The page lays them on the building, so its trade
 window prices at them. Under `buys` the home names the character's Mercantile and Personality as its save holds
