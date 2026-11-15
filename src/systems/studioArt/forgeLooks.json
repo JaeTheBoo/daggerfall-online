@@ -61877,7 +61877,7 @@
      "jump": {
       "cell": [
        113,
-       122
+       121
       ],
       "frames": 3,
       "root": [
@@ -61898,12 +61898,12 @@
      },
      "pistolrun": {
       "cell": [
-       112,
+       111,
        105
       ],
       "frames": 4,
       "root": [
-       55,
+       54,
        99
       ]
      },
@@ -61920,12 +61920,12 @@
      },
      "run": {
       "cell": [
-       112,
+       111,
        105
       ],
       "frames": 4,
       "root": [
-       55,
+       54,
        99
       ]
      },
@@ -61975,23 +61975,23 @@
      },
      "vault": {
       "cell": [
-       119,
-       112
+       116,
+       111
       ],
       "frames": 4,
       "root": [
-       60,
+       58,
        102
       ]
      },
      "xbowrun": {
       "cell": [
-       112,
+       111,
        105
       ],
       "frames": 4,
       "root": [
-       55,
+       54,
        99
       ]
      }
@@ -221517,13 +221517,13 @@
      },
      "jump": {
       "cell": [
-       197,
-       135
+       187,
+       114
       ],
       "frames": 3,
       "root": [
-       98,
-       132
+       93,
+       111
       ]
      },
      "parry": {
@@ -241370,17 +241370,8 @@
      "walk",
      "attack_axe",
      "attack_sword",
+     "hurt",
      "idle",
-     "twinguard",
-     "twinmarch",
-     "twinslash",
-     "pistolready",
-     "pistolwalk",
-     "pistolshot",
-     "pistolreload",
-     "braceready",
-     "bracewalk",
-     "braceshot",
      "spell",
      "death",
      "fallen",
@@ -241390,7 +241381,19 @@
      "thrust",
      "chop",
      "swing2h",
-     "hurt",
+     "twinguard",
+     "twinmarch",
+     "twinslash",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "pistolrun",
+     "braceready",
+     "bracewalk",
+     "braceshot",
+     "bracerun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -241399,10 +241402,7 @@
      "climb",
      "mantle",
      "vault",
-     "run",
-     "cast",
-     "pistolrun",
-     "bracerun"
+     "cast"
     ],
     "scabbard_dagger_ebony": [
      "walk",
@@ -244636,12 +244636,12 @@
      "run"
     ],
     "shield_buckler_ebony": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen",
      "run"
     ],
     "shield_buckler_elven": [
@@ -250342,10 +250342,10 @@
      "thrust",
      "chop",
      "swing2h",
+     "run",
      "crouch_idle",
      "crouch_walk",
-     "jump",
-     "run"
+     "jump"
     ],
     "warhammer_elven": [
      "walk",
