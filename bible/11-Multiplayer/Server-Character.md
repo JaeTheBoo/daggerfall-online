@@ -145,8 +145,8 @@ attempt, and an unseen cupboard theft. The windows act out the answer (`src/syst
 the basket while it waits, so a window shut meanwhile still moves it: into the pack unseen, back on the shelf
 caught or with no answer.
 
-**What the server does not see yet.** Under `skills:server` a use only the page sees counts nothing. The hour of a
-collapse from exhaustion trains no Medical: the server keeps no record of a collapse. A plain watchman is a held foe,
+**What the server does not see yet.** Under `skills:server` a use only the page sees counts nothing. A collapse
+trains Medical only under `GS_VITALS=all` (Server-Combat's "The collapse"). A plain watchman is a held foe,
 so his blows, a dodge of his and his first meeting (`tg`) are the server's. One met before his page hears that hold,
 or one the server refused, stays the page's. In a duel, the Wild Zone and the arena the referees credit a weapon's
 blow and its Critical Strike alone. A gate's and a breach's blows on a player are judged on the player's machine and

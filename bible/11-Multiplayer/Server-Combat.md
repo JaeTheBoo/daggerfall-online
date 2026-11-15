@@ -853,6 +853,12 @@ so its body owes by its page's own frames (`fieldBody.js` `_exert`): moving whil
 the run key is held with it out of the water, and a jump where its page said it jumped. A free or a placed batch owes
 none.
 
+**The collapse.** A page that collapses from exhaustion says so at once, before the hour raises its pools: its report
+carries `x` (`gsVitalsHost.js`, heard from `needs.js` `markOutCold`). Under `all`, where the server's own count of
+fatigue stands at none, no hostile foe stands near and the body is not swimming, `seatVitals.js` `_collapsed` credits
+the hour as the page's rest arm pays it (`rest.js` `exhaustionOutcome`) and counts one Medical use, as DFU's
+`CollapseFromExhaustion` tallies it. A collapse said with fatigue left, or again before fatigue rises, gives nothing.
+
 **The client.** `src/scenes/gsVitalsHost.js` is wired by `gsShadowHost.js`, so no host grows. The hello says `vt`.
 While the welcome says `vt`, the client applies each `harm` frame's word, rolls its door on the seed, and sends its
 reports with their claims. It declares each potion drunk (`setPotionListener`, `src/combat/pvpPotions.js`). A report
