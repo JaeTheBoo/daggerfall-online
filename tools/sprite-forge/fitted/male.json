@@ -76,7 +76,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
@@ -398,6 +397,7 @@
   "cb53813e096b": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "helm_adamantium",
    "priest_robes_plated",
    "slung_shield_round_iron"
@@ -469,7 +469,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
@@ -708,6 +707,7 @@
   "8475f7f25435": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "helm_adamantium",
    "priest_robes_plated"
   ]
@@ -716,6 +716,7 @@
   "e61effc2884e": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "dagger_adamantium",
    "helm_adamantium",
    "priest_robes_plated"
@@ -785,7 +786,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "dagger_daedric",
    "dagger_dwarven",
@@ -1193,7 +1193,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "dagger_daedric",
    "dagger_dwarven",
@@ -1507,6 +1506,7 @@
   "a5001c3ffbd0": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "dagger_adamantium",
    "helm_adamantium",
    "priest_robes_plated",
@@ -1517,6 +1517,7 @@
   "4b0e95192224": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "helm_adamantium",
    "priest_robes_plated",
    "slung_shield_round_iron"
@@ -1613,7 +1614,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
@@ -1906,6 +1906,7 @@
   "45b69af8335c": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "helm_adamantium",
    "priest_robes_plated"
   ],
@@ -1974,7 +1975,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
@@ -2234,6 +2234,7 @@
   "57a236e1cfc3": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "helm_adamantium",
    "priest_robes_plated",
    "sheath_crossbow_iron_buckler",
@@ -2304,7 +2305,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
@@ -2684,6 +2684,7 @@
   "09ac727a4bf1": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "helm_adamantium",
    "priest_robes_plated"
   ],
@@ -2752,7 +2753,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
@@ -3074,7 +3074,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
@@ -3332,6 +3331,7 @@
   "885aa121e547": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "helm_adamantium",
    "priest_robes_plated"
   ]
@@ -3340,6 +3340,7 @@
   "4ca54fa9870f": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "dagger_adamantium",
    "helm_adamantium",
    "priest_robes_plated"
@@ -3420,7 +3421,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "dagger_daedric",
    "dagger_dwarven",
@@ -3841,7 +3841,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
@@ -4070,6 +4069,7 @@
   "8489418765b8": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "helm_adamantium",
    "priest_robes_plated"
   ]
@@ -4119,6 +4119,7 @@
   "29446f8315d4": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "helm_adamantium",
    "priest_robes_plated",
    "sheath_crossbow_iron_buckler",
@@ -4189,7 +4190,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
@@ -4681,7 +4681,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "dagger_daedric",
    "dagger_dwarven",
@@ -5012,6 +5011,7 @@
   "c12ecafe74cc": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "dagger_adamantium",
    "helm_adamantium",
    "priest_robes_plated"
@@ -5083,7 +5083,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
@@ -5456,6 +5455,7 @@
   "d11249bc916c": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "helm_adamantium",
    "priest_robes_plated",
    "sheath_crossbow_iron_buckler",
@@ -5542,7 +5542,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium_l",
    "dagger_daedric",
@@ -6022,6 +6021,7 @@
   "5088905a12a6": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "dagger_adamantium",
    "helm_adamantium",
    "priest_robes_plated",
@@ -6033,6 +6033,7 @@
   "904ebb38b668": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "dagger_adamantium",
    "helm_adamantium",
    "priest_robes_plated",
@@ -6115,7 +6116,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium_l",
    "dagger_daedric",
@@ -6736,7 +6736,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "dagger_daedric",
    "dagger_dwarven",
@@ -7231,6 +7230,7 @@
   "cf86871f0b4a": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "dagger_adamantium",
    "helm_adamantium",
    "priest_robes_plated",
@@ -7284,6 +7284,7 @@
   "9ef7a7f312f0": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "dagger_adamantium",
    "helm_adamantium",
    "priest_robes_plated",
@@ -7393,7 +7394,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "dagger_daedric",
    "dagger_dwarven",
@@ -7992,7 +7992,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "dagger_daedric",
    "dagger_dwarven",
@@ -8307,6 +8306,7 @@
   "af84c8638649": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "dagger_adamantium",
    "helm_adamantium",
    "priest_robes_plated",
@@ -8317,6 +8317,7 @@
   "21f1433630e6": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "helm_adamantium",
    "priest_robes_plated"
   ],
@@ -8385,7 +8386,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
@@ -8617,6 +8617,7 @@
   "20c6b6b4d6f8": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "helm_adamantium",
    "priest_robes_plated"
   ],
@@ -8685,7 +8686,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
@@ -8979,7 +8979,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
@@ -9329,6 +9328,7 @@
   "f60ba0107871": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "helm_adamantium",
    "priest_robes_plated",
    "sheath_crossbow_iron_buckler",
@@ -9401,7 +9401,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
@@ -9631,6 +9630,7 @@
   "72d1b26b5cd3": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "helm_adamantium",
    "priest_robes_plated"
   ]
@@ -9701,7 +9701,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
@@ -9931,6 +9930,7 @@
   "582e054ad6dc": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "helm_adamantium",
    "priest_robes_plated"
   ]
@@ -9939,6 +9939,7 @@
   "0a596047685f": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "helm_adamantium",
    "priest_robes_plated",
    "sheath_crossbow_iron_buckler",
@@ -10009,7 +10010,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
@@ -10425,6 +10425,7 @@
   "312691a9d61e": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "helm_adamantium",
    "horse",
    "priest_robes_plated",
@@ -10496,7 +10497,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
@@ -10925,7 +10925,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
@@ -11290,6 +11289,7 @@
   "203178d76e23": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "helm_adamantium",
    "horse",
    "priest_robes_plated",
@@ -11363,7 +11363,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
@@ -11728,6 +11727,7 @@
   "ab1365579849": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "helm_adamantium",
    "horse",
    "priest_robes_plated",
@@ -11739,6 +11739,7 @@
   "980b5b2ee452": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "dagger_adamantium",
    "helm_adamantium",
    "priest_robes_plated",
@@ -11821,7 +11822,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "dagger_daedric",
    "dagger_dwarven",
@@ -12265,6 +12265,7 @@
   "2b3ab81cf6d4": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "helm_adamantium",
    "priest_robes_plated",
    "slung_shield_round_iron"
@@ -12360,7 +12361,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
@@ -12666,6 +12666,7 @@
   "537db983e46c": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "helm_adamantium",
    "priest_robes_plated"
   ],
@@ -12734,7 +12735,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
@@ -12975,6 +12975,7 @@
   "87e1f6bba91c": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "dagger_adamantium",
    "helm_adamantium",
    "priest_robes_plated",
@@ -13057,7 +13058,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "dagger_daedric",
    "dagger_dwarven",
@@ -13584,7 +13584,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
@@ -13888,6 +13887,7 @@
   "ce2e2d8384a1": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "helm_adamantium",
    "priest_robes_plated",
    "slung_shield_round_iron"
@@ -13959,7 +13959,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
@@ -14198,6 +14197,7 @@
   "8579bc792d24": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "helm_adamantium",
    "priest_robes_plated"
   ]
@@ -14320,7 +14320,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium_l",
    "dagger_daedric",
@@ -14800,6 +14799,7 @@
   "d5223caf139a": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "dagger_adamantium",
    "helm_adamantium",
    "priest_robes_plated",
@@ -14957,7 +14957,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
@@ -15330,6 +15329,7 @@
   "69c8e4d03a68": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "helm_adamantium",
    "priest_robes_plated",
    "sheath_crossbow_iron_buckler",
@@ -15402,7 +15402,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "dagger_daedric",
    "dagger_dwarven",
@@ -15717,6 +15716,7 @@
   "a6cc1b050d80": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "dagger_adamantium",
    "helm_adamantium",
    "priest_robes_plated",
@@ -15727,6 +15727,7 @@
   "2de141161334": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "dagger_adamantium",
    "helm_adamantium",
    "priest_robes_plated"
@@ -15807,7 +15808,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "dagger_daedric",
    "dagger_dwarven",
@@ -16140,6 +16140,7 @@
   "b3c4e9347098": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "helm_adamantium",
    "priest_robes_plated"
   ],
@@ -16234,7 +16235,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
@@ -16465,6 +16465,7 @@
   "1d545656b352": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "helm_adamantium",
    "priest_robes_plated",
    "slung_shield_round_iron"
@@ -16534,7 +16535,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
@@ -16841,6 +16841,7 @@
   "6d0472c32d03": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "helm_adamantium",
    "priest_robes_plated",
    "slung_shield_round_iron"
@@ -16910,7 +16911,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
@@ -17279,7 +17279,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
@@ -17655,6 +17654,7 @@
   "c20c7171abef": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "helm_adamantium",
    "priest_robes_plated",
    "sheath_crossbow_iron_buckler",
@@ -17727,7 +17727,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
@@ -18032,6 +18031,7 @@
   "76f53b9b1836": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "helm_adamantium",
    "priest_robes_plated",
    "slung_shield_round_iron"
@@ -18041,6 +18041,7 @@
   "35fb4c6f8696": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "helm_adamantium",
    "priest_robes_plated",
    "slung_shield_round_iron"
@@ -18110,7 +18111,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
@@ -18417,6 +18417,7 @@
   "038105065a7c": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "helm_adamantium",
    "priest_robes_plated"
   ],
@@ -18485,7 +18486,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
@@ -18778,7 +18778,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
@@ -19007,6 +19006,7 @@
   "be984b07b23c": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "helm_adamantium",
    "priest_robes_plated"
   ]
@@ -19077,7 +19077,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
@@ -19306,6 +19305,7 @@
   "ef27fd77abbb": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "helm_adamantium",
    "priest_robes_plated"
   ]
@@ -19376,7 +19376,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
@@ -19605,6 +19604,7 @@
   "d6e9bcf6edb6": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "helm_adamantium",
    "priest_robes_plated"
   ]
@@ -19726,7 +19726,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium_l",
    "dagger_daedric",
@@ -20249,6 +20248,7 @@
   "4bc9bdd78e84": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "dagger_adamantium",
    "helm_adamantium",
    "priest_robes_plated",
@@ -20264,6 +20264,7 @@
   "7b84cc294ea3": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "helm_adamantium",
    "priest_robes_plated",
    "sheath_crossbow_iron_buckler",
@@ -20334,7 +20335,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
@@ -20715,6 +20715,7 @@
   "0cbd10c22e0a": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "dagger_adamantium",
    "helm_adamantium",
    "priest_robes_plated",
@@ -20785,7 +20786,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "dagger_daedric",
    "dagger_dwarven",
@@ -21217,7 +21217,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "dagger_daedric",
    "dagger_dwarven",
@@ -21669,6 +21668,7 @@
   "c318dd7d1e8c": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "dagger_adamantium",
    "helm_adamantium",
    "priest_robes_plated",
@@ -21721,6 +21721,7 @@
   "89df409f8c6f": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "dagger_adamantium",
    "helm_adamantium",
    "priest_robes_plated"
@@ -21801,7 +21802,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "dagger_daedric",
    "dagger_dwarven",
@@ -22134,6 +22134,7 @@
   "88277e6e9dec": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "dagger_adamantium",
    "helm_adamantium",
    "priest_robes_plated"
@@ -22214,7 +22215,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "dagger_daedric",
    "dagger_dwarven",
@@ -22553,6 +22553,7 @@
   "6af05c73da28": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "dagger_adamantium",
    "helm_adamantium",
    "priest_robes_plated"
@@ -22622,7 +22623,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium_l",
    "dagger_daedric",
@@ -22952,6 +22952,7 @@
   "45ef831691d3": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "dagger_adamantium",
    "helm_adamantium",
    "priest_robes_plated"
@@ -23021,7 +23022,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium_l",
    "dagger_daedric",
@@ -23351,6 +23351,7 @@
   "2b811a952727": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "dagger_adamantium",
    "helm_adamantium",
    "priest_robes_plated"
@@ -23420,7 +23421,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium_l",
    "dagger_daedric",
@@ -23750,6 +23750,7 @@
   "29441398ea80": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "helm_adamantium",
    "priest_robes_plated",
    "sheath_crossbow_iron_buckler",
@@ -23820,7 +23821,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
@@ -24195,6 +24195,7 @@
   "609d37c2adb9": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "dagger_adamantium",
    "helm_adamantium",
    "priest_robes_plated",
@@ -24277,7 +24278,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "dagger_daedric",
    "dagger_dwarven",
@@ -24716,6 +24716,7 @@
   "a3f4fbd6d31d": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "helm_adamantium",
    "priest_robes_plated",
    "slung_shield_round_iron"
@@ -24811,7 +24812,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
@@ -25117,6 +25117,7 @@
   "3fd93f1d2e62": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "helm_adamantium",
    "priest_robes_plated"
   ],
@@ -25185,7 +25186,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
@@ -25426,6 +25426,7 @@
   "0ab63d1e110b": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "dagger_adamantium",
    "helm_adamantium",
    "priest_robes_plated"
@@ -25506,7 +25507,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "dagger_daedric",
    "dagger_dwarven",
@@ -25927,7 +25927,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
@@ -26156,6 +26155,7 @@
   "b763902ca1ec": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "helm_adamantium",
    "priest_robes_plated"
   ]
@@ -26164,6 +26164,7 @@
   "6a030c12be43": [
    "boots_fighters",
    "brassiere",
+   "cuirass_steel",
    "helm_adamantium",
    "priest_robes_plated",
    "sheath_crossbow_iron_buckler",
@@ -26240,7 +26241,6 @@
    "cuirass_mithril",
    "cuirass_orcish",
    "cuirass_silver",
-   "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
