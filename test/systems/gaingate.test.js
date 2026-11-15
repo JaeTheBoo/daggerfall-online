@@ -192,7 +192,8 @@ test('gain gate: a named source is paid to its own cap, and a soft kind\'s gold 
   const { home, entity, checkpoint, settled } = await stood('on');
   // a quest's gold names the item that pays it, and the home pays it out of the quest's take (questBook.js)
   const key = 'S0000008|0|totemReward1';
-  home.held.heldClock = { ...home.held.heldClock, qb: questTaken(questBookSeeded(null, () => '00000000000000aa'), { s: 'S0000008', n: 0, at: 0, gold: { totemReward1: 25_000 } }) };
+  // a script that names no foe, taken long enough ago for its steps (questBook.js questStepsSeen)
+  home.held.heldClock = { ...home.held.heldClock, seconds: 1000, qb: questTaken(questBookSeeded(null, () => '00000000000000aa'), { s: 'S0000008', n: 0, at: 0, gold: { totemReward1: 25_000 } }) };
   assert.deepEqual(questGold(25_000, key), { kind: 'quest', key });
   assert.deepEqual(coinTaken({ questKey: key }), { kind: 'quest', key }, 'a reward taken off its pile is the quest\'s too');
   assert.equal(coinTaken({ stackCount: 5 }), 'take');
@@ -204,23 +205,23 @@ test('gain gate: a named source is paid to its own cap, and a soft kind\'s gold 
   addGoldPieces(entity, 25_000, questGold(25_000, key));
   assert.equal(entity.goldPieces, 50_100, 'shown');
   await settled();
-  assert.equal(entity.goldPieces, 37_600, 'and what its take does not hold is taken off: the best outcome over it, and no more');
+  assert.equal(entity.goldPieces, 25_100, 'and what its take does not hold is taken off: what was minted, and no more');
   addGoldPieces(entity, 900, questGold(900, null));
   await settled();
-  assert.equal(entity.goldPieces, 37_600, 'gold that names no quest is paid nothing');
+  assert.equal(entity.goldPieces, 25_100, 'gold that names no quest is paid nothing');
   assert.deepEqual(home.held.flags, { cap: 2 });
   // a pile taken: within the cap the home gives the purse room, and the save keeps it
   addGoldPieces(entity, 2500, 'take');
   await settled();
-  assert.equal(entity.goldPieces, 40_100);
-  assert.equal((await checkpoint()).goldPieces, 40_100);
+  assert.equal(entity.goldPieces, 27_600);
+  assert.equal((await checkpoint()).goldPieces, 27_600);
   assert.deepEqual(home.held.flags, { cap: 2 }, 'no rule spoke of the pile');
   // past the cap the gold still shows, and the save cuts what no room covers
   addGoldPieces(entity, 9000, 'take');
   await settled();
-  assert.equal(entity.goldPieces, 49_100, 'shown until the save');
-  assert.equal((await checkpoint()).goldPieces, 40_100 + 3000, 'the cap at level 1 is 3000');
-  assert.equal(entity.goldPieces, 43_100);
+  assert.equal(entity.goldPieces, 36_600, 'shown until the save');
+  assert.equal((await checkpoint()).goldPieces, 27_600 + 3000, 'the cap at level 1 is 3000');
+  assert.equal(entity.goldPieces, 30_600);
   assert.deepEqual(home.held.flags, { cap: 3, purse: 1 });
 });
 

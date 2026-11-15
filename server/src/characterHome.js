@@ -58,10 +58,10 @@ import { roomsLeft, leftSeatsOf, askLeftRooms } from './homeLeftRooms.js';
 import { arrivalsLaid } from './homeArrivals.js';
 import { claimsProved, packProved, proofAtOf } from './homeProofs.js';
 import { handOverModeOf, handOverSaid, pileUnproved, goldTotalOf } from '../../src/net/realm/handOverLaw.js';
-import { questBookHeld, clockQuested, questsReady, questAskOf, askQuestRoll, questPrints, questArrivals } from './homeQuests.js';
+import { questBookHeld, clockQuested, questsReady, questAskOf, askQuestRoll, questPrints, questArrivals, questKillsSeen } from './homeQuests.js';
 import { questStanding } from './homeQuests.js';
 import { questFrameOk, questBookSeeded, questTaken, questEnded, takeRefused } from '../../src/net/realm/questBook.js';
-import { questTakeFaction } from '../../src/net/realm/questBook.js';
+import { questTakeFaction, questStepsSeen, questBookOf } from '../../src/net/realm/questBook.js';
 import { askPace } from './homePace.js';
 import { skillsHeldBy, skillsSaid, relayedUses, renownKills } from './homeSkills.js';
 import { nightUses, boughtUses, saleUses, judgedCredit } from './homeSkills.js';
@@ -1108,12 +1108,12 @@ export class Character {
       // The place is the building the character stands in, or the town whose yards stand in its streets
       const seat = seatFor(h.owned.rooms ?? [], 'town');
       // a quest's piece is proved by its take (questBook.js): the piece the judge minted for it, once
-      const quested = questArrivals(questBookHeld(h), m.as ?? []);
+      const quested = questArrivals(questBookHeld(h), m.as ?? [], { seconds: (heldOf(h.heldClock) ?? newHeld()).seconds, log });
       if (quested.proved.size) h.heldClock = clockQuested(h.heldClock, quested.book);
       // a counter's pieces the stock judged stolen arrive for nothing, once each (homeTheft.js)
       this.stolen = stolenArrivals(this.stolen, m.as ?? [], quested, Date.now());
       for (const [k, n] of Object.entries(quested.room)) book = pieceBookOf({ ...(book ?? {}), sk: { ...(book?.sk ?? {}), [k]: (book?.sk?.[k] ?? 0) + n } });
-      const asks = stockAsksOf((m.as ?? []).filter((/** @type {any} */ a) => !quested.proved.has(a.i) && !proofs.stocked.has(a.i) && !proofs.no.has(a.i)), held, book, this.arrived);
+      const asks = stockAsksOf((m.as ?? []).filter((/** @type {any} */ a) => !quested.proved.has(a.i) && !quested.waits.has(a.i) && !proofs.stocked.has(a.i) && !proofs.no.has(a.i)), held, book, this.arrived);
       // a shelf's piece is paid for out of the gold the home holds: where the home only watches, none is refused for gold
       const funds = log ? {} : { gold: Math.max(0, this._goldHeld(h)) };
       // what a search turned up is asked where the character searched: any place it sits, a dungeon and the road too
@@ -1149,7 +1149,8 @@ export class Character {
       /** @type {{ a: any, uid: string | null }[]} every arrival the home takes, with the id it answers: the save's at once */
       const accepted = [];
       // the stock did not answer: where the rules are held its arrivals stand as they are, and are asked again
-      const waits = new Set(log ? [] : wants.filter((w) => w.got === null).map((w) => w.i));
+      // and a quest's piece waits for its quest's steps
+      const waits = new Set(log ? [] : [...wants.filter((w) => w.got === null).map((w) => w.i), ...quested.waits]);
       let bought = 0;
       for (const a of m.as ?? []) {
         // its prover refused it, or its proof may yet come
@@ -1903,6 +1904,8 @@ export class Character {
       let pieces = 0;
       // the levels of the foes the game server credited this character with killing, for its Renown (homeSkills.js)
       const kills = [];
+      /** @type {number[]} the kinds of foe it killed, a quest's steps where its script names them (questBook.js) */
+      const killed = [];
       /** @type {any} the last worn set a room judged, laid on the save once the batch is in */
       let wear = null;
       /** @type {any[]} each death's toll and each Resurrect's give-back, a change of its own */
@@ -1921,12 +1924,20 @@ export class Character {
           if (ev.k === 'loot' && ev.item != null && this._granted(h, ev.item)) pieces += 1;
           // a kill the seat struck no blow of pays no Renown, as its page counts it no kill (ownedFields.js)
           if (ev.k === 'kill' && ev.nb !== 1) kills.push(ev.l);
+          if (ev.k === 'kill' && ev.nb !== 1 && Number.isSafeInteger(ev.t)) killed.push(ev.t);
           // a death the server called costs the purse the home holds at once, and a raise it heard gives that back
           if (ev.k === 'death' || ev.k === 'raised') tolls.push(this._deathToll(h, o, ev.k, c));
         }
         o.n[ev.k] = (o.n[ev.k] ?? 0) + 1;
       }
       if (fresh.length) o.at[producer] = fresh[fresh.length - 1].s;
+      const quests = killed.length ? questKillsSeen(questBookHeld(h), killed) : null;
+      const quested = !!quests && !sameValue(quests, questBookOf(questBookHeld(h)));
+      if (quested) {
+        h.heldClock = clockQuested(h.heldClock, quests);
+        h.dirty = true;
+        h.due ??= Date.now() + HOME_FLUSH_LATER_MS;
+      }
       if (wear) this._wornLaid(h, wear.worn);
       o.pc += c;
       const ch = { ...(Object.keys(u).length ? { u } : {}), ...(c ? { c } : {}) };
@@ -1939,7 +1950,7 @@ export class Character {
         this.ownKept = { o, at: { ...o.at } };
       }
       // the piece book is on the record: a grant taken in is stored with it, so a stop does not lose it
-      if (pieces) await this._keepLight();
+      if (pieces || quested) await this._keepLight();
       if (fresh.length) this._tellOwn(fresh);
       if (told) this._tell({ t: 'own', ...told });
       for (const toll of tolls.filter(Boolean)) this._tell({ t: 'own', ...this._change(o, toll) });
@@ -2814,8 +2825,11 @@ export class Character {
         await this._arm();
       };
       if (m.k === 'end') {
-        // a success's regard is the judge's where the server holds the guilds (homeQuests.js questStanding)
-        const won = m.ok === 1 && groupHeld('guilds') ? questTakeFaction(book, m.s) : 0;
+        // a success's regard is the judge's where the server holds the guilds (homeQuests.js questStanding), for a
+        // quest whose steps the server saw
+        const take = (book.t ?? []).find((t) => t.s === m.s) ?? null;
+        const played = questStepsSeen(take, (heldOf(h.heldClock) ?? newHeld()).seconds) || mode === 'log';
+        const won = m.ok === 1 && groupHeld('guilds') && played ? questTakeFaction(book, m.s) : 0;
         const stood = won ? await questStanding(this.env, h.id, h.save, won) : null;
         if (this.held !== h) return;
         if (stood) h.save = stood;
@@ -2840,7 +2854,7 @@ export class Character {
       if (this.held !== h) return;
       if (!minted) return no('judge', { n: book.n });
       const seconds = (heldOf(h.heldClock) ?? newHeld()).seconds;
-      const next = questTaken(book, { s: m.s, n: m.n, at: seconds, gold: minted.gold, prints: questPrints(minted.items), f: m.f });
+      const next = questTaken(book, { s: m.s, n: m.n, at: seconds, gold: minted.gold, prints: questPrints(minted.items), f: m.f, foes: minted.foes });
       await kept(next);
       console.log(`quests: ${h.id} ${mode} took ${m.s} on roll ${m.n}: gold ${JSON.stringify(minted.gold)}, pieces ${Object.keys(minted.items).length}`);
       this._tellOne(ws, { t: 'quested', q, ok: true, n: next.n, gold: minted.gold, items: minted.items });

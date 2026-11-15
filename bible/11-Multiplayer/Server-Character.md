@@ -1379,9 +1379,9 @@ port's patches, the mods', the questlines' and the starts', with the questlines'
 each `Item` line with the game's own `Item`, so the same code mints on both sides.
 
 **Gold.** Quest gold is the gain kind `quest` with the item's key. The home pays it out of the take
-(`questGoldLeft`, in `claimsWorked`): what was minted and `QUEST_GOLD_FACTOR` over it, the questlines' best
-outcome, across every claim of that item. A quest's settling claims its gold as a whole (`*`), paid only out of
-an item it began to pay. Gold with no key, or no take, is paid nothing. Both ways gold reaches the purse name the
+(`questGoldLeft`, in `claimsWorked`): what was minted, across every claim of that item (`QUEST_GOLD_FACTOR` is 1).
+A questline outcome's gold over the mint is the page's word, and is not paid. A quest's settling claims its gold as
+a whole (`*`), paid only out of what is left of an item it began to pay. Gold with no key, or no take, is paid nothing. Both ways gold reaches the purse name the
 key: `get item` (`questGold`) and the reward's pile (`coinTaken`, `src/systems/item/itemTransfer.js`).
 
 **Pieces.** A piece that carries a quest's key arrives as kind `quest` (`src/systems/packWatch.js`). It is proved
@@ -1398,8 +1398,14 @@ roll of a script is taken once. A script taken again ends its old take. A book h
 **Quests from before.** The first time a home makes the book ready it takes in the quests the save holds as they
 stand (`questsAdopted`, roll `QUEST_OLD`): each gold item not yet paid and each piece.
 
-**What is not the home's yet.** That a quest's steps were done is the page's word: a take pays whenever its page
-claims it. The questor's faction, the faction's power and the region's prices are the page's word, within the
+**The steps.** A take pays its gold and proves its pieces once the server saw its steps (`questStepsSeen`). The
+judge's mint names the kinds of foe the script names (`foes`), and the take keeps them (`fo`). A take that names
+a foe waits until the game server tells a kill of one of its kinds after the take (`questKilled`, from `_events`):
+one kill is one take's. A take that names none waits `QUEST_STEPS_S` held seconds. Until then its gold answers
+`wait`, which the page asks again, and its piece waits. Under `log` it pays and counts `log-quest-steps`. A
+success's regard waits for the steps too.
+
+**What is not the home's yet.** Which steps of a foe-less quest were done is the page's word. The questor's faction, the faction's power and the region's prices are the page's word, within the
 game's bounds. A questline's ending gear, standing and legal reputation are the page's.
 
 | Line | When |

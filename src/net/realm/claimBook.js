@@ -3,7 +3,7 @@
 // `_gain`). A source names itself by a kind and a key, and a key pays once while it lives. Each kind caps one gain,
 // and every gain shares a ceiling for an hour of held play. The book rides the held clock (heldClock.js `cb`), so it
 // goes where the save goes. Pure: the home, the page and the tests run it.
-import { questBookOf, questGoldLeft, questGoldPaid } from './questBook.js';
+import { questBookOf, questGoldLeft, questGoldPaid, questTakeOf, questStepsSeen } from './questBook.js';
 import { proofValid } from './proofBook.js';
 
 /** The most claims one frame carries. */
@@ -336,6 +336,15 @@ export function claimsWorked(held, flags, claims, { level, log = false, waited =
   let al = 0;
   const rs = [];
   for (const asked of claims) {
+    // a quest's gold waits until the server saw its steps (questBook.js questStepsSeen); a claim paid before is answered
+    const take = asked.k === 'quest' && !book?.ri?.some(([i]) => i === asked.i) ? questTakeOf(quests, asked.key) : null;
+    if (take && !questStepsSeen(take, held?.seconds ?? 0)) {
+      out = flagsWith(out, log ? 'log-quest-steps' : 'quest-steps');
+      if (!log) {
+        rs.push({ i: asked.i, c: 0, why: 'wait' });
+        continue;
+      }
+    }
     // a quest's gold is its take's: the page names the item, and the home's book says what is left of it
     const left = asked.k === 'quest' ? questGoldLeft(quests, asked.key) : null;
     const claim = left == null ? asked : { ...asked, left };

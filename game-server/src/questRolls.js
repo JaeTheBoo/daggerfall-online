@@ -13,11 +13,12 @@ import { applyForageFix } from '../../src/systems/foraging/foragingLaw.js';
 import { questlineLines } from '../../src/systems/questlines/qlPatches.js';
 import { Quest } from '../../src/systems/quest/quest.js';
 import { Item, setQuestItemDice } from '../../src/systems/quest/item.js';
+import { Foe } from '../../src/systems/quest/foe.js';
 import { seededRolls } from '../../src/systems/seededRolls.js';
 import { isGoldPieces } from '../../src/systems/inventory.js';
 import {
   QUEST_ROLL_KIND, QUEST_SEED_RE, QUEST_ITEMS_MAX, QUEST_RANK_MOST, QUEST_POWER_MOST, QUEST_PRICE_MOST, questKeyOf,
-  questDiceName, QUEST_NAME_RE,
+  questDiceName, QUEST_NAME_RE, QUEST_FOES_MAX,
 } from '../../src/net/realm/questBook.js';
 import { asOnlinePage } from './lootRolls.js';
 
@@ -101,7 +102,8 @@ const askOk = (m) =>
 
 /**
  * The items of script `m.s` minted on the seed: `gold` the coin of each gold item and `items` each other piece, by
- * its symbol. An item's line the game cannot read mints nothing, as a quest with it would not start.
+ * its symbol, and `foes` the kinds of foe it names. An item's line the game cannot read mints nothing, as a quest
+ * with it would not start.
  * @param {any} m @param {string} [root]
  */
 export function questMinted(m, root = ROOT) {
@@ -116,11 +118,23 @@ export function questMinted(m, root = ROOT) {
   const gold = {};
   /** @type {Record<string, any>} */
   const items = {};
+  // the kinds of foe the script names: its steps, which the home holds its rewards to (questBook.js questStepsSeen)
+  /** @type {Set<number>} */
+  const foes = new Set();
   const was = setQuestItemDice((_q, sym) => ({ rolls: seededRolls(questDiceName(m.sd, m.n, m.s, sym)), key: questKeyOf(m.s, m.n, sym) }));
   try {
     let qbn = false;
     for (const line of lines) {
       if (/^\s*qbn:/i.test(line)) qbn = true;
+      if (qbn && /^\s*foe\s/i.test(line) && foes.size < QUEST_FOES_MAX) {
+        try {
+          const t = new Foe(quest, line).foeType;
+          if (Number.isSafeInteger(t) && t >= 0) foes.add(t);
+        } catch {
+          // a foe the game cannot name
+        }
+        continue;
+      }
       if (!qbn || !/^item/i.test(line) || Object.keys(gold).length + Object.keys(items).length >= QUEST_ITEMS_MAX) continue;
       try {
         const it = new Item(quest, line);
@@ -136,7 +150,7 @@ export function questMinted(m, root = ROOT) {
   } finally {
     setQuestItemDice(was);
   }
-  return { gold, items };
+  return { gold, items, foes: [...foes] };
 }
 
 /** The answer to a mint's body, as the judge answers an act: never a save. @param {any} m */

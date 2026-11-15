@@ -5,6 +5,7 @@
 import { JUDGE_KEY_HEADER, JUDGE_PATH, JUDGE_WAIT_MS } from '../../src/net/realm/actKinds.js';
 import { heldOf, newHeld } from '../../src/net/realm/heldClock.js';
 import { QUEST_ROLL_KIND, questBookOf, questBookSeeded, questsAdopted, questPieceProved, guildRankHeld } from '../../src/net/realm/questBook.js';
+import { questKeyParts, questStepsSeen, questKilled, QUEST_FOES_MAX } from '../../src/net/realm/questBook.js';
 import { printOf, stacks, stackKeyOf, countOf } from '../../src/net/realm/pieceBook.js';
 import { judgeOn, askJudge } from './homeActs.js';
 import { STANDING_KIND } from '../../src/net/realm/actKinds.js';
@@ -49,9 +50,9 @@ export function questAskOf(m, book, save, level) {
 }
 
 /**
- * The judge's mint for `ask`: `{ gold, items }` by symbol, or null when it cannot be reached, holds no such script
- * or did not answer well. @param {any} env @param {Record<string, unknown>} ask
- * @returns {Promise<{ gold: Record<string, number>, items: Record<string, any> } | null>}
+ * The judge's mint for `ask`: `{ gold, items }` by symbol and the kinds of foe the script names (`foes`), or null
+ * when it cannot be reached, holds no such script or did not answer well. @param {any} env @param {Record<string, unknown>} ask
+ * @returns {Promise<{ gold: Record<string, number>, items: Record<string, any>, foes: number[] } | null>}
  */
 export async function askQuestRoll(env, ask) {
   if (!judgeOn(env)) return null;
@@ -69,7 +70,8 @@ export async function askQuestRoll(env, ask) {
         : await fetch(`${env.GS_JUDGE_URL}${JUDGE_PATH}`, init);
     const out = await res.json().catch(() => null);
     if (out?.ok !== true || !record(out.gold) || !record(out.items)) return null;
-    return { gold: out.gold, items: out.items };
+    const foes = (Array.isArray(out.foes) ? out.foes : []).filter((t) => Number.isSafeInteger(t) && t >= 0).slice(0, QUEST_FOES_MAX);
+    return { gold: out.gold, items: out.items, foes };
   } catch {
     return null;
   }
@@ -81,25 +83,39 @@ export const questPrints = (items) => Object.fromEntries(Object.entries(items).m
 
 /**
  * The arrivals of a pack frame that a take proves: a piece that names a quest's item by its key and is the piece the
- * judge minted for it. Answers the book after, the arrivals proved by their ids, and the room each stacking kind is
- * given. @param {QuestBook | null} book @param {any[]} arrivals
+ * judge minted for it, once the server saw the take's steps by held second `seconds` (questStepsSeen); before, where
+ * the home holds the rules, it waits. Answers the book after, the arrivals proved and those that wait by their ids,
+ * and the room each stacking kind is given. @param {QuestBook | null} book @param {any[]} arrivals
+ * @param {{ seconds?: number, log?: boolean }} [at]
  */
-export function questArrivals(book, arrivals) {
+export function questArrivals(book, arrivals, { seconds = Infinity, log = true } = {}) {
   let b = questBookOf(book);
   /** @type {Set<string>} */
   const proved = new Set();
+  /** @type {Set<string>} */
+  const waits = new Set();
   /** @type {Record<string, number>} */
   const room = {};
   for (const a of arrivals) {
     if (a?.k !== 'quest' || typeof a.it?.questKey !== 'string') continue;
+    const k = questKeyParts(a.it.questKey);
+    const take = k ? (b?.t ?? []).find((t) => t.s === k.s && t.n === k.n) : null;
+    if (take && !log && !questStepsSeen(take, seconds)) {
+      waits.add(a.i);
+      continue;
+    }
     const v = questPieceProved(b, a.it.questKey, printOf(a.it));
     if (!v.ok) continue;
     b = v.book;
     proved.add(a.i);
     if (stacks(a.it)) room[stackKeyOf(a.it)] = (room[stackKeyOf(a.it)] ?? 0) + v.many;
   }
-  return { book: b, proved, room };
+  return { book: b, proved, waits, room };
 }
+
+/** The book after the game server told kills of foe kinds `kinds`, one take each (questBook.js questKilled).
+ *  @param {QuestBook | null} book @param {number[]} kinds */
+export const questKillsSeen = (book, kinds) => kinds.reduce((b, t) => questKilled(b, t), questBookOf(book));
 
 /**
  * The home's save `text` with a quest's success counted where the server holds the guilds: the judge moves the regard

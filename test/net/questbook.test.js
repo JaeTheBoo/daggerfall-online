@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {
   questBookOf, questBookSeeded, questFrameOk, takeRefused, questTaken, questGoldLeft, questGoldPaid, questPieceProved,
   questEnded, questKeyOf, questKeyParts, questWholeKey, questDiceName, guildRankHeld, questsAdopted, QUEST_SEED_BACK,
-  QUEST_TAKES_MAX, QUEST_GOLD_FACTOR, QUEST_OLD, QUEST_RANK_MOST, QUEST_POWER_MOST,
+  QUEST_TAKES_MAX, QUEST_GOLD_FACTOR, QUEST_OLD, QUEST_RANK_MOST, QUEST_POWER_MOST, QUEST_STEPS_S, questKilled, questStepsSeen,
 } from '../../src/net/realm/questBook.js';
 import { claimsWorked, CLAIM_KINDS } from '../../src/net/realm/claimBook.js';
 import { heldOf, newHeld } from '../../src/net/realm/heldClock.js';
@@ -17,7 +17,8 @@ const fresh = () => questBookSeeded(null, () => SEED);
 const id = (n) => n.toString(16).padStart(16, '0');
 
 test('quest book: its numbers are the game\'s own', () => {
-  assert.equal(QUEST_GOLD_FACTOR, OUTCOME_GOLD_MAX, 'the questlines\' best outcome');
+  assert.equal(QUEST_GOLD_FACTOR, 1, 'what the script minted: the questlines\' outcome over it is the page\'s word');
+  assert.ok(OUTCOME_GOLD_MAX > QUEST_GOLD_FACTOR);
   assert.equal(QUEST_POWER_MOST, MAX_POWER);
   assert.equal(QUEST_RANK_MOST, RANK_REQ_REPUTATION.length - 1, 'the top rank');
 });
@@ -61,34 +62,60 @@ test('quest book: a quest is taken on the roll the book is at, once', () => {
   assert.equal(takeRefused(full, 'ONE_MORE', full.n), 'full');
 });
 
-test('quest book: gold is paid out of its take, to the best outcome and no further', () => {
+test('quest book: gold is paid out of its take, as it was minted and no further', () => {
   let b = questTaken(fresh(), { s: 'A', n: 0, at: 0, gold: { _gold_: 600, _other_: 200 } });
   const key = questKeyOf('A', 0, '_gold_');
-  assert.equal(questGoldLeft(b, key), 900, 'what was minted, and the questlines\' best outcome over it');
+  assert.equal(questGoldLeft(b, key), 600, 'what was minted');
   assert.equal(questGoldLeft(b, questKeyOf('A', 0, '_none_')), 0);
   assert.equal(questGoldLeft(b, questKeyOf('A', 1, '_gold_')), 0, 'another roll is another quest');
   assert.equal(questGoldLeft(b, questKeyOf('B', 0, '_gold_')), 0);
   assert.equal(questGoldLeft(b, 'nonsense'), 0);
-  // a settling of how the quest ended adds to a reward it began to pay, never to one unpaid
+  // a settling of how the quest ended pays what is left of a reward it began to pay, never past the mint
   assert.equal(questGoldLeft(b, questKeyOf('A', 0, '*')), 0);
-  b = questGoldPaid(b, key, 600);
-  assert.equal(questGoldLeft(b, key), 300);
-  assert.equal(questGoldLeft(b, questKeyOf('A', 0, '*')), 300);
-  b = questGoldPaid(b, questKeyOf('A', 0, '*'), 250);
-  assert.deepEqual([questGoldLeft(b, key), questGoldLeft(b, questKeyOf('A', 0, '_other_'))], [50, 300]);
+  b = questGoldPaid(b, key, 250);
+  assert.equal(questGoldLeft(b, key), 350);
+  assert.equal(questGoldLeft(b, questKeyOf('A', 0, '*')), 350);
   b = questGoldPaid(b, key, 9999);
-  assert.equal(questGoldLeft(b, key), 0, 'never past what is left');
-  assert.equal(b.t[0].g[0][2], 900);
+  assert.deepEqual([questGoldLeft(b, key), questGoldLeft(b, questKeyOf('A', 0, '*')), questGoldLeft(b, questKeyOf('A', 0, '_other_'))], [0, 0, 200], 'never past what is left');
+  assert.equal(b.t[0].g[0][2], 600);
   // through the gain door: the claim is cut to what is left, and the book moves by what was paid
   const held = { ...newHeld(), seconds: 100, qb: questTaken(fresh(), { s: 'A', n: 0, at: 0, gold: { _gold_: 600 } }) };
-  const w = claimsWorked(held, null, [{ i: id(1), k: 'quest', key, c: 700 }, { i: id(2), k: 'quest', key, c: 700 }, { i: id(3), k: 'quest', c: 50 }, { i: id(4), k: 'quest', key: 'B|0|_gold_', c: 50 }], { level: 3 });
-  assert.deepEqual(w.rs.map((r) => [r.c, r.why]), [[700, undefined], [200, 'cap'], [0, 'cap'], [0, 'cap']]);
-  assert.deepEqual([w.c, questGoldLeft(w.held.qb, key), w.flags], [900, 0, { cap: 3 }]);
+  const w = claimsWorked(held, null, [{ i: id(1), k: 'quest', key, c: 900 }, { i: id(2), k: 'quest', key, c: 700 }, { i: id(3), k: 'quest', c: 50 }, { i: id(4), k: 'quest', key: 'B|0|_gold_', c: 50 }], { level: 3 });
+  assert.deepEqual(w.rs.map((r) => [r.c, r.why]), [[600, 'cap'], [0, 'cap'], [0, 'cap'], [0, 'cap']]);
+  assert.deepEqual([w.c, questGoldLeft(w.held.qb, key), w.flags], [600, 0, { cap: 4 }]);
   // where the home only watches, the page's word is paid and counted, and the take still moves by what it held
   const log = claimsWorked(held, null, [{ i: id(1), k: 'quest', key, c: 5000 }], { level: 3, log: true });
   assert.deepEqual([log.c, questGoldLeft(log.held.qb, key), log.flags], [5000, 0, { 'log-cap': 1 }]);
   assert.equal(CLAIM_KINDS.quest.cap(1, {}), 0, 'a quest\'s gold with no take pays nothing');
   assert.equal('questbig' in CLAIM_KINDS, false);
+});
+
+test('quest book: a quest pays once the server saw its steps: a kill of a foe its script names, or its time stood', () => {
+  const key = questKeyOf('A', 0, '_gold_');
+  const giant = questTaken(fresh(), { s: 'A', n: 0, at: 10, gold: { _gold_: 400 }, foes: [16, 16, -1, /** @type {any} */ ('x')] });
+  assert.deepEqual(giant.t[0].fo, [16], 'each kind once, and only a kind');
+  const claim = [{ i: id(1), k: 'quest', key, c: 400 }];
+  // no kill yet: the gold waits, however long the quest stands, and nothing of it is spent
+  const before = claimsWorked({ ...newHeld(), seconds: 99_999, qb: giant }, null, claim, { level: 3 });
+  assert.deepEqual([before.c, before.rs, before.flags], [0, [{ i: id(1), c: 0, why: 'wait' }], { 'quest-steps': 1 }]);
+  assert.equal(questGoldLeft(before.held.qb, key), 400);
+  // a kill of another kind is no step of it; one of its kind is, for one take
+  assert.equal(questKilled(giant, 3)?.t?.[0].ks, undefined);
+  const two = questTaken(questKilled(giant, 16), { s: 'B', n: 1, at: 20, foes: [16] });
+  assert.deepEqual(two.t?.map((t) => t.ks), [1, undefined]);
+  assert.deepEqual(questKilled(two, 16)?.t?.map((t) => t.ks), [1, 1], 'the next kill is the next take\'s');
+  const after = claimsWorked({ ...newHeld(), seconds: 11, qb: questKilled(giant, 16) }, null, claim, { level: 3 });
+  assert.deepEqual([after.c, after.flags], [400, null]);
+  // a script that names no foe pays once it has stood its time
+  const errand = questTaken(fresh(), { s: 'C', n: 0, at: 10, gold: { _gold_: 50 } });
+  const ask = [{ i: id(2), k: 'quest', key: questKeyOf('C', 0, '_gold_'), c: 50 }];
+  assert.equal(claimsWorked({ ...newHeld(), seconds: 10 + QUEST_STEPS_S - 1, qb: errand }, null, ask, { level: 3 }).c, 0);
+  assert.equal(claimsWorked({ ...newHeld(), seconds: 10 + QUEST_STEPS_S, qb: errand }, null, ask, { level: 3 }).c, 50);
+  // where the home only watches the gold is paid and the steps counted; a quest from before the book stands
+  const log = claimsWorked({ ...newHeld(), seconds: 11, qb: giant }, null, claim, { level: 3, log: true });
+  assert.deepEqual([log.c, log.flags], [400, { 'log-quest-steps': 1 }]);
+  assert.equal(questStepsSeen({ s: 'D', n: QUEST_OLD, at: 0, fo: [16] }, 0), true);
+  assert.equal(questStepsSeen(null, 0), true);
 });
 
 test('quest book: a piece is proved by its take, once', () => {
@@ -130,7 +157,7 @@ test('quest book: the quests a save holds are taken in once, as they stand', () 
   };
   const b = questsAdopted({ ...fresh(), n: 4 }, save, (it) => `p${it.templateIndex}`, 77);
   assert.deepEqual(b, { sd: SEED, n: 4, ad: 1, t: [{ s: 'A', n: QUEST_OLD, at: 77, g: [['_gold_', 480, 0]], p: [['_letter_', 'p9', 1]] }] });
-  assert.equal(questGoldLeft(b, questKeyOf('A', QUEST_OLD, '_gold_')), 720);
+  assert.equal(questGoldLeft(b, questKeyOf('A', QUEST_OLD, '_gold_')), 480);
   assert.deepEqual(questsAdopted(b, { quest: { machine: { quests: [{ questName: 'B', resources: [] }] } } }, () => 'x', 0), b, 'once');
   assert.deepEqual(questsAdopted(fresh(), {}, () => 'x', 0), { sd: SEED, n: 0, ad: 1 });
   // the key of a quest's gold as a whole, off any of its items
