@@ -51,6 +51,9 @@ import { VIT_DUE_MS } from '../../game-server/src/seatVitals.js';
 import { WEAPONS } from '../../src/characters/weapons.js';
 import { ARTIFACTS } from '../../src/systems/artifactEffects.js';
 import { ENCHANTMENT_TYPES } from '../../src/formats/magicDef.js';
+import { RoomTable } from '../../game-server/src/rooms.js';
+import { seatPlayer, seatFrame } from '../../game-server/src/seats.js';
+import { fieldLevel } from '../../game-server/src/levels.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
@@ -595,4 +598,56 @@ test('pools: a use of a piece the room’s sheet does not hold yet is credited w
   assert.ok(lines.some((l) => l.includes(`used an item of template ${REST_ITEM.Tonic} its record does not hold`)));
   assert.ok(Math.abs(p.fatigue - seat.vitals.f.v) < 1, 'and the page shows the server’s count');
   host.stop();
+});
+
+test('pools: in a cell under all a body walked and run on the page’s own feet owes the band’s fatigue; a free or a placed batch owes none', { skip }, async () => {
+  const files = loadGameFiles(ARENA2);
+  const CELL = 'world:12,27';
+  const HERE = [40000, 12, 90000];
+  const rooms = new RoomTable({ placeOf: (key) => fieldLevel(files, key), log: () => {} });
+  const sent = [];
+  let now = 1000;
+  const conn = { send: (f) => sent.push(f), close() {}, open: () => true };
+  const seat = seatPlayer({ rooms, conn, roomKey: CELL, who: { s: 'acct', n: 'Walker' }, hello: { tok: 't', vt: 1 }, log: () => {}, clock: () => now, foes: true, vitals: 'all' });
+  await seat.welcomed;
+  const room = rooms.get(CELL);
+  await room.foes.ready;
+  const say = (frame) => seatFrame(rooms, seat, JSON.stringify(frame));
+  const L = seat.vitals;
+  const fm = maxFatigue(seat.sheet);
+  let n = 0;
+  const report = (f) => room.foes.vitals.report(seat, { n: ++n, w: L.word, h: seat.sheet.maxHealth, hm: seat.sheet.maxHealth, m: null, mm: null, f, fm, u: [], g: [], cv: null }, now);
+  say({ t: 'in', f: [[0.05, 0, 0, 0, 0, 0]], p: HERE });
+  room.step((now += 50));
+  report(fm);
+  const loss = poolBookOf(seat.sheet).loss;
+  const at = (k) => Math.trunc(k * loss * FATIGUE_DRAIN_SCALE);
+  /** `s` seconds of batches, each 50 ms of frames moving `fwd` with `bits`, the body going `mps` along x. */
+  const go = (s, { fwd = 1, bits = 0, more = {}, mps = 3 } = {}) => {
+    for (let k = 0; k < s * 20; k++) {
+      const p = [seat.shadow.motor.pos[0] + mps * 0.05, HERE[1], HERE[2]];
+      say({ t: 'in', f: [[0.05, 0, 0, fwd, 0, bits]], p, ...more });
+      room.step((now += 50));
+    }
+  };
+  go(ROUND_S + 0.5);
+  assert.deepEqual(L.f.dues.filter((_, i) => i % 2), [at(FATIGUE_LOSS.Default)], 'a minute’s walk owes the walk’s loss');
+  report(fm - at(FATIGUE_LOSS.Default));
+  assert.equal(L.f.dues.length, 0, 'the page’s fall paid it');
+  go(ROUND_S + 0.5, { bits: 1 });
+  const owed = () => L.f.dues.filter((_, i) => i % 2).reduce((x, y) => x + y, 0);
+  assert.equal(owed(), at(FATIGUE_LOSS.Running), 'a minute’s run owes the run’s');
+  report(fm - at(FATIGUE_LOSS.Default) - at(FATIGUE_LOSS.Running));
+  go(2 * ROUND_S, { more: { free: true } });
+  go(2 * ROUND_S, { fwd: 0, mps: 0 });
+  go(1, { more: { anchor: true } });
+  assert.equal(L.f.dues.length, 0, 'a free batch, a body standing and a placed one owe nothing');
+  // a walk the page never pays: past the wait, off the credit and cut
+  L.f.credit = 0;
+  go(ROUND_S + 0.5);
+  now += VIT_DUE_MS + 500;
+  room.step(now);
+  go(0.05, { fwd: 0, mps: 0 });
+  const cut = sent.filter((f) => f.t === 'vit' && f.cf);
+  assert.ok(cut.length === 1 && cut[0].cf >= at(FATIGUE_LOSS.Default) - 1, `the unpaid walk is cut: ${JSON.stringify(cut)}`);
 });

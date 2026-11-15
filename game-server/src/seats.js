@@ -32,6 +32,7 @@ import { wearAct, wearPump, wearWelcomed, wearLeft, kitTold } from './seatWear.j
 import { readGsWear } from '../../src/net/gsWear.js';
 import { rereadSeat } from './seatReread.js';
 import { parkVitals, letVitalsGo } from './vitalsCarry.js';
+import { exerted } from './poolDue.js';
 import { readGsPull } from '../../src/net/gsWire.js';
 import { staffPulls, pulledHere } from './staffPull.js';
 
@@ -116,6 +117,8 @@ export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, lo
       : new MovementShadow({ level: room.level, stats, report, enforce, send: seat.send, clock, trail: seat.trail, moved, picked, lot });
     // a cell's body is held to its character's own pace, on the sheet the seat stands now (fieldBody.js fieldMps)
     if (seat.shadow instanceof FieldBody) seat.shadow.sheetOf = () => seat.sheet;
+    // and its steps owe the fatigue its page's band charges, as a replayed body's do (poolDue.js)
+    if (seat.shadow instanceof FieldBody) seat.shadow.exerted = (m, dt) => exerted(seat, m, dt);
     // what explains a long placement of the body here (placeCause.js): the room's spots, its save, where it stood
     if (seat.shadow instanceof MovementShadow || seat.shadow instanceof FieldBody) seat.shadow.causes = new PlaceCauses({ level: room.level, room: roomKey, carry: seat.events?.carry ?? null, sheet: read?.record?.sheet ?? null, staff: seat.staff });
     if (seat.shadow instanceof MovementShadow || seat.shadow instanceof FieldBody) seat.shadow.said = (line) => log(`shadow: ${seat.name} in ${roomKey} ${line}`);

@@ -731,8 +731,10 @@ magic round its page runs, so a rest also credits the sky’s heal and the recor
 game minute’s loss and a jump’s. Each step the shadow replays (`seatEvents.js` `tallyMotion`, `poolDue.js`) owes the
 least the page’s band charges: a walk’s loss for each minute of unbroken motion, a run’s more for each of unbroken
 running, at the least multiplier the record allows. The page’s own falls pay the dues, before or after. A due no fall
-paid in `VIT_DUE_MS` comes off the credit, and what that lacks is cut. The open world replays no steps, so it owes
-none there.
+paid in `VIT_DUE_MS` comes off the credit, and what that lacks is cut. A cell of the open world replays no steps,
+so its body owes by its page's own frames (`fieldBody.js` `_exert`): moving while its input moves it, running while
+the run key is held with it out of the water, and a jump where its page said it jumped. A free or a placed batch owes
+none.
 
 **The client.** `src/scenes/gsVitalsHost.js` is wired by `gsShadowHost.js`, so no host grows. The hello says `vt`.
 While the welcome says `vt`, the client applies each `harm` frame's word, rolls its door on the seed, and sends its
