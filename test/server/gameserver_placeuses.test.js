@@ -59,17 +59,18 @@ async function firstOf(/** @type {number} */ type) {
 }
 
 /** A room of building `key` counting one record's seat under all, and its page's vitals host beside it. */
-async function served(/** @type {string} */ key, /** @type {any} */ sheet) {
+async function served(/** @type {string} */ key, /** @type {any} */ sheet, from = 'record') {
   const level = await interiorLevel(files, key, ROOT, undefined, { foes: true });
   assert.ok(level?.interior, key);
   const room = new RoomFoes({ level, log: () => {}, vitals: 'all' });
   await room.stand(5);
-  const seat = { account: 'acct-p', ci: 'r1', name: 'Pilgrim', rid: 'relay-p', sheet, sheetFrom: 'record', level: sheet.level, sent: /** @type {any[]} */ ([]), send(/** @type {any} */ f) { this.sent.push(f); }, shadow: { anchored: true, motor: { pos: [0, 0, 0] } } };
+  const seat = { account: 'acct-p', ci: 'r1', name: 'Pilgrim', rid: 'relay-p', sheet, sheetFrom: from, level: sheet.level, sent: /** @type {any[]} */ ([]), send(/** @type {any} */ f) { this.sent.push(f); }, shadow: { anchored: true, motor: { pos: [0, 0, 0] } } };
   room.vitals.join(seat, { vt: true, signed: sheet.level }, 0);
   const entity = { health: sheet.maxHealth, maxHealth: sheet.maxHealth, magicka: sheet.maxMagicka, maxMagicka: sheet.maxMagicka, fatigue: maxFatigue(sheet), stats: sheet.stats, items: [] };
   let clock = 1000;
+  const line = { up: true };
   const up = /** @type {any[]} */ ([]);
-  const host = createGsVitalsHost({ mode: 'interior' }, { live: () => true, send: (f) => up.push(f) > 0, entity, now: () => clock, timers: { setTimeout: () => 1, clearTimeout() {} } });
+  const host = createGsVitalsHost({ mode: 'interior' }, { live: () => line.up, send: (f) => up.push(f) > 0, entity, now: () => clock, timers: { setTimeout: () => 1, clearTimeout() {} } });
   host.welcome(true);
   /** What the page has to say at `t`, read by the server; the page applies each cut it is answered. */
   const report = (/** @type {number} */ t) => {
@@ -79,7 +80,7 @@ async function served(/** @type {string} */ key, /** @type {any} */ sheet) {
     for (const f of up.slice(before)) room.vitals.report(seat, readGsVit(f), t);
     for (const f of seat.sent.splice(0)) if (f.t === 'vit') host.apply(f);
   };
-  return { room, seat, entity, report, host, up };
+  return { room, seat, entity, report, host, up, line };
 }
 
 const pilgrim = (/** @type {any} */ more = {}) => Object.assign(stockSheet(), { level: 5, maxHealth: 100, maxMagicka: 100, ...more });
@@ -108,8 +109,9 @@ test('places: a temple heals its own whole, and a tavern pours its strongest dri
 
 test('places: a member healed at her temple keeps it under all; unsaid, or said for one not owed it, it is cut', { skip }, async () => {
   const temple = await firstOf(BUILDING_TYPES.Temple);
-  for (const [sheet, told, kept] of [[arkayOwn(), true, true], [arkayOwn(), false, false], [pilgrim(), true, false]]) {
-    const { entity, report, seat, room } = await served(temple, sheet);
+  // the last: a rank only the page's own claim says, never the record's; at the first level, so its bank is small
+  for (const [sheet, told, kept, from] of [[arkayOwn(), true, true], [arkayOwn(), false, false], [pilgrim(), true, false], [Object.assign(arkayOwn(), { level: 1 }), true, false, 'claim']]) {
+    const { entity, report, seat, room } = await served(temple, sheet, from);
     report(1000);
     entity.health = 10;
     report(1250);
@@ -145,16 +147,17 @@ test('places: a drink at a tavern keeps its fatigue and magicka under all; one s
 
 test('places: the page names a service only while the server counts its pools', { skip }, async () => {
   const temple = await firstOf(BUILDING_TYPES.Temple);
-  const { up, report, host } = await served(temple, arkayOwn());
+  const { up, report, line } = await served(temple, arkayOwn());
   report(1000);
   placeUsed(GS_VIT_PLACES.heal);
   placeUsed(99);
   report(1300);
+  const mark = up.length;
   assert.deepEqual(up.at(-1).pl, [GS_VIT_PLACES.heal], JSON.stringify(up.at(-1)));
   assert.equal(readGsVit({ ...up.at(-1), pl: [99] }), null, 'a code no service has');
-  host.welcome(false);
+  line.up = false;
   placeUsed(GS_VIT_PLACES.heal);
-  host.welcome(true);
+  line.up = true;
   report(1700);
-  assert.equal(up.at(-1)?.pl, undefined, 'one used while the server counted nothing is not said');
+  assert.equal(up.slice(mark).some((f) => f.pl), false, 'one used while the server counted nothing is not said');
 });
