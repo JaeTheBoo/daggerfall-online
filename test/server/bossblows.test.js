@@ -129,7 +129,14 @@ test('the game server rolls a blow on the record: a fighter, a ranger and a mage
   const casts = [];
   for (let i = 0; i < 30; i++) casts.push((await mb.answer({ f: 't', saves: [], blows: [{ q: i, s: 'a', ci: mci, r: BOSS_KINDS.Spell, t: WARDEN, at: 9000 + i * 10, sp: [0, spellKey(ms.spells[0])] }], hurts: [] })).d[0][1]);
   assert.ok(casts.filter((d) => d > 0).length <= 2, `casts past casting's pace roll nothing: ${casts}`);
-  assert.equal((await mb.answer({ f: 't', saves: [], blows: [{ q: 1, s: 'a', ci: mci, r: BOSS_KINDS.Spell, t: WARDEN, at: 900_000, sp: [0, 12345] }], hurts: [] })).d[0][1], 0, 'a spell its book does not hold');
+  const spaced = async (q0, key) => {
+    const out = [];
+    for (let i = 0; i < 10; i++) out.push((await mb.answer({ f: 't', saves: [], blows: [{ q: q0 + i, s: 'a', ci: mci, r: BOSS_KINDS.Spell, t: WARDEN, at: 900_000 + q0 * 1000 + i * 5000, sp: [0, key] }], hurts: [] })).d[0][1]);
+    return out;
+  };
+  const unheld = await spaced(500, 12345), held = await spaced(600, spellKey(ms.spells[0]));
+  assert.deepEqual(unheld, Array(10).fill(0), 'a spell its book does not hold, cast at casting\'s pace');
+  assert.ok(held.some((d) => d > 0), `the same casts naming its own spell land: ${held}`);
   const none = await boss.answer({ f: 't', saves: [], blows: [{ q: 1, s: 'a', ci: CI(99), r: 0, t: WARDEN, at: 1 }], hurts: [] });
   assert.deepEqual([none.d, none.need], [[], [CI(99)]], 'no fold: asked for, nothing rolled');
   void sheet;
