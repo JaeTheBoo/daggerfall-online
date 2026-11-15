@@ -975,7 +975,8 @@ claim book in memory, with no judge and no save sent. It answers `gained`, one a
 a set time on the held clock, or for good. Every gain together stays under a ceiling for an hour of held play
 (`hourCeiling`), which drains as the clock runs. A claim over a cap or the ceiling is paid short. A claim asked again
 by its id pays nothing more. A `lone` kind is its own key, whatever the page names: starting gold (`start`) pays once
-a character.
+a character. Gold from a source nobody named (`misc`: the console's and the probes' door) caps at nothing, so it is
+paid only where the home watches.
 
 **What it writes.** The coin is one numbered change. It waits in the owned copy, as the game server's coin does,
 until a fold writes it into the save. The home stores its record and the copy in one write and leaves the save's

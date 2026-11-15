@@ -35,8 +35,9 @@ export const ROOM_MOST = 1_000_000_000_000;
  * @type {Readonly<Record<string, { cap: (level: number, claim: any) => number, life: number | null, soft?: boolean, room?: boolean, lone?: boolean }>>}
  */
 export const CLAIM_KINDS = Object.freeze({
-  // a source nobody named: small, and bounded by the hour alone
-  misc: { cap: () => 50, life: null },
+  // a source nobody named: nothing but the page's word stands behind it, so where the home holds the rules it pays
+  // nothing, and where it only watches it is paid whole and flagged
+  misc: { cap: () => 0, life: null },
   // a quest's gold: what its take still holds (questBook.js), which claimsWorked reads off the home's own book
   quest: { cap: (_lv, claim) => (Number.isSafeInteger(claim?.left) && claim.left > 0 ? claim.left : 0), life: null },
   bounty: { cap: (lv) => 2_000 + 1_000 * lv, life: 86_400 },

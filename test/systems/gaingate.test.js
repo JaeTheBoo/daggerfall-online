@@ -125,27 +125,32 @@ async function stood(claims) {
 
 test('gain gate: gold shows at once, the home\'s answer leaves exactly what it paid, and the save agrees', async () => {
   const { home, entity, checkpoint, settled } = await stood('on');
-  addGoldPieces(entity, 30);
+  addGoldPieces(entity, 30, 'pick');
   assert.equal(entity.goldPieces, 130, 'shown before any answer');
   assert.equal(gainPending(entity), 30);
   await settled();
   assert.deepEqual([entity.goldPieces, gainPending(entity)], [130, 0], 'the home paid it all');
   // past the small kind's cap the home pays the cap, and the purse says so within the answer
-  addGoldPieces(entity, 500);
+  addGoldPieces(entity, 500, 'pick');
   assert.equal(entity.goldPieces, 630);
   await settled();
-  assert.equal(entity.goldPieces, 180, 'cut to what the home paid');
+  assert.equal(entity.goldPieces, 280, 'cut to what the home paid');
+  // a source nobody named is the page's word alone: shown, and taken off at the answer
+  addGoldPieces(entity, 20);
+  assert.equal(entity.goldPieces, 300);
+  await settled();
+  assert.equal(entity.goldPieces, 280, 'paid nothing');
   const save = await checkpoint();
-  assert.equal(save.goldPieces, 180);
+  assert.equal(save.goldPieces, 280);
   assert.equal(home.held.flags?.purse, undefined, 'the purse agrees with the home');
-  assert.equal(home.held.flags?.cap, 1);
+  assert.equal(home.held.flags?.cap, 2);
 });
 
 test('gain gate: several gains of one tick go in one frame; gold out, another entity\'s gold and gold the server told are not claimed', async () => {
   const { entity, page, settled } = await stood('on');
-  addGoldPieces(entity, 5);
-  addGoldPieces(entity, 6);
-  addGoldPieces(entity, 7);
+  addGoldPieces(entity, 5, 'pick');
+  addGoldPieces(entity, 6, 'pick');
+  addGoldPieces(entity, 7, 'pick');
   addGoldPieces(entity, -4);
   addGoldPieces({ goldPieces: 0 }, 99);
   addGoldPieces(entity, 1000, TOLD);
@@ -158,7 +163,7 @@ test('gain gate: several gains of one tick go in one frame; gold out, another en
 
 test('gain gate: a save made before the answer leaves the gold out, and the home places it once', async () => {
   const { home, entity, page, ws, checkpoint, settled } = await stood('on');
-  addGoldPieces(entity, 40);
+  addGoldPieces(entity, 40, 'pick');
   // the claim and the checkpoint go before any answer is read: the save holds 100, and the page's `ca` is behind
   const sent = JSON.stringify({ ...JSON.parse(home.held.save), goldPieces: entity.goldPieces - gainPending(entity) });
   assert.equal(JSON.parse(sent).goldPieces, 100);
@@ -173,7 +178,7 @@ test('gain gate: a save made before the answer leaves the gold out, and the home
 test('gain gate: a frame that never went is asked again by the same ids and paid once', async () => {
   const { entity, page, timers, settled } = await stood('on');
   page.down = true;
-  addGoldPieces(entity, 25);
+  addGoldPieces(entity, 25, 'pick');
   await settled();
   assert.deepEqual([entity.goldPieces, gainPending(entity), timers.length], [125, 25, 1], 'shown, waiting, and a retry set');
   page.down = false;
