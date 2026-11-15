@@ -19,6 +19,7 @@ import { SERVICE_RULES } from './serviceActs.js';
 import { STATION_RULES } from './stationFeeActs.js';
 import { TRADE_RULES } from './tradeActs.js';
 import { YARD_RULES } from './yardActs.js';
+import { GUILD_RULES } from './guildActs.js';
 
 /** @type {Readonly<Record<string, (entity: any, a: any) => { ok: boolean, text: string }>>} */
 export const ACT_RULES = Object.freeze({
@@ -45,6 +46,7 @@ export const ACT_RULES = Object.freeze({
   ...STATION_RULES,
   ...TRADE_RULES,
   ...YARD_RULES,
+  ...GUILD_RULES,
 });
 
 /** Runs act `k` on `entity`; an act with no rule is refused. @param {any} entity @param {string} k @param {any} a */

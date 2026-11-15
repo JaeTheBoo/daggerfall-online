@@ -643,10 +643,25 @@ export function clearMembershipData(store) {
  *  eight temples and all ten orders at once. */
 export const membershipKey = (guild) => guild.guildGroup;
 
+/** Where the server holds the guilds, a join is asked of it as well (guildHeld.js). @type {((guild: any) => void) | null} */
+let _joinAsk = null;
+/** @param {unknown} fn */
+export function setGuildJoinAsk(fn) { _joinAsk = typeof fn === 'function' ? /** @type {any} */ (fn) : null; }
+/** The judged act's own join (guildActs.js), which asks nothing more. @param {Parameters<typeof joinGuild>} args */
+export function joinGuildJudged(...args) {
+  const ask = _joinAsk;
+  _joinAsk = null;
+  try {
+    return joinGuild(...args);
+  } finally {
+    _joinAsk = ask;
+  }
+}
 /** Join (:309-313): rank 0, and the 28-day clock starts now. The guild
  *  is stored beside the rank because the KEY no longer identifies it -
  *  one HolyOrder slot has to remember WHICH temple. */
 export function joinGuild(memberships, guild, now, store = null) {
+  _joinAsk?.(guild);
   const m = { guild: guild.name, rank: 0, lastRankChange: daySinceZero(now) };
   memberships[membershipKey(guild)] = m;
   // RR1: ThievesGuildRR / DarkBrotherhoodRR.Join - "Ensure reputation starts at at least 2 to give a 1 quest failure buffer"

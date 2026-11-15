@@ -28,6 +28,8 @@ import { tellHeldWaits } from './heldWaits.js';
 import { keptListsOf } from './skillSwapKept.js';
 import { padRegionTable, blankAccount, blankHouse, copyHouseSlot } from './banking.js';
 import { storedRewardBook } from '../net/realm/rewardBook.js';
+import { heldPageField } from '../net/realm/saveOwners.js';
+import { HELD_SETTERS } from './heldFieldSetters.js';
 
 /** @typedef {(entity: any, v: any, key: string) => void} FieldSetter */
 
@@ -241,6 +243,9 @@ export function applyServerFields(entity, set, { all = false } = {}) {
       if (canonical(entity[key]) !== was) moved.push(key);
       continue;
     }
+    // a held group's page field, the server's while it holds it (saveOwners.js holdPageFields)
+    if (heldPageField(key) && Object.hasOwn(HELD_SETTERS, key)) HELD_SETTERS[key](entity, v);
+    if (heldPageField(key) && Object.hasOwn(HELD_SETTERS, key)) moved.push(key);
     if (!Object.hasOwn(SERVER_FIELDS, key) || !Object.hasOwn(FIELD_SETTERS, key)) continue;
     const was = entity[key];
     FIELD_SETTERS[key](entity, v, key);

@@ -1391,6 +1391,13 @@ refits). She is refitted by `shipRefit` and sold back by `shipyardSell` at that 
 port's least and most for the day. Each moves its gold as the home's change. The home then refuses a `trade` gain
 (`trade-held`). A sale no record holds (a prize, an older ship, crew, plunder) is claimed as `sea`.
 
+**The guilds held.** Under `guilds:server` the memberships and the reputation (`guildMemberships`, `factionRep`,
+`pendingFactionRep`) are the server's, so a checkpoint never writes them. The hall's Join also asks `guildJoin`
+(`src/systems/guildActs.js`). The judge runs Daggerfall's own test on the home's save (`isEligibleToJoin`: the
+standing and the guild's skills) and writes the membership at rank 0. The two guilds joined by invitation have no
+such act. A rank review at checkout is not built, and nor is reputation from a quest's end, a crime caught, a kill or
+a donation. While the group is held, those stay where the home last set them, so it stays off.
+
 ## The switches
 
 - The game server: `GS_GRANT_KEY` signs, `GS_GRANT_AUDIENCE` names the environment, and `GS_HOME_URL` is the relay's

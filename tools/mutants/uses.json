@@ -962,5 +962,77 @@
     "tests": [
       "test/server/homefleet.test.js"
     ]
+  },
+  {
+    "name": "US-guild-test-not-asked",
+    "file": "src/systems/guildActs.js",
+    "old": "    if (!store || !isEligibleToJoin(entity, guild, store)) return refused(notTaken());",
+    "new": "    if (!store) return refused(notTaken());",
+    "tests": [
+      "test/server/homeguilds.test.js"
+    ]
+  },
+  {
+    "name": "US-guild-invitation-not-read",
+    "file": "src/systems/guildActs.js",
+    "old": "    if (!guild || INVITATION_ONLY.includes(guild.name)) return refused(notTaken());",
+    "new": "    if (!guild) return refused(notTaken());",
+    "tests": [
+      "test/server/homeguilds.test.js"
+    ]
+  },
+  {
+    "name": "US-guild-joined-twice",
+    "file": "src/systems/guildActs.js",
+    "old": "    if (hasJoinedGroup(memberships, guild.guildGroup)) return refused(notTaken());",
+    "new": "    if (false) return refused(notTaken());",
+    "tests": [
+      "test/server/homeguilds.test.js"
+    ]
+  },
+  {
+    "name": "US-guild-book-not-set",
+    "file": "game-server/src/judgePlaces.js",
+    "old": "  setGuildFactions(files.factions?.factionDict ?? null);",
+    "new": "  setGuildFactions(null);",
+    "tests": [
+      "test/server/homeguilds.test.js"
+    ]
+  },
+  {
+    "name": "US-guild-fields-not-held",
+    "file": "src/net/realm/ownedFields.js",
+    "old": "  guilds: Object.freeze(['guildMemberships', 'factionRep', 'pendingFactionRep']),",
+    "new": "  guilds: Object.freeze([]),",
+    "tests": [
+      "test/server/homeguilds.test.js"
+    ]
+  },
+  {
+    "name": "US-guild-held-set-not-kept",
+    "file": "src/net/realm/actKinds.js",
+    "old": "  if (Object.keys(s).every((key) => keys.includes(key) && (heldPageField(key) || Object.hasOwn(SERVER_FIELDS, key) || slotField(key)))) return s;",
+    "new": "  if (false) return s;",
+    "tests": [
+      "test/server/homeguilds.test.js"
+    ]
+  },
+  {
+    "name": "US-guild-join-not-asked",
+    "file": "src/systems/guild/guilds.js",
+    "old": "  _joinAsk?.(guild);",
+    "new": "  void guild;",
+    "tests": [
+      "test/server/homeguilds.test.js"
+    ]
+  },
+  {
+    "name": "US-guild-held-setter-not-used",
+    "file": "src/systems/serverFields.js",
+    "old": "    if (heldPageField(key) && Object.hasOwn(HELD_SETTERS, key)) HELD_SETTERS[key](entity, v);",
+    "new": "    if (false) HELD_SETTERS[key](entity, v);",
+    "tests": [
+      "test/server/homeguilds.test.js"
+    ]
   }
 ]

@@ -4,6 +4,7 @@
 // itself runs in src/systems/realmActRules.js, on the page and in the judge alike. The judge's `boot` is the home's
 // own ask at a checkout, never the page's: the record as this build writes it.
 import { SERVER_FIELDS, serverSetOf, ruleOf, lawfulSet, slotField, DECOR_PAID_MOST } from './saveOwners.js';
+import { heldPageField } from './saveOwners.js';
 import { REALM_TEXT_MAX_BYTES } from './realmSaveCodec.js';
 import { worldPixelOk } from '../wire.js';
 import { STATION_SIG_RE, WORK_ID_RE, stationOk } from '../stationLaw.js';
@@ -316,6 +317,8 @@ export const ACT_KINDS = Object.freeze({
   shipyardSell: money(['yardShips'], (a) => shipNumber(a?.u) && whole(a.s, 0, 1000)),
   cargoBuy: money(['yardCargo'], (a) => cargoAsk(a)),
   cargoSell: money(['yardCargo'], (a) => cargoAsk(a)),
+  // a guild's walk-in join where the server holds the guilds (systems/guildActs.js): `f` the guild's faction
+  guildJoin: Object.freeze({ keys: Object.freeze(['guildMemberships', 'factionRep']), ok: (/** @type {any} */ a) => whole(a?.f, 0, 100_000) }),
 });
 /** The money acts: their gold goes by the home's numbered change, each asked once by its id. */
 export const MONEY_KINDS = Object.freeze(Object.keys(ACT_KINDS).filter((k) => ACT_KINDS[k].gold === true));
@@ -346,6 +349,7 @@ export const SEAT_OF = Object.freeze({
   shipyardSell: 'any',
   cargoBuy: 'any',
   cargoSell: 'any',
+  guildJoin: 'building',
   rentRoom: 'building',
 });
 /** The acts whose seat the home checks. */
@@ -417,6 +421,8 @@ function keptOf(k, s) {
     return Object.fromEntries(Object.entries(s).filter(([key]) => ruleOf(key) === 'act' || ruleOf(key) === 'book'));
   if (!Object.hasOwn(ACT_KINDS, k)) return null;
   const keys = ACT_KINDS[k].keys;
+  // a held group's page fields are the server's while it holds them (saveOwners.js holdPageFields)
+  if (Object.keys(s).every((key) => keys.includes(key) && (heldPageField(key) || Object.hasOwn(SERVER_FIELDS, key) || slotField(key)))) return s;
   return Object.keys(s).every((key) => keys.includes(key) && (Object.hasOwn(SERVER_FIELDS, key) || slotField(key)))
     ? s
     : null;

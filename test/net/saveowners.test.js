@@ -28,6 +28,7 @@ import {
 } from '../../src/net/realm/saveOwners.js';
 import { SKILLS } from '../../src/systems/skills.js';
 import { ACT_KINDS, actValid, actSetOf, BOOT_KIND } from '../../src/net/realm/actKinds.js';
+import { OWN_HELD_GROUPS } from '../../src/net/realm/ownedFields.js';
 import { playerEntity } from '../../src/characters/playerEntity.js';
 import { snapshotPlayer } from '../../src/systems/save/save.js';
 import { realmSaveWithHeld } from '../../src/systems/realmSaves.js';
@@ -187,10 +188,12 @@ test('saveOwners: values compare by content, keys in any order; a missing field 
   assert.deepEqual(Object.keys(serverFieldsOf({ race: 'x', goldPieces: 1, position: 2, zz: 3 })).sort(), ['race', 'zz']);
 });
 
+/** A held group's fields, the server's only while it holds them (heldGroups.js). */
+const HELD_KEYS = Object.values(OWN_HELD_GROUPS).flat();
 test('actKinds: each act names only server fields; a judge\'s answer past its act, or a page\'s boot, is not believed', () => {
   for (const [k, kind] of Object.entries(ACT_KINDS))
     for (const key of kind.keys)
-      assert.ok(Object.hasOwn(SERVER_FIELDS, key) || SLOT_FIELDS.includes(key), `${k} may move ${key}, a field the server does not own`);
+      assert.ok(Object.hasOwn(SERVER_FIELDS, key) || SLOT_FIELDS.includes(key) || HELD_KEYS.includes(key), `${k} may move ${key}, a field the server does not own`);
   assert.ok(actValid({ k: 'master', a: { id: 34 } }));
   assert.ok(!actValid({ k: 'master', a: { id: 35 } }));
   assert.ok(!actValid({ k: 'master', a: { id: '3' } }));

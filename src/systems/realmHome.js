@@ -16,6 +16,7 @@ import { LOCKED_SAID_MAX } from '../net/realm/realmTradeLaw.js';
 import { ownGroupsApart } from '../net/realm/ownedFields.js';
 import { mergeServerFields, serverFieldsOf, holdAllSkills } from '../net/realm/saveOwners.js';
 import { groupsHeard } from '../net/realm/heldGroups.js';
+import { installGuildJoinAsk } from './guildHeld.js';
 import { changeValid, TOLD_MAX } from '../net/realm/homeChange.js';
 import { readTheftAnswer } from '../net/realm/theftLaw.js';
 import {
@@ -24,6 +25,9 @@ import {
   keepUnsent, readUnsent, forgetUnsent, claimUnsent, ownsUnsent, packUnsent, unpackUnsent, checkpointKeyOf, whenPageHides,
   realmDeviceCopy, realmSummaryOf,
 } from './realmSaves.js';
+
+// the hall's Join asks the home where it holds the guilds
+installGuildJoinAsk();
 
 /** How long the page waits for the home to answer a hello, a checkpoint or a lend. */
 export const HOME_ANSWER_MS = 15_000;
