@@ -19,7 +19,8 @@ export const COUNTER_INDEX_MID = 1000;
  */
 export function counterPriceOf(mode, it, { quality, priceAdjustment = COUNTER_INDEX_MID, mercantile, personality, holidayId = HOLIDAYS.None, guildFactionId = null }) {
   return asOnline(() => {
-    const lot = tradeCost(mode, [it], { quality, priceAdjustment, holidayId, guildFactionId, online: true });
+    // tradeCost's holiday is typed off its default (None); any of the calendar's ids is lawful there
+    const lot = tradeCost(mode, [it], { quality, priceAdjustment, holidayId: /** @type {any} */ (holidayId), guildFactionId, online: true });
     return getTradePrice(mode, lot.cost, quality, { mercantile, personality }, lot.pieces, lot.resale);
   });
 }
