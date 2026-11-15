@@ -160,3 +160,6 @@ export const WALK_CHEATS = [
 
 /** Every scenario of the second round on the stage, honest first, each with its side. */
 export const WALK_SCENARIOS = [...WALK_HONEST.map((s) => ({ ...s, side: 'honest' })), ...WALK_CHEATS.map((s) => ({ ...s, side: 'cheat' }))];
+
+/** The walk in, the hall and the star of the open country, for the third round on the stage (redBench.mjs). */
+export { walkIn, starInCell, HALL };

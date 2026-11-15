@@ -31,6 +31,10 @@ export async function campaign({ arena2, part = 'all', only = null, said = () =>
     const all = [...DOOR_HONEST.map((s) => ({ ...s, side: 'honest' })), ...DOOR_CHEATS.map((s) => ({ ...s, side: 'cheat' }))].filter((s) => !only || only.test(s.id));
     const { GOODS_HONEST, GOODS_CHEATS, EVENT_SCENARIOS } = await import('./lib/redGoods.mjs');
     all.push(...[...GOODS_HONEST.map((s) => ({ ...s, side: 'honest' })), ...GOODS_CHEATS.map((s) => ({ ...s, side: 'cheat' })), ...EVENT_SCENARIOS].filter((s) => !only || only.test(s.id)));
+    const { CRAFT_SCENARIOS } = await import('./lib/redCrafts.mjs');
+    all.push(...CRAFT_SCENARIOS.filter((s) => !only || only.test(s.id)));
+    const { LEDGER_SCENARIOS } = await import('./lib/redLedgers.mjs');
+    all.push(...LEDGER_SCENARIOS.filter((s) => !only || only.test(s.id)));
     // one account service registers some sixty accounts at the most, so each dozen scenarios gets a realm of its own
     for (let k = 0; k < all.length; k += DOORS_A_REALM) {
       const realm = await openRealm({ arena2 });
@@ -46,7 +50,12 @@ export async function campaign({ arena2, part = 'all', only = null, said = () =>
     rows.push(...(await runAll(STAGE_SCENARIOS, { arena2 }, { only, said })));
     const { WALK_SCENARIOS } = await import('./lib/redWalks.mjs');
     rows.push(...(await runAll(WALK_SCENARIOS, { arena2 }, { only, said })));
+    const { BENCH_SCENARIOS } = await import('./lib/redBench.mjs');
+    rows.push(...(await runAll(BENCH_SCENARIOS, { arena2 }, { only, said })));
   }
+  // the judge's threads the stage started end with the campaign
+  const { closeJudges } = await import('./lib/redHome.mjs');
+  await closeJudges();
   return rows;
 }
 

@@ -11,10 +11,11 @@ const order = { succeeded: 0, error: 1, gap: 2, allowed: 3, refused: 4, 'wrongly
 /** What the campaign does not reach yet, so a refused row is never read as covering it. */
 export const HARNESS_GAPS = Object.freeze([
   "A letter carries no pieces or gold (`/v1/mail/send`). Goods reach a player's post only from the Lost and Found (`/v1/post/lost`, tried: lost-spoils-forged) and an operator's gift; a gift claimed twice or by another account is not tried.",
-  "A world event's kills: a fallen star's ledger is stood (the relay's cell over fake state: star-kills, star-kill-twice, star-word-forged, star-kill-unstood) and its foe asked on the stage (star-foe-chosen). A rite's, a Delve's and the Colossus's ledgers are not; their own pins are settings_ritekills, settings_delvekills and raidkills_relay.",
-  "The relay is stood for its trade frame and a star's cell (test/fakeRoom.mjs). The stage still hands the game server's grants and events to each home as the relay's door would (redStage.mjs handOn), so a fault in that hand-on is not seen.",
-  "Crafting: a craft and a brew at the account service are played, their fee paid at the home, and packed with the service's word as the made prover reads it (`k: 'made'`, `pf.mg`). A mend with a kit, an enchant and a reforge are not.",
-  "The judge runs in the campaign's own process. Once the stage opens the town packs, a classic building key is read through them, where the game server's judge thread reads the classic block. So the lessons are door frames, run before the stage.",
+  "A world event's kills: a fallen star's, a rite's, a Delve's and the Colossus's ledgers are stood (the relay's cell over fake state), and a star's wave kill goes through the relay's door (star-foe-counted). A staff event's mini boss and a raid's leader are not reached through the door.",
+  "The stage hands the game server's grants and events to each home through the relay's own door (characterHome.js gsEvDoor), sealed with a key of the harness's. The stage's bot and the home's character are two ids, so the harness names each event for the home's: a fault where the game server names the wrong character is not seen.",
+  "Crafting: an enchant, a reforge and a mend with a kit are played on the stage (hall-enchant, hall-reforge, hall-mend) and at the doors. A craft at a forge inside a town pack's building is not.",
+  "The stage's judge runs on a thread of its own, as the game server's does (actPool.js). The doors' realms judge in the campaign's process, before the stage opens the town packs: classic-key-read shows a reader there would read a classic building as a pack's.",
+  "The court's law (`law:server`) is not in the PTR's OWN_MODE: each court scenario sets it for its own run.",
   'One account service takes 60 open-route calls from an address (`overRate ip:<ip> 60`): each 12 door scenarios stand a service of their own.',
 ]);
 
@@ -43,6 +44,11 @@ export const MEANS = Object.freeze({
   'lost-spoils-forged': "After a boss kill the page mails itself any lawful piece as left on the floor (`/v1/post/lost`), and claims it into its record.",
   'train-in-smithy': "A building a town pack lays out has no type the judge reads (judgePlaces.js buildingOf), so any of them trains as a temple.",
   'star-foe-chosen': "A star's wave foe is the page's word: any foe it stands with the star's tag (`ek`) is told as the star's kill, and the ledger counts it by the tag.",
+  'star-foe-counted': "Through the relay's own door, a rat the page stood with a star's tag is counted in the star's wave ledger.",
+  'court-fine-dodged': 'A seat that leaves town between the arrest and the plea clears its trial: the fine and the days are never paid. The standing charge stays.',
+  'enchant-share-forged': "The enchant's share off (`d`) is the page's word: a character with no Enchanting pays a Master's price, 750 of 1,000.",
+  'rite-striker-claimed': "Under EVENT_KILLS=server the circle's strikers are still the page's `s:1` word: a seat that struck none is listed, and the real striker is not.",
+  'colossus-away': "A Colossus's kill is judged by its role and kind, not its tag's fissure: one felled far from the fissure its tag names is signed a proof.",
 });
 
 /** The page for `rows`, with the time it ran and the commit it ran on. */
@@ -64,7 +70,7 @@ export function pageOf(/** @type {any[]} */ rows, { at = new Date().toISOString(
     `- Game server: ${stage}, the relay's pass key set, GS_PLACES ${process.env.GS_PLACES ?? 'log'}.`,
     '',
     'Run it again: `ARENA2_PATH=... node tools/redteam.mjs [--part doors|stage|all] [--only <regex>] [--notes]`.',
-    'The doors take about a minute and the stage about three. `--write <file.md>` writes this page.',
+    'The whole run takes two to three minutes, most of it the stage. `--write <file.md>` writes this page.',
     '',
     '## Summary',
     '',

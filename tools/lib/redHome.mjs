@@ -15,6 +15,7 @@ import { holdGroups } from '../../src/net/realm/heldGroups.js';
 import { countGold } from '../../src/net/realm/homeChange.js';
 import { characterSave } from './playStage.mjs';
 import { setChapterSheet, chapterSheetWire } from '../../src/systems/chapterAct.js';
+import { createActPool } from '../../game-server/src/actPool.js';
 
 /** The settings a PTR with every switch on runs: the home's, the relay's and the account service's. */
 export const PTR = Object.freeze({ claims: 'on', ownMode: 'skills:server,fleet:server,guilds:server', moves: 'on', eventKills: 'server' });
@@ -56,17 +57,39 @@ const settle = async () => {
 };
 const NAMES = 'Ada Bryn Cael Dara Eryk Fenn Gale Hale Isla Jory Kell Lira Mael Nyla Orin Pell Quin Rhea Sorn Tali Ulla Vane Wren Xara Yori Zane'.split(' ');
 
+/** The judge's threads every realm of a process asks with `judge: 'thread'`, started once. */
+let pool = /** @type {any} */ (null);
+/** The judge's sheet as the game server pulled it: the Chapters shut, every hall at its classic price. */
+const SHEET = chapterSheetWire({ error: 'chapters-closed' }, 1);
+/** One judge thread on the game's files at `arena2`, as the game server's judge runs (actPool.js), loaded. */
+async function judgeThread(/** @type {string} */ arena2) {
+  if (!pool) {
+    pool = createActPool({ count: 1, arena2, log: () => {} });
+    pool.post('chapters', SHEET);
+  }
+  await pool.ready;
+  return pool;
+}
+/** The judge's threads let go, so the process may end. */
+export async function closeJudges() {
+  const p = pool;
+  pool = null;
+  await p?.close();
+}
+
 /**
  * A realm for a campaign: its first home stood on the real service, the judge and the stock behind every home of it,
  * and the PTR's settings (or `settings`). `arena2` is the game's files, which the judge and a whole character read.
- * @param {{ arena2: string, settings?: typeof PTR }} o
+ * `judge` is where the judge runs: in this process, or `thread` on a thread of its own as the game server runs it.
+ * @param {{ arena2: string, settings?: typeof PTR, judge?: 'here' | 'thread' }} o
  */
-export async function openRealm({ arena2, settings = PTR }) {
+export async function openRealm({ arena2, settings = PTR, judge = 'here' }) {
   listen();
-  const judgeCtx = await judgeSetup({ arena2 });
+  const thread = judge === 'thread' ? await judgeThread(arena2) : null;
+  const judgeCtx = thread ? null : await judgeSetup({ arena2 });
   // the judge's thread holds the sheet the game server pulled: the Chapters shut, every hall at its classic price
-  setChapterSheet(chapterSheetWire({ error: 'chapters-closed' }, 1));
-  const stock = createStock({ run: async (bytes) => stockRolledBody(JSON.parse(Buffer.from(bytes).toString('utf8'))) });
+  setChapterSheet(SHEET);
+  const stock = createStock({ run: thread ? (bytes) => thread.run(bytes) : async (bytes) => stockRolledBody(JSON.parse(Buffer.from(bytes).toString('utf8'))) });
   /** @type {any} the first home: every later one stands beside it */
   let first = null;
   let made = 0;
@@ -103,7 +126,7 @@ export async function openRealm({ arena2, settings = PTR }) {
             } catch {
               // a body the judge reads its own way
             }
-            return Response.json(judgeBody(bytes, judgeCtx).body);
+            return Response.json(thread ? (await thread.run(bytes)).body : judgeBody(bytes, judgeCtx).body);
           },
         };
       }
