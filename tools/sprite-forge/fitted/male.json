@@ -1903,13 +1903,15 @@
   ]
  },
  "braceready": {
-  "45b69af8335c": [],
+  "45b69af8335c": [
+   "armbands",
+   "formal_cloak_plated_skirted"
+  ],
   "f58e4a2583ed": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
-   "armbands",
    "belt",
    "boots",
    "boots_adamantium",
@@ -2016,7 +2018,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -2230,13 +2231,15 @@
   ]
  },
  "bracerun": {
-  "57a236e1cfc3": [],
+  "57a236e1cfc3": [
+   "armbands",
+   "formal_cloak_plated_skirted"
+  ],
   "cdc212493a0a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
-   "armbands",
    "belt",
    "boots",
    "boots_adamantium",
@@ -2343,7 +2346,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -9330,7 +9332,6 @@
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
-   "armbands",
    "belt",
    "boots",
    "boots_adamantium",
@@ -9437,7 +9438,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -9621,7 +9621,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "72d1b26b5cd3": []
+  "72d1b26b5cd3": [
+   "armbands",
+   "formal_cloak_plated_skirted"
+  ]
  },
  "gunwalk": {
   "52383aa33faf": [
@@ -9629,7 +9632,6 @@
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
-   "armbands",
    "belt",
    "boots",
    "boots_adamantium",
@@ -9736,7 +9738,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -9920,16 +9921,21 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "582e054ad6dc": []
+  "582e054ad6dc": [
+   "armbands",
+   "formal_cloak_plated_skirted"
+  ]
  },
  "hang": {
-  "0a596047685f": [],
+  "0a596047685f": [
+   "armbands",
+   "formal_cloak_plated_skirted"
+  ],
   "e9e9b4cd5faa": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
-   "armbands",
    "belt",
    "boots",
    "boots_adamantium",
@@ -10036,7 +10042,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -16817,13 +16822,15 @@
   ]
  },
  "pistolreload": {
-  "6d0472c32d03": [],
+  "6d0472c32d03": [
+   "armbands",
+   "formal_cloak_plated_skirted"
+  ],
   "a15e4f0a9d69": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
-   "armbands",
    "belt",
    "boots",
    "boots_adamantium",
@@ -16930,7 +16937,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -22102,13 +22108,15 @@
   ]
  },
  "thrust": {
-  "88277e6e9dec": [],
+  "88277e6e9dec": [
+   "armbands",
+   "formal_cloak_plated_skirted"
+  ],
   "f78fd1d6d011": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
-   "armbands",
    "axe",
    "axe_adamantium",
    "axe_daedric",
@@ -22246,7 +22254,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -22520,13 +22527,15 @@
   ]
  },
  "twinguard": {
-  "6af05c73da28": [],
+  "6af05c73da28": [
+   "armbands",
+   "formal_cloak_plated_skirted"
+  ],
   "fe591c07ea2a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
-   "armbands",
    "belt",
    "boots",
    "boots_adamantium",
@@ -22653,7 +22662,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
