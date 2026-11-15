@@ -1,0 +1,242 @@
+[
+  {
+    "name": "SPOILS-1-the-page-shows-its-own-roll",
+    "file": "src/systems/spoilHome.js",
+    "old": "      return () => structuredClone(list);",
+    "new": "      return local;",
+    "tests": [
+      "test/tooling/playtour_spoils.test.js"
+    ],
+    "note": "A page that shows its own roll of a receipt keeps pieces and a purse the server never rolled: under claims on the home refuses them, and an honest player loses the boss's spoils."
+  },
+  {
+    "name": "SPOILS-2-the-page-shows-its-own-while-it-waits",
+    "file": "src/systems/spoilHome.js",
+    "old": "  void servedSpoils(pool, receipt, local, page);\n  return undefined;",
+    "new": "  void servedSpoils(pool, receipt, local, page);\n  return local;",
+    "tests": [
+      "test/tooling/playtour_spoils.test.js"
+    ],
+    "note": "A frame that cannot wait would draw the page's own roll first, and a second, different roll would follow it."
+  },
+  {
+    "name": "SPOILS-3-another-accounts-receipt-pays",
+    "file": "server/src/homeSpoils.js",
+    "old": "    if (v.claims.s !== h.player) return refused('acct', 'another account');",
+    "new": "    if (false) return refused('acct', 'another account');",
+    "tests": [
+      "test/tooling/playtour_spoils.test.js"
+    ],
+    "note": "A receipt names the account the relay paid. Without the check any player rolls spoils off a receipt a friend passed over."
+  },
+  {
+    "name": "SPOILS-4-the-signature-is-not-read",
+    "file": "src/net/gate/gateReceipt.js",
+    "old": "  if (!good) return { ok: false, why: 'signature' };",
+    "new": "  if (false) return { ok: false, why: 'signature' };",
+    "tests": [
+      "test/tooling/playtour_spoils.test.js"
+    ],
+    "note": "The relay's signature is the only thing that makes a receipt the relay's word; unread, a page writes its own receipt at any level."
+  },
+  {
+    "name": "SPOILS-5-a-gold-slot-pays-twice",
+    "file": "src/net/realm/spoilBook.js",
+    "old": "  e[3][i] = 0;\n  return { book: spoilBookOf(b), left: slot[1] };",
+    "new": "  return { book: spoilBookOf(b), left: slot[1] };",
+    "tests": [
+      "test/tooling/playtour_spoils.test.js"
+    ],
+    "note": "A slot not spent when it pays is a purse a page claims again and again under the one key."
+  },
+  {
+    "name": "SPOILS-6-a-rolled-gold-slot-is-never-found",
+    "file": "src/net/realm/spoilBook.js",
+    "old": "  if (!e || !slot || slot[0] !== 'g') return { book: b, left: 0 };",
+    "new": "  if (!e || !slot || slot[0] !== 'gold') return { book: b, left: 0 };",
+    "tests": [
+      "test/tooling/playtour_spoils.test.js"
+    ],
+    "note": "The honest side: the server's own purse, claimed by its own key, must be paid."
+  },
+  {
+    "name": "SPOILS-7-a-rolled-piece-arrives-unproved",
+    "file": "server/src/homeSpoils.js",
+    "old": "    sb = got.book;\n    stocked.add(a.i);",
+    "new": "    sb = got.book;",
+    "tests": [
+      "test/tooling/playtour_spoils.test.js"
+    ],
+    "note": "A piece the roll holds must count as proved, or the home refuses the server's own piece as one of the page's making."
+  },
+  {
+    "name": "SPOILS-8-log-refuses-a-receipt",
+    "file": "server/src/homeSpoils.js",
+    "old": "      return no(mode === 'log' ? 'off' : why);",
+    "new": "      return no(why);",
+    "tests": [
+      "test/tooling/playtour_spoils.test.js"
+    ],
+    "note": "Under log a refusal is only counted; a page told its final word shows nothing, and log would take spoils from honest players."
+  },
+  {
+    "name": "SPOILS-9-a-contract-is-no-rolled-kind",
+    "file": "server/src/homeSpoils.js",
+    "old": "export const ROLLED_KINDS = Object.freeze(['spoil', 'bounty', 'contract', 'deed']);",
+    "new": "export const ROLLED_KINDS = Object.freeze(['spoil', 'bounty', 'deed']);",
+    "tests": [
+      "test/tooling/playtour_spoils.test.js"
+    ],
+    "note": "A kind left out is paid the page's word under its own cap: the red team's 600,000 gold a claim."
+  },
+  {
+    "name": "SPOILS-10-on-pays-the-claim-whole",
+    "file": "server/src/homeSpoils.js",
+    "old": "    return [mode === 'on' ? { ...c, c: got.left } : c];",
+    "new": "    return [c];",
+    "tests": [
+      "test/tooling/playtour_spoils.test.js"
+    ],
+    "note": "Under on a claim bigger than its slot is held to the slot; whole, the page names its purse."
+  },
+  {
+    "name": "SPOILS-11-the-raids-held-town-is-dropped",
+    "file": "src/systems/spoilHome.js",
+    "old": "  const roll = mine ? await servedSpoils(name, receipt, local, { hd: held ? 1 : 0 }) : local;",
+    "new": "  const roll = mine ? await servedSpoils(name, receipt, local, {}) : local;",
+    "tests": [
+      "test/tooling/playtour_spoils.test.js"
+    ],
+    "note": "A town that held earns a piece and a purse more; dropped, the honest defender is rolled the lost town's thanks."
+  },
+  {
+    "name": "SPOILS-12-the-ketch-share-keeps-no-receipt",
+    "file": "src/scenes/ketch/ketchShares.js",
+    "old": "      const e = { d: c.d, o: c.o, s: c.s, c: c.c, l: c.l, ...(typeof r === 'string' && r ? { r } : {}) };",
+    "new": "      const e = { d: c.d, o: c.o, s: c.s, c: c.c, l: c.l };",
+    "tests": [
+      "test/tooling/playtour_spoils.test.js"
+    ],
+    "note": "A share kept without its receipt cannot be asked of the home, so the page spills its own roll, which on refuses."
+  },
+  {
+    "name": "EARNED-1-no-kill-is-asked",
+    "file": "server/src/homeEarned.js",
+    "old": "      if (!out.sp.length) return Number.isSafeInteger(m.n) && m.n < SPOIL_TRIES - 1 ? no('wait') : refused('earned');",
+    "new": "      if (false) return Number.isSafeInteger(m.n) && m.n < SPOIL_TRIES - 1 ? no('wait') : refused('earned');",
+    "tests": [
+      "test/tooling/playtour_spoils.test.js"
+    ],
+    "note": "The game server's kill is what earns a bounty; without it a page takes any posting off the board and claims it at once."
+  },
+  {
+    "name": "EARNED-2-a-done-reward-pays-again",
+    "file": "server/src/homeEarned.js",
+    "old": "      if (spoilDone(book, id)) return refused('spent');",
+    "new": "      if (false) return refused('spent');",
+    "tests": [
+      "test/tooling/playtour_spoils.test.js"
+    ],
+    "note": "A reward taken whole is booked done; unchecked, the next kill pays the same week's mark again."
+  },
+  {
+    "name": "EARNED-3-the-purse-is-the-pages",
+    "file": "game-server/src/earnedRolls.js",
+    "old": "  const gold = Math.min(most, whole(w.g, 1, most) ? w.g : most);",
+    "new": "  const gold = Number.isSafeInteger(w.g) ? w.g : most;",
+    "tests": [
+      "test/tooling/playtour_spoils.test.js"
+    ],
+    "note": "The page names its board's purse; the server holds it to the posting's at its strongest beast."
+  },
+  {
+    "name": "EARNED-4-the-level-is-not-checked",
+    "file": "game-server/src/earnedRolls.js",
+    "old": "  if (b.level > m.lv) return { ok: false, why: 'level' };",
+    "new": "  if (false) return { ok: false, why: 'level' };",
+    "tests": [
+      "test/tooling/playtour_spoils.test.js"
+    ],
+    "note": "A bounty's id carries its level; a page writes level 30 into the id of a level-5 hunter's board."
+  },
+  {
+    "name": "EARNED-5-the-day-is-not-checked",
+    "file": "game-server/src/earnedRolls.js",
+    "old": "  if (b.day > today + 1 || b.day < today - BOUNTY_DAYS_BACK) return { ok: false, why: 'lapsed' };",
+    "new": "  if (false) return { ok: false, why: 'lapsed' };",
+    "tests": [
+      "test/tooling/playtour_spoils.test.js"
+    ],
+    "note": "Every past day is a fresh board of postings; unchecked, a page walks back through the calendar for new purses."
+  },
+  {
+    "name": "EARNED-6-the-hunt-pays-at-each-level",
+    "file": "game-server/src/earnedRolls.js",
+    "old": "    s: `b.${bountySlotKey(b.day, b.px, b.py, b.slot)}`,",
+    "new": "    s: `b.${m.t.r}`,",
+    "tests": [
+      "test/tooling/playtour_spoils.test.js"
+    ],
+    "note": "One posting is one hunt; keyed with its level, the same slot asked at another level is a second purse."
+  },
+  {
+    "name": "MARK-1-the-marks-flag-is-not-asked",
+    "file": "game-server/src/earnedRolls.js",
+    "old": "  const spent = spendOf(m.t.k, (x) => x[0] === foe && (x[2] & SPOIL_KILL_MARK) !== 0, 1);",
+    "new": "  const spent = spendOf(m.t.k, (x) => x[0] === foe, 1);",
+    "tests": [
+      "test/tooling/playtour_spoils.test.js"
+    ],
+    "note": "Any wild beast of the week's kind would earn the mark's purse, not the mark the game server stood."
+  },
+  {
+    "name": "MARK-2-the-beast-is-not-the-weeks",
+    "file": "game-server/src/earnedRolls.js",
+    "old": "  const spent = spendOf(m.t.k, (x) => x[0] === foe && (x[2] & SPOIL_KILL_MARK) !== 0, 1);",
+    "new": "  const spent = spendOf(m.t.k, (x) => (x[2] & SPOIL_KILL_MARK) !== 0, 1);",
+    "tests": [
+      "test/tooling/playtour_spoils.test.js"
+    ],
+    "note": "A mark of another kind, felled at another board, would pay this week's mark."
+  },
+  {
+    "name": "MARK-3-the-week-pays-at-each-board",
+    "file": "game-server/src/earnedRolls.js",
+    "old": "    s: `m.${k.week}`,",
+    "new": "    s: `m.${m.t.r}`,",
+    "tests": [
+      "test/tooling/playtour_spoils.test.js"
+    ],
+    "note": "One mark a week a character; keyed by its board, every board in the realm is another purse and trophy."
+  },
+  {
+    "name": "TRIBUTE-1-the-kill-says-no-tribute",
+    "file": "game-server/src/seatEvents.js",
+    "old": "  const tg = unstruck ? 0 : tributeOnKill(seat, f, l);",
+    "new": "  const tg = 0;",
+    "tests": [
+      "test/tooling/playtour_spoils.test.js"
+    ],
+    "note": "The kill event is the game server's whole word on a Tribute; silent, an honest wearer is never paid."
+  },
+  {
+    "name": "TRIBUTE-2-the-claim-is-not-held-to-it",
+    "file": "src/net/realm/spoilBook.js",
+    "old": "  const left = Math.min(Math.max(0, Math.floor(c)), b.tp ?? 0);",
+    "new": "  const left = Math.max(0, Math.floor(c));",
+    "tests": [
+      "test/tooling/playtour_spoils.test.js"
+    ],
+    "note": "The page names its Tribute; the home pays no more than the game server's kills told."
+  },
+  {
+    "name": "TRIBUTE-3-a-late-kill-is-not-waited-for",
+    "file": "server/src/homeSpoils.js",
+    "old": "    if (tribute && got.left === 0 && (mode === 'on' || !waited.has(c.i))) {",
+    "new": "    if (false) {",
+    "tests": [
+      "test/tooling/playtour_spoils.test.js"
+    ],
+    "note": "The page counts its Tribute on the blow; the game server's kill reaches the home a moment later, and an honest claim must wait for it."
+  }
+]
