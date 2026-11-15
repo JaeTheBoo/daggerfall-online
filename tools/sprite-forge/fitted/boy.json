@@ -437,7 +437,9 @@
   ]
  },
  "smith": {
-  "5324727179ce": [],
+  "5324727179ce": [
+   "prop_hammer"
+  ],
   "70d295fd64fb": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -452,7 +454,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "prop_anvil",
-   "prop_hammer",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_round",

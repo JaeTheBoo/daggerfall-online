@@ -97,7 +97,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -152,7 +151,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -398,6 +396,8 @@
   ],
   "cb53813e096b": [
    "casual_cloak_short_plated_skirted",
+   "face_dwarven",
+   "gauntlets_mithril",
    "sheath_pistolet_gilded_l",
    "slung_shield_buckler_ebony",
    "straps_cross"
@@ -490,7 +490,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -535,7 +534,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -708,6 +706,8 @@
   ],
   "8475f7f25435": [
    "casual_cloak_short_plated_skirted",
+   "face_dwarven",
+   "gauntlets_mithril",
    "staff_ebony",
    "straps_cross"
   ]
@@ -716,6 +716,8 @@
   "e61effc2884e": [
    "casual_cloak_short_plated_skirted",
    "dagger_silver",
+   "face_dwarven",
+   "gauntlets_mithril",
    "sheath_pistolet_gilded_l",
    "straps_cross"
   ],
@@ -814,7 +816,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -859,7 +860,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -1223,7 +1223,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -1268,7 +1267,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -1509,6 +1507,8 @@
   "a5001c3ffbd0": [
    "casual_cloak_short_plated_skirted",
    "dagger_silver",
+   "face_dwarven",
+   "gauntlets_mithril",
    "shield_kite_daedric",
    "straps_cross"
   ]
@@ -1516,6 +1516,8 @@
  "bow": {
   "4b0e95192224": [
    "casual_cloak_short_plated_skirted",
+   "face_dwarven",
+   "gauntlets_mithril",
    "sheath_pistolet_gilded_l",
    "slung_shield_buckler_ebony",
    "straps_cross"
@@ -1633,7 +1635,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -1678,7 +1679,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -1905,6 +1905,8 @@
  "braceready": {
   "45b69af8335c": [
    "casual_cloak_short_plated_skirted",
+   "face_dwarven",
+   "gauntlets_mithril",
    "sheath_pistolet_gilded_l",
    "straps_cross"
   ],
@@ -1994,7 +1996,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -2039,7 +2040,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -2233,6 +2233,8 @@
  "bracerun": {
   "57a236e1cfc3": [
    "casual_cloak_short_plated_skirted",
+   "face_dwarven",
+   "gauntlets_mithril",
    "sheath_dagger_orcish",
    "sheath_pistolet",
    "sheath_pistolet_gilded_l",
@@ -2325,7 +2327,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -2370,7 +2371,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -2683,6 +2683,8 @@
  "braceshot": {
   "09ac727a4bf1": [
    "casual_cloak_short_plated_skirted",
+   "face_dwarven",
+   "gauntlets_mithril",
    "sheath_pistolet_gilded_l",
    "straps_cross"
   ],
@@ -2772,7 +2774,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -2817,7 +2818,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -3095,7 +3095,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -3140,7 +3139,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -3332,6 +3330,8 @@
   ],
   "885aa121e547": [
    "casual_cloak_short_plated_skirted",
+   "face_dwarven",
+   "gauntlets_mithril",
    "sheath_pistolet_gilded_l",
    "straps_cross"
   ]
@@ -3340,6 +3340,8 @@
   "4ca54fa9870f": [
    "casual_cloak_short_plated_skirted",
    "dagger_silver",
+   "face_dwarven",
+   "gauntlets_mithril",
    "sheath_pistolet_gilded_l",
    "staff_ebony",
    "straps_cross"
@@ -3450,7 +3452,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -3505,7 +3506,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -3862,7 +3862,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -3907,7 +3906,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -4071,6 +4069,8 @@
   ],
   "8489418765b8": [
    "casual_cloak_short_plated_skirted",
+   "face_dwarven",
+   "gauntlets_mithril",
    "straps_cross"
   ]
  },
@@ -4118,6 +4118,8 @@
  "cast": {
   "29446f8315d4": [
    "casual_cloak_short_plated_skirted",
+   "face_dwarven",
+   "gauntlets_mithril",
    "sheath_dagger_orcish",
    "sheath_pistolet",
    "sheath_pistolet_gilded_l",
@@ -4210,7 +4212,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -4255,7 +4256,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -4711,7 +4711,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -4766,7 +4765,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -5012,6 +5010,8 @@
   "c12ecafe74cc": [
    "casual_cloak_short_plated_skirted",
    "dagger_silver",
+   "face_dwarven",
+   "gauntlets_mithril",
    "sheath_pistolet_gilded_l",
    "staff_ebony",
    "straps_cross"
@@ -5104,7 +5104,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -5149,7 +5148,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -5455,6 +5453,8 @@
   ],
   "d11249bc916c": [
    "casual_cloak_short_plated_skirted",
+   "face_dwarven",
+   "gauntlets_mithril",
    "sheath_dagger_orcish",
    "sheath_pistolet",
    "sheath_pistolet_gilded_l",
@@ -5582,7 +5582,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -5637,7 +5636,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -6021,6 +6019,8 @@
   "5088905a12a6": [
    "casual_cloak_short_plated_skirted",
    "dagger_silver",
+   "face_dwarven",
+   "gauntlets_mithril",
    "sheath_dagger_orcish",
    "sheath_pistolet",
    "sheath_pistolet_gilded_l",
@@ -6033,6 +6033,8 @@
   "904ebb38b668": [
    "casual_cloak_short_plated_skirted",
    "dagger_silver",
+   "face_dwarven",
+   "gauntlets_mithril",
    "sheath_dagger_orcish",
    "sheath_pistolet",
    "sheath_pistolet_gilded_l",
@@ -6156,7 +6158,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -6211,7 +6212,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -6766,7 +6766,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -6821,7 +6820,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -7230,6 +7228,8 @@
   "cf86871f0b4a": [
    "casual_cloak_short_plated_skirted",
    "dagger_silver",
+   "face_dwarven",
+   "gauntlets_mithril",
    "sheath_dagger_orcish",
    "sheath_pistolet",
    "sheath_pistolet_gilded_l",
@@ -7284,6 +7284,8 @@
   "9ef7a7f312f0": [
    "casual_cloak_short_plated_skirted",
    "dagger_silver",
+   "face_dwarven",
+   "gauntlets_mithril",
    "sheath_dagger_orcish",
    "sheath_pistolet",
    "sheath_pistolet_gilded_l",
@@ -7424,7 +7426,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -7479,7 +7480,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -8022,7 +8022,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -8067,7 +8066,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -8309,6 +8307,8 @@
   "af84c8638649": [
    "casual_cloak_short_plated_skirted",
    "dagger_silver",
+   "face_dwarven",
+   "gauntlets_mithril",
    "shield_kite_daedric",
    "straps_cross"
   ]
@@ -8316,6 +8316,8 @@
  "gunready": {
   "21f1433630e6": [
    "casual_cloak_short_plated_skirted",
+   "face_dwarven",
+   "gauntlets_mithril",
    "straps_cross"
   ],
   "515a39e48d95": [
@@ -8404,7 +8406,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -8449,7 +8450,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -8616,6 +8616,8 @@
  "gunreload": {
   "20c6b6b4d6f8": [
    "casual_cloak_short_plated_skirted",
+   "face_dwarven",
+   "gauntlets_mithril",
    "straps_cross"
   ],
   "6c15aa280ea9": [
@@ -8704,7 +8706,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -8749,7 +8750,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -9000,7 +9000,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -9045,7 +9044,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -9329,6 +9327,8 @@
   ],
   "f60ba0107871": [
    "casual_cloak_short_plated_skirted",
+   "face_dwarven",
+   "gauntlets_mithril",
    "sheath_dagger_orcish",
    "sheath_pistolet",
    "slung_shield_buckler_ebony",
@@ -9422,7 +9422,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -9467,7 +9466,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -9632,6 +9630,8 @@
   ],
   "72d1b26b5cd3": [
    "casual_cloak_short_plated_skirted",
+   "face_dwarven",
+   "gauntlets_mithril",
    "straps_cross"
   ]
  },
@@ -9722,7 +9722,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -9767,7 +9766,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -9932,12 +9930,16 @@
   ],
   "582e054ad6dc": [
    "casual_cloak_short_plated_skirted",
+   "face_dwarven",
+   "gauntlets_mithril",
    "straps_cross"
   ]
  },
  "hang": {
   "0a596047685f": [
    "casual_cloak_short_plated_skirted",
+   "face_dwarven",
+   "gauntlets_mithril",
    "sheath_dagger_orcish",
    "sheath_pistolet",
    "sheath_pistolet_gilded_l",
@@ -10030,7 +10032,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -10075,7 +10076,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -10424,6 +10424,8 @@
  "horsegallop": {
   "312691a9d61e": [
    "casual_cloak_short_plated_skirted",
+   "face_dwarven",
+   "gauntlets_mithril",
    "sheath_dagger_orcish",
    "sheath_pistolet",
    "sheath_pistolet_gilded_l",
@@ -10516,7 +10518,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -10561,7 +10562,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -10946,7 +10946,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -10991,7 +10990,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -11290,6 +11288,8 @@
   ],
   "203178d76e23": [
    "casual_cloak_short_plated_skirted",
+   "face_dwarven",
+   "gauntlets_mithril",
    "sheath_dagger_orcish",
    "sheath_pistolet",
    "sheath_pistolet_gilded_l",
@@ -11384,7 +11384,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -11429,7 +11428,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -11728,6 +11726,8 @@
   ],
   "ab1365579849": [
    "casual_cloak_short_plated_skirted",
+   "face_dwarven",
+   "gauntlets_mithril",
    "sheath_dagger_orcish",
    "sheath_pistolet",
    "sheath_pistolet_gilded_l",
@@ -11739,6 +11739,8 @@
   "980b5b2ee452": [
    "casual_cloak_short_plated_skirted",
    "dagger_silver",
+   "face_dwarven",
+   "gauntlets_mithril",
    "sheath_dagger_orcish",
    "sheath_pistolet",
    "sheath_pistolet_gilded_l",
@@ -11851,7 +11853,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -11906,7 +11907,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -12264,6 +12264,8 @@
  "hurt_bow": {
   "2b3ab81cf6d4": [
    "casual_cloak_short_plated_skirted",
+   "face_dwarven",
+   "gauntlets_mithril",
    "sheath_dagger_orcish",
    "sheath_pistolet_gilded_l",
    "slung_shield_buckler_ebony",
@@ -12381,7 +12383,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -12426,7 +12427,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -12665,6 +12665,8 @@
  "hurt_staff": {
   "537db983e46c": [
    "casual_cloak_short_plated_skirted",
+   "face_dwarven",
+   "gauntlets_mithril",
    "staff_ebony",
    "straps_cross"
   ],
@@ -12754,7 +12756,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -12799,7 +12800,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -12975,6 +12975,8 @@
   "87e1f6bba91c": [
    "casual_cloak_short_plated_skirted",
    "dagger_silver",
+   "face_dwarven",
+   "gauntlets_mithril",
    "sheath_dagger_orcish",
    "sheath_pistolet",
    "sheath_pistolet_gilded_l",
@@ -13087,7 +13089,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -13142,7 +13143,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -13605,7 +13605,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -13650,7 +13649,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -13887,6 +13885,8 @@
   ],
   "ce2e2d8384a1": [
    "casual_cloak_short_plated_skirted",
+   "face_dwarven",
+   "gauntlets_mithril",
    "sheath_dagger_orcish",
    "sheath_pistolet_gilded_l",
    "slung_shield_buckler_ebony",
@@ -13980,7 +13980,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -14025,7 +14024,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -14198,6 +14196,8 @@
   ],
   "8579bc792d24": [
    "casual_cloak_short_plated_skirted",
+   "face_dwarven",
+   "gauntlets_mithril",
    "staff_ebony",
    "straps_cross"
   ]
@@ -14360,7 +14360,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -14415,7 +14414,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -14799,6 +14797,8 @@
   "d5223caf139a": [
    "casual_cloak_short_plated_skirted",
    "dagger_silver",
+   "face_dwarven",
+   "gauntlets_mithril",
    "sheath_dagger_orcish",
    "sheath_pistolet",
    "sheath_pistolet_gilded_l",
@@ -14978,7 +14978,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -15023,7 +15022,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -15329,6 +15327,8 @@
   ],
   "69c8e4d03a68": [
    "casual_cloak_short_plated_skirted",
+   "face_dwarven",
+   "gauntlets_mithril",
    "sheath_dagger_orcish",
    "sheath_pistolet",
    "sheath_pistolet_gilded_l",
@@ -15432,7 +15432,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -15477,7 +15476,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -15719,6 +15717,8 @@
   "a6cc1b050d80": [
    "casual_cloak_short_plated_skirted",
    "dagger_silver",
+   "face_dwarven",
+   "gauntlets_mithril",
    "shield_kite_daedric",
    "straps_cross"
   ]
@@ -15727,6 +15727,8 @@
   "2de141161334": [
    "casual_cloak_short_plated_skirted",
    "dagger_silver",
+   "face_dwarven",
+   "gauntlets_mithril",
    "sheath_pistolet_gilded_l",
    "staff_ebony",
    "straps_cross"
@@ -15837,7 +15839,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -15892,7 +15893,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -16139,6 +16139,8 @@
  "parry_bow": {
   "b3c4e9347098": [
    "casual_cloak_short_plated_skirted",
+   "face_dwarven",
+   "gauntlets_mithril",
    "straps_cross"
   ],
   "e4f9708fad49": [
@@ -16253,7 +16255,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -16298,7 +16299,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -16464,6 +16464,8 @@
  "pistolready": {
   "1d545656b352": [
    "casual_cloak_short_plated_skirted",
+   "face_dwarven",
+   "gauntlets_mithril",
    "sheath_pistolet_gilded_l",
    "slung_shield_buckler_ebony",
    "straps_cross"
@@ -16554,7 +16556,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -16599,7 +16600,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -16840,6 +16840,8 @@
  "pistolreload": {
   "6d0472c32d03": [
    "casual_cloak_short_plated_skirted",
+   "face_dwarven",
+   "gauntlets_mithril",
    "sheath_pistolet_gilded_l",
    "slung_shield_buckler_ebony",
    "straps_cross"
@@ -16930,7 +16932,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -16975,7 +16976,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -17300,7 +17300,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -17345,7 +17344,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -17654,6 +17652,8 @@
   ],
   "c20c7171abef": [
    "casual_cloak_short_plated_skirted",
+   "face_dwarven",
+   "gauntlets_mithril",
    "sheath_dagger_orcish",
    "sheath_pistolet",
    "sheath_pistolet_gilded_l",
@@ -17748,7 +17748,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -17793,7 +17792,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -18032,6 +18030,8 @@
   ],
   "76f53b9b1836": [
    "casual_cloak_short_plated_skirted",
+   "face_dwarven",
+   "gauntlets_mithril",
    "sheath_pistolet_gilded_l",
    "slung_shield_buckler_ebony",
    "straps_cross"
@@ -18040,6 +18040,8 @@
  "pistolwalk": {
   "35fb4c6f8696": [
    "casual_cloak_short_plated_skirted",
+   "face_dwarven",
+   "gauntlets_mithril",
    "sheath_pistolet_gilded_l",
    "slung_shield_buckler_ebony",
    "straps_cross"
@@ -18130,7 +18132,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -18175,7 +18176,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -18416,6 +18416,8 @@
  "play_flute": {
   "038105065a7c": [
    "casual_cloak_short_plated_skirted",
+   "face_dwarven",
+   "gauntlets_mithril",
    "straps_cross"
   ],
   "2ff3d22635b2": [
@@ -18504,7 +18506,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -18550,7 +18551,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -18799,7 +18799,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -18844,7 +18843,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -19008,6 +19006,8 @@
   ],
   "be984b07b23c": [
    "casual_cloak_short_plated_skirted",
+   "face_dwarven",
+   "gauntlets_mithril",
    "straps_cross"
   ]
  },
@@ -19098,7 +19098,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -19143,7 +19142,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -19307,6 +19305,8 @@
   ],
   "ef27fd77abbb": [
    "casual_cloak_short_plated_skirted",
+   "face_dwarven",
+   "gauntlets_mithril",
    "straps_cross"
   ]
  },
@@ -19397,7 +19397,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -19442,7 +19441,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -19606,6 +19604,8 @@
   ],
   "d6e9bcf6edb6": [
    "casual_cloak_short_plated_skirted",
+   "face_dwarven",
+   "gauntlets_mithril",
    "straps_cross"
   ]
  },
@@ -19766,7 +19766,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -19821,7 +19820,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -20248,6 +20246,8 @@
   "4bc9bdd78e84": [
    "casual_cloak_short_plated_skirted",
    "dagger_silver",
+   "face_dwarven",
+   "gauntlets_mithril",
    "sheath_dagger_orcish",
    "sheath_pistolet",
    "sheath_pistolet_gilded_l",
@@ -20263,6 +20263,8 @@
  "shimmy": {
   "7b84cc294ea3": [
    "casual_cloak_short_plated_skirted",
+   "face_dwarven",
+   "gauntlets_mithril",
    "sheath_dagger_orcish",
    "sheath_pistolet",
    "sheath_pistolet_gilded_l",
@@ -20355,7 +20357,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -20400,7 +20401,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -20715,6 +20715,8 @@
   "0cbd10c22e0a": [
    "casual_cloak_short_plated_skirted",
    "dagger_silver",
+   "face_dwarven",
+   "gauntlets_mithril",
    "shield_kite_daedric",
    "straps_cross"
   ],
@@ -20813,7 +20815,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -20858,7 +20859,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -21247,7 +21247,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -21302,7 +21301,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -21668,6 +21666,8 @@
   "c318dd7d1e8c": [
    "casual_cloak_short_plated_skirted",
    "dagger_silver",
+   "face_dwarven",
+   "gauntlets_mithril",
    "sheath_dagger_orcish",
    "sheath_pistolet",
    "sheath_pistolet_gilded_l",
@@ -21721,6 +21721,8 @@
   "89df409f8c6f": [
    "casual_cloak_short_plated_skirted",
    "dagger_silver",
+   "face_dwarven",
+   "gauntlets_mithril",
    "sheath_pistolet_gilded_l",
    "staff_ebony",
    "straps_cross"
@@ -21831,7 +21833,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -21886,7 +21887,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -22134,6 +22134,8 @@
   "88277e6e9dec": [
    "casual_cloak_short_plated_skirted",
    "dagger_silver",
+   "face_dwarven",
+   "gauntlets_mithril",
    "sheath_pistolet_gilded_l",
    "staff_ebony",
    "straps_cross"
@@ -22244,7 +22246,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -22299,7 +22300,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -22553,6 +22553,8 @@
   "6af05c73da28": [
    "casual_cloak_short_plated_skirted",
    "dagger_silver",
+   "face_dwarven",
+   "gauntlets_mithril",
    "sheath_pistolet_gilded_l",
    "straps_cross"
   ],
@@ -22661,7 +22663,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -22706,7 +22707,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -22952,6 +22952,8 @@
   "45ef831691d3": [
    "casual_cloak_short_plated_skirted",
    "dagger_silver",
+   "face_dwarven",
+   "gauntlets_mithril",
    "sheath_pistolet_gilded_l",
    "straps_cross"
   ],
@@ -23060,7 +23062,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -23105,7 +23106,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -23351,6 +23351,8 @@
   "2b811a952727": [
    "casual_cloak_short_plated_skirted",
    "dagger_silver",
+   "face_dwarven",
+   "gauntlets_mithril",
    "sheath_pistolet_gilded_l",
    "straps_cross"
   ],
@@ -23459,7 +23461,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -23504,7 +23505,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -23749,6 +23749,8 @@
  "vault": {
   "29441398ea80": [
    "casual_cloak_short_plated_skirted",
+   "face_dwarven",
+   "gauntlets_mithril",
    "sheath_dagger_orcish",
    "sheath_pistolet",
    "sheath_pistolet_gilded_l",
@@ -23841,7 +23843,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -23886,7 +23887,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -24195,6 +24195,8 @@
   "609d37c2adb9": [
    "casual_cloak_short_plated_skirted",
    "dagger_silver",
+   "face_dwarven",
+   "gauntlets_mithril",
    "sheath_dagger_orcish",
    "sheath_pistolet",
    "sheath_pistolet_gilded_l",
@@ -24307,7 +24309,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -24362,7 +24363,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -24715,6 +24715,8 @@
  "walk_bow": {
   "a3f4fbd6d31d": [
    "casual_cloak_short_plated_skirted",
+   "face_dwarven",
+   "gauntlets_mithril",
    "sheath_dagger_orcish",
    "sheath_pistolet_gilded_l",
    "slung_shield_buckler_ebony",
@@ -24832,7 +24834,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -24877,7 +24878,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -25116,6 +25116,8 @@
  "walk_staff": {
   "3fd93f1d2e62": [
    "casual_cloak_short_plated_skirted",
+   "face_dwarven",
+   "gauntlets_mithril",
    "staff_ebony",
    "straps_cross"
   ],
@@ -25205,7 +25207,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -25250,7 +25251,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -25426,6 +25426,8 @@
   "0ab63d1e110b": [
    "casual_cloak_short_plated_skirted",
    "dagger_silver",
+   "face_dwarven",
+   "gauntlets_mithril",
    "sheath_pistolet_gilded_l",
    "staff_ebony",
    "straps_cross"
@@ -25536,7 +25538,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -25591,7 +25592,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -25948,7 +25948,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -25993,7 +25992,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
@@ -26157,12 +26155,16 @@
   ],
   "b763902ca1ec": [
    "casual_cloak_short_plated_skirted",
+   "face_dwarven",
+   "gauntlets_mithril",
    "straps_cross"
   ]
  },
  "xbowrun": {
   "6a030c12be43": [
    "casual_cloak_short_plated_skirted",
+   "face_dwarven",
+   "gauntlets_mithril",
    "sheath_dagger_orcish",
    "sheath_pistolet",
    "slung_shield_buckler_ebony",
@@ -26260,7 +26262,6 @@
    "face_brotherhood",
    "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -26305,7 +26306,6 @@
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
-   "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
