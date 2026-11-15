@@ -13,6 +13,11 @@ export const STOLEN_KEPT_MAX = 64;
 /** Whether the home judges a theft: only while every skill slot is the server's. */
 export const theftJudged = () => skillsAllHeld();
 
+/** The claims of `cs` a judged pocket makes none of: where the home judges a theft, the game server rolls a pocket and
+ *  its coin comes as the rooms' loot does (game-server/src/seatDeeds.js), so a `pick` the page claims was never pinched.
+ *  @param {any[]} cs */
+export const picksUnjudged = (cs) => (theftJudged() ? cs.filter((c) => c?.k === 'pick') : []);
+
 /** The Pickpocket the home holds, from the save it holds (characterHome.js _sheetOf). @param {{ skills: unknown[] }} sheet */
 export function pickpocketHeld(sheet) {
   const v = sheet?.skills?.[SKILLS.Pickpocket];

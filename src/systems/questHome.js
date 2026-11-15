@@ -9,7 +9,8 @@ import { seededRolls } from './seededRolls.js';
 import { isGoldPieces } from './inventory.js';
 import { printOf } from '../net/realm/pieceBook.js';
 import {
-  questDiceName, questKeyOf, QUEST_SEED_RE, QUEST_RANK_MOST, QUEST_POWER_MOST, QUEST_PRICE_MOST,
+  questDiceName, questKeyOf, QUEST_SEED_RE, QUEST_RANK_MOST, QUEST_POWER_MOST, QUEST_PRICE_MOST, QUEST_OUTCOME_RE,
+  QUEST_SYMBOL_RE,
 } from '../net/realm/questBook.js';
 
 /** @type {{ session: any, sd: string, n: number } | null} the home's session, its seed and the next roll's number */
@@ -102,12 +103,28 @@ export async function questTook(quest) {
   return true;
 }
 
-/** A quest that ended, told to the home: its take is over. @param {any} quest */
+/** A quest that ended, told to the home with the ending its questline's sheet settled on: its take is over.
+ *  @param {any} quest */
 export function questOver(quest) {
   const h = home;
   if (!h || typeof quest?.questName !== 'string') return;
+  const o = typeof quest.ql?.outcome === 'string' && QUEST_OUTCOME_RE.test(quest.ql.outcome) ? { o: quest.ql.outcome } : {};
   void Promise.resolve()
-    .then(() => h.session.quest({ k: 'end', s: quest.questName, ok: quest.questSuccess ? 1 : 0 }))
+    .then(() => h.session.quest({ k: 'end', s: quest.questName, ok: quest.questSuccess ? 1 : 0, ...o }))
+    .catch(() => null);
+}
+
+/**
+ * A `change repute with` line of `quest` that ran, told to the home: person `p` of faction `f` by `v`. Where the
+ * server holds the guilds it gives the regard the script names, and the next checkpoint says it.
+ * @param {any} quest @param {unknown} p @param {unknown} f @param {unknown} v
+ */
+export function questRegardTold(quest, p, f, v) {
+  const h = home;
+  if (!h || typeof quest?.questName !== 'string' || typeof p !== 'string' || !QUEST_SYMBOL_RE.test(p)) return;
+  if (!Number.isSafeInteger(f) || /** @type {number} */ (f) <= 0 || !Number.isSafeInteger(v) || v === 0) return;
+  void Promise.resolve()
+    .then(() => h.session.quest({ k: 'rep', s: quest.questName, p, f, v }))
     .catch(() => null);
 }
 

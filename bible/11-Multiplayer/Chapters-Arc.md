@@ -14,7 +14,8 @@ DFU's own ids. The save's copy is overwritten online. A gain is paid at `ROLL_GA
 loss lands whole. A character crossing into the realm brings at most `ROLL_CUSTOMS_CAP`. Memberships and ranks 0-7 stay
 DFU's law on the client (`src/systems/guild/guilds.js`), run over the service's numbers: a rank never passes what the
 Roll's reputation needs (`rollRankCapOf`). The client reports reputation deltas as bounded claims
-(`/v1/chapters/claim`).
+(`/v1/chapters/claim`). Under `guilds:server` the character's home holds the twenty-two and the Roll follows it
+(`server-account/src/rollServed.js`; Server-Character.md, The Roll held).
 
 **Hall writs** (`server-account/src/npcHalls.js`, `src/net/npcHallBook.js`). A town's guild halls are witnessed by
 players' reports (`/v1/chapters/witness`, `HALL_WITNESS_KIND`). Each chapter posts writs on its town's Notice Board in its

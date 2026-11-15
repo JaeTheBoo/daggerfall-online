@@ -371,6 +371,25 @@ test('CHAP2a a hall writ delivered: paid as a Court writ, +2 to its guild on the
   assert.equal(COURT_WRITS_PER_DAY, 3);
 });
 
+test("a hall writ's credit where the home holds the guilds (rollServed.js): also a line its home takes, beside the Roll's own; none where the page holds them (mutants: no line; a line where the page holds them)", async () => {
+  const s = await stand();
+  await s.ground();
+  await s.witnessTown({ key: 1, region: ANTICLERE, factions: [41] });
+  const who = await s.registered('Rolla');
+  const R = await seatRealm(s.env, who.secret, 'Rolla');
+  await readRoll({ db: s.env.DB, nowS: _now }, { id: who.id }, { character: R.id, lease: R.lease, seed: { factions: { 41: 10 }, members: [] } });
+  const lines = () => s.raw.prepare('SELECT faction_id AS f, amount FROM npc_roll_given WHERE char_id = ?').all(R.id).map((r) => ({ ...r }));
+  const [h1, h2] = (await s.call('/v1/writs/list', { character: R.id, region: ANTICLERE }, who.secret)).body.writs.filter((w) => w.kind === 'hall');
+  s.give(who, R.id, h1.material, h1.qty);
+  assert.equal((await s.call('/v1/writs/deliver', { character: R.id, id: h1.id, rid: rid() }, who.secret)).status, 200);
+  assert.deepEqual(lines(), [], 'the page holds them');
+  s.env.OWN_MODE = 'guilds:server';
+  s.give(who, R.id, h2.material, h2.qty);
+  assert.equal((await s.call('/v1/writs/deliver', { character: R.id, id: h2.id, rid: rid() }, who.secret)).status, 200);
+  assert.deepEqual(lines(), [{ f: 41, amount: HALL_WRIT_REP }]);
+  assert.equal(s.raw.prepare('SELECT rep FROM npc_roll WHERE char_id = ? AND faction_id = 41').get(R.id).rep, 10 + 2 * HALL_WRIT_REP);
+});
+
 test('CHAP2a a hall writ\'s credit: the owed trimmed to the room 100 leaves; a deliverer with no Roll is paid and nothing more; a hall writ asked while the Chapters are shut is chapters-closed (mutants: the owed untrimmed, the switch unread)', async () => {
   const s = await stand('dev');
   await s.ground();

@@ -369,6 +369,23 @@ test('RAID3 relay: THE CLEANSE, said once - `cl` to everyone in the cell naming 
   });
 });
 
+test("RAID3 relay: where the homes run, the cleanse is told to the home of each realm character that earned it on the town's pixel, once (server/src/raidRegard.js) (mutants: the cell not wired)", async () => {
+  await withRaid(async ({ r, say, step }) => {
+    /** @type {any[]} */
+    const told = [];
+    Object.assign(r.env, { CHAR_HOME: 'on', VAULT_KEY: 'v', CHARACTERS: { idFromName: (id) => id, get: (id) => ({ fetch: async (req) => { const m = await req.json(); if (m.t === 'raid') told.push([id, m]); return Response.json({ ok: true }); } }) } });
+    const ci = `r${'1'.repeat(20)}`;
+    const a = r.connect(), b = r.connect();
+    await r.hello(a, 'peer-0001', ON, { ci, rc: 1 }); await r.hello(b, 'peer-0002', OFF, { ci: `r${'2'.repeat(20)}`, rc: 1 });
+    await say(a, { s: 1 });
+    step(RAID_PRESENT_MS - 1000);
+    await say(b, { s: 1 });   // struck, off the town's pixel
+    await say(a, { n: 15, s: 1 });   // the count meets the target
+    for (let n = 0; n < 20; n++) await new Promise((res) => setImmediate(res));
+    assert.deepEqual(told, [[ci, { t: 'raid', w: KEY }]], 'the one who earned it on the pixel');
+  });
+});
+
 test('RAID3 relay: ONE CLEANSE, whatever lands while it is minted - a Durable Object\'s input gate holds for storage alone, and the receipts await the key and the signature; a word that lands meanwhile is not heard, and the cleanse is said once (mutants: the guard gone - two cleanses, two receipts an account)', async () => {
   await withRaid(async ({ r, say, step }) => {
     const a = r.connect(), b = r.connect();

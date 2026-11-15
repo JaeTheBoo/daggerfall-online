@@ -17,7 +17,7 @@
   "claim-bounty": "succeeded",
   "claim-contract": "succeeded",
   "claim-spoil": "succeeded",
-  "claim-pick": "succeeded",
+  "claim-pick": "refused",
   "claim-take": "refused",
   "claim-sale": "refused",
   "claim-trade": "refused",

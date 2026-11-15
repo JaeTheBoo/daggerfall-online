@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { setQuestHome, questLeft, questTook, questOver, _questRollNext } from '../../src/systems/questHome.js';
+import { setQuestHome, questLeft, questTook, questOver, questRegardTold, _questRollNext } from '../../src/systems/questHome.js';
 import { questFrameOk } from '../../src/net/realm/questBook.js';
 import { Parser } from '../../src/systems/quest/parser.js';
 import { questSource, loadTables } from '../qlSources.mjs';
@@ -57,6 +57,23 @@ test('quest home: a quest taken is told with what its gold was minted by, and th
   questOver(free);
   await settle();
   assert.equal(s.said.length, 3);
+});
+
+test("quest home: a questline's settled ending goes with the quest's end, and a script's line of regard is told as it ran; a word the home would not read is not sent (mutants: the ending not sent; the line not told)", async () => {
+  const s = session();
+  setQuestHome(s, { sd: SEED, n: 1 });
+  questOver({ questName: 'M0B40Y05', questSuccess: true, ql: { outcome: 'peace' } });
+  questOver({ questName: 'M0B40Y05', questSuccess: false, ql: { outcome: 'no such ending!' } });
+  questRegardTold({ questName: 'C0B10Y15' }, '_questgiver_', 41, 7);
+  questRegardTold({ questName: 'C0B10Y15' }, '_questgiver_', 41, 0);
+  await settle();
+  assert.deepEqual(s.said, [
+    { k: 'end', s: 'M0B40Y05', ok: 1, o: 'peace' },
+    { k: 'end', s: 'M0B40Y05', ok: 0 },
+    { k: 'rep', s: 'C0B10Y15', p: '_questgiver_', f: 41, v: 7 },
+  ]);
+  for (const w of s.said) assert.ok(questFrameOk({ q: 1, ...w }), JSON.stringify(w));
+  questLeft(s);
 });
 
 test('quest home: the wiring - every start and end tells the home, and quest gold and quest pieces are named to it', () => {

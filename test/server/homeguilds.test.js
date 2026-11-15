@@ -25,6 +25,8 @@ import { guildRepsOver, GUILD_REP_FACTIONS } from '../../src/net/realm/guildReps
 import { DIVINES } from '../../src/systems/guild/guildFactions.js';
 import { donateThroughHome } from '../../src/systems/serviceAsk.js';
 import { updateRank } from '../../src/systems/guild/guilds.js';
+import { regardMovesOf, regardLinesOf } from '../../game-server/src/questRegard.js';
+import { questLines } from '../../game-server/src/questRolls.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
@@ -230,4 +232,76 @@ test("a donation's favour where the guilds are held: the judge's, on the home's 
   assert.equal(repOf(X.kept(), ARKAY), 1, 'a gift of 100 at no regard is sure to please');
   assert.equal(getReputation(entity.factionRep, ARKAY), 1);
   assert.deepEqual(favour, { raised: true });
+});
+
+test("the judge's reading of a script's line of regard and a questline's ending: the script's amount, no more often than it says it, for a faction its person may stand in; an ending's standing flat, a failure's none (mutants: a comment read as a line; the count not bound; the questor's tree not asked; a named person's faction not the table's; a career's not its own; the region's people taken for a guild; a faction type not read; a failure's standing given; a line moved flat)", { skip }, () => {
+  const d = /** @type {Map<number, any>} */ (dict);
+  const line = (/** @type {string} */ s, /** @type {string} */ t, /** @type {number} */ v, /** @type {number} */ f, qf = 0, c = 0) =>
+    regardMovesOf({ s, r: { p: t, v, f, qf, c } }, d);
+  assert.equal(regardLinesOf(/** @type {string[]} */ (questLines('K0C00Y00')), '_qgiver_', 10), 1);
+  assert.equal(regardLinesOf(/** @type {string[]} */ (questLines('WAQ_SHIP_ATTACK_PIRATE')), '_Court_', 1), 0, 'a comment is no line');
+  // the questor stands in the take's questor's tree; the line runs once, as the script says it once
+  assert.deepEqual(line('C0B10Y15', '_questgiver_', 7, FIGHTERS, FIGHTERS), [[FIGHTERS, 7, true]]);
+  assert.deepEqual(line('C0B10Y15', '_questgiver_', 7, FIGHTERS, FIGHTERS, 1), [], 'given as often as the script says it');
+  assert.deepEqual(line('C0B10Y15', '_questgiver_', 9, FIGHTERS, FIGHTERS), [], 'an amount the script never says');
+  assert.deepEqual(line('C0B10Y15', '_questgiver_', 7, GUILD_FACTION_IDS.MagesGuild, FIGHTERS), [], "another guild than the questor's");
+  const kin = [...d.values()].find((x) => x.parent === GUILD_FACTION_IDS.MagesGuild)?.id;
+  assert.deepEqual(line('C0B10Y15', '_questgiver_', 7, kin, GUILD_FACTION_IDS.MagesGuild), [[kin, 7, true]], "a hall of the questor's tree");
+  // a named person is the table's; a career its own, or the region's people (never a guild's); a type one of its type
+  const nocturnal = [...d.values()].find((x) => /^nocturnal$/i.test(x.name))?.id;
+  assert.deepEqual(line('40C00Y00', '_questgiver_', -20, nocturnal), [[nocturnal, -20, true]]);
+  assert.deepEqual(line('40C00Y00', '_questgiver_', -20, FIGHTERS), []);
+  assert.deepEqual(line('B0B71Y03', '_ruler_', -50, 242), [[242, -50, true]], 'a noble is of the nobles');
+  assert.deepEqual(line('B0B71Y03', '_ruler_', -50, FIGHTERS), []);
+  const people = [...d.values()].find((x) => x.type === 15)?.id;
+  assert.deepEqual(line('B0B20Y07', '_local_', 4, people), [[people, 4, true]]);
+  assert.deepEqual(line('B0B20Y07', '_local_', 4, FIGHTERS), [], "no guild is the region's people");
+  const clan = [...d.values()].find((x) => x.type === 6)?.id;
+  assert.deepEqual(line('$CUREVAM', '_vamp1_', -20, clan), [[clan, -20, true]]);
+  assert.deepEqual(line('$CUREVAM', '_vamp1_', -20, people), [], 'a clan is a vampire clan');
+  // an ending's standing as its sheet names it, flat; a failure's none; an ending the sheet lacks none
+  assert.deepEqual(regardMovesOf({ s: 'M0B40Y05', o: 'peace' }, d), [[FIGHTERS, 2, false]]);
+  assert.deepEqual(regardMovesOf({ s: 'N0B20Y02', o: 'slain' }, d), [], 'online a failure costs no faction');
+  assert.deepEqual(regardMovesOf({ s: 'M0B40Y05', o: 'nowhere' }, d), []);
+  assert.deepEqual(regardMovesOf({ s: 'NO_SUCH_QUEST', o: 'peace' }, d), []);
+});
+
+test("a script's line of regard where the guilds are held: the page says it ran, and the judge gives what the script names, once a line, for the person's own faction; where the page holds the guilds its own regard stands (mutants: the line not asked; the line given twice; the take's questor not sent; the line's count not kept)", { skip }, async (t) => {
+  t.after(free);
+  const X = await homeIn('guilds:server', 30, storedSheet({ [FIGHTERS]: 10 }));
+  const ready = X.ws.last('ready').qs;
+  await X.send({ t: 'quest', q: 1, k: 'take', s: 'C0B10Y15', n: ready.n, f: FIGHTERS, rp: 1000 });
+  assert.equal(X.ws.last('quested')?.ok, true, JSON.stringify(X.ws.last('quested')));
+  await X.send({ t: 'quest', q: 2, k: 'rep', s: 'C0B10Y15', p: '_questgiver_', f: GUILD_FACTION_IDS.MagesGuild, v: 7 });
+  assert.equal(X.ws.last('quested')?.why, 'regard', 'a faction the questor never stood in');
+  await X.send({ t: 'quest', q: 3, k: 'rep', s: 'C0B10Y15', p: '_questgiver_', f: FIGHTERS, v: 7 });
+  assert.equal(X.ws.last('quested')?.ok, true, JSON.stringify(X.ws.last('quested')));
+  assert.equal(repOf(X.kept(), FIGHTERS), 17);
+  await X.send({ t: 'quest', q: 4, k: 'rep', s: 'C0B10Y15', p: '_questgiver_', f: FIGHTERS, v: 7 });
+  assert.equal(X.ws.last('quested')?.why, 'regard', 'the script says it once');
+  assert.equal(repOf(X.kept(), FIGHTERS), 17);
+  await X.send({ t: 'quest', q: 5, k: 'rep', s: 'K0C00Y00', p: '_qgiver_', f: FIGHTERS, v: 10 });
+  assert.equal(X.ws.last('quested')?.ok, false, 'a script the home never took');
+  holdGroups([]);
+  const P = await homeIn(undefined, 30, storedSheet({ [FIGHTERS]: 10 }));
+  const pready = P.ws.last('ready').qs;
+  await P.send({ t: 'quest', q: 1, k: 'take', s: 'C0B10Y15', n: pready.n, f: FIGHTERS, rp: 1000 });
+  await P.send({ t: 'quest', q: 2, k: 'rep', s: 'C0B10Y15', p: '_questgiver_', f: FIGHTERS, v: 7 });
+  assert.equal(P.ws.last('quested')?.ok, true, "the page's own word");
+  assert.equal(repOf(P.kept(), FIGHTERS), 10, "the home moves nothing of the page's");
+});
+
+test("a questline's ending where the guilds are held: the judge gives the standing its sheet names beside the success's, once at the end; a failure's ending moves nothing (mutants: the ending not sent; an ending heard with no take)", { skip }, async (t) => {
+  t.after(free);
+  const MAGES = GUILD_FACTION_IDS.MagesGuild;
+  const X = await homeIn('guilds:server', 30, storedSheet({ [FIGHTERS]: 10, [MAGES]: 10 }));
+  const ready = X.ws.last('ready').qs;
+  await X.send({ t: 'quest', q: 1, k: 'take', s: 'M0B40Y05', n: ready.n, f: FIGHTERS, rp: 1000 });
+  await X.send({ t: 'quest', q: 2, k: 'end', s: 'M0B40Y05', ok: 1, o: 'peace' });
+  assert.equal(repOf(X.kept(), FIGHTERS), 17, "the success's 5 and the ending's 2");
+  await X.send({ t: 'quest', q: 3, k: 'end', s: 'M0B40Y05', ok: 1, o: 'peace' });
+  assert.equal(repOf(X.kept(), FIGHTERS), 17, 'ended once');
+  await X.send({ t: 'quest', q: 4, k: 'take', s: 'N0B20Y02', n: ready.n + 1, f: MAGES, rp: 1000 });
+  await X.send({ t: 'quest', q: 5, k: 'end', s: 'N0B20Y02', ok: 0, o: 'slain' });
+  assert.equal(repOf(X.kept(), MAGES), 10, 'a failure costs nothing online');
 });

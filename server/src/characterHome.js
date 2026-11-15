@@ -52,6 +52,8 @@ import {
 } from '../../src/net/realm/homeChange.js';
 import { VAULT_FALL_PATH, fallTotalsOf } from '../../server-account/src/fallSnap.js';
 import { seatRoomOk, cellSeatOk, seatFor, journeySeat, SEAT_ROOMS_MAX, SEAT_CELLS_MAX } from './homeSeats.js';
+import { raidRegionOfKey, RAIDS_KEPT } from './raidRegard.js';
+import { rollTell } from './homeRoll.js';
 import { askJudge, actFrameOk, ActGate, judgeOn, actArgs } from './homeActs.js';
 import { askStock, stockAsksOf, stockSeatsOf, soldPiece } from './homeStock.js';
 import { roundsLaid } from './homeRounds.js';
@@ -64,9 +66,9 @@ import { madeWorn } from '../../src/net/realm/madeGrant.js';
 import { mendCaused, ringMended, ringWorn } from '../../src/net/realm/mendLaw.js';
 import { craftOnSave, craftBooked } from './homeCrafts.js';
 import { questBookHeld, clockQuested, questsReady, questAskOf, askQuestRoll, questPrints, questArrivals, questKillsSeen } from './homeQuests.js';
-import { questStanding } from './homeQuests.js';
+import { questStanding, questEndAsk, questLineAsk } from './homeQuests.js';
 import { questFrameOk, questBookSeeded, questTaken, questEnded, takeRefused } from '../../src/net/realm/questBook.js';
-import { questTakeFaction, questStepsDone, questBookOf, questSeated } from '../../src/net/realm/questBook.js';
+import { questStepsDone, questBookOf, questSeated, questRegarded } from '../../src/net/realm/questBook.js';
 import { askPace } from './homePace.js';
 import { skillsHeldBy, skillsSaid, relayedUses, renownKills } from './homeSkills.js';
 import { nightUses, boughtUses, saleUses, judgedCredit } from './homeSkills.js';
@@ -78,7 +80,7 @@ import { lessonUnowed } from './homeSkills.js';
 import { killRenownOf } from '../../src/net/realm/killRenown.js';
 import { holdGroups, groupHeld, groupsSaid } from '../../src/net/realm/heldGroups.js';
 import { heldGroupsOf } from '../../src/net/realm/ownedFields.js';
-import { theftJudged, pickpocketHeld, theftUses, stolenKept, stolenArrivals } from './homeTheft.js';
+import { theftJudged, pickpocketHeld, theftUses, stolenKept, stolenArrivals, picksUnjudged } from './homeTheft.js';
 import { lawOf, lawKind, lawCaught, lawEventsKept, lawSeated, lawJourneyed, lawKept, lawDrifted } from './homeLaw.js';
 import { theftFrameOk } from '../../src/net/realm/theftLaw.js';
 import { sheetFrameOk, sheetApplied, wornApplied } from '../../src/net/realm/sheetSlice.js';
@@ -578,6 +580,8 @@ export class Character {
     this.stolen = [];
     /** @type {Map<string, string>} the arrivals answered `wait` after their proof held, by ask, each with its print (homeProofs.js) */
     this.proofWaits = new Map();
+    /** @type {string[]} the raids whose cleanse the relay told and the judge gave, newest last (raidRegard.js) */
+    this.raided = [];
     /** Whether this home has logged a rise of wear yet: each is counted, the first is said. */
     this.wearSaid = false;
     /** @type {{ text: string | null, firm: string | null, mps: { foot: number, ride: number, jump?: number } | null, at: number, busy: boolean, wanted: number, firmAt: number, again?: boolean }} the character's own top speeds, the save and the sky they were read off, the last ask of the judge, the last time a room wanted them and the last read of the sky */
@@ -1438,6 +1442,9 @@ export class Character {
       // them, refused, or paid and counted where the home only watches
       const unsold = groupHeld('fleet') ? m.cs.filter((/** @type {any} */ c) => c.k === 'trade') : [];
       if (unsold.length && mode === 'on') m.cs = m.cs.filter((/** @type {any} */ c) => c.k !== 'trade');
+      // and where it judges a pocket, its coin is the game server's loot: a pick the page claims is refused, or counted
+      const unpicked = picksUnjudged(m.cs);
+      if (unpicked.length && mode === 'on') m.cs = m.cs.filter((/** @type {any} */ c) => c.k !== 'pick');
       // coin off one of the server's lists is the stock's to give up (homeStockCoin.js)
       const coins = stockCoinClaims(m, mode, stockLawNow(this.env));
       salesTrimmed(m, heldOf(h.heldClock), mode, stockLawNow(this.env));
@@ -1448,6 +1455,8 @@ export class Character {
       w.rs.push(...pf.rs);
       if (unsold.length && mode === 'on') for (const c of unsold) w.rs.push({ i: c.i, c: 0, why: 'kind' });
       if (unsold.length) w.flags = flagsWith(w.flags, mode === 'on' ? 'trade-held' : 'log-trade-held');
+      if (unpicked.length && mode === 'on') for (const c of unpicked) w.rs.push({ i: c.i, c: 0, why: 'kind' });
+      if (unpicked.length) w.flags = flagsWith(w.flags, mode === 'on' ? 'pick-held' : 'log-pick-held');
       // a sale that waits for its sold pieces: the page asks again, and where the home only watches the next ask is paid
       if (this.saleWaits.size > 512) this.saleWaits.clear();
       for (const r of w.rs) if (r.why === 'wait') this.saleWaits.add(r.i);
@@ -1922,6 +1931,10 @@ export class Character {
     if (m?.t === 'fall') {
       if (!Number.isSafeInteger(m.i)) return json({ error: 'body' }, 400);
       return json(await this._fall(m.i));
+    }
+    if (m?.t === 'raid') {
+      if (raidRegionOfKey(m.w) < 0) return json({ error: 'body' }, 400);
+      return json(await this._raided(m.w));
     }
     if (m?.t !== 'letgo' || typeof m.player !== 'string') return json({ error: 'body' }, 400);
     return json(await this._letGo(m.player));
@@ -2915,17 +2928,28 @@ export class Character {
         await this._arm();
       };
       if (m.k === 'end') {
-        // a success's regard is the judge's where the server holds the guilds (homeQuests.js questStanding), for a
-        // quest whose steps the server saw
+        // a success's regard and an ending's are the judge's where the server holds the guilds (homeQuests.js), for
+        // a quest whose steps the server holds
         const take = (book.t ?? []).find((t) => t.s === m.s) ?? null;
         const played = questStepsDone(take, '*', h.owned.rooms ?? []) || mode === 'log';
-        const won = m.ok === 1 && groupHeld('guilds') && played ? questTakeFaction(book, m.s) : 0;
-        const stood = won ? await questStanding(this.env, h.id, h.save, won) : null;
+        const ask = groupHeld('guilds') && played ? questEndAsk(book, m) : null;
+        const stood = ask ? await questStanding(this.env, h.id, h.save, ask) : null;
         if (this.held !== h) return;
         if (stood) h.save = stood;
         // a won quest's Renown, the server's where it holds every skill (homeSkills.js renownQuest)
         if (m.ok === 1) renownQuest((path, body) => vaultAsk(this.env, path, body), h, take, this._fieldsOf(h).level);
         await kept(questEnded(book, m.s));
+        return this._tellOne(ws, { t: 'quested', q, ok: true, n: book.n });
+      }
+      if (m.k === 'rep') {
+        // where the page holds the guilds its own regard stands; where the server does, the judge gives the line's
+        const ask = groupHeld('guilds') ? questLineAsk(book, m) : null;
+        if (!ask) return this._tellOne(ws, { t: 'quested', q, ok: !groupHeld('guilds'), n: book.n });
+        const stood = await questStanding(this.env, h.id, h.save, ask);
+        if (this.held !== h) return;
+        if (!stood) return no('regard', { n: book.n });
+        h.save = stood;
+        await kept(questRegarded(book, m.s, m.p, m.v));
         return this._tellOne(ws, { t: 'quested', q, ok: true, n: book.n });
       }
       let why = takeRefused(book, m.s, m.n);
@@ -2991,6 +3015,31 @@ export class Character {
     const r = await vaultAsk(this.env, VAULT_FALL_PATH, body);
     if (r.error) console.log(`wild: ${body.id} fall not filed: ${r.error}`);
     return r.error ? { ok: false, why: r.error } : { ok: true };
+  }
+
+  /**
+   * A raid's cleanse the relay's town cell credited this character with (raidRegard.js). Where the server holds the
+   * guilds the judge gives what GrantReputation gives on the save this home holds, once a raid; where the page holds
+   * them its own grant stands. @param {string} key the raid's key
+   */
+  _raided(key) {
+    return this._serial(async () => {
+      await this._ready();
+      const h = this.held;
+      if (!h || h.lent || h.dead || h.going || typeof h.save !== 'string') return { ok: false, why: 'held' };
+      if (!groupHeld('guilds')) return { ok: true, page: true };
+      if (this.raided.includes(key)) return { ok: true, again: true };
+      const stood = await questStanding(this.env, h.id, h.save, { rd: raidRegionOfKey(key) });
+      if (this.held !== h) return { ok: false, why: 'held' };
+      if (!stood) return { ok: false, why: 'regard' };
+      h.save = stood;
+      this.raided = [...this.raided, key].slice(-RAIDS_KEPT);
+      h.dirty = true;
+      h.due ??= Date.now() + HOME_FLUSH_LATER_MS;
+      await this._keepLight();
+      await this._arm();
+      return { ok: true };
+    });
   }
 
   /**
@@ -3202,6 +3251,8 @@ export class Character {
         h.due ??= Date.now() + HOME_FLUSH_LATER_MS;
       }
       await this._keep();
+      // the Roll follows the guilds' regard this commit holds, where the server holds them (homeRoll.js)
+      rollTell(this, h, entry.save);
       return this._tell({ t: 'saved', seq: h.seq, held: r.tradeHeld ?? null, why: r.tradeHeldWhy ?? null, locked: r.locked ?? [] });
     }
     if (r.error === 'seq' && h.unsure && r.seq === entry.seq) {

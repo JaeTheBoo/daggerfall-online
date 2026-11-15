@@ -132,6 +132,8 @@ export function seatDeed(room, seat, d, nowMs = performance.now()) {
     seat.send?.({ t: 'deed', k: 'pp', q: d.q, ok: r?.ok ? 1 : 0, g: r?.g ?? 0, ...(r ? {} : { no: 1 }) });
     // a townsperson's pocket that failed is a crime its home keeps (seatCrimes.js)
     pocketCrime(seat, d, r);
+    // the coin pinched reaches the character's home as the rooms' loot does, once: the page adds none of its own
+    if (r?.ok && r.g > 0) seat.events.onEvent({ ci: seat.ci, k: 'loot', gold: r.g });
     return r;
   }
   if (d.k === 'tg') {

@@ -176,6 +176,8 @@ function sequencesOf(o) {
   const pr = practiceOf(o.pr);
   if (pr) out.pr = pr;
   if (count(o.ts) && /** @type {number} */ (o.ts) > 0) out.ts = /** @type {number} */ (o.ts);
+  // the last of the account service's own regard lines the save took (server/src/homeRoll.js)
+  if (count(o.rg) && /** @type {number} */ (o.rg) > 0) /** @type {any} */ (out).rg = /** @type {number} */ (o.rg);
   if (Array.isArray(o.ro) && o.ro.length === SKILL_COUNT && o.ro.every(count))
     out.ro = [.../** @type {number[]} */ (o.ro)];
   const at = o.at && typeof o.at === 'object' && !Array.isArray(o.at) ? Object.entries(o.at) : [];

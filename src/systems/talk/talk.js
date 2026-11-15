@@ -355,7 +355,8 @@ export function pickpocket(
     if (told ? told.g > 0 : !dice100(33, rolls())) {
       // Dice100.FailedRoll(33)
       const gold = told ? told.g : Math.floor(rolls() * 6) + 1; // Random.Range(0,6) + 1
-      addGoldPieces(player, gold, 'pick'); // E4: `player.GoldPieces += pinchedGoldPieces` (:1628)
+      // the server's roll pays through the character's home, as the rooms' loot does (game-server/src/seatDeeds.js)
+      if (!told) addGoldPieces(player, gold, 'pick'); // E4: `player.GoldPieces += pinchedGoldPieces` (:1628)
       // CG2: PlayerActivate.cs:1641's TallyCrimeGuildRequirements(true,
       // 1) - the pinched purse counts toward the Thieves Guild's ten.
       // Only the arm that actually TOOK something tallies: the 33%

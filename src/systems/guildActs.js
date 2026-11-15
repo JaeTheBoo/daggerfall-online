@@ -12,6 +12,8 @@ import { DIVINES } from './guild/guildFactions.js';
 import { ROLL_BOOK_RANK_MAX } from '../net/npcChapterLaw.js';
 import { dateFromClassicMinutes } from './gameDate.js';
 import { t } from './textManager.js';
+import { grantRaidReputation } from './raidingParties.js';
+import { raidLaneOfRegion } from '../net/raid/raidLaw.js';
 
 /** The game's faction book, which a judge sets from its files (judgePlaces.js). @type {any} */
 let factionDict = null;
@@ -65,6 +67,25 @@ export const GUILD_RULES = Object.freeze({
 export function questStood(/** @type {any} */ entity, /** @type {unknown} */ f) {
   const store = factionDict && Number.isSafeInteger(f) && /** @type {number} */ (f) > 0 ? ensureFactionRep(entity, factionDict) : null;
   return !!store && changeReputation(store, /** @type {number} */ (f), QUEST_SUCCESS_REP, true) !== false;
+}
+
+/**
+ * Regard the server gives on the judge's faction book: `movesOf(dict)` names each move, a faction, by how much and
+ * whether through its allies and tree (game-server/src/questRegard.js). Answers whether any was given.
+ * @param {any} entity @param {(dict: Map<number, any>) => [number, number, boolean][]} movesOf
+ */
+export function regardGiven(entity, movesOf) {
+  const store = factionDict ? ensureFactionRep(entity, factionDict) : null;
+  const moves = store ? movesOf(store.dict) : [];
+  for (const [f, v, through] of moves) changeReputation(store, f, v, through);
+  return moves.length > 0;
+}
+
+/** A raid's cleanse the relay's town cell credited the character with (server/src/raidRegard.js): what Daggerfall's
+ *  GrantReputation gives in region `region` (raidingParties.js), on the judge's faction book. Answers whether it did. */
+export function raidStood(/** @type {any} */ entity, /** @type {unknown} */ region) {
+  const store = factionDict && raidLaneOfRegion(region) >= 0 ? ensureFactionRep(entity, factionDict) : null;
+  return !!store && grantRaidReputation({ player: entity, store }, region) === true;
 }
 
 /** A donation's favour on the judge, the same roll the page reads (serviceActs.js donate): divine `v`'s regard may
