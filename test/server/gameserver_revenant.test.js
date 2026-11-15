@@ -116,6 +116,8 @@ test('gs revenant: at no health it is down, not dead: no body, no blow on it or 
   assert.equal(foes.fate(seat, { i: 999, k: FATE_KNEEL }, 2300), false);
   assert.equal(foes.fate(seat, { i: foe.i, k: FATE_KNEEL }, 2300), true);
   assert.deepEqual([foe.rev.down, foe.rev.knelt, foe.entity.health], [1, true, 0]);
+  // a revenant knelt to its seat may be sworn to it: its species fights beside the seat from now (allyBlows.js)
+  assert.deepEqual([[...(seat.oaths ?? [])], other.oaths ?? null], [[foe.t], null]);
   // its page takes it away (an execution, a slip, an oath): the server forgets it, and no body lies
   assert.equal(foes.ledGone(seat, { i: foe.i }), 1);
   assert.deepEqual([foes.rest.get(foe.i) ?? null, foes.loot.boxes.has(`enc:${foe.i}`)], [null, false]);

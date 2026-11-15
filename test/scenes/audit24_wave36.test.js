@@ -161,7 +161,7 @@ test('audit24 wave36: the watch raises and lowers the alert, and takes fall dama
   // (DaggerfallEntityBehaviour.cs:203, :265-269), which a fall never
   // enters. The old needle here pinned the crime as correct while
   // citing the very member that carries none.
-  assert.ok(cg.includes("damageGuard(g, gdmg, null, null, { fromPlayer: false });"),
+  assert.ok(cg.includes("damageGuard(toldFall(g), gdmg, null, null, { fromPlayer: false });"),
     'the fall is sourceless: death yes, Murder no');
 });
 

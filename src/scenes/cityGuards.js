@@ -72,6 +72,7 @@ import { spaceFoes, DOORWAY_DEPTH } from '../characters/foeSpacing.js';   // FOE
 import { runTargetMachine, isPlayerTarget, PLAYER_TARGET, resetAllyTeamOnPlayerAttack, wireRecipient, bumpAtkCount, staticTeamOf } from '../characters/enemy/enemyTargets.js';   // AUDIT WATCH1: the wire's spellings, one home   // MT-ii   // ROAD-G G1: MakeEnemyHostileToAttacker's entity-side half, for the watch too
 import { ledDoorOf, ledWatchNumberOf } from '../systems/ledDoor.js';
 import { ledKind } from './gsLedHost.js';
+import { toldFall } from './gsToldHost.js';
 import { unservedBody } from '../systems/loot/serverBodies.js';
 import { applyDamageToNonPlayer, spawnEnemyLoot, windupDoor, tellCues, landBlowEffect, playFoeVoice } from './hostCombat.js';   // MT-ii: EnemyAttack.ApplyDamageToNonPlayer; TELL1: the poise door
 import { TELL } from '../ai/tells.js';   // TELL1: the breaking blow's shove
@@ -957,9 +958,9 @@ export function createCityGuards({ renderer, collider, fetchBytes, getTexture, u
     // AUDIT WATCH1 A4: a PEER's blow (WATCH1's net seam) is the encounter pool's peer law (AUDIT WORLD6b B2): no
     // reveal of this player's and no kill notice of this player's - the striker's own rang at the striker.
     if (damage > 0 && !peer) markConcealedHit(g, _ecvT);   // ECV1: a hit on an unseen watchman flashes him
-    // Damage this page resolved on a watchman the game server holds is told to the server, so the health it holds
-    // follows; a blow the server rolled is landed by ledLand and tells nobody.
-    if (_ledLanding !== g && damage > 0) _led?.told(g, kind, damage, striker, { fromPlayer, peer, round });
+    // Damage this page resolved on a watchman the game server holds goes to the server, and its copy here takes none
+    // of it: the health is the server's. A blow the server rolled is landed by ledLand and tells nobody.
+    if (_ledLanding !== g && damage > 0 && _led?.told(g, kind, damage, striker, { fromPlayer, peer, round }) === true) damage = 0;
     // ROAD-G G1: HandleAttackFromSource's MOBILE-ENEMY AGGRO BLOCK
     // (DaggerfallEntityBehaviour.cs:250-261), which this door carried
     // none of while both encounter pools carried it whole. The order is
@@ -1279,7 +1280,8 @@ export function createCityGuards({ renderer, collider, fetchBytes, getTexture, u
           // splashed since CH3.
           // AUDIT 62 F20: the TRANSFORM (feet + centreOffset), per the note above.
           hitEffects?.showBloodSplash(0, g.ai._centre(), null, bloodHit(gdmg, g.entity));   // BLOOD1b: a fall bleeds by what it cost
-          damageGuard(g, gdmg, null, null, { fromPlayer: false });   // F035: ApplyFallDamage carries no crime
+          // F035: ApplyFallDamage carries no crime; on a held watchman it goes to the server as a fall, checked by the drop it saw
+          damageGuard(toldFall(g), gdmg, null, null, { fromPlayer: false });
           if (g.dead) continue;
         }
       }

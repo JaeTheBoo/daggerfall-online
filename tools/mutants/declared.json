@@ -1,0 +1,507 @@
+[
+ {
+  "name": "DECLARED-refuse-trusts-the-page",
+  "file": "game-server/src/ledFoes.js",
+  "old": "  if (declared === 'refuse') return toldUnderRefuse(room, f, seat, s, hit, nowMs);\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_declared.test.js"
+  ]
+ },
+ {
+  "name": "DECLARED-a-fall-of-any-reason",
+  "file": "game-server/src/ledTold.js",
+  "old": "  if (hit.wy !== 'world') return null;\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_declared.test.js"
+  ]
+ },
+ {
+  "name": "DECLARED-a-fall-as-told",
+  "file": "game-server/src/ledTold.js",
+  "old": "const dmg = Math.min(hit.dmg, fallDamage(ledDropSeen(f, nowMs)));",
+  "new": "const dmg = hit.dmg;",
+  "tests": [
+   "test/server/gameserver_declared.test.js"
+  ]
+ },
+ {
+  "name": "DECLARED-a-drop-never-spent",
+  "file": "game-server/src/ledTold.js",
+  "old": "    f.ledHeights = [];\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_declared.test.js"
+  ]
+ },
+ {
+  "name": "DECLARED-an-old-drop-seen",
+  "file": "game-server/src/ledTold.js",
+  "old": "if (nowMs - seen[k] <= FALL_SEEN_MS) top",
+  "new": "if (true) top",
+  "tests": [
+   "test/server/gameserver_declared.test.js"
+  ]
+ },
+ {
+  "name": "DECLARED-no-heights-kept",
+  "file": "game-server/src/ledFoes.js",
+  "old": "    noteLedHeight(f, nowMs);\n",
+  "new": "",
+  "tests": [
+   "test/tooling/playtour_declared.test.js"
+  ]
+ },
+ {
+  "name": "DECLARED-any-foe-a-quests",
+  "file": "game-server/src/ledTold.js",
+  "old": "hit.qk === 1 && f.quest === true && f.asker",
+  "new": "hit.qk === 1 && f.asker",
+  "tests": [
+   "test/server/gameserver_declared.test.js"
+  ]
+ },
+ {
+  "name": "DECLARED-anothers-quest-kill",
+  "file": "game-server/src/ledTold.js",
+  "old": "f.asker === (seat.account ?? seat)",
+  "new": "true",
+  "tests": [
+   "test/server/gameserver_declared.test.js"
+  ]
+ },
+ {
+  "name": "TOLD-own-spell-told",
+  "file": "src/scenes/gsToldHost.js",
+  "old": "      if (why.wy == null) return null;\n",
+  "new": "",
+  "tests": [
+   "test/scenes/gstold.test.js"
+  ]
+ },
+ {
+  "name": "TOLD-a-mates-blow-told",
+  "file": "src/scenes/gsToldHost.js",
+  "old": "      if (how?.peer) return null;\n",
+  "new": "",
+  "tests": [
+   "test/scenes/gstold.test.js"
+  ]
+ },
+ {
+  "name": "TOLD-a-companions-swing-told",
+  "file": "src/scenes/gsToldHost.js",
+  "old": "if (ownCompanion(striker) && (kind === 'melee' || kind === 'arrow') && !how?.round) {",
+  "new": "if (false) {",
+  "tests": [
+   "test/scenes/gstold.test.js"
+  ]
+ },
+ {
+  "name": "TOLD-a-fall-unproved",
+  "file": "src/scenes/gsToldHost.js",
+  "old": "const proof = cause === 'fall' ? { fl: 1 }",
+  "new": "const proof = cause === 'none' ? { fl: 1 }",
+  "tests": [
+   "test/scenes/gstold.test.js"
+  ]
+ },
+ {
+  "name": "TOLD-a-quest-kill-unproved",
+  "file": "src/scenes/gsToldHost.js",
+  "old": ": cause === 'quest' ? { qk: 1 } : {};",
+  "new": ": {};",
+  "tests": [
+   "test/scenes/gstold.test.js"
+  ]
+ },
+ {
+  "name": "TOLD-where-it-fell-unsaid",
+  "file": "src/scenes/gsToldHost.js",
+  "old": "      if (down) send({ t: 'led', f: [[f._gs, ...down, f.ai.yaw ?? 0]] });\n",
+  "new": "",
+  "tests": [
+   "test/scenes/gstold.test.js"
+  ]
+ },
+ {
+  "name": "TOLD-the-copy-takes-the-number",
+  "file": "src/scenes/exteriorFoes.js",
+  "old": "_led?.told(f, kind, damage, striker, { fromPlayer, peer, round }) === true) damage = 0;",
+  "new": "_led?.told(f, kind, damage, striker, { fromPlayer, peer, round }) === true) void 0;",
+  "tests": [
+   "test/scenes/gsled.test.js"
+  ]
+ },
+ {
+  "name": "TOLD-a-held-foe-answered-unheld",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "      if (dmg > 0) tells.tell(f, kind, dmg, striker, how, cause);\n      return true;",
+  "new": "      if (dmg > 0) tells.tell(f, kind, dmg, striker, how, cause);\n      return false;",
+  "tests": [
+   "test/scenes/gsled.test.js"
+  ]
+ },
+ {
+  "name": "TOLD-the-pools-cause-unread",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "const cause = how?.cause ?? toldCause(f);",
+  "new": "const cause = how?.cause ?? null;",
+  "tests": [
+   "test/scenes/gsled.test.js"
+  ]
+ },
+ {
+  "name": "TOLD-a-dungeon-copy-keeps-it",
+  "file": "src/scenes/gsDungeonLed.js",
+  "old": "told(f, damage, kind, striker, { fromPlayer, peer, round }, cause) ? 0 : damage",
+  "new": "told(f, damage, kind, striker, { fromPlayer, peer, round }, cause) ? damage : damage",
+  "tests": [
+   "test/scenes/gsdungeonled.test.js"
+  ]
+ },
+ {
+  "name": "ITEM-a-missile-names-no-piece",
+  "file": "src/scenes/gsMagicHost.js",
+  "old": "    const it = usedOf(token, spell);\n",
+  "new": "    const it = null;\n",
+  "tests": [
+   "test/scenes/gsled.test.js"
+  ]
+ },
+ {
+  "name": "ITEM-the-piece-forgotten",
+  "file": "src/scenes/gsMagicHost.js",
+  "old": "      if (token && free && item) items.set(token, item);\n",
+  "new": "",
+  "tests": [
+   "test/scenes/gsled.test.js"
+  ]
+ },
+ {
+  "name": "ITEM-a-piece-not-in-the-book-lands-nothing",
+  "file": "src/scenes/gsMagicHost.js",
+  "old": "(!usedOf(token, spell) && bookPlace(entity.spells, spell) < 0)",
+  "new": "bookPlace(entity.spells, spell) < 0",
+  "tests": [
+   "test/scenes/gsled.test.js"
+  ]
+ },
+ {
+  "name": "ITEM-the-wire-reads-no-reached-piece",
+  "file": "src/net/gsWire.js",
+  "old": "  if (frame?.it != null && frame.on != null) return readItemReached(frame);\n",
+  "new": "",
+  "tests": [
+   "test/scenes/gsled.test.js",
+   "test/tooling/playtour_refuse.test.js"
+  ]
+ },
+ {
+  "name": "ITEM-a-reached-piece-with-a-book-place",
+  "file": "src/net/gsWire.js",
+  "old": "  if (!it || frame.k != null || frame.s != null || frame.m != null) return null;",
+  "new": "  if (!it) return null;",
+  "tests": [
+   "test/scenes/gsled.test.js"
+  ]
+ },
+ {
+  "name": "WIRE-any-proof-read",
+  "file": "src/net/gsWire.js",
+  "old": "  if ([frame.fl, frame.qk].some((v) => v != null && v !== 1)) return null;\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_declared.test.js"
+  ]
+ },
+ {
+  "name": "NAMIRA-no-door-for-a-held-foe",
+  "file": "game-server/src/heldReflect.js",
+  "old": "  if (!f?.led || !f.entity) return;",
+  "new": "  return;",
+  "tests": [
+   "test/tooling/playtour_refuse.test.js"
+  ]
+ },
+ {
+  "name": "NAMIRA-nobodys-reflection",
+  "file": "game-server/src/heldReflect.js",
+  "old": "room._land(f, seat, n, nowMs,",
+  "new": "room._land(f, null, n, nowMs,",
+  "tests": [
+   "test/tooling/playtour_refuse.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-the-roster-unread",
+  "file": "game-server/src/allyBlows.js",
+  "old": "    for (const hand of Array.isArray(hands) ? hands : []) if (Number.isInteger(hand?.mobile) && !kinds.includes(hand.mobile)) kinds.push(hand.mobile);\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_allies.test.js",
+   "test/tooling/playtour_strict.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-the-oath-unread",
+  "file": "game-server/src/allyBlows.js",
+  "old": ", ...(seat.oaths ?? [])]",
+  "new": "]",
+  "tests": [
+   "test/server/gameserver_allies.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-no-oath-noted-at-a-kneel",
+  "file": "game-server/src/ledRevenant.js",
+  "old": "    noteOath(seat, f.t);\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-log-refuses-an-unlisted-kind",
+  "file": "game-server/src/allyBlows.js",
+  "old": "(declaredMode() === 'refuse' || !foe.led)",
+  "new": "true",
+  "tests": [
+   "test/tooling/playtour_strict.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-refuse-takes-an-unlisted-kind",
+  "file": "game-server/src/allyBlows.js",
+  "old": "(declaredMode() === 'refuse' || !foe.led)",
+  "new": "!foe.led",
+  "tests": [
+   "test/tooling/playtour_strict.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-a-shaft-from-any-kind",
+  "file": "game-server/src/allyBlows.js",
+  "old": "    if (shaft && !hasBowAttack(ENEMY_BASICS[blow.m])) return this._refuse(seat, state, 'a shaft from a kind with no bow', nowMs);\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_allies.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-a-spell-at-any-reach",
+  "file": "game-server/src/allyBlows.js",
+  "old": "    if (!this._bursts(blow.f, foe)) return this._refuse(seat, state, 'out of its spell’s reach', nowMs);\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_allies.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-a-spell-of-any-kind",
+  "file": "game-server/src/allyBlows.js",
+  "old": "s?.index === blow.sp && s.rangeType === 3",
+  "new": "s?.rangeType === 3",
+  "tests": [
+   "test/server/gameserver_allies.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-a-cast-from-any-page",
+  "file": "game-server/src/heldCasts.js",
+  "old": "f.dead || f.asker !== (seat.account ?? seat)) return null;",
+  "new": "f.dead) return null;",
+  "tests": [
+   "test/server/gameserver_foecasts.test.js",
+   "test/tooling/playtour_strict.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-a-cast-of-any-spell",
+  "file": "game-server/src/heldCasts.js",
+  "old": "f.entity.spells?.find((s) => s?.index === cast.sp)",
+  "new": "f.entity.spells?.find((s) => s != null)",
+  "tests": [
+   "test/server/gameserver_foecasts.test.js",
+   "test/tooling/playtour_strict.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-a-turn-with-no-ward",
+  "file": "game-server/src/heldCasts.js",
+  "old": "turned ? !turnsBack(room, seat, f, nowMs) :",
+  "new": "turned ? false :",
+  "tests": [
+   "test/server/gameserver_foecasts.test.js",
+   "test/tooling/playtour_strict.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-a-cast-at-any-reach",
+  "file": "game-server/src/heldCasts.js",
+  "old": "apart(middleOf(t), from) > reach || ",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_foecasts.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-casts-unpaced",
+  "file": "game-server/src/heldCasts.js",
+  "old": "  if (!take(bank, nowMs, 1 / CAST_FLOOR_S, CAST_BANK)) return null;\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_foecasts.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-a-cast-for-free",
+  "file": "game-server/src/heldCasts.js",
+  "old": "  f.entity.magicka = Math.max(",
+  "new": "  f.entity.magickaSpent = Math.max(",
+  "tests": [
+   "test/server/gameserver_foecasts.test.js",
+   "test/tooling/playtour_strict.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-an-ally-cast-is-nobodys",
+  "file": "game-server/src/heldCasts.js",
+  "old": "    const by = heldAlly(f) && !heldAlly(t) ? seat : null;\n",
+  "new": "    const by = null;\n",
+  "tests": [
+   "test/server/gameserver_foecasts.test.js",
+   "test/tooling/playtour_strict.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-a-charge-again",
+  "file": "game-server/src/seatCharge.js",
+  "old": "f.dead || f.charged || !body",
+  "new": "f.dead || !body",
+  "tests": [
+   "test/server/gameserver_foecasts.test.js",
+   "test/tooling/playtour_strict.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-a-charge-on-foot",
+  "file": "game-server/src/seatCharge.js",
+  "old": "  if (!(paceSeen(seat.trail, nowMs) > paceOfSheet(seat.sheet).foot * CHARGE_PACE_SLACK) || !passed(",
+  "new": "  if (!passed(",
+  "tests": [
+   "test/server/gameserver_foecasts.test.js",
+   "test/tooling/playtour_strict.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-a-charge-at-any-reach",
+  "file": "game-server/src/seatCharge.js",
+  "old": "<= RR_TRAMPLE_REACH + CHARGE_SLACK_M &&",
+  "new": "<= Infinity &&",
+  "tests": [
+   "test/server/gameserver_foecasts.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-page-a-companion-asked-twice",
+  "file": "src/scenes/gsToldHost.js",
+  "old": "        if (asked(striker, f)) return null;\n",
+  "new": "",
+  "tests": [
+   "test/scenes/gstold.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-page-an-unheld-round-dropped",
+  "file": "src/scenes/gsToldHost.js",
+  "old": "      if (how?.peer) return null;\n",
+  "new": "      if (how?.peer || how?.round) return null;\n",
+  "tests": [
+   "test/scenes/gstold.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-page-a-charge-told-as-a-number",
+  "file": "src/scenes/gsToldHost.js",
+  "old": "      if (cause === 'charge') return send({ t: 'charge', i: f._gs }) ? 'charge' : null;\n",
+  "new": "",
+  "tests": [
+   "test/scenes/gstold.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-page-a-power-untold",
+  "file": "src/scenes/gsToldHost.js",
+  "old": "cause === 'power' ? { wy: GS_TOLD_WHY.indexOf('other') } : gsToldWhyPart(kind, how, striker)",
+  "new": "gsToldWhyPart(kind, how, striker)",
+  "tests": [
+   "test/scenes/gstold.test.js",
+   "test/scenes/gsled.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-page-a-dungeon-power-flown",
+  "file": "src/scenes/gsDungeonLed.js",
+  "old": "(cause !== 'power' && flown(f, fromPlayer, kind))",
+  "new": "flown(f, fromPlayer, kind)",
+  "tests": [
+   "test/scenes/gsdungeonled.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-page-a-cast-another-page-leads",
+  "file": "src/scenes/gsFoeCasts.js",
+  "old": "if (!leads(caster) || caster === target) return false;",
+  "new": "if (caster === target) return false;",
+  "tests": [
+   "test/scenes/gsfoecasts.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-page-a-blast-not-gathered",
+  "file": "src/scenes/gsFoeCasts.js",
+  "old": "        if (area.on.length < GS_FOE_CAST_ON_MAX && !area.on.includes(target._gs)) area.on.push(target._gs);\n        return true;\n",
+  "new": "        send({ t: 'fcast', i: caster._gs, sp, on: [target._gs] });\n        return true;\n",
+  "tests": [
+   "test/scenes/gsfoecasts.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-page-a-turn-not-told",
+  "file": "src/scenes/gsFoeCasts.js",
+  "old": "      return sp != null && leads(caster) && send({ t: 'fcast', i: caster._gs, sp, on: [], rf: 1 });",
+  "new": "      return sp != null && leads(caster);",
+  "tests": [
+   "test/scenes/gsfoecasts.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-page-engine-lands-a-served-foe-cast",
+  "file": "src/scenes/hostMagic.js",
+  "old": "    if (!mine && servedFoeCasts()?.spell(caster?.foe, foe, spell)) return null;\n",
+  "new": "",
+  "tests": [
+   "test/scenes/gsfoecasts.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-page-a-power-unnamed",
+  "file": "src/scenes/hostMagic.js",
+  "old": "      toldPower(t);\n",
+  "new": "",
+  "tests": [
+   "test/scenes/gsfoecasts.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-page-a-companion-round-asked",
+  "file": "src/scenes/gsToldHost.js",
+  "old": " && !how?.round) {",
+  "new": ") {",
+  "tests": [
+   "test/scenes/gstold.test.js"
+  ]
+ }
+]

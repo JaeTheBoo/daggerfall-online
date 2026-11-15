@@ -404,8 +404,8 @@
   {
     "name": "AUDIT-RENOWN1-street-scripted-kill-mine",
     "file": "src/scenes/exteriorFoes.js",
-    "old": "damageFoe(f, f.entity.health, null, null, { fromPlayer: false, bypassShield: true }); },   // AUDIT WORLD6b B9",
-    "new": "damageFoe(f, f.entity.health, null, null, { bypassShield: true }); },   // AUDIT WORLD6b B9",
+    "old": "damageFoe(toldQuestKill(f), f.entity.health, null, null, { fromPlayer: false, bypassShield: true }); },   // AUDIT WORLD6b B9",
+    "new": "damageFoe(toldQuestKill(f), f.entity.health, null, null, { bypassShield: true }); },   // AUDIT WORLD6b B9",
     "tests": [
       "test/net/auditrenown1.test.js"
     ]
@@ -413,8 +413,8 @@
   {
     "name": "AUDIT-RENOWN1-dungeon-scripted-kill-mine",
     "file": "src/scenes/dungeonContext.js",
-    "old": "    zeroFoeHealth: (f) => { if (!f.dead) damageFoe(f, f.entity.health, null, null, { fromPlayer: false, bypassShield: true }); },",
-    "new": "    zeroFoeHealth: (f) => { if (!f.dead) damageFoe(f, f.entity.health, null, null, { bypassShield: true }); },",
+    "old": "    zeroFoeHealth: (f) => { if (!f.dead) damageFoe(toldQuestKill(f), f.entity.health, null, null, { fromPlayer: false, bypassShield: true }); },",
+    "new": "    zeroFoeHealth: (f) => { if (!f.dead) damageFoe(toldQuestKill(f), f.entity.health, null, null, { bypassShield: true }); },",
     "tests": [
       "test/net/auditrenown1.test.js"
     ]

@@ -76,6 +76,9 @@ import { unveil } from './seatConceal.js';
 import { senseSeat, sneakSeat, realmMinute } from './seatSenses.js';
 import { revenantDown, revenantRoars, revenantFalls, revenantFate, revenantWire } from './ledRevenant.js';
 import { builtLevel } from '../../src/systems/revenant/revenantSheet.js';
+import { armHeldReflect } from './heldReflect.js';
+import { heldCastAt } from './heldCasts.js';
+import { chargeAt } from './seatCharge.js';
 
 /** A foe hunts the seat that struck it last for this long, whoever stands nearer. */
 export const STRUCK_BY_MS = 5000;
@@ -487,6 +490,7 @@ export class RoomFoes {
       const hits = [];
       seat.sheet ??= stockSheet();
       const weapon = chooseEnemyWeapon(f.entity.weapon, ENEMY_BASICS[f.t]);
+      armHeldReflect(this, f, seat, nowMs);
       const rolled = rollAtSeat(f.entity, () =>
         this.blowRoll(f, seat.sheet, weapon, {
           onMonsterHit: (_attacker, _target, hit) => hits.push(hit),
@@ -699,6 +703,20 @@ export class RoomFoes {
     // a swing that names a held foe is one foe's blow at another, and never a blow at its seat
     if (swing.at != null) return heldSwingAt(this, seat, swing, nowMs);
     return ledSwing(this, seat, swing, nowMs);
+  }
+
+  /** A seat's word of its own held foe's spell on held foes, or turned back off it (heldCasts.js). A word refused is counted on the seat. */
+  foeCast(seat, cast, nowMs = this.nowMs) {
+    const landed = heldCastAt(this, seat, cast, nowMs);
+    if (landed == null) this._seat(seat, nowMs).refused++;
+    return landed;
+  }
+
+  /** A seat's word that its mount charged a held foe (seatCharge.js). A charge refused is counted on the seat. */
+  charge(seat, charge, nowMs = this.nowMs) {
+    const landed = chargeAt(this, seat, charge, nowMs);
+    if (landed == null) this._seat(seat, nowMs).refused++;
+    return landed;
   }
 
   /** A seat's word of what its held revenant did at no health (ledRevenant.js). A word refused is counted on the seat. */

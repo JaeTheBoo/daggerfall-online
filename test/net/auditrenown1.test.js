@@ -453,7 +453,7 @@ test('AUDIT RENOWN1 GAME-1/GAME-7/GAME-10: the city watch never pays, whoever\'s
   assert.match(d, /nf\.entity\.health -= missing;[^\n]*\n\s*renownFoeCarry\(f, nf\);/, 'the dungeon\'s Wabbajack carries them');
   assert.match(src('src/scenes/world.js'), /nf\.entity\.health -= missing;[^\n]*\n\s*renownFoeCarry\(f, nf\);/, 'and the street\'s');
   for (const file of ['src/scenes/exteriorFoes.js', 'src/scenes/dungeonContext.js']) {
-    assert.match(src(file), /zeroFoeHealth: \(f\) => \{ if \(!f\.dead(?: && !f\.puppet)?\) damageFoe\(f, f\.entity\.health, null, null, \{ fromPlayer: false, bypassShield: true \}\); \}/, `GAME-6: ${file}'s scripted kill is nobody's blow`);
+    assert.match(src(file), /zeroFoeHealth: \(f\) => \{ if \(!f\.dead(?: && !f\.puppet)?\) damageFoe\((?:toldQuestKill\(f\)|f), f\.entity\.health, null, null, \{ fromPlayer: false, bypassShield: true \}\); \}/, `GAME-6: ${file}'s scripted kill is nobody's blow`);
   }
   setRenownKillHandler(null);
 });

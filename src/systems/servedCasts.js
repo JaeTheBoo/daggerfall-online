@@ -19,3 +19,15 @@ export function setServedCasts(next) {
 
 /** The open door, or null. */
 export const servedCasts = () => door;
+
+/** The door a game server that holds foes opens on the foe casts the engine lands (scenes/gsFoeCasts.js): a held
+ *  foe's area on held foes, one turned back off this player, a companion's spell. Null while none holds foes. */
+let foeDoor = /** @type {{ spell: (caster: any, target: any, spell: any) => boolean, turned: (caster: any, spell: any) => boolean, leads: (f: any) => boolean }|null} */ (null);
+
+/** Opens the foe casts' door, or closes it with null. @param {typeof foeDoor} next */
+export function setServedFoeCasts(next) {
+  foeDoor = next ?? null;
+}
+
+/** The foe casts' open door, or null. */
+export const servedFoeCasts = () => foeDoor;

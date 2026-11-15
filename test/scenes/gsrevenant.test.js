@@ -208,7 +208,7 @@ test('gs revenant page: one with no stand and no will kneels on the server’s w
   assert.deepEqual([!!g.yielded, g.roaring ?? null, g._stands ?? 0, S.last('fate')], [true, null, 0, { t: 'fate', i: 6, k: 2 }]);
 });
 
-test('gs revenant page: a word that did not go is said again, a page that rose before the server’s word says so with no second fall, and a new hold forgets the old falls', async (t) => {
+test('gs revenant page: a word that did not go is said again, a copy the server’s verdict took down waits for the server’s word of the fall, and a new hold forgets the old falls', async (t) => {
   const p = me();
   const pool = rig(p);
   const S = served(pool, t);
@@ -220,14 +220,14 @@ test('gs revenant page: a word that did not go is said again, a page that rose b
   S.drop = null;
   S.host.foes({ x: [{ i: 4, h: 0, d: 0, dn: 1, sn: 0 }] });
   assert.deepEqual([f._stands, S.of('fate'), f.entity.health], [1, [{ t: 'fate', i: 4, k: 1, rk: 3 }], 150]);
-  // damage this page resolved itself (a shaft, a fall) may take its copy down first: it rises here, the server is
-  // told the damage, and the server's word of the fall then only has the stand said
+  // its page's own shaft lands nothing on its copy and tells nothing: the server flies it, and a verdict that
+  // takes the last of it holds the copy for the record's word of the fall, which raises it once
   const { f: g } = await held(S, pool, p, 4, 7);
+  const sent = S.sent.length;
   pool.damageFoe(g, 99999, [110, 0, 213], null, { kind: 'arrow' });
-  assert.deepEqual([g._stands, !!g.roaring, g.entity.health, S.last('hit').i, S.of('fate').length], [1, true, Math.round(500 * 0.35), 7, 1]);
-  g.roaring.until -= 5000;
-  S.step();
-  assert.equal(g.roaring, null, 'its roar spent before the server’s word comes');
+  assert.deepEqual([g._stands ?? 0, g.entity.health, S.sent.length], [0, 500, sent]);
+  S.host.blow({ t: 'blow', i: 7, xs: 1, d: 99999, sh: 1 });
+  assert.deepEqual([g._stands ?? 0, !!g.roaring, g.entity.health, S.of('fate').length], [0, false, 1, 1], 'no stand of its page’s own');
   S.host.foes({ x: [{ i: 7, h: 0, d: 0, dn: 1, sn: 0 }] });
   assert.deepEqual([g._stands, g.entity.health, g.leaving ?? null, S.last('fate')], [1, 175, null, { t: 'fate', i: 7, k: 1, rk: 4 }]);
   // a record of a foe this page does not hold as its own revenant is no fall

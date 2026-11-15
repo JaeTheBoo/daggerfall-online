@@ -119,7 +119,7 @@ export function kindEntity({ spellsByIndex }, kind, { name, level = 10, health =
 }
 
 /** A kind's entity as its save's text. */
-export const kindSaveOf = (e) => JSON.stringify(snapshotPlayer(e, { classicMinutes: e.classicMinutes }));
+export const kindSaveOf = (e, modData = null) => JSON.stringify(snapshotPlayer(e, { classicMinutes: e.classicMinutes, ...(modData ? { modData } : {}) }));
 
 /** The foe the bot fights: `of` names it or picks it, or it is the nearest hostile one in sight on the bot's floor. */
 const targetOf = (b, of) => (typeof of === 'string' ? of : typeof of === 'function' ? of(b) : (b.hostile((key) => b.sees(key) && Math.abs(b.feetOf(key)[1] - b.at()[1]) < 2.5)[0] ?? null));

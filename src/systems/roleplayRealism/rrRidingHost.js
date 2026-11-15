@@ -20,6 +20,7 @@ import { FATIGUE_LOSS, FATIGUE_DRAIN_SCALE, liveStat } from '../statMods.js';
 import { handToHandMinDamage, handToHandMaxDamage } from '../../combat/formulas.js';
 import { skillValue, SKILLS } from '../skills.js';
 import { RIDING_VOLUME_SCALE } from '../riding.js';
+import { toldCharge } from '../../scenes/gsToldHost.js';
 
 export const RR_TRAMPLE_REACH = 0.9;
 
@@ -74,6 +75,8 @@ export function createRrRidingContacts({
     // DamageHealthFromSource(player, damage, true, BloodPos()) (:212) - the blow alone; the knockback above is the
     // component's own and the weapon path's must not run over it (AUDIT-RR F17: no knock direction handed down)
     const at = feet();
+    // on a foe the game server holds, the charge is the server's to roll: this page's number goes nowhere
+    toldCharge(f);
     if (isGuardRecord(f)) hurtGuard(f, damage, at);
     else damageFoe(f, damage, at);
     return true;

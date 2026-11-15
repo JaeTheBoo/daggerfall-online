@@ -197,6 +197,10 @@ export function readGsHit(/** @type {any} */ frame) {
   // why the page tells its own number, where it names a reason (GS_TOLD_WHY)
   if (frame.wy != null && !(count(frame.wy) && frame.wy < GS_TOLD_WHY.length)) return null;
   if (frame.wy != null) Object.assign(number, { wy: GS_TOLD_WHY[frame.wy] });
+  // the proof a told number names, which the server checks it by (game-server/src/ledTold.js): a fall, a quest's kill
+  if ([frame.fl, frame.qk].some((v) => v != null && v !== 1)) return null;
+  if (frame.fl === 1) Object.assign(number, { fl: /** @type {1} */ (1) });
+  if (frame.qk === 1) Object.assign(number, { qk: /** @type {1} */ (1) });
   return { i: frame.i, kind, dmg: Math.min(GS_HIT_DMG_MAX, frame.dmg ?? 0), ...(frame.xs === 1 ? { xs: /** @type {true} */ (true) } : {}), ...number };
 }
 
@@ -550,6 +554,39 @@ export function readGsAlly(/** @type {any} */ frame) {
   return { i: frame.i, n: frame.n, m: frame.m, f: frame.f.slice(), ...(frame.xs === 1 ? { xs: /** @type {true} */ (true) } : {}) };
 }
 
+/**
+ * An `ally` frame as the server reads it: a swing (readGsAlly), or with `sh` 1 the companion's shaft that met the
+ * foe, or with `sp` a spell of its kind's (its index in SPELLS.STD) whose area met it. Never both. Still no damage.
+ * @returns {{ i: number, n: number, m: number, f: number[], xs?: true, sh?: true, sp?: number }|null}
+ */
+export function readGsAllyBlow(/** @type {any} */ frame) {
+  const blow = readGsAlly(frame);
+  if (!blow || (frame.sh != null && frame.sh !== 1) || (frame.sh != null && frame.sp != null)) return null;
+  if (frame.sp != null && !(count(frame.sp) && frame.sp < GS_SPELL_INDEX_MAX)) return null;
+  return { ...blow, ...(frame.sh === 1 ? { sh: /** @type {true} */ (true) } : {}), ...(frame.sp != null ? { sp: frame.sp } : {}) };
+}
+
+/** The most held foes one held foe's spell names (`fcast` `on`): an area's sphere, crowded. */
+export const GS_FOE_CAST_ON_MAX = 16;
+
+/**
+ * A held foe's spell, as the page that leads it tells it (`fcast`): caster `i`, its spell `sp` by its index in
+ * SPELLS.STD, and the held foes `on` its area met. With `rf` 1 the spell turned back off this player's Spell
+ * Reflection onto its caster, and names none. The server lands it from its own copy's spells. Null when malformed.
+ * @returns {{ i: number, sp: number, on: number[], rf?: true }|null}
+ */
+export function readGsFoeCast(/** @type {any} */ frame) {
+  if (!frame || !encounterNumber(frame.i) || !(count(frame.sp) && frame.sp < GS_SPELL_INDEX_MAX)) return null;
+  if (frame.rf != null && frame.rf !== 1) return null;
+  const on = frame.on ?? [];
+  if (!Array.isArray(on) || on.length > GS_FOE_CAST_ON_MAX || !on.every((i) => encounterNumber(i) && i !== frame.i) || new Set(on).size !== on.length) return null;
+  if (frame.rf === 1 && on.length) return null;
+  return { i: frame.i, sp: frame.sp, on: on.slice(), ...(frame.rf === 1 ? { rf: /** @type {true} */ (true) } : {}) };
+}
+
+/** A rider's charge into held foe `i` (`charge`): the page names the foe its mount ran into, and the server rolls the blow. Null when malformed. */
+export const readGsCharge = (/** @type {any} */ frame) => (frame && encounterNumber(frame.i) ? { i: frame.i } : null);
+
 const uint32 = (/** @type {unknown} */ value) => Number.isInteger(value) && /** @type {number} */ (value) >= 0 && /** @type {number} */ (value) <= 0xffffffff;
 
 /** The numbers of an effect that say what it does, which a spell's key reads, in the order a carried effect lists them. */
@@ -655,6 +692,8 @@ function readUsed(/** @type {any} */ part) {
 
 /** A `cast` frame as the server takes it, or null for anything malformed. @returns {GsCast|null} */
 export function readGsCast(/** @type {any} */ frame) {
+  // an item's missile its page flew where the server has no ground names the held foes it reached, as a book's does
+  if (frame?.it != null && frame.on != null) return readItemReached(frame);
   if (!frame || !count(frame.n) || frame.n > GS_CAST_N_MAX || !uint32(frame.h)) return null;
   const it = frame.it == null ? null : readUsed(frame.it);
   if (frame.it != null && (!it || frame.k != null || frame.s != null || frame.m != null)) return null;
@@ -685,6 +724,20 @@ export function readGsCast(/** @type {any} */ frame) {
   if (frame.rz === 1) cast.rz = true;
   if (on != null) cast.on = on.slice();
   return cast;
+}
+
+/**
+ * A `cast` frame of an item's missile that reached held foes (`it` with `on`), or null. It is read as a book's cast
+ * is, then names its piece in the book place's stead: the server finds the spell on the piece, never in the book.
+ * @returns {GsCast|null}
+ */
+function readItemReached(/** @type {any} */ frame) {
+  const it = readUsed(frame.it);
+  if (!it || frame.k != null || frame.s != null || frame.m != null) return null;
+  const read = readGsCast({ ...frame, it: undefined, k: 0 });
+  if (!read) return null;
+  const { k: _place, ...cast } = read;
+  return { ...cast, it };
 }
 
 /** The paths whose signature rider lands a bundle on its caster (arcanePowers.js riderBundle), as a `gain` names one. */

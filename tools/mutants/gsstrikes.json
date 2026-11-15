@@ -146,8 +146,8 @@
   {
     "name": "GSSTRIKES-wire-it-with-k",
     "file": "src/net/gsWire.js",
-    "old": "(!it || frame.k != null || ",
-    "new": "(!it || ",
+    "old": "frame.it != null && (!it || frame.k != null || ",
+    "new": "frame.it != null && (!it || ",
     "tests": ["test/server/gameserver_strikes.test.js"],
     "note": "A cast that names a piece and a book place is read."
   },

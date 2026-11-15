@@ -5,7 +5,7 @@
 // unrolled (`hit`), asks for a held foe's blow at its player when the blow comes due (`swing`), and lands what comes
 // back (`blow`, `harm`, the stream's health). A foe the server does not hold is the page's own, as it always was.
 import { GS_LED_MAX, GS_HIT_DMG_MAX, GS_STAND_BOSS_HP_MAX, GS_REV_RANK_MAX, readGsBlow, readGsHarm } from '../net/gsWire.js';
-import { gsToldWhyPart } from '../net/gsWire.js';
+import { createGsTold, toldCause } from './gsToldHost.js';
 import { keepServedSwing, sendServedSwing, landServedBlow } from './gsBlowHost.js';
 import { servedRoll } from './gsFoesHost.js';
 import { ENEMY_BASICS } from '../characters/enemy/enemyBasics.js';
@@ -21,6 +21,8 @@ import { eventAsk, eventKey, eventRetagged, eventTagAwaited } from './gsEventTag
 import { eventHoldKept, eventHoldMet } from './gsEventTag.js';
 import { isAlly, allyKind, allyMarks } from './gsAllies.js';
 import { createGsMauls } from './gsMaulHost.js';
+import { createGsFoeCasts } from './gsFoeCasts.js';
+import { setServedFoeCasts } from '../systems/servedCasts.js';
 import { stoodRevenant, revenantAsk } from '../systems/revenant/revenantSheet.js';
 import { countServedKill, servedTraits } from './gsLedWord.js';
 
@@ -210,14 +212,18 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
       keepServedSwing(f, weapon, foes, forward, hitEffects, hurt, ecvT);
       return sendServedSwing({ t: 'hit', i: f._gs, xs: 1, kind: 'melee', dmg: 0 }, send);
     },
-    /** Damage this page resolved on a held foe that is no blow of the server's roll (a shaft, a spell, a fall,
-     *  another foe's maul): the server is told, so the health it holds follows. `how` is the damage door's word of the
-     *  blow (`fromPlayer`, `peer`, `round`): the frame names why it is told, where it is no shaft or spell of mine. */
+    /** Damage this page resolved on a foe that is no blow of the server's roll (a fall, a foe's spell, a companion's
+     *  swing): on a held foe it goes up as gsToldHost.js says, and its copy takes none of it, since the server's
+     *  records carry its health. `how` is the damage door's word of the blow (`fromPlayer`, `peer`, `round`).
+     *  Answers whether the foe is held: then the pool lands nothing of it. */
     told(f, kind, damage, striker = null, how = null) {
+      const cause = how?.cause ?? toldCause(f);
+      if (!door.held(f)) return false;
       // a held foe's own blow on it is the server's roll (scenes/gsMaulHost.js): the page tells no number for it
-      if (mauls.rolled(f, striker)) return false;
+      if (mauls.rolled(f, striker)) return true;
       const dmg = Math.max(0, Math.min(GS_HIT_DMG_MAX, Math.round(Number(damage) || 0)));
-      return door.held(f) && dmg > 0 && send({ t: 'hit', i: f._gs, xs: 1, kind: kind === 'arrow' ? 'arrow' : 'spell', dmg, ...gsToldWhyPart(kind, how, striker) });
+      if (dmg > 0) tells.tell(f, kind, dmg, striker, how, cause);
+      return true;
     },
     /** My swing reached a held foe in a dungeon, which keeps the swing itself (gsBlowHost.js servedSwings): the
      *  blow goes up for the server to roll. */
@@ -229,7 +235,12 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
     /** A held foe's blow at my player came due: the server is asked to roll it. Answers whether it was asked. */
     swing: (f) => door.held(f) && send({ t: 'swing', i: f._gs }),
     /** My held foe's blow at another held foe came due, or its shaft met one: the server's to roll (gsMaulHost.js). */
-    maul: (f, target, hitEffects = null, shaft = null) => mauls.ask(f, target, hitEffects, shaft),
+    maul(f, target, hitEffects = null, shaft = null) {
+      if (mauls.ask(f, target, hitEffects, shaft)) return true;
+      // my companion's swing or shaft is asked of the server as it comes due: the pool's own roll is only shown
+      foeCasts.companion(f, target, !!shaft);
+      return false;
+    },
     /**
      * The rules of a blow the server rolled at my player, in the shape a pool's own blow reads them: it connects
      * unless the server found it out of reach, its roll is the server's with its riders, its weight is already on
@@ -247,6 +258,10 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
 
   /** One held foe's blows at another: asked of the server, and played by its verdict. */
   const mauls = createGsMauls({ send, held: door.held, heldBy: (i) => held.get(i) ?? null, now });
+  /** What goes up for damage this page resolved on a held foe. */
+  const tells = createGsTold({ send, inRoom, asked: (c, f) => foeCasts.asked(c, f) });
+  /** What goes up for a spell or a companion's blow between foes where one is held: never a number. */
+  const foeCasts = createGsFoeCasts({ send, held: door.held, inRoom, now });
 
   /** The pools stepping where the player is, while the server holds foes there. A pool notes its step on the
    *  page's own clock (systems/ledDoor.js), so that clock is the one asked: never this host's, which a test sets. */
@@ -325,6 +340,7 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
       live = on === true && roomMode != null;
       setDungeonServed(live && roomMode === 'dungeon');
       setLedHost(live ? { doorOf: () => (here() ? door : null) } : null);
+      setServedFoeCasts(live ? foeCasts : null);
       if (live) log('[gs] the server holds this room\'s plain foes');
     },
     /** The server's answer to an ask: the foe's number among the room's encounters, or none (the foe stays the page's). */
@@ -414,7 +430,7 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
       const f = blow?.xs && here() ? held.get(blow.i) : null;
       if (!f?._gsPool) return false;
       const played = landServedBlow(blow, f._gsPool.list());
-      // a verdict that names no swing, shaft or cast answers a number this page told, which landed here already
+      // a verdict that names no swing, shaft or cast answers a number this page told: the record brings its health
       const told = blow.q == null && blow.sh == null && blow.sp == null;
       if (!told && lands(f, blow.d) > 0 && f._gsOwn && !f.dead) f._gsPool.land(f, lands(f, blow.d));
       return played || told || blow.d > 0;
@@ -481,6 +497,7 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
       roomMode = null;
       forget();
       setLedHost(null);
+      setServedFoeCasts(null);
       setDungeonServed(false);
     },
     get live() {

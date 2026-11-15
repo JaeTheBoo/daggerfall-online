@@ -36,7 +36,8 @@ enemies' appearance applies when the game next loads.
 
 **Enhanced riding** (`src/systems/roleplayRealism/rrRidingHost.js`). No gallop with the cart; back and sideways movement
 limited on horseback; the mount sprite follows the terrain's slope; riding at a run tramples walkers (blood, a cry, the
-watch called, Assault) and charges foes. A journey driven by the Overworld or Travel Options never tramples.
+watch called, Assault) and charges foes. A journey driven by the Overworld or Travel Options never tramples. A
+charge into a foe the game server holds goes to the server, which rolls it (`11-Multiplayer/Server-Combat.md`).
 
 **Refined training.** At a guild trainer, the skill picker opens first; the price falls with the skill under variable
 pricing, and under intensive training a skill under 46 may be trained for five days at once.
