@@ -20,3 +20,15 @@ test('RK1: a gauntlet is named by its hand\'s plain name, so a run that built an
   assert.doesNotMatch(armour, /armour_gauntlets\.\{ob\.name\}/, 'no raw Blender name inside a gauntlet\'s name');
   assert.match(source('rendercache.py'), /_SUFFIX = re\.compile\(r'\(\\\.\\d\{3,\}\)\+\$'\)/, 'plain strips a trailing suffix');
 });
+
+test('RK2: a frame drawn with no light is drawn again with the scene synced whole, and a black of its own is kept', () => {
+  const stage = source('stage.py');
+  assert.match(stage, /def unlit\(out\):[\s\S]*?return bool\(on\.any\(\)\) and int\(out\[\.\.\., :3\]\[on\]\.max\(\)\) == 0/,
+    'unlit: alpha drawn, colour all black');
+  const guard = stage.slice(stage.indexOf('def render_rgba('), stage.indexOf('def _render_rgba('));
+  assert.match(guard, /if unlit\(out\) and sc\.render\.use_persistent_data:/, 'only a kept scene is suspected');
+  assert.match(guard, /sc\.render\.use_persistent_data = False\n\s+again = _render_rgba\(tmp_path\)/, 'drawn again synced whole');
+  assert.match(guard, /if not unlit\(again\):[\s\S]*?return again/, 'the lit frame kept, the scene left unkept');
+  assert.match(guard, /sc\.render\.use_persistent_data = True/, 'a frame black of its own keeps the scene kept');
+});
+
