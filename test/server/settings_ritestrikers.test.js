@@ -92,13 +92,15 @@ test('rite strikers, server, cheating: a seat that says it struck with no kill o
 test('rite strikers, log: the words list the breakers as before, and a breaker the kills never named is logged once the grace has passed (mutant: the log not compared)', async (t) => {
   const { seat, say, listed, tell, lines, clock } = await rite(t, 'log');
   const idle = await seat('idle');
+  const hero = await seat('hero');
   await tell([kill(1, RITE_SUMMONER_CAREER)]);
   await say(idle, { s: 1 });
-  assert.deepEqual(listed(), ['acct-idle'], 'the word lists its speaker under log');
+  await say(hero, { s: 1 });
+  assert.deepEqual(listed(), ['acct-hero', 'acct-idle'], 'the words list their speakers under log');
   assert.ok(!lines.some((l) => l.includes('who struck')), 'nothing logged inside the grace');
   clock.t += EVENT_KILL_GRACE_MS + 1_000;
   await say(idle, { s: 1 });
-  assert.ok(lines.some((l) => l.includes('who struck') && l.includes('credited 1') && l.includes('kills 0')), lines.join('\n'));
+  assert.ok(lines.some((l) => l.includes('who struck') && l.includes('credited 2') && l.includes('kills 1')), lines.join('\n'));
 });
 
 test('rite strikers, page: the kills reach no circle and the word lists its speaker as before', async (t) => {

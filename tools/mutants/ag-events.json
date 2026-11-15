@@ -1,0 +1,154 @@
+[
+  {
+    "name": "EVENTS-RITE-1-the-word-says-who-struck",
+    "file": "src/net/gate/gateRite.js",
+    "old": "export const riteWordUnderServer = (w) => ({ ...w, s: 0, f: 0, c: 0 });",
+    "new": "export const riteWordUnderServer = (w) => ({ ...w, f: 0, c: 0 });",
+    "tests": [
+      "test/server/settings_ritestrikers.test.js",
+      "test/tooling/playtour_event_asks.test.js"
+    ],
+    "note": "Under eventKills server a page that says it struck is listed among the rite's breakers and paid at the breach's kill with no blow the game server saw."
+  },
+  {
+    "name": "EVENTS-RITE-2-the-kills-strikers-not-listed",
+    "file": "server/src/riteKills.js",
+    "old": "      const added = struck(room, c.h, kill);",
+    "new": "      const added = 0;",
+    "tests": [
+      "test/server/settings_ritestrikers.test.js",
+      "test/tooling/playtour_event_asks.test.js"
+    ],
+    "note": "Under server the real strikers of the faithful are never breakers: nobody is paid the rite's share."
+  },
+  {
+    "name": "EVENTS-RITE-3-a-late-striker-not-told",
+    "file": "server/src/riteKills.js",
+    "old": "      if (moved || (added && c.f)) await room._riteTellHub(now);",
+    "new": "      if (moved) await room._riteTellHub(now);",
+    "tests": [
+      "test/server/settings_ritestrikers.test.js"
+    ],
+    "note": "A striker of the faithful after the Summoner's fall is listed in the cell but never told to the hub, so it is not paid."
+  },
+  {
+    "name": "EVENTS-RITE-4-a-death-no-blow-gave",
+    "file": "server/src/riteKills.js",
+    "old": "[kill.nb === 1 ? null : kill.a, ...kill.w]",
+    "new": "[kill.a, ...kill.w]",
+    "tests": [
+      "test/server/settings_ritestrikers.test.js"
+    ],
+    "note": "The asker of one of the faithful that died to no blow (a fall, a hazard) is listed as a breaker."
+  },
+  {
+    "name": "EVENTS-RITE-5-log-never-compared",
+    "file": "server/src/riteKills.js",
+    "old": "  if ((await eventKillsMode(room.env, now)) === 'log') strikersCompared(c, d, now);",
+    "new": "  if ((await eventKillsMode(room.env, now)) === 'never') strikersCompared(c, d, now);",
+    "tests": [
+      "test/server/settings_ritestrikers.test.js"
+    ],
+    "note": "Under log a word's breaker the kills never named is never logged, so the log mode shows nothing before server is switched on."
+  },
+  {
+    "name": "EVENTS-RITE-6-log-counts-every-breaker-seen",
+    "file": "server/src/riteKills.js",
+    "old": "listed.filter((a) => Object.hasOwn(seen, a)).length",
+    "new": "listed.length",
+    "tests": [
+      "test/server/settings_ritestrikers.test.js"
+    ],
+    "note": "Under log the words' breakers are compared with themselves: no difference is ever logged."
+  },
+  {
+    "name": "EVENTS-RITE-7-log-keeps-no-strikers",
+    "file": "server/src/riteKills.js",
+    "old": "    struck(room, (sk.rt.h ??= {}), kill);\n",
+    "new": "",
+    "tests": [
+      "test/server/settings_ritestrikers.test.js"
+    ],
+    "note": "Under log the server's strikers are not kept, so every breaker reads as unseen."
+  },
+  {
+    "name": "EVENTS-COLOSSUS-1-the-place-not-read",
+    "file": "server/src/colossusKills.js",
+    "old": "    if (!f || worldRoom(f.px, f.py) !== cell) {",
+    "new": "    if (!f) {",
+    "tests": [
+      "test/server/settings_colossusplace.test.js"
+    ],
+    "note": "A Colossus of a far fissure felled in this cell signs its striker a Maul's proof."
+  },
+  {
+    "name": "EVENTS-ASK-1-rite-tag-not-judged",
+    "file": "game-server/src/eventAsks.js",
+    "old": "  if (kind === 'rite') return riteAskWrong(riteOfKillTag(tag), ask.t, roomKey, nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/tooling/playtour_event_asks.test.js"
+    ],
+    "note": "Any foe a page tags for a rite is held and told as the rite's kill."
+  },
+  {
+    "name": "EVENTS-ASK-2-rite-time-not-read",
+    "file": "game-server/src/eventAsks.js",
+    "old": "  if (!r || !riteStands(r.d, nowMs)) return 'no rite stands';",
+    "new": "  if (!r) return 'no rite stands';",
+    "tests": [
+      "test/tooling/playtour_event_asks.test.js"
+    ],
+    "note": "A rite's foe is held on a day or an hour its circle does not stand."
+  },
+  {
+    "name": "EVENTS-ASK-3-rite-cell-not-read",
+    "file": "game-server/src/eventAsks.js",
+    "old": "  if (worldRoom(r.px, r.py) !== roomKey) return 'the rite is elsewhere';\n",
+    "new": "",
+    "tests": [
+      "test/tooling/playtour_event_asks.test.js"
+    ],
+    "note": "A rite's foe is held in any cell, so its kill is told where the circle is not."
+  },
+  {
+    "name": "EVENTS-ASK-4-rite-kind-not-read",
+    "file": "game-server/src/eventAsks.js",
+    "old": "  return riteFaithfulOf(r.d).some((m) => m.career === t) ? null : 'no foe of the rite';",
+    "new": "  return null;",
+    "tests": [
+      "test/tooling/playtour_event_asks.test.js"
+    ],
+    "note": "A rat with a rite's tag is held, and its kill is told as one of the faithful."
+  },
+  {
+    "name": "EVENTS-ASK-5-colossus-tag-not-judged",
+    "file": "game-server/src/eventAsks.js",
+    "old": "  if (kind === 'colossus') return colossusAskWrong(colossusOfKillTag(tag), ask.t, roomKey);\n",
+    "new": "",
+    "tests": [
+      "test/tooling/playtour_event_asks.test.js"
+    ],
+    "note": "Any foe a page tags for a Colossus is held."
+  },
+  {
+    "name": "EVENTS-ASK-6-colossus-cell-not-read",
+    "file": "game-server/src/eventAsks.js",
+    "old": "  if (!f || worldRoom(f.px, f.py) !== roomKey) return 'the fissure is elsewhere';",
+    "new": "  if (!f) return 'the fissure is elsewhere';",
+    "tests": [
+      "test/tooling/playtour_event_asks.test.js"
+    ],
+    "note": "A Colossus of a far fissure is held in any cell."
+  },
+  {
+    "name": "EVENTS-ASK-7-colossus-kind-not-read",
+    "file": "game-server/src/eventAsks.js",
+    "old": "  return t === MAUL_COLOSSUS_KIND ? null : 'no Colossus';",
+    "new": "  return null;",
+    "tests": [
+      "test/tooling/playtour_event_asks.test.js"
+    ],
+    "note": "A rat with a Colossus's tag is held."
+  }
+]

@@ -71,6 +71,11 @@ before the relay's clock is heard.
   the fissure's cell; the page asks the Maul with it, its ask's id the proof's own. Under the service's own
   `EVENT_KILLS` at `server`, a new ask without a valid proof for its account and id is refused `proof` (403)
   (`maulUnproved`). One kill pays each striker one Maul at most. The two settings are switched together.
+- *The Colossus only at its fissure* (`colossusOfKillTag`). A Colossus's kill is proof only when the game server told
+  it from the cell of the fissure its tag names; one told from any other cell signs nothing. Under the game server
+  setting `GS_EVENT_ASKS=server` (`game-server/src/eventAsks.js`) an ask with a Colossus's tag is held only in its
+  fissure's cell and for the Colossus's kind; `log` only says the refusal, `page` holds any tag. Tested in
+  `test/server/settings_colossusplace.test.js` and `test/tooling/playtour_event_asks.test.js`.
 
 **The window** (`src/ui/enhanced/enhancedPass.js`). The season's name, story, stages and today's finds against 100,
 then the two folio covers. A cover opens its folio page by page (arrows, dots, arrow keys, swipe), on the first page

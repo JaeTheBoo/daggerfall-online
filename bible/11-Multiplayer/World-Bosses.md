@@ -40,8 +40,14 @@ a chest stands in their circle.
 **The rite's kills** (`server/src/riteKills.js`). Each of the faithful the page stands carries its circle's tag
 (`riteKillTag`), and the game server tells each kill to the circle's cell. Under the relay setting `eventKills` at
 `server`, the Summoner's kill (his kind) breaks the rite and the hub is told; the rest are counted by career, and once
-every one of the day's faithful has fallen the cage opens (`foldRiteKill`). A word then says only who struck
-(`riteWordUnderServer`). Under `log` the words break the rite, and the server's falls are counted beside them.
+every one of the day's faithful has fallen the cage opens (`foldRiteKill`). The rite's breakers, whom the hub pays at
+the breach's kill, are the accounts the game server saw strike any of the faithful, each once; a word says nothing of
+who struck or fell (`riteWordUnderServer`). Under `log` the words break the rite and list its breakers, and the
+server's falls and strikers are counted beside them; a breaker the kills never named is logged once.
+
+**The rite's foes on the game server** (`game-server/src/eventAsks.js`). Under `GS_EVENT_ASKS=server` an ask with a
+rite's tag is held only while that circle stands (`riteStands`), in its pixel's cell, and for the Summoner or one of
+the day's faithful. Under `log` the refusal is only said; `page` holds any tag.
 
 **The court.** A dungeon location made in code (`src/world/gate/gateArena.js` `gateArenaLocation`): a disc of black
 flagstones over a sea of fire under the Deadlands sky (`src/render/deadlands.js`), on one shared clock. Rest, saving,
@@ -129,6 +135,7 @@ Daggerfall's own Daedra Lord sprite at three times its size, and his sounds are 
 - `test/net/gate/gatecourts.test.js`, `test/net/gate/courtwatch.test.js` - courts and watchers
 - `test/net/gate/wb11_gate_host.test.js`, `test/net/gate/wb12d_rite_law.test.js` - his host, the rite
 - `server/src/riteKills.js`, `test/server/settings_ritekills.test.js` - the game server's kills of the faithful
+- `test/server/settings_ritestrikers.test.js`, `test/tooling/playtour_event_asks.test.js` - the breakers by the kills, the rite's asks
 - `test/net/gate/auditwb_relay.test.js`, `test/net/gate/auditwb_spoils.test.js` - the relay's fight, the spoils
 
 ## Open

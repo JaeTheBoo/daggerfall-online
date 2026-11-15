@@ -484,7 +484,7 @@
   {
     "name": "SETTINGS3-rite-hub-untold",
     "file": "server/src/riteKills.js",
-    "old": "      if (moved) await room._riteTellHub(now);",
+    "old": "      if (moved || (added && c.f)) await room._riteTellHub(now);",
     "new": "      void moved;",
     "tests": [
       "test/server/settings_ritekills.test.js"
