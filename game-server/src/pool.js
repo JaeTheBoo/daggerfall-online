@@ -14,6 +14,7 @@ import { prepareRoomMemory } from './roomMemory.js';
 import { readCarries, writeCarries } from './carryMemory.js';
 import { journeyed } from './journeyCarry.js';
 import { giftWaits, giftKnown } from './giftCarry.js';
+import { bossCarried } from './bossCarry.js';
 
 /**
  * The kinds of a main-to-worker entry: a seat's join, one of its frames, its leave, its measured round trip, its
@@ -348,6 +349,11 @@ export function createRoomPool({ count, setup = {}, log = console.log, reportMs 
     },
     /** The carries this thread keeps for a character (carryKeyOf), as its last seat's worker handed them back. */
     carryOf: (/** @type {string} */ key) => carries.get(key)?.data ?? null,
+    /** A character's count in its carries, read or written by a boss's bridge while no worker holds them (bossCarry.js). */
+    bossVit: (/** @type {string} */ s, /** @type {string} */ ci, /** @type {any} */ count = null) => {
+      const c = carries.get(carryKeyOf(s, ci));
+      return bossCarried(c?.data?.vit, !!c?.out.size || !!c?.waits.length, count);
+    },
     /** How many room workers stand and have been heard from since they started, of how many (health.js). */
     health: () => ({ up: slots.filter((s) => s.worker && s.heard).length, of: count }),
     /** The live workers, a slot each (null while one is starting again). */

@@ -1,0 +1,129 @@
+// @ts-check
+// The bridge between a big boss's room on the relay and the game server. The relay holds the fight but no character
+// sheet, so it cannot roll a blow; the game server folds the character's own record and can. So the room asks it for
+// each blow's roll on the striker's sheet against the boss's stand-in, and lands that number. The boss's blows the
+// room's count judged go the other way: off the game server's count of the character, whose death is the fight's.
+// Pure, and it imports nothing, so the wire reads it and the worker's graph stays flat.
+
+/** A character's id, a record's revision and a book's size, as identityToken.js, charHome.js and gsWire.js hold them. */
+const REALM_CHARACTER_RE = /^r[0-9a-f]{20}$/;
+const GS_REC_REV_RE = /^[a-f0-9]{32}$/;
+const GS_BOOK_MAX = 1024;
+
+/** The setting's modes, in the order they trust the page less. */
+export const BOSS_BLOWS_MODES = Object.freeze(['page', 'log', 'server']);
+/** A setting's mode, `page` for anything else. @param {unknown} raw */
+export const bossBlowsModeOf = (raw) => (BOSS_BLOWS_MODES.includes(/** @type {any} */ (raw)) ? /** @type {'page'|'log'|'server'} */ (raw) : 'page');
+
+/** The game server's door for a room's asks, beside the judge's (game-server/src/actJudge.js), behind its key. */
+export const BOSS_PATH = '/v1/boss';
+/** How long a room waits on one ask before it is no answer: the blows in it land nothing. */
+export const BOSS_WAIT_MS = 1500;
+/** The most a body may carry: a few characters' saves, the rest small. */
+export const BOSS_BODY_MAX = 4 * 1024 * 1024;
+/** The most blows, hurts and saves one ask carries. */
+export const BOSS_BLOWS_MAX = 256;
+export const BOSS_HURTS_MAX = 256;
+export const BOSS_SAVES_MAX = 8;
+/** The most one blow may land, as the gate's wire bounds a page's number. */
+export const BOSS_DMG_MAX = 100_000;
+
+/** A blow's kind, as the gate's brain names them (net/gate/gateBrain.js HIT_KINDS). */
+export const BOSS_KINDS = Object.freeze({ Melee: 0, Shaft: 1, Spell: 2 });
+
+/**
+ * The bodies a blow can be rolled against, by the stand-in the page rolls it on (world/gate/gateBoss.js): the court's
+ * Warden (`b`), a crystal of Oblivion (`x`), one of his host (`a`, by its mobile).
+ */
+export const BOSS_BODIES = Object.freeze(['b', 'x', 'a']);
+const BOSS_ID_RE = /^[a-z][a-z0-9]{0,23}$/;
+const SUB_RE = /^[\x21-\x7e]{1,128}$/;
+
+const intIn = (/** @type {unknown} */ n, /** @type {number} */ lo, /** @type {number} */ hi) => Number.isSafeInteger(n) && /** @type {number} */ (n) >= lo && /** @type {number} */ (n) <= hi;
+const share = (/** @type {unknown} */ n) => typeof n === 'number' && Number.isFinite(n) && n > 0 && n <= 1;
+
+/**
+ * The body a blow is rolled against: `{ k, b, m?, ap? }`, `k` one of BOSS_BODIES, `b` the boss's id (gate law's
+ * GATE_BOSSES), and for one of his host its kind `m` and the night's aspect `ap` (world/gate/gateBoss.js hostLookOf).
+ * Null when malformed. @param {any} t
+ */
+export function readBossBody(t) {
+  if (!t || typeof t !== 'object' || !BOSS_BODIES.includes(t.k) || typeof t.b !== 'string' || !BOSS_ID_RE.test(t.b)) return null;
+  if (t.k === 'a') return intIn(t.m, 0, 63) && typeof t.ap === 'string' && BOSS_ID_RE.test(t.ap) ? { k: 'a', b: t.b, m: t.m, ap: t.ap } : null;
+  return { k: t.k, b: t.b };
+}
+
+/**
+ * A page's spell on a boss, as its gate frame names it (`sp`): its place in the book and the spell's key (net/gsWire.js
+ * spellKey), the way a cast at a held foe names it. Null when malformed. @param {unknown} sp
+ */
+export const readBossSpell = (sp) =>
+  Array.isArray(sp) && sp.length === 2 && intIn(sp[0], 0, GS_BOOK_MAX - 1) && intIn(sp[1], 0, 0xffffffff) ? [sp[0], sp[1]] : null;
+
+/**
+ * One blow the room asks the roll of: `q` the room's own number for it, `s` the account, `ci` the realm character,
+ * `r` its kind, `t` the body, `at` the room's clock, `bk` 1 a blow on the body's back, `sp` a spell's name.
+ * @param {any} b
+ */
+function readBlow(b) {
+  if (!b || typeof b !== 'object' || !intIn(b.q, 0, 0x7fffffff) || typeof b.s !== 'string' || !SUB_RE.test(b.s)) return null;
+  if (typeof b.ci !== 'string' || !REALM_CHARACTER_RE.test(b.ci) || !intIn(b.r, 0, 2) || !intIn(b.at, 0, Number.MAX_SAFE_INTEGER)) return null;
+  const t = readBossBody(b.t);
+  if (!t || (b.bk != null && b.bk !== 1)) return null;
+  const sp = b.sp == null ? null : readBossSpell(b.sp);
+  if ((b.sp != null && !sp) || (sp && b.r !== BOSS_KINDS.Spell) || (b.r === BOSS_KINDS.Spell && !sp)) return null;
+  return { q: b.q, s: b.s, ci: b.ci, r: b.r, t, at: b.at, ...(b.bk === 1 ? { bk: 1 } : {}), ...(sp ? { sp } : {}) };
+}
+
+/**
+ * A change to a character's count the room's referee judged: `h` a share of the whole off it (a boss's blow), or with
+ * `m` 1 a share back (a mend the room believed), or with `l` 1 a new life in the fight. @param {any} h
+ */
+function readHurt(h) {
+  if (!h || typeof h !== 'object' || typeof h.s !== 'string' || !SUB_RE.test(h.s) || typeof h.ci !== 'string' || !REALM_CHARACTER_RE.test(h.ci)) return null;
+  if (h.l === 1) return { s: h.s, ci: h.ci, l: 1 };
+  if (!share(h.h) || (h.m != null && h.m !== 1)) return null;
+  return { s: h.s, ci: h.ci, h: h.h, ...(h.m === 1 ? { m: 1 } : {}) };
+}
+
+/** A save the room hands on from the character's home (its revision, its text and its sky), for the server to fold. @param {any} v */
+function readSave(v) {
+  if (!v || typeof v !== 'object' || typeof v.ci !== 'string' || !REALM_CHARACTER_RE.test(v.ci) || typeof v.rev !== 'string' || !GS_REC_REV_RE.test(v.rev)) return null;
+  if (v.firm != null && !(typeof v.firm === 'string' && v.firm.length > 0 && v.firm.length <= 4096)) return null;
+  return typeof v.save === 'string' && v.save.length > 0 ? { ci: v.ci, rev: v.rev, save: v.save, firm: v.firm ?? null } : null;
+}
+
+/**
+ * A room's ask as the game server reads it: `f` the fight's name, `saves`, `blows` and `hurts`, each read whole or the
+ * ask refused. Null when malformed. @param {any} m
+ */
+export function readBossAsk(m) {
+  if (!m || typeof m !== 'object' || typeof m.f !== 'string' || !m.f || m.f.length > 128) return null;
+  const list = (/** @type {unknown} */ v, /** @type {number} */ most, /** @type {(x: any) => any} */ read) => {
+    if (v == null) return [];
+    if (!Array.isArray(v) || v.length > most) return null;
+    const out = v.map(read);
+    return out.every(Boolean) ? out : null;
+  };
+  const saves = list(m.saves, BOSS_SAVES_MAX, readSave);
+  const blows = list(m.blows, BOSS_BLOWS_MAX, readBlow);
+  const hurts = list(m.hurts, BOSS_HURTS_MAX, readHurt);
+  return saves && blows && hurts ? { f: m.f, saves, blows, hurts } : null;
+}
+
+/**
+ * The game server's answer as the room reads it: `d` each blow's roll by its number (`[q, dmg]`), `need` the characters
+ * whose save it holds no fold of, `v` each character's count (`[ci, hp, max, dead]`). Null when malformed.
+ * @param {any} a
+ */
+export function readBossAnswer(a) {
+  if (!a || typeof a !== 'object' || a.ok !== true) return null;
+  const d = a.d ?? [];
+  const need = a.need ?? [];
+  const v = a.v ?? [];
+  if (!Array.isArray(d) || d.length > BOSS_BLOWS_MAX || !d.every((x) => Array.isArray(x) && x.length === 2 && intIn(x[0], 0, 0x7fffffff) && typeof x[1] === 'number' && Number.isFinite(x[1]) && x[1] >= 0 && x[1] <= BOSS_DMG_MAX)) return null;
+  if (!Array.isArray(need) || need.length > BOSS_BLOWS_MAX || !need.every((ci) => typeof ci === 'string' && REALM_CHARACTER_RE.test(ci))) return null;
+  const vitOk = (/** @type {any} */ x) => Array.isArray(x) && x.length === 4 && typeof x[0] === 'string' && REALM_CHARACTER_RE.test(x[0]) && [x[1], x[2]].every((n) => typeof n === 'number' && Number.isFinite(n) && n >= 0) && (x[3] === 0 || x[3] === 1);
+  if (!Array.isArray(v) || v.length > BOSS_HURTS_MAX || !v.every(vitOk)) return null;
+  return { d: new Map(d.map(([q, n]) => [q, n])), need: new Set(need), v: v.map(([ci, hp, max, dead]) => ({ ci, hp, max, dead: dead === 1 })) };
+}

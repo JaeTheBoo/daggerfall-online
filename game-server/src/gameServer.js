@@ -43,7 +43,9 @@ import { faultLines, hearRejections, CLOSE_FAULT } from './threadFaults.js';
 import { healthAsked, answerHealth } from './health.js';
 import { openRoomMemory, prepareRoomMemory, memoryFromEnv } from './roomMemory.js';
 import { readCarries, writeCarries } from './carryMemory.js';
-import { carryIn, carryOut } from './seatEvents.js';
+import { carryIn, carryOut, carryKeyOf } from './seatEvents.js';
+import { bossCarried } from './bossCarry.js';
+import { createBossBlows } from './bossBlows.js';
 import { journeyed } from './journeyCarry.js';
 import { giftWaits } from './giftCarry.js';
 import { pageGate } from './pageGate.js';
@@ -99,6 +101,11 @@ function createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes
       let kept = false;
       for (const [key, c] of rooms.carries) if (key.endsWith(`\n${ci}`)) kept = giftWaits(c, gift) || kept;
       return kept;
+    },
+    /** A character's count in its carries, read or written by a boss's bridge while no live seat holds it (bossCarry.js). */
+    bossVit(/** @type {string} */ s, /** @type {string} */ ci, /** @type {any} */ count = null) {
+      const c = rooms.carries.get(carryKeyOf(s, ci));
+      return bossCarried(c?.vit, !!c?.tally?.seat && !c.tally.seat.left, count);
     },
     close: () => {
       stopTicking();
@@ -227,6 +234,9 @@ export async function createGameServer({ port = DEFAULT_PORT, host = undefined, 
   });
 
   await new Promise((resolve) => http.listen(port, host, resolve));
+  // the bridge to the big bosses' rooms (bossBlows.js): their blows rolled on the records, their hurts on the carries
+  const bossVit = (/** @type {string} */ s, /** @type {string} */ ci, /** @type {any} */ count = null) => (characters.held.has(ci) ? null : (holder.bossVit?.(s, ci, count) ?? null));
+  const boss = createBossBlows({ arena2: setup.arena2 ?? null, log, vitals: { read: (s, ci) => bossVit(s, ci), write: (s, ci, c) => bossVit(s, ci, c) } });
   return {
     port: /** @type {import('node:net').AddressInfo} */ (http.address()).port,
     /** The rooms, when they live on this thread; null when room workers hold them. */
@@ -246,6 +256,10 @@ export async function createGameServer({ port = DEFAULT_PORT, host = undefined, 
     /** The judge gave character `ci` a session's hours: its live seat's count takes their rounds (judgedGifts.js), or,
      *  with none live, its next seat's (giftCarry.js). Answers whether a seat heard it or its carries kept it. */
     judged: (/** @type {string} */ ci, /** @type {{ minutes: number, id?: string }} */ gift) => characters.word(ci, { k: 'gift', ...gift }) || holder.gifted?.(ci, gift) === true,
+    /** A big boss's room's ask (src/net/bossBlowLaw.js readBossAsk), answered by the bridge (bossBlows.js). */
+    boss: (/** @type {any} */ ask) => boss.answer(ask),
+    /** The bridge itself, for its own tests. */
+    bossBlows: boss,
     close: async () => {
       for (const ws of wss.clients) ws.terminate();
       await new Promise((resolve) => {
@@ -357,7 +371,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const passKey = process.env.GS_PASS_KEY || null;
   // a journey the judge lets go reaches the rooms' carries once the server stands (journeyCarry.js)
   const trips = { journeyed: (/** @type {string} */ _ci, /** @type {any} */ _trip) => {}, judged: (/** @type {string} */ _ci, /** @type {any} */ _gift) => false };
-  const judge = await judgeFromEnv(process.env, { url: setup.accountUrl, onJourney: (ci, trip) => trips.journeyed(ci, trip), onGift: (ci, gift) => trips.judged(ci, gift) });
+  // and a big boss's room's ask reaches the bridge once the server stands (bossBlows.js); before, it is answered empty
+  const bossed = { ask: (/** @type {any} */ _ask) => Promise.resolve({ ok: true, d: [], need: [], v: [] }) };
+  const judge = await judgeFromEnv(process.env, { url: setup.accountUrl, onJourney: (ci, trip) => trips.journeyed(ci, trip), onGift: (ci, gift) => trips.judged(ci, gift), onBoss: (ask) => bossed.ask(ask) });
   // GS_CHARACTERS=load: each realm character that joins is held in this server's memory, read from the store
   const live = await charactersFromEnv(process.env);
   hearRejections(process, faultLines(console.log));
@@ -367,6 +383,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   asked.pupilLost = gs.pupilLost;
   trips.journeyed = gs.journeyed;
   trips.judged = gs.judged;
+  bossed.ask = gs.boss;
   const held = workers > 0 ? `${workers} room workers` : 'every room on one thread';
   if (foes) console.log(`game server: a page's own shaft or spell number on a held foe is ${setup.declared === 'refuse' ? 'refused' : 'logged, and stands'}`);
   console.log(`game server: ${pageBuild ? `seats pages of build ${pageBuild} alone` : 'seats a page of any build'}`);
