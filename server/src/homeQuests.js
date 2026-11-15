@@ -10,7 +10,7 @@ import { printOf, stacks, stackKeyOf, countOf } from '../../src/net/realm/pieceB
 import { judgeOn, askJudge } from './homeActs.js';
 import { STANDING_KIND } from '../../src/net/realm/actKinds.js';
 import { withServerSet } from '../../src/net/realm/saveOwners.js';
-import { guildRepsOver } from '../../src/net/realm/guildReps.js';
+import { heldRepsOver } from '../../src/net/realm/standingReps.js';
 
 /** @typedef {import('../../src/net/realm/questBook.js').QuestBook} QuestBook */
 const record = (/** @type {unknown} */ v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -121,15 +121,15 @@ export const questKillsSeen = (book, kinds) => kinds.reduce((b, t) => questKille
 /**
  * The home's save `text` with a quest's regard counted where the server holds the guilds: the judge moves it on the
  * save as `a` asks (game-server/src/questRegard.js: a success's to questor faction `q`, script `s`'s ending `o`, or
- * its line `r`; or a raid's region `rd`, guildActs.js raidStood), and the guilds' regard is kept from its answer
- * (guildReps.js). Null where it moved nothing.
+ * its line `r`; or a raid's region `rd`, guildActs.js raidStood), and the held regard is kept from its answer
+ * (standingReps.js: the guilds', or every faction's). Null where it moved nothing.
  * @param {any} env @param {string} id @param {string} text @param {Record<string, unknown>} a
  */
 export async function questStanding(env, id, text, a) {
   const r = await askJudge(env, id, STANDING_KIND, a, text);
   const save = r.ok ? JSON.parse(text) : null;
   if (!save || !r.set?.factionRep) return null;
-  return JSON.stringify(withServerSet(save, { factionRep: guildRepsOver(save.factionRep, r.set.factionRep) }));
+  return JSON.stringify(withServerSet(save, { factionRep: heldRepsOver(save.factionRep, r.set.factionRep) }));
 }
 
 /**

@@ -36,6 +36,8 @@ export const OWN_HELD_GROUPS = Object.freeze({
   guilds: Object.freeze(['guildMemberships', 'factionRep']),
   // the legal standing of every region, which the court's acts and the crimes the server saw move (lawBook.js)
   law: Object.freeze(['legalRep']),
+  // every faction's regard beside the guilds' hold, which holds the field (standingReps.js): no field of its own
+  standing: Object.freeze(/** @type {string[]} */ ([])),
 });
 /** The held groups the relay's setting names `server`, in OWN_HELD_GROUPS' order. @param {unknown} text @returns {string[]} */
 export function heldGroupsOf(text) {

@@ -87,6 +87,8 @@ import { holdGroups, groupHeld, groupsSaid } from '../../src/net/realm/heldGroup
 import { heldGroupsOf } from '../../src/net/realm/ownedFields.js';
 import { theftJudged, pickpocketHeld, theftUses, stolenKept, stolenArrivals, picksUnjudged } from './homeTheft.js';
 import { lawOf, lawKind, lawCaught, lawEventsKept, lawSeated, lawJourneyed, lawKept, lawDrifted } from './homeLaw.js';
+import { standingDrifted } from '../../src/net/realm/standingReps.js';
+import { lawNow } from './homeLaw.js';
 import { lawSentenceDue, lawSentenced } from './homeSentence.js';
 import { theftFrameOk } from '../../src/net/realm/theftLaw.js';
 import { sheetFrameOk, sheetApplied, wornApplied } from '../../src/net/realm/sheetSlice.js';
@@ -742,6 +744,8 @@ export class Character {
     if (!f) return debited;
     // the legal standing's drift on the world's calendar, where the home holds it (homeLaw.js)
     lawDrifted(f);
+    // and every faction's regard, where it holds that (standingReps.js)
+    standingDrifted(f, lawNow());
     h.heldClock = f.held;
     h.save = JSON.stringify(f.save);
     this._sheetSet(h.save, f.save);

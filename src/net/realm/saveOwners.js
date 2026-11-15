@@ -12,6 +12,7 @@ import { sharedClassicMinutes } from '../wire.js';
 import { heldOf, newHeld, nightHeldOpen, heldNight } from './heldClock.js';
 import { rewardBookOk } from './rewardBook.js';
 import { guildRepsOver } from './guildReps.js';
+import { standingHeld, allRepsOver } from './standingReps.js';
 
 /**
  * How a server field moves at a checkpoint: `act` by an act alone, `once` from unset to set, `rises` only up, `clock`
@@ -568,6 +569,8 @@ export function mergeServerFields(fields, save, { now = Date.now(), held = null 
     else if (rule === 'rises' && Number.isSafeInteger(page) && !(Number(have) >= Number(page))) take = page;
     else if (rule === 'book' && bookWithin(have, page)) take = page;
     else if (rule === 'falls' && fallsWithin(have, page)) take = page;
+    // where the server holds every faction's regard, the page's flags and powers alone pass (standingReps.js)
+    else if (key === 'factionRep' && HELD_PAGE.has(key) && standingHeld()) take = allRepsOver(page, have);
     // a held faction store is the page's but for the guilds' regard (guildReps.js)
     else if (key === 'factionRep' && HELD_PAGE.has(key)) take = guildRepsOver(page, have);
     if (take === page) continue;

@@ -1746,6 +1746,17 @@ its person may stand in (`game-server/src/questRegard.js`). A questline's ending
 and a failure gives none. At a raid's cleanse the relay's town cell tells the home of each earner on the town's pixel
 (`server/src/raidRegard.js`). The judge runs Daggerfall's GrantReputation on the home's save, once a raid.
 
+**Every faction's regard held.** `standing:server` beside `guilds:server` holds the regard of every faction, not
+only the twenty-two (`src/net/realm/standingReps.js`); alone it holds nothing, and it is off by default. A checkpoint
+then takes the page's flags and powers and the home's regard. The judge's answers above are kept whole: a quest's
+success through its questor's allies and tree, a script's lines, an ending, and a raid's People and order. Each week
+of the world's calendar gives a regard below zero a point back, and each 112 days takes a point from one above zero
+(`sd` in the held clock).
+
+**Regard with no server cause yet.** Under `standing:server` these count nothing: a crime's People half and the
+court's return of it, a town held in a raid (RAID5's People bonus), piracy's crown regard at sea, and a Bloodline
+heir's share of the parent's standing. A failed quest costs no regard online, as under the guilds.
+
 **The Roll held.** The account service's Roll keeps the same twenty-two. Under `guilds:server` the home's save is the
 word, because the home holds the character: the judge reads it for a join or a review, and the page is told it. Each
 commit that lands, the home tells the vault its twenty-two (`server/src/homeRoll.js`, `VAULT_ROLL_PATH`), and the Roll
