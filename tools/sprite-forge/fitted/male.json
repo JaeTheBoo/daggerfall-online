@@ -9390,7 +9390,6 @@
    "challenger_straps",
    "champion_straps",
    "coif",
-   "coif_neck",
    "collar",
    "cuffed_boots",
    "cuirass",
@@ -9638,6 +9637,7 @@
    "wrap_plated"
   ],
   "72d1b26b5cd3": [
+   "coif_neck",
    "hair_shoulder"
   ]
  },
@@ -9690,7 +9690,6 @@
    "challenger_straps",
    "champion_straps",
    "coif",
-   "coif_neck",
    "collar",
    "cuffed_boots",
    "cuirass",
@@ -9938,12 +9937,16 @@
    "wrap_plated"
   ],
   "582e054ad6dc": [
+   "coif_neck",
    "hair_shoulder"
   ]
  },
  "hang": {
   "0a596047685f": [
-   "hair_shoulder"
+   "coif_neck",
+   "hair_shoulder",
+   "sheath_crossbow_iron_kite",
+   "slung_shield_kite_steel"
   ],
   "e9e9b4cd5faa": [
    "anticlere_surcoat",
@@ -9993,7 +9996,6 @@
    "challenger_straps",
    "champion_straps",
    "coif",
-   "coif_neck",
    "collar",
    "cuffed_boots",
    "cuirass",
@@ -10236,7 +10238,6 @@
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
-   "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
@@ -10328,7 +10329,6 @@
    "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
-   "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
