@@ -15604,7 +15604,9 @@
  },
  "march": {
   "85f67ae39cb3": [
+   "mace_mithril",
    "sash",
+   "shield_round_ebony",
    "shoes",
    "tights"
   ],
@@ -15830,7 +15832,6 @@
    "mace_ebony",
    "mace_elven",
    "mace_iron",
-   "mace_mithril",
    "mace_orcish",
    "mace_silver",
    "mace_steel",
@@ -15915,7 +15916,6 @@
    "shield_round_adamantium",
    "shield_round_daedric",
    "shield_round_dwarven",
-   "shield_round_ebony",
    "shield_round_elven",
    "shield_round_iron",
    "shield_round_mithril",
@@ -16239,7 +16239,6 @@
    "mace_ebony",
    "mace_elven",
    "mace_iron",
-   "mace_mithril",
    "mace_orcish",
    "mace_silver",
    "mace_steel",
@@ -16272,7 +16271,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -16409,6 +16407,8 @@
    "wrap_plated"
   ],
   "d76b7acb77d0": [
+   "mace_mithril",
+   "pistolet_gilded",
    "sash",
    "shoes",
    "tights"
@@ -16747,8 +16747,10 @@
  },
  "pistolready": {
   "1aeb5b199b81": [
+   "pistolet_gilded",
    "sash",
    "shoes",
+   "slung_shield_round_silver",
    "tights"
   ],
   "620a57d3ed74": [
@@ -16986,7 +16988,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -17079,7 +17080,6 @@
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
-   "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
@@ -17363,7 +17363,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -17456,7 +17455,6 @@
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
-   "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
@@ -17504,15 +17502,19 @@
    "wrap_plated"
   ],
   "fe5ddaddaca8": [
+   "pistolet_gilded",
    "sash",
    "shoes",
+   "slung_shield_round_silver",
    "tights"
   ]
  },
  "pistolrun": {
   "bb446894e200": [
+   "pistolet_gilded",
    "sash",
    "shoes",
+   "slung_shield_round_silver",
    "tights"
   ],
   "c8cb06555b83": [
@@ -17750,7 +17752,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -17915,7 +17916,6 @@
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
-   "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
@@ -17965,8 +17965,10 @@
  },
  "pistolshot": {
   "05e53c1fd1c9": [
+   "pistolet_gilded",
    "sash",
    "shoes",
+   "slung_shield_round_silver",
    "tights"
   ],
   "6fc7b2d3b303": [
@@ -18204,7 +18206,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -18297,7 +18298,6 @@
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
-   "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
@@ -18581,7 +18581,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -18674,7 +18673,6 @@
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
-   "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
@@ -18722,8 +18720,10 @@
    "wrap_plated"
   ],
   "bf0647f3b1d7": [
+   "pistolet_gilded",
    "sash",
    "shoes",
+   "slung_shield_round_silver",
    "tights"
   ]
  },
@@ -20252,7 +20252,6 @@
    "mace_elven_l",
    "mace_iron",
    "mace_iron_l",
-   "mace_mithril",
    "mace_mithril_l",
    "mace_orcish",
    "mace_orcish_l",
@@ -20444,7 +20443,6 @@
    "shield_round_adamantium",
    "shield_round_daedric",
    "shield_round_dwarven",
-   "shield_round_ebony",
    "shield_round_elven",
    "shield_round_iron",
    "shield_round_mithril",
@@ -20507,7 +20505,6 @@
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
-   "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
@@ -20601,8 +20598,11 @@
    "wrap_plated"
   ],
   "b804342195f0": [
+   "mace_mithril",
    "sash",
+   "shield_round_ebony",
    "shoes",
+   "slung_shield_round_silver",
    "tights"
   ]
  },
@@ -21007,7 +21007,6 @@
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
-   "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
@@ -21057,6 +21056,7 @@
   "f7d58f0aff03": [
    "sash",
    "shoes",
+   "slung_shield_round_silver",
    "tights"
   ]
  },
@@ -21068,7 +21068,9 @@
  },
  "slash": {
   "33462e2b6e62": [
+   "mace_mithril",
    "sash",
+   "shield_round_ebony",
    "shoes",
    "tights"
   ],
@@ -21294,7 +21296,6 @@
    "mace_ebony",
    "mace_elven",
    "mace_iron",
-   "mace_mithril",
    "mace_orcish",
    "mace_silver",
    "mace_steel",
@@ -21379,7 +21380,6 @@
    "shield_round_adamantium",
    "shield_round_daedric",
    "shield_round_dwarven",
-   "shield_round_ebony",
    "shield_round_elven",
    "shield_round_iron",
    "shield_round_mithril",
@@ -21750,7 +21750,6 @@
    "mace_ebony",
    "mace_elven",
    "mace_iron",
-   "mace_mithril",
    "mace_orcish",
    "mace_silver",
    "mace_steel",
@@ -21783,7 +21782,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -21959,7 +21957,6 @@
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
-   "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
@@ -22043,8 +22040,11 @@
    "wrap_plated"
   ],
   "a3b92f7534b9": [
+   "mace_mithril",
+   "pistolet_gilded",
    "sash",
    "shoes",
+   "slung_shield_round_silver",
    "tights"
   ]
  },
@@ -22096,6 +22096,8 @@
  },
  "swing2h": {
   "b9a8a6eb15aa": [
+   "mace_mithril",
+   "pistolet_gilded",
    "sash",
    "shoes",
    "tights"
@@ -22343,7 +22345,6 @@
    "mace_ebony",
    "mace_elven",
    "mace_iron",
-   "mace_mithril",
    "mace_orcish",
    "mace_silver",
    "mace_steel",
@@ -22376,7 +22377,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -22757,7 +22757,6 @@
    "mace_ebony",
    "mace_elven",
    "mace_iron",
-   "mace_mithril",
    "mace_orcish",
    "mace_silver",
    "mace_steel",
@@ -22790,7 +22789,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -22933,6 +22931,8 @@
    "wrap_plated"
   ],
   "c8137b46c1c6": [
+   "mace_mithril",
+   "pistolet_gilded",
    "sash",
    "shoes",
    "tights"
