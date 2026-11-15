@@ -10430,12 +10430,14 @@
  },
  "horsegallop": {
   "312691a9d61e": [
+   "anticlere_surcoat",
    "bracers",
+   "formal_tunic_drape",
    "sheath_crossbow_elven_tower",
-   "slung_shield_kite_elven"
+   "slung_shield_kite_elven",
+   "wrap_drape"
   ],
   "634ab4339d1b": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
@@ -10551,7 +10553,6 @@
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
-   "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
@@ -10862,13 +10863,11 @@
    "vest",
    "waist_sash",
    "war_belt",
-   "wrap_drape",
    "wrap_plated"
   ]
  },
  "horseidle": {
   "069e2e2be066": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
@@ -10984,7 +10983,6 @@
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
-   "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
@@ -11295,18 +11293,19 @@
    "vest",
    "waist_sash",
    "war_belt",
-   "wrap_drape",
    "wrap_plated"
   ],
   "203178d76e23": [
+   "anticlere_surcoat",
    "bracers",
+   "formal_tunic_drape",
    "sheath_crossbow_elven_tower",
-   "slung_shield_kite_elven"
+   "slung_shield_kite_elven",
+   "wrap_drape"
   ]
  },
  "horsewalk": {
   "09c2fffc0d1f": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
@@ -11422,7 +11421,6 @@
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
-   "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
@@ -11733,24 +11731,28 @@
    "vest",
    "waist_sash",
    "war_belt",
-   "wrap_drape",
    "wrap_plated"
   ],
   "ab1365579849": [
+   "anticlere_surcoat",
    "bracers",
+   "formal_tunic_drape",
    "sheath_crossbow_elven_tower",
-   "slung_shield_kite_elven"
+   "slung_shield_kite_elven",
+   "wrap_drape"
   ]
  },
  "hurt": {
   "980b5b2ee452": [
+   "anticlere_surcoat",
    "bracers",
+   "formal_tunic_drape",
    "scabbard_dagger_mithril",
    "sheath_crossbow_elven_tower",
-   "slung_shield_kite_elven"
+   "slung_shield_kite_elven",
+   "wrap_drape"
   ],
   "9af2daff6bd5": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
@@ -11897,7 +11899,6 @@
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
-   "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
@@ -12264,7 +12265,6 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
-   "wrap_drape",
    "wrap_plated"
   ]
  },
@@ -17673,7 +17673,6 @@
  },
  "pistolshot": {
   "5992f291949f": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
@@ -17789,7 +17788,6 @@
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
-   "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
@@ -18039,21 +18037,25 @@
    "vest",
    "waist_sash",
    "war_belt",
-   "wrap_drape",
    "wrap_plated"
   ],
   "76f53b9b1836": [
+   "anticlere_surcoat",
    "bracers",
-   "slung_shield_kite_elven"
+   "formal_tunic_drape",
+   "slung_shield_kite_elven",
+   "wrap_drape"
   ]
  },
  "pistolwalk": {
   "35fb4c6f8696": [
+   "anticlere_surcoat",
    "bracers",
-   "slung_shield_kite_elven"
+   "formal_tunic_drape",
+   "slung_shield_kite_elven",
+   "wrap_drape"
   ],
   "6f6e6797252a": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
@@ -18169,7 +18171,6 @@
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
-   "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
@@ -18419,7 +18420,6 @@
    "vest",
    "waist_sash",
    "war_belt",
-   "wrap_drape",
    "wrap_plated"
   ]
  },
@@ -19023,7 +19023,6 @@
  },
  "play_recorder": {
   "40ec395fa8d6": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
@@ -19139,7 +19138,6 @@
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
-   "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
@@ -19313,16 +19311,17 @@
    "vest",
    "waist_sash",
    "war_belt",
-   "wrap_drape",
    "wrap_plated"
   ],
   "ef27fd77abbb": [
-   "bracers"
+   "anticlere_surcoat",
+   "bracers",
+   "formal_tunic_drape",
+   "wrap_drape"
   ]
  },
  "play_tambourine": {
   "7f628b59edc2": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
@@ -19438,7 +19437,6 @@
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
-   "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
@@ -19612,16 +19610,17 @@
    "vest",
    "waist_sash",
    "war_belt",
-   "wrap_drape",
    "wrap_plated"
   ],
   "d6e9bcf6edb6": [
-   "bracers"
+   "anticlere_surcoat",
+   "bracers",
+   "formal_tunic_drape",
+   "wrap_drape"
   ]
  },
  "pray": {
   "69b0d2b953e7": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "belt",
    "boots",
@@ -19634,7 +19633,6 @@
    "face_hooded",
    "formal_cloak_drape",
    "formal_tunic",
-   "formal_tunic_drape",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -19657,11 +19655,13 @@
    "tall_boots",
    "vest"
   ],
-  "69e74149d5ac": []
+  "69e74149d5ac": [
+   "anticlere_surcoat",
+   "formal_tunic_drape"
+  ]
  },
  "run": {
   "4bbb666f31da": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
@@ -19818,7 +19818,6 @@
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
-   "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
@@ -20255,16 +20254,18 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
-   "wrap_drape",
    "wrap_plated"
   ],
   "4bc9bdd78e84": [
+   "anticlere_surcoat",
    "bracers",
+   "formal_tunic_drape",
    "mace_orcish_l",
    "scabbard_dagger_mithril",
    "sheath_crossbow_elven_tower",
    "shield_kite_silver",
-   "slung_shield_kite_elven"
+   "slung_shield_kite_elven",
+   "wrap_drape"
   ]
  },
  "serve": {
@@ -20272,12 +20273,14 @@
  },
  "shimmy": {
   "7b84cc294ea3": [
+   "anticlere_surcoat",
    "bracers",
+   "formal_tunic_drape",
    "sheath_crossbow_elven_tower",
-   "slung_shield_kite_elven"
+   "slung_shield_kite_elven",
+   "wrap_drape"
   ],
   "fe96252c9358": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
@@ -20393,7 +20396,6 @@
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
-   "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
@@ -20711,7 +20713,6 @@
    "vest",
    "waist_sash",
    "war_belt",
-   "wrap_drape",
    "wrap_plated"
   ]
  },
@@ -20723,12 +20724,14 @@
  },
  "slash": {
   "0cbd10c22e0a": [
+   "anticlere_surcoat",
    "bracers",
+   "formal_tunic_drape",
    "scabbard_dagger_mithril",
-   "shield_kite_silver"
+   "shield_kite_silver",
+   "wrap_drape"
   ],
   "4486ad844a02": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
@@ -20854,7 +20857,6 @@
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
-   "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
@@ -21104,13 +21106,11 @@
    "vest",
    "waist_sash",
    "war_belt",
-   "wrap_drape",
    "wrap_plated"
   ]
  },
  "smith": {
   "0632d9195de9": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "belt",
    "boots",
@@ -21123,7 +21123,6 @@
    "face_hooded",
    "formal_cloak_drape",
    "formal_tunic",
-   "formal_tunic_drape",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -21148,11 +21147,13 @@
    "tall_boots",
    "vest"
   ],
-  "8b66a6f39ab9": []
+  "8b66a6f39ab9": [
+   "anticlere_surcoat",
+   "formal_tunic_drape"
+  ]
  },
  "spell": {
   "b4ae8d3437d1": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
@@ -21299,7 +21300,6 @@
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
-   "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
@@ -21676,19 +21676,20 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
-   "wrap_drape",
    "wrap_plated"
   ],
   "c318dd7d1e8c": [
+   "anticlere_surcoat",
    "bracers",
+   "formal_tunic_drape",
    "scabbard_dagger_mithril",
    "sheath_crossbow_elven_tower",
-   "slung_shield_kite_elven"
+   "slung_shield_kite_elven",
+   "wrap_drape"
   ]
  },
  "sweep": {
   "475507c2b3ca": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "belt",
    "boots",
@@ -21701,7 +21702,6 @@
    "face_hooded",
    "formal_cloak_drape",
    "formal_tunic",
-   "formal_tunic_drape",
    "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
@@ -21725,7 +21725,10 @@
    "tall_boots",
    "vest"
   ],
-  "f6c1057c71b3": []
+  "f6c1057c71b3": [
+   "anticlere_surcoat",
+   "formal_tunic_drape"
+  ]
  },
  "swing2h": {
   "89df409f8c6f": [
