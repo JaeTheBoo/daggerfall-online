@@ -20617,7 +20617,6 @@
    "armbands",
    "back_plate",
    "belt",
-   "bodice",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -20882,7 +20881,6 @@
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
-   "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
@@ -20927,7 +20925,6 @@
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
-   "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
@@ -20983,7 +20980,6 @@
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
-   "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
@@ -21014,7 +21010,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -21057,7 +21052,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f7d58f0aff03": []
+  "f7d58f0aff03": [
+   "bodice",
+   "sheath_bow_long_orcish",
+   "sheath_dagger_daedric",
+   "slung_shield_buckler_iron",
+   "slung_shield_tower_ebony"
+  ]
  },
  "sit": {
   "3ba3ce520935": []
@@ -21066,7 +21067,9 @@
   "7c08b8fa3460": []
  },
  "slash": {
-  "33462e2b6e62": [],
+  "33462e2b6e62": [
+   "bodice"
+  ],
   "ce6e7024c6a1": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21074,7 +21077,6 @@
    "armbands",
    "back_plate",
    "belt",
-   "bodice",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -21522,7 +21524,6 @@
    "axe_steel",
    "back_plate",
    "belt",
-   "bodice",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -21632,7 +21633,6 @@
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
-   "flail_elven",
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
@@ -21831,7 +21831,6 @@
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
-   "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
@@ -21876,7 +21875,6 @@
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
-   "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
@@ -21932,7 +21930,6 @@
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
-   "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
@@ -21963,7 +21960,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -22042,7 +22038,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a3b92f7534b9": []
+  "a3b92f7534b9": [
+   "bodice",
+   "flail_elven",
+   "sheath_bow_long_orcish",
+   "sheath_dagger_daedric",
+   "slung_shield_buckler_iron",
+   "slung_shield_tower_ebony"
+  ]
  },
  "sweep": {
   "0d1be6835250": [
@@ -22090,7 +22093,10 @@
   "935fcebc7e47": []
  },
  "swing2h": {
-  "b9a8a6eb15aa": [],
+  "b9a8a6eb15aa": [
+   "bodice",
+   "flail_elven"
+  ],
   "c0f7abf9d6f9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22109,7 +22115,6 @@
    "axe_steel",
    "back_plate",
    "belt",
-   "bodice",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -22219,7 +22224,6 @@
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
-   "flail_elven",
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
@@ -22526,7 +22530,6 @@
    "axe_steel",
    "back_plate",
    "belt",
-   "bodice",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -22636,7 +22639,6 @@
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
-   "flail_elven",
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
@@ -22929,7 +22931,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c8137b46c1c6": []
+  "c8137b46c1c6": [
+   "bodice",
+   "flail_elven"
+  ]
  },
  "twinguard": {
   "3e19303bf16f": [
@@ -22939,7 +22944,6 @@
    "armbands",
    "back_plate",
    "belt",
-   "bodice",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -23333,10 +23337,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "df0773cc99f5": []
+  "df0773cc99f5": [
+   "bodice"
+  ]
  },
  "twinmarch": {
-  "0b7797388405": [],
+  "0b7797388405": [
+   "bodice"
+  ],
   "44a40a4d1720": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -23344,7 +23352,6 @@
    "armbands",
    "back_plate",
    "belt",
-   "bodice",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -23747,7 +23754,6 @@
    "armbands",
    "back_plate",
    "belt",
-   "bodice",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -24141,10 +24147,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ea21ae12d7ba": []
+  "ea21ae12d7ba": [
+   "bodice"
+  ]
  },
  "vault": {
-  "91eb88113a05": [],
+  "91eb88113a05": [
+   "bodice",
+   "sheath_bow_long_orcish",
+   "sheath_dagger_daedric",
+   "slung_shield_buckler_iron",
+   "slung_shield_tower_ebony"
+  ],
   "b5d1f95a1dd8": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24152,7 +24166,6 @@
    "armbands",
    "back_plate",
    "belt",
-   "bodice",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -24417,7 +24430,6 @@
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
-   "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
@@ -24462,7 +24474,6 @@
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
-   "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
@@ -24518,7 +24529,6 @@
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
-   "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
@@ -24549,7 +24559,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -24612,7 +24621,6 @@
    "axe_steel",
    "back_plate",
    "belt",
-   "bodice",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -24722,7 +24730,6 @@
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
-   "flail_elven",
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
@@ -24920,7 +24927,6 @@
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
-   "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
@@ -24965,7 +24971,6 @@
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
-   "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
@@ -25021,7 +25026,6 @@
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
-   "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
@@ -25052,7 +25056,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -25117,7 +25120,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f0aaa5871baf": []
+  "f0aaa5871baf": [
+   "bodice",
+   "flail_elven",
+   "sheath_bow_long_orcish",
+   "sheath_dagger_daedric",
+   "slung_shield_buckler_iron",
+   "slung_shield_tower_ebony"
+  ]
  },
  "walk_bow": {
   "d85ebad5fbbe": [
@@ -25127,7 +25137,6 @@
    "armbands",
    "back_plate",
    "belt",
-   "bodice",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -25149,7 +25158,6 @@
    "boots_thieves",
    "bow_long_adamantium",
    "bow_long_daedric",
-   "bow_long_dwarven",
    "bow_long_ebony",
    "bow_long_elven",
    "bow_long_iron",
@@ -25406,7 +25414,6 @@
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
-   "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
@@ -25448,7 +25455,6 @@
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
-   "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
@@ -25479,7 +25485,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -25523,10 +25528,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e61815c64dc6": []
+  "e61815c64dc6": [
+   "bodice",
+   "bow_long_dwarven",
+   "sheath_dagger_daedric",
+   "slung_shield_buckler_iron",
+   "slung_shield_tower_ebony"
+  ]
  },
  "walk_staff": {
-  "6474815df1d7": [],
+  "6474815df1d7": [
+   "bodice"
+  ],
   "eb540caaaabf": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25534,7 +25547,6 @@
    "armbands",
    "back_plate",
    "belt",
-   "bodice",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -25858,7 +25870,6 @@
    "axe_steel",
    "back_plate",
    "belt",
-   "bodice",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -25968,7 +25979,6 @@
    "flail_daedric",
    "flail_dwarven",
    "flail_ebony",
-   "flail_elven",
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
@@ -26255,10 +26265,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cc97d6d9a937": []
+  "cc97d6d9a937": [
+   "bodice",
+   "flail_elven"
+  ]
  },
  "warcry_bow": {
-  "37e1f3f5a870": [],
+  "37e1f3f5a870": [
+   "bodice",
+   "bow_long_dwarven"
+  ],
   "e03bfbaabf09": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26266,7 +26282,6 @@
    "armbands",
    "back_plate",
    "belt",
-   "bodice",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -26288,7 +26303,6 @@
    "boots_thieves",
    "bow_long_adamantium",
    "bow_long_daedric",
-   "bow_long_dwarven",
    "bow_long_ebony",
    "bow_long_elven",
    "bow_long_iron",
@@ -26595,7 +26609,6 @@
    "armbands",
    "back_plate",
    "belt",
-   "bodice",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -26854,7 +26867,6 @@
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
-   "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
@@ -26898,7 +26910,6 @@
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
-   "sheath_dagger_daedric",
    "sheath_dagger_dwarven",
    "sheath_dagger_ebony",
    "sheath_dagger_elven",
@@ -26942,7 +26953,6 @@
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
-   "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
@@ -26973,7 +26983,6 @@
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
-   "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
@@ -27016,6 +27025,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f8e80bbf79ef": []
+  "f8e80bbf79ef": [
+   "bodice",
+   "sheath_bow_long_orcish",
+   "sheath_dagger_daedric",
+   "slung_shield_buckler_iron",
+   "slung_shield_tower_ebony"
+  ]
  }
 }
