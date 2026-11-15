@@ -26,7 +26,9 @@
   "cf89edbe3e57": []
  },
  "carry": {
-  "2dc4edbf171b": [],
+  "2dc4edbf171b": [
+   "prop_yoke"
+  ],
   "8ea4f30c913a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -40,7 +42,6 @@
    "formal_cloak_drape",
    "formal_tunic",
    "formal_tunic_drape",
-   "prop_yoke",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_round",
