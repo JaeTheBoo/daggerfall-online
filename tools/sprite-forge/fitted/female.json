@@ -726,7 +726,8 @@
  },
  "attack_sword": {
   "bd396df9966b": [
-   "hair_braid_cloaked"
+   "hair_braid_cloaked",
+   "priestess_robes_plated"
   ],
   "eeef87aae44e": [
    "anticlere_surcoat",
@@ -992,7 +993,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -1152,7 +1152,8 @@
  },
  "block": {
   "4bc4bf9eb9a9": [
-   "hair_braid_cloaked"
+   "hair_braid_cloaked",
+   "priestess_robes_plated"
   ],
   "c65eb128e9c3": [
    "anticlere_surcoat",
@@ -1418,7 +1419,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -1544,7 +1544,8 @@
  },
  "bow": {
   "7ee6c56825c3": [
-   "hair_braid_cloaked"
+   "hair_braid_cloaked",
+   "priestess_robes_plated"
   ],
   "f2103e76977f": [
    "anticlere_surcoat",
@@ -1817,7 +1818,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -1939,7 +1939,8 @@
  },
  "braceready": {
   "a5323fbaadd4": [
-   "hair_braid_cloaked"
+   "hair_braid_cloaked",
+   "priestess_robes_plated"
   ],
   "cac0799deecd": [
    "anticlere_surcoat",
@@ -2189,7 +2190,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -2273,7 +2273,8 @@
  },
  "bracerun": {
   "d86bc5c5894d": [
-   "hair_braid_cloaked"
+   "hair_braid_cloaked",
+   "priestess_robes_plated"
   ],
   "ee813d5095cc": [
    "anticlere_surcoat",
@@ -2523,7 +2524,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -2729,7 +2729,8 @@
  },
  "braceshot": {
   "34ea586bcbed": [
-   "hair_braid_cloaked"
+   "hair_braid_cloaked",
+   "priestess_robes_plated"
   ],
   "e87747f68c34": [
    "anticlere_surcoat",
@@ -2979,7 +2980,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -3063,7 +3063,8 @@
  },
  "bracewalk": {
   "595256e52960": [
-   "hair_braid_cloaked"
+   "hair_braid_cloaked",
+   "priestess_robes_plated"
   ],
   "9c667722981c": [
    "anticlere_surcoat",
@@ -3313,7 +3314,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -3683,7 +3683,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -3811,12 +3810,14 @@
    "wrap_plated"
   ],
   "f659c465e880": [
-   "hair_braid_cloaked"
+   "hair_braid_cloaked",
+   "priestess_robes_plated"
   ]
  },
  "breathe_bow": {
   "d6666a1ae54d": [
-   "hair_braid_cloaked"
+   "hair_braid_cloaked",
+   "priestess_robes_plated"
   ],
   "e2e189d5420a": [
    "anticlere_surcoat",
@@ -4088,7 +4089,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -4436,7 +4436,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -4641,7 +4640,8 @@
    "wrap_plated"
   ],
   "d374dc3b2496": [
-   "hair_braid_cloaked"
+   "hair_braid_cloaked",
+   "priestess_robes_plated"
   ]
  },
  "charm": {
@@ -4693,7 +4693,8 @@
  },
  "chop": {
   "22c3e1a03739": [
-   "hair_braid_cloaked"
+   "hair_braid_cloaked",
+   "priestess_robes_plated"
   ],
   "9bffab3d669e": [
    "anticlere_surcoat",
@@ -4982,7 +4983,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -5112,7 +5112,8 @@
  },
  "climb": {
   "7853f773f540": [
-   "hair_braid_cloaked"
+   "hair_braid_cloaked",
+   "priestess_robes_plated"
   ],
   "7f7faf5aac49": [
    "anticlere_surcoat",
@@ -5358,7 +5359,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -5870,7 +5870,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -6131,7 +6130,8 @@
    "wrap_plated"
   ],
   "9c9cd1cb3fa1": [
-   "hair_braid_cloaked"
+   "hair_braid_cloaked",
+   "priestess_robes_plated"
   ]
  },
  "crouch_walk": {
@@ -6440,7 +6440,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -6701,7 +6700,8 @@
    "wrap_plated"
   ],
   "fcdcfc6301cf": [
-   "hair_braid_cloaked"
+   "hair_braid_cloaked",
+   "priestess_robes_plated"
   ]
  },
  "dance": {
@@ -9071,7 +9071,8 @@
  },
  "gunrun": {
   "7cbaf511a6cb": [
-   "hair_braid_cloaked"
+   "hair_braid_cloaked",
+   "priestess_robes_plated"
   ],
   "dae74c99e4c9": [
    "anticlere_surcoat",
@@ -9317,7 +9318,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -9499,7 +9499,8 @@
  },
  "gunshot": {
   "07c57a8cc3cd": [
-   "hair_braid_cloaked"
+   "hair_braid_cloaked",
+   "priestess_robes_plated"
   ],
   "b4bc1bf069fc": [
    "anticlere_surcoat",
@@ -9745,7 +9746,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -9805,7 +9805,8 @@
  },
  "gunwalk": {
   "590a085e4006": [
-   "hair_braid_cloaked"
+   "hair_braid_cloaked",
+   "priestess_robes_plated"
   ],
   "7730b84702aa": [
    "anticlere_surcoat",
@@ -10051,7 +10052,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -10111,7 +10111,8 @@
  },
  "hang": {
   "8c1599982389": [
-   "hair_braid_cloaked"
+   "hair_braid_cloaked",
+   "priestess_robes_plated"
   ],
   "965fdb90a374": [
    "anticlere_surcoat",
@@ -10357,7 +10358,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -10856,7 +10856,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -11047,7 +11046,8 @@
    "wrap_plated"
   ],
   "c7f0f8e07691": [
-   "hair_braid_cloaked"
+   "hair_braid_cloaked",
+   "priestess_robes_plated"
   ]
  },
  "horseidle": {
@@ -11300,7 +11300,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -11491,7 +11490,8 @@
    "wrap_plated"
   ],
   "4fbcaae78a7c": [
-   "hair_braid_cloaked"
+   "hair_braid_cloaked",
+   "priestess_robes_plated"
   ]
  },
  "horsewalk": {
@@ -16283,7 +16283,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -16411,7 +16410,8 @@
    "wrap_plated"
   ],
   "d76b7acb77d0": [
-   "hair_braid_cloaked"
+   "hair_braid_cloaked",
+   "priestess_robes_plated"
   ]
  },
  "parry_bow": {
@@ -16685,7 +16685,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -16742,12 +16741,14 @@
    "wrap_plated"
   ],
   "4a8723633048": [
-   "hair_braid_cloaked"
+   "hair_braid_cloaked",
+   "priestess_robes_plated"
   ]
  },
  "pistolready": {
   "1aeb5b199b81": [
-   "hair_braid_cloaked"
+   "hair_braid_cloaked",
+   "priestess_robes_plated"
   ],
   "620a57d3ed74": [
    "anticlere_surcoat",
@@ -16995,7 +16996,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -17374,7 +17374,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -17506,12 +17505,14 @@
    "wrap_plated"
   ],
   "fe5ddaddaca8": [
-   "hair_braid_cloaked"
+   "hair_braid_cloaked",
+   "priestess_robes_plated"
   ]
  },
  "pistolrun": {
   "bb446894e200": [
-   "hair_braid_cloaked"
+   "hair_braid_cloaked",
+   "priestess_robes_plated"
   ],
   "c8cb06555b83": [
    "anticlere_surcoat",
@@ -17759,7 +17760,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -17965,7 +17965,8 @@
  },
  "pistolshot": {
   "05e53c1fd1c9": [
-   "hair_braid_cloaked"
+   "hair_braid_cloaked",
+   "priestess_robes_plated"
   ],
   "6fc7b2d3b303": [
    "anticlere_surcoat",
@@ -18213,7 +18214,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -18592,7 +18592,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -18724,12 +18723,14 @@
    "wrap_plated"
   ],
   "bf0647f3b1d7": [
-   "hair_braid_cloaked"
+   "hair_braid_cloaked",
+   "priestess_robes_plated"
   ]
  },
  "play_flute": {
   "72e8db036753": [
-   "hair_braid_cloaked"
+   "hair_braid_cloaked",
+   "priestess_robes_plated"
   ],
   "d00923ffaee3": [
    "anticlere_surcoat",
@@ -18976,7 +18977,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -19034,7 +19034,8 @@
  },
  "play_lute": {
   "24e817ffc740": [
-   "hair_braid_cloaked"
+   "hair_braid_cloaked",
+   "priestess_robes_plated"
   ],
   "4d8a17a2fee4": [
    "anticlere_surcoat",
@@ -19281,7 +19282,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -19582,7 +19582,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "recorder",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -19639,7 +19638,8 @@
    "wrap_plated"
   ],
   "bb5e40e65380": [
-   "hair_braid_cloaked"
+   "hair_braid_cloaked",
+   "priestess_robes_plated"
   ]
  },
  "play_tambourine": {
@@ -19887,7 +19887,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -19944,7 +19943,8 @@
    "wrap_plated"
   ],
   "f651f34257c8": [
-   "hair_braid_cloaked"
+   "hair_braid_cloaked",
+   "priestess_robes_plated"
   ]
  },
  "pray": {
@@ -23922,7 +23922,6 @@
    "greaves_steel",
    "greaves_thieves",
    "hair_braid",
-   "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
@@ -24150,10 +24149,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ea21ae12d7ba": []
+  "ea21ae12d7ba": [
+   "hair_braid_cloaked"
+  ]
  },
  "vault": {
-  "91eb88113a05": [],
+  "91eb88113a05": [
+   "hair_braid_cloaked"
+  ],
   "b5d1f95a1dd8": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24307,7 +24310,6 @@
    "greaves_steel",
    "greaves_thieves",
    "hair_braid",
-   "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
@@ -24787,7 +24789,6 @@
    "greaves_steel",
    "greaves_thieves",
    "hair_braid",
-   "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
@@ -25126,7 +25127,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f0aaa5871baf": []
+  "f0aaa5871baf": [
+   "hair_braid_cloaked"
+  ]
  },
  "walk_bow": {
   "d85ebad5fbbe": [
@@ -25308,7 +25311,6 @@
    "greaves_steel",
    "greaves_thieves",
    "hair_braid",
-   "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
@@ -25532,10 +25534,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e61815c64dc6": []
+  "e61815c64dc6": [
+   "hair_braid_cloaked"
+  ]
  },
  "walk_staff": {
-  "6474815df1d7": [],
+  "6474815df1d7": [
+   "hair_braid_cloaked"
+  ],
   "eb540caaaabf": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25689,7 +25695,6 @@
    "greaves_steel",
    "greaves_thieves",
    "hair_braid",
-   "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
@@ -26033,7 +26038,6 @@
    "greaves_steel",
    "greaves_thieves",
    "hair_braid",
-   "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
@@ -26264,10 +26268,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cc97d6d9a937": []
+  "cc97d6d9a937": [
+   "hair_braid_cloaked"
+  ]
  },
  "warcry_bow": {
-  "37e1f3f5a870": [],
+  "37e1f3f5a870": [
+   "hair_braid_cloaked"
+  ],
   "e03bfbaabf09": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26447,7 +26455,6 @@
    "greaves_steel",
    "greaves_thieves",
    "hair_braid",
-   "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
@@ -26756,7 +26763,6 @@
    "greaves_steel",
    "greaves_thieves",
    "hair_braid",
-   "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
@@ -27025,6 +27031,8 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f8e80bbf79ef": []
+  "f8e80bbf79ef": [
+   "hair_braid_cloaked"
+  ]
  }
 }
