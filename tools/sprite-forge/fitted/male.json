@@ -156,7 +156,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -282,7 +281,6 @@
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
-   "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
@@ -334,7 +332,6 @@
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
-   "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
@@ -400,7 +397,10 @@
   ],
   "cb53813e096b": [
    "day_gown",
-   "day_gown_plated"
+   "day_gown_plated",
+   "greaves_adamantium",
+   "sheath_crossbow_steel",
+   "slung_shield_round_dwarven"
   ]
  },
  "attack_staff": {
@@ -539,7 +539,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -709,13 +708,15 @@
   ],
   "8475f7f25435": [
    "day_gown",
-   "day_gown_plated"
+   "day_gown_plated",
+   "greaves_adamantium"
   ]
  },
  "attack_sword": {
   "e61effc2884e": [
    "day_gown",
-   "day_gown_plated"
+   "day_gown_plated",
+   "greaves_adamantium"
   ],
   "fbd776ce262a": [
    "anticlere_surcoat",
@@ -862,7 +863,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -1273,7 +1273,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -1510,13 +1509,15 @@
   ],
   "a5001c3ffbd0": [
    "day_gown",
-   "day_gown_plated"
+   "day_gown_plated",
+   "greaves_adamantium"
   ]
  },
  "bow": {
   "4b0e95192224": [
    "day_gown",
-   "day_gown_plated"
+   "day_gown_plated",
+   "greaves_adamantium"
   ],
   "5ed550f99b77": [
    "anticlere_surcoat",
@@ -1680,7 +1681,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -1905,7 +1905,8 @@
  "braceready": {
   "45b69af8335c": [
    "day_gown",
-   "day_gown_plated"
+   "day_gown_plated",
+   "greaves_adamantium"
   ],
   "f58e4a2583ed": [
    "anticlere_surcoat",
@@ -2042,7 +2043,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -2233,7 +2233,8 @@
  "bracerun": {
   "57a236e1cfc3": [
    "day_gown",
-   "day_gown_plated"
+   "day_gown_plated",
+   "greaves_adamantium"
   ],
   "cdc212493a0a": [
    "anticlere_surcoat",
@@ -2370,7 +2371,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -2683,7 +2683,8 @@
  "braceshot": {
   "09ac727a4bf1": [
    "day_gown",
-   "day_gown_plated"
+   "day_gown_plated",
+   "greaves_adamantium"
   ],
   "ef9403cf45c8": [
    "anticlere_surcoat",
@@ -2820,7 +2821,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -3144,7 +3144,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -3333,13 +3332,15 @@
   ],
   "885aa121e547": [
    "day_gown",
-   "day_gown_plated"
+   "day_gown_plated",
+   "greaves_adamantium"
   ]
  },
  "breathe": {
   "4ca54fa9870f": [
    "day_gown",
-   "day_gown_plated"
+   "day_gown_plated",
+   "greaves_adamantium"
   ],
   "b3e62325d2dc": [
    "anticlere_surcoat",
@@ -3507,7 +3508,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -3911,7 +3911,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -4071,7 +4070,8 @@
   ],
   "8489418765b8": [
    "day_gown",
-   "day_gown_plated"
+   "day_gown_plated",
+   "greaves_adamantium"
   ]
  },
  "carry": {
@@ -4118,7 +4118,8 @@
  "cast": {
   "29446f8315d4": [
    "day_gown",
-   "day_gown_plated"
+   "day_gown_plated",
+   "greaves_adamantium"
   ],
   "3a14bdcde2af": [
    "anticlere_surcoat",
@@ -4255,7 +4256,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -4771,7 +4771,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -5014,7 +5013,8 @@
   ],
   "c12ecafe74cc": [
    "day_gown",
-   "day_gown_plated"
+   "day_gown_plated",
+   "greaves_adamantium"
   ]
  },
  "climb": {
@@ -5153,7 +5153,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -5459,7 +5458,8 @@
   ],
   "d11249bc916c": [
    "day_gown",
-   "day_gown_plated"
+   "day_gown_plated",
+   "greaves_adamantium"
   ]
  },
  "crouch": {
@@ -5642,7 +5642,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
@@ -6026,13 +6025,15 @@
   ],
   "5088905a12a6": [
    "day_gown",
-   "day_gown_plated"
+   "day_gown_plated",
+   "greaves_adamantium"
   ]
  },
  "crouch_walk": {
   "904ebb38b668": [
    "day_gown",
-   "day_gown_plated"
+   "day_gown_plated",
+   "greaves_adamantium"
   ],
   "dc5e78406fe3": [
    "anticlere_surcoat",
@@ -6210,7 +6211,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",

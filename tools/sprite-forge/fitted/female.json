@@ -1,6 +1,7 @@
 {
  "attack_axe": {
   "721ec7148ab1": [
+   "face_hooded_khajiit",
    "hair_braid",
    "strapless_dress_plated"
   ],
@@ -106,7 +107,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -501,7 +501,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -677,7 +676,6 @@
    "staff",
    "staff_adamantium",
    "staff_daedric",
-   "staff_dwarven",
    "staff_ebony",
    "staff_elven",
    "staff_iron",
@@ -720,14 +718,18 @@
    "wrap_plated"
   ],
   "94050953c0b3": [
+   "face_hooded_khajiit",
    "hair_braid",
+   "staff_dwarven",
    "strapless_dress_plated"
   ]
  },
  "attack_sword": {
   "bd396df9966b": [
+   "face_hooded_khajiit",
    "hair_braid",
-   "strapless_dress_plated"
+   "strapless_dress_plated",
+   "sword_mithril"
   ],
   "eeef87aae44e": [
    "anticlere_surcoat",
@@ -830,7 +832,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -1069,7 +1070,6 @@
    "sword_ebony",
    "sword_elven",
    "sword_iron",
-   "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
@@ -1152,8 +1152,11 @@
  },
  "block": {
   "4bc4bf9eb9a9": [
+   "face_hooded_khajiit",
    "hair_braid",
-   "strapless_dress_plated"
+   "shield_round_daedric",
+   "strapless_dress_plated",
+   "sword_mithril"
   ],
   "c65eb128e9c3": [
    "anticlere_surcoat",
@@ -1256,7 +1259,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -1460,7 +1462,6 @@
    "shield_kite_silver",
    "shield_kite_steel",
    "shield_round_adamantium",
-   "shield_round_daedric",
    "shield_round_dwarven",
    "shield_round_ebony",
    "shield_round_elven",
@@ -1507,7 +1508,6 @@
    "sword_ebony",
    "sword_elven",
    "sword_iron",
-   "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
@@ -1544,6 +1544,7 @@
  },
  "bow": {
   "7ee6c56825c3": [
+   "face_hooded_khajiit",
    "hair_braid",
    "strapless_dress_plated"
   ],
@@ -1665,7 +1666,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -1939,6 +1939,7 @@
  },
  "braceready": {
   "a5323fbaadd4": [
+   "face_hooded_khajiit",
    "hair_braid",
    "strapless_dress_plated"
   ],
@@ -2033,7 +2034,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -2273,7 +2273,9 @@
  },
  "bracerun": {
   "d86bc5c5894d": [
+   "face_hooded_khajiit",
    "hair_braid",
+   "sheath_crossbow_elven_buckler",
    "strapless_dress_plated"
   ],
   "ee813d5095cc": [
@@ -2367,7 +2369,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -2571,7 +2572,6 @@
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
-   "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
    "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
@@ -2729,6 +2729,7 @@
  },
  "braceshot": {
   "34ea586bcbed": [
+   "face_hooded_khajiit",
    "hair_braid",
    "strapless_dress_plated"
   ],
@@ -2823,7 +2824,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -3063,6 +3063,7 @@
  },
  "bracewalk": {
   "595256e52960": [
+   "face_hooded_khajiit",
    "hair_braid",
    "strapless_dress_plated"
   ],
@@ -3157,7 +3158,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -3508,7 +3508,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -3810,12 +3809,14 @@
    "wrap_plated"
   ],
   "f659c465e880": [
+   "face_hooded_khajiit",
    "hair_braid",
    "strapless_dress_plated"
   ]
  },
  "breathe_bow": {
   "d6666a1ae54d": [
+   "face_hooded_khajiit",
    "hair_braid",
    "strapless_dress_plated"
   ],
@@ -3936,7 +3937,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -4283,7 +4283,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -4640,6 +4639,7 @@
    "wrap_plated"
   ],
   "d374dc3b2496": [
+   "face_hooded_khajiit",
    "hair_braid",
    "strapless_dress_plated"
   ]
@@ -4693,6 +4693,7 @@
  },
  "chop": {
   "22c3e1a03739": [
+   "face_hooded_khajiit",
    "hair_braid",
    "strapless_dress_plated"
   ],
@@ -4808,7 +4809,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -5112,6 +5112,7 @@
  },
  "climb": {
   "7853f773f540": [
+   "face_hooded_khajiit",
    "hair_braid",
    "strapless_dress_plated"
   ],
@@ -5206,7 +5207,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -5687,7 +5687,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -6130,6 +6129,7 @@
    "wrap_plated"
   ],
   "9c9cd1cb3fa1": [
+   "face_hooded_khajiit",
    "hair_braid",
    "strapless_dress_plated"
   ]
@@ -6257,7 +6257,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -6700,6 +6699,7 @@
    "wrap_plated"
   ],
   "fcdcfc6301cf": [
+   "face_hooded_khajiit",
    "hair_braid",
    "strapless_dress_plated"
   ]
@@ -6751,6 +6751,7 @@
  },
  "death": {
   "ae38a231f726": [
+   "face_hooded_khajiit",
    "hair_braid",
    "strapless_dress_plated"
   ],
@@ -6892,7 +6893,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -7546,7 +7546,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -8015,6 +8014,7 @@
    "wrap_plated"
   ],
   "b5cf31265077": [
+   "face_hooded_khajiit",
    "hair_braid",
    "strapless_dress_plated"
   ]
@@ -8166,7 +8166,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -8453,6 +8452,7 @@
    "wrap_plated"
   ],
   "48698fee878d": [
+   "face_hooded_khajiit",
    "hair_braid",
    "strapless_dress_plated"
   ]
@@ -8549,7 +8549,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -8759,6 +8758,7 @@
    "wrap_plated"
   ],
   "73fe240fde53": [
+   "face_hooded_khajiit",
    "hair_braid",
    "strapless_dress_plated"
   ]
