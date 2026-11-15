@@ -1,0 +1,191 @@
+[
+  {
+    "name": "DG-made-dungeon-unread",
+    "file": "game-server/src/levels.js",
+    "old": "  const location = bayLocationOf(files.maps, Number(match[1])) ?? madeDungeonOf(files, Number(match[1]));",
+    "new": "  const location = bayLocationOf(files.maps, Number(match[1])) ?? null;",
+    "tests": ["test/server/gameserver_madedungeons.test.js", "test/tooling/playtour_made.test.js"]
+  },
+  {
+    "name": "DG-curated-whole-unbuilt",
+    "file": "game-server/src/levels.js",
+    "old": "  else if (!instance && keyOf(built) !== want && keyOf(built).replace(CURATED_TAG, '') === want) built",
+    "new": "  else if (false) built",
+    "tests": ["test/server/gameserver_madedungeons.test.js"]
+  },
+  {
+    "name": "DG-curated-whole-always",
+    "file": "game-server/src/levels.js",
+    "old": "  else if (!instance && keyOf(built) !== want && keyOf(built).replace(CURATED_TAG, '') === want) built",
+    "new": "  else if (!instance && keyOf(built).replace(CURATED_TAG, '') === want) built",
+    "tests": ["test/server/gameserver_madedungeons.test.js"]
+  },
+  {
+    "name": "DG-spawn-over-a-location",
+    "file": "game-server/src/madeDungeons.js",
+    "old": "  if (index.has(`${px},${py}`) || !spawnsDungeon(WORLD_SALT, px, py)) return null;",
+    "new": "  if (!spawnsDungeon(WORLD_SALT, px, py)) return null;",
+    "tests": ["test/server/gameserver_madedungeons.test.js"]
+  },
+  {
+    "name": "DG-spawn-with-no-roll",
+    "file": "game-server/src/madeDungeons.js",
+    "old": "  if (index.has(`${px},${py}`) || !spawnsDungeon(WORLD_SALT, px, py)) return null;",
+    "new": "  if (index.has(`${px},${py}`)) return null;",
+    "tests": ["test/server/gameserver_madedungeons.test.js"]
+  },
+  {
+    "name": "DG-spawn-never-elite",
+    "file": "game-server/src/madeDungeons.js",
+    "old": "elite: isEliteSpawn(WORLD_SALT, px, py) });",
+    "new": "elite: false });",
+    "tests": ["test/server/gameserver_madedungeons.test.js", "test/tooling/playtour_made.test.js"]
+  },
+  {
+    "name": "DG-spawn-undressed",
+    "file": "game-server/src/madeDungeons.js",
+    "old": "{ salt: WORLD_SALT, px, py, where, elite:",
+    "new": "{ salt: WORLD_SALT, px, py, elite:",
+    "tests": ["test/server/gameserver_madedungeons.test.js"]
+  },
+  {
+    "name": "DG-no-curated-blocks",
+    "file": "game-server/src/madeDungeons.js",
+    "old": "  installCuratedBlocks();\n",
+    "new": "",
+    "tests": ["test/server/gameserver_madedungeons.test.js"]
+  },
+  {
+    "name": "DG-no-castle-blocks",
+    "file": "game-server/src/madeDungeons.js",
+    "old": "  registerCastleBlocks(registerPortBlockOf);\n",
+    "new": "",
+    "tests": ["test/server/gameserver_madedungeons.test.js", "test/tooling/playtour_made.test.js"]
+  },
+  {
+    "name": "DG-castle-region-the-bay's",
+    "file": "game-server/src/madeDungeons.js",
+    "old": "  const regionIndex = regionOfTheatre(THEATRE_KEYS.indexOf(cap.province));",
+    "new": "  const regionIndex = 17;",
+    "tests": ["test/server/gameserver_madedungeons.test.js"]
+  },
+  {
+    "name": "DG-castle-shrinks",
+    "file": "game-server/src/madeDungeons.js",
+    "old": "    capital: Object.freeze({ key: cap.key, k, s: capitalCentre(cap) }),\n",
+    "new": "",
+    "tests": ["test/server/gameserver_madedungeons.test.js"]
+  },
+  {
+    "name": "DG-castle-a-plain-dungeon",
+    "file": "game-server/src/madeDungeons.js",
+    "old": "dungeonType: CASTLE_DUNGEON_TYPE },",
+    "new": "dungeonType: 0 },",
+    "tests": ["test/server/gameserver_madedungeons.test.js"]
+  },
+  {
+    "name": "DG-ids-past-the-pixels",
+    "file": "src/net/madeDungeonIds.js",
+    "old": " && id % LANE < BAY_PIXEL_IDS;",
+    "new": ";",
+    "tests": ["test/server/gameserver_madedungeons.test.js"]
+  },
+  {
+    "name": "DG-ids-pixel-swapped",
+    "file": "src/net/madeDungeonIds.js",
+    "old": "  return [low % 1000, Math.floor(low / 1000)];",
+    "new": "  return [Math.floor(low / 1000), low % 1000];",
+    "tests": ["test/server/gameserver_madedungeons.test.js"]
+  },
+  {
+    "name": "DG-ids-every-slice-a-castle",
+    "file": "src/net/madeDungeonIds.js",
+    "old": "  return k >= 0 && k < CASTLE_CAPITALS ? k : null;",
+    "new": "  return k >= 0 ? k : null;",
+    "tests": ["test/server/gameserver_madedungeons.test.js"]
+  },
+  {
+    "name": "DG-ids-castles-unmade",
+    "file": "src/net/madeDungeonIds.js",
+    "old": "export const madeDungeonId = (id) => isSpawnBayId(id) || capitalOfCastleId(id) != null;",
+    "new": "export const madeDungeonId = (id) => isSpawnBayId(id);",
+    "tests": ["test/server/gameserver_madedungeons.test.js"]
+  },
+  {
+    "name": "DG-relay-spawns-keep-a-seat",
+    "file": "server/src/gsDungeons.js",
+    "old": "  if (madeDungeonId(id)) return true;\n",
+    "new": "",
+    "tests": ["test/server/gameserver_madedungeons.test.js", "test/server/gameserver_mixedroom.test.js"]
+  },
+  {
+    "name": "DG-relay-curated-any-dungeon",
+    "file": "server/src/gsDungeons.js",
+    "old": "(!!match[3] && madeDungeonId(Number(match[1])))",
+    "new": "!!match[3]",
+    "tests": ["test/server/gameserver_madedungeons.test.js"]
+  },
+  {
+    "name": "DG-relay-curated-unserved",
+    "file": "server/src/gsDungeons.js",
+    "old": "(!!match[3] && madeDungeonId(Number(match[1])))",
+    "new": "false",
+    "tests": ["test/server/gameserver_madedungeons.test.js", "test/server/gameserver_mixedroom.test.js"]
+  },
+  {
+    "name": "DG-relay-castle-by-the-draw",
+    "file": "server/src/gsDungeons.js",
+    "old": "  if (madeDungeonWhole(Number(match[1]))) return !match[2] && !match[3];\n",
+    "new": "",
+    "tests": ["test/server/gameserver_madedungeons.test.js"]
+  },
+  {
+    "name": "DG-elite-unstood",
+    "file": "game-server/src/foes.js",
+    "old": "    standElite(list, location, this.level.collider);\n",
+    "new": "",
+    "tests": ["test/tooling/playtour_made.test.js"]
+  },
+  {
+    "name": "DG-elite-two-a-marker",
+    "file": "game-server/src/eliteStand.js",
+    "old": "copies: ELITE_FOE_MULTIPLIER,",
+    "new": "copies: 2,",
+    "tests": ["test/server/gameserver_madedungeons.test.js"]
+  },
+  {
+    "name": "DG-elite-every-dungeon",
+    "file": "game-server/src/eliteStand.js",
+    "old": "  if (location?.elite !== true || !list.length) return list;",
+    "new": "  if (!list.length) return list;",
+    "tests": ["test/server/gameserver_madedungeons.test.js"]
+  },
+  {
+    "name": "DG-rays-floor-short",
+    "file": "src/characters/dungeonEnemies.js",
+    "old": "    const d = collider.raycast([at[0], at[1] + 1, at[2]], [0, -1, 0], 3);",
+    "new": "    const d = collider.raycast([at[0], at[1] + 1, at[2]], [0, -1, 0], 2);",
+    "tests": ["test/ui/enhanced/dropsaudit.test.js"]
+  },
+  {
+    "name": "DG-rays-clearance-at-the-feet",
+    "file": "src/characters/dungeonEnemies.js",
+    "old": "collider.raycast([from[0], from[1] + 0.9, from[2]], dir, dist)",
+    "new": "collider.raycast([from[0], from[1] + 0.1, from[2]], dir, dist)",
+    "tests": ["test/ui/enhanced/dropsaudit.test.js"]
+  },
+  {
+    "name": "DG-page-rays-its-own",
+    "file": "src/scenes/dungeonContext.js",
+    "old": "      ...eliteCopyRays(collider),\n",
+    "new": "      clearance: (from, dir, dist) => collider.raycast([from[0], from[1] + 0.9, from[2]], dir, dist),\n",
+    "tests": ["test/ui/enhanced/dropsaudit.test.js"]
+  },
+  {
+    "name": "DG-castle-court-kept",
+    "file": "src/world/capitalCastles.js",
+    "old": "register(c.name, (blocksFile) => castleBlockOf(blocksFile?.getBlockByName(c.from), c), c.index);",
+    "new": "register(c.name, (blocksFile) => blocksFile?.getBlockByName(c.from), c.index);",
+    "tests": ["test/server/gameserver_madedungeons.test.js"]
+  }
+]

@@ -1,5 +1,5 @@
 // The dungeons the port makes on map ids of its own that the game server builds as their pages build them
-// (game-server/src/madeDungeons.js): a spawned dungeon on a Bay pixel. The relay's test of such an id is arithmetic
+// (game-server/src/madeDungeons.js): a spawned dungeon on a Bay pixel and a capital's castle. The relay's test of such an id is arithmetic
 // on the id alone (src/net/madeDungeonIds.js), held equal here to the world's own lanes; the server's location is
 // the page's clone of the template the world's roll picks; an Elite dungeon stands three foes at each record, as its
 // page stands them; and every room the relay leaves to the server is one the server builds.
@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { isSpawnBayId, spawnBayPixel, madeDungeonId, SPAWN_BAY_LANE, CASTLE_CAPITALS, capitalOfCastleId, madeDungeonWhole } from '../../src/net/madeDungeonIds.js';
 import { CAPITALS, capitalPlaceId, capitalCentrePixel, capitalSpan, ownBlockOf, synthesizeCapitalLocation } from '../../src/world/tamrielCapitals.js';
-import { CAPITAL_CASTLE_HALLS, capitalCastleDungeon } from '../../src/world/capitalCastles.js';
+import { CAPITAL_CASTLE_HALLS, CASTLE_BLOCKS, capitalCastleDungeon, castleBlockOf } from '../../src/world/capitalCastles.js';
 import { PROVINCE_CASTLE_MAP_IDS } from '../../src/net/instanceRoom.js';
 import { regionOfTheatre } from '../../src/formats/mapsTables.js';
 import { THEATRE_KEYS } from '../../src/world/worldWide/worldGrid.js';
@@ -33,6 +33,9 @@ const REACH = Object.freeze({ bay: { GAME_SERVER_FOES: 'wss://gs.example.test' }
 let files = null;
 const game = () => (files ??= loadGameFiles(ARENA2));
 const keyOf = (loc, deps = { online: true }) => roomKeyFor({ mode: 'dungeon', mapId: loc.mapTableData.mapId, size: dungeonRoomSize(dungeonLocationFor(loc, deps)) });
+/** A block's objects by their place and, a flat, its faction: what a castle's port copy keeps and re-seats. */
+const courtOf = (blk) => (blk?.rdbBlock?.objectRootList ?? []).flatMap((g) => g.rdbObjects ?? [])
+  .map((o) => [o.position, o.resources?.flatResource?.factionOrMobileId ?? null]);
 /** The layout's records of a built level, as the server's foes and the page's build collect them. */
 const recordsOf = (level) => collectDungeonEnemies(
   level.dungeon.blocks.map((b) => ({ markers: b.layout.markers, waterLevel: b.layout.waterLevel, originX: b.originX, originZ: b.originZ })),
@@ -88,6 +91,12 @@ test('made dungeons: the server\'s castle is the page\'s clone in all its room r
     const level = dungeonLevel(game(), `dungeon:m${capitalPlaceId(k, 0)}`);
     assert.ok(level, `the server builds ${cap.key}'s castle`);
     assert.equal(level.dungeon.blocks[0].name, capitalCastleDungeon(k, 0).blocks[0].blockName, 'from its halls\' port copies');
+    // each hall the page's port copy: its court re-seated and its quest markers gone, as the page's door holds it
+    for (const b of level.dungeon.blocks.filter((x) => CASTLE_BLOCKS.some((c) => c.name === x.name))) {
+      const copy = CASTLE_BLOCKS.find((c) => c.name === b.name);
+      assert.deepEqual(courtOf(b.dfBlock), courtOf(castleBlockOf(game().blocks.getBlockByName(copy.from), copy)), `${cap.key}'s ${b.name}`);
+      assert.notDeepEqual(courtOf(b.dfBlock), courtOf(game().blocks.getBlockByName(copy.from)), `${b.name} is no Bay palace block`);
+    }
     assert.ok(recordsOf(level).filter((r) => r.reaction === 'hostile').length > 0, 'with foes that fight');
     for (const [reach, env] of Object.entries(REACH)) {
       for (const key of [`dungeon:m${capitalPlaceId(k, 0)}`, `dungeon:m${capitalPlaceId(k, 0)}.i0123456789abcdef.01234567`]) {

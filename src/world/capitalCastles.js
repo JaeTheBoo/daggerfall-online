@@ -131,13 +131,6 @@ export function castleSeated(o) {
     ...(look ? { textureArchive: look[0], textureRecord: look[1], textureBitfield: (look[0] << 7) | look[1] } : {}) } } };
 }
 /**
- * A BAY PALACE BLOCK'S PORT COPY (`dfBlock`, BLOCKS.BSA's, read): the same block under its port name and index, every
- * object it keeps (castleKeeps) - and every object an action chain names kept whatever it is, so no chain breaks.
- * AUDIT FB1030 D1: and a flat that STARTS a chain - S0000160's foyer guard (183.3, his faction bytes his action's) asks
- * the terms and opens the two foyer doors; dropped, Alinor's, Falinesti's and Helstrom's courts stood behind them.
- * @param {any} dfBlock @param {{ name: string, index: number }} copy
- */
-/**
  * Every castle's halls on the world-data door, each a Bay palace block's port copy made when first read: the page's
  * boot puts them there (world/capitalModels.js installCapitals), and the game server, which builds the castles'
  * rooms (game-server/src/madeDungeons.js). @param {(name: string, make: (blocksFile: any) => any, index: number) => any} register
@@ -145,6 +138,13 @@ export function castleSeated(o) {
 export function registerCastleBlocks(register) {
   for (const c of CASTLE_BLOCKS) register(c.name, (blocksFile) => castleBlockOf(blocksFile?.getBlockByName(c.from), c), c.index);
 }
+/**
+ * A BAY PALACE BLOCK'S PORT COPY (`dfBlock`, BLOCKS.BSA's, read): the same block under its port name and index, every
+ * object it keeps (castleKeeps) - and every object an action chain names kept whatever it is, so no chain breaks.
+ * AUDIT FB1030 D1: and a flat that STARTS a chain - S0000160's foyer guard (183.3, his faction bytes his action's) asks
+ * the terms and opens the two foyer doors; dropped, Alinor's, Falinesti's and Helstrom's courts stood behind them.
+ * @param {any} dfBlock @param {{ name: string, index: number }} copy
+ */
 const chainHead = (o) => o.type === RDB_RESOURCE_TYPES.Flat && o.resources?.flatResource?.action > 0 && o.resources.flatResource.nextObjectOffset > 0;
 export function castleBlockOf(dfBlock, copy) {
   const rdb = dfBlock?.rdbBlock;
