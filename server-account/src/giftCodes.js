@@ -18,8 +18,7 @@ export const GIFT_TRIES_WINDOW_S = 600;
 /** Codes one page of the panel's list holds. */
 export const GIFTS_PAGE = 50;
 
-export const GIFT_ROUTES = Object.freeze(['/v1/staff/gifts', '/v1/staff/gift/make', '/v1/staff/gift/void']);
-export const GIFT_STATUS = Object.freeze({ 'gifts-off': 404, 'no-gift': 404, 'gift-code': 404, 'gift-used': 409, 'gift-guest': 403 });
+export { GIFT_ROUTES, GIFT_STATUS } from './siteRoutes.js';
 
 /** Whether gift codes are made and redeemed: the `GIFT_CODES` switch. @param {any} env */
 export const giftsOn = (env) => env?.GIFT_CODES === 'on';

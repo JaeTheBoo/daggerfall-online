@@ -55,8 +55,9 @@ import { staffCensus, CENSUS_ROUTES } from './staffCensus.js';   // STAFF-PANEL4
 import { staffEconomy, ECON_ROUTES } from './staffEconomy.js';   // STAFF-PANEL3-ECON: market and trades, node activity, economy
 import { staffFollow, FOLLOW_ROUTES } from './staffFollow.js';   // STAFF-PANEL5-FOLLOW: a follow token, minted and written down
 import { staffMessage, MESSAGE_ROUTES } from './staffMessage.js';
-import { staffAppeals, APPEAL_ROUTES, APPEAL_STATUS } from './appeals.js';
-import { staffGifts, GIFT_ROUTES, GIFT_STATUS } from './giftCodes.js';
+import { staffAppeals } from './appeals.js';
+import { staffGifts } from './giftCodes.js';
+import { APPEAL_ROUTES, APPEAL_STATUS, GIFT_ROUTES, GIFT_STATUS } from './siteRoutes.js';
 import { staffEvents, EVENT_ROUTES, EVENT_STATUS } from './staffEvents.js';   // STAFF-EVENT: staff events (Admins)
 import { staffNet, NET_ROUTES } from './staffNet.js';   // STAFF-PANEL5-FEEDS: Network bursts
 import { staffMonsters, MONSTER_ROUTES } from './staffMonsters.js';   // STAFF-PANEL5-FEEDS: Monster watch
@@ -149,8 +150,8 @@ export const STAFF_STATUS = Object.freeze({
   'no-suggestion': 404, 'suggestion-decided': 409, 'order-keys-full': 409, 'order-key-bad': 400,
   ...EVENT_STATUS,   // STAFF-EVENT (staffEvents.js): an event the law refuses, a full book, one ended, a relay that did not answer
   ...FREEZE_STATUS,   // STAFF-PANEL5-FREEZE (staffFreeze.js): a freeze's and the staff chat's own words
-  ...APPEAL_STATUS,   // an appeal already answered, and one its own sanction's maker may not uphold (appeals.js)
-  ...GIFT_STATUS,   // gift codes off, one that is none, one spent (giftCodes.js)
+  ...APPEAL_STATUS,   // an appeal already answered, and one its own sanction's maker may not uphold
+  ...GIFT_STATUS,   // gift codes off, one that is none, one spent
 });
 
 const enc = new TextEncoder();

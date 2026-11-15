@@ -20,7 +20,8 @@ import { requestErase, cancelErase, eraseStep, eraseOn } from './accountErase.js
 import { discordLinkOf, discordLinkStart, discordLoginStart, discordCallback, discordUnlink, discordLinkOn, discordSignInOn } from './discordSite.js';
 import { discordNewsStep, discordEventsStep, sweepDiscordEvents, discordEventsOn } from './discordClock.js';
 import { siteHalls, publicCharacter, publicCharsOf, setPublicChar, shareCardSvg, HALLS_KEPT_S, CHAR_KEPT_S } from './siteHalls.js';
-import { redeemGift, giftsOn, GIFT_STATUS } from './giftCodes.js';
+import { redeemGift, giftsOn } from './giftCodes.js';
+import { GIFT_STATUS } from './siteRoutes.js';
 import { pushDoor, pushAppealsStep, pushOn } from './webPush.js';
 
 /** What a refusal word answers as; a word not here is a 400. */

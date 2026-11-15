@@ -22,9 +22,7 @@ export const APPEAL_WINDOW_S = 12 * 3600;
 export const APPEALS_PAGE = 25;
 export const APPEALS_TOLD_A_FIRING = 3;
 
-export const APPEAL_ROUTES = Object.freeze(['/v1/staff/appeals', '/v1/staff/appeal/answer']);
-/** The panel's refusal words these doors add, and their status. */
-export const APPEAL_STATUS = Object.freeze({ 'no-appeal': 404, 'appeal-own': 409 });
+export { APPEAL_ROUTES, APPEAL_STATUS } from './siteRoutes.js';
 
 /** Whether appeals are taken: the `APPEALS` switch. @param {any} env */
 export const appealsOn = (env) => env?.APPEALS === 'on';

@@ -27,8 +27,13 @@ export const SITE_SESSION_ROUTES = new Set([
   ...SITE_BANNED_ROUTES, DISCORD_LINK_PATH, DISCORD_LINK_START_PATH, DISCORD_UNLINK_PATH, PUBLIC_CHARS_PATH, GIFT_PATH, PUSH_PATH,
 ]);
 
-/** The staff panel's doors the site's features add. */
-export const SITE_STAFF_PATHS = Object.freeze(['/v1/staff/appeals', '/v1/staff/appeal/answer', '/v1/staff/gifts', '/v1/staff/gift/make', '/v1/staff/gift/void']);
+// The panel's doors the site's features add, and the status of each refusal word they say. They are kept here, in a
+// file that imports none of the service, because the panel's own tables are built from them as the service loads.
+export const APPEAL_ROUTES = Object.freeze(['/v1/staff/appeals', '/v1/staff/appeal/answer']);
+export const APPEAL_STATUS = Object.freeze({ 'no-appeal': 404, 'appeal-own': 409 });
+export const GIFT_ROUTES = Object.freeze(['/v1/staff/gifts', '/v1/staff/gift/make', '/v1/staff/gift/void']);
+export const GIFT_STATUS = Object.freeze({ 'gifts-off': 404, 'no-gift': 404, 'gift-code': 404, 'gift-used': 409, 'gift-guest': 403 });
+export const SITE_STAFF_PATHS = Object.freeze([...APPEAL_ROUTES, ...GIFT_ROUTES]);
 
 /** The doors whose bodies carry a passkey's answer, and the most bytes one may be. */
 export const SITE_BIG_ROUTES = new Set([PASSKEY_LOGIN_FINISH_PATH, PASSKEY_ADD_FINISH_PATH]);
