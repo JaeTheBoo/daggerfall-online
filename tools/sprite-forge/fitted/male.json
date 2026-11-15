@@ -13589,7 +13589,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -13597,7 +13596,6 @@
    "eodoric",
    "eodoric_drape",
    "eodoric_plated",
-   "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
    "face",
@@ -13890,7 +13888,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ce2e2d8384a1": []
+  "ce2e2d8384a1": [
+   "day_gown_drape",
+   "evening_gown"
+  ]
  },
  "idle_staff": {
   "06312ab90066": [
@@ -13963,7 +13964,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -13971,7 +13971,6 @@
    "eodoric",
    "eodoric_drape",
    "eodoric_plated",
-   "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
    "face",
@@ -14198,7 +14197,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8579bc792d24": []
+  "8579bc792d24": [
+   "day_gown_drape",
+   "evening_gown"
+  ]
  },
  "juggle": {
   "277f1971f6cc": [
@@ -19735,7 +19737,6 @@
    "dagger_steel",
    "dagger_steel_l",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -19743,7 +19744,6 @@
    "eodoric",
    "eodoric_drape",
    "eodoric_plated",
-   "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
    "face",
@@ -20238,7 +20238,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "4bc9bdd78e84": []
+  "4bc9bdd78e84": [
+   "day_gown_drape",
+   "evening_gown"
+  ]
  },
  "serve": {
   "e19ebd52c8f1": []
