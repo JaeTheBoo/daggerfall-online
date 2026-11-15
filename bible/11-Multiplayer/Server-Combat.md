@@ -1597,13 +1597,13 @@ fatigue stay the page's.
 (`src/scenes/gsToldHost.js`): its health is the server's. Where the server rolls the blow, the page sends no
 number: the player's own shaft and spell go up as `shot` and `cast` with `on`, a party mate's blow from the mate's
 own seat, a companion's swing, shaft and spell as `ally`, a held foe's blow on a held foe as `swing` with `at`, its
-spell as `fcast` and a charge as `charge`. A round of a lasting effect on the copy sends nothing, as the server
-runs the rounds of each it landed. In a dungeon the same holds for the page's loose stands (`gsDungeonLed.js`
+spell as `fcast` and a charge as `charge`. An effect the server landed lies on no copy here, so its rounds are the
+server's alone. In a dungeon the same holds for the page's loose stands (`gsDungeonLed.js`
 `kept`).
 
 **What is still told.** The page still tells the damage of a fall, a quest's kill, a power's own blow of the
-player's (a follow-up, an arc, thorns, a set's: `toldPower`), and any blow or spell by a foe the server does not
-hold (Which foes).
+player's (a follow-up, an arc, thorns, a set's: `toldPower`), and any blow, spell or round by a foe the server
+does not hold (Which foes).
 
 **Why a number is told.** The page names why it tells a number (`wy`, `src/net/gsWire.js` `GS_TOLD_WHY`, from the
 damage door's own word by `gsToldWhy`): a spell's later round, a party mate's relayed blow, another foe's or a
@@ -2524,8 +2524,6 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   Lightning, Dragonfire, thorns, a set's) is told, and refused under `refuse`. So is a blow or a spell by a foe the
   server does not hold on one it holds: an ally that is also an elite or a champion, a dungeon's own ally, a
   revenant that took its name as it stood, a foe of a side a spawner set, a foe with boss traits that is no elite.
-- **A round the server did not land.** A lasting effect on a held foe's copy that the server did not land, such as
-  an unheld foe's, sends no round, under either mode.
 - **A knelt revenant.** A kneel lists its species as a companion for the rest of the seat's stay, sworn or not.
 - **A companion's stand-in** is its species at the seat's level: a sworn revenant's rank, star and gear are not on it.
 

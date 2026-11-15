@@ -1,9 +1,9 @@
 // What the page does with damage it resolved on a foe the game server holds (gsLedHost.js told). The page's copy of
 // a held foe takes none of it: its health and its death are the server's records. Where the server rolls the blow
 // itself, the page sends nothing, or sends what the server rolls it from, and never a number: the player's own
-// shaft or spell (`shot` and `cast` with `on`), a party mate's blow (the mate's own seat sends it), a later round of
-// any effect (the server runs the rounds of every effect it landed), a companion's swing or shaft (`ally`,
-// game-server/src/allyBlows.js) and a rider's charge (`charge`). Any other number goes up as told, with why (`wy`)
+// shaft or spell (`shot` and `cast` with `on`), a party mate's blow (the mate's own seat sends it), a companion's
+// swing or shaft (`ally`, game-server/src/allyBlows.js) and a rider's charge (`charge`). An effect the server landed
+// lies on no copy here, so its rounds are the server's alone. Any other number goes up as told, with why (`wy`)
 // and the proof the server checks it by: a fall (`fl`) or a quest's kill of its own foe (`qk`). A power's own blow
 // (a follow-up, an arc, thorns) is the player's, though no swing, shaft or cast the server rolls: it is told as such.
 import { gsToldWhyPart, GS_TOLD_WHY } from '../net/gsWire.js';
@@ -52,14 +52,13 @@ export function createGsTold({ send, inRoom, asked = () => false }) {
      * @param {any} f @param {string} kind @param {number} dmg @param {any} [striker] @param {any} [how] @param {'fall'|'quest'|'charge'|'power'|null} [cause]
      */
     tell(f, kind, dmg, striker = null, how = null, cause = null) {
-      // a mate's blow is sent by the mate's own seat; this one only came here through the relay. A round is of a
-      // lasting effect on this page's copy: the server runs the rounds of each it landed, and holds none of the rest
-      if (how?.peer || how?.round) return null;
+      // a mate's blow is sent by the mate's own seat; this one only came here through the relay
+      if (how?.peer) return null;
       if (cause === 'charge') return send({ t: 'charge', i: f._gs }) ? 'charge' : null;
       const why = cause === 'power' ? { wy: GS_TOLD_WHY.indexOf('other') } : gsToldWhyPart(kind, how, striker);
       // the player's own shaft and spell are the server's to roll from its `shot` and its `cast`
       if (why.wy == null) return null;
-      if (ownCompanion(striker) && (kind === 'melee' || kind === 'arrow')) {
+      if (ownCompanion(striker) && (kind === 'melee' || kind === 'arrow') && !how?.round) {
         // a blow asked of the server as it came due has gone up already: this is only the page's own roll of it
         if (asked(striker, f)) return null;
         const n = companionNumber(striker);

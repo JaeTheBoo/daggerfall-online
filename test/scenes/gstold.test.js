@@ -15,22 +15,23 @@ const rig = (asked = () => false) => {
 const foe = () => ({ _gs: 4, ai: { feet: [110, -2, 210], yaw: 1 } });
 const wy = (name) => GS_TOLD_WHY.indexOf(name);
 
-test('told: the player’s own shaft and spell, a mate’s blow and any round send nothing; another foe’s and the world’s go up with why', () => {
+test('told: the player’s own shaft and spell and a mate’s blow send nothing; another foe’s, the world’s and a round of an effect on the copy go up with why', () => {
   const { sent, told } = rig();
   const f = foe();
   assert.equal(told.tell(f, 'arrow', 6, null, { fromPlayer: true }), null);
   assert.equal(told.tell(f, 'spell', 6, null, { fromPlayer: true }), null);
   assert.equal(told.tell(f, 'melee', 6, null, { fromPlayer: true, peer: true }), null, 'the mate’s own seat sends it');
-  assert.equal(told.tell(f, 'spell', 2, null, { fromPlayer: true, round: true }), null, 'the server runs the rounds of what it landed');
-  assert.equal(told.tell(f, 'spell', 2, null, { fromPlayer: false, round: true }), null, 'a foe’s effect’s round too');
   assert.equal(sent.length, 0);
   const striker = { entity: {}, ai: { feet: [0, 0, 0] } };
   assert.equal(told.tell(f, 'melee', 5, striker, { fromPlayer: false }), 'hit');
   assert.equal(told.tell(f, 'melee', 3, null, { fromPlayer: false }), 'hit');
+  // an effect the server landed lies on no copy here: a round that comes is of one it did not, an unheld foe's
+  assert.equal(told.tell(f, 'spell', 2, null, { fromPlayer: false, round: true }), 'hit');
   assert.equal(told.tell(f, 'melee', 7, null, { fromPlayer: true }), 'hit');
   assert.deepEqual(sent, [
     { t: 'hit', i: 4, xs: 1, kind: 'spell', dmg: 5, wy: wy('foe') },
     { t: 'hit', i: 4, xs: 1, kind: 'spell', dmg: 3, wy: wy('world') },
+    { t: 'hit', i: 4, xs: 1, kind: 'spell', dmg: 2, wy: wy('round') },
     { t: 'hit', i: 4, xs: 1, kind: 'spell', dmg: 7, wy: wy('other') },
   ]);
   for (const f of sent) assert.ok(readGsHit(f), 'each reads on the server');
@@ -55,8 +56,9 @@ test('told: a companion of mine that swings or shoots sends an ally ask, never a
   assert.ok(readGsAllyBlow(sent.at(-1)).sh);
   swungAt = f;
   assert.equal(told.tell(f, 'melee', 9, hand, { fromPlayer: true }), null, 'asked at its swing: the page’s roll goes nowhere');
-  assert.equal(told.tell(f, 'melee', 4, hand, { fromPlayer: true, round: true }), null, 'a round of its effect is the server’s');
   assert.equal(sent.length, before + 1);
+  assert.equal(told.tell(f, 'melee', 4, hand, { fromPlayer: true, round: true }), 'hit', 'a round of an effect on the copy is no swing of its');
+  assert.equal(sent.at(-1).wy, wy('round'));
 });
 
 test('told: a rider’s charge into a held foe sends the charge, never its number', () => {
