@@ -13540,7 +13540,6 @@
    "bow_short_silver",
    "bow_short_steel",
    "bracers",
-   "brassiere",
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
@@ -13756,7 +13755,6 @@
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
-   "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
@@ -13890,7 +13888,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ce2e2d8384a1": []
+  "ce2e2d8384a1": [
+   "brassiere",
+   "priest_robes_plated"
+  ]
  },
  "idle_staff": {
   "06312ab90066": [
@@ -13920,7 +13921,6 @@
    "boots_steel",
    "boots_thieves",
    "bracers",
-   "brassiere",
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
@@ -14130,7 +14130,6 @@
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
-   "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
@@ -14198,7 +14197,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8579bc792d24": []
+  "8579bc792d24": [
+   "brassiere",
+   "priest_robes_plated"
+  ]
  },
  "juggle": {
   "277f1971f6cc": [
@@ -14280,7 +14282,6 @@
    "boots_steel",
    "boots_thieves",
    "bracers",
-   "brassiere",
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
@@ -14540,7 +14541,6 @@
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
-   "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
@@ -14802,7 +14802,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d5223caf139a": []
+  "d5223caf139a": [
+   "brassiere",
+   "priest_robes_plated"
+  ]
  },
  "kneel": {
   "1ca64fe531f0": [
@@ -14916,7 +14919,6 @@
    "boots_steel",
    "boots_thieves",
    "bracers",
-   "brassiere",
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
@@ -15126,7 +15128,6 @@
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
-   "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
@@ -15330,7 +15331,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "69c8e4d03a68": []
+  "69c8e4d03a68": [
+   "brassiere",
+   "priest_robes_plated"
+  ]
  },
  "march": {
   "304b3cc1907f": [
@@ -15360,7 +15364,6 @@
    "boots_steel",
    "boots_thieves",
    "bracers",
-   "brassiere",
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
@@ -15590,7 +15593,6 @@
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
-   "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
@@ -15716,10 +15718,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a6cc1b050d80": []
+  "a6cc1b050d80": [
+   "brassiere",
+   "priest_robes_plated"
+  ]
  },
  "parry": {
-  "2de141161334": [],
+  "2de141161334": [
+   "brassiere",
+   "priest_robes_plated"
+  ],
   "ced8e4b3d297": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15758,7 +15766,6 @@
    "boots_steel",
    "boots_thieves",
    "bracers",
-   "brassiere",
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
@@ -16000,7 +16007,6 @@
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
-   "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
@@ -16131,7 +16137,10 @@
   ]
  },
  "parry_bow": {
-  "b3c4e9347098": [],
+  "b3c4e9347098": [
+   "brassiere",
+   "priest_robes_plated"
+  ],
   "e4f9708fad49": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16179,7 +16188,6 @@
    "bow_short_silver",
    "bow_short_steel",
    "bracers",
-   "brassiere",
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
@@ -16395,7 +16403,6 @@
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
-   "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
@@ -16455,7 +16462,10 @@
   ]
  },
  "pistolready": {
-  "1d545656b352": [],
+  "1d545656b352": [
+   "brassiere",
+   "priest_robes_plated"
+  ],
   "d7c339c87dec": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16483,7 +16493,6 @@
    "boots_steel",
    "boots_thieves",
    "bracers",
-   "brassiere",
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
@@ -16695,7 +16704,6 @@
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
-   "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
@@ -16830,7 +16838,10 @@
   ]
  },
  "pistolreload": {
-  "6d0472c32d03": [],
+  "6d0472c32d03": [
+   "brassiere",
+   "priest_robes_plated"
+  ],
   "a15e4f0a9d69": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16858,7 +16869,6 @@
    "boots_steel",
    "boots_thieves",
    "bracers",
-   "brassiere",
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
@@ -17070,7 +17080,6 @@
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
-   "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
@@ -19672,7 +19681,6 @@
    "boots_steel",
    "boots_thieves",
    "bracers",
-   "brassiere",
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
@@ -19932,7 +19940,6 @@
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
-   "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
@@ -20238,13 +20245,19 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "4bc9bdd78e84": []
+  "4bc9bdd78e84": [
+   "brassiere",
+   "priest_robes_plated"
+  ]
  },
  "serve": {
   "e19ebd52c8f1": []
  },
  "shimmy": {
-  "7b84cc294ea3": [],
+  "7b84cc294ea3": [
+   "brassiere",
+   "priest_robes_plated"
+  ],
   "fe96252c9358": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20272,7 +20285,6 @@
    "boots_steel",
    "boots_thieves",
    "bracers",
-   "brassiere",
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
@@ -20482,7 +20494,6 @@
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
-   "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
@@ -20694,7 +20705,10 @@
   "35d72cf3ec45": []
  },
  "slash": {
-  "0cbd10c22e0a": [],
+  "0cbd10c22e0a": [
+   "brassiere",
+   "priest_robes_plated"
+  ],
   "4486ad844a02": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20722,7 +20736,6 @@
    "boots_steel",
    "boots_thieves",
    "bracers",
-   "brassiere",
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
@@ -20952,7 +20965,6 @@
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
-   "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
@@ -21160,7 +21172,6 @@
    "boots_steel",
    "boots_thieves",
    "bracers",
-   "brassiere",
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
@@ -21402,7 +21413,6 @@
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
-   "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
@@ -21654,7 +21664,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c318dd7d1e8c": []
+  "c318dd7d1e8c": [
+   "brassiere",
+   "priest_robes_plated"
+  ]
  },
  "sweep": {
   "475507c2b3ca": [
@@ -21698,7 +21711,10 @@
   "f6c1057c71b3": []
  },
  "swing2h": {
-  "89df409f8c6f": [],
+  "89df409f8c6f": [
+   "brassiere",
+   "priest_robes_plated"
+  ],
   "b5b68534b7ec": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21737,7 +21753,6 @@
    "boots_steel",
    "boots_thieves",
    "bracers",
-   "brassiere",
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
@@ -21979,7 +21994,6 @@
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
-   "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
