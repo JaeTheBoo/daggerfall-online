@@ -403,8 +403,8 @@
   {
     "name": "DIRECTOR-rounds-near-own-player-only",
     "file": "src/scenes/dungeon/directorPart.js",
-    "old": "        if (!players.some((p) => Math.hypot",
-    "new": "        if (![feet].some((p) => Math.hypot",
+    "old": "        if (!players.some((feetAt) => Math.hypot",
+    "new": "        if (![feet].some((feetAt) => Math.hypot",
     "tests": [
       "test/systems/dungeon/director.test.js"
     ]
