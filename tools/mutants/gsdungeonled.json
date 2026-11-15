@@ -290,8 +290,8 @@
  {
   "name": "GSDLED-a-closed-socket-leaves-the-dungeon-served",
   "file": "src/scenes/gsLedHost.js",
-  "old": "      setLedHost(null);\n      setDungeonServed(false);\n",
-  "new": "      setLedHost(null);\n",
+  "old": "      setServedFoeCasts(null);\n      setDungeonServed(false);\n",
+  "new": "      setServedFoeCasts(null);\n",
   "tests": [
    "test/scenes/gsdungeonled.test.js"
   ]
