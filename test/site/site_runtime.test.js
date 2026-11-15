@@ -6,7 +6,7 @@ import { siteDocument, siteStorageFake } from '../siteDom.mjs';
 import { SITE_PAGES, sitePage } from '../../src/site/siteMap.js';
 import { transformSitePage, siteLocaleTable, readSiteLocale } from '../../scripts/siteHtml.mjs';
 import { SITE_WORDS } from '../../src/site/words/siteWords.js';
-import { SITE_LOCALES, SITE_LOCALE_DIR, SITE_KEY_PREFIX, siteLocaleName } from '../../src/site/siteLocales.js';
+import { SITE_LOCALES, SITE_LOCALE_DIR, SITE_KEY_PREFIXES, siteLocaleName } from '../../src/site/siteLocales.js';
 import { wantedLocale, gameLanguage, keepLocale, loadSiteLocale, applySiteWords, SITE_LANG_KEY, GAME_PREFS_KEY } from '../../src/site/siteText.js';
 import { setLocale, BASE_LOCALE, clearLocaleTables, t } from '../../src/systems/textManager.js';
 import { LOCALE_CATALOG } from '../../src/systems/localeCatalog.js';
@@ -63,9 +63,9 @@ test('SITE-RUN the languages offered are the ones drafted whole, each under its 
 });
 
 test('SITE-RUN a language\'s site words are cut from its table by their key, and laid over a built page', async () => {
-  const csv = 'Key,Value\nsite.home.play,"Jouer"\nsite.shell.navGame,"Le jeu"\naccount.agree.terms,"Conditions"\n';
-  assert.deepEqual(siteLocaleTable(csv), { 'site.home.play': 'Jouer', 'site.shell.navGame': 'Le jeu' });
-  assert.equal(SITE_KEY_PREFIX, 'site.');
+  const csv = 'Key,Value\nsite.home.play,"Jouer"\nsite.shell.navGame,"Le jeu"\naccount.agree.terms,"Conditions"\naccount.refusal.badLogin,"Non"\n';
+  assert.deepEqual(siteLocaleTable(csv), { 'site.home.play': 'Jouer', 'site.shell.navGame': 'Le jeu', 'account.refusal.badLogin': 'Non' });
+  assert.deepEqual(SITE_KEY_PREFIXES, ['site.', 'account.refusal.']);
   assert.deepEqual(readSiteLocale('fr', () => { throw new Error('no file'); }), {});
   const asked = [];
   const fetch = async (url) => {

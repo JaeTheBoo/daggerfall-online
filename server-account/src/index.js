@@ -389,8 +389,11 @@ import {
   PATREON_PAGES, PATREON_TICKET_S, PATREON_HOOK_MAX_BYTES, PATREON_CALLBACK_PATH,
 } from './patreon.js';   // PATREON-LINK: a patron's own Patreon, linked
 import { SHOP_OPEN_ROUTES, SHOP_WEBHOOK_PATH, SHOP_HOOK_MAX_BYTES, shopDoor, shopCardOf, closeStale } from './shop.js';   // SHOP: the shop's doors, and its card on the account read
-import { SITE_OPEN_ROUTES } from './siteRoutes.js';
-import { siteOpenDoor } from './site.js';
+import { SITE_OPEN_ROUTES, SITE_SESSION_ROUTES, SITE_BIG_ROUTES, SITE_BODY_MAX } from './siteRoutes.js';
+import { siteOpenDoor, siteSessionDoor } from './site.js';
+import { spendProof } from './proofDoor.js';
+import { breachRefusal } from './breachCheck.js';
+import { usePeppers } from './passwordPepper.js';
 import { aurumCardOf, buyWare, AURUM_STATUS, aurumOpenFor } from './aurum.js';   // AURUM: the balance, the day's deals and a ware bought
 import { claimCache, AURUM_CACHE_STATUS } from './aurumCache.js';   // AURUM-CACHES: a cache claimed
 import { devGrantItem, DEV_GRANT_PATH, DEV_GRANT_STATUS } from './devToybox.js';   // the toybox's grant, a developer's
@@ -821,6 +824,7 @@ const service = {
     const origin = env.ALLOWED_ORIGIN || '*';
     const url = new URL(request.url);
     const path = url.pathname;
+    usePeppers(env);   // the secrets a password's hash is sealed under, where the service holds any
 
     if (request.method === 'OPTIONS') {
       return new Response(null, {
@@ -1001,8 +1005,11 @@ const service = {
       // The website's doors that take no session (site.js). A read's answer may be kept by a browser for as long as
       // the service itself keeps it.
       if (SITE_OPEN_ROUTES.has(path)) {
-        const said = await siteOpenDoor(ctx, env, path, { method: request.method, address: request.headers.get('cf-connecting-ip') || 'unknown' });
-        if ('error' in said) return no(said.error, said.status, origin);
+        const sent = request.method === 'POST' ? await readBody(request, SITE_BIG_ROUTES.has(path) ? SITE_BODY_MAX : MAX_BODY_BYTES) : {};
+        if (!sent) return no('body', 400, origin);
+        const said = await siteOpenDoor(ctx, env, path, { method: request.method, address: request.headers.get('cf-connecting-ip') || 'unknown', body: sent });
+        if (said.error) return json(said.said ?? { error: said.error }, said.status, origin);
+        if (!said.maxAge) return json(said.body, 200, origin);
         return new Response(JSON.stringify(said.body), {
           status: 200,
           headers: { 'content-type': 'application/json; charset=utf-8', 'access-control-allow-origin': origin, 'cache-control': `public, max-age=${said.maxAge}` },
@@ -1089,6 +1096,9 @@ const service = {
           // Privacy Policy - so the service asks the same, before it writes.
           const refused = legalRefusal(body);
           if (refused) return no(refused.error, 400, origin);
+          // A new account pays its proof of work where the service asks one (proofDoor.js)
+          const unproven = await spendProof(ctx, env, ip, body.proof);
+          if (unproven) return no(unproven, 428, origin);
           const made = await createGuest(ctx, { deviceLabel: body.label ?? null, legal: { terms: body.terms, privacy: body.privacy } });
           return json(made, 200, origin);
         }
@@ -1102,6 +1112,8 @@ const service = {
           return r.error ? no(r.error, r.error === 'rate' ? 429 : 401, origin) : json(r, 200, origin);
         }
         // /v1/auth/recover
+        const breached = await breachRefusal(env, path, body, { subtle, fetch: (url, init) => globalThis.fetch(url, init) });
+        if (breached) return no(breached, 400, origin);
         const r = await recover(ctx, { handle: body.handle, code: body.code, password: body.password, set: body.set === true });   // RECOVERY-SET: a set for a build that asks
         if (r.error === 'banned') return json(r, 403, origin);   // AUDIT SAFE SERVICE-7: the code unspent, no session
         return r.error ? no(r.error, r.error === 'rate' ? 429 : r.error === 'codes-moved' ? 409 : 401, origin) : json(r, 200, origin);   // AUDIT RECOVERY-SET A4
@@ -1115,7 +1127,7 @@ const service = {
       // PRIVATE-REPORT: and a report's words, to theirs (reportLaw.js REPORT_BODY_BYTES). LOST-SPOILS: and a floor's leftovers,
       // to theirs (lostLaw.js LOST_BODY_MAX - the largest spoils send past 4 KiB)
       const body = request.method === 'POST'
-        ? await readBody(request, path === '/v1/realm/lineage' ? LINEAGE_BODY_MAX : path === '/v1/realm/trade' ? REALM_TRADE_BODY_MAX : path === '/v1/homes/decor/batch' ? DECOR_BATCH_BYTES : path === '/v1/safety/report' ? REPORT_BODY_MAX : path === '/v1/report/send' ? REPORT_BODY_BYTES : path === '/v1/guilds/logo' ? GUILD_LOGO_BODY_MAX : path === '/v1/post/lost' ? LOST_BODY_MAX : MAX_BODY_BYTES) : {};   // SAFE3: a report's stamped lines; DECOR-BATCH: a home's Confirm; LOST-SPOILS
+        ? await readBody(request, SITE_BIG_ROUTES.has(path) ? SITE_BODY_MAX : path === '/v1/realm/lineage' ? LINEAGE_BODY_MAX : path === '/v1/realm/trade' ? REALM_TRADE_BODY_MAX : path === '/v1/homes/decor/batch' ? DECOR_BATCH_BYTES : path === '/v1/safety/report' ? REPORT_BODY_MAX : path === '/v1/report/send' ? REPORT_BODY_BYTES : path === '/v1/guilds/logo' ? GUILD_LOGO_BODY_MAX : path === '/v1/post/lost' ? LOST_BODY_MAX : MAX_BODY_BYTES) : {};   // SAFE3: a report's stamped lines; DECOR-BATCH: a home's Confirm; LOST-SPOILS
       if (body === undefined && path === '/v1/realm/lineage') return no('lineage-too-large', 413, origin);
       if (body === undefined && path === '/v1/homes/decor/batch') return no('too-large', 413, origin);   // DECOR-BATCH: past 128 KiB, before a session is read
       if (!body) return no('body', 400, origin);
@@ -1232,6 +1244,16 @@ const service = {
       // ACCT-RATE-MEM: counted in the isolate's memory - a D1 upsert here made every read a write (accounts.js).
       if (overAccountRate(who.player.id, nowS, ACCOUNT_MAX, ACCOUNT_WINDOW_S)) {
         return no('rate', 429, origin);
+      }
+
+      // A password known from a breach is refused before any route sets it (breachCheck.js)
+      const breached = await breachRefusal(env, path, body, { subtle, fetch: (url, init) => globalThis.fetch(url, init) });
+      if (breached) return no(breached, 400, origin);
+
+      // The website's doors behind a session (site.js)
+      if (SITE_SESSION_ROUTES.has(path)) {
+        const said = await siteSessionDoor(ctx, env, path, { method: request.method, who, body });
+        return said.error ? json(said.said ?? { error: said.error }, said.status, origin) : json(said.body, 200, origin);
       }
 
       // INT16 (bible/06-Systems/Integrity-Arc.md section 7): A PROGRESSION CLAIM IS ITS SEAT'S - Renown, a raid's cleanse, a

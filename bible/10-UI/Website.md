@@ -37,7 +37,8 @@ page's name to its words.
 **The language** (`src/site/siteText.js`). A page arrives in English. `wantedLocale` picks the language: `?lang=`,
 then the foot's picker (`SITE_LANG_KEY`), then the language chosen in the game (`GAME_PREFS_KEY`), then the browser's
 first language the site offers, then English. `SITE_LOCALES` are the languages drafted whole. The build writes each
-language's site strings as one small file (`site-locale/<code>.json`, `siteLocaleTable`); `loadSiteLocale` fetches it
+language's site strings as one small file (`site-locale/<code>.json`, `siteLocaleTable`, the keys under
+`SITE_KEY_PREFIXES`); `loadSiteLocale` fetches it
 and `applySiteWords` lays it over the page. A language that fails to load leaves English.
 
 **The shell** (`src/site/siteShell.js` `startSite`). Every page's entry calls it: it sets the language, folds the

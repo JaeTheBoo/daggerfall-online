@@ -40,6 +40,7 @@
 
 import { privateRunOn, privateRunMinter } from './privateServer.js';   // a private run reaches no account service (serviceBase)
 import { HANDLE_RE } from './handleShape.js';
+import { provenGuest } from './admitProof.js';   // a new account pays its proof of work where the service asks one
 import { GUILD_RENAME_SILVER } from './guild/guildShopLaw.js';
 import { noteHallArms } from './guild/guildArmsBook.js';   // GUILD-SHOP: a hall's arms, read with its pieces   // GUILD-SHOP: a new name's price, in silver
 import { GUILD_LOGO_MAX_BYTES, GUILD_LOGO_SIDE_MIN, GUILD_LOGO_SIDE_MAX, GUILD_LOGO_GAP_S, guildLogoUrl } from './guild/guildLogoLaw.js';   // GUILD-LOGO: a logo's bounds, said
@@ -1321,7 +1322,8 @@ const legalFields = (accepted) => (accepted ? { terms: accepted.terms, privacy: 
 /** A guest row and the session that owns it. `{ id, name, kind,
  *  sessionId, secret }`. TERMS1: the service opens no row for a player
  *  who has not ticked the documents, so `accepted` rides the request. */
-export const openGuest = (io, label = null, accepted = null) => call(io, '/v1/auth/guest', { label, ...legalFields(accepted) });
+export const openGuest = (io, label = null, accepted = null) =>
+  provenGuest((path, body) => call(io, path, body), { label, ...legalFields(accepted) });
 
 /** Fill in a handle and a password on the guest row THIS SESSION
  *  already owns - an upgrade in place, never a new account. Answers

@@ -20,7 +20,7 @@ import {
   siteHref,
 } from '../src/site/siteMap.js';
 import { SITE_WORDS, siteWord } from '../src/site/words/siteWords.js';
-import { SITE_LOCALES, SITE_LOCALE_DIR, SITE_KEY_PREFIX } from '../src/site/siteLocales.js';
+import { SITE_LOCALES, SITE_LOCALE_DIR, SITE_KEY_PREFIXES } from '../src/site/siteLocales.js';
 import { SITE_WORD_ATTRS } from '../src/site/siteText.js';
 import { worldChartSvg } from '../src/site/worldChart.js';
 
@@ -237,7 +237,7 @@ export function transformSitePage(html, page, { sha = '', tokens = ENHANCED_TOKE
 export function siteLocaleTable(csvText) {
   const table = {};
   for (const [key, value] of parseStringTableCsv(String(csvText ?? '').replace(/^﻿/, '')))
-    if (key.startsWith(SITE_KEY_PREFIX)) table[key] = value;
+    if (SITE_KEY_PREFIXES.some((prefix) => key.startsWith(prefix))) table[key] = value;
   return table;
 }
 

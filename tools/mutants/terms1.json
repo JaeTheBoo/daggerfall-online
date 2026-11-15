@@ -2,8 +2,8 @@
   {
     "name": "TERMS1-guest-route-unasked",
     "file": "server-account/src/index.js",
-    "old": "          if (refused) return no(refused.error, 400, origin);\n          const made = await createGuest(",
-    "new": "          const made = await createGuest(",
+    "old": "          if (refused) return no(refused.error, 400, origin);\n          // A new account pays its proof of work where the service asks one (proofDoor.js)",
+    "new": "          // A new account pays its proof of work where the service asks one (proofDoor.js)",
     "tests": [
       "test/ui/enhanced/terms1.test.js"
     ],

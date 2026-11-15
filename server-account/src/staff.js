@@ -41,7 +41,8 @@
 // log, because that is somebody holding a staff member's password, or their key: the two an owner must hear about. That
 // row is written off the answer's path (the Worker's waitUntil, `ctx.later`): awaited, a right password cost one more
 // write than a wrong one - a clock to guess a password by, from as many addresses as an attacker holds.
-import { verifyPassword, mintRecoveryCode, canonicalCode } from './password.js';
+import { mintRecoveryCode, canonicalCode } from './password.js';
+import { verifyPassword } from './passwordPepper.js';
 import { mintId, mintSecret, hashSecret, displayName, overRate, clearRate, overAccountRate } from './accounts.js';
 import { isDeveloper, canModerate, handleList, developerHandles, moderatorHandles, staffSuspended, TIER_LISTS, MOD_TIERS } from './titles.js';
 import { isBanned, pushLaw, staffCutOrder } from './sanctions.js';

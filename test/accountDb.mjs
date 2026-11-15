@@ -16,6 +16,8 @@ import { forgetChapters } from '../server-account/src/npcHalls.js';   // AUDIT C
 import { _resetTownEconForTests } from '../server-account/src/townEcon.js';   // TOWN-ECON TE2: nor the towns' shares
 import { _resetSiteFeedsForTests } from '../server-account/src/siteFeeds.js';   // nor any site feed kept
 import { _resetSiteClockForTests } from '../server-account/src/site.js';
+import { _resetSiteKeysForTests } from '../server-account/src/siteKeys.js';   // nor a key drawn from another stand's identity key
+import { _resetPeppersForTests } from '../server-account/src/passwordPepper.js';
 import { renownXpFor } from '../src/net/renown.js';
 import { mintReceipt, importReceiptKey } from '../src/net/gate/gateReceipt.js';
 import { ACCEPTED } from '../src/net/legalLaw.js';   // MERGE 2: TERMS1 - a request that makes an account carries the versions ticked
@@ -110,6 +112,8 @@ export async function standService(extra = {}) {
   _resetTownEconForTests();
   _resetSiteFeedsForTests();
   _resetSiteClockForTests();
+  _resetSiteKeysForTests();
+  _resetPeppersForTests();
   const kp = await subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
   const pkcs8 = Buffer.from(new Uint8Array(await subtle.exportKey('pkcs8', kp.privateKey))).toString('base64');
   const gk = await subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);

@@ -2,8 +2,11 @@
 // The languages the site offers and where each one's words are kept in a build.
 import { LOCALE_CATALOG } from '../systems/localeCatalog.js';
 
-/** Every site string's key starts with this, so a language's site words can be cut from its whole table. */
-export const SITE_KEY_PREFIX = 'site.';
+/**
+ * The keys the site reads start with one of these, so a language's site words can be cut from its whole table: the
+ * site's own, and the game's sentences for the account service's refusals, which the Account page says too.
+ */
+export const SITE_KEY_PREFIXES = Object.freeze(['site.', 'account.refusal.']);
 
 /** The folder of a build that holds one small file of site words a language (`site-locale/fr.json`). */
 export const SITE_LOCALE_DIR = 'site-locale';

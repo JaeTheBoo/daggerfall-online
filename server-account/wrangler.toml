@@ -379,6 +379,19 @@ AURUM_OPEN = "on"
 # SITE_ONLINE "on" adds the count of registered accounts at play to the status.
 SITE_FEEDS = "off"
 SITE_ONLINE = "off"
+# Account security on the website, each "on" or anything else for off.
+# ADMIT_PROOF: a new account pays a proof of work (src/proofDoor.js). Turn it on once every build in play sends one.
+# PASSWORD_BREACH: a password found in published breaches is refused when it is set (src/breachCheck.js).
+# DEVICE_SIGN_IN: a device is signed in by a code typed on the website (src/deviceSignIn.js).
+# PASSWORD_PEPPER_SEAL: the clock seals old password hashes under the PASSWORD_PEPPER secret, 40 rows a firing.
+ADMIT_PROOF = "off"
+PASSWORD_BREACH = "off"
+DEVICE_SIGN_IN = "off"
+PASSWORD_PEPPER_SEAL = "off"
+# Passkeys belong to one site, so they stay off until both are set (src/passkeys.js): the site's domain, and the
+# origins it is served from, comma-separated.
+# PASSKEY_RP_ID = "daggerfallonline.com"
+# PASSKEY_ORIGINS = "https://daggerfallonline.com,https://www.daggerfallonline.com"
 # CHAP4c (Chapters-Arc 6): THE CHAPTERS' TITLES - a seat's Master, officer and Former Master signed on the token - by
 # this switch, "on" or anything else for off. Shipped OFF: the relay must carry the five ids first (RELAY_VERSION
 # world183, which relay-deploy.yml deploys on the merge to main - AUDIT CHAP4 R2; CHAP6e's High Master and Season

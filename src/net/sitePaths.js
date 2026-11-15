@@ -1,0 +1,26 @@
+// @ts-check
+// The paths the website adds to the account service, in one leaf the service and the site both read.
+
+/** Public reads. */
+export const SITE_NEWS_PATH = '/v1/site/news';
+export const SITE_STATUS_PATH = '/v1/site/status';
+
+/** A challenge for the proof of work a new account pays. */
+export const PROOF_PATH = '/v1/auth/proof';
+
+/** Signing a device in from the website: the device starts and asks, the signed-in account looks and approves. */
+export const DEVICE_START_PATH = '/v1/auth/device/start';
+export const DEVICE_POLL_PATH = '/v1/auth/device/poll';
+export const DEVICE_LOOK_PATH = '/v1/auth/device/look';
+export const DEVICE_APPROVE_PATH = '/v1/auth/device/approve';
+
+/** Passkeys: signing in with one, and an account's own list. */
+export const PASSKEY_LOGIN_START_PATH = '/v1/auth/passkey/start';
+export const PASSKEY_LOGIN_FINISH_PATH = '/v1/auth/passkey/finish';
+export const PASSKEYS_PATH = '/v1/account/passkeys';
+export const PASSKEY_ADD_START_PATH = '/v1/account/passkeys/start';
+export const PASSKEY_ADD_FINISH_PATH = '/v1/account/passkeys/finish';
+export const PASSKEY_REMOVE_PATH = '/v1/account/passkeys/remove';
+
+/** Signing one other device out. */
+export const SESSION_CLOSE_PATH = '/v1/auth/sessions/close';

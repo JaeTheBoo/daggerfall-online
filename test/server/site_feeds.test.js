@@ -31,7 +31,7 @@ const row = (raw, bucket, dbMs = 5, relay = 1, online = 0) =>
   raw.prepare('INSERT INTO site_status (bucket, db_ms, relay, online) VALUES (?, ?, ?, ?)').run(bucket, dbMs, relay, online);
 
 test('SITE-FEEDS the paths are the service\'s routes and take no session', () => {
-  assert.deepEqual([...SITE_OPEN_ROUTES], [SITE_NEWS_PATH, SITE_STATUS_PATH]);
+  for (const path of [SITE_NEWS_PATH, SITE_STATUS_PATH]) assert.ok(SITE_OPEN_ROUTES.has(path), path);
   for (const path of SITE_PATHS) assert.ok(ROUTES.has(path), path);
   assert.equal(SITE_NEWS_PATH, '/v1/site/news');
   assert.equal(SITE_STATUS_PATH, '/v1/site/status');
@@ -39,7 +39,7 @@ test('SITE-FEEDS the paths are the service\'s routes and take no session', () =>
 
 test('SITE-FEEDS off, both answer 503 and the clock writes nothing', async () => {
   const stood = await standService();
-  for (const path of SITE_PATHS) {
+  for (const path of [SITE_NEWS_PATH, SITE_STATUS_PATH]) {
     const res = await get(stood, path);
     assert.equal(res.status, 503);
     assert.deepEqual(await res.json(), { error: 'site-closed' });

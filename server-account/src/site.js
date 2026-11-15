@@ -1,20 +1,93 @@
 // @ts-check
 // The website's doors on the account service, and its share of the clock, in one place: the Worker's entry and the
 // clock each wire this module once, and every site feature is a module of its own behind it.
-import { SITE_NEWS_PATH, SITE_STATUS_PATH } from './siteRoutes.js';
+import {
+  SITE_NEWS_PATH, SITE_STATUS_PATH, PROOF_PATH, DEVICE_START_PATH, DEVICE_POLL_PATH, DEVICE_LOOK_PATH, DEVICE_APPROVE_PATH,
+  PASSKEY_LOGIN_START_PATH, PASSKEY_LOGIN_FINISH_PATH, PASSKEYS_PATH, PASSKEY_ADD_START_PATH, PASSKEY_ADD_FINISH_PATH,
+  PASSKEY_REMOVE_PATH, SESSION_CLOSE_PATH,
+} from '../../src/net/sitePaths.js';
+import { overRate, overAccountRate } from './accounts.js';
 import { siteFeedDoor, siteStatusMinute, sweepSiteStatus } from './siteFeeds.js';
+import { mintChallenge, sweepProofs, proofOn } from './proofDoor.js';
+import { deviceStart, devicePoll, deviceLook, deviceApprove, sweepDeviceCodes, deviceOn } from './deviceSignIn.js';
+import { passkeysOf, passkeyAddStart, passkeyAddFinish, passkeyRemove, passkeyLoginStart, passkeyLoginFinish, sweepPasskeyChallenges, passkeySite } from './passkeys.js';
+import { sealUnsealedRows, currentPepperKid, usePeppers } from './passwordPepper.js';
+
+/** What a refusal word answers as; a word not here is a 400. */
+export const SITE_STATUS = Object.freeze({
+  rate: 429, 'bad-login': 401, 'bad-passkey': 401, banned: 403, 'passkeys-off': 404, 'device-off': 404, 'device-code': 404, 'device-gone': 410,
+  'not-found': 404, method: 405,
+  server: 500,
+});
+
+/** Asks one address may make a minute of the doors counted in memory. */
+export const SITE_ASKS_MAX = 40;
+/** Codes one account may try in ten minutes. */
+export const DEVICE_TRIES_MAX = 20;
+export const DEVICE_TRIES_WINDOW_S = 600;
+
+/** @typedef {{ body?: any, maxAge?: number, error?: string, status?: number, said?: any }} SiteAnswer */
+
+/** An answer of a module's, as the door's: a refusal with its status, or a body nobody keeps. @param {any} said @returns {SiteAnswer} */
+function answered(said) {
+  if (said && typeof said.error === 'string') {
+    return { error: said.error, status: SITE_STATUS[/** @type {keyof typeof SITE_STATUS} */ (said.error)] ?? 400, said };
+  }
+  return { body: said, maxAge: 0 };
+}
 
 /**
- * A DOOR THAT TAKES NO SESSION. Answers `{ body, maxAge }` for a read a browser may keep, or `{ error, status }`.
- * @param {{ db: any, nowS: number }} ctx @param {any} env @param {string} path @param {{ method: string, address: string }} req
+ * A DOOR THAT TAKES NO SESSION. Answers `{ body, maxAge }` (`maxAge` the seconds a browser may keep it, 0 for
+ * never), or `{ error, status, said }`. A door that writes is counted in the database, one bucket an address.
+ * @param {any} ctx @param {any} env @param {string} path @param {{ method: string, address: string, body?: any }} req
+ * @returns {Promise<SiteAnswer>}
  */
 export async function siteOpenDoor(ctx, env, path, req) {
   if (path === SITE_NEWS_PATH || path === SITE_STATUS_PATH) return siteFeedDoor(ctx, env, path, req);
-  return { error: 'not-found', status: 404 };
+  if (req.method !== 'POST') return answered({ error: 'method' });
+  const body = req.body ?? {};
+  if ((path === DEVICE_START_PATH || path === DEVICE_POLL_PATH) && !deviceOn(env)) return answered({ error: 'device-off' });
+  if (path === PROOF_PATH || path === DEVICE_POLL_PATH) {
+    if (overAccountRate(`site:${path}:${req.address}`, ctx.nowS, SITE_ASKS_MAX, 60)) return answered({ error: 'rate' });
+    return answered(path === PROOF_PATH ? await mintChallenge(ctx, env, req.address) : await devicePoll(ctx, body));
+  }
+  if (await overRate(ctx, `ip:${req.address}`, 60)) return answered({ error: 'rate' });
+  if (path === DEVICE_START_PATH) return answered(await deviceStart(ctx, body));
+  if (path === PASSKEY_LOGIN_START_PATH) return answered(await passkeyLoginStart(ctx, env));
+  if (path === PASSKEY_LOGIN_FINISH_PATH) return answered(await passkeyLoginFinish(ctx, env, body));
+  return answered({ error: 'not-found' });
+}
+
+/**
+ * A DOOR BEHIND A SESSION, asked once the service knows who is asking and has let them past its gates.
+ * @param {any} ctx @param {any} env @param {string} path @param {{ method: string, who: { player: any, session: any }, body: any }} req
+ * @returns {Promise<SiteAnswer>}
+ */
+export async function siteSessionDoor(ctx, env, path, req) {
+  if (req.method !== 'POST') return answered({ error: 'method' });
+  const { player, session } = req.who;
+  const body = req.body ?? {};
+  if (path === PASSKEYS_PATH) return answered(await passkeysOf(ctx, env, player));
+  if (path === PASSKEY_ADD_START_PATH) return answered(await passkeyAddStart(ctx, env, player, body));
+  if (path === PASSKEY_ADD_FINISH_PATH) return answered(await passkeyAddFinish(ctx, env, player, body));
+  if (path === PASSKEY_REMOVE_PATH) return answered(await passkeyRemove(ctx, player, body));
+  if (path === DEVICE_LOOK_PATH || path === DEVICE_APPROVE_PATH) {
+    if (!deviceOn(env)) return answered({ error: 'device-off' });
+    if (await overRate(ctx, `devc:${player.id}`, DEVICE_TRIES_MAX, DEVICE_TRIES_WINDOW_S)) return answered({ error: 'rate' });
+    return answered(path === DEVICE_LOOK_PATH ? await deviceLook(ctx, body) : await deviceApprove(ctx, player, body));
+  }
+  if (path === SESSION_CLOSE_PATH) {
+    if (typeof body.sessionId !== 'string') return answered({ error: 'body' });
+    const gone = await ctx.db.prepare('DELETE FROM sessions WHERE id = ? AND player_id = ?').bind(body.sessionId, player.id).run();
+    return answered({ revoked: gone?.meta?.changes ?? 0, self: body.sessionId === session?.id });
+  }
+  return answered({ error: 'not-found' });
 }
 
 /** The seconds between two runs of the site's sweeps. */
 export const SITE_SWEEP_EVERY_S = 3600;
+/** The fact the clock keeps of the pass that seals old password hashes: where it stopped, and under which secret. */
+export const SEAL_STATE = 'password-seal';
 let swept = 0;
 
 /** Tests stand fresh isolates. */
@@ -23,17 +96,47 @@ export function _resetSiteClockForTests() {
 }
 
 /**
+ * One step of the pass that lays the password secret over the hashes no sign-in has reached: a page of rows from
+ * where the last firing stopped. It runs only while `PASSWORD_PEPPER_SEAL` is on, and stops at the table's end
+ * until the secret changes. @param {any} ctx @param {any} env
+ */
+export async function sealStep(ctx, env) {
+  if (env?.PASSWORD_PEPPER_SEAL !== 'on') return 0;
+  usePeppers(env);
+  const kid = currentPepperKid();
+  if (!kid) return 0;
+  const row = await ctx.db.prepare('SELECT value FROM site_state WHERE name = ?').bind(SEAL_STATE).first();
+  let state = { kid, cursor: 0, done: false };
+  try {
+    const held = JSON.parse(row?.value ?? 'null');
+    if (held?.kid === kid && Number.isSafeInteger(held.cursor)) state = { kid, cursor: held.cursor, done: held.done === true };
+  } catch {
+    state = { kid, cursor: 0, done: false };
+  }
+  if (state.done) return 0;
+  const pass = await sealUnsealedRows(ctx.db, ctx.subtle ?? crypto.subtle, state.cursor);
+  await ctx.db
+    .prepare('INSERT INTO site_state (name, value, at) VALUES (?1, ?2, ?3) ON CONFLICT(name) DO UPDATE SET value = ?2, at = ?3')
+    .bind(SEAL_STATE, JSON.stringify({ kid, cursor: pass.cursor, done: pass.done }), ctx.nowS)
+    .run();
+  return pass.sealed;
+}
+
+/**
  * ONE FIRING OF THE SITE'S SCHEDULE: each part bounded, none stopping the next, and the sweeps once an hour.
- * Answers what moved. @param {{ db: any, nowS: number, budget: () => boolean }} ctx @param {any} env @param {number} page
+ * Answers what moved. @param {{ db: any, nowS: number, budget: () => boolean, subtle?: SubtleCrypto }} ctx @param {any} env @param {number} page
  */
 export async function siteTick(ctx, env, page) {
   let moved = 0;
-  const parts = [() => siteStatusMinute(ctx, env)];
+  const parts = [() => siteStatusMinute(ctx, env), () => sealStep(ctx, env)];
   if (ctx.nowS - swept >= SITE_SWEEP_EVERY_S) {
+    parts.push(() => sweepSiteStatus(ctx.db, ctx.nowS, page, env));
+    if (proofOn(env)) parts.push(() => sweepProofs(ctx.db, ctx.nowS, page));
+    if (passkeySite(env)) parts.push(() => sweepPasskeyChallenges(ctx.db, ctx.nowS, page));
+    if (deviceOn(env)) parts.push(() => sweepDeviceCodes(ctx.db, ctx.nowS, page));
     parts.push(async () => {
-      const gone = await sweepSiteStatus(ctx.db, ctx.nowS, page, env);
       swept = ctx.nowS;
-      return gone;
+      return 0;
     });
   }
   for (const part of parts) {

@@ -51,10 +51,11 @@ import { verifyReceipt } from '../../src/net/gate/gateReceipt.js';   // WB5b: th
 import { verifyDuelReceipt } from '../../src/net/duel/duelReceipt.js';   // INT8: a duel's result, the relay's
 import { TERMS_VERSION, PRIVACY_VERSION, LEGAL_VERSION_RE } from '../../src/net/legalLaw.js';   // TERMS1: the documents a new account agrees to - one home both ends
 import {
-  hashPassword, verifyPassword, needsRehash, passwordRefusal,
+  hashPassword, passwordRefusal,
   mintRecoveryCode, codeForHashing,
   mintRecoverySet, hashRecoverySet, joinRecoverySet, matchRecoveryCode, recoveryLeft,   // RECOVERY-SET: eight codes, each spent alone
 } from './password.js';
+import { sealPassword, verifyPassword, needsRehash } from './passwordPepper.js';   // a password's hash, sealed under the service's secret where one is set
 import { gateRegionOk } from '../../src/net/townSeatLaw.js';   // SEAT1b: a gate claim's region; WW7-3: its lane's (a province's gate its own province's)
 import { DB_ANY, DB_ROOT, DB_FIRST_PRIMARY } from './service.js';   // BOOKMARK-SPIRAL: a session started at any instance, and the binding behind it
 
@@ -931,7 +932,7 @@ export async function register({ db, subtle, rand, nowS }, playerId, { handle, p
 
   const codes = set ? mintRecoverySet(rand) : [mintRecoveryCode(rand)];
   const [pw, rc] = await Promise.all([
-    hashPassword(password, { subtle, rand }),
+    sealPassword(password, { subtle, rand }),
     set ? hashRecoverySet(codes, { subtle, rand }) : hashPassword(codeForHashing(codes[0]), { subtle, rand }),
   ]);
   let wrote;
@@ -993,7 +994,7 @@ export async function login({ db, subtle, rand, nowS }, { handle, password, devi
   // only where the row still holds the hash it verified, and the session only on the hash it holds.
   let held = player.password;
   if (needsRehash(held)) {
-    const fresh = await hashPassword(password, { subtle, rand });
+    const fresh = await sealPassword(password, { subtle, rand });
     const re = await db.prepare('UPDATE players SET password = ? WHERE id = ? AND password = ?').bind(fresh, player.id, held).run();
     if (re.meta.changes) held = fresh;
   }
@@ -1040,7 +1041,7 @@ export async function recover({ db, subtle, rand, nowS }, { handle, code, passwo
   const one = set ? null : mintRecoveryCode(rand);
   const fresh = set && !rest?.length ? mintRecoverySet(rand) : null;
   const [pw, rc] = await Promise.all([
-    hashPassword(password, { subtle, rand }),
+    sealPassword(password, { subtle, rand }),
     one ? hashPassword(codeForHashing(one), { subtle, rand }) : fresh ? hashRecoverySet(fresh, { subtle, rand }) : joinRecoverySet(rest),
   ]);
   // AUDIT 68 S01-register-recover-lost-update: the code is SPENT by the write that replaces it - two recoveries racing
@@ -1079,7 +1080,7 @@ export async function changePassword({ db, subtle, rand, nowS }, player, session
   if (await overRate({ db, nowS }, `login:${player.handle_lc}`)) return { error: 'rate' };
   if (!await verifyPassword(oldPassword, player.password, { subtle })) return { error: 'bad-login' };
   await clearRate({ db }, `login:${player.handle_lc}`);
-  const pw = await hashPassword(password, { subtle, rand });
+  const pw = await sealPassword(password, { subtle, rand });
   // RPT1026-SECNET (from a private security report): THE CHANGE LANDS ON WHAT IT PROVED - the password it checked the
   // old one against, still the row's, and the session asking, still standing. A recovery that landed while the
   // derivations ran moved the one and deleted the other, and this write by id alone put the thief's password over the
