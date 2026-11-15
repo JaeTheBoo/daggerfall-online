@@ -88,7 +88,7 @@ test("the judge's contract, raid and default are the page's own rules: a contrac
   assert.equal(at(0, { df: [-1, 99] }).ok, false);
 });
 
-test("a quest's `legal repute` played under law:server and claims on: a penalty charged at once, a gain once the take's steps are held and kept until then, each no more often than the script says it (mutants: the line not told; the gain given before its steps; the kept gain never paid; the count not kept)", { skip }, async (t) => {
+test("a quest's `legal repute` played under law:server and claims on: a penalty charged at once, a gain once the take's steps are held and kept until then, each no more often than the script says it (mutants: the line not told; the gain given before its steps; the kept gain never paid; the kept gain not cleared; the count not kept)", { skip }, async (t) => {
   t.after(free);
   const X = await courtHome('law:server');
   await took(X, SCRIPT);
@@ -103,6 +103,7 @@ test("a quest's `legal repute` played under law:server and claims on: a penalty 
   await X.home._seat(HALL, true);
   await settle();
   assert.equal(X.rep(), 0, 'the kept gain is given the moment the steps are held');
+  assert.equal(questTakeByScript(questBookHeld(X.home.held), SCRIPT)?.lk, undefined, 'given, it is kept no more');
   assert.equal((await line(X, SCRIPT, 10, 12))?.ok, true, 'the second line the script says');
   assert.equal(X.rep(), 10);
   assert.equal((await line(X, SCRIPT, 10, 13))?.why, 'legal', 'a third the script never says');
@@ -185,15 +186,19 @@ test("a bounty contract under law:server and claims on: the game server's kills 
 /** A sheet's eight stats, as a booted record holds them. */
 const STATS = Object.fromEntries(STAT_KEYS_ORDER.map((k) => [k, 50]));
 
-test("a loan's default under law:server: the boot that settles it charges the region's standing once; a boot that defaults nothing charges none; under law:page the home charges none (mutants: the default not charged; charged again at the next boot)", { skip }, async (t) => {
+test("a loan's default under law:server: the boot that settles it charges the region's standing once; a boot that defaults nothing charges none; under law:page the home charges none (mutants: the default not charged; charged again at the next boot; an old mark charged)", { skip }, async (t) => {
   t.after(free);
   const accounts = Array.from({ length: REGION + 1 }, (_, i) => blankAccount(i));
   accounts[REGION] = { ...accounts[REGION], loanTotal: 40_000, loanDueDate: 1 };
+  // a branch that defaulted long before: its mark stands, and is no new default
+  const OLD = REGION === 0 ? 1 : 0;
+  accounts[OLD] = { ...accounts[OLD], hasDefaulted: true };
   const X = await courtHome('law:server', sheetOf(40, 0));
   const owing = JSON.stringify({ ...X.kept(), goldPieces: 0, stats: STATS, bankAccounts: accounts });
   const booted = JSON.parse(/** @type {string} */ (await X.home._booted(X.a.character, owing)));
   assert.equal(booted.bankAccounts[REGION].hasDefaulted, true, JSON.stringify(booted.bankAccounts[REGION]));
   assert.equal(booted.legalRep[REGION], -REPUTATION_LOSS_PER_CRIME[CRIMES.LoanDefault]);
+  assert.equal(booted.legalRep[OLD] ?? 0, 0, 'a mark that did not rise is not charged');
   const again = JSON.parse(/** @type {string} */ (await X.home._booted(X.a.character, JSON.stringify(booted))));
   assert.equal(again.legalRep[REGION], -REPUTATION_LOSS_PER_CRIME[CRIMES.LoanDefault], 'a default is charged once');
   free();
