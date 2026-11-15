@@ -361,14 +361,15 @@
    "long_skirt",
    "long_skirt_drape",
    "peasant_blouse",
-   "recorder",
    "shirt_long_round",
    "shirt_short_round",
    "shoes",
    "tall_boots",
    "vest"
   ],
-  "ea37923ffff4": []
+  "ea37923ffff4": [
+   "recorder"
+  ]
  },
  "play_tambourine": {
   "e2f90de0b3db": [

@@ -2,6 +2,7 @@
  "attack_axe": {
   "721ec7148ab1": [
    "axe_silver",
+   "cuirass_silver",
    "formal_cloak_hooded_plated_skirted",
    "greaves_iron",
    "kimono_drape",
@@ -83,7 +84,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
@@ -474,7 +474,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
@@ -718,6 +717,7 @@
    "wrap_plated"
   ],
   "94050953c0b3": [
+   "cuirass_silver",
    "formal_cloak_hooded_plated_skirted",
    "greaves_iron",
    "kimono_drape",
@@ -726,6 +726,7 @@
  },
  "attack_sword": {
   "bd396df9966b": [
+   "cuirass_silver",
    "formal_cloak_hooded_plated_skirted",
    "greaves_iron",
    "kimono_drape",
@@ -797,7 +798,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
@@ -1151,6 +1151,7 @@
  },
  "block": {
   "4bc4bf9eb9a9": [
+   "cuirass_silver",
    "formal_cloak_hooded_plated_skirted",
    "greaves_iron",
    "kimono_drape",
@@ -1222,7 +1223,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
@@ -1544,6 +1544,7 @@
  "bow": {
   "7ee6c56825c3": [
    "crossbow_silver",
+   "cuirass_silver",
    "formal_cloak_hooded_plated_skirted",
    "greaves_iron",
    "kimono_drape",
@@ -1640,7 +1641,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
@@ -1938,6 +1938,7 @@
  },
  "braceready": {
   "a5323fbaadd4": [
+   "cuirass_silver",
    "formal_cloak_hooded_plated_skirted",
    "greaves_iron",
    "kimono_drape",
@@ -2008,7 +2009,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
@@ -2272,6 +2272,7 @@
  },
  "bracerun": {
   "d86bc5c5894d": [
+   "cuirass_silver",
    "formal_cloak_hooded_plated_skirted",
    "greaves_iron",
    "kimono_drape",
@@ -2344,7 +2345,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
@@ -2728,6 +2728,7 @@
  },
  "braceshot": {
   "34ea586bcbed": [
+   "cuirass_silver",
    "formal_cloak_hooded_plated_skirted",
    "greaves_iron",
    "kimono_drape",
@@ -2798,7 +2799,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
@@ -3062,6 +3062,7 @@
  },
  "bracewalk": {
   "595256e52960": [
+   "cuirass_silver",
    "formal_cloak_hooded_plated_skirted",
    "greaves_iron",
    "kimono_drape",
@@ -3132,7 +3133,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
@@ -3469,7 +3469,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
@@ -3805,6 +3804,7 @@
   ],
   "f659c465e880": [
    "axe_silver",
+   "cuirass_silver",
    "formal_cloak_hooded_plated_skirted",
    "greaves_iron",
    "kimono_drape",
@@ -3816,6 +3816,7 @@
  "breathe_bow": {
   "d6666a1ae54d": [
    "crossbow_silver",
+   "cuirass_silver",
    "formal_cloak_hooded_plated_skirted",
    "greaves_iron",
    "kimono_drape",
@@ -3910,7 +3911,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
@@ -4254,7 +4254,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
@@ -4633,6 +4632,7 @@
    "wrap_plated"
   ],
   "d374dc3b2496": [
+   "cuirass_silver",
    "formal_cloak_hooded_plated_skirted",
    "greaves_iron",
    "kimono_drape",
@@ -4691,6 +4691,7 @@
  "chop": {
   "22c3e1a03739": [
    "axe_silver",
+   "cuirass_silver",
    "formal_cloak_hooded_plated_skirted",
    "greaves_iron",
    "kimono_drape",
@@ -4772,7 +4773,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
@@ -5109,6 +5109,7 @@
  },
  "climb": {
   "7853f773f540": [
+   "cuirass_silver",
    "formal_cloak_hooded_plated_skirted",
    "greaves_iron",
    "kimono_drape",
@@ -5181,7 +5182,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
@@ -5636,7 +5636,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
@@ -6120,6 +6119,7 @@
   ],
   "9c9cd1cb3fa1": [
    "axe_silver",
+   "cuirass_silver",
    "formal_cloak_hooded_plated_skirted",
    "greaves_iron",
    "kimono_drape",
@@ -6206,7 +6206,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
@@ -6690,6 +6689,7 @@
   ],
   "fcdcfc6301cf": [
    "axe_silver",
+   "cuirass_silver",
    "formal_cloak_hooded_plated_skirted",
    "greaves_iron",
    "kimono_drape",
@@ -6749,6 +6749,7 @@
   "ae38a231f726": [
    "axe_silver",
    "crossbow_silver",
+   "cuirass_silver",
    "formal_cloak_hooded_plated_skirted",
    "greaves_iron",
    "kimono_drape",
@@ -6858,7 +6859,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
@@ -7502,7 +7502,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
@@ -8003,6 +8002,7 @@
   "b5cf31265077": [
    "axe_silver",
    "crossbow_silver",
+   "cuirass_silver",
    "formal_cloak_hooded_plated_skirted",
    "greaves_iron",
    "kimono_drape",
@@ -8123,7 +8123,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
@@ -8443,6 +8442,7 @@
    "wrap_plated"
   ],
   "48698fee878d": [
+   "cuirass_silver",
    "formal_cloak_hooded_plated_skirted",
    "greaves_iron",
    "kimono_drape",
@@ -8516,7 +8516,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
@@ -8751,6 +8750,7 @@
    "wrap_plated"
   ],
   "73fe240fde53": [
+   "cuirass_silver",
    "formal_cloak_hooded_plated_skirted",
    "greaves_iron",
    "kimono_drape",
@@ -8759,6 +8759,7 @@
  },
  "gunreload": {
   "7f7c811c7bc3": [
+   "cuirass_silver",
    "formal_cloak_hooded_plated_skirted",
    "greaves_iron",
    "kimono_drape",
@@ -8828,7 +8829,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
@@ -9065,6 +9065,7 @@
  },
  "gunrun": {
   "7cbaf511a6cb": [
+   "cuirass_silver",
    "formal_cloak_hooded_plated_skirted",
    "greaves_iron",
    "kimono_drape",
@@ -9136,7 +9137,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
@@ -9493,6 +9493,7 @@
  },
  "gunshot": {
   "07c57a8cc3cd": [
+   "cuirass_silver",
    "formal_cloak_hooded_plated_skirted",
    "greaves_iron",
    "kimono_drape",
@@ -9562,7 +9563,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
@@ -9799,6 +9799,7 @@
  },
  "gunwalk": {
   "590a085e4006": [
+   "cuirass_silver",
    "formal_cloak_hooded_plated_skirted",
    "greaves_iron",
    "kimono_drape",
@@ -9868,7 +9869,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
@@ -10105,6 +10105,7 @@
  },
  "hang": {
   "8c1599982389": [
+   "cuirass_silver",
    "formal_cloak_hooded_plated_skirted",
    "greaves_iron",
    "kimono_drape",
@@ -10177,7 +10178,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
@@ -10664,7 +10664,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
@@ -11035,6 +11034,7 @@
    "wrap_plated"
   ],
   "c7f0f8e07691": [
+   "cuirass_silver",
    "formal_cloak_hooded_plated_skirted",
    "greaves_iron",
    "kimono_drape",
@@ -11108,7 +11108,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
@@ -11479,6 +11478,7 @@
    "wrap_plated"
   ],
   "4fbcaae78a7c": [
+   "cuirass_silver",
    "formal_cloak_hooded_plated_skirted",
    "greaves_iron",
    "kimono_drape",
@@ -11489,6 +11489,7 @@
  },
  "horsewalk": {
   "70b676917710": [
+   "cuirass_silver",
    "formal_cloak_hooded_plated_skirted",
    "greaves_iron",
    "kimono_drape",
@@ -11560,7 +11561,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
@@ -11934,6 +11934,7 @@
  "hurt": {
   "d70800b47753": [
    "axe_silver",
+   "cuirass_silver",
    "formal_cloak_hooded_plated_skirted",
    "greaves_iron",
    "kimono_drape",
@@ -12017,7 +12018,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
@@ -12553,7 +12553,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
@@ -12863,6 +12862,7 @@
   ],
   "4fd438e367f5": [
    "crossbow_silver",
+   "cuirass_silver",
    "formal_cloak_hooded_plated_skirted",
    "greaves_iron",
    "kimono_drape",
@@ -12935,7 +12935,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
@@ -13179,6 +13178,7 @@
    "wrap_plated"
   ],
   "ecf0ee16e9ab": [
+   "cuirass_silver",
    "formal_cloak_hooded_plated_skirted",
    "greaves_iron",
    "kimono_drape",
@@ -13260,7 +13260,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
@@ -13702,6 +13701,7 @@
   ],
   "a218c694ec9c": [
    "axe_silver",
+   "cuirass_silver",
    "formal_cloak_hooded_plated_skirted",
    "greaves_iron",
    "kimono_drape",
@@ -13802,7 +13802,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
@@ -14112,6 +14111,7 @@
   ],
   "6f3eb095c020": [
    "crossbow_silver",
+   "cuirass_silver",
    "formal_cloak_hooded_plated_skirted",
    "greaves_iron",
    "kimono_drape",
@@ -14121,6 +14121,7 @@
  },
  "idle_staff": {
   "2414b0cc63ad": [
+   "cuirass_silver",
    "formal_cloak_hooded_plated_skirted",
    "greaves_iron",
    "kimono_drape",
@@ -14190,7 +14191,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
@@ -14482,6 +14482,7 @@
  "jump": {
   "30c6916ff8c9": [
    "axe_silver",
+   "cuirass_silver",
    "formal_cloak_hooded_plated_skirted",
    "greaves_iron",
    "kimono_drape",
@@ -14566,7 +14567,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
@@ -15143,6 +15143,7 @@
  },
  "mantle": {
   "550cfaf8ba65": [
+   "cuirass_silver",
    "formal_cloak_hooded_plated_skirted",
    "greaves_iron",
    "kimono_drape",
@@ -15215,7 +15216,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
