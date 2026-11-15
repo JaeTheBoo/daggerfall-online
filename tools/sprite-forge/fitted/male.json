@@ -2682,7 +2682,9 @@
  },
  "braceshot": {
   "09ac727a4bf1": [
-   "casual_cloak_hooded_skirted"
+   "casual_cloak_hooded_skirted",
+   "loin_panels",
+   "sheath_dagger_adamantium_l"
   ],
   "ef9403cf45c8": [
    "anticlere_surcoat",
@@ -2870,7 +2872,6 @@
    "kimono",
    "kimono_drape",
    "kimono_plated",
-   "loin_panels",
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
@@ -2946,7 +2947,6 @@
    "scabbard_pistolet",
    "scabbard_pistolet_l",
    "scabbard_sword_l",
-   "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
