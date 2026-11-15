@@ -182,8 +182,8 @@
   {
     "name": "GATHER-SPEED-lapse-stands-nothing",
     "file": "src/scenes/gatherHost.js",
-    "old": "      if (!a && nodeKeyOf) {\n        restandNode(nodeKeyOf);\n",
-    "new": "      if (!a && nodeKeyOf) {\n",
+    "old": "      if (!a && nodeKeyOf) {\n        cuts.undo(nodeKeyOf);   // a patch the Sickle reaped stands whole again\n        restandNode(nodeKeyOf);\n",
+    "new": "      if (!a && nodeKeyOf) {\n        cuts.undo(nodeKeyOf);   // a patch the Sickle reaped stands whole again\n",
     "tests": [
       "test/net/gatherspeed.test.js"
     ],
