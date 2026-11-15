@@ -16,6 +16,11 @@ import { ART_PATH, ART_KINDS, artWords, artBytes } from './journalArt.js';
 const fromResult = (/** @type {any} */ r, /** @type {Record<string, number>} */ statuses = {}) =>
   r && 'error' in r ? { status: statuses[r.error] ?? 400, json: { error: r.error } } : { status: 200, json: r };
 
+/** A request through a service binding (the bot's) carries no client address: Cloudflare sets one on every request
+ *  from the internet, and no client can take it off. @param {Request} request */
+const fromBot = (request) => !request?.headers?.get('cf-connecting-ip');
+const BOT_ONLY = { status: 403, json: { error: 'bot-only' } };
+
 /** @type {Record<string, PdaRoute>} */
 const LINK_ROUTES = {
   '/v1/discord/link': {
@@ -39,13 +44,14 @@ const LINK_ROUTES = {
   '/v1/discord/link/peek': {
     method: 'POST',
     open: true,
-    handle: async (ctx, env, _who, body) => fromResult(await peekOauthLink(ctx, env, body?.state), { state: 400 }),
+    handle: async (ctx, env, _who, body, request) =>
+      fromBot(request) ? fromResult(await peekOauthLink(ctx, env, body?.state), { state: 400 }) : BOT_ONLY,
   },
   '/v1/discord/link/finish': {
     method: 'POST',
     open: true,
-    handle: async (ctx, env, _who, body) =>
-      fromResult(await finishOauthLink(ctx, env, body?.state, body?.accessToken, (url, init) => globalThis.fetch(url, init)), {
+    handle: async (ctx, env, _who, body, request) =>
+      !fromBot(request) ? BOT_ONLY : fromResult(await finishOauthLink(ctx, env, body?.state, body?.accessToken, (url, init) => globalThis.fetch(url, init)), {
         state: 400,
         banned: 403,
         token: 400,

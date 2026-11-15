@@ -87,6 +87,36 @@ export function levelOf(guild, member, extra = {}) {
 /** @param {bigint} have @param {bigint} need */
 export const hasAll = (have, need) => (have & need) === need;
 
+/** Why a role may not be named in a module's settings, in the person's words. */
+export const ROLE_REFUSALS = Object.freeze({
+  missing: 'A role named here is not in the server.',
+  managed: 'A role named here belongs to Discord or an app, so no one can be given it.',
+  permission: 'You need Manage Roles to name a role here.',
+  above: 'You can name only roles below your highest role.',
+});
+
+/**
+ * Discord's own rule for giving a role, held for every role a person names in the bot's settings: the role is the
+ * server's own and can be given, the person holds Manage Roles, and it sits below their highest role. The server's
+ * owner, and the bot's owners (`owner`), are held only to the first. Answers the first role refused and why, or null.
+ * @param {{ id: string, owner_id: string, roles: ReadonlyArray<{ id: string, permissions: string, position: number, managed: boolean }> }} guild
+ * @param {{ user_id: string, roles: ReadonlyArray<string> }} member @param {ReadonlyArray<string>} roleIds
+ * @param {{ owner?: boolean }} [opts] @returns {{ role: string, why: keyof typeof ROLE_REFUSALS } | null}
+ */
+export function roleRefusal(guild, member, roleIds, { owner = false } = {}) {
+  const byId = new Map(guild.roles.map((role) => [role.id, role]));
+  for (const id of roleIds) {
+    const role = byId.get(id);
+    if (!role) return { role: id, why: 'missing' };
+    if (role.managed || id === guild.id) return { role: id, why: 'managed' };
+  }
+  if (owner || member.user_id === guild.owner_id || roleIds.length === 0) return null;
+  if (!hasAll(basePermissions(guild, member), PERM.MANAGE_ROLES)) return { role: roleIds[0], why: 'permission' };
+  const top = Math.max(0, ...member.roles.map((id) => byId.get(id)?.position ?? 0));
+  const above = roleIds.find((id) => (byId.get(id)?.position ?? 0) >= top);
+  return above ? { role: above, why: 'above' } : null;
+}
+
 /** The names of the bits in `need` that `have` lacks, for a setup check's words. @param {bigint} have @param {bigint} need */
 export function missing(have, need) {
   return Object.entries(PERM)

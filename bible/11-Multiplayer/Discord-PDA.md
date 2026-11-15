@@ -53,10 +53,13 @@ one-time code, shown as `ABCD-EFGH`. In Discord, **Enter code** on the link scre
 ten minutes. The game proves the account and Discord proves the user.
 
 **Sign in with Discord** (`server-account/src/discordOauth.js`) asks `POST /v1/discord/link/start` for an address on
-the bot. It carries a state the service seals with the account's id, good for `LINK_STATE_TTL_S` (ten minutes). The
-press opens it in the browser. The bot signs the person in with Discord (`server-bot/src/botLink.js`) and shows both
+the bot. It carries a state the service seals with the account's id, good for `LINK_STATE_TTL_S` (ten minutes). Each
+state links once, and a new start ends the last (`discord_oauth_links`).
+
+The press opens the address in the browser. The bot signs the person in with Discord (`server-bot/src/botLink.js`) and shows both
 names: "Link the Discord account A to the DFO Online account B?". Only **Link** makes the link. The bot then hands the
-state and Discord's token to `/v1/discord/link/finish`, and the service asks Discord itself whose token it is. The
+state and Discord's token to `/v1/discord/link/finish`, and the service asks Discord itself whose token it is. Peek and
+finish answer the bot alone: a request from the internet carries the address Cloudflare sets, and is refused. The
 token is revoked once used, or after five minutes unconfirmed. The row shows **Sign in with Discord** only where the
 account read says `signIn`: the service holds `BOT_URL` and its sealing key.
 

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { LEVELS, PERM, atLeast, basePermissions, levelOf, missing } from '../../src/bot/botAccessLaw.js';
+import { LEVELS, PERM, ROLE_REFUSALS, atLeast, basePermissions, levelOf, missing, roleRefusal } from '../../src/bot/botAccessLaw.js';
 import { defaults, referencedIds, validate } from '../../src/bot/botConfigLaw.js';
 import { BOT_MODULES, moduleOf } from '../../src/bot/botModules.js';
 
@@ -96,4 +96,31 @@ test('modules: each module has a unique id, valid defaults, and levels that exis
     assert.equal(validate(m.schema, defaults(m.schema)).ok, true, `${m.id}: its defaults pass its own schema`);
   }
   assert.equal(moduleOf('core')?.alwaysOn, true);
+});
+
+test('access law: naming a role is held to Discord\'s rule - Manage Roles and below the highest role; the owner is held only to a givable role', () => {
+  const guild = {
+    id: 'g',
+    owner_id: 'owner',
+    roles: [
+      { id: 'g', permissions: '0', position: 0, managed: false },
+      { id: 'low', permissions: '0', position: 1, managed: false },
+      { id: 'roler', permissions: String(PERM.MANAGE_ROLES), position: 3, managed: false },
+      { id: 'admin', permissions: String(PERM.ADMINISTRATOR), position: 5, managed: false },
+      { id: 'high', permissions: '0', position: 6, managed: false },
+      { id: 'app', permissions: '0', position: 2, managed: true },
+    ],
+  };
+  const roler = { user_id: 'r', roles: ['roler'] };
+  assert.equal(roleRefusal(guild, roler, ['low']), null);
+  assert.deepEqual(roleRefusal(guild, roler, ['low', 'roler']), { role: 'roler', why: 'above' }, 'not their own highest either');
+  assert.deepEqual(roleRefusal(guild, { user_id: 'a', roles: ['admin'] }, ['high']), { role: 'high', why: 'above' }, 'an administrator is held to rank too');
+  assert.deepEqual(roleRefusal(guild, { user_id: 'm', roles: ['low'] }, ['low']), { role: 'low', why: 'permission' }, 'no Manage Roles');
+  assert.equal(roleRefusal(guild, { user_id: 'owner', roles: [] }, ['high']), null, 'the server\'s owner');
+  assert.equal(roleRefusal(guild, { user_id: 'x', roles: [] }, ['high'], { owner: true }), null, 'the bot\'s owners');
+  assert.deepEqual(roleRefusal(guild, { user_id: 'owner', roles: [] }, ['app']), { role: 'app', why: 'managed' });
+  assert.deepEqual(roleRefusal(guild, { user_id: 'owner', roles: [] }, ['g']), { role: 'g', why: 'managed' }, '@everyone is no role to give');
+  assert.deepEqual(roleRefusal(guild, roler, ['gone']), { role: 'gone', why: 'missing' });
+  assert.equal(roleRefusal(guild, { user_id: 'm', roles: [] }, []), null, 'naming no role asks nothing');
+  for (const why of ['missing', 'managed', 'permission', 'above']) assert.ok(ROLE_REFUSALS[why]);
 });

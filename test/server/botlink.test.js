@@ -113,3 +113,29 @@ test('discord link: a refused sign-in says why on a page, and a link nobody conf
     link.restore();
   }
 });
+
+test('discord link: a state links once, a new start ends the last, and only the bot may peek or finish', async () => {
+  const link = await standLink();
+  try {
+    const ann = await link.s.registered('Ann');
+    const stateOf = async () => new URL((await link.s.call('/v1/discord/link/start', {}, ann.secret)).body.url).searchParams.get('state');
+    const first = await stateOf();
+    const second = await stateOf();
+    assert.equal((await link.s.call('/v1/discord/link/peek', { state: first })).body.error, 'state', 'a new start ends the last');
+    assert.equal((await link.s.call('/v1/discord/link/peek', { state: second })).body.name, 'Ann');
+    // from the internet, with the address Cloudflare sets on every such request: refused before the state is read
+    const fromOutside = (path) =>
+      link.s.fetch(`https://accounts.invalid${path}`, { method: 'POST', headers: { 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.9' }, body: JSON.stringify({ state: second, accessToken: 'acc-token-0000000000' }) });
+    for (const path of ['/v1/discord/link/peek', '/v1/discord/link/finish']) {
+      const res = await fromOutside(path);
+      assert.deepEqual([res.status, (await res.json()).error], [403, 'bot-only'], path);
+    }
+    const done = await link.s.call('/v1/discord/link/finish', { state: second, accessToken: 'acc-token-0000000000' });
+    assert.equal(done.body.ok, true);
+    const again = await link.s.call('/v1/discord/link/finish', { state: second, accessToken: 'acc-token-0000000000' });
+    assert.equal(again.body.error, 'state', 'spent');
+    assert.equal(link.s.env.DB._raw.prepare('SELECT COUNT(*) AS n FROM discord_oauth_links').get().n, 0);
+  } finally {
+    link.restore();
+  }
+});

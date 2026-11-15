@@ -3,8 +3,8 @@
 // that server from Discord itself (their roles, the server's roles, the owners the deploy names, the panel's grants),
 // so taking a role away in Discord takes the panel away within a minute.
 
-import { PERM, atLeast, basePermissions, levelOf } from '../../src/bot/botAccessLaw.js';
-import { validate } from '../../src/bot/botConfigLaw.js';
+import { PERM, ROLE_REFUSALS, atLeast, basePermissions, levelOf, roleRefusal } from '../../src/bot/botAccessLaw.js';
+import { referencedIds, validate } from '../../src/bot/botConfigLaw.js';
 import { BOT_MODULES, moduleOf } from '../../src/bot/botModules.js';
 import { logout, sessionOf } from './botAuth.js';
 import { bearer, fail, json, readJson } from './botHttp.js';
@@ -107,7 +107,7 @@ export async function panelRoute(ctx, request, url) {
       const config = await readConfig(ctx.db, snap.guildId, mod.id);
       return json({ module: mod.id, ...config, canEdit: atLeast(level, mod.edit) }, 200, ctx.cors);
     }
-    if (request.method === 'PUT') return saveModule(ctx, request, snap.guildId, mod, level, user);
+    if (request.method === 'PUT') return saveModule(ctx, request, snap, mod, level, user);
   }
   return fail('route', 404, ctx.cors);
 }
@@ -155,10 +155,11 @@ async function overview(ctx, snap, level) {
 }
 
 /**
- * @param {PanelCtx} ctx @param {Request} request @param {string} guildId
+ * @param {PanelCtx} ctx @param {Request} request @param {import('./botStore.js').Snapshot} snap
  * @param {import('../../src/bot/botModules.js').BotModule} mod @param {Level} level @param {PanelUser} user
  */
-async function saveModule(ctx, request, guildId, mod, level, user) {
+async function saveModule(ctx, request, snap, mod, level, user) {
+  const guildId = snap.guildId;
   if (!atLeast(level, mod.edit)) return fail('level', 403, ctx.cors, 'Your level cannot change this module.');
   const body = await readJson(request);
   if (!body) return fail('body', 400, ctx.cors);
@@ -168,6 +169,21 @@ async function saveModule(ctx, request, guildId, mod, level, user) {
   if (rev < 0) return fail('body', 400, ctx.cors);
   const enabled = mod.alwaysOn ? true : body.enabled === true;
   const before = await readConfig(ctx.db, guildId, mod.id);
+  // A role the save names that the settings did not name before is held to Discord's own rule for giving it, so the
+  // panel never lets anyone hand out a role they could not hand out in Discord.
+  const held = new Set(before ? referencedIds(mod.schema, before.config).roles : []);
+  const added = referencedIds(mod.schema, checked.value).roles.filter((id) => !held.has(id));
+  if (added.length) {
+    const roles = await memberRoles(ctx, guildId, user.id);
+    const owner = level === 'owner';
+    const refused = roleRefusal(
+      { id: guildId, owner_id: snap.ownerId, roles: snap.roles },
+      { user_id: user.id, roles: Array.isArray(roles) ? roles : [] },
+      added,
+      { owner },
+    );
+    if (refused) return json({ error: 'role', role: refused.role, message: ROLE_REFUSALS[refused.why] }, 403, ctx.cors);
+  }
   const saved = await writeConfig(ctx.db, {
     guildId,
     moduleId: mod.id,

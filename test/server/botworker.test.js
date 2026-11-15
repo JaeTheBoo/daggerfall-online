@@ -8,6 +8,8 @@ import { createDispatcher } from '../../server-bot/src/botDispatch.js';
 import { ALL_COMMANDS, BOT_COMMANDS } from '../../server-bot/src/botCommands.js';
 import { DISCORD_COMMANDS } from '../../server-account/src/discordCommands.js';
 import {
+  ADMIN_ROLE,
+  BOT_ROLE,
   GUILD,
   MEMBER,
   MOD,
@@ -20,6 +22,7 @@ import {
   fakeDiscord,
   fakeGatewayNs,
   guildCreate,
+  guildWithRanks,
   interactionKeys,
 } from '../botRig.mjs';
 
@@ -319,6 +322,33 @@ test('panel: a grant takes effect on the next read once the member\'s roles are 
     assert.equal(ov.level, 'manager');
     const put = await bot.call(panel(mod, `/v1/panel/g/${GUILD}/m/core`, { method: 'PUT', body: JSON.stringify({ config, rev: 1 }) }));
     assert.equal(put.status, 403, 'core stays the owner\'s to change');
+  } finally {
+    bot.restore();
+  }
+});
+
+test('panel: a role named in the settings is held to Discord\'s rule for giving it - the server\'s, givable, and below the person\'s highest', async () => {
+  const bot = await standBot();
+  await bot.dispatcher.dispatch('GUILD_CREATE', guildWithRanks());
+  try {
+    const owner = await signIn(bot, OWNER);
+    const mod = await signIn(bot, MOD);
+    const core = { panelGrants: [{ role: MOD_ROLE, level: 'manager' }], problemsChannel: '', accent: '#8a5a2b' };
+    await bot.call(panel(owner, `/v1/panel/g/${GUILD}/m/core`, { method: 'PUT', body: JSON.stringify({ config: core, rev: 0 }) }));
+    const welcome = (await (await bot.call(panel(owner, `/v1/panel/g/${GUILD}/m/welcome`))).json()).config;
+    const save = (who, joinRoles, rev, extra = {}) =>
+      bot.call(panel(who, `/v1/panel/g/${GUILD}/m/welcome`, { method: 'PUT', body: JSON.stringify({ config: { ...welcome, ...extra, joinRoles }, rev, enabled: true }) }));
+    // a manager by grant holds no Manage Roles: they may not hand out any role, even one below their own
+    const refused = await save(mod, [MOD_ROLE], 0);
+    assert.equal(refused.status, 403);
+    assert.deepEqual([(await refused.clone().json()).error, (await refused.json()).role], ['role', MOD_ROLE]);
+    // the bot's own role is Discord's, and a role not in the server is no role - not even for the owner
+    assert.match((await (await save(owner, [BOT_ROLE], 0)).json()).message, /belongs to Discord or an app/);
+    assert.match((await (await save(owner, ['900000000000000777'], 0)).json()).message, /not in the server/);
+    // the owner may name any of the server's roles; a manager may then change the rest and keep what the owner named
+    assert.equal((await save(owner, [ADMIN_ROLE], 0)).status, 200);
+    const kept = await save(mod, [ADMIN_ROLE], 1, { delayMinutes: 5 });
+    assert.equal(kept.status, 200, 'a role already named is not asked about again');
   } finally {
     bot.restore();
   }
