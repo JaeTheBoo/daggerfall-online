@@ -152,14 +152,12 @@ const heldOf = (target, key, at) =>
   );
 
 /**
- * A craft's answer laid on `target` (a save or a live character), in place: the pieces out taken from its lists, the
- * changed ones laid over their own records (the fields a page may change on its own kept), each new one into the pack
- * under an id, and each stack's count moved in its list (a fall from the unlocked and unworn first, from the last
- * record back; a rise joins a stack of its kind and power, or stands as its own). `mint` gives a new piece its id:
- * the home's, where the page lays the ids the home told. With `strict`, a piece or a count the answer names that the
- * lists no longer hold lays nothing and answers null. Answers the answer as laid.
- * @param {any} target @param {CraftPieces} pc @param {{ mint?: (() => string) | null, strict?: boolean }} [o]
- * @returns {CraftPieces | null}
+ * A craft's answer laid on `target` (a save or a live character), in place: the pieces out taken, the changed ones laid
+ * over their records (the fields a page may change kept), each new one into the pack under an id, and each stack's
+ * count moved in its list (a fall from the unlocked and unworn first, from the back; a rise joins a stack of its kind
+ * and power, or stands alone). `mint` gives a new piece its id: the home's, where the page lays the ids told. With
+ * `strict`, a piece or a count the lists no longer hold lays nothing and answers null. Answers the answer as laid.
+ * @param {any} target @param {CraftPieces} pc @param {{ mint?: (() => string) | null, strict?: boolean }} [o] @returns {CraftPieces | null}
  */
 export function craftLaid(target, pc, { mint = null, strict = false } = {}) {
   if (!record(target) || !craftAnswerOk(pc)) return null;

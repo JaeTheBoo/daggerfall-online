@@ -310,7 +310,6 @@ function injectSkinStyle(doc = document) {
  *   unsetGem?: ((item: any, at?: number|null) => { ok: boolean, reason?: string|null }) | null,
  *   extractGem?: ((item: any, at?: number|null) => { ok: boolean, reason?: string|null, price?: number }) | null,
  *   imbue?: ((item: any) => { ok: boolean, reason?: string|null }) | null,
- *   salvageAll?: ((items: any[]) => Promise<{ count: number, shards: number, text?: string }>) | null,
  * }} deps
  *   LOOT10: `pages` the pages this window shows (the guild's all four; the pack's Codex its one), `imprint` the host's
  *   imprint (systems/loot/lootCodex.js imprintPiece). LOOT16: the temple's `['lift']`, and its `lift` (systems/loot/lootCurse.js
@@ -695,8 +694,8 @@ export function mountReforgeWindow(host, deps) {
         say(n > 0, n ? SALVAGED_EVERY(n, got) : (text ?? 'Nothing to salvage.'));
         render();
       };
-      // the realm breaks them in parts, one ask after another (systems/item/craftAsk.js salvageAsk)
-      if (deps.salvageAll) return void craftSettled(deps.salvageAll(magics), (r) => salvaged(r.count ?? 0, r.shards ?? 0, r.text));
+      const all = /** @type {any} */ (deps).salvageAll;   // the realm breaks them in parts (systems/item/craftAsk.js salvageAsk)
+      if (all) return void craftSettled(all(magics), (/** @type {any} */ r) => salvaged(r.count ?? 0, r.shards ?? 0, r.text));
       let n = 0,
         got = 0;
       for (const it of magics) {
