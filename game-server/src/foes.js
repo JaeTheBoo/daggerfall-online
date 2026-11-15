@@ -32,6 +32,7 @@ import { GS_FOES_MS } from '../../src/net/gsWire.js';
 import { inflictPoison } from '../../src/systems/poisons.js';
 import { ledMoved, ledSwing, ledReaches, ledDeclared, ledClock } from './ledFoes.js';
 import { heldSwingAt, heldAlly } from './heldBlows.js';
+import { heldAllies, huntsAlly } from './allyHunt.js';
 import { bodySees, swingNear } from './sight.js';
 
 // Ticks are stamped by the clock, so one can land a hair under GS_FOES_MS after the last send. Without
@@ -390,6 +391,8 @@ export class RoomFoes {
     if (!this.foes.length && !this.rest.size) return;
     this._respawn(nowMs);
     const minute = realmMinute(this.wallMs());
+    // the held allies a foe whose brain runs here hunts as well as the seats (allyHunt.js)
+    const allies = this.rest.size ? heldAllies(this) : [];
     for (const f of this.rest.size ? [...this.foes, ...this.rest.values()] : this.foes) {
       if (f.dead) continue;
       // A wrath come due turns on the traits' clock, struck or not, as on the client that steps its own foes.
@@ -403,6 +406,7 @@ export class RoomFoes {
         ledClock(this, f, nowMs, this.heldSwings);
         continue;
       }
+      if (huntsAlly(this, f, bodies, allies, dt, nowMs)) continue;
       const body = bodies.length ? this._targetOf(f, bodies, nowMs) : null;
       f.target = body?.seat ?? null;
       if (f.scope !== f.target) this._unscope(f);
@@ -711,6 +715,8 @@ export class RoomFoes {
   swing(seat, swing, nowMs = this.nowMs) {
     // a swing that names a held foe is one foe's blow at another, and never a blow at its seat
     if (swing.at != null) return heldSwingAt(this, seat, swing, nowMs);
+    // and one that names a foe of the server's own is a held ally's blow at it
+    if (swing.fo != null) return heldSwingAt(this, seat, swing, nowMs);
     return ledSwing(this, seat, swing, nowMs);
   }
 

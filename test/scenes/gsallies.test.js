@@ -137,10 +137,12 @@ test('gs allies: a foe on its player’s side is the server’s to hold where it
   assert.deepEqual([isAlly(ally()), isAlly({ entity: { team: 'Vermin' } }), isAlly({ entity: {} }), isAlly(null)], [true, false, false, false]);
   assert.deepEqual([allyKind(ally()), ledKind(ally()), ledEligible(ally())], [true, true, true]);
   assert.equal(ledKind(ally({ mobileTeam: undefined })), true, 'a sheet that names no team of its own');
-  // an ally that is a revenant, a bout's fighter, a giant or a hunter as well, a companion or a dungeon's own stays the page's
+  // an ally that is a revenant, a bout's fighter, a giant or a hunter as well, or a companion stays the page's
   const others = [{ revenant: { id: 1 } }, { bout: {} }, { zoneGiant: 0 }, { wildGiant: true }, { villainHunter: true }];
   for (const more of others) assert.deepEqual([allyKind(ally(more)), ledKind(ally(more)), ledEligible(ally(more))], [false, false, false], JSON.stringify(more));
-  for (const foe of [{ companion: 'crew:1' }, { _loose: 3 }]) assert.deepEqual([allyKind(ally({}, foe)), ledKind(ally({}, foe))], [false, false], JSON.stringify(foe));
+  assert.deepEqual([allyKind(ally({}, { companion: 'crew:1' })), ledKind(ally({}, { companion: 'crew:1' }))], [false, false]);
+  // a dungeon's own ally, a summon's loose stand or a quest's, is held as any ally
+  for (const foe of [{ _loose: true }, { _loose: false }]) assert.deepEqual([allyKind(ally({}, foe)), ledKind(ally({}, foe)), ledMarks(ally({}, foe))], [true, true, { al: 1 }], JSON.stringify(foe));
   assert.equal(ledKind(ally({ bossTraits: [] })), true);
   // one that stood as anything else before it turned - a quest's bodyguard keeps its kind's own copy of its team - is
   // held as a plain ally, its old marks named nowhere

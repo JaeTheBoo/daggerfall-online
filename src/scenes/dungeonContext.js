@@ -4908,7 +4908,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
           }
           if (struckFoe && struckFoe === m.aimFoe) {
             const af = m.aimFoe;
-            if (m.shooterFoe && foeDeps) {
+            if (m.shooterFoe && foeDeps && !_dled?.maul(m.shooterFoe, af, m)) {   // a held foe's shaft at a foe is the server's to roll
               applyDamageToNonPlayer(m.shooterFoe, af, {
                 weapon: m.weapon, direction: m.dir, bowAttack: true, rolls: Math.random,
                 calculateAttackDamage: foeDeps.calculateAttackDamage,
@@ -5352,7 +5352,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
   let _ownSeq = 0, _ownFrameSeq = 0, _ownGen = 0;
   // The loose stands the game server holds (scenes/gsDungeonLed.js): numbered on this lane, so a party member's page
   // finds its puppet of one by the same number.
-  const _dled = createDungeonLed(foes, (f) => (f._ownSeq ??= ++_ownSeq), damageFoe, resolveFoeMelee);
+  const _dled = createDungeonLed(foes, (f) => (f._ownSeq ??= ++_ownSeq), damageFoe, resolveFoeMelee, isRoomFoe, hitEffects);   // and the room's foes, which my held ally fights by the server's rolls
   /** GRANT4: the grants' host (scenes/grantHost.js) while a session is open, else null - the own lane's stands' grants.
    *  Called `grants?.()`: the own lane's source pins mount its doors alone, without it. */
   function grants() { return opts.grants?.() ?? null; }
@@ -7005,7 +7005,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
   }
 
   function resolveFoeMelee(f, playerFeet, { vsPlayer = false, served = null } = {}) {
-    if (!vsPlayer && resolveFoeMeleeVsFoe(f)) return;   // MT-iv: the ELSE arm is everything below
+    if (!vsPlayer && (_dled?.maul(f, f.ai.target) || resolveFoeMeleeVsFoe(f))) return;   // MT-iv: the ELSE arm is everything below; a held foe's blow at a foe is asked of the server
     // WORLD3: a PEER target - the blow is the peer's to resolve (its puppet's damage frame, its own reach and stats);
     // here the swing's voice alone. vsPlayer: a puppet's blow at me, the player arm whatever the motor last held.
     if (!vsPlayer && f.ai.target?.isPeer) { foeAttackVoice(f); return; }

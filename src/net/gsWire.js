@@ -477,6 +477,7 @@ export function readGsGone(/** @type {any} */ frame) {
 
 /** A page's word that led foe `i`'s blow at its player came due (`swing`), or null for any other shape. */
 export function readGsSwing(/** @type {any} */ frame) {
+  if (frame?.fo != null) return readGsSwingOn(frame);
   if (frame?.at != null) return readGsSwingAt(frame);
   return frame && encounterNumber(frame.i) ? { i: frame.i } : null;
 }
@@ -489,6 +490,17 @@ function readGsSwingAt(/** @type {any} */ frame) {
   return { i: frame.i, at: frame.at, ...(frame.sh === 1 ? { shaft: /** @type {true} */ (true) } : {}) };
 }
 
+/** Whether `frame.fo` names one of the server's own foes, as a `hit` names one by `i` (`xs` a rest's encounter). */
+const servedFoeOn = (/** @type {any} */ frame) => servedFoe({ i: frame.fo, xs: frame.xs });
+
+/** A `swing` at one of the server's own foes (`fo`, with `xs` a rest's encounter): led foe `i`'s blow at it came
+ *  due, or with `sh` 1 its shaft met it. It names no `at`. Null for any other shape. */
+function readGsSwingOn(/** @type {any} */ frame) {
+  if (!encounterNumber(frame.i) || frame.at != null || !servedFoeOn(frame)) return null;
+  if (frame.sh != null && frame.sh !== 1) return null;
+  return { i: frame.i, fo: frame.fo, ...(frame.xs === 1 ? { xs: /** @type {true} */ (true) } : {}), ...(frame.sh === 1 ? { shaft: /** @type {true} */ (true) } : {}) };
+}
+
 /**
  * The server's verdict on a held foe's blow at another held foe, as the page that asked for it takes it (`maul`):
  * the swinger `i`, the struck foe `at`, `d` the damage that reached its health (0 a miss) and `far` a blow that did
@@ -496,9 +508,23 @@ function readGsSwingAt(/** @type {any} */ frame) {
  * @returns {{ i: number, at: number, d: number, far: boolean }|null}
  */
 export function readGsMaul(/** @type {any} */ frame) {
+  // one between a held foe and one of the server's own names the held one once (readGsMaulOn)
+  if (frame?.fo != null) return /** @type {any} */ (readGsMaulOn(frame));
   if (!frame || !encounterNumber(frame.i) || !encounterNumber(frame.at) || frame.at === frame.i) return null;
   if (!(finite(frame.d) && frame.d >= 0)) return null;
   return { i: frame.i, at: frame.at, d: Math.min(GS_HIT_DMG_MAX, frame.d), far: frame.far === 1 };
+}
+
+/**
+ * A `maul` between a held foe and one of the server's own (`fo`, with `xs` a rest's encounter): with `i` the held
+ * foe struck it, with `at` it struck the held foe. The frame names one of the two, never both.
+ * @returns {{ i?: number, at?: number, fo: number, xs: boolean, d: number, far: boolean }|null}
+ */
+function readGsMaulOn(/** @type {any} */ frame) {
+  if (!servedFoeOn(frame) || (frame.i == null) === (frame.at == null)) return null;
+  const held = frame.i != null ? { i: frame.i } : { at: frame.at };
+  if (!encounterNumber(held.i ?? held.at) || !(finite(frame.d) && frame.d >= 0)) return null;
+  return { ...held, fo: frame.fo, xs: frame.xs === 1, d: Math.min(GS_HIT_DMG_MAX, frame.d), far: frame.far === 1 };
 }
 
 /** A cast's number on a `cast` and on its verdicts: none, or 0 to GS_CAST_N_MAX. */

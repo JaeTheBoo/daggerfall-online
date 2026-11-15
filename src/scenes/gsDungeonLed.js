@@ -12,16 +12,23 @@ import { toldCause } from './gsToldHost.js';
 /** A foe's ask number from its number on the dungeon's own lane: the same on its owner's page and on a puppet's. */
 export const dungeonLedNumber = (seq) => (seq % LED_NUMBERS) + 1;
 
+/** A room's foe's number as a blow at it names it (`hit`, `swing` `fo`): a rest's encounter by its own, a surplus
+ *  puppet by the host's, a layout foe by its place in the list. */
+const roomNumber = (t, foes) => (t._encId != null ? { i: t._encId, xs: true } : { i: t._surI ?? foes.indexOf(t), xs: false });
+
 /** Whether `f` is one of the dungeon's loose stands, this page's own: a quest's foe or a loose one, never the
  *  layout's, a rest's encounter, a bout's fighter or another page's. */
 export const looseStand = (f) => !!f && f._loose != null && f._ownFrom == null;
 
 /**
  * `foes` is the dungeon's list. `numberOf(f)` numbers a foe on the dungeon's own lane, `damageFoe` and
- * `resolveFoeMelee` are the dungeon's own doors for a blow on a foe and a foe's blow.
+ * `resolveFoeMelee` are the dungeon's own doors for a blow on a foe and a foe's blow. `isRoomFoe(t)` says whether a
+ * foe is the room's: the layout's, a surplus puppet past my layout (`_surI`) or a rest's encounter (`_encId`). Where
+ * the server holds my foes here it runs those brains. `hitEffects` is the stage a blow's blood is drawn on.
  * @param {any[]} foes @param {(f: any) => number} numberOf @param {Function} damageFoe @param {Function} resolveFoeMelee
+ * @param {(t: any) => boolean} [isRoomFoe] @param {any} [hitEffects]
  */
-export function createDungeonLed(foes, numberOf, damageFoe, resolveFoeMelee) {
+export function createDungeonLed(foes, numberOf, damageFoe, resolveFoeMelee, isRoomFoe = () => false, hitEffects = null) {
   /** The held foes' door while the server holds foes in this dungeon, the player's feet, and the foe a blow of the
    *  server's is landing on. */
   let door = null;
@@ -61,6 +68,16 @@ export function createDungeonLed(foes, numberOf, damageFoe, resolveFoeMelee) {
     },
     puppetOf: (owner, n, dead = false) =>
       foes.find((f) => f && f._ownFrom === owner && Number.isInteger(f._ownI) && dungeonLedNumber(f._ownI) === n && !!f.dead === dead) ?? null,
+    /** The number of a foe whose brain the server runs, as a blow names it (`{ i, xs }`, gsMaulHost.js), or null. */
+    serverFoe: (t) => (door && t && isRoomFoe(t) ? roomNumber(t, foes) : null),
+    /** The foe whose brain the server runs under number `i` (`xs` a rest's encounter), or null. */
+    serverFoeAt(i, xs) {
+      const at = !xs ? foes[i] : null;
+      if (at && isRoomFoe(at) && at._encId == null && at._surI == null) return at;
+      return foes.find((t) => t && isRoomFoe(t) && (xs ? t._encId === i : t._surI === i)) ?? null;
+    },
+    /** The stage a blow's blood is drawn on, for a blow the server told of. */
+    hitEffects,
   };
 
   /** Whether damage on `f` is the server's to land: a player's shaft or spell on my own held foe. The server
@@ -91,6 +108,9 @@ export function createDungeonLed(foes, numberOf, damageFoe, resolveFoeMelee) {
     told,
     /** A held foe's blow at my player came due: the server is asked to roll it. Answers whether it was asked. */
     swing: (f) => door?.swing(f) === true,
+    /** My held foe's blow at foe `t` came due, or its shaft `shaft` met it: the server's to roll where it holds both,
+     *  or where my held ally strikes a foe of the server's own (gsMaulHost.js). Answers whether this page rolls none. */
+    maul: (f, t, shaft = null) => door?.maul(f, t, hitEffects, shaft) === true,
     /**
      * My loose stand fell. A held one's body takes the server's list (scenes/gsBodyHost.js). One of a kind the
      * server holds that fell unheld keeps its quest's pieces and nothing this page rolled, while a realm character
