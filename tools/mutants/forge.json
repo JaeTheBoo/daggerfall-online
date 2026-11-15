@@ -29,8 +29,8 @@
   {
     "name": "FORGE-start-marker-anywhere",
     "file": "src/world/forge/forgeBlock.js",
-    "old": "  } else markAt(MARK.start, pickAny(0));",
-    "new": "  } else\n    flat(\n      199,\n      MARK.start,\n      centre(\n        layout.rooms[0].x + Math.floor(layout.rooms[0].w / 2),\n        layout.rooms[0].z + Math.floor(layout.rooms[0].d / 2),\n        layout.rooms[0].storey,\n        MARK_M,\n      ),\n    );",
+    "old": "  } else markAt(FORGE_MARK.start, pickAny(0));",
+    "new": "  } else\n    flat(\n      199,\n      FORGE_MARK.start,\n      centre(\n        layout.rooms[0].x + Math.floor(layout.rooms[0].w / 2),\n        layout.rooms[0].z + Math.floor(layout.rooms[0].d / 2),\n        layout.rooms[0].storey,\n        MARK_M,\n      ),\n    );",
     "tests": [
       "test/world/forge/forge.test.js"
     ]
@@ -38,8 +38,8 @@
   {
     "name": "FORGE-quest-places-strict",
     "file": "src/world/forge/forgeBlock.js",
-    "old": "  [MARK.questSpawn, MARK.questSpawn, MARK.questItem, MARK.questItem].forEach((record, k) =>\n    markAt(record, pickAny(k, true)),\n  );",
-    "new": "  [MARK.questSpawn, MARK.questSpawn, MARK.questItem, MARK.questItem].forEach((record, k) => markAt(record, pickAny(k)));",
+    "old": "    markAt(record, pickAny(k, true)),",
+    "new": "    markAt(record, pickAny(k)),",
     "tests": [
       "test/world/forge/forge.test.js"
     ]
@@ -47,7 +47,7 @@
   {
     "name": "FORGE-quest-after-foes",
     "file": "src/world/forge/forgeBlock.js",
-    "old": "  [MARK.questSpawn, MARK.questSpawn, MARK.questItem, MARK.questItem].forEach((record, k) =>\n    markAt(record, pickAny(k, true)),\n  );\n  layout.rooms.forEach((area, k) => {",
+    "old": "  [FORGE_MARK.questSpawn, FORGE_MARK.questSpawn, FORGE_MARK.questItem, FORGE_MARK.questItem].forEach((record, k) =>\n    markAt(record, pickAny(k, true)),\n  );\n  layout.rooms.forEach((area, k) => {",
     "new": "  layout.rooms.forEach((area, k) => {",
     "tests": [
       "test/world/forge/forge.test.js"

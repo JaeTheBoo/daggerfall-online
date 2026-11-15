@@ -12,14 +12,14 @@ import {
   FORGE,
   DEFAULT_STYLE,
   CELL,
-  SIDES,
+  FORGE_SIDES,
   openingCell,
   forgeBlockLayout,
   forgeLayoutError,
   forgeComponents,
 } from '../../../src/world/forge/forgeGrid.js';
-import { forgeMeshes, pillarCorners, ROLE, TILE_M, STAIR_STEPS, PILLAR_HALF_M, DOORWAY_HALF_M, JAMB_DEPTH_M, LINTEL_M } from '../../../src/world/forge/forgeMesh.js';
-import { forgeBlockRecord, forgeDfBlock, soundLayout, MARK, TORCH_FLAT, EXIT_TEXTURE, DOOR } from '../../../src/world/forge/forgeBlock.js';
+import { forgeMeshes, pillarCorners, FORGE_ROLE, FORGE_TILE_M, FORGE_STAIR_STEPS, PILLAR_HALF_M, DOORWAY_HALF_M, JAMB_DEPTH_M, LINTEL_M } from '../../../src/world/forge/forgeMesh.js';
+import { forgeBlockRecord, forgeDfBlock, soundLayout, FORGE_MARK, TORCH_FLAT, FORGE_EXIT_TEXTURE, DOOR } from '../../../src/world/forge/forgeBlock.js';
 import { layoutRdbBlock } from '../../../src/world/rdbLayout.js';
 import { transformPoint } from '../../../src/world/mat4.js';
 import { GLOBAL_SCALE } from '../../../src/world/meshReader.js';
@@ -88,7 +88,7 @@ test('a block closes its own edges but where an opening passes; a room keeps roc
   for (const m of forgeMeshes(block)) col.addMesh('dungeon', m.positions, m.indices, IDENTITY);
   for (const o of spec.openings) {
     const [x, z] = openingCell(o.side, o.cell);
-    const [dx, dz] = SIDES[o.side];
+    const [dx, dz] = FORGE_SIDES[o.side];
     const out = col.raycastHit([x * FORGE.cellM + 1.6, -o.storey * FORGE.storeyM + 1, z * FORGE.cellM + 1.6], [dx, 0, dz], 3);
     assert.ok(!Number.isFinite(out?.dist), `the way out at ${x},${z} is open`);
   }
@@ -155,7 +155,7 @@ test('the mesh: floors face up, ceilings down and walls inward, as the collider 
         assert.ok(down && Math.abs(down.dist - 1) < 1e-3 && !down.back, `a floor under ${s}:${x},${z}`);
         const up = col.raycastHit(p, [0, 1, 0], 8);
         assert.ok(up && !up.back, `a ceiling over ${s}:${x},${z}`);
-        for (const [dx, dz] of SIDES) {
+        for (const [dx, dz] of FORGE_SIDES) {
           const hit = col.raycastHit(p, [dx, 0, dz], 60);
           if (!Number.isFinite(hit?.dist)) continue;
           walls++;
@@ -174,7 +174,7 @@ test('a room meets a corridor through a doorway: jambs narrow the edge, a lintel
     for (let z = 1; z < N - 1; z++)
       for (let x = 1; x < N - 1; x++) {
         if (block.kind[0][at(x, z)] !== CELL.ROOM) continue;
-        for (const [dx, dz] of SIDES) {
+        for (const [dx, dz] of FORGE_SIDES) {
           if (block.kind[0][at(x + dx, z + dz)] !== CELL.CORRIDOR) continue;
           frames++;
           const centre = [x * FORGE.cellM + 1.6, 1, z * FORGE.cellM + 1.6];
@@ -198,16 +198,16 @@ test('the mesh: only the swappable archives, each by its role; UVs in world metr
   for (const m of meshes)
     for (const sm of m.subMeshes) {
       assert.ok([120, 122, 123, 124, 168].includes(sm.textureArchive), `${sm.textureArchive}`);
-      assert.ok(Object.values(ROLE).includes(sm.textureRecord));
+      assert.ok(Object.values(FORGE_ROLE).includes(sm.textureRecord));
     }
   // a floor's UV is its world place over the tile
   const m = meshes[0];
   for (let v = 0; v < m.positions.length / 3; v++)
     if (m.normals[v * 3 + 1] === 1 && Math.abs(m.positions[v * 3 + 1]) < 1e-6) {
-      assert.ok(Math.abs(m.uvs[v * 2] - m.positions[v * 3] / TILE_M) < 1e-5);
-      assert.ok(Math.abs(m.uvs[v * 2 + 1] - m.positions[v * 3 + 2] / TILE_M) < 1e-5);
+      assert.ok(Math.abs(m.uvs[v * 2] - m.positions[v * 3] / FORGE_TILE_M) < 1e-5);
+      assert.ok(Math.abs(m.uvs[v * 2 + 1] - m.positions[v * 3 + 2] / FORGE_TILE_M) < 1e-5);
     }
-  assert.ok(STAIR_STEPS > 0 && FORGE.storeyM / STAIR_STEPS <= 0.5, 'a step a body climbs (the collider\'s 0.5 m step)');
+  assert.ok(FORGE_STAIR_STEPS > 0 && FORGE.storeyM / FORGE_STAIR_STEPS <= 0.5, 'a step a body climbs (the collider\'s 0.5 m step)');
 });
 
 test('a great room stands pillars at its inner corners, faced outward, and no marker or torch stands in one', () => {
@@ -279,13 +279,13 @@ test('the block: its storeys\' models, Daggerfall\'s markers on quiet floor, tor
   const exit = rec.models.find(([id]) => id === 199)[1];
   assert.equal(exit.doors.length, 1);
   assert.equal(exit.doors[0].type, DOOR_TYPE.DUNGEON_EXIT);
-  assert.deepEqual([exit.subMeshes[0].textureArchive, exit.subMeshes[0].textureRecord], [...EXIT_TEXTURE]);
+  assert.deepEqual([exit.subMeshes[0].textureArchive, exit.subMeshes[0].textureRecord], [...FORGE_EXIT_TEXTURE]);
   const flats = objects.filter((o) => o.type === RDB_RESOURCE_TYPES.Flat).map((o) => o.resources.flatResource);
   const count = (archive, record) => flats.filter((f) => f.textureArchive === archive && f.textureRecord === record).length;
-  assert.equal(count(199, MARK.start), 1);
-  assert.equal(count(199, MARK.enter), 1);
-  assert.ok(count(199, MARK.foe) >= rec.layout.rooms.length - 1, 'a foe a room, but the way in\'s');
-  assert.ok(count(199, MARK.questSpawn) >= 1 && count(199, MARK.questItem) >= 1, 'a quest may stand here');
+  assert.equal(count(199, FORGE_MARK.start), 1);
+  assert.equal(count(199, FORGE_MARK.enter), 1);
+  assert.ok(count(199, FORGE_MARK.foe) >= rec.layout.rooms.length - 1, 'a foe a room, but the way in\'s');
+  assert.ok(count(199, FORGE_MARK.questSpawn) >= 1 && count(199, FORGE_MARK.questItem) >= 1, 'a quest may stand here');
   const torches = count(...TORCH_FLAT),
     lights = objects.filter((o) => o.type === RDB_RESOURCE_TYPES.Light).length;
   assert.ok(torches >= rec.layout.rooms.length && torches === lights, 'a light for every torch');
@@ -316,12 +316,12 @@ test('every block\'s population, over many specs: a way out in every way-in bloc
     };
     const exit = rec.models.find(([id]) => id === 19);
     if (spec.start) assert.ok(exit, `seed ${seed}: the way-in block has its exit door`);
-    for (const o of flatsOf(199, MARK.start)) {
+    for (const o of flatsOf(199, FORGE_MARK.start)) {
       const c = cellOf(o);
       assert.equal(lay.kind[c.level][at(c.x, c.z)], CELL.ROOM, `seed ${seed}: the start marker on a room's floor`);
     }
-    assert.equal(flatsOf(199, MARK.questSpawn).length, 2, `seed ${seed}: two quest spawns`);
-    assert.equal(flatsOf(199, MARK.questItem).length, 2, `seed ${seed}: two quest items`);
+    assert.equal(flatsOf(199, FORGE_MARK.questSpawn).length, 2, `seed ${seed}: two quest spawns`);
+    assert.equal(flatsOf(199, FORGE_MARK.questItem).length, 2, `seed ${seed}: two quest items`);
     const torches = flatsOf(...TORCH_FLAT);
     for (const area of lay.rooms)
       assert.ok(
@@ -351,7 +351,7 @@ test('a cramped block still keeps its four quest places: when quiet floor runs o
     const rec = forgeBlockRecord(spec, { models: (level) => 10 + level, exitModel: 19 });
     const flats = rec.rdbBlock.objectRootList[0].rdbObjects.filter((o) => o.type === RDB_RESOURCE_TYPES.Flat).map((o) => o.resources.flatResource);
     const count = (record) => flats.filter((f) => f.textureArchive === 199 && f.textureRecord === record).length;
-    assert.equal(count(MARK.questSpawn) + count(MARK.questItem), 4, `seed ${seed}`);
+    assert.equal(count(FORGE_MARK.questSpawn) + count(FORGE_MARK.questItem), 4, `seed ${seed}`);
   }
 });
 
@@ -383,7 +383,7 @@ test('the dungeon: its caps gone, every two blocks side by side opening onto eac
   const by = new Map(spec.blocks.map((b) => [`${b.x},${b.z}`, b]));
   for (const b of spec.blocks)
     for (const o of b.openings) {
-      const [dx, dz] = SIDES[o.side];
+      const [dx, dz] = FORGE_SIDES[o.side];
       const other = by.get(`${b.x + dx},${b.z + dz}`);
       assert.ok(other, 'an opening only where a block stands');
       assert.ok(other.openings.some((p) => p.side === (o.side + 2) % 4 && p.cell === o.cell && p.storey === o.storey), 'mirrored');

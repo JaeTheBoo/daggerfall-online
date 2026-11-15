@@ -5,16 +5,16 @@
 // model does (0 and 1 walls, 2 floor, 3 ceiling, 4 trim). UVs run in world metres, so neighbouring faces meet without a
 // seam. The answer is world/meshReader.js dfMeshToModel's shape, in the block's own frame (metres, y up), one model a
 // storey. A face is front where (b - a) x (c - a) faces the viewer, as Daggerfall's own models are wound.
-import { FORGE, CELL, SIDES, openingCell } from './forgeGrid.js';
+import { FORGE, CELL, FORGE_SIDES, openingCell } from './forgeGrid.js';
 
 /** The texture roles, by record, in every swappable dungeon archive. */
-export const ROLE = Object.freeze({ wall: 0, wallAlt: 1, floor: 2, ceiling: 3, trim: 4 });
+export const FORGE_ROLE = Object.freeze({ wall: 0, wallAlt: 1, floor: 2, ceiling: 3, trim: 4 });
 /** Metres a texture covers, and the trim bands' heights (m). */
-export const TILE_M = 3.2;
+export const FORGE_TILE_M = 3.2;
 export const BASE_M = 0.4;
 export const HEAD_M = 0.3;
 /** A stair's steps: one storey down in this many. */
-export const STAIR_STEPS = 20;
+export const FORGE_STAIR_STEPS = 20;
 
 const CELLS = FORGE.grid;
 const CELL_M = FORGE.cellM;
@@ -94,7 +94,7 @@ function flatFace(mesh, tex, x, z, y, up) {
     tex,
     corners,
     up ? [0, 1, 0] : [0, -1, 0],
-    corners.map(([atX, , atZ]) => [atX / TILE_M, atZ / TILE_M]),
+    corners.map(([atX, , atZ]) => [atX / FORGE_TILE_M, atZ / FORGE_TILE_M]),
   );
 }
 
@@ -102,7 +102,7 @@ function flatFace(mesh, tex, x, z, y, up) {
  *  a ceiling (`head`). The texture's top meets `top`, so a wall's courses line up along a room. */
 function wallFace(mesh, set, wallRec, x, z, side, y0, y1, { foot = false, head = false, top = y1 } = {}) {
   if (!(y1 - y0 > 1e-4)) return;
-  const [dx, dz] = SIDES[side];
+  const [dx, dz] = FORGE_SIDES[side];
   // the edge's two ends, left to right as the cell sees it
   const centreX = x * CELL_M + CELL_M / 2,
     centreZ = z * CELL_M + CELL_M / 2;
@@ -112,7 +112,7 @@ function wallFace(mesh, set, wallRec, x, z, side, y0, y1, { foot = false, head =
     leftZ = edgeZ + (dx * CELL_M) / 2,
     rightX = edgeX + (dz * CELL_M) / 2,
     rightZ = edgeZ - (dx * CELL_M) / 2;
-  const along = (atX, atZ) => (dx !== 0 ? atZ : atX) / TILE_M;
+  const along = (atX, atZ) => (dx !== 0 ? atZ : atX) / FORGE_TILE_M;
   const n = [-dx, 0, -dz];
   const band = (low, high, rec) => {
     if (!(high - low > 1e-4)) return;
@@ -126,14 +126,14 @@ function wallFace(mesh, set, wallRec, x, z, side, y0, y1, { foot = false, head =
       [set, rec],
       corners,
       n,
-      corners.map(([atX, atY, atZ]) => [along(atX, atZ), -(top - atY) / TILE_M]),
+      corners.map(([atX, atY, atZ]) => [along(atX, atZ), -(top - atY) / FORGE_TILE_M]),
     );
   };
   const low = foot ? Math.min(y1, y0 + BASE_M) : y0,
     high = head ? Math.max(low, y1 - HEAD_M) : y1;
-  if (foot) band(y0, low, ROLE.trim);
+  if (foot) band(y0, low, FORGE_ROLE.trim);
   band(low, high, wallRec);
-  if (head) band(high, y1, ROLE.trim);
+  if (head) band(high, y1, FORGE_ROLE.trim);
 }
 
 /** A pillar's half width (m), and the room size (cells, each way) that takes a row of them. */
@@ -143,7 +143,7 @@ export const PILLAR_ROOM_CELLS = 4;
 /** A square pillar at a cell corner, floor to ceiling, its four faces outward with trim at its foot and head. */
 function pillarFaces(mesh, set, wallRec, cornerX, cornerZ, y0, y1) {
   const half = PILLAR_HALF_M;
-  for (const [faceDx, faceDz] of SIDES) {
+  for (const [faceDx, faceDz] of FORGE_SIDES) {
     // the face's two ends, left to right as one facing it sees them
     const faceX = cornerX + faceDx * half,
       faceZ = cornerZ + faceDz * half;
@@ -151,7 +151,7 @@ function pillarFaces(mesh, set, wallRec, cornerX, cornerZ, y0, y1) {
       leftZ = faceZ - faceDx * half,
       rightX = faceX - faceDz * half,
       rightZ = faceZ + faceDx * half;
-    const along = (atX, atZ) => (faceDx !== 0 ? atZ : atX) / TILE_M;
+    const along = (atX, atZ) => (faceDx !== 0 ? atZ : atX) / FORGE_TILE_M;
     const band = (low, high, rec) => {
       if (!(high - low > 1e-4)) return;
       const corners = [
@@ -164,12 +164,12 @@ function pillarFaces(mesh, set, wallRec, cornerX, cornerZ, y0, y1) {
         [set, rec],
         corners,
         [faceDx, 0, faceDz],
-        corners.map(([atX, atY, atZ]) => [along(atX, atZ), -(y1 - atY) / TILE_M]),
+        corners.map(([atX, atY, atZ]) => [along(atX, atZ), -(y1 - atY) / FORGE_TILE_M]),
       );
     };
-    band(y0, y0 + BASE_M, ROLE.trim);
+    band(y0, y0 + BASE_M, FORGE_ROLE.trim);
     band(y0 + BASE_M, y1 - HEAD_M, wallRec);
-    band(y1 - HEAD_M, y1, ROLE.trim);
+    band(y1 - HEAD_M, y1, FORGE_ROLE.trim);
   }
 }
 
@@ -194,7 +194,9 @@ export const LINTEL_M = 2.8;
 function solidFace(mesh, tex, corners, normal, top) {
   const flatFace = Math.abs(normal[1]) > 0.5;
   const uvOf = ([atX, atY, atZ]) =>
-    flatFace ? [atX / TILE_M, atZ / TILE_M] : [(Math.abs(normal[0]) > 0.5 ? atZ : atX) / TILE_M, -(top - atY) / TILE_M];
+    flatFace
+      ? [atX / FORGE_TILE_M, atZ / FORGE_TILE_M]
+      : [(Math.abs(normal[0]) > 0.5 ? atZ : atX) / FORGE_TILE_M, -(top - atY) / FORGE_TILE_M];
   mesh.quad(tex, corners, normal, corners.map(uvOf));
 }
 
@@ -204,7 +206,7 @@ function solidFace(mesh, tex, corners, normal, top) {
  * lower of the two ceilings).
  */
 function doorFrame(mesh, set, wallRec, x, z, side, y, height) {
-  const [dx, dz] = SIDES[side];
+  const [dx, dz] = FORGE_SIDES[side];
   const acrossX = -dz,
     acrossZ = dx;
   const edgeX = x * CELL_M + CELL_M / 2 + (dx * CELL_M) / 2,
@@ -239,14 +241,14 @@ function doorFrame(mesh, set, wallRec, x, z, side, y, height) {
   slab(-half, -DOORWAY_HALF_M, y, top, wallRec);
   slab(DOORWAY_HALF_M, half, y, top, wallRec);
   if (height > LINTEL_M + 1e-4) {
-    slab(-DOORWAY_HALF_M, DOORWAY_HALF_M, y + LINTEL_M, top, ROLE.trim);
+    slab(-DOORWAY_HALF_M, DOORWAY_HALF_M, y + LINTEL_M, top, FORGE_ROLE.trim);
     const under = [
       point(-DOORWAY_HALF_M, 0, y + LINTEL_M),
       point(DOORWAY_HALF_M, 0, y + LINTEL_M),
       point(DOORWAY_HALF_M, JAMB_DEPTH_M, y + LINTEL_M),
       point(-DOORWAY_HALF_M, JAMB_DEPTH_M, y + LINTEL_M),
     ];
-    solidFace(mesh, [set, ROLE.trim], under, [0, -1, 0], top);
+    solidFace(mesh, [set, FORGE_ROLE.trim], under, [0, -1, 0], top);
   }
 }
 
@@ -263,13 +265,13 @@ function landingOf(block, level, x, z) {
 
 /** A stair: its treads and risers, its well's walls and ceiling. */
 function stairFaces(mesh, block, stair, set) {
-  const [dx, dz] = SIDES[stair.dir];
+  const [dx, dz] = FORGE_SIDES[stair.dir];
   const yTop = floorY(stair.top),
     yBottom = floorY(stair.top + 1);
   const shaftTop = yTop + FORGE.corridorH;
   const runM = CELL_M * FORGE.stairCells;
-  const rise = (yTop - yBottom) / STAIR_STEPS,
-    tread = runM / STAIR_STEPS;
+  const rise = (yTop - yBottom) / FORGE_STAIR_STEPS,
+    tread = runM / FORGE_STAIR_STEPS;
   // the run's start edge: the top landing's side of its first cell
   const [c0x, c0z] = stair.cells[0];
   const startX = c0x * CELL_M + CELL_M / 2 - (dx * CELL_M) / 2,
@@ -277,7 +279,7 @@ function stairFaces(mesh, block, stair, set) {
   const half = CELL_M / 2;
   const across = [dz, -dx];
   const edge = (k) => [startX + dx * tread * k, startZ + dz * tread * k];
-  for (let k = 0; k < STAIR_STEPS; k++) {
+  for (let k = 0; k < FORGE_STAIR_STEPS; k++) {
     const [leftX, leftZ] = edge(k),
       [rightX, rightZ] = edge(k + 1);
     const y = yTop - rise * (k + 1);
@@ -290,10 +292,10 @@ function stairFaces(mesh, block, stair, set) {
       leftOf(rightX, rightZ, y),
     ];
     mesh.quad(
-      [set, ROLE.floor],
+      [set, FORGE_ROLE.floor],
       step,
       [0, 1, 0],
-      step.map(([atX, , atZ]) => [atX / TILE_M, atZ / TILE_M]),
+      step.map(([atX, , atZ]) => [atX / FORGE_TILE_M, atZ / FORGE_TILE_M]),
     );
     const riser = [
       leftOf(leftX, leftZ, y),
@@ -302,25 +304,25 @@ function stairFaces(mesh, block, stair, set) {
       leftOf(leftX, leftZ, y + rise),
     ];
     mesh.quad(
-      [set, ROLE.trim],
+      [set, FORGE_ROLE.trim],
       riser,
       [dx, 0, dz],
-      riser.map(([atX, atY, atZ]) => [(dx !== 0 ? atZ : atX) / TILE_M, -(shaftTop - atY) / TILE_M]),
+      riser.map(([atX, atY, atZ]) => [(dx !== 0 ? atZ : atX) / FORGE_TILE_M, -(shaftTop - atY) / FORGE_TILE_M]),
     );
   }
   // the well: side walls the whole height, a ceiling at the top storey's corridor height, and the lintel over the foot
   for (const [x, z] of stair.cells) {
-    flatFace(mesh, [set, ROLE.ceiling], x, z, shaftTop, false);
+    flatFace(mesh, [set, FORGE_ROLE.ceiling], x, z, shaftTop, false);
     for (let side = 0; side < 4; side++) {
-      const [sdx, sdz] = SIDES[side];
+      const [sdx, sdz] = FORGE_SIDES[side];
       if ((sdx === dx && sdz === dz) || (sdx === -dx && sdz === -dz)) continue;
-      wallFace(mesh, set, ROLE.wall, x, z, side, yBottom, shaftTop, { head: true, top: shaftTop });
+      wallFace(mesh, set, FORGE_ROLE.wall, x, z, side, yBottom, shaftTop, { head: true, top: shaftTop });
     }
   }
   const [footX, footZ] = stair.cells[2];
-  const footSide = SIDES.findIndex(([a, b]) => a === dx && b === dz);
+  const footSide = FORGE_SIDES.findIndex(([a, b]) => a === dx && b === dz);
   const landingH = block.height[stair.top + 1][at(...stair.bottomLanding)];
-  wallFace(mesh, set, ROLE.wall, footX, footZ, footSide, yBottom + landingH, shaftTop, { top: shaftTop });
+  wallFace(mesh, set, FORGE_ROLE.wall, footX, footZ, footSide, yBottom + landingH, shaftTop, { top: shaftTop });
 }
 
 /**
@@ -346,13 +348,13 @@ export function forgeMeshes(block, { sets = { room: () => 122, corridor: 122 }, 
         if (k !== CELL.ROOM && k !== CELL.CORRIDOR) continue;
         const ceilH = heights[at(x, z)];
         const set = k === CELL.ROOM ? sets.room(room[at(x, z)]) : sets.corridor;
-        const wallRec = k === CELL.ROOM && alt(room[at(x, z)]) ? ROLE.wallAlt : ROLE.wall;
-        flatFace(mesh, [set, ROLE.floor], x, z, y, true);
-        flatFace(mesh, [set, ROLE.ceiling], x, z, y + ceilH, false);
+        const wallRec = k === CELL.ROOM && alt(room[at(x, z)]) ? FORGE_ROLE.wallAlt : FORGE_ROLE.wall;
+        flatFace(mesh, [set, FORGE_ROLE.floor], x, z, y, true);
+        flatFace(mesh, [set, FORGE_ROLE.ceiling], x, z, y + ceilH, false);
         const landing = landingOf(block, level, x, z);
         for (let side = 0; side < 4; side++) {
-          const nextX = x + SIDES[side][0],
-            nextZ = z + SIDES[side][1];
+          const nextX = x + FORGE_SIDES[side][0],
+            nextZ = z + FORGE_SIDES[side][1];
           if (!inGrid(nextX, nextZ)) {
             if (!opening(x, z, side))
               wallFace(mesh, set, wallRec, x, z, side, y, y + ceilH, { foot: true, head: true, top: y + ceilH });
@@ -388,7 +390,7 @@ export function forgeMeshes(block, { sets = { room: () => 122, corridor: 122 }, 
           pillarFaces(
             mesh,
             sets.room(area.id),
-            alt(area.id) ? ROLE.wallAlt : ROLE.wall,
+            alt(area.id) ? FORGE_ROLE.wallAlt : FORGE_ROLE.wall,
             cornerX,
             cornerZ,
             y,

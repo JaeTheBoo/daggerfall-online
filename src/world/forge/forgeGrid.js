@@ -20,7 +20,7 @@ export const FORGE = Object.freeze({
 /** What a cell is. */
 export const CELL = Object.freeze({ ROCK: 0, ROOM: 1, CORRIDOR: 2, STAIR: 3 });
 /** The four sides, by index: east (+x), south (+z), west (-x), north (-z). */
-export const SIDES = Object.freeze([
+export const FORGE_SIDES = Object.freeze([
   [1, 0],
   [0, 1],
   [-1, 0],
@@ -157,7 +157,7 @@ function placeStair(block, level, rng, kept) {
     [tries[i], tries[j]] = [tries[j], tries[i]];
   }
   for (const [x, z, dir] of tries) {
-    const [dx, dz] = SIDES[dir];
+    const [dx, dz] = FORGE_SIDES[dir];
     const run = [0, 1, 2].map((k) => [x + dx * k, z + dz * k]);
     const top = [x - dx, z - dz],
       bottom = [x + dx * FORGE.stairCells, z + dz * FORGE.stairCells];
@@ -205,7 +205,7 @@ function route(block, level, from, to, allowRim = []) {
     if (i === goal) break;
     const x = i % CELLS,
       z = Math.floor(i / CELLS);
-    for (const [dx, dz] of SIDES) {
+    for (const [dx, dz] of FORGE_SIDES) {
       const nextX = x + dx,
         nextZ = z + dz;
       if (!inGrid(nextX, nextZ)) continue;
@@ -248,7 +248,7 @@ function roomPieces(block, area) {
       while (todo.length) {
         const [cellX, cellZ] = todo.pop();
         piece.push([cellX, cellZ]);
-        for (const [dx, dz] of SIDES) {
+        for (const [dx, dz] of FORGE_SIDES) {
           const nextX = cellX + dx,
             nextZ = cellZ + dz;
           if (
@@ -318,7 +318,7 @@ export function forgeBlockLayout({ seed, storeys = 1, openings = [], style = DEF
   const kept = new Set(
     openings.map((opening) => {
       const [x, z] = openingCell(opening.side, opening.cell);
-      return at(x - SIDES[opening.side][0], z - SIDES[opening.side][1]);
+      return at(x - FORGE_SIDES[opening.side][0], z - FORGE_SIDES[opening.side][1]);
     }),
   );
   for (let level = 0; level + 1 < n; level++)

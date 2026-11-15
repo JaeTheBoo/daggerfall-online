@@ -8,7 +8,15 @@ import { trs } from '../mat4.js';
 import { GLOBAL_SCALE, DOOR_TYPE } from '../meshReader.js';
 import { modelNone, flatOf, lightNone, lightRadiusOf } from '../dungeon/curatedBlocks.js';
 import { laneRandom } from '../dungeon/plan/seedLanes.js';
-import { FORGE, CELL, SIDES, DEFAULT_STYLE, forgeBlockLayout, forgeLayoutError, openingCell } from './forgeGrid.js';
+import {
+  FORGE,
+  CELL,
+  FORGE_SIDES,
+  DEFAULT_STYLE,
+  forgeBlockLayout,
+  forgeLayoutError,
+  openingCell,
+} from './forgeGrid.js';
 import { forgeMeshes, meshBuilder, DOORWAY_HALF_M, JAMB_DEPTH_M, LINTEL_M } from './forgeMesh.js';
 
 /** A marker's height over its floor (m), a torch's, and its reach. */
@@ -16,12 +24,12 @@ export const MARK_M = 0.8;
 export const TORCH_M = 2.1;
 export const TORCH_REACH_M = 8;
 /** The editor's records (archive 199) a Forge block lays, and the torch flat its walls carry (TEXTURE.210). */
-export const MARK = Object.freeze({ start: 10, enter: 8, foe: 15, treasure: 19, questSpawn: 11, questItem: 18 });
+export const FORGE_MARK = Object.freeze({ start: 10, enter: 8, foe: 15, treasure: 19, questSpawn: 11, questItem: 18 });
 export const TORCH_FLAT = Object.freeze([210, 16]);
 /** Daggerfall's exit-door picture (TEXTURE.095, world/meshReader.js DUNGEON_EXIT_DOORS) and the door's size (m). */
-export const EXIT_TEXTURE = Object.freeze([95, 0]);
-export const EXIT_W = 1.4;
-export const EXIT_H = 2.4;
+export const FORGE_EXIT_TEXTURE = Object.freeze([95, 0]);
+export const FORGE_EXIT_W = 1.4;
+export const FORGE_EXIT_H = 2.4;
 /** A block's tries at a sound layout before its simplest form stands. */
 export const FORGE_TRIES = 16;
 /** A doorway's door: under its lintel, its hinge (the model's origin, as Daggerfall's doors swing round theirs) half its
@@ -152,7 +160,7 @@ function quietCells(block, level, roomId) {
   for (let z = area.z; z < area.z + area.d; z++)
     for (let x = area.x; x < area.x + area.w; x++) {
       if (block.room[level][at(x, z)] !== roomId) continue;
-      const busy = SIDES.some(([dx, dz]) => {
+      const busy = FORGE_SIDES.some(([dx, dz]) => {
         const k = block.kind[level][at(x + dx, z + dz)];
         return k === CELL.CORRIDOR || k === CELL.STAIR;
       });
@@ -163,17 +171,17 @@ function quietCells(block, level, roomId) {
 
 /** An exit door: a quad on a cell's rock side, facing into the cell, with its door record. Answers the model. */
 function exitDoorModel(x, z, side, level) {
-  const [dx, dz] = SIDES[side];
+  const [dx, dz] = FORGE_SIDES[side];
   const y = floorY(level);
   const centreX = x * CELL_M + CELL_M / 2 + dx * (CELL_M / 2 - 0.02),
     centreZ = z * CELL_M + CELL_M / 2 + dz * (CELL_M / 2 - 0.02);
-  const half = EXIT_W / 2;
+  const half = FORGE_EXIT_W / 2;
   const a = [centreX - dz * half, y, centreZ + dx * half],
     b = [centreX + dz * half, y, centreZ - dx * half];
-  const corners = [a, b, [b[0], y + EXIT_H, b[2]], [a[0], y + EXIT_H, a[2]]];
+  const corners = [a, b, [b[0], y + FORGE_EXIT_H, b[2]], [a[0], y + FORGE_EXIT_H, a[2]]];
   const normal = [-dx, 0, -dz];
   const mesh = meshBuilder();
-  mesh.quad(EXIT_TEXTURE, corners, normal, WHOLE);
+  mesh.quad(FORGE_EXIT_TEXTURE, corners, normal, WHOLE);
   const toXyz = (point) => ({ x: point[0], y: point[1], z: point[2] });
   return {
     ...mesh.model(),
@@ -204,8 +212,8 @@ export function exitSpot(block) {
       );
       for (const [x, z] of cells)
         for (let side = 0; side < 4; side++) {
-          const nextX = x + SIDES[side][0],
-            nextZ = z + SIDES[side][1];
+          const nextX = x + FORGE_SIDES[side][0],
+            nextZ = z + FORGE_SIDES[side][1];
           if (
             nextX >= 0 &&
             nextZ >= 0 &&
@@ -307,12 +315,12 @@ export function forgeBlockRecord(spec, { models, exitModel, doorModelId = null, 
     found && flat(199, record, centre(found.cell[0], found.cell[1], found.area.storey, MARK_M));
   if (exit) {
     model(exitModel, exitDoorModel(exit.x, exit.z, exit.side, 0));
-    const [dx, dz] = SIDES[exit.side];
+    const [dx, dz] = FORGE_SIDES[exit.side];
     const inFront = [exit.x * CELL_M + CELL_M / 2 - dx * 0.4, MARK_M, exit.z * CELL_M + CELL_M / 2 - dz * 0.4];
-    flat(199, MARK.start, inFront);
-    flat(199, MARK.enter, inFront);
-  } else markAt(MARK.start, pickAny(0));
-  [MARK.questSpawn, MARK.questSpawn, MARK.questItem, MARK.questItem].forEach((record, k) =>
+    flat(199, FORGE_MARK.start, inFront);
+    flat(199, FORGE_MARK.enter, inFront);
+  } else markAt(FORGE_MARK.start, pickAny(0));
+  [FORGE_MARK.questSpawn, FORGE_MARK.questSpawn, FORGE_MARK.questItem, FORGE_MARK.questItem].forEach((record, k) =>
     markAt(record, pickAny(k, true)),
   );
   layout.rooms.forEach((area, k) => {
@@ -320,11 +328,11 @@ export function forgeBlockRecord(spec, { models, exitModel, doorModelId = null, 
     const foes = area.id === exit?.room ? 0 : Math.max(1, Math.round((area.w * area.d) / 10));
     for (let i = 0; i < foes; i++) {
       const cell = pick(level, area.id);
-      if (cell) flat(199, MARK.foe, centre(cell[0], cell[1], level, MARK_M));
+      if (cell) flat(199, FORGE_MARK.foe, centre(cell[0], cell[1], level, MARK_M));
     }
     if (k % 2 === 1) {
       const cell = pick(level, area.id);
-      if (cell) flat(199, MARK.treasure, centre(cell[0], cell[1], level, MARK_M));
+      if (cell) flat(199, FORGE_MARK.treasure, centre(cell[0], cell[1], level, MARK_M));
     }
   });
 
@@ -338,19 +346,19 @@ export function forgeBlockRecord(spec, { models, exitModel, doorModelId = null, 
         for (let x = area.x; x < area.x + area.w; x++) {
           if (layout.room[area.storey][at(x, z)] !== area.id) continue;
           for (let side = 0; side < 4; side++) {
-            const [dx, dz] = SIDES[side];
+            const [dx, dz] = FORGE_SIDES[side];
             if (layout.kind[area.storey][at(x + dx, z + dz)] === CELL.CORRIDOR) ways.push({ x, z, side, area });
           }
         }
     const perCell = new Map();
     for (const way of ways) {
-      const [dx, dz] = SIDES[way.side];
+      const [dx, dz] = FORGE_SIDES[way.side];
       const key = `${way.area.storey}:${way.x + dx}:${way.z + dz}`;
       perCell.set(key, (perCell.get(key) ?? 0) + 1);
     }
     let ref = -1;
     for (const way of ways) {
-      const [dx, dz] = SIDES[way.side];
+      const [dx, dz] = FORGE_SIDES[way.side];
       if (perCell.get(`${way.area.storey}:${way.x + dx}:${way.z + dz}`) !== 1 || rng.next() >= share) continue;
       if (ref < 0) {
         out.push([doorModelId, doorModel()]);
@@ -384,8 +392,8 @@ export function forgeBlockRecord(spec, { models, exitModel, doorModelId = null, 
   // a torch and its light on a wall of each room - its quiet cells first, any of its cells if none will do - and of every
   // fourth corridor cell; never on a block's open edge (an opening's way through) or over the exit door
   const isWall = (x, z, level, side) => {
-    const nextX = x + SIDES[side][0],
-      nextZ = z + SIDES[side][1];
+    const nextX = x + FORGE_SIDES[side][0],
+      nextZ = z + FORGE_SIDES[side][1];
     if (exit && level === 0 && x === exit.x && z === exit.z && side === exit.side) return false;
     if (nextX >= 0 && nextZ >= 0 && nextX < CELLS && nextZ < CELLS)
       return layout.kind[level][at(nextX, nextZ)] === CELL.ROCK;
@@ -396,7 +404,7 @@ export function forgeBlockRecord(spec, { models, exitModel, doorModelId = null, 
   const torchOn = (x, z, level) => {
     for (let side = 0; side < 4; side++) {
       if (!isWall(x, z, level, side)) continue;
-      const [dx, dz] = SIDES[side];
+      const [dx, dz] = FORGE_SIDES[side];
       const spot = [
         x * CELL_M + CELL_M / 2 + dx * (CELL_M / 2 - 0.35),
         floorY(level) + TORCH_M,
