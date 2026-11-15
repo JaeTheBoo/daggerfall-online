@@ -2055,6 +2055,10 @@ take, peek or claim a peer sends.
 only for an asker who felled him. One another hand felled is bare: every place of its list is gone, and it rolls
 no bonus. His page shuts his body as he falls (`cityGuards.js`), so the kit that page rolled is never on it.
 
+**A blow on a watchman.** A seat's blow that lands on a watchman is an Assault, told to its home once a seat a
+watchman, and his death by its hand is a Murder with the watchman fallen (`game-server/src/seatCrimes.js`). A home that
+holds the law keeps them for its court.
+
 **While the body lies.** The page keeps the foe held while its body lies in its pool, so the server keeps the
 body's box. The foe's own page tells the server when the body is gone. A dead puppet stays held until the server's
 record says it died, which may come after its owner's stream does. A body first heard of as a body is held as one

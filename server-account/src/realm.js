@@ -74,6 +74,7 @@ import { budgetKept, budgetRead, budgetFrom } from './budget.js'; // SAVE-BATCH:
 import { villainClamp } from '../../src/systems/wild/villainLaw.js'; // PVP-VILLAIN-KEEP: the meter the mint signs, held to its bounds
 import { mightOk } from '../../src/net/mightLaw.js'; // EG-MIGHT: the kit's might the mint signs, held to its bounds
 import { verdictOn } from './verdict.js'; // INT2-INT5: the verdict on every checkpoint, in the checkpoint's own batch
+import { handOverGate, handOverSaid } from '../../src/net/realm/handOverLaw.js'; // what a home took in on the page's word goes to nobody
 import { loanOwedOf } from './estateLoan.js'; // a character with an open loan repays it before it is deleted
 
 /** Realm characters an ACCOUNT may hold. A new one past it is refused; nothing is ever deleted to make room. */
@@ -1180,7 +1181,7 @@ export function realmAtOf(/** @type {any} */ v) {
  *   `escrow`: the pieces leaving in the service's hands (ledger.js ledgerMoves - true all, a Set those keys)
  */
 export async function prepareRealmRecord(
-  { db, bucket, rand, nowS },
+  { db, bucket, rand, nowS, handOver = 'off' },
   playerId,
   at,
   change,
@@ -1211,8 +1212,12 @@ export async function prepareRealmRecord(
   const before = wealthOf(save);
   const piecesBefore = ledgerPieces(save);
   const classicBefore = outbound ? classicCount(save) : 0;
+  // a move that hands value on leaves what the home took in on the page's word (handOverLaw.js)
+  const gate = outbound && handOver !== 'off' ? handOverGate(save) : null;
   const refused = change(save);
   if (refused) return { error: refused };
+  const unproved = gate ? handOverSaid(gate(save), handOver, at.id) : null;
+  if (unproved) return { error: unproved };
   // a classic save's piece the realm keeps its character's (itemLaw.js classicPiece - "Keep all, can't sell")
   if (outbound && classicCount(save) < classicBefore) return { error: 'piece-legacy' };
   // INT4: a piece leaves a record only as its own - held by it, unclaimed, no copy (ledger.js piecesRefusal). A Set, never

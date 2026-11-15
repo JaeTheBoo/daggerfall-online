@@ -10,6 +10,8 @@ import { tallyUse, decline } from './seatEvents.js';
 import { picksOf, snapsOwed } from './seatPicks.js';
 import { frontDoorHeld } from './frontDoors.js';
 import { enemyEntityType } from '../../src/characters/enemy/enemyBasics.js';
+import { heldMeet } from './seatSenses.js';
+import { pocketCrime } from './seatCrimes.js';
 
 /**
  * A `deed` frame off the seat's socket, read (gsDeedLaw.js readGsDeed): one from a seat the server runs no foes for,
@@ -89,9 +91,33 @@ export function pickPocket(room, seat, d, nowMs = performance.now()) {
   return { ok: true, g: Math.floor(rolls() * 6) + 1 };
 }
 
+/** A foe's sight (enemyMotor.js SIGHT_RADIUS, 4096 classic units): a held foe meets a seat no farther off, with slack for lag. */
+export const TONGUE_REACH_M = 102.4 + 8;
+
 /**
- * One `deed` frame of the seat's, read (gsDeedLaw.js readGsDeed), in the room `room` (rooms.js). A pocket
- * is answered with the server's roll; the rest are counted and answered nothing.
+ * A held foe's first contact with the seat (the `tg` deed): its language check, rolled by the server on the room's
+ * dice and the record's own skill, once a body and character (seatSenses.js heldMeet). A success calms it on the
+ * server, so its swing clock stops. Only a foe whose brain is its page's: the server rolls its own foes' meetings.
+ * Answers `{ calmed, lang }`, or null for no roll at all.
+ * @param {any} room @param {any} seat @param {{ i?: number, xs?: boolean }} d
+ */
+export function heldTongue(room, seat, d, nowMs = performance.now()) {
+  const foes = room.foes;
+  const f = d.xs ? foes?.rest?.get(d.i) : foes?.foes?.[/** @type {number} */ (d.i)];
+  const at = seat.shadow?.motor?.pos;
+  if (!f || f.dead || !at || !seat.sheet || seat.stock) return null;
+  if (!f.led) return declined(seat, 'a meeting with a foe the server senses itself');
+  if (f.ai?.isHostile === false) return null;
+  const far = Math.hypot(f.ai.feet[0] - at[0], f.ai.feet[1] - at[1], f.ai.feet[2] - at[2]);
+  if (!(far <= TONGUE_REACH_M)) return declined(seat, 'a meeting with a foe out of its sight');
+  const r = heldMeet(foes, f, seat, nowMs);
+  if (r === false) return declined(seat, 'a foe it met before');
+  return r;
+}
+
+/**
+ * One `deed` frame (gsDeedLaw.js readGsDeed) in `room` (rooms.js): a pocket and a meeting get a roll, the rest a count.
+ *   tg  a held foe's meeting, answered with the server's language roll (heldTongue).
  *   tk  Etiquette or Streetwise once a tone a conversation: TalkManager's tally on a tone's first question
  *       (GetReactionToPlayer_0_1_2, toneReactionForTalkSession empty).
  *   pl  Etiquette or Streetwise once a court: DaggerfallCourtWindow's Not Guilty plea.
@@ -104,6 +130,13 @@ export function seatDeed(room, seat, d, nowMs = performance.now()) {
   if (d.k === 'pp') {
     const r = pickPocket(room, seat, d, nowMs);
     seat.send?.({ t: 'deed', k: 'pp', q: d.q, ok: r?.ok ? 1 : 0, g: r?.g ?? 0, ...(r ? {} : { no: 1 }) });
+    // a townsperson's pocket that failed is a crime its home keeps (seatCrimes.js)
+    pocketCrime(seat, d, r);
+    return r;
+  }
+  if (d.k === 'tg') {
+    const r = heldTongue(room, seat, d, nowMs);
+    seat.send?.({ t: 'deed', k: 'tg', q: d.q, ok: r?.calmed ? 1 : 0, ...(r ? { s: r.lang } : { no: 1 }) });
     return r;
   }
   const marks = deedsOf(room, seat);

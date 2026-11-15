@@ -16,4 +16,9 @@ export const HELD_SETTERS = Object.freeze({
     if (entity.factionRep) restoreFactionRep(entity.factionRep, guildRepsOver(snapshotFactionRep(entity.factionRep), v));
     else entity.savedFactionRep = structuredClone(entity.savedFactionRep ? guildRepsOver(entity.savedFactionRep, v) : v);
   },
+  // each region's legal standing, whole, as the save's restore writes it
+  legalRep: (entity, v) => {
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return;
+    entity.legalRep = Object.fromEntries(Object.entries(v).filter(([, n]) => Number.isFinite(n)));
+  },
 });

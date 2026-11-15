@@ -4,7 +4,7 @@
 // door while its seat stands in a room whose foes the server runs. There a pocket waits for the server's roll and
 // shows it, and the rest are told so the server counts their skill; elsewhere nothing goes up and the page rolls and
 // counts as before. Under `skills:server` the page's own tally of these counts nothing (skills.js serverCounts).
-import { DEED_ANSWER_MS, readGsDeedAnswer, deedMarkOf } from '../net/gsDeedLaw.js';
+import { DEED_ANSWER_MS, readGsDeedAnswer, readGsTongueAnswer, deedMarkOf } from '../net/gsDeedLaw.js';
 
 /** @typedef {{ live: () => boolean, send: (frame: object) => boolean }} DeedDoor */
 /** @type {DeedDoor | null} */
@@ -13,14 +13,17 @@ let asked = 0;
 let told = 0;
 /** @type {Map<number, (answer: { ok: boolean, g: number } | null) => void>} */
 const waits = new Map();
+/** The held foes' meetings waiting on the server's roll (askTongue). @type {Map<number, (answer: { ok: boolean, s: number } | null) => void>} */
+const tongues = new Map();
 /** The marks the page gave the people it met, each its own for the page's life. @type {WeakMap<object, string>} */
 const marks = new WeakMap();
 
 /** The host's door, or null when its socket is gone: a pocket still waiting is answered nothing. @param {DeedDoor | null} d */
 export function setDeedDoor(d) {
   door = d;
-  for (const w of waits.values()) w(null);
+  for (const w of [...waits.values(), ...tongues.values()]) w(null);
   waits.clear();
+  tongues.clear();
 }
 
 /** Whether the game server runs the room the page stands in, so it rolls and counts these acts. */
@@ -81,8 +84,36 @@ export function askPocket({ person = null, foe, xs = false }) {
   });
 }
 
+/**
+ * A held foe's meeting with the player, the server's number for it `foe` (tongueDoor.js). Answers the server's
+ * language roll, or null when it made none or gave none in DEED_ANSWER_MS. @param {number} foe
+ * @returns {Promise<{ ok: boolean, s: number } | null>}
+ */
+export function askTongue(foe) {
+  if (!deedServed()) return Promise.resolve(null);
+  const q = ++asked;
+  if (/** @type {DeedDoor} */ (door).send({ t: 'deed', k: 'tg', q, i: foe, xs: 1 }) !== true) return Promise.resolve(null);
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => {
+      tongues.delete(q);
+      resolve(null);
+    }, DEED_ANSWER_MS);
+    tongues.set(q, (a) => {
+      clearTimeout(timer);
+      resolve(a);
+    });
+  });
+}
+
 /** A frame off the game server's socket: the server's roll of a pocket, handed to the one waiting. Answers whether it was one. @param {any} frame */
 export function deedHeard(frame) {
+  const t = readGsTongueAnswer(frame);
+  if (t) {
+    const w = tongues.get(t.q);
+    tongues.delete(t.q);
+    w?.(t.no ? null : { ok: t.ok, s: t.s });
+    return true;
+  }
   const a = readGsDeedAnswer(frame);
   if (!a) return false;
   const w = waits.get(a.q);

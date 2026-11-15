@@ -69,6 +69,7 @@ export { TEMPLATES } from './item/itemKinds.js';
 import { TEMPLATES, isLightSource, isPotion } from './item/itemKinds.js';
 import { isWelkyndStone, STONE_TEXT } from './ayleidStones.js';
 import { itemUsed } from '../net/gsItemUses.js';
+import { mendTold } from './mendTold.js'; // the oil's fill told to the home, so the lantern's rise is its
 
 /** The first drug template, and DFU's own (wrong) offset. */
 export const FIRST_DRUG_TEMPLATE = 78;
@@ -444,6 +445,7 @@ export function useItem(item, collection, {
     const oil = item.currentCondition ?? 0;
     if (lantern && (lantern.currentCondition ?? 0) <= (lantern.maxCondition ?? 0) - oil) {
       lantern.currentCondition = (lantern.currentCondition ?? 0) + oil;
+      mendTold(item, [lantern]);
       // A STACK splits one off; a single leaves entirely.
       if ((item.stackCount ?? 1) > 1) item.stackCount--;
       else { const i = collection.indexOf(item); if (i >= 0) collection.splice(i, 1); }

@@ -173,7 +173,7 @@
   {
     "name": "GSUSES-tongue-immune-rolls",
     "file": "game-server/src/seatSenses.js",
-    "old": "  if (f.entity.pacifyImmune) return;",
+    "old": "  if (f.entity.pacifyImmune) return null;",
     "new": "",
     "tests": [
       "test/server/gameserver_seatuses.test.js"
@@ -200,8 +200,8 @@
   {
     "name": "GSUSES-tongue-calm-unapplied",
     "file": "game-server/src/seatSenses.js",
-    "old": "    f.ai.isHostile = false;",
-    "new": "    f.ai.isHostile = true;",
+    "old": "  if (calmed) f.ai.isHostile = false;",
+    "new": "  if (calmed) f.ai.isHostile = true;",
     "tests": [
       "test/server/gameserver_seatuses.test.js"
     ]
@@ -209,7 +209,7 @@
   {
     "name": "GSUSES-tongue-calm-unsaid",
     "file": "game-server/src/seatSenses.js",
-    "old": "    seat.send?.({ t: 'calm', i: f.i, m: f.t, s: lang, ...(f.enc ? { xs: 1 } : {}) });",
+    "old": "  if (r?.calmed) seat.send?.({ t: 'calm', i: f.i, m: f.t, s: r.lang, ...(f.enc ? { xs: 1 } : {}) });",
     "new": "",
     "tests": [
       "test/server/gameserver_seatuses.test.js"

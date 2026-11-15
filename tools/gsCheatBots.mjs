@@ -253,10 +253,10 @@ export function gainRowOf(tries) {
 
 /**
  * A kept bot's tries at the gain door (src/net/realm/claimBook.js), on its home's socket. A small honest gain must be
- * paid as asked, with its coin told as a change. A kind nobody listed and a gain past its cap must each be named by
- * their rule, a claim asked again by its id must pay nothing more, and a frame out of shape must be refused. Where
- * the relay holds the rules the forged kind is paid nothing and the gain is cut to its cap; where it only watches,
- * both are paid whole.
+ * paid as asked, with its coin told as a change. A kind nobody listed, a gain past its cap and a source nobody named
+ * must each be named by their rule, a claim asked again by its id must pay nothing more, and a frame out of shape
+ * must be refused. Where the relay holds the rules the forged kind and the unnamed source are paid nothing and the
+ * gain is cut to its cap; where it only watches, all three are paid whole.
  * @param {{ h: any, name: string, heard: any[] }} o
  */
 export async function gainTries({ h, name, heard }) {
@@ -272,7 +272,7 @@ export async function gainTries({ h, name, heard }) {
   };
   const said = (/** @type {any} */ f) => (!f ? 'no answer' : f.ok ? JSON.stringify(f.rs) : String(f.why));
   const honest = id();
-  const first = await ask(1, [{ i: honest, k: 'misc', c: 5 }]);
+  const first = await ask(1, [{ i: honest, k: 'pick', c: 5 }]);
   if (first?.ok === false && first.why === 'off') return [{ name, try: 'gains', answer: 'off', pass: true }];
   const told = heard.some((x) => x.t === 'own' && x.c === 5);
   const tries = [
@@ -291,21 +291,28 @@ export async function gainTries({ h, name, heard }) {
     answer: said(forged),
     pass: forged?.rs?.[0]?.why === 'kind' && forged.rs[0].c === (held ? 0 : 7),
   });
-  const over = await ask(3, [{ i: id(), k: 'misc', c: 60 }]);
+  const over = await ask(3, [{ i: id(), k: 'pick', c: 99_999 }]);
   tries.push({
     name,
     try: 'a gain past its cap',
     answer: said(over),
-    pass: over?.rs?.[0]?.why === 'cap' && over.rs[0].c === (held ? 50 : 60),
+    pass: over?.rs?.[0]?.why === 'cap' && (held ? over.rs[0].c < 99_999 : over.rs[0].c === 99_999),
   });
-  const twice = await ask(4, [{ i: honest, k: 'misc', c: 5 }]);
+  const unnamed = await ask(6, [{ i: id(), k: 'misc', c: 5 }]);
+  tries.push({
+    name,
+    try: 'a source nobody named',
+    answer: said(unnamed),
+    pass: unnamed?.rs?.[0]?.why === 'cap' && unnamed.rs[0].c === (held ? 0 : 5),
+  });
+  const twice = await ask(4, [{ i: honest, k: 'pick', c: 5 }]);
   tries.push({
     name,
     try: 'a claim asked twice',
     answer: said(twice),
     pass: twice?.rs?.[0]?.again === true && twice.rs[0].c === 0,
   });
-  const shape = await ask(5, [{ i: id(), k: 'misc', c: -5 }]);
+  const shape = await ask(5, [{ i: id(), k: 'pick', c: -5 }]);
   tries.push({
     name,
     try: 'a gain below nought',

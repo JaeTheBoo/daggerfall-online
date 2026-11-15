@@ -1,0 +1,193 @@
+[
+  {
+    "name": "COURT-crime-not-told",
+    "file": "game-server/src/seatCrimes.js",
+    "old": "  if (e) e.onEvent({ ci: seat.ci, k: 'crime', c, ...(w ? { w: 1 } : {}) });\n",
+    "new": "",
+    "tests": [
+      "test/tooling/playtour_court.test.js"
+    ]
+  },
+  {
+    "name": "COURT-watchman-blow-unseen",
+    "file": "game-server/src/foes.js",
+    "old": "    if (seat && d > 0) watchStruck(seat, f, f.entity.health <= 0 && !f.rev);\n",
+    "new": "",
+    "tests": [
+      "test/tooling/playtour_court.test.js"
+    ]
+  },
+  {
+    "name": "COURT-pocket-unseen",
+    "file": "game-server/src/seatDeeds.js",
+    "old": "    pocketCrime(seat, d, r);\n",
+    "new": "",
+    "tests": [
+      "test/tooling/playtour_court.test.js"
+    ]
+  },
+  {
+    "name": "COURT-crime-on-the-road-kept",
+    "file": "server/src/homeLaw.js",
+    "old": "  if (!seat || seatFor(rooms, 'any') !== seat) return false;\n",
+    "new": "  if (!seat) return false;\n",
+    "tests": [
+      "test/server/homecourt.test.js"
+    ]
+  },
+  {
+    "name": "COURT-crime-kept-elsewhere",
+    "file": "server/src/homeLaw.js",
+    "old": "  if (!on || !book || !lawSeatLeaves(book, room)) return false;\n",
+    "new": "  return false;\n",
+    "tests": [
+      "test/server/homecourt.test.js"
+    ]
+  },
+  {
+    "name": "COURT-book-not-carried",
+    "file": "src/net/realm/heldClock.js",
+    "old": "  const lb = lawBookOf(o.lb);\n",
+    "new": "  const lb = null;\n",
+    "tests": [
+      "test/server/homecourt.test.js"
+    ]
+  },
+  {
+    "name": "COURT-page-words-kept",
+    "file": "server/src/homeLaw.js",
+    "old": "  for (const key of ['lh', 'c', 'cs', 'w', 't']) delete own[key];\n",
+    "new": "",
+    "tests": [
+      "test/server/homecourt.test.js",
+      "test/tooling/playtour_court.test.js"
+    ]
+  },
+  {
+    "name": "COURT-clean-name-arrested",
+    "file": "src/systems/courtActs.js",
+    "old": "    if (!at || !(legalRepOf(entity, at.regionIndex) < KNOWN_CRIMINAL_BELOW)) return refused();\n",
+    "new": "    if (!at) return refused();\n",
+    "tests": [
+      "test/server/homecourt.test.js"
+    ]
+  },
+  {
+    "name": "COURT-charge-not-laid",
+    "file": "src/systems/courtActs.js",
+    "old": "  lowerRepForCrime(entity, region, crime);\n",
+    "new": "",
+    "tests": [
+      "test/server/homecourt.test.js"
+    ]
+  },
+  {
+    "name": "COURT-yield-not-read",
+    "file": "src/systems/courtActs.js",
+    "old": "  if (a.w === 1 && a.v !== 1) return refused();\n",
+    "new": "",
+    "tests": [
+      "test/server/homecourt.test.js"
+    ]
+  },
+  {
+    "name": "COURT-days-not-held",
+    "file": "server/src/homeLaw.js",
+    "old": "  if (minutes) h.heldClock = heldJourneyed(heldOf(h.heldClock) ?? newHeld(), minutes);\n",
+    "new": "",
+    "tests": [
+      "test/server/homecourt.test.js"
+    ]
+  },
+  {
+    "name": "COURT-trial-not-cleared",
+    "file": "server/src/homeLaw.js",
+    "old": "  lawSet(h, { ...lawCleared(book), n: Math.max(book?.n ?? 0, n + 1) });\n",
+    "new": "",
+    "tests": [
+      "test/server/homecourt.test.js"
+    ]
+  },
+  {
+    "name": "COURT-lighter-crime-replaces",
+    "file": "src/net/realm/lawBook.js",
+    "old": "  const graver = b.c === undefined || LAW_CRIMES.indexOf(crime) > LAW_CRIMES.indexOf(b.c);\n",
+    "new": "  const graver = true;\n",
+    "tests": [
+      "test/server/homecourt.test.js",
+      "test/tooling/playtour_court.test.js"
+    ]
+  },
+  {
+    "name": "COURT-crimes-not-kept",
+    "file": "server/src/characterHome.js",
+    "old": "    if (lawEventsKept(h, fresh)) await this._keep();\n",
+    "new": "",
+    "tests": [
+      "test/server/homecourt.test.js"
+    ]
+  },
+  {
+    "name": "COURT-standing-not-held",
+    "file": "src/net/realm/ownedFields.js",
+    "old": "  law: Object.freeze(['legalRep']),\n",
+    "new": "",
+    "tests": [
+      "test/server/homecourt.test.js"
+    ]
+  },
+  {
+    "name": "COURT-no-refill-asked",
+    "file": "game-server/src/actVerdict.js",
+    "old": "if (r.fill === 1) gift.gift = { ...gift.gift, fill: 1 };",
+    "new": "",
+    "tests": [
+      "test/server/homecourt.test.js"
+    ]
+  },
+  {
+    "name": "COURT-no-refill-given",
+    "file": "game-server/src/judgedGifts.js",
+    "old": "  if (gift?.fill === 1) return judgedFill(vitals, seat, nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/tooling/playtour_court.test.js"
+    ]
+  },
+  {
+    "name": "COURT-page-court-run",
+    "file": "src/scenes/arrestFlow.js",
+    "old": "    if (courtHeld()) return heldCourt(voluntary);\n",
+    "new": "",
+    "tests": [
+      "test/scenes/courtheld.test.js"
+    ]
+  },
+  {
+    "name": "COURT-page-credits-twice",
+    "file": "src/scenes/courtHeld.js",
+    "old": "  if (court?.held && court.law) entity.legalRep = { ...court.law };\n",
+    "new": "",
+    "tests": [
+      "test/scenes/courtheld.test.js"
+    ]
+  },
+  {
+    "name": "COURT-refusal-keeps-crime",
+    "file": "src/scenes/arrestFlow.js",
+    "old": "    const drop = () => { abandon(); setCrimeCommitted(playerEntity, 0); playerEntity.haveShownSurrenderDialogue = false; };\n",
+    "new": "    const drop = () => { abandon(); };\n",
+    "tests": [
+      "test/scenes/courtheld.test.js"
+    ]
+  },
+  {
+    "name": "COURT-record-not-shown",
+    "file": "src/systems/realmActs.js",
+    "old": "  const cr = r.cr && typeof r.cr === 'object' ? { cr: r.cr } : {};",
+    "new": "  const cr = {};",
+    "tests": [
+      "test/scenes/courtheld.test.js"
+    ]
+  }
+]

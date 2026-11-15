@@ -29,6 +29,8 @@ import { PACE_KIND } from '../../src/net/realm/stepLaw.js';
 import { PLACE_KIND } from '../../src/net/realm/leapLaw.js';
 import { QUEST_ROLL_KIND } from '../../src/net/realm/questBook.js';
 import { questRolledBody } from './questRolls.js';
+import { MADE_ROLL_KIND } from '../../src/net/realm/madeGrant.js';
+import { madeMintedBody } from './madeMints.js';
 import { actPlaceOf } from '../../src/systems/actPlace.js';
 import { magicFiles } from './magicFiles.js';
 import { storedBook } from './spellBook.js';
@@ -39,6 +41,8 @@ import { judgePlacesSetup } from './judgePlaces.js';
 import { setChapterSheet } from '../../src/systems/chapterAct.js';
 import { TRAINING_HOURS } from '../../src/systems/guild/guildServiceActions.js';
 import { RR_INTENSIVE_DAYS } from '../../src/systems/roleplayRealism/rrRealism.js';
+import { craftKind } from '../../src/net/realm/actKinds.js';
+import { craftRead, craftMoved } from '../../src/net/realm/craftBook.js';
 
 const SERVER_KEYS = Object.freeze(Object.keys(SERVER_FIELDS));
 const SHAPE = Object.freeze({ ok: false, why: 'shape' });
@@ -181,6 +185,8 @@ export function judgeBody(bytes, { spellsByIndex = null } = {}) {
   if (record(m) && m.k === PLACE_KIND && m.save === undefined) return placedBody(m);
   // a quest's items minted on a home's seed, which reads no save: the home says the level it holds
   if (record(m) && m.k === QUEST_ROLL_KIND && m.save === undefined) return questRolledBody(m);
+  // what the account service made, minted for a home that verified its word: no save either
+  if (record(m) && m.k === MADE_ROLL_KIND && m.save === undefined) return madeMintedBody(m);
   if (!record(m) || !record(m.save)) return { status: 400, body: SHAPE, k: '?', id: '-' };
   // a character's own top speeds, which run no rule and change nothing
   if (m.k === PACE_KIND) return asOnlinePage(() => paced(m.save, idOf(m.id), spellsByIndex, m.firm));
@@ -262,9 +268,12 @@ function judged(m, k, id, boot, spellsByIndex) {
       return { status: 200, body: { ok: true, set: bootSet(entity, spellsByIndex), ...(Object.keys(own).length ? { own } : {}), report }, k, id };
     }
     if (typeof m.id === 'string' && m.id) entity.characterId = m.id;
+    // a craft's pieces are read before its rule runs, so its answer carries what the rule moved (craftBook.js)
+    const pieces = craftKind(m.k) ? craftRead(entity) : null;
     const r = runActRule(entity, m.k, m.a);
     if (!r.ok) return { status: 200, body: { ok: false, why: r.text }, k, id, refused: true };
     const own = goldKind(m.k) ? goldMove(before, countGold(entity)) : {};
+    const pc = pieces ? craftMoved(pieces, entity) : null;
     const set = actSet(snapshotPlayer(entity, {}), ACT_KINDS[m.k].keys);
     // a journey's minutes, which the home puts on the held clock
     const hm = m.k === 'journey' && Number.isSafeInteger(r.minutes) ? { hm: r.minutes } : {};
@@ -274,11 +283,17 @@ function judged(m, k, id, boot, spellsByIndex) {
     // and a session's hours, whose rounds its character's seat is given beside the answer (actJudge.js onGift)
     const minutes = sessionMinutes(m.k, m.a);
     const gift = minutes > 0 ? { gift: { minutes } } : {};
-    return { status: 200, body: { ok: true, set, ...(Object.keys(own).length ? { own } : {}), ...hm }, k, id, ...trip, ...gift };
+    // a court's record for its page and its trial for the home, and the refill its exits give the live seat (courtActs.js)
+    const court = courtAnswer(r);
+    if (r.fill === 1) gift.gift = { ...gift.gift, fill: 1 };
+    return { status: 200, body: { ok: true, set, ...(Object.keys(own).length ? { own } : {}), ...hm, ...(pc ? { pc } : {}), ...court }, k, id, ...trip, ...gift };
   } catch (e) {
     return { status: 500, body: FAILED, k, id, note: e?.name ?? 'Error' };
   }
 }
+
+/** A court act's record (`cr`) and trial (`tr`) as its answer carries them, or nothing. @param {any} r */
+const courtAnswer = (r) => ({ ...(r.court && typeof r.court === 'object' ? { cr: r.court } : {}), ...(r.trial && typeof r.trial === 'object' ? { tr: r.trial } : {}) });
 
 /** The regard a home heard (actKinds.js STANDING_KIND), on the save it holds: its faction store after. @param {any} m @param {string} id @param {Map<number, any>|null} spellsByIndex */
 function stood(m, id, spellsByIndex) {

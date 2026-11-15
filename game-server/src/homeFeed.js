@@ -76,6 +76,9 @@ export function createHomeFeed(options) {
     else if (ev.k === 'kill') {
       rec.t = ev.t;
       rec.l = ev.l;
+      // the party its Renown pays for, and a kill the seat fought without the last blow (src/net/realm/killRenown.js)
+      if (ev.p !== undefined) rec.p = ev.p;
+      if (ev.as === 1) rec.as = 1;
       // a world event's foe: its tag and what the event's ledger reads of the kill (src/net/eventKillLaw.js)
       if (ev.e !== undefined) Object.assign(rec, { e: ev.e, r: ev.r, q: ev.q, a: ev.a, h: ev.h, w: [...ev.w], ...(ev.nb === 1 ? { nb: 1 } : {}) });
     }

@@ -69,7 +69,9 @@ and personal titles with their own glyph and aura made for named players. A glyp
 
 **Renown** (`src/net/renown.js`). An online-only level on top of Daggerfall's, each character's own: health
 (`RENOWN_HP_PER_LEVEL`) and magicka (`RENOWN_MP_PER_LEVEL`) a level, earned by kills, quests, raids and serpents at
-`RENOWN_RATE_PCT` (three quarters), at most `RENOWN_XP_HOUR_MAX` an hour. The HUD shows a bar with no numbers.
+`RENOWN_RATE_PCT` (three quarters), at most `RENOWN_XP_HOUR_MAX` an hour by the page's word. The kills the game
+server credits under `skills:server` have no such bound (`11-Multiplayer/Server-Character.md`). The HUD shows a bar
+with no numbers.
 
 **The server's post** (`server-account/src/post.js`, `/v1/post/*`). A mailbox beside the hourglass: letters from the
 team and gifts, written by the operator's workflow (`tools/sendServerPost.mjs`). The **Lost and Found**

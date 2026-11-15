@@ -20,6 +20,7 @@ import { swingFloorOf } from './seatHands.js';
 import { foeStrikers } from '../../src/systems/party/partyScale.js';
 import { eventKillFieldsOk, EVENT_STRIKERS_MAX, EVENT_HEALTH_MAX } from '../../src/net/eventKillLaw.js';
 import { exerted } from './poolDue.js';
+import { RENOWN_PARTY_COUNT_MAX } from '../../src/net/renown.js';
 
 /** The least time between two use events of one seat. */
 export const USES_SEND_MS = 1000;
@@ -427,7 +428,41 @@ export function tellKill(/** @type {any} */ seat, /** @type {any} */ f, unstruck
   if (!e) return;
   const t = Number.isInteger(f?.t) && f.t >= 0 ? f.t : 0;
   const l = Math.max(0, Math.trunc(Number(f?.entity?.level) || 0));
-  e.onEvent({ ci: seat.ci, k: 'kill', t, l, ...eventOfKill(seat, f, unstruck, nowMs) });
+  const p = unstruck ? 1 : partyOfKill(seat, f, nowMs);
+  e.onEvent({ ci: seat.ci, k: 'kill', t, l, ...(p > 1 ? { p } : {}), ...eventOfKill(seat, f, unstruck, nowMs) });
+}
+
+/**
+ * The party a kill of foe `f` pays the seat's Renown for (net/renown.js renownPartyXp): the seat and each partymate the
+ * relay last said shares its party (seatKin.js) whose blow struck the foe lately, as its page counts the partymates who
+ * fought the foe.
+ */
+export function partyOfKill(/** @type {any} */ seat, /** @type {any} */ f, /** @type {number} */ nowMs) {
+  const kin = seat?.events?.kin;
+  if (!kin?.size) return 1;
+  const mates = foeStrikers(f, nowMs, KILL_STRIKERS_MAX).filter((a) => a !== seat.account && kin.has(a)).length;
+  return Math.min(RENOWN_PARTY_COUNT_MAX, 1 + mates);
+}
+
+/** The strikers of a foe a kill reads at most: a crowd's past any party. */
+export const KILL_STRIKERS_MAX = 64;
+
+/**
+ * Foe `f` died, by `killer`'s blow or by none: each other seat of `bodies` whose blow struck it within RENOWN_ASSIST_MS
+ * is told the kill for its Renown alone (`as`), as its page pays every player who fought a foe that fell (net/
+ * renownTracker.js renownFoeDied). It carries no world event's tag, so no ledger counts it, and no blow's kill.
+ * @param {{ seat: any }[]} bodies the room's seats in the fight @param {any} killer @param {any} f @param {number} nowMs
+ */
+export function tellAssists(bodies, killer, f, nowMs) {
+  const strikers = foeStrikers(f, nowMs, KILL_STRIKERS_MAX);
+  if (!strikers.length) return;
+  const t = Number.isInteger(f?.t) && f.t >= 0 ? f.t : 0;
+  const l = Math.max(0, Math.trunc(Number(f?.entity?.level) || 0));
+  for (const { seat } of bodies) {
+    if (seat === killer || !seat?.events || !strikers.includes(seat.account)) continue;
+    const p = partyOfKill(seat, f, nowMs);
+    seat.events.onEvent({ ci: seat.ci, k: 'kill', t, l, as: 1, ...(p > 1 ? { p } : {}) });
+  }
 }
 
 /** The seat died: on the server's count under enforce, or by its client's own word. */

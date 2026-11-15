@@ -289,6 +289,11 @@ let _defaultCtx = null;
 export function setDefaultEnchantCtx(ctx) {
   _defaultCtx = ctx;
 }
+/** The mounted session's classic minute, as a created payload reads it (doEnchantedPayloads); 0 with none mounted. */
+export const enchantNowMinutes = () => {
+  const now = _defaultCtx?.now?.();
+  return Number.isSafeInteger(now) && now >= 0 ? now : 0;
+};
 /** RPT1026-FIGHTS (TRAP-TO-OWNER): THE SESSION'S DOOR TO A FOE ANOTHER PLAYER RUNS - the mounted ctx's `spellToOwner`
  *  (STRIKE-SHARED's, routed by the pool the foe is in: scenes/world.js enchantSpellToOwner, or the standalone dungeon's
  *  own), the one door a spell takes to that player whole. True when it went; false for a foe I run, a spell the wire

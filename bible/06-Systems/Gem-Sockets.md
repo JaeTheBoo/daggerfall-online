@@ -48,6 +48,10 @@ mark through the socket (`socketBought`).
 **At the jeweller's bench.** Every grade is also a Jewelcrafting material and recipe, its enchantment points by grade
 (`06-Systems/Professions-Arc.md`).
 
+**Online, the server sets them.** Where acts go through a home, a gem set, shattered out or extracted is a realm act,
+worked on the home's copy and laid there at once (`11-Multiplayer/Server-Character.md`, Crafts). A gem set from a
+card takes a stone of its kind from the pack's back, as the Reforge's press does.
+
 **On the wire and in the save.** `sockets` is a declared item field; `validSocket` is the one law both lanes read: only
 on a piece whose group and tier may hold one, never past its cap, and each gem line exactly its gem's line for that
 piece. Gem lines stay in `affixes`, marked with their gem.

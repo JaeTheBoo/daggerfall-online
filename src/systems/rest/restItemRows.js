@@ -22,6 +22,8 @@ export const REST_ITEM = Object.freeze({
 export const isRestItem = (item) => !!item && Object.values(REST_ITEM).includes(item.templateIndex);
 export const REST_ITEM_GROUP = 'UselessItems2';
 export const BEDROLL_NIGHTS = 10;
+/** The nights of fuel a stick of Firewood adds: here, so the home bounds a fed kit's rise (net/realm/mendLaw.js). */
+export const FIREWOOD_NIGHTS = 3;
 export const CANDLE_USES = 3;
 export const SALTS_USES = 3;
 

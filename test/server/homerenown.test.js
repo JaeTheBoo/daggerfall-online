@@ -8,8 +8,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { vaultAsk } from '../../server/src/characterHome.js';
 import { holdAllSkills } from '../../src/net/realm/saveOwners.js';
-import { VAULT_RENOWN_PATH } from '../../src/net/realm/vaultWire.js';
-import { renownKillXp } from '../../src/net/renown.js';
+import { VAULT_RENOWN_PATH, VAULT_RENOWN_KILLS_MAX } from '../../src/net/realm/vaultWire.js';
+import { renownKillXp, renownPartyXp, renownForXp, RENOWN_XP_HOUR_MAX, RENOWN_XP_REPORT_MAX, RENOWN_XP_MAX, RENOWN_PARTY_COUNT_MAX } from '../../src/net/renown.js';
 import { renownAnswer } from '../../src/net/renownTracker.js';
 import { ownModesOf } from '../../src/net/realm/ownedFields.js';
 import { skillsModeOf } from '../../server-account/src/renownServed.js';
@@ -54,6 +54,33 @@ test('skills:server: the game server\'s kills give the Renown, priced by the ser
   assert.deepEqual([rep.body.credited, rep.body.xp, rep.body.served, h.xp()], [0, want, true, want]);
   assert.equal(renownAnswer(rep.body, 1000).capped, false, 'not the hour\'s bound');
   assert.equal(renownAnswer(rep.body, 1000).xp, want, 'the bar shows the server\'s count');
+});
+
+test("skills:server: a kill pays its party's share and a foe fought for another's blow its Renown, and neither a report's nor the hour's bound weighs the server's kills (mutants: the party unpriced; the parties never told; the report's bound; the hour's bound)", async (t) => {
+  t.after(() => holdAllSkills(false));
+  const h = await heldUnder('skills:server', 'skills:server');
+  t.after(h.done);
+  const ci = h.a.character;
+  const r = await h.post([{ ci, k: 'kill', t: 3, l: 5, p: 3 }, { ci, k: 'kill', t: 3, l: 4, as: 1, p: 2 }, { ci, k: 'kill', t: 3, l: 2 }]);
+  assert.equal(r.body.applied, 3);
+  const want = renownPartyXp(renownKillXp(5, 1), 3) + renownPartyXp(renownKillXp(4, 1), 2) + renownKillXp(2, 1);
+  assert.ok(await waitFor(() => h.xp() === want), `the kills' Renown with their parties: ${h.xp()} of ${want}\n${h.warned.join('\n')}`);
+  // a crowd's hard hour, told as the home tells it: each telling paid in full, past either bound
+  const held = h.home.held;
+  for (let n = 0; h.xp() <= RENOWN_XP_HOUR_MAX + RENOWN_XP_REPORT_MAX; n++) {
+    const before = h.xp();
+    const each = renownPartyXp(renownKillXp(30, renownForXp(before)), RENOWN_PARTY_COUNT_MAX);
+    const l = new Array(VAULT_RENOWN_KILLS_MAX).fill(30);
+    const body = { id: held.id, lease: held.lease, epoch: held.epoch, l, p: l.map(() => RENOWN_PARTY_COUNT_MAX), rid: n.toString(16).padStart(16, 'a') };
+    const told = await vaultAsk(h.env, VAULT_RENOWN_PATH, body);
+    assert.equal(told.credited, Math.min(each * l.length, RENOWN_XP_MAX - before), JSON.stringify(told));
+    assert.ok(n < 20, 'the track grows');
+  }
+  assert.ok(h.xp() > RENOWN_XP_HOUR_MAX, "past the hour's bound");
+  // the page's report is still answered with the track as the server holds it
+  const rep = await h.S.call('/v1/renown/xp', { character: ci, xp: 1000, rid: RID }, h.a.secret);
+  assert.deepEqual([rep.body.credited, rep.body.served, rep.body.xp], [0, true, h.xp()]);
+  assert.deepEqual(await vaultAsk(h.env, VAULT_RENOWN_PATH, { id: held.id, lease: held.lease, epoch: held.epoch, l: [5, 5], p: [2], rid: 'fedcba9876543210' }), { error: 'body' });
 });
 
 test('skills:server: a telling under a checkout that no longer stands is refused, and one the service does not hold as the server\'s is not found (mutants: the lease unread)', async (t) => {

@@ -13,6 +13,8 @@ import { countGold } from './homeChange.js';
 import { eventKillFieldsOk } from '../eventKillLaw.js';
 import { wornListOk } from './sheetSlice.js';
 import { seatNonceOk } from './ownSeats.js';
+import { killRenownOk } from './killRenown.js';
+import { lawCrimeOk } from './lawBook.js';
 
 /** The copy's shape; a stored copy of another is read again from the record. */
 export const OWN_V = 2;
@@ -32,6 +34,8 @@ export const OWN_SERVER_GROUPS = Object.freeze(['skills']);
 export const OWN_HELD_GROUPS = Object.freeze({
   fleet: Object.freeze(['yardShips', 'yardCargo']),
   guilds: Object.freeze(['guildMemberships', 'factionRep']),
+  // the legal standing of every region, which the court's acts and the crimes the server saw move (lawBook.js)
+  law: Object.freeze(['legalRep']),
 });
 /** The held groups the relay's setting names `server`, in OWN_HELD_GROUPS' order. @param {unknown} text @returns {string[]} */
 export function heldGroupsOf(text) {
@@ -49,7 +53,7 @@ const heldWord = (w) => {
  *  plays the character (ownSeats.js). A worn set it judged (`wear`) moves no value of the copy: its home lays it on the
  *  save it holds (server/src/characterHome.js). A dead seat raised by a Resurrect it heard (`raised`) gets back what
  *  its death took (deathToll.js). */
-export const OWN_EVENT_KINDS = Object.freeze(['loot', 'use', 'kill', 'death', ...SEAT_EVENT_KINDS, 'wear', 'raised']);
+export const OWN_EVENT_KINDS = Object.freeze(['crime', 'loot', 'use', 'kill', 'death', ...SEAT_EVENT_KINDS, 'wear', 'raised']);
 /** The most differences one comparison lists in a group; past it the group says how many more. */
 export const OWN_DIFF_MAX = 64;
 /**
@@ -196,10 +200,13 @@ export function ownEventValid(ev) {
       useMarksValid(ev)
     );
   }
+  if (ev.k === 'kill' && !killRenownOk(ev)) return false;
   if (ev.k === 'kill') return whole(ev.t) && whole(ev.l) && eventKillFieldsOk(ev);
   if (SEAT_EVENT_KINDS.includes(ev.k)) return seatEventValid(ev);
   // the set the seat wears now, by its pieces' ids, and the seat that wore it
   if (ev.k === 'wear') return wornListOk(ev.worn) && seatNonceOk(ev.n);
+  // a crime the game server saw the seat do (lawBook.js), and 1 when a watchman fell to it
+  if (ev.k === 'crime') return lawCrimeOk(ev.c) && (ev.w === undefined || ev.w === 1);
   return true;
 }
 
@@ -236,6 +243,8 @@ export function applyOwn(own, ev, nowMs = Date.now(), read = null) {
     }
     return ['skills'];
   }
+  // a foe the seat fought that another's blow felled pays its Renown alone, and is no kill of the character's
+  if (ev.k === 'kill' && ev.as === 1) return [];
   // a death told for the seat that asked for the foe (`nb`) is no kill of the character's
   if (ev.k === 'kill') own.seen.kills += ev.nb === 1 ? 0 : 1;
   else if (ev.k === 'death') own.seen.deaths++;
