@@ -15726,7 +15726,8 @@
  "parry": {
   "2de141161334": [
    "challenger_straps",
-   "formal_cloak_plated"
+   "formal_cloak_plated",
+   "warhammer_steel"
   ],
   "ced8e4b3d297": [
    "anticlere_surcoat",
@@ -16131,7 +16132,6 @@
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
-   "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
   ]
@@ -16464,7 +16464,8 @@
  "pistolready": {
   "1d545656b352": [
    "challenger_straps",
-   "formal_cloak_plated"
+   "formal_cloak_plated",
+   "slung_shield_kite_orcish"
   ],
   "d7c339c87dec": [
    "anticlere_surcoat",
@@ -16776,7 +16777,6 @@
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
-   "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
@@ -16840,7 +16840,8 @@
  "pistolreload": {
   "6d0472c32d03": [
    "challenger_straps",
-   "formal_cloak_plated"
+   "formal_cloak_plated",
+   "slung_shield_kite_orcish"
   ],
   "a15e4f0a9d69": [
    "anticlere_surcoat",
@@ -17152,7 +17153,6 @@
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
-   "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
@@ -17556,7 +17556,6 @@
    "sheath_staff_ebony",
    "sheath_staff_elven",
    "sheath_staff_iron",
-   "sheath_staff_mithril",
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
@@ -17596,7 +17595,6 @@
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
-   "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
@@ -17658,7 +17656,9 @@
   ],
   "c20c7171abef": [
    "challenger_straps",
-   "formal_cloak_plated"
+   "formal_cloak_plated",
+   "sheath_staff_mithril",
+   "slung_shield_kite_orcish"
   ]
  },
  "pistolshot": {
@@ -17972,7 +17972,6 @@
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
-   "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
@@ -18034,13 +18033,15 @@
   ],
   "76f53b9b1836": [
    "challenger_straps",
-   "formal_cloak_plated"
+   "formal_cloak_plated",
+   "slung_shield_kite_orcish"
   ]
  },
  "pistolwalk": {
   "35fb4c6f8696": [
    "challenger_straps",
-   "formal_cloak_plated"
+   "formal_cloak_plated",
+   "slung_shield_kite_orcish"
   ],
   "6f6e6797252a": [
    "anticlere_surcoat",
@@ -18352,7 +18353,6 @@
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
-   "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
@@ -20062,7 +20062,6 @@
    "sheath_staff_ebony",
    "sheath_staff_elven",
    "sheath_staff_iron",
-   "sheath_staff_mithril",
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
@@ -20146,7 +20145,6 @@
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
-   "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
@@ -20193,7 +20191,6 @@
    "sword_adamantium",
    "sword_adamantium_l",
    "sword_daedric",
-   "sword_daedric_l",
    "sword_dwarven",
    "sword_dwarven_l",
    "sword_ebony",
@@ -20248,13 +20245,16 @@
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
-   "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
   ],
   "4bc9bdd78e84": [
    "challenger_straps",
-   "formal_cloak_plated"
+   "formal_cloak_plated",
+   "sheath_staff_mithril",
+   "slung_shield_kite_orcish",
+   "sword_daedric_l",
+   "warhammer_steel"
   ]
  },
  "serve": {
@@ -20263,7 +20263,9 @@
  "shimmy": {
   "7b84cc294ea3": [
    "challenger_straps",
-   "formal_cloak_plated"
+   "formal_cloak_plated",
+   "sheath_staff_mithril",
+   "slung_shield_kite_orcish"
   ],
   "fe96252c9358": [
    "anticlere_surcoat",
@@ -20604,7 +20606,6 @@
    "sheath_staff_ebony",
    "sheath_staff_elven",
    "sheath_staff_iron",
-   "sheath_staff_mithril",
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
@@ -20644,7 +20645,6 @@
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
-   "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
@@ -21535,7 +21535,6 @@
    "sheath_staff_ebony",
    "sheath_staff_elven",
    "sheath_staff_iron",
-   "sheath_staff_mithril",
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
@@ -21575,7 +21574,6 @@
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
-   "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
@@ -21667,13 +21665,15 @@
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
-   "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
   ],
   "c318dd7d1e8c": [
    "challenger_straps",
-   "formal_cloak_plated"
+   "formal_cloak_plated",
+   "sheath_staff_mithril",
+   "slung_shield_kite_orcish",
+   "warhammer_steel"
   ]
  },
  "sweep": {
@@ -21720,7 +21720,8 @@
  "swing2h": {
   "89df409f8c6f": [
    "challenger_straps",
-   "formal_cloak_plated"
+   "formal_cloak_plated",
+   "warhammer_steel"
   ],
   "b5b68534b7ec": [
    "anticlere_surcoat",
@@ -22125,7 +22126,6 @@
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
-   "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
   ]
@@ -22133,7 +22133,8 @@
  "thrust": {
   "88277e6e9dec": [
    "challenger_straps",
-   "formal_cloak_plated"
+   "formal_cloak_plated",
+   "warhammer_steel"
   ],
   "f78fd1d6d011": [
    "anticlere_surcoat",
@@ -22544,7 +22545,6 @@
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
-   "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
   ]
@@ -22552,7 +22552,8 @@
  "twinguard": {
   "6af05c73da28": [
    "challenger_straps",
-   "formal_cloak_plated"
+   "formal_cloak_plated",
+   "sword_daedric_l"
   ],
   "fe591c07ea2a": [
    "anticlere_surcoat",
@@ -22899,7 +22900,6 @@
    "sword_adamantium",
    "sword_adamantium_l",
    "sword_daedric",
-   "sword_daedric_l",
    "sword_dwarven",
    "sword_dwarven_l",
    "sword_ebony",
@@ -22951,7 +22951,8 @@
  "twinmarch": {
   "45ef831691d3": [
    "challenger_straps",
-   "formal_cloak_plated"
+   "formal_cloak_plated",
+   "sword_daedric_l"
   ],
   "cc2846b302b9": [
    "anticlere_surcoat",
@@ -23298,7 +23299,6 @@
    "sword_adamantium",
    "sword_adamantium_l",
    "sword_daedric",
-   "sword_daedric_l",
    "sword_dwarven",
    "sword_dwarven_l",
    "sword_ebony",
@@ -23350,7 +23350,8 @@
  "twinslash": {
   "2b811a952727": [
    "challenger_straps",
-   "formal_cloak_plated"
+   "formal_cloak_plated",
+   "sword_daedric_l"
   ],
   "7e0401a6f902": [
    "anticlere_surcoat",
@@ -23697,7 +23698,6 @@
    "sword_adamantium",
    "sword_adamantium_l",
    "sword_daedric",
-   "sword_daedric_l",
    "sword_dwarven",
    "sword_dwarven_l",
    "sword_ebony",
@@ -23749,7 +23749,9 @@
  "vault": {
   "29441398ea80": [
    "challenger_straps",
-   "formal_cloak_plated"
+   "formal_cloak_plated",
+   "sheath_staff_mithril",
+   "slung_shield_kite_orcish"
   ],
   "57237f5e90d4": [
    "anticlere_surcoat",
@@ -24090,7 +24092,6 @@
    "sheath_staff_ebony",
    "sheath_staff_elven",
    "sheath_staff_iron",
-   "sheath_staff_mithril",
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
@@ -24130,7 +24131,6 @@
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
-   "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
@@ -24194,7 +24194,10 @@
  "walk": {
   "609d37c2adb9": [
    "challenger_straps",
-   "formal_cloak_plated"
+   "formal_cloak_plated",
+   "sheath_staff_mithril",
+   "slung_shield_kite_orcish",
+   "warhammer_steel"
   ],
   "d773c7222f5d": [
    "anticlere_surcoat",
@@ -24589,7 +24592,6 @@
    "sheath_staff_ebony",
    "sheath_staff_elven",
    "sheath_staff_iron",
-   "sheath_staff_mithril",
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
@@ -24629,7 +24631,6 @@
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
-   "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
@@ -24707,7 +24708,6 @@
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
-   "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
   ]
@@ -24715,7 +24715,8 @@
  "walk_bow": {
   "a3f4fbd6d31d": [
    "challenger_straps",
-   "formal_cloak_plated"
+   "formal_cloak_plated",
+   "slung_shield_kite_orcish"
   ],
   "ff0ce5f749a3": [
    "anticlere_surcoat",
@@ -25051,7 +25052,6 @@
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
-   "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
@@ -25425,7 +25425,8 @@
  "warcry": {
   "0ab63d1e110b": [
    "challenger_straps",
-   "formal_cloak_plated"
+   "formal_cloak_plated",
+   "warhammer_steel"
   ],
   "39c1917ff8dc": [
    "anticlere_surcoat",
@@ -25830,7 +25831,6 @@
    "warhammer_mithril",
    "warhammer_orcish",
    "warhammer_silver",
-   "warhammer_steel",
    "wrap_drape",
    "wrap_plated"
   ]
@@ -26163,7 +26163,9 @@
  "xbowrun": {
   "6a030c12be43": [
    "challenger_straps",
-   "formal_cloak_plated"
+   "formal_cloak_plated",
+   "sheath_staff_mithril",
+   "slung_shield_kite_orcish"
   ],
   "6b9e8aff8e6a": [
    "anticlere_surcoat",
@@ -26486,7 +26488,6 @@
    "sheath_staff_ebony",
    "sheath_staff_elven",
    "sheath_staff_iron",
-   "sheath_staff_mithril",
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
@@ -26525,7 +26526,6 @@
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
-   "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
