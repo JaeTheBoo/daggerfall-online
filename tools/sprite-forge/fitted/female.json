@@ -13765,7 +13765,6 @@
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
-   "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
@@ -14116,7 +14115,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "6f3eb095c020": []
+  "6f3eb095c020": [
+   "casual_cloak_hooded_plated"
+  ]
  },
  "idle_staff": {
   "2414b0cc63ad": [],
