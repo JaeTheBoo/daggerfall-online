@@ -5,8 +5,9 @@
 // under the pixel's id and dressed as where it stands (scenes/spawnGroundHost.js _spawnCloneAt). The server does not
 // read the ground, so it never refuses a spawn its page stands; it refuses one where a location stands or the roll
 // stands none. Past the Bay the pixel is dressed off the continent this thread installs (serverTamriel.js), and the
-// server refuses one where the page stands none whatever its ground: the sea, past the Veil and the open zone. A
-// capital's castle is its Bay palace's halls under the capital's id, laid whole.
+// server refuses one where the page stands none whatever its ground: the sea, past the Veil and the open zone. A lair
+// past the Bay is its page's place host's own (pastTheBayLairs.js). A capital's castle is its Bay palace's halls under
+// the capital's id, laid whole.
 import { longitudeLatitudeToMapPixel, REGION_NAMES, getWorldClimateSettings, LOCATION_TYPES, CLIMATES } from '../../src/formats/mapsFile.js';
 import { regionOfTheatre } from '../../src/formats/mapsTables.js';
 import { THEATRE_KEYS } from '../../src/world/worldWide/worldGrid.js';
@@ -14,7 +15,8 @@ import { spawnTemplates, pickTemplate, synthesizeDungeonLocation, spawnsDungeon,
 import { isMainStoryDungeon } from '../../src/world/dungeon/dungeonTextures.js';
 import { CAPITALS, capitalPlaceId, capitalCentre, capitalCentrePixel } from '../../src/world/tamrielCapitals.js';
 import { capitalCastleDungeon, registerCastleBlocks, CASTLE_DUNGEON_TYPE } from '../../src/world/capitalCastles.js';
-import { spawnBayPixel, capitalOfCastleId, isSpawnWorldId } from '../../src/net/madeDungeonIds.js';
+import { spawnBayPixel, capitalOfCastleId, isSpawnWorldId, lairCellOfId } from '../../src/net/madeDungeonIds.js';
+import { lairAt } from './pastTheBayLairs.js';
 import { worldLanePixel } from '../../src/world/worldWide/worldLanes.js';
 import { inBay } from '../../src/world/tamriel/tamrielFrame.js';
 import { groundMaps } from '../../src/world/tamriel/tamrielGround.js';
@@ -131,7 +133,7 @@ export function capitalCastleAt(maps, k) {
 /** Whether a dungeon room, an instance's too, is of a dungeon the port made past the Bay. @param {string} key */
 export function pastTheBayRoom(key) {
   const match = /^dungeon:m(\d{1,10})/.exec(String(key ?? ''));
-  return !!match && isSpawnWorldId(Number(match[1]));
+  return !!match && (isSpawnWorldId(Number(match[1])) || lairCellOfId(Number(match[1])) != null);
 }
 
 /** Whether the port's own blocks are on the files' door: once a thread. */
@@ -156,14 +158,17 @@ export function madeBlocks(files) {
 
 /**
  * The location of a dungeon the port made on map id `mapId`, as its page builds it, or null for an id the server
- * builds no dungeon for. The port's blocks it may lay are put on the door first. @param {{ maps: any, blocks?: any }} files
+ * builds no dungeon for. The port's blocks it may lay are put on the door first.
+ * @param {{ maps: any, blocks?: any, bytes?: (name: string) => Uint8Array }} files
  * @param {number} mapId
  */
 export function madeDungeonOf(files, mapId) {
   const bay = spawnBayPixel(mapId);
   const world = isSpawnWorldId(mapId) ? worldLanePixel(mapId) : null;
+  const lair = lairCellOfId(mapId);
   const k = capitalOfCastleId(mapId);
-  const location = bay ? baySpawnAt(files.maps, bay[0], bay[1]) : world ? worldSpawnAt(files.maps, world[0], world[1]) : k != null ? capitalCastleAt(files.maps, k) : null;
+  const location = bay ? baySpawnAt(files.maps, bay[0], bay[1]) : world ? worldSpawnAt(files.maps, world[0], world[1])
+    : lair != null ? lairAt(files, lair) : k != null ? capitalCastleAt(files.maps, k) : null;
   if (location && files.blocks) madeBlocks(files);
   return location;
 }

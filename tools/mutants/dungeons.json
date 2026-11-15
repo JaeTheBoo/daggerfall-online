@@ -107,8 +107,8 @@
   {
     "name": "DG-ids-castles-unmade",
     "file": "src/net/madeDungeonIds.js",
-    "old": "export const madeDungeonId = (id) => isSpawnBayId(id) || isSpawnWorldId(id) || capitalOfCastleId(id) != null;",
-    "new": "export const madeDungeonId = (id) => isSpawnBayId(id) || isSpawnWorldId(id);",
+    "old": "export const madeDungeonId = (id) => isSpawnBayId(id) || isSpawnWorldId(id) || lairCellOfId(id) != null || capitalOfCastleId(id) != null;",
+    "new": "export const madeDungeonId = (id) => isSpawnBayId(id) || isSpawnWorldId(id) || lairCellOfId(id) != null;",
     "tests": ["test/server/gameserver_madedungeons.test.js"]
   },
   {
@@ -205,8 +205,8 @@
   {
     "name": "DG-world-ids-unmade",
     "file": "src/net/madeDungeonIds.js",
-    "old": "isSpawnBayId(id) || isSpawnWorldId(id) || capitalOfCastleId(id) != null;",
-    "new": "isSpawnBayId(id) || capitalOfCastleId(id) != null;",
+    "old": "export const madeDungeonId = (id) => isSpawnBayId(id) || isSpawnWorldId(id) || lairCellOfId(id) != null || capitalOfCastleId(id) != null;",
+    "new": "export const madeDungeonId = (id) => isSpawnBayId(id) || lairCellOfId(id) != null || capitalOfCastleId(id) != null;",
     "tests": ["test/server/gameserver_madedungeons.test.js", "test/server/gameserver_mixedroom.test.js"]
   },
   {
@@ -289,7 +289,7 @@
   {
     "name": "DG-world-room-unseen",
     "file": "game-server/src/madeDungeons.js",
-    "old": "return !!match && isSpawnWorldId(Number(match[1]));",
+    "old": "return !!match && (isSpawnWorldId(Number(match[1])) || lairCellOfId(Number(match[1])) != null);",
     "new": "return !!match;",
     "tests": ["test/server/gameserver_madedungeons.test.js"]
   },
@@ -299,5 +299,68 @@
     "old": "    if (pastTheBayRoom(roomKey)) return tamrielReady(files).then(() => dungeonLevel(files, roomKey, getModel, { reach }));\n",
     "new": "",
     "tests": ["test/server/gameserver_madedungeons.test.js", "test/tooling/playtour_made.test.js"]
+  },
+  {
+    "name": "DG-lair-ids-flagless",
+    "file": "src/net/madeDungeonIds.js",
+    "old": "return low >= WORLD_FLAG ? low - WORLD_FLAG : null;",
+    "new": "return low;",
+    "tests": ["test/server/gameserver_lairs.test.js"]
+  },
+  {
+    "name": "DG-lair-ids-unmade",
+    "file": "src/net/madeDungeonIds.js",
+    "old": "isSpawnBayId(id) || isSpawnWorldId(id) || lairCellOfId(id) != null || capitalOfCastleId(id) != null;",
+    "new": "isSpawnBayId(id) || isSpawnWorldId(id) || capitalOfCastleId(id) != null;",
+    "tests": ["test/server/gameserver_lairs.test.js", "test/server/gameserver_mixedroom.test.js"]
+  },
+  {
+    "name": "DG-lair-unrouted",
+    "file": "game-server/src/madeDungeons.js",
+    "old": "    : lair != null ? lairAt(files, lair) : k != null",
+    "new": "    : false ? lairAt(files, lair) : k != null",
+    "tests": ["test/server/gameserver_lairs.test.js"]
+  },
+  {
+    "name": "DG-lair-room-unseen",
+    "file": "game-server/src/madeDungeons.js",
+    "old": "return !!match && (isSpawnWorldId(Number(match[1])) || lairCellOfId(Number(match[1])) != null);",
+    "new": "return !!match && isSpawnWorldId(Number(match[1]));",
+    "tests": ["test/server/gameserver_lairs.test.js"]
+  },
+  {
+    "name": "DG-lair-ground-uncomposed",
+    "file": "game-server/src/pastTheBayLairs.js",
+    "old": "  composeMaps(maps);\n",
+    "new": "",
+    "tests": ["test/server/gameserver_lairs.test.js"]
+  },
+  {
+    "name": "DG-lair-ground-unsmoothed",
+    "file": "game-server/src/pastTheBayLairs.js",
+    "old": "  smoothLocationNeighbourhood(mapDict, woods);\n",
+    "new": "",
+    "tests": ["test/server/gameserver_lairs.test.js"]
+  },
+  {
+    "name": "DG-lair-ground-the-bay-alone",
+    "file": "game-server/src/pastTheBayLairs.js",
+    "old": "return { maps, woods: etherWoods(groundWoods(woods)) };",
+    "new": "return { maps, woods: etherWoods(woods) };",
+    "tests": ["test/server/gameserver_lairs.test.js"]
+  },
+  {
+    "name": "DG-lair-no-continent",
+    "file": "game-server/src/pastTheBayLairs.js",
+    "old": "if (!tamrielInstalled() || !files.bytes) return null;",
+    "new": "if (!files.bytes) return null;",
+    "tests": ["test/server/gameserver_lairs.test.js"]
+  },
+  {
+    "name": "DG-lair-every-row",
+    "file": "game-server/src/pastTheBayLairs.js",
+    "old": "if (loc?.exterior?.exteriorData) rows.push(loc);",
+    "new": "if (loc) rows.push(loc);",
+    "tests": ["test/server/gameserver_lairs.test.js"]
   }
 ]

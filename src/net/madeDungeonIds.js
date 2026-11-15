@@ -34,6 +34,17 @@ export const isSpawnWorldId = (/** @type {number} */ id) => {
   return step >= SPAWN_WORLD_STEPS[0] && step < SPAWN_WORLD_STEPS[1];
 };
 
+/** A lair past the Bay: the lairs' one lane, the bit no Bay pixel's id carries and its cell's index, every one of the
+ *  low 19 bits' values a cell (world/tamrielDungeons.js lairPlaceId, world/tamrielCountry.js LAIR_LANE). */
+export const LAIR_STEP = 0x340;
+
+/** The lair cell whose map id `id` is, or null for any other id. @param {number} id */
+export function lairCellOfId(id) {
+  if (!Number.isSafeInteger(id) || id <= 0 || id > 0xffffffff || Math.floor(id / LANE) !== LAIR_STEP) return null;
+  const low = id % LANE;
+  return low >= WORLD_FLAG ? low - WORLD_FLAG : null;
+}
+
 /** A capital's castle is its centre's dungeon: the capitals' lane, 0x80000 and the capital's ordinal (world/tamrielCapitals.js capitalPlaceId). */
 const CAPITAL_FLAG = 0x80000;
 /** The capitals that hold a castle (world/capitalCastles.js CAPITAL_CASTLE_HALLS). */
@@ -47,7 +58,7 @@ export function capitalOfCastleId(id) {
 }
 
 /** Whether the game server builds the dungeon of map id `id` though MAPS.BSA has no row for it. @param {number} id */
-export const madeDungeonId = (id) => isSpawnBayId(id) || isSpawnWorldId(id) || capitalOfCastleId(id) != null;
+export const madeDungeonId = (id) => isSpawnBayId(id) || isSpawnWorldId(id) || lairCellOfId(id) != null || capitalOfCastleId(id) != null;
 
 /** Whether such a dungeon is laid whole whatever size the world draws for its id: a castle never shrinks
  *  (world/smallerDungeons.js dungeonSizeFor). @param {number} id */

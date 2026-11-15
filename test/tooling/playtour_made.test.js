@@ -1,5 +1,5 @@
 // The play tour, the dungeons the port makes, which have no row in MAPS.BSA: an Elite castle the world's roll stands on
-// Bay pixel (193, 60), the ruins it stands on Skyrim's pixel (1428, -234) and Solitude's castle, each built by the
+// Bay pixel (193, 60), the ruins it stands on Skyrim's pixel (1428, -234), a lair in Skyrim and Solitude's castle, each built by the
 // game server as its page builds it
 // (game-server/src/madeDungeons.js), on a real server in this process (tools/lib/playStage.mjs). A fighter and a mage
 // (tools/lib/playKinds.mjs) each fight the foes to their kind and take every piece of the bodies they leave: the
@@ -23,6 +23,9 @@ const ROOMS = Object.freeze([
   // the Ruins of Rlochke Orchard, a spawn on world pixel (1428, -234) in Skyrim, at the small size the online world
   // draws it: its thirty-five records, each a class foe
   { name: 'a spawned dungeon past the Bay', room: 'dungeon:m1200465300.s', foes: 35 },
+  // the Ruins of Ulran Manor, a lair past the Bay in Skyrim, laid to its own plan at the small size the online world
+  // draws it: its thirty-two records
+  { name: 'a lair past the Bay', room: 'dungeon:m873021754.s', foes: 32 },
   // Solitude's castle, a Bay palace's halls laid whole: its guards keep the peace, its border blocks' foes do not
   { name: 'a capital’s castle', room: `dungeon:m${capitalPlaceId(1, 0)}`, foes: 29 },
 ]);
