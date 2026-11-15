@@ -56,6 +56,7 @@ import { staffEconomy, ECON_ROUTES } from './staffEconomy.js';   // STAFF-PANEL3
 import { staffFollow, FOLLOW_ROUTES } from './staffFollow.js';   // STAFF-PANEL5-FOLLOW: a follow token, minted and written down
 import { staffMessage, MESSAGE_ROUTES } from './staffMessage.js';
 import { staffAppeals, APPEAL_ROUTES, APPEAL_STATUS } from './appeals.js';
+import { staffGifts, GIFT_ROUTES, GIFT_STATUS } from './giftCodes.js';
 import { staffEvents, EVENT_ROUTES, EVENT_STATUS } from './staffEvents.js';   // STAFF-EVENT: staff events (Admins)
 import { staffNet, NET_ROUTES } from './staffNet.js';   // STAFF-PANEL5-FEEDS: Network bursts
 import { staffMonsters, MONSTER_ROUTES } from './staffMonsters.js';   // STAFF-PANEL5-FEEDS: Monster watch
@@ -149,6 +150,7 @@ export const STAFF_STATUS = Object.freeze({
   ...EVENT_STATUS,   // STAFF-EVENT (staffEvents.js): an event the law refuses, a full book, one ended, a relay that did not answer
   ...FREEZE_STATUS,   // STAFF-PANEL5-FREEZE (staffFreeze.js): a freeze's and the staff chat's own words
   ...APPEAL_STATUS,   // an appeal already answered, and one its own sanction's maker may not uphold (appeals.js)
+  ...GIFT_STATUS,   // gift codes off, one that is none, one spent (giftCodes.js)
 });
 
 const enc = new TextEncoder();
@@ -448,6 +450,7 @@ export async function staffDispatch(ctx, env, path, body, who) {
   // ═══ STAFF-PANEL5-MESSAGE: Message on screen, and each message's state - Admins and Moderators both (staffMessage.js) ═══
   if (MESSAGE_ROUTES.includes(path)) return staffMessage(ctx, env, path, body, who, audit);
   if (APPEAL_ROUTES.includes(path)) return staffAppeals(ctx, env, path, body, who, audit);   // appeals, read and answered - Admins and Moderators
+  if (GIFT_ROUTES.includes(path)) return staffGifts(ctx, env, path, body, who, audit);   // gift codes: an Admin reads, an owner makes and voids
   // ═══ STAFF-EVENT: an event staged, ended or its mini boss called, and the events with their meters - Admins (staffEvents.js) ═══
   if (EVENT_ROUTES.includes(path)) return who.role === 'admin' ? staffEvents(ctx, env, path, body, who, audit) : denied('staff-admin');
   if (NET_ROUTES.includes(path)) return staffNet(ctx, env, path, body, who, audit);

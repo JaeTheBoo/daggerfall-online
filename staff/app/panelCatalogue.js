@@ -30,12 +30,37 @@ export const TOOL_GROUPS = Object.freeze(/** @type {Array<[string, string]>} */ 
   ['status', 'Server status'],
   ['claude', 'Suggestions'],
   ['orders', 'Signed orders'],
+  ['gifts', 'Gift codes'],
   ['team', 'Team and audit'],
   ['session', 'Session and keys'],
 ]));
 
 /** @type {readonly StaffTool[]} */
 export const STAFF_TOOLS = Object.freeze([
+  {
+    path: '/v1/staff/gifts', group: 'gifts', title: 'Gift codes', what: 'Lists the gift codes made, newest first, with how many times each was redeemed.', role: 'admin', kind: 'read', paging: 'from/next',
+    body: [
+      { name: 'from', type: 'int', note: 'Offset of the page.' },
+    ],
+    notes: 'A code\'s state is open, spent, lapsed or void. The code itself is shown once, when it is made.',
+  },
+  {
+    path: '/v1/staff/gift/make', group: 'gifts', title: 'Make a gift code', what: 'Makes a code that gives Aurum to each account that redeems it.', role: 'owner', kind: 'act', danger: true,
+    body: [
+      { name: 'aurum', type: 'int', required: true, note: '1 to 5000: the Aurum one redemption gives.' },
+      { name: 'uses', type: 'int', required: true, note: '1 to 1000: how many accounts may redeem it.' },
+      { name: 'days', type: 'int', required: true, note: '1 to 90: how long it stands.' },
+      { name: 'note', type: 'text', note: 'What it is for, max 120. Staff alone read it.' },
+    ],
+    notes: 'The answer\'s `code` is shown this once: copy it now. An account redeems a code once.',
+  },
+  {
+    path: '/v1/staff/gift/void', group: 'gifts', title: 'Void a gift code', what: 'Ends a gift code, so nobody else redeems it.', role: 'owner', kind: 'act', danger: true,
+    body: [
+      { name: 'id', type: 'string', required: true, note: 'The code\'s id from the list, not the code.' },
+    ],
+    notes: 'Aurum already given stays given.',
+  },
   {
     path: '/v1/staff/ai-score', group: 'desk', title: 'AI check scorecard', what: 'Shows how often the AI check agreed with staff decisions on cases.', role: 'admin', kind: 'read',
     body: [

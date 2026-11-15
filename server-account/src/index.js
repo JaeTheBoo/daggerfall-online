@@ -1009,6 +1009,7 @@ const service = {
         if (!sent) return no('body', 400, origin);
         const said = await siteOpenDoor(ctx, env, path, { method: request.method, address: request.headers.get('cf-connecting-ip') || 'unknown', body: sent, query: Object.fromEntries(url.searchParams), origin: url.origin });
         if (said.redirect) return new Response(null, { status: 302, headers: { location: said.redirect, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' } });
+        if (said.svg) return new Response(said.svg, { status: 200, headers: { 'content-type': 'image/svg+xml; charset=utf-8', 'access-control-allow-origin': origin, 'cache-control': `public, max-age=${said.maxAge}`, 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'" } });
         if (said.error) return json(said.said ?? { error: said.error }, said.status, origin);
         if (!said.maxAge) return json(said.body, 200, origin);
         return new Response(JSON.stringify(said.body), {

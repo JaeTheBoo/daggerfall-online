@@ -40,7 +40,7 @@ test('PRIVACY standing: an account in good standing has nothing against it, and 
   assert.deepEqual(said, { status: 200, body: { sanction: null, history: [], appeal: null, appeals: true, canAppeal: false, deletion: null } });
   assert.equal((await stood.call(STANDING_PATH, {})).status, 401);
   assert.deepEqual(await stood.call(APPEAL_PATH, { text: WORDS }, who.secret), { status: 409, body: { error: 'appeal-none' } });
-  assert.deepEqual((await (await stood.fetch(`https://accounts.invalid${SITE_CONFIG_PATH}`)).json()), { passkeys: false, device: false, appeals: true, deletion: true, discord: false, discordSignIn: false });
+  assert.deepEqual((await (await stood.fetch(`https://accounts.invalid${SITE_CONFIG_PATH}`)).json()), { passkeys: false, device: false, appeals: true, deletion: true, discord: false, discordSignIn: false, gifts: false, push: false });
 });
 
 test('PRIVACY a banned account reads its standing, without the name of who acted', async () => {

@@ -66,6 +66,8 @@ function eraseStatements(/** @type {any} */ db, /** @type {string} */ id, /** @t
     db.prepare('DELETE FROM blocks WHERE player = ?1 OR blocked = ?1').bind(id),
     each('DELETE FROM letters WHERE to_id = ?'),
     each('DELETE FROM appeals WHERE player_id = ?'),
+    each('DELETE FROM push_subs WHERE player_id = ?'),
+    each('DELETE FROM site_public_chars WHERE player_id = ?'),
     db.prepare('UPDATE account_deletions SET erased_at = ?2 WHERE player_id = ?1 AND erased_at IS NULL').bind(id, nowS),
   ];
 }

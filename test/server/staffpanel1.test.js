@@ -118,7 +118,9 @@ test('STAFF-PANEL1: every door is listed once, beside the game\'s, and none is b
     '/v1/staff/freeze', '/v1/staff/unfreeze', '/v1/staff/freezes', '/v1/staff/freeze-push', '/v1/staff/talk', '/v1/staff/chat', '/v1/staff/chat-send',
     '/v1/staff/chat-close', '/v1/staff/chats',
     // appeals, read and answered (appeals.js)
-    '/v1/staff/appeals', '/v1/staff/appeal/answer'].sort());
+    '/v1/staff/appeals', '/v1/staff/appeal/answer',
+    // gift codes (giftCodes.js)
+    '/v1/staff/gifts', '/v1/staff/gift/make', '/v1/staff/gift/void'].sort());
   // no secret to set anywhere: the config holds the lists and a public key, and nothing else of the panel's
   const toml = src('server-account/wrangler.toml');
   assert.match(toml, /^OWNER_HANDLES = "Lattymoy,SirMcMobdon"$/m);

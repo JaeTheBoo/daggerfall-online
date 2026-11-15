@@ -5,10 +5,11 @@ import {
   SITE_NEWS_PATH, SITE_STATUS_PATH, SITE_CONFIG_PATH, PROOF_PATH, DEVICE_START_PATH, DEVICE_POLL_PATH, DEVICE_LOOK_PATH, DEVICE_APPROVE_PATH,
   PASSKEY_LOGIN_START_PATH, PASSKEY_LOGIN_FINISH_PATH, PASSKEYS_PATH, PASSKEY_ADD_START_PATH, PASSKEY_ADD_FINISH_PATH,
   PASSKEY_REMOVE_PATH, SESSION_CLOSE_PATH, STANDING_PATH, APPEAL_PATH, EXPORT_PATH, DELETE_PATH, DELETE_CANCEL_PATH, BANNED_PATH, DISCORD_LINK_PATH, DISCORD_LINK_START_PATH,
-  DISCORD_UNLINK_PATH, DISCORD_CALLBACK_PATH, DISCORD_LOGIN_START_PATH,
+  DISCORD_UNLINK_PATH, DISCORD_CALLBACK_PATH, DISCORD_LOGIN_START_PATH, SITE_HALLS_PATH, SITE_CHARACTER_PATH, SITE_CARD_PATH, PUBLIC_CHARS_PATH,
+  GIFT_PATH, PUSH_PATH,
 } from '../../src/net/sitePaths.js';
 import { overRate, overAccountRate } from './accounts.js';
-import { siteFeedDoor, siteStatusMinute, sweepSiteStatus } from './siteFeeds.js';
+import { siteFeedDoor, siteStatusMinute, sweepSiteStatus, siteFeedsOn, SITE_READS_MAX } from './siteFeeds.js';
 import { mintChallenge, sweepProofs, proofOn } from './proofDoor.js';
 import { deviceStart, devicePoll, deviceLook, deviceApprove, sweepDeviceCodes, deviceOn } from './deviceSignIn.js';
 import { passkeysOf, passkeyAddStart, passkeyAddFinish, passkeyRemove, passkeyLoginStart, passkeyLoginFinish, sweepPasskeyChallenges, passkeySite } from './passkeys.js';
@@ -18,11 +19,15 @@ import { exportAccount } from './accountExport.js';
 import { requestErase, cancelErase, eraseStep, eraseOn } from './accountErase.js';
 import { discordLinkOf, discordLinkStart, discordLoginStart, discordCallback, discordUnlink, discordLinkOn, discordSignInOn } from './discordSite.js';
 import { discordNewsStep, discordEventsStep, sweepDiscordEvents, discordEventsOn } from './discordClock.js';
+import { siteHalls, publicCharacter, publicCharsOf, setPublicChar, shareCardSvg, HALLS_KEPT_S, CHAR_KEPT_S } from './siteHalls.js';
+import { redeemGift, giftsOn, GIFT_STATUS } from './giftCodes.js';
+import { pushDoor, pushAppealsStep, pushOn } from './webPush.js';
 
 /** What a refusal word answers as; a word not here is a 400. */
 export const SITE_STATUS = Object.freeze({
   rate: 429, 'bad-login': 401, 'bad-passkey': 401, banned: 403, 'passkeys-off': 404, 'device-off': 404, 'device-code': 404, 'device-gone': 410,
-  'not-found': 404, method: 405, 'appeals-off': 404, 'delete-off': 404, 'appeal-none': 409, 'appeal-open': 409, 'appeal-answered': 409, 'delete-guild': 409, 'not-banned': 409, 'discord-off': 404,
+  'not-found': 404, method: 405, 'appeals-off': 404, 'delete-off': 404, 'appeal-none': 409, 'appeal-open': 409, 'appeal-answered': 409, 'delete-guild': 409, 'not-banned': 409, 'discord-off': 404, 'no-character': 404, 'site-closed': 503, 'aurum-closed': 409,
+  ...GIFT_STATUS,
   server: 500,
 });
 
@@ -40,10 +45,10 @@ export const SITE_CONFIG_KEPT_S = 300;
  * configuration alone: it asks the database nothing. @param {any} env
  */
 export function siteConfig(env) {
-  return { passkeys: !!passkeySite(env), device: deviceOn(env), appeals: appealsOn(env), deletion: eraseOn(env), discord: discordLinkOn(env), discordSignIn: discordSignInOn(env) };
+  return { passkeys: !!passkeySite(env), device: deviceOn(env), appeals: appealsOn(env), deletion: eraseOn(env), discord: discordLinkOn(env), discordSignIn: discordSignInOn(env), gifts: giftsOn(env), push: pushOn(env) };
 }
 
-/** @typedef {{ body?: any, maxAge?: number, error?: string, status?: number, said?: any, redirect?: string }} SiteAnswer */
+/** @typedef {{ body?: any, maxAge?: number, error?: string, status?: number, said?: any, redirect?: string, svg?: string }} SiteAnswer */
 
 /** An answer of a module's, as the door's: a refusal with its status, or a body nobody keeps. @param {any} said @returns {SiteAnswer} */
 function answered(said) {
@@ -63,6 +68,15 @@ function answered(said) {
  */
 export async function siteOpenDoor(ctx, env, path, req) {
   if (path === SITE_NEWS_PATH || path === SITE_STATUS_PATH) return siteFeedDoor(ctx, env, path, req);
+  if (path === SITE_HALLS_PATH || path === SITE_CHARACTER_PATH || path === SITE_CARD_PATH) {
+    if (req.method !== 'GET') return answered({ error: 'method' });
+    if (!siteFeedsOn(env)) return answered({ error: 'site-closed' });
+    if (overAccountRate(`site:read:${req.address}`, ctx.nowS, SITE_READS_MAX, 60)) return answered({ error: 'rate' });
+    if (path === SITE_HALLS_PATH) return { body: await siteHalls(ctx), maxAge: HALLS_KEPT_S };
+    const who = await publicCharacter(ctx, req.query?.id);
+    if (!who) return answered({ error: 'no-character' });
+    return path === SITE_CARD_PATH ? { svg: shareCardSvg(who), maxAge: CHAR_KEPT_S } : { body: who, maxAge: CHAR_KEPT_S };
+  }
   if (path === DISCORD_CALLBACK_PATH) {
     if (req.method !== 'GET') return answered({ error: 'method' });
     if (overAccountRate(`site:${path}:${req.address}`, ctx.nowS, SITE_ASKS_MAX, 60)) return answered({ error: 'rate' });
@@ -103,6 +117,9 @@ export async function siteSessionDoor(ctx, env, path, req) {
     if (await overRate(ctx, `devc:${player.id}`, DEVICE_TRIES_MAX, DEVICE_TRIES_WINDOW_S)) return answered({ error: 'rate' });
     return answered(path === DEVICE_LOOK_PATH ? await deviceLook(ctx, body) : await deviceApprove(ctx, player, body));
   }
+  if (path === PUBLIC_CHARS_PATH) return answered(body.character === undefined ? await publicCharsOf(ctx, player) : await setPublicChar(ctx, player, body));
+  if (path === GIFT_PATH) return answered(await redeemGift(ctx, env, player, body));
+  if (path === PUSH_PATH) return answered(await pushDoor(ctx, env, player, body));
   if (path === DISCORD_LINK_PATH) return answered(await discordLinkOf(ctx, env, player));
   if (path === DISCORD_LINK_START_PATH) return answered(await discordLinkStart(ctx, env, player, req.origin ?? ''));
   if (path === DISCORD_UNLINK_PATH) return answered(await discordUnlink(ctx, env, player));
@@ -163,7 +180,7 @@ export async function sealStep(ctx, env) {
  */
 export async function siteTick(ctx, env, page) {
   let moved = 0;
-  const parts = [() => siteStatusMinute(ctx, env), () => sealStep(ctx, env), () => tellAppeals(ctx, env), () => eraseStep(ctx, env)];
+  const parts = [() => siteStatusMinute(ctx, env), () => sealStep(ctx, env), () => tellAppeals(ctx, env), () => eraseStep(ctx, env), () => pushAppealsStep(ctx, env)];
   if (ctx.nowS - swept >= SITE_SWEEP_EVERY_S) {
     parts.push(() => sweepSiteStatus(ctx.db, ctx.nowS, page, env));
     if (proofOn(env)) parts.push(() => sweepProofs(ctx.db, ctx.nowS, page));

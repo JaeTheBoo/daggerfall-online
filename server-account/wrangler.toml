@@ -413,6 +413,12 @@ DISCORD_EVENTS = "off"
 # DISCORD_GUILD_ID = ""
 # DISCORD_LINKED_ROLE = ""
 # DISCORD_NEWS_CHANNEL = ""
+# GIFT_CODES: an owner makes codes that give Aurum, and an account redeems one on the website (src/giftCodes.js).
+# WEB_PUSH: an account's browsers are told when its appeal is answered (src/webPush.js). It needs VAPID_PUBLIC_KEY
+#   (a P-256 public key, base64url, not a secret) and the VAPID_PRIVATE_KEY secret, its private half.
+GIFT_CODES = "off"
+WEB_PUSH = "off"
+# VAPID_PUBLIC_KEY = ""
 # Passkeys belong to one site, so they stay off until both are set (src/passkeys.js): the site's domain, and the
 # origins it is served from, comma-separated.
 # PASSKEY_RP_ID = "daggerfallonline.com"

@@ -42,3 +42,12 @@ export const DISCORD_LINK_START_PATH = '/v1/discord/link/start';
 export const DISCORD_UNLINK_PATH = '/v1/discord/unlink';
 export const DISCORD_CALLBACK_PATH = '/v1/discord/callback';
 export const DISCORD_LOGIN_START_PATH = '/v1/discord/login/start';
+
+/** Public reads of players, each by a choice: the halls of champions, a character's page and its share card. */
+export const SITE_HALLS_PATH = '/v1/site/halls';
+export const SITE_CHARACTER_PATH = '/v1/site/character';
+export const SITE_CARD_PATH = '/v1/site/card';
+/** An account's own: which of its characters have a page, a gift code redeemed, and its browsers told by push. */
+export const PUBLIC_CHARS_PATH = '/v1/account/public';
+export const GIFT_PATH = '/v1/account/gift';
+export const PUSH_PATH = '/v1/account/push';
